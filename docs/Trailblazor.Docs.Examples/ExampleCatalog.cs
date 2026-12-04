@@ -18764,6 +18764,11 @@ public static class ExampleCatalog
                     + "row's text does here. `ItemAttributes` gives a row other attributes, such as the `id` here, "
                     + "which a link to `#place-3` goes to. Attributes the tree sets itself, such as its role and ARIA "
                     + "attributes, win.", typeof(TreeViewRowClassExample)),
+                new("page-state", "Rows that read page state", "Rows don't draw again when the page renders, unless "
+                    + "the items or a tree-wide setting change, so the tree has to be told when page state that a "
+                    + "function or template reads changes. Here `ItemText` reads whether lengths show in miles, and "
+                    + "`RowsVersion` is given the same value: when it changes, compared with `Equals`, every row draws "
+                    + "again. `RenderRows()` does the same from code.", typeof(TreeViewPageStateExample)),
                 new("flat-data", "Flat data", "`ParentKeySelector` builds the tree from one list of every item, each "
                     + "naming its parent's key, with null for a root. Children keep the list's order.",
                     typeof(TreeViewFlatExample)),
@@ -19060,7 +19065,8 @@ public static class ExampleCatalog
                     + "or `Disabled` change, or when a function or template changes to a different method, not just a "
                     + "new instance of the same lambda. A function, "
                     + "such as `ItemClass` or `ItemDisabled`, or a template that reads page state shows changes to "
-                    + "that state only after a call to `RenderRows()`.") { Pitfall = true },
+                    + "that state only when `RowsVersion` changes or after a call to `RenderRows()`, as "
+                    + "[Rows that read page state](components/tree-view#page-state) shows.") { Pitfall = true },
                 new("Rows written as nested `TbTreeItem`s work from any component inside the tree. Each draws its row "
                     + "where it is written, followed by a `group` holding what is written inside it, so other content "
                     + "between rows shows in place and hides with its parent."),
@@ -19294,6 +19300,14 @@ public static class ExampleCatalog
                     + "everyone. `RowAttributes` gives a row other attributes of your own, such as the `id` here, "
                     + "which a link to `#trail-2` goes to.",
                     typeof(DataGridRowClassExample)),
+                new("page-state", "Cells that read page state", "Rows don't draw again when the page renders, only "
+                    + "when what they're given changes, such as their item, `RowClass` or the columns. So when a "
+                    + "`CellTemplate` reads page state, such as whether the user may cancel jobs, give the grid a "
+                    + "`RowsVersion` holding that state: when it changes, compared with `Equals`, every row draws "
+                    + "again, as the switch shows. `RowVersion` draws a row again when its item changes in place, as "
+                    + "Start does. `RenderRows()` draws every row again from code, as the Plan buttons in "
+                    + "[Sort, page and select](components/data-grid#sort-page-and-select) do.",
+                    typeof(DataGridPageStateExample)),
                 new("grid-lines", "Grid lines", "`GridLines` draws a line under each row (`Horizontal`, the default), "
                     + "between columns (`Vertical`), both (`Both`) or neither (`None`); the header row keeps its line. "
                     + "Lines make a dense grid of numbers easier to read across and down, especially one people edit.",
@@ -20237,11 +20251,10 @@ public static class ExampleCatalog
                     + "a key. A property with a private setter is lost that way, and so is one with no setter "
                     + "that no constructor takes, unless it is computed from the others.") { Pitfall = true },
                 new("A row draws again only when its item, its selection, its `RowClass`, its `RowAttributes`, its "
-                    + "`RowLabel` or the "
-                    + "columns change. When a `CellTemplate` shows something else, call `RenderRows` after it "
-                    + "changes. After changing `Items` in place, or after the page changes a filter of its own, call "
-                    + "`RefreshAsync`. When the same collection comes back with a different count and no "
-                    + "`RefreshAsync`, the grid logs a warning once. For items changed in place, such as tracked "
+                    + "`RowLabel` or the columns change. When a `CellTemplate` shows something else, give the grid "
+                    + "a `RowsVersion` holding it, or call `RenderRows` after it changes. After changing `Items` in "
+                    + "place, or after the page changes a filter of its own, call `RefreshAsync`. When the same "
+                    + "collection comes back with a different count and no `RefreshAsync`, the grid logs a warning once. For items changed in place, such as tracked "
                     + "database entities, set a `RowVersion`, for example `item => item.UpdatedAt`, instead of "
                     + "calling `RefreshAsync`: when the parent renders again, a row whose version changed draws "
                     + "again, and the rows sort, filter and page again.")

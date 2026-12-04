@@ -38,6 +38,11 @@
                 the grid's own columns.
             </li>
             <li>
+                A <code>CellTemplate</code> that reads page state, such as one of these filters, doesn't draw again
+                when the page renders; give the grid a <code>RowsVersion</code> holding it, as
+                <a href="components/data-grid#page-state">Cells that read page state</a> shows.
+            </li>
+            <li>
                 For a single search box over the grid's filterable columns, the grid's own <code>ShowSearch</code> and
                 <code>@@bind-SearchText</code> do this without a field of your own, and the provider gets the text as
                 <code>request.Search</code>. Keep this recipe for filters only your app knows about.

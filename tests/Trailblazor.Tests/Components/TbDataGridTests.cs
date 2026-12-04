@@ -1371,6 +1371,30 @@ public class TbDataGridTests : BunitContext
         Assert.Equal("Pine Hollow", Row(cut, "1").QuerySelector("td")!.TextContent);
     }
 
+    [Theory]
+    [InlineData(true, "Cancel")]
+    [InlineData(false, "Pine Hollow")]
+    public void RowsVersion_ShouldDrawEveryRowAgainOnlyWhenItChanges_WhenTheParentRenders(bool changed,
+        string expected)
+    {
+        var canCancel = false;
+        RenderFragment columns = builder =>
+        {
+            builder.OpenComponent<TbColumn<Trail>>(0);
+            builder.AddAttribute(1, nameof(TbColumn<Trail>.Id), "name");
+            builder.AddAttribute(2, nameof(TbColumn<Trail>.CellTemplate), (RenderFragment<Trail>)(trail => cell =>
+                cell.AddContent(0, canCancel ? "Cancel" : trail.Name)));
+            builder.CloseComponent();
+        };
+        var cut = RenderTrails(columns: columns,
+            configure: parameters => parameters.Add(grid => grid.RowsVersion, false));
+
+        canCancel = true;
+        cut.Render(parameters => parameters.Add(grid => grid.RowsVersion, changed));
+
+        Assert.Equal(expected, Row(cut, "1").QuerySelector("td")!.TextContent);
+    }
+
     [Fact]
     public void RowClass_ShouldRedrawTheRowsWhoseClassChanged_WhenWhatItReadsFromOutsideTheItemChanges()
     {

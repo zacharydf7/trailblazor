@@ -77,6 +77,27 @@ public class TbDataGridBatchAddTests : BunitContext
     }
 
     [Fact]
+    public async Task RowsVersion_ShouldDrawAnAddedRowAgain_WhenItChanges()
+    {
+        var canRemove = false;
+        var cut = Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.Items, _hikes)
+            .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.KeySelector, hike => hike.Id)
+            .Add(grid => grid.EditMode, GridEditMode.Batch).Add(grid => grid.NewItem, () => new Hike { Id = _nextId++ })
+            .Add(grid => grid.OnBatchSave, (GridBatchEdit<Hike> _) => { }).Add(grid => grid.RowsVersion, false)
+            .AddChildContent<TbColumn<Hike>>(column => column.Add(name => name.Field, hike => hike.Name)
+                .Add(name => name.Editable, true))
+            .AddChildContent<TbColumn<Hike>>(column => column.Add(remove => remove.Id, "remove")
+                .Add(remove => remove.CellTemplate, (RenderFragment<Hike>)(_ => cell =>
+                    cell.AddContent(0, canRemove ? "Remove" : "")))));
+        await cut.Tb().Grid("Hikes").AddRowAsync();
+
+        canRemove = true;
+        cut.Render(parameters => parameters.Add(grid => grid.RowsVersion, true));
+
+        Assert.Equal("Remove", cut.Find("tr[data-new] td[data-column=remove]").TextContent);
+    }
+
+    [Fact]
     public async Task AddRow_ShouldAddARowAtTheTopWithItsFirstCellOpen_WhenPressedInABatchGrid()
     {
         var meters = Services.GetRequiredService<IMeterFactory>();

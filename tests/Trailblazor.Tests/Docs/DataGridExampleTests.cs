@@ -24,6 +24,20 @@ public class DataGridExampleTests : DocsTest
     }
 
     [Fact]
+    public void DataGridPageStateExample_ShouldDrawTheRowsAgain_WhenThePageStateOrAJobChanges()
+    {
+        var cut = Render<DataGridPageStateExample>();
+
+        cut.Find("input[role=switch]").Change(true);
+        var cancels = cut.FindAll("button[aria-label^=Cancel]").Count;
+        cut.Find("button[aria-label='Start Route cards']").Click();
+
+        Assert.Equal(3, cancels);
+        Assert.Empty(cut.FindAll("button[aria-label='Start Route cards']"));
+        Assert.Equal(2, cut.FindAll("button[aria-label^=Start]").Count);
+    }
+
+    [Fact]
     public void DataGridFilterExample_ShouldFilterAndCountTheRows_WhenFilterTextIsTyped()
     {
         var announcer = Render<AnnouncerHost>();

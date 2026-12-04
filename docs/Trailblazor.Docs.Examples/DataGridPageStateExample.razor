@@ -1,0 +1,41 @@
+<TbStack Gap="3">
+    <TbSwitch Label="Signed in as a dispatcher" @bind-Value="_canCancel" />
+    <TbDataGrid TItem="Job" Items="_jobs" AriaLabel="Print jobs" KeySelector="job => job.Id" RowsVersion="_canCancel"
+                RowVersion="job => job.Status">
+        <TbColumn Field="job => job.Name" />
+        <TbColumn Field="job => job.Status" />
+        <TbColumn Title="Actions" Id="actions">
+            <CellTemplate>
+                @if (context.Status == JobStatus.Queued)
+                {
+                    <TbButton Variant="Variant.Text" Size="Size.Small" OnClick="() => context.Status = JobStatus.Printing"
+                              aria-label="@($"Start {context.Name}")">Start</TbButton>
+                }
+                @if (_canCancel && context.Status != JobStatus.Canceled)
+                {
+                    <TbButton Variant="Variant.Text" Size="Size.Small" OnClick="() => context.Status = JobStatus.Canceled"
+                              aria-label="@($"Cancel {context.Name}")">Cancel</TbButton>
+                }
+            </CellTemplate>
+        </TbColumn>
+    </TbDataGrid>
+</TbStack>
+
+@code {
+    // Whether Cancel shows isn't part of a row's item, so RowsVersion tells the grid to draw every row again.
+    private bool _canCancel;
+
+    private readonly Job[] _jobs = [new(1, "Trail map, A1"), new(2, "Route cards"), new(3, "Permit forms")];
+
+    private enum JobStatus { Queued, Printing, Canceled }
+
+    // The status changes in place, so RowVersion tells the grid which row to draw again.
+    private sealed class Job(int id, string name)
+    {
+        public int Id { get; } = id;
+
+        public string Name { get; } = name;
+
+        public JobStatus Status { get; set; }
+    }
+}

@@ -1161,6 +1161,21 @@ public class TbTreeViewTests : BunitContext
     }
 
     [Fact]
+    public void RowsVersion_ShouldDrawEveryRowAgain_WhenItChanges()
+    {
+        var names = new Dictionary<int, string> { [1] = "North", [2] = "East" };
+        Func<Place, string> text = place => names[place.Id];
+        IReadOnlyList<Place> places = [new(1, "North"), new(2, "East")];
+        var cut = RenderPlaces(places, parameters => parameters.Add(tree => tree.ItemText, text)
+            .Add(tree => tree.RowsVersion, 1), nested: false);
+        names[2] = "Far East";
+
+        cut.Render(parameters => parameters.Add(tree => tree.ItemText, text).Add(tree => tree.RowsVersion, 2));
+
+        Assert.Equal(["North", "Far East"], Texts(cut));
+    }
+
+    [Fact]
     public void Toggle_ShouldLeaveTheRowsBelowAlone_WhenARowOpens()
     {
         var cut = RenderPlaces(Nested);

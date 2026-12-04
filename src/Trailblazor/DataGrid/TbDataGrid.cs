@@ -260,6 +260,12 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     [Parameter]
     public Func<TItem, object?>? RowVersion { get; set; }
 
+    /// <summary>A value from the page that a <see cref="TbColumn{TItem}.CellTemplate"/> or another row function reads,
+    /// such as <c>_canCancel</c>. Rows don't draw again just because the parent renders; when this value changes,
+    /// compared with <c>Equals</c>, every row draws again, as <see cref="RenderRows"/> does.</summary>
+    [Parameter]
+    public object? RowsVersion { get; set; }
+
     /// <summary>What a group's heading shows inside its toggle button, in place of the group's name and row count, such
     /// as the name with its totals beside it. It's inside the button, so it holds text, not controls; put actions
     /// beside the grid instead. The button is named by what the template shows, so include the group's name.</summary>
@@ -1101,10 +1107,11 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         }
 
         // Rows draw again for a new collection, whose items may have changed in place, or when the selection mode,
-        // cell navigation, cell selection or part classes change a row's markup. Each row compares its own class and
-        // label, which may read from outside the item.
+        // cell navigation, cell selection or part classes change a row's markup, or RowsVersion changes. Each row
+        // compares its own class and label, which may read from outside the item.
         WarnIfChangedInPlace();
-        object rowOptions = (Items, SelectionMode, CellNavigation, CellSelection, Classes, GroupTemplate is null);
+        object rowOptions = (Items, SelectionMode, CellNavigation, CellSelection, Classes, GroupTemplate is null,
+            RowsVersion);
         if (!rowOptions.Equals(_rowOptions))
         {
             _rowOptions = rowOptions;
@@ -1230,7 +1237,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// <summary>Draws every row again. A row draws again by itself only when its item, its selection, its
     /// <see cref="RowClass"/>, its <see cref="RowLabel"/> or the columns change, so call this when a
     /// <see cref="TbColumn{TItem}.CellTemplate"/> shows something else that changed, such as which row is being edited.
-    /// </summary>
+    /// A <see cref="RowsVersion"/> does the same whenever its value changes.</summary>
     public void RenderRows()
     {
         _rowVersion++;

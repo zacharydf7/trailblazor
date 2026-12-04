@@ -159,6 +159,10 @@ static Trailblazor.SchedulerRequest.operator !=(Trailblazor.SchedulerRequest? le
 static Trailblazor.SchedulerRequest.operator ==(Trailblazor.SchedulerRequest? left, Trailblazor.SchedulerRequest? right) -> bool
 static Trailblazor.SchedulerSlot.operator !=(Trailblazor.SchedulerSlot? left, Trailblazor.SchedulerSlot? right) -> bool
 static Trailblazor.SchedulerSlot.operator ==(Trailblazor.SchedulerSlot? left, Trailblazor.SchedulerSlot? right) -> bool
+Trailblazor.TbDataGrid<TItem>.RowsVersion.get -> object?
+Trailblazor.TbDataGrid<TItem>.RowsVersion.set -> void
+Trailblazor.TbTreeView<TItem, TKey>.RowsVersion.get -> object?
+Trailblazor.TbTreeView<TItem, TKey>.RowsVersion.set -> void
 static Trailblazor.TbPluralRules.CategoryOf(int count, System.Globalization.CultureInfo! culture) -> Trailblazor.PluralCategory
 static Trailblazor.TbResourceLocalizer.Languages.get -> System.Collections.Generic.IReadOnlyList<string!>!
 ~override Trailblazor.TbScheduler<TEvent>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

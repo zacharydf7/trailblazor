@@ -1,0 +1,22 @@
+<TbStack Gap="3">
+    <TbSwitch Label="Lengths in miles" @bind-Value="_miles" />
+    <TbTreeView TItem="Place" TKey="int" AriaLabel="Trail lengths" Items="Regions" KeySelector="place => place.Id"
+                ChildrenSelector="place => place.Trails" InitialExpandDepth="1" ItemText="Text" RowsVersion="_miles"
+                Style="max-inline-size: 26rem" />
+</TbStack>
+
+@code {
+    private static readonly Place[] Regions =
+    [
+        new(1, "North ridge", Trails: [new(2, "Pine Hollow loop", 6.4), new(3, "Eagle Ridge traverse", 14.2)]),
+        new(4, "River valley", Trails: [new(5, "Cedar Flats", 9.1)]),
+    ];
+
+    // Text reads _miles from the page, so RowsVersion tells the tree to draw every row again when it changes.
+    private bool _miles;
+
+    private string Text(Place place) => place.LengthKm is not { } km ? place.Name
+        : _miles ? $"{place.Name}, {km * 0.621:N1} mi" : $"{place.Name}, {km:N1} km";
+
+    private sealed record Place(int Id, string Name, double? LengthKm = null, Place[]? Trails = null);
+}

@@ -10,6 +10,18 @@ public class TreeViewExampleTests : DocsTest
     private static readonly TimeSpan Load = TimeSpan.FromSeconds(5);
 
     [Fact]
+    public void PageStateExample_ShouldShowEveryLengthInMiles_WhenTheSwitchIsTurnedOn()
+    {
+        var cut = Render<TreeViewPageStateExample>();
+
+        cut.Find("input[role=switch]").Change(true);
+
+        var lengths = cut.Tb().Tree("Trail lengths").Texts.Where(text => text.Contains(',')).ToList();
+        Assert.Equal(3, lengths.Count);
+        Assert.All(lengths, text => Assert.EndsWith(" mi", text));
+    }
+
+    [Fact]
     public void LoadExample_ShouldShowTheLoadingRowThenTheChildren_WhenARowOpens()
     {
         var cut = Render<TreeViewLoadExample>();

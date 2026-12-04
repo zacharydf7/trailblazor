@@ -111,6 +111,11 @@
                 database changed.
             </li>
             <li>
+                Rows don't draw again when the page renders, so a <code>CellTemplate</code> that reads page state,
+                such as the user's permissions, needs a <code>RowsVersion</code> holding that state, as
+                <a href="components/data-grid#page-state">Cells that read page state</a> shows.
+            </li>
+            <li>
                 When a load fails, the grid says so and offers to try again, but it doesn't log anything, so
                 <code>OnLoadFailed</code> logs the exception. A failed save is the page's own to catch, since it would
                 otherwise end a server page's connection.

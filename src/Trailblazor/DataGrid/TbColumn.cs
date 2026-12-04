@@ -145,8 +145,8 @@ public sealed partial class TbColumn<TItem> : ComponentBase, IDisposable
 
     /// <summary>Draws each cell instead of the <see cref="Field"/>'s text. Its context is the row's item. Clicks on
     /// buttons, links and fields in it don't select the row. A row draws again when its item, its selection, its class,
-    /// its label or the columns change; call the grid's <see cref="TbDataGrid{TItem}.RenderRows"/> when the template
-    /// shows anything else that changed.</summary>
+    /// its label or the columns change. When the template shows anything else that changed, give the grid a
+    /// <see cref="TbDataGrid{TItem}.RowsVersion"/> or call its <see cref="TbDataGrid{TItem}.RenderRows"/>.</summary>
     [Parameter]
     public RenderFragment<TItem>? CellTemplate { get; set; }
 

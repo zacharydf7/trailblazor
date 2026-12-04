@@ -190,6 +190,12 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     [Parameter]
     public RenderFragment<TreeItemContext<TItem, TKey>>? ItemEndTemplate { get; set; }
 
+    /// <summary>A value from the page that a template, or a function such as <see cref="ItemClass"/>, reads, such as
+    /// <c>_canRename</c>. Rows don't draw again just because the parent renders; when this value changes, compared
+    /// with <c>Equals</c>, every row draws again, as <see cref="RenderRows"/> does.</summary>
+    [Parameter]
+    public object? RowsVersion { get; set; }
+
     /// <summary>The keys of the open rows. Bind it with <c>@bind-ExpandedKeys</c> to open rows from code or to save
     /// them. A <see cref="TbTreeItem{TItem}"/> with no value has no key, so it opens and closes only by the user,
     /// <see cref="ExpandAllAsync"/> and <see cref="CollapseAllAsync"/>, or as a row inside it is opened.</summary>
@@ -503,13 +509,13 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         (ItemText?.Method, ItemIcon?.Method, ItemClass?.Method, ItemAttributes?.Method, ItemSelectable?.Method,
             ItemDisabled?.Method, ItemMovable?.Method, OnMove.HasDelegate, ShowMoveHandles, MovePositions,
             ItemRenamable?.Method, OnRename.HasDelegate),
-        (ItemTemplate?.Method, ItemEndTemplate?.Method, InsertTemplate?.Method));
+        (ItemTemplate?.Method, ItemEndTemplate?.Method, InsertTemplate?.Method), RowsVersion);
 
     /// <summary>Draws every row again. Call it after changing page state that a template, or a function such as
-    /// <see cref="ItemClass"/> or <see cref="ItemDisabled"/>, reads. A parent render draws every row again only when
-    /// the items or a tree-wide setting such as <see cref="Classes"/> or <see cref="Disabled"/> change, or a function
-    /// or template changes to a different method; a row whose own state changes, such as being selected or opened,
-    /// still draws again.</summary>
+    /// <see cref="ItemClass"/> or <see cref="ItemDisabled"/>, reads. A <see cref="RowsVersion"/> does the same
+    /// whenever its value changes. A parent render draws every row again only when the items or a tree-wide setting
+    /// such as <see cref="Classes"/> or <see cref="Disabled"/> change, or a function or template changes to a
+    /// different method; a row whose own state changes, such as being selected or opened, still draws again.</summary>
     public void RenderRows()
     {
         _rowVersion++;
