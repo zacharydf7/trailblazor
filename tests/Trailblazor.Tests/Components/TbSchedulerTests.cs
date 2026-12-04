@@ -60,7 +60,7 @@ public sealed class TbSchedulerTests : BunitContext
         Plain(cell.QuerySelector(".tb-visually-hidden")!.TextContent);
 
     // ICU on Linux writes a narrow no-break space before AM and PM.
-    private static string Plain(string? text) => text?.Replace(' ', ' ') ?? "";
+    private static string Plain(string? text) => text?.Replace('\u202F', ' ') ?? "";
 
     // What the scheduler handed its script, which calls it back as the keys and the pointer select and move.
     private SchedulerEvents Script() => JSInterop.Invocations["attachScheduler"].Select(call => call.Arguments[1])

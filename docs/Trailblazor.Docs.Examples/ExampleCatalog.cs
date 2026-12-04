@@ -9575,6 +9575,8 @@ public static class ExampleCatalog
                 "Give it the user's `TimeZone`, or cascade one, since the server's zone is rarely the user's.",
                 "Open your own form, such as a [dialog](components/dialog), from `OnSlotSelect` and `OnItemClick`, "
                     + "and keep links, buttons and fields out of `ItemTemplate`, since each event is a button.",
+                "Show an event's whole text in what `OnItemClick` opens, since the grid can cut off a title too long "
+                    + "for the event's box, and wider text spacing makes that more likely.",
             ],
             Notes =
             [

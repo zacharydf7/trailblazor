@@ -48,3 +48,4 @@ Nothing of its own: its styles are in `trailblazor.css`.
 - The month view (#830), the agenda view and print styles (#831), resources (#833) and repeating events (#834, #835).
 - A built-in form for an event's details: the app owns its fields and validation, as with the Kanban board, and the docs show a `TbDialog` opened from `OnSlotSelect` and `OnItemClick`.
 - Importing or exporting .ics files: an app can use any feed library.
+- Showing an event's whole text in the grid: an accepted gap. The event's box is sized by its times, as in other calendars, so a long title is cut off with an ellipsis, and wider text spacing (WCAG 1.4.12) can cut off a title that fit before. The event's button is still named by its whole title, and the app shows the whole title in what `OnItemClick` opens. `TextSpacingTests` leaves the event's text out.

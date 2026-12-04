@@ -30,7 +30,8 @@ public class TextSpacingTests(BrowserFixture fixture) : BrowserTest(fixture)
 
     // Elements that hide what overflows them and have more text than fits. A box a pixel or two across is a visually
     // hidden label, which is meant to clip, and a TbText with MaxLines is shortened at the app's choice, with
-    // ShowFullText to offer the rest.
+    // ShowFullText to offer the rest. A scheduler event's text is cut off at the edge of a box sized by its times, so
+    // the app shows all of it in what OnItemClick opens: an accepted gap in docs/behavior/scheduler.md.
     private const string ClippedBySpacing = """
         async spacing => {
             const clipped = () => new Set([...document.querySelectorAll('main *')]
@@ -38,7 +39,7 @@ public class TextSpacingTests(BrowserFixture fixture) : BrowserTest(fixture)
                 .filter(element => {
                     const style = getComputedStyle(element);
                     const hides = value => value === 'hidden' || value === 'clip';
-                    if (element.matches('.tb-text--truncate, .tb-text--clamp')) return false;
+                    if (element.matches('.tb-text--truncate, .tb-text--clamp, .tb-scheduler__event-text')) return false;
                     return hides(style.overflowY) && element.scrollHeight > element.clientHeight + 1
                         || hides(style.overflowX) && element.scrollWidth > element.clientWidth + 1;
                 })
