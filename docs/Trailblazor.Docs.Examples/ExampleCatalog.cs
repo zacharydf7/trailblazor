@@ -19082,6 +19082,8 @@ public static class ExampleCatalog
                 "With `Virtualize`, each row still says its level, size and place, the keys and typing reach rows that "
                     + "aren't rendered yet, and the focused row stays rendered.",
                 "A row's hover, press and selection fills fade in briefly; with reduced motion they change at once.",
+                "While `ExpandAllAsync()` opens rows that a `TbTreeItem` renders once open, the tree stays `aria-busy` "
+                    + "until the last of them has rendered, so a screen reader doesn't read a half-open tree.",
             ],
             AppDuties =
             [
@@ -19264,7 +19266,11 @@ public static class ExampleCatalog
                 "`ItemAttributes` adds attributes to an item's row, such as an `id` a test can find the row by.",
                 "A row's toggle is its `[data-part=\"toggle\"]` child, so a row with the id `trail-12` has its "
                     + "toggle at `#trail-12 > [data-part=\"toggle\"]`.",
-                "A tree of `TbTreeItem`s sets `aria-busy` while items it has just been given become rows.",
+                "A tree of `TbTreeItem`s sets `aria-busy` while items it has just been given become rows, and from the "
+                    + "start of the app's `ExpandAllAsync()` until the last row it opens has rendered.",
+                "`TextsAsync()` and the Playwright helpers that find rows wait for `aria-busy` to clear. A test that "
+                    + "reads the rows itself should wait for it too, rather than call `SettleAsync()`, which is for "
+                    + "screenshots.",
                 "In bUnit, `cut.Tb().Tree(\"Trails by region\")` from `Trailblazor.Testing` has the same "
                     + "`ExpandAsync`, `CollapseAsync`, `ExpandAllAsync`, `SelectAsync`, `CheckAsync`, "
                     + "`ActivateAsync`, `Branch`, `DragBeforeAsync`, `DragAfterAsync`, `DragIntoAsync`, and the move "

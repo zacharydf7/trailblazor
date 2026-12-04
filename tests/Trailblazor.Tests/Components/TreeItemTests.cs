@@ -533,6 +533,30 @@ public class TreeItemTests : BunitContext
         Assert.Equal(2, cut.FindAll("[data-part=item]").Count);
     }
 
+    [Fact]
+    public async Task ExpandAll_ShouldLeaveTheTreeIdle_WhenEveryRowItOpensHasRendered()
+    {
+        RenderFragment Lazy(string value, RenderFragment inside) => builder =>
+        {
+            builder.OpenComponent<TbTreeItem<string>>(0);
+            builder.AddComponentParameter(1, nameof(TbTreeItem<string>.Value), value);
+            builder.AddComponentParameter(2, nameof(TbTreeItem<string>.HasChildren), true);
+            builder.AddComponentParameter(3, nameof(TbTreeItem<string>.ChildContent), inside);
+            builder.CloseComponent();
+        };
+        var rows = Lazy("docs", Lazy("guide", Lazy("part", Fragment([new Row("intro")], null))));
+        var cut = Render<TbTreeView<string, string>>(parameters => parameters.Add(tree => tree.AriaLabel, "Files")
+            .Add(tree => tree.ChildContent, rows));
+
+        await cut.InvokeAsync(() => cut.Instance.ExpandAllAsync());
+
+        cut.WaitForAssertion(() =>
+        {
+            Assert.Equal(4, cut.FindAll("[data-part=item]").Count);
+            Assert.False(cut.Find("[role=tree]").HasAttribute("aria-busy"));
+        });
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

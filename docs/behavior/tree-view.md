@@ -99,6 +99,7 @@ Familiar apps: File Explorer, VS Code's file tree, Finder's list view
 - [x] In forced colors, a focused selected row doubles its selection outline, since a single one looks the same with or without focus. `ForcedColorsTests.Example_ShouldShowAFocusRingAtEachTabStop_WhenColorsAreForced`
 - [x] In forced colors, a disabled row, and every row of a disabled tree, is in the system's gray text color. `ForcedColorsTests.Example_ShouldShowEachDisabledControlAsDisabled_WhenColorsAreForced`
 - [x] When `RowsVersion` changes, compared with `Equals`, every row draws again as the parent renders, so a function or template that reads page state shows its change. `TbTreeViewTests.RowsVersion_ShouldDrawEveryRowAgain_WhenItChanges`
+- [x] A tree of `TbTreeItem`s stays `aria-busy` from the start of an app's `ExpandAllAsync()` until the last row it opens has rendered, including rows a `TbTreeItem` renders only once it's open. If the app closes a row before then, the tree stops being busy. `TreeItemsTests.ExpandAll_ShouldKeepTheTreeBusy_WhenTheAppOpensRowsThatRenderTheirRowsOnceOpen`, `TreeItemsTests.ExpandAll_ShouldLeaveTheTreeIdle_WhenTheAppCollapsesBeforeItFinishes`, `TreeItemTests.ExpandAll_ShouldLeaveTheTreeIdle_WhenEveryRowItOpensHasRendered`
 
 ## Telemetry
 

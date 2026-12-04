@@ -375,7 +375,11 @@
                             <code>Texts</code> reads the rows that show, <code>Row(text)</code> finds the one row that
                             shows a text at any depth, and <code>Branch(path)</code> scopes the helpers to a row's
                             branch, with paths that start inside it. <code>ExpandAllAsync</code> opens this tree's
-                            rows only; a tree inside a row is its own tree, so open it with its own helper. With a
+                            rows only; a tree inside a row is its own tree, so open it with its own helper. After the
+                            app calls the tree's own <code>ExpandAllAsync()</code>, a tree of <code>TbTreeItem</code>s
+                            is <code>aria-busy</code> until the last row it opens has rendered. <code>Texts</code> and
+                            <code>Row</code> read the tree as it is, so wait for <code>aria-busy</code> to clear first,
+                            such as with <code>cut.WaitForAssertion</code>. With a
                             <code>MoveGroup</code>, <code>MoveToListAsync(path, list)</code> and
                             <code>DragToListAsync</code> move a row to another list of the group. A
                             <code>TbTreeItem</code> works only inside a <code>TbTreeView</code>, so
@@ -2594,7 +2598,9 @@
             + "nowhere, such as onto one of the moving rows, returns at once. `TextsAsync()` reads the rows that show, "
             + "`RowAsync(text)` finds the one row that shows a text at any depth, and `Branch(path)` scopes the "
             + "helpers to a row's branch, with paths that start inside it. `ExpandAllAsync()` opens this tree's rows "
-            + "only; a tree inside a row is its own tree, so open it with its own helper. With a `MoveGroup`, "
+            + "only; a tree inside a row is its own tree, so open it with its own helper. After the app calls the "
+            + "tree's own `ExpandAllAsync()`, a tree of `TbTreeItem`s is `aria-busy` until the last row it opens has "
+            + "rendered, and `TextsAsync()` and the helpers that find rows wait for that. With a `MoveGroup`, "
             + "`MoveToListAsync(path, list)` and `DragToListAsync` move a row to another list of the group and wait "
             + "for the app's answer."),
         new("Tree select", "Its label", "`TreeSelect(label)` chooses, checks and unchecks items by the texts along "

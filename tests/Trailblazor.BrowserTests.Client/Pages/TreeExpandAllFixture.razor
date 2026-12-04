@@ -1,0 +1,28 @@
+@page "/tree-expand-all"
+
+@* Rows that render their rows only once open. The app opens them, so the tree builds them over several renders. *@
+<TbTreeView @ref="_tree" TItem="string" TKey="string" AriaLabel="Plans">
+    <TbTreeItem Value="@("trip")" Text="Trip" HasChildren>
+        <TbTreeItem Value="@("day")" Text="Day" HasChildren>
+            <TbTreeItem Value="@("stop")" Text="Stop" HasChildren>
+                <TbTreeItem Value="@("note")" Text="Note" />
+            </TbTreeItem>
+        </TbTreeItem>
+    </TbTreeItem>
+</TbTreeView>
+<TbButton OnClick="() => _tree!.ExpandAllAsync()">Expand all</TbButton>
+<TbButton OnClick="ExpandThenCollapseAsync">Expand, then collapse</TbButton>
+<output data-testid="collapsed">@_collapsed</output>
+
+@code {
+    private TbTreeView<string, string>? _tree;
+    private int _collapsed;
+
+    // Closes the rows before the tree has built the ones ExpandAllAsync opens.
+    private async Task ExpandThenCollapseAsync()
+    {
+        await _tree!.ExpandAllAsync();
+        await _tree.CollapseAllAsync();
+        _collapsed++;
+    }
+}

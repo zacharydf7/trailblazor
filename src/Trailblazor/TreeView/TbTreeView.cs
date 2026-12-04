@@ -89,6 +89,8 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     private int _version;
     // Set by ExpandAllAsync, so declared rows that appear as their parents open are opened too, until a row is closed.
     private int? _expandAllDepth;
+    // Set by ExpandAllAsync until a render opens no more rows and adds none, so the tree stays busy in between.
+    private bool _expandingAll;
     // The open rows before the parent gave new ExpandedKeys, so the declared rows that changed can raise
     // ExpandedChanged.
     private HashSet<object>? _expandedByParent;
@@ -687,6 +689,11 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
                     await SetExpandedAsync(_expanded.Union(Expandable(depth)));
                 }
             }
+            else if (_expandingAll && (_expandAllDepth is not { } depth || Expandable(depth).All(_expanded.Contains)))
+            {
+                _expandingAll = false;
+                StateHasChanged();
+            }
 
             if (_scrollAfterRender is { } scroll && scroll.Done == _scrollRendered)
             {
@@ -745,8 +752,8 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
 
     // Declared items that have appeared become rows only after the render they appear in, such as those of a row
     // that renders its rows once open, so until then the tree is busy.
-    private bool Building =>
-        ChildContent is not null && RendererInfo.IsInteractive && (_itemsChanged || !_itemsRegistered);
+    private bool Building => ChildContent is not null && RendererInfo.IsInteractive
+        && (_itemsChanged || !_itemsRegistered || _expandingAll);
 
     private void BuildFromItems()
     {
@@ -776,10 +783,13 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
 
     /// <summary>Opens every row that has children, or only the rows down to <paramref name="depth"/>. Rows whose
     /// children haven't loaded stay closed, so this never starts a load; a <see cref="TbTreeItem{TItem}"/> with
-    /// <c>HasChildren</c> opens, and so do the rows that appear inside it.</summary>
+    /// <c>HasChildren</c> opens, and so do the rows that appear inside it. A tree of <see cref="TbTreeItem{TItem}"/>s
+    /// is <c>aria-busy</c> until the last row this opens has rendered.</summary>
     public async Task ExpandAllAsync(int? depth = null)
     {
         _expandAllDepth = depth ?? int.MaxValue;
+        _expandingAll = ChildContent is not null;
+        StateHasChanged();
         await SetExpandedAsync(_expanded.Union(Expandable(_expandAllDepth.Value)));
     }
 

@@ -19,6 +19,45 @@ public class TreeItemsTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ExpandAll_ShouldKeepTheTreeBusy_WhenTheAppOpensRowsThatRenderTheirRowsOnceOpen(string browser)
+    {
+        var page = await OpenAsync(browser, "/tree-expand-all");
+        var tree = page.GetByRole(AriaRole.Tree, new() { Name = "Plans" });
+        await Expect(tree).ToHaveAttributeAsync("data-ready", "");
+        await Expect(tree).Not.ToHaveAttributeAsync("aria-busy", "true");
+        // Counts the rows each time the tree changes while it isn't busy.
+        await tree.EvaluateAsync("""
+            tree => {
+                window.idleRows = [];
+                new MutationObserver(() => tree.hasAttribute('aria-busy')
+                    || window.idleRows.push(tree.querySelectorAll('[role=treeitem]').length))
+                    .observe(tree, { attributes: true, childList: true, subtree: true });
+            }
+            """);
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Expand all" }).ClickAsync();
+        await Expect(tree.Locator("[role=treeitem]")).ToHaveCountAsync(4);
+        await Expect(tree).Not.ToHaveAttributeAsync("aria-busy", "true");
+
+        Assert.Equal(["Trip", "Day", "Stop", "Note"], await page.Tb().Tree("Plans").TextsAsync());
+        Assert.All(await page.EvaluateAsync<int[]>("window.idleRows"), rows => Assert.Equal(4, rows));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ExpandAll_ShouldLeaveTheTreeIdle_WhenTheAppCollapsesBeforeItFinishes(string browser)
+    {
+        var page = await OpenAsync(browser, "/tree-expand-all");
+        var tree = page.GetByRole(AriaRole.Tree, new() { Name = "Plans" });
+        await Expect(tree).ToHaveAttributeAsync("data-ready", "");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Expand, then collapse" }).ClickAsync();
+        await Expect(page.GetByTestId("collapsed")).ToHaveTextAsync("1");
+
+        await Expect(tree).Not.ToHaveAttributeAsync("aria-busy", "true");
+        Assert.Equal(["Trip"], await page.Tb().Tree("Plans").TextsAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task TreeItems_ShouldOpenSelectAndCheckWithTheKeys_WhenWrittenAsMarkup(string browser)
     {
         var page = await OpenItemsAsync(browser);
