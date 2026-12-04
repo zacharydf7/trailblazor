@@ -48,7 +48,6 @@ public class WallTimeTests
 
     // Samoa skipped December 30, 2011 (UTC-10 to UTC+14, base offset now +13), and Caracas skipped 2:30 to 3:00 on
     // May 1, 2016 (UTC-4:30 to UTC-4). TimeZoneInfo.GetUtcOffset reads a skipped time with the base offset instead.
-    // .NET on Linux doesn't report these gaps through IsInvalidTime, so there only the moment is checked.
     [Theory]
     [InlineData("Pacific/Apia", "2011-12-30T12:00", "2011-12-31T12:00+14:00")]
     [InlineData("America/Caracas", "2016-05-01T02:45", "2016-05-01T03:15-04:00")]
@@ -57,15 +56,13 @@ public class WallTimeTests
     {
         var zone = TimeZoneInfo.FindSystemTimeZoneById(id);
         var skipped = DateTime.Parse(wall, CultureInfo.InvariantCulture);
+        Assert.SkipUnless(zone.IsInvalidTime(skipped), $"This machine's zone data doesn't have the gap in {id}.");
 
         var instant = WallTime.ToInstant(skipped, zone);
 
         var after = DateTimeOffset.Parse(expected, CultureInfo.InvariantCulture);
         Assert.Equal(after, instant);
-        if (zone.IsInvalidTime(skipped))
-        {
-            Assert.Equal(after.Offset, instant.Offset);
-        }
+        Assert.Equal(after.Offset, instant.Offset);
     }
 
     [Theory]

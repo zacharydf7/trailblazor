@@ -56,7 +56,11 @@ public sealed class TbSchedulerTests : BunitContext
         cut.Find($"[role=gridcell][data-date='{date}'][data-slot='{slot}']");
 
     // A cell is named by its content, which starts with hidden text for its day and times.
-    private static string NameOf(AngleSharp.Dom.IElement cell) => cell.QuerySelector(".tb-visually-hidden")!.TextContent;
+    private static string NameOf(AngleSharp.Dom.IElement cell) =>
+        Plain(cell.QuerySelector(".tb-visually-hidden")!.TextContent);
+
+    // ICU on Linux writes a narrow no-break space before AM and PM.
+    private static string Plain(string? text) => text?.Replace(' ', ' ') ?? "";
 
     // What the scheduler handed its script, which calls it back as the keys and the pointer select and move.
     private SchedulerEvents Script() => JSInterop.Invocations["attachScheduler"].Select(call => call.Arguments[1])
@@ -117,7 +121,7 @@ public sealed class TbSchedulerTests : BunitContext
         var cut = RenderScheduler([new("Standup", At(10, 9, 15), At(10, 10, 45))]);
 
         var standup = Slot(cut, "2026-03-10", 18).QuerySelector("[data-part=event]")!;
-        Assert.Equal("Standup, 9:15 AM to 10:45 AM", standup.GetAttribute("aria-label"));
+        Assert.Equal("Standup, 9:15 AM to 10:45 AM", Plain(standup.GetAttribute("aria-label")));
         Assert.Contains("--_tb-offset: 0.5; --_tb-span: 3;", standup.GetAttribute("style"));
         Assert.Contains("--_tb-left: 0; --_tb-width: 100", standup.GetAttribute("style"));
     }
@@ -172,7 +176,7 @@ public sealed class TbSchedulerTests : BunitContext
 
         var events = Slot(cut, "2026-11-01", 3).QuerySelectorAll("[data-part=event]");
         Assert.Equal(["Early, 1:30 AM UTC−4 to 1:45 AM UTC−4", "Late, 1:30 AM UTC−5 to 1:45 AM UTC−5"],
-            events.Select(item => item.GetAttribute("aria-label")));
+            events.Select(item => Plain(item.GetAttribute("aria-label"))));
         Assert.All(events, item => Assert.Contains("--_tb-width: 50", item.GetAttribute("style")));
     }
 
@@ -361,7 +365,7 @@ public sealed class TbSchedulerTests : BunitContext
 
         Assert.Equal("Now", cut.Find("[data-part=today]").TextContent.Trim());
         Assert.Equal("Later", cut.Find("[data-part=next]").GetAttribute("aria-label"));
-        Assert.Equal("Standup, 9:00 AM – 9:30 AM", cut.Find("[data-part=event]").GetAttribute("aria-label"));
+        Assert.Equal("Standup, 9:00 AM – 9:30 AM", Plain(cut.Find("[data-part=event]").GetAttribute("aria-label")));
         Assert.EndsWith(", one booking", NameOf(Slot(cut, "2026-03-10", 18)));
         Assert.EndsWith(", 2 bookings", NameOf(Slot(cut, "2026-03-10", 20)));
     }
@@ -481,7 +485,7 @@ public sealed class TbSchedulerTests : BunitContext
 
         Assert.All(events, item => Assert.False(item.HasAttribute("aria-label")));
         Assert.Equal(["Room 4: Offsite All day", "Room 4: Standup 9:00 AM to 9:15 AM"],
-            events.Select(item => item.TextContent));
+            events.Select(item => Plain(item.TextContent)));
         Assert.Contains("tb-scheduler__event--short", events[1].ClassList);
     }
 }
