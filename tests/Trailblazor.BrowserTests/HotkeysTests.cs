@@ -117,6 +117,78 @@ public class HotkeysTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.GetByTestId("pressed")).ToHaveTextAsync("new line");
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task PageHotkey_ShouldLeaveAnEditingKeyToTheField_WhenFocusIsInAField(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var note = page.GetByRole(AriaRole.Textbox, new() { Name = "Note" });
+        await note.FillAsync("ab");
+        await note.PressAsync("Home");
+
+        await note.PressAsync("Delete");
+        await Expect(note).ToHaveValueAsync("b");
+        await page.Locator("body").ClickAsync(new() { Position = new() { X = 1, Y = 1 } });
+        await page.Keyboard.PressAsync("Delete");
+
+        await Expect(page.GetByTestId("pressed")).ToHaveTextAsync("delete");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task PageHotkey_ShouldFireInAField_WhenItsKeyIsAFunctionKey(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+
+        await page.GetByRole(AriaRole.Textbox, new() { Name = "Note" }).PressAsync("F2");
+
+        await Expect(page.GetByTestId("pressed")).ToHaveTextAsync("rename");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task PageHotkey_ShouldYieldToTheDialog_WhenFocusIsInANonModalDialog(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Open window" }).ClickAsync();
+        var keep = page.GetByRole(AriaRole.Dialog, new() { Name = "Stop" })
+            .GetByRole(AriaRole.Button, new() { Name = "Keep" });
+        await Expect(page.Locator("[data-part=hotkey]:not([data-ready])")).ToHaveCountAsync(0);
+
+        await keep.PressAsync("F2");
+        await keep.PressAsync("Delete");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Open window" }).PressAsync("F2");
+
+        await Expect(page.GetByTestId("pressed")).ToHaveTextAsync("delete stop, rename");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task PageHotkey_ShouldLeaveTheArrowKeysToASlider_WhenFocusIsOnIt(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var slider = page.GetByRole(AriaRole.Slider, new() { Name = "Distance" });
+
+        await slider.PressAsync("ArrowRight");
+        await Expect(slider).ToHaveValueAsync("6");
+        await page.Locator("body").ClickAsync(new() { Position = new() { X = 1, Y = 1 } });
+        await page.Keyboard.PressAsync("ArrowRight");
+
+        await Expect(page.GetByTestId("pressed")).ToHaveTextAsync("next");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ParentHotkey_ShouldYieldToTheDialog_WhenFocusIsInANonModalDialogInsideItsElement(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var opener = page.GetByRole(AriaRole.Button, new() { Name = "Open window" });
+        await opener.ClickAsync();
+        var keep = page.GetByRole(AriaRole.Dialog, new() { Name = "Stop" })
+            .GetByRole(AriaRole.Button, new() { Name = "Keep" });
+        await Expect(page.Locator("[data-part=hotkey]:not([data-ready])")).ToHaveCountAsync(0);
+
+        await keep.PressAsync("F4");
+        await opener.PressAsync("F4");
+
+        await Expect(page.GetByTestId("pressed")).ToHaveTextAsync("clear stops");
+    }
+
     // One modal in the browser's top layer and one kept on the page layer.
     public static TheoryData<string, string, string, string> ModalDialogs() => new(AllBrowsers.Names.SelectMany(
         browser => new[]

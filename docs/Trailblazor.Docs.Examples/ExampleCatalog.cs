@@ -16702,7 +16702,14 @@ public static class ExampleCatalog
                     + "- With one modal over another, only the front one's hotkeys fire.\n"
                     + "- Once a modal starts to close, the hotkeys behind it work again.\n"
                     + "- With a [dock](components/dock-manager) panel in a browser window of its own, a key pressed in "
-                    + "another window only brings the modal there, where it stops the hotkeys from then on.",
+                    + "another window only brings the modal there, where it stops the hotkeys from then on.\n\n"
+                    + "While focus is in a non-modal dialog, only the hotkeys inside it fire, since that dialog is the "
+                    + "window people are working in.\n\n"
+                    + "In a field people type in, a page hotkey on a key that edits or moves through text, pressed "
+                    + "without Ctrl, Alt or Meta, leaves the key to the field: Backspace, Delete, Enter, the arrow "
+                    + "keys, Home, End, Page Up and Page Down. Sliders and radio buttons keep these keys too. Escape "
+                    + "and function keys such as F2 still fire there, and so does a `Parent` hotkey around the field, "
+                    + "such as an editor's Shift+Enter.",
                     typeof(HotkeysExample)),
                 new("scope", "Keys for one part of the page", "`Scope=\"HotkeyScope.Parent\"` makes a hotkey fire only "
                     + "while focus is inside the element it sits in, such as an editor. There it wins over a page "

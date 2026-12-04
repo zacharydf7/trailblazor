@@ -38,6 +38,19 @@
         <button type="button" @onclick="() => _dialog = true">Open trail</button>
         <button type="button" @onclick="() => _packing = true">Open packing</button>
     </TbDialog>
+    @* Page hotkeys on editing keys and a function key, and a non-modal dialog inside a Parent hotkey's section. *@
+    <TbHotkey Keys="Delete" OnPress="@(() => _pressed.Add("delete"))" />
+    <TbHotkey Keys="F2" OnPress="@(() => _pressed.Add("rename"))" />
+    <TbHotkey Keys="ArrowRight" OnPress="@(() => _pressed.Add("next"))" />
+    <input type="range" aria-label="Distance" min="0" max="10" value="5" />
+    <section aria-label="Stops">
+        <TbHotkey Keys="F4" Scope="HotkeyScope.Parent" OnPress="@(() => _pressed.Add("clear stops"))" />
+        <button type="button" @onclick="() => _window = true">Open window</button>
+        <TbDialog Title="Stop" @bind-Open="_window" Options="new() { Modal = false }">
+            <TbHotkey Keys="Delete" Scope="HotkeyScope.Parent" OnPress="@(() => _pressed.Add("delete stop"))" />
+            <button type="button">Keep</button>
+        </TbDialog>
+    </section>
     @* A page hotkey deeper in the page than the editor's, which the editor's Parent hotkey still wins over. *@
     <div><div><div><div><div><div>
         <TbHotkey Keys="Mod+B" OnPress="@(() => _pressed.Add("page bold"))" />
@@ -51,4 +64,5 @@
     private bool _dialog;
     private bool _pageDialog;
     private bool _packing;
+    private bool _window;
 }

@@ -9,8 +9,12 @@ let listening = false;
 // must leave the replacement's mark alone.
 const owners = new WeakMap();
 
-// A field that takes typing keeps its keys, so a character key hotkey never fires in one.
+// A field that takes typing keeps its keys, so a character key hotkey never fires in one. Nor does a Page hotkey on a
+// key that edits or moves through text, which sliders and radio buttons use too.
 const typing = `${typedInSelector}, select`;
+const editing = `${typing}, input[type=range], input[type=radio]`;
+const editingKeys = new Set(['backspace', 'delete', 'enter', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'home',
+    'end', 'pageup', 'pagedown']);
 
 const depth = element => {
     let count = 0;
@@ -21,13 +25,16 @@ const depth = element => {
     return count;
 };
 
-// While a modal dialog is open, only hotkeys inside it fire. A Parent hotkey fires only while focus is inside the
-// element it sits in. A marker the page has already removed never fires; it only waits for its script to be disposed.
+// While a modal dialog is open, only hotkeys inside it fire, and while focus is in a non-modal one, only those inside
+// it. A Parent hotkey fires only while focus is inside the element it sits in. A marker the page has already removed
+// never fires; it only waits for its script to be disposed.
 const applies = (hotkey, shortcut, focus, modal) => hotkey.marker.isConnected
     && !hotkey.marker.hasAttribute('data-disabled')
     && !(shortcut.characterKey && focus?.closest(typing))
     && (!modal || modal.contains(hotkey.marker))
-    && (hotkey.scope === 'Page' || !!focus && hotkey.marker.parentElement.contains(focus));
+    && (focus?.closest('dialog')?.contains(hotkey.marker) ?? true)
+    && (hotkey.scope === 'Page' ? !(shortcut.editingKey && focus?.closest(editing))
+        : !!focus && hotkey.marker.parentElement.contains(focus));
 
 const onKeyDown = event => {
     if (event.defaultPrevented) {
@@ -64,10 +71,11 @@ export function attachHotkey(marker, keys, scope) {
     }
 
     // Alternates come one space apart, and each fires the hotkey.
-    const shortcuts = keys.split(' ').map(parseShortcut).map(shortcut => ({
-        ...shortcut,
-        characterKey: !shortcut.ctrlKey && !shortcut.metaKey && !shortcut.altKey && shortcut.key.length === 1,
-    }));
+    const shortcuts = keys.split(' ').map(parseShortcut).map(shortcut => {
+        const plain = !shortcut.ctrlKey && !shortcut.metaKey && !shortcut.altKey;
+        return { ...shortcut, characterKey: plain && shortcut.key.length === 1,
+            editingKey: plain && editingKeys.has(shortcut.key) };
+    });
     const hotkey = { marker, shortcuts, scope };
     hotkeys.add(hotkey);
     if (!listening) {
