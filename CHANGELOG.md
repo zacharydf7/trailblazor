@@ -167,6 +167,7 @@ site's Upgrading page is built from both.
 
 #### 2026-12-04
 
+- The bUnit file upload helper's `ChooseAsync` returns its task at once instead of blocking until the field's `ValueChanged` ends, and the task completes when the handler does, so a test can answer a dialog the handler awaits and then await the choice. The chat helper's `AttachAsync` does the same (#956).
 - A dialog that closes while its opener is inert, such as in a region the app blocks until the result arrives, gives focus to the opener once the app frees it, within 10 seconds, instead of leaving focus on the page (#954).
 - `TbText` with a null `Text` and `MaxLength` or a middle `Truncation` renders an empty element instead of throwing; with `ChildContent` they still throw (#955).
 - The bUnit helpers' members that use a component's script, such as those of `Dialog()`, `Select()`, `Menu()` and `Tabs()`, wait up to `BunitContext.DefaultWaitTimeout` for the component to ask for it instead of throwing at once that it hasn't attached. The component asks in the step after a render, which causes no render of its own, so `WaitForElement` couldn't wait for it. `Dialog().WaitForAsync()` waits too. Where no script will attach, as on a static page, they throw once that wait ends (#945).

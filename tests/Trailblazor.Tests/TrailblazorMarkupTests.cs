@@ -456,6 +456,47 @@ public class TrailblazorMarkupTests : BunitContext
     }
 
     [Fact]
+    public async Task FileUpload_ShouldReturnBeforeTheHandlerEnds_WhenTheHandlerAwaitsAConfirm()
+    {
+        var dialogs = Services.GetRequiredService<FakeDialogService>();
+        IReadOnlyList<IBrowserFile>? kept = null;
+        var cut = Render<TbFileUpload>(parameters => parameters.Add(upload => upload.Label, "Trip files")
+            .Add(upload => upload.ValueChanged, async (IReadOnlyList<IBrowserFile>? chosen) =>
+            {
+                if (await dialogs.ConfirmAsync("Replace the files?", "The old ones are dropped."))
+                {
+                    kept = chosen;
+                }
+            }));
+
+        var choosing = cut.Tb().FileUpload("Trip files")
+            .ChooseAsync(InputFileContent.CreateFromText("Day one", "notes.txt"));
+        var waiting = !choosing.IsCompleted;
+        await dialogs.LastConfirm().ConfirmAsync();
+        await choosing;
+
+        Assert.True(waiting, "ChooseAsync finished before the handler's confirm was answered.");
+        Assert.Equal("notes.txt", Assert.Single(kept!).Name);
+    }
+
+    [Fact]
+    public async Task FileUpload_ShouldRefuseToReadPastTheLimit_WhenAFileIsLargerThanTheReadAllows()
+    {
+        IBrowserFile? file = null;
+        var cut = Render<TbFileUpload>(parameters => parameters.Add(upload => upload.Label, "Trip files")
+            .Add(upload => upload.MaxFileSize, 1_000_000)
+            .Add(upload => upload.ValueChanged, (IReadOnlyList<IBrowserFile>? chosen) => file = chosen?.Single()));
+
+        await cut.Tb().FileUpload("Trip files")
+            .ChooseAsync(InputFileContent.CreateFromBinary(new byte[512_001], "map.png"));
+
+        var refused = Assert.Throws<IOException>(
+            () => file!.OpenReadStream(cancellationToken: Xunit.TestContext.Current.CancellationToken));
+        Assert.Equal("Supplied file with size 512001 bytes exceeds the maximum of 512000 bytes.", refused.Message);
+        Assert.Equal(512_001, file!.OpenReadStream(512_001, Xunit.TestContext.Current.CancellationToken).Length);
+    }
+
+    [Fact]
     public async Task FileUpload_ShouldHandTheFieldTheFilesWithTheTypeTheirExtensionGives_WhenChosenByPath()
     {
         var folder = Directory.CreateTempSubdirectory();

@@ -2687,7 +2687,7 @@ public sealed class TbChatDriver
     public async Task AttachAsync(params string[] paths)
     {
         ArgumentOutOfRangeException.ThrowIfZero(paths.Length, nameof(paths));
-        Files().UploadFiles(TbFileUploadDriver.FromPaths(paths));
+        await ChosenFiles.ChooseAsync(Files(), TbFileUploadDriver.FromPaths(paths));
     }
 
     /// <summary>Chooses files made in the test, such as <c>InputFileContent.CreateFromText("Day one", "route.txt")</c>,
@@ -2695,7 +2695,7 @@ public sealed class TbChatDriver
     public async Task AttachAsync(params InputFileContent[] files)
     {
         ArgumentOutOfRangeException.ThrowIfZero(files.Length, nameof(files));
-        Files().UploadFiles(files);
+        await ChosenFiles.ChooseAsync(Files(), files);
     }
 
     private IElement Composer()
@@ -5255,19 +5255,21 @@ public sealed class TbFileUploadDriver : TbFieldDriver
     /// with a common extension takes the type a browser gives it, such as <c>image/png</c> for a <c>.png</c>, and any
     /// other an empty type; to set the type yourself, pass <c>InputFileContent</c>s instead.
     /// On a static page the field is a native one that posts with its form, so this throws, as it does for a disabled
-    /// or read-only field.</summary>
+    /// or read-only field. The task completes when the field's <c>ValueChanged</c> handler does, so when that handler
+    /// awaits a dialog, start this call without awaiting it, answer the dialog, then await the task.</summary>
     public async Task ChooseAsync(params string[] paths)
     {
         ArgumentOutOfRangeException.ThrowIfZero(paths.Length, nameof(paths));
-        Upload().UploadFiles(FromPaths(paths));
+        await ChosenFiles.ChooseAsync(Upload(), FromPaths(paths));
     }
 
     /// <summary>Chooses files made in the test, such as <c>InputFileContent.CreateFromText("Day one", "notes.txt")</c>,
-    /// as dropping them or picking them in the file dialog does. Throws as the paths overload does.</summary>
+    /// as dropping them or picking them in the file dialog does. Throws, and its task completes, as the paths
+    /// overload's does.</summary>
     public async Task ChooseAsync(params InputFileContent[] files)
     {
         ArgumentOutOfRangeException.ThrowIfZero(files.Length, nameof(files));
-        Upload().UploadFiles(files);
+        await ChosenFiles.ChooseAsync(Upload(), files);
     }
 
     /// <summary>The names of the files the field lists as chosen, in order. A field with <c>Hidden</c> set lists none.

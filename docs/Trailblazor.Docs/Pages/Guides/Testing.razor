@@ -1092,12 +1092,13 @@
             </li>
         </ul>
         <TbText>
-            Without an answer, a click whose handler awaits a dialog finishes only once the dialog closes, so:
+            Without an answer, a click or a file upload's <code>ChooseAsync</code> whose handler awaits a dialog
+            finishes only once the dialog closes, so:
         </TbText>
         <ol>
-            <li>Start the click without awaiting it.</li>
+            <li>Start the click or <code>ChooseAsync</code> without awaiting it.</li>
             <li>Find the dialog and close it.</li>
-            <li>Await the click.</li>
+            <li>Await the click or <code>ChooseAsync</code>.</li>
         </ol>
         <CodeBlock Label="Checking the dialogs a page opens" Code="@FakeDialogs" />
         <TbText>

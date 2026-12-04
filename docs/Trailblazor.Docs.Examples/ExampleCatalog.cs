@@ -13968,6 +13968,8 @@ public static class ExampleCatalog
                 "In bUnit, `cut.Tb().FileUpload(\"Trail maps\").ChooseAsync(\"map.pdf\")` chooses files from disk, "
                     + "giving each the type a browser would for its extension.",
                 "The bUnit `ChooseAsync` also takes `InputFileContent`s made in the test.",
+                "When `ValueChanged` awaits a dialog, start the bUnit `ChooseAsync` without awaiting it, answer the "
+                    + "dialog, then await it.",
                 "With `Append`, call `ChooseAsync` again to add files, in either kit.",
                 "With `Folder`, the Playwright `ChooseAsync` takes the folder's path: `await page.Tb()"
                     + ".FileUpload(\"Survey folder\").ChooseAsync(folder)`. In bUnit the field's script doesn't run, so "
