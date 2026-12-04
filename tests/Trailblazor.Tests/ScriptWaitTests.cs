@@ -1,0 +1,76 @@
+using Bunit;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
+using Trailblazor.Tests.Components;
+
+namespace Trailblazor.Tests;
+
+// A script that attaches late has bUnit's one-second wait to do so, so these run with no other test taking the threads.
+[Collection(nameof(Timed))]
+public class ScriptWaitTests : BunitContext
+{
+    public ScriptWaitTests() => this.AddTrailblazor();
+
+    [Fact]
+    public void Dialog_ShouldWaitForItsScript_WhenItAttachesAfterAnAwait()
+    {
+        var token = Xunit.TestContext.Current.CancellationToken;
+        // The dialog's module arrives late, so its script attaches in a later step than the render that shows it.
+        var arrival = new TaskCompletionSource();
+        Services.AddSingleton<IJSRuntime>(new LateModule(JSInterop.JSRuntime, "dialog.js", arrival.Task));
+        var host = Render<DialogHost>();
+        _ = host.InvokeAsync(() => Services.GetRequiredService<IDialogService>().ConfirmAsync("Late", "Still there?"));
+        host.WaitForElement("dialog[data-part=dialog]");
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(100, token);
+            arrival.SetResult();
+        }, token);
+
+        var state = host.Tb().Dialog("Late").WindowState;
+
+        Assert.Equal(DialogWindowState.Normal, state);
+    }
+
+    [Fact]
+    public async Task Tree_ShouldWaitForItsScript_WhenItAttachesAfterAnAwait()
+    {
+        var token = Xunit.TestContext.Current.CancellationToken;
+        // RenameAsync has to look up the tree's script before it calls into the renderer, or the wait would block the
+        // late attach.
+        var arrival = new TaskCompletionSource();
+        Services.AddSingleton<IJSRuntime>(new LateModule(JSInterop.JSRuntime, "tree-view.js", arrival.Task));
+        string? renamed = null;
+        var cut = Render<TbTreeView<string, string>>(parameters => parameters.Add(tree => tree.AriaLabel, "Places")
+            .Add(tree => tree.Items, ["North", "South"]).Add(tree => tree.KeySelector, place => place)
+            .Add(tree => tree.ItemRenamable, _ => true)
+            .Add(tree => tree.OnRename, (TreeRename<string> rename) => renamed = rename.Text));
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(100, token);
+            arrival.SetResult();
+        }, token);
+
+        await cut.Tb().Tree("Places").RenameAsync(["South"], "Southlands");
+
+        Assert.Equal("Southlands", renamed);
+    }
+
+    // Holds a component's module import until the arrival completes.
+    private sealed class LateModule(IJSRuntime inner, string module, Task arrival) : IJSRuntime
+    {
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) =>
+            InvokeAsync<TValue>(identifier, CancellationToken.None, args);
+
+        public async ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken,
+            object?[]? args)
+        {
+            if (identifier == "import" && args?[0] as string == $"./_content/Trailblazor/{module}")
+            {
+                await arrival;
+            }
+
+            return await inner.InvokeAsync<TValue>(identifier, cancellationToken, args);
+        }
+    }
+}

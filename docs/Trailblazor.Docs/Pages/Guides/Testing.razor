@@ -2415,6 +2415,14 @@
             until bUnit's wait times out, and in Playwright for five seconds.
         </TbText>
         <CodeBlock Label="Output that settles later" Code="@Settles" />
+        <TbText>
+            A component asks for its script in the step after a render, which causes no render of its own, so a dialog
+            opened by a late render can be in the markup before that call is made. The bUnit helpers' members that use
+            a script, such as those of <code>Dialog()</code>, <code>Select()</code>, <code>Menu()</code> and
+            <code>Tabs()</code>, wait for the call for up to <code>BunitContext.DefaultWaitTimeout</code>. Where it
+            never comes, as on a static page, they throw once that wait ends. A suite slow enough to hit that limit,
+            such as one on a busy build server, can set a longer <code>DefaultWaitTimeout</code>.
+        </TbText>
 
         <DocsHeading Id="related" Text="Related" Class="docs-section" />
         <ul>

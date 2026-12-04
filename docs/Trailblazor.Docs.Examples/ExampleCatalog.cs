@@ -17404,7 +17404,8 @@ public static class ExampleCatalog
                     + "of its buttons and waits for the drawer to close.",
                 "`CloseAsync()` clicks the close button in its header, `CancelAsync()` closes the drawer with "
                     + "Escape, and `IsOpenAsync()` (`IsOpen` in bUnit) reads whether it's open.",
-                "In bUnit, `cut.Tb().Dialog(\"Trail filters\")` from `Trailblazor.Testing` does the same.",
+                "In bUnit, `cut.Tb().Dialog(\"Trail filters\")` from `Trailblazor.Testing` does the same, but its "
+                    + "`WaitForAsync()` throws unless the drawer is already open.",
                 "`IDialogService.OpenDialogs` lists the open drawers along with the dialogs, and each one's "
                     + "`Options.Position` is its side.",
                 "A drawer opens only once the page is interactive, so open it after the page is ready.",

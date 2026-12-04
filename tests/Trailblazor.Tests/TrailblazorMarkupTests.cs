@@ -678,6 +678,32 @@ public class TrailblazorMarkupTests : BunitContext
     }
 
     [Fact]
+    public async Task Dialog_ShouldWaitForItsScript_WhenALateRenderOpensIt()
+    {
+        var host = Render<DialogHost>();
+        var dialogs = Services.GetRequiredService<IDialogService>();
+        var token = Xunit.TestContext.Current.CancellationToken;
+
+        // Reading the calls outside the renderer's dispatcher races its after-render step only now and then, so the
+        // check runs 100 times.
+        for (var run = 0; run < 100; run++)
+        {
+            _ = Task.Run(async () =>
+            {
+                await Task.Delay(1, token);
+                _ = host.InvokeAsync(() => dialogs.ConfirmAsync("Late", "Still there?"));
+            }, token);
+            host.WaitForElement("dialog[data-part=dialog]");
+
+            var state = host.Tb().Dialog("Late").WindowState;
+            await host.Tb().Dialog("Late").CancelAsync();
+
+            Assert.Equal(DialogWindowState.Normal, state);
+            host.WaitForAssertion(() => Assert.Empty(host.FindAll("dialog[data-part=dialog]")));
+        }
+    }
+
+    [Fact]
     public async Task Dialog_ShouldWaitUntilTheAppClosesIt_WhenTheAppClosesItLater()
     {
         var host = Render<DialogHost>();

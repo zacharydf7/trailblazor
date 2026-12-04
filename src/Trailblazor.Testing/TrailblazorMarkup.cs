@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.ExceptionServices;
 using System.Text.Json;
@@ -31,88 +32,79 @@ internal sealed class ScriptCalls(IServiceProvider services, Func<Func<Task>, Ta
     Func<Func<bool>, Task> waitFor, Func<IEnumerable<IRenderedComponent<InputFile>>> inputFiles, Action render)
 {
     // The drag events of the sortable list or grid with this accessible name, among those still in use.
-    public SortableEvents Sortable(string? name)
+    public SortableEvents Sortable(string? name) => Attached(() =>
     {
         var events = Js.Invocations["attachSortable"]
             .Select(call => call.Arguments.ElementAtOrDefault(1) as DotNetObjectReference<SortableEvents>)
             .Where(handed => handed is not null && IsLive(handed)).Select(handed => handed!.Value)
             .Where(handed => handed.Name() == name).Distinct().ToList();
-        return events.Count == 1 ? events[0] : throw new InvalidOperationException(events.Count == 0
-            ? "The component's script hasn't attached, as it does once the component renders interactively."
-            : $"{events.Count} sortable lists or grids are named \"{name}\"; give each its own name to drag in it.");
-    }
+        return events.Count <= 1 ? events.SingleOrDefault() : throw new InvalidOperationException(
+            $"{events.Count} sortable lists or grids are named \"{name}\"; give each its own name to drag in it.");
+    }, "The component's script hasn't attached, as it does once the component renders interactively.");
 
     // The key events of the tree with this accessible name, among those still in use.
-    public TreeViewEvents Tree(string? name)
+    public TreeViewEvents Tree(string? name) => Attached(() =>
     {
         var events = Js.Invocations["createTreeView"]
             .Select(call => call.Arguments.ElementAtOrDefault(1) as DotNetObjectReference<TreeViewEvents>)
             .Where(handed => handed is not null && IsLive(handed)).Select(handed => handed!.Value)
             .Where(handed => handed.Name() == name).Distinct().ToList();
-        return events.Count == 1 ? events[0] : throw new InvalidOperationException(events.Count == 0
-            ? "The tree's script hasn't attached, as it does once the tree renders interactively."
-            : $"{events.Count} trees are named \"{name}\"; give each its own name to rename in it.");
-    }
+        return events.Count <= 1 ? events.SingleOrDefault() : throw new InvalidOperationException(
+            $"{events.Count} trees are named \"{name}\"; give each its own name to rename in it.");
+    }, "The tree's script hasn't attached, as it does once the tree renders interactively.");
 
     // The grid events of the scheduler with this accessible name, among those still in use.
-    public SchedulerEvents Scheduler(string? name)
+    public SchedulerEvents Scheduler(string? name) => Attached(() =>
     {
         var events = Js.Invocations["attachScheduler"]
             .Select(call => call.Arguments.ElementAtOrDefault(1) as DotNetObjectReference<SchedulerEvents>)
             .Where(handed => handed is not null && IsLive(handed)).Select(handed => handed!.Value)
             .Where(handed => handed.Name() == name).Distinct().ToList();
-        return events.Count == 1 ? events[0] : throw new InvalidOperationException(events.Count == 0
-            ? "The scheduler's script hasn't attached, as it does once the scheduler renders interactively."
-            : $"{events.Count} schedulers are named \"{name}\"; give each its own name to select in it.");
-    }
+        return events.Count <= 1 ? events.SingleOrDefault() : throw new InvalidOperationException(
+            $"{events.Count} schedulers are named \"{name}\"; give each its own name to select in it.");
+    }, "The scheduler's script hasn't attached, as it does once the scheduler renders interactively.");
 
     // The callback the tabs script reports to for the tabs that hold the tab with this element id.
-    public TabOrder Tabs(string tabId) => Js.Invocations["attachTabs"]
+    public TabOrder Tabs(string tabId) => Attached(() => Js.Invocations["attachTabs"]
         .Select(call => call.Arguments.ElementAtOrDefault(1) as DotNetObjectReference<TabOrder>)
         .Where(handed => handed is not null && IsLive(handed)).Select(handed => handed!.Value)
-        .LastOrDefault(order => order.Holds(tabId))
-            ?? throw new InvalidOperationException("The tabs' script hasn't attached, as it does once the tabs render "
-                + "interactively.");
+        .LastOrDefault(order => order.Holds(tabId)),
+        "The tabs' script hasn't attached, as it does once the tabs render interactively.");
 
     // The open dialog element's frame, as handed to the dialog script, which calls it back when Escape is pressed.
-    public DialogFrame Dialog(IElement dialog) => Js.Invocations["openDialog"]
+    public DialogFrame Dialog(IElement dialog) => Attached(() => Js.Invocations["openDialog"]
         .Select(call => call.Arguments.ElementAtOrDefault(1) as DotNetObjectReference<DialogFrame>)
         .Where(handed => handed is not null && IsLive(handed)).Select(handed => handed!.Value)
-        .FirstOrDefault(frame => frame.TitleId == dialog.GetAttribute("aria-labelledby"))
-            ?? throw new InvalidOperationException("The dialog's script hasn't attached, as it does once the dialog "
-                + "renders interactively.");
+        .FirstOrDefault(frame => frame.TitleId == dialog.GetAttribute("aria-labelledby")),
+        "The dialog's script hasn't attached, as it does once the dialog renders interactively.");
 
     // The events the menu script calls back for the menu that opens the list with this id.
-    public MenuEvents Menu(string? listId) => Js.Invocations["createMenu"]
+    public MenuEvents Menu(string? listId) => Attached(() => Js.Invocations["createMenu"]
         .Select(call => call.Arguments.ElementAtOrDefault(3) as DotNetObjectReference<MenuEvents>)
         .Where(handed => handed is not null && IsLive(handed)).Select(handed => handed!.Value)
-        .LastOrDefault(events => events.ListId == listId)
-            ?? throw new InvalidOperationException("The menu's script hasn't attached, as it does once the menu "
-                + "renders interactively.");
+        .LastOrDefault(events => events.ListId == listId),
+        "The menu's script hasn't attached, as it does once the menu renders interactively.");
 
     // What the chart script tells the chart whose plot has this id, as a point is activated.
-    public ChartEvents Chart(string? plotId) => Js.Invocations["attachChart"]
+    public ChartEvents Chart(string? plotId) => Attached(() => Js.Invocations["attachChart"]
         .Select(call => call.Arguments.ElementAtOrDefault(1) as DotNetObjectReference<ChartEvents>)
         .Where(handed => handed is not null && IsLive(handed)).Select(handed => handed!.Value)
-        .LastOrDefault(events => events.PlotId == plotId)
-            ?? throw new InvalidOperationException("The chart's script hasn't attached, as it does once the chart "
-                + "renders interactively.");
+        .LastOrDefault(events => events.PlotId == plotId),
+        "The chart's script hasn't attached, as it does once the chart renders interactively.");
 
     // The reports the splitter script sends for the splitter that holds the pane with this id, as its panes resize.
-    public SplitterReport Splitter(string pane) => Js.Invocations["attachSplitter"]
+    public SplitterReport Splitter(string pane) => Attached(() => Js.Invocations["attachSplitter"]
         .Select(call => call.Arguments.ElementAtOrDefault(1) as DotNetObjectReference<SplitterReport>)
         .Where(handed => handed is not null && IsLive(handed)).Select(handed => handed!.Value)
-        .LastOrDefault(report => report.Holds(pane))
-            ?? throw new InvalidOperationException("The splitter's script hasn't attached, as it does once the "
-                + "splitter renders interactively.");
+        .LastOrDefault(report => report.Holds(pane)),
+        "The splitter's script hasn't attached, as it does once the splitter renders interactively.");
 
     // The reports the dock script sends for the dock that holds the tab with this element id.
-    public DockReport Dock(string tab) => Js.Invocations["attachDock"]
+    public DockReport Dock(string tab) => Attached(() => Js.Invocations["attachDock"]
         .Select(call => call.Arguments.ElementAtOrDefault(1) as DotNetObjectReference<DockReport>)
         .Where(handed => handed is not null && IsLive(handed)).Select(handed => handed!.Value)
-        .LastOrDefault(report => report.Holds(tab))
-            ?? throw new InvalidOperationException("The dock's script hasn't attached, as it does once the dock "
-                + "renders interactively.");
+        .LastOrDefault(report => report.Holds(tab)),
+        "The dock's script hasn't attached, as it does once the dock renders interactively.");
 
     // The events the popover script calls back for the panel with this id, which a popover has only when a bound Open
     // or its telemetry has to hear it open and close.
@@ -122,12 +114,11 @@ internal sealed class ScriptCalls(IServiceProvider services, Func<Func<Task>, Ta
         .LastOrDefault(events => events.PanelId == panelId);
 
     // The toggle the select script calls back for the select whose combobox has this id, as its list opens and closes.
-    public SelectToggle Select(string? comboboxId) => Js.Invocations["createSelect"]
+    public SelectToggle Select(string? comboboxId) => Attached(() => Js.Invocations["createSelect"]
         .Select(call => call.Arguments.ElementAtOrDefault(2) as DotNetObjectReference<SelectToggle>)
         .Where(handed => handed is not null && IsLive(handed)).Select(handed => handed!.Value)
-        .LastOrDefault(toggle => toggle.ComboboxId == comboboxId)
-            ?? throw new InvalidOperationException("The select's script hasn't attached, as it does once the select "
-                + "renders interactively.");
+        .LastOrDefault(toggle => toggle.ComboboxId == comboboxId),
+        "The select's script hasn't attached, as it does once the select renders interactively.");
 
     // The dismissable layer made for this element, which the layer script calls back when Escape is pressed, or null
     // when the component made none.
@@ -143,32 +134,34 @@ internal sealed class ScriptCalls(IServiceProvider services, Func<Func<Task>, Ta
     public TextCut Text(IElement text)
     {
         var id = text.GetAttribute("blazor:elementReference");
-        var live = Js.Invocations["watchTextCut"]
-            .Where(call => string.IsNullOrEmpty(id)
-                || (call.Arguments.ElementAtOrDefault(0) is ElementReference reference && reference.Id == id))
-            .Select(call => call.Arguments.ElementAtOrDefault(1) as DotNetObjectReference<TextCut>)
-            .Where(handed => handed is not null && IsLive(handed)).Select(handed => handed!.Value).Distinct().ToList();
-        return live.Count == 1 ? live[0] : throw new InvalidOperationException(live.Count == 0
-            ? "The text's script measures its box only with MaxLines and ShowFullText, once the text renders "
-                + "interactively."
-            : "Several texts are measured and this one has re-rendered, so its script can't be found. Call "
-                + "SetCutAsync on this text before it re-renders.");
+        return Attached(() =>
+        {
+            var live = Js.Invocations["watchTextCut"]
+                .Where(call => string.IsNullOrEmpty(id)
+                    || (call.Arguments.ElementAtOrDefault(0) is ElementReference reference && reference.Id == id))
+                .Select(call => call.Arguments.ElementAtOrDefault(1) as DotNetObjectReference<TextCut>)
+                .Where(handed => handed is not null && IsLive(handed)).Select(handed => handed!.Value).Distinct()
+                .ToList();
+            return live.Count <= 1 ? live.SingleOrDefault() : throw new InvalidOperationException("Several texts are "
+                + "measured and this one has re-rendered, so its script can't be found. Call SetCutAsync on this "
+                + "text before it re-renders.");
+        }, "The text's script measures its box only with MaxLines and ShowFullText, once the text renders "
+            + "interactively.");
     }
     // The events the mention script calls back for this field's input, as a trigger is typed and a suggestion chosen.
-    public MentionInputEvents MentionInput(IElement input) => Js.Invocations["createMentionInput"]
+    public MentionInputEvents MentionInput(IElement input) => Attached(() => Js.Invocations["createMentionInput"]
         .Select(call => call.Arguments.ElementAtOrDefault(2) as DotNetObjectReference<MentionInputEvents>)
         .Where(handed => handed is not null && IsLive(handed)).Select(handed => handed!.Value)
-        .LastOrDefault(events => events.InputId == input.Id)
-            ?? throw new InvalidOperationException("The mention input's script hasn't attached, as it does once the "
-                + "field renders interactively.");
+        .LastOrDefault(events => events.InputId == input.Id),
+        "The mention input's script hasn't attached, as it does once the field renders interactively.");
 
     // The events the rich text editor's script calls back as a trigger is typed in this editor and a suggestion chosen.
-    public MentionInputEvents RichTextMentions(IElement editor) => Js.Invocations["setMentions"]
+    public MentionInputEvents RichTextMentions(IElement editor) => Attached(() => Js.Invocations["setMentions"]
         .Select(call => call.Arguments.ElementAtOrDefault(1) as DotNetObjectReference<MentionInputEvents>)
         .Where(handed => handed is not null && IsLive(handed)).Select(handed => handed!.Value)
-        .LastOrDefault(events => events.InputId == editor.Id)
-            ?? throw new InvalidOperationException("The editor suggests no mentions: it needs MentionTriggers and "
-                + "a MentionSearch or MentionItems, and its script attaches once it renders interactively.");
+        .LastOrDefault(events => events.InputId == editor.Id),
+        "The editor suggests no mentions: it needs MentionTriggers and a MentionSearch or MentionItems, and its "
+            + "script attaches once it renders interactively.");
 
     // The HTML a rich text editor handed its script to put in while this call ran, or null when it handed none.
     public async Task<string?> RichTextInsertAsync(Func<Task> call)
@@ -179,20 +172,18 @@ internal sealed class ScriptCalls(IServiceProvider services, Func<Func<Task>, Ta
     }
 
     // The events the chat script calls back for the chat whose feed has this id, as the reader nears its top.
-    public ChatEvents Chat(string feedId) => Js.Invocations["createChat"]
+    public ChatEvents Chat(string feedId) => Attached(() => Js.Invocations["createChat"]
         .Select(call => call.Arguments.ElementAtOrDefault(1) as DotNetObjectReference<ChatEvents>)
         .Where(handed => handed is not null && IsLive(handed)).Select(handed => handed!.Value)
-        .LastOrDefault(events => events.FeedId == feedId)
-            ?? throw new InvalidOperationException("The chat's script hasn't attached, as it does once the chat renders "
-                + "interactively.");
+        .LastOrDefault(events => events.FeedId == feedId),
+        "The chat's script hasn't attached, as it does once the chat renders interactively.");
 
     // The events the speech recognition script calls back for this dictation button, matched by its id.
-    public SpeechToTextEvents SpeechToText(IElement button) => Js.Invocations["attachSpeechToText"]
+    public SpeechToTextEvents SpeechToText(IElement button) => Attached(() => Js.Invocations["attachSpeechToText"]
         .Select(call => call.Arguments.ElementAtOrDefault(1) as DotNetObjectReference<SpeechToTextEvents>)
         .Where(handed => handed is not null && IsLive(handed)).Select(handed => handed!.Value)
-        .LastOrDefault(events => events.ButtonId == button.Id)
-            ?? throw new InvalidOperationException("The dictation button's script hasn't attached, as it does once "
-                + "the button renders interactively.");
+        .LastOrDefault(events => events.ButtonId == button.Id),
+        "The dictation button's script hasn't attached, as it does once the button renders interactively.");
 
     // A link goes to its address, as in a browser, unless it opens in a new tab and leaves this page where it is.
     public void Follow(IElement action)
@@ -307,6 +298,32 @@ internal sealed class ScriptCalls(IServiceProvider services, Func<Func<Task>, Ta
         var before = browser?.Copied.Count ?? 0;
         await press();
         return browser is not null && browser.Copied.Count > before ? browser.Copied[^1] : null;
+    }
+
+    // A script attaches in the after-render step, which can follow the render a test waited for and causes no render
+    // itself, so retry the lookup on the renderer's dispatcher, where calls are recorded, until bUnit's wait timeout.
+    public T Attached<T>(Func<T?> find, string missing)
+        where T : class
+    {
+        var waited = Stopwatch.StartNew();
+        while (true)
+        {
+            T? found = null;
+            invoke(() =>
+            {
+                found = find();
+                return Task.CompletedTask;
+            }).GetAwaiter().GetResult();
+            if (found is not null)
+            {
+                return found;
+            }
+            if (waited.Elapsed >= BunitContext.DefaultWaitTimeout)
+            {
+                throw new InvalidOperationException(missing);
+            }
+            Thread.Sleep(10);
+        }
     }
 
     private DialogService Dialogs => services.GetRequiredService<DialogService>();
@@ -3232,9 +3249,9 @@ public sealed class TbNavMenuDriver
     }
 
     // The events the popover script calls back as a row's group opens and closes.
-    private PopoverEvents RowGroup(IElement toggle) => _scripts.Popover(toggle.GetAttribute("aria-controls")!)
-        ?? throw new InvalidOperationException("The nav menu's popup script hasn't attached, as it does once the "
-            + "menu renders interactively.");
+    private PopoverEvents RowGroup(IElement toggle) => _scripts.Attached(
+        () => _scripts.Popover(toggle.GetAttribute("aria-controls")!),
+        "The nav menu's popup script hasn't attached, as it does once the menu renders interactively.");
 
     // The menu, or the links of the group the path ends at. Found again for each step, since opening a group renders
     // new markup.
@@ -3319,7 +3336,11 @@ public sealed class TbTextDriver
 
     /// <summary>Tells text with <c>MaxLines</c> and <c>ShowFullText</c> whether its box cuts it off, as its script does
     /// in a browser whenever the box or the text changes.</summary>
-    public Task SetCutAsync(bool cut) => _scripts.InvokeAsync(() => (_cut ??= _scripts.Text(_find())).OnCut(cut, false));
+    public async Task SetCutAsync(bool cut)
+    {
+        var events = _cut ??= _scripts.Text(_find());
+        await _scripts.InvokeAsync(() => events.OnCut(cut, false));
+    }
 
     // Read as a browser shows it, with the markup's line breaks and indents as single spaces.
     internal static string? FullTextOf(IElement text) =>
@@ -5403,9 +5424,15 @@ public sealed class TbDialogDriver
     /// <summary>The dialog, while it's open.</summary>
     public IElement Element => Find();
 
-    /// <summary>Returns the open dialog, without waiting, to find what it shows. A dialog on a static page opens and
-    /// closes in the browser, so this throws for one, as it does when no dialog with the title is open.</summary>
-    public async Task<IElement> WaitForAsync() => Find();
+    /// <summary>Waits up to <c>BunitContext.DefaultWaitTimeout</c> for the open dialog's script to attach, then
+    /// returns the dialog, to find what it shows. A dialog on a static page opens and closes in the browser, so
+    /// this throws for one, as it does when no dialog with the title is open.</summary>
+    public async Task<IElement> WaitForAsync()
+    {
+        var dialog = Find();
+        _scripts.Dialog(dialog);
+        return dialog;
+    }
 
     /// <summary>Waits until the app has closed the dialog, as it does once a save it started has finished. Returns at
     /// once when the dialog isn't open.</summary>
@@ -6174,8 +6201,8 @@ public sealed class TbTreeDriver
         }
 
         var key = element.GetAttribute("data-key")!;
-        await _scripts.InvokeAsync(() => _scripts.Tree(_find().GetAttribute("aria-label")).OnKey(key, "F2", false,
-            false));
+        var tree = _scripts.Tree(_find().GetAttribute("aria-label"));
+        await _scripts.InvokeAsync(() => tree.OnKey(key, "F2", false, false));
         var box = Item(row).QuerySelector("[data-part=rename]")!;
         await box.TriggerEventAsync("oninput", new ChangeEventArgs { Value = text });
         await Item(row).QuerySelector("[data-part=rename]")!.TriggerEventAsync("onkeydown",
@@ -7893,18 +7920,18 @@ internal static class GroupLists
 
         var (id, listId, targetId) = (item.GetAttribute("data-key")!, other.GetAttribute("data-list-id")!,
             target?.GetAttribute("data-key"));
+        var tree = IsTree(from) ? scripts.Tree(LabelOf(from)) : null;
+        var events = tree is null ? scripts.Sortable(LabelOf(from)) : null;
         await scripts.InvokeAsync(async () =>
         {
-            if (IsTree(from))
+            if (tree is not null)
             {
-                var tree = scripts.Tree(LabelOf(from));
                 await tree.OnDragOverList(id, listId, targetId, position);
                 await tree.OnDropList(id, listId, targetId, position);
                 return;
             }
 
-            var events = scripts.Sortable(LabelOf(from));
-            await events.OnDragOverList(id, listId, targetId, position);
+            await events!.OnDragOverList(id, listId, targetId, position);
             await events.OnDropList(id, listId, targetId, position);
         });
     }
@@ -8947,8 +8974,8 @@ public sealed class TbSchedulerDriver
             .GetAttribute("data-slots")!, CultureInfo.InvariantCulture));
         var date = DateOnly.FromDateTime(start);
         await GoToAsync(date);
-        await _scripts.InvokeAsync(() => _scripts.Scheduler(_find().GetAttribute("aria-label"))
-            .OnSelect(date, first, last));
+        var scheduler = _scripts.Scheduler(_find().GetAttribute("aria-label"));
+        await _scripts.InvokeAsync(() => scheduler.OnSelect(date, first, last));
     }
 
     /// <summary>Selects the whole of <paramref name="date"/>, as a user picking its all-day cell would, after going to
@@ -8956,6 +8983,7 @@ public sealed class TbSchedulerDriver
     public async Task SelectAllDayAsync(DateOnly date)
     {
         await GoToAsync(date);
-        await _scripts.InvokeAsync(() => _scripts.Scheduler(_find().GetAttribute("aria-label")).OnSelect(date, -1, -1));
+        var scheduler = _scripts.Scheduler(_find().GetAttribute("aria-label"));
+        await _scripts.InvokeAsync(() => scheduler.OnSelect(date, -1, -1));
     }
 }
