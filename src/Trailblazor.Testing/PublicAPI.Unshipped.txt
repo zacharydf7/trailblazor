@@ -11,3 +11,13 @@ Trailblazor.Testing.TbSchedulerDriver.ShowViewAsync(Trailblazor.SchedulerView vi
 Trailblazor.Testing.TbSchedulerDriver.View.get -> Trailblazor.SchedulerView
 Trailblazor.Testing.TrailblazorMarkup.Scheduler(string? name = null) -> Trailblazor.Testing.TbSchedulerDriver!
 Trailblazor.Testing.TbDialogDriver.CloseAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.BrowserFile.Options.get -> Trailblazor.SaveFileOptions?
+Trailblazor.Testing.BrowserFile.Options.init -> void
+Trailblazor.Testing.FakeBrowserService.FolderName.get -> string?
+Trailblazor.Testing.FakeBrowserService.FolderName.set -> void
+Trailblazor.Testing.FakeBrowserService.FolderSaves.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.Testing.BrowserFile!>!
+Trailblazor.Testing.FakeBrowserService.PickFolderAsync() -> System.Threading.Tasks.Task<Trailblazor.IBrowserFolder?>!
+Trailblazor.Testing.FakeBrowserService.SaveAsync(System.IO.Stream! content, string! fileName, Trailblazor.SaveFileOptions! options) -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.FakeBrowserService.CanPickFolder.get -> bool
+Trailblazor.Testing.FakeBrowserService.CanPickFolder.set -> void
+Trailblazor.Testing.FakeBrowserService.CanPickFolderAsync() -> System.Threading.Tasks.Task<bool>!

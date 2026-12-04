@@ -181,6 +181,13 @@ public class TbCopyButtonTests : BunitContext
         public Task<bool> SaveAsync(Stream content, string fileName, string? contentType = null) =>
             _fake.SaveAsync(content, fileName, contentType);
 
+        public Task<bool> SaveAsync(Stream content, string fileName, SaveFileOptions options) =>
+            _fake.SaveAsync(content, fileName, options);
+
+        public Task<bool> CanPickFolderAsync() => _fake.CanPickFolderAsync();
+
+        public Task<IBrowserFolder?> PickFolderAsync() => _fake.PickFolderAsync();
+
         public Task<bool> CanPickColorAsync() => _fake.CanPickColorAsync();
 
         public Task<string?> PickColorAsync() => _fake.PickColorAsync();

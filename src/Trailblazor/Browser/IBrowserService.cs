@@ -16,11 +16,32 @@ public interface IBrowserService
     /// position and left open.</summary>
     Task DownloadAsync(Stream content, string fileName, string? contentType = null);
 
+    // Only a literal null third argument is ambiguous; callers without a content type omit it rather than pass null.
+#pragma warning disable RS0027
     /// <summary>Lets the user choose where to save the stream, in browsers with the File System Access API, and
     /// downloads it in the others. Call it from a click handler, since the browser opens the save dialog only soon
-    /// after the user acts. The stream is read from its current position and left open.</summary>
+    /// after the user acts. The stream is read from its current position and left open. With a content type and a
+    /// file name with an extension, the dialog offers that kind of file with that extension, such as text/csv as
+    /// .csv.</summary>
     /// <returns>False when the user cancels the save dialog, and true otherwise.</returns>
     Task<bool> SaveAsync(Stream content, string fileName, string? contentType = null);
+
+    /// <summary>Saves the stream as <see cref="SaveAsync(Stream, string, string?)"/> does, offering the kinds of file
+    /// the options name in the save dialog.</summary>
+    /// <returns>False when the user cancels the save dialog, and true otherwise.</returns>
+    Task<bool> SaveAsync(Stream content, string fileName, SaveFileOptions options);
+#pragma warning restore RS0027
+
+    /// <summary>Whether the browser has a folder dialog for <see cref="PickFolderAsync"/>, so an app can download the
+    /// files one by one where it doesn't.</summary>
+    Task<bool> CanPickFolderAsync();
+
+    /// <summary>Lets the user choose a folder to save several files in, in browsers with the File System Access API.
+    /// Call it from a click handler, since the browser opens the folder dialog only soon after the user acts. The
+    /// browser asks the user to let the page change the folder.</summary>
+    /// <returns>The folder, or null when the user cancels or the browser has no folder dialog. If the browser refuses
+    /// to open the dialog, as it does long after the user acts, the call throws a <c>JSException</c>.</returns>
+    Task<IBrowserFolder?> PickFolderAsync();
 
     /// <summary>Whether the browser has an eyedropper for <see cref="PickColorAsync"/>, so the button for it can be
     /// left out where it would do nothing.</summary>

@@ -12,3 +12,9 @@ Trailblazor.Testing.Playwright.TbSchedulerLocator.TbSchedulerLocator(Microsoft.P
 Trailblazor.Testing.Playwright.TbSchedulerLocator.ViewAsync() -> System.Threading.Tasks.Task<Trailblazor.SchedulerView>!
 Trailblazor.Testing.Playwright.TrailblazorPage.Scheduler(string? name = null) -> Trailblazor.Testing.Playwright.TbSchedulerLocator!
 Trailblazor.Testing.Playwright.TbDialogLocator.CloseAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbBrowserLocator.FolderSavesAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Trailblazor.Testing.Playwright.SavedFile!>!>!
+Trailblazor.Testing.Playwright.TbBrowserLocator.SetFolderNameAsync(string? name) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.SavedFile.ExcludeAcceptAll.get -> bool
+Trailblazor.Testing.Playwright.SavedFile.ExcludeAcceptAll.init -> void
+Trailblazor.Testing.Playwright.SavedFile.Types.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.SaveFileType!>!
+Trailblazor.Testing.Playwright.SavedFile.Types.init -> void

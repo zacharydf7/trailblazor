@@ -1,5 +1,6 @@
 @page "/browser"
 @using System.Text
+@using Microsoft.JSInterop
 @implements IAsyncDisposable
 @inject IBrowserService Browser
 
@@ -8,6 +9,11 @@
         <TbButton OnClick="CopyAsync">Copy</TbButton>
         <TbButton OnClick="DownloadAsync">Download</TbButton>
         <TbButton OnClick="SaveAsync">Save</TbButton>
+        <TbButton OnClick="SaveUtf8Async">Save as UTF-8</TbButton>
+        <TbButton OnClick="SaveWithoutExtensionAsync">Save without an extension</TbButton>
+        <TbButton OnClick="SaveSpreadsheetAsync">Save a spreadsheet</TbButton>
+        <TbButton OnClick="SaveToFolderAsync">Save to a folder</TbButton>
+        <TbButton OnClick="SaveAPathToFolderAsync">Save a path to a folder</TbButton>
         <TbButton OnClick="PickColorAsync">Pick a color</TbButton>
         <TbButton OnClick="ScrollAsync">Scroll to the end</TbButton>
         <TbButton OnClick="ScrollToNoteAsync">Scroll to the note</TbButton>
@@ -88,6 +94,75 @@
     {
         using var content = new MemoryStream(Encoding.UTF8.GetBytes(Notes));
         _result = $"saved {await Browser.SaveAsync(content, "notes.txt", "text/plain")}";
+    }
+
+    private async Task SaveUtf8Async()
+    {
+        using var content = new MemoryStream(Encoding.UTF8.GetBytes(Notes));
+        _result = $"saved {await Browser.SaveAsync(content, "notes.txt", "text/plain; charset=utf-8")}";
+    }
+
+    private async Task SaveWithoutExtensionAsync()
+    {
+        using var content = new MemoryStream(Encoding.UTF8.GetBytes(Notes));
+        _result = $"saved {await Browser.SaveAsync(content, "notes", "text/plain")}";
+    }
+
+    private async Task SaveSpreadsheetAsync()
+    {
+        using var content = new MemoryStream(Encoding.UTF8.GetBytes(Notes));
+        var options = new SaveFileOptions
+        {
+            ContentType = "text/csv",
+            Types = [new("Spreadsheet", new Dictionary<string, IReadOnlyList<string>> { ["text/csv"] = [".csv"] })],
+            ExcludeAcceptAll = true
+        };
+        _result = $"saved {await Browser.SaveAsync(content, "trails.csv", options)}";
+    }
+
+    private async Task SaveToFolderAsync()
+    {
+        var canPick = await Browser.CanPickFolderAsync();
+        IBrowserFolder? picked;
+        try
+        {
+            picked = await Browser.PickFolderAsync();
+        }
+        catch (JSException)
+        {
+            _result = "folder refused";
+            return;
+        }
+
+        await using var folder = picked;
+        if (folder is null)
+        {
+            _result = $"can pick {canPick}, no folder";
+            return;
+        }
+
+        foreach (var day in new[] { "one", "two" })
+        {
+            using var content = new MemoryStream(Encoding.UTF8.GetBytes($"Day {day}"));
+            await folder.SaveAsync(content, $"{day}.txt");
+        }
+
+        _result = $"saved in {folder.Name}";
+    }
+
+    private async Task SaveAPathToFolderAsync()
+    {
+        await using var folder = await Browser.PickFolderAsync();
+        using var content = new MemoryStream(Encoding.UTF8.GetBytes("Day one"));
+        try
+        {
+            await folder!.SaveAsync(content, "trips/one.txt");
+            _result = "saved";
+        }
+        catch (ArgumentException)
+        {
+            _result = "not a file name";
+        }
     }
 
     private async Task PickColorAsync() =>

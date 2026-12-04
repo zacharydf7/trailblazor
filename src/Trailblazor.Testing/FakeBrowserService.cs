@@ -11,6 +11,7 @@ public sealed class FakeBrowserService : IBrowserService
     private readonly List<string> _copied = [];
     private readonly List<BrowserFile> _downloads = [];
     private readonly List<BrowserFile> _saves = [];
+    private readonly List<BrowserFile> _folderSaves = [];
     private readonly List<ScrollRequest> _scrolledTo = [];
     private readonly List<SelectorScrollRequest> _scrolledToSelectors = [];
     private readonly List<TopScrollRequest> _scrolledToTop = [];
@@ -34,6 +35,17 @@ public sealed class FakeBrowserService : IBrowserService
 
     /// <summary>Whether the user cancels the save dialog. When true, nothing is saved.</summary>
     public bool CancelsSave { get; set; }
+
+    /// <summary>The answer to <see cref="CanPickFolderAsync"/>. When false, <see cref="PickFolderAsync"/> returns
+    /// null.</summary>
+    public bool CanPickFolder { get; set; } = true;
+
+    /// <summary>The name of the folder the user picks with <see cref="PickFolderAsync"/>, Exports unless set, or null
+    /// to have the user cancel.</summary>
+    public string? FolderName { get; set; } = "Exports";
+
+    /// <summary>The files saved in a folder from <see cref="PickFolderAsync"/>, oldest first.</summary>
+    public IReadOnlyList<BrowserFile> FolderSaves => _folderSaves;
 
     /// <summary>The answer to <see cref="CanPickColorAsync"/>.</summary>
     public bool CanPickColor { get; set; } = true;
@@ -120,17 +132,30 @@ public sealed class FakeBrowserService : IBrowserService
     public async Task DownloadAsync(Stream content, string fileName, string? contentType = null) =>
         _downloads.Add(await ReadAsync(content, fileName, contentType));
 
+#pragma warning disable RS0027 // As on IBrowserService.
     /// <inheritdoc />
-    public async Task<bool> SaveAsync(Stream content, string fileName, string? contentType = null)
+    public Task<bool> SaveAsync(Stream content, string fileName, string? contentType = null) =>
+        SaveAsync(content, fileName, new SaveFileOptions { ContentType = contentType });
+#pragma warning restore RS0027
+
+    /// <inheritdoc />
+    public async Task<bool> SaveAsync(Stream content, string fileName, SaveFileOptions options)
     {
         if (CancelsSave)
         {
             return false;
         }
 
-        _saves.Add(await ReadAsync(content, fileName, contentType));
+        _saves.Add(await ReadAsync(content, fileName, options.ContentType) with { Options = options });
         return true;
     }
+
+    /// <inheritdoc />
+    public Task<bool> CanPickFolderAsync() => Task.FromResult(CanPickFolder);
+
+    /// <inheritdoc />
+    public Task<IBrowserFolder?> PickFolderAsync() => Task.FromResult<IBrowserFolder?>(
+        CanPickFolder && FolderName is not null ? new Folder(FolderName, _folderSaves) : null);
 
     /// <inheritdoc />
     public Task<bool> CanPickColorAsync() => Task.FromResult(CanPickColor);
@@ -214,6 +239,19 @@ public sealed class FakeBrowserService : IBrowserService
         return new BrowserFile(fileName, contentType, bytes.ToArray());
     }
 
+    private sealed class Folder(string name, List<BrowserFile> saves) : IBrowserFolder
+    {
+        public string Name => name;
+
+        public async Task SaveAsync(Stream content, string fileName)
+        {
+            FolderFileName.Check(fileName);
+            saves.Add(await ReadAsync(content, fileName, contentType: null));
+        }
+
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+
     private sealed class Observation(Action stop) : IAsyncDisposable
     {
         public ValueTask DisposeAsync()
@@ -239,4 +277,8 @@ public sealed record BrowserFile(string FileName, string? ContentType, byte[] Co
 {
     /// <summary>The content read as UTF-8 text.</summary>
     public string Text => Encoding.UTF8.GetString(Content);
+
+    /// <summary>What a save offered in the save dialog, or null for a download or a file saved in a folder.
+    /// </summary>
+    public SaveFileOptions? Options { get; init; }
 }

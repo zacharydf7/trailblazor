@@ -13,7 +13,8 @@ public static class FakeBrowser
     private const string Script = """
         (() => {
             const fake = window.trailblazorFakeBrowser =
-                { copied: [], saves: [], cancelsSave: false, pickedColor: null };
+                { copied: [], saves: [], cancelsSave: false, folderSaves: [], folderName: 'Exports',
+                    pickedColor: null };
             if (!navigator.clipboard) {
                 Object.defineProperty(navigator, 'clipboard', { value: {}, configurable: true });
             }
@@ -25,27 +26,40 @@ public static class FakeBrowser
                     }
                 }
             };
-            // A save keeps its file's name and its bytes as base64, for the test to read.
+            // A save keeps its file's name, its bytes as base64 and what the dialog offered, for the test to read.
+            const savedFile = (fileName, saves, offered) => ({
+                kind: 'file',
+                name: fileName,
+                async createWritable() {
+                    const chunks = [];
+                    return new WritableStream({
+                        write(chunk) { chunks.push(chunk); },
+                        async close() {
+                            let binary = '';
+                            new Uint8Array(await new Blob(chunks).arrayBuffer())
+                                .forEach(byte => { binary += String.fromCharCode(byte); });
+                            saves.push([fileName, btoa(binary), ...offered]);
+                        },
+                    });
+                },
+            });
             window.showSaveFilePicker = async options => {
                 if (fake.cancelsSave) {
                     throw new DOMException('The user canceled the save dialog.', 'AbortError');
                 }
-                const fileName = options?.suggestedName ?? '';
+                const types = (options?.types ?? [])
+                    .map(type => ({ description: type.description ?? '', accept: type.accept }));
+                return savedFile(options?.suggestedName ?? '', fake.saves,
+                    [JSON.stringify(types), String(options?.excludeAcceptAllOption === true)]);
+            };
+            window.showDirectoryPicker = async () => {
+                if (fake.folderName === null) {
+                    throw new DOMException('The user canceled the folder dialog.', 'AbortError');
+                }
                 return {
-                    kind: 'file',
-                    name: fileName,
-                    async createWritable() {
-                        const chunks = [];
-                        return new WritableStream({
-                            write(chunk) { chunks.push(chunk); },
-                            async close() {
-                                let binary = '';
-                                new Uint8Array(await new Blob(chunks).arrayBuffer())
-                                    .forEach(byte => { binary += String.fromCharCode(byte); });
-                                fake.saves.push([fileName, btoa(binary)]);
-                            },
-                        });
-                    },
+                    kind: 'directory',
+                    name: fake.folderName,
+                    async getFileHandle(fileName) { return savedFile(fileName, fake.folderSaves, ['[]', 'false']); },
                 };
             };
             window.EyeDropper = class {
@@ -62,7 +76,9 @@ public static class FakeBrowser
     /// <summary>Replaces this page's clipboard, in every browser, with one that keeps the text the app copies for
     /// <see cref="TbBrowserLocator.CopiedAsync"/>, so copying needs no permission. It also gives every browser a save
     /// dialog that saves each file for <see cref="TbBrowserLocator.SavesAsync"/>, or cancels after
-    /// <see cref="TbBrowserLocator.SetCancelsSaveAsync"/>, and an eyedropper that picks the color
+    /// <see cref="TbBrowserLocator.SetCancelsSaveAsync"/>, a folder dialog whose folder keeps each file for
+    /// <see cref="TbBrowserLocator.FolderSavesAsync"/>, or cancels after
+    /// <see cref="TbBrowserLocator.SetFolderNameAsync"/> sets the name to null, and an eyedropper that picks the color
     /// <see cref="TbBrowserLocator.SetPickedColorAsync"/> sets. Call it before the page opens the app, or reload the
     /// page after. What the page copied and saved, and the answers set, are forgotten when it loads again.</summary>
     public static Task UseFakeBrowserAsync(this IPage page) => InitScript.AddAsync(page, Script);

@@ -17,10 +17,22 @@ internal sealed class BrowserService(JsModuleLoader modules, ILogger<BrowserServ
         await (await ImportAsync()).InvokeVoidAsync("download", stream, fileName, contentType);
     }
 
-    public async Task<bool> SaveAsync(Stream content, string fileName, string? contentType = null)
+    public Task<bool> SaveAsync(Stream content, string fileName, string? contentType = null) =>
+        SaveAsync(content, fileName, new SaveFileOptions { ContentType = contentType });
+
+    public async Task<bool> SaveAsync(Stream content, string fileName, SaveFileOptions options)
     {
         using var stream = new DotNetStreamReference(content, leaveOpen: true);
-        return await (await ImportAsync()).InvokeAsync<bool>("save", stream, fileName, contentType);
+        return await (await ImportAsync()).InvokeAsync<bool>("save", stream, fileName, options.ContentType,
+            options.Types, options.ExcludeAcceptAll);
+    }
+
+    public async Task<bool> CanPickFolderAsync() => await (await ImportAsync()).InvokeAsync<bool>("canPickFolder");
+
+    public async Task<IBrowserFolder?> PickFolderAsync()
+    {
+        var handle = await (await ImportAsync()).InvokeAsync<IJSObjectReference?>("pickFolder");
+        return handle is null ? null : new BrowserFolder(handle, await handle.InvokeAsync<string>("getName"));
     }
 
     public async Task<bool> CanPickColorAsync() => await (await ImportAsync()).InvokeAsync<bool>("canPickColor");
@@ -81,6 +93,20 @@ internal sealed class BrowserService(JsModuleLoader modules, ILogger<BrowserServ
     }
 
     private Task<IJSObjectReference> ImportAsync() => modules.ImportAsync("./_content/Trailblazor/browser.js");
+
+    private sealed class BrowserFolder(IJSObjectReference handle, string name) : IBrowserFolder
+    {
+        public string Name => name;
+
+        public async Task SaveAsync(Stream content, string fileName)
+        {
+            FolderFileName.Check(fileName);
+            using var stream = new DotNetStreamReference(content, leaveOpen: true);
+            await handle.InvokeVoidAsync("save", stream, fileName);
+        }
+
+        public ValueTask DisposeAsync() => handle.DisposeHandleAsync();
+    }
 
     private sealed class Observation(IJSObjectReference handle, IDisposable? listener = null) : IAsyncDisposable
     {

@@ -42,7 +42,7 @@ public static class GuideCatalog
             "Copy to the clipboard, download and save files, pick colors, scroll, follow the viewport and media "
                 + "queries, and read the time zone from C#.")
         {
-            Api = [typeof(IBrowserService)],
+            Api = [typeof(IBrowserService), typeof(SaveFileOptions), typeof(SaveFileType), typeof(IBrowserFolder)],
         },
         new("guides/announcements", "Announcements",
             "Tell screen reader users about changes they can't see, and clear the messages once heard.")

@@ -1828,29 +1828,36 @@
         <DocsHeading Id="fake-browser" Text="Test copies, saves and the eyedropper" Class="docs-section" />
         <TbText>
             Chromium copies to the clipboard only when the test grants it permission, other browsers give a test no
-            way to read the clipboard back, and a test can't answer a save dialog or the eyedropper, which only some
-            browsers have. Fakes stand in for all three.
+            way to read the clipboard back, and a test can't answer a save or folder dialog or the eyedropper, which
+            only some browsers have. Fakes stand in for them all.
         </TbText>
         <ul>
             <li>
                 In bUnit, <code>AddTrailblazor()</code> makes a <code>FakeBrowserService</code> the
                 <code>IBrowserService</code>; get it from <code>Services</code>. <code>Copied</code> and
                 <code>Saves</code> list what was copied and saved, oldest first, <code>CancelsSave</code> makes the
-                user cancel the save dialog, and <code>PickedColor</code> sets the color the eyedropper picks. The
+                user cancel the save dialog, <code>FolderName</code> names the folder the user picks,
+                <code>"Exports"</code> unless set, or null to cancel, and
+                <code>PickedColor</code> sets the color the eyedropper picks. The
                 <a href="guides/browser#testing">browser guide</a> lists the rest of what it records.
             </li>
             <li>
                 In Playwright, call <code>page.UseFakeBrowserAsync()</code> from
                 <code>Trailblazor.Testing.Playwright</code> before the page opens the app, or reload the page after.
-                In every browser, it replaces the clipboard with one that needs no permission and adds a save dialog
-                and an eyedropper that answer as the test says.
+                In every browser, it replaces the clipboard with one that needs no permission and adds a save dialog,
+                a folder dialog and an eyedropper that answer as the test says.
             </li>
             <li>
-                <code>page.Tb().Browser</code> then reads and answers them: <code>CopiedAsync()</code> and
-                <code>SavesAsync()</code> list what was copied and saved, oldest first, with each file's name, bytes
-                and <code>Text</code>; <code>SetCancelsSaveAsync(true)</code> makes the user cancel the save dialog;
-                and <code>SetPickedColorAsync(color)</code> sets the color the eyedropper picks. While none is set, the
-                eyedropper cancels.
+                <code>page.Tb().Browser</code> then reads what the page did: <code>CopiedAsync()</code> lists what was
+                copied, <code>SavesAsync()</code> what was saved, with each file's name, bytes, <code>Text</code> and
+                the kinds of file the dialog offered, and <code>FolderSavesAsync()</code> the files saved in a picked
+                folder, each oldest first.
+            </li>
+            <li>
+                It also sets how the user answers: <code>SetCancelsSaveAsync(true)</code> cancels the save dialog,
+                <code>SetFolderNameAsync(name)</code> names the folder picked, <code>"Exports"</code> until set, or
+                with null makes the user cancel, and <code>SetPickedColorAsync(color)</code> sets the color the
+                eyedropper picks. While none is set, the eyedropper cancels.
             </li>
             <li>
                 A download still goes through Playwright's own download events, and everything the fake records or is
@@ -2882,9 +2889,10 @@
             + "`Polite` and `Assertive` are locators for the messages showing."),
         new("Fake browser", "Nothing: it reads what the page did while UseFakeBrowserAsync stands in for the browser",
             "`Browser.CopiedAsync()` and `SavesAsync()` read what the page copied and saved, oldest first, each saved "
-            + "file with its name, bytes and `Text`. "
-            + "`SetCancelsSaveAsync(true)` makes the user cancel the save dialog, and `SetPickedColorAsync(color)` "
-            + "sets the color the eyedropper picks."),
+            + "file with its name, bytes, `Text` and the kinds of file the dialog offered, and `FolderSavesAsync()` "
+            + "the files saved in a picked folder. `SetCancelsSaveAsync(true)` makes the user cancel the save dialog, "
+            + "`SetFolderNameAsync(name)` names the folder the user picks, or with null makes the user cancel, and "
+            + "`SetPickedColorAsync(color)` sets the color the eyedropper picks."),
         new("Server clock", "Nothing: it moves the clock of the app the page opened",
             "`AdvanceTimeAsync(by)` moves the app's test clock on, firing the timers that come due, and "
             + "`SetTimeAsync(to)` sets its date and time; both return the clock's new time. The app maps the clock "

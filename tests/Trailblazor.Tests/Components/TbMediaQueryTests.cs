@@ -251,6 +251,13 @@ public class TbMediaQueryTests : BunitContext
         public Task<bool> SaveAsync(Stream content, string fileName, string? contentType = null) =>
             throw new NotSupportedException();
 
+        public Task<bool> SaveAsync(Stream content, string fileName, SaveFileOptions options) =>
+            throw new NotSupportedException();
+
+        public Task<bool> CanPickFolderAsync() => throw new NotSupportedException();
+
+        public Task<IBrowserFolder?> PickFolderAsync() => throw new NotSupportedException();
+
         public Task<bool> CanPickColorAsync() => throw new NotSupportedException();
 
         public Task<string?> PickColorAsync() => throw new NotSupportedException();

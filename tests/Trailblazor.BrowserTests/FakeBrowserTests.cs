@@ -81,7 +81,7 @@ public class FakeBrowserTests(BrowserFixture fixture) : BrowserTest(fixture)
     {
         var page = await OpenAsync(browser, "/browser");
 
-        await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
 
         await Expect(page.GetByTestId("result")).ToHaveTextAsync("saved True");
         var save = Assert.Single(await page.Tb().Browser.SavesAsync());
@@ -94,10 +94,54 @@ public class FakeBrowserTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await OpenAsync(browser, "/browser");
 
         await page.Tb().Browser.SetCancelsSaveAsync(true);
-        await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
 
         await Expect(page.GetByTestId("result")).ToHaveTextAsync("saved False");
         Assert.Empty(await page.Tb().Browser.SavesAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SavesAsync_ShouldReadWhatTheDialogOffered_WhenTheAppSavesWithOptions(string browser)
+    {
+        var page = await OpenAsync(browser, "/browser");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Save a spreadsheet" }).ClickAsync();
+
+        await Expect(page.GetByTestId("result")).ToHaveTextAsync("saved True");
+        var save = Assert.Single(await page.Tb().Browser.SavesAsync());
+        var type = Assert.Single(save.Types);
+        Assert.Equal("Spreadsheet", type.Description);
+        Assert.Equal([".csv"], type.Accept["text/csv"]);
+        Assert.True(save.ExcludeAcceptAll);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task UseFakeBrowser_ShouldRecordEachFileSavedInTheFolder_WhenTheAppPicksOne(string browser)
+    {
+        var page = await OpenAsync(browser, "/browser");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Save to a folder" }).ClickAsync();
+
+        await Expect(page.GetByTestId("result")).ToHaveTextAsync("saved in Exports");
+        Assert.Equal([("one.txt", "Day one"), ("two.txt", "Day two")],
+            (await page.Tb().Browser.FolderSavesAsync()).Select(save => (save.FileName, save.Text)));
+        Assert.Empty(await page.Tb().Browser.SavesAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SetFolderName_ShouldNameTheFolderOrCancelIt_WhenSet(string browser)
+    {
+        var page = await OpenAsync(browser, "/browser");
+        var saveToFolder = page.GetByRole(AriaRole.Button, new() { Name = "Save to a folder" });
+
+        await page.Tb().Browser.SetFolderNameAsync("Trips");
+        await saveToFolder.ClickAsync();
+        await Expect(page.GetByTestId("result")).ToHaveTextAsync("saved in Trips");
+        await page.Tb().Browser.SetFolderNameAsync(null);
+        await saveToFolder.ClickAsync();
+
+        await Expect(page.GetByTestId("result")).ToHaveTextAsync("can pick True, no folder");
+        Assert.Equal(2, (await page.Tb().Browser.FolderSavesAsync()).Count);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

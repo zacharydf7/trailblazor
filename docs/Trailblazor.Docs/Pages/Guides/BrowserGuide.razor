@@ -36,6 +36,12 @@
                     <TbButton OnClick="CopyAsync">Copy the link</TbButton>
                     <TbButton Variant="Variant.Outlined" OnClick="DownloadAsync">Download the list</TbButton>
                     <TbButton Variant="Variant.Outlined" OnClick="SaveAsync">Save the list</TbButton>
+                    @if (_canPickFolder)
+                    {
+                        <TbButton Variant="Variant.Outlined" OnClick="SaveToFolderAsync">
+                            Save both lists to a folder
+                        </TbButton>
+                    }
                     @if (_canPickColor)
                     {
                         <TbButton Variant="Variant.Outlined" OnClick="PickColorAsync">Pick a color</TbButton>
@@ -76,11 +82,35 @@
             <li><code>DownloadAsync</code> downloads a stream as a file.</li>
             <li>
                 In browsers with a save dialog, <code>SaveAsync</code> opens it so the user chooses the folder and name;
-                in others it downloads the file. It returns false when the user cancels.
+                in others it downloads the file. Given a content type and a file name with an extension, the dialog
+                offers that kind of file with that extension, such as <code>text/csv</code> as <code>.csv</code>. It
+                returns false when the user cancels.
+            </li>
+            <li>
+                Pass <code>SaveFileOptions</code> instead of a content type to offer kinds of file of your own in its
+                <code>Types</code>. Set <code>ExcludeAcceptAll</code> to leave out the dialog's All files choice.
+            </li>
+            <li>
+                <code>PickFolderAsync</code> lets the user choose a folder, and the folder's <code>SaveAsync</code>
+                writes each file there, replacing one with the same name, with no dialog per file. The browser then
+                asks the user to let the page change the folder. Dispose of the folder once the files are saved.
+            </li>
+            <li>
+                Only desktop Chromium-based browsers, on a secure page (HTTPS or localhost), have a folder dialog, so
+                check <code>CanPickFolderAsync</code> and download the files one by one where it's false. Some browsers
+                ask before a page downloads several files.
             </li>
         </ul>
-        <TbText>Neither closes the stream.</TbText>
+        <TbText>
+            None of them closes the stream. The browser opens a dialog only soon after the user acts, so call them from
+            a click handler. When the browser refuses, <code>SaveAsync</code> downloads the file, and
+            <code>PickFolderAsync</code> throws a <code>JSException</code>. When the user closes a dialog,
+            <code>SaveAsync</code> returns false and <code>PickFolderAsync</code> returns null instead of throwing the
+            browser's <code>AbortError</code>.
+        </TbText>
         <CodeBlock Label="Downloading and saving" Code="@Save" />
+        <CodeBlock Label="Offering kinds of file of your own" Code="@SaveWithTypes" />
+        <CodeBlock Label="Saving several files in a folder" Code="@SaveToFolder" />
 
         <DocsHeading Id="eyedropper" Text="Eyedropper" Class="docs-section" />
         <TbText>
@@ -162,13 +192,18 @@
         </TbText>
         <ul>
             <li>
-                Check what a component copied, downloaded or saved, what it scrolled to with <code>ScrolledTo</code>,
+                Check what a component copied, downloaded or saved, with each save's <code>Options</code>, the files it
+                saved in a folder with <code>FolderSaves</code>, what it scrolled to with <code>ScrolledTo</code>,
                 <code>ScrolledToSelectors</code> and <code>ScrolledToTop</code>, and whether it holds the page still
                 with <code>IsScrollLocked</code>.
             </li>
             <li>
                 Set what the browser answers, such as the color the user picks, the viewport's size, its
                 <code>TimeZone</code>, which is UTC unless set, or which selectors match, with <code>Matches</code>.
+            </li>
+            <li>
+                Set the folder the user picks with <code>FolderName</code>, <code>"Exports"</code> unless set, or null
+                to have the user cancel. Set <code>CanPickFolder</code> to false for a browser with no folder dialog.
             </li>
             <li>
                 Set whether a media query matches with <code>SetMediaQueryAsync(query, matches)</code>, which tells
@@ -180,13 +215,17 @@
         <CodeBlock Label="A bUnit test" Code="@Test" />
         <TbText>
             In Playwright, <code>page.UseFakeBrowserAsync()</code> from <code>Trailblazor.Testing.Playwright</code>
-            stands in for the clipboard, the save dialog and the eyedropper, and <code>page.Tb().Browser</code>
+            stands in for the clipboard, the save and folder dialogs and the eyedropper, and
+            <code>page.Tb().Browser</code>
             reads what the page copied and saved and sets how the user answers. The
             <a href="guides/testing#fake-browser">testing guide</a> shows both fakes side by side.
         </TbText>
 
         <DocsHeading Id="api" Text="API" Class="docs-section" />
         <ApiTable Type="typeof(IBrowserService)" />
+        <ApiTable Type="typeof(SaveFileOptions)" />
+        <ApiTable Type="typeof(SaveFileType)" />
+        <ApiTable Type="typeof(IBrowserFolder)" />
 
         <DocsHeading Id="related" Text="Related" Class="docs-section" />
         <ul>
@@ -210,8 +249,10 @@
 
 @code {
     private const string Csv = "Item,Packed\nWater,yes\nMap,no\n";
+    private const string FoodCsv = "Item,Packed\nTrail mix,yes\nApples,no\n";
     private IAsyncDisposable? _observation;
     private bool _canPickColor;
+    private bool _canPickFolder;
     private string? _color;
     private Viewport? _viewport;
 
@@ -220,6 +261,7 @@
         if (firstRender)
         {
             _canPickColor = await Browser.CanPickColorAsync();
+            _canPickFolder = await Browser.CanPickFolderAsync();
             StateHasChanged();
             _observation = await Browser.ObserveViewportAsync(viewport =>
             {
@@ -249,6 +291,22 @@
         {
             Toasts.Show("List saved", Tone.Success);
         }
+    }
+
+    private async Task SaveToFolderAsync()
+    {
+        await using var folder = await Browser.PickFolderAsync();
+        if (folder is null)
+        {
+            return;
+        }
+
+        foreach (var (name, csv) in new[] { ("packing-list.csv", Csv), ("food-list.csv", FoodCsv) })
+        {
+            using var content = new MemoryStream(Encoding.UTF8.GetBytes(csv));
+            await folder.SaveAsync(content, name);
+        }
+        Toasts.Show($"Lists saved in {folder.Name}", Tone.Success);
     }
 
     private async Task PickColorAsync() => _color = await Browser.PickColorAsync() ?? _color;
@@ -286,6 +344,43 @@
         {
             Toasts.Show("List saved", Tone.Success);
         }
+        """;
+
+    private const string SaveWithTypes = """
+        var gpx = new Dictionary<string, IReadOnlyList<string>> { ["application/gpx+xml"] = [".gpx"] };
+        var options = new SaveFileOptions
+        {
+            ContentType = "application/gpx+xml",
+            Types = [new("GPS route", gpx)],
+            ExcludeAcceptAll = true
+        };
+        await Browser.SaveAsync(content, "ridge-loop.gpx", options);
+        """;
+
+    private const string SaveToFolder = """
+        if (!await Browser.CanPickFolderAsync())
+        {
+            foreach (var (name, csv) in reports)
+            {
+                using var download = new MemoryStream(Encoding.UTF8.GetBytes(csv));
+                await Browser.DownloadAsync(download, name, "text/csv");
+            }
+            return;
+        }
+
+        // Null when the user cancels.
+        await using var folder = await Browser.PickFolderAsync();
+        if (folder is null)
+        {
+            return;
+        }
+
+        foreach (var (name, csv) in reports)
+        {
+            using var content = new MemoryStream(Encoding.UTF8.GetBytes(csv));
+            await folder.SaveAsync(content, name);
+        }
+        Toasts.Show($"Saved {reports.Count} reports in {folder.Name}", Tone.Success);
         """;
 
     private const string Pick = """

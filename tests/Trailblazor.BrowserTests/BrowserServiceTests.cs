@@ -16,6 +16,8 @@ public class BrowserServiceTests(BrowserFixture fixture) : BrowserTest(fixture)
                 }
 
                 window.suggestedName = options.suggestedName;
+                window.pickerOptions =
+                    JSON.stringify({ types: options.types, exclude: options.excludeAcceptAllOption });
                 const chunks = [];
                 return {
                     createWritable: async () => new WritableStream({
@@ -27,7 +29,34 @@ public class BrowserServiceTests(BrowserFixture fixture) : BrowserTest(fixture)
         }
         """;
 
-    private static ILocator Button(IPage page, string name) => page.GetByRole(AriaRole.Button, new() { Name = name });
+    // Stands in for the browser's folder dialog, and keeps each file written in the folder by name.
+    private const string FolderPicker = """
+        failure => {
+            window.folder = {};
+            window.showDirectoryPicker = async options => {
+                if (failure) {
+                    throw new DOMException('', failure);
+                }
+
+                window.folderMode = options.mode;
+                return {
+                    name: 'Exports',
+                    getFileHandle: async (name, { create }) => ({
+                        createWritable: async () => {
+                            const chunks = [];
+                            return new WritableStream({
+                                write: chunk => { chunks.push(chunk); },
+                                close: async () => { window.folder[name] = create && await new Blob(chunks).text(); },
+                            });
+                        },
+                    }),
+                };
+            };
+        }
+        """;
+
+    private static ILocator Button(IPage page, string name) => page.GetByRole(AriaRole.Button,
+        new() { Name = name, Exact = true });
 
     private static ILocator Result(IPage page) => page.GetByTestId("result");
 
@@ -100,6 +129,84 @@ public class BrowserServiceTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory]
+    [InlineData("Save", """{"types":[{"accept":{"text/plain":[".txt"]}}],"exclude":false}""")]
+    [InlineData("Save as UTF-8", """{"types":[{"accept":{"text/plain":[".txt"]}}],"exclude":false}""")]
+    [InlineData("Save without an extension", """{"types":[],"exclude":false}""")]
+    [InlineData("Save a spreadsheet",
+        """{"types":[{"description":"Spreadsheet","accept":{"text/csv":[".csv"]}}],"exclude":true}""")]
+    public async Task Save_ShouldOfferTheKindsOfFileInTheDialog_WhenGivenAContentTypeOrOptions(string button,
+        string offered)
+    {
+        var page = await OpenAsync("chromium", "/browser");
+        await page.EvaluateAsync(SavePicker, null);
+
+        await Button(page, button).ClickAsync();
+
+        await Expect(Result(page)).ToHaveTextAsync("saved True");
+        Assert.Equal(offered, await page.EvaluateAsync<string>("window.pickerOptions"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task PickFolder_ShouldSaveEachFileInTheFolder_WhenTheUserPicksOne(string browser)
+    {
+        var page = await OpenAsync(browser, "/browser");
+        await page.EvaluateAsync(FolderPicker, null);
+
+        await Button(page, "Save to a folder").ClickAsync();
+
+        await Expect(Result(page)).ToHaveTextAsync("saved in Exports");
+        Assert.Equal("""{"one.txt":"Day one","two.txt":"Day two"}""",
+            await page.EvaluateAsync<string>("JSON.stringify(window.folder)"));
+        Assert.Equal("readwrite", await page.EvaluateAsync<string>("window.folderMode"));
+    }
+
+    [Theory]
+    [InlineData("chromium", "AbortError", true)]
+    [InlineData("chromium", "delete window.showDirectoryPicker", false)]
+    [InlineData("firefox", "", false)]
+    [InlineData("webkit", "", false)]
+    public async Task PickFolder_ShouldReturnNull_WhenTheUserCancelsOrTheBrowserCantOpenAFolderDialog(string browser,
+        string setup, bool canPick)
+    {
+        var page = await OpenAsync(browser, "/browser");
+        if (setup.StartsWith("delete", StringComparison.Ordinal))
+        {
+            await page.EvaluateAsync(setup);
+        }
+        else if (setup != "")
+        {
+            await page.EvaluateAsync(FolderPicker, setup);
+        }
+
+        await Button(page, "Save to a folder").ClickAsync();
+
+        await Expect(Result(page)).ToHaveTextAsync($"can pick {canPick}, no folder");
+    }
+
+    [Fact]
+    public async Task PickFolder_ShouldRefuseToSaveAFile_WhenGivenAPath()
+    {
+        var page = await OpenAsync("chromium", "/browser");
+        await page.EvaluateAsync(FolderPicker, null);
+
+        await Button(page, "Save a path to a folder").ClickAsync();
+
+        await Expect(Result(page)).ToHaveTextAsync("not a file name");
+        Assert.Equal("{}", await page.EvaluateAsync<string>("JSON.stringify(window.folder)"));
+    }
+
+    [Fact]
+    public async Task PickFolder_ShouldThrow_WhenTheBrowserRefusesToOpenTheFolderDialog()
+    {
+        var page = await OpenAsync("chromium", "/browser");
+        await page.EvaluateAsync(FolderPicker, "SecurityError");
+
+        await Button(page, "Save to a folder").ClickAsync();
+
+        await Expect(Result(page)).ToHaveTextAsync("folder refused");
+    }
+
+    [Theory]
     [InlineData("chromium", "delete window.showSaveFilePicker")]
     [InlineData("firefox", "delete window.showSaveFilePicker")]
     [InlineData("webkit", "delete window.showSaveFilePicker")]
@@ -107,7 +214,8 @@ public class BrowserServiceTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task Save_ShouldDownloadTheFile_WhenTheBrowserCantOpenASaveDialog(string browser, string setup)
     {
         var page = await OpenAsync(browser, "/browser");
-        await (setup == "SecurityError" ? page.EvaluateAsync(SavePicker, setup) : page.EvaluateAsync(setup));
+        await (setup.StartsWith("delete", StringComparison.Ordinal) ? page.EvaluateAsync(setup)
+            : page.EvaluateAsync(SavePicker, setup));
 
         var download = await page.RunAndWaitForDownloadAsync(() => Button(page, "Save").ClickAsync());
 

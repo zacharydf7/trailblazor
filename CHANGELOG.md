@@ -167,6 +167,8 @@ site's Upgrading page is built from both.
 
 #### 2026-12-04
 
+- `IBrowserService.SaveAsync` with a content type offers that kind of file, with the file name's extension, in the save dialog, such as `text/csv` as `.csv`. The new overload taking `SaveFileOptions` offers the app's own kinds of file (#958).
+- `IBrowserService` gains `SaveAsync(Stream, string, SaveFileOptions)`, `CanPickFolderAsync` and `PickFolderAsync`, which returns an `IBrowserFolder` that saves several files in a folder the user picks. An app that implements `IBrowserService` itself must add them, and a call or mock setup that passes a literal `null` as `SaveAsync`'s third argument is now ambiguous, so leave the argument out. `FakeBrowserService` gains `CanPickFolder`, `FolderName` (`"Exports"` unless set), `FolderSaves` and each save's `Options`; `UseFakeBrowserAsync()` adds a folder dialog in every browser, read with `FolderSavesAsync()` and answered with `SetFolderNameAsync(name)`, and `SavedFile` gains `Types` and `ExcludeAcceptAll` (#958).
 - The bUnit file upload helper's `ChooseAsync` returns its task at once instead of blocking until the field's `ValueChanged` ends, and the task completes when the handler does, so a test can answer a dialog the handler awaits and then await the choice. The chat helper's `AttachAsync` does the same (#956).
 - A dialog that closes while its opener is inert, such as in a region the app blocks until the result arrives, gives focus to the opener once the app frees it, within 10 seconds, instead of leaving focus on the page (#954).
 - `TbText` with a null `Text` and `MaxLength` or a middle `Truncation` renders an empty element instead of throwing; with `ChildContent` they still throw (#955).

@@ -25,7 +25,7 @@ export async function download(streamRef, fileName, contentType) {
     setTimeout(() => URL.revokeObjectURL(url), revokeDelay);
 }
 
-export async function save(streamRef, fileName, contentType) {
+export async function save(streamRef, fileName, contentType, types = [], excludeAcceptAll = false) {
     if (!('showSaveFilePicker' in window)) {
         await download(streamRef, fileName, contentType);
         return true;
@@ -33,7 +33,7 @@ export async function save(streamRef, fileName, contentType) {
 
     let file;
     try {
-        file = await showSaveFilePicker({ suggestedName: fileName });
+        file = await showSaveFilePicker(savePickerOptions(fileName, contentType, types, excludeAcceptAll));
     } catch (error) {
         if (error.name === 'AbortError') {
             return false;
@@ -50,6 +50,45 @@ export async function save(streamRef, fileName, contentType) {
 
     await (await streamRef.stream()).pipeTo(await file.createWritable());
     return true;
+}
+
+// Without the app's own types, offer one from the content type and extension; the browser won't open for a bad one.
+function savePickerOptions(fileName, contentType, types, excludeAcceptAll) {
+    const extension = /\.[A-Za-z0-9]{1,15}$/.exec(fileName)?.[0];
+    const mediaType = contentType?.split(';')[0].trim();
+    const offered = types.length > 0 ? types
+        : extension && /^[\w.+-]+\/[\w.+-]+$/.test(mediaType ?? '') ? [{ accept: { [mediaType]: [extension] } }] : [];
+    return { suggestedName: fileName, types: offered, excludeAcceptAllOption: excludeAcceptAll && offered.length > 0 };
+}
+
+export function canPickFolder() {
+    return 'showDirectoryPicker' in window;
+}
+
+export async function pickFolder() {
+    if (!canPickFolder()) {
+        return null;
+    }
+
+    let folder;
+    try {
+        folder = await showDirectoryPicker({ mode: 'readwrite' });
+    } catch (error) {
+        if (error.name === 'AbortError') {
+            return null;
+        }
+
+        throw error;
+    }
+
+    return {
+        getName: () => folder.name,
+        save: async (streamRef, fileName) => {
+            const file = await folder.getFileHandle(fileName, { create: true });
+            await (await streamRef.stream()).pipeTo(await file.createWritable());
+        },
+        dispose: () => { }
+    };
 }
 
 export function canPickColor() {

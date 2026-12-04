@@ -168,3 +168,38 @@ Trailblazor.TbTreeView<TItem, TKey>.RowsVersion.set -> void
 static Trailblazor.TbPluralRules.CategoryOf(int count, System.Globalization.CultureInfo! culture) -> Trailblazor.PluralCategory
 static Trailblazor.TbResourceLocalizer.Languages.get -> System.Collections.Generic.IReadOnlyList<string!>!
 ~override Trailblazor.TbScheduler<TEvent>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+Trailblazor.IBrowserFolder
+Trailblazor.IBrowserFolder.Name.get -> string!
+Trailblazor.IBrowserFolder.SaveAsync(System.IO.Stream! content, string! fileName) -> System.Threading.Tasks.Task!
+Trailblazor.IBrowserService.PickFolderAsync() -> System.Threading.Tasks.Task<Trailblazor.IBrowserFolder?>!
+Trailblazor.IBrowserService.SaveAsync(System.IO.Stream! content, string! fileName, Trailblazor.SaveFileOptions! options) -> System.Threading.Tasks.Task<bool>!
+Trailblazor.SaveFileOptions
+Trailblazor.SaveFileOptions.ContentType.get -> string?
+Trailblazor.SaveFileOptions.ContentType.init -> void
+Trailblazor.SaveFileOptions.ExcludeAcceptAll.get -> bool
+Trailblazor.SaveFileOptions.ExcludeAcceptAll.init -> void
+Trailblazor.SaveFileOptions.SaveFileOptions() -> void
+Trailblazor.SaveFileOptions.Types.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.SaveFileType!>!
+Trailblazor.SaveFileOptions.Types.init -> void
+Trailblazor.SaveFileType
+Trailblazor.SaveFileType.Accept.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>!
+Trailblazor.SaveFileType.Accept.init -> void
+Trailblazor.SaveFileType.Deconstruct(out string! Description, out System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>! Accept) -> void
+Trailblazor.SaveFileType.Description.get -> string!
+Trailblazor.SaveFileType.Description.init -> void
+Trailblazor.SaveFileType.SaveFileType(string! Description, System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>! Accept) -> void
+Trailblazor.SaveFileOptions.<Clone>$() -> Trailblazor.SaveFileOptions!
+Trailblazor.SaveFileOptions.Equals(Trailblazor.SaveFileOptions? other) -> bool
+override Trailblazor.SaveFileOptions.Equals(object? obj) -> bool
+override Trailblazor.SaveFileOptions.GetHashCode() -> int
+override Trailblazor.SaveFileOptions.ToString() -> string!
+static Trailblazor.SaveFileOptions.operator !=(Trailblazor.SaveFileOptions? left, Trailblazor.SaveFileOptions? right) -> bool
+static Trailblazor.SaveFileOptions.operator ==(Trailblazor.SaveFileOptions? left, Trailblazor.SaveFileOptions? right) -> bool
+Trailblazor.SaveFileType.<Clone>$() -> Trailblazor.SaveFileType!
+Trailblazor.SaveFileType.Equals(Trailblazor.SaveFileType? other) -> bool
+override Trailblazor.SaveFileType.Equals(object? obj) -> bool
+override Trailblazor.SaveFileType.GetHashCode() -> int
+override Trailblazor.SaveFileType.ToString() -> string!
+static Trailblazor.SaveFileType.operator !=(Trailblazor.SaveFileType? left, Trailblazor.SaveFileType? right) -> bool
+static Trailblazor.SaveFileType.operator ==(Trailblazor.SaveFileType? left, Trailblazor.SaveFileType? right) -> bool
+Trailblazor.IBrowserService.CanPickFolderAsync() -> System.Threading.Tasks.Task<bool>!

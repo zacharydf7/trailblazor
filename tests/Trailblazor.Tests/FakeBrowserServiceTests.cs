@@ -62,6 +62,73 @@ public class FakeBrowserServiceTests : BunitContext
     }
 
     [Fact]
+    public async Task Save_ShouldRecordWhatTheDialogOffered_WhenGivenOptions()
+    {
+        var options = new SaveFileOptions
+        {
+            ContentType = "text/csv",
+            Types = [new("Spreadsheet", new Dictionary<string, IReadOnlyList<string>> { ["text/csv"] = [".csv"] })],
+            ExcludeAcceptAll = true
+        };
+        using var content = new MemoryStream(Encoding.UTF8.GetBytes("Trail,Miles"));
+
+        Assert.True(await _browser.SaveAsync(content, "trails.csv", options));
+
+        var file = Assert.Single(_browser.Saves);
+        Assert.Equal(("trails.csv", "text/csv", "Trail,Miles"), (file.FileName, file.ContentType, file.Text));
+        Assert.Same(options, file.Options);
+    }
+
+    [Fact]
+    public async Task PickFolder_ShouldKeepEachFileSavedInTheFolder_WhenTheUserPicksOne()
+    {
+        _browser.FolderName = "Trips";
+
+        await using var folder = await _browser.PickFolderAsync();
+        using var first = new MemoryStream(Encoding.UTF8.GetBytes("Day one"));
+        using var second = new MemoryStream(Encoding.UTF8.GetBytes("Day two"));
+        await folder!.SaveAsync(first, "one.txt");
+        await folder.SaveAsync(second, "two.txt");
+
+        Assert.Equal("Trips", folder.Name);
+        Assert.Equal([("one.txt", "Day one"), ("two.txt", "Day two")],
+            _browser.FolderSaves.Select(file => (file.FileName, file.Text)));
+        Assert.Empty(_browser.Saves);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("..")]
+    [InlineData("trips/one.txt")]
+    [InlineData(@"trips\one.txt")]
+    public async Task PickFolder_ShouldRefuseToSaveAFile_WhenGivenANameThatIsntAFileName(string fileName)
+    {
+        await using var folder = await _browser.PickFolderAsync();
+        using var content = new MemoryStream(Encoding.UTF8.GetBytes("Day one"));
+
+        await Assert.ThrowsAsync<ArgumentException>(() => folder!.SaveAsync(content, fileName));
+
+        Assert.Empty(_browser.FolderSaves);
+    }
+
+    [Fact]
+    public async Task PickFolder_ShouldReturnNull_WhenTheUserCancels()
+    {
+        _browser.FolderName = null;
+
+        Assert.Null(await _browser.PickFolderAsync());
+    }
+
+    [Fact]
+    public async Task PickFolder_ShouldReturnNull_WhenTheBrowserHasNoFolderDialog()
+    {
+        _browser.CanPickFolder = false;
+
+        Assert.False(await _browser.CanPickFolderAsync());
+        Assert.Null(await _browser.PickFolderAsync());
+    }
+
+    [Fact]
     public async Task PickColor_ShouldReturnNull_WhenTheBrowserHasNoEyedropper()
     {
         _browser.PickedColor = "#336699";
