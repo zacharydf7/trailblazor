@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <IsPackable>true</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Description>Playwright helpers that find and drive a TbPdfViewer through its test contract.</Description>
     <PackageTags>blazor;testing;playwright;end-to-end;pdf</PackageTags>
   </PropertyGroup>

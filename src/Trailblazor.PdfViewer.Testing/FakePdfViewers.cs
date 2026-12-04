@@ -32,6 +32,7 @@ public sealed class FakePdfViewers
     }
 }
 
+/// <summary>Registers the fakes that stand in for <see cref="TbPdfViewer"/> in a test.</summary>
 public static class FakePdfViewerServiceCollectionExtensions
 {
     /// <summary>

@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <IsPackable>true</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Description>Playwright helpers that find Trailblazor components by role and label, for testing apps built with Trailblazor.</Description>
     <PackageTags>blazor;testing;playwright;end-to-end</PackageTags>
   </PropertyGroup>

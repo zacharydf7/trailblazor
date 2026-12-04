@@ -76,6 +76,22 @@ public sealed class TbDialogLocator(ILocator scope, string? title)
         await Assertions.Expect(open).ToHaveCountAsync(0);
     }
 
+    /// <summary>Clicks the close button in the dialog's header, whatever its label says, and waits for the dialog to
+    /// fade out and leave the page, as <see cref="ChooseAsync"/> does. Throws for a dialog without the button.</summary>
+    public async Task CloseAsync()
+    {
+        var dialog = await WaitForAsync();
+        var close = dialog.Locator(":scope > [data-part=header] [data-part=close]");
+        if (await close.CountAsync() == 0)
+        {
+            throw new InvalidOperationException("This dialog has no Close button.");
+        }
+
+        var open = await MarkAsync(dialog);
+        await AnsweredAsync(dialog, () => close.ClickAsync());
+        await Assertions.Expect(open).ToHaveCountAsync(0);
+    }
+
     /// <summary>Dismisses the dialog with Escape, as a keyboard user would, and waits for it to fade out and leave the
     /// page, which is when the app gets the answer. For a <c>TbDialog</c> or <c>TbDrawer</c>, it also waits for the
     /// app's <c>OpenChanged</c> to finish. On a static page, it waits for the dialog to close instead.</summary>
@@ -106,7 +122,7 @@ public sealed class TbDialogLocator(ILocator scope, string? title)
             return;
         }
 
-        var button = dialog.Locator($"[data-part=header] [data-part={part}]");
+        var button = dialog.Locator($":scope > [data-part=header] [data-part={part}]");
         if (await button.CountAsync() == 0)
         {
             throw new InvalidOperationException($"This dialog has no {char.ToUpperInvariant(part[0])}{part[1..]} "

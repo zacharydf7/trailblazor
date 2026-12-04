@@ -10,3 +10,4 @@ Trailblazor.Testing.TbSchedulerDriver.SelectAsync(System.DateTime start, System.
 Trailblazor.Testing.TbSchedulerDriver.ShowViewAsync(Trailblazor.SchedulerView view) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbSchedulerDriver.View.get -> Trailblazor.SchedulerView
 Trailblazor.Testing.TrailblazorMarkup.Scheduler(string? name = null) -> Trailblazor.Testing.TbSchedulerDriver!
+Trailblazor.Testing.TbDialogDriver.CloseAsync() -> System.Threading.Tasks.Task!

@@ -11,3 +11,4 @@ Trailblazor.Testing.Playwright.TbSchedulerLocator.ShowViewAsync(Trailblazor.Sche
 Trailblazor.Testing.Playwright.TbSchedulerLocator.TbSchedulerLocator(Microsoft.Playwright.ILocator! scope, string? name) -> void
 Trailblazor.Testing.Playwright.TbSchedulerLocator.ViewAsync() -> System.Threading.Tasks.Task<Trailblazor.SchedulerView>!
 Trailblazor.Testing.Playwright.TrailblazorPage.Scheduler(string? name = null) -> Trailblazor.Testing.Playwright.TbSchedulerLocator!
+Trailblazor.Testing.Playwright.TbDialogLocator.CloseAsync() -> System.Threading.Tasks.Task!

@@ -5,8 +5,15 @@ namespace Trailblazor;
 /// direction.</summary>
 public enum Placement
 {
+    /// <summary>Above.</summary>
     Top,
+
+    /// <summary>Below.</summary>
     Bottom,
+
+    /// <summary>On the start side.</summary>
     Start,
+
+    /// <summary>On the end side.</summary>
     End,
 }

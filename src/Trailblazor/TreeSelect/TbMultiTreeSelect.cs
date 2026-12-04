@@ -114,6 +114,7 @@ public class TbMultiTreeSelect<TItem, [DynamicallyAccessedMembers(DynamicallyAcc
     private object? _rowsDrawnFor;
 
     // The tree reads TreeItemDisabled again only when told, and each check changes which items pass the limit.
+    /// <inheritdoc />
     protected override void OnAfterRender(bool firstRender)
     {
         base.OnAfterRender(firstRender);

@@ -17222,14 +17222,16 @@ public static class ExampleCatalog
                 "In bUnit, `root.Tb().Dialog(\"Delete report?\")` finds an open dialog in the markup of the `TbRoot` "
                     + "that shows it.",
                 "In bUnit and Playwright, `Dialog()` with no title finds the only open dialog.",
-                "In Playwright, the dialog's `ChooseAsync(\"Delete\")` clicks a button, and `CancelAsync()` presses "
-                    + "Escape.",
-                "In Playwright, `ChooseAsync` and `CancelAsync` wait until the dialog has faded out and left the "
-                    + "page, which is when the app gets the answer; for a `TbDialog` or `TbDrawer`, they also wait "
-                    + "until its `OpenChanged` has run.",
-                "In bUnit, the dialog's `ChooseAsync(\"Delete\")` clicks a button, and `CancelAsync()` dismisses it "
-                    + "as Escape does; when the dialog closes, both wait for a `TbDialog`'s or `TbDrawer`'s "
-                    + "`OpenChanged`.",
+                "In Playwright, the dialog's `ChooseAsync(\"Delete\")` clicks a button, `CloseAsync()` clicks the "
+                    + "close button in its header, however it's labeled, and `CancelAsync()` presses Escape.",
+                "In Playwright, `ChooseAsync`, `CloseAsync` and `CancelAsync` wait until the dialog has faded out "
+                    + "and left the page, which is when the app gets the answer; for a `TbDialog` or `TbDrawer`, they "
+                    + "also wait until its `OpenChanged` has run.",
+                "In bUnit, the dialog's `ChooseAsync(\"Delete\")` clicks a button, `CloseAsync()` clicks the close "
+                    + "button in its header, however it's labeled, and `CancelAsync()` dismisses it as Escape does; "
+                    + "when the dialog closes, each waits for a `TbDialog`'s or `TbDrawer`'s `OpenChanged`.",
+                "`CloseAsync()` dismisses the dialog with `DialogDismissReason.CloseButton` and `CancelAsync()` with "
+                    + "`Escape`. `CloseAsync()` throws for a dialog without the close button.",
                 "`MinimizeAsync()`, `MaximizeAsync()` and `RestoreAsync()` use the dialog's window buttons and wait "
                     + "until `TbDialogHeader.WindowStateChanged` has run.",
                 "`WaitForClosedAsync()` waits until the app closes the dialog.",
@@ -17400,14 +17402,14 @@ public static class ExampleCatalog
                     + "drawer by its title, as it does a dialog. It skips a drawer that is still sliding out.",
                 "`WaitForAsync()` returns the drawer once it's open, and `ChooseAsync(\"Show trails\")` clicks one "
                     + "of its buttons and waits for the drawer to close.",
-                "`CancelAsync()` closes the drawer with Escape, and `IsOpenAsync()` (`IsOpen` in bUnit) reads "
-                    + "whether it's open.",
+                "`CloseAsync()` clicks the close button in its header, `CancelAsync()` closes the drawer with "
+                    + "Escape, and `IsOpenAsync()` (`IsOpen` in bUnit) reads whether it's open.",
                 "In bUnit, `cut.Tb().Dialog(\"Trail filters\")` from `Trailblazor.Testing` does the same.",
                 "`IDialogService.OpenDialogs` lists the open drawers along with the dialogs, and each one's "
                     + "`Options.Position` is its side.",
                 "A drawer opens only once the page is interactive, so open it after the page is ready.",
                 "Swipes are handled in the browser script, so only Playwright can make one. The helpers don't "
-                    + "swipe: `CancelAsync()` presses Escape instead.",
+                    + "swipe: `CloseAsync()` closes the drawer with the same `CloseButton` reason a swipe gives.",
                 "To swipe, send the drawer's title bubbling touch `pointerdown`, `pointermove` and `pointerup` "
                     + "events with the same `pointerId` and `isPrimary: true`, with the `pointerup` at least a third "
                     + "of the drawer's width (a sheet's height) past the `pointerdown`, toward its edge.",

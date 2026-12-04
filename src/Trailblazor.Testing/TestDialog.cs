@@ -2,8 +2,7 @@ using Bunit;
 
 namespace Trailblazor.Testing;
 
-/// <summary>A dialog a test opened with <see cref="TrailblazorBunitExtensions.ShowDialogAsync{TDialog, TResult}"/>.
-/// </summary>
+/// <summary>A dialog a test opened with <c>ShowDialogAsync</c> from <see cref="TrailblazorBunitExtensions"/>.</summary>
 /// <typeparam name="TDialog">The dialog's content.</typeparam>
 /// <typeparam name="TResult">What the dialog closes with.</typeparam>
 public sealed class TestDialog<TDialog, TResult> where TDialog : TbDialogContent<TResult>

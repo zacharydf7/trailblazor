@@ -42,6 +42,7 @@ public sealed class FakePdfViewer
 
     internal FakeViewerBackend Backend => _findBackend();
 
+    /// <summary>The options the component sent, from <see cref="TbPdfViewer.Options"/> or its defaults.</summary>
     public PdfViewerOptions Options => Backend.Options;
 
     /// <summary>The source the component asked for, or null when it closed the document or never set one.</summary>
@@ -53,6 +54,7 @@ public sealed class FakePdfViewer
     /// </summary>
     public bool IsOpening => Backend.IsOpening;
 
+    /// <summary>Whether a document has opened and hasn't been closed since.</summary>
     public bool IsDocumentOpen => Backend.IsDocumentOpen;
 
     /// <summary>The open document's number of pages, or 0 when none is open.</summary>
@@ -113,10 +115,13 @@ public sealed class FakePdfViewer
     /// <summary>The selected regions' IDs, in the order selected.</summary>
     public IReadOnlyList<string> SelectedRegionIds => Backend.SelectedRegionIds;
 
+    /// <summary>The tool <see cref="PdfViewerController.SetToolAsync"/> chose last.</summary>
     public PdfTool Tool => Backend.Tool;
 
+    /// <summary>The draw defaults <see cref="PdfViewerController.SetToolAsync"/> sent last, or null for none.</summary>
     public PdfDrawDefaults? DrawDefaults => Backend.DrawDefaults;
 
+    /// <summary>The <see cref="TbPdfViewer.ReadOnly"/> value the component sent.</summary>
     public bool ReadOnly => Backend.ReadOnly;
 
     /// <summary>The element the component sent as <see cref="TbPdfViewer.KeyboardScope"/>, or null for none.</summary>
@@ -127,6 +132,7 @@ public sealed class FakePdfViewer
     /// </summary>
     public IReadOnlyList<FakePdfCommand> Commands => Backend.Commands;
 
+    /// <summary>Whether the component has disposed the viewer, as it does when it leaves the page.</summary>
     public bool IsDisposed => Backend.IsDisposed;
 
     /// <summary>

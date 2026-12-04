@@ -872,6 +872,8 @@ public class DialogTests(BrowserFixture fixture) : BrowserTest(fixture)
         await open.ClickAsync();
         await page.Tb().Dialog("Returns").ChooseAsync("Close");
         await open.ClickAsync();
+        await page.Tb().Dialog("Returns").CloseAsync();
+        await open.ClickAsync();
         await page.Tb().Dialog("Returns").CancelAsync();
 
         await Expect(page.GetByRole(AriaRole.Dialog)).ToHaveCountAsync(0);

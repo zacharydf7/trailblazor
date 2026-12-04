@@ -911,9 +911,10 @@
                     <tr>
                         <th scope="row"><code>Dialog(title).ChooseAsync(button)</code></th>
                         <td>
-                            Clicks a button by its name in an open dialog, drawer or hotkeys help, and
-                            <code>CancelAsync()</code> dismisses it as Escape does; when the dialog closes, both wait
-                            for a dialog's or drawer's <code>OpenChanged</code>. <code>Title</code>,
+                            Clicks a button by its name in an open dialog, drawer or hotkeys help.
+                            <code>CloseAsync()</code> clicks the close button in its header, however it's labeled, and
+                            <code>CancelAsync()</code> dismisses it as Escape does; when the dialog closes, all three
+                            wait for a dialog's or drawer's <code>OpenChanged</code>. <code>Title</code>,
                             <code>IsOpen</code> and <code>WindowState</code> read it; <code>MinimizeAsync()</code>,
                             <code>MaximizeAsync()</code> and <code>RestoreAsync()</code> use its window buttons and wait
                             for <code>TbDialogHeader.WindowStateChanged</code>; and
@@ -1102,7 +1103,8 @@
         <TbText>
             To use a dialog's own controls, render a <code>TbRoot</code> before the page, as a layout does. The dialog
             shows in the root's markup, so <code>root.Tb()</code> finds its fields, and
-            <code>root.Tb().Dialog(title)</code> clicks its buttons by name or dismisses it as Escape does.
+            <code>root.Tb().Dialog(title)</code> clicks its buttons by name, clicks its header's close button with
+            <code>CloseAsync()</code>, or dismisses it as Escape does.
         </TbText>
         <CodeBlock Label="Using a dialog's controls in bUnit" Code="@PageDialogControls" />
 
@@ -2332,6 +2334,32 @@
         </TbText>
         <CodeBlock Label="Finding components" Code="@Locators" />
 
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Types for your own helpers</TbText>
+        <TbText>
+            A helper of your own that takes or returns a scope or a component's helper can name these types:
+        </TbText>
+        <ul>
+            <li>
+                In bUnit, <code>Tb()</code> on a rendered component returns a <code>TrailblazorMarkup</code>. In
+                Playwright, <code>Tb()</code> on a page, locator or frame locator returns a
+                <code>TrailblazorPage</code>.
+            </li>
+            <li>
+                Each helper on them is named for the component it drives, and returns a type with that name, a
+                <code>Tb</code> prefix and a <code>Driver</code> suffix in bUnit, or a <code>Locator</code> suffix in
+                Playwright: <code>Select("Size")</code> returns a <code>TbSelectDriver</code> or a
+                <code>TbSelectLocator</code>. A switch is a checkbox, so <code>Switch()</code> returns a
+                <code>TbCheckboxDriver</code> or a <code>TbCheckboxLocator</code>. <code>PropertyGrid()</code>, and
+                <code>Within()</code> in bUnit, return a scope of the same type, so the other helpers work inside it.
+            </li>
+            <li>
+                In bUnit, awaiting <code>ShowDialogAsync&lt;TDialog, TResult&gt;()</code> gives a
+                <code>TestDialog&lt;TDialog, TResult&gt;</code>, and awaiting
+                <code>ShowDialogAsync&lt;TDialog&gt;()</code> a <code>TestDialog&lt;TDialog, bool&gt;</code>.
+            </li>
+        </ul>
+        <CodeBlock Label="A helper of your own" Code="@OwnHelpers" />
+
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Every one of a kind</TbText>
         <TbText>
             <code>All&lt;TDriver&gt;()</code> in bUnit and <code>AllAsync&lt;TLocator&gt;()</code> in Playwright list
@@ -2679,9 +2707,10 @@
             + "`MoveAsync(tab, index)` moves a tab to a place, counting from 0, with Alt+Shift and the keys, and "
             + "returns once the tabs show the app's new order."),
         new("Dialog, drawer or hotkeys help", "Its title, or none for the only open one",
-            "`Dialog(title).ChooseAsync(button)` answers it with a button's name, and `CancelAsync()` dismisses it "
-            + "with Escape; both wait until it has left the page, or, on a static page, until it closes. For a "
-            + "dialog or drawer in markup, they also wait until its `OpenChanged` has run. `TitleAsync()`, "
+            "`Dialog(title).ChooseAsync(button)` answers it with a button's name, `CloseAsync()` clicks the close "
+            + "button in its header, however it's labeled, and `CancelAsync()` dismisses it with Escape; each waits "
+            + "until it has left the page, or, on a static page, until it closes. For a dialog or drawer in markup, "
+            + "they also wait until its `OpenChanged` has run. `TitleAsync()`, "
             + "`IsOpenAsync()` and `WindowStateAsync()` read it; `MinimizeAsync()`, `MaximizeAsync()` and "
             + "`RestoreAsync()` use its window buttons and wait until `TbDialogHeader.WindowStateChanged` has run; "
             + "and `WaitForClosedAsync()` waits until the app closes it."),
@@ -3198,6 +3227,14 @@
         }
 
         await shippingSelects[0].ChooseAsync("Express");
+        """;
+
+    private const string OwnHelpers = """
+        // bUnit
+        private static Task ShipExpressAsync(TrailblazorMarkup scope) => scope.Select("Shipping").ChooseAsync("Express");
+
+        // Playwright
+        private static TbSelectLocator Shipping(TrailblazorPage scope) => scope.Select("Shipping");
         """;
 
     private const string Locators = """

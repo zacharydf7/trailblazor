@@ -5448,8 +5448,23 @@ public sealed class TbDialogDriver
                 + $"{buttons.Count}.");
         }
 
+        await ClickAndWaitAsync(dialog, only);
+    }
+
+    /// <summary>Clicks the close button in the dialog's header, whatever its label says, and waits for a
+    /// <c>TbDialog</c>'s or <c>TbDrawer</c>'s <c>OpenChanged</c> to finish. Throws for a dialog without the button.
+    /// </summary>
+    public async Task CloseAsync()
+    {
+        var button = Find().QuerySelector(":scope > [data-part=header] [data-part=close]")
+            ?? throw new InvalidOperationException("This dialog has no Close button.");
+        await ClickAndWaitAsync(_scripts.Dialog(Find()).Dialog, button);
+    }
+
+    private async Task ClickAndWaitAsync(DialogReference dialog, IElement button)
+    {
         var answered = _scripts.AnsweredDialogs;
-        await only.ClickAsync(new MouseEventArgs { Detail = 1 });
+        await button.ClickAsync(new MouseEventArgs { Detail = 1 });
         await AnsweredAsync(dialog, answered);
     }
 
@@ -5477,7 +5492,7 @@ public sealed class TbDialogDriver
             return;
         }
 
-        var button = Find().QuerySelector($"[data-part=header] [data-part={part}]")
+        var button = Find().QuerySelector($":scope > [data-part=header] [data-part={part}]")
             ?? throw new InvalidOperationException($"This dialog has no {char.ToUpperInvariant(part[0])}{part[1..]} "
                 + "button.");
         var dialog = _scripts.Dialog(Find()).Dialog;

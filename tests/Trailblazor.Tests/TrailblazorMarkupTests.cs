@@ -615,9 +615,53 @@ public class TrailblazorMarkupTests : BunitContext
         await cut.Tb().Dialog("Trail notes").CancelAsync();
         var canceled = answers.Count;
         cut.Render(parameters => parameters.Add(dialog => dialog.Open, true));
-        await cut.Tb().Dialog("Trail notes").ChooseAsync("Close");
+        await cut.Tb().Dialog("Trail notes").CloseAsync();
 
         Assert.Equal((1, 2), (canceled, answers.Count));
+    }
+
+    [Fact]
+    public async Task Dialog_ShouldCloseByItsCloseButton_WhenTheButtonHasAnotherLabel()
+    {
+        var host = Render<DialogHost>();
+        var dialogs = Services.GetRequiredService<IDialogService>();
+        var deleting = host.InvokeAsync(() => dialogs.ConfirmAsync("Delete trail", "Delete it?", "Delete",
+            options: new() { CloseButton = true, Labels = new() { Close = "Dismiss" } }));
+
+        await host.Tb().Dialog("Delete trail").CloseAsync();
+
+        Assert.False(await deleting);
+        Assert.False(host.Tb().Dialog("Delete trail").IsOpen);
+    }
+
+    [Fact]
+    public async Task Dialog_ShouldThrow_WhenClosingADialogWithoutTheCloseButton()
+    {
+        var host = Render<DialogHost>();
+        var dialogs = Services.GetRequiredService<IDialogService>();
+        _ = host.InvokeAsync(() => dialogs.ConfirmAsync("Delete trail", "Delete it?",
+            options: new() { CloseButton = false }));
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => host.Tb().Dialog("Delete trail").CloseAsync());
+
+        Assert.Equal("This dialog has no Close button.", error.Message);
+    }
+
+    [Fact]
+    public async Task Dialog_ShouldThrow_WhenTheOnlyCloseButtonInsideItIsANestedDialogs()
+    {
+        Render<DialogHost>();
+        var innerOpen = true;
+        var cut = Render<TbDialog>(parameters => parameters.Add(dialog => dialog.Title, "Trail notes")
+            .Add(dialog => dialog.Open, true).Add(dialog => dialog.Options, new DialogOptions { CloseButton = false })
+            .AddChildContent<TbDialog>(inner => inner.Add(dialog => dialog.Title, "Trail photo")
+                .Add(dialog => dialog.Open, true).Add(dialog => dialog.OpenChanged, (bool now) => innerOpen = now)));
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => cut.Tb().Dialog("Trail notes").CloseAsync());
+
+        Assert.Equal(("This dialog has no Close button.", true), (error.Message, innerOpen));
     }
 
     [Fact]

@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <IsPackable>true</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Description>A fake PDF viewer for component tests of apps that use Trailblazor.PdfViewer, such as tests written with bUnit.</Description>
     <PackageTags>blazor;testing;bunit;pdf</PackageTags>
   </PropertyGroup>

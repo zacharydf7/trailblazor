@@ -46,6 +46,7 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
     private (bool ShowsFilter, bool InPopup, bool Searches) _attachedTo;
     private bool _disposed;
 
+    /// <summary>Creates the parts a single or multiple select shares.</summary>
     protected TbSelectBase() => _chooseItem = new(id => args => ChooseItemAsync(id, args));
 
     /// <summary>The <see cref="TbOption{TValue}"/>s to choose from.</summary>

@@ -400,9 +400,12 @@ public class HelperWaitTests(BrowserFixture fixture) : BrowserTest(fixture)
         var canceled = await slow.TextContentAsync();
         await page.Tb().Button("Open notes").ClickAsync();
         await dialog.ChooseAsync("Close");
+        var chosen = await slow.TextContentAsync();
+        await page.Tb().Button("Open notes").ClickAsync();
+        await dialog.CloseAsync();
 
-        Assert.Equal(("Minimized", "Maximized", "Normal", "closed 1", "closed 2"),
-            (minimized, maximized, restored, canceled, await slow.TextContentAsync()));
+        Assert.Equal(("Minimized", "Maximized", "Normal", "closed 1", "closed 2", "closed 3"),
+            (minimized, maximized, restored, canceled, chosen, await slow.TextContentAsync()));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
