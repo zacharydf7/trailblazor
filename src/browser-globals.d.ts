@@ -1,7 +1,12 @@
 // What the library's scripts use that TypeScript's DOM types leave out: newer browser APIs they check for before
 // using, and Blazor's JS interop global.
 
-declare function showSaveFilePicker(options?: { suggestedName?: string }): Promise<FileSystemFileHandle>;
+declare function showSaveFilePicker(options?: {
+    suggestedName?: string; types?: { description?: string; accept: Record<string, string[]> }[];
+    excludeAcceptAllOption?: boolean;
+}): Promise<FileSystemFileHandle>;
+
+declare function showDirectoryPicker(options?: { mode?: 'read' | 'readwrite' }): Promise<FileSystemDirectoryHandle>;
 
 declare class EyeDropper {
     open(): Promise<{ sRGBHex: string }>;
