@@ -309,6 +309,12 @@ export function openDialog(dialog, dotNet, options, outsidePopups, modal, window
         dialog.dataset.layer = 'page';
     }
 
+    // A region holding the dialog, or inside it, would make the dialog's own controls inert, so it's left usable.
+    const blocked = options.blockedRegions.length === 0 ? []
+        : [...page.querySelectorAll(options.blockedRegions.join(', '))]
+            .filter(region => !region.contains(dialog) && !dialog.contains(region));
+    hold(blocked);
+
     dialog.dataset.windowState = windowState;
     show(dialog, modal, topLayer);
     // Whether it is modal now, which can change while it's open.
@@ -677,6 +683,7 @@ export function openDialog(dialog, dotNet, options, outsidePopups, modal, window
         refocus.cancel();
         home.remove();
         stack.splice(stack.indexOf(entry), 1);
+        release(blocked);
         blockPage(page);
         // The modal behind this one, if any, is the frontmost now.
         settleAll();

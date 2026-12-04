@@ -1,0 +1,64 @@
+@page "/dialog-blocked-regions"
+@using Trailblazor.BrowserTests.Host.Dialogs
+@inject IDialogService Dialogs
+
+<div class="tools">
+    <TbButton BusyWhileRunning="false" OnClick="FindAsync">Find</TbButton>
+    <TbButton BusyWhileRunning="false" OnClick="() => _inlineOpen = true">Inline find</TbButton>
+</div>
+<div class="panel">
+    <TbDialog @bind-Open="_inlineOpen" Title="Inline find" Options="InlineOptions">
+        <div class="tools"><TbButton OnClick="() => _next++">Next</TbButton></div>
+        <span data-testid="next">@_next</span>
+    </TbDialog>
+</div>
+<div inert="@_busy">
+    <TbButton BusyWhileRunning="false" OnClick="ReplaceAsync">Replace</TbButton>
+</div>
+<div inert="@(_held is not null)">
+    <TbButton BusyWhileRunning="false" OnClick="ReplaceLaterAsync">Replace later</TbButton>
+</div>
+<TbButton BusyWhileRunning="false" OnClick="() => _held?.TrySetResult()">Free</TbButton>
+<textarea aria-label="Document"></textarea>
+<span data-testid="result">@_result</span>
+
+@code {
+    private static readonly DialogOptions InlineOptions = new() { Modal = false, BlockedRegions = [".tools", ".panel"] };
+    private bool _inlineOpen;
+    private bool _busy;
+    private TaskCompletionSource? _held;
+    private int _next;
+    private string _result = "";
+
+    private async Task FindAsync()
+    {
+        var result = await Dialogs.ShowAsync<NameDialog, string>("Find",
+            options: new() { Modal = false, BlockedRegions = [".tools"] });
+        _result = result.Value ?? "";
+    }
+
+    // The app blocks the opener's region itself and frees it once the result arrives, after the dialog has closed.
+    private async Task ReplaceAsync()
+    {
+        _busy = true;
+        try
+        {
+            var result = await Dialogs.ShowAsync<NameDialog, string>("Replace", options: new() { Modal = false });
+            _result = result.Value ?? "";
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    // The same, but the opener stays inert until Free is pressed.
+    private async Task ReplaceLaterAsync()
+    {
+        _held = new();
+        var result = await Dialogs.ShowAsync<NameDialog, string>("Replace later", options: new() { Modal = false });
+        _result = result.Value ?? "";
+        await _held.Task;
+        _held = null;
+    }
+}

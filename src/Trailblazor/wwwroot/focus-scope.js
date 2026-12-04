@@ -12,6 +12,9 @@ function isStopWithoutTabIndex(element) {
         || element.isContentEditable && !element.parentElement?.isContentEditable);
 }
 
+// How long focus given back is watched, in case the app removes or frees the element it went to.
+const focusWatchLimit = 10000;
+
 // Only the scope that started trapping last traps; the ones below it resume when it stops trapping or is disposed.
 const trappedScopes = [];
 
@@ -264,7 +267,7 @@ export function nearestStop(path) {
 // Focus given back to an element the app may remove next, such as a button in a row that a menu item or a
 // confirmation deletes: if it goes while it still has focus, focus moves to what took its place instead of falling to
 // the page. Watching ends once focus leaves it, after a navigation, which places focus itself, or after a while.
-export function keepFocusNear(element, wait = 10000) {
+export function keepFocusNear(element, wait = focusWatchLimit) {
     if (!element?.isConnected) {
         return;
     }
@@ -297,6 +300,11 @@ export function keepFocusNear(element, wait = 10000) {
 // Gives focus back to an element, or, if it has gone since the popup opened, to what took its place, unless a
 // navigation has happened since, which places focus itself; then keeps it near if the app removes the element next.
 export function giveFocusBack(element, path, address, focus = focusForLastInput) {
+    if (element?.isConnected && element.closest('[inert]')) {
+        focusOnceUsable(element, path, address, focus);
+        return;
+    }
+
     if (element?.isConnected) {
         focus(element);
         keepFocusNear(element);
@@ -307,6 +315,28 @@ export function giveFocusBack(element, path, address, focus = focusForLastInput)
     if (target) {
         focusForLastInput(target);
     }
+}
+
+// An opener the app keeps inert until the popup's result arrives can't take focus yet, so it gets focus once freed,
+// unless focus moves on, the app goes to another page or the wait ends.
+function focusOnceUsable(element, path, address, focus, wait = focusWatchLimit) {
+    const page = element.ownerDocument;
+    const unclaimed = () => page.activeElement === page.body || page.activeElement?.closest('[inert]');
+    const observer = new MutationObserver(() => {
+        if (!unclaimed() || location.href !== address) {
+            stop();
+        } else if (!element.isConnected || !element.closest('[inert]')) {
+            stop();
+            giveFocusBack(element, path, address, focus);
+        }
+    });
+    const timer = setTimeout(() => stop(), wait);
+    const stop = () => {
+        observer.disconnect();
+        clearTimeout(timer);
+    };
+    observer.observe(page.documentElement, { attributes: true, attributeFilter: ['inert'], childList: true,
+        subtree: true });
 }
 
 export function isTabbable(element) {

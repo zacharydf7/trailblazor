@@ -1,0 +1,20 @@
+<div id="draft-tools">
+    <TbStack Row Gap="2">
+        <TbButton Variant="Variant.Outlined" OnClick="() => _finding = true">Find</TbButton>
+        <TbButton Variant="Variant.Outlined" OnClick="() => _draft = null">Clear</TbButton>
+    </TbStack>
+</div>
+<TbTextField Label="Draft" Lines="4" @bind-Value="_draft" class="tb-mt-3" />
+
+<TbDialog @bind-Open="_finding" Title="Find" Options="FindOptions">
+    <TbTextField Label="Find what" @bind-Value="_term" />
+    <TbDialogActions><TbButton OnClick="() => _finding = false">Done</TbButton></TbDialogActions>
+</TbDialog>
+
+@code {
+    // Not modal, so the draft stays usable, but the toolbar is blocked while the find dialog is open.
+    private static readonly DialogOptions FindOptions = new() { Modal = false, BlockedRegions = ["#draft-tools"] };
+    private bool _finding;
+    private string? _draft = "Pack water, a map and a jacket.";
+    private string? _term;
+}

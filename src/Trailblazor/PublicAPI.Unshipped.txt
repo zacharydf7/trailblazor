@@ -1,5 +1,7 @@
 #nullable enable
 Microsoft.Extensions.DependencyInjection.TrailblazorLocalizationServiceCollectionExtensions
+Trailblazor.DialogOptions.BlockedRegions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Trailblazor.DialogOptions.BlockedRegions.init -> void
 Trailblazor.PluralCategory
 Trailblazor.PluralCategory.Few = 3 -> Trailblazor.PluralCategory
 Trailblazor.PluralCategory.Many = 4 -> Trailblazor.PluralCategory

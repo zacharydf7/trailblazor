@@ -31,6 +31,13 @@ public sealed record DialogOptions
     /// can be used from inside it. Left unset, it follows <see cref="DialogSettings.TopLayer"/>.</summary>
     public bool? TopLayer { get; init; }
 
+    /// <summary>CSS selectors for parts of the page the dialog makes inert while it's open, such as an editor's menu,
+    /// toolbar and side panels beside the document a non-modal dialog works on. Only elements that match as it opens
+    /// are blocked, and one that holds the dialog or sits inside it is left usable. They're freed before focus goes
+    /// back, as the dialog closes. An entry that isn't a valid selector stops the dialog from opening, with an error
+    /// quoting the selectors.</summary>
+    public IReadOnlyList<string> BlockedRegions { get; init; } = [];
+
     /// <summary>How wide the dialog grows. Left unset, it follows <see cref="DialogSettings.Size"/>, which defaults to
     /// <see cref="DialogSize.Medium"/>.</summary>
     public DialogSize? Size { get; init; }

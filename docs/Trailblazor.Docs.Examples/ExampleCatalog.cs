@@ -17015,6 +17015,11 @@ public static class ExampleCatalog
                     + "`WindowState` opens the dialog minimized or maximized. `Labels` rewords the header's buttons "
                     + "and the Move and Resize menus, with their places and sizes, for this dialog alone.",
                     typeof(DialogWindowExample), typeof(RenameDialog)),
+                new("blocked-regions", "Blocking part of the page", "A non-modal dialog can still block chosen parts "
+                    + "of the page: `BlockedRegions` takes CSS selectors, such as for an editor's toolbar beside the "
+                    + "draft a find dialog works on. The regions are matched as the dialog opens and freed before "
+                    + "focus goes back. A region that holds the dialog, or sits inside it, stays usable. A `TbDialog` "
+                    + "sets it through `Options`.", typeof(DialogBlockedRegionsExample)),
                 new("changing", "Changing an open dialog's window", "An open dialog can change. Set `Modal`, `Size`, "
                     + "`Width`, `Position`, `WindowState`, `ShowHeader`, `CloseButton`, `Minimizable`, "
                     + "`Maximizable`, `Draggable` or `Resizable` on its reference, or on `Dialog` from inside a "
@@ -17079,7 +17084,8 @@ public static class ExampleCatalog
             Accessibility =
             [
                 "A modal dialog makes the rest of the page inert, so focus and screen readers stay inside; a non-modal "
-                    + "one leaves the page usable.",
+                    + "one leaves the page usable, apart from any regions its `BlockedRegions` names, which focus and "
+                    + "screen readers skip until it closes.",
                 "A click that starts and ends on the backdrop cancels a modal. `ConfirmAsync`, `AskAsync`, "
                     + "`AlertAsync` and `PromptAsync` dialogs ignore it, so a stray click can't answer them, unless "
                     + "their options set `DismissOnBackdrop`.",
@@ -17089,6 +17095,8 @@ public static class ExampleCatalog
                     + "such as with the row a confirmation deleted, focus moves to the first control in what took its "
                     + "place, such as the next row, instead of falling to the page. After the app goes to another page, "
                     + "the new page places focus.",
+                "If the opener is inert as the dialog closes, such as in a region the app blocks until the result "
+                    + "arrives, focus goes to it once the app frees it, within 10 seconds, unless focus has moved on.",
                 "A dialog that turns non-modal while open keeps focus where it was. One that turns modal moves focus "
                     + "into itself, unless focus is already there, and makes the page inert again.",
                 "A `Minimizable` modal leaves the page, and the app's other windows, usable while it is minimized, "
@@ -17096,13 +17104,16 @@ public static class ExampleCatalog
                     + "meanwhile, and focus stays on the button that restored it.",
                 "`ConfirmAsync`, `AskAsync` and `AlertAsync` dialogs take the `alertdialog` role and follow the alert "
                     + "dialog pattern. A non-modal dialog has no pattern of its own: it doesn't "
-                    + "make the page inert or hold Tab, and Escape cancels it only while it has focus.",
+                    + "make the page inert beyond its `BlockedRegions` or hold Tab, and Escape cancels it only while "
+                    + "it has focus.",
             ],
             AppDuties =
             [
                 "Word the buttons in `TbDialogActions` by what they do, such as \"Delete trail\" rather than "
                     + "\"OK\", so they make sense when read out on their own.",
                 "Keep a dialog short enough to read and answer; a long task belongs on a page of its own.",
+                "If you make the opener inert while the dialog is open, free it within 10 seconds of the result, or "
+                    + "focus stays on the page.",
                 "Keep a rich message to text and formatting: it's read as the dialog's description, so leave links, "
                     + "buttons and fields out of it.",
             ],
