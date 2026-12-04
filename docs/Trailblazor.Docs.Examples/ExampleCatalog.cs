@@ -407,7 +407,8 @@ public static class ExampleCatalog
                     + "its full text in a tooltip on hover, keyboard focus or a tap, and only that text becomes a tab "
                     + "stop: "
                     + "Cedar Flats fits, so it gets neither. `MaxLength` cuts text to a number of characters as the "
-                    + "page renders, for an ID in a fixed-width column, as the permit shows. Characters differ in "
+                    + "page renders, for an ID in a fixed-width column, as the permit shows; a null `Text`, such as "
+                    + "an optional value, renders an empty element. Characters differ in "
                     + "width, so prefer `MaxLines` where it fits. `FullTextPlacement` sets the side the tooltip shows "
                     + "on, here under the permit.", typeof(TextFullTextExample)),
                 new("middle", "Cutting in the middle", "`Truncation=\"TextTruncation.Middle\"` keeps the start and "

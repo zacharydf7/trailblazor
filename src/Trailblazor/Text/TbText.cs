@@ -55,14 +55,16 @@ public sealed class TbText : TbComponentBase, IAsyncDisposable
 
     /// <summary>Cuts the text to at most this many characters and adds an ellipsis, moving the cut back to the last
     /// space when that keeps more than half of them. Use it for text that has to fit a fixed width before the page can
-    /// measure it, such as an ID in a narrow column. Screen readers still read all of it. Needs <see cref="Text"/>.
+    /// measure it, such as an ID in a narrow column. Screen readers still read all of it. It cuts
+    /// <see cref="Text"/>, not <see cref="ChildContent"/>, and a null <see cref="Text"/> renders an empty element.
     /// Characters differ in width, so prefer <see cref="MaxLines"/> where it fits.</summary>
     [Parameter]
     public int? MaxLength { get; set; }
 
     /// <summary>Where the text is cut: at the end, the default, or in the middle, keeping its start and end, for file
-    /// names, IDs and paths. A middle cut needs <see cref="Text"/>, and <see cref="MaxLength"/> or a
-    /// <see cref="MaxLines"/> of 1. With <see cref="MaxLines"/>, the text is cut to fit its box once the page is
+    /// names, IDs and paths. A middle cut takes <see cref="Text"/>, not <see cref="ChildContent"/>, and
+    /// <see cref="MaxLength"/> or a <see cref="MaxLines"/> of 1; a null <see cref="Text"/> renders an empty element.
+    /// With <see cref="MaxLines"/>, the text is cut to fit its box once the page is
     /// interactive; before then it's cut to <see cref="MaxLength"/> when given, and at the end when not.</summary>
     [Parameter]
     public TextTruncation Truncation { get; set; }
@@ -80,8 +82,8 @@ public sealed class TbText : TbComponentBase, IAsyncDisposable
     [Parameter]
     public Placement FullTextPlacement { get; set; } = Placement.Top;
 
-    /// <summary>The text, as plain text, in place of <see cref="ChildContent"/>. <see cref="MaxLength"/> needs it.
-    /// </summary>
+    /// <summary>The text, as plain text, in place of <see cref="ChildContent"/>. <see cref="MaxLength"/> and a middle
+    /// cut take it, not <see cref="ChildContent"/>.</summary>
     [Parameter]
     public string? Text { get; set; }
 
@@ -90,7 +92,8 @@ public sealed class TbText : TbComponentBase, IAsyncDisposable
     public RenderFragment? ChildContent { get; set; }
 
     // The script cuts one line in the middle to fit its box.
-    private bool CutsMiddle => Truncation == TextTruncation.Middle && MaxLines == 1 && RendererInfo.IsInteractive;
+    private bool CutsMiddle => Truncation == TextTruncation.Middle && MaxLines == 1 && Text is not null
+        && RendererInfo.IsInteractive;
 
     // The script measures the box where a tooltip could show for text MaxLines cuts off, or where it cuts the middle.
     private bool MeasuresBox => ShowFullText && MaxLines is not null && RendererInfo.IsInteractive || CutsMiddle;
@@ -119,7 +122,7 @@ public sealed class TbText : TbComponentBase, IAsyncDisposable
                 + $"{nameof(ChildContent)}, not both.");
         }
 
-        if (MaxLength is not null && Text is null)
+        if (MaxLength is not null && ChildContent is not null)
         {
             throw new InvalidOperationException($"{nameof(MaxLength)} needs {nameof(Text)}, since it counts the "
                 + "text's characters.");
@@ -132,14 +135,14 @@ public sealed class TbText : TbComponentBase, IAsyncDisposable
         }
 
         if (Truncation == TextTruncation.Middle
-            && (Text is null || MaxLines > 1 || MaxLines is null && MaxLength is null))
+            && (ChildContent is not null || MaxLines > 1 || MaxLines is null && MaxLength is null))
         {
             throw new InvalidOperationException($"A middle {nameof(Truncation)} needs {nameof(Text)}, and "
                 + $"{nameof(MaxLength)} or a {nameof(MaxLines)} of 1, since it cuts one line.");
         }
 
-        _shortened = MaxLength is not { } most ? null
-            : Truncation == TextTruncation.Middle ? ShortenedInTheMiddle(Text!, most) : Shortened(Text!, most);
+        _shortened = MaxLength is not { } most || Text is null ? null
+            : Truncation == TextTruncation.Middle ? ShortenedInTheMiddle(Text, most) : Shortened(Text, most);
     }
 
     // The text cut to at most this many characters, counting what a reader sees as one character once, with an

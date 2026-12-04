@@ -251,6 +251,22 @@ public class TbTextTests : BunitContext
         Assert.Empty(cut.FindAll("[role=tooltip]"));
     }
 
+    [Theory]
+    [InlineData(TextTruncation.End, 5, null)]
+    [InlineData(TextTruncation.Middle, 5, null)]
+    [InlineData(TextTruncation.Middle, null, 1)]
+    public void Render_ShouldRenderAnEmptyElement_WhenTheTextToCutIsNull(TextTruncation truncation, int? maxLength,
+        int? maxLines)
+    {
+        var cut = Render<TbText>(parameters => parameters.Add(text => text.Text, null)
+            .Add(text => text.Truncation, truncation).Add(text => text.MaxLength, maxLength)
+            .Add(text => text.MaxLines, maxLines));
+
+        var text = cut.Find("p");
+        Assert.Equal(("", false, false),
+            (text.TextContent, text.HasAttribute("data-cut"), text.HasAttribute("data-measures")));
+    }
+
     [Fact]
     public void Render_ShouldThrow_WhenTheCutOffParametersDontFit()
     {
