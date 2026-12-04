@@ -355,8 +355,8 @@
         </TbText>
         <TbText>
             A layered stylesheet still reaches whatever Trailblazor leaves unset, so Trailblazor sets the themed page's
-            font and the components' margins, <code>kbd</code> colors and focus outlines, which resets such as
-            Bootstrap's change. Your own CSS outside a layer wins over Trailblazor's, so rules for elements such as
+            font and the components' margins (including the auto margins that center a dialog), <code>kbd</code>
+            colors and focus outlines, which resets such as Bootstrap's change. Your own CSS outside a layer wins over Trailblazor's, so rules for elements such as
             <code>h1</code>–<code>h6</code>, <code>label</code> or <code>legend</code> restyle the components'
             headings and labels too. Put those rules in a layer ordered before Trailblazor's, such as the other
             stylesheet's, or scope them to your own content.

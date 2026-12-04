@@ -6193,6 +6193,8 @@
         box-sizing: border-box;
         width: min(calc(100vw - 2 * var(--tb-space-4)), var(--_tb-dialog-width));
         max-height: calc(100vh - 2 * var(--tb-space-8));
+        /* The browser's own auto margins lose to any reset in an app's layer; the position rules below override this. */
+        margin: auto;
         padding: 0;
         border: 1px solid var(--tb-border-subtle);
         border-radius: var(--tb-dialog-radius, var(--tb-radius-lg));

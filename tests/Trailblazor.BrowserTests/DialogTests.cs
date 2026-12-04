@@ -696,6 +696,58 @@ public class DialogTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal(height - EdgeGap, box.Y + box.Height, tolerance: 1);
     }
 
+    // A reset in a layer ordered before Trailblazor's, as the Theming guide's "Other stylesheets" recipe sets one up.
+    internal static Task AddLayeredResetAsync(IPage page) => page.EvaluateAsync("""
+        () => {
+            const style = document.createElement('style');
+            style.textContent = '@layer reset, tb; @layer reset { * { margin: 0; } }';
+            document.head.prepend(style);
+        }
+        """);
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Dialog_ShouldStayCenteredOrDocked_WhenALayeredResetClearsMargins(string browser)
+    {
+        Assert.SkipWhen(StrictPolicy, UsesInlineContent);
+        var page = await OpenAsync(browser, "/dialogs");
+        await AddLayeredResetAsync(page);
+        var (width, height) = await ViewportAsync(page);
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Delete", Exact = true }).ClickAsync();
+        var alert = page.GetByRole(AriaRole.Alertdialog, new() { Name = "Delete?" });
+        await Expect(alert).ToBeVisibleAsync();
+        var confirm = (await alert.BoundingBoxAsync())!;
+        Assert.Equal(width / 2, confirm.X + confirm.Width / 2, tolerance: 1);
+        Assert.Equal(height / 2, confirm.Y + confirm.Height / 2, tolerance: 1);
+        await page.Keyboard.PressAsync("Escape");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Docked" }).ClickAsync();
+
+        var docked = await BoxAsync(page, "Placed BottomEnd");
+        Assert.Equal(width - EdgeGap, docked.X + docked.Width, tolerance: 1);
+        Assert.Equal(height - EdgeGap, docked.Y + docked.Height, tolerance: 1);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Dialog_ShouldGoToTheTray_WhenMinimizedOnThePageLayerUnderALayeredReset(string browser)
+    {
+        Assert.SkipWhen(StrictPolicy, UsesInlineContent);
+        var page = await OpenAsync(browser, "/foreign-popups");
+        await AddLayeredResetAsync(page);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Note", Exact = true }).ClickAsync();
+        var note = page.GetByRole(AriaRole.Dialog, new() { Name = "Note" });
+        var (width, height) = await ViewportAsync(page);
+        var open = await BoxAsync(page, "Note");
+        Assert.Equal(width / 2, open.X + open.Width / 2, tolerance: 1);
+        Assert.Equal(height / 2, open.Y + open.Height / 2, tolerance: 1);
+
+        await note.GetByRole(AriaRole.Button, new() { Name = "Minimize" }).ClickAsync();
+
+        await Expect(note.GetByRole(AriaRole.Button, new() { Name = "Restore" })).ToBeVisibleAsync();
+        var box = (await note.BoundingBoxAsync())!;
+        Assert.Equal(width - EdgeGap, box.X + box.Width, tolerance: 1);
+        Assert.Equal(height - EdgeGap, box.Y + box.Height, tolerance: 1);
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Dialog_ShouldSitAtTheTopCentered_WhenPositionedAtTheTop(string browser)
     {
