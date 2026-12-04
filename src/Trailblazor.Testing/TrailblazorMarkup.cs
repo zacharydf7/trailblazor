@@ -54,6 +54,18 @@ internal sealed class ScriptCalls(IServiceProvider services, Func<Func<Task>, Ta
             : $"{events.Count} trees are named \"{name}\"; give each its own name to rename in it.");
     }
 
+    // The grid events of the scheduler with this accessible name, among those still in use.
+    public SchedulerEvents Scheduler(string? name)
+    {
+        var events = Js.Invocations["attachScheduler"]
+            .Select(call => call.Arguments.ElementAtOrDefault(1) as DotNetObjectReference<SchedulerEvents>)
+            .Where(handed => handed is not null && IsLive(handed)).Select(handed => handed!.Value)
+            .Where(handed => handed.Name() == name).Distinct().ToList();
+        return events.Count == 1 ? events[0] : throw new InvalidOperationException(events.Count == 0
+            ? "The scheduler's script hasn't attached, as it does once the scheduler renders interactively."
+            : $"{events.Count} schedulers are named \"{name}\"; give each its own name to select in it.");
+    }
+
     // The callback the tabs script reports to for the tabs that hold the tab with this element id.
     public TabOrder Tabs(string tabId) => Js.Invocations["attachTabs"]
         .Select(call => call.Arguments.ElementAtOrDefault(1) as DotNetObjectReference<TabOrder>)
@@ -1168,6 +1180,11 @@ public sealed class TrailblazorMarkup
                 ? $"Expected one sortable list, found {lists.Count}; name the one to use."
                 : $"No sortable list is named \"{name}\".");
     }, _findAll, _scripts);
+
+    /// <summary>The <c>TbScheduler</c> with this <c>AriaLabel</c>, or the only one in the markup when no name is
+    /// given.</summary>
+    public TbSchedulerDriver Scheduler(string? name = null) => new(() => Only([.. _findAll("[role=group].tb-scheduler")
+        .Where(scheduler => name is null || scheduler.GetAttribute("aria-label") == name)], "scheduler", name), _scripts);
 
     /// <summary>The <c>TbDropZone</c> with this <c>Label</c>, such as "Trash".</summary>
     public TbDropZoneDriver DropZone(string label) => new(() => Only([.. _findAll(".tb-drop-zone")
@@ -8849,4 +8866,81 @@ public sealed class TbPieChartDriver
     // The text of one of the two cells the data table has for this item: its value, then its share.
     private string Cell(string slice, int column) =>
         _find().QuerySelectorAll("[data-part=table] tbody tr")[Row(slice)].QuerySelectorAll("td")[column].TextContent;
+}
+
+/// <summary>A <c>TbScheduler</c>, found by its <c>AriaLabel</c>.</summary>
+public sealed class TbSchedulerDriver
+{
+    private readonly Func<IElement> _find;
+    private readonly ScriptCalls _scripts;
+
+    internal TbSchedulerDriver(Func<IElement> find, ScriptCalls scripts) => (_find, _scripts) = (find, scripts);
+
+    /// <summary>The scheduler, around its toolbar and grid.</summary>
+    public IElement Element => _find();
+
+    /// <summary>The view shown.</summary>
+    public SchedulerView View => SchedulerMarks.Parse(_find().GetAttribute("data-view"));
+
+    /// <summary>The dates shown, in order.</summary>
+    public IReadOnlyList<DateOnly> Days => [.. _find().QuerySelectorAll("[role=columnheader][data-date]")
+        .Select(header => SchedulerMarks.Date(header.GetAttribute("data-date")))];
+
+    /// <summary>The text of each event shown, once each, in the order they show: all-day events, then the others by
+    /// the time and day they start.</summary>
+    public IReadOnlyList<string> Events => [.. _find().QuerySelectorAll(SchedulerMarks.Starts)
+        .Select(item => item.GetAttribute("data-text") ?? "")];
+
+    /// <summary>Shows the period that holds <paramref name="date"/>, pressing Previous or Next as a user would until
+    /// it shows. A date already shown changes nothing.</summary>
+    public async Task GoToAsync(DateOnly date)
+    {
+        while (Days is var days && !days.Contains(date))
+        {
+            var part = date < days[0] ? "previous" : "next";
+            await _find().QuerySelector($"[data-part=toolbar] [data-part={part}]")!
+                .ClickAsync(new MouseEventArgs { Detail = 1 });
+            if (Days.SequenceEqual(days))
+            {
+                throw new InvalidOperationException($"The scheduler stayed on {days[0]:yyyy-MM-dd}.");
+            }
+        }
+    }
+
+    /// <summary>Shows <paramref name="view"/>, pressing its button as a user would. A view not among the scheduler's
+    /// <c>Views</c> throws.</summary>
+    public async Task ShowViewAsync(SchedulerView view)
+    {
+        var button = _find().QuerySelector($"[data-part=views] [data-view={SchedulerMarks.Mark(view)}]")
+            ?? throw new InvalidOperationException($"The scheduler doesn't offer the {view} view.");
+        await button.ClickAsync(new MouseEventArgs { Detail = 1 });
+    }
+
+    /// <summary>Clicks the first event shown with this text, as a user would, which raises <c>OnItemClick</c>. Throws
+    /// when no event shown has that text.</summary>
+    public async Task OpenEventAsync(string text) => await (_find().QuerySelectorAll("[data-part=event]")
+        .FirstOrDefault(item => item.GetAttribute("data-text") == text)
+        ?? throw new InvalidOperationException($"No event shown reads \"{text}\"."))
+        .ClickAsync(new MouseEventArgs { Detail = 1 });
+
+    /// <summary>Selects the time from <paramref name="start"/> to <paramref name="end"/>, wall times in the scheduler's
+    /// zone on one day, as a user dragging over its slots would, after going to that day; it raises
+    /// <c>OnSlotSelect</c>. <paramref name="end"/> may be the next midnight. Both must fall on slot boundaries.</summary>
+    public async Task SelectAsync(DateTime start, DateTime end)
+    {
+        var (first, last) = SchedulerMarks.Slots(start, end, int.Parse(_find().QuerySelector("[role=grid]")!
+            .GetAttribute("data-slots")!, CultureInfo.InvariantCulture));
+        var date = DateOnly.FromDateTime(start);
+        await GoToAsync(date);
+        await _scripts.InvokeAsync(() => _scripts.Scheduler(_find().GetAttribute("aria-label"))
+            .OnSelect(date, first, last));
+    }
+
+    /// <summary>Selects the whole of <paramref name="date"/>, as a user picking its all-day cell would, after going to
+    /// that day; it raises <c>OnSlotSelect</c> with an all-day slot.</summary>
+    public async Task SelectAllDayAsync(DateOnly date)
+    {
+        await GoToAsync(date);
+        await _scripts.InvokeAsync(() => _scripts.Scheduler(_find().GetAttribute("aria-label")).OnSelect(date, -1, -1));
+    }
 }

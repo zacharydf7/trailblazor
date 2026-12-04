@@ -2492,4 +2492,55 @@
   <data name="Viewport.ActualSize" xml:space="preserve">
     <value>実際のサイズ</value>
   </data>
+  <data name="Scheduler.Today" xml:space="preserve">
+    <value>今日</value>
+  </data>
+  <data name="Scheduler.PreviousDay" xml:space="preserve">
+    <value>前の日</value>
+  </data>
+  <data name="Scheduler.NextDay" xml:space="preserve">
+    <value>次の日</value>
+  </data>
+  <data name="Scheduler.PreviousWeek" xml:space="preserve">
+    <value>前の週</value>
+  </data>
+  <data name="Scheduler.NextWeek" xml:space="preserve">
+    <value>次の週</value>
+  </data>
+  <data name="Scheduler.Day" xml:space="preserve">
+    <value>日</value>
+  </data>
+  <data name="Scheduler.Week" xml:space="preserve">
+    <value>週</value>
+  </data>
+  <data name="Scheduler.WorkWeek" xml:space="preserve">
+    <value>平日</value>
+  </data>
+  <data name="Scheduler.Views" xml:space="preserve">
+    <value>表示</value>
+  </data>
+  <data name="Scheduler.AllDay" xml:space="preserve">
+    <value>終日</value>
+  </data>
+  <data name="Scheduler.AllDayItem" xml:space="preserve">
+    <value>{0}、終日</value>
+  </data>
+  <data name="Scheduler.NoSuchTime" xml:space="preserve">
+    <value>存在しない時刻</value>
+  </data>
+  <data name="Scheduler.Events" xml:space="preserve">
+    <value>{0} 件の予定</value>
+  </data>
+  <data name="Scheduler.EventsOne" xml:space="preserve">
+    <value>1 件の予定</value>
+  </data>
+  <data name="Scheduler.Range" xml:space="preserve">
+    <value>{0}～{1}</value>
+  </data>
+  <data name="Scheduler.Join" xml:space="preserve">
+    <value>{0}、{1}</value>
+  </data>
+  <data name="Scheduler.Zone" xml:space="preserve">
+    <value>UTC{0}</value>
+  </data>
 </root>

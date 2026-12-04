@@ -42,7 +42,7 @@ public class DriverParityTests
         ["TbFab"] = "Button",
         ["TbTimePicker"] = "TimePicker", ["TbChip"] = "Chip", ["TbChipGroup"] = "ChipGroup",
         ["TbChart"] = "Chart", ["TbPieChart"] = "PieChart", ["TbCarousel"] = "Carousel", ["TbChat"] = "Chat",
-        ["TbAiPrompt"] = "AiPrompt", ["TbKanban"] = "Kanban",
+        ["TbAiPrompt"] = "AiPrompt", ["TbKanban"] = "Kanban", ["TbScheduler"] = "Scheduler",
         ["TbCascader"] = "Cascader", ["TbMenubar"] = "Menubar", ["TbLightbox"] = "Lightbox", ["TbForm"] = "Form",
         ["TbMarkdownEditor"] = "MarkdownEditor", ["TbMentionInput"] = "MentionInput", ["TbTour"] = "Tour",
         ["TbTooltip"] = "Tooltip", ["TbDrawer"] = "Dialog",

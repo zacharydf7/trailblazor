@@ -1,0 +1,42 @@
+<TbStack Gap="3">
+    <TbScheduler @ref="_scheduler" TEvent="Walk" AriaLabel="Guided walks" DataProvider="LoadAsync" TimeZone="ParkTime"
+                 ItemStart="walk => walk.Start" ItemEnd="walk => walk.End" ItemText="walk => walk.Title" />
+    <TbButton OnClick="() => _scheduler!.RefreshAsync()">Load again</TbButton>
+</TbStack>
+
+@code {
+    private static readonly TimeZoneInfo ParkTime = TimeZoneInfo.FindSystemTimeZoneById("America/Denver");
+
+    private TbScheduler<Walk>? _scheduler;
+
+    // Stands in for a call to the server, which returns the walks that overlap the period shown.
+    private static async Task<IEnumerable<Walk>> LoadAsync(SchedulerRequest request, CancellationToken token)
+    {
+        await Task.Delay(400, token);
+        var walks = new List<Walk>();
+        var first = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(request.Start, ParkTime).Date);
+        var last = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(request.End, ParkTime).Date);
+        for (var day = first; day <= last; day = day.AddDays(1))
+        {
+            var weekend = day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday;
+            walks.Add(new(weekend ? "Wildflower walk" : "Morning bird walk", At(day, weekend ? 10 : 7), 90));
+            if (weekend)
+            {
+                walks.Add(new("Sunset ridge hike", At(day, 18), 120));
+            }
+        }
+
+        return walks.Where(walk => walk.Start < request.End && walk.End > request.Start);
+    }
+
+    private static DateTimeOffset At(DateOnly day, int hour)
+    {
+        var wall = day.ToDateTime(new TimeOnly(hour, 0));
+        return new(wall, ParkTime.GetUtcOffset(wall));
+    }
+
+    private sealed record Walk(string Title, DateTimeOffset Start, int Minutes)
+    {
+        public DateTimeOffset End => Start.AddMinutes(Minutes);
+    }
+}

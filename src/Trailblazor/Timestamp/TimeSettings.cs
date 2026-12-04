@@ -11,9 +11,10 @@ public sealed class TimeSettings
     /// zone, which on Blazor Server is the server's.</summary>
     public TimeZoneInfo? TimeZone { get; set; }
 
-    /// <summary>The abbreviations a <see cref="TbTimestamp"/> with <see cref="TbTimestamp.ShowZone"/> shows in place of
-    /// the UTC offset, by the zone's id, such as <c>["America/New_York"] = new("EST", "EDT")</c>, since .NET has none
-    /// of its own. A zone's IANA id and its Windows id both find it.</summary>
+    /// <summary>The abbreviations, keyed by the zone's id, that a <see cref="TbTimestamp"/> with
+    /// <see cref="TbTimestamp.ShowZone"/> and a <see cref="TbScheduler{TEvent}"/> show in place of the UTC offset,
+    /// such as <c>["America/New_York"] = new("EST", "EDT")</c>, since .NET has none of its own. A zone's IANA id and its
+    /// Windows id both find it.</summary>
     public IDictionary<string, TimeZoneAbbreviation> Abbreviations { get; } =
         new Dictionary<string, TimeZoneAbbreviation>();
 }

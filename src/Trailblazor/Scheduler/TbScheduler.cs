@@ -1,0 +1,626 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
+using Trailblazor.Primitives;
+
+namespace Trailblazor;
+
+/// <summary>A calendar of events in a time grid: a day, a week or a work week of time slots in the user's time zone,
+/// with all-day events in a row above. Users move between periods, select slots for a new event and open an event, by
+/// pointer or with a grid's keys. It shows events and doesn't edit them: the app opens its own form from
+/// <see cref="OnSlotSelect"/> and <see cref="OnItemClick"/>.</summary>
+/// <typeparam name="TEvent">The type of the events.</typeparam>
+public partial class TbScheduler<TEvent> : IAsyncDisposable
+{
+    private static readonly IReadOnlyList<SchedulerView> AllViews =
+        [SchedulerView.Day, SchedulerView.Week, SchedulerView.WorkWeek];
+
+    private ElementReference _grid;
+    private IJSObjectReference? _script;
+    private DotNetObjectReference<SchedulerEvents>? _events;
+    private ITimer? _ticker;
+    private bool _disposed;
+    private bool _started;
+    private CancellationTokenSource? _loading;
+    private bool _busy;
+    private IEnumerable<TEvent> _loaded = [];
+    private SchedulerRequest? _requested;
+    private Func<SchedulerRequest, CancellationToken, Task<IEnumerable<TEvent>>>? _provider;
+    // The date and view on show, and the ones last given, so a parent's render that passes the same ones keeps what
+    // the user moved to.
+    private DateOnly _date;
+    private DateOnly? _givenDate;
+    private SchedulerView _view;
+    private SchedulerView _givenView;
+    private IReadOnlyList<DateOnly> _days = [];
+    private SchedulerPlacement<TEvent> _placement = new([], [], 0);
+    private ILookup<(int Day, int Slot), TimedEvent<TEvent>> _cells = Array.Empty<TimedEvent<TEvent>>()
+        .ToLookup(piece => (piece.Day, piece.Slot));
+    private ILookup<int, AllDayEvent<TEvent>> _bars = Array.Empty<AllDayEvent<TEvent>>().ToLookup(bar => bar.First);
+    private Dictionary<(int Day, int Slot), int> _starts = [];
+    // Counts the selections, openings and moves the app has answered, so a test can wait for its own.
+    private int _handled;
+    private readonly ItemHandlers<TEvent, Func<Task>> _open;
+
+    /// <summary>Creates the scheduler.</summary>
+    public TbScheduler() => _open = new(item => () => OpenAsync(item));
+
+    /// <summary>Names the scheduler for screen readers, such as "Room bookings". Required.</summary>
+    [Parameter, EditorRequired]
+    public string AriaLabel { get; set; } = "";
+
+    /// <summary>How the period shows: a day, a week or a work week. Defaults to <see cref="SchedulerView.Week"/>.
+    /// </summary>
+    [Parameter]
+    public SchedulerView View { get; set; } = SchedulerView.Week;
+
+    /// <summary>Raised when the user switches views.</summary>
+    [Parameter]
+    public EventCallback<SchedulerView> ViewChanged { get; set; }
+
+    /// <summary>The views the toolbar offers, in order. With one, the toolbar shows no view buttons. Defaults to the
+    /// day, week and work week views.</summary>
+    [Parameter]
+    public IReadOnlyList<SchedulerView> Views { get; set; } = AllViews;
+
+    /// <summary>A date in the period to show, in the scheduler's time zone. Null shows the period with today.</summary>
+    [Parameter]
+    public DateOnly? Date { get; set; }
+
+    /// <summary>Raised with a date in the new period when the user moves to another one.</summary>
+    [Parameter]
+    public EventCallback<DateOnly?> DateChanged { get; set; }
+
+    /// <summary>The events, held in memory. Give these or <see cref="DataProvider"/>.</summary>
+    [Parameter]
+    public IEnumerable<TEvent>? Items { get; set; }
+
+    /// <summary>Loads the events of the period on show, in place of <see cref="Items"/>, each time the period changes.
+    /// A new request cancels the last one. Call <see cref="RefreshAsync"/> to load again, such as after the app
+    /// saves an event.</summary>
+    [Parameter]
+    public Func<SchedulerRequest, CancellationToken, Task<IEnumerable<TEvent>>>? DataProvider { get; set; }
+
+    /// <summary>When an event starts. An app that stores a UTC <see cref="DateTime"/> wraps it:
+    /// <c>e =&gt; new DateTimeOffset(e.StartUtc, TimeSpan.Zero)</c>. Required.</summary>
+    [Parameter, EditorRequired]
+    public Func<TEvent, DateTimeOffset> ItemStart { get; set; } = default!;
+
+    /// <summary>When an event ends. An event shorter than half a slot still shows half a slot tall. Required.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public Func<TEvent, DateTimeOffset> ItemEnd { get; set; } = default!;
+
+    /// <summary>An event's text, such as its title, which it shows and is named by. Required.</summary>
+    [Parameter, EditorRequired]
+    public Func<TEvent, string> ItemText { get; set; } = default!;
+
+    /// <summary>Whether an event lasts all day. An all-day event shows in the row above the slots, on the dates its
+    /// start and end give as written, in every time zone, as a holiday does. Its end is the midnight after its last
+    /// day, as calendars store it: an event on June 19 and 20 ends at the start of June 21.</summary>
+    [Parameter]
+    public Func<TEvent, bool>? ItemAllDay { get; set; }
+
+    /// <summary>Draws an event's content in place of its text and time. Screen readers hear what it shows, followed
+    /// by the event's times.</summary>
+    [Parameter]
+    public RenderFragment<TEvent>? ItemTemplate { get; set; }
+
+    /// <summary>The zone the events show in, such as the user's. Without it, a zone cascaded around the scheduler, then
+    /// the app's from <c>TrailblazorOptions.Times.TimeZone</c>, then the local zone of the app's
+    /// <see cref="TimeProvider"/>.</summary>
+    [Parameter]
+    public TimeZoneInfo? TimeZone { get; set; }
+
+    /// <summary>The culture that writes dates and times and gives the first day of the week. Defaults to the current
+    /// culture.</summary>
+    [Parameter]
+    public CultureInfo? Culture { get; set; }
+
+    /// <summary>The day the week view starts on, in place of the culture's.</summary>
+    [Parameter]
+    public DayOfWeek? FirstDayOfWeek { get; set; }
+
+    /// <summary>How long each slot is. It must divide a day and be at least five minutes. Defaults to 30 minutes.
+    /// </summary>
+    [Parameter]
+    public TimeSpan SlotDuration { get; set; } = TimeSpan.FromMinutes(30);
+
+    /// <summary>When the working day starts. Slots before it are shaded, the grid scrolls to it, and Ctrl+Home moves
+    /// to it. Defaults to 8:00.</summary>
+    [Parameter]
+    public TimeOnly WorkDayStart { get; set; } = new(8, 0);
+
+    /// <summary>When the working day ends. Slots from it on are shaded, and Ctrl+End moves to the slot before it.
+    /// Defaults to 17:00.</summary>
+    [Parameter]
+    public TimeOnly WorkDayEnd { get; set; } = new(17, 0);
+
+    /// <summary>Raised when the user selects slots, by a click, a drag across a day's slots or the keys, such as to
+    /// open a form for a new event.</summary>
+    [Parameter]
+    public EventCallback<SchedulerSlot> OnSlotSelect { get; set; }
+
+    /// <summary>Raised when the user opens an event, by a click or with Enter or Space on it.</summary>
+    [Parameter]
+    public EventCallback<TEvent> OnItemClick { get; set; }
+
+    /// <summary>Counts the scheduler's use under this name: in <c>trailblazor.control.shown</c> once as it first
+    /// renders, and in <c>trailblazor.control.used</c> with an action: <c>change_view</c> each time the user switches
+    /// views, <c>page</c> each time they move to another period, <c>select</c> each time they select a time and
+    /// <c>activate</c> each time they open an event. Which event, slot or date is never recorded.</summary>
+    [Parameter]
+    public string? TelemetryName { get; set; }
+
+    /// <summary>The words it shows and says.</summary>
+    [Parameter]
+    public SchedulerLabels Labels { get; set; } = new();
+
+    [CascadingParameter]
+    private TimeZoneInfo? CascadedTimeZone { get; set; }
+
+    [Inject]
+    private ITbLocalizer Localizer { get; set; } = default!;
+
+    [Inject]
+    private IAnnouncer Announcer { get; set; } = default!;
+
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
+
+    [Inject]
+    private JsModuleLoader Modules { get; set; } = default!;
+
+    private ControlTelemetry Telemetry => field ??= new(Services, GetType());
+
+    private TimeZoneInfo Zone => ShownTime.Zone(TimeZone, CascadedTimeZone, Services);
+
+    private TimeProvider Clock => Services.GetService<TimeProvider>() ?? TimeProvider.System;
+
+    private CultureInfo DateCulture => CalendarDates.Gregorian(Culture ?? CultureInfo.CurrentCulture, FirstDayOfWeek);
+
+    private DateTime Now => TimeZoneInfo.ConvertTime(Clock.GetUtcNow(), Zone).DateTime;
+
+    private DateOnly Today => DateOnly.FromDateTime(Now);
+
+    private int Slots => (int)(TimeSpan.FromDays(1) / SlotDuration);
+
+    private int Step => _view == SchedulerView.Day ? 1 : 7;
+
+    private int WorkFirst => (int)(WorkDayStart.ToTimeSpan() / SlotDuration);
+
+    private int WorkLast => Math.Max(WorkFirst, (int)Math.Ceiling(WorkDayEnd.ToTimeSpan() / SlotDuration) - 1);
+
+    private IEnumerable<TEvent> Shown => DataProvider is null ? Items ?? [] : _loaded;
+
+    /// <summary>Loads the period's events again through <see cref="DataProvider"/>, or lays out
+    /// <see cref="Items"/> again after the app changed them in place.</summary>
+    public async Task RefreshAsync()
+    {
+        await LoadAsync(force: true);
+        Place();
+        StateHasChanged();
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnParametersSetAsync()
+    {
+        if (SlotDuration < TimeSpan.FromMinutes(5) || TimeSpan.FromDays(1).Ticks % SlotDuration.Ticks != 0)
+        {
+            throw new ArgumentException($"{nameof(SlotDuration)} must divide a day and be at least five minutes.");
+        }
+
+        if (WorkDayEnd <= WorkDayStart)
+        {
+            throw new ArgumentException($"{nameof(WorkDayEnd)} must come after {nameof(WorkDayStart)}.");
+        }
+
+        if (!_started || Date != _givenDate)
+        {
+            _date = Date ?? Today;
+            _givenDate = Date;
+        }
+
+        if (!_started || View != _givenView)
+        {
+            _view = View;
+            _givenView = View;
+        }
+
+        _started = true;
+        _days = DaysOf(_date, _view);
+        Place();
+        await LoadAsync(force: DataProvider != _provider);
+        Place();
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        Telemetry.Rendered(TelemetryName);
+        if (!RendererInfo.IsInteractive)
+        {
+            return;
+        }
+
+        // The "now" line moves on each minute.
+        var untilNext = TimeSpan.FromMinutes(1) - TimeSpan.FromTicks(Clock.GetUtcNow().Ticks % TimeSpan.TicksPerMinute);
+        _ticker = Clock.CreateTimer(_ => InvokeAsync(StateHasChanged), null, untilNext, TimeSpan.FromMinutes(1));
+        try
+        {
+            var module = await Modules.ImportAsync("./_content/Trailblazor/scheduler.js");
+            if (_disposed)
+            {
+                return;
+            }
+
+            _events = DotNetObjectReference.Create(new SchedulerEvents(DispatchExceptionAsync, SelectAsync,
+                ShowDateAsync, () => AriaLabel));
+            var script = await module.InvokeAsync<IJSObjectReference?>("attachScheduler", _grid, _events);
+            if (script is null)
+            {
+                return;
+            }
+
+            if (_disposed)
+            {
+                await script.DisposeHandleAsync();
+                return;
+            }
+
+            _script = script;
+            StateHasChanged();
+        }
+        catch (JSDisconnectedException)
+        {
+            // The circuit is gone, and the scheduler went with it.
+        }
+    }
+
+    private IReadOnlyList<DateOnly> DaysOf(DateOnly date, SchedulerView view)
+    {
+        if (view == SchedulerView.Day)
+        {
+            return [date];
+        }
+
+        var first = date.AddDays(-(((int)date.DayOfWeek - (int)DateCulture.DateTimeFormat.FirstDayOfWeek + 7) % 7));
+        var week = Enumerable.Range(0, 7).Select(first.AddDays);
+        return view == SchedulerView.WorkWeek
+            ? [.. week.Where(day => day.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday))]
+            : [.. week];
+    }
+
+    private SchedulerRequest Request => new(WallTime.ToInstant(_days[0].ToDateTime(TimeOnly.MinValue), Zone),
+        WallTime.ToInstant(_days[^1].AddDays(1).ToDateTime(TimeOnly.MinValue), Zone));
+
+    private async Task LoadAsync(bool force)
+    {
+        if (DataProvider is null)
+        {
+            return;
+        }
+
+        var request = Request;
+        if (!force && request == _requested && DataProvider == _provider)
+        {
+            return;
+        }
+
+        _requested = request;
+        _provider = DataProvider;
+        _loading?.Cancel();
+        var loading = _loading = new CancellationTokenSource();
+        _busy = true;
+        try
+        {
+            var loaded = await DataProvider(request, loading.Token);
+            if (!loading.IsCancellationRequested)
+            {
+                _loaded = [.. loaded];
+            }
+        }
+        catch (OperationCanceledException) when (loading.IsCancellationRequested)
+        {
+            // A newer request took over.
+        }
+        finally
+        {
+            if (_loading == loading)
+            {
+                _busy = false;
+            }
+        }
+    }
+
+    private void Place()
+    {
+        _placement = SchedulerLayout.Place(Shown, _days, Zone, SlotDuration, ItemStart, ItemEnd, ItemAllDay);
+        _cells = _placement.Timed.ToLookup(piece => (piece.Day, piece.Slot));
+        _bars = _placement.AllDay.ToLookup(bar => bar.First);
+        _starts = _placement.Timed.Where(piece => !piece.Continues).GroupBy(piece => (piece.Day, piece.Slot))
+            .ToDictionary(group => group.Key, group => group.Count());
+        foreach (var bar in _placement.AllDay)
+        {
+            _starts[(bar.First, -1)] = _starts.GetValueOrDefault((bar.First, -1)) + 1;
+        }
+
+        _open.KeepOnly(Shown);
+    }
+
+    private Task PageAsync(int direction) => ShowDateAsync(_date.AddDays(direction * Step));
+
+    private Task TodayAsync() => ShowDateAsync(Today);
+
+    private async Task ShowDateAsync(DateOnly date)
+    {
+        _date = date;
+        _days = DaysOf(date, _view);
+        Place();
+        Telemetry.Used(TelemetryName, "page");
+        Announcer.Polite(PeriodText);
+        StateHasChanged();
+        await DateChanged.InvokeAsync(date);
+        await LoadAsync(force: false);
+        Place();
+        _handled++;
+        StateHasChanged();
+    }
+
+    private async Task ShowViewAsync(SchedulerView view)
+    {
+        _view = view;
+        _days = DaysOf(_date, view);
+        Place();
+        Telemetry.Used(TelemetryName, "change_view");
+        Announcer.Polite(PeriodText);
+        StateHasChanged();
+        await ViewChanged.InvokeAsync(view);
+        await LoadAsync(force: false);
+        Place();
+        _handled++;
+        StateHasChanged();
+    }
+
+    private async Task SelectAsync(DateOnly date, int first, int last)
+    {
+        var midnight = date.ToDateTime(TimeOnly.MinValue);
+        SchedulerSlot slot;
+        if (first < 0 || last < 0)
+        {
+            slot = new(WallTime.ToInstant(midnight, Zone), WallTime.ToInstant(midnight.AddDays(1), Zone), true);
+        }
+        else
+        {
+            var (from, to) = (Math.Clamp(Math.Min(first, last), 0, Slots - 1),
+                Math.Clamp(Math.Max(first, last), 0, Slots - 1));
+            slot = new(WallTime.ToInstant(midnight + from * SlotDuration, Zone),
+                WallTime.ToInstant(midnight + (to + 1) * SlotDuration, Zone), false);
+        }
+
+        Telemetry.Used(TelemetryName, "select");
+        await OnSlotSelect.InvokeAsync(slot);
+        _handled++;
+        StateHasChanged();
+    }
+
+    private async Task OpenAsync(TEvent item)
+    {
+        Telemetry.Used(TelemetryName, "activate");
+        await OnItemClick.InvokeAsync(item);
+        _handled++;
+    }
+
+    // The title the toolbar shows: the day's date, or the month or months of the week.
+    private string Title
+    {
+        get
+        {
+            var (first, last) = (_days[0], _days[^1]);
+            var format = DateCulture.DateTimeFormat;
+            if (_view == SchedulerView.Day)
+            {
+                return first.ToString("D", DateCulture);
+            }
+
+            return first.Month == last.Month ? first.ToString(format.YearMonthPattern, DateCulture)
+                : first.Year == last.Year
+                    ? $"{format.GetMonthName(first.Month)} – {last.ToString(format.YearMonthPattern, DateCulture)}"
+                    : $"{first.ToString(format.YearMonthPattern, DateCulture)} – "
+                        + last.ToString(format.YearMonthPattern, DateCulture);
+        }
+    }
+
+    // The period in full, which names the grid and is read out when the period changes.
+    private string PeriodText => _days.Count == 1 ? _days[0].ToString("D", DateCulture)
+        : Range(_days[0].ToString("D", DateCulture), _days[^1].ToString("D", DateCulture));
+
+    private string ViewName(SchedulerView view) => view switch
+    {
+        SchedulerView.Day => Labels.Day ?? Localizer[TbStrings.SchedulerDay],
+        SchedulerView.Week => Labels.Week ?? Localizer[TbStrings.SchedulerWeek],
+        _ => Labels.WorkWeek ?? Localizer[TbStrings.SchedulerWorkWeek],
+    };
+
+    // How the root's and the view buttons' data-view name a view, such as work-week.
+    private static string ViewMark(SchedulerView view) => view switch
+    {
+        SchedulerView.Day => "day",
+        SchedulerView.Week => "week",
+        _ => "work-week",
+    };
+
+    private string PreviousLabel => _view == SchedulerView.Day
+        ? Labels.PreviousDay ?? Localizer[TbStrings.SchedulerPreviousDay]
+        : Labels.PreviousWeek ?? Localizer[TbStrings.SchedulerPreviousWeek];
+
+    private string NextLabel => _view == SchedulerView.Day
+        ? Labels.NextDay ?? Localizer[TbStrings.SchedulerNextDay]
+        : Labels.NextWeek ?? Localizer[TbStrings.SchedulerNextWeek];
+
+    private string TodayLabel => Labels.Today ?? Localizer[TbStrings.SchedulerToday];
+
+    private string ViewsLabel => Labels.Views ?? Localizer[TbStrings.SchedulerViews];
+
+    private string AllDayLabel => Labels.AllDay ?? Localizer[TbStrings.SchedulerAllDay];
+
+    private string Join(string first, string second) =>
+        Format(Labels.Join ?? Localizer[TbStrings.SchedulerJoin], first, second);
+
+    private string Range(string start, string end) =>
+        Format(Labels.Range ?? Localizer[TbStrings.SchedulerRange], start, end);
+
+    private static string Format(string format, params object?[] parts) =>
+        string.Format(CultureInfo.CurrentCulture, format, parts);
+
+    private string TimeText(DateTime wall) => wall.ToString("t", DateCulture);
+
+    // A time, with the zone's name in an hour the clocks repeat, where the time alone could be either.
+    private string MomentText(DateTimeOffset instant)
+    {
+        var wall = TimeZoneInfo.ConvertTime(instant, Zone);
+        var text = TimeText(wall.DateTime);
+        return Zone.IsAmbiguousTime(wall)
+            ? $"{text} {ShownTime.ZoneName(wall, Zone, Services, Labels.Zone ?? Localizer[TbStrings.SchedulerZone])}"
+            : text;
+    }
+
+    private (string Start, string End) Times(TEvent item)
+    {
+        var (start, end) = (ItemStart(item), ItemEnd(item));
+        var (from, to) = (TimeZoneInfo.ConvertTime(start, Zone), TimeZoneInfo.ConvertTime(end, Zone));
+        return from.Date == to.Date ? (MomentText(start), MomentText(end))
+            : (Join(from.ToString("M", DateCulture), MomentText(start)),
+                Join(to.ToString("M", DateCulture), MomentText(end)));
+    }
+
+    // The event's times, shown under its text, or in a template as hidden text, so its name holds them either way.
+    private string EventTimeText(TEvent item)
+    {
+        var (start, end) = Times(item);
+        return Range(start, end);
+    }
+
+    // A plain event is named by its text and times, which both show; a templated one by what it shows and the hidden
+    // times after it, so its name always holds the text it shows.
+    private string? EventLabel(TEvent item, bool allDay) => ItemTemplate is null ? EventName(item, allDay) : null;
+
+    private string WeekdayText(DateOnly date) => DateCulture.DateTimeFormat.GetAbbreviatedDayName(date.DayOfWeek);
+
+    private string SlotClass(int day, int slot) => ClassNames.Join("tb-scheduler__slot",
+        IsOffHours(slot) ? "tb-scheduler__slot--off" : null,
+        IsSkipped(day, slot) ? "tb-scheduler__slot--skipped" : null);
+
+    private string EventName(TEvent item, bool allDay)
+    {
+        if (allDay)
+        {
+            return Format(Labels.AllDayItem ?? Localizer[TbStrings.SchedulerAllDayItem], ItemText(item));
+        }
+
+        return Join(ItemText(item), EventTimeText(item));
+    }
+
+    private DateTime SlotStart(int day, int slot) => _days[day].ToDateTime(TimeOnly.MinValue) + slot * SlotDuration;
+
+    private bool IsSkipped(int day, int slot) => Zone.IsInvalidTime(SlotStart(day, slot));
+
+    private string SlotName(int day, int slot)
+    {
+        var date = _days[day].ToString("D", DateCulture);
+        string name;
+        if (slot < 0)
+        {
+            name = Join(date, AllDayLabel);
+        }
+        else
+        {
+            var start = SlotStart(day, slot);
+            name = Join(date, Range(TimeText(start), TimeText(start + SlotDuration)));
+            if (IsSkipped(day, slot))
+            {
+                name = Join(name, Labels.NoSuchTime ?? Localizer[TbStrings.SchedulerNoSuchTime]);
+            }
+        }
+
+        var count = _starts.GetValueOrDefault((day, slot));
+        return count == 0 ? name
+            : Join(name, Format((count == 1 ? Labels.EventsOne : Labels.Events)
+                ?? Localizer.Plural(TbStrings.SchedulerEvents, count), count));
+    }
+
+    // The slot that takes the tab stop before focus has been in the grid: the working day's first, on the date shown.
+    private bool IsHome(int day, int slot) => slot == WorkFirst && day == Math.Max(0, IndexOf(_date));
+
+    private int IndexOf(DateOnly date)
+    {
+        for (var day = 0; day < _days.Count; day++)
+        {
+            if (_days[day] == date)
+            {
+                return day;
+            }
+        }
+
+        return -1;
+    }
+
+    private bool IsOffHours(int slot) => slot < WorkFirst || slot > WorkLast;
+
+    private static string Css(double value) => value.ToString("0.####", CultureInfo.InvariantCulture);
+
+    private string? EventStyle(TimedEvent<TEvent> piece) =>
+        $"--_tb-offset: {Css(piece.Offset)}; --_tb-span: {Css(piece.Span)}; "
+        + $"--_tb-left: {Css(100.0 * piece.Lane / piece.Lanes)}; --_tb-width: {Css(100.0 * piece.Width / piece.Lanes)}";
+
+    private static string AllDayStyle(AllDayEvent<TEvent> bar) =>
+        $"--_tb-days: {bar.Days.ToString(CultureInfo.InvariantCulture)}; "
+        + $"--_tb-lane: {bar.Lane.ToString(CultureInfo.InvariantCulture)}";
+
+    private string GridStyle => $"--_tb-scheduler-days: {_days.Count.ToString(CultureInfo.InvariantCulture)}; "
+        + $"--_tb-scheduler-lanes: {Math.Max(1, _placement.AllDayLanes).ToString(CultureInfo.InvariantCulture)}";
+
+    // The zone's name for the corner of the grid, such as EST or UTC−5.
+    // The zone as it is on the first day shown, which may differ from today across a clock change.
+    private string ZoneText => ShownTime.ZoneName(TimeZoneInfo.ConvertTime(
+        WallTime.ToInstant(_days[0].ToDateTime(new TimeOnly(12, 0)), Zone), Zone), Zone, Services,
+        Labels.Zone ?? Localizer[TbStrings.SchedulerZone]);
+
+    // Where the "now" line sits: today's column, the slot that holds now, and how far into it.
+    private (int Day, int Slot, double Offset)? NowAt
+    {
+        get
+        {
+            var now = Now;
+            var day = IndexOf(DateOnly.FromDateTime(now));
+            if (day < 0)
+            {
+                return null;
+            }
+
+            var into = now.TimeOfDay;
+            var slot = (int)(into.Ticks / SlotDuration.Ticks);
+            return (day, slot, (into - slot * SlotDuration) / SlotDuration);
+        }
+    }
+
+    /// <inheritdoc />
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        _loading?.Cancel();
+        _ticker?.Dispose();
+        if (_script is not null)
+        {
+            await _script.DisposeHandleAsync();
+        }
+
+        _events?.Dispose();
+    }
+}

@@ -1,0 +1,487 @@
+using System.Globalization;
+using Bunit;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
+using Microsoft.JSInterop;
+using Trailblazor.Testing;
+
+namespace Trailblazor.Tests.Components;
+
+public sealed class TbSchedulerTests : BunitContext
+{
+    // New York's clocks went forward from 2:00 to 3:00 on Sunday, March 8, 2026, and back on Sunday, November 1.
+    private static readonly TimeZoneInfo NewYork = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
+    private static readonly DateOnly Tuesday = new(2026, 3, 10);
+    // Tuesday, March 10, 2026, 10:00 in New York.
+    private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 3, 10, 14, 0, 0, TimeSpan.Zero));
+
+    public TbSchedulerTests()
+    {
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
+        Services.AddSingleton<TimeProvider>(_time);
+        this.AddTrailblazor();
+    }
+
+    public sealed record Booking(string Title, DateTimeOffset Start, DateTimeOffset End, bool AllDay = false);
+
+    private FakeAnnouncer Announcer => Services.GetRequiredService<FakeAnnouncer>();
+
+    // A time in New York in March after its clocks went forward.
+    private static DateTimeOffset At(int day, int hour, int minute = 0) =>
+        new(2026, 3, day, hour, minute, 0, TimeSpan.FromHours(-4));
+
+    private IRenderedComponent<TbScheduler<Booking>> RenderScheduler(IEnumerable<Booking>? items = null,
+        Action<ComponentParameterCollectionBuilder<TbScheduler<Booking>>>? configure = null) =>
+        Render<TbScheduler<Booking>>(parameters =>
+        {
+            parameters.Add(scheduler => scheduler.AriaLabel, "Room bookings")
+                .Add(scheduler => scheduler.ItemStart, booking => booking.Start)
+                .Add(scheduler => scheduler.ItemEnd, booking => booking.End)
+                .Add(scheduler => scheduler.ItemText, booking => booking.Title)
+                .Add(scheduler => scheduler.ItemAllDay, booking => booking.AllDay)
+                .Add(scheduler => scheduler.TimeZone, NewYork);
+            if (items is not null)
+            {
+                parameters.Add(scheduler => scheduler.Items, items);
+            }
+
+            configure?.Invoke(parameters);
+        });
+
+    private static string[] Days(IRenderedComponent<IComponent> cut) =>
+        [.. cut.FindAll("[role=columnheader][data-date]").Select(header => header.GetAttribute("data-date")!)];
+
+    private static AngleSharp.Dom.IElement Slot(IRenderedComponent<IComponent> cut, string date, int slot) =>
+        cut.Find($"[role=gridcell][data-date='{date}'][data-slot='{slot}']");
+
+    // A cell is named by its content, which starts with hidden text for its day and times.
+    private static string NameOf(AngleSharp.Dom.IElement cell) => cell.QuerySelector(".tb-visually-hidden")!.TextContent;
+
+    // What the scheduler handed its script, which calls it back as the keys and the pointer select and move.
+    private SchedulerEvents Script() => JSInterop.Invocations["attachScheduler"].Select(call => call.Arguments[1])
+        .OfType<DotNetObjectReference<SchedulerEvents>>().Last().Value;
+
+    [Fact]
+    public void Render_ShouldShowTheWeekFromTheCulturesFirstDayWithTodayMarked_WhenTheViewIsWeek()
+    {
+        var cut = RenderScheduler();
+
+        Assert.Equal(["2026-03-08", "2026-03-09", "2026-03-10", "2026-03-11", "2026-03-12", "2026-03-13", "2026-03-14"],
+            Days(cut));
+        Assert.Equal("2026-03-10", cut.Find("[aria-current=date]").GetAttribute("data-date"));
+        Assert.Equal("March 2026", cut.Find("[data-part=title]").TextContent);
+        Assert.Equal("Sunday, March 8, 2026 to Saturday, March 14, 2026",
+            cut.Find("[role=grid]").GetAttribute("aria-label"));
+    }
+
+    [Fact]
+    public void Render_ShouldShowMondayToFriday_WhenTheViewIsWorkWeek()
+    {
+        var cut = RenderScheduler(configure: parameters => parameters.Add(scheduler => scheduler.View,
+            SchedulerView.WorkWeek));
+
+        Assert.Equal(["2026-03-09", "2026-03-10", "2026-03-11", "2026-03-12", "2026-03-13"], Days(cut));
+    }
+
+    [Fact]
+    public void Render_ShouldShowTheDateAlone_WhenTheViewIsDay()
+    {
+        var cut = RenderScheduler(configure: parameters => parameters.Add(scheduler => scheduler.View,
+            SchedulerView.Day).Add(scheduler => scheduler.Date, new DateOnly(2026, 3, 12)));
+
+        Assert.Equal(["2026-03-12"], Days(cut));
+        Assert.Equal("Thursday, March 12, 2026", cut.Find("[data-part=title]").TextContent);
+    }
+
+    [Theory]
+    [InlineData(1, ", 1 event")]
+    [InlineData(2, ", 2 events")]
+    [InlineData(0, "")]
+    public void Render_ShouldNameEachSlotByItsDayAndTimes_WhenGivenEventsThatStartInIt(int count, string events)
+    {
+        var bookings = Enumerable.Range(0, count).Select(index => new Booking($"Talk {index}", At(10, 9, 30),
+            At(10, 10)));
+
+        var cut = RenderScheduler(bookings);
+
+        Assert.Equal($"Tuesday, March 10, 2026, 9:30 AM to 10:00 AM{events}",
+            NameOf(Slot(cut, "2026-03-10", 19)));
+        Assert.Equal("Tuesday, March 10, 2026, 10:00 AM to 10:30 AM",
+            NameOf(Slot(cut, "2026-03-10", 20)));
+    }
+
+    [Fact]
+    public void Render_ShouldPutAnEventInTheCellWhereItStartsStretchedOverItsLength_WhenGivenATimedEvent()
+    {
+        var cut = RenderScheduler([new("Standup", At(10, 9, 15), At(10, 10, 45))]);
+
+        var standup = Slot(cut, "2026-03-10", 18).QuerySelector("[data-part=event]")!;
+        Assert.Equal("Standup, 9:15 AM to 10:45 AM", standup.GetAttribute("aria-label"));
+        Assert.Contains("--_tb-offset: 0.5; --_tb-span: 3;", standup.GetAttribute("style"));
+        Assert.Contains("--_tb-left: 0; --_tb-width: 100", standup.GetAttribute("style"));
+    }
+
+    [Fact]
+    public void Render_ShouldWidenAnEventIntoTheFreeLanesBesideIt_WhenEventsOverlap()
+    {
+        var cut = RenderScheduler([new("Long", At(10, 9), At(10, 12)), new("First", At(10, 9), At(10, 10)),
+            new("Second", At(10, 9), At(10, 10)), new("After", At(10, 10), At(10, 11))]);
+
+        var after = cut.Find("[data-part=event][aria-label^='After']");
+        Assert.Contains("--_tb-left: 33.3333; --_tb-width: 66.6667", after.GetAttribute("style"));
+    }
+
+    [Fact]
+    public void Render_ShouldLayAnAllDayEventAcrossTheDatesItGivesAsWritten_WhenItLastsAllDay()
+    {
+        var tokyo = TimeSpan.FromHours(9);
+        var cut = RenderScheduler([new("Conference", new(2026, 3, 11, 0, 0, 0, tokyo), new(2026, 3, 13, 0, 0, 0, tokyo),
+            AllDay: true)]);
+
+        var cell = Slot(cut, "2026-03-11", -1);
+        var conference = cell.QuerySelector("[data-part=event]")!;
+        Assert.Equal("Conference, all day", conference.GetAttribute("aria-label"));
+        Assert.Contains("--_tb-days: 2;", conference.GetAttribute("style"));
+        Assert.Equal("Wednesday, March 11, 2026, All day, 1 event", NameOf(cell));
+    }
+
+    [Fact]
+    public void Render_ShouldShadeAndNameTheSlotsOfTheSkippedHour_WhenTheClocksGoForward()
+    {
+        var cut = RenderScheduler();
+
+        Assert.All([4, 5], slot =>
+        {
+            Assert.EndsWith(", no such time", NameOf(Slot(cut, "2026-03-08", slot)));
+            Assert.Contains("tb-scheduler__slot--skipped", Slot(cut, "2026-03-08", slot).ClassName);
+        });
+        Assert.DoesNotContain("no such time", NameOf(Slot(cut, "2026-03-08", 6)));
+        Assert.DoesNotContain("no such time", NameOf(Slot(cut, "2026-03-09", 4)));
+    }
+
+    [Fact]
+    public void Render_ShouldSetTheRepeatedHoursEventsSideBySideWithTheirZones_WhenTheClocksGoBack()
+    {
+        var early = new DateTimeOffset(2026, 11, 1, 5, 30, 0, TimeSpan.Zero);
+        var late = early.AddHours(1);
+
+        var cut = RenderScheduler([new("Early", early, early.AddMinutes(15)), new("Late", late, late.AddMinutes(15))],
+            parameters => parameters.Add(scheduler => scheduler.View, SchedulerView.Day)
+                .Add(scheduler => scheduler.Date, new DateOnly(2026, 11, 1)));
+
+        var events = Slot(cut, "2026-11-01", 3).QuerySelectorAll("[data-part=event]");
+        Assert.Equal(["Early, 1:30 AM UTC−4 to 1:45 AM UTC−4", "Late, 1:30 AM UTC−5 to 1:45 AM UTC−5"],
+            events.Select(item => item.GetAttribute("aria-label")));
+        Assert.All(events, item => Assert.Contains("--_tb-width: 50", item.GetAttribute("style")));
+    }
+
+    [Fact]
+    public async Task Next_ShouldShowTheNextWeekAndReadItOut_WhenPressed()
+    {
+        var dates = new List<DateOnly?>();
+        using var telemetry = this.CollectTelemetry();
+        var cut = RenderScheduler(configure: parameters => parameters.Add(scheduler => scheduler.DateChanged,
+            (DateOnly? date) => dates.Add(date)).Add(scheduler => scheduler.TelemetryName, "bookings"));
+
+        await cut.Find("[data-part=next]").ClickAsync(new());
+
+        Assert.Equal("2026-03-15", Days(cut)[0]);
+        Assert.Equal([new DateOnly(2026, 3, 17)], dates);
+        Assert.Single(Announcer.Polite, text => text == "Sunday, March 15, 2026 to Saturday, March 21, 2026");
+        Assert.Single(telemetry.Used("bookings", "page"));
+    }
+
+    [Fact]
+    public async Task Today_ShouldShowThePeriodWithToday_WhenPressed()
+    {
+        var cut = RenderScheduler(configure: parameters => parameters.Add(scheduler => scheduler.Date,
+            new DateOnly(2026, 4, 20)));
+
+        await cut.Find("[data-part=today]").ClickAsync(new());
+
+        Assert.Contains("2026-03-10", Days(cut));
+    }
+
+    [Fact]
+    public async Task Views_ShouldSwitchTheView_WhenAViewButtonIsPressed()
+    {
+        var views = new List<SchedulerView>();
+        using var telemetry = this.CollectTelemetry();
+        var cut = RenderScheduler(configure: parameters => parameters.Add(scheduler => scheduler.ViewChanged,
+            (SchedulerView view) => views.Add(view)).Add(scheduler => scheduler.TelemetryName, "bookings"));
+
+        await cut.Find("[data-view=day]").ClickAsync(new());
+
+        Assert.Equal(["2026-03-10"], Days(cut));
+        Assert.Equal([SchedulerView.Day], views);
+        Assert.Single(telemetry.Used("bookings", "change_view"));
+    }
+
+    [Fact]
+    public void DataProvider_ShouldAskForThePeriodAsAHalfOpenRangeOfInstants_WhenTheSchedulerShows()
+    {
+        var requests = new List<SchedulerRequest>();
+
+        RenderScheduler(configure: parameters => parameters
+            .Add(scheduler => scheduler.DataProvider, (request, _) =>
+            {
+                requests.Add(request);
+                return Task.FromResult<IEnumerable<Booking>>([]);
+            }));
+
+        // The week starts before the clocks went forward and ends after.
+        Assert.Equal([new SchedulerRequest(new(2026, 3, 8, 0, 0, 0, TimeSpan.FromHours(-5)),
+            new(2026, 3, 15, 0, 0, 0, TimeSpan.FromHours(-4)))], requests);
+    }
+
+    [Fact]
+    public async Task DataProvider_ShouldCancelTheLastRequestAndShowTheNewPeriodsEvents_WhenThePeriodChangesFirst()
+    {
+        var tokens = new List<CancellationToken>();
+        var answers = new List<TaskCompletionSource<IEnumerable<Booking>>>();
+        var cut = RenderScheduler(configure: parameters => parameters
+            .Add(scheduler => scheduler.DataProvider, (_, token) =>
+            {
+                tokens.Add(token);
+                answers.Add(new());
+                return answers[^1].Task;
+            }));
+        Assert.Equal("true", cut.Find("[role=grid]").GetAttribute("aria-busy"));
+
+        var next = cut.Find("[data-part=next]").ClickAsync(new());
+        answers[1].SetResult([new("Hike", At(17, 9), At(17, 10))]);
+        await next;
+
+        Assert.True(tokens[0].IsCancellationRequested);
+        Assert.Single(cut.FindAll("[data-part=event]"));
+        Assert.Null(cut.Find("[role=grid]").GetAttribute("aria-busy"));
+    }
+
+    [Fact]
+    public async Task Select_ShouldRaiseOnSlotSelectWithTheSlotsInstants_WhenTheScriptSelectsSlots()
+    {
+        var slots = new List<SchedulerSlot>();
+        using var telemetry = this.CollectTelemetry();
+        var cut = RenderScheduler(configure: parameters => parameters.Add(scheduler => scheduler.OnSlotSelect,
+            (SchedulerSlot slot) => slots.Add(slot)).Add(scheduler => scheduler.TelemetryName, "bookings"));
+        var script = Script();
+
+        await cut.InvokeAsync(() => script.OnSelect(Tuesday, 19, 18));
+        await cut.InvokeAsync(() => script.OnSelect(Tuesday, -1, -1));
+        await cut.InvokeAsync(() => script.OnSelect(new DateOnly(2026, 3, 8), 4, 4));
+
+        Assert.Equal([new SchedulerSlot(At(10, 9), At(10, 10), false),
+            new SchedulerSlot(At(10, 0), At(11, 0), true),
+            new SchedulerSlot(At(8, 3), At(8, 3, 30), false)], slots);
+        Assert.Equal(3, telemetry.Used("bookings", "select").Count);
+        Assert.Equal("3", cut.Find(".tb-scheduler").GetAttribute("data-commits"));
+    }
+
+    [Fact]
+    public async Task ShowDate_ShouldShowThePeriodWithTheDate_WhenTheKeysMovePastTheShownDays()
+    {
+        var cut = RenderScheduler();
+
+        await cut.InvokeAsync(() => Script().OnShowDate(new DateOnly(2026, 3, 15)));
+
+        Assert.Equal("2026-03-15", Days(cut)[0]);
+    }
+
+    [Fact]
+    public async Task Event_ShouldRaiseOnItemClick_WhenClicked()
+    {
+        var opened = new List<Booking>();
+        var standup = new Booking("Standup", At(10, 9), At(10, 9, 30));
+        using var telemetry = this.CollectTelemetry();
+        var cut = RenderScheduler([standup], parameters => parameters.Add(scheduler => scheduler.OnItemClick,
+            (Booking booking) => opened.Add(booking)).Add(scheduler => scheduler.TelemetryName, "bookings"));
+
+        await cut.Find("[data-part=event]").ClickAsync(new());
+
+        Assert.Equal([standup], opened);
+        Assert.Single(telemetry.Used("bookings", "activate"));
+    }
+
+    [Fact]
+    public void Now_ShouldMarkTheTimeInTodaysColumnAndMoveOn_WhenTheClockMoves()
+    {
+        var cut = RenderScheduler();
+        Assert.Contains("--_tb-offset: 0", Slot(cut, "2026-03-10", 20).QuerySelector("[data-part=now]")!
+            .GetAttribute("style"));
+
+        _time.Advance(TimeSpan.FromMinutes(15));
+
+        cut.WaitForAssertion(() => Assert.Contains("--_tb-offset: 0.5", Slot(cut, "2026-03-10", 20)
+            .QuerySelector("[data-part=now]")!.GetAttribute("style")));
+    }
+
+    [Fact]
+    public void Render_ShouldGiveTheTabStopToTheWorkingDaysFirstSlotOnTheDate_WhenFocusHasntBeenInside()
+    {
+        var cut = RenderScheduler();
+
+        var stop = Assert.Single(cut.FindAll("[role=gridcell][tabindex='0']"));
+        Assert.Equal(("2026-03-10", "16"), (stop.GetAttribute("data-date"), stop.GetAttribute("data-slot")));
+    }
+
+    [Fact]
+    public void Render_ShouldShowAReadOnlyScheduleWithItsEvents_WhenStatic()
+    {
+        SetRendererInfo(new RendererInfo("Static", false));
+
+        var cut = RenderScheduler([new("Standup", At(10, 9), At(10, 9, 30))]);
+
+        Assert.Single(cut.FindAll("[data-part=event]"));
+        Assert.Empty(JSInterop.Invocations["attachScheduler"]);
+    }
+
+    [Fact]
+    public void Corner_ShouldNameTheZoneAsItIsInThePeriodShown_WhenTodayIsOnTheOtherSideOfAClockChange()
+    {
+        _time.SetUtcNow(new DateTimeOffset(2026, 12, 3, 14, 0, 0, TimeSpan.Zero));
+
+        var cut = RenderScheduler(configure: parameters => parameters.Add(scheduler => scheduler.Date,
+            new DateOnly(2026, 6, 16)));
+
+        Assert.Equal("UTC−4", cut.Find("[data-part=zone]").TextContent.Trim());
+    }
+
+    [Fact]
+    public void Labels_ShouldWordTheToolbarAndNames_WhenGiven()
+    {
+        Booking[] bookings =
+        [
+            new("Standup", At(10, 9), At(10, 9, 30)), new("Review", At(10, 10), At(10, 11)),
+            new("Demo", At(10, 10), At(10, 11)),
+        ];
+        var cut = RenderScheduler(bookings, parameters => parameters
+            .Add(scheduler => scheduler.Labels, new SchedulerLabels { Today = "Now", Range = "{0} – {1}",
+                NextWeek = "Later", Events = "{0} bookings", EventsOne = "one booking" }));
+
+        Assert.Equal("Now", cut.Find("[data-part=today]").TextContent.Trim());
+        Assert.Equal("Later", cut.Find("[data-part=next]").GetAttribute("aria-label"));
+        Assert.Equal("Standup, 9:00 AM – 9:30 AM", cut.Find("[data-part=event]").GetAttribute("aria-label"));
+        Assert.EndsWith(", one booking", NameOf(Slot(cut, "2026-03-10", 18)));
+        Assert.EndsWith(", 2 bookings", NameOf(Slot(cut, "2026-03-10", 20)));
+    }
+
+    [Theory]
+    [InlineData(7)]
+    [InlineData(4)]
+    public void Render_ShouldThrow_WhenTheSlotDurationDoesntDivideADayOrIsUnderFiveMinutes(int minutes)
+    {
+        var thrown = Assert.Throws<ArgumentException>(() => RenderScheduler(configure: parameters => parameters
+            .Add(scheduler => scheduler.SlotDuration, TimeSpan.FromMinutes(minutes))));
+
+        Assert.Contains("SlotDuration", thrown.Message);
+    }
+
+    [Fact]
+    public void Render_ShouldStartTheWeekOnTheGivenDay_WhenFirstDayOfWeekIsSet()
+    {
+        var cut = RenderScheduler(configure: parameters => parameters
+            .Add(scheduler => scheduler.FirstDayOfWeek, DayOfWeek.Monday));
+
+        Assert.Equal(["2026-03-09", "2026-03-15"], new[] { Days(cut)[0], Days(cut)[^1] });
+    }
+
+    [Fact]
+    public void Driver_ShouldReadTheViewDaysAndEvents_WhenCalled()
+    {
+        var cut = RenderScheduler([new("Offsite", At(9, 0), At(10, 0), AllDay: true), new("Standup", At(10, 9),
+            At(10, 9, 30)), new("Review", At(11, 22), At(12, 1))]);
+
+        var scheduler = cut.Tb().Scheduler("Room bookings");
+
+        Assert.Equal(SchedulerView.Week, scheduler.View);
+        Assert.Equal(new DateOnly(2026, 3, 8), scheduler.Days[0]);
+        Assert.Equal(["Offsite", "Standup", "Review"], scheduler.Events);
+    }
+
+    [Fact]
+    public async Task Driver_ShouldRaiseOnSlotSelectWithTheTime_WhenSelectAsyncIsGivenWallTimesInAnotherWeek()
+    {
+        var selected = new List<SchedulerSlot>();
+        var cut = RenderScheduler(configure: parameters => parameters
+            .Add(scheduler => scheduler.OnSlotSelect, (SchedulerSlot slot) => selected.Add(slot)));
+        var scheduler = cut.Tb().Scheduler();
+
+        await scheduler.SelectAsync(new DateTime(2026, 3, 18, 9, 0, 0), new DateTime(2026, 3, 18, 10, 30, 0));
+        await scheduler.SelectAllDayAsync(new DateOnly(2026, 3, 19));
+
+        Assert.Contains(new DateOnly(2026, 3, 18), scheduler.Days);
+        Assert.Equal([new SchedulerSlot(At(18, 9), At(18, 10, 30), false),
+            new SchedulerSlot(At(19, 0), At(20, 0), true)], selected);
+    }
+
+    [Theory]
+    [InlineData(9, 10, 10, 0)]
+    [InlineData(10, 0, 9, 0)]
+    [InlineData(9, 0, 9, 0)]
+    public async Task Driver_ShouldThrow_WhenSelectAsyncIsGivenATimeOffTheSlotsOrBackward(int startHour,
+        int startMinute, int endHour, int endMinute)
+    {
+        var scheduler = RenderScheduler().Tb().Scheduler();
+
+        await Assert.ThrowsAsync<ArgumentException>(() => scheduler.SelectAsync(
+            new DateTime(2026, 3, 10, startHour, startMinute, 0), new DateTime(2026, 3, 10, endHour, endMinute, 0)));
+    }
+
+    [Fact]
+    public async Task Driver_ShouldPressPreviousUntilTheDateShowsAndSwitchViews_WhenAskedTo()
+    {
+        var views = new List<SchedulerView>();
+        var cut = RenderScheduler(configure: parameters => parameters
+            .Add(scheduler => scheduler.ViewChanged, (SchedulerView view) => views.Add(view)));
+        var scheduler = cut.Tb().Scheduler();
+
+        await scheduler.ShowViewAsync(SchedulerView.Day);
+        await scheduler.GoToAsync(new DateOnly(2026, 2, 20));
+
+        Assert.Equal([new DateOnly(2026, 2, 20)], scheduler.Days);
+        Assert.Equal(SchedulerView.Day, scheduler.View);
+        Assert.Equal([SchedulerView.Day], views);
+    }
+
+    [Fact]
+    public async Task Driver_ShouldThrow_WhenShowViewAsyncIsGivenAViewNotOffered()
+    {
+        var scheduler = RenderScheduler(configure: parameters => parameters
+            .Add(scheduler => scheduler.Views, [SchedulerView.Day, SchedulerView.Week])).Tb().Scheduler();
+
+        var thrown = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => scheduler.ShowViewAsync(SchedulerView.WorkWeek));
+
+        Assert.Contains("WorkWeek", thrown.Message);
+    }
+
+    [Fact]
+    public async Task Driver_ShouldRaiseOnItemClick_WhenOpenEventAsyncIsGivenAnEventsText()
+    {
+        var opened = new List<Booking>();
+        var standup = new Booking("Standup", At(10, 9), At(10, 9, 30));
+        var scheduler = RenderScheduler([standup], parameters => parameters
+            .Add(scheduler => scheduler.OnItemClick, (Booking booking) => opened.Add(booking))).Tb().Scheduler();
+
+        await scheduler.OpenEventAsync("Standup");
+
+        Assert.Equal([standup], opened);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => scheduler.OpenEventAsync("Retro"));
+    }
+
+    [Fact]
+    public void Render_ShouldNameATemplatedEventByWhatItShowsAndItsHiddenTimes_WhenGivenAnItemTemplate()
+    {
+        var cut = RenderScheduler([new("Standup", At(10, 9), At(10, 9, 15)), new("Offsite", At(11, 0), At(12, 0),
+            AllDay: true)], parameters => parameters.Add(scheduler => scheduler.ItemTemplate,
+            booking => builder => builder.AddContent(0, $"Room 4: {booking.Title}")));
+
+        var events = cut.FindAll("[data-part=event]");
+
+        Assert.All(events, item => Assert.False(item.HasAttribute("aria-label")));
+        Assert.Equal(["Room 4: Offsite All day", "Room 4: Standup 9:00 AM to 9:15 AM"],
+            events.Select(item => item.TextContent));
+        Assert.Contains("tb-scheduler__event--short", events[1].ClassList);
+    }
+}

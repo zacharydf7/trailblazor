@@ -2013,6 +2013,61 @@ public static class TbStrings
     /// <summary>"{0} of {1}": shows which tour step shows; {0} is its number and {1} the number of steps.</summary>
     public const string TourPosition = "Tour.Position";
 
+    /// <summary>"Today": the scheduler's button that shows the period with today.</summary>
+    public const string SchedulerToday = "Scheduler.Today";
+
+    /// <summary>"Previous day": names the scheduler's button that shows the day before, in the day view.</summary>
+    public const string SchedulerPreviousDay = "Scheduler.PreviousDay";
+
+    /// <summary>"Next day": names the scheduler's button that shows the day after, in the day view.</summary>
+    public const string SchedulerNextDay = "Scheduler.NextDay";
+
+    /// <summary>"Previous week": names the scheduler's button that shows the week before, in the week and work week
+    /// views.</summary>
+    public const string SchedulerPreviousWeek = "Scheduler.PreviousWeek";
+
+    /// <summary>"Next week": names the scheduler's button that shows the week after, in the week and work week
+    /// views.</summary>
+    public const string SchedulerNextWeek = "Scheduler.NextWeek";
+
+    /// <summary>"Day": the scheduler's day view button.</summary>
+    public const string SchedulerDay = "Scheduler.Day";
+
+    /// <summary>"Week": the scheduler's week view button.</summary>
+    public const string SchedulerWeek = "Scheduler.Week";
+
+    /// <summary>"Work week": the scheduler's work week view button.</summary>
+    public const string SchedulerWorkWeek = "Scheduler.WorkWeek";
+
+    /// <summary>"View": names the scheduler's group of view buttons.</summary>
+    public const string SchedulerViews = "Scheduler.Views";
+
+    /// <summary>"All day": the header of the scheduler's row of all-day cells.</summary>
+    public const string SchedulerAllDay = "Scheduler.AllDay";
+
+    /// <summary>"{0}, all day": names an all-day event in the scheduler; {0} is its text.</summary>
+    public const string SchedulerAllDayItem = "Scheduler.AllDayItem";
+
+    /// <summary>"no such time": ends the name of a scheduler slot in an hour the clocks skip.</summary>
+    public const string SchedulerNoSuchTime = "Scheduler.NoSuchTime";
+
+    /// <summary>"{0} events": ends the name of a scheduler slot where events start; {0} is how many. Asked for through
+    /// <see cref="ITbLocalizer.Plural"/>, with <see cref="SchedulerEventsOne"/> as its one-form.</summary>
+    public const string SchedulerEvents = "Scheduler.Events";
+
+    /// <summary>"1 event": ends the name of a scheduler slot where one event starts; {0}, if used, is the count.</summary>
+    public const string SchedulerEventsOne = "Scheduler.EventsOne";
+
+    /// <summary>"{0} to {1}": a range of times or dates in the scheduler; {0} is its start and {1} its end.</summary>
+    public const string SchedulerRange = "Scheduler.Range";
+
+    /// <summary>"{0}, {1}": joins the parts of a scheduler slot's or event's name; {0} and {1} are the parts.</summary>
+    public const string SchedulerJoin = "Scheduler.Join";
+
+    /// <summary>"UTC{0}": names the scheduler's zone in the grid's corner and after a time in an hour the clocks
+    /// repeat, when the app has no abbreviation for it; {0} is the offset, such as "−5", or nothing at UTC itself.</summary>
+    public const string SchedulerZone = "Scheduler.Zone";
+
     /// <summary>"({0})": the seconds left shown after a button's text while its <c>Cooldown</c> runs; {0} is how
     /// many.</summary>
     public const string ButtonCooldownLeft = "Button.CooldownLeft";
@@ -2802,6 +2857,7 @@ public static class TbStrings
         [DurationFieldHours] = DurationFieldHoursOne,
         [DurationFieldMinutes] = DurationFieldMinutesOne,
         [DurationFieldSeconds] = DurationFieldSecondsOne,
+        [SchedulerEvents] = SchedulerEventsOne,
     }.ToFrozenDictionary();
 
     private static readonly FrozenDictionary<string, string> EnglishText = new Dictionary<string, string>
@@ -3395,6 +3451,23 @@ public static class TbStrings
         [TourDone] = "Done",
         [TourSkip] = "Skip tour",
         [TourPosition] = "{0} of {1}",
+        [SchedulerToday] = "Today",
+        [SchedulerPreviousDay] = "Previous day",
+        [SchedulerNextDay] = "Next day",
+        [SchedulerPreviousWeek] = "Previous week",
+        [SchedulerNextWeek] = "Next week",
+        [SchedulerDay] = "Day",
+        [SchedulerWeek] = "Week",
+        [SchedulerWorkWeek] = "Work week",
+        [SchedulerViews] = "View",
+        [SchedulerAllDay] = "All day",
+        [SchedulerAllDayItem] = "{0}, all day",
+        [SchedulerNoSuchTime] = "no such time",
+        [SchedulerEvents] = "{0} events",
+        [SchedulerEventsOne] = "1 event",
+        [SchedulerRange] = "{0} to {1}",
+        [SchedulerJoin] = "{0}, {1}",
+        [SchedulerZone] = "UTC{0}",
         [ButtonCooldownLeft] = "({0})",
         [ButtonCooldown] = "Available again in {0} seconds",
         [ButtonCooldownOne] = "Available again in 1 second",

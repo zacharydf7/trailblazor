@@ -138,7 +138,7 @@ public static class TelemetryCatalog
     public static IReadOnlyList<TelemetryValue> Actions { get; } =
     [
         new("accept", "Accept an inline AI prompt's suggestion, which replaces the text it works on."),
-        new("activate", "Open an item: a chart's point, a kanban card or a tree item."),
+        new("activate", "Open an item: a chart's point, a kanban card, a tree item or a scheduler's event."),
         new("add", "Add a row to a data grid, or a tag to a tag input."),
         new("add_condition", "Add a condition to a query builder."),
         new("add_group", "Add a group to a query builder."),
@@ -148,6 +148,7 @@ public static class TelemetryCatalog
             + "is pressed in a single-line box, focus leaves an editor or a code field's code is complete; each pick, "
             + "check or choice; and a slider drag once it's let go. Also change a value in a property grid, model "
             + "fields or a query builder."),
+        new("change_view", "Show a scheduler's day, week or work week."),
         new("check", "Check or uncheck a tree item."),
         new("choose", "Run a command from a command palette."),
         new("choose_comfortable", "Choose the comfortable density in a theme picker."),
@@ -208,7 +209,8 @@ public static class TelemetryCatalog
         new("move_window", "Move a dock manager's floating window."),
         new("open", "Open an app shell's drawer, an inline AI prompt or a PDF viewer's document."),
         new("open_detail", "Open a data grid row's detail."),
-        new("page", "Go to another page of a data grid, a pagination or a PDF viewer's document."),
+        new("page", "Go to another page of a data grid, a pagination or a PDF viewer's document, or another "
+            + "period of a scheduler."),
         new("paste", "Paste into a data grid, or press a smart paste."),
         new("pick", "Choose a carousel's slide from its picker."),
         new("pin", "Pin or unpin a data grid's column."),
@@ -237,7 +239,8 @@ public static class TelemetryCatalog
         new("save_changes", "Save a data grid's batch of edits."),
         new("search", "Search a data grid, and an autocomplete's, mention input's or rich text editor's search: "
             + "timed, traced, and counted when it fails."),
-        new("select", "Select a data grid's row, a kanban card, a tree item or a dock manager's tab."),
+        new("select", "Select a data grid's row, a kanban card, a tree item, a dock manager's tab or a "
+            + "scheduler's time."),
         new("select_all", "Select every option of a select or a list box."),
         new("select_range", "Select a range of a list box's options."),
         new("send", "Send a chat message."),

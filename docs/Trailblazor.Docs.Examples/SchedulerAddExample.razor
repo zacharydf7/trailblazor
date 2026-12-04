@@ -1,0 +1,44 @@
+@inject IDialogService Dialogs
+
+<TbScheduler TEvent="Booking" AriaLabel="Picnic shelter bookings" Items="_bookings" Date="Week" TimeZone="ParkTime"
+             ItemStart="booking => booking.Start" ItemEnd="booking => booking.End"
+             ItemText="booking => booking.Title" ItemAllDay="booking => booking.AllDay"
+             OnSlotSelect="AddAsync" OnItemClick="CancelAsync" />
+
+@code {
+    private static readonly TimeZoneInfo ParkTime = TimeZoneInfo.FindSystemTimeZoneById("America/Denver");
+    private static readonly DateOnly Week = new(2026, 6, 15);
+
+    private readonly List<Booking> _bookings =
+    [
+        new("Garcia family reunion", new(2026, 6, 20, 11, 0, 0, TimeSpan.FromHours(-6)),
+            new(2026, 6, 20, 15, 0, 0, TimeSpan.FromHours(-6))),
+    ];
+
+    // The scheduler only shows bookings, so selecting a time opens the app's own form to add one.
+    private async Task AddAsync(SchedulerSlot slot)
+    {
+        var name = await Dialogs.PromptAsync($"Book the shelter, {When(slot)}", "Booked by", validate: text =>
+            string.IsNullOrWhiteSpace(text) ? "Enter a name." : null, confirmText: "Book");
+        if (name is not null)
+        {
+            _bookings.Add(new(name.Trim(), slot.Start, slot.End, slot.AllDay));
+        }
+    }
+
+    private static string When(SchedulerSlot slot) => slot.AllDay ? $"{Local(slot.Start):dddd, MMMM d}"
+        : $"{Local(slot.Start):dddd, MMMM d, h:mm tt} to {Local(slot.End):h:mm tt}";
+
+    private static DateTimeOffset Local(DateTimeOffset moment) => TimeZoneInfo.ConvertTime(moment, ParkTime);
+
+    private async Task CancelAsync(Booking booking)
+    {
+        if (await Dialogs.ConfirmAsync("Cancel the booking?", $"{booking.Title} loses the shelter.", "Cancel booking",
+            "Keep it", Tone.Danger))
+        {
+            _bookings.Remove(booking);
+        }
+    }
+
+    private sealed record Booking(string Title, DateTimeOffset Start, DateTimeOffset End, bool AllDay = false);
+}

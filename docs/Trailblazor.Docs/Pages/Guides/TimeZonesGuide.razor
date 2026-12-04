@@ -15,17 +15,19 @@
         <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Time zones</TbText>
         <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
             The dates and times Trailblazor shows follow one zone: a timestamp, a chat message's time and day, a timeline
-            event, and a data grid's <code>DateTimeOffset</code> column, in its cells, filter and exports. A date and
-            time picker shows a <code>DateTimeOffset</code> in the zone too, and a value the user picks takes the zone's
-            offset. Set the zone once and they all follow it. A <code>DateTime</code>, and a date picker's date, show as
-            written.
+            event, a scheduler's events and slots, and a data grid's <code>DateTimeOffset</code> column, in its cells,
+            filter and exports. A date and time picker shows a <code>DateTimeOffset</code> in the zone too, and a value
+            the user picks takes the zone's offset. Set the zone once and they all follow it. A <code>DateTime</code>,
+            and a date picker's date, show as written.
         </TbText>
     </Header>
     <ChildContent>
         <DocsHeading Id="which-zone" Text="Which zone" Class="docs-section" />
         <TbText>A date shows in the first of these that is set:</TbText>
         <ol>
-            <li>The component's own <code>TimeZone</code>, on a timestamp, a chat or a date and time picker.</li>
+            <li>
+                The component's own <code>TimeZone</code>, on a timestamp, a chat, a scheduler or a date and time picker.
+            </li>
             <li>A <code>TimeZoneInfo</code> cascaded around it, such as the signed-in user's zone.</li>
             <li><code>options.Times.TimeZone</code> in <code>AddTrailblazor</code>, for an app that shows one zone.</li>
             <li>The <code>TimeProvider</code>'s local zone.</li>
@@ -53,8 +55,9 @@
 
         <DocsHeading Id="abbreviations" Text="Abbreviations" Class="docs-section" />
         <TbText>
-            A timestamp with <code>ShowZone</code> adds its UTC offset, such as UTC−5. .NET has no abbreviations such as
-            EST, since they differ by place and some are shared, so name the ones your users know.
+            A timestamp with <code>ShowZone</code> adds its UTC offset, such as UTC−5, and a scheduler names its zone
+            the same way. .NET has no abbreviations such as EST, since they differ by place and some are shared, so name
+            the ones your users know.
         </TbText>
         <CodeBlock Label="Program.cs" Code="@Abbreviations" />
 

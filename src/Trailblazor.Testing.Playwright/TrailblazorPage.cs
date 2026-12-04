@@ -313,6 +313,10 @@ public sealed class TrailblazorPage(ILocator scope)
     /// <summary>The <c>TbSortable</c> with this label, or the only one in the scope when no label is given.</summary>
     public TbSortableLocator Sortable(string? name = null) => new(scope, name);
 
+    /// <summary>The <c>TbScheduler</c> with this <c>AriaLabel</c>, or the only one in the scope when no name is
+    /// given.</summary>
+    public TbSchedulerLocator Scheduler(string? name = null) => new(scope, name);
+
     /// <summary>The <c>TbDropZone</c> with this <c>Label</c>, such as "Trash".</summary>
     public TbDropZoneLocator DropZone(string label) => new(scope, label);
 

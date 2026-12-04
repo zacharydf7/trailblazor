@@ -1,1 +1,13 @@
 #nullable enable
+Trailblazor.Testing.Playwright.TbSchedulerLocator
+Trailblazor.Testing.Playwright.TbSchedulerLocator.DaysAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<System.DateOnly>!>!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.Element.get -> Microsoft.Playwright.ILocator!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.EventsAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.GoToAsync(System.DateOnly date) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.OpenEventAsync(string! text) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.SelectAllDayAsync(System.DateOnly date) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.SelectAsync(System.DateTime start, System.DateTime end) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.ShowViewAsync(Trailblazor.SchedulerView view) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.TbSchedulerLocator(Microsoft.Playwright.ILocator! scope, string? name) -> void
+Trailblazor.Testing.Playwright.TbSchedulerLocator.ViewAsync() -> System.Threading.Tasks.Task<Trailblazor.SchedulerView>!
+Trailblazor.Testing.Playwright.TrailblazorPage.Scheduler(string? name = null) -> Trailblazor.Testing.Playwright.TbSchedulerLocator!

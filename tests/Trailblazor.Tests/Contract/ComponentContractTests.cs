@@ -394,6 +394,8 @@ public class ComponentContractTests : BunitContext
                 var type when type == typeof(Func<CancellationToken, Task>) =>
                     (Func<CancellationToken, Task>)(_ => Task.CompletedTask),
                 var type when type == typeof(Func<string, string>) => (Func<string, string>)(text => text),
+                var type when type == typeof(Func<string, DateTimeOffset>) =>
+                    (Func<string, DateTimeOffset>)(_ => new DateTimeOffset(2026, 3, 10, 9, 0, 0, TimeSpan.Zero)),
                 var type when type == typeof(Func<string, CancellationToken, IAsyncEnumerable<string>>) =>
                     (Func<string, CancellationToken, IAsyncEnumerable<string>>)((_, _) =>
                         AsyncEnumerable.Empty<string>()),

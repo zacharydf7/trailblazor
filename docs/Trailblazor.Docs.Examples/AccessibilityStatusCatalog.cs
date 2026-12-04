@@ -83,6 +83,7 @@ public static class AccessibilityStatusCatalog
         new("sortable", Tested, Tested, None),
         new("drop-zone", Tested, Tested, None),
         new("kanban", Tested, Tested, None),
+        new("scheduler", Tested, Tested, None),
         new("badge", None, Tested, None),
         new("progress", None, Tested, Tested),
         new("label", None, None, None),

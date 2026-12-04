@@ -1,0 +1,33 @@
+<TbStack Gap="3">
+    <TbRadioGroup Label="Show times in" @bind-Value="_zone" Segmented>
+        <TbRadio Value="@("America/Denver")">Park time</TbRadio>
+        <TbRadio Value="@("Europe/Berlin")">Berlin</TbRadio>
+        <TbRadio Value="@("Asia/Tokyo")">Tokyo</TbRadio>
+    </TbRadioGroup>
+    <TbRadioGroup Label="Day" @bind-Value="_day" Segmented>
+        <TbRadio Value="@("2026-06-16")">June 16</TbRadio>
+        <TbRadio Value="@("2026-03-08")">March 8</TbRadio>
+        <TbRadio Value="@("2026-11-01")">November 1</TbRadio>
+    </TbRadioGroup>
+    <TbScheduler TEvent="Call" AriaLabel="Partner park calls" Items="Calls" Date="DateOnly.Parse(_day)"
+                 View="SchedulerView.Day" TimeZone="TimeZoneInfo.FindSystemTimeZoneById(_zone)"
+                 ItemStart="call => call.Start" ItemEnd="call => call.End" ItemText="call => call.Title" />
+</TbStack>
+
+@code {
+    // Each call is stored as a moment in UTC, as an app's database would keep it.
+    private static readonly IReadOnlyList<Call> Calls =
+    [
+        new("Call with the Nikko rangers", new(2026, 6, 16, 13, 0, 0, TimeSpan.Zero),
+            new(2026, 6, 16, 13, 30, 0, TimeSpan.Zero)),
+        new("Call with the Black Forest rangers", new(2026, 6, 16, 14, 0, 0, TimeSpan.Zero),
+            new(2026, 6, 16, 15, 0, 0, TimeSpan.Zero)),
+        new("Night patrol check-in", new(2026, 11, 1, 7, 30, 0, TimeSpan.Zero), new(2026, 11, 1, 8, 0, 0, TimeSpan.Zero)),
+        new("Night patrol handover", new(2026, 11, 1, 8, 30, 0, TimeSpan.Zero), new(2026, 11, 1, 9, 0, 0, TimeSpan.Zero)),
+    ];
+
+    private string _zone = "America/Denver";
+    private string _day = "2026-06-16";
+
+    private sealed record Call(string Title, DateTimeOffset Start, DateTimeOffset End);
+}

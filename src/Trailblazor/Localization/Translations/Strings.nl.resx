@@ -2498,4 +2498,55 @@
   <data name="Viewport.ActualSize" xml:space="preserve">
     <value>Werkelijke grootte</value>
   </data>
+  <data name="Scheduler.Today" xml:space="preserve">
+    <value>Vandaag</value>
+  </data>
+  <data name="Scheduler.PreviousDay" xml:space="preserve">
+    <value>Vorige dag</value>
+  </data>
+  <data name="Scheduler.NextDay" xml:space="preserve">
+    <value>Volgende dag</value>
+  </data>
+  <data name="Scheduler.PreviousWeek" xml:space="preserve">
+    <value>Vorige week</value>
+  </data>
+  <data name="Scheduler.NextWeek" xml:space="preserve">
+    <value>Volgende week</value>
+  </data>
+  <data name="Scheduler.Day" xml:space="preserve">
+    <value>Dag</value>
+  </data>
+  <data name="Scheduler.Week" xml:space="preserve">
+    <value>Week</value>
+  </data>
+  <data name="Scheduler.WorkWeek" xml:space="preserve">
+    <value>Werkweek</value>
+  </data>
+  <data name="Scheduler.Views" xml:space="preserve">
+    <value>Weergave</value>
+  </data>
+  <data name="Scheduler.AllDay" xml:space="preserve">
+    <value>Hele dag</value>
+  </data>
+  <data name="Scheduler.AllDayItem" xml:space="preserve">
+    <value>{0}, hele dag</value>
+  </data>
+  <data name="Scheduler.NoSuchTime" xml:space="preserve">
+    <value>deze tijd bestaat niet</value>
+  </data>
+  <data name="Scheduler.Events" xml:space="preserve">
+    <value>{0} afspraken</value>
+  </data>
+  <data name="Scheduler.EventsOne" xml:space="preserve">
+    <value>1 afspraak</value>
+  </data>
+  <data name="Scheduler.Range" xml:space="preserve">
+    <value>{0} tot {1}</value>
+  </data>
+  <data name="Scheduler.Join" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="Scheduler.Zone" xml:space="preserve">
+    <value>UTC{0}</value>
+  </data>
 </root>

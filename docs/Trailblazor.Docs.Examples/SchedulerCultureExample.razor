@@ -1,0 +1,32 @@
+@using System.Globalization
+
+<TbScheduler TEvent="Booking" AriaLabel="Loch boat bookings" Items="Bookings" Date="Day" TimeZone="LochTime"
+             View="SchedulerView.Day" Culture="British" Labels="Words" ItemStart="booking => booking.Start"
+             ItemEnd="booking => booking.End" ItemText="booking => booking.Title"
+             ItemAllDay="booking => booking.AllDay" />
+
+@code {
+    private static readonly TimeZoneInfo LochTime = TimeZoneInfo.FindSystemTimeZoneById("Europe/London");
+    private static readonly DateOnly Day = new(2026, 6, 19);
+    private static readonly CultureInfo British = CultureInfo.GetCultureInfo("en-GB");
+    private static readonly SchedulerLabels Words = new()
+    {
+        AllDay = "Whole day",
+        Events = "{0} bookings",
+        EventsOne = "{0} booking",
+    };
+
+    private static readonly IReadOnlyList<Booking> Bookings =
+    [
+        new("Boathouse open day", At(0, 0), At(24, 0), AllDay: true),
+        new("Morrison family, rowing boat", At(10, 0), At(12, 0)),
+        new("Ferguson party, motor launch", At(10, 0), At(11, 0)),
+        new("Sunset cruise", At(19, 0), At(21, 0)),
+    ];
+
+    // The loch is an hour ahead of UTC in June.
+    private static DateTimeOffset At(int hour, int minute) =>
+        new DateTimeOffset(2026, 6, 19, 0, 0, 0, TimeSpan.FromHours(1)).AddHours(hour).AddMinutes(minute);
+
+    private sealed record Booking(string Title, DateTimeOffset Start, DateTimeOffset End, bool AllDay = false);
+}

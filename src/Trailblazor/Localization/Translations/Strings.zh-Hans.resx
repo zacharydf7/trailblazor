@@ -2492,4 +2492,55 @@
   <data name="Viewport.ActualSize" xml:space="preserve">
     <value>实际大小</value>
   </data>
+  <data name="Scheduler.Today" xml:space="preserve">
+    <value>今天</value>
+  </data>
+  <data name="Scheduler.PreviousDay" xml:space="preserve">
+    <value>前一天</value>
+  </data>
+  <data name="Scheduler.NextDay" xml:space="preserve">
+    <value>后一天</value>
+  </data>
+  <data name="Scheduler.PreviousWeek" xml:space="preserve">
+    <value>上一周</value>
+  </data>
+  <data name="Scheduler.NextWeek" xml:space="preserve">
+    <value>下一周</value>
+  </data>
+  <data name="Scheduler.Day" xml:space="preserve">
+    <value>日</value>
+  </data>
+  <data name="Scheduler.Week" xml:space="preserve">
+    <value>周</value>
+  </data>
+  <data name="Scheduler.WorkWeek" xml:space="preserve">
+    <value>工作周</value>
+  </data>
+  <data name="Scheduler.Views" xml:space="preserve">
+    <value>视图</value>
+  </data>
+  <data name="Scheduler.AllDay" xml:space="preserve">
+    <value>全天</value>
+  </data>
+  <data name="Scheduler.AllDayItem" xml:space="preserve">
+    <value>{0}，全天</value>
+  </data>
+  <data name="Scheduler.NoSuchTime" xml:space="preserve">
+    <value>不存在的时间</value>
+  </data>
+  <data name="Scheduler.Events" xml:space="preserve">
+    <value>{0} 个日程</value>
+  </data>
+  <data name="Scheduler.EventsOne" xml:space="preserve">
+    <value>1 个日程</value>
+  </data>
+  <data name="Scheduler.Range" xml:space="preserve">
+    <value>{0}至{1}</value>
+  </data>
+  <data name="Scheduler.Join" xml:space="preserve">
+    <value>{0}，{1}</value>
+  </data>
+  <data name="Scheduler.Zone" xml:space="preserve">
+    <value>UTC{0}</value>
+  </data>
 </root>

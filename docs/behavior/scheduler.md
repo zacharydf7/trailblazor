@@ -1,0 +1,50 @@
+# Scheduler
+
+Pattern: [Grid](https://www.w3.org/WAI/ARIA/apg/patterns/grid/) as a layout grid, with time slots as rows and days as columns; each event is a [button](https://www.w3.org/WAI/ARIA/apg/patterns/button/) inside the cell where it starts
+
+Familiar apps: Google Calendar's day and week views, Outlook's calendar, Apple Calendar
+
+## Keyboard
+
+- [x] Tab reaches the grid at one slot, the one focus last left or, the first time, the first slot of the working day on the shown date; Tab again leaves the grid. `TbSchedulerTests.Render_ShouldGiveTheTabStopToTheWorkingDaysFirstSlotOnTheDate_WhenFocusHasntBeenInside`, `SchedulerTests.Keys_ShouldMoveBetweenSlotsDaysAndTheAllDayRow_WhenArrowsHomeAndEndArePressed`, `SchedulerTests.Keys_ShouldShowTheNextPeriodAndKeepFocusOnTheSlot_WhenTheyMovePastTheDaysShown`
+- [x] Up and Down move to the slot before or after in the same day, and to the all-day cell above the first slot. `SchedulerTests.Keys_ShouldMoveBetweenSlotsDaysAndTheAllDayRow_WhenArrowsHomeAndEndArePressed`
+- [x] Left and Right move to the same slot on the day before or after, and past the first or last day shown to the period before or after; in right-to-left text they swap. `SchedulerTests.Keys_ShouldMoveBetweenSlotsDaysAndTheAllDayRow_WhenArrowsHomeAndEndArePressed`, `SchedulerTests.Keys_ShouldShowTheNextPeriodAndKeepFocusOnTheSlot_WhenTheyMovePastTheDaysShown`, `SchedulerTests.Keys_ShouldSwapLeftAndRight_WhenTheTextRunsRightToLeft`, `TbSchedulerTests.ShowDate_ShouldShowThePeriodWithTheDate_WhenTheKeysMovePastTheShownDays`
+- [x] Home and End move to the day's first and last slot, and Ctrl+Home and Ctrl+End to the working day's first and last slot. `SchedulerTests.Keys_ShouldMoveBetweenSlotsDaysAndTheAllDayRow_WhenArrowsHomeAndEndArePressed`
+- [x] Page Up and Page Down show the period before or after and keep focus on the same slot of the same weekday. `SchedulerTests.Keys_ShouldShowTheNextPeriodAndKeepFocusOnTheSlot_WhenTheyMovePastTheDaysShown`
+- [x] Shift with Up or Down widens a range of slots from where it started, within one day. `SchedulerTests.Keys_ShouldSelectTheSlotsShiftChoseAndClearThem_WhenSpaceThenEscapeArePressed`
+- [x] Space selects the focused slot, or the range Shift widened, and raises `OnSlotSelect`; Enter does the same on a slot with no events. `SchedulerTests.Keys_ShouldSelectTheSlotsShiftChoseAndClearThem_WhenSpaceThenEscapeArePressed`, `TbSchedulerTests.Select_ShouldRaiseOnSlotSelectWithTheSlotsInstants_WhenTheScriptSelectsSlots`
+- [x] Enter on a slot that holds events moves focus to its first event; Up and Down move between that cell's events, and Escape goes back to the slot. `SchedulerTests.Keys_ShouldReachOpenMoveBetweenAndLeaveEvents_WhenEnterArrowsAndEscapeArePressed`
+- [x] Enter or Space on an event raises `OnItemClick`. `SchedulerTests.Keys_ShouldReachOpenMoveBetweenAndLeaveEvents_WhenEnterArrowsAndEscapeArePressed`
+- [x] Escape on a slot drops a range Shift widened. `SchedulerTests.Keys_ShouldSelectTheSlotsShiftChoseAndClearThem_WhenSpaceThenEscapeArePressed`
+
+## Pointer
+
+- [x] A click on a slot selects it and raises `OnSlotSelect`; dragging up or down from a slot selects the slots it crosses in that day. `SchedulerPointerTests.Click_ShouldSelectOneSlotOrADay_WhenASlotOrAnAllDayCellIsClicked`, `SchedulerPointerTests.Drag_ShouldSelectTheSlotsCrossed_WhenTheMouseDragsDownADay`
+- [x] A click on an all-day cell selects that day as an all-day slot. `SchedulerPointerTests.Click_ShouldSelectOneSlotOrADay_WhenASlotOrAnAllDayCellIsClicked`
+- [x] A click on an event raises `OnItemClick` and selects no slot. `SchedulerPointerTests.Click_ShouldOpenTheEventAndSelectNoSlot_WhenAnEventIsClicked`, `TbSchedulerTests.Event_ShouldRaiseOnItemClick_WhenClicked`
+- [x] The toolbar's Today, Previous and Next buttons show the period with today, the one before and the one after, and its view buttons switch between the views in `Views`. `TbSchedulerTests.Today_ShouldShowThePeriodWithToday_WhenPressed`, `TbSchedulerTests.Next_ShouldShowTheNextWeekAndReadItOut_WhenPressed`, `TbSchedulerTests.Driver_ShouldPressPreviousUntilTheDateShowsAndSwitchViews_WhenAskedTo`, `TbSchedulerTests.Views_ShouldSwitchTheView_WhenAViewButtonIsPressed`
+
+## Touch
+
+- [x] A tap on a slot selects it and a tap on an event opens it. `SchedulerTests.Tap_ShouldSelectASlotAndOpenAnEvent_WhenTapped`
+- [ ] UNCONFIRMED: a drag across slots scrolls the grid rather than selecting a range, so a touch user selects one slot at a time. #332
+
+## Focus
+
+- [x] Each slot is a `gridcell` named by its content: hidden text with its day, its date, its times and how many events start in it, such as "Tuesday, March 10, 2026, 9:30 AM to 10:00 AM, 2 events", then those events. `TbSchedulerTests.Render_ShouldNameEachSlotByItsDayAndTimes_WhenGivenEventsThatStartInIt`
+- [x] Each day's header is a `columnheader`, each slot's time a `rowheader`, and today's header has `aria-current="date"`. `TbSchedulerTests.Render_ShouldShowTheWeekFromTheCulturesFirstDayWithTodayMarked_WhenTheViewIsWeek`
+- [x] An event is named by its title and its time in words; an all-day event says "all day", a templated event adds its times as hidden text, and a time in an hour the clocks repeat carries the zone's name. `TbSchedulerTests.Render_ShouldPutAnEventInTheCellWhereItStartsStretchedOverItsLength_WhenGivenATimedEvent`, `TbSchedulerTests.Render_ShouldLayAnAllDayEventAcrossTheDatesItGivesAsWritten_WhenItLastsAllDay`, `TbSchedulerTests.Render_ShouldSetTheRepeatedHoursEventsSideBySideWithTheirZones_WhenTheClocksGoBack`, `TbSchedulerTests.Render_ShouldNameATemplatedEventByWhatItShowsAndItsHiddenTimes_WhenGivenAnItemTemplate`
+- [x] A slot in the hour the clocks skip is shaded and named "no such time". `TbSchedulerTests.Render_ShouldShadeAndNameTheSlotsOfTheSkippedHour_WhenTheClocksGoForward`
+- [x] Moving to another period reads its title out once, politely, and the slot focus was on stays focused in the new period. `TbSchedulerTests.Next_ShouldShowTheNextWeekAndReadItOut_WhenPressed`, `SchedulerTests.Keys_ShouldShowTheNextPeriodAndKeepFocusOnTheSlot_WhenTheyMovePastTheDaysShown`
+- [x] A selected range of slots has `aria-selected="true"` on its cells. `SchedulerTests.Keys_ShouldSelectTheSlotsShiftChoseAndClearThem_WhenSpaceThenEscapeArePressed`
+
+## Styles
+
+Nothing of its own: its styles are in `trailblazor.css`.
+
+## Not applicable
+
+- Moving and resizing events, by drag, keys or "Change time…": #832.
+- The month view (#830), the agenda view and print styles (#831), resources (#833) and repeating events (#834, #835).
+- A built-in form for an event's details: the app owns its fields and validation, as with the Kanban board, and the docs show a `TbDialog` opened from `OnSlotSelect` and `OnItemClick`.
+- Importing or exporting .ics files: an app can use any feed library.

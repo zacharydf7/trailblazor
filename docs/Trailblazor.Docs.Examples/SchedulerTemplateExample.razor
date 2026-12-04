@@ -1,0 +1,24 @@
+<TbScheduler TEvent="CheckIn" AriaLabel="Cabin check-ins" Items="CheckIns" Date="Day" TimeZone="ParkTime"
+             View="SchedulerView.Day" ItemStart="checkIn => checkIn.Start" ItemEnd="checkIn => checkIn.End"
+             ItemText="checkIn => checkIn.Party">
+    <ItemTemplate Context="checkIn">
+        <strong>@checkIn.Party</strong>
+        <span>Cabin @checkIn.Cabin</span>
+    </ItemTemplate>
+</TbScheduler>
+
+@code {
+    private static readonly TimeZoneInfo ParkTime = TimeZoneInfo.FindSystemTimeZoneById("America/Denver");
+    private static readonly DateOnly Day = new(2026, 6, 19);
+
+    private static readonly IReadOnlyList<CheckIn> CheckIns =
+    [
+        new("Okafor party", 3, At(14, 0), At(15, 0)),
+        new("Lindqvist party", 7, At(15, 0), At(16, 0)),
+        new("Brennan party", 2, At(16, 30), At(17, 30)),
+    ];
+
+    private static DateTimeOffset At(int hour, int minute) => new(2026, 6, 19, hour, minute, 0, TimeSpan.FromHours(-6));
+
+    private sealed record CheckIn(string Party, int Cabin, DateTimeOffset Start, DateTimeOffset End);
+}

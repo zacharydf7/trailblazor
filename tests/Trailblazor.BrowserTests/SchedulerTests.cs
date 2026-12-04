@@ -1,0 +1,192 @@
+using Trailblazor.Testing.Playwright;
+
+namespace Trailblazor.BrowserTests;
+
+// The basic example shows the week of Sunday, June 14, 2026, in half-hour slots: slot 16 is 8:00, the working day's
+// first, and slot 33 is 16:30, its last.
+public class SchedulerTests(BrowserFixture fixture) : BrowserTest(fixture)
+{
+    private static ILocator Cell(IPage page, string date, int slot) =>
+        page.Locator($"[role=gridcell][data-date='{date}'][data-slot='{slot}']");
+
+    private async Task<IPage> OpenReadyAsync(string browser, string section = "basic")
+    {
+        var page = await OpenAsync(browser, $"/examples/scheduler/{section}");
+        await Expect(page.Locator("[role=grid][data-ready]")).ToHaveCountAsync(1);
+        return page;
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldMoveBetweenSlotsDaysAndTheAllDayRow_WhenArrowsHomeAndEndArePressed(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        await page.Locator("[role=gridcell][tabindex='0']").FocusAsync();
+        await Expect(Cell(page, "2026-06-15", 16)).ToBeFocusedAsync();
+
+        await page.Keyboard.PressAsync("ArrowDown");
+        await Expect(Cell(page, "2026-06-15", 17)).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ArrowRight");
+        await Expect(Cell(page, "2026-06-16", 17)).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Control+End");
+        await Expect(Cell(page, "2026-06-16", 33)).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("End");
+        await Expect(Cell(page, "2026-06-16", 47)).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Control+Home");
+        await Expect(Cell(page, "2026-06-16", 16)).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Home");
+        await Expect(Cell(page, "2026-06-16", 0)).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ArrowUp");
+        await Expect(Cell(page, "2026-06-16", -1)).ToBeFocusedAsync();
+        await Expect(page.Locator("[role=gridcell][tabindex='0']")).ToHaveCountAsync(1);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldShowTheNextPeriodAndKeepFocusOnTheSlot_WhenTheyMovePastTheDaysShown(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var scheduler = page.Tb().Scheduler("Ranger station bookings");
+        await Cell(page, "2026-06-20", 20).FocusAsync();
+
+        await page.Keyboard.PressAsync("ArrowRight");
+        await Expect(Cell(page, "2026-06-21", 20)).ToBeFocusedAsync();
+        Assert.Equal(new DateOnly(2026, 6, 21), (await scheduler.DaysAsync())[0]);
+
+        await page.Keyboard.PressAsync("PageUp");
+        await Expect(Cell(page, "2026-06-14", 20)).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("PageDown");
+        await Expect(Cell(page, "2026-06-21", 20)).ToBeFocusedAsync();
+        await Expect(page.Locator("[role=gridcell][tabindex='0']")).ToHaveCountAsync(1);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldSelectTheSlotsShiftChoseAndClearThem_WhenSpaceThenEscapeArePressed(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        await Cell(page, "2026-06-16", 18).FocusAsync();
+
+        await page.Keyboard.PressAsync("Shift+ArrowDown");
+        await page.Keyboard.PressAsync(" ");
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("Selected: Tue Jun 16, 9:00 AM to 10:00 AM");
+        await Expect(page.Locator("[role=gridcell][aria-selected=true]")).ToHaveCountAsync(2);
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(page.Locator("[role=gridcell][aria-selected=true]")).ToHaveCountAsync(0);
+
+        // Enter on a slot with no events selects it, as Space does.
+        await Cell(page, "2026-06-18", 18).FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(page.Locator("output")).ToHaveTextAsync("Selected: Thu Jun 18, 9:00 AM to 9:30 AM");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Grid_ShouldOutlineTheSelectionInTheHighlightColor_WhenColorsAreForced(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/scheduler/basic", new() { ForcedColors = ForcedColors.Active });
+        await Expect(page.Locator("[role=grid][data-ready]")).ToHaveCountAsync(1);
+        await Cell(page, "2026-06-18", 20).FocusAsync();
+        // Focus moves on to the next slot, so the first one's outline is the selection's, not the focus ring.
+        await page.Keyboard.PressAsync("Shift+ArrowDown");
+        await page.Keyboard.PressAsync(" ");
+        await Expect(Cell(page, "2026-06-18", 20)).ToHaveAttributeAsync("aria-selected", "true");
+
+        var outline = await Cell(page, "2026-06-18", 20).EvaluateAsync<string[]>("""
+            cell => {
+                const probe = document.body.appendChild(document.createElement('span'));
+                probe.style.color = 'Highlight';
+                const highlight = getComputedStyle(probe).color;
+                probe.remove();
+                return [getComputedStyle(cell).outlineStyle, getComputedStyle(cell).outlineColor === highlight ? 'Highlight' : ''];
+            }
+            """);
+
+        Assert.Equal(["solid", "Highlight"], outline);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Grid_ShouldDashTheHourTheClocksSkip_WhenColorsAreForced(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/scheduler/time-zones",
+            new() { ForcedColors = ForcedColors.Active });
+        await page.GetByRole(AriaRole.Radio, new() { Name = "March 8" }).ClickAsync();
+        var skipped = page.Locator(".tb-scheduler__slot--skipped").First;
+        await Expect(skipped).ToBeAttachedAsync();
+
+        Assert.Equal("dashed", await skipped.EvaluateAsync<string>("slot => getComputedStyle(slot).outlineStyle"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Driver_ShouldSelectEachTimeAsked_WhenTimesAreSelectedOneAfterAnotherOnADay(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var bookings = page.Tb().Scheduler("Ranger station bookings");
+
+        await bookings.SelectAsync(new DateTime(2026, 6, 16, 9, 0, 0), new DateTime(2026, 6, 16, 10, 0, 0));
+        await bookings.SelectAsync(new DateTime(2026, 6, 16, 15, 0, 0), new DateTime(2026, 6, 16, 15, 30, 0));
+        await Expect(page.Locator("output")).ToHaveTextAsync("Selected: Tue Jun 16, 3:00 PM to 3:30 PM");
+        await bookings.SelectAsync(new DateTime(2026, 6, 16, 13, 0, 0), new DateTime(2026, 6, 16, 14, 0, 0));
+        await Expect(page.Locator("output")).ToHaveTextAsync("Selected: Tue Jun 16, 1:00 PM to 2:00 PM");
+
+        await bookings.SelectAllDayAsync(new DateOnly(2026, 6, 16));
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("Selected: Tue Jun 16, all day");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldReachOpenMoveBetweenAndLeaveEvents_WhenEnterArrowsAndEscapeArePressed(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var walk = page.GetByRole(AriaRole.Button, new() { Name = "School group: river walk", Exact = false });
+        await Cell(page, "2026-06-16", 19).FocusAsync();
+
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(walk).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(page.Locator("output")).ToHaveTextAsync("Open: School group: river walk");
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.Keyboard.PressAsync(" ");
+        await Expect(page.Locator("output")).ToHaveTextAsync("Open: Ranger meet-and-greet");
+        await page.Keyboard.PressAsync("ArrowUp");
+        await Expect(walk).ToBeFocusedAsync();
+
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(Cell(page, "2026-06-16", 19)).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldSwapLeftAndRight_WhenTheTextRunsRightToLeft(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        await page.EvaluateAsync("() => document.documentElement.dir = 'rtl'");
+        await Cell(page, "2026-06-16", 20).FocusAsync();
+
+        await page.Keyboard.PressAsync("ArrowLeft");
+        await Expect(Cell(page, "2026-06-17", 20)).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ArrowRight");
+        await Expect(Cell(page, "2026-06-16", 20)).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tap_ShouldSelectASlotAndOpenAnEvent_WhenTapped(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/scheduler/basic", new() { HasTouch = true });
+        await Expect(page.Locator("[role=grid][data-ready]")).ToHaveCountAsync(1);
+
+        await Cell(page, "2026-06-18", 20).TapAsync();
+        await Expect(page.Locator("output")).ToHaveTextAsync("Selected: Thu Jun 18, 10:00 AM to 10:30 AM");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Bridge inspection", Exact = false }).TapAsync();
+        await Expect(page.Locator("output")).ToHaveTextAsync("Open: Bridge inspection");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Grid_ShouldOpenScrolledToTheWorkingDayUnderTheDayHeaders_WhenShown(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+
+        var gap = await page.Locator("[data-part=scroll]").EvaluateAsync<double>("""
+            scroll => scroll.querySelector('[data-slot="16"]').getBoundingClientRect().top
+                - scroll.querySelector('[role=columnheader]').getBoundingClientRect().bottom
+            """);
+
+        Assert.InRange(gap, -1, 1);
+    }
+}

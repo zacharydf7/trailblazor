@@ -1,0 +1,133 @@
+@namespace Trailblazor
+@typeparam TEvent
+@inherits TbComponentBase
+
+@* A layout grid: a row of day headers, a row of all-day cells, then a row per slot. Rows are display: contents, so
+   every cell sits in one CSS grid, and each event is a button inside the cell where it starts, stretched over its
+   length. *@
+<div @attributes="AdditionalAttributes" role="group" aria-label="@AriaLabel" style="@Style" data-commits="@_handled"
+     data-view="@ViewMark(_view)" data-static="@(AssignedRenderMode is null && !RendererInfo.IsInteractive ? "" : null)"
+     class="@ClassNames.Join("tb-scheduler", ClassNames.Modifier("tb-scheduler", _view), Class)">
+    <div class="tb-scheduler__toolbar" data-part="toolbar">
+        <TbButton Variant="Trailblazor.Variant.Outlined" Size="Size.Small" BusyWhileRunning="false" data-part="today"
+                  OnClick="TodayAsync">@TodayLabel</TbButton>
+        <TbIconButton Icon="BuiltInIcons.ChevronStart" AriaLabel="@PreviousLabel" Size="Size.Small"
+                      Variant="Trailblazor.Variant.Text" BusyWhileRunning="false" data-part="previous"
+                      OnClick="() => PageAsync(-1)" />
+        <TbIconButton Icon="BuiltInIcons.ChevronEnd" AriaLabel="@NextLabel" Size="Size.Small"
+                      Variant="Trailblazor.Variant.Text" BusyWhileRunning="false" data-part="next"
+                      OnClick="() => PageAsync(1)" />
+        <span class="tb-scheduler__title" data-part="title">@Title</span>
+        @if (Views.Count > 1)
+        {
+            <TbToggleGroup TValue="SchedulerView" Value="_view" ValueChanged="ShowViewAsync" AriaLabel="@ViewsLabel"
+                           Size="Size.Small" class="tb-scheduler__views" data-part="views">
+                @foreach (var view in Views)
+                {
+                    <TbToggleItem Value="view" Text="@ViewName(view)" data-view="@ViewMark(view)" />
+                }
+            </TbToggleGroup>
+        }
+    </div>
+    <div class="tb-scheduler__scroll" data-part="scroll">
+        <div @ref="_grid" role="grid" data-part="grid" aria-multiselectable="true" aria-label="@PeriodText" aria-busy="@(_busy ? "true" : null)"
+             aria-rowcount="@(Slots + 2)" aria-colcount="@(_days.Count + 1)" style="@GridStyle"
+             data-step="@Step" data-workweek="@(_view == SchedulerView.WorkWeek ? "" : null)"
+             data-work-first="@WorkFirst" data-work-last="@WorkLast" data-slots="@Slots"
+             data-ready="@(_script is null ? null : "")" class="tb-scheduler__grid">
+            <div role="row" aria-rowindex="1" class="tb-scheduler__row tb-scheduler__head">
+                <div role="columnheader" class="tb-scheduler__corner" data-part="zone">@ZoneText</div>
+                @for (var day = 0; day < _days.Count; day++)
+                {
+                    var date = _days[day];
+                    var today = date == Today;
+                    <div role="columnheader" aria-current="@(today ? "date" : null)"
+                         data-date="@CalendarDates.Iso(date)"
+                         class="@ClassNames.Join("tb-scheduler__day", today ? "tb-scheduler__day--today" : null)">
+                        <span class="tb-visually-hidden">@date.ToString("D", DateCulture)</span>
+                        <span aria-hidden="true" class="tb-scheduler__weekday">@WeekdayText(date)</span>
+                        <span aria-hidden="true" class="tb-scheduler__date">@date.Day.ToString(DateCulture)</span>
+                    </div>
+                }
+            </div>
+            <div role="row" aria-rowindex="2" class="tb-scheduler__row tb-scheduler__all-day-row">
+                <div role="rowheader" class="tb-scheduler__time tb-scheduler__time--all-day">@AllDayLabel</div>
+                @for (var day = 0; day < _days.Count; day++)
+                {
+                    var column = day;
+                    <div role="gridcell" data-part="all-day" data-date="@CalendarDates.Iso(_days[day])" data-slot="-1"
+                         tabindex="-1" class="tb-scheduler__all-day">
+                        <span class="tb-visually-hidden">@SlotName(day, -1)</span>
+                        @foreach (var bar in _bars[column])
+                        {
+                            <button type="button" data-part="event" data-text="@ItemText(bar.Item)" tabindex="-1"
+                                    style="@AllDayStyle(bar)" aria-label="@EventLabel(bar.Item, allDay: true)"
+                                    class="tb-scheduler__event tb-scheduler__event--all-day"
+                                    @onclick="_open.For(bar.Item)">
+                                @if (ItemTemplate is not null)
+                                {
+                                    @ItemTemplate(bar.Item)
+                                    <span class="tb-visually-hidden">@(" " + AllDayLabel)</span>
+                                }
+                                else
+                                {
+                                    <span class="tb-scheduler__event-text">@ItemText(bar.Item)</span>
+                                }
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+            @{ var now = NowAt; }
+            @for (var slot = 0; slot < Slots; slot++)
+            {
+                var row = slot;
+                var onHour = (row * SlotDuration).Ticks % TimeSpan.TicksPerHour == 0;
+                <div role="row" aria-rowindex="@(row + 3)"
+                     class="@ClassNames.Join("tb-scheduler__row", onHour ? "tb-scheduler__row--hour" : null)">
+                    <div role="rowheader"
+                         class="@ClassNames.Join("tb-scheduler__time", onHour ? null : "tb-scheduler__time--minor")">
+                        @TimeText(SlotStart(0, row))
+                    </div>
+                    @for (var day = 0; day < _days.Count; day++)
+                    {
+                        var column = day;
+                        <div role="gridcell" data-part="slot" data-date="@CalendarDates.Iso(_days[day])"
+                             data-slot="@row"
+                             data-home="@(IsHome(day, row) ? "" : null)" tabindex="@(IsHome(day, row) ? 0 : -1)"
+                             class="@SlotClass(day, row)">
+                            <span class="tb-visually-hidden">@SlotName(day, row)</span>
+                            @foreach (var piece in _cells[(column, row)])
+                            {
+                                <button type="button" data-part="event" data-text="@ItemText(piece.Item)" tabindex="-1"
+                                        style="@EventStyle(piece)"
+                                        aria-label="@EventLabel(piece.Item, allDay: false)"
+                                        class="@ClassNames.Join("tb-scheduler__event",
+                                                   piece.Span < 1 ? "tb-scheduler__event--short" : null,
+                                                   piece.Continues ? "tb-scheduler__event--continues" : null,
+                                                   piece.GoesOn ? "tb-scheduler__event--goes-on" : null)"
+                                        @onclick="_open.For(piece.Item)">
+                                    @if (ItemTemplate is not null)
+                                    {
+                                        @ItemTemplate(piece.Item)
+                                        <span class="tb-visually-hidden">@(" " + EventTimeText(piece.Item))</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="tb-scheduler__event-text">@ItemText(piece.Item)</span>
+                                        <span class="tb-scheduler__event-time">@EventTimeText(piece.Item)</span>
+                                    }
+                                </button>
+                            }
+                            @if (now is { } at && at.Day == column && at.Slot == row)
+                            {
+                                <div data-part="now" aria-hidden="true" class="tb-scheduler__now"
+                                     style="--_tb-offset: @Css(at.Offset)"></div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

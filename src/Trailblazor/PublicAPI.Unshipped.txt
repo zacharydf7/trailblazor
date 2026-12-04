@@ -7,11 +7,158 @@ Trailblazor.PluralCategory.One = 1 -> Trailblazor.PluralCategory
 Trailblazor.PluralCategory.Other = 5 -> Trailblazor.PluralCategory
 Trailblazor.PluralCategory.Two = 2 -> Trailblazor.PluralCategory
 Trailblazor.PluralCategory.Zero = 0 -> Trailblazor.PluralCategory
+Trailblazor.SchedulerLabels
+Trailblazor.SchedulerLabels.<Clone>$() -> Trailblazor.SchedulerLabels!
+Trailblazor.SchedulerLabels.AllDay.get -> string?
+Trailblazor.SchedulerLabels.AllDay.init -> void
+Trailblazor.SchedulerLabels.AllDayItem.get -> string?
+Trailblazor.SchedulerLabels.AllDayItem.init -> void
+Trailblazor.SchedulerLabels.Day.get -> string?
+Trailblazor.SchedulerLabels.Day.init -> void
+Trailblazor.SchedulerLabels.Equals(Trailblazor.SchedulerLabels? other) -> bool
+Trailblazor.SchedulerLabels.Events.get -> string?
+Trailblazor.SchedulerLabels.Events.init -> void
+Trailblazor.SchedulerLabels.EventsOne.get -> string?
+Trailblazor.SchedulerLabels.EventsOne.init -> void
+Trailblazor.SchedulerLabels.Join.get -> string?
+Trailblazor.SchedulerLabels.Join.init -> void
+Trailblazor.SchedulerLabels.NextDay.get -> string?
+Trailblazor.SchedulerLabels.NextDay.init -> void
+Trailblazor.SchedulerLabels.NextWeek.get -> string?
+Trailblazor.SchedulerLabels.NextWeek.init -> void
+Trailblazor.SchedulerLabels.NoSuchTime.get -> string?
+Trailblazor.SchedulerLabels.NoSuchTime.init -> void
+Trailblazor.SchedulerLabels.PreviousDay.get -> string?
+Trailblazor.SchedulerLabels.PreviousDay.init -> void
+Trailblazor.SchedulerLabels.PreviousWeek.get -> string?
+Trailblazor.SchedulerLabels.PreviousWeek.init -> void
+Trailblazor.SchedulerLabels.Range.get -> string?
+Trailblazor.SchedulerLabels.Range.init -> void
+Trailblazor.SchedulerLabels.SchedulerLabels() -> void
+Trailblazor.SchedulerLabels.Today.get -> string?
+Trailblazor.SchedulerLabels.Today.init -> void
+Trailblazor.SchedulerLabels.Views.get -> string?
+Trailblazor.SchedulerLabels.Views.init -> void
+Trailblazor.SchedulerLabels.Week.get -> string?
+Trailblazor.SchedulerLabels.Week.init -> void
+Trailblazor.SchedulerLabels.WorkWeek.get -> string?
+Trailblazor.SchedulerLabels.WorkWeek.init -> void
+Trailblazor.SchedulerLabels.Zone.get -> string?
+Trailblazor.SchedulerLabels.Zone.init -> void
+Trailblazor.SchedulerRequest
+Trailblazor.SchedulerRequest.<Clone>$() -> Trailblazor.SchedulerRequest!
+Trailblazor.SchedulerRequest.Deconstruct(out System.DateTimeOffset Start, out System.DateTimeOffset End) -> void
+Trailblazor.SchedulerRequest.End.get -> System.DateTimeOffset
+Trailblazor.SchedulerRequest.End.init -> void
+Trailblazor.SchedulerRequest.Equals(Trailblazor.SchedulerRequest? other) -> bool
+Trailblazor.SchedulerRequest.SchedulerRequest(System.DateTimeOffset Start, System.DateTimeOffset End) -> void
+Trailblazor.SchedulerRequest.Start.get -> System.DateTimeOffset
+Trailblazor.SchedulerRequest.Start.init -> void
+Trailblazor.SchedulerSlot
+Trailblazor.SchedulerSlot.<Clone>$() -> Trailblazor.SchedulerSlot!
+Trailblazor.SchedulerSlot.AllDay.get -> bool
+Trailblazor.SchedulerSlot.AllDay.init -> void
+Trailblazor.SchedulerSlot.Deconstruct(out System.DateTimeOffset Start, out System.DateTimeOffset End, out bool AllDay) -> void
+Trailblazor.SchedulerSlot.End.get -> System.DateTimeOffset
+Trailblazor.SchedulerSlot.End.init -> void
+Trailblazor.SchedulerSlot.Equals(Trailblazor.SchedulerSlot? other) -> bool
+Trailblazor.SchedulerSlot.SchedulerSlot(System.DateTimeOffset Start, System.DateTimeOffset End, bool AllDay) -> void
+Trailblazor.SchedulerSlot.Start.get -> System.DateTimeOffset
+Trailblazor.SchedulerSlot.Start.init -> void
+Trailblazor.SchedulerView
+Trailblazor.SchedulerView.Day = 0 -> Trailblazor.SchedulerView
+Trailblazor.SchedulerView.Week = 1 -> Trailblazor.SchedulerView
+Trailblazor.SchedulerView.WorkWeek = 2 -> Trailblazor.SchedulerView
 Trailblazor.TbPluralRules
 Trailblazor.TbResourceLocalizer
 Trailblazor.TbResourceLocalizer.Plural(string! key, int count) -> string!
 Trailblazor.TbResourceLocalizer.TbResourceLocalizer(Microsoft.Extensions.Options.IOptions<Trailblazor.TrailblazorOptions!>! options) -> void
 Trailblazor.TbResourceLocalizer.this[string! key].get -> string!
+Trailblazor.TbScheduler<TEvent>
+Trailblazor.TbScheduler<TEvent>.AriaLabel.get -> string!
+Trailblazor.TbScheduler<TEvent>.AriaLabel.set -> void
+Trailblazor.TbScheduler<TEvent>.Culture.get -> System.Globalization.CultureInfo?
+Trailblazor.TbScheduler<TEvent>.Culture.set -> void
+Trailblazor.TbScheduler<TEvent>.DataProvider.get -> System.Func<Trailblazor.SchedulerRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IEnumerable<TEvent>!>!>?
+Trailblazor.TbScheduler<TEvent>.DataProvider.set -> void
+Trailblazor.TbScheduler<TEvent>.Date.get -> System.DateOnly?
+Trailblazor.TbScheduler<TEvent>.Date.set -> void
+Trailblazor.TbScheduler<TEvent>.DateChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.DateOnly?>
+Trailblazor.TbScheduler<TEvent>.DateChanged.set -> void
+Trailblazor.TbScheduler<TEvent>.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Trailblazor.TbScheduler<TEvent>.FirstDayOfWeek.get -> System.DayOfWeek?
+Trailblazor.TbScheduler<TEvent>.FirstDayOfWeek.set -> void
+Trailblazor.TbScheduler<TEvent>.ItemAllDay.get -> System.Func<TEvent, bool>?
+Trailblazor.TbScheduler<TEvent>.ItemAllDay.set -> void
+Trailblazor.TbScheduler<TEvent>.ItemEnd.get -> System.Func<TEvent, System.DateTimeOffset>!
+Trailblazor.TbScheduler<TEvent>.ItemEnd.set -> void
+Trailblazor.TbScheduler<TEvent>.ItemStart.get -> System.Func<TEvent, System.DateTimeOffset>!
+Trailblazor.TbScheduler<TEvent>.ItemStart.set -> void
+Trailblazor.TbScheduler<TEvent>.ItemTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TEvent>?
+Trailblazor.TbScheduler<TEvent>.ItemTemplate.set -> void
+Trailblazor.TbScheduler<TEvent>.ItemText.get -> System.Func<TEvent, string!>!
+Trailblazor.TbScheduler<TEvent>.ItemText.set -> void
+Trailblazor.TbScheduler<TEvent>.Items.get -> System.Collections.Generic.IEnumerable<TEvent>?
+Trailblazor.TbScheduler<TEvent>.Items.set -> void
+Trailblazor.TbScheduler<TEvent>.Labels.get -> Trailblazor.SchedulerLabels!
+Trailblazor.TbScheduler<TEvent>.Labels.set -> void
+Trailblazor.TbScheduler<TEvent>.OnItemClick.get -> Microsoft.AspNetCore.Components.EventCallback<TEvent>
+Trailblazor.TbScheduler<TEvent>.OnItemClick.set -> void
+Trailblazor.TbScheduler<TEvent>.OnSlotSelect.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.SchedulerSlot!>
+Trailblazor.TbScheduler<TEvent>.OnSlotSelect.set -> void
+Trailblazor.TbScheduler<TEvent>.RefreshAsync() -> System.Threading.Tasks.Task!
+Trailblazor.TbScheduler<TEvent>.SlotDuration.get -> System.TimeSpan
+Trailblazor.TbScheduler<TEvent>.SlotDuration.set -> void
+Trailblazor.TbScheduler<TEvent>.TbScheduler() -> void
+Trailblazor.TbScheduler<TEvent>.TelemetryName.get -> string?
+Trailblazor.TbScheduler<TEvent>.TelemetryName.set -> void
+Trailblazor.TbScheduler<TEvent>.TimeZone.get -> System.TimeZoneInfo?
+Trailblazor.TbScheduler<TEvent>.TimeZone.set -> void
+Trailblazor.TbScheduler<TEvent>.View.get -> Trailblazor.SchedulerView
+Trailblazor.TbScheduler<TEvent>.View.set -> void
+Trailblazor.TbScheduler<TEvent>.ViewChanged.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.SchedulerView>
+Trailblazor.TbScheduler<TEvent>.ViewChanged.set -> void
+Trailblazor.TbScheduler<TEvent>.Views.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.SchedulerView>!
+Trailblazor.TbScheduler<TEvent>.Views.set -> void
+Trailblazor.TbScheduler<TEvent>.WorkDayEnd.get -> System.TimeOnly
+Trailblazor.TbScheduler<TEvent>.WorkDayEnd.set -> void
+Trailblazor.TbScheduler<TEvent>.WorkDayStart.get -> System.TimeOnly
+Trailblazor.TbScheduler<TEvent>.WorkDayStart.set -> void
+const Trailblazor.TbStrings.SchedulerAllDay = "Scheduler.AllDay" -> string!
+const Trailblazor.TbStrings.SchedulerAllDayItem = "Scheduler.AllDayItem" -> string!
+const Trailblazor.TbStrings.SchedulerDay = "Scheduler.Day" -> string!
+const Trailblazor.TbStrings.SchedulerEvents = "Scheduler.Events" -> string!
+const Trailblazor.TbStrings.SchedulerEventsOne = "Scheduler.EventsOne" -> string!
+const Trailblazor.TbStrings.SchedulerJoin = "Scheduler.Join" -> string!
+const Trailblazor.TbStrings.SchedulerNextDay = "Scheduler.NextDay" -> string!
+const Trailblazor.TbStrings.SchedulerNextWeek = "Scheduler.NextWeek" -> string!
+const Trailblazor.TbStrings.SchedulerNoSuchTime = "Scheduler.NoSuchTime" -> string!
+const Trailblazor.TbStrings.SchedulerPreviousDay = "Scheduler.PreviousDay" -> string!
+const Trailblazor.TbStrings.SchedulerPreviousWeek = "Scheduler.PreviousWeek" -> string!
+const Trailblazor.TbStrings.SchedulerRange = "Scheduler.Range" -> string!
+const Trailblazor.TbStrings.SchedulerToday = "Scheduler.Today" -> string!
+const Trailblazor.TbStrings.SchedulerViews = "Scheduler.Views" -> string!
+const Trailblazor.TbStrings.SchedulerWeek = "Scheduler.Week" -> string!
+const Trailblazor.TbStrings.SchedulerWorkWeek = "Scheduler.WorkWeek" -> string!
+const Trailblazor.TbStrings.SchedulerZone = "Scheduler.Zone" -> string!
+override Trailblazor.SchedulerLabels.Equals(object? obj) -> bool
+override Trailblazor.SchedulerLabels.GetHashCode() -> int
+override Trailblazor.SchedulerLabels.ToString() -> string!
+override Trailblazor.SchedulerRequest.Equals(object? obj) -> bool
+override Trailblazor.SchedulerRequest.GetHashCode() -> int
+override Trailblazor.SchedulerRequest.ToString() -> string!
+override Trailblazor.SchedulerSlot.Equals(object? obj) -> bool
+override Trailblazor.SchedulerSlot.GetHashCode() -> int
+override Trailblazor.SchedulerSlot.ToString() -> string!
+override Trailblazor.TbScheduler<TEvent>.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
+override Trailblazor.TbScheduler<TEvent>.OnParametersSetAsync() -> System.Threading.Tasks.Task!
 static Microsoft.Extensions.DependencyInjection.TrailblazorLocalizationServiceCollectionExtensions.AddTrailblazorLocalization(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Trailblazor.SchedulerLabels.operator !=(Trailblazor.SchedulerLabels? left, Trailblazor.SchedulerLabels? right) -> bool
+static Trailblazor.SchedulerLabels.operator ==(Trailblazor.SchedulerLabels? left, Trailblazor.SchedulerLabels? right) -> bool
+static Trailblazor.SchedulerRequest.operator !=(Trailblazor.SchedulerRequest? left, Trailblazor.SchedulerRequest? right) -> bool
+static Trailblazor.SchedulerRequest.operator ==(Trailblazor.SchedulerRequest? left, Trailblazor.SchedulerRequest? right) -> bool
+static Trailblazor.SchedulerSlot.operator !=(Trailblazor.SchedulerSlot? left, Trailblazor.SchedulerSlot? right) -> bool
+static Trailblazor.SchedulerSlot.operator ==(Trailblazor.SchedulerSlot? left, Trailblazor.SchedulerSlot? right) -> bool
 static Trailblazor.TbPluralRules.CategoryOf(int count, System.Globalization.CultureInfo! culture) -> Trailblazor.PluralCategory
 static Trailblazor.TbResourceLocalizer.Languages.get -> System.Collections.Generic.IReadOnlyList<string!>!
+~override Trailblazor.TbScheduler<TEvent>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

@@ -1,0 +1,28 @@
+<TbStack Gap="3">
+    <TbScheduler TEvent="Shift" AriaLabel="Visitor center shifts" Items="Shifts" TimeZone="ParkTime"
+                 Views="[SchedulerView.Day, SchedulerView.Week]" @bind-View="_view" @bind-Date="_date"
+                 FirstDayOfWeek="DayOfWeek.Monday" ItemStart="shift => shift.Start" ItemEnd="shift => shift.End"
+                 ItemText="shift => shift.Title" />
+    <output>Showing the @(_view == SchedulerView.Day ? "day" : "week") of @_date?.ToString("MMM d, yyyy").</output>
+</TbStack>
+
+@code {
+    private static readonly TimeZoneInfo ParkTime = TimeZoneInfo.FindSystemTimeZoneById("America/Denver");
+
+    private static readonly IReadOnlyList<Shift> Shifts =
+    [
+        new("Front desk: Ana", At(0, 8), At(0, 12)),
+        new("Front desk: Lee", At(0, 12), At(0, 17)),
+        new("Front desk: Sam", At(1, 8), At(1, 17)),
+        new("Gift shop: Ana", At(2, 9), At(2, 15)),
+        new("Front desk: Lee", At(3, 8), At(3, 12)),
+        new("Front desk: Ana", At(4, 12), At(4, 17)),
+    ];
+
+    private SchedulerView _view = SchedulerView.Week;
+    private DateOnly? _date = new(2026, 6, 15);
+
+    private static DateTimeOffset At(int day, int hour) => new(2026, 6, 15 + day, hour, 0, 0, TimeSpan.FromHours(-6));
+
+    private sealed record Shift(string Title, DateTimeOffset Start, DateTimeOffset End);
+}

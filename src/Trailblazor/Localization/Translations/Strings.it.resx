@@ -2600,4 +2600,55 @@
   <data name="Viewport.ActualSize" xml:space="preserve">
     <value>Dimensioni effettive</value>
   </data>
+  <data name="Scheduler.Today" xml:space="preserve">
+    <value>Oggi</value>
+  </data>
+  <data name="Scheduler.PreviousDay" xml:space="preserve">
+    <value>Giorno precedente</value>
+  </data>
+  <data name="Scheduler.NextDay" xml:space="preserve">
+    <value>Giorno successivo</value>
+  </data>
+  <data name="Scheduler.PreviousWeek" xml:space="preserve">
+    <value>Settimana precedente</value>
+  </data>
+  <data name="Scheduler.NextWeek" xml:space="preserve">
+    <value>Settimana successiva</value>
+  </data>
+  <data name="Scheduler.Day" xml:space="preserve">
+    <value>Giorno</value>
+  </data>
+  <data name="Scheduler.Week" xml:space="preserve">
+    <value>Settimana</value>
+  </data>
+  <data name="Scheduler.WorkWeek" xml:space="preserve">
+    <value>Settimana lavorativa</value>
+  </data>
+  <data name="Scheduler.Views" xml:space="preserve">
+    <value>Vista</value>
+  </data>
+  <data name="Scheduler.AllDay" xml:space="preserve">
+    <value>Tutto il giorno</value>
+  </data>
+  <data name="Scheduler.AllDayItem" xml:space="preserve">
+    <value>{0}, tutto il giorno</value>
+  </data>
+  <data name="Scheduler.NoSuchTime" xml:space="preserve">
+    <value>quest'ora non esiste</value>
+  </data>
+  <data name="Scheduler.Events" xml:space="preserve">
+    <value>{0} eventi</value>
+  </data>
+  <data name="Scheduler.EventsOne" xml:space="preserve">
+    <value>1 evento</value>
+  </data>
+  <data name="Scheduler.Range" xml:space="preserve">
+    <value>da {0} a {1}</value>
+  </data>
+  <data name="Scheduler.Join" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="Scheduler.Zone" xml:space="preserve">
+    <value>UTC{0}</value>
+  </data>
 </root>

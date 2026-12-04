@@ -100,8 +100,9 @@
             <code>cut.Tb()</code> finds fields by their labels and drives them the way a user does. A helper the
             <a href="guides/testing#playwright">Playwright helpers</a> also have goes by the same name there: a read
             such as <code>Text</code> here is <code>TextAsync()</code> there. A grid, tree, sortable list,
-            pagination, breadcrumb trail, stepper, form, query builder, viewport, tabs, context menu or command palette
-            that's the only one of its kind can be found without its name, as in <code>Grid()</code>.
+            pagination, breadcrumb trail, stepper, form, query builder, viewport, tabs, context menu, command palette,
+            kanban board or scheduler that's the only one of its kind can be found without its name, as in
+            <code>Grid()</code>.
         </TbText>
         <TbText>
             Every helper's <code>Element</code> is its component's root element, for checking what the helper doesn't
@@ -709,6 +710,16 @@
                             see only the cards drawn, and <code>MoveToColumnAsync</code> finds only those. With a
                             <code>MoveGroup</code>, <code>MoveCardToListAsync(card, list)</code> and
                             <code>DragCardToListAsync</code> move a card to another list of the group.
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Scheduler(name).SelectAsync(start, end)</code></th>
+                        <td>
+                            Selects a time, given as wall times in the scheduler's zone, through its script, which
+                            raises <code>OnSlotSelect</code>; <code>SelectAllDayAsync(date)</code> selects a whole day.
+                            <code>OpenEventAsync(text)</code> clicks an event, <code>GoToAsync(date)</code> presses
+                            Previous or Next until the date shows, and <code>ShowViewAsync(view)</code> presses a view's
+                            button. <code>View</code>, <code>Days</code> and <code>Events</code> read what it shows.
                         </td>
                     </tr>
                     <tr>
@@ -2031,7 +2042,16 @@
                         <td>Install <code>page.Clock</code> at the date you want before the page opens.</td>
                     </tr>
                     <tr>
-                        <th scope="row">Chat, data grid, timeline, timestamps and date-time picker</th>
+                        <th scope="row">Scheduler</th>
+                        <td>Today and the line for now follow the app's <code>TimeProvider</code>.</td>
+                        <td>Set the fake clock's time with <code>SetUtcNow</code>.</td>
+                        <td>
+                            <code>page.Clock</code> doesn't move them on Blazor Server: set <code>Date</code>, or register
+                            a fixed <code>TimeProvider</code> in the app the tests open.
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Chat, data grid, scheduler, timeline, timestamps and date-time picker</th>
                         <td>
                             Times show in the clock's local zone when nothing nearer sets one, as the
                             <a href="guides/time-zones">time zones guide</a> explains.
@@ -2146,9 +2166,10 @@
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">What else changes between runs</TbText>
         <ul>
             <li>
-                <strong>Time.</strong> <code>TbTimestamp</code> reads the app's <code>TimeProvider</code>. Register a
-                <code>FakeTimeProvider</code> set to a fixed moment, in bUnit before <code>AddTrailblazor()</code> and in
-                the app your Playwright tests open, so "5 minutes ago" reads the same on every run.
+                <strong>Time.</strong> <code>TbTimestamp</code>, and the scheduler's today and line for now, read the
+                app's <code>TimeProvider</code>. Register a <code>FakeTimeProvider</code> set to a fixed moment, in bUnit
+                before <code>AddTrailblazor()</code> and in the app your Playwright tests open, so "5 minutes ago" reads
+                the same on every run.
             </li>
             <li>
                 <strong>Motion.</strong> Open the page with <code>ReducedMotion = ReducedMotion.Reduce</code>. The
@@ -2791,6 +2812,12 @@
             + "`SelectedCardsAsync()` and the card helpers see only the cards drawn, and `MoveToColumnAsync` finds "
             + "only those. With a `MoveGroup`, `MoveCardToListAsync(card, list)` and `DragCardToListAsync` move a "
             + "card to another list of the group and wait for the app's answer."),
+        new("Scheduler", "Its AriaLabel, or none for the only one", "`Scheduler(name).SelectAsync(start, end)` "
+            + "selects a time, given as wall times in the scheduler's zone, with the keys, and "
+            + "`SelectAllDayAsync(date)` a whole day; both wait until the app's `OnSlotSelect` has run. "
+            + "`OpenEventAsync(text)` clicks an event, `GoToAsync(date)` presses Previous or Next until the date "
+            + "shows, and `ShowViewAsync(view)` presses a view's button, each waiting until the app has handled it. "
+            + "`ViewAsync()`, `DaysAsync()` and `EventsAsync()` read what it shows."),
         new("Menubar", "Its AriaLabel, or none for the only one", "`Menubar(name).Menu(menu)` gives the bar's "
             + "menu with this name, to open it or choose its items as `Menu(trigger)` does, such as "
             + "`Menu(\"Edit\").ChooseAsync(\"Undo\")`. `MenusAsync()` reads the menus' names."),
