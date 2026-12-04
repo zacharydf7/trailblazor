@@ -122,10 +122,9 @@ export function createSelect(combobox, listbox, toggle) {
             active.scrollIntoView({ block: 'nearest' });
         }
     };
-    // Choosing every option means nothing while only some are shown, and an empty list's message always shows. The
-    // server filters a virtualized list.
+    // Choosing every option means nothing while only some are shown. The server filters a virtualized list.
     // The option that adds the typed text shows whenever the server offers it.
-    const ruleFor = option => ['status', 'add'].includes(option.dataset.part) || place(option) !== null ? false
+    const ruleFor = option => option.dataset.part === 'add' || place(option) !== null ? false
         : option.dataset.part === 'select-all' ? filter.value.trim() !== '' : null;
     const applyFilter = () => {
         if (searches()) {

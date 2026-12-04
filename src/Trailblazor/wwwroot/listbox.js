@@ -99,8 +99,8 @@ export function attachListBox(listbox, events) {
     const body = listbox.parentElement;
     const filterBox = () => body.querySelector(':scope > [data-part="filter"]');
     const query = () => filterBox()?.value.trim() ?? '';
-    // Matching works as a select's filter does, and an empty list's message always shows. Once the filter box is
-    // removed the pass runs one last time to show what it hid, so a list that never filters keeps its empty groups.
+    // Matching works as a select's filter does. Once the filter box is removed the pass runs one last time to show
+    // what it hid, so a list that never filters keeps its empty groups.
     let filtered = false;
     const applyFilter = () => {
         if (!filtered && !filterBox()) {
@@ -108,8 +108,7 @@ export function attachListBox(listbox, events) {
         }
 
         filtered = !!filterBox();
-        filterOptions(listbox, query(), body.querySelector(':scope > [data-part="no-results"]'),
-            option => option.dataset.part === 'status' ? false : null);
+        filterOptions(listbox, query(), body.querySelector(':scope > [data-part="no-results"]'));
         if (!filtered) {
             for (const group of listbox.querySelectorAll('[role="group"][hidden]')) {
                 group.hidden = false;

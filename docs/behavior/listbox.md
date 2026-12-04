@@ -54,6 +54,7 @@ Familiar apps: a native `<select size>`, the list panes in Windows dialogs and m
 - [x] The active option's ring goes when focus leaves. `ListBoxTests.ListBox_ShouldDropTheActiveOptionsRing_WhenFocusLeaves`
 - [x] Clicking the label focuses the list. `ListBoxTests.ListBox_ShouldTakeFocus_WhenItsLabelIsClicked`
 - [x] A disabled list is out of the tab order. `TbListBoxBase.razor`
+- [x] A list with no options shows its message in place of them, and the message describes the list instead of being an option, so screen readers don't hear a disabled option and a test counting options gets none. `TbListBoxTests.Render_ShouldDescribeTheListByAMessageThatIsntAnOption_WhenItHasNoOptions`
 
 ## Telemetry
 

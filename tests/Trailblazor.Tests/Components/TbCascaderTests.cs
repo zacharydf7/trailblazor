@@ -127,7 +127,9 @@ public class TbCascaderTests : BunitContext
         cut.Find("input").Input("Lisbon");
 
         var status = cut.Find("[data-part=status]");
-        Assert.Equal(("No matches", "true"), (status.TextContent.Trim(), status.GetAttribute("aria-disabled")));
+        Assert.Equal(("No matches", "true"), (status.TextContent.Trim(), status.GetAttribute("aria-hidden")));
+        Assert.Equal(status.Id, cut.Find("[data-part=results]").GetAttribute("aria-describedby"));
+        Assert.Empty(cut.FindAll("[data-part=results] [role=option]"));
     }
 
     [Fact]

@@ -3806,9 +3806,9 @@ internal static class Choices
     public const string CheckedNames = "group => [...group.querySelectorAll("
         + "'[data-part=options] label:has(input:checked) > [data-part=label]')].map(" + NameOf + ")";
 
-    // Leaves out the message an empty list shows, and a native select's placeholder and the option that keeps a value
-    // no option has.
-    public const string OptionNames = "list => [...list.querySelectorAll('[role=option]:not([data-part=status]), "
+    // Leaves out a native select's placeholder, its empty list's message and the option that keeps a value no option
+    // has.
+    public const string OptionNames = "list => [...list.querySelectorAll('[role=option], "
         + "option:not([value=\"\"]):not([data-unmatched]):not([data-part=status])')].map(" + NameOf + ")";
 
     // An interactive field or option is turned off the ARIA way, and a static one natively.

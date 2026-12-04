@@ -72,7 +72,6 @@ public class AxeTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.EvaluateAsync("palette => document.documentElement.dataset.tbPalette = palette", palette);
         await SetThemeAsync(page, theme);
 
-        await MeasureStatusesAsync(page);
         AssertNoViolations(await page.RunAxe(WcagAA));
         if (OpeningsOf(ExampleCatalog.Find(example)!).FirstOrDefault() is { } opening)
         {
@@ -144,10 +143,6 @@ public class AxeTests(BrowserFixture fixture) : BrowserTest(fixture)
     // target opens, if it has an opener, and each popup listed here.
     internal sealed record Opening(TestTarget Shown, Func<IPage, Task> OpenAsync, bool ByHover = false);
 
-    // Axe skips contrast on anything aria-disabled, and a list's status messages are information, so they're measured.
-    private static Task MeasureStatusesAsync(IPage page) => page.EvaluateAsync(
-        "() => document.querySelectorAll('[data-part=status]').forEach(status => status.removeAttribute('aria-disabled'))");
-
     public static TheoryData<string, string> SelectsInBothThemes => new(
         from name in new[]
         {
@@ -174,7 +169,6 @@ public class AxeTests(BrowserFixture fixture) : BrowserTest(fixture)
             await Expect(page.GetByRole(AriaRole.Option, new() { Name = "Katherine" })).ToBeVisibleAsync();
         }
 
-        await MeasureStatusesAsync(page);
         AssertNoViolations(await page.RunAxe(WcagAA));
     }
 
@@ -222,8 +216,6 @@ public class AxeTests(BrowserFixture fixture) : BrowserTest(fixture)
             await field.ClearAsync();
             await field.PressSequentiallyAsync(typed);
             await Expect(opened.GetByRole(AriaRole.Listbox, new() { Name = name }).GetByText(shown)).ToBeVisibleAsync();
-
-            await MeasureStatusesAsync(opened);
         }));
     }
 

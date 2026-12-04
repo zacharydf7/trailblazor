@@ -12,11 +12,13 @@
             @if (Searching)
             {
                 <div id="@ResultsId" role="listbox" aria-labelledby="@(ShownLabel is null ? null : LabelId)"
-                     data-part="results" class="tb-cascader__list">
+                     aria-describedby="@(_results.Count == 0 ? $"{ResultsId}-status" : null)" data-part="results"
+                     class="tb-cascader__list">
                     @if (_results.Count == 0)
                     {
-                        @* A listbox must hold options, so the message is one that can't be chosen. *@
-                        <div role="option" aria-disabled="true" aria-selected="false" data-part="status"
+                        @* A listbox holds only options, so the message isn't one: the listbox is described by it
+                           instead. *@
+                        <div id="@ResultsId-status" aria-hidden="true" data-part="status"
                              class="tb-cascader__status">
                             @(Labels.NoResults ?? Localizer[TbStrings.CascaderNoResults])
                         </div>

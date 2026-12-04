@@ -101,7 +101,9 @@ public class TbCommandPaletteTests : BunitContext
         cut.Find("[role=combobox]").Input("tabz");
 
         var status = cut.Find("[data-part=status]");
-        Assert.Equal(("No matching commands", "true"), (Text(status), status.GetAttribute("aria-disabled")));
+        Assert.Equal(("No matching commands", "true"), (Text(status), status.GetAttribute("aria-hidden")));
+        Assert.Equal(status.Id, cut.Find("[role=listbox]").GetAttribute("aria-describedby"));
+        Assert.Empty(cut.FindAll("[role=option]"));
         Assert.Equal(["Results: 2", "No matching commands"], cut.FindAll("[role=status] p")
             .Concat(announcer.FindAll("[role=status] p")).Select(Text));
     }

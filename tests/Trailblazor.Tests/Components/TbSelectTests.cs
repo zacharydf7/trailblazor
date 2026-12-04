@@ -171,7 +171,7 @@ public class TbSelectTests : BunitContext
     [Theory]
     [InlineData(null, "Nothing to choose from")]
     [InlineData("You haven't saved a route yet", "You haven't saved a route yet")]
-    public void Render_ShouldSayTheListIsEmptyInAMessageThatCantBeChosen_WhenItHasNoOptions(string? empty,
+    public void Render_ShouldDescribeTheListByAMessageThatIsntAnOption_WhenItHasNoOptions(string? empty,
         string expected)
     {
         var cut = Render<TbSelect<string>>(parameters => parameters.Add(select => select.Label, "Route")
@@ -179,8 +179,9 @@ public class TbSelectTests : BunitContext
 
         var status = cut.Find("[role=listbox] [data-part=status]");
         Assert.Equal(expected, status.TextContent.Trim());
-        Assert.Equal("option", status.GetAttribute("role"));
-        Assert.Equal("true", status.GetAttribute("aria-disabled"));
+        Assert.Equal((null, "true"), (status.GetAttribute("role"), status.GetAttribute("aria-hidden")));
+        Assert.Equal(status.Id, cut.Find("[role=listbox]").GetAttribute("aria-describedby"));
+        Assert.Empty(cut.FindAll("[role=option]"));
     }
 
     [Fact]

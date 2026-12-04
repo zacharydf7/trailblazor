@@ -346,6 +346,19 @@ public class TbTagInputSuggestionsTests : BunitContext
     }
 
     [Fact]
+    public async Task Render_ShouldDescribeTheListByTheMessageInsteadOfAnOption_WhenNothingMatches()
+    {
+        var cut = RenderItems();
+
+        await cut.Tb().TagInput("Features").SearchAsync("zzz");
+
+        var message = cut.Find("[role=listbox] > [data-part=status]");
+        Assert.Equal((null, "true"), (message.GetAttribute("role"), message.GetAttribute("aria-hidden")));
+        Assert.Equal(message.Id, cut.Find("[role=listbox]").GetAttribute("aria-describedby"));
+        Assert.Empty(cut.FindAll("[role=listbox] [role=option]"));
+    }
+
+    [Fact]
     public async Task Labels_ShouldReplaceTheListsWords_WhenGiven()
     {
         var cut = RenderItems(parameters => parameters.Add(field => field.Labels,

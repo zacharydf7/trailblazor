@@ -38,6 +38,7 @@ Familiar apps: the country, region and city pickers on shipping forms, Ant Desig
 - [x] In forced colors, each open option on the path takes the system's highlight colors, the active option keeps its outline, also when it is the open one, and the popup keeps its border. `CascaderTests.OpenOption_ShouldTakeTheHighlight_WhenColorsAreForced`
 - [x] With reduced motion, nothing on it moves: its transitions and animations take no time, apart from an animation that only fades. `ReducedMotionTests.Example_ShouldHaveNoMotion_WhenMotionIsReduced`, `AccessibilityStatusTests.Stylesheet_ShouldOverrideEveryOtherDuration_WhenMotionIsReduced`
 - [x] The popup fades in, and in Chrome and Edge fades out, inert and hidden from screen readers, once closed; with reduced motion it opens and closes at once. `trailblazor.css`
+- [x] When no path matches, the message describes the results list instead of being an option, so screen readers don't hear a disabled option and a test counting options gets none. `TbCascaderTests.Typing_ShouldSayNothingMatches_WhenNoPathHasTheText`
 
 ## Telemetry
 

@@ -29,6 +29,7 @@
     private RenderFragment Listbox(bool popup) =>
         @<div @ref="_listbox" id="@ListboxId" popover="@(popup ? "manual" : null)" role="listbox" data-part="listbox"
               aria-labelledby="@(ShownLabel is null ? null : LabelId)" aria-busy="@(Runner.Searching ? "true" : null)"
+              aria-describedby="@(Runner.Results.Count == 0 ? $"{ListboxId}-status" : null)"
               data-results-for="@Runner.ResultsFor" data-handled="@_handled" data-open-commits="@_openCommits"
               data-columns="@(ShowsColumns ? "" : null)"
               class="tb-select__listbox tb-autocomplete__listbox">
@@ -42,11 +43,10 @@
                     }
                 </div>
             }
-            @* A listbox must hold options, so a message that stands in for them is one that can't be chosen. *@
+            @* A listbox holds only options, so the message isn't one: the listbox is described by it instead. *@
             @if (Runner.Results.Count == 0)
             {
-                <div role="option" aria-disabled="true" aria-selected="false" data-part="status"
-                     class="tb-autocomplete__status">
+                <div id="@ListboxId-status" aria-hidden="true" data-part="status" class="tb-autocomplete__status">
                     @(Runner.Searching ? Labels.Searching ?? Localizer[TbStrings.AutocompleteSearching]
                         : Runner.Failed ? SearchFailedLabel
                         : Runner.Searched ? Labels.NoResults ?? Localizer[TbStrings.AutocompleteNoResults]

@@ -58,6 +58,7 @@ Familiar apps: the topics field of a GitHub repository, the recipient field of a
 - [x] While a search runs the list is `aria-busy` and says "Searching…", one still running after half a second reads it out, and the number of suggestions is read when it changes. Text shorter than `MinCharacters` asks for more without searching, and `Labels` replaces the list's words. `TbTagInputSuggestionsTests.Search_ShouldSaySearchingOnce_WhenItTakesLongerThanHalfASecond`, `TbTagInputSuggestionsTests.Search_ShouldAskForMoreTypingWithoutSearching_WhenTheTextIsShorterThanMinCharacters`, `TbTagInputSuggestionsTests.Labels_ShouldReplaceTheListsWords_WhenGiven`
 - [x] A failed search shows and reads its message and raises `OnSearchFailed`, and typing again searches again. `TbTagInputSuggestionsTests.Search_ShouldShowAndSayItFailedAndRaiseOnSearchFailed_WhenTheSearchThrows`
 - [x] Both testing kits search, read the suggestions and choose one, and a suggestion the list doesn't show throws with the names it does. `TagInputTests.TagInput_ShouldChooseSuggestionsWithoutTheAddedTags_WhenTheTestingHelperSearches`, `TbTagInputSuggestionsTests.ChooseAsync_ShouldThrowListingTheSuggestions_WhenNoneHasTheName`
+- [x] The message shown in place of suggestions describes the list instead of being an option, so screen readers don't hear a disabled option and a test counting options gets none. `TbTagInputSuggestionsTests.Render_ShouldDescribeTheListByTheMessageInsteadOfAnOption_WhenNothingMatches`
 
 ## Telemetry
 

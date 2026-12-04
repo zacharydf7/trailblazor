@@ -72,6 +72,7 @@ Familiar apps: a browser's address bar, the search boxes in Google and GitHub
 - [x] In forced colors, the active option keeps its outline. `AutocompleteTests.ActiveOption_ShouldKeepItsOutline_WhenColorsAreForced`
 - [x] A search still running after half a second says "Searching…" once, politely; a faster one stays quiet. `TbAutocompleteTests.Search_ShouldSaySearchingOnce_WhenItTakesLongerThanHalfASecond`, `TbAutocompleteTests.Search_ShouldStayQuietAboutSearching_WhenItFinishesWithinHalfASecond`
 - [x] The list fades in, and in Chrome and Edge fades out, inert and hidden from screen readers, once closed; with reduced motion it opens and closes at once. `trailblazor.css`
+- [x] The message shown in place of suggestions, such as "Type to search" or "No matches", describes the list instead of being an option, so screen readers don't hear a disabled option and a test counting options gets none. `TbAutocompleteTests.Render_ShouldDescribeTheListByTheMessageInsteadOfAnOption_WhenOnlyAMessageShows`
 
 ## Testing helpers
 

@@ -12742,6 +12742,8 @@ public static class ExampleCatalog
             [
                 "A `combobox` that opens a `listbox` of `option`s. In a single select the chosen option shows a check, "
                     + "not only bolder text.",
+                "An empty list's message isn't an `option`: it's `aria-hidden` and describes the `listbox` through "
+                    + "`aria-describedby`, so the list isn't read as one dimmed option.",
                 "The clear button sends focus back to the field.",
                 "\"Select all\" is an option the arrows reach like any other.",
                 "At `MaxSelected`, the options not chosen are marked `aria-disabled`, so the arrows and typing skip "
@@ -12837,7 +12839,8 @@ public static class ExampleCatalog
                     + "`Search`, which uses `status`."),
                 new("status", "The message the list shows when it has no options. With `Search`, it shows in their "
                     + "place while a search runs with no earlier results to show, after one fails or finds nothing, "
-                    + "or before enough is typed."),
+                    + "or before enough is typed. Once the page is interactive, it describes the list instead of being "
+                    + "one of its options; before that, the native list shows it as a disabled option."),
                 new("add", "The option that adds the typed text as a new value, with `NewItem`."),
             ],
             Anatomy = """
@@ -13321,6 +13324,8 @@ public static class ExampleCatalog
             [
                 "The input has `aria-autocomplete=\"list\"` and controls a `listbox` of `option`s. Up and Down move "
                     + "through the list, not the caret.",
+                "An empty list's message isn't an `option`: it's `aria-hidden` and describes the `listbox` through "
+                    + "`aria-describedby`, so the list isn't read as one dimmed option.",
                 "A suggestion `ItemDisabled` marks has `aria-disabled`, so screen readers say it's unavailable.",
                 "`Header` and `Footer` sit in the popup outside the `listbox`, so the count and places screen readers "
                     + "give count only the suggestions. Their controls are in the tab order while the list is open.",
@@ -13352,7 +13357,7 @@ public static class ExampleCatalog
                 new("column-title", "One column's title."),
                 new("cell", "One column of a suggestion."),
                 new("status", "The message shown while suggestions load, when none match, when a search fails, or "
-                    + "before someone has typed enough. It's an option that can't be chosen."),
+                    + "before someone has typed enough. It describes the list instead of being one of its options."),
             ],
             Scenario = new("search", "it searches by region and reads the suggestions, chooses a trailhead by name, "
                 + "checks what the app has, and clears the field."),
@@ -13455,6 +13460,8 @@ public static class ExampleCatalog
             [
                 "Focus stays in the input, and `aria-activedescendant` names the active choice in whichever list "
                     + "it's in.",
+                "An empty list's message isn't an `option`: it's `aria-hidden` and describes the `listbox` through "
+                    + "`aria-describedby`, so the list isn't read as one dimmed option.",
                 "In a right-to-left page, Left opens the next list and Right goes back, following the layout.",
                 "The popup fades in, and in Chrome and Edge fades out too; reduced motion makes both immediate.",
             ],
@@ -13482,7 +13489,8 @@ public static class ExampleCatalog
                 new("results", "The list of paths that match what was typed."),
                 new("option", "One choice, with `data-more` when it has more under it and `data-open` when its list "
                     + "is open; or one matching path."),
-                new("status", "The message shown when no path matches. It's an option that can't be chosen."),
+                new("status", "The message shown when no path matches. "
+                    + "It describes the list instead of being one of its options."),
             ],
             Scenario = new("basic", "it chooses a parking lot by its path, then another by searching, and checks what "
                 + "the field shows and the value the app has."),
@@ -13597,6 +13605,8 @@ public static class ExampleCatalog
                 "With `Items` or `Search`, the input has `aria-autocomplete=\"list\"` and `aria-expanded`, and "
                     + "controls a `listbox` of `option`s, as an autocomplete's does. While a search runs the list is "
                     + "`aria-busy`.",
+                "An empty list's message isn't an `option`: it's `aria-hidden` and describes the `listbox` through "
+                    + "`aria-describedby`, so the list isn't read as one dimmed option.",
                 "A long tag ends in an ellipsis, and the box grows a row at a time as tags fill it.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
@@ -13626,7 +13636,7 @@ public static class ExampleCatalog
                 new("listbox", "The list of suggestions, with `Items` or `Search`."),
                 new("option", "One suggestion."),
                 new("status", "The message shown while a search runs, when nothing matches, when a search fails, or "
-                    + "before someone has typed enough. It's an option that can't be chosen."),
+                    + "before someone has typed enough. It describes the list instead of being one of its options."),
                 new("helper", "The help text under the field."),
                 new("error", "The validation message, or why a typed tag was refused."),
             ],
@@ -15141,7 +15151,8 @@ public static class ExampleCatalog
             ],
             Announcements =
             [
-                "On focus, its label, then its helper text or error.",
+                "On focus, its label, then its helper text or error, and with no options, its message, such as "
+                    + "\"Nothing to choose from\".",
                 "Focus stays on the list box, which points to the active option with `aria-activedescendant`, so a "
                     + "screen reader reads each option as it becomes active.",
                 "A `ReadOnly` list box is heard as read only.",
@@ -15155,6 +15166,8 @@ public static class ExampleCatalog
             ],
             Accessibility =
             [
+                "An empty list's message isn't an `option`: it's `aria-hidden` and describes the `listbox` through "
+                    + "`aria-describedby`, so the list isn't read as one dimmed option.",
                 "It is one tab stop.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
@@ -15183,7 +15196,9 @@ public static class ExampleCatalog
                 new("group", "A group of options."),
                 new("group-label", "A group's heading."),
                 new("option", "One option."),
-                new("status", "The message the list shows when it has no options."),
+                new("status", "The message the list shows when it has no options. Once the page is interactive, it "
+                    + "describes the list instead of being one of its options; before that, the native list shows it "
+                    + "as a disabled option."),
                 new("filter", "The filter box above the options, in a `Filterable` list box."),
                 new("no-results", "The message shown when the filter matches nothing."),
             ],
@@ -16680,6 +16695,8 @@ public static class ExampleCatalog
             Accessibility =
             [
                 "Focus stays in the search box while the arrow keys move the active command, so typing never stops.",
+                "An empty list's message isn't an `option`: it's `aria-hidden` and describes the `listbox` through "
+                    + "`aria-describedby`, so the list isn't read as one dimmed option.",
                 "The matched letters are bold, so they show without relying on color.",
                 "Moving the pointer onto a command makes it the active one, as the arrow keys would.",
             ],
@@ -16707,7 +16724,8 @@ public static class ExampleCatalog
                 new("label", "A command's name, with the matched letters in `mark`s."),
                 new("description", "The line under a command's name."),
                 new("shortcut", "The keys shown beside a command."),
-                new("status", "The message shown when nothing matches."),
+                new("status", "The message shown when nothing matches. "
+                    + "It describes the list instead of being one of its options."),
             ],
             Scenario = new("commands", "it opens the palette as its shortcut does, finds a command by one of its "
                 + "keywords, runs it, and checks what the app ran."),

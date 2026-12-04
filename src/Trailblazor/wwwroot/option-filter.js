@@ -16,8 +16,9 @@ export const localeOf = listbox => {
 };
 
 // Hides the options the query leaves out and the groups left empty, and shows the status's no-results text when
-// none is left. ruleFor(option) returns true to hide an option or false to show it whatever the text, or null to let
-// the text decide; moreLeft() says whether options not drawn yet still match, as in a virtualized list.
+// none is left, unless the listbox holds its own `data-part="status"` message, such as an empty list's.
+// ruleFor(option) returns true to hide an option or false to show it whatever the text, or null to let the text
+// decide; moreLeft() says whether options not drawn yet still match, as in a virtualized list.
 export function filterOptions(listbox, query, status, ruleFor = option => null, moreLeft = () => false) {
     const locale = localeOf(listbox);
     const folded = fold(query, locale);
@@ -35,7 +36,7 @@ export function filterOptions(listbox, query, status, ruleFor = option => null, 
         }
     }
 
-    const text = folded && !listbox.querySelector('[role="option"]:not([hidden])') && !moreLeft()
+    const text = folded && !listbox.querySelector('[role="option"]:not([hidden]), [data-part="status"]') && !moreLeft()
         ? status?.dataset.text : '';
     if (status && status.textContent !== text) {
         status.textContent = text;

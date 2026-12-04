@@ -49,16 +49,15 @@
               aria-multiselectable="@(Multiple ? "true" : null)" aria-disabled="@(Disabled ? "true" : null)"
               aria-readonly="@(ReadOnly ? "true" : null)" aria-required="@AriaRequired"
               aria-invalid="@(ShowsInvalid ? "true" : null)"
-              aria-describedby="@InputDescribedBy" data-tb-telemetry="@TimedName" style="--_tb-listbox-rows: @Rows"
+              aria-describedby="@ClassNames.Joined([InputDescribedBy, _options.Count == 0 ? EmptyId : null], " ")"
+              data-tb-telemetry="@TimedName" style="--_tb-listbox-rows: @Rows"
               class="@ClassNames.Join("tb-field__input", "tb-listbox", ClassNames.Modifier("tb-listbox", Size),
                          Classes?.Input)">
             <CascadingValue Value="this">@ChildContent</CascadingValue>
             @if (_options.Count == 0)
             {
-                @* A listbox holds only options, so the message is one that can't be chosen, in muted text rather
-                   than disabled. *@
-                <div role="option" aria-disabled="true" aria-selected="false" data-part="status"
-                     class="tb-select__status">
+                @* A listbox holds only options, so the message isn't one: the listbox is described by it instead. *@
+                <div id="@EmptyId" aria-hidden="true" data-part="status" class="tb-select__status">
                     @EmptyText
                 </div>
             }

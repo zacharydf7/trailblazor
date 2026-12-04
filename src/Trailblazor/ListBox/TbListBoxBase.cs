@@ -47,6 +47,8 @@ public abstract partial class TbListBoxBase<[DynamicallyAccessedMembers(Dynamica
 
     private string EmptyText => Labels.Empty ?? Localizer[TbStrings.ListBoxEmpty];
 
+    private string EmptyId => $"{InputId}-empty";
+
     private string FilterText => Labels.Filter ?? Localizer[TbStrings.SelectFilter];
 
     private string NoResultsText => Labels.NoResults ?? Localizer[TbStrings.SelectNoResults];

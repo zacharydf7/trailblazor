@@ -54,11 +54,12 @@
         @Input
         @* data-query says which search the results are for, so a test knows they have caught up with its typing. *@
         <div id="@ListboxId" role="listbox" aria-label="@LabelText" data-part="listbox"
-             data-query="@_query" class="tb-command-palette__listbox">
-            @* A listbox must hold options, so the message that stands in for them is one that can't be chosen. *@
+             aria-describedby="@(_results.Count == 0 ? $"{ListboxId}-status" : null)" data-query="@_query"
+             class="tb-command-palette__listbox">
+            @* A listbox holds only options, so the message isn't one: the listbox is described by it instead. *@
             @if (_results.Count == 0)
             {
-                <div role="option" aria-disabled="true" aria-selected="false" data-part="status"
+                <div id="@ListboxId-status" aria-hidden="true" data-part="status"
                      class="tb-command-palette__status">@NoResultsText</div>
             }
             @{

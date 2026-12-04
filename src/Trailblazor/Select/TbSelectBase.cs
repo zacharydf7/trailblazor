@@ -191,6 +191,9 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
     // typed, or without a search when typed text matches nothing and can't be added.
     private protected virtual string? SearchStatus => null;
 
+    private string? ListStatus =>
+        SearchStatus ?? (!Searches && _options.Count == 0 && AddText is null ? EmptyText : null);
+
     // The typed text the list offers to add as a new value, or null.
     private protected virtual string? AddText => null;
 

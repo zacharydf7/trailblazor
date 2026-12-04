@@ -1504,7 +1504,7 @@ public sealed class TbSelectDriver : TbFieldDriver
         var control = _find();
         return control.TagName == "SELECT"
             ? control.QuerySelectorAll("option:not([value='']):not([data-unmatched]):not([data-part=status])")
-            : _findAll($"[id='{control.GetAttribute("aria-controls")}'] [role=option]:not([data-part=status])");
+            : _findAll($"[id='{control.GetAttribute("aria-controls")}'] [role=option]");
     }
 }
 
@@ -1630,7 +1630,7 @@ public sealed class TbListBoxDriver : TbFieldDriver
     }
 
     private static IEnumerable<IElement> OptionElements(IElement list) =>
-        list.QuerySelectorAll("[role=option]:not([data-part=status]), option:not([data-part=status])");
+        list.QuerySelectorAll("[role=option], option:not([data-part=status])");
 }
 
 /// <summary>A <c>TbTransferList</c>, found by its label.</summary>

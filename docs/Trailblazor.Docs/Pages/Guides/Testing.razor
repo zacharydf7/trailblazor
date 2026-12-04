@@ -2309,7 +2309,9 @@
         <TbText>
             Every component marks the parts that have no role of their own with a stable <code>data-part</code>
             attribute, such as a field's <code>[data-part=helper]</code> text or <code>[data-part=error]</code>
-            message. Each component's page lists its parts.
+            message. Each component's page lists its parts. An empty list's message, such as "No matches", is one: it
+            isn't an option, so read it from <code>[data-part=status]</code> rather than
+            <code>GetByRole(AriaRole.Option)</code>.
         </TbText>
         <TbText>
             Announcements go into <code>TbRoot</code>'s <code>[data-part=announcer]</code>, or a modal dialog's own, as

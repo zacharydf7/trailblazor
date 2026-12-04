@@ -110,6 +110,7 @@
               aria-labelledby="@(ShownLabel is null ? null : LabelId)" aria-multiselectable="@(Multiple ? "true" : null)"
               data-count="@_shown?.Count" data-chosen="@ChosenIndex" data-search="@(Searches ? "" : null)"
               data-results-for="@ResultsFor" aria-busy="@(Busy ? "true" : null)"
+              aria-describedby="@(ListStatus is null ? null : $"{ListboxId}-status")"
               data-culture="@System.Globalization.CultureInfo.CurrentCulture.Name" data-part="listbox"
               class="tb-select__listbox">
             @if (ShowSelectAll)
@@ -176,12 +177,10 @@
                     }
                 }
             }
-            @if ((SearchStatus ?? (!Searches && _options.Count == 0 && AddText is null ? EmptyText : null)) is { } said)
+            @if (ListStatus is { } said)
             {
-                @* A listbox holds only options, so the message is one that can't be chosen, in muted text rather
-                   than disabled. *@
-                <div role="option" aria-disabled="true" aria-selected="false" data-part="status"
-                     class="tb-select__status">
+                @* A listbox holds only options, so the message isn't one: the listbox is described by it instead. *@
+                <div id="@ListboxId-status" aria-hidden="true" data-part="status" class="tb-select__status">
                     @said
                 </div>
             }

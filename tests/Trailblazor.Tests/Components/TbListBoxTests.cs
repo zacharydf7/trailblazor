@@ -136,7 +136,7 @@ public class TbListBoxTests : BunitContext
     [Theory]
     [InlineData(null, "Nothing to choose from")]
     [InlineData("You haven't saved a trip yet", "You haven't saved a trip yet")]
-    public void Render_ShouldSayTheListIsEmptyInAMessageThatCantBeChosen_WhenItHasNoOptions(string? empty,
+    public void Render_ShouldDescribeTheListByAMessageThatIsntAnOption_WhenItHasNoOptions(string? empty,
         string expected)
     {
         var cut = Render<TbListBox<string>>(parameters => parameters.Add(listbox => listbox.Label, "Trips")
@@ -144,8 +144,9 @@ public class TbListBoxTests : BunitContext
 
         var status = cut.Find("[role=listbox] [data-part=status]");
         Assert.Equal(expected, status.TextContent.Trim());
-        Assert.Equal("option", status.GetAttribute("role"));
-        Assert.Equal("true", status.GetAttribute("aria-disabled"));
+        Assert.Equal((null, "true"), (status.GetAttribute("role"), status.GetAttribute("aria-hidden")));
+        Assert.Contains(status.Id, cut.Find("[role=listbox]").GetAttribute("aria-describedby")!.Split(' '));
+        Assert.Empty(cut.FindAll("[role=option]"));
         Assert.Empty(cut.Tb().ListBox("Trips").Options);
     }
 

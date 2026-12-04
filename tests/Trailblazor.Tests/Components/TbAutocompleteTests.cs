@@ -99,12 +99,13 @@ public class TbAutocompleteTests : BunitContext
         cut.Find("input").Input("ridge");
 
         var option = cut.Find("[role=option]");
+        var marked = option.GetAttribute("aria-disabled");
         var described = cut.Tb().Autocomplete("Trail").Suggestion("Eagle Ridge");
         option.Click();
         cut.Find("input").Input("Eagle Ridge");
         cut.Find("input").Change("Eagle Ridge");
 
-        Assert.Equal("true", option.GetAttribute("aria-disabled"));
+        Assert.Equal("true", marked);
         Assert.True(described.Disabled);
         Assert.Null(chosen);
         Assert.Equal("", cut.Find("input").GetAttribute("value"));
@@ -609,15 +610,16 @@ public class TbAutocompleteTests : BunitContext
     }
 
     [Fact]
-    public void Render_ShouldKeepTheListValidWithAnOptionThatCannotBeChosen_WhenOnlyAMessageShows()
+    public void Render_ShouldDescribeTheListByTheMessageInsteadOfAnOption_WhenOnlyAMessageShows()
     {
         var cut = RenderTrails(minCharacters: 2);
 
         cut.Find("input").Input("p");
 
-        var message = Assert.Single(cut.FindAll("[role=listbox] > [role=option]"));
-        Assert.Equal("status", message.GetAttribute("data-part"));
-        Assert.Equal("true", message.GetAttribute("aria-disabled"));
+        var message = cut.Find("[role=listbox] > [data-part=status]");
+        Assert.Equal((null, "true"), (message.GetAttribute("role"), message.GetAttribute("aria-hidden")));
+        Assert.Equal(message.Id, cut.Find("[role=listbox]").GetAttribute("aria-describedby"));
+        Assert.Empty(cut.FindAll("[role=listbox] [role=option]"));
     }
 
     [Fact]
