@@ -59,6 +59,29 @@
                             versions.
                         </td>
                     </tr>
+                    <tr>
+                        <th scope="row">A click on a disabled or busy button, expected to do nothing</th>
+                        <td>
+                            In bUnit, <code>ClickAsync</code> throws for a disabled or busy button and says why. In
+                            Playwright, it throws for a disabled button and waits for a busy one. Typing into a
+                            read-only or disabled field, or opening a disabled or read-only select, throws too.
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A confirm found by the dialog role</th>
+                        <td>
+                            Confirm, ask and alert dialogs have the <code>alertdialog</code> role; prompts and your own
+                            dialogs have <code>dialog</code>. The helpers find both, as
+                            <a href="guides/migrating-tests#roles">Find parts by role</a> shows.
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A menu in a menu bar found as a button</th>
+                        <td>
+                            In a <code>TbMenubar</code>, each menu's trigger has the <code>menuitem</code> role, so a
+                            role query needs <code>AriaRole.Menuitem</code>. Outside a menu bar it's a button.
+                        </td>
+                    </tr>
                 </tbody>
             </table>
         </div>
@@ -76,7 +99,7 @@
             Find a dialog by its title with <code>page.Tb().Dialog(title)</code> in Playwright, or
             <code>root.Tb().Dialog(title)</code> in bUnit, rather than with a <code>[role=dialog]</code> selector. A
             Trailblazor dialog is a native <code>&lt;dialog&gt;</code> element, which has the dialog role without the
-            attribute, so the selector misses it and finds popover panels instead. A confirm or alert has the
+            attribute, so the selector misses it and finds popover panels instead. A confirm, ask or alert has the
             <code>alertdialog</code> role, so a role query needs <code>AriaRole.Alertdialog</code> for those; the
             helpers find both. The same goes for other native elements, such as a <code>&lt;button&gt;</code>: find
             them by role.

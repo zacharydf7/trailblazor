@@ -76,7 +76,7 @@ public static class GuideCatalog
             "Test pages built with Trailblazor in bUnit and Playwright, and find components the way users do."),
         new("guides/migrating-tests", "Migrating tests",
             "Move tests over from another component library: what replaces its providers, mocks, state reads and "
-                + "class selectors."),
+                + "class selectors, and the helpers that throw where a click did nothing."),
         new("guides/plain-and-helpers", "Plain bUnit and Playwright, and the helpers",
             "Common testing tasks in plain bUnit and Playwright beside the helpers, and what the helpers add."),
         new("guides/wrapping", "Wrapping components",
@@ -87,7 +87,8 @@ public static class GuideCatalog
         },
         new("guides/coming-from-another-library", "Coming from another library",
             "Move pages over from another Blazor component library: the components, services, parameters, values, "
-                + "theme settings and icon names that differ, and the build warnings that catch habits carried over."),
+                + "theme settings and icon names that differ, the behaviors that change, and the build warnings that "
+                + "catch habits carried over."),
         new("guides/troubleshooting", "Troubleshooting",
             "Find what's wrong from what you see: missing styles, dialogs that never show, build errors and values "
                 + "that snap back."),

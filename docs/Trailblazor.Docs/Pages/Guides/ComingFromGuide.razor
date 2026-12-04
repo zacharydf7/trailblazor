@@ -8,6 +8,7 @@
         <TbTableOfContentsItem TargetId="components" Text="Components by another name" />
         <TbTableOfContentsItem TargetId="names" Text="Names that differ" />
         <TbTableOfContentsItem TargetId="values" Text="Values that differ" />
+        <TbTableOfContentsItem TargetId="behaviors" Text="Behaviors that differ" />
         <TbTableOfContentsItem TargetId="theme" Text="Theme settings" />
         <TbTableOfContentsItem TargetId="icons" Text="Icon names" />
         <TbTableOfContentsItem TargetId="habits" Text="Habits the analyzers catch" />
@@ -17,8 +18,8 @@
         <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Coming from another library</TbText>
         <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
             Moving pages over from another Blazor component library? Most names carry over. This guide maps the
-            components, services, parameters, values, theme settings and icon names that don't, and lists the build
-            warnings that catch habits carried over.
+            components, services, parameters, values, theme settings and icon names that don't, the behaviors that
+            change, and the build warnings that catch habits carried over.
         </TbText>
     </Header>
     <ChildContent>
@@ -1010,7 +1011,7 @@
                 <tbody>
                     <tr>
                         <th scope="row">Extra small or small</th>
-                        <td><code>DialogSize.Small</code>, 24rem</td>
+                        <td><code>DialogSize.Small</code>, 24rem, the default for confirm, ask, alert and prompt</td>
                     </tr>
                     <tr>
                         <th scope="row">Medium</th>
@@ -1075,6 +1076,109 @@
                     <tr>
                         <th scope="row">An extra small or extra large size</th>
                         <td><code>Size.Small</code> or <code>Size.Large</code>; controls come in three sizes</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <DocsHeading Id="behaviors" Text="Behaviors that differ" Class="docs-section" />
+        <TbText>
+            Some code compiles unchanged after a move but doesn't behave as it did with the other library.
+        </TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="Behaviors that differ">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Often expected elsewhere</th>
+                        <th scope="col">In Trailblazor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">Waiting for a dialog to close</th>
+                        <td>
+                            <code>ShowAsync</code> returns when the dialog closes, with its result.
+                            <code>Show</code> returns a <code>DialogReference</code> at once; await its
+                            <code>Result</code> for the close.
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Escape closing a dialog</th>
+                        <td>
+                            Escape closes every dialog by default. Turn it off for all of them with
+                            <code>options.Dialogs.DismissOnEscape = false</code> in <code>AddTrailblazor</code>, or for
+                            one with <code>DialogOptions.DismissOnEscape</code>.
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A dialog result's canceled flag</th>
+                        <td>
+                            <code>DialogResult&lt;TResult&gt;.Confirmed</code> is false for a cancel, and
+                            <code>Value</code> is then the default. For a dialog with no result, <code>ShowAsync</code>
+                            returns a <code>bool</code> that's true only when the dialog is confirmed.
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">How long a toast shows</th>
+                        <td>
+                            Five seconds by default, set by <code>options.Toasts.Duration</code>. An error toast
+                            (<code>Tone.Danger</code>) or one with an action stays until it's dismissed, unless it has a
+                            <code>Duration</code> of its own. A warning that should stay needs <code>StayOpen</code>.
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A required field's message</th>
+                        <td>
+                            "{Label} is required.", translated, or "The field is required." when the field has no
+                            label. <code>RequiredMessage</code>, or a <code>[Required]</code> on the bound property with a
+                            message of its own, takes its place.
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">When a change callback runs</th>
+                        <td>
+                            <code>ValueChanged</code> runs only when the value changes: not when the app sets
+                            <code>Value</code>, and not when the user picks the value already chosen. A text field's
+                            value changes when it loses focus, or on Enter in a single-line field, unless
+                            <code>UpdateOnInput</code> is set.
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A grid load that a newer one replaces</th>
+                        <td>
+                            The older <code>RefreshAsync</code> call completes without throwing, and the newer load's
+                            rows show.
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Changing a grid's <code>Items</code></th>
+                        <td>
+                            The grid sorts, filters and pages again when <code>Items</code> is a new collection. After
+                            changing the same collection or its items in place, call <code>RefreshAsync</code>.
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">File size and type limits</th>
+                        <td>
+                            <code>TbFileUpload</code> takes files up to 512,000 bytes (<code>MaxFileSize</code>) and
+                            refuses files that don't match <code>Accept</code>. With <code>RejectOtherTypes</code> set
+                            to false, <code>Accept</code> only filters the file picker.
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A typed number out of range</th>
+                        <td>
+                            An error by default; <code>ClampToRange</code> moves it to the nearer limit instead. The
+                            step buttons and arrow keys stop at the limits either way.
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Short typed dates</th>
+                        <td>
+                            A date picker reads dates in its <code>Format</code>, by default the culture's short date,
+                            with leading zeros and the century optional: in en-US, 1/1/26 is January 1, 2026. Other
+                            orders and separators show an error.
+                        </td>
                     </tr>
                 </tbody>
             </table>
