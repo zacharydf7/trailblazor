@@ -179,7 +179,7 @@ test("smallRegion_ShouldStillBeGrabbedInTheMiddle_WhenSelectedWithACoarsePointer
   await viewer.region("small").click();
   const middle = await viewer.center(viewer.region("small"));
 
-  // Each handle reaches only 12 pixels into the region, so its middle stays the region's own.
+  // Each handle reaches at most 12 pixels into the region, so its middle stays the region's own.
   const under = await page.evaluate(({ x, y }) =>
     document.elementFromPoint(x, y)!.closest("[data-region-id], .tb-pdf-handle")!.className, middle);
 

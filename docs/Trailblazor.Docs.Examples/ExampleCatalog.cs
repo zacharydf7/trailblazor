@@ -3798,8 +3798,10 @@ public static class ExampleCatalog
                 "The structure is checked in Chromium's accessibility tree only; Firefox's and Safari's aren't "
                     + "checked, and no pass with a screen reader, such as NVDA, JAWS or VoiceOver, is on record for "
                     + "it.",
-                "On a device whose main pointer is coarse, such as a phone or tablet, each handle is a 44 by 44 pixel "
-                    + "target. A pinch over the pages zooms the document, not the browser page; with `WheelZoom` off, "
+                "Each handle is a 24 by 24 pixel target with a mouse, and 44 by 44 on a device whose main pointer is "
+                    + "coarse, such as a phone or tablet. It reaches at most 12 pixels into the region, less on one under "
+                    + "48 pixels and not at all on one under 24, so any region can be dragged by its middle.",
+                "A pinch over the pages zooms the document, not the browser page; with `WheelZoom` off, "
                     + "the pinch is left to the browser, for users who rely on zooming the whole page.",
                 "The regions on a page follow the listbox pattern: one tab stop, arrow keys between them, and the "
                     + "selection in `aria-selected`.",

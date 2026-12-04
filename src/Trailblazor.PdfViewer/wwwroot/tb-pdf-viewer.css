@@ -455,60 +455,55 @@
     pointer-events: none;
   }
 
-  /* The target is 24 by 24 CSS pixels, which meets WCAG 2.5.8, and only its center is painted. */
+  /* 24 by 24 targets (WCAG 2.5.8) reach at most 12px in, leaving 24px of a region free, or all of a smaller one. */
   .tb-pdf-handle {
+    --tb-pdf-handle-size: 24px;
+    --tb-pdf-reach-x: clamp(0px, (var(--tb-pdf-selected-width, 48px) - 24px) / 2, 12px);
+    --tb-pdf-reach-y: clamp(0px, (var(--tb-pdf-selected-height, 48px) - 24px) / 2, 12px);
+    --tb-pdf-handle-x: calc(var(--tb-pdf-handle-size) / 2);
+    --tb-pdf-handle-y: calc(var(--tb-pdf-handle-size) / 2);
     position: absolute;
     box-sizing: border-box;
-    width: 24px;
-    height: 24px;
-    margin: -12px 0 0 -12px;
+    width: var(--tb-pdf-handle-size);
+    height: var(--tb-pdf-handle-size);
+    margin: calc(-1 * var(--tb-pdf-handle-y)) 0 0 calc(-1 * var(--tb-pdf-handle-x));
     pointer-events: auto;
+  }
+
+  .tb-pdf-handle[data-handle^="n"] {
+    --tb-pdf-handle-y: calc(var(--tb-pdf-handle-size) - var(--tb-pdf-reach-y));
+  }
+
+  .tb-pdf-handle[data-handle^="s"] {
+    --tb-pdf-handle-y: var(--tb-pdf-reach-y);
+  }
+
+  .tb-pdf-handle[data-handle$="w"] {
+    --tb-pdf-handle-x: calc(var(--tb-pdf-handle-size) - var(--tb-pdf-reach-x));
+  }
+
+  .tb-pdf-handle[data-handle$="e"] {
+    --tb-pdf-handle-x: var(--tb-pdf-reach-x);
   }
 
   .tb-pdf-handle::after {
     content: "";
     position: absolute;
-    inset: 7px;
+    left: calc(var(--tb-pdf-handle-x) - 5px);
+    top: calc(var(--tb-pdf-handle-y) - 5px);
+    box-sizing: border-box;
+    width: 10px;
+    height: 10px;
     border: 2px solid #1565c0;
     background: #fff;
+    /* Half of it lies inside the region, where a press moves the region rather than resizing it. */
+    pointer-events: none;
   }
 
-  /*
-    A fingertip needs a larger target: 44 by 44. It reaches 12px into the region, as the mouse's does, and the rest
-    outward, so a small region keeps room to be dragged. The painted square stays on the region's edge.
-  */
+  /* A fingertip needs a larger target: 44 by 44, which reaches into the region no further than a mouse's target. */
   @media (pointer: coarse) {
     .tb-pdf-handle {
-      --tb-pdf-handle-x: 22px;
-      --tb-pdf-handle-y: 22px;
-      width: 44px;
-      height: 44px;
-      margin: calc(-1 * var(--tb-pdf-handle-y)) 0 0 calc(-1 * var(--tb-pdf-handle-x));
-    }
-
-    .tb-pdf-handle[data-handle^="n"] {
-      --tb-pdf-handle-y: 32px;
-    }
-
-    .tb-pdf-handle[data-handle^="s"] {
-      --tb-pdf-handle-y: 12px;
-    }
-
-    .tb-pdf-handle[data-handle$="w"] {
-      --tb-pdf-handle-x: 32px;
-    }
-
-    .tb-pdf-handle[data-handle$="e"] {
-      --tb-pdf-handle-x: 12px;
-    }
-
-    .tb-pdf-handle::after {
-      inset: auto;
-      left: calc(var(--tb-pdf-handle-x) - 5px);
-      top: calc(var(--tb-pdf-handle-y) - 5px);
-      width: 10px;
-      height: 10px;
-      box-sizing: border-box;
+      --tb-pdf-handle-size: 44px;
     }
   }
 

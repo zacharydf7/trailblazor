@@ -469,15 +469,18 @@ public sealed class TbPdfViewerLocator
         }
     }
 
-    // A handle is centered on the region's corner, so dragging its center moves the corner to the point.
+    // A handle can sit off its corner, so the drag ends offset by the same amount to put the corner on the point.
     private async Task DragHandleAsync(string id, string handle, double x, double y)
     {
         var target = Host.Locator($"[data-handle-for={CssString(id)}][data-handle={CssString(handle)}]");
         var box = await target.BoundingBoxAsync()
             ?? throw new InvalidOperationException($"Region '{id}' has no {handle} handle shown.");
-        var from = (box.X + box.Width / 2, box.Y + box.Height / 2);
-        await WaitForPointerTargetAsync(target, from.Item1, from.Item2);
-        await DragAsync(from, (x, y));
+        var region = (await Region(id).BoundingBoxAsync())!;
+        var corner = (X: handle.Contains('w') ? region.X : region.X + region.Width,
+            Y: handle.Contains('n') ? region.Y : region.Y + region.Height);
+        var from = (X: box.X + box.Width / 2, Y: box.Y + box.Height / 2);
+        await WaitForPointerTargetAsync(target, from.X, from.Y);
+        await DragAsync(from, (x + from.X - corner.X, y + from.Y - corner.Y));
     }
 
     private async Task DragAsync((double X, double Y) from, (double X, double Y) to)

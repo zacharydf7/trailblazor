@@ -370,6 +370,42 @@ test.describe("moving and resizing", () => {
     expect(await events()).toMatchObject([{ origin: "user", gesture: "move", previous: { rect: start } }]);
   });
 
+  async function expectMovedByItsMiddle(page: import("@playwright/test").Page, width: number, height: number) {
+    const viewer = await openViewer(page, "letter", 1);
+    await viewer.addRegion({ id: "a", page: 1, rect: { x: 100, y: 100, width, height } });
+    await viewer.region("a").click();
+    await expect(viewer.handle("se")).toBeVisible();
+    const events = await viewer.recordUpdated();
+
+    const from = await viewer.center(viewer.region("a"));
+    await viewer.drag(from, { x: from.x + 40, y: from.y + 20 });
+
+    // Zoom is 1, so the region is as many CSS pixels wide as page units, narrower than a handle.
+    await expect(viewer.region("a")).toHaveAttribute("data-page-rect", `140,120,${width},${height}`);
+    expect((await events()).map(({ gesture }) => gesture)).toEqual(["move"]);
+  }
+
+  test("selectedRegion_ShouldMove_WhenDraggedFromTheMiddleOfA11By40Region", ({ page }) =>
+    expectMovedByItsMiddle(page, 11, 40));
+
+  test("selectedRegion_ShouldMove_WhenDraggedFromTheMiddleOfA11By11Region", ({ page }) =>
+    expectMovedByItsMiddle(page, 11, 11));
+
+  test("handle_ShouldStayATargetThatResizes_WhenItsRegionIsNarrowerThanAHandle", async ({ page }) => {
+    const viewer = await openViewer(page, "letter", 1);
+    await viewer.addRegion({ id: "a", page: 1, rect: { x: 100, y: 100, width: 11, height: 40 } });
+    await viewer.region("a").click();
+    const events = await viewer.recordUpdated();
+
+    const box = (await viewer.handle("e").boundingBox())!;
+    const from = await viewer.center(viewer.handle("e"));
+    await viewer.drag(from, { x: from.x + 30, y: from.y });
+
+    expect([box.width, box.height]).toEqual([24, 24]);
+    await expect(viewer.region("a")).toHaveAttribute("data-page-rect", "100,100,41,40");
+    expect((await events()).map(({ gesture }) => gesture)).toEqual(["resize"]);
+  });
+
   test("region_ShouldNotReportChange_WhenClickedWithoutMoving", async ({ page }) => {
     const viewer = await openViewer(page);
     await viewer.addRegion({ id: "a", page: 1, rect: start });

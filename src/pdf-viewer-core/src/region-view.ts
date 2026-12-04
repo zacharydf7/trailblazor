@@ -498,6 +498,10 @@ export class RegionView {
 
   #positionHandles(rect: Rect): void {
     const percent = pageRectToPercent(this.#geometry, rect);
+    // The stylesheet keeps the handles of a small region from covering its middle, at any zoom.
+    const display = pageRectToDisplay(this.#geometry, rect);
+    this.#handlesElement.style.setProperty("--tb-pdf-selected-width", `calc(var(--tb-pdf-unit) * ${display.width})`);
+    this.#handlesElement.style.setProperty("--tb-pdf-selected-height", `calc(var(--tb-pdf-unit) * ${display.height})`);
     handles.forEach((handle, index) => {
       const element = this.#handlesElement.children[index] as HTMLElement;
       const left = handle.includes("w") ? 0 : handle.includes("e") ? 1 : 0.5;

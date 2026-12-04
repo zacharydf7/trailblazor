@@ -284,6 +284,20 @@ public sealed class TbPdfViewerLocatorTests(TestHostFixture app) : IAsyncDisposa
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ResizeRegionAsync_ShouldGiveRegionTheRect_WhenTheRegionIsSmallerThanItsHandles(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync("letter", headless: false);
+        await _page.GetByTestId("add-region").ClickAsync();
+        await _viewer.ClickRegionAsync("code-1");
+        await _viewer.ResizeRegionAsync("code-1", new PageRect(100, 100, 12, 30));
+
+        await _viewer.ResizeRegionAsync("code-1", new PageRect(90, 95, 20, 16));
+
+        RectAssert.Near(new PageRect(90, 95, 20, 16), await _viewer.PageRectAsync("code-1"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ResizeRegionAsync_ShouldThrowAtOnce_WhenRegionIsNotSelected(string browser)
     {
         await StartAsync(browser);
