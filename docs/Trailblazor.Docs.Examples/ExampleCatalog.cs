@@ -10615,7 +10615,8 @@ public static class ExampleCatalog
                 new("value", "The value", "The value is canonical HTML: a `<p>` for each paragraph, headings, quotes "
                     + "and lists as their own elements, `<br>` for line breaks and a tag for each format, or `\"\"` "
                     + "when the editor is empty. Paste from Word or a web page, and only the formats and blocks the "
-                    + "editor allows survive. [Rich text](guides/rich-text) covers reading it in C#.",
+                    + "editor allows survive. [Rich text](guides/rich-text) covers reading it in C#, and "
+                    + "[keeping an existing storage format](guides/rich-text#storage-format) such as styled spans.",
                     typeof(RichTextEditorExample)),
                 new("formats", "Formats", "`Formats` lists the formats the editor allows: bold, italic, "
                     + "underline, strikethrough, subscript, superscript, inline code, highlight, text color and "

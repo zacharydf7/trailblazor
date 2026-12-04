@@ -67,6 +67,19 @@ public class RichTextDocumentTests
     public void Parse_ShouldReadFormats_WhenGivenTagsAndInlineStyles(string html, string expected) =>
         Assert.Equal(expected, RichTextDocument.Parse(html).ToHtml());
 
+    // The rich text guide's storage-format recipe writes this shape and relies on Parse reading back the same content.
+    [Theory]
+    [InlineData("<div><span style=\"font-weight: 700;font-style: italic;\">Bold</span> and "
+        + "<span style=\"text-decoration: underline;\">under</span><br>next</div>",
+        "<p><strong><em>Bold</em></strong> and <u>under</u><br>next</p>")]
+    [InlineData("<div>a</div><div><br></div><div>b</div>", "<p>a</p><p><br></p><p>b</p>")]
+    [InlineData("<div>&nbsp;x &nbsp;y&nbsp;</div>", "<p>&nbsp;x &nbsp;y&nbsp;</p>")]
+    [InlineData("<div>a<br><br></div>", "<p>a<br><br></p>")]
+    [InlineData("<div><span style=\"font-weight: 700;\">Bold </span>&nbsp;and&nbsp;<br>next</div>",
+        "<p><strong>Bold </strong>&nbsp;and&nbsp;<br>next</p>")]
+    public void Parse_ShouldReadTheSameContent_WhenGivenStyledSpansAndDivLines(string stored, string canonical) =>
+        Assert.Equal(canonical, RichTextDocument.Parse(stored).ToHtml());
+
     [Theory]
     [InlineData("a<p>b</p>c", "<p>a</p><p>b</p><p>c</p>")]
     [InlineData("<p>a<p>b", "<p>a</p><p>b</p>")]

@@ -11,6 +11,7 @@
         <TbTableOfContentsItem TargetId="paragraphs-and-runs" Text="Paragraphs and runs" />
         <TbTableOfContentsItem TargetId="mentions" Text="Mentions" />
         <TbTableOfContentsItem TargetId="markdown" Text="Markdown" />
+        <TbTableOfContentsItem TargetId="storage-format" Text="Keep an existing storage format" />
         <TbTableOfContentsItem TargetId="api" Text="API" />
         <TbTableOfContentsItem TargetId="related" Text="Related" />
     </Contents>
@@ -223,6 +224,23 @@
         </ul>
         <CodeBlock Label="Markdown both ways" Code="@MarkdownBothWays" />
 
+        <DocsHeading Id="storage-format" Text="Keep an existing storage format" Class="docs-section" />
+        <TbText>
+            An app that already stores rich text in another HTML shape, such as styled spans and
+            <code>&lt;div&gt;</code> lines, or that has a server reading that shape, can keep it. <code>Parse</code>
+            reads the formats and line breaks in such HTML, as <a href="guides/rich-text#reading-html">Reading HTML</a>
+            describes, so the stored HTML can be the editor's value as it is. To store the editor's value, read it with
+            <code>Parse</code> and write its paragraphs and runs in the old shape, keeping spaces and line breaks that
+            HTML would collapse as <code>ToHtml</code> does. Give the editor only the formats and blocks the old shape
+            can hold, so nothing the user writes is lost on saving.
+        </TbText>
+        <TbText>
+            Convert when saving rather than in <code>@@bind-Value:set</code>. The editor replaces what it shows
+            whenever the value it's given reads differently from what it holds, so a detail the conversion misses would
+            undo what the user just typed.
+        </TbText>
+        <CodeBlock Label="Storing styled spans and div lines" Code="@StorageFormat" />
+
         <DocsHeading Id="api" Text="API" Class="docs-section" />
         <ApiTable Type="typeof(RichTextDocument)" />
         <ApiTable Type="typeof(RichTextParagraph)" />
@@ -288,6 +306,81 @@
 
         // A rich text editor's value, stored as markdown
         var markdown = RichTextDocument.Parse(notesHtml).ToMarkdown();
+        """;
+
+    private const string StorageFormat = """
+        <TbRichTextEditor Label="Notes" @bind-Value="_notes" Formats="StoredFormats" Blocks="RichTextBlocks.None" />
+        <TbButton OnClick="SaveAsync">Save</TbButton>
+
+        @code {
+            // Only what the stored shape can hold.
+            private const RichTextFormats StoredFormats =
+                RichTextFormats.Bold | RichTextFormats.Italic | RichTextFormats.Underline;
+
+            private string? _notes;
+
+            // Parse reads the stored shape, so it goes to the editor as it is.
+            protected override async Task OnInitializedAsync() => _notes = await Notes.LoadAsync(NoteId);
+
+            private Task SaveAsync() => Notes.SaveAsync(NoteId, StoredHtml.Write(RichTextDocument.Parse(_notes)));
+        }
+
+        // StoredHtml.cs: a <div> for each paragraph, <br> for each line break and a styled <span> for formatted text.
+        using System.Text;
+
+        public static class StoredHtml
+        {
+            public static string Write(RichTextDocument document)
+            {
+                if (document.IsEmpty)
+                {
+                    return "";
+                }
+
+                var html = new StringBuilder();
+                foreach (var paragraph in document.Paragraphs)
+                {
+                    // Spaces collapse across runs, so each character is written by where it sits in the paragraph.
+                    var text = paragraph.Text;
+                    var at = 0;
+                    html.Append("<div>");
+                    foreach (var run in paragraph.Runs)
+                    {
+                        var style = StyleOf(run.Formats);
+                        html.Append(style == "" ? "" : $"<span style=\"{style}\">");
+                        for (var i = at; i < at + run.Text.Length; i++)
+                        {
+                            html.Append(Character(text, i));
+                        }
+
+                        html.Append(style == "" ? "" : "</span>");
+                        at += run.Text.Length;
+                    }
+
+                    // A paragraph's last line break, or an empty paragraph, shows only with one more.
+                    html.Append(text.Length == 0 || text[^1] == '\n' ? "<br></div>" : "</div>");
+                }
+
+                return html.ToString();
+            }
+
+            // A space at a line's start or end, or after another, would collapse, so it's a no-break space.
+            private static string Character(string text, int i) => text[i] switch
+            {
+                '\n' => "<br>",
+                ' ' when i == 0 || i == text.Length - 1 || text[i - 1] is ' ' or '\n' || text[i + 1] == '\n'
+                    => "&nbsp;",
+                '<' => "&lt;",
+                '>' => "&gt;",
+                '&' => "&amp;",
+                var other => other.ToString(),
+            };
+
+            private static string StyleOf(RichTextFormats formats) => string.Concat(
+                formats.HasFlag(RichTextFormats.Bold) ? "font-weight: 700;" : "",
+                formats.HasFlag(RichTextFormats.Italic) ? "font-style: italic;" : "",
+                formats.HasFlag(RichTextFormats.Underline) ? "text-decoration: underline;" : "");
+        }
         """;
 
     private const string Mentions = """
