@@ -66,7 +66,7 @@ public sealed record RichTextSchema
         && Mentions == other.Mentions && Marks.SequenceEqual(other.Marks, StringComparer.Ordinal)
         && CustomBlocks.SequenceEqual(other.CustomBlocks, StringComparer.Ordinal);
 
-    /// <inheritdoc />
+    /// <summary>A hash code that equal schemas share.</summary>
     public override int GetHashCode() =>
         HashCode.Combine(Formats, Blocks, LinkSchemes.Count, ImageSchemes.Count, Mentions, Marks.Count,
             CustomBlocks.Count);

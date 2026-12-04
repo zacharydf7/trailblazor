@@ -5,6 +5,7 @@ namespace Trailblazor.Tests.Docs;
 public class ApiDocsTests
 {
     public static TheoryData<string> Types => new(ExampleCatalog.All.SelectMany(example => example.Api)
+        .Concat(GuideCatalog.All.SelectMany(guide => guide.Api)).Distinct()
         .Select(type => type.AssemblyQualifiedName!));
 
     [Fact]
@@ -103,6 +104,23 @@ public class ApiDocsTests
 
         Assert.Contains(api.Members, member => member is { Name: "Modal", Type: "bool", Default: "true" });
         Assert.Contains(api.Members, member => member is { Name: "DismissOnEscape", Type: "bool?", Default: "" });
+    }
+
+    [Fact]
+    public void Describe_ShouldListReadOnlyPropertiesAndMethods_WhenGivenATypeWithAPublicConstructor()
+    {
+        var controller = ApiDocs.Describe(typeof(Trailblazor.PdfViewer.PdfViewerController));
+        var query = ApiDocs.Describe(typeof(QueryGroup)).Members.Select(member => member.ShortName);
+        var state = ApiDocs.Describe(typeof(GridState)).Members.Select(member => member.ShortName);
+
+        Assert.Contains(controller.Members, member => member is { Name: "PageCount { get; }", Default: "" });
+        Assert.Contains(controller.Members, member => member.ShortName == "CopyDocumentToAsync");
+        Assert.Equal(["Read-only properties", "Events", "Methods"],
+            controller.Groups.Select(group => group.Name).Where(name => name != "Properties"));
+        Assert.Contains("ToExpression", query);
+        Assert.Contains("ToODataFilter", query);
+        Assert.Contains("ToQueryParameters", state);
+        Assert.DoesNotContain(controller.Members, member => member.ShortName is "GetHashCode" or "GetType");
     }
 
     [Fact]

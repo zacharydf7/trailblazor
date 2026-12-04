@@ -84,6 +84,6 @@ public sealed record Palette
     public static IReadOnlyList<Palette> BuiltIn { get; } =
         [Graphite, Cobalt, Slate, Sand, Indigo, Violet, Plum, Fuchsia, Rose, Clay, Moss, Teal];
 
-    /// <inheritdoc />
+    /// <summary>The palette's <see cref="Name"/>.</summary>
     public override string ToString() => Name;
 }

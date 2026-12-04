@@ -50,7 +50,8 @@ public static partial class ApiDocs
 
     // A component lists its parameters, apart from Class, Style and attributes, which every component takes, in
     // Parameters, Content and Events groups, then the public properties of its own that aren't parameters, such as a
-    // layout to save, then its own methods. An options type lists the properties a caller sets. A service interface,
+    // layout to save, then its own methods. A type a caller makes, such as options or a controller, lists the
+    // properties it sets with their defaults, then its read-only properties, events and methods. A service interface,
     // or a handle the library hands out, which has no constructor to call, lists its properties, events and methods,
     // leaving out the accessor methods the compiler makes for the first two.
     public static ApiType Describe(Type type)
@@ -61,17 +62,8 @@ public static partial class ApiDocs
         {
             var context = new NullabilityInfoContext();
             return new(TypeName(type), id, Summary($"T:{type.FullName}"), Groups(
-                new("Properties", [.. type.GetProperties().OrderBy(property => Depth(property.DeclaringType!))
-                    .ThenBy(property => property.MetadataToken)
-                    .Select(property => InterfaceProperty(property, context, id))], false),
-                new("Events", [.. type.GetEvents().OrderBy(eventInfo => eventInfo.MetadataToken)
-                    .Select(eventInfo => new ApiMember($"event {eventInfo.Name}", eventInfo.Name,
-                        TypeName(eventInfo.EventHandlerType!), "",
-                        Summary($"E:{DocId(Definition(eventInfo.DeclaringType!))}.{eventInfo.Name}"), false,
-                        Anchor(id, eventInfo.Name), []))], false),
-                // A record's Equals, ToString and Deconstruct come from the compiler, not the library's API.
-                new("Methods", Methods(type.GetMethods().Where(method => method.DeclaringType != typeof(object)
-                    && !method.IsDefined(typeof(CompilerGeneratedAttribute))), id), false)));
+                new("Properties", Properties(type.GetProperties(), context, id), false),
+                new("Events", Events(type, id), false), new("Methods", OwnMethods(type, id), false)));
         }
 
         var properties = type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
@@ -85,8 +77,12 @@ public static partial class ApiDocs
         var members = properties.Select(property => (property, member: Member(property, defaults, id))).ToList();
         if (!component)
         {
-            return new(TypeName(type), id, Summary($"T:{type.FullName}"),
-                Groups(new ApiGroup("Properties", [.. members.Select(pair => pair.member)], true)));
+            var context = new NullabilityInfoContext();
+            return new(TypeName(type), id, Summary($"T:{type.FullName}"), Groups(
+                new("Properties", [.. members.Select(pair => pair.member)], true),
+                new("Read-only properties", Properties(type.GetProperties()
+                    .Where(property => property.SetMethod is not { IsPublic: true }), context, id), false),
+                new("Events", Events(type, id), false), new("Methods", OwnMethods(type, id), false)));
         }
 
         var nullability = new NullabilityInfoContext();
@@ -94,11 +90,9 @@ public static partial class ApiDocs
             new("Parameters", Kind(members, KindOf.Value), true),
             new("Content", Kind(members, KindOf.Content), false),
             new("Events", Kind(members, KindOf.Event), false),
-            new("Properties", [.. type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+            new("Properties", Properties(type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
                 .Where(property => !property.IsDefined(typeof(ParameterAttribute))
-                    && property.DeclaringType != typeof(TbComponentBase))
-                .OrderBy(property => Depth(property.DeclaringType!)).ThenBy(property => property.MetadataToken)
-                .Select(property => InterfaceProperty(property, nullability, id))], false),
+                    && property.DeclaringType != typeof(TbComponentBase)), nullability, id), false),
             new("Methods", Methods(type.GetMethods(BindingFlags.Public | BindingFlags.Instance)
                 .Where(method => method.DeclaringType!.IsAssignableTo(typeof(TbComponentBase))
                     && !SharedComponentMethods.Contains(method.Name)), id), false),
@@ -144,6 +138,26 @@ public static partial class ApiDocs
     };
 
     private static string Anchor(string type, string member) => $"{type}-{member.ToLowerInvariant()}";
+
+    // Properties every attribute has, such as TypeId, aren't the library's API.
+    private static IReadOnlyList<ApiMember> Properties(IEnumerable<PropertyInfo> properties,
+        NullabilityInfoContext context, string id) =>
+        [.. properties.Where(property => property.DeclaringType!.Assembly != typeof(object).Assembly)
+            .OrderBy(property => Depth(property.DeclaringType!)).ThenBy(property => property.MetadataToken)
+            .Select(property => InterfaceProperty(property, context, id))];
+
+    private static IReadOnlyList<ApiMember> Events(Type type, string id) =>
+        [.. type.GetEvents().OrderBy(eventInfo => eventInfo.MetadataToken)
+            .Select(eventInfo => new ApiMember($"event {eventInfo.Name}", eventInfo.Name,
+                TypeName(eventInfo.EventHandlerType!), "",
+                Summary($"E:{DocId(Definition(eventInfo.DeclaringType!))}.{eventInfo.Name}"), false,
+                Anchor(id, eventInfo.Name), []))];
+
+    // Methods every object, value or enum has aren't the library's API, nor are a record's Equals, ToString and
+    // Deconstruct, which come from the compiler.
+    private static IReadOnlyList<ApiMember> OwnMethods(Type type, string id) =>
+        Methods(type.GetMethods().Where(method => method.DeclaringType!.Assembly != typeof(object).Assembly
+            && !method.IsDefined(typeof(CompilerGeneratedAttribute))), id);
 
     private static IReadOnlyList<ApiMember> Methods(IEnumerable<MethodInfo> methods, string id)
     {
