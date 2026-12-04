@@ -59,6 +59,39 @@ public sealed class TbTextFieldLocator(ILocator scope, ILocator field) : TbField
         });
     }
 
+    /// <summary>Presses Enter in the field, as a user does, and waits until the app has run its <c>OnEnter</c>; in a
+    /// <c>TbForm</c>, Enter also submits the form. On a static page it presses Enter without the wait. Throws for a
+    /// field without an <c>OnEnter</c>, a multi-line field, where Enter adds a line, and a disabled field.</summary>
+    public async Task PressEnterAsync()
+    {
+        await FoundAsync();
+        var input = Input;
+        if (await input.IsDisabledAsync())
+        {
+            throw new InvalidOperationException("This field is disabled, so a user can't press Enter in it.");
+        }
+
+        if (await input.GetAttributeAsync("data-enter") is null)
+        {
+            throw new InvalidOperationException("This field has no OnEnter for Enter to raise, or takes several "
+                + "lines, where Enter adds a line.");
+        }
+
+        if (await input.GetAttributeAsync("data-static") is not null)
+        {
+            await input.PressAsync("Enter");
+            return;
+        }
+
+        await Assertions.Expect(input).ToHaveAttributeAsync("data-ready", "");
+        // Enter first commits text typed but not yet committed, so it has a count of its own.
+        await Commit.CountedAsync(input, "data-enter", async () =>
+        {
+            await input.PressAsync("Enter");
+            return true;
+        });
+    }
+
     /// <summary>Whether a <c>Revealable</c> password field shows its password.</summary>
     public async Task<bool> IsPasswordShownAsync()
     {

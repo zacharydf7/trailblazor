@@ -123,7 +123,8 @@
                         <td>
                             Chooses options by their text, keeping those already chosen. As in a browser, a select's
                             list opens first and closes after, so an app that loads its options in
-                            <code>OpenChanged</code> has them to choose from. A name the select doesn't have throws,
+                            <code>OpenChanged</code> has them to choose from. A multiple select's list that was open
+                            already stays open. A name the select doesn't have throws,
                             listing the options it does have, and so does a disabled option.
                         </td>
                     </tr>
@@ -169,6 +170,7 @@
                         <td>
                             Types text into a text field or code field and commits it, and <code>Text</code> reads what
                             the field shows. <code>ExpectTextAsync(text)</code> waits until the field shows that text.
+                            <code>PressEnterAsync()</code> presses Enter in a field with an <code>OnEnter</code>.
                         </td>
                     </tr>
                     <tr>
@@ -261,7 +263,7 @@
                             Replaces the editor's text with this HTML, keeping only the formats it allows, and waits
                             until the app has it. <code>MentionAsync(typed, suggestion)</code> mentions an item the
                             app suggests, and <code>SlashCommandAsync(typed, command)</code> runs one of the app's
-                            slash commands.
+                            slash commands. <code>Html</code> reads the editor's text as canonical HTML.
                         </td>
                     </tr>
                     <tr>
@@ -298,8 +300,8 @@
                             <code>NavigationManager</code> to its address, unless it opens in a new tab.
                             <code>OpenAsync()</code> and
                             <code>CloseAsync()</code> open and close the menu, <code>IsOpen</code> reads whether
-                            it's open, and <code>IsChecked(path)</code> reads whether a checkbox or radio item is
-                            checked.
+                            it's open, <code>IsChecked(path)</code> reads whether a checkbox or radio item is
+                            checked, and <code>IsDisabled(path)</code> whether an item is disabled.
                         </td>
                     </tr>
                     <tr>
@@ -379,6 +381,8 @@
                             <code>TbTreeItem</code> works only inside a <code>TbTreeView</code>, so
                             <code>this.RenderTreeItem&lt;TItem, TKey&gt;(item)</code> renders it, or a component of the
                             app's that renders one, inside a real tree.
+                            <code>RenderTreeItem&lt;TItem, TKey, TComponent&gt;(parameters)</code> takes the app's
+                            component and its parameters instead of markup.
                         </td>
                     </tr>
                     <tr>
@@ -503,7 +507,8 @@
                             while it's busy or disabled,
                             and <code>IsBusy</code> reads whether <code>Loading</code>, its form's submit or a click
                             still running has made it busy.
-                            <code>IsPressed</code> and <code>IsMixed</code> read a toggle's state.
+                            <code>IsPressed</code> and <code>IsMixed</code> read a toggle's state, and
+                            <code>IsDisabled</code> and <code>DisabledReason</code> whether it's disabled and why.
                         </td>
                     </tr>
                     <tr>
@@ -611,6 +616,23 @@
                             string without a value, which shows a dash. <code>Delta</code> reads the change as screen
                             readers hear it, such as "up 12% from last month", and <code>IsBusy</code> whether it's
                             loading.
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Badge(name).Count</code></th>
+                        <td>
+                            The badge's count, even past its <code>Max</code>, or null for a dot or a badge that
+                            doesn't show. <code>Text</code>
+                            reads the count as it shows, such as "99+", <code>Label</code> its <code>Label</code>, and
+                            <code>IsShown</code> whether it shows. The name is its <code>Label</code> or the name of the
+                            button or link it marks; with none, <code>Badge()</code> finds the only one.
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>EmptyState(title).Description</code></th>
+                        <td>
+                            The text under the title, and <code>Title</code> reads the title. With no title,
+                            <code>EmptyState()</code> finds the only one.
                         </td>
                     </tr>
                     <tr>
@@ -899,7 +921,8 @@
                             <code>WaitForUploadsAsync()</code> waits until no file is being sent or waiting its turn,
                             <code>Status(name)</code> reads where a file stands, and <code>UploadAsync()</code>,
                             <code>CancelAsync(name)</code> and <code>RetryAsync(name)</code> press the Upload, cancel and
-                            retry buttons.
+                            retry buttons. <code>RemoveAsync(name)</code> and <code>ClearAsync()</code> press a file's
+                            remove button and the button that clears them all.
                         </td>
                     </tr>
                     <tr>
@@ -969,7 +992,8 @@
                             row being added, <code>ExpectRowsAsync(rows)</code> and
                             <code>ExpectRowCountAsync(count)</code> wait until the grid shows those rows or that many,
                             <code>IsBusy</code> reads whether rows are loading, and <code>WaitForRowsAsync</code> waits
-                            until they've loaded.
+                            until they've loaded. <code>Page</code> reads the pager's page, and <code>RangeText</code>
+                            the range it shows, such as "11–20 of 42".
                             The row helpers take a <code>GridRowMatch</code>: a plain string matches a row by any
                             cell's text, <code>GridRowMatch.Cell(column, text)</code> by one column's cell and
                             <code>GridRowMatch.Key(key)</code> by its <code>data-key</code>, and <code>Row(column,
@@ -1090,8 +1114,9 @@
             <li>
                 <code>AnswerWith&lt;TDialog, TResult&gt;(result)</code> closes each <code>TDialog</code> with
                 <code>result</code> as it opens, and <code>AnswerWithCancel&lt;TDialog, TResult&gt;()</code> cancels
-                each one, or <code>AnswerWithCancel&lt;TDialog&gt;()</code> one with no result, so a click that awaits
-                it finishes.
+                each one, so a click that awaits it finishes. For a dialog with no result,
+                <code>AnswerWithConfirm&lt;TDialog&gt;()</code> confirms each one and
+                <code>AnswerWithCancel&lt;TDialog&gt;()</code> cancels each one.
             </li>
         </ul>
         <TbText>
@@ -2475,10 +2500,12 @@
             + "long as a click would, so an app that loads its options as the list opens has time to show them; in a "
             + "long list that shows only the options in view, it times out on a missing name instead. "
             + "`SearchAsync(text)` types in the box of a multi-select with `Search` or `NewItem`, or a `Filterable` "
-            + "one, and waits for the results, and `AddAsync(text)` types the text and chooses the \"Add\" option."),
+            + "one, and waits for the results, and `AddAsync(text)` types the text and chooses the \"Add\" option. "
+            + "A multiple select's list that was open before `ChooseAsync` or `UnchooseAsync` stays open."),
         new("Text field or code field", "Its label", "`TextField(label).EnterAsync(text)` types the text and waits "
             + "until the app has it, a code field's `OnComplete` included, `TextAsync()` reads what the field shows, "
-            + "and `ExpectTextAsync(text)` waits until it shows that text."),
+            + "and `ExpectTextAsync(text)` waits until it shows that text. `PressEnterAsync()` presses Enter in a "
+            + "field with an `OnEnter` and waits until the app has run it, even when Enter first commits typed text."),
         new("Checkbox and switch", "Its label", "`Checkbox(label).CheckAsync()` and `UncheckAsync()` wait until the "
             + "app has the value, `IsCheckedAsync()` reads it, and `IsIndeterminateAsync()` reads a `bool?` checkbox's "
             + "mixed state. `Switch(label)` works the same way."),
@@ -2513,7 +2540,9 @@
             + "the names of the files the field lists, also with a `FileTemplate`. With `Upload`, "
             + "`WaitForUploadsAsync()` waits until no file is being sent or waiting its turn, `StatusAsync(name)` "
             + "reads where a file stands, and `UploadAsync()`, `CancelAsync(name)` and `RetryAsync(name)` press the "
-            + "Upload, cancel and retry buttons and wait until the app has handled the press."),
+            + "Upload, cancel and retry buttons and wait until the app has handled the press. `RemoveAsync(name)` and "
+            + "`ClearAsync()` press a file's remove button and the button that clears them all, and wait the same "
+            + "way."),
         new("Date picker", "Its label", "`DatePicker(label).ChooseAsync(date)` types the date in the field's format "
             + "and waits until the field has it, and `ValueAsync()` reads it. `EnterAsync(text)` types text as it is, "
             + "such as a date the field can't read, to test its error. Both also wait for the app's `MonthChanged` "
@@ -2546,7 +2575,8 @@
         new("Rich text editor", "Its label", "`RichTextEditor(label).EnterAsync(html)` pastes the HTML over the text, "
             + "leaves the editor and waits until the app has it; `Input` is the editing area, for typing and reading "
             + "its text. `MentionAsync(typed, suggestion)` types the start of a mention and chooses the suggestion, "
-            + "and `SlashCommandAsync(typed, command)` does the same for a slash command."),
+            + "and `SlashCommandAsync(typed, command)` does the same for a slash command. `HtmlAsync()` reads the "
+            + "editor's text as canonical HTML, typed or committed."),
         new("Transfer list", "Its label", "`TransferList(label).MoveAsync(items)` moves items to the chosen list, "
             + "`MoveBackAsync(items)` moves them back, and `ChosenAsync()` reads the chosen ones."),
         new("Calendar", "Its label", "`Calendar(label).ChooseAsync(date)` picks a date as a user would, through the "
@@ -2589,7 +2619,8 @@
             + "`SelectedAsync()` read the rows shown and the selected ones as their data cells' texts, "
             + "`RowCountAsync()` counts the rows shown, `ExpectRowsAsync(rows)` and `ExpectRowCountAsync(count)` wait "
             + "until it shows those rows or that many, `IsBusyAsync()` reads whether rows are loading, and "
-            + "`WaitForRowsAsync()` waits until they've loaded."),
+            + "`WaitForRowsAsync()` waits until they've loaded. `PageAsync()` reads the pager's page, and "
+            + "`RangeTextAsync()` the range it shows, such as \"11–20 of 42\"."),
         new("Command palette", "Its label", "`CommandPalette(name).OpenAsync()` presses its shortcut and waits until "
             + "the app's `OpenChanged` has run, "
             + "`SearchAsync(text)` types and waits for the results, `ResultsAsync()` reads them, "
@@ -2696,8 +2727,8 @@
         new("Menu or speed dial", "Its trigger", "`Menu(trigger).ChooseAsync(path)` chooses an item through its "
             + "submenus and waits until the app has run the item's handler and the menu's `OpenChanged`. `OpenAsync()` "
             + "and `CloseAsync()` open and close the menu and wait for `OpenChanged` too, `IsOpenAsync()` reads "
-            + "whether it's open, and `IsCheckedAsync(path)` reads whether a checkbox or radio item is checked, "
-            + "without opening the menu."),
+            + "whether it's open, and `IsCheckedAsync(path)` and `IsDisabledAsync(path)` read whether an item is "
+            + "checked or disabled, without opening the menu."),
         new("Hotkey", "Its keys", "`Hotkey(keys).PressAsync()` presses its keys once the hotkey listens, with Mod as "
             + "`ControlOrMeta`, then waits until the app has run the `OnPress` of the hotkey that fired, or a dialog "
             + "opens. A press where no hotkey fires returns at once. Name one of its alternates to press that one; "
@@ -2745,8 +2776,8 @@
             + "answer; for a `TbForm`'s submit button it then waits until the form has handled the submit, and for its "
             + "reset button until the form's `OnReset` has run. "
             + "`IsBusyAsync()` reads whether it's busy, and `IsPressedAsync()` and `IsMixedAsync()` whether a toggle "
-            + "is pressed or mixed. With no button of that name after five seconds, each throws, listing the buttons "
-            + "there."),
+            + "is pressed or mixed. `IsDisabledAsync()` and `DisabledReasonAsync()` read whether it's disabled and "
+            + "why. With no button of that name after five seconds, each throws, listing the buttons there."),
         new("Link", "Its name", "`Link(name).ClickAsync()` clicks it once the page is interactive, then waits until "
             + "the app has run its `OnClick`, the page it goes to has replaced this one, or a dialog opens. On a static "
             + "page it follows a link with an address and throws for one without. With no link of that name after five "
@@ -2807,6 +2838,12 @@
         new("Statistic", "Its Label", "`Statistic(label).ValueAsync()` reads the value as it shows, or an empty "
             + "string without a value, which shows a dash. `DeltaAsync()` reads the change as screen readers hear it, "
             + "and `IsBusyAsync()` whether it's loading."),
+        new("Badge", "Its Label, or the name of the button or link it marks, or none for the only one",
+            "`Badge(name).CountAsync()` reads its count, even past its `Max`, or null for a dot or a badge that "
+            + "doesn't show. `TextAsync()` reads the count as it shows, such as \"99+\", `LabelAsync()` its `Label`, and `IsShownAsync()` whether it "
+            + "shows."),
+        new("Empty state", "Its title, or none for the only one", "`EmptyState(title).TitleAsync()` reads its title, "
+            + "and `DescriptionAsync()` the text under it."),
         new("Rating display", "None; scope the page to tell several apart", "`RatingDisplay().ValueAsync()` reads "
             + "the rating the stars show, rounded to a tenth. `MaxAsync()` reads how many stars there are and "
             + "`TextAsync()` what shows after them."),

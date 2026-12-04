@@ -603,6 +603,16 @@ public class MenuTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Helper_ShouldReadWhetherAnItemIsDisabled_WhenTheMenuIsClosed(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/menu");
+        var actions = page.Tb().Menu("Actions");
+
+        Assert.Equal((true, false), (await actions.IsDisabledAsync("Archive"), await actions.IsDisabledAsync("Rename")));
+        Assert.False(await actions.IsOpenAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Helper_ShouldReadOnlyTheItemOnItsPath_WhenASubmenuRepeatsAName(string browser)
     {
         var page = await OpenAsync(browser, "/menu");

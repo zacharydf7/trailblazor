@@ -185,7 +185,7 @@ public class TbFileUploadSendTests : BunitContext
         var field = cut.Tb().FileUpload("Documents");
         await field.ChooseAsync(Pdf("a.pdf"), Pdf("b.pdf"));
 
-        await cut.Find("[data-name='b.pdf'] [data-part=remove]").ClickAsync();
+        await field.RemoveAsync("b.pdf");
         await cut.InvokeAsync(() => _sends["a.pdf"].SetResult());
         await field.WaitForUploadsAsync();
 

@@ -883,6 +883,36 @@ public class TrailblazorMarkupTests : BunitContext
     }
 
     [Fact]
+    public async Task Select_ShouldLeaveTheListOpen_WhenAMultipleSelectsListWasOpenBeforeTheCall()
+    {
+        var opens = new List<bool>();
+        var cut = Render<TbMultiSelect<string>>(parameters => parameters.Add(select => select.Label, "Toppings")
+            .Add(select => select.OpenChanged, (bool open) => opens.Add(open))
+            .Add(select => select.ChildContent, Options("Olives", "Basil", "Garlic")));
+        var toppings = cut.Tb().Select("Toppings");
+        await toppings.OpenAsync();
+
+        await toppings.ChooseAsync("Olives", "Basil");
+        await toppings.UnchooseAsync("Olives");
+
+        Assert.Equal([true], opens);
+        Assert.Equal((true, "Basil"), (toppings.IsOpen, toppings.Text));
+    }
+
+    [Fact]
+    public async Task Select_ShouldCloseTheList_WhenASingleSelectsListWasOpenAndItKeepsItsOption()
+    {
+        var opens = new List<bool>();
+        var size = RenderSizes(opens, parameters => parameters.Add(select => select.Value, "s")).Tb().Select("Size");
+        await size.OpenAsync();
+
+        await size.ChooseAsync("Small");
+
+        Assert.Equal([true, false], opens);
+        Assert.False(size.IsOpen);
+    }
+
+    [Fact]
     public async Task Select_ShouldRefuseToChoose_WhenTheSelectIsReadOnly()
     {
         var opens = new List<bool>();
@@ -1243,6 +1273,36 @@ public class TrailblazorMarkupTests : BunitContext
         await cut.Tb().RichTextEditor("Notes").EnterAsync("<p><b>Hi</b> <i>there</i></p>");
 
         Assert.Equal("<p><strong>Hi</strong> there</p>", notes);
+    }
+
+    [Fact]
+    public async Task RichTextEditor_ShouldReadTheCanonicalHtml_WhenGivenAValueAndThenEnteredText()
+    {
+        var cut = RenderRichTextEditor(parameters => parameters.Add(editor => editor.Formats, RichTextFormats.Bold)
+            .Add(editor => editor.Value, "<p><b>Hi</b> <i>there</i></p>"));
+        var editor = cut.Tb().RichTextEditor("Notes");
+        var given = editor.Html;
+
+        await editor.EnterAsync("<p>Pine <b>trail</b></p>");
+
+        Assert.Equal(("<p><strong>Hi</strong> there</p>", "<p>Pine <strong>trail</strong></p>"), (given, editor.Html));
+    }
+
+    [Fact]
+    public async Task RichTextEditor_ShouldReadTheNewestText_WhenItWaitsForTheAppsHandler()
+    {
+        var gate = new TaskCompletionSource();
+        var cut = RenderRichTextEditor(parameters => parameters
+            .Add(editor => editor.ValueChanged, async (string _) => await gate.Task));
+        var editor = cut.Tb().RichTextEditor("Notes");
+        var first = editor.EnterAsync("<p>Pine</p>");
+        await editor.EnterAsync("<p>Fern</p>");
+        var waiting = editor.Html;
+
+        gate.SetResult();
+        await first;
+
+        Assert.Equal(("<p>Fern</p>", "<p>Fern</p>"), (waiting, editor.Html));
     }
 
     [Theory]

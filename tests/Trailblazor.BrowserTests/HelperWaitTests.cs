@@ -777,6 +777,35 @@ public class HelperWaitTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task FileUpload_ShouldReturnOnceTheAppHasTheFiles_WhenAFileIsRemovedOrTheFieldCleared(string browser)
+    {
+        var page = await OpenAsync(browser, "/helpers-slow");
+        var map = page.Tb().FileUpload("Slow map");
+        var slow = page.GetByTestId("slow");
+        await map.ChooseAsync(new FilePayload { Name = "ridge.gpx", MimeType = "application/gpx+xml", Buffer = [1] });
+
+        await map.RemoveAsync("ridge.gpx");
+        var removed = await slow.TextContentAsync();
+        await map.ChooseAsync(new FilePayload { Name = "lake.gpx", MimeType = "application/gpx+xml", Buffer = [2] });
+        await map.ClearAsync();
+
+        Assert.Equal(("map ", "map "), (removed, await slow.TextContentAsync()));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TextField_ShouldReturnOnceOnEnterHasRun_WhenEnterAlsoCommitsTypedText(string browser)
+    {
+        var page = await OpenAsync(browser, "/helpers-slow");
+        var box = page.GetByLabel("Slow stop");
+        await Expect(box).ToHaveAttributeAsync("data-ready", "");
+        await box.FillAsync("Summit");
+
+        await page.Tb().TextField("Slow stop").PressEnterAsync();
+
+        Assert.Equal("stop Summit", await page.GetByTestId("slow").TextContentAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task DatePicker_ShouldReturnOnceTheAppHasRunItsCallback_WhenTheSameDateReplacesTextItCouldNotRead(
         string browser)
     {

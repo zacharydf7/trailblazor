@@ -671,6 +671,9 @@
     // The value as the editor holds it: parsed, so only the allowed formats and safe markup reach the page.
     private string Canonical => RichTextDocument.Parse(Value, Schema).ToHtml();
 
+    // Read by the bUnit driver, whose markup has none of the text the script puts in the editing area.
+    internal (string Id, string Html) Shown => (InputId, _sent ?? Canonical);
+
     private string CountId => $"{FieldId}-count";
 
     private string LeaveId => $"{FieldId}-leave";

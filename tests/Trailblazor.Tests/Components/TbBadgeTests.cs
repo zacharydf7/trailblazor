@@ -1,9 +1,42 @@
 using Bunit;
+using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
 
 public class TbBadgeTests : BunitContext
 {
+    [Fact]
+    public void Driver_ShouldReadEachBadgeByItsLabelOrTheButtonItMarks_WhenSeveralShow()
+    {
+        this.AddTrailblazor();
+        var cut = Render<TbStack>(parameters => parameters
+            .AddChildContent<TbBadge>(badge => badge.Add(b => b.Count, 120).Add(b => b.Label, "120 unread")
+                .AddChildContent("Inbox"))
+            .AddChildContent<TbBadge>(badge =>
+                badge.AddChildContent<TbButton>(button => button.AddChildContent("Alerts")))
+            .AddChildContent<TbBadge>(badge => badge.Add(b => b.Count, 0)
+                .AddChildContent<TbButton>(button => button.AddChildContent("Drafts"))));
+
+        var inbox = cut.Tb().Badge("120 unread");
+        Assert.Equal((true, 120, "99+", "120 unread"), (inbox.IsShown, inbox.Count, inbox.Text, inbox.Label));
+        var alerts = cut.Tb().Badge("Alerts");
+        Assert.Equal((true, null, "", null), (alerts.IsShown, alerts.Count, alerts.Text, alerts.Label));
+        var drafts = cut.Tb().Badge("Drafts");
+        Assert.Equal((false, null, ""), (drafts.IsShown, drafts.Count, drafts.Text));
+        Assert.Throws<InvalidOperationException>(() => cut.Tb().Badge().IsShown);
+    }
+
+    [Fact]
+    public void Driver_ShouldFindTheBadgeByTheButtonsName_WhenATooltipWrapsTheButton()
+    {
+        this.AddTrailblazor();
+        var cut = Render<TbBadge>(parameters => parameters.Add(badge => badge.Count, 1)
+            .AddChildContent<TbIconButton>(button => button.Add(b => b.AriaLabel, "Messages, 1 unread")
+                .Add(b => b.Icon, BuiltInIcons.Close).Add(b => b.ShowTooltip, true)));
+
+        Assert.Equal(1, cut.Tb().Badge("Messages, 1 unread").Count);
+    }
+
     [Fact]
     public void Render_ShouldShowTheCountInTheText_WhenItHasNoChildContent()
     {

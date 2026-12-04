@@ -51,8 +51,7 @@ public class PromptDialogTests : BunitContext
         var root = Render<TbRoot>();
         var asking = Dialogs.PromptAsync("Rename trail", "Name", "Ridge loop");
 
-        // The field's script raises tbenter for Enter; bUnit raises it directly.
-        await root.Find("input").TriggerEventAsync("ontbenter", EventArgs.Empty);
+        await root.Tb().TextField("Name").PressEnterAsync();
 
         Assert.Equal("Ridge loop", await asking);
     }

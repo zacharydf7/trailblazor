@@ -41,6 +41,22 @@ public class DisabledReasonTests : BunitContext
     }
 
     [Fact]
+    public void Driver_ShouldReadWhetherAButtonIsOffAndWhy_WhenDisabledWithOrWithoutAReasonOrBusy()
+    {
+        var cut = Render<TbStack>(parameters => parameters
+            .AddChildContent<TbButton>(button => button.Add(b => b.Disabled, true).Add(b => b.DisabledReason, Reason)
+                .AddChildContent("Publish"))
+            .AddChildContent<TbButton>(button => button.Add(b => b.Disabled, true)
+                .Add(b => b.FocusableWhenDisabled, true).AddChildContent("Sold out"))
+            .AddChildContent<TbButton>(button => button.Add(b => b.Loading, true).AddChildContent("Saving"))
+            .AddChildContent<TbButton>(button => button.Add(b => b.DisabledReason, Reason).AddChildContent("Save")));
+
+        Assert.Equal([(true, Reason), (true, null), (false, null), (false, null)],
+            new[] { "Publish", "Sold out", "Saving", "Save" }.Select(name => cut.Tb().Button(name))
+                .Select(button => (button.IsDisabled, button.DisabledReason)));
+    }
+
+    [Fact]
     public void Render_ShouldIgnoreTheReason_WhenEnabled()
     {
         var cut = RenderPublish(disabled: false);

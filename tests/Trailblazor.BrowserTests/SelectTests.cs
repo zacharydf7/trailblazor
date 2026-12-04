@@ -477,6 +477,20 @@ public class SelectTests(BrowserFixture fixture) : SelectKeysTests(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ChooseAsync_ShouldLeaveTheListOpen_WhenAMultipleSelectsListWasOpenBeforeTheCall(string browser)
+    {
+        var page = await OpenAsync(browser, "/select");
+        var toppings = page.Tb().Select("Toppings");
+        await toppings.OpenAsync();
+
+        await toppings.ChooseAsync("Ham", "Olives");
+        await toppings.UnchooseAsync("Ham");
+
+        await Expect(page.GetByTestId("toppings")).ToHaveTextAsync("Olives");
+        Assert.True(await toppings.IsOpenAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ChooseAsync_ShouldChooseTheNativeWay_WhenTheSelectIsRenderedStatically(string browser)
     {
         var page = await OpenStaticAsync(browser, "/static-select");

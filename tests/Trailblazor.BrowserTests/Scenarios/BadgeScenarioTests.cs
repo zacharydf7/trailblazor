@@ -9,14 +9,11 @@ public class BadgeScenarioTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task Inbox_ShouldHideItsCount_WhenEverythingIsMarkedRead(string browser)
     {
         var page = await OpenAsync(browser, "/examples/badge/visible");
-        var badge = page.Locator("[data-part=badge]");
         // The badge is hidden from screen readers, so the button's AriaLabel says the count.
-        await Expect(badge).ToHaveTextAsync("5");
-        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Inbox, 5 unread" })).ToBeVisibleAsync();
+        Assert.Equal(5, await page.Tb().Badge("Inbox, 5 unread").CountAsync());
 
         await page.Tb().Button("Mark all read").ClickAsync();
 
-        await Expect(badge).ToHaveCountAsync(0);
-        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Inbox", Exact = true })).ToBeVisibleAsync();
+        Assert.False(await page.Tb().Badge("Inbox").IsShownAsync());
     }
 }

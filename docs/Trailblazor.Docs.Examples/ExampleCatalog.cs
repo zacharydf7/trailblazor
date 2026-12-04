@@ -4486,6 +4486,7 @@ public static class ExampleCatalog
                 new("icon", "An icon button's icon."),
                 new("label", "The button's text."),
                 new("cooldown", "The seconds left of a `Cooldown`, after the text, hidden from screen readers."),
+                new("reason", "The hidden text of a `DisabledReason`, which describes the button while it's off."),
                 new("tooltip", "The tooltip of a `DisabledReason`, inside the button while it's off, hidden from "
                     + "screen readers."),
                 new("spinner", "The spinner shown while the button is busy: loading, submitting its form, or "
@@ -4504,8 +4505,8 @@ public static class ExampleCatalog
                 "For a `TbForm`'s submit button, the Playwright `ClickAsync()` also waits until the form has handled "
                     + "the submit, so the fields' errors can be read straight after the click. For its reset button, "
                     + "it waits until the form's `OnReset` has finished.",
-                "Check a `DisabledReason` with `ToHaveAccessibleDescriptionAsync` in Playwright, or in bUnit with the "
-                    + "text of the element the button's `aria-describedby` names.",
+                "`IsDisabled` and `DisabledReason` (`IsDisabledAsync()` and `DisabledReasonAsync()` in Playwright) "
+                    + "read whether a button is off and the `DisabledReason` it's described by.",
                 "A reason's tooltip is hidden from screen readers, so find it with "
                     + "`GetByRole(AriaRole.Tooltip, new() { IncludeHidden = true })`.",
                 "`ClickAsync()` throws for a button that's off, even one that stays a tab stop.",
@@ -4625,6 +4626,7 @@ public static class ExampleCatalog
             [
                 new("icon", "The icon the button shows."),
                 new("spinner", "The spinner shown in place of the icon while the button is busy."),
+                new("reason", "The hidden text of a `DisabledReason`, which describes the button while it's off."),
                 new("tooltip", "The tooltip of a `DisabledReason`, inside the button while it's off, hidden from "
                     + "screen readers; with `ShowTooltip` it shows the name first."),
             ],
@@ -4635,7 +4637,8 @@ public static class ExampleCatalog
                 "`page.Tb().Button(\"Delete\")` from `Trailblazor.Testing.Playwright`, or `cut.Tb().Button(...)` in "
                     + "bUnit, finds an icon button by its name and drives it just like a button.",
                 "The button helpers include `IsPressedAsync()` and `IsMixedAsync()` (`IsPressed` and `IsMixed` in "
-                    + "bUnit) for a toggle icon button.",
+                    + "bUnit) for a toggle icon button, and `IsDisabledAsync()` and `DisabledReasonAsync()` "
+                    + "(`IsDisabled` and `DisabledReason`) for one that's off.",
                 "By hand, find an icon button with `GetByRole(AriaRole.Button, new() { Name = \"Delete\" })`.",
                 "With `ShowTooltip`, focusing the icon button shows a `tooltip` role with the same text. With a "
                     + "`DisabledReason` while it's off, the tooltip shows the name and the reason on two lines and is "
@@ -4913,6 +4916,7 @@ public static class ExampleCatalog
                 new("label", "An extended button's text, and each action's."),
                 new("trigger", "The button that opens a speed dial."),
                 new("menu", "A speed dial's list of actions."),
+                new("reason", "The hidden text of a `DisabledReason`, which describes the button while it's off."),
                 new("tooltip", "The tooltip of a `DisabledReason`, inside the button while it's off, hidden from "
                     + "screen readers."),
             ],
@@ -4927,6 +4931,9 @@ public static class ExampleCatalog
             [
                 "Find a floating button by its name: `GetByRole(AriaRole.Button, new() { Name = \"New message\" })` "
                     + "in Playwright, or `button[aria-label='New message']` in bUnit.",
+                "`page.Tb().Button(\"New message\")` in Playwright, or `cut.Tb().Button(...)` in bUnit, drives a "
+                    + "floating button just like a button, including `IsDisabledAsync()` and `DisabledReasonAsync()` "
+                    + "(`IsDisabled` and `DisabledReason`).",
             ],
             Telemetry =
             [
@@ -9761,6 +9768,9 @@ public static class ExampleCatalog
                 "The badge's element has `data-part=\"badge\"` and carries the full `Count` in `data-count`, such as "
                     + "`120`. Its `data-part=\"count\"` child holds the number it shows, such as \"99+\", and its "
                     + "text also holds the `Label` when there is one.",
+                "`page.Tb().Badge(\"Messages, 1 unread\")` in Playwright, or `cut.Tb().Badge(...)` in bUnit, finds a "
+                    + "badge by its `Label` or the name of the button or link it marks. `CountAsync()`, `TextAsync()`, "
+                    + "`LabelAsync()` and `IsShownAsync()` (`Count`, `Text`, `Label` and `IsShown` in bUnit) read it.",
             ],
             Telemetry =
             [
@@ -10581,9 +10591,8 @@ public static class ExampleCatalog
                 "Read the counter from its `[data-part=count-shown]` part.",
                 "In bUnit, the counter's `[data-part=count-shown]` holds the count the field was rendered with, "
                     + "since only the browser's script updates it as you type.",
-                "To raise `OnEnter`, press Enter in Playwright, or in bUnit commit the text and then `await "
-                    + "cut.Find(\"input\").TriggerEventAsync(\"ontbenter\", EventArgs.Empty)`, the event the browser "
-                    + "sends.",
+                "`PressEnterAsync()` presses Enter in a field with an `OnEnter` and waits until it has run, in either "
+                    + "kit. It throws for a field without one, a multi-line field or a disabled field.",
             ],
         },
         new("rich-text-editor", "Rich text editor", ExampleCategory.Inputs,
@@ -11126,6 +11135,8 @@ public static class ExampleCatalog
                 "With `ShowCount`, read the count from the `count-shown` part, as `\"12 / 200\"` with a `MaxLength`.",
                 "A value past the `MaxLength` limit shows its error once the value updates, when focus leaves the "
                     + "editor, or when the form submits.",
+                "`Html` (`HtmlAsync()` in Playwright) reads the editor's text as canonical HTML, the form its value "
+                    + "takes.",
             ],
             Telemetry =
             [
@@ -12898,6 +12909,8 @@ public static class ExampleCatalog
                 "bUnit has no browser to wait out `DebounceDelay`, so `SearchAsync` searches at once. A search still "
                     + "running after half a second on the app's `TimeProvider` adds \"Searching…\" to the polite "
                     + "announcements, so a test that advances a `FakeTimeProvider` while one waits hears it.",
+                "A multiple select's list that was open before `ChooseAsync` or `UnchooseAsync` stays open, in "
+                    + "either kit, so a test can open it once and choose in several steps.",
             ],
             Telemetry =
             [
@@ -13984,6 +13997,8 @@ public static class ExampleCatalog
                     + "finish, fail or cancel each file.",
                 "The field is ready as soon as `Render` returns, with nothing left to run, so a test can raise "
                     + "events at once.",
+                "`RemoveAsync(name)` and `ClearAsync()` press a file's remove button and the button that clears them "
+                    + "all, in either kit.",
             ],
         },
         new("calendar", "Calendar", ExampleCategory.Inputs,
@@ -16352,6 +16367,8 @@ public static class ExampleCatalog
                     + "(`IsOpenAsync()` in Playwright) reads whether it's open.",
                 "`IsChecked(path)` (`IsCheckedAsync(path)` in Playwright) reads whether a checkbox or radio item is "
                     + "checked, through the submenus named before it, without opening the menu.",
+                "`IsDisabled(path)` (`IsDisabledAsync(path)` in Playwright) reads whether an item is disabled, the "
+                    + "same way.",
                 "In bUnit, check `IsOpen` rather than the items, which are in the markup whether the menu is open or "
                     + "not.",
             ],
@@ -17274,6 +17291,8 @@ public static class ExampleCatalog
                 "`FakeDialogService` answers confirms, questions and alerts with `Answer`, and other dialogs as they "
                     + "open with `AnswerWith<TDialog, TResult>(result)` or `AnswerWithCancel<TDialog, TResult>()`, as "
                     + "the Testing guide shows.",
+                "For a dialog with no result, `AnswerWithConfirm<TDialog>()` confirms it and "
+                    + "`AnswerWithCancel<TDialog>()` cancels it.",
                 "A confirm's, question's or alert's `Message` is the text it shows, or null when the message is "
                     + "content, which a rendered `TbRoot` shows in `[data-part=message]`.",
                 "Answer a confirm with `ConfirmAsync()` for yes or `CancelAsync()` for no; for a question from "
@@ -19261,6 +19280,8 @@ public static class ExampleCatalog
                 "In bUnit, `this.RenderTreeItem<TItem, TKey>(item)` renders an item, or a component of the app's "
                     + "that renders one, inside a real tree.",
                 "`RenderTreeItem` takes the tree's own parameters, such as `Checkable`, as a second argument.",
+                "`RenderTreeItem<TItem, TKey, TComponent>(parameters)` renders the app's component with its "
+                    + "parameters, in place of markup.",
             ],
             Telemetry =
             [
@@ -20623,6 +20644,8 @@ public static class ExampleCatalog
                     + "keys.",
                 "In bUnit, `ClickRowAsync(\"Cedar Flats\")` clicks a row as the browser reports it, raising "
                     + "`OnRowClick` and, with `RowClickSelects`, selecting it. A plain `Click()` on the row doesn't.",
+                "`Page` and `RangeText` (`PageAsync()` and `RangeTextAsync()` in Playwright) read the pager's page "
+                    + "and the range it shows, such as \"11–20 of 42\".",
             ],
             Telemetry =
             [
@@ -21902,6 +21925,9 @@ public static class ExampleCatalog
                 "Find it by its title, as `GetByRole(AriaRole.Heading, new() { Name = \"No trails saved yet\" })`, "
                     + "and its actions by their own roles and names. With a `Status` and no `Title`, the title is the "
                     + "app's text for the status, such as \"Page not found\".",
+                "`page.Tb().EmptyState(\"Page not found\")` in Playwright, or `cut.Tb().EmptyState(...)` in bUnit, "
+                    + "finds it by its title. `TitleAsync()` and `DescriptionAsync()` (`Title` and `Description` in "
+                    + "bUnit) read its title and the text under it.",
             ],
             Telemetry =
             [

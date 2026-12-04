@@ -23,13 +23,17 @@ public static class TrailblazorMarkupExtensions
         new(selector => rendered.FindAll(selector), new ScriptCalls(rendered.Services, rendered.InvokeAsync,
             done => rendered.WaitForStateAsync(done), () => ((IRenderedComponent<IComponent>)rendered)
                 .FindComponents<ListeningInputFile>().Select(input => (IRenderedComponent<InputFile>)input),
-            () => rendered.Render()));
+            // FindComponents leaves out the rendered component itself, which may be the editor.
+            () => ((IRenderedComponent<IComponent>)rendered).FindComponents<TbRichTextEditor>()
+                .Select(editor => editor.Instance).Append(rendered.Instance as TbRichTextEditor)
+                .OfType<TbRichTextEditor>(), () => rendered.Render()));
 }
 
 // Calls the .NET object a component handed its script, as the script would, for what only a script sees, such as
 // where a drag drops.
 internal sealed class ScriptCalls(IServiceProvider services, Func<Func<Task>, Task> invoke,
-    Func<Func<bool>, Task> waitFor, Func<IEnumerable<IRenderedComponent<InputFile>>> inputFiles, Action render)
+    Func<Func<bool>, Task> waitFor, Func<IEnumerable<IRenderedComponent<InputFile>>> inputFiles,
+    Func<IEnumerable<TbRichTextEditor>> richTextEditors, Action render)
 {
     // The drag events of the sortable list or grid with this accessible name, among those still in use.
     public SortableEvents Sortable(string? name) => Attached(() =>
@@ -194,6 +198,10 @@ internal sealed class ScriptCalls(IServiceProvider services, Func<Func<Task>, Ta
             services.GetRequiredService<NavigationManager>().NavigateTo(href);
         }
     }
+
+    // The canonical HTML the script of the rich text editor with this editing area id holds.
+    public string RichTextHtml(string id) => richTextEditors().Select(editor => editor.Shown)
+        .Single(shown => shown.Id == id).Html;
 
     // The file input with this id, which the browser hands the files a user picks or drops.
     public IRenderedComponent<InputFile> InputFile(string id) => inputFiles()
@@ -995,6 +1003,21 @@ public sealed class TrailblazorMarkup
         Notices.Collapsed(statistic.QuerySelector(":scope > [data-part=label]")!.TextContent) == label)],
         "statistic", label));
 
+    /// <summary>The <c>TbBadge</c> with this <c>Label</c> while it shows, or on the button or link with this
+    /// accessible name whether it shows or not; the only one in the scope when no name is given.</summary>
+    public TbBadgeDriver Badge(string? name = null) => new(() => Only([.. _findAll(".tb-badge-host").Where(host =>
+        name is null || host.QuerySelector(":scope > [data-part=badge] > .tb-visually-hidden")?.TextContent == name
+        || host.QuerySelectorAll("button, a").Any(marked => marked.Closest("[data-part=badge]") is null
+            && Choices.NameOf(marked) == name))],
+        "badge", name));
+
+    /// <summary>The <c>TbEmptyState</c> with this title, such as "No trails saved yet", or the only one when none is
+    /// given.</summary>
+    public TbEmptyStateDriver EmptyState(string? title = null) => new(() => Only([.. _findAll(".tb-empty-state")
+        .Where(state => title is null
+            || Notices.Collapsed(state.QuerySelector(":scope > [data-part=title]")!.TextContent) == title)],
+        "empty state", title));
+
     /// <summary>The only <c>TbRatingDisplay</c> in the scope; <see cref="Within"/> tells several apart.</summary>
     public TbRatingDisplayDriver RatingDisplay() =>
         new(() => Only([.. _findAll(".tb-rating-display")], "rating display", null, takesName: false));
@@ -1309,9 +1332,9 @@ public sealed class TbSelectDriver : TbFieldDriver
     /// <summary>Chooses the options with these names, as clicking them does: the one option of a select, or each one
     /// not yet chosen in a multiple select, keeping what is already chosen. On a static page the select is a native
     /// one that posts with its form, so this throws, as it does for a disabled or read-only select, or a disabled
-    /// option. As in a browser,
-    /// the list is opened before each option if it's closed, and closed once they're chosen, so the app's
-    /// <c>OpenChanged</c> runs.</summary>
+    /// option. As in a browser, the list is opened before each option if it's closed, so the app's
+    /// <c>OpenChanged</c> runs. A multiple select's list that was open before the call stays open; otherwise the
+    /// list is closed once they're chosen.</summary>
     public async Task ChooseAsync(params string[] options) => await SetChosenAsync(options, choose: true);
 
     /// <summary>The names of the selected options, in order. A list of more than 100 options shows only those in
@@ -1417,8 +1440,9 @@ public sealed class TbSelectDriver : TbFieldDriver
     private async Task SetChosenAsync(string[] options, bool choose)
     {
         Choices.ThrowIfStaticOrDisabled(_find());
+        var keepOpen = IsOpen && Choosable().Multiple;
         await Choices.SetChosenAsync(Choosable, options, choose, OpenAsync);
-        if (StillOpen())
+        if (!keepOpen && StillOpen())
         {
             await CloseAsync();
         }
@@ -3060,6 +3084,14 @@ public sealed class TbButtonDriver
     /// <summary>Whether a toggle button shows its mixed state, on for only part of what it acts on.</summary>
     public bool IsMixed => _find().GetAttribute("aria-pressed") == "mixed";
 
+    /// <summary>Whether the button is off, by its own <c>Disabled</c>, its group's or its form's, including one that
+    /// stays focusable to show its <c>DisabledReason</c>. A busy button isn't disabled.</summary>
+    public bool IsDisabled => _find().HasAttribute("data-disabled");
+
+    /// <summary>The <c>DisabledReason</c> a disabled button shows and is described by, or null when it shows none.
+    /// </summary>
+    public string? DisabledReason => _find().QuerySelector(":scope > [data-part=reason]")?.TextContent;
+
     /// <summary>Clicks the button, as a user does, which raises its <c>OnClick</c>; a link button that opens in the
     /// same tab also takes the test's <c>NavigationManager</c> to its address. Throws for a busy or disabled button, and
     /// on a static page for any button but a link, since there it does nothing or the browser posts its form.</summary>
@@ -3579,6 +3611,54 @@ public sealed class TbStatisticDriver
     public bool IsBusy => _find().GetAttribute("aria-busy") == "true";
 }
 
+/// <summary>A <c>TbBadge</c>: a count or a dot, on its own or on the content it marks.</summary>
+public sealed class TbBadgeDriver
+{
+    private readonly Func<IElement> _find;
+
+    internal TbBadgeDriver(Func<IElement> find) => _find = find;
+
+    /// <summary>The badge's host, around the content it marks and the badge itself.</summary>
+    public IElement Element => _find();
+
+    /// <summary>Whether the badge shows: it hides while <c>Visible</c> is off, or its count is 0 without
+    /// <c>ShowZero</c>.</summary>
+    public bool IsShown => Badge() is not null;
+
+    /// <summary>The badge's <c>Count</c>, even past its <c>Max</c>, or null for a dot or a badge that doesn't show.
+    /// </summary>
+    public int? Count => Badge()?.GetAttribute("data-count") is { Length: > 0 } count
+        ? int.Parse(count, CultureInfo.InvariantCulture) : null;
+
+    /// <summary>The count as it shows, such as "99+" past its <c>Max</c>, or an empty string for a dot or a badge that
+    /// doesn't show.</summary>
+    public string Text => Notices.Collapsed(Badge()?.QuerySelector(":scope > [data-part=count]")?.TextContent ?? "");
+
+    /// <summary>The <c>Label</c> screen readers hear in place of the count, or null without one.</summary>
+    public string? Label => Badge()?.QuerySelector(":scope > .tb-visually-hidden")?.TextContent;
+
+    private IElement? Badge() => _find().QuerySelector(":scope > [data-part=badge]");
+}
+
+/// <summary>A <c>TbEmptyState</c>: what's missing, or a result page, with what to do next.</summary>
+public sealed class TbEmptyStateDriver
+{
+    private readonly Func<IElement> _find;
+
+    internal TbEmptyStateDriver(Func<IElement> find) => _find = find;
+
+    /// <summary>The empty state.</summary>
+    public IElement Element => _find();
+
+    /// <summary>The title it shows: its <c>Title</c>, or its <c>Status</c>'s.</summary>
+    public string Title => Notices.Collapsed(_find().QuerySelector(":scope > [data-part=title]")!.TextContent);
+
+    /// <summary>The text under the title, its <c>Description</c> or <c>ChildContent</c>, or an empty string without
+    /// either.</summary>
+    public string Description =>
+        Notices.Collapsed(_find().QuerySelector(":scope > [data-part=description]")?.TextContent ?? "");
+}
+
 /// <summary>A <c>TbRatingDisplay</c>: stars that show a rating, such as 4.3 out of 5.</summary>
 public sealed class TbRatingDisplayDriver
 {
@@ -3972,6 +4052,25 @@ public sealed class TbTextFieldDriver : TbFieldDriver
         }
 
         await LeaveAsync();
+    }
+
+    /// <summary>Presses Enter in the field, as a user does, and waits until its <c>OnEnter</c> has run. Throws for a
+    /// field without an <c>OnEnter</c>, a multi-line field, where Enter adds a line, and a disabled field.</summary>
+    public async Task PressEnterAsync()
+    {
+        var input = _find();
+        if (Choices.IsDisabled(input))
+        {
+            throw new InvalidOperationException("This field is disabled, so a user can't press Enter in it.");
+        }
+
+        if (!input.HasAttribute("blazor:ontbenter"))
+        {
+            throw new InvalidOperationException("This field has no OnEnter for Enter to raise, or takes several "
+                + "lines, where Enter adds a line.");
+        }
+
+        await input.TriggerEventAsync("ontbenter", EventArgs.Empty);
     }
 
     /// <summary>Whether a <c>Revealable</c> password field shows its password.</summary>
@@ -5310,6 +5409,16 @@ public sealed class TbFileUploadDriver : TbFieldDriver
     public async Task RetryAsync(string file) => await PressAsync(Listed(file).QuerySelector("[data-part=retry]"),
         $"\"{file}\" hasn't failed or been canceled.");
 
+    /// <summary>Takes the listed file with this name off the field, as its remove button does. Throws while that file
+    /// is being sent, when its button cancels instead, and for a disabled or read-only field.</summary>
+    public async Task RemoveAsync(string file) => await PressAsync(Listed(file).QuerySelector("[data-part=remove]"),
+        $"\"{file}\" can't be removed: it's being sent, or the field is disabled or read-only.");
+
+    /// <summary>Takes every file off the field, as its Clear button does. Throws when the field lists no files, or is
+    /// disabled or read-only.</summary>
+    public async Task ClearAsync() => await PressAsync(FieldRoot().QuerySelector("[data-part=clear]"),
+        "The field has no enabled Clear button: it lists no files, or is disabled or read-only.");
+
     private IElement Listed(string file) =>
         FieldRoot().QuerySelectorAll("[data-part=file]").FirstOrDefault(item => item.GetAttribute("data-name") == file)
         ?? throw new InvalidOperationException($"The field lists no file named \"{file}\".");
@@ -5823,6 +5932,10 @@ public sealed class TbRichTextEditorDriver : TbFieldDriver
     /// throws, since the user can't change it.</summary>
     public async Task EnterAsync(string html) =>
         await Unlocked().TriggerEventAsync("ontbrichtextchange", new RichTextChangeEventArgs { Html = html });
+
+    /// <summary>The canonical HTML of the editor's text: only the formats the editor allows, written the same way
+    /// whatever HTML put them in.</summary>
+    public string Html => _scripts.RichTextHtml(_find().Id!);
 
     private IElement Unlocked()
     {
@@ -6689,6 +6802,16 @@ public sealed class TbGridDriver
 
         throw new InvalidOperationException($"The \"{column}\" column didn't sort {wanted}.");
     }
+
+    /// <summary>The page the grid shows, counting from 1; 1 when its pager shows no page buttons, or it has no pager.
+    /// </summary>
+    public int Page => Element.QuerySelector(":scope > [data-part=pager] nav") is { } pages
+        ? int.Parse(pages.GetAttribute("data-page")!, CultureInfo.InvariantCulture) : 1;
+
+    /// <summary>The pager's summary of the rows shown, such as "1–10 of 42", or null when the grid has no pager.
+    /// </summary>
+    public string? RangeText =>
+        Element.QuerySelector(":scope > [data-part=pager] > [data-part=summary]")?.TextContent.Trim();
 
     /// <summary>Goes to this page with the grid's pager, as <see cref="TbPaginationDriver.GoToPageAsync"/> does.
     /// </summary>
@@ -8508,6 +8631,17 @@ public sealed class TbMenuDriver
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
         return Find(ListAt(Trigger(), path[..^1]), path[^1], "[role=menuitemcheckbox], [role=menuitemradio]",
             "checkbox or radio item").GetAttribute("aria-checked") == "true";
+    }
+
+    /// <summary>Whether the item with this name, through the submenus named before it, is disabled. The items are in
+    /// the markup whether the menu is open or not, so this reads it either way. Throws for a name the menu doesn't
+    /// have.</summary>
+    public bool IsDisabled(params string[] path)
+    {
+        ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
+        return Find(ListAt(Trigger(), path[..^1]), path[^1],
+            "[role=menuitem], [role=menuitemcheckbox], [role=menuitemradio]", "item").GetAttribute("aria-disabled")
+            == "true";
     }
 
     // The list the trigger opens, or the one reached through these submenus.

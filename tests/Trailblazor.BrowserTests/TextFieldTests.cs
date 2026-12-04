@@ -19,6 +19,21 @@ public class TextFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Helper_ShouldPressEnterAndWaitForOnEnter_WhenTheFieldHasOne(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/text-field");
+        var stop = page.Tb().TextField("Add a stop");
+
+        await stop.EnterAsync("Summit");
+        await stop.PressEnterAsync();
+
+        // Read without retrying, since the helper waits until the app has handled the Enter.
+        Assert.Equal(1, await page.GetByText("Stops: Trailhead, Summit", new() { Exact = true }).CountAsync());
+        Assert.Equal("", await stop.TextAsync());
+        await Assert.ThrowsAsync<InvalidOperationException>(() => page.Tb().TextField("Name").PressEnterAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task OnEnter_ShouldSeeTheFittedText_WhenEnterIsPressedInAMaskedField(string browser)
     {
         var page = await OpenAsync(browser, "/text-field-enter");

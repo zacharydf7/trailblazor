@@ -214,6 +214,27 @@ public class TrailblazorBunitExtensionsTests : BunitContext
     }
 
     [Fact]
+    public async Task RenderTreeItem_ShouldRenderTheComponentInARealTree_WhenGivenItsParameters()
+    {
+        this.AddTrailblazor();
+        var expanded = new List<bool>();
+        var cut = this.RenderTreeItem<string, string, TbTreeItem<string>>(item => item
+            .Add(row => row.Text, "Packing list").Add(row => row.ExpandedChanged, (bool open) => expanded.Add(open))
+            .Add(row => row.ChildContent, (RenderFragment)(child =>
+            {
+                child.OpenComponent<TbTreeItem<string>>(0);
+                child.AddComponentParameter(1, nameof(TbTreeItem<string>.Text), "Boots");
+                child.AddComponentParameter(2, nameof(TbTreeItem<string>.Value), "boots");
+                child.CloseComponent();
+            })), tree => tree.Add(view => view.Checkable, true));
+
+        await cut.Tb().Tree().ExpandAsync("Packing list");
+
+        Assert.Equal([true], expanded);
+        Assert.Equal("false", cut.Tb().Tree().Item("Packing list", "Boots").GetAttribute("aria-checked"));
+    }
+
+    [Fact]
     public async Task ShowDialogAsync_ShouldOpenADialogWithABooleanResult_WhenItIsATbDialogContentOfBool()
     {
         this.AddTrailblazor();

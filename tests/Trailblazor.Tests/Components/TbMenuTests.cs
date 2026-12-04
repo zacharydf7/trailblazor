@@ -85,6 +85,22 @@ public class TbMenuTests : BunitContext
         Assert.Throws<InvalidOperationException>(() => view.IsChecked("Trails"));
     }
 
+    [Fact]
+    public void Driver_ShouldReadWhetherAnItemIsDisabled_WhenItIsInASubmenuOfAClosedMenu()
+    {
+        var cut = Render<TbMenu>(parameters => parameters.Add(menu => menu.Label, "Trip")
+            .AddChildContent<TbMenuItem>(item => item.Add(i => i.Disabled, true).AddChildContent("Archive"))
+            .AddChildContent<TbMenuItem>(item => item.AddChildContent("Rename"))
+            .AddChildContent<TbSubMenu>(submenu => submenu.Add(s => s.Label, "Export")
+                .AddChildContent<TbMenuCheckboxItem>(item => item.Add(i => i.Disabled, true).AddChildContent("PDF"))
+                .AddChildContent<TbMenuItem>(item => item.AddChildContent("CSV"))));
+        var trip = cut.Tb().Menu("Trip");
+
+        Assert.Equal((true, false, false, true, false), (trip.IsDisabled("Archive"), trip.IsDisabled("Rename"),
+            trip.IsDisabled("Export"), trip.IsDisabled("Export", "PDF"), trip.IsDisabled("Export", "CSV")));
+        Assert.Throws<InvalidOperationException>(() => trip.IsDisabled("PDF"));
+    }
+
     [Theory]
     [InlineData("ctrl+shift+K", "Control+Shift+K")]
     [InlineData("alt+META+Delete", "Alt+Meta+Delete")]

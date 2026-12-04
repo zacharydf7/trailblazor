@@ -59,6 +59,11 @@ public sealed class FakeDialogService : IDialogService
     /// would. A later answer for the same dialog type replaces this one.</summary>
     public void AnswerWithCancel<TDialog>() where TDialog : TbDialogContent<bool> => AnswerWithCancel<TDialog, bool>();
 
+    /// <summary>Confirms each <typeparamref name="TDialog"/>, a dialog with no result, as it opens, as its
+    /// <c>ConfirmAsync()</c> would, so <see cref="ShowAsync{TDialog}"/> returns true. A later answer for the same
+    /// dialog type replaces this one.</summary>
+    public void AnswerWithConfirm<TDialog>() where TDialog : TbDialogContent<bool> => AnswerWith<TDialog, bool>(true);
+
     /// <summary>The last <typeparamref name="TDialog"/> opened, to check its title and parameters and close it. A title
     /// from the content's <c>DefaultTitle</c> is there only once a rendered <see cref="TbRoot"/> shows the dialog.
     /// </summary>

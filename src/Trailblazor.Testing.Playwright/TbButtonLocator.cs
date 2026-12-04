@@ -25,6 +25,19 @@ public sealed class TbButtonLocator(ILocator scope, string name)
     /// <summary>Whether a toggle button shows its mixed state, on for only part of what it acts on.</summary>
     public async Task<bool> IsMixedAsync() => await AttributeAsync("aria-pressed") == "mixed";
 
+    /// <summary>Whether the button is off, by its own <c>Disabled</c>, its group's or its form's, including one that
+    /// stays focusable to show its <c>DisabledReason</c>. A busy button isn't disabled.</summary>
+    public async Task<bool> IsDisabledAsync() => await AttributeAsync("data-disabled") is not null;
+
+    /// <summary>The <c>DisabledReason</c> a disabled button shows and is described by, or null when it shows none.
+    /// </summary>
+    public async Task<string?> DisabledReasonAsync()
+    {
+        await FoundAsync();
+        var reason = Element.Locator(":scope > [data-part=reason]");
+        return await reason.CountAsync() == 0 ? null : await reason.TextContentAsync();
+    }
+
     private async Task<string?> AttributeAsync(string attribute)
     {
         await FoundAsync();

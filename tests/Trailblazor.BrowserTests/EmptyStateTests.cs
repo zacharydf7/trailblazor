@@ -1,7 +1,21 @@
+using Trailblazor.Testing.Playwright;
+
 namespace Trailblazor.BrowserTests;
 
 public class EmptyStateTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Helper_ShouldReadTheTitleAndDescription_WhenFoundByTitle(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/empty-state");
+        var saved = page.Tb().EmptyState("No trails saved yet");
+        var missing = (await OpenAsync(browser, "/examples/empty-state/status")).Tb().EmptyState();
+
+        Assert.Equal(("No trails saved yet", "Trails you save show here, ready for your next hike."),
+            (await saved.TitleAsync(), await saved.DescriptionAsync()));
+        Assert.Equal("Page not found", await missing.TitleAsync());
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task EmptyState_ShouldHideItsIconFromScreenReaders_WhenRendered(string browser)
     {

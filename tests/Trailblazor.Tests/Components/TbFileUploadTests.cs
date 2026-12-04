@@ -2,6 +2,7 @@ using Bunit;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
+using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
 
@@ -353,6 +354,23 @@ public class TbFileUploadTests : BunitContext
 
         Assert.Null(_files);
         Assert.Empty(cut.FindAll("[data-part=file]"));
+    }
+
+    [Fact]
+    public async Task Driver_ShouldRemoveAFileAndClearTheRest_WhenItsHelpersAreUsed()
+    {
+        var cut = RenderUpload(parameters => parameters.Add(upload => upload.Multiple, true));
+        var field = cut.Tb().FileUpload("Documents");
+        await field.ChooseAsync(Pdf("a.pdf"), Pdf("b.pdf"), Pdf("c.pdf"));
+
+        await field.RemoveAsync("b.pdf");
+        var left = _files!.Select(file => file.Name).ToList();
+        await field.ClearAsync();
+
+        Assert.Equal(["a.pdf", "c.pdf"], left);
+        Assert.Equal((null, 0), (_files, field.Files.Count));
+        await Assert.ThrowsAsync<InvalidOperationException>(field.ClearAsync);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => field.RemoveAsync("a.pdf"));
     }
 
     [Fact]

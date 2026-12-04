@@ -20,3 +20,26 @@ Trailblazor.Testing.Playwright.SavedFile.Types.get -> System.Collections.Generic
 Trailblazor.Testing.Playwright.SavedFile.Types.init -> void
 Trailblazor.Testing.Playwright.TbAccordionItemLocator.ErrorAsync() -> System.Threading.Tasks.Task<string?>!
 Trailblazor.Testing.Playwright.TbTabsLocator.ErrorOfAsync(string! tab) -> System.Threading.Tasks.Task<string?>!
+Trailblazor.Testing.Playwright.TbMenuLocator.IsDisabledAsync(params string![]! path) -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbButtonLocator.IsDisabledAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbButtonLocator.DisabledReasonAsync() -> System.Threading.Tasks.Task<string?>!
+Trailblazor.Testing.Playwright.TbTextFieldLocator.PressEnterAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbFileUploadLocator.RemoveAsync(string! file) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbFileUploadLocator.ClearAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbGridLocator.PageAsync() -> System.Threading.Tasks.Task<int>!
+Trailblazor.Testing.Playwright.TbGridLocator.RangeTextAsync() -> System.Threading.Tasks.Task<string?>!
+Trailblazor.Testing.Playwright.TbBadgeLocator
+Trailblazor.Testing.Playwright.TbBadgeLocator.TbBadgeLocator(Microsoft.Playwright.ILocator! scope, string? name) -> void
+Trailblazor.Testing.Playwright.TbBadgeLocator.CountAsync() -> System.Threading.Tasks.Task<int?>!
+Trailblazor.Testing.Playwright.TbBadgeLocator.Element.get -> Microsoft.Playwright.ILocator!
+Trailblazor.Testing.Playwright.TbBadgeLocator.IsShownAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbBadgeLocator.LabelAsync() -> System.Threading.Tasks.Task<string?>!
+Trailblazor.Testing.Playwright.TbBadgeLocator.TextAsync() -> System.Threading.Tasks.Task<string!>!
+Trailblazor.Testing.Playwright.TbEmptyStateLocator
+Trailblazor.Testing.Playwright.TbEmptyStateLocator.TbEmptyStateLocator(Microsoft.Playwright.ILocator! scope, string? title) -> void
+Trailblazor.Testing.Playwright.TbEmptyStateLocator.DescriptionAsync() -> System.Threading.Tasks.Task<string!>!
+Trailblazor.Testing.Playwright.TbEmptyStateLocator.Element.get -> Microsoft.Playwright.ILocator!
+Trailblazor.Testing.Playwright.TbEmptyStateLocator.TitleAsync() -> System.Threading.Tasks.Task<string!>!
+Trailblazor.Testing.Playwright.TrailblazorPage.Badge(string? name = null) -> Trailblazor.Testing.Playwright.TbBadgeLocator!
+Trailblazor.Testing.Playwright.TrailblazorPage.EmptyState(string? title = null) -> Trailblazor.Testing.Playwright.TbEmptyStateLocator!
+Trailblazor.Testing.Playwright.TbRichTextEditorLocator.HtmlAsync() -> System.Threading.Tasks.Task<string!>!

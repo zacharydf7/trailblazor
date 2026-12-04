@@ -9,9 +9,9 @@ public class EmptyStateScenarioTests(BrowserFixture fixture) : BrowserTest(fixtu
     public async Task NoTrails_ShouldOpenTheTrailFinder_WhenItsActionIsClicked(string browser)
     {
         var page = await OpenAsync(browser, "/examples/empty-state/basic");
-        await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "No trails saved yet" })).ToBeVisibleAsync();
+        Assert.Equal("No trails saved yet", await page.Tb().EmptyState().TitleAsync());
 
-        // The empty state has no helper of its own; its action is a TbButton, found by its name.
+        // Its action is a TbButton, found by its name.
         await page.Tb().Button("Find a trail").ClickAsync();
 
         await Expect(page.Locator("output")).ToHaveTextAsync("Opened the trail finder.");

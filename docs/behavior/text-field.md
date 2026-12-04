@@ -77,6 +77,10 @@ Familiar apps: any web form, Windows and macOS text boxes, the search box in a m
 - [x] With a `TelemetryName`, typed text counts one `change` once it's committed, when the field is left or Enter is pressed, not one for each key, even with `UpdateOnInput`; text typed back to what it was, a value the app sets, a form reset or a smart paste counts nothing. `FieldTelemetryTests.TextField_ShouldCountOneChangeWithoutTheValue_WhenTheUserCommitsANewValue`, `FieldTelemetryTests.TextField_ShouldCountTheTypingOnceOnCommitNotPerKey_WhenItUpdatesOnInput`, `FieldTelemetryTests.TextField_ShouldCountNothing_WhenTypingIsUndoneBeforeTheCommit`, `FieldTelemetryTests.TextField_ShouldCountNothing_WhenTheAppSetsTheValue`, `FieldTelemetryTests.TextField_ShouldCountNothingForAFormResetAndCountTypingAfterIt_WhenTheResetCutTypingShort`, `FieldTelemetryTests.TextField_ShouldCountNothing_WhenASmartPasteFillsIt`
 - [x] A value its validation refuses still counts its `change`, and isn't counted in `trailblazor.control.failed`. `FieldTelemetryTests.TextField_ShouldCountTheChangeButNoFailure_WhenItsValidationFails`
 
+## Testing helpers
+
+- [x] A field with an `OnEnter` counts in `data-enter` each Enter whose `OnEnter` has finished, and `PressEnterAsync` waits for it, even when Enter first commits typed text. `TbTextFieldTests.PressEnter_ShouldRaiseOnEnterAndCountIt_WhenTheFieldHasOne`, `TextFieldTests.Helper_ShouldPressEnterAndWaitForOnEnter_WhenTheFieldHasOne`, `HelperWaitTests.TextField_ShouldReturnOnceOnEnterHasRun_WhenEnterAlsoCommitsTypedText`
+
 ## Not applicable
 
 - Escape: a plain text box has no action for it. A browser's search box may clear on it, and `Clearable` adds a button.

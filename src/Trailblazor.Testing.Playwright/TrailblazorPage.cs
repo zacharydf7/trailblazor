@@ -444,6 +444,14 @@ public sealed class TrailblazorPage(ILocator scope)
     /// <summary>The only <c>TbRatingDisplay</c> in the scope; scope the page to tell several apart.</summary>
     public TbRatingDisplayLocator RatingDisplay() => new(scope);
 
+    /// <summary>The <c>TbBadge</c> with this <c>Label</c> while it shows, or on the button or link with this
+    /// accessible name whether it shows or not; the only one in the scope when no name is given.</summary>
+    public TbBadgeLocator Badge(string? name = null) => new(scope, name);
+
+    /// <summary>The <c>TbEmptyState</c> with this title, such as "No trails saved yet", or the only one when none is
+    /// given.</summary>
+    public TbEmptyStateLocator EmptyState(string? title = null) => new(scope, title);
+
     /// <summary>The <c>TbAsyncContent</c> with this <c>Label</c>, such as "groups", or the only one in the scope when
     /// no label is given.</summary>
     public TbAsyncContentLocator AsyncContent(string? label = null) => new(scope, label);
@@ -928,10 +936,11 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
 {
     /// <summary>Chooses the options with these names: the one option of a select, or each one not yet chosen in a
     /// multiple select, keeping what is already chosen. It waits until the app has each option, and until the app's
-    /// <c>OpenChanged</c> has finished for each open and close of the list. A statically rendered select is a native
-    /// one, and is chosen the native way; one still prerendering is waited for. A disabled or read-only select throws,
-    /// and so do a disabled option and a name it doesn't have, listing the options it does have; in a list long enough
-    /// to show only those in view, a missing name times out instead.</summary>
+    /// <c>OpenChanged</c> has finished for each open and close of the list. A multiple select's list that was open
+    /// before the call stays open; otherwise the list is closed once they're chosen. A statically rendered select is
+    /// a native one, and is chosen the native way; one still prerendering is waited for. A disabled or read-only
+    /// select throws, and so do a disabled option and a name it doesn't have, listing the options it does have; in a
+    /// list long enough to show only those in view, a missing name times out instead.</summary>
     public async Task ChooseAsync(params string[] options)
     {
         ArgumentOutOfRangeException.ThrowIfZero(options.Length, nameof(options));
@@ -945,11 +954,10 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
     }
 
     /// <summary>Unchooses the options with these names in a multiple select, as clicking them again does, leaving the
-    /// others chosen. It opens and closes the list as <see cref="OpenAsync"/> and <see cref="CloseAsync"/> do, so the
-    /// app's <c>OpenChanged</c> has finished. A select that takes one option throws; clear it with
-    /// <see cref="ClearAsync"/>. On a static page this throws too, since a native select posts with its form. A
-    /// disabled or read-only select throws as well, and so does a disabled option.
-    /// </summary>
+    /// others chosen. It opens the list as <see cref="OpenAsync"/> does, and closes it as <see cref="CloseAsync"/>
+    /// does unless it was open before the call, so the app's <c>OpenChanged</c> has finished. A select that takes one
+    /// option throws; clear it with <see cref="ClearAsync"/>. On a static page this throws too, since a native select
+    /// posts with its form. A disabled or read-only select throws as well, and so does a disabled option.</summary>
     public async Task UnchooseAsync(params string[] options)
     {
         ArgumentOutOfRangeException.ThrowIfZero(options.Length, nameof(options));
@@ -1183,6 +1191,7 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
         // The keys and clicks work once the select's script has attached.
         await Scope.ReadyAsync(scope, control);
         var listbox = await ListboxAsync(control);
+        var wasOpen = await Scope.IsOpenAsync(listbox);
         var multiple = await listbox.GetAttributeAsync("aria-multiselectable") == "true";
         if (choose)
         {
@@ -1236,7 +1245,12 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
             }
         }
 
-        // A multiple select stays open for more choices.
+        // A multiple select stays open for more choices, so close it here unless it was open before the call.
+        if (wasOpen && multiple)
+        {
+            return;
+        }
+
         var open = await ListboxAsync(control);
         await Commit.ToggledAsync(control, async () =>
         {
@@ -1607,6 +1621,22 @@ public sealed class TbFileUploadLocator(ILocator scope, ILocator field) : TbFiel
     /// <summary>Sends the listed file with this name again, as its retry button does.</summary>
     public Task RetryAsync(string file) =>
         OnceFoundAsync(() => Commit.ClickedAsync(Listed(file).Locator("[data-part=retry]")));
+
+    /// <summary>Takes the listed file with this name off the field, as its remove button does, and waits until the app
+    /// has the files left.</summary>
+    public Task RemoveAsync(string file) =>
+        OnceFoundAsync(() => TakeOffAsync(Listed(file).Locator("[data-part=remove]")));
+
+    /// <summary>Takes every file off the field, as its Clear button does, and waits until the app has the empty value.
+    /// </summary>
+    public Task ClearAsync() => OnceFoundAsync(() => TakeOffAsync(Root.Locator("[data-part=clear]")));
+
+    // The button leaves with the files it takes off, so the wait is on the field's own count of what the app has.
+    private Task TakeOffAsync(ILocator button) => Commit.WaitAsync(Root, async () =>
+    {
+        await button.ClickAsync();
+        return true;
+    });
 
     private ILocator Root =>
         Control.Locator("xpath=ancestor::*[contains(concat(' ', @class, ' '), ' tb-file-upload ')][1]");
@@ -3508,6 +3538,25 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         await AnsweredAsync(() => panel.Locator("[data-part=filter-apply]").ClickAsync());
         await Assertions.Expect(panel).ToBeHiddenAsync();
         await WaitForRowsAsync();
+    }
+
+    /// <summary>The page the grid shows, counting from 1; 1 when its pager shows no page buttons, or it has no pager.
+    /// </summary>
+    public async Task<int> PageAsync()
+    {
+        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        var pages = Root.Locator(":scope > [data-part=pager] nav");
+        return await pages.CountAsync() == 0 ? 1
+            : int.Parse((await pages.GetAttributeAsync("data-page"))!, CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>The pager's summary of the rows shown, such as "1–10 of 42", or null when the grid has no pager.
+    /// </summary>
+    public async Task<string?> RangeTextAsync()
+    {
+        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        var summary = Root.Locator(":scope > [data-part=pager] > [data-part=summary]");
+        return await summary.CountAsync() == 0 ? null : (await summary.TextContentAsync())!.Trim();
     }
 
     /// <summary>Goes to this page of the rows and waits until it is current and a <c>DataProvider</c>'s rows have

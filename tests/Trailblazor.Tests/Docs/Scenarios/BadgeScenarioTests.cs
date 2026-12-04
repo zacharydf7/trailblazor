@@ -14,12 +14,10 @@ public class BadgeScenarioTests : BunitContext
     {
         var cut = Render<BadgeVisibleExample>();
         // The badge is hidden from screen readers, so the button's AriaLabel says the count.
-        Assert.Equal("5", cut.Find("[data-part=badge]").TextContent.Trim());
-        Assert.Single(cut.FindAll("button[aria-label='Inbox, 5 unread']"));
+        Assert.Equal(5, cut.Tb().Badge("Inbox, 5 unread").Count);
 
         await cut.Tb().Button("Mark all read").ClickAsync();
 
-        Assert.Empty(cut.FindAll("[data-part=badge]"));
-        Assert.Single(cut.FindAll("button[aria-label='Inbox']"));
+        Assert.False(cut.Tb().Badge("Inbox").IsShown);
     }
 }

@@ -106,7 +106,15 @@ public class TbDataGridPinnedRowsTests : BunitContext
         Assert.Equal([["Summit Gate", "12"]], grid.Rows);
         Assert.Equal([["Target", "10"]], grid.PinnedTopRows);
         Assert.Equal([["Budget", "40"]], grid.PinnedBottomRows);
-        Assert.Equal("4–4 of 4", cut.Find("[data-part=summary]").TextContent.Trim());
+        Assert.Equal((2, "4–4 of 4"), (grid.Page, grid.RangeText));
+    }
+
+    [Fact]
+    public void Page_ShouldBeTheFirstWithNoRangeText_WhenTheGridHasNoPager()
+    {
+        var grid = RenderHikes().Tb().Grid("Hikes");
+
+        Assert.Equal((1, null), (grid.Page, grid.RangeText));
     }
 
     [Fact]

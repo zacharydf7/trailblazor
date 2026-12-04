@@ -137,6 +137,21 @@ public static class TrailblazorBunitExtensions
             parameters.AddChildContent(item);
         });
 
+    // The overloads differ in their type parameter count, so no call is ambiguous.
+#pragma warning disable RS0026
+    /// <summary>Renders a component of the app's that renders a <see cref="TbTreeItem{TItem}"/>, with these
+    /// parameters, inside a real <see cref="TbTreeView{TItem, TKey}"/>, as the overload that takes a
+    /// <see cref="RenderFragment"/> does.</summary>
+    public static IRenderedComponent<TbTreeView<TItem, TKey>> RenderTreeItem<TItem, TKey, TComponent>(
+        this BunitContext context, Action<ComponentParameterCollectionBuilder<TComponent>> item,
+        Action<ComponentParameterCollectionBuilder<TbTreeView<TItem, TKey>>>? tree = null)
+        where TKey : notnull where TComponent : IComponent => context.Render<TbTreeView<TItem, TKey>>(parameters =>
+        {
+            tree?.Invoke(parameters);
+            parameters.AddChildContent(item);
+        });
+#pragma warning restore RS0026
+
     // bUnit consults its factories as it creates each component, after the services are fixed; this one creates none.
     private sealed class InteractiveByDefault(BunitContext context) : IComponentFactory
     {

@@ -21,6 +21,15 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
         await Commit.WaitAsync(Input, () => PasteAsync(html));
     }
 
+    /// <summary>The canonical HTML of the editor's text, typed or committed: only the formats the editor allows,
+    /// written the same way whatever HTML put them in. Waits for the editor's script to attach.</summary>
+    public async Task<string> HtmlAsync()
+    {
+        await FoundAsync();
+        await Assertions.Expect(Input).ToHaveAttributeAsync("data-ready", "");
+        return await Input.EvaluateAsync<string>("editor => editor.tbHtml()");
+    }
+
     /// <summary>Mentions an item: types this text at the end of the editor's text, chooses the suggestion with this
     /// name, and leaves the editor, which commits it, then waits until the app has it. The text must end with a
     /// trigger and the start of the mention, such as <c>"Thanks @ad"</c>.</summary>

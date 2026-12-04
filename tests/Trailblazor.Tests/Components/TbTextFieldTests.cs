@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Trailblazor.Internal.Events;
+using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
 
@@ -99,6 +100,30 @@ public class TbTextFieldTests : BunitContext
 
         Assert.Equal(["Ada"], heard);
         Assert.False(cut.Find("input").HasAttribute("blazor:onkeydown"));
+    }
+
+    [Fact]
+    public async Task PressEnter_ShouldRaiseOnEnterAndCountIt_WhenTheFieldHasOne()
+    {
+        var heard = 0;
+        var cut = Render<TbTextField<string>>(parameters => parameters.Add(field => field.Label, "Name")
+            .Add(field => field.OnEnter, () => heard++));
+
+        await cut.Tb().TextField("Name").PressEnterAsync();
+
+        Assert.Equal((1, "1"), (heard, cut.Find("input").GetAttribute("data-enter")));
+    }
+
+    [Fact]
+    public async Task PressEnter_ShouldThrow_WhenTheFieldHasNoOnEnterOrTakesSeveralLines()
+    {
+        var cut = Render<TbStack>(parameters => parameters
+            .AddChildContent<TbTextField<string>>(field => field.Add(f => f.Label, "Name"))
+            .AddChildContent<TbTextField<string>>(field => field.Add(f => f.Label, "Notes").Add(f => f.Lines, 3)
+                .Add(f => f.OnEnter, () => { })));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => cut.Tb().TextField("Name").PressEnterAsync());
+        await Assert.ThrowsAsync<InvalidOperationException>(() => cut.Tb().TextField("Notes").PressEnterAsync());
     }
 
     [Fact]

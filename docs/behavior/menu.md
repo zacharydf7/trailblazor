@@ -83,6 +83,7 @@ Familiar apps: Windows and macOS menus, VS Code's and Google Docs' menus
 ## Testing helpers
 
 - [x] The menu counts each open and close in `data-open-commits` on its list once the app's `OpenChanged` has finished, and Playwright's `OpenAsync` and `CloseAsync` wait for it, as `ChooseAsync` does for the close a choice causes, unless the item has `KeepOpen`. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenAPopupsOpenChangedIsSlow`
+- [x] `IsDisabled(path)` reads whether an item is disabled, in a submenu too, without opening the menu. `TbMenuTests.Driver_ShouldReadWhetherAnItemIsDisabled_WhenItIsInASubmenuOfAClosedMenu`, `MenuTests.Helper_ShouldReadWhetherAnItemIsDisabled_WhenTheMenuIsClosed`
 
 ## Not applicable
 

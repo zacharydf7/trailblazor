@@ -242,6 +242,15 @@ public class FakeDialogServiceTests : BunitContext
     }
 
     [Fact]
+    public async Task AnswerWithConfirm_ShouldConfirmADialogWithNoResult_WhenItOpens()
+    {
+        Dialogs.AnswerWithConfirm<NoticeDialog>();
+
+        Assert.True(await Dialogs.ShowAsync<NoticeDialog>("Trail notice"));
+        Assert.Empty(Dialogs.OpenDialogs);
+    }
+
+    [Fact]
     public async Task AnswerWith_ShouldLeaveTheDialogOpen_WhenTheAnswerIsForAnotherDialog()
     {
         Dialogs.AnswerWith<OtherDialog, string>("Eagle Ridge");

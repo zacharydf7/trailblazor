@@ -64,6 +64,10 @@ Familiar apps: the buttons in any native dialog, Gmail's and GitHub's action but
 - [x] In forced colors, the busy spinner keeps its gap, so it can be seen turning. `ForcedColorsTests.Spinner_ShouldKeepItsGap_WhenColorsAreForced`
 - [x] With reduced motion, nothing on it moves: its transitions and animations take no time, apart from an animation that only fades. `ReducedMotionTests.Example_ShouldHaveNoMotion_WhenMotionIsReduced`, `AccessibilityStatusTests.Stylesheet_ShouldOverrideEveryOtherDuration_WhenMotionIsReduced`
 
+## Testing helpers
+
+- [x] `IsDisabled` and `DisabledReason` read whether a button is off and the reason it's described by, apart from being busy. `DisabledReasonTests.Driver_ShouldReadWhetherAButtonIsOffAndWhy_WhenDisabledWithOrWithoutAReasonOrBusy`, `DriverReadsTests.Disabled_ShouldReadWhetherAButtonIsOffAndWhy_WhenDisabledWithOrWithoutAReason`
+
 ## Not applicable
 
 - Space on a button with an `Href`: it's a link, and links only take Enter.

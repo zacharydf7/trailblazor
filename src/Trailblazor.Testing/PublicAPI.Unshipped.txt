@@ -23,3 +23,26 @@ Trailblazor.Testing.FakeBrowserService.CanPickFolder.set -> void
 Trailblazor.Testing.FakeBrowserService.CanPickFolderAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.TbAccordionItemDriver.Error.get -> string?
 Trailblazor.Testing.TbTabsDriver.ErrorOf(string! tab) -> string?
+Trailblazor.Testing.FakeDialogService.AnswerWithConfirm<TDialog>() -> void
+Trailblazor.Testing.TbMenuDriver.IsDisabled(params string![]! path) -> bool
+Trailblazor.Testing.TbButtonDriver.IsDisabled.get -> bool
+Trailblazor.Testing.TbButtonDriver.DisabledReason.get -> string?
+Trailblazor.Testing.TbTextFieldDriver.PressEnterAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbFileUploadDriver.RemoveAsync(string! file) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbFileUploadDriver.ClearAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.Page.get -> int
+Trailblazor.Testing.TbGridDriver.RangeText.get -> string?
+Trailblazor.Testing.TbBadgeDriver
+Trailblazor.Testing.TbBadgeDriver.Count.get -> int?
+Trailblazor.Testing.TbBadgeDriver.Element.get -> AngleSharp.Dom.IElement!
+Trailblazor.Testing.TbBadgeDriver.IsShown.get -> bool
+Trailblazor.Testing.TbBadgeDriver.Label.get -> string?
+Trailblazor.Testing.TbBadgeDriver.Text.get -> string!
+Trailblazor.Testing.TbEmptyStateDriver
+Trailblazor.Testing.TbEmptyStateDriver.Description.get -> string!
+Trailblazor.Testing.TbEmptyStateDriver.Element.get -> AngleSharp.Dom.IElement!
+Trailblazor.Testing.TbEmptyStateDriver.Title.get -> string!
+Trailblazor.Testing.TrailblazorMarkup.Badge(string? name = null) -> Trailblazor.Testing.TbBadgeDriver!
+Trailblazor.Testing.TrailblazorMarkup.EmptyState(string? title = null) -> Trailblazor.Testing.TbEmptyStateDriver!
+Trailblazor.Testing.TbRichTextEditorDriver.Html.get -> string!
+static Trailblazor.Testing.TrailblazorBunitExtensions.RenderTreeItem<TItem, TKey, TComponent>(this Bunit.BunitContext! context, System.Action<Bunit.ComponentParameterCollectionBuilder<TComponent>!>! item, System.Action<Bunit.ComponentParameterCollectionBuilder<Trailblazor.TbTreeView<TItem, TKey>!>!>? tree = null) -> Bunit.IRenderedComponent<Trailblazor.TbTreeView<TItem, TKey>!>!

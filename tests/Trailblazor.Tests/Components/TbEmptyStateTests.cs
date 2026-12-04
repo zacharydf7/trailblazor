@@ -1,6 +1,7 @@
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
 
@@ -11,6 +12,22 @@ public class TbEmptyStateTests : BunitContext
     public TbEmptyStateTests()
     {
         this.AddTrailblazor();
+    }
+
+    [Fact]
+    public void Driver_ShouldReadTheTitleAndDescription_WhenFoundByTitleOrAsTheOnlyOne()
+    {
+        var cut = Render<TbStack>(parameters => parameters
+            .AddChildContent<TbEmptyState>(state => state.Add(s => s.Title, "No trails saved yet")
+                .Add(s => s.Description, "Trails you save show here."))
+            .AddChildContent<TbEmptyState>(state => state.Add(s => s.Status, EmptyStateStatus.NotFound)));
+
+        var saved = cut.Tb().EmptyState("No trails saved yet");
+        var missing = cut.Tb().EmptyState("Page not found");
+
+        Assert.Equal(("No trails saved yet", "Trails you save show here."), (saved.Title, saved.Description));
+        Assert.Equal(("Page not found", ""), (missing.Title, missing.Description));
+        Assert.Throws<InvalidOperationException>(() => cut.Tb().EmptyState().Title);
     }
 
     [Fact]

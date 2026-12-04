@@ -194,6 +194,8 @@ public class DataGridTests(BrowserFixture fixture) : DataGridKeysTests(fixture)
         Assert.Equal(["7.0", "7.0", "7.0", "5.5"], await hours.AllTextContentsAsync());
         await log.GoToPageAsync(2);
         Assert.Equal("5.5", await hours.First.TextContentAsync());
+        Assert.Equal(2, await log.PageAsync());
+        Assert.StartsWith("5–", await log.RangeTextAsync());
         await (await log.CellAsync("Lake camp", "Hours")).ClickAsync();
 
         await Expect(log.Row("Lake camp")).ToHaveAttributeAsync("data-selected", "");

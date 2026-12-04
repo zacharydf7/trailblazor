@@ -59,17 +59,36 @@ public sealed class TbMenuLocator(ILocator scope, ILocator trigger)
     public async Task<bool> IsCheckedAsync(params string[] path)
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
+        var list = await ListAtAsync(path[..^1]);
+        var item = await OwnAsync(list, Hidden(list, AriaRole.Menuitemcheckbox, path[^1])
+            .Or(Hidden(list, AriaRole.Menuitemradio, path[^1])), path[^1], "checkbox or radio item");
+        return await item.GetAttributeAsync("aria-checked") == "true";
+    }
+
+    /// <summary>Whether the item with this name, through the submenus named before it, is disabled. The items are on
+    /// the page whether the menu is open or not, so this reads it without opening the menu.</summary>
+    public async Task<bool> IsDisabledAsync(params string[] path)
+    {
+        ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
+        var list = await ListAtAsync(path[..^1]);
+        var item = await OwnAsync(list, Hidden(list, AriaRole.Menuitem, path[^1])
+            .Or(Hidden(list, AriaRole.Menuitemcheckbox, path[^1])).Or(Hidden(list, AriaRole.Menuitemradio, path[^1])),
+            path[^1], "item");
+        return await item.GetAttributeAsync("aria-disabled") == "true";
+    }
+
+    // The menu's list, or the one reached through these submenus.
+    private async Task<ILocator> ListAtAsync(string[] submenus)
+    {
         var list = await MenuAsync();
-        foreach (var name in path[..^1])
+        foreach (var name in submenus)
         {
             var opener = await OwnAsync(list, Hidden(list, AriaRole.Menuitem, name)
                 .And(list.Locator("[aria-haspopup=menu]")), name, "submenu");
             list = Scope.Document(scope).Locator($"[id='{await opener.GetAttributeAsync("aria-controls")}']");
         }
 
-        var item = await OwnAsync(list, Hidden(list, AriaRole.Menuitemcheckbox, path[^1])
-            .Or(Hidden(list, AriaRole.Menuitemradio, path[^1])), path[^1], "checkbox or radio item");
-        return await item.GetAttributeAsync("aria-checked") == "true";
+        return list;
     }
 
     // An item in a closed list, which is hidden until the list opens.

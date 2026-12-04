@@ -17,6 +17,8 @@
     private TextMask? _maskAttached;
     private bool _disposed;
     private bool _revealed;
+    // Counts the Enters OnEnter has finished, apart from the commits, so a test can wait until its own lands.
+    private int _enters;
 
     /// <summary>Content before the input, usually an icon.</summary>
     [Parameter]
@@ -221,28 +223,29 @@
         builder.AddAttribute(22, "data-ready", RendererInfo.IsInteractive && _mask is null ? "" : null);
         if (!area && OnEnter.HasDelegate)
         {
-            builder.AddAttribute(23, "ontbenter", OnEnter);
+            builder.AddAttribute(23, "ontbenter", EventCallback.Factory.Create(this, EnterAsync));
+            builder.AddAttribute(24, "data-enter", _enters);
         }
 
         // A shown password is still a password, so the browser mustn't check, correct or capitalize it. A static page's
         // script shows it without a render, so there the attributes are set from the start.
         if (_revealed || (Revealable && PostsInvariant))
         {
-            builder.AddAttribute(24, "spellcheck", "false");
-            builder.AddAttribute(25, "autocorrect", "off");
-            builder.AddAttribute(26, "autocapitalize", "off");
+            builder.AddAttribute(25, "spellcheck", "false");
+            builder.AddAttribute(26, "autocorrect", "off");
+            builder.AddAttribute(27, "autocapitalize", "off");
         }
 
-        builder.AddAttribute(27, "maxlength", MaxLength ?? ControlAttributes?.FirstOrDefault(attribute =>
+        builder.AddAttribute(28, "maxlength", MaxLength ?? ControlAttributes?.FirstOrDefault(attribute =>
             string.Equals(attribute.Key, "maxlength", StringComparison.OrdinalIgnoreCase)).Value);
-        builder.AddAttribute(28, "data-count", ShowCount ? CountId : null);
+        builder.AddAttribute(29, "data-count", ShowCount ? CountId : null);
         if (ShowCount && MaxLength is not null)
         {
-            builder.AddAttribute(29, "ontbcharactersleft",
+            builder.AddAttribute(30, "ontbcharactersleft",
                 EventCallback.Factory.Create<CharactersLeftEventArgs>(this, OnCharactersLeft));
         }
 
-        builder.AddElementReferenceCapture(30, element => _input = element);
+        builder.AddElementReferenceCapture(31, element => _input = element);
         builder.CloseElement();
     };
 
@@ -250,6 +253,12 @@
 
     private Task OnInputAsync(ChangeEventArgs change) =>
         SetTextAsync(change.Value as string, UpdateOnInput ? ValueEdit.Ongoing : ValueEdit.Committed);
+
+    private async Task EnterAsync()
+    {
+        await OnEnter.InvokeAsync();
+        _enters++;
+    }
 
     private string CountId => $"{FieldId}-count";
 

@@ -8,7 +8,7 @@
     private RenderFragment Reason => @<text>
         @if (ShowsReason)
         {
-            <span id="@ReasonId" hidden>@DisabledReason</span>
+            <span id="@ReasonId" hidden data-part="reason">@DisabledReason</span>
         }
         @if (TipsReason)
         {
@@ -42,7 +42,8 @@
                    aria-label="@(ariaLabel ?? Theirs("aria-label"))"
                    aria-disabled="@(Off || Busy ? "true" : null)" aria-busy="@(Busy ? "true" : null)"
                    aria-describedby="@DescribedBy"
-                   data-clicks="@Clicks" data-static="@StaticMark" data-tb-telemetry="@TimedName"
+                   data-clicks="@Clicks" data-static="@StaticMark" data-disabled="@(Off ? "" : null)"
+                   data-tb-telemetry="@TimedName"
                    class="@RootClass(extraClass)" style="@Style" @onclick="OnClickAsync"
                    @onclick:preventDefault="Ignores">
                     @content
@@ -56,7 +57,7 @@
                         aria-label="@(ariaLabel ?? Theirs("aria-label"))"
                         aria-disabled="@(Inert ? "true" : null)" aria-busy="@(Busy ? "true" : null)"
                         aria-describedby="@DescribedBy"
-                        data-clicks="@Clicks" data-static="@StaticMark"
+                        data-clicks="@Clicks" data-static="@StaticMark" data-disabled="@(Off ? "" : null)"
                         data-tb-telemetry="@TimedName"
                         aria-pressed="@(Toggles ? (Mixed ? "mixed" : Pressed ? "true" : "false")
                                           : Theirs("aria-pressed"))"

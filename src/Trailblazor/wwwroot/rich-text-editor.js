@@ -93,6 +93,8 @@ export function attachRichTextEditor(root, value, options) {
     const toolbar = root.closest('.tb-rich-text-editor')?.querySelector('[data-part="toolbar"]') ?? null;
     const label = root.ownerDocument.getElementById(root.getAttribute('aria-labelledby') ?? '');
     const editor = new Editor(root, toolbar, label, value, options);
+    // Read by the Playwright helper, since the editing area's markup isn't the canonical HTML.
+    root.tbHtml = () => editor.value();
     return {
         setValue: html => editor.setValue(html),
         setOptions: changed => editor.setOptions(changed),

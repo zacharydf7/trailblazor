@@ -1,7 +1,20 @@
+using Trailblazor.Testing.Playwright;
+
 namespace Trailblazor.BrowserTests;
 
 public class BadgeTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Helper_ShouldReadTheBadgeOnAButton_WhenFoundByTheButtonsName(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/badge");
+        var messages = page.Tb().Badge("Messages, 1 unread");
+
+        Assert.Equal((true, 1, "1", null),
+            (await messages.IsShownAsync(), await messages.CountAsync(), await messages.TextAsync(),
+                await messages.LabelAsync()));
+    }
+
     // The badge's center, and the button's top end corner, as x and y.
     private const string CornerScript = """
         host => {

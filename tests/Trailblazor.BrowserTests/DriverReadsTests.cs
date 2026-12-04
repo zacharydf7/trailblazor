@@ -23,6 +23,34 @@ public class DriverReadsTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Disabled_ShouldReadWhetherAButtonIsOffAndWhy_WhenDisabledWithOrWithoutAReason(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/button/disabled");
+        var publish = page.Tb().Button("Publish");
+        var soldOut = page.Tb().Button("Sold out");
+
+        Assert.Equal((true, "Add a title before publishing"),
+            (await publish.IsDisabledAsync(), await publish.DisabledReasonAsync()));
+        Assert.Equal((true, null), (await soldOut.IsDisabledAsync(), await soldOut.DisabledReasonAsync()));
+        var pin = (await OpenAsync(browser, "/examples/button")).Tb().Button("Pin to top");
+        Assert.Equal((false, null), (await pin.IsDisabledAsync(), await pin.DisabledReasonAsync()));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Html_ShouldReadTheCanonicalHtml_WhenTextIsTypedAndThenEntered(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/rich-text-editor");
+        var report = page.Tb().RichTextEditor("Trail report");
+        await Expect(report.Input).ToHaveAttributeAsync("data-ready", "");
+        await report.Input.PressSequentiallyAsync("Muddy");
+        var typed = await report.HtmlAsync();
+
+        await report.EnterAsync("<p><b>Washed</b> out</p>");
+
+        Assert.Equal(("<p>Muddy</p>", "<p><strong>Washed</strong> out</p>"), (typed, await report.HtmlAsync()));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Indeterminate_ShouldReadTheMixedState_WhenABoolCheckboxIsNullAndThenChecked(string browser)
     {
         var page = await OpenAsync(browser, "/examples/checkbox");
@@ -419,6 +447,23 @@ public class DriverReadsTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         Assert.Empty(before);
         Assert.Equal(["route.pdf", "permit.pdf"], await documents.FilesAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RemoveAndClear_ShouldTakeFilesOffTheField_WhenTheHelpersAreUsed(string browser)
+    {
+        var page = await OpenAsync(browser, "/file-upload");
+        var documents = page.Tb().FileUpload("Documents");
+        await documents.ChooseAsync(new FilePayload { Name = "route.pdf", MimeType = "application/pdf", Buffer = [1] },
+            new FilePayload { Name = "permit.pdf", MimeType = "application/pdf", Buffer = [2] },
+            new FilePayload { Name = "map.pdf", MimeType = "application/pdf", Buffer = [3] });
+
+        await documents.RemoveAsync("permit.pdf");
+        var left = await documents.FilesAsync();
+        await documents.ClearAsync();
+
+        Assert.Equal(["route.pdf", "map.pdf"], left);
+        Assert.Empty(await documents.FilesAsync());
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

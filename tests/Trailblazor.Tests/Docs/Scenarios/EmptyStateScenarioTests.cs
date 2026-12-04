@@ -13,9 +13,9 @@ public class EmptyStateScenarioTests : BunitContext
     public async Task NoTrails_ShouldOpenTheTrailFinder_WhenItsActionIsClicked()
     {
         var cut = Render<EmptyStateExample>();
-        Assert.Equal("No trails saved yet", cut.Find("h3").TextContent);
+        Assert.Equal("No trails saved yet", cut.Tb().EmptyState().Title);
 
-        // The empty state has no helper of its own; its action is a TbButton, found by its name.
+        // Its action is a TbButton, found by its name.
         await cut.Tb().Button("Find a trail").ClickAsync();
 
         Assert.Equal("Opened the trail finder.", cut.Find("output").TextContent);
