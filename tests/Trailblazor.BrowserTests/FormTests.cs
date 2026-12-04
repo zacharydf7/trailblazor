@@ -26,6 +26,18 @@ public class FormTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Form_ShouldFocusTheStartBox_WhenASubmitFailsOnTwoDatesThatCantBeRead(string browser)
+    {
+        var page = await OpenAsync(browser, "/form-reset");
+        await page.Tb().DateRangePicker("Dates").EnterAsync("soon", "later");
+        await Field(page, "Name").FocusAsync();
+
+        await Button(page, "Send").ClickAsync();
+
+        await Expect(page.Locator("[data-part=start-input]")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Form_ShouldKeepAButtonsOwnWidth_WhenTheButtonSitsAmongTheFields(string browser)
     {
         var page = await OpenAsync(browser, "/examples/form");

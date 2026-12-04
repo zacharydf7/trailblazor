@@ -647,6 +647,20 @@ public class DateRangePickerTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Typing_ShouldGiveEachBoxItsOwnMessage_WhenNeitherDateCanBeRead(string browser)
+    {
+        var page = await OpenAsync(browser, "/date-range");
+        var trip = page.Tb().DateRangePicker("Trip dates");
+
+        await trip.EnterAsync("soon", "later");
+
+        Assert.Equal(["Enter the start date as MM/DD/YYYY.", "Enter the end date as MM/DD/YYYY."],
+            await trip.ErrorsAsync());
+        await Expect(Box(page, "Start date")).ToHaveAccessibleDescriptionAsync("Enter the start date as MM/DD/YYYY.");
+        await Expect(Box(page, "End date")).ToHaveAccessibleDescriptionAsync("Enter the end date as MM/DD/YYYY.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Clear_ShouldEmptyBothDatesAndFocusTheStart_WhenClicked(string browser)
     {
         var page = await OpenAsync(browser, "/date-range");

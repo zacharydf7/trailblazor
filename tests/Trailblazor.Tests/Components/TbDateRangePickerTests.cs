@@ -4,6 +4,7 @@ using Microsoft.JSInterop;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
+using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
 
@@ -330,15 +331,47 @@ public class TbDateRangePickerTests : BunitContext
     }
 
     [Fact]
-    public void Change_ShouldExplainBothBoxes_WhenNeitherCanBeRead()
+    public void Change_ShouldGiveEachBoxItsOwnMessage_WhenNeitherCanBeRead()
     {
-        var cut = RenderPicker(June3To10);
+        var cut = RenderPicker(June3To10, parameters => parameters.Add(picker => picker.Error, "Pick your trip."));
 
         cut.Find("[data-part=start-input]").Change("soon");
         cut.Find("[data-part=end-input]").Change("later");
 
-        Assert.Equal("Enter the start date as MM/DD/YYYY. Enter the end date as MM/DD/YYYY.",
-            cut.Find("[data-part=error]").TextContent.Trim());
+        Assert.Equal(["Pick your trip.", "Enter the start date as MM/DD/YYYY.", "Enter the end date as MM/DD/YYYY."],
+            cut.Tb().DateRangePicker("Trip dates").Errors);
+        var ids = cut.FindAll("[data-part=message]").Select(message => message.Id).ToList();
+        Assert.Equal(($"{ids[0]} {ids[1]}", $"{ids[0]} {ids[2]}"),
+            (cut.Find("[data-part=start-input]").GetAttribute("aria-describedby"),
+                cut.Find("[data-part=end-input]").GetAttribute("aria-describedby")));
+    }
+
+    [Fact]
+    public void Change_ShouldDescribeBothBoxesByTheWholeError_WhenBothBoxesHaveTheSameMessage()
+    {
+        var cut = RenderPicker(June3To10, parameters => parameters.Add(picker => picker.Labels,
+            new DateRangePickerLabels { BadStart = "Enter a date.", BadEnd = "Enter a date." }));
+
+        cut.Find("[data-part=start-input]").Change("soon");
+        cut.Find("[data-part=end-input]").Change("later");
+
+        var error = cut.Find("[data-part=error]").Id;
+        Assert.Equal((error, error), (cut.Find("[data-part=start-input]").GetAttribute("aria-describedby"),
+            cut.Find("[data-part=end-input]").GetAttribute("aria-describedby")));
+        Assert.Equal(["Enter a date.", "Enter a date."], cut.Tb().DateRangePicker("Trip dates").Errors);
+    }
+
+    [Fact]
+    public void Change_ShouldDescribeBothBoxesByTheWholeError_WhenOnlyTheFieldsValidationFails()
+    {
+        var cut = RenderPicker(June3To10, parameters => parameters.Add(picker => picker.Validation,
+            range => range.End is null ? ["Choose an end date."] : []));
+
+        cut.Find("[data-part=end-input]").Change("");
+
+        var error = cut.Find("[data-part=error]").Id;
+        Assert.Equal((error, error), (cut.Find("[data-part=start-input]").GetAttribute("aria-describedby"),
+            cut.Find("[data-part=end-input]").GetAttribute("aria-describedby")));
     }
 
     [Fact]
@@ -351,6 +384,7 @@ public class TbDateRangePickerTests : BunitContext
         Assert.Empty(_changes);
         Assert.Equal("The end date is before the start date.", cut.Find("[data-part=error]").TextContent.Trim());
         Assert.Equal("true", cut.Find("[data-part=end-input]").GetAttribute("aria-invalid"));
+        Assert.Null(cut.Find("[data-part=start-input]").GetAttribute("aria-describedby"));
     }
 
     [Fact]

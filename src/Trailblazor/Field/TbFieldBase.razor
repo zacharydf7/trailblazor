@@ -108,9 +108,9 @@
             @if (Errors.Count > 0)
             {
                 <div data-part="error" id="@ErrorId" class="@ClassNames.Join("tb-field__error", errorClass)">
-                    @foreach (var error in Errors)
+                    @foreach (var (error, index) in Errors.Select((error, index) => (error, index)))
                     {
-                        <div data-part="message">
+                        <div data-part="message" id="@MessageId(index)">
                             @if (ShowsStatus)
                             {
                                 <TbIcon Icon="ErrorIcon" Size="Size.Small" />

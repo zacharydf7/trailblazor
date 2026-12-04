@@ -809,14 +809,14 @@ public sealed class TbPopconfirmLocator
 /// <summary>What every field's locator reads: the messages the field shows and whether it's marked invalid.</summary>
 public abstract class TbFieldLocator
 {
-    // The messages of the error that describes the control, or the part inside it that users act on.
+    // The messages that describe the control, or each part inside it that users act on, such as a date range's boxes.
     private const string Messages = """
         control => {
-            const described = control.hasAttribute('aria-describedby') ? control
-                : control.querySelector('[aria-describedby]') ?? control;
-            return (described.getAttribute('aria-describedby') ?? '').split(/\s+/)
-                .map(id => document.getElementById(id)).filter(error => error?.dataset.part === 'error')
-                .flatMap(error => [...error.querySelectorAll('[data-part=message]')])
+            const described = control.hasAttribute('aria-describedby') ? [control]
+                : [...control.querySelectorAll('[aria-describedby]')];
+            const ids = new Set(described.flatMap(element => element.getAttribute('aria-describedby').split(/\s+/)));
+            return [...document.querySelectorAll('[data-part=error] > [data-part=message]')]
+                .filter(message => ids.has(message.id) || ids.has(message.parentElement.id))
                 .map(message => message.textContent.trim());
         }
         """;

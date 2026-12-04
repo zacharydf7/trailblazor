@@ -28,7 +28,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     private ValidationMessageStore? _messageStore;
     private FieldIdentifier? _field;
     private ControlTelemetry? _telemetry;
-    private string? _parseError;
+    private string[]? _parseErrors;
     // Counts the commits the field has finished handling, whether it took a new value, kept the same one or refused
     // the text, so a test can wait until its own lands. Updates while typing don't count: leaving the field commits.
     private int _commits;
@@ -461,8 +461,11 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     /// <summary>The ids for the input's <c>aria-describedby</c>: the helper text, the validation status and the
     /// messages while each shows, then any <c>aria-describedby</c> in <see cref="InputAttributes"/>. Null when there
     /// are none.</summary>
-    protected string? InputDescribedBy =>
-        (DescribedBy, InputAttributes?.GetValueOrDefault("aria-describedby")) switch
+    protected string? InputDescribedBy => InputDescribedByLeavingOut(null);
+
+    // The input's ids, leaving out a message about another input, such as the other box of a range.
+    private protected string? InputDescribedByLeavingOut(string? message) =>
+        (DescribedByLeavingOut(message), InputAttributes?.GetValueOrDefault("aria-describedby")) switch
         {
             (null, var theirs) => theirs as string,
             (var ours, string theirs) => $"{ours} {theirs}",
@@ -474,7 +477,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         ?? (_typedText is not null && EqualityComparer<TValue>.Default.Equals(Value, _typedValue) ? _typedText
             : FormatValue(Value));
 
-    private protected bool HasParseError => _parseError is not null;
+    private protected bool HasParseError => _parseErrors is not null;
 
     bool IFormField.HasParseError => HasParseError;
 
@@ -518,7 +521,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
 
     // A field the user can't change isn't asked of them, as the browser's own validation skips one.
     // The model's [Required] judges a value as the model does, so it never fails a false or a zero.
-    private bool MissesRequired => !CantChange && !ReadOnly && _parseError is null
+    private bool MissesRequired => !CantChange && !ReadOnly && _parseErrors is null
         && ((Required && IsMissing(Value)) || _modelRequired?.IsValid(Value) == false);
 
     // A [Required] that sets its own message keeps it; the default one gives way to the app's text.
@@ -530,7 +533,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     // What's wrong with a value however it arrived (typed, posted or set by code), such as a number past a limit.
     private protected virtual string? ValueError(TValue? value) => null;
 
-    private string? ValueProblem => CantChange || ReadOnly || _parseError is not null ? null : ValueError(Value);
+    private string? ValueProblem => CantChange || ReadOnly || _parseErrors is not null ? null : ValueError(Value);
 
     // Disabled, or held to one value some other way, such as a slider whose Min equals its Max.
     private protected virtual bool CantChange => Disabled;
@@ -538,8 +541,19 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     // A blank error from the parent is no error, so it doesn't mark the field invalid.
     private string? ParentError => string.IsNullOrWhiteSpace(Error) ? null : Error;
 
-    private protected string? DescribedBy => ClassNames.Joined([HelperText is null ? null : HelperId,
-        ShownStatus is null ? null : StatusId, Errors.Count == 0 ? null : ErrorId], " ");
+    private protected string? DescribedBy => DescribedByLeavingOut(null);
+
+    private string MessageId(int index) => $"{ErrorId}-{index}";
+
+    // With a message left out, the rest are named one by one instead of by the error's id.
+    private string? DescribedByLeavingOut(string? message)
+    {
+        var errors = Errors;
+        string?[] messages = message is null || !errors.Contains(message) ? [errors.Count == 0 ? null : ErrorId]
+            : [.. errors.Select((error, index) => error == message ? null : MessageId(index))];
+        return ClassNames.Joined([HelperText is null ? null : HelperId, ShownStatus is null ? null : StatusId,
+            .. messages], " ");
+    }
 
     /// <inheritdoc />
     protected override void OnParametersSet()
@@ -573,9 +587,9 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         }
 
         // A new value from the parent replaces text the user typed that didn't parse.
-        if (_parseError is not null && !EqualityComparer<TValue>.Default.Equals(Value, _valueAtParseError))
+        if (_parseErrors is not null && !EqualityComparer<TValue>.Default.Equals(Value, _valueAtParseError))
         {
-            _parseError = null;
+            _parseErrors = null;
             _unparsedText = null;
             _messages.Clear();
             _messageStore?.Clear();
@@ -604,7 +618,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         {
             // A field rebound to another property, as in a list without @key, drops the old property's messages.
             _field = field;
-            _parseError = null;
+            _parseErrors = null;
             _unparsedText = null;
             _messages.Clear();
             _messageStore?.Clear();
@@ -745,7 +759,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     {
         CountChange(value, edit);
         (_typedText, _typedValue) = (typedText, value);
-        if (_parseError is null && EqualityComparer<TValue>.Default.Equals(value, Value))
+        if (_parseErrors is null && EqualityComparer<TValue>.Default.Equals(value, Value))
         {
             if (typedText is null)
             {
@@ -757,7 +771,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         }
 
         var before = Errors.ToList();
-        _parseError = null;
+        _parseErrors = null;
         _unparsedText = null;
         _lastValue = Value = value;
         var change = _form is null ? ChangeAsync(value) : _form.EditAsync(() => ChangeAsync(value));
@@ -877,13 +891,15 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         }
     }
 
+    private protected void ShowParseError(string error, string? text) => ShowParseErrors([error], text);
+
     // The text stays in the input for the user to fix, and rendering what the browser sent doesn't write over it.
-    private protected void ShowParseError(string error, string? text)
+    private protected void ShowParseErrors(string[] errors, string? text)
     {
         _commits++;
         var before = Errors.ToList();
         _unparsedText = text;
-        _parseError = error;
+        _parseErrors = errors;
         _valueAtParseError = Value;
         Validate();
         _editContext?.NotifyValidationStateChanged();
@@ -894,12 +910,12 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     private protected void ClearParseError()
     {
         _commits++;
-        if (_parseError is null)
+        if (_parseErrors is null)
         {
             return;
         }
 
-        _parseError = null;
+        _parseErrors = null;
         _unparsedText = null;
         Validate();
         _editContext?.NotifyValidationStateChanged();
@@ -952,9 +968,9 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     private void Validate()
     {
         _messages.Clear();
-        if (_parseError is not null)
+        if (_parseErrors is not null)
         {
-            _messages.Add(_parseError);
+            _messages.AddRange(_parseErrors);
         }
 
         if (ValueProblem is { } problem)
@@ -1131,7 +1147,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     // The element a link to the field points at: the input, or what a field without one input renders instead.
     private protected virtual string ControlId => InputId;
 
-    bool IFormField.IsDirty() => _parseError is not null || !SameValue(Value, _valueToResetTo);
+    bool IFormField.IsDirty() => _parseErrors is not null || !SameValue(Value, _valueToResetTo);
 
     SmartPasteField? IFormField.DescribeForPaste()
     {
@@ -1209,7 +1225,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
             && items.All(item => other.Any(match => OptionValues.Same(comparer, item, match)));
 
     bool IFormField.HasProblems() =>
-        _parseError is not null || ValueProblem is not null || MissesRequired
+        _parseErrors is not null || ValueProblem is not null || MissesRequired
         || (Validation?.Invoke(Value).Any() ?? false) || CheckedMessages is { Count: > 0 } || CheckFailed;
 
     // A canceled check's answer is dropped, so a form has no reason to wait for it.
@@ -1360,7 +1376,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     // back to would fail.
     async Task IFormField.ResetAsync()
     {
-        (_parseError, _unparsedText, _typedText, _editing) = (null, null, null, false);
+        (_parseErrors, _unparsedText, _typedText, _editing) = (null, null, null, false);
         ((IFormField)this).HideMessages();
         var changed = !EqualityComparer<TValue>.Default.Equals(Value, _valueToResetTo);
         if (changed)

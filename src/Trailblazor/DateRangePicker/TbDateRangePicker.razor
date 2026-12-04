@@ -26,7 +26,7 @@
                    value="@IsoOrNull(StartDate)" min="@IsoOf(Min)" max="@IsoOf(Max)" disabled="@Disabled"
                    readonly="@ReadOnly"
                    aria-labelledby="@Names(StartId)"
-                   aria-required="@AriaRequired" aria-invalid="@AriaInvalid(_startBad)"
+                   aria-required="@AriaRequired" aria-invalid="@AriaInvalid(_startError)"
                    aria-describedby="@InputDescribedBy"
                    class="@ClassNames.Join("tb-field__input", "tb-date-range__input", Classes?.Input)" />
             <span class="tb-date-range__dash" aria-hidden="true">–</span>
@@ -35,7 +35,7 @@
                    type="date" value="@IsoOrNull(EndDate)" min="@IsoOf(Min)" max="@IsoOf(Max)"
                    disabled="@Disabled" readonly="@ReadOnly" aria-labelledby="@Names(EndId)"
                    aria-required="@AriaRequired"
-                   aria-invalid="@AriaInvalid(_endBad)" aria-describedby="@InputDescribedBy"
+                   aria-invalid="@AriaInvalid(_endError)" aria-describedby="@InputDescribedBy"
                    class="@ClassNames.Join("tb-field__input", "tb-date-range__input", Classes?.Input)" />
         }
         @if (RendererInfo.IsInteractive)
@@ -112,8 +112,10 @@
         builder.AddAttribute(12, "readonly", ReadOnly);
         builder.AddAttribute(13, "aria-labelledby", Names(id));
         builder.AddAttribute(14, "aria-required", AriaRequired);
-        builder.AddAttribute(15, "aria-invalid", AriaInvalid(start ? _startBad : _endBad));
-        builder.AddAttribute(16, "aria-describedby", InputDescribedBy);
+        builder.AddAttribute(15, "aria-invalid", AriaInvalid(start ? _startError : _endError));
+        // Each box is described by every message but the other box's typing error, unless both boxes share its text.
+        builder.AddAttribute(16, "aria-describedby",
+            InputDescribedByLeavingOut(_startError == _endError ? null : start ? _endError : _startError));
         builder.AddAttribute(17, "class", ClassNames.Join("tb-field__input", "tb-date-range__input", Classes?.Input));
         if (start)
         {

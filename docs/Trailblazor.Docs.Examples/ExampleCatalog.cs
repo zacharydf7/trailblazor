@@ -14953,6 +14953,9 @@ public static class ExampleCatalog
             [
                 "A panel too long for the window opens on the side with more room and scrolls, so every date stays "
                     + "reachable.",
+                "A typed date that can't be read or chosen gets a message of its own, which describes only its box, "
+                    + "and an end before the start or a range outside `MinDays` and `MaxDays` describes only the end "
+                    + "box. Any other message, such as from `Required`, `Validation` or an `Error`, describes both.",
                 "In forced-colors mode, such as Windows high contrast, the range's days take the system's highlight, "
                     + "its first and last days add an outline, and the range previewed up to the pointer or focus has "
                     + "only a dashed outline, so it can't be taken for a chosen range. Today is underlined.",
@@ -15021,7 +15024,8 @@ public static class ExampleCatalog
                 "`RangeAsync()`, or `Range` in bUnit, reads both dates.",
                 "The field's boxes have `data-part=\"start-input\"` and `data-part=\"end-input\"`.",
                 "`EnterAsync(start, end)` types text as it is in each box, in either package, to test the field's "
-                    + "errors; null leaves a box unchanged.",
+                    + "errors; null leaves a box unchanged. `ErrorsAsync()`, or `Errors` in bUnit, then lists each "
+                    + "box's message on its own.",
                 "`@bind-Open` opens the calendar from code.",
             ],
         },

@@ -391,17 +391,20 @@ public abstract class TbFieldDriver
     {
         get
         {
-            // The control is described by the field's error, which holds each message in a part of its own.
-            var control = Described(_control());
+            // The control names the field's error, or each box of a date range names the messages about it.
+            var control = _control();
             var top = control;
             while (top.ParentElement is { } parent)
             {
                 top = parent;
             }
 
-            return (control.GetAttribute("aria-describedby") ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries)
-                .Select(id => top.QuerySelector($"[id='{id}'][data-part=error]")).OfType<IElement>()
-                .SelectMany(error => error.QuerySelectorAll("[data-part=message]"))
+            IEnumerable<IElement> described = control.HasAttribute("aria-describedby") ? [control]
+                : control.QuerySelectorAll("[aria-describedby]");
+            var ids = described.SelectMany(element => element.GetAttribute("aria-describedby")!
+                .Split(' ', StringSplitOptions.RemoveEmptyEntries)).ToHashSet();
+            return top.QuerySelectorAll("[data-part=error] > [data-part=message]")
+                .Where(message => ids.Contains(message.Id ?? "") || ids.Contains(message.ParentElement!.Id ?? ""))
                 .Select(message => message.TextContent.Trim()).ToList();
         }
     }
@@ -426,10 +429,6 @@ public abstract class TbFieldDriver
                 new FieldFocusEventArgs { CrossesField = true, CrossesEdit = true });
         }
     }
-
-    // A calendar's driver holds its whole box, and the part users act on inside it carries the description.
-    private static IElement Described(IElement control) => control.HasAttribute("aria-describedby") ? control
-        : control.QuerySelector("[aria-describedby]") ?? control;
 }
 
 /// <summary>The Trailblazor components in a rendered component's markup. Each helper finds its component again on every

@@ -19,8 +19,9 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
     private DotNetObjectReference<DateRangePickerEvents>? _events;
     private string? _startText;
     private string? _endText;
-    private bool _startBad;
-    private bool _endBad;
+    // The error of the text typed in each box, which describes that box alone.
+    private string? _startError;
+    private string? _endError;
     private bool _open;
     private bool _lastOpen;
     private DateOnly _firstMonth;
@@ -400,24 +401,21 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
     {
         DateOnly? start = StartDate;
         DateOnly? end = EndDate;
-        string? startError = null;
-        string? endError = null;
-        _startBad = _startText is not null && !TryRead(_startText, BadStartLabel, out start, out startError);
-        _endBad = _endText is not null && !TryRead(_endText, BadEndLabel, out end, out endError);
-        if (!_startBad && !_endBad && start > end)
+        _startError = _startText is null ? null : ReadError(_startText, BadStartLabel, out start);
+        _endError = _endText is null ? null : ReadError(_endText, BadEndLabel, out end);
+        if (_startError is null && _endError is null && start > end)
         {
-            _endBad = true;
-            endError = EndBeforeStartLabel;
+            _endError = EndBeforeStartLabel;
         }
-        else if (!_startBad && !_endBad && start is { } from && end is { } to && !Marks.Fits(from, to))
+        else if (_startError is null && _endError is null && start is { } from && end is { } to
+            && !Marks.Fits(from, to))
         {
-            _endBad = true;
-            endError = RangeMarks.Days(from, to) < MinDays ? TooShort : TooLong;
+            _endError = RangeMarks.Days(from, to) < MinDays ? TooShort : TooLong;
         }
 
-        if (_startBad || _endBad)
+        if (_startError is not null || _endError is not null)
         {
-            ShowParseError(string.Join(" ", new[] { startError, endError }.OfType<string>()), null);
+            ShowParseErrors([.. new[] { _startError, _endError }.OfType<string>()], null);
             return;
         }
 
@@ -426,29 +424,26 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
         await ReportMonthAsync();
     }
 
-    private bool TryRead(string text, string badFormat, out DateOnly? date, out string? error)
+    private string? ReadError(string text, string badFormat, out DateOnly? date)
     {
         date = null;
-        error = null;
         if (string.IsNullOrWhiteSpace(text))
         {
-            return true;
+            return null;
         }
 
         if (!CalendarDates.TryReadDate(text, DateFormat, DateCulture, out var read))
         {
-            error = string.Format(DateCulture, badFormat, FormatHint);
-            return false;
+            return string.Format(DateCulture, badFormat, FormatHint);
         }
 
         if (IsUnavailable(read))
         {
-            error = string.Format(DateCulture, UnavailableLabel, text.Trim());
-            return false;
+            return string.Format(DateCulture, UnavailableLabel, text.Trim());
         }
 
         date = read;
-        return true;
+        return null;
     }
 
     private async Task ClearAsync()
@@ -480,12 +475,13 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
     {
         _startText = null;
         _endText = null;
-        _startBad = false;
-        _endBad = false;
+        _startError = null;
+        _endError = null;
     }
 
     // An error from Validation belongs to both boxes; one from typing belongs to the box that has it.
-    private string? AriaInvalid(bool bad) => ShowsInvalid && (bad || !(_startBad || _endBad)) ? "true" : null;
+    private string? AriaInvalid(string? error) =>
+        ShowsInvalid && (error is not null || (_startError is null && _endError is null)) ? "true" : null;
 
     // A required range needs both of its dates.
     private protected override bool IsMissing(DateRange<TDate> value) => value.Start is null || value.End is null;
