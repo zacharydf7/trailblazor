@@ -47,6 +47,13 @@
     :where(html[data-tb-theme] > body) {
         font-family: var(--tb-font-family);
         font-size: var(--tb-font-size-md);
+        font-weight: var(--tb-font-weight-regular);
+        letter-spacing: var(--tb-letter-spacing-normal);
+    }
+
+    /* A base stylesheet's button alignment doesn't reach the library's own buttons; ones that center set it. */
+    :where(button:is([class^="tb-"], [class*=" tb-"])) {
+        justify-content: normal;
     }
 }
 

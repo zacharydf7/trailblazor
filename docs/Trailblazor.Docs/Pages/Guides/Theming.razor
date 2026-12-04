@@ -13,6 +13,7 @@
         <TbTableOfContentsItem TargetId="restyle" Text="Restyle one component" />
         <TbTableOfContentsItem TargetId="brand" Text="Try a brand color" />
         <TbTableOfContentsItem TargetId="other-stylesheets" Text="Other stylesheets" />
+        <TbTableOfContentsItem TargetId="beside-another-library" Text="Running beside another library" />
         <TbTableOfContentsItem TargetId="seeded-palette" Text="A palette from seed colors" />
         <TbTableOfContentsItem TargetId="custom-palette" Text="Your own palette" />
         <TbTableOfContentsItem TargetId="chart-colors" Text="Chart colors" />
@@ -107,8 +108,9 @@
             <code>--tb-font-family-heading</code>, and code and keys, which take <code>--tb-font-family-mono</code>.
             <code>--tb-font-family</code> is the system's interface font unless you change it. The page that
             <code>TbThemeHead</code> marks takes it on both <code>html</code> and <code>body</code>, with
-            <code>--tb-line-height-normal</code>, and its <code>body</code> takes <code>--tb-font-size-md</code>, so
-            your text and the components match without any CSS of your own. On a page it doesn't mark, the components
+            <code>--tb-line-height-normal</code>, and its <code>body</code> takes <code>--tb-font-size-md</code>,
+            <code>--tb-font-weight-regular</code> and <code>--tb-letter-spacing-normal</code>, so your text and the
+            components match without any CSS of your own. On a page it doesn't mark, the components
             take your page's font.
         </TbText>
         <TbText>
@@ -355,11 +357,46 @@
         </TbText>
         <TbText>
             A layered stylesheet still reaches whatever Trailblazor leaves unset, so Trailblazor sets the themed page's
-            font and the components' margins (including the auto margins that center a dialog), <code>kbd</code>
-            colors and focus outlines, which resets such as Bootstrap's change. Your own CSS outside a layer wins over Trailblazor's, so rules for elements such as
-            <code>h1</code>–<code>h6</code>, <code>label</code> or <code>legend</code> restyle the components'
+            font, font weight and letter spacing, the alignment of its own buttons' content, the components' margins
+            (including the auto margins that center a dialog), <code>kbd</code> colors and focus outlines, which resets
+            such as Bootstrap's change. Your own CSS outside a layer wins over Trailblazor's, so rules for elements such
+            as <code>h1</code>–<code>h6</code>, <code>label</code> or <code>legend</code> restyle the components'
             headings and labels too. Put those rules in a layer ordered before Trailblazor's, such as the other
             stylesheet's, or scope them to your own content.
+        </TbText>
+
+        <DocsHeading Id="beside-another-library" Text="Running beside another library" Class="docs-section" />
+        <TbText>
+            An app moving to Trailblazor screen by screen keeps another component library on the page for a while. Three
+            things can go wrong, and a screenshot can look right while the third is still broken:
+        </TbText>
+        <ul>
+            <li>
+                <strong>Its reset restyles the components.</strong> Bold or widely spaced text, centered menu items,
+                square buttons or dialogs in a corner mean its stylesheet is outside a layer. Put it in one, as
+                <a href="guides/theming#other-stylesheets">Other stylesheets</a> shows.
+            </li>
+            <li>
+                <strong>Its popups open beneath a dialog.</strong> A dialog opens in the browser's top layer, above
+                everything on the page, so a date picker or dropdown the other library adds to the page's body appears
+                beneath a modal and can't be clicked. Set <code>Dialogs.TopLayer = false</code> to keep dialogs on the
+                page; popups added after a dialog opens then appear above it, as long as their z-index is above
+                <code>--tb-dialog-z-index</code> (1100), as
+                <a href="components/dialog#top-layer">On the page instead of the top layer</a> explains.
+            </li>
+            <li>
+                <strong>Its popup can't be used even then.</strong> A modal on the page makes the rest of the page inert
+                as it opens, so a popup the other library created before that, such as a calendar built once as the
+                page loads, stays inert. Add a CSS selector for its element to <code>Dialogs.OutsidePopups</code>, as
+                below; a selector that isn't valid stops such a dialog from opening.
+            </li>
+        </ul>
+        <CodeBlock Label="Program.cs" Code="@BesideAnotherLibrary" />
+        <TbText>
+            With dialogs on the page, Escape goes to whichever handles it first, the popup or the dialog. If a popup
+            takes focus, or handles Escape and stops it, the popup has it and the dialog stays open. If a popup leaves
+            focus in the dialog and lets Escape through, Escape cancels the dialog, unless <code>DismissOnEscape</code>
+            is off.
         </TbText>
 
         <DocsHeading Id="seeded-palette" Text="A palette from seed colors" Class="docs-section" />
@@ -913,6 +950,14 @@
             <TbStyles />
             <link rel="stylesheet" href="app.css" />
         </head>
+        """;
+
+    private const string BesideAnotherLibrary = """
+        builder.Services.AddTrailblazor(options =>
+        {
+            options.Dialogs.TopLayer = false;
+            options.Dialogs.OutsidePopups.Add(".other-date-picker-calendar");
+        });
         """;
 
     private const string LayerImport = """

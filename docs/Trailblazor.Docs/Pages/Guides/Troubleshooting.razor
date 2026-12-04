@@ -66,8 +66,8 @@
             <a href="guides/getting-started#set-up">Getting started</a>.
         </TbText>
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
-            Buttons turn square, dialogs sit in a corner or fields lose their spacing after another library's CSS is
-            added
+            Buttons turn square, text turns bold, dialogs sit in a corner or fields lose their spacing after another
+            library's CSS is added
         </TbText>
         <TbText>
             Rules outside a cascade layer, such as another library's reset, win over Trailblazor's, which are in layers.
@@ -157,6 +157,15 @@
         </TbText>
 
         <DocsHeading Id="behavior" Text="Behavior" Class="docs-section" />
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
+            Another library's date picker or dropdown opens beneath a dialog, or can't be clicked
+        </TbText>
+        <TbText>
+            Dialogs open in the browser's top layer, above popups other libraries add to the page.
+            <a href="guides/theming#beside-another-library">Running beside another library</a> shows how to keep
+            dialogs on the page with <code>TopLayer</code> and name popups created before a dialog opens in
+            <code>OutsidePopups</code>.
+        </TbText>
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
             A prerendered data grid with a DataProvider, or a tree view row that starts open, loads twice
         </TbText>

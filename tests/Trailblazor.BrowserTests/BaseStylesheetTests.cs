@@ -27,6 +27,46 @@ public class BaseStylesheetTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Components_ShouldKeepTheirWeightAndLetterSpacing_WhenABaseStylesheetSetsThemOnTheBody(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/base-stylesheet");
+        await page.Locator("link[href*='host']").EvaluateAsync("link => link.disabled = true");
+
+        // The base stylesheet's body is weight 650 with 0.05em letter spacing, which no component uses. Elements inherit
+        // the spacing as the body's length, whatever their own font size.
+        var changed = await page.Locator("#parts").EvaluateAsync<string[]>("""
+            parts => {
+                const leaked = parseFloat(getComputedStyle(document.body).fontSize) * 0.05;
+                return [...parts.querySelectorAll('*')]
+                    .filter(element => {
+                        const style = getComputedStyle(element);
+                        return style.fontWeight === '650' || Math.abs(parseFloat(style.letterSpacing) - leaked) < 0.01;
+                    })
+                    .map(element => `${element.localName}.${element.className}`);
+            }
+            """);
+
+        Assert.Empty(changed);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Buttons_ShouldKeepTheirContentAtTheStart_WhenABaseStylesheetCentersButtons(string browser)
+    {
+        var page = await OpenAsync(browser, "/base-stylesheet");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Trail actions" }).ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Menuitem, new() { Name = "Share" })).ToBeVisibleAsync();
+
+        var centered = await page.EvaluateAsync<string[]>("""
+            () => [...document.querySelectorAll('.tb-accordion__trigger, .tb-list__action, .tb-menu__item')]
+                .filter(button => getComputedStyle(button).justifyContent === 'center')
+                .map(button => button.className)
+            """);
+
+        Assert.Empty(centered);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task LabelsAndLegends_ShouldKeepTheirSpacingAndSize_WhenABaseStylesheetStylesThem(string browser)
     {
         var page = await OpenAsync(browser, "/base-stylesheet");

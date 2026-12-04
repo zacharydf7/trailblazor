@@ -3,7 +3,7 @@
 @* An older base stylesheet below Trailblazor's layers; a sublayer of tb.reset ranks below every Trailblazor rule. *@
 <style>
     @@layer tb.reset.base {
-        body { font-family: Georgia, serif; }
+        body { font-family: Georgia, serif; font-weight: 650; letter-spacing: 0.05em; }
         label { display: inline-block; margin-bottom: 0.5rem; }
         legend { width: 100%; margin-bottom: 0.5rem; font-size: 1.5rem; line-height: inherit; }
         kbd {
@@ -11,6 +11,7 @@
         }
         kbd kbd { padding: 0; font-weight: 700; }
         button:focus { outline: 5px solid rgb(255, 0, 0); }
+        button { justify-content: center; }
     }
 </style>
 
@@ -34,6 +35,15 @@
     <TbLink Href="base-stylesheet">A link</TbLink>
     <TbKbd Keys="Ctrl+K" />
     <TbButton>Save</TbButton>
+    <TbAccordion>
+        <TbAccordionItem Title="Permits">Permits content</TbAccordionItem>
+    </TbAccordion>
+    <TbList>
+        <TbListItem OnClick="() => { }">Creek path</TbListItem>
+    </TbList>
+    <TbMenu Label="Trail actions">
+        <TbMenuItem>Share</TbMenuItem>
+    </TbMenu>
 </div>
 
 @code {
