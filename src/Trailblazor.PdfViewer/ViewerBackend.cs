@@ -30,9 +30,9 @@ internal interface IViewerBackend : IAsyncDisposable
 
     /// <summary>
     /// Selects one region, or none when given null or an ID with no region, and returns whether it selected what was
-    /// asked.
+    /// asked, with the sequence of the selection now current.
     /// </summary>
-    Task<bool> SelectRegionIfPresentAsync(string? id);
+    Task<SelectionApplied> SelectRegionIfPresentAsync(string? id);
 
     Task GoToPageAsync(int page, CancellationToken cancellationToken);
 
@@ -163,8 +163,8 @@ internal sealed class JsViewerBackend(IJSObjectReference module, IJSObjectRefere
 
     public Task ApplyRegionsAsync(RegionBatch batch) => SendAsync("applyRegions", batch);
 
-    public Task<bool> SelectRegionIfPresentAsync(string? id) =>
-        bridge.InvokeAsync<bool>("selectRegionIfPresent", id).AsTask();
+    public Task<SelectionApplied> SelectRegionIfPresentAsync(string? id) =>
+        bridge.InvokeAsync<SelectionApplied>("selectRegionIfPresent", id).AsTask();
 
     public Task GoToPageAsync(int page, CancellationToken cancellationToken) =>
         bridge.InvokeVoidAsync("goToPage", cancellationToken, page).AsTask();

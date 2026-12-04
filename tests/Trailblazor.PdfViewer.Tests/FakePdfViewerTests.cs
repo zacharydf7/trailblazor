@@ -1050,6 +1050,105 @@ public class FakePdfViewerTests : BunitContext
         Assert.Equal(["total", options], command.Arguments);
     }
 
+    /// <summary>A page that binds its selection to its viewer's and records every value the binding writes.</summary>
+    private sealed class BindingPage : ComponentBase
+    {
+        public List<PdfRegion> Regions { get; } =
+            [new("a", 1, new PageRect(10, 10, 50, 50)), new("b", 1, new PageRect(100, 10, 50, 50))];
+
+        public string? SelectedId { get; private set; }
+
+        public List<string?> Writes { get; } = [];
+
+        public PdfViewerController Controller { get; } = new();
+
+        public void Select(string? id)
+        {
+            SelectedId = id;
+            StateHasChanged();
+        }
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            builder.OpenComponent<TbPdfViewer>(0);
+            builder.AddComponentParameter(1, nameof(TbPdfViewer.Source), (PdfSource?)"/a.pdf");
+            builder.AddComponentParameter(2, nameof(TbPdfViewer.Regions), Regions);
+            builder.AddComponentParameter(3, nameof(TbPdfViewer.SelectedRegionId), SelectedId);
+            builder.AddComponentParameter(4, nameof(TbPdfViewer.SelectedRegionIdChanged),
+                EventCallback.Factory.Create<string?>(this, id =>
+                {
+                    Writes.Add(id);
+                    SelectedId = id;
+                }));
+            builder.AddComponentParameter(5, nameof(TbPdfViewer.Controller), Controller);
+            builder.CloseComponent();
+        }
+    }
+
+    /// <summary>Selects a region from the page, and waits for the viewer to have it selected.</summary>
+    private async Task SelectFromPageAsync(IRenderedComponent<BindingPage> page, string? id)
+    {
+        await page.InvokeAsync(() => page.Instance.Select(id));
+        page.WaitForAssertion(() => Assert.Equal(id is null ? [] : [id], Viewer.SelectedRegionIds));
+    }
+
+    [Fact]
+    public async Task SelectedRegionIdChanged_ShouldEchoTheValue_WhenThePageSelectsARegion()
+    {
+        var page = Render<BindingPage>();
+        await Viewer.LoadDocumentAsync();
+
+        await SelectFromPageAsync(page, "b");
+
+        page.WaitForAssertion(() => Assert.Equal(["b"], page.Instance.Writes));
+    }
+
+    [Fact]
+    public async Task SelectedRegionId_ShouldStayAtTheNewerValue_WhenAReplacedSelectionIsReportedLate()
+    {
+        var page = Render<BindingPage>();
+        await Viewer.LoadDocumentAsync();
+        Viewer.HoldChangeReports();
+
+        await SelectFromPageAsync(page, "b");
+        await SelectFromPageAsync(page, null);
+        await Viewer.ReleaseChangeReportsAsync();
+
+        Assert.Null(page.Instance.SelectedId);
+        Assert.DoesNotContain("b", page.Instance.Writes);
+        Assert.Empty(Viewer.SelectedRegionIds);
+    }
+
+    [Fact]
+    public async Task SelectedRegionId_ShouldFollowTheUser_WhenTheUserSelectsWhileAReplacedSelectionIsReportedLate()
+    {
+        var page = Render<BindingPage>();
+        await Viewer.LoadDocumentAsync();
+        Viewer.HoldChangeReports();
+
+        await SelectFromPageAsync(page, "b");
+        await SelectFromPageAsync(page, null);
+        await Viewer.SimulateClickAsync("a");
+        await Viewer.ReleaseChangeReportsAsync();
+
+        Assert.Equal("a", page.Instance.SelectedId);
+        Assert.DoesNotContain("b", page.Instance.Writes);
+        Assert.Equal(["a"], Viewer.SelectedRegionIds);
+    }
+
+    [Fact]
+    public async Task SelectedRegionId_ShouldFollowTheController_WhenNothingNewerReplacedItsSelection()
+    {
+        var page = Render<BindingPage>();
+        await Viewer.LoadDocumentAsync();
+        Viewer.HoldChangeReports();
+
+        await page.Instance.Controller.SelectRegionAsync("b");
+        await Viewer.ReleaseChangeReportsAsync();
+
+        Assert.Equal("b", page.Instance.SelectedId);
+    }
+
     /// <summary>Compares the lists inside, which records compare by reference.</summary>
     private sealed class RegionsChangedComparer : IEqualityComparer<object>
     {

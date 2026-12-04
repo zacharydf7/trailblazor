@@ -55,6 +55,11 @@ export class ViewerBridge {
   #pending: ChangesNotification | undefined;
   /** The drafts whose handlers .NET is still running. */
   readonly #heldDrafts = new Set<string>();
+  /**
+   * The sequence of the latest selection change, whether or not .NET subscribed to it, so .NET can tell which reports
+   * came before a selection it asked for.
+   */
+  #selectionSequence = 0;
 
   constructor(host: PdfViewerElement, dotNet: DotNetReference, subscriptions: ViewerSubscriptions) {
     this.#host = host;
@@ -104,6 +109,7 @@ export class ViewerBridge {
     // The ids are left out for the same reason as the page labels: any number of regions can be selected. .NET gets
     // their count, and asks for the ids with getSelectedRegionIds.
     host.addEventListener("tb-pdf-selection-change", ({ detail: { sequence, origin, primaryId, ids } }) => {
+      this.#selectionSequence = sequence;
       if (this.#subscriptions.selection) {
         this.#pendingChanges(sequence).selection = { origin, primaryId, count: ids.length };
       }
@@ -197,13 +203,13 @@ export class ViewerBridge {
   selectRegions = (ids: string[]): void => this.#host.selectRegions(ids);
   /**
    * Selects one region, or nothing when given null or an id with no region, and returns whether it selected what was
-   * asked. .NET sends its selection parameter with this, and the user can delete the region it names while the call
-   * is on its way.
+   * asked, with the sequence of the selection that is now current. .NET sends its selection parameter with this, and
+   * the user can delete the region it names while the call is on its way.
    */
-  selectRegionIfPresent = (id: string | null): boolean => {
+  selectRegionIfPresent = (id: string | null): { present: boolean; sequence: number } => {
     const present = id === null || this.#host.getRegion(id) !== undefined;
     this.#host.selectRegion(present ? id : null);
-    return present;
+    return { present, sequence: this.#selectionSequence };
   };
   /** The selected ids as UTF-8 JSON, which .NET reads as a stream, so their number isn't limited by the hub. */
   getSelectedRegionIds = (): Uint8Array => new TextEncoder().encode(JSON.stringify(this.#host.selectedRegionIds));

@@ -3472,7 +3472,10 @@ public static class ExampleCatalog
                     + "keyboard.\n\n"
                     + "- `Regions` is the app's list, and `OnRegionsChanged` reports each change the user made, once a "
                     + "gesture ends.\n"
-                    + "- `@bind-SelectedRegionId` follows the selection.\n"
+                    + "- `@bind-SelectedRegionId` follows the selection. When several parts of the page set it one "
+                    + "after another, such as a tree that picks the next region after a delete and a page that "
+                    + "then clears the selection, the latest value wins, and the browser's late report of an "
+                    + "earlier value isn't written back. The user's own selections always are.\n"
                     + "- `PdfViewerController.SetToolAsync` switches between selecting and drawing.\n"
                     + "- Without dragging, click a selected region, or one of its handles, and then click where it "
                     + "goes: the spot you clicked on it moves to where you click next. With the draw tool, click "
@@ -3898,6 +3901,9 @@ public static class ExampleCatalog
                 "In bUnit, a download shows as a `DownloadAsync` entry in `FakePdfViewer.Commands`; in Playwright, "
                     + "wait for the browser's download event. A shortcut acts only while focus is in the viewer, so "
                     + "focus it before pressing keys.",
+                "`FakePdfViewer.HoldChangeReports` holds back the selection and region changes the fake reports, "
+                    + "and `ReleaseChangeReportsAsync` sends them, so a test can change `SelectedRegionId` before an "
+                    + "earlier report arrives, as it can in a browser.",
                 "`FakePdfViewer.SimulatePasswordRequiredAsync` asks for a password as a protected file does, and "
                     + "`Commands` records the answer, `SubmitPasswordAsync` or `CancelPasswordAsync`.",
                 "`Tb().Dialog(\"Password needed\")` reaches the prompt in both kits. In a browser test, answer it "

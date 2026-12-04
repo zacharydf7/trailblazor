@@ -60,6 +60,10 @@ public class KitParityTests
         [nameof(FakePdfViewer.SimulatePressOutsideAsync)] = "an ordinary click elsewhere on the page does it",
         [nameof(FakePdfViewer.SimulateWheelZoomAsync)] = "Playwright's own mouse wheel, with Ctrl held, does it",
         [nameof(FakePdfViewer.SettleAsync)] = "a Playwright test waits for what it expects to see",
+        [nameof(FakePdfViewer.HoldChangeReports)] =
+            "a real browser's reports already arrive late; the fake's come at once",
+        [nameof(FakePdfViewer.ReleaseChangeReportsAsync)] =
+            "the twin of HoldChangeReports, which has no Playwright twin",
     };
 
     // Locator members with no fake twin, and why.

@@ -225,4 +225,16 @@ public sealed class FakePdfViewer
     /// application's own changes caused, such as a selection that a removed region ended.
     /// </summary>
     public Task SettleAsync() => Backend.SettleAsync();
+
+    /// <summary>
+    /// Holds back the selection and region changes the viewer reports until <see cref="ReleaseChangeReportsAsync"/>,
+    /// as a slow connection does, so a test can change the component's parameters before an earlier report arrives.
+    /// </summary>
+    public void HoldChangeReports() => Backend.HoldChangeReports();
+
+    /// <summary>
+    /// Sends the reports <see cref="HoldChangeReports"/> held back, in order, and reports changes at once again.
+    /// Completes once the component has handled them.
+    /// </summary>
+    public Task ReleaseChangeReportsAsync() => Backend.ReleaseChangeReportsAsync();
 }

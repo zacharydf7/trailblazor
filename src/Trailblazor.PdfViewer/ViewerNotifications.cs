@@ -95,6 +95,11 @@ internal sealed record RegionDrawnNotification(PdfRegion Region);
 internal sealed record RegionBatch(IReadOnlyList<PdfRegion> Upsert, IReadOnlyList<string> Remove, long BasedOn);
 
 /// <summary>
+/// Whether the browser selected what it was asked to, and the sequence of the selection now current there.
+/// </summary>
+internal sealed record SelectionApplied(bool Present, long Sequence);
+
+/// <summary>
 /// The document opened. <paramref name="Page"/> is the page the viewer shows first. <paramref name="LoadedWholeSize"/>
 /// is the size in bytes of a document from a URL that the browser loaded whole, though it's large enough for range
 /// requests, because the server didn't offer them; it's null otherwise.

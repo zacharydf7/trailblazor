@@ -177,6 +177,10 @@ Assert.Single(page.Instance.Regions);
   isn't mounted, make that page current.
 - **Your own changes.** When your code changes the regions, the viewer may answer later, for example with a selection
   that ended because its region was removed. `SettleAsync` waits until your component has heard all of it.
+- **Late reports.** The fake reports a change by the time the call that made it returns, while a browser's report can
+  arrive after your code has moved on. `HoldChangeReports` holds back the selection and region changes the fake
+  reports, and `ReleaseChangeReportsAsync` sends them in order, so a test can set `SelectedRegionId` again, or simulate
+  the user, before an earlier report arrives.
 
 The library runs the same scenarios against the fake and in a browser, to check that the fake behaves like the viewer it
 stands in for.

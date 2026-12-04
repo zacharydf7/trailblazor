@@ -62,8 +62,14 @@ public class TbPdfViewerTests : BunitContext
         /// </summary>
         public (string Method, Task Answered)? Held { get; set; }
 
+        /// <summary>Holds back the answer to a second method, as <see cref="Held"/> does.</summary>
+        public (string Method, Task Answered)? AlsoHeld { get; set; }
+
         /// <summary>Whether the browser has the region it's asked to select.</summary>
         public bool HasSelectedRegion { get; set; } = true;
+
+        /// <summary>The sequence of the browser's selection after it selects what it's asked to.</summary>
+        public long SelectionSequence { get; set; }
 
         public async ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)
         {
@@ -78,7 +84,13 @@ public class TbPdfViewerTests : BunitContext
             {
                 await held.Answered;
             }
-            return identifier == "selectRegionIfPresent" ? (TValue)(object)HasSelectedRegion : default!;
+            if (AlsoHeld is { } alsoHeld && alsoHeld.Method == identifier)
+            {
+                await alsoHeld.Answered;
+            }
+            return identifier == "selectRegionIfPresent"
+                ? (TValue)(object)new SelectionApplied(HasSelectedRegion, SelectionSequence)
+                : default!;
         }
 
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken,
@@ -159,7 +171,7 @@ public class TbPdfViewerTests : BunitContext
         _module = JSInterop.SetupModule(ModulePath);
         _bridge = _module.SetupModule("attach", _ => true);
         _bridge.SetupVoid(_ => true).SetVoidResult();
-        _bridge.Setup<bool>("selectRegionIfPresent", _ => true).SetResult(true);
+        _bridge.Setup<SelectionApplied>("selectRegionIfPresent", _ => true).SetResult(new(true, 0));
     }
 
     /// <summary>What JavaScript notifies, as the viewer handed it over when attaching.</summary>
@@ -2157,6 +2169,103 @@ public class TbPdfViewerTests : BunitContext
         await viewer.InvokeAsync(answered.SetResult);
 
         Assert.Equal(["a"], received);
+    }
+
+    [Fact]
+    public async Task SelectedRegionIdChanged_ShouldNotBeRaised_WhenAnAppSelectionIsReportedWhileANewerOneIsOnItsWay()
+    {
+        var answered = new TaskCompletionSource();
+        var bridge = new RecordingBridge { Held = ("selectRegionIfPresent", answered.Task), SelectionSequence = 2 };
+        Services.AddSingleton<IJSRuntime>(new StubRuntime(Task.FromResult<IJSObjectReference>(bridge)));
+        var received = new List<string?>();
+        var viewer = Render<TbPdfViewer>(parameters => parameters
+            .Add(component => component.SelectedRegionId, "a")
+            .Add(component => component.SelectedRegionIdChanged, received.Add));
+
+        viewer.Render(parameters => parameters.Add(component => component.SelectedRegionId, null));
+        await viewer.InvokeAsync(() => viewer.Instance.HandleChangesAsync(
+            new ChangesNotification(1, null, new SelectionState(ChangeOrigin.Api, "a", 1))));
+        await viewer.InvokeAsync(answered.SetResult);
+
+        Assert.Empty(received);
+    }
+
+    [Fact]
+    public async Task SelectedRegionIdChanged_ShouldReceiveNull_WhenTheBrowserReportsAMissingRegionBeforeAnswering()
+    {
+        var answered = new TaskCompletionSource();
+        var bridge = new RecordingBridge { HasSelectedRegion = false };
+        Services.AddSingleton<IJSRuntime>(new StubRuntime(Task.FromResult<IJSObjectReference>(bridge)));
+        var received = new List<string?>();
+        var viewer = Render<TbPdfViewer>(parameters => parameters
+            .Add(component => component.SelectedRegionIdChanged, received.Add));
+        await viewer.InvokeAsync(() => viewer.Instance.HandleChangesAsync(UserSelected(1, "a")));
+        bridge.Held = ("selectRegionIfPresent", answered.Task);
+
+        viewer.Render(parameters => parameters.Add(component => component.SelectedRegionId, "gone"));
+        await viewer.InvokeAsync(() => viewer.Instance.HandleChangesAsync(
+            new ChangesNotification(2, null, new SelectionState(ChangeOrigin.Api, null, 0))));
+        await viewer.InvokeAsync(answered.SetResult);
+
+        Assert.Equal(["a", null], received);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task SelectedRegionIdChanged_ShouldNotReceiveNull_WhenAMissingRegionIsAnsweredWhileANewerValueWaits(
+        bool somethingWasSelected)
+    {
+        var selectAnswered = new TaskCompletionSource();
+        var regionsAnswered = new TaskCompletionSource();
+        var bridge = new RecordingBridge { HasSelectedRegion = false, SelectionSequence = 2 };
+        Services.AddSingleton<IJSRuntime>(new StubRuntime(Task.FromResult<IJSObjectReference>(bridge)));
+        var received = new List<string?>();
+        var viewer = Render<TbPdfViewer>(parameters => parameters
+            .Add(component => component.SelectedRegionIdChanged, received.Add));
+        if (somethingWasSelected)
+        {
+            await viewer.InvokeAsync(() => viewer.Instance.HandleChangesAsync(UserSelected(1, "a")));
+        }
+        bridge.Held = ("selectRegionIfPresent", selectAnswered.Task);
+        bridge.AlsoHeld = ("applyRegions", regionsAnswered.Task);
+
+        viewer.Render(parameters => parameters.Add(component => component.SelectedRegionId, "gone"));
+        if (somethingWasSelected)
+        {
+            await viewer.InvokeAsync(() => viewer.Instance.HandleChangesAsync(
+                new ChangesNotification(2, null, new SelectionState(ChangeOrigin.Api, null, 0))));
+        }
+        viewer.Render(parameters => parameters
+            .Add(component => component.Regions, ManyRegions(1))
+            .Add(component => component.SelectedRegionId, "region-0"));
+        await viewer.InvokeAsync(selectAnswered.SetResult);
+        bridge.HasSelectedRegion = true;
+        await viewer.InvokeAsync(regionsAnswered.SetResult);
+
+        Assert.DoesNotContain(null, received);
+        Assert.Equal("region-0", bridge.Arguments[^1][0]);
+    }
+
+    [Fact]
+    public async Task SelectedRegionIdChanged_ShouldNotBeRaised_WhenAnAppSelectionIsReportedWhileANewerOneWaits()
+    {
+        var answered = new TaskCompletionSource();
+        var bridge = new RecordingBridge { Held = ("applyRegions", answered.Task) };
+        Services.AddSingleton<IJSRuntime>(new StubRuntime(Task.FromResult<IJSObjectReference>(bridge)));
+        var received = new List<string?>();
+        var viewer = Render<TbPdfViewer>(parameters => parameters
+            .Add(component => component.SelectedRegionId, "a")
+            .Add(component => component.SelectedRegionIdChanged, received.Add));
+
+        viewer.Render(parameters => parameters
+            .Add(component => component.Regions, ManyRegions(1))
+            .Add(component => component.SelectedRegionId, null));
+        await viewer.InvokeAsync(() => viewer.Instance.HandleChangesAsync(
+            new ChangesNotification(1, null, new SelectionState(ChangeOrigin.Api, "a", 1))));
+        await viewer.InvokeAsync(answered.SetResult);
+
+        Assert.DoesNotContain("a", received);
     }
 
     [Fact]

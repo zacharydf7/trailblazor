@@ -71,6 +71,19 @@ public partial class TbPdfViewer
     /// it hasn't, the application has taken its request back.
     /// </summary>
     private bool _reportedWhileWaiting;
+    /// <summary>How many values of <see cref="SelectedRegionId"/> the browser is applying.</summary>
+    private int _selectionsInFlight;
+    /// <summary>
+    /// The sequence of the browser's selection once it applied the latest value of <see cref="SelectedRegionId"/>. A
+    /// selection the application's code made before that has been replaced.
+    /// </summary>
+    private long _appliedSelectionSequence;
+    /// <summary>
+    /// A selection made by code that the browser reported while a value of <see cref="SelectedRegionId"/> was on its
+    /// way. The browser reports a value before its call returns, so only the returned sequence tells whether this is
+    /// that value's own report or an older one.
+    /// </summary>
+    private (long Sequence, string? Id)? _reportInFlight;
     /// <summary>
     /// Whether a document has been asked for and hasn't loaded yet. Region changes arriving meanwhile were made in the
     /// document before it, which has gone.
@@ -218,12 +231,15 @@ public partial class TbPdfViewer
     /// selects nothing, and a bound value becomes null. Bind it with <c>@bind-SelectedRegionId</c> so that it follows
     /// the user's selections too. Without the binding, the value stays the same when the user selects another
     /// region, and setting it to that same value again doesn't reselect its region. A newly opened document starts
-    /// with this region selected.
+    /// with this region selected. When several parts of a page set the value one after another, the latest value
+    /// wins: the browser's report of a selection made by code, from this value or the controller, isn't written back
+    /// once a newer value has replaced it. A selection the user makes is always written back.
     /// </summary>
     [Parameter] public string? SelectedRegionId { get; set; }
 
     /// <summary>
     /// Raised whenever the selection changes, with the ID of the region selected last, or null when none is.
+    /// A selection made from code that a newer <see cref="SelectedRegionId"/> has replaced isn't raised.
     /// </summary>
     [Parameter] public EventCallback<string?> SelectedRegionIdChanged { get; set; }
 
@@ -519,10 +535,31 @@ public partial class TbPdfViewer
         {
             _selectionWaiting = false;
             var id = _knownSelectedId = _selectionToSend;
-            var present = await backend.SelectRegionIfPresentAsync(id);
-            // Nothing got selected, and the browser reports that only if something was selected before, so it's
-            // raised here unless the browser has reported a newer selection meanwhile.
-            if (!present && !_disposed && _knownSelectedId == id)
+            SelectionApplied applied;
+            _selectionsInFlight++;
+            try
+            {
+                applied = await backend.SelectRegionIfPresentAsync(id);
+            }
+            finally
+            {
+                _selectionsInFlight--;
+            }
+            _appliedSelectionSequence = Math.Max(_appliedSelectionSequence, applied.Sequence);
+            var raised = false;
+            if (_selectionsInFlight == 0 && _reportInFlight is var (sequence, reported))
+            {
+                _reportInFlight = null;
+                if (sequence >= _appliedSelectionSequence && !_selectionWaiting && !_disposed)
+                {
+                    raised = true;
+                    _reportedWhileWaiting = true;
+                    await SelectedRegionIdChanged.InvokeAsync(reported);
+                }
+            }
+            // Nothing got selected, which the browser reports only if something was selected before, so it's raised
+            // here unless that report was raised above or a newer value is on its way or reported meanwhile.
+            if (!applied.Present && !raised && !_selectionWaiting && !_disposed && _knownSelectedId == id)
             {
                 _knownSelectedId = null;
                 await SelectedRegionIdChanged.InvokeAsync(null);
@@ -924,9 +961,25 @@ public partial class TbPdfViewer
         if (notification.Selection is var (origin, primaryId, count))
         {
             _knownSelectedId = primaryId;
-            _reportedWhileWaiting = true;
-            selectionHandled = Task.WhenAll(RaiseAsync(SelectedRegionIdChanged, primaryId), RaiseAsync(
-                OnSelectionChanged, new SelectionChangedArgs(notification.Sequence, origin, primaryId, count)));
+            var changed = RaiseAsync(OnSelectionChanged,
+                new SelectionChangedArgs(notification.Sequence, origin, primaryId, count));
+            // A selection the application's code made before a newer SelectedRegionId isn't written back to it.
+            if (origin == ChangeOrigin.Api
+                && (_selectionWaiting || notification.Sequence < _appliedSelectionSequence))
+            {
+                selectionHandled = changed;
+            }
+            else if (origin == ChangeOrigin.Api && _selectionsInFlight > 0)
+            {
+                _reportInFlight = (notification.Sequence, primaryId);
+                selectionHandled = changed;
+            }
+            else
+            {
+                _reportInFlight = null;
+                _reportedWhileWaiting = true;
+                selectionHandled = Task.WhenAll(RaiseAsync(SelectedRegionIdChanged, primaryId), changed);
+            }
         }
         return Task.WhenAll(regionsHandled, selectionHandled);
     }

@@ -24,6 +24,10 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
     private List<string> _selected = [];
     private ViewerSubscriptions _subscriptions;
     private long _sequence;
+    private long _selectionSequence;
+    /// <summary>Change reports held back by <see cref="HoldChangeReports"/>, in order, or null while they go at once.
+    /// </summary>
+    private List<ChangesNotification>? _heldChanges;
     /// <summary>
     /// The change waiting to go to the component, which gets one notification per user action or command.
     /// </summary>
@@ -353,6 +357,18 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
         }
     });
 
+    public void HoldChangeReports() => _heldChanges ??= [];
+
+    public Task ReleaseChangeReportsAsync() => ActAsync(async notifications =>
+    {
+        var held = _heldChanges ?? [];
+        _heldChanges = null;
+        foreach (var pending in held)
+        {
+            await notifications.NotifyChanges(pending);
+        }
+    });
+
     public async Task SettleAsync()
     {
         Task sent;
@@ -405,15 +421,17 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
 
     Task IViewerBackend.ApplyRegionsAsync(RegionBatch batch) => Change(() => Apply(batch, ChangeOrigin.Api));
 
-    async Task<bool> IViewerBackend.SelectRegionIfPresentAsync(string? id)
+    // As in the browser, the selection's report arrives before the call returns.
+    async Task<SelectionApplied> IViewerBackend.SelectRegionIfPresentAsync(string? id)
     {
         var present = false;
-        await Change(() =>
+        await DispatchAsync(notifications =>
         {
             present = id is null || _regions.ContainsKey(id);
             Select(present && id is not null ? [id] : [], ChangeOrigin.Api);
+            return SendPendingAsync(notifications);
         });
-        return present;
+        return new(present, _selectionSequence);
     }
 
     Task IViewerBackend.GoToPageAsync(int page, CancellationToken cancellationToken) =>
@@ -690,7 +708,15 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
             await work(notifications);
         });
 
-    private void Send(ChangesNotification pending) => SendLater(notifications => notifications.NotifyChanges(pending));
+    private void Send(ChangesNotification pending)
+    {
+        if (_heldChanges is not null)
+        {
+            _heldChanges.Add(pending);
+            return;
+        }
+        SendLater(notifications => notifications.NotifyChanges(pending));
+    }
 
     /// <summary>
     /// Sends a notification after the current call has returned, and tracks it for <see cref="SettleAsync"/>.
@@ -708,10 +734,16 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
 
     private async Task SendPendingAsync(ViewerNotifications notifications)
     {
-        if (TakePending() is { } pending)
+        if (TakePending() is not { } pending)
         {
-            await notifications.NotifyChanges(pending);
+            return;
         }
+        if (_heldChanges is not null)
+        {
+            _heldChanges.Add(pending);
+            return;
+        }
+        await notifications.NotifyChanges(pending);
     }
 
     private ChangesNotification? TakePending()
@@ -845,7 +877,7 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
             return;
         }
         _selected = selected;
-        var sequence = ++_sequence;
+        var sequence = _selectionSequence = ++_sequence;
         if (_subscriptions.Selection)
         {
             _pending = Pending(sequence) with
