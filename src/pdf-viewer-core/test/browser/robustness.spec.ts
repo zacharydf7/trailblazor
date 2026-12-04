@@ -1036,7 +1036,8 @@ test.describe("editing that .NET takes part in", () => {
     const gone = await page.evaluate(() => (window as unknown as RecordingWindow).bridge.selectRegionIfPresent("gone"));
 
     await expect(viewer.region("a")).toHaveAttribute("aria-selected", "false");
-    expect([present, gone]).toEqual([true, false]);
+    expect([present.present, gone.present]).toEqual([true, false]);
+    expect(gone.sequence).toBeGreaterThan(present.sequence);
   });
 });
 
