@@ -118,6 +118,42 @@ public class TbFileUploadTests : BunitContext
     }
 
     [Fact]
+    public void Choose_ShouldTakeNoneAndSaySo_WhenRejectAllWhenTooManyIsSetAndThereAreMoreThanMaxFiles()
+    {
+        var cut = RenderUpload(parameters => parameters.Add(upload => upload.Multiple, true)
+            .Add(upload => upload.MaxFiles, 2).Add(upload => upload.RejectAllWhenTooMany, true));
+
+        cut.FindComponent<InputFile>().UploadFiles(Pdf("a.pdf"), Pdf("b.pdf"), Pdf("c.pdf"));
+
+        Assert.Null(_files);
+        Assert.Empty(cut.FindAll("[data-part=file]"));
+        Assert.Equal("Choose at most 2 files.", cut.Find("[data-part=rejected]").TextContent.Trim());
+    }
+
+    [Fact]
+    public void Choose_ShouldTakeNone_WhenRejectAllWhenTooManyIsSetAndTwoFilesGoToAFieldThatTakesOne()
+    {
+        var cut = RenderUpload(parameters => parameters.Add(upload => upload.RejectAllWhenTooMany, true));
+
+        cut.FindComponent<InputFile>().UploadFiles(Pdf("a.pdf"), Pdf("b.pdf"));
+
+        Assert.Null(_files);
+        Assert.Equal("Choose only one file.", cut.Find("[data-part=rejected]").TextContent.Trim());
+    }
+
+    [Fact]
+    public void Choose_ShouldTakeEveryFile_WhenRejectAllWhenTooManyIsSetAndTheChoiceFits()
+    {
+        var cut = RenderUpload(parameters => parameters.Add(upload => upload.Multiple, true)
+            .Add(upload => upload.MaxFiles, 2).Add(upload => upload.RejectAllWhenTooMany, true));
+
+        cut.FindComponent<InputFile>().UploadFiles(Pdf("a.pdf"), Pdf("b.pdf"));
+
+        Assert.Equal(["a.pdf", "b.pdf"], _files!.Select(file => file.Name));
+        Assert.Empty(cut.FindAll("[data-part=rejected]"));
+    }
+
+    [Fact]
     public void Choose_ShouldAskTheLocalizerForTheCountedWords_WhenThereAreMoreThanMaxFiles()
     {
         Services.AddScoped<ITbLocalizer, PluralRecorder>();
@@ -247,6 +283,21 @@ public class TbFileUploadTests : BunitContext
         cut.FindComponent<InputFile>().UploadFiles(Pdf("b.pdf"), Pdf("c.pdf"));
 
         Assert.Equal(["a.pdf", "b.pdf"], _files!.Select(file => file.Name));
+        Assert.Equal("Choose at most 2 files.", cut.Find("[data-part=rejected]").TextContent.Trim());
+    }
+
+    [Fact]
+    public async Task Append_ShouldKeepTheListAndAddNone_WhenRejectAllWhenTooManyIsSetAndAChoiceGoesPastMaxFiles()
+    {
+        var cut = RenderUpload(parameters => parameters.Add(upload => upload.Multiple, true)
+            .Add(upload => upload.Append, true).Add(upload => upload.MaxFiles, 2)
+            .Add(upload => upload.RejectAllWhenTooMany, true));
+        var upload = cut.Tb().FileUpload("Documents");
+        await upload.ChooseAsync(Pdf("a.pdf"));
+
+        await upload.ChooseAsync(Pdf("b.pdf"), Pdf("c.pdf"));
+
+        Assert.Equal(["a.pdf"], upload.Files);
         Assert.Equal("Choose at most 2 files.", cut.Find("[data-part=rejected]").TextContent.Trim());
     }
 

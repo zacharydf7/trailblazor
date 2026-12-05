@@ -13993,7 +13993,8 @@ public static class ExampleCatalog
                 new("button", "Button", "`DropZone=\"false\"` makes the field a button, for picking a single settings "
                     + "or project file.", typeof(FileUploadButtonExample)),
                 new("limits", "Limits and files left out", "Files of another type, over `MaxFileSize`, or beyond "
-                    + "`MaxFiles` are left out with a message. `MaxFileSize` is 512 KB unless set.",
+                    + "`MaxFiles` are left out with a message. `MaxFileSize` is 512 KB unless set. To take none of a "
+                    + "choice that goes past `MaxFiles`, see [All or none](components/file-upload#all-or-none).",
                     typeof(FileUploadLimitsExample)),
                 new("other-types", "Checking types yourself", "The accepted types come from `Accept`, or an `accept` in "
                     + "`InputAttributes`. With `RejectOtherTypes=\"false\"`, they only filter the picker, and your app "
@@ -14015,6 +14016,13 @@ public static class ExampleCatalog
                     + "drop to the listed files instead of replacing them, and the earlier files can still be read. A "
                     + "file with the same name, size and last-changed time as one already listed is left out with a "
                     + "message, and `MaxFiles` counts every listed file.", typeof(FileUploadAppendExample)),
+                new("all-or-none", "All or none", "`MaxFiles` keeps the first files that fit. With "
+                    + "`RejectAllWhenTooMany`, a choice or drop that would go past it adds none of its files and says "
+                    + "how many are allowed, for a rule such as \"at most three photos, or none are taken\". Files "
+                    + "left out for another reason, such as their type, don't count. With `Append`, the listed files "
+                    + "count toward the limit and stay; without it, the field is left empty, as any new choice "
+                    + "replaces the last.",
+                    typeof(FileUploadAllOrNoneExample)),
                 new("folder", "Choosing a folder", "`Folder` makes the picker choose a folder in desktop browsers, and "
                     + "the field takes every file in it and in the folders inside it. Each file's `Name` is its path, "
                     + "starting with the chosen folder's name, such as \"survey/day-1/track.gpx\", so files with the "

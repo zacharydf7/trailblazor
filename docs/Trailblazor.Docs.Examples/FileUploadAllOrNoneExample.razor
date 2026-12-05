@@ -1,0 +1,12 @@
+@using Microsoft.AspNetCore.Components.Forms
+
+<TbStack Gap="3" Style="max-inline-size: 28rem">
+    <TbFileUpload Label="Album photos" @bind-Value="_photos" Multiple Append MaxFiles="3" Accept="image/*"
+                  RejectAllWhenTooMany
+                  HelperText="Up to three photos. If adding more would go past three, none of them are added." />
+    <output>@(_photos is null ? "No photos yet." : $"{_photos.Count} of 3 photos.")</output>
+</TbStack>
+
+@code {
+    private IReadOnlyList<IBrowserFile>? _photos;
+}

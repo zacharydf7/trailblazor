@@ -15,6 +15,20 @@ public class FileUploadTests(BrowserFixture fixture) : BrowserTest(fixture)
     public static TheoryData<string, string> BrowsersAndPickerKeys => new(
         from browser in AllBrowsers.Names from key in new[] { "Enter", "Space" } select (browser, key));
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ChooseAsync_ShouldReturnWithTheListKept_WhenAnAppendingFieldRefusesTheWholeChoice(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/file-upload");
+        var photos = page.Tb().FileUpload("Album photos");
+        await photos.ChooseAsync(File("ridge.png", type: "image/png"), File("lake.png", type: "image/png"));
+
+        await photos.ChooseAsync(File("camp.png", type: "image/png"), File("trail.png", type: "image/png"));
+
+        Assert.Equal(["ridge.png", "lake.png"], await photos.FilesAsync());
+        await Expect(Field(page, "Album photos").Locator("[data-part=rejected]"))
+            .ToHaveTextAsync("Choose at most 3 files.");
+    }
+
     // Reached with Tab from the top of the page, so the input has to be in the tab order, not only focusable.
     [Theory, MemberData(nameof(BrowsersAndPickerKeys))]
     public async Task Input_ShouldOpenTheBrowsersPicker_WhenTabbedToAndAKeyIsPressed(string browser, string key)

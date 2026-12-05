@@ -43,9 +43,17 @@ public partial class TbFileUpload
     public bool Multiple { get; set; }
 
     /// <summary>The most files a choice keeps or, with <see cref="Append"/>, the most the field holds in all; the rest
-    /// are left out with a message.</summary>
+    /// are left out with a message. With <see cref="RejectAllWhenTooMany"/>, the whole choice is left out instead.
+    /// </summary>
     [Parameter]
     public int? MaxFiles { get; set; }
+
+    /// <summary>Takes none of a choice or drop that would go past <see cref="MaxFiles"/> (or past one file, for a field
+    /// that takes one) and says how many are allowed, instead of keeping the first files that fit. Files left out for
+    /// another reason, such as their type, don't count. With <see cref="Append"/>, the files already listed count
+    /// toward the limit and stay; without it, the field is left empty, as any new choice replaces the last.</summary>
+    [Parameter]
+    public bool RejectAllWhenTooMany { get; set; }
 
     /// <summary>With <see cref="Multiple"/> or <see cref="Folder"/>, adds each new choice or drop to the listed files
     /// instead of replacing them, so uploaded, failed and waiting files stay, and earlier files can still be read. A
@@ -488,6 +496,11 @@ public partial class TbFileUpload
 
         if (tooMany)
         {
+            if (RejectAllWhenTooMany)
+            {
+                chosen.Clear();
+            }
+
             var most = TakesSeveral ? MaxFiles ?? 1 : 1;
             _rejected.Add(Counted(most == 1 ? Labels.TooManyOne : Labels.TooMany, TbStrings.FileUploadTooMany, most));
         }
