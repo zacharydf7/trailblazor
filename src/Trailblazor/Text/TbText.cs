@@ -30,7 +30,8 @@ public sealed class TbText : TbComponentBase, IAsyncDisposable
     [Inject]
     private IServiceProvider Services { get; set; } = default!;
 
-    /// <summary>The typographic style. Defaults to <see cref="TextStyle.Body"/>.</summary>
+    /// <summary>The typographic style. Defaults to <see cref="TextStyle.Body"/>; <see cref="TextStyle.Inherit"/> takes
+    /// its size, weight and line height from the element around it.</summary>
     [Parameter]
     public TextStyle TextStyle { get; set; } = TextStyle.Body;
 

@@ -988,12 +988,19 @@
                         <td><code>TextStyle.BodySmall</code>, 14px</td>
                     </tr>
                     <tr>
-                        <th scope="row">Button or label text</th>
+                        <th scope="row">Label text, or text styled like a button's</th>
                         <td><code>TextStyle.Label</code>, 14px and medium weight</td>
                     </tr>
                     <tr>
                         <th scope="row">A caption or overline</th>
                         <td><code>TextStyle.Caption</code>, 12px</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">inherit, for text that matches what holds it</th>
+                        <td>
+                            <code>TextStyle.Inherit</code>, the size, weight and line height around it; inside a button
+                            or a tab, set <code>As</code> to <code>TextElement.Span</code>
+                        </td>
                     </tr>
                 </tbody>
             </table>

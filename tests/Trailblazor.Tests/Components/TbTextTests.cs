@@ -56,6 +56,7 @@ public class TbTextTests : BunitContext
     [InlineData(TextStyle.BodySmall, "tb-text--bodysmall")]
     [InlineData(TextStyle.Label, "tb-text--label")]
     [InlineData(TextStyle.Caption, "tb-text--caption")]
+    [InlineData(TextStyle.Inherit, "tb-text--inherit")]
     public void Render_ShouldAddTheStyleClass_WhenGivenAStyle(TextStyle style, string modifier)
     {
         var cut = Render<TbText>(parameters => parameters.Add(text => text.TextStyle, style));

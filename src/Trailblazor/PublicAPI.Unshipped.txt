@@ -316,3 +316,4 @@ Trailblazor.TbMultiListBox<TItem>.ItemTemplate.set -> void
 Trailblazor.TbMultiListBox<TItem>.ItemText.get -> System.Func<TItem, string!>?
 Trailblazor.TbMultiListBox<TItem>.ItemText.set -> void
 override Trailblazor.TbListBoxBase<TValue>.OnParametersSet() -> void
+Trailblazor.TextStyle.Inherit = 8 -> Trailblazor.TextStyle

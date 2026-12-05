@@ -398,6 +398,12 @@ public static class ExampleCatalog
                 new("elements", "Elements", "`As` renders the text as another element, so a heading is a real heading. "
                     + "Choose the level that fits the page's outline, whatever `TextStyle` it looks like.",
                     typeof(TextElementExample)),
+                new("inherit", "Matching what holds it", "`TextStyle.Inherit` takes its size, weight and line height "
+                    + "from the element around it, as plain text does. Use it for text inside something with a size "
+                    + "of its own, such as a tab, a button or a grid's cell, where the default `Body` would be a step "
+                    + "larger. Inside an element that only holds inline content, such as a tab or a button, also set "
+                    + "`As` to `TextElement.Span`, since the default paragraph isn't allowed there.",
+                    typeof(TextInheritExample)),
                 new("muted-and-tones", "Muted and tones", "`Muted` makes the text quieter, for hints and timestamps, "
                     + "and `Tone` colors it by meaning.", typeof(TextToneExample)),
                 new("max-lines", "Cutting text off", "`MaxLines` cuts the text off after that many lines, with an "

@@ -48,6 +48,30 @@ public class TextTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Inherit_ShouldTakeTheSizeWeightAndLineHeightAroundIt_WhenTheTextIsInATab(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/text/inherit");
+        var text = page.GetByRole(AriaRole.Tab, new() { Name = "Gear list" }).Locator(".tb-text");
+
+        // A heading has a size and weight of its own, which a span in the tab doesn't show giving way.
+        var looks = await text.EvaluateAsync<string[]>("""
+            text => {
+                const look = element => {
+                    const style = getComputedStyle(element);
+                    return `${style.fontSize} ${style.fontWeight} ${style.lineHeight}`;
+                };
+                const holder = document.createElement('div');
+                holder.style.cssText = 'font-size: 13px; font-weight: 300; line-height: 19px';
+                holder.innerHTML = '<h3 class="tb-text tb-text--inherit">Gear list</h3>';
+                document.querySelector('main').append(holder);
+                return [look(text), look(text.parentElement), look(holder.firstChild), look(holder)];
+            }
+            """);
+
+        Assert.Equal((looks[1], looks[3]), (looks[0], looks[2]));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task FullText_ShouldShowOnHoverAndFocusAndHideOnEscape_WhenTheTextIsCutOff(string browser)
     {
         var page = await OpenAsync(browser, "/text-full-text");

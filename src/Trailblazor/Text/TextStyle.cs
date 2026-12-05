@@ -26,4 +26,8 @@ public enum TextStyle
 
     /// <summary>The smallest text, for notes and fine print.</summary>
     Caption,
+
+    /// <summary>Takes its size, weight and line height from the element around it, as plain text does, for text inside
+    /// something with a size of its own, such as a tab, a button or a grid's cell.</summary>
+    Inherit,
 }

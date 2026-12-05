@@ -1090,6 +1090,13 @@
         font-size: var(--tb-font-size-xs);
     }
 
+    /* Inherit overrides a heading element's own size and weight as well as the base text's line height. */
+    .tb-text--inherit {
+        font-size: inherit;
+        font-weight: inherit;
+        line-height: inherit;
+    }
+
     .tb-text--muted {
         color: var(--tb-color-text-muted);
     }
