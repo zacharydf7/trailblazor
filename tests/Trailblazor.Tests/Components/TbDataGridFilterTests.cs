@@ -47,6 +47,19 @@ public class TbDataGridFilterTests : BunitContext
     }
 
     [Fact]
+    public void FilterRow_ShouldShowAnyInTheTextNumberAndChoiceFields_WhenTheyFilterNothing()
+    {
+        var cut = RenderHikes();
+
+        string? Placeholder(string column) =>
+            cut.Find($"[data-part=filter][data-column={column}] input").GetAttribute("placeholder");
+
+        Assert.Equal("Any", Placeholder("Name"));
+        Assert.Equal("Any", Placeholder("LengthKm"));
+        Assert.Contains("Any", cut.Find("[data-part=filter][data-column=Difficulty]").TextContent);
+    }
+
+    [Fact]
     public void FilterRow_ShouldNotShow_WhenNoColumnIsFilterable()
     {
         var cut = RenderHikes(filterable: _ => false);

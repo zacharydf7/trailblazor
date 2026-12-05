@@ -40,6 +40,17 @@ public class TbNumberFieldTests : BunitContext
         Assert.Equal(12, copies);
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("N0")]
+    public void Render_ShouldShowThePlaceholderInTheInput_WhenOneIsSet(string? format)
+    {
+        var cut = Render<TbNumberField<int?>>(parameters => parameters.Add(field => field.Label, "Copy limit")
+            .Add(field => field.Format, format).Add(field => field.Placeholder, "No limit"));
+
+        Assert.Equal("No limit", cut.Find("[data-part=input]").GetAttribute("placeholder"));
+    }
+
     [Fact]
     public void Render_ShouldBeANumberInputWithItsLimits_WhenMinMaxAndStepAreSet()
     {

@@ -167,6 +167,7 @@ site's Upgrading page is built from both.
 
 #### 2026-12-05
 
+- A `TbDataGrid` text or number filter shows "Any" (`Labels.FilterAny`) as its placeholder while it filters nothing, as the choice filters already do; a date filter still shows its format. `TbNumberField` has `Placeholder` (#926).
 - In a `TbDataGrid`, a cell that can start an edit (`data-editable`) shows a text cursor and an inset outline under the pointer. The outline is in the new `--tb-data-grid-editable-outline-color` (`--tb-border-strong` unless set), or `CanvasText` in forced colors, and a cell with its editor open, in a selected range, changed or showing the focus ring has none. Touch screens, which have no hover, show no hint (#924).
 - On Linux, a time skipped when a zone's base offset changed, such as 2:45 in Caracas on May 1, 2016, now moves past the gap in `TbDateTimePicker`, `TbScheduler` and pasted `TbDataGrid` times, as daylight-saving gaps already did; a time such a change repeats is its first occurrence (#941).
 - `TbChart` moves the text of a reference that runs across the plot to the plot's start, marked `data-at-start`, when it would cover a higher reference's text at the end, as a line just under a band's upper edge did. `TbReferenceLine` and `TbReferenceBand` have `ShowValue`: set to false, the plot writes only the name, and the list under the data table keeps the values (#928).

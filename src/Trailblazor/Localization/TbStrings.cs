@@ -2437,7 +2437,8 @@ public static class TbStrings
     /// column.</summary>
     public const string DataGridFilterOn = "DataGrid.FilterOn";
 
-    /// <summary>"Any": shown in a data grid's choice filter when it filters nothing.</summary>
+    /// <summary>"Any": shown in a data grid's text, number and choice fields in the filter row while they filter
+    /// nothing.</summary>
     public const string DataGridFilterAny = "DataGrid.FilterAny";
 
     /// <summary>"Yes": how a data grid writes true, in a yes-or-no column's cells and its filter.</summary>

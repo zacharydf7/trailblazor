@@ -513,8 +513,8 @@ public sealed record DataGridLabels
     /// condition" in English. Leave it null for the app's text for <see cref="TbStrings.DataGridFilterRemoveCondition"/>.</summary>
     public string? FilterRemoveCondition { get; init; }
 
-    /// <summary>Shown in a data grid's choice filter when it filters nothing: "Any" in English. Leave it null for the
-    /// app's text for <see cref="TbStrings.DataGridFilterAny"/>.</summary>
+    /// <summary>Shown in a data grid's text, number and choice fields in the filter row while they filter nothing:
+    /// "Any" in English. Leave it null for the app's text for <see cref="TbStrings.DataGridFilterAny"/>.</summary>
     public string? FilterAny { get; init; }
 
     /// <summary>How a data grid writes true in a yes-or-no column, in its cells and its filter: "Yes" in English. Leave

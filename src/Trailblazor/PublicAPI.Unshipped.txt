@@ -71,6 +71,8 @@ Trailblazor.SchedulerView
 Trailblazor.SchedulerView.Day = 0 -> Trailblazor.SchedulerView
 Trailblazor.SchedulerView.Week = 1 -> Trailblazor.SchedulerView
 Trailblazor.SchedulerView.WorkWeek = 2 -> Trailblazor.SchedulerView
+Trailblazor.TbNumberField<TValue>.Placeholder.get -> string?
+Trailblazor.TbNumberField<TValue>.Placeholder.set -> void
 Trailblazor.TbPluralRules
 Trailblazor.TbResourceLocalizer
 Trailblazor.TbResourceLocalizer.Plural(string! key, int count) -> string!

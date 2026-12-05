@@ -934,6 +934,7 @@
             </TbMultiSelect>,
         ColumnFilterKind.Number =>
             @<TbNumberField TValue="decimal?" AriaLabel="@FilterLabel(column)" Size="Size.Small" HideStepButtons
+                            Placeholder="@Text(Labels.FilterAny, TbStrings.DataGridFilterAny)"
                             Value="NumberFilter(column)" ValueChanged="number => FilterNumberAsync(column, number)" />,
         ColumnFilterKind.Date =>
             @<TbDateRangePicker TDate="DateOnly" AriaLabel="@FilterLabel(column)" Size="Size.Small"
@@ -949,6 +950,7 @@
             </TbSelect>,
         _ =>
             @<TbTextField TValue="string" AriaLabel="@FilterLabel(column)" Size="Size.Small" Type="TextFieldType.Search"
+                          Placeholder="@Text(Labels.FilterAny, TbStrings.DataGridFilterAny)"
                           UpdateOnInput UpdateDelay="FilterDelay" Value="TextFilter(column)"
                           ValueChanged="text => FilterTextAsync(column, text)" />,
     };

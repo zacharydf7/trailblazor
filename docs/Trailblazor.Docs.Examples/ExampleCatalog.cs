@@ -11780,7 +11780,8 @@ public static class ExampleCatalog
                 new("clamping", "Clamping", "`ClampToRange` moves a typed value outside the limits to the nearer "
                     + "limit, instead of showing an error.", typeof(NumberFieldClampExample)),
                 new("empty-values", "Empty values", "A nullable type such as `int?` lets the field stay empty, which "
-                    + "binds as `null`.", typeof(NumberFieldEmptyExample)),
+                    + "binds as `null`. `Placeholder` can say what an empty field means, as \"No limit\" does here; "
+                    + "it isn't a label.", typeof(NumberFieldEmptyExample)),
                 new("hidden-step-buttons", "Hidden step buttons", "`HideStepButtons` removes the buttons for a value "
                     + "people just type, though the arrow keys still step it.", typeof(NumberFieldNoButtonsExample)),
                 new("updating-while-typing", "Updating while typing", "The value updates when the user leaves the field or "
@@ -11808,7 +11809,7 @@ public static class ExampleCatalog
             ],
             Labeling =
             [
-                "The `Label` names the field.",
+                "The `Label` names the field. A `Placeholder` isn't a label: it shows only while the field is empty.",
                 "The step buttons are named \"Decrease\" and \"Increase\", or `Labels.Decrease` and "
                     + "`Labels.Increase`.",
             ],
@@ -19939,8 +19940,12 @@ public static class ExampleCatalog
                     typeof(DataGridGridLinesExample)),
                 new("filter", "Filter", "A `Filterable` column gets a filter under its header that suits its "
                     + "field: text it contains, a number it equals, a range of dates, a choice of an enum's values, "
-                    + "or yes or no for a bool. A text filter applies when typing pauses, and the others as soon as "
-                    + "they change. The grid then goes back to its first page. Bind `Filters` to read or set them.",
+                    + "or yes or no for a bool. Bind `Filters` to read or set them.\n\n"
+                    + "- A text filter applies when typing pauses, and the others as soon as they change. The grid "
+                    + "then goes back to its first page.\n"
+                    + "- While a text, number, choice or yes-or-no filter is empty, it shows \"Any\" "
+                    + "(`Labels.FilterAny`), so it doesn't read as a cell to edit. A date filter shows the format its "
+                    + "dates are typed in.",
                     typeof(DataGridFilterExample)),
                 new("filter-by", "Filter by another value", "`FilterBy` gives a column's filter a value other than "
                     + "the one its cells show. Here the Name filter reads each name without its accents, so "
@@ -20656,8 +20661,9 @@ public static class ExampleCatalog
                     + "scroll it. With an `AriaLabel`, it's also a `region` with that name.",
                 "A row's checkbox is named \"Select\" followed by the row's label, which is its `RowLabel` or else the "
                     + "text of the first column that has any.",
-                "Each filter is a labeled field named \"Filter\" followed by the column's title. In `Menu` mode, its "
-                    + "icon button has that name, with \", on\" added while the column is filtered, and the menu "
+                "Each filter is a labeled field named \"Filter\" followed by the column's title; its placeholder isn't "
+                    + "part of the name. In `Menu` mode, its icon button has that name, with \", on\" added while the "
+                    + "column is filtered, and the menu "
                     + "holds a labeled \"Condition\" select and \"Value\" field, a \"Value\" date range, or a checkbox "
                     + "group of values. After its Add a condition button, a condition menu also holds a "
                     + "\"Match\" radio group of \"And\" and \"Or\", a \"Second condition\" select and "
@@ -21125,6 +21131,8 @@ public static class ExampleCatalog
                     + "checkboxes or the filter row's multiple select.",
                 "In the filter row, a choice filter is a select named for its column: `page.Tb().Select(\"Filter "
                     + "Difficulty\").ChooseAsync(\"Easy\")`.",
+                "An empty filter shows a placeholder, \"Any\" or a date format, so find it by its name, such as "
+                    + "`GetByLabel(\"Filter Name\")`, not by its placeholder.",
                 "`page.Tb().Select(\"Group by\").ChooseAsync(\"Region\")` groups the rows. Each group's heading is a "
                     + "`[data-part=group]` row whose `[data-part=group-toggle]` button opens or closes it.",
                 "A row's details button is named for the row: `GetByRole(AriaRole.Button, new() { Name = \"Details "

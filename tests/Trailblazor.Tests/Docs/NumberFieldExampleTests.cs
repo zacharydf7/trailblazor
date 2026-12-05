@@ -38,7 +38,7 @@ public class NumberFieldExampleTests : DocsTest
     {
         var cut = Render<NumberFieldEmptyExample>();
 
-        Assert.Contains("Copies value: null", cut.Markup);
+        Assert.Contains("Copy limit value: null", cut.Markup);
     }
 
     [Fact]

@@ -35,6 +35,7 @@ Familiar apps: the browser's number box, the Windows number up-down control, the
 - [x] Clicking anywhere in the box outside its controls, such as its padding, focuses the input, also when something around the field can take the focus itself, such as a tab's or a dock's panel. `FieldBoxTests.Box_ShouldFocusItsInput_WhenItsPaddingIsPressed`, `FieldBoxTests.Box_ShouldFocusItsInput_WhenSomethingAroundTheFieldCanTakeTheFocusToo`
 - [x] Scrolling the wheel over a focused field leaves its value alone, though Chromium's own number box would step it. `NumberFieldTests.NumberField_ShouldKeepItsValue_WhenTheWheelTurnsOverItWhileFocused`
 - [x] A field too narrow for its step buttons and about four digits hides them until it has room, on interactive, static and prerendered pages. `NumberFieldTests.NumberField_ShouldHideItsStepButtonsUntilThereIsRoom_WhenItsColumnIsTooNarrowForThem`, `NumberFieldTests.NumberField_ShouldHideItsStepButtons_WhenItsColumnNarrowedWhileItWasHidden`, `NumberFieldTests.NumberField_ShouldHideItsStepButtonsUntilThereIsRoom_WhenTheNarrowPageIsStatic`, `FormTests.NumberField_ShouldKeepItsStepButtonsHidden_WhenAnEnhancedPostUpdatesItsNarrowPage`
+- [x] `Placeholder` shows in the empty input, whether or not the field has a `Format`. `TbNumberFieldTests.Render_ShouldShowThePlaceholderInTheInput_WhenOneIsSet`
 
 ## Touch
 
