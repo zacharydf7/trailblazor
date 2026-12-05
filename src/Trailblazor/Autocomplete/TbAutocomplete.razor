@@ -49,7 +49,7 @@
                 <div id="@ListboxId-status" aria-hidden="true" data-part="status" class="tb-autocomplete__status">
                     @(Runner.Searching ? Labels.Searching ?? Localizer[TbStrings.AutocompleteSearching]
                         : Runner.Failed ? SearchFailedLabel
-                        : Runner.Searched ? Labels.NoResults ?? Localizer[TbStrings.AutocompleteNoResults]
+                        : Runner.Searched ? NoResultsLabel
                         : Labels.TypeToSearch ?? Localizer[TbStrings.AutocompleteTypeToSearch])
                 </div>
             }
@@ -76,6 +76,11 @@
                         }
                     </div>
                 }
+            }
+            @if (UseOptionName is { } use)
+            {
+                <div id="@ListboxId-use" role="option" aria-selected="false" data-part="use" data-text="@UseText"
+                     class="tb-select__option" @onclick="OnUseClickedAsync">@use</div>
             }
         </div>;
 
@@ -128,15 +133,26 @@
         builder.AddAttribute(19, "aria-controls", interactive ? ListboxId : null);
         builder.AddAttribute(20, "aria-required", AriaRequired);
         builder.AddAttribute(21, "aria-invalid", ShowsInvalid ? "true" : null);
-        builder.AddAttribute(22, "aria-describedby", InputDescribedBy);
+        builder.AddAttribute(22, "aria-describedby", ClassNames.Join(InputDescribedBy, ShowCount ? CountId : null));
         builder.AddAttribute(23, "class", ClassNames.Join("tb-field__input", Classes?.Input));
-        builder.AddElementReferenceCapture(24, input => _input = input);
+        builder.AddAttribute(24, "maxlength", MaxLength ?? ControlAttributes?.FirstOrDefault(attribute =>
+            string.Equals(attribute.Key, "maxlength", StringComparison.OrdinalIgnoreCase)).Value);
+        builder.AddAttribute(25, "data-count", ShowCount ? CountId : null);
+        if (ShowCount && MaxLength is not null)
+        {
+            builder.AddAttribute(26, "ontbcharactersleft",
+                EventCallback.Factory.Create<CharactersLeftEventArgs>(this, OnCharactersLeft));
+        }
+
+        builder.AddElementReferenceCapture(27, input => _input = input);
         builder.CloseElement();
     };
 
     private Task OnTypedInputAsync(ChangeEventArgs args) => HandledAsync(() => OnTypedAsync(args.Value as string));
 
     private Task OnChangedAsync() => HandledAsync(CommitAsync);
+
+    private Task OnUseClickedAsync() => HandledAsync(CommitAsync);
 
     private Task OnClearedAsync() => HandledAsync(ClearAsync);
 

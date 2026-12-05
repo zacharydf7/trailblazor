@@ -1,0 +1,8 @@
+<TbAutocomplete @bind-Value="_camp" Label="Camp name" Items="Camps" FreeText MaxLength="24" ShowCount
+                HelperText="Pick a camp, or name a new one in up to 24 characters." />
+
+@code {
+    private static readonly string[] Camps = ["Lake camp", "Ridge camp", "Summit camp", "Cedar hollow camp"];
+
+    private string? _camp;
+}

@@ -1280,13 +1280,15 @@ public sealed class TbAutocompleteLocator(ILocator scope, ILocator field) : TbFi
 
     /// <summary>The suggestion with this name, whether it's disabled and chosen, and the group it's in. Throws if no
     /// suggestion or more than one has this name.</summary>
-    public async Task<OptionInfo> SuggestionAsync(string name) => await Choices.DescribeAsync(await ListboxAsync(), name);
+    public async Task<OptionInfo> SuggestionAsync(string name) =>
+        await Choices.DescribeAsync(await ListboxAsync(), name, skipsUse: true);
 
     /// <summary>Types the text and waits for the suggestions and the app's <c>OnTextChanged</c> and <c>OpenChanged</c>,
     /// without choosing one. A statically rendered field is a plain input, which just gets the text.</summary>
     public async Task TypeAsync(string text) => await TypeAndSearchAsync(text);
 
-    /// <summary>Types the text, waits for the suggestions, and chooses the option with this name, waiting until the
+    /// <summary>Types the text, waits for the suggestions, and chooses the option with this name, which in a
+    /// <c>FreeText</c> field can be the one that takes the typed text, such as "Use “Bear Creek”". It waits until the
     /// field has taken it and the app's <c>ValueChanged</c>, <c>OnTextChanged</c> and <c>OpenChanged</c> have run. A
     /// statically rendered field is a plain input, which just gets the text. It throws for a disabled
     /// suggestion.</summary>
@@ -3806,9 +3808,9 @@ internal static class Choices
     public const string CheckedNames = "group => [...group.querySelectorAll("
         + "'[data-part=options] label:has(input:checked) > [data-part=label]')].map(" + NameOf + ")";
 
-    // Leaves out a native select's placeholder, its empty list's message and the option that keeps a value no option
-    // has.
-    public const string OptionNames = "list => [...list.querySelectorAll('[role=option], "
+    // Leaves out a native select's placeholder, its empty list's message, the option that keeps a value no option has,
+    // and a free-text autocomplete's option that takes the typed text.
+    public const string OptionNames = "list => [...list.querySelectorAll('[role=option]:not([data-part=use]), "
         + "option:not([value=\"\"]):not([data-unmatched]):not([data-part=status])')].map(" + NameOf + ")";
 
     // An interactive field or option is turned off the ARIA way, and a static one natively.
@@ -3838,12 +3840,13 @@ internal static class Choices
             : $"No option reads \"{name}\". The options read: "
                 + string.Join(", ", names.Select(each => $"\"{each}\"")) + ".");
 
-    public static async Task<OptionInfo> DescribeAsync(ILocator list, string name)
+    public static async Task<OptionInfo> DescribeAsync(ILocator list, string name, bool skipsUse = false)
     {
         // A select's list is hidden while closed, so hidden options are read too. It skips the same options
-        // OptionNames does.
+        // OptionNames does, except that a choice can still find a free-text autocomplete's option for the typed text.
         var option = list.GetByRole(AriaRole.Option, new() { Name = name, Exact = true, IncludeHidden = true })
-            .And(list.Locator(":not([data-part=status]):not([value='']):not([data-unmatched])"));
+            .And(list.Locator(":not([data-part=status]):not([value='']):not([data-unmatched])"
+                + (skipsUse ? ":not([data-part=use])" : "")));
         var count = await option.CountAsync();
         if (count == 0)
         {

@@ -344,6 +344,9 @@
   <data name="Autocomplete.Results" xml:space="preserve">
     <value>Vorschläge: {0}</value>
   </data>
+  <data name="Autocomplete.Use" xml:space="preserve">
+    <value>„{0}“ verwenden</value>
+  </data>
   <data name="AvatarGroup.More" xml:space="preserve">
     <value>{0} weitere</value>
   </data>

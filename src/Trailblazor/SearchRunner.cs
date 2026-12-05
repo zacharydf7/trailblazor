@@ -2,14 +2,16 @@ namespace Trailblazor;
 
 // Runs the searches of a field that finds its options as the user types, as the autocomplete and the multi select do:
 // each search cancels the one before, and the runner keeps the results and whether a search runs, ended or failed.
-// The field gives the words it says and does the rest with the results.
+// The field gives the words it says and does the rest with the results. A field that searches on every key can have
+// its no-results words, which may include the typed text, said only once until something matches.
 internal sealed class SearchRunner<TItem>(TimeProvider time, Action<string> announce, Func<string> searchingText,
-    Func<int, string> countText, Func<string> failedText) : IDisposable
+    Func<int, string> countText, Func<string> failedText, Func<bool>? saysNoneOnce = null) : IDisposable
 {
     private static readonly TimeSpan SearchingAnnouncementDelay = TimeSpan.FromMilliseconds(500);
 
     private CancellationTokenSource? _search;
     private string? _lastSaid;
+    private bool _lastSaidNone;
 
     public List<TItem> Results { get; private set; } = [];
 
@@ -63,8 +65,10 @@ internal sealed class SearchRunner<TItem>(TimeProvider time, Action<string> anno
             shown?.Invoke();
             // Only new words are spoken, so typing doesn't bring the same announcement with every key.
             var said = countText(Results.Count);
-            if (said != _lastSaid)
+            var none = Results.Count == 0 && saysNoneOnce?.Invoke() == true;
+            if (said != _lastSaid && !(none && _lastSaid is not null && _lastSaidNone))
             {
+                _lastSaidNone = none;
                 _lastSaid = said;
                 announce(said);
             }

@@ -7,6 +7,8 @@ Familiar apps: a browser's address bar, the search boxes in Google and GitHub
 ## Keyboard
 
 - [x] Typing opens the list and searches. `AutocompleteTests.Autocomplete_ShouldSearchAndChooseWithTheKeys_WhenTheUserTypes`
+- [x] `MaxLength` limits the typed text and `ShowCount` counts it, describing the input, and the characters left are read out near the limit. `TbAutocompleteTests.Render_ShouldLimitAndCountTheTypedText_WhenGivenAMaxLengthAndShowCount`, `TbAutocompleteTests.CharactersLeft_ShouldBeSaidInTheLabelsWords_WhenTheScriptReportsAThreshold`, `TbAutocompleteTests.Submit_ShouldBlockTheFormAndExplain_WhenAValueSetFromCodeIsLongerThanMaxLength`, `AutocompleteTests.Autocomplete_ShouldCountAsTheUserTypes_WhenGivenShowCount`
+- [x] With `FreeText`, Down and Up reach the typed text's option, and Enter takes the text, keeping focus in the input. `AutocompleteTests.Autocomplete_ShouldTakeTheTypedText_WhenItsOwnOptionIsChosenWithTheKeys`; chosen while newer typing waits to be searched, it takes and shows the text it names. `AutocompleteTests.Autocomplete_ShouldShowTheTextItTook_WhenTheTypedTextsOptionIsChosenDuringTheWait`
 - [x] With a `Search`, quick typing searches once, for the text typed before the pause, since the browser waits out `DebounceDelay`. `AutocompleteTests.Autocomplete_ShouldSearchOnceForTheTextTypedBeforeAPause_WhenGivenASearch`
 - [x] Enter during that wait still commits everything typed before it, and the list stays closed. `AutocompleteTests.Autocomplete_ShouldTakeTheTextTypedJustBefore_WhenEnterIsPressedDuringTheWait`
 - [x] Escape during that wait still searches the typed text, and the list stays closed. `AutocompleteTests.Autocomplete_ShouldStayClosedAndSearchTheTypedText_WhenEscapeIsPressedDuringTheWait`
@@ -27,6 +29,7 @@ Familiar apps: a browser's address bar, the search boxes in Google and GitHub
 
 ## Pointer
 
+- [x] With `FreeText`, when typed text reads as a new value and committing it wouldn't take a suggestion that can be chosen, the list offers it as an option, "Use" and the text, and choosing it takes the text. A search that finds nothing reads it out after "No matches"; with `Items`, typing on while nothing matches says it only once. `TbAutocompleteTests.FreeText_ShouldOfferTheTypedTextAndSayIt_WhenNothingMatches`, `TbAutocompleteTests.FreeText_ShouldOfferTheTypedText_WhenOnlyADisabledSuggestionOrNoneHasIt`, `TbAutocompleteTests.FreeText_ShouldOfferNoTypedTextOption_WhenCommittingItWouldTakeASuggestionOrKeepTheValue`, `TbAutocompleteTests.FreeText_ShouldOfferNoTypedTextOption_WhenTheTextIsntAValue`, `TbAutocompleteTests.Input_ShouldSayNoMatchesOnce_WhenEachKeyOfFreeTextFindsNothing`, `TbAutocompleteTests.Render_ShouldOfferNoTypedTextOption_WhenNotFreeText`
 - [x] With a `Comparer`, such as one matching entities by id, a value loaded again still marks its suggestion as chosen, and choosing that suggestion again leaves the form clean. A value loaded again with new text puts that text in the field. `ComparerTests.Autocomplete_ShouldMarkTheReloadedValuesSuggestion_WhenGivenAComparer`, `ComparerTests.Autocomplete_ShouldLeaveTheFormClean_WhenTheReloadedValuesSuggestionIsChosenAgain`, `ComparerTests.Autocomplete_ShouldShowTheNewText_WhenTheParentPassesTheValueAgainRenamed`
 - [x] Clicking anywhere in the box outside its controls, such as its padding, focuses the input, also when something around the field can take the focus itself, such as a tab's or a dock's panel. `FieldBoxTests.Box_ShouldFocusItsInput_WhenItsPaddingIsPressed`, `FieldBoxTests.Box_ShouldFocusItsInput_WhenSomethingAroundTheFieldCanTakeTheFocusToo`
 - [x] A press on the box's padding leaves an open list open. `FieldBoxTests.Box_ShouldLeaveAnOpenListOpen_WhenItsPaddingIsPressed`
@@ -76,6 +79,7 @@ Familiar apps: a browser's address bar, the search boxes in Google and GitHub
 
 ## Testing helpers
 
+- [x] `ChooseAsync` chooses a `FreeText` field's typed text by its option's name, in bUnit and Playwright, and `Suggestions` and `SuggestionsAsync()` leave that option out. `TbAutocompleteTests.ChooseAsync_ShouldTakeTheTypedText_WhenGivenItsOwnOptionsName`, `AutocompleteTests.ChooseAsync_ShouldTakeTheTypedText_WhenGivenItsOwnOptionsName`
 - [x] The list counts each open and close its script reports in `data-open-sent`, and each one whose `OpenChanged` has finished in `data-open-commits`; Playwright's `TypeAsync`, `ChooseAsync`, `EnterAsync` and `ClearAsync` wait until the two match. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenAPopupsOpenChangedIsSlow`
 
 ## Telemetry

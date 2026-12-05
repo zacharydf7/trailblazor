@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
+using Trailblazor.Internal.Events;
 using Trailblazor.Primitives;
 
 namespace Trailblazor;
@@ -100,10 +101,23 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
     private string ColumnsLabel(TValue item) =>
         string.Join(", ", Columns!.Select(column => $"{column.Title}: {column.Value(item)}"));
 
-    /// <summary>Makes what the user typed the value when it isn't a suggestion, read as the value's type. Without
-    /// it, leaving the field puts back the chosen value's text.</summary>
+    /// <summary>Makes what the user typed the value when it isn't a suggestion, read as the value's type. With it, when
+    /// the typed text reads as a new value and no suggestion that can be chosen has it, the list also offers it as an
+    /// option of its own, such as "Use “Bear Creek”". Without it, leaving the field puts back the chosen value's
+    /// text.</summary>
     [Parameter]
     public bool FreeText { get; set; }
+
+    /// <summary>The most characters the field takes, counted as the browser counts them (UTF-16 code units), so typing
+    /// and pasting stop there. A longer value set from code shows an error.</summary>
+    [Parameter]
+    public int? MaxLength { get; set; }
+
+    /// <summary>Shows a count of the field's characters under the field, as "12 / 200" with a <see cref="MaxLength"/>
+    /// or "12" without one. It follows typing in the browser, and screen readers hear it as the field's description.
+    /// With a limit, the field announces the characters left as they reach 20 and 0.</summary>
+    [Parameter]
+    public bool ShowCount { get; set; }
 
     /// <summary>Opens the list as focus comes into the input from elsewhere on the page, with suggestions for the
     /// text already there or for an empty field, so people can pick without typing. Focus moving within the field,
@@ -186,10 +200,43 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
 
     private string SearchFailedLabel => Labels.SearchFailed ?? Localizer[TbStrings.AutocompleteSearchFailed];
 
+    private string NoResultsLabel => Labels.NoResults ?? Localizer[TbStrings.AutocompleteNoResults];
+
+    // With nothing found, the typed text's own option is said with "No matches", since it's the one option to move to.
+    // Searching on every key, with no wait for typing to pause, that is said once until something matches, as a multi
+    // select's offer is.
     private SearchRunner<TValue> Runner => _runner ??= new(Time, text => Announcer.Polite(text),
         () => Labels.Searching ?? Localizer[TbStrings.AutocompleteSearching],
-        count => string.Format(CultureInfo.CurrentCulture, Labels.Results ?? Localizer[TbStrings.AutocompleteResults],
-            count), () => SearchFailedLabel);
+        count => count == 0 && UseOptionName is { } use ? $"{NoResultsLabel}. {use}"
+            : string.Format(CultureInfo.CurrentCulture, Labels.Results ?? Localizer[TbStrings.AutocompleteResults],
+                count),
+        () => SearchFailedLabel, () => InputDelay is null && UseOptionName is not null);
+
+    // With FreeText, typed text that reads as a new value is offered once its search is done, unless committing it
+    // would take a suggestion.
+    private string? UseText => FreeText && !ReadOnly && !Disabled && !string.IsNullOrWhiteSpace(_text)
+        && Runner.Searched && Runner.ResultsFor == _text && !(Value is not null && _text == TextOf(Value))
+        && !TryMatch(_text, out _) && TryParse(_text, out _, out _) ? _text : null;
+
+    private string? UseOptionName => UseText is { } text
+        ? string.Format(CultureInfo.CurrentCulture, Labels.Use ?? Localizer[TbStrings.AutocompleteUse], text) : null;
+
+    private string CountId => $"{FieldId}-count";
+
+    private protected override RenderFragment? AfterMessages => ShowCount
+        ? FieldCount.Render(CountId, _text.Length, MaxLength, _text,
+            count => FieldCount.Said(Localizer, MaxLength, count, Labels.Count, Labels.CountOfLimit))
+        : null;
+
+    private void OnCharactersLeft(CharactersLeftEventArgs args) =>
+        Announcer.Polite(FieldCount.CharactersLeft(Localizer, args.Left, Labels.CharactersLeft));
+
+    // A value set from code can be longer than the browser lets anyone type.
+    private protected override string? ValueError(TValue? value) =>
+        MaxLength is { } max && value is not null && TextOf(value).Length > max
+            ? Labels.TooLong is { } template ? FormatMessage(template, max)
+                : CountedMessage(TbStrings.TextFieldTooLong, max)
+            : null;
 
     /// <inheritdoc />
     public override ValueTask FocusAsync(bool preventScroll = false) => _input.FocusAsync(preventScroll);
@@ -207,6 +254,11 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
+        if (MaxLength < 1)
+        {
+            throw new InvalidOperationException("An autocomplete's MaxLength has to be at least 1.");
+        }
+
         // A new value from the parent or the user, or new text for the same value, puts its text in the field.
         if (!SameValue(Value, _shownValue) || (Value is not null && _shownValue is not null
             && TextOf(Value) != TextOf(_shownValue)))
@@ -467,16 +519,9 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
             return;
         }
 
-        // Text that equals a suggestion ignoring case takes it; failing that, a match that also ignores accents does,
-        // if only one suggestion matches.
-        var folded = TextFold.Fold(_text);
-        var choosable = Runner.Results.Where(item => !IsDisabled(item)).ToList();
-        var matches = choosable.Where(item => TextFold.Fold(TextOf(item)) == folded).Take(2).ToList();
-        var exact = choosable.FindIndex(item =>
-            string.Equals(TextOf(item), _text, StringComparison.CurrentCultureIgnoreCase));
-        if (exact >= 0 || matches.Count == 1)
+        if (TryMatch(_text, out var match))
         {
-            await ChooseAsync(exact >= 0 ? choosable[exact] : matches[0]);
+            await ChooseAsync(match);
         }
         else if (FreeText)
         {
@@ -490,6 +535,19 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
             Runner.Clear();
             await SetValueAsync(Value);
         }
+    }
+
+    // Text that equals a suggestion ignoring case takes it; failing that, a match that also ignores accents does, if
+    // only one suggestion matches.
+    private bool TryMatch(string text, [MaybeNullWhen(false)] out TValue match)
+    {
+        var folded = TextFold.Fold(text);
+        var choosable = Runner.Results.Where(item => !IsDisabled(item)).ToList();
+        var matches = choosable.Where(item => TextFold.Fold(TextOf(item)) == folded).Take(2).ToList();
+        var exact = choosable.FindIndex(item =>
+            string.Equals(TextOf(item), text, StringComparison.CurrentCultureIgnoreCase));
+        match = exact >= 0 ? choosable[exact] : matches.Count == 1 ? matches[0] : default;
+        return exact >= 0 || matches.Count == 1;
     }
 
     // The clear button goes away with the text, so focus moves to the input instead of the page.

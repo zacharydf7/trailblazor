@@ -10426,7 +10426,8 @@ public static class ExampleCatalog
                 new("character-limit", "Character limit and count", "`MaxLength` stops typing and pasting at a "
                     + "number of characters, and a longer value set from code shows an error. `ShowCount` puts a count "
                     + "of the field's characters under it, out of the limit if there is one, and updates it in the "
-                    + "browser as you type.", typeof(TextFieldCountExample)),
+                    + "browser as you type. The count follows the page's culture, so large numbers get digit "
+                    + "separators, as in \"6 / 1,024\" in English.", typeof(TextFieldCountExample)),
                 new("several-lines", "Several lines", "`Lines` makes a text area, and `MaxLines` lets it grow with its "
                     + "text up to that many lines and then scroll.", typeof(TextFieldLinesExample)),
                 new("read-only-and-disabled", "Read-only and disabled", "`ReadOnly` keeps the field focusable and posted "
@@ -10737,7 +10738,11 @@ public static class ExampleCatalog
                 new("character-count-and-limit", "Character count and limit", "`ShowCount` puts a count of the "
                     + "text's characters under the editor and updates it as you type, and `MaxLength` sets a limit. "
                     + "Paragraph and line breaks don't count. Typing past the limit isn't stopped, so nothing pasted "
-                    + "is cut off; a longer value shows an error, and a form won't submit it.",
+                    + "is cut off; a longer value shows an error, and a form won't submit it. The count follows the "
+                    + "page's culture, so large numbers get digit separators, as in \"6 / 1,024\" in English.\n\n"
+                    + "`MaxLength` counts the characters people see. A limit on what's stored, such as a database "
+                    + "column that holds the value's HTML, belongs in `Validation` instead, since the HTML is longer "
+                    + "than its text and the counter can't show it.",
                     typeof(RichTextEditorCountExample)),
                 new("html-source", "HTML source", "`ShowSource` adds an HTML source button to the toolbar, which swaps "
                     + "the editing area for a text area of the value's HTML. When focus leaves the text area, its HTML "
@@ -13193,7 +13198,10 @@ public static class ExampleCatalog
                     + "are listed together, without a heading, where the first of them appears. Type \"e\" to see "
                     + "three ranges.", typeof(AutocompleteGroupsExample)),
                 new("free-text", "Free text", "With `FreeText`, typed text that isn't a suggestion becomes the value, "
-                    + "converted to the value's type. Without it, leaving the field puts back the chosen value's text.",
+                    + "converted to the value's type. When the typed text reads as a new value and no suggestion "
+                    + "that can be chosen has it, the list ends with an option for it, such as \"Use “8.25”\", picked "
+                    + "like any suggestion; Enter or leaving the field takes the text too. Without `FreeText`, leaving "
+                    + "the field puts back the chosen value's text.",
                     typeof(AutocompleteFreeTextExample)),
                 new("header-and-footer", "Header and footer", "`Header` and `Footer` put content above and below the "
                     + "suggestions, such as a count or a button that adds what was typed. They sit outside the list, "
@@ -13210,7 +13218,10 @@ public static class ExampleCatalog
                 new("search-states", "Searching, no results and failure", "The list says when a search is running, when "
                     + "nothing matches, and when a search fails, which also raises `OnSearchFailed`. The field stays "
                     + "usable, and typing again searches again. Type a campsite's name, then something that matches "
-                    + "nothing. To see a failure, check the box and type again.",
+                    + "nothing. To see a failure, check the box and type again.\n\n"
+                    + "The failure message, `Labels.SearchFailed`, shows when `Search` throws. When a service reports "
+                    + "failure in its result instead, such as an empty list with an error flag, throw from `Search`, so "
+                    + "the field says the search failed rather than that nothing matched.",
                     typeof(AutocompleteStatesOfSearchExample)),
                 new("columns", "Suggestions in columns", "`Columns` shows each suggestion as a row of columns under "
                     + "their titles, like a small grid. Each column is an `AutocompleteColumn` record with a `Title`, a "
@@ -13222,6 +13233,12 @@ public static class ExampleCatalog
                     + "before suggestions show, and `MaxItems` caps how many the list shows. It defaults to 50; set it to "
                     + "`null` to show every match.",
                     typeof(AutocompleteLimitsExample)),
+                new("character-limit", "Character limit and count", "`MaxLength` stops typing and pasting at a number "
+                    + "of characters, and a longer value set from code shows an error. `ShowCount` puts a count of the "
+                    + "typed text's characters under the field, out of the limit if there is one, as a text field's "
+                    + "does. The count follows the page's culture, so large numbers get digit separators, as in "
+                    + "\"6 / 1,024\" in English.",
+                    typeof(AutocompleteCountExample)),
                 new("debounce", "Search delay", "`DebounceDelay` sets how long someone must stop typing before `Search` "
                     + "runs. It defaults to 200 milliseconds. Set it to zero to search immediately.",
                     typeof(AutocompleteDelayExample)),
@@ -13256,8 +13273,10 @@ public static class ExampleCatalog
                 new("size-and-variant", "Size and variant", "`Variant` is `Outlined` or `Filled`, and `Size` is "
                     + "`Small`, `Medium` or `Large`.", typeof(AutocompleteSizeExample)),
                 new("labels", "Built-in text", "`Labels` replaces the words the field shows and reads out: the clear "
-                    + "button's name, the searching, no-results and failure messages, the prompt to type, and the "
-                    + "number of suggestions.", typeof(AutocompleteLabelsExample)),
+                    + "button's name, the searching, no-results and failure messages, the prompt to type, the "
+                    + "number of suggestions, the free-text option's name, the too-long message, and the counter's "
+                    + "words.",
+                    typeof(AutocompleteLabelsExample)),
             ],
             Api = [typeof(TbAutocomplete<>), typeof(AutocompleteColumn<>), typeof(AutocompleteLabels),
                 typeof(FieldClasses)],
@@ -13272,10 +13291,10 @@ public static class ExampleCatalog
                     { When = "While closed" },
                 new(["Enter"], "Handles what was typed the way leaving the field does. In a form, also submits the "
                     + "form.") { When = "While closed" },
-                new(["Down", "Up"], "Moves to the next or previous suggestion that isn't disabled.")
-                    { When = "While open" },
-                new(["Enter"], "Chooses the active suggestion. With none active, closes the list and does what Enter "
-                    + "does while closed.") { When = "While open" },
+                new(["Down", "Up"], "Moves to the next or previous suggestion that isn't disabled, or to the typed "
+                    + "text's option.") { When = "While open" },
+                new(["Enter"], "Chooses the active suggestion or option. With none active, closes the list and does "
+                    + "what Enter does while closed.") { When = "While open" },
                 new(["Escape"], "Closes the list, wherever focus is, and returns focus to the input from the header "
                     + "or footer.") { When = "While open" },
                 new(["Tab"], "Moves to the first control in the header or footer, leaving the list open and the "
@@ -13299,6 +13318,8 @@ public static class ExampleCatalog
                 "Each group `ItemGroup` makes is a `group` named by the group's name.",
                 "The clear button is named \"Clear\" and described by the field's label, so a screen reader says "
                     + "which field it clears.",
+                "With `FreeText`, the typed text's option is named \"Use\" and the text, as in \"Use “Bear Creek”\" "
+                    + "(`Labels.Use`).",
             ],
             Announcements =
             [
@@ -13308,6 +13329,12 @@ public static class ExampleCatalog
                     + "\"Searching…\" (`Labels.Searching`). When it finishes, the number of suggestions is announced "
                     + "if it changed, or after \"Searching…\", so typing doesn't bring an announcement with every key.",
                 "A search that fails reads out its message.",
+                "With `FreeText`, a search that finds nothing reads out \"No matches\" and the typed text's "
+                    + "option, such as \"No matches. Use “Bear Creek”\", since that option is the one left to move "
+                    + "to. With `Items`, which are searched on every key, typing on while nothing matches says nothing "
+                    + "more.",
+                "With `ShowCount`, the count describes the input, and with a `MaxLength`, screen readers hear the "
+                    + "characters left as they reach 20 and 0.",
                 "Moving into a group reads its name before the suggestion. This is checked in Chromium's "
                     + "accessibility tree; check other browsers with their screen readers.",
             ],
@@ -13317,8 +13344,9 @@ public static class ExampleCatalog
                     + "loaded again still marks its suggestion."),
                 new("A press anywhere in the box outside its controls, such as its padding, focuses the "
                     + "input."),
-                new("With `FreeText`, typed text becomes the value when the user presses Enter or leaves the field. "
-                    + "To act on the text as it's typed, such as filtering a list, handle `OnTextChanged`."),
+                new("With `FreeText`, typed text becomes the value when the user presses Enter, leaves the field or "
+                    + "chooses its \"Use\" option. To act on the text as it's typed, such as filtering a list, handle "
+                    + "`OnTextChanged`."),
             ],
             Accessibility =
             [
@@ -13327,6 +13355,8 @@ public static class ExampleCatalog
                 "An empty list's message isn't an `option`: it's `aria-hidden` and describes the `listbox` through "
                     + "`aria-describedby`, so the list isn't read as one dimmed option.",
                 "A suggestion `ItemDisabled` marks has `aria-disabled`, so screen readers say it's unavailable.",
+                "The typed text's option comes after the suggestions, outside any group. It's an `option` of the list, "
+                    + "so a screen reader counts it with them, though the announced number of suggestions doesn't.",
                 "`Header` and `Footer` sit in the popup outside the `listbox`, so the count and places screen readers "
                     + "give count only the suggestions. Their controls are in the tab order while the list is open.",
                 "The list fades in, and in Chrome and Edge fades out too; reduced motion makes both immediate.",
@@ -13336,6 +13366,7 @@ public static class ExampleCatalog
             [
                 "It is a plain text input, so a static form still posts what was typed. `Header` and `Footer` don't "
                     + "show until the page is interactive.",
+                "`MaxLength` already limits typing, and the counter shows the length the page was sent with.",
             ],
             Ready = new("[role=combobox]", "the input"),
             Target = new("combobox", "Trailhead"),
@@ -13353,6 +13384,8 @@ public static class ExampleCatalog
                 new("group", "A group of suggestions that `ItemGroup` makes."),
                 new("group-label", "A group's heading."),
                 new("option", "One suggestion. With `Columns`, it's named by each column's title and value."),
+                new("use", "With `FreeText`, the option that takes the typed text, after the suggestions."),
+                new("count", "The counter under the field, with `ShowCount`."),
                 new("columns", "The columns' titles above the suggestions, hidden from screen readers."),
                 new("column-title", "One column's title."),
                 new("cell", "One column of a suggestion."),
@@ -13368,6 +13401,8 @@ public static class ExampleCatalog
                     + "field, which commits the text.",
                 "`SuggestionsAsync()`, or `Suggestions` in bUnit, reads the suggestions in the list, which stay "
                     + "after a choice closes it.",
+                "With `FreeText`, the typed text's option is named \"Use\" and the text, as in \"Use “Bear Creek”\", "
+                    + "so choose it by that name, or commit the text with `EnterAsync`. `Suggestions` leaves it out.",
                 "`SuggestionAsync(name)`, or `Suggestion(name)` in bUnit, reads one suggestion's `Group` and whether "
                     + "it is disabled and chosen. `ChooseAsync` throws for a disabled one.",
                 "A control in `Header` or `Footer`, as in "

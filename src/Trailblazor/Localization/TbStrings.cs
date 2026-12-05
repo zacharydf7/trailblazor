@@ -374,6 +374,10 @@ public static class TbStrings
     /// <summary>"Suggestions: {0}": announced when suggestions arrive; {0} is how many.</summary>
     public const string AutocompleteResults = "Autocomplete.Results";
 
+    /// <summary>"Use “{0}”": names a free-text autocomplete's option that takes the typed text; {0} is the text.
+    /// </summary>
+    public const string AutocompleteUse = "Autocomplete.Use";
+
     /// <summary>"{0} more": names an avatar group's count of the people not shown; {0} is how many.</summary>
     public const string AvatarGroupMore = "AvatarGroup.More";
 
@@ -2979,6 +2983,7 @@ public static class TbStrings
         [AutocompleteSearchFailed] = "Couldn't load suggestions.",
         [AutocompleteTypeToSearch] = "Type to search",
         [AutocompleteResults] = "Suggestions: {0}",
+        [AutocompleteUse] = "Use “{0}”",
         [AvatarGroupMore] = "{0} more",
         [BreadcrumbsNavigation] = "Breadcrumb",
         [BreadcrumbsMore] = "More steps",

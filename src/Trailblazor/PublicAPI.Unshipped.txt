@@ -234,6 +234,21 @@ override Trailblazor.GridLoadFailure.ToString() -> string!
 static Trailblazor.GridLoadFailure.operator !=(Trailblazor.GridLoadFailure? left, Trailblazor.GridLoadFailure? right) -> bool
 static Trailblazor.GridLoadFailure.operator ==(Trailblazor.GridLoadFailure? left, Trailblazor.GridLoadFailure? right) -> bool
 Trailblazor.TbMenu.DisabledReason.get -> string?
+Trailblazor.TbAutocomplete<TValue>.MaxLength.get -> int?
+Trailblazor.TbAutocomplete<TValue>.MaxLength.set -> void
+Trailblazor.TbAutocomplete<TValue>.ShowCount.get -> bool
+Trailblazor.TbAutocomplete<TValue>.ShowCount.set -> void
+Trailblazor.AutocompleteLabels.Use.get -> string?
+Trailblazor.AutocompleteLabels.Use.init -> void
+Trailblazor.AutocompleteLabels.TooLong.get -> string?
+Trailblazor.AutocompleteLabels.TooLong.init -> void
+Trailblazor.AutocompleteLabels.Count.get -> string?
+Trailblazor.AutocompleteLabels.Count.init -> void
+Trailblazor.AutocompleteLabels.CountOfLimit.get -> string?
+Trailblazor.AutocompleteLabels.CountOfLimit.init -> void
+Trailblazor.AutocompleteLabels.CharactersLeft.get -> string?
+Trailblazor.AutocompleteLabels.CharactersLeft.init -> void
+const Trailblazor.TbStrings.AutocompleteUse = "Autocomplete.Use" -> string!
 Trailblazor.TbMenu.DisabledReason.set -> void
 Trailblazor.DataGridLabels.MovesOff.get -> string?
 Trailblazor.DataGridLabels.MovesOff.init -> void

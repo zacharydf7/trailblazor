@@ -56,6 +56,17 @@ public class AutocompleteExampleTests : DocsTest
     }
 
     [Fact]
+    public void CountExample_ShouldCountTheTypedTextAndOfferItAsANewCamp_WhenItIsNoCamp()
+    {
+        var cut = Render<AutocompleteCountExample>();
+
+        cut.Find("[role=combobox]").Input("Bear Creek");
+
+        Assert.Equal("10 / 24", cut.Find("[data-part=count-shown]").TextContent);
+        Assert.Equal("Use “Bear Creek”", cut.Find("[data-part=use]").TextContent);
+    }
+
+    [Fact]
     public void LimitsExample_ShouldShowAtMostThreeSuggestions_WhenEnoughIsTyped()
     {
         var cut = Render<AutocompleteLimitsExample>();

@@ -16,7 +16,7 @@ public class AutocompleteTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await trail.PressSequentiallyAsync("ridge");
 
-        await Expect(page.GetByRole(AriaRole.Option)).ToHaveTextAsync(["Eagle Ridge", "Ridge Loop"]);
+        await Expect(page.GetByRole(AriaRole.Option)).ToHaveTextAsync(["Eagle Ridge", "Ridge Loop", "Use “ridge”"]);
         await Expect(page.GetByTestId("searches")).ToHaveTextAsync("1");
         await Expect(page.GetByTestId("inputs")).ToHaveTextAsync("1");
     }
@@ -45,7 +45,7 @@ public class AutocompleteTests(BrowserFixture fixture) : BrowserTest(fixture)
         var trail = page.GetByRole(AriaRole.Combobox, new() { Name = "Trail" });
         await Expect(trail).ToHaveAttributeAsync("data-ready", "");
         await trail.PressSequentiallyAsync("ridge");
-        await Expect(page.GetByRole(AriaRole.Option)).ToHaveTextAsync(["Eagle Ridge", "Ridge Loop"]);
+        await Expect(page.GetByRole(AriaRole.Option)).ToHaveTextAsync(["Eagle Ridge", "Ridge Loop", "Use “ridge”"]);
 
         // The choice replaces "ridge l", so it's neither searched nor sent.
         await trail.PressSequentiallyAsync(" l");
@@ -58,6 +58,27 @@ public class AutocompleteTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.GetByTestId("trail")).ToHaveTextAsync("Eagle Ridge");
         await Expect(page.GetByTestId("searches")).ToHaveTextAsync("1");
         await Expect(page.GetByTestId("inputs")).ToHaveTextAsync("1");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Autocomplete_ShouldShowTheTextItTook_WhenTheTypedTextsOptionIsChosenDuringTheWait(string browser)
+    {
+        var page = await OpenAsync(browser, "/autocomplete-search");
+        var trail = page.GetByRole(AriaRole.Combobox, new() { Name = "Trail" });
+        await Expect(trail).ToHaveAttributeAsync("data-ready", "");
+        await trail.PressSequentiallyAsync("ridge");
+        await Expect(page.GetByRole(AriaRole.Option, new() { Name = "Use “ridge”" })).ToBeVisibleAsync();
+
+        // The option names "ridge", so that's what the field takes and shows, not the waiting "ridge l".
+        await trail.PressSequentiallyAsync(" l");
+        await trail.PressAsync("ArrowUp");
+        await trail.PressAsync("Enter");
+
+        await Expect(page.GetByTestId("trail")).ToHaveTextAsync("ridge");
+        await page.WaitForTimeoutAsync(1500);
+        await Expect(trail).ToHaveValueAsync("ridge");
+        await Expect(page.GetByTestId("trail")).ToHaveTextAsync("ridge");
+        await Expect(page.GetByTestId("searches")).ToHaveTextAsync("1");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -471,6 +492,48 @@ public class AutocompleteTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Keyboard.PressAsync("Shift+Tab");
 
         await Expect(page.GetByText("Packing:")).ToHaveTextAsync("Packing: 9 kg");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Autocomplete_ShouldTakeTheTypedText_WhenItsOwnOptionIsChosenWithTheKeys(string browser)
+    {
+        var page = await OpenFieldsAsync(browser);
+        var weight = Field(page, "Pack weight (kg)");
+
+        await weight.FillAsync("8.25");
+        await Expect(page.GetByRole(AriaRole.Option, new() { Name = "Use “8.25”" })).ToBeVisibleAsync();
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(page.GetByText("Packing:")).ToHaveTextAsync("Packing: 8.25 kg");
+        await Expect(page.GetByRole(AriaRole.Listbox, new() { Name = "Pack weight (kg)" })).ToBeHiddenAsync();
+        await Expect(weight).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ChooseAsync_ShouldTakeTheTypedText_WhenGivenItsOwnOptionsName(string browser)
+    {
+        var page = await OpenFieldsAsync(browser);
+        var weight = page.Tb().Autocomplete("Pack weight (kg)");
+
+        await weight.TypeAsync("8.25");
+        await Assert.ThrowsAsync<InvalidOperationException>(() => weight.SuggestionAsync("Use “8.25”"));
+        await weight.ChooseAsync("8.25", "Use “8.25”");
+
+        await Expect(page.GetByText("Packing:")).ToHaveTextAsync("Packing: 8.25 kg");
+        Assert.Empty(await weight.SuggestionsAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Autocomplete_ShouldCountAsTheUserTypes_WhenGivenShowCount(string browser)
+    {
+        var page = await OpenFieldsAsync(browser);
+        var camp = Field(page, "Camp name");
+
+        await camp.PressSequentiallyAsync("Bear");
+
+        await Expect(camp).ToHaveAttributeAsync("maxlength", "24");
+        await Expect(page.Locator("[data-part=count-shown]")).ToHaveTextAsync("4 / 24");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

@@ -5156,13 +5156,14 @@ public sealed class TbAutocompleteDriver : TbFieldDriver
     /// </summary>
     public async Task TypeAsync(string text) => await TypeAndSearchAsync(text);
 
-    /// <summary>Types the text, as a user does, waits for the suggestions, and chooses the option with this name. On a
-    /// static page the field is a plain input that posts with its form, so this throws, as it does for a disabled or
+    /// <summary>Types the text, as a user does, waits for the suggestions, and chooses the option with this name, which
+    /// in a <c>FreeText</c> field can be the one that takes the typed text, such as "Use “Bear Creek”". On a static
+    /// page the field is a plain input that posts with its form, so this throws, as it does for a disabled or
     /// read-only field, or a disabled suggestion.</summary>
     public async Task ChooseAsync(string text, string option)
     {
         var typing = await TypeAndSearchAsync(text);
-        var choice = Choices.Named(Options().ToList(), option);
+        var choice = Choices.Named(Options("[data-part=option], [data-part=use]").ToList(), option);
         if (choice.GetAttribute("aria-disabled") == "true")
         {
             await typing;
@@ -5219,8 +5220,9 @@ public sealed class TbAutocompleteDriver : TbFieldDriver
         return typing;
     }
 
-    private IEnumerable<IElement> Options() =>
-        _findAll($"[id='{_find().GetAttribute("aria-controls")}'] [role=option][data-part=option]");
+    // The option that takes a FreeText field's typed text isn't a suggestion, but it can be chosen.
+    private IEnumerable<IElement> Options(string parts = "[data-part=option]") =>
+        _findAll($"[id='{_find().GetAttribute("aria-controls")}'] [role=option]:is({parts})");
 }
 
 /// <summary>A <c>TbMentionInput</c>, found by its label.</summary>

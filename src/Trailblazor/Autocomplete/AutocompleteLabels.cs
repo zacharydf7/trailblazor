@@ -1,6 +1,6 @@
 namespace Trailblazor;
 
-/// <summary>The words a <see cref="TbAutocomplete{TValue}"/> shows in its list and says to screen readers.</summary>
+/// <summary>The words a <see cref="TbAutocomplete{TValue}"/> shows and says to screen readers.</summary>
 public sealed record AutocompleteLabels
 {
     /// <summary>Names the clear button. Leave it null for the app's text for <see
@@ -26,4 +26,25 @@ public sealed record AutocompleteLabels
     /// <summary>Read out when the number of suggestions changes, with <c>{0}</c> for the number. Leave it null for the
     /// app's text for <see cref="TbStrings.AutocompleteResults"/>.</summary>
     public string? Results { get; init; }
+
+    /// <summary>With <c>FreeText</c>, names the option that takes the typed text, with <c>{0}</c> for the text. Leave
+    /// it null for the app's text for <see cref="TbStrings.AutocompleteUse"/>.</summary>
+    public string? Use { get; init; }
+
+    /// <summary>The message for a value longer than <c>MaxLength</c>, with <c>{0}</c> for the field's label and
+    /// <c>{1}</c> for the limit. Leave it null for the app's text for <see cref="TbStrings.TextFieldTooLong"/>.
+    /// </summary>
+    public string? TooLong { get; init; }
+
+    /// <summary>What screen readers hear for the counter without a limit, with <c>{0}</c> for the count. Leave it null
+    /// for the app's text for <see cref="TbStrings.TextFieldCount"/>.</summary>
+    public string? Count { get; init; }
+
+    /// <summary>What screen readers hear for the counter with a limit, with <c>{0}</c> for the count and <c>{1}</c> for
+    /// the limit. Leave it null for the app's text for <see cref="TbStrings.TextFieldCountOfLimit"/>.</summary>
+    public string? CountOfLimit { get; init; }
+
+    /// <summary>What's announced as the text nears the limit, with <c>{0}</c> for the characters left. Leave it null
+    /// for the app's text for <see cref="TbStrings.TextFieldCharactersLeft"/>.</summary>
+    public string? CharactersLeft { get; init; }
 }

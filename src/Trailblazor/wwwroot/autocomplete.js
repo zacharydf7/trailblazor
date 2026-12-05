@@ -265,9 +265,15 @@ export function createAutocomplete(input, listbox, events) {
             entering = false;
         });
     };
-    // A choice replaces the typed text, so text still waiting is dropped rather than searched and reported first.
+    // A choice replaces the typed text, so text still waiting is dropped rather than searched and reported first. The
+    // option for the typed text takes the text it names, which the input then shows again.
     const onListboxClick = event => {
-        if (event.target.closest(choosable)) {
+        const option = event.target.closest(choosable);
+        if (option) {
+            if (option.dataset.text !== undefined) {
+                input.value = option.dataset.text;
+            }
+
             discard(input);
             close();
         }

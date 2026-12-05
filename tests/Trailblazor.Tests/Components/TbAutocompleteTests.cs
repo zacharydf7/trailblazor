@@ -1,8 +1,11 @@
+using System.Linq.Expressions;
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Microsoft.JSInterop;
+using Trailblazor.Internal.Events;
 using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
@@ -935,6 +938,201 @@ public class TbAutocompleteTests : BunitContext
         Assert.Equal("Cedar Flats", chosen);
     }
 
+    [Fact]
+    public void FreeText_ShouldOfferTheTypedTextAndSayIt_WhenNothingMatches()
+    {
+        var announcer = Render<AnnouncerHost>();
+        string? chosen = null;
+        var cut = Render<TbAutocomplete<string?>>(parameters => parameters.Add(field => field.Label, "Trail")
+            .Add(field => field.Items, Trails).Add(field => field.FreeText, true)
+            .Add(field => field.ValueChanged, (string? value) => chosen = value));
+
+        cut.Find("input").Input("Bear Creek");
+        var use = cut.Find("[data-part=use]");
+
+        Assert.Equal(("option", "Use “Bear Creek”"), (use.GetAttribute("role"), use.TextContent));
+        Assert.Equal("No matches. Use “Bear Creek”", announcer.Find("[role=status] p").TextContent);
+        use.Click();
+        Assert.Equal("Bear Creek", chosen);
+    }
+
+    [Fact]
+    public void FreeText_ShouldOfferTheTypedText_WhenOnlyADisabledSuggestionOrNoneHasIt()
+    {
+        var cut = Render<TbAutocomplete<string?>>(parameters => parameters.Add(field => field.Label, "Trail")
+            .Add(field => field.Items, Trails).Add(field => field.FreeText, true)
+            .Add(field => field.ItemDisabled, trail => trail == "Pine Bluff"));
+
+        cut.Find("input").Input("pine");
+        Assert.Equal("Use “pine”", cut.Find("[data-part=use]").TextContent);
+        cut.Find("input").Input("pine bluff");
+        Assert.Equal("Use “pine bluff”", cut.Find("[data-part=use]").TextContent);
+        cut.Find("input").Input("pine hollow");
+
+        Assert.Empty(cut.FindAll("[data-part=use]"));
+    }
+
+    [Fact]
+    public void FreeText_ShouldOfferNoTypedTextOption_WhenCommittingItWouldTakeASuggestionOrKeepTheValue()
+    {
+        var cut = Render<TbAutocomplete<string?>>(parameters => parameters.Add(field => field.Label, "Trail")
+            .Add(field => field.Items, ["Café Loop", "Bear Creek"]).Add(field => field.FreeText, true)
+            .Add(field => field.Value, "Lone Pine"));
+
+        cut.Find("input").Input("cafe loop");
+        Assert.Empty(cut.FindAll("[data-part=use]"));
+        cut.Find("input").Input("Lone Pine");
+
+        Assert.Empty(cut.FindAll("[data-part=use]"));
+    }
+
+    [Fact]
+    public void FreeText_ShouldOfferNoTypedTextOption_WhenTheTextIsntAValue()
+    {
+        var cut = Render<TbAutocomplete<double?>>(parameters => parameters.Add(field => field.Label, "Weight")
+            .Add(field => field.Items, [5, 7.5]).Add(field => field.FreeText, true));
+
+        cut.Find("input").Input("heavy");
+
+        Assert.Empty(cut.FindAll("[data-part=use]"));
+        Assert.Equal("No matches", cut.Find("[data-part=status]").TextContent.Trim());
+    }
+
+    [Fact]
+    public void Input_ShouldSayNoMatchesOnce_WhenEachKeyOfFreeTextFindsNothing()
+    {
+        var announcer = Render<AnnouncerHost>();
+        var cut = Render<TbAutocomplete<string?>>(parameters => parameters.Add(field => field.Label, "Trail")
+            .Add(field => field.Items, Trails).Add(field => field.FreeText, true));
+
+        cut.Find("input").Input("Be");
+        cut.Find("input").Input("Bea");
+
+        Assert.Equal(["No matches. Use “Be”"],
+            announcer.FindAll("[role=status] p").Select(spoken => spoken.TextContent));
+    }
+
+    [Fact]
+    public void Input_ShouldSayTheOfferAgain_WhenASearchWithoutOneOrAMatchCameBetween()
+    {
+        var announcer = Render<AnnouncerHost>();
+        var cut = Render<TbAutocomplete<double?>>(parameters => parameters.Add(field => field.Label, "Weight")
+            .Add(field => field.Items, [5, 7.5]).Add(field => field.FreeText, true));
+
+        foreach (var text in new[] { "-", "-6", "-6.", "7", "-8" })
+        {
+            cut.Find("input").Input(text);
+        }
+
+        Assert.Equal(["Suggestions: 0", "No matches. Use “-6”", "Suggestions: 1", "No matches. Use “-8”"],
+            announcer.FindAll("[role=status] p").Select(spoken => spoken.TextContent));
+    }
+
+    [Theory]
+    [InlineData(200, new[] { "No matches. Use “Be”", "No matches. Use “Bea”" })]
+    [InlineData(0, new[] { "No matches. Use “Be”" })]
+    public async Task Search_ShouldSayTheOfferAgainOnlyAfterAPause_WhenNothingMatches(int delay, string[] said)
+    {
+        var cut = Render<TbAutocomplete<string?>>(parameters => parameters.Add(field => field.Label, "Trail")
+            .Add(field => field.FreeText, true).Add(field => field.DebounceDelay, TimeSpan.FromMilliseconds(delay))
+            .Add(field => field.Search, (_, _) => Task.FromResult<IEnumerable<string?>>([])));
+        var announcer = Services.GetRequiredService<FakeAnnouncer>();
+
+        await cut.Find("input").InputAsync(new ChangeEventArgs { Value = "Be" });
+        await cut.Find("input").InputAsync(new ChangeEventArgs { Value = "Bea" });
+
+        Assert.Equal(said, announcer.Polite.Where(spoken => spoken.StartsWith("No matches", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public async Task ChooseAsync_ShouldTakeTheTypedText_WhenGivenItsOwnOptionsName()
+    {
+        string? chosen = null;
+        var cut = Render<TbAutocomplete<string?>>(parameters => parameters.Add(field => field.Label, "Trail")
+            .Add(field => field.Items, Trails).Add(field => field.FreeText, true)
+            .Add(field => field.ValueChanged, (string? value) => chosen = value));
+        var trail = cut.Tb().Autocomplete("Trail");
+
+        await trail.TypeAsync("pine b");
+        Assert.Throws<InvalidOperationException>(() => trail.Suggestion("Use “pine b”"));
+        await trail.ChooseAsync("pine b", "Use “pine b”");
+
+        Assert.Equal("pine b", chosen);
+        Assert.Equal(["Pine Bluff"], trail.Suggestions);
+    }
+
+    [Fact]
+    public void Render_ShouldOfferNoTypedTextOption_WhenNotFreeText()
+    {
+        var cut = RenderTrails();
+
+        cut.Find("input").Input("Bear Creek");
+
+        Assert.Empty(cut.FindAll("[data-part=use]"));
+        Assert.Equal("No matches", cut.Find("[data-part=status]").TextContent.Trim());
+    }
+
+    [Fact]
+    public void Render_ShouldLimitAndCountTheTypedText_WhenGivenAMaxLengthAndShowCount()
+    {
+        var cut = Render<TbAutocomplete<string?>>(parameters => parameters.Add(field => field.Label, "Trail")
+            .Add(field => field.Items, Trails).Add(field => field.MaxLength, 20).Add(field => field.ShowCount, true));
+
+        cut.Find("input").Input("Pine");
+
+        var input = cut.Find("input");
+        var count = cut.Find("[data-part=count]");
+        Assert.Equal(("20", count.Id), (input.GetAttribute("maxlength"), input.GetAttribute("data-count")));
+        Assert.Contains(count.Id, input.GetAttribute("aria-describedby")!.Split(' '));
+        Assert.Equal(("4 / 20", "4 of 20 characters"), (count.QuerySelector("[data-part=count-shown]")!.TextContent,
+            count.QuerySelector("[data-part=count-said]")!.TextContent));
+    }
+
+    [Fact]
+    public async Task CharactersLeft_ShouldBeSaidInTheLabelsWords_WhenTheScriptReportsAThreshold()
+    {
+        var announcer = Render<AnnouncerHost>();
+        var cut = Render<TbAutocomplete<string?>>(parameters => parameters.Add(field => field.Label, "Trail")
+            .Add(field => field.Items, Trails).Add(field => field.MaxLength, 20).Add(field => field.ShowCount, true)
+            .Add(field => field.Labels, new AutocompleteLabels { CharactersLeft = "{0} letters to go" }));
+
+        await cut.Find("input").TriggerEventAsync("ontbcharactersleft", new CharactersLeftEventArgs { Left = 0 });
+
+        Assert.Equal("0 letters to go", announcer.Find("[role=status] p").TextContent);
+    }
+
+    [Fact]
+    public void Submit_ShouldBlockTheFormAndExplain_WhenAValueSetFromCodeIsLongerThanMaxLength()
+    {
+        var trip = new Trip { Trail = "Eagle Ridge" };
+        var submitted = false;
+        var cut = Render<EditForm>(parameters => parameters.Add(form => form.Model, trip)
+            .Add(form => form.OnValidSubmit, () => submitted = true)
+            .Add(form => form.ChildContent, (EditContext _) => builder =>
+            {
+                builder.OpenComponent<TbAutocomplete<string?>>(0);
+                builder.AddAttribute(1, "Value", trip.Trail);
+                builder.AddAttribute(2, "ValueExpression", (Expression<Func<string?>>)(() => trip.Trail));
+                builder.AddAttribute(3, "Label", "Trail");
+                builder.AddAttribute(4, "MaxLength", 5);
+                builder.CloseComponent();
+            }));
+
+        cut.Find("form").Submit();
+
+        Assert.False(submitted);
+        Assert.Equal("Trail can be at most 5 characters.", cut.Find("[data-part=error]").TextContent.Trim());
+    }
+
+    [Fact]
+    public void Render_ShouldThrow_WhenMaxLengthIsBelowOne()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => Render<TbAutocomplete<string>>(parameters =>
+            parameters.Add(field => field.MaxLength, 0)));
+
+        Assert.Contains("MaxLength has to be at least 1", error.Message);
+    }
+
     private IRenderedComponent<TbAutocomplete<string?>> RenderTrails(string? value = null,
         Action<string?>? onChange = null, int? maxItems = null, int minCharacters = 0, bool clearable = false) =>
         Render<TbAutocomplete<string?>>(parameters => parameters.Add(field => field.Label, "Trail")
@@ -942,4 +1140,9 @@ public class TbAutocompleteTests : BunitContext
             .Add(field => field.MaxItems, maxItems).Add(field => field.MinCharacters, minCharacters)
             .Add(field => field.Clearable, clearable)
             .Add(field => field.ValueChanged, (string? next) => onChange?.Invoke(next)));
+
+    private sealed class Trip
+    {
+        public string? Trail { get; set; }
+    }
 }
