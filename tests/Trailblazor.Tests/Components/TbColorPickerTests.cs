@@ -123,6 +123,37 @@ public class TbColorPickerTests : BunitContext
     }
 
     [Fact]
+    public async Task Eyedropper_ShouldTellTheAppBeforeItOpensAndOnceItCloses_WhenAColorIsPicked()
+    {
+        List<bool> events = [];
+        var cut = RenderPicker("#336699", parameters => parameters
+            .Add(picker => picker.EyedropperOpenChanged, (bool open) =>
+            {
+                events.Add(open);
+                // A color set here is picked only if the eyedropper opens after the app hears it will.
+                Browser.PickedColor = open ? "#123456" : null;
+            }));
+
+        await cut.Find("[data-part=eyedropper]").ClickAsync(new());
+
+        Assert.Equal([true, false], events);
+        Assert.Equal(["#123456"], _changes);
+    }
+
+    [Fact]
+    public async Task Eyedropper_ShouldTellTheAppItClosed_WhenNothingIsPicked()
+    {
+        List<bool> events = [];
+        var cut = RenderPicker("#336699", parameters => parameters
+            .Add(picker => picker.EyedropperOpenChanged, (bool open) => events.Add(open)));
+
+        await cut.Find("[data-part=eyedropper]").ClickAsync(new());
+
+        Assert.Equal([true, false], events);
+        Assert.Empty(_changes);
+    }
+
+    [Fact]
     public void Eyedropper_ShouldBeLeftOut_WhenTheBrowserHasNone()
     {
         Browser.CanPickColor = false;

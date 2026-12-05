@@ -265,3 +265,5 @@ Trailblazor.TbMenu.DisabledReason.set -> void
 Trailblazor.DataGridLabels.MovesOff.get -> string?
 Trailblazor.DataGridLabels.MovesOff.init -> void
 const Trailblazor.TbStrings.DataGridMovesOff = "DataGrid.MovesOff" -> string!
+Trailblazor.TbColorPicker.EyedropperOpenChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
+Trailblazor.TbColorPicker.EyedropperOpenChanged.set -> void

@@ -13779,7 +13779,15 @@ public static class ExampleCatalog
             [
                 new("palette", "Palette and value", "The value is a hex string. `Palette` lists the swatches to "
                     + "offer, each as `#rrggbb`, `#rgb` or `rgb()`. `SwatchName` names each one for screen readers, and "
-                    + "defaults to the color as written in `Palette`.", typeof(ColorPickerExample)),
+                    + "defaults to the color as written in `Palette`. A value that isn't in `Palette`, such as a "
+                    + "saved custom color, shows in the box but checks no swatch. Once another color is chosen, no "
+                    + "swatch brings it back; add it to `Palette` to keep it one click away.",
+                    typeof(ColorPickerExample)),
+                new("conversion", "Your app's color type", "The value is always a lowercase hex string: `#rrggbb`, "
+                    + "or `#rrggbbaa` for a color that isn't fully opaque when `Alpha` is set. To keep a color in your "
+                    + "app's own type, convert it "
+                    + "with `@bind-Value:get` and `@bind-Value:set`, as this example does with a red, green and blue "
+                    + "record.", typeof(ColorPickerConversionExample)),
                 new("opacity", "Opacity", "`Alpha` adds an opacity slider and also allows `#rgba` and `#rrggbbaa`. A "
                     + "color that isn't fully opaque gets two more digits for its opacity, as in this "
                     + "`#2da44e66`.", typeof(ColorPickerAlphaExample)),
@@ -13789,7 +13797,12 @@ public static class ExampleCatalog
                     typeof(ColorPickerPaletteOnlyExample)),
                 new("eyedropper", "Eyedropper", "A button takes a color from the screen, in browsers that have an "
                     + "eyedropper. `Eyedropper=\"false\"` leaves it out. While the eyedropper is open, the scrims of "
-                    + "open dialogs clear, so the colors it samples aren't darkened.",
+                    + "open dialogs clear, so the colors it samples aren't darkened.\n\n"
+                    + "`EyedropperOpenChanged` is raised with `true` just before the eyedropper opens and with `false` "
+                    + "once it closes, picked or not, so the app can minimize a dialog or move a panel out of the way "
+                    + "first. Keep the handler quick, with no awaited web request or database call: the browser lets "
+                    + "the eyedropper open only for a short time after the click, and a slow handler can stop it from "
+                    + "opening.",
                     typeof(ColorPickerEyedropperExample)),
                 new("clearing", "Clearing", "`Clearable` shows a button that sets the value to `null` and puts focus "
                     + "back in the text box. `Placeholder` shows while there's no color.",
@@ -13909,7 +13922,11 @@ public static class ExampleCatalog
                 "In bUnit, `cut.Tb().ColorPicker(\"Trail marker\").ChooseAsync(\"#d1242f\")` types and commits the "
                     + "color.",
                 "`ValueAsync()`, or `Value` in bUnit, reads the color the field holds.",
-                "In bUnit, setting `FakeBrowserService.PickedColor` tests the eyedropper.",
+                "In bUnit, setting `FakeBrowserService.PickedColor` tests the eyedropper. `EyedropperOpenChanged` "
+                    + "is raised with `true` before the fake picks and with `false` after, so a test can set "
+                    + "`PickedColor` in a handler for `true` to check that the app hears before the eyedropper opens.",
+                "With an `EyedropperOpenChanged` handler, the picker waits a moment for the app's change to render, "
+                    + "so in bUnit await `ClickAsync` on the eyedropper button rather than calling `Click`.",
                 "In Playwright, `page.UseFakeBrowserAsync()`, called before the page opens the app, gives every "
                     + "browser an eyedropper, so the button shows, and "
                     + "`page.Tb().Browser.SetPickedColorAsync(\"#336699\")` sets the color it picks.",

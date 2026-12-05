@@ -62,6 +62,12 @@ public partial class TbColorPicker : IAsyncDisposable
     [Parameter]
     public bool Eyedropper { get; set; } = true;
 
+    /// <summary>Raised with true just before the eyedropper opens and with false once it closes, picked or not, so the
+    /// app can move a dialog or panel out of the way of what's picked. Keep the handler quick: the browser lets the
+    /// eyedropper open only for a short time after the click, so a slow handler can stop it from opening.</summary>
+    [Parameter]
+    public EventCallback<bool> EyedropperOpenChanged { get; set; }
+
     /// <summary>Shows a button that clears the color.</summary>
     [Parameter]
     public bool Clearable { get; set; }
@@ -262,7 +268,24 @@ public partial class TbColorPicker : IAsyncDisposable
 
     private async Task PickFromScreenAsync()
     {
-        if (await Browser.PickColorAsync() is { } picked && ColorValue.TryParse(picked, Alpha, out var color))
+        string? picked;
+        await EyedropperOpenChanged.InvokeAsync(true);
+        if (EyedropperOpenChanged.HasDelegate)
+        {
+            // Lets the app's change render before the eyedropper samples the screen, rather than after.
+            await Task.Yield();
+        }
+
+        try
+        {
+            picked = await Browser.PickColorAsync();
+        }
+        finally
+        {
+            await EyedropperOpenChanged.InvokeAsync(false);
+        }
+
+        if (picked is not null && ColorValue.TryParse(picked, Alpha, out var color))
         {
             await ChooseAsync(color);
         }

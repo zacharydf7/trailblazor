@@ -1,5 +1,7 @@
 using Bunit;
+using Microsoft.Extensions.DependencyInjection;
 using Trailblazor.Docs.Examples;
+using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Docs;
 
@@ -28,11 +30,26 @@ public class ColorPickerExampleTests : DocsTest
     }
 
     [Fact]
-    public void EyedropperExample_ShouldLeaveOutTheEyedropper_WhenItIsTurnedOff()
+    public async Task EyedropperExample_ShouldTakeThePickedColorAndLeaveTheSecondPickerWithoutOne_WhenItIsUsed()
     {
+        Services.GetRequiredService<FakeBrowserService>().PickedColor = "#123456";
         var cut = Render<ColorPickerEyedropperExample>();
 
-        Assert.Empty(cut.FindAll("[data-part=eyedropper]"));
+        await cut.Find("[data-part=eyedropper]").ClickAsync(new());
+
+        Assert.Single(cut.FindAll("[data-part=eyedropper]"));
+        Assert.Equal("#123456", cut.Tb().ColorPicker("Trail marker color").Value);
+    }
+
+    [Fact]
+    public async Task ConversionExample_ShouldSaveTheColorInTheAppsType_WhenAColorIsTyped()
+    {
+        var cut = Render<ColorPickerConversionExample>();
+        Assert.Equal("#2da44e", cut.Tb().ColorPicker("Route color").Value);
+
+        await cut.Tb().ColorPicker("Route color").ChooseAsync("#d1242f");
+
+        Assert.Contains("Saved as red 209, green 36, blue 47.", cut.Markup);
     }
 
     [Fact]

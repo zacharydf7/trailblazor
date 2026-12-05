@@ -166,6 +166,29 @@ public class ColorPickerTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Eyedropper_ShouldOpenOnlyAfterTheAppsChangeIsOnThePage_WhenTheAppIsToldItWillOpen(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/color-picker/eyedropper");
+        await page.AddInitScriptAsync("""
+            window.EyeDropper = class {
+                open() {
+                    window.textAtOpen = document.querySelector('main').innerText;
+                    return Promise.resolve({ sRGBHex: '#123456' });
+                }
+            };
+            """);
+        await page.ReloadAsync();
+        await page.Locator("main[data-interactive]").WaitForAsync(new() { State = WaitForSelectorState.Attached });
+        var marker = Field(page, "Trail marker color");
+
+        await marker.GetByRole(AriaRole.Button, new() { Name = "Pick a color from the screen" }).ClickAsync();
+
+        await Expect(Box(page, "Trail marker color")).ToHaveValueAsync("#123456");
+        await Expect(page.GetByText("The eyedropper is closed.")).ToBeVisibleAsync();
+        Assert.Contains("The eyedropper is open.", await page.EvaluateAsync<string>("() => window.textAtOpen"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Eyedropper_ShouldClearTheScrimsOfOpenDialogs_WhileItIsOpen(string browser)
     {
         var page = await OpenWithHeldEyedropperAsync(browser);
