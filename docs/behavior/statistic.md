@@ -26,9 +26,10 @@ Nothing of its own, for the same reason.
 - [x] `Start` and `End` sit before and after the value. `TbStatisticTests.Render_ShouldShowStartAndEndAroundTheValue_WhenGivenThem`
 - [x] Without a value, or with one that isn't finite, it shows a dash that screen readers hear as "Not set", without `Start` and `End`. `TbStatisticTests.Render_ShouldShowADashThatScreenReadersHearAsNotSet_WhenItHasNoValue`
 - [x] The change shows an arrow and its text without a sign, and screen readers hear it in words with its label, as in "up 12% from last month", not the arrow. `TbStatisticTests.Delta_ShouldShowItsDirectionWithAToneAndSayItInWords_WhenGiven`, `TbStatisticTests.Delta_ShouldPointTheArrowTheWayItWent_WhenItRisesOrFalls`
+- [x] Plus signs a `DeltaFormat` writes are left out, since the arrow gives the direction; quoted text, escaped characters other than `+` and an exponent's sign stay. `TbStatisticTests.Delta_ShouldLeaveOutThePlusSign_WhenItsFormatWritesOne`, `TbStatisticTests.Delta_ShouldKeepTheFormatsText_WhenItIsQuotedEscapedOrAnExponentsSign`
 - [x] The words for the change place its label where the language puts it, as in a translation that says the label first. `TbStatisticTests.Delta_ShouldPutItsLabelWhereTheWordsPlaceIt_WhenTheyPutItFirst`
 - [x] A rise is in the success tone and a fall in the danger tone, swapped when `HigherIsBetter` is off. `TbStatisticTests.Delta_ShouldShowItsDirectionWithAToneAndSayItInWords_WhenGiven`
-- [x] A change that its format writes as zero has no arrow, is neutral and is heard as "no change". `TbStatisticTests.Delta_ShouldShowItsDirectionWithAToneAndSayItInWords_WhenGiven`
+- [x] A change that its format writes as zero has no arrow, is neutral and is heard as "no change". `TbStatisticTests.Delta_ShouldShowItsDirectionWithAToneAndSayItInWords_WhenGiven`, `TbStatisticTests.Delta_ShouldShowNoChange_WhenItsFormatHasAZeroSectionAndWritesTheChangeAsZero`
 - [x] `DeltaTone` replaces the tone the direction gives. `TbStatisticTests.DeltaTone_ShouldReplaceTheToneFromTheDirection_WhenGiven`
 - [x] A missing or non-finite change shows no change line. `TbStatisticTests.Delta_ShouldBeLeftOut_WhenItIsMissingOrNotFinite`
 - [x] Without a `DeltaLabel`, the change is heard alone. `TbStatisticTests.Delta_ShouldBeSaidAlone_WhenItHasNoDeltaLabel`

@@ -160,6 +160,35 @@ public class TbStatisticTests : BunitContext
         Assert.Equal("", cut.Tb().Statistic("Hikers").Delta);
     }
 
+    [Theory]
+    [InlineData("+0.0;-0.0", -0.1, "0.1")]
+    [InlineData("\\+0.0", 0.1, "0.1")]
+    public void Delta_ShouldLeaveOutThePlusSign_WhenItsFormatWritesOne(string format, double delta, string shown) =>
+        Assert.Equal(shown, ChangeText(format, delta));
+
+    [Theory]
+    [InlineData("'+'0.0", 0.1, "+0.1")]
+    [InlineData("\"+\"0.0", 0.1, "+0.1")]
+    [InlineData("\\#0.0", 0.1, "#0.1")]
+    [InlineData("0.0E+0", -1200, "1.2E+3")]
+    public void Delta_ShouldKeepTheFormatsText_WhenItIsQuotedEscapedOrAnExponentsSign(string format, double delta,
+        string shown) => Assert.Equal(shown, ChangeText(format, delta));
+
+    private string ChangeText(string format, double delta) => Render<TbStatistic>(parameters => parameters
+            .Add(statistic => statistic.Label, "Average").Add(statistic => statistic.Culture, CultureInfo.InvariantCulture)
+            .Add(statistic => statistic.Delta, delta).Add(statistic => statistic.DeltaFormat, format))
+        .Find(".tb-statistic__change").TextContent.Trim();
+
+    [Fact]
+    public void Delta_ShouldShowNoChange_WhenItsFormatHasAZeroSectionAndWritesTheChangeAsZero()
+    {
+        var cut = Render<TbStatistic>(parameters => parameters.Add(statistic => statistic.Label, "Average")
+            .Add(statistic => statistic.Culture, CultureInfo.InvariantCulture).Add(statistic => statistic.Delta, 0.01)
+            .Add(statistic => statistic.DeltaFormat, "+0.0;-0.0;no change"));
+
+        Assert.Equal("no change", cut.Tb().Statistic("Average").Delta);
+    }
+
     [Fact]
     public void Delta_ShouldBeSaidAlone_WhenItHasNoDeltaLabel()
     {

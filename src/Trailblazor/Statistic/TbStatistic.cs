@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using Microsoft.AspNetCore.Components;
 
 namespace Trailblazor;
@@ -57,7 +58,9 @@ public partial class TbStatistic
 
     /// <summary>A .NET number format for <see cref="Delta"/>, applied in <see cref="Culture"/>, such as
     /// <c>"N0"</c> for a change in the value's own units. Without it the change is a fraction shown as a percent with
-    /// up to one decimal, as in 12.5%. A change that this format writes as zero shows as no change.</summary>
+    /// up to one decimal, as in 12.5%. A change that this format writes as zero shows as no change. Plus signs in the
+    /// format, outside quoted text, are left out, since the arrow shows the direction; an exponent's sign, as in
+    /// <c>"0.0E+0"</c>, stays.</summary>
     [Parameter]
     public string? DeltaFormat { get; set; }
 
@@ -124,7 +127,7 @@ public partial class TbStatistic
         }
 
         var delta = Delta.GetValueOrDefault();
-        var format = DeltaFormat ?? ChangeFormat;
+        var format = Unsigned(DeltaFormat ?? ChangeFormat);
         var text = Math.Abs(delta).ToString(format, ShownCulture);
         // A change too small for its format, such as 0.0004 as a percent, would show as an arrow beside 0%.
         var direction = text == 0d.ToString(format, ShownCulture) ? 0 : Math.Sign(delta);
@@ -139,6 +142,40 @@ public partial class TbStatistic
         return new(direction switch { > 0 => "up", < 0 => "down", _ => "none" }, tone,
             direction switch { > 0 => BuiltInIcons.ArrowUp, < 0 => BuiltInIcons.ArrowDown, _ => null }, text,
             string.Format(CultureInfo.CurrentCulture, words, text, DeltaLabel ?? "").Trim());
+    }
+
+    // The format without the plus signs it writes, keeping quoted text and an exponent's sign, as in "0.0E+0".
+    private static string Unsigned(string format)
+    {
+        var unsigned = new StringBuilder(format.Length);
+        char? quote = null;
+        for (var index = 0; index < format.Length; index++)
+        {
+            var next = format[index];
+            if (quote is not null)
+            {
+                quote = next == quote ? null : quote;
+                unsigned.Append(next);
+            }
+            else if (next is '\'' or '"')
+            {
+                quote = next;
+                unsigned.Append(next);
+            }
+            else if (next == '\\' && index + 1 < format.Length)
+            {
+                if (format[++index] != '+')
+                {
+                    unsigned.Append(next).Append(format[index]);
+                }
+            }
+            else if (next != '+' || index > 0 && format[index - 1] is 'E' or 'e')
+            {
+                unsigned.Append(next);
+            }
+        }
+
+        return unsigned.ToString();
     }
 
     /// <inheritdoc />

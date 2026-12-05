@@ -2430,9 +2430,10 @@ public static class ExampleCatalog
                 new("change", "Change and tone", "A rise is in the success tone and a fall in the danger tone. "
                     + "`HigherIsBetter=\"false\"` swaps them for a figure people want lower, such as rescue calls. "
                     + "`DeltaFormat` is a .NET number format for the change, such as `N0` for a change in the "
-                    + "value's own units. A change that its format writes as zero shows no arrow and is neutral, "
-                    + "and `DeltaTone` sets the tone itself, here neutral for the snow, which is neither good nor "
-                    + "bad.", typeof(StatisticChangeExample)),
+                    + "value's own units; the arrow gives the direction, so the format's plus signs are left out. "
+                    + "A change that its format writes as zero shows no arrow and is neutral, and `DeltaTone` sets "
+                    + "the tone itself, here neutral for the snow, which is neither good nor bad.",
+                    typeof(StatisticChangeExample)),
                 new("format", "Format, culture and text", "`Format` is a .NET number format for the value, here "
                     + "`C0` for whole dollars, and `Culture` the culture both formats write in, here US English "
                     + "since permits are sold in dollars. `Text` shows text in place of a number, such as a time "
