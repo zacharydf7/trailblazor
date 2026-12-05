@@ -23,6 +23,14 @@ public sealed record SchedulerLabels
     /// <see cref="TbStrings.SchedulerNextWeek"/>.</summary>
     public string? NextWeek { get; init; }
 
+    /// <summary>Names the button that shows the month before in the month view, for
+    /// <see cref="TbStrings.SchedulerPreviousMonth"/>.</summary>
+    public string? PreviousMonth { get; init; }
+
+    /// <summary>Names the button that shows the month after in the month view, for
+    /// <see cref="TbStrings.SchedulerNextMonth"/>.</summary>
+    public string? NextMonth { get; init; }
+
     /// <summary>The day view's button, for <see cref="TbStrings.SchedulerDay"/>.</summary>
     public string? Day { get; init; }
 
@@ -31,6 +39,9 @@ public sealed record SchedulerLabels
 
     /// <summary>The work week view's button, for <see cref="TbStrings.SchedulerWorkWeek"/>.</summary>
     public string? WorkWeek { get; init; }
+
+    /// <summary>The month view's button, for <see cref="TbStrings.SchedulerMonth"/>.</summary>
+    public string? Month { get; init; }
 
     /// <summary>Names the group of view buttons, for <see cref="TbStrings.SchedulerViews"/>.</summary>
     public string? Views { get; init; }
@@ -53,6 +64,10 @@ public sealed record SchedulerLabels
     /// <summary>Ends the name of a slot where one event starts, with <c>{0}</c>, if used, for the number. Leave it null
     /// for the app's text for <see cref="TbStrings.SchedulerEventsOne"/>.</summary>
     public string? EventsOne { get; init; }
+
+    /// <summary>The button under a month day's events that lists them all, with <c>{0}</c> for how many more there
+    /// are, for <see cref="TbStrings.SchedulerMore"/>.</summary>
+    public string? More { get; init; }
 
     /// <summary>A range of times or dates, with <c>{0}</c> for its start and <c>{1}</c> for its end, for
     /// <see cref="TbStrings.SchedulerRange"/>.</summary>

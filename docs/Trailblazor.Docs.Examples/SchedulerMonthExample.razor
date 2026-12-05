@@ -1,0 +1,45 @@
+<TbStack Gap="3">
+    <TbScheduler TEvent="Booking" AriaLabel="Park events" Items="Bookings" View="SchedulerView.Month" Date="Month"
+                 MonthEventRows="2" TimeZone="ParkTime" ItemStart="booking => booking.Start"
+                 ItemEnd="booking => booking.End" ItemText="booking => booking.Title"
+                 ItemAllDay="booking => booking.AllDay"
+                 OnSlotSelect="slot => (_selected, _opened) = (slot, null)"
+                 OnItemClick="booking => _opened = booking" />
+    <output>@Status</output>
+</TbStack>
+
+@code {
+    private static readonly TimeZoneInfo ParkTime = TimeZoneInfo.FindSystemTimeZoneById("America/Denver");
+    private static readonly DateOnly Month = new(2026, 6, 15);
+
+    private static readonly IReadOnlyList<Booking> Bookings =
+    [
+        new("Board meeting", At(2, 18), At(2, 19, 30)),
+        new("Trail crew week", At(8, 0), At(13, 0), AllDay: true),
+        new("Wildflower festival", At(13, 0), At(15, 0), AllDay: true),
+        new("Ranger training", At(16, 0), At(17, 0), AllDay: true),
+        new("School group: river walk", At(16, 9, 30), At(16, 12)),
+        new("Ranger meet-and-greet", At(16, 9, 30), At(16, 10)),
+        new("Volunteer orientation", At(16, 10), At(16, 11)),
+        new("Night sky talk", At(16, 20), At(16, 21, 30)),
+        new("Bridge inspection", At(18, 13), At(18, 16)),
+        new("Campground closed", At(19, 0), At(22, 0), AllDay: true),
+        new("Overnight survey", At(23, 22), At(24, 5)),
+        new("Bird count", At(27, 6), At(27, 9)),
+    ];
+
+    private SchedulerSlot? _selected;
+    private Booking? _opened;
+
+    private string Status => _opened is { } booking ? $"Open: {booking.Title}"
+        : _selected is { } day ? $"Selected: {Local(day.Start):ddd MMM d}, all day"
+        : "Select a day, or open an event.";
+
+    // Park time in June is six hours behind UTC.
+    private static DateTimeOffset At(int day, int hour, int minute = 0) =>
+        new(2026, 6, day, hour, minute, 0, TimeSpan.FromHours(-6));
+
+    private static DateTimeOffset Local(DateTimeOffset moment) => TimeZoneInfo.ConvertTime(moment, ParkTime);
+
+    private sealed record Booking(string Title, DateTimeOffset Start, DateTimeOffset End, bool AllDay = false);
+}

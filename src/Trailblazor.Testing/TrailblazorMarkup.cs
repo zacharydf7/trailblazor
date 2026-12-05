@@ -9188,24 +9188,29 @@ public sealed class TbSchedulerDriver
     public SchedulerView View => SchedulerMarks.Parse(_find().GetAttribute("data-view"));
 
     /// <summary>The dates shown, in order.</summary>
-    public IReadOnlyList<DateOnly> Days => [.. _find().QuerySelectorAll("[role=columnheader][data-date]")
-        .Select(header => SchedulerMarks.Date(header.GetAttribute("data-date")))];
+    public IReadOnlyList<DateOnly> Days => [.. _find().QuerySelectorAll(SchedulerMarks.Days)
+        .Select(day => SchedulerMarks.Date(day.GetAttribute("data-date")))];
 
     /// <summary>The text of each event shown, once each, in the order they show: all-day events, then the others by
-    /// the time and day they start.</summary>
+    /// the time and day they start. In the month view, each day's events in turn, those behind "+N more" included.
+    /// </summary>
     public IReadOnlyList<string> Events => [.. _find().QuerySelectorAll(SchedulerMarks.Starts)
         .Select(item => item.GetAttribute("data-text") ?? "")];
 
+    private IReadOnlyList<DateOnly> Period => [.. _find().QuerySelectorAll(SchedulerMarks.Period)
+        .Select(day => SchedulerMarks.Date(day.GetAttribute("data-date")))];
+
     /// <summary>Shows the period that holds <paramref name="date"/>, pressing Previous or Next as a user would until
-    /// it shows. A date already shown changes nothing.</summary>
+    /// it shows. A date already in the period changes nothing; in the month view, a shaded day of the month before or
+    /// after shows that month.</summary>
     public async Task GoToAsync(DateOnly date)
     {
-        while (Days is var days && !days.Contains(date))
+        while (Period is var days && !days.Contains(date))
         {
             var part = date < days[0] ? "previous" : "next";
             await _find().QuerySelector($"[data-part=toolbar] [data-part={part}]")!
                 .ClickAsync(new MouseEventArgs { Detail = 1 });
-            if (Days.SequenceEqual(days))
+            if (Period.SequenceEqual(days))
             {
                 throw new InvalidOperationException($"The scheduler stayed on {days[0]:yyyy-MM-dd}.");
             }
@@ -9221,8 +9226,8 @@ public sealed class TbSchedulerDriver
         await button.ClickAsync(new MouseEventArgs { Detail = 1 });
     }
 
-    /// <summary>Clicks the first event shown with this text, as a user would, which raises <c>OnItemClick</c>. Throws
-    /// when no event shown has that text.</summary>
+    /// <summary>Clicks the first event shown with this text, as a user would, which raises <c>OnItemClick</c>. In the
+    /// month view, that may be in a day's "+N more" list. Throws when no event shown has that text.</summary>
     public async Task OpenEventAsync(string text) => await (_find().QuerySelectorAll("[data-part=event]")
         .FirstOrDefault(item => item.GetAttribute("data-text") == text)
         ?? throw new InvalidOperationException($"No event shown reads \"{text}\"."))
@@ -9230,9 +9235,15 @@ public sealed class TbSchedulerDriver
 
     /// <summary>Selects the time from <paramref name="start"/> to <paramref name="end"/>, wall times in the scheduler's
     /// zone on one day, as a user dragging over its slots would, after going to that day; it raises
-    /// <c>OnSlotSelect</c>. <paramref name="end"/> may be the next midnight. Both must fall on slot boundaries.</summary>
+    /// <c>OnSlotSelect</c>. <paramref name="end"/> may be the next midnight. Both must fall on slot boundaries. The
+    /// month view has no times and throws.</summary>
     public async Task SelectAsync(DateTime start, DateTime end)
     {
+        if (View == SchedulerView.Month)
+        {
+            throw new InvalidOperationException(SchedulerMarks.NoTimesInMonth);
+        }
+
         var (first, last) = SchedulerMarks.Slots(start, end, int.Parse(_find().QuerySelector("[role=grid]")!
             .GetAttribute("data-slots")!, CultureInfo.InvariantCulture));
         var date = DateOnly.FromDateTime(start);
@@ -9241,8 +9252,8 @@ public sealed class TbSchedulerDriver
         await _scripts.InvokeAsync(() => scheduler.OnSelect(date, first, last));
     }
 
-    /// <summary>Selects the whole of <paramref name="date"/>, as a user picking its all-day cell would, after going to
-    /// that day; it raises <c>OnSlotSelect</c> with an all-day slot.</summary>
+    /// <summary>Selects the whole of <paramref name="date"/>, as a user picking its all-day cell, or its day in the
+    /// month view, would, after going to that day; it raises <c>OnSlotSelect</c> with an all-day slot.</summary>
     public async Task SelectAllDayAsync(DateOnly date)
     {
         await GoToAsync(date);

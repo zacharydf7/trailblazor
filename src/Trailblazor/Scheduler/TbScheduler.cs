@@ -6,15 +6,16 @@ using Trailblazor.Primitives;
 
 namespace Trailblazor;
 
-/// <summary>A calendar of events in a time grid: a day, a week or a work week of time slots in the user's time zone,
-/// with all-day events in a row above. Users move between periods, select slots for a new event and open an event, by
-/// pointer or with a grid's keys. It shows events and doesn't edit them: the app opens its own form from
-/// <see cref="OnSlotSelect"/> and <see cref="OnItemClick"/>.</summary>
+/// <summary>A calendar of events: a day, a week or a work week of time slots in the user's time zone, with all-day
+/// events in a row above, or a month of days with each day's events stacked in its cell. Users move between periods,
+/// select slots or days for a new event and open an event, by pointer or with a grid's keys. It shows events and
+/// doesn't edit them: the app opens its own form from <see cref="OnSlotSelect"/> and <see cref="OnItemClick"/>.
+/// </summary>
 /// <typeparam name="TEvent">The type of the events.</typeparam>
 public partial class TbScheduler<TEvent> : IAsyncDisposable
 {
     private static readonly IReadOnlyList<SchedulerView> AllViews =
-        [SchedulerView.Day, SchedulerView.Week, SchedulerView.WorkWeek];
+        [SchedulerView.Day, SchedulerView.Week, SchedulerView.WorkWeek, SchedulerView.Month];
 
     private ElementReference _grid;
     private IJSObjectReference? _script;
@@ -39,6 +40,10 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
         .ToLookup(piece => (piece.Day, piece.Slot));
     private ILookup<int, AllDayEvent<TEvent>> _bars = Array.Empty<AllDayEvent<TEvent>>().ToLookup(bar => bar.First);
     private Dictionary<(int Day, int Slot), int> _starts = [];
+    private MonthPlacement<TEvent> _month = new([], []);
+    private ILookup<int, MonthEvent<TEvent>> _monthBars = Array.Empty<MonthEvent<TEvent>>().ToLookup(bar => bar.First);
+    // The month day whose "+N more" list is open, so opening an event from it closes it.
+    private int? _moreDay;
     // Counts the selections, openings and moves the app has answered, so a test can wait for its own.
     private int _handled;
     private readonly ItemHandlers<TEvent, Func<Task>> _open;
@@ -50,8 +55,8 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     [Parameter, EditorRequired]
     public string AriaLabel { get; set; } = "";
 
-    /// <summary>How the period shows: a day, a week or a work week. Defaults to <see cref="SchedulerView.Week"/>.
-    /// </summary>
+    /// <summary>How the period shows: a day, a week, a work week or a month. Defaults to
+    /// <see cref="SchedulerView.Week"/>.</summary>
     [Parameter]
     public SchedulerView View { get; set; } = SchedulerView.Week;
 
@@ -60,7 +65,7 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     public EventCallback<SchedulerView> ViewChanged { get; set; }
 
     /// <summary>The views the toolbar offers, in order. With one, the toolbar shows no view buttons. Defaults to the
-    /// day, week and work week views.</summary>
+    /// day, week, work week and month views.</summary>
     [Parameter]
     public IReadOnlyList<SchedulerView> Views { get; set; } = AllViews;
 
@@ -118,7 +123,7 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     [Parameter]
     public CultureInfo? Culture { get; set; }
 
-    /// <summary>The day the week view starts on, in place of the culture's.</summary>
+    /// <summary>The day the week and month views start their weeks on, in place of the culture's.</summary>
     [Parameter]
     public DayOfWeek? FirstDayOfWeek { get; set; }
 
@@ -126,6 +131,11 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     /// </summary>
     [Parameter]
     public TimeSpan SlotDuration { get; set; } = TimeSpan.FromMinutes(30);
+
+    /// <summary>How many rows of events each day shows in the month view. When a day has more, a "+N more" button
+    /// under them lists all of that day's events. It must be at least 1. Defaults to 3.</summary>
+    [Parameter]
+    public int MonthEventRows { get; set; } = 3;
 
     /// <summary>When the working day starts. Slots before it are shaded, the grid scrolls to it, and Ctrl+Home moves
     /// to it. Defaults to 8:00.</summary>
@@ -138,7 +148,7 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     public TimeOnly WorkDayEnd { get; set; } = new(17, 0);
 
     /// <summary>Raised when the user selects slots, by a click, a drag across a day's slots or the keys, such as to
-    /// open a form for a new event.</summary>
+    /// open a form for a new event. In the month view, a day selected is an all-day slot.</summary>
     [Parameter]
     public EventCallback<SchedulerSlot> OnSlotSelect { get; set; }
 
@@ -216,6 +226,11 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
             throw new ArgumentException($"{nameof(WorkDayEnd)} must come after {nameof(WorkDayStart)}.");
         }
 
+        if (MonthEventRows < 1)
+        {
+            throw new ArgumentException($"{nameof(MonthEventRows)} must be at least 1.");
+        }
+
         if (!_started || Date != _givenDate)
         {
             _date = Date ?? Today;
@@ -290,12 +305,23 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
             return [date];
         }
 
-        var first = date.AddDays(-(((int)date.DayOfWeek - (int)DateCulture.DateTimeFormat.FirstDayOfWeek + 7) % 7));
+        if (view == SchedulerView.Month)
+        {
+            var month = CalendarDates.FirstOfMonth(date);
+            var weeks = CalendarDates.Weeks(month, DateCulture).Count();
+            var start = WeekStart(month);
+            return [.. Enumerable.Range(0, weeks * 7).Select(start.AddDays)];
+        }
+
+        var first = WeekStart(date);
         var week = Enumerable.Range(0, 7).Select(first.AddDays);
         return view == SchedulerView.WorkWeek
             ? [.. week.Where(day => day.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday))]
             : [.. week];
     }
+
+    private DateOnly WeekStart(DateOnly date) =>
+        date.AddDays(-(((int)date.DayOfWeek - (int)DateCulture.DateTimeFormat.FirstDayOfWeek + 7) % 7));
 
     private SchedulerRequest Request => new(WallTime.ToInstant(_days[0].ToDateTime(TimeOnly.MinValue), Zone),
         WallTime.ToInstant(_days[^1].AddDays(1).ToDateTime(TimeOnly.MinValue), Zone));
@@ -341,6 +367,14 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
 
     private void Place()
     {
+        _open.KeepOnly(Shown);
+        if (_view == SchedulerView.Month)
+        {
+            _month = SchedulerLayout.PlaceMonth(Shown, _days, Zone, MonthEventRows, ItemStart, ItemEnd, ItemAllDay);
+            _monthBars = _month.Bars.ToLookup(bar => bar.First);
+            return;
+        }
+
         _placement = SchedulerLayout.Place(Shown, _days, Zone, SlotDuration, ItemStart, ItemEnd, ItemAllDay);
         _cells = _placement.Timed.ToLookup(piece => (piece.Day, piece.Slot));
         _bars = _placement.AllDay.ToLookup(bar => bar.First);
@@ -350,11 +384,10 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
         {
             _starts[(bar.First, -1)] = _starts.GetValueOrDefault((bar.First, -1)) + 1;
         }
-
-        _open.KeepOnly(Shown);
     }
 
-    private Task PageAsync(int direction) => ShowDateAsync(_date.AddDays(direction * Step));
+    private Task PageAsync(int direction) =>
+        ShowDateAsync(_view == SchedulerView.Month ? _date.AddMonths(direction) : _date.AddDays(direction * Step));
 
     private Task TodayAsync() => ShowDateAsync(Today);
 
@@ -412,12 +445,13 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
 
     private async Task OpenAsync(TEvent item)
     {
+        _moreDay = null;
         Telemetry.Used(TelemetryName, "activate");
         await OnItemClick.InvokeAsync(item);
         _handled++;
     }
 
-    // The title the toolbar shows: the day's date, or the month or months of the week.
+    // The title the toolbar shows: the day's date, the month or months of the week, or the month.
     private string Title
     {
         get
@@ -429,6 +463,11 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
                 return first.ToString("D", DateCulture);
             }
 
+            if (_view == SchedulerView.Month)
+            {
+                return MonthText;
+            }
+
             return first.Month == last.Month ? first.ToString(format.YearMonthPattern, DateCulture)
                 : first.Year == last.Year
                     ? $"{format.GetMonthName(first.Month)} – {last.ToString(format.YearMonthPattern, DateCulture)}"
@@ -438,14 +477,18 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     }
 
     // The period in full, which names the grid and is read out when the period changes.
-    private string PeriodText => _days.Count == 1 ? _days[0].ToString("D", DateCulture)
+    private string PeriodText => _view == SchedulerView.Month ? MonthText
+        : _days.Count == 1 ? _days[0].ToString("D", DateCulture)
         : Range(_days[0].ToString("D", DateCulture), _days[^1].ToString("D", DateCulture));
+
+    private string MonthText => _date.ToString(DateCulture.DateTimeFormat.YearMonthPattern, DateCulture);
 
     private string ViewName(SchedulerView view) => view switch
     {
         SchedulerView.Day => Labels.Day ?? Localizer[TbStrings.SchedulerDay],
         SchedulerView.Week => Labels.Week ?? Localizer[TbStrings.SchedulerWeek],
-        _ => Labels.WorkWeek ?? Localizer[TbStrings.SchedulerWorkWeek],
+        SchedulerView.WorkWeek => Labels.WorkWeek ?? Localizer[TbStrings.SchedulerWorkWeek],
+        _ => Labels.Month ?? Localizer[TbStrings.SchedulerMonth],
     };
 
     // How the root's and the view buttons' data-view name a view, such as work-week.
@@ -453,16 +496,23 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     {
         SchedulerView.Day => "day",
         SchedulerView.Week => "week",
-        _ => "work-week",
+        SchedulerView.WorkWeek => "work-week",
+        _ => "month",
     };
 
-    private string PreviousLabel => _view == SchedulerView.Day
-        ? Labels.PreviousDay ?? Localizer[TbStrings.SchedulerPreviousDay]
-        : Labels.PreviousWeek ?? Localizer[TbStrings.SchedulerPreviousWeek];
+    private string PreviousLabel => _view switch
+    {
+        SchedulerView.Day => Labels.PreviousDay ?? Localizer[TbStrings.SchedulerPreviousDay],
+        SchedulerView.Month => Labels.PreviousMonth ?? Localizer[TbStrings.SchedulerPreviousMonth],
+        _ => Labels.PreviousWeek ?? Localizer[TbStrings.SchedulerPreviousWeek],
+    };
 
-    private string NextLabel => _view == SchedulerView.Day
-        ? Labels.NextDay ?? Localizer[TbStrings.SchedulerNextDay]
-        : Labels.NextWeek ?? Localizer[TbStrings.SchedulerNextWeek];
+    private string NextLabel => _view switch
+    {
+        SchedulerView.Day => Labels.NextDay ?? Localizer[TbStrings.SchedulerNextDay],
+        SchedulerView.Month => Labels.NextMonth ?? Localizer[TbStrings.SchedulerNextMonth],
+        _ => Labels.NextWeek ?? Localizer[TbStrings.SchedulerNextWeek],
+    };
 
     private string TodayLabel => Labels.Today ?? Localizer[TbStrings.SchedulerToday];
 
@@ -549,14 +599,23 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
             }
         }
 
-        var count = _starts.GetValueOrDefault((day, slot));
-        return count == 0 ? name
-            : Join(name, Format((count == 1 ? Labels.EventsOne : Labels.Events)
-                ?? Localizer.Plural(TbStrings.SchedulerEvents, count), count));
+        return WithCount(name, _starts.GetValueOrDefault((day, slot)));
     }
 
-    // The slot that takes the tab stop before focus has been in the grid: the working day's first, on the date shown.
-    private bool IsHome(int day, int slot) => slot == WorkFirst && day == Math.Max(0, IndexOf(_date));
+    // A month's day is named by its date, with the day unpadded as it shows, and how many events it has.
+    private string MonthDayName(int day) =>
+        WithCount(CalendarDates.DayName(_days[day], DateCulture), _month.Days[day].Count);
+
+    private string WithCount(string name, int count) => count == 0 ? name
+        : Join(name, Format((count == 1 ? Labels.EventsOne : Labels.Events)
+            ?? Localizer.Plural(TbStrings.SchedulerEvents, count), count));
+
+    private string MoreText(int count) => Format(Labels.More ?? Localizer[TbStrings.SchedulerMore], count);
+
+    // The cell that takes the tab stop before focus has been in the grid: the working day's first slot, or in the month
+    // view the day itself, on the date shown.
+    private bool IsHome(int day, int slot) =>
+        slot == (_view == SchedulerView.Month ? -1 : WorkFirst) && day == Math.Max(0, IndexOf(_date));
 
     private int IndexOf(DateOnly date)
     {
@@ -579,12 +638,42 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
         $"--_tb-offset: {Css(piece.Offset)}; --_tb-span: {Css(piece.Span)}; "
         + $"--_tb-left: {Css(100.0 * piece.Lane / piece.Lanes)}; --_tb-width: {Css(100.0 * piece.Width / piece.Lanes)}";
 
-    private static string AllDayStyle(AllDayEvent<TEvent> bar) =>
-        $"--_tb-days: {bar.Days.ToString(CultureInfo.InvariantCulture)}; "
-        + $"--_tb-lane: {bar.Lane.ToString(CultureInfo.InvariantCulture)}";
+    // A bar across days, in the all-day row or a week of the month.
+    private static string BarStyle(int days, int lane) =>
+        $"--_tb-days: {days.ToString(CultureInfo.InvariantCulture)}; "
+        + $"--_tb-lane: {lane.ToString(CultureInfo.InvariantCulture)}";
 
     private string GridStyle => $"--_tb-scheduler-days: {_days.Count.ToString(CultureInfo.InvariantCulture)}; "
-        + $"--_tb-scheduler-lanes: {Math.Max(1, _placement.AllDayLanes).ToString(CultureInfo.InvariantCulture)}";
+        + $"--_tb-scheduler-lanes: {Math.Max(1, _placement.AllDayLanes).ToString(CultureInfo.InvariantCulture)}; "
+        + $"--_tb-scheduler-rows: {MonthEventRows.ToString(CultureInfo.InvariantCulture)}";
+
+    // A month event that begins and ends on one day writes its start after its text, so its name reads text then
+    // time, as voice control needs; CSS shows the start first.
+    private string? MonthTimeText(TEvent item)
+    {
+        if (ItemAllDay?.Invoke(item) == true)
+        {
+            return null;
+        }
+
+        var (start, end) = (ItemStart(item), ItemEnd(item));
+        return TimeZoneInfo.ConvertTime(start, Zone).Date == TimeZoneInfo.ConvertTime(end, Zone).Date
+            ? MomentText(start) : null;
+    }
+
+    private string? MonthEventLabel(TEvent item) => EventLabel(item, ItemAllDay?.Invoke(item) == true);
+
+    private void MoreChanged(int day, bool open)
+    {
+        if (open)
+        {
+            _moreDay = day;
+        }
+        else if (_moreDay == day)
+        {
+            _moreDay = null;
+        }
+    }
 
     // The zone's name for the corner of the grid, such as EST or UTC−5.
     // The zone as it is on the first day shown, which may differ from today across a clock change.

@@ -317,3 +317,18 @@ Trailblazor.TbMultiListBox<TItem>.ItemText.get -> System.Func<TItem, string!>?
 Trailblazor.TbMultiListBox<TItem>.ItemText.set -> void
 override Trailblazor.TbListBoxBase<TValue>.OnParametersSet() -> void
 Trailblazor.TextStyle.Inherit = 8 -> Trailblazor.TextStyle
+Trailblazor.SchedulerLabels.PreviousMonth.get -> string?
+Trailblazor.SchedulerLabels.PreviousMonth.init -> void
+Trailblazor.SchedulerLabels.NextMonth.get -> string?
+Trailblazor.SchedulerLabels.NextMonth.init -> void
+Trailblazor.SchedulerLabels.Month.get -> string?
+Trailblazor.SchedulerLabels.Month.init -> void
+Trailblazor.SchedulerLabels.More.get -> string?
+Trailblazor.SchedulerLabels.More.init -> void
+Trailblazor.SchedulerView.Month = 3 -> Trailblazor.SchedulerView
+Trailblazor.TbScheduler<TEvent>.MonthEventRows.get -> int
+Trailblazor.TbScheduler<TEvent>.MonthEventRows.set -> void
+const Trailblazor.TbStrings.SchedulerPreviousMonth = "Scheduler.PreviousMonth" -> string!
+const Trailblazor.TbStrings.SchedulerNextMonth = "Scheduler.NextMonth" -> string!
+const Trailblazor.TbStrings.SchedulerMonth = "Scheduler.Month" -> string!
+const Trailblazor.TbStrings.SchedulerMore = "Scheduler.More" -> string!

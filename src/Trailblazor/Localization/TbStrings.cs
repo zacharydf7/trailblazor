@@ -2037,6 +2037,13 @@ public static class TbStrings
     /// views.</summary>
     public const string SchedulerNextWeek = "Scheduler.NextWeek";
 
+    /// <summary>"Previous month": names the scheduler's button that shows the month before, in the month view.
+    /// </summary>
+    public const string SchedulerPreviousMonth = "Scheduler.PreviousMonth";
+
+    /// <summary>"Next month": names the scheduler's button that shows the month after, in the month view.</summary>
+    public const string SchedulerNextMonth = "Scheduler.NextMonth";
+
     /// <summary>"Day": the scheduler's day view button.</summary>
     public const string SchedulerDay = "Scheduler.Day";
 
@@ -2045,6 +2052,9 @@ public static class TbStrings
 
     /// <summary>"Work week": the scheduler's work week view button.</summary>
     public const string SchedulerWorkWeek = "Scheduler.WorkWeek";
+
+    /// <summary>"Month": the scheduler's month view button.</summary>
+    public const string SchedulerMonth = "Scheduler.Month";
 
     /// <summary>"View": names the scheduler's group of view buttons.</summary>
     public const string SchedulerViews = "Scheduler.Views";
@@ -2064,6 +2074,10 @@ public static class TbStrings
 
     /// <summary>"1 event": ends the name of a scheduler slot where one event starts; {0}, if used, is the count.</summary>
     public const string SchedulerEventsOne = "Scheduler.EventsOne";
+
+    /// <summary>"+{0} more": the button under a scheduler month day's events that lists them all; {0} is how many of
+    /// them don't show.</summary>
+    public const string SchedulerMore = "Scheduler.More";
 
     /// <summary>"{0} to {1}": a range of times or dates in the scheduler; {0} is its start and {1} its end.</summary>
     public const string SchedulerRange = "Scheduler.Range";
@@ -3469,15 +3483,19 @@ public static class TbStrings
         [SchedulerNextDay] = "Next day",
         [SchedulerPreviousWeek] = "Previous week",
         [SchedulerNextWeek] = "Next week",
+        [SchedulerPreviousMonth] = "Previous month",
+        [SchedulerNextMonth] = "Next month",
         [SchedulerDay] = "Day",
         [SchedulerWeek] = "Week",
         [SchedulerWorkWeek] = "Work week",
+        [SchedulerMonth] = "Month",
         [SchedulerViews] = "View",
         [SchedulerAllDay] = "All day",
         [SchedulerAllDayItem] = "{0}, all day",
         [SchedulerNoSuchTime] = "no such time",
         [SchedulerEvents] = "{0} events",
         [SchedulerEventsOne] = "1 event",
+        [SchedulerMore] = "+{0} more",
         [SchedulerRange] = "{0} to {1}",
         [SchedulerJoin] = "{0}, {1}",
         [SchedulerZone] = "UTC{0}",

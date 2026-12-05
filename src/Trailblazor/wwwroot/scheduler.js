@@ -1,4 +1,5 @@
 import { callDotNet } from './dotnet-call.js';
+import { dayTarget } from './date-grid.js';
 
 const dayMs = 24 * 60 * 60 * 1000;
 const toDate = iso => new Date(`${iso}T00:00:00Z`);
@@ -9,7 +10,8 @@ const elementOf = target =>
     /** @type {Element | null} */ (typeof /** @type {any} */ (target)?.closest === 'function' ? target : null);
 
 // The keys, slot selection and focus of a scheduler's grid. Each cell carries its date and slot, -1 for a day's all-day
-// cell; the server writes every name and time, so the script works only in whole days and slot numbers.
+// cell or a month's day; the server writes every name and time, so the script works only in whole days and slot
+// numbers.
 export function attachScheduler(grid, events) {
     // Blazor passes null for an element that was removed before this call arrived.
     if (!grid) {
@@ -35,8 +37,16 @@ export function attachScheduler(grid, events) {
     const slotOf = cell => Number(cell.dataset.slot);
     /** @returns {HTMLElement | null} */
     const cellOf = target => elementOf(target)?.closest('[role="gridcell"]') ?? null;
+    // An event's button, or a month day's "+N more" button, which keys and clicks leave to the button.
     /** @returns {HTMLElement | null} */
-    const eventOf = target => elementOf(target)?.closest('[data-part="event"]') ?? null;
+    const buttonOf = target => elementOf(target)?.closest('[data-part="event"], [data-part="more"]') ?? null;
+    /** @returns {HTMLElement | null} */
+    const controlOf = target =>
+        elementOf(target)?.closest('[data-part="event"], [data-part="more"], [data-part="panel"]') ?? null;
+    // A cell's own buttons, without those in its "+N more" list.
+    /** @returns {HTMLElement[]} */
+    const buttonsIn = cell => [...cell.querySelectorAll('[data-part="event"], [data-part="more"]')]
+        .filter(button => !cell.contains(button.closest('[data-part="panel"]')));
     // An event's button is drawn over the slots below its start, so the cell under a point is found by its own box.
     /** @returns {HTMLElement | null} */
     const cellUnder = (x, y) => /** @type {HTMLElement | undefined} */ (page.elementsFromPoint(x, y).find(element => {
@@ -106,17 +116,63 @@ export function attachScheduler(grid, events) {
         callDotNet(events, 'OnShowDate', date);
     };
 
+    // Up and Down move between a cell's buttons, or between the events of its "+N more" list. While that list is open,
+    // even before focus has moved into it, Escape is the popover's own and closes it.
     const onEventKey = (event, button) => {
         const cell = cellOf(button);
-        const list = [...cell.querySelectorAll('[data-part="event"]')];
+        const panel = button.closest('[data-part="panel"]');
+        const listed = cell.contains(panel);
+        const list = listed ? [...panel.querySelectorAll('[data-part="event"]')] : buttonsIn(cell);
         const index = list.indexOf(button);
         if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
             event.preventDefault();
             /** @type {HTMLElement | undefined} */ (list[index + (event.key === 'ArrowUp' ? -1 : 1)])?.focus();
-        } else if (event.key === 'Escape') {
+        } else if (event.key === 'Escape' && !cell.querySelector('[data-part="panel"]:popover-open')) {
             event.preventDefault();
             event.stopPropagation();
             focusCell(cell);
+        }
+    };
+
+    // A month's days take the date grid's keys. Enter moves to the day's first button, or selects as Space does.
+    const onDayKey = (event, cell, key) => {
+        const date = cell.dataset.date;
+        const first = buttonsIn(cell)[0];
+        if (key === 'Enter' && first) {
+            event.preventDefault();
+            first.focus();
+            return;
+        }
+
+        if (key === 'Enter' || key === ' ') {
+            event.preventDefault();
+            select(date, -1, -1);
+            return;
+        }
+
+        if (key === 'Escape') {
+            if (selection) {
+                event.preventDefault();
+                event.stopPropagation();
+                drop();
+            }
+
+            return;
+        }
+
+        const target = dayTarget(key, event.shiftKey, toDate(date), Number(grid.dataset.firstDay));
+        if (!target) {
+            return;
+        }
+
+        event.preventDefault();
+        drop();
+        // Page Up and Page Down show the other month even when the date already shows at the edge of this one.
+        if (key === 'PageUp' || key === 'PageDown') {
+            intended = { date: toIso(target), slot: -1 };
+            callDotNet(events, 'OnShowDate', toIso(target));
+        } else {
+            goTo(toIso(target), -1);
         }
     };
 
@@ -128,7 +184,12 @@ export function attachScheduler(grid, events) {
         const swapped = getComputedStyle(grid).direction === 'rtl'
             && ({ ArrowLeft: 'ArrowRight', ArrowRight: 'ArrowLeft' })[event.key];
         const key = swapped || event.key;
-        if (event.ctrlKey && key !== 'Home' && key !== 'End') {
+        if (event.ctrlKey && (key !== 'Home' && key !== 'End' || grid.dataset.month !== undefined)) {
+            return;
+        }
+
+        if (grid.dataset.month !== undefined) {
+            onDayKey(event, cell, key);
             return;
         }
 
@@ -202,7 +263,7 @@ export function attachScheduler(grid, events) {
             return;
         }
 
-        const button = eventOf(event.target);
+        const button = buttonOf(event.target);
         if (button && grid.contains(button)) {
             onEventKey(event, button);
             return;
@@ -218,7 +279,7 @@ export function attachScheduler(grid, events) {
     const onPointerDown = event => {
         skipClick = false;
         const cell = cellOf(event.target);
-        if (event.button !== 0 || event.pointerType === 'touch' || !cell || eventOf(event.target)) {
+        if (event.button !== 0 || event.pointerType === 'touch' || !cell || controlOf(event.target)) {
             return;
         }
 
@@ -255,7 +316,7 @@ export function attachScheduler(grid, events) {
             return;
         }
 
-        if (cell && grid.contains(cell) && !eventOf(event.target)) {
+        if (cell && grid.contains(cell) && !controlOf(event.target)) {
             select(cell.dataset.date, slotOf(cell), slotOf(cell));
         }
     };

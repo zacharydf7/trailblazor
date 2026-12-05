@@ -2720,6 +2720,12 @@
   <data name="Scheduler.NextWeek" xml:space="preserve">
     <value>Semaine suivante</value>
   </data>
+  <data name="Scheduler.PreviousMonth" xml:space="preserve">
+    <value>Mois précédent</value>
+  </data>
+  <data name="Scheduler.NextMonth" xml:space="preserve">
+    <value>Mois suivant</value>
+  </data>
   <data name="Scheduler.Day" xml:space="preserve">
     <value>Jour</value>
   </data>
@@ -2728,6 +2734,9 @@
   </data>
   <data name="Scheduler.WorkWeek" xml:space="preserve">
     <value>Semaine de travail</value>
+  </data>
+  <data name="Scheduler.Month" xml:space="preserve">
+    <value>Mois</value>
   </data>
   <data name="Scheduler.Views" xml:space="preserve">
     <value>Affichage</value>
@@ -2746,6 +2755,9 @@
   </data>
   <data name="Scheduler.EventsOne" xml:space="preserve">
     <value>1 événement</value>
+  </data>
+  <data name="Scheduler.More" xml:space="preserve">
+    <value>+{0} autres</value>
   </data>
   <data name="Scheduler.Range" xml:space="preserve">
     <value>de {0} à {1}</value>

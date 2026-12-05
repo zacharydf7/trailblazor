@@ -189,4 +189,120 @@ public class SchedulerTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         Assert.InRange(gap, -1, 1);
     }
+
+    // The month example shows June 2026, from Sunday, May 31, to Saturday, July 4.
+    private static ILocator Day(IPage page, string date) => page.Locator($"[data-part=day][data-date='{date}']");
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MonthKeys_ShouldMoveByDayWeekAndMonth_WhenArrowsHomeEndAndPageKeysArePressed(string browser)
+    {
+        var page = await OpenReadyAsync(browser, "month");
+        var grid = page.Locator("[role=grid]");
+        await page.Locator("[role=gridcell][tabindex='0']").FocusAsync();
+        await Expect(Day(page, "2026-06-15")).ToBeFocusedAsync();
+
+        await page.Keyboard.PressAsync("ArrowRight");
+        await Expect(Day(page, "2026-06-16")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ArrowDown");
+        await Expect(Day(page, "2026-06-23")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Home");
+        await Expect(Day(page, "2026-06-21")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("End");
+        await Expect(Day(page, "2026-06-27")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ArrowUp");
+        await Expect(Day(page, "2026-06-20")).ToBeFocusedAsync();
+
+        await page.Keyboard.PressAsync("PageDown");
+        await Expect(grid).ToHaveAttributeAsync("aria-label", "July 2026");
+        await Expect(Day(page, "2026-07-20")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Shift+PageUp");
+        await Expect(grid).ToHaveAttributeAsync("aria-label", "July 2025");
+        await Expect(Day(page, "2025-07-20")).ToBeFocusedAsync();
+        // July 2 already shows in June's last week, and Page Down still shows July.
+        await page.Keyboard.PressAsync("Shift+PageDown");
+        await Expect(grid).ToHaveAttributeAsync("aria-label", "July 2026");
+        await page.Keyboard.PressAsync("PageUp");
+        await Expect(grid).ToHaveAttributeAsync("aria-label", "June 2026");
+        await Day(page, "2026-06-02").FocusAsync();
+        await page.Keyboard.PressAsync("PageDown");
+        await Expect(grid).ToHaveAttributeAsync("aria-label", "July 2026");
+        await Expect(Day(page, "2026-07-02")).ToBeFocusedAsync();
+        await Expect(page.Locator("[role=gridcell][tabindex='0']")).ToHaveCountAsync(1);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MonthKeys_ShouldSelectADayAndClearIt_WhenSpaceEnterAndEscapeArePressed(string browser)
+    {
+        var page = await OpenReadyAsync(browser, "month");
+        await Day(page, "2026-06-25").FocusAsync();
+
+        await page.Keyboard.PressAsync(" ");
+        await Expect(page.Locator("output")).ToHaveTextAsync("Selected: Thu Jun 25, all day");
+        await Expect(Day(page, "2026-06-25")).ToHaveAttributeAsync("aria-selected", "true");
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(page.Locator("[role=gridcell][aria-selected]")).ToHaveCountAsync(0);
+
+        // Enter on a day with no events selects it, as Space does.
+        await page.Keyboard.PressAsync("ArrowRight");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(page.Locator("output")).ToHaveTextAsync("Selected: Fri Jun 26, all day");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MonthKeys_ShouldReachEveryEventOfADay_WhenEnterOpensItsPlusNMoreList(string browser)
+    {
+        var page = await OpenReadyAsync(browser, "month");
+        var more = Day(page, "2026-06-16").Locator("[data-part=more]");
+        var panel = Day(page, "2026-06-16").Locator("[data-part=panel]");
+        await Day(page, "2026-06-16").FocusAsync();
+
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Ranger training, all day" })).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.Keyboard.PressAsync("ArrowDown");
+        await Expect(more).ToBeFocusedAsync();
+        await Expect(more).ToHaveTextAsync("+3 more");
+
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(panel).ToBeVisibleAsync();
+        await Expect(panel.Locator("[data-part=event]").First).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.Keyboard.PressAsync("ArrowDown");
+        await Expect(panel.Locator("[data-text='Volunteer orientation']")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(page.Locator("output")).ToHaveTextAsync("Open: Volunteer orientation");
+        await Expect(panel).ToBeHiddenAsync();
+
+        await more.FocusAsync();
+        await page.Keyboard.PressAsync(" ");
+        await Expect(panel).ToBeVisibleAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(panel).ToBeHiddenAsync();
+        await Expect(more).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(Day(page, "2026-06-16")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MonthClick_ShouldSelectTheDayOrOpenTheEvent_WhenADayOrAnEventIsClicked(string browser)
+    {
+        var page = await OpenReadyAsync(browser, "month");
+        var events = page.Tb().Scheduler("Park events");
+
+        await Day(page, "2026-06-25").ClickAsync();
+        await Expect(page.Locator("output")).ToHaveTextAsync("Selected: Thu Jun 25, all day");
+        await Expect(Day(page, "2026-06-25")).ToHaveAttributeAsync("aria-selected", "true");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Bridge inspection", Exact = false }).ClickAsync();
+        await Expect(page.Locator("output")).ToHaveTextAsync("Open: Bridge inspection");
+        await events.OpenEventAsync("Night sky talk");
+        await Expect(page.Locator("output")).ToHaveTextAsync("Open: Night sky talk");
+
+        Assert.Equal(12, (await events.EventsAsync()).Count);
+        Assert.Equal(SchedulerView.Month, await events.ViewAsync());
+        // Trail crew week lies across Monday to Friday.
+        var bar = await page.GetByRole(AriaRole.Button, new() { Name = "Trail crew week, all day" }).BoundingBoxAsync();
+        var day = await Day(page, "2026-06-08").BoundingBoxAsync();
+        Assert.InRange(bar!.Width, 5 * day!.Width - 12, 5 * day.Width);
+    }
 }

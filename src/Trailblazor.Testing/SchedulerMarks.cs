@@ -5,13 +5,23 @@ namespace Trailblazor.Testing;
 // What the scheduler's markup says, read the same way by both testing packages.
 internal static class SchedulerMarks
 {
-    // Each event's first piece: one that runs past midnight shows again in the days after, as continuing.
-    public const string Starts = "[data-part=event]:not(.tb-scheduler__event--continues)";
+    // Each event's first piece: one that runs past midnight, or in the month view into the next week, shows again
+    // there as continuing, and a month day's "+N more" list repeats the day's events as copies.
+    public const string Starts = "[data-part=event]:not(.tb-scheduler__event--continues):not([data-copy])";
+
+    // The dates shown: the day columns' headers, or the month's days.
+    public const string Days = "[role=columnheader][data-date], [data-part=day]";
+
+    // The dates of the period itself, without the shaded days of the months either side of the month view's.
+    public const string Period = "[role=columnheader][data-date], [data-part=day]:not(.tb-scheduler__cell--outside)";
+
+    public const string NoTimesInMonth = "The month view selects whole days; use SelectAllDayAsync.";
 
     public static SchedulerView Parse(string? mark) => mark switch
     {
         "day" => SchedulerView.Day,
         "work-week" => SchedulerView.WorkWeek,
+        "month" => SchedulerView.Month,
         _ => SchedulerView.Week,
     };
 
@@ -19,6 +29,7 @@ internal static class SchedulerMarks
     {
         SchedulerView.Day => "day",
         SchedulerView.WorkWeek => "work-week",
+        SchedulerView.Month => "month",
         _ => "week",
     };
 

@@ -11,4 +11,8 @@ public enum SchedulerView
 
     /// <summary>Monday to Friday of the week that holds the date.</summary>
     WorkWeek,
+
+    /// <summary>The month that holds the date, as weeks of days from the culture's first day of the week, with each
+    /// day's events stacked in its cell.</summary>
+    Month,
 }

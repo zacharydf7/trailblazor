@@ -488,4 +488,198 @@ public sealed class TbSchedulerTests : BunitContext
             events.Select(item => Plain(item.TextContent)));
         Assert.Contains("tb-scheduler__event--short", events[1].ClassList);
     }
+
+    private IRenderedComponent<TbScheduler<Booking>> RenderMonth(IEnumerable<Booking>? items = null,
+        Action<ComponentParameterCollectionBuilder<TbScheduler<Booking>>>? configure = null) =>
+        RenderScheduler(items, parameters =>
+        {
+            parameters.Add(scheduler => scheduler.View, SchedulerView.Month);
+            configure?.Invoke(parameters);
+        });
+
+    private static AngleSharp.Dom.IElement Day(IRenderedComponent<IComponent> cut, string date) =>
+        cut.Find($"[data-part=day][data-date='{date}']");
+
+    // The bars a month day's cell holds itself, outside its "+N more" list.
+    private static AngleSharp.Dom.IElement[] Bars(AngleSharp.Dom.IElement day) =>
+        [.. day.Children.Where(child => child.GetAttribute("data-part") == "event")];
+
+    [Fact]
+    public void Render_ShouldShowTheMonthsWeeksFromTheCulturesFirstDayWithTodayMarked_WhenTheViewIsMonth()
+    {
+        var cut = RenderMonth();
+
+        var days = cut.FindAll("[data-part=day]");
+        Assert.Equal(35, days.Count);
+        Assert.Equal(["2026-03-01", "2026-04-04"], new[] { days[0].GetAttribute("data-date"),
+            days[^1].GetAttribute("data-date") });
+        Assert.Equal(["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+            cut.FindAll("[role=columnheader] .tb-visually-hidden").Select(header => header.TextContent));
+        Assert.Equal("2026-03-10", cut.Find("[role=gridcell][aria-current=date]").GetAttribute("data-date"));
+        Assert.Equal("0", Day(cut, "2026-03-10").GetAttribute("tabindex"));
+        Assert.Contains("tb-scheduler__cell--outside", Day(cut, "2026-04-01").ClassList);
+        Assert.Equal("March 2026", cut.Find("[data-part=title]").TextContent);
+        Assert.Equal("March 2026", cut.Find("[role=grid]").GetAttribute("aria-label"));
+        Assert.Equal("6", cut.Find("[role=grid]").GetAttribute("aria-rowcount"));
+        Assert.Equal("Tuesday, March 10, 2026", NameOf(Day(cut, "2026-03-10")));
+    }
+
+    [Fact]
+    public void Render_ShouldStackEachWeeksBarsInLanes_WhenTheMonthHasEventsOverSeveralDays()
+    {
+        Booking[] bookings =
+        [
+            new("Trip", At(13, 0), At(18, 0), AllDay: true), new("Standup", At(10, 9), At(10, 9, 30)),
+            new("Night watch", At(10, 22), At(11, 6)), new("Conference", At(9, 0), At(12, 0), AllDay: true),
+        ];
+
+        var cut = RenderMonth(bookings);
+
+        Assert.Equal(["--_tb-days: 3; --_tb-lane: 0"],
+            Bars(Day(cut, "2026-03-09")).Select(bar => bar.GetAttribute("style")));
+        Assert.Equal(["Night watch", "Standup"],
+            Bars(Day(cut, "2026-03-10")).Select(bar => bar.GetAttribute("data-text")));
+        Assert.Equal(["--_tb-days: 2; --_tb-lane: 1", "--_tb-days: 1; --_tb-lane: 2"],
+            Bars(Day(cut, "2026-03-10")).Select(bar => bar.GetAttribute("style")));
+        // A timed event on one day shows its start; one past midnight lies across both days and shows its text alone.
+        Assert.Equal("9:00 AM", Plain(Bars(Day(cut, "2026-03-10"))[1].QuerySelector(".tb-scheduler__event-time")!
+            .TextContent));
+        Assert.Equal("Standup, 9:00 AM to 9:30 AM", Plain(Bars(Day(cut, "2026-03-10"))[1].GetAttribute("aria-label")));
+        Assert.Null(Bars(Day(cut, "2026-03-10"))[0].QuerySelector(".tb-scheduler__event-time"));
+        Assert.Equal("Conference, all day", Bars(Day(cut, "2026-03-09"))[0].GetAttribute("aria-label"));
+        // The trip carries on into the next week, as a second bar.
+        var (saturday, sunday) = (Bars(Day(cut, "2026-03-13")).Single(), Bars(Day(cut, "2026-03-15")).Single());
+        Assert.Equal("--_tb-days: 2; --_tb-lane: 0", saturday.GetAttribute("style"));
+        Assert.Contains("tb-scheduler__event--goes-on", saturday.ClassList);
+        Assert.Equal("--_tb-days: 3; --_tb-lane: 0", sunday.GetAttribute("style"));
+        Assert.Contains("tb-scheduler__event--continues", sunday.ClassList);
+        Assert.Equal(["Conference", "Night watch", "Standup", "Trip"], cut.Tb().Scheduler().Events);
+        Assert.Empty(cut.FindAll("[data-part=more]"));
+    }
+
+    [Fact]
+    public void Render_ShouldListEveryEventOfADayBehindPlusNMore_WhenItHasMoreThanTheRowsShow()
+    {
+        Booking[] bookings =
+        [
+            new("Dawn patrol", At(12, 6), At(12, 7)), new("Alpha", At(12, 0), At(14, 0), AllDay: true),
+            new("Bravo", At(12, 0), At(14, 0), AllDay: true), new("Charlie", At(12, 0), At(14, 0), AllDay: true),
+        ];
+
+        var cut = RenderMonth(bookings, parameters => parameters.Add(scheduler => scheduler.MonthEventRows, 2));
+
+        var (thursday, friday) = (Day(cut, "2026-03-12"), Day(cut, "2026-03-13"));
+        Assert.Equal(["Alpha", "Bravo"], Bars(thursday).Select(bar => bar.GetAttribute("data-text")));
+        Assert.Equal("+2 more", thursday.QuerySelector("[data-part=more]")!.TextContent.Trim());
+        Assert.Equal("+1 more", friday.QuerySelector("[data-part=more]")!.TextContent.Trim());
+        Assert.Equal("Thursday, March 12, 2026", thursday.QuerySelector("[data-part=title]")!.TextContent);
+        Assert.Equal("Thursday, March 12, 2026, 4 events", NameOf(thursday));
+        var listed = thursday.QuerySelectorAll("[data-part=panel] [data-part=event]");
+        Assert.Equal(["Alpha", "Bravo", "Charlie", "Dawn patrol"],
+            listed.Select(item => item.GetAttribute("data-text")));
+        // Each event is read once: from its bar, or from the first list it's hidden in.
+        Assert.Equal([true, true, false, false], listed.Select(item => item.HasAttribute("data-copy")));
+        Assert.True(friday.QuerySelector("[data-part=panel] [data-text=Charlie]")!.HasAttribute("data-copy"));
+        Assert.Equal(["Alpha", "Bravo", "Charlie", "Dawn patrol"], cut.Tb().Scheduler().Events);
+    }
+
+    [Fact]
+    public async Task Driver_ShouldOpenAnEventFromPlusNMore_WhenItShowsOnlyInTheDaysList()
+    {
+        var opened = new List<Booking>();
+        Booking[] bookings = [.. Enumerable.Range(0, 4).Select(index => new Booking($"Tour {index}",
+            At(12, 9 + index), At(12, 10 + index)))];
+        var cut = RenderMonth(bookings, parameters => parameters
+            .Add(scheduler => scheduler.OnItemClick, (Booking booking) => opened.Add(booking)));
+
+        await cut.Tb().Scheduler().OpenEventAsync("Tour 3");
+
+        Assert.Equal([bookings[3]], opened);
+        Assert.Equal(SchedulerView.Month, cut.Tb().Scheduler().View);
+    }
+
+    [Fact]
+    public async Task Driver_ShouldShowTheNextMonth_WhenGoToAsyncIsGivenAShadedDayOfIt()
+    {
+        var scheduler = RenderMonth().Tb().Scheduler();
+
+        await scheduler.GoToAsync(new DateOnly(2026, 4, 1));
+
+        Assert.Equal(new DateOnly(2026, 3, 29), scheduler.Days[0]);
+        Assert.Contains(new DateOnly(2026, 4, 30), scheduler.Days);
+    }
+
+    [Fact]
+    public async Task Driver_ShouldThrow_WhenSelectAsyncIsGivenTimesInTheMonthView()
+    {
+        var scheduler = RenderMonth().Tb().Scheduler();
+
+        var thrown = await Assert.ThrowsAsync<InvalidOperationException>(() => scheduler.SelectAsync(
+            new DateTime(2026, 3, 10, 9, 0, 0), new DateTime(2026, 3, 10, 10, 0, 0)));
+
+        Assert.Contains("SelectAllDayAsync", thrown.Message);
+    }
+
+    [Fact]
+    public async Task Next_ShouldShowTheNextMonthAndReadItOut_WhenPressedInTheMonthView()
+    {
+        var cut = RenderScheduler();
+        await cut.Find("[data-part=views] [data-view=month]").ClickAsync(new());
+
+        await cut.Find("[data-part=next]").ClickAsync(new());
+
+        Assert.Equal(new DateOnly(2026, 3, 29), cut.Tb().Scheduler().Days[0]);
+        Assert.Equal("April 2026", cut.Find("[data-part=title]").TextContent);
+        Assert.Equal("Next month", cut.Find("[data-part=next]").GetAttribute("aria-label"));
+        Assert.Equal("Previous month", cut.Find("[data-part=previous]").GetAttribute("aria-label"));
+        Assert.Equal(["March 2026", "April 2026"], Announcer.Polite);
+    }
+
+    [Fact]
+    public void DataProvider_ShouldAskForTheWeeksShown_WhenTheViewIsMonth()
+    {
+        var requests = new List<SchedulerRequest>();
+
+        RenderMonth(configure: parameters => parameters.Add(scheduler => scheduler.DataProvider, (request, _) =>
+        {
+            requests.Add(request);
+            return Task.FromResult<IEnumerable<Booking>>([]);
+        }));
+
+        Assert.Equal([new SchedulerRequest(new(2026, 3, 1, 0, 0, 0, TimeSpan.FromHours(-5)),
+            new(2026, 4, 5, 0, 0, 0, TimeSpan.FromHours(-4)))], requests);
+    }
+
+    [Fact]
+    public async Task Select_ShouldRaiseOnSlotSelectWithTheWholeDay_WhenTheScriptSelectsAMonthsDay()
+    {
+        var slots = new List<SchedulerSlot>();
+        RenderMonth(configure: parameters => parameters
+            .Add(scheduler => scheduler.OnSlotSelect, (SchedulerSlot slot) => slots.Add(slot)));
+
+        await Script().OnSelect(new DateOnly(2026, 3, 20), -1, -1);
+
+        Assert.Equal([new SchedulerSlot(At(20, 0), At(21, 0), true)], slots);
+    }
+
+    [Fact]
+    public void Labels_ShouldWordTheMonthViewsButtons_WhenGiven()
+    {
+        var cut = RenderMonth([.. Enumerable.Range(0, 4).Select(index => new Booking($"Tour {index}",
+            At(12, 9 + index), At(12, 10 + index)))], parameters => parameters.Add(scheduler => scheduler.Labels,
+            new SchedulerLabels { Month = "Calendar", PreviousMonth = "Earlier", More = "{0} others" }));
+
+        Assert.Equal("Calendar", cut.Find("[data-part=views] [data-view=month]").TextContent.Trim());
+        Assert.Equal("Earlier", cut.Find("[data-part=previous]").GetAttribute("aria-label"));
+        Assert.Equal("1 others", cut.Find("[data-part=more]").TextContent.Trim());
+    }
+
+    [Fact]
+    public void Render_ShouldThrow_WhenMonthEventRowsIsUnderOne()
+    {
+        var thrown = Assert.Throws<ArgumentException>(() => RenderMonth(configure: parameters => parameters
+            .Add(scheduler => scheduler.MonthEventRows, 0)));
+
+        Assert.Contains("MonthEventRows", thrown.Message);
+    }
 }

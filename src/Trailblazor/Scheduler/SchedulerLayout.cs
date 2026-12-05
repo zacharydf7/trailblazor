@@ -15,7 +15,7 @@ internal static class SchedulerLayout
         {
             if (allDay?.Invoke(item) == true)
             {
-                if (Covered(start(item), end(item), days) is { } covered)
+                if (Covered(start(item).DateTime, end(item).DateTime, days) is { } covered)
                 {
                     bars.Add((item, covered.First, covered.Last));
                 }
@@ -50,13 +50,64 @@ internal static class SchedulerLayout
         return new(timed, spans, spans.Count == 0 ? 0 : spans.Max(span => span.Lane) + 1);
     }
 
-    // The first and last shown day an all-day event covers. An end at midnight after its start ends the day before,
-    // as an iCalendar date's exclusive end does.
-    private static (int First, int Last)? Covered(DateTimeOffset start, DateTimeOffset end,
-        IReadOnlyList<DateOnly> days)
+    // Where a month's events go: each one lies across the days it covers in each week, as a bar in the first lane free
+    // all that way. Bars that start on a day take lanes longest first, then all-day events, then the others by start;
+    // a day's "+N more" list goes all-day events first, then by start. A bar in a lane past the rows a day shows is
+    // hidden, and the days it covers list it behind "+N more".
+    public static MonthPlacement<TEvent> PlaceMonth<TEvent>(IEnumerable<TEvent> items, IReadOnlyList<DateOnly> days,
+        TimeZoneInfo zone, int rows, Func<TEvent, DateTimeOffset> start, Func<TEvent, DateTimeOffset> end,
+        Func<TEvent, bool>? allDay)
     {
-        var first = DateOnly.FromDateTime(start.DateTime);
-        var last = DateOnly.FromDateTime(end.DateTime);
+        var spans = new List<(TEvent Item, int First, int Last)>();
+        foreach (var item in items.OrderBy(item => allDay?.Invoke(item) == true ? 0 : 1).ThenBy(start))
+        {
+            var (from, to) = allDay?.Invoke(item) == true ? (start(item).DateTime, end(item).DateTime)
+                : (TimeZoneInfo.ConvertTime(start(item), zone).DateTime,
+                    TimeZoneInfo.ConvertTime(end(item), zone).DateTime);
+            if (Covered(from, to, days) is { } covered)
+            {
+                spans.Add((item, covered.First, covered.Last));
+            }
+        }
+
+        var bars = new List<MonthEvent<TEvent>>();
+        var listed = days.Select(_ => new List<(int Order, MonthEntry<TEvent> Entry)>()).ToList();
+        for (var weekStart = 0; weekStart < days.Count; weekStart += 7)
+        {
+            var weekEnd = weekStart + 6;
+            var pieces = spans.Select((span, order) => (Span: span, Order: order))
+                .Where(each => each.Span.First <= weekEnd && each.Span.Last >= weekStart)
+                .Select(each => (each.Order, each.Span.Item, First: Math.Max(each.Span.First, weekStart),
+                    Last: Math.Min(each.Span.Last, weekEnd), Continues: each.Span.First < weekStart,
+                    GoesOn: each.Span.Last > weekEnd));
+            foreach (var laned in LaneLayout.Assign(pieces, piece => piece.First, piece => piece.Last + 1))
+            {
+                var piece = laned.Item;
+                var shown = laned.Lane < rows;
+                if (shown)
+                {
+                    bars.Add(new(piece.Item, piece.First, piece.Last - piece.First + 1, laned.Lane, piece.Continues,
+                        piece.GoesOn));
+                }
+
+                for (var day = piece.First; day <= piece.Last; day++)
+                {
+                    listed[day].Add((piece.Order,
+                        new(piece.Item, !shown, !shown && !piece.Continues && day == piece.First)));
+                }
+            }
+        }
+
+        return new(bars, [.. listed.Select(day => (IReadOnlyList<MonthEntry<TEvent>>)
+            [.. day.OrderBy(each => each.Order).Select(each => each.Entry)])]);
+    }
+
+    // The first and last shown day of an event from its start and end as dates and times. An end at midnight after
+    // its start ends the day before, as an iCalendar date's exclusive end does.
+    private static (int First, int Last)? Covered(DateTime start, DateTime end, IReadOnlyList<DateOnly> days)
+    {
+        var first = DateOnly.FromDateTime(start);
+        var last = DateOnly.FromDateTime(end);
         if (end.TimeOfDay == TimeSpan.Zero && last > first)
         {
             last = last.AddDays(-1);
@@ -88,3 +139,15 @@ internal sealed record TimedEvent<TEvent>(TEvent Item, int Day, int Slot, double
 
 // An all-day event lying across Days columns from the shown day First, in its lane of the all-day row.
 internal sealed record AllDayEvent<TEvent>(TEvent Item, int First, int Days, int Lane);
+
+// The bars a month shows, and each shown day's events in order, for its "+N more" list.
+internal sealed record MonthPlacement<TEvent>(IReadOnlyList<MonthEvent<TEvent>> Bars,
+    IReadOnlyList<IReadOnlyList<MonthEntry<TEvent>>> Days);
+
+// An event's bar in one week of a month, across Days days from the shown day First, in its lane. Continues and GoesOn
+// say it began in an earlier week or ends in a later one.
+internal sealed record MonthEvent<TEvent>(TEvent Item, int First, int Days, int Lane, bool Continues, bool GoesOn);
+
+// An event on one day of a month. Hidden says its bar is past the rows a day shows; Starts marks the one entry that
+// stands for a hidden event, on the first day of its bar.
+internal sealed record MonthEntry<TEvent>(TEvent Item, bool Hidden, bool Starts);

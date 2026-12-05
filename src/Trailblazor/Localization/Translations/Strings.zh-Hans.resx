@@ -2516,6 +2516,12 @@
   <data name="Scheduler.NextWeek" xml:space="preserve">
     <value>下一周</value>
   </data>
+  <data name="Scheduler.PreviousMonth" xml:space="preserve">
+    <value>上个月</value>
+  </data>
+  <data name="Scheduler.NextMonth" xml:space="preserve">
+    <value>下个月</value>
+  </data>
   <data name="Scheduler.Day" xml:space="preserve">
     <value>日</value>
   </data>
@@ -2524,6 +2530,9 @@
   </data>
   <data name="Scheduler.WorkWeek" xml:space="preserve">
     <value>工作周</value>
+  </data>
+  <data name="Scheduler.Month" xml:space="preserve">
+    <value>月</value>
   </data>
   <data name="Scheduler.Views" xml:space="preserve">
     <value>视图</value>
@@ -2542,6 +2551,9 @@
   </data>
   <data name="Scheduler.EventsOne" xml:space="preserve">
     <value>1 个日程</value>
+  </data>
+  <data name="Scheduler.More" xml:space="preserve">
+    <value>还有 {0} 项</value>
   </data>
   <data name="Scheduler.Range" xml:space="preserve">
     <value>{0}至{1}</value>

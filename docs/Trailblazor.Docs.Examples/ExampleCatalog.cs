@@ -9563,8 +9563,8 @@ public static class ExampleCatalog
             ],
         },
         new("scheduler", "Scheduler", ExampleCategory.Content,
-            "Shows bookings, shifts or other events at their times over a day, a week or a work week, in the "
-                + "user's time zone, and lets people pick a time for a new one.")
+            "Shows bookings, shifts or other events at their times over a day, a week, a work week or a month, in "
+                + "the user's time zone, and lets people pick a time for a new one.")
         {
             FullWidth = true,
             WhenToUse =
@@ -9597,11 +9597,24 @@ public static class ExampleCatalog
                     + "event a user opens. The text under this one says which.\n"
                     + "- A line marks the time now on today's column, and the grid opens scrolled to the working "
                     + "day.", typeof(SchedulerExample)),
-                new("views", "Views and dates", "`View` is `Day`, `Week`, the default, or `WorkWeek`, Monday to "
-                    + "Friday. `Views` sets which the toolbar offers, here the day and the week; with one, the "
-                    + "toolbar shows no view buttons. `@bind-View` and `@bind-Date` keep the view and the date "
-                    + "shown, so an app can keep them in the address or the user's settings. `FirstDayOfWeek` sets "
-                    + "the week's first day, here Monday, in place of the culture's.", typeof(SchedulerViewsExample)),
+                new("views", "Views and dates", "`View` is `Day`, `Week` (the default), `WorkWeek` (Monday to "
+                    + "Friday) or `Month`. `Views` sets which the toolbar offers, all four unless set, here the day "
+                    + "and the week; with one, the toolbar shows no view buttons. `@bind-View` and `@bind-Date` keep "
+                    + "the view and the date shown, so an app can keep them in the address or the user's settings. "
+                    + "`FirstDayOfWeek` sets the week's first day, here Monday, in place of the culture's.",
+                    typeof(SchedulerViewsExample)),
+                new("month", "Month", "The month view shows the weeks that hold the month, from the first day of "
+                    + "the week (the culture's, or `FirstDayOfWeek`), with the days of the months either side "
+                    + "shaded. Each day lists its events in its cell: bars over more days first, then all-day "
+                    + "events, then the others by their start, which shows before their text.\n\n"
+                    + "- An event over several days, such as Trail crew week, is a bar across them, and one that "
+                    + "carries on into the next week, such as the Wildflower festival, shows again there with square "
+                    + "corners.\n"
+                    + "- `MonthEventRows`, 3 unless set, here 2, is how many rows of events a day shows. A day with "
+                    + "more, such as June 16, ends with a \"+3 more\" button whose popover lists all of the day's "
+                    + "events.\n"
+                    + "- Selecting a day, by a click or the keys, raises `OnSlotSelect` with the whole day as an "
+                    + "all-day slot.", typeof(SchedulerMonthExample)),
                 new("time-zones", "Time zones", "Each event is stored as a moment, here in UTC, and the scheduler "
                     + "shows it at that moment's time in its `TimeZone`. Without one, it uses the first of these "
                     + "that is set:\n\n"
@@ -9618,7 +9631,8 @@ public static class ExampleCatalog
                     + "period starts and ends in the scheduler's zone, and a `CancellationToken` that's canceled "
                     + "when the user moves on before it returns. It runs again for each new period or view, and "
                     + "`RefreshAsync` runs it again after the events change, as Load again does here. While it "
-                    + "loads, the grid has `aria-busy`.", typeof(SchedulerProviderExample)),
+                    + "loads, the grid has `aria-busy`. In the month view, the request runs from the first to the "
+                    + "last day of the weeks shown, the shaded days included.", typeof(SchedulerProviderExample)),
                 new("adding", "Adding and changing events", "The scheduler shows events and doesn't edit them, so "
                     + "an app opens its own form: here selecting a time asks who books the shelter, and opening a "
                     + "booking offers to cancel it. The new booking takes the `SchedulerSlot`'s `Start`, `End` and "
@@ -9656,10 +9670,32 @@ public static class ExampleCatalog
                 new(["Enter"], "Moves to the first event that starts in the slot. In a slot with no "
                     + "events, or with slots Shift chose, selects as Space does.") { When = "On a slot" },
                 new(["Escape"], "Clears the selection.") { When = "On a slot" },
-                new(["Up", "Down"], "Moves to the event before or after that starts in the same slot.")
-                    { When = "On an event" },
-                new(["Enter", "Space"], "Opens the event, raising `OnItemClick`.") { When = "On an event" },
-                new(["Escape"], "Goes back to the event's slot.") { When = "On an event" },
+                new(["Left", "Right"], "Moves to the day before or after.") { When = "On a day in the month view" },
+                new(["Up", "Down"], "Moves to the same weekday a week before or after.")
+                    { When = "On a day in the month view" },
+                new(["Home", "End"], "Moves to the first or last day of the week.")
+                    { When = "On a day in the month view" },
+                new(["Page Up", "Page Down"], "Shows the month before or after, on the same day of the month.")
+                    { When = "On a day in the month view" },
+                new(["Shift+Page Up", "Shift+Page Down"], "Shows the same month a year before or after.")
+                    { When = "On a day in the month view" },
+                new(["Space"], "Selects the day, raising `OnSlotSelect` with an all-day slot.")
+                    { When = "On a day in the month view" },
+                new(["Escape"], "Clears the selection.") { When = "On a day in the month view" },
+                new(["Enter"], "Moves to the day's first event, or its \"+N more\" button. On a day with neither, "
+                    + "selects as Space does.") { When = "On a day in the month view" },
+                new(["Up", "Down"], "Moves to the event before or after that starts in the same slot, or in the "
+                    + "same day in the month view, where \"+N more\" comes last.") { When = "On an event" },
+                new(["Enter", "Space"], "Opens the event, raising `OnItemClick`; from a \"+N more\" list, also "
+                    + "closes the list.") { When = "On an event" },
+                new(["Escape"], "Goes back to the event's slot or day.") { When = "On an event" },
+                new(["Enter", "Space"], "Opens the popover that lists the day's events, and moves focus into it.")
+                    { When = "On \"+N more\"" },
+                new(["Up"], "Moves to the day's last event.") { When = "On \"+N more\"" },
+                new(["Escape"], "Goes back to the day.") { When = "On \"+N more\"" },
+                new(["Up", "Down"], "Moves to the event before or after in the list.")
+                    { When = "In the \"+N more\" list" },
+                new(["Escape"], "Closes the list and goes back to \"+N more\".") { When = "In the \"+N more\" list" },
             ],
             Labeling =
             [
@@ -9676,6 +9712,10 @@ public static class ExampleCatalog
                     + "\"Tuesday, June 16, 2026, 9:00 AM to 9:30 AM\", \"no such time\" in an hour the clocks skip, "
                     + "and how many events start in it, such as \"2 events\", then those events. A day's all-day "
                     + "cell starts with its date and \"All day\". Selected cells have `aria-selected`.",
+                "In the month view the grid is named by the month, such as \"June 2026\", and its column headers "
+                    + "by the weekdays' full names. Each day is a `gridcell` named by its date and how many events "
+                    + "it has, such as \"Tuesday, June 16, 2026, 5 events\", then its events and its \"+3 more\" "
+                    + "button, whose popover is named by the date. Today's cell has `aria-current=\"date\"`.",
                 "Each event is a `button` named by its `ItemText` and times, such as \"Bridge inspection, 1:00 PM to "
                     + "4:00 PM\", with the dates too when it runs past midnight, or by its text and \"all day\". With "
                     + "`ItemTemplate`, it's named by what the template shows, followed by hidden text with its times, "
@@ -9686,21 +9726,24 @@ public static class ExampleCatalog
             Announcements =
             [
                 "Moving to another period or view reads out the dates now shown, such as \"Sunday, June 21, 2026 to "
-                    + "Saturday, June 27, 2026\".",
+                    + "Saturday, June 27, 2026\", or the month, such as \"July 2026\".",
                 "A selection is read out by the cells as they're selected; what follows, such as a dialog, is the "
                     + "app's to announce.",
             ],
             Accessibility =
             [
-                "The grid is one tab stop: the first slot of the working day on the date shown, then the last cell "
-                    + "that had focus. The arrow keys reach every slot and event.",
+                "The grid is one tab stop: the first slot of the working day on the date shown, or in the month "
+                    + "view the date itself, then the last cell that had focus. The arrow keys reach every slot and "
+                    + "event, and in the month view Enter on a day reaches its \"+N more\" list too.",
                 "A click selects one slot, so a drag is never needed: Shift with Up or Down widens a selection from "
                     + "the keyboard, and the app's form can change the times (WCAG 2.5.7).",
                 "An event is a button inside the cell where it starts, so a screen reader hears it with that cell, "
-                    + "and its name always holds its times, however short its box.",
+                    + "and its name always holds its times, however short its box. In the month view, an event over "
+                    + "several weeks has a button in each week, and a day's \"+N more\" list repeats its events.",
                 "An hour the clocks skip is striped, or outlined with dashes in forced colors, as well as named. In "
-                    + "forced colors, events have a border in the system's text color, and the selection's outline "
-                    + "and the line for now use the highlight color.",
+                    + "forced colors, events have a border in the system's text color, the selection's outline "
+                    + "and the line for now use the highlight color, and the dates of the month view's shaded days "
+                    + "use the gray text color.",
             ],
             AppDuties =
             [
@@ -9721,9 +9764,11 @@ public static class ExampleCatalog
                 new("An all-day event's end is the midnight after its last day, as calendars store it: an event on "
                     + "June 19 and 20 ends at the start of June 21."),
                 new("An event that runs past midnight shows in each day it covers, with square corners where it "
-                    + "carries on."),
+                    + "carries on. In the month view it's a bar across those days, showing its text without its "
+                    + "start."),
                 new("`SlotDuration` that doesn't divide a day, or is under 5 minutes, throws an `ArgumentException`, "
-                    + "and so does a `WorkDayEnd` that doesn't come after `WorkDayStart`.") { Pitfall = true },
+                    + "and so do a `WorkDayEnd` that doesn't come after `WorkDayStart` and a `MonthEventRows` under "
+                    + "1.") { Pitfall = true },
                 new("An event shorter than a slot puts its time beside its text, on one line, and text too long for "
                     + "its box is cut off with an ellipsis, though its name still holds all of it. Events that "
                     + "overlap share the day's width, so many at once get narrow lanes."),
@@ -9738,8 +9783,8 @@ public static class ExampleCatalog
             [
                 "The toolbar and the grid render with the events of the period shown, and a `DataProvider` loads "
                     + "them as the page prerenders. The buttons, the keys, selecting a time, opening an event and "
-                    + "the scroll to the working day start working once the page is interactive. It posts nothing "
-                    + "in a static form.",
+                    + "the scroll to the working day start working once the page is interactive; in the month "
+                    + "view, a \"+N more\" button opens its list before then. It posts nothing in a static form.",
             ],
             Ready = new("[data-part=grid]", "the grid"),
             Target = new("group", "Ranger station bookings"),
@@ -9750,13 +9795,22 @@ public static class ExampleCatalog
                 new("today", "The button that shows the period with today."),
                 new("previous", "The button that shows the period before."),
                 new("next", "The button that shows the period after."),
-                new("title", "The month, or months, of the period shown, or in the day view its date."),
-                new("views", "The group of view buttons, each with `data-view` of `day`, `week` or `work-week`."),
-                new("scroll", "The box the grid scrolls in, as high as `--tb-scheduler-height`."),
-                new("grid", "The grid of times, with `data-ready` once its script has attached."),
+                new("title", "In the toolbar, the month, or months, of the period shown, or in the day view its "
+                    + "date."),
+                new("views", "The group of view buttons, each with `data-view` of `day`, `week`, `work-week` or "
+                    + "`month`."),
+                new("scroll", "The box the grid scrolls in, as high as `--tb-scheduler-height`; in the month view "
+                    + "as tall as its weeks."),
+                new("grid", "The grid of times, or in the month view of days, with `data-month`, and with "
+                    + "`data-ready` once its script has attached."),
                 new("zone", "The corner header that names the time zone."),
                 new("all-day", "A day's cell in the row of all-day events, with `data-date`."),
                 new("slot", "One slot of one day, with `data-date` and `data-slot`, its row from 0."),
+                new("day", "A day's cell in the month view, with `data-date`."),
+                new("more", "The \"+N more\" button in a month day's cell. Its popover's `panel`, with the date as "
+                    + "its `title`, lists the day's events as `event` buttons, marked "
+                    + "`data-copy` except a hidden event's entry on its first day, so each event has one button "
+                    + "without it."),
                 new("event", "An event's button, with `data-text` for its `ItemText`."),
                 new("now", "The line for the time now, in today's slot that holds it."),
             ],
@@ -9775,14 +9829,19 @@ public static class ExampleCatalog
                 "`page.Tb().Scheduler(\"Ranger station bookings\")` in Playwright, or `cut.Tb().Scheduler(...)` in "
                     + "bUnit, finds the scheduler by its `AriaLabel`.",
                 "`ViewAsync()`, `DaysAsync()` and `EventsAsync()`, or `View`, `Days` and `Events` in bUnit, read the "
-                    + "view, the dates and the events' texts shown.",
+                    + "view, the dates and the events' texts shown. In the month view, the events include those "
+                    + "behind \"+N more\", once each.",
                 "`GoToAsync(date)` presses Previous or Next until the date shows, and `ShowViewAsync(view)` presses a "
                     + "view's button.",
+                "In the month view, `GoToAsync(date)` shows the month that holds the date even when it's one of "
+                    + "the shaded days at the edge of the month shown, and `SelectAsync` throws, since a month selects "
+                    + "whole days through `SelectAllDayAsync`.",
                 "`SelectAsync(start, end)` selects a time, given as wall times in the scheduler's zone on slot "
                     + "boundaries, and `SelectAllDayAsync(date)` a whole day; both raise `OnSlotSelect`. In "
                     + "Playwright they use the keys, in bUnit the grid's script.",
-                "`OpenEventAsync(text)` clicks the first event with that text, raising `OnItemClick`. In Playwright, "
-                    + "every action waits until the app has handled it.",
+                "`OpenEventAsync(text)` clicks the first event with that text, raising `OnItemClick`; in the month "
+                    + "view, one that shows only behind \"+N more\" is clicked in that list. In Playwright, every "
+                    + "action waits until the app has handled it.",
                 "Register a `FakeTimeProvider` in bUnit to fix today and the line for now.",
                 "In Playwright, today and the line for now follow the app's `TimeProvider`, the server's clock on "
                     + "Blazor Server, so `page.Clock` doesn't move them: set `Date`, or register a fixed "
