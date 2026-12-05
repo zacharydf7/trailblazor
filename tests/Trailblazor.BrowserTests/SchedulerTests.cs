@@ -1,3 +1,4 @@
+using System.Globalization;
 using Trailblazor.Testing.Playwright;
 
 namespace Trailblazor.BrowserTests;
@@ -193,6 +194,10 @@ public class SchedulerTests(BrowserFixture fixture) : BrowserTest(fixture)
     // The month example shows June 2026, from Sunday, May 31, to Saturday, July 4.
     private static ILocator Day(IPage page, string date) => page.Locator($"[data-part=day][data-date='{date}']");
 
+    // The month as the scheduler names it in the host's culture, which on CI is the invariant culture.
+    private static string Month(int year, int month) => new DateOnly(year, month, 1)
+        .ToString(CultureInfo.CurrentCulture.DateTimeFormat.YearMonthPattern, CultureInfo.CurrentCulture);
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task MonthKeys_ShouldMoveByDayWeekAndMonth_WhenArrowsHomeEndAndPageKeysArePressed(string browser)
     {
@@ -213,19 +218,19 @@ public class SchedulerTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(Day(page, "2026-06-20")).ToBeFocusedAsync();
 
         await page.Keyboard.PressAsync("PageDown");
-        await Expect(grid).ToHaveAttributeAsync("aria-label", "July 2026");
+        await Expect(grid).ToHaveAttributeAsync("aria-label", Month(2026, 7));
         await Expect(Day(page, "2026-07-20")).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("Shift+PageUp");
-        await Expect(grid).ToHaveAttributeAsync("aria-label", "July 2025");
+        await Expect(grid).ToHaveAttributeAsync("aria-label", Month(2025, 7));
         await Expect(Day(page, "2025-07-20")).ToBeFocusedAsync();
         // July 2 already shows in June's last week, and Page Down still shows July.
         await page.Keyboard.PressAsync("Shift+PageDown");
-        await Expect(grid).ToHaveAttributeAsync("aria-label", "July 2026");
+        await Expect(grid).ToHaveAttributeAsync("aria-label", Month(2026, 7));
         await page.Keyboard.PressAsync("PageUp");
-        await Expect(grid).ToHaveAttributeAsync("aria-label", "June 2026");
+        await Expect(grid).ToHaveAttributeAsync("aria-label", Month(2026, 6));
         await Day(page, "2026-06-02").FocusAsync();
         await page.Keyboard.PressAsync("PageDown");
-        await Expect(grid).ToHaveAttributeAsync("aria-label", "July 2026");
+        await Expect(grid).ToHaveAttributeAsync("aria-label", Month(2026, 7));
         await Expect(Day(page, "2026-07-02")).ToBeFocusedAsync();
         await Expect(page.Locator("[role=gridcell][tabindex='0']")).ToHaveCountAsync(1);
     }
