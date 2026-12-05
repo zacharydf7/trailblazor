@@ -4415,7 +4415,11 @@ public static class ExampleCatalog
                     + "`FocusableWhenDisabled` keeps a disabled button a tab stop without a reason, as Sold out is "
                     + "here.", typeof(ButtonDisabledExample)),
                 new("links", "Links", "`Href` renders a link drawn as a button, so it can open in a new tab. A "
-                    + "disabled one has no `href`, so it can't be followed.", typeof(ButtonLinkExample)),
+                    + "disabled one has no `href`, so it can't be followed. `ForceLoad` loads the address as a whole "
+                    + "new page, as it does on a [link](components/link#force-load); here it reloads this page. Use it "
+                    + "for a page outside the app or one that must start afresh, such as signing out. A busy button "
+                    + "doesn't load it.",
+                    typeof(ButtonLinkExample)),
                 new("toggle", "Toggle", "`@bind-Pressed` makes the button a toggle that stays pressed. Keep its text "
                     + "the same when it is pressed, so the state isn't announced twice. If the text has to change, use "
                     + "a plain button instead of a toggle.", typeof(ButtonToggleExample)),

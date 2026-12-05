@@ -181,6 +181,38 @@ public class TbButtonTests : BunitContext
         Assert.Equal("guides", cut.Find("a").GetAttribute("href"));
     }
 
+    [Theory]
+    [InlineData(true, "", "false")]
+    [InlineData(false, null, null)]
+    public void Render_ShouldMarkTheLinkForAWholePageLoadOnlyWithForceLoad_WhenGivenForceLoad(bool forceLoad,
+        string? mark, string? enhance)
+    {
+        var cut = Render<TbButton>(parameters => parameters.Add(button => button.Href, "account/sign-out")
+            .Add(button => button.ForceLoad, forceLoad).AddChildContent("Sign out"));
+
+        var link = cut.Find("a");
+        Assert.Equal((mark, enhance), (link.GetAttribute("data-tb-force-load"), link.GetAttribute("data-enhance-nav")));
+    }
+
+    [Fact]
+    public void Render_ShouldDropTheWholePageLoadMark_WhenAForceLoadLinkIsBusy()
+    {
+        var cut = Render<TbButton>(parameters => parameters.Add(button => button.Href, "account/sign-out")
+            .Add(button => button.ForceLoad, true).Add(button => button.Loading, true));
+
+        var link = cut.Find("a");
+        Assert.Equal((null, "false"), (link.GetAttribute("data-tb-force-load"), link.GetAttribute("data-enhance-nav")));
+    }
+
+    [Fact]
+    public void Render_ShouldKeepTheConsumersEnhanceNav_WhenForceLoadIsOff()
+    {
+        var cut = Render<TbButton>(parameters => parameters.Add(button => button.Href, "legacy/report")
+            .AddUnmatched("data-enhance-nav", "false"));
+
+        Assert.Equal("false", cut.Find("a").GetAttribute("data-enhance-nav"));
+    }
+
     [Fact]
     public void Render_ShouldRenderALink_WhenGivenAnHref()
     {

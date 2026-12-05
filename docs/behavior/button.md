@@ -36,6 +36,7 @@ Familiar apps: the buttons in any native dialog, Gmail's and GitHub's action but
 - [x] Pressing, then moving off before release, cancels the click. `TbButtonBase.razor`
 - [x] A button with an `Href` navigates on click. `ButtonTests.Button_ShouldNavigateAndShowItsHover_WhenItIsALink`
 - [x] Ctrl+click and middle-click open a button with an `Href` in a new tab. `TbButtonBase.razor`
+- [x] With `ForceLoad`, a button with an `Href` loads a whole new page, as a link does, and a busy one loads nothing. `LinkTests.Button_ShouldLoadAWholeNewPage_WhenItHasAnHrefAndForceLoad`, `TbButtonTests.Render_ShouldMarkTheLinkForAWholePageLoadOnlyWithForceLoad_WhenGivenForceLoad`, `TbButtonTests.Render_ShouldDropTheWholePageLoadMark_WhenAForceLoadLinkIsBusy`
 - [x] A disabled link has no address to follow. `TbButtonTests.Render_ShouldDropTheAddressButKeepTheLinkRole_WhenALinkIsDisabled`
 - [x] A loading link ignores clicks. `TbButtonTests.Click_ShouldIgnoreTheClick_WhenALinkIsLoading`
 - [x] A submit button ignores clicks and shows a spinner while the `TbForm` it submits handles a submit: the one its `form` attribute names, or else the one around it. `TbFormOtherFormButtonTests.Button_ShouldShowBusy_WhenTheFormItsFormAttributeNamesSubmits`, `TbFormSubmittingTests.Click_ShouldBeIgnored_WhenTheFormIsHandlingASubmit`, `TbFormSubmittingTests.Submit_ShouldShowTheSubmitButtonsBusy_WhenTheHandlerIsRunning`

@@ -73,6 +73,14 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
     [Parameter]
     public string? Href { get; set; }
 
+    /// <summary>When <see cref="Href"/> is set, loads the address as a whole new page rather than letting Blazor swap in
+    /// its content, as <see cref="TbLink.ForceLoad"/> does. Use it for a page outside the app or one that must start
+    /// afresh, such as signing in or out. The new page starts loading as the button is clicked, so on an interactive
+    /// page its <see cref="OnClick"/> and its use under <see cref="TelemetryName"/> may not finish before the old page
+    /// goes away. A busy button doesn't load the page.</summary>
+    [Parameter]
+    public bool ForceLoad { get; set; }
+
     /// <summary>Whether a toggle button is on. Bind it with <c>@bind-Pressed</c> to make the button a toggle, which
     /// screen readers announce as pressed or not. A button with an <see cref="Href"/> can't be a toggle.</summary>
     [Parameter]

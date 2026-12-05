@@ -54,6 +54,8 @@
                    aria-describedby="@DescribedBy"
                    data-clicks="@Clicks" data-static="@StaticMark" data-disabled="@(Off ? "" : null)"
                    data-tb-telemetry="@TimedName"
+                   data-tb-force-load="@(ForceLoad && !Ignores ? "" : null)"
+                   data-enhance-nav="@(ForceLoad ? "false" : Theirs("data-enhance-nav"))"
                    class="@RootClass(extraClass)" style="@Style" @onclick="OnClickAsync"
                    @onclick:preventDefault="Ignores">
                     @content

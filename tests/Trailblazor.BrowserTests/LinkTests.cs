@@ -41,6 +41,18 @@ public class LinkTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Button_ShouldLoadAWholeNewPage_WhenItHasAnHrefAndForceLoad(string browser)
+    {
+        var page = await OpenAsync(browser, "/link");
+        await page.EvaluateAsync("() => window.tbMark = true");
+
+        await page.GetByRole(AriaRole.Link, new() { Name = "Reload into dialogs from a button" }).ClickAsync();
+
+        await Expect(page).ToHaveURLAsync(new Regex("/dialogs$"));
+        Assert.False(await page.EvaluateAsync<bool>("() => window.tbMark === true"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Link_ShouldLoadAWholeNewPage_WhenClickedOnAStaticPageBeforeTrailblazorsScriptLoads(string browser)
     {
         var page = await OpenStaticAsync(browser, "/static-link");
