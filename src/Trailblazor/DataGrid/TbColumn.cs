@@ -198,9 +198,12 @@ public sealed partial class TbColumn<TItem> : ComponentBase, IDisposable
     /// <summary>The narrowest the column gets, as CSS, such as <c>"8rem"</c>: the least the user can resize it to, and
     /// the least a grid with little room squeezes it to before it scrolls sideways. Defaults to 8rem for a column the
     /// user can resize (room for its header's buttons and the start of its title) and for a column whose
-    /// <see cref="Field"/> is text and that has no <see cref="Width"/> (room for a few words on a line). Other
-    /// columns have no minimum, and with <see cref="TbDataGrid{TItem}.VirtualizeColumns"/> only a column the user
-    /// can resize has one.</summary>
+    /// <see cref="Field"/> is text and that has no <see cref="Width"/> (room for a few words on a line). A date, time
+    /// or date-and-time column whose editor opens in its cell and that has no <see cref="Width"/> instead keeps room
+    /// for its button and for its editor's longest text in the current culture, or in a date column's own
+    /// <see cref="Format"/>, so an open editor neither cuts off its value nor widens the column. Other columns have
+    /// no minimum, and with <see cref="TbDataGrid{TItem}.VirtualizeColumns"/> only a column the user can resize has
+    /// one.</summary>
     [Parameter]
     public string? MinWidth { get; set; }
 

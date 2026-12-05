@@ -42,6 +42,16 @@ internal static partial class CalendarDates
         return starting;
     }
 
+    // The most characters a date takes in a format, so a box can make room for its text in a wide font. Days 22 to 28
+    // of each month give two-digit days and every month and weekday name, and 2026 a two-digit short year.
+    public static int LongestDate(string format, CultureInfo culture) =>
+        (from month in Enumerable.Range(1, 12) from day in Enumerable.Range(22, 7)
+            select new DateOnly(2026, month, day).ToString(format, culture).Length).Max();
+
+    public static int LongestTime(string format, CultureInfo culture) =>
+        Math.Max(new TimeOnly(10, 10, 10).ToString(format, culture).Length,
+            new TimeOnly(22, 10, 10).ToString(format, culture).Length);
+
     public static void ThrowUnlessDate<TDate>(string component) where TDate : struct
     {
         if (typeof(TDate) != typeof(DateOnly) && typeof(TDate) != typeof(DateTime))

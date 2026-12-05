@@ -184,6 +184,53 @@ public class GridCellsTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal([["Eagle Ridge", "14"]], await grid.SelectedCellsAsync());
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task CellEditor_ShouldShowItsWholeTextAndButton_WhenADateOrTimeColumnHasNoWidth(string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-editor-width");
+        var cells = page.GetByRole(AriaRole.Grid, new() { Name = "Hikes" }).Locator("tbody tr[data-part=row] > td");
+        await Expect(page.Locator("[data-part=grid]")).ToHaveAttributeAsync("data-ready", "");
+
+        for (var index = 0; index < 4; index++)
+        {
+            var cell = cells.Nth(index);
+            var width = (await cell.BoundingBoxAsync())!.Width;
+            await cell.DblClickAsync();
+            await Expect(cell.Locator(".tb-data-grid__editor input").First).ToBeFocusedAsync();
+
+            Assert.Empty(await cell.EvaluateAsync<string[]>(CutOffScript));
+            Assert.InRange((await cell.BoundingBoxAsync())!.Width - width, -0.5, 0.5);
+            await page.Keyboard.PressAsync("Escape");
+            await Expect(cell.Locator(".tb-data-grid__editor")).ToHaveCountAsync(0);
+        }
+    }
+
+    // What an open editor cuts off: a box's text wider than its room, or its button past the cell's edge.
+    private const string CutOffScript = """
+        cell => {
+            const cut = [];
+            const edge = cell.getBoundingClientRect().right;
+            for (const box of cell.querySelectorAll('.tb-data-grid__editor input')) {
+                const style = getComputedStyle(box);
+                const text = document.createElement('span');
+                text.style.font = style.font;
+                text.style.whiteSpace = 'pre';
+                text.textContent = box.value;
+                document.body.append(text);
+                const width = text.getBoundingClientRect().width;
+                text.remove();
+                if (width > box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)) {
+                    cut.push(`text "${box.value}"`);
+                }
+            }
+            const button = cell.querySelector('.tb-data-grid__editor :is([data-part=toggle], [aria-haspopup])');
+            if (button.getBoundingClientRect().right > edge) {
+                cut.push(`button ${button.getAttribute('aria-label')}`);
+            }
+            return cut;
+        }
+        """;
+
     // The selected range, once the server has marked it.
     private static async Task<IReadOnlyList<IReadOnlyList<string>>> RangeAsync(IPage page, TbGridLocator grid)
     {

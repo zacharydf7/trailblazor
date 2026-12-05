@@ -196,13 +196,9 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
 
     private string? DateText => _dateText ?? ChosenDate?.ToString(DateFormat, DateCulture);
 
-    // The most characters a date or a time takes in the field's formats, so each box can make room for its text in a
-    // wide font. Days 22 to 28 of each month give two-digit days and every month and weekday name, and 2026 a two-digit
-    // short year.
-    private int DateChars => (from month in Enumerable.Range(1, 12) from day in Enumerable.Range(22, 7)
-        select new DateOnly(2026, month, day).ToString(DateFormat, DateCulture).Length).Max();
+    private int DateChars => CalendarDates.LongestDate(DateFormat, DateCulture);
 
-    private int TimeChars => Math.Max(TimeOfDay(new(10, 10, 10)).Length, TimeOfDay(new(22, 10, 10)).Length);
+    private int TimeChars => CalendarDates.LongestTime(ShowsSeconds ? "T" : "t", DateCulture);
 
     private string? TimeText => _timeText ?? (ChosenTime is { } time ? TimeOfDay(time) : null);
 

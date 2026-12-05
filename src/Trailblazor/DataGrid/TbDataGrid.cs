@@ -1669,9 +1669,34 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     // Text wraps, so a column of text keeps room for a few words unless it has a Width, and a narrow grid scrolls
     // sideways first. Columns drawn only while in view keep the pixel widths the grid works their places out from.
     private string? MinWidthOf(TbColumn<TItem> column) =>
-        CanResize(column) ? column.MinWidth ?? "8rem"
+        CanResize(column) ? column.MinWidth ?? EditorWidth(column) ?? "8rem"
         : VirtualizeColumns ? null
-        : column.MinWidth ?? (column.HoldsText && column.Width is null ? "8rem" : null);
+        : column.MinWidth ?? (column.HoldsText && column.Width is null ? "8rem" : EditorWidth(column));
+
+    // A date or time editor in a cell can't widen its column as it opens, so a column with no Width keeps room for the
+    // editor's longest text and its button. The rem part covers the cell's and the box's padding and the button.
+    // Columns drawn only while in view keep the pixel widths the grid works their places out from.
+    private string? EditorWidth(TbColumn<TItem> column)
+    {
+        if (column.Width is not null || VirtualizeColumns || EditMode == GridEditMode.Form || !CanEdit(column))
+        {
+            return null;
+        }
+
+        var culture = CalendarDates.Gregorian(CultureInfo.CurrentCulture);
+        var date = column.Format is { Length: > 1 } format ? format : culture.DateTimeFormat.ShortDatePattern;
+        return column.Editor switch
+        {
+            ColumnEditor.Date => Room(CalendarDates.LongestDate(date, culture), 6),
+            ColumnEditor.Time => Room(CalendarDates.LongestTime("t", CultureInfo.CurrentCulture), 6),
+            ColumnEditor.DateAndTime or ColumnEditor.DateAndTimeWithOffset =>
+                Room(CalendarDates.LongestDate(culture.DateTimeFormat.ShortDatePattern, culture)
+                    + CalendarDates.LongestTime("t", culture) + 2, 9),
+            _ => null,
+        };
+
+        static string Room(int chars, int rem) => $"calc({chars}ch + {rem}rem)";
+    }
 
     private string? WidthOf(TbColumn<TItem> column) => VirtualizeColumns
         ? $"{PixelsOf(column).ToString(CultureInfo.InvariantCulture)}px"

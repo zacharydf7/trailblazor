@@ -1,0 +1,34 @@
+@page "/grid-editor-width"
+
+@* A small grid in a narrow box whose date and time columns have short titles and no Width, so their text alone would
+   leave them narrower than their editors. The values are the longest a date and a time take. *@
+<div style="inline-size: 12rem">
+    <TbDataGrid TItem="Hike" Items="_hikes" AriaLabel="Hikes" KeySelector="hike => hike.Id" Size="Size.Small"
+                EditMode="GridEditMode.Cell">
+        <TbColumn Field="hike => hike.Day" Title="Day" Format="d" Editable />
+        <TbColumn Field="hike => hike.Start" Title="At" Format="%H" Editable />
+        <TbColumn Field="hike => hike.Logged" Title="Log" Format="M/d" Editable />
+        <TbColumn Field="hike => hike.Checked" Title="Chk" Format="M/d" Editable />
+    </TbDataGrid>
+</div>
+
+@code {
+    private readonly List<Hike> _hikes =
+    [
+        new(1, new DateOnly(2026, 12, 28), new TimeOnly(22, 10), new DateTime(2026, 12, 28, 22, 10, 0),
+            new DateTimeOffset(2026, 12, 28, 22, 10, 0, TimeSpan.Zero)),
+    ];
+
+    private sealed class Hike(int id, DateOnly day, TimeOnly start, DateTime logged, DateTimeOffset @checked)
+    {
+        public int Id { get; } = id;
+
+        public DateOnly Day { get; set; } = day;
+
+        public TimeOnly Start { get; set; } = start;
+
+        public DateTime Logged { get; set; } = logged;
+
+        public DateTimeOffset Checked { get; set; } = @checked;
+    }
+}
