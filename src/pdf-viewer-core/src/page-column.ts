@@ -107,8 +107,8 @@ export class PageColumn {
   }
 
   /**
-   * Sizes every page at a zoom, given the sizes now known and the size the others take, and scrolls so the page at
-   * the top of the view stays there, as far down it as before. A view that isn't in place yet goes to its place.
+   * Sizes every page at a zoom, given the sizes now known and the size the others take, and scrolls so the page just
+   * below the top padding stays there, as far down it as before. A view that isn't in place yet goes to its place.
    */
   layout(scale: number, sizes: readonly (Size | undefined)[], fallback: Size): void {
     const position = this.#currentPosition();
@@ -132,7 +132,7 @@ export class PageColumn {
     this.#scrollTo(position);
   }
 
-  /** Scrolls so the page's top is at the top of the view, at once or once the viewer is laid out. */
+  /** Scrolls the page's top to just below the viewer's top padding, at once or once the viewer is laid out. */
   scrollToPage(pageNumber: number): void {
     this.#scrollTo({ page: pageNumber, fraction: 0 });
   }
@@ -161,12 +161,16 @@ export class PageColumn {
     return pages;
   }
 
-  /** How far a page is from the view, in CSS pixels, or 0 when any of it is in view. */
+  /**
+   * How far a page is from the view, in CSS pixels, or 0 when any of it is in view. A page that only touches the view,
+   * like the one above a page turned to, counts as out of view and 1 pixel away, matching `pagesInView`.
+   */
   distanceFromView(pageNumber: number): number {
     const viewport = this.#viewport;
     const top = this.#top(pageNumber);
     const bottom = top + this.#pages[pageNumber - 1]!.offsetHeight;
-    return Math.max(0, top - (viewport.scrollTop + viewport.clientHeight), viewport.scrollTop - bottom);
+    const away = Math.max(top - (viewport.scrollTop + viewport.clientHeight), viewport.scrollTop - bottom);
+    return away < 0 ? 0 : Math.max(away, 1);
   }
 
   #applySize(element: HTMLElement, index: number): void {
@@ -196,6 +200,11 @@ export class PageColumn {
     return low;
   }
 
+  /** The viewer's top padding, the space a page scrolled to keeps above it, as the first page does. */
+  #padding(): number {
+    return parseFloat(getComputedStyle(this.#viewport).paddingTop);
+  }
+
   /** Whether the pages are laid out, which they aren't while the viewer is hidden or before the first layout. */
   #laidOut(): boolean {
     return this.#sized && this.element.offsetHeight > 0;
@@ -212,13 +221,16 @@ export class PageColumn {
     this.#unplaced = !this.#laidOut();
     if (!this.#unplaced) {
       const element = this.#pages[position.page - 1]!;
-      this.#viewport.scrollTop = element.offsetTop + position.fraction * element.offsetHeight;
+      this.#viewport.scrollTop = element.offsetTop + position.fraction * element.offsetHeight - this.#padding();
     }
   }
 
-  /** The place at the top of the view. Only called while the pages are laid out. */
+  /**
+   * The place just below the viewer's top padding, where a page scrolled to starts. Only called while the pages are
+   * laid out.
+   */
   #anchor(): Position {
-    const top = this.#viewport.scrollTop;
+    const top = this.#viewport.scrollTop + this.#padding();
     const page = Math.min(this.#firstEndingAfter(top), this.pageCount);
     const element = this.#pages[page - 1]!;
     return { page, fraction: (top - element.offsetTop) / element.offsetHeight };

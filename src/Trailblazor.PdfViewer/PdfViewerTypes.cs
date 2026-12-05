@@ -242,7 +242,7 @@ public enum PdfTool
 [JsonConverter(typeof(JsonStringEnumConverter<PdfZoomMode>))]
 public enum PdfZoomMode
 {
-    /// <summary>The page's width fills the viewer's.</summary>
+    /// <summary>The page's width fills the viewer's, inside its padding.</summary>
     [JsonStringEnumMemberName("fit-width")] FitWidth,
 
     /// <summary>The whole page fits in the viewer.</summary>

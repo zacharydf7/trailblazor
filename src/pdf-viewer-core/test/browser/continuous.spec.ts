@@ -28,8 +28,11 @@ async function goToPage(viewer: Viewer, pageNumber: number): Promise<void> {
   await viewer.host.evaluate((element: PdfViewerElement, value) => element.goToPage(value), pageNumber);
 }
 
-async function viewportTop(page: Page): Promise<number> {
-  return (await page.locator(".tb-pdf-viewport").boundingBox())!.y;
+/** Where a page turned to stops: just below the viewer's top padding. */
+async function turnedPageTop(page: Page): Promise<number> {
+  const viewport = page.locator(".tb-pdf-viewport");
+  const padding = await viewport.evaluate((element) => parseFloat(getComputedStyle(element).paddingTop));
+  return (await viewport.boundingBox())!.y + padding;
 }
 
 /** Checks that all of an element is in the scrolling area, give or take the pixel that scrolling rounds to. */
@@ -72,7 +75,7 @@ test.describe("pages", () => {
 
     const box = (await viewer.pageElement(1).boundingBox())!;
     expect([Math.round(box.width), Math.round(box.height)]).toEqual([612, 792]);
-    expect(Math.abs(box.y - await viewportTop(page))).toBeLessThanOrEqual(1);
+    expect(Math.abs(box.y - await turnedPageTop(page))).toBeLessThanOrEqual(1);
   });
 
   test("pageToClient_ShouldReturnUndefined_WhenPageIsNotMounted", async ({ page }) => {
@@ -116,7 +119,7 @@ test.describe("current page", () => {
     expect(state).toBe("rendered");
     await expect(viewer.host).toHaveAttribute("data-current-page", "700");
     const box = (await viewer.pageElement(700).boundingBox())!;
-    expect(Math.abs(box.y - await viewportTop(page))).toBeLessThanOrEqual(1);
+    expect(Math.abs(box.y - await turnedPageTop(page))).toBeLessThanOrEqual(1);
   });
 
   test("goToPage_ShouldKeepPageTurnedTo_WhenItIsAllInViewButNotFirst", async ({ page }) => {
@@ -137,7 +140,7 @@ test.describe("current page", () => {
 
     await expect(viewer.host).toHaveAttribute("data-current-page", "300");
     const box = (await viewer.pageElement(300).boundingBox())!;
-    expect(Math.abs(box.y - await viewportTop(page))).toBeLessThanOrEqual(1);
+    expect(Math.abs(box.y - await turnedPageTop(page))).toBeLessThanOrEqual(1);
   });
 
   test("layout_ShouldRebuildOnCurrentPage_WhenSwitchedAndSwitchedBack", async ({ page }) => {
@@ -330,7 +333,7 @@ test.describe("hidden viewer", () => {
     await viewer.waitForPage(pageNumber);
     await waitForIdle(viewer);
     const box = (await viewer.pageElement(pageNumber).boundingBox())!;
-    expect(Math.abs(box.y - await viewportTop(viewer.page))).toBeLessThanOrEqual(1);
+    expect(Math.abs(box.y - await turnedPageTop(viewer.page))).toBeLessThanOrEqual(1);
     await expect(viewer.host).toHaveAttribute("data-current-page", String(pageNumber));
   }
 

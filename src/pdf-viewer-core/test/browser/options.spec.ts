@@ -261,7 +261,53 @@ test.describe("fit and center", () => {
     const leftGap = box.x - host.x;
     const rightGap = host.x + host.width - (box.x + box.width);
     expect(Math.abs(leftGap - rightGap)).toBeLessThanOrEqual(20);
-    expect(box.y - host.y).toBeLessThanOrEqual(1);
+    expect(box.y - host.y).toBeGreaterThanOrEqual(7);
+    expect(box.y - host.y).toBeLessThanOrEqual(9);
+    expect(host.y + host.height - (box.y + box.height)).toBeGreaterThanOrEqual(7);
+  });
+
+  test("page_ShouldLeaveThePaddingAroundIt_WhenFittingInEachLayout", async ({ page }) => {
+    const gaps: { layout: string; zoom: string; left: number; right: number; top: number; bottom: number }[] = [];
+    for (const layout of ["single-page", "continuous"] as const) {
+      for (const zoom of ["fit-page", "fit-width"] as const) {
+        const viewer = new Viewer(page);
+        await viewer.goto();
+        await viewer.host.evaluate((element: PdfViewerElement, options) => {
+          element.style.setProperty("--tb-pdf-viewer-padding", "24px");
+          element.configure(options);
+        }, { initialZoom: zoom, layout });
+        await viewer.open("a4");
+        const box = (await viewer.pageElement().boundingBox())!;
+        const host = (await viewer.host.boundingBox())!;
+        gaps.push({ layout, zoom, left: Math.round(box.x - host.x),
+          right: Math.round(host.x + host.width - (box.x + box.width)), top: Math.round(box.y - host.y),
+          bottom: Math.round(host.y + host.height - (box.y + box.height)) });
+      }
+    }
+
+    for (const gap of gaps) {
+      expect(gap.left, JSON.stringify(gap)).toBeGreaterThanOrEqual(23);
+      // The right side also has the scrollbar's gutter.
+      expect(gap.right, JSON.stringify(gap)).toBeGreaterThanOrEqual(23);
+      expect(gap.top, JSON.stringify(gap)).toBeGreaterThanOrEqual(23);
+      expect(gap.top, JSON.stringify(gap)).toBeLessThanOrEqual(25);
+    }
+    expect(gaps.filter((gap) => gap.zoom === "fit-page").map((gap) => gap.bottom >= 23)).toEqual([true, true]);
+  });
+
+  test("page_ShouldTouchTheViewersTop_WhenThePaddingIsZero", async ({ page }) => {
+    const viewer = new Viewer(page);
+    await viewer.goto();
+    await viewer.host.evaluate((element: PdfViewerElement) => {
+      element.style.setProperty("--tb-pdf-viewer-padding", "0px");
+      element.configure({ initialZoom: "fit-page" });
+    });
+    await viewer.open("a4");
+
+    const box = (await viewer.pageElement().boundingBox())!;
+    const host = (await viewer.host.boundingBox())!;
+
+    expect(Math.abs(box.y - host.y)).toBeLessThanOrEqual(1);
   });
 
   test("page_ShouldBeCenteredBothWays_WhenSmallerThanViewer", async ({ page }) => {

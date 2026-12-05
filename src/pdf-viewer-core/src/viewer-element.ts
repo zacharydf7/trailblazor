@@ -404,8 +404,9 @@ export class PdfViewerElement extends HTMLElement {
   }
 
   /**
-   * Turns to a page, and resolves once it's shown. In the continuous layout, that scrolls its top to the top of the
-   * view. While a document is opening, it opens on this page instead, and this resolves once that document is shown.
+   * Turns to a page, and resolves once it's shown. In the continuous layout, that scrolls its top to just below the
+   * viewer's top padding. While a document is opening, it opens on this page instead, and this resolves once that
+   * document is shown.
    */
   async goToPage(pageNumber: number): Promise<void> {
     if (this.#session === undefined && this.#opening !== undefined) {
@@ -1395,8 +1396,11 @@ export class PdfViewerElement extends HTMLElement {
     if (typeof this.#zoom === "number") {
       return this.#zoom;
     }
-    const { clientWidth: width, clientHeight: height } = this.#viewport!;
-    if (width === 0 || (this.#zoom === "fit-page" && height === 0)) {
+    const viewport = this.#viewport!;
+    const style = getComputedStyle(viewport);
+    const width = viewport.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const height = viewport.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+    if (width <= 0 || (this.#zoom === "fit-page" && height <= 0)) {
       return undefined;
     }
     return fitScale(this.#zoom, pageSize, { width, height });

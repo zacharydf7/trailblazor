@@ -34,6 +34,8 @@
     position: absolute;
     inset: 0;
     display: flex;
+    /* Space around the pages, so a fitted page doesn't touch the viewer's edges. */
+    padding: var(--tb-pdf-viewer-padding, 8px);
     overflow: auto;
     scrollbar-gutter: stable;
     /* One finger scrolls. The viewer handles a two-finger pinch itself, so it zooms the pages, not the browser page. */

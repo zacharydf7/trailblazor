@@ -3568,7 +3568,8 @@ public static class ExampleCatalog
                     + "| `ShowSidePanel` | On | A button that opens a side panel of page thumbnails and the document's "
                     + "outline; see Pages and outline. |\n\n"
                     + "The zoom menu offers fit width, fit page and preset levels from 50% to 400%, and shows any other "
-                    + "zoom, such as one from Ctrl and the wheel, as it is.",
+                    + "zoom, such as one from Ctrl and the wheel, as it is. A fitted page keeps 8px of space from the "
+                    + "viewer's edges; set `--tb-pdf-viewer-padding` to change it.",
                     typeof(PdfViewerFeaturesExample)),
                 new("shortcuts", "Keyboard shortcuts", "The shortcuts act while focus is anywhere in the viewer, its "
                     + "toolbar included, and all but Open wait for a document to open. A letter alone doesn't fire "
@@ -3885,9 +3886,10 @@ public static class ExampleCatalog
                     + "pages stay white paper. In a right-to-left page, the toolbar follows the page's direction and "
                     + "the document area stays left to right, since a PDF's pages are fixed shapes."),
                 new("To restyle one viewer, give it a `class` or `style`. Its own custom properties are "
-                    + "`--tb-pdf-viewer-background`, `--tb-pdf-viewer-min-height`, `--tb-pdf-page-shadow`, the "
-                    + "`--tb-pdf-region-*` and `--tb-pdf-selection-*` sets, `--tb-pdf-note-color` and "
-                    + "`--tb-pdf-note-border` for a note's icon, and the `--tb-pdf-match-color` and "
+                    + "`--tb-pdf-viewer-background`, `--tb-pdf-viewer-min-height`, `--tb-pdf-viewer-padding` for the "
+                    + "space around the pages, `--tb-pdf-page-shadow`, the `--tb-pdf-region-*` and "
+                    + "`--tb-pdf-selection-*` sets, `--tb-pdf-note-color` and `--tb-pdf-note-border` for a note's "
+                    + "icon, and the `--tb-pdf-match-color` and "
                     + "`--tb-pdf-current-match-*` highlights. A region takes `CssClass` and `Style`, and drawn regions "
                     + "take `PdfDrawDefaults.Style`."),
             ],

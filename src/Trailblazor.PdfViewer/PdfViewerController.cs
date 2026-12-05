@@ -39,7 +39,8 @@ public sealed class PdfViewerController
 
     /// <summary>
     /// Completes once the page is shown, or once the turn has failed or another has replaced it. In the continuous
-    /// layout, the page's top is scrolled to the top of the view. While a document is opening, it opens on this page
+    /// layout, the page's top is scrolled to just below the viewer's padding (<c>--tb-pdf-viewer-padding</c>, 8px by
+    /// default). While a document is opening, it opens on this page
     /// instead of <see cref="TbPdfViewer.InitialPage"/>. Failures are reported through
     /// <see cref="TbPdfViewer.OnError"/>. Canceling stops the wait, not the page turn.
     /// </summary>
@@ -50,7 +51,8 @@ public sealed class PdfViewerController
     public Task SetZoomAsync(double scale) => SendAsync(backend => backend.SetZoomAsync(scale));
 
     /// <summary>
-    /// Zooms so the page's width fills the viewer (<see cref="PdfZoomMode.FitWidth"/>) or the whole page fits
+    /// Zooms so the page's width fills the viewer inside its padding (<see cref="PdfZoomMode.FitWidth"/>) or the whole
+    /// page fits
     /// (<see cref="PdfZoomMode.FitPage"/>), and keeps it so as the viewer resizes.
     /// </summary>
     public Task SetZoomAsync(PdfZoomMode mode) => SendAsync(backend => backend.SetZoomAsync(mode));

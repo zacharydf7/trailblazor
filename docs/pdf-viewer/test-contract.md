@@ -23,7 +23,7 @@ The viewer lays pages out in one of two ways, which the `layout` option sets and
   has been loaded; until then a placeholder takes the size of the page the viewer opened or switched layout on. The
   current page follows the scrolling: it stays current while all of it is in view, and otherwise the page that takes
   up most of the view becomes current. A viewer that's hidden, such as in an inactive tab, keeps its place in the
-  document, and a page turned to meanwhile is at the top of the view once it's shown again.
+  document, and a page turned to meanwhile is just below the viewer's top padding once it's shown again.
 - **Single page**. Only the current page has an element, and it's always mounted. The viewer turns pages only when asked
   to, with `goToPage`.
 
