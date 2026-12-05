@@ -702,7 +702,7 @@
                     @((RenderFragment)(handle => MoveHandle.AddMenu(handle, 0,
                         Format(Labels.RowHandles.Handle, TbStrings.SortableHandle, label ?? LabelOf(item)),
                         Text(Labels.TreeMoveHint, TbStrings.DataGridTreeMoveHint), disabled: false,
-                        () => TreeMoveChoices(key))))
+                        () => TreeMoveChoices(key), open => CheckTreeMenuMovesAsync(key, open))))
                 </td>
             }
             else if (HasMoveColumn)

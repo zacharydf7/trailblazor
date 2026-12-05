@@ -84,6 +84,24 @@ public class TbDataGridTreeMoveTests : BunitContext
     private static (string Item, string? Target, TreeMovePosition Position) Shape(TreeMove<Folder> move) =>
         (string.Join(", ", move.Items.Select(folder => folder.Name)), move.Target?.Name, move.Position);
 
+    // Opens the row's move menu as its script would, and returns the menu's events.
+    private async Task<MenuEvents> OpenMoveMenuAsync(IRenderedComponent<TbDataGrid<Folder>> cut, string row)
+    {
+        RowNamed(cut, row).QuerySelector("td.tb-data-grid__handle [aria-haspopup=menu]")!
+            .TriggerEvent("onpointerenter", new());
+        var events = ((DotNetObjectReference<MenuEvents>)JSInterop.Invocations["createMenu"].Single()
+            .Arguments[3]!).Value;
+        await cut.InvokeAsync(() => events.OnToggle(true));
+        return events;
+    }
+
+    private static string? Disabled(IRenderedComponent<TbDataGrid<Folder>> cut, string row, string move) =>
+        RowNamed(cut, row).QuerySelector($"[role=menuitem][data-move={move}]")!.GetAttribute("aria-disabled");
+
+    private static AngleSharp.Dom.IElement RowNamed(IRenderedComponent<TbDataGrid<Folder>> cut, string name) =>
+        cut.FindAll("tbody tr[data-part=row]")
+            .Single(row => row.QuerySelector("td[data-column=Name]")!.TextContent.Trim() == name);
+
     private SortableEvents MoveEvents() =>
         ((DotNetObjectReference<SortableEvents>)JSInterop.Invocations["attachSortable"].Single().Arguments[1]!).Value;
 
@@ -281,6 +299,65 @@ public class TbDataGridTreeMoveTests : BunitContext
             () => cut.Tb().Grid("Folders").MoveRowUpAsync("Notes"));
 
         Assert.Contains("disabled", error.Message);
+        Assert.Empty(Moves);
+    }
+
+    [Fact]
+    public async Task Menu_ShouldTurnOffTheMovesCanTreeMoveRefuses_WhenItOpens()
+    {
+        // Docs stays first and alone at the top, so nothing may go beside it.
+        var cut = RenderFolders(parameters => parameters.Add(grid => grid.CanTreeMove, move => Task.FromResult(
+            move.Target?.Name == "Docs" && move.Position != TreeMovePosition.Inside
+                ? MoveCheck.Refuse("Docs stays alone.") : MoveCheck.Allow)));
+
+        await OpenMoveMenuAsync(cut, "Photos");
+
+        // Up would put Photos before Docs, and Out has nowhere to go.
+        Assert.Equal(["true", null, null, "true"], RowNamed(cut, "Photos").QuerySelectorAll("[role=menuitem]")
+            .Select(item => item.GetAttribute("aria-disabled")));
+    }
+
+    [Fact]
+    public async Task Menu_ShouldKeepAMoveOn_WhenCanTreeMoveRefusesOnlySomeOfItsPlaces()
+    {
+        // With only Inside, Move up tries Photos and then Docs, and Move in tries Photos alone.
+        var cut = RenderFolders(parameters => parameters.Add(grid => grid.TreeMovePositions, TreeMovePositions.Inside)
+            .Add(grid => grid.CanTreeMove, move => Task.FromResult(move.Target?.Name == "Photos"
+                ? MoveCheck.Refuse("Photos is full.") : MoveCheck.Allow)));
+
+        await OpenMoveMenuAsync(cut, "Music");
+
+        Assert.Null(Disabled(cut, "Music", "up"));
+        Assert.Equal("true", Disabled(cut, "Music", "in"));
+    }
+
+    [Fact]
+    public async Task Menu_ShouldForgetWhatCanTreeMoveRefused_WhenItCloses()
+    {
+        var answer = Task.FromResult(MoveCheck.Refuse("Folders are read only."));
+        var cut = RenderFolders(parameters => parameters.Add(grid => grid.CanTreeMove, _ => answer));
+        var events = await OpenMoveMenuAsync(cut, "Docs");
+        Assert.Equal("true", Disabled(cut, "Docs", "down"));
+        await cut.InvokeAsync(() => events.OnToggle(false));
+
+        // The next opening waits for the app, so only an answer kept from before could turn the move off meanwhile.
+        var pending = new TaskCompletionSource<MoveCheck>();
+        answer = pending.Task;
+        var opening = cut.InvokeAsync(() => events.OnToggle(true));
+
+        Assert.Null(Disabled(cut, "Docs", "down"));
+        pending.SetResult(MoveCheck.Allow);
+        await opening;
+    }
+
+    [Fact]
+    public async Task MoveRowDownAsync_ShouldThrowAndMoveNothing_WhenCanTreeMoveRefusesTheMove()
+    {
+        var cut = RenderFolders(parameters => parameters.Add(grid => grid.CanTreeMove,
+            _ => Task.FromResult(MoveCheck.Refuse("Folders are read only."))));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => cut.Tb().Grid("Folders").MoveRowDownAsync("Docs"));
+
         Assert.Empty(Moves);
     }
 

@@ -21324,7 +21324,8 @@ public static class ExampleCatalog
                     + "items, as this one does. A row the move goes into opens.\n\n"
                     + "Details:\n"
                     + "- `CanTreeMove` can refuse a move and say why, here keeping the trail guide, a file, from "
-                    + "holding anything.\n"
+                    + "holding anything. A handle's menu asks `CanTreeMove` as it opens, and turns off a move "
+                    + "refused at every place it could land.\n"
                     + "- No row can move into itself or a row under it.\n"
                     + "- `TreeMovePositions` sets where rows may go, as a tree view's `MovePositions` does in "
                     + "[No drops into a row](components/tree-view#reorder-only) and "
@@ -21394,7 +21395,8 @@ public static class ExampleCatalog
                     + "it. A key for a place `TreeMovePositions` doesn't allow does nothing, and nothing is read out.",
                 "With only `TreeMovePositions.Inside`, the reason the nearest row refuses is read out when no row "
                     + "takes it.",
-                "A move chosen from a row's handle is read out, or refused, as the matching key's is.",
+                "A move chosen from a row's handle is read out as the matching key's is. `CanTreeMove` is asked "
+                    + "again then, so a refusal is read out too.",
             ],
             Accessibility =
             [
@@ -21405,6 +21407,10 @@ public static class ExampleCatalog
                 "Each movable row's handle has a menu that moves the row with one click or tap, past its neighbors, "
                     + "into the row above or out of its parent, so a single pointer reaches every place the keys do "
                     + "(WCAG 2.5.7). After a move from the keys, focus is back on the row's handle in its new place.",
+                "In a move handle's menu, a move with nowhere to go, or one `CanTreeMove` refuses at every place it "
+                    + "could land, is turned off (`aria-disabled`) once the menu has asked, so the limit is known "
+                    + "before it's chosen. The menu doesn't say why; the reason is read out when the move is tried "
+                    + "by key or drag.",
                 "A place a drag may not drop shows a dashed line and the reason beside it, so it doesn't rely on "
                     + "color, and a drag held near the top or bottom of what scrolls keeps it scrolling.",
             ],
@@ -21462,6 +21468,8 @@ public static class ExampleCatalog
                     + "handle onto another row's top edge, bottom edge or middle, in both packages.",
                 "`MoveRowUpAsync`, `MoveRowDownAsync`, `MoveRowInAsync` and `MoveRowOutAsync` move a row from its "
                     + "handle's menu, in both packages. In Playwright these and the drags wait for the app's answer.",
+                "The move helpers throw when the menu doesn't offer the move or has it turned off, as it is for a "
+                    + "move `CanTreeMove` refuses at every place it could land.",
                 "`MoveRowAsync` with an index is for a flat grid; a tree grid's rows move with the helpers above.",
             ],
             Telemetry =
@@ -21470,7 +21478,8 @@ public static class ExampleCatalog
                     + "`collapse` each time the user opens or closes a row, besides the data grid's other actions. "
                     + "Rows `ScrollToAsync` opens aren't counted, and which row was opened or closed is never recorded.",
                 "A row moved with `OnTreeMove` counts `move`, with `trailblazor.input` `pointer` or `keyboard`, and a "
-                    + "move `CanTreeMove` refuses counts `refuse`. Which row moved, and where, is never recorded.",
+                    + "move `CanTreeMove` refuses counts `refuse`. Asking `CanTreeMove` as a move menu opens isn't "
+                    + "counted. Which row moved, and where, is never recorded.",
                 "A `LoadChildren` that fails is counted in `trailblazor.control.failed`, with the action `load`, "
                     + "and logged as a warning whether or not the grid has a `TelemetryName`.",
                 "With a `TelemetryName`, each `LoadChildren` call runs in a `TbDataGrid load` span from the "

@@ -7209,10 +7209,14 @@ public sealed class TbGridDriver
         await GroupLists.DragAsync(_scripts, _findAll, source.ParentElement!, source, row.Name, list, before);
     }
 
-    // The menu's items are found by their data-move, whatever the app's labels call them.
+    // The menu's items are found by their data-move, whatever the app's labels call them. The menu opens first, as it
+    // does for a user, so the moves CanTreeMove refuses turn off. Without a script to close it after an earlier choice,
+    // it closes before it opens again.
     private async Task MoveTreeRowAsync(GridRowMatch row, string step)
     {
         await ShowRowAsync(row);
+        await TbMenuDriver.ToggleAsync(_scripts, HandleMenu.TriggerOf(HandleOf(TreeMovableRow(row)), row.Name), false);
+        await TbMenuDriver.ToggleAsync(_scripts, HandleMenu.TriggerOf(HandleOf(TreeMovableRow(row)), row.Name), true);
         var menu = HandleOf(TreeMovableRow(row));
         var trigger = HandleMenu.TriggerOf(menu, row.Name);
         var choice = menu.QuerySelectorAll("[role=menuitem]").FirstOrDefault(item => item.GetAttribute("data-move")

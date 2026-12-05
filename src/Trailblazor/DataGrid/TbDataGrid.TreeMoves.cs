@@ -24,6 +24,11 @@ public partial class TbDataGrid<TItem>
 
     private (List<GridLine> Lines, ShownTree Tree)? _shownTree;
 
+    private TreeMenuMoves? _treeMenuMoves;
+
+    // The row whose move menu last opened, and the move keys CanTreeMove refuses there, or null until it answers.
+    private sealed record TreeMenuMoves(object Key, IReadOnlySet<string>? Refused);
+
     // The rows that show, in order, with each row's place among them, the place just past the rows shown under it and
     // its place among its shown siblings. Every row's handle menu reads them as it draws, so they're worked out once
     // for each set of lines; a tree grid's Items aren't paged, so every line is there.
@@ -189,7 +194,8 @@ public partial class TbDataGrid<TItem>
     // A move key sends the row before or after its neighbor, into the row above as its last child, or after its
     // parent. A grid whose rows only go into others files a row into the nearest showing row that takes it (Up, Down)
     // or into its parent's parent (Left), so the keys reach what a drag can.
-    // The targets come one at a time, nearest first, so a handle's menu reads only the first.
+    // The targets come one at a time, nearest first, so a handle's menu reads only the first as it draws, and its
+    // check as it opens reads them until one is allowed.
     private IEnumerable<(TItem Target, TreeMovePosition Position)> TreeKeyTargets(TItem item, string key)
     {
         var shown = ShownTreeRows;
@@ -288,7 +294,8 @@ public partial class TbDataGrid<TItem>
     }
 
     // The handle's menu offers the moves the keys make, each only where TreeMovePositions allows its place, and turns
-    // off one with nowhere to go. It's read as the menu draws, so it follows the rows as they are when it opens.
+    // off one with nowhere to go, or one CanTreeMove refuses. It's read as the menu draws, so it follows the rows as
+    // they are when it opens.
     private IEnumerable<MoveChoice> TreeMoveChoices(object key)
     {
         if (!_treeItems.TryGetValue(key, out var item))
@@ -301,12 +308,56 @@ public partial class TbDataGrid<TItem>
         {
             if (inside || TreeMovePositions.Allows(position))
             {
-                yield return new(text, !TreeKeyTargets(item, moveKey).Any(),
+                var refused = _treeMenuMoves is { } asked && Equals(asked.Key, key)
+                    && asked.Refused?.Contains(moveKey) == true;
+                yield return new(text, refused || !TreeKeyTargets(item, moveKey).Any(),
                     args => MoveTreeRowFromMenuAsync(key, moveKey, args.Detail > 0 ? "pointer" : "keyboard"))
                 {
                     Step = step,
                 };
             }
+        }
+    }
+
+    // As the menu opens, CanTreeMove is asked about each move's places, and the moves it refuses everywhere turn off
+    // when the menu draws again once this returns. The answers are dropped as the menu closes, so the next opening
+    // starts afresh and a late answer is ignored.
+    private async Task CheckTreeMenuMovesAsync(object key, bool open)
+    {
+        if (!open || CanTreeMove is null || !_treeItems.TryGetValue(key, out var item))
+        {
+            if (Equals(_treeMenuMoves?.Key, key))
+            {
+                _treeMenuMoves = null;
+            }
+
+            return;
+        }
+
+        var asked = new TreeMenuMoves(key, null);
+        _treeMenuMoves = asked;
+        var refused = new HashSet<string>();
+        foreach (var (moveKey, _, _, _) in TreeMenuSteps)
+        {
+            var allowed = false;
+            foreach (var (target, position) in TreeKeyTargets(item, moveKey))
+            {
+                if ((await CheckTreeMoveAsync(item, target, position)).Check.Allowed)
+                {
+                    allowed = true;
+                    break;
+                }
+            }
+
+            if (!allowed)
+            {
+                refused.Add(moveKey);
+            }
+        }
+
+        if (ReferenceEquals(_treeMenuMoves, asked))
+        {
+            _treeMenuMoves = asked with { Refused = refused };
         }
     }
 

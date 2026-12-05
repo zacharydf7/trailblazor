@@ -762,9 +762,11 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     [Parameter]
     public EventCallback<TreeMove<TItem>> OnTreeMove { get; set; }
 
-    /// <summary>Asked whether a tree grid's row may move, as its handle is dragged over a place and before a move from
-    /// the keys or the menu. Refuse with <see cref="MoveCheck.Refuse"/> and a reason, which shows beside the place and
-    /// is read out. A row can never move into itself or a row under it, whatever this says.</summary>
+    /// <summary>Asked whether a tree grid's row may move: as its handle is dragged over a place, before a move from
+    /// the keys or the menu, and as a row's move menu opens. The menu turns off a move refused at every place it could
+    /// go, without saying why. Refuse with <see cref="MoveCheck.Refuse"/> and a reason, which shows beside a place a
+    /// drag is over and is read out when a move is tried. A row can never move into itself or a row under it,
+    /// whatever this says.</summary>
     [Parameter]
     public Func<TreeMove<TItem>, Task<MoveCheck>>? CanTreeMove { get; set; }
 
