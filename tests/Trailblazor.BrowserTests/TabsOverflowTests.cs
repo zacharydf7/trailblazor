@@ -1,7 +1,53 @@
+using Trailblazor.Testing.Playwright;
+
 namespace Trailblazor.BrowserTests;
 
 public class TabsOverflowTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
+    // The row has scrolled to its chosen last tab, which shows whole inside it.
+    private const string ChosenTabShows = """
+        list => {
+            const tab = list.querySelector(':scope > [aria-selected="true"]').getBoundingClientRect();
+            const row = list.getBoundingClientRect();
+            return row.width > 0 && Math.abs(list.scrollLeft) > 0 && tab.left >= row.left - 1
+                && tab.right <= row.right + 1;
+        }
+        """;
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tabs_ShouldKeepTheChosenTabInView_WhenTheirDialogIsMinimizedOrMaximizedAndRestored(string browser)
+    {
+        var page = await OpenAsync(browser, "/tabs-hidden");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Open sections" }).ClickAsync();
+        var list = page.GetByRole(AriaRole.Tablist, new() { Name = "Dialog sections" });
+        await page.WaitForFunctionAsync(ChosenTabShows, await list.ElementHandleAsync());
+
+        var dialog = page.Tb().Dialog("Trail sections");
+        await dialog.MinimizeAsync();
+        await dialog.RestoreAsync();
+
+        await page.WaitForFunctionAsync(ChosenTabShows, await list.ElementHandleAsync());
+        // Maximized, the row has room for every tab and scrolls back to its start.
+        await dialog.MaximizeAsync();
+        await dialog.RestoreAsync();
+        await page.WaitForFunctionAsync(ChosenTabShows, await list.ElementHandleAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tabs_ShouldKeepTheChosenTabInView_WhenTheirAccordionItemClosesAndOpens(string browser)
+    {
+        var page = await OpenAsync(browser, "/tabs-hidden");
+        var list = page.GetByRole(AriaRole.Tablist, new() { Name = "Accordion sections" });
+        await page.WaitForFunctionAsync(ChosenTabShows, await list.ElementHandleAsync());
+        var header = page.GetByRole(AriaRole.Button, new() { Name = "Sections", Exact = true });
+
+        await header.ClickAsync();
+        await Expect(list).ToBeHiddenAsync();
+        await header.ClickAsync();
+
+        await page.WaitForFunctionAsync(ChosenTabShows, await list.ElementHandleAsync());
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Tabs_ShouldFadeTheSideWithMoreTabs_WhenTheRowScrollsBesideOtherContent(string browser)
     {

@@ -103,16 +103,11 @@ export function attachTabs(list, order, followsSelection) {
         }
 
         revealed = place;
-        if (!scroll) {
-            return;
-        }
-
-        if (list.getAttribute('aria-orientation') === 'vertical') {
-            scrollTabIntoColumn(list, tab);
-        } else {
-            scrollTabIntoRow(list, tab);
+        if (scroll) {
+            scrollIntoList(tab);
         }
     };
+    const scrollIntoList = tab => inColumn() ? scrollTabIntoColumn(list, tab) : scrollTabIntoRow(list, tab);
     // Scroll buttons show while the row overflows, each turned off at its own end; a click scrolls by most of the row.
     // A column scrolls up and down instead.
     const scrollStep = 0.8;
@@ -162,9 +157,39 @@ export function attachTabs(list, order, followsSelection) {
             event.preventDefault();
         }
     };
+    // A row that grows for a moment, as when its dialog is restored from minimized or maximized, can lose the scroll
+    // that showed the selected tab, so a resize that cuts off a tab that showed whole brings it back. A row the user
+    // scrolled away from the selected tab stays put.
+    let selectedShown = false;
+    const selectedFits = () => {
+        const tab = selectedTab();
+        if (!tab) {
+            return false;
+        }
+
+        const [own, row] = [tab.getBoundingClientRect(), list.getBoundingClientRect()];
+        return inColumn() ? own.top >= row.top - tolerance && own.bottom <= row.bottom + tolerance
+            : own.left >= row.left - tolerance && own.right <= row.right + tolerance;
+    };
+    const noteSelected = () => {
+        if (list.clientWidth > 0) {
+            selectedShown = selectedFits();
+        }
+    };
+    const keepSelectedShown = () => {
+        if (list.clientWidth > 0 && selectedShown && !selectedFits()) {
+            scrollIntoList(selectedTab());
+        }
+
+        noteSelected();
+    };
+    const onScroll = () => {
+        noteSelected();
+        updateScrollers();
+    };
     root.addEventListener('click', onScrollerClick);
     root.addEventListener('mousedown', onScrollerPress);
-    list.addEventListener('scroll', updateScrollers, { passive: true });
+    list.addEventListener('scroll', onScroll, { passive: true });
     // The row fades at each side that has more tabs past it, where no scrollbar shows that it scrolls.
     const edges = markScrollEdges(list);
 
@@ -242,6 +267,7 @@ export function attachTabs(list, order, followsSelection) {
         refocus(records);
         shown = selectedTab();
         revealSelected(!justMoved());
+        noteSelected();
         watchTabs();
         updateScrollers();
     });
@@ -249,9 +275,11 @@ export function attachTabs(list, order, followsSelection) {
         attributeFilter: ['aria-selected', 'data-settling'] });
     // This covers what no selection change does: the first render and a hidden row being shown, which is also when a
     // panel's content can first be seen to start with a control.
+    // The buttons come first, since showing or hiding them changes how much of the row is left to show the tab.
     const sizes = watchSizes(() => {
-        revealSelected();
         updateScrollers();
+        revealSelected();
+        keepSelectedShown();
         updatePanelStop();
     });
     // A tab whose label grows changes how far the row overflows without resizing the list.
@@ -390,7 +418,7 @@ export function attachTabs(list, order, followsSelection) {
             list.removeEventListener('focusin', onFocusIn);
             list.removeEventListener('focusout', onFocusOut);
             root.removeEventListener('focusout', onPanelFocusOut);
-            list.removeEventListener('scroll', updateScrollers);
+            list.removeEventListener('scroll', onScroll);
             edges.dispose();
             root.removeEventListener('click', onScrollerClick);
             root.removeEventListener('mousedown', onScrollerPress);
