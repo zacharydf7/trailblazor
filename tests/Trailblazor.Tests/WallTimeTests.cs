@@ -56,13 +56,40 @@ public class WallTimeTests
     {
         var zone = TimeZoneInfo.FindSystemTimeZoneById(id);
         var skipped = DateTime.Parse(wall, CultureInfo.InvariantCulture);
-        Assert.SkipUnless(zone.IsInvalidTime(skipped), $"This machine's zone data doesn't have the gap in {id}.");
+        var after = DateTimeOffset.Parse(expected, CultureInfo.InvariantCulture);
+        // Windows' data has Samoa change a day late, so the time isn't skipped there.
+        Assert.SkipUnless(zone.GetUtcOffset(after) == after.Offset, $"This machine's zone data has no change in {id}.");
 
         var instant = WallTime.ToInstant(skipped, zone);
 
-        var after = DateTimeOffset.Parse(expected, CultureInfo.InvariantCulture);
         Assert.Equal(after, instant);
         Assert.Equal(after.Offset, instant.Offset);
+    }
+
+    // Caracas went back from 3:00 to 2:30 on December 9, 2007 (UTC-4 to UTC-4:30), so 2:30 to 3:00 came twice.
+    [Fact]
+    public void ToInstant_ShouldReadTheFirstOccurrence_WhenTheZonesBaseOffsetFallsBack()
+    {
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("America/Caracas");
+
+        var instant = WallTime.ToInstant(new DateTime(2007, 12, 9, 2, 45, 0), zone);
+
+        Assert.Equal(new DateTimeOffset(2007, 12, 9, 2, 45, 0, TimeSpan.FromHours(-4)), instant);
+        Assert.Equal(TimeSpan.FromHours(-4), instant.Offset);
+    }
+
+    [Theory]
+    [InlineData("America/New_York", "0001-01-01T00:00")]
+    [InlineData("UTC", "9999-12-31T23:00")]
+    public void ToInstant_ShouldKeepTheWallTime_WhenGivenATimeOnTheFirstOrLastDayADateTimeHolds(string id, string wall)
+    {
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(id);
+        var time = DateTime.Parse(wall, CultureInfo.InvariantCulture);
+
+        var instant = WallTime.ToInstant(time, zone);
+
+        Assert.Equal(time, instant.DateTime);
+        Assert.Equal(zone.GetUtcOffset(time), instant.Offset);
     }
 
     [Theory]

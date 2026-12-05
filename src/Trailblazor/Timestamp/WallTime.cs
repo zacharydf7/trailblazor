@@ -8,24 +8,23 @@ internal static class WallTime
     public static DateTimeOffset ToInstant(DateTime wall, TimeZoneInfo zone)
     {
         var local = DateTime.SpecifyKind(wall, DateTimeKind.Unspecified);
-        if (zone.IsAmbiguousTime(local))
+        // IsInvalidTime and IsAmbiguousTime miss base-offset changes on Linux, so try the offsets a day either side.
+        var before = zone.GetUtcOffset(DayAway(local, -1));
+        var after = zone.GetUtcOffset(DayAway(local, 1));
+        var fits = new[] { before, after }
+            .Where(offset => zone.GetUtcOffset(new DateTimeOffset(local, offset)) == offset).ToList();
+        if (fits.Count > 0)
         {
-            // The first occurrence is the earlier instant, so the larger offset.
-            return new(local, zone.GetAmbiguousTimeOffsets(local).Max());
+            // A repeated time fits both, and its first occurrence is the earlier instant, so the larger offset.
+            return new(local, fits.Max());
         }
 
-        if (!zone.IsInvalidTime(local))
-        {
-            return new(local, zone.GetUtcOffset(local));
-        }
-
-        // Steps back in quarter hours until the time is valid, so it reaches the offset from before the gap.
-        var before = local;
-        while (zone.IsInvalidTime(before))
-        {
-            before = before.AddMinutes(-15);
-        }
-
-        return TimeZoneInfo.ConvertTime(new DateTimeOffset(local, zone.GetUtcOffset(before)), zone);
+        // A skipped time fits neither. Read with the offset from before the gap, it lands after the gap.
+        return TimeZoneInfo.ConvertTime(new DateTimeOffset(local, before), zone);
     }
+
+    // Held inside DateTime's range, so the first and last days still work.
+    private static DateTime DayAway(DateTime local, int days) =>
+        new(Math.Clamp(local.Ticks + days * TimeSpan.TicksPerDay, DateTime.MinValue.Ticks, DateTime.MaxValue.Ticks),
+            DateTimeKind.Utc);
 }
