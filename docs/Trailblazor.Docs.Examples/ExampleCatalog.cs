@@ -15241,6 +15241,12 @@ public static class ExampleCatalog
                     typeof(ListBoxMultipleExample)),
                 new("groups", "Groups", "`TbOptionGroup` groups options under a heading. The arrows and typing move "
                     + "through every group.", typeof(ListBoxGroupsExample)),
+                new("items", "Options from a list", "`Items` makes the options from a list, such as one loaded from a "
+                    + "database, without a `TbOption` for each, as on a [select](components/select#items). `ItemText` "
+                    + "names each one for screen readers, type-ahead and the filter. `ItemTemplate` shows more than "
+                    + "text (here, how many sites are free), `ItemDisabled` turns off the full camps, and `ItemGroup` "
+                    + "lists them under their areas. `TbMultiListBox` takes the same parameters, as the second field "
+                    + "shows. Items come after any `TbOption` children.", typeof(ListBoxItemsExample)),
                 new("rich-options", "Options with more than text", "An option's content can hold more than text, such "
                     + "as a chip, and its words name the option. `Text` is for content without words, such as an "
                     + "image, and replaces that name, so include any words the option shows. A "
@@ -15317,10 +15323,13 @@ public static class ExampleCatalog
             ],
             Labeling =
             [
-                "A `listbox` named by its `Label`. A `TbOptionGroup` is a `group` named by its `Label`.",
+                "A `listbox` named by its `Label`. A `TbOptionGroup` is a `group` named by its `Label`, and a group "
+                    + "that `ItemGroup` makes is a `group` named by its name.",
                 "A `Filterable` list box's filter box is named by `Labels.Filter`, \"Filter\" by default.",
                 "An option's words name it. Content without words, such as an image, is named by its `Text`; with "
                     + "neither, it gets a warning in the browser console.",
+                "An option made from `Items` is named by its `ItemText`, or the value's text, even when an "
+                    + "`ItemTemplate` shows more, so include the words the template shows.",
             ],
             Announcements =
             [
@@ -15351,6 +15360,8 @@ public static class ExampleCatalog
                     + "one doesn't post.",
                 "Until the page is interactive, an option with `Text` shows that text instead of its content, since the "
                     + "browser's own list can only show text.",
+                "Options from `Items` render as native options, in an `optgroup` for each `ItemGroup` group, and an "
+                    + "item with an `ItemTemplate` shows its `ItemText` there.",
             ],
             Notes =
             [
@@ -15387,6 +15398,8 @@ public static class ExampleCatalog
                 <TbMultiListBox Label="…" @bind-Value="_values">
                     <TbOption Value="…" />
                 </TbMultiListBox>
+
+                <TbListBox Label="…" Items="_items" ItemText="…" ItemGroup="…" @bind-Value="_value" />
                 """,
             Scenario = new("multiple", "it chooses two more pieces of gear, takes one away, and checks what the app "
                 + "has after each."),
@@ -15402,6 +15415,8 @@ public static class ExampleCatalog
                     + "Playwright) reads the selected names.",
                 "`Option(\"Stove\")` reads whether one option is `Disabled` and `Chosen`, and `IsDisabled` reads "
                     + "the list box; in Playwright they're `OptionAsync` and `IsDisabledAsync()`.",
+                "`Option(name).Group` reads the group an option is in, from a `TbOptionGroup` or an `ItemGroup` "
+                    + "(`OptionAsync(name)` in Playwright).",
             ],
             Telemetry =
             [

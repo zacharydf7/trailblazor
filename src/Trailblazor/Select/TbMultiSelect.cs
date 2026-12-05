@@ -186,8 +186,8 @@ public class TbMultiSelect<[DynamicallyAccessedMembers(DynamicallyAccessedMember
         _chipIds.RemoveAll(each => !chosen.Any(item => OptionValues.Same(Comparer, item, each.Item)));
         return [.. matched, .. chosen
             .Where(item => !matched.Any(option => OptionValues.Same(Comparer, item, option.Value)))
-            .Select(item => MakeOption(ChipId(item), item, ItemText, ItemTemplate, ItemDisabled,
-                ItemGroup?.Invoke(item)))];
+            .Select(item => ItemOption.For(ChipId(item), item, ItemText, ItemTemplate, ItemDisabled,
+                ItemGroup?.Invoke(item), FormatItem))];
     }
 
     private string ChipId(TItem item)

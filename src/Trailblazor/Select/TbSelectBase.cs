@@ -395,23 +395,11 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
         RenderFragment<TItem>? itemTemplate, Func<TItem, bool>? itemDisabled, Func<TItem, string?>? itemGroup)
     {
         _options.RemoveAll(option => option is ItemOption);
-
-        var grouped = (items ?? []).Select(item => (Item: item, Group: itemGroup?.Invoke(item)));
-        _itemOptions = (itemGroup is null ? grouped : ItemGroups.Order(grouped, each => each.Group)).Select(
-            (each, index) => MakeOption($"{FieldId}-item-{index}", each.Item, itemText, itemTemplate, itemDisabled,
-                each.Group)).ToList();
+        _itemOptions = ItemOption.FromItems(FieldId, items, itemText, itemTemplate, itemDisabled, itemGroup,
+            FormatItem);
         _chooseItem.KeepOnly(_itemOptions.Select(option => option.Id));
         _options.AddRange(_itemOptions);
         Show();
-    }
-
-    private protected ItemOption MakeOption<TItem>(string id, TItem item, Func<TItem, string>? itemText,
-        RenderFragment<TItem>? itemTemplate, Func<TItem, bool>? itemDisabled, string? group)
-    {
-        var text = itemText?.Invoke(item) ?? FormatItem(item) ?? "";
-        return new ItemOption(id, item, text, itemDisabled?.Invoke(item) ?? false,
-            itemTemplate?.Invoke(item) ?? (builder => builder.AddContent(0, text)), itemTemplate is null ? null : text,
-            group);
     }
 
     // A long list is virtualized, so its filter runs here: most of its options aren't in the page for the script.

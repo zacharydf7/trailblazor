@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
 using Trailblazor.Primitives;
 
@@ -13,10 +14,15 @@ public abstract partial class TbListBoxBase<[DynamicallyAccessedMembers(Dynamica
 {
     private ElementReference _listbox;
     private readonly List<ISelectOption> _options = [];
+    private IReadOnlyList<ItemOption> _itemOptions = [];
+    private readonly ItemHandlers<string, Func<MouseEventArgs, Task>> _chooseItem;
     private IJSObjectReference? _handle;
     private readonly HashSet<string> _range = [];
     private DotNetObjectReference<ListBoxEvents>? _events;
     private bool _disposed;
+
+    /// <summary>Creates the parts that single- and multiple-selection list boxes share.</summary>
+    protected TbListBoxBase() => _chooseItem = new(id => args => ChooseItemAsync(id, args));
 
     /// <summary>
     /// The height of the options and the size of their text. Defaults to <see cref="Trailblazor.Size.Medium"/>.
@@ -24,7 +30,7 @@ public abstract partial class TbListBoxBase<[DynamicallyAccessedMembers(Dynamica
     [Parameter]
     public Size Size { get; set; } = Size.Medium;
 
-    /// <summary>The <see cref="TbOption{TValue}"/>s to choose from.</summary>
+    /// <summary>The <see cref="TbOption{TValue}"/>s to choose from. Options made from items follow them.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
@@ -97,6 +103,36 @@ public abstract partial class TbListBoxBase<[DynamicallyAccessedMembers(Dynamica
     /// <inheritdoc />
     public override ValueTask FocusAsync(bool preventScroll = false) =>
         Disabled ? ValueTask.CompletedTask : _listbox.FocusAsync(preventScroll);
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        UseItems();
+    }
+
+    // TbListBox and TbMultiListBox hand over their Items here.
+    private protected abstract void UseItems();
+
+    // Options are made again on each render, as TbOption children are, so items added to a list in place, and an
+    // ItemDisabled that reads the page's state, take effect.
+    private protected void UseItems<TItem>(IEnumerable<TItem>? items, Func<TItem, string>? itemText,
+        RenderFragment<TItem>? itemTemplate, Func<TItem, bool>? itemDisabled, Func<TItem, string?>? itemGroup)
+    {
+        _options.RemoveAll(option => option is ItemOption);
+        _itemOptions = ItemOption.FromItems(FieldId, items, itemText, itemTemplate, itemDisabled, itemGroup,
+            FormatItem);
+        _chooseItem.KeepOnly(_itemOptions.Select(option => option.Id));
+        _options.AddRange(_itemOptions);
+    }
+
+    private async Task ChooseItemAsync(string id, MouseEventArgs args)
+    {
+        if (_itemOptions.FirstOrDefault(option => option.Id == id) is { Disabled: false } option)
+        {
+            await ((ISelect)this).ChooseAsync(option.Value, args.Detail > 0 ? "pointer" : "keyboard");
+        }
+    }
 
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)

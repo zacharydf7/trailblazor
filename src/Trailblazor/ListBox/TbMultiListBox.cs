@@ -17,6 +17,33 @@ public class TbMultiListBox<[DynamicallyAccessedMembers(DynamicallyAccessedMembe
     private protected override bool SameValue(IReadOnlyList<TItem>? value, IReadOnlyList<TItem>? other) =>
         SameItems(value, other, Comparer);
 
+    /// <summary>The values to offer, such as a list loaded from a database, in place of or after
+    /// <see cref="TbOption{TValue}"/> children. They render without a component each.</summary>
+    [Parameter]
+    public IEnumerable<TItem>? Items { get; set; }
+
+    /// <summary>An item's text. The list shows it, type-ahead and the filter match it, screen readers read it, and a
+    /// <see cref="TbSmartPaste"/> names the item by it. Defaults to the value's text.</summary>
+    [Parameter]
+    public Func<TItem, string>? ItemText { get; set; }
+
+    /// <summary>Shows an item in the list in place of its text. The text still names the item for screen readers,
+    /// type-ahead and the filter, and shows on a static page.</summary>
+    [Parameter]
+    public RenderFragment<TItem>? ItemTemplate { get; set; }
+
+    /// <summary>Whether an item can't be chosen.</summary>
+    [Parameter]
+    public Func<TItem, bool>? ItemDisabled { get; set; }
+
+    /// <summary>The name of the group an item is listed under, or null for none. Each group's items are shown together
+    /// under its name as a heading, in the order the groups first appear, and screen readers hear the group's name.
+    /// Items with no group are listed together, without a heading, where the first of them appears.</summary>
+    [Parameter]
+    public Func<TItem, string?>? ItemGroup { get; set; }
+
+    private protected override void UseItems() => UseItems(Items, ItemText, ItemTemplate, ItemDisabled, ItemGroup);
+
     private protected override bool Multiple => true;
 
     private protected override Type ItemType => Nullable.GetUnderlyingType(typeof(TItem)) ?? typeof(TItem);

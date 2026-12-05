@@ -1,0 +1,38 @@
+@* Items makes the options from the list, with no TbOption children. ItemText names each one, ItemGroup lists them
+   under their area, ItemDisabled turns off the full ones, and ItemTemplate shows how many sites are free. *@
+<TbStack Gap="4" Style="max-inline-size: 24rem">
+    <TbListBox TValue="Camp" Label="Overnight stop" Items="Camps" ItemText="camp => camp.Name"
+               ItemGroup="camp => camp.Area" ItemDisabled="camp => camp.Free == 0" Rows="6" @bind-Value="_camp">
+        <ItemTemplate>
+            <TbStack Row Gap="2" Align="Align.Baseline">
+                <span>@context.Name</span>
+                <TbText TextStyle="TextStyle.Caption" Muted>@context.Free free</TbText>
+            </TbStack>
+        </ItemTemplate>
+    </TbListBox>
+    <TbMultiListBox TItem="Camp" Label="Camps to book" Items="Camps" ItemText="camp => camp.Name"
+                    ItemGroup="camp => camp.Area" ItemDisabled="camp => camp.Free == 0" Rows="6"
+                    @bind-Value="_booked">
+        <ItemTemplate>
+            <TbStack Row Gap="2" Align="Align.Baseline">
+                <span>@context.Name</span>
+                <TbText TextStyle="TextStyle.Caption" Muted>@context.Free free</TbText>
+            </TbStack>
+        </ItemTemplate>
+    </TbMultiListBox>
+</TbStack>
+
+@code {
+    private static readonly Camp[] Camps =
+    [
+        new("Cedar flats", "Valley", 4),
+        new("Lake shore", "Valley", 0),
+        new("Eagle ridge", "High country", 2),
+        new("Pine hollow", "High country", 7),
+    ];
+
+    private Camp? _camp;
+    private IReadOnlyList<Camp> _booked = [];
+
+    private sealed record Camp(string Name, string Area, int Free);
+}

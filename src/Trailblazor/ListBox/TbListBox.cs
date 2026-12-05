@@ -14,6 +14,33 @@ public class TbListBox<[DynamicallyAccessedMembers(DynamicallyAccessedMemberType
 
     private protected override bool SameValue(TValue? value, TValue? other) => OptionValues.Same(Comparer, value, other);
 
+    /// <summary>The values to offer, such as a list loaded from a database, in place of or after
+    /// <see cref="TbOption{TValue}"/> children. They render without a component each.</summary>
+    [Parameter]
+    public IEnumerable<TValue>? Items { get; set; }
+
+    /// <summary>An item's text. The list shows it, type-ahead and the filter match it, screen readers read it, and a
+    /// <see cref="TbSmartPaste"/> names the item by it. Defaults to the value's text.</summary>
+    [Parameter]
+    public Func<TValue, string>? ItemText { get; set; }
+
+    /// <summary>Shows an item in the list in place of its text. The text still names the item for screen readers,
+    /// type-ahead and the filter, and shows on a static page.</summary>
+    [Parameter]
+    public RenderFragment<TValue>? ItemTemplate { get; set; }
+
+    /// <summary>Whether an item can't be chosen.</summary>
+    [Parameter]
+    public Func<TValue, bool>? ItemDisabled { get; set; }
+
+    /// <summary>The name of the group an item is listed under, or null for none. Each group's items are shown together
+    /// under its name as a heading, in the order the groups first appear, and screen readers hear the group's name.
+    /// Items with no group are listed together, without a heading, where the first of them appears.</summary>
+    [Parameter]
+    public Func<TValue, string?>? ItemGroup { get; set; }
+
+    private protected override void UseItems() => UseItems(Items, ItemText, ItemTemplate, ItemDisabled, ItemGroup);
+
     private protected override bool Multiple => false;
 
     private protected override Type ItemType => Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue);

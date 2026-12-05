@@ -32,6 +32,17 @@
                 class="@ClassNames.Join("tb-field__input", "tb-listbox", "tb-listbox--native",
                            ClassNames.Modifier("tb-listbox", Size), Classes?.Input)">
             <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
+            @foreach (var run in _itemOptions.GroupBy(option => option.Group))
+            {
+                @if (run.Key is null)
+                {
+                    @NativeOptions(run)
+                }
+                else
+                {
+                    <optgroup label="@run.Key">@NativeOptions(run)</optgroup>
+                }
+            }
             @if (_options.Count == 0)
             {
                 <option disabled data-part="status">@EmptyText</option>
@@ -54,6 +65,30 @@
               class="@ClassNames.Join("tb-field__input", "tb-listbox", ClassNames.Modifier("tb-listbox", Size),
                          Classes?.Input)">
             <CascadingValue Value="this">@ChildContent</CascadingValue>
+            @{ var place = 0; }
+            @foreach (var run in _itemOptions.GroupBy(option => option.Group))
+            {
+                var labelId = $"{InputId}-group-{place++}";
+                @if (run.Key is null)
+                {
+                    @foreach (var option in run)
+                    {
+                        @ItemOptionView(option)
+                    }
+                }
+                else
+                {
+                    @* Marked up as a TbOptionGroup is. *@
+                    <div role="group" aria-labelledby="@labelId" data-part="group" class="tb-select__group">
+                        <div id="@labelId" role="presentation" data-part="group-label"
+                             class="tb-select__group-label">@run.Key</div>
+                        @foreach (var option in run)
+                        {
+                            @ItemOptionView(option)
+                        }
+                    </div>
+                }
+            }
             @if (_options.Count == 0)
             {
                 @* A listbox holds only options, so the message isn't one: the listbox is described by it instead. *@
@@ -62,4 +97,26 @@
                 </div>
             }
         </div>;
+
+    // An option made from Items: keep this markup in step with TbOption's.
+    private RenderFragment ItemOptionView(ItemOption option) =>
+        @<div @key="option.Id" id="@option.Id" role="option" data-text="@option.Text" aria-label="@option.Name"
+              aria-selected="@(IsChosen(option.Value) ? "true" : "false")"
+              aria-disabled="@(option.Disabled ? "true" : null)" data-part="option" class="tb-select__option"
+              @onclick="_chooseItem.For(option.Id)">
+            @if (Multiple)
+            {
+                <span aria-hidden="true" class="tb-select__box"></span>
+            }
+            @option.Content
+        </div>;
+
+    private RenderFragment NativeOptions(IEnumerable<ItemOption> options) =>
+        @<text>
+            @foreach (var option in options)
+            {
+                <option value="@FormatItem(option.Value)" selected="@IsChosen(option.Value)"
+                        disabled="@option.Disabled">@option.Text</option>
+            }
+        </text>;
 }

@@ -295,3 +295,24 @@ Trailblazor.TbFileUpload.RejectAllWhenTooMany.get -> bool
 Trailblazor.TbFileUpload.RejectAllWhenTooMany.set -> void
 Trailblazor.TbButtonBase.ForceLoad.get -> bool
 Trailblazor.TbButtonBase.ForceLoad.set -> void
+Trailblazor.TbListBox<TValue>.ItemDisabled.get -> System.Func<TValue, bool>?
+Trailblazor.TbListBox<TValue>.ItemDisabled.set -> void
+Trailblazor.TbListBox<TValue>.ItemGroup.get -> System.Func<TValue, string?>?
+Trailblazor.TbListBox<TValue>.ItemGroup.set -> void
+Trailblazor.TbListBox<TValue>.Items.get -> System.Collections.Generic.IEnumerable<TValue>?
+Trailblazor.TbListBox<TValue>.Items.set -> void
+Trailblazor.TbListBox<TValue>.ItemTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TValue>?
+Trailblazor.TbListBox<TValue>.ItemTemplate.set -> void
+Trailblazor.TbListBox<TValue>.ItemText.get -> System.Func<TValue, string!>?
+Trailblazor.TbListBox<TValue>.ItemText.set -> void
+Trailblazor.TbMultiListBox<TItem>.ItemDisabled.get -> System.Func<TItem, bool>?
+Trailblazor.TbMultiListBox<TItem>.ItemDisabled.set -> void
+Trailblazor.TbMultiListBox<TItem>.ItemGroup.get -> System.Func<TItem, string?>?
+Trailblazor.TbMultiListBox<TItem>.ItemGroup.set -> void
+Trailblazor.TbMultiListBox<TItem>.Items.get -> System.Collections.Generic.IEnumerable<TItem>?
+Trailblazor.TbMultiListBox<TItem>.Items.set -> void
+Trailblazor.TbMultiListBox<TItem>.ItemTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TItem>?
+Trailblazor.TbMultiListBox<TItem>.ItemTemplate.set -> void
+Trailblazor.TbMultiListBox<TItem>.ItemText.get -> System.Func<TItem, string!>?
+Trailblazor.TbMultiListBox<TItem>.ItemText.set -> void
+override Trailblazor.TbListBoxBase<TValue>.OnParametersSet() -> void
