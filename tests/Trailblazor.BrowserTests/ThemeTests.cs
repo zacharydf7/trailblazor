@@ -84,6 +84,25 @@ public class ThemeTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal(["Compact"], await densities.PressedAsync());
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ThemePicker_ShouldOfferManyPalettesInANarrowSelect_WhenGivenTwelve(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/theme-picker/many-palettes",
+            new() { ColorScheme = ColorScheme.Light, ViewportSize = new() { Width = 480, Height = 800 } });
+        var palettes = page.Tb().Select("Palette");
+        var width = await page.Locator(".tb-theme-picker").EvaluateAsync<double>("picker => picker.scrollWidth");
+
+        await palettes.OpenAsync();
+        var swatches = await page.Locator("[role=option] [data-part=swatch]")
+            .EvaluateAllAsync<string[]>("swatches => swatches.map(swatch => getComputedStyle(swatch).backgroundImage)");
+        await palettes.ChooseAsync("Plum");
+
+        Assert.InRange(width, 1, 480);
+        Assert.Equal(12, swatches.Distinct().Count());
+        await Expect(page.Locator("html")).ToHaveAttributeAsync("data-tb-palette", "plum");
+        Assert.Equal("Plum", await palettes.TextAsync());
+    }
+
     // The primary color as the page draws it.
     private static Task<string> PrimaryAsync(IPage page) => page.EvaluateAsync<string>("""
         () => {

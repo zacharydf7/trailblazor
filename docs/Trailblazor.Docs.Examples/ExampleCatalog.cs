@@ -5597,8 +5597,6 @@ public static class ExampleCatalog
             [
                 "To put the choice in a settings form as a labeled field, use `IThemeService` directly, as "
                     + "[your own control](components/theme-picker#custom) shows.",
-                "For a long list of palettes, bind a [select](components/select) to `IThemeService.Palette` and "
-                    + "`SetPaletteAsync`, as [your own control](components/theme-picker#custom) binds the mode.",
             ],
             Related = ["toggle-group", "radio-group"],
             Sections =
@@ -5611,6 +5609,10 @@ public static class ExampleCatalog
                     + "with a capital first letter, or what `PaletteText` gives, as here. The choice is remembered as "
                     + "the mode is, and `TbThemeHead` puts it back before the page paints.",
                     typeof(ThemePickerPalettesExample)),
+                new("many-palettes", "Many palettes", "Past four palettes, a row of buttons would be too wide for a "
+                    + "header or a popover, so the picker offers them in a [select](components/select) named "
+                    + "\"Palette\" instead. Each option shows the palette's swatch beside its text.",
+                    typeof(ThemePickerManyPalettesExample)),
                 new("density", "Density", "`ShowDensity` adds a group for Comfortable and Compact after the modes and "
                     + "any palettes. The choice is remembered as the mode is.", typeof(ThemePickerDensityExample)),
                 new("custom", "Your own control", "`IThemeService` gives the current `Mode`, `Palette` and "
@@ -5629,6 +5631,8 @@ public static class ExampleCatalog
                 new(["Left", "Right"], "Moves between a group's choices."),
                 new(["Home", "End"], "Goes to a group's first or last choice."),
                 new(["Enter", "Space"], "Picks the focused choice."),
+                new(["Down", "Up", "Enter", "Escape"], "Open the palettes' select and choose in it, as in a "
+                    + "[select](components/select#accessibility).") { When = "Past four palettes" },
             ],
             Labeling =
             [
@@ -5640,21 +5644,26 @@ public static class ExampleCatalog
                     + "one named \"Density\", with Comfortable and Compact. `Labels.Palette` and `Labels.Density` "
                     + "rename the groups, and `Labels.Comfortable` and `Labels.Compact` the density buttons. The "
                     + "swatches are hidden from screen readers.",
+                "Past four palettes, they're a select named \"Palette\", or `Labels.Palette`, instead of a group, "
+                    + "and its options are named by their text.",
             ],
             Announcements =
             [
                 "The current choice is announced through `aria-pressed`.",
+                "Past four palettes, the select announces the chosen palette as its value.",
             ],
             Accessibility =
             [
                 "It behaves as a [toggle group](components/toggle-group) does, and so does each group `Palettes` or "
-                    + "`ShowDensity` adds.",
+                    + "`ShowDensity` adds. Past four palettes, their select behaves as a "
+                    + "[select](components/select) does.",
                 "In forced colors, a swatch keeps the palette's colors, since they are what it shows.",
             ],
             AppDuties =
             [
                 "With `Palettes`, give `PaletteText` when a palette's name isn't a word people would read, or the app "
-                    + "isn't in English, since each palette's button is named by that text. A control of your own "
+                    + "isn't in English, since each palette's button or option is named by that text. A control of "
+                    + "your own "
                     + "built on `IThemeService` needs its own name and must show the current choice, such as with "
                     + "`aria-pressed`.",
             ],
@@ -5678,11 +5687,11 @@ public static class ExampleCatalog
                 new("With `Palettes` or `ShowDensity`, `Class`, `Style` and other attributes go on a `tb-theme-picker` "
                     + "element that holds the groups, and `AriaLabel` names only the modes' group. Without them, they "
                     + "go on the modes' group."),
-                new("When the page's palette isn't among `Palettes`, no palette is pressed."),
+                new("When the page's palette isn't among `Palettes`, no palette is pressed or selected."),
             ],
             Ready = new(".tb-toggle-group", "each group"),
             Target = new("group", "Theme"),
-            Blocks = ["tb-theme-picker", "tb-toggle-group", "tb-button"],
+            Blocks = ["tb-theme-picker", "tb-toggle-group", "tb-button", "tb-select"],
             DataParts =
             [
                 new("swatch", "A palette's swatch, before its name, with the palette's name in `data-tb-palette`."),
@@ -5699,6 +5708,9 @@ public static class ExampleCatalog
                     + "`ToggleGroup(\"Palette\").ChooseAsync(\"Cobalt\")` and "
                     + "`ToggleGroup(\"Density\").ChooseAsync(\"Compact\")` choose, and `Pressed`, or `PressedAsync()` "
                     + "in Playwright, reads the choice.",
+                "Past four palettes, they're a select: `Select(\"Palette\").ChooseAsync(\"Cobalt\")` "
+                    + "chooses, and `Text`, or `TextAsync()` in Playwright, reads the choice.",
+                "Past four palettes, the helpers wait for the palettes' select to be ready, as for any select.",
                 "With palette or density groups, the modes' group is `ToggleGroup(\"Color mode\")`; on its own, "
                     + "it's `ToggleGroup(\"Theme\")`.",
             ],

@@ -1,6 +1,6 @@
 # Theme picker
 
-Pattern: a [toggle group](toggle-group.md), so toggle buttons from [Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/) with one tab stop
+Pattern: a [toggle group](toggle-group.md), so toggle buttons from [Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/) with one tab stop; past four palettes, the palettes are a [select](select.md)
 
 Familiar apps: the Light, Dark and System choice in GitHub's appearance settings and in Windows
 
@@ -10,6 +10,7 @@ Familiar apps: the Light, Dark and System choice in GitHub's appearance settings
 - [x] Left, Right, Home and End move between the choices without picking one. `ToggleGroupTests.ToggleGroup_ShouldMoveFocusAndPressWithTheKeys_WhenTheArrowsHomeEndAndSpaceAreUsed`
 - [x] Enter and Space pick the focused choice. `ThemeTests.ThemePicker_ShouldPickTheFocusedMode_WhenSpaceOrEnterIsPressed`
 - [x] The palette and density groups are one tab stop each and take the same keys, since they're toggle groups. `TbThemePicker.razor`
+- [x] Past four palettes, the palettes' select takes a select's keys. `TbThemePicker.razor`
 
 ## Pointer
 
@@ -28,6 +29,7 @@ Familiar apps: the Light, Dark and System choice in GitHub's appearance settings
 - [x] Without `Palettes` or `ShowDensity`, the picker is the modes' group alone, as before. `TbThemePickerTests.Render_ShouldOfferOnlyTheModesInOneGroup_WhenNoPalettesOrDensityAreAsked`
 - [x] `Palettes` adds a Palette group after the modes, a button for each palette with its name and a swatch in its colors. `TbThemePickerTests.Palettes_ShouldOfferEachPaletteWithItsSwatchAfterTheModes_WhenGiven`, `ThemeTests.ThemePicker_ShouldShowAndRememberTheChosenPaletteAndDensity_WhenTheirItemsArePressed`
 - [x] The page's palette is pressed once read, and a click sets the one chosen. `TbThemePickerTests.Palettes_ShouldPressTheShownPaletteThenSetTheOneChosen_WhenInteractive`
+- [x] Past four palettes, a select with each palette's swatch takes the group's place, so the picker stays narrow. `TbThemePickerTests.Palettes_ShouldOfferASelectWithSwatches_WhenThereAreMoreThanFour`, `ThemeTests.ThemePicker_ShouldOfferManyPalettesInANarrowSelect_WhenGivenTwelve`
 - [x] `ShowDensity` adds a Density group with Comfortable and Compact; the page's density is pressed once read, and a click sets the one chosen. `TbThemePickerTests.ShowDensity_ShouldPressTheShownDensityThenSetTheOneChosen_WhenInteractive`
 - [x] A palette and density chosen in the picker color and size the page at once and come back after a reload, before the page is interactive. `ThemeTests.ThemePicker_ShouldShowAndRememberTheChosenPaletteAndDensity_WhenTheirItemsArePressed`
 
@@ -45,7 +47,7 @@ Familiar apps: the Light, Dark and System choice in GitHub's appearance settings
 - [x] `Labels` renames the choices. `TbThemePickerTests.Labels_ShouldNameTheButtons_WhenGiven`
 - [x] `Labels` renames the palette and density groups and the densities, and `PaletteText` the palettes. `TbThemePickerTests.Labels_ShouldNameTheGroupsDensitiesAndPalettes_WhenGiven`
 - [x] The modes' group is named "Theme" when it's the picker's only group, and "Color mode" when palettes or densities sit beside it; `AriaLabel` names it in either layout. `TbThemePickerTests.Render_ShouldOfferOnlyTheModesInOneGroup_WhenNoPalettesOrDensityAreAsked`, `TbThemePickerTests.Palettes_ShouldOfferEachPaletteWithItsSwatchAfterTheModes_WhenGiven`, `TbThemePickerTests.ShowDensity_ShouldPressTheShownDensityThenSetTheOneChosen_WhenInteractive`, `TbThemePickerTests.AriaLabel_ShouldNameTheModesGroupOverItsDefault_WhenGiven`
-- [x] A swatch is hidden from screen readers; its palette's button is named by its text. `TbThemePickerTests.Palettes_ShouldOfferEachPaletteWithItsSwatchAfterTheModes_WhenGiven`
+- [x] A swatch is hidden from screen readers; its palette's button or option is named by its text. `TbThemePickerTests.Palettes_ShouldOfferEachPaletteWithItsSwatchAfterTheModes_WhenGiven`
 - [x] In forced colors, a swatch keeps its palette's colors. `trailblazor.css`
 - [x] In forced colors, each choice keeps a border, and the chosen one takes the system's highlight, as a toggle group's pressed item does. `ForcedColorsTests.Example_ShouldDrawABorderAroundEachButtonAndSurface_WhenColorsAreForced`, `ToggleGroupTests.ToggleGroup_ShouldFillThePressedItemWithTheHighlight_WhenColorsAreForced`
 - [x] With reduced motion, nothing on it moves: its transitions and animations take no time, apart from an animation that only fades. `ReducedMotionTests.Example_ShouldHaveNoMotion_WhenMotionIsReduced`, `AccessibilityStatusTests.Stylesheet_ShouldOverrideEveryOtherDuration_WhenMotionIsReduced`

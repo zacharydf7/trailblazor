@@ -22,7 +22,8 @@ public sealed record ThemePickerLabels
     /// <see cref="TbStrings.ThemeSystem"/>.</summary>
     public string? System { get; init; }
 
-    /// <summary>Names the group of palettes that <c>Palettes</c> adds. Leave it null for the app's text for
+    /// <summary>Names the group of palettes that <c>Palettes</c> adds, or its select past four palettes. Leave it
+    /// null for the app's text for
     /// <see cref="TbStrings.ThemePalette"/>.</summary>
     public string? Palette { get; init; }
 

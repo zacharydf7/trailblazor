@@ -12,21 +12,33 @@ else
 {
     <div @attributes="AdditionalAttributes" class="@ClassNames.Join("tb-theme-picker", Class)" style="@Style">
         @Modes(null, null, null)
-        @if (Palettes is { Count: > 0 })
+        @if (Palettes is { Count: > 0 and <= MostPaletteButtons })
         {
-            <TbToggleGroup TValue="string" aria-busy="@Busy" Size="Size"
-                           AriaLabel="@(Labels.Palette ?? Localizer[TbStrings.ThemePalette])"
+            <TbToggleGroup TValue="string" aria-busy="@Busy" Size="Size" AriaLabel="@PaletteName"
                            Value="@(_loaded ? Theme.Palette.Name : "")"
                            ValueChanged="(string name) => ChoosePaletteAsync(name)">
                 @foreach (var palette in Palettes)
                 {
                     <TbToggleItem TValue="string" Value="palette.Name">
-                        <span aria-hidden="true" data-part="swatch" data-tb-palette="@palette.Name"
-                              class="tb-theme-picker__swatch"></span>
-                        @(PaletteText?.Invoke(palette) ?? DefaultText(palette))
+                        @Swatch(palette)
+                        @TextOf(palette)
                     </TbToggleItem>
                 }
             </TbToggleGroup>
+        }
+        else if (Palettes is { Count: > 0 })
+        {
+            <TbSelect TValue="string" aria-busy="@Busy" Size="Size" AriaLabel="@PaletteName"
+                      Value="@ListedPalette"
+                      ValueChanged="(string? name) => ChoosePaletteAsync(name ?? string.Empty)">
+                @foreach (var palette in Palettes)
+                {
+                    <TbOption Value="palette.Name" Text="@TextOf(palette)">
+                        @Swatch(palette)
+                        @TextOf(palette)
+                    </TbOption>
+                }
+            </TbSelect>
         }
         @if (ShowDensity)
         {
@@ -44,32 +56,41 @@ else
 }
 
 @code {
+    // More palettes than this make a row too wide for a header or a popover, so they're offered in a select.
+    private const int MostPaletteButtons = 4;
+
     private bool _loaded;
+
+    // A select shows a value that isn't among its options as it is, so a palette not offered selects nothing.
+    private string? ListedPalette => _loaded && Palettes!.Any(palette => palette.Name == Theme.Palette.Name)
+        ? Theme.Palette.Name : null;
 
     /// <summary>The name of the picker's group of modes for screen readers. Defaults to the localizer's "Theme", or
     /// "Color mode" when <see cref="Palettes"/> or <see cref="ShowDensity"/> adds groups beside it.</summary>
     [Parameter]
     public string? AriaLabel { get; set; }
 
-    /// <summary>The words that name the picker's groups and buttons. Each one left null uses the app's text.</summary>
+    /// <summary>The words that name the picker's groups and choices. Each one left null uses the app's text.</summary>
     [Parameter]
     public ThemePickerLabels Labels { get; set; } = new();
 
-    /// <summary>The size of the picker's buttons. Defaults to <see cref="Trailblazor.Size.Medium"/>.</summary>
+    /// <summary>The size of the picker's buttons, and of its select past four palettes. Defaults to
+    /// <see cref="Trailblazor.Size.Medium"/>.</summary>
     [Parameter]
     public Size Size { get; set; } = Size.Medium;
 
-    /// <summary>The palettes to offer in a group of their own after the modes, each with a swatch of its primary and
-    /// secondary colors. Choosing one calls <see cref="IThemeService.SetPaletteAsync"/>. None by default, so the
-    /// picker offers only the modes. A seeded palette's swatch shows its colors only once its CSS is on the page, so
+    /// <summary>The palettes to offer after the modes, each with a swatch of its primary and secondary colors: a group
+    /// with a button for each of up to four palettes, or a select for more. Choosing one calls
+    /// <see cref="IThemeService.SetPaletteAsync"/>. None by default, so the picker offers only the modes. A seeded
+    /// palette's swatch shows its colors only once its CSS is on the page, so
     /// list it in <see cref="ThemeSettings.Palettes"/>, or render a <see cref="TbPaletteStyle"/> for it, with the
     /// page's nonce when it has a Content Security Policy, which the picker can't do itself since it doesn't know the
     /// nonce.</summary>
     [Parameter]
     public IReadOnlyList<Palette>? Palettes { get; set; }
 
-    /// <summary>The text of each palette's button. Defaults to the palette's name with a capital first letter, such as
-    /// "Cobalt".</summary>
+    /// <summary>The text of each palette's button, or of its option past four palettes. Defaults to the palette's name
+    /// with a capital first letter, such as "Cobalt".</summary>
     [Parameter]
     public Func<Palette, string>? PaletteText { get; set; }
 
@@ -94,6 +115,8 @@ else
     private string ModesName => HasOtherGroups
         ? AriaLabel ?? Labels.ColorMode ?? Localizer[TbStrings.ThemeColorMode]
         : AriaLabel ?? Localizer[TbStrings.ThemePicker];
+
+    private string PaletteName => Labels.Palette ?? Localizer[TbStrings.ThemePalette];
 
     private string? Busy => !_loaded && (RendererInfo.IsInteractive || AssignedRenderMode is not null) ? "true" : null;
 
@@ -166,8 +189,12 @@ else
         return Theme.SetDensityAsync(chosen);
     }
 
-    private static string DefaultText(Palette palette) =>
-        char.ToUpperInvariant(palette.Name[0]) + palette.Name[1..];
+    private string TextOf(Palette palette) =>
+        PaletteText?.Invoke(palette) ?? char.ToUpperInvariant(palette.Name[0]) + palette.Name[1..];
+
+    private static RenderFragment Swatch(Palette palette) =>
+        @<span aria-hidden="true" data-part="swatch" data-tb-palette="@palette.Name"
+               class="tb-theme-picker__swatch"></span>;
 
     private void OnThemeChanged() => InvokeAsync(StateHasChanged);
 

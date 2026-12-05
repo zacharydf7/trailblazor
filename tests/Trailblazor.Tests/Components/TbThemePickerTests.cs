@@ -140,6 +140,39 @@ public class TbThemePickerTests : BunitContext
     }
 
     [Fact]
+    public async Task Palettes_ShouldOfferASelectWithSwatches_WhenThereAreMoreThanFour()
+    {
+        var four = Render<TbThemePicker>(parameters =>
+            parameters.Add(picker => picker.Palettes, [.. Palette.BuiltIn.Take(4)]));
+        var cut = Render<TbThemePicker>(parameters =>
+            parameters.Add(picker => picker.Palettes, [.. Palette.BuiltIn.Take(5)]));
+        var palettes = cut.Tb().Select("Palette");
+        cut.WaitForAssertion(() => Assert.Equal("Graphite", palettes.Text));
+
+        await palettes.ChooseAsync("Sand");
+
+        Assert.Equal(["Color mode", "Palette"],
+            four.FindAll("[role=group]").Select(group => group.GetAttribute("aria-label")));
+        Assert.Equal(["Color mode"], cut.FindAll("[role=group]").Select(group => group.GetAttribute("aria-label")));
+        Assert.Equal(["Graphite", "Cobalt", "Slate", "Sand", "Indigo"], palettes.Options);
+        Assert.Equal(["graphite", "cobalt", "slate", "sand", "indigo"], cut.FindAll("[role=option] [data-part=swatch]")
+            .Select(swatch => swatch.GetAttribute("data-tb-palette")));
+        Assert.Equal(Palette.Sand, Services.GetRequiredService<IThemeService>().Palette);
+        Assert.Equal("Sand", palettes.Text);
+    }
+
+    [Fact]
+    public void Palettes_ShouldSelectNoPalette_WhenThePagesPaletteIsNotAmongMoreThanFour()
+    {
+        var cut = Render<TbThemePicker>(parameters =>
+            parameters.Add(picker => picker.Palettes, [.. Palette.BuiltIn.Skip(1).Take(5)]));
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.Tb().ToggleGroup("Color mode").Pressed));
+
+        Assert.Equal("graphite", Services.GetRequiredService<IThemeService>().Palette.Name);
+        Assert.Null(cut.Tb().Select("Palette").Text);
+    }
+
+    [Fact]
     public async Task ShowDensity_ShouldPressTheShownDensityThenSetTheOneChosen_WhenInteractive()
     {
         var cut = Render<TbThemePicker>(parameters => parameters.Add(picker => picker.ShowDensity, true));
