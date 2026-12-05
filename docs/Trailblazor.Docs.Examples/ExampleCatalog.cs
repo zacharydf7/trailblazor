@@ -13023,9 +13023,9 @@ public static class ExampleCatalog
                     + "chooses the \"Add\" option. Both kits have them.",
                 "With `Search`, `Selected` lists only the chosen results in the list, so read `Text` for every chosen "
                     + "value; in Playwright, `SelectedAsync()` and `TextAsync()`.",
-                "bUnit doesn't run the browser's filter, so with `NewItem` and no `Search`, `Options` still lists "
-                    + "every item; and bUnit's `SearchAsync` throws on a select that only has `Filterable`, while "
-                    + "Playwright's types in its box.",
+                "In both packages, `SearchAsync(text)` on a select without `Search` narrows the options as the "
+                    + "browser's filter does, ignoring case and accents, so `Options` (`OptionsAsync()` in Playwright) "
+                    + "and `ChooseAsync` see only those until the list closes.",
                 "In Playwright, `SearchAsync` waits until the list's `data-results-for` holds the typed text and the "
                     + "list isn't `aria-busy`.",
                 "bUnit has no browser to wait out `DebounceDelay`, so `SearchAsync` searches at once. A search still "
@@ -16358,7 +16358,8 @@ public static class ExampleCatalog
             [
                 "`await page.Tb().Tooltip(\"Add\").TextAsync()` from `Trailblazor.Testing.Playwright` rests the "
                     + "pointer on the button named \"Add\" and returns the tooltip's text once it shows.",
-                "The Playwright `Tooltip` helper also takes a locator for the trigger.",
+                "For a trigger that isn't a button or link, both packages take the trigger itself: a locator in "
+                    + "Playwright, or a function such as `Tooltip(() => cut.Find(\"#permit\"))` in bUnit.",
                 "A long press needs a touch pointer: dispatch `pointerdown` with `pointerType: \"touch\"` on the "
                     + "trigger, and the tooltip shows half a second later.",
                 "By hand, tab to or hover the trigger, since `FocusAsync` after a click isn't keyboard focus, then "
@@ -18129,6 +18130,8 @@ public static class ExampleCatalog
                     + "clicked, so the Playwright `OpenAsync` and `CloseAsync` focus it first.",
                 "In bUnit, `cut.Tb().Popover(\"Filters\").OpenAsync()` tells a bound `Open` that it opened and "
                     + "returns the panel.",
+                "A custom `Trigger` that isn't a `TbButton` isn't found by `Button(name)`; open the popover with "
+                    + "`Popover(name)`, as that helper's error says.",
                 "In both packages, `Panel` reads the panel without opening the popover, since the panel renders "
                     + "while closed.",
                 "A popover without a trigger is found by its panel's name, as in `Popover(\"Note this spot\")`. "
@@ -18916,6 +18919,9 @@ public static class ExampleCatalog
                 "bUnit runs no script, so an item the helper opens or closes there stays `opening` or `closing`.",
                 "Both packages find an item by its header's full name, or by its title alone when the header also "
                     + "shows a badge, such as \"Reviews\" beside a count.",
+                "For a header built from `TitleContent`, give the item an id and pass the item itself: "
+                    + "`AccordionItem(page.Locator(\"#gear\"))` in Playwright, or "
+                    + "`AccordionItem(() => cut.Find(\"#gear\"))` in bUnit.",
                 "In both packages, `Trigger` is the header's button, whose `aria-expanded` says whether the item is "
                     + "open.",
                 "To test an app's Expand all button, click it, then read each item's `Trigger` `aria-expanded`.",

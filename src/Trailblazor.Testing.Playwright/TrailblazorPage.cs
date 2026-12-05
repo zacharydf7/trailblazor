@@ -1002,8 +1002,8 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
 
     /// <summary>The options' names, in order, leaving out a static select's placeholder, the extra option it adds to
     /// keep a value that matches no option, and the message an empty list shows. An option with content of its own is
-    /// named by its <c>Text</c>. A list of more than 100 options shows only those in view, so for one that long this
-    /// throws.</summary>
+    /// named by its <c>Text</c>. After <see cref="SearchAsync"/>, it leaves out the options the box hides. A list of
+    /// more than 100 options shows only those in view, so for one that long this throws.</summary>
     public async Task<IReadOnlyList<string>> OptionsAsync() =>
         await (await ListAsync()).EvaluateAsync<string[]>(Choices.OptionNames);
 
@@ -1767,7 +1767,8 @@ public sealed class TbTreeLocator(ILocator scope, ILocator tree)
     /// <summary>The tree.</summary>
     public ILocator Element => Tree;
 
-    /// <summary>The texts of the rows that show, in order. In a branch, only the rows inside it count.</summary>
+    /// <summary>The texts of the rows that show, in order, as the app gives them, spaces included: the texts a path
+    /// matches. In a branch, only the rows inside it count.</summary>
     public async Task<IReadOnlyList<string>> TextsAsync()
     {
         // Wait for the tree, not a row, since a tree with no rows has none.
@@ -2282,8 +2283,9 @@ public sealed class TbListBoxLocator(ILocator scope, ILocator list) : TbFieldLoc
         }
     }
 
-    /// <summary>The options' names, in order, leaving out the message an empty list shows. An option with content of
-    /// its own is named by its <c>Text</c>.</summary>
+    /// <summary>The options' names, in order, leaving out the message an empty list shows and the options a
+    /// <c>Filterable</c> list box's filter hides. An option with content of its own is named by its <c>Text</c>.
+    /// </summary>
     public async Task<IReadOnlyList<string>> OptionsAsync()
     {
         await FoundAsync();
@@ -3810,7 +3812,8 @@ internal static class Choices
 
     // Leaves out a native select's placeholder, its empty list's message, the option that keeps a value no option has,
     // and a free-text autocomplete's option that takes the typed text.
-    public const string OptionNames = "list => [...list.querySelectorAll('[role=option]:not([data-part=use]), "
+    public const string OptionNames = "list => [...list.querySelectorAll("
+        + "'[role=option]:not([data-part=use]):not([hidden]), "
         + "option:not([value=\"\"]):not([data-unmatched]):not([data-part=status])')].map(" + NameOf + ")";
 
     // An interactive field or option is turned off the ARIA way, and a static one natively.

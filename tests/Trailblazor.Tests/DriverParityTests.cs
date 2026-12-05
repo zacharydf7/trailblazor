@@ -136,7 +136,6 @@ public class DriverParityTests
     // Members only one package has, by type and member signature, and why.
     private static readonly Dictionary<string, string> OneSided = new()
     {
-        ["TrailblazorMarkup.Within(Func`1)"] = "Playwright scopes with new TrailblazorPage(locator)",
         ["TrailblazorPage.Interactive()"] = "bUnit renders interactively from the start",
         ["TrailblazorPage.Announcements()"] = "bUnit tests read FakeAnnouncer",
         ["TrailblazorPage.Browser()"] = "bUnit tests read FakeBrowserService",
@@ -300,12 +299,12 @@ public class DriverParityTests
         }
     }
 
-    // A Playwright member that takes a locator points at an element the Playwright way, and has no bUnit twin. Members
-    // a field's driver inherits, such as its errors, count too.
+    // A member that takes a locator or a function that finds an element points at an element its own package's way,
+    // and has no twin. Members a field's driver inherits, such as its errors, count too.
     private static Dictionary<string, Type> Members(Type type) => type
         .GetMembers(BindingFlags.Public | BindingFlags.Instance).Where(member => IsDriver(member.DeclaringType!))
         .Where(member => member is PropertyInfo || member is MethodInfo { IsSpecialName: false } method
-            && method.GetParameters().All(parameter => parameter.ParameterType != typeof(ILocator)))
+            && !method.GetParameters().Any(PointsAtAnElement))
         .Select(member => member is PropertyInfo property ? (Key: $"{property.Name}()", Type: property.PropertyType)
             : (Key: $"{Stripped(member.Name)}({string.Join(", ", ((MethodInfo)member).GetParameters()
                 .Select(parameter => parameter.ParameterType.Name))})", Type: ((MethodInfo)member).ReturnType))
@@ -346,13 +345,16 @@ public class DriverParityTests
 
     private static bool IsDriver(Type type) => type.Namespace?.StartsWith("Trailblazor.Testing") == true;
 
-    // An overload that takes a locator is the Playwright way to point at an element, and has no bUnit twin.
+    // An overload that points at an element its own package's way has no twin.
     private static HashSet<string> Signatures(Type type, string helper) => type
         .GetMethods(BindingFlags.Public | BindingFlags.Instance).Where(method => method.Name == helper
-            && method.GetParameters().All(parameter => parameter.ParameterType != typeof(ILocator)))
+            && !method.GetParameters().Any(PointsAtAnElement))
         .Select(method => string.Join(", ", method.GetParameters().Select(parameter =>
             $"{parameter.ParameterType.Name} {parameter.Name}{(parameter.IsOptional ? " = default" : "")}")))
         .ToHashSet();
 
     private static string Name(Type type) => type.Name.Split('`')[0];
+
+    private static bool PointsAtAnElement(ParameterInfo parameter) => parameter.ParameterType == typeof(ILocator)
+        || parameter.ParameterType == typeof(Func<AngleSharp.Dom.IElement>);
 }

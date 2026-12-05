@@ -340,6 +340,21 @@ public class SelectExtrasTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Helper_ShouldListOnlyTheOptionsTheFilterShows_WhenItTypesInAFilterableSelect(string browser)
+    {
+        var page = await OpenExtrasAsync(browser);
+        var park = page.Tb().Select("Park");
+
+        await park.SearchAsync("CANON");
+        var shown = await park.OptionsAsync();
+        await park.ChooseAsync("Cañon Rim");
+
+        Assert.Equal(["Cañon Rim"], shown);
+        await Expect(page.GetByTestId("park")).ToHaveTextAsync("Cañon Rim");
+        Assert.Equal(["Pine Hollow", "Eagle Ridge", "Cedar Flats", "Cañon Rim"], await park.OptionsAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Select_ShouldHaveNoAccessibilityViolations_WhenOpenWithAFilter(string browser)
     {
         var page = await OpenExtrasAsync(browser);

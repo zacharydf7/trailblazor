@@ -44,9 +44,32 @@ public sealed class TbButtonLocator(ILocator scope, string name)
         return await Element.GetAttributeAsync(attribute);
     }
 
-    private Task FoundAsync() => _listed is not null ? Task.CompletedTask : Lookup.FoundAsync(Element,
-        scope.GetByRole(AriaRole.Button).Or(scope.GetByRole(AriaRole.Link)).And(scope.Locator(".tb-button")), "button",
-        name);
+    private async Task FoundAsync()
+    {
+        if (_listed is not null)
+        {
+            return;
+        }
+
+        try
+        {
+            await Lookup.FoundAsync(Element, scope.GetByRole(AriaRole.Button).Or(scope.GetByRole(AriaRole.Link))
+                .And(scope.Locator(".tb-button")), "button", name);
+        }
+        catch (TimeoutException error)
+        {
+            // A popover's own Trigger can be a plain button, which Button doesn't find.
+            var trigger = scope.GetByRole(AriaRole.Button, new() { Name = name, Exact = true })
+                .And(scope.Locator("[data-part=trigger][aria-haspopup=dialog]"));
+            if (await trigger.CountAsync() == 0)
+            {
+                throw;
+            }
+
+            throw new TimeoutException($"{error.Message} The popover trigger named \"{name}\" isn't a TbButton; use "
+                + $"Popover(\"{name}\") to open it.", error);
+        }
+    }
 
     /// <summary>Clicks the button, as a user does, once the page is interactive and the button is no longer busy, and
     /// waits until the app has run its <c>OnClick</c>, or until a dialog opens, since a handler that awaits the

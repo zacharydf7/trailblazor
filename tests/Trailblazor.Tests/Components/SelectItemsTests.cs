@@ -165,6 +165,85 @@ public class SelectItemsTests : BunitContext
         Assert.Equal("150", cut.Find("[role=listbox]").GetAttribute("data-count"));
     }
 
+    [Fact]
+    public async Task SearchAsync_ShouldNarrowTheOptionsAsTheBrowserDoes_WhenTheSelectIsFilterable()
+    {
+        Trail? chosen = null;
+        var cut = Render<TbSelect<Trail>>(parameters => parameters.Add(select => select.Label, "Trail")
+            .Add(select => select.Filterable, true)
+            .Add(select => select.Items, [new(1, "Éagle peak"), new(2, "Pine hollow"), new(3, "EAGLE rock")])
+            .Add(select => select.ItemText, trail => trail.Name)
+            .Add(select => select.ValueChanged, (Trail trail) => chosen = trail));
+        var select = cut.Tb().Select("Trail");
+
+        await select.SearchAsync(" eagle ");
+        var shown = select.Options;
+        await Assert.ThrowsAsync<InvalidOperationException>(() => select.ChooseAsync("Pine hollow"));
+        await select.ChooseAsync("EAGLE rock");
+
+        Assert.Equal(["Éagle peak", "EAGLE rock"], shown);
+        Assert.Equal(3, chosen?.Id);
+        Assert.Equal(["Éagle peak", "Pine hollow", "EAGLE rock"], select.Options);
+    }
+
+    [Fact]
+    public async Task SearchAsync_ShouldFilterOnTheServer_WhenTheFilterableListIsVirtualized()
+    {
+        var cut = RenderLong(count: 150, value: null);
+        var select = cut.Tb().Select("Trail");
+
+        await select.SearchAsync("TRAIL 14");
+        var filtered = cut.Find("[role=listbox]").GetAttribute("data-count");
+        await select.CloseAsync();
+
+        Assert.Equal(("11", "150"), (filtered, cut.Find("[role=listbox]").GetAttribute("data-count")));
+    }
+
+    [Fact]
+    public async Task OpenAsync_ShouldShowEveryOptionAgain_WhenAChoiceClosedTheFilteredList()
+    {
+        var cut = RenderLong(count: 150, value: null);
+        var select = cut.Tb().Select("Trail");
+        await select.SearchAsync("trail 14");
+
+        await select.ChooseAsync("Trail 14");
+        await select.OpenAsync();
+
+        Assert.Equal("150", cut.Find("[role=listbox]").GetAttribute("data-count"));
+    }
+
+    [Fact]
+    public async Task OpenAsync_ShouldShowEveryOptionAgain_WhenTheAppClosedTheFilteredList()
+    {
+        var cut = RenderLong(count: 150, value: null);
+        var select = cut.Tb().Select("Trail");
+        await select.SearchAsync("trail 14");
+        cut.Render(parameters => parameters.Add(picker => picker.Open, true));
+        cut.Render(parameters => parameters.Add(picker => picker.Open, false));
+        var closed = select.IsOpen;
+
+        await select.OpenAsync();
+
+        Assert.False(closed);
+        Assert.Equal("150", cut.Find("[role=listbox]").GetAttribute("data-count"));
+    }
+
+    [Fact]
+    public async Task SearchAsync_ShouldFilterOnTheServer_WhenTheVirtualizedMultiSelectAlsoTakesNewItems()
+    {
+        var cut = Render<TbMultiSelect<string>>(parameters => parameters.Add(select => select.Label, "Trails")
+            .Add(select => select.Filterable, true)
+            .Add(select => select.Items, Enumerable.Range(1, 150).Select(id => $"Trail {id}").ToList())
+            .Add(select => select.NewItem, text => text));
+        var select = cut.Tb().Select("Trails");
+
+        await select.SearchAsync("trail 14");
+
+        Assert.Equal("11", cut.Find("[role=listbox]").GetAttribute("data-count"));
+        Assert.All(select.Options.Where(option => option.StartsWith("Trail", StringComparison.Ordinal)),
+            option => Assert.StartsWith("Trail 14", option));
+    }
+
     [Theory]
     [InlineData(-1, "trail 9", 8)]
     [InlineData(8, "t", 9)]

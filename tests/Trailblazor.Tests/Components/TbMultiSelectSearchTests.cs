@@ -561,14 +561,27 @@ public class TbMultiSelectSearchTests : BunitContext
     }
 
     [Fact]
-    public async Task SearchAsync_ShouldThrow_WhenTheSelectOnlyFiltersInTheBrowser()
+    public async Task SearchAsync_ShouldLeaveOutSelectAll_WhenAFilterableMultiSelectIsFiltered()
     {
         var cut = Render<TbMultiSelect<string>>(parameters => parameters.Add(select => select.Label, "Tags")
-            .Add(select => select.Items, ["Hiking"]).Add(select => select.Filterable, true));
+            .Add(select => select.Items, ["Hiking", "Biking", "Camping"]).Add(select => select.Filterable, true)
+            .Add(select => select.SelectAll, true));
+        var select = cut.Tb().Select("Tags");
+
+        await select.SearchAsync("a");
+
+        Assert.Equal(["Camping"], select.Options);
+    }
+
+    [Fact]
+    public async Task SearchAsync_ShouldThrow_WhenTheSelectHasNoBox()
+    {
+        var cut = Render<TbMultiSelect<string>>(parameters => parameters.Add(select => select.Label, "Tags")
+            .Add(select => select.Items, ["Hiking"]));
 
         var refused = await Assert.ThrowsAsync<InvalidOperationException>(
             () => cut.Tb().Select("Tags").SearchAsync("hik"));
 
-        Assert.Contains("give it a Search or a NewItem", refused.Message);
+        Assert.Contains("has no box to type in", refused.Message);
     }
 }

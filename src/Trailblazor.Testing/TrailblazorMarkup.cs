@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
 using System.Text.Json;
 using AngleSharp.Dom;
@@ -35,6 +36,11 @@ internal sealed class ScriptCalls(IServiceProvider services, Func<Func<Task>, Ta
     Func<Func<bool>, Task> waitFor, Func<IEnumerable<IRenderedComponent<InputFile>>> inputFiles,
     Func<IEnumerable<TbRichTextEditor>> richTextEditors, Action render)
 {
+    private static readonly ConditionalWeakTable<IServiceProvider, Dictionary<string, string>> TypedBy = new();
+
+    // What a test typed in each select's box, by combobox id, for the filter the browser runs and bUnit doesn't.
+    public Dictionary<string, string> Typed => TypedBy.GetOrCreateValue(services);
+
     // The drag events of the sortable list or grid with this accessible name, among those still in use.
     public SortableEvents Sortable(string? name) => Attached(() =>
     {
@@ -850,6 +856,11 @@ public sealed class TrailblazorMarkup
     /// count.</summary>
     public TbAccordionItemDriver AccordionItem(string header) => new(header, _findAll);
 
+    /// <summary>The <c>TbAccordionItem</c> that <paramref name="item"/> finds, given the item or its header's button,
+    /// such as one with custom <c>TitleContent</c> and an id: <c>cut.Tb().AccordionItem(() =&gt; cut.Find("#gear"))</c>.
+    /// The element is found again each time, as with <see cref="Within"/>.</summary>
+    public TbAccordionItemDriver AccordionItem(Func<IElement> item) => new(item, _findAll);
+
     /// <summary>The <c>TbAlert</c> whose text contains this, ignoring case and treating any run of whitespace as one
     /// space.</summary>
     public TbAlertDriver Alert(string text) => new(() =>
@@ -930,8 +941,14 @@ public sealed class TrailblazorMarkup
         var buttons = all.Where(button => Choices.NameOf(button) == name).ToList();
         return buttons.Count == 1 ? buttons[0] : throw new InvalidOperationException(buttons.Count == 0
             ? $"No button is named \"{name}\".{Choices.Present("buttons", "named", all.Select(Choices.NameOf))}"
+                + PopoverTriggerHint(name)
             : $"{buttons.Count} buttons are named \"{name}\".");
     }, _scripts);
+
+    // A popover's own Trigger can be a plain button, which Button doesn't find.
+    private string PopoverTriggerHint(string name) =>
+        _findAll("[data-part=trigger][aria-haspopup=dialog]").Any(trigger => Choices.NameOf(trigger) == name)
+            ? $" The popover trigger named \"{name}\" isn't a TbButton; use Popover(\"{name}\") to open it." : "";
 
     /// <summary>The <c>TbLink</c> with this accessible name, a link or, without an address, a button.</summary>
     public TbLinkDriver Link(string name) => new(() =>
@@ -1099,6 +1116,13 @@ public sealed class TrailblazorMarkup
             controls.Count == 0 ? $"No tooltip's trigger is named \"{trigger}\"."
                 : $"{controls.Count} tooltips' triggers are named \"{trigger}\".");
     });
+
+    /// <summary>The <c>TbTooltip</c> around the element <paramref name="trigger"/> finds, such as a chip or an icon
+    /// that isn't a button or link: <c>cut.Tb().Tooltip(() =&gt; cut.Find("#permit"))</c>. The element is found again
+    /// each time, as with <see cref="Within"/>.</summary>
+    public TbTooltipDriver Tooltip(Func<IElement> trigger) => new(() =>
+        trigger().ParentElement?.Closest(".tb-tooltip-anchor")
+        ?? throw new InvalidOperationException("The element isn't inside a tooltip's anchor."));
 
     /// <summary>The <c>TbPopconfirm</c> whose trigger has this name.</summary>
     public TbPopconfirmDriver Popconfirm(string trigger) => new(trigger, _findAll);
@@ -1307,8 +1331,8 @@ public sealed class TbSelectDriver : TbFieldDriver
 
     /// <summary>The options' names, in order, leaving out a static select's placeholder, the extra option it adds to
     /// keep a value that matches no option, and the message an empty list shows. An option with content of its own is
-    /// named by its <c>Text</c>.</summary>
-    public IReadOnlyList<string> Options => OptionElements().Select(Choices.NameOf).ToList();
+    /// named by its <c>Text</c>. After <see cref="SearchAsync"/>, it leaves out the options the box hides.</summary>
+    public IReadOnlyList<string> Options => ShownOptions().Select(Choices.NameOf).ToList();
 
     /// <summary>The option with this name, whether it's disabled and chosen, and the group it's in. Throws if no option
     /// or more than one option has this name.</summary>
@@ -1372,22 +1396,36 @@ public sealed class TbSelectDriver : TbFieldDriver
     /// </summary>
     public async Task UnchooseAsync(params string[] options) => await SetChosenAsync(options, choose: false);
 
-    /// <summary>Types the text in the box above a <c>TbMultiSelect</c>'s list, as a user does, opening the list first,
-    /// and waits for the options: the results of its <c>Search</c>, or with <c>NewItem</c> the option that adds the
-    /// text. Choose one of them next with <see cref="ChooseAsync"/>, which keeps the list as it is. A select whose
-    /// box only filters in the browser, which bUnit doesn't run, throws, as one with no box does.</summary>
+    /// <summary>Types the text in the box above the list, as a user does, opening the list first, and waits for the
+    /// options: the results of a <c>TbMultiSelect</c>'s <c>Search</c>, or with <c>NewItem</c> the option that adds
+    /// the text. Without a <c>Search</c>, the box narrows the options to those whose text holds what was typed,
+    /// ignoring case and accents, as the browser does, so <see cref="Options"/> and <see cref="ChooseAsync"/> see
+    /// only those until the list closes. Choose one of them next with <see cref="ChooseAsync"/>, which keeps the list
+    /// as it is. A select with no box throws.</summary>
     public async Task SearchAsync(string text)
     {
         await OpenAsync();
         // The box sits in the popup the combobox controls, beside the listbox.
         var popup = $"[id='{_find().GetAttribute("aria-controls")}']";
-        if (_findAll($"{popup} [role=listbox][data-results-for]").Count == 0)
+        var filter = _findAll($"{popup} [data-part=filter]").FirstOrDefault() ?? throw new InvalidOperationException(
+            "This select has no box to type in; give it Filterable, or a Search or NewItem on a multiple select.");
+        var searches = _findAll($"{popup} [role=listbox][data-search]").Count > 0;
+        if (!searches)
         {
-            throw new InvalidOperationException("This select doesn't hand what is typed to the app: give it a Search "
-                + "or a NewItem. A Filterable select filters in the browser, which bUnit doesn't run.");
+            _scripts.Typed[_find().Id!] = text.Trim();
         }
 
-        await _findAll($"{popup} [data-part=filter]")[0].InputAsync(new ChangeEventArgs { Value = text });
+        if (_findAll($"{popup} [role=listbox][data-results-for]").Count > 0)
+        {
+            await filter.InputAsync(new ChangeEventArgs { Value = text });
+        }
+
+        if (!searches && IsVirtualized())
+        {
+            // A long list is filtered on the server, so pass it what was typed, as the browser does.
+            var toggle = _scripts.Select(_find().Id);
+            await _scripts.InvokeAsync(() => toggle.OnFilter(text.Trim()));
+        }
     }
 
     /// <summary>Types the text in the box above a <c>TbMultiSelect</c>'s list, as <see cref="SearchAsync"/> does, and
@@ -1475,6 +1513,11 @@ public sealed class TbSelectDriver : TbFieldDriver
             throw new InvalidOperationException("This select is disabled or read-only, so its list can't open.");
         }
 
+        if (!control.HasAttribute("data-open"))
+        {
+            await ForgetTypedAsync(control.Id!);
+        }
+
         if (control.HasAttribute("data-open") == open)
         {
             return;
@@ -1488,6 +1531,21 @@ public sealed class TbSelectDriver : TbFieldDriver
 
         var toggle = _scripts.Select(_find().Id);
         await _scripts.InvokeAsync(() => toggle.OnToggle(open));
+        if (!open)
+        {
+            await ForgetTypedAsync(control.Id!);
+        }
+    }
+
+    // The browser empties the box whenever the list closes, even when the app closes it, which shows every option
+    // again.
+    private async Task ForgetTypedAsync(string id)
+    {
+        if (_scripts.Typed.Remove(id, out var typed) && typed != "" && IsVirtualized())
+        {
+            var toggle = _scripts.Select(id);
+            await _scripts.InvokeAsync(() => toggle.OnFilter(""));
+        }
     }
 
     private (IEnumerable<IElement> Options, bool Multiple) Choosable()
@@ -1496,8 +1554,30 @@ public sealed class TbSelectDriver : TbFieldDriver
         Choices.ThrowIfStaticOrDisabled(control);
         // A filterable select points to the dialog that holds its filter and listbox.
         var controls = control.GetAttribute("aria-controls");
-        return (OptionElements(), _findAll($"[id='{controls}'][aria-multiselectable=true], "
+        return (ShownOptions(), _findAll($"[id='{controls}'][aria-multiselectable=true], "
             + $"[id='{controls}'] [aria-multiselectable=true]").Count > 0);
+    }
+
+    private bool IsVirtualized()
+    {
+        var controls = _find().GetAttribute("aria-controls");
+        return _findAll($"[id='{controls}'][data-count], [id='{controls}'] [data-count]").Count > 0;
+    }
+
+    // As the browser's filter does, keep a long list's options (the server filtered them) and the "Add" option, and
+    // hide "Select all" while anything is typed.
+    private IEnumerable<IElement> ShownOptions()
+    {
+        var control = _find();
+        if (!IsOpen || !_scripts.Typed.TryGetValue(control.Id!, out var typed) || typed == "")
+        {
+            return OptionElements();
+        }
+
+        return OptionElements().Where(option => option.HasAttribute("data-index")
+            || option.GetAttribute("data-part") == "add" || (option.GetAttribute("data-part") != "select-all"
+                && TextFold.Contains(option.GetAttribute("data-text") is { Length: > 0 } text ? text
+                    : option.TextContent, typed)));
     }
 
     private IEnumerable<IElement> OptionElements()
@@ -2291,14 +2371,17 @@ public sealed class TbPaginationDriver
     }
 }
 
-/// <summary>A <c>TbAccordionItem</c>, found by its header's text.</summary>
+/// <summary>A <c>TbAccordionItem</c>, found by its header's text or an element.</summary>
 public sealed class TbAccordionItemDriver
 {
-    private readonly string _header;
+    private readonly Func<IElement> _trigger;
     private readonly Func<string, IReadOnlyList<IElement>> _findAll;
 
     internal TbAccordionItemDriver(string header, Func<string, IReadOnlyList<IElement>> findAll) =>
-        (_header, _findAll) = (header, findAll);
+        (_trigger, _findAll) = (() => Find(header, findAll), findAll);
+
+    internal TbAccordionItemDriver(Func<IElement> item, Func<string, IReadOnlyList<IElement>> findAll) =>
+        (_trigger, _findAll) = (() => TriggerOf(item()), findAll);
 
     /// <summary>The item, around its header and panel.</summary>
     public IElement Element => Trigger.Closest(".tb-accordion__item")!;
@@ -2308,18 +2391,22 @@ public sealed class TbAccordionItemDriver
     public string? Error => ShownError.Of(Trigger, _findAll);
 
     /// <summary>The header's button, whose <c>aria-expanded</c> says whether the item is open.</summary>
-    public IElement Trigger
+    public IElement Trigger => _trigger();
+
+    private static IElement Find(string header, Func<string, IReadOnlyList<IElement>> findAll)
     {
-        get
-        {
-            var triggers = _findAll("button.tb-accordion__trigger")
-                .Where(trigger => Choices.NameOf(trigger) == _header || TitleTexts(trigger).Contains(_header))
-                .ToList();
-            return triggers.Count == 1 ? triggers[0] : throw new InvalidOperationException(triggers.Count == 0
-                ? $"No accordion item's header reads \"{_header}\"."
-                : $"{triggers.Count} accordion items' headers read \"{_header}\".");
-        }
+        var triggers = findAll("button.tb-accordion__trigger")
+            .Where(trigger => Choices.NameOf(trigger) == header || TitleTexts(trigger).Contains(header))
+            .ToList();
+        return triggers.Count == 1 ? triggers[0] : throw new InvalidOperationException(triggers.Count == 0
+            ? $"No accordion item's header reads \"{header}\"."
+            : $"{triggers.Count} accordion items' headers read \"{header}\".");
     }
+
+    // An item's header comes before its panel, so the first trigger in the item is its own.
+    private static IElement TriggerOf(IElement element) => element.Matches("button.tb-accordion__trigger") ? element
+        : element.QuerySelector("button.tb-accordion__trigger")
+            ?? throw new InvalidOperationException("The element isn't an accordion item or its header's button.");
 
     // In a header that shows a badge, any run of title text outside the badge also names the item, so a header with a
     // count is found by its title alone.
@@ -2349,7 +2436,7 @@ public sealed class TbAccordionItemDriver
         }
 
         return trigger.HasAttribute("disabled")
-            ? throw new InvalidOperationException($"The accordion item \"{_header}\" is disabled.")
+            ? throw new InvalidOperationException($"The accordion item \"{Choices.NameOf(trigger)}\" is disabled.")
             : trigger.ClickAsync(new MouseEventArgs { Detail = 1 });
     }
 }
@@ -3964,7 +4051,7 @@ public sealed class TbRibbonDriver
         .QuerySelector(":scope > .tb-tabs > [role=tabpanel]:not([hidden]) > [data-part=commands]");
 }
 
-/// <summary>A <c>TbTooltip</c>, found by its trigger's name.</summary>
+/// <summary>A <c>TbTooltip</c>, found by its trigger's name or the trigger itself.</summary>
 public sealed class TbTooltipDriver
 {
     private readonly Func<IElement> _find;
@@ -6158,7 +6245,8 @@ public sealed class TbTreeDriver
         Func<string, IReadOnlyList<IElement>>? findAll) =>
         (_find, _branch, _scripts, _findAll) = (find, branch, scripts, findAll);
 
-    /// <summary>The texts of the rows that show, in order. In a branch, only the rows inside it count.</summary>
+    /// <summary>The texts of the rows that show, in order, as the app gives them, spaces included: the texts a path
+    /// matches. In a branch, only the rows inside it count.</summary>
     public IReadOnlyList<string> Texts => [.. Shown().Select(row => row.GetAttribute("data-text") ?? "")];
 
     /// <summary>The rows inside the row at this path, as a driver whose paths start there, such as

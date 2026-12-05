@@ -22,6 +22,18 @@ public class LookupFailureTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Button_ShouldPointToPopover_WhenTheNameIsAPopoversOwnPlainTrigger(string browser)
+    {
+        var page = await OpenAsync(browser, "/popover-disabled");
+
+        var error = await Assert.ThrowsAsync<TimeoutException>(() => page.Tb().Button("Account").IsBusyAsync());
+
+        Assert.Equal("No button named \"Account\" appeared within 5 seconds. The buttons are named: \"Help\". The "
+            + "popover trigger named \"Account\" isn't a TbButton; use Popover(\"Account\") to open it.",
+            error.Message);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Link_ShouldFailWithinTheShortWaitAndListTheLinks_WhenNoneHasTheName(string browser)
     {
         var page = await OpenAsync(browser, "/link");

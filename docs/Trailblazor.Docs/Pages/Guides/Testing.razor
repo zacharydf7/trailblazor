@@ -152,8 +152,9 @@
                         <td>
                             Types in the box of a multi-select with <code>Search</code> or <code>NewItem</code> and
                             waits for the results, which <code>ChooseAsync</code> then picks from. <code>AddAsync(text)</code>
-                            types the text and chooses the "Add" option. A select that only filters in the browser, with
-                            <code>Filterable</code>, throws, since bUnit runs no script.
+                            types the text and chooses the "Add" option. On a <code>Filterable</code> select it narrows
+                            the options as the browser does, ignoring case and accents, so <code>Options</code> and
+                            <code>ChooseAsync</code> see only those until the list closes.
                         </td>
                     </tr>
                     <tr>
@@ -372,8 +373,9 @@
                             <code>ExpandAsync</code>, <code>CollapseAsync</code>, <code>SelectAsync</code>,
                             <code>CheckAsync</code>, <code>ActivateAsync</code> and the drag steps
                             <code>DragBeforeAsync</code>, <code>DragAfterAsync</code> and <code>DragIntoAsync</code>.
-                            <code>Texts</code> reads the rows that show, <code>Row(text)</code> finds the one row that
-                            shows a text at any depth, and <code>Branch(path)</code> scopes the helpers to a row's
+                            <code>Texts</code> reads the rows that show, with each text as the app gives it, spaces
+                            included, so a text it returns works in a path. <code>Row(text)</code> finds the one row
+                            that shows a text at any depth, and <code>Branch(path)</code> scopes the helpers to a row's
                             branch, with paths that start inside it. <code>ExpandAllAsync</code> opens this tree's
                             rows only; a tree inside a row is its own tree, so open it with its own helper. After the
                             app calls the tree's own <code>ExpandAllAsync()</code>, a tree of <code>TbTreeItem</code>s
@@ -423,8 +425,11 @@
                         <th scope="row"><code>AccordionItem(header).ExpandAsync()</code></th>
                         <td>
                             Opens the item and hands back its panel; <code>CollapseAsync()</code> closes it. The header
-                            is its full name, or just its title when the header also shows a badge. <code>Error</code>
-                            reads the item's error the same way as <code>ErrorOf</code> on tabs.
+                            is its full name, or just its title when the header also shows a badge. For a header
+                            built from <code>TitleContent</code>, pass a function that finds the item or its header's
+                            button, such as <code>AccordionItem(() =&gt; cut.Find("#gear"))</code> for an item with
+                            that id. <code>Error</code> reads the item's error the same way as <code>ErrorOf</code> on
+                            tabs.
                         </td>
                     </tr>
                     <tr>
@@ -512,7 +517,10 @@
                             and <code>IsBusy</code> reads whether <code>Loading</code>, its form's submit or a click
                             still running has made it busy.
                             <code>IsPressed</code> and <code>IsMixed</code> read a toggle's state, and
-                            <code>IsDisabled</code> and <code>DisabledReason</code> whether it's disabled and why.
+                            <code>IsDisabled</code> and <code>DisabledReason</code> whether it's disabled and why. A
+                            popover's custom <code>Trigger</code> can be a plain button rather than a
+                            <code>TbButton</code>, so <code>Button(name)</code> doesn't find it; open it with
+                            <code>Popover(trigger)</code>, as the error then says.
                         </td>
                     </tr>
                     <tr>
@@ -790,8 +798,10 @@
                     <tr>
                         <th scope="row"><code>Tooltip(trigger).Text</code></th>
                         <td>
-                            Reads the text of the tooltip around the button or link with this name. bUnit's markup
-                            holds that text from the start, so nothing has to show the tooltip first.
+                            Reads the text of the tooltip around the button or link with this name. For another
+                            trigger, such as a chip, pass a function that finds it:
+                            <code>Tooltip(() =&gt; cut.Find("#permit"))</code>. bUnit's markup holds that text from
+                            the start, so nothing has to show the tooltip first.
                         </td>
                     </tr>
                     <tr>
@@ -2528,6 +2538,7 @@
             + "long list that shows only the options in view, it times out on a missing name instead. "
             + "`SearchAsync(text)` types in the box of a multi-select with `Search` or `NewItem`, or a `Filterable` "
             + "one, and waits for the results, and `AddAsync(text)` types the text and chooses the \"Add\" option. "
+            + "On a `Filterable` select, `OptionsAsync()` then lists only the options left showing. "
             + "A multiple select's list that was open before `ChooseAsync` or `UnchooseAsync` stays open."),
         new("Text field or code field", "Its label", "`TextField(label).EnterAsync(text)` types the text and waits "
             + "until the app has it, a code field's `OnComplete` included, `TextAsync()` reads what the field shows, "
@@ -2619,6 +2630,7 @@
         new("Tree", "Its name", "`Tree(name)` expands, collapses, selects, checks, activates and drags rows by the "
             + "texts along their path, waiting each time until the app has run its callback; a drag that lands "
             + "nowhere, such as onto one of the moving rows, returns at once. `TextsAsync()` reads the rows that show, "
+            + "with each text as the app gives it, spaces included, so a text it returns works in a path; "
             + "`RowAsync(text)` finds the one row that shows a text at any depth, and `Branch(path)` scopes the "
             + "helpers to a row's branch, with paths that start inside it. `ExpandAllAsync()` opens this tree's rows "
             + "only; a tree inside a row is its own tree, so open it with its own helper. After the app calls the "
@@ -2667,7 +2679,8 @@
         new("Accordion", "An item's header, or its title alone beside a badge",
             "`AccordionItem(header).ExpandAsync()` opens the item, waits until the app's `ExpandedChanged` has run "
             + "and it is open, and hands back its panel; `CollapseAsync()` closes it. `ErrorAsync()` reads the "
-            + "item's error: its `Error`, \"Has errors\" for an `Invalid` item, or null."),
+            + "item's error: its `Error`, \"Has errors\" for an `Invalid` item, or null. For a header built from "
+            + "`TitleContent`, pass a locator for the item or its header's button instead of the header."),
         new("Tooltip", "Its trigger, or its trigger's name", "`Tooltip(trigger).TextAsync()` rests the pointer on "
             + "the trigger and returns the tooltip's text once it shows; the trigger is a locator, or a button's or "
             + "link's name."),
@@ -2806,7 +2819,9 @@
             + "reset button until the form's `OnReset` has run. "
             + "`IsBusyAsync()` reads whether it's busy, and `IsPressedAsync()` and `IsMixedAsync()` whether a toggle "
             + "is pressed or mixed. `IsDisabledAsync()` and `DisabledReasonAsync()` read whether it's disabled and "
-            + "why. With no button of that name after five seconds, each throws, listing the buttons there."),
+            + "why. With no button of that name after five seconds, each throws, listing the buttons there, and "
+            + "says when the name is a popover's custom trigger that isn't a `TbButton`, which `Popover(trigger)` "
+            + "opens."),
         new("Link", "Its name", "`Link(name).ClickAsync()` clicks it once the page is interactive, then waits until "
             + "the app has run its `OnClick`, the page it goes to has replaced this one, or a dialog opens. On a static "
             + "page it follows a link with an address and throws for one without. With no link of that name after five "

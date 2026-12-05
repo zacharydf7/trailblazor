@@ -208,6 +208,56 @@ public class TrailblazorMarkupTests : BunitContext
     }
 
     [Fact]
+    public async Task AccordionItem_ShouldFindTheItemByAnElement_WhenGivenTheItemOrItsHeadersButton()
+    {
+        var cut = Render<TbAccordionItem>(parameters => parameters.AddUnmatched("id", "gear")
+            .Add(item => item.TitleContent, builder =>
+            {
+                builder.OpenElement(0, "span");
+                builder.AddAttribute(1, "id", "gear-title");
+                builder.AddContent(2, "Gear list");
+                builder.CloseElement();
+            }).AddChildContent("Tent, stove"));
+
+        await cut.Tb().AccordionItem(() => cut.Find("#gear")).ExpandAsync();
+        var opened = cut.Find("button").GetAttribute("aria-expanded");
+        await cut.Tb().AccordionItem(() => cut.Find("button")).CollapseAsync();
+
+        Assert.Equal(("true", "false"), (opened, cut.Find("button").GetAttribute("aria-expanded")));
+        Assert.Throws<InvalidOperationException>(() => cut.Tb().AccordionItem(() => cut.Find("#gear-title")).Trigger);
+        Assert.Throws<InvalidOperationException>(
+            () => cut.Tb().AccordionItem(() => cut.Find("[role=region]")).Trigger);
+    }
+
+    [Fact]
+    public void Tooltip_ShouldFindTheTooltipByAnElement_WhenItsTriggerIsNotAButtonOrLink()
+    {
+        var cut = Render<TbTooltip>(parameters => parameters.Add(tooltip => tooltip.Text, "Permit needed")
+            .AddChildContent("<span id=\"permit\" tabindex=\"0\">Permit</span>"));
+
+        Assert.Equal("Permit needed", cut.Tb().Tooltip(() => cut.Find("#permit")).Text);
+        Assert.Throws<InvalidOperationException>(() => cut.Tb().Tooltip("Permit").Text);
+    }
+
+    [Fact]
+    public void Button_ShouldPointToPopover_WhenTheNameIsAPopoversOwnPlainTrigger()
+    {
+        var cut = Render<TbPopover>(parameters => parameters
+            .Add(popover => popover.Trigger, (RenderFragment<PopoverTrigger>)(trigger => builder =>
+            {
+                builder.OpenElement(0, "button");
+                builder.AddMultipleAttributes(1, trigger.Attributes);
+                builder.AddContent(2, "Trail help");
+                builder.CloseElement();
+            })).AddChildContent("Stay on the trail."));
+
+        var error = Assert.Throws<InvalidOperationException>(() => cut.Tb().Button("Trail help").IsBusy);
+
+        Assert.Equal("No button is named \"Trail help\". The popover trigger named \"Trail help\" isn't a TbButton; use "
+            + "Popover(\"Trail help\") to open it.", error.Message);
+    }
+
+    [Fact]
     public async Task TextField_ShouldRefuseToType_WhenItsFieldsetIsDisabledOrItIsReadOnlyByAria()
     {
         var fieldset = Render(builder =>

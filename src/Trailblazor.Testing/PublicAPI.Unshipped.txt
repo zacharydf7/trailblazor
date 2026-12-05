@@ -22,6 +22,8 @@ Trailblazor.Testing.FakeBrowserService.CanPickFolder.get -> bool
 Trailblazor.Testing.FakeBrowserService.CanPickFolder.set -> void
 Trailblazor.Testing.FakeBrowserService.CanPickFolderAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.TbAccordionItemDriver.Error.get -> string?
+Trailblazor.Testing.TrailblazorMarkup.AccordionItem(System.Func<AngleSharp.Dom.IElement!>! item) -> Trailblazor.Testing.TbAccordionItemDriver!
+Trailblazor.Testing.TrailblazorMarkup.Tooltip(System.Func<AngleSharp.Dom.IElement!>! trigger) -> Trailblazor.Testing.TbTooltipDriver!
 Trailblazor.Testing.TbTabsDriver.ErrorOf(string! tab) -> string?
 Trailblazor.Testing.FakeDialogService.AnswerWithConfirm<TDialog>() -> void
 Trailblazor.Testing.TbMenuDriver.IsDisabled(params string![]! path) -> bool
