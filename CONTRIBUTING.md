@@ -442,6 +442,10 @@ A pattern such as `--filter "*GridItems*"` runs one class, and `--job Short` giv
 go to `BenchmarkDotNet.Artifacts`, which git ignores. The data is generated from a fixed seed, so every run measures
 the same rows.
 
+- `FormBenchmarks`: a form of 40 fields across four tabs, all rendered at once as `RenderAllPanels` does in a dialog.
+  It runs with text fields only and with three selects on each tab (one of 200 options, two of 20), renders each form
+  statically and in bUnit, and prints its element count to the run's log, to show what the options of closed selects
+  cost.
 - `GridItemsBenchmarks`: a data grid given 100,000 rows as `Items` renders a page of 50 with no sort, filter or search
   (`FirstPage`, the baseline), `Sorted` by text, `Filtered` by a Contains filter, `Searched` for text and `Grouped` by a
   column. The grid does that work over every row in .NET on each change, so each case's difference from the baseline is
@@ -456,8 +460,9 @@ the same rows.
   measurement.
 
 The grid and tree render statically with Blazor's `HtmlRenderer`, as a prerendered page does, so their times include
-writing the HTML but none of the browser's work, which `GridManyRowsTests` covers. The select renders in bUnit, as on an
-interactive page.
+writing the HTML but none of the browser's work, which `GridManyRowsTests` covers. `SelectFilterBenchmarks` renders in
+bUnit, as on an interactive page. `FormBenchmarks` renders both ways: a static render keeps a native `<select>` with
+every option, which a page without scripts needs, while the interactive render is the dialog's case.
 
 ## Translations
 
