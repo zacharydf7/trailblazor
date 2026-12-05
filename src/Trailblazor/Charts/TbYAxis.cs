@@ -51,6 +51,15 @@ public sealed class TbYAxis : ComponentBase, IDisposable
     [Parameter]
     public bool Logarithmic { get; set; }
 
+    /// <summary>Whether the axis runs the other way, with its low end at the top, for measures where lower is
+    /// better, such as a rank or a race time. Only the scale turns over: the values, the axis's marks, the tooltips,
+    /// the reference lines' text and the data table stay as they are. Bars and areas grow down from zero, or from the
+    /// low end of a <see cref="Logarithmic"/> axis, and a horizontal chart's axis runs from the plot's end: from the
+    /// right, or from the left in a right-to-left layout. Works with <see cref="Logarithmic"/>. False by default.
+    /// </summary>
+    [Parameter]
+    public bool Reversed { get; set; }
+
     /// <inheritdoc />
     protected override void OnParametersSet()
     {

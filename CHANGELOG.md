@@ -167,6 +167,7 @@ site's Upgrading page is built from both.
 
 #### 2026-12-05
 
+- `TbYAxis` has `Reversed`, which puts the value axis's low end at the top, for measures where lower is better, such as a rank. Bars hang down from zero, with their rounded end and value label at the bottom (`tb-chart__bar--bottom`, `data-side="below"`), and on a horizontal chart the axis runs from the plot's end, from the right or, in a right-to-left layout, from the left, with each bar's rounded end at its start (`tb-chart__bar--start`). The axis's marks, tooltips and data table keep their values (#927).
 - A `TbDataGrid` text or number filter shows "Any" (`Labels.FilterAny`) as its placeholder while it filters nothing, as the choice filters already do; a date filter still shows its format. `TbNumberField` has `Placeholder` (#926).
 - In a `TbDataGrid`, a cell that can start an edit (`data-editable`) shows a text cursor and an inset outline under the pointer. The outline is in the new `--tb-data-grid-editable-outline-color` (`--tb-border-strong` unless set), or `CanvasText` in forced colors, and a cell with its editor open, in a selected range, changed or showing the focus ring has none. Touch screens, which have no hover, show no hint (#924).
 - On Linux, a time skipped when a zone's base offset changed, such as 2:45 in Caracas on May 1, 2016, now moves past the gap in `TbDateTimePicker`, `TbScheduler` and pasted `TbDataGrid` times, as daylight-saving gaps already did; a time such a change repeats is its first occurrence (#941).

@@ -348,7 +348,8 @@ public partial class TbChart<TItem>
             new ChartSeriesValues(part.Name, part.Bars, part.Line, [.. _rows.Select(part.ValueAt)], part.IsHidden,
                 part.Filled, EdgeValue(part, edges?.Before, true, stacked),
                 EdgeValue(part, edges?.After, false, stacked), part.HasMarkers ?? items.Count <= MostMarkers))]);
-        var axis = Axes.Y is { } y ? new ChartValueAxis(y.Min, y.Max, y.Step, y.Format, y.Logarithmic) : default;
+        var axis = Axes.Y is { } y ? new ChartValueAxis(y.Min, y.Max, y.Step, y.Format, y.Logarithmic, y.Reversed)
+            : default;
         if (axis.Log && Stacking == ChartStacking.Percent)
         {
             throw new InvalidOperationException($"A {nameof(TbYAxis.Logarithmic)} {nameof(TbYAxis)} can't show a "
@@ -667,7 +668,7 @@ public partial class TbChart<TItem>
 
     // A reference line or band as the chart shows it: the shares of its axis it runs between, which are the same for
     // a line, what the list under the data table says for it, and what the plot says, which may leave out the value.
-    // On the value axis the shares count from the axis's low end, and along the items from the plot's start. A
+    // On the value axis the shares count from the plot's bottom, and along the items from the plot's start. A
     // reference that lies outside the plot, or at a place the chart doesn't have, is listed and not drawn.
     private readonly record struct PlacedReference(TbChartReference Reference, bool Band, bool Along, double Low,
         double High, string Text)
@@ -683,12 +684,20 @@ public partial class TbChart<TItem>
         .Where(one => one.Values is not null || one.Places is not null).Select(one =>
     {
         var band = one is TbReferenceBand;
-        // On a logarithmic axis a value of zero or below has no place, so a line there is listed and not drawn.
-        double Place(double value) => plan.Ticks.Log && value <= 0 ? -1 : plan.Ticks.Share(value);
+        // On a logarithmic axis a value of zero or below has no place, so a line there is listed and not drawn: it
+        // is put past the axis's low end.
+        double Place(double value) => !(plan.Ticks.Log && value <= 0) ? plan.Ticks.Share(value)
+            : plan.Ticks.Reversed ? 2 : -1;
         var (from, to, low, high) = one.Values is { } values
             ? (Place(values.Low), Place(values.High), plan.ReferenceText(values.Low),
                 plan.ReferenceText(values.High))
             : AlongItems(plan, one, band);
+        // A reversed axis has a band's higher value nearer the plot's bottom.
+        if (one.Values is not null && plan.Ticks.Reversed)
+        {
+            (from, to) = (to, from);
+        }
+
         // A line's wording has no place for the second value, which is the same as its first.
         var text = string.Format(CultureInfo.CurrentCulture, band
             ? Labels.ReferenceBand ?? Localizer[TbStrings.ChartReferenceBand]

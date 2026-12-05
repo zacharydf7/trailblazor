@@ -1,0 +1,15 @@
+<TbChart Items="Months" X="month => month.Name" Title="Ridge Loop's rank among the park's trails">
+    <TbYAxis Reversed Min="1" Max="10" Step="1" Title="Rank (1 is the most hiked)" />
+    <TbLineSeries Name="Rank" Value="month => month.Rank" Markers />
+</TbChart>
+
+@code {
+    // A rank is better the lower it is, so first place sits at the top.
+    private static readonly Month[] Months =
+    [
+        new("Jan", 9), new("Feb", 8), new("Mar", 6), new("Apr", 4), new("May", 2), new("Jun", 1),
+        new("Jul", 1), new("Aug", 2), new("Sep", 3), new("Oct", 5), new("Nov", 7), new("Dec", 8),
+    ];
+
+    private sealed record Month(string Name, int Rank);
+}

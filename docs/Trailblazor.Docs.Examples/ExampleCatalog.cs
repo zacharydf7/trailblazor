@@ -1295,6 +1295,12 @@ public static class ExampleCatalog
                     + "makes each step up the axis the same ratio, so steady growth is a straight line and the early "
                     + "months aren't flat along the bottom. Its ends are the powers of ten that hold the values, "
                     + "unless `Min` and `Max` set them.", typeof(ChartLogExample)),
+                new("reversed", "Reversed axis", "For measures where lower is better, such as a rank, `Reversed` on "
+                    + "the `TbYAxis` puts the axis's low end at the top, so first place is the highest point. Only "
+                    + "the scale turns over: the axis's marks, the tooltips and the data table write the values as "
+                    + "they are. Here `Min=\"1\"` puts first place on the top edge. Bars hang down from zero, and a "
+                    + "value below zero rises from it; a horizontal chart's axis runs from the plot's end; and it "
+                    + "works with `Logarithmic`.", typeof(ChartReversedExample)),
                 new("long", "Many points", "An axis shows only the labels it has room for, evenly spaced, and shows "
                     + "more as the chart gets wider, or taller for the names down a horizontal chart. A line of "
                     + "more than 30 points has no markers. `Height` sets the height of the plot, and the chart is "
@@ -1354,7 +1360,7 @@ public static class ExampleCatalog
             Anatomy = """
                 <TbChart Items="…" X="…" Title="…">
                     <TbXAxis Title="…" Format="…" Scale="…" Zoomable @bind-View="…" />
-                    <TbYAxis Title="…" Format="…" Logarithmic />
+                    <TbYAxis Title="…" Format="…" Logarithmic Reversed />
                     <TbBarSeries Name="…" Value="…" />
                     <TbLineSeries Name="…" Value="…" />
                     <TbLineSeries SplitBy="…" Value="…" />
@@ -1481,8 +1487,9 @@ public static class ExampleCatalog
             AppDuties =
             [
                 "Give the chart a `Title` or an `AriaLabel`.",
-                "Say that a logarithmic value axis is one, in its `Title` or beside the chart, as \"Downloads (log "
-                    + "scale)\": it is easily read as linear.",
+                "Say that a logarithmic or reversed value axis is one, in its `Title` or beside the chart, as "
+                    + "\"Downloads (log scale)\" or \"Rank (1 is the most hiked)\": either is easily read as an "
+                    + "ordinary axis.",
                 "Name each series for what it measures, with its unit where that isn't plain, as in \"Rainfall "
                     + "(mm)\".",
                 "Say what matters about the chart in the text beside it, such as \"Bookings peak on Saturday\", "
@@ -1581,7 +1588,8 @@ public static class ExampleCatalog
                 new("Right to left, an upright chart runs from the right: the first item is at the right edge."),
                 new("On a horizontal chart `TbYAxis` still sets the value axis, which runs along the bottom, and "
                     + "`TbXAxis` the axis the items run down. The value axis's low end is at the left, or at the "
-                    + "right in a right-to-left layout, and the first item is at the top."),
+                    + "right in a right-to-left layout, and the other way around when it is `Reversed`; the first "
+                    + "item is at the top."),
                 new("On a horizontal chart a name longer than two fifths of the chart's width is cut short with an "
                     + "ellipsis, and the tooltip and the data table have it whole. When the plot is too short to "
                     + "give every name a line, names are left out evenly so the rest don't overlap; give a chart "

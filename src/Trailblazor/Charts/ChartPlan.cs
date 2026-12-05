@@ -13,11 +13,11 @@ internal sealed record ChartSeriesValues(string Name, bool Bars, ChartCurve Curv
 
 // The value axis as the app set it; null leaves a choice to the chart.
 internal readonly record struct ChartValueAxis(double? Min, double? Max, double? Step, string? Format,
-    bool Log = false);
+    bool Log = false, bool Reversed = false);
 
 // A bar as shares of the plot, from its left and top. Its value end is the one that gets rounded corners; a bar
-// inside a stack has none, nor has one cut off at the plot's edge, and Up says which way it grows from the bar
-// before it.
+// inside a stack has none, nor has one cut off at the plot's edge, and Up says whether it grows up the plot from the
+// bar before it, which a reversed axis turns over.
 internal readonly record struct ChartBar(double X, double Y, double Width, double Height, ChartBarEnd End,
     bool Up = true);
 
@@ -146,7 +146,7 @@ internal sealed class ChartPlan
             .ToList();
         reached.AddRange(alsoReach ?? []);
         var shares = stacking == ChartStacking.Percent && bars.Count + areas.Count > 0;
-        var ticks = TicksFor(reached, axis, shares, bars.Count > 0);
+        var ticks = TicksFor(reached, axis, shares, bars.Count > 0) with { Reversed = axis.Reversed };
 
         // A logarithmic axis writes each power of ten with only the decimals it needs: 0.01, 0.1, 1 and 10.
         var format = axis.Format ?? (shares ? "P0"
@@ -266,14 +266,15 @@ internal sealed class ChartPlan
             var left = along.At[place] - BarsShare * along.Slot / 2 + (stacked ? 0 : slot * slotWidth)
                 + (slotWidth - width) / 2;
             // A bar stops at the plot's edge when an end of the axis that the app set is short of it.
-            var top = Math.Clamp(1 - ticks.Share(Math.Max(bar.From, bar.To)), 0, 1);
-            var bottom = Math.Clamp(1 - ticks.Share(Math.Min(bar.From, bar.To)), 0, 1);
-            var up = bar.To >= bar.From;
+            var (start, end) = (Math.Clamp(1 - ticks.Share(bar.From), 0, 1), Math.Clamp(1 - ticks.Share(bar.To), 0, 1));
+            var (top, bottom) = (Math.Min(start, end), Math.Max(start, end));
+            var grows = bar.To >= bar.From;
+            var up = grows != ticks.Reversed;
             // In a stack only the bar farthest from zero on its side has a free end. A bar whose value is beyond the
             // axis is cut off square: a rounded end would say the value is there. A stack's total can be a rounding
             // error past the axis's end, which is no reason to cut it.
             var outermost = !stacked || !piled.Skip(slot + 1).Any(later =>
-                later[place] is { } other && other.To != other.From && other.To >= other.From == up);
+                later[place] is { } other && other.To != other.From && other.To >= other.From == grows);
             var cut = ticks.Share(bar.To) is < -ChartTicks.Slack or > 1 + ChartTicks.Slack;
             marks[place] = new(left, top, width, bottom - top, !outermost ? ChartBarEnd.None
                 : cut ? ChartBarEnd.Cut : up ? ChartBarEnd.Top : ChartBarEnd.Bottom, up);

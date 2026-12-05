@@ -2,8 +2,10 @@ namespace Trailblazor;
 
 // The values a number axis marks, which are the multiples of its step between its ends. An axis the chart picks has
 // a step of 1, 2 or 5 times a power of ten and its ends on marks; an app may set a step or an end of its own. A
-// logarithmic axis marks the powers of ten between its ends, which are above zero, and has no step.
-internal readonly record struct ChartTicks(double Min, double Max, double Step, bool Log = false)
+// logarithmic axis marks the powers of ten between its ends, which are above zero, and has no step. A reversed axis
+// has its low end at the top of the plot.
+internal readonly record struct ChartTicks(double Min, double Max, double Step, bool Log = false,
+    bool Reversed = false)
 {
     // Float division lands a hair off a whole number of steps, such as 0.3 / 0.1; this much is taken as on it.
     internal const double Slack = 1e-9;
@@ -44,9 +46,13 @@ internal readonly record struct ChartTicks(double Min, double Max, double Step, 
         }
     }
 
+    // Where a value sits up the plot: 0 at the bottom and 1 at the top, which are the axis's low and high ends, or
+    // its high and low ends when it is reversed.
+    public double Share(double value) => Reversed ? 1 - FromLow(value) : FromLow(value);
+
     // Where a value sits between the axis's ends: 0 at the low end and 1 at the high one. On a logarithmic axis a
     // value of zero or below is put at the low end, which bars and areas rise from.
-    public double Share(double value) => !Log ? (value - Min) / (Max - Min)
+    private double FromLow(double value) => !Log ? (value - Min) / (Max - Min)
         : value > 0 ? (Math.Log10(value) - Math.Log10(Min)) / (Math.Log10(Max) - Math.Log10(Min)) : 0;
 
     // The powers of ten that hold the values from lowest to highest, both above zero, on a logarithmic axis.
