@@ -1057,6 +1057,27 @@
             A field's error is also announced in <code>TbRoot</code>'s live region. To check that an error has
             cleared, look in the field, not the whole page, as the field's helper's <code>Error</code> does.
         </DocsCallout>
+        <TbText>Some markup works differently from what a test written against plain HTML expects:</TbText>
+        <ul>
+            <li>
+                A <code>TbRadio</code>'s input handles only <code>change</code>, so bUnit's <code>Click()</code> on
+                it throws. Choose with <code>RadioGroup(label).ChooseAsync(option)</code>, or call
+                <code>Change()</code> on the input.
+            </li>
+            <li>
+                A tree's rows are siblings, not nested inside one another, and each says its depth with
+                <code>aria-level</code>. A selector that looks for a row inside its parent row matches nothing, so
+                a test built on one can pass without checking anything. Use the tree helper's paths, such as
+                <code>Tree(name).SelectAsync("River valley", "Fern Gully")</code>, or select rows by
+                <code>aria-level</code>.
+            </li>
+            <li>
+                A <code>TbSortable</code> keys each item by the item itself unless it has a
+                <code>KeySelector</code>, so items that can equal one another, or whose equality changes as
+                they're edited, need a key such as their id. Blazor refuses to render two items with the same key,
+                in a test as in the app, and draws an item whose key changed as a new one.
+            </li>
+        </ul>
 
         <DocsHeading Id="bunit-dialogs" Text="Test dialogs in bUnit" Class="docs-section" />
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">A dialog on its own</TbText>

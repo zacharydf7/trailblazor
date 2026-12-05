@@ -52,7 +52,11 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
     [Parameter]
     public Func<TItem, string>? ItemLabel { get; set; }
 
-    /// <summary>What tells the items apart as they move, such as an id. Defaults to the item itself.</summary>
+    /// <summary>What tells the items apart as they move, such as an id. Defaults to the item itself, which suits
+    /// strings and other values that stay unique. Items that can equal one another, or whose equality changes as
+    /// they're edited (instances of a class that overrides <c>Equals</c>, for example), need a key such as their id:
+    /// Blazor refuses to render two items with the same key, and draws an item whose key changed as a new one.
+    /// </summary>
     [Parameter]
     public Func<TItem, object>? KeySelector { get; set; }
 

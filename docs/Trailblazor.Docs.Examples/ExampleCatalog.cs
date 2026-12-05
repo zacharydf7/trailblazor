@@ -8923,7 +8923,11 @@ public static class ExampleCatalog
                     + "lands.", typeof(SortableWrapExample)),
                 new("content", "Your own content", "`ItemTemplate` draws each item, and long text wraps inside it. "
                     + "`ItemLabel` names the handle when items aren't strings, and `KeySelector` tells items apart as "
-                    + "they move.", typeof(SortableContentExample)),
+                    + "they move. Without one, each item is its own key, so items that can equal one another, or "
+                    + "whose equality changes as they're edited (instances of a class that overrides `Equals`, for "
+                    + "example), need a `KeySelector` such as their id. Blazor refuses to render two items with the "
+                    + "same key, and draws an item whose key changed as a new one.",
+                    typeof(SortableContentExample)),
                 new("disabled", "Disabled", "`Disabled` turns off the handles and dragging, so people can't change the "
                     + "order. An app's own `MoveAsync` still works.", typeof(SortableDisabledExample)),
                 new("empty", "Empty", "`EmptyContent` shows in the list while it has no items. It can hold text, or "
