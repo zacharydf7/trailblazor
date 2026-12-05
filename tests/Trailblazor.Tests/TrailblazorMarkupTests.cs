@@ -572,6 +572,17 @@ public class TrailblazorMarkupTests : BunitContext
     }
 
     [Fact]
+    public void Dialog_ShouldFindTheDialogByItsTitleAsOneLine_WhenItsTitleIsMarkupOnSeveralLines()
+    {
+        Render<DialogHost>();
+        var cut = Render<TbDialog>(parameters => parameters.Add(dialog => dialog.Title, "Edit trail")
+            .Add(dialog => dialog.Open, true).AddChildContent<TbDialogTitle>(title => title.AddChildContent(
+                "\n        Edit\n        <em>North   ridge</em>\n    ")));
+
+        Assert.Equal("Edit North ridge", cut.Tb().Dialog("Edit North ridge").Title);
+    }
+
+    [Fact]
     public async Task Dialog_ShouldReadTheOnlyOpenDialog_WhenNoTitleIsGiven()
     {
         var host = Render<DialogHost>();
@@ -3210,6 +3221,16 @@ public class TrailblazorMarkupTests : BunitContext
     public void Form_ShouldFindTheForm_WhenAHeadingNamesIt()
     {
         var cut = Render<TbStack>(parameters => parameters.AddChildContent("<h2 id=\"trip\">Trip sign-up</h2>")
+            .AddChildContent<TbForm>(form => form.AddUnmatched("aria-labelledby", "trip")));
+
+        Assert.Empty(cut.Tb().Form("Trip sign-up").Errors);
+    }
+
+    [Fact]
+    public void Form_ShouldFindTheFormByItsHeadingAsOneLine_WhenTheHeadingIsMarkupOnSeveralLines()
+    {
+        var cut = Render<TbStack>(parameters => parameters
+            .AddChildContent("<h2 id=\"trip\">\n    Trip\n    <em>sign-up</em>\n</h2>")
             .AddChildContent<TbForm>(form => form.AddUnmatched("aria-labelledby", "trip")));
 
         Assert.Empty(cut.Tb().Form("Trip sign-up").Errors);

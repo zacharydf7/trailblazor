@@ -167,6 +167,7 @@ site's Upgrading page is built from both.
 
 #### 2026-12-05
 
+- The bUnit helpers' `Dialog(title)` and `Form(name)` read a title or heading as its accessible name, with its spaces and line breaks collapsed, so a `TbDialogTitle` of markup on several lines is found by its words (#985).
 - `TbButton`, `TbIconButton` and `TbFab` with an `Href` take `ForceLoad`, as `TbLink` does: the link carries `data-tb-force-load` and `data-enhance-nav="false"` and loads a whole new page. A busy button drops `data-tb-force-load`, so a click on it loads nothing (#982).
 - `TbForm.ValidateRenderedFieldsOnly` checks only the fields the form renders, with the data annotations and the `Validator`, so the steps of a wizard can share one model; `IsValid` and `Errors` then count only those fields' messages and any for the whole model (#979).
 - With `TbFileUpload.RejectAllWhenTooMany`, a choice or drop that would go past `MaxFiles` adds none of its files, instead of keeping the first ones that fit, and shows the too-many message. With `Append`, the files already listed count toward the limit and stay (#981).

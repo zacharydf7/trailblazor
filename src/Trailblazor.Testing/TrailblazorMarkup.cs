@@ -836,7 +836,8 @@ public sealed class TrailblazorMarkup
     public TbFormDriver Form(string? name = null) => new(() =>
     {
         var forms = _findAll("form.tb-form").Where(form => name is null || name == (form.GetAttribute("aria-label")
-            ?? _findAll($"[id='{form.GetAttribute("aria-labelledby")}']").SingleOrDefault()?.TextContent.Trim()))
+            ?? (_findAll($"[id='{form.GetAttribute("aria-labelledby")}']").SingleOrDefault() is { } heading
+                ? Choices.NameOf(heading) : null)))
             .ToList();
         return forms.Count == 1 ? forms[0]
             : throw new InvalidOperationException(name is null
@@ -5686,8 +5687,10 @@ public sealed class TbDialogDriver
         return dialogs;
     }
 
+    // Named as a browser names it, so a title of markup on several lines reads as one line of words.
     private string? TitleOf(IElement dialog) =>
-        _findAll($"[id='{dialog.GetAttribute("aria-labelledby")}']").SingleOrDefault()?.TextContent.Trim();
+        _findAll($"[id='{dialog.GetAttribute("aria-labelledby")}']").SingleOrDefault() is { } title
+            ? Choices.NameOf(title) : null;
 }
 
 /// <summary>A <c>TbTagInput</c>, found by its label.</summary>
