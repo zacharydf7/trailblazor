@@ -103,7 +103,7 @@ public class ListBoxTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task ListBox_ShouldScrollTheActiveOptionIntoView_WhenItIsBelowTheRowsShown(string browser)
     {
         var page = await OpenListBoxAsync(browser, "Trail");
-        var fern = page.GetByRole(AriaRole.Option, new() { Name = "Fern gully" });
+        var fern = ListBox(page, "Trail").GetByRole(AriaRole.Option, new() { Name = "Fern gully" });
 
         Assert.True(await ListBox(page, "Trail").EvaluateAsync<bool>("list => list.scrollHeight > list.clientHeight"));
         await page.Keyboard.PressAsync("End");
@@ -248,5 +248,30 @@ public class ListBoxTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         Assert.Equal("The option \"Lakeshore\" is disabled.", refusal.Message);
         Assert.DoesNotContain("Lakeshore", await trail.SelectedAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Fill_ShouldMakeTheListAsTallAsItsContainerAndScrollTheRest_WhenSet(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/listbox/fill");
+        var list = page.GetByRole(AriaRole.Listbox, new() { Name = "Trailheads" });
+
+        // How far the field's bottom is from the bottom of its panel's content box, and the list's from its box's.
+        var gaps = await list.EvaluateAsync<double[]>("""
+            list => {
+                const inner = box => {
+                    const style = getComputedStyle(box);
+                    return box.getBoundingClientRect().bottom - parseFloat(style.paddingBottom)
+                        - parseFloat(style.borderBottomWidth);
+                };
+                return [inner(list.closest('.tb-surface')) - list.closest('.tb-field').getBoundingClientRect().bottom,
+                    inner(list.closest('.tb-field__control')) - list.getBoundingClientRect().bottom];
+            }
+            """);
+
+        Assert.Equal(0, gaps[0], 1.0);
+        Assert.Equal(0, gaps[1], 1.0);
+        Assert.True(await list.EvaluateAsync<bool>("list => list.scrollHeight > list.clientHeight"),
+            "The options should scroll in the room the list fills.");
     }
 }

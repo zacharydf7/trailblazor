@@ -377,4 +377,24 @@ public class TbDialogTests : BunitContext
         protected override void BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder builder) =>
             builder.AddContent(0, $"Hello {Name}");
     }
+
+    [Fact]
+    public void Actions_ShouldPutTheStartContentBeforeTheButtons_WhenGivenStart()
+    {
+        var cut = Render<TbDialogActions>(parameters => parameters
+            .Add(actions => actions.Start, "<span role=\"status\">Saved</span>")
+            .AddChildContent("<button>Close</button>"));
+
+        var start = cut.Find("[data-part=actions] > [data-part=actions-start]:first-child");
+        Assert.Equal("Saved", start.TextContent);
+        Assert.NotNull(cut.Find("[data-part=actions-start] + button"));
+    }
+
+    [Fact]
+    public void Actions_ShouldRenderNoStart_WhenNotGivenStart()
+    {
+        var cut = Render<TbDialogActions>(parameters => parameters.AddChildContent("<button>Close</button>"));
+
+        Assert.Empty(cut.FindAll("[data-part=actions-start]"));
+    }
 }

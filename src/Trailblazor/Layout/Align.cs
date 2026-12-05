@@ -1,6 +1,6 @@
 namespace Trailblazor;
 
-/// <summary>Where items sit on the cross axis of a <see cref="TbStack"/>.</summary>
+/// <summary>Where items sit on the cross axis of a <see cref="TbStack"/> or a <see cref="TbGrid"/>.</summary>
 public enum Align
 {
     /// <summary>At the start of the cross axis.</summary>

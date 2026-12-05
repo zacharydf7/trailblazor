@@ -111,4 +111,20 @@ public class TbGridTests : BunitContext
     private static Dictionary<string, string> Declarations(IRenderedComponent<TbGridItem> cut) =>
         cut.Find(".tb-grid-item").GetAttribute("style")!.Split("; ").Select(declaration => declaration.Split(": ", 2))
             .ToDictionary(pair => pair[0], pair => pair[1]);
+
+    [Theory]
+    [InlineData(null, "tb-grid--align-stretch")]
+    [InlineData(Align.Start, "tb-grid--align-start")]
+    public void Render_ShouldAlignTheItemsAcrossEachRow_WhenGivenAnAlign(Align? align, string expected)
+    {
+        var cut = Render<TbGrid>(parameters =>
+        {
+            if (align is { } given)
+            {
+                parameters.Add(grid => grid.Align, given);
+            }
+        });
+
+        Assert.Contains(expected, cut.Find(".tb-grid").ClassList);
+    }
 }

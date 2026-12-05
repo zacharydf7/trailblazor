@@ -5,10 +5,12 @@
         <LoadingContent>
             <TbStack Row Gap="4" Align="Align.Center">
                 <TbSkeleton Shape="SkeletonShape.Circle" Width="3rem" />
-                <TbStack Gap="1" Style="flex: 1">
-                    <TbSkeleton Width="40%" />
-                    <TbSkeleton Width="70%" />
-                </TbStack>
+                <TbStackItem Grow>
+                    <TbStack Gap="1">
+                        <TbSkeleton Width="40%" />
+                        <TbSkeleton Width="70%" />
+                    </TbStack>
+                </TbStackItem>
             </TbStack>
         </LoadingContent>
         <ChildContent>

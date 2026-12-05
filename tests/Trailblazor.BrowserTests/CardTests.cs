@@ -87,4 +87,26 @@ public class CardTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.GetByRole(AriaRole.Article, new() { Name = "Ridge loop" }))
             .ToHaveCSSAsync("border-top-style", "solid");
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Footer_ShouldReachTheCardsEdgesAndSquareItsTopElement_WhenGiven(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/card/footer");
+        var footer = page.Locator("[data-part=footer]");
+
+        // The gaps between the footer and the card's sides and bottom, inside the card's border.
+        var gaps = await footer.EvaluateAsync<double[]>("""
+            footer => {
+                const card = footer.closest('[data-part=card]');
+                const outer = card.getBoundingClientRect(), inner = footer.getBoundingClientRect();
+                const style = getComputedStyle(card);
+                return [inner.left - outer.left - parseFloat(style.borderLeftWidth),
+                    outer.right - inner.right - parseFloat(style.borderRightWidth),
+                    outer.bottom - inner.bottom - parseFloat(style.borderBottomWidth)];
+            }
+            """);
+
+        Assert.All(gaps, gap => Assert.Equal(0, gap, 1.0));
+        await Expect(footer.Locator(".tb-alert")).ToHaveCSSAsync("border-top-left-radius", "0px");
+    }
 }

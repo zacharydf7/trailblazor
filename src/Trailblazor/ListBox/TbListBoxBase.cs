@@ -32,9 +32,18 @@ public abstract partial class TbListBoxBase<[DynamicallyAccessedMembers(Dynamica
     [Parameter]
     public FieldClasses? Classes { get; set; }
 
-    /// <summary>How many options show before the list scrolls. Defaults to 5.</summary>
+    /// <summary>How many options show before the list scrolls. Defaults to 5. <see cref="Fill"/> takes its
+    /// place.</summary>
     [Parameter]
     public int Rows { get; set; } = 5;
+
+    /// <summary>Makes the list as tall as its container, which needs a height of its own, such as a side panel or a
+    /// full dialog's body. The label, helper text and messages keep their height, and the options scroll in the rest,
+    /// however many there are.</summary>
+    [Parameter]
+    public bool Fill { get; set; }
+
+    private protected override string? FieldModifiers => Fill ? "tb-field--fill" : null;
 
     /// <summary>The words it shows and says, such as the message for an empty list.</summary>
     [Parameter]

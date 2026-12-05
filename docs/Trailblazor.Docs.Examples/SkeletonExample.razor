@@ -5,20 +5,24 @@
         @if (_loading)
         {
             <TbSkeleton Shape="SkeletonShape.Circle" Width="3rem" />
-            <TbStack Gap="1" Style="flex: 1">
-                <TbSkeleton Width="40%" />
-                <TbSkeleton Width="70%" />
-            </TbStack>
+            <TbStackItem Grow>
+                <TbStack Gap="1">
+                    <TbSkeleton Width="40%" />
+                    <TbSkeleton Width="70%" />
+                </TbStack>
+            </TbStackItem>
             <TbSkeleton Shape="SkeletonShape.Rectangle" Width="100px" Height="64px" />
         }
         else
         {
             <TbImage Src="@ExampleImages.Trail" Alt="" Width="48" Height="48" Fit="ImageFit.Cover"
                      Style="border-radius: 50%" />
-            <TbStack Gap="1" Style="flex: 1">
-                <TbText TextStyle="TextStyle.Subtitle">Ada Lovelace</TbText>
-                <TbText>Analyst, joined in 1843</TbText>
-            </TbStack>
+            <TbStackItem Grow>
+                <TbStack Gap="1">
+                    <TbText TextStyle="TextStyle.Subtitle">Ada Lovelace</TbText>
+                    <TbText>Analyst, joined in 1843</TbText>
+                </TbStack>
+            </TbStackItem>
             <TbImage Src="@ExampleImages.Trail" Alt="The ridge above the trailhead" Width="100" Height="64"
                      Fit="ImageFit.Cover" />
         }

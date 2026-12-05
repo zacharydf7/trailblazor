@@ -43,6 +43,10 @@
     {
         <div data-part="actions" class="tb-card__actions">@Actions</div>
     }
+    @if (Footer is not null)
+    {
+        <div data-part="footer" class="tb-card__footer">@Footer</div>
+    }
 </TbSurface>
 
 @code {
@@ -89,6 +93,11 @@
     /// <summary>Buttons along the bottom of the card.</summary>
     [Parameter]
     public RenderFragment? Actions { get; set; }
+
+    /// <summary>Content such as a status bar or a table, across the bottom of the card. It reaches the card's edges,
+    /// without the padding the rest of the card has, and comes after <see cref="Actions"/>.</summary>
+    [Parameter]
+    public RenderFragment? Footer { get; set; }
 
     /// <summary>Makes the whole card a link to this address. The title is the link, so the link is named by the title
     /// alone rather than the whole card, and a click anywhere on the card follows it; buttons and links inside the

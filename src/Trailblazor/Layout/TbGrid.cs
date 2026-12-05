@@ -12,6 +12,12 @@ public sealed class TbGrid : TbComponentBase
     [Parameter]
     public int Gap { get; set; } = 4;
 
+    /// <summary>Where items sit across each row, such as <see cref="Trailblazor.Align.Start"/> to keep a short card
+    /// at its own height rather than its row's. Defaults to <see cref="Trailblazor.Align.Stretch"/>, which makes the
+    /// items of a row as tall as each other.</summary>
+    [Parameter]
+    public Align Align { get; set; } = Align.Stretch;
+
     /// <summary>The element to render, such as <see cref="LayoutElement.Ul"/> for a list of cards whose items are
     /// rendered as <see cref="LayoutElement.Li"/>. Defaults to <see cref="LayoutElement.Div"/>.</summary>
     [Parameter]
@@ -27,7 +33,8 @@ public sealed class TbGrid : TbComponentBase
         builder.OpenElement(0, LayoutElements.Tag(As));
         builder.AddAttribute(1, "role", LayoutElements.Role(As));
         builder.AddMultipleAttributes(2, AdditionalAttributes);
-        builder.AddAttribute(3, "class", ClassNames.Join("tb-grid", Class));
+        builder.AddAttribute(3, "class", ClassNames.Join("tb-grid", ClassNames.Modifier("tb-grid", "align", Align),
+            Class));
         builder.AddAttribute(4, "style", Styles.Join($"--_tb-grid-gap: {Spacing.Token(Gap, nameof(Gap))}", Style));
         builder.AddContent(5, ChildContent);
         builder.CloseElement();

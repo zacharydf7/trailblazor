@@ -19,6 +19,7 @@ Nothing of its own. It only arranges its items.
 ## Focus
 
 - [x] It takes no focus, and the tab order follows the markup in a column or a row, at every width. `trailblazor.css`
+- [x] A `TbStackItem` takes no focus either; `Grow` changes only its size, never its place in the tab order. `TbStackTests.StackItem_ShouldGrowAsTheGivenElement_WhenGrowAndAsAreSet`, `LayoutTests.StackItem_ShouldTakeTheRoomTheOtherItemsLeave_WhenGrown`
 
 ## Not applicable
 

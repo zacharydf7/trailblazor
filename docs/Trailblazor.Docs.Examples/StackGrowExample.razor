@@ -1,0 +1,14 @@
+<TbStack Row Gap="2" Align="Align.End">
+    <TbStackItem Grow>
+        <TbSelect TValue="string" Label="Trail" @bind-Value="_trail" Items="Trails" Placeholder="Choose a trail" />
+    </TbStackItem>
+    <TbButton Variant="Variant.Outlined">Directions</TbButton>
+    <TbButton>Start</TbButton>
+</TbStack>
+
+@code {
+    private static readonly string[] Trails =
+        ["Cedar Flats", "Eagle Ridge by the north fork and the old fire road", "Pine Hollow"];
+
+    private string? _trail;
+}

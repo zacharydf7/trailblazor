@@ -1,0 +1,20 @@
+<TbStack Gap="3">
+    <TbSwitch Label="Keep each card at its own height" @bind-Value="_ownHeight" />
+    <TbGrid Gap="3" Align="@(_ownHeight ? Align.Start : Align.Stretch)">
+        <TbGridItem Span="6">
+            <TbCard Title="Cedar Flats" Outlined Style="block-size: 100%">
+                <TbText>An easy loop.</TbText>
+            </TbCard>
+        </TbGridItem>
+        <TbGridItem Span="6">
+            <TbCard Title="Eagle Ridge" Outlined Style="block-size: 100%">
+                <TbText>A long climb through the pines to a lookout over the lake, with a steep last mile and a
+                    bench at the top.</TbText>
+            </TbCard>
+        </TbGridItem>
+    </TbGrid>
+</TbStack>
+
+@code {
+    private bool _ownHeight = true;
+}

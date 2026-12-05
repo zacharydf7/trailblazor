@@ -22,7 +22,8 @@ public class TelemetryContractTests : BunitContext
         ["TbAppBar"] = Layout, ["TbButtonGroup"] = Layout, ["TbContainer"] = Layout,
         ["TbDivider"] = "it is a line between other components, which count themselves",
         ["TbFieldRow"] = Layout, ["TbGrid"] = Layout, ["TbGridItem"] = Layout, ["TbMasonry"] = Layout,
-        ["TbSpacer"] = Layout, ["TbStack"] = Layout, ["TbSurface"] = Layout, ["TbHide"] = Layout,
+        ["TbSpacer"] = Layout, ["TbStack"] = Layout, ["TbStackItem"] = Layout, ["TbSurface"] = Layout,
+        ["TbHide"] = Layout,
         ["TbMediaQuery"] = "it picks which of the app's content shows, and that content counts itself",
 
         ["TbIcon"] = "it is a glyph inside text or another control",

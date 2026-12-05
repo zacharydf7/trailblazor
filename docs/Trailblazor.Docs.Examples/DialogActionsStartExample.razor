@@ -1,0 +1,20 @@
+<TbButton Variant="Variant.Outlined" OnClick="() => _editing = true">Edit notes</TbButton>
+
+<TbDialog @bind-Open="_editing" Title="Trail notes" Size="DialogSize.Small">
+    <TbTextField Label="Note" @bind-Value="_notes" @bind-Value:after="() => _saved = false" UpdateOnInput />
+    <TbDialogActions>
+        <Start>
+            <span role="status">@(_saved ? "All changes saved" : "Unsaved changes")</span>
+        </Start>
+        <ChildContent>
+            <TbButton Variant="Variant.Outlined" OnClick="() => _editing = false">Close</TbButton>
+            <TbButton OnClick="() => _saved = true">Save</TbButton>
+        </ChildContent>
+    </TbDialogActions>
+</TbDialog>
+
+@code {
+    private bool _editing;
+    private bool _saved = true;
+    private string? _notes = "Bring water past the second bridge.";
+}

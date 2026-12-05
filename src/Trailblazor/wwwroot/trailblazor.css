@@ -2511,6 +2511,34 @@
         padding: var(--tb-space-4) var(--tb-space-4) 0;
     }
 
+    /* The footer reaches the card's edges and bottom, so the card's end padding gives way to it. Like the actions, it
+       sits at the bottom of a card stretched taller than its content. */
+    .tb-card:has(> .tb-card__footer) {
+        padding-block-end: 0;
+    }
+
+    .tb-card__footer {
+        margin-block-start: auto;
+        overflow: hidden;
+        border-end-start-radius: inherit;
+        border-end-end-radius: inherit;
+    }
+
+    /* The footer's own corners round its bottom, so the elements directly in it, such as an alert, sit square. */
+    .tb-card > .tb-card__footer > * {
+        border-radius: 0;
+    }
+
+    /* Media is drawn first whatever its place in the markup, so the gap goes on what is drawn before the footer. */
+    .tb-card > :not(.tb-card__media):has(+ .tb-card__footer),
+    .tb-card > :has(+ .tb-card__media + .tb-card__footer) {
+        margin-block-end: var(--tb-space-4);
+    }
+
+    .tb-card__actions + .tb-card__footer {
+        margin-block-start: 0;
+    }
+
     .tb-card__link {
         color: inherit;
         text-decoration: none;
@@ -3361,24 +3389,35 @@
         flex-wrap: wrap;
     }
 
-    .tb-stack--align-start {
+    .tb-stack--align-start, .tb-grid--align-start {
         align-items: flex-start;
     }
 
-    .tb-stack--align-center {
+    .tb-stack--align-center, .tb-grid--align-center {
         align-items: center;
     }
 
-    .tb-stack--align-end {
+    .tb-stack--align-end, .tb-grid--align-end {
         align-items: flex-end;
     }
 
-    .tb-stack--align-stretch {
+    .tb-stack--align-stretch, .tb-grid--align-stretch {
         align-items: stretch;
     }
 
-    .tb-stack--align-baseline {
+    .tb-stack--align-baseline, .tb-grid--align-baseline {
         align-items: baseline;
+    }
+
+    /* A grown item can also shrink below its content's width, so a long value is cut off rather than overflowing. */
+    .tb-stack-item--grow {
+        flex: 1 1 0%;
+        min-inline-size: 0;
+    }
+
+    /* In a stack that wraps, it keeps its content's width, so the row wraps before the item is squeezed to nothing. */
+    .tb-stack--wrap > .tb-stack-item--grow {
+        min-inline-size: auto;
     }
 
     .tb-stack--justify-start {
@@ -6501,6 +6540,17 @@
         border-block-start: 1px solid var(--tb-border-subtle);
     }
 
+    /* The start content takes the room the buttons leave, which keeps them at the end even when it is short. */
+    .tb-dialog__actions-start {
+        display: flex;
+        flex: 1 1 auto;
+        align-items: center;
+        gap: var(--tb-space-2);
+        min-inline-size: 0;
+        color: var(--tb-color-text-muted);
+        font-size: var(--tb-font-size-sm);
+    }
+
     /* In a dialog the bar reaches the dialog's edges, through its body's padding. Content hosted outside a dialog has
        no such padding around it, and the bar stays within its container. */
     .tb-dialog__body .tb-dialog__actions {
@@ -8581,6 +8631,23 @@
     }
 
     .tb-listbox--native {
+        max-block-size: none;
+    }
+
+    /* A filling list box takes its container's height: the label and messages keep theirs, and the options scroll in
+       the rest. */
+    .tb-field--fill {
+        block-size: 100%;
+        min-block-size: 0;
+    }
+
+    .tb-field--fill > .tb-field__control, .tb-field--fill .tb-listbox-body {
+        flex: 1 1 0;
+        min-block-size: 0;
+    }
+
+    .tb-field--fill .tb-listbox {
+        flex: 1 1 0;
         max-block-size: none;
     }
 

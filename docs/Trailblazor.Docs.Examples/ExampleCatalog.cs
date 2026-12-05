@@ -4178,6 +4178,10 @@ public static class ExampleCatalog
                     + "`Outlined` adds a border. In the dark theme, where a shadow barely shows, a `Low` card with no "
                     + "border has a hairline edge, as a [surface](components/surface) does.",
                     typeof(CardElevationExample)),
+                new("footer", "Footer", "`Footer` puts content such as a notice or a status bar across the bottom of "
+                    + "the card. It reaches the card's edges, without the padding the rest of the card has. It comes "
+                    + "after `Actions`, and the elements directly in it lose their rounded corners, so they sit flush.",
+                    typeof(CardFooterExample)),
             ],
             Api = [typeof(TbCard)],
             Anatomy = """
@@ -4187,6 +4191,7 @@ public static class ExampleCatalog
                     <Media>…</Media>
                     <ChildContent>…</ChildContent>
                     <Actions>…</Actions>
+                    <Footer>…</Footer>
                 </TbCard>
                 """,
             Keyboard =
@@ -4233,6 +4238,7 @@ public static class ExampleCatalog
                 new("media", "The picture across the top."),
                 new("content", "The card's content."),
                 new("actions", "The buttons along the bottom."),
+                new("footer", "The content across the bottom that reaches the card's edges."),
             ],
             Scenario = new("link", "it toggles the Save buttons of two cards and checks which trails are saved, then "
                 + "checks a card's link and, in a browser, follows it by clicking the card."),
@@ -6328,14 +6334,26 @@ public static class ExampleCatalog
                 new("row", "Row", "`Row` lays the items in a row. `Align` lines them up across the row, `Justify` "
                     + "spreads them along it, and `Wrap` lets them move onto a new line when they don't fit.",
                     typeof(StackRowExample)),
+                new("grow", "One item takes the rest", "Wrap an item in a `TbStackItem` with `Grow` to give it the "
+                    + "room the others leave, such as a field beside its buttons. A grown item can also shrink below "
+                    + "its content's width, so a long value is cut off rather than pushing the row wider, and an "
+                    + "empty select still fills the room rather than shrinking to almost nothing. In a stack that "
+                    + "`Wrap`s, it keeps its content's width, so the row wraps first. For empty space, use a "
+                    + "[spacer](components/spacer).", typeof(StackGrowExample)),
                 new("responsive", "Column to row", "`RowFrom` keeps the items in a column on narrow screens and lays "
                     + "them in a row from a breakpoint. The reading order stays the same either way.",
                     typeof(StackResponsiveExample)),
                 new("element", "Element", "`As` renders the stack as another element, such as `LayoutElement.Nav` for "
-                    + "a group of links or `LayoutElement.Ul` for a list, whose items are `li` elements.",
-                    typeof(StackElementExample)),
+                    + "a group of links or `LayoutElement.Ul` for a list. A list's items are `li` elements, written as "
+                    + "`<li>` or as a `TbStackItem` with `As=\"LayoutElement.Li\"`.", typeof(StackElementExample)),
             ],
-            Api = [typeof(TbStack)],
+            Api = [typeof(TbStack), typeof(TbStackItem)],
+            Anatomy = """
+                <TbStack Row>
+                    <TbStackItem Grow>…</TbStackItem>
+                    …
+                </TbStack>
+                """,
             Accessibility =
             [
                 "A plain `div` by default; it only lays out what it holds.",
@@ -6353,7 +6371,7 @@ public static class ExampleCatalog
                 PlainHtml,
             ],
             Target = null,
-            Blocks = ["tb-stack"],
+            Blocks = ["tb-stack", "tb-stack-item"],
         },
         new("spacer", "Spacer", ExampleCategory.Layout,
             "Takes up the free space in a stack, pushing what follows to the end.")
@@ -6367,6 +6385,8 @@ public static class ExampleCatalog
             WhenNotToUse =
             [
                 "To spread every item evenly, use the stack's `Justify` instead.",
+                "To let an item itself take the free space, such as a field beside its buttons, wrap it in a "
+                    + "`TbStackItem` with `Grow`, as [the stack](components/stack#grow) shows.",
             ],
             Related = ["stack", "toolbar"],
             Sections =
@@ -6481,6 +6501,11 @@ public static class ExampleCatalog
                     + "space between its items.", typeof(GridNestedExample)),
                 new("list", "List of cards", "Render the grid `As` `LayoutElement.Ul` and its items as "
                     + "`LayoutElement.Li` for a list of cards, which screen readers count.", typeof(GridListExample)),
+                new("align", "Heights in a row", "By default the items of a row are as tall as each other, so cards "
+                    + "that fill their items (`block-size: 100%`) line up. `Align` changes that: `Start` keeps each "
+                    + "item at its own height, at the top of its row, and `Center` and `End` place it in the middle or "
+                    + "at the bottom.",
+                    typeof(GridAlignExample)),
             ],
             Api = [typeof(TbGrid), typeof(TbGridItem)],
             Anatomy = """
@@ -15193,6 +15218,10 @@ public static class ExampleCatalog
                 new("many-options", "Many options", "A long list scrolls, and a long option wraps. When people would "
                     + "rather search than scroll, make it `Filterable`.",
                     typeof(ListBoxManyExample)),
+                new("fill", "Filling its container", "`Fill` makes the list box as tall as its container, such as "
+                    + "a side panel or a full dialog's body, in place of `Rows`. The container needs a height of its "
+                    + "own. The label and helper text keep theirs, and the options scroll in the rest.",
+                    typeof(ListBoxFillExample)),
                 new("filter", "Filter", "`Filterable` adds a box above the options that narrows them as people type, "
                     + "ignoring case and accents. Down Arrow moves from the box into the list.",
                     typeof(ListBoxFilterExample)),
@@ -15293,7 +15322,8 @@ public static class ExampleCatalog
             Notes =
             [
                 new("`Rows` sets how many options show before the list scrolls, 5 by default. To show them all, set it "
-                    + "to their count, such as `Rows=\"@trails.Count\"`."),
+                    + "to their count, such as `Rows=\"@trails.Count\"`, or set `Fill` to make the list as tall as its "
+                    + "container, as [Filling its container](components/listbox#fill) shows."),
             ],
             Ready = new("[role=listbox]", "the listbox"),
             Target = new("listbox", "Trail"),
@@ -17074,6 +17104,11 @@ public static class ExampleCatalog
                     + "`TbDialogDescription` describes any dialog, in markup or opened from code, so screen readers "
                     + "read that text with the title as the dialog opens.",
                     typeof(DialogMarkupExample)),
+                new("actions-start", "A status beside the buttons", "`TbDialogActions` takes content before its "
+                    + "buttons, such as a save status or a \"Don't ask again\" checkbox, in `Start`. The buttons then "
+                    + "go in `ChildContent`, and they stay at the end. A status that changes while the dialog is "
+                    + "open needs `role=\"status\"`, as here, so screen readers read it.",
+                    typeof(DialogActionsStartExample)),
                 new("commands", "Opening before the page is interactive", "Until the page is interactive, a "
                     + "`TbDialog` with an `id` renders closed, so a button with `commandfor` set to that id and "
                     + "`command=\"show-modal\"` opens it in browsers that support invoker commands, and the close "
@@ -17278,6 +17313,8 @@ public static class ExampleCatalog
                     + "focus stays on the page.",
                 "Keep a rich message to text and formatting: it's read as the dialog's description, so leave links, "
                     + "buttons and fields out of it.",
+                "Give a status in `TbDialogActions.Start` that changes while the dialog is open `role=\"status\"`, "
+                    + "so screen readers read the change.",
             ],
             Notes =
             [
@@ -17357,6 +17394,7 @@ public static class ExampleCatalog
                 new("description", "The dialog's description, under its title."),
                 new("body", "The dialog's content."),
                 new("actions", "The buttons at the bottom of the dialog."),
+                new("actions-start", "The content before the buttons, from `TbDialogActions.Start`."),
                 new("dialog-content", "The element a `TbDialogContentHost` puts around content it shows outside a "
                     + "dialog, with the class `tb-dialog-content`."),
                 new("resize",
@@ -17371,7 +17409,10 @@ public static class ExampleCatalog
                 <TbDialogDescription>…</TbDialogDescription>
                 …
                 <TbDialogActions>
-                    <TbButton OnClick="() => Dialog.CloseAsync(…)">…</TbButton>
+                    <Start>…</Start>
+                    <ChildContent>
+                        <TbButton OnClick="() => Dialog.CloseAsync(…)">…</TbButton>
+                    </ChildContent>
                 </TbDialogActions>
 
                 @* A dialog written in the page's markup *@

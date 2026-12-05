@@ -72,6 +72,7 @@ public class DriverParityTests
         ["TbDockPanel"] = "part of TbDockManager",
         ["TbDialogHeader"] = "part of TbDialog", ["TbDialogHeaderActions"] = "part of TbDialog",
         ["TbDialogTitle"] = "part of TbDialog", ["TbGridItem"] = "part of TbGrid", ["TbListItem"] = "part of TbList",
+        ["TbStackItem"] = "part of TbStack",
         ["TbMenuCheckboxItem"] = "part of TbMenu", ["TbMenuGroup"] = "part of TbMenu",
         ["TbMenuItem"] = "part of TbMenu",
         ["TbMenuRadioGroup"] = "part of TbMenu", ["TbMenuRadioItem"] = "part of TbMenu",

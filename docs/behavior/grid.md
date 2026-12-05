@@ -19,6 +19,7 @@ Nothing of its own. It only arranges its items.
 ## Focus
 
 - [x] It takes no focus, and the tab order follows the markup at every width, since spans and offsets don't reorder items. `TbGridItem.cs`
+- [x] `Align` moves items only up and down within their row, so the tab order still follows the markup. `TbGridTests.Render_ShouldAlignTheItemsAcrossEachRow_WhenGivenAnAlign`, `LayoutTests.Grid_ShouldKeepEachItemAtItsOwnHeightUntilStretched_WhenAlignedToTheStart`
 
 ## Not applicable
 

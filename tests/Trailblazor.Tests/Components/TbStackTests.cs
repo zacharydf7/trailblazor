@@ -82,4 +82,23 @@ public class TbStackTests : BunitContext
 
         Assert.Equal(role, cut.Find(".tb-stack").GetAttribute("role"));
     }
+
+    [Fact]
+    public void StackItem_ShouldGrowAsTheGivenElement_WhenGrowAndAsAreSet()
+    {
+        var cut = Render<TbStackItem>(parameters => parameters.Add(item => item.Grow, true)
+            .Add(item => item.As, LayoutElement.Li).AddChildContent("Search"));
+
+        var item = cut.Find("li.tb-stack-item");
+        Assert.Contains("tb-stack-item--grow", item.ClassList);
+        Assert.Equal("Search", item.TextContent);
+    }
+
+    [Fact]
+    public void StackItem_ShouldNotGrow_WhenGrowIsNotSet()
+    {
+        var cut = Render<TbStackItem>(parameters => parameters.AddChildContent("Search"));
+
+        Assert.DoesNotContain("tb-stack-item--grow", cut.Find("div.tb-stack-item").ClassList);
+    }
 }

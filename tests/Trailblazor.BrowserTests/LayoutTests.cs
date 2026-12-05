@@ -259,4 +259,45 @@ public class LayoutTests(BrowserFixture fixture) : BrowserTest(fixture)
     private static async Task<LocatorBoundingBoxResult> BoxAsync(IPage page, string testId) =>
         await page.GetByTestId(testId).BoundingBoxAsync()
         ?? throw new InvalidOperationException($"{testId} is not visible.");
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task StackItem_ShouldTakeTheRoomTheOtherItemsLeave_WhenGrown(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/stack/grow");
+        var item = page.Locator(".tb-stack-item--grow");
+
+        var row = (await page.Locator(".tb-stack--row").Filter(new() { Has = item }).BoundingBoxAsync())!;
+        var grown = (await item.BoundingBoxAsync())!;
+        var field = (await item.Locator(".tb-field").BoundingBoxAsync())!;
+        var start = (await page.GetByRole(AriaRole.Button, new() { Name = "Start", Exact = true })
+            .BoundingBoxAsync())!;
+
+        Assert.Equal(row.X, grown.X, 1.0);
+        Assert.Equal(row.X + row.Width, start.X + start.Width, 1.0);
+        Assert.True(grown.Width > row.Width / 2, $"The grown item is {grown.Width}px of a {row.Width}px row.");
+        Assert.Equal(grown.Width, field.Width, 1.0);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Grid_ShouldKeepEachItemAtItsOwnHeightUntilStretched_WhenAlignedToTheStart(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/grid/align");
+        var cards = page.Locator(".tb-card");
+        await Expect(cards).ToHaveCountAsync(2);
+
+        var shortCard = (await cards.First.BoundingBoxAsync())!;
+        var tallCard = (await cards.Last.BoundingBoxAsync())!;
+        await page.GetByRole(AriaRole.Switch, new() { Name = "Keep each card at its own height" }).ClickAsync();
+
+        Assert.Equal(shortCard.Y, tallCard.Y, 1.0);
+        Assert.True(shortCard.Height < tallCard.Height - 10,
+            $"The short card is {shortCard.Height}px, the tall one {tallCard.Height}px.");
+        // Stretched, the cards of a row are as tall as each other.
+        await page.WaitForFunctionAsync("""
+            () => {
+                const [first, second] = document.querySelectorAll('.tb-card');
+                return Math.abs(first.offsetHeight - second.offsetHeight) < 1;
+            }
+            """);
+    }
 }

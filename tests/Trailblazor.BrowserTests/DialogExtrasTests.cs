@@ -432,4 +432,28 @@ public class DialogExtrasTests(BrowserFixture fixture) : BrowserTest(fixture)
             });
         }
         """);
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Actions_ShouldPutTheStartContentBeforeTheButtonsAndKeepThemAtTheEnd_WhenGivenStart(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/dialog/actions-start");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Edit notes" }).ClickAsync();
+        var dialog = page.GetByRole(AriaRole.Dialog, new() { Name = "Trail notes" });
+        var actions = dialog.Locator("[data-part=actions]");
+        await Expect(actions.GetByRole(AriaRole.Status)).ToHaveTextAsync("All changes saved");
+
+        var row = (await actions.BoundingBoxAsync())!;
+        var status = (await actions.Locator("[data-part=actions-start]").BoundingBoxAsync())!;
+        var close = (await actions.GetByRole(AriaRole.Button, new() { Name = "Close" }).BoundingBoxAsync())!;
+        var save = (await actions.GetByRole(AriaRole.Button, new() { Name = "Save" }).BoundingBoxAsync())!;
+        var padding = await actions.EvaluateAsync<double[]>(
+            "row => [parseFloat(getComputedStyle(row).paddingLeft), parseFloat(getComputedStyle(row).paddingRight)]");
+
+        Assert.True(status.X + status.Width <= close.X, "The status should come before the buttons.");
+        Assert.Equal(row.X + padding[0], status.X, 1.0);
+        Assert.Equal(row.X + row.Width - padding[1], save.X + save.Width, 1.0);
+        Assert.InRange(status.Y + status.Height / 2, close.Y, close.Y + close.Height);
+        await dialog.GetByRole(AriaRole.Textbox, new() { Name = "Note" }).FillAsync("Bring a map.");
+        await Expect(actions.GetByRole(AriaRole.Status)).ToHaveTextAsync("Unsaved changes");
+    }
 }

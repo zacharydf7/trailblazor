@@ -36,6 +36,7 @@ Familiar apps: a native `<select size>`, the list panes in Windows dialogs and m
 - [x] In forced colors, the selected option of a single-choice list takes the system's highlight colors. `ListBoxTests.SelectedOption_ShouldTakeTheHighlight_WhenColorsAreForced`
 - [x] A disabled list's options can't be chosen. `TbListBoxTests.Click_ShouldLeaveTheValue_WhenTheListboxIsDisabled`
 - [x] A read-only list keeps its value. `TbListBoxTests.Click_ShouldKeepTheValue_WhenReadOnly`
+- [x] With `Fill`, the list is as tall as its container, and the options past it scroll with the wheel or the scroll bar. `ListBoxTests.Fill_ShouldMakeTheListAsTallAsItsContainerAndScrollTheRest_WhenSet`
 
 ## Touch
 

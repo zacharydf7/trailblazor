@@ -267,3 +267,19 @@ Trailblazor.DataGridLabels.MovesOff.init -> void
 const Trailblazor.TbStrings.DataGridMovesOff = "DataGrid.MovesOff" -> string!
 Trailblazor.TbColorPicker.EyedropperOpenChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
 Trailblazor.TbColorPicker.EyedropperOpenChanged.set -> void
+Trailblazor.TbStackItem
+Trailblazor.TbStackItem.TbStackItem() -> void
+Trailblazor.TbStackItem.Grow.get -> bool
+Trailblazor.TbStackItem.Grow.set -> void
+Trailblazor.TbStackItem.As.get -> Trailblazor.LayoutElement
+Trailblazor.TbStackItem.As.set -> void
+Trailblazor.TbStackItem.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbStackItem.ChildContent.set -> void
+Trailblazor.TbGrid.Align.get -> Trailblazor.Align
+Trailblazor.TbGrid.Align.set -> void
+Trailblazor.TbDialogActions.Start.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbDialogActions.Start.set -> void
+Trailblazor.TbCard.Footer.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbCard.Footer.set -> void
+Trailblazor.TbListBoxBase<TValue>.Fill.get -> bool
+Trailblazor.TbListBoxBase<TValue>.Fill.set -> void

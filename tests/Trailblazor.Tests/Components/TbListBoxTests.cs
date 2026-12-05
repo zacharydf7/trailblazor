@@ -439,4 +439,15 @@ public class TbListBoxTests : BunitContext
         builder.AddAttribute(sequence + 2, nameof(TbOption<TValue>.Disabled), disabled);
         builder.CloseComponent();
     }
+
+    [Fact]
+    public void Render_ShouldMarkTheFieldToFillItsContainer_WhenFill()
+    {
+        var filled = Render<TbListBox<string>>(parameters => parameters.Add(list => list.Label, "Trail")
+            .Add(list => list.Fill, true));
+        var sized = Render<TbListBox<string>>(parameters => parameters.Add(list => list.Label, "Trail"));
+
+        Assert.Contains("tb-field--fill", filled.Find(".tb-field").ClassList);
+        Assert.DoesNotContain("tb-field--fill", sized.Find(".tb-field").ClassList);
+    }
 }

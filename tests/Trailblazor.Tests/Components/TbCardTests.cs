@@ -128,4 +128,15 @@ public class TbCardTests : BunitContext
         Assert.Null(plain.Find("[data-part=media]").GetAttribute("style"));
         Assert.DoesNotContain("tb-card__media--ratio", plain.Find("[data-part=media]").ClassList);
     }
+
+    [Fact]
+    public void Render_ShouldPutTheFooterLast_WhenItHasActionsAndAFooter()
+    {
+        var cut = Render<TbCard>(parameters => parameters.Add(card => card.Title, "Ridge loop")
+            .Add(card => card.Actions, "Directions").Add(card => card.Footer, "Closes at dusk"));
+
+        var footer = cut.Find("[data-part=card] > [data-part=actions] + [data-part=footer]:last-child");
+        Assert.Equal("Closes at dusk", footer.TextContent);
+        Assert.Contains("tb-card__footer", footer.ClassList);
+    }
 }
