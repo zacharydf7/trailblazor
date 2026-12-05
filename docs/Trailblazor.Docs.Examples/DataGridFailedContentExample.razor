@@ -1,0 +1,37 @@
+<TbStack Gap="3">
+    <TbCheckbox Label="Patrol log online" @bind-Value="_online" />
+    <TbDataGrid TItem="Patrol" DataProvider="LoadPatrolsAsync" AriaLabel="Patrol log" KeySelector="patrol => patrol.Id"
+                Labels="@(new() { LoadFailed = Offline })">
+        <FailedContent>
+            <TbStack Gap="2">
+                <TbText>@Offline</TbText>
+                <TbStack Row>
+                    <TbButton Variant="Variant.Outlined" Size="Size.Small" OnClick="context.RetryAsync">
+                        Try again
+                    </TbButton>
+                </TbStack>
+            </TbStack>
+        </FailedContent>
+        <ChildContent>
+            <TbColumn Field="patrol => patrol.Ranger" />
+            <TbColumn Field="patrol => patrol.Area" />
+        </ChildContent>
+    </TbDataGrid>
+</TbStack>
+
+@code {
+    private const string Offline = "The patrol log is offline. Check the radio link, then try again.";
+
+    private static readonly Patrol[] Patrols = [new(1, "Ada", "North ridge"), new(2, "Grace", "River valley")];
+
+    private bool _online;
+
+    // Stands in for a server, which fails until the log is back online.
+    private async Task<GridResult<Patrol>> LoadPatrolsAsync(GridRequest request, CancellationToken cancel)
+    {
+        await Task.Delay(300, cancel);
+        return _online ? new(Patrols, Patrols.Length) : throw new InvalidOperationException("The patrol log is offline.");
+    }
+
+    private sealed record Patrol(int Id, string Ranger, string Area);
+}

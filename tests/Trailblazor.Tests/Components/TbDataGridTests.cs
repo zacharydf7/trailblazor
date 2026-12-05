@@ -1124,6 +1124,113 @@ public class TbDataGridTests : BunitContext
     }
 
     [Fact]
+    public void FailedContent_ShouldShowTheExceptionAndRetry_WhenALoadFails()
+    {
+        var announcer = Render<AnnouncerHost>();
+        var fail = true;
+        var cut = RenderProvided(_ => fail ? throw new InvalidOperationException("Down")
+                : Task.FromResult(new GridResult<Trail>(Trails, Trails.Count)),
+            parameters => parameters.Add(grid => grid.FailedContent, (RenderFragment<GridLoadFailure>)(failure =>
+                builder =>
+                {
+                    builder.OpenElement(0, "button");
+                    builder.AddAttribute(1, "onclick", EventCallback.Factory.Create(this, failure.RetryAsync));
+                    builder.AddContent(2, failure.Exception.Message);
+                    builder.CloseElement();
+                })));
+        Assert.Equal("Down", cut.Find("[data-part=failed]").TextContent.Trim());
+        announcer.WaitForAssertion(() =>
+            Assert.Equal("Couldn't load the rows.", announcer.Find("[role=status] p").TextContent));
+        fail = false;
+
+        cut.Find("[data-part=failed] button").Click();
+
+        Assert.Equal(5, cut.FindAll("tr[data-part=row]").Count);
+    }
+
+    [Fact]
+    public async Task RefreshAsync_ShouldLoadTheGivenPageInOneRequest_WhenGivenAPage()
+    {
+        var starts = new List<int>();
+        var pages = new List<int>();
+        IRenderedComponent<TbDataGrid<Trail>>? cut = null;
+        // PageChanged renders the new page back into the grid, as @bind-Page does.
+        cut = RenderProvided(request =>
+        {
+            starts.Add(request.StartIndex);
+            return Task.FromResult(new GridResult<Trail>([.. Trails.Skip(request.StartIndex).Take(2)], Trails.Count));
+        }, parameters => parameters.Add(grid => grid.Page, 3).Add(grid => grid.PageChanged, (int page) =>
+        {
+            pages.Add(page);
+            cut!.Render(parameters => parameters.Add(grid => grid.Page, page));
+        }));
+        starts.Clear();
+
+        await cut.InvokeAsync(() => cut.Instance.RefreshAsync(1));
+
+        Assert.Equal([0], starts);
+        Assert.Equal([1], pages);
+        Assert.Equal(["Pine Hollow", "Eagle Ridge"], Names(cut));
+    }
+
+    [Fact]
+    public async Task RefreshAsync_ShouldShowTheLastPageAndSaySoOnce_WhenAProviderAnswersAtOnceForAPagePastIt()
+    {
+        var pages = new List<int>();
+        var cut = RenderProvided(request => Task.FromResult(
+                new GridResult<Trail>([.. Trails.Skip(request.StartIndex).Take(2)], Trails.Count)),
+            parameters => parameters.Add(grid => grid.PageChanged, (int page) => pages.Add(page)));
+
+        await cut.InvokeAsync(() => cut.Instance.RefreshAsync(9));
+
+        Assert.Equal([3], pages);
+        Assert.Equal(["Lake Camp"], Names(cut));
+    }
+
+    [Fact]
+    public async Task RefreshAsync_ShouldShowTheLastPageAndSaySoOnce_WhenGivenAPagePastIt()
+    {
+        var pages = new List<int>();
+        var cut = RenderTrails(configure: parameters => parameters.Add(grid => grid.PageSize, 2)
+            .Add(grid => grid.PageChanged, (int page) => pages.Add(page)));
+
+        await cut.InvokeAsync(() => cut.Instance.RefreshAsync(9));
+
+        Assert.Equal([3], pages);
+        Assert.Equal(["Lake Camp"], Names(cut));
+    }
+
+    [Fact]
+    public async Task RefreshAsync_ShouldShowTheGivenPage_WhenItemsAddedInPlaceMakeIt()
+    {
+        var pages = new List<int>();
+        List<Trail> trails = [.. Trails];
+        var cut = RenderTrails(trails, parameters => parameters.Add(grid => grid.PageSize, 2)
+            .Add(grid => grid.PageChanged, (int page) => pages.Add(page)));
+        trails.AddRange([new(6, "Summit Gate", 4.2, new(2026, 9, 1)), new(7, "Waterfall Spur", 2.3, new(2026, 9, 2))]);
+
+        await cut.InvokeAsync(() => cut.Instance.RefreshAsync(4));
+
+        Assert.Equal([4], pages);
+        Assert.Equal(["Waterfall Spur"], Names(cut));
+    }
+
+    [Fact]
+    public async Task RefreshAsync_ShouldShowTheLastPageAndSayNothing_WhenItemsRemovedInPlaceLeaveItThere()
+    {
+        var pages = new List<int>();
+        List<Trail> trails = [.. Trails];
+        var cut = RenderTrails(trails, parameters => parameters.Add(grid => grid.PageSize, 2).Add(grid => grid.Page, 2)
+            .Add(grid => grid.PageChanged, (int page) => pages.Add(page)));
+        trails.RemoveRange(3, 2);
+
+        await cut.InvokeAsync(() => cut.Instance.RefreshAsync(5));
+
+        Assert.Empty(pages);
+        Assert.Equal(["Cedar Flats"], Names(cut));
+    }
+
+    [Fact]
     public void DataProvider_ShouldSayTheLoadFailed_WhenALoadFails()
     {
         var announcer = Render<AnnouncerHost>();

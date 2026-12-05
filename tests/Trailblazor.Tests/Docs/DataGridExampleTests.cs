@@ -175,6 +175,19 @@ public class DataGridExampleTests : DocsTest
     }
 
     [Fact]
+    public void FailedContentExample_ShouldShowTheAppsMessageAndLoad_WhenTriedAgainOnceOnline()
+    {
+        var cut = Render<DataGridFailedContentExample>();
+        cut.WaitForAssertion(() => Assert.Contains("The patrol log is offline. Check the radio link",
+            cut.Find("[data-part=failed]").TextContent), TimeSpan.FromSeconds(5));
+
+        cut.Find("input[type=checkbox]").Change(true);
+        Button(cut, "Try again").Click();
+
+        cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll("[data-part=row]").Count), TimeSpan.FromSeconds(5));
+    }
+
+    [Fact]
     public async Task RowClickExample_ShouldOpenTheMapWithoutSelecting_WhenARowIsClicked()
     {
         var cut = Render<DataGridRowClickExample>();

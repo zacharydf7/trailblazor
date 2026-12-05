@@ -65,7 +65,8 @@ public sealed partial class TbColumn<TItem> : ComponentBase, IDisposable
     public bool Sortable { get; set; }
 
     /// <summary>The value rows sort by, when it isn't the <see cref="Field"/>'s, such as a name's last word. Call the
-    /// grid's <see cref="TbDataGrid{TItem}.RefreshAsync"/> when what it reads from outside the item changes.</summary>
+    /// grid's <see cref="TbDataGrid{TItem}.RefreshAsync()"/> when what it reads from outside the item changes.
+    /// </summary>
     [Parameter]
     public Func<TItem, object?>? SortBy { get; set; }
 
@@ -78,7 +79,7 @@ public sealed partial class TbColumn<TItem> : ComponentBase, IDisposable
 
     /// <summary>The value rows filter by, when it isn't the <see cref="Field"/>'s, such as a name without accents.
     /// The filter still suits the <see cref="Field"/>'s type. Call the grid's
-    /// <see cref="TbDataGrid{TItem}.RefreshAsync"/> when what it reads from outside the item changes.</summary>
+    /// <see cref="TbDataGrid{TItem}.RefreshAsync()"/> when what it reads from outside the item changes.</summary>
     [Parameter]
     public Func<TItem, object?>? FilterBy { get; set; }
 
@@ -112,7 +113,7 @@ public sealed partial class TbColumn<TItem> : ComponentBase, IDisposable
     public bool Groupable { get; set; }
 
     /// <summary>The value rows group by, when it isn't the <see cref="Field"/>'s, such as a date's month. A group's
-    /// heading shows it as the cells show their values. Call the grid's <see cref="TbDataGrid{TItem}.RefreshAsync"/>
+    /// heading shows it as the cells show their values. Call the grid's <see cref="TbDataGrid{TItem}.RefreshAsync()"/>
     /// when what it reads from outside the item changes.</summary>
     [Parameter]
     public Func<TItem, object?>? GroupBy { get; set; }

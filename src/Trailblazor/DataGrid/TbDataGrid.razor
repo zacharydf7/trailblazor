@@ -347,10 +347,17 @@
                     <tr data-part="failed" aria-rowindex="@(NumbersRows ? RowsAboveBody + 1 : null)"
                         class="tb-data-grid__status">
                         <td colspan="@DrawnCount">
-                            <span>@LoadFailedLabel</span>
-                            <TbButton Variant="Variant.Text" Size="Size.Small" OnClick="RefreshAsync">
-                                @(Labels.Retry ?? Localizer[TbStrings.DataGridRetry])
-                            </TbButton>
+                            @if (FailedContent is null)
+                            {
+                                <span>@LoadFailedLabel</span>
+                                <TbButton Variant="Variant.Text" Size="Size.Small" OnClick="() => RefreshAsync()">
+                                    @(Labels.Retry ?? Localizer[TbStrings.DataGridRetry])
+                                </TbButton>
+                            }
+                            else
+                            {
+                                @FailedContent(new(_failure!, RefreshAsync))
+                            }
                         </td>
                     </tr>
                 }

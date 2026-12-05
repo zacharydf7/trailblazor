@@ -25,9 +25,8 @@
                 asks your server for one page at a time.
             </li>
             <li>
-                <code>@@bind-Value:after</code> runs when a filter changes. It sets the page back to 1, because the new matches may not reach
-                the page being shown, and changing the page makes the grid load them. If the grid is already on page 1, the page
-                doesn't change, so the example calls <code>RefreshAsync</code> instead.
+                <code>@@bind-Value:after</code> runs when a filter changes. It calls <code>RefreshAsync(1)</code>, which goes back
+                to page 1 and loads it in one request, because the new matches may not reach the page being shown.
             </li>
             <li>
                 <code>UpdateDelay</code> waits for typing to pause, so a search doesn't reach the server on every

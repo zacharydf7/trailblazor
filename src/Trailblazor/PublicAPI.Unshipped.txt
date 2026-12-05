@@ -216,3 +216,20 @@ Trailblazor.TabsLabels.HasErrors.get -> string?
 Trailblazor.TabsLabels.HasErrors.init -> void
 Trailblazor.TbTreeItem<TItem>.IndentContent.get -> bool
 Trailblazor.TbTreeItem<TItem>.IndentContent.set -> void
+Trailblazor.GridLoadFailure
+Trailblazor.GridLoadFailure.<Clone>$() -> Trailblazor.GridLoadFailure!
+Trailblazor.GridLoadFailure.Deconstruct(out System.Exception! Exception, out System.Func<System.Threading.Tasks.Task!>! RetryAsync) -> void
+Trailblazor.GridLoadFailure.Equals(Trailblazor.GridLoadFailure? other) -> bool
+Trailblazor.GridLoadFailure.Exception.get -> System.Exception!
+Trailblazor.GridLoadFailure.Exception.init -> void
+Trailblazor.GridLoadFailure.GridLoadFailure(System.Exception! Exception, System.Func<System.Threading.Tasks.Task!>! RetryAsync) -> void
+Trailblazor.GridLoadFailure.RetryAsync.get -> System.Func<System.Threading.Tasks.Task!>!
+Trailblazor.GridLoadFailure.RetryAsync.init -> void
+Trailblazor.TbDataGrid<TItem>.FailedContent.get -> Microsoft.AspNetCore.Components.RenderFragment<Trailblazor.GridLoadFailure!>?
+Trailblazor.TbDataGrid<TItem>.FailedContent.set -> void
+Trailblazor.TbDataGrid<TItem>.RefreshAsync(int page) -> System.Threading.Tasks.Task!
+override Trailblazor.GridLoadFailure.Equals(object? obj) -> bool
+override Trailblazor.GridLoadFailure.GetHashCode() -> int
+override Trailblazor.GridLoadFailure.ToString() -> string!
+static Trailblazor.GridLoadFailure.operator !=(Trailblazor.GridLoadFailure? left, Trailblazor.GridLoadFailure? right) -> bool
+static Trailblazor.GridLoadFailure.operator ==(Trailblazor.GridLoadFailure? left, Trailblazor.GridLoadFailure? right) -> bool

@@ -19397,7 +19397,7 @@ public static class ExampleCatalog
                     + "with a line such as \"1–5 of 7\" and a `TbPagination`, which in a narrow grid shows fewer "
                     + "pages and then a page box, as a [pagination](components/pagination) does. `ShowFirstLast` adds "
                     + "first and last page buttons to it, and `PageSizes` adds a list of page sizes; "
-                    + "`@bind-PageSize` keeps the size the user picks. `Multiple` "
+                    + "`@bind-PageSize` keeps the size the user picks, and `@bind-Page` the page.\n\n`Multiple` "
                     + "selection gives each row a checkbox and adds one to the header that selects every row on the "
                     + "page, or every matching row, as "
                     + "[Select every matching row](components/data-grid#select-matching) shows. `Single` uses radio "
@@ -19861,6 +19861,12 @@ public static class ExampleCatalog
                 new("failed-load", "A failed load", "When a `DataProvider` fails, the grid says so and offers to try "
                     + "again, and `OnLoadFailed` gets the exception. `RefreshAsync` loads again from code.",
                     typeof(DataGridFailedLoadExample)),
+                new("failed-content", "Your own failed-load content", "`FailedContent` takes the place of the "
+                    + "message and its Retry button, so a failure can look like the page's other error states. It "
+                    + "gets the exception and `RetryAsync`, which loads again; the loading row takes the failure's "
+                    + "place meanwhile. The failure is still announced with the message, so set `Labels.LoadFailed` "
+                    + "to the same words, as here.",
+                    typeof(DataGridFailedContentExample)),
                 new("server-data", "Rows from a server", "A `DataProvider` loads one page at a time, filtered and "
                     + "sorted by the server, which says how many rows there are in all. It receives the page, the "
                     + "sorts, the filters and the search the grid asks for, and a new request cancels the last one.\n\n"
@@ -19983,7 +19989,7 @@ public static class ExampleCatalog
                 typeof(TbDataGrid<>), typeof(TbColumn<>), typeof(TbColumnGroup<>), typeof(DataGridLabels),
                 typeof(SortableLabels), typeof(ComparisonLabels),
                 typeof(DataGridClasses),
-                typeof(GridRequest),
+                typeof(GridRequest), typeof(GridLoadFailure),
                 typeof(GridResult<>), typeof(GridGroup), typeof(GridGroupContext), typeof(GridSort), typeof(GridFilter), typeof(FilterOperator),
                 typeof(FilterJoin), typeof(QueryGroup), typeof(QueryJoin),
                 typeof(GridFilterMode), typeof(GridFilterContext), typeof(ColumnPin), typeof(GridCellEdit<>),
@@ -20206,6 +20212,8 @@ public static class ExampleCatalog
                     + "\"Rows shown: at least 10.\" when the `DataProvider` doesn't count the rows and more follow.",
                 "A failed load and a `DataProvider` load with no rows are read out. With `EmptyContent`, set "
                     + "`Labels.Empty` to what should be read out.",
+                "A failed load is read out with `Labels.LoadFailed`, \"Couldn't load the rows.\" by default, even "
+                    + "when `FailedContent` takes the message's place on screen, so set it to match.",
                 "A failed export reads \"Couldn't export the rows.\", or `Labels.ExportFailed`, and the rows shown "
                     + "stay as they were.",
                 "A row moved to another list of its `MoveGroup` is read out with that list's name and its place "
@@ -20384,8 +20392,10 @@ public static class ExampleCatalog
                 new("A row draws again only when its item, its selection, its `RowClass`, its `RowAttributes`, its "
                     + "`RowLabel` or the columns change. When a `CellTemplate` shows something else, give the grid "
                     + "a `RowsVersion` holding it, or call `RenderRows` after it changes. After changing `Items` in "
-                    + "place, or after the page changes a filter of its own, call `RefreshAsync`. When the same "
-                    + "collection comes back with a different count and no `RefreshAsync`, the grid logs a warning once. For items changed in place, such as tracked "
+                    + "place, call `RefreshAsync`. After the page changes a filter of its own, call `RefreshAsync(1)`: "
+                    + "the new matches may not reach the page shown, so it goes back to page 1 and loads it in one "
+                    + "request.\n\n"
+                    + "When the same collection comes back with a different count and no `RefreshAsync`, the grid logs a warning once. For items changed in place, such as tracked "
                     + "database entities, set a `RowVersion`, for example `item => item.UpdatedAt`, instead of "
                     + "calling `RefreshAsync`: when the parent renders again, a row whose version changed draws "
                     + "again, and the rows sort, filter and page again.")
@@ -20492,7 +20502,8 @@ public static class ExampleCatalog
                 new("loading", "The row shown while rows load and there are none yet: its message, or "
                     + "`LoadingContent` with the message kept for screen readers."),
                 new("empty", "The message shown when there are no rows."),
-                new("failed", "The message and Retry button shown when rows fail to load."),
+                new("failed", "The row shown when rows fail to load: its message and Retry button, or the "
+                    + "`FailedContent`."),
                 new("summary", "The text that says which rows the page shows, such as \"1–10 of 42\", or \"1–10 of "
                     + "many\" without a count."),
                 new("pager", "The pagination under the grid."),
@@ -20514,6 +20525,8 @@ public static class ExampleCatalog
                 + "counted."),
             TestingTips =
             [
+                "A failed load's row is `[data-part=\"failed\"]`; press its Retry button, or the button of your "
+                    + "own `FailedContent`, by its name inside the grid.",
                 "`SearchAsync(\"ridge\")` types into the search field and commits it, in either kit; in Playwright it "
                     + "waits until the grid has the search and the app has answered.",
                 "Open a row's context menu with `page.Tb().ContextMenu(\"Hut actions\").On(grid.Row(\"Valley hut\"))"

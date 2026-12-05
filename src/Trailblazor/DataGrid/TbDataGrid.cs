@@ -73,6 +73,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private int? _pageSize;
     private bool _loading;
     private bool _failed;
+    private Exception? _failure;
     private string? _loaded;
     private CancellationTokenSource? _load;
     private IReadOnlyList<GridSort>? _sortsFromParent;
@@ -169,13 +170,14 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     }
 
     /// <summary>The rows, held in memory. The grid filters, sorts and pages them itself, again when this is a new
-    /// collection; call <see cref="RefreshAsync"/> after changing the same collection or its items in place.</summary>
+    /// collection; call <see cref="RefreshAsync()"/> after changing the same collection or its items in place.
+    /// </summary>
     [Parameter]
     public IEnumerable<TItem>? Items { get; set; }
 
     /// <summary>Loads the rows a page at a time, filtered and sorted as asked, in place of <see cref="Items"/>. A new
-    /// request cancels the last one. Call <see cref="RefreshAsync"/> to load again, such as after the page changes a
-    /// filter of its own.</summary>
+    /// request cancels the last one. Call <see cref="RefreshAsync()"/> to load again, or
+    /// <see cref="RefreshAsync(int)"/> with page 1 after the page changes a filter of its own.</summary>
     [Parameter]
     public Func<GridRequest, CancellationToken, Task<GridResult<TItem>>>? DataProvider { get; set; }
 
@@ -256,7 +258,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// <summary>A value that changes whenever an item changes in place, such as <c>item => item.UpdatedAt</c> for a
     /// tracked database entity. When the parent renders again, a row whose version changed draws again, and if any
     /// version changed, in-memory rows (a tree grid's children too) sort, filter and page again, with no
-    /// <see cref="RefreshAsync"/>. The grid reads every item's version on each render.</summary>
+    /// <see cref="RefreshAsync()"/>. The grid reads every item's version on each render.</summary>
     [Parameter]
     public Func<TItem, object?>? RowVersion { get; set; }
 
@@ -689,6 +691,12 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// hidden from screen readers, which still read the message.</summary>
     [Parameter]
     public RenderFragment? LoadingContent { get; set; }
+
+    /// <summary>Shown in place of the message "Couldn't load the rows." and its Retry button when the
+    /// <see cref="DataProvider"/> fails, given the exception and a way to retry. The failure is still announced with
+    /// that message, so set <see cref="DataGridLabels.LoadFailed"/> to match.</summary>
+    [Parameter]
+    public RenderFragment<GridLoadFailure>? FailedContent { get; set; }
 
     /// <summary>Your own content, such as the grid's title or buttons, at the start of the bar above the rows, before
     /// the built-in controls. The bar shows whenever this or a built-in control is there.</summary>
@@ -1224,13 +1232,32 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     /// <summary>Loads the rows again from the <see cref="DataProvider"/>, or sorts and pages <see cref="Items"/> again
     /// after they changed in place.</summary>
-    public async Task RefreshAsync()
+    public Task RefreshAsync() => RefreshAsync(_page);
+
+    /// <summary>Loads the rows again as <see cref="RefreshAsync()"/> does, but on the given page, counted from 1,
+    /// and in one request, such as page 1 after a filter outside the grid changes. A page past the last shows the last
+    /// page; a <see cref="DataProvider"/> learns the new count only from the load, so it then takes a second request.
+    /// Raises <see cref="PageChanged"/> when the page moves.</summary>
+    public async Task RefreshAsync(int page)
     {
+        var before = _page;
+        _page = _pageSize is null ? 1 : Math.Max(1, page);
         _deleteRefused = null;
         (_itemsSeen, _itemsCountSeen) = (Items, ItemsCount);
         _rowVersion++;
         _countedFor = null;
-        await ShowAsync(force: true);
+        // The load starts first, so the parent rendering the new page doesn't ask for it again. In memory the rows are
+        // counted as they're arranged, and ShowAsync raises PageChanged itself once the page is settled.
+        var asked = _page;
+        var show = ShowAsync(force: true, pageBefore: before);
+        // A provider that answers at once may already have moved past a page beyond the last, and said so.
+        if (DataProvider is not null && asked != before && _page == asked)
+        {
+            await PageChanged.InvokeAsync(_page);
+            await StateChangedAsync();
+        }
+
+        await show;
         StateHasChanged();
     }
 
@@ -2080,7 +2107,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     }
 
     // In memory the rows are sorted and paged here; a provider is asked only when the request differs from the last.
-    private async Task ShowAsync(bool force)
+    private async Task ShowAsync(bool force, int? pageBefore = null)
     {
         TypeFilters();
         await ClearAllMatchingForNewFiltersAsync();
@@ -2092,7 +2119,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
         if (DataProvider is null)
         {
-            var page = _page;
+            var page = pageBefore ?? _page;
             Arrange(force);
             if (_page != page)
             {
@@ -2222,6 +2249,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private async Task ShowLoadFailedAsync(Exception exception)
     {
         _failed = true;
+        _failure = exception;
         ShowRows([]);
         _totals = [];
         Announcer.Polite(LoadFailedLabel);

@@ -299,7 +299,9 @@ The same idea gets the same name on every component.
   `CellTemplate` and `DayTemplate`. `TbVirtualList`'s `ChildContent` and `Placeholder` keep their names, since they
   mirror `Virtualize`. `Trigger` on the menu, popover and popconfirm keeps its name too, since its context hands over
   the attributes for the element that opens the popup. `TbBackToTop`'s `ChildContent` keeps its name as well, since it
-  is the app's whole button and its context is the action that goes back to the top.
+  is the app's whole button and its context is the action that goes back to the top. `TbAsyncContent`'s and
+  `TbDataGrid`'s `FailedContent` keep their names beside the `EmptyContent` and `LoadingContent` they sit with,
+  since they take the failure message's place and their context is the failure and a retry.
 - A slot before or after a component's main content, such as an icon in a button or a unit in a field, is `Start` or
   `End`.
 - The current item is `ActiveIndex` when it is a position, as on the carousel, tabs, ribbon, lightbox and tour, and

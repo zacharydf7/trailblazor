@@ -10,7 +10,7 @@
         </TbSelect>
     </TbStack>
     <TbDataGrid @ref="_grid" TItem="Hike" DataProvider="LoadHikesAsync" AriaLabel="Hikes"
-                KeySelector="hike => hike.Id" @bind-Page="_page" PageSize="4" Size="Size.Small">
+                KeySelector="hike => hike.Id" PageSize="4" Size="Size.Small">
         <TbColumn Field="hike => hike.Trail" Sortable />
         <TbColumn Field="hike => hike.Difficulty" />
         <TbColumn Field="hike => hike.Kilometers" Sortable />
@@ -28,19 +28,9 @@
     private TbDataGrid<Hike> _grid = default!;
     private string? _search;
     private string? _difficulty;
-    private int _page = 1;
 
-    // The grid loads a new page when this component renders again, so only staying on page 1 needs a refresh.
-    private async Task ShowFirstPageAsync()
-    {
-        if (_page != 1)
-        {
-            _page = 1;
-            return;
-        }
-
-        await _grid.RefreshAsync();
-    }
+    // New matches may not reach the page shown, so the grid goes back to page 1 and loads it once.
+    private Task ShowFirstPageAsync() => _grid.RefreshAsync(1);
 
     // Stands in for a server, which filters, sorts, counts and pages the hikes.
     private async Task<GridResult<Hike>> LoadHikesAsync(GridRequest request, CancellationToken cancel)

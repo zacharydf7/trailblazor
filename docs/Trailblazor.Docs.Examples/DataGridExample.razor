@@ -1,7 +1,7 @@
 <TbStack Gap="3">
     <TbDataGrid @ref="_trailGrid" TItem="Trail" Items="Trails" AriaLabel="Trails" KeySelector="trail => trail.Id"
                 SelectionMode="SelectionMode.Multiple" @bind-SelectedItems="_chosen" @bind-PageSize="_pageSize"
-                PageSizes="[5, 10]" ShowFirstLast Striped TelemetryName="trail-grid">
+                @bind-Page="_page" PageSizes="[5, 10]" ShowFirstLast Striped TelemetryName="trail-grid">
         <TbColumn Field="trail => trail.Name" Sortable />
         <TbColumn Field="trail => trail.Region" Sortable />
         <TbColumn Field="trail => trail.LengthKm" Title="Length (km)" Format="N1" Sortable />
@@ -36,6 +36,7 @@
     private TbDataGrid<Trail> _trailGrid = default!;
     private IReadOnlyCollection<Trail> _chosen = [];
     private int? _pageSize = 5;
+    private int _page = 1;
     private string? _planned;
 
     // Which trail is planned isn't part of a row's item, so the grid is asked to draw its rows again.
