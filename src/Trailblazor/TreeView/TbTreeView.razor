@@ -195,7 +195,7 @@
                 @* Its menu's clicks stay with it, so choosing a move doesn't also select the row. *@
                 <span class="tb-tree__handle" @onclick:stopPropagation @ondblclick:stopPropagation>
                     @((RenderFragment)(handle => MoveHandle.AddMenu(handle, 0, HandleLabel(node), null, false,
-                        () => MoveChoices(node.Key))))
+                        () => MoveChoices(node.Key), open => CheckMenuMovesAsync(node.Key, open))))
                 </span>
             }
             @if (InsertTemplate is not null)

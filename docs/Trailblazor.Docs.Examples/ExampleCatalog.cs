@@ -18903,6 +18903,13 @@ public static class ExampleCatalog
                     + "applies it, so it can be undone like any other change.\n\n"
                     + "- A finger holds still for a moment first, so a swipe still scrolls.\n"
                     + "- A drag that rests on a closed row opens it.\n"
+                    + "- With the default `MovePositions`, a drop on a row's top edge goes before it, on its bottom "
+                    + "edge after it, and on its middle into it. An open row's bottom edge is above its first child, so "
+                    + "`OnMove` gets that child as `Target` with `Position` `Before` (or the row with `Inside` when "
+                    + "`MovePositions` allows `Inside` but not `Before`).\n"
+                    + "- With the default `MovePositions`, moving a row out one level, with Alt+Shift+Left or from "
+                    + "its menu, gives `OnMove` its old parent as `Target` with `Position` `After`, and the row lands "
+                    + "after the parent and every row inside it.\n"
                     + "- `CanMove` can refuse a move and say why.\n"
                     + "- `ItemMovable` decides which rows can be moved at all. It runs as each row renders, so keep it "
                     + "fast and don't let it throw.\n"
@@ -18914,8 +18921,9 @@ public static class ExampleCatalog
                 new("move-menu", "Moving without dragging", "Each row that can move has a move handle at its end. "
                     + "Its menu moves the row up or down past its neighbor, into the row above, or out one level, with "
                     + "one click or tap, so people who can't drag or use Alt+Shift and the arrows can move rows too. The "
-                    + "menu offers only the places `MovePositions` allows, turns off a move with nowhere to go, and "
-                    + "goes through `CanMove` and `OnMove` as the keys do.",
+                    + "menu offers only the places `MovePositions` allows, and turns off a move with nowhere to go or "
+                    + "one `CanMove` refuses everywhere it could go, asking `CanMove` as the menu opens, as a stop's "
+                    + "menu in Move and insert shows. Its moves go through `CanMove` and `OnMove` as the keys do.",
                     typeof(TreeViewMoveMenuExample)),
                 new("own-move-buttons", "Your own move buttons", "`ShowMoveHandles=\"false\"` hides the move "
                     + "handles, for an app that gives its own way to move a row with one click or tap, such as the "
@@ -19079,7 +19087,8 @@ public static class ExampleCatalog
                     + "only `TreeMovePositions.Inside`, the reason the nearest row refuses is read out when no row "
                     + "takes it.",
                 "The reason `CanMove` gives for refusing a place is read out when the move is tried.",
-                "A move chosen from a row's handle is read out, or refused, as the matching Alt+Shift key's is.",
+                "A move chosen from a row's handle is read out as the matching Alt+Shift key's is. `CanMove` is "
+                    + "asked again then, so a refusal is read out too.",
                 "With a `MoveGroup`, a row moved to a sortable list, data grid or Kanban column is read out with "
                     + "that list's name and its place there, such as \"Heron path moved to Inbox, position 3 of 3.\" "
                     + "(`Labels.MovedToList`); one moved to another tree is read out with that tree's labels. An item "
@@ -19106,6 +19115,10 @@ public static class ExampleCatalog
                 "Each movable row has a move handle whose menu moves it with one click or tap, past its neighbors, "
                     + "into the row above or out of its parent, so a single pointer reaches every place the "
                     + "Alt+Shift keys do (WCAG 2.5.7).",
+                "In a move handle's menu, a move with nowhere to go, or one `CanMove` refuses everywhere it could "
+                    + "go, is turned off (`aria-disabled`) once the menu has asked, so the limit is known before it's "
+                    + "chosen. The menu doesn't say why; the reason is read out when the move is tried by key or "
+                    + "drag.",
                 "Each row that can be renamed is described by the key that renames it.",
                 "With `Virtualize`, each row still says its level, size and place, the keys and typing reach rows that "
                     + "aren't rendered yet, and the focused row stays rendered.",
@@ -19329,7 +19342,8 @@ public static class ExampleCatalog
                 "With a `TelemetryName`, such as `\"folders\"`, it counts `trailblazor.control.shown` as it first "
                     + "renders, and `trailblazor.control.used` with `trailblazor.action` `expand`, `collapse`, "
                     + "`select`, `check`, `activate`, `move` or `rename` for each of those the user does, by pointer "
-                    + "or key, and `refuse` for a move that `CanMove` refuses, which isn't a failure.",
+                    + "or key, and `refuse` for a move that `CanMove` refuses, which isn't a failure. Asking "
+                    + "`CanMove` as a move menu opens isn't counted.",
                 "Rows opened, selected or scrolled to from code aren't counted, and which rows were used is never "
                     + "recorded.",
                 "With a `MoveGroup`, a row that moves to another list counts `move` on the tree, with the input "

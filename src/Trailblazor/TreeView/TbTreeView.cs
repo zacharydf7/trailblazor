@@ -99,6 +99,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     private int _commits;
     // The row whose text is a rename box, or null.
     private TreeRenaming? _rename;
+    private MenuMoves? _menuMoves;
     // Set while OnRename runs, so a second Enter, or focus leaving the box, doesn't ask again.
     private bool _savingRename;
 
@@ -323,11 +324,12 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     [Parameter]
     public Func<TItem, bool>? ItemMovable { get; set; }
 
-    /// <summary>Asked whether a move is allowed, as a drag passes over a place and before a keyboard move. Refuse
-    /// with <see cref="MoveCheck.Refuse"/> and a reason, which shows beside the place and is read out. An item can
-    /// never move into itself, whatever this says. With a <see cref="MoveGroup"/>, an item coming from another list of
-    /// the group is asked here too, and a row leaving for another list is asked of that list's <c>CanMove</c>
-    /// instead.</summary>
+    /// <summary>Asked whether a move is allowed, as a drag passes over a place, before a keyboard move, and as a
+    /// row's move menu opens, about the places its Move up, down, in and out could go; the menu turns off one refused
+    /// at all of its places, without saying why. Refuse with <see cref="MoveCheck.Refuse"/> and a reason, which shows
+    /// beside the place and is read out. An item can never move into itself, whatever this says. With a
+    /// <see cref="MoveGroup"/>, an item coming from another list of the group is asked here too, and a row leaving for
+    /// another list is asked of that list's <c>CanMove</c> instead.</summary>
     [Parameter]
     public Func<TreeMove<TItem>, Task<MoveCheck>>? CanMove { get; set; }
 
@@ -1322,8 +1324,8 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         && HasValue(node) && !Disabled && !IsItemDisabled(node) && ItemMovable?.Invoke(node.Item) != false;
 
     // The handle's menu offers the moves the keys make, each only when MovePositions allows its place, and turns off
-    // one with nowhere to go, then the group's other lists. It's read as the menu draws, so it follows the rows as they
-    // are when it opens.
+    // one with nowhere to go, or one CanMove refuses, then the group's other lists. It's read as the menu draws, so it
+    // follows the rows as they are when it opens.
     private IEnumerable<MoveChoice> MoveChoices(object key)
     {
         if (!_nodes.TryGetValue(key, out var node))
@@ -1336,7 +1338,10 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         {
             if (inside || MovePositions.Allows(position))
             {
-                yield return new(text, KeyTargets(node, moveKey).Count == 0, _ => MoveFromMenuAsync(key, moveKey))
+                var refused = _menuMoves is { } asked && Equals(asked.Key, key)
+                    && asked.Refused?.Contains(moveKey) == true;
+                yield return new(text, refused || KeyTargets(node, moveKey).Count == 0,
+                    _ => MoveFromMenuAsync(key, moveKey))
                 {
                     Step = step,
                 };
@@ -1357,6 +1362,48 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         ("Indent", "in", TreeMovePosition.Inside, Labels.MoveIn ?? Localizer[TbStrings.TreeViewMoveIn]),
         ("Outdent", "out", TreeMovePosition.After, Labels.MoveOut ?? Localizer[TbStrings.TreeViewMoveOut]),
     ];
+
+    // As the menu opens, CanMove is asked about each move's places, and the moves it refuses everywhere turn off. The
+    // answers are dropped as the menu closes, so the next opening starts afresh and a late answer is ignored.
+    private async Task CheckMenuMovesAsync(object key, bool open)
+    {
+        if (!open || CanMove is null || !_nodes.TryGetValue(key, out var node))
+        {
+            if (Equals(_menuMoves?.Key, key))
+            {
+                _menuMoves = null;
+            }
+
+            return;
+        }
+
+        var asked = new MenuMoves(key, null);
+        _menuMoves = asked;
+        var refused = new HashSet<string>();
+        foreach (var (moveKey, _, _, _) in MenuSteps)
+        {
+            var allowed = false;
+            foreach (var (target, position) in KeyTargets(node, moveKey))
+            {
+                if ((await CheckDropAsync([node], target, position)).Check.Allowed)
+                {
+                    allowed = true;
+                    break;
+                }
+            }
+
+            if (!allowed)
+            {
+                refused.Add(moveKey);
+            }
+        }
+
+        if (ReferenceEquals(_menuMoves, asked))
+        {
+            _menuMoves = asked with { Refused = refused };
+            StateHasChanged();
+        }
+    }
 
     // A menu item's click doesn't draw the tree again, so the tree draws itself once the move is counted.
     private async Task MoveFromMenuAsync(object key, string moveKey)
@@ -2128,6 +2175,9 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     // The row being renamed, its text when the box opened, and why the app last refused a name.
     private sealed record TreeRenaming(object Key, string Text, string? Error);
 
+    // The row whose move menu last opened, and the move keys CanMove refuses there, or null until it answers.
+    private sealed record MenuMoves(object Key, IReadOnlySet<string>? Refused);
+
     private void RenderItemRow(RenderTreeBuilder builder, TreeRow<TItem> row, int index, int? place, string? focusId)
     {
         var node = row.Node;
@@ -2137,7 +2187,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         builder.AddComponentParameter(1, nameof(TreeItemRow.State), new TreeRowState(_rowVersion,
             InsertTemplate is null ? 0 : index, place,
             Virtualize ? _inside[index] : null, node.Id == focusId, row.SetSize, row.Position, ContextOf(node),
-            Equals(_rename?.Key, node.Key) ? _rename : null));
+            Equals(_rename?.Key, node.Key) ? _rename : null, Equals(_menuMoves?.Key, node.Key) ? _menuMoves : null));
         builder.AddComponentParameter(2, nameof(TreeItemRow.Content),
             (RenderFragment)(rowBuilder => RenderRow(rowBuilder, row, index, place, focusId)));
         builder.CloseComponent();

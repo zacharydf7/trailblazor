@@ -46,9 +46,10 @@ internal static class MoveHandle
             args => moveTo(peer, args)) { List = peer.MoveLabel }),
     ];
 
-    // A handle whose menu offers the given moves, which are read as the menu draws its items.
+    // A handle whose menu offers the given moves, which are read as the menu draws its items; openChanged runs each
+    // time the menu opens or closes.
     public static void AddMenu(RenderTreeBuilder builder, int sequence, string label, string? hint, bool disabled,
-        Func<IEnumerable<MoveChoice>> choices)
+        Func<IEnumerable<MoveChoice>> choices, Func<bool, Task>? openChanged = null)
     {
         builder.OpenComponent<TbMenu>(sequence);
         builder.AddComponentParameter(sequence + 1, nameof(TbMenu.AriaLabel), label);
@@ -74,6 +75,12 @@ internal static class MoveHandle
                 items.CloseComponent();
             }
         }));
+        if (openChanged is not null)
+        {
+            builder.AddComponentParameter(sequence + 10, nameof(TbMenu.OpenChanged),
+                EventCallback.Factory.Create(builder, openChanged));
+        }
+
         builder.CloseComponent();
     }
 }

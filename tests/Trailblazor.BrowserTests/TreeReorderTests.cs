@@ -223,6 +223,23 @@ public class TreeReorderTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MoveMenu_ShouldTurnOffEveryMove_WhenCanMoveRefusesThemAll(string browser)
+    {
+        var page = await OpenAsync(browser, "/tree-starts-empty");
+        await Expect(page.Locator(".tb-tree")).ToHaveAttributeAsync("data-ready", "");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Add stops" }).ClickAsync();
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Move Lake camp" }).ClickAsync();
+
+        var moves = page.GetByRole(AriaRole.Menu).GetByRole(AriaRole.Menuitem);
+        await Expect(moves).ToHaveCountAsync(4);
+        foreach (var move in await moves.AllAsync())
+        {
+            await Expect(move).ToHaveAttributeAsync("aria-disabled", "true");
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Tree_ShouldDropOnTheRowUnderAnInsertSlot_WhenTheSlotsTakeThePointerAsOnATouchScreen(
         string browser)
     {

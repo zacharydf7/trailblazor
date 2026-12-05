@@ -6371,10 +6371,18 @@ public sealed class TbTreeDriver
                 + "ShowMoveHandles and mustn't be disabled, and the row must be enabled, have a value and be allowed by "
                 + "ItemMovable.");
 
-    // The menu's items are found by their data-move, whatever the app's labels call them.
+    // The menu's items are found by their data-move, whatever the app's labels call them. The menu opens first, as it
+    // does for a user, so the moves CanMove refuses turn off. Without a script to close it after an earlier choice, it
+    // closes before it opens again.
     private async Task MoveFromMenuAsync(string[] path, string step)
     {
         await ExpandAsync(path[..^1]);
+        if (_scripts is not null)
+        {
+            await TbMenuDriver.ToggleAsync(_scripts, HandleOf(path).QuerySelector("[aria-haspopup=menu]")!, false);
+            await TbMenuDriver.ToggleAsync(_scripts, HandleOf(path).QuerySelector("[aria-haspopup=menu]")!, true);
+        }
+
         var menu = HandleOf(path);
         var choice = menu.QuerySelectorAll("[role=menuitem]").FirstOrDefault(item => item.GetAttribute("data-move")
             == step) ?? throw new InvalidOperationException(
@@ -8680,11 +8688,15 @@ public sealed class TbMenuDriver
         }
 
         // Escape still closes a disabled menu that the app opened from code.
-        var trigger = open ? EnabledTrigger() : Trigger();
+        await ToggleAsync(_scripts, open ? EnabledTrigger() : Trigger(), open);
+    }
+
+    internal static async Task ToggleAsync(ScriptCalls scripts, IElement trigger, bool open)
+    {
         if (trigger.HasAttribute("data-static"))
         {
-            throw new InvalidOperationException($"The menu \"{_trigger}\" is on a static page, where it opens without "
-                + "its script; render it on an interactive page.");
+            throw new InvalidOperationException($"The menu \"{Choices.NameOf(trigger)}\" is on a static page, where it "
+                + "opens without its script; render it on an interactive page.");
         }
 
         if (trigger.HasAttribute("data-attach-on-use"))
@@ -8692,8 +8704,8 @@ public sealed class TbMenuDriver
             await trigger.FocusAsync(new FocusEventArgs());
         }
 
-        var events = _scripts.Menu(trigger.GetAttribute("aria-controls"));
-        await _scripts.InvokeAsync(() => events.OnToggle(open));
+        var events = scripts.Menu(trigger.GetAttribute("aria-controls"));
+        await scripts.InvokeAsync(() => events.OnToggle(open));
     }
 
     private IElement EnabledTrigger()

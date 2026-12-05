@@ -567,6 +567,102 @@ public class TreeReorderTests : BunitContext
     }
 
     [Fact]
+    public async Task Menu_ShouldTurnOffTheMovesCanMoveRefuses_WhenItOpens()
+    {
+        // North stays first and alone at the top, so nothing may go beside it.
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.InitialExpandDepth, 1)
+            .Add(tree => tree.ItemMovable, place => place.Name != "North")
+            .Add(tree => tree.CanMove, move => Task.FromResult(move.Target?.Name == "North"
+                && move.Position != TreeMovePosition.Inside ? MoveCheck.Refuse("North stays alone.")
+                : MoveCheck.Allow)));
+        var ridge = Row(cut, "2");
+
+        ridge.QuerySelector("[data-part=handle] [aria-haspopup=menu]")!.TriggerEvent("onpointerenter", new());
+        var events = ((DotNetObjectReference<MenuEvents>)JSInterop.Invocations["createMenu"].Single()
+            .Arguments[3]!).Value;
+        await cut.InvokeAsync(() => events.OnToggle(true));
+
+        // Up and Into have nowhere to go; Out would put Ridge after North.
+        Assert.Equal(["true", null, "true", "true"], Row(cut, "2").QuerySelectorAll("[role=menuitem]")
+            .Select(item => item.GetAttribute("aria-disabled")));
+    }
+
+    [Fact]
+    public async Task Menu_ShouldForgetWhatCanMoveRefused_WhenItCloses()
+    {
+        var answer = Task.FromResult(MoveCheck.Refuse("Places are read only."));
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.CanMove, _ => answer));
+        Row(cut, "1").QuerySelector("[data-part=handle] [aria-haspopup=menu]")!.TriggerEvent("onpointerenter", new());
+        var events = ((DotNetObjectReference<MenuEvents>)JSInterop.Invocations["createMenu"].Single()
+            .Arguments[3]!).Value;
+        string? Down() => Row(cut, "1").QuerySelector("[role=menuitem][data-move=down]")!.GetAttribute("aria-disabled");
+        await cut.InvokeAsync(() => events.OnToggle(true));
+        Assert.Equal("true", Down());
+        await cut.InvokeAsync(() => events.OnToggle(false));
+
+        // The next opening waits for the app, so only an answer kept from before could turn the move off meanwhile.
+        var pending = new TaskCompletionSource<MoveCheck>();
+        answer = pending.Task;
+        var opening = cut.InvokeAsync(() => events.OnToggle(true));
+
+        Assert.Null(Down());
+        pending.SetResult(MoveCheck.Allow);
+        await opening;
+    }
+
+    [Fact]
+    public async Task Menu_ShouldForgetWhatCanMoveRefused_WhenCanMoveIsRemoved()
+    {
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.CanMove,
+            _ => Task.FromResult(MoveCheck.Refuse("Places are read only."))));
+        Row(cut, "1").QuerySelector("[data-part=handle] [aria-haspopup=menu]")!.TriggerEvent("onpointerenter", new());
+        var events = ((DotNetObjectReference<MenuEvents>)JSInterop.Invocations["createMenu"].Single()
+            .Arguments[3]!).Value;
+        string? Down() => Row(cut, "1").QuerySelector("[role=menuitem][data-move=down]")!.GetAttribute("aria-disabled");
+        await cut.InvokeAsync(() => events.OnToggle(true));
+        Assert.Equal("true", Down());
+
+        await cut.InvokeAsync(() => events.OnToggle(false));
+        cut.Render(parameters => parameters.Add(tree => tree.CanMove, null));
+        await cut.InvokeAsync(() => events.OnToggle(true));
+
+        Assert.Null(Down());
+    }
+
+    [Fact]
+    public async Task Menu_ShouldKeepAMoveOn_WhenCanMoveRefusesOnlySomeOfItsPlaces()
+    {
+        // With only Inside, Move up tries Ridge, and Move down tries South and then Lake.
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.InitialExpandDepth, 1)
+            .Add(tree => tree.MovePositions, TreeMovePositions.Inside)
+            .Add(tree => tree.CanMove, move => Task.FromResult(move.Target?.Name is "Ridge" or "South"
+                ? MoveCheck.Refuse("Full.") : MoveCheck.Allow)));
+        var pass = Row(cut, "6");
+
+        pass.QuerySelector("[data-part=handle] [aria-haspopup=menu]")!.TriggerEvent("onpointerenter", new());
+        var events = ((DotNetObjectReference<MenuEvents>)JSInterop.Invocations["createMenu"].Single()
+            .Arguments[3]!).Value;
+        await cut.InvokeAsync(() => events.OnToggle(true));
+
+        var moves = Row(cut, "6").QuerySelectorAll("[role=menuitem]");
+        string? Disabled(string move) =>
+            moves.Single(item => item.GetAttribute("data-move") == move).GetAttribute("aria-disabled");
+        Assert.Equal("true", Disabled("up"));
+        Assert.Null(Disabled("down"));
+    }
+
+    [Fact]
+    public async Task TreeDriver_ShouldThrowAndMoveNothing_WhenCanMoveRefusesTheChosenMove()
+    {
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.CanMove,
+            _ => Task.FromResult(MoveCheck.Refuse("Places are read only."))));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => cut.Tb().Tree("Places").MoveDownAsync("North"));
+
+        Assert.Empty(_drops);
+    }
+
+    [Fact]
     public void Render_ShouldGiveAHandleOnlyToRowsThatCanMove_WhenTheTreeHasAnOnMove()
     {
         var cut = RenderPlaces(parameters => parameters.Add(tree => tree.ItemMovable, place => place.Name != "South"));
@@ -626,8 +722,10 @@ public class TreeReorderTests : BunitContext
     public async Task TbTreeView_ShouldSayWhyAndMoveNothing_WhenTheAppRefusesAMoveFromTheMenu()
     {
         var announcer = Render<AnnouncerHost>();
+        // The app takes the move as the menu opens and refuses it by the time it is chosen.
+        var calls = 0;
         var cut = RenderPlaces(parameters => parameters.Add(tree => tree.CanMove,
-            _ => Task.FromResult(MoveCheck.Refuse("Places are read only."))));
+            _ => Task.FromResult(calls++ == 0 ? MoveCheck.Allow : MoveCheck.Refuse("Places are read only."))));
 
         await cut.Tb().Tree("Places").MoveDownAsync("North");
 
