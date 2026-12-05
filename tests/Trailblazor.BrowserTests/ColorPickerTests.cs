@@ -179,11 +179,11 @@ public class ColorPickerTests(BrowserFixture fixture) : BrowserTest(fixture)
             """);
         await page.ReloadAsync();
         await page.Locator("main[data-interactive]").WaitForAsync(new() { State = WaitForSelectorState.Attached });
-        var marker = Field(page, "Trail marker color");
+        var marker = Field(page, "Blaze color");
 
         await marker.GetByRole(AriaRole.Button, new() { Name = "Pick a color from the screen" }).ClickAsync();
 
-        await Expect(Box(page, "Trail marker color")).ToHaveValueAsync("#123456");
+        await Expect(Box(page, "Blaze color")).ToHaveValueAsync("#123456");
         await Expect(page.GetByText("The eyedropper is closed.")).ToBeVisibleAsync();
         Assert.Contains("The eyedropper is open.", await page.EvaluateAsync<string>("() => window.textAtOpen"));
     }

@@ -38,7 +38,7 @@ public class ColorPickerExampleTests : DocsTest
         await cut.Find("[data-part=eyedropper]").ClickAsync(new());
 
         Assert.Single(cut.FindAll("[data-part=eyedropper]"));
-        Assert.Equal("#123456", cut.Tb().ColorPicker("Trail marker color").Value);
+        Assert.Equal("#123456", cut.Tb().ColorPicker("Blaze color").Value);
     }
 
     [Fact]

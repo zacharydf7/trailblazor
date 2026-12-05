@@ -254,7 +254,7 @@ public class ListBoxTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task Fill_ShouldMakeTheListAsTallAsItsContainerAndScrollTheRest_WhenSet(string browser)
     {
         var page = await OpenAsync(browser, "/examples/listbox/fill");
-        var list = page.GetByRole(AriaRole.Listbox, new() { Name = "Trailheads" });
+        var list = page.GetByRole(AriaRole.Listbox, new() { Name = "Starting points" });
 
         // How far the field's bottom is from the bottom of its panel's content box, and the list's from its box's.
         var gaps = await list.EvaluateAsync<double[]>("""

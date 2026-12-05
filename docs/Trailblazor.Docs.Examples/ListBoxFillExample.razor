@@ -1,6 +1,6 @@
 @* The panel has a height of its own, which the list box fills. *@
 <TbSurface Outlined class="tb-p-3" Style="block-size: 18rem; max-inline-size: 20rem">
-    <TbListBox TValue="string" Label="Trailheads" @bind-Value="_trailhead" Fill>
+    <TbListBox TValue="string" Label="Starting points" @bind-Value="_trailhead" Fill>
         @foreach (var trailhead in Trailheads)
         {
             <TbOption Value="@trailhead">@trailhead</TbOption>
