@@ -339,9 +339,9 @@
                 {
                     <span data-part="reference" style="@NameStyle(placed)"
                           class="@ClassNames.Join("tb-chart__reference-name",
-                                     placed.Band ? "tb-chart__reference-name--band" : null,
-                                     RunsUp(placed) ? "tb-chart__reference-name--up" : null,
-                                     TextUnder(placed) ? "tb-chart__reference-name--under" : null)">@placed.Text</span>
+                              placed.Band ? "tb-chart__reference-name--band" : null,
+                              RunsUp(placed) ? "tb-chart__reference-name--up" : null,
+                              TextUnder(placed) ? "tb-chart__reference-name--under" : null)">@placed.PlotText</span>
                 }
             }
             @* The script shows these, moves them and names them, and Blazor never writes inside them: the line at the

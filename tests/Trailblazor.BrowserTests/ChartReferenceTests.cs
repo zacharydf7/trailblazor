@@ -55,7 +55,7 @@ public class ChartReferenceTests(BrowserFixture fixture) : BrowserTest(fixture)
         var plot = await chart.Locator("[data-part=plot]").BoundingBoxAsync();
         var line = await chart.Locator(".tb-chart__reference").Last.EvaluateAsync<double[]>(Ends);
         var storm = chart.Locator("[data-part=reference]").Filter(new() { HasText = "Storm" });
-        await Expect(storm).ToHaveTextAsync("Storm: Thu");
+        await Expect(storm).ToHaveTextAsync("Storm");
         var text = await storm.BoundingBoxAsync();
 
         // Thursday is the fourth of seven days, so its middle is halfway across, and the line runs top to bottom.
@@ -130,6 +130,33 @@ public class ChartReferenceTests(BrowserFixture fixture) : BrowserTest(fixture)
             Assert.InRange(Start(usual!) - Across(0.25), -1.5, 1.5);
             Assert.InRange(usual!.Y - plot.Y, -1, 1);
         }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ReferenceText_ShouldMoveToThePlotsStart_WhenItWouldCoverAnotherReferencesText(string browser)
+    {
+        var page = await OpenAsync(browser, "/chart-reference-crowd");
+        var chart = page.Tb().Chart("Score by week").Element;
+        var plot = chart.Locator("[data-part=plot]");
+        await Expect(plot).ToHaveAttributeAsync("data-ready", "");
+        var normal = chart.Locator("[data-part=reference]").Filter(new() { HasText = "Normal" });
+        var target = chart.Locator("[data-part=reference]").Filter(new() { HasText = "Target" });
+
+        await Expect(target).ToHaveAttributeAsync("data-at-start", "");
+
+        var (plotBox, normalBox, targetBox) =
+            (await plot.BoundingBoxAsync(), await normal.BoundingBoxAsync(), await target.BoundingBoxAsync());
+        Assert.InRange(normalBox!.X + normalBox.Width - (plotBox!.X + plotBox.Width), -1, 1);
+        Assert.InRange(targetBox!.X - plotBox.X, -1, 1);
+        Assert.True(targetBox.X + targetBox.Width <= normalBox.X, "The two texts still meet.");
+        await Expect(normal).Not.ToHaveAttributeAsync("data-at-start", "");
+
+        // On a plot three times as tall the two texts are apart, so Target goes back to the end.
+        await chart.EvaluateAsync("chart => chart.style.setProperty('--tb-chart-height', '60rem')");
+        await Expect(target).Not.ToHaveAttributeAsync("data-at-start", "");
+        targetBox = await target.BoundingBoxAsync();
+        plotBox = await plot.BoundingBoxAsync();
+        Assert.InRange(targetBox!.X + targetBox.Width - (plotBox!.X + plotBox.Width), -1, 1);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

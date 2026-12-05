@@ -666,12 +666,14 @@ public partial class TbChart<TItem>
         labels.Any(label => label.Side == ValueSide.Below) ? "tb-chart__body--values-low" : null);
 
     // A reference line or band as the chart shows it: the shares of its axis it runs between, which are the same for
-    // a line, and what the plot and the list under the data table say for it. On the value axis the shares count
-    // from the axis's low end, and along the items from the plot's start. A reference that lies outside the plot, or
-    // at a place the chart doesn't have, is listed and not drawn.
+    // a line, what the list under the data table says for it, and what the plot says, which may leave out the value.
+    // On the value axis the shares count from the axis's low end, and along the items from the plot's start. A
+    // reference that lies outside the plot, or at a place the chart doesn't have, is listed and not drawn.
     private readonly record struct PlacedReference(TbChartReference Reference, bool Band, bool Along, double Low,
         double High, string Text)
     {
+        public string PlotText => Reference.ShowValue ? Text : Reference.Name!;
+
         public bool Drawn => Band ? High > Low : Low is >= 0 and <= 1;
     }
 

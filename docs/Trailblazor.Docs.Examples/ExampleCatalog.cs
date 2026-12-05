@@ -1243,7 +1243,12 @@ public static class ExampleCatalog
                     + "can have a `Tone`. The value axis reaches every reference on it: the flood warning here is "
                     + "above every day's level, and the axis runs up to it. The axis's `Format` writes the "
                     + "references' values too, here with their unit. The storm on Thursday marks a place along "
-                    + "the items instead, as Places along the chart shows.", typeof(ChartReferenceExample)),
+                    + "the items instead, as Places along the chart shows.\n\n"
+                    + "When the text of a reference that runs across the plot would cover a higher one's at the "
+                    + "plot's end, it moves to the plot's start, at its own height. `ShowValue=\"false\"` writes only "
+                    + "the name in the plot, for a crowded chart or a place the axis already names, as Thursday's "
+                    + "label does for the storm; the list under the data table still gives the values.",
+                typeof(ChartReferenceExample)),
                 new("references-along", "Places along the chart", "Give a `TbReferenceLine` an `X` in place of a "
                     + "`Value`, or a `TbReferenceBand` a `FromX` and a `ToX` in place of its `From` and `To`, to "
                     + "mark a place along the items, such as the days a trail was closed. It runs up an upright "
@@ -1431,7 +1436,8 @@ public static class ExampleCatalog
                 "A reference line's or band's text, such as \"Flood warning: 70 cm\", is read after the "
                     + "drawing, and every reference is in a list after the data table, inside its disclosure. A "
                     + "reference that isn't drawn, such as one beyond an end the axis was given or at a place the "
-                    + "chart doesn't have, is only in that list.",
+                    + "chart doesn't have, is only in that list. With `ShowValue=\"false\"` the plot's text is only "
+                    + "the name, and the list after the data table still gives the values.",
                 "Screen readers hear the drawing as one image, then reach the table for the values. On an "
                     + "interactive page the point that has the tab stop is a second image, named for the point. The "
                     + "axis labels and the values written on marks are hidden from them, since the table says "
@@ -1591,9 +1597,10 @@ public static class ExampleCatalog
                 new("With `ChartStacking.Percent` the axis runs over shares, so a reference's value is a share "
                     + "from 0 to 1 and is written as the axis writes it, as in \"Goal: 80%\". The axis ends at "
                     + "100% there, whatever a reference says."),
-                new("A reference's text isn't moved out of another's way: two references at close values write "
-                    + "over each other, and a text longer than the plot is cut short. Keep names short and "
-                    + "references apart.") { Pitfall = true },
+                new("Only the text of a reference that runs across the plot is moved, and only to the plot's "
+                    + "start, so three references at close values, or two that run up the plot, can still write "
+                    + "over each other. A text longer than the plot is cut short. Keep names short, or set "
+                    + "`ShowValue=\"false\"`.") { Pitfall = true },
                 new("On an even scale, a reference along the items is at the first item whose `X` equals its own, "
                     + "and a band covers its two items' places whole. Numbers of any type match by value, so `X=\"2\"` "
                     + "finds an item whose `X` is the double 2; other values match only an equal value of the same "
@@ -1689,7 +1696,9 @@ public static class ExampleCatalog
                 new("move-forward", "A zoomable chart's Move forward button, inside `zoom`."),
                 new("show-all", "A zoomable chart's Show all button, inside `zoom`."),
                 new("view", "The text that says what part of the scale is shown, inside `zoom`."),
-                new("reference", "A reference line's or band's name and values, written over the plot."),
+                new("reference", "A reference line's or band's name, and its values unless `ShowValue` is false, "
+                    + "written over the plot. `data-at-start` marks text the script moved to the plot's start so it "
+                    + "doesn't cover another's."),
                 new("table", "The disclosure that holds the data table."),
                 new("references", "The list of the reference lines and bands under the data table."),
             ],
@@ -1713,9 +1722,9 @@ public static class ExampleCatalog
                 "`Tone(series, place)` reads the tone of a series' mark at a place: the one `ItemTone` gives the "
                     + "item, or else the series' `Tone`, and null with neither or where the series has no value "
                     + "(`ToneAsync(series, place)` in Playwright).",
-                "`References` lists what the chart writes for its reference lines and bands, such as \"Flood "
-                    + "warning: 70 cm\" (`ReferencesAsync()` in Playwright). Without the helpers, they are the "
-                    + "items of `[data-part=references]`, each with its tone in `data-tone`.",
+                "`References` reads the list under the data table, with values even where `ShowValue` is false, "
+                    + "such as \"Flood warning: 70 cm\" (`ReferencesAsync()` in Playwright). Without the helpers, "
+                    + "its entries are the items of `[data-part=references]`, each with its tone in `data-tone`.",
                 "Values written on marks are spans in `[data-part=values]`, hidden from screen readers. Read a "
                     + "value with `Value(series, place)` instead (`ValueAsync(series, place)` in Playwright), which "
                     + "gives the data table's text, the same text the label shows.",

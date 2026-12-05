@@ -498,6 +498,11 @@
         transform: none;
     }
 
+    /* The script moves a reference's text to the plot's start when it would cover another's at the end. */
+    .tb-chart__reference-name[data-at-start] {
+        inset-inline: 0 auto;
+    }
+
     /* A reference that runs up the plot, as one on the value axis does in a horizontal chart and one along the
        items in an upright chart, has its text beside it: a line's at the plot's bottom and a band's at its top,
        so a line inside a band doesn't write over the band's text. */

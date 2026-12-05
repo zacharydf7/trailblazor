@@ -1,0 +1,18 @@
+@page "/chart-reference-crowd"
+
+@* An upright chart whose axis runs from 0 to 100, with a line at 60 just under the upper edge of a band from 52 to 68,
+   so their text would meet at the plot's end. *@
+<div style="width: 45rem">
+    <TbChart TItem="Week" Items="Weeks" X="week => week.Name" Title="Score by week">
+        <TbYAxis Min="0" Max="100" />
+        <TbLineSeries Name="Score" Value="week => week.Score" />
+        <TbReferenceBand From="52" To="68" Name="Normal" />
+        <TbReferenceLine Value="60" Name="Target" />
+    </TbChart>
+</div>
+
+@code {
+    private static readonly Week[] Weeks = [new("Week 1", 48), new("Week 2", 63), new("Week 3", 71)];
+
+    private sealed record Week(string Name, int Score);
+}

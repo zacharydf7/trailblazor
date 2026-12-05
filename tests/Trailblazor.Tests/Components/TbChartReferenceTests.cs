@@ -240,6 +240,28 @@ public class TbChartReferenceTests : BunitContext
         Assert.Empty(cut.FindAll("rect.tb-chart__band"));
     }
 
+    [Fact]
+    public void References_ShouldWriteOnlyTheirNamesInThePlotAndStayListedWithValues_WhenShowValueIsFalse()
+    {
+        var cut = RenderChart(Line(30, "Target"), Band(10, 25, "Normal"));
+
+        // The same line, now without its value, draws again.
+        cut.Render(parameters => parameters.Add(chart => chart.ChildContent, builder =>
+        {
+            Series(builder);
+            builder.OpenComponent<TbReferenceLine>(10);
+            builder.AddComponentParameter(11, nameof(TbReferenceLine.Value), 30.0);
+            builder.AddComponentParameter(12, nameof(TbReferenceLine.Name), "Target");
+            builder.AddComponentParameter(14, nameof(TbReferenceLine.ShowValue), false);
+            builder.CloseComponent();
+            Band(10, 25, "Normal")(builder);
+        }));
+
+        Assert.Equal(["Target", "Normal: 10 to 25"],
+            cut.FindAll("[data-part=plot] > [data-part=reference]").Select(name => name.TextContent));
+        Assert.Equal(["Target: 30", "Normal: 10 to 25"], cut.Tb().Chart("Jobs by month").References);
+    }
+
     [Theory]
     [InlineData(" ", 10, 20)]
     [InlineData("Normal", 20, 10)]

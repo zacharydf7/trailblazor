@@ -1,6 +1,6 @@
 import { isComposing } from './composing.js';
 import { callDotNet } from './dotnet-call.js';
-import { frames, viewOf } from './pages.js';
+import { frames, viewOf, watchSizes } from './pages.js';
 
 // Follows the pointer and the keys over a chart that .NET has already drawn. Every place, value and position is read
 // from the markup, so moving over the chart costs the server nothing; .NET hears only that a point was activated.
@@ -524,6 +524,24 @@ export function attachChart(plot, events, point, noValue, activates) {
         hide();
     };
 
+    // The text of each reference that runs across the plot sits at the plot's end. One that would cover a higher
+    // one's moves to the plot's start, at its own height.
+    function keepNamesApart() {
+        plot.querySelectorAll('[data-at-start]').forEach(name => name.removeAttribute('data-at-start'));
+        const names = [...plot.querySelectorAll('.tb-chart__reference-name:not(.tb-chart__reference-name--up)')];
+        const covers = (one, other) => one.top < other.bottom && other.top < one.bottom;
+        const atEnd = [];
+        const placed = names.map(name => ({ name, box: name.getBoundingClientRect() }))
+            .sort((one, other) => one.box.top - other.box.top);
+        for (const { name, box } of placed) {
+            if (atEnd.some(other => covers(box, other))) {
+                name.toggleAttribute('data-at-start', true);
+            } else {
+                atEnd.push(box);
+            }
+        }
+    }
+
     // .NET draws the marks again when the data changes, and the tooltip and the tab stop follow. Changes inside the
     // crosshair, the tooltip and the focus elements are this script's own, so they're passed over.
     const own = [crosshair, tooltip, ...proxies];
@@ -537,6 +555,7 @@ export function attachChart(plot, events, point, noValue, activates) {
             }
 
             settle();
+            keepNamesApart();
         }
     });
     observer.observe(plot, {
@@ -562,6 +581,11 @@ export function attachChart(plot, events, point, noValue, activates) {
         heard?.addEventListener('keydown', onEscape);
     }
 
+    // The text keeps its size while the plot's height changes, so names that had room may meet. The first report
+    // comes as the plot is observed, which places the names to begin with.
+    const resizes = watchSizes(keepNamesApart);
+    resizes.observe(plot);
+
     settle();
     // Marks that the pointer and the keys are followed, which tests wait for.
     plot.toggleAttribute('data-ready', true);
@@ -574,6 +598,7 @@ export function attachChart(plot, events, point, noValue, activates) {
         },
         dispose() {
             observer.disconnect();
+            resizes.disconnect();
             frame.cancel();
             plot.removeEventListener('pointermove', onPointerMove);
             plot.removeEventListener('pointerdown', onPointerMove);

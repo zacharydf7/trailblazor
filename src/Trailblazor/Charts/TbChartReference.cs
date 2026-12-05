@@ -12,8 +12,9 @@ public abstract class TbChartReference : ComponentBase, IDisposable
     [CascadingParameter]
     private ChartReferences? References { get; set; }
 
-    /// <summary>What is marked, such as "Target". Required. The chart writes it in the plot with its value, and
-    /// lists it under the data table, so color is never the only way to tell what is marked.</summary>
+    /// <summary>What is marked, such as "Target". Required. The chart writes it in the plot, with its value unless
+    /// <see cref="ShowValue"/> is false, and lists it under the data table, so color is never the only way to tell
+    /// what is marked.</summary>
     [Parameter, EditorRequired]
     public string? Name { get; set; }
 
@@ -21,6 +22,11 @@ public abstract class TbChartReference : ComponentBase, IDisposable
     /// it is drawn in the muted text color.</summary>
     [Parameter]
     public Tone? Tone { get; set; }
+
+    /// <summary>Whether the plot writes the value or range after the name. True by default. Set it to false where the
+    /// chart's text crowds the plot; the list under the data table still gives the values.</summary>
+    [Parameter]
+    public bool ShowValue { get; set; } = true;
 
     // The lowest and the highest value marked on the value axis, which are the same for a line. Null for a reference
     // along the chart's items.
@@ -55,7 +61,7 @@ public abstract class TbChartReference : ComponentBase, IDisposable
         }
 
         // The chart draws before its references take their parameters, so one that changed has it draw again.
-        object shown = (Name, Tone, Values, Places);
+        object shown = (Name, Tone, ShowValue, Values, Places);
         if (_shown is not null && !shown.Equals(_shown))
         {
             References!.Changed();

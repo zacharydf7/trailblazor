@@ -423,3 +423,5 @@ static Trailblazor.SchedulerMove<TEvent>.operator ==(Trailblazor.SchedulerMove<T
 const Trailblazor.TbStrings.SchedulerCantMove = "Scheduler.CantMove" -> string!
 Trailblazor.SchedulerLabels.CantMove.get -> string?
 Trailblazor.SchedulerLabels.CantMove.init -> void
+Trailblazor.TbChartReference.ShowValue.get -> bool
+Trailblazor.TbChartReference.ShowValue.set -> void
