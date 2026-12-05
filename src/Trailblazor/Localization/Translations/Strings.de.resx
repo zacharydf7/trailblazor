@@ -2579,4 +2579,49 @@
   <data name="Scheduler.Zone" xml:space="preserve">
     <value>UTC{0}</value>
   </data>
+  <data name="Scheduler.PickedUp" xml:space="preserve">
+    <value>{0} aufgenommen. Mit den Pfeiltasten verschieben Sie den Termin, die Eingabetaste legt ihn ab und Escape setzt ihn zurück.</value>
+  </data>
+  <data name="Scheduler.ResizeKeys" xml:space="preserve">
+    <value>Umschalt mit Pfeil nach oben oder unten verschiebt sein Ende.</value>
+  </data>
+  <data name="Scheduler.PutBack" xml:space="preserve">
+    <value>{0} zurückgesetzt.</value>
+  </data>
+  <data name="Scheduler.Moved" xml:space="preserve">
+    <value>{0} verschoben auf {1}.</value>
+  </data>
+  <data name="Scheduler.ChangeTime" xml:space="preserve">
+    <value>Zeit ändern…</value>
+  </data>
+  <data name="Scheduler.ChangeTimeTitle" xml:space="preserve">
+    <value>Zeit von {0} ändern</value>
+  </data>
+  <data name="Scheduler.ChangeTimeSave" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="Scheduler.Start" xml:space="preserve">
+    <value>Beginn</value>
+  </data>
+  <data name="Scheduler.End" xml:space="preserve">
+    <value>Ende</value>
+  </data>
+  <data name="Scheduler.FirstDay" xml:space="preserve">
+    <value>Erster Tag</value>
+  </data>
+  <data name="Scheduler.LastDay" xml:space="preserve">
+    <value>Letzter Tag</value>
+  </data>
+  <data name="Scheduler.EndBeforeStart" xml:space="preserve">
+    <value>Das Ende muss nach dem Beginn liegen.</value>
+  </data>
+  <data name="Scheduler.EventActions" xml:space="preserve">
+    <value>Terminaktionen</value>
+  </data>
+  <data name="Scheduler.MoveHint" xml:space="preserve">
+    <value>Die Leertaste nimmt den Termin zum Verschieben auf, Umschalt+F10 öffnet sein Menü.</value>
+  </data>
+  <data name="Scheduler.CantMove" xml:space="preserve">
+    <value>Der Termin kann nicht auf diese Zeit verschoben werden.</value>
+  </data>
 </root>

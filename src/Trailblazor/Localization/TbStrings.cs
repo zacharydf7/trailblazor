@@ -2099,6 +2099,61 @@ public static class TbStrings
     /// repeat, when the app has no abbreviation for it; {0} is the offset, such as "−5", or nothing at UTC itself.</summary>
     public const string SchedulerZone = "Scheduler.Zone";
 
+    /// <summary>"{0} picked up. The arrow keys move it, Enter drops it and Escape puts it back.": said as Space picks
+    /// up a scheduler event to move it from the keyboard; {0} is its text.</summary>
+    public const string SchedulerPickedUp = "Scheduler.PickedUp";
+
+    /// <summary>"Shift with Up or Down Arrow moves its end.": added to <see cref="SchedulerPickedUp"/> when the
+    /// picked-up scheduler event can be resized.</summary>
+    public const string SchedulerResizeKeys = "Scheduler.ResizeKeys";
+
+    /// <summary>"{0} put back.": said when Escape, Tab or a refused drop puts a picked-up scheduler event back; {0} is
+    /// its text.</summary>
+    public const string SchedulerPutBack = "Scheduler.PutBack";
+
+    /// <summary>"{0} moved to {1}.": said after a scheduler event moves or is resized; {0} is its text and {1} its new
+    /// time.</summary>
+    public const string SchedulerMoved = "Scheduler.Moved";
+
+    /// <summary>"Change time…": the scheduler event menu's item that opens a dialog to type a new start and
+    /// end.</summary>
+    public const string SchedulerChangeTime = "Scheduler.ChangeTime";
+
+    /// <summary>"Change the time of {0}": the title of a scheduler event's change time dialog; {0} is the event's
+    /// text.</summary>
+    public const string SchedulerChangeTimeTitle = "Scheduler.ChangeTimeTitle";
+
+    /// <summary>"Save": the button that saves a scheduler event's change time dialog.</summary>
+    public const string SchedulerChangeTimeSave = "Scheduler.ChangeTimeSave";
+
+    /// <summary>"Start": labels the start field of a scheduler event's change time dialog.</summary>
+    public const string SchedulerStart = "Scheduler.Start";
+
+    /// <summary>"End": labels the end field of a scheduler event's change time dialog.</summary>
+    public const string SchedulerEnd = "Scheduler.End";
+
+    /// <summary>"First day": labels the first day field of an all-day scheduler event's change time dialog.</summary>
+    public const string SchedulerFirstDay = "Scheduler.FirstDay";
+
+    /// <summary>"Last day": labels the last day field of an all-day scheduler event's change time dialog.</summary>
+    public const string SchedulerLastDay = "Scheduler.LastDay";
+
+    /// <summary>"The end must come after the start.": the error a scheduler event's change time dialog shows when the
+    /// end isn't after the start.</summary>
+    public const string SchedulerEndBeforeStart = "Scheduler.EndBeforeStart";
+
+    /// <summary>"Event actions": names the menu a scheduler event opens on right-click, long press, Shift+F10 or the
+    /// context menu key.</summary>
+    public const string SchedulerEventActions = "Scheduler.EventActions";
+
+    /// <summary>"Space picks it up to move it, and Shift+F10 opens its menu.": describes the keys of a scheduler event
+    /// that can be moved.</summary>
+    public const string SchedulerMoveHint = "Scheduler.MoveHint";
+
+    /// <summary>"The event can't move to that time.": the error a scheduler event's change time dialog shows when the
+    /// app's CanMove refuses the time without a reason.</summary>
+    public const string SchedulerCantMove = "Scheduler.CantMove";
+
     /// <summary>"({0})": the seconds left shown after a button's text while its <c>Cooldown</c> runs; {0} is how
     /// many.</summary>
     public const string ButtonCooldownLeft = "Button.CooldownLeft";
@@ -3512,6 +3567,21 @@ public static class TbStrings
         [SchedulerRange] = "{0} to {1}",
         [SchedulerJoin] = "{0}, {1}",
         [SchedulerZone] = "UTC{0}",
+        [SchedulerPickedUp] = "{0} picked up. The arrow keys move it, Enter drops it and Escape puts it back.",
+        [SchedulerResizeKeys] = "Shift with Up or Down Arrow moves its end.",
+        [SchedulerPutBack] = "{0} put back.",
+        [SchedulerMoved] = "{0} moved to {1}.",
+        [SchedulerChangeTime] = "Change time…",
+        [SchedulerChangeTimeTitle] = "Change the time of {0}",
+        [SchedulerChangeTimeSave] = "Save",
+        [SchedulerStart] = "Start",
+        [SchedulerEnd] = "End",
+        [SchedulerFirstDay] = "First day",
+        [SchedulerLastDay] = "Last day",
+        [SchedulerEndBeforeStart] = "The end must come after the start.",
+        [SchedulerEventActions] = "Event actions",
+        [SchedulerMoveHint] = "Space picks it up to move it, and Shift+F10 opens its menu.",
+        [SchedulerCantMove] = "The event can't move to that time.",
         [ButtonCooldownLeft] = "({0})",
         [ButtonCooldown] = "Available again in {0} seconds",
         [ButtonCooldownOne] = "Available again in 1 second",

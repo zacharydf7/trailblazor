@@ -2783,4 +2783,49 @@
   <data name="Scheduler.Zone" xml:space="preserve">
     <value>UTC{0}</value>
   </data>
+  <data name="Scheduler.PickedUp" xml:space="preserve">
+    <value>Podniesiono {0}. Strzałki przesuwają, Enter upuszcza, a Escape odkłada z powrotem.</value>
+  </data>
+  <data name="Scheduler.ResizeKeys" xml:space="preserve">
+    <value>Shift ze strzałką w górę lub w dół przesuwa koniec.</value>
+  </data>
+  <data name="Scheduler.PutBack" xml:space="preserve">
+    <value>Odłożono {0} z powrotem.</value>
+  </data>
+  <data name="Scheduler.Moved" xml:space="preserve">
+    <value>Przeniesiono {0} na {1}.</value>
+  </data>
+  <data name="Scheduler.ChangeTime" xml:space="preserve">
+    <value>Zmień czas…</value>
+  </data>
+  <data name="Scheduler.ChangeTimeTitle" xml:space="preserve">
+    <value>Zmień czas: {0}</value>
+  </data>
+  <data name="Scheduler.ChangeTimeSave" xml:space="preserve">
+    <value>Zapisz</value>
+  </data>
+  <data name="Scheduler.Start" xml:space="preserve">
+    <value>Początek</value>
+  </data>
+  <data name="Scheduler.End" xml:space="preserve">
+    <value>Koniec</value>
+  </data>
+  <data name="Scheduler.FirstDay" xml:space="preserve">
+    <value>Pierwszy dzień</value>
+  </data>
+  <data name="Scheduler.LastDay" xml:space="preserve">
+    <value>Ostatni dzień</value>
+  </data>
+  <data name="Scheduler.EndBeforeStart" xml:space="preserve">
+    <value>Koniec musi być po początku.</value>
+  </data>
+  <data name="Scheduler.EventActions" xml:space="preserve">
+    <value>Akcje wydarzenia</value>
+  </data>
+  <data name="Scheduler.MoveHint" xml:space="preserve">
+    <value>Spacja podnosi wydarzenie, aby je przenieść, a Shift+F10 otwiera jego menu.</value>
+  </data>
+  <data name="Scheduler.CantMove" xml:space="preserve">
+    <value>Nie można przenieść wydarzenia na ten czas.</value>
+  </data>
 </root>

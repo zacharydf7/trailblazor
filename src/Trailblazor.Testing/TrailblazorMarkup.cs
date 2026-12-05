@@ -8488,7 +8488,8 @@ public sealed class TbContextMenuDriver
     /// <summary>Opens the menu as a right-click would and clicks the item with this name, through the submenus named
     /// before it, as in <c>ChooseAsync("Move to", "Archive")</c>. A link item also takes the test's
     /// <c>NavigationManager</c> to its address, unless it opens in a new tab. Throws for a disabled context menu or
-    /// item, a key or name it doesn't have, or a static page, where the browser's own menu opens instead.</summary>
+    /// item, a key or name it doesn't have, a <c>KeyedOnly</c> one opened without a key, or a static page, where the
+    /// browser's own menu opens instead.</summary>
     public async Task ChooseAsync(params string[] path)
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
@@ -8502,6 +8503,12 @@ public sealed class TbContextMenuDriver
         if (target.HasAttribute("data-disabled"))
         {
             throw new InvalidOperationException("This context menu is disabled.");
+        }
+
+        if (_key.Length == 0 && target.HasAttribute("data-keyed-only"))
+        {
+            throw new InvalidOperationException("This context menu opens only on elements with a data-context-key; "
+                + "give On the key of the element to open it on.");
         }
 
         if (_key.Length > 0 && !target.QuerySelectorAll("[data-context-key]")
@@ -9272,5 +9279,111 @@ public sealed class TbSchedulerDriver
         await GoToAsync(date);
         var scheduler = _scripts.Scheduler(_find().GetAttribute("aria-label"));
         await _scripts.InvokeAsync(() => scheduler.OnSelect(date, -1, -1));
+    }
+
+    /// <summary>Moves the first event shown with this text to start in the slot that holds <paramref name="start"/>, a
+    /// wall time in the scheduler's zone, keeping how far into its slot it starts, as a keyboard user picking it up
+    /// with Space, moving it with the arrow keys and dropping it with Enter would; it asks <c>CanMove</c> and raises
+    /// <c>OnMove</c>. The day must be shown with the event. The month and agenda views throw, as do an all-day event,
+    /// which moves by days, and an event that can't move.</summary>
+    public Task MoveAsync(string text, DateTime start) => MoveAsync(text, start, "keyboard");
+
+    /// <summary>Moves the first event shown with this text to <paramref name="date"/>, keeping its time of day, as a
+    /// keyboard user picking it up with Space, moving it with the Left and Right Arrow keys and dropping it with Enter
+    /// would; it asks <c>CanMove</c> and raises <c>OnMove</c>. The day must be shown with the event. The agenda view
+    /// throws, as does an event that can't move.</summary>
+    public Task MoveAsync(string text, DateOnly date) => MoveAsync(text, date, "keyboard");
+
+    /// <summary>Moves the end of the first event shown with this text to the slot that holds <paramref name="end"/>, a
+    /// wall time in the scheduler's zone, keeping how far into its slot it ends, as a keyboard user picking it up with
+    /// Space, moving its end with Shift and Up or Down Arrow and dropping it with Enter would; it asks
+    /// <c>CanMove</c> and raises <c>OnMove</c>. The month and agenda views throw, as does an event that can't be resized.
+    /// </summary>
+    public async Task ResizeAsync(string text, DateTime end)
+    {
+        ThrowUnlessTimes(SchedulerMarks.NoResizeInMonth);
+        var item = Movable(text);
+        if (!item.HasAttribute("data-resizable"))
+        {
+            throw new InvalidOperationException(SchedulerMarks.CantResize(text));
+        }
+
+        var date = SchedulerMarks.Date(item.GetAttribute("data-start"));
+        await ReportAsync(text, item, date, Number(item, "data-start-slot"),
+            SchedulerMarks.Grow(date, Number(item, "data-end-slot"), end, Slots), "keyboard");
+    }
+
+    /// <summary>Drags the first event shown with this text to start in the slot that holds <paramref name="start"/>,
+    /// as <see cref="MoveAsync(string, DateTime)"/> moves it, but reported as a mouse drop there, with the input
+    /// <c>pointer</c>. The checks along the way aren't made; <c>CanMove</c> is asked once, at the drop.</summary>
+    public Task DragAsync(string text, DateTime start) => MoveAsync(text, start, "pointer");
+
+    /// <summary>Drags the first event shown with this text to <paramref name="date"/>, as
+    /// <see cref="MoveAsync(string, DateOnly)"/> moves it, but reported as a mouse drop there, with the input
+    /// <c>pointer</c>. The checks along the way aren't made; <c>CanMove</c> is asked once, at the drop.</summary>
+    public Task DragAsync(string text, DateOnly date) => MoveAsync(text, date, "pointer");
+
+    private int Slots => int.Parse(_find().QuerySelector("[role=grid]")!.GetAttribute("data-slots")!,
+        CultureInfo.InvariantCulture);
+
+    private async Task MoveAsync(string text, DateTime start, string input)
+    {
+        ThrowUnlessTimes(SchedulerMarks.DaysInMonth);
+        var item = Movable(text);
+        if (Number(item, "data-start-slot") < 0)
+        {
+            throw new InvalidOperationException(SchedulerMarks.AllDayByDays);
+        }
+
+        await ReportAsync(text, item, DateOnly.FromDateTime(start), SchedulerMarks.Slot(start, Slots), 0, input);
+    }
+
+    // A move by days keeps the slot the event starts in, as the Left and Right Arrow keys do.
+    private async Task MoveAsync(string text, DateOnly date, string input)
+    {
+        if (View == SchedulerView.Agenda)
+        {
+            throw new InvalidOperationException(SchedulerMarks.NoMovesInAgenda);
+        }
+
+        var item = Movable(text);
+        await ReportAsync(text, item, date, Number(item, "data-start-slot"), 0, input);
+    }
+
+    private void ThrowUnlessTimes(string inMonth)
+    {
+        if (View is SchedulerView.Month or SchedulerView.Agenda)
+        {
+            throw new InvalidOperationException(View == SchedulerView.Month ? inMonth : SchedulerMarks.NoMovesInAgenda);
+        }
+    }
+
+    private IElement Movable(string text)
+    {
+        var item = _find().QuerySelectorAll(SchedulerMarks.Starts)
+            .FirstOrDefault(each => each.GetAttribute("data-text") == text)
+            ?? throw new InvalidOperationException($"No event shown reads \"{text}\".");
+        return item.HasAttribute("data-movable") ? item
+            : throw new InvalidOperationException(SchedulerMarks.CantMove(text));
+    }
+
+    private static int Number(IElement item, string attribute) =>
+        int.Parse(item.GetAttribute(attribute)!, CultureInfo.InvariantCulture);
+
+    private async Task ReportAsync(string text, IElement item, DateOnly date, int slot, int grow, string input)
+    {
+        if (!Days.Contains(date))
+        {
+            throw new InvalidOperationException(SchedulerMarks.NotShown(date));
+        }
+
+        if (date == SchedulerMarks.Date(item.GetAttribute("data-start")) && slot == Number(item, "data-start-slot")
+            && grow == 0)
+        {
+            throw new InvalidOperationException(SchedulerMarks.Unchanged(text));
+        }
+
+        var scheduler = _scripts.Scheduler(_find().GetAttribute("aria-label"));
+        await _scripts.InvokeAsync(() => scheduler.OnMove(item.GetAttribute("data-key")!, date, slot, grow, input));
     }
 }

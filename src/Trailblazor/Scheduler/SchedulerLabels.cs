@@ -91,4 +91,65 @@ public sealed record SchedulerLabels
     /// <summary>Names the zone when the app gives no abbreviation for it, in the grid's corner and after a time in an
     /// hour the clocks repeat, with <c>{0}</c> for the offset, such as "−5", for <see cref="TbStrings.SchedulerZone"/>.</summary>
     public string? Zone { get; init; }
+
+    /// <summary>Said as Space picks up an event to move it, with <c>{0}</c> for its text, for
+    /// <see cref="TbStrings.SchedulerPickedUp"/>.</summary>
+    public string? PickedUp { get; init; }
+
+    /// <summary>Added to <see cref="PickedUp"/> when the event can be resized, for
+    /// <see cref="TbStrings.SchedulerResizeKeys"/>.</summary>
+    public string? ResizeKeys { get; init; }
+
+    /// <summary>Said when a picked-up event goes back where it was, with <c>{0}</c> for its text, for
+    /// <see cref="TbStrings.SchedulerPutBack"/>.</summary>
+    public string? PutBack { get; init; }
+
+    /// <summary>Said after an event moves or is resized, with <c>{0}</c> for its text and <c>{1}</c> for its new time,
+    /// for <see cref="TbStrings.SchedulerMoved"/>.</summary>
+    public string? Moved { get; init; }
+
+    /// <summary>The event menu's item that opens a dialog for a new start and end, for
+    /// <see cref="TbStrings.SchedulerChangeTime"/>.</summary>
+    public string? ChangeTime { get; init; }
+
+    /// <summary>The title of the change time dialog, with <c>{0}</c> for the event's text, for
+    /// <see cref="TbStrings.SchedulerChangeTimeTitle"/>.</summary>
+    public string? ChangeTimeTitle { get; init; }
+
+    /// <summary>The button that saves the change time dialog, for
+    /// <see cref="TbStrings.SchedulerChangeTimeSave"/>.</summary>
+    public string? ChangeTimeSave { get; init; }
+
+    /// <summary>The button that cancels the change time dialog, for <see cref="TbStrings.DialogCancel"/>.</summary>
+    public string? ChangeTimeCancel { get; init; }
+
+    /// <summary>Labels the change time dialog's start field, for <see cref="TbStrings.SchedulerStart"/>.</summary>
+    public string? Start { get; init; }
+
+    /// <summary>Labels the change time dialog's end field, for <see cref="TbStrings.SchedulerEnd"/>.</summary>
+    public string? End { get; init; }
+
+    /// <summary>Labels the first day field of an all-day event's change time dialog, for
+    /// <see cref="TbStrings.SchedulerFirstDay"/>.</summary>
+    public string? FirstDay { get; init; }
+
+    /// <summary>Labels the last day field of an all-day event's change time dialog, for
+    /// <see cref="TbStrings.SchedulerLastDay"/>.</summary>
+    public string? LastDay { get; init; }
+
+    /// <summary>The change time dialog's error when the end isn't after the start, for
+    /// <see cref="TbStrings.SchedulerEndBeforeStart"/>.</summary>
+    public string? EndBeforeStart { get; init; }
+
+    /// <summary>Names the menu an event opens on right-click, long press, Shift+F10 or the context menu key, for
+    /// <see cref="TbStrings.SchedulerEventActions"/>.</summary>
+    public string? EventActions { get; init; }
+
+    /// <summary>Describes the keys of an event that can be moved, for
+    /// <see cref="TbStrings.SchedulerMoveHint"/>.</summary>
+    public string? MoveHint { get; init; }
+
+    /// <summary>The change time dialog's error when the app's <c>CanMove</c> refuses the time without a reason, for
+    /// <see cref="TbStrings.SchedulerCantMove"/>.</summary>
+    public string? CantMove { get; init; }
 }

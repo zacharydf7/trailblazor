@@ -2,6 +2,7 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using Trailblazor.Internal.Events;
+using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
 
@@ -115,6 +116,28 @@ public class TbContextMenuTests : BunitContext
         var cut = RenderMenu(parameters => parameters.Add(menu => menu.Disabled, disabled));
 
         Assert.Equal(disabled, cut.Find("[data-part=target]").HasAttribute("data-disabled"));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Render_ShouldMarkTheTargetKeyedOnly_WhenKeyedOnlyIsSet(bool keyedOnly)
+    {
+        var cut = RenderMenu(parameters => parameters.Add(menu => menu.KeyedOnly, keyedOnly));
+
+        Assert.Equal(keyedOnly, cut.Find("[data-part=target]").HasAttribute("data-keyed-only"));
+    }
+
+    [Fact]
+    public async Task Driver_ShouldOpenOnlyOnAKey_WhenTheMenuIsKeyedOnly()
+    {
+        var cut = RenderMenu(parameters => parameters.Add(menu => menu.KeyedOnly, true));
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            cut.Tb().ContextMenu().ChooseAsync("Delete all"));
+        await cut.Tb().ContextMenu().On("tent").ChooseAsync("Delete tent");
+
+        Assert.Contains("opens only on elements with a data-context-key", error.Message);
     }
 
     [Fact]

@@ -9652,10 +9652,23 @@ public static class ExampleCatalog
                     + "loads, the grid has `aria-busy`. In the month view, the request runs from the first to the "
                     + "last day of the weeks shown, the shaded days included. In the agenda view, it covers the "
                     + "seven days listed.", typeof(SchedulerProviderExample)),
-                new("adding", "Adding and changing events", "The scheduler shows events and doesn't edit them, so "
-                    + "an app opens its own form: here selecting a time asks who books the shelter, and opening a "
-                    + "booking offers to cancel it. The new booking takes the `SchedulerSlot`'s `Start`, `End` and "
-                    + "`AllDay`; a selection on the row above the times is a whole day.", typeof(SchedulerAddExample)),
+                new("adding", "Adding and changing events", "The scheduler doesn't add or delete events, so an app "
+                    + "opens its own form: here selecting a time asks who books the shelter, and opening a booking "
+                    + "offers to cancel it. The new booking takes the `SchedulerSlot`'s `Start`, `End` and `AllDay`; "
+                    + "a selection on the row above the times is a whole day.", typeof(SchedulerAddExample)),
+                new("moving", "Moving and resizing", "With `OnMove` set, an event can be dragged to another time or "
+                    + "day, and a timed event's bottom edge dragged to change its end. `OnMove` gets a "
+                    + "`SchedulerMove` with the new and old times, and the app saves it. Here `ItemMovable` keeps "
+                    + "the route setting in place, and `CanMove` refuses times outside the wall's opening hours.\n\n"
+                    + "Details:\n"
+                    + "- From the keyboard, Space picks an event up, the arrow keys move it, Shift with Up or Down "
+                    + "Arrow moves its end, and Enter drops it.\n"
+                    + "- \"Change time…\" in an event's menu, opened by a right-click, a long press, Shift+F10 or "
+                    + "the context menu key, takes the new times in a dialog.\n"
+                    + "- `Resizable=\"false\"` keeps every end in place. All-day events, and events in the month "
+                    + "view, only move.\n"
+                    + "- In the agenda view and a \"+N more\" list, an event moves only through \"Change time…\".",
+                    typeof(SchedulerMoveExample)),
                 new("slots", "Slots and working hours", "`SlotDuration` is how long each row of the grid lasts, 30 "
                     + "minutes unless set, here 15; it must divide a day and be 5 minutes or more. `WorkDayStart` and "
                     + "`WorkDayEnd`, 8:00 and 17:00 unless set, shade the hours outside the working day, here 7:00 "
@@ -9670,7 +9683,7 @@ public static class ExampleCatalog
                     typeof(SchedulerCultureExample)),
             ],
             Api = [typeof(TbScheduler<>), typeof(SchedulerView), typeof(SchedulerSlot), typeof(SchedulerRequest),
-                typeof(SchedulerLabels)],
+                typeof(SchedulerMove<>), typeof(MoveCheck), typeof(SchedulerLabels)],
             Anatomy = """
                 <TbScheduler AriaLabel="…" Items="…" ItemStart="…" ItemEnd="…" ItemText="…" @bind-View="…">
                     <ItemTemplate>…</ItemTemplate>
@@ -9710,8 +9723,22 @@ public static class ExampleCatalog
                     + "selects as Space does.") { When = "On a day in the month view" },
                 new(["Up", "Down"], "Moves to the event before or after that starts in the same slot, or in the "
                     + "same day in the month view, where \"+N more\" comes last.") { When = "On an event" },
-                new(["Enter", "Space"], "Opens the event, raising `OnItemClick`; from a \"+N more\" list, also "
-                    + "closes the list.") { When = "On an event" },
+                new(["Enter"], "Opens the event, raising `OnItemClick`; from a \"+N more\" list, also closes the "
+                    + "list.") { When = "On an event" },
+                new(["Space"], "Picks the event up to move it, when it can move; otherwise opens it as Enter does.")
+                    { When = "On an event" },
+                new(["Shift+F10", "Menu"], "Opens the event's menu, with \"Change time…\", when it can move.")
+                    { When = "On an event" },
+                new(["Up", "Down"], "Moves the event a slot earlier or later, or in the month view a week. In the "
+                    + "all-day row, they do nothing.") { When = "On a picked-up event" },
+                new(["Left", "Right"], "Moves the event to the day before or after, within the days shown.")
+                    { When = "On a picked-up event" },
+                new(["Shift+Up", "Shift+Down"], "Moves the event's end a slot earlier or later, in the day, week "
+                    + "and work week views. On an event that can't be resized, they move it as Up and Down do.")
+                    { When = "On a picked-up event" },
+                new(["Enter", "Space"], "Drops the event where it shows, asking `CanMove` and raising `OnMove`.")
+                    { When = "On a picked-up event" },
+                new(["Escape", "Tab"], "Puts the event back where it was.") { When = "On a picked-up event" },
                 new(["Escape"], "Goes back to the event's slot or day.") { When = "On an event" },
                 new(["Enter", "Space"], "Opens the popover that lists the day's events, and moves focus into it.")
                     { When = "On \"+N more\"" },
@@ -9723,6 +9750,8 @@ public static class ExampleCatalog
                 new(["Tab", "Shift+Tab"], "Moves to the next or previous event, each a button in its day's list.")
                     { When = "In the agenda view" },
                 new(["Enter", "Space"], "Opens the event, raising `OnItemClick`.") { When = "In the agenda view" },
+                new(["Shift+F10", "Menu"], "Opens the event's menu, with \"Change time…\", when it can move.")
+                    { When = "In the agenda view" },
             ],
             Labeling =
             [
@@ -9750,8 +9779,13 @@ public static class ExampleCatalog
                     + "4:00 PM\", with the dates too when it runs past midnight, or by its text and \"all day\". With "
                     + "`ItemTemplate`, it's named by what the template shows, followed by hidden text with its times, "
                     + "or \"All day\", so its name always holds the text it shows.",
+                "An event that can move in the grid is described by \"Space picks it up to move it, and Shift+F10 "
+                    + "opens its menu.\" Its menu is named \"Event actions\", and the \"Change time…\" dialog is "
+                    + "titled with the event's text, such as \"Change the time of Youth team\", with labeled start "
+                    + "and end fields, or first and last day fields for an all-day event.",
                 "`Labels` rewords each of these, from `Today` to `Zone`, the name of a zone that has no "
-                    + "abbreviation, such as \"UTC−6\", with `{0}` for its offset.",
+                    + "abbreviation, such as \"UTC−6\", with `{0}` for its offset, and the moving words from "
+                    + "`PickedUp` to `CantMove`.",
             ],
             Announcements =
             [
@@ -9759,6 +9793,12 @@ public static class ExampleCatalog
                     + "Saturday, June 27, 2026\", or the month, such as \"July 2026\".",
                 "A selection is read out by the cells as they're selected; what follows, such as a dialog, is the "
                     + "app's to announce.",
+                "Picking an event up reads out the keys, such as \"Youth team picked up. The arrow keys move it, "
+                    + "Enter drops it and Escape puts it back. Shift with Up or Down Arrow moves its end.\" Each key "
+                    + "then reads out where it would go, such as \"Youth team, Wednesday, June 17, 2026, 4:00 PM to "
+                    + "5:30 PM\", or the reason `CanMove` gives for refusing it.",
+                "A move reads out \"Youth team moved to\" and its new times. Escape, Tab or a refused drop without "
+                    + "a reason reads out \"Youth team put back.\"; a refused drop with a reason reads the reason.",
             ],
             Accessibility =
             [
@@ -9771,13 +9811,21 @@ public static class ExampleCatalog
                     + "sideways (WCAG 1.4.10).",
                 "A click selects one slot, so a drag is never needed: Shift with Up or Down widens a selection from "
                     + "the keyboard, and the app's form can change the times (WCAG 2.5.7).",
+                "Moving an event needs no drag either: \"Change time…\" in its menu, opened by a right-click or a "
+                    + "long press, takes the new times in a dialog (WCAG 2.5.7), and Space picks it up to move it "
+                    + "with the arrow keys. Unlike a sortable list, whose items move by place, an event moves by time, "
+                    + "so the arrow keys move it slot by slot and day by day, and each step is read out.",
+                "A picked-up event has a dashed outline, a moving one a shadow and the time it would start at, and "
+                    + "a refused place a dashed red border with the reason beside it, so none of them is shown by "
+                    + "color alone.",
                 "An event is a button inside the cell where it starts, so a screen reader hears it with that cell, "
                     + "and its name always holds its times, however short its box. In the month view, an event over "
                     + "several weeks has a button in each week, and a day's \"+N more\" list repeats its events.",
                 "An hour the clocks skip is striped, or outlined with dashes in forced colors, as well as named. In "
                     + "forced colors, events have a border in the system's text color, the selection's outline "
                     + "and the line for now use the highlight color, and the dates of the month view's shaded days "
-                    + "use the gray text color.",
+                    + "use the gray text color. A picked-up event's outline uses the highlight color, and the time "
+                    + "beside a moving event has a border in the text color.",
             ],
             AppDuties =
             [
@@ -9792,6 +9840,11 @@ public static class ExampleCatalog
                 "Show an event's whole text in what `OnItemClick` opens, since the grid can cut off a title too long "
                     + "for the event's box, and wider text spacing makes that more likely. The agenda view shows "
                     + "whole titles.",
+                "Put a `TbRoot` in the layout, which hosts the \"Change time…\" dialog.",
+                "Save each move in `OnMove`, and with `Items` update the list there too, since the scheduler shows "
+                    + "what the app's data says.",
+                "Word `CanMove` reasons so they make sense alone, such as \"The wall is open from 9:00 AM to 9:00 "
+                    + "PM.\", since they're read out and shown beside the event.",
             ],
             Notes =
             [
@@ -9818,7 +9871,17 @@ public static class ExampleCatalog
                     + "so show the app's own progress beside it if a load can be slow. One that throws, other than "
                     + "for its canceled token, fails the render as any exception would, so catch failures in it and "
                     + "show the app's own message.") { Pitfall = true },
-                new("On a touch screen a drag scrolls the grid, and a tap selects one slot."),
+                new("On a touch screen a drag scrolls the grid, and a tap selects one slot. A finger held on an event "
+                    + "that can move picks it up to drag it, and held longer opens its menu. The strip that drags an "
+                    + "event's end is twice as tall for a finger."),
+                new("\"Change time…\" steps its times by `SlotDuration`. An end not after the start shows \"The end "
+                    + "must come after the start.\", and a time `CanMove` refuses shows its reason, or \"The event "
+                    + "can't move to that time.\", under the end; either way the dialog stays open."),
+                new("Keys and drags move an event within the days shown. \"Change time…\" moves it to any date, as "
+                    + "does the app's own form."),
+                new("A drop that keeps the event where it was raises nothing. With a `DataProvider`, the scheduler "
+                    + "loads the period again after `OnMove`, so the event shows where the app saved it; with "
+                    + "`Items`, the app updates its list in `OnMove`.") { Pitfall = true },
                 new("The scheduler sizes itself to the width its container gives it, since it measures that width "
                     + "to decide when to offer the agenda. In a container that shrinks to fit its content, such as an "
                     + "inline block or a flex item without a width, give the scheduler a width.") { Pitfall = true },
@@ -9827,8 +9890,9 @@ public static class ExampleCatalog
             BeforeInteractive =
             [
                 "The toolbar and the grid render with the events of the period shown, and a `DataProvider` loads "
-                    + "them as the page prerenders. The buttons, the keys, selecting a time, opening an event and "
-                    + "the scroll to the working day start working once the page is interactive; in the month "
+                    + "them as the page prerenders. The buttons, the keys, selecting a time, opening or moving an "
+                    + "event, its menu and the scroll to the working day start working once the page is "
+                    + "interactive; in the month "
                     + "view, a \"+N more\" button opens its list before then. It posts nothing in a static form.",
             ],
             Ready = new("[data-part=grid]", "the grid"),
@@ -9847,7 +9911,8 @@ public static class ExampleCatalog
                 new("show-agenda", "The \"Show as a list\" button a week, work week or month shows when it's too "
                     + "narrow for its days and `Views` includes the agenda; it switches to the agenda."),
                 new("scroll", "The box the grid scrolls in, as high as `--tb-scheduler-height`; in the month view "
-                    + "as tall as its weeks."),
+                    + "as tall as its weeks. It sits in a [context menu](components/context-menu)'s `target`, whose "
+                    + "`menu`, named \"Event actions\", holds `change-time`."),
                 new("grid", "The grid of times, or in the month view of days, with `data-month`, and with "
                     + "`data-ready` once its script has attached. In the agenda view, it has no role and holds the "
                     + "`agenda`."),
@@ -9859,7 +9924,14 @@ public static class ExampleCatalog
                     + "its `title`, lists the day's events as `event` buttons, marked "
                     + "`data-copy` except a hidden event's entry on its first day, so each event has one button "
                     + "without it."),
-                new("event", "An event's button, with `data-text` for its `ItemText`."),
+                new("event", "An event's button, with `data-text` for its `ItemText`, and `data-context-key` when it "
+                    + "can move. One that can move in the grid has `data-movable` and `data-key`, and "
+                    + "`data-resizable` when its end can be dragged; while it moves it has `data-picked` (picked up "
+                    + "from the keyboard), `data-moving`, `data-resizing` while its end is dragged, `data-drop-time` "
+                    + "and, on a refused place, `data-drop-refused`."),
+                new("resize", "The strip along the bottom of a timed event's last piece that drags its end."),
+                new("drop-reason", "The popover beside a moving event that shows why `CanMove` refuses the place."),
+                new("change-time", "The \"Change time…\" item in an event's menu."),
                 new("now", "The line for the time now, in today's slot that holds it."),
                 new("agenda", "In the agenda view, the list of days, with `data-dates` for all seven. Its events "
                     + "are `event` buttons, marked `data-copy` on the days after an event's first shown day."),
@@ -9871,8 +9943,9 @@ public static class ExampleCatalog
                 "With a `TelemetryName`, such as `\"bookings\"`, it counts `trailblazor.control.shown` as it first "
                     + "renders, and `trailblazor.control.used` with an action: `page` each time the user moves to "
                     + "another period, `change_view` each time they switch views, `select` each time they select a "
-                    + "time and `activate` each time they open an event. Which event, time or date is never "
-                    + "recorded.",
+                    + "time, `activate` each time they open an event, `move` or `resize` with the input `pointer` or "
+                    + "`keyboard` each time they move an event or its end, and `refuse` each time `CanMove` refuses "
+                    + "a drop or a time chosen in \"Change time…\". Which event, time or date is never recorded.",
             ],
             Scenario = new("basic", "it selects an hour on Tuesday and opens a booking, checking the text under the "
                 + "scheduler each time, then goes to the next week, which has no bookings."),
@@ -9896,6 +9969,21 @@ public static class ExampleCatalog
                 "`OpenEventAsync(text)` clicks the first event with that text, raising `OnItemClick`; in the month "
                     + "view, one that shows only behind \"+N more\" is clicked in that list. In Playwright, every "
                     + "action waits until the app has handled it.",
+                "`MoveAsync(text, start)` moves an event so it starts in the slot that holds a time, keeping how far "
+                    + "into its slot it starts, and `MoveAsync(text, date)` moves it to another day at the same time "
+                    + "of day; `ResizeAsync(text, end)` moves its end. All of them ask `CanMove` and raise `OnMove`.",
+                "In Playwright, `MoveAsync` and `ResizeAsync` press Space and the arrow keys; in bUnit they report "
+                    + "the drop as the grid's script would. `DragAsync` takes `MoveAsync`'s arguments and drags with "
+                    + "the mouse, recorded as `pointer`; in Playwright it throws unless the event and target are in "
+                    + "view.",
+                "The moving helpers throw in the agenda view, for a day not shown, and for an event that can't move "
+                    + "or is already there; given a time, they throw in the month view and for an all-day event. "
+                    + "`ResizeAsync` also throws for an event that can't be resized.",
+                "Open \"Change time…\" with `ContextMenu(\"Event actions\").On(key)`, where the key is the event's "
+                    + "`data-context-key`, such as `cut.Find(\"[data-text='Youth team']\").GetAttribute("
+                    + "\"data-context-key\")`, then fill its Start and End fields with `DateTimePicker(label)`.",
+                "In bUnit, render a `TbRoot` and find the dialog and its fields in its markup, and start the menu "
+                    + "choice without awaiting it, since it waits for the dialog's answer.",
                 "Register a `FakeTimeProvider` in bUnit to fix today and the line for now.",
                 "In Playwright, today and the line for now follow the app's `TimeProvider`, the server's clock on "
                     + "Blazor Server, so `page.Clock` doesn't move them: set `Date`, or register a fixed "
@@ -16861,7 +16949,9 @@ public static class ExampleCatalog
                     + "the element the menu opened on, or null for the rest of the area. One context menu then "
                     + "serves every row. When the menu opens on a key whose items aren't drawn yet, it waits until "
                     + "they are, so it never shows another row's items. A [data grid](components/data-grid#context-menu)'s "
-                    + "rows already carry theirs.", typeof(ContextMenuKeysExample)),
+                    + "rows already carry theirs. With `KeyedOnly`, the menu opens only on the keyed elements, and "
+                    + "the rest of the area keeps the browser's own menu, as a "
+                    + "[scheduler](components/scheduler#moving)'s empty slots do.", typeof(ContextMenuKeysExample)),
                 new("sizes", "Item sizes", "`ItemSize` sizes the menu's items and those of its submenus: `Small`, "
                     + "`Medium` by default, or `Large`, as on a [menu](components/menu#sizes).",
                     typeof(ContextMenuSizeExample)),
@@ -16908,7 +16998,8 @@ public static class ExampleCatalog
                     + "the menu stays put while what it was opened on moves away.",
                 "The highlight marks the focused item, which is what Enter chooses. A mouse moves it, and opening the "
                     + "menu puts it on the first item.",
-                "With `Disabled`, a right-click, Shift+F10 or the context menu key opens the browser's own menu.",
+                "With `Disabled`, a right-click, Shift+F10 or the context menu key opens the browser's own menu, and "
+                    + "with `KeyedOnly` it does outside the elements with a `data-context-key`.",
                 "Choosing an item gives focus back to what the menu was opened on. If the item's handler removes it, "
                     + "focus moves to the control that took its place, or the one before it, instead of falling to the "
                     + "page.",
@@ -16960,6 +17051,8 @@ public static class ExampleCatalog
                 "The area gets `data-ready` once the page is interactive and a right-click will open the menu.",
                 "The menu gets `data-open` in the render that draws its items as it opens, and `data-key` with the "
                     + "key those items were drawn for.",
+                "With `KeyedOnly`, give `On` a key or an element with a `data-context-key`; `ChooseAsync` throws "
+                    + "otherwise, as the menu wouldn't open there.",
             ],
             Telemetry =
             [

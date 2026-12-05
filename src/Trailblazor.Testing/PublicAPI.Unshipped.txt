@@ -49,3 +49,8 @@ Trailblazor.Testing.TrailblazorMarkup.EmptyState(string? title = null) -> Trailb
 Trailblazor.Testing.TbRichTextEditorDriver.Html.get -> string!
 static Trailblazor.Testing.TrailblazorBunitExtensions.RenderTreeItem<TItem, TKey, TComponent>(this Bunit.BunitContext! context, System.Action<Bunit.ComponentParameterCollectionBuilder<TComponent>!>! item, System.Action<Bunit.ComponentParameterCollectionBuilder<Trailblazor.TbTreeView<TItem, TKey>!>!>? tree = null) -> Bunit.IRenderedComponent<Trailblazor.TbTreeView<TItem, TKey>!>!
 Trailblazor.Testing.TbDialogDriver.IsBusy.get -> bool
+Trailblazor.Testing.TbSchedulerDriver.DragAsync(string! text, System.DateOnly date) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSchedulerDriver.DragAsync(string! text, System.DateTime start) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSchedulerDriver.MoveAsync(string! text, System.DateOnly date) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSchedulerDriver.MoveAsync(string! text, System.DateTime start) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSchedulerDriver.ResizeAsync(string! text, System.DateTime end) -> System.Threading.Tasks.Task!

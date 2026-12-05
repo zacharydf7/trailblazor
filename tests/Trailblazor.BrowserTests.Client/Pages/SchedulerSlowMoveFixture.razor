@@ -1,0 +1,32 @@
+@page "/scheduler-slow-move"
+
+<TbScheduler TEvent="Booking" AriaLabel="Slow bookings" Items="_bookings" Date="Monday" TimeZone="TimeZoneInfo.Utc"
+             ItemStart="booking => booking.Start" ItemEnd="booking => booking.End" ItemText="booking => booking.Title"
+             CanMove="CanMoveAsync" OnMove="Move" />
+
+@code {
+    private static readonly DateOnly Monday = new(2026, 6, 15);
+
+    private readonly List<Booking> _bookings =
+    [
+        new("Alpha", new(2026, 6, 15, 9, 0, 0, TimeSpan.Zero), new(2026, 6, 15, 10, 0, 0, TimeSpan.Zero)),
+        new("Beta", new(2026, 6, 15, 13, 0, 0, TimeSpan.Zero), new(2026, 6, 15, 14, 0, 0, TimeSpan.Zero)),
+    ];
+
+    // Alpha's check is slow and refuses, so another drop can come while its answer is on the way.
+    private async Task<MoveCheck> CanMoveAsync(SchedulerMove<Booking> move)
+    {
+        if (move.Item.Title != "Alpha")
+        {
+            return MoveCheck.Allow;
+        }
+
+        await Task.Delay(1500);
+        return MoveCheck.Refuse("Not now.");
+    }
+
+    private void Move(SchedulerMove<Booking> move) =>
+        _bookings[_bookings.IndexOf(move.Item)] = move.Item with { Start = move.Start, End = move.End };
+
+    private sealed record Booking(string Title, DateTimeOffset Start, DateTimeOffset End);
+}

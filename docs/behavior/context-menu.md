@@ -23,6 +23,7 @@ Familiar apps: Windows and macOS context menus, VS Code's editor and explorer, G
 - [x] A click outside closes the menu and leaves focus where the click put it. `ContextMenuTests.Click_ShouldCloseTheMenuAndLeaveFocusWhereItWent_WhenOutsideIt`
 - [x] A right-click on the menu itself opens no other menu. `menu.js`
 - [x] With `Disabled`, a right-click opens the browser's own menu. `ContextMenuTests.RightClick_ShouldLeaveTheBrowsersMenu_WhenTheContextMenuIsDisabled`
+- [x] With `KeyedOnly`, a right-click outside the elements with a `data-context-key` opens the browser's own menu, and the testing helpers open it only on a key. `SchedulerMoveTests.Menu_ShouldOpenOnAnEventOnly_WhenRightClickedOrOnShiftF10`, `TbContextMenuTests.Render_ShouldMarkTheTargetKeyedOnly_WhenKeyedOnlyIsSet`, `TbContextMenuTests.Driver_ShouldOpenOnlyOnAKey_WhenTheMenuIsKeyedOnly`
 - [x] A right-click on another key before the server has drawn the first one's items shows only the last key's items, even when the last is the key already drawn. `ContextMenuTests.RightClick_ShouldShowTheLastKeysItems_WhenARightClickFollowsBeforeTheServerAnswers`
 - [x] Scrolling the page closes the menu, which would otherwise stay over something else. `ContextMenuTests.Scroll_ShouldCloseTheMenu_WhenThePageScrolls`
 - [x] A click elsewhere, or a scroll, before the server has drawn a key's items keeps the menu from opening late. `ContextMenuTests.Click_ShouldKeepTheMenuClosed_WhenItLandsOutsideBeforeTheServerAnswers`, `ContextMenuTests.Scroll_ShouldKeepTheMenuClosed_WhenThePageScrollsBeforeTheServerAnswers`

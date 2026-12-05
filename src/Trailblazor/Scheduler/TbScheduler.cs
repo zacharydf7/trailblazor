@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
 using Trailblazor.Primitives;
@@ -54,6 +55,10 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     // Counts the selections, openings and moves the app has answered, so a test can wait for its own.
     private int _handled;
     private readonly ItemHandlers<TEvent, Func<Task>> _open;
+    // Names each event to the script, the same name across renders, so a move reported late still finds its event.
+    private readonly KeyIds _ids = new();
+    // Set while a move is checked and saved, so a second drop or key press in the meantime puts its event back.
+    private bool _moving;
 
     /// <summary>Creates the scheduler.</summary>
     public TbScheduler() => _open = new(item => () => OpenAsync(item));
@@ -165,14 +170,42 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     [Parameter]
     public EventCallback<SchedulerSlot> OnSlotSelect { get; set; }
 
-    /// <summary>Raised when the user opens an event, by a click or with Enter or Space on it.</summary>
+    /// <summary>Raised when the user opens an event, by a click or with Enter on it, or with Space on one that can't
+    /// move.</summary>
     [Parameter]
     public EventCallback<TEvent> OnItemClick { get; set; }
 
+    /// <summary>Whether the user may move an event: drag it, pick it up with Space and move it with the arrow keys, or
+    /// choose "Change time…" from its menu. Without it, every event can move once <see cref="OnMove"/> is set.
+    /// </summary>
+    [Parameter]
+    public Func<TEvent, bool>? ItemMovable { get; set; }
+
+    /// <summary>Asked whether a move is allowed: as a drag or a key reaches each new place, again at the drop, and
+    /// before "Change time…" closes.
+    /// <see cref="MoveCheck.Refuse"/> keeps the event where it was, shows its reason beside the event and reads it
+    /// out.</summary>
+    [Parameter]
+    public Func<SchedulerMove<TEvent>, Task<MoveCheck>>? CanMove { get; set; }
+
+    /// <summary>Raised when the user moves or resizes an event. The app saves the new times, and the scheduler shows
+    /// the event where the app's data then puts it; with <see cref="DataProvider"/>, it loads the period again first.
+    /// Events move only when this is set.</summary>
+    [Parameter]
+    public EventCallback<SchedulerMove<TEvent>> OnMove { get; set; }
+
+    /// <summary>Whether a timed event that can move can also be resized in the day, week and work week views, by
+    /// dragging its bottom edge or with Shift and the Up and Down Arrow keys once picked up. Defaults to true.</summary>
+    [Parameter]
+    public bool Resizable { get; set; } = true;
+
     /// <summary>Counts the scheduler's use under this name: in <c>trailblazor.control.shown</c> once as it first
     /// renders, and in <c>trailblazor.control.used</c> with an action: <c>change_view</c> each time the user switches
-    /// views, <c>page</c> each time they move to another period, <c>select</c> each time they select a time and
-    /// <c>activate</c> each time they open an event. Which event, slot or date is never recorded.</summary>
+    /// views, <c>page</c> each time they move to another period, <c>select</c> each time they select a time,
+    /// <c>activate</c> each time they open an event, and <c>move</c> or <c>resize</c> each time they move an event or
+    /// change its end, with the input <c>pointer</c> or <c>keyboard</c>, or <c>refuse</c> when <see cref="CanMove"/>
+    /// refuses a drop or a time chosen in "Change time…". Which event, slot or date is never recorded.
+    /// </summary>
     [Parameter]
     public string? TelemetryName { get; set; }
 
@@ -194,6 +227,9 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
 
     [Inject]
     private JsModuleLoader Modules { get; set; } = default!;
+
+    [Inject]
+    private IDialogService Dialogs { get; set; } = default!;
 
     private ControlTelemetry Telemetry => field ??= new(Services, GetType());
 
@@ -298,7 +334,7 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
             }
 
             _events = DotNetObjectReference.Create(new SchedulerEvents(DispatchExceptionAsync, SelectAsync,
-                ShowDateAsync, () => AriaLabel));
+                ShowDateAsync, () => AriaLabel, CheckMoveAsync, StepAsync, PickUp, PutBack, DropAsync));
             var script = await module.InvokeAsync<IJSObjectReference?>("attachScheduler", _grid, _events);
             if (script is null)
             {
@@ -395,6 +431,7 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     private void Place()
     {
         _open.KeepOnly(Shown);
+        _ids.Keep(Shown.Select(item => (object)item!).ToHashSet());
         if (_view == SchedulerView.Month)
         {
             _month = SchedulerLayout.PlaceMonth(Shown, _days, Zone, MonthEventRows, ItemStart, ItemEnd, ItemAllDay);
@@ -421,6 +458,277 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
         _printed = _placement.Timed.Aggregate((First: WorkFirst, Last: WorkLast), (printed, piece) =>
             (Math.Min(printed.First, piece.Slot),
                 Math.Max(printed.Last, piece.Slot + (int)Math.Ceiling(piece.Offset + piece.Span) - 1)));
+    }
+
+    private bool IsMovable(TEvent item) => OnMove.HasDelegate && ItemMovable?.Invoke(item) != false;
+
+    private bool IsAllDay(TEvent item) => ItemAllDay?.Invoke(item) == true;
+
+    // Only a timed event in a grid of times has an end to drag.
+    private bool IsResizable(TEvent item) =>
+        Resizable && IsMovable(item) && !IsAllDay(item) && _view is not (SchedulerView.Month or SchedulerView.Agenda);
+
+    private string IdOf(TEvent item) => _ids.IdOf(item!);
+
+    private string HintId => field ??= $"tb-scheduler-{ElementIds.For(Services).Next()}-hint";
+
+    // The key the event menu opens for, on every piece of an event that can move.
+    private string? MenuKey(TEvent item) => IsMovable(item) ? IdOf(item) : null;
+
+    // What the move script reads from a piece of an event in the grid that can move: its key, where it starts, and
+    // whether its end can be dragged.
+    private Dictionary<string, object>? MoveAttributes(TEvent item)
+    {
+        if (!IsMovable(item))
+        {
+            return null;
+        }
+
+        var (date, slot, length) = StartOf(item);
+        var attributes = new Dictionary<string, object>
+        {
+            ["data-key"] = IdOf(item), ["data-context-key"] = IdOf(item), ["data-movable"] = "",
+            ["data-start"] = CalendarDates.Iso(date), ["data-start-slot"] = slot, ["data-length"] = length,
+            ["aria-describedby"] = HintId,
+        };
+        if (IsResizable(item))
+        {
+            attributes["data-resizable"] = "";
+            attributes["data-end-slot"] = EndSlot(item, date);
+        }
+
+        return attributes;
+    }
+
+    private bool TryFind(string id, out TEvent item)
+    {
+        foreach (var shown in Shown)
+        {
+            if (IdOf(shown) == id)
+            {
+                item = shown;
+                return true;
+            }
+        }
+
+        item = default!;
+        return false;
+    }
+
+    // Where the script reads an event's start from: the date and slot it starts in, -1 for an all-day event or in the
+    // month view, and how many slots long it is.
+    private (DateOnly Date, int Slot, int Length) StartOf(TEvent item)
+    {
+        var (start, end) = (ItemStart(item), ItemEnd(item));
+        if (IsAllDay(item))
+        {
+            return (DateOnly.FromDateTime(start.DateTime), -1, 0);
+        }
+
+        var wall = TimeZoneInfo.ConvertTime(start, Zone).DateTime;
+        var slot = _view == SchedulerView.Month ? -1 : (int)(wall.TimeOfDay.Ticks / SlotDuration.Ticks);
+        return (DateOnly.FromDateTime(wall), slot, Math.Max(1, (int)Math.Ceiling((end - start) / SlotDuration)));
+    }
+
+    // The slot that holds a timed event's wall end, counted from the start of the day it starts on.
+    private int EndSlot(TEvent item, DateOnly startDate)
+    {
+        var wall = TimeZoneInfo.ConvertTime(ItemEnd(item), Zone).DateTime;
+        return (DateOnly.FromDateTime(wall).DayNumber - startDate.DayNumber) * Slots
+            + (int)(wall.TimeOfDay.Ticks / SlotDuration.Ticks);
+    }
+
+    // The move to the slot of a date, keeping how far into its slot the event starts, with its end moved grow slots
+    // more; a slot of -1 keeps its time of day. A wall time the clocks skip lands after the gap, and the event keeps its
+    // length as elapsed time. An all-day event keeps its dates as written. Null when nothing would change.
+    private SchedulerMove<TEvent>? MoveOf(TEvent item, DateOnly date, int slot, int grow)
+    {
+        var (start, end) = (ItemStart(item), ItemEnd(item));
+        DateTimeOffset from;
+        DateTimeOffset to;
+        if (IsAllDay(item))
+        {
+            var days = date.DayNumber - DateOnly.FromDateTime(start.DateTime).DayNumber;
+            (from, to) = (start.AddDays(days), end.AddDays(days));
+        }
+        else
+        {
+            var wall = TimeZoneInfo.ConvertTime(start, Zone).DateTime;
+            var into = slot < 0 ? wall.TimeOfDay
+                : slot * SlotDuration + TimeSpan.FromTicks(wall.TimeOfDay.Ticks % SlotDuration.Ticks);
+            from = WallTime.ToInstant(date.ToDateTime(TimeOnly.MinValue) + into, Zone);
+            to = from + (end - start);
+            if (grow != 0)
+            {
+                to = WallTime.ToInstant(TimeZoneInfo.ConvertTime(to, Zone).DateTime + grow * SlotDuration, Zone);
+            }
+        }
+
+        return to <= from || (from == start && to == end) ? null : Moving(item, from, to);
+    }
+
+    private SchedulerMove<TEvent> Moving(TEvent item, DateTimeOffset start, DateTimeOffset end) => new(item, start, end)
+    {
+        OldStart = ItemStart(item),
+        OldEnd = ItemEnd(item),
+        Resized = start == ItemStart(item),
+    };
+
+    private async Task<MoveCheck> AskAsync(SchedulerMove<TEvent> move) =>
+        CanMove is null ? MoveCheck.Allow : await CanMove(move);
+
+    // A refused drop or dialog is counted; the checks while an event moves aren't.
+    private async Task<MoveCheck> AskToMoveAsync(SchedulerMove<TEvent> move)
+    {
+        var check = await AskAsync(move);
+        if (!check.Allowed)
+        {
+            Telemetry.Used(TelemetryName, "refuse");
+        }
+
+        return check;
+    }
+
+    private async Task<MoveCheck> CheckMoveAsync(string id, DateOnly date, int slot, int grow) =>
+        !TryFind(id, out var item) || !IsMovable(item) ? new(false)
+            : MoveOf(item, date, slot, grow) is { } move ? await AskAsync(move) : MoveCheck.Allow;
+
+    // Reads out where a picked-up event would go, or why it can't.
+    private async Task<MoveCheck> StepAsync(string id, DateOnly date, int slot, int grow)
+    {
+        if (!TryFind(id, out var item) || !IsMovable(item))
+        {
+            return new(false);
+        }
+
+        var move = MoveOf(item, date, slot, grow);
+        var check = move is null ? MoveCheck.Allow : await AskAsync(move);
+        Announcer.Polite(!check.Allowed && check.Reason is { } reason ? reason
+            : Join(ItemText(item), WhenText(move?.Start ?? ItemStart(item), move?.End ?? ItemEnd(item), IsAllDay(item))));
+        return check;
+    }
+
+    private void PickUp(string id)
+    {
+        if (TryFind(id, out var item) && IsMovable(item))
+        {
+            var said = Format(Labels.PickedUp ?? Localizer[TbStrings.SchedulerPickedUp], ItemText(item));
+            Announcer.Polite(IsResizable(item)
+                ? $"{said} {Labels.ResizeKeys ?? Localizer[TbStrings.SchedulerResizeKeys]}" : said);
+        }
+    }
+
+    private void PutBack(string id)
+    {
+        if (TryFind(id, out var item))
+        {
+            Announcer.Polite(Format(Labels.PutBack ?? Localizer[TbStrings.SchedulerPutBack], ItemText(item)));
+        }
+    }
+
+    private async Task DropAsync(string id, DateOnly date, int slot, int grow, string input)
+    {
+        if (_moving)
+        {
+            PutBack(id);
+        }
+        else if (TryFind(id, out var item) && IsMovable(item))
+        {
+            _moving = true;
+            try
+            {
+                if (MoveOf(item, date, slot, grow) is not { } move)
+                {
+                    PutBack(id);
+                }
+                else if (await AskToMoveAsync(move) is { Allowed: false } refused)
+                {
+                    if (refused.Reason is { } reason)
+                    {
+                        Announcer.Polite(reason);
+                    }
+                    else
+                    {
+                        PutBack(id);
+                    }
+                }
+                else
+                {
+                    await RunMoveAsync(move, input);
+                }
+            }
+            finally
+            {
+                _moving = false;
+            }
+        }
+
+        _handled++;
+        StateHasChanged();
+    }
+
+    // Has OnMove save a move the app's CanMove allowed, and reads out where the event went. With a data provider, the
+    // period loads again, so the event shows where the app saved it.
+    private async Task RunMoveAsync(SchedulerMove<TEvent> move, string input)
+    {
+        await OnMove.InvokeAsync(move);
+        Telemetry.Used(TelemetryName, move.Resized ? "resize" : "move", input);
+        Announcer.Polite(Format(Labels.Moved ?? Localizer[TbStrings.SchedulerMoved], ItemText(move.Item),
+            WhenText(move.Start, move.End, IsAllDay(move.Item))));
+        await LoadAsync(force: true);
+        Place();
+    }
+
+    // "Change time…": a dialog with the event's start and end, or its first and last day when it lasts all day, which
+    // asks the app's CanMove before it closes.
+    private async Task ChangeTimeAsync(string? id, MouseEventArgs args)
+    {
+        if (id is null || !TryFind(id, out var item) || !IsMovable(item))
+        {
+            return;
+        }
+
+        var allDay = IsAllDay(item);
+        var (start, end) = (ItemStart(item), ItemEnd(item));
+        var title = Format(Labels.ChangeTimeTitle ?? Localizer[TbStrings.SchedulerChangeTimeTitle], ItemText(item));
+        var result = await Dialogs.ShowAsync<SchedulerTimesDialog, SchedulerTimes>(title, dialog => dialog
+            .Set(times => times.Times, new SchedulerTimes(start, end)).Set(times => times.AllDay, allDay)
+            .Set(times => times.Zone, Zone).Set(times => times.Culture, DateCulture)
+            .Set(times => times.Step, SlotDuration).Set(times => times.Labels, Labels)
+            .Set(times => times.Check, chosen => AskToMoveAsync(Moving(item, chosen.Start, chosen.End))));
+        if (result is { Confirmed: true, Value: { } chosen } && (chosen.Start != start || chosen.End != end))
+        {
+            _moving = true;
+            try
+            {
+                await RunMoveAsync(Moving(item, chosen.Start, chosen.End), args.Detail > 0 ? "pointer" : "keyboard");
+            }
+            finally
+            {
+                _moving = false;
+            }
+
+            _handled++;
+            StateHasChanged();
+        }
+    }
+
+    // Where an event is or would be, as read out while it moves and after: its date and times, or its dates when it
+    // lasts all day, whose end is the midnight after its last day.
+    private string WhenText(DateTimeOffset start, DateTimeOffset end, bool allDay)
+    {
+        if (allDay)
+        {
+            var (first, last) = (DateOnly.FromDateTime(start.DateTime), DateOnly.FromDateTime(end.DateTime).AddDays(-1));
+            return last <= first ? first.ToString("D", DateCulture)
+                : Range(first.ToString("D", DateCulture), last.ToString("D", DateCulture));
+        }
+
+        var (from, to) = (TimeZoneInfo.ConvertTime(start, Zone), TimeZoneInfo.ConvertTime(end, Zone));
+        var sameDay = from.Date == to.Date || (to.TimeOfDay == TimeSpan.Zero && to.Date == from.Date.AddDays(1));
+        return sameDay ? Join(from.ToString("D", DateCulture), Range(MomentText(start), MomentText(end)))
+            : Range(Join(from.ToString("D", DateCulture), MomentText(start)),
+                Join(to.ToString("D", DateCulture), MomentText(end)));
     }
 
     private Task PageAsync(int direction) =>

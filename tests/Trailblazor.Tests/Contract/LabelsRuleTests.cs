@@ -64,6 +64,7 @@ public partial class LabelsRuleTests
         ["CalendarDates"] = ["TbCalendar", "TbRangeCalendar", "TbMultiCalendar", "TbDatePicker", "TbDateRangePicker",
             "TbDateTimePicker"],
         ["RichTextLinkDialog"] = ["TbRichTextEditor"],
+        ["SchedulerTimesDialog"] = ["TbScheduler"],
         ["Comparisons"] = ["TbDataGrid", "TbQueryBuilder"],
         ["FieldCount"] = ["TbTextField", "TbRichTextEditor"],
         ["RelativeTime"] = ["TbTimestamp"],

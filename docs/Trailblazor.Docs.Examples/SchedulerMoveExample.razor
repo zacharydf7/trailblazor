@@ -1,0 +1,41 @@
+<TbScheduler TEvent="Booking" AriaLabel="Climbing wall bookings" Items="_bookings" Date="Week" TimeZone="GymTime"
+             ItemStart="booking => booking.Start" ItemEnd="booking => booking.End"
+             ItemText="booking => booking.Title" ItemAllDay="booking => booking.AllDay"
+             ItemMovable="booking => !booking.Locked" CanMove="CanMoveAsync" OnMove="Move" />
+<output>@_said</output>
+
+@code {
+    private static readonly TimeZoneInfo GymTime = TimeZoneInfo.FindSystemTimeZoneById("America/Denver");
+    private static readonly DateOnly Week = new(2026, 6, 15);
+    private static readonly TimeSpan Mountain = TimeSpan.FromHours(-6);
+    private string _said = "";
+
+    private readonly List<Booking> _bookings =
+    [
+        new("Route setting", new(2026, 6, 15, 9, 0, 0, Mountain), new(2026, 6, 15, 12, 0, 0, Mountain), Locked: true),
+        new("Youth team", new(2026, 6, 16, 16, 0, 0, Mountain), new(2026, 6, 16, 17, 30, 0, Mountain)),
+        new("Birthday party", new(2026, 6, 20, 13, 0, 0, Mountain), new(2026, 6, 20, 15, 0, 0, Mountain)),
+        new("Staff training", new(2026, 6, 18, 0, 0, 0, Mountain), new(2026, 6, 19, 0, 0, 0, Mountain), AllDay: true),
+        new("Bouldering festival", new(2026, 6, 19, 0, 0, 0, Mountain), new(2026, 6, 21, 0, 0, 0, Mountain),
+            AllDay: true),
+    ];
+
+    // Asked at each place a booking is dragged or moved to, at the drop and before "Change time…" closes, so a refused
+    // time never reaches OnMove.
+    private Task<MoveCheck> CanMoveAsync(SchedulerMove<Booking> move) => Task.FromResult(move.Item.AllDay
+        || (Local(move.Start).Hour >= 9 && Local(move.End) <= Local(move.Start).Date.AddHours(21))
+            ? MoveCheck.Allow : MoveCheck.Refuse("The wall is open from 9:00 AM to 9:00 PM."));
+
+    private void Move(SchedulerMove<Booking> move)
+    {
+        _bookings[_bookings.IndexOf(move.Item)] = move.Item with { Start = move.Start, End = move.End };
+        _said = move.Item.AllDay ? $"Moved {move.Item.Title} to {Local(move.Start):ddd MMM d}"
+            : $"{(move.Resized ? "Resized" : "Moved")} {move.Item.Title} to {Local(move.Start):ddd MMM d, h:mm tt} "
+                + $"to {Local(move.End):h:mm tt}";
+    }
+
+    private static DateTime Local(DateTimeOffset moment) => TimeZoneInfo.ConvertTime(moment, GymTime).DateTime;
+
+    private sealed record Booking(string Title, DateTimeOffset Start, DateTimeOffset End, bool AllDay = false,
+        bool Locked = false);
+}

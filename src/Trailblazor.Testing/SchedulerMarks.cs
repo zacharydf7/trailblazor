@@ -19,6 +19,28 @@ internal static class SchedulerMarks
 
     public const string NothingInAgenda = "The agenda view selects nothing; show another view first.";
 
+    public const string DaysInMonth = "The month view moves events by whole days; pass a DateOnly.";
+
+    public const string AllDayByDays = "An all-day event moves by whole days; pass a DateOnly.";
+
+    public const string NoMovesInAgenda = "The agenda view moves nothing; show another view first.";
+
+    public const string NoResizeInMonth = "Only the day, week and work week views resize events.";
+
+    public static string CantMove(string text) =>
+        $"\"{text}\" can't move: the scheduler has no OnMove, or its ItemMovable leaves this event out.";
+
+    public static string CantResize(string text) =>
+        $"\"{text}\" can't be resized: it lasts all day, or the scheduler's Resizable is off.";
+
+    public static string NotShown(DateOnly date) => $"{date:yyyy-MM-dd} isn't shown. Keys and drags move an event only "
+        + "within the days shown; \"Change time…\" in its menu moves it to any date.";
+
+    public static string Unchanged(string text) => $"\"{text}\" is already there.";
+
+    public static string StartsBefore(string text) => $"\"{text}\" starts before the days shown, so keys and drags "
+        + "can't place it on a date. Use \"Change time…\" in its menu.";
+
     // The agenda, whose data-dates lists all seven days, since only the days with events show.
     public const string Agenda = "[data-part=agenda]";
 
@@ -57,4 +79,13 @@ internal static class SchedulerMarks
 
         return ((int)(from / minutes), (int)(to / minutes) - 1);
     }
+
+    // The slot that holds a wall time, in a day of this many slots.
+    public static int Slot(DateTime time, int slots) =>
+        (int)((time - time.Date).Ticks / (TimeSpan.TicksPerDay / slots));
+
+    // How many slots an event's end moves to reach the slot that holds end, from the slot that holds its end now, both
+    // counted from the start of the day it starts on.
+    public static int Grow(DateOnly start, int endSlot, DateTime end, int slots) =>
+        (DateOnly.FromDateTime(end).DayNumber - start.DayNumber) * slots + Slot(end, slots) - endSlot;
 }

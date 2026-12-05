@@ -2573,4 +2573,49 @@
   <data name="Scheduler.Zone" xml:space="preserve">
     <value>UTC{0}</value>
   </data>
+  <data name="Scheduler.PickedUp" xml:space="preserve">
+    <value>{0} をつかみました。矢印キーで移動、Enter で配置、Esc で元に戻します。</value>
+  </data>
+  <data name="Scheduler.ResizeKeys" xml:space="preserve">
+    <value>Shift と上下の矢印キーで終了時刻を移動します。</value>
+  </data>
+  <data name="Scheduler.PutBack" xml:space="preserve">
+    <value>{0} を元に戻しました。</value>
+  </data>
+  <data name="Scheduler.Moved" xml:space="preserve">
+    <value>{0} を {1} に移動しました。</value>
+  </data>
+  <data name="Scheduler.ChangeTime" xml:space="preserve">
+    <value>時間を変更…</value>
+  </data>
+  <data name="Scheduler.ChangeTimeTitle" xml:space="preserve">
+    <value>{0} の時間を変更</value>
+  </data>
+  <data name="Scheduler.ChangeTimeSave" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="Scheduler.Start" xml:space="preserve">
+    <value>開始</value>
+  </data>
+  <data name="Scheduler.End" xml:space="preserve">
+    <value>終了</value>
+  </data>
+  <data name="Scheduler.FirstDay" xml:space="preserve">
+    <value>初日</value>
+  </data>
+  <data name="Scheduler.LastDay" xml:space="preserve">
+    <value>最終日</value>
+  </data>
+  <data name="Scheduler.EndBeforeStart" xml:space="preserve">
+    <value>終了は開始より後にしてください。</value>
+  </data>
+  <data name="Scheduler.EventActions" xml:space="preserve">
+    <value>予定の操作</value>
+  </data>
+  <data name="Scheduler.MoveHint" xml:space="preserve">
+    <value>Space キーでつかんで移動、Shift+F10 でメニューを開きます。</value>
+  </data>
+  <data name="Scheduler.CantMove" xml:space="preserve">
+    <value>予定をその時間に移動できません。</value>
+  </data>
 </root>

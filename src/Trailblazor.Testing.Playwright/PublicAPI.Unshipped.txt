@@ -44,3 +44,8 @@ Trailblazor.Testing.Playwright.TrailblazorPage.Badge(string? name = null) -> Tra
 Trailblazor.Testing.Playwright.TrailblazorPage.EmptyState(string? title = null) -> Trailblazor.Testing.Playwright.TbEmptyStateLocator!
 Trailblazor.Testing.Playwright.TbRichTextEditorLocator.HtmlAsync() -> System.Threading.Tasks.Task<string!>!
 Trailblazor.Testing.Playwright.TbDialogLocator.IsBusyAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.DragAsync(string! text, System.DateOnly date) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.DragAsync(string! text, System.DateTime start) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.MoveAsync(string! text, System.DateOnly date) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.MoveAsync(string! text, System.DateTime start) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.ResizeAsync(string! text, System.DateTime end) -> System.Threading.Tasks.Task!

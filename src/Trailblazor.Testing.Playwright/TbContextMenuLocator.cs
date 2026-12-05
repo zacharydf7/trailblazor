@@ -13,6 +13,9 @@ public sealed class TbContextMenuLocator
     internal TbContextMenuLocator(ILocator scope, ILocator target, ILocator at, bool named) =>
         (_scope, _target, _at, _named) = (scope, target, at, named);
 
+    private const string KeyedOnly = "This context menu opens only on elements with a data-context-key; give On the "
+        + "key of the element to open it on.";
+
     /// <summary>The area the menu opens on.</summary>
     public ILocator Element => _target;
 
@@ -38,8 +41,8 @@ public sealed class TbContextMenuLocator
     /// <summary>Right-clicks the element and clicks the menu item with this name, through the submenus named before
     /// it, as in <c>ChooseAsync("Move to", "Archive")</c>. Waits until the app has run the item's handler and the
     /// menu's <c>OpenChanged</c> for the open and the close, or until a dialog opens, in case the handler awaits the
-    /// dialog's answer. Throws for a disabled context menu or item, and on a statically rendered page, where the
-    /// browser's own menu opens instead.</summary>
+    /// dialog's answer. Throws for a disabled context menu or item, for a <c>KeyedOnly</c> one opened outside its
+    /// keyed elements, and on a statically rendered page, where the browser's own menu opens instead.</summary>
     public async Task ChooseAsync(params string[] path)
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
@@ -65,6 +68,12 @@ public sealed class TbContextMenuLocator
         {
             throw new InvalidOperationException(
                 "The context menu has no element to open on; check the key or element given to On.", exception);
+        }
+
+        if (await _target.GetAttributeAsync("data-keyed-only") is not null
+            && await _at.EvaluateAsync<bool>("at => at.closest('[data-context-key]') === null"))
+        {
+            throw new InvalidOperationException(KeyedOnly);
         }
 
         var menu = _target.Locator(":scope > [role=menu]");

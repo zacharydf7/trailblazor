@@ -344,3 +344,82 @@ Trailblazor.TbScheduler<TEvent>.AgendaHeadingLevel.set -> void
 const Trailblazor.TbStrings.SchedulerAgenda = "Scheduler.Agenda" -> string!
 const Trailblazor.TbStrings.SchedulerShowAgenda = "Scheduler.ShowAgenda" -> string!
 const Trailblazor.TbStrings.SchedulerNoEvents = "Scheduler.NoEvents" -> string!
+Trailblazor.SchedulerLabels.ChangeTime.get -> string?
+Trailblazor.SchedulerLabels.ChangeTime.init -> void
+Trailblazor.SchedulerLabels.ChangeTimeSave.get -> string?
+Trailblazor.SchedulerLabels.ChangeTimeSave.init -> void
+Trailblazor.SchedulerLabels.ChangeTimeCancel.get -> string?
+Trailblazor.SchedulerLabels.ChangeTimeCancel.init -> void
+Trailblazor.SchedulerLabels.ChangeTimeTitle.get -> string?
+Trailblazor.SchedulerLabels.ChangeTimeTitle.init -> void
+Trailblazor.SchedulerLabels.End.get -> string?
+Trailblazor.SchedulerLabels.End.init -> void
+Trailblazor.SchedulerLabels.EndBeforeStart.get -> string?
+Trailblazor.SchedulerLabels.EndBeforeStart.init -> void
+Trailblazor.SchedulerLabels.EventActions.get -> string?
+Trailblazor.SchedulerLabels.EventActions.init -> void
+Trailblazor.SchedulerLabels.FirstDay.get -> string?
+Trailblazor.SchedulerLabels.FirstDay.init -> void
+Trailblazor.SchedulerLabels.LastDay.get -> string?
+Trailblazor.SchedulerLabels.LastDay.init -> void
+Trailblazor.SchedulerLabels.MoveHint.get -> string?
+Trailblazor.SchedulerLabels.MoveHint.init -> void
+Trailblazor.SchedulerLabels.Moved.get -> string?
+Trailblazor.SchedulerLabels.Moved.init -> void
+Trailblazor.SchedulerLabels.PickedUp.get -> string?
+Trailblazor.SchedulerLabels.PickedUp.init -> void
+Trailblazor.SchedulerLabels.PutBack.get -> string?
+Trailblazor.SchedulerLabels.PutBack.init -> void
+Trailblazor.SchedulerLabels.ResizeKeys.get -> string?
+Trailblazor.SchedulerLabels.ResizeKeys.init -> void
+Trailblazor.SchedulerLabels.Start.get -> string?
+Trailblazor.SchedulerLabels.Start.init -> void
+Trailblazor.SchedulerMove<TEvent>
+Trailblazor.SchedulerMove<TEvent>.<Clone>$() -> Trailblazor.SchedulerMove<TEvent>!
+Trailblazor.SchedulerMove<TEvent>.Deconstruct(out TEvent Item, out System.DateTimeOffset Start, out System.DateTimeOffset End) -> void
+Trailblazor.SchedulerMove<TEvent>.End.get -> System.DateTimeOffset
+Trailblazor.SchedulerMove<TEvent>.End.init -> void
+Trailblazor.SchedulerMove<TEvent>.Equals(Trailblazor.SchedulerMove<TEvent>? other) -> bool
+Trailblazor.SchedulerMove<TEvent>.Item.get -> TEvent
+Trailblazor.SchedulerMove<TEvent>.Item.init -> void
+Trailblazor.SchedulerMove<TEvent>.OldEnd.get -> System.DateTimeOffset
+Trailblazor.SchedulerMove<TEvent>.OldEnd.init -> void
+Trailblazor.SchedulerMove<TEvent>.OldStart.get -> System.DateTimeOffset
+Trailblazor.SchedulerMove<TEvent>.OldStart.init -> void
+Trailblazor.SchedulerMove<TEvent>.Resized.get -> bool
+Trailblazor.SchedulerMove<TEvent>.Resized.init -> void
+Trailblazor.SchedulerMove<TEvent>.SchedulerMove(TEvent Item, System.DateTimeOffset Start, System.DateTimeOffset End) -> void
+Trailblazor.SchedulerMove<TEvent>.Start.get -> System.DateTimeOffset
+Trailblazor.SchedulerMove<TEvent>.Start.init -> void
+Trailblazor.TbContextMenu.KeyedOnly.get -> bool
+Trailblazor.TbContextMenu.KeyedOnly.set -> void
+Trailblazor.TbScheduler<TEvent>.CanMove.get -> System.Func<Trailblazor.SchedulerMove<TEvent>!, System.Threading.Tasks.Task<Trailblazor.MoveCheck!>!>?
+Trailblazor.TbScheduler<TEvent>.CanMove.set -> void
+Trailblazor.TbScheduler<TEvent>.ItemMovable.get -> System.Func<TEvent, bool>?
+Trailblazor.TbScheduler<TEvent>.ItemMovable.set -> void
+Trailblazor.TbScheduler<TEvent>.OnMove.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.SchedulerMove<TEvent>!>
+Trailblazor.TbScheduler<TEvent>.OnMove.set -> void
+Trailblazor.TbScheduler<TEvent>.Resizable.get -> bool
+Trailblazor.TbScheduler<TEvent>.Resizable.set -> void
+const Trailblazor.TbStrings.SchedulerChangeTime = "Scheduler.ChangeTime" -> string!
+const Trailblazor.TbStrings.SchedulerChangeTimeSave = "Scheduler.ChangeTimeSave" -> string!
+const Trailblazor.TbStrings.SchedulerChangeTimeTitle = "Scheduler.ChangeTimeTitle" -> string!
+const Trailblazor.TbStrings.SchedulerEnd = "Scheduler.End" -> string!
+const Trailblazor.TbStrings.SchedulerEndBeforeStart = "Scheduler.EndBeforeStart" -> string!
+const Trailblazor.TbStrings.SchedulerEventActions = "Scheduler.EventActions" -> string!
+const Trailblazor.TbStrings.SchedulerFirstDay = "Scheduler.FirstDay" -> string!
+const Trailblazor.TbStrings.SchedulerLastDay = "Scheduler.LastDay" -> string!
+const Trailblazor.TbStrings.SchedulerMoveHint = "Scheduler.MoveHint" -> string!
+const Trailblazor.TbStrings.SchedulerMoved = "Scheduler.Moved" -> string!
+const Trailblazor.TbStrings.SchedulerPickedUp = "Scheduler.PickedUp" -> string!
+const Trailblazor.TbStrings.SchedulerPutBack = "Scheduler.PutBack" -> string!
+const Trailblazor.TbStrings.SchedulerResizeKeys = "Scheduler.ResizeKeys" -> string!
+const Trailblazor.TbStrings.SchedulerStart = "Scheduler.Start" -> string!
+override Trailblazor.SchedulerMove<TEvent>.Equals(object? obj) -> bool
+override Trailblazor.SchedulerMove<TEvent>.GetHashCode() -> int
+override Trailblazor.SchedulerMove<TEvent>.ToString() -> string!
+static Trailblazor.SchedulerMove<TEvent>.operator !=(Trailblazor.SchedulerMove<TEvent>? left, Trailblazor.SchedulerMove<TEvent>? right) -> bool
+static Trailblazor.SchedulerMove<TEvent>.operator ==(Trailblazor.SchedulerMove<TEvent>? left, Trailblazor.SchedulerMove<TEvent>? right) -> bool
+const Trailblazor.TbStrings.SchedulerCantMove = "Scheduler.CantMove" -> string!
+Trailblazor.SchedulerLabels.CantMove.get -> string?
+Trailblazor.SchedulerLabels.CantMove.init -> void

@@ -2573,4 +2573,49 @@
   <data name="Scheduler.Zone" xml:space="preserve">
     <value>UTC{0}</value>
   </data>
+  <data name="Scheduler.PickedUp" xml:space="preserve">
+    <value>已拿起 {0}。方向键移动，Enter 放下，Esc 放回原处。</value>
+  </data>
+  <data name="Scheduler.ResizeKeys" xml:space="preserve">
+    <value>Shift 加上或下方向键移动其结束时间。</value>
+  </data>
+  <data name="Scheduler.PutBack" xml:space="preserve">
+    <value>已将 {0} 放回原处。</value>
+  </data>
+  <data name="Scheduler.Moved" xml:space="preserve">
+    <value>已将 {0} 移到 {1}。</value>
+  </data>
+  <data name="Scheduler.ChangeTime" xml:space="preserve">
+    <value>更改时间…</value>
+  </data>
+  <data name="Scheduler.ChangeTimeTitle" xml:space="preserve">
+    <value>更改 {0} 的时间</value>
+  </data>
+  <data name="Scheduler.ChangeTimeSave" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="Scheduler.Start" xml:space="preserve">
+    <value>开始</value>
+  </data>
+  <data name="Scheduler.End" xml:space="preserve">
+    <value>结束</value>
+  </data>
+  <data name="Scheduler.FirstDay" xml:space="preserve">
+    <value>第一天</value>
+  </data>
+  <data name="Scheduler.LastDay" xml:space="preserve">
+    <value>最后一天</value>
+  </data>
+  <data name="Scheduler.EndBeforeStart" xml:space="preserve">
+    <value>结束时间必须晚于开始时间。</value>
+  </data>
+  <data name="Scheduler.EventActions" xml:space="preserve">
+    <value>日程操作</value>
+  </data>
+  <data name="Scheduler.MoveHint" xml:space="preserve">
+    <value>按空格键拿起以移动，Shift+F10 打开菜单。</value>
+  </data>
+  <data name="Scheduler.CantMove" xml:space="preserve">
+    <value>无法将日程移到该时间。</value>
+  </data>
 </root>

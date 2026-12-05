@@ -2579,4 +2579,49 @@
   <data name="Scheduler.Zone" xml:space="preserve">
     <value>UTC{0}</value>
   </data>
+  <data name="Scheduler.PickedUp" xml:space="preserve">
+    <value>{0} opgepakt. De pijltoetsen verplaatsen het, Enter zet het neer en Escape zet het terug.</value>
+  </data>
+  <data name="Scheduler.ResizeKeys" xml:space="preserve">
+    <value>Shift met pijl omhoog of omlaag verplaatst het einde.</value>
+  </data>
+  <data name="Scheduler.PutBack" xml:space="preserve">
+    <value>{0} teruggezet.</value>
+  </data>
+  <data name="Scheduler.Moved" xml:space="preserve">
+    <value>{0} verplaatst naar {1}.</value>
+  </data>
+  <data name="Scheduler.ChangeTime" xml:space="preserve">
+    <value>Tijd wijzigen…</value>
+  </data>
+  <data name="Scheduler.ChangeTimeTitle" xml:space="preserve">
+    <value>Tijd van {0} wijzigen</value>
+  </data>
+  <data name="Scheduler.ChangeTimeSave" xml:space="preserve">
+    <value>Opslaan</value>
+  </data>
+  <data name="Scheduler.Start" xml:space="preserve">
+    <value>Begin</value>
+  </data>
+  <data name="Scheduler.End" xml:space="preserve">
+    <value>Einde</value>
+  </data>
+  <data name="Scheduler.FirstDay" xml:space="preserve">
+    <value>Eerste dag</value>
+  </data>
+  <data name="Scheduler.LastDay" xml:space="preserve">
+    <value>Laatste dag</value>
+  </data>
+  <data name="Scheduler.EndBeforeStart" xml:space="preserve">
+    <value>Het einde moet na het begin liggen.</value>
+  </data>
+  <data name="Scheduler.EventActions" xml:space="preserve">
+    <value>Acties voor afspraak</value>
+  </data>
+  <data name="Scheduler.MoveHint" xml:space="preserve">
+    <value>Spatie pakt het op om het te verplaatsen en Shift+F10 opent het menu.</value>
+  </data>
+  <data name="Scheduler.CantMove" xml:space="preserve">
+    <value>De afspraak kan niet naar die tijd worden verplaatst.</value>
+  </data>
 </root>

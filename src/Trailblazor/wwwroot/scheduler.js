@@ -1,5 +1,6 @@
 import { callDotNet } from './dotnet-call.js';
 import { dayTarget } from './date-grid.js';
+import { attachMoves } from './scheduler-move.js';
 
 const dayMs = 24 * 60 * 60 * 1000;
 const toDate = iso => new Date(`${iso}T00:00:00Z`);
@@ -266,7 +267,10 @@ export function attachScheduler(grid, events) {
         // The agenda's events sit in no cell and keep the browser's own keys.
         const button = buttonOf(event.target);
         if (button && grid.contains(button) && cellOf(button)) {
-            onEventKey(event, button);
+            if (!moves.onKey(event, button)) {
+                onEventKey(event, button);
+            }
+
             return;
         }
 
@@ -356,6 +360,7 @@ export function attachScheduler(grid, events) {
     renders.observe(grid, { subtree: true, childList: true, attributes: true,
         attributeFilter: ['data-date', 'data-slot', 'data-home', 'tabindex'] });
 
+    const moves = attachMoves(grid, events);
     grid.addEventListener('keydown', onKeyDown);
     grid.addEventListener('pointerdown', onPointerDown);
     grid.addEventListener('click', onClick);
@@ -371,6 +376,7 @@ export function attachScheduler(grid, events) {
 
     return {
         dispose() {
+            moves.dispose();
             renders.disconnect();
             grid.removeEventListener('keydown', onKeyDown);
             grid.removeEventListener('pointerdown', onPointerDown);

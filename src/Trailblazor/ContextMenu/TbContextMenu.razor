@@ -10,6 +10,7 @@
    stopPropagation keeps an outer context menu's handler from hearing this one's openings too. *@
 <div @ref="_target" @attributes="AdditionalAttributes" style="@Style" data-part="target"
      class="@ClassNames.Join("tb-context-menu", Class)" data-disabled="@(Disabled ? "" : null)"
+     data-keyed-only="@(KeyedOnly ? "" : null)"
      data-static="@(AssignedRenderMode is null && !RendererInfo.IsInteractive ? "" : null)"
      @ontbcontextmenuopen="OnOpening" @ontbcontextmenuopen:stopPropagation>
     @ChildContent
@@ -61,6 +62,11 @@
     /// <summary>Turns the context menu off, so a right-click opens the browser's own menu instead.</summary>
     [Parameter]
     public bool Disabled { get; set; }
+
+    /// <summary>Opens the menu only on elements with a <c>data-context-key</c> and leaves the browser's own menu
+    /// elsewhere in the area, for an area where only some elements have actions, such as a calendar's events.</summary>
+    [Parameter]
+    public bool KeyedOnly { get; set; }
 
     /// <summary>How big the menu's items are, in this menu and its submenus, as <see cref="TbMenu.ItemSize"/> sets for
     /// a menu. Defaults to <see cref="Trailblazor.Size.Medium"/>.</summary>

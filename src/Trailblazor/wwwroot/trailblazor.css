@@ -11672,7 +11672,7 @@
         align-items: flex-start;
         box-sizing: border-box;
         inline-size: calc(var(--_tb-width) * 1% - 2px);
-        block-size: calc(var(--_tb-span) * 100% - 2px);
+        block-size: calc(var(--_tb-span) * 100% - 2px + var(--_tb-grow, 0px));
         padding: 0.125rem var(--tb-space-1);
         border: 1px solid var(--tb-color-primary);
         border-inline-start-width: 3px;
@@ -11693,6 +11693,56 @@
         z-index: 2;
         outline: var(--tb-focus-ring-width) solid var(--tb-color-primary);
         outline-offset: var(--tb-focus-ring-offset);
+    }
+
+    /* A moving event is drawn where it would land, over the others, with the time it would start or end at. */
+    .tb-scheduler__event[data-moving] {
+        z-index: 3;
+        box-shadow: var(--tb-shadow-md);
+        cursor: grabbing;
+    }
+
+    .tb-scheduler__event[data-picked] {
+        z-index: 3;
+        outline: 2px dashed var(--tb-color-primary);
+        outline-offset: 1px;
+    }
+
+    .tb-scheduler__event[data-drop-time]::after {
+        content: attr(data-drop-time);
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-end: 0;
+        padding-inline: var(--tb-space-1);
+        border-end-start-radius: var(--tb-radius-sm);
+        background: var(--tb-color-primary);
+        color: var(--tb-color-on-primary);
+        font-weight: 600;
+    }
+
+    .tb-scheduler__event[data-drop-refused] {
+        border-style: dashed;
+        border-color: var(--tb-color-danger);
+        background: var(--tb-color-danger-subtle);
+    }
+
+    .tb-scheduler__event[data-drop-refused]::after {
+        background: var(--tb-color-danger);
+    }
+
+    /* The strip along an event's end that drags the end; taller for a finger. */
+    .tb-scheduler__resize {
+        position: absolute;
+        inset-inline: 0;
+        inset-block-end: 0;
+        block-size: 0.375rem;
+        cursor: ns-resize;
+    }
+
+    @media (pointer: coarse) {
+        .tb-scheduler__resize {
+            block-size: 0.75rem;
+        }
     }
 
     /* An event shorter than a slot puts its time beside its text, so both fit on one line. */
@@ -11881,6 +11931,14 @@
     @media (forced-colors: active) {
         .tb-scheduler__event {
             border-color: CanvasText;
+        }
+
+        .tb-scheduler__event[data-picked] {
+            outline-color: Highlight;
+        }
+
+        .tb-scheduler__event[data-drop-time]::after {
+            border: 1px solid CanvasText;
         }
 
         .tb-scheduler__now {
@@ -12351,7 +12409,8 @@
     }
 
     .tb-sortable__reason,
-    .tb-drop-zone__reason {
+    .tb-drop-zone__reason,
+    .tb-scheduler__reason {
         border: 0;
         padding: var(--tb-space-1) var(--tb-space-2);
         border-radius: var(--tb-radius-sm);
@@ -12391,7 +12450,8 @@
 
         /* The reason floats over the list, and forced colors drop the fill and shadow that were its edge. */
         .tb-sortable__reason,
-        .tb-drop-zone__reason {
+        .tb-drop-zone__reason,
+        .tb-scheduler__reason {
             border: 1px solid CanvasText;
         }
 
