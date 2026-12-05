@@ -1,0 +1,26 @@
+@page "/grid-editable-hint"
+
+@* A grid that edits in batches and selects ranges of cells, whose Name and Opened cells can be edited and whose
+   Length cells can't. *@
+<TbDataGrid TItem="Trail" Items="_trails" AriaLabel="Trails" KeySelector="trail => trail.Id" CellSelection
+            EditMode="GridEditMode.Batch" OnBatchSave="_ => Task.CompletedTask">
+    <TbColumn Field="trail => trail.Name" Editable />
+    <TbColumn Field="trail => trail.Opened" Editable Width="10rem" />
+    <TbColumn Field="trail => trail.LengthKm" Title="Length (km)" />
+</TbDataGrid>
+
+@code {
+    private readonly List<Trail> _trails =
+        [new(1, "Pine Hollow", new(2019, 5, 1), 6), new(2, "Eagle Ridge", new(2021, 6, 12), 14)];
+
+    private sealed class Trail(int id, string name, DateOnly opened, int lengthKm)
+    {
+        public int Id { get; } = id;
+
+        public string Name { get; set; } = name;
+
+        public DateOnly Opened { get; set; } = opened;
+
+        public int LengthKm { get; set; } = lengthKm;
+    }
+}

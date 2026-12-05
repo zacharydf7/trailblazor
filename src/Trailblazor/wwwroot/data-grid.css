@@ -499,6 +499,30 @@
         box-shadow: inset 3px 0 0 var(--tb-color-warning);
     }
 
+    /* Hover hint for a cell that can start an edit; touch screens have no hover, so they show none. */
+    .tb-data-grid {
+        --_tb-data-grid-editable-outline: var(--tb-data-grid-editable-outline-color, var(--tb-border-strong));
+    }
+
+    @media (hover: hover) {
+        .tb-data-grid td[data-editable]:hover:not(:has(> .tb-data-grid__editor)) {
+            cursor: text;
+        }
+
+        .tb-data-grid td[data-editable]:hover:not(:focus-visible, :has(> .tb-data-grid__editor),
+                .tb-data-grid__cell--in-range, .tb-data-grid__cell--changed) {
+            outline: 1px solid var(--_tb-data-grid-editable-outline);
+            outline-offset: -1px;
+        }
+    }
+
+    /* WebKit doesn't force an outline's color, so set the system color here. */
+    @media (forced-colors: active) {
+        .tb-data-grid {
+            --_tb-data-grid-editable-outline: CanvasText;
+        }
+    }
+
     .tb-data-grid__batch-bar {
         display: flex;
         flex-wrap: wrap;

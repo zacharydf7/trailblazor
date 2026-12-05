@@ -44,7 +44,9 @@ public class DesignTokensTests
         string[] Names(params string[] blocks) => [.. DesignTokens.Hooks(blocks).Select(hook => hook.Name)];
 
         Assert.Contains("--tb-table-row-height", Names("tb-table"));
-        Assert.Equal(["--tb-data-grid-row-height", "--tb-data-grid-stripe-color"], Names("tb-data-grid"));
+        Assert.Equal(
+            ["--tb-data-grid-editable-outline-color", "--tb-data-grid-row-height", "--tb-data-grid-stripe-color"],
+            Names("tb-data-grid"));
         Assert.Equal(["--tb-tabs-indicator-color", "--tb-tabs-indicator-size"], Names("tb-tabs"));
     }
 

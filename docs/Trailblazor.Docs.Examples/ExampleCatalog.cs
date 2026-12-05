@@ -20185,6 +20185,11 @@ public static class ExampleCatalog
                     typeof(DataGridKeyboardExample)),
                 new("edit-cells", "Edit cells", "An `Editable` column's cells are edited in place: double-click one, "
                     + "press Enter or F2 on it, or start typing. An `Editable` column turns on cell navigation.\n\n"
+                    + "Under the pointer, a cell that can start an edit shows a text cursor and an outline in "
+                    + "`--tb-data-grid-editable-outline-color`, and it carries `data-editable` for restyling. In "
+                    + "[A custom cell editor](components/data-grid#custom-editor), only the Scenery cells can start an "
+                    + "edit, so only they show the hint. A touch screen has no hover, so there the cells show no "
+                    + "hint.\n\n"
                     + "- Enter saves, Escape cancels, and leaving the field saves too.\n"
                     + "- Tab moves through the field's controls and then saves and opens the next editable cell.\n"
                     + "- Each value is checked by its field's data annotations and the column's `Validate`, and "
@@ -20732,8 +20737,9 @@ public static class ExampleCatalog
             [
                 "`LoadingContent` is hidden from screen readers, which read the loading message kept beside it.",
                 "A row drag held near the top or bottom of the scroll box keeps it scrolling, so a drop can reach any row.",
-                "In forced colors, stripes and the hover shade drop away, but grid lines stay in the system's text "
-                    + "color, so `GridLines` keeps rows and columns apart there.",
+                "In forced colors, stripes and the hover shade drop away, but grid lines and the outline on a cell "
+                    + "that can start an edit stay in the system's text color, so `GridLines` keeps rows and columns "
+                    + "apart there.",
                 "Stacked rows are still a grid to screen readers, with the same rows, cells and keys: each cell is "
                     + "read with its column's header, and the heading shown above it is left out. This is checked in "
                     + "Chromium's accessibility tree; check other browsers with their screen readers.",
@@ -20827,6 +20833,9 @@ public static class ExampleCatalog
             ],
             AppDuties =
             [
+                "On a touch screen, which shows no hover hint, say near the grid how to edit a cell, or give each "
+                    + "row an Edit button that calls `StartEditAsync`, as "
+                    + "[Edit from a button](components/data-grid#edit-button) shows.",
                 "With `GroupTemplate`, keep the group's name in what it draws, since that names the toggle button, and "
                     + "keep buttons and links out of it; put actions beside the grid.",
                 "A title in `ToolbarContent` doesn't name the table, so keep `AriaLabel`, and pick the title's heading "
@@ -21030,6 +21039,8 @@ public static class ExampleCatalog
                 + "counted."),
             TestingTips =
             [
+                "A cell that can start an edit carries `data-editable`, so a test can check that a column is "
+                    + "read-only by checking that its cells don't carry it.",
                 "A failed load's row is `[data-part=\"failed\"]`; press its Retry button, or the button of your "
                     + "own `FailedContent`, by its name inside the grid.",
                 "`SearchAsync(\"ridge\")` types into the search field and commits it, in either kit; in Playwright it "

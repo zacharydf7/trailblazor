@@ -238,6 +238,82 @@ public class GridCellsTests(BrowserFixture fixture) : BrowserTest(fixture)
         return await grid.SelectedCellsAsync();
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task EditableCell_ShouldShowATextCursorAndAnOutlineUnderThePointer_WhenItCanStartAnEdit(string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-editable-hint");
+        var name = page.Locator("tr[data-key='1'] td[data-column=Name]");
+        var length = page.Locator("tr[data-key='1'] td[data-column=LengthKm]");
+        var strong = await SystemColorAsync(page, "var(--tb-border-strong)");
+
+        await name.HoverAsync();
+        await Expect(name).ToHaveCSSAsync("cursor", "text");
+        await Expect(name).ToHaveCSSAsync("outline-style", "solid");
+        await Expect(name).ToHaveCSSAsync("outline-color", strong);
+
+        await length.HoverAsync();
+        await Expect(name).ToHaveCSSAsync("outline-style", "none");
+        await Expect(length).ToHaveCSSAsync("cursor", "auto");
+        await Expect(length).ToHaveCSSAsync("outline-style", "none");
+
+        // An open editor has its own border, so its cell leaves the outline off.
+        await name.DblClickAsync();
+        await Expect(name.Locator("input")).ToBeFocusedAsync();
+        await name.HoverAsync();
+        await Expect(name).ToHaveCSSAsync("outline-style", "none");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task EditableCell_ShouldKeepTheTextCursorAndItsOwnOutline_WhenItIsFocusedInARangeOrChanged(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-editable-hint");
+        var strong = await SystemColorAsync(page, "var(--tb-border-strong)");
+        var ring = await SystemColorAsync(page, "var(--tb-focus-ring-color)");
+        var name = page.Locator("tr[data-key='2'] td[data-column=Name]");
+        var opened = page.Locator("tr[data-key='2'] td[data-column=Opened]");
+
+        // A cell the keys reach shows the focus ring, not the outline.
+        await page.Locator("tr[data-key='2'] td[data-column=LengthKm]").ClickAsync();
+        await page.Keyboard.PressAsync("ArrowLeft");
+        await Expect(opened).ToBeFocusedAsync();
+        await opened.HoverAsync();
+        await Expect(opened).ToHaveCSSAsync("cursor", "text");
+        await Expect(opened).ToHaveCSSAsync("outline-color", ring);
+
+        // Cells in a range keep the range's outline.
+        await page.Keyboard.PressAsync("Shift+ArrowLeft");
+        await Expect(page.Locator("td.tb-data-grid__cell--in-range")).ToHaveCountAsync(2);
+        foreach (var cell in new[] { name, opened })
+        {
+            await cell.HoverAsync();
+            await Expect(cell).Not.ToHaveCSSAsync("outline-color", strong);
+        }
+
+        // A changed cell keeps its own mark, and the cursor still says it can be edited again.
+        var changed = page.Locator("tr[data-key='1'] td[data-column=Name]");
+        await changed.DblClickAsync();
+        await changed.Locator("input").FillAsync("Pine loop");
+        await changed.Locator("input").PressAsync("Enter");
+        await Expect(changed).ToHaveAttributeAsync("data-changed", "");
+        await page.Locator("tr[data-key='1'] td[data-column=LengthKm]").ClickAsync();
+        await changed.HoverAsync();
+        await Expect(changed).ToHaveCSSAsync("cursor", "text");
+        await Expect(changed).ToHaveCSSAsync("outline-style", "none");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task EditableCell_ShouldKeepItsOutlineInASystemColor_WhenColorsAreForced(string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-editable-hint", new() { ForcedColors = ForcedColors.Active });
+        var name = page.Locator("tr[data-key='1'] td[data-column=Name]");
+
+        await name.HoverAsync();
+
+        await Expect(name).ToHaveCSSAsync("outline-style", "solid");
+        await Expect(name).ToHaveCSSAsync("outline-color", await SystemColorAsync(page, "CanvasText"));
+    }
+
     private async Task<IPage> OpenReadyAsync(string browser)
     {
         var page = await OpenAsync(browser, "/grid-cells");
