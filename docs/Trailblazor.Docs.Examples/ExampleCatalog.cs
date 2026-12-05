@@ -4112,7 +4112,9 @@ public static class ExampleCatalog
             [
                 new("elevation", "Elevation", "`Elevation` sets how far the surface seems to rise above the page. "
                     + "In the dark theme, where a shadow barely shows, a `Low` surface has a hairline edge and a "
-                    + "higher one is lighter than the page. Add your own padding with the "
+                    + "higher one is lighter than the page. In the light theme, a `Low` surface on a `Medium` or "
+                    + "`High` one, in a dialog or in a popover's panel has the edge too, since both are white there. "
+                    + "Add your own padding with the "
                     + "[spacing classes](guides/spacing).", typeof(SurfaceExample)),
                 new("outlined", "Outlined", "`Outlined` adds a border, on its own or with a shadow.",
                     typeof(SurfaceOutlinedExample)),
@@ -4182,7 +4184,9 @@ public static class ExampleCatalog
                     + "a list, with `As=\"LayoutElement.Li\"` on each grid item.", typeof(CardLinkExample)),
                 new("elevation", "Elevation and border", "`Elevation` sets the shadow, which is `Low` unless set, and "
                     + "`Outlined` adds a border. In the dark theme, where a shadow barely shows, a `Low` card with no "
-                    + "border has a hairline edge, as a [surface](components/surface) does.",
+                    + "border has a hairline edge, as a [surface](components/surface) does. In the light theme it has "
+                    + "the edge on a `Medium` or `High` surface, in a dialog or in a popover's panel too, since both "
+                    + "are white there.",
                     typeof(CardElevationExample)),
                 new("footer", "Footer", "`Footer` puts content such as a notice or a status bar across the bottom of "
                     + "the card. It reaches the card's edges, without the padding the rest of the card has. It comes "

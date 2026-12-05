@@ -13,6 +13,7 @@ Nothing of its own. It only holds content.
 Nothing of its own. It only holds content.
 
 - [x] In the dark theme, where its shadow barely shows, a surface at the `Low` elevation with no border has a hairline edge. `StatesTests.Surface_ShouldDrawAnEdgeAroundItsLowElevation_WhenThePageIsDark`
+- [x] On a `Medium` or `High` surface, in a dialog or in a popover's panel, a `Low` surface with no border has the hairline edge in the light theme too, since both are white. `DarkSurfaceTests.Card_ShouldStandApartFromTheRaisedSurfaceUnderIt_WhenItIsLow`
 
 ## Touch
 

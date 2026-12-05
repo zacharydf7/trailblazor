@@ -2170,7 +2170,13 @@
     }
 
     .tb-surface--low:not(.tb-surface--outlined) {
-        box-shadow: var(--tb-shadow-sm), 0 0 0 1px light-dark(transparent, var(--tb-border-subtle));
+        box-shadow: var(--tb-shadow-sm), 0 0 0 1px light-dark(var(--_tb-low-edge, transparent), var(--tb-border-subtle));
+    }
+
+    /* A raised surface is as white as a low one in light mode, so a low surface on it, such as a card in a dialog,
+       gets the hairline edge there too. */
+    :is(.tb-surface--medium, .tb-surface--high, .tb-dialog, .tb-popover__panel) {
+        --_tb-low-edge: var(--tb-border-subtle);
     }
 
     /* Higher elevations take the raised surface, lighter in dark mode. */

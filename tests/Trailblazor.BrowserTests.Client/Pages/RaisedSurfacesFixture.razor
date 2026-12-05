@@ -1,0 +1,22 @@
+@page "/surfaces-raised"
+
+@* A low card on each raised surface: a medium one, a high one, an open dialog and an open popover's panel; and a low
+   surface on a medium one. *@
+<TbSurface Elevation="Elevation.Medium" style="padding: 2rem">
+    <TbCard Elevation="Elevation.Low" Title="A card" data-testid="card-on-medium">Its body</TbCard>
+    <TbSurface Elevation="Elevation.Low" data-testid="surface-on-medium">A surface</TbSurface>
+</TbSurface>
+<TbSurface Elevation="Elevation.High" style="padding: 2rem">
+    <TbCard Elevation="Elevation.Low" Title="A card" data-testid="card-on-high">Its body</TbCard>
+</TbSurface>
+<TbPopover Label="Gear list" @bind-Open="_popoverOpen">
+    <TbCard Elevation="Elevation.Low" Title="A card" data-testid="card-in-popover">Its body</TbCard>
+</TbPopover>
+<TbDialog @bind-Open="_dialogOpen" Title="Gear">
+    <TbCard Elevation="Elevation.Low" Title="A card" data-testid="card-in-dialog">Its body</TbCard>
+</TbDialog>
+
+@code {
+    private bool _popoverOpen = true;
+    private bool _dialogOpen = true;
+}

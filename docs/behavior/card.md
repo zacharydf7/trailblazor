@@ -19,6 +19,7 @@ Familiar apps: the listings on a rental site, and the video tiles on a video sit
 - [x] The picture shows above the title, though it comes after it in the markup. `CardTests.Card_ShouldShowItsPictureAboveTheTitle_WhenItHasMedia`
 - [x] With `MediaAspectRatio`, the picture area takes that shape, and the picture fills it and is cropped to fit, unless the picture's own `Fit` says otherwise. `CardTests.Card_ShouldFillAndCropItsPictureToTheMediaShape_WhenGivenAMediaAspectRatio`, `CardTests.Card_ShouldLetThePicturesOwnFitWin_WhenTheMediaHasAShape`, `TbCardTests.Render_ShouldShapeTheMediaArea_WhenGivenAMediaAspectRatio`
 - [x] In the dark theme, where its shadow barely shows, a card at the `Low` elevation with no border has a hairline edge. `StatesTests.Surface_ShouldDrawAnEdgeAroundItsLowElevation_WhenThePageIsDark`, `TbCard.razor`
+- [x] On a `Medium` or `High` surface, in a dialog or in a popover's panel, a `Low` card with no border has the hairline edge in the light theme too, since both are white. `DarkSurfaceTests.Card_ShouldStandApartFromTheRaisedSurfaceUnderIt_WhenItIsLow`
 - [x] In forced-colors mode, each card keeps a border. `CardTests.Card_ShouldKeepABorder_WhenColorsAreForced`
 
 ## Touch

@@ -168,6 +168,7 @@ site's Upgrading page is built from both.
 #### 2026-12-05
 
 - `TbThemePicker` with more than four `Palettes` offers them in a `TbSelect` named "Palette", each option with its swatch, instead of a row of toggle buttons too wide for a header or a popover (#988).
+- A `TbSurface` or `TbCard` at the `Low` elevation with no border now has the hairline edge in the light theme too when it sits on a raised surface: a `Medium` or `High` surface, a dialog or a popover's panel. Both are white there, so a card in a dialog was nearly invisible (#989).
 - The bUnit helpers' `Dialog(title)` and `Form(name)` read a title or heading as its accessible name, with its spaces and line breaks collapsed, so a `TbDialogTitle` of markup on several lines is found by its words (#985).
 - `TextStyle.Inherit` gives a `TbText` the size, weight and line height of the element around it, and adds `tb-text--inherit` (#984).
 - The bUnit helpers find an accordion item or a tooltip by an element, as the Playwright ones take a locator: `AccordionItem(() => cut.Find("#gear"))` takes the item or its header's button, and `Tooltip(() => cut.Find("#permit"))` the tooltip's trigger, such as a chip. When no `TbButton` has the name but a popover's custom trigger does, both packages' `Button(name)` errors point to `Popover(name)` (#986).
