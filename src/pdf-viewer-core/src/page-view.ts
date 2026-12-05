@@ -75,6 +75,8 @@ export class PageView {
   /** How the page was shown when its canvas was painted. */
   #paintedDisplay: PageDisplay | undefined;
   #canvas: HTMLCanvasElement | undefined;
+  /** A canvas painted ahead, which the next painting shows instead of rendering if it's for the same display. */
+  #offered: { canvas: HTMLCanvasElement; display: PageDisplay } | undefined;
   /** The render whose canvas will be shown. A render that finds another here has been replaced or canceled. */
   #canvasRender: { handle: RenderHandle; canvas: HTMLCanvasElement } | undefined;
   /**
@@ -149,9 +151,10 @@ export class PageView {
     return this.#pageState === "error";
   }
 
-  /** The bytes held by the canvases on show and by those being painted. */
+  /** The bytes held by the canvases on show, offered and being painted. */
   get canvasBytes(): number {
-    return [this.#canvas, this.#canvasRender?.canvas, this.#detail?.canvas, this.#detailRender?.canvas]
+    return [this.#canvas, this.#offered?.canvas, this.#canvasRender?.canvas, this.#detail?.canvas,
+      this.#detailRender?.canvas]
       .reduce((total, canvas) => total + (canvas === undefined ? 0 : canvasBytes(canvas)), 0);
   }
 
@@ -183,9 +186,7 @@ export class PageView {
    * then, so a test can't mistake a stretched page for a finished render. Does nothing if the display hasn't changed.
    */
   show(display: PageDisplay): void {
-    const shown = this.#display;
-    if (shown !== undefined && shown.scale === display.scale && shown.viewRotation === display.viewRotation
-      && shown.hideFormFields === display.hideFormFields && sameGeometry(shown.geometry, display.geometry)) {
+    if (this.#display !== undefined && sameDisplay(this.#display, display)) {
       return;
     }
     this.#cancelCanvasRender();
@@ -211,9 +212,16 @@ export class PageView {
     this.#setPageState("rendering");
   }
 
+  /** Gives the page a canvas painted ahead for a display, which its next painting shows if it's for that display. */
+  offer(canvas: HTMLCanvasElement, display: PageDisplay): void {
+    releaseCanvas(this.#offered?.canvas);
+    this.#offered = { canvas, display };
+    this.#listener.onCanvasesChanged();
+  }
+
   /**
-   * Paints the canvas for the display shown, and starts laying out the text if it isn't ready. Resolves when this
-   * painting finishes or fails, or when it's canceled or replaced.
+   * Paints the canvas for the display shown, or shows the canvas offered for it, and starts laying out the text if it
+   * isn't ready. Resolves when this painting finishes or fails, or when it's canceled or replaced.
    */
   async paint(): Promise<void> {
     const display = this.#display;
@@ -221,12 +229,24 @@ export class PageView {
       return;
     }
     this.#cancelCanvasRender();
-    const { scale, viewRotation, hideFormFields } = display;
-    // Made in the page element's document, so it's drawn at the pixel ratio of the window it shows in.
-    const canvas = this.element.ownerDocument.createElement("canvas");
-    canvas.className = "tb-pdf-canvas";
-    canvas.setAttribute("role", "presentation");
-    const handle = this.page.renderCanvas(canvas, scale, viewRotation, { maximumPixels, hideFormFields });
+    const { scale, viewRotation } = display;
+    const offered = this.#offered;
+    this.#offered = undefined;
+    if (offered !== undefined && sameDisplay(offered.display, display)) {
+      // Shown a step later, as a render's canvas is, so a page turn reports the new page before it's painted.
+      await Promise.resolve();
+      if (this.#display !== display || this.#disposed) {
+        releaseCanvas(offered.canvas);
+        return;
+      }
+      this.#showCanvas(offered.canvas, display);
+      if (!this.#textReady) {
+        this.#renderText(scale, viewRotation);
+      }
+      return;
+    }
+    releaseCanvas(offered?.canvas);
+    const { canvas, handle } = renderPageCanvas(this.page, this.element.ownerDocument, display);
     const render = this.#canvasRender = { handle, canvas };
     this.#listener.onCanvasesChanged();
     if (!this.#textReady) {
@@ -243,15 +263,19 @@ export class PageView {
     }
     if (render === this.#canvasRender) {
       this.#canvasRender = undefined;
-      releaseCanvas(this.#canvas);
-      this.#canvas = canvas;
-      this.element.prepend(canvas);
-      this.#paintedDisplay = display;
-      this.element.dataset.renderScale = String(scale);
-      this.#setPageState("rendered");
-      this.#listener.onCanvasesChanged();
-      this.#listener.onRendered(scale);
+      this.#showCanvas(canvas, display);
     }
+  }
+
+  #showCanvas(canvas: HTMLCanvasElement, display: PageDisplay): void {
+    releaseCanvas(this.#canvas);
+    this.#canvas = canvas;
+    this.element.prepend(canvas);
+    this.#paintedDisplay = display;
+    this.element.dataset.renderScale = String(display.scale);
+    this.#setPageState("rendered");
+    this.#listener.onCanvasesChanged();
+    this.#listener.onRendered(display.scale);
   }
 
   /**
@@ -342,6 +366,8 @@ export class PageView {
     this.#clearDetail();
     releaseCanvas(this.#canvas);
     this.#canvas = undefined;
+    releaseCanvas(this.#offered?.canvas);
+    this.#offered = undefined;
     this.#textRender?.cancel();
     this.#textRender = undefined;
     const { element } = this;
@@ -774,8 +800,27 @@ function sameGeometry(first: PageGeometry, second: PageGeometry): boolean {
   return first.width === second.width && first.height === second.height && first.rotation === second.rotation;
 }
 
+/** Whether a canvas painted for one display shows the page as the other displays it. */
+export function sameDisplay(first: PageDisplay, second: PageDisplay): boolean {
+  return first.scale === second.scale && first.viewRotation === second.viewRotation
+    && first.hideFormFields === second.hideFormFields && sameGeometry(first.geometry, second.geometry);
+}
+
+/**
+ * Starts painting a page's canvas for a display. The canvas is made in the document it will show in, so it's drawn at
+ * the pixel ratio of that window.
+ */
+export function renderPageCanvas(page: EnginePage, ownerDocument: Document, display: PageDisplay)
+  : { canvas: HTMLCanvasElement; handle: RenderHandle } {
+  const canvas = ownerDocument.createElement("canvas");
+  canvas.className = "tb-pdf-canvas";
+  canvas.setAttribute("role", "presentation");
+  const { scale, viewRotation, hideFormFields } = display;
+  return { canvas, handle: page.renderCanvas(canvas, scale, viewRotation, { maximumPixels, hideFormFields }) };
+}
+
 /** Shrinks a canvas that's no longer needed, since WebKit holds on to its memory until then, even once it's gone. */
-function releaseCanvas(canvas: HTMLCanvasElement | undefined): void {
+export function releaseCanvas(canvas: HTMLCanvasElement | undefined): void {
   if (canvas !== undefined) {
     canvas.remove();
     canvas.width = 0;

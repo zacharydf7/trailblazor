@@ -3473,7 +3473,9 @@ public static class ExampleCatalog
                     + "- The browser fetches the file itself, in ranges when the server offers them, so showing it "
                     + "sends no PDF bytes across a Blazor Server circuit. When the server needs the bytes, "
                     + "`PdfViewerController.CopyDocumentToAsync` sends them; see Sources.\n"
-                    + "- `Layout=\"PdfLayout.SinglePage\"` shows one page at a time instead.\n"
+                    + "- `Layout=\"PdfLayout.SinglePage\"` shows one page at a time instead. Once a page has painted, "
+                    + "the pages before and after it are painted ahead, within `PdfViewerOptions.CanvasBudget`, so "
+                    + "turning to either is instant.\n"
                     + "- `PdfViewerController.SetPageRotationAsync` gives one page the rotation you choose, in place "
                     + "of its own rotation and the viewing rotation, such as for a scan your server found sideways. "
                     + "Rotate then leaves that page as it is, and null gives it back.",

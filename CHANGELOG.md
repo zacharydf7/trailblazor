@@ -167,6 +167,7 @@ site's Upgrading page is built from both.
 
 #### 2026-12-05
 
+- In the single-page layout, once the page shown has painted, `TbPdfViewer` fetches the pages before and after it and paints them off screen within `PdfViewerOptions.CanvasBudget`, so turning to either shows it at once instead of waiting for it to be fetched and rendered. `data-canvas-bytes` counts those canvases, and the new `data-pages-ahead` lists the pages painted ahead (#990).
 - `TbPdfViewer` leaves 8px of space between its edges and the pages, so a page at fit page or fit width no longer touches them, and a page turned to in the continuous layout stops that far below the top. `--tb-pdf-viewer-padding` on the viewer changes it, and `0` brings back the old look. The space is the padding of `.tb-pdf-viewport` (#991).
 - `TbThemePicker` with more than four `Palettes` offers them in a `TbSelect` named "Palette", each option with its swatch, instead of a row of toggle buttons too wide for a header or a popover (#988).
 - A `TbSurface` or `TbCard` at the `Low` elevation with no border now has the hairline edge in the light theme too when it sits on a raised surface: a `Medium` or `High` surface, a dialog or a popover's panel. Both are white there, so a card in a dialog was nearly invisible (#989).

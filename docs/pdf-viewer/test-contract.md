@@ -25,7 +25,8 @@ The viewer lays pages out in one of two ways, which the `layout` option sets and
   up most of the view becomes current. A viewer that's hidden, such as in an inactive tab, keeps its place in the
   document, and a page turned to meanwhile is just below the viewer's top padding once it's shown again.
 - **Single page**. Only the current page has an element, and it's always mounted. The viewer turns pages only when asked
-  to, with `goToPage`.
+  to, with `goToPage`. Once the current page has painted, the pages before and after it are fetched and painted off
+  screen, as far as the canvas budget allows, so a turn to either shows at once. `data-pages-ahead` lists them.
 
 Each change of the current page is announced in `.tb-pdf-announcer`, a polite ARIA live region, as "Page 3 of 12". A
 page turned to is announced at once, and a page the user scrolls to only once scrolling has rested on it for a quarter
@@ -55,7 +56,8 @@ document. A file input, stream or other URL source, such as a `data:` URL, shows
 | `data-page-count` | Number of pages, once the document is open |
 | `data-current-page` | The current page, starting at 1. In the continuous layout it changes as the user scrolls |
 | `data-layout` | `continuous` or `single-page` |
-| `data-canvas-bytes` | The bytes the pages' canvases hold, at four a pixel, including a canvas being painted |
+| `data-canvas-bytes` | The bytes the pages' canvases hold, at four a pixel, including a canvas being painted and those painted ahead in the single-page layout |
+| `data-pages-ahead` | In the single-page layout, the pages painted off screen ahead of a turn, in page order, such as `1 3`. Absent when there are none |
 | `data-zoom` | The zoom being displayed or rendered, with 1 meaning 100%. Absent until a page has been sized. The element's `zoom` property gives the same number |
 | `data-busy` | Present while a document is loading, a page turn is under way, a page is being fetched to mount, a mounted page is rendering, drawing its part in view sharper or extracting its text, or a search is reading the pages, and absent once the viewer is idle. Style `tb-pdf-viewer[data-busy]` to show a loading indicator |
 | `data-tool` | `select`, `draw-rect`, `none`. Unless the `drawOverRegions` option is on, `draw-rect` treats regions as `select` does: a press on a region selects it and a drag moves it. Only a press elsewhere on the page draws. `draw-rect` shows no resize handles |

@@ -259,7 +259,10 @@ public enum PdfLayout
     /// </summary>
     [JsonStringEnumMemberName("continuous")] Continuous,
 
-    /// <summary>One page at a time. The viewer turns pages only when asked to, such as by its toolbar.</summary>
+    /// <summary>
+    /// One page at a time. The viewer turns pages only when asked to, such as by its toolbar. The pages before and after
+    /// it are painted ahead, within <see cref="PdfViewerOptions.CanvasBudget"/>, so a turn to either shows at once.
+    /// </summary>
     [JsonStringEnumMemberName("single-page")] SinglePage,
 }
 
@@ -328,8 +331,9 @@ public sealed record PdfViewerOptions
 
     /// <summary>
     /// How many bytes the pages' canvases may hold together, at four bytes a pixel. In the continuous layout, pages
-    /// out of view keep their canvases only while they fit, and the farthest are unmounted first. Pages in view always
-    /// get one, so a few large pages at a high zoom can take more. A value that isn't positive is ignored. Defaults to
+    /// out of view keep their canvases only while they fit, and the farthest are unmounted first. In the single-page
+    /// layout, the pages before and after the one shown are painted ahead only while they fit. Pages in view always
+    /// get a canvas, so a few large pages at a high zoom can take more. A value that isn't positive is ignored. Defaults to
     /// 192 MiB.
     /// </summary>
     public long CanvasBudget { get; init; } = 192L * 1024 * 1024;

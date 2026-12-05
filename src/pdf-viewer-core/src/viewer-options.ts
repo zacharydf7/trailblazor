@@ -15,9 +15,10 @@ export interface ViewerOptions {
    */
   layout?: PageLayout;
   /**
-   * How many bytes the pages' canvases may hold together, at four bytes a pixel. Pages out of view keep their canvases
-   * only while they fit, and the farthest are unmounted first. Pages in view always get one, so a few large pages at a
-   * high zoom can take more. A value that isn't a positive number is ignored. Defaults to 192 MiB.
+   * How many bytes the pages' canvases may hold together, at four bytes a pixel. In the continuous layout, pages out of
+   * view keep their canvases only while they fit, and the farthest are unmounted first. In the single-page layout, the
+   * pages before and after the one shown are painted ahead only while they fit. Pages in view always get a canvas, so a
+   * few large pages at a high zoom can take more. A value that isn't a positive number is ignored. Defaults to 192 MiB.
    */
   canvasBudget?: number;
   /**

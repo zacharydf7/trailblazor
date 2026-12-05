@@ -17,7 +17,9 @@ import { defaultLabels, formatLabel } from "./labels.js";
 import { createPageElement, namePage, PageColumn } from "./page-column.js";
 import { printPages } from "./print.js";
 import type { PageDisplay } from "./page-view.js";
-import { canvasBytesAt, PageView } from "./page-view.js";
+import { canvasBytesAt, PageView, releaseCanvas } from "./page-view.js";
+import type { PageAhead } from "./pages-ahead.js";
+import { PagesAhead } from "./pages-ahead.js";
 import { RenderQueue } from "./render-queue.js";
 import type { SearchOptions, SearchResult } from "./search.js";
 import { createMatcher, describeResult, DocumentSearch, findInPages, noSearch } from "./search.js";
@@ -88,6 +90,8 @@ export class PdfViewerElement extends HTMLElement {
   #labels: ViewerLabels = defaultLabels;
   /** Pages being fetched to mount, each with the bytes its canvas is expected to take and its mounting and painting. */
   readonly #mounting = new Map<number, { bytes: number; done: Promise<void> }>();
+  /** In the single-page layout, the pages beside the one shown, fetched and painted ahead. */
+  readonly #ahead = new PagesAhead(() => this.#updateCanvasBytes());
   /** Pages that failed to load since they came near the view. They're fetched again only once they've left it. */
   readonly #failedPages = new Set<number>();
   /** Paints one page at a time, nearest the view first. */
@@ -246,6 +250,9 @@ export class PdfViewerElement extends HTMLElement {
       void this.#relayout();
     } else if (after.canvasBudget !== before.canvasBudget) {
       this.#updateMounts();
+      if (this.#views.get(this.#pageNumber)?.painted) {
+        this.#prepareNeighbors();
+      }
     }
   }
 
@@ -912,8 +919,10 @@ export class PdfViewerElement extends HTMLElement {
       return;
     }
     let page: EnginePage;
+    let ahead: PageAhead | undefined;
     try {
-      page = await session.getPage(pageNumber);
+      ahead = continuous ? undefined : await this.#ahead.take(pageNumber);
+      page = ahead?.page ?? await session.getPage(pageNumber);
     } catch (error) {
       if (navigation === this.#navigation && session === this.#session) {
         await this.#onPageFailed(error);
@@ -922,6 +931,7 @@ export class PdfViewerElement extends HTMLElement {
     }
     if (navigation !== this.#navigation || session !== this.#session) {
       page.release();
+      releaseCanvas(ahead?.painted?.canvas);
       return;
     }
     this.#clearPages();
@@ -940,7 +950,10 @@ export class PdfViewerElement extends HTMLElement {
     }
     const element = createPageElement(pageNumber, session.pageCount, this.#labels.page);
     this.#viewport!.replaceChildren(element);
-    this.#mountView(element, page);
+    const view = this.#mountView(element, page);
+    if (ahead?.painted !== undefined) {
+      view.offer(ahead.painted.canvas, ahead.painted.display);
+    }
     // Another page starts at its top left, rather than where the last one was scrolled to. A new document already does,
     // because closing the last one emptied the viewport.
     if (previousPage !== pageNumber) {
@@ -1124,6 +1137,7 @@ export class PdfViewerElement extends HTMLElement {
     const session = this.#session;
     if (session !== undefined && (this.#views.size > 0 || this.#column !== undefined)) {
       this.#clearPages();
+      this.#ahead.keepOnly([]);
       await this.#showPage(session, this.#pageNumber);
     }
   }
@@ -1272,8 +1286,13 @@ export class PdfViewerElement extends HTMLElement {
 
   /** How a mounted page is displayed at a zoom. */
   #display(view: PageView, scale: number): PageDisplay {
-    const viewRotation = this.#session!.viewRotation(view.page, view.pageNumber, this.#rotation);
-    const geometry = this.#regionGeometry(view.page, viewRotation);
+    return this.#displayOf(view.page, view.pageNumber, scale);
+  }
+
+  /** How a page is displayed at a zoom, whether or not it's mounted. */
+  #displayOf(page: EnginePage, pageNumber: number, scale: number): PageDisplay {
+    const viewRotation = this.#session!.viewRotation(page, pageNumber, this.#rotation);
+    const geometry = this.#regionGeometry(page, viewRotation);
     return { scale, viewRotation, geometry, hideFormFields: this.#options.hideFormFields };
   }
 
@@ -1324,11 +1343,22 @@ export class PdfViewerElement extends HTMLElement {
   }
 
   #updateCanvasBytes(): void {
+    this.dataset.canvasBytes = String(this.#viewCanvasBytes() + this.#ahead.canvasBytes);
+    const ahead = this.#ahead.painted;
+    if (ahead.length > 0) {
+      this.dataset.pagesAhead = ahead.join(" ");
+    } else {
+      delete this.dataset.pagesAhead;
+    }
+  }
+
+  /** The bytes the mounted pages' canvases hold. */
+  #viewCanvasBytes(): number {
     let bytes = 0;
     for (const view of this.#views.values()) {
       bytes += view.canvasBytes;
     }
-    this.dataset.canvasBytes = String(bytes);
+    return bytes;
   }
 
   /** The chosen tool is kept while the viewer is read-only, for when that ends. */
@@ -1341,6 +1371,39 @@ export class PdfViewerElement extends HTMLElement {
     if (this.#applyLayout()) {
       this.#updateMounts();
       await this.#whenPainted(this.#pageNumber);
+      // Only once the page shown has painted, since a turn meanwhile replaces it and paints ahead for its own page.
+      if (this.#views.get(this.#pageNumber)?.painted) {
+        this.#prepareNeighbors();
+      }
+    }
+  }
+
+  /**
+   * In the single-page layout, fetches the pages before and after the one shown and paints them off screen, as far as
+   * the canvas budget allows, so a turn to either shows at once.
+   */
+  #prepareNeighbors(): void {
+    const session = this.#session;
+    if (session === undefined || this.#options.layout !== "single-page") {
+      this.#ahead.keepOnly([]);
+      return;
+    }
+    const current = this.#pageNumber;
+    const neighbors = [current - 1, current + 1].filter((pageNumber) => pageNumber >= 1
+      && pageNumber <= session.pageCount);
+    this.#ahead.keepOnly(neighbors);
+    for (const pageNumber of neighbors) {
+      this.#ahead.prepare(pageNumber, () => session.getPage(pageNumber), this.ownerDocument, (page) => {
+        const scale = session === this.#session ? this.#resolveScale(session.displaySize(pageNumber, this.#rotation)!)
+          : undefined;
+        if (scale === undefined) {
+          return undefined;
+        }
+        const display = this.#displayOf(page, pageNumber, scale);
+        const bytes = canvasBytesAt(page.cssSize(scale, display.viewRotation), this);
+        const held = this.#viewCanvasBytes() + this.#ahead.canvasBytesBesides(pageNumber);
+        return held + bytes <= this.#options.canvasBudget ? display : undefined;
+      });
     }
   }
 
@@ -1747,6 +1810,7 @@ export class PdfViewerElement extends HTMLElement {
       this.#scrollFrame = undefined;
     }
     this.#clearPages();
+    this.#ahead.keepOnly([]);
     this.#store.clear("api");
     this.#printStop?.abort();
     for (const thumbnail of this.#thumbnails.values()) {
