@@ -1,3 +1,4 @@
+using System.Globalization;
 using Trailblazor.Testing.Playwright;
 
 namespace Trailblazor.BrowserTests;
@@ -62,7 +63,9 @@ public class SchedulerMoveTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Keyboard.PressAsync(" ");
         await page.Keyboard.PressAsync("ArrowDown");
         await Expect(youth).ToHaveAttributeAsync("data-moving", "");
-        await Expect(youth).ToHaveAttributeAsync("data-drop-time", "4:30 PM");
+        // The time as the scheduler writes it in the host's culture, which on CI is the invariant culture.
+        var halfPastFour = new TimeOnly(16, 30).ToString("t", CultureInfo.CurrentCulture);
+        await Expect(youth).ToHaveAttributeAsync("data-drop-time", halfPastFour);
         await page.Keyboard.PressAsync("Escape");
 
         await Expect(page.Locator("[data-moving], [data-picked], [data-drop-time]")).ToHaveCountAsync(0);
