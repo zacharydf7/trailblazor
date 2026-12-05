@@ -213,7 +213,8 @@ public abstract class DialogReference
 
     /// <summary>The content's parameters by name, as the dialog was opened with them and as
     /// <see cref="DialogReference{TResult}.Update{TDialog}"/> has set them since. A confirm or alert has its
-    /// <c>Message</c> here.</summary>
+    /// <c>Message</c> here, or its <c>Content</c> when the message was given as a <see cref="RenderFragment"/>.
+    /// </summary>
     public IReadOnlyDictionary<string, object?> Parameters { get; private set; }
 
     // An alert dialog asks for a response, and its message, rendered with DescriptionId, describes it.

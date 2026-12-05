@@ -1443,6 +1443,46 @@ public class DialogServiceTests : BunitContext
         Assert.Equal("This can't be undone.", description.TextContent.Trim());
     }
 
+    [Theory]
+    [InlineData("confirm")]
+    [InlineData("ask")]
+    [InlineData("alert")]
+    public void MessageBox_ShouldHaveNoCloseButton_WhenItsOptionsDontAskForOne(string kind)
+    {
+        var host = Render<DialogHost>();
+
+        Task opening = kind switch
+        {
+            "confirm" => Dialogs.ConfirmAsync("Delete?", "This can't be undone."),
+            "ask" => Dialogs.AskAsync("Save changes?", "The report has changes.", "Save", "Don't save"),
+            _ => Dialogs.AlertAsync("Saved", "The report was saved."),
+        };
+
+        host.WaitForElement("[data-part=actions] button");
+        Assert.Empty(host.FindAll("[data-part=header] [data-part=close]"));
+        Assert.False(opening.IsCompleted);
+    }
+
+    [Fact]
+    public void ConfirmAsync_ShouldShowTheCloseButton_WhenItsOptionsAskForOne()
+    {
+        var host = Render<DialogHost>();
+
+        _ = Dialogs.ConfirmAsync("Delete?", "This can't be undone.", options: new() { CloseButton = true });
+
+        host.WaitForElement("[data-part=header] [data-part=close]");
+    }
+
+    [Fact]
+    public void PromptAsync_ShouldKeepTheCloseButton_WhenCalled()
+    {
+        var host = Render<DialogHost>();
+
+        _ = Dialogs.PromptAsync("Rename", "Name");
+
+        host.WaitForElement("[data-part=header] [data-part=close]");
+    }
+
     [Fact]
     public void CloseAsync_ShouldThrow_WhenTheDialogWasNotOpenedByTheService()
     {

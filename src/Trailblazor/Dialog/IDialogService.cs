@@ -74,7 +74,7 @@ public interface IDialogService
     /// <paramref name="cancelText"/> say otherwise. With a <paramref name="telemetryName"/>, it counts as
     /// <see cref="DialogOptions.TelemetryName"/> describes, in place of the options' own. <paramref name="options"/>
     /// work as for any dialog, to size it, place it or keep Escape from canceling it. Unless they say otherwise, it's
-    /// small and a click outside it doesn't answer it.</summary>
+    /// small, has no close button in its header, and a click outside it doesn't answer it.</summary>
     /// <exception cref="ArgumentException"><paramref name="title"/> is blank.</exception>
     Task<bool> ConfirmAsync(string title, string message, string? confirmText = null, string? cancelText = null,
         Tone tone = Tone.Primary, string? telemetryName = null, DialogOptions? options = null);
@@ -106,7 +106,8 @@ public interface IDialogService
     /// ("OK") unless <paramref name="okText"/> says otherwise, and the tone's icon. Finishes when it closes. With a
     /// <paramref name="telemetryName"/>, it counts as <see cref="DialogOptions.TelemetryName"/> describes, in place of
     /// the options' own. <paramref name="options"/> work as for any dialog, to size it, place it or keep Escape from
-    /// closing it. Unless they say otherwise, it's small and a click outside it doesn't close it.</summary>
+    /// closing it. Unless they say otherwise, it's small, has no close button in its header, and a click outside it
+    /// doesn't close it.</summary>
     /// <exception cref="ArgumentException"><paramref name="title"/> is blank.</exception>
     Task AlertAsync(string title, string message, string? okText = null, Tone tone = Tone.Info,
         string? telemetryName = null, DialogOptions? options = null);

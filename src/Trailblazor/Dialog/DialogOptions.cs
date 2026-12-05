@@ -66,7 +66,7 @@ public sealed record DialogOptions
     public bool ShowHeader { get; init; } = true;
 
     /// <summary>Shows a close button in the header, which cancels the dialog. Left unset, it follows
-    /// <see cref="DialogSettings.CloseButton"/>.</summary>
+    /// <see cref="DialogSettings.CloseButton"/>, except on a message box, which has none.</summary>
     public bool? CloseButton { get; init; }
 
     /// <summary>Shows a button in the header that collapses the dialog to its header, in a tray along the bottom-end

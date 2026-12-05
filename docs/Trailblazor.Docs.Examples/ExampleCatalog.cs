@@ -17076,17 +17076,24 @@ public static class ExampleCatalog
                     + "that only informs, inherits `TbDialogContent` and closes with `Dialog.ConfirmAsync()` in place "
                     + "of `CloseAsync`. `ShowAsync` then returns whether it was confirmed. Escape, the backdrop and "
                     + "the close button call `OnDismissAsync`, which cancels by default. Override it to run a cancel "
-                    + "of your own, as this rename dialog does to ask before discarding a changed name.",
+                    + "of your own, as this rename dialog does to ask before discarding a changed name.\n\n"
+                    + "A `TbButton` whose `OnClick` awaits `ShowAsync`, or any other dialog, stays busy until the "
+                    + "dialog closes. `BusyWhileRunning=\"false\"` on the button turns that off; see "
+                    + "[busy while it runs](components/button#busy).",
                     typeof(DialogExample), typeof(RenameDialog)),
                 new("confirming", "Confirming and alerting", "`ConfirmAsync` asks a question with two buttons, and "
                     + "`AlertAsync` tells the user something with one. Focus starts on the first button, so a "
                     + "confirmation dialog starts on Cancel, and Enter doesn't confirm by accident. The alert's tone "
                     + "icon is decorative, so say what happened in the message. They open small, and a click outside "
                     + "doesn't answer them; `DialogOptions` can change that or anything else, such as "
-                    + "`options: new() { Size = DialogSize.Medium }`.", typeof(DialogConfirmExample)),
+                    + "`options: new() { Size = DialogSize.Medium }`. Following the alert dialog pattern, their "
+                    + "header has no close button: the buttons are the answers, and Escape cancels. So a Cancel button "
+                    + "labeled \"Close\" doesn't share its name with a header close button. `CloseButton = true` in "
+                    + "the options brings the close button back.", typeof(DialogConfirmExample)),
                 new("three-answers", "Three answers", "`AskAsync` asks a question with three answers, such as Save, "
                     + "Don't save and Cancel when closing with unsaved changes, and returns true, false, or null when "
-                    + "it's canceled. Like a confirmation, it opens small and a click outside doesn't answer it.",
+                    + "it's canceled. Like a confirmation, it opens small, has no close button, and a click outside "
+                    + "doesn't answer it.",
                     typeof(DialogAskExample)),
                 new("rich-messages", "Rich messages", "`ConfirmAsync` and `AlertAsync` also take the message as "
                     + "content, such as a record's name in bold or a list of what will be deleted. The message "
@@ -17453,7 +17460,8 @@ public static class ExampleCatalog
                     + "button in its header, however it's labeled, and `CancelAsync()` dismisses it as Escape does; "
                     + "when the dialog closes, each waits for a `TbDialog`'s or `TbDrawer`'s `OpenChanged`.",
                 "`CloseAsync()` dismisses the dialog with `DialogDismissReason.CloseButton` and `CancelAsync()` with "
-                    + "`Escape`. `CloseAsync()` throws for a dialog without the close button.",
+                    + "`Escape`. `CloseAsync()` throws for a dialog without the close button, such as a message "
+                    + "box; answer one with `ChooseAsync` or `CancelAsync()`.",
                 "`MinimizeAsync()`, `MaximizeAsync()` and `RestoreAsync()` use the dialog's window buttons and wait "
                     + "until `TbDialogHeader.WindowStateChanged` has run.",
                 "`WaitForClosedAsync()` waits until the app closes the dialog.",
@@ -19000,7 +19008,9 @@ public static class ExampleCatalog
                     + "filters them and keeps each match's parents. Only trails can be selected, so a click on a region "
                     + "opens or closes it. Double-clicking a trail or pressing Enter on it opens it. "
                     + "`ItemEndTemplate`, or a `TbTreeItem`'s `End`, holds what sits at the end of a row, such as a "
-                    + "count or a button. Clicks and keys there never select, open or activate the row.",
+                    + "count or a button. Clicks and keys there never select, open or activate the row. A toggle "
+                    + "there, such as a watch toggle, reads best with `PressedLook.Quiet`, whose pressed mark still "
+                    + "shows on a selected row; see the [icon button](components/icon-button#quiet) page.",
                     typeof(TreeViewExample)),
                 new("filter-descendants", "Keep what's inside a match", "`FilterKeepsDescendants` also shows every "
                     + "row inside a match, so a region that matches keeps all its trails, which show as it opens.",

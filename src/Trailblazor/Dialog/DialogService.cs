@@ -176,7 +176,7 @@ internal sealed class DialogService(IOptions<TrailblazorOptions> trailblazorOpti
             [nameof(ConfirmDialog.CancelText)] = cancelText ?? localizer[TbStrings.DialogCancel],
             [nameof(ConfirmDialog.Tone)] = tone,
         };
-        return Open<bool>(title, typeof(ConfirmDialog), parameters, AnswerOptions(options, telemetryName),
+        return Open<bool>(title, typeof(ConfirmDialog), parameters, MessageBoxOptions(options, telemetryName),
             isAlert: true);
     }
 
@@ -200,7 +200,7 @@ internal sealed class DialogService(IOptions<TrailblazorOptions> trailblazorOpti
             [nameof(ConfirmDialog.Tone)] = tone,
             [nameof(ConfirmDialog.ShowIcon)] = true,
         };
-        return Open<bool>(title, typeof(ConfirmDialog), parameters, AnswerOptions(options, telemetryName),
+        return Open<bool>(title, typeof(ConfirmDialog), parameters, MessageBoxOptions(options, telemetryName),
             isAlert: true);
     }
 
@@ -212,6 +212,10 @@ internal sealed class DialogService(IOptions<TrailblazorOptions> trailblazorOpti
             DismissOnBackdrop = options?.DismissOnBackdrop ?? false,
             TelemetryName = telemetryName ?? options?.TelemetryName,
         };
+
+    // An alert dialog's buttons are its answers, so a message box has no header close button unless the options ask.
+    private static DialogOptions MessageBoxOptions(DialogOptions? options, string? telemetryName) =>
+        AnswerOptions(options, telemetryName) with { CloseButton = options?.CloseButton ?? false };
 
     public async Task CloseAllAsync()
     {

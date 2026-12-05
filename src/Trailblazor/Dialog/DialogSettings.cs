@@ -29,7 +29,8 @@ public sealed class DialogSettings
     public string? Height { get; set; }
 
     /// <summary>Whether a dialog whose options don't say shows a close button in its header. Defaults to true.
-    /// </summary>
+    /// Message boxes (<c>ConfirmAsync</c>, <c>AskAsync</c> and <c>AlertAsync</c>) have none unless their options
+    /// ask for one.</summary>
     public bool CloseButton { get; set; } = true;
 
     /// <summary>Whether a dialog whose options don't say opens in the browser's top layer. Defaults to true; set it to
