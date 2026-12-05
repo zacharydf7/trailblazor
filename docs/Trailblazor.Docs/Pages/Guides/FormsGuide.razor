@@ -175,7 +175,9 @@
             name only the model's own properties, so a change to a nested object's property is checked on submit, and a
             nested rule's message shows in the summary rather than under the field. A call that throws goes to the
             renderer, and when the check of the whole model throws, that submit or <code>ValidateAsync()</code>
-            fails.
+            fails. A form with <code>ValidateRenderedFieldsOnly</code>, such as one step of a wizard, never checks the
+            whole model: it asks only about its rendered fields' own properties, as
+            <a href="components/form#steps-that-share-a-model">steps that share a model</a> shows.
             <a href="components/form#validator-for-the-model">A validator for the whole model</a> on the Form page
             shows this running.
         </TbText>

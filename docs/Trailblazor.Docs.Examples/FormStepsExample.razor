@@ -1,0 +1,62 @@
+@using System.ComponentModel.DataAnnotations
+
+@* One model for both steps: each step's submit checks only the fields it shows. *@
+<TbForm Model="_signUp" DataAnnotations ValidateRenderedFieldsOnly OnValidSubmit="Next"
+        aria-label="Two-step sign-up" Style="max-inline-size: 24rem">
+    <TbText TextStyle="TextStyle.Label">Step @_step of 2</TbText>
+    @if (_step == 1)
+    {
+        <TbTextField Label="Trail" @bind-Value="_signUp.Trail" AutoFocus="_moved" />
+        <TbDatePicker TDate="DateOnly" Label="Date" @bind-Value="_signUp.Date" />
+    }
+    else
+    {
+        <TbTextField Label="Your name" @bind-Value="_signUp.Name" AutoFocus="_moved" />
+        <TbTextField Label="Phone" Type="TextFieldType.Tel" @bind-Value="_signUp.Phone" />
+    }
+    <TbStack Row Gap="2">
+        @if (_step == 2)
+        {
+            <TbButton Variant="Variant.Outlined" OnClick="Back">Back</TbButton>
+        }
+        <TbButton Type="ButtonType.Submit">@(_step == 1 ? "Next" : "Sign up")</TbButton>
+    </TbStack>
+    <output>@_saved</output>
+</TbForm>
+
+@code {
+    private readonly SignUp _signUp = new();
+    private int _step = 1;
+    // Focus moves to a step's first field once the user has moved between steps, not as the page loads.
+    private bool _moved;
+    private string? _saved;
+
+    private void Next()
+    {
+        if (_step == 1)
+        {
+            (_step, _moved) = (2, true);
+            return;
+        }
+
+        _saved = $"Signed {_signUp.Name} up for {_signUp.Trail}.";
+    }
+
+    private void Back() => (_step, _moved) = (1, true);
+
+    private sealed class SignUp
+    {
+        [Required(ErrorMessage = "Enter a trail.")]
+        public string? Trail { get; set; }
+
+        [Required(ErrorMessage = "Choose a date.")]
+        public DateOnly? Date { get; set; }
+
+        [Required(ErrorMessage = "Enter your name.")]
+        public string? Name { get; set; }
+
+        [Required(ErrorMessage = "Enter a phone number.")]
+        [Phone(ErrorMessage = "Enter a phone number, such as 555-0100.")]
+        public string? Phone { get; set; }
+    }
+}

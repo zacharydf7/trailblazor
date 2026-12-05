@@ -167,6 +167,7 @@ site's Upgrading page is built from both.
 
 #### 2026-12-05
 
+- `TbForm.ValidateRenderedFieldsOnly` checks only the fields the form renders, with the data annotations and the `Validator`, so the steps of a wizard can share one model; `IsValid` and `Errors` then count only those fields' messages and any for the whole model (#979).
 - A field's error messages keep their line breaks, as its plain info text does: `.tb-field__error` has `white-space: pre-line` (#980).
 - `ConfirmAsync`, `AskAsync` and `AlertAsync` dialogs no longer have a close button in their header, as the alert dialog pattern has none: their buttons are the answers, and Escape still cancels. `CloseButton = true` in their options brings it back; `DialogSettings.CloseButton` no longer applies to them (#978).
 - `DialogReference.Busy`, `TbDialog.Busy` and `TbDrawer.Busy` keep a dialog open while it works, such as while it saves: the header's close button is turned off (`aria-disabled`, still a tab stop), and Escape, the backdrop and a drawer swipe leave the dialog open without asking `CanDismiss` or the content, and so does the system's close request where the browser lets the page refuse it. The dialog carries `data-busy`. Closing it from code still works. The testing helpers read it with `IsBusy` and `IsBusyAsync()`, and their `CloseAsync` and `CancelAsync` throw for a busy dialog (#976).

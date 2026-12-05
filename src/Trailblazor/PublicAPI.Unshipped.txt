@@ -289,3 +289,5 @@ Trailblazor.TbDialog.Busy.get -> bool
 Trailblazor.TbDialog.Busy.set -> void
 Trailblazor.TbDrawer.Busy.get -> bool
 Trailblazor.TbDrawer.Busy.set -> void
+Trailblazor.TbForm.ValidateRenderedFieldsOnly.get -> bool
+Trailblazor.TbForm.ValidateRenderedFieldsOnly.set -> void

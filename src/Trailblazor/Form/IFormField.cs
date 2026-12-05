@@ -1,8 +1,13 @@
+using Microsoft.AspNetCore.Components.Forms;
+
 namespace Trailblazor;
 
 // What a TbForm asks of the fields inside it, whatever their value type.
 internal interface IFormField
 {
+    // The property whose messages the field shows: the one it's bound to, its ReportsFor, or else its own Value.
+    FieldIdentifier? Field { get; }
+
     // Whether the field would fail validation now, without showing any message.
     bool HasProblems();
 

@@ -10104,6 +10104,17 @@ public static class ExampleCatalog
                     + "submit. It answers with messages by property name, and each field shows its own. The hut check "
                     + "takes time, as an async rule does, so you can see a newer value cancel the call still running "
                     + "and a submit wait for it.", typeof(FormValidatorExample)),
+                new("steps-that-share-a-model", "Steps that share a model", "`ValidateRenderedFieldsOnly` checks only "
+                    + "the fields the form renders, so one model can back several steps. Here the model requires all "
+                    + "four answers, yet Next moves on once the trail and date are in: the annotations check only each "
+                    + "rendered field's property, and any `Validator` is asked only about those that belong to the "
+                    + "model itself, never the whole model.\n\n"
+                    + "Only those fields' messages, and any for the whole model, count toward `IsValid` and "
+                    + "`Errors`, and a failed submit focuses only among those fields. Rules for the whole model, such "
+                    + "as `IValidatableObject`, and a `Validator`'s rules for nested objects don't run, so check them "
+                    + "when the last step submits. Focus moves to the new step's first field. For a wizard with a "
+                    + "step list, see the [booking wizard](recipes/wizard).",
+                    typeof(FormStepsExample)),
                 new("your-own-edit-context", "Your own edit context", "An `EditContext` of your own tells you what "
                     + "has changed, and can clear that after a save. `ResetValidationAsync` hides the messages again "
                     + "after an undo.", typeof(FormEditContextExample)),
@@ -10206,19 +10217,21 @@ public static class ExampleCatalog
                     + "`ValidateAsync` and a submit wait for every check."),
                 new("`@bind-IsValid` checks the fields' `Validation`, and with `DataAnnotations` the model's "
                     + "annotations, without showing any message. When the app calls `AddValidation` and marks the "
-                    + "model `[ValidatableType]`, it checks nested objects too, as a submit does."),
+                    + "model `[ValidatableType]`, it checks nested objects too, as a submit does. With "
+                    + "`ValidateRenderedFieldsOnly`, it checks only the rendered fields' properties."),
                 new("`@bind-IsValid` counts a `Validator`'s messages once they show. The form calls `Validator` only "
                     + "when a field changes, on a submit or on `ValidateAsync()`, so a property no field has changed "
                     + "counts as passing until a submit."),
                 new("`Validator` is called per property only for the model's own properties. A change to a nested "
                     + "object's property is checked with the whole model, on a submit or `ValidateAsync()`, and "
                     + "messages under a nested name such as `Camp.Site` show in `Errors` and a validation summary, not "
-                    + "under a field."),
+                    + "under a field. With `ValidateRenderedFieldsOnly` there is no check of the whole model, so a "
+                    + "nested object's property isn't sent to `Validator`."),
                 new("`IsValidating` and a field's `ShowValidationStatus` follow `ValidationAsync` checks only; a "
                     + "running `Validator` call doesn't count."),
                 new("A `Validator` call that throws goes to the renderer, where an error boundary catches it, as a "
                     + "field's `ValidationAsync` does. When the check of the whole model throws, that submit or "
-                    + "`ValidateAsync()` fails."),
+                    + "`ValidateAsync()` fails; with `ValidateRenderedFieldsOnly`, so does any call that throws."),
                 new("A field's `Error`, like a `Required` field left empty, keeps the form from submitting and "
                     + "`IsValid` false. `Invalid` marks a field without a message and doesn't stop a submit."),
                 new("A field bound to a `[Required]` text or nullable property is marked required. It shows one "

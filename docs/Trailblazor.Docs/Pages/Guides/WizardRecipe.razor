@@ -27,6 +27,12 @@
                 and moves focus to the first field to fix.
             </li>
             <li>
+                Each step here has fields with their own <code>Required</code>. When the steps share one model with
+                data annotations or a <code>Validator</code>, set <code>ValidateRenderedFieldsOnly</code> on each step's
+                form, so a step checks only its own fields and not the empty ones on later steps. See
+                <a href="components/form#steps-that-share-a-model">steps that share a model</a>.
+            </li>
+            <li>
                 The stepper is linear, so people go through the steps in order, and a step they left with Next can be
                 chosen again to change its answers. The Review step says so.
             </li>

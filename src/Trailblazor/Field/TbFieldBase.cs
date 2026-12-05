@@ -481,6 +481,8 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
 
     bool IFormField.HasParseError => HasParseError;
 
+    FieldIdentifier? IFormField.Field => _field;
+
     // Inside an EditForm the context holds every validator's messages for this field, including ours. While the field
     // shows its required message it shows only its own, so a model's [Required] or [EmailAddress] doesn't add another.
     private protected IReadOnlyList<string> Errors =>

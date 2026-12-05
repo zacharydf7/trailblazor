@@ -72,7 +72,8 @@
     // Validator's calls: the last whole-model call, and the latest call for each property changed since it began.
     private readonly Dictionary<string, (CancellationTokenSource Cancel, Task Answer)> _propertyCalls = [];
     private (CancellationTokenSource Cancel, Task Answer)? _modelCall;
-    // Whether Validator's last check of the whole model threw, which fails the validation that started it.
+    // Whether Validator's last check of the whole model threw, or with ValidateRenderedFieldsOnly a property's check,
+    // which fails the validation that started it.
     private bool _validatorFailed;
 
     /// <inheritdoc />
@@ -94,20 +95,35 @@
     /// <summary>Validates the model's data annotations, as a <c>DataAnnotationsValidator</c> would, and counts them in
     /// <see cref="IsValid"/> before any message shows. Use it instead of adding the validator inside the form. When
     /// the app calls <c>AddValidation</c> and marks the model <c>[ValidatableType]</c>, both also check its nested
-    /// objects.</summary>
+    /// objects, except with <see cref="ValidateRenderedFieldsOnly"/>, which checks only the rendered fields'
+    /// properties.</summary>
     [Parameter]
     public bool DataAnnotations { get; set; }
 
+    /// <summary>Checks only the fields the form renders, for a form that shows part of a model, such as one step of a
+    /// wizard whose steps share the model. A submit or <see cref="ValidateAsync"/> checks each rendered field's
+    /// property with the data annotations, and asks <see cref="Validator"/> about each one that belongs to the model
+    /// itself, never the whole model, so empty properties on other steps don't block <see cref="OnValidSubmit"/>.
+    /// Rules for the whole model, such as <c>IValidatableObject</c>, and a <see cref="Validator"/>'s rules for nested
+    /// objects don't run, so check those when the last step submits. Each check raises the edit context's
+    /// <c>OnFieldChanged</c> for the field's property and leaves whether it was modified as it was.
+    /// <see cref="IsValid"/> and <see cref="Errors"/> count only the rendered fields' messages and those for the whole
+    /// model.</summary>
+    [Parameter]
+    public bool ValidateRenderedFieldsOnly { get; set; }
+
     /// <summary>Checks the model with a validator of your own, such as a FluentValidation one. When a field bound to
     /// one of the model's own properties changes, it's called with the model, that property's name and a cancellation
-    /// token; on a submit or <see cref="ValidateAsync"/>, it's called with a null name to check the whole model. It
+    /// token; on a submit or <see cref="ValidateAsync"/>, it's called with a null name to check the whole model, or
+    /// with <see cref="ValidateRenderedFieldsOnly"/> with each rendered field's property name. It
     /// returns messages by property name, as FluentValidation's <c>ToDictionary()</c> does, and a field bound to a
     /// property shows that property's messages. A call for one property keeps only that property's messages; only the
     /// check of the whole model shows the rest, such as those under an empty name for the whole model, in
     /// <see cref="Errors"/>. A newer call for the same property, a check of the whole model, a reset or
     /// <see cref="ResetValidationAsync"/> cancels a call still running, and its answer is dropped.
     /// <see cref="ValidateAsync"/> and a submit wait for every call. A call that throws goes to the renderer, as a
-    /// field's <c>ValidationAsync</c> does, and a check of the whole model that throws makes that validation fail. It
+    /// field's <c>ValidationAsync</c> does, and a check of the whole model that throws makes that validation fail, as
+    /// does any call that throws with <see cref="ValidateRenderedFieldsOnly"/>. It
     /// needs a <see cref="Model"/> or an <see cref="EditContext"/>.</summary>
     [Parameter]
     public Func<object, string?, CancellationToken, Task<IDictionary<string, string[]>>>? Validator { get; set; }
@@ -411,7 +427,7 @@
     {
         // Code may have changed the model without any field reporting it.
         _modelPasses = null;
-        if (Validator is not null)
+        if (Validator is not null && !ValidateRenderedFieldsOnly)
         {
             CallValidator(null);
         }
@@ -419,7 +435,15 @@
         _edits++;
         try
         {
-            _editContext.Validate();
+            if (ValidateRenderedFieldsOnly)
+            {
+                ValidateRenderedFields();
+            }
+            else
+            {
+                _editContext.Validate();
+            }
+
             // Validate only asks the fields to check themselves, so they are told to show what they found.
             _editContext.NotifyValidationStateChanged();
         }
@@ -436,11 +460,40 @@
             await Task.WhenAll(running);
         }
 
-        var valid = !_validatorFailed && !_editContext.GetValidationMessages().Any()
-            && !_fields.Any(field => field.AwaitsCheck());
+        var valid = !_validatorFailed && !CountedMessages().Any() && !_fields.Any(field => field.AwaitsCheck());
         await ReportAsync();
         return valid;
     }
+
+    // Each field checks itself, and a change notice for its property has the model's validators check just that.
+    private void ValidateRenderedFields()
+    {
+        _validatorFailed = false;
+        foreach (var field in _fields.ToList())
+        {
+            field.ShowMessages();
+        }
+
+        foreach (var property in RenderedFields().Where(field => field.Model is not IFormField).ToList())
+        {
+            var modified = _editContext.IsModified(property);
+            _editContext.NotifyFieldChanged(property);
+            if (!modified)
+            {
+                _editContext.MarkAsUnmodified(property);
+            }
+        }
+    }
+
+    private IEnumerable<FieldIdentifier> RenderedFields() =>
+        _fields.Select(field => field.Field).OfType<FieldIdentifier>().Distinct();
+
+    // With ValidateRenderedFieldsOnly, a message for a property no rendered field shows doesn't count, but one for the
+    // whole model, such as a server's, does.
+    private IEnumerable<string> CountedMessages() => ValidateRenderedFieldsOnly
+        ? RenderedFields().Append(new FieldIdentifier(_editContext.Model, string.Empty)).Distinct()
+            .SelectMany(field => _editContext.GetValidationMessages(field))
+        : _editContext.GetValidationMessages();
 
     /// <summary>Whether any field's <c>ValidationAsync</c> check is running, such as to turn off the submit button
     /// meanwhile. It raises no event of its own; a field's <c>ValidationStatusChanged</c> is the one to watch.</summary>
@@ -724,9 +777,9 @@
         }
         catch (Exception exception)
         {
-            // As with a field's ValidationAsync, the failure goes to the renderer, and a failed whole-model check fails
-            // the validation that started it.
-            _validatorFailed |= property is null && !token.IsCancellationRequested;
+            // As with a field's ValidationAsync, the failure goes to the renderer, and a failed whole-model check, or
+            // with ValidateRenderedFieldsOnly any check, fails the validation that started it.
+            _validatorFailed |= (property is null || ValidateRenderedFieldsOnly) && !token.IsCancellationRequested;
             await DispatchExceptionAsync(exception);
             return;
         }
@@ -798,7 +851,7 @@
     private async Task ReportAsync()
     {
         _stale = false;
-        var valid = !_fields.Any(field => field.HasProblems()) && !_editContext.GetValidationMessages().Any()
+        var valid = !_fields.Any(field => field.HasProblems()) && !CountedMessages().Any()
             && (_modelPasses ??= await ModelPassesAsync());
         if (valid != IsValid)
         {
@@ -826,7 +879,7 @@
             }
         }
 
-        var errors = _editContext.GetValidationMessages().ToList();
+        var errors = CountedMessages().ToList();
         foreach (var hidden in _fields.SelectMany(field => field.HiddenMessages()).ToList())
         {
             errors.Remove(hidden);
@@ -867,6 +920,11 @@
             return true;
         }
 
+        if (ValidateRenderedFieldsOnly)
+        {
+            return RenderedFields().All(PropertyPasses);
+        }
+
         var model = _editContext.Model;
         var validation = new ValidationContext(model, Services, null);
         var options = Services.GetService<IOptions<ValidationOptions>>()?.Value;
@@ -880,6 +938,21 @@
         return context.ValidationErrors is not { Count: > 0 };
     }
 #pragma warning restore ASP0029
+
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "As ModelPassesAsync: the Forms guide tells a "
+        + "trimmed app to keep the model's properties.")]
+    [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "As above.")]
+    private bool PropertyPasses(FieldIdentifier field)
+    {
+        if (field.Model is IFormField || field.Model.GetType().GetProperty(field.FieldName) is not { } property)
+        {
+            return true;
+        }
+
+        var context = new ValidationContext(field.Model, Services, null) { MemberName = field.FieldName };
+        return System.ComponentModel.DataAnnotations.Validator.TryValidateProperty(property.GetValue(field.Model),
+            context, null);
+    }
 
     /// <inheritdoc />
     public void Dispose()
