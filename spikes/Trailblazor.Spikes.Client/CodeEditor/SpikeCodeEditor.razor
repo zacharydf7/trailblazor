@@ -1,0 +1,87 @@
+@implements IAsyncDisposable
+@inject JsModuleLoader Modules
+
+@* The script draws the mirror and the gutter, so Blazor renders them empty. *@
+<div class="ce" data-testid="code-editor" data-language="@Language" data-wrap="@(Wrap ? "on" : "off")"
+     data-font="@Font" @ref="_root">
+    <div class="ce-gutter-box" aria-hidden="true">
+        <div class="ce-gutter" data-part="gutter"></div>
+    </div>
+    <div class="ce-box">
+        <div class="ce-mirror" data-part="mirror" aria-hidden="true"></div>
+        <textarea data-part="input" class="ce-input" aria-label="Code" spellcheck="false" autocapitalize="off"
+                  autocomplete="off" wrap="@(Wrap ? "soft" : "off")" value="@InitialValue"></textarea>
+    </div>
+</div>
+
+@code {
+    private ElementReference _root;
+    private IJSObjectReference? _editor;
+    private DotNetObjectReference<SpikeCodeEditor>? _self;
+    private readonly System.Text.StringBuilder _parts = new();
+
+    [Parameter]
+    public string InitialValue { get; set; } = "";
+
+    [Parameter]
+    public string Language { get; set; } = "json";
+
+    [Parameter]
+    public bool Wrap { get; set; }
+
+    // "late" uses a web font the tests can hold back.
+    [Parameter]
+    public string? Font { get; set; }
+
+    // Raised with the whole value once its last part arrives.
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _self = DotNetObjectReference.Create(this);
+            var module = await Modules.ImportAsync("./code-editor.js");
+            _editor = await module.InvokeAsync<IJSObjectReference>("attachCodeEditor", _root, _self);
+        }
+    }
+
+    public async Task SetValueAsync(string value)
+    {
+        if (_editor is not null)
+        {
+            await _editor.InvokeVoidAsync("setValue", value);
+        }
+    }
+
+    [JSInvokable]
+    public async Task ReceivePart(string part, bool continues)
+    {
+        _parts.Append(part);
+        if (!continues)
+        {
+            var value = _parts.ToString();
+            _parts.Clear();
+            await ValueChanged.InvokeAsync(value);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (_editor is not null)
+            {
+                await _editor.InvokeVoidAsync("dispose");
+                await _editor.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+            // The circuit went first.
+        }
+
+        _self?.Dispose();
+    }
+}

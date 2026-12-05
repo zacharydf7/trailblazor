@@ -10,7 +10,8 @@ public abstract class SpikeTest(SpikeFixture fixture) : IAsyncDisposable
 
     // Options with JavaScript off open the page as the server rendered it, and don't wait for it to turn interactive.
     protected async Task<IPage> OpenAsync(string browser, string mode, string path, Uri? baseAddress = null,
-        Func<IPage, Task>? beforeNavigation = null, BrowserNewContextOptions? options = null)
+        Func<IPage, Task>? beforeNavigation = null, BrowserNewContextOptions? options = null,
+        WaitUntilState? waitUntil = null)
     {
         var context = await Fixture.NewContextAsync(browser, options);
         _contexts.Add(context);
@@ -31,7 +32,7 @@ public abstract class SpikeTest(SpikeFixture fixture) : IAsyncDisposable
 
         var separator = path.Contains('?') ? '&' : '?';
         var url = mode == "wasm" ? $"{path}{separator}mode=wasm" : path;
-        await page.GotoAsync(new Uri(baseAddress ?? Fixture.BaseAddress, url).ToString());
+        await page.GotoAsync(new Uri(baseAddress ?? Fixture.BaseAddress, url).ToString(), new() { WaitUntil = waitUntil });
         if (options?.JavaScriptEnabled != false)
         {
             var renderer = mode == "wasm" ? "WebAssembly" : "Server";

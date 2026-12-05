@@ -697,3 +697,127 @@
     inset-block-start: calc(100% * var(--lane) / var(--lanes));
     block-size: calc(100% / var(--lanes) - 2px);
 }
+
+/* A web font the alignment test delays, so it arrives after the first paint. It is proportional on purpose, so any
+   width mismatch between the textarea and the mirror shows. */
+@font-face {
+    font-family: SpikeLate;
+    src: url("fonts/late.woff2") format("woff2");
+    font-display: swap;
+}
+
+.ce[data-font="late"] {
+    --ce-font: SpikeLate, ui-monospace, monospace;
+}
+
+/* Spike F: the code editor. The textarea and the mirror share every style that decides where a glyph falls. */
+.ce {
+    --ce-font: ui-monospace, Consolas, "Courier New", monospace;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    width: 600px;
+    height: 300px;
+    border: 1px solid #767676;
+    font: 14px/20px var(--ce-font);
+    background: #fff;
+}
+
+.ce-gutter-box {
+    overflow: hidden;
+    min-width: 3em;
+    padding: 8px 6px;
+    color: #595959;
+    text-align: right;
+    user-select: none;
+}
+
+.ce-box {
+    position: relative;
+    overflow: hidden;
+}
+
+.ce-input,
+.ce-mirror {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 8px;
+    border: 0;
+    font: inherit;
+    letter-spacing: normal;
+    word-spacing: normal;
+    tab-size: 4;
+    white-space: pre;
+    overflow-wrap: normal;
+}
+
+.ce[data-wrap="on"] .ce-input,
+.ce[data-wrap="on"] .ce-mirror {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.ce-input {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    resize: none;
+    outline: none;
+    background: transparent;
+    color: transparent;
+    caret-color: #000;
+}
+
+.ce:focus-within {
+    outline: 2px solid #0b57d0;
+    outline-offset: 1px;
+}
+
+.ce-mirror {
+    position: absolute;
+    top: 0;
+    left: 0;
+    min-width: 100%;
+    pointer-events: none;
+    color: #1f1f1f;
+}
+
+.ce-keyword { color: #8b008b; }
+.ce-string { color: #a31515; }
+.ce-number { color: #096b2e; }
+.ce-comment { color: #5c6370; font-style: italic; }
+.ce-property { color: #0451a5; }
+.ce-operator { color: #4d4d4d; }
+
+/* Forced colors override the textarea's transparent text, so the mirror steps aside rather than doubling it. */
+@media (forced-colors: active) {
+    .ce-mirror {
+        display: none;
+    }
+
+    .ce-input {
+        color: CanvasText;
+    }
+}
+
+/* Alignment checks: the same text in one color, from the mirror or from the textarea. */
+.ce-check-mirror .ce-mirror,
+.ce-check-mirror .ce-mirror * {
+    color: #000 !important;
+    font-style: normal !important;
+}
+
+.ce-check-input .ce-mirror {
+    visibility: hidden;
+}
+
+.ce-check-input .ce-input {
+    color: #000;
+}
+
+.ce-check-mirror .ce-input,
+.ce-check-input .ce-input {
+    caret-color: transparent;
+}

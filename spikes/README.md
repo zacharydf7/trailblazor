@@ -13,6 +13,7 @@ spikes come before a large component and end in a recommendation.
 | [Rich text editor](rich-text-editor/README.md) | Can Trailblazor's own engine on `contenteditable` edit rich text as reliably as a mature editor engine? |
 | [Charts](charts/README.md) | Can a chart be complete as static markup, with no measuring and no script needed to show it? |
 | [Scheduler](scheduler/README.md) | Can events sit as buttons inside the cells where they start, and stay fast with hundreds of events in a week and thousands of resources in a month? |
+| [Code editor](code-editor/README.md) | Can a native `<textarea>` over a highlighted mirror carry a code editor in Chromium, Firefox and WebKit? |
 
 ## Where spikes run
 
