@@ -11432,12 +11432,14 @@
     }
 
     /* A toolbar over a scrolling grid. The rows are display: contents, so every cell sits in one CSS grid of a time
-       column and a column per day; the day headers stick to the top as the slots scroll under them. */
+       column and a column per day; the day headers stick to the top as the slots scroll under them. Its width decides
+       whether it offers the agenda. */
     .tb-scheduler {
         display: flex;
         flex-direction: column;
         gap: var(--tb-space-2);
         min-inline-size: 0;
+        container-type: inline-size;
     }
 
     .tb-scheduler__toolbar {
@@ -11782,6 +11784,100 @@
         pointer-events: none;
     }
 
+    /* The agenda lists each day under its date, with each event's time in a column before its text. */
+    .tb-scheduler__agenda-day {
+        padding: var(--tb-space-2) var(--tb-space-3);
+        border-block-end: 1px solid var(--tb-border-subtle);
+    }
+
+    .tb-scheduler__agenda-day:last-child {
+        border-block-end: 0;
+    }
+
+    .tb-scheduler__agenda-date {
+        margin: 0 0 var(--tb-space-1);
+        font-size: var(--tb-font-size-sm);
+        font-weight: 600;
+    }
+
+    .tb-scheduler__agenda-date[aria-current="date"] {
+        color: var(--tb-color-primary-text);
+    }
+
+    .tb-scheduler__agenda-list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--tb-space-1);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .tb-scheduler__event--agenda {
+        position: static;
+        flex-direction: row;
+        align-items: baseline;
+        gap: var(--tb-space-3);
+        inline-size: 100%;
+        block-size: auto;
+        padding-block: var(--tb-space-1);
+        font-size: var(--tb-font-size-sm);
+    }
+
+    .tb-scheduler__event--agenda .tb-scheduler__event-time {
+        flex: 0 0 11rem;
+        order: -1;
+    }
+
+    .tb-scheduler__event--agenda .tb-scheduler__event-text,
+    .tb-scheduler__event--agenda .tb-scheduler__event-time {
+        white-space: normal;
+    }
+
+    .tb-scheduler__empty {
+        margin: 0;
+        padding: var(--tb-space-4);
+        color: var(--tb-color-text-muted);
+        text-align: center;
+    }
+
+    /* The button that offers the agenda shows once the view's grid of days is wider than the scheduler and would
+       scroll sideways: the time column and 6rem a day, or 5rem a day in the month view, plus the scroll box's border
+       and, beside the scrolling times, a scrollbar. */
+    .tb-scheduler__show-agenda {
+        display: none;
+    }
+
+    @container (width < 48rem) {
+        .tb-scheduler--week .tb-scheduler__show-agenda {
+            display: inline-flex;
+        }
+    }
+
+    @container (width < 35.25rem) {
+        .tb-scheduler--month .tb-scheduler__show-agenda {
+            display: inline-flex;
+        }
+    }
+
+    @container (width < 36rem) {
+        .tb-scheduler--workweek .tb-scheduler__show-agenda {
+            display: inline-flex;
+        }
+    }
+
+    /* Under 30rem, an agenda event's time goes above its text. */
+    @container (max-width: 30rem) {
+        .tb-scheduler__event--agenda {
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .tb-scheduler__event--agenda .tb-scheduler__event-time {
+            flex-basis: auto;
+        }
+    }
+
     @media (forced-colors: active) {
         .tb-scheduler__event {
             border-color: CanvasText;
@@ -11805,6 +11901,30 @@
         .tb-scheduler__slot[aria-selected="true"] {
             outline: 2px solid Highlight;
             outline-offset: -2px;
+        }
+    }
+
+    /* Printed, the scheduler drops its scrolling, its toolbar except the title and the line for now, and a day or
+       week keeps only the working day, widened to the period's events. */
+    @media print {
+        .tb-scheduler__toolbar > :not(.tb-scheduler__title) {
+            display: none;
+        }
+
+        .tb-scheduler__scroll {
+            overflow: visible;
+            max-block-size: none;
+        }
+
+        .tb-scheduler__corner,
+        .tb-scheduler__day,
+        .tb-scheduler__time {
+            position: static;
+        }
+
+        .tb-scheduler__row--unprinted,
+        .tb-scheduler__now {
+            display: none;
         }
     }
 

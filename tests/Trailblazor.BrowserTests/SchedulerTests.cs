@@ -310,4 +310,82 @@ public class SchedulerTests(BrowserFixture fixture) : BrowserTest(fixture)
         var day = await Day(page, "2026-06-08").BoundingBoxAsync();
         Assert.InRange(bar!.Width, 5 * day!.Width - 12, 5 * day.Width);
     }
+
+    // The agenda example lists the seven days from Monday, June 15, 2026; June 17 has no events.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Agenda_ShouldListTheWeekByDayAndOpenAnEvent_WhenTabbedThroughAndClicked(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/scheduler/agenda");
+        await Expect(page.Locator("[data-part=grid][data-ready]")).ToHaveCountAsync(1);
+        var errors = new List<string>();
+        page.PageError += (_, error) => errors.Add(error);
+
+        var headings = page.GetByRole(AriaRole.Heading, new() { Level = 4 });
+        await Expect(headings).ToHaveCountAsync(6);
+        Assert.Equal(["2026-06-15", "2026-06-16", "2026-06-18", "2026-06-19", "2026-06-20", "2026-06-21"],
+            await headings.EvaluateAllAsync<string[]>("headings => headings.map(heading => heading.dataset.date)"));
+        await page.Locator("[data-part=event][data-text='Wildflower festival']").FocusAsync();
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(page.Locator("[data-part=event][data-text='School group: river walk']")).ToBeFocusedAsync();
+        // The agenda's events keep the browser's keys; the grid's arrows and Escape do nothing to them.
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(page.Locator("[data-part=event][data-text='School group: river walk']")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(page.Locator("output")).ToHaveTextAsync("Open: School group: river walk");
+        await page.Keyboard.PressAsync("Tab");
+        await page.Keyboard.PressAsync(" ");
+        await Expect(page.Locator("output")).ToHaveTextAsync("Open: Ranger meet-and-greet");
+
+        await page.Tb().Scheduler("Park events").OpenEventAsync("Bridge inspection");
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("Open: Bridge inspection");
+        Assert.Empty(errors);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Narrow_ShouldOfferTheAgendaAndMoveFocusIntoIt_WhenAViewIsTooNarrowForItsDays(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var scheduler = page.Locator(".tb-scheduler");
+        var offer = page.Locator("[data-part=show-agenda]");
+        await Expect(offer).ToBeHiddenAsync();
+
+        // 40rem fits five days of 6rem and a month's seven of 5rem beside the times, but not a week's seven.
+        await scheduler.EvaluateAsync("scheduler => scheduler.parentElement.style.inlineSize = '40rem'");
+        await Expect(offer).ToBeVisibleAsync();
+        await page.Locator("[data-part=views] [data-view=work-week]").ClickAsync();
+        await Expect(offer).ToBeHiddenAsync();
+        await page.Locator("[data-part=views] [data-view=month]").ClickAsync();
+        await Expect(offer).ToBeHiddenAsync();
+
+        await page.SetViewportSizeAsync(320, 800);
+        await scheduler.EvaluateAsync("scheduler => scheduler.parentElement.style.inlineSize = ''");
+        await Expect(offer).ToBeVisibleAsync();
+        await offer.FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(scheduler).ToHaveAttributeAsync("data-view", "agenda");
+        await Expect(page.Locator("[data-part=agenda]")).ToBeFocusedAsync();
+    }
+
+    // The basic example's Night sky talk runs from 20:00 to 21:30, slots 40 to 42, past the working day.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Print_ShouldDropTheScrollAndButtonsAndKeepTheWorkingDay_WhenPrinted(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+
+        await page.EmulateMediaAsync(new() { Media = Media.Print });
+
+        await Expect(page.Locator("[data-part=today]")).ToBeHiddenAsync();
+        await Expect(page.Locator("[data-part=views]")).ToBeHiddenAsync();
+        await Expect(page.Locator("[data-part=title]")).ToBeVisibleAsync();
+        Assert.Equal(["visible", "none"], await page.Locator("[data-part=scroll]").EvaluateAsync<string[]>(
+            "scroll => [getComputedStyle(scroll).overflowY, getComputedStyle(scroll).maxBlockSize]"));
+        await Expect(Cell(page, "2026-06-16", 15)).ToBeHiddenAsync();
+        await Expect(Cell(page, "2026-06-16", 16)).ToBeVisibleAsync();
+        await Expect(Cell(page, "2026-06-16", 42)).ToBeVisibleAsync();
+        await Expect(Cell(page, "2026-06-16", 43)).ToBeHiddenAsync();
+        await Expect(page.Locator("[data-part=event][data-text='Night sky talk']")).ToBeVisibleAsync();
+    }
 }

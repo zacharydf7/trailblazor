@@ -263,8 +263,9 @@ export function attachScheduler(grid, events) {
             return;
         }
 
+        // The agenda's events sit in no cell and keep the browser's own keys.
         const button = buttonOf(event.target);
-        if (button && grid.contains(button)) {
+        if (button && grid.contains(button) && cellOf(button)) {
             onEventKey(event, button);
             return;
         }

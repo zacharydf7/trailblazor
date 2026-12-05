@@ -2738,6 +2738,15 @@
   <data name="Scheduler.Month" xml:space="preserve">
     <value>Miesiąc</value>
   </data>
+  <data name="Scheduler.Agenda" xml:space="preserve">
+    <value>Harmonogram</value>
+  </data>
+  <data name="Scheduler.ShowAgenda" xml:space="preserve">
+    <value>Pokaż jako listę</value>
+  </data>
+  <data name="Scheduler.NoEvents" xml:space="preserve">
+    <value>Brak wydarzeń</value>
+  </data>
   <data name="Scheduler.Views" xml:space="preserve">
     <value>Widok</value>
   </data>

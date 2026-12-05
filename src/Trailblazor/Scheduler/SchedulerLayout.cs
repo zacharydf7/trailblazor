@@ -58,18 +58,7 @@ internal static class SchedulerLayout
         TimeZoneInfo zone, int rows, Func<TEvent, DateTimeOffset> start, Func<TEvent, DateTimeOffset> end,
         Func<TEvent, bool>? allDay)
     {
-        var spans = new List<(TEvent Item, int First, int Last)>();
-        foreach (var item in items.OrderBy(item => allDay?.Invoke(item) == true ? 0 : 1).ThenBy(start))
-        {
-            var (from, to) = allDay?.Invoke(item) == true ? (start(item).DateTime, end(item).DateTime)
-                : (TimeZoneInfo.ConvertTime(start(item), zone).DateTime,
-                    TimeZoneInfo.ConvertTime(end(item), zone).DateTime);
-            if (Covered(from, to, days) is { } covered)
-            {
-                spans.Add((item, covered.First, covered.Last));
-            }
-        }
-
+        var spans = Spans(items, days, zone, start, end, allDay);
         var bars = new List<MonthEvent<TEvent>>();
         var listed = days.Select(_ => new List<(int Order, MonthEntry<TEvent> Entry)>()).ToList();
         for (var weekStart = 0; weekStart < days.Count; weekStart += 7)
@@ -100,6 +89,39 @@ internal static class SchedulerLayout
 
         return new(bars, [.. listed.Select(day => (IReadOnlyList<MonthEntry<TEvent>>)
             [.. day.OrderBy(each => each.Order).Select(each => each.Entry)])]);
+    }
+
+    // Each shown day's events for the agenda, all-day events first, then by start. An event over several days is
+    // listed on each, and a repeat after its first shown day says so.
+    public static IReadOnlyList<IReadOnlyList<AgendaEntry<TEvent>>> PlaceAgenda<TEvent>(IEnumerable<TEvent> items,
+        IReadOnlyList<DateOnly> days, TimeZoneInfo zone, Func<TEvent, DateTimeOffset> start,
+        Func<TEvent, DateTimeOffset> end, Func<TEvent, bool>? allDay)
+    {
+        var spans = Spans(items, days, zone, start, end, allDay);
+        return [.. Enumerable.Range(0, days.Count).Select(day => (IReadOnlyList<AgendaEntry<TEvent>>)
+            [.. spans.Where(span => span.First <= day && span.Last >= day)
+                .Select(span => new AgendaEntry<TEvent>(span.Item, day > span.First))])];
+    }
+
+    // The shown days each event covers, all-day events first, then by start. All-day events are dates as written;
+    // the others are wall times in the zone.
+    private static List<(TEvent Item, int First, int Last)> Spans<TEvent>(IEnumerable<TEvent> items,
+        IReadOnlyList<DateOnly> days, TimeZoneInfo zone, Func<TEvent, DateTimeOffset> start,
+        Func<TEvent, DateTimeOffset> end, Func<TEvent, bool>? allDay)
+    {
+        var spans = new List<(TEvent Item, int First, int Last)>();
+        foreach (var item in items.OrderBy(item => allDay?.Invoke(item) == true ? 0 : 1).ThenBy(start))
+        {
+            var (from, to) = allDay?.Invoke(item) == true ? (start(item).DateTime, end(item).DateTime)
+                : (TimeZoneInfo.ConvertTime(start(item), zone).DateTime,
+                    TimeZoneInfo.ConvertTime(end(item), zone).DateTime);
+            if (Covered(from, to, days) is { } covered)
+            {
+                spans.Add((item, covered.First, covered.Last));
+            }
+        }
+
+        return spans;
     }
 
     // The first and last shown day of an event from its start and end as dates and times. An end at midnight after
@@ -151,3 +173,6 @@ internal sealed record MonthEvent<TEvent>(TEvent Item, int First, int Days, int 
 // An event on one day of a month. Hidden says its bar is past the rows a day shows; Starts marks the one entry that
 // stands for a hidden event, on the first day of its bar.
 internal sealed record MonthEntry<TEvent>(TEvent Item, bool Hidden, bool Starts);
+
+// An event on one day of the agenda. Repeat says the agenda listed it on an earlier day.
+internal sealed record AgendaEntry<TEvent>(TEvent Item, bool Repeat);

@@ -2056,6 +2056,16 @@ public static class TbStrings
     /// <summary>"Month": the scheduler's month view button.</summary>
     public const string SchedulerMonth = "Scheduler.Month";
 
+    /// <summary>"Agenda": the scheduler's agenda view button.</summary>
+    public const string SchedulerAgenda = "Scheduler.Agenda";
+
+    /// <summary>"Show as a list": the button a narrow scheduler week, work week or month shows to switch to the
+    /// agenda.</summary>
+    public const string SchedulerShowAgenda = "Scheduler.ShowAgenda";
+
+    /// <summary>"No events": what the scheduler's agenda says when the period has no events.</summary>
+    public const string SchedulerNoEvents = "Scheduler.NoEvents";
+
     /// <summary>"View": names the scheduler's group of view buttons.</summary>
     public const string SchedulerViews = "Scheduler.Views";
 
@@ -3489,6 +3499,9 @@ public static class TbStrings
         [SchedulerWeek] = "Week",
         [SchedulerWorkWeek] = "Work week",
         [SchedulerMonth] = "Month",
+        [SchedulerAgenda] = "Agenda",
+        [SchedulerShowAgenda] = "Show as a list",
+        [SchedulerNoEvents] = "No events",
         [SchedulerViews] = "View",
         [SchedulerAllDay] = "All day",
         [SchedulerAllDayItem] = "{0}, all day",

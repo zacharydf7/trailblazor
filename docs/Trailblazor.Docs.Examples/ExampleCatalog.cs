@@ -9563,8 +9563,8 @@ public static class ExampleCatalog
             ],
         },
         new("scheduler", "Scheduler", ExampleCategory.Content,
-            "Shows bookings, shifts or other events at their times over a day, a week, a work week or a month, in "
-                + "the user's time zone, and lets people pick a time for a new one.")
+            "Shows bookings, shifts or other events at their times over a day, a week, a work week or a month, or "
+                + "as an agenda, in the user's time zone, and lets people pick a time for a new one.")
         {
             FullWidth = true,
             WhenToUse =
@@ -9576,7 +9576,7 @@ public static class ExampleCatalog
             [
                 "To pick a date or a range of dates, use a [calendar](components/calendar) or a "
                     + "[date range picker](components/date-range-picker).",
-                "To list events in order without a grid of times, use a [timeline](components/timeline).",
+                "To show a history of events with no days to move between, use a [timeline](components/timeline).",
                 "To pick one date and time in a form, use a [date-time picker](components/date-time-picker).",
             ],
             Related = ["calendar", "date-time-picker", "timeline", "dialog"],
@@ -9598,9 +9598,10 @@ public static class ExampleCatalog
                     + "- A line marks the time now on today's column, and the grid opens scrolled to the working "
                     + "day.", typeof(SchedulerExample)),
                 new("views", "Views and dates", "`View` is `Day`, `Week` (the default), `WorkWeek` (Monday to "
-                    + "Friday) or `Month`. `Views` sets which the toolbar offers, all four unless set, here the day "
-                    + "and the week; with one, the toolbar shows no view buttons. `@bind-View` and `@bind-Date` keep "
-                    + "the view and the date shown, so an app can keep them in the address or the user's settings. "
+                    + "Friday), `Month` or `Agenda`. `Views` sets which the toolbar offers, all five unless set, here "
+                    + "the day and the week; with one, the toolbar shows no view buttons. `@bind-View` and "
+                    + "`@bind-Date` keep the view and the date shown, so an app can keep them in the address or the "
+                    + "user's settings. "
                     + "`FirstDayOfWeek` sets the week's first day, here Monday, in place of the culture's.",
                     typeof(SchedulerViewsExample)),
                 new("month", "Month", "The month view shows the weeks that hold the month, from the first day of "
@@ -9615,6 +9616,23 @@ public static class ExampleCatalog
                     + "events.\n"
                     + "- Selecting a day, by a click or the keys, raises `OnSlotSelect` with the whole day as an "
                     + "all-day slot.", typeof(SchedulerMonthExample)),
+                new("agenda", "Agenda", "The agenda view lists the seven days from `Date`. Each day with events has "
+                    + "a heading with its date, then its events in a list: all-day events first, then the others by "
+                    + "their start, each with its times before its text. Days without events, such as June 17, are "
+                    + "left out, and a week with none says \"No events\", as Next shows here.\n\n"
+                    + "- It's the easiest view to read with a screen reader: each day is a heading to jump between, "
+                    + "and each event a button in a list. Google Calendar recommends its schedule view to screen "
+                    + "reader users for the same reason. Keep it among `Views`, as the default does, and point screen "
+                    + "reader users to it.\n"
+                    + "- `AgendaHeadingLevel`, 3 unless set, here 4, fits the day headings into the page's outline, "
+                    + "under the `h3` above the scheduler.\n"
+                    + "- An event over several days, such as Campground closed, is listed on each of them.\n"
+                    + "- An event's whole text shows, on more lines if it needs them, where the grid's boxes cut a "
+                    + "long title off.\n"
+                    + "- When `Views` includes the agenda and a week, work week or month is too narrow to show its "
+                    + "days without scrolling sideways, as on a phone or at 400% zoom, its toolbar offers a "
+                    + "\"Show as a list\" button that switches to the agenda and moves focus into it.",
+                    typeof(SchedulerAgendaExample)),
                 new("time-zones", "Time zones", "Each event is stored as a moment, here in UTC, and the scheduler "
                     + "shows it at that moment's time in its `TimeZone`. Without one, it uses the first of these "
                     + "that is set:\n\n"
@@ -9632,7 +9650,8 @@ public static class ExampleCatalog
                     + "when the user moves on before it returns. It runs again for each new period or view, and "
                     + "`RefreshAsync` runs it again after the events change, as Load again does here. While it "
                     + "loads, the grid has `aria-busy`. In the month view, the request runs from the first to the "
-                    + "last day of the weeks shown, the shaded days included.", typeof(SchedulerProviderExample)),
+                    + "last day of the weeks shown, the shaded days included. In the agenda view, it covers the "
+                    + "seven days listed.", typeof(SchedulerProviderExample)),
                 new("adding", "Adding and changing events", "The scheduler shows events and doesn't edit them, so "
                     + "an app opens its own form: here selecting a time asks who books the shelter, and opening a "
                     + "booking offers to cancel it. The new booking takes the `SchedulerSlot`'s `Start`, `End` and "
@@ -9652,6 +9671,11 @@ public static class ExampleCatalog
             ],
             Api = [typeof(TbScheduler<>), typeof(SchedulerView), typeof(SchedulerSlot), typeof(SchedulerRequest),
                 typeof(SchedulerLabels)],
+            Anatomy = """
+                <TbScheduler AriaLabel="…" Items="…" ItemStart="…" ItemEnd="…" ItemText="…" @bind-View="…">
+                    <ItemTemplate>…</ItemTemplate>
+                </TbScheduler>
+                """,
             Keyboard =
             [
                 new(["Up", "Down"], "Moves to the slot above or below. Up from the first slot reaches the day's "
@@ -9696,6 +9720,9 @@ public static class ExampleCatalog
                 new(["Up", "Down"], "Moves to the event before or after in the list.")
                     { When = "In the \"+N more\" list" },
                 new(["Escape"], "Closes the list and goes back to \"+N more\".") { When = "In the \"+N more\" list" },
+                new(["Tab", "Shift+Tab"], "Moves to the next or previous event, each a button in its day's list.")
+                    { When = "In the agenda view" },
+                new(["Enter", "Space"], "Opens the event, raising `OnItemClick`.") { When = "In the agenda view" },
             ],
             Labeling =
             [
@@ -9716,6 +9743,9 @@ public static class ExampleCatalog
                     + "by the weekdays' full names. Each day is a `gridcell` named by its date and how many events "
                     + "it has, such as \"Tuesday, June 16, 2026, 5 events\", then its events and its \"+3 more\" "
                     + "button, whose popover is named by the date. Today's cell has `aria-current=\"date\"`.",
+                "In the agenda view, the list of days is a `group` named by the dates it covers. Each day with "
+                    + "events gets a heading, `h3` unless `AgendaHeadingLevel` says otherwise, holding its full date, "
+                    + "with `aria-current=\"date\"` on today's, followed by a list of its events.",
                 "Each event is a `button` named by its `ItemText` and times, such as \"Bridge inspection, 1:00 PM to "
                     + "4:00 PM\", with the dates too when it runs past midnight, or by its text and \"all day\". With "
                     + "`ItemTemplate`, it's named by what the template shows, followed by hidden text with its times, "
@@ -9735,6 +9765,10 @@ public static class ExampleCatalog
                 "The grid is one tab stop: the first slot of the working day on the date shown, or in the month "
                     + "view the date itself, then the last cell that had focus. The arrow keys reach every slot and "
                     + "event, and in the month view Enter on a day reaches its \"+N more\" list too.",
+                "The agenda view suits screen readers best, with a heading for each day with events and a list of "
+                    + "its events. When `Views` includes it, a week, work week or month too narrow for its days "
+                    + "offers it, so a user at 320 pixels or 400% zoom can switch to a view that doesn't scroll "
+                    + "sideways (WCAG 1.4.10).",
                 "A click selects one slot, so a drag is never needed: Shift with Up or Down widens a selection from "
                     + "the keyboard, and the app's form can change the times (WCAG 2.5.7).",
                 "An event is a button inside the cell where it starts, so a screen reader hears it with that cell, "
@@ -9751,10 +9785,13 @@ public static class ExampleCatalog
                     + "event's button; with `ItemTemplate`, the template's content names it instead, so make the "
                     + "template show what identifies the event.",
                 "Give it the user's `TimeZone`, or cascade one, since the server's zone is rarely the user's.",
+                "Keep the agenda among `Views` for screen reader users and narrow screens, and set "
+                    + "`AgendaHeadingLevel` so the day headings fit the page's outline.",
                 "Open your own form, such as a [dialog](components/dialog), from `OnSlotSelect` and `OnItemClick`, "
                     + "and keep links, buttons and fields out of `ItemTemplate`, since each event is a button.",
                 "Show an event's whole text in what `OnItemClick` opens, since the grid can cut off a title too long "
-                    + "for the event's box, and wider text spacing makes that more likely.",
+                    + "for the event's box, and wider text spacing makes that more likely. The agenda view shows "
+                    + "whole titles.",
             ],
             Notes =
             [
@@ -9768,7 +9805,12 @@ public static class ExampleCatalog
                     + "start."),
                 new("`SlotDuration` that doesn't divide a day, or is under 5 minutes, throws an `ArgumentException`, "
                     + "and so do a `WorkDayEnd` that doesn't come after `WorkDayStart` and a `MonthEventRows` under "
-                    + "1.") { Pitfall = true },
+                    + "1. An `AgendaHeadingLevel` outside 1 to 6 throws an `ArgumentOutOfRangeException`.")
+                    { Pitfall = true },
+                new("Printed, the scheduler drops its scroll box, its toolbar except the title, and the line for "
+                    + "now. A day or week prints the working day, widened to take in the period's events; a month "
+                    + "prints its weeks, with up to `MonthEventRows` events a day and the \"+N more\" count; and the "
+                    + "agenda prints its whole list. To print every event with its whole title, print the agenda."),
                 new("An event shorter than a slot puts its time beside its text, on one line, and text too long for "
                     + "its box is cut off with an ellipsis, though its name still holds all of it. Events that "
                     + "overlap share the day's width, so many at once get narrow lanes."),
@@ -9777,6 +9819,9 @@ public static class ExampleCatalog
                     + "for its canceled token, fails the render as any exception would, so catch failures in it and "
                     + "show the app's own message.") { Pitfall = true },
                 new("On a touch screen a drag scrolls the grid, and a tap selects one slot."),
+                new("The scheduler sizes itself to the width its container gives it, since it measures that width "
+                    + "to decide when to offer the agenda. In a container that shrinks to fit its content, such as an "
+                    + "inline block or a flex item without a width, give the scheduler a width.") { Pitfall = true },
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
@@ -9797,12 +9842,15 @@ public static class ExampleCatalog
                 new("next", "The button that shows the period after."),
                 new("title", "In the toolbar, the month, or months, of the period shown, or in the day view its "
                     + "date."),
-                new("views", "The group of view buttons, each with `data-view` of `day`, `week`, `work-week` or "
-                    + "`month`."),
+                new("views", "The group of view buttons, each with `data-view` of `day`, `week`, `work-week`, "
+                    + "`month` or `agenda`."),
+                new("show-agenda", "The \"Show as a list\" button a week, work week or month shows when it's too "
+                    + "narrow for its days and `Views` includes the agenda; it switches to the agenda."),
                 new("scroll", "The box the grid scrolls in, as high as `--tb-scheduler-height`; in the month view "
                     + "as tall as its weeks."),
                 new("grid", "The grid of times, or in the month view of days, with `data-month`, and with "
-                    + "`data-ready` once its script has attached."),
+                    + "`data-ready` once its script has attached. In the agenda view, it has no role and holds the "
+                    + "`agenda`."),
                 new("zone", "The corner header that names the time zone."),
                 new("all-day", "A day's cell in the row of all-day events, with `data-date`."),
                 new("slot", "One slot of one day, with `data-date` and `data-slot`, its row from 0."),
@@ -9813,6 +9861,10 @@ public static class ExampleCatalog
                     + "without it."),
                 new("event", "An event's button, with `data-text` for its `ItemText`."),
                 new("now", "The line for the time now, in today's slot that holds it."),
+                new("agenda", "In the agenda view, the list of days, with `data-dates` for all seven. Its events "
+                    + "are `event` buttons, marked `data-copy` on the days after an event's first shown day."),
+                new("heading", "A day's heading in the agenda, with `data-date`."),
+                new("empty", "The text the agenda shows when its week has no events."),
             ],
             Telemetry =
             [
@@ -9833,6 +9885,8 @@ public static class ExampleCatalog
                     + "behind \"+N more\", once each.",
                 "`GoToAsync(date)` presses Previous or Next until the date shows, and `ShowViewAsync(view)` presses a "
                     + "view's button.",
+                "In the agenda view, `Days` holds all seven days, those without events too, `Events` lists each "
+                    + "event once, and `SelectAsync` and `SelectAllDayAsync` throw, since the agenda selects nothing.",
                 "In the month view, `GoToAsync(date)` shows the month that holds the date even when it's one of "
                     + "the shaded days at the edge of the month shown, and `SelectAsync` throws, since a month selects "
                     + "whole days through `SelectAllDayAsync`.",

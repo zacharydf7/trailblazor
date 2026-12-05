@@ -2534,6 +2534,15 @@
   <data name="Scheduler.Month" xml:space="preserve">
     <value>月</value>
   </data>
+  <data name="Scheduler.Agenda" xml:space="preserve">
+    <value>予定リスト</value>
+  </data>
+  <data name="Scheduler.ShowAgenda" xml:space="preserve">
+    <value>リストで表示</value>
+  </data>
+  <data name="Scheduler.NoEvents" xml:space="preserve">
+    <value>予定はありません</value>
+  </data>
   <data name="Scheduler.Views" xml:space="preserve">
     <value>表示</value>
   </data>

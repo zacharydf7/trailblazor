@@ -2540,6 +2540,15 @@
   <data name="Scheduler.Month" xml:space="preserve">
     <value>Maand</value>
   </data>
+  <data name="Scheduler.Agenda" xml:space="preserve">
+    <value>Planning</value>
+  </data>
+  <data name="Scheduler.ShowAgenda" xml:space="preserve">
+    <value>Als lijst tonen</value>
+  </data>
+  <data name="Scheduler.NoEvents" xml:space="preserve">
+    <value>Geen afspraken</value>
+  </data>
   <data name="Scheduler.Views" xml:space="preserve">
     <value>Weergave</value>
   </data>

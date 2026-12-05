@@ -11,23 +11,32 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
 
     private ILocator Grid => Element.Locator("[role=grid]");
 
+    // The grid, or in the agenda view the element around its list of days, which carries the ready mark.
+    private ILocator Body => Element.Locator("[data-part=grid]");
+
     /// <summary>The view shown.</summary>
     public async Task<SchedulerView> ViewAsync() => SchedulerMarks.Parse(await Element.GetAttributeAsync("data-view"));
 
-    /// <summary>The dates shown, in order.</summary>
-    public async Task<IReadOnlyList<DateOnly>> DaysAsync() =>
-        [.. (await Element.Locator(SchedulerMarks.Days).EvaluateAllAsync<string[]>(
+    /// <summary>The dates shown, in order. In the agenda view, all seven days of its period, those without events
+    /// included.</summary>
+    public async Task<IReadOnlyList<DateOnly>> DaysAsync() => await ViewAsync() == SchedulerView.Agenda
+        ? await AgendaDaysAsync()
+        : [.. (await Element.Locator(SchedulerMarks.Days).EvaluateAllAsync<string[]>(
             "days => days.map(day => day.dataset.date)")).Select(SchedulerMarks.Date)];
 
     /// <summary>The text of each event shown, once each, in the order they show: all-day events, then the others by
-    /// the time and day they start. In the month view, each day's events in turn, those behind "+N more" included.
-    /// </summary>
+    /// the time and day they start. In the month and agenda views, each day's events in turn, those behind "+N more"
+    /// included.</summary>
     public async Task<IReadOnlyList<string>> EventsAsync() => await Element.Locator(SchedulerMarks.Starts)
         .EvaluateAllAsync<string[]>("events => events.map(item => item.dataset.text ?? '')");
 
-    private async Task<IReadOnlyList<DateOnly>> PeriodAsync() =>
-        [.. (await Element.Locator(SchedulerMarks.Period).EvaluateAllAsync<string[]>(
+    private async Task<IReadOnlyList<DateOnly>> PeriodAsync() => await ViewAsync() == SchedulerView.Agenda
+        ? await AgendaDaysAsync()
+        : [.. (await Element.Locator(SchedulerMarks.Period).EvaluateAllAsync<string[]>(
             "days => days.map(day => day.dataset.date)")).Select(SchedulerMarks.Date)];
+
+    private async Task<IReadOnlyList<DateOnly>> AgendaDaysAsync() =>
+        SchedulerMarks.Dates(await Element.Locator(SchedulerMarks.Agenda).GetAttributeAsync("data-dates"));
 
     /// <summary>Shows the period that holds <paramref name="date"/>, pressing Previous or Next as a user would until
     /// it shows, and waits for the app's <c>DateChanged</c> and data to load. A date already in the period changes
@@ -108,13 +117,15 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
     /// zone on one day, after going to that day: it focuses the first slot, widens the selection with Shift+Down Arrow
     /// and presses Space, as a keyboard user would, then waits for the app's <c>OnSlotSelect</c>.
     /// <paramref name="end"/> may be the next midnight. Both must fall on slot boundaries. The month view has no times
-    /// and throws.</summary>
+    /// and throws, as does the agenda view.</summary>
     public async Task SelectAsync(DateTime start, DateTime end)
     {
         await ReadyAsync();
-        if (await ViewAsync() == SchedulerView.Month)
+        var view = await ViewAsync();
+        if (view is SchedulerView.Month or SchedulerView.Agenda)
         {
-            throw new InvalidOperationException(SchedulerMarks.NoTimesInMonth);
+            throw new InvalidOperationException(view == SchedulerView.Month ? SchedulerMarks.NoTimesInMonth
+                : SchedulerMarks.NothingInAgenda);
         }
 
         var slots = int.Parse((await Grid.GetAttributeAsync("data-slots"))!, CultureInfo.InvariantCulture);
@@ -126,9 +137,15 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
 
     /// <summary>Selects the whole of <paramref name="date"/>, after going to that day: it focuses the day's all-day
     /// cell, or its day in the month view, and presses Space, as a keyboard user would, then waits for the app's
-    /// <c>OnSlotSelect</c>.</summary>
+    /// <c>OnSlotSelect</c>. The agenda view throws.</summary>
     public async Task SelectAllDayAsync(DateOnly date)
     {
+        await ReadyAsync();
+        if (await ViewAsync() == SchedulerView.Agenda)
+        {
+            throw new InvalidOperationException(SchedulerMarks.NothingInAgenda);
+        }
+
         await GoToAsync(date);
         await PressAsync(date, -1, 0);
     }
@@ -158,6 +175,6 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
                 + "the page interactively to use it.");
         }
 
-        await Assertions.Expect(Grid).ToHaveAttributeAsync("data-ready", "");
+        await Assertions.Expect(Body).ToHaveAttributeAsync("data-ready", "");
     }
 }

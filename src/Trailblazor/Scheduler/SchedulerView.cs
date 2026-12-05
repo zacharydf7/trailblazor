@@ -15,4 +15,8 @@ public enum SchedulerView
     /// <summary>The month that holds the date, as weeks of days from the culture's first day of the week, with each
     /// day's events stacked in its cell.</summary>
     Month,
+
+    /// <summary>Seven days from the date as a list: a heading for each day that has events, followed by its events
+    /// in order. It suits screen readers and narrow screens, and prints well.</summary>
+    Agenda,
 }

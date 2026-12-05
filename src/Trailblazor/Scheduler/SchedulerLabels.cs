@@ -43,6 +43,17 @@ public sealed record SchedulerLabels
     /// <summary>The month view's button, for <see cref="TbStrings.SchedulerMonth"/>.</summary>
     public string? Month { get; init; }
 
+    /// <summary>The agenda view's button, for <see cref="TbStrings.SchedulerAgenda"/>.</summary>
+    public string? Agenda { get; init; }
+
+    /// <summary>The button a narrow week, work week or month shows to switch to the agenda, for
+    /// <see cref="TbStrings.SchedulerShowAgenda"/>.</summary>
+    public string? ShowAgenda { get; init; }
+
+    /// <summary>What the agenda says when the period has no events, for <see cref="TbStrings.SchedulerNoEvents"/>.
+    /// </summary>
+    public string? NoEvents { get; init; }
+
     /// <summary>Names the group of view buttons, for <see cref="TbStrings.SchedulerViews"/>.</summary>
     public string? Views { get; init; }
 

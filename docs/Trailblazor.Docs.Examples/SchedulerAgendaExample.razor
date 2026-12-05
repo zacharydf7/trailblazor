@@ -1,0 +1,32 @@
+<TbStack Gap="3">
+    <TbText As="TextElement.H3" TextStyle="TextStyle.Title">Park events</TbText>
+    <TbScheduler TEvent="Booking" AriaLabel="Park events" Items="Bookings" View="SchedulerView.Agenda" Date="Week"
+                 AgendaHeadingLevel="4" TimeZone="ParkTime" ItemStart="booking => booking.Start"
+                 ItemEnd="booking => booking.End" ItemText="booking => booking.Title"
+                 ItemAllDay="booking => booking.AllDay" OnItemClick="booking => _opened = booking" />
+    <output>@(_opened is { } booking ? $"Open: {booking.Title}" : "Open an event.")</output>
+</TbStack>
+
+@code {
+    private static readonly TimeZoneInfo ParkTime = TimeZoneInfo.FindSystemTimeZoneById("America/Denver");
+    private static readonly DateOnly Week = new(2026, 6, 15);
+
+    private static readonly IReadOnlyList<Booking> Bookings =
+    [
+        new("Wildflower festival", At(13, 0), At(16, 0), AllDay: true),
+        new("School group: river walk", At(16, 9, 30), At(16, 12)),
+        new("Ranger meet-and-greet", At(16, 9, 30), At(16, 10)),
+        new("Night sky talk", At(16, 20), At(16, 21, 30)),
+        new("Bridge inspection", At(18, 13), At(18, 16)),
+        new("Campground closed", At(19, 0), At(22, 0), AllDay: true),
+        new("Overnight survey", At(20, 22), At(21, 5)),
+    ];
+
+    private Booking? _opened;
+
+    // Park time in June is six hours behind UTC.
+    private static DateTimeOffset At(int day, int hour, int minute = 0) =>
+        new(2026, 6, day, hour, minute, 0, TimeSpan.FromHours(-6));
+
+    private sealed record Booking(string Title, DateTimeOffset Start, DateTimeOffset End, bool AllDay = false);
+}

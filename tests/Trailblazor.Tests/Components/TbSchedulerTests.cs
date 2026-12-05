@@ -682,4 +682,228 @@ public sealed class TbSchedulerTests : BunitContext
 
         Assert.Contains("MonthEventRows", thrown.Message);
     }
+
+    private IRenderedComponent<TbScheduler<Booking>> RenderAgenda(IEnumerable<Booking>? items = null,
+        Action<ComponentParameterCollectionBuilder<TbScheduler<Booking>>>? configure = null) =>
+        RenderScheduler(items, parameters =>
+        {
+            parameters.Add(scheduler => scheduler.View, SchedulerView.Agenda);
+            configure?.Invoke(parameters);
+        });
+
+    [Fact]
+    public void Render_ShouldListEachDaysEventsUnderItsHeading_WhenTheViewIsAgenda()
+    {
+        Booking[] bookings =
+        [
+            new("Standup", At(10, 9), At(10, 9, 30)), new("Night watch", At(10, 22), At(11, 6)),
+            new("Conference", At(9, 0), At(12, 0), AllDay: true), new("Review", At(13, 14), At(13, 15)),
+            new("Earlier", At(2, 9), At(2, 10)),
+        ];
+
+        var cut = RenderAgenda(bookings);
+
+        var agenda = cut.Find("[data-part=agenda]");
+        Assert.Equal("group", agenda.GetAttribute("role"));
+        Assert.Equal("Tuesday, March 10, 2026 to Monday, March 16, 2026", agenda.GetAttribute("aria-label"));
+        Assert.Empty(cut.FindAll("[role=grid]"));
+        Assert.Equal(["Tuesday, March 10, 2026", "Wednesday, March 11, 2026", "Friday, March 13, 2026"],
+            cut.FindAll("h3").Select(heading => heading.TextContent));
+        Assert.Equal("2026-03-10", cut.Find("h3[aria-current=date]").GetAttribute("data-date"));
+        var tuesday = cut.FindAll(".tb-scheduler__agenda-day")[0].QuerySelectorAll("ul > li > [data-part=event]");
+        Assert.Equal(["Conference", "Standup", "Night watch"], tuesday.Select(item => item.GetAttribute("data-text")));
+        Assert.Equal(["All day", "9:00 AM to 9:30 AM", "March 10, 10:00 PM to March 11, 6:00 AM"],
+            tuesday.Select(item => Plain(item.QuerySelector(".tb-scheduler__event-time")!.TextContent)));
+        Assert.Equal(["Conference, all day", "Standup, 9:00 AM to 9:30 AM"],
+            tuesday.Take(2).Select(item => Plain(item.GetAttribute("aria-label"))));
+        // An event over several days is listed on each, and read once.
+        var wednesday = cut.FindAll(".tb-scheduler__agenda-day")[1].QuerySelectorAll("[data-part=event]");
+        Assert.Equal(["Conference", "Night watch"], wednesday.Select(item => item.GetAttribute("data-text")));
+        Assert.All(wednesday, item => Assert.True(item.HasAttribute("data-copy")));
+        Assert.All(tuesday, item => Assert.False(item.HasAttribute("data-copy")));
+        Assert.Equal(["Conference", "Standup", "Night watch", "Review"], cut.Tb().Scheduler().Events);
+        Assert.Equal([.. Enumerable.Range(0, 7).Select(Tuesday.AddDays)], cut.Tb().Scheduler().Days);
+        Assert.Empty(cut.FindAll("[data-part=empty]"));
+    }
+
+    [Fact]
+    public void Render_ShouldSayThereAreNoEvents_WhenTheAgendasPeriodHasNone()
+    {
+        var cut = RenderAgenda([new("Earlier", At(2, 9), At(2, 10))]);
+
+        Assert.Equal("No events", cut.Find("[data-part=empty]").TextContent);
+        Assert.Empty(cut.FindAll(".tb-scheduler__agenda-day"));
+    }
+
+    [Fact]
+    public async Task Render_ShouldNotSayThereAreNoEvents_WhenTheAppsDateChangedIsStillRunning()
+    {
+        var saving = new TaskCompletionSource();
+        var cut = RenderAgenda(configure: parameters => parameters
+            .Add(scheduler => scheduler.DataProvider, (request, _) => Task.FromResult<IEnumerable<Booking>>(
+                [new("Standup", request.Start.AddHours(9), request.Start.AddHours(10))]))
+            .Add(scheduler => scheduler.DateChanged, async (DateOnly? _) => await saving.Task));
+
+        var paging = cut.Find("[data-part=next]").ClickAsync(new());
+
+        Assert.Empty(cut.FindAll("[data-part=empty]"));
+        saving.SetResult();
+        await paging;
+        Assert.Single(cut.FindAll(".tb-scheduler__agenda-day"));
+    }
+
+    [Fact]
+    public void Render_ShouldNotSayThereAreNoEvents_WhenTheAgendasProviderIsStillLoading()
+    {
+        var loading = new TaskCompletionSource<IEnumerable<Booking>>();
+
+        var cut = RenderAgenda(configure: parameters => parameters.Add(scheduler => scheduler.DataProvider,
+            (_, _) => loading.Task));
+
+        Assert.Empty(cut.FindAll("[data-part=empty]"));
+        loading.SetResult([]);
+        cut.WaitForAssertion(() => Assert.Equal("No events", cut.Find("[data-part=empty]").TextContent));
+    }
+
+    [Fact]
+    public void Render_ShouldWriteTheDayHeadingsAtTheLevelGiven_WhenAgendaHeadingLevelIsSet()
+    {
+        var cut = RenderAgenda([new("Standup", At(10, 9), At(10, 9, 30))], parameters => parameters
+            .Add(scheduler => scheduler.AgendaHeadingLevel, 2));
+
+        Assert.Equal("Tuesday, March 10, 2026", cut.Find("h2[data-part=heading]").TextContent);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(7)]
+    public void Render_ShouldThrow_WhenGivenAnAgendaHeadingLevelOutsideOneToSix(int level)
+    {
+        var thrown = Assert.Throws<ArgumentOutOfRangeException>(() => RenderAgenda(configure: parameters => parameters
+            .Add(scheduler => scheduler.AgendaHeadingLevel, level)));
+
+        Assert.Equal("AgendaHeadingLevel", thrown.ParamName);
+    }
+
+    [Fact]
+    public async Task Next_ShouldShowTheNextSevenDaysAndReadThemOut_WhenPressedInTheAgendaView()
+    {
+        var cut = RenderAgenda();
+
+        await cut.Find("[data-part=next]").ClickAsync(new());
+
+        Assert.Equal(new DateOnly(2026, 3, 17), cut.Tb().Scheduler().Days[0]);
+        Assert.Equal("March 2026", cut.Find("[data-part=title]").TextContent);
+        Assert.Equal(["Tuesday, March 17, 2026 to Monday, March 23, 2026"], Announcer.Polite);
+    }
+
+    [Fact]
+    public void DataProvider_ShouldAskForTheSevenDaysFromTheDate_WhenTheViewIsAgenda()
+    {
+        var requests = new List<SchedulerRequest>();
+
+        RenderAgenda(configure: parameters => parameters.Add(scheduler => scheduler.DataProvider, (request, _) =>
+        {
+            requests.Add(request);
+            return Task.FromResult<IEnumerable<Booking>>([]);
+        }));
+
+        Assert.Equal([new SchedulerRequest(At(10, 0), At(17, 0))], requests);
+    }
+
+    [Fact]
+    public async Task ShowAgenda_ShouldSwitchToTheAgenda_WhenPressedInTheWeekView()
+    {
+        var views = new List<SchedulerView>();
+        var cut = RenderScheduler(configure: parameters => parameters
+            .Add(scheduler => scheduler.ViewChanged, (SchedulerView view) => views.Add(view)));
+
+        await cut.Find("[data-part=show-agenda]").ClickAsync(new());
+
+        Assert.Equal([SchedulerView.Agenda], views);
+        Assert.Equal(SchedulerView.Agenda, cut.Tb().Scheduler().View);
+        Assert.Empty(cut.FindAll("[data-part=show-agenda]"));
+        Assert.Empty(Announcer.Polite);
+    }
+
+    [Theory]
+    [InlineData(SchedulerView.Week, "tb-scheduler--week")]
+    [InlineData(SchedulerView.WorkWeek, "tb-scheduler--workweek")]
+    [InlineData(SchedulerView.Month, "tb-scheduler--month")]
+    public void ShowAgenda_ShouldBeOffered_WhenGivenAViewOfDays(SchedulerView view, string modifier)
+    {
+        var cut = RenderScheduler(configure: parameters => parameters.Add(scheduler => scheduler.View, view));
+
+        Assert.Single(cut.FindAll("[data-part=show-agenda]"));
+        Assert.Contains(modifier, cut.Find(".tb-scheduler").ClassList);
+    }
+
+    [Theory]
+    [InlineData(SchedulerView.Day, true)]
+    [InlineData(SchedulerView.Week, false)]
+    public void ShowAgenda_ShouldNotShow_WhenGivenTheDayViewOrViewsWithoutTheAgenda(SchedulerView view, bool agenda)
+    {
+        IReadOnlyList<SchedulerView> views = agenda ? [SchedulerView.Day, SchedulerView.Agenda]
+            : [SchedulerView.Week, SchedulerView.Month];
+
+        var cut = RenderScheduler(configure: parameters => parameters.Add(scheduler => scheduler.View, view)
+            .Add(scheduler => scheduler.Views, views));
+
+        Assert.Empty(cut.FindAll("[data-part=show-agenda]"));
+    }
+
+    [Fact]
+    public async Task Driver_ShouldGoToADateAndOpenAnEvent_WhenTheViewIsAgenda()
+    {
+        var opened = new List<Booking>();
+        Booking[] bookings = [new("Planning", At(25, 9), At(25, 10))];
+        var scheduler = RenderAgenda(bookings, parameters => parameters
+            .Add(scheduler => scheduler.OnItemClick, (Booking booking) => opened.Add(booking))).Tb().Scheduler();
+
+        await scheduler.GoToAsync(new DateOnly(2026, 3, 27));
+        await scheduler.OpenEventAsync("Planning");
+
+        Assert.Equal(new DateOnly(2026, 3, 24), scheduler.Days[0]);
+        Assert.Equal(["Planning"], scheduler.Events);
+        Assert.Equal(bookings, opened);
+    }
+
+    [Fact]
+    public async Task Driver_ShouldThrow_WhenSelectingInTheAgendaView()
+    {
+        var scheduler = RenderAgenda().Tb().Scheduler();
+
+        var timed = await Assert.ThrowsAsync<InvalidOperationException>(() => scheduler.SelectAsync(
+            new DateTime(2026, 3, 10, 9, 0, 0), new DateTime(2026, 3, 10, 10, 0, 0)));
+        var allDay = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            scheduler.SelectAllDayAsync(new DateOnly(2026, 3, 10)));
+
+        Assert.Contains("agenda", timed.Message);
+        Assert.Contains("agenda", allDay.Message);
+    }
+
+    [Fact]
+    public async Task Labels_ShouldWordTheAgendaAndItsOffer_WhenGiven()
+    {
+        var cut = RenderScheduler(configure: parameters => parameters.Add(scheduler => scheduler.Labels,
+            new SchedulerLabels { Agenda = "List", ShowAgenda = "As a list", NoEvents = "Nothing planned" }));
+
+        Assert.Equal("List", cut.Find("[data-part=views] [data-view=agenda]").TextContent.Trim());
+        Assert.Equal("As a list", cut.Find("[data-part=show-agenda]").TextContent.Trim());
+        await cut.Find("[data-part=show-agenda]").ClickAsync(new());
+        Assert.Equal("Nothing planned", cut.Find("[data-part=empty]").TextContent);
+    }
+
+    [Fact]
+    public void Render_ShouldLeaveOutOfPrintTheSlotsBeyondTheWorkingDayAndItsEvents_WhenAWeekHasEventsOutsideIt()
+    {
+        // The working day is 8:00 to 17:00, slots 16 to 33; the events widen it to 6:45 and 19:00.
+        Booking[] bookings = [new("Early run", At(10, 6, 45), At(10, 7, 45)), new("Dinner", At(12, 18), At(12, 19))];
+
+        var cut = RenderScheduler(bookings);
+
+        var rows = cut.FindAll("[role=row]").Skip(2).ToList();
+        Assert.Equal([.. Enumerable.Range(0, 13), .. Enumerable.Range(38, 10)], Enumerable.Range(0, rows.Count)
+            .Where(slot => rows[slot].ClassList.Contains("tb-scheduler__row--unprinted")));
+    }
 }

@@ -332,3 +332,15 @@ const Trailblazor.TbStrings.SchedulerPreviousMonth = "Scheduler.PreviousMonth" -
 const Trailblazor.TbStrings.SchedulerNextMonth = "Scheduler.NextMonth" -> string!
 const Trailblazor.TbStrings.SchedulerMonth = "Scheduler.Month" -> string!
 const Trailblazor.TbStrings.SchedulerMore = "Scheduler.More" -> string!
+Trailblazor.SchedulerView.Agenda = 4 -> Trailblazor.SchedulerView
+Trailblazor.SchedulerLabels.Agenda.get -> string?
+Trailblazor.SchedulerLabels.Agenda.init -> void
+Trailblazor.SchedulerLabels.ShowAgenda.get -> string?
+Trailblazor.SchedulerLabels.ShowAgenda.init -> void
+Trailblazor.SchedulerLabels.NoEvents.get -> string?
+Trailblazor.SchedulerLabels.NoEvents.init -> void
+Trailblazor.TbScheduler<TEvent>.AgendaHeadingLevel.get -> int
+Trailblazor.TbScheduler<TEvent>.AgendaHeadingLevel.set -> void
+const Trailblazor.TbStrings.SchedulerAgenda = "Scheduler.Agenda" -> string!
+const Trailblazor.TbStrings.SchedulerShowAgenda = "Scheduler.ShowAgenda" -> string!
+const Trailblazor.TbStrings.SchedulerNoEvents = "Scheduler.NoEvents" -> string!

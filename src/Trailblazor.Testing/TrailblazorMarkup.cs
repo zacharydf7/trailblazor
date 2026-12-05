@@ -9187,18 +9187,24 @@ public sealed class TbSchedulerDriver
     /// <summary>The view shown.</summary>
     public SchedulerView View => SchedulerMarks.Parse(_find().GetAttribute("data-view"));
 
-    /// <summary>The dates shown, in order.</summary>
-    public IReadOnlyList<DateOnly> Days => [.. _find().QuerySelectorAll(SchedulerMarks.Days)
-        .Select(day => SchedulerMarks.Date(day.GetAttribute("data-date")))];
+    /// <summary>The dates shown, in order. In the agenda view, all seven days of its period, those without events
+    /// included.</summary>
+    public IReadOnlyList<DateOnly> Days => View == SchedulerView.Agenda ? AgendaDays
+        : [.. _find().QuerySelectorAll(SchedulerMarks.Days)
+            .Select(day => SchedulerMarks.Date(day.GetAttribute("data-date")))];
 
     /// <summary>The text of each event shown, once each, in the order they show: all-day events, then the others by
-    /// the time and day they start. In the month view, each day's events in turn, those behind "+N more" included.
-    /// </summary>
+    /// the time and day they start. In the month and agenda views, each day's events in turn, those behind "+N more"
+    /// included.</summary>
     public IReadOnlyList<string> Events => [.. _find().QuerySelectorAll(SchedulerMarks.Starts)
         .Select(item => item.GetAttribute("data-text") ?? "")];
 
-    private IReadOnlyList<DateOnly> Period => [.. _find().QuerySelectorAll(SchedulerMarks.Period)
-        .Select(day => SchedulerMarks.Date(day.GetAttribute("data-date")))];
+    private IReadOnlyList<DateOnly> Period => View == SchedulerView.Agenda ? AgendaDays
+        : [.. _find().QuerySelectorAll(SchedulerMarks.Period)
+            .Select(day => SchedulerMarks.Date(day.GetAttribute("data-date")))];
+
+    private IReadOnlyList<DateOnly> AgendaDays =>
+        SchedulerMarks.Dates(_find().QuerySelector(SchedulerMarks.Agenda)!.GetAttribute("data-dates"));
 
     /// <summary>Shows the period that holds <paramref name="date"/>, pressing Previous or Next as a user would until
     /// it shows. A date already in the period changes nothing; in the month view, a shaded day of the month before or
@@ -9236,12 +9242,13 @@ public sealed class TbSchedulerDriver
     /// <summary>Selects the time from <paramref name="start"/> to <paramref name="end"/>, wall times in the scheduler's
     /// zone on one day, as a user dragging over its slots would, after going to that day; it raises
     /// <c>OnSlotSelect</c>. <paramref name="end"/> may be the next midnight. Both must fall on slot boundaries. The
-    /// month view has no times and throws.</summary>
+    /// month view has no times and throws, as does the agenda view.</summary>
     public async Task SelectAsync(DateTime start, DateTime end)
     {
-        if (View == SchedulerView.Month)
+        if (View is SchedulerView.Month or SchedulerView.Agenda)
         {
-            throw new InvalidOperationException(SchedulerMarks.NoTimesInMonth);
+            throw new InvalidOperationException(View == SchedulerView.Month ? SchedulerMarks.NoTimesInMonth
+                : SchedulerMarks.NothingInAgenda);
         }
 
         var (first, last) = SchedulerMarks.Slots(start, end, int.Parse(_find().QuerySelector("[role=grid]")!
@@ -9253,9 +9260,15 @@ public sealed class TbSchedulerDriver
     }
 
     /// <summary>Selects the whole of <paramref name="date"/>, as a user picking its all-day cell, or its day in the
-    /// month view, would, after going to that day; it raises <c>OnSlotSelect</c> with an all-day slot.</summary>
+    /// month view, would, after going to that day; it raises <c>OnSlotSelect</c> with an all-day slot. The agenda view
+    /// throws.</summary>
     public async Task SelectAllDayAsync(DateOnly date)
     {
+        if (View == SchedulerView.Agenda)
+        {
+            throw new InvalidOperationException(SchedulerMarks.NothingInAgenda);
+        }
+
         await GoToAsync(date);
         var scheduler = _scripts.Scheduler(_find().GetAttribute("aria-label"));
         await _scripts.InvokeAsync(() => scheduler.OnSelect(date, -1, -1));
