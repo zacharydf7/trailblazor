@@ -9,7 +9,7 @@
     @* The rows inside it, and anything else written there, shown while it is open. *@
     var open = Tree.IsOpen(this);
     <div role="@(ChildContent is null ? null : "group")" data-part="group" data-tree-item="@Id"
-         class="tb-tree__group" hidden="@(!open)">
+         style="@GroupStyle" class="@GroupClass" hidden="@(!open)">
         @if (open || !HasChildren)
         {
             <CascadingValue Value="Inner" IsFixed="true">@ChildContent</CascadingValue>
@@ -33,7 +33,9 @@ else
     </div>
     @if (open)
     {
-        <CascadingValue Value="Inner" IsFixed="true">@ChildContent</CascadingValue>
+        <div role="group" data-part="group" style="@GroupStyle" class="@GroupClass">
+            <CascadingValue Value="Inner" IsFixed="true">@ChildContent</CascadingValue>
+        </div>
     }
 }
 
@@ -95,6 +97,13 @@ else
     [Parameter]
     public bool HasChildren { get; set; }
 
+    /// <summary>Lines up the content inside this item that isn't a <see cref="TbTreeItem{TItem}"/> with the start of
+    /// the row's text, past its toggle, checkbox and <see cref="Icon"/>, at any depth. With <see cref="TextContent"/>,
+    /// or the tree's <c>ItemTemplate</c>, the content lines up with the start of that content instead. It moves each
+    /// element written straight inside this item, so put text in an element.</summary>
+    [Parameter]
+    public bool IndentContent { get; set; }
+
     /// <summary>The <see cref="TbTreeItem{TItem}"/>s inside this one, and any other content, shown where it is written
     /// while this row is open.</summary>
     [Parameter]
@@ -128,6 +137,13 @@ else
     // The row's indent, with the item's own style after it.
     internal string RowStyle =>
         Style is null ? $"--_tb-tree-level: {Level - 1}" : $"--_tb-tree-level: {Level - 1}; {Style}";
+
+    // --tb-tree-level, the owning row's level, is public so an app can indent its own content by it.
+    private string GroupStyle => $"--tb-tree-level: {Level}";
+
+    private string GroupClass => !IndentContent ? "tb-tree__group" : ClassNames.Join("tb-tree__group",
+        "tb-tree__group--indent", Tree!.HasCheck(this) ? "tb-tree__group--after-check" : null,
+        Icon is not null && TextContent is null && Tree.DrawsItsRow(this) ? "tb-tree__group--after-icon" : null);
 
     // What the row shows, here or in the tree's rows.
     internal RenderFragment Row => TextContent ?? (builder =>

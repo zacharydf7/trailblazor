@@ -1736,6 +1736,13 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     bool ITreeItemHost<TItem>.IsOpen(TbTreeItem<TItem> item) =>
         _rowIndex.TryGetValue(item.Key, out var index) && IsOpen(_rows[index].Node);
 
+    bool ITreeItemHost<TItem>.HasCheck(TbTreeItem<TItem> item) =>
+        _rowIndex.TryGetValue(item.Key, out var index) && CanCheck(_rows[index].Node);
+
+    // An interactive tree draws an item with a value from its ItemTemplate, when it has one.
+    bool ITreeItemHost<TItem>.DrawsItsRow(TbTreeItem<TItem> item) =>
+        ItemTemplate is null || !item.HasValue || !RendererInfo.IsInteractive;
+
     private async Task OnExtendAsync(string id, string from)
     {
         if (Disabled || !_byId.TryGetValue(id, out var node))

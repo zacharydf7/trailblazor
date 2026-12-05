@@ -214,3 +214,5 @@ Trailblazor.TbTab.Invalid.get -> bool
 Trailblazor.TbTab.Invalid.set -> void
 Trailblazor.TabsLabels.HasErrors.get -> string?
 Trailblazor.TabsLabels.HasErrors.init -> void
+Trailblazor.TbTreeItem<TItem>.IndentContent.get -> bool
+Trailblazor.TbTreeItem<TItem>.IndentContent.set -> void

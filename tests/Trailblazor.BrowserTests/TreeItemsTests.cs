@@ -19,6 +19,31 @@ public class TreeItemsTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task IndentContent_ShouldStartContentWhereItsRowsTextStarts_WhenAtAnyDepth(string browser)
+    {
+        var page = await OpenAsync(browser, "/tree-indent-content");
+
+        foreach (var tree in new[] { "plain", "checked" })
+        {
+            var rows = page.GetByRole(AriaRole.Tree, new() { Name = $"Trip {tree}" });
+            await Expect(rows).ToHaveAttributeAsync("data-ready", "");
+            foreach (var (row, content) in new[] { ("Gear", "gear"), ("Boots", "boots"), ("Weather", "weather") })
+            {
+                var text = rows.Locator($"[role=treeitem][data-text='{row}'] [data-part=text]");
+                var start = await LeftAsync(page.GetByTestId($"{tree}-{content}"));
+
+                Assert.Equal(await LeftAsync(text), start, 0.5);
+            }
+
+            // Without IndentContent, content stays at the tree's edge.
+            Assert.Equal(await LeftAsync(rows), await LeftAsync(page.GetByTestId($"{tree}-map")), 0.5);
+        }
+    }
+
+    private static Task<double> LeftAsync(ILocator element) =>
+        element.EvaluateAsync<double>("element => element.getBoundingClientRect().left");
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ExpandAll_ShouldKeepTheTreeBusy_WhenTheAppOpensRowsThatRenderTheirRowsOnceOpen(string browser)
     {
         var page = await OpenAsync(browser, "/tree-expand-all");

@@ -21,5 +21,9 @@ internal interface ITreeItemHost<TItem>
 
     bool IsOpen(TbTreeItem<TItem> item);
 
+    bool HasCheck(TbTreeItem<TItem> item);
+
+    bool DrawsItsRow(TbTreeItem<TItem> item);
+
     Task SetExpandedAsync(TbTreeItem<TItem> item, bool open);
 }

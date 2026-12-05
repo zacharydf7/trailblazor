@@ -1,0 +1,23 @@
+@page "/tree-indent-content"
+
+@* Content under rows with and without an icon, at two depths, in a plain tree and in one with checkboxes. *@
+@foreach (var checkable in new[] { false, true })
+{
+    var tree = checkable ? "checked" : "plain";
+    <TbTreeView TItem="string" TKey="string" AriaLabel="@($"Trip {tree}")" InitialExpandDepth="3"
+                Checkable="checkable">
+        <TbTreeItem Value="@("gear")" Text="Gear" Icon="BuiltInIcons.Calendar" IndentContent>
+            <p data-testid="@($"{tree}-gear")">Pack light.</p>
+            <TbTreeItem Value="@("boots")" Text="Boots" HasChildren Expanded IndentContent>
+                <p data-testid="@($"{tree}-boots")">Break them in first.</p>
+            </TbTreeItem>
+        </TbTreeItem>
+        <TbTreeItem Value="@("weather")" Text="Weather" HasChildren Expanded IndentContent>
+            <TextContent><span data-part="text">Weather</span></TextContent>
+            <ChildContent><p data-testid="@($"{tree}-weather")">Storms after three.</p></ChildContent>
+        </TbTreeItem>
+        <TbTreeItem Value="@("map")" Text="Map" HasChildren Expanded>
+            <p data-testid="@($"{tree}-map")">Paper, not a phone.</p>
+        </TbTreeItem>
+    </TbTreeView>
+}

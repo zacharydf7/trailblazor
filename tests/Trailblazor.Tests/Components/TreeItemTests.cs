@@ -174,6 +174,64 @@ public class TreeItemTests : BunitContext
         Assert.Equal("docs-row", row.GetAttribute("data-testid"));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TreeItem_ShouldMarkItsGroupWithItsLevelAndRowParts_WhenIndentContentIsSet(bool interactive)
+    {
+        SetRendererInfo(new RendererInfo(interactive ? "Server" : "Static", interactive));
+
+        // A static row draws no checkbox, so only the interactive one leaves room for it.
+        var cut = Render<TbTreeView<string, string>>(parameters => parameters.Add(tree => tree.AriaLabel, "Trip")
+            .Add(tree => tree.Checkable, true).Add(tree => tree.InitialExpandDepth, 2)
+            .Add(tree => tree.ChildContent, builder =>
+            {
+                builder.OpenComponent<TbTreeItem<string>>(0);
+                builder.AddComponentParameter(1, nameof(TbTreeItem<string>.Value), "gear");
+                builder.AddComponentParameter(2, nameof(TbTreeItem<string>.Icon), BuiltInIcons.Calendar);
+                builder.AddComponentParameter(3, nameof(TbTreeItem<string>.IndentContent), true);
+                builder.AddComponentParameter(4, nameof(TbTreeItem<string>.ChildContent), (RenderFragment)(inner =>
+                {
+                    inner.AddMarkupContent(0, "<p id='gear-note'>Pack light.</p>");
+                    inner.OpenComponent<TbTreeItem<string>>(1);
+                    inner.AddComponentParameter(2, nameof(TbTreeItem<string>.Value), "boots");
+                    inner.AddComponentParameter(3, nameof(TbTreeItem<string>.ChildContent),
+                        (RenderFragment)(note => note.AddMarkupContent(0, "<p id='boots-note'>Break them in.</p>")));
+                    inner.CloseComponent();
+                }));
+                builder.CloseComponent();
+            }));
+
+        var gear = cut.Find("#gear-note").ParentElement!;
+        var boots = cut.Find("#boots-note").ParentElement!;
+        Assert.Equal("--tb-tree-level: 1", gear.GetAttribute("style"));
+        Assert.Equal(interactive
+            ? ["tb-tree__group", "tb-tree__group--indent", "tb-tree__group--after-check", "tb-tree__group--after-icon"]
+            : ["tb-tree__group", "tb-tree__group--indent", "tb-tree__group--after-icon"], gear.ClassList);
+        Assert.Equal("--tb-tree-level: 2", boots.GetAttribute("style"));
+        Assert.Equal(["tb-tree__group"], boots.ClassList);
+    }
+
+    [Fact]
+    public void TreeItem_ShouldLeaveNoRoomForItsIcon_WhenTheTreesItemTemplateDrawsItsRow()
+    {
+        var cut = Render<TbTreeView<string, string>>(parameters => parameters.Add(tree => tree.AriaLabel, "Trip")
+            .Add(tree => tree.InitialExpandDepth, 1)
+            .Add(tree => tree.ItemTemplate, context => builder => builder.AddContent(0, context.Item))
+            .Add(tree => tree.ChildContent, builder =>
+            {
+                builder.OpenComponent<TbTreeItem<string>>(0);
+                builder.AddComponentParameter(1, nameof(TbTreeItem<string>.Value), "gear");
+                builder.AddComponentParameter(2, nameof(TbTreeItem<string>.Icon), BuiltInIcons.Calendar);
+                builder.AddComponentParameter(3, nameof(TbTreeItem<string>.IndentContent), true);
+                builder.AddComponentParameter(4, nameof(TbTreeItem<string>.ChildContent),
+                    (RenderFragment)(inner => inner.AddMarkupContent(0, "<p id='gear-note'>Pack light.</p>")));
+                builder.CloseComponent();
+            }));
+
+        Assert.Equal(["tb-tree__group", "tb-tree__group--indent"], cut.Find("#gear-note").ParentElement!.ClassList);
+    }
+
     [Fact]
     public void TreeItem_ShouldTakeItsItemsAttributesButKeepItsOwnOverThem_WhenTheTreeHasItemAttributes()
     {

@@ -18975,7 +18975,15 @@ public static class ExampleCatalog
                     + "exists or runs until the row opens, and closing the row removes all of it. `@bind-Expanded` "
                     + "opens a `TbTreeItem` from code, as the button does here. A `TbTreeItem`'s `Icon` goes before "
                     + "its text, `End` holds what sits at the row's end, and `TextContent` draws the row's content in "
-                    + "place of its icon and text; keep the text in an element with `data-part=\"text\"`.",
+                    + "place of its icon and text; keep the text in an element with `data-part=\"text\"`.\n\n"
+                    + "`IndentContent` starts the content where the row's text starts, at any depth; with "
+                    + "`TextContent`, where that content starts. It moves each element written straight inside the "
+                    + "`TbTreeItem`, so put text in an element such as a `<p>`, and don't wrap the item's rows in an "
+                    + "element of your own. To indent content of your own another way, read `--tb-tree-level` and "
+                    + "`--tb-tree-indent`, which the content inherits from the item's `data-part=\"group\"` element: "
+                    + "the level of the row it belongs to, which is how many indents its rows have, and the width of "
+                    + "one level. `calc(var(--tb-tree-level) * var(--tb-tree-indent))` lines up with the toggles of "
+                    + "the rows inside it.",
                     typeof(TreeViewContentExample)),
                 new("open-state", "Open state kept on your items", "When your items keep their own open state, such as "
                     + "an `IsOpen` flag, give `ExpandedKeys` the keys of the open items and update the items from "
@@ -19129,6 +19137,9 @@ public static class ExampleCatalog
                 "A `TbTreeItem` renders a plain row, open to `InitialExpandDepth`.",
                 "With `Virtualize`, every row renders.",
                 "Move handles show but open no menu, and F2 doesn't rename, until the page is interactive.",
+                "`IndentContent` lines up a `TbTreeItem`'s content with the row as it's drawn then: a `Checkable` "
+                    + "tree's rows have no checkbox yet, and the tree's `ItemTemplate` isn't used yet, so the content "
+                    + "moves once the page is interactive.",
                 "With `LoadChildren`, a row that starts open loads its children while prerendering and shows "
                     + "them. It loads them again once the page is interactive, and shows a loading row meanwhile, "
                     + "unless a `PrerenderKey` [keeps the prerendered children]"
@@ -19218,7 +19229,7 @@ public static class ExampleCatalog
             DataParts =
             [
                 new("item", "One row."),
-                new("group", "A row's children."),
+                new("group", "What a row holds: its child rows and any other content. Sets `--tb-tree-level`."),
                 new("spacer", "Space that stands in for rows a large tree leaves out of the page."),
                 new("toggle", "The arrow that opens and closes a row."),
                 new("check", "A checkable tree's checkbox."),

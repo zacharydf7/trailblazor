@@ -10075,7 +10075,8 @@
     }
 
     .tb-tree {
-        --_tb-tree-indent: 1.25rem;
+        --tb-tree-indent: 1.25rem;
+        --_tb-tree-toggle: 1.5rem;
         position: relative;
         display: flex;
         flex-direction: column;
@@ -10087,7 +10088,7 @@
     /* Narrow panels keep deep rows readable by indenting less. */
     @container (max-width: 16rem) {
         .tb-tree {
-            --_tb-tree-indent: 0.75rem;
+            --tb-tree-indent: 0.75rem;
         }
     }
 
@@ -10100,13 +10101,33 @@
         display: none;
     }
 
+    /* Content beside the child rows starts where the parent row's text does: past its indent, toggle, checkbox and
+       icon. */
+    .tb-tree__group--indent {
+        --_tb-tree-check-room: 0px;
+        --_tb-tree-icon-room: 0px;
+    }
+
+    .tb-tree__group--after-check {
+        --_tb-tree-check-room: calc(var(--_tb-choice-box, 1.125rem) + var(--tb-space-1));
+    }
+
+    .tb-tree__group--after-icon {
+        --_tb-tree-icon-room: calc(1rem + var(--tb-space-2));
+    }
+
+    .tb-tree__group--indent > :not(.tb-tree__item, .tb-tree__group) {
+        margin-inline-start: calc((var(--tb-tree-level) - 1) * var(--tb-tree-indent) + var(--_tb-tree-toggle)
+            + var(--tb-space-1) + var(--_tb-tree-check-room) + var(--_tb-tree-icon-room));
+    }
+
     .tb-tree__item {
         position: relative;
         display: flex;
         align-items: center;
         gap: var(--tb-space-1);
         min-block-size: var(--tb-tree-item-height, var(--tb-item-height));
-        padding-inline: calc(var(--_tb-tree-level) * var(--_tb-tree-indent)) var(--tb-space-2);
+        padding-inline: calc(var(--_tb-tree-level) * var(--tb-tree-indent)) var(--tb-space-2);
         border-radius: var(--tb-tree-item-radius, var(--tb-radius-sm));
         cursor: default;
         outline: none;
@@ -10179,7 +10200,7 @@
         flex: none;
         align-items: center;
         justify-content: center;
-        inline-size: 1.5rem;
+        inline-size: var(--_tb-tree-toggle);
         block-size: 1.5rem;
         cursor: pointer;
     }
@@ -10392,7 +10413,7 @@
     .tb-tree__insert {
         position: absolute;
         inset-block-end: 0;
-        inset-inline-start: calc(var(--_tb-tree-level) * var(--_tb-tree-indent)
+        inset-inline-start: calc(var(--_tb-tree-level) * var(--tb-tree-indent)
             + var(--tb-tree-insert-offset, 1.5rem + var(--tb-space-2)));
         z-index: 1;
         display: flex;

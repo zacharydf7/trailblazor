@@ -115,7 +115,7 @@ public static class TbTokens
     /// scrolling.</summary>
     public static IReadOnlyList<string> SetByComponents { get; } =
     [
-        "--tb-dock-z", "--tb-scroll-lock-offset", "--tb-scroll-lock-offset-left",
+        "--tb-dock-z", "--tb-scroll-lock-offset", "--tb-scroll-lock-offset-left", "--tb-tree-indent", "--tb-tree-level",
     ];
 
     /// <summary>The classes an app may put on its own elements, such as <c>tb-visually-hidden</c>, which hides text

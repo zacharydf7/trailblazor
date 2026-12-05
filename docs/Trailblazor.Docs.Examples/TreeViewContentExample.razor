@@ -3,13 +3,13 @@
         @(_weatherOpen ? "Hide the weather" : "Show the weather")
     </TbButton>
     <TbTreeView TItem="string" TKey="string" AriaLabel="Trip notes" Style="inline-size: 100%">
-        <TbTreeItem Text="Packing list" Icon="ExampleIcons.Folder" HasChildren>
+        <TbTreeItem Text="Packing list" Icon="ExampleIcons.Folder" HasChildren IndentContent>
             <ChildContent>
-                <TbText TextStyle="TextStyle.BodySmall" class="tb-ps-6">Boots, water and a paper map.</TbText>
+                <TbText TextStyle="TextStyle.BodySmall">Boots, water and a paper map.</TbText>
             </ChildContent>
             <End><TbBadge Count="3" Label="3 things to pack" Tone="Tone.Neutral" /></End>
         </TbTreeItem>
-        <TbTreeItem Text="Weather" HasChildren @bind-Expanded="_weatherOpen">
+        <TbTreeItem Text="Weather" HasChildren IndentContent @bind-Expanded="_weatherOpen">
             <TextContent>
                 <TbStack Row Gap="2" Align="Align.Center">
                     <span data-part="text">Weather</span>
@@ -17,7 +17,7 @@
                 </TbStack>
             </TextContent>
             <ChildContent>
-                <TbText TextStyle="TextStyle.BodySmall" class="tb-ps-6">
+                <TbText TextStyle="TextStyle.BodySmall">
                     Clear until the afternoon, with storms after three.
                 </TbText>
             </ChildContent>
