@@ -12677,7 +12677,8 @@ public static class ExampleCatalog
                 new("items", "Options from a list", "`Items` makes the options from a list, such as one loaded from "
                     + "a database, in place of `TbOption` children, and renders them without a component each. "
                     + "`ItemText` names each one, `ItemTemplate` shows more than text, here each trail's length, and "
-                    + "`ItemDisabled` turns some off. `TbMultiSelect` takes the same parameters, as the second field "
+                    + "`ItemDisabled` turns some off. Screen readers read `ItemText` instead of the template, so the "
+                    + "length goes in both. `TbMultiSelect` takes the same parameters, as the second field "
                     + "shows. Past 100 items, only the options in view are in "
                     + "the page, so a list of thousands opens quickly; the keys, type-ahead and the filter still reach "
                     + "every one.", typeof(SelectItemsExample)),
@@ -15270,7 +15271,8 @@ public static class ExampleCatalog
                 new("items", "Options from a list", "`Items` makes the options from a list, such as one loaded from a "
                     + "database, without a `TbOption` for each, as on a [select](components/select#items). `ItemText` "
                     + "names each one for screen readers, type-ahead and the filter. `ItemTemplate` shows more than "
-                    + "text (here, how many sites are free), `ItemDisabled` turns off the full camps, and `ItemGroup` "
+                    + "text (here, how many sites are free); screen readers read `ItemText` instead, so the count goes "
+                    + "in both. `ItemDisabled` turns off the full camps, and `ItemGroup` "
                     + "lists them under their areas. `TbMultiListBox` takes the same parameters, as the second field "
                     + "shows. Items come after any `TbOption` children.", typeof(ListBoxItemsExample)),
                 new("rich-options", "Options with more than text", "An option's content can hold more than text, such "

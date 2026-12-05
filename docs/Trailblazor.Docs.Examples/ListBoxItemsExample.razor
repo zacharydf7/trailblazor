@@ -1,7 +1,8 @@
 @* Items makes the options from the list, with no TbOption children. ItemText names each one, ItemGroup lists them
-   under their area, ItemDisabled turns off the full ones, and ItemTemplate shows how many sites are free. *@
+   under their area, ItemDisabled turns off the full ones, and ItemTemplate shows how many sites are free. Screen
+   readers read ItemText rather than the template, so the count goes in both. *@
 <TbStack Gap="4" Style="max-inline-size: 24rem">
-    <TbListBox TValue="Camp" Label="Overnight stop" Items="Camps" ItemText="camp => camp.Name"
+    <TbListBox TValue="Camp" Label="Overnight stop" Items="Camps" ItemText="CampText"
                ItemGroup="camp => camp.Area" ItemDisabled="camp => camp.Free == 0" Rows="6" @bind-Value="_camp">
         <ItemTemplate>
             <TbStack Row Gap="2" Align="Align.Baseline">
@@ -10,7 +11,7 @@
             </TbStack>
         </ItemTemplate>
     </TbListBox>
-    <TbMultiListBox TItem="Camp" Label="Camps to book" Items="Camps" ItemText="camp => camp.Name"
+    <TbMultiListBox TItem="Camp" Label="Camps to book" Items="Camps" ItemText="CampText"
                     ItemGroup="camp => camp.Area" ItemDisabled="camp => camp.Free == 0" Rows="6"
                     @bind-Value="_booked">
         <ItemTemplate>
@@ -33,6 +34,8 @@
 
     private Camp? _camp;
     private IReadOnlyList<Camp> _booked = [];
+
+    private static string CampText(Camp camp) => $"{camp.Name}, {camp.Free} free";
 
     private sealed record Camp(string Name, string Area, int Free);
 }

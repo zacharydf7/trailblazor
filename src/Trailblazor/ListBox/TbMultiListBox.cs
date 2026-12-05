@@ -28,7 +28,8 @@ public class TbMultiListBox<[DynamicallyAccessedMembers(DynamicallyAccessedMembe
     public Func<TItem, string>? ItemText { get; set; }
 
     /// <summary>Shows an item in the list in place of its text. The text still names the item for screen readers,
-    /// type-ahead and the filter, and shows on a static page.</summary>
+    /// type-ahead and the filter, and shows on a static page. Give the text any words the template adds, such as a
+    /// count, so screen reader and voice control users get them too.</summary>
     [Parameter]
     public RenderFragment<TItem>? ItemTemplate { get; set; }
 

@@ -30,7 +30,8 @@ public class TbSelect<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes
     public Func<TValue, string>? ItemText { get; set; }
 
     /// <summary>Shows an item in the list and, once chosen, in the select, in place of its text. The text still names
-    /// the item for screen readers and type-ahead.</summary>
+    /// the item for screen readers and type-ahead. Give the text any words the template adds, such as a count, so screen
+    /// reader and voice control users get them too.</summary>
     [Parameter]
     public RenderFragment<TValue>? ItemTemplate { get; set; }
 

@@ -195,20 +195,21 @@ public class ListBoxTests(BrowserFixture fixture) : BrowserTest(fixture)
         var stopList = page.GetByRole(AriaRole.Listbox, new() { Name = "Overnight stop" });
         var campList = page.GetByRole(AriaRole.Listbox, new() { Name = "Camps to book" });
 
-        await stop.ChooseAsync("Eagle ridge");
+        await stop.ChooseAsync("Eagle ridge, 2 free");
         await stopList.PressAsync("Home");
         await Expect(stopList.GetByRole(AriaRole.Option, new() { Selected = true })).ToHaveAttributeAsync("data-text",
-            "Cedar flats");
+            "Cedar flats, 4 free");
         await stopList.PressAsync("p");
-        await camps.ChooseAsync("Pine hollow");
+        await camps.ChooseAsync("Pine hollow, 7 free");
         await campList.PressAsync("ControlOrMeta+a");
 
         await Expect(stopList.GetByRole(AriaRole.Option, new() { Selected = true })).ToHaveAttributeAsync("data-text",
-            "Pine hollow");
+            "Pine hollow, 7 free");
         await Expect(campList.GetByRole(AriaRole.Option, new() { Selected = true })).ToHaveCountAsync(3);
-        Assert.Equal(["Pine hollow"], await stop.SelectedAsync());
-        Assert.Equal(["Cedar flats", "Eagle ridge", "Pine hollow"], await camps.SelectedAsync());
-        Assert.Equal("High country", (await camps.OptionAsync("Eagle ridge")).Group);
+        Assert.Equal(["Pine hollow, 7 free"], await stop.SelectedAsync());
+        Assert.Equal(["Cedar flats, 4 free", "Eagle ridge, 2 free", "Pine hollow, 7 free"],
+            await camps.SelectedAsync());
+        Assert.Equal("High country", (await camps.OptionAsync("Eagle ridge, 2 free")).Group);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

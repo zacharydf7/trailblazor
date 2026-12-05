@@ -1,7 +1,8 @@
 @* Items makes the options from the list, with no TbOption children; ItemText names each one, and ItemTemplate
-   shows its length beside the name. *@
+   shows its length beside the name. Screen readers read ItemText rather than the template, so the length goes in
+   both. *@
 <TbStack Gap="4" Style="max-inline-size: 24rem">
-    <TbSelect TValue="Trail" Label="Trail" Items="Trails" ItemText="trail => trail.Name"
+    <TbSelect TValue="Trail" Label="Trail" Items="Trails" ItemText="TrailText"
               ItemDisabled="trail => trail.Closed" Placeholder="Choose a trail" @bind-Value="_trail">
         <ItemTemplate>
             <TbStack Row Gap="2" Align="Align.Baseline">
@@ -10,7 +11,7 @@
             </TbStack>
         </ItemTemplate>
     </TbSelect>
-    <TbMultiSelect TItem="Trail" Label="Trails this week" Items="Trails" ItemText="trail => trail.Name"
+    <TbMultiSelect TItem="Trail" Label="Trails this week" Items="Trails" ItemText="TrailText"
                    ItemDisabled="trail => trail.Closed" Placeholder="Choose trails" @bind-Value="_week">
         <ItemTemplate>
             <TbStack Row Gap="2" Align="Align.Baseline">
@@ -32,6 +33,8 @@
 
     private Trail? _trail;
     private IReadOnlyList<Trail> _week = [];
+
+    private static string TrailText(Trail trail) => $"{trail.Name}, {trail.LengthKm} km";
 
     private sealed record Trail(string Name, double LengthKm, bool Closed);
 }
