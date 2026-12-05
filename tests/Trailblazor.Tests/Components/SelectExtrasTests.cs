@@ -211,6 +211,53 @@ public class SelectExtrasTests : BunitContext
         Assert.Empty(cut.FindAll("[data-part=filter]"));
     }
 
+    [Fact]
+    public void ChosenText_ShouldShowInPlaceOfTheChosenOptionsContent_WhenASelectHasIt()
+    {
+        var cut = Render<TbSelect<string>>(parameters => parameters.Add(select => select.Label, "Format")
+            .Add(select => select.Items, ["Standard (.docx)", "Structured (.json)"])
+            .Add(select => select.ChosenText, format => format[..format.IndexOf(" (", StringComparison.Ordinal)])
+            .Add(select => select.Value, "Structured (.json)"));
+
+        Assert.Equal("Structured", cut.Find("[data-part=value]").TextContent.Trim());
+        Assert.Equal(["Standard (.docx)", "Structured (.json)"],
+            cut.FindAll("[role=option]").Select(option => option.TextContent.Trim()));
+    }
+
+    [Fact]
+    public void ChosenText_ShouldShowForEachChoice_WhenAMultiSelectHasIt()
+    {
+        var cut = Render<TbMultiSelect<Trail>>(parameters => parameters.Add(select => select.Label, "Trails")
+            .Add(select => select.Value, [Trails[0], Trails[2]])
+            .Add(select => select.ChosenText, trail => $"#{trail.Id}")
+            .Add(select => select.ChildContent, (RenderFragment)AddTrails));
+
+        Assert.Equal("#1, #3", cut.Find("[data-part=value]").TextContent.Trim());
+    }
+
+    [Fact]
+    public async Task ChosenText_ShouldShowOnTheChipAndBeSaidAsItGoes_WhenAMultiSelectHasChips()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = Render<TbMultiSelect<string>>(parameters => parameters.Add(select => select.Chips, true)
+            .Add(select => select.Value, ["gold"]).Add(select => select.ChosenText, _ => "Gold")
+            .Add(select => select.ChildContent, (RenderFragment)(builder =>
+            {
+                builder.OpenComponent<TbOption<string>>(0);
+                builder.AddAttribute(1, nameof(TbOption<string>.Value), "gold");
+                builder.AddAttribute(2, nameof(TbOption<string>.Text), "Gold medal");
+                builder.AddAttribute(3, nameof(TbOption<string>.ChildContent),
+                    (RenderFragment)(content => content.AddMarkupContent(0, "<img src=\"gold.png\" /> Gold medal")));
+                builder.CloseComponent();
+            })));
+
+        Assert.Equal("Gold", cut.Find("[data-part=chip]").TextContent);
+        await cut.InvokeAsync(() => Toggle().OnRemoveChip(cut.Find("[data-part=chip]").GetAttribute("data-option")!,
+            "Gold"));
+
+        host.WaitForAssertion(() => Assert.Contains("Gold removed", host.Markup));
+    }
+
     private static string OptionId(IRenderedComponent<TbMultiSelect<Trail>> cut, int chip) =>
         cut.FindAll("[data-part=chip]")[chip].GetAttribute("data-option")!;
 

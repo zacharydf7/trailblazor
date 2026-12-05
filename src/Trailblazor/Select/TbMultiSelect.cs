@@ -108,6 +108,15 @@ public class TbMultiSelect<[DynamicallyAccessedMembers(DynamicallyAccessedMember
     [Parameter]
     public Func<TItem, bool>? ItemDisabled { get; set; }
 
+    /// <summary>The shorter text a chosen item shows in the select and its chip, in place of its option's content,
+    /// such as "Standard" for "Standard (.docx)". Screen readers read it there too; the list still shows the full
+    /// content.</summary>
+    [Parameter]
+    public Func<TItem, string>? ChosenText { get; set; }
+
+    private protected override string? ChosenTextOf(object? value) =>
+        ChosenText is { } text && value is TItem chosen ? text(chosen) : null;
+
     /// <summary>The name of the group an item is listed under, or null for none. Each group's items are shown together
     /// under its name as a heading, in the order the groups first appear, and screen readers hear the group's name.
     /// Items with no group are listed together, without a heading, where the first of them appears.</summary>

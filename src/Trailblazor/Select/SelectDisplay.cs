@@ -35,11 +35,21 @@ internal sealed class SelectDisplay : ComponentBase
     [Parameter]
     public string? MoreFormat { get; set; }
 
+    // The shorter text a chosen option shows in place of its content, or null for its content.
+    [Parameter]
+    public Func<ISelectOption, string?>? ChosenText { get; set; }
+
     internal void Refresh() => StateHasChanged();
 
     // Content an option names by its Text is hidden from screen readers, which read the Text instead.
-    private static void AddContent(RenderTreeBuilder builder, ISelectOption option)
+    private void AddContent(RenderTreeBuilder builder, ISelectOption option)
     {
+        if (ChosenText?.Invoke(option) is { } chosen)
+        {
+            builder.AddContent(7, chosen);
+            return;
+        }
+
         if (option.Name is not { } name)
         {
             builder.AddContent(0, option.Content);

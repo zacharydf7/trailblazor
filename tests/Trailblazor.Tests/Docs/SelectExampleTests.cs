@@ -204,4 +204,31 @@ public class SelectExampleTests : DocsTest
         Assert.Equal("Shelter 4", shelter.Text);
         Assert.False(shelter.IsOpen);
     }
+
+    [Fact]
+    public async Task ChosenTextExample_ShouldShowTheShortNamesWhileTheListShowsThemInFull_WhenAFormatIsChosen()
+    {
+        var cut = Render<SelectChosenTextExample>();
+        var kept = cut.Tb().Select("Formats to keep");
+
+        await kept.ChooseAsync("Structured (.json)");
+
+        Assert.Equal("Structured", cut.Tb().Select("Export format").Text);
+        Assert.Equal("Standard, Structured, Plain", kept.Text);
+        Assert.Contains("Plain (.txt)", kept.Options);
+    }
+
+    [Fact]
+    public async Task ReloadExample_ShouldLoadOnce_WhenSeveralChoicesAreMadeBeforeTheListCloses()
+    {
+        var cut = Render<SelectReloadExample>();
+        var regions = cut.Tb().Select("Regions");
+        await regions.OpenAsync();
+
+        await regions.ChooseAsync("Coast", "Forest");
+        Assert.Contains("Trails loaded 1 time, for every region.", cut.Markup);
+        await regions.CloseAsync();
+
+        Assert.Contains("Trails loaded 2 times, for Coast, Forest.", cut.Markup);
+    }
 }

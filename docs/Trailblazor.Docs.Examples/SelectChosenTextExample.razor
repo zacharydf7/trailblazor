@@ -1,0 +1,14 @@
+<TbStack Gap="2" Style="max-inline-size: 22rem">
+    <TbSelect Label="Export format" @bind-Value="_format" Items="Formats" ChosenText="@Short" />
+    <TbMultiSelect Label="Formats to keep" @bind-Value="_kept" Items="Formats" ChosenText="@Short" Chips />
+</TbStack>
+
+@code {
+    private static readonly string[] Formats = ["Standard (.docx)", "Structured (.json)", "Plain (.txt)"];
+
+    private string? _format = "Structured (.json)";
+    private IReadOnlyList<string> _kept = ["Standard (.docx)", "Plain (.txt)"];
+
+    // The name before the file type, such as "Standard" for "Standard (.docx)".
+    private static string Short(string? format) => format?.Split(" (")[0] ?? "";
+}

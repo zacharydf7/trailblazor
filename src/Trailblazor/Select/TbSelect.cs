@@ -44,6 +44,15 @@ public class TbSelect<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes
     [Parameter]
     public Func<TValue, string?>? ItemGroup { get; set; }
 
+    /// <summary>The shorter text a chosen value shows in the select, in place of its option's content, such as
+    /// "Standard" for "Standard (.docx)". Screen readers read it there too; the list still shows the full content.
+    /// </summary>
+    [Parameter]
+    public Func<TValue, string>? ChosenText { get; set; }
+
+    private protected override string? ChosenTextOf(object? value) =>
+        ChosenText is { } text && value is TValue chosen ? text(chosen) : null;
+
     private protected override void UseItems() => UseItems(Items, ItemText, ItemTemplate, ItemDisabled, ItemGroup);
 
     private protected override bool Multiple => false;

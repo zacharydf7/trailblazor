@@ -234,6 +234,10 @@ override Trailblazor.GridLoadFailure.ToString() -> string!
 static Trailblazor.GridLoadFailure.operator !=(Trailblazor.GridLoadFailure? left, Trailblazor.GridLoadFailure? right) -> bool
 static Trailblazor.GridLoadFailure.operator ==(Trailblazor.GridLoadFailure? left, Trailblazor.GridLoadFailure? right) -> bool
 Trailblazor.TbMenu.DisabledReason.get -> string?
+Trailblazor.TbSelect<TValue>.ChosenText.get -> System.Func<TValue, string!>?
+Trailblazor.TbSelect<TValue>.ChosenText.set -> void
+Trailblazor.TbMultiSelect<TItem>.ChosenText.get -> System.Func<TItem, string!>?
+Trailblazor.TbMultiSelect<TItem>.ChosenText.set -> void
 Trailblazor.TbAutocomplete<TValue>.MaxLength.get -> int?
 Trailblazor.TbAutocomplete<TValue>.MaxLength.set -> void
 Trailblazor.TbAutocomplete<TValue>.ShowCount.get -> bool

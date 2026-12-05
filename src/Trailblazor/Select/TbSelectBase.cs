@@ -164,6 +164,9 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
     // The text shown for a chosen value that no option has, or null when an option has it or nothing is chosen.
     private protected virtual string? UnmatchedValueText => null;
 
+    // The shorter text a chosen option's value shows in the field and its chip, or null to show the option's content.
+    private protected virtual string? ChosenTextOf(object? value) => null;
+
     // The field's value once nothing is chosen.
     private protected abstract TValue? Cleared { get; }
 
@@ -235,6 +238,8 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
         builder.AddComponentParameter(7, nameof(SelectDisplay.MaxShown), MaxShownCount);
         builder.AddComponentParameter(8, nameof(SelectDisplay.MoreFormat),
             Labels.More ?? Localizer[TbStrings.MultiSelectMore]);
+        builder.AddComponentParameter(9, nameof(SelectDisplay.ChosenText),
+            (Func<ISelectOption, string?>)(option => ChosenTextOf(option.Value)));
         builder.AddComponentReferenceCapture(6, display => _display = (SelectDisplay)display);
         builder.CloseComponent();
     };
@@ -557,7 +562,7 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
     }
 
     // The script reports a chip removed by its button or by Backspace, with the text the chip shows, which is said
-    // aloud unless its option is named by its Text; focus returns to the combobox, since the button went with its chip.
+    // aloud unless ChosenText or the option's Text names it; focus returns to the combobox, since the button went with its chip.
     // A second removal can arrive before the first reaches the page, so a chip whose option is no longer chosen is
     // ignored rather than removing another.
     private async Task OnRemoveChipAsync(string optionId, string text)
@@ -572,7 +577,8 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
         Telemetry.Used(TelemetryName, "remove");
         await SetValueAsync(Choose(option.Value), edit: ValueEdit.Uncounted);
         StateHasChanged();
-        Announcer.Polite(string.Format(CultureInfo.CurrentCulture, RemovedFormat, option.Name ?? text));
+        Announcer.Polite(string.Format(CultureInfo.CurrentCulture, RemovedFormat,
+            ChosenTextOf(option.Value) ?? option.Name ?? text));
         if (!_disposed)
         {
             await _combobox.FocusAsync();

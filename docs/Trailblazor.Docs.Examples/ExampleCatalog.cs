@@ -12535,7 +12535,21 @@ public static class ExampleCatalog
                     + "as a chip, and the field shows that content once it's chosen. Its words name the option. `Text` "
                     + "is for content without words, such as an image, and replaces that name, so include any words "
                     + "the option shows. A [smart paste](components/smart-paste) chooses an option by its `Text`, so "
-                    + "an option with content needs one for that too.", typeof(SelectContentExample)),
+                    + "an option with content needs one for that too. For less in the field, see "
+                    + "[shorter text once chosen](components/select#chosen-text).", typeof(SelectContentExample)),
+                new("chosen-text", "Shorter text once chosen", "`ChosenText` gives a chosen option shorter text for "
+                    + "the field, such as \"Standard\" for \"Standard (.docx)\", while the list still shows each "
+                    + "option in full. It receives the option's value, and the text it returns replaces the option's "
+                    + "content in the field and, in a `TbMultiSelect`, on each chip and in what's said as a chip is "
+                    + "removed. Typing in the closed field and a [smart paste](components/smart-paste) still match "
+                    + "the option's own text.",
+                    typeof(SelectChosenTextExample)),
+                new("reload-on-close", "Reloading once the list closes", "To reload data when the choices change, "
+                    + "but not once for each choice made in an open `TbMultiSelect`, note the change in "
+                    + "`@bind-Value:after` while the list is open, and reload when `OpenChanged` reports it closed. "
+                    + "Keep whether the list is open from `OpenChanged`, and reload at once in `@bind-Value:after` "
+                    + "while it's closed, as when a chip is removed. Choose a few regions, then close the list: the "
+                    + "trails load once. Then remove a chip.", typeof(SelectReloadExample)),
                 new("filtering", "Filtering", "`Filterable` adds a box above the list. Matching ignores case and "
                     + "accents, and groups with no matches hide.", typeof(SelectFilterExample)),
                 new("search", "Searching a server", "`Search` on a `TbMultiSelect` finds the options for what is typed "
@@ -12744,6 +12758,8 @@ public static class ExampleCatalog
                 "With `Filterable`, `Search` or `NewItem`, the popup is a `dialog` named by the `Label`, and the box "
                     + "above the list by `Labels.Filter`.",
                 "The option that adds typed text is named \"Add “text”\" (`Labels.Add`).",
+                "With `ChosenText`, the field and each chip name a chosen option by that text, which screen readers "
+                    + "hear as the field's value; the list still names the option by its own words.",
             ],
             Announcements =
             [
@@ -12820,6 +12836,8 @@ public static class ExampleCatalog
             [
                 "It renders as the browser's own `<select>`, so it still works and posts with its form.",
                 "In a single select, a value no option has stays chosen in the native select.",
+                "`ChosenText` applies once the page is interactive; until then the native select shows each chosen "
+                    + "option's full text.",
                 "A `ReadOnly` native select puts its choice back whenever the user changes it, and posts. A `Disabled` "
                     + "one doesn't post.",
                 "Until the page is interactive, an option with `Text` shows that text instead of its content, since the "
@@ -12910,6 +12928,9 @@ public static class ExampleCatalog
                 "To choose options, `await page.Tb().Select(\"Shipping\").ChooseAsync(\"Express (1 day)\")` from "
                     + "`Trailblazor.Testing.Playwright` opens the list, picks them and waits for the page.",
                 "The helper works on the native `<select>` too, and works the same on a `Filterable` select.",
+                "With `ChosenText`, the helper's `Text` (`TextAsync()` in Playwright) reads the shorter text the "
+                    + "field shows, while `ChooseAsync`, `UnchooseAsync`, `Selected` and `Option` use each option's "
+                    + "own name.",
                 "For selects that share a label, as in rows of an editable list, pass a locator instead: "
                     + "`page.Tb().Select(row.GetByLabel(\"Size\"))`, or `page.Locator(\"#size\")` for one with an "
                     + "`id`.",

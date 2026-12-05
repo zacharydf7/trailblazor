@@ -1,0 +1,44 @@
+<TbStack Gap="2" Style="max-inline-size: 22rem">
+    <TbMultiSelect Label="Regions" @bind-Value="_regions" @bind-Value:after="OnRegionsChanged"
+                   OpenChanged="OnOpenChanged" Items="Regions" Chips Placeholder="Every region" />
+    <TbText>Trails loaded @_loads @(_loads == 1 ? "time" : "times"), for @_loadedFor.</TbText>
+</TbStack>
+
+@code {
+    private static readonly string[] Regions = ["Coast", "Desert", "Forest", "Mountains"];
+
+    private IReadOnlyList<string> _regions = [];
+    private bool _open;
+    private bool _changed;
+    private int _loads = 1;
+    private string _loadedFor = "every region";
+
+    // Choices made while the list is open wait for it to close; a chip removed while it's closed reloads at once.
+    private void OnRegionsChanged()
+    {
+        if (_open)
+        {
+            _changed = true;
+        }
+        else
+        {
+            Reload();
+        }
+    }
+
+    private void OnOpenChanged(bool open)
+    {
+        _open = open;
+        if (!open && _changed)
+        {
+            Reload();
+        }
+    }
+
+    private void Reload()
+    {
+        _changed = false;
+        _loads++;
+        _loadedFor = _regions.Count == 0 ? "every region" : string.Join(", ", _regions);
+    }
+}

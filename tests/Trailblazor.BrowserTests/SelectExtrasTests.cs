@@ -51,6 +51,20 @@ public class SelectExtrasTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ReloadExample_ShouldLoadOnceAsTheListClosesAndAtOnceForAChip_WhenChoicesChange(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/select/reload-on-close");
+        var loads = page.GetByText("Trails loaded");
+
+        await page.Tb().Select("Regions").ChooseAsync("Coast", "Forest");
+        await Expect(loads).ToHaveTextAsync("Trails loaded 2 times, for Coast, Forest.");
+        await page.GetByRole(AriaRole.Combobox, new() { Name = "Regions" }).Locator("[data-part=chip]").First
+            .Locator("[data-part=chip-remove]").ClickAsync();
+
+        await Expect(loads).ToHaveTextAsync("Trails loaded 3 times, for Forest.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Chips_ShouldBeSmallChipsWithA24PixelRemoveTarget_WhenShown(string browser)
     {
         var page = await OpenExtrasAsync(browser);
