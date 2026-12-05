@@ -33,8 +33,10 @@ public class CircuitTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Keyboard.PressAsync("Escape");
 
         var logs = await LogsUntilDisposedAsync(circuit, from);
+        // The grid page's failed-content example starts offline, so its loads fail on purpose and the grid warns.
         Assert.Empty(logs.Where(record => record.Level >= LogLevel.Warning
-                && (record.GetStructuredStateValue("CircuitId") is not { } id || id == circuit))
+                && (record.GetStructuredStateValue("CircuitId") is not { } id || id == circuit)
+                && !(record.Level == LogLevel.Warning && record.Exception?.Message == "The patrol log is offline."))
             .Select(record => $"{record.Category}: {record.Message} {record.Exception}"));
     }
 
