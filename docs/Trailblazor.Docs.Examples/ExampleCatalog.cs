@@ -17103,10 +17103,13 @@ public static class ExampleCatalog
             [
                 new(["Ctrl+K"], "Opens the palette, or closes it, unless another modal dialog is open. ⌘K on a Mac; "
                     + "`Shortcut` changes it. A `TbHotkeysHelp` lists it as \"Search commands\", or "
-                    + "`Labels.Shortcut`.") { When = "Anywhere on the page" },
+                    + "`Labels.Shortcut`. Letters, Backspace and Enter typed right after it, before the search box "
+                    + "has focus, as on a slow connection, apply to the search once it does; Escape or a click drops "
+                    + "them.") { When = "Anywhere on the page" },
                 new(["Down", "Up"], "Moves to the next or previous command, wrapping around and skipping disabled "
                     + "ones; focus stays in the search box.") { When = "In the search box" },
-                new(["Enter"], "Runs the active command.") { When = "In the search box" },
+                new(["Enter"], "Runs the active command. While the results are still for an earlier search, it "
+                    + "waits for them, then runs the best match for everything typed.") { When = "In the search box" },
                 new(["Escape"], "Closes the palette and returns focus to where it was.") { When = "In the palette" },
             ],
             Labeling =
@@ -17166,6 +17169,9 @@ public static class ExampleCatalog
                 "`page.Tb().CommandPalette().OpenAsync()` presses the palette's shortcut to open it, and returns once "
                     + "your `OpenChanged` has finished, which its hotkey counts in `data-commits`.",
                 "`SearchAsync(\"trail\")` and `ChooseAsync(\"New trail\")` wait for the results and for `OnChoose`.",
+                "Once the shortcut works, a script can type and press Enter straight after it: the palette keeps "
+                    + "letters, Backspace and Enter until its search box has focus, and Enter waits for the results. "
+                    + "Wait for the box's focus, as `OpenAsync` does, before pressing Down or Up.",
                 "In bUnit, `cut.Tb().CommandPalette()` has the same `OpenAsync`, `SearchAsync` and `ChooseAsync`.",
                 "Without the helpers, wait until `[data-command-palette] [data-part=hotkey]` has `data-ready` set to "
                     + "its shortcut, such as `Mod+K`, then press `ControlOrMeta+K`, or click the app's own button.",

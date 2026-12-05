@@ -152,3 +152,70 @@ public class SlowLinkTreeGridTests(BrowserFixture fixture) : TreeGridTests(fixtu
 {
     protected override Task PreparePageAsync(IPage page) => page.UseSlowLinkAsync(SlowLinkDelay.Value);
 }
+
+// Opening the palette and searching each take round trips, so typing and Enter can get ahead of them on a slow link.
+public class SlowLinkCommandPaletteTests(BrowserFixture fixture) : BrowserTest(fixture)
+{
+    protected override Task PreparePageAsync(IPage page) => page.UseSlowLinkAsync(SlowLinkDelay.Value);
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Shortcut_ShouldPutTheKeysTypedWhileItOpensInTheSearch_WhenTheyComeBeforeTheSearchHasFocus(
+        string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Open commands" }).FocusAsync();
+
+        await page.Keyboard.PressAsync("ControlOrMeta+K");
+        await page.Keyboard.TypeAsync("trailx");
+        await page.Keyboard.PressAsync("Backspace");
+        await page.Keyboard.TypeAsync("s");
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(page.GetByTestId("chosen")).ToHaveTextAsync("Trails");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Enter_ShouldRunTheBestMatchForEverythingTyped_WhenTheResultsAreStillForAnEarlierSearch(
+        string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Open commands" }).ClickAsync();
+        var search = page.GetByRole(AriaRole.Combobox, new() { Name = "Command palette" });
+        await Expect(search).ToHaveAttributeAsync("data-ready", "");
+        await Expect(search).ToBeFocusedAsync();
+
+        // Before any answer, the results are all the commands, led by "New tab".
+        await page.Keyboard.TypeAsync("tr");
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(page.GetByTestId("chosen")).ToHaveTextAsync("Trails");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Enter_ShouldRunNothing_WhenMoreIsTypedBeforeTheResultsCatchUp(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Open commands" }).ClickAsync();
+        var search = page.GetByRole(AriaRole.Combobox, new() { Name = "Command palette" });
+        await Expect(search).ToHaveAttributeAsync("data-ready", "");
+        await Expect(search).ToBeFocusedAsync();
+
+        await page.Keyboard.TypeAsync("t");
+        await page.Keyboard.PressAsync("Enter");
+        await page.Keyboard.TypeAsync("r");
+        await Expect(page.GetByRole(AriaRole.Listbox)).ToHaveAttributeAsync("data-query", "tr");
+        // Long enough for a click on the results for "tr" to reach the server and its answer to come back.
+        await page.WaitForTimeoutAsync(1000);
+
+        await Expect(page.GetByTestId("chosen")).ToBeEmptyAsync();
+        await Expect(search).ToHaveValueAsync("tr");
+    }
+
+    private async Task<IPage> OpenReadyAsync(string browser)
+    {
+        var page = await OpenAsync(browser, "/command-palette");
+        await Expect(page.Locator("[data-command-palette='Command palette'] [data-part=hotkey]"))
+            .ToHaveAttributeAsync("data-ready", "Mod+K");
+        return page;
+    }
+}

@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.JSInterop;
 using Trailblazor.Primitives;
 
 namespace Trailblazor;
@@ -21,6 +22,8 @@ public sealed partial class TbCommandPalette<TItem> : TbComponentBase
     private int? _announcedCount;
     private int _chosen;
     private ControlTelemetry? _telemetry;
+    private ElementReference _marker;
+    private bool _keepsEarlyKeys;
 
     /// <summary>Creates the command palette.</summary>
     public TbCommandPalette() => _choose = new(item => args => ChooseAsync(item, args));
@@ -124,6 +127,9 @@ public sealed partial class TbCommandPalette<TItem> : TbComponentBase
     [Inject]
     private NavigationManager Navigation { get; set; } = default!;
 
+    [Inject]
+    private JsModuleLoader Modules { get; set; } = default!;
+
     private ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
 
     private string LabelText => Label ?? Localizer[TbStrings.CommandPaletteLabel];
@@ -161,7 +167,26 @@ public sealed partial class TbCommandPalette<TItem> : TbComponentBase
     }
 
     /// <inheritdoc />
-    protected override void OnAfterRender(bool firstRender) => Telemetry.Rendered(TelemetryName);
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        Telemetry.Rendered(TelemetryName);
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            var module = await Modules.ImportAsync("./_content/Trailblazor/command-palette.js");
+            await module.InvokeVoidAsync("keepEarlyKeys", _marker);
+            _keepsEarlyKeys = true;
+            StateHasChanged();
+        }
+        catch (JSDisconnectedException)
+        {
+            // The circuit is gone, and the palette went with it.
+        }
+    }
 
     private string TextOf(TItem item) => ItemText?.Invoke(item) ?? item?.ToString() ?? "";
 

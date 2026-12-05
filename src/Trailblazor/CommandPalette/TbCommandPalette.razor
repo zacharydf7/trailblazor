@@ -13,9 +13,10 @@
 </TbDialog>
 @* The palette shows nothing until it opens, so this marks where it is and the shortcut that opens it. The hotkey
    inside sets its own data-ready to the shortcut once it works, and data-commits counts the choices the app has
-   handled, which tests wait for. *@
-<span hidden data-command-palette="@LabelText" data-shortcut="@Shortcut" data-commits="@_chosen">
-    @if (Shortcut is not null)
+   handled, which tests wait for. The hotkey renders once the script that keeps the keys typed while the palette opens
+   is attached, so its data-ready means both work. *@
+<span @ref="_marker" hidden data-command-palette="@LabelText" data-shortcut="@Shortcut" data-commits="@_chosen">
+    @if (Shortcut is not null && _keepsEarlyKeys)
     {
         <TbHotkey Keys="@Shortcut" AllowCharacterKey OnPress="OnShortcutAsync"
                   Description="@(Labels.Shortcut ?? Localizer[TbStrings.CommandPaletteShortcut])" />
