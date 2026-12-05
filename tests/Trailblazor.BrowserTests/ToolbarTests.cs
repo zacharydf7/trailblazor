@@ -493,6 +493,26 @@ public class ToolbarTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Toolbar_ShouldShowAButtonsKeysAndDescriptionAndTellScreenReaders_WhenItHasThem(string browser)
+    {
+        var page = await OpenToolbarAsync(browser, "/examples/toolbar/tips");
+        var mark = Toolbar(page, "Route marks").GetByRole(AriaRole.Button, new() { Name = "Mark the route" });
+        var undo = Toolbar(page, "Route marks").GetByRole(AriaRole.Button, new() { Name = "Undo" });
+
+        await Expect(mark).ToHaveAccessibleDescriptionAsync("Draws a line along the trail as you drag.");
+        await Expect(mark).ToHaveAttributeAsync("aria-keyshortcuts", "Alt+Shift+P");
+        await mark.FocusAsync();
+        var tip = page.Locator("[role=tooltip]:popover-open", new() { HasText = "Draws a line" });
+        await Expect(tip.Locator("[data-part=key]")).ToHaveTextAsync(["Alt", "Shift", "P"]);
+
+        // A text button has the tooltip too, with the reason in the description's place while it's off.
+        await undo.FocusAsync();
+        await Expect(page.Locator("[role=tooltip]:popover-open", new() { HasText = "Nothing to undo yet." }))
+            .ToContainTextAsync("Undo");
+        await Expect(undo).ToHaveAccessibleDescriptionAsync("Nothing to undo yet.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Toolbar_ShouldNotDescribeAnIconButtonByItsOwnName_WhenItsTooltipRepeatsIt(string browser)
     {
         var page = await OpenToolbarAsync(browser);

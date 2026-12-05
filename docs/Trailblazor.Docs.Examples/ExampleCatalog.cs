@@ -5725,6 +5725,17 @@ public static class ExampleCatalog
                     + "`IconOnly` leaves the text to a tooltip. A disabled one with a `DisabledReason`, such as "
                     + "the \"Share the album\" button here, says why it's off, as a [button](components/button#disabled) "
                     + "does, and the arrow keys still reach it.", typeof(RibbonButtonsExample)),
+                new("tips", "Descriptions and shortcuts", "`Description` adds a sentence on what a "
+                    + "`TbRibbonButton` does to its tooltip, under its name, and `Shortcut` shows its keys beside the "
+                    + "name. Screen readers hear the description as the button's description, and the keys through "
+                    + "`aria-keyshortcuts`. A button with a `Label` it shows has its name in a tooltip only when it "
+                    + "has one of them. While the button is off, its `DisabledReason` takes the description's place, "
+                    + "as on the trash button until a stop is added. `Shortcut` doesn't listen for the keys, so pair "
+                    + "it with a [hotkey](components/hotkeys) that does, as this ribbon does. Try Alt+Shift+N.\n\n"
+                    + "Don't wrap a ribbon button in a `TbTooltip`: where the button has a tooltip of its own, when "
+                    + "it's `IconOnly`, off with a reason, or has a `Description` or `Shortcut`, the outer one never "
+                    + "shows, yet screen readers still read it. Use `Description` and `Shortcut` instead.",
+                    typeof(RibbonTipsExample)),
                 new("toggles", "Toggle buttons", "`@bind-Pressed` makes a `TbRibbonButton` a toggle, which stays on "
                     + "until it is pressed again.", typeof(RibbonToggleExample)),
                 new("controls", "Other controls", "A group takes other controls too, such as a select, and a "
@@ -5814,7 +5825,9 @@ public static class ExampleCatalog
                 "The tabs are a `tablist` named by the ribbon's required `AriaLabel`. Each tab's commands are a "
                     + "`toolbar` named by the tab's `Title`, inside the tab's `tabpanel`.",
                 "Each `TbRibbonGroup` is a `group` named by its `Label`.",
-                "A `TbRibbonButton` is named by its `Label`, which an `IconOnly` button shows in a tooltip.",
+                "A `TbRibbonButton` is named by its `Label`, which an `IconOnly` button shows in a tooltip. Its "
+                    + "`Description` is its accessible description, and its `Shortcut` is its `aria-keyshortcuts`; the "
+                    + "tooltip's lines are hidden from screen readers, so nothing is read twice.",
                 "The collapse button is named by `Labels.Collapse`, \"Ribbon commands\" unless set.",
                 "A tab with a `Context` keeps its `Title` as its name and takes the context, such as \"Table "
                     + "tools\", as its description, followed by its keys when it has a `KeyTip`.",
@@ -5846,8 +5859,9 @@ public static class ExampleCatalog
                 "A control that no key reaches says none: a disabled one, a command of a disabled tab or of a tab "
                     + "without a key tip, and a command in a collapsed group whose button has none. A key tip on an "
                     + "element around a field is described on the field.",
-                "While key tips show, each control with a badge also names its key in `aria-keyshortcuts`, and the "
-                    + "badge itself stays out of the control's name.",
+                "While key tips show, each control with a badge also names its key in `aria-keyshortcuts`, in place "
+                    + "of a `Shortcut`'s keys, which come back when the badges go. The badge itself stays out of the "
+                    + "control's name.",
             ],
             Accessibility =
             [
@@ -5983,6 +5997,8 @@ public static class ExampleCatalog
                 new("group-label", "The group's name, under its controls."),
                 new("group-button", "The button a group collapses into when the ribbon is too narrow, hidden until "
                     + "then."),
+                new("description", "A hidden element beside a `TbRibbonButton` with a `Description`, which describes "
+                    + "the button."),
             ],
             Anatomy = """
                 <TbRibbon AriaLabel="…">
@@ -6033,6 +6049,9 @@ public static class ExampleCatalog
                 "In Playwright, `ToHaveAccessibleDescriptionAsync(\"Key tip: Alt, H, B\")` checks a control's keys, "
                     + "and a test that reads the description of a ribbon control with a key tip finds them at its "
                     + "end.",
+                "A button's `Shortcut` is in its `aria-keyshortcuts` and its `Description` is its accessible "
+                    + "description, so `ToHaveAccessibleDescriptionAsync` checks it; with a key tip, the keys follow "
+                    + "the description.",
                 "A tab with a `Context` is found by its `Title` like any other.",
                 "Check a tab's context with `ToHaveAccessibleDescriptionAsync(\"Table tools\")` in Playwright, or "
                     + "with \"Table tools Key tip: Alt, J\" when the tab has the key tip J.",
@@ -6096,6 +6115,17 @@ public static class ExampleCatalog
                     + "A disabled icon button with a `DisabledReason`, such as the Share notes button here, shows its "
                     + "name and the reason in one tooltip, and in the menu the reason is its item's description.",
                     typeof(ToolbarExample)),
+                new("tips", "Descriptions and shortcuts", "`Description` adds a sentence on what a "
+                    + "`TbToolbarButton` does to its tooltip, under its name, and `Shortcut` shows its keys beside "
+                    + "the name. Screen readers hear the description as the button's description, and the keys "
+                    + "through `aria-keyshortcuts`. A text button shows its name in a tooltip only when it has one of "
+                    + "them. While the button is off, its `DisabledReason` takes the description's place. A button "
+                    + "that moves into the overflow menu keeps both. `Shortcut` doesn't listen for the keys, so pair "
+                    + "it with a [hotkey](components/hotkeys) that does, as this toolbar does. Try Alt+Shift+P.\n\n"
+                    + "Don't wrap a toolbar button in a `TbTooltip`: where the button has a tooltip of its own, with "
+                    + "an `Icon`, a `Description`, a `Shortcut` or a reason it's off, the outer one never shows, yet "
+                    + "screen readers still read it. Use `Description` and `Shortcut` instead.",
+                    typeof(ToolbarTipsExample)),
                 new("overflow-label", "Naming the menu", "`OverflowLabel` names the button that opens the overflow "
                     + "menu. The name is \"More\" unless set.", typeof(ToolbarOverflowExample)),
                 new("vertical", "Vertical", "`Vertical` stacks the controls in a column, and the up and down arrows "
@@ -6122,6 +6152,9 @@ public static class ExampleCatalog
                 "A `TbToolbarButton` shows its `Label`. With an `Icon`, it is an icon button named by its "
                     + "`AriaLabel`, which its tooltip shows too.",
                 "The overflow menu's button is named by `OverflowLabel`, \"More\" unless set.",
+                "A `TbToolbarButton`'s `Description` is its accessible description, and its `Shortcut` is its "
+                    + "`aria-keyshortcuts`, in the row and in the overflow menu. The tooltip's lines are hidden from "
+                    + "screen readers, so nothing is read twice.",
             ],
             Announcements =
             [
@@ -6175,6 +6208,8 @@ public static class ExampleCatalog
             DataParts =
             [
                 new("overflow", "The More menu that holds the items a narrow toolbar can't fit."),
+                new("description", "A hidden element beside a `TbToolbarButton` with a `Description`, which "
+                    + "describes the button."),
             ],
             Anatomy = """
                 <TbToolbar AriaLabel="…">
@@ -6191,6 +6226,9 @@ public static class ExampleCatalog
                     + "`cut.Tb().Toolbar(...)` in bUnit, clicks a toolbar button by its name once the toolbar is "
                     + "ready.",
                 "In Playwright, `ClickAsync` chooses the button from the More menu when it has moved there.",
+                "A button's `Shortcut` is in its `aria-keyshortcuts`, such as `Alt+Shift+P`, with `Mod` written as "
+                    + "both, such as `Control+P Meta+P`. Its `Description` is its accessible description, so "
+                    + "`ToHaveAccessibleDescriptionAsync` checks it.",
                 "By hand, find the button with `GetByRole(AriaRole.Button, new() { Name = \"Add a note\" })`.",
                 "To test the overflow by hand, set the page's viewport narrow, wait for the toolbar's `data-ready`, "
                     + "open the menu button named \"More\" and choose the `menuitem`.",

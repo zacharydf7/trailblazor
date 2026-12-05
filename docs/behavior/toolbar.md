@@ -45,6 +45,7 @@ Familiar apps: Google Docs' toolbar and its overflow menu, the editor actions in
 
 ## Focus
 
+- [x] A button's `Description` and `Shortcut` show in its tooltip on focus, the keys beside the name and the description under it, while screen readers hear the description as the button's description and the keys through `aria-keyshortcuts`. A text button shows its name in a tooltip only with one of them, and while the button is off its reason takes the description's place. Its item in the overflow menu carries both. `ToolbarTests.Toolbar_ShouldShowAButtonsKeysAndDescriptionAndTellScreenReaders_WhenItHasThem`, `TbToolbarTests.Render_ShouldShowTheKeysAndDescriptionInTheTooltipAndTellScreenReaders_WhenAButtonHasThem`, `TbToolbarTests.Render_ShouldPutTheReasonInTheDescriptionsPlace_WhenTheButtonIsOffWithAReason`, `TbToolbarTests.Render_ShouldShowATextButtonsTooltip_WhenItHasADescriptionOrKeys`, `TbToolbarTests.Overflow_ShouldCarryTheDescriptionAndKeysOver_WhenAButtonMoves`
 - [x] The tab stop stays on the last focused control, which a click also moves it to, and is still there after the toolbar is hidden and shown again. `ToolbarTests.Toolbar_ShouldKeepTheTabStopOnTheLastFocusedControl_WhenHiddenAndShownAgain`
 - [x] It stays one tab stop when a toggle group inside changes from outside. `ToolbarTests.Toolbar_ShouldKeepOneTabStop_WhenAToggleGroupInsideItChangesFromOutside`
 - [x] Controls in a popup inside the toolbar aren't part of its keys. `ToolbarTests.ToggleGroup_ShouldKeepItsOwnKeys_WhenInAPopupInsideAToolbar`

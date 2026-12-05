@@ -289,6 +289,48 @@ public class TbRibbonTests : BunitContext
     }
 
     [Fact]
+    public void Button_ShouldShowTheKeysAndDescriptionInOneTooltipAndTellScreenReaders_WhenIconOnlyHasThem()
+    {
+        var cut = Render<TbRibbonButton>(parameters => parameters.Add(button => button.Label, "Paste")
+            .Add(button => button.Icon, Square).Add(button => button.IconOnly, true)
+            .Add(button => button.Description, "Pastes what you copied last.").Add(button => button.Shortcut, "Mod+V"));
+
+        var button = cut.Find("button");
+        var tooltip = cut.Find("[role=tooltip]");
+        Assert.Single(cut.FindAll("[role=tooltip]"));
+        Assert.Equal(("true", "Pastes what you copied last."), (tooltip.GetAttribute("aria-hidden"),
+            tooltip.QuerySelectorAll(".tb-tooltip__line")[1].TextContent));
+        Assert.NotNull(tooltip.QuerySelector(".tb-tooltip__keys"));
+        Assert.Equal("Control+V Meta+V", button.GetAttribute("aria-keyshortcuts"));
+        Assert.Equal("Pastes what you copied last.",
+            cut.Find($"#{button.GetAttribute("aria-describedby")}").TextContent);
+    }
+
+    [Fact]
+    public void Button_ShouldPutTheReasonInTheDescriptionsPlace_WhenATextButtonIsOffWithAReason()
+    {
+        var cut = Render<TbRibbonButton>(parameters => parameters.Add(button => button.Label, "Paste")
+            .Add(button => button.Large, true).Add(button => button.Description, "Pastes what you copied last.")
+            .Add(button => button.Disabled, true).Add(button => button.DisabledReason, "Copy something first."));
+
+        Assert.Equal(["Paste", "Copy something first."],
+            cut.FindAll("[role=tooltip] .tb-tooltip__line").Select(line => line.TextContent.Trim()));
+        Assert.Single(cut.FindAll("[role=tooltip]"));
+        Assert.Empty(cut.FindAll("[data-part=description]"));
+        Assert.Equal("Copy something first.",
+            cut.Find($"#{cut.Find("button").GetAttribute("aria-describedby")}").TextContent);
+    }
+
+    [Fact]
+    public void Button_ShouldThrow_WhenItsShortcutCantBeRead()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => Render<TbRibbonButton>(parameters => parameters
+            .Add(button => button.Label, "Paste").Add(button => button.Shortcut, "Hyper+V")));
+
+        Assert.Contains("can't read the shortcut", error.Message);
+    }
+
+    [Fact]
     public void Button_ShouldThrow_WhenIconOnlyHasNoIconOrIsLarge()
     {
         Assert.Contains("needs an Icon", Assert.Throws<InvalidOperationException>(() => Render<TbRibbonButton>(

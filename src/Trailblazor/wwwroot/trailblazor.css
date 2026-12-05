@@ -5675,6 +5675,16 @@
         display: block;
     }
 
+    .tb-tooltip__keys {
+        margin-inline-start: var(--tb-space-2);
+    }
+
+    /* The bubble's background is the text color, so the plus between keys inherits the bubble's text instead of its
+       muted color. */
+    .tb-tooltip .tb-kbd__plus {
+        color: inherit;
+    }
+
     /* The tooltip of a button's reason sits inside the button, so it doesn't show the button's cursor. */
     .tb-button--reason > .tb-tooltip {
         cursor: default;
@@ -12142,6 +12152,12 @@
         align-self: stretch;
         min-inline-size: var(--tb-space-12);
         padding-block: var(--tb-space-1);
+    }
+
+    /* A tooltip's anchor around a large button is the grid's item, so it takes the whole column. */
+    .tb-ribbon__items > .tb-tooltip-anchor:has(> .tb-ribbon__button--large) {
+        grid-row: 1 / -1;
+        align-self: stretch;
     }
 
     .tb-ribbon__button--large .tb-icon {

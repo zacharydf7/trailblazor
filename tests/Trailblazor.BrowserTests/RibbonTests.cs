@@ -109,6 +109,24 @@ public class RibbonTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Button_ShouldShowItsKeysAndDescriptionAndStayAColumnTall_WhenItIsLargeWithThem(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/ribbon/tips");
+        await Expect(Commands(page, "Route")).ToHaveAttributeAsync("data-ready", "");
+        var add = Button(page, "Add a waypoint");
+
+        var items = (await page.GetByRole(AriaRole.Group, new() { Name = "Waypoints" }).Locator("[data-part=items]")
+            .BoundingBoxAsync())!;
+        Assert.Equal(items.Height, (await add.BoundingBoxAsync())!.Height, 1.0);
+        await Expect(add).ToHaveAccessibleDescriptionAsync("Puts a stop at the middle of the map.");
+        await Expect(add).ToHaveAttributeAsync("aria-keyshortcuts", "Alt+Shift+N");
+        await add.FocusAsync();
+
+        await Expect(page.Locator("[role=tooltip]:popover-open").Locator("[data-part=key]"))
+            .ToHaveTextAsync(["Alt", "Shift", "N"]);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Group_ShouldStackItsSmallControlsBesideALargeButton_WhenItHoldsBoth(string browser)
     {
         var page = await OpenReadyAsync(browser);

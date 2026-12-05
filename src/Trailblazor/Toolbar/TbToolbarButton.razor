@@ -2,17 +2,35 @@
 @inherits TbComponentBase
 @implements IDisposable
 
-@* data-toolbar-item marks what the toolbar hides when the button moves into its overflow menu. *@
-@if (Icon is Icon icon)
+@* data-toolbar-item marks what the toolbar hides when the button moves into its overflow menu. The tooltip's lines
+   are hidden from screen readers, which hear the description, the reason and the keys from the button itself. *@
+@if (Icon is not null || HasTip)
 {
-    <TbTooltip Text="@AriaLabel" Placement="Placement.Bottom" data-toolbar-item="@Id" Describes="!ShowsReason"
-               TextContent="@(ShowsReason ? TbButtonBase.ReasonLines(AriaLabel, DisabledReason) : null)">
+    <TbTooltip Text="@AriaLabel" Placement="Placement.Bottom" data-toolbar-item="@Id" Describes="TipContent is null"
+               TextContent="@TipContent">
         <CascadingValue Value="_reasonTooltip" IsFixed="true">
-            <TbIconButton @attributes="AdditionalAttributes" Icon="icon" AriaLabel="@AriaLabel" Variant="Variant"
-                          Size="ShownSize" Disabled="Disabled" DisabledReason="@DisabledReason"
-                          BusyWhileRunning="BusyWhileRunning" OnClick="OnClick" TelemetryName="@TelemetryName"
-                          Class="@Class" Style="@Style" />
+            @if (Icon is Icon icon)
+            {
+                <TbIconButton @attributes="AdditionalAttributes" Icon="icon" AriaLabel="@AriaLabel" Variant="Variant"
+                              Size="ShownSize" Disabled="Disabled" DisabledReason="@DisabledReason"
+                              BusyWhileRunning="BusyWhileRunning" OnClick="OnClick" TelemetryName="@TelemetryName"
+                              Class="@Class" Style="@Style" aria-describedby="@DescribedBy"
+                              aria-keyshortcuts="@KeyShortcuts" />
+            }
+            else
+            {
+                <TbButton @attributes="AdditionalAttributes" Variant="Variant" Size="ShownSize" Disabled="Disabled"
+                          DisabledReason="@DisabledReason" BusyWhileRunning="BusyWhileRunning" OnClick="OnClick"
+                          TelemetryName="@TelemetryName" Class="@Class" Style="@Style" aria-describedby="@DescribedBy"
+                          aria-keyshortcuts="@KeyShortcuts">
+                    @Label
+                </TbButton>
+            }
         </CascadingValue>
+        @if (ShowsDescription)
+        {
+            <span id="@DescriptionId" hidden data-part="description">@Description</span>
+        }
     </TbTooltip>
 }
 else
@@ -50,6 +68,19 @@ else
     [Parameter]
     public Size Size { get; set; } = Size.Medium;
 
+    /// <summary>A sentence on what the button does, such as "Draws freehand lines", shown under its name in its
+    /// tooltip and read as its description. A text button shows its name in a tooltip only with this or a
+    /// <see cref="Shortcut"/>. Its item in the overflow menu shows it too.</summary>
+    [Parameter]
+    public string? Description { get; set; }
+
+    /// <summary>The keys that do what the button does, written as <see cref="TbKbd.Keys"/> are, such as
+    /// <c>"Mod+B"</c>. The tooltip shows them beside the name, and screen readers learn them through
+    /// <c>aria-keyshortcuts</c>. The button doesn't listen for them, so pair it with a <see cref="TbHotkey"/>
+    /// that does. Its item in the overflow menu shows them too.</summary>
+    [Parameter]
+    public string? Shortcut { get; set; }
+
     /// <summary>Turns the button, and its item in the overflow menu, off.</summary>
     [Parameter]
     public bool Disabled { get; set; }
@@ -62,6 +93,22 @@ else
     private readonly ReasonTooltip _reasonTooltip = new();
 
     private bool ShowsReason => Disabled && !string.IsNullOrWhiteSpace(DisabledReason);
+
+    private bool HasTip => !string.IsNullOrWhiteSpace(Description) || Shortcut is not null;
+
+    // While the button is off, its reason takes the description's place, as in a menu item.
+    private bool ShowsDescription => !string.IsNullOrWhiteSpace(Description) && !ShowsReason;
+
+    private RenderFragment? TipContent => ShowsReason || HasTip
+        ? TbButtonBase.TipLines(Name, ShowsReason ? DisabledReason : Description, Shortcut) : null;
+
+    private string DescriptionId => $"{Id}-description";
+
+    private string? DescribedBy => ClassNames.Joined([AdditionalAttributes?.GetValueOrDefault("aria-describedby")
+        as string, ShowsDescription ? DescriptionId : null], " ");
+
+    private string? KeyShortcuts => ClassNames.Joined([AdditionalAttributes?.GetValueOrDefault("aria-keyshortcuts")
+        as string, Shortcut is null ? null : KeyShortcut.Aria(Shortcut)], " ");
 
     /// <summary>Whether the button counts as busy while the task its <c>OnClick</c> returned is still running, as a
     /// <see cref="TbButton"/> does. Defaults to the app's <see cref="ButtonSettings.BusyWhileRunning"/>.</summary>
@@ -117,6 +164,7 @@ else
             throw new InvalidOperationException($"{nameof(TbToolbarButton)} needs a {nameof(Label)}.");
         }
 
+        KeyShortcut.Check(Shortcut, nameof(TbToolbarButton));
         Toolbar?.Refresh(this);
     }
 

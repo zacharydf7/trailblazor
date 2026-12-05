@@ -1,0 +1,34 @@
+<TbStack Gap="3">
+    <TbHotkey Keys="Alt+Shift+N" Description="Add a waypoint" OnPress="AddStop" />
+    <TbRibbon AriaLabel="Route tools">
+        <TbRibbonTab Title="Route">
+            <TbRibbonGroup Label="Waypoints">
+                <TbRibbonButton Large Label="Add a waypoint" Icon="ExampleIcons.Plus" Shortcut="Alt+Shift+N"
+                                Description="Puts a stop at the middle of the map."
+                                OnClick="AddStop" />
+                <TbRibbonButton Label="Find a place" Icon="ExampleIcons.Search"
+                                Description="Looks up a town, peak or trailhead by name."
+                                OnClick="@(() => _last = "Find a place")" />
+                <TbRibbonButton IconOnly Label="Star the route" Icon="ExampleIcons.Star"
+                                Description="Keeps the route at the top of your list."
+                                OnClick="@(() => _last = "Star the route")" />
+                <TbRibbonButton IconOnly Label="Clear the stops" Icon="ExampleIcons.Trash" Disabled="_stops == 0"
+                                DisabledReason="The route has no stops yet."
+                                Description="Takes every stop off the route."
+                                OnClick="@(() => { _stops = 0; _last = "Clear the stops"; })" />
+            </TbRibbonGroup>
+        </TbRibbonTab>
+    </TbRibbon>
+    <TbText>Stops: @_stops. Last route command: @(_last ?? "none").</TbText>
+</TbStack>
+
+@code {
+    private string? _last;
+    private int _stops;
+
+    private void AddStop()
+    {
+        _stops++;
+        _last = "Add a waypoint";
+    }
+}

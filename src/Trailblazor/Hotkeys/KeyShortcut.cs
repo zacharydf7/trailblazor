@@ -25,6 +25,15 @@ internal static class KeyShortcut
             + "\"Mod+S\" or \"Ctrl+Shift+P\", and separate alternates with spaces, as in \"E Ctrl+E\".");
     }
 
+    public static void Check(string? shortcut, string component)
+    {
+        if (shortcut is not null && !IsValid(shortcut))
+        {
+            throw new InvalidOperationException($"{component} can't read the shortcut \"{shortcut}\": end it with one "
+                + "key, after any of Mod, Ctrl, Alt, Shift and Meta, as in \"Mod+S\".");
+        }
+    }
+
     public static bool IsValid(string shortcut) => shortcut.Split('+') is [.. var modifiers, var key]
         && key.Trim().Length > 0 && modifiers.All(modifier => Modifiers.ContainsKey(modifier.Trim()));
 

@@ -1,0 +1,19 @@
+<TbStack Gap="3">
+    <TbHotkey Keys="Alt+Shift+P" Description="Mark the route" OnPress="@(() => _last = "Mark the route")" />
+    <TbHotkey Keys="Alt+Shift+E" Description="Clear the marks" OnPress="@(() => _last = "Clear the marks")" />
+    <TbToolbar AriaLabel="Route marks">
+        <TbToolbarButton AriaLabel="Mark the route" Icon="ExampleIcons.Pencil" Shortcut="Alt+Shift+P"
+                         Description="Draws a line along the trail as you drag."
+                         OnClick="@(() => _last = "Mark the route")" />
+        <TbToolbarButton AriaLabel="Clear the marks" Icon="ExampleIcons.Trash" Shortcut="Alt+Shift+E"
+                         Description="Takes every line off the map." OnClick="@(() => _last = "Clear the marks")" />
+        <TbToolbarSeparator />
+        <TbToolbarButton Label="Undo" Disabled DisabledReason="Nothing to undo yet."
+                         Description="Takes back the last mark." />
+    </TbToolbar>
+    <TbText>Last tool: @(_last ?? "none").</TbText>
+</TbStack>
+
+@code {
+    private string? _last;
+}

@@ -1,26 +1,49 @@
 @namespace Trailblazor
 @inherits TbComponentBase
 
-@if (IconOnly && Icon is Icon icon)
+@* The tooltip's lines are hidden from screen readers, which hear the description, the reason and the keys from the
+   button itself. *@
+@if (HasTip)
 {
-    <TbIconButton @attributes="AdditionalAttributes" Icon="icon" AriaLabel="@Label" ShowTooltip Variant="Variant.Text"
-                  Tone="Tone.Neutral" Size="Size.Small" Disabled="Disabled" DisabledReason="@DisabledReason"
-                  BusyWhileRunning="BusyWhileRunning" Pressed="Pressed" PressedChanged="PressedChanged"
-                  OnClick="OnClick" TelemetryName="@TelemetryName" Class="@ClassNames.Join("tb-ribbon__button", Class)"
-                  Style="@Style" data-key-tip="@ShownKeyTip" />
+    <TbTooltip TextContent="@TbButtonBase.TipLines(Label, ShowsReason ? DisabledReason : Description, Shortcut)"
+               Describes="false">
+        <CascadingValue Value="_reasonTooltip" IsFixed="true">@Button</CascadingValue>
+        @if (ShowsDescription)
+        {
+            <span id="@DescriptionId" hidden data-part="description">@Description</span>
+        }
+    </TbTooltip>
 }
 else
 {
-    <TbButton @attributes="AdditionalAttributes" StartIcon="Icon" Variant="Variant.Text" Tone="Tone.Neutral"
-              Size="Size.Small" Disabled="Disabled" DisabledReason="@DisabledReason" BusyWhileRunning="BusyWhileRunning"
-              Pressed="Pressed" PressedChanged="PressedChanged" OnClick="OnClick" TelemetryName="@TelemetryName"
-              Style="@Style" data-key-tip="@ShownKeyTip"
-              Class="@ClassNames.Join("tb-ribbon__button", Large ? "tb-ribbon__button--large" : null, Class)">
-        @Label
-    </TbButton>
+    @Button
 }
 
 @code {
+    private RenderFragment Button => @<text>
+        @if (IconOnly && Icon is Icon icon)
+        {
+            <TbIconButton @attributes="AdditionalAttributes" Icon="icon" AriaLabel="@Label" ShowTooltip="!HasTip"
+                          Variant="Variant.Text" Tone="Tone.Neutral" Size="Size.Small" Disabled="Disabled"
+                          DisabledReason="@DisabledReason" BusyWhileRunning="BusyWhileRunning" Pressed="Pressed"
+                          PressedChanged="PressedChanged" OnClick="OnClick" TelemetryName="@TelemetryName"
+                          Class="@ClassNames.Join("tb-ribbon__button", Class)" Style="@Style"
+                          data-key-tip="@ShownKeyTip" aria-describedby="@DescribedBy"
+                          aria-keyshortcuts="@KeyShortcuts" />
+        }
+        else
+        {
+            <TbButton @attributes="AdditionalAttributes" StartIcon="Icon" Variant="Variant.Text" Tone="Tone.Neutral"
+                      Size="Size.Small" Disabled="Disabled" DisabledReason="@DisabledReason"
+                      BusyWhileRunning="BusyWhileRunning" Pressed="Pressed" PressedChanged="PressedChanged"
+                      OnClick="OnClick" TelemetryName="@TelemetryName" Style="@Style" data-key-tip="@ShownKeyTip"
+                      aria-describedby="@DescribedBy" aria-keyshortcuts="@KeyShortcuts"
+                      Class="@ClassNames.Join("tb-ribbon__button", Large ? "tb-ribbon__button--large" : null, Class)">
+                @Label
+            </TbButton>
+        }
+    </text>;
+
     /// <summary>The button's text, which is its accessible name. Required.</summary>
     [Parameter, EditorRequired]
     public string Label { get; set; } = "";
@@ -38,6 +61,19 @@ else
     /// tooltip. It needs an icon and can't be combined with <see cref="Large"/>.</summary>
     [Parameter]
     public bool IconOnly { get; set; }
+
+    /// <summary>A sentence on what the button does, such as "Pastes what you copied last", shown under its name in a
+    /// tooltip and read as its description. The button shows its name in a tooltip only when it's
+    /// <see cref="IconOnly"/> or has this or a <see cref="Shortcut"/>.</summary>
+    [Parameter]
+    public string? Description { get; set; }
+
+    /// <summary>The keys that do what the button does, written as <see cref="TbKbd.Keys"/> are, such as
+    /// <c>"Mod+V"</c>. The tooltip shows them beside the name, and screen readers learn them through
+    /// <c>aria-keyshortcuts</c>. The button doesn't listen for them, so pair it with a <see cref="TbHotkey"/>
+    /// that does.</summary>
+    [Parameter]
+    public string? Shortcut { get; set; }
 
     /// <summary>Turns the button off.</summary>
     [Parameter]
@@ -81,6 +117,26 @@ else
     [Parameter]
     public string? TelemetryName { get; set; }
 
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
+
+    private readonly ReasonTooltip _reasonTooltip = new();
+
+    private bool ShowsReason => Disabled && !string.IsNullOrWhiteSpace(DisabledReason);
+
+    private bool HasTip => !string.IsNullOrWhiteSpace(Description) || Shortcut is not null;
+
+    // While the button is off, its reason takes the description's place, as in a menu item.
+    private bool ShowsDescription => !string.IsNullOrWhiteSpace(Description) && !ShowsReason;
+
+    private string DescriptionId => field ??= $"tb-ribbon-button-{ElementIds.For(Services).Next()}-description";
+
+    private string? DescribedBy => ClassNames.Joined([AdditionalAttributes?.GetValueOrDefault("aria-describedby")
+        as string, ShowsDescription ? DescriptionId : null], " ");
+
+    private string? KeyShortcuts => ClassNames.Joined([AdditionalAttributes?.GetValueOrDefault("aria-keyshortcuts")
+        as string, Shortcut is null ? null : KeyShortcut.Aria(Shortcut)], " ");
+
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
@@ -95,6 +151,7 @@ else
                 + $"{nameof(Icon)} and can't be {nameof(Large)}.");
         }
 
+        KeyShortcut.Check(Shortcut, nameof(TbRibbonButton));
         KeyTips.Check(KeyTip, nameof(TbRibbonButton));
     }
 }

@@ -249,6 +249,14 @@ Trailblazor.AutocompleteLabels.CountOfLimit.init -> void
 Trailblazor.AutocompleteLabels.CharactersLeft.get -> string?
 Trailblazor.AutocompleteLabels.CharactersLeft.init -> void
 const Trailblazor.TbStrings.AutocompleteUse = "Autocomplete.Use" -> string!
+Trailblazor.TbRibbonButton.Description.get -> string?
+Trailblazor.TbRibbonButton.Description.set -> void
+Trailblazor.TbRibbonButton.Shortcut.get -> string?
+Trailblazor.TbRibbonButton.Shortcut.set -> void
+Trailblazor.TbToolbarButton.Description.get -> string?
+Trailblazor.TbToolbarButton.Description.set -> void
+Trailblazor.TbToolbarButton.Shortcut.get -> string?
+Trailblazor.TbToolbarButton.Shortcut.set -> void
 Trailblazor.TbMenu.DisabledReason.set -> void
 Trailblazor.DataGridLabels.MovesOff.get -> string?
 Trailblazor.DataGridLabels.MovesOff.init -> void

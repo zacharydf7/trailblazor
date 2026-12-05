@@ -16,17 +16,27 @@
                   data-placement="@Anchors.Side(Placement.Top)" data-align="@Anchors.Align(PlacementAlign.Center)"
                   data-offset="6" data-show-delay="@Milliseconds(Tooltips.ShowDelay)"
                   data-hide-delay="@Milliseconds(Tooltips.HideDelay)" class="tb-tooltip">
-                @ReasonLines(TipName, DisabledReason)
+                @TipLines(TipName, DisabledReason)
             </span>
         }
     </text>;
 
-    internal static RenderFragment ReasonLines(string? name, string? reason) => @<text>
+    // A tooltip's lines: the name with any keys beside it, then the description or reason under it.
+    internal static RenderFragment TipLines(string? name, string? line, string? shortcut = null) => @<text>
         @if (name is not null)
         {
-            <span class="tb-tooltip__line">@name</span>
+            <span class="tb-tooltip__line">
+                @name
+                @if (shortcut is not null)
+                {
+                    <TbKbd Keys="@shortcut" Class="tb-tooltip__keys" />
+                }
+            </span>
         }
-        <span class="tb-tooltip__line">@reason</span>
+        @if (!string.IsNullOrWhiteSpace(line))
+        {
+            <span class="tb-tooltip__line">@line</span>
+        }
     </text>;
     // Attributes set here come after the consumer's, so where the button sets nothing the consumer's value is kept.
     private protected RenderFragment Root(string? extraClass, string? ariaLabel, RenderFragment content) =>

@@ -65,6 +65,7 @@ Familiar apps: the ribbon in Word and Excel, the command bar in File Explorer
 
 ## Focus
 
+- [x] A button's `Description` and `Shortcut` show in one tooltip on focus, the keys beside the name and the description under it, while screen readers hear the description as the button's description and the keys through `aria-keyshortcuts`; while the button is off its reason takes the description's place, and a `Large` button with the tooltip still takes its whole column. `RibbonTests.Button_ShouldShowItsKeysAndDescriptionAndStayAColumnTall_WhenItIsLargeWithThem`, `TbRibbonTests.Button_ShouldShowTheKeysAndDescriptionInOneTooltipAndTellScreenReaders_WhenIconOnlyHasThem`, `TbRibbonTests.Button_ShouldPutTheReasonInTheDescriptionsPlace_WhenATextButtonIsOffWithAReason`
 - [x] A control that takes focus in a row scrolled out of view is brought into view. `RibbonCollapseTests.Ribbon_ShouldScrollSidewaysAndBringTheFocusedButtonIntoView_WhenEvenTheButtonsDoNotFit`
 - [x] A collapsed group's button says whether its controls are open in `aria-expanded`. `RibbonCollapseTests.Group_ShouldOpenItsControlsUnderItsButtonAndRunThem_WhenItHasCollapsed`, `RibbonCollapseTests.Ribbon_ShouldReachACollapsedGroupsButtonAndItsOpenControls_WhenTheArrowKeysMoveAlongIt`
 - [x] A collapsed group's open controls close when the ribbon changes width, and the group's button takes the focus they had. A click outside closes them too, as the browser does for a `popover`. `RibbonCollapseTests.Group_ShouldCloseItsControlsAndStayCollapsed_WhenTheRibbonChangesWidthWhileTheyAreOpen`

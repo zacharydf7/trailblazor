@@ -137,6 +137,90 @@ public class TbToolbarTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldShowTheKeysAndDescriptionInTheTooltipAndTellScreenReaders_WhenAButtonHasThem()
+    {
+        var cut = Render<TbToolbarButton>(parameters => parameters.Add(button => button.Icon, Square)
+            .Add(button => button.AriaLabel, "Pen").Add(button => button.Description, "Draws freehand lines.")
+            .Add(button => button.Shortcut, "Mod+P"));
+
+        var button = cut.Find("button");
+        var tooltip = cut.Find("[role=tooltip]");
+        var lines = tooltip.QuerySelectorAll(".tb-tooltip__line");
+        // Mod's keycap holds both Ctrl and ⌘, and CSS shows the one for the device.
+        Assert.Equal(("true", "Ctrl⌘+P", "Draws freehand lines."), (tooltip.GetAttribute("aria-hidden"),
+            string.Join("+", lines[0].QuerySelectorAll("[data-part=key]").Select(key => key.TextContent.Trim())),
+            lines[1].TextContent));
+        Assert.Equal("Control+P Meta+P", button.GetAttribute("aria-keyshortcuts"));
+        Assert.Equal("Draws freehand lines.", cut.Find($"#{button.GetAttribute("aria-describedby")}").TextContent);
+    }
+
+    [Fact]
+    public void Render_ShouldPutTheReasonInTheDescriptionsPlace_WhenTheButtonIsOffWithAReason()
+    {
+        var cut = Render<TbToolbarButton>(parameters => parameters.Add(button => button.Label, "Undo")
+            .Add(button => button.Description, "Takes back the last change.").Add(button => button.Disabled, true)
+            .Add(button => button.DisabledReason, "Nothing to undo yet."));
+
+        var lines = cut.FindAll("[role=tooltip] .tb-tooltip__line");
+        Assert.Equal(["Undo", "Nothing to undo yet."], lines.Select(line => line.TextContent.Trim()));
+        Assert.Single(cut.FindAll("[role=tooltip]"));
+        Assert.Empty(cut.FindAll("[data-part=description]"));
+        Assert.Equal("Nothing to undo yet.",
+            cut.Find($"#{cut.Find("button").GetAttribute("aria-describedby")}").TextContent);
+    }
+
+    [Fact]
+    public void Render_ShouldShowATextButtonsTooltip_WhenItHasADescriptionOrKeys()
+    {
+        var plain = Render<TbToolbarButton>(parameters => parameters.Add(button => button.Label, "Undo"));
+        var described = Render<TbToolbarButton>(parameters => parameters.Add(button => button.Label, "Undo")
+            .Add(button => button.Shortcut, "Mod+Z").Add(button => button.AdditionalAttributes,
+                new Dictionary<string, object> { ["aria-keyshortcuts"] = "F2" }));
+        var explained = Render<TbToolbarButton>(parameters => parameters.Add(button => button.Label, "Undo")
+            .Add(button => button.Description, "Takes back the last change."));
+
+        Assert.Empty(plain.FindAll("[role=tooltip]"));
+        Assert.Equal("Takes back the last change.", explained.Find("[role=tooltip] .tb-tooltip__line + *").TextContent);
+        Assert.NotNull(described.Find(".tb-tooltip-anchor[data-toolbar-item] [role=tooltip]"));
+        Assert.Equal("F2 Control+Z Meta+Z", described.Find("button").GetAttribute("aria-keyshortcuts"));
+        Assert.Null(described.Find("button").GetAttribute("aria-describedby"));
+    }
+
+    [Fact]
+    public async Task Overflow_ShouldCarryTheDescriptionAndKeysOver_WhenAButtonMoves()
+    {
+        var module = JSInterop.SetupModule("./_content/Trailblazor/toolbar.js");
+        module.SetupModule("attachToolbar", _ => true);
+        var cut = Render<TbToolbar>(parameters => parameters.Add(toolbar => toolbar.AriaLabel, "Drawing")
+            .Add(toolbar => toolbar.ChildContent, builder =>
+            {
+                builder.OpenComponent<TbToolbarButton>(0);
+                builder.AddAttribute(1, nameof(TbToolbarButton.Label), "Pen");
+                builder.AddAttribute(2, nameof(TbToolbarButton.Description), "Draws freehand lines.");
+                builder.AddAttribute(3, nameof(TbToolbarButton.Shortcut), "P");
+                builder.CloseComponent();
+            }));
+        var overflow =
+            (DotNetObjectReference<ToolbarOverflow>)module.Invocations["attachToolbar"].Single().Arguments[2]!;
+        var id = cut.Find("[data-toolbar-item]").GetAttribute("data-toolbar-item")!;
+
+        await cut.InvokeAsync(() => overflow.Value.OnOverflow([id]));
+
+        var item = cut.Find("[role=menuitem]");
+        Assert.Equal(("Draws freehand lines.", "P"), (item.QuerySelector("[data-part=description]")!.TextContent,
+            item.GetAttribute("aria-keyshortcuts")));
+    }
+
+    [Fact]
+    public void Render_ShouldThrow_WhenAButtonsShortcutCantBeRead()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => Render<TbToolbarButton>(parameters => parameters
+            .Add(button => button.Label, "Pen").Add(button => button.Shortcut, "Mod+")));
+
+        Assert.Contains("can't read the shortcut", error.Message);
+    }
+
+    [Fact]
     public void Render_ShouldThrow_WhenTheToolbarHasNoAriaLabel()
     {
         Assert.Throws<InvalidOperationException>(() => Render<TbToolbar>(parameters => parameters
