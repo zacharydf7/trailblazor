@@ -1,5 +1,6 @@
 import { createPointerDrag } from './pointer-drag.js';
 import { isComposing } from './composing.js';
+import { firstTabbable } from './focus-scope.js';
 import { frames, viewOf, watchSizes } from './pages.js';
 import { markScrollEdges } from './scroll-edges.js';
 import { matchesShortcut, parseShortcut } from './shortcuts.js';
@@ -257,6 +258,57 @@ export function createDataGrid(table, waitForReorder) {
     };
     const names = new MutationObserver(syncScrollStop);
     names.observe(table, { attributes: true, attributeFilter: ['role', 'aria-label'] });
+    // A failed load's Retry goes with its row as the loading row takes its place, and that row goes in turn as the load
+    // ends; so does a control in the empty row. Cell navigation brings focus that fell to the page back to the rows.
+    // Without it, the table holds focus while a load runs, then gives it to the first row's first control, such as
+    // Retry again, or keeps it if there's none.
+    const body = rowsBodyOf(table);
+    let statusFocus = null;
+    let holding = false;
+    const noteStatusFocus = event => {
+        statusFocus = event.target.closest('tr.tb-data-grid__status') ? event.target : null;
+    };
+    // Focus that moves on leaves its element in the page; focus that goes with its row doesn't.
+    const leaveStatusFocus = event => {
+        const left = event.target;
+        if (left === table) {
+            holding = false;
+        }
+
+        queueMicrotask(() => {
+            if (left === statusFocus && left.isConnected) {
+                statusFocus = null;
+            }
+        });
+    };
+    const statusRows = new MutationObserver(() => {
+        const page = table.ownerDocument;
+        const fell = !!statusFocus && !statusFocus.isConnected
+            && (!page.activeElement || page.activeElement === page.body);
+        const keepsHold = holding && page.activeElement === table;
+        if (isGridRole(table) || (!fell && !keepsHold)) {
+            return;
+        }
+
+        statusFocus = null;
+        const row = body.querySelector(':scope > tr:is(.tb-data-grid__status, [data-part="row"])');
+        const control = row && firstTabbable(row);
+        holding = !control && !!row?.classList.contains('tb-data-grid__status');
+        if (control) {
+            control.focus();
+        } else if (fell) {
+            // The grid's cells give up any tab stop they're given, so the table holds focus instead.
+            if (!table.hasAttribute('tabindex')) {
+                table.tabIndex = -1;
+                table.addEventListener('blur', () => table.removeAttribute('tabindex'), { once: true });
+            }
+
+            table.focus();
+        }
+    });
+    statusRows.observe(body, { childList: true });
+    table.addEventListener('focusin', noteStatusFocus);
+    table.addEventListener('focusout', leaveStatusFocus);
     // Pinned columns stay in view whatever is past them, so the side they cover shows no fade.
     const edges = markScrollEdges(scroll, () => ({
         start: !!headers.querySelector('[data-pinned="start"]'), end: !!headers.querySelector('[data-pinned="end"]'),
@@ -824,6 +876,9 @@ export function createDataGrid(table, waitForReorder) {
             observer.disconnect();
             resizes.disconnect();
             names.disconnect();
+            statusRows.disconnect();
+            table.removeEventListener('focusin', noteStatusFocus);
+            table.removeEventListener('focusout', leaveStatusFocus);
             columns.disconnect();
             edges.dispose();
             scroll.removeEventListener('scroll', onHorizontalScroll);

@@ -910,6 +910,81 @@ public class DataGridTests(BrowserFixture fixture) : DataGridKeysTests(fixture)
         await Expect(page.GetByLabel("Last action")).ToHaveTextAsync("Reserved a bed at Alder hut.");
     }
 
+    // Retry starts a load whose row takes the failed row's place, which takes the focused button with it.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Retry_ShouldFocusTheNewRetry_WhenTheLoadFailsAgain(string browser)
+    {
+        var (page, grid) = await OpenPatrolLogAsync(browser);
+        var retry = grid.GetByRole(AriaRole.Button, new() { Name = "Try again" });
+        await retry.FocusAsync();
+        // The load is too short to catch the table holding focus, so the old button is marked to tell it from the new.
+        await retry.EvaluateAsync("button => button.dataset.old = ''");
+
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(grid.Locator("[data-part=failed] button:not([data-old])")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Retry_ShouldFocusTheNewBuiltInRetry_WhenTheLoadFailsAgain(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/data-grid");
+        var grid = page.GetByRole(AriaRole.Table, new() { Name = "Patrols" });
+        var failNext = page.GetByRole(AriaRole.Checkbox, new() { Name = "Make the next load fail" });
+        await Expect(grid.Locator("tbody tr[data-part=row]")).ToHaveCountAsync(2);
+        await failNext.CheckAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Load again" }).ClickAsync();
+        var retry = grid.GetByRole(AriaRole.Button, new() { Name = "Retry" });
+        await Expect(retry).ToBeVisibleAsync();
+        await failNext.CheckAsync();
+        await retry.FocusAsync();
+
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(grid.Locator("[data-part=loading]")).ToBeVisibleAsync();
+        await Expect(grid).ToBeFocusedAsync();
+        await Expect(grid.Locator("[data-part=failed]")).ToBeVisibleAsync();
+        await Expect(retry).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task EmptyContent_ShouldLeaveFocusOnTheTable_WhenItsButtonAddsRowsThatHaveNoControls(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/data-grid");
+        var grid = page.GetByRole(AriaRole.Table, new() { Name = "Saved trips" });
+        await Expect(page.Locator("[data-part=grid]").Filter(new() { Has = grid }))
+            .ToHaveAttributeAsync("data-ready", "");
+        await grid.GetByRole(AriaRole.Button, new() { Name = "Plan a trip" }).FocusAsync();
+
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(grid.Locator("tbody tr[data-part=row]")).ToHaveCountAsync(1);
+        await Expect(grid).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Retry_ShouldLeaveFocusOnTheTable_WhenTheLoadSucceedsWithRowsThatHaveNoControls(string browser)
+    {
+        var (page, grid) = await OpenPatrolLogAsync(browser);
+        await page.GetByRole(AriaRole.Checkbox, new() { Name = "Patrol log online" }).CheckAsync();
+        await grid.GetByRole(AriaRole.Button, new() { Name = "Try again" }).FocusAsync();
+
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(grid.Locator("tbody tr[data-part=row]")).ToHaveCountAsync(2);
+        await Expect(grid).ToBeFocusedAsync();
+    }
+
+    private async Task<(IPage Page, ILocator Grid)> OpenPatrolLogAsync(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/data-grid");
+        var grid = page.GetByRole(AriaRole.Table, new() { Name = "Patrol log" });
+        await Expect(page.Locator("[data-part=grid]").Filter(new() { Has = grid }))
+            .ToHaveAttributeAsync("data-ready", "");
+        await Expect(grid.Locator("[data-part=failed]")).ToBeVisibleAsync();
+        return (page, grid);
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Search_ShouldShowTheRowsHoldingTheText_WhenTypedIntoTheToolbarsField(string browser)
     {

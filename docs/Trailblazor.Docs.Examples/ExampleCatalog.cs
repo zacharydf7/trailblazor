@@ -20782,6 +20782,10 @@ public static class ExampleCatalog
                 "With cell navigation, when the row holding focus is removed, focus moves to the row that takes its "
                     + "place, or to the new last row if it was the last. With `Virtualize`, removing the last row leaves "
                     + "focus on the page, and so does scrolling the focused row out of view.",
+                "In a table without the grid role, focus stays in the grid when a focused control in the failed or "
+                    + "empty row goes with its row, such as Retry (the built-in button or one in `FailedContent`) or a "
+                    + "button in `EmptyContent`. The table holds focus while a load runs, then the first row's first control "
+                    + "takes it, such as Retry when the load fails again; with no control there, the table keeps it.",
                 "A cell holding just a menu's button or a row's move handle keeps focus until Enter, since those "
                     + "controls use the arrow keys.",
                 "A resizable, movable or hideable column, and every column of a grid with `PinnableColumns`, has a "
