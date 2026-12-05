@@ -103,12 +103,14 @@ public class TbDataGridTreeMoveTests : BunitContext
     }
 
     [Fact]
-    public void Render_ShouldLeaveOutTheHandles_WhenTheTreeGridIsSorted()
+    public void Render_ShouldTurnTheHandlesOff_WhenTheTreeGridIsSorted()
     {
         var cut = RenderFolders(parameters =>
             parameters.Add(grid => grid.Sorts, [new GridSort("Name", SortDirection.Ascending)]));
 
-        Assert.Empty(cut.FindAll("[data-part=handle]"));
+        Assert.NotEmpty(cut.FindAll("[data-part=handle]"));
+        Assert.All(cut.FindAll("[data-part=handle] [aria-haspopup=menu]"),
+            trigger => Assert.Equal("true", trigger.GetAttribute("aria-disabled")));
         Assert.Null(cut.Find("tbody").GetAttribute("data-move-positions"));
     }
 

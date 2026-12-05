@@ -47,9 +47,9 @@ internal static class MoveHandle
     ];
 
     // A handle whose menu offers the given moves, which are read as the menu draws its items; openChanged runs each
-    // time the menu opens or closes.
+    // time the menu opens or closes, and disabledReason says why a disabled handle is off.
     public static void AddMenu(RenderTreeBuilder builder, int sequence, string label, string? hint, bool disabled,
-        Func<IEnumerable<MoveChoice>> choices, Func<bool, Task>? openChanged = null)
+        Func<IEnumerable<MoveChoice>> choices, Func<bool, Task>? openChanged = null, string? disabledReason = null)
     {
         builder.OpenComponent<TbMenu>(sequence);
         builder.AddComponentParameter(sequence + 1, nameof(TbMenu.AriaLabel), label);
@@ -81,6 +81,7 @@ internal static class MoveHandle
                 EventCallback.Factory.Create(builder, openChanged));
         }
 
+        builder.AddComponentParameter(sequence + 11, nameof(TbMenu.DisabledReason), disabledReason);
         builder.CloseComponent();
     }
 }

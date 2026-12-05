@@ -141,7 +141,8 @@ Familiar apps: Excel, Google Sheets, Outlook's message list, File Explorer's det
 - [x] A refused move leaves the order alone and says why. `TbDataGridTests.RowMove_ShouldAskFirstAndLeaveTheOrder_WhenTheMoveIsRefused`
 - [x] A refused row drop's reason shows under the row, inside the grid, even when the grid is scrolled sideways and the row starts out of view. `SortableTests.GridRows_ShouldShowAReasonInsideTheGrid_WhenARefusedRowRunsPastItsScrollBox`
 - [x] Escape during a drag cancels it, and its release doesn't open the handle's menu. `sortable.js`, `SortableTests.Handle_ShouldLeaveItsMenuClosed_WhenEscapeCancelsAMouseDragBeforeTheRelease`
-- [x] Handles go away while the rows are sorted, filtered or grouped, since a move would mean nothing. `TbDataGridTests.RowMove_ShouldOfferNoHandles_WhenTheGridIsSorted`
+- [x] While the rows are sorted, filtered or grouped, a move would mean nothing, so the handles turn off and say why, and the Order column stays so the other columns don't shift. `TbDataGridTests.RowMove_ShouldTurnTheHandlesOffAndSayWhy_WhenTheGridIsSorted`, `TbDataGridTests.RowMove_ShouldKeepTheColumnAndTurnTheHandlesOffAndOn_WhenTheGridIsSortedAndUnsortedWhileShown`, `TbDataGridFilterTests.Reorder_ShouldKeepTheColumnWithItsHandlesOff_WhenAFilterHidesRows`, `TbDataGridGroupTests.Groups_ShouldTurnTheRowsHandlesOff_WhenRowsCouldOtherwiseMove`
+- [x] A drag from a handle that's off starts nothing, so it doesn't scroll the grid. `DragScrollTests.DataGrid_ShouldNotScroll_WhenAHandleThatIsOffIsDraggedNearTheBottom`
 - [x] A drag held still near the top or bottom of the scroll box keeps scrolling. `DragScrollTests.DataGrid_ShouldKeepScrolling_WhenARowDragIsHeldStillNearTheBottom`
 - [x] Double-clicking a row that isn't being edited raises one row click, and doesn't select and unselect it. `DataGridTests.Row_ShouldBeClickedOnce_WhenDoubleClicked`
 - [x] Shift+clicking a row selects from the last one chosen through the clicked row and moves focus to it, without selecting text. Shift+clicking a closer row shrinks the range. `GridSelectTests.Grid_ShouldSelectARangeFocusTheRowAndSelectNoText_WhenARowIsShiftClicked`
@@ -281,6 +282,7 @@ Familiar apps: Excel, Google Sheets, Outlook's message list, File Explorer's det
 ## Styles
 
 - [x] Its styles are in `data-grid.css`, which it links as it renders. On a static or prerendered page, the link is in the HTML the server sends, so it loads before the page is interactive. On an interactive page only one of the data grids links it, however many the page shows. Until the file applies, the data grid is invisible, though it keeps its space, so it never shows unstyled. `StylesheetLinkBrowserTests.StylesheetLink_ShouldStyleEachComponentBeforeItShows_WhenAStaticPageLoads`, `StylesheetLinkBrowserTests.StylesheetLink_ShouldKeepEachComponentStyled_WhenThePageBecomesInteractive`, `trailblazor.css`, `data-grid.css`
+- [x] While a field in a row's edit shows a message under it, the row's cells line up at the top, so the other fields don't drop to the middle of the taller row. `GridEditKeysTests.RowEdit_ShouldLineTheFieldsUpAtTheTop_WhenAFieldShowsAMessageUnderIt`
 
 ## Not applicable
 

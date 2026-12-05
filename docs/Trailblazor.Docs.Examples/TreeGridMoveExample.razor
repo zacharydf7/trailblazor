@@ -3,7 +3,7 @@
             ChildrenSelector="folder => folder.Children" @bind-ExpandedParents="_open" OnTreeMove="Move"
             CanTreeMove="CheckMoveAsync">
     <TbColumn Field="folder => folder.Name" />
-    <TbColumn Field="folder => folder.Files" />
+    <TbColumn Field="folder => folder.Files" Sortable />
 </TbDataGrid>
 
 @code {

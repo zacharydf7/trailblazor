@@ -1,7 +1,7 @@
 @page "/off-triggers"
 
 @* Custom triggers that are off but stay focusable: a popover's on hover and a menu's, then a menu's and a popover's in a
-   group that's off. *@
+   group that's off, and last a menu's built-in trigger that's off with a reason. *@
 <div style="display: flex; gap: 2rem; align-items: flex-start; padding: 2rem">
     <TbPopover OpenOnHover>
         <Trigger>
@@ -34,4 +34,7 @@
             <ChildContent><TbText>Saved an hour ago.</TbText></ChildContent>
         </TbPopover>
     </TbButtonGroup>
+    <TbMenu Label="Tools" Disabled DisabledReason="Sign in to use the tools.">
+        <TbMenuItem>Measure</TbMenuItem>
+    </TbMenu>
 </div>

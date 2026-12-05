@@ -958,8 +958,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     };
 
     // Rows move among all the items, so only rows held in memory, all shown in their own order, can be moved.
-    private bool CanReorder => OnMove.HasDelegate && Items is not null && _sorts.Count == 0
-        && !Filtering && !AppliedGroups.Any();
+    private bool CanReorder => MovesItems && _sorts.Count == 0 && !Filtering && !AppliedGroups.Any();
+
+    private bool MovesItems => OnMove.HasDelegate && Items is not null;
 
     private bool Filtering => AppliedFilters.Any() || Searched.Length > 0
         || (_query is not null && QueryMatcher(_query) is not null);
@@ -1629,13 +1630,13 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     // The selection and order columns lead each row, so they stay with the columns pinned at the start.
     private bool PinsLead => _shownColumns is [var first, ..] && PinOf(first) == ColumnPin.Start;
 
-    private int LeadCount => (HasMoveHandles ? 1 : 0) + (HasDetails ? 1 : 0) + (CanDelete ? 1 : 0)
+    private int LeadCount => (HasMoveColumn ? 1 : 0) + (HasDetails ? 1 : 0) + (CanDelete ? 1 : 0)
         + (SelectionMode == SelectionMode.None ? 0 : 1);
 
     private bool HasDetails => DetailTemplate is not null;
 
     // A row leads with its move handle, then its details button, its Delete button and its selection box.
-    private int DetailSlot => HasMoveHandles ? 1 : 0;
+    private int DetailSlot => HasMoveColumn ? 1 : 0;
 
     private int DeleteSlot => DetailSlot + (HasDetails ? 1 : 0);
 

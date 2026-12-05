@@ -233,3 +233,8 @@ override Trailblazor.GridLoadFailure.GetHashCode() -> int
 override Trailblazor.GridLoadFailure.ToString() -> string!
 static Trailblazor.GridLoadFailure.operator !=(Trailblazor.GridLoadFailure? left, Trailblazor.GridLoadFailure? right) -> bool
 static Trailblazor.GridLoadFailure.operator ==(Trailblazor.GridLoadFailure? left, Trailblazor.GridLoadFailure? right) -> bool
+Trailblazor.TbMenu.DisabledReason.get -> string?
+Trailblazor.TbMenu.DisabledReason.set -> void
+Trailblazor.DataGridLabels.MovesOff.get -> string?
+Trailblazor.DataGridLabels.MovesOff.init -> void
+const Trailblazor.TbStrings.DataGridMovesOff = "DataGrid.MovesOff" -> string!

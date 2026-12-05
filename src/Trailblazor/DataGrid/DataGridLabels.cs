@@ -125,6 +125,11 @@ public sealed record DataGridLabels
     /// English. Leave it null for the app's text for <see cref="TbStrings.DataGridOrder"/>.</summary>
     public string? Order { get; init; }
 
+    /// <summary>Why a data grid's move handles are off while its rows are sorted, filtered or grouped: "Rows can't
+    /// move while they're sorted, filtered or grouped." in English. Leave it null for the app's text for
+    /// <see cref="TbStrings.DataGridMovesOff"/>.</summary>
+    public string? MovesOff { get; init; }
+
     /// <summary>Names the column of a data grid that holds each row's details button: "Details" in English. Leave it
     /// null for the app's text for <see cref="TbStrings.DataGridDetails"/>.</summary>
     public string? Details { get; init; }

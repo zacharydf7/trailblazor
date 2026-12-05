@@ -1796,7 +1796,7 @@ public class TbDataGridTests : BunitContext
     }
 
     [Fact]
-    public async Task RowMove_ShouldOfferNoHandles_WhenTheGridIsSorted()
+    public async Task RowMove_ShouldTurnTheHandlesOffAndSayWhy_WhenTheGridIsSorted()
     {
         List<Trail> trails = [.. Trails];
         var cut = RenderTrails(trails, parameters => parameters
@@ -1805,12 +1805,16 @@ public class TbDataGridTests : BunitContext
 
         await cut.InvokeAsync(() => MoveEvents().OnKey("1", "ArrowDown"));
 
-        Assert.Empty(cut.FindAll("[data-part=handle]"));
+        Assert.Equal(Trails.Count, cut.FindAll("[data-part=handle]").Count);
+        Assert.All(cut.FindAll("[data-part=handle] [aria-haspopup=menu]"),
+            trigger => Assert.Equal("true", trigger.GetAttribute("aria-disabled")));
+        Assert.Equal("Rows can't move while they're sorted, filtered or grouped.",
+            cut.Find("[data-part=handle] [data-part=reason]").TextContent);
         Assert.Equal(Trails, trails);
     }
 
     [Fact]
-    public async Task RowMove_ShouldDropAndBringBackTheHandles_WhenTheGridIsSortedAndUnsortedWhileShown()
+    public async Task RowMove_ShouldKeepTheColumnAndTurnTheHandlesOffAndOn_WhenTheGridIsSortedAndUnsortedWhileShown()
     {
         List<Trail> trails = [.. Trails];
         var cut = RenderTrails(trails, parameters => parameters
@@ -1818,13 +1822,16 @@ public class TbDataGridTests : BunitContext
         var sort = cut.Find("th[data-column=Name] [data-part=sort]");
 
         await sort.ClickAsync(new());
-        Assert.Empty(cut.FindAll("[data-part=handle], [data-part=order]"));
+        Assert.Single(cut.FindAll("[data-part=order]"));
+        Assert.All(cut.FindAll("[data-part=handle] [aria-haspopup=menu]"),
+            trigger => Assert.Equal("true", trigger.GetAttribute("aria-disabled")));
         Assert.All(cut.FindAll("tr[data-part=row]"), row =>
             Assert.Equal(cut.FindAll("thead th").Count, row.QuerySelectorAll("td").Length));
         await cut.Find("th[data-column=Name] [data-part=sort]").ClickAsync(new());
         await cut.Find("th[data-column=Name] [data-part=sort]").ClickAsync(new());
 
         Assert.Equal(Trails.Count, cut.FindAll("[data-part=handle]").Count);
+        Assert.Empty(cut.FindAll("[data-part=handle] [aria-haspopup=menu][aria-disabled=true]"));
         Assert.Single(cut.FindAll("[data-part=order]"));
     }
 

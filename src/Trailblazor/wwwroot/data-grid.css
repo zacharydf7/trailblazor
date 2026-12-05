@@ -148,6 +148,11 @@
         min-inline-size: 0;
     }
 
+    /* A message under one cell's field makes its row taller, so the row's cells line up at the top, not the middle. */
+    .tb-data-grid__row:has(> td > .tb-data-grid__editor .tb-field__error) > :is(th, td) {
+        vertical-align: top;
+    }
+
     /* A row's Save and Cancel sit under its last cell. */
     .tb-data-grid__row-actions {
         display: flex;

@@ -180,7 +180,7 @@ public class TbDataGridFilterTests : BunitContext
     }
 
     [Fact]
-    public async Task Reorder_ShouldNotBeOffered_WhenAFilterHidesRows()
+    public async Task Reorder_ShouldKeepTheColumnWithItsHandlesOff_WhenAFilterHidesRows()
     {
         var cut = RenderHikes(configure: parameters => parameters
             .Add(grid => grid.OnMove, (SortableMove<Hike> _) => { }));
@@ -188,8 +188,11 @@ public class TbDataGridFilterTests : BunitContext
 
         await cut.Tb().Grid("Hikes").FilterAsync("Name", "ridge");
 
-        Assert.Empty(cut.FindAll("[data-part=order]"));
-        Assert.Empty(cut.FindAll("tr[data-part=row] .tb-data-grid__handle"));
+        Assert.Single(cut.FindAll("[data-part=order]"));
+        Assert.NotEmpty(cut.FindAll("tr[data-part=row] [data-part=handle]"));
+        Assert.All(cut.FindAll("[data-part=handle] [aria-haspopup=menu]"),
+            trigger => Assert.Equal("true", trigger.GetAttribute("aria-disabled")));
+        Assert.Null(cut.Find("tbody").GetAttribute("data-sortable"));
     }
 
     [Fact]

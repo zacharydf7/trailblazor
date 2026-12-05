@@ -559,6 +559,21 @@ public class TbMenuTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldKeepTheTriggerATabStopAndSayWhy_WhenDisabledWithAReason()
+    {
+        var cut = Render<TbMenu>(parameters => parameters.Add(menu => menu.Label, "Actions")
+            .Add(menu => menu.Disabled, true).Add(menu => menu.DisabledReason, "Sign in first.")
+            .AddChildContent<TbMenuItem>(item => item.AddChildContent("Rename")));
+
+        var trigger = cut.Find("[data-part=trigger]");
+
+        Assert.False(trigger.HasAttribute("disabled"));
+        Assert.Equal("true", trigger.GetAttribute("aria-disabled"));
+        Assert.Equal("Sign in first.", cut.Find("[data-part=reason]").TextContent);
+        Assert.False(trigger.HasAttribute("popovertarget"));
+    }
+
+    [Fact]
     public void Render_ShouldDisableATbButtonTrigger_WhenItTakesOnlyTheTriggerAttributes()
     {
         var cut = Render<TbMenu>(parameters => parameters.Add(menu => menu.Disabled, true)

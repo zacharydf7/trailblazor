@@ -2258,6 +2258,9 @@
   <data name="DataGrid.Order" xml:space="preserve">
     <value>Kolejność</value>
   </data>
+  <data name="DataGrid.MovesOff" xml:space="preserve">
+    <value>Nie można przenosić wierszy, gdy są posortowane, przefiltrowane lub zgrupowane.</value>
+  </data>
   <data name="DataGrid.Range" xml:space="preserve">
     <value>{0}–{1} z {2}</value>
   </data>

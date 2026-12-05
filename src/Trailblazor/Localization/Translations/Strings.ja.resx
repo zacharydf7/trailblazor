@@ -2063,6 +2063,9 @@
   <data name="DataGrid.Order" xml:space="preserve">
     <value>順序</value>
   </data>
+  <data name="DataGrid.MovesOff" xml:space="preserve">
+    <value>並べ替え、フィルター、グループ化が適用されている間は行を移動できません。</value>
+  </data>
   <data name="DataGrid.Range" xml:space="preserve">
     <value>{0}～{1}/{2}件</value>
   </data>

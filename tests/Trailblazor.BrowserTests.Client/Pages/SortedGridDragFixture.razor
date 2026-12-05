@@ -1,0 +1,12 @@
+@page "/sorted-grid-drag"
+
+@* A reorderable grid taller than its box, sorted from the start, so its handles are off. *@
+<TbDataGrid TItem="string" Items="_stops" AriaLabel="Stops" Height="150px" OnMove="move => move.ApplyTo(_stops)"
+            Sorts="_sorts">
+    <TbColumn TItem="string" Field="stop => stop" Title="Stop" Id="stop" Sortable />
+</TbDataGrid>
+
+@code {
+    private readonly List<string> _stops = [.. Enumerable.Range(1, 30).Select(number => $"Stop {number}")];
+    private readonly IReadOnlyList<GridSort> _sorts = [new("stop", SortDirection.Ascending)];
+}

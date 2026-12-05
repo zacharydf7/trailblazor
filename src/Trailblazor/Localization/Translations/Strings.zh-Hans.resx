@@ -2063,6 +2063,9 @@
   <data name="DataGrid.Order" xml:space="preserve">
     <value>顺序</value>
   </data>
+  <data name="DataGrid.MovesOff" xml:space="preserve">
+    <value>行在排序、筛选或分组时无法移动。</value>
+  </data>
   <data name="DataGrid.Range" xml:space="preserve">
     <value>第 {0}–{1} 行，共 {2} 行</value>
   </data>

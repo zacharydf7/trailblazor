@@ -2261,6 +2261,9 @@
   <data name="DataGrid.Order" xml:space="preserve">
     <value>Ordem</value>
   </data>
+  <data name="DataGrid.MovesOff" xml:space="preserve">
+    <value>Não é possível mover as linhas enquanto estão ordenadas, filtradas ou agrupadas.</value>
+  </data>
   <data name="DataGrid.Range" xml:space="preserve">
     <value>{0}–{1} de {2}</value>
   </data>

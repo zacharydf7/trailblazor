@@ -2066,6 +2066,9 @@
   <data name="DataGrid.Order" xml:space="preserve">
     <value>Volgorde</value>
   </data>
+  <data name="DataGrid.MovesOff" xml:space="preserve">
+    <value>Rijen kunnen niet worden verplaatst zolang ze gesorteerd, gefilterd of gegroepeerd zijn.</value>
+  </data>
   <data name="DataGrid.Range" xml:space="preserve">
     <value>{0}–{1} van {2}</value>
   </data>

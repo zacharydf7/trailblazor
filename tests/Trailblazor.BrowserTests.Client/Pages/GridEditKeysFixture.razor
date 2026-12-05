@@ -20,7 +20,8 @@
                          ValueChanged="text => context.SetValue(text)" OnBlur="() => _blurs++" />
         </EditTemplate>
     </TbColumn>
-    <TbColumn Field="note => note.Tag" Editable />
+    <TbColumn Field="note => note.Tag" Editable
+              Validate="@((note, value) => value is string { Length: > 12 } ? "Keep tags to 12 letters." : null)" />
 </TbDataGrid>
 <output data-testid="row-saves">@_rowSaves</output>
 <output data-testid="blurs">@_blurs</output>

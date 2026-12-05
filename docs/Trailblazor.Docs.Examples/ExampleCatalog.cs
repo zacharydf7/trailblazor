@@ -16257,7 +16257,9 @@ public static class ExampleCatalog
                     + "script until its trigger is first focused, pointed at or clicked, which saves a call to the "
                     + "browser for each menu in a long list; the move handles on a data grid's or a sortable list's "
                     + "rows use it.", typeof(MenuOpenExample)),
-                new("disabled", "Disabled", "`Disabled` on a menu turns off its trigger, built in or custom.",
+                new("disabled", "Disabled", "`Disabled` on a menu turns off its trigger, built in or custom. "
+                    + "`DisabledReason` says why the built-in trigger is off, in a tooltip and as its description, "
+                    + "and keeps it a tab stop so the reason can be found, as a button's does.",
                     typeof(MenuDisabledExample)),
                 new("sizes", "Item sizes", "`ItemSize` sizes the items of one menu and its submenus: `Small`, "
                     + "`Medium` by default, or `Large`. The steps match a [list box](components/listbox)'s and "
@@ -16295,6 +16297,8 @@ public static class ExampleCatalog
             Labeling =
             [
                 "The trigger is named by `Label`, or, with an `Icon` and no `Label`, by `AriaLabel`.",
+                "A disabled menu's `DisabledReason` is its built-in trigger's `aria-describedby`, beside any "
+                    + "`Description`, and the trigger stays focusable, marked `aria-disabled`.",
             ],
             Announcements =
             [
@@ -16372,6 +16376,9 @@ public static class ExampleCatalog
                 "An item's `End` text is part of its name, so name an item with its count, such as \"Delete 3\".",
                 "An item's `Description` and `Shortcut` aren't part of its name, so check them with "
                     + "`ToHaveAccessibleDescriptionAsync` and the `aria-keyshortcuts` attribute.",
+                "A trigger with a `DisabledReason` isn't natively `disabled`, so check it with "
+                    + "`ToHaveAttributeAsync(\"aria-disabled\", \"true\")` and its reason with "
+                    + "`ToHaveAccessibleDescriptionAsync`.",
                 "A group is `GetByRole(AriaRole.Group, new() { Name = \"Units\" })`.",
                 "The trigger gets `data-ready` once a click on an item reaches the server.",
                 "`await page.Tb().Menu(\"More options\").ChooseAsync(\"Share\", \"Email\")` from "
@@ -19727,7 +19734,8 @@ public static class ExampleCatalog
                 new("edit-rows", "Edit rows", "With `EditMode` set to `Row`, an edit opens every editable cell of "
                     + "the row: Tab moves between its fields and its Save and Cancel buttons, Enter saves the row, "
                     + "Escape cancels it, focus leaving the row saves it, and `OnRowEdit` gets all of its values at "
-                    + "once.", typeof(DataGridRowEditExample)),
+                    + "once. While a field shows a message under it, the row's cells line up at the top, so the "
+                    + "other fields don't drop to the middle of the taller row.", typeof(DataGridRowEditExample)),
                 new("edit-forms", "Edit in a form", "With `EditMode` set to `Form`, an edit opens the row in a dialog "
                     + "titled for it, such as \"Edit Pine Hollow\", with a field for each editable column, labeled "
                     + "with its heading and checked as the column's cells are.\n\n"
@@ -19955,12 +19963,12 @@ public static class ExampleCatalog
                     + "rows in view.\n\n"
                     + "This site doesn't prerender, so here the grid just loads.",
                     typeof(DataGridPrerenderedExample)),
-                new("reorder-rows", "Reorder rows", "With `OnMove`, rows held in `Items` can be put in order while "
-                    + "the grid isn't sorted or filtered. Each row gets a handle in an \"Order\" column: drag it, press "
-                    + "the arrow keys on it, or choose from its menu. Moves can cross pages, and the app applies each "
-                    + "one. `CanMove` can refuse a move and say why, here keeping the trailhead first. A tree grid "
-                    + "moves its rows with `OnTreeMove` instead, as [Move rows](components/tree-grid#move-rows) "
-                    + "shows.",
+                new("reorder-rows", "Reorder rows", "With `OnMove`, rows held in `Items` can be put in order. Each "
+                    + "row gets a handle in an \"Order\" column: drag it, press the arrow keys on it, or choose from "
+                    + "its menu. While the rows are sorted, filtered or grouped, the handles turn off and say why, as "
+                    + "sorting by distance here shows. Moves can cross pages, and the app applies each one. `CanMove` "
+                    + "can refuse a move and say why, here keeping the trailhead first. A tree grid moves its rows with "
+                    + "`OnTreeMove` instead, as [Move rows](components/tree-grid#move-rows) shows.",
                     typeof(DataGridReorderExample)),
                 new("move-group", "Move rows between grids", "Grids with the same `MoveGroup` trade rows, as "
                     + "[sortable lists](components/sortable#with-grid) with that `Group` do. Drag a row's handle onto "
@@ -20166,7 +20174,10 @@ public static class ExampleCatalog
                     + "`TbMultiSelect`.",
                 "An edit's field is named by its column, and a row's Save and Cancel buttons by the row, such as "
                     + "\"Save Cedar Flats\".",
-                "A row's move handle is a menu `button` named \"Move\" followed by the row's label.",
+                "A row's move handle is a menu `button` named \"Move\" followed by the row's label. While the rows "
+                    + "are sorted, filtered or grouped, it stays a tab stop, marked `aria-disabled` and described by "
+                    + "`Labels.MovesOff`, \"Rows can't move while they're sorted, filtered or grouped.\", which also "
+                    + "shows in a tooltip.",
                 "The totals row starts with hidden text that screen readers read first: \"Totals\", or for a group's "
                     + "totals row \"Totals for\" and the group's heading, such as \"Totals for Region: North ridge\".",
             ],
@@ -20497,7 +20508,7 @@ public static class ExampleCatalog
                     + "doesn't draw."),
                 new("select", "The cell that holds a row's checkbox or radio, and its header cell."),
                 new("order", "The header cell of the column that holds the rows' drag handles."),
-                new("handle", "A row's drag handle."),
+                new("handle", "A row's drag handle, marked `aria-disabled` while moves are off."),
                 new("drop-reason", "The reason shown while a dragged row or item is held over a place it may not go."),
                 new("loading", "The row shown while rows load and there are none yet: its message, or "
                     + "`LoadingContent` with the message kept for screen readers."),
@@ -20843,7 +20854,9 @@ public static class ExampleCatalog
                     + "- `TreeMovePositions` sets where rows may go, as a tree view's `MovePositions` does in "
                     + "[No drops into a row](components/tree-view#reorder-only) and "
                     + "[Drop onto a row](components/tree-view#file-into).\n"
-                    + "- The rows move while the grid isn't sorted, and `OnTreeMove` needs a `ChildrenSelector`.",
+                    + "- The rows move while the grid isn't sorted; while it is, the handles turn off and say why, as "
+                    + "sorting by files here shows. "
+                    + "`OnTreeMove` needs a `ChildrenSelector`.",
                     typeof(TreeGridMoveExample)),
             ],
             Api =
@@ -20888,7 +20901,8 @@ public static class ExampleCatalog
                 "A row's move handle is named \"Move\" and the row's label, as in \"Move Maps\", and is described by "
                     + "the keys that move the row. `Labels.RowHandles.Handle` changes its name, `Labels.TreeMoveHint` "
                     + "its description, and `Labels.RowHandles.MoveUp`, `Labels.RowHandles.MoveDown`, `Labels.MoveIn` "
-                    + "and `Labels.MoveOut` the menu's items.",
+                    + "and `Labels.MoveOut` the menu's items. While the grid is sorted, the handle stays a tab stop, "
+                    + "marked `aria-disabled` and described by `Labels.MovesOff`.",
             ],
             Announcements =
             [

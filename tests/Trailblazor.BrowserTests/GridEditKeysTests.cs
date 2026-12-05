@@ -363,6 +363,22 @@ public class GridEditKeysTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RowEdit_ShouldLineTheFieldsUpAtTheTop_WhenAFieldShowsAMessageUnderIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-edit-keys");
+        var edit = await page.Tb().Grid("Note rows").EditRowAsync("Row text");
+        var tag = edit.Element.Locator("td[data-column=Tag] input");
+
+        await tag.FillAsync("A tag far too long");
+        await tag.PressAsync("Enter");
+
+        await Expect(edit.Element.GetByText("Keep tags to 12 letters.")).ToBeVisibleAsync();
+        var textField = await edit.Element.Locator("td[data-column=Text] .tb-field").BoundingBoxAsync();
+        var tagField = await edit.Element.Locator("td[data-column=Tag] .tb-field").BoundingBoxAsync();
+        Assert.Equal(tagField!.Y, textField!.Y);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Tab_ShouldSaveWhatWasTyped_WhenTheEditorsFieldCommitsOnChange(string browser)
     {
         var page = await OpenAsync(browser, "/grid-edit-keys");

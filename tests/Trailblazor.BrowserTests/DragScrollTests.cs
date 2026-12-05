@@ -199,6 +199,22 @@ public class DragScrollTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DataGrid_ShouldNotScroll_WhenAHandleThatIsOffIsDraggedNearTheBottom(string browser)
+    {
+        var page = await OpenAsync(browser, "/sorted-grid-drag");
+        await Expect(page.Locator("[data-part=grid]")).ToHaveAttributeAsync("data-ready", "");
+        var box = page.Locator("[data-part=scroll]");
+        var handle = Handle(page, "Stop 1");
+        await Expect(handle).ToHaveAttributeAsync("aria-disabled", "true");
+
+        await HoldNearTheBottomAsync(page, handle, box);
+        await page.WaitForTimeoutAsync(500);
+
+        Assert.Equal(0, await ScrollTopAsync(box));
+        await page.Mouse.UpAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Tree_ShouldKeepScrolling_WhenAFingerIsHeldStillNearTheBottom(string browser)
     {
         var page = await OpenReadyAsync(browser);

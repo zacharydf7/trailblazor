@@ -2,7 +2,7 @@
 <TbDataGrid TItem="Stop" Items="_stops" AriaLabel="Route stops" KeySelector="stop => stop.Name"
             OnMove="move => move.ApplyTo(_stops)" CanMove="KeepTheTrailheadFirst" Size="Size.Small">
     <TbColumn Field="stop => stop.Name" />
-    <TbColumn Field="stop => stop.Distance" Title="Distance (km)" Format="N1" />
+    <TbColumn Field="stop => stop.Distance" Title="Distance (km)" Format="N1" Sortable />
 </TbDataGrid>
 
 @code {

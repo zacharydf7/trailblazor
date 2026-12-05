@@ -2066,6 +2066,9 @@
   <data name="DataGrid.Order" xml:space="preserve">
     <value>Reihenfolge</value>
   </data>
+  <data name="DataGrid.MovesOff" xml:space="preserve">
+    <value>Zeilen lassen sich nicht verschieben, solange sie sortiert, gefiltert oder gruppiert sind.</value>
+  </data>
   <data name="DataGrid.Range" xml:space="preserve">
     <value>{0}–{1} von {2}</value>
   </data>

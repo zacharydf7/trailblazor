@@ -7,10 +7,15 @@ namespace Trailblazor;
 public partial class TbDataGrid<TItem>
 {
     // Before and After follow the items' own order, which sorted rows don't show.
-    private bool CanMoveTreeRows => OnTreeMove.HasDelegate && ChildrenSelector is not null && _sorts.Count == 0
+    private bool CanMoveTreeRows => MovesTreeRows && _sorts.Count == 0;
+
+    private bool MovesTreeRows => OnTreeMove.HasDelegate && ChildrenSelector is not null
         && TreeMovePositions != TreeMovePositions.None;
 
     private bool HasMoveHandles => CanReorder || CanMoveTreeRows;
+
+    // The handle column stays while a sort, filter or grouping turns the handles off, so the columns don't shift.
+    private bool HasMoveColumn => MovesItems || MovesTreeRows;
 
     private bool HandlesMoves => OnMove.HasDelegate || OnTreeMove.HasDelegate;
 

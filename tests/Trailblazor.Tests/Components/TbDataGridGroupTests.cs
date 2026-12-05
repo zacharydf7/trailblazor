@@ -212,13 +212,15 @@ public class TbDataGridGroupTests : BunitContext
     }
 
     [Fact]
-    public void Groups_ShouldLeaveRowsWithoutHandles_WhenRowsCouldOtherwiseMove()
+    public void Groups_ShouldTurnTheRowsHandlesOff_WhenRowsCouldOtherwiseMove()
     {
         List<Hike> hikes = [.. Hikes];
         var cut = RenderHikes(parameters => parameters.Add(grid => grid.Groups, ["Difficulty"])
             .Add(grid => grid.OnMove, (SortableMove<Hike> move) => move.ApplyTo(hikes)));
 
-        Assert.Empty(cut.FindAll("[data-part=order]"));
+        Assert.Single(cut.FindAll("[data-part=order]"));
+        Assert.All(cut.FindAll("[data-part=handle] [aria-haspopup=menu]"),
+            trigger => Assert.Equal("true", trigger.GetAttribute("aria-disabled")));
     }
 
     [Fact]

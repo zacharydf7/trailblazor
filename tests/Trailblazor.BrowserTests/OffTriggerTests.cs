@@ -44,4 +44,27 @@ public class OffTriggerTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.EvaluateAsync("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))");
         await Expect(OpenPanels(page)).ToHaveCountAsync(0);
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Menu_ShouldStayClosedAndSayWhy_WhenItsBuiltInTriggerIsOffWithAReason(string browser)
+    {
+        var page = await OpenAsync(browser, "/off-triggers");
+        var trigger = Button(page, "Tools");
+        await Expect(trigger).ToHaveAttributeAsync("data-ready", "");
+
+        await trigger.ClickAsync(new() { Force = true });
+        // WebKit doesn't focus a button that's clicked.
+        await trigger.FocusAsync();
+        foreach (var key in new[] { "Enter", " ", "ArrowDown" })
+        {
+            await page.Keyboard.PressAsync(key);
+        }
+
+        await Expect(trigger).ToBeFocusedAsync();
+        await Expect(trigger).ToHaveAccessibleDescriptionAsync("Sign in to use the tools.");
+        await page.EvaluateAsync("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))");
+        // The reason's tooltip may show, so only the menu is checked.
+        await Expect(page.GetByRole(AriaRole.Menu)).ToHaveCountAsync(0);
+        await Expect(trigger).ToHaveAttributeAsync("aria-expanded", "false");
+    }
 }

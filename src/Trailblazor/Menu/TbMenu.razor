@@ -15,12 +15,15 @@
     else if (Icon is { } icon && string.IsNullOrWhiteSpace(Label))
     {
         <TbIconButton Icon="icon" AriaLabel="@(AriaLabel ?? "")" Tone="IconTriggerTone" Size="TriggerSize"
-                      Disabled="Disabled" Class="@Classes?.Trigger" @attributes="TriggerAttributes" />
+                      Disabled="Disabled" DisabledReason="@(Disabled ? DisabledReason : null)"
+                      Class="@Classes?.Trigger"
+                      @attributes="TriggerAttributes" />
     }
     else
     {
         <TbButton Variant="TriggerVariant" Tone="TriggerTone" Size="TriggerSize" Disabled="Disabled" StartIcon="Icon"
-                  Class="@Classes?.Trigger" @attributes="TriggerAttributes">
+                  DisabledReason="@(Disabled ? DisabledReason : null)" Class="@Classes?.Trigger"
+                  @attributes="TriggerAttributes">
             <ChildContent>@Label</ChildContent>
             <End>
                 @* A menubar's menus are known to open, so they show no chevron. *@
@@ -82,6 +85,13 @@
     /// <summary>Stops the trigger from opening the menu.</summary>
     [Parameter]
     public bool Disabled { get; set; }
+
+    /// <summary>Why the menu is off, shown in a tooltip and read as the trigger's description, as a button's
+    /// <c>DisabledReason</c> is. It applies only while the menu is
+    /// <see cref="Disabled"/>, and only to the built-in trigger, not a <see cref="Trigger"/> of your own; while it
+    /// applies, the trigger stays a tab stop.</summary>
+    [Parameter]
+    public string? DisabledReason { get; set; }
 
     /// <summary>Whether the menu is open. Bind it with <c>@bind-Open</c> to open or close it from code and hear when
     /// the user does; only a new value from the parent opens or closes it.</summary>
@@ -218,11 +228,16 @@
             var attributes = new Dictionary<string, object>
             {
                 ["id"] = TriggerId,
-                ["popovertarget"] = MenuId,
                 ["aria-haspopup"] = "menu",
                 ["aria-controls"] = MenuId,
                 ["data-part"] = "trigger",
             };
+            // A trigger off with a reason isn't natively disabled, so popovertarget would still open the menu.
+            if (!Disabled)
+            {
+                attributes["popovertarget"] = MenuId;
+            }
+
             if (DescriptionId is not null)
             {
                 attributes["aria-describedby"] = DescriptionId;
