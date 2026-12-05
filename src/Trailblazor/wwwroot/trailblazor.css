@@ -5021,8 +5021,10 @@
         font-variant-numeric: tabular-nums;
     }
 
+    /* A message keeps its line breaks, as a field's plain info text does. */
     .tb-field__error {
         color: var(--tb-color-danger-text);
+        white-space: pre-line;
     }
 
     /* Puts the icon or spinner before the text, in the validation status and in each error message that has an icon. */

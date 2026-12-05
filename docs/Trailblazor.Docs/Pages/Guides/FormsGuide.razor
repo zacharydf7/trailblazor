@@ -331,8 +331,10 @@
                 <code>data-enhance</code> is left to Blazor, which doesn't show the spinner.
             </li>
             <li>
-                When the post comes back with errors, focus moves to the first one, as it does on an interactive page.
-                Nothing is read out, though, and <code>@@bind-IsValid</code> doesn't update.
+                When the post comes back with errors, focus moves to the first one as the page loads, as it does on an
+                interactive page. The library's script does this with no circuit, so only a browser with JavaScript
+                turned off leaves focus where it was. Nothing is read out, though, and <code>@@bind-IsValid</code>
+                doesn't update.
             </li>
             <li>
                 Numbers and dates post in the invariant culture, as

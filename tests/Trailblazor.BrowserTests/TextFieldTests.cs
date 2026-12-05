@@ -6,6 +6,17 @@ namespace Trailblazor.BrowserTests;
 public class TextFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Error_ShouldKeepTheMessagesLineBreaks_WhenItHasTwoLines(string browser)
+    {
+        var page = await OpenAsync(browser, "/field-states");
+        var message = page.Locator(".tb-field__error > [data-part=message]");
+
+        // innerText follows the layout, so a line break the style collapses reads as a space.
+        Assert.Equal("Choose another meeting point.\nThe north parking lot is closed.",
+            (await message.EvaluateAsync<string>("message => message.innerText")).Trim());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task OnEnter_ShouldSeeTheTypedValue_WhenEnterIsPressedBeforeTheFieldLosesFocus(string browser)
     {
         var page = await OpenAsync(browser, "/examples/text-field");

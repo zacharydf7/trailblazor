@@ -10189,9 +10189,10 @@ public static class ExampleCatalog
             BeforeInteractive =
             [
                 "With a `FormName`, it posts as a static form. The fields check themselves on the server, and the "
-                    + "page comes back with their messages. With no script running, focus doesn't move and nothing "
-                    + "is read out. A reset button is left to the browser, which puts the inputs back to what the page "
-                    + "came with, and `OnReset` doesn't run.",
+                    + "page comes back with their messages. As the page loads, the library's script moves focus to "
+                    + "the first error, with no circuit needed; only a browser with JavaScript turned off leaves "
+                    + "focus where it was. Nothing is read out. A reset button is left to the browser, which puts the "
+                    + "inputs back to what the page came with, and `OnReset` doesn't run.",
                 "`ConfirmLeave` and `TbLeaveGuard` need an interactive page; on a static one, nothing asks before "
                     + "leaving.",
                 "While a static post is on its way, the submit button shows as busy and a second submit is dropped. "
@@ -14395,8 +14396,11 @@ public static class ExampleCatalog
                     + "than the culture's.",
                     typeof(DatePickerExample)),
                 new("limits", "Dates that can't be chosen", "`Min`, `Max` and `IsDateDisabled` set which dates can be "
-                    + "chosen. Typing any other date shows a message, and the calendar marks those days as "
-                    + "unavailable. `Clearable` shows a button that clears the date.", typeof(DatePickerLimitsExample)),
+                    + "chosen. Typing any other date shows a message and leaves `Value` as it was, so the box can show "
+                    + "a date the value doesn't hold. Before acting on the date, such as on a submit, check the "
+                    + "field's `ValidationStatusChanged` or its form's `IsValid`, not the value alone. The calendar "
+                    + "marks those days as unavailable. `Clearable` shows a button that clears the date.",
+                    typeof(DatePickerLimitsExample)),
                 new("day-content", "Content in the days", "`DayTemplate` adds content under a day's number in the "
                     + "calendar, such as a dot for a day with a guided walk, as it does on the "
                     + "[calendar](components/calendar#day-content). Give it words for screen readers, which hear them "

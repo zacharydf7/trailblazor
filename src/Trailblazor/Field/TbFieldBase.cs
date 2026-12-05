@@ -143,7 +143,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     public bool Invalid { get; set; }
 
     /// <summary>An error from the parent, such as one the server returned. It shows and is announced with the field's
-    /// own messages, and keeps the form from submitting until the parent clears it.</summary>
+    /// own messages, and keeps the form from submitting until the parent clears it. Line breaks are kept.</summary>
     [Parameter]
     public string? Error { get; set; }
 
