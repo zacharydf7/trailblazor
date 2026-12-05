@@ -73,6 +73,12 @@ public sealed class TbDialog : TbComponentBase, IAsyncDisposable
     [Parameter]
     public Func<DialogDismissReason, Task<bool>>? CanDismiss { get; set; }
 
+    /// <summary>Whether the dialog is busy, such as while it saves, so the user can't dismiss it halfway through,
+    /// as <see cref="DialogReference.Busy"/> describes. Bind it to a form's submitting state with a
+    /// <see cref="TbForm"/>'s <c>@bind-IsSubmitting</c>. Setting <see cref="Open"/> to false still closes it.</summary>
+    [Parameter]
+    public bool Busy { get; set; }
+
     /// <summary>The dialog's body. Put its buttons in a <see cref="TbDialogActions"/>.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
@@ -92,6 +98,11 @@ public sealed class TbDialog : TbComponentBase, IAsyncDisposable
         else if (_dialog is not null && _dialog.Title != Title)
         {
             _dialog.Title = Title;
+        }
+
+        if (_dialog is not null && _dialog.Busy != Busy)
+        {
+            _dialog.Busy = Busy;
         }
 
         if (_closed is not null)
@@ -143,6 +154,7 @@ public sealed class TbDialog : TbComponentBase, IAsyncDisposable
                 Telemetry.ControlUsed(name, DialogService.ComponentOf(dialog), "refuse");
             }
         };
+        dialog.Busy = Busy;
         _dialog = dialog;
         _ = WatchAsync(dialog);
     }

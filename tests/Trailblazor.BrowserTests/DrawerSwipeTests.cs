@@ -117,6 +117,18 @@ public class DrawerSwipeTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(drawer).ToBeVisibleAsync();
     }
 
+    // The attribute is what the drawer renders while it's Busy, as the bUnit tests check.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Drawer_ShouldStayPut_WhenSwipedWhileBusy(string browser)
+    {
+        var (_, drawer) = await OpenDrawerAsync(browser, "Filters", "Trail filters");
+        await drawer.EvaluateAsync("drawer => drawer.setAttribute('data-busy', '')");
+
+        Assert.Equal((0, 0), await SwipeAsync(Title(drawer), 200, 0, hold: 0));
+
+        await Expect(drawer).ToBeVisibleAsync();
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Drawer_ShouldStayPut_WhenAMouseDragsItsHeaderOrAFingerDragsItsBody(string browser)
     {

@@ -39,6 +39,10 @@ public sealed class TbDialogLocator(ILocator scope, string? title)
     /// <summary>Whether the dialog is open, without waiting.</summary>
     public async Task<bool> IsOpenAsync() => await Dialog.CountAsync() > 0;
 
+    /// <summary>Whether the dialog is busy, such as while it saves, so the user can't dismiss it, read once the dialog
+    /// is open.</summary>
+    public async Task<bool> IsBusyAsync() => await (await WaitForAsync()).GetAttributeAsync("data-busy") is not null;
+
     /// <summary>Whether the dialog shows at its own size, minimized to its header or maximized to fill the window,
     /// read once the dialog is open.</summary>
     public async Task<DialogWindowState> WindowStateAsync() =>
@@ -77,7 +81,8 @@ public sealed class TbDialogLocator(ILocator scope, string? title)
     }
 
     /// <summary>Clicks the close button in the dialog's header, whatever its label says, and waits for the dialog to
-    /// fade out and leave the page, as <see cref="ChooseAsync"/> does. Throws for a dialog without the button.</summary>
+    /// fade out and leave the page, as <see cref="ChooseAsync"/> does. Throws for a dialog without the button, and for
+    /// a busy one, which the button can't close.</summary>
     public async Task CloseAsync()
     {
         var dialog = await WaitForAsync();
@@ -87,6 +92,8 @@ public sealed class TbDialogLocator(ILocator scope, string? title)
             throw new InvalidOperationException("This dialog has no Close button.");
         }
 
+        await ThrowIfBusyAsync();
+
         var open = await MarkAsync(dialog);
         await AnsweredAsync(dialog, () => close.ClickAsync());
         await Assertions.Expect(open).ToHaveCountAsync(0);
@@ -94,13 +101,24 @@ public sealed class TbDialogLocator(ILocator scope, string? title)
 
     /// <summary>Dismisses the dialog with Escape, as a keyboard user would, and waits for it to fade out and leave the
     /// page, which is when the app gets the answer. For a <c>TbDialog</c> or <c>TbDrawer</c>, it also waits for the
-    /// app's <c>OpenChanged</c> to finish. On a static page, it waits for the dialog to close instead.</summary>
+    /// app's <c>OpenChanged</c> to finish. On a static page, it waits for the dialog to close instead. Throws for a
+    /// busy dialog, which Escape can't dismiss.</summary>
     public async Task CancelAsync()
     {
         var dialog = await WaitForAsync();
+        await ThrowIfBusyAsync();
         var open = await MarkAsync(dialog);
         await AnsweredAsync(dialog, () => scope.Page.Keyboard.PressAsync("Escape"));
         await Assertions.Expect(open).ToHaveCountAsync(0);
+    }
+
+    private async Task ThrowIfBusyAsync()
+    {
+        if (await IsBusyAsync())
+        {
+            throw new InvalidOperationException("This dialog is busy, so the user can't dismiss it. Wait for the app "
+                + "to finish, or press Escape yourself to check that it stays open.");
+        }
     }
 
     // A confirm or alert is an alertdialog. A closed dialog on a static page stays on the page, hidden. A popover's or

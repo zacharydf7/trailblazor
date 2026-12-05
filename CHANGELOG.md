@@ -165,6 +165,10 @@ site's Upgrading page is built from both.
 
 ### Markup and behavior
 
+#### 2026-12-05
+
+- `DialogReference.Busy`, `TbDialog.Busy` and `TbDrawer.Busy` keep a dialog open while it works, such as while it saves: the header's close button is turned off (`aria-disabled`, still a tab stop), and Escape, the backdrop and a drawer swipe leave the dialog open without asking `CanDismiss` or the content, and so does the system's close request where the browser lets the page refuse it. The dialog carries `data-busy`. Closing it from code still works. The testing helpers read it with `IsBusy` and `IsBusyAsync()`, and their `CloseAsync` and `CancelAsync` throw for a busy dialog (#976).
+
 #### 2026-12-04
 
 - New layout options: a `TbStackItem` (`tb-stack-item`) whose `Grow` lets one child of a `TbStack` take the room the others leave (`tb-stack-item--grow`); `TbGrid.Align` (`tb-grid--align-*`), which lines up each row's items as a stack's `Align` does, so every grid now carries `tb-grid--align-stretch` unless `Align` is set; `TbListBox.Fill` and `TbMultiListBox.Fill` (`tb-field--fill`), which make the list as tall as its container in place of `Rows`; `TbDialogActions.Start`, a `data-part="actions-start"` slot before the buttons for content such as a status; and `TbCard.Footer`, a `data-part="footer"` slot after the actions that reaches the card's edges (#975).

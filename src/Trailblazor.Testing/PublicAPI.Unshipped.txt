@@ -46,3 +46,4 @@ Trailblazor.Testing.TrailblazorMarkup.Badge(string? name = null) -> Trailblazor.
 Trailblazor.Testing.TrailblazorMarkup.EmptyState(string? title = null) -> Trailblazor.Testing.TbEmptyStateDriver!
 Trailblazor.Testing.TbRichTextEditorDriver.Html.get -> string!
 static Trailblazor.Testing.TrailblazorBunitExtensions.RenderTreeItem<TItem, TKey, TComponent>(this Bunit.BunitContext! context, System.Action<Bunit.ComponentParameterCollectionBuilder<TComponent>!>! item, System.Action<Bunit.ComponentParameterCollectionBuilder<Trailblazor.TbTreeView<TItem, TKey>!>!>? tree = null) -> Bunit.IRenderedComponent<Trailblazor.TbTreeView<TItem, TKey>!>!
+Trailblazor.Testing.TbDialogDriver.IsBusy.get -> bool

@@ -325,6 +325,61 @@ public class TbDialogTests : BunitContext
     }
 
     [Fact]
+    public async Task Busy_ShouldKeepTheDialogOpenWithoutAskingCanDismiss_WhenTheUserDismissesIt()
+    {
+        var (asked, changes) = (0, new List<bool>());
+        var cut = Render<TbDialog>(parameters => parameters.Add(d => d.Open, true).Add(d => d.Title, "Rename")
+            .Add(d => d.Busy, true).Add(d => d.OpenChanged, (bool open) => changes.Add(open))
+            .Add(d => d.CanDismiss, _ =>
+            {
+                asked++;
+                return Task.FromResult(true);
+            }));
+
+        await cut.Find("[data-part=close]").ClickAsync(new());
+        await cut.InvokeAsync(() => cut.FindComponent<DialogFrame>().Instance.Dismiss(DialogDismissReason.Escape));
+
+        Assert.Equal((0, 0), (asked, changes.Count));
+        Assert.True(cut.Find("dialog").HasAttribute("data-busy"));
+        cut.Render(parameters => parameters.Add(d => d.Busy, false));
+        Assert.False(cut.Find("dialog").HasAttribute("data-busy"));
+        await cut.Find("[data-part=close]").ClickAsync(new());
+        cut.WaitForAssertion(() => Assert.Equal([false], changes));
+    }
+
+    [Fact]
+    public async Task Busy_ShouldCarryOverToTheNewDialog_WhenTheParentOpensItAgainWhileTheOldOneFadesOut()
+    {
+        var module = JSInterop.SetupModule("./_content/Trailblazor/dialog.js");
+        module.Mode = JSRuntimeMode.Loose;
+        var handle = module.SetupModule("openDialog", _ => true);
+        handle.Mode = JSRuntimeMode.Loose;
+        var fading = handle.SetupVoid("close");
+        var cut = Render<TbDialog>(parameters => parameters.Add(d => d.Open, true).Add(d => d.Title, "Rename")
+            .Add(d => d.Busy, true));
+        var first = (DialogReference<bool>)Assert.Single(Dialogs.OpenDialogs);
+
+        cut.Render(parameters => parameters.Add(d => d.Open, false));
+        cut.Render(parameters => parameters.Add(d => d.Open, true));
+        await cut.InvokeAsync(fading.SetVoidResult);
+        await first.Result;
+
+        cut.WaitForAssertion(() => Assert.NotSame(first, Assert.Single(Dialogs.OpenDialogs)));
+        Assert.True(Dialogs.OpenDialogs[0].Busy);
+    }
+
+    [Fact]
+    public void Busy_ShouldStillLetTheParentCloseTheDialog_WhenOpenTurnsFalse()
+    {
+        var cut = Render<TbDialog>(parameters => parameters.Add(d => d.Open, true).Add(d => d.Title, "Rename")
+            .Add(d => d.Busy, true));
+
+        cut.Render(parameters => parameters.Add(d => d.Open, false));
+
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("dialog")));
+    }
+
+    [Fact]
     public async Task CloseButton_ShouldCountARefusalButNoFailure_WhenCanDismissRefusesADialogWithATelemetryName()
     {
         using var telemetry = this.CollectTelemetry();

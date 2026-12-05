@@ -82,11 +82,13 @@ internal sealed class DialogFrame : ComponentBase, IAsyncDisposable
         builder.AddAttribute(9, "aria-describedby", Dialog.IsAlert || Dialog.Described ? Dialog.DescriptionId : null);
         // Not data-commits, which a control inside the dialog would find as its own count.
         builder.AddAttribute(10, "data-window-commits", RendererInfo.IsInteractive ? Dialog.WindowStateCommits : null);
-        builder.AddElementReferenceCapture(11, element => _element = element);
-        builder.OpenComponent<DialogHeader>(12);
-        builder.AddComponentParameter(13, nameof(DialogHeader.Dialog), Dialog);
-        builder.AddComponentParameter(14, nameof(DialogHeader.TitleId), TitleId);
-        builder.AddComponentParameter(15, nameof(DialogHeader.DialogId), AdditionalAttributes?.GetValueOrDefault("id"));
+        // Not aria-busy, which would hold back a status inside the dialog, such as one that says it's saving.
+        builder.AddAttribute(11, "data-busy", Dialog.Busy);
+        builder.AddElementReferenceCapture(12, element => _element = element);
+        builder.OpenComponent<DialogHeader>(13);
+        builder.AddComponentParameter(14, nameof(DialogHeader.Dialog), Dialog);
+        builder.AddComponentParameter(15, nameof(DialogHeader.TitleId), TitleId);
+        builder.AddComponentParameter(16, nameof(DialogHeader.DialogId), AdditionalAttributes?.GetValueOrDefault("id"));
         builder.CloseComponent();
 
         builder.OpenElement(30, "div");

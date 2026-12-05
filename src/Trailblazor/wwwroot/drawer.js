@@ -10,10 +10,10 @@ const edges = { start: ['left', 'right'], end: ['right', 'left'], top: ['top', '
 export function watchDrawerSwipe(dialog, dismiss) {
     const onPointerDown = event => {
         const header = event.target.closest('[data-part="header"]');
-        // A drawer the user can move drags by its header already.
+        // A drawer the user can move drags by its header already, and a busy one can't be dismissed.
         if (event.pointerType === 'mouse' || !event.isPrimary || event.button !== 0
             || !dialog.hasAttribute('data-swipe') || header?.parentElement !== dialog
-            || !header.querySelector('[data-part="close"]')
+            || !header.querySelector('[data-part="close"]') || dialog.hasAttribute('data-busy')
             || dialog.classList.contains('tb-dialog--draggable')) {
             return;
         }

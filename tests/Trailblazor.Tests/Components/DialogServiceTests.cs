@@ -1560,6 +1560,40 @@ public class DialogServiceTests : BunitContext
     }
 
     [Fact]
+    public async Task Dismiss_ShouldNotAskTheContentAndTurnOffTheCloseButton_WhenTheDialogIsBusy()
+    {
+        var host = Render<DialogHost>();
+        var dialog = Dialogs.Show<GuardedDialog, bool>("Edit");
+        var content = host.WaitForComponent<GuardedDialog>();
+        content.Instance.Allow = true;
+        await host.InvokeAsync(() => dialog.Busy = true);
+
+        await host.Find("[data-part=close]").ClickAsync(new());
+        await host.InvokeAsync(() => host.FindComponent<DialogFrame>().Instance.Dismiss(DialogDismissReason.Escape));
+        await host.InvokeAsync(() => host.FindComponent<DialogFrame>().Instance.Dismiss(DialogDismissReason.Backdrop));
+
+        Assert.Empty(content.Instance.Asked);
+        Assert.False(dialog.Result.IsCompleted);
+        Assert.True(host.Find("dialog").HasAttribute("data-busy"));
+        Assert.Equal("true", host.Find("[data-part=close]").GetAttribute("aria-disabled"));
+        await host.InvokeAsync(() => dialog.Busy = false);
+        await host.Find("[data-part=close]").ClickAsync(new());
+        Assert.Equal(DialogResult<bool>.Cancel(), await dialog.Result);
+    }
+
+    [Fact]
+    public async Task CloseAsync_ShouldClose_WhenTheDialogIsBusy()
+    {
+        Render<DialogHost>();
+        var dialog = Dialogs.Show<GuardedDialog, bool>("Edit");
+        dialog.Busy = true;
+
+        await dialog.CloseAsync(true);
+
+        Assert.Equal(DialogResult<bool>.Ok(true), await dialog.Result);
+    }
+
+    [Fact]
     public async Task CancelAsync_ShouldCloseWithoutAskingTheContent_WhenTheCallerCancels()
     {
         var host = Render<DialogHost>();

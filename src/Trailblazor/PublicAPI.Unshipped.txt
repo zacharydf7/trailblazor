@@ -283,3 +283,9 @@ Trailblazor.TbCard.Footer.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbCard.Footer.set -> void
 Trailblazor.TbListBoxBase<TValue>.Fill.get -> bool
 Trailblazor.TbListBoxBase<TValue>.Fill.set -> void
+Trailblazor.DialogReference.Busy.get -> bool
+Trailblazor.DialogReference.Busy.set -> void
+Trailblazor.TbDialog.Busy.get -> bool
+Trailblazor.TbDialog.Busy.set -> void
+Trailblazor.TbDrawer.Busy.get -> bool
+Trailblazor.TbDrawer.Busy.set -> void

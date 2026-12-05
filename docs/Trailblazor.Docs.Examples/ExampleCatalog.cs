@@ -17182,8 +17182,8 @@ public static class ExampleCatalog
                     + "dialog.", typeof(DialogFocusExample)),
                 new("dismissing", "Dismissing", "`DismissOnEscape = false` and `DismissOnBackdrop = false` keep Escape "
                     + "and a click on the backdrop from closing a dialog that needs an answer. On a `TbDialog`, "
-                    + "`CanDismiss` is asked first, and can keep it open. Closing from code doesn't ask.",
-                    typeof(DialogDismissExample)),
+                    + "`CanDismiss` is asked first, and can keep it open. Closing from code doesn't ask. To keep it "
+                    + "open while it saves, set `Busy`, as Saving and errors shows.", typeof(DialogDismissExample)),
                 new("long-content", "Long content", "A dialog never grows past the window. Its header and the "
                     + "buttons in `TbDialogActions` stay in view, and its body scrolls between them. Give long "
                     + "content that has no controls `tabindex=\"0\"` and a name, so keyboard users can scroll it.",
@@ -17202,9 +17202,11 @@ public static class ExampleCatalog
                     + "size or width, so message boxes and drawers keep theirs.",
                     typeof(DialogHeightExample)),
                 new("saving", "Saving and errors", "While a dialog saves, its button is busy by itself as long as "
-                    + "its `OnClick` awaits the work, and `CanDismiss` can keep the dialog open until the work ends. "
-                    + "Show a failure in the dialog with an alert, so the user keeps what they typed and can try "
-                    + "again.", typeof(DialogSavingExample)),
+                    + "its `OnClick` awaits the work. `Busy` keeps the dialog open until the work ends: it turns off "
+                    + "the close button, and Escape and the backdrop no longer close it. Closing it from code still "
+                    + "works. A `TbForm`'s `@bind-IsSubmitting` can drive `Busy`, and `DialogReference.Busy` does the "
+                    + "same for a dialog from `IDialogService`. Show a failure in the dialog with an alert, so "
+                    + "the user keeps what they typed and can try again.", typeof(DialogSavingExample)),
                 new("non-modal", "Non-modal dialogs", "`Modal = false` leaves the page usable and undimmed. Such a "
                     + "dialog can be `Draggable` by its header and `Resizable` by its bottom-end grip. Neither needs "
                     + "dragging: the header gains a Move button whose menu picks a place, and the grip is a Resize "
@@ -17246,8 +17248,8 @@ public static class ExampleCatalog
             Keyboard =
             [
                 new(["Escape"], "Cancels the topmost dialog, or a non-modal one that has focus, unless "
-                    + "`DismissOnEscape` is false. A menu, select, autocomplete list, tooltip or closable overlay open "
-                    + "inside it, or a drag, takes the key first."),
+                    + "`DismissOnEscape` is false or the dialog is `Busy`. A menu, select, autocomplete list, tooltip "
+                    + "or closable overlay open inside it, or a drag, takes the key first."),
                 new(["Left", "Right", "Up", "Down"], "Moves the dialog instead of opening the menu, as the button's "
                     + "description says.")
                 {
@@ -17277,6 +17279,9 @@ public static class ExampleCatalog
                     + "is read out once.",
                 "Toasts and announcements made while a modal is open appear inside it, so the inert page doesn't hide "
                     + "them.",
+                "While a dialog is `Busy`, its close button reads as unavailable but keeps focus and stays a tab "
+                    + "stop. The dialog isn't marked `aria-busy`, so a status inside it, such as a busy button's, is "
+                    + "still read.",
             ],
             Accessibility =
             [
@@ -17313,6 +17318,8 @@ public static class ExampleCatalog
                     + "focus stays on the page.",
                 "Keep a rich message to text and formatting: it's read as the dialog's description, so leave links, "
                     + "buttons and fields out of it.",
+                "While a dialog is `Busy`, show that it's working, and turn `Busy` off when the work ends or fails, "
+                    + "so the user can close it.",
                 "Give a status in `TbDialogActions.Start` that changes while the dialog is open `role=\"status\"`, "
                     + "so screen readers read the change.",
             ],
@@ -17450,7 +17457,11 @@ public static class ExampleCatalog
                 "`MinimizeAsync()`, `MaximizeAsync()` and `RestoreAsync()` use the dialog's window buttons and wait "
                     + "until `TbDialogHeader.WindowStateChanged` has run.",
                 "`WaitForClosedAsync()` waits until the app closes the dialog.",
-                "`Title`, `IsOpen` and `WindowState` (`TitleAsync()` and so on in Playwright) read the dialog.",
+                "`Title`, `IsOpen`, `WindowState` and `IsBusy` (`TitleAsync()` and so on in Playwright) read the "
+                    + "dialog. A busy dialog carries `data-busy`.",
+                "`CloseAsync()` and `CancelAsync()` throw for a busy dialog, which the user can't dismiss. In "
+                    + "Playwright, press Escape yourself and check that it stays open; in bUnit, check `IsBusy` and "
+                    + "`IsOpen`.",
                 "A dialog that's fading carries `data-leaving`, so if you write your own wait, wait for the dialog "
                     + "to be gone, not hidden.",
                 "Nothing on the page marks when a service dialog's caller has finished with the answer, so in "
@@ -17501,7 +17512,7 @@ public static class ExampleCatalog
                     + "`maximize` or `restore`, so you can see whether anyone uses them. Changes made from code "
                     + "aren't counted.",
                 "A close that a `TbDialog`'s `CanDismiss` refuses counts `trailblazor.control.used` with the action "
-                    + "`refuse`, which isn't a failure.",
+                    + "`refuse`, which isn't a failure. A dismissal ignored while the dialog is `Busy` isn't counted.",
             ],
         },
         new("drawer", "Drawer", ExampleCategory.Overlays,
@@ -17540,10 +17551,12 @@ public static class ExampleCatalog
                 new("non-modal", "Beside the page", "With `Modal=\"false\"` the page stays usable while the drawer is "
                     + "open, with no backdrop, so people can pick another item and see it in the same drawer.",
                     typeof(DrawerNonModalExample)),
-                new("can-dismiss", "Keeping unsaved changes", "`CanDismiss` is asked when people press Escape, click "
-                    + "the backdrop, press the close button or swipe the drawer closed; return false to keep the "
+                new("can-dismiss", "Unsaved changes and saving", "`CanDismiss` is asked when people press Escape, "
+                    + "click the backdrop, press the close button or swipe the drawer closed; return false to keep the "
                     + "drawer open. Here, closing with unsaved changes asks first whether to discard them. Setting "
-                    + "`Open` to false doesn't ask. `Width` sets the drawer's width, here 28rem.",
+                    + "`Open` to false doesn't ask. While the note saves, `Busy` turns off the close button and keeps "
+                    + "Escape, the backdrop and swipes from closing the drawer, without asking `CanDismiss`. `Width` "
+                    + "sets the drawer's width, here 28rem.",
                     typeof(DrawerCanDismissExample)),
             ],
             Api =
@@ -17561,7 +17574,7 @@ public static class ExampleCatalog
             [
                 new(["Tab", "Shift+Tab"], "Moves between the drawer's controls, and never reaches the page behind "
                     + "a modal drawer."),
-                new(["Escape"], "Closes the drawer, unless `CanDismiss` refuses."),
+                new(["Escape"], "Closes the drawer, unless it's `Busy` or `CanDismiss` refuses."),
             ],
             Labeling =
             [
@@ -17580,6 +17593,8 @@ public static class ExampleCatalog
                     + "close button does, with the same events and focus return.",
                 "A field that takes focus behind the buttons in `TbDialogActions` scrolls clear of them as long as "
                     + "they fit on one row, as in a dialog.",
+                "While a drawer is `Busy`, its close button reads as unavailable but keeps focus and stays a tab "
+                    + "stop, and a status inside it is still read, as in a dialog.",
             ],
             AppDuties =
             [
@@ -17620,7 +17635,9 @@ public static class ExampleCatalog
                 "`WaitForAsync()` returns the drawer once it's open, and `ChooseAsync(\"Show trails\")` clicks one "
                     + "of its buttons and waits for the drawer to close.",
                 "`CloseAsync()` clicks the close button in its header, `CancelAsync()` closes the drawer with "
-                    + "Escape, and `IsOpenAsync()` (`IsOpen` in bUnit) reads whether it's open.",
+                    + "Escape, and `IsOpenAsync()` and `IsBusyAsync()` (`IsOpen` and `IsBusy` in bUnit) read whether "
+                    + "it's open or busy. A busy drawer carries `data-busy`, and `CloseAsync()` and `CancelAsync()` "
+                    + "throw for it.",
                 "In bUnit, `cut.Tb().Dialog(\"Trail filters\")` from `Trailblazor.Testing` does the same, but its "
                     + "`WaitForAsync()` throws unless the drawer is already open.",
                 "`IDialogService.OpenDialogs` lists the open drawers along with the dialogs, and each one's "
@@ -17638,7 +17655,8 @@ public static class ExampleCatalog
                     + "opens, and `trailblazor.dialog.closed` and `trailblazor.dialog.duration` with how it closed. "
                     + "A swipe counts as `closed_by_button`, since it closes the drawer as that button does. Its "
                     + "`trailblazor.component` is `TbDialog`. A close that `CanDismiss` refuses counts "
-                    + "`trailblazor.control.used` with the action `refuse`.",
+                    + "`trailblazor.control.used` with the action `refuse`; a dismissal ignored while the drawer is "
+                    + "`Busy` isn't counted.",
             ],
         },
         new("lightbox", "Lightbox", ExampleCategory.Overlays,

@@ -3,7 +3,8 @@
 
 @* A drawer is a dialog docked to an edge, so it traps focus, closes on Escape and gives focus back as a dialog does. *@
 <TbDialog @attributes="AdditionalAttributes" Open="Open" OpenChanged="OpenChanged" Title="@Title"
-          Options="DrawerOptions" CanDismiss="CanDismiss" Style="@Style" data-swipe="@(Swipeable ? "" : null)"
+          Options="DrawerOptions" CanDismiss="CanDismiss" Busy="Busy" Style="@Style"
+          data-swipe="@(Swipeable ? "" : null)"
           Class="@ClassNames.Join("tb-drawer", ClassNames.Modifier("tb-drawer", Side), Class)">
     @ChildContent
 </TbDialog>
@@ -50,6 +51,12 @@
     /// <c>trailblazor.control.used</c> with the action <c>refuse</c>.</summary>
     [Parameter]
     public Func<DialogDismissReason, Task<bool>>? CanDismiss { get; set; }
+
+    /// <summary>Whether the drawer is busy, such as while it saves, so the user can't dismiss it halfway through:
+    /// the close button is turned off, and Escape, a click on the backdrop and a swipe leave it open, as
+    /// <see cref="TbDialog.Busy"/> describes. Setting <see cref="Open"/> to false still closes it.</summary>
+    [Parameter]
+    public bool Busy { get; set; }
 
     /// <summary>Lets a finger or pen drag the drawer by its header toward its edge, mirrored in right-to-left text.
     /// Let go past a third of the way, or with a flick, and it closes as the close button closes it, with

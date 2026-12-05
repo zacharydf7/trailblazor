@@ -1,7 +1,7 @@
 <TbButton Variant="Variant.Outlined" OnClick="() => _open = true">Book the hut</TbButton>
 <TbText class="tb-mt-3">@_status</TbText>
 
-<TbDialog Open="_open" OpenChanged="SetOpen" Title="Book the hut" CanDismiss="@(_ => Task.FromResult(!_saving))">
+<TbDialog Open="_open" OpenChanged="SetOpen" Title="Book the hut" Busy="_saving">
     <TbStack Gap="3">
         @if (_error is not null)
         {
@@ -36,8 +36,15 @@
     {
         _saving = true;
         _error = null;
-        await Task.Delay(600);
-        _saving = false;
+        try
+        {
+            await Task.Delay(600);
+        }
+        finally
+        {
+            _saving = false;
+        }
+
         if (_triedOnce)
         {
             _status = $"Booked for {_guest}";

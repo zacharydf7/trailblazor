@@ -15,6 +15,7 @@ public abstract class DialogReference
     private DialogPosition _position;
     private DialogWindowState _windowState;
     private bool _dismissing;
+    private bool _busy;
     private bool _showHeader;
     private bool _closeButton;
     private bool _minimizable;
@@ -187,6 +188,16 @@ public abstract class DialogReference
     {
         get => _resizable;
         set => Change(() => _resizable = value);
+    }
+
+    /// <summary>Whether the dialog is busy, such as while it saves, so the user can't dismiss it halfway through: the
+    /// header's close button is turned off, and Escape and a click on the backdrop leave it open, and so does the
+    /// system's close request, such as a back gesture, where the browser lets the page refuse it. The dialog carries
+    /// <c>data-busy</c>. Closing it from code still works.</summary>
+    public bool Busy
+    {
+        get => _busy;
+        set => Change(() => _busy = value);
     }
 
     // A minimized dialog shows only its header, which then needs a control to restore it: its own or the app's.
@@ -377,10 +388,11 @@ public abstract class DialogReference
     /// ones to find the dialogs still open.</summary>
     public bool IsClosing { get; internal set; }
 
-    // A second request while the content is still deciding, such as a double click on the backdrop, is ignored.
+    // A second request while the content is still deciding, such as a double click on the backdrop, is ignored, and so
+    // is any request while the dialog is busy.
     internal async Task DismissAsync(DialogDismissReason reason)
     {
-        if (_dismissing)
+        if (_dismissing || _busy)
         {
             return;
         }

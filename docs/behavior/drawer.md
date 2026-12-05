@@ -8,6 +8,7 @@ Familiar apps: the filter panel on a shop's search results, and the share sheet 
 
 - [x] Opening a drawer moves focus to its first field. `DrawerTests.Drawer_ShouldCloseAndGiveFocusBack_WhenEscapeIsPressed`
 - [x] Escape closes the drawer and gives focus back to the button that opened it. `DrawerTests.Drawer_ShouldCloseAndGiveFocusBack_WhenEscapeIsPressed`
+- [x] A `Busy` drawer turns off its close button, and Escape and the backdrop leave it open, as a dialog does; setting `Open` to false still closes it. `TrailblazorMarkupTests.Dialog_ShouldReadBusyAndRefuseToDismiss_WhenTheDrawerIsBusy`, `OverlayExampleTests.DrawerCanDismissExample_ShouldStayBusyUntilTheNoteIsSaved_WhenSaveIsClicked`, `TbDialogTests.Busy_ShouldStillLetTheParentCloseTheDialog_WhenOpenTurnsFalse`
 - [x] Tab never reaches the page behind a modal drawer, which is a modal dialog. `DialogTests.Dialog_ShouldFocusTheFirstFieldAndKeepFocusOffThePage_WhenModal`
 
 ## Pointer
@@ -31,6 +32,7 @@ Familiar apps: the filter panel on a shop's search results, and the share sheet 
 - [x] A drawer at the start swipes toward the right in right-to-left text. `DrawerSwipeTests.Drawer_ShouldCloseTowardTheRight_WhenAStartDrawerIsSwipedInRightToLeftText`
 - [x] A mouse drag on the header, or a finger on the body, doesn't move the drawer, so the body's content still scrolls. `DrawerSwipeTests.Drawer_ShouldStayPut_WhenAMouseDragsItsHeaderOrAFingerDragsItsBody`
 - [x] A drawer that `CanDismiss` keeps open after a swipe slides back. `DrawerSwipeTests.Drawer_ShouldSlideBack_WhenCanDismissKeepsItOpen`
+- [x] A `Busy` drawer, such as one that's saving, doesn't move under a swipe. `DrawerSwipeTests.Drawer_ShouldStayPut_WhenSwipedWhileBusy`
 - [x] A drawer without its close button doesn't swipe, and its header leaves touches to the browser. `DrawerSwipeTests.Drawer_ShouldIgnoreSwipes_WhenItHasNoCloseButton`
 - [x] `Swipeable="false"` turns swiping off. `TbDrawerTests.Swipeable_ShouldLeaveTheMarkOut_WhenTurnedOff`, `TbDrawerTests.Swipeable_ShouldMarkTheDrawerForItsScript_WhenLeftOn`, `DrawerSwipeTests.Drawer_ShouldIgnoreSwipes_WhenNotMarkedSwipeable`
 - [ ] A real swipe on a phone closes a bottom sheet, and a real drag in its body scrolls the content. UNCONFIRMED #332

@@ -1,9 +1,30 @@
 using System.Text.RegularExpressions;
+using Trailblazor.Testing.Playwright;
 
 namespace Trailblazor.BrowserTests;
 
 public class DialogExtrasTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Busy_ShouldKeepTheDialogOpenAndTurnOffItsCloseButton_WhenEscapeIsPressedWhileItSaves(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/dialog/saving");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Book the hut" }).ClickAsync();
+        var dialog = page.Tb().Dialog("Book the hut");
+        var element = await dialog.WaitForAsync();
+
+        await element.GetByRole(AriaRole.Button, new() { Name = "Book" }).ClickAsync();
+        await Expect(element).ToHaveAttributeAsync("data-busy", "");
+        await Expect(element.Locator("[data-part=close]")).ToHaveAttributeAsync("aria-disabled", "true");
+        await page.Keyboard.PressAsync("Escape");
+
+        // The example's first save fails, so the dialog shows why once it's no longer busy.
+        await Expect(element.GetByText("The hut's calendar didn't answer. Try again.")).ToBeVisibleAsync();
+        Assert.False(await dialog.IsBusyAsync());
+        await Expect(element).ToBeVisibleAsync();
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Dialog_ShouldOpenTheFormChosenFromAMenuByItsType_WhenAnItemIsChosen(string browser)
     {

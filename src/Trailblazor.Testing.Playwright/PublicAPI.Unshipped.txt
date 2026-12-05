@@ -43,3 +43,4 @@ Trailblazor.Testing.Playwright.TbEmptyStateLocator.TitleAsync() -> System.Thread
 Trailblazor.Testing.Playwright.TrailblazorPage.Badge(string? name = null) -> Trailblazor.Testing.Playwright.TbBadgeLocator!
 Trailblazor.Testing.Playwright.TrailblazorPage.EmptyState(string? title = null) -> Trailblazor.Testing.Playwright.TbEmptyStateLocator!
 Trailblazor.Testing.Playwright.TbRichTextEditorLocator.HtmlAsync() -> System.Threading.Tasks.Task<string!>!
+Trailblazor.Testing.Playwright.TbDialogLocator.IsBusyAsync() -> System.Threading.Tasks.Task<bool>!

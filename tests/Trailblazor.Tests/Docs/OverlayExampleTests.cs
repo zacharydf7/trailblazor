@@ -25,6 +25,21 @@ public class OverlayExampleTests : DocsTest
     }
 
     [Fact]
+    public async Task DrawerCanDismissExample_ShouldStayBusyUntilTheNoteIsSaved_WhenSaveIsClicked()
+    {
+        var cut = Render<DrawerCanDismissExample>();
+        var note = cut.Tb().Dialog("Trip note");
+        await cut.Tb().Button("Trip note").ClickAsync();
+
+        var saving = cut.Tb().Button("Save").ClickAsync();
+
+        Assert.True(note.IsBusy);
+        await Assert.ThrowsAsync<InvalidOperationException>(note.CancelAsync);
+        await saving;
+        await note.WaitForClosedAsync();
+    }
+
+    [Fact]
     public void OverlayClickExample_ShouldCountAClickOnTheOverlay_WhenTheMapIsLocked()
     {
         var cut = Render<OverlayClickExample>();

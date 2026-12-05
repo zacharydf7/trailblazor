@@ -5565,6 +5565,9 @@ public sealed class TbDialogDriver
     /// </summary>
     public DialogWindowState WindowState => _scripts.Dialog(Find()).Dialog.WindowState;
 
+    /// <summary>Whether the dialog is busy, such as while it saves, so the user can't dismiss it.</summary>
+    public bool IsBusy => Find().HasAttribute("data-busy");
+
     /// <summary>Minimizes the dialog with its Minimize button, unless it's minimized already. Throws for a dialog
     /// without the button, which shows only when the dialog is <c>Minimizable</c>.</summary>
     public Task MinimizeAsync() => SetWindowStateAsync(DialogWindowState.Minimized, "minimize");
@@ -5595,12 +5598,13 @@ public sealed class TbDialogDriver
     }
 
     /// <summary>Clicks the close button in the dialog's header, whatever its label says, and waits for a
-    /// <c>TbDialog</c>'s or <c>TbDrawer</c>'s <c>OpenChanged</c> to finish. Throws for a dialog without the button.
-    /// </summary>
+    /// <c>TbDialog</c>'s or <c>TbDrawer</c>'s <c>OpenChanged</c> to finish. Throws for a dialog without the button, and
+    /// for a busy one, which the button can't close.</summary>
     public async Task CloseAsync()
     {
         var button = Find().QuerySelector(":scope > [data-part=header] [data-part=close]")
             ?? throw new InvalidOperationException("This dialog has no Close button.");
+        ThrowIfBusy();
         await ClickAndWaitAsync(_scripts.Dialog(Find()).Dialog, button);
     }
 
@@ -5613,7 +5617,7 @@ public sealed class TbDialogDriver
 
     /// <summary>Dismisses the dialog with Escape, as a keyboard user does, and waits for a <c>TbDialog</c>'s or
     /// <c>TbDrawer</c>'s <c>OpenChanged</c> to finish. This throws for a dialog whose options don't let Escape dismiss
-    /// it.</summary>
+    /// it, and for a busy one.</summary>
     public async Task CancelAsync()
     {
         var frame = _scripts.Dialog(Find());
@@ -5622,9 +5626,20 @@ public sealed class TbDialogDriver
             throw new InvalidOperationException("This dialog's options don't let Escape dismiss it.");
         }
 
+        ThrowIfBusy();
+
         var answered = _scripts.AnsweredDialogs;
         await _scripts.InvokeAsync(() => frame.Dismiss(DialogDismissReason.Escape));
         await AnsweredAsync(frame.Dialog, answered);
+    }
+
+    private void ThrowIfBusy()
+    {
+        if (IsBusy)
+        {
+            throw new InvalidOperationException("This dialog is busy, so the user can't dismiss it. Wait for the app "
+                + "to finish, or press Escape yourself to check that it stays open.");
+        }
     }
 
     // The header's Minimize and Maximize buttons each toggle between their state and the dialog's own size.

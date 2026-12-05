@@ -2,15 +2,16 @@
 
 <TbButton Variant="Variant.Outlined" OnClick="() => _open = true">Trip note</TbButton>
 
-<TbDrawer @bind-Open="_open" Title="Trip note" Width="28rem" CanDismiss="CanDismissAsync">
+<TbDrawer @bind-Open="_open" Title="Trip note" Width="28rem" CanDismiss="CanDismissAsync" Busy="_saving">
     <TbTextField Label="Note" @bind-Value="_draft" UpdateOnInput />
     <TbDialogActions>
-        <TbButton OnClick="Save">Save</TbButton>
+        <TbButton OnClick="SaveAsync">Save</TbButton>
     </TbDialogActions>
 </TbDrawer>
 
 @code {
     private bool _open;
+    private bool _saving;
     private string? _note = "Bring the ford map.";
     private string? _draft = "Bring the ford map.";
 
@@ -32,5 +33,18 @@
         return discard;
     }
 
-    private void Save() => (_note, _open) = (_draft, false);
+    // The save takes a moment, and the drawer can't be dismissed halfway through it.
+    private async Task SaveAsync()
+    {
+        _saving = true;
+        try
+        {
+            await Task.Delay(600);
+            (_note, _open) = (_draft, false);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
 }

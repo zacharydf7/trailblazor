@@ -642,6 +642,23 @@ public class TrailblazorMarkupTests : BunitContext
     }
 
     [Fact]
+    public async Task Dialog_ShouldReadBusyAndRefuseToDismiss_WhenTheDrawerIsBusy()
+    {
+        Render<DialogHost>();
+        var cut = Render<TbDrawer>(parameters => parameters.Add(drawer => drawer.Title, "Trail filters")
+            .Add(drawer => drawer.Open, true).Add(drawer => drawer.Busy, true));
+        var dialog = cut.Tb().Dialog("Trail filters");
+
+        Assert.True(dialog.IsBusy);
+        await Assert.ThrowsAsync<InvalidOperationException>(dialog.CloseAsync);
+        await Assert.ThrowsAsync<InvalidOperationException>(dialog.CancelAsync);
+        cut.Render(parameters => parameters.Add(drawer => drawer.Busy, false));
+        Assert.False(dialog.IsBusy);
+        await dialog.CancelAsync();
+        Assert.False(dialog.IsOpen);
+    }
+
+    [Fact]
     public async Task Dialog_ShouldWaitForOpenChanged_WhenCanceledOrClosedByItsCloseButton()
     {
         Render<DialogHost>();

@@ -127,6 +127,9 @@ internal sealed class DialogHeader : ComponentBase, IDisposable
                 builder.AddAttribute(56, "commandfor", DialogId);
             }
 
+            // Still a tab stop, so focus on it isn't lost when the dialog turns busy.
+            builder.AddComponentParameter(57, nameof(TbIconButton.Disabled), Dialog.Busy);
+            builder.AddComponentParameter(58, nameof(TbIconButton.FocusableWhenDisabled), Dialog.Busy);
             builder.CloseComponent();
         }
 
