@@ -63,6 +63,11 @@ public static class TbStrings
     /// <summary>"No value": what a chart's tooltip shows for a series with no value at a place.</summary>
     public const string ChartNoValue = "Chart.NoValue";
 
+    /// <summary>"{0} ({1})": on a chart with two value axes, a series' name with the title of the axis it reads
+    /// against, in the data table's heading and what screen readers hear for a point. <c>{0}</c> is the name and
+    /// <c>{1}</c> the title, as in "Cumulative share (Share of complaints)".</summary>
+    public const string ChartSeriesOnAxis = "Chart.SeriesOnAxis";
+
     /// <summary>"Bar chart": the kind of a chart with only bar series, in <see cref="ChartSummary"/>.</summary>
     public const string ChartBars = "Chart.Bars";
 
@@ -3158,6 +3163,7 @@ public static class TbStrings
         [ChartSummary] = "{0}: {1}",
         [ChartPoint] = "{0}, {1}: {2}, {3} of {4}",
         [ChartNoValue] = "No value",
+        [ChartSeriesOnAxis] = "{0} ({1})",
         [ChartBars] = "Bar chart",
         [ChartLines] = "Line chart",
         [ChartAreas] = "Area chart",

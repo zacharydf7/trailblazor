@@ -10,12 +10,12 @@ namespace Trailblazor;
 /// at 100%.</summary>
 public sealed class TbReferenceBand : TbChartReference
 {
-    /// <summary>The value of the value axis the band starts at, finite and below <see cref="To"/>. With
+    /// <summary>The value of the first value axis the band starts at, finite and below <see cref="To"/>. With
     /// <see cref="ChartStacking.Percent"/> both are shares from 0 to 1, as the axis's values are.</summary>
     [Parameter]
     public double? From { get; set; }
 
-    /// <summary>The value of the value axis the band ends at.</summary>
+    /// <summary>The value of the first value axis the band ends at.</summary>
     [Parameter]
     public double? To { get; set; }
 

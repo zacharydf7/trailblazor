@@ -9,7 +9,7 @@ namespace Trailblazor;
 /// shares of a whole, whose axis ends at 100%.</summary>
 public sealed class TbReferenceLine : TbChartReference
 {
-    /// <summary>The value of the value axis the line is drawn at, which has to be finite. With
+    /// <summary>The value of the first value axis the line is drawn at, which has to be finite. With
     /// <see cref="ChartStacking.Percent"/> it is a share from 0 to 1, as the axis's values are.</summary>
     [Parameter]
     public double? Value { get; set; }

@@ -1,0 +1,20 @@
+@page "/chart-opposite-axis"
+
+@* A horizontal chart with a bar series on each of its two value axes, in a chart of a known width. Each axis runs
+   from 0 to its Max, so the ridge loop's 40 hikers end at the first axis's 40, and the lake path's 60% at the
+   second's 60%. *@
+<div style="width: 30rem">
+    <TbChart TItem="Trail" Items="Trails" X="trail => trail.Name" Title="Hikers and their share" Height="12rem"
+             Horizontal>
+        <TbBarSeries Name="Hikers" Value="trail => trail.Hikers" />
+        <TbBarSeries Name="Share" Value="trail => trail.Share" OnOppositeAxis />
+        <TbYAxis Title="Hikers" Max="100" />
+        <TbYAxis Opposite Title="Share of hikers" Format="P0" Max="1" />
+    </TbChart>
+</div>
+
+@code {
+    private static readonly Trail[] Trails = [new("Ridge loop", 40, 0.4), new("Lake path", 60, 0.6)];
+
+    private sealed record Trail(string Name, int Hikers, double Share);
+}

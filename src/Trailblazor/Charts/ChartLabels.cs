@@ -30,6 +30,12 @@ public sealed record ChartLabels
     /// <see cref="TbStrings.ChartPoint"/>.</summary>
     public string? Point { get; init; }
 
+    /// <summary>On a chart with two value axes, a series' name with the title of the axis it reads against, with
+    /// <c>{0}</c> for the name and <c>{1}</c> for the title, as the data table's heading for the series and the series
+    /// in <see cref="Point"/>. Leave it null for the app's text for <see cref="TbStrings.ChartSeriesOnAxis"/>.
+    /// </summary>
+    public string? SeriesOnAxis { get; init; }
+
     /// <summary>What the tooltip shows for a series that has no value at a place. Leave it null for the app's text
     /// for <see cref="TbStrings.ChartNoValue"/>.</summary>
     public string? NoValue { get; init; }

@@ -31,9 +31,12 @@
         var tones = ItemTones(plan, markers);
         // The values' labels run up the plot's side and the places' along its base, or the other way around when
         // the chart is horizontal.
-        List<(double At, string Text, int Stride)> values = [.. ValueLabels(plan)];
+        List<(double At, string Text, int Stride)> values = [.. ValueLabels(plan.ValueTicks)];
         List<(double At, string Text, int Stride)> names = [.. plan.Labels];
         var (side, below) = Horizontal ? (names, values) : (values, names);
+        // A second value axis has its labels on the plot's other side, or along its top when the chart is horizontal.
+        var twoAxes = !blank && plan.OppositeTicks is not null;
+        List<(double At, string Text, int Stride)> opposite = twoAxes ? [.. ValueLabels(plan.OppositeTicks!)] : [];
         var toggles = CanHideSeries && RendererInfo.IsInteractive;
         // The references stay in the list under the data table while every series is hidden, as the table stays.
         var references = empty ? [] : PlaceReferences(plan);
@@ -52,39 +55,9 @@
             {
                 var one = series[index];
                 var number = index;
-                @* A key is drawn as its series' own mark, so it looks as the mark does in every theme and mode. *@
                 RenderFragment entry =
                     @<text>
-                        @if (one.Bars)
-                        {
-                            <svg class="@ClassNames.Join("tb-chart__key", Slot(number))" style="@Color(number)"
-                                 aria-hidden="true" focusable="false">
-                                <rect class="tb-chart__bar" x="1" y="1" width="10" height="10" />
-                            </svg>
-                        }
-                        else if (one.Dots)
-                        {
-                            <svg class="@ClassNames.Join("tb-chart__key", Slot(number))" style="@Color(number)"
-                                 aria-hidden="true" focusable="false">
-                                @Dot(ShapeOf(number), "6", "6")
-                            </svg>
-                        }
-                        else if (one.Filled)
-                        {
-                            <svg class="@ClassNames.Join("tb-chart__key tb-chart__key--line", Slot(number))"
-                                 style="@Color(number)" aria-hidden="true" focusable="false">
-                                <rect class="tb-chart__area" x="1" y="3" width="22" height="9" />
-                                <line class="@ClassNames.Join("tb-chart__line", Slot(number))" x1="1" y1="3" x2="23"
-                                      y2="3" />
-                            </svg>
-                        }
-                        else
-                        {
-                            <svg class="tb-chart__key tb-chart__key--line" aria-hidden="true" focusable="false">
-                                <line class="@ClassNames.Join("tb-chart__line", Slot(number))" style="@Color(number)"
-                                      x1="1" y1="6" x2="23" y2="6" />
-                            </svg>
-                        }
+                        @Key(number)
                         @one.Name
                     </text>;
                 <li data-hidden="@(one.IsHidden ? "" : null)">
@@ -138,11 +111,22 @@
         </div>
     }
     @* The title of the axis up the plot's side shows above it, and the title of the one along its base under it. *@
-    @if (!blank && (Horizontal ? Axes.X?.Title : Axes.Y?.Title) is { } sideTitle)
+    @if (twoAxes && !Horizontal)
+    {
+        <div class="tb-chart__y-titles">
+            <div data-part="y-title" class="tb-chart__y-title">@AxisKeys(false)@Axes.Y!.Title</div>
+            <div data-part="opposite-y-title" class="tb-chart__y-title">@AxisKeys(true)@Axes.Opposite!.Title</div>
+        </div>
+    }
+    else if (!blank && (Horizontal ? Axes.X?.Title : Axes.Y?.Title) is { } sideTitle)
     {
         <div data-part="@(Horizontal ? "x-title" : "y-title")" class="tb-chart__y-title">@sideTitle</div>
     }
-    <div class="@ClassNames.Join("tb-chart__body", ValueRoom(onMarks))"
+    @if (twoAxes && Horizontal)
+    {
+        <div data-part="opposite-y-title" class="tb-chart__x-title">@AxisKeys(true)@Axes.Opposite!.Title</div>
+    }
+    <div class="@ClassNames.Join("tb-chart__body", twoAxes ? "tb-chart__body--opposite" : null, ValueRoom(onMarks))"
          style="@(onMarks.Count == 0 ? null : $"--_tb-chart-value-chars: {onMarks.Max(label => label.Chars)}")">
         @if (!blank)
         {
@@ -230,6 +214,7 @@
                         {
                             <g data-series="@drawn.Name" data-number="@index" data-values="@Values(drawn)"
                                data-points="@Points(drawn)" data-tones="@Tones(tones[index])"
+                               data-heading="@AxisHeading(index)"
                                data-tooltips="@Tooltips(plan, index)" class="@Slot(index)" style="@Color(index)">
                                 @for (var place = 0; place < drawn.Marks.Count; place++)
                                 {
@@ -269,6 +254,7 @@
                             {
                                 <path data-series="@drawn.Name" data-number="@index" data-values="@Values(drawn)"
                                       data-points="@Points(drawn)" data-tones="@Tones(tones[index])"
+                                      data-heading="@AxisHeading(index)"
                                       data-tooltips="@Tooltips(plan, index)" style="@Color(index)" d="@drawn.Path"
                                       class="@ClassNames.Join("tb-chart__line", Slot(index))" />
                             }
@@ -289,6 +275,7 @@
                         {
                             <g data-series="@drawn.Name" data-number="@index" data-values="@Values(drawn)"
                                data-points="@Points(drawn)" data-tones="@Tones(tones[index])"
+                               data-heading="@AxisHeading(index)"
                                data-tooltips="@Tooltips(plan, index)" class="@Slot(index)" style="@Color(index)">
                                 @for (var place = 0; place < drawn.Points.Count; place++)
                                 {
@@ -355,24 +342,30 @@
         {
             @* WebKit sizes a grid item that is itself a query container by the whole grid, so the query container is
                a child of the grid item instead. *@
-            <div class="tb-chart__x-row" aria-hidden="true">
-                <div class="tb-chart__x"
-                     style="--_tb-chart-count: @BaseSteps(plan); --_tb-chart-chars: @Longest(below)">
-                    @foreach (var label in below)
+            @XRow(below, BaseSteps(plan), null)
+            @if (twoAxes && Horizontal)
+            {
+                @XRow(opposite, (opposite.Count - 1).ToString(CultureInfo.InvariantCulture),
+                    "tb-chart__x-row--opposite")
+            }
+            else if (twoAxes)
+            {
+                <div class="tb-chart__y tb-chart__y--opposite" aria-hidden="true">
+                    <span class="tb-chart__y-sizer">
+                        @opposite.Select(label => label.Text).MaxBy(text => text.Length)
+                    </span>
+                    @foreach (var label in opposite)
                     {
-                        @* A mark on the plot's edge has its label inside the plot, not half out of it. *@
-                        var edge = label.At <= 0 ? "start" : label.At >= 1 ? "end" : null;
-                        <span data-edge="@edge" style="@Along(label.At, edge); --_tb-chart-stride: @label.Stride">
-                            @label.Text
-                        </span>
+                        <span style="@SideStyle(label.At, label.Stride)">@label.Text</span>
                     }
                 </div>
-            </div>
+            }
         }
     </div>
     @if (!blank && (Horizontal ? Axes.Y?.Title : Axes.X?.Title) is { } baseTitle)
     {
-        <div data-part="@(Horizontal ? "y-title" : "x-title")" class="tb-chart__x-title">@baseTitle</div>
+        var keys = Horizontal && twoAxes ? AxisKeys(false) : null;
+        <div data-part="@(Horizontal ? "y-title" : "x-title")" class="tb-chart__x-title">@keys@baseTitle</div>
     }
     @if (!empty)
     {
@@ -389,9 +382,12 @@
                         {
                             <td></td>
                         }
-                        @foreach (var one in plan.Series)
+                        @* With two value axes a heading names its series' axis too, and keeps the name for tests. *@
+                        @for (var index = 0; index < plan.Series.Count; index++)
                         {
-                            <th scope="col">@one.Name</th>
+                            var name = plan.Series[index].Name;
+                            var onAxis = AxisHeading(index);
+                            <th scope="col" data-series="@(onAxis is null ? null : name)">@(onAxis ?? name)</th>
                         }
                     </tr>
                 </thead>
@@ -426,6 +422,66 @@
 </figure>
 
 @code {
+    // A series' key, drawn as its own mark, so it looks as the mark does in every theme and mode.
+    private RenderFragment Key(int index)
+    {
+        var one = _parts[index];
+        if (one.Bars)
+        {
+            return @<svg class="@ClassNames.Join("tb-chart__key", Slot(index))" style="@Color(index)" aria-hidden="true"
+                         focusable="false">
+                       <rect class="tb-chart__bar" x="1" y="1" width="10" height="10" />
+                   </svg>;
+        }
+
+        if (one.Dots)
+        {
+            return @<svg class="@ClassNames.Join("tb-chart__key", Slot(index))" style="@Color(index)" aria-hidden="true"
+                         focusable="false">
+                       @Dot(ShapeOf(index), "6", "6")
+                   </svg>;
+        }
+
+        if (one.Filled)
+        {
+            return @<svg class="@ClassNames.Join("tb-chart__key tb-chart__key--line", Slot(index))"
+                         style="@Color(index)" aria-hidden="true" focusable="false">
+                       <rect class="tb-chart__area" x="1" y="3" width="22" height="9" />
+                       <line class="@ClassNames.Join("tb-chart__line", Slot(index))" x1="1" y1="3" x2="23" y2="3" />
+                   </svg>;
+        }
+
+        return @<svg class="tb-chart__key tb-chart__key--line" aria-hidden="true" focusable="false">
+                   <line class="@ClassNames.Join("tb-chart__line", Slot(index))" style="@Color(index)" x1="1" y1="6"
+                         x2="23" y2="6" />
+               </svg>;
+    }
+
+    // The keys of the shown series on one of two value axes, so an axis's series isn't told by color alone.
+    private RenderFragment? AxisKeys(bool opposite)
+    {
+        List<int> keyed = [.. Enumerable.Range(0, _parts.Count)
+            .Where(index => !_parts[index].IsHidden && _parts[index].OnOppositeAxis == opposite)];
+        return keyed.Count == 0 ? null
+            : @<span class="tb-chart__axis-keys">@foreach (var index in keyed) { @Key(index) }</span>;
+    }
+
+    // A row of labels along the plot: under it, or over a horizontal chart for its second value axis.
+    private static RenderFragment XRow(List<(double At, string Text, int Stride)> labels, string steps,
+        string? modifier) =>
+        @<div class="@ClassNames.Join("tb-chart__x-row", modifier)" aria-hidden="true">
+            <div class="tb-chart__x" style="--_tb-chart-count: @steps; --_tb-chart-chars: @Longest(labels)">
+                @foreach (var label in labels)
+                {
+                    @* A mark on the plot's edge has its label inside the plot, not half out of it. *@
+                    var edge = label.At <= 0 ? "start" : label.At >= 1 ? "end" : null;
+                    <span data-edge="@edge" style="@Along(label.At, edge); --_tb-chart-stride: @label.Stride">
+                        @label.Text
+                    </span>
+                }
+            </div>
+        </div>;
+
     // A scatter series' mark, at a spot given as lengths or shares of its drawing: a circle, a square that the
     // stylesheet centers on the spot, the square turned for a diamond, or a ring whose line is as far out as a
     // circle's edge. A mark in the plot says which place it is, and has its item's tone when it has one.

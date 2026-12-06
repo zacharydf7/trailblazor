@@ -144,6 +144,26 @@
         text-align: center;
     }
 
+    /* With two value axes, their titles share the row above the plot, the second's at the end even when it wraps. */
+    .tb-chart__y-titles {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--tb-space-1) var(--tb-space-4);
+    }
+
+    .tb-chart__y-titles > :last-child {
+        margin-inline-start: auto;
+    }
+
+    /* An axis's title starts with the keys of the series that read against it. */
+    .tb-chart__axis-keys {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--tb-space-1);
+        margin-inline-end: var(--tb-space-1);
+        vertical-align: middle;
+    }
+
     /* The value labels' column is as wide as its widest label, and the plot takes the rest. */
     .tb-chart__body {
         display: grid;
@@ -169,10 +189,41 @@
         visibility: hidden;
     }
 
+    /* A second value axis has a column of its own past the plot's end, with its labels against the plot. */
+    .tb-chart__body--opposite {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .tb-chart__y--opposite {
+        grid-row: 1;
+        grid-column: 3;
+    }
+
+    .tb-chart__y--opposite > span {
+        inset-inline: 0 auto;
+    }
+
     /* A horizontal chart has its places' names down its side. Their column is as wide as the longest name, up to
        two fifths of the chart, and a name too long for that is cut short. */
     .tb-chart--horizontal > .tb-chart__body {
         grid-template-columns: fit-content(40%) minmax(0, 1fr);
+    }
+
+    /* A horizontal chart's second value axis has its labels in a row over the plot. */
+    .tb-chart--horizontal > .tb-chart__body--opposite {
+        grid-template-rows: auto var(--tb-chart-height, 20rem) auto;
+    }
+
+    .tb-chart--horizontal > .tb-chart__body--opposite > :is(.tb-chart__y, .tb-chart__plot) {
+        grid-row: 2;
+    }
+
+    .tb-chart--horizontal > .tb-chart__body--opposite > .tb-chart__x-row {
+        grid-row: 3;
+    }
+
+    .tb-chart--horizontal > .tb-chart__body--opposite > .tb-chart__x-row--opposite {
+        grid-row: 1;
     }
 
     /* A zoomable chart's buttons sit in a row above the plot, with what it shows after them. */

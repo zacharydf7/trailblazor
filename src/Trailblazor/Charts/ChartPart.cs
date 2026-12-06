@@ -29,6 +29,8 @@ internal sealed class ChartPart<TItem>(TbChartSeries<TItem> source, object? key,
 
     public string? Color => Source.Color;
 
+    public bool OnOppositeAxis => Source.OnOppositeAxis;
+
     // Which of a place's items this part shows: the first, or for a split series the first with this part's value,
     // or -1 where the place has none.
     public int IndexAt(IReadOnlyList<TItem> items)

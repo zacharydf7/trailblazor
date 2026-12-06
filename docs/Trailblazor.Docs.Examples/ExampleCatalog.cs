@@ -1106,6 +1106,9 @@ public static class ExampleCatalog
                 "Use an area when the amount matters as well as its change, such as hikers on a trail through the "
                     + "day, and stacked areas for how the parts of a total change.",
                 "Use a scatter to show how two measures go together, such as a trail's length and its climb.",
+                "Use a second value axis only where its scale belongs with the first: a count beside its share, as "
+                    + "in a Pareto chart; one measure in two units, such as °C and °F; or two measures read together "
+                    + "at each place, such as revenue beside order count.",
             ],
             WhenNotToUse =
             [
@@ -1116,8 +1119,10 @@ public static class ExampleCatalog
                     + "[data grid](components/data-grid).",
                 "For how far along one task is, use a [progress bar](components/progress).",
                 "For how one total splits into a few parts, use a [pie chart](components/pie-chart).",
-                "Don't give one chart two series with different units: it has one value axis, and two charts read "
-                    + "better than two scales. A scatter's second measure runs along the chart, as its `X`.",
+                "Don't put two measures that don't belong together on two value axes: where their marks cross "
+                    + "depends only on where each axis's ends are, so readers see a link the data doesn't have. Two "
+                    + "charts, one above the other with the items lined up, read better. A scatter's second measure "
+                    + "runs along the chart, as its `X`.",
             ],
             Related = ["pie-chart", "sparkline", "table", "data-grid", "progress", "async-content"],
             Sections =
@@ -1206,11 +1211,31 @@ public static class ExampleCatalog
                     + "- Along the chart, a scale of numbers runs between the round values that hold the first and "
                     + "the last `X`, so the shortest and the longest trail sit inside the plot's edges.",
                     typeof(ChartScatterExample)),
-                new("combined", "Bars with a line", "Bar and line series share a chart and its one value axis, so "
-                    + "give them values in the same unit. `Tone` gives a series the color of what it means, in "
-                    + "place of the one its position gives it: here danger, for cancellations. `Color` gives it "
-                    + "any CSS color, here the success color for bookings, and wins over the series' `Tone`.",
+                new("combined", "Bars with a line", "Bar and line series share a chart and its value axis, so give "
+                    + "them values in the same unit, or put one on a second axis, as A second value axis shows. "
+                    + "`Tone` gives a series the color of what it means, in place of the one its position gives it: "
+                    + "here danger, for cancellations. `Color` gives it any CSS color, here the success color for "
+                    + "bookings, and wins over the series' `Tone`.",
                     typeof(ChartCombinedExample)),
+                new("two-axes", "A second value axis", "A second `TbYAxis` with `Opposite` draws a value axis at the "
+                    + "plot's end, and a series with `OnOppositeAxis` reads against it. Here the bars count trail "
+                    + "reports by cause and the line adds up their share of all reports, as a Pareto chart does.\n\n"
+                    + "- Each axis picks its own round values, or takes its own `Min`, `Max`, `Step`, `Format`, "
+                    + "`Logarithmic` and `Reversed`.\n"
+                    + "- Grid lines follow the first axis only, so the plot has one set of lines.\n"
+                    + "- Each axis needs a `Title`, and the chart throws without one. The chart draws the keys of the "
+                    + "series that read against it before the title, so which axis a series reads isn't told by color "
+                    + "alone.\n"
+                    + "- The data table's headings and the points' names add the axis's title, as in \"Running share "
+                    + "(Share of all reports)\".\n"
+                    + "- A horizontal chart has its second axis along the top. Right to left, it is at the left.\n"
+                    + "- With `Stacking`, bars and areas stay on the first axis; a line or a scatter can read against "
+                    + "the second.", typeof(ChartParetoExample)),
+                new("two-units", "One measure in two units", "A second axis that no series reads against shows the "
+                    + "first axis's values in another unit. Give the first axis a `Min` and a `Max`, and give the "
+                    + "second axis those ends converted to its unit, so the two line up: here 0 to 30 °C and 32 to 86 "
+                    + "°F. Each axis marks round values in its own unit, and the data table has the series' "
+                    + "values in the first.", typeof(ChartTwoUnitsExample)),
                 new("tones", "Tones", "`Tone` gives a whole series the color of what it means, as the cancellations "
                     + "in the chart above have. `ItemTone` gives single items a tone: the item's bar, its scatter "
                     + "mark or its marker on a line takes the tone's color, and the others keep the series' own. "
@@ -1366,8 +1391,10 @@ public static class ExampleCatalog
                 <TbChart Items="…" X="…" Title="…">
                     <TbXAxis Title="…" Format="…" Scale="…" Zoomable @bind-View="…" />
                     <TbYAxis Title="…" Format="…" Logarithmic Reversed />
+                    <TbYAxis Opposite Title="…" Format="…" />
                     <TbBarSeries Name="…" Value="…" />
                     <TbLineSeries Name="…" Value="…" />
+                    <TbLineSeries Name="…" Value="…" OnOppositeAxis />
                     <TbLineSeries SplitBy="…" Value="…" />
                     <TbAreaSeries Name="…" Value="…" />
                     <TbScatterSeries Name="…" Value="…" />
@@ -1410,6 +1437,8 @@ public static class ExampleCatalog
                 "As focus moves to a point, it is read by its place, its series, its value and its position, as in "
                     + "\"Jul 2, Valley: 24, 2 of 10\". `Labels.Point` rewords it. With `TooltipText`, the app's text "
                     + "takes the value's place, as in \"Jul, North rim: 2,760 hikers, about 89 a day, 3 of 5\".",
+                "With two value axes, the series is read with the title of the axis it reads against, as in \"Signs, "
+                    + "Running share (Share of all reports): 86%, 3 of 5\".",
                 "Choosing a point announces nothing by itself; what the app then shows is the app's to announce.",
                 "A legend button reads as pressed while its series shows and as not pressed once it is hidden.",
                 "On a zoomable chart the text after the zoom buttons is a status, so screen readers hear what part "
@@ -1429,6 +1458,9 @@ public static class ExampleCatalog
                 "Each series' `Name`, or for a split series each of its values, shows in the legend and heads its "
                     + "column of the data table. It names the series' legend button too.",
                 "The drawing's name lists only the series that show.",
+                "With two value axes, each series' heading in the data table adds the title of the axis it reads "
+                    + "against, as in \"Running share (Share of all reports)\", and so does each of its points' "
+                    + "names. `Labels.SeriesOnAxis` rewords it.",
                 "A zoomable chart's icon buttons are named \"Move back\", \"Zoom out\", \"Zoom in\" and \"Move "
                     + "forward\", which `Labels.MoveBack`, `Labels.ZoomOut`, `Labels.ZoomIn` and "
                     + "`Labels.MoveForward` reword. \"Show all\" is the text of its button, which `Labels.ShowAll` "
@@ -1474,6 +1506,9 @@ public static class ExampleCatalog
                     + "series of the same kind differ by color in the drawing, and two scatter series by the shape "
                     + "of their marks too. The data table tells any of them apart for anyone who can't use the "
                     + "colors.",
+                "With two value axes, each axis's title starts with the keys of the series that show and read "
+                    + "against it, drawn as their marks are, so which axis a series reads against isn't told by color "
+                    + "alone. The data table's headings say it in words.",
                 "A hidden series' legend entry is struck through as well as dimmed, so it doesn't differ by color "
                     + "alone. Its button reads as not pressed, and in a legend without buttons \"(hidden)\" "
                     + "follows its name for screen readers, which `Labels.Hidden` rewords.",
@@ -1507,6 +1542,9 @@ public static class ExampleCatalog
                 "With `OnPointClick`, say in text near the chart what choosing a point does, as in \"Pick a month "
                     + "to see its busiest day\": a point reads as an image, with nothing to say it can be chosen.",
                 "Check a `Color` you set for 3:1 contrast against the surface in both themes.",
+                "With two value axes, give each a `Title` that says what it measures and in what unit, and say in text "
+                    + "near the chart how the two relate, as in \"The line adds up each cause's share of all "
+                    + "reports\".",
                 "With `TooltipText`, also say in text near the chart anything it adds to the values: the data table "
                     + "has only the values, and before the page is interactive there is no tooltip.",
                 "With `ItemTone`, say in text near the chart what the marks with a tone have in common, as in \"The "
@@ -1590,11 +1628,12 @@ public static class ExampleCatalog
                     + "share of the series that show. The tooltip and the data table keep the values as given."),
                 new("What the user chooses in the legend holds until the app gives the series' `Hidden` a new "
                     + "value. A chart with one series has no legend, so only the app can hide or show that series."),
-                new("Right to left, an upright chart runs from the right: the first item is at the right edge."),
+                new("Right to left, an upright chart runs from the right: the first item is at the right edge, and "
+                    + "a second value axis is at the left."),
                 new("On a horizontal chart `TbYAxis` still sets the value axis, which runs along the bottom, and "
                     + "`TbXAxis` the axis the items run down. The value axis's low end is at the left, or at the "
                     + "right in a right-to-left layout, and the other way around when it is `Reversed`; the first "
-                    + "item is at the top."),
+                    + "item is at the top. An `Opposite` axis runs along the top."),
                 new("On a horizontal chart a name longer than two fifths of the chart's width is cut short with an "
                     + "ellipsis, and the tooltip and the data table have it whole. When the plot is too short to "
                     + "give every name a line, names are left out evenly so the rest don't overlap; give a chart "
@@ -1625,6 +1664,15 @@ public static class ExampleCatalog
                     + "backward, is listed and not drawn. A reference along the items leaves the value axis as it "
                     + "is."),
                 new("References are listed in the order they first render, so one that appears later is last."),
+                new("On a chart with two value axes, reference lines and bands are on the first axis, whose `Format` "
+                    + "writes their values."),
+                new("With an `Opposite` `TbYAxis`, the chart throws when either axis has no `Title`, or when there "
+                    + "is no first `TbYAxis` beside it. It throws for an axis that no series reads against and that "
+                    + "lacks a `Min` or a `Max`, and for a bar or an area series on the second axis of a chart with "
+                    + "`Stacking`. A series with `OnOppositeAxis` throws in a chart without a second axis."),
+                new("Until one of its series shows again, an axis whose series are all hidden stays, with its title "
+                    + "and no keys, and runs from 0 to 1, or 1 to 10 when `Logarithmic`, unless it has a `Min` and a "
+                    + "`Max`; the first axis still reaches its reference lines and bands."),
                 new("Values on marks show for a whole series or not at all, since a series that showed some of "
                     + "its labels would read as if the others had no value. A stacked bar's label is the exception: "
                     + "each shows while its own bar is as wide as the label and a line of text high."),
@@ -1695,7 +1743,11 @@ public static class ExampleCatalog
                 new("title", "The chart's title."),
                 new("legend", "The list of series names with their keys, each a button on an interactive page "
                     + "unless `CanHideSeries` is false."),
-                new("y-title", "The value axis's title, above the plot, or under it on a horizontal chart."),
+                new("y-title", "The value axis's title, above the plot, or under it on a horizontal chart. With two "
+                    + "value axes it starts with the keys of the series that read against it."),
+                new("opposite-y-title", "With an `Opposite` `TbYAxis`, the second value axis's title, with the keys "
+                    + "of the series that read against it: at the end of the row above the plot, or over a "
+                    + "horizontal chart's plot."),
                 new("plot", "The area the series are drawn in, or the message when there is nothing to draw."),
                 new("x-title", "The title of the axis the items run along, under the plot, or above it on a "
                     + "horizontal chart."),
@@ -1778,6 +1830,11 @@ public static class ExampleCatalog
                     + "gives none (`TooltipTextAsync(series, place)` in Playwright).",
                 "Without the helpers, a series' element has the texts in `data-tooltips`, a JSON array with an entry "
                     + "for each place, and the tooltip shows a point's text in a `.tb-chart__tooltip-text`.",
+                "On a chart with two value axes, `Series`, `Value(series, place)` and the other helpers still take "
+                    + "the series' names (`SeriesAsync()` and `ValueAsync(series, place)` in Playwright).",
+                "Without the helpers, a data table heading that adds its axis's title keeps the series' name in "
+                    + "`data-series`, and a series' element has its name with the axis's title, as screen readers "
+                    + "hear it, in `data-heading`.",
             ],
             Telemetry =
             [

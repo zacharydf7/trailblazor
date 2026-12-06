@@ -10,7 +10,8 @@ public sealed class TbYAxis : ComponentBase, IDisposable
     [CascadingParameter]
     private ChartAxes? Axes { get; set; }
 
-    /// <summary>What the axis measures, shown above it, such as "Jobs" or "Rainfall (mm)".</summary>
+    /// <summary>What the axis measures, shown above it, such as "Jobs" or "Rainfall (mm)". Required on both axes when
+    /// the chart has an <see cref="Opposite"/> axis, and the chart throws without it.</summary>
     [Parameter]
     public string? Title { get; set; }
 
@@ -59,6 +60,16 @@ public sealed class TbYAxis : ComponentBase, IDisposable
     /// </summary>
     [Parameter]
     public bool Reversed { get; set; }
+
+    /// <summary>Whether this is the chart's second value axis, on the side opposite the first: at the plot's end,
+    /// which is the right in a left-to-right layout, or along the top of a horizontal chart. A series with
+    /// <see cref="TbChartSeries{TItem}.OnOppositeAxis"/> reads against it, and it picks its own round values. A chart
+    /// with one needs a <see cref="TbYAxis"/> on each side, each with a <see cref="Title"/>, which shows the keys of
+    /// the series that read against it; grid lines follow the first axis only. An axis that no series reads against
+    /// needs a <see cref="Min"/> and a <see cref="Max"/>, such as the first axis's ends in another unit. False by
+    /// default.</summary>
+    [Parameter]
+    public bool Opposite { get; set; }
 
     /// <inheritdoc />
     protected override void OnParametersSet()

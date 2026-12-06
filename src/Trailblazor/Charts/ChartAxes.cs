@@ -7,15 +7,27 @@ internal sealed class ChartAxes(Action changed)
 
     public TbYAxis? Y { get; private set; }
 
+    // The second value axis, on the side opposite the first.
+    public TbYAxis? Opposite { get; private set; }
+
     public void Set(TbXAxis axis)
     {
         X = axis;
         changed();
     }
 
+    // An axis that changes sides leaves the one it was on.
     public void Set(TbYAxis axis)
     {
-        Y = axis;
+        if (axis.Opposite)
+        {
+            (Opposite, Y) = (axis, Y == axis ? null : Y);
+        }
+        else
+        {
+            (Y, Opposite) = (axis, Opposite == axis ? null : Opposite);
+        }
+
         changed();
     }
 
@@ -30,9 +42,9 @@ internal sealed class ChartAxes(Action changed)
 
     public void Remove(TbYAxis axis)
     {
-        if (Y == axis)
+        if (Y == axis || Opposite == axis)
         {
-            Y = null;
+            (Y, Opposite) = (Y == axis ? null : Y, Opposite == axis ? null : Opposite);
             changed();
         }
     }

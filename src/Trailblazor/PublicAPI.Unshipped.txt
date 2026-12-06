@@ -461,6 +461,13 @@ Trailblazor.TbChartReference.ShowValue.get -> bool
 Trailblazor.TbChartReference.ShowValue.set -> void
 Trailblazor.TbYAxis.Reversed.get -> bool
 Trailblazor.TbYAxis.Reversed.set -> void
+Trailblazor.TbYAxis.Opposite.get -> bool
+Trailblazor.TbYAxis.Opposite.set -> void
+Trailblazor.TbChartSeries<TItem>.OnOppositeAxis.get -> bool
+Trailblazor.TbChartSeries<TItem>.OnOppositeAxis.set -> void
+Trailblazor.ChartLabels.SeriesOnAxis.get -> string?
+Trailblazor.ChartLabels.SeriesOnAxis.init -> void
+const Trailblazor.TbStrings.ChartSeriesOnAxis = "Chart.SeriesOnAxis" -> string!
 Trailblazor.TbStepper.ReadOnly.get -> bool
 Trailblazor.TbStepper.ReadOnly.set -> void
 *REMOVED*Trailblazor.GridCellEditContext<TItem>

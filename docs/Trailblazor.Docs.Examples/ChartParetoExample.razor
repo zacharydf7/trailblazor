@@ -1,0 +1,17 @@
+<TbChart Items="Causes" X="cause => cause.Name" Title="Trail reports by cause">
+    <TbBarSeries Name="Reports" Value="cause => cause.Reports" />
+    <TbLineSeries Name="Running share" Value="cause => cause.Share" OnOppositeAxis Markers />
+    <TbYAxis Title="Number of reports" />
+    <TbYAxis Opposite Title="Share of all reports" Format="P0" Min="0" Max="1" />
+</TbChart>
+
+@code {
+    // Sorted from the most reported cause, as a Pareto chart is, so the line shows how few causes make most reports.
+    private static readonly (string Name, int Reports)[] Counts =
+        [("Fallen trees", 46), ("Erosion", 31), ("Signs", 14), ("Litter", 9), ("Other", 6)];
+
+    private static readonly Cause[] Causes = [.. Counts.Select((count, index) => new Cause(count.Name, count.Reports,
+        (double)Counts.Take(index + 1).Sum(one => one.Reports) / Counts.Sum(one => one.Reports)))];
+
+    private sealed record Cause(string Name, int Reports, double Share);
+}

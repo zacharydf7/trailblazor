@@ -7,9 +7,11 @@ namespace Trailblazor;
 // series isn't drawn and has no say in the axis, and its values are still written for the data table. A filled one
 // is an area: a line with what is under it filled. Before and After are a line's values at the plot's start and end
 // where a zoomed view cuts it between two items, so it runs on to the plot's edges. A line with markers at its
-// points is drawn through every one of them, so no marker sits off it.
+// points is drawn through every one of them, so no marker sits off it. An opposite one reads against the chart's
+// second value axis.
 internal sealed record ChartSeriesValues(string Name, bool Bars, ChartCurve Curve, IReadOnlyList<double?> Values,
-    bool Hidden = false, bool Filled = false, double? Before = null, double? After = null, bool Marked = false);
+    bool Hidden = false, bool Filled = false, double? Before = null, double? After = null, bool Marked = false,
+    bool Opposite = false);
 
 // The value axis as the app set it; null leaves a choice to the chart.
 internal readonly record struct ChartValueAxis(double? Min, double? Max, double? Step, string? Format,
@@ -52,13 +54,14 @@ internal sealed class ChartPlan
 
     private ChartPlan(IReadOnlyList<string> places, ChartTicks ticks, IReadOnlyList<ChartSeriesPlan> series,
         IReadOnlyList<(double Y, string Text, bool Zero)> valueTicks, ChartAlong along,
-        Func<double, string> referenceText)
+        Func<double, string> referenceText, IReadOnlyList<(double Y, string Text, bool Zero)>? oppositeTicks)
     {
         ReferenceText = referenceText;
         Places = places;
         Ticks = ticks;
         Series = series;
         ValueTicks = valueTicks;
+        OppositeTicks = oppositeTicks;
         Along = along;
         LabelEvery = 1;
         while (places.Count / LabelEvery > MostLabels)
@@ -78,6 +81,9 @@ internal sealed class ChartPlan
 
     // Each tick of the value axis: its share of the plot from the top, its label, and whether it is the zero line.
     public IReadOnlyList<(double Y, string Text, bool Zero)> ValueTicks { get; }
+
+    // The ticks of the second value axis, as ValueTicks has the first's, or null for a chart without one.
+    public IReadOnlyList<(double Y, string Text, bool Zero)>? OppositeTicks { get; }
 
     // Writes a value of the axis for a reference line or band: as the data table writes the series' values, or as
     // the axis writes its marks on a chart of shares, whose table holds amounts and not shares.
@@ -106,19 +112,21 @@ internal sealed class ChartPlan
 
     // `alsoReach` are values the axis has to reach besides the series' own, such as a reference line's. A line or
     // an area with more than `most` points is drawn through about that many of them; 0 draws them all, and so does a
-    // series with markers.
+    // series with markers. `opposite` is the second value axis, which the opposite series read against.
     public static ChartPlan Build(IReadOnlyList<string> places, IReadOnlyList<ChartSeriesValues> series,
         ChartStacking stacking, ChartValueAxis axis, CultureInfo culture, ChartAlong? along = null,
-        IReadOnlyList<double>? alsoReach = null, int most = 0)
+        IReadOnlyList<double>? alsoReach = null, int most = 0, ChartValueAxis? opposite = null)
     {
         along ??= ChartAlong.Even(places.Count);
+        bool Opposite(ChartSeriesValues one) => one.Opposite;
+        ChartValueAxis AxisOf(ChartSeriesValues one) => Opposite(one) ? opposite!.Value : axis;
         // On a logarithmic axis a value of zero or below has no place: it is drawn as a gap, and the data table still
         // writes it.
         var given = series;
         static double? Placed(double? value) => value > 0 ? value : null;
-        if (axis.Log)
+        if (axis.Log || opposite is { Log: true })
         {
-            series = [.. series.Select(one => one with
+            series = [.. series.Select(one => !AxisOf(one).Log ? one : one with
             {
                 Values = [.. one.Values.Select(Placed)], Before = Placed(one.Before), After = Placed(one.After),
             })];
@@ -139,30 +147,40 @@ internal sealed class ChartPlan
             Pile([.. areas.Select(Drawn)], stacking));
 
         // Bars and areas are read from zero, so their axis has to reach it; lines alone may start wherever the values
-        // do.
-        var reached = piled.Concat(filled).SelectMany(one => one).OfType<(double From, double To)>()
-            .SelectMany(part => new[] { part.From, part.To })
-            .Concat(series.Where(one => !one.Bars && !one.Filled && !one.Hidden).SelectMany(Drawn).OfType<double>())
-            .ToList();
+        // do. Each axis reaches the values of the series that read against it.
+        List<double> Reached(bool onOpposite) => [.. piled.Where((_, slot) => Opposite(bars[slot]) == onOpposite)
+            .Concat(filled.Where((_, slot) => Opposite(areas[slot]) == onOpposite)).SelectMany(one => one)
+            .OfType<(double From, double To)>().SelectMany(part => new[] { part.From, part.To })
+            .Concat(series.Where(one => !one.Bars && !one.Filled && !one.Hidden && Opposite(one) == onOpposite)
+                .SelectMany(Drawn).OfType<double>())];
+        var reached = Reached(false);
         reached.AddRange(alsoReach ?? []);
         var shares = stacking == ChartStacking.Percent && bars.Count + areas.Count > 0;
-        var ticks = TicksFor(reached, axis, shares, bars.Count > 0) with { Reversed = axis.Reversed };
+        var ticks = TicksFor(reached, axis, shares, bars.Any(one => !Opposite(one))) with { Reversed = axis.Reversed };
+        ChartTicks? second = opposite is { } other
+            ? TicksFor(Reached(true), other, false, bars.Any(Opposite)) with { Reversed = other.Reversed } : null;
 
         // A logarithmic axis writes each power of ten with only the decimals it needs: 0.01, 0.1, 1 and 10.
-        var format = axis.Format ?? (shares ? "P0"
-            : ticks.Log ? "#,0." + new string('#', Math.Max(1, ticks.Decimals)) : "N" + ticks.Decimals);
-        var valueTicks = ticks.Values
-            .Select(value => (1 - ticks.Share(value), value.ToString(format, culture), value == 0)).ToList();
+        string TickFormat(ChartValueAxis on, ChartTicks marks, bool share) => on.Format ?? (share ? "P0"
+            : marks.Log ? "#,0." + new string('#', Math.Max(1, marks.Decimals)) : "N" + marks.Decimals);
+        List<(double, string, bool)> TicksOf(ChartTicks marks, string format) => [.. marks.Values
+            .Select(value => (1 - marks.Share(value), value.ToString(format, culture), value == 0))];
+        var format = TickFormat(axis, ticks, shares);
+        var valueTicks = TicksOf(ticks, format);
 
         // A value shows up to three decimals, or one more than the axis's marks have when they are finer than that,
         // so the table never reads a small value as zero.
-        var valueFormat = axis.Format ?? "#,0." + new string('#', Math.Max(3, ticks.Decimals + 1));
-        (double X, double Y)?[] Tops((double From, double To)?[] parts) => [.. parts.Select((part, place) =>
-            part is { } at ? ((double, double)?)(At(place), 1 - ticks.Share(at.To)) : null)];
+        static string ValueFormat(ChartValueAxis on, ChartTicks marks) =>
+            on.Format ?? "#,0." + new string('#', Math.Max(3, marks.Decimals + 1));
+        var valueFormat = ValueFormat(axis, ticks);
+        ChartTicks TicksOn(ChartSeriesValues one) => Opposite(one) ? second!.Value : ticks;
+        (double X, double Y)?[] Tops((double From, double To)?[] parts, ChartTicks on) => [.. parts.Select(
+            (part, place) => part is { } at ? ((double, double)?)(At(place), 1 - on.Share(at.To)) : null)];
         int Most(ChartSeriesValues one) => one.Marked ? 0 : most;
         // The areas of a stack are drawn through the same places, so they still meet.
         List<int>? stackPlaces = stacking == ChartStacking.None ? null : [.. filled
-            .SelectMany((parts, index) => ChartThinning.Keep(Tops(parts), Most(areas[index]))).Distinct().Order()];
+            .SelectMany((parts, index) => ChartThinning.Keep(Tops(parts, ticks), Most(areas[index]))).Distinct()
+            .Order()];
         (double X, double Y)?[] Thin((double X, double Y)?[] points, IEnumerable<int> keep) =>
             [.. keep.Select(place => points[place])];
 
@@ -170,7 +188,9 @@ internal sealed class ChartPlan
         for (var index = 0; index < series.Count; index++)
         {
             var one = series[index];
-            var text = given[index].Values.Select(value => value?.ToString(valueFormat, culture)).ToList();
+            var on = TicksOn(one);
+            var written = Opposite(one) ? ValueFormat(opposite!.Value, on) : valueFormat;
+            var text = given[index].Values.Select(value => value?.ToString(written, culture)).ToList();
             if (one.Hidden)
             {
                 planned.Add(new(one.Name, one.Bars, "", [], [], text, Hidden: true));
@@ -178,15 +198,15 @@ internal sealed class ChartPlan
             else if (one.Bars)
             {
                 var slot = bars.IndexOf(one);
-                planned.Add(new(one.Name, true, "", [], Bars(piled, slot, along, stacking, ticks), text));
+                planned.Add(new(one.Name, true, "", [], Bars(piled, slot, along, stacking, on), text));
             }
             else if (one.Filled)
             {
                 // An area's line runs along the top of its part of the pile, and its floor along the bottom.
                 var parts = filled[areas.IndexOf(one)];
-                var points = Tops(parts);
+                var points = Tops(parts, on);
                 (double X, double Y)?[] floor = [.. parts.Select((part, place) => part is { } at
-                    ? ((double, double)?)(At(place), 1 - ticks.Share(at.From)) : null)];
+                    ? ((double, double)?)(At(place), 1 - on.Share(at.From)) : null)];
                 var keep = stackPlaces ?? ChartThinning.Keep(points, Most(one));
                 var (line, under) = (Thin(points, keep), Thin(floor, keep));
                 planned.Add(new(one.Name, false, ChartPath.Line(line, one.Curve), Kept(points), [], text,
@@ -195,14 +215,15 @@ internal sealed class ChartPlan
             else
             {
                 (double X, double Y)?[] points = [.. Drawn(one).Select((value, place) =>
-                    value is { } at ? ((double, double)?)(At(place), 1 - ticks.Share(at)) : null)];
+                    value is { } at ? ((double, double)?)(At(place), 1 - on.Share(at)) : null)];
                 planned.Add(new(one.Name, false, ChartPath.Line(Thin(points, ChartThinning.Keep(points, Most(one))),
                     one.Curve), Kept(points), [], text));
             }
         }
 
         return new(places, ticks, planned, valueTicks, along,
-            value => value.ToString(shares ? format : valueFormat, culture));
+            value => value.ToString(shares ? format : valueFormat, culture),
+            second is { } marks ? TicksOf(marks, TickFormat(opposite!.Value, marks, false)) : null);
     }
 
     // Where each value of these series starts and ends: from zero, or on top of the series before it.

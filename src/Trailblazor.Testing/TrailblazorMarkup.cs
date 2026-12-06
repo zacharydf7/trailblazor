@@ -9100,9 +9100,11 @@ public sealed class TbChartDriver
     /// <summary>The chart.</summary>
     public IElement Element => _find();
 
-    /// <summary>The names of the chart's series, in the order its legend and data table list them.</summary>
+    /// <summary>The names of the chart's series, in the order its legend and data table list them. On a chart with
+    /// two value axes, the names leave out the axis titles that the data table's headings add.</summary>
     public IReadOnlyList<string> Series =>
-        [.. _find().QuerySelectorAll("[data-part=table] thead tr > :not(:first-child)").Select(Text)];
+        [.. _find().QuerySelectorAll("[data-part=table] thead tr > :not(:first-child)")
+            .Select(heading => heading.GetAttribute("data-series") ?? heading.TextContent)];
 
     /// <summary>What the chart's items are called along it, in order.</summary>
     public IReadOnlyList<string> Places => [.. _find().QuerySelectorAll("[data-part=table] tbody th").Select(Text)];

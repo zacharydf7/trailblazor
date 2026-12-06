@@ -48,12 +48,14 @@ public sealed class TbChartLocator(ILocator scope, string? name)
 
     private ILocator Plot => Element.Locator(":scope > .tb-chart__body > [data-part=plot]");
 
-    /// <summary>The names of the chart's series, in the order its legend and data table list them.</summary>
+    /// <summary>The names of the chart's series, in the order its legend and data table list them. On a chart with
+    /// two value axes, the names leave out the axis titles that the data table's headings add.</summary>
     public async Task<IReadOnlyList<string>> SeriesAsync()
     {
         await Element.WaitForAsync();
         return await Element.EvaluateAsync<string[]>("chart => [...chart.querySelectorAll("
-            + "'[data-part=table] thead tr > :not(:first-child)')].map(heading => heading.textContent)");
+            + "'[data-part=table] thead tr > :not(:first-child)')]"
+            + ".map(heading => heading.dataset.series ?? heading.textContent)");
     }
 
     /// <summary>What the chart's items are called along it, in order.</summary>

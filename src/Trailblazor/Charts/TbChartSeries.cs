@@ -74,6 +74,14 @@ public abstract class TbChartSeries<TItem> : ComponentBase, IDisposable
     [Parameter]
     public EventCallback<bool> HiddenChanged { get; set; }
 
+    /// <summary>Whether the series reads against the chart's second value axis, the <see cref="TbYAxis"/> that is
+    /// <see cref="TbYAxis.Opposite"/>, such as a cumulative share beside the counts it adds up. The chart throws
+    /// without such an axis. The data table's heading and what screen readers hear for a point then name the axis
+    /// too. A chart with <see cref="TbChart{TItem}.Stacking"/> keeps its bars and areas on the first axis, and throws
+    /// for one on the second. False by default.</summary>
+    [Parameter]
+    public bool OnOppositeAxis { get; set; }
+
     internal abstract bool Bars { get; }
 
     // Whether what is under the series' line is filled, as an area's is.
@@ -134,7 +142,7 @@ public abstract class TbChartSeries<TItem> : ComponentBase, IDisposable
 
         // The chart draws before its series take their parameters, so a series that changed has it draw again.
         object shown = (Name, Value.Method, Color, Tone, ItemTone?.Method, Line, HasMarkers, IsHidden, ShowsValues,
-            SplitBy?.Method);
+            SplitBy?.Method, OnOppositeAxis);
         if (!shown.Equals(_shown))
         {
             _shown = shown;

@@ -65,6 +65,9 @@
   <data name="Chart.NoValue" xml:space="preserve">
     <value>Sin valor</value>
   </data>
+  <data name="Chart.SeriesOnAxis" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
   <data name="Chart.Bars" xml:space="preserve">
     <value>Gráfico de barras</value>
   </data>

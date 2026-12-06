@@ -1,0 +1,15 @@
+<TbChart Items="Days" X="day => day.Name" Title="Afternoon highs at the summit">
+    <TbLineSeries Name="High" Value="day => day.High" Markers />
+    <TbYAxis Title="Temperature (°C)" Min="0" Max="30" />
+    <TbYAxis Opposite Title="Temperature (°F)" Min="32" Max="86" />
+</TbChart>
+
+@code {
+    // 0 to 30 °C is 32 to 86 °F, so the two axes give each point the same height.
+    private static readonly Day[] Days =
+    [
+        new("Mon", 12), new("Tue", 15), new("Wed", 18), new("Thu", 14), new("Fri", 9), new("Sat", 11), new("Sun", 16),
+    ];
+
+    private sealed record Day(string Name, double High);
+}

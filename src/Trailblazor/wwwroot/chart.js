@@ -42,6 +42,8 @@ export function attachChart(plot, events, point, noValue, activates) {
             element,
             number: Number(element.dataset.number),
             name: element.dataset.series,
+            // With two value axes, the name with its axis's title, for screen readers.
+            heading: element.dataset.heading ?? element.dataset.series,
             color: viewOf(plot).getComputedStyle(element).getPropertyValue('--_tb-chart-series'),
             values: element.dataset.values.split('\n'),
             // The tone of each place's mark, where the series gives single marks one.
@@ -338,7 +340,7 @@ export function attachChart(plot, events, point, noValue, activates) {
         const { places, series } = read();
         const one = series[seriesIndex];
         // One pass, so a {3} or a $ in the app's text or a name is left as written.
-        const parts = [places[place], one.name, one.tooltips?.[place] ?? (one.values[place] || options.noValue),
+        const parts = [places[place], one.heading, one.tooltips?.[place] ?? (one.values[place] || options.noValue),
             place + 1, places.length];
         return options.point.replace(/\{([0-4])\}/g, (_, number) => parts[number]);
     };

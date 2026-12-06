@@ -347,9 +347,12 @@ public partial class TbChart<TItem>
         List<ChartSeriesValues> series = StackedEdges([.. _parts.Select(part =>
             new ChartSeriesValues(part.Name, part.Bars, part.Line, [.. _rows.Select(part.ValueAt)], part.IsHidden,
                 part.Filled, EdgeValue(part, edges?.Before, true, stacked),
-                EdgeValue(part, edges?.After, false, stacked), part.HasMarkers ?? items.Count <= MostMarkers))]);
-        var axis = Axes.Y is { } y ? new ChartValueAxis(y.Min, y.Max, y.Step, y.Format, y.Logarithmic, y.Reversed)
-            : default;
+                EdgeValue(part, edges?.After, false, stacked), part.HasMarkers ?? items.Count <= MostMarkers,
+                part.OnOppositeAxis))]);
+        CheckOpposite();
+        static ChartValueAxis Axis(TbYAxis y) => new(y.Min, y.Max, y.Step, y.Format, y.Logarithmic, y.Reversed);
+        var axis = Axes.Y is { } y ? Axis(y) : default;
+        ChartValueAxis? opposite = Axes.Opposite is { } second ? Axis(second) : null;
         if (axis.Log && Stacking == ChartStacking.Percent)
         {
             throw new InvalidOperationException($"A {nameof(TbYAxis.Logarithmic)} {nameof(TbYAxis)} can't show a "
@@ -363,7 +366,49 @@ public partial class TbChart<TItem>
             x.Format, x.MarkFormat, culture, new(view?.From ?? x.Min, view?.To ?? x.Max, x.Step, round)) : null;
         List<double> alsoReach = [.. References.All.Select(one => one.Values).OfType<(double Low, double High)>()
             .SelectMany(values => new[] { values.Low, values.High })];
-        return ChartPlan.Build(places, series, Stacking, axis, culture, along, alsoReach, MaxDrawnPoints);
+        return ChartPlan.Build(places, series, Stacking, axis, culture, along, alsoReach, MaxDrawnPoints, opposite);
+    }
+
+    // Each of two value axes needs a title to tell them apart, and either series of its own or a set Min and Max.
+    private void CheckOpposite()
+    {
+        static string NameOf(TbChartSeries<TItem> series) => series.Name.Length > 0 ? series.Name : series.Kind;
+        var onOpposite = _series.Where(one => one.OnOppositeAxis).ToList();
+        if (Axes.Opposite is not { } opposite)
+        {
+            if (onOpposite.Count > 0)
+            {
+                throw new InvalidOperationException($"\"{NameOf(onOpposite[0])}\" is "
+                    + $"{nameof(TbChartSeries<>.OnOppositeAxis)}, and the chart has no {nameof(TbYAxis)} that is "
+                    + $"{nameof(TbYAxis.Opposite)}.");
+            }
+
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(Axes.Y?.Title) || string.IsNullOrWhiteSpace(opposite.Title))
+        {
+            throw new InvalidOperationException($"A {nameof(TbChart<>)} with an {nameof(TbYAxis.Opposite)} "
+                + $"{nameof(TbYAxis)} needs a {nameof(TbYAxis)} on each side, each with a {nameof(TbYAxis.Title)}, so "
+                + "readers can tell which series reads against which axis.");
+        }
+
+        var readFirst = onOpposite.Count < _series.Count;
+        foreach (var (axis, read) in new[] { (Axes.Y!, readFirst), (opposite, onOpposite.Count > 0) })
+        {
+            if (!read && (axis.Min is null || axis.Max is null))
+            {
+                throw new InvalidOperationException($"The {nameof(TbYAxis)} \"{axis.Title}\" has no series that reads "
+                    + $"against it, so it needs a {nameof(TbYAxis.Min)} and a {nameof(TbYAxis.Max)}.");
+            }
+        }
+
+        if (Stacking != ChartStacking.None && onOpposite.FirstOrDefault(one => one.Bars || one.Filled) is { } piled)
+        {
+            throw new InvalidOperationException($"A {nameof(TbChart<>)} that stacks its series keeps its bars and "
+                + $"areas on its first axis, so \"{NameOf(piled)}\" can't be "
+                + $"{nameof(TbChartSeries<>.OnOppositeAxis)}.");
+        }
     }
 
     // A series as the chart draws it, or a split series' own series: one for each value of its field, in the order
@@ -844,10 +889,16 @@ public partial class TbChart<TItem>
     private (double X, double Y, double Width, double Height) Box(ChartBar bar) => Horizontal
         ? (1 - bar.Y - bar.Height, bar.X, bar.Height, bar.Width) : (bar.X, bar.Y, bar.Width, bar.Height);
 
-    // The value axis's labels: each with its share of the plot along that axis, from the top or, on a horizontal
+    // A value axis's labels: each with its share of the plot along that axis, from the top or, on a horizontal
     // chart, from the start, with its text and its stride.
-    private IEnumerable<(double At, string Text, int Stride)> ValueLabels(ChartPlan plan) => plan.ValueTicks.Select(
-        (tick, index) => (Horizontal ? 1 - tick.Y : tick.Y, tick.Text, ChartPlan.Stride(index, plan.ValueTicks.Count)));
+    private IEnumerable<(double At, string Text, int Stride)> ValueLabels(
+        IReadOnlyList<(double Y, string Text, bool Zero)> ticks) => ticks.Select(
+        (tick, index) => (Horizontal ? 1 - tick.Y : tick.Y, tick.Text, ChartPlan.Stride(index, ticks.Count)));
+
+    // A series' name with its axis's title, on a chart with two value axes; null on a chart with one.
+    private string? AxisHeading(int index) => Axes.Opposite is not { } opposite ? null
+        : string.Format(CultureInfo.CurrentCulture, Labels.SeriesOnAxis ?? Localizer[TbStrings.ChartSeriesOnAxis],
+            _parts[index].Name, _parts[index].OnOppositeAxis ? opposite.Title : Axes.Y!.Title);
 
     // The room a label needs, in characters: the longest one's, and half as much again when a label is on one of
     // the plot's edges, since that one isn't centered on its mark and reaches farther toward its neighbor. With a
