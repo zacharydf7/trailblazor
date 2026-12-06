@@ -346,6 +346,11 @@ public static class ExampleCatalog
         + "your own script. Unlike an inline handler, that still works under a Content Security Policy that blocks "
         + "inline scripts.";
 
+    private static ExampleNote StringValueNote(string item, string parent) => new($"{item}'s `Value` is a type "
+        + $"parameter, not `string`, so Razor reads it as C#, not as text, even when the {parent} holds strings: write "
+        + "`Value=\"@(\"week\")\"`. `Value=\"week\"` stops the build with error CS0103, or uses whatever variable, "
+        + "field or property named `week` is in scope.") { Pitfall = true };
+
     // What a checkbox reports, which a switch shares.
     private static readonly string[] CheckboxTelemetry =
     [
@@ -5460,6 +5465,7 @@ public static class ExampleCatalog
             ],
             Notes =
             [
+                StringValueNote("An item", "group"),
                 new("`Comparer` decides whether two values are the same, such as entities matched by id, so a value "
                     + "loaded again still presses its item."),
                 new("A horizontal group keeps its items joined on one line and never wraps, so labels too long to "
@@ -5579,6 +5585,10 @@ public static class ExampleCatalog
                     + "value.",
                 "`ReadOnly` works on a static page too: Trailblazor's startup script stops a click, Space or an arrow "
                     + "key from changing the choice.",
+            ],
+            Notes =
+            [
+                StringValueNote("An item", "group"),
             ],
             Target = new("radiogroup", "Trail difficulty"),
             Blocks = ["tb-radio-group", "tb-radio"],
@@ -12097,6 +12107,7 @@ public static class ExampleCatalog
             ],
             Notes =
             [
+                StringValueNote("A checkbox item", "group"),
                 new("`@ref` the group and call `FocusAsync()` to move focus to the first option that isn't disabled."),
             ],
             Modes = new(ModeSupport.Full, ModeSupport.Partial),
@@ -12507,6 +12518,7 @@ public static class ExampleCatalog
             ],
             Notes =
             [
+                StringValueNote("An item", "group"),
                 new("`Comparer` decides whether two values are the same, such as entities matched by id, so a value "
                     + "loaded again still checks its radio."),
                 new("`@ref` the group and call `FocusAsync()` to move focus where Tab would: to the chosen radio, or "
@@ -13146,6 +13158,7 @@ public static class ExampleCatalog
             ],
             Notes =
             [
+                StringValueNote("An option", "select"),
                 new("`Start` and `End` hold content before and after the input, such as an icon or a unit, as on a "
                     + "[text field](components/text-field#start-and-end). `End` comes before the field's own buttons."),
                 new("A select bound to a value type, such as `Guid`, clears to its default, which shows the option "
@@ -15613,6 +15626,7 @@ public static class ExampleCatalog
             ],
             Notes =
             [
+                StringValueNote("An option", "list box"),
                 new("`Rows` sets how many options show before the list scrolls, 5 by default. To show them all, set it "
                     + "to their count, such as `Rows=\"@trails.Count\"`, or set `Fill` to make the list as tall as its "
                     + "container, as [Filling its container](components/listbox#fill) shows."),
@@ -16774,6 +16788,10 @@ public static class ExampleCatalog
                     + "corner of the window rather than beside the trigger, and an item with `OnClick` does nothing.",
             ],
             Ready = new("[aria-haspopup=menu]", "the trigger"),
+            Notes =
+            [
+                StringValueNote("A `TbMenuRadioItem`", "radio group"),
+            ],
             Target = new("button", "Actions"),
             Blocks = ["tb-menu"],
             DataParts =
@@ -19660,6 +19678,7 @@ public static class ExampleCatalog
             ],
             Notes =
             [
+                StringValueNote("A `TbTreeItem`", "tree"),
                 new("With a `PrerenderKey`, the page carries every public property of each parent that was open "
                     + "while it prerendered and of all that parent's children. With WebAssembly or Auto that "
                     + "text is in the page for anyone to read. Give the tree items of a type made for showing, "

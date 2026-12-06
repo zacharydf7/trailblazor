@@ -291,7 +291,7 @@ public class ComponentPageTests : DocsTest
                 "#keyboard, #labeling, #announcements, #what-it-does, #app-duties, #before-interactive")));
         Assert.Equal(ExampleCatalog.Find("select")!.Pattern!.Url,
             cut.FindAll("a").Single(link => link.TextContent == "combobox pattern").GetAttribute("href"));
-        Assert.Single(cut.FindAll("[role=note]"));
+        Assert.Equal(2, cut.FindAll("[role=note]").Count);
     }
 
     [Fact]

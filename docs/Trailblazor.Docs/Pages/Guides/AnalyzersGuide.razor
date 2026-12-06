@@ -352,6 +352,12 @@
                 component may put the item in a list of its own.
             </li>
             <li>
+                TB007 can't check a string value written as text, such as <code>Value="week"</code>: Razor reads it
+                as C#, so the value names a variable. With none, the build stops with error CS0103 and the item has no
+                type to compare; a string variable, field or property of that name fits and passes. Write it as
+                <code>Value="@@("week")"</code>, as <a href="guides/troubleshooting">Troubleshooting</a> explains.
+            </li>
+            <li>
                 TB009's checks for parameters that don't go together count a parameter only when the markup itself
                 sets it. A selector, <code>Items</code> or <code>TbTreeItem</code>s passed along from one of your
                 component's own parameters, or chosen with <code>?:</code>, may be <code>null</code> as the page runs,

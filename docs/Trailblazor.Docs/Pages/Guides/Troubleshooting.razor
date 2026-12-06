@@ -147,6 +147,21 @@
             <a href="guides/analyzers#rules">Analyzers</a> guide lists this rule and the others.
         </TbText>
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
+            Error CS0103 on an option's or item's <code>Value</code>
+        </TbText>
+        <TbText>
+            An item's <code>Value</code> is a type parameter (<code>TValue</code>), not <code>string</code>, so Razor
+            reads it as C#, not as text, even when the parent holds strings. <code>Value="week"</code> refers to
+            something named <code>week</code>: with nothing of that name, the build stops with "The name 'week' does
+            not exist in the current context", and with a variable, field or property of that name, the item quietly
+            uses its value. Write a
+            string value as <code>Value="@@("week")"</code>. This goes for <code>TbOption</code>,
+            <code>TbToggleItem</code>, <code>TbRadio</code>, <code>TbCheckboxItem</code>,
+            <code>TbMenuRadioItem</code> and <code>TbTreeItem</code>. TB007 can't catch it: <code>week</code> names
+            nothing, so the item has no type to check, and a string variable, field or property named <code>week</code>
+            fits the parent.
+        </TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
             A component throws as it renders, with warning TB006, TB007 or TB009
         </TbText>
         <TbText>
