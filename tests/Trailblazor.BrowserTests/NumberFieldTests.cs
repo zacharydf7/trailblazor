@@ -86,13 +86,13 @@ public class NumberFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task NumberField_ShouldSayItNeedsANumber_WhenAnEmptyFieldGetsTextTheBrowserCannotRead(string browser)
     {
         var page = await OpenAsync(browser, "/examples/number-field");
-        var copies = page.GetByLabel("Copies");
+        var copies = page.GetByLabel("Copy limit");
 
         await copies.PressSequentiallyAsync("1e");
         await copies.PressAsync("Tab");
 
         await Expect(copies).ToHaveAttributeAsync("aria-invalid", "true");
-        await Expect(copies).ToHaveAccessibleDescriptionAsync("Copies must be a number.");
+        await Expect(copies).ToHaveAccessibleDescriptionAsync("Copy limit must be a number.");
         Assert.True(await copies.EvaluateAsync<bool>("input => input.validity.badInput"),
             "The typed text was cleared.");
     }
@@ -117,7 +117,7 @@ public class NumberFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task NumberField_ShouldClearTheError_WhenUnreadableTextIsDeleted(string browser)
     {
         var page = await OpenAsync(browser, "/examples/number-field");
-        var copies = page.GetByLabel("Copies");
+        var copies = page.GetByLabel("Copy limit");
         await copies.PressSequentiallyAsync("1e");
         await copies.PressAsync("Shift+Tab");
         await Expect(copies).ToHaveAttributeAsync("aria-invalid", "true");
