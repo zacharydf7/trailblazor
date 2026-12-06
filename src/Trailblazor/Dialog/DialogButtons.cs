@@ -8,7 +8,7 @@ namespace Trailblazor;
 internal static class DialogButtons
 {
     public static void Add(RenderTreeBuilder builder, int sequence, object receiver, string text, Variant variant,
-        Tone tone, Func<Task> onClick)
+        Tone tone, Func<Task> onClick, string? part = null)
     {
         builder.OpenComponent<TbButton>(sequence);
         builder.AddComponentParameter(sequence + 1, nameof(TbButton.Variant), variant);
@@ -17,6 +17,7 @@ internal static class DialogButtons
             EventCallback.Factory.Create<MouseEventArgs>(receiver, onClick));
         builder.AddComponentParameter(sequence + 4, nameof(TbButton.ChildContent),
             (RenderFragment)(content => content.AddContent(0, text)));
+        builder.AddAttribute(sequence + 5, "data-part", part);
         builder.CloseComponent();
     }
 }

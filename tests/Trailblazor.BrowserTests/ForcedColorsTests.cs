@@ -36,8 +36,9 @@ public class ForcedColorsTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     // A disabled control shows in the system's GrayText, or is dimmed. Left out: a group, since its disabled children
-    // show it; native checkboxes, radios and sliders, which forced colors bring back and the browser grays itself; and
-    // a list's status message, a disabled option that carries information in muted text.
+    // show it; native checkboxes, radios and sliders, which forced colors bring back and the browser grays itself; a
+    // list's status message, a disabled option that carries information in muted text; and a read-only toggle item,
+    // marked aria-disabled but drawn as usual so its state can be read.
     [Theory, MemberData(nameof(Examples))]
     public async Task Example_ShouldShowEachDisabledControlAsDisabled_WhenColorsAreForced(string example)
     {
@@ -62,7 +63,7 @@ public class ForcedColorsTests(BrowserFixture fixture) : BrowserTest(fixture)
                 return [...document.querySelectorAll(`main :is(${disabled})`)]
                     .filter(element => element.checkVisibility() && !element.querySelector(disabled)
                         && !['checkbox', 'radio', 'range', 'hidden'].includes(element.type)
-                        && element.dataset.part !== 'status')
+                        && element.dataset.part !== 'status' && !element.hasAttribute('data-readonly'))
                     .filter(element => getComputedStyle(element).color !== gray && !dimmed(element))
                     .map(element => `${element.localName} "${(element.getAttribute('aria-label')
                         ?? element.textContent).trim().slice(0, 30)}"`);
@@ -81,6 +82,7 @@ public class ForcedColorsTests(BrowserFixture fixture) : BrowserTest(fixture)
     [InlineData("tag-input"), InlineData("autocomplete")]
     [InlineData("cascader"), InlineData("file-upload"), InlineData("date-picker"), InlineData("time-picker")]
     [InlineData("date-time-picker"), InlineData("duration-field"), InlineData("transfer-list")]
+    [InlineData("recurrence-editor")]
     [InlineData("property-grid"), InlineData("query-builder"), InlineData("in-place-editor")]
     public async Task Example_ShouldBoxEachField_WhenColorsAreForced(string example)
     {

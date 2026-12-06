@@ -1,0 +1,17 @@
+<TbStack Gap="3" Style="max-inline-size: 32rem">
+    <TbRecurrenceEditor Label="Walk schedule" @bind-Value="_rule" StartDate="DateOnly.FromDateTime(First.DateTime)"
+                        TimeZone="ParkTime" />
+    <output>Rule: @(_rule ?? "none")</output>
+    <output>Next: @Next</output>
+</TbStack>
+
+@code {
+    private static readonly TimeZoneInfo ParkTime = TimeZoneInfo.FindSystemTimeZoneById("America/Denver");
+    // The guided hike's first walk: Tuesday, June 16, 2026, at 9:00 in the park.
+    private static readonly DateTimeOffset First = new(2026, 6, 16, 9, 0, 0, TimeSpan.FromHours(-6));
+    private string? _rule = "FREQ=WEEKLY;BYDAY=TU,TH";
+
+    // The first three walks the rule gives, read back with Recurrence.
+    private string Next => _rule is null ? $"{First:ddd MMM d} only" : string.Join(", ", Recurrence.Parse(_rule)
+        .Occurrences(First, ParkTime, First, First.AddYears(3)).Take(3).Select(walk => $"{walk.Start:ddd MMM d}"));
+}

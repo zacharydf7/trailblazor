@@ -1,8 +1,15 @@
-<TbToggleGroup @bind-Value="_season" AriaLabel="Season on the old map" Disabled>
-    <TbToggleItem Value="@("Summer")" Text="Summer" />
-    <TbToggleItem Value="@("Winter")" Text="Winter" />
-</TbToggleGroup>
+<TbStack Row Wrap Gap="4" Align="Align.End">
+    <TbToggleGroup @bind-Value="_season" AriaLabel="Season on the old map" Disabled>
+        <TbToggleItem Value="@("Summer")" Text="Summer" />
+        <TbToggleItem Value="@("Winter")" Text="Winter" />
+    </TbToggleGroup>
+    <TbToggleGroup @bind-Value="_grade" Label="Trail grade, set by the ranger" ReadOnly>
+        <TbToggleItem Value="@("Easy")" Text="Easy" />
+        <TbToggleItem Value="@("Hard")" Text="Hard" />
+    </TbToggleGroup>
+</TbStack>
 
 @code {
     private string? _season = "Summer";
+    private string? _grade = "Hard";
 }

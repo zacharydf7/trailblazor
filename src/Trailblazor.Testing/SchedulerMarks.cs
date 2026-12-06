@@ -55,6 +55,14 @@ internal static class SchedulerMarks
 
     public static string Unchanged(string text) => $"\"{text}\" is already there.";
 
+    public static string ScopeNeeded(string text) => $"\"{text}\" repeats, so moving it asks which events "
+        + "of the series to change; pass a RecurrenceScope.";
+
+    public static string NotRecurring(string text) => $"\"{text}\" doesn't repeat, so moving it doesn't ask "
+        + "which events to change; leave out the RecurrenceScope.";
+
+    public const string NotAsked = "The scheduler didn't ask which events of the series to change.";
+
     public static string StartsBefore(string text) => $"\"{text}\" starts before the days shown, so keys and drags "
         + "can't place it on a date. Use \"Change time…\" in its menu.";
 

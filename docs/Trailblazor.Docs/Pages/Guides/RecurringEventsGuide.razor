@@ -6,6 +6,8 @@
     <Contents>
         <TbTableOfContentsItem TargetId="rules" Text="Rules" />
         <TbTableOfContentsItem TargetId="occurrences" Text="Occurrences" />
+        <TbTableOfContentsItem TargetId="editor" Text="Letting users build a rule" />
+        <TbTableOfContentsItem TargetId="scheduler" Text="In a scheduler" />
         <TbTableOfContentsItem TargetId="data-provider" Text="In a scheduler's data provider" />
         <TbTableOfContentsItem TargetId="exceptions" Text="Removed and moved occurrences" />
         <TbTableOfContentsItem TargetId="this-and-following" Text="This and following" />
@@ -58,12 +60,57 @@
         </ul>
         <CodeBlock Label="The occurrences in March" Code="@March" />
 
+        <DocsHeading Id="editor" Text="Letting users build a rule" Class="docs-section" />
+        <TbText>
+            A <a href="components/recurrence-editor">recurrence editor</a> in the event's form builds a rule as
+            calendar apps' custom repeat forms do, and binds it as the RRULE string <code>Parse</code> reads. Give it
+            the event's first day as <code>StartDate</code> and its zone as <code>TimeZone</code>, so a new rule
+            starts on the event's weekday and an end date is written in UTC.
+        </TbText>
+
+        <DocsHeading Id="scheduler" Text="In a scheduler" Class="docs-section" />
+        <TbText>
+            A <a href="components/scheduler#recurring">scheduler</a> expands each series itself, whether its events
+            come from <code>Items</code> or a <code>DataProvider</code>. <code>ItemRecurrence</code> returns a
+            <code>RecurrenceSeries</code> for each event that repeats, holding its rule, first start, length, zone and
+            exceptions. <code>ItemOccurrence</code> makes the event that shows each occurrence; give that event no
+            series of its own, so an occurrence saved as an event doesn't bring the series back. The scheduler shows
+            each
+            occurrence named with "repeats" and a repeat mark.
+        </TbText>
+        <TbText>
+            Moving or resizing an occurrence first asks the user which events change, and <code>OnMove</code> gets the
+            answer in
+            <code>SchedulerMove.Scope</code>, with the series' event in <code>Series</code> and the occurrence's
+            <code>OriginalStart</code>. <code>RecurrenceSeries</code> makes each change:
+        </TbText>
+        <ul>
+            <li>
+                <code>Exclude</code>, for "This event", takes the occurrence out of the series; save it at its new
+                time as an event of its own.
+            </li>
+            <li>
+                <code>SplitAt</code>, for "This and following events", ends the series with the last occurrence
+                before the one moved, and starts a new series with it at its new time. Its <code>Before</code> is null
+                when the first occurrence moved.
+            </li>
+            <li>
+                <code>MoveAll</code>, for "All events", moves every occurrence by as many days as the moved one, to
+                its new time of day and length. A rule's weekdays move with it, and an ordinal such as the third Monday
+                names the new date's place, such as the third Tuesday.
+            </li>
+        </ul>
+        <CodeBlock Label="Saving a move" Code="@Move" />
+
         <DocsHeading Id="data-provider" Text="In a scheduler's data provider" Class="docs-section" />
         <TbText>
             A <a href="components/scheduler">scheduler</a> with a <code>DataProvider</code> shows the events it
-            returns, so expand each series there, next to the data, and return its occurrences as plain events. Keep
-            the series' id and each occurrence's <code>OriginalStart</code> on the event, since they name the
-            occurrence when the user changes it.
+            returns. The provider can return each series and leave the expanding to <code>ItemRecurrence</code>, as
+            above, or expand each series itself, next to the data, and return its occurrences as plain events, as the
+            code below does. Keep the
+            series' id and each occurrence's <code>OriginalStart</code> on the event, since they name the occurrence
+            when the user changes it. Mark the occurrences with <code>ItemRecurring</code>, so the scheduler names
+            them as repeating and asks which events a move changes.
         </TbText>
         <TbText>
             Expand each series in its own zone, the one it was created in, not the viewer's: a 9:00 meeting in New
@@ -195,10 +242,14 @@
         <ApiTable Type="typeof(RecurrenceExceptions)" />
         <ApiTable Type="typeof(RecurrenceOccurrence)" />
         <ApiTable Type="typeof(RecurrenceSplit)" />
+        <ApiTable Type="typeof(RecurrenceSeries)" />
+        <ApiTable Type="typeof(RecurrenceSeriesSplit)" />
+        <ApiTable Type="typeof(RecurrenceScope)" />
 
         <DocsHeading Id="related" Text="Related" Class="docs-section" />
         <ul>
             <li><a href="components/scheduler">Scheduler</a>: showing events at their times over days and weeks.</li>
+            <li><a href="components/recurrence-editor">Recurrence editor</a>: letting users build a rule.</li>
             <li><a href="guides/time-zones">Time zones</a>: choosing the zone dates show in.</li>
         </ul>
         <GuideFooter Page="GetType()" />
@@ -224,6 +275,39 @@
         var march = weekly.Occurrences(start, newYork, from, to);
         // Every Monday and Wednesday at 9:00 New York time: 14:00 UTC until the clocks
         // go forward on March 14, and 13:00 UTC after.
+        """;
+
+    private const string Move = """
+        // ItemOccurrence: each occurrence copies its series' session with no series of its own,
+        // so one saved for "This event" doesn't bring the whole series back.
+        private static Session Occurrence(Session series, DateTimeOffset start, DateTimeOffset end) =>
+            series with { Start = start, End = end, Series = null };
+
+        private void Move(SchedulerMove<Session> move)
+        {
+            var (parent, series, at) = (move.Series!, move.Series!.Series!, move.OriginalStart!.Value);
+            sessions.Remove(parent);
+            switch (move.Scope)
+            {
+                case RecurrenceScope.ThisEvent:
+                    sessions.Add(parent with { Series = series.Exclude(at) });
+                    sessions.Add(move.Item with { Start = move.Start, End = move.End });
+                    break;
+                case RecurrenceScope.ThisAndFollowing:
+                    var split = series.SplitAt(at, move.Start, move.End);
+                    if (split.Before is { } before)
+                    {
+                        sessions.Add(parent with { Series = before });
+                    }
+
+                    sessions.Add(parent with { Start = split.Following.Start, Series = split.Following });
+                    break;
+                default:
+                    var moved = series.MoveAll(at, move.Start, move.End);
+                    sessions.Add(parent with { Start = moved.Start, Series = moved });
+                    break;
+            }
+        }
         """;
 
     private const string Provider = """

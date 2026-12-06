@@ -1,0 +1,19 @@
+<TbForm OnValidSubmit="Save" OnInvalidSubmit="() => _saved = null" aria-label="Class"
+        Style="max-inline-size: 32rem">
+    <TbStack Gap="4">
+        <TbTextField Label="Class" @bind-Value="_name" Required />
+        <TbRecurrenceEditor Label="Meets" @bind-Value="_rule" Required StartDate="new DateOnly(2026, 9, 7)"
+                            RequiredMessage="Choose how often the class meets."
+                            HelperText="A class runs for one term, so end it on a date or after a number of times." />
+        <TbButton Type="ButtonType.Submit">Save class</TbButton>
+        <output>@_saved</output>
+    </TbStack>
+</TbForm>
+
+@code {
+    private string? _name = "Intro to belaying";
+    private string? _rule;
+    private string? _saved;
+
+    private void Save() => _saved = $"Saved {_name}: {_rule}";
+}

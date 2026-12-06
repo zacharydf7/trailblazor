@@ -2654,4 +2654,127 @@
   <data name="ErrorBoundary.Retry" xml:space="preserve">
     <value>再試行</value>
   </data>
+  <data name="Scheduler.Repeats" xml:space="preserve">
+    <value>繰り返し</value>
+  </data>
+  <data name="Scheduler.ScopeTitle" xml:space="preserve">
+    <value>{0} を変更</value>
+  </data>
+  <data name="Scheduler.Scope" xml:space="preserve">
+    <value>変更する予定</value>
+  </data>
+  <data name="Scheduler.ThisEvent" xml:space="preserve">
+    <value>この予定</value>
+  </data>
+  <data name="Scheduler.ThisAndFollowing" xml:space="preserve">
+    <value>この予定以降</value>
+  </data>
+  <data name="Scheduler.AllEvents" xml:space="preserve">
+    <value>すべての予定</value>
+  </data>
+  <data name="RecurrenceEditor.Frequency" xml:space="preserve">
+    <value>繰り返し</value>
+  </data>
+  <data name="RecurrenceEditor.None" xml:space="preserve">
+    <value>繰り返さない</value>
+  </data>
+  <data name="RecurrenceEditor.Daily" xml:space="preserve">
+    <value>毎日</value>
+  </data>
+  <data name="RecurrenceEditor.Weekly" xml:space="preserve">
+    <value>毎週</value>
+  </data>
+  <data name="RecurrenceEditor.Monthly" xml:space="preserve">
+    <value>毎月</value>
+  </data>
+  <data name="RecurrenceEditor.Yearly" xml:space="preserve">
+    <value>毎年</value>
+  </data>
+  <data name="RecurrenceEditor.Interval" xml:space="preserve">
+    <value>間隔</value>
+  </data>
+  <data name="RecurrenceEditor.Days" xml:space="preserve">
+    <value>日</value>
+  </data>
+  <data name="RecurrenceEditor.DaysOne" xml:space="preserve">
+    <value>日</value>
+  </data>
+  <data name="RecurrenceEditor.Weeks" xml:space="preserve">
+    <value>週</value>
+  </data>
+  <data name="RecurrenceEditor.WeeksOne" xml:space="preserve">
+    <value>週</value>
+  </data>
+  <data name="RecurrenceEditor.Months" xml:space="preserve">
+    <value>か月</value>
+  </data>
+  <data name="RecurrenceEditor.MonthsOne" xml:space="preserve">
+    <value>か月</value>
+  </data>
+  <data name="RecurrenceEditor.Years" xml:space="preserve">
+    <value>年</value>
+  </data>
+  <data name="RecurrenceEditor.YearsOne" xml:space="preserve">
+    <value>年</value>
+  </data>
+  <data name="RecurrenceEditor.On" xml:space="preserve">
+    <value>繰り返す日</value>
+  </data>
+  <data name="RecurrenceEditor.DayOfMonth" xml:space="preserve">
+    <value>月の日付</value>
+  </data>
+  <data name="RecurrenceEditor.WeekdayOfMonth" xml:space="preserve">
+    <value>月の曜日</value>
+  </data>
+  <data name="RecurrenceEditor.Day" xml:space="preserve">
+    <value>日</value>
+  </data>
+  <data name="RecurrenceEditor.LastDay" xml:space="preserve">
+    <value>最終日</value>
+  </data>
+  <data name="RecurrenceEditor.Week" xml:space="preserve">
+    <value>週</value>
+  </data>
+  <data name="RecurrenceEditor.First" xml:space="preserve">
+    <value>第 1</value>
+  </data>
+  <data name="RecurrenceEditor.Second" xml:space="preserve">
+    <value>第 2</value>
+  </data>
+  <data name="RecurrenceEditor.Third" xml:space="preserve">
+    <value>第 3</value>
+  </data>
+  <data name="RecurrenceEditor.Fourth" xml:space="preserve">
+    <value>第 4</value>
+  </data>
+  <data name="RecurrenceEditor.Last" xml:space="preserve">
+    <value>最終</value>
+  </data>
+  <data name="RecurrenceEditor.Weekday" xml:space="preserve">
+    <value>曜日</value>
+  </data>
+  <data name="RecurrenceEditor.Ends" xml:space="preserve">
+    <value>終了</value>
+  </data>
+  <data name="RecurrenceEditor.Never" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="RecurrenceEditor.After" xml:space="preserve">
+    <value>回数を指定</value>
+  </data>
+  <data name="RecurrenceEditor.OnDate" xml:space="preserve">
+    <value>日付を指定</value>
+  </data>
+  <data name="RecurrenceEditor.Count" xml:space="preserve">
+    <value>回数</value>
+  </data>
+  <data name="RecurrenceEditor.Until" xml:space="preserve">
+    <value>終了日</value>
+  </data>
+  <data name="RecurrenceEditor.Unreadable" xml:space="preserve">
+    <value>繰り返しのルールを読み取れません。</value>
+  </data>
+  <data name="RecurrenceEditor.Unsupported" xml:space="preserve">
+    <value>このルールにはエディターで表示できない部分があり、ここで変更すると削除されます。</value>
+  </data>
 </root>

@@ -52,6 +52,11 @@ public abstract partial class TbToggleGroupBase<TValue> : TbComponentBase, ITogg
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>Keeps every item as it is, pressed or not. The items can still be focused and read but not pressed,
+    /// and are marked <c>aria-disabled</c>.</summary>
+    [Parameter]
+    public bool ReadOnly { get; set; }
+
     /// <summary>How strongly the items are drawn. Defaults to <see cref="Trailblazor.Variant.Outlined"/>.</summary>
     [Parameter]
     public Variant Variant { get; set; } = Variant.Outlined;

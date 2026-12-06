@@ -209,6 +209,17 @@
                         </td>
                     </tr>
                     <tr>
+                        <th scope="row"><code>RecurrenceEditor(label).SetFrequencyAsync(frequency)</code></th>
+                        <td>
+                            Chooses how often the event repeats, or null for "Doesn't repeat".
+                            <code>SetIntervalAsync</code>, <code>SetWeekdaysAsync</code>, <code>SetMonthDayAsync</code>
+                            and <code>SetWeekdayOfMonthAsync</code> fill in the rest, and <code>EndNeverAsync</code>,
+                            <code>EndAfterAsync(count)</code> and <code>EndOnAsync(date)</code> choose the end. The
+                            fields are found by their place, so the methods work in any language. <code>Rule</code>
+                            reads the RRULE the editor holds, and <code>Fields</code> finds its fields by their labels.
+                        </td>
+                    </tr>
+                    <tr>
                         <th scope="row"><code>Checkbox(label).CheckAsync()</code></th>
                         <td>
                             Checks it, and <code>UncheckAsync</code> unchecks it; <code>IsChecked</code> reads it, and
@@ -764,6 +775,10 @@
                             <code>OpenEventAsync(text)</code> clicks an event, <code>GoToAsync(date)</code> presses
                             Previous or Next until the date shows, and <code>ShowViewAsync(view)</code> presses a view's
                             button. <code>View</code>, <code>Days</code> and <code>Events</code> read what it shows.
+                            To move a repeating event, pass a <code>RecurrenceScope</code> to any moving helper, such
+                            as <code>MoveAsync</code>, <code>DragAsync</code> or <code>ResizeAsync</code>, which
+                            answers the scope question with it; without one they throw for an event that repeats, and
+                            with one for an event that doesn't.
                         </td>
                     </tr>
                     <tr>
@@ -2639,6 +2654,12 @@
             + "\"2 h 30 min\" or \"2:30\", and waits until the app has it. `StepAsync(count)` presses Up or Down that "
             + "many times, `TextAsync()` reads what the field shows, and `ValueAsync()` the duration it shows as a "
             + "`TimeSpan?`, rounded to the units it writes (the minute, or the second with `ShowSeconds`)."),
+        new("Recurrence editor", "Its label", "`RecurrenceEditor(label).SetFrequencyAsync(frequency)` chooses how "
+            + "often the event repeats, or null for \"Doesn't repeat\". `SetIntervalAsync`, `SetWeekdaysAsync`, "
+            + "`SetMonthDayAsync` and `SetWeekdayOfMonthAsync` fill in the rest, and `EndNeverAsync()`, "
+            + "`EndAfterAsync(count)` and `EndOnAsync(date)` choose the end, each waiting until the app has the new "
+            + "rule. The fields are found by their place, so the methods work in any language. `RuleAsync()` reads "
+            + "the RRULE the editor holds, and `Fields` finds its fields by their labels."),
         new("Slider", "Its label", "`Slider(label).SetAsync(value)` moves it and waits until the field has the value "
             + "and the app's `ValueChanged` and `OnValueCommitted` have run; `ValueAsync()` reads it."),
         new("Range slider", "Its label", "`RangeSlider(label).SetAsync(start, end)` moves both thumbs and waits until "
@@ -2990,7 +3011,10 @@
             + "`SelectAllDayAsync(date)` a whole day; both wait until the app's `OnSlotSelect` has run. "
             + "`OpenEventAsync(text)` clicks an event, `GoToAsync(date)` presses Previous or Next until the date "
             + "shows, and `ShowViewAsync(view)` presses a view's button, each waiting until the app has handled it. "
-            + "`ViewAsync()`, `DaysAsync()` and `EventsAsync()` read what it shows."),
+            + "`ViewAsync()`, `DaysAsync()` and `EventsAsync()` read what it shows. To move a repeating event, pass a "
+            + "`RecurrenceScope` to any moving helper, such as `MoveAsync`, `DragAsync` or `ResizeAsync`, which "
+            + "answers the scope question with it; without one they throw for an event that repeats, and with one "
+            + "for an event that doesn't."),
         new("Menubar", "Its AriaLabel, or none for the only one", "`Menubar(name).Menu(menu)` gives the bar's "
             + "menu with this name, to open it or choose its items as `Menu(trigger)` does, such as "
             + "`Menu(\"Edit\").ChooseAsync(\"Undo\")`. `MenusAsync()` reads the menus' names."),

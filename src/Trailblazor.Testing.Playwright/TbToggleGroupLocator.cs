@@ -27,8 +27,8 @@ public sealed class TbToggleGroupLocator(ILocator scope, ILocator group)
     }
 
     /// <summary>Presses the items with these names that aren't pressed yet, and waits until the app has each. Give a
-    /// <c>TbToggleGroup</c> just one, since it keeps one item pressed. A disabled item throws, and so does a statically
-    /// rendered group.</summary>
+    /// <c>TbToggleGroup</c> just one, since it keeps one item pressed. A disabled item, or any item of a
+    /// <c>ReadOnly</c> group, throws, and so does a statically rendered group.</summary>
     public Task ChooseAsync(params string[] items) => SetAsync(items, pressed: true);
 
     /// <summary>Releases the pressed items with these names by pressing them again, which a <c>TbMultiToggleGroup</c>
@@ -65,6 +65,11 @@ public sealed class TbToggleGroupLocator(ILocator scope, ILocator group)
         foreach (var name in items)
         {
             var item = Group.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
+            if (await item.GetAttributeAsync("data-readonly") is not null)
+            {
+                throw new InvalidOperationException("This toggle group is read-only, so its choices can't be changed.");
+            }
+
             if (await item.IsDisabledAsync() || await item.GetAttributeAsync("aria-disabled") == "true")
             {
                 throw new InvalidOperationException($"\"{name}\" is disabled.");

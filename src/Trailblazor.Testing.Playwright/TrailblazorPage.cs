@@ -128,6 +128,15 @@ public sealed class TrailblazorPage(ILocator scope)
     /// draws itself, as <c>page.Locator("#crew")</c>.</summary>
     public TbTransferListLocator TransferList(ILocator root) => new(scope, root);
 
+    /// <summary>The <c>TbRecurrenceEditor</c> with this label.</summary>
+    public TbRecurrenceEditorLocator RecurrenceEditor(string label) =>
+        new(scope, scope.GetByRole(AriaRole.Group, new() { NameRegex = FieldLabel.Matching(label) }))
+        { FoundBy = (scope, label) };
+
+    /// <summary>The <c>TbRecurrenceEditor</c> whose root this finds, inside the scope, such as one whose label the app
+    /// draws itself, as <c>page.Locator("#repeat")</c>.</summary>
+    public TbRecurrenceEditorLocator RecurrenceEditor(ILocator root) => new(scope, root);
+
     /// <summary>The <c>TbColorPicker</c> with this label.</summary>
     public TbColorPickerLocator ColorPicker(string label) => new(scope, scope.GetByLabel(FieldLabel.Matching(label)))
         { FoundBy = (scope, label) };

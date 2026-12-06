@@ -145,6 +145,10 @@ internal static class BuiltInIcons
         + "3.5 1.4-1.4L5.8 13H11v5.2l-1.1-1.1-1.4 1.4L12 22l3.5-3.5-1.4-1.4-1.1 1.1V13h5.2l-1.1 1.1 1.4 1.4L22 12l-3.5"
         + "-3.5-1.4 1.4 1.1 1.1H13V5.8l1.1 1.1 1.4-1.4z\" />");
 
+    // Two arrows chasing each other around a loop, as calendars mark an event that repeats.
+    public static Icon Repeat { get; } =
+        new("<path d=\"M7 7h9V4l4 4-4 4V9H7v4H5V7zm10 10H8v3l-4-4 4-4v3h9v-4h2v6z\" />");
+
     // The icon that backs a status tone's color; only the status tones have one.
     public static Icon? ForTone(Tone tone) => tone switch
     {

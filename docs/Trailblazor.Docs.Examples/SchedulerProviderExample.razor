@@ -1,6 +1,7 @@
 <TbStack Gap="3">
     <TbScheduler @ref="_scheduler" TEvent="Walk" AriaLabel="Guided walks" DataProvider="LoadAsync" TimeZone="ParkTime"
-                 ItemStart="walk => walk.Start" ItemEnd="walk => walk.End" ItemText="walk => walk.Title" />
+                 ItemStart="walk => walk.Start" ItemEnd="walk => walk.End" ItemText="walk => walk.Title"
+                 ItemRecurring="walk => walk.Repeats" />
     <TbButton OnClick="() => _scheduler!.RefreshAsync()">Load again</TbButton>
 </TbStack>
 
@@ -19,8 +20,8 @@
         for (var day = first; day <= last; day = day.AddDays(1))
         {
             var weekend = day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday;
-            walks.Add(new(weekend ? "Wildflower walk" : "Morning bird walk", At(day, weekend ? 10 : 7), 90));
-            if (weekend)
+            walks.Add(new(weekend ? "Wildflower walk" : "Morning bird walk", At(day, weekend ? 10 : 7), 90, true));
+            if (day == first.AddDays(3))
             {
                 walks.Add(new("Sunset ridge hike", At(day, 18), 120));
             }
@@ -35,7 +36,8 @@
         return new(wall, ParkTime.GetUtcOffset(wall));
     }
 
-    private sealed record Walk(string Title, DateTimeOffset Start, int Minutes)
+    // The walks that repeat come from a series the server expanded, so the scheduler marks them as repeating.
+    private sealed record Walk(string Title, DateTimeOffset Start, int Minutes, bool Repeats = false)
     {
         public DateTimeOffset End => Start.AddMinutes(Minutes);
     }

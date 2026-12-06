@@ -760,3 +760,212 @@ override Trailblazor.SchedulerResource.GetHashCode() -> int
 override Trailblazor.SchedulerResource.ToString() -> string!
 static Trailblazor.SchedulerResource.operator !=(Trailblazor.SchedulerResource? left, Trailblazor.SchedulerResource? right) -> bool
 static Trailblazor.SchedulerResource.operator ==(Trailblazor.SchedulerResource? left, Trailblazor.SchedulerResource? right) -> bool
+Trailblazor.RecurrenceScope
+Trailblazor.RecurrenceScope.AllEvents = 2 -> Trailblazor.RecurrenceScope
+Trailblazor.RecurrenceScope.ThisAndFollowing = 1 -> Trailblazor.RecurrenceScope
+Trailblazor.RecurrenceScope.ThisEvent = 0 -> Trailblazor.RecurrenceScope
+Trailblazor.RecurrenceSeries
+Trailblazor.RecurrenceSeries.<Clone>$() -> Trailblazor.RecurrenceSeries!
+Trailblazor.RecurrenceSeries.Deconstruct(out Trailblazor.Recurrence! Rule, out System.DateTimeOffset Start, out System.TimeSpan Length, out System.TimeZoneInfo! TimeZone) -> void
+Trailblazor.RecurrenceSeries.Equals(Trailblazor.RecurrenceSeries? other) -> bool
+Trailblazor.RecurrenceSeries.Exceptions.get -> Trailblazor.RecurrenceExceptions!
+Trailblazor.RecurrenceSeries.Exceptions.init -> void
+Trailblazor.RecurrenceSeries.Exclude(System.DateTimeOffset originalStart) -> Trailblazor.RecurrenceSeries!
+Trailblazor.RecurrenceSeries.Length.get -> System.TimeSpan
+Trailblazor.RecurrenceSeries.Length.init -> void
+Trailblazor.RecurrenceSeries.MoveAll(System.DateTimeOffset originalStart, System.DateTimeOffset start, System.DateTimeOffset end) -> Trailblazor.RecurrenceSeries!
+Trailblazor.RecurrenceSeries.Occurrences(System.DateTimeOffset from, System.DateTimeOffset to) -> System.Collections.Generic.IReadOnlyList<Trailblazor.RecurrenceOccurrence>!
+Trailblazor.RecurrenceSeries.RecurrenceSeries(Trailblazor.Recurrence! Rule, System.DateTimeOffset Start, System.TimeSpan Length, System.TimeZoneInfo! TimeZone) -> void
+Trailblazor.RecurrenceSeries.Rule.get -> Trailblazor.Recurrence!
+Trailblazor.RecurrenceSeries.Rule.init -> void
+Trailblazor.RecurrenceSeries.SplitAt(System.DateTimeOffset originalStart, System.DateTimeOffset start, System.DateTimeOffset end) -> Trailblazor.RecurrenceSeriesSplit!
+Trailblazor.RecurrenceSeries.Start.get -> System.DateTimeOffset
+Trailblazor.RecurrenceSeries.Start.init -> void
+Trailblazor.RecurrenceSeries.TimeZone.get -> System.TimeZoneInfo!
+Trailblazor.RecurrenceSeries.TimeZone.init -> void
+Trailblazor.RecurrenceSeriesSplit
+Trailblazor.RecurrenceSeriesSplit.<Clone>$() -> Trailblazor.RecurrenceSeriesSplit!
+Trailblazor.RecurrenceSeriesSplit.Before.get -> Trailblazor.RecurrenceSeries?
+Trailblazor.RecurrenceSeriesSplit.Before.init -> void
+Trailblazor.RecurrenceSeriesSplit.Deconstruct(out Trailblazor.RecurrenceSeries? Before, out Trailblazor.RecurrenceSeries! Following) -> void
+Trailblazor.RecurrenceSeriesSplit.Equals(Trailblazor.RecurrenceSeriesSplit? other) -> bool
+Trailblazor.RecurrenceSeriesSplit.Following.get -> Trailblazor.RecurrenceSeries!
+Trailblazor.RecurrenceSeriesSplit.Following.init -> void
+Trailblazor.RecurrenceSeriesSplit.RecurrenceSeriesSplit(Trailblazor.RecurrenceSeries? Before, Trailblazor.RecurrenceSeries! Following) -> void
+Trailblazor.SchedulerLabels.AllEvents.get -> string?
+Trailblazor.SchedulerLabels.AllEvents.init -> void
+Trailblazor.SchedulerLabels.Repeats.get -> string?
+Trailblazor.SchedulerLabels.Repeats.init -> void
+Trailblazor.SchedulerLabels.Scope.get -> string?
+Trailblazor.SchedulerLabels.Scope.init -> void
+Trailblazor.SchedulerLabels.ScopeCancel.get -> string?
+Trailblazor.SchedulerLabels.ScopeCancel.init -> void
+Trailblazor.SchedulerLabels.ScopeConfirm.get -> string?
+Trailblazor.SchedulerLabels.ScopeConfirm.init -> void
+Trailblazor.SchedulerLabels.ScopeTitle.get -> string?
+Trailblazor.SchedulerLabels.ScopeTitle.init -> void
+Trailblazor.SchedulerLabels.ThisAndFollowing.get -> string?
+Trailblazor.SchedulerLabels.ThisAndFollowing.init -> void
+Trailblazor.SchedulerLabels.ThisEvent.get -> string?
+Trailblazor.SchedulerLabels.ThisEvent.init -> void
+Trailblazor.SchedulerMove<TEvent>.OriginalStart.get -> System.DateTimeOffset?
+Trailblazor.SchedulerMove<TEvent>.OriginalStart.init -> void
+Trailblazor.SchedulerMove<TEvent>.Scope.get -> Trailblazor.RecurrenceScope?
+Trailblazor.SchedulerMove<TEvent>.Scope.init -> void
+Trailblazor.SchedulerMove<TEvent>.Series.get -> TEvent?
+Trailblazor.SchedulerMove<TEvent>.Series.init -> void
+Trailblazor.TbScheduler<TEvent>.ItemOccurrence.get -> System.Func<TEvent, System.DateTimeOffset, System.DateTimeOffset, TEvent>?
+Trailblazor.TbScheduler<TEvent>.ItemOccurrence.set -> void
+Trailblazor.TbScheduler<TEvent>.ItemRecurrence.get -> System.Func<TEvent, Trailblazor.RecurrenceSeries?>?
+Trailblazor.TbScheduler<TEvent>.ItemRecurrence.set -> void
+Trailblazor.TbScheduler<TEvent>.ItemRecurring.get -> System.Func<TEvent, bool>?
+Trailblazor.TbScheduler<TEvent>.ItemRecurring.set -> void
+Trailblazor.TbToggleGroupBase<TValue>.ReadOnly.get -> bool
+Trailblazor.TbToggleGroupBase<TValue>.ReadOnly.set -> void
+const Trailblazor.TbStrings.RecurrenceEditorAfter = "RecurrenceEditor.After" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorCount = "RecurrenceEditor.Count" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorDaily = "RecurrenceEditor.Daily" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorDay = "RecurrenceEditor.Day" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorDayOfMonth = "RecurrenceEditor.DayOfMonth" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorDays = "RecurrenceEditor.Days" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorDaysOne = "RecurrenceEditor.DaysOne" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorEnds = "RecurrenceEditor.Ends" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorFirst = "RecurrenceEditor.First" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorFourth = "RecurrenceEditor.Fourth" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorFrequency = "RecurrenceEditor.Frequency" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorInterval = "RecurrenceEditor.Interval" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorLast = "RecurrenceEditor.Last" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorLastDay = "RecurrenceEditor.LastDay" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorMonthly = "RecurrenceEditor.Monthly" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorMonths = "RecurrenceEditor.Months" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorMonthsOne = "RecurrenceEditor.MonthsOne" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorNever = "RecurrenceEditor.Never" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorNone = "RecurrenceEditor.None" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorOn = "RecurrenceEditor.On" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorOnDate = "RecurrenceEditor.OnDate" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorSecond = "RecurrenceEditor.Second" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorThird = "RecurrenceEditor.Third" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorUnreadable = "RecurrenceEditor.Unreadable" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorUnsupported = "RecurrenceEditor.Unsupported" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorUntil = "RecurrenceEditor.Until" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorWeek = "RecurrenceEditor.Week" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorWeekday = "RecurrenceEditor.Weekday" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorWeekdayOfMonth = "RecurrenceEditor.WeekdayOfMonth" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorWeekly = "RecurrenceEditor.Weekly" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorWeeks = "RecurrenceEditor.Weeks" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorWeeksOne = "RecurrenceEditor.WeeksOne" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorYearly = "RecurrenceEditor.Yearly" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorYears = "RecurrenceEditor.Years" -> string!
+const Trailblazor.TbStrings.RecurrenceEditorYearsOne = "RecurrenceEditor.YearsOne" -> string!
+const Trailblazor.TbStrings.SchedulerAllEvents = "Scheduler.AllEvents" -> string!
+const Trailblazor.TbStrings.SchedulerRepeats = "Scheduler.Repeats" -> string!
+const Trailblazor.TbStrings.SchedulerScope = "Scheduler.Scope" -> string!
+const Trailblazor.TbStrings.SchedulerScopeTitle = "Scheduler.ScopeTitle" -> string!
+const Trailblazor.TbStrings.SchedulerThisAndFollowing = "Scheduler.ThisAndFollowing" -> string!
+const Trailblazor.TbStrings.SchedulerThisEvent = "Scheduler.ThisEvent" -> string!
+override Trailblazor.RecurrenceSeries.Equals(object? obj) -> bool
+override Trailblazor.RecurrenceSeries.GetHashCode() -> int
+override Trailblazor.RecurrenceSeries.ToString() -> string!
+override Trailblazor.RecurrenceSeriesSplit.Equals(object? obj) -> bool
+override Trailblazor.RecurrenceSeriesSplit.GetHashCode() -> int
+override Trailblazor.RecurrenceSeriesSplit.ToString() -> string!
+static Trailblazor.RecurrenceSeries.operator !=(Trailblazor.RecurrenceSeries? left, Trailblazor.RecurrenceSeries? right) -> bool
+static Trailblazor.RecurrenceSeries.operator ==(Trailblazor.RecurrenceSeries? left, Trailblazor.RecurrenceSeries? right) -> bool
+static Trailblazor.RecurrenceSeriesSplit.operator !=(Trailblazor.RecurrenceSeriesSplit? left, Trailblazor.RecurrenceSeriesSplit? right) -> bool
+static Trailblazor.RecurrenceSeriesSplit.operator ==(Trailblazor.RecurrenceSeriesSplit? left, Trailblazor.RecurrenceSeriesSplit? right) -> bool
+Trailblazor.RecurrenceEditorLabels
+Trailblazor.RecurrenceEditorLabels.<Clone>$() -> Trailblazor.RecurrenceEditorLabels!
+Trailblazor.RecurrenceEditorLabels.After.get -> string?
+Trailblazor.RecurrenceEditorLabels.After.init -> void
+Trailblazor.RecurrenceEditorLabels.Count.get -> string?
+Trailblazor.RecurrenceEditorLabels.Count.init -> void
+Trailblazor.RecurrenceEditorLabels.Daily.get -> string?
+Trailblazor.RecurrenceEditorLabels.Daily.init -> void
+Trailblazor.RecurrenceEditorLabels.Day.get -> string?
+Trailblazor.RecurrenceEditorLabels.Day.init -> void
+Trailblazor.RecurrenceEditorLabels.DayOfMonth.get -> string?
+Trailblazor.RecurrenceEditorLabels.DayOfMonth.init -> void
+Trailblazor.RecurrenceEditorLabels.Days.get -> string?
+Trailblazor.RecurrenceEditorLabels.Days.init -> void
+Trailblazor.RecurrenceEditorLabels.DaysOne.get -> string?
+Trailblazor.RecurrenceEditorLabels.DaysOne.init -> void
+Trailblazor.RecurrenceEditorLabels.Ends.get -> string?
+Trailblazor.RecurrenceEditorLabels.Ends.init -> void
+Trailblazor.RecurrenceEditorLabels.Equals(Trailblazor.RecurrenceEditorLabels? other) -> bool
+Trailblazor.RecurrenceEditorLabels.First.get -> string?
+Trailblazor.RecurrenceEditorLabels.First.init -> void
+Trailblazor.RecurrenceEditorLabels.Fourth.get -> string?
+Trailblazor.RecurrenceEditorLabels.Fourth.init -> void
+Trailblazor.RecurrenceEditorLabels.Frequency.get -> string?
+Trailblazor.RecurrenceEditorLabels.Frequency.init -> void
+Trailblazor.RecurrenceEditorLabels.Interval.get -> string?
+Trailblazor.RecurrenceEditorLabels.Interval.init -> void
+Trailblazor.RecurrenceEditorLabels.Last.get -> string?
+Trailblazor.RecurrenceEditorLabels.Last.init -> void
+Trailblazor.RecurrenceEditorLabels.LastDay.get -> string?
+Trailblazor.RecurrenceEditorLabels.LastDay.init -> void
+Trailblazor.RecurrenceEditorLabels.Monthly.get -> string?
+Trailblazor.RecurrenceEditorLabels.Monthly.init -> void
+Trailblazor.RecurrenceEditorLabels.Months.get -> string?
+Trailblazor.RecurrenceEditorLabels.Months.init -> void
+Trailblazor.RecurrenceEditorLabels.MonthsOne.get -> string?
+Trailblazor.RecurrenceEditorLabels.MonthsOne.init -> void
+Trailblazor.RecurrenceEditorLabels.Never.get -> string?
+Trailblazor.RecurrenceEditorLabels.Never.init -> void
+Trailblazor.RecurrenceEditorLabels.None.get -> string?
+Trailblazor.RecurrenceEditorLabels.None.init -> void
+Trailblazor.RecurrenceEditorLabels.On.get -> string?
+Trailblazor.RecurrenceEditorLabels.On.init -> void
+Trailblazor.RecurrenceEditorLabels.OnDate.get -> string?
+Trailblazor.RecurrenceEditorLabels.OnDate.init -> void
+Trailblazor.RecurrenceEditorLabels.RecurrenceEditorLabels() -> void
+Trailblazor.RecurrenceEditorLabels.Second.get -> string?
+Trailblazor.RecurrenceEditorLabels.Second.init -> void
+Trailblazor.RecurrenceEditorLabels.Third.get -> string?
+Trailblazor.RecurrenceEditorLabels.Third.init -> void
+Trailblazor.RecurrenceEditorLabels.Unreadable.get -> string?
+Trailblazor.RecurrenceEditorLabels.Unreadable.init -> void
+Trailblazor.RecurrenceEditorLabels.Unsupported.get -> string?
+Trailblazor.RecurrenceEditorLabels.Unsupported.init -> void
+Trailblazor.RecurrenceEditorLabels.Until.get -> string?
+Trailblazor.RecurrenceEditorLabels.Until.init -> void
+Trailblazor.RecurrenceEditorLabels.Week.get -> string?
+Trailblazor.RecurrenceEditorLabels.Week.init -> void
+Trailblazor.RecurrenceEditorLabels.Weekday.get -> string?
+Trailblazor.RecurrenceEditorLabels.Weekday.init -> void
+Trailblazor.RecurrenceEditorLabels.WeekdayOfMonth.get -> string?
+Trailblazor.RecurrenceEditorLabels.WeekdayOfMonth.init -> void
+Trailblazor.RecurrenceEditorLabels.Weekly.get -> string?
+Trailblazor.RecurrenceEditorLabels.Weekly.init -> void
+Trailblazor.RecurrenceEditorLabels.Weeks.get -> string?
+Trailblazor.RecurrenceEditorLabels.Weeks.init -> void
+Trailblazor.RecurrenceEditorLabels.WeeksOne.get -> string?
+Trailblazor.RecurrenceEditorLabels.WeeksOne.init -> void
+Trailblazor.RecurrenceEditorLabels.Yearly.get -> string?
+Trailblazor.RecurrenceEditorLabels.Yearly.init -> void
+Trailblazor.RecurrenceEditorLabels.Years.get -> string?
+Trailblazor.RecurrenceEditorLabels.Years.init -> void
+Trailblazor.RecurrenceEditorLabels.YearsOne.get -> string?
+Trailblazor.RecurrenceEditorLabels.YearsOne.init -> void
+Trailblazor.TbRecurrenceEditor
+Trailblazor.TbRecurrenceEditor.Classes.get -> Trailblazor.FieldClasses?
+Trailblazor.TbRecurrenceEditor.Classes.set -> void
+Trailblazor.TbRecurrenceEditor.Culture.get -> System.Globalization.CultureInfo?
+Trailblazor.TbRecurrenceEditor.Culture.set -> void
+Trailblazor.TbRecurrenceEditor.FirstDayOfWeek.get -> System.DayOfWeek?
+Trailblazor.TbRecurrenceEditor.FirstDayOfWeek.set -> void
+Trailblazor.TbRecurrenceEditor.Labels.get -> Trailblazor.RecurrenceEditorLabels!
+Trailblazor.TbRecurrenceEditor.Labels.set -> void
+Trailblazor.TbRecurrenceEditor.StartDate.get -> System.DateOnly?
+Trailblazor.TbRecurrenceEditor.StartDate.set -> void
+Trailblazor.TbRecurrenceEditor.TbRecurrenceEditor() -> void
+Trailblazor.TbRecurrenceEditor.TimeZone.get -> System.TimeZoneInfo?
+Trailblazor.TbRecurrenceEditor.TimeZone.set -> void
+override Trailblazor.RecurrenceEditorLabels.Equals(object? obj) -> bool
+override Trailblazor.RecurrenceEditorLabels.GetHashCode() -> int
+override Trailblazor.RecurrenceEditorLabels.ToString() -> string!
+override Trailblazor.TbRecurrenceEditor.FocusAsync(bool preventScroll = false) -> System.Threading.Tasks.ValueTask
+override Trailblazor.TbRecurrenceEditor.OnParametersSet() -> void
+static Trailblazor.RecurrenceEditorLabels.operator !=(Trailblazor.RecurrenceEditorLabels? left, Trailblazor.RecurrenceEditorLabels? right) -> bool
+static Trailblazor.RecurrenceEditorLabels.operator ==(Trailblazor.RecurrenceEditorLabels? left, Trailblazor.RecurrenceEditorLabels? right) -> bool
+~override Trailblazor.TbRecurrenceEditor.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

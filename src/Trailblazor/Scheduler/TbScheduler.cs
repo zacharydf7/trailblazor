@@ -257,12 +257,15 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
 
     private int WorkLast => Math.Max(WorkFirst, (int)Math.Ceiling(WorkDayEnd.ToTimeSpan() / SlotDuration) - 1);
 
-    private IEnumerable<TEvent> Shown => DataProvider is null ? Items ?? [] : _loaded;
+    private IEnumerable<TEvent> Given => DataProvider is null ? Items ?? [] : _loaded;
+
+    private IReadOnlyList<TEvent> Shown => _shown;
 
     /// <summary>Loads the period's events again through <see cref="DataProvider"/>, or lays out
     /// <see cref="Items"/> again after the app changed them in place.</summary>
     public async Task RefreshAsync()
     {
+        _made = [];
         await LoadAsync(force: true);
         Place();
         StateHasChanged();
@@ -290,6 +293,11 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
         ArgumentOutOfRangeException.ThrowIfGreaterThan(AgendaHeadingLevel, 6, nameof(AgendaHeadingLevel));
         ArgumentOutOfRangeException.ThrowIfLessThan(TimelineDays, 1, nameof(TimelineDays));
         ArgumentOutOfRangeException.ThrowIfLessThan(TimelineEventRows, 1, nameof(TimelineEventRows));
+        if (ItemRecurrence is not null && ItemOccurrence is null)
+        {
+            throw new ArgumentException($"{nameof(ItemOccurrence)} is required with {nameof(ItemRecurrence)}.");
+        }
+
         ReadResources();
 
         if (!_started || Date != _givenDate)
@@ -451,6 +459,7 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
             _held = null;
         }
 
+        _shown = Expand(Given);
         _open.KeepOnly(Shown);
         _ids.Keep(Shown.Select(item => (object)item!).ToHashSet());
         if (_view == SchedulerView.Month)
@@ -600,7 +609,11 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
             : Moving(item, from, to, key);
     }
 
-    private SchedulerMove<TEvent> Moving(TEvent item, DateTimeOffset start, DateTimeOffset end, object? resource)
+    private SchedulerMove<TEvent> Moving(TEvent item, DateTimeOffset start, DateTimeOffset end, object? resource) =>
+        Moving(item, start, end, resource, OccurrenceOf(item));
+
+    private SchedulerMove<TEvent> Moving(TEvent item, DateTimeOffset start, DateTimeOffset end, object? resource,
+        (TEvent Series, DateTimeOffset OriginalStart)? occurrence)
     {
         var old = ItemResource?.Invoke(item);
         return new(item, start, end)
@@ -610,6 +623,8 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
             ResourceKey = resource,
             OldResourceKey = old,
             Resized = start == ItemStart(item) && end != ItemEnd(item) && Equals(resource, old),
+            Series = occurrence is { } made ? made.Series : default,
+            OriginalStart = occurrence?.OriginalStart,
         };
     }
 
@@ -694,7 +709,13 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
                 _moving = true;
                 try
                 {
-                    if (MoveOf(item, date, slot, grow, resource) is not { } move)
+                    var move = MoveOf(item, date, slot, grow, resource);
+                    if (move is not null && IsRecurring(item))
+                    {
+                        move = await AskScopeAsync(item) is { } scope ? move with { Scope = scope } : null;
+                    }
+
+                    if (move is null)
                     {
                         SayPutBack(id);
                     }
@@ -744,15 +765,25 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
         Telemetry.Used(TelemetryName, move.Resized ? "resize" : "move", input);
         Announcer.Polite(Format(Labels.Moved ?? Localizer[TbStrings.SchedulerMoved], ItemText(move.Item),
             WhereText(move, move.Item)));
+        _made = [];
         await LoadAsync(force: true);
         Place();
     }
 
     // "Change time…": a dialog with the event's start and end, or its first and last day when it lasts all day, and its
-    // resource when the scheduler has resources, which asks the app's CanMove before it closes.
+    // resource when the scheduler has resources, which asks the app's CanMove before it closes. For a recurring event,
+    // it first asks which events to change, as Outlook does.
     private async Task ChangeTimeAsync(string? id, MouseEventArgs args)
     {
         if (id is null || !TryFind(id, out var item) || !IsMovable(item))
+        {
+            return;
+        }
+
+        // Read before the dialogs, since the app may give other events while they're open.
+        var occurrence = OccurrenceOf(item);
+        RecurrenceScope? scope = null;
+        if (IsRecurring(item) && ((scope = await AskScopeAsync(item)) is null || !TryFind(id, out _)))
         {
             return;
         }
@@ -766,15 +797,15 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
             .Set(times => times.Step, SlotDuration).Set(times => times.Labels, Labels)
             .Set(times => times.Resources, ItemResource is null ? [] : ResourceList)
             .Set(times => times.Check, chosen => AskToMoveAsync(Moving(item, chosen.Start, chosen.End,
-                chosen.ResourceKey))));
+                chosen.ResourceKey, occurrence) with { Scope = scope })));
         if (result is { Confirmed: true, Value: { } chosen }
             && (chosen.Start != start || chosen.End != end || !Equals(chosen.ResourceKey, resource)))
         {
+            var move = Moving(item, chosen.Start, chosen.End, chosen.ResourceKey, occurrence) with { Scope = scope };
             _moving = true;
             try
             {
-                await RunMoveAsync(Moving(item, chosen.Start, chosen.End, chosen.ResourceKey),
-                    args.Detail > 0 ? "pointer" : "keyboard");
+                await RunMoveAsync(move, args.Detail > 0 ? "pointer" : "keyboard");
             }
             finally
             {
@@ -1012,15 +1043,9 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
         IsOffHours(slot) ? "tb-scheduler__slot--off" : null,
         IsSkipped(day, slot) ? "tb-scheduler__slot--skipped" : null);
 
-    private string EventName(TEvent item, bool allDay)
-    {
-        if (allDay)
-        {
-            return Format(Labels.AllDayItem ?? Localizer[TbStrings.SchedulerAllDayItem], ItemText(item));
-        }
-
-        return Join(ItemText(item), EventTimeText(item));
-    }
+    private string EventName(TEvent item, bool allDay) => WithRepeats(item, allDay
+        ? Format(Labels.AllDayItem ?? Localizer[TbStrings.SchedulerAllDayItem], ItemText(item))
+        : Join(ItemText(item), EventTimeText(item)));
 
     private DateTime SlotStart(int day, int slot) => _days[day].ToDateTime(TimeOnly.MinValue) + slot * SlotDuration;
 

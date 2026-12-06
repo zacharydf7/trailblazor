@@ -273,6 +273,49 @@ internal sealed class ScriptCalls(IServiceProvider services, Func<Func<Task>, Ta
         }
     }
 
+    // Runs a move of a recurring event and answers the scheduler's question of which events it changes, as a user
+    // choosing the scope and pressing OK would. An app's own IDialogService that answers by itself leaves nothing to
+    // answer.
+    public async Task AnswerScopeAsync(RecurrenceScope scope, Func<Task> move)
+    {
+        var asked = new TaskCompletionSource<DialogReference<RecurrenceScope>>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        void OnChanged()
+        {
+            if (Dialogs.OpenDialogs.OfType<DialogReference<RecurrenceScope>>()
+                .LastOrDefault(dialog => dialog.ContentType == typeof(SchedulerScopeDialog)) is { } question)
+            {
+                asked.TrySetResult(question);
+            }
+        }
+
+        Dialogs.Changed += OnChanged;
+        try
+        {
+            var moving = InvokeAsync(move);
+            Task first;
+            try
+            {
+                first = await Task.WhenAny(asked.Task, moving).WaitAsync(BunitContext.DefaultWaitTimeout);
+            }
+            catch (TimeoutException)
+            {
+                throw new TimeoutException(SchedulerMarks.NotAsked);
+            }
+
+            if (first == asked.Task)
+            {
+                await invoke(() => asked.Task.Result.CloseAsync(scope));
+            }
+
+            await moving.WaitAsync(BunitContext.DefaultWaitTimeout);
+        }
+        finally
+        {
+            Dialogs.Changed -= OnChanged;
+        }
+    }
+
     // The closed dialogs the app has answered, as TbRoot's dialog host counts them for the Playwright helpers.
     public int AnsweredDialogs => Dialogs.Answered;
 
@@ -488,7 +531,8 @@ public sealed class TrailblazorMarkup
     private const string Unowned = ":not(.tb-transfer-list *):not(nav[data-page-count] *)"
         + ":not([data-part=query-builder] *):not(.tb-data-grid__search *):not(.tb-data-grid__group-by-bar *)"
         + ":not(.tb-data-grid__filters *):not([data-part=grid] [data-part=filter-menu] *)"
-        + ":not(.tb-data-grid__editor *):not(.tb-data-grid__pager *):not(.tb-ai-prompt *)";
+        + ":not(.tb-data-grid__editor *):not(.tb-data-grid__pager *):not(.tb-ai-prompt *)"
+        + ":not(.tb-recurrence-editor *)";
 
     // For each driver All lists, what finds the element its own helper hands it and how the driver is made. The
     // selectors leave out the parts of other components, such as the calendar inside a date picker.
@@ -504,6 +548,8 @@ public sealed class TrailblazorMarkup
             [typeof(TbListBoxDriver)] = (".tb-listbox[data-part=input]",
                 (_, find) => new TbListBoxDriver(find)),
             [typeof(TbTransferListDriver)] = ("fieldset.tb-transfer-list", (_, find) => new TbTransferListDriver(find)),
+            [typeof(TbRecurrenceEditorDriver)] = ("fieldset.tb-recurrence-editor",
+                (markup, find) => new TbRecurrenceEditorDriver(find, markup._findAll, markup._scripts)),
             [typeof(TbCheckboxDriver)] = (".tb-checkbox input[type=checkbox][data-part=input], "
                 + ".tb-switch input[role=switch][data-part=input]", (_, find) => new TbCheckboxDriver(find)),
             [typeof(TbCheckboxGroupDriver)] = ("fieldset.tb-checkbox-group",
@@ -653,6 +699,17 @@ public sealed class TrailblazorMarkup
         return lists.Count == 1 ? lists[0] : throw new InvalidOperationException(lists.Count == 0
             ? $"No transfer list is labeled \"{label}\"." : $"{lists.Count} transfer lists are labeled \"{label}\".");
     });
+
+    /// <summary>The <c>TbRecurrenceEditor</c> with this label.</summary>
+    public TbRecurrenceEditorDriver RecurrenceEditor(string label) => new(() =>
+    {
+        var editors = _findAll("fieldset.tb-recurrence-editor").Where(editor =>
+            editor.QuerySelector(":scope > legend[data-part=label]") is { } legend && LabelText(legend) == label)
+            .ToList();
+        return editors.Count == 1 ? editors[0] : throw new InvalidOperationException(editors.Count == 0
+            ? $"No recurrence editor is labeled \"{label}\"."
+            : $"{editors.Count} recurrence editors are labeled \"{label}\".");
+    }, _findAll, _scripts);
 
     /// <summary>The <c>TbCheckbox</c> with this label, or with this <c>AriaLabel</c> when it has no label.</summary>
     public TbCheckboxDriver Checkbox(string label) =>
@@ -4420,8 +4477,8 @@ public sealed class TbToggleGroupDriver
         .Select(Choices.NameOf)];
 
     /// <summary>Presses the items with these names that aren't pressed yet, as clicking them does. Give a
-    /// <c>TbToggleGroup</c> just one, since it keeps one item pressed. A disabled item throws, and so does a group on a
-    /// static page.</summary>
+    /// <c>TbToggleGroup</c> just one, since it keeps one item pressed. A disabled item, or any item of a
+    /// <c>ReadOnly</c> group, throws, and so does a group on a static page.</summary>
     public async Task ChooseAsync(params string[] items) => await SetAsync(items, pressed: true);
 
     /// <summary>Releases the pressed items with these names by pressing them again, which a <c>TbMultiToggleGroup</c>
@@ -4454,6 +4511,11 @@ public sealed class TbToggleGroupDriver
         {
             var item = Items().Where(each => Choices.NameOf(each) == name).ToList() is [var found] ? found
                 : throw new InvalidOperationException($"The toggle group has no item named \"{name}\".");
+            if (item.HasAttribute("data-readonly"))
+            {
+                throw new InvalidOperationException("This toggle group is read-only, so its choices can't be changed.");
+            }
+
             if (item.HasAttribute("disabled") || item.GetAttribute("aria-disabled") == "true")
             {
                 throw new InvalidOperationException($"\"{name}\" is disabled.");
@@ -9412,20 +9474,41 @@ public sealed class TbSchedulerDriver
     /// with Space, moving it with the arrow keys and dropping it with Enter would; it asks <c>CanMove</c> and raises
     /// <c>OnMove</c>. The day must be shown with the event. The month and agenda views throw, as do an all-day event,
     /// which moves by days, and an event that can't move.</summary>
-    public Task MoveAsync(string text, DateTime start) => MoveAsync(text, start, "keyboard");
+    public Task MoveAsync(string text, DateTime start) => MoveAsync(text, start, "keyboard", null);
+
+    /// <summary>Moves the event as <see cref="MoveAsync(string, DateTime)"/> does, for an occurrence of a recurring
+    /// series, then answers the scheduler's question of which events change with <paramref name="scope"/>, choosing it
+    /// and pressing OK as a user would. <c>CanMove</c> and <c>OnMove</c> get the answer in <c>Scope</c>.</summary>
+    public Task MoveAsync(string text, DateTime start, RecurrenceScope scope) =>
+        MoveAsync(text, start, "keyboard", scope);
 
     /// <summary>Moves the first event shown with this text to <paramref name="date"/>, keeping its time of day, as a
     /// keyboard user picking it up with Space, moving it with the Left and Right Arrow keys and dropping it with Enter
     /// would; it asks <c>CanMove</c> and raises <c>OnMove</c>. The day must be shown with the event. The agenda view
     /// throws, as does an event that can't move.</summary>
-    public Task MoveAsync(string text, DateOnly date) => MoveAsync(text, date, "keyboard");
+    public Task MoveAsync(string text, DateOnly date) => MoveAsync(text, date, "keyboard", null);
+
+    /// <summary>Moves the event as <see cref="MoveAsync(string, DateOnly)"/> does, for an occurrence of a recurring
+    /// series, then answers the scheduler's question of which events change with <paramref name="scope"/>, choosing it
+    /// and pressing OK as a user would. <c>CanMove</c> and <c>OnMove</c> get the answer in <c>Scope</c>.</summary>
+    public Task MoveAsync(string text, DateOnly date, RecurrenceScope scope) =>
+        MoveAsync(text, date, "keyboard", scope);
 
     /// <summary>Moves the end of the first event shown with this text to the slot that holds <paramref name="end"/>, a
     /// wall time in the scheduler's zone, keeping how far into its slot it ends, as a keyboard user picking it up with
     /// Space, moving its end with Shift and Up or Down Arrow, or Left or Right Arrow in the timeline, and dropping it
     /// with Enter would; it asks <c>CanMove</c> and raises <c>OnMove</c>. The month and agenda views throw, as does an
     /// event that can't be resized.</summary>
-    public async Task ResizeAsync(string text, DateTime end)
+    public Task ResizeAsync(string text, DateTime end) => ResizeAsync(text, end, null);
+
+    /// <summary>Moves the event's end as <see cref="ResizeAsync(string, DateTime)"/> does, for an occurrence of a
+    /// recurring series, then answers the scheduler's question of which events change with <paramref name="scope"/>,
+    /// choosing it and pressing OK as a user would. <c>CanMove</c> and <c>OnMove</c> get the answer in
+    /// <c>Scope</c>.</summary>
+    public Task ResizeAsync(string text, DateTime end, RecurrenceScope scope) =>
+        ResizeAsync(text, end, (RecurrenceScope?)scope);
+
+    private async Task ResizeAsync(string text, DateTime end, RecurrenceScope? scope)
     {
         ThrowUnlessTimes(SchedulerMarks.NoResizeInMonth);
         var item = Movable(text);
@@ -9436,32 +9519,60 @@ public sealed class TbSchedulerDriver
 
         var date = SchedulerMarks.Date(item.GetAttribute("data-start"));
         await ReportAsync(text, item, date, Number(item, "data-start-slot"),
-            SchedulerMarks.Grow(date, Number(item, "data-end-slot"), end, Slots), "keyboard");
+            SchedulerMarks.Grow(date, Number(item, "data-end-slot"), end, Slots), "keyboard", scope);
     }
 
     /// <summary>Drags the first event shown with this text to start in the slot that holds <paramref name="start"/>,
     /// as <see cref="MoveAsync(string, DateTime)"/> moves it, but reported as a mouse drop there, with the input
     /// <c>pointer</c>. The checks along the way aren't made; <c>CanMove</c> is asked once, at the drop.</summary>
-    public Task DragAsync(string text, DateTime start) => MoveAsync(text, start, "pointer");
+    public Task DragAsync(string text, DateTime start) => MoveAsync(text, start, "pointer", null);
+
+    /// <summary>Drags the event as <see cref="DragAsync(string, DateTime)"/> does, for an occurrence of a recurring
+    /// series, then answers the scheduler's question of which events change with <paramref name="scope"/>, choosing it
+    /// and pressing OK as a user would. <c>CanMove</c> and <c>OnMove</c> get the answer in <c>Scope</c>.</summary>
+    public Task DragAsync(string text, DateTime start, RecurrenceScope scope) =>
+        MoveAsync(text, start, "pointer", scope);
 
     /// <summary>Drags the first event shown with this text to <paramref name="date"/>, as
     /// <see cref="MoveAsync(string, DateOnly)"/> moves it, but reported as a mouse drop there, with the input
     /// <c>pointer</c>. The checks along the way aren't made; <c>CanMove</c> is asked once, at the drop.</summary>
-    public Task DragAsync(string text, DateOnly date) => MoveAsync(text, date, "pointer");
+    public Task DragAsync(string text, DateOnly date) => MoveAsync(text, date, "pointer", null);
+
+    /// <summary>Drags the event as <see cref="DragAsync(string, DateOnly)"/> does, for an occurrence of a recurring
+    /// series, then answers the scheduler's question of which events change with <paramref name="scope"/>, choosing it
+    /// and pressing OK as a user would. <c>CanMove</c> and <c>OnMove</c> get the answer in <c>Scope</c>.</summary>
+    public Task DragAsync(string text, DateOnly date, RecurrenceScope scope) =>
+        MoveAsync(text, date, "pointer", scope);
 
     /// <summary>Moves the first event shown with this text to the resource with this name, keeping its times, as a
     /// keyboard user picking it up with Space, moving it with Up or Down Arrow in the timeline, or Left or Right Arrow
     /// between resource columns, and dropping it with Enter would; it asks <c>CanMove</c> and raises <c>OnMove</c> with
     /// the new <c>ResourceKey</c>. The resource must be drawn. A view without resources throws, as does an event that
     /// can't move or is on that resource already.</summary>
-    public Task MoveToResourceAsync(string text, string resource) => MoveToResourceAsync(text, resource, "keyboard");
+    public Task MoveToResourceAsync(string text, string resource) =>
+        MoveToResourceAsync(text, resource, "keyboard", null);
+
+    /// <summary>Moves the event as <see cref="MoveToResourceAsync(string, string)"/> does, for an occurrence of a
+    /// recurring series, then answers the scheduler's question of which events change with <paramref name="scope"/>,
+    /// choosing it and pressing OK as a user would. <c>CanMove</c> and <c>OnMove</c> get the answer in
+    /// <c>Scope</c>.</summary>
+    public Task MoveToResourceAsync(string text, string resource, RecurrenceScope scope) =>
+        MoveToResourceAsync(text, resource, "keyboard", scope);
 
     /// <summary>Drags the first event shown with this text to the resource with this name, as
     /// <see cref="MoveToResourceAsync(string, string)"/> moves it, but reported as a mouse drop there, with the input
     /// <c>pointer</c>.</summary>
-    public Task DragToResourceAsync(string text, string resource) => MoveToResourceAsync(text, resource, "pointer");
+    public Task DragToResourceAsync(string text, string resource) =>
+        MoveToResourceAsync(text, resource, "pointer", null);
 
-    private async Task MoveToResourceAsync(string text, string resource, string input)
+    /// <summary>Drags the event as <see cref="DragToResourceAsync(string, string)"/> does, for an occurrence of a
+    /// recurring series, then answers the scheduler's question of which events change with <paramref name="scope"/>,
+    /// choosing it and pressing OK as a user would. <c>CanMove</c> and <c>OnMove</c> get the answer in
+    /// <c>Scope</c>.</summary>
+    public Task DragToResourceAsync(string text, string resource, RecurrenceScope scope) =>
+        MoveToResourceAsync(text, resource, "pointer", scope);
+
+    private async Task MoveToResourceAsync(string text, string resource, string input, RecurrenceScope? scope)
     {
         var item = Movable(text);
         var place = ResourcePlace(resource);
@@ -9471,8 +9582,7 @@ public sealed class TbSchedulerDriver
             throw new InvalidOperationException(SchedulerMarks.Unchanged(text));
         }
 
-        var scheduler = _scripts.Scheduler(_find().GetAttribute("aria-label"));
-        await _scripts.InvokeAsync(() => scheduler.OnMove(item.GetAttribute("data-key")!,
+        await DropAsync(text, item, scope, scheduler => scheduler.OnMove(item.GetAttribute("data-key")!,
             SchedulerMarks.Date(item.GetAttribute("data-start")), Number(item, "data-start-slot"), 0, place, input));
     }
 
@@ -9493,7 +9603,7 @@ public sealed class TbSchedulerDriver
     private int Slots => int.Parse(_find().QuerySelector("[role=grid]")!.GetAttribute("data-slots")!,
         CultureInfo.InvariantCulture);
 
-    private async Task MoveAsync(string text, DateTime start, string input)
+    private async Task MoveAsync(string text, DateTime start, string input, RecurrenceScope? scope)
     {
         ThrowUnlessTimes(SchedulerMarks.DaysInMonth);
         var item = Movable(text);
@@ -9502,11 +9612,12 @@ public sealed class TbSchedulerDriver
             throw new InvalidOperationException(SchedulerMarks.AllDayByDays);
         }
 
-        await ReportAsync(text, item, DateOnly.FromDateTime(start), SchedulerMarks.Slot(start, Slots), 0, input);
+        await ReportAsync(text, item, DateOnly.FromDateTime(start), SchedulerMarks.Slot(start, Slots), 0, input,
+            scope);
     }
 
     // A move by days keeps the slot the event starts in, as the Left and Right Arrow keys do.
-    private async Task MoveAsync(string text, DateOnly date, string input)
+    private async Task MoveAsync(string text, DateOnly date, string input, RecurrenceScope? scope)
     {
         if (View == SchedulerView.Agenda)
         {
@@ -9514,7 +9625,7 @@ public sealed class TbSchedulerDriver
         }
 
         var item = Movable(text);
-        await ReportAsync(text, item, date, Number(item, "data-start-slot"), 0, input);
+        await ReportAsync(text, item, date, Number(item, "data-start-slot"), 0, input, scope);
     }
 
     private void ThrowUnlessTimes(string inMonth)
@@ -9537,7 +9648,8 @@ public sealed class TbSchedulerDriver
     private static int Number(IElement item, string attribute) =>
         int.Parse(item.GetAttribute(attribute)!, CultureInfo.InvariantCulture);
 
-    private async Task ReportAsync(string text, IElement item, DateOnly date, int slot, int grow, string input)
+    private async Task ReportAsync(string text, IElement item, DateOnly date, int slot, int grow, string input,
+        RecurrenceScope? scope)
     {
         if (!Days.Contains(date))
         {
@@ -9550,7 +9662,161 @@ public sealed class TbSchedulerDriver
             throw new InvalidOperationException(SchedulerMarks.Unchanged(text));
         }
 
+        await DropAsync(text, item, scope,
+            scheduler => scheduler.OnMove(item.GetAttribute("data-key")!, date, slot, grow, -1, input));
+    }
+
+    // A recurring event's move asks which events of its series it changes, which the scope answers.
+    private Task DropAsync(string text, IElement item, RecurrenceScope? scope, Func<SchedulerEvents, Task> drop)
+    {
+        var recurring = item.HasAttribute("data-recurring");
+        if (recurring != scope.HasValue)
+        {
+            throw new InvalidOperationException(recurring ? SchedulerMarks.ScopeNeeded(text)
+                : SchedulerMarks.NotRecurring(text));
+        }
+
         var scheduler = _scripts.Scheduler(_find().GetAttribute("aria-label"));
-        await _scripts.InvokeAsync(() => scheduler.OnMove(item.GetAttribute("data-key")!, date, slot, grow, -1, input));
+        return scope is { } chosen ? _scripts.AnswerScopeAsync(chosen, () => drop(scheduler))
+            : _scripts.InvokeAsync(() => drop(scheduler));
+    }
+}
+
+/// <summary>A <c>TbRecurrenceEditor</c>, found by its label. Its fields are found by their place in the editor, so the
+/// methods work in any language.</summary>
+public sealed class TbRecurrenceEditorDriver : TbFieldDriver
+{
+    private const string ReadOnlyError = "This editor is read-only, so its choices can't be changed.";
+    private readonly Func<IElement> _find;
+    private readonly Func<string, IReadOnlyList<IElement>> _findAll;
+    private readonly ScriptCalls _scripts;
+
+    internal TbRecurrenceEditorDriver(Func<IElement> find, Func<string, IReadOnlyList<IElement>> findAll,
+        ScriptCalls scripts) : base(find) => (_find, _findAll, _scripts) = (find, findAll, scripts);
+
+    /// <summary>The rule the editor holds, as an RRULE such as <c>FREQ=WEEKLY;BYDAY=MO,WE</c>, which
+    /// <c>Recurrence.Parse</c> reads, or null for an event that doesn't repeat.</summary>
+    public string? Rule => _find().GetAttribute("data-rule") is { Length: > 0 } rule ? rule : null;
+
+    /// <summary>The fields inside the editor, found by their labels, for what the methods here don't cover:
+    /// <c>Fields.Select("Repeats").Options</c>.</summary>
+    public TrailblazorMarkup Fields => new TrailblazorMarkup(_findAll, _scripts).Within(_find);
+
+    /// <summary>Chooses how often the event repeats in the editor's first list, or "Doesn't repeat" for null.</summary>
+    public Task SetFrequencyAsync(RecurrenceFrequency? frequency) =>
+        ChooseAsync("frequency", frequency is { } chosen ? (int)chosen + 1 : 0);
+
+    /// <summary>Enters the interval: how many days, weeks, months or years apart the event repeats.</summary>
+    public Task SetIntervalAsync(int interval) =>
+        Number("interval").EnterAsync(interval.ToString(CultureInfo.InvariantCulture));
+
+    /// <summary>Presses and releases a weekly rule's weekday buttons so that these days, and only these, are pressed.
+    /// </summary>
+    public async Task SetWeekdaysAsync(params DayOfWeek[] days)
+    {
+        foreach (var day in Enum.GetValues<DayOfWeek>())
+        {
+            var button = Part("weekdays").QuerySelector($"[data-day={RecurrenceDay.Codes[(int)day]}]")!;
+            if ((button.GetAttribute("aria-pressed") == "true") != days.Contains(day))
+            {
+                Choices.ThrowIfLocked(button);
+                if (button.GetAttribute("aria-disabled") == "true")
+                {
+                    throw new InvalidOperationException(ReadOnlyError);
+                }
+
+                await button.ClickAsync(new MouseEventArgs { Detail = 1 });
+            }
+        }
+    }
+
+    /// <summary>Makes a monthly rule repeat on this day of the month, 1 to 31, or -1 for the month's last day.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="day"/> is none of those.</exception>
+    public async Task SetMonthDayAsync(int day)
+    {
+        if (day is not (>= 1 and <= 31 or -1))
+        {
+            throw new ArgumentOutOfRangeException(nameof(day), day, "A day of the month is 1 to 31, or -1 for the last.");
+        }
+
+        await ChooseRadioAsync("monthly", 0);
+        await ChooseAsync("month-day", day < 0 ? 31 : day - 1);
+    }
+
+    /// <summary>Makes a monthly rule repeat on a weekday of the month, such as the third Tuesday: a
+    /// <paramref name="week"/> of 1 to 4, or -1 for the month's last such weekday.</summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="week"/> is none of those.</exception>
+    public async Task SetWeekdayOfMonthAsync(int week, DayOfWeek day)
+    {
+        if (week is not (>= 1 and <= 4 or -1))
+        {
+            throw new ArgumentOutOfRangeException(nameof(week), week, "A week of the month is 1 to 4, or -1 for the last.");
+        }
+
+        await ChooseRadioAsync("monthly", 1);
+        await ChooseAsync("week", week < 0 ? 4 : week - 1);
+        var first = int.Parse(_find().GetAttribute("data-first-day")!, CultureInfo.InvariantCulture);
+        await ChooseAsync("weekday", ((int)day - first + 7) % 7);
+    }
+
+    /// <summary>Makes the series go on with no end.</summary>
+    public Task EndNeverAsync() => ChooseRadioAsync("ends", 0);
+
+    /// <summary>Makes the series end after this many occurrences.</summary>
+    public async Task EndAfterAsync(int count)
+    {
+        await ChooseRadioAsync("ends", 1);
+        await Number("count").EnterAsync(count.ToString(CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>Makes the series end on this date, the last an occurrence may fall on.</summary>
+    public async Task EndOnAsync(DateOnly date)
+    {
+        await ChooseRadioAsync("ends", 2);
+        await new TbDatePickerDriver(() => Part("until").QuerySelector("input[data-part=input]")!).ChooseAsync(date);
+    }
+
+    private IElement Part(string part) => _find().QuerySelector($"[data-part={part}]")
+        ?? throw new InvalidOperationException($"The recurrence editor shows no \"{LabelOf(part)}\" field for the "
+            + "rule it holds.");
+
+    // The field's label as the editor shows it in English, which names it in an error better than its data part.
+    private static string LabelOf(string part) => part switch
+    {
+        "weekdays" or "monthly" => "Repeat on",
+        "month-day" => "Day",
+        "week" => "Week",
+        "weekday" => "Weekday",
+        "ends" => "Ends",
+        "count" => "Number of times",
+        "until" => "End date",
+        "interval" => "Every",
+        _ => "Repeats",
+    };
+
+    private TbNumberFieldDriver Number(string part) =>
+        new(() => Part(part).QuerySelector("input[data-part=input]")!);
+
+    private async Task ChooseAsync(string part, int index)
+    {
+        var select = new TbSelectDriver(() => Part(part).QuerySelector("[role=combobox]")!, _findAll, _scripts);
+        await select.ChooseAsync(select.Options[index]);
+    }
+
+    private async Task ChooseRadioAsync(string part, int index)
+    {
+        var group = Part(part);
+        if (group.GetAttribute("aria-readonly") == "true")
+        {
+            throw new InvalidOperationException(ReadOnlyError);
+        }
+
+        var input = group.QuerySelectorAll("[data-part=options] input[type=radio]")[index];
+        Choices.ThrowIfLocked(input);
+        if (!input.HasAttribute("checked"))
+        {
+            await input.ChangeAsync(new ChangeEventArgs());
+        }
     }
 }

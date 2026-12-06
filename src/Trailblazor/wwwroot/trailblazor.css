@@ -3377,6 +3377,12 @@
         z-index: 2;
     }
 
+    /* A read-only group's items aren't dimmed as disabled ones are, since they still show a choice to read. */
+    .tb-toggle-group .tb-button[data-readonly] {
+        cursor: default;
+        opacity: 1;
+    }
+
     .tb-theme-picker {
         display: inline-flex;
         flex-wrap: wrap;
@@ -5683,6 +5689,59 @@
         .tb-transfer-list:dir(rtl) .tb-transfer-list__moves .tb-icon {
             transform: none;
         }
+    }
+
+    .tb-recurrence-editor {
+        display: flex;
+        flex-direction: column;
+        gap: var(--tb-space-3);
+        min-inline-size: 0;
+        margin: 0;
+        padding: 0;
+        border: none;
+        color: var(--tb-color-text);
+    }
+
+    .tb-recurrence-editor__label {
+        width: auto;
+        margin: 0;
+        padding: 0;
+        font-size: inherit;
+        font-weight: var(--tb-font-weight-medium);
+        line-height: inherit;
+    }
+
+    /* Fields that read as one phrase, such as "Every 2 weeks", share a row, and wrap when it's narrow. */
+    .tb-recurrence-editor__row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--tb-space-3);
+        align-items: flex-start;
+    }
+
+    .tb-recurrence-editor__row > * {
+        flex: 1 1 10rem;
+        min-inline-size: 0;
+    }
+
+    .tb-recurrence-editor__interval,
+    .tb-recurrence-editor__count {
+        max-inline-size: 14rem;
+    }
+
+    /* Seven weekdays don't fit one row on a phone or at 400% zoom, so they wrap. */
+    .tb-recurrence-editor .tb-toggle-group-field {
+        max-inline-size: 100%;
+    }
+
+    .tb-recurrence-editor .tb-toggle-group {
+        flex-wrap: wrap;
+    }
+
+    .tb-recurrence-editor__note {
+        margin: 0;
+        color: var(--tb-color-text-muted);
+        font-size: var(--tb-font-size-sm);
     }
 
     /* A segmented group draws its options as joined segments in a row, the chosen one filled with the tone. */
@@ -11911,6 +11970,25 @@
         max-inline-size: 100%;
         text-overflow: ellipsis;
         white-space: nowrap;
+    }
+
+    /* A recurring event's mark sits in its end corner, with room kept so its text doesn't run under it. */
+    .tb-scheduler__event[data-recurring] {
+        padding-inline-end: 1rem;
+    }
+
+    .tb-scheduler__event--agenda[data-recurring],
+    .tb-scheduler__event--listed[data-recurring] {
+        position: relative;
+    }
+
+    .tb-scheduler__repeat {
+        position: absolute;
+        inset-block-start: 0.1875rem;
+        inset-inline-end: 0.1875rem;
+        inline-size: 0.75rem;
+        block-size: 0.75rem;
+        color: var(--tb-color-text-muted);
     }
 
     .tb-scheduler__now {

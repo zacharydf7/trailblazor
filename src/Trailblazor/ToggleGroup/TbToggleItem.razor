@@ -5,15 +5,16 @@
 @if (ChildContent is null && string.IsNullOrEmpty(Text) && Icon is Icon icon)
 {
     <TbIconButton @attributes="AdditionalAttributes" Icon="icon" AriaLabel="@(AriaLabel ?? "")" Variant="Group!.Variant"
-                  Tone="Group.Tone" Size="Group.Size" Disabled="@(Disabled || Group.Disabled)"
+                  Tone="Group.Tone" Size="Group.Size" Disabled="Off" FocusableWhenDisabled="KeptFocusable"
                   Pressed="Group.IsPressed(Value)" PressedChanged="OnPressedChanged" PressedLook="Look" data-part="item"
-                  Class="@Class" Style="@Style" ShowTooltip />
+                  data-readonly="@(KeptFocusable ? "" : null)" Class="@Class" Style="@Style" ShowTooltip />
 }
 else
 {
     <TbButton @attributes="AdditionalAttributes" Variant="Group!.Variant" Tone="Group.Tone" Size="Group.Size"
-              Disabled="@(Disabled || Group.Disabled)" Pressed="Group.IsPressed(Value)" PressedChanged="OnPressedChanged"
-              PressedLook="Look" Start="StartIcon" data-part="item" Class="@Class" Style="@Style">
+              Disabled="Off" FocusableWhenDisabled="KeptFocusable" Pressed="Group.IsPressed(Value)"
+              PressedChanged="OnPressedChanged" PressedLook="Look" Start="StartIcon" data-part="item"
+              data-readonly="@(KeptFocusable ? "" : null)" Class="@Class" Style="@Style">
         @if (ChildContent is null)
         {
             @Text
@@ -79,6 +80,11 @@ else
 
         Group.Accept(Value);
     }
+
+    // A read-only group's items are off but stay focusable, so their state can still be read.
+    private bool Off => Disabled || Group!.Disabled || Group.ReadOnly;
+
+    private bool KeptFocusable => Group!.ReadOnly && !Disabled && !Group.Disabled;
 
     // A text group draws its pressed items quietly, as a toolbar of formatting toggles wants.
     private PressedLook Look => Group!.Variant == Variant.Text ? PressedLook.Quiet : PressedLook.Default;

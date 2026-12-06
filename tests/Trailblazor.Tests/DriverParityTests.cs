@@ -49,7 +49,7 @@ public class DriverParityTests
         ["TbSpeedDial"] = "Menu", ["TbToolbar"] = "Toolbar", ["TbInsertDivider"] = "InsertDivider",
         ["TbRibbon"] = "Ribbon",
         ["TbBackToTop"] = "BackToTop",
-        ["TbDurationField"] = "DurationField",
+        ["TbDurationField"] = "DurationField", ["TbRecurrenceEditor"] = "RecurrenceEditor",
         ["TbStatistic"] = "Statistic", ["TbRatingDisplay"] = "RatingDisplay", ["TbDropZone"] = "DropZone",
         ["TbBadge"] = "Badge", ["TbEmptyState"] = "EmptyState",
         ["TbCopyButton"] = "CopyButton", ["TbSpeechToText"] = "SpeechToText", ["TbText"] = "Text",

@@ -126,18 +126,20 @@
                                     <button type="button" data-part="event" data-text="@ItemText(bar.Item)"
                                             tabindex="-1" style="@BarStyle(bar.Days, bar.Lane)"
                                             aria-label="@EventLabel(bar.Item, allDay: true)"
+                                            data-recurring="@Recurring(bar.Item)"
                                             @attributes="MoveAttributes(bar.Item)"
                                             class="tb-scheduler__event tb-scheduler__event--all-day"
                                             @onclick="_open.For(bar.Item)">
                                         @if (ItemTemplate is not null)
                                         {
                                             @ItemTemplate(bar.Item)
-                                            <span class="tb-visually-hidden">@(" " + AllDayLabel)</span>
+                                            <span class="tb-visually-hidden">@HiddenText(bar.Item, AllDayLabel)</span>
                                         }
                                         else
                                         {
                                             <span class="tb-scheduler__event-text">@ItemText(bar.Item)</span>
                                         }
+                                        @RepeatMark(bar.Item)
                                     </button>
                                 }
                             </div>
@@ -171,6 +173,7 @@
                                                 tabindex="-1"
                                                 style="@EventStyle(piece)"
                                                 aria-label="@EventLabel(piece.Item, allDay: false)"
+                                                data-recurring="@Recurring(piece.Item)"
                                                 @attributes="MoveAttributes(piece.Item)"
                                                 class="@ClassNames.Join("tb-scheduler__event",
                                                            piece.Span < 1 ? "tb-scheduler__event--short" : null,
@@ -180,13 +183,16 @@
                                             @if (ItemTemplate is not null)
                                             {
                                                 @ItemTemplate(piece.Item)
-                                                <span class="tb-visually-hidden">@(" " + EventTimeText(piece.Item))</span>
+                                                <span class="tb-visually-hidden">
+                                                    @HiddenText(piece.Item, EventTimeText(piece.Item))
+                                                </span>
                                             }
                                             else
                                             {
                                                 <span class="tb-scheduler__event-text">@ItemText(piece.Item)</span>
                                                 <span class="tb-scheduler__event-time">@EventTimeText(piece.Item)</span>
                                             }
+                                            @RepeatMark(piece.Item)
                                             @if (!piece.GoesOn && IsResizable(piece.Item))
                                             {
                                                 <span data-part="resize" aria-hidden="true"
@@ -240,7 +246,7 @@
                         <li>
                             <button type="button" data-part="event" data-text="@ItemText(entry.Item)"
                                     data-copy="@(entry.Repeat ? "" : null)" aria-label="@ListedEventLabel(entry.Item)"
-                                    data-context-key="@MenuKey(entry.Item)"
+                                    data-context-key="@MenuKey(entry.Item)" data-recurring="@Recurring(entry.Item)"
                                     class="tb-scheduler__event tb-scheduler__event--agenda"
                                     @onclick="_open.For(entry.Item)">
                                 @EventContent(entry.Item, AgendaTimeText(entry.Item))
@@ -296,7 +302,7 @@
                         {
                             <button type="button" data-part="event" data-text="@ItemText(bar.Item)" tabindex="-1"
                                     style="@BarStyle(bar.Days, bar.Lane)" aria-label="@ListedEventLabel(bar.Item)"
-                                    @attributes="MoveAttributes(bar.Item)"
+                                    data-recurring="@Recurring(bar.Item)" @attributes="MoveAttributes(bar.Item)"
                                     class="@ClassNames.Join("tb-scheduler__event", "tb-scheduler__event--bar",
                                                bar.Continues ? "tb-scheduler__event--continues" : null,
                                                bar.GoesOn ? "tb-scheduler__event--goes-on" : null)"
@@ -325,6 +331,7 @@
                                                         data-copy="@(entry.Starts ? null : "")"
                                                         aria-label="@ListedEventLabel(entry.Item)"
                                                         data-context-key="@MenuKey(entry.Item)"
+                                                        data-recurring="@Recurring(entry.Item)"
                                                         class="tb-scheduler__event tb-scheduler__event--listed"
                                                         @onclick="_open.For(entry.Item)">
                                                     @EventContent(entry.Item, MonthTimeText(entry.Item))
@@ -413,7 +420,7 @@
                                     data-held="@(IsHeldEvent(bar.Item) ? "" : null)"
                                     style="@TimelineEventStyle(bar, column)"
                                     aria-label="@EventLabel(bar.Item, IsAllDay(bar.Item))"
-                                    @attributes="MoveAttributes(bar.Item)"
+                                    data-recurring="@Recurring(bar.Item)" @attributes="MoveAttributes(bar.Item)"
                                     class="@ClassNames.Join("tb-scheduler__event", "tb-scheduler__event--timeline",
                                                bar.Continues ? "tb-scheduler__event--continues" : null,
                                                bar.GoesOn ? "tb-scheduler__event--goes-on" : null)"
@@ -449,6 +456,7 @@
                                                         data-copy="@(first ? null : "")"
                                                         aria-label="@ListedEventLabel(listed.Item)"
                                                         data-context-key="@MenuKey(listed.Item)"
+                                                        data-recurring="@Recurring(listed.Item)"
                                                         class="tb-scheduler__event tb-scheduler__event--listed"
                                                         @onclick="_open.For(listed.Item)">
                                                     @EventContent(listed.Item, MonthTimeText(listed.Item))
@@ -481,7 +489,7 @@
         {
             @ItemTemplate(item)
             <span class="tb-visually-hidden">
-                @(" " + (ItemAllDay?.Invoke(item) == true ? AllDayLabel : EventTimeText(item)))
+                @HiddenText(item, ItemAllDay?.Invoke(item) == true ? AllDayLabel : EventTimeText(item))
             </span>
         }
         else
@@ -492,6 +500,17 @@
                 @(" ")
                 <span class="tb-scheduler__event-time">@time</span>
             }
+        }
+        @RepeatMark(item)
+    </text>;
+
+    private string? Recurring(TEvent item) => IsRecurring(item) ? "" : null;
+
+    // The mark a recurring event shows; its name says "repeats".
+    private RenderFragment RepeatMark(TEvent item) => @<text>
+        @if (IsRecurring(item))
+        {
+            <TbIcon Icon="BuiltInIcons.Repeat" Size="Size.Small" data-part="repeat" class="tb-scheduler__repeat" />
         }
     </text>;
 }

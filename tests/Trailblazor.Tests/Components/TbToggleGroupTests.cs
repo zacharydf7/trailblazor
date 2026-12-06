@@ -158,6 +158,34 @@ public class TbToggleGroupTests : BunitContext
     }
 
     [Fact]
+    public void Click_ShouldLeaveTheItemsFocusableButUnchanged_WhenTheGroupIsReadOnly()
+    {
+        var cut = RenderGroup("Trails", readOnly: true);
+
+        cut.FindAll("[data-part=item]")[1].Click();
+
+        Assert.Equal("Trails", View);
+        // Terrain is disabled on its own, so it stays out of the tab order.
+        Assert.Equal([("true", false), ("true", false), (null, true)], cut.FindAll("[data-part=item]")
+            .Select(item => (item.GetAttribute("aria-disabled"), item.HasAttribute("disabled"))));
+    }
+
+    [Theory]
+    [InlineData("Satellite", "This toggle group is read-only, so its choices can't be changed.")]
+    [InlineData("Terrain", "\"Terrain\" is disabled.")]
+    public async Task ChooseAsync_ShouldSayWhyTheItemCantBePressed_WhenTheGroupIsReadOnlyOrTheItemDisabled(string item,
+        string message)
+    {
+        var cut = RenderGroup("Trails", readOnly: true);
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            cut.Tb().ToggleGroup("Map view").ChooseAsync(item));
+
+        Assert.Equal(message, error.Message);
+        Assert.Equal("Trails", View);
+    }
+
+    [Fact]
     public void Click_ShouldAddAndRemoveItems_WhenAMultipleGroupsItemsAreClicked()
     {
         Layers = ["Water"];
@@ -326,13 +354,14 @@ public class TbToggleGroupTests : BunitContext
     }
 
     private IRenderedComponent<TbToggleGroup<string?>> RenderGroup(string? value, bool clearable = false,
-        bool disabled = false)
+        bool disabled = false, bool readOnly = false)
     {
         View = value;
         return Render<TbToggleGroup<string?>>(parameters => parameters
             .Add(group => group.AriaLabel, "Map view")
             .Add(group => group.Clearable, clearable)
             .Add(group => group.Disabled, disabled)
+            .Add(group => group.ReadOnly, readOnly)
             .Add(group => group.Value, value)
             .Add(group => group.ValueChanged, (string? next) => View = next)
             .Add(group => group.ChildContent, (RenderFragment)(builder =>

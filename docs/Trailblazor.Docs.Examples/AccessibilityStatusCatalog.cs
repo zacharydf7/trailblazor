@@ -112,6 +112,7 @@ public static class AccessibilityStatusCatalog
         new("date-picker", Tested, Tested, Tested),
         new("time-picker", None, Tested, Tested),
         new("duration-field", Tested, Tested, Tested),
+        new("recurrence-editor", Tested, Tested, None),
         new("date-time-picker", Tested, Tested, Tested),
         new("date-range-picker", Tested, Tested, Tested),
         new("listbox", Tested, Tested, Tested),

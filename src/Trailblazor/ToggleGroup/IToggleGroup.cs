@@ -11,6 +11,8 @@ internal interface IToggleGroup
 
     bool Disabled { get; }
 
+    bool ReadOnly { get; }
+
     bool IsPressed(object? value);
 
     Task ToggleAsync(object? value);

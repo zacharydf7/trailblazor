@@ -1,0 +1,72 @@
+<TbScheduler TEvent="Session" AriaLabel="Climbing wall classes" Items="_sessions" Date="Week" TimeZone="GymTime"
+             ItemStart="session => session.Start" ItemEnd="session => session.End"
+             ItemText="session => session.Title" ItemRecurrence="session => session.Series"
+             ItemOccurrence="Occurrence" OnMove="Move" />
+<output>@_said</output>
+
+@code {
+    private static readonly TimeZoneInfo GymTime = TimeZoneInfo.FindSystemTimeZoneById("America/Denver");
+    private static readonly DateOnly Week = new(2026, 6, 15);
+    private static readonly TimeSpan Mountain = TimeSpan.FromHours(-6);
+    private string _said = "";
+
+    private readonly List<Session> _sessions =
+    [
+        Repeating("Morning yoga", "FREQ=WEEKLY;BYDAY=MO,WE,FR", new(2026, 6, 1, 7, 0, 0, Mountain), 60),
+        Repeating("Youth team", "FREQ=WEEKLY;BYDAY=TU,TH", new(2026, 6, 2, 16, 0, 0, Mountain), 90),
+        new("Route setting", new(2026, 6, 17, 10, 0, 0, Mountain), new(2026, 6, 17, 13, 0, 0, Mountain)),
+    ];
+
+    private static Session Repeating(string title, string rule, DateTimeOffset start, int minutes) =>
+        new(title, start, start.AddMinutes(minutes),
+            new RecurrenceSeries(Recurrence.Parse(rule), start, TimeSpan.FromMinutes(minutes), GymTime));
+
+    // Each occurrence shows as a copy of its series' session at the occurrence's times.
+    private static Session Occurrence(Session series, DateTimeOffset start, DateTimeOffset end) =>
+        series with { Start = start, End = end, Series = null };
+
+    private void Move(SchedulerMove<Session> move)
+    {
+        var moved = move.Item with { Start = move.Start, End = move.End };
+        if (move.Series is not { Series: { } series } parent)
+        {
+            _sessions[_sessions.IndexOf(move.Item)] = moved;
+            _said = $"Moved {Said(moved)}";
+            return;
+        }
+
+        var at = move.OriginalStart!.Value;
+        _sessions.Remove(parent);
+        switch (move.Scope)
+        {
+            case RecurrenceScope.ThisEvent:
+                _sessions.Add(parent with { Series = series.Exclude(at) });
+                _sessions.Add(moved);
+                _said = $"Moved this {Said(moved)}";
+                break;
+            case RecurrenceScope.ThisAndFollowing:
+                var split = series.SplitAt(at, move.Start, move.End);
+                if (split.Before is { } before)
+                {
+                    _sessions.Add(parent with { Series = before });
+                }
+
+                _sessions.Add(Started(parent, split.Following));
+                _said = $"Moved this and following {Said(moved)}";
+                break;
+            default:
+                _sessions.Add(Started(parent, series.MoveAll(at, move.Start, move.End)));
+                _said = $"Moved every {Said(moved)}";
+                break;
+        }
+    }
+
+    private static Session Started(Session session, RecurrenceSeries series) =>
+        session with { Start = series.Start, End = series.Start + series.Length, Series = series };
+
+    private static string Said(Session session) =>
+        $"{session.Title} to {TimeZoneInfo.ConvertTime(session.Start, GymTime):ddd MMM d, h:mm tt}";
+
+    private sealed record Session(string Title, DateTimeOffset Start, DateTimeOffset End,
+        RecurrenceSeries? Series = null);
+}

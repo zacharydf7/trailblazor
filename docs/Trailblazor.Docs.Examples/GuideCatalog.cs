@@ -80,6 +80,7 @@ public static class GuideCatalog
             [
                 typeof(Recurrence), typeof(RecurrenceFrequency), typeof(RecurrenceDay),
                 typeof(RecurrenceExceptions), typeof(RecurrenceOccurrence), typeof(RecurrenceSplit),
+                typeof(RecurrenceSeries), typeof(RecurrenceSeriesSplit), typeof(RecurrenceScope),
             ],
         },
         new("guides/testing", "Testing",

@@ -18,6 +18,8 @@ internal static class Kinds
             "list boxes", (scope, found) => new TbListBoxLocator(scope, found)),
         [typeof(TbTransferListLocator)] = new("fieldset.tb-transfer-list", "transfer list", "transfer lists",
             (scope, found) => new TbTransferListLocator(scope, found)),
+        [typeof(TbRecurrenceEditorLocator)] = new("fieldset.tb-recurrence-editor", "recurrence editor",
+            "recurrence editors", (scope, found) => new TbRecurrenceEditorLocator(scope, found)),
         [typeof(TbCheckboxLocator)] = new(".tb-checkbox input[type=checkbox][data-part=input], "
             + ".tb-switch input[role=switch][data-part=input]", "checkbox or switch", "checkboxes and switches",
             (scope, found) => new TbCheckboxLocator(scope, found, isSwitch: null)),
@@ -91,7 +93,8 @@ internal static class Kinds
     private const string Unowned = ":not(.tb-transfer-list *):not(nav[data-page-count] *)"
         + ":not([data-part=query-builder] *):not(.tb-data-grid__search *):not(.tb-data-grid__group-by-bar *)"
         + ":not(.tb-data-grid__filters *):not([data-part=grid] [data-part=filter-menu] *)"
-        + ":not(.tb-data-grid__editor *):not(.tb-data-grid__pager *):not(.tb-ai-prompt *)";
+        + ":not(.tb-data-grid__editor *):not(.tb-data-grid__pager *):not(.tb-ai-prompt *)"
+        + ":not(.tb-recurrence-editor *)";
 
     public static Kind? Find(Type locator) => All.GetValueOrDefault(locator);
 

@@ -2660,4 +2660,127 @@
   <data name="ErrorBoundary.Retry" xml:space="preserve">
     <value>Erneut versuchen</value>
   </data>
+  <data name="Scheduler.Repeats" xml:space="preserve">
+    <value>wiederholt sich</value>
+  </data>
+  <data name="Scheduler.ScopeTitle" xml:space="preserve">
+    <value>{0} ändern</value>
+  </data>
+  <data name="Scheduler.Scope" xml:space="preserve">
+    <value>Zu ändernde Termine</value>
+  </data>
+  <data name="Scheduler.ThisEvent" xml:space="preserve">
+    <value>Dieser Termin</value>
+  </data>
+  <data name="Scheduler.ThisAndFollowing" xml:space="preserve">
+    <value>Dieser und alle folgenden Termine</value>
+  </data>
+  <data name="Scheduler.AllEvents" xml:space="preserve">
+    <value>Alle Termine</value>
+  </data>
+  <data name="RecurrenceEditor.Frequency" xml:space="preserve">
+    <value>Wiederholung</value>
+  </data>
+  <data name="RecurrenceEditor.None" xml:space="preserve">
+    <value>Wiederholt sich nicht</value>
+  </data>
+  <data name="RecurrenceEditor.Daily" xml:space="preserve">
+    <value>Täglich</value>
+  </data>
+  <data name="RecurrenceEditor.Weekly" xml:space="preserve">
+    <value>Wöchentlich</value>
+  </data>
+  <data name="RecurrenceEditor.Monthly" xml:space="preserve">
+    <value>Monatlich</value>
+  </data>
+  <data name="RecurrenceEditor.Yearly" xml:space="preserve">
+    <value>Jährlich</value>
+  </data>
+  <data name="RecurrenceEditor.Interval" xml:space="preserve">
+    <value>Alle</value>
+  </data>
+  <data name="RecurrenceEditor.Days" xml:space="preserve">
+    <value>Tage</value>
+  </data>
+  <data name="RecurrenceEditor.DaysOne" xml:space="preserve">
+    <value>Tag</value>
+  </data>
+  <data name="RecurrenceEditor.Weeks" xml:space="preserve">
+    <value>Wochen</value>
+  </data>
+  <data name="RecurrenceEditor.WeeksOne" xml:space="preserve">
+    <value>Woche</value>
+  </data>
+  <data name="RecurrenceEditor.Months" xml:space="preserve">
+    <value>Monate</value>
+  </data>
+  <data name="RecurrenceEditor.MonthsOne" xml:space="preserve">
+    <value>Monat</value>
+  </data>
+  <data name="RecurrenceEditor.Years" xml:space="preserve">
+    <value>Jahre</value>
+  </data>
+  <data name="RecurrenceEditor.YearsOne" xml:space="preserve">
+    <value>Jahr</value>
+  </data>
+  <data name="RecurrenceEditor.On" xml:space="preserve">
+    <value>Wiederholen am</value>
+  </data>
+  <data name="RecurrenceEditor.DayOfMonth" xml:space="preserve">
+    <value>Ein Tag des Monats</value>
+  </data>
+  <data name="RecurrenceEditor.WeekdayOfMonth" xml:space="preserve">
+    <value>Ein Wochentag des Monats</value>
+  </data>
+  <data name="RecurrenceEditor.Day" xml:space="preserve">
+    <value>Tag</value>
+  </data>
+  <data name="RecurrenceEditor.LastDay" xml:space="preserve">
+    <value>Letzter Tag</value>
+  </data>
+  <data name="RecurrenceEditor.Week" xml:space="preserve">
+    <value>Woche</value>
+  </data>
+  <data name="RecurrenceEditor.First" xml:space="preserve">
+    <value>Erster</value>
+  </data>
+  <data name="RecurrenceEditor.Second" xml:space="preserve">
+    <value>Zweiter</value>
+  </data>
+  <data name="RecurrenceEditor.Third" xml:space="preserve">
+    <value>Dritter</value>
+  </data>
+  <data name="RecurrenceEditor.Fourth" xml:space="preserve">
+    <value>Vierter</value>
+  </data>
+  <data name="RecurrenceEditor.Last" xml:space="preserve">
+    <value>Letzter</value>
+  </data>
+  <data name="RecurrenceEditor.Weekday" xml:space="preserve">
+    <value>Wochentag</value>
+  </data>
+  <data name="RecurrenceEditor.Ends" xml:space="preserve">
+    <value>Endet</value>
+  </data>
+  <data name="RecurrenceEditor.Never" xml:space="preserve">
+    <value>Nie</value>
+  </data>
+  <data name="RecurrenceEditor.After" xml:space="preserve">
+    <value>Nach einer Anzahl von Malen</value>
+  </data>
+  <data name="RecurrenceEditor.OnDate" xml:space="preserve">
+    <value>An einem Datum</value>
+  </data>
+  <data name="RecurrenceEditor.Count" xml:space="preserve">
+    <value>Anzahl der Male</value>
+  </data>
+  <data name="RecurrenceEditor.Until" xml:space="preserve">
+    <value>Enddatum</value>
+  </data>
+  <data name="RecurrenceEditor.Unreadable" xml:space="preserve">
+    <value>Die Wiederholungsregel kann nicht gelesen werden.</value>
+  </data>
+  <data name="RecurrenceEditor.Unsupported" xml:space="preserve">
+    <value>Diese Regel hat Teile, die der Editor nicht anzeigen kann; eine Änderung hier entfernt sie.</value>
+  </data>
 </root>

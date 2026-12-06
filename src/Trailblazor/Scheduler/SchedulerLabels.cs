@@ -171,4 +171,32 @@ public sealed record SchedulerLabels
     /// <summary>Added to <see cref="PickedUp"/> in the timeline when the event can be resized, for
     /// <see cref="TbStrings.SchedulerResizeAlongKeys"/>.</summary>
     public string? ResizeAlongKeys { get; init; }
+
+    /// <summary>Ends the name of an event that repeats, for <see cref="TbStrings.SchedulerRepeats"/>.</summary>
+    public string? Repeats { get; init; }
+
+    /// <summary>The title of the dialog that asks which events of a series a move changes, with <c>{0}</c> for the
+    /// event's text, for <see cref="TbStrings.SchedulerScopeTitle"/>.</summary>
+    public string? ScopeTitle { get; init; }
+
+    /// <summary>Names that dialog's group of choices, for <see cref="TbStrings.SchedulerScope"/>.</summary>
+    public string? Scope { get; init; }
+
+    /// <summary>The choice that changes only the event moved, for <see cref="TbStrings.SchedulerThisEvent"/>.
+    /// </summary>
+    public string? ThisEvent { get; init; }
+
+    /// <summary>The choice that changes the event moved and the series' later events, for
+    /// <see cref="TbStrings.SchedulerThisAndFollowing"/>.</summary>
+    public string? ThisAndFollowing { get; init; }
+
+    /// <summary>The choice that changes every event of the series, for <see cref="TbStrings.SchedulerAllEvents"/>.
+    /// </summary>
+    public string? AllEvents { get; init; }
+
+    /// <summary>The button that confirms the choice, for <see cref="TbStrings.DialogConfirm"/>.</summary>
+    public string? ScopeConfirm { get; init; }
+
+    /// <summary>The button that cancels the move, for <see cref="TbStrings.DialogCancel"/>.</summary>
+    public string? ScopeCancel { get; init; }
 }

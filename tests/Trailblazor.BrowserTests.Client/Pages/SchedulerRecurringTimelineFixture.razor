@@ -1,0 +1,38 @@
+@page "/scheduler-recurring-timeline"
+
+@* A day's timeline of three climbing walls, with a lesson that repeats every day on Wall A, to move to another wall. *@
+<TbScheduler TEvent="Lesson" AriaLabel="Wall lessons" Items="_lessons" Date="Day" TimeZone="TimeZoneInfo.Utc"
+             View="SchedulerView.Timeline" Views="[SchedulerView.Timeline]" TimelineDays="1"
+             SlotDuration="TimeSpan.FromHours(1)" Resources="Walls" ItemResource="lesson => lesson.Wall"
+             ItemStart="lesson => lesson.Start" ItemEnd="lesson => lesson.End" ItemText="lesson => lesson.Title"
+             ItemRecurrence="lesson => lesson.Series" ItemOccurrence="Occurrence" OnMove="Move" />
+<output>@_said</output>
+
+@code {
+    private static readonly DateOnly Day = new(2026, 7, 1);
+    private static readonly DateTimeOffset Nine = new(2026, 7, 1, 9, 0, 0, TimeSpan.Zero);
+    private static readonly IReadOnlyList<SchedulerResource> Walls =
+        [new("A", "Wall A"), new("B", "Wall B"), new("C", "Wall C")];
+
+    private readonly List<Lesson> _lessons =
+    [
+        new("Lesson", "A", Nine, Nine.AddHours(1),
+            new RecurrenceSeries(Recurrence.Parse("FREQ=DAILY"), Nine, TimeSpan.FromHours(1), TimeZoneInfo.Utc)),
+    ];
+
+    private string _said = "";
+
+    private static Lesson Occurrence(Lesson series, DateTimeOffset start, DateTimeOffset end) =>
+        series with { Start = start, End = end, Series = null };
+
+    // Whatever the choice, the whole series moves to the wall, so the test reads only the choice that arrived.
+    private void Move(SchedulerMove<Lesson> move)
+    {
+        var series = move.Series!;
+        _lessons[_lessons.IndexOf(series)] = series with { Wall = (string)move.ResourceKey! };
+        _said = $"Moved {move.Scope} to {move.ResourceKey}";
+    }
+
+    private sealed record Lesson(string Title, string Wall, DateTimeOffset Start, DateTimeOffset End,
+        RecurrenceSeries? Series = null);
+}

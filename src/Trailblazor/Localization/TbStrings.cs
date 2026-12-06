@@ -2191,6 +2191,143 @@ public static class TbStrings
     /// resized is picked up in the timeline.</summary>
     public const string SchedulerResizeAlongKeys = "Scheduler.ResizeAlongKeys";
 
+    /// <summary>"repeats": ends the name of a scheduler event that belongs to a recurring series.</summary>
+    public const string SchedulerRepeats = "Scheduler.Repeats";
+
+    /// <summary>"Change {0}": the title of the dialog that asks which events of a series a scheduler's move changes;
+    /// {0} is the event's text.</summary>
+    public const string SchedulerScopeTitle = "Scheduler.ScopeTitle";
+
+    /// <summary>"Events to change": names that dialog's group of choices.</summary>
+    public const string SchedulerScope = "Scheduler.Scope";
+
+    /// <summary>"This event": the choice that changes only the event moved.</summary>
+    public const string SchedulerThisEvent = "Scheduler.ThisEvent";
+
+    /// <summary>"This and following events": the choice that changes the event moved and the series' later
+    /// events.</summary>
+    public const string SchedulerThisAndFollowing = "Scheduler.ThisAndFollowing";
+
+    /// <summary>"All events": the choice that changes every event of the series.</summary>
+    public const string SchedulerAllEvents = "Scheduler.AllEvents";
+
+    /// <summary>"Repeats": labels a recurrence editor's choice of how often the event repeats.</summary>
+    public const string RecurrenceEditorFrequency = "RecurrenceEditor.Frequency";
+
+    /// <summary>"Doesn't repeat": the recurrence editor's choice of no rule.</summary>
+    public const string RecurrenceEditorNone = "RecurrenceEditor.None";
+
+    /// <summary>"Daily": the recurrence editor's choice of a daily rule.</summary>
+    public const string RecurrenceEditorDaily = "RecurrenceEditor.Daily";
+
+    /// <summary>"Weekly": the recurrence editor's choice of a weekly rule.</summary>
+    public const string RecurrenceEditorWeekly = "RecurrenceEditor.Weekly";
+
+    /// <summary>"Monthly": the recurrence editor's choice of a monthly rule.</summary>
+    public const string RecurrenceEditorMonthly = "RecurrenceEditor.Monthly";
+
+    /// <summary>"Yearly": the recurrence editor's choice of a yearly rule.</summary>
+    public const string RecurrenceEditorYearly = "RecurrenceEditor.Yearly";
+
+    /// <summary>"Every": labels the recurrence editor's field for how many days, weeks, months or years lie between
+    /// occurrences.</summary>
+    public const string RecurrenceEditorInterval = "RecurrenceEditor.Interval";
+
+    /// <summary>"days": the unit after that field for a daily rule. Asked for through
+    /// <see cref="ITbLocalizer.Plural"/>, with <see cref="RecurrenceEditorDaysOne"/> as its one-form.</summary>
+    public const string RecurrenceEditorDays = "RecurrenceEditor.Days";
+
+    /// <summary>"day": the unit after that field for a daily rule every day.</summary>
+    public const string RecurrenceEditorDaysOne = "RecurrenceEditor.DaysOne";
+
+    /// <summary>"weeks": the unit after that field for a weekly rule. Asked for through
+    /// <see cref="ITbLocalizer.Plural"/>, with <see cref="RecurrenceEditorWeeksOne"/> as its one-form.</summary>
+    public const string RecurrenceEditorWeeks = "RecurrenceEditor.Weeks";
+
+    /// <summary>"week": the unit after that field for a weekly rule every week.</summary>
+    public const string RecurrenceEditorWeeksOne = "RecurrenceEditor.WeeksOne";
+
+    /// <summary>"months": the unit after that field for a monthly rule. Asked for through
+    /// <see cref="ITbLocalizer.Plural"/>, with <see cref="RecurrenceEditorMonthsOne"/> as its one-form.</summary>
+    public const string RecurrenceEditorMonths = "RecurrenceEditor.Months";
+
+    /// <summary>"month": the unit after that field for a monthly rule every month.</summary>
+    public const string RecurrenceEditorMonthsOne = "RecurrenceEditor.MonthsOne";
+
+    /// <summary>"years": the unit after that field for a yearly rule. Asked for through
+    /// <see cref="ITbLocalizer.Plural"/>, with <see cref="RecurrenceEditorYearsOne"/> as its one-form.</summary>
+    public const string RecurrenceEditorYears = "RecurrenceEditor.Years";
+
+    /// <summary>"year": the unit after that field for a yearly rule every year.</summary>
+    public const string RecurrenceEditorYearsOne = "RecurrenceEditor.YearsOne";
+
+    /// <summary>"Repeat on": names the recurrence editor's weekday buttons, and its choice of a monthly rule's day or
+    /// weekday.</summary>
+    public const string RecurrenceEditorOn = "RecurrenceEditor.On";
+
+    /// <summary>"A day of the month": the choice of a monthly rule on a day of the month, such as the 15th.</summary>
+    public const string RecurrenceEditorDayOfMonth = "RecurrenceEditor.DayOfMonth";
+
+    /// <summary>"A weekday of the month": the choice of a monthly rule on a weekday of the month, such as the third
+    /// Tuesday.</summary>
+    public const string RecurrenceEditorWeekdayOfMonth = "RecurrenceEditor.WeekdayOfMonth";
+
+    /// <summary>"Day": labels the recurrence editor's choice of the day of the month.</summary>
+    public const string RecurrenceEditorDay = "RecurrenceEditor.Day";
+
+    /// <summary>"Last day": the choice of the month's last day.</summary>
+    public const string RecurrenceEditorLastDay = "RecurrenceEditor.LastDay";
+
+    /// <summary>"Week": labels the recurrence editor's choice of which of the month's weekdays, such as the third.
+    /// </summary>
+    public const string RecurrenceEditorWeek = "RecurrenceEditor.Week";
+
+    /// <summary>"First": the choice of the month's first such weekday.</summary>
+    public const string RecurrenceEditorFirst = "RecurrenceEditor.First";
+
+    /// <summary>"Second": the choice of the month's second such weekday.</summary>
+    public const string RecurrenceEditorSecond = "RecurrenceEditor.Second";
+
+    /// <summary>"Third": the choice of the month's third such weekday.</summary>
+    public const string RecurrenceEditorThird = "RecurrenceEditor.Third";
+
+    /// <summary>"Fourth": the choice of the month's fourth such weekday.</summary>
+    public const string RecurrenceEditorFourth = "RecurrenceEditor.Fourth";
+
+    /// <summary>"Last": the choice of the month's last such weekday.</summary>
+    public const string RecurrenceEditorLast = "RecurrenceEditor.Last";
+
+    /// <summary>"Weekday": labels the recurrence editor's choice of the weekday of a monthly rule.</summary>
+    public const string RecurrenceEditorWeekday = "RecurrenceEditor.Weekday";
+
+    /// <summary>"Ends": names the recurrence editor's choices of when the series ends.</summary>
+    public const string RecurrenceEditorEnds = "RecurrenceEditor.Ends";
+
+    /// <summary>"Never": the choice of a series with no end.</summary>
+    public const string RecurrenceEditorNever = "RecurrenceEditor.Never";
+
+    /// <summary>"After a number of times": the choice of a series that ends after a count of occurrences.</summary>
+    public const string RecurrenceEditorAfter = "RecurrenceEditor.After";
+
+    /// <summary>"On a date": the choice of a series that ends on a date.</summary>
+    public const string RecurrenceEditorOnDate = "RecurrenceEditor.OnDate";
+
+    /// <summary>"Number of times": labels the recurrence editor's field for how many occurrences the series has.
+    /// </summary>
+    public const string RecurrenceEditorCount = "RecurrenceEditor.Count";
+
+    /// <summary>"End date": labels the recurrence editor's field for the last date an occurrence may fall on.
+    /// </summary>
+    public const string RecurrenceEditorUntil = "RecurrenceEditor.Until";
+
+    /// <summary>"The repeat rule can't be read.": the recurrence editor's error for a value that isn't an RRULE it
+    /// reads.</summary>
+    public const string RecurrenceEditorUnreadable = "RecurrenceEditor.Unreadable";
+
+    /// <summary>"This rule has parts the editor can't show. Changing it here removes them.": the note a recurrence
+    /// editor shows for a rule it can show only in part.</summary>
+    public const string RecurrenceEditorUnsupported = "RecurrenceEditor.Unsupported";
+
     /// <summary>"({0})": the seconds left shown after a button's text while its <c>Cooldown</c> runs; {0} is how
     /// many.</summary>
     public const string ButtonCooldownLeft = "Button.CooldownLeft";
@@ -2993,6 +3130,10 @@ public static class TbStrings
         [DurationFieldMinutes] = DurationFieldMinutesOne,
         [DurationFieldSeconds] = DurationFieldSecondsOne,
         [SchedulerEvents] = SchedulerEventsOne,
+        [RecurrenceEditorDays] = RecurrenceEditorDaysOne,
+        [RecurrenceEditorWeeks] = RecurrenceEditorWeeksOne,
+        [RecurrenceEditorMonths] = RecurrenceEditorMonthsOne,
+        [RecurrenceEditorYears] = RecurrenceEditorYearsOne,
     }.ToFrozenDictionary();
 
     private static readonly FrozenDictionary<string, string> EnglishText = new Dictionary<string, string>
@@ -3637,6 +3778,47 @@ public static class TbStrings
         [SchedulerPreviousPeriod] = "Previous period",
         [SchedulerNextPeriod] = "Next period",
         [SchedulerResizeAlongKeys] = "Shift with Left or Right Arrow moves its end.",
+        [SchedulerRepeats] = "repeats",
+        [SchedulerScopeTitle] = "Change {0}",
+        [SchedulerScope] = "Events to change",
+        [SchedulerThisEvent] = "This event",
+        [SchedulerThisAndFollowing] = "This and following events",
+        [SchedulerAllEvents] = "All events",
+        [RecurrenceEditorFrequency] = "Repeats",
+        [RecurrenceEditorNone] = "Doesn't repeat",
+        [RecurrenceEditorDaily] = "Daily",
+        [RecurrenceEditorWeekly] = "Weekly",
+        [RecurrenceEditorMonthly] = "Monthly",
+        [RecurrenceEditorYearly] = "Yearly",
+        [RecurrenceEditorInterval] = "Every",
+        [RecurrenceEditorDays] = "days",
+        [RecurrenceEditorDaysOne] = "day",
+        [RecurrenceEditorWeeks] = "weeks",
+        [RecurrenceEditorWeeksOne] = "week",
+        [RecurrenceEditorMonths] = "months",
+        [RecurrenceEditorMonthsOne] = "month",
+        [RecurrenceEditorYears] = "years",
+        [RecurrenceEditorYearsOne] = "year",
+        [RecurrenceEditorOn] = "Repeat on",
+        [RecurrenceEditorDayOfMonth] = "A day of the month",
+        [RecurrenceEditorWeekdayOfMonth] = "A weekday of the month",
+        [RecurrenceEditorDay] = "Day",
+        [RecurrenceEditorLastDay] = "Last day",
+        [RecurrenceEditorWeek] = "Week",
+        [RecurrenceEditorFirst] = "First",
+        [RecurrenceEditorSecond] = "Second",
+        [RecurrenceEditorThird] = "Third",
+        [RecurrenceEditorFourth] = "Fourth",
+        [RecurrenceEditorLast] = "Last",
+        [RecurrenceEditorWeekday] = "Weekday",
+        [RecurrenceEditorEnds] = "Ends",
+        [RecurrenceEditorNever] = "Never",
+        [RecurrenceEditorAfter] = "After a number of times",
+        [RecurrenceEditorOnDate] = "On a date",
+        [RecurrenceEditorCount] = "Number of times",
+        [RecurrenceEditorUntil] = "End date",
+        [RecurrenceEditorUnreadable] = "The repeat rule can't be read.",
+        [RecurrenceEditorUnsupported] = "This rule has parts the editor can't show. Changing it here removes them.",
         [ButtonCooldownLeft] = "({0})",
         [ButtonCooldown] = "Available again in {0} seconds",
         [ButtonCooldownOne] = "Available again in 1 second",

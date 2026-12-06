@@ -65,3 +65,22 @@ Trailblazor.Testing.TbSchedulerDriver.MoveToResourceAsync(string! text, string! 
 Trailblazor.Testing.TbSchedulerDriver.Resources.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.Testing.TbSchedulerDriver.SelectAsync(System.DateTime start, System.DateTime end, string! resource) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbSchedulerDriver.SelectAllDayAsync(System.DateOnly date, string! resource) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbRecurrenceEditorDriver
+Trailblazor.Testing.TbRecurrenceEditorDriver.EndAfterAsync(int count) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbRecurrenceEditorDriver.EndNeverAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbRecurrenceEditorDriver.EndOnAsync(System.DateOnly date) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbRecurrenceEditorDriver.Fields.get -> Trailblazor.Testing.TrailblazorMarkup!
+Trailblazor.Testing.TbRecurrenceEditorDriver.Rule.get -> string?
+Trailblazor.Testing.TbRecurrenceEditorDriver.SetFrequencyAsync(Trailblazor.RecurrenceFrequency? frequency) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbRecurrenceEditorDriver.SetIntervalAsync(int interval) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbRecurrenceEditorDriver.SetMonthDayAsync(int day) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbRecurrenceEditorDriver.SetWeekdayOfMonthAsync(int week, System.DayOfWeek day) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbRecurrenceEditorDriver.SetWeekdaysAsync(params System.DayOfWeek[]! days) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSchedulerDriver.DragAsync(string! text, System.DateOnly date, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSchedulerDriver.DragAsync(string! text, System.DateTime start, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSchedulerDriver.DragToResourceAsync(string! text, string! resource, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSchedulerDriver.MoveAsync(string! text, System.DateOnly date, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSchedulerDriver.MoveAsync(string! text, System.DateTime start, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSchedulerDriver.MoveToResourceAsync(string! text, string! resource, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSchedulerDriver.ResizeAsync(string! text, System.DateTime end, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TrailblazorMarkup.RecurrenceEditor(string! label) -> Trailblazor.Testing.TbRecurrenceEditorDriver!

@@ -1,0 +1,10 @@
+@using System.Globalization
+
+<TbRecurrenceEditor Label="Opening days" @bind-Value="_rule" Culture="British" FirstDayOfWeek="DayOfWeek.Sunday"
+                    StartDate="new DateOnly(2026, 6, 14)" Labels="_labels" Style="max-inline-size: 32rem" />
+
+@code {
+    private static readonly CultureInfo British = CultureInfo.GetCultureInfo("en-GB");
+    private readonly RecurrenceEditorLabels _labels = new() { Frequency = "Opens", Ends = "Season ends" };
+    private string? _rule = "FREQ=WEEKLY;BYDAY=SA,SU;UNTIL=20260927T235959";
+}

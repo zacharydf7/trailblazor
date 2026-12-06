@@ -1,0 +1,11 @@
+<TbStack Gap="4" Style="max-inline-size: 32rem">
+    <TbRecurrenceEditor Label="Staff meeting" @bind-Value="_meeting" ReadOnly
+                        HelperText="Can't be changed, but its fields can still be focused." />
+    <TbRecurrenceEditor Label="Gear check" @bind-Value="_check" Disabled
+                        HelperText="Can't be focused or changed." />
+</TbStack>
+
+@code {
+    private string? _meeting = "FREQ=WEEKLY;BYDAY=MO";
+    private string? _check = "FREQ=MONTHLY;BYDAY=1SA;COUNT=6";
+}

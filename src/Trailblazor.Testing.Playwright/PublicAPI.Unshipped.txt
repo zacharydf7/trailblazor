@@ -63,3 +63,24 @@ Trailblazor.Testing.Playwright.TbSchedulerLocator.MoveToResourceAsync(string! te
 Trailblazor.Testing.Playwright.TbSchedulerLocator.ResourcesAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
 Trailblazor.Testing.Playwright.TbSchedulerLocator.SelectAsync(System.DateTime start, System.DateTime end, string! resource) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbSchedulerLocator.SelectAllDayAsync(System.DateOnly date, string! resource) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbRecurrenceEditorLocator
+Trailblazor.Testing.Playwright.TbRecurrenceEditorLocator.EndAfterAsync(int count) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbRecurrenceEditorLocator.EndNeverAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbRecurrenceEditorLocator.EndOnAsync(System.DateOnly date) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbRecurrenceEditorLocator.Fields.get -> Trailblazor.Testing.Playwright.TrailblazorPage!
+Trailblazor.Testing.Playwright.TbRecurrenceEditorLocator.RuleAsync() -> System.Threading.Tasks.Task<string?>!
+Trailblazor.Testing.Playwright.TbRecurrenceEditorLocator.SetFrequencyAsync(Trailblazor.RecurrenceFrequency? frequency) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbRecurrenceEditorLocator.SetIntervalAsync(int interval) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbRecurrenceEditorLocator.SetMonthDayAsync(int day) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbRecurrenceEditorLocator.SetWeekdayOfMonthAsync(int week, System.DayOfWeek day) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbRecurrenceEditorLocator.SetWeekdaysAsync(params System.DayOfWeek[]! days) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbRecurrenceEditorLocator.TbRecurrenceEditorLocator(Microsoft.Playwright.ILocator! scope, Microsoft.Playwright.ILocator! root) -> void
+Trailblazor.Testing.Playwright.TbSchedulerLocator.DragAsync(string! text, System.DateOnly date, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.DragAsync(string! text, System.DateTime start, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.DragToResourceAsync(string! text, string! resource, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.MoveAsync(string! text, System.DateOnly date, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.MoveAsync(string! text, System.DateTime start, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.MoveToResourceAsync(string! text, string! resource, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSchedulerLocator.ResizeAsync(string! text, System.DateTime end, Trailblazor.RecurrenceScope scope) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TrailblazorPage.RecurrenceEditor(Microsoft.Playwright.ILocator! root) -> Trailblazor.Testing.Playwright.TbRecurrenceEditorLocator!
+Trailblazor.Testing.Playwright.TrailblazorPage.RecurrenceEditor(string! label) -> Trailblazor.Testing.Playwright.TbRecurrenceEditorLocator!

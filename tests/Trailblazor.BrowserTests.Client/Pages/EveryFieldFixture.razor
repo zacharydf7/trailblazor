@@ -30,6 +30,7 @@
 </TbToggleGroup>
 <TbNumberField TValue="int" Label="Number" />
 <TbDurationField TValue="TimeSpan" Label="Duration" />
+<TbRecurrenceEditor Label="Recurrence" @bind-Value="_rule" />
 <TbSlider TValue="int" Label="Slider" />
 <TbRangeSlider TValue="int" Label="Range" />
 <TbAutocomplete TValue="string" Label="Autocomplete" Items="Towns" />
@@ -78,6 +79,7 @@
     private static readonly IReadOnlyList<Hike> Hikes = [new("Pine")];
 
     private string? _email;
+    private string? _rule = "FREQ=WEEKLY;COUNT=3;BYDAY=MO";
 
     public sealed class Hike(string name)
     {

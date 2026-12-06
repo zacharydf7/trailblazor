@@ -5422,7 +5422,8 @@ public static class ExampleCatalog
                         ExampleControl.Choice(nameof(TbToggleGroup<string>.Tone), Tone.Neutral),
                         ExampleControl.Choice(nameof(TbToggleGroup<string>.Size), Size.Medium),
                         ExampleControl.Switch(nameof(TbToggleGroup<string>.Vertical)),
-                        ExampleControl.Switch(nameof(TbToggleGroup<string>.Disabled))),
+                        ExampleControl.Switch(nameof(TbToggleGroup<string>.Disabled)),
+                        ExampleControl.Switch(nameof(TbToggleGroup<string>.ReadOnly))),
                 },
                 new("one", "Pick one", "`TbToggleGroup` keeps one item pressed, and `Value` holds it.",
                     typeof(ToggleGroupExample)),
@@ -5444,7 +5445,10 @@ public static class ExampleCatalog
                 new("quiet", "Quiet look", "`Variant.Text` suits a toolbar of formatting toggles: the items draw no "
                     + "edge, and a pressed one takes the quiet pressed look, a tint with a bar in its text color along "
                     + "the bottom.", typeof(ToggleGroupQuietExample)),
-                new("disabled", "Disabled", "`Disabled` turns the whole group off.", typeof(ToggleGroupDisabledExample)),
+                new("disabled", "Disabled and read-only", "`Disabled` turns the whole group off and dims it. `ReadOnly` "
+                    + "keeps its items as they are: they can still be focused and read but not pressed, and are marked "
+                    + "`aria-disabled`. Unlike disabled items, they aren't dimmed, and the pressed one keeps its fill.",
+                    typeof(ToggleGroupDisabledExample)),
             ],
             Api = [typeof(TbToggleGroup<>), typeof(TbMultiToggleGroup<>), typeof(TbToggleItem<>)],
             Anatomy = """
@@ -5464,7 +5468,7 @@ public static class ExampleCatalog
                 new(["Left", "Right"], "Moves between the items, skipping disabled ones.") { When = "In a row" },
                 new(["Up", "Down"], "Moves between the items, skipping disabled ones.") { When = "When `Vertical`" },
                 new(["Home", "End"], "Goes to the first or last item that isn't disabled."),
-                new(["Enter", "Space"], "Presses the focused item."),
+                new(["Enter", "Space"], "Presses the focused item.") { When = "Unless the group is `ReadOnly`" },
             ],
             Labeling =
             [
@@ -5476,6 +5480,8 @@ public static class ExampleCatalog
             Announcements =
             [
                 "Each item is a toggle button, whose state is announced through `aria-pressed`.",
+                "In a `ReadOnly` group each item is also announced as unavailable, through `aria-disabled`, since a "
+                    + "button has no read-only state.",
             ],
             Accessibility =
             [
@@ -5530,6 +5536,9 @@ public static class ExampleCatalog
                     + "by name.",
                 "`UnchooseAsync` releases items in a multiple or `Clearable` group, and `Pressed` (`PressedAsync()` in "
                     + "Playwright) reads the pressed ones.",
+                "`ChooseAsync` and `UnchooseAsync` throw for a disabled item or any item of a `ReadOnly` group, since "
+                    + "a user couldn't press it either. The message says whether the item is disabled or the group is "
+                    + "read-only.",
             ],
             Telemetry =
             [
@@ -9644,7 +9653,7 @@ public static class ExampleCatalog
                     + "a vertical list of past events, not the scheduler's timeline view.",
                 "To pick one date and time in a form, use a [date-time picker](components/date-time-picker).",
             ],
-            Related = ["calendar", "date-time-picker", "timeline", "dialog"],
+            Related = ["calendar", "date-time-picker", "timeline", "dialog", "recurrence-editor"],
             Pattern = new("grid", "https://www.w3.org/WAI/ARIA/apg/patterns/grid/"),
             RightToLeftKeys = "Left moves to the next day, slot or column and Right to the previous one.",
             Sections =
@@ -9718,8 +9727,12 @@ public static class ExampleCatalog
                     + "last day of the weeks shown, the shaded days included. In the agenda view, it covers the "
                     + "seven days listed.\n\nWith `Resources`, its `ResourceKeys` name the resources to load events "
                     + "for: all of them, or in the timeline only those drawn.\n\n"
-                    + "To show recurring events, expand each series here with `Recurrence`, as the "
-                    + "[recurring events guide](guides/recurring-events) shows.", typeof(SchedulerProviderExample)),
+                    + "To show recurring events, return each series and let `ItemRecurrence` expand it, as in "
+                    + "[Recurring events](components/scheduler#recurring). Or expand each series here with "
+                    + "`Recurrence`, as the [recurring events guide](guides/recurring-events) shows, and mark the "
+                    + "occurrences with `ItemRecurring`, as this example does with the walks. Either way, each "
+                    + "occurrence is named with \"repeats\" and shows a repeat mark, and moving one asks which events "
+                    + "change.", typeof(SchedulerProviderExample)),
                 new("adding", "Adding and changing events", "The scheduler doesn't add or delete events, so an app "
                     + "opens its own form: here selecting a time asks who books the shelter, and opening a booking "
                     + "offers to cancel it. The new booking takes the `SchedulerSlot`'s `Start`, `End` and `AllDay`; "
@@ -9737,6 +9750,24 @@ public static class ExampleCatalog
                     + "view, only move.\n"
                     + "- In the agenda view and a \"+N more\" list, an event moves only through \"Change time…\".",
                     typeof(SchedulerMoveExample)),
+                new("recurring", "Recurring events", "`ItemRecurrence` gives the `RecurrenceSeries` an event repeats "
+                    + "by: its rule, first start, length and zone, with its removed and moved occurrences. In place of "
+                    + "the event, the scheduler shows each of its occurrences in the period, which `ItemOccurrence` "
+                    + "makes from the series' event and the occurrence's times, so `Items`, or the events a "
+                    + "`DataProvider` loads, hold each series once. Each occurrence is named with \"repeats\" and "
+                    + "shows a repeat mark.\n\n"
+                    + "- Have `ItemOccurrence` return an event with no series, as `Series = null` does here, so an "
+                    + "occurrence saved as an event of its own doesn't bring the series back.\n"
+                    + "- Moving or resizing an occurrence, by a drag, the keys or \"Change time…\", first asks which "
+                    + "events change: \"This event\", \"This and following events\" or \"All events\", as calendar "
+                    + "apps do. Cancel puts the event back.\n"
+                    + "- `CanMove` and `OnMove` then get the choice in `SchedulerMove.Scope`, with the series' event "
+                    + "in `Series` and the occurrence's `OriginalStart`.\n"
+                    + "- `RecurrenceSeries` makes each change in one line: `Exclude` takes the occurrence out of the "
+                    + "series so it can be saved on its own; `SplitAt` ends the series before it and starts a new "
+                    + "one; and `MoveAll` moves the whole series, as `OnMove` does here.\n"
+                    + "- A `DataProvider` that expands its own series marks its occurrences with `ItemRecurring` "
+                    + "instead, as the walks in Loading events are.", typeof(SchedulerRecurringExample)),
                 new("timeline", "Timeline", "The timeline view shows a row for each of the `Resources`, such as the "
                     + "park's vehicles, with time running across: the `TimelineDays` days from `Date`, 7 unless set, "
                     + "here 3, in slots of `SlotDuration`, here an hour. Each `SchedulerResource` has a `Key` and a "
@@ -9778,7 +9809,8 @@ public static class ExampleCatalog
                     typeof(SchedulerCultureExample)),
             ],
             Api = [typeof(TbScheduler<>), typeof(SchedulerView), typeof(SchedulerSlot), typeof(SchedulerRequest),
-                typeof(SchedulerMove<>), typeof(MoveCheck), typeof(SchedulerResource), typeof(SchedulerLabels)],
+                typeof(SchedulerMove<>), typeof(MoveCheck), typeof(SchedulerResource), typeof(SchedulerLabels),
+                typeof(RecurrenceScope), typeof(RecurrenceSeries), typeof(RecurrenceSeriesSplit)],
             Anatomy = """
                 <TbScheduler AriaLabel="…" Items="…" ItemStart="…" ItemEnd="…" ItemText="…" @bind-View="…">
                     <ItemTemplate>…</ItemTemplate>
@@ -9856,8 +9888,14 @@ public static class ExampleCatalog
                 new(["Left", "Right"], "Moves the event a resource column, from a day's last resource on to the next "
                     + "day's first, or back, within the days shown.")
                     { When = "On a picked-up event with resource columns" },
-                new(["Enter", "Space"], "Drops the event where it shows, asking `CanMove` and raising `OnMove`.")
-                    { When = "On a picked-up event" },
+                new(["Enter", "Space"], "Drops the event where it shows, asking `CanMove` and raising `OnMove`; for "
+                    + "a recurring event, first asks which events change.") { When = "On a picked-up event" },
+                new(["Up", "Down"], "Moves between \"This event\", \"This and following events\" and \"All "
+                    + "events\".") { When = "In the dialog that asks which events change" },
+                new(["Tab"], "Moves from the choices to Cancel and OK.")
+                    { When = "In the dialog that asks which events change" },
+                new(["Escape"], "Cancels, which puts the event back.")
+                    { When = "In the dialog that asks which events change" },
                 new(["Escape", "Tab"], "Puts the event back where it was.") { When = "On a picked-up event" },
                 new(["Escape"], "Goes back to the event's slot or day.") { When = "On an event" },
                 new(["Enter", "Space"], "Opens the popover that lists the day's events, and moves focus into it.")
@@ -9913,9 +9951,14 @@ public static class ExampleCatalog
                     + "opens its menu.\" Its menu is named \"Event actions\", and the \"Change time…\" dialog is "
                     + "titled with the event's text, such as \"Change the time of Youth team\", with labeled start "
                     + "and end fields, or first and last day fields for an all-day event.",
+                "A recurring event's name ends with \"repeats\", such as \"Morning yoga, 7:00 AM to 8:00 AM, "
+                    + "repeats\", and its repeat mark is hidden from screen readers, since the name says it.",
+                "The question of which events a move changes is a dialog titled with the event's text, such as "
+                    + "\"Change Morning yoga\", holding a radio group named \"Events to change\", with \"This event\" "
+                    + "chosen and focused, and Cancel and OK buttons.",
                 "`Labels` rewords each of these, from `Today` to `Zone`, the name of a zone that has no "
-                    + "abbreviation, such as \"UTC−6\", with `{0}` for its offset, and the moving words from "
-                    + "`PickedUp` to `ResizeAlongKeys`.",
+                    + "abbreviation, such as \"UTC−6\", with `{0}` for its offset, the moving words from "
+                    + "`PickedUp` to `ResizeAlongKeys`, and the recurring words from `Repeats` to `ScopeCancel`.",
             ],
             Announcements =
             [
@@ -9933,6 +9976,9 @@ public static class ExampleCatalog
                     + "before the times, such as \"Trail crew, Truck 3, Monday, June 15, 2026, 7:00 AM to 4:00 PM\".",
                 "A move reads out \"Youth team moved to\" and its new times. Escape, Tab or a refused drop without "
                     + "a reason reads out \"Youth team put back.\"; a refused drop with a reason reads the reason.",
+                "The question of which events change is read out as a dialog opens, with its title and the chosen "
+                    + "\"This event\". Canceling it after a drag or a key drop reads out \"Morning yoga put back.\", "
+                    + "and focus goes back to the event.",
             ],
             Accessibility =
             [
@@ -9952,6 +9998,9 @@ public static class ExampleCatalog
                     + "long press, takes the new times in a dialog (WCAG 2.5.7), and Space picks it up to move it "
                     + "with the arrow keys. Unlike a sortable list, whose items move by place, an event moves by time, "
                     + "so the arrow keys move it slot by slot and day by day, and each step is read out.",
+                "A recurring event says so in its name as well as its repeat mark, so the mark isn't the only sign. "
+                    + "The question of which events change is a modal dialog: focus moves to its chosen answer, "
+                    + "stays inside it, and goes back to the event when it closes.",
                 "A picked-up event has a dashed outline, a moving one a shadow and the time it would start at, and "
                     + "a refused place a dashed red border with the reason beside it, so none of them is shown by "
                     + "color alone.",
@@ -9982,6 +10031,8 @@ public static class ExampleCatalog
                     + "what the app's data says.",
                 "Word `CanMove` reasons so they make sense alone, such as \"The wall is open from 9:00 AM to 9:00 "
                     + "PM.\", since they're read out and shown beside the event.",
+                "For a recurring event, make the change `SchedulerMove.Scope` asks for in `OnMove`, with "
+                    + "`RecurrenceSeries`' `Exclude`, `SplitAt` or `MoveAll`, and save the series it returns.",
             ],
             Notes =
             [
@@ -10028,6 +10079,12 @@ public static class ExampleCatalog
                 new("The scheduler sizes itself to the width its container gives it, since it measures that width "
                     + "to decide when to offer the agenda. In a container that shrinks to fit its content, such as an "
                     + "inline block or a flex item without a width, give the scheduler a width.") { Pitfall = true },
+                new("`ItemRecurrence` without `ItemOccurrence` throws an `ArgumentException`. The scheduler expands "
+                    + "each series over the days shown and a day either side, and reuses the occurrence events it "
+                    + "made on each render until `Items` or the series changes, a move is saved or `RefreshAsync` "
+                    + "runs, so an occurrence keeps its key and focus.") { Pitfall = true },
+                new("The question of which events change comes before `CanMove`, so a refused place is checked "
+                    + "with the choice made. While an event moves, before the drop, `CanMove` gets a null `Scope`."),
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
@@ -10082,7 +10139,10 @@ public static class ExampleCatalog
                     + "can move. One that can move in the grid has `data-movable` and `data-key`, and "
                     + "`data-resizable` when its end can be dragged; while it moves it has `data-picked` (picked up "
                     + "from the keyboard), `data-moving`, `data-resizing` while its end is dragged, `data-drop-time` "
-                    + "and, on a refused place, `data-drop-refused`."),
+                    + "and, on a refused place, `data-drop-refused`. A recurring event has `data-recurring`."),
+                new("repeat", "The repeat mark in a recurring event's corner."),
+                new("scope", "In the dialog that asks which events a move changes, the radio group of choices."),
+                new("scope-confirm", "That dialog's OK button."),
                 new("resize", "The strip along the bottom of a timed event's last piece that drags its end."),
                 new("drop-reason", "The popover beside a moving event that shows why `CanMove` refuses the place."),
                 new("change-time", "The \"Change time…\" item in an event's menu."),
@@ -10157,6 +10217,11 @@ public static class ExampleCatalog
                     + "resource.",
                 "With resource columns, `MoveAsync` to another day presses Left or Right Arrow once per resource "
                     + "for each day, since each press moves one column.",
+                "For a recurring event, pass a `RecurrenceScope` last to any moving helper, as in "
+                    + "`MoveAsync(\"Morning yoga\", date, RecurrenceScope.ThisAndFollowing)`: the helper answers the "
+                    + "question with that scope, then waits for `OnMove`. In bUnit, render a `TbRoot` for the question.",
+                "Without a scope, the moving helpers throw for an event that repeats, and with one for an event "
+                    + "that doesn't, so a test never misses the question.",
                 "Register a `FakeTimeProvider` in bUnit to fix today and the line for now.",
                 "In Playwright, today and the line for now follow the app's `TimeProvider`, the server's clock on "
                     + "Blazor Server, so `page.Clock` doesn't move them: set `Date`, or register a fixed "
@@ -15281,6 +15346,172 @@ public static class ExampleCatalog
                     + "`DurationField(row.GetByLabel(\"Hours\"))`.",
                 "On a static page, Playwright's `EnterAsync` fills the box, which posts with its form, and bUnit's "
                     + "throws, since nothing would read the text.",
+            ],
+        },
+        new("recurrence-editor", "Recurrence editor", ExampleCategory.Inputs,
+            "Builds the rule a recurring event repeats by, such as every Tuesday and Thursday until June, and binds "
+                + "it as an RRULE string.")
+        {
+            WhenToUse =
+            [
+                "Use it in an event's form to say how the event repeats: daily, on chosen weekdays, monthly on a day "
+                    + "or a weekday of the month, or yearly, with an end.",
+            ],
+            WhenNotToUse =
+            [
+                "For a fixed set of choices, such as \"Weekly\" or \"Monthly\" alone, use a "
+                    + "[select](components/select).",
+                "To list or expand the occurrences of a rule, use `Recurrence`, as the "
+                    + "[recurring events guide](guides/recurring-events) shows.",
+            ],
+            Related = ["scheduler", "date-picker", "toggle-group", "form"],
+            NoPattern = "No one pattern covers the whole editor. It's a group of fields, each following its own "
+                + "pattern: a select, a number field, toggle buttons and radio groups.",
+            Sections =
+            [
+                new("basic", "Recurrence editor", "`@bind-Value` holds the rule as an RRULE string, such as "
+                    + "`FREQ=WEEKLY;BYDAY=TU,TH`, which `Recurrence.Parse` reads, or null for an event that doesn't "
+                    + "repeat. The editor offers what calendar apps' custom repeat forms do:\n\n"
+                    + "- how often, from \"Doesn't repeat\" to \"Yearly\", and the interval: every so many days, "
+                    + "weeks, months or years;\n"
+                    + "- for a weekly rule, the weekdays, each a toggle button;\n"
+                    + "- for a monthly rule, a day of the month, or a weekday of the month such as the third "
+                    + "Thursday or the last Friday;\n"
+                    + "- an end: never, after a number of times, or on a date.\n\n"
+                    + "`StartDate` is the series' first day, which a new rule starts from: its weekday for a weekly "
+                    + "rule, its day of the month for a monthly one, and an end three months later. `TimeZone` is the "
+                    + "series' zone, so an end date is written as the last moment of that day there, in UTC, as RFC "
+                    + "5545 asks. The text under this one reads the next walks back with `Recurrence`.",
+                    typeof(RecurrenceEditorExample)),
+                new("in-a-form", "In a form", "In a [form](components/form) or an `EditForm`, the editor's value is "
+                    + "validated with the form's other fields, and its own fields stay out of the form. `Required` "
+                    + "asks for a rule, with `RequiredMessage` in place of the default. `HelperText` describes the "
+                    + "group.", typeof(RecurrenceEditorFormExample)),
+                new("unreadable", "A rule it can't read", "A bound rule the editor can't read, such as "
+                    + "`FREQ=HOURLY`, shows \"The repeat rule can't be read.\" and keeps the form from submitting. "
+                    + "This form checks it on load, as a submit would.", typeof(RecurrenceEditorUnreadableExample)),
+                new("culture", "Culture and labels", "`Culture` names the weekdays and writes the end date, here in "
+                    + "British English, and `FirstDayOfWeek` starts the weekday buttons on another day, here Sunday. "
+                    + "The editor's words come from the app's strings, in the app's language, and `Labels` rewords "
+                    + "them: here the frequency is \"Opens\" and the end \"Season ends\".",
+                    typeof(RecurrenceEditorCultureExample)),
+                new("read-only-and-disabled", "Read-only and disabled", "`ReadOnly` keeps the rule from changing "
+                    + "while its fields can still be read and focused, the weekday buttons marked `aria-disabled`. "
+                    + "`Disabled` turns the whole group off.",
+                    typeof(RecurrenceEditorStatesExample)),
+            ],
+            Api = [typeof(TbRecurrenceEditor), typeof(RecurrenceEditorLabels), typeof(FieldClasses)],
+            Keyboard =
+            [
+                new(["Tab", "Shift+Tab"], "Moves between the editor's fields: how often, the interval, the "
+                    + "weekdays or the monthly choice, and the end."),
+                new(["Left", "Right"], "Moves between the weekday buttons, as in a "
+                    + "[toggle group](components/toggle-group).") { When = "On a weekday" },
+                new(["Home", "End"], "Moves to the first or the last weekday.") { When = "On a weekday" },
+                new(["Enter", "Space"], "Presses or releases the weekday.") { When = "On a weekday" },
+                new(["Arrow keys"], "Moves to the next or previous choice and chooses it.")
+                    { When = "In the monthly or end choices" },
+                new(["Down", "Enter"], "Opens the list, then chooses the highlighted option, as in a "
+                    + "[select](components/select).") { When = "On \"Repeats\", \"Day\", \"Week\" or \"Weekday\"" },
+                new(["Up", "Down"], "Steps the number, as in a [number field](components/number-field).")
+                    { When = "In the interval or the number of times" },
+            ],
+            Labeling =
+            [
+                "The editor is a `fieldset` named by its `Label` in its `legend`, and described by its `HelperText` "
+                    + "and messages. `Required` adds \"required\" to its description, since a group has no "
+                    + "required state.",
+                "Each field inside has a visible label: \"Repeats\", \"Every\", \"Repeat on\", \"Day\", \"Week\", "
+                    + "\"Weekday\", \"Ends\", \"Number of times\" and \"End date\". The interval's unit, such as "
+                    + "\"weeks\", follows its box.",
+                "The weekday buttons are a group named \"Repeat on\", each showing the weekday's short name and "
+                    + "named by its full name, such as \"Tuesday\", with `aria-pressed` for whether it's chosen.",
+            ],
+            Announcements =
+            [
+                "Each field announces its own changes, as its own component does: a pressed weekday as pressed, a "
+                    + "chosen radio as checked. A validation message is read out once, as on a "
+                    + "[text field](components/text-field).",
+            ],
+            Accessibility =
+            [
+                "The end is a radio group, so \"Never\", \"After a number of times\" and \"On a date\" are one tab "
+                    + "stop and the arrow keys choose among them; the field for the count or the date follows the "
+                    + "choice.",
+                "A pressed weekday takes the toggle group's solid neutral fill, which stands out from the page and "
+                    + "from a hovered weekday by at least 3:1 in every palette, light and dark, and `aria-pressed` "
+                    + "says the same to screen readers.",
+                "A rule with parts the editor can't show, such as `BYMONTH`, keeps them and says so in a note under "
+                    + "the fields, rather than dropping them silently; any change in the editor drops them.",
+            ],
+            AppDuties =
+            [
+                "Set `StartDate` to the event's first day, and `TimeZone` to its zone, so a new rule starts on the "
+                    + "event's weekday and an end date ends that day where the event happens.",
+                "Give the words your users' language, through [Trailblazor's translations](guides/localization) or "
+                    + "`Labels`.",
+            ],
+            Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
+            BeforeInteractive =
+            [
+                "The fields render with the rule they hold, and choosing in them starts working once the page is "
+                    + "interactive. It posts nothing in a static form, so keep the rule in the app's own state.",
+            ],
+            Notes =
+            [
+                new("A weekly rule with no weekdays pressed repeats on the start's weekday, as RFC 5545 reads it, so "
+                    + "the editor writes no `BYDAY` then."),
+                new("The editor writes each rule in one form, as `Recurrence.ToString` does: weekdays from Monday, "
+                    + "and an end date at 23:59:59. A rule bound in another order reads the same and is written in "
+                    + "that form at the first change."),
+                new("A rule with parts the editor can't show, such as `BYMONTH` or `BYSETPOS`, keeps them until "
+                    + "the user changes something, which writes the rule without them; a note says so.")
+                    { Pitfall = true },
+                new("Without `TimeZone`, an end date is written as a floating time, `UNTIL=20270630T235959`, which "
+                    + "`Recurrence` reads as a wall time in the series' zone. RFC 5545 asks for UTC with a zone, so "
+                    + "set it for events stored with one."),
+            ],
+            Ready = new("fieldset.tb-recurrence-editor", "the editor"),
+            Target = new("group", "Walk schedule"),
+            Telemetry =
+            [
+                "Each change to the rule counts one `change`, whichever field made it.",
+            ],
+            Blocks = ["tb-recurrence-editor"],
+            DataParts =
+            [
+                new("label", "The `legend` with the editor's label."),
+                new("frequency", "The select of how often the event repeats."),
+                new("interval", "The number field for the interval, how many days, weeks, months or years apart the "
+                    + "occurrences are, with the unit in its `end`."),
+                new("weekdays", "A weekly rule's group of weekday buttons, each with `data-day` for its RRULE code, "
+                    + "such as `TU`."),
+                new("monthly", "A monthly rule's radio group of a day or a weekday of the month."),
+                new("month-day", "The select of the day of the month, or the last day."),
+                new("week", "The select of which weekday of the month: first to fourth, or last."),
+                new("weekday", "The select of the weekday that goes with `week`."),
+                new("ends", "The radio group of how the series ends."),
+                new("count", "The number field of how many times the series happens."),
+                new("until", "The date picker of the series' last day."),
+                new("unsupported", "The note that the bound rule has parts the editor can't show."),
+                new("helper", "The `HelperText`, under the fields."),
+                new("error", "The validation messages, shown while the rule is invalid."),
+                new("message", "One validation message, inside the error part."),
+            ],
+            Scenario = new("basic", "it makes the walks weekly on Monday and Friday for ten walks, checking the rule "
+                + "and the next walks the text under the editor shows."),
+            TestingTips =
+            [
+                "`page.Tb().RecurrenceEditor(\"Walk schedule\")` in Playwright, or `cut.Tb().RecurrenceEditor(...)` in "
+                    + "bUnit, finds the editor by its label.",
+                "`SetFrequencyAsync`, `SetIntervalAsync`, `SetWeekdaysAsync`, `SetMonthDayAsync` and "
+                    + "`SetWeekdayOfMonthAsync` fill in the rule, and `EndNeverAsync`, `EndAfterAsync(count)` and "
+                    + "`EndOnAsync(date)` choose its end, each waiting until the app has the new rule.",
+                "The helpers find the fields by their place, not their labels, so they work in any language.",
+                "`Rule` (`RuleAsync()` in Playwright) reads the RRULE the editor holds, from its `data-rule`, and "
+                    + "`Fields` finds the fields inside by their labels, for what the methods don't cover.",
+                "Compare the rule with the one you expect as a string, since the editor writes each rule in one "
+                    + "form, or parse both with `Recurrence.Parse` and compare their parts.",
             ],
         },
         new("date-time-picker", "Date-time picker", ExampleCategory.Inputs,

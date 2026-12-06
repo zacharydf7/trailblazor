@@ -1,0 +1,120 @@
+@namespace Trailblazor
+@using Microsoft.AspNetCore.Components.Forms
+@inherits TbFieldBase<string>
+
+@* ARIA gives a group no required state, so a description says "required" to screen readers instead. *@
+<fieldset aria-labelledby="@(HasInfo ? LabelId : null)" @attributes="GroupRootAttributes" id="@GroupId"
+          disabled="@Disabled" style="@Style" data-commits="@Commits"
+          data-static="@(AssignedRenderMode is null && !RendererInfo.IsInteractive ? "" : null)"
+          data-ready="@(RendererInfo.IsInteractive ? "" : null)" data-rule="@Value"
+          data-first-day="@((int)Names.FirstDayOfWeek)"
+          aria-invalid="@(ShowsInvalid ? "true" : null)" aria-describedby="@DescribedWithRequired(DescribedBy)"
+          class="@ClassNames.Join("tb-recurrence-editor", ShowsInvalid ? "tb-recurrence-editor--invalid" : null,
+                     Disabled ? "tb-recurrence-editor--disabled" : null, Class)">
+    @if (ShownLabel is not null)
+    {
+        @* The info button sits in the legend to share its line; the fieldset is named by the span alone. *@
+        <legend data-part="label"
+                class="@ClassNames.Join("tb-recurrence-editor__label", LabelHiddenClass, Classes?.Label)">
+            <span id="@(HasInfo ? LabelId : null)">@ShownLabel</span>@RequiredMarker @InfoButton
+        </legend>
+    }
+    @RequiredDescription
+    @* Hide the page's form from the inner fields, so the form tracks only the editor's value. *@
+    <CascadingValue TValue="EditContext" Value="null">
+        <CascadingValue TValue="TbForm" Value="null">
+            <div class="tb-recurrence-editor__row">
+                <TbSelect @ref="_frequencyField" TValue="int" data-part="frequency" Label="@Word(Labels.Frequency,
+                          TbStrings.RecurrenceEditorFrequency)" Items="Frequencies" ItemText="FrequencyText"
+                          Value="_frequency" ValueChanged="SetFrequencyAsync" Disabled="Disabled" ReadOnly="ReadOnly" />
+                @if (_frequency >= 0)
+                {
+                    <TbNumberField TValue="int" data-part="interval" class="tb-recurrence-editor__interval"
+                                   Label="@Word(Labels.Interval, TbStrings.RecurrenceEditorInterval)" Min="1"
+                                   Max="MaxInterval" Value="_interval" ValueChanged="SetIntervalAsync"
+                                   Disabled="Disabled" ReadOnly="ReadOnly">
+                        <End>@UnitText</End>
+                    </TbNumberField>
+                }
+            </div>
+            @if (_frequency == (int)RecurrenceFrequency.Weekly)
+            {
+                <TbMultiToggleGroup TItem="DayOfWeek" data-part="weekdays" Label="@OnLabel" Value="_weekdays"
+                                    ValueChanged="SetWeekdaysAsync" Disabled="Disabled" ReadOnly="ReadOnly">
+                    @foreach (var day in WeekDays)
+                    {
+                        @* Named by the full name rather than aria-label, which would have to hold the short one. *@
+                        <TbToggleItem TValue="DayOfWeek" Value="day" data-day="@DayCode(day)">
+                            <span aria-hidden="true">@Names.GetAbbreviatedDayName(day)</span>
+                            <span class="tb-visually-hidden">@Names.GetDayName(day)</span>
+                        </TbToggleItem>
+                    }
+                </TbMultiToggleGroup>
+            }
+            else if (_frequency == (int)RecurrenceFrequency.Monthly)
+            {
+                <TbRadioGroup TValue="MonthlyBy" data-part="monthly" Label="@OnLabel" Row Value="_monthlyBy"
+                              ValueChanged="SetMonthlyByAsync" Disabled="Disabled" ReadOnly="ReadOnly">
+                    <TbRadio TValue="MonthlyBy" Value="MonthlyBy.DayOfMonth"
+                             Text="@Word(Labels.DayOfMonth, TbStrings.RecurrenceEditorDayOfMonth)" />
+                    <TbRadio TValue="MonthlyBy" Value="MonthlyBy.WeekdayOfMonth"
+                             Text="@Word(Labels.WeekdayOfMonth, TbStrings.RecurrenceEditorWeekdayOfMonth)" />
+                </TbRadioGroup>
+                <div class="tb-recurrence-editor__row">
+                    @if (_monthlyBy == MonthlyBy.DayOfMonth)
+                    {
+                        <TbSelect TValue="int" data-part="month-day"
+                                  Label="@Word(Labels.Day, TbStrings.RecurrenceEditorDay)" Items="MonthDays"
+                                  ItemText="MonthDayText" Value="_monthDay" ValueChanged="SetMonthDayAsync"
+                                  Disabled="Disabled" ReadOnly="ReadOnly" />
+                    }
+                    else
+                    {
+                        <TbSelect TValue="int" data-part="week"
+                                  Label="@Word(Labels.Week, TbStrings.RecurrenceEditorWeek)" Items="Weeks"
+                                  ItemText="WeekText" Value="_week" ValueChanged="SetWeekAsync"
+                                  Disabled="Disabled" ReadOnly="ReadOnly" />
+                        <TbSelect TValue="DayOfWeek" data-part="weekday"
+                                  Label="@Word(Labels.Weekday, TbStrings.RecurrenceEditorWeekday)" Items="WeekDays"
+                                  ItemText="Names.GetDayName" Value="_weekday" ValueChanged="SetWeekdayAsync"
+                                  Disabled="Disabled" ReadOnly="ReadOnly" />
+                    }
+                </div>
+            }
+            @if (_frequency >= 0)
+            {
+                <TbRadioGroup TValue="RecurrenceEnd" data-part="ends"
+                              Label="@Word(Labels.Ends, TbStrings.RecurrenceEditorEnds)" Value="_end"
+                              ValueChanged="SetEndAsync" Disabled="Disabled" ReadOnly="ReadOnly">
+                    <TbRadio TValue="RecurrenceEnd" Value="RecurrenceEnd.Never"
+                             Text="@Word(Labels.Never, TbStrings.RecurrenceEditorNever)" />
+                    <TbRadio TValue="RecurrenceEnd" Value="RecurrenceEnd.Count"
+                             Text="@Word(Labels.After, TbStrings.RecurrenceEditorAfter)" />
+                    <TbRadio TValue="RecurrenceEnd" Value="RecurrenceEnd.Until"
+                             Text="@Word(Labels.OnDate, TbStrings.RecurrenceEditorOnDate)" />
+                </TbRadioGroup>
+                @if (_end == RecurrenceEnd.Count)
+                {
+                    <TbNumberField TValue="int" data-part="count" class="tb-recurrence-editor__count"
+                                   Label="@Word(Labels.Count, TbStrings.RecurrenceEditorCount)" Min="1"
+                                   Max="Recurrence.MaxOccurrences" Value="_count" ValueChanged="SetCountAsync"
+                                   Disabled="Disabled" ReadOnly="ReadOnly" />
+                }
+                else if (_end == RecurrenceEnd.Until)
+                {
+                    <TbDatePicker TDate="DateOnly" data-part="until" class="tb-recurrence-editor__until"
+                                  Label="@Word(Labels.Until, TbStrings.RecurrenceEditorUntil)" Value="_until"
+                                  ValueChanged="SetUntilAsync" Min="StartDate" Culture="Culture"
+                                  FirstDayOfWeek="FirstDayOfWeek" Disabled="Disabled" ReadOnly="ReadOnly" />
+                }
+            }
+        </CascadingValue>
+    </CascadingValue>
+    @if (_unsupported)
+    {
+        <p data-part="unsupported" class="tb-recurrence-editor__note">
+            @Word(Labels.Unsupported, TbStrings.RecurrenceEditorUnsupported)
+        </p>
+    }
+    @Messages(Classes?.Helper, Classes?.Status, Classes?.Error)
+</fieldset>

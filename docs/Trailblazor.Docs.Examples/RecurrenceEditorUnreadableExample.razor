@@ -1,0 +1,18 @@
+<TbForm @ref="_form" aria-label="Imported class" Style="max-inline-size: 32rem">
+    <TbRecurrenceEditor Label="Imported schedule" @bind-Value="_rule" StartDate="new DateOnly(2026, 9, 7)" />
+</TbForm>
+
+@code {
+    private TbForm _form = default!;
+    // An hourly rule from another calendar, which the editor has no fields for.
+    private string? _rule = "FREQ=HOURLY;INTERVAL=4";
+
+    // Only so this demo shows its message on load; a real form waits for a submit.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await _form.ValidateAsync();
+        }
+    }
+}

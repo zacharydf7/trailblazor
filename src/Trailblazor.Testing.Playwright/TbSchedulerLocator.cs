@@ -202,7 +202,15 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
     /// with Space, moves it with the arrow keys and drops it with Enter, as a keyboard user would, then waits for the
     /// app's answer. The day must be shown with the event. The month and agenda views throw, as do an all-day event,
     /// which moves by days, and an event that can't move.</summary>
-    public async Task MoveAsync(string text, DateTime start)
+    public Task MoveAsync(string text, DateTime start) => MoveAsync(text, start, (RecurrenceScope?)null);
+
+    /// <summary>Moves the event as <see cref="MoveAsync(string, DateTime)"/> does, for an occurrence of a recurring
+    /// series, then answers the scheduler's question of which events change with <paramref name="scope"/>, choosing it
+    /// and pressing OK as a user would. <c>CanMove</c> and <c>OnMove</c> get the answer in <c>Scope</c>.</summary>
+    public Task MoveAsync(string text, DateTime start, RecurrenceScope scope) =>
+        MoveAsync(text, start, (RecurrenceScope?)scope);
+
+    private async Task MoveAsync(string text, DateTime start, RecurrenceScope? scope)
     {
         await ReadyAsync();
         await ThrowUnlessTimesAsync(SchedulerMarks.DaysInMonth);
@@ -213,14 +221,22 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
         }
 
         var slot = SchedulerMarks.Slot(start, await SlotsAsync());
-        await PressMoveAsync(text, item, DateOnly.FromDateTime(start), slot, 0);
+        await PressMoveAsync(text, item, DateOnly.FromDateTime(start), slot, 0, scope);
     }
 
     /// <summary>Moves the first event shown with this text to <paramref name="date"/>, keeping its time of day: it
     /// focuses the event, picks it up with Space, moves it with the Left and Right Arrow keys (and Up and Down Arrow
     /// by weeks in the month view) and drops it with Enter, as a keyboard user would, then waits for the app's answer.
     /// The day must be shown with the event. The agenda view throws, as does an event that can't move.</summary>
-    public async Task MoveAsync(string text, DateOnly date)
+    public Task MoveAsync(string text, DateOnly date) => MoveAsync(text, date, (RecurrenceScope?)null);
+
+    /// <summary>Moves the event as <see cref="MoveAsync(string, DateOnly)"/> does, for an occurrence of a recurring
+    /// series, then answers the scheduler's question of which events change with <paramref name="scope"/>, choosing it
+    /// and pressing OK as a user would. <c>CanMove</c> and <c>OnMove</c> get the answer in <c>Scope</c>.</summary>
+    public Task MoveAsync(string text, DateOnly date, RecurrenceScope scope) =>
+        MoveAsync(text, date, (RecurrenceScope?)scope);
+
+    private async Task MoveAsync(string text, DateOnly date, RecurrenceScope? scope)
     {
         await ReadyAsync();
         if (await ViewAsync() == SchedulerView.Agenda)
@@ -229,7 +245,7 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
         }
 
         var item = await MovableAsync(text);
-        await PressMoveAsync(text, item, date, await NumberAsync(item, "data-start-slot"), 0);
+        await PressMoveAsync(text, item, date, await NumberAsync(item, "data-start-slot"), 0, scope);
     }
 
     /// <summary>Moves the end of the first event shown with this text to the slot that holds <paramref name="end"/>, a
@@ -237,7 +253,16 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
     /// Space, moves its end with Shift and Up or Down Arrow, or Left or Right Arrow in the timeline, and drops it with
     /// Enter, as a keyboard user would, then waits for the app's answer. The month and agenda views throw, as does an
     /// event that can't be resized.</summary>
-    public async Task ResizeAsync(string text, DateTime end)
+    public Task ResizeAsync(string text, DateTime end) => ResizeAsync(text, end, (RecurrenceScope?)null);
+
+    /// <summary>Moves the event's end as <see cref="ResizeAsync(string, DateTime)"/> does, for an occurrence of a
+    /// recurring series, then answers the scheduler's question of which events change with <paramref name="scope"/>,
+    /// choosing it and pressing OK as a user would. <c>CanMove</c> and <c>OnMove</c> get the answer in
+    /// <c>Scope</c>.</summary>
+    public Task ResizeAsync(string text, DateTime end, RecurrenceScope scope) =>
+        ResizeAsync(text, end, (RecurrenceScope?)scope);
+
+    private async Task ResizeAsync(string text, DateTime end, RecurrenceScope? scope)
     {
         await ReadyAsync();
         await ThrowUnlessTimesAsync(SchedulerMarks.NoResizeInMonth);
@@ -250,13 +275,21 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
         var (date, slot) = (SchedulerMarks.Date(await item.GetAttributeAsync("data-start")),
             await NumberAsync(item, "data-start-slot"));
         var grow = SchedulerMarks.Grow(date, await NumberAsync(item, "data-end-slot"), end, await SlotsAsync());
-        await PressMoveAsync(text, item, date, slot, grow);
+        await PressMoveAsync(text, item, date, slot, grow, scope);
     }
 
     /// <summary>Drags the first event shown with this text with the mouse so it starts in the slot that holds
     /// <paramref name="start"/>, as <see cref="MoveAsync(string, DateTime)"/> moves it, then waits for the app's
     /// answer. Both the event and that slot must be in view.</summary>
-    public async Task DragAsync(string text, DateTime start)
+    public Task DragAsync(string text, DateTime start) => DragAsync(text, start, (RecurrenceScope?)null);
+
+    /// <summary>Drags the event as <see cref="DragAsync(string, DateTime)"/> does, for an occurrence of a recurring
+    /// series, then answers the scheduler's question of which events change with <paramref name="scope"/>, choosing it
+    /// and pressing OK as a user would. <c>CanMove</c> and <c>OnMove</c> get the answer in <c>Scope</c>.</summary>
+    public Task DragAsync(string text, DateTime start, RecurrenceScope scope) =>
+        DragAsync(text, start, (RecurrenceScope?)scope);
+
+    private async Task DragAsync(string text, DateTime start, RecurrenceScope? scope)
     {
         await ReadyAsync();
         await ThrowUnlessTimesAsync(SchedulerMarks.DaysInMonth);
@@ -266,13 +299,22 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
             throw new InvalidOperationException(SchedulerMarks.AllDayByDays);
         }
 
-        await DragToAsync(text, item, DateOnly.FromDateTime(start), SchedulerMarks.Slot(start, await SlotsAsync()));
+        await DragToAsync(text, item, DateOnly.FromDateTime(start), SchedulerMarks.Slot(start, await SlotsAsync()),
+            scope);
     }
 
     /// <summary>Drags the first event shown with this text with the mouse to <paramref name="date"/>, as
     /// <see cref="MoveAsync(string, DateOnly)"/> moves it, then waits for the app's answer. Both the event and that
     /// day must be in view.</summary>
-    public async Task DragAsync(string text, DateOnly date)
+    public Task DragAsync(string text, DateOnly date) => DragAsync(text, date, (RecurrenceScope?)null);
+
+    /// <summary>Drags the event as <see cref="DragAsync(string, DateOnly)"/> does, for an occurrence of a recurring
+    /// series, then answers the scheduler's question of which events change with <paramref name="scope"/>, choosing it
+    /// and pressing OK as a user would. <c>CanMove</c> and <c>OnMove</c> get the answer in <c>Scope</c>.</summary>
+    public Task DragAsync(string text, DateOnly date, RecurrenceScope scope) =>
+        DragAsync(text, date, (RecurrenceScope?)scope);
+
+    private async Task DragAsync(string text, DateOnly date, RecurrenceScope? scope)
     {
         await ReadyAsync();
         if (await ViewAsync() == SchedulerView.Agenda)
@@ -281,7 +323,7 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
         }
 
         var item = await MovableAsync(text);
-        await DragToAsync(text, item, date, await NumberAsync(item, "data-start-slot"));
+        await DragToAsync(text, item, date, await NumberAsync(item, "data-start-slot"), scope);
     }
 
     /// <summary>Moves the first event shown with this text to the resource with this name, keeping its times: it
@@ -289,11 +331,22 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
     /// Arrow between resource columns, and drops it with Enter, as a keyboard user would, then waits for the app's
     /// answer. The resource must be drawn. A view without resources throws, as does an event that can't move or is on
     /// that resource already.</summary>
-    public async Task MoveToResourceAsync(string text, string resource)
+    public Task MoveToResourceAsync(string text, string resource) =>
+        MoveToResourceAsync(text, resource, (RecurrenceScope?)null);
+
+    /// <summary>Moves the event as <see cref="MoveToResourceAsync(string, string)"/> does, for an occurrence of a
+    /// recurring series, then answers the scheduler's question of which events change with <paramref name="scope"/>,
+    /// choosing it and pressing OK as a user would. <c>CanMove</c> and <c>OnMove</c> get the answer in
+    /// <c>Scope</c>.</summary>
+    public Task MoveToResourceAsync(string text, string resource, RecurrenceScope scope) =>
+        MoveToResourceAsync(text, resource, (RecurrenceScope?)scope);
+
+    private async Task MoveToResourceAsync(string text, string resource, RecurrenceScope? scope)
     {
         await ReadyAsync();
         var item = await MovableAsync(text);
         var (from, to) = await ResourceStepsAsync(text, item, resource);
+        await CheckScopeAsync(text, item, scope);
         var keyboard = Grid.Page.Keyboard;
         await item.FocusAsync();
         await keyboard.PressAsync(" ");
@@ -301,25 +354,32 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
         var rtl = await Grid.EvaluateAsync<bool>("grid => getComputedStyle(grid).direction === 'rtl'");
         var key = timeline ? to > from ? "ArrowDown" : "ArrowUp" : (to > from) != rtl ? "ArrowRight" : "ArrowLeft";
         await PressTimesAsync(keyboard, key, Math.Abs(to - from));
-        await Commit.WaitAsync(Element, async () =>
-        {
-            await keyboard.PressAsync("Enter");
-            return true;
-        });
+        await DropAsync(() => keyboard.PressAsync("Enter"), scope);
     }
 
     /// <summary>Drags the first event shown with this text with the mouse to the resource with this name, keeping its
     /// times, as <see cref="MoveToResourceAsync(string, string)"/> moves it, then waits for the app's answer. Both the
     /// event and that resource's row or column must be in view.</summary>
-    public async Task DragToResourceAsync(string text, string resource)
+    public Task DragToResourceAsync(string text, string resource) =>
+        DragToResourceAsync(text, resource, (RecurrenceScope?)null);
+
+    /// <summary>Drags the event as <see cref="DragToResourceAsync(string, string)"/> does, for an occurrence of a
+    /// recurring series, then answers the scheduler's question of which events change with <paramref name="scope"/>,
+    /// choosing it and pressing OK as a user would. <c>CanMove</c> and <c>OnMove</c> get the answer in
+    /// <c>Scope</c>.</summary>
+    public Task DragToResourceAsync(string text, string resource, RecurrenceScope scope) =>
+        DragToResourceAsync(text, resource, (RecurrenceScope?)scope);
+
+    private async Task DragToResourceAsync(string text, string resource, RecurrenceScope? scope)
     {
         await ReadyAsync();
         var item = await MovableAsync(text);
         var (_, to) = await ResourceStepsAsync(text, item, resource);
+        await CheckScopeAsync(text, item, scope);
         var points = await item.EvaluateAsync<double[]?>(DragPoints, new object?[] { null, null, to })
             ?? throw new InvalidOperationException($"\"{text}\" can't be dragged to {resource}: it or the "
                 + "resource's row or column is out of view or covered. Move it with MoveToResourceAsync.");
-        await DragBetweenAsync(points);
+        await DragBetweenAsync(points, scope);
     }
 
     // The places among the resources of the one the event is on and the one with this name, which must differ.
@@ -410,9 +470,11 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
             ? throw new InvalidOperationException(SchedulerMarks.Unchanged(text)) : ((to - from) * perDay, slots);
     }
 
-    private async Task PressMoveAsync(string text, ILocator item, DateOnly date, int slot, int grow)
+    private async Task PressMoveAsync(string text, ILocator item, DateOnly date, int slot, int grow,
+        RecurrenceScope? scope)
     {
         var (days, slots) = await StepsAsync(text, item, date, slot, grow);
+        await CheckScopeAsync(text, item, scope);
         var view = await ViewAsync();
         var month = view == SchedulerView.Month;
         var rtl = await Grid.EvaluateAsync<bool>("grid => getComputedStyle(grid).direction === 'rtl'");
@@ -426,11 +488,7 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
             var along = days * perDay + slots;
             await PressTimesAsync(keyboard, (along > 0) != rtl ? "ArrowRight" : "ArrowLeft", Math.Abs(along));
             await PressTimesAsync(keyboard, (grow > 0) != rtl ? "Shift+ArrowRight" : "Shift+ArrowLeft", Math.Abs(grow));
-            await Commit.WaitAsync(Element, async () =>
-            {
-                await keyboard.PressAsync("Enter");
-                return true;
-            });
+            await DropAsync(() => keyboard.PressAsync("Enter"), scope);
             return;
         }
 
@@ -439,9 +497,45 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
         await PressTimesAsync(keyboard, (across > 0) != rtl ? "ArrowRight" : "ArrowLeft", Math.Abs(across));
         await PressTimesAsync(keyboard, weeks + slots > 0 ? "ArrowDown" : "ArrowUp", Math.Abs(weeks + slots));
         await PressTimesAsync(keyboard, grow > 0 ? "Shift+ArrowDown" : "Shift+ArrowUp", Math.Abs(grow));
+        await DropAsync(() => keyboard.PressAsync("Enter"), scope);
+    }
+
+    // A recurring event's move asks which events of its series it changes, which the scope answers.
+    private static async Task CheckScopeAsync(string text, ILocator item, RecurrenceScope? scope)
+    {
+        var recurring = await item.GetAttributeAsync("data-recurring") is not null;
+        if (recurring != scope.HasValue)
+        {
+            throw new InvalidOperationException(recurring ? SchedulerMarks.ScopeNeeded(text)
+                : SchedulerMarks.NotRecurring(text));
+        }
+    }
+
+    // Drops the event and waits for the app's answer. For a recurring event, the question that opens at the drop
+    // ends the first wait, so it's answered here and waited on again.
+    private async Task DropAsync(Func<Task> drop, RecurrenceScope? scope)
+    {
         await Commit.WaitAsync(Element, async () =>
         {
-            await keyboard.PressAsync("Enter");
+            await drop();
+            return true;
+        });
+        if (scope is not { } chosen)
+        {
+            return;
+        }
+
+        var question = Grid.Page.Locator("dialog[open]:has([data-part=scope])");
+        var choice = question.Locator("[data-part=scope] input[type=radio]").Nth((int)chosen);
+        await Commit.WaitAsync(question.Locator("[data-part=scope]"), async () =>
+        {
+            var changes = !await choice.IsCheckedAsync();
+            await choice.CheckAsync();
+            return changes;
+        });
+        await Commit.WaitAsync(Element, async () =>
+        {
+            await question.Locator("[data-part=scope-confirm]").ClickAsync();
             return true;
         });
     }
@@ -455,13 +549,14 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
     }
 
     // A bar across days is pressed in its start day, since the move counts from the day pressed.
-    private async Task DragToAsync(string text, ILocator item, DateOnly date, int slot)
+    private async Task DragToAsync(string text, ILocator item, DateOnly date, int slot, RecurrenceScope? scope)
     {
         await StepsAsync(text, item, date, slot, 0);
+        await CheckScopeAsync(text, item, scope);
         var points = await item.EvaluateAsync<double[]?>(DragPoints, new object?[] { $"{date:yyyy-MM-dd}", slot, null })
             ?? throw new InvalidOperationException($"\"{text}\" can't be dragged there: it or its target is out of "
                 + "view or covered. Move it with MoveAsync.");
-        await DragBetweenAsync(points);
+        await DragBetweenAsync(points, scope);
     }
 
     // Where a drag presses an event and lets it go, in the cell of the date and slot (null for the event's own) in the
@@ -502,18 +597,17 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
         """;
 
     // Presses at the first point and lets go at the second, after a short first move that starts the drag.
-    private async Task DragBetweenAsync(double[] points)
+    private async Task DragBetweenAsync(double[] points, RecurrenceScope? scope)
     {
         var mouse = Grid.Page.Mouse;
-        await Commit.WaitAsync(Element, async () =>
+        await DropAsync(async () =>
         {
             await mouse.MoveAsync((float)points[0], (float)points[1]);
             await mouse.DownAsync();
             await mouse.MoveAsync((float)points[0], (float)points[1] + 8, new() { Steps = 2 });
             await mouse.MoveAsync((float)points[2], (float)points[3], new() { Steps = 10 });
             await mouse.UpAsync();
-            return true;
-        });
+        }, scope);
     }
 
     // Focuses a slot, in a resource's row or column when given, widens the selection along the time and presses Space.

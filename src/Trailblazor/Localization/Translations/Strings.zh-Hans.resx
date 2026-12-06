@@ -2654,4 +2654,127 @@
   <data name="ErrorBoundary.Retry" xml:space="preserve">
     <value>重试</value>
   </data>
+  <data name="Scheduler.Repeats" xml:space="preserve">
+    <value>重复</value>
+  </data>
+  <data name="Scheduler.ScopeTitle" xml:space="preserve">
+    <value>更改 {0}</value>
+  </data>
+  <data name="Scheduler.Scope" xml:space="preserve">
+    <value>要更改的日程</value>
+  </data>
+  <data name="Scheduler.ThisEvent" xml:space="preserve">
+    <value>此日程</value>
+  </data>
+  <data name="Scheduler.ThisAndFollowing" xml:space="preserve">
+    <value>此日程及后续日程</value>
+  </data>
+  <data name="Scheduler.AllEvents" xml:space="preserve">
+    <value>所有日程</value>
+  </data>
+  <data name="RecurrenceEditor.Frequency" xml:space="preserve">
+    <value>重复</value>
+  </data>
+  <data name="RecurrenceEditor.None" xml:space="preserve">
+    <value>不重复</value>
+  </data>
+  <data name="RecurrenceEditor.Daily" xml:space="preserve">
+    <value>每天</value>
+  </data>
+  <data name="RecurrenceEditor.Weekly" xml:space="preserve">
+    <value>每周</value>
+  </data>
+  <data name="RecurrenceEditor.Monthly" xml:space="preserve">
+    <value>每月</value>
+  </data>
+  <data name="RecurrenceEditor.Yearly" xml:space="preserve">
+    <value>每年</value>
+  </data>
+  <data name="RecurrenceEditor.Interval" xml:space="preserve">
+    <value>每</value>
+  </data>
+  <data name="RecurrenceEditor.Days" xml:space="preserve">
+    <value>天</value>
+  </data>
+  <data name="RecurrenceEditor.DaysOne" xml:space="preserve">
+    <value>天</value>
+  </data>
+  <data name="RecurrenceEditor.Weeks" xml:space="preserve">
+    <value>周</value>
+  </data>
+  <data name="RecurrenceEditor.WeeksOne" xml:space="preserve">
+    <value>周</value>
+  </data>
+  <data name="RecurrenceEditor.Months" xml:space="preserve">
+    <value>个月</value>
+  </data>
+  <data name="RecurrenceEditor.MonthsOne" xml:space="preserve">
+    <value>个月</value>
+  </data>
+  <data name="RecurrenceEditor.Years" xml:space="preserve">
+    <value>年</value>
+  </data>
+  <data name="RecurrenceEditor.YearsOne" xml:space="preserve">
+    <value>年</value>
+  </data>
+  <data name="RecurrenceEditor.On" xml:space="preserve">
+    <value>重复于</value>
+  </data>
+  <data name="RecurrenceEditor.DayOfMonth" xml:space="preserve">
+    <value>每月的某一天</value>
+  </data>
+  <data name="RecurrenceEditor.WeekdayOfMonth" xml:space="preserve">
+    <value>每月的某个星期几</value>
+  </data>
+  <data name="RecurrenceEditor.Day" xml:space="preserve">
+    <value>日</value>
+  </data>
+  <data name="RecurrenceEditor.LastDay" xml:space="preserve">
+    <value>最后一天</value>
+  </data>
+  <data name="RecurrenceEditor.Week" xml:space="preserve">
+    <value>周</value>
+  </data>
+  <data name="RecurrenceEditor.First" xml:space="preserve">
+    <value>第一个</value>
+  </data>
+  <data name="RecurrenceEditor.Second" xml:space="preserve">
+    <value>第二个</value>
+  </data>
+  <data name="RecurrenceEditor.Third" xml:space="preserve">
+    <value>第三个</value>
+  </data>
+  <data name="RecurrenceEditor.Fourth" xml:space="preserve">
+    <value>第四个</value>
+  </data>
+  <data name="RecurrenceEditor.Last" xml:space="preserve">
+    <value>最后一个</value>
+  </data>
+  <data name="RecurrenceEditor.Weekday" xml:space="preserve">
+    <value>星期几</value>
+  </data>
+  <data name="RecurrenceEditor.Ends" xml:space="preserve">
+    <value>结束</value>
+  </data>
+  <data name="RecurrenceEditor.Never" xml:space="preserve">
+    <value>永不</value>
+  </data>
+  <data name="RecurrenceEditor.After" xml:space="preserve">
+    <value>重复若干次后</value>
+  </data>
+  <data name="RecurrenceEditor.OnDate" xml:space="preserve">
+    <value>于某日</value>
+  </data>
+  <data name="RecurrenceEditor.Count" xml:space="preserve">
+    <value>次数</value>
+  </data>
+  <data name="RecurrenceEditor.Until" xml:space="preserve">
+    <value>结束日期</value>
+  </data>
+  <data name="RecurrenceEditor.Unreadable" xml:space="preserve">
+    <value>无法读取重复规则。</value>
+  </data>
+  <data name="RecurrenceEditor.Unsupported" xml:space="preserve">
+    <value>此规则包含编辑器无法显示的部分，在此处更改会将其删除。</value>
+  </data>
 </root>

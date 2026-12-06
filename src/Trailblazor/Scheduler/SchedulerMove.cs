@@ -25,4 +25,21 @@ public sealed record SchedulerMove<TEvent>(TEvent Item, DateTimeOffset Start, Da
 
     /// <summary>Whether only the end changed, as when the user drags the event's bottom edge.</summary>
     public bool Resized { get; init; }
+
+    /// <summary>Which events of the series the user chose to change, for an event that repeats: only this one, this
+    /// one and those after it, or all of them. Null for an event that doesn't repeat, and in the checks
+    /// <c>CanMove</c> gets while a recurring event is dragged or moved by the keys, before the user has
+    /// chosen.</summary>
+    public RecurrenceScope? Scope { get; init; }
+
+    /// <summary>The series event the moved event is an occurrence of, when the scheduler's <c>ItemRecurrence</c>
+    /// expanded it; otherwise the default. It's the series event as shown when the user began the move, so an app
+    /// whose events can change meanwhile should match it by its own key.</summary>
+    public TEvent? Series { get; init; }
+
+    /// <summary>The start the series' rule gives the moved occurrence, its <c>RECURRENCE-ID</c>, when the scheduler's
+    /// <c>ItemRecurrence</c> expanded it: pass it to <see cref="RecurrenceSeries.Exclude"/>,
+    /// <see cref="RecurrenceSeries.SplitAt"/> or <see cref="RecurrenceSeries.MoveAll"/>. Null otherwise; an app that
+    /// expands its series in a <c>DataProvider</c> keeps it on the event.</summary>
+    public DateTimeOffset? OriginalStart { get; init; }
 }
