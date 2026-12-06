@@ -13,6 +13,7 @@ public class ChartOppositeAxisTests(BrowserFixture fixture) : BrowserTest(fixtur
     private static async Task<LocatorBoundingBoxResult> BoxAsync(ILocator locator) =>
         await locator.BoundingBoxAsync() ?? throw new InvalidOperationException("The element isn't shown.");
 
+    // The pages keep the machine's culture, which may write "43 %".
     private static string Share(double share) => share.ToString("P0", CultureInfo.CurrentCulture);
 
     [Theory, ClassData(typeof(AllBrowsers))]
