@@ -9400,11 +9400,46 @@ public sealed class TbSchedulerDriver
     }
 
     /// <summary>Clicks the first event shown with this text, as a user would, which raises <c>OnItemClick</c>. In the
-    /// month view or the timeline, that may be in a "+N more" list. Throws when no event shown has that text.</summary>
-    public async Task OpenEventAsync(string text) => await (_find().QuerySelectorAll("[data-part=event]")
-        .FirstOrDefault(item => item.GetAttribute("data-text") == text)
-        ?? throw new InvalidOperationException($"No event shown reads \"{text}\"."))
-        .ClickAsync(new MouseEventArgs { Detail = 1 });
+    /// month view or the timeline, that may be in a "+N more" list. In the timeline, an event that isn't drawn is drawn
+    /// first, by reporting each view along the days from the first day, in the rows drawn, as the grid's script does
+    /// when it scrolls. Throws when no event shown has that text.</summary>
+    public async Task OpenEventAsync(string text)
+    {
+        await ShowEventAsync(text);
+        await (Drawn(text) ?? throw new InvalidOperationException($"No event shown reads \"{text}\"."))
+            .ClickAsync(new MouseEventArgs { Detail = 1 });
+    }
+
+    private IElement? Drawn(string text) => _find().QuerySelectorAll("[data-part=event]")
+        .FirstOrDefault(item => item.GetAttribute("data-text") == text);
+
+    // The timeline draws only the rows and columns near the view, so with no event of this text drawn, each view along
+    // the columns from the first day is reported, as the script reports a scroll, until one is.
+    private async Task ShowEventAsync(string text)
+    {
+        if (View != SchedulerView.Timeline || Drawn(text) is not null)
+        {
+            return;
+        }
+
+        var rows = Window("data-row-window");
+        var scheduler = _scripts.Scheduler(_find().GetAttribute("aria-label"));
+        for (var next = 0; Drawn(text) is null && next < TimelineDays.Count * Slots;
+            next = Window("data-column-window").Last + 1)
+        {
+            await _scripts.InvokeAsync(() => scheduler.OnWindow(rows.First, rows.Last, next, next));
+        }
+
+        if (Drawn(text) is null)
+        {
+            throw new InvalidOperationException(SchedulerMarks.NotDrawn(text,
+                [.. _find().QuerySelectorAll(SchedulerMarks.Resources).Select(header => header.TextContent)],
+                Number(_find().QuerySelector("[role=grid]")!, "data-rows")));
+        }
+    }
+
+    private (int First, int Last) Window(string attribute) =>
+        SchedulerMarks.Window(_find().QuerySelector("[role=grid]")!.GetAttribute(attribute));
 
     /// <summary>Selects the time from <paramref name="start"/> to <paramref name="end"/>, wall times in the scheduler's
     /// zone on one day, as a user dragging over its slots would, after going to that day; it raises
@@ -9475,7 +9510,8 @@ public sealed class TbSchedulerDriver
     /// wall time in the scheduler's zone, keeping how far into its slot it starts, as a keyboard user picking it up
     /// with Space, moving it with the arrow keys and dropping it with Enter would; it asks <c>CanMove</c> and raises
     /// <c>OnMove</c>. The day must be shown with the event. The month and agenda views throw, as do an all-day event,
-    /// which moves by days, and an event that can't move.</summary>
+    /// which moves by days, and an event that can't move. In the timeline, an event that isn't drawn is drawn first, as
+    /// <see cref="OpenEventAsync(string)"/> draws it.</summary>
     public Task MoveAsync(string text, DateTime start) => MoveAsync(text, start, "keyboard", null);
 
     /// <summary>Moves the event as <see cref="MoveAsync(string, DateTime)"/> does, for an occurrence of a recurring
@@ -9487,7 +9523,8 @@ public sealed class TbSchedulerDriver
     /// <summary>Moves the first event shown with this text to <paramref name="date"/>, keeping its time of day, as a
     /// keyboard user picking it up with Space, moving it with the Left and Right Arrow keys and dropping it with Enter
     /// would; it asks <c>CanMove</c> and raises <c>OnMove</c>. The day must be shown with the event. The agenda view
-    /// throws, as does an event that can't move.</summary>
+    /// throws, as does an event that can't move. In the timeline, an event that isn't drawn is drawn first, as
+    /// <see cref="OpenEventAsync(string)"/> draws it.</summary>
     public Task MoveAsync(string text, DateOnly date) => MoveAsync(text, date, "keyboard", null);
 
     /// <summary>Moves the event as <see cref="MoveAsync(string, DateOnly)"/> does, for an occurrence of a recurring
@@ -9500,7 +9537,8 @@ public sealed class TbSchedulerDriver
     /// wall time in the scheduler's zone, keeping how far into its slot it ends, as a keyboard user picking it up with
     /// Space, moving its end with Shift and Up or Down Arrow, or Left or Right Arrow in the timeline, and dropping it
     /// with Enter would; it asks <c>CanMove</c> and raises <c>OnMove</c>. The month and agenda views throw, as does an
-    /// event that can't be resized.</summary>
+    /// event that can't be resized. In the timeline, an event that isn't drawn is drawn first, as
+    /// <see cref="OpenEventAsync(string)"/> draws it.</summary>
     public Task ResizeAsync(string text, DateTime end) => ResizeAsync(text, end, null);
 
     /// <summary>Moves the event's end as <see cref="ResizeAsync(string, DateTime)"/> does, for an occurrence of a
@@ -9513,7 +9551,7 @@ public sealed class TbSchedulerDriver
     private async Task ResizeAsync(string text, DateTime end, RecurrenceScope? scope)
     {
         ThrowUnlessTimes(SchedulerMarks.NoResizeInMonth);
-        var item = Movable(text);
+        var item = await MovableAsync(text);
         if (!item.HasAttribute("data-resizable"))
         {
             throw new InvalidOperationException(SchedulerMarks.CantResize(text));
@@ -9550,7 +9588,8 @@ public sealed class TbSchedulerDriver
     /// keyboard user picking it up with Space, moving it with Up or Down Arrow in the timeline, or Left or Right Arrow
     /// between resource columns, and dropping it with Enter would; it asks <c>CanMove</c> and raises <c>OnMove</c> with
     /// the new <c>ResourceKey</c>. The resource must be drawn. A view without resources throws, as does an event that
-    /// can't move or is on that resource already.</summary>
+    /// can't move or is on that resource already. In the timeline, an event that isn't drawn is drawn first, as
+    /// <see cref="OpenEventAsync(string)"/> draws it.</summary>
     public Task MoveToResourceAsync(string text, string resource) =>
         MoveToResourceAsync(text, resource, "keyboard", null);
 
@@ -9576,7 +9615,7 @@ public sealed class TbSchedulerDriver
 
     private async Task MoveToResourceAsync(string text, string resource, string input, RecurrenceScope? scope)
     {
-        var item = Movable(text);
+        var item = await MovableAsync(text);
         var place = ResourcePlace(resource);
         var current = item.Closest("[data-resource]")?.GetAttribute("data-resource");
         if (current == place.ToString(CultureInfo.InvariantCulture))
@@ -9608,7 +9647,7 @@ public sealed class TbSchedulerDriver
     private async Task MoveAsync(string text, DateTime start, string input, RecurrenceScope? scope)
     {
         ThrowUnlessTimes(SchedulerMarks.DaysInMonth);
-        var item = Movable(text);
+        var item = await MovableAsync(text);
         if (Number(item, "data-start-slot") < 0)
         {
             throw new InvalidOperationException(SchedulerMarks.AllDayByDays);
@@ -9626,7 +9665,7 @@ public sealed class TbSchedulerDriver
             throw new InvalidOperationException(SchedulerMarks.NoMovesInAgenda);
         }
 
-        var item = Movable(text);
+        var item = await MovableAsync(text);
         await ReportAsync(text, item, date, Number(item, "data-start-slot"), 0, input, scope);
     }
 
@@ -9638,8 +9677,9 @@ public sealed class TbSchedulerDriver
         }
     }
 
-    private IElement Movable(string text)
+    private async Task<IElement> MovableAsync(string text)
     {
+        await ShowEventAsync(text);
         var item = _find().QuerySelectorAll(SchedulerMarks.Starts)
             .FirstOrDefault(each => each.GetAttribute("data-text") == text)
             ?? throw new InvalidOperationException($"No event shown reads \"{text}\".");

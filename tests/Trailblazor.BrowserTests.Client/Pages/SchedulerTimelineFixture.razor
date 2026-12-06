@@ -6,7 +6,7 @@
              View="SchedulerView.Timeline" Views="[SchedulerView.Timeline]" TimelineDays="31"
              SlotDuration="TimeSpan.FromHours(1)" Resources="Vehicles" ItemResource="booking => booking.Vehicle"
              ItemStart="booking => booking.Start" ItemEnd="booking => booking.End" ItemText="booking => booking.Title"
-             CanMove="CanMove" OnMove="Move" OnSlotSelect="Select" />
+             CanMove="CanMove" OnMove="Move" OnSlotSelect="Select" OnItemClick="Open" />
 <output>@_said</output>
 
 @code {
@@ -44,6 +44,8 @@
         };
         _said = $"Moved {move.Item.Title} to Vehicle {move.ResourceKey}, {Time(move.Start, "MMM d HH:mm")}";
     }
+
+    private void Open(Booking booking) => _said = $"Opened {booking.Title}";
 
     private void Select(SchedulerSlot slot) =>
         _said = $"Selected Vehicle {slot.ResourceKey}, {Time(slot.Start, "MMM d HH:mm")} to {Time(slot.End, "HH:mm")}";

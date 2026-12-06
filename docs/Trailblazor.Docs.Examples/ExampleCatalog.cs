@@ -10335,9 +10335,14 @@ public static class ExampleCatalog
                     + "choice without awaiting it, since it waits for the dialog's answer.",
                 "`ResourcesAsync()`, or `Resources` in bUnit, reads the names of the resources drawn. In the timeline, "
                     + "`DaysAsync()` returns all its days, drawn or not.",
-                "In the timeline, the helpers find only the events drawn, near the view. Without the helpers, wait "
-                    + "for the grid's `data-ready`; in the timeline it's set once the rows and slots in view are "
-                    + "drawn.",
+                "In the timeline, `EventsAsync()` and `Events` list only the events drawn, near the view. Without "
+                    + "the helpers, wait for the grid's `data-ready`; in the timeline it's set once the rows and slots "
+                    + "in view are drawn.",
+                "In the timeline, `OpenEventAsync`, `MoveAsync`, `DragAsync`, `ResizeAsync`, `MoveToResourceAsync` "
+                    + "and `DragToResourceAsync` scroll along the days to the event first, from the first day when it "
+                    + "isn't drawn; bUnit reports the scroll as the grid's script would.",
+                "In the timeline, the helpers search only the resource rows drawn; when only some are, the error "
+                    + "for an event they don't find names those rows.",
                 "`SelectAsync(start, end, resource)` selects a time in a resource's row or column, raising "
                     + "`OnSlotSelect` with its key; without a resource, `SelectAsync` throws where resources show. In "
                     + "the timeline, Playwright scrolls to a slot not yet drawn first.",

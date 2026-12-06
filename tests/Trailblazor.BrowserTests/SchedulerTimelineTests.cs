@@ -324,6 +324,114 @@ public class SchedulerTimelineTests(BrowserFixture fixture) : BrowserTest(fixtur
         await Expect(page.Locator("output")).ToHaveTextAsync("Selected Vehicle 2, Jul 3 14:00 to 16:00");
     }
 
+    // Vehicle 2's booking from 02:00 to 06:00 on July 16, far past the columns drawn when the timeline opens.
+    private static async Task<ILocator> FarTripAsync(IPage page)
+    {
+        var trip = page.Locator("[data-part=event][data-text='Trip 2-10']");
+        await Expect(trip).ToHaveCountAsync(0);
+        return trip;
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task OpenEventAsync_ShouldScrollToAnEventNotYetDrawnAndClickIt_WhenInTheTimeline(string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Fleet));
+        var trip = await FarTripAsync(page);
+
+        await page.Tb().Scheduler("Fleet bookings").OpenEventAsync("Trip 2-10");
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("Opened Trip 2-10");
+        // It's brought clear of the resources' names, with room to drag it earlier.
+        var box = (await trip.BoundingBoxAsync())!;
+        var names = (await Row(page, 2).Locator("[role=rowheader]").BoundingBoxAsync())!;
+        var slot = (await page.Locator("[data-slot-head]").First.BoundingBoxAsync())!.Width;
+        Assert.True(box.X >= names.X + names.Width + 3 * slot, $"{box.X} is too near the names");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MoveAsync_ShouldScrollToAnEventNotYetDrawnAndMoveIt_WhenInTheTimeline(string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Fleet));
+        await FarTripAsync(page);
+
+        await page.Tb().Scheduler("Fleet bookings").MoveAsync("Trip 2-10", new DateTime(2026, 7, 16, 5, 0, 0));
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("Moved Trip 2-10 to Vehicle 2, Jul 16 05:00");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DragAsync_ShouldScrollToAnEventNotYetDrawnAndDragIt_WhenInTheTimeline(string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Fleet));
+        await FarTripAsync(page);
+
+        await page.Tb().Scheduler("Fleet bookings").DragAsync("Trip 2-10", new DateTime(2026, 7, 16, 4, 0, 0));
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("Moved Trip 2-10 to Vehicle 2, Jul 16 04:00");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DragAsync_ShouldLeaveRoomBeforeTheEvent_WhenItDragsAnEventNotYetDrawnToAnEarlierTime(
+        string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Fleet));
+        await FarTripAsync(page);
+
+        await page.Tb().Scheduler("Fleet bookings").DragAsync("Trip 2-10", new DateTime(2026, 7, 15, 20, 0, 0));
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("Moved Trip 2-10 to Vehicle 2, Jul 15 20:00");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DragAsync_ShouldLeaveRoomBeforeTheEvent_WhenTheEventStartsAtTheStartOfTheView(string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Fleet));
+        // Where a search along the days can leave it: shown, but against the resources' names.
+        await ScrollToAsync(page, 0, 15 * 24 + 2);
+        await Expect(page.Locator("[data-part=event][data-text='Trip 2-10']")).ToBeInViewportAsync();
+
+        await page.Tb().Scheduler("Fleet bookings").DragAsync("Trip 2-10", new DateTime(2026, 7, 15, 20, 0, 0));
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("Moved Trip 2-10 to Vehicle 2, Jul 15 20:00");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task OpenEventAsync_ShouldNameTheRowsSearched_WhenTheEventIsOnARowNotDrawn(string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Fleet));
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            page.Tb().Scheduler("Fleet bookings").OpenEventAsync("Trip 600-0"));
+
+        Assert.StartsWith("No event in the rows drawn, Vehicle 0 to Vehicle ", error.Message);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DragAsync_ShouldScrollADrawnEventIntoViewAndDragIt_WhenItIsDrawnOutOfView(string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Fleet));
+        // The timeline opens at 08:00, so the booking from 03:00 to 08:00 is drawn behind the resources' names.
+        var trip = (await Row(page, 3).Locator("[data-part=event][data-text='Trip 3-0']").BoundingBoxAsync())!;
+        var names = (await Row(page, 3).Locator("[role=rowheader]").BoundingBoxAsync())!;
+        Assert.True(trip.X + trip.Width <= names.X + names.Width + 1);
+
+        await page.Tb().Scheduler("Fleet bookings").DragAsync("Trip 3-0", new DateTime(2026, 7, 1, 4, 0, 0));
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("Moved Trip 3-0 to Vehicle 3, Jul 1 04:00");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ResizeAsync_ShouldScrollToAnEventNotYetDrawnAndMoveItsEnd_WhenInTheTimeline(string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Fleet));
+        var trip = await FarTripAsync(page);
+
+        await page.Tb().Scheduler("Fleet bookings").ResizeAsync("Trip 2-10", new DateTime(2026, 7, 16, 8, 0, 0));
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("Moved Trip 2-10 to Vehicle 2, Jul 16 02:00");
+        await Expect(trip).ToHaveAttributeAsync("data-end-slot", "8");
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ResizeAsync_ShouldMoveTheEndAlongTheRowWithShiftAndTheArrows_WhenInTheTimeline(string browser)
     {

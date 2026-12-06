@@ -778,7 +778,8 @@
                             To move a repeating event, pass a <code>RecurrenceScope</code> to any moving helper, such
                             as <code>MoveAsync</code>, <code>DragAsync</code> or <code>ResizeAsync</code>, which
                             answers the scope question with it; without one they throw for an event that repeats, and
-                            with one for an event that doesn't.
+                            with one for an event that doesn't. In the timeline, <code>Events</code> lists only the
+                            events drawn, and the helpers that act on an event scroll along the days to it first.
                         </td>
                     </tr>
                     <tr>
@@ -3014,7 +3015,8 @@
             + "`ViewAsync()`, `DaysAsync()` and `EventsAsync()` read what it shows. To move a repeating event, pass a "
             + "`RecurrenceScope` to any moving helper, such as `MoveAsync`, `DragAsync` or `ResizeAsync`, which "
             + "answers the scope question with it; without one they throw for an event that repeats, and with one "
-            + "for an event that doesn't."),
+            + "for an event that doesn't. In the timeline, `EventsAsync()` lists only the events drawn, and the "
+            + "helpers that act on an event scroll along the days to it first."),
         new("Menubar", "Its AriaLabel, or none for the only one", "`Menubar(name).Menu(menu)` gives the bar's "
             + "menu with this name, to open it or choose its items as `Menu(trigger)` does, such as "
             + "`Menu(\"Edit\").ChooseAsync(\"Undo\")`. `MenusAsync()` reads the menus' names."),

@@ -416,6 +416,87 @@ public sealed class TbSchedulerResourceTests : BunitContext
         Assert.Equal(["Planning"], opened.Select(booking => booking.Title));
     }
 
+    // The columns first drawn run from 3:00 to 21:00 on Tuesday, so Wednesday afternoon's event isn't drawn.
+    private static readonly Booking Later = new("Planning", "b", At(11, 13), At(11, 14));
+
+    [Fact]
+    public async Task OpenEventAsync_ShouldReportTheViewAlongTheTimelineUntilTheEventIsDrawn_WhenItIsNotDrawn()
+    {
+        var opened = new List<Booking>();
+        var cut = RenderScheduler([Later], parameters => parameters
+            .Add(scheduler => scheduler.OnItemClick, (Booking booking) => opened.Add(booking)));
+        Assert.Empty(cut.FindAll("[data-text='Planning']"));
+
+        await cut.Tb().Scheduler().OpenEventAsync("Planning");
+
+        Assert.Equal([Later], opened);
+    }
+
+    [Fact]
+    public async Task MoveAsync_ShouldDrawTheEventAndMoveIt_WhenItIsNotDrawn()
+    {
+        var cut = RenderScheduler([Later]);
+
+        await cut.Tb().Scheduler().MoveAsync("Planning", new DateTime(2026, 3, 11, 15, 0, 0));
+
+        var move = Assert.Single(_moves);
+        Assert.Equal((At(11, 15), At(11, 16)), (move.Start, move.End));
+    }
+
+    [Fact]
+    public async Task DragAsync_ShouldDrawTheEventAndDropIt_WhenItIsNotDrawn()
+    {
+        var cut = RenderScheduler([Later]);
+
+        await cut.Tb().Scheduler().DragAsync("Planning", new DateTime(2026, 3, 11, 10, 0, 0));
+
+        var move = Assert.Single(_moves);
+        Assert.Equal((At(11, 10), At(11, 11)), (move.Start, move.End));
+    }
+
+    [Fact]
+    public async Task ResizeAsync_ShouldDrawTheEventAndMoveItsEnd_WhenItIsNotDrawn()
+    {
+        var cut = RenderScheduler([Later]);
+
+        await cut.Tb().Scheduler().ResizeAsync("Planning", new DateTime(2026, 3, 11, 17, 0, 0));
+
+        var move = Assert.Single(_moves);
+        Assert.Equal((At(11, 13), At(11, 17), true), (move.Start, move.End, move.Resized));
+    }
+
+    [Fact]
+    public async Task MoveToResourceAsync_ShouldDrawTheEventAndMoveItToTheResource_WhenItIsNotDrawn()
+    {
+        var cut = RenderScheduler([Later]);
+
+        await cut.Tb().Scheduler().MoveToResourceAsync("Planning", "Room C");
+
+        var move = Assert.Single(_moves);
+        Assert.Equal(("c", At(11, 13), At(11, 14)), (move.ResourceKey, move.Start, move.End));
+    }
+
+    [Fact]
+    public async Task OpenEventAsync_ShouldNameTheRowsSearched_WhenTheEventIsOnARowNotDrawn()
+    {
+        var scheduler = RenderScheduler([new("Planning", "r15", At(10, 9), At(10, 10))], rooms: NamedRooms(20))
+            .Tb().Scheduler();
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => scheduler.OpenEventAsync("Planning"));
+
+        Assert.StartsWith("No event in the rows drawn, Room 0 to Room 6, reads \"Planning\".", error.Message);
+    }
+
+    [Fact]
+    public async Task OpenEventAsync_ShouldThrow_WhenNoEventInAnyColumnOfTheTimelineHasTheText()
+    {
+        var scheduler = RenderScheduler([Later]).Tb().Scheduler();
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => scheduler.OpenEventAsync("Review"));
+
+        Assert.Equal("No event shown reads \"Review\".", error.Message);
+    }
+
     [Fact]
     public void DataProvider_ShouldAskForEveryResource_WhenTheViewIsNotTheTimeline()
     {
