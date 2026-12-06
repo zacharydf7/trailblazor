@@ -17068,6 +17068,11 @@ public static class ExampleCatalog
             [
                 "The value and its label show, and editing starts once the page is interactive.",
             ],
+            Notes =
+            [
+                new("In a [tree view](components/tree-view) row's end, the label and value stay on one line, cut "
+                    + "short with an ellipsis, and the value's button keeps the whole value in its name."),
+            ],
             Ready = new(".tb-in-place-editor", "the editor, once its script hears Enter and Escape"),
             Target = new("button", "Edit Trail name"),
             Blocks = ["tb-in-place-editor"],
@@ -20358,6 +20363,14 @@ public static class ExampleCatalog
                 new("A row's content keeps a minimum width of about six characters (`--tb-tree-text-min-width`), so "
                     + "a row deeper than the tree is wide overflows sideways into the scrolling box around the tree "
                     + "instead of shrinking to an ellipsis."),
+                new("A row's end that holds a `TbInPlaceEditor` shrinks as far as its content allows: its buttons "
+                    + "keep their size, and the editor's label and value stay on one line, cut short with an "
+                    + "ellipsis. So a row with a long value fits a phone screen with no CSS of your own, as the "
+                    + "[Edit JSON](recipes/edit-json) recipe shows. Any other end keeps its full width."),
+                new("While the value is edited, a row too narrow for the field wraps: its end takes the next line, "
+                    + "with room after it for the move handle, and the editor's Save and Cancel go under the field "
+                    + "when they don't fit beside it. In a virtualized tree, whose rows keep one height, a row being "
+                    + "edited doesn't wrap; it overflows sideways instead."),
                 new("`--tb-tree-insert-offset` sets how far past its row's indent the insert slot starts, and "
                     + "`--tb-tree-insert-band` sets the height of the band around a row's edge that reveals it. Rows "
                     + "with insert slots are padded by half the band, which keeps the band clear of their content."),

@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Deque.AxeCore.Playwright;
 using Trailblazor.Testing.Playwright;
 
@@ -213,4 +214,92 @@ public class TreeViewTests(BrowserFixture fixture) : TreeViewKeysTests(fixture)
         await page.Keyboard.PressAsync("Tab");
         await Expect(page.GetByRole(AriaRole.Button, new() { Name = "After" })).ToBeFocusedAsync();
     }
+
+    // 320 pixels is the narrowest common phone. The fixture has no CSS of its own, so the tree's styles alone fit it.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ItemEnd_ShouldCutAValueShortAndKeepEditingOnScreen_WhenAnInPlaceEditorIsInARowOnAPhone(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/tree-end-editor",
+            new() { ViewportSize = new() { Width = 320, Height = 640 } });
+        var tree = page.GetByRole(AriaRole.Tree, new() { Name = "Camps" });
+        await Expect(tree).ToHaveAttributeAsync("data-ready", "");
+        var editor = page.Tb().InPlaceEditor("Spring note");
+        await Expect(editor.Element).ToHaveAttributeAsync("data-ready", "");
+        await page.EvaluateAsync("() => document.fonts.ready");
+        var spring = tree.Locator("[role=treeitem][data-text='Spring']");
+        var value = editor.Element.Locator("[data-part=display]");
+
+        Assert.Equal("", await tree.EvaluateAsync<string>(RowsOffTheScreenOrOverlapping, true));
+        Assert.True(await value.EvaluateAsync<bool>("value => value.scrollWidth > value.clientWidth"),
+            "The long value should be cut short.");
+        await Expect(value).ToHaveAccessibleNameAsync(new Regex("north switchbacks before dark"));
+
+        await spring.FocusAsync();
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(value).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Enter");
+        var field = page.GetByRole(AriaRole.Textbox, new() { Name = "Spring note" });
+        await Expect(field).ToBeFocusedAsync();
+
+        Assert.Equal("", await tree.EvaluateAsync<string>(RowsOffTheScreenOrOverlapping, true));
+        Assert.True((await field.BoundingBoxAsync())!.Width >= 80, "The field should keep room to type in.");
+        var remove = (await spring.GetByRole(AriaRole.Button, new() { Name = "Remove Spring" }).BoundingBoxAsync())!;
+        var handle = (await spring.Locator("[data-part=handle]").BoundingBoxAsync())!;
+        Assert.True(handle.Y < remove.Y + remove.Height, "The move handle should stay beside the row's end.");
+
+        // With room to spare, a short value shows in full and its hover box still stops before its row's Remove button.
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(value).ToBeFocusedAsync();
+        await page.SetViewportSizeAsync(1280, 640);
+        Assert.Equal("", await tree.EvaluateAsync<string>(RowsOffTheScreenOrOverlapping, true));
+        var lake = page.Tb().InPlaceEditor("Lake note").Element.Locator("[data-part=display]");
+        Assert.True(await lake.EvaluateAsync<bool>("value => value.scrollWidth <= value.clientWidth"),
+            "The short value should show in full.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ItemEnd_ShouldKeepAnEditedRowOnItsLineWithoutOverlaps_WhenTheTreeIsVirtualizedOnAPhone(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/tree-end-editor",
+            new() { ViewportSize = new() { Width = 320, Height = 640 } });
+        var tree = page.GetByRole(AriaRole.Tree, new() { Name = "Sites" });
+        await Expect(tree).ToHaveAttributeAsync("data-ready", "");
+        var editor = page.Tb().InPlaceEditor("Ford note");
+        await Expect(editor.Element).ToHaveAttributeAsync("data-ready", "");
+        var ford = tree.Locator("[role=treeitem][data-text='Ford']");
+
+        await ford.FocusAsync();
+        await page.Keyboard.PressAsync("Tab");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(page.GetByRole(AriaRole.Textbox, new() { Name = "Ford note" })).ToBeFocusedAsync();
+
+        // The row overflows sideways within the tree, which scrolls, so only overlaps are checked.
+        Assert.Equal(72, (await ford.BoundingBoxAsync())!.Height, 0.5);
+        var content = (await ford.Locator("[data-part=content]").BoundingBoxAsync())!;
+        var end = (await ford.Locator("[data-part=end]").BoundingBoxAsync())!;
+        Assert.True(end.X >= content.X + content.Width - 0.5, "The end should stay on the row's line.");
+        Assert.Equal("", await tree.EvaluateAsync<string>(RowsOffTheScreenOrOverlapping, false));
+    }
+
+    // Names each row of the tree whose end controls or move handle overlap or, when edges are checked, pass the
+    // screen's edge, and then reports a page that scrolls sideways.
+    private const string RowsOffTheScreenOrOverlapping = """
+        (tree, edges) => {
+            const overlap = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5
+                && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
+            const page = document.documentElement;
+            const found = edges && page.scrollWidth > page.clientWidth ? ['the page scrolls sideways'] : [];
+            for (const row of tree.querySelectorAll('[role=treeitem]')) {
+                const parts = [...row.querySelectorAll(':scope > [data-part=end] :is(button, input), '
+                    + ':scope > .tb-tree__handle [data-part=handle]')].map(part => part.getBoundingClientRect());
+                if (edges && parts.some(part => part.right > page.clientWidth)
+                    || parts.some((part, i) => parts.slice(i + 1).some(other => overlap(part, other)))) {
+                    found.push(row.dataset.text);
+                }
+            }
+            return found.join(', ');
+        }
+        """;
 }

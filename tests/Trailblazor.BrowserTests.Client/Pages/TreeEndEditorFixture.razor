@@ -1,0 +1,52 @@
+@page "/tree-end-editor"
+
+@* Long and short values in in-place editors beside Remove and a move handle, four levels deep, no app CSS. The
+   second tree is virtualized, so its rows keep one height. *@
+@foreach (var virtualized in new[] { false, true })
+{
+    <TbTreeView TItem="Camp" TKey="string" AriaLabel="@(virtualized ? "Sites" : "Camps")"
+                Items="@(virtualized ? Sites : Camps)" KeySelector="camp => camp.Name"
+                ChildrenSelector="camp => camp.Children" ItemText="camp => camp.Name" InitialExpandDepth="4"
+                Virtualize="virtualized" ItemSize="72" Style="@(virtualized ? "block-size: 12rem" : null)"
+                OnMove="_ => { }">
+        <ItemEndTemplate>
+            @if (context.Item.Children is null)
+            {
+                <TbInPlaceEditor TValue="string" Label="@($"{context.Item.Name} note")" @bind-Value="context.Item.Note">
+                    <Editor Context="edit">
+                        <TbTextField TValue="string" @bind-Value="edit.Draft"
+                                     AriaLabel="@($"{context.Item.Name} note")" />
+                    </Editor>
+                </TbInPlaceEditor>
+            }
+            <TbIconButton Icon="BuiltInIcons.Close" Size="Size.Small" AriaLabel="@($"Remove {context.Item.Name}")" />
+        </ItemEndTemplate>
+    </TbTreeView>
+}
+
+@code {
+    private static readonly Camp[] Camps =
+    [
+        new("North")
+        {
+            Children =
+            [
+                new("Ridge") { Children = [new("Saddle") { Children = [new("Spring") { Note = Long }] }] },
+                new("Lake") { Note = "Dry since Tuesday" },
+            ],
+        },
+    ];
+
+    private static readonly Camp[] Sites = [new("Ford") { Note = Long }, new("Meadow") { Note = "Dry since Tuesday" }];
+
+    private const string Long = "Fill water at the creek below the north switchbacks before dark";
+
+    private sealed class Camp(string name)
+    {
+        public string Name { get; } = name;
+
+        public string? Note { get; set; }
+
+        public Camp[]? Children { get; init; }
+    }
+}

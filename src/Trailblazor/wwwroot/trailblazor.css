@@ -10524,6 +10524,51 @@
         gap: var(--tb-space-1);
     }
 
+    /* An end holding an in-place editor shrinks as far as its content allows, so a long value is cut short. */
+    .tb-tree__end:has(.tb-in-place-editor) {
+        flex-shrink: 1;
+    }
+
+    /* A virtualized tree's rows keep one height, so an open editor there keeps its width and the row overflows. */
+    .tb-tree--virtual > .tb-tree__item > .tb-tree__end:has(.tb-in-place-editor__editor) {
+        flex-shrink: 0;
+    }
+
+    /* An in-place editor's label and value are cut short like the row's text; the value's button names it in full. */
+    .tb-tree__end .tb-in-place-editor {
+        grid-template-columns: minmax(0, auto);
+    }
+
+    .tb-tree__end :is(.tb-in-place-editor__label, .tb-in-place-editor__display) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* The value's hover box stops at the editor's edge, clear of the control after it. */
+    .tb-tree__end .tb-in-place-editor__display {
+        max-inline-size: calc(100% + var(--tb-space-2));
+        margin-inline-end: 0;
+    }
+
+    /* A row too narrow for an open field wraps its end to the next line, with room after it for a move handle. */
+    .tb-tree__item:not(.tb-tree--virtual > *):has(> .tb-tree__end .tb-in-place-editor__editor) {
+        flex-wrap: wrap;
+    }
+
+    .tb-tree__item:not(.tb-tree--virtual > *) > .tb-tree__end:has(.tb-in-place-editor__editor) {
+        max-inline-size: calc(100% - var(--tb-control-height-sm) - var(--tb-space-1));
+    }
+
+    .tb-tree__item:not(.tb-tree--virtual > *) > .tb-tree__end .tb-in-place-editor__editor {
+        flex-wrap: wrap;
+    }
+
+    .tb-tree__item:not(.tb-tree--virtual > *) > .tb-tree__end
+        .tb-in-place-editor__editor > :not(.tb-in-place-editor__actions) {
+        min-width: 0;
+    }
+
     .tb-tree__handle {
         display: flex;
         flex: none;

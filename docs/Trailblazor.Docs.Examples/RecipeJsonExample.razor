@@ -7,39 +7,6 @@
     .json-text textarea {
         font-family: var(--tb-font-family-mono);
     }
-
-    /* On a phone, a long value is cut short rather than pushing the row's buttons off the screen. */
-    .json-tree__end:has(.tb-in-place-editor) {
-        flex-shrink: 1;
-        min-width: 0;
-    }
-
-    .json-tree__end .tb-in-place-editor,
-    .json-tree__end [data-part=editor],
-    .json-tree__end [data-part=editor] > :first-child {
-        min-width: 0;
-    }
-
-    /* While a value is edited, its field takes a line of its own under the key. */
-    .json-tree :has(> .json-tree__end [data-part=editor]) {
-        flex-wrap: wrap;
-    }
-
-    .json-tree__end:has([data-part=editor]) {
-        flex-basis: 100%;
-        order: 1;
-    }
-
-    .json-tree__end:has([data-part=editor]) .tb-in-place-editor {
-        flex: 1;
-    }
-
-    .json-tree__end [data-part=display] {
-        max-inline-size: 100%;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
 </style>
 
 <TbStack Gap="4">
@@ -51,7 +18,7 @@
     <TbTreeView @ref="_tree" TItem="Entry" TKey="Entry" AriaLabel="Settings as a tree" Items="_roots"
                 ChildrenSelector="entry => entry.Items" ItemText="Text" @bind-ExpandedKeys="_expanded" OnMove="Move"
                 CanMove="CheckMoveAsync" OnRename="Rename" ItemRenamable="entry => entry.Key is not null"
-                ItemMovable="entry => entry.Parent is not null" Classes="RowClasses" Class="json-tree">
+                ItemMovable="entry => entry.Parent is not null">
         <ItemTemplate>
             <span data-part="text">@Text(context.Item)</span>
             @if (context.Item.Items is not null)
@@ -100,7 +67,6 @@
     private static readonly JsonSerializerOptions Writing =
         new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
     private static readonly JsonSerializerOptions Indented = new(Writing) { WriteIndented = true };
-    private static readonly TreeViewClasses RowClasses = new() { End = "json-tree__end" };
     private static readonly FieldClasses HiddenLabel = new() { Label = "tb-visually-hidden" };
 
     private string? _text = """
