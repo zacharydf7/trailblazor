@@ -37,6 +37,19 @@ public class TbSparklineTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldFillToTheBottomEdge_WhenAnAreasMinIsAboveZero()
+    {
+        var cut = Render<TbSparkline<int>>(parameters => parameters.Add(spark => spark.Values, [55, 65])
+            .Add(spark => spark.Kind, SparklineKind.Area).Add(spark => spark.Min, 50));
+
+        // From 50 to 65, 55 is a third of the way up, and zero is below the picture, so the fill stops at its edge.
+        (double, double)?[] line = [(0, 2 / 3d), (1, 0)];
+        Assert.Equal(ChartPath.Line(line, ChartCurve.Straight), cut.Find("path.tb-sparkline__line").GetAttribute("d"));
+        Assert.Equal(ChartPath.Area(line, [(0, 1), (1, 1)], ChartCurve.Straight),
+            cut.Find("path.tb-sparkline__area").GetAttribute("d"));
+    }
+
+    [Fact]
     public void Render_ShouldDrawABarFromZeroForEachValue_WhenBars()
     {
         var cut = RenderSparkline([10d, -10d, null, 20d], SparklineKind.Bars);

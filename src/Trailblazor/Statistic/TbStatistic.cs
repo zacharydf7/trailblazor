@@ -49,18 +49,19 @@ public partial class TbStatistic
     [Parameter]
     public RenderFragment? End { get; set; }
 
-    /// <summary>The change against an earlier period, shown under the value with an arrow up or down. In the default
-    /// <see cref="DeltaFormat"/> it is a fraction shown as a percent, so 0.12 shows as 12%. A negative change shows
+    /// <summary>The change against an earlier period, shown under the value with an arrow up or down and written
+    /// with <see cref="DeltaFormat"/>. That defaults to a percent (<c>"0.#%"</c>), so pass a fraction such as 0.12 for
+    /// 12%, or set a format such as <c>"N0"</c> for a change in the value's own units. A negative change shows
     /// without its sign, since the arrow points down. Null, or a value that isn't finite, shows no change line.
     /// </summary>
     [Parameter]
     public double? Delta { get; set; }
 
-    /// <summary>A .NET number format for <see cref="Delta"/>, applied in <see cref="Culture"/>, such as
-    /// <c>"N0"</c> for a change in the value's own units. Without it the change is a fraction shown as a percent with
-    /// up to one decimal, as in 12.5%. A change that this format writes as zero shows as no change. Plus signs in the
-    /// format, outside quoted text, are left out, since the arrow shows the direction; an exponent's sign, as in
-    /// <c>"0.0E+0"</c>, stays.</summary>
+    /// <summary>The .NET number format <see cref="Delta"/> is written with, applied in <see cref="Culture"/>.
+    /// Defaults to <c>"0.#%"</c>, a percent with up to one decimal, so a <see cref="Delta"/> of 0.125 shows as 12.5%.
+    /// Set one such as <c>"N0"</c> for a change in the value's own units, so a change of 12 shows as 12, not 1200%. A
+    /// change that this format writes as zero shows as no change. Plus signs in the format, outside quoted text, are
+    /// left out, since the arrow shows the direction; an exponent's sign, as in <c>"0.0E+0"</c>, stays.</summary>
     [Parameter]
     public string? DeltaFormat { get; set; }
 

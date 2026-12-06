@@ -2036,7 +2036,9 @@ public static class ExampleCatalog
                     typeof(SparklineExample)),
                 new("kinds", "Area and bars", "`Kind=\"SparklineKind.Area\"` fills the area under the line, and "
                     + "`SparklineKind.Bars` draws a bar for each value. Both measure from zero, so their size "
-                    + "means something, and a value below zero hangs under the zero line.",
+                    + "means something, and a value below zero hangs under the zero line. For values far from zero, "
+                    + "such as a temperature, `Min` raises the bottom so the change shows instead of a sliver at "
+                    + "the top. That's honest when readers compare the shape, not the size.",
                     typeof(SparklineKindsExample)),
                 new("table", "In a table", "Each sparkline fits its own values unless `Min` and `Max` set the "
                     + "bottom and the top. Give every row the same ones to compare the rows with each other: here "
@@ -2080,6 +2082,8 @@ public static class ExampleCatalog
                 new("A line's bottom is its lowest value, not zero, so a line that falls to the bottom has not "
                     + "fallen to nothing. Use an area or bars, or `Min=\"0\"`, when the size matters.")
                     { Pitfall = true },
+                new("An area or bars with a `Min` above zero show the shape, not the size: twice as tall isn't twice "
+                    + "the value.") { Pitfall = true },
                 new("A value beyond a `Min` or a `Max` you set is drawn at the picture's edge."),
                 new("For a line, values that are all the same run along the middle, and one value alone is a dot."),
                 new("With no values, or only missing ones, it draws nothing and keeps its name, so word the "
@@ -2446,13 +2450,14 @@ public static class ExampleCatalog
             [
                 new("basic", "Statistic", "`Label` says what the number is and `Value` is the number, written with "
                     + "group separators and up to two decimals in the current culture. `Delta` is the change since "
-                    + "an earlier period: a fraction shown as a percent, so 0.12 shows as 12%, with an arrow up or "
-                    + "down. `DeltaLabel` says what it's measured against, and screen readers hear \"up 12% from "
-                    + "last month\".", typeof(StatisticExample)),
+                    + "an earlier period, written with `DeltaFormat`, which defaults to a percent (`0.#%`): 0.12 "
+                    + "shows as 12%, with an arrow up or down. `DeltaLabel` says what it's measured against, and "
+                    + "screen readers hear \"up 12% from last month\".", typeof(StatisticExample)),
                 new("change", "Change and tone", "A rise is in the success tone and a fall in the danger tone. "
                     + "`HigherIsBetter=\"false\"` swaps them for a figure people want lower, such as rescue calls. "
-                    + "`DeltaFormat` is a .NET number format for the change, such as `N0` for a change in the "
-                    + "value's own units; the arrow gives the direction, so the format's plus signs are left out. "
+                    + "Set `DeltaFormat` to another .NET number format, such as `N0` for a change in the value's own "
+                    + "units, so a change of 12 shows as 12, not 1200%. The arrow gives the direction, so the format's "
+                    + "plus signs are left out. "
                     + "A change that its format writes as zero shows no arrow and is neutral, and `DeltaTone` sets "
                     + "the tone itself, here neutral for the snow, which is neither good nor bad.",
                     typeof(StatisticChangeExample)),
@@ -2533,8 +2538,8 @@ public static class ExampleCatalog
             ],
             Notes =
             [
-                new("`Delta` is a fraction in the default `DeltaFormat`: pass 0.12 for 12%, not 12. Give a "
-                    + "`DeltaFormat` such as `N0` for a change in the value's units.") { Pitfall = true },
+                new("The default `DeltaFormat` is a percent (`0.#%`), so pass 0.12 for 12%, not 12, or set a "
+                    + "`DeltaFormat` such as `N0` for a change in the value's own units.") { Pitfall = true },
                 new("The change shows without its sign, since its arrow and its words say which way it went."),
                 new("A change too small for its format, such as 0.0004 shown as 0%, shows as no change, with no "
                     + "arrow."),

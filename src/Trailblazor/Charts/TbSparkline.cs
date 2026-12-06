@@ -56,7 +56,9 @@ public partial class TbSparkline<TValue>
 
     /// <summary>The value at the bottom of the picture. Without it, a line starts at its lowest value, and an area
     /// or bars at zero, or lower when a value is below zero. Give several sparklines the same <c>Min</c> and
-    /// <see cref="Max"/> to compare them with each other.</summary>
+    /// <see cref="Max"/> to compare them with each other. On an area of values far from zero, such as a temperature,
+    /// a <c>Min</c> near the lowest value shows the change. That's honest when readers compare the shape, not the
+    /// size.</summary>
     [Parameter]
     public double? Min { get; set; }
 

@@ -25,6 +25,7 @@ Nothing of its own: it is a picture.
 - [x] A line runs from the left edge to the right one, with its lowest value at the bottom and its highest at the top. `SparklineTests.Sparkline_ShouldBeALineOfTextHighInTheFlowOfItsText_WhenDrawn`, `TbSparklineTests.Render_ShouldDrawALineFromItsLowestValueToItsHighest_WhenGivenValues`
 - [x] Right to left, it runs from the right. `SparklineTests.Sparkline_ShouldRunFromTheRight_WhenThePageRunsRightToLeft`
 - [x] An area is filled between its line and zero. `TbSparklineTests.Render_ShouldFillFromZeroUnderTheLine_WhenAnArea`
+- [x] With a `Min` above zero, an area is filled down to the bottom edge, which is `Min`. `TbSparklineTests.Render_ShouldFillToTheBottomEdge_WhenAnAreasMinIsAboveZero`
 - [x] Bars stand on the zero line, or hang from it for a value below zero. `SparklineTests.Bars_ShouldStandOnTheZeroLineOrHangFromIt_WhenValuesAreOfBothSigns`, `TbSparklineTests.Render_ShouldDrawABarFromZeroForEachValue_WhenBars`
 - [x] `Min` and `Max` set the bottom and the top, and a value beyond them is drawn at the edge, as every value is when an end is set beyond them all. `TbSparklineTests.Render_ShouldMeasureBetweenMinAndMax_WhenTheyAreGiven`, `TbSparklineTests.Render_ShouldDrawOnTheEdge_WhenAnEndIsSetBeyondEveryValue`
 - [x] A missing value breaks the line and has no bar. `TbSparklineTests.Render_ShouldBreakTheLine_WhenAValueIsMissing`, `TbSparklineTests.Render_ShouldDrawABarFromZeroForEachValue_WhenBars`
