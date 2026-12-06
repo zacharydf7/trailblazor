@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Trailblazor.BrowserTests;
 
 // A second value axis, on the side opposite the first, in both writing directions and on a horizontal chart.
@@ -10,6 +12,8 @@ public class ChartOppositeAxisTests(BrowserFixture fixture) : BrowserTest(fixtur
 
     private static async Task<LocatorBoundingBoxResult> BoxAsync(ILocator locator) =>
         await locator.BoundingBoxAsync() ?? throw new InvalidOperationException("The element isn't shown.");
+
+    private static string Share(double share) => share.ToString("P0", CultureInfo.CurrentCulture);
 
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Axes_ShouldSitEitherSideOfThePlotAndMarkTheSameHeights_WhenTheyShowOneMeasureInTwoUnits(
@@ -53,7 +57,7 @@ public class ChartOppositeAxisTests(BrowserFixture fixture) : BrowserTest(fixtur
         await Expect(focused).ToHaveAccessibleNameAsync("Fallen trees, Reports (Number of reports): 46, 1 of 5");
         await page.Keyboard.PressAsync("ArrowDown");
         await Expect(focused).ToHaveAccessibleNameAsync(
-            "Fallen trees, Running share (Share of all reports): 43%, 1 of 5");
+            $"Fallen trees, Running share (Share of all reports): {Share(0.43)}, 1 of 5");
         // The tooltip keeps the series' name alone.
         await Expect(Chart(page, "Trail reports by cause").Locator(".tb-chart__tooltip-name"))
             .ToHaveTextAsync(["Reports", "Running share"]);
@@ -73,7 +77,7 @@ public class ChartOppositeAxisTests(BrowserFixture fixture) : BrowserTest(fixtur
             var forty = await BoxAsync(chart.Locator(".tb-chart__x-row:not(.tb-chart__x-row--opposite) span")
                 .Filter(new() { HasTextString = "40" }));
             var sixty = await BoxAsync(chart.Locator(".tb-chart__x-row--opposite span")
-                .Filter(new() { HasTextString = "60%" }));
+                .Filter(new() { HasTextString = Share(0.6) }));
 
             // The first axis is under the plot and the second over it.
             Assert.True(forty.Y >= plot.Y + plot.Height - 1, $"{direction}: 40 is at {forty.Y}.");
