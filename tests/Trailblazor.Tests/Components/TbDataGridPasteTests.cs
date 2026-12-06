@@ -43,12 +43,14 @@ public class TbDataGridPasteTests : BunitContext
             .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.KeySelector, hike => hike.Id)
             .Add(grid => grid.EditMode, mode).Add(grid => grid.CellSelection, true)
             .Add(grid => grid.OnBatchSave, (GridBatchEdit<Hike> batch) => _saved.Add(batch))
-            .AddChildContent<TbColumn<Hike>>(column => column.Add(name => name.Field, hike => hike.Name)
+            .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(name => name.Field, hike => hike.Name)
                 .Add(name => name.Editable, true))
-            .AddChildContent<TbColumn<Hike>>(column => column.Add(region => region.Field, hike => hike.Region))
-            .AddChildContent<TbColumn<Hike>>(column => column.Add(length => length.Field, hike => hike.LengthKm)
+            .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(region => region.Field, hike => hike.Region))
+            .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(length => length.Field,
+                hike => hike.LengthKm)
                 .Add(length => length.Editable, true))
-            .AddChildContent<TbColumn<Hike>>(column => column.Add(level => level.Field, hike => hike.Difficulty)
+            .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(level => level.Field,
+                hike => hike.Difficulty)
                 .Add(level => level.Editable, true)));
 
     private async Task<List<string>> SavedAsync(IRenderedComponent<TbDataGrid<Hike>> cut)
@@ -124,9 +126,10 @@ public class TbDataGridPasteTests : BunitContext
                 _edits.Add(edit);
                 edit.Error = edit.Value is > 50 ? "No hike here is that long." : null;
             })
-            .AddChildContent<TbColumn<Hike>>(column => column.Add(name => name.Field, hike => hike.Name)
+            .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(name => name.Field, hike => hike.Name)
                 .Add(name => name.Editable, true))
-            .AddChildContent<TbColumn<Hike>>(column => column.Add(length => length.Field, hike => hike.LengthKm)
+            .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(length => length.Field,
+                hike => hike.LengthKm)
                 .Add(length => length.Editable, true)));
 
     [Fact]

@@ -41,8 +41,8 @@ public class TbDataGridEditorWidthTests : BunitContext
     private static void Column(RenderTreeBuilder builder, Expression<Func<Hike, object?>> field,
         params (string Name, object Value)[] attributes)
     {
-        builder.OpenComponent<TbColumn<Hike>>(0);
-        builder.AddAttribute(1, nameof(TbColumn<Hike>.Field), field);
+        builder.OpenComponent<TbColumn<Hike, object?>>(0);
+        builder.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field), field);
         foreach (var (name, value) in attributes)
         {
             builder.AddAttribute(2, name, value);
@@ -54,7 +54,7 @@ public class TbDataGridEditorWidthTests : BunitContext
     private static string? StyleOf(IRenderedComponent<TbDataGrid<Hike>> cut, string column) =>
         cut.Find($"th[data-column={column}]").GetAttribute("style");
 
-    private static readonly (string, object) Editable = (nameof(TbColumn<Hike>.Editable), true);
+    private static readonly (string, object) Editable = (nameof(TbColumn<Hike, object?>.Editable), true);
 
     // en-US writes its longest date, 12/28/2026, in 10 characters and a time, 10:10 PM, in 8; ko-KR takes 13 for
     // 2026. 12. 28. and 8 for a time with its day-half word.
@@ -89,9 +89,9 @@ public class TbDataGridEditorWidthTests : BunitContext
         // keep the culture's short formats.
         var cut = RenderHikes(builder =>
         {
-            Column(builder, hike => hike.Day, Editable, (nameof(TbColumn<Hike>.Format), "MMM d, yyyy"));
-            Column(builder, hike => hike.Logged, Editable, (nameof(TbColumn<Hike>.Format), "MMM d, yyyy"));
-            Column(builder, hike => hike.Start, Editable, (nameof(TbColumn<Hike>.Format), "HH:mm:ss"));
+            Column(builder, hike => hike.Day, Editable, (nameof(TbColumnBase<Hike>.Format), "MMM d, yyyy"));
+            Column(builder, hike => hike.Logged, Editable, (nameof(TbColumnBase<Hike>.Format), "MMM d, yyyy"));
+            Column(builder, hike => hike.Start, Editable, (nameof(TbColumnBase<Hike>.Format), "HH:mm:ss"));
         });
 
         Assert.Equal("min-inline-size: calc(12ch + 6rem)", StyleOf(cut, "Day"));
@@ -106,8 +106,8 @@ public class TbDataGridEditorWidthTests : BunitContext
 
         var cut = RenderHikes(builder =>
         {
-            Column(builder, hike => hike.Day, Editable, (nameof(TbColumn<Hike>.Width), "7rem"));
-            Column(builder, hike => hike.Start, Editable, (nameof(TbColumn<Hike>.MinWidth), "5rem"));
+            Column(builder, hike => hike.Day, Editable, (nameof(TbColumnBase<Hike>.Width), "7rem"));
+            Column(builder, hike => hike.Start, Editable, (nameof(TbColumnBase<Hike>.MinWidth), "5rem"));
             Column(builder, hike => hike.Logged);
             Column(builder, hike => hike.Name, Editable);
         });
@@ -126,7 +126,7 @@ public class TbDataGridEditorWidthTests : BunitContext
         var cut = RenderHikes(builder =>
         {
             Column(builder, hike => hike.Day, Editable);
-            Column(builder, hike => hike.Start, Editable, (nameof(TbColumn<Hike>.Width), "7rem"));
+            Column(builder, hike => hike.Start, Editable, (nameof(TbColumnBase<Hike>.Width), "7rem"));
         }, resizable: true);
 
         Assert.Contains("min-inline-size: calc(10ch + 6rem)", StyleOf(cut, "Day"));

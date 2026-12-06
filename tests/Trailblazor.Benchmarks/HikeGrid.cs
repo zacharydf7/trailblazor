@@ -25,11 +25,11 @@ public static class HikeGrid
 
     private static void Column(RenderTreeBuilder builder, Expression<Func<Hike, object?>> field)
     {
-        builder.OpenComponent<TbColumn<Hike>>(0);
-        builder.AddComponentParameter(1, nameof(TbColumn<Hike>.Field), field);
-        builder.AddComponentParameter(2, nameof(TbColumn<Hike>.Sortable), true);
-        builder.AddComponentParameter(3, nameof(TbColumn<Hike>.Filterable), true);
-        builder.AddComponentParameter(4, nameof(TbColumn<Hike>.Groupable), true);
+        builder.OpenComponent<TbColumn<Hike, object?>>(0);
+        builder.AddComponentParameter(1, nameof(TbColumn<Hike, object?>.Field), field);
+        builder.AddComponentParameter(2, nameof(TbColumn<Hike, object?>.Sortable), true);
+        builder.AddComponentParameter(3, nameof(TbColumn<Hike, object?>.Filterable), true);
+        builder.AddComponentParameter(4, nameof(TbColumn<Hike, object?>.Groupable), true);
         builder.CloseComponent();
     }
 }

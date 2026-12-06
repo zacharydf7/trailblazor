@@ -20,8 +20,8 @@
 
     private string? _saved;
 
-    private static string? NeedsName(object? name) =>
-        string.IsNullOrWhiteSpace(name as string) ? "Give the trail a name." : null;
+    private static string? NeedsName(string? name) =>
+        string.IsNullOrWhiteSpace(name) ? "Give the trail a name." : null;
 
     // The trails are records, so a saved row replaces its trail with a copy holding the row's new values.
     private void Save(GridRowEdit<Trail> edit)

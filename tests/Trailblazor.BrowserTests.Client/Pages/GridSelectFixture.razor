@@ -5,12 +5,12 @@
 <TbDataGrid TItem="string" Items="Trails" AriaLabel="Trails" KeySelector="trail => trail" CellNavigation
             SelectionMode="SelectionMode.Multiple" @bind-SelectedItems="_selected">
     <TbColumn Field="trail => trail" Title="Name" Id="name" />
-    <TbColumn Title="Note" Id="note">
+    <TbTemplateColumn Title="Note" Id="note">
         <CellTemplate>
             <input aria-label="Note for @context" value="hello" />
             <div contenteditable aria-label="Free note for @context" role="textbox">hello</div>
         </CellTemplate>
-    </TbColumn>
+    </TbTemplateColumn>
 </TbDataGrid>
 <output aria-label="Selected">@string.Join(", ", (_selected ?? []).Order())</output>
 <TbDataGrid TItem="int" DataProvider="LoadAsync" AriaLabel="Numbers" Virtualize Height="15rem" CellNavigation

@@ -54,13 +54,14 @@ public class TbDataGridLabelsTests : BunitContext
         {
             parameters.Add(grid => grid.Items, _hikes).Add(grid => grid.AriaLabel, "Hikes")
                 .Add(grid => grid.KeySelector, hike => hike.Id).Add(grid => grid.Labels, Words)
-                .AddChildContent<TbColumn<Hike>>(column => column.Add(name => name.Field, hike => hike.Name)
+                .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(name => name.Field, hike => hike.Name)
                     .Add(name => name.Sortable, true).Add(name => name.Filterable, true)
                     .Add(name => name.Editable, true))
-                .AddChildContent<TbColumn<Hike>>(column => column.Add(length => length.Field, hike => hike.LengthKm)
+                .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(length => length.Field,
+                    hike => hike.LengthKm)
                     .Add(length => length.Sortable, true).Add(length => length.Filterable, true)
                     .Add(length => length.Editable, true).Add(length => length.Aggregate, aggregate))
-                .AddChildContent<TbColumn<Hike>>(column => column.Add(loop => loop.Field, hike => hike.Loop)
+                .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(loop => loop.Field, hike => hike.Loop)
                     .Add(loop => loop.Filterable, true).Add(loop => loop.Groupable, true));
             configure?.Invoke(parameters);
         });

@@ -41,7 +41,8 @@ public class TbDataGridLazyTreeTests : BunitContext
                     return Task.FromResult<IEnumerable<Folder>>(Children[folder.Id]);
                 }))
                 .Add(grid => grid.HasChildren, folder => folder != Music)
-                .AddChildContent<TbColumn<Folder>>(column => column.Add(name => name.Field, folder => folder.Name)
+                .AddChildContent<TbColumn<Folder, object?>>(column => column.Add(name => name.Field,
+                    folder => folder.Name)
                     .Add(name => name.Filterable, true));
             configure?.Invoke(parameters);
         });
@@ -274,8 +275,8 @@ public class TbDataGridLazyTreeTests : BunitContext
         await using var renderer = new HtmlRenderer(Services, NullLoggerFactory.Instance);
         RenderFragment columns = builder =>
         {
-            builder.OpenComponent<TbColumn<Folder>>(0);
-            builder.AddComponentParameter(1, nameof(TbColumn<Folder>.Field),
+            builder.OpenComponent<TbColumn<Folder, object?>>(0);
+            builder.AddComponentParameter(1, nameof(TbColumn<Folder, object?>.Field),
                 (System.Linq.Expressions.Expression<Func<Folder, object?>>)(folder => folder.Name));
             builder.CloseComponent();
         };

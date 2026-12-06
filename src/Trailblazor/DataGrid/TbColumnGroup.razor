@@ -9,8 +9,8 @@
     [Parameter, EditorRequired]
     public string Title { get; set; } = "";
 
-    /// <summary>The group's columns: <see cref="TbColumn{TItem}"/>s, and other groups to nest under this one.
-    /// </summary>
+    /// <summary>The group's columns: <see cref="TbColumn{TItem, TValue}"/>s and
+    /// <see cref="TbTemplateColumn{TItem}"/>s, and other groups to nest under this one.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 

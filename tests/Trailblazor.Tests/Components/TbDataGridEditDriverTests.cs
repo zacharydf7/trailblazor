@@ -215,17 +215,17 @@ public class TbDataGridEditDriverTests : BunitContext
             .Add(grid => grid.OnBatchSave, (GridBatchEdit<Hike> batch) => _batches.Add(batch))
             .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Hike>>(0);
-                builder.AddComponentParameter(1, nameof(TbColumn<Hike>.Field), Field(hike => hike.Name));
-                builder.AddComponentParameter(2, nameof(TbColumn<Hike>.Editable), true);
+                builder.OpenComponent<TbColumn<Hike, object?>>(0);
+                builder.AddComponentParameter(1, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.Name));
+                builder.AddComponentParameter(2, nameof(TbColumn<Hike, object?>.Editable), true);
                 builder.CloseComponent();
-                builder.OpenComponent<TbColumn<Hike>>(3);
-                builder.AddComponentParameter(4, nameof(TbColumn<Hike>.Field), Field(hike => hike.LengthKm));
-                builder.AddComponentParameter(5, nameof(TbColumn<Hike>.Title), "Length (km)");
-                builder.AddComponentParameter(6, nameof(TbColumn<Hike>.Editable), true);
+                builder.OpenComponent<TbColumn<Hike, object?>>(3);
+                builder.AddComponentParameter(4, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.LengthKm));
+                builder.AddComponentParameter(5, nameof(TbColumn<Hike, object?>.Title), "Length (km)");
+                builder.AddComponentParameter(6, nameof(TbColumn<Hike, object?>.Editable), true);
                 builder.CloseComponent();
-                builder.OpenComponent<TbColumn<Hike>>(7);
-                builder.AddComponentParameter(8, nameof(TbColumn<Hike>.Field), Field(hike => hike.Region));
+                builder.OpenComponent<TbColumn<Hike, object?>>(7);
+                builder.AddComponentParameter(8, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.Region));
                 builder.CloseComponent();
             })));
 

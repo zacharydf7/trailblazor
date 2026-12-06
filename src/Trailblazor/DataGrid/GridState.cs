@@ -6,8 +6,8 @@ namespace Trailblazor;
 /// and column widths, order, visibility and pins, bound with <see cref="TbDataGrid{TItem}.State"/>. It serializes with
 /// System.Text.Json, so an app can save it, such as to local storage, and restore it later; a filter's values read
 /// back from JSON take the type of their column's values, except on a column with
-/// <see cref="TbColumn{TItem}.FilterBy"/>, where they keep the types their JSON gives them. Two states are equal when
-/// their lists hold equal items in the same order and their column widths and pins match.</summary>
+/// <see cref="TbColumnBase{TItem}.FilterBy"/>, where they keep the types their JSON gives them. Two states are equal
+/// when their lists hold equal items in the same order and their column widths and pins match.</summary>
 public sealed record GridState
 {
     /// <summary>The columns the rows sort by, in order, as in <see cref="TbDataGrid{TItem}.Sorts"/>. A null, such as
@@ -54,8 +54,8 @@ public sealed record GridState
 
     /// <summary>The sides the user has pinned columns to from their menus, by column key, in a grid with
     /// <see cref="TbDataGrid{TItem}.PinnableColumns"/>. Each takes the place of the column's own
-    /// <see cref="TbColumn{TItem}.Pinned"/>, and <see cref="ColumnPin.None"/> unpins a column pinned in markup. Empty
-    /// until the user pins or unpins a column. A null reads as none.</summary>
+    /// <see cref="TbColumnBase{TItem}.Pinned"/>, and <see cref="ColumnPin.None"/> unpins a column pinned in markup.
+    /// Empty until the user pins or unpins a column. A null reads as none.</summary>
     public IReadOnlyDictionary<string, ColumnPin> PinnedColumns
     {
         get;

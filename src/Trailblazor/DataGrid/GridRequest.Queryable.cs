@@ -16,14 +16,14 @@ public sealed partial record GridRequest
     /// from one page to the next. It builds the query from expressions an EF Core provider translates to SQL. Each
     /// column key is a key in <paramref name="columns"/> when it's given, or else a path of public properties or
     /// fields from <typeparamref name="T"/>, such as <c>Trail</c> or <c>Shipping.City</c>, the key a
-    /// <see cref="TbColumn{TItem}.Field"/> gives its column. A key it can't find throws an
+    /// <see cref="TbColumn{TItem, TValue}.Field"/> gives its column. A key it can't find throws an
     /// <see cref="InvalidOperationException"/> that names the column. Without <paramref name="columns"/>, a key can
     /// reach any public member path of <typeparamref name="T"/>, so an API that takes requests from a client should
     /// pass <paramref name="columns"/> or apply the request to a projection that holds only the grid's fields. A
-    /// column's <see cref="TbColumn{TItem}.SortBy"/>, <see cref="TbColumn{TItem}.FilterBy"/> and
-    /// <see cref="TbColumn{TItem}.GroupBy"/>, and grouping by a formatted column's text, aren't applied: the key reads
-    /// its member's own value, so map such a column in <paramref name="columns"/> to the value it needs, such as a
-    /// date column grouped by day to <c>hike => hike.Start.Date</c>. Text compares in lower case, and text typed for
+    /// column's <see cref="TbColumnBase{TItem}.SortBy"/>, <see cref="TbColumnBase{TItem}.FilterBy"/> and
+    /// <see cref="TbColumnBase{TItem}.GroupBy"/>, and grouping by a formatted column's text, aren't applied: the key
+    /// reads its member's own value, so map such a column in <paramref name="columns"/> to the value it needs, such as
+    /// a date column grouped by day to <c>hike => hike.Start.Date</c>. Text compares in lower case, and text typed for
     /// a column of another type, such as a time or a <see cref="Guid"/>, is read as that type; a text comparison on
     /// such a column, or on one whose type can't be read from text, throws a <see cref="NotSupportedException"/>. A
     /// date matches a <see cref="DateTime"/> anywhere on that day, or a <see cref="DateTimeOffset"/> anywhere on that
@@ -52,8 +52,8 @@ public sealed partial record GridRequest
     /// as <see cref="ApplyTo{T, TKey}"/>'s do: without <paramref name="columns"/>, a key can reach any public member
     /// path of <typeparamref name="T"/>, so an API that takes requests from a client should pass
     /// <paramref name="columns"/> or give it a projection that holds only the grid's fields, and a column's
-    /// <see cref="TbColumn{TItem}.SortBy"/>, <see cref="TbColumn{TItem}.FilterBy"/> and
-    /// <see cref="TbColumn{TItem}.GroupBy"/>, and grouping by a formatted column's text, aren't applied. It doesn't
+    /// <see cref="TbColumnBase{TItem}.SortBy"/>, <see cref="TbColumnBase{TItem}.FilterBy"/> and
+    /// <see cref="TbColumnBase{TItem}.GroupBy"/>, and grouping by a formatted column's text, aren't applied. It doesn't
     /// work out <see cref="Aggregates"/>; add them to the result with <c>with { Totals = ... }</c>.</summary>
     /// <param name="rows">The rows to give from, such as an EF Core <c>DbSet</c>.</param>
     /// <param name="key">The rows' key, such as <c>hike => hike.Id</c>, which is the last sort.</param>

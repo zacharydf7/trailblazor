@@ -16,7 +16,7 @@ public partial class TbDataGrid<TItem>
     private bool MergesRows => !Virtualize && !IsTree && !Stacks && !CanReorder && _shownColumns.Any(Merges);
 
     // Each row's value in a column the user edits stays in reach of a double-click, a paste and a fill.
-    private bool Merges(TbColumn<TItem> column) => column.SpanRows && !CanEdit(column);
+    private bool Merges(TbColumnBase<TItem> column) => column.SpansRows && !CanEdit(column);
 
     // Rows merge again on each render, since a value can change in place, as when a cell is edited.
     private void ArrangeSpans()
@@ -35,7 +35,7 @@ public partial class TbDataGrid<TItem>
             return;
         }
 
-        List<TbColumn<TItem>> columns = [.. _shownColumns.Where(Merges)];
+        List<TbColumnBase<TItem>> columns = [.. _shownColumns.Where(Merges)];
         foreach (var column in columns)
         {
             List<object> run = [];
@@ -74,7 +74,7 @@ public partial class TbDataGrid<TItem>
         }
     }
 
-    private void Merge(List<object> run, TbColumn<TItem> column)
+    private void Merge(List<object> run, TbColumnBase<TItem> column)
     {
         if (run.Count < 2)
         {
@@ -89,5 +89,6 @@ public partial class TbDataGrid<TItem>
     }
 
     // The rows the cell merges, its own first, none when a merged cell above covers it, or null when it merges nothing.
-    private object[]? MergedRowsOf(object key, TbColumn<TItem> column) => _spans.GetValueOrDefault((key, column.Key));
+    private object[]? MergedRowsOf(object key, TbColumnBase<TItem> column) =>
+        _spans.GetValueOrDefault((key, column.Key));
 }

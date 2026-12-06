@@ -376,12 +376,12 @@ public class TbDataGridProviderGroupTests : BunitContext
             .Add(grid => grid.Groups, ["Difficulty"]).Add(grid => grid.Virtualize, true)
             .Add(grid => grid.Height, "20rem").Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Hike>>(0);
-                builder.AddAttribute(1, nameof(TbColumn<Hike>.Field), Field(hike => hike.Name));
+                builder.OpenComponent<TbColumn<Hike, object?>>(0);
+                builder.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.Name));
                 builder.CloseComponent();
-                builder.OpenComponent<TbColumn<Hike>>(2);
-                builder.AddAttribute(3, nameof(TbColumn<Hike>.Field), Field(hike => hike.Difficulty));
-                builder.AddAttribute(4, nameof(TbColumn<Hike>.Groupable), true);
+                builder.OpenComponent<TbColumn<Hike, object?>>(2);
+                builder.AddAttribute(3, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.Difficulty));
+                builder.AddAttribute(4, nameof(TbColumn<Hike, object?>.Groupable), true);
                 builder.CloseComponent();
             })));
 
@@ -585,21 +585,21 @@ public class TbDataGridProviderGroupTests : BunitContext
 
     private static void Columns(RenderTreeBuilder builder)
     {
-        builder.OpenComponent<TbColumn<Hike>>(0);
-        builder.AddAttribute(1, nameof(TbColumn<Hike>.Field), Field(hike => hike.Name));
-        builder.AddAttribute(2, nameof(TbColumn<Hike>.Sortable), true);
+        builder.OpenComponent<TbColumn<Hike, object?>>(0);
+        builder.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.Name));
+        builder.AddAttribute(2, nameof(TbColumn<Hike, object?>.Sortable), true);
         builder.CloseComponent();
-        builder.OpenComponent<TbColumn<Hike>>(3);
-        builder.AddAttribute(4, nameof(TbColumn<Hike>.Field), Field(hike => hike.Difficulty));
-        builder.AddAttribute(5, nameof(TbColumn<Hike>.Groupable), true);
+        builder.OpenComponent<TbColumn<Hike, object?>>(3);
+        builder.AddAttribute(4, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.Difficulty));
+        builder.AddAttribute(5, nameof(TbColumn<Hike, object?>.Groupable), true);
         builder.CloseComponent();
-        builder.OpenComponent<TbColumn<Hike>>(6);
-        builder.AddAttribute(7, nameof(TbColumn<Hike>.Field), Field(hike => hike.Loop));
-        builder.AddAttribute(8, nameof(TbColumn<Hike>.Groupable), true);
+        builder.OpenComponent<TbColumn<Hike, object?>>(6);
+        builder.AddAttribute(7, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.Loop));
+        builder.AddAttribute(8, nameof(TbColumn<Hike, object?>.Groupable), true);
         builder.CloseComponent();
-        builder.OpenComponent<TbColumn<Hike>>(9);
-        builder.AddAttribute(10, nameof(TbColumn<Hike>.Field), Field(hike => hike.LengthKm));
-        builder.AddAttribute(11, nameof(TbColumn<Hike>.Aggregate), ColumnAggregate.Sum);
+        builder.OpenComponent<TbColumn<Hike, object?>>(9);
+        builder.AddAttribute(10, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.LengthKm));
+        builder.AddAttribute(11, nameof(TbColumn<Hike, object?>.Aggregate), ColumnAggregate.Sum);
         builder.CloseComponent();
     }
 }

@@ -4,7 +4,7 @@
                 RowVersion="job => job.Status">
         <TbColumn Field="job => job.Name" />
         <TbColumn Field="job => job.Status" />
-        <TbColumn Title="Actions" Id="actions">
+        <TbTemplateColumn Title="Actions" Id="actions">
             <CellTemplate>
                 @if (context.Status == JobStatus.Queued)
                 {
@@ -17,7 +17,7 @@
                               aria-label="@($"Cancel {context.Name}")">Cancel</TbButton>
                 }
             </CellTemplate>
-        </TbColumn>
+        </TbTemplateColumn>
     </TbDataGrid>
 </TbStack>
 

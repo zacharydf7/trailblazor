@@ -33,10 +33,12 @@ public class TbDataGridTreeTests : BunitContext
                 .Add(grid => grid.KeySelector, folder => folder.Id)
                 .Add(grid => grid.ChildrenSelector, folder => folder.Children)
                 .Add(grid => grid.ExpandedParentsChanged, (IReadOnlyCollection<Folder> open) => Reported.Add(open))
-                .AddChildContent<TbColumn<Folder>>(column => column.Add(name => name.Field, folder => folder.Name)
+                .AddChildContent<TbColumn<Folder, object?>>(column => column.Add(name => name.Field,
+                    folder => folder.Name)
                     .Add(name => name.Sortable, true).Add(name => name.Filterable, true)
                     .Add(name => name.Groupable, true))
-                .AddChildContent<TbColumn<Folder>>(column => column.Add(size => size.Field, folder => folder.Size)
+                .AddChildContent<TbColumn<Folder, object?>>(column => column.Add(size => size.Field,
+                    folder => folder.Size)
                     .Add(size => size.Sortable, true).Add(size => size.Aggregate, ColumnAggregate.Sum));
             configure?.Invoke(parameters);
         });

@@ -19930,7 +19930,10 @@ public static class ExampleCatalog
                     + "selection gives each row a checkbox and adds one to the header that selects every row on the "
                     + "page, or every matching row, as "
                     + "[Select every matching row](components/data-grid#select-matching) shows. `Single` uses radio "
-                    + "buttons. A column's `CellTemplate` can hold buttons.",
+                    + "buttons.\n\nEach `TbColumn` shows a `Field` and takes its value type from it, so a "
+                    + "column of `trail => trail.LengthKm` holds a `double`. A `TbTemplateColumn`, such as Plan here, "
+                    + "has no field: it draws each cell with its `CellTemplate`, which can hold buttons, and needs a "
+                    + "`Title` or an `Id`.",
                     typeof(DataGridExample)),
                 new("row-click", "Clicking a row", "With a `SelectionMode` set, a click on a row selects it, unless the "
                     + "click lands on a button, link or field inside the row. `RowClickSelects=\"false\"` leaves "
@@ -20036,7 +20039,11 @@ public static class ExampleCatalog
                     + "page shown. `AggregateBy` works out any other total from the rows in `Items`, and "
                     + "`FooterTemplate` draws the cell. "
                     + "A `DataProvider` is asked for the totals in `GridRequest.Aggregates` and gives them back in "
-                    + "`GridResult.Totals`.", typeof(DataGridTotalsExample)),
+                    + "`GridResult.Totals`.\n\n"
+                    + "Inside a grid, Razor takes a column's `TValue` from its `Field`. A column given a method "
+                    + "group, such as Done's `AggregateBy=\"DoneShare\"` here, or one written in a `RenderFragment` "
+                    + "outside the grid, writes both `TItem` and `TValue`.",
+                    typeof(DataGridTotalsExample)),
                 new("pinned-rows", "Pinned rows", "`PinnedTopItems` and `PinnedBottomItems` pin rows above and below "
                     + "the others, such as a target to compare each week with. With a `Height` or `Fill`, they stay "
                     + "in view while the rows scroll, as the headers and totals do.\n\n"
@@ -20105,8 +20112,8 @@ public static class ExampleCatalog
                     + "- With `GridExportRows.All` they return every row and column.\n"
                     + "- `GridExportRows.Selected` gives your own code the same rows as \"Selected rows only\".\n\n"
                     + "Columns:\n"
-                    + "- A column drawn only by its `CellTemplate`, such as Effort here, is exported with the value "
-                    + "its `ExportBy` gives, and left out without one.\n"
+                    + "- A `TbTemplateColumn`, drawn only by its `CellTemplate`, such as Effort here, is exported "
+                    + "with the value its `ExportBy` gives, and left out without one.\n"
                     + "- On a column with a `Field`, `ExportBy` writes its value in place of the field's.\n"
                     + "- `ExportTitle` gives a column another heading in the files, such as Length in kilometers "
                     + "here.\n\n"
@@ -20259,10 +20266,13 @@ public static class ExampleCatalog
                     typeof(DataGridEditExample)),
                 new("custom-editor", "A custom cell editor", "`EditTemplate` draws the field a cell is edited with, "
                     + "here a rating for Scenery. Its context holds the row's `Item` and the `Value` being edited, "
-                    + "which `SetValue` changes; `SaveAsync` and `CancelAsync` end the edit as Enter and Escape do. "
-                    + "`Error` holds why the last save failed, for the field to show: here the column's `Validate` "
-                    + "refuses a rating of no stars. Give the field an `AriaLabel` that names the row, since the cell "
-                    + "has no visible label.", typeof(DataGridEditTemplateExample)),
+                    + "which `SetValue` changes; the value is in the field's own type, here an `int`. `SaveAsync` and "
+                    + "`CancelAsync` end the edit as Enter and Escape do. `Error` holds why the last save failed, for "
+                    + "the field to show: here the column's `Validate`, which gets the rating as an `int` too, "
+                    + "refuses a rating of no stars. Neither needs a cast. `OnCellEdit`'s `GridCellEdit.Value` stays "
+                    + "an `object?`, since one handler serves every column, so `Save` casts it. Give the field an "
+                    + "`AriaLabel` that names the row, since the cell has no visible label.",
+                    typeof(DataGridEditTemplateExample)),
                 new("edit-button", "Edit from a button", "An app's own button, such as an Edit button in an action "
                     + "column, calls `StartEditAsync(item, columnId)` to start an edit in that cell, or, without a "
                     + "column id, in the first editable one. `CancelEditAsync()` cancels the open edit, but focus "
@@ -20531,14 +20541,15 @@ public static class ExampleCatalog
             ],
             Api =
             [
-                typeof(TbDataGrid<>), typeof(TbColumn<>), typeof(TbColumnGroup<>), typeof(DataGridLabels),
+                typeof(TbDataGrid<>), typeof(TbColumn<,>), typeof(TbTemplateColumn<>), typeof(TbColumnGroup<>),
+                typeof(DataGridLabels),
                 typeof(SortableLabels), typeof(ComparisonLabels),
                 typeof(DataGridClasses),
                 typeof(GridRequest), typeof(GridLoadFailure),
                 typeof(GridResult<>), typeof(GridGroup), typeof(GridGroupContext), typeof(GridSort), typeof(GridFilter), typeof(FilterOperator),
                 typeof(FilterJoin), typeof(QueryGroup), typeof(QueryJoin),
                 typeof(GridFilterMode), typeof(GridFilterContext), typeof(ColumnPin), typeof(GridCellEdit<>),
-                typeof(GridCellEditContext<>), typeof(GridEditMode), typeof(GridRowEdit<>), typeof(GridRowDelete<>),
+                typeof(GridCellEditContext<,>), typeof(GridEditMode), typeof(GridRowEdit<>), typeof(GridRowDelete<>),
                 typeof(GridState), typeof(GridSelection), typeof(GridExportRows), typeof(ColumnAggregate), typeof(GridAggregate), typeof(GridBatchEdit<>),
                 typeof(SortableMove<>), typeof(MoveCheck),
             ],
@@ -21071,9 +21082,9 @@ public static class ExampleCatalog
                     <GroupTemplate>…</GroupTemplate>
                     <ChildContent>
                         <TbColumn Field="item => item.Name" Sortable Filterable />
-                        <TbColumn Title="…">
+                        <TbTemplateColumn Title="…">
                             <CellTemplate>…</CellTemplate>
-                        </TbColumn>
+                        </TbTemplateColumn>
                     </ChildContent>
                 </TbDataGrid>
                 """,
@@ -21412,7 +21423,8 @@ public static class ExampleCatalog
             ],
             Api =
             [
-                typeof(TbDataGrid<>), typeof(TbColumn<>), typeof(TreeMove<>), typeof(MoveCheck),
+                typeof(TbDataGrid<>), typeof(TbColumn<,>), typeof(TbTemplateColumn<>), typeof(TreeMove<>),
+                typeof(MoveCheck),
                 typeof(DataGridLabels), typeof(SortableLabels), typeof(DataGridClasses),
             ],
             Keyboard =

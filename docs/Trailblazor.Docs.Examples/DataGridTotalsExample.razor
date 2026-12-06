@@ -5,7 +5,7 @@
     <TbColumn Field="trail => trail.Region" Filterable />
     <TbColumn Field="trail => trail.LengthKm" Title="Length (km)" Format="N1" Aggregate="ColumnAggregate.Sum" />
     <TbColumn Field="trail => trail.ClimbM" Title="Climb (m)" Format="N0" Aggregate="ColumnAggregate.Max" />
-    <TbColumn TItem="Trail" Field="trail => trail.Done" Title="Done" AggregateBy="DoneShare">
+    <TbColumn TItem="Trail" TValue="bool" Field="trail => trail.Done" Title="Done" AggregateBy="DoneShare">
         <FooterTemplate>@context done</FooterTemplate>
     </TbColumn>
 </TbDataGrid>

@@ -8,9 +8,9 @@
 <TbDataGrid TItem="Trail" Items="Trails" AriaLabel="Trail status" KeySelector="trail => trail.Id"
             RowClass="@(trail => trail.Open ? null : "closed-trail")" RowAttributes="trail => Anchor(trail)">
     <TbColumn Field="trail => trail.Name" />
-    <TbColumn Title="Status" Id="status">
+    <TbTemplateColumn Title="Status" Id="status">
         <CellTemplate>@(context.Open ? "Open" : "Closed")</CellTemplate>
-    </TbColumn>
+    </TbTemplateColumn>
 </TbDataGrid>
 
 @code {

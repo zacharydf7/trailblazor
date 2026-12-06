@@ -4,11 +4,11 @@
    to cell, and in list items that are links or plain, one of them a link holding two cut texts and one a link holding
    text cut to a length. *@
 <TbDataGrid TItem="Trail" Items="Trails" AriaLabel="Trails" KeySelector="trail => trail.Id" CellNavigation>
-    <TbColumn TItem="Trail" Id="name" Title="Name" Width="8rem">
+    <TbTemplateColumn TItem="Trail" Id="name" Title="Name" Width="8rem">
         <CellTemplate>
             <TbText As="TextElement.Span" MaxLines="1" ShowFullText Text="@context.Name" />
         </CellTemplate>
-    </TbColumn>
+    </TbTemplateColumn>
     <TbColumn Field="trail => trail.LengthKm" Title="Length (km)" />
 </TbDataGrid>
 <TbButton>Between</TbButton>

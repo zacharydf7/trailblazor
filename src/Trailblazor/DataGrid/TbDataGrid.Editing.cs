@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using Trailblazor.Internal.Events;
 
@@ -49,7 +50,7 @@ public partial class TbDataGrid<TItem>
 
     // An edit already open is saved before another starts, and stays open when it can't be. In row mode an edit covers
     // every editable cell of the row, starting in the one asked for.
-    private async Task StartEditAsync(object key, TbColumn<TItem> column)
+    private async Task StartEditAsync(object key, TbColumnBase<TItem> column)
     {
         if (IsDeleted(key))
         {
@@ -265,7 +266,7 @@ public partial class TbDataGrid<TItem>
 
     // A value edited back to the item's own drops the change, unless the cell is still being saved, since the save is
     // about to change the item.
-    private void KeepChange(object rowKey, TItem item, TbColumn<TItem> column, object? value)
+    private void KeepChange(object rowKey, TItem item, TbColumnBase<TItem> column, object? value)
     {
         var key = (rowKey, column.Key);
         if (Equals(value, column.ValueOf(item)) && !_sending.Contains(key))
@@ -278,7 +279,7 @@ public partial class TbDataGrid<TItem>
         }
     }
 
-    private GridCellEdit<TItem>? ChangeOf(object key, TbColumn<TItem> column) =>
+    private GridCellEdit<TItem>? ChangeOf(object key, TbColumnBase<TItem> column) =>
         _changes.GetValueOrDefault((key, column.Key));
 
     /// <summary>Saves the changes of a grid whose <see cref="EditMode"/> is <see cref="GridEditMode.Batch"/>, as its
@@ -535,12 +536,12 @@ public partial class TbDataGrid<TItem>
             return Format(Labels.EditRequired, TbStrings.FieldRequired, cell.Column.Heading);
         }
 
-        return cell.Column.AnnotationErrorOf(item, value) ?? cell.Column.Validate?.Invoke(item, value);
+        return cell.Column.AnnotationErrorOf(item, value) ?? cell.Column.ValidationErrorOf(item, value);
     }
 
     // A template that shows its value draws again as the value changes.
-    private GridCellEditContext<TItem> ContextOf(GridEdit edit, CellEdit cell) => new(edit.Item, cell.Value,
-        cell.Error, value =>
+    private RenderFragment? EditTemplateOf(GridEdit edit, CellEdit cell) => cell.Column.EditTemplateOf(edit.Item,
+        cell.Value, cell.Error, value =>
         {
             cell.Value = value;
             _editVersion++;
@@ -584,13 +585,13 @@ public partial class TbDataGrid<TItem>
     private static bool IsNew(object key) => ReferenceEquals(key, NewRowKey);
 
     // What is being edited: one cell, or in row mode every editable cell of a row, starting in one.
-    private sealed class GridEdit(TItem item, object key, TbColumn<TItem> start, IReadOnlyList<CellEdit> cells)
+    private sealed class GridEdit(TItem item, object key, TbColumnBase<TItem> start, IReadOnlyList<CellEdit> cells)
     {
         public TItem Item { get; } = item;
 
         public object Key { get; } = key;
 
-        public TbColumn<TItem> Start { get; } = start;
+        public TbColumnBase<TItem> Start { get; } = start;
 
         public IReadOnlyList<CellEdit> Cells { get; } = cells;
 
@@ -600,15 +601,15 @@ public partial class TbDataGrid<TItem>
 
         public string? Error { get; set; }
 
-        public CellEdit? CellOf(TbColumn<TItem> column) => Cells.FirstOrDefault(cell => cell.Column == column);
+        public CellEdit? CellOf(TbColumnBase<TItem> column) => Cells.FirstOrDefault(cell => cell.Column == column);
 
         public bool Untouched => Cells.All(cell => Equals(cell.Value, cell.Initial));
     }
 
     // A cell being edited, and the value its field holds so far.
-    private sealed class CellEdit(TbColumn<TItem> column, object? value)
+    private sealed class CellEdit(TbColumnBase<TItem> column, object? value)
     {
-        public TbColumn<TItem> Column { get; } = column;
+        public TbColumnBase<TItem> Column { get; } = column;
 
         public object? Value { get; set; } = value;
 

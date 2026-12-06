@@ -242,11 +242,11 @@ public class TbDataGridStateTests : BunitContext
         var sequence = 0;
         foreach (var field in fields)
         {
-            builder.OpenComponent<TbColumn<Hike>>(sequence++);
-            builder.AddAttribute(sequence++, nameof(TbColumn<Hike>.Field), field);
-            builder.AddAttribute(sequence++, nameof(TbColumn<Hike>.Sortable), true);
-            builder.AddAttribute(sequence++, nameof(TbColumn<Hike>.Filterable), true);
-            builder.AddAttribute(sequence++, nameof(TbColumn<Hike>.Groupable), true);
+            builder.OpenComponent<TbColumn<Hike, object?>>(sequence++);
+            builder.AddAttribute(sequence++, nameof(TbColumn<Hike, object?>.Field), field);
+            builder.AddAttribute(sequence++, nameof(TbColumn<Hike, object?>.Sortable), true);
+            builder.AddAttribute(sequence++, nameof(TbColumn<Hike, object?>.Filterable), true);
+            builder.AddAttribute(sequence++, nameof(TbColumn<Hike, object?>.Groupable), true);
             builder.CloseComponent();
         }
     }

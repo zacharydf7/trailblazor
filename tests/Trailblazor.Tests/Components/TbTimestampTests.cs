@@ -228,7 +228,8 @@ public class TbTimestampTests : BunitContext
         var cut = Render<CascadingValue<TimeZoneInfo>>(parameters => parameters.Add(cascade => cascade.Value, Tokyo)
             .AddChildContent<TbDataGrid<Departure>>(grid => grid.Add(table => table.AriaLabel, "Departures")
                 .Add(table => table.Items, departures)
-                .AddChildContent<TbColumn<Departure>>(column => column.Add(each => each.Field, trip => trip.Leaves)
+                .AddChildContent<TbColumn<Departure, object?>>(column => column.Add(each => each.Field,
+                    trip => trip.Leaves)
                     .Add(each => each.Format, "g"))));
 
         Assert.Equal(Shown(Expiry, Tokyo, "g"), cut.Find("tbody td").TextContent.Trim());
@@ -247,7 +248,8 @@ public class TbTimestampTests : BunitContext
                 .Add(table => table.Items, departures)
                 .Add(table => table.Filters,
                     [new GridFilter("Leaves", FilterOperator.EqualTo, new DateOnly(2026, 11, 26))])
-                .AddChildContent<TbColumn<Departure>>(column => column.Add(each => each.Field, trip => trip.Leaves)
+                .AddChildContent<TbColumn<Departure, object?>>(column => column.Add(each => each.Field,
+                    trip => trip.Leaves)
                     .Add(each => each.Filterable, true))));
         var workbook = await cut.InvokeAsync(() =>
             cut.FindComponent<TbDataGrid<Departure>>().Instance.ExportExcelAsync());

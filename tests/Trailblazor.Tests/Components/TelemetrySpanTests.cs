@@ -234,9 +234,10 @@ public sealed class TelemetrySpanTests : BunitContext
 
     private static RenderFragment NameColumn() => builder =>
     {
-        builder.OpenComponent<TbColumn<string>>(0);
-        builder.AddAttribute(1, nameof(TbColumn<string>.Field), (Expression<Func<string, object?>>)(name => name));
-        builder.AddAttribute(2, nameof(TbColumn<string>.Title), "Name");
+        builder.OpenComponent<TbColumn<string, object?>>(0);
+        builder.AddAttribute(1, nameof(TbColumn<string, object?>.Field),
+            (Expression<Func<string, object?>>)(name => name));
+        builder.AddAttribute(2, nameof(TbColumn<string, object?>.Title), "Name");
         builder.CloseComponent();
     };
 

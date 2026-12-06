@@ -4,7 +4,7 @@
 <TbDataGrid TItem="Note" Items="_notes" AriaLabel="Notes" KeySelector="note => note.Id">
     <TbColumn Field="note => note.Text" Editable>
         <EditTemplate>
-            <TbTextField TValue="string" AriaLabel="Text" Lines="3" AutoFocus Value="@(context.Value as string)"
+            <TbTextField TValue="string" AriaLabel="Text" Lines="3" AutoFocus Value="@context.Value"
                          ValueChanged="text => context.SetValue(text)" />
         </EditTemplate>
     </TbColumn>
@@ -16,12 +16,12 @@
             OnRowEdit="SaveRow">
     <TbColumn Field="note => note.Text" Editable>
         <EditTemplate>
-            <TbTextField TValue="string" AriaLabel="Row text" AutoFocus Value="@(context.Value as string)"
+            <TbTextField TValue="string" AriaLabel="Row text" AutoFocus Value="@context.Value"
                          ValueChanged="text => context.SetValue(text)" OnBlur="() => _blurs++" />
         </EditTemplate>
     </TbColumn>
     <TbColumn Field="note => note.Tag" Editable
-              Validate="@((note, value) => value is string { Length: > 12 } ? "Keep tags to 12 letters." : null)" />
+              Validate="@((note, tag) => tag?.Length > 12 ? "Keep tags to 12 letters." : null)" />
 </TbDataGrid>
 <output data-testid="row-saves">@_rowSaves</output>
 <output data-testid="blurs">@_blurs</output>

@@ -215,11 +215,12 @@ public class TbDataGridUncountedTests : BunitContext
                 })
                 .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
                 {
-                    builder.OpenComponent<TbColumn<string>>(0);
-                    builder.AddAttribute(1, nameof(TbColumn<string>.Title), "Trail");
-                    builder.AddAttribute(2, nameof(TbColumn<string>.Id), "Trail");
-                    builder.AddAttribute(3, nameof(TbColumn<string>.FilterBy), (Func<string, object?>)(trail => trail));
-                    builder.AddAttribute(4, nameof(TbColumn<string>.Filterable), filterable);
+                    builder.OpenComponent<TbTemplateColumn<string>>(0);
+                    builder.AddAttribute(1, nameof(TbTemplateColumn<string>.Title), "Trail");
+                    builder.AddAttribute(2, nameof(TbTemplateColumn<string>.Id), "Trail");
+                    builder.AddAttribute(3, nameof(TbTemplateColumn<string>.FilterBy),
+                        (Func<string, object?>)(trail => trail));
+                    builder.AddAttribute(4, nameof(TbTemplateColumn<string>.Filterable), filterable);
                     builder.CloseComponent();
                 }));
             configure?.Invoke(parameters);

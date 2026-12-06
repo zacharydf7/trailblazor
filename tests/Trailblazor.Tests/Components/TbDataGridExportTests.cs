@@ -44,30 +44,34 @@ public class TbDataGridExportTests : BunitContext
 
     private static void Columns(RenderTreeBuilder builder)
     {
-        builder.OpenComponent<TbColumn<Hike>>(0);
-        builder.AddAttribute(1, nameof(TbColumn<Hike>.Field), (System.Linq.Expressions.Expression<Func<Hike, object?>>)
+        builder.OpenComponent<TbColumn<Hike, object?>>(0);
+        builder.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field),
+            (System.Linq.Expressions.Expression<Func<Hike, object?>>)
             (hike => hike.Name));
-        builder.AddAttribute(2, nameof(TbColumn<Hike>.Filterable), true);
+        builder.AddAttribute(2, nameof(TbColumn<Hike, object?>.Filterable), true);
         builder.CloseComponent();
-        builder.OpenComponent<TbColumn<Hike>>(3);
-        builder.AddAttribute(4, nameof(TbColumn<Hike>.Field), (System.Linq.Expressions.Expression<Func<Hike, object?>>)
+        builder.OpenComponent<TbColumn<Hike, object?>>(3);
+        builder.AddAttribute(4, nameof(TbColumn<Hike, object?>.Field),
+            (System.Linq.Expressions.Expression<Func<Hike, object?>>)
             (hike => hike.LengthKm));
-        builder.AddAttribute(5, nameof(TbColumn<Hike>.Format), "N1");
-        builder.AddAttribute(6, nameof(TbColumn<Hike>.Sortable), true);
+        builder.AddAttribute(5, nameof(TbColumn<Hike, object?>.Format), "N1");
+        builder.AddAttribute(6, nameof(TbColumn<Hike, object?>.Sortable), true);
         builder.CloseComponent();
-        builder.OpenComponent<TbColumn<Hike>>(7);
-        builder.AddAttribute(8, nameof(TbColumn<Hike>.Field), (System.Linq.Expressions.Expression<Func<Hike, object?>>)
+        builder.OpenComponent<TbColumn<Hike, object?>>(7);
+        builder.AddAttribute(8, nameof(TbColumn<Hike, object?>.Field),
+            (System.Linq.Expressions.Expression<Func<Hike, object?>>)
             (hike => hike.Done));
-        builder.AddAttribute(15, nameof(TbColumn<Hike>.Groupable), true);
+        builder.AddAttribute(15, nameof(TbColumn<Hike, object?>.Groupable), true);
         builder.CloseComponent();
-        builder.OpenComponent<TbColumn<Hike>>(9);
-        builder.AddAttribute(10, nameof(TbColumn<Hike>.Field), (System.Linq.Expressions.Expression<Func<Hike, object?>>)
+        builder.OpenComponent<TbColumn<Hike, object?>>(9);
+        builder.AddAttribute(10, nameof(TbColumn<Hike, object?>.Field),
+            (System.Linq.Expressions.Expression<Func<Hike, object?>>)
             (hike => hike.Walked));
-        builder.AddAttribute(11, nameof(TbColumn<Hike>.Format), "yyyy-MM-dd");
+        builder.AddAttribute(11, nameof(TbColumn<Hike, object?>.Format), "yyyy-MM-dd");
         builder.CloseComponent();
-        builder.OpenComponent<TbColumn<Hike>>(12);
-        builder.AddAttribute(13, nameof(TbColumn<Hike>.Title), "Actions");
-        builder.AddAttribute(14, nameof(TbColumn<Hike>.CellTemplate), (RenderFragment<Hike>)(_ => _ => { }));
+        builder.OpenComponent<TbTemplateColumn<Hike>>(12);
+        builder.AddAttribute(13, nameof(TbTemplateColumn<Hike>.Title), "Actions");
+        builder.AddAttribute(14, nameof(TbTemplateColumn<Hike>.CellTemplate), (RenderFragment<Hike>)(_ => _ => { }));
         builder.CloseComponent();
     }
 
@@ -125,22 +129,24 @@ public class TbDataGridExportTests : BunitContext
         var cut = Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.Items, Hikes)
             .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.ChildContent, (RenderFragment)(builder =>
         {
-            builder.OpenComponent<TbColumn<Hike>>(0);
-            builder.AddAttribute(1, nameof(TbColumn<Hike>.Field),
+            builder.OpenComponent<TbColumn<Hike, object?>>(0);
+            builder.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field),
                 (System.Linq.Expressions.Expression<Func<Hike, object?>>)(hike => hike.Name));
-            builder.AddAttribute(2, nameof(TbColumn<Hike>.ExportTitle), "Trail name");
-            builder.AddAttribute(11, nameof(TbColumn<Hike>.ExportBy),
+            builder.AddAttribute(2, nameof(TbColumn<Hike, object?>.ExportTitle), "Trail name");
+            builder.AddAttribute(11, nameof(TbColumn<Hike, object?>.ExportBy),
                 (Func<Hike, object?>)(hike => hike.Name.ToUpperInvariant()));
             builder.CloseComponent();
-            builder.OpenComponent<TbColumn<Hike>>(3);
-            builder.AddAttribute(4, nameof(TbColumn<Hike>.Title), "Distance");
-            builder.AddAttribute(5, nameof(TbColumn<Hike>.CellTemplate), (RenderFragment<Hike>)(_ => _ => { }));
-            builder.AddAttribute(6, nameof(TbColumn<Hike>.ExportBy), (Func<Hike, object?>)(hike => hike.LengthKm));
-            builder.AddAttribute(7, nameof(TbColumn<Hike>.Format), "N2");
+            builder.OpenComponent<TbTemplateColumn<Hike>>(3);
+            builder.AddAttribute(4, nameof(TbTemplateColumn<Hike>.Title), "Distance");
+            builder.AddAttribute(5, nameof(TbTemplateColumn<Hike>.CellTemplate), (RenderFragment<Hike>)(_ => _ => { }));
+            builder.AddAttribute(6, nameof(TbTemplateColumn<Hike>.ExportBy),
+                (Func<Hike, object?>)(hike => hike.LengthKm));
+            builder.AddAttribute(7, nameof(TbTemplateColumn<Hike>.Format), "N2");
             builder.CloseComponent();
-            builder.OpenComponent<TbColumn<Hike>>(8);
-            builder.AddAttribute(9, nameof(TbColumn<Hike>.Title), "Actions");
-            builder.AddAttribute(10, nameof(TbColumn<Hike>.CellTemplate), (RenderFragment<Hike>)(_ => _ => { }));
+            builder.OpenComponent<TbTemplateColumn<Hike>>(8);
+            builder.AddAttribute(9, nameof(TbTemplateColumn<Hike>.Title), "Actions");
+            builder.AddAttribute(10, nameof(TbTemplateColumn<Hike>.CellTemplate),
+                (RenderFragment<Hike>)(_ => _ => { }));
             builder.CloseComponent();
         })));
 
@@ -313,17 +319,17 @@ public class TbDataGridExportTests : BunitContext
         var cut = Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.Items, Hikes)
             .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.ChildContent, (RenderFragment)(builder =>
         {
-            builder.OpenComponent<TbColumn<Hike>>(0);
-            builder.AddAttribute(1, nameof(TbColumn<Hike>.Field),
+            builder.OpenComponent<TbColumn<Hike, object?>>(0);
+            builder.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field),
                 (System.Linq.Expressions.Expression<Func<Hike, object?>>)(hike => hike.Name));
-            builder.AddAttribute(2, nameof(TbColumn<Hike>.Width), "14rem");
+            builder.AddAttribute(2, nameof(TbColumn<Hike, object?>.Width), "14rem");
             builder.CloseComponent();
-            builder.OpenComponent<TbColumn<Hike>>(3);
-            builder.AddAttribute(4, nameof(TbColumn<Hike>.Field),
+            builder.OpenComponent<TbColumn<Hike, object?>>(3);
+            builder.AddAttribute(4, nameof(TbColumn<Hike, object?>.Field),
                 (System.Linq.Expressions.Expression<Func<Hike, object?>>)(hike => hike.LengthKm));
-            builder.AddAttribute(5, nameof(TbColumn<Hike>.Format), "N2");
-            builder.AddAttribute(6, nameof(TbColumn<Hike>.Width), "70px");
-            builder.AddAttribute(7, nameof(TbColumn<Hike>.Aggregate), ColumnAggregate.Sum);
+            builder.AddAttribute(5, nameof(TbColumn<Hike, object?>.Format), "N2");
+            builder.AddAttribute(6, nameof(TbColumn<Hike, object?>.Width), "70px");
+            builder.AddAttribute(7, nameof(TbColumn<Hike, object?>.Aggregate), ColumnAggregate.Sum);
             builder.CloseComponent();
         })));
 
@@ -350,16 +356,16 @@ public class TbDataGridExportTests : BunitContext
         var cut = Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.Items, Hikes)
             .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.ChildContent, (RenderFragment)(builder =>
         {
-            builder.OpenComponent<TbColumn<Hike>>(0);
-            builder.AddAttribute(1, nameof(TbColumn<Hike>.Field),
+            builder.OpenComponent<TbColumn<Hike, object?>>(0);
+            builder.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field),
                 (System.Linq.Expressions.Expression<Func<Hike, object?>>)(hike => hike.LengthKm));
-            builder.AddAttribute(2, nameof(TbColumn<Hike>.Format), "P0");
-            builder.AddAttribute(3, nameof(TbColumn<Hike>.Aggregate), ColumnAggregate.Count);
+            builder.AddAttribute(2, nameof(TbColumn<Hike, object?>.Format), "P0");
+            builder.AddAttribute(3, nameof(TbColumn<Hike, object?>.Aggregate), ColumnAggregate.Count);
             builder.CloseComponent();
-            builder.OpenComponent<TbColumn<Hike>>(4);
-            builder.AddAttribute(5, nameof(TbColumn<Hike>.Field),
+            builder.OpenComponent<TbColumn<Hike, object?>>(4);
+            builder.AddAttribute(5, nameof(TbColumn<Hike, object?>.Field),
                 (System.Linq.Expressions.Expression<Func<Hike, object?>>)(hike => hike.Walked));
-            builder.AddAttribute(6, nameof(TbColumn<Hike>.Aggregate), ColumnAggregate.Max);
+            builder.AddAttribute(6, nameof(TbColumn<Hike, object?>.Aggregate), ColumnAggregate.Max);
             builder.CloseComponent();
         })));
 

@@ -4,14 +4,14 @@
     <TbColumn Field="hike => hike.Id" Title="Hike" />
     <TbColumn Field="hike => hike.Trail" Sortable />
     <TbColumn Field="hike => hike.Date" Format="d" Sortable />
-    <TbColumn Title="Details" Id="details">
+    <TbTemplateColumn Title="Details" Id="details">
         <CellTemplate>
             <TbButton Variant="Variant.Text" Size="Size.Small" aria-haspopup="dialog"
                       aria-label="@($"Details for hike {context.Id}")" OnClick="() => Show(context)">
                 Details
             </TbButton>
         </CellTemplate>
-    </TbColumn>
+    </TbTemplateColumn>
 </TbDataGrid>
 <TbDrawer @bind-Open="_open" Title="@($"Hike {_hike?.Id}")">
     @if (_hike is { } hike)

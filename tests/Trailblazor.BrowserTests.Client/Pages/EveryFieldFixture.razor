@@ -49,7 +49,7 @@
 <TbTreeSelect TItem="string" TKey="string" Label="Tree select" Items="Towns" ItemText="town => town" />
 <TbDataGrid TItem="Hike" AriaLabel="Hikes" Items="Hikes" ShowSearch PageSize="10" PageSizes="PageSizes"
             FilterMode="GridFilterMode.Row" EditMode="GridEditMode.Row">
-    <TbColumn TItem="Hike" Field="hike => hike.Name" Filterable Editable />
+    <TbColumn Field="hike => hike.Name" Filterable Editable />
 </TbDataGrid>
 <TbPagination AriaLabel="Pages" PageCount="10" Compact />
 <TbQueryBuilder Label="Search" Fields="QueryField.For<Hike>()" />

@@ -517,7 +517,7 @@
 @code {
     // A filter menu's condition and, when it needs one, its value, or the start and end of its range; Enter in a value
     // applies the menu.
-    private RenderFragment Condition(TbColumn<TItem> column, ConditionDraft condition, string label,
+    private RenderFragment Condition(TbColumnBase<TItem> column, ConditionDraft condition, string label,
         string valueLabel, string toLabel) => @<div data-part="filter-condition" class="tb-data-grid__filter-condition">
         <TbSelect @ref="condition.Select" TValue="FilterOperator" Size="Size.Small" @bind-Value="condition.Operator"
                   Label="@label">
@@ -805,11 +805,11 @@
                                 <span id="@FormLabelId(cell)" class="tb-data-grid__form-label">
                                     @cell.Column.Heading
                                 </span>
-                                @cell.Column.EditTemplate!(ContextOf(edit, cell))
+                                @EditTemplateOf(edit, cell)
                             </div>
                             break;
                         case ColumnEditor.Custom:
-                            @cell.Column.EditTemplate!(ContextOf(edit, cell))
+                            @EditTemplateOf(edit, cell)
                             break;
                         case ColumnEditor.Number:
                             <TbNumberField TValue="decimal?"
@@ -920,7 +920,7 @@
 
     // A text filter applies when typing pauses; the other fields apply as soon as they change.
     // A template or a list of choices takes the place of the field the column's type would have.
-    private RenderFragment FilterField(TbColumn<TItem> column) => column.FilterKind switch
+    private RenderFragment FilterField(TbColumnBase<TItem> column) => column.FilterKind switch
     {
         _ when column.FilterTemplate is { } template => template(FilterContext(column)),
         _ when column.FilterChoices is not null =>
@@ -957,7 +957,7 @@
 
     private static readonly TimeSpan FilterDelay = TimeSpan.FromMilliseconds(300);
 
-    private RenderFragment HeaderContent(TbColumn<TItem> column, int at, GridSort? sort) =>
+    private RenderFragment HeaderContent(TbColumnBase<TItem> column, int at, GridSort? sort) =>
         @<text>
             @if (column.CanSort)
             {
@@ -994,7 +994,7 @@
             }
         </text>;
 
-    private RenderFragment SortLabel(TbColumn<TItem> column, int at, GridSort? sort) =>
+    private RenderFragment SortLabel(TbColumnBase<TItem> column, int at, GridSort? sort) =>
         @<text>
                     <span>@column.Heading</span>
                     @if (sort is not null)
@@ -1104,7 +1104,7 @@
             }
         </tr>;
 
-    private RenderFragment TotalCell(TbColumn<TItem> column, object? total)
+    private RenderFragment TotalCell(TbColumnBase<TItem> column, object? total)
     {
         if (column.FooterTemplate is { } template)
         {
@@ -1124,7 +1124,7 @@
         </text>;
     }
 
-    private RenderFragment ColumnMenu(TbColumn<TItem> column) =>
+    private RenderFragment ColumnMenu(TbColumnBase<TItem> column) =>
         @<TbMenu Class="tb-data-grid__column-menu" data-part="column-menu">
             <Trigger>
                 <TbIconButton Icon="BuiltInIcons.More" Size="Size.Small" @attributes="context.Attributes"
@@ -1216,7 +1216,7 @@
         </TbMenu>;
 
     // A menu holds a draft of the column's filter, applied with its Apply button; a template applies its own.
-    private RenderFragment FilterMenu(TbColumn<TItem> column)
+    private RenderFragment FilterMenu(TbColumnBase<TItem> column)
     {
         var draft = DraftFor(column);
         var label = IsFiltered(column) ? Format(Labels.FilterOn, TbStrings.DataGridFilterOn, column.Heading)

@@ -69,7 +69,7 @@ public class LoadFailureTests : BunitContext
             .Add(grid => grid.DataProvider, (_, _) => Task.FromResult(new GridResult<Trip>([trip], 1)))
             .Add(grid => grid.Exportable, true).Add(grid => grid.OnLoadFailed, (Exception error) => failed.Add(error))
             .Add(grid => grid.Labels, new DataGridLabels { ExportFailed = "The trips didn't export." })
-            .AddChildContent<TbColumn<Trip>>(column => column.Add(name => name.Field, trip => trip.Name)));
+            .AddChildContent<TbColumn<Trip, object?>>(column => column.Add(name => name.Field, trip => trip.Name)));
         trip.Broken = true;
 
         await cut.Tb().Menu("Export").ChooseAsync("CSV");
@@ -309,9 +309,10 @@ public class LoadFailureTests : BunitContext
 
     private static RenderFragment NameColumn() => builder =>
     {
-        builder.OpenComponent<TbColumn<string>>(0);
-        builder.AddAttribute(1, nameof(TbColumn<string>.Field), (Expression<Func<string, object?>>)(name => name));
-        builder.AddAttribute(2, nameof(TbColumn<string>.Title), "Name");
+        builder.OpenComponent<TbColumn<string, object?>>(0);
+        builder.AddAttribute(1, nameof(TbColumn<string, object?>.Field),
+            (Expression<Func<string, object?>>)(name => name));
+        builder.AddAttribute(2, nameof(TbColumn<string, object?>.Title), "Name");
         builder.CloseComponent();
     };
 }

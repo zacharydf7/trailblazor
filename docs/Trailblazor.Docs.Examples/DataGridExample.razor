@@ -6,13 +6,13 @@
         <TbColumn Field="trail => trail.Region" Sortable />
         <TbColumn Field="trail => trail.LengthKm" Title="Length (km)" Format="N1" Sortable />
         <TbColumn Field="trail => trail.LastHiked" Format="d" Sortable />
-        <TbColumn Title="Plan" Id="plan">
+        <TbTemplateColumn Title="Plan" Id="plan">
             <CellTemplate>
                 <TbButton Variant="Variant.Text" Size="Size.Small" Pressed="_planned == context.Name"
                           PressedChanged="pressed => Plan(context, pressed)"
                           aria-label="@($"Plan {context.Name}")">Plan</TbButton>
             </CellTemplate>
-        </TbColumn>
+        </TbTemplateColumn>
     </TbDataGrid>
     <output aria-label="Chosen and planned">
         @(_chosen.Count == 0 ? "No trails chosen."

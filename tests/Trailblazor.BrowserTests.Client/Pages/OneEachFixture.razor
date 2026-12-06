@@ -10,7 +10,7 @@
 <TbPagination AriaLabel="Trail reports" PageCount="5" @bind-Page="_page" />
 <table aria-label="Plain"><tbody><tr><td>Not a grid</td></tr></tbody></table>
 <TbDataGrid TItem="string" Items="Trails" AriaLabel="Trails">
-    <TbColumn TItem="string" Field="trail => trail" Title="Trail" Sortable />
+    <TbColumn Field="trail => trail" Title="Trail" Sortable />
 </TbDataGrid>
 <section aria-label="Plain region">Not a banner</section>
 <TbBanner Title="Trail closed">The ridge trail is closed today.</TbBanner>

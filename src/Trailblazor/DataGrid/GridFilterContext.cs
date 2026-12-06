@@ -1,6 +1,6 @@
 namespace Trailblazor;
 
-/// <summary>What a column's <see cref="TbColumn{TItem}.FilterTemplate"/> needs: the column's filters, and a way to
+/// <summary>What a column's <see cref="TbColumnBase{TItem}.FilterTemplate"/> needs: the column's filters, and a way to
 /// replace them.</summary>
 public sealed class GridFilterContext
 {
@@ -14,8 +14,8 @@ public sealed class GridFilterContext
         _apply = apply;
     }
 
-    /// <summary>The column's <see cref="TbColumn{TItem}.Id"/>, for the <see cref="GridFilter"/>s the template makes.
-    /// </summary>
+    /// <summary>The column's <see cref="TbColumnBase{TItem}.Id"/>, for the <see cref="GridFilter"/>s the template
+    /// makes.</summary>
     public string Column { get; }
 
     /// <summary>The column's filters now.</summary>

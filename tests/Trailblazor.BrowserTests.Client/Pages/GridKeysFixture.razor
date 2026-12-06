@@ -11,32 +11,32 @@
 <button type="button">After the grid</button>
 <TbDataGrid TItem="int" Items="Few" AriaLabel="Grouped numbers" CellNavigation="_keys" Groups="Parity">
     <TbColumn Field="row => row" Title="Number" />
-    <TbColumn Title="Odd" Id="odd" Groupable GroupBy="row => row % 2 == 1" />
-    <TbColumn Title="Actions" Id="actions">
+    <TbTemplateColumn Title="Odd" Id="odd" Groupable GroupBy="row => row % 2 == 1" />
+    <TbTemplateColumn Title="Actions" Id="actions">
         <CellTemplate>
             <button type="button">Up @context</button>
             <button type="button">Down @context</button>
         </CellTemplate>
-    </TbColumn>
+    </TbTemplateColumn>
 </TbDataGrid>
 <button type="button" @onclick="() => _keys = false">Turn off keys</button>
 <TbDataGrid @ref="_stopGrid" TItem="string" Items="_stops" AriaLabel="Stops in order" CellNavigation
             OnMove="(SortableMove<string> move) => move.ApplyTo(_stops)">
     <TbColumn Field="stop => stop" Title="Stop" Id="stop" />
-    <TbColumn Title="Visit" Id="visit">
+    <TbTemplateColumn Title="Visit" Id="visit">
         <CellTemplate>
             <button type="button" disabled="@_visited.Contains(context)" @onclick="() => Visit(context)">
                 Visit @context
             </button>
         </CellTemplate>
-    </TbColumn>
-    <TbColumn Title="More" Id="more">
+    </TbTemplateColumn>
+    <TbTemplateColumn Title="More" Id="more">
         <CellTemplate>
             <TbMenu Label="@($"More for {context}")">
                 <TbMenuItem>Skip</TbMenuItem>
             </TbMenu>
         </CellTemplate>
-    </TbColumn>
+    </TbTemplateColumn>
 </TbDataGrid>
 <TbDataGrid TItem="int" DataProvider="FailAsync" AriaLabel="Broken numbers" CellNavigation Virtualize Height="8rem">
     <TbColumn Field="row => row" Title="Number" />

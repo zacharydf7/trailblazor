@@ -106,8 +106,8 @@ public class TbDataGridEditTests : BunitContext
         var cut = Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.Items, _hikes)
             .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Hike>>(0);
-                builder.AddAttribute(1, nameof(TbColumn<Hike>.Field), Field(hike => hike.Name));
+                builder.OpenComponent<TbColumn<Hike, object?>>(0);
+                builder.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.Name));
                 builder.CloseComponent();
             })));
 
@@ -260,7 +260,7 @@ public class TbDataGridEditTests : BunitContext
     public async Task LeaveAsync_ShouldRaiseOnBlurAndSaveTheEdit_WhenTheEditorsFieldListensForBlur()
     {
         var blurs = 0;
-        RenderFragment<GridCellEditContext<Hike>> editor = context => field =>
+        RenderFragment<GridCellEditContext<Hike, object?>> editor = context => field =>
         {
             field.OpenComponent<TbTextField<string>>(0);
             field.AddComponentParameter(1, nameof(TbTextField<string>.AriaLabel), "Hike name");
@@ -275,10 +275,10 @@ public class TbDataGridEditTests : BunitContext
             .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.KeySelector, hike => hike.Id)
             .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Hike>>(0);
-                builder.AddComponentParameter(1, nameof(TbColumn<Hike>.Field), Field(hike => hike.Name));
-                builder.AddComponentParameter(2, nameof(TbColumn<Hike>.Editable), true);
-                builder.AddComponentParameter(3, nameof(TbColumn<Hike>.EditTemplate), editor);
+                builder.OpenComponent<TbColumn<Hike, object?>>(0);
+                builder.AddComponentParameter(1, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.Name));
+                builder.AddComponentParameter(2, nameof(TbColumn<Hike, object?>.Editable), true);
+                builder.AddComponentParameter(3, nameof(TbColumn<Hike, object?>.EditTemplate), editor);
                 builder.CloseComponent();
             })));
         await Cell(cut, 1, "Name").DoubleClickAsync(new());
@@ -562,7 +562,7 @@ public class TbDataGridEditTests : BunitContext
         });
 
     // A template for the name that shows its value and its error, with buttons that set a value, save and cancel.
-    private static RenderFragment<GridCellEditContext<Hike>> NameTemplate => context => builder =>
+    private static RenderFragment<GridCellEditContext<Hike, object?>> NameTemplate => context => builder =>
     {
         builder.OpenElement(0, "span");
         builder.AddAttribute(1, "data-part", "shown");
@@ -597,11 +597,11 @@ public class TbDataGridEditTests : BunitContext
             Field(hike => hike.Difficulty), Field(hike => hike.Loop)];
         foreach (var field in fields)
         {
-            builder.OpenComponent<TbColumn<Hike>>(sequence++);
-            builder.AddAttribute(sequence++, nameof(TbColumn<Hike>.Field), field);
-            builder.AddAttribute(sequence++, nameof(TbColumn<Hike>.Editable), true);
-            builder.AddAttribute(sequence++, nameof(TbColumn<Hike>.Validate), validate);
-            builder.AddAttribute(sequence++, nameof(TbColumn<Hike>.EditTemplate),
+            builder.OpenComponent<TbColumn<Hike, object?>>(sequence++);
+            builder.AddAttribute(sequence++, nameof(TbColumn<Hike, object?>.Field), field);
+            builder.AddAttribute(sequence++, nameof(TbColumn<Hike, object?>.Editable), true);
+            builder.AddAttribute(sequence++, nameof(TbColumn<Hike, object?>.Validate), validate);
+            builder.AddAttribute(sequence++, nameof(TbColumn<Hike, object?>.EditTemplate),
                 template && field == fields[0] ? NameTemplate : null);
             builder.CloseComponent();
         }
@@ -613,10 +613,10 @@ public class TbDataGridEditTests : BunitContext
             parameters.Add(grid => grid.Items, [new Camp(1, "Aspen Flat")]).Add(grid => grid.AriaLabel, "Camps")
                 .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
                 {
-                    builder.OpenComponent<TbColumn<Camp>>(0);
-                    builder.AddAttribute(1, nameof(TbColumn<Camp>.Field),
+                    builder.OpenComponent<TbColumn<Camp, object?>>(0);
+                    builder.AddAttribute(1, nameof(TbColumn<Camp, object?>.Field),
                         (Expression<Func<Camp, object?>>)(camp => camp.Name));
-                    builder.AddAttribute(2, nameof(TbColumn<Camp>.Editable), true);
+                    builder.AddAttribute(2, nameof(TbColumn<Camp, object?>.Editable), true);
                     builder.CloseComponent();
                 }));
             if (handled)

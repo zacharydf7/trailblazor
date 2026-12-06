@@ -9,6 +9,13 @@ site's Upgrading page is built from both.
 
 ### Renamed and removed
 
+#### 2026-12-05
+
+- TbColumn\<TItem> with a Field → TbColumn\<TItem, TValue>, which takes TValue from its Field, such as string for trail => trail.Name. C# that names the type, such as OpenComponent\<TbColumn\<Trail>>, writes both type arguments, and markup that writes TItem="Trail" on the column writes TValue too
+- TbColumn\<TItem> without a Field, such as a column of buttons → TbTemplateColumn\<TItem>
+- TbColumn.Validate taking the value as an object?, such as (trail, value) => ((string?)value)?.Length > 40 ? … → Validate taking it in the field's type, such as (trail, name) => name?.Length > 40 ? …, with no cast
+- GridCellEditContext\<TItem>, whose Value and SetValue(object?) needed casts in an EditTemplate → GridCellEditContext\<TItem, TValue>, whose Value and SetValue(TValue) use the field's type
+
 #### 2026-12-04
 
 - The Trailblazor.Localization package → the Trailblazor package, which holds its translations, TbResourceLocalizer, TbPluralRules, PluralCategory and AddTrailblazorLocalization() in the same namespaces; remove the package reference
@@ -167,6 +174,7 @@ site's Upgrading page is built from both.
 
 #### 2026-12-05
 
+- `TbDataGrid` columns have a value type. `TbColumn<TItem, TValue>` takes `TValue` from its `Field`, so `Validate` gets the value, and an `EditTemplate`'s context holds it, in the field's own type: a `string` for `trail => trail.Name`, a `DateOnly` for a date. A column without a field is a `TbTemplateColumn<TItem>`, which draws its cells with its `CellTemplate` and needs a `Title` or an `Id`. `SortBy`, `FilterBy`, `GroupBy`, `ExportBy`, `FilterChoices`, `AggregateBy` and `FooterTemplate` still take `object?`, since a sort key or a total can have a different type from the field's, and so do `GridCellEdit.Value` and `GridRowEdit.Values`, since one handler serves every column. Razor infers `TValue` from the field inside a grid; where it can't, such as in a `RenderFragment` outside one or with a method group such as `AggregateBy="DoneShare"`, a column writes both `TItem` and `TValue` (#935).
 - TB020 also reports an HTML element's attribute cut short by a quote in its C#, such as `<button @onclick="() => Pick("files")">`, at the line of the attribute's C#. Before, only the compiler's errors in the generated code showed (#1001).
 - The bUnit helpers' `Popover(...).OpenAsync()`, `Popover(...).CloseAsync()` and `Overlay().PressEscapeAsync()` wait for a popover's or overlay's script that attaches late, as the other members that use a script do, and read bUnit's recorded calls on the renderer's dispatcher, so they can no longer throw "Collection was modified". They wait only when the markup says the script is coming: an interactive popover with a bound `Open` or a `TelemetryName` marks its panel with `data-reports-toggles`, and an interactive overlay with `CloseOnClick` has `data-escape-closes`. Without the mark, `OpenAsync()` and `CloseAsync()` return at once and `PressEscapeAsync()` throws at once, as before (#994).
 - The analyzer has a new warning, TB020, for an attribute cut short by a quote in its C#, such as `OnClick="() => Pick("files")"`. It names the leftover, `files")"` in that case, and says to write the C# as `@(...)` or put the other kind of quotes around the attribute. It's reported on any component, not only Trailblazor's, in place of TB018, which called the leftovers unknown parameters (#932).

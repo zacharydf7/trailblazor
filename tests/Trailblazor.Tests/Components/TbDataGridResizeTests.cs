@@ -36,17 +36,20 @@ public class TbDataGridResizeTests : BunitContext
 
     private static void Columns(RenderTreeBuilder builder)
     {
-        builder.OpenComponent<TbColumn<Hike>>(0);
-        builder.AddAttribute(1, nameof(TbColumn<Hike>.Field), (Expression<Func<Hike, object?>>)(hike => hike.Name));
-        builder.AddAttribute(2, nameof(TbColumn<Hike>.MinWidth), "8rem");
+        builder.OpenComponent<TbColumn<Hike, object?>>(0);
+        builder.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field),
+            (Expression<Func<Hike, object?>>)(hike => hike.Name));
+        builder.AddAttribute(2, nameof(TbColumn<Hike, object?>.MinWidth), "8rem");
         builder.CloseComponent();
-        builder.OpenComponent<TbColumn<Hike>>(3);
-        builder.AddAttribute(4, nameof(TbColumn<Hike>.Field), (Expression<Func<Hike, object?>>)(hike => hike.Region));
-        builder.AddAttribute(5, nameof(TbColumn<Hike>.Width), "10rem");
+        builder.OpenComponent<TbColumn<Hike, object?>>(3);
+        builder.AddAttribute(4, nameof(TbColumn<Hike, object?>.Field),
+            (Expression<Func<Hike, object?>>)(hike => hike.Region));
+        builder.AddAttribute(5, nameof(TbColumn<Hike, object?>.Width), "10rem");
         builder.CloseComponent();
-        builder.OpenComponent<TbColumn<Hike>>(6);
-        builder.AddAttribute(7, nameof(TbColumn<Hike>.Field), (Expression<Func<Hike, object?>>)(hike => hike.Notes));
-        builder.AddAttribute(8, nameof(TbColumn<Hike>.Resizable), false);
+        builder.OpenComponent<TbColumn<Hike, object?>>(6);
+        builder.AddAttribute(7, nameof(TbColumn<Hike, object?>.Field),
+            (Expression<Func<Hike, object?>>)(hike => hike.Notes));
+        builder.AddAttribute(8, nameof(TbColumn<Hike, object?>.Resizable), false);
         builder.CloseComponent();
     }
 
@@ -61,8 +64,8 @@ public class TbDataGridResizeTests : BunitContext
             .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
                 Column(builder, 0, hike => hike.Name);
-                Column(builder, 10, hike => hike.Region, nameof(TbColumn<Hike>.Width), "10rem");
-                Column(builder, 20, hike => hike.Notes, nameof(TbColumn<Hike>.MinWidth), "5rem");
+                Column(builder, 10, hike => hike.Region, nameof(TbColumnBase<Hike>.Width), "10rem");
+                Column(builder, 20, hike => hike.Notes, nameof(TbColumnBase<Hike>.MinWidth), "5rem");
                 Column(builder, 30, hike => hike.Id);
             })));
 
@@ -76,8 +79,8 @@ public class TbDataGridResizeTests : BunitContext
         static void Column(RenderTreeBuilder builder, int sequence, Expression<Func<Hike, object?>> field,
             string? name = null, string? value = null)
         {
-            builder.OpenComponent<TbColumn<Hike>>(sequence);
-            builder.AddAttribute(sequence + 1, nameof(TbColumn<Hike>.Field), field);
+            builder.OpenComponent<TbColumn<Hike, object?>>(sequence);
+            builder.AddAttribute(sequence + 1, nameof(TbColumn<Hike, object?>.Field), field);
             if (name is not null)
             {
                 builder.AddAttribute(sequence + 2, name, value);
@@ -95,11 +98,11 @@ public class TbDataGridResizeTests : BunitContext
             .Add(grid => grid.VirtualizeColumns, true).Add(grid => grid.ResizableColumns, true)
             .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Hike>>(0);
-                builder.AddAttribute(1, nameof(TbColumn<Hike>.Field),
+                builder.OpenComponent<TbColumn<Hike, object?>>(0);
+                builder.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field),
                     (Expression<Func<Hike, object?>>)(hike => hike.Notes));
-                builder.AddAttribute(2, nameof(TbColumn<Hike>.MinWidth), "12rem");
-                builder.AddAttribute(3, nameof(TbColumn<Hike>.Resizable), false);
+                builder.AddAttribute(2, nameof(TbColumn<Hike, object?>.MinWidth), "12rem");
+                builder.AddAttribute(3, nameof(TbColumn<Hike, object?>.Resizable), false);
                 builder.CloseComponent();
             })));
 

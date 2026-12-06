@@ -22,9 +22,9 @@ public partial class TbDataGrid<TItem>
 
     /// <summary>Draws only the columns in view, and two either side, for grids with hundreds of columns, as
     /// <see cref="Virtualize"/> does for rows. Pinned columns are always drawn. Each column needs a width the grid knows
-    /// before it's drawn: the width the user resized it to, or else its <see cref="TbColumn{TItem}.Width"/> in px or rem,
-    /// or else 160px; a width in rem follows the page's font size from the next scroll or resize. The arrow keys, Home
-    /// and End reach columns not yet drawn. Not available with column groups.</summary>
+    /// before it's drawn: the width the user resized it to, or else its <see cref="TbColumnBase{TItem}.Width"/> in px
+    /// or rem, or else 160px; a width in rem follows the page's font size from the next scroll or resize. The arrow
+    /// keys, Home and End reach columns not yet drawn. Not available with column groups.</summary>
     [Parameter]
     public bool VirtualizeColumns { get; set; }
 
@@ -33,18 +33,19 @@ public partial class TbDataGrid<TItem>
     private readonly object _spacerAfter = new();
 
     // A column a row draws, or a spacer that holds the width of the unpinned columns it skips.
-    private readonly record struct DrawnColumn(TbColumn<TItem>? Column, double SpacerWidth = 0, object? SpacerKey = null);
+    private readonly record struct DrawnColumn(TbColumnBase<TItem>? Column, double SpacerWidth = 0,
+        object? SpacerKey = null);
 
     private static string SpacerStyle(DrawnColumn drawn) =>
         $"width: {drawn.SpacerWidth.ToString(CultureInfo.InvariantCulture)}px";
 
-    private TbColumn<TItem>? FirstDrawn => _drawnColumns.FirstOrDefault(drawn => drawn.Column is not null).Column;
+    private TbColumnBase<TItem>? FirstDrawn => _drawnColumns.FirstOrDefault(drawn => drawn.Column is not null).Column;
 
     private void ArrangeDrawnColumns()
     {
         _columnPlaces = _shownColumns.Select((column, at) => (column.Key, at)).ToDictionary(place => place.Key,
             place => place.at);
-        List<TbColumn<TItem>> middle = [.. Unpinned];
+        List<TbColumnBase<TItem>> middle = [.. Unpinned];
         if (!VirtualizeColumns || middle.Count == 0)
         {
             _drawnColumns = [.. _shownColumns.Select(column => new DrawnColumn(column))];
@@ -65,14 +66,14 @@ public partial class TbDataGrid<TItem>
 
     // The column's place among all the grid's columns, counted from 1, as aria-colindex gives it. Rows a merged cell
     // covers leave out a cell, so while cells merge every cell gives its place.
-    private int? ColumnIndexOf(TbColumn<TItem> column) =>
+    private int? ColumnIndexOf(TbColumnBase<TItem> column) =>
         VirtualizeColumns || _mergesRows ? LeadCount + _columnPlaces[column.Key] + 1 : null;
 
     // A width the grid knows before the column is drawn: the user's, or else Width in px or rem, or else the default.
-    private double PixelsOf(TbColumn<TItem> column) => KnownPixelsOf(column) ?? DefaultColumnWidth;
+    private double PixelsOf(TbColumnBase<TItem> column) => KnownPixelsOf(column) ?? DefaultColumnWidth;
 
     // The width the user resized the column to, or its Width in px or rem, or null when neither is known.
-    private double? KnownPixelsOf(TbColumn<TItem> column)
+    private double? KnownPixelsOf(TbColumnBase<TItem> column)
     {
         if (_widths.TryGetValue(column.Key, out var width))
         {
@@ -93,7 +94,7 @@ public partial class TbDataGrid<TItem>
     private string? UnpinnedWidths => VirtualizeColumns
         ? string.Join(",", Unpinned.Select(column => PixelsOf(column).ToString(CultureInfo.InvariantCulture))) : null;
 
-    private IEnumerable<TbColumn<TItem>> Unpinned => _shownColumns.Where(column => PinOf(column) == ColumnPin.None);
+    private IEnumerable<TbColumnBase<TItem>> Unpinned => _shownColumns.Where(column => PinOf(column) == ColumnPin.None);
 
     private void OnColumnWindow(ColumnWindowEventArgs args)
     {

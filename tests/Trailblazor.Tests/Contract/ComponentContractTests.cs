@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using AngleSharp.Dom;
 using Bunit;
 using Microsoft.AspNetCore.Components;
@@ -13,9 +14,9 @@ public class ComponentContractTests : BunitContext
     // TbRoot, TbDialogTitle, TbDialogHeader, TbDialogHeaderActions and TbModelField render no element of their own,
     // TbStyles only a <link>, TbThemeHead only a <script>, TbPaletteStyle only a <style> with a nonce and
     // TbInteractiveMark only a hidden mark, which take no class or style; TbRadio, TbCheckboxItem, TbTab, TbOption,
-    // TbToggleItem, TbSplitterPane, TbTreeItem, TbMenuRadioItem,
-    // TbDialogDescription, TbColumn, TbColumnGroup, TbTableOfContentsItem, TbBreadcrumb, TbNavLink, TbNavGroup, TbStep,
-    // TbCarouselSlide, TbDockPanel and TbRibbonTab only render inside their parent (see their parents' tests),
+    // TbToggleItem, TbSplitterPane, TbTreeItem, TbMenuRadioItem, TbDialogDescription, TbColumn, TbTemplateColumn,
+    // TbColumnGroup, TbTableOfContentsItem, TbBreadcrumb, TbNavLink, TbNavGroup, TbStep, TbCarouselSlide, TbDockPanel
+    // and TbRibbonTab only render inside their parent (see their parents' tests),
     // TbTreeItemEnd only in a tree row's template, TbSmartPaste and TbValidationSummary only inside a TbForm,
     // TbDescriptionItem only inside a TbDescriptionList, TbLineSeries, TbAreaSeries, TbScatterSeries,
     // TbBarSeries, TbXAxis, TbYAxis, TbReferenceLine and TbReferenceBand only inside a TbChart, and TbGaugeRange
@@ -28,8 +29,8 @@ public class ComponentContractTests : BunitContext
         typeof(TbRadio<>),
         typeof(TbCheckboxItem<>), typeof(TbTab), typeof(TbOption<>), typeof(TbToggleItem<>), typeof(TbSplitterPane),
         typeof(TbRibbonTab),
-        typeof(TbTreeItem<>), typeof(TbMenuRadioItem<>), typeof(TbDialogDescription), typeof(TbColumn<>),
-        typeof(TbDialogTitle),
+        typeof(TbTreeItem<>), typeof(TbMenuRadioItem<>), typeof(TbDialogDescription), typeof(TbColumn<,>),
+        typeof(TbTemplateColumn<>), typeof(TbDialogTitle),
         typeof(TbTableOfContentsItem), typeof(TbBreadcrumb), typeof(TbNavLink), typeof(TbNavGroup),
         typeof(TbStep), typeof(TbCarouselSlide), typeof(TbColumnGroup<>), typeof(TbModelField),
         typeof(TbDialogHeaderActions), typeof(TbDialogHeader), typeof(TbTreeItemEnd), typeof(TbSmartPaste),
@@ -88,7 +89,8 @@ public class ComponentContractTests : BunitContext
         [typeof(TbPropertyGrid<string>)] = (nameof(TbPropertyGrid<string>.Fields), Array.Empty<PropertyGridField>()),
         [typeof(TbVirtualList<string>)] = (nameof(TbVirtualList<string>.Items), Array.Empty<string>()),
         [typeof(TbTab)] = (nameof(TbTab.Text), "Sample"),
-        [typeof(TbColumn<string>)] = (nameof(TbColumn<string>.Title), "Sample"),
+        [typeof(TbColumn<string, string>)] = (nameof(TbColumn<string, string>.Title), "Sample"),
+        [typeof(TbTemplateColumn<string>)] = (nameof(TbTemplateColumn<string>.Title), "Sample"),
         [typeof(TbModelField)] = (nameof(TbModelField.Name), nameof(string.Length)),
         [typeof(TbWatermark)] = (nameof(TbWatermark.Text), "Sample"),
         [typeof(TbMediaQuery)] = (nameof(TbMediaQuery.Query), "(hover: none)"),
@@ -394,6 +396,8 @@ public class ComponentContractTests : BunitContext
                 var type when type == typeof(Func<CancellationToken, Task>) =>
                     (Func<CancellationToken, Task>)(_ => Task.CompletedTask),
                 var type when type == typeof(Func<string, string>) => (Func<string, string>)(text => text),
+                var type when type == typeof(Expression<Func<string, string>>) =>
+                    (Expression<Func<string, string>>)(text => text),
                 var type when type == typeof(Func<string, DateTimeOffset>) =>
                     (Func<string, DateTimeOffset>)(_ => new DateTimeOffset(2026, 3, 10, 9, 0, 0, TimeSpan.Zero)),
                 var type when type == typeof(Func<string, CancellationToken, IAsyncEnumerable<string>>) =>

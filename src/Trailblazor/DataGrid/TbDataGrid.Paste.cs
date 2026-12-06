@@ -9,7 +9,7 @@ public partial class TbDataGrid<TItem>
     // pasted into as a typed edit.
     private bool CanPaste => EditMode is GridEditMode.Batch or GridEditMode.Cell && _shownColumns.Any(CanPasteInto);
 
-    private bool CanPasteInto(TbColumn<TItem> column) => CanEdit(column) && column.Editor != ColumnEditor.Custom;
+    private bool CanPasteInto(TbColumnBase<TItem> column) => CanEdit(column) && column.Editor != ColumnEditor.Custom;
 
     private Task OnCellsPastedAsync(CellsPasteEventArgs args) => AnsweredAsync(() =>
     {
@@ -72,7 +72,7 @@ public partial class TbDataGrid<TItem>
             return;
         }
 
-        List<(TItem Row, TbColumn<TItem> Column, object? Value)> pasted = [];
+        List<(TItem Row, TbColumnBase<TItem> Column, object? Value)> pasted = [];
         foreach (var (row, column, text) in targets)
         {
             object? value = null;
@@ -111,11 +111,11 @@ public partial class TbDataGrid<TItem>
             return;
         }
 
-        List<(TbColumn<TItem> Column, object? Value)> sources = [.. _shownColumns
+        List<(TbColumnBase<TItem> Column, object? Value)> sources = [.. _shownColumns
             .Where(column => _rangeColumns.Contains(column.Key) && CanPasteInto(column))
             .Select(column => (column, ChangeOf(KeyOf(first), column) is { } change ? change.Value
                 : column.ValueOf(first)))];
-        List<(TItem Row, TbColumn<TItem> Column, object? Value)> filled = [];
+        List<(TItem Row, TbColumnBase<TItem> Column, object? Value)> filled = [];
         foreach (var row in rows.Skip(1).Where(row => !IsDeleted(KeyOf(row))))
         {
             foreach (var (column, source) in sources)
@@ -145,7 +145,7 @@ public partial class TbDataGrid<TItem>
     // Each pasted value with the cell it lands in. One value pasted over a range fills it; otherwise the values run from
     // the range's first cell, or the cell in focus, and stop at the last row and column shown. A cell that can't be
     // edited, that edits with a template, or whose row is marked deleted keeps its value.
-    private List<(TItem Row, TbColumn<TItem> Column, string Text)> PasteTargets(List<List<string>> values,
+    private List<(TItem Row, TbColumnBase<TItem> Column, string Text)> PasteTargets(List<List<string>> values,
         (object Row, string Column) focused)
     {
         if (HasRange && values is [[var only]])
@@ -160,7 +160,7 @@ public partial class TbDataGrid<TItem>
             : _rows.FindIndex(row => Equals(KeyOf(row), focused.Row));
         var left = HasRange ? _shownColumns.FindIndex(column => _rangeColumns.Contains(column.Key))
             : _shownColumns.FindIndex(column => column.Key == focused.Column);
-        List<(TItem, TbColumn<TItem>, string)> targets = [];
+        List<(TItem, TbColumnBase<TItem>, string)> targets = [];
         for (var down = 0; top >= 0 && down < values.Count && top + down < _rows.Count; down++)
         {
             for (var across = 0; left >= 0 && across < values[down].Count && left + across < _shownColumns.Count;
@@ -180,7 +180,7 @@ public partial class TbDataGrid<TItem>
     // Pasted text read as the column's editor reads it, in the current culture and with the column's Format, so text
     // copied from the grid pastes back; a moment with no offset is in the zone the grid shows. A blank cell clears the
     // value.
-    private bool TryReadPasted(TbColumn<TItem> column, string text, out object? value)
+    private bool TryReadPasted(TbColumnBase<TItem> column, string text, out object? value)
     {
         value = null;
         if (column.Editor == ColumnEditor.Text)

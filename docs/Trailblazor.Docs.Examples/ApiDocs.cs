@@ -49,11 +49,11 @@ public static partial class ApiDocs
     };
 
     // A component lists its parameters, apart from Class, Style and attributes, which every component takes, in
-    // Parameters, Content and Events groups, then the public properties of its own that aren't parameters, such as a
-    // layout to save, then its own methods. A type a caller makes, such as options or a controller, lists the
-    // properties it sets with their defaults, then its read-only properties, events and methods. A service interface,
-    // or a handle the library hands out, which has no constructor to call, lists its properties, events and methods,
-    // leaving out the accessor methods the compiler makes for the first two.
+    // Parameters, Content and Events groups, each with its required parameters first, then the public properties of
+    // its own that aren't parameters, such as a layout to save, then its own methods. A type a caller makes, such as
+    // options or a controller, lists the properties it sets with their defaults, then its read-only properties, events
+    // and methods. A service interface, or a handle the library hands out, which has no constructor to call, lists its
+    // properties, events and methods, leaving out the accessor methods the compiler makes for the first two.
     public static ApiType Describe(Type type)
     {
         var id = IdOf(type);
@@ -70,7 +70,8 @@ public static partial class ApiDocs
             .Where(property => component
                 ? property.IsDefined(typeof(ParameterAttribute)) && property.DeclaringType != typeof(TbComponentBase)
                 : property.SetMethod is { IsPublic: true })
-            .OrderBy(property => Depth(property.DeclaringType!))
+            .OrderByDescending(property => property.IsDefined(typeof(EditorRequiredAttribute)))
+            .ThenBy(property => Depth(property.DeclaringType!))
             .ThenBy(property => property.MetadataToken)
             .ToList();
         var defaults = CreateForDefaults(type);
@@ -338,15 +339,15 @@ public static partial class ApiDocs
     private static string Summary(string member, bool links = true) =>
         Summaries.Value.TryGetValue(member, out var summary) ? Text(summary, links) : "";
 
-    // Turns a summary into text: a cref keeps its last two names, such as Variant.Outlined, and links to its table
-    // when it has one.
+    // Turns a summary into text: a cref shows its own text, or else its last two names, such as Variant.Outlined, and
+    // links to its table when it has one.
     private static string Text(XElement summary, bool links)
     {
         var parts = summary.Nodes().Select(node => node switch
         {
             XText text => text.Value,
             XElement { Name.LocalName: "see" } see when see.Attribute("cref") is { } cref =>
-                links && LinkOf(cref.Value) is { } link ? $"[{ShortName(cref.Value)}]({link})" : ShortName(cref.Value),
+                CrefText(see.Value.Trim() is { Length: > 0 } own ? own : ShortName(cref.Value), cref.Value, links),
             XElement { Name.LocalName: "see" } see => see.Attribute("langword")?.Value ?? see.Value,
             XElement { Name.LocalName: "paramref" or "typeparamref" } reference =>
                 reference.Attribute("name")?.Value ?? "",
@@ -356,12 +357,15 @@ public static partial class ApiDocs
         return Whitespace().Replace(string.Concat(parts), " ").Trim();
     }
 
+    private static string CrefText(string text, string cref, bool links) =>
+        links && LinkOf(cref) is { } link ? $"[{text}]({link})" : text;
+
     // A type's table, or a member's row in it, on the API page that lists the type.
     private static string? LinkOf(string cref)
     {
         var name = cref[2..].Split('(')[0];
         var member = cref.StartsWith("T:", StringComparison.Ordinal) ? null : name[(name.LastIndexOf('.') + 1)..];
-        var owner = typeof(TbComponentBase).Assembly.GetType(member is null ? name : name[..name.LastIndexOf('.')]);
+        var owner = Tabled(OwnerOf(cref));
         if (owner is null || !Pages.Value.TryGetValue(owner, out var page))
         {
             return null;
@@ -378,9 +382,30 @@ public static partial class ApiDocs
         return $"{page}#{IdOf(owner)}-{key.ToLowerInvariant()}";
     }
 
+    // The type a cref names, or whose member it names.
+    private static Type? OwnerOf(string cref)
+    {
+        var name = cref[2..].Split('(')[0];
+        return typeof(TbComponentBase).Assembly.GetType(cref.StartsWith("T:", StringComparison.Ordinal) ? name
+            : name[..name.LastIndexOf('.')]);
+    }
+
+    // A base without a table of its own, such as TbColumnBase`1, is read in the table of the first type, by name, that
+    // derives from it.
+    private static Type? Tabled(Type? type) => type is null || Pages.Value.ContainsKey(type) ? type
+        : Pages.Value.Keys.Where(tabled => tabled.BaseType is { } parent && Definition(parent) == type)
+            .OrderBy(tabled => tabled.FullName, StringComparer.Ordinal).FirstOrDefault() ?? type;
+
+    // A member of a base without a table is named for the type whose table holds it, such as TbColumn.Filterable.
     private static string ShortName(string cref)
     {
         var names = cref[(cref.IndexOf(':') + 1)..].Split('(')[0].Split('.');
+        if (!cref.StartsWith("T:", StringComparison.Ordinal) && OwnerOf(cref) is { } owner
+            && Tabled(owner) is { } tabled && tabled != owner)
+        {
+            names[^2] = tabled.Name;
+        }
+
         var name = cref.StartsWith("T:", StringComparison.Ordinal) ? names[^1] : string.Join('.', names[^2..]);
         return Arity().Replace(name, "");
     }

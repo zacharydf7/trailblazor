@@ -8,8 +8,7 @@ namespace Trailblazor;
 /// <see cref="TbDataGrid{TItem}.NewItem"/> made, with each value set on it whose column's field the grid can set.
 /// </param>
 /// <param name="Values">The value of every editable cell in the row, changed or not, by its column's
-/// <see cref="TbColumn{TItem}.Id"/>: of the column's <see cref="TbColumn{TItem}.Field"/>'s type, or what its
-/// <see cref="TbColumn{TItem}.EditTemplate"/> gave.</param>
+/// <see cref="TbColumnBase{TItem}.Id"/>, of the column's <see cref="TbColumn{TItem, TValue}.Field"/>'s type.</param>
 public sealed record GridRowEdit<TItem>(TItem Item, IReadOnlyDictionary<string, object?> Values)
 {
     /// <summary>Set by an <see cref="TbDataGrid{TItem}.OnRowEdit"/> or <see cref="TbDataGrid{TItem}.OnRowAdd"/>

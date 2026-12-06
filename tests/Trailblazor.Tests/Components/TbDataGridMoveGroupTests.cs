@@ -304,10 +304,10 @@ public class TbDataGridMoveGroupTests : BunitContext
 
         builder.AddComponentParameter(sequence + 8, nameof(TbDataGrid<string>.ChildContent), (RenderFragment)(columns =>
         {
-            columns.OpenComponent<TbColumn<string>>(0);
-            columns.AddComponentParameter(1, nameof(TbColumn<string>.Field),
+            columns.OpenComponent<TbColumn<string, object?>>(0);
+            columns.AddComponentParameter(1, nameof(TbColumn<string, object?>.Field),
                 (Expression<Func<string, object?>>)(task => task));
-            columns.AddComponentParameter(2, nameof(TbColumn<string>.Title), "Task");
+            columns.AddComponentParameter(2, nameof(TbColumn<string, object?>.Title), "Task");
             columns.CloseComponent();
         }));
         builder.CloseComponent();

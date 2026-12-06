@@ -33,19 +33,20 @@ public class TbDataGridTotalsTests : BunitContext
     }
 
     private IRenderedComponent<TbDataGrid<Hike>> RenderHikes(
-        Action<ComponentParameterCollectionBuilder<TbColumn<Hike>>> length,
-        Action<ComponentParameterCollectionBuilder<TbColumn<Hike>>>? climb = null, IReadOnlyList<Hike>? items = null) =>
+        Action<ComponentParameterCollectionBuilder<TbColumn<Hike, object?>>> length,
+        Action<ComponentParameterCollectionBuilder<TbColumn<Hike, object?>>>? climb = null,
+        IReadOnlyList<Hike>? items = null) =>
         Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.Items, items ?? Hikes)
             .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.KeySelector, hike => hike.Id)
             .Add(grid => grid.PageSize, 2)
-            .AddChildContent<TbColumn<Hike>>(column => column.Add(name => name.Field, hike => hike.Name)
+            .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(name => name.Field, hike => hike.Name)
                 .Add(name => name.Filterable, true))
-            .AddChildContent<TbColumn<Hike>>(column =>
+            .AddChildContent<TbColumn<Hike, object?>>(column =>
             {
                 column.Add(km => km.Field, hike => hike.LengthKm).Add(km => km.Format, "N1");
                 length(column);
             })
-            .AddChildContent<TbColumn<Hike>>(column =>
+            .AddChildContent<TbColumn<Hike, object?>>(column =>
                 (climb ?? (climb => climb.Add(up => up.Field, hike => hike.Climb))).Invoke(column)));
 
     [Theory]
@@ -96,16 +97,16 @@ public class TbDataGridTotalsTests : BunitContext
             })
             .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Hike>>(0);
-                builder.AddAttribute(1, nameof(TbColumn<Hike>.Field),
+                builder.OpenComponent<TbColumn<Hike, object?>>(0);
+                builder.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field),
                     (System.Linq.Expressions.Expression<Func<Hike, object?>>)(hike => hike.Name));
                 builder.CloseComponent();
                 if (withLength)
                 {
-                    builder.OpenComponent<TbColumn<Hike>>(2);
-                    builder.AddAttribute(3, nameof(TbColumn<Hike>.Field),
+                    builder.OpenComponent<TbColumn<Hike, object?>>(2);
+                    builder.AddAttribute(3, nameof(TbColumn<Hike, object?>.Field),
                         (System.Linq.Expressions.Expression<Func<Hike, object?>>)(hike => hike.LengthKm));
-                    builder.AddAttribute(4, nameof(TbColumn<Hike>.Aggregate), ColumnAggregate.Sum);
+                    builder.AddAttribute(4, nameof(TbColumn<Hike, object?>.Aggregate), ColumnAggregate.Sum);
                     builder.CloseComponent();
                 }
             })));
@@ -133,7 +134,7 @@ public class TbDataGridTotalsTests : BunitContext
                     Totals = new Dictionary<string, object?> { ["LengthKm"] = 35.6 },
                 });
             })
-            .AddChildContent<TbColumn<Hike>>(column => column.Add(km => km.Field, hike => hike.LengthKm)
+            .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(km => km.Field, hike => hike.LengthKm)
                 .Add(km => km.Format, "N1").Add(km => km.Aggregate, ColumnAggregate.Sum)));
 
         cut.WaitForAssertion(() => Assert.Equal("Sum 35.6", cut.Tb().Grid("Hikes").Total("Length km")));
@@ -142,18 +143,18 @@ public class TbDataGridTotalsTests : BunitContext
 
     private IRenderedComponent<TbDataGrid<Hike>> RenderGrouped(bool groupTotals,
         Action<ComponentParameterCollectionBuilder<TbDataGrid<Hike>>>? configure = null,
-        Action<ComponentParameterCollectionBuilder<TbColumn<Hike>>>? length = null,
+        Action<ComponentParameterCollectionBuilder<TbColumn<Hike, object?>>>? length = null,
         IReadOnlyList<string>? groups = null) =>
         Render<TbDataGrid<Hike>>(parameters =>
         {
             parameters.Add(grid => grid.Items, Hikes).Add(grid => grid.AriaLabel, "Hikes")
                 .Add(grid => grid.KeySelector, hike => hike.Id).Add(grid => grid.Groups, groups ?? ["Done"])
                 .Add(grid => grid.GroupTotals, groupTotals)
-                .AddChildContent<TbColumn<Hike>>(column => column.Add(name => name.Field, hike => hike.Name)
+                .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(name => name.Field, hike => hike.Name)
                     .Add(name => name.Groupable, true))
-                .AddChildContent<TbColumn<Hike>>(column => column.Add(done => done.Field, hike => hike.Done)
+                .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(done => done.Field, hike => hike.Done)
                     .Add(done => done.Groupable, true))
-                .AddChildContent<TbColumn<Hike>>(column =>
+                .AddChildContent<TbColumn<Hike, object?>>(column =>
                 {
                     column.Add(km => km.Field, hike => hike.LengthKm).Add(km => km.Format, "N1")
                         .Add(km => km.Aggregate, ColumnAggregate.Sum);
@@ -286,8 +287,8 @@ public class TbDataGridTotalsTests : BunitContext
             .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.KeySelector, hike => hike.Id)
             .Add(grid => grid.HideableColumns, true)
             .Add(grid => grid.State, new GridState { HiddenColumns = ["LengthKm"] })
-            .AddChildContent<TbColumn<Hike>>(column => column.Add(name => name.Field, hike => hike.Name))
-            .AddChildContent<TbColumn<Hike>>(column => column.Add(km => km.Field, hike => hike.LengthKm)
+            .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(name => name.Field, hike => hike.Name))
+            .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(km => km.Field, hike => hike.LengthKm)
                 .Add(km => km.Aggregate, ColumnAggregate.Sum)));
 
         Assert.Empty(cut.FindAll("tfoot"));
@@ -299,7 +300,7 @@ public class TbDataGridTotalsTests : BunitContext
         var cut = Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.Items, Hikes)
             .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.KeySelector, hike => hike.Id)
             .Add(grid => grid.Virtualize, true).Add(grid => grid.Height, "10rem")
-            .AddChildContent<TbColumn<Hike>>(column => column.Add(km => km.Field, hike => hike.LengthKm)
+            .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(km => km.Field, hike => hike.LengthKm)
                 .Add(km => km.Aggregate, ColumnAggregate.Sum)));
 
         Assert.Equal("6", cut.Find("table").GetAttribute("aria-rowcount"));
@@ -356,10 +357,10 @@ public class TbDataGridTotalsTests : BunitContext
                     Totals = new Dictionary<string, object?> { ["LengthKm"] = 35.6, ["Climb"] = 4L },
                 });
             })
-            .AddChildContent<TbColumn<Hike>>(column => column.Add(name => name.Field, hike => hike.Name))
-            .AddChildContent<TbColumn<Hike>>(column => column.Add(km => km.Field, hike => hike.LengthKm)
+            .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(name => name.Field, hike => hike.Name))
+            .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(km => km.Field, hike => hike.LengthKm)
                 .Add(km => km.Format, "N1").Add(km => km.Aggregate, ColumnAggregate.Sum))
-            .AddChildContent<TbColumn<Hike>>(column => column.Add(up => up.Field, hike => hike.Climb)
+            .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(up => up.Field, hike => hike.Climb)
                 .Add(up => up.Format, "N1").Add(up => up.Aggregate, ColumnAggregate.Count)));
 
         cut.WaitForAssertion(() => Assert.Equal("Sum 35.6", cut.Tb().Grid("Hikes").Total("Length km")));
@@ -382,7 +383,7 @@ public class TbDataGridTotalsTests : BunitContext
                 {
                     Totals = new Dictionary<string, object?> { ["LengthKm"] = 35.6 },
                 }))
-            .AddChildContent<TbColumn<Hike>>(column => column.Add(km => km.Field, hike => hike.LengthKm)
+            .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(km => km.Field, hike => hike.LengthKm)
                 .Add(km => km.Aggregate, ColumnAggregate.Sum)));
         cut.WaitForAssertion(() => Assert.Equal("Sum 35.6", cut.Tb().Grid("Hikes").Total("Length km")));
         fail = true;

@@ -30,19 +30,21 @@ public class TbDataGridColumnWindowTests : BunitContext
     // A pinned Id column, then forty sensors; the first two have widths in px and rem.
     private static void Columns(RenderTreeBuilder builder)
     {
-        builder.OpenComponent<TbColumn<Reading>>(0);
-        builder.AddAttribute(1, nameof(TbColumn<Reading>.Field), (Expression<Func<Reading, object?>>)(reading => reading.Id));
-        builder.AddAttribute(2, nameof(TbColumn<Reading>.Pinned), ColumnPin.Start);
+        builder.OpenComponent<TbColumn<Reading, object?>>(0);
+        builder.AddAttribute(1, nameof(TbColumn<Reading, object?>.Field),
+            (Expression<Func<Reading, object?>>)(reading => reading.Id));
+        builder.AddAttribute(2, nameof(TbColumn<Reading, object?>.Pinned), ColumnPin.Start);
         builder.CloseComponent();
         for (var at = 0; at < 40; at++)
         {
             var sensor = at;
-            builder.OpenComponent<TbColumn<Reading>>(3);
+            builder.OpenComponent<TbTemplateColumn<Reading>>(3);
             builder.SetKey(sensor);
-            builder.AddAttribute(4, nameof(TbColumn<Reading>.Id), $"s{sensor}");
-            builder.AddAttribute(5, nameof(TbColumn<Reading>.Title), $"Sensor {sensor}");
-            builder.AddAttribute(6, nameof(TbColumn<Reading>.Width), sensor switch { 0 => "120px", 1 => "5rem", _ => null });
-            builder.AddAttribute(7, nameof(TbColumn<Reading>.CellTemplate),
+            builder.AddAttribute(4, nameof(TbTemplateColumn<Reading>.Id), $"s{sensor}");
+            builder.AddAttribute(5, nameof(TbTemplateColumn<Reading>.Title), $"Sensor {sensor}");
+            builder.AddAttribute(6, nameof(TbTemplateColumn<Reading>.Width),
+                sensor switch { 0 => "120px", 1 => "5rem", _ => null });
+            builder.AddAttribute(7, nameof(TbTemplateColumn<Reading>.CellTemplate),
                 (RenderFragment<Reading>)(reading => cell => cell.AddContent(0, reading.Values[sensor])));
             builder.CloseComponent();
         }

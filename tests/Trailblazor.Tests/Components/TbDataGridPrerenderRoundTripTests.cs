@@ -65,8 +65,8 @@ public class TbDataGridPrerenderRoundTripTests : BunitContext
             }).Add(grid => grid.AriaLabel, "Loops").Add(grid => grid.PrerenderKey, "loops")
             .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Loop>>(0);
-                builder.AddAttribute(1, nameof(TbColumn<Loop>.Field),
+                builder.OpenComponent<TbColumn<Loop, object?>>(0);
+                builder.AddAttribute(1, nameof(TbColumn<Loop, object?>.Field),
                     (Expression<Func<Loop, object?>>)(loop => loop.Name));
                 builder.CloseComponent();
             })));
@@ -120,8 +120,8 @@ public class TbDataGridPrerenderRoundTripTests : BunitContext
 
     private static void Columns(RenderTreeBuilder builder)
     {
-        builder.OpenComponent<TbColumn<LossyHike>>(0);
-        builder.AddAttribute(1, nameof(TbColumn<LossyHike>.Field),
+        builder.OpenComponent<TbColumn<LossyHike, object?>>(0);
+        builder.AddAttribute(1, nameof(TbColumn<LossyHike, object?>.Field),
             (Expression<Func<LossyHike, object?>>)(hike => hike.Name));
         builder.CloseComponent();
     }

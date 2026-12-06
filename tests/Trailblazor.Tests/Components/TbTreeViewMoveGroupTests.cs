@@ -505,10 +505,10 @@ public class TbTreeViewMoveGroupTests : BunitContext
         builder.AddComponentParameter(sequence + 7, nameof(TbDataGrid<Trail>.OnMove), onMove ?? ApplyFlat);
         builder.AddComponentParameter(sequence + 8, nameof(TbDataGrid<Trail>.ChildContent), (RenderFragment)(columns =>
         {
-            columns.OpenComponent<TbColumn<Trail>>(0);
-            columns.AddComponentParameter(1, nameof(TbColumn<Trail>.Field),
+            columns.OpenComponent<TbColumn<Trail, object?>>(0);
+            columns.AddComponentParameter(1, nameof(TbColumn<Trail, object?>.Field),
                 (Expression<Func<Trail, object?>>)(trail => trail.Name));
-            columns.AddComponentParameter(2, nameof(TbColumn<Trail>.Title), "Trail");
+            columns.AddComponentParameter(2, nameof(TbColumn<Trail, object?>.Title), "Trail");
             columns.CloseComponent();
         }));
         builder.CloseComponent();

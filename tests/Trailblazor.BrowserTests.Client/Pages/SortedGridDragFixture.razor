@@ -3,7 +3,7 @@
 @* A reorderable grid taller than its box, sorted from the start, so its handles are off. *@
 <TbDataGrid TItem="string" Items="_stops" AriaLabel="Stops" Height="150px" OnMove="move => move.ApplyTo(_stops)"
             Sorts="_sorts">
-    <TbColumn TItem="string" Field="stop => stop" Title="Stop" Id="stop" Sortable />
+    <TbColumn Field="stop => stop" Title="Stop" Id="stop" Sortable />
 </TbDataGrid>
 
 @code {

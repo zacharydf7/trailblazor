@@ -1,6 +1,6 @@
 namespace Trailblazor;
 
-/// <summary>The total a <see cref="TbColumn{TItem}"/> shows in its grid's totals row.</summary>
+/// <summary>The total a <see cref="TbColumnBase{TItem}">column</see> shows in its grid's totals row.</summary>
 public enum ColumnAggregate
 {
     /// <summary>No total.</summary>

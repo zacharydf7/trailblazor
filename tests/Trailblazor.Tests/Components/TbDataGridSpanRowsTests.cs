@@ -34,15 +34,17 @@ public class TbDataGridSpanRowsTests : BunitContext
         {
             parameters.Add(grid => grid.Items, items ?? Trails).Add(grid => grid.AriaLabel, "Trails")
                 .Add(grid => grid.KeySelector, trail => trail.Id)
-                .AddChildContent<TbColumn<Trail>>(column => column.Add(place => place.Field, trail => trail.Region)
+                .AddChildContent<TbColumn<Trail, object?>>(column => column.Add(place => place.Field,
+                    trail => trail.Region)
                     .Add(place => place.SpanRows, spanRows).Add(place => place.Sortable, true)
                     .Add(place => place.Editable, regionEditable))
-                .AddChildContent<TbColumn<Trail>>(column => column.Add(name => name.Field, trail => trail.Name)
+                .AddChildContent<TbColumn<Trail, object?>>(column => column.Add(name => name.Field, trail => trail.Name)
                     .Add(name => name.Sortable, true).Add(name => name.Filterable, true)
                     .Add(name => name.Editable, nameEditable))
-                .AddChildContent<TbColumn<Trail>>(column => column.Add(km => km.Field, trail => trail.LengthKm)
+                .AddChildContent<TbColumn<Trail, object?>>(column => column.Add(km => km.Field, trail => trail.LengthKm)
                     .Add(km => km.Title, "Length"))
-                .AddChildContent<TbColumn<Trail>>(column => column.Add(grade => grade.Field, trail => trail.Grade)
+                .AddChildContent<TbColumn<Trail, object?>>(column => column.Add(grade => grade.Field,
+                    trail => trail.Grade)
                     .Add(grade => grade.Groupable, true));
             configure?.Invoke(parameters);
         });
@@ -107,11 +109,11 @@ public class TbDataGridSpanRowsTests : BunitContext
         ];
         var cut = Render<TbDataGrid<Trail>>(parameters => parameters.Add(grid => grid.Items, items)
             .Add(grid => grid.AriaLabel, "Trails").Add(grid => grid.KeySelector, trail => trail.Id)
-            .AddChildContent<TbColumn<Trail>>(column => column.Add(place => place.Field, trail => trail.Region)
+            .AddChildContent<TbColumn<Trail, object?>>(column => column.Add(place => place.Field, trail => trail.Region)
                 .Add(place => place.SpanRows, true))
-            .AddChildContent<TbColumn<Trail>>(column => column.Add(grade => grade.Field, trail => trail.Grade)
+            .AddChildContent<TbColumn<Trail, object?>>(column => column.Add(grade => grade.Field, trail => trail.Grade)
                 .Add(grade => grade.SpanRows, true))
-            .AddChildContent<TbColumn<Trail>>(column => column.Add(name => name.Field, trail => trail.Name)));
+            .AddChildContent<TbColumn<Trail, object?>>(column => column.Add(name => name.Field, trail => trail.Name)));
 
         Assert.Equal([3, 0, 0, 2, 0], Spans(cut));
         Assert.Equal(["2", "0", "3", "0", "0"], cut.FindAll("tbody tr[data-part=row]").Select(row =>

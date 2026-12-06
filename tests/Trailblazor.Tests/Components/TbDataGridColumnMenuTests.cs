@@ -38,17 +38,20 @@ public class TbDataGridColumnMenuTests : BunitContext
 
     private static void Columns(RenderTreeBuilder builder)
     {
-        builder.OpenComponent<TbColumn<Hike>>(0);
-        builder.AddAttribute(1, nameof(TbColumn<Hike>.Field), (Expression<Func<Hike, object?>>)(hike => hike.Name));
-        builder.AddAttribute(8, nameof(TbColumn<Hike>.Sortable), true);
+        builder.OpenComponent<TbColumn<Hike, object?>>(0);
+        builder.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field),
+            (Expression<Func<Hike, object?>>)(hike => hike.Name));
+        builder.AddAttribute(8, nameof(TbColumn<Hike, object?>.Sortable), true);
         builder.CloseComponent();
-        builder.OpenComponent<TbColumn<Hike>>(2);
-        builder.AddAttribute(3, nameof(TbColumn<Hike>.Field), (Expression<Func<Hike, object?>>)(hike => hike.Region));
-        builder.AddAttribute(4, nameof(TbColumn<Hike>.Groupable), true);
+        builder.OpenComponent<TbColumn<Hike, object?>>(2);
+        builder.AddAttribute(3, nameof(TbColumn<Hike, object?>.Field),
+            (Expression<Func<Hike, object?>>)(hike => hike.Region));
+        builder.AddAttribute(4, nameof(TbColumn<Hike, object?>.Groupable), true);
         builder.CloseComponent();
-        builder.OpenComponent<TbColumn<Hike>>(5);
-        builder.AddAttribute(6, nameof(TbColumn<Hike>.Field), (Expression<Func<Hike, object?>>)(hike => hike.LengthKm));
-        builder.AddAttribute(7, nameof(TbColumn<Hike>.Sortable), true);
+        builder.OpenComponent<TbColumn<Hike, object?>>(5);
+        builder.AddAttribute(6, nameof(TbColumn<Hike, object?>.Field),
+            (Expression<Func<Hike, object?>>)(hike => hike.LengthKm));
+        builder.AddAttribute(7, nameof(TbColumn<Hike, object?>.Sortable), true);
         builder.CloseComponent();
     }
 

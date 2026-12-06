@@ -46,7 +46,8 @@ public class TbDataGridTreeMoveTests : BunitContext
                 .Add(grid => grid.ChildrenSelector, folder => folder.Children)
                 .Add(grid => grid.ExpandedParents, [.. open.Select(Named)])
                 .Add(grid => grid.OnTreeMove, (TreeMove<Folder> move) => Apply(move))
-                .AddChildContent<TbColumn<Folder>>(column => column.Add(name => name.Field, folder => folder.Name)
+                .AddChildContent<TbColumn<Folder, object?>>(column => column.Add(name => name.Field,
+                    folder => folder.Name)
                     .Add(name => name.Sortable, true).Add(name => name.Filterable, true));
             configure?.Invoke(parameters);
         });

@@ -26,9 +26,10 @@ public class TbDataGridCellRangeTests : BunitContext
         Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.Items, _hikes)
             .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.KeySelector, hike => hike.Id)
             .Add(grid => grid.CellSelection, cellSelection)
-            .AddChildContent<TbColumn<Hike>>(column => column.Add(name => name.Field, hike => hike.Name))
-            .AddChildContent<TbColumn<Hike>>(column => column.Add(region => region.Field, hike => hike.Region))
-            .AddChildContent<TbColumn<Hike>>(column => column.Add(length => length.Field, hike => hike.LengthKm)
+            .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(name => name.Field, hike => hike.Name))
+            .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(region => region.Field, hike => hike.Region))
+            .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(length => length.Field,
+                hike => hike.LengthKm)
                 .Add(length => length.Format, "0.0").Add(length => length.Sortable, true)));
 
     private static List<string> InRange(IRenderedComponent<TbDataGrid<Hike>> cut) =>
@@ -175,9 +176,10 @@ public class TbDataGridCellRangeTests : BunitContext
             .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.KeySelector, hike => hike.Id)
             .Add(grid => grid.CellSelection, true).Add(grid => grid.EditMode, GridEditMode.Batch)
             .Add(grid => grid.OnBatchSave, (GridBatchEdit<Hike> _) => { })
-            .AddChildContent<TbColumn<Hike>>(column => column.Add(name => name.Field, hike => hike.Name)
+            .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(name => name.Field, hike => hike.Name)
                 .Add(name => name.Editable, true).Add(name => name.CellTemplate, hike => $"{hike.Name}!"))
-            .AddChildContent<TbColumn<Hike>>(column => column.Add(region => region.Field, hike => hike.Region)));
+            .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(region => region.Field,
+                hike => hike.Region)));
         await cut.Find("tr[data-key='1'] td[data-column=Name]").DoubleClickAsync(new());
         await cut.Find("[data-part=editor] input").InputAsync(new ChangeEventArgs { Value = "Pine loop" });
         await cut.Find("[data-part=editor]").TriggerEventAsync("ontbeditkey", new GridEditKeyEventArgs { Key = "Enter" });

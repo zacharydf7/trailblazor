@@ -17,16 +17,15 @@ public partial class TbDataGrid<TItem>
     /// cells. Without a range, Ctrl+C copies the cell in focus. Escape, a click or a move without Shift clears the
     /// range. With it on, Shift with an arrow key or a click selects cells rather than rows, even when
     /// <see cref="SelectionMode"/> is <see cref="SelectionMode.Multiple"/>. A cell copies the text of its column's
-    /// <see cref="TbColumn{TItem}.Field"/>, as the CSV export does, so a column with a
-    /// <see cref="TbColumn{TItem}.CellTemplate"/> and no Field copies as blank; a change not yet saved in a grid that
-    /// edits in batches copies as the cell shows it. A virtualized grid with a <see cref="DataProvider"/> selects
-    /// among the rows it has loaded.</summary>
+    /// <see cref="TbColumn{TItem, TValue}.Field"/>, as the CSV export does, so a <see cref="TbTemplateColumn{TItem}"/>
+    /// copies as blank; a change not yet saved in a grid that edits in batches copies as the cell shows it. A
+    /// virtualized grid with a <see cref="DataProvider"/> selects among the rows it has loaded.</summary>
     [Parameter]
     public bool CellSelection { get; set; }
 
     private bool HasRange => _rangeRows.Count > 0;
 
-    private bool InRange(object key, TbColumn<TItem> column) =>
+    private bool InRange(object key, TbColumnBase<TItem> column) =>
         HasRange && _rangeColumns.Contains(column.Key) && _rangeRows.Contains(key);
 
     // An end as the script names it, so it can tell whether the copy is of the range it last reported.
@@ -36,13 +35,13 @@ public partial class TbDataGrid<TItem>
     // The range's rows in the order shown, each with the text of its cells in the range.
     private IEnumerable<IEnumerable<string>> SelectedCellTexts()
     {
-        List<TbColumn<TItem>> columns = [.. _shownColumns.Where(column => _rangeColumns.Contains(column.Key))];
+        List<TbColumnBase<TItem>> columns = [.. _shownColumns.Where(column => _rangeColumns.Contains(column.Key))];
         return _rows.Where(row => _rangeRows.Contains(KeyOf(row)))
             .Select(row => columns.Select(column => CopyTextOf(KeyOf(row), column, row)));
     }
 
     // A batch grid's change not yet saved copies as the cell shows it, rather than as the item holds it.
-    private string CopyTextOf(object key, TbColumn<TItem> column, TItem item) =>
+    private string CopyTextOf(object key, TbColumnBase<TItem> column, TItem item) =>
         (ChangeOf(key, column) is { } change ? column.TextOf(change.Value) : column.TextOf(item)) ?? "";
 
     private void OnCellRange(CellRangeEventArgs args)

@@ -22,8 +22,8 @@
 
     private string? _saved;
 
-    private static string? NeedsName(object? name) =>
-        string.IsNullOrWhiteSpace(name as string) ? "Give the trail a name." : null;
+    private static string? NeedsName(string? name) =>
+        string.IsNullOrWhiteSpace(name) ? "Give the trail a name." : null;
 
     // The trails are records, so each edit replaces one with a copy holding the new value.
     private void Save(GridCellEdit<Trail> edit)

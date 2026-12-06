@@ -63,7 +63,8 @@ public class TbDataGridProviderTreeTests : BunitContext
             parameters.Add(grid => grid.DataProvider, ProvideAsync).Add(grid => grid.AriaLabel, "Folders")
                 .Add(grid => grid.KeySelector, folder => folder.Id)
                 .Add(grid => grid.LoadChildren, load ?? LoadChildrenAsync)
-                .AddChildContent<TbColumn<Folder>>(column => column.Add(name => name.Field, folder => folder.Name)
+                .AddChildContent<TbColumn<Folder, object?>>(column => column.Add(name => name.Field,
+                    folder => folder.Name)
                     .Add(name => name.Sortable, true).Add(name => name.Filterable, true));
             configure?.Invoke(parameters);
         });

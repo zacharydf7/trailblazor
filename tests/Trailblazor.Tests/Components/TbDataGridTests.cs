@@ -238,8 +238,9 @@ public class TbDataGridTests : BunitContext
             .Add(grid => grid.OnRowClick, (Place place) => clicked = place)
             .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Place>>(0);
-                builder.AddAttribute(1, nameof(TbColumn<Place>.Field), (Expression<Func<Place, object?>>)(place =>
+                builder.OpenComponent<TbColumn<Place, object?>>(0);
+                builder.AddAttribute(1, nameof(TbColumn<Place, object?>.Field),
+                    (Expression<Func<Place, object?>>)(place =>
                     place.Name));
                 builder.CloseComponent();
             })));
@@ -275,8 +276,9 @@ public class TbDataGridTests : BunitContext
             .Add(grid => grid.AriaLabel, "Trails").Add(grid => grid.KeySelector, trail => trail.Id)
             .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Trail>>(0);
-                builder.AddAttribute(1, nameof(TbColumn<Trail>.Field), (Expression<Func<Trail, object?>>)(trail =>
+                builder.OpenComponent<TbColumn<Trail, object?>>(0);
+                builder.AddAttribute(1, nameof(TbColumn<Trail, object?>.Field),
+                    (Expression<Func<Trail, object?>>)(trail =>
                     new[] { trail }[0].Name));
                 builder.CloseComponent();
             })));
@@ -302,12 +304,12 @@ public class TbDataGridTests : BunitContext
             .Add(grid => grid.KeySelector, trip => trip.From.City)
             .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Trip>>(0);
-                builder.AddAttribute(1, nameof(TbColumn<Trip>.Field), (Expression<Func<Trip, object?>>)(trip =>
+                builder.OpenComponent<TbColumn<Trip, object?>>(0);
+                builder.AddAttribute(1, nameof(TbColumn<Trip, object?>.Field), (Expression<Func<Trip, object?>>)(trip =>
                     trip.From.City));
                 builder.CloseComponent();
-                builder.OpenComponent<TbColumn<Trip>>(2);
-                builder.AddAttribute(3, nameof(TbColumn<Trip>.Field), (Expression<Func<Trip, object?>>)(trip =>
+                builder.OpenComponent<TbColumn<Trip, object?>>(2);
+                builder.AddAttribute(3, nameof(TbColumn<Trip, object?>.Field), (Expression<Func<Trip, object?>>)(trip =>
                     trip.To.City));
                 builder.CloseComponent();
             })));
@@ -331,11 +333,11 @@ public class TbDataGridTests : BunitContext
         var error = Assert.Throws<InvalidOperationException>(() => RenderTrails(configure: parameters => parameters
             .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Trail>>(0);
-                builder.AddAttribute(1, nameof(TbColumn<Trail>.Id), "name");
+                builder.OpenComponent<TbTemplateColumn<Trail>>(0);
+                builder.AddAttribute(1, nameof(TbTemplateColumn<Trail>.Id), "name");
                 builder.CloseComponent();
-                builder.OpenComponent<TbColumn<Trail>>(2);
-                builder.AddAttribute(3, nameof(TbColumn<Trail>.Id), "name");
+                builder.OpenComponent<TbTemplateColumn<Trail>>(2);
+                builder.AddAttribute(3, nameof(TbTemplateColumn<Trail>.Id), "name");
                 builder.CloseComponent();
             }))));
 
@@ -360,9 +362,10 @@ public class TbDataGridTests : BunitContext
         {
             foreach (var column in order)
             {
-                builder.OpenComponent<TbColumn<Trail>>(0);
-                builder.AddAttribute(1, nameof(TbColumn<Trail>.Title), column);
-                builder.AddAttribute(2, nameof(TbColumn<Trail>.Field), (Expression<Func<Trail, object?>>)(trail =>
+                builder.OpenComponent<TbColumn<Trail, object?>>(0);
+                builder.AddAttribute(1, nameof(TbColumn<Trail, object?>.Title), column);
+                builder.AddAttribute(2, nameof(TbColumn<Trail, object?>.Field),
+                    (Expression<Func<Trail, object?>>)(trail =>
                     column == "Name" ? trail.Name : trail.LengthKm.ToString(CultureInfo.InvariantCulture)));
                 builder.CloseComponent();
             }
@@ -385,9 +388,9 @@ public class TbDataGridTests : BunitContext
             .Add(grid => grid.AriaLabel, "Trails").Add(grid => grid.KeySelector, trail => trail.Id)
             .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Trail>>(0);
-                builder.AddAttribute(1, nameof(TbColumn<Trail>.Id), "name");
-                builder.AddAttribute(2, nameof(TbColumn<Trail>.Field),
+                builder.OpenComponent<TbColumn<Trail, object?>>(0);
+                builder.AddAttribute(1, nameof(TbColumn<Trail, object?>.Id), "name");
+                builder.AddAttribute(2, nameof(TbColumn<Trail, object?>.Field),
                     (Expression<Func<Trail, object?>>)(trail => unit == null ? trail.Name : unit.Name));
                 builder.CloseComponent();
             })));
@@ -403,9 +406,10 @@ public class TbDataGridTests : BunitContext
             .Add(grid => grid.AriaLabel, "Trails").Add(grid => grid.KeySelector, trail => trail.Id)
             .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Trail>>(0);
-                builder.AddAttribute(1, nameof(TbColumn<Trail>.Id), "name");
-                builder.AddAttribute(2, nameof(TbColumn<Trail>.Field), (Expression<Func<Trail, object?>>)(trail =>
+                builder.OpenComponent<TbColumn<Trail, object?>>(0);
+                builder.AddAttribute(1, nameof(TbColumn<Trail, object?>.Id), "name");
+                builder.AddAttribute(2, nameof(TbColumn<Trail, object?>.Field),
+                    (Expression<Func<Trail, object?>>)(trail =>
                     limit.HasValue ? trail.Name.Substring(0, limit.Value) : trail.Name));
                 builder.CloseComponent();
             })));
@@ -418,9 +422,9 @@ public class TbDataGridTests : BunitContext
     {
         RenderFragment Columns(Expression<Func<Trail, object?>> field) => builder =>
         {
-            builder.OpenComponent<TbColumn<Trail>>(0);
-            builder.AddAttribute(1, nameof(TbColumn<Trail>.Id), "shown");
-            builder.AddAttribute(2, nameof(TbColumn<Trail>.Field), field);
+            builder.OpenComponent<TbColumn<Trail, object?>>(0);
+            builder.AddAttribute(1, nameof(TbColumn<Trail, object?>.Id), "shown");
+            builder.AddAttribute(2, nameof(TbColumn<Trail, object?>.Field), field);
             builder.CloseComponent();
         };
         var cut = Render<TbDataGrid<Trail>>(parameters => parameters.Add(grid => grid.Items, Trails)
@@ -437,9 +441,9 @@ public class TbDataGridTests : BunitContext
     {
         RenderFragment Columns(Expression<Func<Spot, object?>> field) => builder =>
         {
-            builder.OpenComponent<TbColumn<Spot>>(0);
-            builder.AddAttribute(1, nameof(TbColumn<Spot>.Id), "shown");
-            builder.AddAttribute(2, nameof(TbColumn<Spot>.Field), field);
+            builder.OpenComponent<TbColumn<Spot, object?>>(0);
+            builder.AddAttribute(1, nameof(TbColumn<Spot, object?>.Id), "shown");
+            builder.AddAttribute(2, nameof(TbColumn<Spot, object?>.Field), field);
             builder.CloseComponent();
         };
         Spot[] spots = [new(1, "Fern Gully", new(2, "Coast", null))];
@@ -458,9 +462,9 @@ public class TbDataGridTests : BunitContext
         RenderFragment columns = builder =>
         {
             var holder = new Holder("Name");
-            builder.OpenComponent<TbColumn<Trail>>(0);
-            builder.AddAttribute(1, nameof(TbColumn<Trail>.Id), "name");
-            builder.AddAttribute(2, nameof(TbColumn<Trail>.Field),
+            builder.OpenComponent<TbColumn<Trail, object?>>(0);
+            builder.AddAttribute(1, nameof(TbColumn<Trail, object?>.Id), "name");
+            builder.AddAttribute(2, nameof(TbColumn<Trail, object?>.Field),
                 (Expression<Func<Trail, object?>>)(trail => holder.Equals(trail) ? null : trail.Name));
             builder.CloseComponent();
         };
@@ -1290,11 +1294,12 @@ public class TbDataGridTests : BunitContext
             .Add(grid => grid.Items, Trails).Add(grid => grid.AriaLabel, "Trails")
             .Add(grid => grid.KeySelector, trail => trail.Id).Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Trail>>(0);
-                builder.AddAttribute(1, nameof(TbColumn<Trail>.Id), "plan");
-                builder.AddAttribute(2, nameof(TbColumn<Trail>.Header),
+                builder.OpenComponent<TbTemplateColumn<Trail>>(0);
+                builder.AddAttribute(1, nameof(TbTemplateColumn<Trail>.Id), "plan");
+                builder.AddAttribute(2, nameof(TbTemplateColumn<Trail>.Header),
                     (RenderFragment)(header => header.AddContent(0, "Plan it")));
-                builder.AddAttribute(3, nameof(TbColumn<Trail>.CellTemplate), (RenderFragment<Trail>)(trail => cell =>
+                builder.AddAttribute(3, nameof(TbTemplateColumn<Trail>.CellTemplate),
+                    (RenderFragment<Trail>)(trail => cell =>
                     cell.AddMarkupContent(0, $"<button>Plan {trail.Name}</button>")));
                 builder.CloseComponent();
             })));
@@ -1406,10 +1411,10 @@ public class TbDataGridTests : BunitContext
         RenderFragment columns = builder =>
         {
             Columns(builder);
-            builder.OpenComponent<TbColumn<Trail>>(10);
-            builder.AddAttribute(11, nameof(TbColumn<Trail>.Id), "length");
-            builder.AddAttribute(12, nameof(TbColumn<Trail>.Sortable), true);
-            builder.AddAttribute(13, nameof(TbColumn<Trail>.SortBy), (Func<Trail, object?>)(trail =>
+            builder.OpenComponent<TbTemplateColumn<Trail>>(10);
+            builder.AddAttribute(11, nameof(TbTemplateColumn<Trail>.Id), "length");
+            builder.AddAttribute(12, nameof(TbTemplateColumn<Trail>.Sortable), true);
+            builder.AddAttribute(13, nameof(TbTemplateColumn<Trail>.SortBy), (Func<Trail, object?>)(trail =>
             {
                 sorted++;
                 return trail.LengthKm;
@@ -1436,9 +1441,10 @@ public class TbDataGridTests : BunitContext
         IReadOnlyCollection<Trail> selected = [];
         RenderFragment columns = builder =>
         {
-            builder.OpenComponent<TbColumn<Trail>>(0);
-            builder.AddAttribute(1, nameof(TbColumn<Trail>.Id), "name");
-            builder.AddAttribute(2, nameof(TbColumn<Trail>.CellTemplate), (RenderFragment<Trail>)(trail => cell =>
+            builder.OpenComponent<TbTemplateColumn<Trail>>(0);
+            builder.AddAttribute(1, nameof(TbTemplateColumn<Trail>.Id), "name");
+            builder.AddAttribute(2, nameof(TbTemplateColumn<Trail>.CellTemplate),
+                (RenderFragment<Trail>)(trail => cell =>
             {
                 drawn.Add(trail.Id);
                 cell.AddContent(0, trail.Name);
@@ -1463,9 +1469,10 @@ public class TbDataGridTests : BunitContext
         var editing = 0;
         RenderFragment columns = builder =>
         {
-            builder.OpenComponent<TbColumn<Trail>>(0);
-            builder.AddAttribute(1, nameof(TbColumn<Trail>.Id), "name");
-            builder.AddAttribute(2, nameof(TbColumn<Trail>.CellTemplate), (RenderFragment<Trail>)(trail => cell =>
+            builder.OpenComponent<TbTemplateColumn<Trail>>(0);
+            builder.AddAttribute(1, nameof(TbTemplateColumn<Trail>.Id), "name");
+            builder.AddAttribute(2, nameof(TbTemplateColumn<Trail>.CellTemplate),
+                (RenderFragment<Trail>)(trail => cell =>
                 cell.AddContent(0, trail.Id == editing ? "Editing" : trail.Name)));
             builder.CloseComponent();
         };
@@ -1487,9 +1494,10 @@ public class TbDataGridTests : BunitContext
         var canCancel = false;
         RenderFragment columns = builder =>
         {
-            builder.OpenComponent<TbColumn<Trail>>(0);
-            builder.AddAttribute(1, nameof(TbColumn<Trail>.Id), "name");
-            builder.AddAttribute(2, nameof(TbColumn<Trail>.CellTemplate), (RenderFragment<Trail>)(trail => cell =>
+            builder.OpenComponent<TbTemplateColumn<Trail>>(0);
+            builder.AddAttribute(1, nameof(TbTemplateColumn<Trail>.Id), "name");
+            builder.AddAttribute(2, nameof(TbTemplateColumn<Trail>.CellTemplate),
+                (RenderFragment<Trail>)(trail => cell =>
                 cell.AddContent(0, canCancel ? "Cancel" : trail.Name)));
             builder.CloseComponent();
         };
@@ -1538,8 +1546,8 @@ public class TbDataGridTests : BunitContext
             .Add(grid => grid.AriaLabel, "Shelters").Add(grid => grid.KeySelector, shelter => shelter.Id)
             .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Shelter>>(0);
-                builder.AddAttribute(1, nameof(TbColumn<Shelter>.Field),
+                builder.OpenComponent<TbColumn<Shelter, object?>>(0);
+                builder.AddAttribute(1, nameof(TbColumn<Shelter, object?>.Field),
                     (Expression<Func<Shelter, object?>>)(shelter => shelter.Name));
                 builder.CloseComponent();
             })));
@@ -1563,10 +1571,10 @@ public class TbDataGridTests : BunitContext
             .Add(grid => grid.RowVersion, hut => hut.Version)
             .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Shelter>>(0);
-                builder.AddAttribute(1, nameof(TbColumn<Shelter>.Field),
+                builder.OpenComponent<TbColumn<Shelter, object?>>(0);
+                builder.AddAttribute(1, nameof(TbColumn<Shelter, object?>.Field),
                     (Expression<Func<Shelter, object?>>)(hut => hut.Name));
-                builder.AddAttribute(2, nameof(TbColumn<Shelter>.Sortable), true);
+                builder.AddAttribute(2, nameof(TbColumn<Shelter, object?>.Sortable), true);
                 builder.CloseComponent();
             })));
         await cut.Tb().Grid("Huts").SortAsync("Name");
@@ -1585,10 +1593,10 @@ public class TbDataGridTests : BunitContext
         IReadOnlyList<GridSort> sorts = [];
         var cut = RenderTrails(columns: builder =>
         {
-            builder.OpenComponent<TbColumn<Trail>>(0);
-            builder.AddAttribute(1, nameof(TbColumn<Trail>.Id), "length");
-            builder.AddAttribute(2, nameof(TbColumn<Trail>.Sortable), true);
-            builder.AddAttribute(3, nameof(TbColumn<Trail>.SortBy), (Func<Trail, object?>)(trail =>
+            builder.OpenComponent<TbTemplateColumn<Trail>>(0);
+            builder.AddAttribute(1, nameof(TbTemplateColumn<Trail>.Id), "length");
+            builder.AddAttribute(2, nameof(TbTemplateColumn<Trail>.Sortable), true);
+            builder.AddAttribute(3, nameof(TbTemplateColumn<Trail>.SortBy), (Func<Trail, object?>)(trail =>
             {
                 sorted++;
                 return trail.LengthKm;
@@ -1611,8 +1619,8 @@ public class TbDataGridTests : BunitContext
             .Add(grid => grid.AriaLabel, "Shelters").Add(grid => grid.KeySelector, shelter => shelter.Id)
             .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Shelter>>(0);
-                builder.AddAttribute(1, nameof(TbColumn<Shelter>.Field),
+                builder.OpenComponent<TbColumn<Shelter, object?>>(0);
+                builder.AddAttribute(1, nameof(TbColumn<Shelter, object?>.Field),
                     (Expression<Func<Shelter, object?>>)(shelter => shelter.Name));
                 builder.CloseComponent();
             })));
@@ -1643,9 +1651,9 @@ public class TbDataGridTests : BunitContext
             Columns(builder);
             if (showLength)
             {
-                builder.OpenComponent<TbColumn<Trail>>(10);
-                builder.AddAttribute(11, nameof(TbColumn<Trail>.Id), "length");
-                builder.AddAttribute(12, nameof(TbColumn<Trail>.Field),
+                builder.OpenComponent<TbColumn<Trail, object?>>(10);
+                builder.AddAttribute(11, nameof(TbColumn<Trail, object?>.Id), "length");
+                builder.AddAttribute(12, nameof(TbColumn<Trail, object?>.Field),
                     (Expression<Func<Trail, object?>>)(trail => trail.LengthKm));
                 builder.CloseComponent();
             }
@@ -2120,11 +2128,12 @@ public class TbDataGridTests : BunitContext
     private IRenderedComponent<TbDataGrid<Camp>> RenderCamps(string? seasonFormat, params Camp[] camps) =>
         Render<TbDataGrid<Camp>>(parameters => parameters.Add(grid => grid.Items, camps)
             .Add(grid => grid.AriaLabel, "Camps").Add(grid => grid.KeySelector, camp => camp.Id)
-            .AddChildContent<TbColumn<Camp>>(column => column.Add(season => season.Field, camp => camp.Season)
+            .AddChildContent<TbColumn<Camp, object?>>(column => column.Add(season => season.Field, camp => camp.Season)
                 .Add(season => season.Format, seasonFormat))
-            .AddChildContent<TbColumn<Camp>>(column => column.Add(water => water.Field, camp => camp.Water))
-            .AddChildContent<TbColumn<Camp>>(column => column.Add(amenities => amenities.Field, camp => camp.Amenities))
-            .AddChildContent<TbColumn<Camp>>(column => column.Add(shade => shade.Field, camp => camp.Shade)));
+            .AddChildContent<TbColumn<Camp, object?>>(column => column.Add(water => water.Field, camp => camp.Water))
+            .AddChildContent<TbColumn<Camp, object?>>(column => column.Add(amenities => amenities.Field,
+                camp => camp.Amenities))
+            .AddChildContent<TbColumn<Camp, object?>>(column => column.Add(shade => shade.Field, camp => camp.Shade)));
 
     private static List<string> CellsOf(IRenderedComponent<TbDataGrid<Camp>> cut, string key) =>
         [.. cut.FindAll($"tr[data-key='{key}'] td").Select(cell => cell.TextContent.Trim())];
@@ -2294,42 +2303,42 @@ public class TbDataGridTests : BunitContext
 
     private static void Columns(RenderTreeBuilder builder)
     {
-        builder.OpenComponent<TbColumn<Trail>>(0);
-        builder.AddAttribute(1, nameof(TbColumn<Trail>.Field),
+        builder.OpenComponent<TbColumn<Trail, object?>>(0);
+        builder.AddAttribute(1, nameof(TbColumn<Trail, object?>.Field),
             (Expression<Func<Trail, object?>>)(trail => trail.Name));
-        builder.AddAttribute(2, nameof(TbColumn<Trail>.Sortable), true);
+        builder.AddAttribute(2, nameof(TbColumn<Trail, object?>.Sortable), true);
         builder.CloseComponent();
-        builder.OpenComponent<TbColumn<Trail>>(3);
-        builder.AddAttribute(4, nameof(TbColumn<Trail>.Field),
+        builder.OpenComponent<TbColumn<Trail, object?>>(3);
+        builder.AddAttribute(4, nameof(TbColumn<Trail, object?>.Field),
             (Expression<Func<Trail, object?>>)(trail => trail.LengthKm));
-        builder.AddAttribute(5, nameof(TbColumn<Trail>.Sortable), true);
+        builder.AddAttribute(5, nameof(TbColumn<Trail, object?>.Sortable), true);
         builder.CloseComponent();
-        builder.OpenComponent<TbColumn<Trail>>(6);
-        builder.AddAttribute(7, nameof(TbColumn<Trail>.Field),
+        builder.OpenComponent<TbColumn<Trail, object?>>(6);
+        builder.AddAttribute(7, nameof(TbColumn<Trail, object?>.Field),
             (Expression<Func<Trail, object?>>)(trail => trail.LastHiked));
-        builder.AddAttribute(8, nameof(TbColumn<Trail>.Format), "d");
+        builder.AddAttribute(8, nameof(TbColumn<Trail, object?>.Format), "d");
         builder.CloseComponent();
     }
 
     // Name, which is filterable, then LengthKm and LastHiked, each pinned as given.
     private static RenderFragment PinnedColumns(ColumnPin name, ColumnPin length, ColumnPin hiked) => builder =>
     {
-        builder.OpenComponent<TbColumn<Trail>>(0);
-        builder.AddAttribute(1, nameof(TbColumn<Trail>.Field),
+        builder.OpenComponent<TbColumn<Trail, object?>>(0);
+        builder.AddAttribute(1, nameof(TbColumn<Trail, object?>.Field),
             (Expression<Func<Trail, object?>>)(trail => trail.Name));
-        builder.AddAttribute(2, nameof(TbColumn<Trail>.Filterable), true);
-        builder.AddAttribute(3, nameof(TbColumn<Trail>.Pinned), name);
+        builder.AddAttribute(2, nameof(TbColumn<Trail, object?>.Filterable), true);
+        builder.AddAttribute(3, nameof(TbColumn<Trail, object?>.Pinned), name);
         builder.CloseComponent();
-        builder.OpenComponent<TbColumn<Trail>>(4);
-        builder.AddAttribute(5, nameof(TbColumn<Trail>.Field),
+        builder.OpenComponent<TbColumn<Trail, object?>>(4);
+        builder.AddAttribute(5, nameof(TbColumn<Trail, object?>.Field),
             (Expression<Func<Trail, object?>>)(trail => trail.LengthKm));
-        builder.AddAttribute(6, nameof(TbColumn<Trail>.Pinned), length);
+        builder.AddAttribute(6, nameof(TbColumn<Trail, object?>.Pinned), length);
         builder.CloseComponent();
-        builder.OpenComponent<TbColumn<Trail>>(7);
-        builder.AddAttribute(8, nameof(TbColumn<Trail>.Field),
+        builder.OpenComponent<TbColumn<Trail, object?>>(7);
+        builder.AddAttribute(8, nameof(TbColumn<Trail, object?>.Field),
             (Expression<Func<Trail, object?>>)(trail => trail.LastHiked));
-        builder.AddAttribute(9, nameof(TbColumn<Trail>.Width), "9rem");
-        builder.AddAttribute(10, nameof(TbColumn<Trail>.Pinned), hiked);
+        builder.AddAttribute(9, nameof(TbColumn<Trail, object?>.Width), "9rem");
+        builder.AddAttribute(10, nameof(TbColumn<Trail, object?>.Pinned), hiked);
         builder.CloseComponent();
     };
 

@@ -56,10 +56,10 @@ public class TbDataGridUndoTests : BunitContext
                     change.Item.Price = (decimal)change.Value!;
                 }
             })
-            .AddChildContent<TbColumn<Gear>>(column => column.Add(name => name.Field, gear => gear.Name)
+            .AddChildContent<TbColumn<Gear, object?>>(column => column.Add(name => name.Field, gear => gear.Name)
                 .Add(name => name.Editable, true))
-            .AddChildContent<TbColumn<Gear>>(column => column.Add(maker => maker.Field, gear => gear.Maker))
-            .AddChildContent<TbColumn<Gear>>(column => column.Add(price => price.Field, gear => gear.Price)
+            .AddChildContent<TbColumn<Gear, object?>>(column => column.Add(maker => maker.Field, gear => gear.Maker))
+            .AddChildContent<TbColumn<Gear, object?>>(column => column.Add(price => price.Field, gear => gear.Price)
                 .Add(price => price.Editable, true).Add(price => price.Validate, validatePrice)));
 
     private static string Price(IRenderedComponent<TbDataGrid<Gear>> cut, int id) =>
@@ -263,7 +263,7 @@ public class TbDataGridUndoTests : BunitContext
     {
         var cut = Render<TbDataGrid<Gear>>(parameters => parameters.Add(grid => grid.Items, _gear)
             .Add(grid => grid.AriaLabel, "Gear")
-            .AddChildContent<TbColumn<Gear>>(column => column.Add(name => name.Field, gear => gear.Name)
+            .AddChildContent<TbColumn<Gear, object?>>(column => column.Add(name => name.Field, gear => gear.Name)
                 .Add(name => name.Editable, true)));
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => cut.Tb().Grid("Gear").UndoAsync());
@@ -377,7 +377,7 @@ public class TbDataGridUndoTests : BunitContext
             .Add(grid => grid.AriaLabel, "Prices").Add(grid => grid.KeySelector, gear => gear.Id)
             .Add(grid => grid.OnCellEdit, (GridCellEdit<Gear> _) => { })
             .Add(grid => grid.Labels, new DataGridLabels { PasteRejected = "Not pasted: {0}", PasteOneCell = "One." })
-            .AddChildContent<TbColumn<Gear>>(column => column.Add(name => name.Field, gear => gear.Name)
+            .AddChildContent<TbColumn<Gear, object?>>(column => column.Add(name => name.Field, gear => gear.Name)
                 .Add(name => name.Editable, true)));
         var grid = cut.Tb().Grid("Gear");
         await grid.SelectCellsAsync("Tent", "Price", "Lantern", "Price");

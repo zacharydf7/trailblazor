@@ -173,10 +173,10 @@ public class TbContractTests
                 EventCallback.Factory.Create<SortableMove<string>>(this, _ => { }));
             builder.AddComponentParameter(4, nameof(TbDataGrid<string>.ChildContent), (RenderFragment)(columns =>
             {
-                columns.OpenComponent<TbColumn<string>>(0);
-                columns.AddComponentParameter(1, nameof(TbColumn<string>.Field),
+                columns.OpenComponent<TbColumn<string, object?>>(0);
+                columns.AddComponentParameter(1, nameof(TbColumn<string, object?>.Field),
                     (Expression<Func<string, object?>>)(name => name));
-                columns.AddComponentParameter(2, nameof(TbColumn<string>.Title), "Name");
+                columns.AddComponentParameter(2, nameof(TbColumn<string, object?>.Title), "Name");
                 columns.CloseComponent();
             }));
             builder.CloseComponent();

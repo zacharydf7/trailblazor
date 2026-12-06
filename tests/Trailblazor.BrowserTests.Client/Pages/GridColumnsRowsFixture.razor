@@ -8,13 +8,13 @@
     @for (var at = 0; at < 40; at++)
     {
         var sensor = at;
-        <TbColumn @key="sensor" TItem="Reading" Id="@($"s{sensor}")" Title="@($"Sensor {sensor}")">
+        <TbTemplateColumn @key="sensor" TItem="Reading" Id="@($"s{sensor}")" Title="@($"Sensor {sensor}")">
             <CellTemplate>@context.Values[sensor]</CellTemplate>
-        </TbColumn>
+        </TbTemplateColumn>
     }
-    <TbColumn TItem="Reading" Id="total" Title="Total" Pinned="ColumnPin.End">
+    <TbTemplateColumn TItem="Reading" Id="total" Title="Total" Pinned="ColumnPin.End">
         <CellTemplate>@context.Values.Sum()</CellTemplate>
-    </TbColumn>
+    </TbTemplateColumn>
 </TbDataGrid>
 
 @code {

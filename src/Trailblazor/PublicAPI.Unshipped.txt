@@ -431,3 +431,146 @@ Trailblazor.TbYAxis.Reversed.get -> bool
 Trailblazor.TbYAxis.Reversed.set -> void
 Trailblazor.TbStepper.ReadOnly.get -> bool
 Trailblazor.TbStepper.ReadOnly.set -> void
+*REMOVED*Trailblazor.GridCellEditContext<TItem>
+*REMOVED*Trailblazor.GridCellEditContext<TItem>.CancelAsync() -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.GridCellEditContext<TItem>.Error.get -> string?
+*REMOVED*Trailblazor.GridCellEditContext<TItem>.Item.get -> TItem
+*REMOVED*Trailblazor.GridCellEditContext<TItem>.SaveAsync() -> System.Threading.Tasks.Task!
+*REMOVED*Trailblazor.GridCellEditContext<TItem>.SetValue(object? value) -> void
+*REMOVED*Trailblazor.GridCellEditContext<TItem>.Value.get -> object?
+*REMOVED*Trailblazor.TbColumn<TItem>
+*REMOVED*Trailblazor.TbColumn<TItem>.Aggregate.get -> Trailblazor.ColumnAggregate
+*REMOVED*Trailblazor.TbColumn<TItem>.Aggregate.set -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.AggregateBy.get -> System.Func<System.Collections.Generic.IReadOnlyList<TItem>!, object?>?
+*REMOVED*Trailblazor.TbColumn<TItem>.AggregateBy.set -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.Align.get -> Trailblazor.ColumnAlign?
+*REMOVED*Trailblazor.TbColumn<TItem>.Align.set -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.CellTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TItem>?
+*REMOVED*Trailblazor.TbColumn<TItem>.CellTemplate.set -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.Class.get -> string?
+*REMOVED*Trailblazor.TbColumn<TItem>.Class.set -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.Dispose() -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.EditTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<Trailblazor.GridCellEditContext<TItem>!>?
+*REMOVED*Trailblazor.TbColumn<TItem>.EditTemplate.set -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.Editable.get -> bool
+*REMOVED*Trailblazor.TbColumn<TItem>.Editable.set -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.ExportBy.get -> System.Func<TItem, object?>?
+*REMOVED*Trailblazor.TbColumn<TItem>.ExportBy.set -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.ExportTitle.get -> string?
+*REMOVED*Trailblazor.TbColumn<TItem>.ExportTitle.set -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.Field.get -> System.Linq.Expressions.Expression<System.Func<TItem, object?>!>?
+*REMOVED*Trailblazor.TbColumn<TItem>.Field.set -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.FilterBy.get -> System.Func<TItem, object?>?
+*REMOVED*Trailblazor.TbColumn<TItem>.FilterBy.set -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.FilterChoices.get -> System.Collections.Generic.IEnumerable<object?>?
+*REMOVED*Trailblazor.TbColumn<TItem>.FilterChoices.set -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.FilterTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<Trailblazor.GridFilterContext!>?
+*REMOVED*Trailblazor.TbColumn<TItem>.FilterTemplate.set -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.Filterable.get -> bool
+*REMOVED*Trailblazor.TbColumn<TItem>.Filterable.set -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.FooterTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<object?>?
+*REMOVED*Trailblazor.TbColumn<TItem>.FooterTemplate.set -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.Format.get -> string?
+*REMOVED*Trailblazor.TbColumn<TItem>.Format.set -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.GroupBy.get -> System.Func<TItem, object?>?
+*REMOVED*Trailblazor.TbColumn<TItem>.GroupBy.set -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.Groupable.get -> bool
+*REMOVED*Trailblazor.TbColumn<TItem>.Groupable.set -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.Header.get -> Microsoft.AspNetCore.Components.RenderFragment?
+*REMOVED*Trailblazor.TbColumn<TItem>.Header.set -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.Hideable.get -> bool
+*REMOVED*Trailblazor.TbColumn<TItem>.Hideable.set -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.Id.get -> string?
+*REMOVED*Trailblazor.TbColumn<TItem>.Id.set -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.MinWidth.get -> string?
+*REMOVED*Trailblazor.TbColumn<TItem>.MinWidth.set -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.Pinned.get -> Trailblazor.ColumnPin
+*REMOVED*Trailblazor.TbColumn<TItem>.Pinned.set -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.Resizable.get -> bool
+*REMOVED*Trailblazor.TbColumn<TItem>.Resizable.set -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.SortBy.get -> System.Func<TItem, object?>?
+*REMOVED*Trailblazor.TbColumn<TItem>.SortBy.set -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.Sortable.get -> bool
+*REMOVED*Trailblazor.TbColumn<TItem>.Sortable.set -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.SpanRows.get -> bool
+*REMOVED*Trailblazor.TbColumn<TItem>.SpanRows.set -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.TbColumn() -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.Title.get -> string?
+*REMOVED*Trailblazor.TbColumn<TItem>.Title.set -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.Validate.get -> System.Func<TItem, object?, string?>?
+*REMOVED*Trailblazor.TbColumn<TItem>.Validate.set -> void
+*REMOVED*Trailblazor.TbColumn<TItem>.Width.get -> string?
+*REMOVED*Trailblazor.TbColumn<TItem>.Width.set -> void
+Trailblazor.GridCellEditContext<TItem, TValue>
+Trailblazor.GridCellEditContext<TItem, TValue>.CancelAsync() -> System.Threading.Tasks.Task!
+Trailblazor.GridCellEditContext<TItem, TValue>.Error.get -> string?
+Trailblazor.GridCellEditContext<TItem, TValue>.Item.get -> TItem
+Trailblazor.GridCellEditContext<TItem, TValue>.SaveAsync() -> System.Threading.Tasks.Task!
+Trailblazor.GridCellEditContext<TItem, TValue>.SetValue(TValue? value) -> void
+Trailblazor.GridCellEditContext<TItem, TValue>.Value.get -> TValue?
+Trailblazor.TbColumn<TItem, TValue>
+Trailblazor.TbColumn<TItem, TValue>.EditTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<Trailblazor.GridCellEditContext<TItem, TValue>!>?
+Trailblazor.TbColumn<TItem, TValue>.EditTemplate.set -> void
+Trailblazor.TbColumn<TItem, TValue>.Editable.get -> bool
+Trailblazor.TbColumn<TItem, TValue>.Editable.set -> void
+Trailblazor.TbColumn<TItem, TValue>.Field.get -> System.Linq.Expressions.Expression<System.Func<TItem, TValue>!>?
+Trailblazor.TbColumn<TItem, TValue>.Field.set -> void
+Trailblazor.TbColumn<TItem, TValue>.SpanRows.get -> bool
+Trailblazor.TbColumn<TItem, TValue>.SpanRows.set -> void
+Trailblazor.TbColumn<TItem, TValue>.TbColumn() -> void
+Trailblazor.TbColumn<TItem, TValue>.Validate.get -> System.Func<TItem, TValue?, string?>?
+Trailblazor.TbColumn<TItem, TValue>.Validate.set -> void
+Trailblazor.TbColumnBase<TItem>
+Trailblazor.TbColumnBase<TItem>.Aggregate.get -> Trailblazor.ColumnAggregate
+Trailblazor.TbColumnBase<TItem>.Aggregate.set -> void
+Trailblazor.TbColumnBase<TItem>.AggregateBy.get -> System.Func<System.Collections.Generic.IReadOnlyList<TItem>!, object?>?
+Trailblazor.TbColumnBase<TItem>.AggregateBy.set -> void
+Trailblazor.TbColumnBase<TItem>.Align.get -> Trailblazor.ColumnAlign?
+Trailblazor.TbColumnBase<TItem>.Align.set -> void
+Trailblazor.TbColumnBase<TItem>.CellTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TItem>?
+Trailblazor.TbColumnBase<TItem>.CellTemplate.set -> void
+Trailblazor.TbColumnBase<TItem>.Class.get -> string?
+Trailblazor.TbColumnBase<TItem>.Class.set -> void
+Trailblazor.TbColumnBase<TItem>.Dispose() -> void
+Trailblazor.TbColumnBase<TItem>.ExportBy.get -> System.Func<TItem, object?>?
+Trailblazor.TbColumnBase<TItem>.ExportBy.set -> void
+Trailblazor.TbColumnBase<TItem>.ExportTitle.get -> string?
+Trailblazor.TbColumnBase<TItem>.ExportTitle.set -> void
+Trailblazor.TbColumnBase<TItem>.FilterBy.get -> System.Func<TItem, object?>?
+Trailblazor.TbColumnBase<TItem>.FilterBy.set -> void
+Trailblazor.TbColumnBase<TItem>.FilterChoices.get -> System.Collections.Generic.IEnumerable<object?>?
+Trailblazor.TbColumnBase<TItem>.FilterChoices.set -> void
+Trailblazor.TbColumnBase<TItem>.FilterTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<Trailblazor.GridFilterContext!>?
+Trailblazor.TbColumnBase<TItem>.FilterTemplate.set -> void
+Trailblazor.TbColumnBase<TItem>.Filterable.get -> bool
+Trailblazor.TbColumnBase<TItem>.Filterable.set -> void
+Trailblazor.TbColumnBase<TItem>.FooterTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<object?>?
+Trailblazor.TbColumnBase<TItem>.FooterTemplate.set -> void
+Trailblazor.TbColumnBase<TItem>.Format.get -> string?
+Trailblazor.TbColumnBase<TItem>.Format.set -> void
+Trailblazor.TbColumnBase<TItem>.GroupBy.get -> System.Func<TItem, object?>?
+Trailblazor.TbColumnBase<TItem>.GroupBy.set -> void
+Trailblazor.TbColumnBase<TItem>.Groupable.get -> bool
+Trailblazor.TbColumnBase<TItem>.Groupable.set -> void
+Trailblazor.TbColumnBase<TItem>.Header.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbColumnBase<TItem>.Header.set -> void
+Trailblazor.TbColumnBase<TItem>.Hideable.get -> bool
+Trailblazor.TbColumnBase<TItem>.Hideable.set -> void
+Trailblazor.TbColumnBase<TItem>.Id.get -> string?
+Trailblazor.TbColumnBase<TItem>.Id.set -> void
+Trailblazor.TbColumnBase<TItem>.MinWidth.get -> string?
+Trailblazor.TbColumnBase<TItem>.MinWidth.set -> void
+Trailblazor.TbColumnBase<TItem>.Pinned.get -> Trailblazor.ColumnPin
+Trailblazor.TbColumnBase<TItem>.Pinned.set -> void
+Trailblazor.TbColumnBase<TItem>.Resizable.get -> bool
+Trailblazor.TbColumnBase<TItem>.Resizable.set -> void
+Trailblazor.TbColumnBase<TItem>.SortBy.get -> System.Func<TItem, object?>?
+Trailblazor.TbColumnBase<TItem>.SortBy.set -> void
+Trailblazor.TbColumnBase<TItem>.Sortable.get -> bool
+Trailblazor.TbColumnBase<TItem>.Sortable.set -> void
+Trailblazor.TbColumnBase<TItem>.Title.get -> string?
+Trailblazor.TbColumnBase<TItem>.Title.set -> void
+Trailblazor.TbColumnBase<TItem>.Width.get -> string?
+Trailblazor.TbColumnBase<TItem>.Width.set -> void
+Trailblazor.TbTemplateColumn<TItem>
+Trailblazor.TbTemplateColumn<TItem>.TbTemplateColumn() -> void

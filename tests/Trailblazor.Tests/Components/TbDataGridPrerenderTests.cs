@@ -260,13 +260,16 @@ public class TbDataGridPrerenderTests : BunitContext
 
     private static void Columns(RenderTreeBuilder builder, bool total)
     {
-        builder.OpenComponent<TbColumn<Hike>>(0);
-        builder.AddAttribute(1, nameof(TbColumn<Hike>.Field), (Expression<Func<Hike, object?>>)(hike => hike.Name));
-        builder.AddAttribute(2, nameof(TbColumn<Hike>.Sortable), true);
+        builder.OpenComponent<TbColumn<Hike, object?>>(0);
+        builder.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field),
+            (Expression<Func<Hike, object?>>)(hike => hike.Name));
+        builder.AddAttribute(2, nameof(TbColumn<Hike, object?>.Sortable), true);
         builder.CloseComponent();
-        builder.OpenComponent<TbColumn<Hike>>(3);
-        builder.AddAttribute(4, nameof(TbColumn<Hike>.Field), (Expression<Func<Hike, object?>>)(hike => hike.Miles));
-        builder.AddAttribute(5, nameof(TbColumn<Hike>.Aggregate), total ? ColumnAggregate.Sum : ColumnAggregate.None);
+        builder.OpenComponent<TbColumn<Hike, object?>>(3);
+        builder.AddAttribute(4, nameof(TbColumn<Hike, object?>.Field),
+            (Expression<Func<Hike, object?>>)(hike => hike.Miles));
+        builder.AddAttribute(5, nameof(TbColumn<Hike, object?>.Aggregate),
+            total ? ColumnAggregate.Sum : ColumnAggregate.None);
         builder.CloseComponent();
     }
 }

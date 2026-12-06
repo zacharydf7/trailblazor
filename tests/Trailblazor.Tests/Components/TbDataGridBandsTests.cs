@@ -49,9 +49,9 @@ public class TbDataGridBandsTests : BunitContext
     private static void Column(RenderTreeBuilder builder, int sequence,
         System.Linq.Expressions.Expression<Func<Hike, object?>> field, ColumnPin pin = ColumnPin.None)
     {
-        builder.OpenComponent<TbColumn<Hike>>(sequence);
-        builder.AddAttribute(sequence + 1, nameof(TbColumn<Hike>.Field), field);
-        builder.AddAttribute(sequence + 2, nameof(TbColumn<Hike>.Pinned), pin);
+        builder.OpenComponent<TbColumn<Hike, object?>>(sequence);
+        builder.AddAttribute(sequence + 1, nameof(TbColumn<Hike, object?>.Field), field);
+        builder.AddAttribute(sequence + 2, nameof(TbColumn<Hike, object?>.Pinned), pin);
         builder.CloseComponent();
     }
 

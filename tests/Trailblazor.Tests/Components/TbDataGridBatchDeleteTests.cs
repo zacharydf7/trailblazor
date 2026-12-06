@@ -37,7 +37,7 @@ public class TbDataGridBatchDeleteTests : BunitContext
             parameters.Add(grid => grid.Items, _hikes).Add(grid => grid.AriaLabel, "Hikes")
                 .Add(grid => grid.KeySelector, hike => hike.Id).Add(grid => grid.EditMode, GridEditMode.Batch)
                 .Add(grid => grid.Deletable, deletable).Add(grid => grid.TelemetryName, telemetryName)
-                .AddChildContent<TbColumn<Hike>>(column => column.Add(name => name.Field, hike => hike.Name)
+                .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(name => name.Field, hike => hike.Name)
                     .Add(name => name.Editable, true));
             if (handler)
             {

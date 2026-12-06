@@ -79,8 +79,8 @@ public class TrailblazorMarkupAllTests : BunitContext
                 Field<TbTextField<string>>(toolbar, "Name");
             })), ("ChildContent", (RenderFragment)(columns =>
             {
-                columns.OpenComponent<TbColumn<Hike>>(0);
-                columns.AddAttribute(1, nameof(TbColumn<Hike>.Field),
+                columns.OpenComponent<TbColumn<Hike, object?>>(0);
+                columns.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field),
                     (System.Linq.Expressions.Expression<Func<Hike, object?>>)(hike => hike.Name));
                 columns.CloseComponent();
             }))));
@@ -191,9 +191,9 @@ public class TrailblazorMarkupAllTests : BunitContext
             Component<TbDataGrid<string>>(builder, ("AriaLabel", "Trails"), ("Items", Towns),
                 ("ChildContent", (RenderFragment)(columns =>
                 {
-                    columns.OpenComponent<TbColumn<string>>(0);
-                    columns.AddAttribute(1, nameof(TbColumn<string>.Title), "Name");
-                    columns.AddAttribute(2, nameof(TbColumn<string>.Field),
+                    columns.OpenComponent<TbColumn<string, object?>>(0);
+                    columns.AddAttribute(1, nameof(TbColumn<string, object?>.Title), "Name");
+                    columns.AddAttribute(2, nameof(TbColumn<string, object?>.Field),
                         (System.Linq.Expressions.Expression<Func<string, object?>>)(town => town));
                     columns.CloseComponent();
                 })));
@@ -229,11 +229,11 @@ public class TrailblazorMarkupAllTests : BunitContext
             ("ShowSearch", true), ("PageSize", (int?)10), ("PageSizes", (IReadOnlyList<int>)[10, 20]),
             ("FilterMode", filters), ("EditMode", GridEditMode.Row), ("ChildContent", (RenderFragment)(columns =>
             {
-                columns.OpenComponent<TbColumn<Hike>>(0);
-                columns.AddAttribute(1, nameof(TbColumn<Hike>.Field),
+                columns.OpenComponent<TbColumn<Hike, object?>>(0);
+                columns.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field),
                     (System.Linq.Expressions.Expression<Func<Hike, object?>>)(hike => hike.Name));
-                columns.AddAttribute(2, nameof(TbColumn<Hike>.Filterable), true);
-                columns.AddAttribute(3, nameof(TbColumn<Hike>.Editable), true);
+                columns.AddAttribute(2, nameof(TbColumn<Hike, object?>.Filterable), true);
+                columns.AddAttribute(3, nameof(TbColumn<Hike, object?>.Editable), true);
                 columns.CloseComponent();
             })));
 

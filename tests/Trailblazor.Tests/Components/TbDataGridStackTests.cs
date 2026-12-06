@@ -20,9 +20,9 @@ public class TbDataGridStackTests : BunitContext
         {
             parameters.Add(grid => grid.Items, Hikes).Add(grid => grid.AriaLabel, "Hikes")
                 .Add(grid => grid.KeySelector, hike => hike.Id).Add(grid => grid.StackBelow, below)
-                .AddChildContent<TbColumn<Hike>>(column => column.Add(name => name.Field, hike => hike.Name)
+                .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(name => name.Field, hike => hike.Name)
                     .Add(name => name.Filterable, true))
-                .AddChildContent<TbColumn<Hike>>(column => column.Add(km => km.Field, hike => hike.LengthKm)
+                .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(km => km.Field, hike => hike.LengthKm)
                     .Add(km => km.Title, "Length").Add(km => km.Aggregate, ColumnAggregate.Sum));
             configure?.Invoke(parameters);
         });

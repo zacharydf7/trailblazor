@@ -4,9 +4,9 @@
     @for (var at = 0; at < Days; at++)
     {
         var day = at;
-        <TbColumn @key="day" TItem="Station" Id="@($"day-{day + 1}")" Title="@($"Day {day + 1}")" Width="6rem">
+        <TbTemplateColumn @key="day" TItem="Station" Id="@($"day-{day + 1}")" Title="@($"Day {day + 1}")" Width="6rem">
             <CellTemplate>@context.Rainfall[day] mm</CellTemplate>
-        </TbColumn>
+        </TbTemplateColumn>
     }
 </TbDataGrid>
 

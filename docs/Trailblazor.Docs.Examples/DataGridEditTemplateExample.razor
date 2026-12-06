@@ -7,7 +7,7 @@
             <CellTemplate>@context.Scenery of 5 stars</CellTemplate>
             <EditTemplate>
                 <TbRating AriaLabel="@($"Scenery of {context.Item.Name}")" Size="Size.Small" Clearable AutoFocus
-                          Value="(int)context.Value!" ValueChanged="stars => context.SetValue(stars)"
+                          Value="context.Value" ValueChanged="stars => context.SetValue(stars)"
                           Error="@context.Error" />
             </EditTemplate>
         </TbColumn>
@@ -21,7 +21,7 @@
 
     private string? _saved;
 
-    private static string? NeedsAStar(object? stars) => stars is 0 ? "Give the trail at least one star." : null;
+    private static string? NeedsAStar(int stars) => stars == 0 ? "Give the trail at least one star." : null;
 
     private void Save(GridCellEdit<Trail> edit)
     {

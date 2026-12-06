@@ -4,12 +4,12 @@
                 OnRowClick="trail => _open = trail.Name">
         <TbColumn Field="trail => trail.Name" />
         <TbColumn Field="trail => trail.Region" />
-        <TbColumn Title="Map" Id="map">
+        <TbTemplateColumn Title="Map" Id="map">
             <CellTemplate>
                 <TbButton Variant="Variant.Text" Size="Size.Small" OnClick="() => _open = context.Name"
                           aria-label="@($"Open the map of {context.Name}")">Open</TbButton>
             </CellTemplate>
-        </TbColumn>
+        </TbTemplateColumn>
     </TbDataGrid>
     <output aria-label="Map open">Map open: @(_open ?? "none"). Chosen: @_chosen.Count.</output>
 </TbStack>

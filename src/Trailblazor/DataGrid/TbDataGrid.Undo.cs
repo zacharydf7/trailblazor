@@ -6,7 +6,7 @@ public partial class TbDataGrid<TItem>
     private readonly GridEditHistory<TItem> _history = new();
 
     // Keeps each checked value as a change, all of them one step the user can undo.
-    private void KeepStep(IEnumerable<(object Key, TItem Item, TbColumn<TItem> Column, object? Value)> cells)
+    private void KeepStep(IEnumerable<(object Key, TItem Item, TbColumnBase<TItem> Column, object? Value)> cells)
     {
         List<GridCellStep<TItem>> step = [];
         foreach (var (key, item, column, value) in cells)

@@ -84,5 +84,5 @@ internal sealed class GridEditHistory<TItem>
 }
 
 // One cell of a step: the value it showed before the step and the value the step kept.
-internal sealed record GridCellStep<TItem>(object Key, TItem Item, TbColumn<TItem> Column, object? Before,
+internal sealed record GridCellStep<TItem>(object Key, TItem Item, TbColumnBase<TItem> Column, object? Before,
     object? After);

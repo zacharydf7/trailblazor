@@ -120,10 +120,10 @@ public class TbDataGridQueryableTests : BunitContext
 
     private static void Column(RenderTreeBuilder builder, Expression<Func<Trail, object?>> field)
     {
-        builder.OpenComponent<TbColumn<Trail>>(0);
-        builder.AddAttribute(1, nameof(TbColumn<Trail>.Field), field);
-        builder.AddAttribute(2, nameof(TbColumn<Trail>.Sortable), true);
-        builder.AddAttribute(3, nameof(TbColumn<Trail>.Filterable), true);
+        builder.OpenComponent<TbColumn<Trail, object?>>(0);
+        builder.AddAttribute(1, nameof(TbColumn<Trail, object?>.Field), field);
+        builder.AddAttribute(2, nameof(TbColumn<Trail, object?>.Sortable), true);
+        builder.AddAttribute(3, nameof(TbColumn<Trail, object?>.Filterable), true);
         builder.CloseComponent();
     }
 }

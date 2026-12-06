@@ -30,10 +30,11 @@ public class TbDataGridPdfExportTests : BunitContext
             .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.KeySelector, hike => hike.Id)
             .Add(grid => grid.PageSize, 2).Add(grid => grid.Groups, groups ?? [])
             .Add(grid => grid.GroupTotals, groupTotals)
-            .AddChildContent<TbColumn<Hike>>(column => column.Add(name => name.Field, hike => hike.Name))
-            .AddChildContent<TbColumn<Hike>>(column => column.Add(region => region.Field, hike => hike.Region)
+            .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(name => name.Field, hike => hike.Name))
+            .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(region => region.Field, hike => hike.Region)
                 .Add(region => region.Groupable, true))
-            .AddChildContent<TbColumn<Hike>>(column => column.Add(length => length.Field, hike => hike.LengthKm)
+            .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(length => length.Field,
+                hike => hike.LengthKm)
                 .Add(length => length.Format, "N1")
                 .Add(length => length.Aggregate, totals ? aggregate : ColumnAggregate.None)));
 

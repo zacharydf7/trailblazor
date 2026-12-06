@@ -11,12 +11,12 @@
         <TbColumn Field="trail => trail.Season" />
         <TbColumn Field="trail => trail.Surface" />
         <TbColumn Field="trail => trail.Dogs" />
-        <TbColumn Title="Details" Id="details" Pinned="ColumnPin.End">
+        <TbTemplateColumn Title="Details" Id="details" Pinned="ColumnPin.End">
             <CellTemplate>
                 <TbButton Variant="Variant.Text" Size="Size.Small" OnClick="() => _shown = context.Name"
                           aria-label="@($"Details for {context.Name}")">Details</TbButton>
             </CellTemplate>
-        </TbColumn>
+        </TbTemplateColumn>
     </TbDataGrid>
     <output aria-label="Trail open">@(_shown is null ? "No trail open." : $"Showing {_shown}.")</output>
 </TbStack>

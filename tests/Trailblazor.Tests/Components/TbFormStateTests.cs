@@ -82,8 +82,8 @@ public class TbFormStateTests : BunitContext
                 builder.AddAttribute(3, nameof(TbDataGrid<string>.PageSizes), (IReadOnlyList<int>)[2, 5]);
                 builder.AddAttribute(4, nameof(TbDataGrid<string>.ChildContent), (RenderFragment)(columns =>
                 {
-                    columns.OpenComponent<TbColumn<string>>(0);
-                    columns.AddAttribute(1, nameof(TbColumn<string>.Title), "Trail");
+                    columns.OpenComponent<TbTemplateColumn<string>>(0);
+                    columns.AddAttribute(1, nameof(TbTemplateColumn<string>.Title), "Trail");
                     columns.CloseComponent();
                 }));
                 builder.CloseComponent();

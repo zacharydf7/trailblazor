@@ -23,13 +23,13 @@ public sealed partial record GridRequest(int StartIndex, int? Count, IReadOnlyLi
     public IReadOnlyList<string> SearchColumns { get; init; } = [];
 
     /// <summary>The grid's <see cref="TbDataGrid{TItem}.Query"/>, which a row must also match, or null for none. Its
-    /// conditions name columns by their <see cref="TbColumn{TItem}.Id"/>, as <see cref="Filters"/> do; for columns
+    /// conditions name columns by their <see cref="TbColumnBase{TItem}.Id"/>, as <see cref="Filters"/> do; for columns
     /// named after the item's properties, <see cref="QueryGroup.ToExpression{T}"/> turns it into a filter for an EF
     /// Core query.</summary>
     public QueryGroup? Query { get; init; }
 
     /// <summary>The totals to give back in <see cref="GridResult{TItem}.Totals"/>, one for each column with a
-    /// <see cref="TbColumn{TItem}.Aggregate"/>, worked out over every row that meets the filters.</summary>
+    /// <see cref="TbColumnBase{TItem}.Aggregate"/>, worked out over every row that meets the filters.</summary>
     public IReadOnlyList<GridAggregate> Aggregates { get; init; } = [];
 
     /// <summary>The columns the user groups the rows by, by key, outermost first; empty when the rows aren't grouped.

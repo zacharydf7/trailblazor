@@ -7,10 +7,10 @@ namespace Trailblazor;
 /// <see cref="Join"/>, so a range is one <see cref="FilterOperator.Between"/> filter, or two filters on one column
 /// joined by <see cref="FilterJoin.And"/>. Two filters are
 /// equal when their columns, operators, joins and values are, with a list of values compared item by item.</summary>
-/// <param name="Column">The column's <see cref="TbColumn{TItem}.Id"/>.</param>
+/// <param name="Column">The column's <see cref="TbColumnBase{TItem}.Id"/>.</param>
 /// <param name="Operator">How it compares the column's value with <paramref name="Value"/>.</param>
 /// <param name="Value">What it compares with: text for the text operators, which match the column's text, or its
-/// <see cref="TbColumn{TItem}.FilterBy"/> value's text, ignoring case; a number, date, enum value or bool for the
+/// <see cref="TbColumnBase{TItem}.FilterBy"/> value's text, ignoring case; a number, date, enum value or bool for the
 /// others; a list of those for <see cref="FilterOperator.IsAnyOf"/> and <see cref="FilterOperator.IsNoneOf"/>; and a
 /// list of two, the range's start and end, for <see cref="FilterOperator.Between"/>. A number matches any numeric
 /// type and a <see cref="DateOnly"/> matches the day of a <see cref="DateTime"/> or <see cref="DateTimeOffset"/>.

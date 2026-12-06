@@ -54,21 +54,25 @@ public sealed class TbDataGridPasteReadTests : BunitContext
             .Add(grid => grid.AriaLabel, "Visits").Add(grid => grid.KeySelector, visit => visit.Id)
             .Add(grid => grid.EditMode, GridEditMode.Batch)
             .Add(grid => grid.OnBatchSave, (GridBatchEdit<Visit> batch) => _saved.Add(batch))
-            .AddChildContent<TbColumn<Visit>>(column => column.Add(name => name.Field, visit => visit.Name)
+            .AddChildContent<TbColumn<Visit, object?>>(column => column.Add(name => name.Field, visit => visit.Name)
                 .Add(name => name.Editable, true))
-            .AddChildContent<TbColumn<Visit>>(column => column.Add(open => open.Field, visit => visit.Open)
+            .AddChildContent<TbColumn<Visit, object?>>(column => column.Add(open => open.Field, visit => visit.Open)
                 .Add(open => open.Editable, true))
-            .AddChildContent<TbColumn<Visit>>(column => column.Add(level => level.Field, visit => visit.Level)
+            .AddChildContent<TbColumn<Visit, object?>>(column => column.Add(level => level.Field, visit => visit.Level)
                 .Add(level => level.Editable, true))
-            .AddChildContent<TbColumn<Visit>>(column => column.Add(day => day.Field, visit => visit.Day)
+            .AddChildContent<TbColumn<Visit, object?>>(column => column.Add(day => day.Field, visit => visit.Day)
                 .Add(day => day.Format, "dd/MM/yyyy").Add(day => day.Editable, true))
-            .AddChildContent<TbColumn<Visit>>(column => column.Add(starts => starts.Field, visit => visit.Starts)
+            .AddChildContent<TbColumn<Visit, object?>>(column => column.Add(starts => starts.Field,
+                visit => visit.Starts)
                 .Add(starts => starts.Editable, true))
-            .AddChildContent<TbColumn<Visit>>(column => column.Add(booked => booked.Field, visit => visit.Booked)
+            .AddChildContent<TbColumn<Visit, object?>>(column => column.Add(booked => booked.Field,
+                visit => visit.Booked)
                 .Add(booked => booked.Format, "yyyy-MM-dd HH:mm").Add(booked => booked.Editable, true))
-            .AddChildContent<TbColumn<Visit>>(column => column.Add(guests => guests.Field, visit => visit.Guests)
+            .AddChildContent<TbColumn<Visit, object?>>(column => column.Add(guests => guests.Field,
+                visit => visit.Guests)
                 .Add(guests => guests.Editable, true))
-            .AddChildContent<TbColumn<Visit>>(column => column.Add(groups => groups.Field, visit => visit.Groups)
+            .AddChildContent<TbColumn<Visit, object?>>(column => column.Add(groups => groups.Field,
+                visit => visit.Groups)
                 .Add(groups => groups.Editable, true)
                 .Add(groups => groups.Validate, (_, value) => value is > 5 ? "Too many groups." : null)));
 
@@ -131,9 +135,10 @@ public sealed class TbDataGridPasteReadTests : BunitContext
         var host = Render<AnnouncerHost>();
         var cut = Render<TbDataGrid<Visit>>(parameters => parameters.Add(grid => grid.Items, [new Visit()])
             .Add(grid => grid.AriaLabel, "Visits").Add(grid => grid.EditMode, GridEditMode.Batch)
-            .AddChildContent<TbColumn<Visit>>(column => column.Add(name => name.Field, visit => visit.Name)
+            .AddChildContent<TbColumn<Visit, object?>>(column => column.Add(name => name.Field, visit => visit.Name)
                 .Add(name => name.Editable, true))
-            .AddChildContent<TbColumn<Visit>>(column => column.Add(level => level.Field, visit => visit.Level)));
+            .AddChildContent<TbColumn<Visit, object?>>(column => column.Add(level => level.Field,
+                visit => visit.Level)));
 
         await cut.Tb().Grid("Visits").PasteAsync("Pine Hollow", "Level", "Easy");
 

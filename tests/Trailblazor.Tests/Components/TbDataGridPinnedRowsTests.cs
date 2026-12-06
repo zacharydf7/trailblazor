@@ -29,16 +29,16 @@ public class TbDataGridPinnedRowsTests : BunitContext
 
     private IRenderedComponent<TbDataGrid<Hike>> RenderHikes(
         Action<ComponentParameterCollectionBuilder<TbDataGrid<Hike>>>? configure = null,
-        Action<ComponentParameterCollectionBuilder<TbColumn<Hike>>>? length = null, Hike[]? items = null,
+        Action<ComponentParameterCollectionBuilder<TbColumn<Hike, object?>>>? length = null, Hike[]? items = null,
         Hike[]? top = null) =>
         Render<TbDataGrid<Hike>>(parameters =>
         {
             parameters.Add(grid => grid.Items, items ?? Hikes).Add(grid => grid.AriaLabel, "Hikes")
                 .Add(grid => grid.KeySelector, hike => hike.Id).Add(grid => grid.PinnedTopItems, top ?? [Target])
                 .Add(grid => grid.PinnedBottomItems, [Budget])
-                .AddChildContent<TbColumn<Hike>>(column => column.Add(name => name.Field, hike => hike.Name)
+                .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(name => name.Field, hike => hike.Name)
                     .Add(name => name.Sortable, true).Add(name => name.Filterable, true))
-                .AddChildContent<TbColumn<Hike>>(column =>
+                .AddChildContent<TbColumn<Hike, object?>>(column =>
                 {
                     column.Add(km => km.Field, hike => hike.LengthKm).Add(km => km.Title, "Length");
                     length?.Invoke(column);
@@ -322,18 +322,18 @@ public class TbDataGridPinnedRowsTests : BunitContext
             .Add(grid => grid.VirtualizeColumns, true).Add(grid => grid.PinnedTopItems, [Target])
             .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Hike>>(0);
-                builder.AddAttribute(1, nameof(TbColumn<Hike>.Field),
+                builder.OpenComponent<TbColumn<Hike, object?>>(0);
+                builder.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field),
                     (System.Linq.Expressions.Expression<Func<Hike, object?>>)(hike => hike.Name));
-                builder.AddAttribute(2, nameof(TbColumn<Hike>.Pinned), ColumnPin.Start);
+                builder.AddAttribute(2, nameof(TbColumn<Hike, object?>.Pinned), ColumnPin.Start);
                 builder.CloseComponent();
                 for (var at = 0; at < 30; at++)
                 {
                     var sensor = at;
-                    builder.OpenComponent<TbColumn<Hike>>(3);
+                    builder.OpenComponent<TbTemplateColumn<Hike>>(3);
                     builder.SetKey(sensor);
-                    builder.AddAttribute(4, nameof(TbColumn<Hike>.Id), $"s{sensor}");
-                    builder.AddAttribute(5, nameof(TbColumn<Hike>.CellTemplate),
+                    builder.AddAttribute(4, nameof(TbTemplateColumn<Hike>.Id), $"s{sensor}");
+                    builder.AddAttribute(5, nameof(TbTemplateColumn<Hike>.CellTemplate),
                         (RenderFragment<Hike>)(hike => cell => cell.AddContent(0, hike.LengthKm + sensor)));
                     builder.CloseComponent();
                 }

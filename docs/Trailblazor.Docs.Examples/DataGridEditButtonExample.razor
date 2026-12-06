@@ -1,12 +1,12 @@
 @* Each row's Edit button opens the trail's name for editing. *@
 <TbDataGrid @ref="_grid" TItem="Trail" Items="_trails" AriaLabel="Trail names" KeySelector="trail => trail.Id">
     <TbColumn Field="trail => trail.Name" Editable />
-    <TbColumn Title="Actions" Id="actions">
+    <TbTemplateColumn Title="Actions" Id="actions">
         <CellTemplate>
             <TbButton Variant="Variant.Text" Size="Size.Small" aria-label="@($"Edit {context.Name}")"
                       OnClick="() => _grid!.StartEditAsync(context, nameof(Trail.Name))">Edit</TbButton>
         </CellTemplate>
-    </TbColumn>
+    </TbTemplateColumn>
 </TbDataGrid>
 
 @code {

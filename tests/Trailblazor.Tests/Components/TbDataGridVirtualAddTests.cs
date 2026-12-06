@@ -143,7 +143,7 @@ public class TbDataGridVirtualAddTests : BunitContext
                 _hikes.Add(row.Item);
             })
             .Add(grid => grid.OnBatchSave, (GridBatchEdit<Hike> batch) => _hikes.AddRange(batch.Added))
-            .AddChildContent<TbColumn<Hike>>(column => column.Add(name => name.Field, hike => hike.Name)
+            .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(name => name.Field, hike => hike.Name)
                 .Add(name => name.Editable, true));
 
     private static AngleSharp.Dom.IElement RowOf(IRenderedComponent<TbDataGrid<Hike>> cut, string key) =>

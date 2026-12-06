@@ -30,8 +30,8 @@
 
     private Trail NewTrail() => new() { Id = _nextId++, LengthKm = 5, Open = true };
 
-    private static string? RequireName(object? name) =>
-        string.IsNullOrWhiteSpace(name as string) ? "Give the trail a name." : null;
+    private static string? RequireName(string? name) =>
+        string.IsNullOrWhiteSpace(name) ? "Give the trail a name." : null;
 
     // Stands in for a server that won't take two trails with one name. The form's values arrive together, by column,
     // as a row edit's do.

@@ -1995,8 +1995,8 @@ public class TrailblazorMarkupTests : BunitContext
             .Add(grid => grid.SelectedItemsChanged, (IReadOnlyCollection<Trail> trails) => selected = trails)
             .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Trail>>(0);
-                builder.AddAttribute(1, nameof(TbColumn<Trail>.Field),
+                builder.OpenComponent<TbColumn<Trail, object?>>(0);
+                builder.AddAttribute(1, nameof(TbColumn<Trail, object?>.Field),
                     (System.Linq.Expressions.Expression<Func<Trail, object?>>)(trail => trail.Name));
                 builder.CloseComponent();
             })));
@@ -2062,15 +2062,15 @@ public class TrailblazorMarkupTests : BunitContext
                 [new("Pine Hollow", "North"), new("Cedar Flats", "East"), new("Lake camp", "East")])
             .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Trail>>(0);
-                builder.AddAttribute(1, nameof(TbColumn<Trail>.Field),
+                builder.OpenComponent<TbColumn<Trail, object?>>(0);
+                builder.AddAttribute(1, nameof(TbColumn<Trail, object?>.Field),
                     (System.Linq.Expressions.Expression<Func<Trail, object?>>)(trail => trail.Name));
-                builder.AddAttribute(2, nameof(TbColumn<Trail>.Sortable), true);
+                builder.AddAttribute(2, nameof(TbColumn<Trail, object?>.Sortable), true);
                 builder.CloseComponent();
-                builder.OpenComponent<TbColumn<Trail>>(3);
-                builder.AddAttribute(4, nameof(TbColumn<Trail>.Field),
+                builder.OpenComponent<TbColumn<Trail, object?>>(3);
+                builder.AddAttribute(4, nameof(TbColumn<Trail, object?>.Field),
                     (System.Linq.Expressions.Expression<Func<Trail, object?>>)(trail => trail.Region));
-                builder.AddAttribute(5, nameof(TbColumn<Trail>.Sortable), true);
+                builder.AddAttribute(5, nameof(TbColumn<Trail, object?>.Sortable), true);
                 builder.CloseComponent();
             })));
         var grid = cut.Tb().Grid("Trails");
@@ -2250,8 +2250,8 @@ public class TrailblazorMarkupTests : BunitContext
             .Add(grid => grid.PageSize, 1)
             .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Trail>>(0);
-                builder.AddAttribute(1, nameof(TbColumn<Trail>.Field),
+                builder.OpenComponent<TbColumn<Trail, object?>>(0);
+                builder.AddAttribute(1, nameof(TbColumn<Trail, object?>.Field),
                     (System.Linq.Expressions.Expression<Func<Trail, object?>>)(trail => trail.Name));
                 builder.CloseComponent();
             })));
@@ -2503,8 +2503,8 @@ public class TrailblazorMarkupTests : BunitContext
             .Add(grid => grid.OnMove, (SortableMove<Trail> move) => move.ApplyTo(trails))
             .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Trail>>(0);
-                builder.AddAttribute(1, nameof(TbColumn<Trail>.Field),
+                builder.OpenComponent<TbColumn<Trail, object?>>(0);
+                builder.AddAttribute(1, nameof(TbColumn<Trail, object?>.Field),
                     (System.Linq.Expressions.Expression<Func<Trail, object?>>)(trail => trail.Name));
                 builder.CloseComponent();
             })));
@@ -2527,8 +2527,8 @@ public class TrailblazorMarkupTests : BunitContext
             .Add(grid => grid.Items, [new("Pine Hollow"), new("Cedar Flats")])
             .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Trail>>(0);
-                builder.AddAttribute(1, nameof(TbColumn<Trail>.Field),
+                builder.OpenComponent<TbColumn<Trail, object?>>(0);
+                builder.AddAttribute(1, nameof(TbColumn<Trail, object?>.Field),
                     (System.Linq.Expressions.Expression<Func<Trail, object?>>)(trail => trail.Name));
                 builder.CloseComponent();
             })));
@@ -4653,8 +4653,8 @@ public class TrailblazorMarkupTests : BunitContext
 
     private static RenderFragment NameColumn => builder =>
     {
-        builder.OpenComponent<TbColumn<Trail>>(0);
-        builder.AddAttribute(1, nameof(TbColumn<Trail>.Field),
+        builder.OpenComponent<TbColumn<Trail, object?>>(0);
+        builder.AddAttribute(1, nameof(TbColumn<Trail, object?>.Field),
             (System.Linq.Expressions.Expression<Func<Trail, object?>>)(trail => trail.Name));
         builder.CloseComponent();
     };

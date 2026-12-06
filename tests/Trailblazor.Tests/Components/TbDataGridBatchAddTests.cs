@@ -41,7 +41,7 @@ public class TbDataGridBatchAddTests : BunitContext
                 .Add(grid => grid.KeySelector, hike => hike.Id).Add(grid => grid.EditMode, GridEditMode.Batch)
                 .Add(grid => grid.Deletable, true).Add(grid => grid.TelemetryName, telemetryName)
                 .Add(grid => grid.NewItem, () => new Hike { Id = _nextId++ })
-                .AddChildContent<TbColumn<Hike>>(column => column.Add(name => name.Field, hike => hike.Name)
+                .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(name => name.Field, hike => hike.Name)
                     .Add(name => name.Editable, true).Add(name => name.Sortable, true)
                     .Add(name => name.Validate, (Hike _, object? value) =>
                         string.IsNullOrWhiteSpace(value as string) ? "Give the hike a name." : null));
@@ -84,9 +84,9 @@ public class TbDataGridBatchAddTests : BunitContext
             .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.KeySelector, hike => hike.Id)
             .Add(grid => grid.EditMode, GridEditMode.Batch).Add(grid => grid.NewItem, () => new Hike { Id = _nextId++ })
             .Add(grid => grid.OnBatchSave, (GridBatchEdit<Hike> _) => { }).Add(grid => grid.RowsVersion, false)
-            .AddChildContent<TbColumn<Hike>>(column => column.Add(name => name.Field, hike => hike.Name)
+            .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(name => name.Field, hike => hike.Name)
                 .Add(name => name.Editable, true))
-            .AddChildContent<TbColumn<Hike>>(column => column.Add(remove => remove.Id, "remove")
+            .AddChildContent<TbTemplateColumn<Hike>>(column => column.Add(remove => remove.Id, "remove")
                 .Add(remove => remove.CellTemplate, (RenderFragment<Hike>)(_ => cell =>
                     cell.AddContent(0, canRemove ? "Remove" : "")))));
         await cut.Tb().Grid("Hikes").AddRowAsync();

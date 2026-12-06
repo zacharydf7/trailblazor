@@ -5,16 +5,16 @@
         @WideColumns
     </TbDataGrid>
     <TbDataGrid TItem="string" Items="Trails" AriaLabel="Fitting trails" KeySelector="trail => trail" Height="30rem">
-        <TbColumn TItem="string" Field="trail => trail" Title="Name" />
+        <TbColumn Field="trail => trail" Title="Name" />
     </TbDataGrid>
     <TbDataGrid TItem="string" Items="_many" AriaLabel="Tall trails" KeySelector="trail => trail" Height="6rem">
-        <TbColumn TItem="string" Field="trail => trail" Title="Name" />
+        <TbColumn Field="trail => trail" Title="Name" />
     </TbDataGrid>
     <TbButton OnClick="@(() => _many = ["Ridge loop"])">Keep one row</TbButton>
 
     <TbDataGrid TItem="string" Items="Trails" AriaLabel="Fitting, then with a height" KeySelector="trail => trail"
                 Height="@_fittingHeight">
-        <TbColumn TItem="string" Field="trail => trail" Title="Name" />
+        <TbColumn Field="trail => trail" Title="Name" />
     </TbDataGrid>
     <TbButton OnClick="@(() => _fittingHeight = "30rem")">Give it a height</TbButton>
 
@@ -40,7 +40,7 @@
     private static RenderFragment WideColumns => @<text>
         @foreach (var column in Enumerable.Range(1, 8))
         {
-            <TbColumn TItem="string" Field="trail => trail" Title="@($"Column {column}")" />
+            <TbColumn TItem="string" TValue="string" Field="trail => trail" Title="@($"Column {column}")" />
         }
     </text>;
 }

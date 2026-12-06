@@ -34,7 +34,7 @@ public class TbDataGridDetailTests : BunitContext
                 .Add(grid => grid.SelectionMode, SelectionMode.Multiple)
                 .Add(grid => grid.ExpandedItemsChanged, (IReadOnlyCollection<Hike> open) => Reported.Add(open))
                 .Add(grid => grid.DetailTemplate, detail ?? (hike => builder => builder.AddContent(0, hike.Notes)))
-                .AddChildContent<TbColumn<Hike>>(column => column.Add(name => name.Field, hike => hike.Name));
+                .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(name => name.Field, hike => hike.Name));
             configure?.Invoke(parameters);
         });
 
@@ -67,10 +67,10 @@ public class TbDataGridDetailTests : BunitContext
             builder.AddComponentParameter(2, nameof(TbDataGrid<string>.AriaLabel), $"Stages of {hike.Name}");
             builder.AddComponentParameter(3, nameof(TbDataGrid<string>.ChildContent), (RenderFragment)(columns =>
             {
-                columns.OpenComponent<TbColumn<string>>(0);
-                columns.AddComponentParameter(1, nameof(TbColumn<string>.Field),
+                columns.OpenComponent<TbColumn<string, object?>>(0);
+                columns.AddComponentParameter(1, nameof(TbColumn<string, object?>.Field),
                     (System.Linq.Expressions.Expression<Func<string, object?>>)(stage => stage));
-                columns.AddComponentParameter(2, nameof(TbColumn<string>.Title), "Stage");
+                columns.AddComponentParameter(2, nameof(TbColumn<string, object?>.Title), "Stage");
                 columns.CloseComponent();
             }));
             builder.CloseComponent();

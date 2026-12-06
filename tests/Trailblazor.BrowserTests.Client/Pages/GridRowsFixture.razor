@@ -5,11 +5,11 @@
             SelectionMode="SelectionMode.Multiple" @bind-SelectedItems="_selected"
             OnRowClick="(string trail) => _clicks.Add(trail)">
     <TbColumn Field="trail => trail" Title="Name" Id="name" />
-    <TbColumn Title="Actions" Id="actions">
+    <TbTemplateColumn Title="Actions" Id="actions">
         <CellTemplate>
             <button type="button" @onclick="() => Remove(context)">Delete @context</button>
         </CellTemplate>
-    </TbColumn>
+    </TbTemplateColumn>
 </TbDataGrid>
 <TbDataGrid TItem="string" Items="Editable" AriaLabel="Editable trails" OnCellEdit="(GridCellEdit<string> _) => { }"
             OnRowClick="(string trail) => _clicks.Add(trail)">
@@ -17,13 +17,13 @@
 </TbDataGrid>
 <TbDataGrid TItem="string" Items="_stops" AriaLabel="Many stops" KeySelector="stop => stop" CellNavigation Virtualize
             Height="12rem">
-    <TbColumn Title="Stop" Id="stop">
+    <TbTemplateColumn Title="Stop" Id="stop">
         <CellTemplate>
             <button type="button" @onclick="() => _stops = [.. _stops.Where(other => other != context)]">
                 Delete @context
             </button>
         </CellTemplate>
-    </TbColumn>
+    </TbTemplateColumn>
 </TbDataGrid>
 @* A press here leaves focus where it is, so a row can go away while focus is on the page. *@
 <button type="button" @onmousedown:preventDefault @onclick="() => Remove(_trails[0])">Remove the first row</button>

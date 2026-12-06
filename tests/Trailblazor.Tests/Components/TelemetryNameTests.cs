@@ -676,10 +676,10 @@ public class TelemetryNameTests : BunitContext
             .Add(grid => grid.PageSizes, [1, 2]).Add(grid => grid.SelectionMode, SelectionMode.Multiple)
             .Add(grid => grid.ResizableColumns, true).Add(grid => grid.ReorderableColumns, true)
             .Add(grid => grid.HideableColumns, true).Add(grid => grid.PinnableColumns, true)
-            .AddChildContent<TbColumn<Trail>>(column => column.Add(name => name.Field, trail => trail.Name)
+            .AddChildContent<TbColumn<Trail, object?>>(column => column.Add(name => name.Field, trail => trail.Name)
                 .Add(name => name.Sortable, true).Add(name => name.Filterable, true)
                 .Add(name => name.Groupable, true).Add(name => name.Editable, true))
-            .AddChildContent<TbColumn<Trail>>(column => column.Add(id => id.Field, trail => trail.Id))
+            .AddChildContent<TbColumn<Trail, object?>>(column => column.Add(id => id.Field, trail => trail.Id))
             .Add(grid => grid.OnCellEdit, (GridCellEdit<Trail> _) => { }));
 
         cut.Find("th button").Click();
@@ -717,7 +717,7 @@ public class TelemetryNameTests : BunitContext
             .Add(grid => grid.AriaLabel, "Trails").Add(grid => grid.KeySelector, trail => trail.Id)
             .Add(grid => grid.TelemetryName, "trails").Add(grid => grid.EditMode, GridEditMode.Batch)
             .Add(grid => grid.OnBatchSave, (GridBatchEdit<Trail> _) => { })
-            .AddChildContent<TbColumn<Trail>>(column => column.Add(name => name.Field, trail => trail.Name)
+            .AddChildContent<TbColumn<Trail, object?>>(column => column.Add(name => name.Field, trail => trail.Name)
                 .Add(name => name.Editable, true)));
         async Task EditAsync(string name)
         {
@@ -744,7 +744,7 @@ public class TelemetryNameTests : BunitContext
         var cut = Render<TbDataGrid<Trail>>(parameters => parameters.Add(grid => grid.Items, trails)
             .Add(grid => grid.AriaLabel, "Trails").Add(grid => grid.KeySelector, trail => trail.Id)
             .Add(grid => grid.TelemetryName, "trails").Add(grid => grid.CellSelection, true)
-            .AddChildContent<TbColumn<Trail>>(column => column.Add(name => name.Field, trail => trail.Name)));
+            .AddChildContent<TbColumn<Trail, object?>>(column => column.Add(name => name.Field, trail => trail.Name)));
 
         await cut.Tb().Grid("Trails").SelectCellsAsync("Pine Hollow", "Name", "Eagle Ridge", "Name");
         await cut.Find("table").TriggerEventAsync("ontbcellscopy", EventArgs.Empty);

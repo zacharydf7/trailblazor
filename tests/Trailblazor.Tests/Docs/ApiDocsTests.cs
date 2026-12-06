@@ -242,6 +242,31 @@ public class ApiDocsTests
     }
 
     [Fact]
+    public void Describe_ShouldNameAndLinkABaseMemberByTheTableThatHoldsIt_WhenTheBaseHasNoTable()
+    {
+        var summary = ApiDocs.Describe(typeof(GridState)).Summary;
+
+        Assert.Contains("[TbColumn.FilterBy](components/data-grid/api#tbcolumn-filterby)", summary);
+    }
+
+    [Fact]
+    public void Describe_ShouldUseTheSeeElementsOwnText_WhenTheCrefHasText()
+    {
+        var summary = ApiDocs.Describe(typeof(TbColumnGroup<>)).Summary;
+
+        Assert.Contains("[columns](components/data-grid/api#tbcolumn)", summary);
+    }
+
+    [Fact]
+    public void Describe_ShouldListRequiredParametersFirst_WhenAComponentInheritsOthers()
+    {
+        var parameters = ApiDocs.Describe(typeof(TbColumn<,>)).Groups.Single(group => group.Name == "Parameters");
+
+        Assert.Equal("Field", parameters.Members[0].ShortName);
+        Assert.True(parameters.Members[0].Required);
+    }
+
+    [Fact]
     public void Describe_ShouldLinkToTheOverloadsOwnRow_WhenOverloadsDifferOnlyInTypeParameters()
     {
         var members = ApiDocs.Describe(typeof(IDialogService)).Members;

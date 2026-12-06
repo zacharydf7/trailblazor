@@ -33,7 +33,7 @@ public class TbDataGridDeleteTests : BunitContext
                 _hikes.Remove(row.Item);
                 return Task.CompletedTask;
             }))
-            .AddChildContent<TbColumn<Hike>>(column => column.Add(name => name.Field, hike => hike.Name)
+            .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(name => name.Field, hike => hike.Name)
                 .Add(name => name.Editable, true)));
 
     private static List<string> Names(IRenderedComponent<TbDataGrid<Hike>> cut) =>

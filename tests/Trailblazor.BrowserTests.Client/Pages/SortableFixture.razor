@@ -12,7 +12,7 @@
 </TbSortable>
 @* A list inside a grid's cell moves its own items, and only its own. *@
 <TbDataGrid TItem="string" Items="_crews" AriaLabel="Crews" OnMove="move => move.ApplyTo(_crews)">
-    <TbColumn TItem="string" Title="Crew" Id="crew">
+    <TbTemplateColumn TItem="string" Title="Crew" Id="crew">
         <CellTemplate>
             @context
             @if (context == "North crew")
@@ -23,24 +23,24 @@
                 </TbSortable>
             }
         </CellTemplate>
-    </TbColumn>
+    </TbTemplateColumn>
 </TbDataGrid>
 <output data-testid="crews">@string.Join(", ", _crews); @string.Join(", ", _members)</output>
 <TbDataGrid TItem="string" Items="_stops" AriaLabel="Route stops" OnMove="move => move.ApplyTo(_stops)">
-    <TbColumn TItem="string" Title="Stop" Id="stop">
+    <TbTemplateColumn TItem="string" Title="Stop" Id="stop">
         <CellTemplate>@context</CellTemplate>
-    </TbColumn>
+    </TbTemplateColumn>
 </TbDataGrid>
 @* Rows far wider than the grid's own scroll box, whose middles are out of view. *@
 <div style="width: 320px">
     <TbDataGrid TItem="string" Items="_camps" AriaLabel="Camps" Height="160px" OnMove="move => move.ApplyTo(_camps)"
                 CanMove="CheckCampAsync">
-        <TbColumn TItem="string" Title="Camp" Id="camp">
+        <TbTemplateColumn TItem="string" Title="Camp" Id="camp">
             <CellTemplate>@context</CellTemplate>
-        </TbColumn>
-        <TbColumn TItem="string" Title="Notes" Id="notes">
+        </TbTemplateColumn>
+        <TbTemplateColumn TItem="string" Title="Notes" Id="notes">
             <CellTemplate><span style="display: inline-block; width: 900px">Notes on @context</span></CellTemplate>
-        </TbColumn>
+        </TbTemplateColumn>
     </TbDataGrid>
 </div>
 

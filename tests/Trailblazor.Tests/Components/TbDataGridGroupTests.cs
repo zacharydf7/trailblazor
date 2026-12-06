@@ -57,13 +57,13 @@ public class TbDataGridGroupTests : BunitContext
             })
             .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Hike>>(0);
-                builder.AddAttribute(1, nameof(TbColumn<Hike>.Field), Field(hike => hike.Name));
-                builder.AddAttribute(2, nameof(TbColumn<Hike>.Aggregate), ColumnAggregate.Count);
+                builder.OpenComponent<TbColumn<Hike, object?>>(0);
+                builder.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.Name));
+                builder.AddAttribute(2, nameof(TbColumn<Hike, object?>.Aggregate), ColumnAggregate.Count);
                 builder.CloseComponent();
-                builder.OpenComponent<TbColumn<Hike>>(3);
-                builder.AddAttribute(4, nameof(TbColumn<Hike>.Field), Field(hike => hike.Difficulty));
-                builder.AddAttribute(5, nameof(TbColumn<Hike>.Groupable), true);
+                builder.OpenComponent<TbColumn<Hike, object?>>(3);
+                builder.AddAttribute(4, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.Difficulty));
+                builder.AddAttribute(5, nameof(TbColumn<Hike, object?>.Groupable), true);
                 builder.CloseComponent();
             })));
 
@@ -167,8 +167,8 @@ public class TbDataGridGroupTests : BunitContext
         var cut = Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.Items, Hikes)
             .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Hike>>(0);
-                builder.AddAttribute(1, nameof(TbColumn<Hike>.Field), Field(hike => hike.Name));
+                builder.OpenComponent<TbColumn<Hike, object?>>(0);
+                builder.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.Name));
                 builder.CloseComponent();
             })));
 
@@ -230,13 +230,13 @@ public class TbDataGridGroupTests : BunitContext
             .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.Groups, ["Kind"])
             .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Hike>>(0);
-                builder.AddAttribute(1, nameof(TbColumn<Hike>.Field), Field(hike => hike.Name));
+                builder.OpenComponent<TbColumn<Hike, object?>>(0);
+                builder.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.Name));
                 builder.CloseComponent();
-                builder.OpenComponent<TbColumn<Hike>>(2);
-                builder.AddAttribute(3, nameof(TbColumn<Hike>.Title), "Kind");
-                builder.AddAttribute(4, nameof(TbColumn<Hike>.Groupable), true);
-                builder.AddAttribute(5, nameof(TbColumn<Hike>.GroupBy),
+                builder.OpenComponent<TbTemplateColumn<Hike>>(2);
+                builder.AddAttribute(3, nameof(TbTemplateColumn<Hike>.Title), "Kind");
+                builder.AddAttribute(4, nameof(TbTemplateColumn<Hike>.Groupable), true);
+                builder.AddAttribute(5, nameof(TbTemplateColumn<Hike>.GroupBy),
                     (Func<Hike, object?>)(hike => hike.Loop ? "Loop" : null));
                 builder.CloseComponent();
             })));
@@ -301,13 +301,13 @@ public class TbDataGridGroupTests : BunitContext
             .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.Groups, ["Note"])
             .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Hike>>(0);
-                builder.AddAttribute(1, nameof(TbColumn<Hike>.Field), Field(hike => hike.Name));
+                builder.OpenComponent<TbColumn<Hike, object?>>(0);
+                builder.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.Name));
                 builder.CloseComponent();
-                builder.OpenComponent<TbColumn<Hike>>(2);
-                builder.AddAttribute(3, nameof(TbColumn<Hike>.Title), "Note");
-                builder.AddAttribute(4, nameof(TbColumn<Hike>.Groupable), true);
-                builder.AddAttribute(5, nameof(TbColumn<Hike>.GroupBy),
+                builder.OpenComponent<TbTemplateColumn<Hike>>(2);
+                builder.AddAttribute(3, nameof(TbTemplateColumn<Hike>.Title), "Note");
+                builder.AddAttribute(4, nameof(TbTemplateColumn<Hike>.Groupable), true);
+                builder.AddAttribute(5, nameof(TbTemplateColumn<Hike>.GroupBy),
                     (Func<Hike, object?>)(hike => hike.Id switch { 1 => null, 2 => "", _ => "Steep" }));
                 builder.CloseComponent();
             })));
@@ -331,11 +331,11 @@ public class TbDataGridGroupTests : BunitContext
                 .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.Groups, ["Size"])
                 .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
                 {
-                    builder.OpenComponent<TbColumn<Hike>>(0);
-                    builder.AddAttribute(1, nameof(TbColumn<Hike>.Field), Field(hike => hike.Id * 0.4));
-                    builder.AddAttribute(2, nameof(TbColumn<Hike>.Title), "Size");
-                    builder.AddAttribute(3, nameof(TbColumn<Hike>.Format), "N0");
-                    builder.AddAttribute(4, nameof(TbColumn<Hike>.Groupable), true);
+                    builder.OpenComponent<TbColumn<Hike, object?>>(0);
+                    builder.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.Id * 0.4));
+                    builder.AddAttribute(2, nameof(TbColumn<Hike, object?>.Title), "Size");
+                    builder.AddAttribute(3, nameof(TbColumn<Hike, object?>.Format), "N0");
+                    builder.AddAttribute(4, nameof(TbColumn<Hike, object?>.Groupable), true);
                     builder.CloseComponent();
                 })));
 
@@ -409,19 +409,19 @@ public class TbDataGridGroupTests : BunitContext
 
     private static void Columns(RenderTreeBuilder builder, bool filterable)
     {
-        builder.OpenComponent<TbColumn<Hike>>(0);
-        builder.AddAttribute(1, nameof(TbColumn<Hike>.Field), Field(hike => hike.Name));
-        builder.AddAttribute(2, nameof(TbColumn<Hike>.Sortable), true);
-        builder.AddAttribute(10, nameof(TbColumn<Hike>.Filterable), filterable);
+        builder.OpenComponent<TbColumn<Hike, object?>>(0);
+        builder.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.Name));
+        builder.AddAttribute(2, nameof(TbColumn<Hike, object?>.Sortable), true);
+        builder.AddAttribute(10, nameof(TbColumn<Hike, object?>.Filterable), filterable);
         builder.CloseComponent();
-        builder.OpenComponent<TbColumn<Hike>>(3);
-        builder.AddAttribute(4, nameof(TbColumn<Hike>.Field), Field(hike => hike.Difficulty));
-        builder.AddAttribute(5, nameof(TbColumn<Hike>.Groupable), true);
-        builder.AddAttribute(6, nameof(TbColumn<Hike>.Sortable), true);
+        builder.OpenComponent<TbColumn<Hike, object?>>(3);
+        builder.AddAttribute(4, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.Difficulty));
+        builder.AddAttribute(5, nameof(TbColumn<Hike, object?>.Groupable), true);
+        builder.AddAttribute(6, nameof(TbColumn<Hike, object?>.Sortable), true);
         builder.CloseComponent();
-        builder.OpenComponent<TbColumn<Hike>>(7);
-        builder.AddAttribute(8, nameof(TbColumn<Hike>.Field), Field(hike => hike.Loop));
-        builder.AddAttribute(9, nameof(TbColumn<Hike>.Groupable), true);
+        builder.OpenComponent<TbColumn<Hike, object?>>(7);
+        builder.AddAttribute(8, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.Loop));
+        builder.AddAttribute(9, nameof(TbColumn<Hike, object?>.Groupable), true);
         builder.CloseComponent();
     }
 }

@@ -35,10 +35,11 @@ public class TbDataGridColumnOrderTests : BunitContext
             [hike => hike.Name, hike => hike.Region, hike => hike.LengthKm, hike => hike.Notes];
         for (var at = 0; at < fields.Length; at++)
         {
-            builder.OpenComponent<TbColumn<Hike>>(at * 3);
-            builder.AddAttribute(at * 3 + 1, nameof(TbColumn<Hike>.Field), fields[at]);
+            builder.OpenComponent<TbColumn<Hike, object?>>(at * 3);
+            builder.AddAttribute(at * 3 + 1, nameof(TbColumn<Hike, object?>.Field), fields[at]);
             // Notes is pinned at the end, so it moves only among the columns pinned there.
-            builder.AddAttribute(at * 3 + 2, nameof(TbColumn<Hike>.Pinned), at == 3 ? ColumnPin.End : ColumnPin.None);
+            builder.AddAttribute(at * 3 + 2, nameof(TbColumn<Hike, object?>.Pinned),
+                at == 3 ? ColumnPin.End : ColumnPin.None);
             builder.CloseComponent();
         }
     }

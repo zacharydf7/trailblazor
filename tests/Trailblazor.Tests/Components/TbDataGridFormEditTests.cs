@@ -50,19 +50,20 @@ public class TbDataGridFormEditTests : BunitContext
             })
             .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Hike>>(0);
-                builder.AddComponentParameter(1, nameof(TbColumn<Hike>.Field), Field(hike => hike.Name));
-                builder.AddComponentParameter(2, nameof(TbColumn<Hike>.Editable), true);
-                builder.AddComponentParameter(9, nameof(TbColumn<Hike>.Validate), (Func<Hike, object?, string?>)(
+                builder.OpenComponent<TbColumn<Hike, object?>>(0);
+                builder.AddComponentParameter(1, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.Name));
+                builder.AddComponentParameter(2, nameof(TbColumn<Hike, object?>.Editable), true);
+                builder.AddComponentParameter(9, nameof(TbColumn<Hike, object?>.Validate),
+                    (Func<Hike, object?, string?>)(
                     (_, value) => string.IsNullOrWhiteSpace(value as string) ? "Give the hike a name." : null));
                 builder.CloseComponent();
-                builder.OpenComponent<TbColumn<Hike>>(3);
-                builder.AddComponentParameter(4, nameof(TbColumn<Hike>.Field), Field(hike => hike.LengthKm));
-                builder.AddComponentParameter(5, nameof(TbColumn<Hike>.Editable), true);
+                builder.OpenComponent<TbColumn<Hike, object?>>(3);
+                builder.AddComponentParameter(4, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.LengthKm));
+                builder.AddComponentParameter(5, nameof(TbColumn<Hike, object?>.Editable), true);
                 builder.CloseComponent();
-                builder.OpenComponent<TbColumn<Hike>>(6);
-                builder.AddComponentParameter(7, nameof(TbColumn<Hike>.Field), Field(hike => hike.Loop));
-                builder.AddComponentParameter(8, nameof(TbColumn<Hike>.Editable), true);
+                builder.OpenComponent<TbColumn<Hike, object?>>(6);
+                builder.AddComponentParameter(7, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.Loop));
+                builder.AddComponentParameter(8, nameof(TbColumn<Hike, object?>.Editable), true);
                 builder.CloseComponent();
             })));
 

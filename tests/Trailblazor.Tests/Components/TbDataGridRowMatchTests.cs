@@ -126,13 +126,13 @@ public class TbDataGridRowMatchTests : BunitContext
             })
             .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Leg>>(0);
-                builder.AddComponentParameter(1, nameof(TbColumn<Leg>.Field), Field(leg => leg.From));
-                builder.AddComponentParameter(2, nameof(TbColumn<Leg>.Editable), true);
+                builder.OpenComponent<TbColumn<Leg, object?>>(0);
+                builder.AddComponentParameter(1, nameof(TbColumn<Leg, object?>.Field), Field(leg => leg.From));
+                builder.AddComponentParameter(2, nameof(TbColumn<Leg, object?>.Editable), true);
                 builder.CloseComponent();
-                builder.OpenComponent<TbColumn<Leg>>(3);
-                builder.AddComponentParameter(4, nameof(TbColumn<Leg>.Field), Field(leg => leg.To));
-                builder.AddComponentParameter(5, nameof(TbColumn<Leg>.Editable), true);
+                builder.OpenComponent<TbColumn<Leg, object?>>(3);
+                builder.AddComponentParameter(4, nameof(TbColumn<Leg, object?>.Field), Field(leg => leg.To));
+                builder.AddComponentParameter(5, nameof(TbColumn<Leg, object?>.Editable), true);
                 builder.CloseComponent();
             })));
 

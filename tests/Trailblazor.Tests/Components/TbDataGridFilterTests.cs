@@ -158,11 +158,11 @@ public class TbDataGridFilterTests : BunitContext
     {
         var cut = RenderHikes(columns: builder =>
         {
-            builder.OpenComponent<TbColumn<Hike>>(0);
-            builder.AddAttribute(1, nameof(TbColumn<Hike>.Field),
+            builder.OpenComponent<TbColumn<Hike, object?>>(0);
+            builder.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field),
                 (Expression<Func<Hike, object?>>)(hike => hike.Name));
-            builder.AddAttribute(2, nameof(TbColumn<Hike>.Filterable), true);
-            builder.AddAttribute(3, nameof(TbColumn<Hike>.FilterBy),
+            builder.AddAttribute(2, nameof(TbColumn<Hike, object?>.Filterable), true);
+            builder.AddAttribute(3, nameof(TbColumn<Hike, object?>.FilterBy),
                 (Func<Hike, object?>)(hike => hike.Difficulty.ToString()));
             builder.CloseComponent();
         });
@@ -177,11 +177,11 @@ public class TbDataGridFilterTests : BunitContext
     {
         var cut = RenderHikes(columns: builder =>
         {
-            builder.OpenComponent<TbColumn<Hike>>(0);
-            builder.AddAttribute(1, nameof(TbColumn<Hike>.Title), "Trail");
-            builder.AddAttribute(2, nameof(TbColumn<Hike>.Filterable), true);
-            builder.AddAttribute(3, nameof(TbColumn<Hike>.FilterBy), (Func<Hike, object?>)(hike => hike.Name));
-            builder.AddAttribute(4, nameof(TbColumn<Hike>.CellTemplate),
+            builder.OpenComponent<TbTemplateColumn<Hike>>(0);
+            builder.AddAttribute(1, nameof(TbTemplateColumn<Hike>.Title), "Trail");
+            builder.AddAttribute(2, nameof(TbTemplateColumn<Hike>.Filterable), true);
+            builder.AddAttribute(3, nameof(TbTemplateColumn<Hike>.FilterBy), (Func<Hike, object?>)(hike => hike.Name));
+            builder.AddAttribute(4, nameof(TbTemplateColumn<Hike>.CellTemplate),
                 (RenderFragment<Hike>)(hike => cell => cell.AddContent(0, hike.Name)));
             builder.CloseComponent();
         });
@@ -683,11 +683,11 @@ public class TbDataGridFilterTests : BunitContext
                 .Add(grid => grid.FiltersChanged, (IReadOnlyList<GridFilter> changed) => filters = changed),
             columns: builder =>
             {
-                builder.OpenComponent<TbColumn<Hike>>(0);
-                builder.AddAttribute(1, nameof(TbColumn<Hike>.Field),
+                builder.OpenComponent<TbColumn<Hike, object?>>(0);
+                builder.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field),
                     (Expression<Func<Hike, object?>>)(hike => hike.Name));
-                builder.AddAttribute(2, nameof(TbColumn<Hike>.Filterable), true);
-                builder.AddAttribute(3, nameof(TbColumn<Hike>.FilterChoices),
+                builder.AddAttribute(2, nameof(TbColumn<Hike, object?>.Filterable), true);
+                builder.AddAttribute(3, nameof(TbColumn<Hike, object?>.FilterChoices),
                     (IEnumerable<object?>)["Pine Hollow", "Ridge Loop"]);
                 builder.CloseComponent();
             });
@@ -706,11 +706,12 @@ public class TbDataGridFilterTests : BunitContext
         var cut = RenderHikes(configure: parameters => parameters.Add(grid => grid.FilterMode, mode),
             columns: builder =>
             {
-                builder.OpenComponent<TbColumn<Hike>>(0);
-                builder.AddAttribute(1, nameof(TbColumn<Hike>.Field),
+                builder.OpenComponent<TbColumn<Hike, object?>>(0);
+                builder.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field),
                     (Expression<Func<Hike, object?>>)(hike => hike.LengthKm));
-                builder.AddAttribute(2, nameof(TbColumn<Hike>.Filterable), true);
-                builder.AddAttribute(3, nameof(TbColumn<Hike>.FilterTemplate), (RenderFragment<GridFilterContext>)(
+                builder.AddAttribute(2, nameof(TbColumn<Hike, object?>.Filterable), true);
+                builder.AddAttribute(3, nameof(TbColumn<Hike, object?>.FilterTemplate),
+                    (RenderFragment<GridFilterContext>)(
                     context => button =>
                     {
                         button.OpenElement(0, "button");
@@ -845,11 +846,11 @@ public class TbDataGridFilterTests : BunitContext
                 builder.AddComponentParameter(3, nameof(TbDataGrid<Hike>.FilterMode), GridFilterMode.Menu);
                 builder.AddComponentParameter(4, nameof(TbDataGrid<Hike>.ChildContent), (RenderFragment)(columns =>
                 {
-                    columns.OpenComponent<TbColumn<Hike>>(0);
-                    columns.AddAttribute(1, nameof(TbColumn<Hike>.Field),
+                    columns.OpenComponent<TbColumn<Hike, object?>>(0);
+                    columns.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field),
                         (Expression<Func<Hike, object?>>)(hike => hike.LengthKm));
-                    columns.AddAttribute(2, nameof(TbColumn<Hike>.Filterable), true);
-                    columns.AddAttribute(3, nameof(TbColumn<Hike>.FilterTemplate),
+                    columns.AddAttribute(2, nameof(TbColumn<Hike, object?>.Filterable), true);
+                    columns.AddAttribute(3, nameof(TbColumn<Hike, object?>.FilterTemplate),
                         (RenderFragment<GridFilterContext>)(_ => field =>
                         {
                             field.OpenComponent<TbNumberField<double?>>(0);
@@ -898,10 +899,11 @@ public class TbDataGridFilterTests : BunitContext
     {
         var cut = RenderHikes(columns: builder =>
         {
-            builder.OpenComponent<TbColumn<Hike>>(0);
-            builder.AddAttribute(1, nameof(TbColumn<Hike>.Field), (Expression<Func<Hike, object?>>)(hike => hike.Name));
-            builder.AddAttribute(2, nameof(TbColumn<Hike>.Filterable), true);
-            builder.AddAttribute(3, nameof(TbColumn<Hike>.FilterTemplate), (RenderFragment<GridFilterContext>)(
+            builder.OpenComponent<TbColumn<Hike, object?>>(0);
+            builder.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field),
+                (Expression<Func<Hike, object?>>)(hike => hike.Name));
+            builder.AddAttribute(2, nameof(TbColumn<Hike, object?>.Filterable), true);
+            builder.AddAttribute(3, nameof(TbColumn<Hike, object?>.FilterTemplate), (RenderFragment<GridFilterContext>)(
                 context => button =>
                 {
                     button.OpenElement(0, "button");
@@ -922,10 +924,11 @@ public class TbDataGridFilterTests : BunitContext
     {
         var cut = RenderHikes(columns: builder =>
         {
-            builder.OpenComponent<TbColumn<Hike>>(0);
-            builder.AddAttribute(1, nameof(TbColumn<Hike>.Field), (Expression<Func<Hike, object?>>)(hike => hike.Name));
-            builder.AddAttribute(2, nameof(TbColumn<Hike>.Filterable), true);
-            builder.AddAttribute(3, nameof(TbColumn<Hike>.FilterChoices),
+            builder.OpenComponent<TbColumn<Hike, object?>>(0);
+            builder.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field),
+                (Expression<Func<Hike, object?>>)(hike => hike.Name));
+            builder.AddAttribute(2, nameof(TbColumn<Hike, object?>.Filterable), true);
+            builder.AddAttribute(3, nameof(TbColumn<Hike, object?>.FilterChoices),
                 (IEnumerable<object?>)["Pine Hollow", "Ridge Loop", "Cedar Flats"]);
             builder.CloseComponent();
         });
@@ -975,10 +978,10 @@ public class TbDataGridFilterTests : BunitContext
     private static void Column(RenderTreeBuilder builder, Expression<Func<Hike, object?>> field, string id,
         Func<string, bool> filterable)
     {
-        builder.OpenComponent<TbColumn<Hike>>(0);
+        builder.OpenComponent<TbColumn<Hike, object?>>(0);
         builder.SetKey(id);
-        builder.AddAttribute(1, nameof(TbColumn<Hike>.Field), field);
-        builder.AddAttribute(2, nameof(TbColumn<Hike>.Filterable), filterable(id));
+        builder.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field), field);
+        builder.AddAttribute(2, nameof(TbColumn<Hike, object?>.Filterable), filterable(id));
         builder.CloseComponent();
     }
 }

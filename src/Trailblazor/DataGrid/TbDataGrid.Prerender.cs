@@ -18,7 +18,7 @@ public partial class TbDataGrid<TItem>
     /// setter, aren't kept, and the grid logs a warning and asks the provider again. What is kept holds every
     /// public property of each row the grid shows, and with WebAssembly or Auto rendering it is readable in the
     /// page. The provider is still asked when the interactive grid's first request differs from the prerendered
-    /// one, as it does when a column has an <see cref="TbColumn{TItem}.Aggregate"/>, whose totals aren't kept; the
+    /// one, as it does when a column has an <see cref="TbColumnBase{TItem}.Aggregate"/>, whose totals aren't kept; the
     /// kept rows stay in view meanwhile. It does nothing for <see cref="Items"/> or with <see cref="Virtualize"/>.
     /// The rows go to JSON by reflection unless <see cref="PrerenderJson"/> is set.</summary>
     [Parameter]

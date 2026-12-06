@@ -14,14 +14,14 @@ namespace Trailblazor;
 
 /// <summary>Shows items as rows of a table, with sortable columns, paging and row selection. Give it
 /// <see cref="Items"/> held in memory, or a <see cref="DataProvider"/> that loads a page at a time, and its columns as
-/// <see cref="TbColumn{TItem}"/>s.</summary>
+/// <see cref="TbColumn{TItem, TValue}"/>s and <see cref="TbTemplateColumn{TItem}"/>s.</summary>
 [CascadingTypeParameter(nameof(TItem))]
 public partial class TbDataGrid<TItem> : IAsyncDisposable
 {
-    private readonly List<TbColumn<TItem>> _columns = [];
+    private readonly List<TbColumnBase<TItem>> _columns = [];
     private readonly List<object> _members = [];
-    private List<TbColumn<TItem>> _arrangedColumns = [];
-    private List<TbColumn<TItem>> _shownColumns = [];
+    private List<TbColumnBase<TItem>> _arrangedColumns = [];
+    private List<TbColumnBase<TItem>> _shownColumns = [];
     private readonly Dictionary<object, TItem> _selection = [];
     // While every matching row is selected: the selection the app was given, the keys unchecked since then, and the
     // filters, search and query it was made under.
@@ -117,7 +117,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private bool _reorderable;
     private bool _disposed;
     private bool _createdWaitingForReorder;
-    private readonly ItemHandlers<TbColumn<TItem>, Func<MouseEventArgs, Task>> _sort;
+    private readonly ItemHandlers<TbColumnBase<TItem>, Func<MouseEventArgs, Task>> _sort;
     private readonly ItemHandlers<object, Func<RowClickEventArgs, Task>> _rowClick;
     private readonly ItemHandlers<object, Func<RowExtendEventArgs, Task>> _rowExtend;
     private readonly ItemHandlers<object, Func<Task>> _choose;
@@ -134,9 +134,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private string DeletedId => field ??= $"tb-grid-deleted-{ElementIds.For(Services).Next()}";
     private string DetailPrefix => field ??= $"tb-grid-detail-{ElementIds.For(Services).Next()}";
     private IReadOnlyCollection<TItem>? _expandedFromParent;
-    private readonly ItemHandlers<(object, TbColumn<TItem>), Func<Task>> _startEdit;
+    private readonly ItemHandlers<(object, TbColumnBase<TItem>), Func<Task>> _startEdit;
     private readonly ItemHandlers<GroupKey, Func<Task>> _toggleGroup;
-    private readonly ItemHandlers<TbColumn<TItem>, Func<KeyboardEventArgs, Task>> _applyOnEnter;
+    private readonly ItemHandlers<TbColumnBase<TItem>, Func<KeyboardEventArgs, Task>> _applyOnEnter;
     private bool _columnsChanged;
     private ControlTelemetry? _telemetry;
     private int _columnVersion;
@@ -181,7 +181,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     [Parameter]
     public Func<GridRequest, CancellationToken, Task<GridResult<TItem>>>? DataProvider { get; set; }
 
-    /// <summary>The columns, as <see cref="TbColumn{TItem}"/>s.</summary>
+    /// <summary>The columns, as <see cref="TbColumn{TItem, TValue}"/>s and <see cref="TbTemplateColumn{TItem}"/>s.
+    /// </summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
@@ -262,9 +263,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     [Parameter]
     public Func<TItem, object?>? RowVersion { get; set; }
 
-    /// <summary>A value from the page that a <see cref="TbColumn{TItem}.CellTemplate"/> or another row function reads,
-    /// such as <c>_canCancel</c>. Rows don't draw again just because the parent renders; when this value changes,
-    /// compared with <c>Equals</c>, every row draws again, as <see cref="RenderRows"/> does.</summary>
+    /// <summary>A value from the page that a <see cref="TbColumnBase{TItem}.CellTemplate"/> or another row function
+    /// reads, such as <c>_canCancel</c>. Rows don't draw again just because the parent renders; when this value
+    /// changes, compared with <c>Equals</c>, every row draws again, as <see cref="RenderRows"/> does.</summary>
     [Parameter]
     public object? RowsVersion { get; set; }
 
@@ -290,7 +291,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// <summary>Rows pinned above the rows of items, under the headers, such as a target or budget line. In a grid with
     /// a <see cref="Height"/> or <see cref="Fill"/>, they stay in view while the rows scroll. They show on every page,
     /// in this order, and don't sort, filter, group, page or count with the rows, or add to the totals. Each cell shows
-    /// its column's text or <see cref="TbColumn{TItem}.CellTemplate"/>. <see cref="RowClass"/> applies, but
+    /// its column's text or <see cref="TbColumnBase{TItem}.CellTemplate"/>. <see cref="RowClass"/> applies, but
     /// <see cref="RowAttributes"/> and <see cref="Classes"/> don't. They can't be selected, edited, deleted, moved,
     /// clicked or pasted into. A range of cells leaves them out, and so do exports unless <see cref="ExportPinnedRows"/>
     /// is set. With cell navigation, the arrow keys reach them like any other row.</summary>
@@ -342,7 +343,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     public EventCallback<IReadOnlyList<GridSort>> SortsChanged { get; set; }
 
     /// <summary>The conditions rows must meet to show, joined as <see cref="GridFilter"/> says, which the user sets in
-    /// the filter row or filter menu of each <see cref="TbColumn{TItem}.Filterable"/> column. Bind it with
+    /// the filter row or filter menu of each <see cref="TbColumnBase{TItem}.Filterable"/> column. Bind it with
     /// <c>@bind-Filters</c> to filter from code or to save it. A <see cref="DataProvider"/> gets them in its
     /// <see cref="GridRequest"/>.</summary>
     [Parameter]
@@ -352,10 +353,10 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     [Parameter]
     public EventCallback<IReadOnlyList<GridFilter>> FiltersChanged { get; set; }
 
-    /// <summary>Text a row must hold in the shown text of any shown <see cref="TbColumn{TItem}.Filterable"/> column to
-    /// show, ignoring case and the spaces around it. It applies on top of <see cref="Filters"/>. The user types it in
-    /// the search field <see cref="ShowSearch"/> adds; bind it with <c>@bind-SearchText</c> to search from code or from
-    /// a field of your own. A <see cref="DataProvider"/> gets it, trimmed, as <see cref="GridRequest.Search"/>.
+    /// <summary>Text a row must hold in the shown text of any shown <see cref="TbColumnBase{TItem}.Filterable"/> column
+    /// to show, ignoring case and the spaces around it. It applies on top of <see cref="Filters"/>. The user types it
+    /// in the search field <see cref="ShowSearch"/> adds; bind it with <c>@bind-SearchText</c> to search from code or
+    /// from a field of your own. A <see cref="DataProvider"/> gets it, trimmed, as <see cref="GridRequest.Search"/>.
     /// </summary>
     [Parameter]
     public string? SearchText { get; set; }
@@ -367,11 +368,11 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     /// <summary>A query rows must also match to show, such as a <see cref="TbQueryBuilder"/>'s, on top of
     /// <see cref="Filters"/> and <see cref="SearchText"/>, with its groups, joins and Not. Each condition's
-    /// <see cref="GridFilter.Column"/> names a column by its <see cref="TbColumn{TItem}.Id"/>, which for a
-    /// <see cref="TbColumn{TItem}.Field"/> column is its path from the item, such as <c>Region</c>, as
+    /// <see cref="GridFilter.Column"/> names a column by its <see cref="TbColumnBase{TItem}.Id"/>, which for a
+    /// <see cref="TbColumn{TItem, TValue}.Field"/> column is its path from the item, such as <c>Region</c>, as
     /// <see cref="QueryField.For{T}"/> names the fields. The condition compares the column's value, or its
-    /// <see cref="TbColumn{TItem}.FilterBy"/> value, as the column's own filters do, whether or not the column is
-    /// <see cref="TbColumn{TItem}.Filterable"/>. A condition on a column
+    /// <see cref="TbColumnBase{TItem}.FilterBy"/> value, as the column's own filters do, whether or not the column is
+    /// <see cref="TbColumnBase{TItem}.Filterable"/>. A condition on a column
     /// that isn't there, or still waiting for its value, is left out. A <see cref="DataProvider"/> gets it as
     /// <see cref="GridRequest.Query"/>, and <see cref="State"/> keeps it.</summary>
     [Parameter]
@@ -382,19 +383,19 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     [Parameter]
     public bool ShowSearch { get; set; }
 
-    /// <summary>Where the <see cref="TbColumn{TItem}.Filterable"/> columns' filters are: a row under the headers, the
-    /// default, or a menu on each header.</summary>
+    /// <summary>Where the <see cref="TbColumnBase{TItem}.Filterable"/> columns' filters are: a row under the headers,
+    /// the default, or a menu on each header.</summary>
     [Parameter]
     public GridFilterMode FilterMode { get; set; }
 
-    /// <summary>The columns the rows are grouped by, outermost first, named by their <see cref="TbColumn{TItem}.Id"/>s.
-    /// The user picks them, in order, from the "Group by" list of <see cref="TbColumn{TItem}.Groupable"/> columns; bind
-    /// it with <c>@bind-Groups</c> to group from code or to save it. Groups sort by their values, in the column's own
-    /// direction when it is sorted, and each starts with a heading that shows its row count and opens or closes the
-    /// group. With a <see cref="DataProvider"/>, the provider groups the rows, as <see cref="GridRequest.Groups"/>
-    /// says, and its groups start closed and load as they open. With <see cref="Virtualize"/>, the grid draws the
-    /// headings and the open groups' rows as they scroll into view, and with a <see cref="PageSize"/> the headings
-    /// count among a page's rows.</summary>
+    /// <summary>The columns the rows are grouped by, outermost first, named by their
+    /// <see cref="TbColumnBase{TItem}.Id"/>s. The user picks them, in order, from the "Group by" list of
+    /// <see cref="TbColumnBase{TItem}.Groupable"/> columns; bind it with <c>@bind-Groups</c> to group from code or to
+    /// save it. Groups sort by their values, in the column's own direction when it is sorted, and each starts with a
+    /// heading that shows its row count and opens or closes the group. With a <see cref="DataProvider"/>, the provider
+    /// groups the rows, as <see cref="GridRequest.Groups"/> says, and its groups start closed and load as they open.
+    /// With <see cref="Virtualize"/>, the grid draws the headings and the open groups' rows as they scroll into view,
+    /// and with a <see cref="PageSize"/> the headings count among a page's rows.</summary>
     [Parameter]
     public IReadOnlyList<string>? Groups { get; set; }
 
@@ -403,8 +404,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     public EventCallback<IReadOnlyList<string>> GroupsChanged { get; set; }
 
     /// <summary>Adds a row under each open group with that group's totals, on the columns with an
-    /// <see cref="TbColumn{TItem}.Aggregate"/>, <see cref="TbColumn{TItem}.AggregateBy"/> or
-    /// <see cref="TbColumn{TItem}.FooterTemplate"/>, as the totals row under the grid does for every row. With a
+    /// <see cref="TbColumnBase{TItem}.Aggregate"/>, <see cref="TbColumnBase{TItem}.AggregateBy"/> or
+    /// <see cref="TbColumnBase{TItem}.FooterTemplate"/>, as the totals row under the grid does for every row. With a
     /// <see cref="DataProvider"/>, each group's totals are its <see cref="GridGroup.Totals"/>. With a
     /// <see cref="PageSize"/> these rows count among a page's rows, as the headings do.</summary>
     [Parameter]
@@ -516,7 +517,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// <summary>Lets the user resize the columns: by dragging a header's edge, or from its column menu, which the keys
     /// and a single click or tap reach. The first resize fixes every column at the width it has, so the others don't
     /// move; the widths are kept in <see cref="State"/>. A column opts out with
-    /// <see cref="TbColumn{TItem}.Resizable"/>.</summary>
+    /// <see cref="TbColumnBase{TItem}.Resizable"/>.</summary>
     [Parameter]
     public bool ResizableColumns { get; set; }
 
@@ -528,13 +529,13 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     /// <summary>Lets the user hide and show columns from a Columns menu above the grid, which lists every column, and
     /// hide one from its own menu. At least one column always shows, and a column with
-    /// <see cref="TbColumn{TItem}.Hideable"/> off can't be hidden. The hidden columns are kept in <see cref="State"/>.
-    /// </summary>
+    /// <see cref="TbColumnBase{TItem}.Hideable"/> off can't be hidden. The hidden columns are kept in
+    /// <see cref="State"/>.</summary>
     [Parameter]
     public bool HideableColumns { get; set; }
 
     /// <summary>Lets the user pin a column to the start or end of the row, or unpin it, from the column's menu,
-    /// overriding the column's own <see cref="TbColumn{TItem}.Pinned"/>. The pins are kept in <see cref="State"/>.
+    /// overriding the column's own <see cref="TbColumnBase{TItem}.Pinned"/>. The pins are kept in <see cref="State"/>.
     /// </summary>
     [Parameter]
     public bool PinnableColumns { get; set; }
@@ -559,7 +560,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     private bool Stacks => StackBelow > Breakpoint.Xs;
 
-    private string? StackLabel(TbColumn<TItem> column) => Stacks ? column.Heading : null;
+    private string? StackLabel(TbColumnBase<TItem> column) => Stacks ? column.Heading : null;
 
     /// <summary>How tall the rows are. <see cref="Size.Small"/> fits more rows. Defaults to <see cref="Size.Medium"/>.
     /// </summary>
@@ -597,15 +598,15 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     [Parameter]
     public bool CellNavigation { get; set; }
 
-    /// <summary>Raised with each edit the user saves in a <see cref="TbColumn{TItem}.Editable"/> column, once its
-    /// checks pass; apply it to the item, or save it, and the grid shows the rows again. Without it, an edit is set on
-    /// the item when the column's field is a property or field the grid can set.</summary>
+    /// <summary>Raised with each edit the user saves in a <see cref="TbColumn{TItem, TValue}.Editable"/> column, once
+    /// its checks pass; apply it to the item, or save it, and the grid shows the rows again. Without it, an edit is set
+    /// on the item when the column's field is a property or field the grid can set.</summary>
     [Parameter]
     public EventCallback<GridCellEdit<TItem>> OnCellEdit { get; set; }
 
     /// <summary>What one edit covers: a cell, the default, or in <see cref="GridEditMode.Row"/> every
-    /// <see cref="TbColumn{TItem}.Editable"/> cell of a row, where Enter saves the row, Escape cancels it, Tab moves
-    /// between its fields and Save and Cancel buttons, and leaving the row saves it. In
+    /// <see cref="TbColumn{TItem, TValue}.Editable"/> cell of a row, where Enter saves the row, Escape cancels it, Tab
+    /// moves between its fields and Save and Cancel buttons, and leaving the row saves it. In
     /// <see cref="GridEditMode.Batch"/>, cells are edited as in the default, and each edit is kept as a change until
     /// the user saves or discards them all; Ctrl+V on a cell pastes cells there too, such as rows copied from a
     /// spreadsheet, each kept as a change. In <see cref="GridEditMode.Form"/>, a row's edit covers every editable cell
@@ -651,9 +652,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// <summary>Raised with the row the user adds, once every cell's checks pass, in a grid whose
     /// <see cref="EditMode"/> is <see cref="GridEditMode.Row"/> or <see cref="GridEditMode.Form"/> and that has a
     /// <see cref="NewItem"/>. The Add row button above the rows opens a new row that edits every
-    /// <see cref="TbColumn{TItem}.Editable"/> cell, at the top of the rows or, in <see cref="GridEditMode.Form"/>, in
-    /// the form, and saves and cancels as a row's edit does, except that a new row at the top is dropped when focus
-    /// leaves it before anything is typed.
+    /// <see cref="TbColumn{TItem, TValue}.Editable"/> cell, at the top of the rows or, in
+    /// <see cref="GridEditMode.Form"/>, in the form, and saves and cancels as a row's edit does, except that a new row
+    /// at the top is dropped when focus leaves it before anything is typed.
     /// The edit's item is the new item, with each value set on it whose column's field the grid can set; add it, or
     /// save it, and the grid shows the rows again. A handler that sets the edit's
     /// <see cref="GridRowEdit{TItem}.Error"/> keeps the new row open and shows why. A grid that shows no editable
@@ -855,9 +856,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     // A row of group headings: each run of shown columns in the same group, and pinned to the same side, shares one
     // heading, and a column in no group at that level gets a blank cell of its own.
-    private List<(TbColumnGroup<TItem>? Group, List<TbColumn<TItem>> Columns)> BandsAt(int level)
+    private List<(TbColumnGroup<TItem>? Group, List<TbColumnBase<TItem>> Columns)> BandsAt(int level)
     {
-        List<(TbColumnGroup<TItem>? Group, List<TbColumn<TItem>> Columns)> bands = [];
+        List<(TbColumnGroup<TItem>? Group, List<TbColumnBase<TItem>> Columns)> bands = [];
         foreach (var column in _shownColumns)
         {
             var group = level < column.Bands.Count ? column.Bands[level] : null;
@@ -877,7 +878,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     // A blank cell under the first or last column of the column's innermost group carries that group's edge down,
     // so the edge runs through every row of headings below the group's own.
-    private string? BandEdge(TbColumn<TItem> column)
+    private string? BandEdge(TbColumnBase<TItem> column)
     {
         if (column.Bands is not [.., var group])
         {
@@ -897,7 +898,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     }
 
     // A heading pinned to the end sticks where its last column does; one pinned to the start, where its first does.
-    private string? BandPinStyle(List<TbColumn<TItem>> columns) =>
+    private string? BandPinStyle(List<TbColumnBase<TItem>> columns) =>
         PinStyle(PinOf(columns[0]) == ColumnPin.End ? columns[^1] : columns[0]);
 
     // Editing a cell or opening a tree's rows, as much as moving between cells, makes the table an ARIA grid.
@@ -913,7 +914,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private bool MayLoadChildren(TItem item) => LoadChildren is not null && !_loadedChildren.ContainsKey(KeyOf(item))
         && (HasChildren?.Invoke(item) ?? true);
 
-    private bool CanEdit(TbColumn<TItem> column) => column.Editor != ColumnEditor.None
+    private bool CanEdit(TbColumnBase<TItem> column) => column.Editor != ColumnEditor.None
         && (HasEditHandler || column.CanSet);
 
     // A failed, loading or empty grid shows one row saying so, which a numbered table counts and numbers too, so
@@ -970,7 +971,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private string Searched => _searchText.Trim();
 
     // A group on a column that isn't there, or can't group, is kept but doesn't group the rows.
-    private IEnumerable<TbColumn<TItem>> AppliedGroups =>
+    private IEnumerable<TbColumnBase<TItem>> AppliedGroups =>
         from key in _groups
         from column in _columns
         where column.Key == key && column.CanGroup
@@ -980,7 +981,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         && _columns.Any(column => column.CanGroup);
 
     // A filter on a column that isn't there, or can't filter, is kept but hides no rows.
-    private IEnumerable<(GridFilter Filter, TbColumn<TItem> Column)> AppliedFilters =>
+    private IEnumerable<(GridFilter Filter, TbColumnBase<TItem> Column)> AppliedFilters =>
         from filter in _filters
         from column in _columns
         where column.Key == filter.Column && column.CanFilter
@@ -1266,8 +1267,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     /// <summary>Draws every row again. A row draws again by itself only when its item, its selection, its
     /// <see cref="RowClass"/>, its <see cref="RowLabel"/> or the columns change, so call this when a
-    /// <see cref="TbColumn{TItem}.CellTemplate"/> shows something else that changed, such as which row is being edited.
-    /// A <see cref="RowsVersion"/> does the same whenever its value changes.</summary>
+    /// <see cref="TbColumnBase{TItem}.CellTemplate"/> shows something else that changed, such as which row is being
+    /// edited. A <see cref="RowsVersion"/> does the same whenever its value changes.</summary>
     public void RenderRows()
     {
         _rowVersion++;
@@ -1610,8 +1611,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         _columns.AddRange(ColumnsOf(_members));
     }
 
-    private static IEnumerable<TbColumn<TItem>> ColumnsOf(List<object> members) => members.SelectMany(member =>
-        member is TbColumnGroup<TItem> group ? ColumnsOf(group.Members) : [(TbColumn<TItem>)member]);
+    private static IEnumerable<TbColumnBase<TItem>> ColumnsOf(List<object> members) => members.SelectMany(member =>
+        member is TbColumnGroup<TItem> group ? ColumnsOf(group.Members) : [(TbColumnBase<TItem>)member]);
 
     // Pinned columns show at their side, those pinned at the start first and those pinned at the end last.
     // Within its side, a column named in the saved order takes its place there, ahead of any it doesn't name.
@@ -1646,12 +1647,12 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     private string? LeadStyle(int slot) => PinsLead ? StartPinStyle(slot) : null;
 
-    private string? PinSide(TbColumn<TItem> column) =>
+    private string? PinSide(TbColumnBase<TItem> column) =>
         PinOf(column) == ColumnPin.None ? null : PinOf(column).ToString().ToLowerInvariant();
 
     // A pinned cell sticks just after the cells pinned before it on its side; the grid's script measures their widths
     // into variables numbered from that side.
-    private string? PinStyle(TbColumn<TItem> column)
+    private string? PinStyle(TbColumnBase<TItem> column)
     {
         var at = _shownColumns.IndexOf(column);
         return PinOf(column) switch
@@ -1662,13 +1663,13 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         };
     }
 
-    private string? HeaderStyle(TbColumn<TItem> column) =>
+    private string? HeaderStyle(TbColumnBase<TItem> column) =>
         Styles.Join(WidthOf(column) is { } width ? $"width: {width}" : null,
             MinWidthOf(column) is { } least ? $"min-inline-size: {least}" : null, PinStyle(column));
 
     // Text wraps, so a column of text keeps room for a few words unless it has a Width, and a narrow grid scrolls
     // sideways first. Columns drawn only while in view keep the pixel widths the grid works their places out from.
-    private string? MinWidthOf(TbColumn<TItem> column) =>
+    private string? MinWidthOf(TbColumnBase<TItem> column) =>
         CanResize(column) ? column.MinWidth ?? EditorWidth(column) ?? "8rem"
         : VirtualizeColumns ? null
         : column.MinWidth ?? (column.HoldsText && column.Width is null ? "8rem" : EditorWidth(column));
@@ -1676,7 +1677,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     // A date or time editor in a cell can't widen its column as it opens, so a column with no Width keeps room for the
     // editor's longest text and its button. The rem part covers the cell's and the box's padding and the button.
     // Columns drawn only while in view keep the pixel widths the grid works their places out from.
-    private string? EditorWidth(TbColumn<TItem> column)
+    private string? EditorWidth(TbColumnBase<TItem> column)
     {
         if (column.Width is not null || VirtualizeColumns || EditMode == GridEditMode.Form || !CanEdit(column))
         {
@@ -1698,13 +1699,13 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         static string Room(int chars, int rem) => $"calc({chars}ch + {rem}rem)";
     }
 
-    private string? WidthOf(TbColumn<TItem> column) => VirtualizeColumns
+    private string? WidthOf(TbColumnBase<TItem> column) => VirtualizeColumns
         ? $"{PixelsOf(column).ToString(CultureInfo.InvariantCulture)}px"
         : _widths.TryGetValue(column.Key, out var width) ? $"{width.ToString(CultureInfo.InvariantCulture)}px" : column.Width;
 
-    private bool CanResize(TbColumn<TItem> column) => ResizableColumns && column.Resizable;
+    private bool CanResize(TbColumnBase<TItem> column) => ResizableColumns && column.Resizable;
 
-    private string? KeptWidth(TbColumn<TItem> column) =>
+    private string? KeptWidth(TbColumnBase<TItem> column) =>
         _widths.TryGetValue(column.Key, out var width) ? width.ToString(CultureInfo.InvariantCulture) : null;
 
     // How far a column menu's Make wider and Make narrower move the column's edge, in pixels.
@@ -1757,7 +1758,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         return widths;
     }
 
-    private async Task StartKeyResizeAsync(TbColumn<TItem> column)
+    private async Task StartKeyResizeAsync(TbColumnBase<TItem> column)
     {
         if (_handle is not null)
         {
@@ -1811,9 +1812,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         }
     }
 
-    private double WidthIn(TbColumn<TItem> column) => _widths.GetValueOrDefault(column.Key);
+    private double WidthIn(TbColumnBase<TItem> column) => _widths.GetValueOrDefault(column.Key);
 
-    private async Task StepWidthAsync(TbColumn<TItem> column, double delta)
+    private async Task StepWidthAsync(TbColumnBase<TItem> column, double delta)
     {
         if (_handle is not null)
         {
@@ -1821,7 +1822,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         }
     }
 
-    private async Task FitWidthAsync(TbColumn<TItem> column)
+    private async Task FitWidthAsync(TbColumnBase<TItem> column)
     {
         if (_handle is not null)
         {
@@ -1832,16 +1833,16 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     // A menu with nothing to do would be an empty tab stop, as for a column that can't be resized and is alone on its
     // pinned side.
-    private bool HasColumnMenu(TbColumn<TItem> column) => CanResize(column) || CanHide(column) || PinnableColumns
+    private bool HasColumnMenu(TbColumnBase<TItem> column) => CanResize(column) || CanHide(column) || PinnableColumns
         || ReorderableColumns && (NeighborOf(column, -1) ?? NeighborOf(column, 1)) is not null;
 
     // The last column shown stays, so the grid is never empty.
-    private bool CanHide(TbColumn<TItem> column) =>
+    private bool CanHide(TbColumnBase<TItem> column) =>
         HideableColumns && column.Hideable && _shownColumns.Contains(column) && _shownColumns.Count > 1;
 
-    private bool CanShowOrHide(TbColumn<TItem> column) => !_shownColumns.Contains(column) || CanHide(column);
+    private bool CanShowOrHide(TbColumnBase<TItem> column) => !_shownColumns.Contains(column) || CanHide(column);
 
-    private async Task SetColumnShownAsync(TbColumn<TItem> column, bool shown)
+    private async Task SetColumnShownAsync(TbColumnBase<TItem> column, bool shown)
     {
         Telemetry.Used(TelemetryName, shown ? "show" : "hide");
         // A saved state that hid every column shows them all, so drop any hidden key whose column is now in view.
@@ -1860,7 +1861,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         await StateChangedAsync();
     }
 
-    private async Task HideFromMenuAsync(TbColumn<TItem> column)
+    private async Task HideFromMenuAsync(TbColumnBase<TItem> column)
     {
         _focusColumnChooser = true;
         Announcer.Polite(Format(Labels.ColumnHidden, TbStrings.DataGridColumnHidden, column.Heading));
@@ -1868,7 +1869,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     }
 
     // The neighbor a column trades places with, among the columns pinned to its side.
-    private TbColumn<TItem>? NeighborOf(TbColumn<TItem> column, int by)
+    private TbColumnBase<TItem>? NeighborOf(TbColumnBase<TItem> column, int by)
     {
         var side = _shownColumns.Where(other => PinOf(other) == PinOf(column)).ToList();
         var at = side.IndexOf(column) + by;
@@ -1889,7 +1890,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         await StateChangedAsync();
     }
 
-    private async Task MoveColumnAsync(TbColumn<TItem> column, int by)
+    private async Task MoveColumnAsync(TbColumnBase<TItem> column, int by)
     {
         if (NeighborOf(column, by) is not { } neighbor)
         {
@@ -1907,9 +1908,10 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     }
 
     // The user's pin, if any, over the column's own.
-    private ColumnPin PinOf(TbColumn<TItem> column) => _pins.TryGetValue(column.Key, out var pin) ? pin : column.Pinned;
+    private ColumnPin PinOf(TbColumnBase<TItem> column) =>
+        _pins.TryGetValue(column.Key, out var pin) ? pin : column.Pinned;
 
-    private async Task PinFromMenuAsync(TbColumn<TItem> column, ColumnPin pin)
+    private async Task PinFromMenuAsync(TbColumnBase<TItem> column, ColumnPin pin)
     {
         Telemetry.Used(TelemetryName, "pin");
         _pins[column.Key] = pin;
@@ -1948,7 +1950,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         if (_columns.GroupBy(column => column.Key).FirstOrDefault(keys => keys.Count() > 1) is { } clash)
         {
             throw new InvalidOperationException($"{nameof(TbDataGrid<TItem>)} has two columns named \"{clash.Key}\"; " +
-                $"give one of them an {nameof(TbColumn<TItem>.Id)}.");
+                $"give one of them an {nameof(TbColumnBase<TItem>.Id)}.");
         }
     }
 
@@ -2719,7 +2721,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     // A column's groups, in the order they show: by their first row's value, turned around when the column is
     // sorted descending.
-    private IEnumerable<IGrouping<object?, TItem>> GroupsOf(IEnumerable<TItem> items, TbColumn<TItem> column)
+    private IEnumerable<IGrouping<object?, TItem>> GroupsOf(IEnumerable<TItem> items, TbColumnBase<TItem> column)
     {
         var grouped = items.GroupBy(column.GroupKeyOf);
         var descending = _sorts.Any(sort => sort.Column == column.Key && sort.Direction == SortDirection.Descending);
@@ -2729,7 +2731,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     }
 
     // The rows in the order a grouped grid shows them, with the rows of closed groups too.
-    private IEnumerable<TItem> GroupedOrder(IEnumerable<TItem> items, List<TbColumn<TItem>> groups, int level) =>
+    private IEnumerable<TItem> GroupedOrder(IEnumerable<TItem> items, List<TbColumnBase<TItem>> groups, int level) =>
         level == groups.Count ? items
             : GroupsOf(items, groups[level]).SelectMany(group => GroupedOrder(group, groups, level + 1));
 
@@ -2767,7 +2769,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         Arrange(force: true);
     }
 
-    private async Task GroupFromMenuAsync(TbColumn<TItem> column, bool grouping)
+    private async Task GroupFromMenuAsync(TbColumnBase<TItem> column, bool grouping)
     {
         await GroupByAsync(grouping ? [.. _groups, column.Key] : [.. _groups.Where(key => key != column.Key)]);
         Announcer.Polite(grouping ? Format(Labels.GroupedBy, TbStrings.DataGridGroupedBy, column.Heading)
@@ -2933,7 +2935,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     // Firefox leaves Shift off the click that Enter or Space makes, so the key says whether Shift is held.
     private void OnSortKeyDown(KeyboardEventArgs args) => _sortKeyHasShift = args.ShiftKey && args.Key is "Enter" or " ";
 
-    private async Task SortAsync(TbColumn<TItem> column, MouseEventArgs args)
+    private async Task SortAsync(TbColumnBase<TItem> column, MouseEventArgs args)
     {
         // A pointer's click has a detail, so a key let go elsewhere doesn't carry over to it.
         var shifted = args.ShiftKey || (_sortKeyHasShift && args.Detail == 0);
@@ -2949,7 +2951,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     }
 
     // The menu's items aren't links like the header's sort, so with a StateHref the grid goes to the address itself.
-    private async Task SortFromMenuAsync(TbColumn<TItem> column, SortDirection? direction)
+    private async Task SortFromMenuAsync(TbColumnBase<TItem> column, SortDirection? direction)
     {
         Telemetry.Used(TelemetryName, "sort");
         await ApplySortsAsync(column, direction is { } way ? [new(column.Key, way)]
@@ -2960,7 +2962,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         }
     }
 
-    private async Task ApplySortsAsync(TbColumn<TItem> column, List<GridSort> sorts)
+    private async Task ApplySortsAsync(TbColumnBase<TItem> column, List<GridSort> sorts)
     {
         _sorts = sorts;
         var pageMoved = _page != 1;
@@ -3035,7 +3037,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     }
 
     // A plain click sorts by the column alone, then turns it around, then stops; adding keeps the other sorts.
-    private List<GridSort> NextSorts(TbColumn<TItem> column, bool adding)
+    private List<GridSort> NextSorts(TbColumnBase<TItem> column, bool adding)
     {
         var at = _sorts.FindIndex(sort => sort.Column == column.Key);
         List<GridSort> sorts = [.. _sorts];
@@ -3061,7 +3063,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         return sorts;
     }
 
-    private string SortLink(TbColumn<TItem> column) =>
+    private string SortLink(TbColumnBase<TItem> column) =>
         StateHref!(CurrentState with { Sorts = NextSorts(column, adding: false), Page = 1 });
 
     private string PageLink(int page) => StateHref!(CurrentState with { Page = page });
@@ -3139,7 +3141,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     private string? SearchOrNull => Searched.Length == 0 ? null : Searched;
 
-    private IEnumerable<TbColumn<TItem>> SearchedColumns => _shownColumns.Where(column => column.CanFilter);
+    private IEnumerable<TbColumnBase<TItem>> SearchedColumns => _shownColumns.Where(column => column.CanFilter);
 
     private List<string> SearchedKeys => [.. SearchedColumns.Select(column => column.Key)];
 

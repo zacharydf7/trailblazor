@@ -94,7 +94,8 @@ public class TelemetryUseContractTests : BunitContext
         [typeof(TbDataGrid<string>)] = new()
         {
             ["Items"] = new[] { "Pine", "Cedar" }, ["AriaLabel"] = "Trails",
-            ["ChildContent"] = Child<TbColumn<string>>(("Field", (Expression<Func<string, object?>>)(trail => trail)),
+            ["ChildContent"] = Child<TbColumn<string, object?>>(("Field",
+                (Expression<Func<string, object?>>)(trail => trail)),
                 ("Title", "Name"), ("Sortable", true)),
         },
         [typeof(TbDockManager)] = new()

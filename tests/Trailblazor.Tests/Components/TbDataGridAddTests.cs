@@ -48,18 +48,19 @@ public class TbDataGridAddTests : BunitContext
             }))
             .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
             {
-                builder.OpenComponent<TbColumn<Hike>>(0);
-                builder.AddComponentParameter(1, nameof(TbColumn<Hike>.Field), Field(hike => hike.Id));
+                builder.OpenComponent<TbColumn<Hike, object?>>(0);
+                builder.AddComponentParameter(1, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.Id));
                 builder.CloseComponent();
-                builder.OpenComponent<TbColumn<Hike>>(2);
-                builder.AddComponentParameter(3, nameof(TbColumn<Hike>.Field), Field(hike => hike.Name));
-                builder.AddComponentParameter(4, nameof(TbColumn<Hike>.Editable), true);
-                builder.AddComponentParameter(5, nameof(TbColumn<Hike>.Validate), (Func<Hike, object?, string?>)(
+                builder.OpenComponent<TbColumn<Hike, object?>>(2);
+                builder.AddComponentParameter(3, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.Name));
+                builder.AddComponentParameter(4, nameof(TbColumn<Hike, object?>.Editable), true);
+                builder.AddComponentParameter(5, nameof(TbColumn<Hike, object?>.Validate),
+                    (Func<Hike, object?, string?>)(
                     (_, value) => string.IsNullOrWhiteSpace(value as string) ? "Give the hike a name." : null));
                 builder.CloseComponent();
-                builder.OpenComponent<TbColumn<Hike>>(6);
-                builder.AddComponentParameter(7, nameof(TbColumn<Hike>.Field), Field(hike => hike.LengthKm));
-                builder.AddComponentParameter(8, nameof(TbColumn<Hike>.Editable), true);
+                builder.OpenComponent<TbColumn<Hike, object?>>(6);
+                builder.AddComponentParameter(7, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.LengthKm));
+                builder.AddComponentParameter(8, nameof(TbColumn<Hike, object?>.Editable), true);
                 builder.CloseComponent();
             })));
 
@@ -260,7 +261,7 @@ public class TbDataGridAddTests : BunitContext
         {
             parameters.Add(grid => grid.Items, new List<Trail>()).Add(grid => grid.AriaLabel, "Trails")
                 .Add(grid => grid.KeySelector, trail => trail.Id).Add(grid => grid.EditMode, GridEditMode.Row)
-                .AddChildContent<TbColumn<Trail>>(column => column.Add(name => name.Field, trail => trail.Name)
+                .AddChildContent<TbColumn<Trail, object?>>(column => column.Add(name => name.Field, trail => trail.Name)
                     .Add(name => name.Editable, setup != "no editable column"));
             if (setup != "no NewItem")
             {

@@ -200,10 +200,10 @@ public class TbDataGridDateEditTests : BunitContext
                 [trip => trip.Starts, trip => trip.Leaves, trip => trip.Booked, trip => trip.Logged];
             foreach (var field in fields ?? plain)
             {
-                builder.OpenComponent<TbColumn<Trip>>(sequence++);
-                builder.AddAttribute(sequence++, nameof(TbColumn<Trip>.Field), field);
-                builder.AddAttribute(sequence++, nameof(TbColumn<Trip>.Editable), true);
-                builder.AddAttribute(sequence++, nameof(TbColumn<Trip>.Format), format);
+                builder.OpenComponent<TbColumn<Trip, object?>>(sequence++);
+                builder.AddAttribute(sequence++, nameof(TbColumn<Trip, object?>.Field), field);
+                builder.AddAttribute(sequence++, nameof(TbColumn<Trip, object?>.Editable), true);
+                builder.AddAttribute(sequence++, nameof(TbColumn<Trip, object?>.Format), format);
                 builder.CloseComponent();
             }
         })));

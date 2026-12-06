@@ -45,11 +45,13 @@ public class TbDataGridBatchTests : BunitContext
         {
             parameters.Add(grid => grid.Items, _hikes).Add(grid => grid.AriaLabel, "Hikes")
                 .Add(grid => grid.KeySelector, hike => hike.Id).Add(grid => grid.EditMode, GridEditMode.Batch)
-                .AddChildContent<TbColumn<Hike>>(column => column.Add(name => name.Field, hike => hike.Name)
+                .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(name => name.Field, hike => hike.Name)
                     .Add(name => name.Editable, true))
-                .AddChildContent<TbColumn<Hike>>(column => column.Add(length => length.Field, hike => hike.LengthKm)
+                .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(length => length.Field,
+                    hike => hike.LengthKm)
                     .Add(length => length.Editable, true))
-                .AddChildContent<TbColumn<Hike>>(column => column.Add(level => level.Field, hike => hike.Difficulty)
+                .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(level => level.Field,
+                    hike => hike.Difficulty)
                     .Add(level => level.Editable, true));
             if (handler)
             {
