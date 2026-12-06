@@ -106,9 +106,10 @@ header that spans more than one row or column has `aria-rowspan` or `aria-colspa
 pdf.js wraps each marked-content sequence of a page's text, in any PDF, in a `span.markedContent` in the text layer.
 A tagged sequence's span has an id that starts with `tb-pdf-run-` and a number no other page shares, and the part of
 the structure it belongs to owns it with `aria-owns`. The spans of a figure or formula with alternate text have
-`aria-hidden` instead, so only that text is read. A document without tags gets no structure. Assert on the
-accessibility tree, such as Playwright's `GetByRole(AriaRole.Heading, new() { Level = 1 })`, or on these roles, not on
-where the elements sit in the DOM.
+`aria-hidden` instead, so only that text is read. A document without tags gets no structure. A page that isn't mounted
+keeps only its group and its name, such as "Page 9 of 12", with no text or structure inside, and its structure is
+built again when it mounts. Assert on the accessibility tree, such as Playwright's `GetByRole(AriaRole.Heading, new()
+{ Level = 1 })`, or on these roles, not on where the elements sit in the DOM.
 
 ## Region: `[data-region-id]`
 

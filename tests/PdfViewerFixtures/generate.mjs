@@ -71,6 +71,9 @@ const fixtures = {
   // is the page's red ink; and the formula "x squared plus one", which is text. Each tagged part is its own marked
   // content.
   tagged: [page(letter, { tagged: true })],
+  // Twelve tagged pages, each with the heading "Section N" and the paragraph "Page N of the guide.", so a test can
+  // tell which pages' structure is in the accessibility tree.
+  "tagged-pages": Array.from({ length: 12 }, () => page(letter, { section: true })),
   // Japanese text in a font that isn't embedded, so reading it takes pdf.js's CMap files. The glyphs come from whatever
   // font the browser falls back to, so only the text layer is predictable.
   "cjk-cmap": { font: "cjk", pages: [page(letter)] },
@@ -197,7 +200,7 @@ function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageL
       links && index === 0
         && `/Annots [${Array.from({ length: 9 }, (_, link) => `${firstAnnotationId + link} 0 R`).join(" ")}]`,
       notes && `/Annots [${[0, 2, 3, 5, 6, 7, 9].map((offset) => `${firstAnnotationId + offset} 0 R`).join(" ")}]`,
-      definition.tagged && "/StructParents 0",
+      (definition.tagged || definition.section) && `/StructParents ${index}`,
     ].filter(Boolean);
     return add(`<< /Type /Page /Parent ${pagesId} 0 R ${attributes.join(" ")} ` +
       `/Resources << /Font ${fonts[font].resources ? `${fontId} 0 R` : `<< /F1 ${fontId} 0 R >>`} ` +
@@ -238,7 +241,8 @@ function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageL
     add.set(graphicsStatesId, "<< /Multiply << /BM /Multiply >> " +
       `/FirstHalf << /SMask << /S /Luminosity /G ${mask} 0 R >> >> >>`);
   }
-  const structure = pages.some(({ tagged }) => tagged) ? addStructure(add, pageIds[0]) : "";
+  const structure = pages.some(({ tagged }) => tagged) ? addStructure(add, pageIds[0])
+    : pages.some(({ section }) => section) ? addSections(add, pageIds) : "";
   const encryptId = encryption && add(encryption.dictionary);
   const acroForm = annotationsOnPage ? ` /AcroForm << /Fields [${firstAnnotationId} 0 R] >>` : "";
   const names = links ? ` /Names << /Dests << /Names [(first) [${pageIds[0]} 0 R /Fit]] >> >>` : "";
@@ -306,6 +310,28 @@ function addStructure(add, pageId) {
   return ` /MarkInfo << /Marked true >> /StructTreeRoot ${ref(root)} /Lang (en-US)`;
 }
 
+/** Adds a structure tree of each page's heading and paragraph, in page order, and returns the catalog's entries. */
+function addSections(add, pageIds) {
+  const ref = (id) => `${id} 0 R`;
+  const [root, document] = [add(""), add("")];
+  const leaves = pageIds.map((pageId) => [["H1", 0], ["P", 1]].map(([role, mcid]) =>
+    add(`<< /Type /StructElem /S /${role} /P ${ref(document)} /Pg ${ref(pageId)} /K ${mcid} >>`)));
+  add.set(document, `<< /Type /StructElem /S /Document /P ${ref(root)} /K [${leaves.flat().map(ref).join(" ")}] >>`);
+  const parentTree = `<< /Nums [${leaves.map((pair, index) => `${index} [${pair.map(ref).join(" ")}]`).join(" ")}] >>`;
+  add.set(root, `<< /Type /StructTreeRoot /K ${ref(document)} /ParentTree ${parentTree} >>`);
+  return ` /MarkInfo << /Marked true >> /StructTreeRoot ${ref(root)} /Lang (en-US)`;
+}
+
+/**
+ * A page of the tagged-pages fixture: its red ink, as an artifact outside the structure, then its heading and its
+ * paragraph, as marked content 0 and 1.
+ */
+function sectionContent(left, top, pageNumber, { x, y, width, height }) {
+  return `/Artifact BMC 1 0 0 rg ${left + x} ${top - y - height} ${width} ${height} re f EMC\n0 0 0 rg `
+    + `/H1 << /MCID 0 >> BDC BT /F1 24 Tf ${left + 72} ${top - 72} Td (Section ${pageNumber}) Tj ET EMC\n`
+    + `/P << /MCID 1 >> BDC BT /F1 12 Tf ${left + 72} ${top - 108} Td (Page ${pageNumber} of the guide.) Tj ET EMC`;
+}
+
 /** The tagged page's content: each part as marked content numbered in the order addStructure gives the parts. */
 function taggedContent(left, top, { x, y, width, height }) {
   const text = (role, mcid, size, textX, baseline, words) =>
@@ -337,6 +363,9 @@ function pageContent(definition, pageNumber, font) {
   const fontName = definition.fontName ?? "F1";
   if (definition.tagged) {
     return taggedContent(left, top, definition.ink);
+  }
+  if (definition.section) {
+    return sectionContent(left, top, pageNumber, definition.ink);
   }
   if (definition.text !== undefined) {
     // The text is the page's ink: red, and sized so that glyphs three quarters of an em tall fill the ink's height.

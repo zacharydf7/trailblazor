@@ -106,6 +106,41 @@ test("structure_ShouldBeFoundByRole_WhenATestUsesPlaywrightsRoleLocators", async
   await expect(page.getByRole("img", { name: "x squared plus one" })).toHaveCount(1);
 });
 
+// The tagged-pages fixture has twelve pages, and page N has the heading "Section N".
+
+test("structure_ShouldBeOnlyOnMountedPagesAndComeBackWithThePage_WhenTheDocumentIsLong", async ({ page }) => {
+  const viewer = await openViewer(page, { initialZoom: 1 }, "tagged-pages");
+  const headings = async (mounted: number[]) => {
+    for (let pageNumber = 1; pageNumber <= 12; pageNumber++) {
+      await expect(page.getByRole("heading", { name: `Section ${pageNumber}`, exact: true }))
+        .toHaveCount(mounted.includes(pageNumber) ? 1 : 0);
+    }
+  };
+
+  const mounted = await viewer.mountedPages();
+  expect(mounted).toContain(1);
+  expect(mounted).not.toContain(12);
+  await headings(mounted);
+  await expect(viewer.pageElement(12)).toHaveAttribute("role", "group");
+  await expect(viewer.pageElement(12)).toHaveAttribute("aria-label", "Page 12 of 12");
+  expect(await viewer.pageElement(12).evaluate((element) => element.childElementCount)).toBe(0);
+
+  await viewer.goToPage(12);
+  const mountedAtEnd = await viewer.mountedPages();
+
+  expect(mountedAtEnd).toContain(12);
+  expect(mountedAtEnd).not.toContain(1);
+  await headings(mountedAtEnd);
+  await expect(viewer.pageElement(1)).toHaveAttribute("aria-label", "Page 1 of 12");
+  expect(await viewer.pageElement(1).evaluate((element) => element.childElementCount)).toBe(0);
+
+  await viewer.goToPage(1);
+  const mountedAgain = await viewer.mountedPages();
+
+  expect(mountedAgain).toContain(1);
+  await headings(mountedAgain);
+});
+
 test.describe("accessibility tree", () => {
   test.skip(({ browserName }) => browserName !== "chromium", "Only Chromium's debugging protocol gives the tree.");
 
@@ -118,19 +153,35 @@ test.describe("accessibility tree", () => {
     childIds?: string[];
   }
 
+  /** Chromium's computed accessibility tree for the page, with ways to read it. */
+  async function accessibilityTree(page: Page) {
+    const cdp = await page.context().newCDPSession(page);
+    const { nodes } = await cdp.send("Accessibility.getFullAXTree") as { nodes: AxNode[] };
+    await cdp.detach();
+    const byId = new Map(nodes.map((node) => [node.nodeId, node]));
+    const children = (node: AxNode) => (node.childIds ?? []).map((id) => byId.get(id))
+      .filter((child) => child !== undefined);
+    const text = (node: AxNode): string => node.role?.value === "StaticText" ? node.name?.value ?? ""
+      : children(node).map(text).join("").trim();
+    /** The nodes under a node that the browser exposes, through any it ignores. */
+    const shownBelow = (node: AxNode): AxNode[] =>
+      children(node).flatMap((child) => child.ignored ? shownBelow(child) : [child, ...shownBelow(child)]);
+    const shown = nodes.filter((node) => !node.ignored);
+    const withRole = (role: string) => shown.filter((node) => node.role?.value === role);
+    const group = (name: string) => {
+      const node = withRole("group").find((each) => each.name?.value === name);
+      expect(node, `the group "${name}"`).toBeDefined();
+      return node!;
+    };
+    return { byId, text, shownBelow, withRole, group };
+  }
+
   test("structure_ShouldReachTheBrowsersAccessibilityTree_WhenTheDocumentIsTagged", async ({ page }) => {
     const viewer = await openViewer(page, { initialZoom: 1 }, "tagged");
     await expect(page.locator(".tb-pdf-structure")).toHaveCount(1);
     await expect(viewer.pageElement()).toHaveAttribute("data-text-state", "ready");
 
-    const cdp = await page.context().newCDPSession(page);
-    const { nodes } = await cdp.send("Accessibility.getFullAXTree") as { nodes: AxNode[] };
-    const byId = new Map(nodes.map((node) => [node.nodeId, node]));
-    const text = (node: AxNode): string => node.role?.value === "StaticText" ? node.name?.value ?? ""
-      : (node.childIds ?? []).map((id) => byId.get(id)).filter((child) => child !== undefined)
-        .map((child) => text(child!)).join("").trim();
-    const shown = nodes.filter((node) => !node.ignored);
-    const withRole = (role: string) => shown.filter((node) => node.role?.value === role);
+    const { byId, text, withRole } = await accessibilityTree(page);
 
     const heading = withRole("heading").find((node) => text(node) === "Trail guide");
     expect(heading?.properties?.find(({ name }) => name === "level")?.value.value).toBe(1);
@@ -144,5 +195,33 @@ test.describe("accessibility tree", () => {
     expect(withRole("image").map((node) => node.name?.value)).toEqual(["Trail map", "x squared plus one"]);
     // The formula is read only as its alternate text.
     expect(withRole("StaticText").map((node) => node.name?.value)).not.toContain("x2+1");
+  });
+
+  test("unloadedPage_ShouldBeANamedGroupWithNothingInIt_WhenItIsFarFromTheView", async ({ page }) => {
+    const viewer = await openViewer(page, { initialZoom: 1 }, "tagged-pages");
+    const mounted = await viewer.mountedPages();
+
+    const atStart = await accessibilityTree(page);
+    expect(atStart.withRole("heading").map(atStart.text)).toEqual(mounted.map((number) => `Section ${number}`));
+    expect(atStart.shownBelow(atStart.group("Page 12 of 12"))).toEqual([]);
+    expect(atStart.shownBelow(atStart.group("Page 1 of 12")).map(atStart.text)).toContain("Section 1");
+
+    await viewer.goToPage(12);
+    const mountedAtEnd = await viewer.mountedPages();
+
+    const atEnd = await accessibilityTree(page);
+    expect(atEnd.withRole("heading").map(atEnd.text)).toEqual(mountedAtEnd.map((number) => `Section ${number}`));
+    expect(atEnd.shownBelow(atEnd.group("Page 1 of 12"))).toEqual([]);
+    const lastPage = atEnd.shownBelow(atEnd.group("Page 12 of 12"));
+    expect(lastPage.filter((node) => node.role?.value === "heading").map(atEnd.text)).toEqual(["Section 12"]);
+    expect(lastPage.filter((node) => node.role?.value === "paragraph").map(atEnd.text))
+      .toEqual(["Page 12 of the guide."]);
+
+    await viewer.goToPage(1);
+    await viewer.mountedPages();
+
+    const back = await accessibilityTree(page);
+    const firstPage = back.shownBelow(back.group("Page 1 of 12"));
+    expect(firstPage.filter((node) => node.role?.value === "heading").map(back.text)).toEqual(["Section 1"]);
   });
 });

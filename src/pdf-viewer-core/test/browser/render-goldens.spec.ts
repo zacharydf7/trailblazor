@@ -11,10 +11,12 @@ test.skip(!process.env.CI || !process.env.PDF_GOLDENS,
 test.use({ viewport: { width: 1000, height: 1100 }, deviceScaleFactor: 1 });
 
 /**
- * Every page of every fixture has a golden, except that the pages of range-large (40) and thousand-pages (1,000) are
- * alike, so only their first has one, and encrypted-user needs a password, so it has none.
+ * Every page of every fixture has a golden, with three exceptions: the pages of range-large (40) and thousand-pages
+ * (1,000) are alike, so only their first has one; encrypted-user needs a password, and tagged-pages is only for
+ * structure tests, so neither has one.
  */
-const pagesWithGoldens: Record<string, number> = { "range-large": 1, "thousand-pages": 1, "encrypted-user": 0 };
+const pagesWithGoldens: Record<string, number> =
+  { "range-large": 1, "thousand-pages": 1, "encrypted-user": 0, "tagged-pages": 0 };
 
 /**
  * How far a page may drift from its golden: a pixel counts as changed once its color differs by more than the

@@ -11,21 +11,12 @@ async function waitForIdle(viewer: Viewer): Promise<void> {
   await expect(viewer.host).not.toHaveAttribute("data-busy");
 }
 
-async function mountedPages(viewer: Viewer): Promise<number[]> {
-  return viewer.host.evaluate((element) => [...element.querySelectorAll<HTMLElement>(".tb-pdf-page")]
-    .filter((page) => page.dataset.mounted === "true").map((page) => Number(page.dataset.pageNumber)));
-}
-
 /** Scrolls the viewport so a page's top is this many CSS pixels below the top of the view. */
 async function scrollPageTo(page: Page, pageNumber: number, offset: number): Promise<void> {
   await page.locator(".tb-pdf-viewport").evaluate((viewport, [number, by]) => {
     const target = viewport.querySelector<HTMLElement>(`.tb-pdf-page[data-page-number="${number}"]`)!;
     viewport.scrollTop = target.offsetTop - by!;
   }, [pageNumber, offset]);
-}
-
-async function goToPage(viewer: Viewer, pageNumber: number): Promise<void> {
-  await viewer.host.evaluate((element: PdfViewerElement, value) => element.goToPage(value), pageNumber);
 }
 
 /** Where a page turned to stops: just below the viewer's top padding. */
@@ -58,7 +49,7 @@ test.describe("pages", () => {
     await waitForIdle(viewer);
 
     await expect(page.locator(".tb-pdf-page")).toHaveCount(1000);
-    const mounted = await mountedPages(viewer);
+    const mounted = await viewer.mountedPages();
     expect(mounted[0]).toBe(1);
     expect(mounted.length).toBeLessThanOrEqual(4);
     await expect(viewer.pageElement(500)).toHaveAttribute("data-mounted", "false");
@@ -71,7 +62,7 @@ test.describe("pages", () => {
     await viewer.host.evaluate((element: PdfViewerElement) => element.configure({ initialZoom: 1 }));
     await viewer.open("mixed-sizes", 3);
 
-    await goToPage(viewer, 1);
+    await viewer.goToPage(1);
 
     const box = (await viewer.pageElement(1).boundingBox())!;
     expect([Math.round(box.width), Math.round(box.height)]).toEqual([612, 792]);
@@ -125,7 +116,7 @@ test.describe("current page", () => {
   test("goToPage_ShouldKeepPageTurnedTo_WhenItIsAllInViewButNotFirst", async ({ page }) => {
     const viewer = await openViewer(page, { initialZoom: 0.25 }, thousand);
 
-    await goToPage(viewer, 1000);
+    await viewer.goToPage(1000);
     await waitForIdle(viewer);
 
     await expect(viewer.host).toHaveAttribute("data-current-page", "1000");
@@ -134,7 +125,7 @@ test.describe("current page", () => {
 
   test("zoom_ShouldKeepCurrentPageAtTopOfView_WhenLayoutIsContinuous", async ({ page }) => {
     const viewer = await openViewer(page, {}, thousand);
-    await goToPage(viewer, 300);
+    await viewer.goToPage(300);
 
     await viewer.setZoom(0.5);
 
@@ -145,7 +136,7 @@ test.describe("current page", () => {
 
   test("layout_ShouldRebuildOnCurrentPage_WhenSwitchedAndSwitchedBack", async ({ page }) => {
     const viewer = await openViewer(page, { initialZoom: 1 });
-    await goToPage(viewer, 2);
+    await viewer.goToPage(2);
 
     await viewer.host.evaluate((element: PdfViewerElement) => element.configure({ layout: "single-page" }));
     await viewer.waitForPage(2);
@@ -222,17 +213,17 @@ test.describe("canvas budget", () => {
         return box.bottom > view.top && box.top < view.bottom;
       }).map((each) => Number(each.dataset.pageNumber));
     });
-    const withMargin = await mountedPages(viewer);
+    const withMargin = await viewer.mountedPages();
     const visible = await inView();
     const bytes = Number(await viewer.host.getAttribute("data-canvas-bytes")) / withMargin.length;
 
     await viewer.host.evaluate((element: PdfViewerElement, value) => element.configure({ canvasBudget: value }),
       bytes * visible.length);
-    await goToPage(viewer, 500);
+    await viewer.goToPage(500);
     await waitForIdle(viewer);
 
     expect(withMargin.length).toBeGreaterThan(visible.length);
-    expect(await mountedPages(viewer)).toEqual(await inView());
+    expect(await viewer.mountedPages()).toEqual(await inView());
   });
 
   test("goToPage_ShouldNotRenderPagesPassedOver_WhenAnotherTurnFollowsAtOnce", async ({ page }) => {
@@ -265,7 +256,7 @@ test.describe("regions", () => {
     await expect(viewer.pageElement(1)).toHaveAttribute("data-region-count", "1");
     await expect(viewer.pageElement(900)).not.toHaveAttribute("data-region-count");
 
-    await goToPage(viewer, 900);
+    await viewer.goToPage(900);
     await waitForIdle(viewer);
 
     await expect(viewer.region("far")).toHaveCount(1);
@@ -303,7 +294,7 @@ test.describe("regions", () => {
     await expect(viewer.pageElement(1).locator("[data-region-id='everywhere']")).toHaveCount(1);
     await expect(viewer.region("everywhere")).toHaveCount(1);
 
-    await goToPage(viewer, 2);
+    await viewer.goToPage(2);
 
     await expect(viewer.pageElement(2).locator("[data-region-id='everywhere']")).toHaveCount(1);
     await expect(viewer.region("everywhere")).toHaveCount(1);
@@ -358,7 +349,7 @@ test.describe("hidden viewer", () => {
     const viewer = await openViewer(page, {}, thousand);
     await setHidden(viewer, true);
 
-    await goToPage(viewer, 40);
+    await viewer.goToPage(40);
     await setHidden(viewer, false);
 
     await expectPageAtTop(viewer, 40);

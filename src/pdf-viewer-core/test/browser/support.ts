@@ -97,6 +97,17 @@ export class Viewer {
     await expect(page).toHaveAttribute("data-text-state", "ready");
   }
 
+  async goToPage(pageNumber: number): Promise<void> {
+    await this.host.evaluate((element: PdfViewerElement, value) => element.goToPage(value), pageNumber);
+  }
+
+  /** The numbers of the pages the viewer has mounted, once it's idle. */
+  async mountedPages(): Promise<number[]> {
+    await expect(this.host).not.toHaveAttribute("data-busy");
+    return this.host.evaluate((element) => [...element.querySelectorAll<HTMLElement>(".tb-pdf-page")]
+      .filter((page) => page.dataset.mounted === "true").map((page) => Number(page.dataset.pageNumber)));
+  }
+
   async setZoom(zoom: ZoomSetting): Promise<void> {
     await this.host.evaluate((element: PdfViewerElement, value) => element.setZoom(value), zoom);
     await this.waitForPage(Number(await this.host.getAttribute("data-current-page")));

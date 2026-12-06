@@ -3828,13 +3828,15 @@ public static class ExampleCatalog
                 "A tagged PDF's headings, paragraphs, lists, tables and figures reach the browser's accessibility "
                     + "tree as structure, read in the order of the tags: each part gets its role, a heading its level "
                     + "and a figure its alternate text, and the parts own their text where it lies on the page.",
-                "A PDF without tags has no structure to give: its text reads in the order the page draws it, with no "
-                    + "headings, lists or tables.",
-                "Only the pages near the view have their text and structure; the others are empty groups named for "
-                    + "their page, such as \"Page 9 of 12\". Scrolling or turning to a page mounts it.",
-                "The structure is checked in Chromium's accessibility tree only; Firefox's and Safari's aren't "
-                    + "checked, and no pass with a screen reader, such as NVDA, JAWS or VoiceOver, is on record for "
-                    + "it.",
+                "A viewer can't make an untagged PDF accessible. Without tags there's no structure to give, so screen "
+                    + "readers get no headings, lists or tables, only the text layer, read in the order the page "
+                    + "draws it.",
+                "Only the pages near the view have their text and structure, so a screen reader's heading and table "
+                    + "keys reach only those. In the continuous layout, the other pages are empty groups named for "
+                    + "their page, such as \"Page 9 of 12\". Scrolling or turning to a page builds its text and "
+                    + "structure again.",
+                "Chromium's accessibility tree is tested for the structure; Firefox's and Safari's aren't. No pass "
+                    + "with NVDA or JAWS in Chrome and Edge, or VoiceOver in Safari, is on record.",
                 "Each handle is a 24 by 24 pixel target with a mouse, and 44 by 44 on a device whose main pointer is "
                     + "coarse, such as a phone or tablet. It reaches at most 12 pixels into the region, less on one under "
                     + "48 pixels and not at all on one under 24, so any region can be dragged by its middle.",
@@ -3974,7 +3976,8 @@ public static class ExampleCatalog
                 "Install `Trailblazor.PdfViewer.Testing.Playwright` for browser tests: `TbPdfViewerLocator` draws "
                     + "with the real mouse and reads regions in page units.",
                 "In a browser test, find a tagged document's parts by role, such as `GetByRole(AriaRole.Heading, new() "
-                    + "{ Level = 1, Name = \"Ridge Trail Guide\" })`. The fake viewer has no structure.",
+                    + "{ Level = 1, Name = \"Ridge Trail Guide\" })`. Only the pages near the view have them, so go to "
+                    + "a page before you look for its parts. The fake viewer has no structure.",
                 "The viewer puts the document's text in the page, so `GetByText` or a heading role can match the "
                     + "PDF's words instead of your app's. In Playwright, `OutsideViewers()` leaves out matches in a "
                     + "viewer's pages: `page.GetByText(\"Invoice total\").OutsideViewers()`.",
