@@ -24,11 +24,11 @@
         </div>
     }
     @if (Stepper!.Vertical && IsCurrent && !Stepper.ShowsCompleted
-         && (ChildContent is not null || Stepper.ShowNavigation))
+         && (ChildContent is not null || Stepper.ShowsNavigation))
     {
         <div data-part="content" class="tb-stepper__content">
             <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
-            @if (Stepper.ShowNavigation)
+            @if (Stepper.ShowsNavigation)
             {
                 @Stepper.Navigation
             }
@@ -107,7 +107,8 @@
 
     private bool IsCompleted => Done && Error is null;
 
-    private bool IsButton => !Disabled && !Stepper!.ShowsCompleted && (IsCurrent || Done || !Stepper.Linear);
+    private bool IsButton => !Disabled && !Stepper!.ReadOnly && !Stepper.ShowsCompleted
+        && (IsCurrent || Done || !Stepper.Linear);
 
     private string OptionalText => Stepper!.Labels.Optional ?? Localizer[TbStrings.StepperOptional];
 

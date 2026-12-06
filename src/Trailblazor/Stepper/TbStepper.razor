@@ -9,7 +9,7 @@
    in the list, as in "2 of 4", and the stylesheet numbers them in the same order. *@
 <ol @attributes="AdditionalAttributes" role="list" aria-label="@(AriaLabel ?? Localizer[TbStrings.StepperLabel])"
     data-part="stepper" data-ready="@(RendererInfo.IsInteractive ? "" : null)" style="@Style"
-    data-commits="@(RendererInfo.IsInteractive ? _commits : null)"
+    data-commits="@(RendererInfo.IsInteractive ? _commits : null)" data-readonly="@(ReadOnly ? "" : null)"
     class="@ClassNames.Join("tb-stepper", Vertical ? "tb-stepper--vertical" : null, Class)">
     <CascadingValue Value="this">@ChildContent</CascadingValue>
 </ol>
@@ -24,7 +24,7 @@ else if (!Vertical)
     {
         <div @key="step" data-part="content" class="tb-stepper__panel">@step.Panel</div>
     }
-    @if (ShowNavigation)
+    @if (ShowsNavigation)
     {
         @Navigation
     }
@@ -87,6 +87,14 @@ else if (!Vertical)
     [Parameter]
     public bool ShowNavigation { get; set; }
 
+    /// <summary>Shows the steps as a list of statuses that people can't choose, such as a request's progress: no step
+    /// is a button or a tab stop, and there are no Back, Next or Finish buttons, even with
+    /// <see cref="ShowNavigation"/>. The current step is still marked for screen readers, completed steps keep their
+    /// checks, errors still show, and so does the current step's content. The app moves on by setting
+    /// <see cref="ActiveKey"/>.</summary>
+    [Parameter]
+    public bool ReadOnly { get; set; }
+
     /// <summary>Asked before people move to another step, with the step they're on and the one they're going to:
     /// when they choose a step or press Back, Next or Finish. Return false to stay on the step. A click that comes
     /// before the answer is ignored, so the app can take its time to answer, such as by asking in a dialog. It isn't
@@ -121,6 +129,8 @@ else if (!Vertical)
     internal string? Current { get; private set; }
 
     internal bool ShowsCompleted => _finished && CompletedContent is not null;
+
+    internal bool ShowsNavigation => ShowNavigation && !ReadOnly;
 
     private TbStep? CurrentStep => _steps.FirstOrDefault(step => step.StepKey == Current);
 

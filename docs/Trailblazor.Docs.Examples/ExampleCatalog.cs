@@ -21779,12 +21779,15 @@ public static class ExampleCatalog
             [
                 "Use it for a task of three to six steps that people do once, in order, such as booking or setting up "
                     + "an account.",
+                "With `ReadOnly`, use it to show how far along a process of named stages is, such as a request or an "
+                    + "order.",
             ],
             WhenNotToUse =
             [
                 "For views people move between freely, use [tabs](components/tabs).",
                 "For where a page sits in the site, use [breadcrumbs](components/breadcrumbs).",
-                "For a task's progress with no steps to go back to, use [progress](components/progress).",
+                "For progress with no named stages, such as a percentage or an upload, use "
+                    + "[progress](components/progress).",
             ],
             Related = ["tabs", "breadcrumbs", "progress"],
             Sections =
@@ -21809,6 +21812,12 @@ public static class ExampleCatalog
                     + "under the title, and `Disabled` keeps people from going to a step. With `Linear=\"false\"`, "
                     + "people can go to any step, done or not.",
                     typeof(StepperStatesExample)),
+                new("read-only", "Read-only progress", "`ReadOnly` shows the steps as statuses people can't "
+                    + "choose, such as how far along a request is: no step is a button or a tab stop, and "
+                    + "`ShowNavigation` adds no buttons. The current step is still marked, and checks, errors and the "
+                    + "current step's content still show. The app moves on by setting `ActiveKey`. A `CanChange` "
+                    + "that always returns false isn't the same: its steps stay buttons that do nothing.",
+                    typeof(StepperReadOnlyExample)),
             ],
             Api = [typeof(TbStepper), typeof(TbStep), typeof(StepChange), typeof(StepperLabels)],
             Anatomy = """
@@ -21831,7 +21840,8 @@ public static class ExampleCatalog
                     + "as in \"2 of 4\".",
                 "Each step's button is named by what it shows: its title, its \"Optional\" note, description and "
                     + "error, then \"Completed\" for a finished step. `Labels.Optional` and `Labels.Completed` "
-                    + "replace those words.",
+                    + "replace those words. A step that isn't a button, such as every step of a `ReadOnly` stepper, "
+                    + "reads the same words as text.",
                 "With `ShowNavigation`, the buttons say \"Back\", \"Next\" and \"Finish\", or `Labels.Back`, "
                     + "`Labels.Next` and `Labels.Finish`.",
             ],
@@ -21845,8 +21855,10 @@ public static class ExampleCatalog
             ],
             Accessibility =
             [
-                "A step people can't go to isn't a button, so Tab skips it.",
-                "The current step stays a button, so focus stays on a step people just chose.",
+                "A step people can't go to isn't a button, so Tab skips it. In a `ReadOnly` stepper, no step is a "
+                    + "button, so screen readers hear a list of statuses with the current one marked.",
+                "Unless the stepper is `ReadOnly`, the current step stays a button, so focus stays on a step people "
+                    + "just chose.",
                 "In forced-colors mode, such as Windows high contrast, the current step's number takes the system's "
                     + "highlight.",
                 "Back and Next move focus to the new step, so keyboard and screen reader users carry on from it. "
@@ -21857,8 +21869,10 @@ public static class ExampleCatalog
             ],
             AppDuties =
             [
-                "Without `ShowNavigation`, show the current step's content and move on with your own Back and Next "
-                    + "buttons, marking each step `Completed` as people finish it.",
+                "Unless the stepper is `ReadOnly`, without `ShowNavigation` show the current step's content and move "
+                    + "on with your own Back and Next buttons, marking each step `Completed` as people finish it.",
+                "With `ReadOnly`, set `ActiveKey` and mark steps `Completed` as the process moves on, and give the list "
+                    + "an `AriaLabel` that names what it tracks, such as \"Permit request\".",
                 "Give a step's content a heading, so people can find it after moving on.",
                 "A horizontal stepper takes its container's width, so in a row give it `flex: 1` or a width.",
                 "A horizontal stepper's content and buttons, and any stepper's `CompletedContent`, follow the list "
@@ -21875,10 +21889,10 @@ public static class ExampleCatalog
             Blocks = ["tb-stepper"],
             DataParts =
             [
-                new("stepper", "The list of steps."),
+                new("stepper", "The list of steps, with `data-readonly` when it is `ReadOnly`."),
                 new("step", "One step."),
                 new("step-button", "The button that goes to a step."),
-                new("step-header", "A step people can't go to."),
+                new("step-header", "A step people can't go to, which is every step of a `ReadOnly` stepper."),
                 new("indicator", "A step's number, or its check or warning."),
                 new("title", "A step's title."),
                 new("description", "The line under a step's title."),
@@ -21904,6 +21918,8 @@ public static class ExampleCatalog
                     + "once the dialog opens.",
                 "`StepsAsync()` or `Steps` reads the steps' titles, and `CurrentAsync()` or `Current` reads the "
                     + "current step's.",
+                "In a `ReadOnly` stepper, `GoToAsync()`, `NextAsync()`, `BackAsync()` and `FinishAsync()` throw, "
+                    + "since nothing can be chosen; check its progress with `CurrentAsync()` or `Current`.",
                 "To find a finished step by role yourself, match its accessible name, which ends in \"Completed\", "
                     + "or `Labels.Completed`, as in \"Trip Completed\".",
                 "`NextAsync()`, `BackAsync()` and `FinishAsync()` press the navigation's buttons and, in Playwright, "

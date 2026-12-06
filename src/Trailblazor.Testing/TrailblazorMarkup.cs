@@ -2210,13 +2210,18 @@ public sealed class TbStepperDriver
         step.QuerySelector(":scope > [aria-current=step]") is not null) is { } current ? TitleOf(current) : null;
 
     /// <summary>Goes to the step with this title, as clicking its header does. A step a user can't go to throws: one
-    /// that's disabled, or, in a <c>Linear</c> stepper, one ahead that isn't finished; so does a step the stepper's
-    /// <c>CanChange</c> refuses.</summary>
+    /// that's disabled, any step of a <c>ReadOnly</c> stepper, or, in a <c>Linear</c> stepper, one ahead that isn't
+    /// finished; so does a step the stepper's <c>CanChange</c> refuses.</summary>
     public async Task GoToAsync(string title)
     {
         var steps = StepElements().Where(step => TitleOf(step) == title).ToList();
         var step = steps.Count == 1 ? steps[0] : throw new InvalidOperationException(steps.Count == 0
             ? $"The stepper has no step titled \"{title}\"." : $"{steps.Count} steps are titled \"{title}\".");
+        if (_find().HasAttribute("data-readonly"))
+        {
+            throw new InvalidOperationException($"The step \"{title}\" can't be chosen: the stepper is read-only.");
+        }
+
         var button = step.QuerySelector(":scope > [data-part=step-button]") ?? throw new InvalidOperationException(
             $"The step \"{title}\" can't be chosen: it's disabled, or ahead of the current step in a linear stepper.");
         await button.ClickAsync(new MouseEventArgs { Detail = 1 });
@@ -2229,17 +2234,18 @@ public sealed class TbStepperDriver
 
     /// <summary>Presses the stepper's Next button, as a user does. It checks the step's form and asks
     /// <c>CanChange</c> first, so read <see cref="Current"/> to see whether the stepper moved on. Throws when there's
-    /// no Next button: the stepper has no <c>ShowNavigation</c>, or it's on the last step.</summary>
+    /// no Next button: the stepper has no <c>ShowNavigation</c> or is <c>ReadOnly</c>, or it's on the last step.
+    /// </summary>
     public Task NextAsync() => PressAsync("next", "Next");
 
     /// <summary>Presses the stepper's Back button, as a user does. It asks <c>CanChange</c> first, so read
     /// <see cref="Current"/> to see whether the stepper moved back. Throws when there's no Back button: the stepper has
-    /// no <c>ShowNavigation</c>, or it's on the first step.</summary>
+    /// no <c>ShowNavigation</c> or is <c>ReadOnly</c>, or it's on the first step.</summary>
     public Task BackAsync() => PressAsync("back", "Back");
 
     /// <summary>Presses the stepper's Finish button on its last step, as a user does. It checks the step's form and
     /// asks <c>CanChange</c> first, then raises <c>OnFinish</c>. Throws when there's no Finish button: the stepper has
-    /// no <c>ShowNavigation</c>, or it isn't on the last step.</summary>
+    /// no <c>ShowNavigation</c> or is <c>ReadOnly</c>, or it isn't on the last step.</summary>
     public Task FinishAsync() => PressAsync("finish", "Finish");
 
     private async Task PressAsync(string part, string name)

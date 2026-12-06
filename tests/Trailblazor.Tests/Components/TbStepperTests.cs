@@ -117,6 +117,26 @@ public class TbStepperTests : BunitContext
         Assert.Contains("tb-stepper__step--disabled", cut.FindAll("[data-part=step]")[1].ClassList);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ReadOnly_ShouldShowEveryStepAsAStatusAndKeepTheCurrentMark_WhenSet(bool linear)
+    {
+        var cut = RenderStepper("Gear", parameters => parameters.Add(stepper => stepper.ReadOnly, true)
+            .Add(stepper => stepper.Linear, linear));
+
+        Assert.Empty(cut.FindAll("button"));
+        Assert.Equal(["step-header", "step-header", "step-header"], [Header(cut, 0), Header(cut, 1), Header(cut, 2)]);
+        Assert.Equal("Gear", cut.Find("div[aria-current=step] [data-part=title]").TextContent);
+        Assert.Contains("tb-stepper__step--completed", cut.FindAll("[data-part=step]")[0].ClassList);
+        Assert.Equal("Pack light", cut.Find("[data-part=content]").TextContent.Trim());
+        Assert.Equal("", cut.Find("ol[data-part=stepper]").GetAttribute("data-readonly"));
+
+        cut.Render(parameters => parameters.Add(stepper => stepper.ActiveKey, "pay"));
+
+        Assert.Equal("Payment", cut.Tb().Stepper().Current);
+    }
+
     [Fact]
     public void Render_ShouldShowTheErrorInPlaceOfTheCheck_WhenAStepHasOne()
     {
@@ -383,6 +403,22 @@ public class TbStepperTests : BunitContext
         builder.AddComponentParameter(sequence + 3, nameof(TbStep.ChildContent),
             (RenderFragment)(inner => inner.AddContent(0, content ?? $"{title} content")));
         builder.CloseComponent();
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ReadOnly_ShouldLeaveOutTheButtonsButKeepTheContent_WhenShowNavigationIsSet(bool vertical)
+    {
+        var cut = RenderWizard("Profile", [], parameters => parameters.Add(stepper => stepper.ReadOnly, true)
+            .Add(stepper => stepper.Vertical, vertical));
+
+        Assert.Empty(cut.FindAll("[data-part=navigation]"));
+        Assert.Equal("Add a photo", cut.Find("[data-part=content]").TextContent.Trim());
+        var stepper = cut.Tb().Stepper("Sign-up");
+        Assert.Equal("The step \"Account\" can't be chosen: the stepper is read-only.",
+            (await Assert.ThrowsAsync<InvalidOperationException>(() => stepper.GoToAsync("Account"))).Message);
+        Assert.Contains("Next", (await Assert.ThrowsAsync<InvalidOperationException>(stepper.NextAsync)).Message);
     }
 
     [Fact]

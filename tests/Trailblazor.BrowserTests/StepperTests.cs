@@ -65,6 +65,18 @@ public class StepperTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal("Trail", await page.Tb().Stepper("Trail report").CurrentAsync());
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Helper_ShouldReadTheCurrentStepButRefuseAMove_WhenTheStepperIsReadOnly(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/stepper");
+        var permit = page.Tb().Stepper("Permit request");
+
+        Assert.Equal("Review", await permit.CurrentAsync());
+        Assert.Equal(0, await permit.Element.Locator("button").CountAsync());
+        Assert.Equal("The step \"Submitted\" can't be chosen: the stepper is read-only.",
+            (await Assert.ThrowsAsync<InvalidOperationException>(() => permit.GoToAsync("Submitted"))).Message);
+    }
+
     // The Back button is off on the first step, so the next tab stop after the steps is Next.
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Stepper_ShouldSkipTheStepsAheadWithTab_WhenItIsLinear(string browser)

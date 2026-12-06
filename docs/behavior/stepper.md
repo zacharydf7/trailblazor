@@ -9,11 +9,15 @@ Familiar apps: the checkout steps of a shop, and the setup of a new phone
 - [x] Tab moves between the steps people can go to, and skips the ones they can't, which aren't buttons. `StepperTests.Stepper_ShouldSkipTheStepsAheadWithTab_WhenItIsLinear`
 - [x] Enter or Space on a finished step goes back to it, and focus stays on it. `StepperTests.Stepper_ShouldGoBackToAFinishedStepAndKeepFocusOnIt_WhenEnterIsPressed`
 
+- [x] In a `ReadOnly` stepper, Tab skips every step, since none is a button, and the Playwright helper reads the current step but refuses a move. `StepperTests.Helper_ShouldReadTheCurrentStepButRefuseAMove_WhenTheStepperIsReadOnly`
+
 ## Pointer
 
 - [x] Clicking a completed step goes to it; in a linear stepper, steps ahead can't be chosen. `TbStepperTests.StepButton_ShouldMoveToACompletedStep_WhenPressed`
 - [x] With `Linear="false"`, any step can be chosen. `TbStepperTests.Render_ShouldLetPeopleGoToAnyStep_WhenNotLinear`
 - [x] A disabled step can't be chosen. `TbStepperTests.Render_ShouldKeepPeopleFromAStep_WhenItIsDisabled`
+- [x] In a `ReadOnly` stepper, linear or not, no step is a button, the current step keeps `aria-current`, completed steps keep their check, the current step's content shows, and the app can still change the current step by setting `ActiveKey`. `TbStepperTests.ReadOnly_ShouldShowEveryStepAsAStatusAndKeepTheCurrentMark_WhenSet`
+- [x] A `ReadOnly` stepper with `ShowNavigation` has no Back, Next or Finish buttons, in either layout, and the test helpers throw for a move. `TbStepperTests.ReadOnly_ShouldLeaveOutTheButtonsButKeepTheContent_WhenShowNavigationIsSet`
 - [x] The steps are numbered in the order they appear, even when the app adds one later. `trailblazor.css`
 - [x] A vertical stepper shows the current step's content under it, and only that step's; a horizontal one shows it under the row of steps. `TbStepperTests.Render_ShouldShowOnlyTheCurrentStepsContent_WhenGivenALayout`
 - [x] On a phone, or wherever a horizontal stepper's steps get narrow, each title goes under its number, so it can use the step's whole width. `StepperTests.Stepper_ShouldPutEachTitleUnderItsNumber_WhenTheScreenIsAPhone`, `StepperTests.Stepper_ShouldPutEachTitleUnderItsNumber_WhenSixStepsShareAMidWidth`
