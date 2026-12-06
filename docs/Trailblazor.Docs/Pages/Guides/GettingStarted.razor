@@ -159,6 +159,17 @@
             <a href="guides/security">Content Security Policy</a> guide shows.
         </TbText>
         <TbText>
+            If you replace the template's layout or remove its stylesheets, such as <code>app.css</code> and the
+            <code>MainLayout.razor.css</code> where the Blazor Web App template styles its error bar, Trailblazor's
+            stylesheet covers two of their rules. It hides the <code>#blazor-error-ui</code> bar until Blazor shows it,
+            in the theme's colors, and it shows no focus ring on a heading that <code>FocusOnNavigate</code> focuses,
+            as the <a href="guides/accessibility#what-your-app-must-do">accessibility guide</a> explains. Both sit in
+            a cascade layer, so a rule of your own outside a cascade layer wins. It doesn't style a default
+            <code>ErrorBoundary</code>'s message (<code>.blazor-error-boundary</code>), the validation classes of
+            plain Blazor inputs or, in standalone WebAssembly, the loading indicator, so keep those rules if you use
+            them.
+        </TbText>
+        <TbText>
             By default, <code>TbThemeHead</code> follows the device's light or dark setting. If your app's own pages
             aren't designed for dark, set the mode to light instead.
         </TbText>

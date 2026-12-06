@@ -55,6 +55,36 @@
     :where(button:is([class^="tb-"], [class*=" tb-"])) {
         justify-content: normal;
     }
+
+    /* The Blazor template's error bar stays hidden until Blazor shows it with an inline display. */
+    :where(#blazor-error-ui) {
+        display: none;
+        position: fixed;
+        inset-inline: 0;
+        inset-block-end: 0;
+        z-index: 1000;
+        padding: var(--tb-space-2) var(--tb-space-5);
+        background: var(--tb-color-surface-raised);
+        color: var(--tb-color-text);
+        box-shadow: var(--tb-shadow-md);
+    }
+
+    :where(#blazor-error-ui .dismiss) {
+        position: absolute;
+        inset-inline-end: var(--tb-space-3);
+        inset-block-start: var(--tb-space-2);
+        padding: 0;
+        border: none;
+        background: none;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+    }
+
+    /* FocusOnNavigate gives the heading it focuses tabindex="-1"; it isn't a control, so no ring, as in the template. */
+    :where(:is(h1, h2, h3, h4, h5, h6)[tabindex="-1"]:focus) {
+        outline: none;
+    }
 }
 
 @layer tb.tokens {

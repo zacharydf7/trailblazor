@@ -67,7 +67,11 @@
             <li>Give every page a title of its own, which is the first thing a screen reader says.</li>
             <li>
                 Move focus after navigation, as Blazor's <code>FocusOnNavigate</code> does, and offer a skip link past
-                your navigation.
+                your navigation. Trailblazor's stylesheet hides the focus ring on a heading with
+                <code>tabindex="-1"</code>, which is what <code>FocusOnNavigate</code> gives the heading it focuses and
+                what a skip link's target heading usually has: a heading isn't a control, and screen readers still
+                announce it. A rule of your own outside a cascade layer, such as
+                <code>h1[tabindex="-1"]:focus-visible { outline: 2px solid; }</code>, brings the ring back.
             </li>
             <li>
                 Mark up the page with landmarks, such as <code>main</code> and <code>nav</code>, and a sensible heading
