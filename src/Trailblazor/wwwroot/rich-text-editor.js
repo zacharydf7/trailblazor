@@ -101,13 +101,14 @@ function partEnd(html, start) {
     return end < html.length && /[\ud800-\udbff]/.test(html[end - 1]) ? end - 1 : end;
 }
 
-// options: { formats, blocks, links, images, mentions, align, pageBreak, counts, slash, transformsPaste, readOnly,
-// updateOnInput, updateDelay, splitsValue }, with formats as mark names, blocks as kinds, and links and images as URL
-// schemes split by spaces, links null where links aren't allowed, images null where images aren't, mentions as the
-// characters that start a mention, null where mentions aren't kept, align true where paragraphs can be aligned,
-// pageBreak the name a page break shows, counts true where telemetry counts the editor's commands, slash true where a
-// typed slash opens commands, updateDelay in milliseconds, and splitsValue false where a value can go to .NET in one
-// event.
+// options: { formats, blocks, links, images, mentions, align, pageBreak, print, counts, slash, transformsPaste,
+// readOnly, updateOnInput, updateDelay, splitsValue }, with formats as mark names, blocks as kinds, and links and
+// images as URL schemes split by spaces, links null where links aren't allowed, images null where images aren't,
+// mentions as the characters that start a mention, null where mentions aren't kept, align true where paragraphs can be
+// aligned, pageBreak the name a page break shows, print the @page rule the text prints under, empty for the browser's
+// default page and null where the editor doesn't print, counts true where telemetry counts the editor's commands, slash
+// true where a typed slash opens commands, updateDelay in milliseconds, and splitsValue false where a value can go to
+// .NET in one event.
 export function attachRichTextEditor(root, value, options) {
     const toolbar = root.closest('.tb-rich-text-editor')?.querySelector('[data-part="toolbar"]') ?? null;
     const label = root.ownerDocument.getElementById(root.getAttribute('aria-labelledby') ?? '');
@@ -163,6 +164,8 @@ class Editor {
         this.sends = 0;
         this.mentions = null;
         this.commandPlace = null;
+        // Takes away what a print put on the page, while one is under way.
+        this.endPrint = null;
         this.abort = new AbortController();
         this.setOptions(options);
         this.observer = new MutationObserver(records => {
@@ -263,6 +266,7 @@ class Editor {
             const button = event.target.closest('[data-format], [data-block], [data-alignment], [data-command]');
             if (!button || button.disabled) return;
             if (button.dataset.command === 'find') this.find.toggle();
+            else if (button.dataset.command === 'print') this.print();
             else this.runTool(button);
         });
 
@@ -308,6 +312,7 @@ class Editor {
         };
         const relabeled = (options.pageBreak ?? '') !== this.pageBreakLabel;
         this.pageBreakLabel = options.pageBreak ?? '';
+        this.pageRule = options.print ?? null;
         this.counts = options.counts === true;
         this.mentionTriggers = options.mentions ?? '';
         this.slash = options.slash === true;
@@ -615,6 +620,7 @@ class Editor {
     }
 
     dispose() {
+        this.endPrint?.();
         this.find.dispose();
         this.mentions?.dispose();
         this.abort.abort();
@@ -891,6 +897,9 @@ class Editor {
             event.preventDefault();
             this.selection = this.readSelection() ?? this.selection;
             this.find.open();
+        } else if (key === 'p' && !event.shiftKey && this.pageRule !== null) {
+            event.preventDefault();
+            this.print();
         } else if (key === 'v' && event.shiftKey) {
             this.plainPaste = true;
         }
@@ -1375,6 +1384,41 @@ class Editor {
         const { from, to } = this.range();
         const aligned = this.doc.slice(from.block, to.block + 1).filter(canAlign);
         return aligned.length && aligned.every(target => (target.align ?? 'start') === align) ? 'on' : 'off';
+    }
+
+    // Prints the text alone. Until the browser says printing is over, or the window gets the focus back, a copy of the
+    // text sits at the end of the page's body, styled by the page's stylesheets as the editor's text is and under the
+    // page setup's @page rule, and the print rules show it in place of everything else.
+    print() {
+        this.endPrint?.();
+        this.readBack();
+        const page = this.root.ownerDocument;
+        const view = viewOf(this.root);
+        const copy = page.createElement('div');
+        copy.className = 'tb-rich-text-editor__content tb-rich-text-editor__printed';
+        // Paper is light whatever the app's theme, and the text keeps the editor's direction.
+        copy.dataset.tbTheme = 'light';
+        copy.dir = view.getComputedStyle(this.root).direction;
+        copy.innerHTML = this.value();
+        // A constructed style sheet, since a strict content security policy blocks a style element without a nonce.
+        const sheet = new view.CSSStyleSheet();
+        sheet.replaceSync(this.pageRule ?? '');
+        page.adoptedStyleSheets = [...page.adoptedStyleSheets, sheet];
+        page.body.append(copy);
+        const listening = new AbortController();
+        const end = () => {
+            listening.abort();
+            copy.remove();
+            page.adoptedStyleSheets = page.adoptedStyleSheets.filter(each => each !== sheet);
+            this.endPrint = null;
+        };
+        this.endPrint = end;
+        view.addEventListener('afterprint', end, { signal: listening.signal });
+        // The window getting the focus back also ends the print, in case a browser never sends afterprint. Safari on
+        // iOS returns from print() with its dialog still open, but the window gets the focus back only as it closes.
+        view.addEventListener('focus', end, { signal: listening.signal });
+        this.used('print');
+        view.print();
     }
 
     // Tells .NET of a command telemetry counts, where it counts the editor's commands.

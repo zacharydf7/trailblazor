@@ -220,6 +220,8 @@ public static class TelemetryCatalog
         new("pin", "Pin or unpin a data grid's column."),
         new("pop_out", "Open a dock manager's panel in a browser window of its own."),
         new("press_off", "Press a button that is off and shows a DisabledReason."),
+        new("print", "Print a rich text editor's text, with its Print button or Ctrl+P, or a PDF viewer's document: "
+            + "counted at each press, whether or not the dialog prints."),
         new("recognize", "A speech to text's Recognize: timed, traced, and counted when it fails."),
         new("redo", "Redo a data grid's edit."),
         new("refuse", "Ask for a change the component refuses, which isn't a failure: a tab or step CanChange "

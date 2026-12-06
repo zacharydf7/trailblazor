@@ -1,0 +1,20 @@
+@* The letter shows as a page of A4 paper; Print prints it alone, with the header and footer in Chrome and Edge. *@
+<TbStack Gap="3" Style="max-inline-size: 52rem">
+    <TbRichTextEditor Label="Club letter" @bind-Value="_letter" PageSetup="_page" ShowPrint AllowAlignment
+                      Blocks="Blocks" HelperText="Press Print, or Ctrl+P in the text (Cmd+P on macOS)." />
+</TbStack>
+
+@code {
+    private const RichTextBlocks Blocks = RichTextBlocks.Headings | RichTextBlocks.BulletedLists
+        | RichTextBlocks.PageBreaks;
+
+    private readonly RichTextPageSetup _page = new()
+    {
+        Paper = RichTextPaper.A4, Margin = "2cm", Header = "Ridge Walkers Club", Footer = "Page {page} of {pages}",
+    };
+
+    private string? _letter = "<p data-tb-align=\"end\">12 March</p><h1>Spring walks</h1><p>Dear members,</p>"
+        + "<p>The spring walks start on the first Saturday of April, from the lodge at 8 a.m. Each walk takes about "
+        + "three hours, with a stop for lunch at the halfway point.</p><hr data-tb-break=\"page\"><h2>What to bring"
+        + "</h2><ul><li>Water and lunch</li><li>A warm layer</li><li>Boots with a good grip</li></ul>";
+}

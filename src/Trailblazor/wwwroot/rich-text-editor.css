@@ -152,6 +152,27 @@
         overflow-y: auto;
     }
 
+    /* The page view: the editing area is a sheet of the page setup's paper on a tinted desk. It's never wider than the
+       paper, so it narrows with the window, its margins shrinking with it, and it grows with its text past the
+       paper's height. */
+    .tb-rich-text-editor--page {
+        border-radius: inherit;
+        background: var(--tb-color-surface-sunken);
+    }
+
+    .tb-rich-text-editor--page > .tb-rich-text-editor__content {
+        inline-size: calc(100% - 2 * var(--tb-space-3));
+        max-inline-size: var(--_tb-rich-text-editor-page-width);
+        min-block-size: auto;
+        aspect-ratio: var(--_tb-rich-text-editor-page-ratio);
+        margin: var(--tb-space-3) auto;
+        padding: var(--_tb-rich-text-editor-page-margin);
+        /* The edge shows in forced colors, where the shadow doesn't. */
+        border: 1px solid transparent;
+        background: var(--tb-color-surface);
+        box-shadow: var(--tb-shadow-sm);
+    }
+
     /* In the editor, a page break's name sits under its line, so it doesn't read as a rule. */
     .tb-rich-text-editor__content hr[data-tb-break="page"] {
         overflow: visible;
@@ -175,5 +196,27 @@
 
     .tb-field--disabled .tb-rich-text-editor__content {
         cursor: default;
+    }
+
+    /* What the Print button prints: a copy of the text at the end of the page's body, which takes the place of the
+       rest of the page, with the paper's margins in place of the editing area's padding. */
+    .tb-rich-text-editor__printed {
+        display: none;
+    }
+
+    @media print {
+        body:has(> .tb-rich-text-editor__printed) > :not(.tb-rich-text-editor__printed) {
+            display: none !important;
+        }
+
+        .tb-rich-text-editor__printed {
+            display: block;
+            padding: 0;
+        }
+
+        /* A table row that fits on a page isn't split across two. */
+        .tb-rich-text-editor__content tr {
+            break-inside: avoid;
+        }
     }
 }

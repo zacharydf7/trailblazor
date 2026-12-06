@@ -1882,6 +1882,9 @@ public static class TbStrings
     /// <summary>"Find and replace": names a rich text editor's find and replace button and its bar.</summary>
     public const string RichTextEditorFindAndReplace = "RichTextEditor.FindAndReplace";
 
+    /// <summary>"Print": names a rich text editor's button that prints its text.</summary>
+    public const string RichTextEditorPrint = "RichTextEditor.Print";
+
     /// <summary>"Find": names the field for the text to find in a rich text editor.</summary>
     public const string RichTextEditorFind = "RichTextEditor.Find";
 
@@ -3684,6 +3687,7 @@ public static class TbStrings
         [RichTextEditorClearFormatting] = "Clear formatting",
         [RichTextEditorSource] = "HTML source",
         [RichTextEditorFindAndReplace] = "Find and replace",
+        [RichTextEditorPrint] = "Print",
         [RichTextEditorFind] = "Find",
         [RichTextEditorFindCount] = "{0} of {1}",
         [RichTextEditorFindNoResults] = "No results",

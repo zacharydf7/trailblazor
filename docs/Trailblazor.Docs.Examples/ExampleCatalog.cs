@@ -11249,6 +11249,32 @@ public static class ExampleCatalog
                     + "- `ToMarkdown` leaves alignment out, writing an aligned paragraph or heading as an unaligned "
                     + "one, and leaves page breaks out.",
                     typeof(RichTextEditorLayoutExample)),
+                new("page-view-and-printing", "Page view and printing", "`PageSetup` shows the text as a page of "
+                    + "the paper and margins a `RichTextPageSetup` gives: `Paper` (Letter, Legal, A4 or A5), "
+                    + "`Landscape`, and `Margin` as one to four lengths in `in`, `cm`, `mm` or `pt`, in the order of "
+                    + "CSS's `margin`. The page is never wider than the paper, so it narrows with the window, its "
+                    + "margins shrinking with it, and never scrolls sideways. The text still flows on in one piece: "
+                    + "a page break shows where a new page starts, and pages exist only in print.\n\n"
+                    + "`ShowPrint` adds a Print button, which Ctrl+P (Cmd+P on macOS) in the text also presses. It "
+                    + "prints the text alone, without the rest of the page, on the page setup's paper and margins, "
+                    + "starting a new page at each page break, and asks the browser to keep each table row that fits "
+                    + "on a page whole. The browser's print dialog can also save it as a PDF. Every browser prints "
+                    + "with the page setup's margins.\n\n"
+                    + "| Browser | Paper | Header, footer and page numbers | Table rows |\n"
+                    + "| Chrome and Edge | The page setup's | Printed in the top and bottom margins of each page | "
+                    + "Kept whole where they fit |\n"
+                    + "| Firefox | The page setup's | Left out: the pages print without them | Kept whole where they "
+                    + "fit |\n"
+                    + "| Safari | The page setup's from Safari 18.2; before that, the print dialog's | Left out: the "
+                    + "pages print without them | May be split across pages |\n\n"
+                    + "- `Header` and `Footer` are text, centered in small gray type, with `{page}` for the page's "
+                    + "number and `{pages}` for how many there are, as in `\"Page {page} of {pages}\"`.\n"
+                    + "- The text prints in the light theme's colors, whatever the page's theme.\n"
+                    + "- The browser's own print, from its menu, prints the whole page as it shows.\n\n"
+                    + "Details:\n"
+                    + "- `Lines` has no effect in the page view, where the page sets the height.\n"
+                    + "- `MaxLines` cuts the page short, and the page scrolls.",
+                    typeof(RichTextEditorPageExample)),
                 new("mentions", "Mentions", "`MentionTriggers` lists the characters that start a mention, such as "
                     + "`@`. With a `MentionSearch` function or `MentionItems` too, typing one at the start of a word "
                     + "opens a list of suggestions under the trigger, as a [mention input](components/mention-input) "
@@ -11393,7 +11419,7 @@ public static class ExampleCatalog
             Api =
             [
                 typeof(TbRichTextEditor), typeof(RichTextCommand), typeof(RichTextMark), typeof(RichTextBlock),
-                typeof(RichTextEditorLabels), typeof(FieldClasses),
+                typeof(RichTextPageSetup), typeof(RichTextPaper), typeof(RichTextEditorLabels), typeof(FieldClasses),
             ],
             Keyboard =
             [
@@ -11477,6 +11503,9 @@ public static class ExampleCatalog
                     { When = "In the find bar's Replace with field" },
                 new(["Escape"], "Closes the bar and selects the current match in the text.")
                     { When = "In the find bar" },
+                new(["Ctrl+P"], "Prints the text alone, as the Print button does. Cmd on macOS. In the HTML "
+                    + "source view, it's the browser's own print, which prints the whole page.")
+                    { When = "In the text, with `ShowPrint`" },
                 new(["A mark's keys"], "Turns one of your own marks on or off. The keys are the ones its "
                     + "`Shortcut` lists, exactly as written: list `Meta` beside `Control` for macOS.")
                     { When = "With `Marks`" },
@@ -11528,6 +11557,8 @@ public static class ExampleCatalog
                 "The alignment buttons are named \"Align start\", \"Align center\", \"Align end\" and \"Justify\", and "
                     + "the Page break button \"Page break\", the name each page break in the text has too; `Labels` "
                     + "changes these.",
+                "The Print button is named \"Print\" and names Ctrl+P and Cmd+P in `aria-keyshortcuts`; "
+                    + "`Labels.Print` changes its name.",
                 "The button of one of your own marks is named by its `Label`, or by the mark's name without one, "
                     + "and says whether the mark is on, as a format's button does.",
                 "The button of one of your own kinds of block is named by its `Label`, or by the kind's name "
@@ -11590,6 +11621,10 @@ public static class ExampleCatalog
                     + "show the value it's heard as a plain separator. The caret steps over it, and Backspace or "
                     + "Delete next to it removes it, as with a rule.",
                 "Screen readers don't announce alignment.",
+                "The page view changes only how the editing area looks: it stays one multi-line `textbox`, with no "
+                    + "page edges for screen readers to cross. It reflows to the window's width, down to 320 pixels "
+                    + "and at 400% zoom, without scrolling sideways, and its text resizes as on the rest of the page. "
+                    + "In forced colors, the page keeps its edge.",
                 "The floating toolbar's buttons are out of the tab order, so Tab still leaves the editor in one "
                     + "step. Alt+F10 reaches them, every format they apply also has its keyboard shortcut, and "
                     + "each format's button says whether the format is on, as the main toolbar's do.",
@@ -11685,6 +11720,7 @@ public static class ExampleCatalog
                 new("source-toggle", "The HTML source button, with `ShowSource`."),
                 new("source", "The text area of the value's HTML, while the source shows."),
                 new("find-toggle", "The Find and replace button, with `ShowFind`."),
+                new("print", "The Print button, with `ShowPrint`."),
                 new("find", "The find bar, with `ShowFind`, hidden until it opens. Its controls have `data-find`: "
                     + "`text`, `count`, `previous`, `next`, `case`, `word`, `close`, `with`, `replace` and `all`."),
                 new("floating-toolbar", "The toolbar over the selection, with `ShowFloatingToolbar`: a popover "
@@ -11753,6 +11789,15 @@ public static class ExampleCatalog
                     + "keeps it only with `AllowAlignment` or `RichTextBlocks.PageBreaks`.",
                 "A page break is the `separator` named \"Page break\": in Playwright, "
                     + "`GetByRole(AriaRole.Separator, new() { Name = \"Page break\" })`.",
+                "The Print button calls the browser's `print()`, whose dialog a test can't close. In Playwright, "
+                    + "replace it first, with `page.EvaluateAsync(\"() => window.print = () => {}\")`.",
+                "After pressing Print, `page.EmulateMediaAsync(new() { Media = Media.Print })` shows the page as it "
+                    + "prints: only the copy of the text shows, so role locators find its headings and text.",
+                "After replacing `print()` and pressing Print, `page.PdfAsync(new() { PreferCSSPageSize = true })` "
+                    + "in Chromium writes the pages as Chrome prints them, with the page setup's paper, header and "
+                    + "footer.",
+                "bUnit runs no script, so pressing Print there does nothing: check the Print button's markup in "
+                    + "bUnit, and the `print` count in Playwright.",
             ],
             Telemetry =
             [
@@ -11771,6 +11816,9 @@ public static class ExampleCatalog
                 "With a `TelemetryName`, each click of an alignment button while the selection has a paragraph that "
                     + "can be aligned counts one `align` in `trailblazor.control.used`, and each page break put in by "
                     + "its button, Ctrl+Enter or a slash command counts one `page_break`.",
+                "With a `TelemetryName`, each press of Print or Ctrl+P counts one `print` in "
+                    + "`trailblazor.control.used`, whether or not the dialog prints. The text itself is never "
+                    + "recorded.",
             ],
         },
         new("markdown-editor", "Markdown editor", ExampleCategory.Inputs,

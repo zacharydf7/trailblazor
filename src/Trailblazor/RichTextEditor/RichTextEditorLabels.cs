@@ -217,6 +217,10 @@ public sealed record RichTextEditorLabels
     /// cref="TbStrings.RichTextEditorFindAndReplace"/>.</summary>
     public string? FindAndReplace { get; init; }
 
+    /// <summary>Names the Print button. Leave it null for the app's text for <see
+    /// cref="TbStrings.RichTextEditorPrint"/>.</summary>
+    public string? Print { get; init; }
+
     /// <summary>Names the field for the text to find, and is its placeholder. Leave it null for the app's text for
     /// <see cref="TbStrings.RichTextEditorFind"/>.</summary>
     public string? Find { get; init; }

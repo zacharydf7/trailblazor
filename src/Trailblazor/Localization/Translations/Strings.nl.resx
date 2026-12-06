@@ -1703,6 +1703,9 @@
   <data name="RichTextEditor.FindAndReplace" xml:space="preserve">
     <value>Zoeken en vervangen</value>
   </data>
+  <data name="RichTextEditor.Print" xml:space="preserve">
+    <value>Afdrukken</value>
+  </data>
   <data name="RichTextEditor.Find" xml:space="preserve">
     <value>Zoeken</value>
   </data>

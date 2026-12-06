@@ -1700,6 +1700,9 @@
   <data name="RichTextEditor.FindAndReplace" xml:space="preserve">
     <value>查找和替换</value>
   </data>
+  <data name="RichTextEditor.Print" xml:space="preserve">
+    <value>打印</value>
+  </data>
   <data name="RichTextEditor.Find" xml:space="preserve">
     <value>查找</value>
   </data>

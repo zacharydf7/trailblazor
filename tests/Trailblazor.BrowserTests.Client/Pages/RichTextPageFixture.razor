@@ -1,0 +1,27 @@
+@page "/rich-text-page"
+
+@* An editor in the page view that prints, with a header and footer, page breaks and a table, and telemetry, so the
+   script reports a print, and one with a table of tall rows that runs over several pages. *@
+<TbRichTextEditor Label="Letter" @bind-Value="_letter" PageSetup="_page" ShowPrint TelemetryName="trail-letter"
+                  Blocks="RichTextSchema.Default.Blocks | RichTextBlocks.PageBreaks | RichTextBlocks.Tables" />
+<p>Text of the page around the editor, which a print leaves out.</p>
+<TbRichTextEditor Label="Schedule" @bind-Value="_schedule" PageSetup="new()" ShowPrint
+                  Blocks="RichTextSchema.Default.Blocks | RichTextBlocks.Tables" />
+
+@code {
+    private readonly RichTextPageSetup _page = new()
+    {
+        Paper = RichTextPaper.Letter, Margin = "1in", Header = "Trail \"Notes\" <club>",
+        Footer = "Page {page} of {pages}",
+    };
+
+    private string? _letter = "<h1>Lake loop</h1><p>The loop is 1.8 miles of level trail around the lake, with benches "
+        + "at the halfway point and a short spur to the boathouse.</p><hr data-tb-break=\"page\"><h2>What to bring</h2>"
+        + "<table><tr><th>Item</th><th>Why</th></tr><tr><td>Water</td><td>No taps on the trail</td></tr></table>"
+        + "<hr data-tb-break=\"page\"><p>See you there.</p>";
+
+    // 16 rows of 8 lines each, so about four rows fit on a page.
+    private string? _schedule = "<table>" + string.Concat(Enumerable.Range(1, 16).Select(row => "<tr><td>"
+        + string.Join("<br>", Enumerable.Range(1, 8).Select(line => $"Row {row}, line {line}")) + "</td></tr>"))
+        + "</table>";
+}

@@ -10,9 +10,11 @@
 @inject IDialogService Dialogs
 
 @Layout(Classes, @<text>
-    <div data-part="editor" class="tb-rich-text-editor">
+    <div data-part="editor" class="@ClassNames.Join("tb-rich-text-editor",
+                                         PageSetup is null ? null : "tb-rich-text-editor--page")"
+         style="@PageSetup?.ViewStyle()">
         @StylesheetLink.For("rich-text-editor")
-        @if (ShowToolbar && (Tools.Count > 0 || ShowsImageButton || ShowSource || ShowFind))
+        @if (ShowToolbar && (Tools.Count > 0 || ShowsImageButton || ShowSource || ShowFind || ShowPrint))
         {
             <TbToolbar AriaLabel="@(Labels.Toolbar ?? Localizer[TbStrings.RichTextEditorToolbar])" data-part="toolbar"
                        aria-controls="@InputId" Class="tb-rich-text-editor__toolbar">
@@ -101,6 +103,15 @@
                                       TbStrings.RichTextEditorFindAndReplace)" data-command="find"
                                   data-part="find-toggle" aria-pressed="false"
                                   aria-keyshortcuts="Control+F Meta+F" />
+                }
+                @if (ShowPrint)
+                {
+                    @* The script calls print() in the click handler itself, since some browsers allow printing only
+                       from a user action. *@
+                    <TbIconButton Icon="RichTextEditorIcons.Print" ShowTooltip Size="Size.Small"
+                                  Disabled="@(Disabled || _source)" AriaLabel="@Word(Labels.Print,
+                                      TbStrings.RichTextEditorPrint)" data-command="print" data-part="print"
+                                  aria-keyshortcuts="Control+P Meta+P" />
                 }
                 @if (ShowSource)
                 {
@@ -393,6 +404,23 @@
     /// <see cref="RichTextDocument.Empty"/> to put in nothing. Without it, pasted text goes in as cleaned.</summary>
     [Parameter]
     public Func<RichTextDocument, RichTextDocument>? TransformPaste { get; set; }
+
+    /// <summary>Shows the text as a page of the paper and margins this sets up, and prints it on them, with the
+    /// <see cref="RichTextPageSetup.Header"/> and <see cref="RichTextPageSetup.Footer"/> on each page in Chrome and
+    /// Edge. The page is as wide as the paper at most and narrows with the window, its margins shrinking with it, so
+    /// it never scrolls sideways. The text flows on without pages while it's edited: a page break shows where a new
+    /// page starts, and pages exist only in print. Null by default, which leaves the editor without a page view.
+    /// Printing needs <see cref="ShowPrint"/>; the browser's own print prints the whole page.</summary>
+    [Parameter]
+    public RichTextPageSetup? PageSetup { get; set; }
+
+    /// <summary>Adds a Print button to the toolbar, which Ctrl+P (Cmd+P on macOS) also presses while the editor has
+    /// the focus. It prints the text alone, without the rest of the page, on the <see cref="PageSetup"/>'s paper and
+    /// margins, or the browser's without one, starting a new page at each page break; the browser's print dialog can
+    /// also save it as a PDF. Off by default, since it takes Ctrl+P from the browser while the editor has the focus.
+    /// </summary>
+    [Parameter]
+    public bool ShowPrint { get; set; }
 
     /// <summary>Shows the toolbar of formats. Turn it off for an editor whose formats come from shortcuts and paste
     /// only. Defaults to true.</summary>
@@ -803,6 +831,7 @@
         mentions = KeepsMentions ? MentionTriggers : null,
         align = AllowAlignment,
         pageBreak = PageBreakLabel,
+        print = ShowPrint && !Disabled ? PageSetup?.PageRule() ?? "" : null,
         counts = TelemetryName is not null,
         slash = SlashCommands,
         transformsPaste = TransformPaste is not null,
@@ -1204,6 +1233,10 @@
         else if (used.Action == "page_break")
         {
             Telemetry.Used(TelemetryName, "page_break");
+        }
+        else if (used.Action == "print")
+        {
+            Telemetry.Used(TelemetryName, "print");
         }
     }
 

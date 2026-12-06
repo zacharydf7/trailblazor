@@ -1700,6 +1700,9 @@
   <data name="RichTextEditor.FindAndReplace" xml:space="preserve">
     <value>検索と置換</value>
   </data>
+  <data name="RichTextEditor.Print" xml:space="preserve">
+    <value>印刷</value>
+  </data>
   <data name="RichTextEditor.Find" xml:space="preserve">
     <value>検索</value>
   </data>

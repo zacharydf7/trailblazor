@@ -394,9 +394,10 @@ editor and tabs keep their styles in stylesheets of their own, such as `data-gri
 `StylesheetLink` as it renders, so only the pages that show one load it. The check lists each of those files and budgets
 them together. `trailblazor.bundle.css`, which the build writes from `trailblazor.css` and those files for apps that set
 `BundleStyles`, repeats them and isn't counted. When the stylesheet was split (#799), `trailblazor.css` came to about
-67,900 bytes gzipped and the five together to about 22,800, where the one stylesheet had been about 85,600. A component
-whose styles grow past a few kilobytes gzipped and that most pages don't show can move to a stylesheet of its own the
-same way:
+67,900 bytes gzipped and the five together to about 22,800, where the one stylesheet had been about 85,600. The rich
+text editor's page view and print styles (#869) added about 440 bytes, taking the five from about 23,900 to about
+24,300 and their budget from 24,000 to 25,500. A component whose styles grow past a few kilobytes gzipped and that most
+pages don't show can move to a stylesheet of its own the same way:
 
 - Put its rules in the `tb.components` layer of the new file, after the same `@layer` order line the others start with,
   starting with a rule that sets the component's root to `opacity: 1`, which undoes `trailblazor.css`'s.

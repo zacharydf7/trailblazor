@@ -112,6 +112,10 @@ internal static class RichTextEditorIcons
     public static Icon Find { get; } = new($"<circle {Lines} stroke-width=\"2\" cx=\"10.5\" cy=\"10.5\" r=\"5.5\" />"
         + $"<path {Lines} stroke-width=\"2\" d=\"m15 15 5 5\" />");
 
+    // A printer: the paper going in at the top, its body, and the printed sheet coming out.
+    public static Icon Print { get; } = new($"<path {Lines} stroke-width=\"2\" d=\"M7 8V3.5h10V8M7 17H5a1.5 1.5 0 0 "
+        + "1-1.5-1.5v-6A1.5 1.5 0 0 1 5 8h14a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 19 17h-2M7 13.5h10v7H7z\" />");
+
     // A capital A and a small a, drawn as lines.
     public static Icon MatchCase { get; } = new($"<path {Lines} stroke-width=\"2\" d=\"M3 18 7.5 6 12 18M4.9 14h5.2"
         + "M20 11v7M20 14.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0\" />");

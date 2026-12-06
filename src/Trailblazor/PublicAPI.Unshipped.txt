@@ -969,3 +969,34 @@ override Trailblazor.TbRecurrenceEditor.OnParametersSet() -> void
 static Trailblazor.RecurrenceEditorLabels.operator !=(Trailblazor.RecurrenceEditorLabels? left, Trailblazor.RecurrenceEditorLabels? right) -> bool
 static Trailblazor.RecurrenceEditorLabels.operator ==(Trailblazor.RecurrenceEditorLabels? left, Trailblazor.RecurrenceEditorLabels? right) -> bool
 ~override Trailblazor.TbRecurrenceEditor.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+Trailblazor.RichTextEditorLabels.Print.get -> string?
+Trailblazor.RichTextEditorLabels.Print.init -> void
+Trailblazor.RichTextPageSetup
+Trailblazor.RichTextPageSetup.<Clone>$() -> Trailblazor.RichTextPageSetup!
+Trailblazor.RichTextPageSetup.Equals(Trailblazor.RichTextPageSetup? other) -> bool
+Trailblazor.RichTextPageSetup.Footer.get -> string?
+Trailblazor.RichTextPageSetup.Footer.init -> void
+Trailblazor.RichTextPageSetup.Header.get -> string?
+Trailblazor.RichTextPageSetup.Header.init -> void
+Trailblazor.RichTextPageSetup.Landscape.get -> bool
+Trailblazor.RichTextPageSetup.Landscape.init -> void
+Trailblazor.RichTextPageSetup.Margin.get -> string!
+Trailblazor.RichTextPageSetup.Margin.init -> void
+Trailblazor.RichTextPageSetup.Paper.get -> Trailblazor.RichTextPaper
+Trailblazor.RichTextPageSetup.Paper.init -> void
+Trailblazor.RichTextPageSetup.RichTextPageSetup() -> void
+Trailblazor.RichTextPaper
+Trailblazor.RichTextPaper.A4 = 2 -> Trailblazor.RichTextPaper
+Trailblazor.RichTextPaper.A5 = 3 -> Trailblazor.RichTextPaper
+Trailblazor.RichTextPaper.Legal = 1 -> Trailblazor.RichTextPaper
+Trailblazor.RichTextPaper.Letter = 0 -> Trailblazor.RichTextPaper
+Trailblazor.TbRichTextEditor.PageSetup.get -> Trailblazor.RichTextPageSetup?
+Trailblazor.TbRichTextEditor.PageSetup.set -> void
+Trailblazor.TbRichTextEditor.ShowPrint.get -> bool
+Trailblazor.TbRichTextEditor.ShowPrint.set -> void
+const Trailblazor.TbStrings.RichTextEditorPrint = "RichTextEditor.Print" -> string!
+override Trailblazor.RichTextPageSetup.Equals(object? obj) -> bool
+override Trailblazor.RichTextPageSetup.GetHashCode() -> int
+override Trailblazor.RichTextPageSetup.ToString() -> string!
+static Trailblazor.RichTextPageSetup.operator !=(Trailblazor.RichTextPageSetup? left, Trailblazor.RichTextPageSetup? right) -> bool
+static Trailblazor.RichTextPageSetup.operator ==(Trailblazor.RichTextPageSetup? left, Trailblazor.RichTextPageSetup? right) -> bool

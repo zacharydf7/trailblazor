@@ -1883,6 +1883,9 @@
   <data name="RichTextEditor.FindAndReplace" xml:space="preserve">
     <value>Znajdź i zamień</value>
   </data>
+  <data name="RichTextEditor.Print" xml:space="preserve">
+    <value>Drukuj</value>
+  </data>
   <data name="RichTextEditor.Find" xml:space="preserve">
     <value>Znajdź</value>
   </data>
