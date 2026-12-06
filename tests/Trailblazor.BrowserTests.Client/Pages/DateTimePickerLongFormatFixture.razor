@@ -1,0 +1,11 @@
+@page "/date-time-picker-long-format"
+@using System.Globalization
+
+@* A date format longer than a text box's default width, so the date box's own width has to hold it. *@
+<TbDateTimePicker TDateTime="DateTime" Label="Departure" @bind-Value="_departure" Culture="_culture"
+                  Format="dddd, MMMM d, yyyy" />
+
+@code {
+    private readonly CultureInfo _culture = CultureInfo.GetCultureInfo("en-US");
+    private DateTime? _departure = new DateTime(2026, 9, 23, 14, 30, 0);
+}

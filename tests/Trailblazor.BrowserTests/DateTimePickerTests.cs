@@ -19,6 +19,30 @@ public class DateTimePickerTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Picker_ShouldShowTheWholeLongDate_WhenItsFieldIsCentered(string browser)
+    {
+        var page = await OpenAsync(browser, "/date-time-picker-long-format");
+        var date = page.Locator("[data-part=date-input]");
+        await Expect(date).ToHaveValueAsync("Wednesday, September 23, 2026");
+        await CenterFieldAsync(date);
+
+        Assert.True(await ShowsWholeValueAsync(date));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Picker_ShouldKeepItsBoxesAndButtonsInsideTheField_WhenItsContainerIsNarrow(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/date-time-picker");
+        var field = page.Locator(".tb-field").Filter(new() { Has = page.GetByText("Guided hike starts") });
+        await StyleFieldsParentAsync(field.Locator("[data-part=date-input]"), new { width = "16rem" });
+
+        // The date box gives way, so the time box and both buttons end inside the field's border.
+        Assert.True(await field.Locator(".tb-field__control").EvaluateAsync<bool>(
+            "control => [...control.querySelectorAll('input, button')].every(part => "
+            + "part.getBoundingClientRect().right <= control.getBoundingClientRect().right + 0.5)"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Picker_ShouldPickADayWithTheKeysAndKeepTheTime_WhenTheCalendarButtonIsPressed(string browser)
     {
         var page = await OpenAsync(browser, "/date-time-picker");

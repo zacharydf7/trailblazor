@@ -143,11 +143,6 @@
         min-inline-size: 0;
     }
 
-    /* A date and time cell keeps its column's width too, so its date box may shrink below its text there. */
-    .tb-data-grid__editor .tb-date-time__date {
-        min-inline-size: 0;
-    }
-
     /* A message under one cell's field makes its row taller, so the row's cells line up at the top, not the middle. */
     .tb-data-grid__row:has(> td > .tb-data-grid__editor .tb-field__error) > :is(th, td) {
         vertical-align: top;
