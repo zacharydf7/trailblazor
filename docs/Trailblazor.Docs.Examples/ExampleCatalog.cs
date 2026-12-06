@@ -11319,7 +11319,8 @@ public static class ExampleCatalog
                     + "toolbar's buttons that change the text.",
                     typeof(RichTextEditorStatesExample)),
                 new("updating-while-typing", "Updating while typing", "The value updates when focus leaves the "
-                    + "editor. `UpdateOnInput` updates it on every change, and `UpdateDelay` waits for a pause.",
+                    + "editor. `UpdateOnInput` updates it on every change, and `UpdateDelay` waits for a pause. On a "
+                    + "server, each update of a long document sends the whole value, so an `UpdateDelay` helps there.",
                     typeof(RichTextEditorUpdateExample)),
                 new("height", "Height", "`Lines` sets the starting height, and the editor grows with its text. "
                     + "`MaxLines` caps it, after which it scrolls.", typeof(RichTextEditorHeightExample)),
@@ -11559,6 +11560,8 @@ public static class ExampleCatalog
                     + "value posted some other way may not have gone through it.",
                 "With `RichTextBlocks.Images`, an image loads from wherever its source points, since `ImageSchemes` "
                     + "limits schemes, not hosts; check or copy the sources on the server before storing the value.",
+                "On Blazor Server, keep `HubOptions.MaximumReceiveMessageSize` at 32 KB or more: the editor sends a "
+                    + "long value in parts of up to 24,000 bytes, and raising the limit doesn't make the parts bigger.",
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
@@ -11586,8 +11589,10 @@ public static class ExampleCatalog
                     + "selection reaching outside a table takes the whole table. A selection that starts or ends in a "
                     + "table can't be dragged; cut and paste moves it."),
                 new("Long documents stay fast. An edit draws again only the paragraphs, lists, quotes and tables it "
-                    + "changes, and .NET reads again only the part of the value around them, so typing in a 200-page "
-                    + "document shows about as quickly as in a short one."),
+                    + "changes, so typing in a 200-page document shows about as quickly as in a short one. In .NET, "
+                    + "only the part of the value between the nearest places around the change where one paragraph or "
+                    + "heading directly follows another is read again; with no such place on either side of it, the "
+                    + "whole value is read."),
                 new("`@ref` the editor and call `FocusAsync()` to move focus to it."),
             ],
             Ready = new("[role=textbox]", "the editing area"),

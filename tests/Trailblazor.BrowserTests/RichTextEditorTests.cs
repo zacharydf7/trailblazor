@@ -445,6 +445,29 @@ public class RichTextEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Edit_ShouldKeepTheElementsOfTheBlocksItLeavesAlone_WhenALaterParagraphIsTypedInAndSplit(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/rich-text-editor");
+        var notes = await SetAsync(page, "<p>Ridge</p><ul><li>one</li></ul><p>Creek</p><p>Pine</p>", "Pine");
+        await notes.EvaluateAsync("""
+            editor => {
+                editor.querySelector('p').tbTag = 'ridge';
+                editor.querySelector('ul').tbTag = 'list';
+            }
+            """);
+
+        await CaretAsync(notes, 3, 4);
+        await page.Keyboard.TypeAsync("s");
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(page.GetByTestId("notes")).ToHaveTextAsync(
+            "<p>Ridge</p><ul><li>one</li></ul><p>Creek</p><p>Pines</p><p><br></p>");
+        Assert.Equal(["ridge", "list"], await notes.EvaluateAsync<string[]>(
+            "editor => [editor.querySelector('p').tbTag, editor.querySelector('ul').tbTag]"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Typing_ShouldKeepEveryCharacterAndTheCaret_WhenEachChangeIsSlowToComeBack(string browser)
     {
         var page = await OpenAsync(browser, "/rich-text-editor");

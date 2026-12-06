@@ -280,6 +280,17 @@ public class TbRichTextEditorTests : BunitContext
     }
 
     [Fact]
+    public void Attach_ShouldTellTheScriptToSendTheValueInOnePiece_WhenRenderedInWebAssembly()
+    {
+        SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
+        Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Notes"));
+
+        var options = JsonSerializer.Serialize(_module.Invocations["attachRichTextEditor"].Single().Arguments[2]);
+
+        Assert.Contains("\"splitsValue\":false", options);
+    }
+
+    [Fact]
     public void Render_ShouldShowRuleAndClearFormattingButtons_WhenRulesAndAFormatAreAllowed()
     {
         var cut = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Notes")
