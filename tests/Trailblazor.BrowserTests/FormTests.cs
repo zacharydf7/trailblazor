@@ -163,6 +163,19 @@ public class FormTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Form_ShouldFocusTheFirstErrorAfterAStaticPost_WhenOnSubmitAsksForIt(string browser)
+    {
+        var page = await OpenStaticAsync(browser, "/static-form-on-submit");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
+
+        var ranger = page.GetByLabel("Ranger");
+        await Expect(ranger).ToHaveAttributeAsync("aria-invalid", "true");
+        await Expect(ranger).ToBeFocusedAsync();
+        await Expect(page.GetByTestId("saved")).ToBeEmptyAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Form_ShouldFocusTheFirstErrorEachTime_WhenAnEnhancedStaticPostFails(string browser)
     {
         var page = await OpenStaticAsync(browser, "/static-form-enhanced");

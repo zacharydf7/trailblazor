@@ -7,6 +7,7 @@ import { watchPageWidths } from './number-field.js';
 import { focusMarksOnPage } from './autofocus.js';
 import './force-load.js';
 import './password-reveal.js';
+import './code-field.js';
 import './form.js';
 import { focusMarkedForms, forgetMarks } from './static-form.js';
 import './file-upload.js';

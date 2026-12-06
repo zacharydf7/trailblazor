@@ -98,6 +98,30 @@ public class CodeFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Field_ShouldPostEveryDigit_WhenAGroupedCodeIsPastedOnAStaticPage(string browser)
+    {
+        var page = await OpenStaticAsync(browser, "/static-code-field");
+        await Expect(page.Locator("html")).ToHaveAttributeAsync("data-tb-script", "");
+
+        await PasteAsync(page.GetByLabel("Verification code"), "123 456");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Verify" }).ClickAsync();
+
+        await Expect(page.GetByTestId("posted")).ToHaveTextAsync("123456");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Field_ShouldPostEveryDigit_WhenAGroupedCodeIsTypedOnAStaticPage(string browser)
+    {
+        var page = await OpenStaticAsync(browser, "/static-code-field");
+        await Expect(page.Locator("html")).ToHaveAttributeAsync("data-tb-script", "");
+
+        await page.GetByLabel("Verification code").PressSequentiallyAsync("123-456");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Verify" }).ClickAsync();
+
+        await Expect(page.GetByTestId("posted")).ToHaveTextAsync("123456");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Field_ShouldTakeOnlyTheCodesCharacters_WhenTyped(string browser)
     {
         var page = await OpenAsync(browser, "/examples/code-field");

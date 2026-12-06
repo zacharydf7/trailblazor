@@ -43,7 +43,8 @@
             InputDescribedBy is null ? LengthId : $"{InputDescribedBy} {LengthId}");
         builder.AddAttribute(21, "style", $"--_tb-code-field-length: {Length}");
         builder.AddAttribute(22, "class", ClassNames.Join("tb-field__input", "tb-code-field__input", Classes?.Input));
-        // Tests wait for the script's data-ready; a static page has no script, so tests fill the field without waiting.
+        // Tests wait for data-ready, which only an attached field sets; a static field is never attached, so tests fill
+        // it without waiting. The startup script filters a static field's typing and pasting through data-static.
         builder.AddAttribute(23, "data-static", AssignedRenderMode is null && !RendererInfo.IsInteractive ? "" : null);
         builder.AddElementReferenceCapture(24, input => _input = input);
         builder.CloseElement();
@@ -107,7 +108,8 @@
         return error is null;
     }
 
-    // A static form post skips the script and the filter, so a short code or one with other characters fails here.
+    // A post from a browser without JavaScript, or from a prerendered page, skips the filter, so a short code or one
+    // with other characters fails here.
     private protected override string? ValueError(string? value) =>
         !TryParse(value, out _, out var error) ? error
         : string.IsNullOrEmpty(value) || value.All(Takes) ? null : IncompleteMessage;

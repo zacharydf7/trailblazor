@@ -214,8 +214,8 @@
         builder.AddAttribute(17, "aria-required", AriaRequired);
         builder.AddAttribute(18, "aria-invalid", ShowsInvalid ? "true" : null);
         builder.AddAttribute(19, "aria-describedby",
-            ClassNames.Join(InputDescribedBy, ShowCount ? CountId : null,
-                _mask is null || Errors.Count > 0 ? null : MaskId));
+            ClassNames.Joined([InputDescribedBy, ShowCount ? CountId : null,
+                _mask is null || Errors.Count > 0 ? null : MaskId], " "));
         builder.AddAttribute(20, "class", ClassNames.Join("tb-field__input", Classes?.Input));
         // Tests wait for data-ready before typing, since a prerendered field is replaced and loses the text. With a mask,
         // the mask's script sets it once it has attached.

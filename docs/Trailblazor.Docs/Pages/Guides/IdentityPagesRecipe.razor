@@ -57,9 +57,9 @@
             </li>
             <li>
                 Without a circuit, Trailblazor's script still shows and hides the password and marks the submit button
-                busy while the post is on its way. After a post that fails the form's check, on a form with
-                <code>OnValidSubmit</code>, it moves focus to the first error. The sign-in page, with
-                <code>OnSubmit</code>, uses <code>AutoFocus</code> instead.
+                busy while the post is on its way. After a post that fails the form's check, it moves focus to the
+                first error: on its own with <code>OnValidSubmit</code>, or with <code>OnSubmit</code> when the handler
+                calls <code>FocusFirstError()</code>, as the sign-in page does.
             </li>
             <li>
                 The forms post natively, as the template's do, so each answer loads the page again. Add
@@ -124,8 +124,9 @@
                 that carries a passkey signs in without checking the email and password fields.
             </li>
             <li>
-                With <code>OnSubmit</code>, the form leaves focus to the page, so the page gives
-                <code>AutoFocus</code> to the first field with a message. It works on a static page too.
+                With <code>OnSubmit</code>, the form leaves focus to the page, so the page calls the form's
+                <code>FocusFirstError()</code> when the check fails. On a static page, focus moves to the first field
+                with a message as the answer loads.
             </li>
             <li>
                 A static page comes back with what was posted, so after any failed post the page empties the password
@@ -228,8 +229,8 @@
                 template's <code>[StringLength]</code>, which would show a second message.
             </li>
             <li>
-                On a static page the field's script doesn't run, so the input takes the first six characters typed or
-                pasted. A code pasted as "123 456" loses its last digit, and the field then asks for all six.
+                On a static page, the library's script still drops anything but digits as a code is typed or pasted,
+                so a code pasted as "123 456" posts all six digits.
             </li>
         </ul>
 
@@ -242,9 +243,8 @@
         </TbText>
         <ul>
             <li>
-                Nothing blocks pasting into a password or a code; the criterion fails a code people can't paste. On a
-                static page, though, a code pasted with a space, such as "123 456", is cut short and rejected, so
-                people paste it without the space or type it.
+                Nothing blocks pasting into a password or a code; the criterion fails a code people can't paste. A
+                code pasted with a space or a dash, such as "123 456", keeps all its digits unless JavaScript is off.
             </li>
             <li>
                 Each field's <code>autocomplete</code> tells browsers and password managers what to fill in:
@@ -392,13 +392,13 @@
 
         <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Log in</TbText>
         <StatusMessage Message="@errorMessage" />
-        <TbForm EditContext="editContext" FormName="login" OnSubmit="LoginUser" aria-label="Log in"
+        <TbForm @ref="form" EditContext="editContext" FormName="login" OnSubmit="LoginUser" aria-label="Log in"
                 Style="max-inline-size: 24rem">
             <DataAnnotationsValidator />
             <TbTextField Label="Email" Type="TextFieldType.Email" @bind-Value="Input.Email"
-                         autocomplete="username webauthn" AutoFocus="@(firstError == nameof(Input.Email))" />
+                         autocomplete="username webauthn" />
             <TbTextField Label="Password" Type="TextFieldType.Password" Revealable @bind-Value="Input.Password"
-                         autocomplete="current-password" AutoFocus="@(firstError == nameof(Input.Password))" />
+                         autocomplete="current-password" />
             <TbCheckbox Label="Remember me" @bind-Value="Input.RememberMe" />
             <TbButton Type="ButtonType.Submit" FullWidth>Log in</TbButton>
             @* The template's passkey component, whose script runs unchanged. *@
@@ -416,7 +416,7 @@
 
         @code {
             private string? errorMessage;
-            private string? firstError;
+            private TbForm form = default!;
             private EditContext editContext = default!;
 
             [CascadingParameter]
@@ -463,9 +463,8 @@
                     // If doing a password sign-in, validate the form.
                     if (!editContext.Validate())
                     {
-                        // With OnSubmit, the form leaves focus to the page, so the first field with a message takes it.
-                        firstError = editContext.GetValidationMessages(() => Input.Email).Any()
-                            ? nameof(Input.Email) : nameof(Input.Password);
+                        // With OnSubmit, the form leaves focus to the page, so the page sends focus to the first error.
+                        form.FocusFirstError();
                         // The page comes back with what was posted, so leave the password out of it.
                         Input.Password = "";
                         return;

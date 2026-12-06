@@ -220,6 +220,31 @@ public class ComponentContractTests : BunitContext
             .Select(attribute => attribute.Name));
     }
 
+    [Theory, MemberData(nameof(ComponentsStaticAndInteractive))]
+    public void Render_ShouldLeaveAriaDescribedByOff_WhenNothingDescribesAnElement(Type component, bool interactive)
+    {
+        if (interactive)
+        {
+            SetRendererInfo(new RendererInfo("Server", isInteractive: true));
+        }
+
+        var cut = Render(builder =>
+        {
+            builder.OpenComponent(0, component);
+            if (Setup.TryGetValue(component, out var setup))
+            {
+                builder.AddAttribute(1, setup.Name, setup.Value);
+            }
+
+            AddRequiredParameters(builder, component, sequence: 2);
+            builder.CloseComponent();
+        });
+
+        Assert.Empty(cut.FindAll("[aria-describedby]")
+            .Where(element => string.IsNullOrWhiteSpace(element.GetAttribute("aria-describedby")))
+            .Select(element => element.OuterHtml));
+    }
+
     public static TheoryData<Type, bool> FieldsStaticAndInteractive =>
         new(from row in Fields from interactive in new[] { false, true } select (row.Data, interactive));
 

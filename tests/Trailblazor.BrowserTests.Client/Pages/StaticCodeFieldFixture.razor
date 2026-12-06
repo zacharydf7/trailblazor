@@ -1,5 +1,25 @@
 @page "/static-code-field"
 @attribute [ExcludeFromInteractiveRouting]
 
-@* Rendered as static SSR, where the field has no script and posts with its form. *@
-<TbCodeField Label="Verification code" />
+@* Rendered as static SSR, where the field has no circuit and posts with its form. *@
+<TbForm Model="Model" FormName="static-code-field" OnValidSubmit="Post">
+    <TbCodeField Label="Verification code" @bind-Value="Model!.Code" />
+    <TbButton Type="ButtonType.Submit">Verify</TbButton>
+</TbForm>
+<output data-testid="posted">@_posted</output>
+
+@code {
+    private string? _posted;
+
+    [SupplyParameterFromForm(FormName = "static-code-field")]
+    private Verification? Model { get; set; }
+
+    protected override void OnInitialized() => Model ??= new();
+
+    private void Post() => _posted = Model!.Code;
+
+    private sealed class Verification
+    {
+        public string? Code { get; set; }
+    }
+}

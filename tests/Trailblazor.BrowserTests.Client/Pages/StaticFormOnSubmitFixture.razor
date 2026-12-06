@@ -1,0 +1,39 @@
+@page "/static-form-on-submit"
+@attribute [ExcludeFromInteractiveRouting]
+
+@* A form that checks itself in OnSubmit, as a page does when some posts skip the check. *@
+<TbForm @ref="_form" Model="Model" FormName="static-on-submit" OnSubmit="PostAsync" aria-label="Trail report">
+    <TbTextField Label="Trail" @bind-Value="Model!.Trail" />
+    <TbTextField Label="Ranger" @bind-Value="Model!.Ranger" Required />
+    <TbButton Type="ButtonType.Submit">Save</TbButton>
+</TbForm>
+<output data-testid="saved">@(_saved ? "saved" : "")</output>
+
+@code {
+    private TbForm _form = default!;
+    private bool _saved;
+
+    [SupplyParameterFromForm(FormName = "static-on-submit")]
+    private Report? Model { get; set; }
+
+    protected override void OnInitialized() => Model ??= new();
+
+    private async Task PostAsync()
+    {
+        if (await _form.ValidateAsync())
+        {
+            _saved = true;
+        }
+        else
+        {
+            _form.FocusFirstError();
+        }
+    }
+
+    private sealed class Report
+    {
+        public string? Trail { get; set; } = "Ridge loop";
+
+        public string? Ranger { get; set; }
+    }
+}

@@ -325,6 +325,7 @@ Trailblazor.TbDrawer.Busy.get -> bool
 Trailblazor.TbDrawer.Busy.set -> void
 Trailblazor.TbForm.ValidateRenderedFieldsOnly.get -> bool
 Trailblazor.TbForm.ValidateRenderedFieldsOnly.set -> void
+Trailblazor.TbForm.FocusFirstError() -> void
 Trailblazor.TbFileUpload.RejectAllWhenTooMany.get -> bool
 Trailblazor.TbFileUpload.RejectAllWhenTooMany.set -> void
 Trailblazor.TbButtonBase.ForceLoad.get -> bool

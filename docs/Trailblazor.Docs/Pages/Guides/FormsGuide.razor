@@ -188,7 +188,8 @@
             shows the messages it adds, they make <code>IsValid</code> false, and a failed submit moves focus to the
             first one. On .NET 10 the form validates its <code>EditContext</code> without waiting, though, so a submit
             can't wait for a component's async rules. Put those in <code>Validator</code>, or call Blazilla's
-            <code>editContext.ValidateAsync()</code> yourself from <code>OnSubmit</code>.
+            <code>editContext.ValidateAsync()</code> yourself from <code>OnSubmit</code>, then the form's
+            <code>FocusFirstError()</code> when it fails.
         </TbText>
         <CodeBlock Label="A validator component" Code="@Component" />
 
@@ -336,7 +337,8 @@
                 When the post comes back with errors, focus moves to the first one as the page loads, as it does on an
                 interactive page. The library's script does this with no circuit, so only a browser with JavaScript
                 turned off leaves focus where it was. Nothing is read out, though, and <code>@@bind-IsValid</code>
-                doesn't update.
+                doesn't update. A form with <code>OnSubmit</code> leaves focus alone unless its handler calls the
+                form's <code>FocusFirstError()</code>, here as on an interactive page.
             </li>
             <li>
                 Numbers and dates post in the invariant culture, as

@@ -228,8 +228,9 @@
 
     /// <summary>Raised on submit instead of the form validating; check it yourself with
     /// <see cref="ValidateAsync"/>. Focus stays where it is, so the handler can move it, for example to an error
-    /// summary. The submit isn't counted under <see cref="TelemetryName"/>. A form with it throws if also given
-    /// <see cref="OnValidSubmit"/> or <see cref="OnInvalidSubmit"/>.</summary>
+    /// summary, or call <see cref="FocusFirstError"/> to send it to the first field with a message. The submit isn't
+    /// counted under <see cref="TelemetryName"/>. A form with it throws if also given <see cref="OnValidSubmit"/> or
+    /// <see cref="OnInvalidSubmit"/>.</summary>
     [Parameter]
     public EventCallback<EditContext> OnSubmit { get; set; }
 
@@ -418,7 +419,7 @@
         if (_focusError)
         {
             _focusError = false;
-            await FocusFirstErrorAsync();
+            await FocusRenderedErrorAsync();
         }
     }
 
@@ -693,19 +694,22 @@
             field.CountIfInvalid();
         }
 
-        // Focus moves once the render that shows the messages has reached the browser.
-        FocusFirstErrorAfterRender();
+        FocusFirstError();
         await OnInvalidSubmit.InvokeAsync(context);
     }
 
-    internal void FocusFirstErrorAfterRender()
+    /// <summary>Moves focus to the first field with a message once the form has rendered, as a failed submit does
+    /// with <see cref="OnValidSubmit"/>. Call it from <see cref="OnSubmit"/> after checking the form. On a static
+    /// page the focus moves as the post's answer loads.</summary>
+    public void FocusFirstError()
     {
+        // Focus moves once the render that shows the messages has reached the browser.
         _focusError = true;
         StateHasChanged();
     }
 
     // On a static page, the form's data-tb-focus-error mark lets static-form.js focus the first error instead.
-    private async Task FocusFirstErrorAsync()
+    private async Task FocusRenderedErrorAsync()
     {
         if (!RendererInfo.IsInteractive)
         {

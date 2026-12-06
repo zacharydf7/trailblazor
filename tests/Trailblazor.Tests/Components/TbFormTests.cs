@@ -670,6 +670,30 @@ public class TbFormTests : BunitContext
         Assert.Empty(cut.FindAll("[data-part=error]"));
     }
 
+    [Fact]
+    public void FocusFirstError_ShouldFocusTheFirstFieldWithAMessage_WhenOnSubmitCallsItOnAnInteractivePage()
+    {
+        var cut = RenderFormThatFocusesItsFirstError();
+
+        cut.Find("form").Submit();
+
+        var id = cut.Find("form").Id;
+        cut.WaitForAssertion(() => Assert.Contains(JSInterop.Invocations,
+            call => call.Identifier == "focusFirstError" && Equals(call.Arguments.Single(), id)));
+    }
+
+    [Fact]
+    public void FocusFirstError_ShouldMarkTheFormForTheStaticScript_WhenOnSubmitCallsItOnAStaticPage()
+    {
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+        var cut = RenderFormThatFocusesItsFirstError();
+
+        cut.Find("form").Submit();
+
+        Assert.True(cut.Find("form").HasAttribute("data-tb-focus-error"));
+        Assert.Equal("Enter a name.", cut.Find("[data-part=error]").TextContent.Trim());
+    }
+
     [Theory]
     [InlineData(true, false)]
     [InlineData(false, true)]
@@ -1030,6 +1054,22 @@ public class TbFormTests : BunitContext
                 parameters.Add(form => form.OnSubmit, (EditContext _) => onSubmit());
             }
         });
+
+    // A form that checks itself in OnSubmit, as a page does when some posts skip the check.
+    private IRenderedComponent<TbForm> RenderFormThatFocusesItsFirstError()
+    {
+        IRenderedComponent<TbForm>? cut = null;
+        cut = Render<TbForm>(parameters => parameters
+            .Add(form => form.ChildContent, (RenderFragment)AddNameField)
+            .Add(form => form.OnSubmit, async (EditContext _) =>
+            {
+                if (!await cut!.Instance.ValidateAsync())
+                {
+                    cut.Instance.FocusFirstError();
+                }
+            }));
+        return cut;
+    }
 
     // A field with no binding, which the form still counts.
     private void AddNameField(RenderTreeBuilder builder)

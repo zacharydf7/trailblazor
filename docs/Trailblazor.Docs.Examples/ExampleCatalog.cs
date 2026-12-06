@@ -10785,7 +10785,8 @@ public static class ExampleCatalog
                 "When a submit fails, every field shows its messages, linked to it with `aria-describedby`, and focus "
                     + "moves to the first field with an error, or into a radio or checkbox group where its "
                     + "`FocusAsync()` would.",
-                "With `OnSubmit`, focus stays where it is, so your handler can move it.",
+                "With `OnSubmit`, focus stays where it is, so your handler can move it. To send it to the first field "
+                    + "with a message, `@ref` the form and call `FocusFirstError()` after checking it.",
                 "A reset leaves focus where it was.",
                 "While the form handles a submit, each of its submit buttons, in it or naming it with `form`, "
                     + "shows a spinner, is marked `aria-busy` and `aria-disabled`, and stays focusable, as a button "
@@ -10806,10 +10807,12 @@ public static class ExampleCatalog
             BeforeInteractive =
             [
                 "With a `FormName`, it posts as a static form. The fields check themselves on the server, and the "
-                    + "page comes back with their messages. As the page loads, the library's script moves focus to "
-                    + "the first error, with no circuit needed; only a browser with JavaScript turned off leaves "
-                    + "focus where it was. Nothing is read out. A reset button is left to the browser, which puts the "
-                    + "inputs back to what the page came with, and `OnReset` doesn't run.",
+                    + "page comes back with their messages.",
+                "As the page loads, the library's script moves focus to the first error, with no circuit needed. "
+                    + "With `OnSubmit`, the script moves focus only when the handler calls `FocusFirstError()`. A "
+                    + "browser with JavaScript turned off leaves focus where it was. Nothing is read out.",
+                "A reset button is left to the browser, which puts the inputs back to what the page came with, and "
+                    + "`OnReset` doesn't run.",
                 "`ConfirmLeave` and `TbLeaveGuard` need an interactive page; on a static one, nothing asks before "
                     + "leaving.",
                 "While a static post is on its way, the submit button shows as busy and a second submit is dropped. "
@@ -10957,8 +10960,8 @@ public static class ExampleCatalog
             [
                 "Write messages that make sense out of context, since the summary shows them away from their fields; "
                     + "a field's default required message already names it.",
-                "With `OnSubmit`, focus stays where it was; move it to the first field with a message, since the "
-                    + "summary can't take focus.",
+                "With `OnSubmit`, focus stays where it was; call the form's `FocusFirstError()` to move it to the "
+                    + "first field with a message, since the summary can't take focus.",
                 "Set `HeadingLevel` to fit the page's outline.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
@@ -16470,9 +16473,12 @@ public static class ExampleCatalog
             BeforeInteractive =
             [
                 "It is a single text box, or a password box when `Masked`, with a `name`, so a static form posts "
-                    + "the code as typed. Nothing filters what's typed or pasted until the page is interactive, so a "
-                    + "dash or space in a pasted code counts toward the field's length and cuts off the code's last "
-                    + "characters, and other characters are rejected only when the form posts.",
+                    + "the code in the input. The server rejects a code that is too short or holds other characters.",
+                "On a static page, the library's script drops what the code doesn't take as it's typed or pasted, "
+                    + "as on an interactive page, so a code pasted as \"123 456\" posts all six digits. On a "
+                    + "prerendered page nothing filters until the page is interactive, and in a browser with "
+                    + "JavaScript turned off nothing filters at all: a dash or space then counts toward the field's "
+                    + "length and cuts off the code's last characters.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             Ready = new("[data-part=input]", "the input"),

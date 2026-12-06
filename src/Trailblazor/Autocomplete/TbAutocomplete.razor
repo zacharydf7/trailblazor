@@ -133,7 +133,8 @@
         builder.AddAttribute(19, "aria-controls", interactive ? ListboxId : null);
         builder.AddAttribute(20, "aria-required", AriaRequired);
         builder.AddAttribute(21, "aria-invalid", ShowsInvalid ? "true" : null);
-        builder.AddAttribute(22, "aria-describedby", ClassNames.Join(InputDescribedBy, ShowCount ? CountId : null));
+        builder.AddAttribute(22, "aria-describedby",
+            ClassNames.Joined([InputDescribedBy, ShowCount ? CountId : null], " "));
         builder.AddAttribute(23, "class", ClassNames.Join("tb-field__input", Classes?.Input));
         builder.AddAttribute(24, "maxlength", MaxLength ?? ControlAttributes?.FirstOrDefault(attribute =>
             string.Equals(attribute.Key, "maxlength", StringComparison.OrdinalIgnoreCase)).Value);

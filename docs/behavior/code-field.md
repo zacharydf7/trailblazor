@@ -17,6 +17,7 @@ Familiar apps: the sign-in code steps of banking apps, GitHub's two-factor promp
 ## Pointer
 
 - [x] A paste keeps only the code's characters, so "123-456" fills six digit boxes, and a read-only field takes none. `CodeFieldTests.Paste_ShouldKeepOnlyTheDigits_WhenTheCodeHasADash`, `TbCodeFieldTests.Input_ShouldLeaveTheValue_WhenTheFieldIsReadOnly`
+- [x] On a static page, the library's script filters typing and pasting as on an interactive page, so "123 456" pasted or "123-456" typed posts all six digits rather than the first six characters. `CodeFieldTests.Field_ShouldPostEveryDigit_WhenAGroupedCodeIsPastedOnAStaticPage`, `CodeFieldTests.Field_ShouldPostEveryDigit_WhenAGroupedCodeIsTypedOnAStaticPage`
 - [x] In forced-colors mode, the boxes are drawn in the system's text color. `CodeFieldTests.Field_ShouldDrawItsSlotsInTheTextColor_WhenColorsAreForced`
 
 ## Touch

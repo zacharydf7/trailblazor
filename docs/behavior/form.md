@@ -71,6 +71,7 @@ Familiar apps: sign-in and checkout forms on the web, the settings forms in clou
 - [x] When that field is a checkbox group, focus goes to its first enabled box. `form.js`
 - [x] A field only marked `Invalid`, with no message to fix, is passed over. `FormTests.Form_ShouldFocusTheFieldWithAnError_WhenAFieldAboveItIsOnlyMarkedInvalid`
 - [x] With `OnSubmit`, focus is left for the handler, for example to move to an error summary. `FormTests.FormExample_ShouldMoveFocusToTheErrorSummary_WhenSubmittedWithErrors`
+- [x] With `OnSubmit`, the handler's call to `FocusFirstError()` moves focus to the first field with a message once it shows, and after a static post, as the page comes back. `TbFormTests.FocusFirstError_ShouldFocusTheFirstFieldWithAMessage_WhenOnSubmitCallsItOnAnInteractivePage`, `TbFormTests.FocusFirstError_ShouldMarkTheFormForTheStaticScript_WhenOnSubmitCallsItOnAStaticPage`, `FormTests.Form_ShouldFocusTheFirstErrorAfterAStaticPost_WhenOnSubmitAsksForIt`
 - [x] A successful submit leaves focus where it was. `TbForm.razor`
 - [x] A reset leaves focus on its button when pressed from the keyboard. `FormTests.Form_ShouldPutFieldsAndTheirValuesBack_WhenItsResetButtonIsPressed`
 - [x] After a static post that fails, focus moves to the first error once the page comes back, whether it reloads or an enhanced post patches it. `FormTests.Form_ShouldFocusTheFirstErrorAfterThePageReloads_WhenAStaticPostFails`, `FormTests.Form_ShouldFocusTheFirstErrorEachTime_WhenAnEnhancedStaticPostFails`

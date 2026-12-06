@@ -14,46 +14,59 @@ const asciiDigits = text => text.replace(/\p{Nd}/gu, digit => {
 });
 
 // Drop characters the code doesn't take, such as the dash in "123-456", before maxlength cuts the code short.
+const keep = (input, text) => (asciiDigits(text).match(input.dataset.characters === 'digits' ? /[0-9]/g : /[0-9a-z]/gi)
+    ?? []).join('');
+const insert = (input, text) => {
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? start;
+    const room = input.maxLength - (input.value.length - (end - start));
+    input.setRangeText(keep(input, text).slice(0, Math.max(room, 0)), start, end, 'end');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+};
+const onBeforeInput = (/** @type {InputEvent} */ event) => {
+    const input = /** @type {HTMLInputElement} */ (event.target);
+    if (event.inputType === 'insertText' && event.data && keep(input, event.data) !== event.data) {
+        event.preventDefault();
+        if (keep(input, event.data)) {
+            insert(input, event.data);
+        }
+    }
+};
+const onPaste = (/** @type {ClipboardEvent} */ event) => {
+    const input = /** @type {HTMLInputElement} */ (event.target);
+    const pasted = event.clipboardData?.getData('text') ?? '';
+    if (input.readOnly || input.disabled || keep(input, pasted) === pasted) {
+        return;
+    }
+
+    event.preventDefault();
+    insert(input, pasted);
+};
+// Text from an input method can't be canceled in beforeinput, so the value is cleaned once composing ends.
+const onCompositionEnd = (/** @type {Event} */ event) => {
+    const input = /** @type {HTMLInputElement} */ (event.target);
+    const kept = keep(input, input.value).slice(0, input.maxLength);
+    if (kept !== input.value) {
+        input.value = kept;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+};
+
+// A static page has no circuit to attach its code fields, so their typing and pasting are filtered from here.
+const onStaticField = filter => event => {
+    if (/** @type {Element} */ (event.target).matches?.('input.tb-code-field__input[data-static]')) {
+        filter(event);
+    }
+};
+document.addEventListener('beforeinput', onStaticField(onBeforeInput));
+document.addEventListener('paste', onStaticField(onPaste));
+document.addEventListener('compositionend', onStaticField(onCompositionEnd));
+
 export function attachCodeField(input) {
     // Blazor passes null for an element that was removed before this call arrived.
     if (!input) {
         return null;
     }
-
-    const keep = text => (asciiDigits(text).match(input.dataset.characters === 'digits' ? /[0-9]/g : /[0-9a-z]/gi)
-        ?? []).join('');
-    const insert = text => {
-        const start = input.selectionStart ?? input.value.length;
-        const end = input.selectionEnd ?? start;
-        const room = input.maxLength - (input.value.length - (end - start));
-        input.setRangeText(keep(text).slice(0, Math.max(room, 0)), start, end, 'end');
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-    };
-    const onBeforeInput = event => {
-        if (event.inputType === 'insertText' && event.data && keep(event.data) !== event.data) {
-            event.preventDefault();
-            if (keep(event.data)) {
-                insert(event.data);
-            }
-        }
-    };
-    const onPaste = event => {
-        const pasted = event.clipboardData?.getData('text') ?? '';
-        if (input.readOnly || input.disabled || keep(pasted) === pasted) {
-            return;
-        }
-
-        event.preventDefault();
-        insert(pasted);
-    };
-    // Text from an input method can't be canceled in beforeinput, so the value is cleaned once composing ends.
-    const onCompositionEnd = () => {
-        const kept = keep(input.value).slice(0, input.maxLength);
-        if (kept !== input.value) {
-            input.value = kept;
-            input.dispatchEvent(new Event('input', { bubbles: true }));
-        }
-    };
 
     // The browser raises change only for a user's edits, so the script raises it on blur and Enter for text it put in.
     let committed = input.value;
