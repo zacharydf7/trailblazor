@@ -141,7 +141,8 @@ internal static class Rules
         "a C# string or character, as in OnClick=\"() => Pick(\"files\")\". Razor reads what's left as more " +
         "attribute names and reports errors in the C#. Write the C# as @(...), as in " +
         "OnClick=\"@(() => Pick(\"files\"))\", or put the other kind of quotes around the attribute, as in " +
-        "OnClick='() => Pick(\"files\")'. It's reported once for the component, in place of TB018.", Guide + "tb020");
+        "OnClick='() => Pick(\"files\")'. It's reported once for a component, in place of TB018, and once for an " +
+        "HTML element, such as <button @onclick=\"() => Pick(\"files\")\">.", Guide + "tb020");
 
     public static readonly DiagnosticDescriptor PrerenderByReflection = new("TB019",
         "A PrerenderKey has no PrerenderJson in a trimmed app", "{0} keeps its prerendered items by " +

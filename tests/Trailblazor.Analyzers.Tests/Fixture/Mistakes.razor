@@ -21,6 +21,7 @@
 <TbButton Lable="Go">Go</TbButton>
 <TbButton hx-get="/trails">Go</TbButton>
 <TbButton OnClick="() => Pick("files")">Files</TbButton>
+<button @onclick="() => Pick("files")">Files</button>
 
 @code {
     private string? _trail;

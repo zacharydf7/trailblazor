@@ -2068,6 +2068,83 @@ public class ComponentAnalyzerTests
         Assert.Empty(diagnostics);
     }
 
+    [Theory]
+    [InlineData("files\")\"")]
+    [InlineData("trail;")]
+    public async Task ComponentAnalyzer_ShouldReportQuotesEndEarly_WhenAnElementsAttributeNameHoldsWhatNoNameCan(
+        string attribute)
+    {
+        var diagnostics = await RunAsync($$"""
+            __builder.OpenElement(0, "button");
+            __builder.AddAttribute(1, "onclick", "go");
+            __builder.AddEventPreventDefaultAttribute(2, "onclick", true);
+            __builder.SetUpdatesAttributeName("value");
+            __builder.AddAttribute(3, "{{attribute.Replace("\"", "\\\"")}}", true);
+            __builder.AddContent(4, "Files");
+            __builder.CloseElement();
+            """);
+
+        var diagnostic = Assert.Single(diagnostics);
+        Assert.Equal("TB020", diagnostic.Id);
+        Assert.Equal($"{attribute} on <button> looks like the rest of an attribute cut short by a quote in its C#. "
+            + "Write its C# as @(...), or put the other kind of quotes around the attribute.", diagnostic.GetMessage());
+    }
+
+    [Fact]
+    public async Task ComponentAnalyzer_ShouldReportQuotesEndEarlyOnTheCutShortLine_WhenAnElementRunsOverLines()
+    {
+        // As Razor maps <button class="@_css" on line 1 and @onclick="() => Pick("files")"> on line 2.
+        var diagnostics = await RunAsync("""
+            __builder.OpenElement(0, "button");
+            __builder.AddAttribute(1, "class",
+            #line (1,16)-(1,20) "Page.razor"
+            _css
+            #line default
+            );
+            __builder.AddAttribute(2, "onclick",
+            #line (2,20)-(2,31) "Page.razor"
+            _css
+            #line default
+            );
+            __builder.AddAttribute(3, "files\")\"");
+            __builder.CloseElement();
+            """, "private string _css = \"\";");
+
+        Assert.Equal(1, Assert.Single(diagnostics).Location.GetMappedLineSpan().StartLinePosition.Line);
+    }
+
+    [Fact]
+    public async Task ComponentAnalyzer_ShouldNotReportQuotesEndEarly_WhenAnElementsAttributesAreItsOwn()
+    {
+        var ids = await IdsAsync("""
+            __builder.OpenElement(0, "button");
+            __builder.AddAttribute(1, "data-trail-id", "7");
+            __builder.AddAttribute(2, "aria-describedby", "hint");
+            __builder.AddAttribute(3, "onclick", "go");
+            __builder.AddEventPreventDefaultAttribute(4, "onclick", true);
+            __builder.AddEventStopPropagationAttribute(5, "onclick", true);
+            __builder.AddContent(6, "Files");
+            __builder.CloseElement();
+            """);
+
+        Assert.Empty(ids);
+    }
+
+    [Fact]
+    public async Task ComponentAnalyzer_ShouldNameOnlyTheInnerElement_WhenANestedElementsAttributeIsCutShort()
+    {
+        var diagnostics = await RunAsync("""
+            __builder.OpenElement(0, "div");
+            __builder.AddAttribute(1, "class", "row");
+            __builder.OpenElement(2, "span");
+            __builder.AddAttribute(3, "files\")\"");
+            __builder.CloseElement();
+            __builder.CloseElement();
+            """);
+
+        Assert.StartsWith("files\")\" on <span> ", Assert.Single(diagnostics).GetMessage());
+    }
+
     [Fact]
     public void Renames_ShouldNameOnlyRemovedParametersAndTheirReplacements_WhenTheMapIsRead()
     {

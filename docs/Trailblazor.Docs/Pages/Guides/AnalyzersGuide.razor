@@ -280,12 +280,15 @@
                     <tr id="tb020">
                         <th scope="row">TB020</th>
                         <td>
-                            A component is given an attribute whose name holds a quote, parenthesis, bracket, brace or
-                            semicolon, such as <code>files")"</code>. An attribute ends at the next quote of the kind
-                            it starts with, even one in a C# string, so <code>OnClick="() =&gt; Pick("files")"</code>
-                            stops after <code>Pick(</code>, and Razor reads the rest as more names and reports errors
-                            in the C#. It's reported on any component, not only a Trailblazor one, once per component
-                            and in place of TB018. <code>trailblazor_known_attributes</code> doesn't pass such a name.
+                            A component or HTML element is given an attribute whose name holds a quote, parenthesis,
+                            bracket, brace or semicolon, such as <code>files")"</code>. An attribute ends at the next
+                            quote of the kind it starts with, even one in a C# string, so
+                            <code>OnClick="() =&gt; Pick("files")"</code> stops after <code>Pick(</code>, and Razor
+                            reads the rest as more names and reports errors in the C#. On a component, not only a
+                            Trailblazor one, it's reported once, in place of TB018. On an HTML element, such as
+                            <code>&lt;button @@onclick="() =&gt; Pick("files")"&gt;</code>, it's reported once, at the
+                            line of the cut-short attribute's C#. <code>trailblazor_known_attributes</code> doesn't pass
+                            such a name.
                         </td>
                         <td>
                             Write the C# as an explicit expression, as in

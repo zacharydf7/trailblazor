@@ -25,6 +25,7 @@ internal static class Analysis
             using System.Threading.Tasks;
             using Microsoft.AspNetCore.Components;
             using Microsoft.AspNetCore.Components.Rendering;
+            using Microsoft.AspNetCore.Components.Web;
             using Trailblazor;
 
             {{attributes}}

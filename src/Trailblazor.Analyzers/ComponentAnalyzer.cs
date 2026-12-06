@@ -178,6 +178,12 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
             return;
         }
 
+        if (invocation.TargetMethod is { Name: "OpenElement", ContainingType.Name: "RenderTreeBuilder" })
+        {
+            CheckElementAttributes(context, invocation);
+            return;
+        }
+
         if (ComponentUsage.Read(invocation, razorFiles, context.CancellationToken) is not { } usage)
         {
             return;
@@ -625,6 +631,63 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
     }
 
     private static readonly char[] NotInAttributeNames = ['"', '\'', '(', ')', '{', '}', '[', ']', ';'];
+
+    // Razor builds an element as OpenElement, then its attributes, then what it holds. Its attribute names aren't
+    // mapped to the .razor file, but a value written in C# is, on its own line. That C# is read from the syntax, since
+    // an AddAttribute call holding a cut-short value doesn't compile and so isn't an invocation.
+    private static void CheckElementAttributes(OperationAnalysisContext context, IInvocationOperation open)
+    {
+        if (open.Arguments.Length < 2 || open.Arguments[1].Value.ConstantValue.Value is not string element
+            || open.Parent is not IExpressionStatementOperation statement
+            || statement.Parent is not IBlockOperation block)
+        {
+            return;
+        }
+
+        var builder = ComponentUsage.Builder(open);
+        // The cut-short attribute comes just before its leftover, so the last C# seen is on its line.
+        Location? mapped = null;
+        for (var i = block.Operations.IndexOf(statement) + 1; i < block.Operations.Length; i++)
+        {
+            if (block.Operations[i].Syntax is ExpressionStatementSyntax { Expression: InvocationExpressionSyntax
+                { Expression: MemberAccessExpressionSyntax { Name.Identifier.Text: "AddAttribute" } } attribute })
+            {
+                mapped = attribute.ArgumentList.Arguments.Skip(2).SelectMany(value => value.DescendantNodes())
+                    .Select(node => node.GetLocation())
+                    .FirstOrDefault(location => location.GetMappedLineSpan().HasMappedPath) ?? mapped;
+            }
+
+            if (block.Operations[i] is not IExpressionStatementOperation { Operation: IInvocationOperation call }
+                || !SymbolEqualityComparer.Default.Equals(ComponentUsage.Builder(call), builder))
+            {
+                continue;
+            }
+
+            if (call.TargetMethod.Name != "AddAttribute")
+            {
+                if (ElementSetup.Contains(call.TargetMethod.Name))
+                {
+                    continue;
+                }
+
+                break;
+            }
+
+            if (call.Arguments.Length >= 2 && call.Arguments[1].Value.ConstantValue.Value is string name
+                && name.IndexOfAny(NotInAttributeNames) >= 0)
+            {
+                context.ReportDiagnostic(Diagnostic.Create(Rules.QuotesEndEarly, mapped ?? open.Syntax.GetLocation(),
+                    $"<{element}>", name));
+                return;
+            }
+        }
+    }
+
+    // What Razor writes between an element's OpenElement and its content, besides its attributes. The event modifiers,
+    // such as @onclick:preventDefault, are extension methods that take the builder as an argument, not calls on it, so
+    // the walk skips them anyway.
+    private static readonly string[] ElementSetup =
+        ["AddMultipleAttributes", "SetKey", "AddElementReferenceCapture", "SetUpdatesAttributeName"];
 
     // A component with a parameter that captures unmatched values passes other attributes on to its element.
     private static bool TakesOtherAttributes(INamedTypeSymbol type)
