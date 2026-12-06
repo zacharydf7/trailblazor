@@ -87,6 +87,7 @@ Familiar apps: filter panels in Google Sheets and GitHub, Slack's profile cards
 ## Testing helpers
 
 - [x] With an `OpenChanged`, the popover counts each open and close in `data-open-commits` on its root once it has finished, and Playwright's `OpenAsync` and `CloseAsync` wait for it. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenAPopupsOpenChangedIsSlow`
+- [x] In bUnit, `OpenAsync` and `CloseAsync` wait up to `BunitContext.DefaultWaitTimeout` for the popover's script when its panel has `data-reports-toggles`, as an interactive popover with a bound `Open` or a `TelemetryName` does, and return at once without it. `ScriptWaitTests.Popover_ShouldWaitForItsScript_WhenABoundOpenAttachesItLate`, `ScriptWaitTests.Popover_ShouldNotWait_WhenNothingListensForItsToggles`
 
 ## Not applicable
 

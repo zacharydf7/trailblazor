@@ -25,7 +25,9 @@
             @Label
         </TbButton>
     }
+    @* data-reports-toggles tells the test helpers that the script will report this panel's toggles. *@
     <div @ref="_panel" id="@PanelId" popover="auto" role="dialog" tabindex="-1" data-part="panel"
+         data-reports-toggles="@(RendererInfo.IsInteractive && HearsToggles ? "" : null)"
          aria-labelledby="@(Title is null ? PanelLabelledBy ?? (HasTrigger ? TriggerId : null) : TitleId)"
          aria-describedby="@Described?.Id" class="@ClassNames.Join("tb-popover__panel",
              MatchTriggerWidth && AnchorPoint is null ? "tb-popover__panel--match-width" : null,
@@ -394,6 +396,9 @@
         }
     }
 
+    // Only a bound Open or a TelemetryName needs to hear about toggles, so a popover with neither costs no round trips.
+    private bool HearsToggles => OpenChanged.HasDelegate || TelemetryName is not null;
+
     private async Task AttachAsync()
     {
         var module = await Modules.ImportAsync("./_content/Trailblazor/popover.js");
@@ -402,9 +407,7 @@
             return;
         }
 
-        // Only a bound Open or a TelemetryName needs to hear about toggles, so a popover with neither costs no round
-        // trips.
-        _reference = OpenChanged.HasDelegate || TelemetryName is not null
+        _reference = HearsToggles
             ? DotNetObjectReference.Create(new PopoverEvents(DispatchExceptionAsync, OnToggleAsync, PanelId)) : null;
         var options = new AnchoredPositionOptions
         {

@@ -43,6 +43,7 @@ Familiar apps: loading scrims over a card or a page, the shade behind a lightbox
 - [x] Dialogs, toasts and announcements stay usable above a `Blocking` overlay. `overlay.js`
 - [x] In forced colors, the scrim takes the system's page color but stays see-through, so it still dims the page. `OverlayTests.Scrim_ShouldStaySeeThrough_WhenColorsAreForced`
 - [x] When a `Blocking` overlay covers the focused control, focus moves onto the overlay's content, so a screen reader reads its message, and goes back when it closes. `OverlayTests.Overlay_ShouldMoveFocusOntoItsContent_WhenItBlocksAFocusedControl`, `OverlayTests.Overlay_ShouldKeepFocusFromThePageAndGiveItBack_WhenAPageOverlayIsBlocking`
+- [x] In bUnit, `PressEscapeAsync` waits up to `BunitContext.DefaultWaitTimeout` for the layer's script when the overlay has `data-escape-closes`, as an interactive overlay with `CloseOnClick` does, and throws at once without it. `ScriptWaitTests.Overlay_ShouldWaitForItsScript_WhenCloseOnClickAttachesItLate`, `TbOverlayTests.Driver_ShouldRefuseEscapeAndFindNoClosedOverlay_WhenEscapeDoesntCloseIt`
 
 ## Not applicable
 

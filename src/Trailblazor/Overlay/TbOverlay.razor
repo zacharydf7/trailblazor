@@ -10,8 +10,10 @@
 @if (Open)
 {
     @* The layer's script sets data-ready here once Escape is wired, just after the overlay appears. *@
+    @* data-escape-closes tells the test helpers that the layer's script will wire Escape. *@
     <div @attributes="AdditionalAttributes" @ref="_overlay" data-part="overlay" style="@Style"
          data-open-order="@_openOrder" data-clicks="@(RendererInfo.IsInteractive ? _clicks : null)"
+         data-escape-closes="@(CloseOnClick && RendererInfo.IsInteractive ? "" : null)"
          data-static="@(AssignedRenderMode is null && !RendererInfo.IsInteractive ? "" : null)"
          class="@ClassNames.Join("tb-overlay", Contained ? "tb-overlay--contained" : "tb-overlay--fixed",
                     Blur ? "tb-overlay--blur" : null, Transparent ? "tb-overlay--transparent" : null,

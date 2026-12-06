@@ -117,7 +117,7 @@ internal sealed class ScriptCalls(IServiceProvider services, Func<Func<Task>, Ta
         "The dock's script hasn't attached, as it does once the dock renders interactively.");
 
     // The events the popover script calls back for the panel with this id, which a popover has only when a bound Open
-    // or its telemetry has to hear it open and close.
+    // or its telemetry has to hear it open and close. Read it through Attached, on the renderer's dispatcher.
     public PopoverEvents? Popover(string panelId) => Js.Invocations["createPopover"]
         .Select(call => call.Arguments.ElementAtOrDefault(4) as DotNetObjectReference<PopoverEvents>)
         .Where(handed => handed is not null && IsLive(handed)).Select(handed => handed!.Value)
@@ -131,7 +131,7 @@ internal sealed class ScriptCalls(IServiceProvider services, Func<Func<Task>, Ta
         "The select's script hasn't attached, as it does once the select renders interactively.");
 
     // The dismissable layer made for this element, which the layer script calls back when Escape is pressed, or null
-    // when the component made none.
+    // when the component made none. Read it through Attached, on the renderer's dispatcher.
     public Trailblazor.Primitives.DismissableLayer? Layer(IElement element) => Js.Invocations["createDismissableLayer"]
         .Where(call => call.Arguments.ElementAtOrDefault(0) is ElementReference reference
             && reference.Id == element.GetAttribute("blazor:elementReference"))
@@ -2549,8 +2549,10 @@ public sealed class TbPopoverDriver
             await trigger.FocusAsync(new FocusEventArgs());
         }
 
-        if (_scripts.Popover(panel.Id!) is { } events)
+        if (panel.HasAttribute("data-reports-toggles"))
         {
+            var events = _scripts.Attached(() => _scripts.Popover(panel.Id!),
+                "The popover's script hasn't attached, as it does once the popover renders interactively.");
             await _scripts.InvokeAsync(() => events.OnToggle(open));
         }
     }
@@ -8893,8 +8895,11 @@ public sealed class TbOverlayDriver
     /// throws for a closed overlay, or one that Escape doesn't close.</summary>
     public async Task PressEscapeAsync()
     {
-        var layer = _scripts.Layer(Find())
-            ?? throw new InvalidOperationException(
+        var overlay = Find();
+        var layer = overlay.HasAttribute("data-escape-closes")
+            ? _scripts.Attached(() => _scripts.Layer(overlay),
+                "The overlay's script hasn't attached, as it does once the overlay renders interactively.")
+            : throw new InvalidOperationException(
                 "Escape doesn't close this overlay; it closes one with CloseOnClick.");
         await _scripts.InvokeAsync(() => layer.OnDismissRequested(Trailblazor.Primitives.DismissReason.EscapeKey));
     }

@@ -56,6 +56,61 @@ public class ScriptWaitTests : BunitContext
         Assert.Equal("Southlands", renamed);
     }
 
+    [Fact]
+    public async Task Popover_ShouldWaitForItsScript_WhenABoundOpenAttachesItLate()
+    {
+        var token = Xunit.TestContext.Current.CancellationToken;
+        var arrival = new TaskCompletionSource();
+        Services.AddSingleton<IJSRuntime>(new LateModule(JSInterop.JSRuntime, "popover.js", arrival.Task));
+        var states = new List<bool>();
+        var cut = Render<TbPopover>(parameters => parameters.Add(popover => popover.Label, "Filters")
+            .Add(popover => popover.OpenChanged, (bool open) => states.Add(open)));
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(100, token);
+            arrival.SetResult();
+        }, token);
+
+        await cut.Tb().Popover("Filters").OpenAsync();
+
+        Assert.Equal([true], states);
+    }
+
+    [Fact]
+    public async Task Overlay_ShouldWaitForItsScript_WhenCloseOnClickAttachesItLate()
+    {
+        var token = Xunit.TestContext.Current.CancellationToken;
+        var arrival = new TaskCompletionSource();
+        Services.AddSingleton<IJSRuntime>(new LateModule(JSInterop.JSRuntime, "dismissable-layer.js", arrival.Task));
+        var closed = false;
+        var cut = Render<TbOverlay>(parameters => parameters.Add(overlay => overlay.Open, true)
+            .Add(overlay => overlay.CloseOnClick, true).AddUnmatched("aria-label", "Cover")
+            .Add(overlay => overlay.OpenChanged, (bool open) => closed = !open));
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(100, token);
+            arrival.SetResult();
+        }, token);
+
+        await cut.Tb().Overlay("Cover").PressEscapeAsync();
+
+        Assert.True(closed);
+    }
+
+    [Fact]
+    public async Task Popover_ShouldNotWait_WhenNothingListensForItsToggles()
+    {
+        // The script never attaches, so a wait would take bUnit's whole timeout.
+        var never = new TaskCompletionSource().Task;
+        Services.AddSingleton<IJSRuntime>(new LateModule(JSInterop.JSRuntime, "popover.js", never));
+        var cut = Render<TbPopover>(parameters => parameters.Add(popover => popover.Label, "Filters"));
+        var waited = System.Diagnostics.Stopwatch.StartNew();
+
+        await cut.Tb().Popover("Filters").OpenAsync();
+
+        Assert.True(waited.Elapsed < BunitContext.DefaultWaitTimeout / 2);
+    }
+
     // Holds a component's module import until the arrival completes.
     private sealed class LateModule(IJSRuntime inner, string module, Task arrival) : IJSRuntime
     {
