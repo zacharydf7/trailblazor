@@ -89,7 +89,6 @@
         """;
 
     private TbTreeView<Entry, Entry> _tree = default!;
-    // The JSON's root as the tree's one top row, or no rows while the text isn't valid JSON.
     private List<Entry> _roots = [];
     private IReadOnlyCollection<Entry>? _expanded;
 
@@ -112,15 +111,16 @@
 
     private static IEnumerable<string> CheckJson(string? text)
     {
+        text ??= "";
         try
         {
-            using var document = JsonDocument.Parse(text ?? "", Reading);
+            using var document = JsonDocument.Parse(text, Reading);
             return [];
         }
         catch (JsonException error) when (error.LineNumber is { } line)
         {
             // BytePositionInLine counts UTF-8 bytes, so count the characters before it.
-            var bytes = Encoding.UTF8.GetBytes(text!.Split('\n')[line]);
+            var bytes = Encoding.UTF8.GetBytes(text.Split('\n')[line]);
             var column = Encoding.UTF8.GetCharCount(bytes, 0,
                 (int)Math.Min(error.BytePositionInLine ?? 0, bytes.Length));
             return [$"This isn't valid JSON: check line {line + 1}, column {column + 1}."];
@@ -135,7 +135,6 @@
     private static IEnumerable<string> CheckValue(string? json) =>
         CheckJson(json).Any() ? ["Enter JSON, such as \"text\" in quotes, 42, true, null, {} or []."] : [];
 
-    // Builds the tree again from valid text, with every object and array open.
     private void ReadText()
     {
         _roots = CheckJson(_text).Any() ? [] : [Fill(new Entry(), JsonNode.Parse(_text!, null, Reading))];
@@ -150,7 +149,6 @@
         }
     }
 
-    // Makes the entry hold the node: an object's or array's values as entries, or any other value as its JSON.
     private static Entry Fill(Entry entry, JsonNode? node)
     {
         entry.IsArray = node is JsonArray;
@@ -177,22 +175,18 @@
     private static IEnumerable<Entry> Containers(Entry entry) =>
         entry.Items is null ? [] : entry.Items.SelectMany(Containers).Prepend(entry);
 
-    // A row shows a value's key, or its place in its array.
     private static string Text(Entry entry) =>
         entry.Key ?? (entry.Parent is { } array ? $"[{array.Items!.IndexOf(entry)}]" : "JSON");
 
-    // Buttons and fields are named by the value's path below the root, such as huts[0] or discounts[1].code.
     private static string Name(Entry entry) =>
         entry.Parent is { } parent ? PathIn(parent, entry.Key, parent.Items!.IndexOf(entry)) : "JSON";
 
-    // A key joins its object's path with a dot, and an index joins its array's path in brackets.
     private static string PathIn(Entry parent, string? key, int index)
     {
         var above = parent.Parent is null ? "" : Name(parent);
         return key is null ? $"{above}[{index}]" : above.Length == 0 ? key : $"{above}.{key}";
     }
 
-    // An array's slot is named by the place a new item takes, and an object's by the key it goes beside.
     private static string SlotName(Entry parent, int index) =>
         parent.IsArray ? $"Add at {PathIn(parent, null, index)}"
         : index == 0 ? $"Add to {Name(parent)} before {parent.Items![0].Key}"
@@ -206,14 +200,12 @@
         (var count, false) => $"{count} keys",
     };
 
-    // The text follows each change to the tree, and the tree builds its rows again from the entries.
     private Task ChangedAsync()
     {
         _text = Write(_roots[0]);
         return _tree.RefreshAsync();
     }
 
-    // A value typed as an object or array becomes one, open to show what it holds.
     private Task SetValueAsync(Entry entry, string json)
     {
         Fill(entry, JsonNode.Parse(json, null, Reading));
@@ -221,7 +213,6 @@
         return ChangedAsync();
     }
 
-    // A new value is null; in an object it gets a key no other value there has, for F2 to rename.
     private Task InsertAsync(Entry parent, int index)
     {
         var key = parent.IsArray ? null
