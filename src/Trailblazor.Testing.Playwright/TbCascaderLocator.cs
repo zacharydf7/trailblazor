@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Trailblazor.Testing.Playwright;
@@ -29,12 +28,8 @@ public sealed class TbCascaderLocator(ILocator scope, ILocator field) : TbFieldL
         var popup = await OpenAsync();
         for (var level = 0; level < path.Length; level++)
         {
-            var choice = popup.Locator($"[data-part=column][data-level='{level}'] [data-part=option]").Filter(new()
-            {
-                Has = popup.Page.Locator(".tb-cascader__text",
-                    new() { HasTextRegex = new Regex($@"^\s*{Regex.Escape(path[level])}\s*$") }),
-            });
-            if (await choice.CountAsync() == 0)
+            if (await Lookup.NamedAsync(popup.Locator($"[data-part=column][data-level='{level}'] [data-part=option]"),
+                    path[level], ".tb-cascader__text") is not [var choice, ..])
             {
                 throw new InvalidOperationException($"Level {level + 1} has no choice \"{path[level]}\".");
             }

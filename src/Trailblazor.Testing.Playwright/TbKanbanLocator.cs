@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Trailblazor.Testing.Playwright;
@@ -17,8 +16,8 @@ public sealed class TbKanbanLocator(ILocator scope, string? name)
     public async Task<IReadOnlyList<string>> ColumnsAsync()
     {
         await Element.WaitForAsync();
-        return await Element.Locator(":scope > [data-part=column] > [data-part=header] > [data-part=title]")
-            .EvaluateAllAsync<string[]>("titles => titles.map(title => title.textContent.trim())");
+        return await Lookup.NamesAsync(
+            Element.Locator(":scope > [data-part=column] > [data-part=header] > [data-part=title]"));
     }
 
     /// <summary>The names of the cards in the column titled <paramref name="column"/>, top first, or none while it's
@@ -74,8 +73,7 @@ public sealed class TbKanbanLocator(ILocator scope, string? name)
     public async Task<IReadOnlyList<string>> LanesAsync()
     {
         await Element.WaitForAsync();
-        return await Element.Locator(":scope > [data-part=lanes] > [data-part=lane]")
-            .EvaluateAllAsync<string[]>("lanes => lanes.map(lane => lane.textContent.trim())");
+        return await Lookup.NamesAsync(Element.Locator(":scope > [data-part=lanes] > [data-part=lane]"));
     }
 
     /// <summary>The names of the cards in the lane titled <paramref name="lane"/> of the column titled
@@ -218,11 +216,8 @@ public sealed class TbKanbanLocator(ILocator scope, string? name)
         await Commit.ClickedAsync(button);
     }
 
-    private ILocator ColumnElement(string column) => Element.Locator(":scope > [data-part=column]").Filter(new()
-    {
-        Has = Element.Page.Locator("[data-part=header] > [data-part=title]",
-            new() { HasTextRegex = new Regex($"^{Regex.Escape(column)}$") }),
-    });
+    private ILocator ColumnElement(string column) => Element.Locator(":scope > [data-part=column]")
+        .And(Element.GetByRole(AriaRole.Group, new() { Name = column, Exact = true }));
 
     /// <summary>Moves the card named <paramref name="card"/> to the end of the column titled <paramref name="column"/>,
     /// through its handle's menu as a user would. Throws when the board has no such card or column, the card is in a

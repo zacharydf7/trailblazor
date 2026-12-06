@@ -423,6 +423,15 @@ public class TbRibbonTests : BunitContext
     }
 
     [Fact]
+    public void Groups_ShouldReadEachGroupsLabelAsOneLine_WhenTheLabelHoldsLineBreaks()
+    {
+        var cut = RenderRibbon(tabs: all => AddTab(all, 0, "Notes", "notes", group => AddButton(group, 0, "Find"),
+            "\n    Write\n    notes\n"));
+
+        Assert.Equal(["Write notes"], cut.Tb().Ribbon().Groups);
+    }
+
+    [Fact]
     public async Task Tabs_ShouldStartOnTheFirstAndFollowTheUser_WhenNoSelectionIsBound()
     {
         var cut = RenderRibbon();

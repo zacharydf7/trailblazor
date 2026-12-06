@@ -18,8 +18,8 @@ public sealed class TbDropZoneLocator(ILocator scope, string label)
     public async Task<string?> ItemAsync() => await Element.EvaluateAsync<string?>("""
         zone => {
             const item = zone.querySelector(':scope > [data-part=item]');
-            return item ? item.dataset.text ?? item.querySelector(':scope > .tb-drop-zone__content').innerText.trim()
-                : null;
+            return item ? item.dataset.text ?? item.querySelector(':scope > .tb-drop-zone__content').innerText
+                .replace(/\s+/g, ' ').trim() : null;
         }
         """);
 

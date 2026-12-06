@@ -167,6 +167,17 @@ public class TbAiPromptTests : BunitContext
     }
 
     [Fact]
+    public async Task Suggestion_ShouldBeFoundByItsTextAsOneLine_WhenItAndThePromptsLabelHoldLineBreaks()
+    {
+        var cut = Render<TbAiPrompt>(parameters => parameters.Add(prompt => prompt.Label, "\n  Ask about\n  this trail")
+            .Add(prompt => prompt.Generate, Answer("Done.")).Add(prompt => prompt.Suggestions, ["Pack\n    for rain"]));
+
+        await cut.Tb().AiPrompt("Ask about this trail").ChooseSuggestionAsync("Pack for rain");
+
+        Assert.Equal("Pack\n    for rain", cut.Find("[data-part=input]").GetAttribute("value"));
+    }
+
+    [Fact]
     public async Task Suggestion_ShouldFillTheBox_WhenChosen()
     {
         var cut = RenderPrompt(Answer("Done."), parameters => parameters.Add(prompt => prompt.Suggestions,

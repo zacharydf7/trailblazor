@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Trailblazor.Testing.Playwright;
@@ -13,7 +12,7 @@ public sealed class TbEmptyStateLocator(ILocator scope, string? title)
         {
             Has = scope.Page.Locator(":scope > [data-part=title]").Filter(new()
             {
-                HasTextRegex = new($@"^\s*{Regex.Escape(title)}\s*$"),
+                HasTextRegex = Lookup.Whole(title),
             }),
         });
 

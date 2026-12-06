@@ -112,6 +112,14 @@ public class TbSmartPasteTests : BunitContext
     }
 
     [Fact]
+    public void SmartPaste_ShouldBeFoundByItsLabelAsOneLine_WhenTheLabelHoldsLineBreaks()
+    {
+        var cut = RenderForm(paste: ("Label", "\n    Fill from\n    a note\n"));
+
+        Assert.Equal("", cut.Tb().SmartPaste("Fill from a note").Status);
+    }
+
+    [Fact]
     public async Task Extract_ShouldGetEachFieldItCanFill_WhenCalled()
     {
         var cut = RenderForm(builder =>

@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Trailblazor.Testing.Playwright;
@@ -11,18 +10,16 @@ public sealed class TbChipLocator
 
     internal TbChipLocator(ILocator chips, string text) => (_chips, _text) = (chips, text);
 
-    /// <summary>The chip.</summary>
+    /// <summary>The chip, matched on all of its label's text, including any parts hidden from screen readers. This
+    /// locator's methods find the chip by its accessible name instead, as bUnit does.</summary>
     public ILocator Element => _chips.Filter(new()
     {
-        Has = _chips.Page.Locator("[data-part=label]", new()
-        {
-            HasTextRegex = new Regex($"^\\s*{Regex.Escape(_text)}\\s*$"),
-        }),
+        Has = _chips.Page.Locator("[data-part=label]", new() { HasTextRegex = Lookup.Whole(_text) }),
     });
 
     /// <summary>Whether a chip that toggles is selected.</summary>
     public async Task<bool> IsSelectedAsync() =>
-        await Element.Locator("[data-part=action]").GetAttributeAsync("aria-pressed") == "true";
+        await (await NamedAsync()).Locator("[data-part=action]").GetAttributeAsync("aria-pressed") == "true";
 
     /// <summary>Clicks the chip, as a user does, once the page is interactive. A chip that toggles is selected or
     /// cleared and one with an <c>OnClick</c> runs it; either way the call waits until the app's handlers have run. One
@@ -57,22 +54,27 @@ public sealed class TbChipLocator
     /// disabled chip or one on a static page.</summary>
     public async Task RemoveAsync()
     {
-        var remove = (await UnlockedAsync()).Locator("[data-part=remove]");
+        var chip = await UnlockedAsync();
+        var remove = chip.Locator("[data-part=remove]");
         if (await remove.CountAsync() == 0)
         {
             throw new InvalidOperationException("This chip has no remove button; it shows only when OnRemove is set.");
         }
 
-        await Commit.CountedAsync(Element, "data-commits", async () =>
+        await Commit.CountedAsync(chip, "data-commits", async () =>
         {
             await remove.ClickAsync();
             return true;
         });
     }
 
+    // The chip whose label has this name, else Element, which waits for a chip still to come.
+    private async Task<ILocator> NamedAsync() =>
+        await Lookup.NamedAsync(_chips, _text, "[data-part=label]") is [var named, ..] ? named : Element;
+
     private async Task<ILocator> UnlockedAsync()
     {
-        var chip = Element;
+        var chip = await NamedAsync();
         if (await chip.EvaluateAsync<bool>("chip => chip.classList.contains('tb-chip--disabled')"))
         {
             throw new InvalidOperationException("This chip is disabled, so a user can't click it.");
@@ -99,7 +101,7 @@ public sealed class TbChipGroupLocator(ILocator scope, string? name)
 
     /// <summary>The chips' texts, in order.</summary>
     public async Task<IReadOnlyList<string>> ChipsAsync() =>
-        [.. (await Element.Locator(".tb-chip [data-part=label]").AllInnerTextsAsync()).Select(text => text.Trim())];
+        await Lookup.NamesAsync(Element.Locator(".tb-chip [data-part=label]"));
 
     /// <summary>The chip in the group whose text is this.</summary>
     public TbChipLocator Chip(string text) => new(Element.Locator(".tb-chip"), text);

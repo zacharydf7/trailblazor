@@ -250,6 +250,18 @@ public class TbChatTests : BunitContext
     }
 
     [Fact]
+    public async Task Suggestions_ShouldBeFoundByTheirTextAsOneLine_WhenTheTextHoldsLineBreaks()
+    {
+        List<string> picked = [];
+        var cut = RenderChat([], parameters => parameters.Add(chat => chat.Suggestions, ["Not\n    yet"])
+            .Add(chat => chat.OnSuggestion, (string suggestion) => picked.Add(suggestion)));
+
+        await cut.Tb().Chat().ChooseSuggestionAsync("Not yet");
+
+        Assert.Equal(["Not\n    yet"], picked);
+    }
+
+    [Fact]
     public async Task Suggestions_ShouldRaiseOnSuggestionWithTheText_WhenOneIsPicked()
     {
         List<string> picked = [];

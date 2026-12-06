@@ -77,6 +77,18 @@ public class TbDataGridGroupTests : BunitContext
     }
 
     [Fact]
+    public async Task CollapseGroupAsync_ShouldFindAHeadingByItsNameAsOneLine_WhenItsTemplateRunsOverSeveralLines()
+    {
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.Groups, ["Difficulty"])
+            .Add(grid => grid.GroupTemplate, group => builder => builder.AddMarkupContent(0,
+                $"\n    <span aria-hidden=\"true\">#</span>\n    {group.Text}\n    <em>hikes</em>\n")));
+
+        await cut.Tb().Grid("Hikes").CollapseGroupAsync("Easy hikes");
+
+        Assert.Equal("false", cut.FindAll("[data-part=group-toggle]")[0].GetAttribute("aria-expanded"));
+    }
+
+    [Fact]
     public void GroupTemplate_ShouldDrawTheHeadings_WhenTheAppSetsItAfterTheFirstRender()
     {
         var cut = RenderHikes(parameters => parameters.Add(grid => grid.Groups, ["Difficulty"]));

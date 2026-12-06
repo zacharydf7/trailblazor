@@ -69,7 +69,7 @@ public sealed class TbChatLocator(ILocator scope, string? name)
     {
         await ComposerAsync();
         var button = Element.Locator(":scope > [data-part=suggestions] [data-part=suggestion]")
-            .GetByText(suggestion, new() { Exact = true });
+            .And(Element.GetByRole(AriaRole.Button, new() { Name = suggestion, Exact = true }));
         if (await button.CountAsync() == 0)
         {
             throw new InvalidOperationException($"This chat has no suggestion \"{suggestion}\".");

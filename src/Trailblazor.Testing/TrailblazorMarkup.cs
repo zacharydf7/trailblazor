@@ -673,7 +673,8 @@ public sealed class TrailblazorMarkup
     /// <c>AriaLabel</c> when it has no label.</summary>
     public TbToggleGroupDriver ToggleGroup(string label) => new(() =>
         _findAll(".tb-toggle-group[role=group]").Where(group => (group.GetAttribute("aria-label")
-                ?? _findAll($"[id='{group.GetAttribute("aria-labelledby")}']").SingleOrDefault()?.TextContent.Trim())
+                ?? (_findAll($"[id='{group.GetAttribute("aria-labelledby")}']").SingleOrDefault() is { } named
+                    ? Choices.NameOf(named) : null))
             == label).ToList() is [var group] ? group
             : throw new InvalidOperationException($"Expected one toggle group named \"{label}\"."));
 
@@ -878,7 +879,8 @@ public sealed class TrailblazorMarkup
     /// no title), or the only one in the markup when no name is given.</summary>
     public TbBannerDriver Banner(string? name = null) => new(() => Only(_findAll("section.tb-banner")
         .Where(banner => name is null || (banner.GetAttribute("aria-labelledby") is { } id
-            ? banner.QuerySelector($"[id='{id}']")?.TextContent.Trim() : banner.GetAttribute("aria-label")) == name)
+            ? (banner.QuerySelector($"[id='{id}']") is { } title ? Choices.NameOf(title) : null)
+            : banner.GetAttribute("aria-label")) == name)
         .ToList(), "banner", name));
 
     /// <summary>The <c>TbChat</c> with this <c>AriaLabel</c>, or the only one in the markup when no name is given.
@@ -890,20 +892,22 @@ public sealed class TrailblazorMarkup
     /// </summary>
     public TbAiPromptDriver AiPrompt(string? label = null) => new(() => Only(_findAll("section.tb-ai-prompt")
         .Where(prompt => label is null
-            || prompt.QuerySelector(":scope > [data-part=composer] > [data-part=label]")!.TextContent.Trim() == label)
+            || Choices.NameOf(prompt.QuerySelector(":scope > [data-part=composer] > [data-part=label]")!) == label)
         .ToList(), "AI prompt", label), _scripts);
 
     /// <summary>The <c>TbChart</c> with this <c>Title</c> or <c>AriaLabel</c>, or the only one in the markup when no
     /// name is given.</summary>
     public TbChartDriver Chart(string? name = null) => new(() => Only(_findAll("figure.tb-chart")
         .Where(chart => name is null || name == (chart.GetAttribute("aria-label")
-            ?? chart.QuerySelector(":scope > [data-part=title]")?.TextContent)).ToList(), "chart", name), _scripts);
+            ?? (chart.QuerySelector(":scope > [data-part=title]") is { } title ? Choices.NameOf(title) : null)))
+            .ToList(), "chart", name), _scripts);
 
     /// <summary>The <c>TbPieChart</c> with this <c>Title</c> or <c>AriaLabel</c>, or the only one in the markup when
     /// no name is given.</summary>
     public TbPieChartDriver PieChart(string? name = null) => new(() => Only(_findAll("figure.tb-pie")
         .Where(chart => name is null || name == (chart.GetAttribute("aria-label")
-            ?? chart.QuerySelector(":scope > [data-part=title]")?.TextContent)).ToList(), "pie chart", name),
+            ?? (chart.QuerySelector(":scope > [data-part=title]") is { } title ? Choices.NameOf(title) : null)))
+            .ToList(), "pie chart", name),
         _scripts);
 
     /// <summary>The <c>TbCarousel</c> with this <c>AriaLabel</c>, or the only one in the markup when no name is
@@ -967,8 +971,8 @@ public sealed class TrailblazorMarkup
     {
         var menus = _findAll("ul.tb-nav-menu").Where(menu => name is null
             || menu.Closest("nav, [role=navigation]") is { } landmark && name == (landmark.GetAttribute("aria-label")
-                ?? _findAll($"[id='{landmark.GetAttribute("aria-labelledby")}']").SingleOrDefault()?.TextContent
-                    .Trim())).ToList();
+                ?? (_findAll($"[id='{landmark.GetAttribute("aria-labelledby")}']").SingleOrDefault() is { } named
+                    ? Choices.NameOf(named) : null))).ToList();
         // An app shell's open drawer holds a second copy of its menu, the one a user sees on a narrow window.
         var drawn = menus.Where(menu => menu.Closest("dialog[data-part=dialog]") is not null).ToList();
         menus = drawn.Count == 1 ? drawn : menus;
@@ -1003,7 +1007,7 @@ public sealed class TrailblazorMarkup
     /// </summary>
     public TbSmartPasteDriver SmartPaste(string? label = null) => new(() => Only(_findAll(".tb-smart-paste")
         .Where(paste => label is null
-            || paste.QuerySelector("[data-part=button] [data-part=label]")!.TextContent.Trim() == label)
+            || Choices.NameOf(paste.QuerySelector("[data-part=button] [data-part=label]")!) == label)
         .ToList(), "smart paste button", label), _findAll);
 
     /// <summary>The only <c>TbDescriptionList</c> in the scope, leaving out one inside another's value;
@@ -1058,7 +1062,7 @@ public sealed class TrailblazorMarkup
     public TbInPlaceEditorDriver InPlaceEditor(string label) => new(() =>
     {
         var editors = _findAll(".tb-in-place-editor").Where(editor =>
-            editor.QuerySelector("[data-part=label]")?.TextContent == label).ToList();
+            editor.QuerySelector("[data-part=label]") is { } named && Choices.NameOf(named) == label).ToList();
         return editors.Count == 1 ? editors[0] : throw new InvalidOperationException(editors.Count == 0
             ? $"No in-place editor is labeled \"{label}\"."
             : $"{editors.Count} in-place editors are labeled \"{label}\".");
@@ -1316,7 +1320,7 @@ public sealed class TrailblazorMarkup
 
     private const string Labelable = "input:not([type=hidden]), select, textarea, button, meter, output, progress";
 
-    private static string LabelText(IElement label) => label.TextContent.Trim().TrimEnd('*').Trim();
+    private static string LabelText(IElement label) => Choices.ContentNameOf(label).TrimEnd('*').Trim();
 }
 
 /// <summary>A <c>TbSelect</c> or <c>TbMultiSelect</c>, found by its label.</summary>
@@ -1837,12 +1841,15 @@ internal static class Choices
             .Where(name => name != "").ToList();
     }
 
-    // A browser reads each run of spaces, tabs and line breaks as one space, so a template's line breaks and
-    // indentation aren't part of the name. A non-breaking space is no such run, and stays as it is.
     private static string OwnName(IElement element) => element.GetAttribute("aria-label")
-        ?? (element.GetAttribute("aria-hidden") == "true" ? ""
-            : string.Join(' ', string.Concat(ContentName(element)).Trim().Split([' ', '\t', '\n', '\f', '\r'],
-                StringSplitOptions.RemoveEmptyEntries)));
+        ?? (element.GetAttribute("aria-hidden") == "true" ? "" : ContentNameOf(element));
+
+    // The name an element's content gives it, even when the element itself is aria-hidden, as a label's is when it
+    // names its field through its for attribute. A browser reads each run of spaces, tabs and line breaks as one space,
+    // so a template's line breaks and indentation aren't part of the name. A non-breaking space isn't such a run, so
+    // it stays.
+    internal static string ContentNameOf(IElement element) => string.Join(' ', string.Concat(ContentName(element))
+        .Trim().Split([' ', '\t', '\n', '\f', '\r'], StringSplitOptions.RemoveEmptyEntries));
 
     // The text a name takes from what an element holds, in order, as a browser takes it: an element inside that has
     // an aria-label, such as an avatar, counts with that label, an image with its alternative text, and what is
@@ -2156,18 +2163,18 @@ public sealed class TbBreadcrumbsDriver
 
     /// <summary>The items' texts, from the top of the site down to the current page. Steps folded into the "…"
     /// button aren't included.</summary>
-    public IReadOnlyList<string> Items => [.. Labels().Select(label => label.TextContent.Trim())];
+    public IReadOnlyList<string> Items => [.. Labels().Select(Choices.NameOf)];
 
     /// <summary>The text of the item marked as the current page, or null when none is.</summary>
     public string? Current => Labels().FirstOrDefault(label => label.GetAttribute("aria-current") == "page")
-        ?.TextContent.Trim();
+        is { } current ? Choices.NameOf(current) : null;
 
     /// <summary>Clicks the item with this text, as a person does: its click handler runs, and for a link the test's
     /// <c>NavigationManager</c> goes to its address. A step folded into the "…" button is chosen from its menu. It
     /// throws for a plain-text item.</summary>
     public async Task FollowAsync(string item)
     {
-        var labels = Labels().Where(label => label.TextContent.Trim() == item).ToList();
+        var labels = Labels().Where(label => Choices.NameOf(label) == item).ToList();
         if (labels.Count == 0 && _find().QuerySelector("[data-part=breadcrumb-fold] [aria-haspopup=menu]") is { } fold)
         {
             await new TbMenuDriver(fold.GetAttribute("aria-label")!, selector => [.. _find().QuerySelectorAll(selector)],
@@ -2284,7 +2291,7 @@ public sealed class TbStepperDriver
     private IEnumerable<IElement> StepElements() => _find().Children.Where(child =>
         child.GetAttribute("data-part") == "step");
 
-    private static string TitleOf(IElement step) => step.QuerySelector("[data-part=title]")!.TextContent.Trim();
+    private static string TitleOf(IElement step) => Choices.NameOf(step.QuerySelector("[data-part=title]")!);
 }
 
 /// <summary>A <c>TbForm</c>, found by its name.</summary>
@@ -2749,7 +2756,7 @@ public sealed class TbChatDriver
     {
         Composer();
         var button = _find().QuerySelectorAll(":scope > [data-part=suggestions] [data-part=suggestion]")
-            .FirstOrDefault(button => button.TextContent.Trim() == suggestion)
+            .FirstOrDefault(button => Choices.NameOf(button) == suggestion)
             ?? throw new InvalidOperationException($"This chat has no suggestion \"{suggestion}\".");
         if (button.GetAttribute("aria-disabled") == "true")
         {
@@ -2915,7 +2922,7 @@ public sealed class TbAiPromptDriver
     public async Task ChooseSuggestionAsync(string suggestion)
     {
         var button = Composer().QuerySelectorAll("[data-part=suggestion]")
-            .FirstOrDefault(button => button.TextContent.Trim() == suggestion)
+            .FirstOrDefault(button => Choices.NameOf(button) == suggestion)
             ?? throw new InvalidOperationException($"This AI prompt has no suggestion \"{suggestion}\".");
         await button.ClickAsync(new MouseEventArgs { Detail = 1 });
     }
@@ -3132,8 +3139,7 @@ public sealed class TbChipGroupDriver
 
 internal static class ChipParts
 {
-    internal static string TextOf(IElement chip) =>
-        chip.QuerySelector("[data-part=label]")!.TextContent.Trim();
+    internal static string TextOf(IElement chip) => Choices.NameOf(chip.QuerySelector("[data-part=label]")!);
 
     // A tag input's tags and a multi-select's chosen options share the chip's class, but not its parts.
     internal static IEnumerable<IElement> Only(IEnumerable<IElement> chips) =>
@@ -3262,8 +3268,8 @@ public sealed class TbNavMenuDriver
     /// <summary>The text of the link marked as the current page, or null when none is. A link stays current on the
     /// pages under its address, so when several are current, it's the one with the longest address.</summary>
     public string? Current => _find().QuerySelectorAll("[data-part=link][aria-current=page]")
-        .MaxBy(link => link.GetAttribute("href")!.Length)?.QuerySelector(":scope > [data-part=label]")!.TextContent
-        .Trim();
+        .MaxBy(link => link.GetAttribute("href")!.Length)?.QuerySelector(":scope > [data-part=label]") is { } label
+            ? Choices.NameOf(label) : null;
 
     /// <summary>Follows the link with this text, through the groups named before it, as in
     /// <c>FollowAsync("Settings", "Profile")</c>. Each closed group opens as clicking it does, then the link's click
@@ -3402,7 +3408,7 @@ public sealed class TbNavMenuDriver
     private static IElement Only(IElement within, string selector, string text, string kind)
     {
         var found = within.QuerySelectorAll(selector)
-            .Where(part => part.QuerySelector("[data-part=label]")!.TextContent.Trim() == text).ToList();
+            .Where(part => Choices.NameOf(part.QuerySelector("[data-part=label]")!) == text).ToList();
         var own = found.Where(part => part.Closest("ul") == within).ToList();
         found = own.Count > 0 ? own : found;
         return found.Count == 1 ? found[0] : throw new InvalidOperationException(found.Count == 0
@@ -3935,7 +3941,7 @@ public sealed class TbRibbonDriver
 
     /// <summary>The names of the selected tab's groups, in order.</summary>
     public IReadOnlyList<string> Groups => Own(Commands?.QuerySelectorAll("[data-part=group-label]"))
-        .Select(label => label.TextContent.Trim()).ToList();
+        .Select(Choices.NameOf).ToList();
 
     /// <summary>Whether the ribbon is collapsed to its tabs.</summary>
     public bool IsCollapsed => _find().HasAttribute("data-collapsed");
@@ -4462,7 +4468,8 @@ public sealed class TbListDriver
 
     private IEnumerable<IElement> ItemElements() => _find().Children.Where(child => child.LocalName == "li");
 
-    private static string NameOf(IElement item) => item.QuerySelector("[data-part=text]")?.TextContent.Trim() ?? "";
+    private static string NameOf(IElement item) =>
+        item.QuerySelector("[data-part=text]") is { } text ? Choices.NameOf(text) : "";
 }
 
 /// <summary>A <c>TbNumberField</c>, found by its label.</summary>
@@ -4989,7 +4996,7 @@ public sealed class TbDockDriver
         && child.GetAttribute("aria-label") == separator)
             ?? throw new InvalidOperationException($"No separator is named \"{separator}\".");
 
-    private static string Title(IElement tab) => tab.QuerySelector("[data-part=title]")!.TextContent;
+    private static string Title(IElement tab) => Choices.NameOf(tab.QuerySelector("[data-part=title]")!);
 }
 
 /// <summary>The <c>TbSplitter</c> separator that resizes one pane, found by its name, such as "Resize Trails".
@@ -5181,7 +5188,8 @@ public sealed class TbCascaderDriver : TbFieldDriver
         for (var level = 0; level < path.Length; level++)
         {
             var choice = Popup().QuerySelectorAll($"[data-part=column][data-level='{level}'] [data-part=option]")
-                .FirstOrDefault(option => option.QuerySelector(".tb-cascader__text")?.TextContent == path[level])
+                .FirstOrDefault(option => option.QuerySelector(".tb-cascader__text") is { } text
+                    && Choices.NameOf(text) == path[level])
                 ?? throw new InvalidOperationException($"Level {level + 1} has no choice \"{path[level]}\".");
             if (choice.GetAttribute("aria-disabled") == "true")
             {
@@ -5847,7 +5855,7 @@ public sealed class TbTagInputDriver : TbFieldDriver
     public async Task ChooseAsync(string suggestion) =>
         await Choices.Named(Options().ToList(), suggestion).ClickAsync(new MouseEventArgs { Detail = 1 });
 
-    private static string TextOf(IElement tag) => tag.QuerySelector(".tb-chip__label")!.TextContent.Trim();
+    private static string TextOf(IElement tag) => Choices.NameOf(tag.QuerySelector(".tb-chip__label")!);
 
     private IEnumerable<IElement> TagElements() =>
         _find().Closest("[data-part=control]")?.QuerySelectorAll("[data-part=tag]") ?? Enumerable.Empty<IElement>();
@@ -7097,7 +7105,7 @@ public sealed class TbGridDriver
             var level = int.Parse(row.GetAttribute("data-level")!, CultureInfo.InvariantCulture);
             above.RemoveRange(Math.Min(level - 1, above.Count), above.Count - Math.Min(level - 1, above.Count));
             var toggle = row.QuerySelector("[data-part=group-toggle]")!;
-            above.Add(toggle.QuerySelector(":scope > span:not([aria-hidden])")?.TextContent.Trim() ?? "");
+            above.Add(toggle.QuerySelector(":scope > span:not([aria-hidden])") is { } name ? Choices.NameOf(name) : "");
             if (above.Count >= path.Length && above.Skip(above.Count - path.Length).SequenceEqual(path))
             {
                 toggles.Add(toggle);
@@ -7682,9 +7690,9 @@ public sealed class TbCommandPaletteDriver
     }
 
     // A component inside a template can have a label part of its own, so only the palette's own label counts.
-    private static string NameOf(IElement option) => (option.Children
+    private static string NameOf(IElement option) => Choices.NameOf(option.Children
         .FirstOrDefault(child => child.ClassList.Contains("tb-command-palette__text"))?.Children
-        .FirstOrDefault(child => child.GetAttribute("data-part") == "label") ?? option).TextContent.Trim();
+        .FirstOrDefault(child => child.GetAttribute("data-part") == "label") ?? option);
 
     private IElement? SearchBox()
     {
@@ -7868,7 +7876,7 @@ public sealed class TbKanbanDriver
 
     /// <summary>The lanes' titles, top to bottom, or none on a board without lanes.</summary>
     public IReadOnlyList<string> Lanes => [.. _find().QuerySelectorAll(":scope > [data-part=lanes] > [data-part=lane]")
-        .Select(lane => lane.TextContent.Trim())];
+        .Select(Choices.NameOf)];
 
     /// <summary>The names of the cards in the lane titled <paramref name="lane"/> of the column titled
     /// <paramref name="column"/>, top first, or none while the column is collapsed.</summary>
@@ -7912,7 +7920,7 @@ public sealed class TbKanbanDriver
     private List<IElement> ColumnElements() => [.. _find().QuerySelectorAll(":scope > [data-part=column]")];
 
     private static string TitleOf(IElement column) =>
-        column.QuerySelector(":scope > [data-part=header] > [data-part=title]")!.TextContent.Trim();
+        Choices.NameOf(column.QuerySelector(":scope > [data-part=header] > [data-part=title]")!);
 
     private IElement ColumnElement(string title) => ColumnElements().FirstOrDefault(column => TitleOf(column) == title)
         ?? throw new InvalidOperationException($"This board has no column \"{title}\".");
@@ -8006,8 +8014,8 @@ public sealed class TbSortableDriver
         [.. _find().Children.Where(child => child.GetAttribute("data-part") == "item")];
 
     // An item's name: the list's ItemLabel, or its text when the list has none. The Kanban driver names cards so too.
-    internal static string NameOf(IElement item) => item.GetAttribute("data-text")
-        ?? item.Children.First(child => child.ClassList.Contains("tb-sortable__content")).TextContent.Trim();
+    internal static string NameOf(IElement item) => item.GetAttribute("data-text") ?? Notices.Collapsed(
+        item.Children.First(child => child.ClassList.Contains("tb-sortable__content")).TextContent);
 
     private IElement Item(string name)
     {
@@ -8070,8 +8078,8 @@ public sealed class TbDropZoneDriver
     private static IElement Handle(IElement item) =>
         item.Children.First(child => child.GetAttribute("data-part") == "handle");
 
-    private static string NameOf(IElement item) => item.GetAttribute("data-text")
-        ?? item.Children.First(child => child.ClassList.Contains("tb-drop-zone__content")).TextContent.Trim();
+    private static string NameOf(IElement item) => item.GetAttribute("data-text") ?? Notices.Collapsed(
+        item.Children.First(child => child.ClassList.Contains("tb-drop-zone__content")).TextContent);
 }
 
 // Where a drag onto a row of a tree view or a tree grid drops, as their scripts work it out: the row's top edge,
@@ -8332,10 +8340,11 @@ public sealed class TbTabsDriver
 
     /// <summary>The tabs' texts, in order.</summary>
     public IReadOnlyList<string> Tabs =>
-        _find().QuerySelectorAll("[role=tab]").Select(tab => tab.TextContent.Trim()).ToList();
+        _find().QuerySelectorAll("[role=tab]").Select(Choices.NameOf).ToList();
 
     /// <summary>The selected tab's text.</summary>
-    public string? Selected => _find().QuerySelector("[role=tab][aria-selected=true]")?.TextContent.Trim();
+    public string? Selected =>
+        _find().QuerySelector("[role=tab][aria-selected=true]") is { } tab ? Choices.NameOf(tab) : null;
 
     /// <summary>The error the tab with this text shows: its <c>Error</c>, "Has errors" for an <c>Invalid</c> tab
     /// without one, or null when it shows none.</summary>
@@ -8432,7 +8441,7 @@ public sealed class TbTabsDriver
     }
 
     private IElement Find(string tab) =>
-        _find().QuerySelectorAll("[role=tab]").SingleOrDefault(element => element.TextContent.Trim() == tab)
+        _find().QuerySelectorAll("[role=tab]").SingleOrDefault(element => Choices.NameOf(element) == tab)
             ?? throw new InvalidOperationException($"No tab reads \"{tab}\".");
 }
 
@@ -8955,7 +8964,7 @@ public sealed class TbValidationSummaryDriver
     public async Task FollowAsync(string message)
     {
         var link = _find().SelectMany(summary => summary.QuerySelectorAll("[data-part=link]"))
-            .FirstOrDefault(link => link.TextContent.Trim() == message)
+            .FirstOrDefault(link => Choices.NameOf(link) == message)
             ?? throw new InvalidOperationException($"The validation summary has no link \"{message}\"; it lists "
                 + string.Join(", ", Messages.Select(shown => $"\"{shown}\"")) + ".");
         await link.ClickAsync(new MouseEventArgs());

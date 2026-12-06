@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Trailblazor.Testing.Playwright;
@@ -12,7 +11,8 @@ public sealed class TbDescriptionListLocator(ILocator scope)
 
     /// <summary>The terms, in order.</summary>
     public async Task<IReadOnlyList<string>> TermsAsync() =>
-        [.. (await Items.Locator(":scope > [data-part=term]").AllTextContentsAsync()).Select(term => term.Trim())];
+        [.. (await Items.Locator(":scope > [data-part=term]").AllTextContentsAsync())
+            .Select(term => string.Join(' ', term.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)))];
 
     // The list's own pairs, not those of another list inside a value.
     private ILocator Items => Element.Locator(":scope > [data-part=list] > [data-part=item]");
@@ -22,7 +22,7 @@ public sealed class TbDescriptionListLocator(ILocator scope)
     public async Task<string> ValueOfAsync(string term)
     {
         var ownTerm = Items.Locator(":scope > [data-part=term]")
-            .Filter(new() { HasTextRegex = new($@"^\s*{Regex.Escape(term)}\s*$") }).First;
+            .Filter(new() { HasTextRegex = Lookup.Whole(term) }).First;
         // A blank value's dash and the words screen readers hear for it, and a tooltip's bubble, aren't shown text.
         return await ownTerm.Locator("xpath=following-sibling::*[@data-part='value'][1]").EvaluateAsync<string>("""
             value => {

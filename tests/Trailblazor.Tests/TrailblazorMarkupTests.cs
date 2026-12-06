@@ -3224,6 +3224,216 @@ public class TrailblazorMarkupTests : BunitContext
     }
 
     [Fact]
+    public async Task Breadcrumbs_ShouldReadAndFollowItemsByTheirNamesAsOneLine_WhenTheirTextIsMarkupOnSeveralLines()
+    {
+        var cut = Render<TbBreadcrumbs>(parameters => parameters
+            .AddChildContent<TbBreadcrumb>(item => item.Add(crumb => crumb.Href, "projects")
+                .AddChildContent("\n    All\n    <em>projects</em>\n"))
+            .AddChildContent<TbBreadcrumb>(item => item.Add(crumb => crumb.Current, true)
+                .AddChildContent("<span aria-hidden=\"true\">*</span>\n    Trails\n")));
+        var trail = cut.Tb().Breadcrumbs();
+
+        await trail.FollowAsync("All projects");
+
+        Assert.Equal(["All projects", "Trails"], trail.Items);
+        Assert.Equal("Trails", trail.Current);
+        Assert.EndsWith("/projects", Services.GetRequiredService<NavigationManager>().Uri);
+    }
+
+    [Fact]
+    public async Task Stepper_ShouldReadAndFindStepsByTheirTitlesAsOneLine_WhenATitleRunsOverSeveralLines()
+    {
+        var cut = Render<TbStepper>(parameters => parameters.Add(stepper => stepper.AriaLabel, "Trip booking")
+            .Add(stepper => stepper.Linear, false).AddChildContent<TbStep>(step => step.Add(each => each.Title, "Gear"))
+            .AddChildContent<TbStep>(step => step.Add(each => each.Title, "\n  Trip\n  details\n")));
+        var stepper = cut.Tb().Stepper("Trip booking");
+
+        await stepper.GoToAsync("Trip details");
+
+        Assert.Equal(["Gear", "Trip details"], stepper.Steps);
+        Assert.Equal("Trip details", stepper.Current);
+    }
+
+    [Fact]
+    public async Task Tabs_ShouldReadAndSelectATabByItsNameAsOneLine_WhenItsTextIsMarkupOnSeveralLines()
+    {
+        var cut = Render<TbTabs>(parameters => parameters
+            .AddChildContent<TbTab>(tab => tab.Add(each => each.Text, "Overview").AddChildContent("Overview panel"))
+            .AddChildContent<TbTab>(tab => tab.Add(each => each.TextContent, "\n    Trail\n    <em>maps</em>\n")
+                .AddChildContent("Map panel")));
+        var tabs = cut.Tb().Tabs();
+
+        await tabs.SelectAsync("Trail maps");
+
+        Assert.Equal(["Overview", "Trail maps"], tabs.Tabs);
+        Assert.Equal("Trail maps", tabs.Selected);
+    }
+
+    [Fact]
+    public void ChipGroup_ShouldReadAndFindAChipByItsNameAsOneLine_WhenItsContentIsMarkupOnSeveralLines()
+    {
+        var cut = Render<TbChipGroup>(parameters => parameters.Add(group => group.AriaLabel, "Filters")
+            .AddChildContent<TbChip>(chip => chip.AddChildContent("\n    North\n    <em>ridge</em>\n")));
+        var filters = cut.Tb().ChipGroup("Filters");
+
+        Assert.Equal(["North ridge"], filters.Chips);
+        Assert.False(filters.Chip("North ridge").IsSelected);
+    }
+
+    [Fact]
+    public async Task Sortable_ShouldFindAnItemByItsTextAsOneLine_WhenItsTemplateRunsOverSeveralLines()
+    {
+        List<string> steps = ["Tent", "Stove"];
+        var cut = Render<TbSortable<string>>(parameters => parameters.Add(sortable => sortable.Label, "Packing steps")
+            .Add(sortable => sortable.Items, steps)
+            .Add(sortable => sortable.OnMove, (SortableMove<string> move) => move.ApplyTo(steps))
+            .Add(sortable => sortable.ItemTemplate, step => builder =>
+                builder.AddMarkupContent(0, $"\n    Pack the\n    <em>{step}</em>\n")));
+
+        await cut.Tb().Sortable("Packing steps").DragAfterAsync("Pack the Tent", "Pack the Stove");
+
+        Assert.Equal(["Stove", "Tent"], steps);
+    }
+
+    [Fact]
+    public async Task TextField_ShouldBeFoundByItsLabelAsOneLine_WhenTheLabelHoldsLineBreaksAndItIsRequired()
+    {
+        var cut = Render<TbTextField<string>>(parameters => parameters.Add(field => field.Label, "\n  Trail\n  name\n")
+            .Add(field => field.Required, true)
+            .Add(field => field.ValueChanged, EventCallback.Factory.Create<string>(this, value => _trail = value)));
+
+        await cut.Tb().TextField("Trail name").EnterAsync("Pine Hollow");
+
+        Assert.Equal("Pine Hollow", _trail);
+    }
+
+    [Fact]
+    public async Task ToggleGroup_ShouldBeFoundByItsLabelAsOneLine_WhenTheLabelHoldsLineBreaks()
+    {
+        var cut = Render<TbMultiToggleGroup<string>>(parameters => parameters.Add(group => group.Label, "\n  Map layers")
+            .AddChildContent<TbToggleItem<string>>(item => item.Add(layer => layer.Value, "Trails")
+                .Add(layer => layer.Text, "Trails")));
+
+        await cut.Tb().ToggleGroup("Map layers").ChooseAsync("Trails");
+
+        Assert.Equal(["Trails"], cut.Tb().ToggleGroup("Map layers").Pressed);
+    }
+
+    [Fact]
+    public void BannerAndChart_ShouldBeFoundByTheirTitlesAsOneLine_WhenTheTitlesHoldLineBreaks()
+    {
+        var banner = Render<TbBanner>(parameters => parameters.Add(each => each.Title, "\n  Maintenance\n  tonight\n")
+            .AddChildContent("Trail maps are offline."));
+        var chart = Render<TbChart<string>>(parameters => parameters.Add(each => each.Items, ["Mar"])
+            .Add(each => each.X, month => month).Add(each => each.Title, "\n    Hikers\n    by month\n")
+            .Add(each => each.ChildContent, (RenderFragment)(builder =>
+            {
+                builder.OpenComponent<TbBarSeries<string>>(0);
+                builder.AddComponentParameter(1, nameof(TbBarSeries<string>.Name), "Hikers");
+                builder.AddComponentParameter(2, nameof(TbBarSeries<string>.Value), (Func<string, object?>)(_ => 3));
+                builder.CloseComponent();
+            })));
+
+        Assert.Equal("Trail maps are offline.", banner.Tb().Banner("Maintenance tonight").Text);
+        Assert.Equal(["Hikers"], chart.Tb().Chart("Hikers by month").Series);
+    }
+
+    [Fact]
+    public async Task NavMenu_ShouldFindTheMenuAndFollowAndReadALinkAsOneLine_WhenTheirTextIsMarkupOnSeveralLines()
+    {
+        var cut = Render(builder =>
+        {
+            builder.OpenElement(0, "nav");
+            builder.AddAttribute(1, "aria-labelledby", "menu-title");
+            builder.AddMarkupContent(2, "<h2 id=\"menu-title\">\n    Trail\n    <em>guide</em>\n</h2>");
+            builder.OpenComponent<TbNavMenu>(3);
+            builder.AddComponentParameter(4, nameof(TbNavMenu.ChildContent), (RenderFragment)(links =>
+            {
+                links.OpenComponent<TbNavLink>(0);
+                links.AddComponentParameter(1, nameof(TbNavLink.Href), "maps");
+                links.AddComponentParameter(2, nameof(TbNavLink.ChildContent), (RenderFragment)(text =>
+                    text.AddMarkupContent(0, "<span aria-hidden=\"true\">&gt;</span>\n  Trail\n  <em>maps</em>\n")));
+                links.CloseComponent();
+            }));
+            builder.CloseComponent();
+            builder.CloseElement();
+        });
+
+        await cut.Tb().NavMenu("Trail guide").FollowAsync("Trail maps");
+
+        Assert.Equal("Trail maps", cut.Tb().NavMenu("Trail guide").Current);
+    }
+
+    [Fact]
+    public async Task List_ShouldReadAndClickAnItemByItsTextAsOneLine_WhenItsTextIsMarkupOnSeveralLines()
+    {
+        string? shown = null;
+        var cut = Render(builder =>
+        {
+            builder.OpenComponent<TbList>(0);
+            builder.AddAttribute(1, "aria-label", "Campsites");
+            builder.AddComponentParameter(2, nameof(TbList.ChildContent), (RenderFragment)(items =>
+            {
+                items.OpenComponent<TbListItem>(0);
+                items.AddComponentParameter(1, nameof(TbListItem.OnClick),
+                    EventCallback.Factory.Create<MouseEventArgs>(this, () => shown = "Pine Hollow"));
+                items.AddComponentParameter(2, nameof(TbListItem.ChildContent), (RenderFragment)(text =>
+                    text.AddMarkupContent(0, "<span aria-hidden=\"true\">*</span>\n    Pine\n    <em>Hollow</em>\n")));
+                items.CloseComponent();
+            }));
+            builder.CloseComponent();
+        });
+
+        await cut.Tb().List("Campsites").ClickAsync("Pine Hollow");
+
+        Assert.Equal(["Pine Hollow"], cut.Tb().List("Campsites").Items);
+        Assert.Equal("Pine Hollow", shown);
+    }
+
+    [Fact]
+    public async Task CommandPalette_ShouldReadAndRunACommandByItsNameAsOneLine_WhenItsTemplateRunsOverSeveralLines()
+    {
+        string? chosen = null;
+        var cut = Render<TbCommandPalette<string>>(parameters => parameters.Add(palette => palette.Items, ["Pine"])
+            .Add(palette => palette.Label, "Commands").Add(palette => palette.Open, true)
+            .Add(palette => palette.OnChoose, (string pick) => chosen = pick)
+            .Add(palette => palette.ItemTemplate, pick => builder => builder.AddMarkupContent(0,
+                $"<span aria-hidden=\"true\">*</span>\n    Open\n    <em>{pick}</em>\n")));
+
+        Assert.Equal(["Open Pine"], cut.Tb().CommandPalette("Commands").Results);
+        await cut.Tb().CommandPalette("Commands").ChooseAsync("Open Pine");
+
+        Assert.Equal("Pine", chosen);
+    }
+
+    [Fact]
+    public async Task TagInput_ShouldReadAndRemoveATagByItsTextAsOneLine_WhenTheTagHoldsLineBreaks()
+    {
+        IReadOnlyList<string>? tags = null;
+        var cut = Render<TbTagInput>(parameters => parameters.Add(field => field.Label, "Features")
+            .Add(field => field.Value, ["North\n    ridge", "Shade"])
+            .Add(field => field.ValueChanged, (IReadOnlyList<string> value) => tags = value));
+        var features = cut.Tb().TagInput("Features");
+        var before = features.Tags;
+
+        await features.RemoveAsync("North ridge");
+
+        Assert.Equal(["North ridge", "Shade"], before);
+        Assert.Equal(["Shade"], tags);
+    }
+
+    [Fact]
+    public void DropZone_ShouldReadItsItemsTextAsOneLine_WhenTheItemsTemplateRunsOverSeveralLines()
+    {
+        var cut = Render<TbDropZone<string>>(parameters => parameters.Add(zone => zone.Label, "Cover")
+            .Add(zone => zone.MoveGroup, "photos").Add(zone => zone.MoveListId, "cover")
+            .Add(zone => zone.Item, "Pine").Add(zone => zone.ItemTemplate, photo => builder =>
+                builder.AddMarkupContent(0, $"\n    {photo}\n    <em>photo</em>\n")));
+
+        Assert.Equal("Pine photo", cut.Tb().DropZone("Cover").Item);
+    }
+
+    [Fact]
     public async Task Breadcrumbs_ShouldReadTheTrailAndFollowALink_WhenTheHelperIsUsed()
     {
         var cut = Render<TbBreadcrumbs>(parameters => parameters

@@ -99,7 +99,7 @@ public sealed class TbAiPromptLocator(ILocator scope, string? label)
     {
         var input = await ComposerAsync();
         var button = Element.Locator(":scope > [data-part=composer] [data-part=suggestion]")
-            .GetByText(suggestion, new() { Exact = true });
+            .And(Element.GetByRole(AriaRole.Button, new() { Name = suggestion, Exact = true }));
         if (await button.CountAsync() == 0)
         {
             throw new InvalidOperationException($"This AI prompt has no suggestion \"{suggestion}\".");

@@ -33,8 +33,7 @@ public sealed class TbDialogLocator(ILocator scope, string? title)
         Dialogs(includeHidden: true).And(scope.Locator(":is([open], [data-leaving])"))).ToHaveCountAsync(0);
 
     /// <summary>The dialog's title, which names it, read once the dialog is open.</summary>
-    public async Task<string> TitleAsync() => await (await WaitForAsync()).EvaluateAsync<string>(
-        "dialog => document.getElementById(dialog.getAttribute('aria-labelledby')).textContent.trim()");
+    public async Task<string> TitleAsync() => await (await WaitForAsync()).EvaluateAsync<string>(Lookup.Name);
 
     /// <summary>Whether the dialog is open, without waiting.</summary>
     public async Task<bool> IsOpenAsync() => await Dialog.CountAsync() > 0;

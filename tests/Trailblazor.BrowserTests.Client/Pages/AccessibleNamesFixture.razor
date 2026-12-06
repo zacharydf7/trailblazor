@@ -1,0 +1,159 @@
+@page "/accessible-names"
+@page "/accessible-names/{*Rest}"
+
+@* Names written over several lines, some beside an icon or a mark hidden from screen readers, which the testing
+   helpers must read as a browser names them. *@
+<TbTabs AriaLabel="Sheets">
+    <TbTab Text="Overview">Overview panel</TbTab>
+    <TbTab Icon="BuiltInIcons.Check">
+        <TextContent>
+            <span aria-hidden="true">&raquo;</span>
+            Trail
+            <em>maps</em>
+        </TextContent>
+        <ChildContent>Map panel</ChildContent>
+    </TbTab>
+</TbTabs>
+<TbStepper AriaLabel="Trip booking" Linear="false">
+    <TbStep Title="Gear">Gear step</TbStep>
+    <TbStep Title="@("\n        Trip\n        details\n    ")">Details step</TbStep>
+</TbStepper>
+<TbBreadcrumbs AriaLabel="Path">
+    <TbBreadcrumb OnClick="@(() => _last = "All projects")">
+        <span aria-hidden="true">&raquo;</span>
+        All
+        <em>projects</em>
+    </TbBreadcrumb>
+    <TbBreadcrumb Current>
+        Trail
+        <em>maps</em>
+    </TbBreadcrumb>
+</TbBreadcrumbs>
+<TbChipGroup AriaLabel="Filters">
+    <TbChip Icon="BuiltInIcons.Check" @bind-Selected="_ridge">
+        <span aria-hidden="true">&raquo;</span>
+        North
+        <em>ridge</em>
+    </TbChip>
+</TbChipGroup>
+<nav aria-labelledby="names-menu">
+    <h2 id="names-menu">
+        Trail
+        <em>guide</em>
+    </h2>
+    <TbNavMenu>
+        <TbNavLink Href="accessible-names/maps">
+            <span aria-hidden="true">&raquo;</span>
+            Trail
+            <em>maps</em>
+        </TbNavLink>
+    </TbNavMenu>
+</nav>
+<TbList aria-label="Campsites">
+    <TbListItem OnClick="@(() => _last = "Pine Hollow")">
+        <span aria-hidden="true">&raquo;</span>
+        Pine
+        <em>Hollow</em>
+    </TbListItem>
+</TbList>
+<TbRibbon AriaLabel="Planner">
+    <TbRibbonTab Title="Home">
+        <TbRibbonGroup Label="@("\n        Write\n        notes\n    ")">
+            <TbRibbonButton Label="Add" />
+        </TbRibbonGroup>
+    </TbRibbonTab>
+</TbRibbon>
+<div style="inline-size: 32rem; block-size: 10rem">
+    <TbDockManager AriaLabel="Desk">
+        <TbDockPanel Id="trails" Title="Trails">Trails panel</TbDockPanel>
+        <TbDockPanel Id="notes" Title="@("\n        Trail\n        notes\n    ")">Notes panel</TbDockPanel>
+    </TbDockManager>
+</div>
+<TbKanban TItem="string" AriaLabel="Crew board" Columns="Columns" Lanes="Lanes" Collapsible>
+    <CardTemplate>@context</CardTemplate>
+</TbKanban>
+<TbSortable TItem="string" Items="_steps" Label="Packing steps" OnMove="move => move.ApplyTo(_steps)">
+    <ItemTemplate>
+        Pack the
+        <em>@context</em>
+    </ItemTemplate>
+</TbSortable>
+<TbDropZone TItem="string" Item="@("Pine")" Label="Cover" MoveGroup="desk" MoveListId="cover">
+    <ItemTemplate>
+        @context
+        <em>photo</em>
+    </ItemTemplate>
+</TbDropZone>
+<TbTagInput Label="Features" @bind-Value="_tags" />
+<button type="button" @onclick="() => _paletteOpen = true">Open commands</button>
+<TbCommandPalette TItem="string" Items="Picks" @bind-Open="_paletteOpen" Shortcut="@null" Label="Commands"
+                  OnChoose="pick => _last = pick">
+    <ItemTemplate>
+        <span aria-hidden="true">&raquo;</span>
+        Open
+        <em>@context</em>
+    </ItemTemplate>
+</TbCommandPalette>
+<TbCascader TValue="string" @bind-Value="_place" Label="Place" Items="Places" />
+<TbForm Model="_form">
+    <TbValidationSummary />
+    <TbTextField TValue="string" Label="Trail" Error="@("Pick a\n        trail.")" />
+    <TbButton Type="ButtonType.Submit">Check</TbButton>
+</TbForm>
+<TbChat AriaLabel="Trip planning" Messages="NoMessages" CurrentAuthorId="you" Suggestions="ChatSuggestions"
+        OnSuggestion="suggestion => _last = suggestion" OnSend="send => { }" />
+<TbDataGrid TItem="Hike" Items="Hikes" AriaLabel="Hikes" Groups="Grouped">
+    <GroupTemplate Context="group">
+        <span aria-hidden="true">&raquo;</span>
+        @group.Text
+        <em>hikes</em>
+    </GroupTemplate>
+    <ChildContent>
+        <TbColumn TItem="Hike" TValue="string" Field="hike => hike.Name" Title="Name" />
+        <TbColumn TItem="Hike" TValue="string" Field="hike => hike.Level" Title="Level" Id="level" Groupable />
+    </ChildContent>
+</TbDataGrid>
+<TbStatistic Label="@("\n        Total\n        distance\n    ")" Value="42" />
+<TbEmptyState Title="@("\n        No\n        trails\n    ")" />
+<TbDescriptionList>
+    <TbDescriptionItem Term="@("\n        Start\n        point\n    ")" Value="Cedar Flats" />
+</TbDescriptionList>
+<TbButton OnClick="() => _tripOpen = true">Open trip</TbButton>
+<TbDialog @bind-Open="_tripOpen" Title="@("\n        Trip\n        details\n    ")">Trip panel</TbDialog>
+<output data-testid="last">@_last</output>
+<output data-testid="state">@string.Join(", ", _steps); @_place; @_ridge</output>
+
+@code {
+    private static readonly KanbanColumn<string>[] Columns =
+        [new("todo", "\n        To\n        do\n    ", []), new("done", "Done", [])];
+
+    private static readonly KanbanLane<string>[] Lanes =
+        [new("north", "\n        North\n        crew\n    ", new Dictionary<string, IReadOnlyList<string>>())];
+
+    private static readonly string[] Picks = ["Pine"];
+
+    private static readonly CascaderItem<string>[] Places =
+        [new("New\n        Zealand", "nz") { Children = [new("Otago", "ot")] }];
+
+    private static readonly ChatMessage[] NoMessages = [];
+
+    private static readonly string[] ChatSuggestions = ["Not\n        yet"];
+
+    private static readonly Hike[] Hikes = [new("Pine Hollow", "Easy"), new("Eagle Ridge", "Hard")];
+
+    private static readonly string[] Grouped = ["level"];
+
+    private readonly List<string> _steps = ["Tent", "Stove"];
+    private readonly object _form = new();
+    private IReadOnlyList<string> _tags = ["North\n        ridge", "Shade"];
+    private bool _ridge;
+    private bool _paletteOpen;
+    private bool _tripOpen;
+    private string? _place;
+    private string _last = "";
+
+    [Parameter]
+    public string? Rest { get; set; }
+
+    private sealed record Hike(string Name, string Level);
+}

@@ -3055,14 +3055,14 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     public Task CollapseGroupAsync(params string[] path) => SetGroupOpenAsync(path, false);
 
     // A heading is found by its name and those of the headings above it, level by level.
-    private const string GroupsNamed = """
+    private const string GroupsNamed = $$"""
         (rows, path) => {
             const above = [];
             const found = [];
             rows.forEach((row, at) => {
                 above.length = Math.min(above.length, Number(row.dataset.level) - 1);
                 const name = row.querySelector('[data-part=group-toggle] > span:not([aria-hidden])');
-                above.push(name?.textContent.trim() ?? '');
+                above.push(name ? ({{Lookup.Name}})(name) : '');
                 const tail = above.slice(-path.length);
                 if (tail.length === path.length && tail.every((part, index) => part === path[index])) {
                     found.push(at);

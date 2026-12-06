@@ -82,6 +82,15 @@ public class TbInPlaceEditorTests : BunitContext
     }
 
     [Fact]
+    public void InPlaceEditor_ShouldBeFoundByItsLabelAsOneLine_WhenTheLabelHoldsLineBreaks()
+    {
+        var cut = Render<TbInPlaceEditor<string>>(parameters => parameters.Add(editor => editor.Value, "Pine Hollow")
+            .Add(editor => editor.Label, "\n    Trail\n    name\n").Add(editor => editor.Editor, Input));
+
+        Assert.Equal("Pine Hollow", cut.Tb().InPlaceEditor("Trail name").Text);
+    }
+
+    [Fact]
     public async Task EditAsync_ShouldShowTheEditorWithTheDraft_WhenPressed()
     {
         var cut = RenderEditor();

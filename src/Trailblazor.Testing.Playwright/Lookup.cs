@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Trailblazor.Testing.Playwright;
@@ -32,6 +33,16 @@ internal static class Lookup
 
     private const string Names = $"elements => {{ {Read} return elements.map(name); }}";
 
+    // The name of one element, for a script that reads it along with something else.
+    public const string Name = $"element => {{ {Read} return name(element); }}";
+
+    // The names of each element's part, or of the element itself when no part is given; null where it has no part.
+    private const string PartNames = $$"""
+        (elements, part) => { {{Read}}
+            return elements.map(element => part ? element.querySelector(part) : element)
+                .map(named => named ? name(named) : null); }
+        """;
+
     private const string Labels = $"controls => {{ {Read} return controls.map(label); }}";
 
     // The label of a field, from its control, as TbFieldLocator.LabelAsync reads it.
@@ -46,6 +57,27 @@ internal static class Lookup
     public static Task LabeledAsync(ILocator found, ILocator kind, string noun, string nouns, string label) =>
         WaitAsync(found, $"No {noun} labeled \"{label}\"", () => kind.EvaluateAllAsync<string[]>(Labels), nouns,
             "labeled");
+
+    // The names of these elements, in order, as bUnit's helpers read them.
+    public static async Task<IReadOnlyList<string>> NamesAsync(ILocator elements) =>
+        await elements.EvaluateAllAsync<string[]>(Names);
+
+    // The elements whose part (or the element itself, when no part is given) has this name, compared as bUnit's
+    // helpers compare names. A locator can't filter by a name worked out in the page, so each match is picked by its
+    // index.
+    public static async Task<IReadOnlyList<ILocator>> NamedAsync(ILocator elements, string name, string? part = null)
+    {
+        var names = await elements.EvaluateAllAsync<string?[]>(PartNames, part);
+        return [.. Enumerable.Range(0, names.Length).Where(at => names[at] == name).Select(elements.Nth)];
+    }
+
+    // A pattern for these words with any whitespace between and around them, since a text locator sees the markup's
+    // line breaks and indents. Unlike a name, it counts text hidden from screen readers.
+    public static Regex Whole(string text)
+    {
+        var words = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(Regex.Escape);
+        return new($@"^\s*{string.Join(@"\s+", words)}\s*$");
+    }
 
     private static async Task WaitAsync(ILocator found, string missing, Func<Task<string[]>> present, string kind,
         string verb)

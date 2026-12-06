@@ -77,6 +77,26 @@ public class TbValidationSummaryTests : BunitContext
     }
 
     [Fact]
+    public async Task FollowAsync_ShouldFindALinkByItsMessageAsOneLine_WhenTheMessageHoldsLineBreaks()
+    {
+        var cut = Render<TbForm>(parameters => parameters.Add(form => form.Model, new Booking())
+            .Add(form => form.ChildContent, (RenderFragment)(builder =>
+            {
+                builder.OpenComponent<TbValidationSummary>(0);
+                builder.CloseComponent();
+                builder.OpenComponent<TbTextField<string>>(1);
+                builder.AddComponentParameter(2, nameof(TbTextField<string>.Label), "Trail");
+                builder.AddComponentParameter(3, nameof(TbTextField<string>.Error), "Pick a\n    trail.");
+                builder.CloseComponent();
+            })));
+        await cut.Find("form").SubmitAsync();
+
+        await cut.Tb().ValidationSummary().FollowAsync("Pick a trail.");
+
+        JSInterop.VerifyFocusAsyncInvoke();
+    }
+
+    [Fact]
     public async Task Link_ShouldPointAtTheGroup_WhenTheFieldIsARadioGroup()
     {
         var cut = Render<TbForm>(parameters => parameters.Add(form => form.ChildContent, (RenderFragment)(builder =>

@@ -17,7 +17,8 @@ public sealed class TbValidationSummaryLocator(ILocator scope)
     /// has reached the field.</summary>
     public async Task FollowAsync(string message)
     {
-        var link = Element.Locator("[data-part=link]").GetByText(message, new() { Exact = true }).First;
+        var link = Element.Locator("[data-part=link]")
+            .And(Element.GetByRole(AriaRole.Link, new() { Name = message, Exact = true })).First;
         var target = (await link.GetAttributeAsync("href"))![1..];
         await link.ClickAsync();
         // Focus lands on the field's control, which for a group sits inside the element the link points at.

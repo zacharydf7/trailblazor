@@ -219,6 +219,18 @@ public class TbCascaderTests : BunitContext
     }
 
     [Fact]
+    public async Task Helper_ShouldChooseAChoiceByItsTextAsOneLine_WhenTheTextHoldsLineBreaks()
+    {
+        CascaderItem<string>[] places = [new("New\n    Zealand", "nz") { Children = [new("Otago", "ot")] }];
+        var cut = Render<TbCascader<string>>(parameters => parameters.Add(field => field.Label, "Place")
+            .Add(field => field.Items, places).Add(field => field.ValueChanged, (string value) => _value = value));
+
+        await cut.Tb().Cascader("Place").ChooseAsync("New Zealand", "Otago");
+
+        Assert.Equal("ot", _value);
+    }
+
+    [Fact]
     public async Task Helper_ShouldChooseAPathOrAResult_WhenUsed()
     {
         var cut = RenderPlaces();

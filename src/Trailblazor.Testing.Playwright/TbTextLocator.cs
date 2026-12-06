@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Trailblazor.Testing.Playwright;
@@ -9,15 +8,8 @@ public sealed class TbTextLocator(ILocator scope, string text)
     /// <summary>The text's element.</summary>
     public ILocator Element => scope.Locator(".tb-text").Filter(new()
     {
-        Has = scope.Page.Locator("xpath=./*[@data-part='full-text']", new() { HasTextRegex = Whole(text) }),
+        Has = scope.Page.Locator("xpath=./*[@data-part='full-text']", new() { HasTextRegex = Lookup.Whole(text) }),
     });
-
-    // The text as the markup may hold it, with line breaks and indents between its words.
-    private static Regex Whole(string text)
-    {
-        var words = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(Regex.Escape);
-        return new($@"^\s*{string.Join(@"\s+", words)}\s*$");
-    }
 
     /// <summary>Whether the text is cut off, by <c>MaxLength</c> as it renders, or by <c>MaxLines</c> or a middle cut
     /// once its script has measured its box. On an interactive page this waits for the first measurement; after the box or the text

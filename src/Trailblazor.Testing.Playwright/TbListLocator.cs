@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Trailblazor.Testing.Playwright;
@@ -16,7 +15,7 @@ public sealed class TbListLocator(ILocator scope, string? name)
 
     /// <summary>The items' names, in order.</summary>
     public async Task<IReadOnlyList<string>> ItemsAsync() =>
-        [.. (await Items.Locator("[data-part=text]").AllTextContentsAsync()).Select(text => text.Trim())];
+        await Lookup.NamesAsync(Items.Locator("[data-part=text]"));
 
     /// <summary>Clicks the item with this text once the page is interactive and, if the item has an <c>OnClick</c>,
     /// waits until it has run. The item must be a button or a link, which it is when it has an <c>OnClick</c> or an
@@ -25,9 +24,11 @@ public sealed class TbListLocator(ILocator scope, string? name)
     {
         // The list renders with its items, so once it's attached, an item that isn't there won't appear later.
         await Assertions.Expect(List).ToBeAttachedAsync();
-        var named = scope.Page.Locator("[data-part=text]")
-            .Filter(new() { HasTextRegex = new Regex($@"^\s*{Regex.Escape(item)}\s*$") });
-        var row = Items.Filter(new() { Has = named });
+        if (await Lookup.NamedAsync(Items, item, "[data-part=text]") is not [var row])
+        {
+            throw new InvalidOperationException($"No button or link in the list reads \"{item}\".");
+        }
+
         var action = row.Locator(":scope > [data-part=action]");
         if (await action.CountAsync() != 1)
         {

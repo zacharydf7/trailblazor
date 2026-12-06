@@ -18,7 +18,7 @@ public sealed class TbStepperLocator(ILocator scope, string? name)
     public async Task<IReadOnlyList<string>> StepsAsync()
     {
         await Element.WaitForAsync();
-        return [.. (await Titles.AllTextContentsAsync()).Select(text => text.Trim())];
+        return await Lookup.NamesAsync(Titles);
     }
 
     /// <summary>The title of the current step, or null when no step is current.</summary>
@@ -26,7 +26,7 @@ public sealed class TbStepperLocator(ILocator scope, string? name)
     {
         await Element.WaitForAsync();
         var current = Element.Locator(":scope > [data-part=step] > [aria-current=step] [data-part=title]");
-        return await current.CountAsync() == 0 ? null : (await current.TextContentAsync())?.Trim();
+        return await current.CountAsync() == 0 ? null : await current.EvaluateAsync<string>(Lookup.Name);
     }
 
     /// <summary>Waits until the page is interactive, goes to the step with this title as clicking its header does,

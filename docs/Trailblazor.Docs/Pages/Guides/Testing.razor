@@ -2290,6 +2290,24 @@
             buttons or links there, or the labels of the fields of that kind (their names, for toggle groups). For a
             component that takes longer to appear, wait for it with <code>Expect</code> first.
         </TbText>
+        <TbText>
+            The labels of fields and the parts of a component, such as tabs, steps, breadcrumbs, chips, nav links,
+            list items and suggestions, are found and read by their names in the same way, in both packages. Each run
+            of spaces and line breaks counts as one space, and anything marked <code>aria-hidden</code> is left out,
+            so a name written as markup over several lines, or beside an icon, is found by its words. A label still
+            names its field when it's <code>aria-hidden</code> itself.
+        </TbText>
+        <TbText>
+            These are matched on all their text instead, hidden parts included, with spaces and line breaks collapsed:
+        </TbText>
+        <ul>
+            <li>
+                The items of a sortable list or drop zone without an <code>ItemLabel</code>, and the cards of a board
+                without a <code>CardLabel</code>.
+            </li>
+            <li>A statistic's label, an empty state's title and a description list's terms.</li>
+            <li>A Playwright chip locator's <code>Element</code>. Its methods find the chip by name.</li>
+        </ul>
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">By role</TbText>
         <div class="docs-api" tabindex="0" role="region" aria-label="Roles">
             <table>

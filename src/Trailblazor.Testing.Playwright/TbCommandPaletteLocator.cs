@@ -68,10 +68,10 @@ public sealed class TbCommandPaletteLocator(ILocator scope, string? name)
 
     /// <summary>The names of the commands the open palette shows, in order: each one's text, or with an
     /// <c>ItemTemplate</c>, all it shows.</summary>
-    public async Task<IReadOnlyList<string>> ResultsAsync() => await Listbox.EvaluateAsync<string[]>("""
+    public async Task<IReadOnlyList<string>> ResultsAsync() => await Listbox.EvaluateAsync<string[]>($$"""
         listbox => [...listbox.querySelectorAll('[data-part=option]')]
-            .map(option => (option.querySelector(':scope > .tb-command-palette__text > [data-part=label]') ?? option)
-                .textContent.trim())
+            .map(option => ({{Lookup.Name}})(
+                option.querySelector(':scope > .tb-command-palette__text > [data-part=label]') ?? option))
         """);
 
     /// <summary>Clicks the command with this name in the open palette and waits until the app's <c>OnChoose</c> has

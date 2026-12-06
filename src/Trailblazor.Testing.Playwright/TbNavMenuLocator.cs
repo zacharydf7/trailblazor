@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Trailblazor.Testing.Playwright;
@@ -17,7 +16,7 @@ public sealed class TbNavMenuLocator(ILocator scope, string? name)
         await Element.WaitForAsync();
         var current = await Element.Locator("[data-part=link][aria-current=page]").EvaluateAllAsync<string[][]>(
             "links => links.map(link => [link.getAttribute('href'), "
-            + "link.querySelector(':scope > [data-part=label]').textContent.trim()])");
+            + "(" + Lookup.Name + ")(link.querySelector(':scope > [data-part=label]'))])");
         return current.MaxBy(link => link[0].Length)?[1];
     }
 
@@ -139,19 +138,14 @@ public sealed class TbNavMenuLocator(ILocator scope, string? name)
     // A match at this level wins over same-labeled ones in nested groups, so a label repeated deeper doesn't hide it.
     private async Task<ILocator> OnlyAsync(ILocator within, string part, string text, string kind)
     {
-        var label = new Regex($@"^\s*{Regex.Escape(text)}\s*$");
-        var labeled = new LocatorFilterOptions
+        var found = await Lookup.NamedAsync(within.Locator($"xpath=./li/*[@data-part='{part}']"), text,
+            "[data-part=label]");
+        if (found.Count == 0)
         {
-            Has = scope.Page.Locator("[data-part=label]", new() { HasTextRegex = label }),
-        };
-        var found = within.Locator($"xpath=./li/*[@data-part='{part}']").Filter(labeled);
-        if (await found.CountAsync() == 0)
-        {
-            found = within.Locator($"[data-part={part}]").Filter(labeled);
+            found = await Lookup.NamedAsync(within.Locator($"[data-part={part}]"), text, "[data-part=label]");
         }
 
-        var count = await found.CountAsync();
-        return count == 1 ? found : throw new InvalidOperationException(count == 0
-            ? $"The nav menu has no {kind[..^1]} that reads \"{text}\"." : $"{count} {kind} read \"{text}\".");
+        return found.Count == 1 ? found[0] : throw new InvalidOperationException(found.Count == 0
+            ? $"The nav menu has no {kind[..^1]} that reads \"{text}\"." : $"{found.Count} {kind} read \"{text}\".");
     }
 }

@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Trailblazor.Testing.Playwright;
@@ -12,7 +11,7 @@ public sealed class TbStatisticLocator(ILocator scope, string label)
     {
         Has = scope.Page.Locator(":scope > [data-part=label]").Filter(new()
         {
-            HasTextRegex = new($@"^\s*{Regex.Escape(label)}\s*$"),
+            HasTextRegex = Lookup.Whole(label),
         }),
     });
 

@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Trailblazor.Testing.Playwright;
@@ -18,7 +17,7 @@ public sealed class TbBreadcrumbsLocator(ILocator scope, string? name)
     public async Task<IReadOnlyList<string>> ItemsAsync()
     {
         await Element.WaitForAsync();
-        return [.. (await Element.Locator(Labels).AllTextContentsAsync()).Select(text => text.Trim())];
+        return await Lookup.NamesAsync(Element.Locator(Labels));
     }
 
     /// <summary>The text of the item marked as the current page, or null when none is.</summary>
@@ -26,7 +25,7 @@ public sealed class TbBreadcrumbsLocator(ILocator scope, string? name)
     {
         await Element.WaitForAsync();
         var current = Element.Locator(Labels).And(scope.Locator("[aria-current=page]"));
-        return await current.CountAsync() == 0 ? null : (await current.TextContentAsync())?.Trim();
+        return await current.CountAsync() == 0 ? null : await current.EvaluateAsync<string>(Lookup.Name);
     }
 
     /// <summary>Clicks the item with this text, which follows its link or runs its <c>OnClick</c>, as
@@ -37,8 +36,8 @@ public sealed class TbBreadcrumbsLocator(ILocator scope, string? name)
     public async Task FollowAsync(string item)
     {
         await Element.WaitForAsync();
-        var label = Element.Locator(Labels).Filter(new() { HasTextRegex = new Regex($@"^\s*{Regex.Escape(item)}\s*$") });
-        var count = await label.CountAsync();
+        var labels = await Lookup.NamedAsync(Element.Locator(Labels), item);
+        var count = labels.Count;
         var fold = Element.Locator("[data-part=breadcrumb-fold] [aria-haspopup=menu]");
         if (count == 0 && await fold.CountAsync() == 1)
         {
@@ -52,6 +51,7 @@ public sealed class TbBreadcrumbsLocator(ILocator scope, string? name)
                 ? $"The breadcrumb trail has no item that reads \"{item}\"." : $"{count} items read \"{item}\".");
         }
 
+        var label = labels[0];
         if (await label.GetAttributeAsync("data-part") == "text")
         {
             throw new InvalidOperationException(

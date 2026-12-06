@@ -38,6 +38,19 @@ public class TbDockManagerTests : BunitContext
     }
 
     [Fact]
+    public async Task Panels_ShouldReadAndSelectAPanelByItsTitleAsOneLine_WhenTheTitleHoldsLineBreaks()
+    {
+        var cut = RenderDock(new DockLayout(new DockGroup("trails", "notes")), new Panel("trails", "Trails"),
+            new Panel("notes", "\n    Trail\n    notes\n"));
+        var dock = cut.Tb().Dock();
+
+        await dock.SelectAsync("Trail notes");
+
+        Assert.Equal(["Trails", "Trail notes"], dock.Panels);
+        Assert.Equal(["Trail notes"], dock.Showing);
+    }
+
+    [Fact]
     public void Render_ShouldGiveEachGroupANamedTabListInItsBox_WhenGivenALayout()
     {
         var cut = RenderDock(Hike, HikePanels);

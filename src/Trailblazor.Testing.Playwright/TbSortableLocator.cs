@@ -14,10 +14,10 @@ public sealed class TbSortableLocator(ILocator scope, string? name)
 
     private ILocator Items => List.Locator(":scope > [data-part=item]");
 
-    // An item's name, read in the page: the list's ItemLabel, or its text when the list has none. The Kanban locator
-    // names cards so too.
-    internal const string NameOfItem =
-        "item => item.dataset.text ?? item.querySelector(':scope > .tb-sortable__content').innerText.trim()";
+    // An item's name, read in the page: the list's ItemLabel, or its text with whitespace collapsed when the list has
+    // none. The Kanban locator names cards so too.
+    internal const string NameOfItem = "item => item.dataset.text "
+        + "?? item.querySelector(':scope > .tb-sortable__content').innerText.replace(/\\s+/g, ' ').trim()";
 
     /// <summary>The items' names, in the order they show.</summary>
     public async Task<IReadOnlyList<string>> ItemsAsync() =>
@@ -75,7 +75,7 @@ public sealed class TbSortableLocator(ILocator scope, string? name)
     internal static ILocator Named(ILocator scope, string items, string name) => scope.Locator(
             $"{items}[data-text=\"{name.Replace("\\", "\\\\").Replace("\"", "\\\"")}\"]")
         .Or(scope.Locator($"{items}:not([data-text]) > .tb-sortable__content")
-            .Filter(new() { HasTextRegex = new Regex($"^{Regex.Escape(name)}$") }).Locator("xpath=parent::*"));
+            .Filter(new() { HasTextRegex = Lookup.Whole(name) }).Locator("xpath=parent::*"));
 
     private ILocator Handle(string item) => Item(item).Locator(":scope > [data-part=handle] > [aria-haspopup=menu]");
 

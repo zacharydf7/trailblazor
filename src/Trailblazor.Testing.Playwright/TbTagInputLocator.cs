@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Trailblazor.Testing.Playwright;
@@ -19,7 +18,7 @@ public sealed class TbTagInputLocator(ILocator scope, ILocator input) : TbFieldL
     public async Task<IReadOnlyList<string>> TagsAsync()
     {
         await FoundAsync();
-        return [.. (await Tags.Locator(".tb-chip__label").AllTextContentsAsync()).Select(text => text.Trim())];
+        return await Lookup.NamesAsync(Tags.Locator(".tb-chip__label"));
     }
 
     private ILocator Field => Input.Locator("xpath=ancestor::*[@data-part='control'][1]");
@@ -42,8 +41,12 @@ public sealed class TbTagInputLocator(ILocator scope, ILocator input) : TbFieldL
     /// <summary>Removes this tag with its remove button and waits until the app has taken it out.</summary>
     public Task RemoveAsync(string tag) => OnceFoundAsync(() => Commit.WaitAsync(Input, async () =>
     {
-        await Tags.Filter(new() { HasTextRegex = new Regex($@"^\s*{Regex.Escape(tag)}\s*$") })
-            .Locator("[data-part=remove]").ClickAsync();
+        if (await Lookup.NamedAsync(Tags, tag, ".tb-chip__label") is not [var named, ..])
+        {
+            throw new InvalidOperationException($"The tag input has no tag \"{tag}\" that can be removed.");
+        }
+
+        await named.Locator("[data-part=remove]").ClickAsync();
         return true;
     }));
 

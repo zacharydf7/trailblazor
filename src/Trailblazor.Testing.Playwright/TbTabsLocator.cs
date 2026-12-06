@@ -23,13 +23,13 @@ public sealed class TbTabsLocator(ILocator scope, ILocator tabs)
 
     /// <summary>The tabs' texts, in order.</summary>
     public async Task<IReadOnlyList<string>> TabsAsync() =>
-        [.. (await List.GetByRole(AriaRole.Tab).AllTextContentsAsync()).Select(text => text.Trim())];
+        await Lookup.NamesAsync(List.GetByRole(AriaRole.Tab));
 
     /// <summary>The selected tab's text.</summary>
     public async Task<string?> SelectedAsync()
     {
         var selected = List.Locator("[role=tab][aria-selected=true]");
-        return await selected.CountAsync() == 0 ? null : (await selected.TextContentAsync())?.Trim();
+        return await selected.CountAsync() == 0 ? null : await selected.EvaluateAsync<string>(Lookup.Name);
     }
 
     /// <summary>The error the tab with this name shows: its <c>Error</c>, "Has errors" for an <c>Invalid</c> tab

@@ -516,6 +516,21 @@ public class TbKanbanTests : BunitContext
     }
 
     [Fact]
+    public void ColumnsAndLanes_ShouldReadAndFindTitlesAsOneLine_WhenATitleHoldsLineBreaks()
+    {
+        var cut = Render<TbKanban<string>>(parameters => parameters.Add(board => board.AriaLabel, "Crew board")
+            .Add(board => board.Columns, [new("todo", "To\n    do", []), new("done", "Done", [])])
+            .Add(board => board.Lanes, [new KanbanLane<string>("north", "North\n    crew",
+                new Dictionary<string, IReadOnlyList<string>>())])
+            .Add(board => board.CardTemplate, card => builder => builder.AddContent(0, card)));
+        var board = cut.Tb().Kanban("Crew board");
+
+        Assert.Equal(["To do", "Done"], board.Columns);
+        Assert.Equal(["North crew"], board.Lanes);
+        Assert.False(board.IsCollapsed("To do"));
+    }
+
+    [Fact]
     public void Lanes_ShouldShowTheColumnsAsABoardWithoutLanes_WhenEmpty()
     {
         var cut = RenderBoard(parameters => parameters.Add(board => board.Lanes, []));
