@@ -131,6 +131,14 @@ public sealed record RichTextEditorLabels
     /// cref="TbStrings.RichTextEditorJustify"/>.</summary>
     public string? Justify { get; init; }
 
+    /// <summary>Names the button that makes paragraphs run left to right. Leave it null for the app's text for <see
+    /// cref="TbStrings.RichTextEditorLeftToRight"/>.</summary>
+    public string? LeftToRight { get; init; }
+
+    /// <summary>Names the button that makes paragraphs run right to left. Leave it null for the app's text for <see
+    /// cref="TbStrings.RichTextEditorRightToLeft"/>.</summary>
+    public string? RightToLeft { get; init; }
+
     /// <summary>Names the button that inserts a page break, and each page break in the text for screen readers. Leave
     /// it null for the app's text for <see cref="TbStrings.RichTextEditorPageBreak"/>.</summary>
     public string? PageBreak { get; init; }

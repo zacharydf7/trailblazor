@@ -1,8 +1,8 @@
 namespace Trailblazor;
 
-/// <summary>How a <see cref="RichTextParagraph"/>'s lines line up. Start and End follow the direction of the element
-/// the text is shown in, from <c>dir</c> on the page or a parent element, so under <c>dir="rtl"</c> Start is the right
-/// edge.</summary>
+/// <summary>How a <see cref="RichTextParagraph"/>'s lines line up. Start and End follow the paragraph's
+/// <see cref="RichTextParagraph.Direction"/>, or the direction of the element the text is shown in when it has none,
+/// so in right-to-left text Start is the right edge.</summary>
 public enum RichTextAlignment
 {
     /// <summary>Lines start at the text's start edge: the left in left-to-right text. Written as nothing at all.

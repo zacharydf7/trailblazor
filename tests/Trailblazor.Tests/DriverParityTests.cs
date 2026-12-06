@@ -158,6 +158,8 @@ public class DriverParityTests
             + "enters the markdown with EnterAsync",
         ["TbRichTextEditorLocator.Align(String, RichTextAlignment)"] = "the editor's script aligns the paragraph, "
             + "which only a browser runs; bUnit enters the aligned HTML with EnterAsync",
+        ["TbRichTextEditorLocator.SetDirection(String, RichTextDirection)"] = "the editor's script sets the "
+            + "paragraph's direction, which only a browser runs; bUnit enters the HTML with dir with EnterAsync",
         ["TbRichTextEditorLocator.InsertPageBreak(String)"] = "the editor's script puts in the page break on "
             + "Ctrl+Enter, which only a browser runs; bUnit enters the HTML with EnterAsync",
         ["TbBackToTopLocator.IsShown()"] = "it shows once the page scrolls, which only a browser does",

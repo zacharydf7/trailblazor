@@ -6160,20 +6160,28 @@ public sealed class TbRichTextEditorDriver : TbFieldDriver
 
     /// <summary>How the paragraph with this text is aligned, read from <see cref="Html"/>: a <c>'\n'</c> in the text
     /// is a line break. Throws when no paragraph, or more than one, has the text.</summary>
-    public RichTextAlignment AlignmentOf(string paragraph)
+    public RichTextAlignment AlignmentOf(string paragraph) => ParagraphWith(paragraph).Alignment;
+
+    /// <summary>Which way the paragraph with this text runs, read from <see cref="Html"/>: a <c>'\n'</c> in the text
+    /// is a line break. A paragraph without a direction of its own is <see cref="RichTextDirection.Auto"/>. Throws
+    /// when no paragraph, or more than one, has the text.</summary>
+    public RichTextDirection DirectionOf(string paragraph) => ParagraphWith(paragraph).Direction;
+
+    private RichTextParagraph ParagraphWith(string text)
     {
-        var found = RichTextDocument.Parse(Html, Readable).Paragraphs.Where(each => each.Text == paragraph).ToList();
-        return found.Count == 1 ? found[0].Alignment : throw new InvalidOperationException(found.Count == 0
-            ? $"The editor has no paragraph \"{paragraph}\"."
-            : $"The editor has {found.Count} paragraphs \"{paragraph}\", so which one to read is unclear.");
+        var found = RichTextDocument.Parse(Html, Readable).Paragraphs.Where(each => each.Text == text).ToList();
+        return found.Count == 1 ? found[0] : throw new InvalidOperationException(found.Count == 0
+            ? $"The editor has no paragraph \"{text}\"."
+            : $"The editor has {found.Count} paragraphs \"{text}\", so which one to read is unclear.");
     }
 
-    // Keeps every kind of block and the alignment; the HTML already holds only what the editor allows.
+    // Keeps every kind of block, the alignment and the direction; the HTML already holds only what the editor allows.
     private static readonly RichTextSchema Readable = new()
     {
         Blocks = RichTextSchema.Default.Blocks | RichTextBlocks.Images | RichTextBlocks.Tables
             | RichTextBlocks.PageBreaks,
         Alignment = true,
+        Direction = true,
     };
 
     private IElement Unlocked()
@@ -6255,14 +6263,20 @@ public sealed class TbRichTextEditorDriver : TbFieldDriver
         var put = RichTextDocument.Parse(html, events.Schema ?? RichTextSchema.Default).Paragraphs;
         var before = typed[..^(query.Trigger.Length + query.Text.Length)];
         var line = new RichTextParagraph([new(before)]);
-        // As the script puts the HTML in: text joins the line being typed, keeping its alignment only when nothing
-        // was typed; a heading, quote or list starts under it, or in its place when nothing was typed; and a rule,
-        // page break, image or table stands apart, with a paragraph after it when it comes last.
+        // As the script puts the HTML in: text joins the line being typed, keeping its alignment and direction only
+        // when nothing was typed; a heading, quote or list starts under it, or in its place when nothing was typed;
+        // and a rule, page break, image or table stands apart, with a paragraph after it when it comes last.
         IEnumerable<RichTextParagraph> text = put switch
         {
             [{ Kind: RichTextParagraphKind.Paragraph } first, ..] =>
-                [new([.. line.Runs, .. first.Runs]) { Alignment = before.Length == 0 ? first.Alignment : default },
-                    .. put.Skip(1)],
+            [
+                new([.. line.Runs, .. first.Runs])
+                {
+                    Alignment = before.Length == 0 ? first.Alignment : default,
+                    Direction = before.Length == 0 ? first.Direction : default,
+                },
+                .. put.Skip(1),
+            ],
             [var first, ..] when before.Length == 0 && HoldsText(first) => put,
             _ => [line, .. put],
         };

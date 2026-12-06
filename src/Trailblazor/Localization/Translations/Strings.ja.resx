@@ -1691,6 +1691,12 @@
   <data name="RichTextEditor.Justify" xml:space="preserve">
     <value>両端揃え</value>
   </data>
+  <data name="RichTextEditor.LeftToRight" xml:space="preserve">
+    <value>左から右</value>
+  </data>
+  <data name="RichTextEditor.RightToLeft" xml:space="preserve">
+    <value>右から左</value>
+  </data>
   <data name="RichTextEditor.PageBreak" xml:space="preserve">
     <value>改ページ</value>
   </data>

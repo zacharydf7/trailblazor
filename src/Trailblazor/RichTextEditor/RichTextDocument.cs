@@ -93,7 +93,8 @@ public sealed class RichTextDocument
 
     /// <summary>Whether the document has no text: one empty paragraph.</summary>
     public bool IsEmpty =>
-        Paragraphs is [{ Runs.Count: 0, Kind: RichTextParagraphKind.Paragraph, Alignment: RichTextAlignment.Start }];
+        Paragraphs is [{ Runs.Count: 0, Kind: RichTextParagraphKind.Paragraph, Alignment: RichTextAlignment.Start,
+            Direction: RichTextDirection.Auto }];
 
     /// <summary>Reads HTML into a document, keeping what <see cref="RichTextSchema.Default"/> allows.</summary>
     /// <inheritdoc cref="Parse(string?, RichTextSchema)" path="/remarks"/>
@@ -108,22 +109,25 @@ public sealed class RichTextDocument
     /// alignment, a paragraph, heading, quote paragraph or block of the app's own takes its alignment from
     /// <c>data-tb-align</c>, its <c>text-align</c> style or its <c>align</c> attribute, or else from the block it's in,
     /// such as a <c>&lt;center&gt;</c>. <c>left</c> and <c>right</c> are read by the text's direction, from <c>dir</c>
-    /// or the <c>direction</c> style, or as left-to-right when neither is set. An image
-    /// inside a paragraph ends it, and the text after the image starts another of the same kind. A table cell keeps
-    /// only text: blocks inside it become line breaks, a table inside it adds only its text, and an image inside it
-    /// is dropped. A cell spanning several rows or columns takes up a single cell, and text inside a table but outside
-    /// its cells goes before the table, as a browser shows it. Formats come from tags (<c>b</c>, <c>strong</c>,
-    /// <c>i</c>, <c>em</c>, <c>u</c>, <c>s</c>, <c>sub</c>, <c>sup</c>, <c>code</c> and similar) and from inline
-    /// styles (font weight, font style, text decoration, vertical alignment and monospace fonts), as Word, Google Docs
-    /// and browsers write them. Word's list paragraphs read as lists. Where the schema allows mentions, a
-    /// <c>span</c> with a <c>data-mention</c> attribute reads as one: its text is one run, the attribute's value is
-    /// the item's id, and <c>data-trigger</c> is its trigger when its text starts with it; otherwise the whole text
-    /// is the item's. Everything else, including scripts, attributes, images the schema doesn't allow and links
-    /// with a scheme it doesn't allow, becomes plain text or is dropped, so the result is safe to render. Tabs and
-    /// no-break spaces read as plain spaces. A few rare cases can still read
-    /// differently from a browser, such as tags misnested beyond a simple reorder, character references whose names
-    /// HTML 4 lacks (which stay as written), and stray text in a table that a browser joins to the line just before the
-    /// table.</remarks>
+    /// or the <c>direction</c> style of the paragraph or a block around it. Where the schema allows direction, those
+    /// kinds keep that direction too, so their alignment stays on the side it has in the source. <c>dir="auto"</c>, or
+    /// no direction at all, then leaves a paragraph <see cref="RichTextDirection.Auto"/>, and its <c>left</c> or
+    /// <c>right</c> is read by the way its first letter runs, as an editor showing it with <c>dir="auto"</c> does.
+    /// Without direction kept, or in a paragraph with no letter, <c>left</c> and <c>right</c> with no direction set are
+    /// read as left-to-right. An image inside a paragraph ends it, and the text after the image starts another of the
+    /// same kind. A table cell keeps only text: blocks inside it become line breaks, a table inside it adds only its
+    /// text, and an image inside it is dropped. A cell spanning several rows or columns takes up a single cell, and
+    /// text inside a table but outside its cells goes before the table, as a browser shows it. Formats come from tags
+    /// (<c>b</c>, <c>strong</c>, <c>i</c>, <c>em</c>, <c>u</c>, <c>s</c>, <c>sub</c>, <c>sup</c>, <c>code</c> and
+    /// similar) and from inline styles (font weight, font style, text decoration, vertical alignment and monospace
+    /// fonts), as Word, Google Docs and browsers write them. Word's list paragraphs read as lists. Where the schema
+    /// allows mentions, a <c>span</c> with a <c>data-mention</c> attribute reads as one: its text is one run, the
+    /// attribute's value is the item's id, and <c>data-trigger</c> is its trigger when its text starts with it;
+    /// otherwise the whole text is the item's. Everything else, including scripts, attributes, images the schema
+    /// doesn't allow and links with a scheme it doesn't allow, becomes plain text or is dropped, so the result is safe
+    /// to render. Tabs and no-break spaces read as plain spaces. A few rare cases can still read differently from a
+    /// browser, such as tags misnested beyond a simple reorder, character references whose names HTML 4 lacks (which
+    /// stay as written), and stray text in a table that a browser joins to the line just before the table.</remarks>
     /// <param name="html">The HTML. Null or empty gives an empty document.</param>
     /// <param name="schema">What to keep. Formats it doesn't allow are dropped from the text that has them, and blocks
     /// it doesn't allow give way to an allowed block around them or a plain paragraph.</param>
@@ -142,13 +146,14 @@ public sealed class RichTextDocument
     /// <c>alt</c> for an image, and a <c>&lt;table&gt;</c> for each table,
     /// with its first row in a <c>&lt;thead&gt;</c> of <c>&lt;th scope="col"&gt;</c> cells when they're all header
     /// cells and the other rows in a <c>&lt;tbody&gt;</c>. An aligned paragraph has its alignment's name in
-    /// <c>data-tb-align</c>, such as <c>center</c>. Inside a paragraph or cell, <c>&lt;br&gt;</c> is a
+    /// <c>data-tb-align</c>, such as <c>center</c>, and a paragraph with a direction has <c>dir="ltr"</c> or
+    /// <c>dir="rtl"</c>. Inside a paragraph or cell, <c>&lt;br&gt;</c> is a
     /// line break, a link is the outermost tag, the other formats follow in the order of
     /// <see cref="RichTextFormats"/>, a mention is a <c>&lt;span&gt;</c> inside its formats with its id in
     /// <c>data-mention</c> and its trigger in <c>data-trigger</c>, and <c>&amp;nbsp;</c> stands for each space HTML
     /// would otherwise collapse. An empty document is <c>""</c>. Parsing the result with a schema that allows its
-    /// formats, blocks, link schemes, image schemes, mentions, marks, blocks of the app's own and alignment gives back
-    /// the same document.</summary>
+    /// formats, blocks, link schemes, image schemes, mentions, marks, blocks of the app's own, alignment and direction
+    /// gives back the same document.</summary>
     public string ToHtml()
     {
         if (IsEmpty)
@@ -243,6 +248,11 @@ public sealed class RichTextDocument
             if (paragraph.Alignment != RichTextAlignment.Start)
             {
                 html.Append(" data-tb-align=\"").Append(AlignmentName(paragraph.Alignment)).Append('"');
+            }
+
+            if (paragraph.Direction != RichTextDirection.Auto)
+            {
+                html.Append(paragraph.Direction == RichTextDirection.RightToLeft ? " dir=\"rtl\"" : " dir=\"ltr\"");
             }
 
             html.Append('>');

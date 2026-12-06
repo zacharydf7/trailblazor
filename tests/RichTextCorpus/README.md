@@ -4,7 +4,9 @@ HTML as a rich text editor receives it on paste, each sample paired with the can
 (`<name>.expected.html`). The .NET unit tests check `RichTextDocument.Parse` against every sample. The browser tests
 paste every sample into the editor and check that its engine reads it as `RichTextDocument.Parse` does with the
 editor's schema, so the two readers agree. A sample that also has a `<name>.layout.expected.html` is read a second
-time with alignment and page breaks kept, in `RichTextLayoutTests` and the browser's `RichTextEditorLayoutTests`.
+time with alignment and page breaks kept, in `RichTextLayoutTests` and the browser's `RichTextEditorLayoutTests`. A
+sample that has a `<name>.direction.expected.html` is read once more with each paragraph's direction kept too, in
+`RichTextDirectionTests` and the browser's `RichTextEditorDirectionTests`.
 
 | Sample | Source |
 | --- | --- |

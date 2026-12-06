@@ -1,0 +1,8 @@
+<TbStack Gap="4" Style="max-inline-size: 36rem">
+    <TbRichTextEditor Label="Letter" @bind-Value="_letter" AllowAlignment AllowDirection />
+</TbStack>
+
+@code {
+    private string? _letter = "<p>Dear Layla,</p><p>Please send the trail maps to our office in Amman:</p>"
+        + "<p dir=\"rtl\">١٢ شارع الرينبو، عمّان، الأردن</p><p>Thank you for your help.</p>";
+}

@@ -1874,6 +1874,12 @@
   <data name="RichTextEditor.Justify" xml:space="preserve">
     <value>Wyjustuj</value>
   </data>
+  <data name="RichTextEditor.LeftToRight" xml:space="preserve">
+    <value>Od lewej do prawej</value>
+  </data>
+  <data name="RichTextEditor.RightToLeft" xml:space="preserve">
+    <value>Od prawej do lewej</value>
+  </data>
   <data name="RichTextEditor.PageBreak" xml:space="preserve">
     <value>Podział strony</value>
   </data>

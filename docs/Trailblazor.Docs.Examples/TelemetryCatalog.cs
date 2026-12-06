@@ -174,6 +174,7 @@ public static class TelemetryCatalog
             + "refuses counts in trailblazor.control.failed."),
         new("delete", "Delete a data grid's row, or mark it deleted in a grid that edits in batches, or delete a PDF "
             + "viewer's region."),
+        new("direction", "Set or take off a rich text editor's paragraph direction with one of its direction buttons."),
         new("discard_changes", "Discard a data grid's batch of edits."),
         new("dock", "Dock a dock manager's floating or auto-hidden panel again."),
         new("download", "Download a PDF viewer's document, from its toolbar or a shortcut."),

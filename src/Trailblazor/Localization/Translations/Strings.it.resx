@@ -1787,6 +1787,12 @@
   <data name="RichTextEditor.Justify" xml:space="preserve">
     <value>Giustifica</value>
   </data>
+  <data name="RichTextEditor.LeftToRight" xml:space="preserve">
+    <value>Da sinistra a destra</value>
+  </data>
+  <data name="RichTextEditor.RightToLeft" xml:space="preserve">
+    <value>Da destra a sinistra</value>
+  </data>
   <data name="RichTextEditor.PageBreak" xml:space="preserve">
     <value>Interruzione di pagina</value>
   </data>

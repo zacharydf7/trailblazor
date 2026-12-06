@@ -9,6 +9,7 @@
         <TbTableOfContentsItem TargetId="set-the-direction" Text="Set the direction" />
         <TbTableOfContentsItem TargetId="what-mirrors" Text="What mirrors" />
         <TbTableOfContentsItem TargetId="what-keeps-its-direction" Text="What keeps its direction" />
+        <TbTableOfContentsItem TargetId="mixed-directions" Text="Mixed directions" />
         <TbTableOfContentsItem TargetId="keys-that-swap" Text="Keys that swap" />
         <TbTableOfContentsItem TargetId="numbers-and-dates" Text="Numbers and dates" />
         <TbTableOfContentsItem TargetId="static-forms" Text="Static forms" />
@@ -100,6 +101,10 @@
             </li>
             <li>The color picker's square, which is a color space rather than text.</li>
             <li>
+                The rich text editor's Left-to-right and Right-to-left icons, whose arrows point left or right on
+                the screen whatever the page's direction.
+            </li>
+            <li>
                 The arrow keys that move a dialog, which go the way they point: Right moves it right in either
                 direction.
             </li>
@@ -110,6 +115,30 @@
             </li>
         </ul>
         <CodeBlock Label="An icon that turns around" Code="@FlippedIcon" />
+
+        <DocsHeading Id="mixed-directions" Text="Mixed directions" Class="docs-section" />
+        <TbText>
+            A <code>dir</code> on the page or a box suits text that runs one way throughout. Text that mixes
+            directions, such as an English letter quoting an Arabic address, needs a direction for each paragraph:
+        </TbText>
+        <ul>
+            <li>
+                In a <a href="components/rich-text-editor#mixed-directions">rich text editor</a> with
+                <code>AllowDirection</code>, the Left-to-right and Right-to-left buttons give the selected paragraphs a
+                direction, which the value keeps as <code>dir</code> on each one, so they line up the same wherever
+                the value is shown. While it's edited, a paragraph without a direction runs the way its first letter
+                does, so Arabic typed into an English letter starts on the right.
+            </li>
+            <li>
+                Text pasted from Word or Google Docs keeps each paragraph's direction there too, and so does
+                <code>RichTextDocument.Parse</code> with the schema's <code>Direction</code> on.
+            </li>
+            <li>
+                For text from users shown in a line of its own, such as a comment or a name, use
+                <code>dir="auto"</code> on its element, so it takes its direction from its first letter.
+            </li>
+        </ul>
+        <CodeBlock Label="A letter with an Arabic address" Code="@MixedLetter" />
 
         <DocsHeading Id="keys-that-swap" Text="Keys that swap" Class="docs-section" />
         <TbText>
@@ -227,6 +256,15 @@
         @code {
             private static CultureInfo Culture => CultureInfo.CurrentUICulture;
             private static string Direction => Culture.TextInfo.IsRightToLeft ? "rtl" : "ltr";
+        }
+        """;
+
+    private const string MixedLetter = """
+        <TbRichTextEditor Label="Letter" @bind-Value="_letter" AllowDirection />
+
+        @code {
+            private string? _letter = "<p>Please send the maps to our office:</p>"
+                + "<p dir=\"rtl\">١٢ شارع الرينبو، عمّان</p>";
         }
         """;
 

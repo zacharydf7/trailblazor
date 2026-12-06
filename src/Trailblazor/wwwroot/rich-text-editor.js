@@ -101,14 +101,14 @@ function partEnd(html, start) {
     return end < html.length && /[\ud800-\udbff]/.test(html[end - 1]) ? end - 1 : end;
 }
 
-// options: { formats, blocks, links, images, mentions, align, pageBreak, print, counts, slash, transformsPaste,
-// readOnly, updateOnInput, updateDelay, splitsValue }, with formats as mark names, blocks as kinds, and links and
-// images as URL schemes split by spaces, links null where links aren't allowed, images null where images aren't,
-// mentions as the characters that start a mention, null where mentions aren't kept, align true where paragraphs can be
-// aligned, pageBreak the name a page break shows, print the @page rule the text prints under, empty for the browser's
-// default page and null where the editor doesn't print, counts true where telemetry counts the editor's commands, slash
-// true where a typed slash opens commands, updateDelay in milliseconds, and splitsValue false where a value can go to
-// .NET in one event.
+// options: { formats, blocks, links, images, mentions, align, direction, pageBreak, print, counts, slash,
+// transformsPaste, readOnly, updateOnInput, updateDelay, splitsValue }, with formats as mark names, blocks as kinds,
+// and links and images as URL schemes split by spaces, links null where links aren't allowed, images null where images
+// aren't, mentions as the characters that start a mention, null where mentions aren't kept, align true where
+// paragraphs can be aligned, direction true where they can have a direction, pageBreak the name a page break shows,
+// print the @page rule the text prints under, empty for the browser's default page and null where the editor doesn't
+// print, counts true where telemetry counts the editor's commands, slash true where a typed slash opens commands,
+// updateDelay in milliseconds, and splitsValue false where a value can go to .NET in one event.
 export function attachRichTextEditor(root, value, options) {
     const toolbar = root.closest('.tb-rich-text-editor')?.querySelector('[data-part="toolbar"]') ?? null;
     const label = root.ownerDocument.getElementById(root.getAttribute('aria-labelledby') ?? '');
@@ -246,7 +246,8 @@ class Editor {
         });
         // Pressing a toolbar button must not take the selection out of the editor.
         on(toolbar, 'mousedown', event => {
-            if (event.target.closest('[data-format], [data-block], [data-alignment], [data-command]')) {
+            if (event.target.closest('[data-format], [data-block], [data-alignment], [data-direction], '
+                + '[data-command]')) {
                 event.preventDefault();
             }
         });
@@ -263,7 +264,8 @@ class Editor {
             if (item && item.getAttribute('aria-disabled') !== 'true') this.setColor(item.dataset.colorCommand || null);
         }, true);
         on(toolbar, 'click', event => {
-            const button = event.target.closest('[data-format], [data-block], [data-alignment], [data-command]');
+            const button = event.target
+                .closest('[data-format], [data-block], [data-alignment], [data-direction], [data-command]');
             if (!button || button.disabled) return;
             if (button.dataset.command === 'find') this.find.toggle();
             else if (button.dataset.command === 'print') this.print();
@@ -309,8 +311,11 @@ class Editor {
             images: options.images === null ? null : options.images.toLowerCase().split(' ').filter(Boolean),
             mentions: !!options.mentions,
             align: options.align === true,
+            direction: options.direction === true,
         };
-        const relabeled = (options.pageBreak ?? '') !== this.pageBreakLabel;
+        // A paragraph without a direction shows as dir="auto" only where paragraphs can have one.
+        const relabeled = (options.pageBreak ?? '') !== this.pageBreakLabel || this.schema.direction !== this.directs;
+        this.directs = this.schema.direction;
         this.pageBreakLabel = options.pageBreak ?? '';
         this.pageRule = options.print ?? null;
         this.counts = options.counts === true;
@@ -419,7 +424,7 @@ class Editor {
         range.setEnd(...pointAt(element, query.start + 1));
         const box = range.getBoundingClientRect();
         const frame = caret.offsetParent.getBoundingClientRect();
-        const edge = getComputedStyle(this.root).direction === 'rtl' ? box.right : box.left;
+        const edge = getComputedStyle(element).direction === 'rtl' ? box.right : box.left;
         caret.style.left = `${edge - frame.left + caret.offsetParent.scrollLeft}px`;
         caret.style.top = `${box.top - frame.top + caret.offsetParent.scrollTop}px`;
         caret.style.height = `${box.height}px`;
@@ -497,6 +502,7 @@ class Editor {
         if (button.dataset.format) this.toggleMark(button.dataset.format);
         else if (button.dataset.block) this.setBlock(button.dataset.block);
         else if (button.dataset.alignment) this.setAlign(button.dataset.alignment);
+        else if (button.dataset.direction) this.setDirection(button.dataset.direction);
         else if (button.dataset.command === 'link') this.requestLink();
         else if (button.dataset.command === 'rule' || button.dataset.command === 'pagebreak') {
             this.insertRule(button.dataset.command);
@@ -781,8 +787,11 @@ class Editor {
         if (this.mentions?.onKeyDown(event)) return;
         const move = CARET_MOVES[event.key];
         if (move) {
+            // Left and Right follow the paragraph the caret is in, which can run the other way from the editor.
+            const focus = this.root.ownerDocument.getSelection()?.focusNode;
+            const at = focus?.nodeType === Node.TEXT_NODE ? focus.parentElement : focus;
             const flips = ['ArrowLeft', 'ArrowRight'].includes(event.key)
-                && getComputedStyle(this.root).direction === 'rtl';
+                && getComputedStyle(this.root.contains(at) ? at : this.root).direction === 'rtl';
             this.caretMove = flips ? -move : move;
         }
         // The keys of an app's mark or block are matched by the character typed, whatever the keyboard's layout. Alt
@@ -1157,10 +1166,10 @@ class Editor {
     }
 
     // Pasted plain paragraphs take the kind of the one at the caret, and so does the first unless the caret starts it.
-    // The first also takes the caret paragraph's alignment unless the caret starts it; the others keep their own, or
-    // take the caret paragraph's when they have none. A pasted rule, page break or image leaves the text around it in
-    // paragraphs of their own. One pasted last gets a paragraph after it for the caret (plain at a heading's end), and
-    // one pasted at the document's start gets one before it.
+    // The first also takes the caret paragraph's alignment and direction unless the caret starts it; the others keep
+    // their own, or take the caret paragraph's when they have none. A pasted rule, page break or image leaves the text
+    // around it in paragraphs of their own. One pasted last gets a paragraph after it for the caret (plain, in the
+    // heading's direction, at a heading's end), and one pasted at the document's start gets one before it.
     insertParagraphs(paragraphs) {
         const { from: start, to } = this.range();
         this.deleteRange(start, to);
@@ -1185,13 +1194,14 @@ class Editor {
             if (isAtom(pasted) || isCell(pasted)) {
                 const needsHead = i === 0 && (from.block === 0 || needsRoom(this.doc[from.block - 1], pasted));
                 return [...(head.length || needsHead ? [{ ...target, runs: head }] : []), pasted,
-                    ...(i === last ? [headingTag(target.kind) && !tail.length ? paragraph([])
-                        : { ...target, runs: tail }] : [])];
+                    ...(i === last ? [headingTag(target.kind) && !tail.length
+                        ? paragraph([], 'paragraph', 0, undefined, target.dir) : { ...target, runs: tail }] : [])];
             }
             const joins = i === 0 && from.offset > 0;
             const kind = joins || pasted.kind === 'paragraph' ? target : pasted;
             const align = joins ? target.align : pasted.align ?? target.align;
-            return [paragraph(normalize([...head, ...pasted.runs, ...tail]), kind.kind, kind.level, align)];
+            const dir = joins ? target.dir : pasted.dir ?? target.dir;
+            return [paragraph(normalize([...head, ...pasted.runs, ...tail]), kind.kind, kind.level, align, dir)];
         });
         const spaced = withRoomBetweenTables(blocks);
         this.doc.splice(from.block, 1, ...spaced);
@@ -1201,7 +1211,8 @@ class Editor {
         this.storedMarks = null;
     }
 
-    // Enter moves an empty list item or quote out a level, and a heading split at its end goes on as a paragraph.
+    // Enter moves an empty list item or quote out a level, and a heading split at its end goes on as a paragraph in
+    // the heading's direction.
     splitBlock() {
         const { from: start, to } = this.range();
         const marks = this.storedMarks ?? this.marksForReplacing(start, to);
@@ -1227,7 +1238,8 @@ class Editor {
         }
 
         const after = slice(target.runs, from.offset);
-        const next = headingTag(target.kind) && !after.length ? paragraph([]) : { ...target, runs: after };
+        const next = headingTag(target.kind) && !after.length ? paragraph([], 'paragraph', 0, undefined, target.dir)
+            : { ...target, runs: after };
         this.doc.splice(from.block, 1, { ...target, runs: slice(target.runs, 0, from.offset) }, next);
         const caret = { block: from.block + 1, offset: 0 };
         this.selection = { anchor: caret, head: caret };
@@ -1336,7 +1348,7 @@ class Editor {
         this.edit(() => this.insertText(' '));
         this.edit(() => {
             const target = this.doc[from.block];
-            this.doc[from.block] = paragraph(slice(target.runs, from.offset + 1), kind, 0, target.align);
+            this.doc[from.block] = paragraph(slice(target.runs, from.offset + 1), kind, 0, target.align, target.dir);
             const caret = { block: from.block, offset: 0 };
             this.selection = { anchor: caret, head: caret };
         });
@@ -1372,11 +1384,39 @@ class Editor {
             this.edit(() => {
                 for (let block = from.block; block <= to.block; block++) {
                     const target = this.doc[block];
-                    if (canAlign(target)) this.doc[block] = paragraph(target.runs, target.kind, target.level, value);
+                    if (canAlign(target)) {
+                        this.doc[block] = paragraph(target.runs, target.kind, target.level, value, target.dir);
+                    }
                 }
             });
         }
         this.used('align');
+    }
+
+    // Gives the selected paragraphs that can have a direction this one, 'ltr' or 'rtl', or takes it off when they all
+    // have it already, so each button toggles.
+    setDirection(dir) {
+        if (this.readOnly || !this.schema.direction || !DIRECTIONS.includes(dir)) return;
+        this.readBack();
+        const { from, to } = this.range();
+        if (!this.doc.slice(from.block, to.block + 1).some(canAlign)) return;
+        const value = this.directionState(dir) === 'on' ? undefined : dir;
+        this.edit(() => {
+            for (let block = from.block; block <= to.block; block++) {
+                const target = this.doc[block];
+                if (canAlign(target)) {
+                    this.doc[block] = paragraph(target.runs, target.kind, target.level, target.align, value);
+                }
+            }
+        });
+        this.used('direction');
+    }
+
+    // On when every selected paragraph that can have a direction has this one.
+    directionState(dir) {
+        const { from, to } = this.range();
+        const directed = this.doc.slice(from.block, to.block + 1).filter(canAlign);
+        return directed.length && directed.every(target => target.dir === dir) ? 'on' : 'off';
     }
 
     // On when every selected paragraph that can be aligned has this alignment.
@@ -1787,10 +1827,12 @@ class Editor {
         // Safe: documentHtml escapes all text and each href, src and alt, and its only tags are the blocks', images',
         // marks' and links'.
         const shown = document.createElement('template');
-        shown.innerHTML = documentHtml(this.doc, false, this.pageBreakLabel);
+        shown.innerHTML = documentHtml(this.doc, false, this.pageBreakLabel, this.schema.direction);
         if (this.root.innerHTML !== shown.innerHTML) {
             const elements = this.blockElements();
-            if (elements.length === this.doc.length) this.doc.forEach((target, i) => updateBlock(elements[i], target));
+            if (elements.length === this.doc.length) {
+                this.doc.forEach((target, i) => updateBlock(elements[i], target, this.schema.direction));
+            }
             // Changed lists or quotes, or anything else the browser left in the editor, mean rewriting it whole.
             if (this.root.innerHTML !== shown.innerHTML) this.root.innerHTML = shown.innerHTML;
         }
@@ -1818,7 +1860,9 @@ class Editor {
             if (start === newEnd) return;
             const elements = this.blockElements();
             if (elements.length !== doc.length) return this.renderAll();
-            for (let block = start; block < newEnd; block++) updateBlock(elements[block], doc[block]);
+            for (let block = start; block < newEnd; block++) {
+                updateBlock(elements[block], doc[block], this.schema.direction);
+            }
             return;
         }
 
@@ -1838,7 +1882,7 @@ class Editor {
         for (let group = 0; group < replaced; group++) this.root.children[first].remove();
         const shown = document.createElement('template');
         // Safe, as in renderAll.
-        shown.innerHTML = documentHtml(doc.slice(from, newEnd), false, this.pageBreakLabel);
+        shown.innerHTML = documentHtml(doc.slice(from, newEnd), false, this.pageBreakLabel, this.schema.direction);
         this.root.insertBefore(shown.content, next);
     }
 
@@ -1910,10 +1954,12 @@ class Editor {
     updateToolbar() {
         const floating = this.scope.querySelector(':scope > [data-part="floating-toolbar"]');
         const buttons = [this.toolbar, floating]
-            .flatMap(bar => [...bar?.querySelectorAll('[data-format], [data-block], [data-alignment]') ?? []]);
+            .flatMap(bar => [...bar?.querySelectorAll('[data-format], [data-block], [data-alignment], [data-direction]')
+                ?? []]);
         for (const button of buttons) {
             const state = button.dataset.format ? this.markState(button.dataset.format)
                 : button.dataset.alignment ? this.alignState(button.dataset.alignment)
+                : button.dataset.direction ? this.directionState(button.dataset.direction)
                 : this.blockState(button.dataset.block);
             button.setAttribute('aria-pressed', state === 'mixed' ? 'mixed' : String(state === 'on'));
         }
@@ -1958,10 +2004,13 @@ class Editor {
 // Paragraph helpers.
 
 // An aligned paragraph has its alignment, 'center', 'end' or 'justify', in align; one aligned to the start has none.
-const paragraph = (runs, kind = 'paragraph', level = 0, align = undefined) =>
-    align ? { kind, level, runs, align } : { kind, level, runs };
+// A paragraph with a direction has it, 'ltr' or 'rtl', in dir; one that follows its text has none.
+const paragraph = (runs, kind = 'paragraph', level = 0, align = undefined, dir = undefined) =>
+    ({ kind, level, runs, ...align ? { align } : {}, ...dir ? { dir } : {} });
 const ALIGNMENTS = ['start', 'center', 'end', 'justify'];
-// A list's markers stay at its start edge, and a table's cells line up by column, so neither is aligned.
+const DIRECTIONS = ['ltr', 'rtl'];
+// A list's markers stay at its start edge, and a table's cells line up by column, so neither is aligned or has a
+// direction of its own.
 const canAlign = target => ['paragraph', 'heading1', 'heading2', 'heading3', 'quote'].includes(target.kind)
     || isOwnBlock(target.kind);
 // A rule, a page break or an image, whose block holds no text, so the caret steps over it. An image's block is
@@ -2009,15 +2058,15 @@ const plainParagraphs = (text, marks, link) => text.split(/\r\n?|\n/)
 const compare = (a, b) => a.block - b.block || a.offset - b.offset;
 
 // As RichTextDocument does: a list item nests at most one level deeper than the list item before it, and other
-// paragraphs have level 0; only a kind that can be aligned keeps an alignment. Paragraphs that don't change keep their
-// identity, which history compares.
+// paragraphs have level 0; only a kind that can be aligned keeps an alignment and a direction. Paragraphs that don't
+// change keep their identity, which history compares.
 function normalizeBlocks(doc) {
     let previous = -1;
     return doc.map(target => {
         const level = isListItem(target.kind) ? Math.min(target.level, previous + 1) : 0;
         previous = isListItem(target.kind) ? level : -1;
-        if (target.align && !canAlign(target)) {
-            const { align: _, ...rest } = target;
+        if ((target.align || target.dir) && !canAlign(target)) {
+            const { align: _, dir: __, ...rest } = target;
             return { ...rest, level };
         }
         return level === target.level ? target : { ...target, level };
@@ -2151,13 +2200,16 @@ function diff(before, after, caret) {
 // value writes the ones HTML would collapse as &nbsp;.
 
 function toHtml(doc) {
-    if (doc.length === 1 && doc[0].kind === 'paragraph' && !doc[0].runs.length && !doc[0].align) return '';
+    if (doc.length === 1 && doc[0].kind === 'paragraph' && !doc[0].runs.length && !doc[0].align && !doc[0].dir) {
+        return '';
+    }
     return documentHtml(doc, true);
 }
 
 // Each list item's <li> stays open for the list nested in it, and neighboring quote paragraphs share a <blockquote>. In
-// the editor, a page break is named for screen readers by pageBreakLabel, which the value leaves out.
-function documentHtml(doc, forValue, pageBreakLabel = '') {
+// the editor, a page break is named for screen readers by pageBreakLabel, which the value leaves out, and where
+// autoDirection is set a paragraph without a direction runs the way its first letter does.
+function documentHtml(doc, forValue, pageBreakLabel = '', autoDirection = false) {
     let html = '';
     const lists = [];
     let inQuote = false;
@@ -2211,7 +2263,9 @@ function documentHtml(doc, forValue, pageBreakLabel = '') {
         const tag = headingTag(target.kind) ?? 'p';
         const named = isOwnBlock(target.kind) ? ` data-tb-block="${target.kind}"` : '';
         const aligned = target.align ? ` data-tb-align="${target.align}"` : '';
-        html += `<${tag}${named}${aligned}>${paragraphHtml(target.runs, forValue)}</${tag}>`;
+        const dir = shownDirection(target, autoDirection);
+        const directed = dir ? ` dir="${dir}"` : '';
+        html += `<${tag}${named}${aligned}${directed}>${paragraphHtml(target.runs, forValue)}</${tag}>`;
     }
     closeLists(0);
     return inQuote ? html + '</blockquote>' : html;
@@ -2325,26 +2379,36 @@ function characterHtml(text, i, forValue) {
     }
 }
 
+// The dir a paragraph is drawn with: its own direction, or auto where autoDirection is set and it can have one. One
+// with no letter gets none, so it follows the editor rather than dir="auto", which runs it left to right.
+const shownDirection = (target, autoDirection) => target.dir
+    ?? (autoDirection && canAlign(target) && firstLetterRunsRightToLeft(target.runs) !== null ? 'auto' : null);
+
 // Puts a paragraph's new text into its element in place, leaving the lists nested in a list item where they are.
-function updateBlock(element, target) {
+function updateBlock(element, target, autoDirection) {
     if (isAtom(target)) return;
     const html = paragraphHtml(target.runs, false);
     const nested = [...element.childNodes].filter(node => LISTS.has(node.localName));
     const own = [...element.childNodes].filter(node => !nested.includes(node));
     const ownHtml = own.map(node => node.nodeType === Node.TEXT_NODE ? escapeText(node.data) : node.outerHTML ?? '')
         .join('');
-    // A block of the app's own keeps the attribute that names its kind, and an aligned paragraph its alignment.
+    // A block of the app's own keeps the attribute that names its kind, an aligned paragraph its alignment, and a
+    // paragraph its direction.
+    const dir = shownDirection(target, autoDirection);
     const wanted = [...isOwnBlock(target.kind) ? [['data-tb-block', target.kind]] : [],
-        ...target.align ? [['data-tb-align', target.align]] : []];
+        ...target.align ? [['data-tb-align', target.align]] : [], ...dir ? [['dir', dir]] : []];
     const fits = element.attributes.length === wanted.length
         && wanted.every(([name, value]) => element.getAttribute(name) === value);
-    if (ownHtml === html && fits) return;
-    for (const node of own) node.remove();
-    const template = document.createElement('template');
-    // Safe: paragraphHtml escapes every character of text, each href and each mention's id and trigger, and its only
-    // tags are the marks', links' and mentions'.
-    template.innerHTML = html;
-    element.insertBefore(template.content, nested[0] ?? null);
+    // Only what changed is written, so a dir that comes or goes as the first letter is typed leaves the text alone.
+    if (ownHtml !== html) {
+        for (const node of own) node.remove();
+        const template = document.createElement('template');
+        // Safe: paragraphHtml escapes every character of text, each href and each mention's id and trigger, and its
+        // only tags are the marks', links' and mentions'.
+        template.innerHTML = html;
+        element.insertBefore(template.content, nested[0] ?? null);
+    }
+    if (fits) return;
     for (const attribute of [...element.attributes]) element.removeAttribute(attribute.name);
     for (const [name, value] of wanted) element.setAttribute(name, value);
 }
@@ -2390,7 +2454,8 @@ function withRoomBetweenTables(doc) {
 // paragraph, else its parent's, with the lists around it counted, and a block's own direction and alignment, else its
 // parent's. Where tables are allowed, a table's cells wait until it ends, so whatever else it holds, such as its
 // caption, goes before it, as RichTextDocument reads it.
-function readBlocks(container, collapse, { formats, blocks, links, images, mentions, marks: own, align: aligns }) {
+function readBlocks(container, collapse,
+    { formats, blocks, links, images, mentions, marks: own, align: aligns, direction: directs }) {
     const paragraphs = [];
     let runs = null;
     let block = null;
@@ -2403,13 +2468,22 @@ function readBlocks(container, collapse, { formats, blocks, links, images, menti
     let afterImage = false;
     // Whether the last Word list marker was a number or letters, which makes its list numbered.
     let numbered = false;
-    // Only a kind that can be aligned keeps its alignment, and only where the schema keeps alignment.
+    // Only a kind that can be aligned keeps its alignment and direction, and only where the schema keeps them.
     const resolve = context => {
         const item = numbered ? 'number' : 'bullet';
         const [kind, level] = !context.word ? [context.kind, context.level]
             : blocks.has(item) ? [item, context.level] : ['paragraph', 0];
-        const align = aligns && context.align !== 'start' && canAlign({ kind }) ? context.align : undefined;
-        return { kind, level, align };
+        const [align, dir] = canAlign({ kind }) ? [aligns ? context.align : 'start', directs ? context.dir : undefined]
+            : ['start', undefined];
+        const sided = aligns && directs && canAlign({ kind }) && context.sided && context.dir === undefined;
+        return { kind, level, align, dir, sided, rtl: context.rtl };
+    };
+    // Where directions are kept, a paragraph without one is shown with dir="auto", so its left or right is read by
+    // its first letter.
+    const made = (runs, shape) => {
+        const rtl = shape.sided ? firstLetterRunsRightToLeft(runs) : null;
+        const align = rtl !== null && rtl !== shape.rtl ? opposite(shape.align) : shape.align;
+        return paragraph(runs, shape.kind, shape.level, align === 'start' ? undefined : align, shape.dir);
     };
     const start = context => {
         if (runs) return;
@@ -2435,7 +2509,7 @@ function readBlocks(container, collapse, { formats, blocks, links, images, menti
             const finished = finishParagraph(runs, collapse);
             // A line break shows a line even with nothing on it, such as a <br> between two paragraphs.
             if (!collapse || finished.length || hasBreak) {
-                paragraphs.push(paragraph(finished, block.kind, block.level, block.align));
+                paragraphs.push(made(finished, block));
             }
         }
         runs = null;
@@ -2549,13 +2623,14 @@ function readBlocks(container, collapse, { formats, blocks, links, images, menti
                 if (paragraphs.length === first && !inCell) {
                     const empty = resolve(childContext);
                     numbered = false;
-                    paragraphs.push(paragraph([], empty.kind, empty.level, empty.align));
+                    paragraphs.push(made([], empty));
                 }
             }
         }
     };
     walk(container, [], false, { target: null, kept: null },
-        { kind: 'paragraph', level: 0, word: false, lists: 0, ordered: false, align: 'start', rtl: false }, null);
+        { kind: 'paragraph', level: 0, word: false, lists: 0, ordered: false, align: 'start', sided: false,
+            dir: undefined, rtl: false }, null);
     finish();
     return paragraphs;
 }
@@ -2573,18 +2648,38 @@ function alignmentOf(value, rtl) {
     }
 }
 
-// A block's direction comes from its direction style or dir attribute. Its alignment comes from data-tb-align, its
-// text-align style, its align attribute (which on a table places the table instead), or being a <center>.
+// A block's direction comes from its direction style or dir attribute, where dir="auto" leaves it to the text, and its
+// left and right are read by that direction, else its parent's. Its alignment comes from data-tb-align, its text-align
+// style, its align attribute (which on a table places the table instead), or being a <center>, else from its parent,
+// where a left or right stays on its side when the block runs the other way.
 function aligned(element, parent) {
     const direction = styleValues(element, 'direction').findLast(value => value === 'ltr' || value === 'rtl')
         ?? element.getAttribute('dir')?.trim().toLowerCase();
-    const rtl = direction === 'rtl' ? true : direction === 'ltr' ? false : parent.rtl;
-    const align = alignmentOf(element.getAttribute('data-tb-align'), rtl)
-        ?? styleValues(element, 'text-align').map(value => alignmentOf(value, rtl)).findLast(value => value)
-        ?? (element.localName === 'table' ? null : alignmentOf(element.getAttribute('align'), rtl))
-        ?? (element.localName === 'center' ? 'center' : null);
-    return { ...parent, rtl, align: align ?? parent.align };
+    const dir = DIRECTIONS.includes(direction) ? direction : direction === 'auto' ? undefined : parent.dir;
+    const rtl = DIRECTIONS.includes(direction) ? direction === 'rtl' : parent.rtl;
+    const value = [element.getAttribute('data-tb-align'), ...styleValues(element, 'text-align').reverse(),
+        element.localName === 'table' ? null : element.getAttribute('align'),
+        element.localName === 'center' ? 'center' : null].find(each => alignmentOf(each, rtl));
+    if (value === undefined) {
+        const align = parent.sided && rtl !== parent.rtl ? opposite(parent.align) : parent.align;
+        return { ...parent, dir, rtl, align };
+    }
+    return {
+        ...parent, dir, rtl, align: alignmentOf(value, rtl),
+        sided: ['left', '-webkit-left', 'right', '-webkit-right'].includes(value.trim().toLowerCase()),
+    };
 }
+
+// The other end, for a left or right read in the other direction.
+const opposite = side => side === 'start' ? 'end' : 'start';
+
+// Whether the first letter, or left-to-right or right-to-left mark, runs right to left, as dir="auto" decides, or
+// null with none.
+function firstLetterRunsRightToLeft(runs) {
+    const letter = /[\p{L}\u200E\u200F]/u.exec(runs.map(run => run.text).join(''));
+    return letter ? letter[0] === '\u200F' || RIGHT_TO_LEFT_LETTER.test(letter[0]) : null;
+}
+const RIGHT_TO_LEFT_LETTER = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF\u{10800}-\u{10FFF}\u{1E800}-\u{1EFFF}]/u;
 
 // Our own data-tb-break="page", or a style that breaks the page before or after, as Word and Google Docs write.
 const isPageBreak = element => element.getAttribute('data-tb-break')?.trim().toLowerCase() === 'page'

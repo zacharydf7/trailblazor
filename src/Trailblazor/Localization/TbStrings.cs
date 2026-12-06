@@ -1873,6 +1873,12 @@ public static class TbStrings
     /// <summary>"Justify": names a rich text editor's button that stretches paragraphs' lines to both edges.</summary>
     public const string RichTextEditorJustify = "RichTextEditor.Justify";
 
+    /// <summary>"Left-to-right": names a rich text editor's button that makes paragraphs run left to right.</summary>
+    public const string RichTextEditorLeftToRight = "RichTextEditor.LeftToRight";
+
+    /// <summary>"Right-to-left": names a rich text editor's button that makes paragraphs run right to left.</summary>
+    public const string RichTextEditorRightToLeft = "RichTextEditor.RightToLeft";
+
     /// <summary>"Page break": names a rich text editor's button that inserts a page break, and each page break in
     /// the text.</summary>
     public const string RichTextEditorPageBreak = "RichTextEditor.PageBreak";
@@ -3689,6 +3695,8 @@ public static class TbStrings
         [RichTextEditorAlignCenter] = "Align center",
         [RichTextEditorAlignEnd] = "Align end",
         [RichTextEditorJustify] = "Justify",
+        [RichTextEditorLeftToRight] = "Left-to-right",
+        [RichTextEditorRightToLeft] = "Right-to-left",
         [RichTextEditorPageBreak] = "Page break",
         [RichTextEditorClearFormatting] = "Clear formatting",
         [RichTextEditorSource] = "HTML source",

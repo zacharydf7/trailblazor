@@ -86,6 +86,12 @@ internal static class RichTextEditorIcons
 
     public static Icon Justify { get; } = Aligning("M4 10h16M4 18h16");
 
+    // A paragraph mark over an arrow pointing the way the text runs. Left and right are the screen's, so neither
+    // mirrors.
+    public static Icon LeftToRight { get; } = Directing("M4 18.5h16m-2.5-2.5 2.5 2.5-2.5 2.5");
+
+    public static Icon RightToLeft { get; } = Directing("M20 18.5H4m2.5-2.5L4 18.5 6.5 21");
+
     // The foot of one page and the head of the next, with a dashed line between.
     public static Icon PageBreak { get; } = new($"<path {Lines} stroke-width=\"2\" d=\"M6 3v5h12V3M6 21v-5h12v5\" />"
         + $"<path {Lines} stroke-width=\"1.5\" d=\"M3 12h2M8 12h2M14 12h2M19 12h2\" />");
@@ -137,6 +143,10 @@ internal static class RichTextEditorIcons
     // Four lines of text: the first and third full width, the other two from `lines`.
     private static Icon Aligning(string lines) =>
         new($"<path {Lines} stroke-width=\"2\" d=\"M4 6h16M4 14h16{lines}\" />");
+
+    private static Icon Directing(string arrow) =>
+        new($"<path {Lines} stroke-width=\"2\" d=\"M12 13V3h5M16 3v10M12 3h-1.5a3 3 0 0 0 0 6H12\" />"
+            + $"<path {Lines} stroke-width=\"2\" d=\"{arrow}\" />");
 
     // Lines of text, the middle ones indented, with an arrow saying which way they move.
     private static Icon Indenting(string arrow) =>

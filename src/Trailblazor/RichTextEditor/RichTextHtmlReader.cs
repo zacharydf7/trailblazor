@@ -131,7 +131,7 @@ internal sealed partial class RichTextHtmlReader
     // Whether the paragraph's last line has text, so a block ending inside a cell needs a line break there.
     private bool _lineHasText;
     // The kind and level of the paragraph being read, set when its first text arrives.
-    private (RichTextParagraphKind Kind, int Level, string? Block, RichTextAlignment Alignment) _block;
+    private ParagraphShape _block;
     // The Word list marker being skipped and its text, which says, once it ends, whether its list is numbered.
     private Element? _markerElement;
     // The open <span data-mention>, whose text is one mention; one inside another is part of the outer one.
@@ -843,20 +843,40 @@ internal sealed partial class RichTextHtmlReader
         _ => null,
     };
 
-    // A block's direction comes from its direction style or dir attribute. Its alignment comes from data-tb-align, its
-    // text-align style, its align attribute (which on a table places the table instead), or being a <center>.
+    // A block's direction comes from its direction style or dir attribute, where dir="auto" leaves it to the text, and
+    // its left and right are read by that direction, else its parent's. Its alignment comes from data-tb-align, its
+    // text-align style, its align attribute (which on a table places the table instead), or being a <center>, else
+    // from its parent, where a left or right stays on its side when the block runs the other way.
     private static BlockContext Aligned(string name, Attributes attributes, BlockContext parent)
     {
-        var direction = StyleValues(attributes.Style, "direction").LastOrDefault(value => value is "ltr" or "rtl")
+        var dir = StyleValues(attributes.Style, "direction").LastOrDefault(value => value is "ltr" or "rtl")
             ?? attributes.Direction;
-        var rightToLeft = direction switch { "rtl" => true, "ltr" => false, _ => parent.RightToLeft };
-        var alignment = AlignmentOf(attributes.OwnAlign, rightToLeft)
-            ?? StyleValues(attributes.Style, "text-align").Select(value => AlignmentOf(value, rightToLeft))
-                .LastOrDefault(value => value is not null)
-            ?? (name == "table" ? null : AlignmentOf(attributes.Align, rightToLeft))
-            ?? (name == "center" ? RichTextAlignment.Center : null);
-        return parent with { RightToLeft = rightToLeft, Alignment = alignment ?? parent.Alignment };
+        var direction = dir switch
+        {
+            "rtl" => RichTextDirection.RightToLeft,
+            "ltr" => RichTextDirection.LeftToRight,
+            "auto" => RichTextDirection.Auto,
+            _ => parent.Direction,
+        };
+        var rightToLeft = dir switch { "rtl" => true, "ltr" => false, _ => parent.RightToLeft };
+        var value = new[] { attributes.OwnAlign }.Concat(StyleValues(attributes.Style, "text-align").Reverse())
+            .Append(name == "table" ? null : attributes.Align).Append(name == "center" ? "center" : null)
+            .FirstOrDefault(each => AlignmentOf(each, rightToLeft) is not null);
+        return value is null ? parent with
+        {
+            Direction = direction, RightToLeft = rightToLeft,
+            Alignment = parent.Sided && rightToLeft != parent.RightToLeft
+                ? Opposite(parent.Alignment) : parent.Alignment,
+        } : parent with
+        {
+            Direction = direction, RightToLeft = rightToLeft, Alignment = AlignmentOf(value, rightToLeft)!.Value,
+            Sided = value is "left" or "-webkit-left" or "right" or "-webkit-right",
+        };
     }
+
+    // The other end, for a left or right read in the other direction.
+    private static RichTextAlignment Opposite(RichTextAlignment side) =>
+        side == RichTextAlignment.Start ? RichTextAlignment.End : RichTextAlignment.Start;
 
     // Our own data-tb-break="page", or a style that breaks the page before or after, as Word and Google Docs write.
     private static bool IsPageBreak(Attributes attributes) => attributes.Break == "page"
@@ -882,13 +902,11 @@ internal sealed partial class RichTextHtmlReader
         }
     }
 
-    private (RichTextParagraphKind Kind, int Level, string? Block, RichTextAlignment Alignment) CurrentBlock() =>
-        Resolve(OpenContext);
+    private ParagraphShape CurrentBlock() => Resolve(OpenContext);
 
     // A Word list paragraph is numbered when its skipped marker is a number or letters. Only a kind that can be aligned
-    // keeps its alignment, and only where the schema keeps alignment.
-    private (RichTextParagraphKind Kind, int Level, string? Block, RichTextAlignment Alignment) Resolve(
-        BlockContext context)
+    // keeps its alignment and direction, and only where the schema keeps them.
+    private ParagraphShape Resolve(BlockContext context)
     {
         var (kind, level) = (context.Kind, context.Level);
         if (context.WordList)
@@ -897,15 +915,39 @@ internal sealed partial class RichTextHtmlReader
             (kind, level) = Allows(item) ? (item, context.Level) : (RichTextParagraphKind.Paragraph, 0);
         }
 
-        var aligned = _schema.Alignment && RichTextParagraph.CanAlign(kind);
-        return (kind, level, context.Block, aligned ? context.Alignment : RichTextAlignment.Start);
+        var canAlign = RichTextParagraph.CanAlign(kind);
+        var (aligns, directs) = (_schema.Alignment && canAlign, _schema.Direction && canAlign);
+        return new(kind, level, context.Block, aligns ? context.Alignment : RichTextAlignment.Start,
+            directs ? context.Direction : RichTextDirection.Auto,
+            aligns && directs && context.Sided && context.Direction == RichTextDirection.Auto, context.RightToLeft);
     }
 
-    // A block of the app's own is made by its name, and every other kind by its kind and level.
-    private static RichTextParagraph ParagraphOf(List<RichTextRun> runs,
-        (RichTextParagraphKind Kind, int Level, string? Block, RichTextAlignment Alignment) block) =>
-        block.Block is null ? new(runs, block.Kind, block.Level) { Alignment = block.Alignment }
-            : new(runs, block.Block) { Alignment = block.Alignment };
+    // A block of the app's own is made by its name, and every other kind by its kind and level. Where the schema keeps
+    // directions, a paragraph without one is shown with dir="auto", so its left or right is read by its first letter.
+    private static RichTextParagraph ParagraphOf(List<RichTextRun> runs, ParagraphShape block)
+    {
+        var alignment = block.Sided && FirstLetterRunsRightToLeft(runs) is { } rightToLeft
+            && rightToLeft != block.RightToLeft ? Opposite(block.Alignment) : block.Alignment;
+        return block.Block is null
+            ? new(runs, block.Kind, block.Level) { Alignment = alignment, Direction = block.Direction }
+            : new(runs, block.Block) { Alignment = alignment, Direction = block.Direction };
+    }
+
+    // Whether the first letter, or left-to-right or right-to-left mark, runs right to left, as dir="auto" decides, or
+    // null with none.
+    private static bool? FirstLetterRunsRightToLeft(List<RichTextRun> runs)
+    {
+        foreach (var rune in runs.SelectMany(run => run.Text.EnumerateRunes()))
+        {
+            if (Rune.IsLetter(rune) || rune.Value is 0x200E or 0x200F)
+            {
+                return rune.Value is 0x200F or (>= 0x0590 and <= 0x08FF) or (>= 0xFB1D and <= 0xFDFF)
+                    or (>= 0xFE70 and <= 0xFEFF) or (>= 0x10800 and <= 0x10FFF) or (>= 0x1E800 and <= 0x1EFFF);
+            }
+        }
+
+        return null;
+    }
 
     private bool Allows(RichTextParagraphKind kind) => _schema.Blocks.HasFlag(kind switch
     {
@@ -1567,11 +1609,16 @@ internal sealed partial class RichTextHtmlReader
     // Target is any href (a styled underline under it is the link's look); Kept is Target if the schema allows it.
     private readonly record struct LinkState(string? Target, string? Kept);
 
-    // The kind and level of paragraph an element's text goes in, the count of lists around it, and its alignment and
-    // direction.
+    // The kind and level of paragraph an element's text goes in, the count of lists around it, its alignment, whether
+    // that came from left or right, its direction, and the direction its left and right were read by.
     private readonly record struct BlockContext(RichTextParagraphKind Kind, int Level, bool WordList, int Lists,
-        bool Ordered, string? Block = null, RichTextAlignment Alignment = RichTextAlignment.Start,
-        bool RightToLeft = false);
+        bool Ordered, string? Block = null, RichTextAlignment Alignment = RichTextAlignment.Start, bool Sided = false,
+        RichTextDirection Direction = RichTextDirection.Auto, bool RightToLeft = false);
+
+    // What a paragraph is made as: its kind and level, the name of a block of the app's own, its alignment, its
+    // direction, whether its left or right is read again by its first letter, and the direction it was read by.
+    private readonly record struct ParagraphShape(RichTextParagraphKind Kind, int Level, string? Block,
+        RichTextAlignment Alignment, RichTextDirection Direction, bool Sided, bool RightToLeft);
 
     // A start tag's style, href, src and alt, the id and trigger of a mention, its text color, the mark and the block
     // it names, its align, data-tb-align, dir and data-tb-break in lowercase, and whether it closed itself.

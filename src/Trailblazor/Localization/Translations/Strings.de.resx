@@ -1694,6 +1694,12 @@
   <data name="RichTextEditor.Justify" xml:space="preserve">
     <value>Blocksatz</value>
   </data>
+  <data name="RichTextEditor.LeftToRight" xml:space="preserve">
+    <value>Von links nach rechts</value>
+  </data>
+  <data name="RichTextEditor.RightToLeft" xml:space="preserve">
+    <value>Von rechts nach links</value>
+  </data>
   <data name="RichTextEditor.PageBreak" xml:space="preserve">
     <value>Seitenumbruch</value>
   </data>

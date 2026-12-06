@@ -1,14 +1,15 @@
 namespace Trailblazor;
 
 /// <summary>What a <see cref="RichTextDocument"/> may keep when it reads HTML: its formats, its kinds of block, the
-/// URL schemes its links and images may use, and whether it keeps mentions and alignment. A format it doesn't allow is
-/// dropped while its text stays, a block it doesn't allow gives way to an allowed block around it or a plain
-/// paragraph, a rule, image or page break it doesn't allow is dropped, a mention it doesn't allow is plain text, and
-/// an alignment it doesn't allow leaves the paragraph aligned to the start.</summary>
+/// URL schemes its links and images may use, and whether it keeps mentions, alignment and direction. A format it
+/// doesn't allow is dropped while its text stays, a block it doesn't allow gives way to an allowed block around it or a
+/// plain paragraph, a rule, image or page break it doesn't allow is dropped, a mention it doesn't allow is plain text,
+/// an alignment it doesn't allow leaves the paragraph aligned to the start, and a direction it doesn't allow leaves the
+/// paragraph following the element it's shown in.</summary>
 public sealed record RichTextSchema
 {
     /// <summary>Every format and every block but images, tables and page breaks, links that use <c>http</c>,
-    /// <c>https</c>, <c>mailto</c> or <c>tel</c>, no mentions and no alignment.</summary>
+    /// <c>https</c>, <c>mailto</c> or <c>tel</c>, no mentions, no alignment and no direction.</summary>
     public static RichTextSchema Default { get; } = new();
 
     /// <summary>The formats to keep. Without <see cref="RichTextFormats.Link"/>, every link becomes plain text.
@@ -39,6 +40,11 @@ public sealed record RichTextSchema
     /// false, which leaves every paragraph aligned to the start.</summary>
     public bool Alignment { get; init; }
 
+    /// <summary>Whether to keep which way paragraphs run, as <see cref="RichTextParagraph.Direction"/>, from
+    /// <c>dir</c> or the <c>direction</c> style of the paragraph or a block around it. Defaults to false, which
+    /// leaves every paragraph <see cref="RichTextDirection.Auto"/>.</summary>
+    public bool Direction { get; init; }
+
     /// <summary>The names of the app's own marks to keep, each a <see cref="RichTextMark"/>'s name. A mark's element,
     /// or a <c>span</c> with its name in <c>data-tb-mark</c>, reads as text with that mark when the name is listed
     /// here, and as its text alone otherwise. Defaults to none.</summary>
@@ -62,19 +68,20 @@ public sealed record RichTextSchema
     } = [];
 
     /// <summary>Whether this schema keeps the same formats, blocks, link schemes, image schemes, mentions, marks,
-    /// blocks of the app's own and alignment as another, with the schemes, the marks and those blocks listed in the
-    /// same order; schemes compare without regard to case.</summary>
+    /// blocks of the app's own, alignment and direction as another, with the schemes, the marks and those blocks listed
+    /// in the same order; schemes compare without regard to case.</summary>
     /// <param name="other">The schema to compare with.</param>
     public bool Equals(RichTextSchema? other) => other is not null && Formats == other.Formats
         && Blocks == other.Blocks && LinkSchemes.SequenceEqual(other.LinkSchemes, StringComparer.OrdinalIgnoreCase)
         && ImageSchemes.SequenceEqual(other.ImageSchemes, StringComparer.OrdinalIgnoreCase)
         && Mentions == other.Mentions && Marks.SequenceEqual(other.Marks, StringComparer.Ordinal)
-        && CustomBlocks.SequenceEqual(other.CustomBlocks, StringComparer.Ordinal) && Alignment == other.Alignment;
+        && CustomBlocks.SequenceEqual(other.CustomBlocks, StringComparer.Ordinal) && Alignment == other.Alignment
+        && Direction == other.Direction;
 
     /// <summary>A hash code that equal schemas share.</summary>
     public override int GetHashCode() =>
         HashCode.Combine(Formats, Blocks, LinkSchemes.Count, ImageSchemes.Count, Mentions, Marks.Count,
-            CustomBlocks.Count, Alignment);
+            CustomBlocks.Count, (Alignment, Direction));
 
     internal bool AllowsLink(string url) => Allows(LinkSchemes, url);
 

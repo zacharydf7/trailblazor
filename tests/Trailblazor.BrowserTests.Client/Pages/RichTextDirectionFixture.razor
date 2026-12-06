@@ -1,0 +1,23 @@
+@page "/rich-text-direction"
+
+@* An editor whose paragraphs can be aligned and have a direction, in a left-to-right page, with telemetry so the script
+   reports what it counts. Its value shows as text and as markup outside the editor, and can be set from .NET. *@
+<TbRichTextEditor Label="Notes" @bind-Value="_notes" UpdateOnInput AllowAlignment AllowDirection
+                  TelemetryName="letter" />
+<output data-testid="notes">@_notes</output>
+<div data-testid="shown">@((MarkupString)RichTextDocument.Parse(_notes, Schema).ToHtml())</div>
+<TbTextField TValue="string" Label="Source" @bind-Value="_source" UpdateOnInput />
+<TbButton OnClick="() => _notes = _source">Set notes</TbButton>
+@* The same in a right-to-left box, starting with a paragraph of digits only. *@
+<div dir="rtl">
+    <TbRichTextEditor Label="Arabic notes" @bind-Value="_arabic" UpdateOnInput AllowDirection />
+    <output data-testid="arabic">@_arabic</output>
+</div>
+
+@code {
+    private static readonly RichTextSchema Schema = new() { Alignment = true, Direction = true };
+
+    private string? _notes;
+    private string? _source;
+    private string? _arabic = "<p>2026</p>";
+}

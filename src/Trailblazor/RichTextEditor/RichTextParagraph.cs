@@ -125,8 +125,8 @@ public sealed class RichTextParagraph
         Kind = RichTextParagraphKind.Block;
     }
 
-    /// <summary>Creates a paragraph like this one with other runs: the same kind, level, cell, block and alignment.
-    /// Use it to change a paragraph's text or formats without knowing each kind's constructor, as in a
+    /// <summary>Creates a paragraph like this one with other runs: the same kind, level, cell, block, alignment and
+    /// direction. Use it to change a paragraph's text or formats without knowing each kind's constructor, as in a
     /// <see cref="TbRichTextEditor.TransformPaste"/>. An image, which has no runs, is returned as it is.</summary>
     /// <param name="runs">The new runs, in order.</param>
     /// <exception cref="ArgumentException">The paragraph is a rule, a page break or an image and the runs have text.
@@ -141,8 +141,8 @@ public sealed class RichTextParagraph
         }
 
         return Cell is not null ? new(runs, Cell)
-            : Block is not null ? new(runs, Block) { Alignment = Alignment }
-            : new(runs, Kind, Level) { Alignment = Alignment };
+            : Block is not null ? new(runs, Block) { Alignment = Alignment, Direction = Direction }
+            : new(runs, Kind, Level) { Alignment = Alignment, Direction = Direction };
     }
 
     /// <summary>The runs, in order. An empty paragraph has none.</summary>
@@ -186,6 +186,28 @@ public sealed class RichTextParagraph
             field = value == RichTextAlignment.Start || CanAlign(Kind) ? value
                 : throw new ArgumentException("Only a paragraph, a heading, a quote or a block of the app's own can "
                     + "be aligned.", nameof(value));
+        }
+    }
+
+    /// <summary>Which way the paragraph's text runs. The kinds that can be aligned can have a direction too; every
+    /// other kind is <see cref="RichTextDirection.Auto"/>, following the element it's shown in.</summary>
+    /// <exception cref="ArgumentException">A direction other than <see cref="RichTextDirection.Auto"/> is given to a
+    /// paragraph that can't be aligned.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The direction isn't one of <see cref="RichTextDirection"/>'s.
+    /// </exception>
+    public RichTextDirection Direction
+    {
+        get;
+        init
+        {
+            if (!Enum.IsDefined(value))
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), value, "There is no such direction.");
+            }
+
+            field = value == RichTextDirection.Auto || CanAlign(Kind) ? value
+                : throw new ArgumentException("Only a paragraph, a heading, a quote or a block of the app's own can "
+                    + "have a direction.", nameof(value));
         }
     }
 

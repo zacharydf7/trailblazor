@@ -1694,6 +1694,12 @@
   <data name="RichTextEditor.Justify" xml:space="preserve">
     <value>Uitvullen</value>
   </data>
+  <data name="RichTextEditor.LeftToRight" xml:space="preserve">
+    <value>Van links naar rechts</value>
+  </data>
+  <data name="RichTextEditor.RightToLeft" xml:space="preserve">
+    <value>Van rechts naar links</value>
+  </data>
   <data name="RichTextEditor.PageBreak" xml:space="preserve">
     <value>Pagina-einde</value>
   </data>

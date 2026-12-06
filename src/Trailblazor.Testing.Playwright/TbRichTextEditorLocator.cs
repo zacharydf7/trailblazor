@@ -32,13 +32,50 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
 
     /// <summary>How the paragraph with this text is aligned, read from <see cref="HtmlAsync"/>: a <c>'\n'</c> in the
     /// text is a line break. Throws when no paragraph, or more than one, has the text.</summary>
-    public async Task<RichTextAlignment> AlignmentOfAsync(string paragraph)
+    public async Task<RichTextAlignment> AlignmentOfAsync(string paragraph) =>
+        (await ParagraphWithAsync(paragraph)).Alignment;
+
+    /// <summary>Which way the paragraph with this text runs, read from <see cref="HtmlAsync"/>: a <c>'\n'</c> in the
+    /// text is a line break. A paragraph without a direction of its own is <see cref="RichTextDirection.Auto"/>.
+    /// Throws when no paragraph, or more than one, has the text.</summary>
+    public async Task<RichTextDirection> DirectionOfAsync(string paragraph) =>
+        (await ParagraphWithAsync(paragraph)).Direction;
+
+    /// <summary>Gives the paragraph with this text a direction as its toolbar buttons do: puts the caret at the
+    /// paragraph's end, presses Left-to-right or Right-to-left (for <see cref="RichTextDirection.Auto"/>, the pressed
+    /// one, which takes the direction off), and leaves the editor, which commits it, then waits until the app has it.
+    /// Does nothing when the paragraph has that direction already. A <c>'\n'</c> in the text is a line break. The
+    /// editor needs <c>AllowDirection</c> and its toolbar.</summary>
+    public async Task SetDirectionAsync(string paragraph, RichTextDirection direction)
+    {
+        var current = (await ParagraphWithAsync(paragraph)).Direction;
+        var pressed = (direction == RichTextDirection.Auto ? current : direction) == RichTextDirection.RightToLeft
+            ? "rtl" : "ltr";
+        var button = Input.Locator("xpath=ancestor::*[@data-part='editor']")
+            .Locator($"[data-part=toolbar] button[data-direction='{pressed}']");
+        if (await button.CountAsync() == 0)
+        {
+            throw new InvalidOperationException("The editor has no direction buttons: it needs AllowDirection and its "
+                + "toolbar.");
+        }
+
+        if (current == direction)
+        {
+            return;
+        }
+
+        await CaretAtEndAsync(paragraph);
+        await button.ClickAsync();
+        await BlurAndWaitAsync();
+    }
+
+    private async Task<RichTextParagraph> ParagraphWithAsync(string text)
     {
         var found = RichTextDocument.Parse(await HtmlAsync(), Readable).Paragraphs
-            .Where(each => each.Text == paragraph).ToList();
-        return found.Count == 1 ? found[0].Alignment : throw new InvalidOperationException(found.Count == 0
-            ? $"The editor has no paragraph \"{paragraph}\"."
-            : $"The editor has {found.Count} paragraphs \"{paragraph}\", so which one to read is unclear.");
+            .Where(each => each.Text == text).ToList();
+        return found.Count == 1 ? found[0] : throw new InvalidOperationException(found.Count == 0
+            ? $"The editor has no paragraph \"{text}\"."
+            : $"The editor has {found.Count} paragraphs \"{text}\", so which one to read is unclear.");
     }
 
     /// <summary>Aligns the paragraph with this text as its toolbar button does: puts the caret at the paragraph's
@@ -70,12 +107,13 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
         await BlurAndWaitAsync();
     }
 
-    // Keeps every kind of block and the alignment; the HTML already holds only what the editor allows.
+    // Keeps every kind of block, the alignment and the direction; the HTML already holds only what the editor allows.
     private static readonly RichTextSchema Readable = new()
     {
         Blocks = RichTextSchema.Default.Blocks | RichTextBlocks.Images | RichTextBlocks.Tables
             | RichTextBlocks.PageBreaks,
         Alignment = true,
+        Direction = true,
     };
 
     // Puts the caret after the paragraph's own text, before its closing line break and any list nested in it.

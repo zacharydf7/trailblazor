@@ -1691,6 +1691,12 @@
   <data name="RichTextEditor.Justify" xml:space="preserve">
     <value>两端对齐</value>
   </data>
+  <data name="RichTextEditor.LeftToRight" xml:space="preserve">
+    <value>从左向右</value>
+  </data>
+  <data name="RichTextEditor.RightToLeft" xml:space="preserve">
+    <value>从右向左</value>
+  </data>
   <data name="RichTextEditor.PageBreak" xml:space="preserve">
     <value>分页符</value>
   </data>

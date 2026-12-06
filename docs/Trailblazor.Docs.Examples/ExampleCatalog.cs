@@ -11370,9 +11370,11 @@ public static class ExampleCatalog
                     typeof(RichTextEditorTablesExample)),
                 new("alignment-and-page-breaks", "Alignment and page breaks", "`AllowAlignment` adds Align start, "
                     + "Align center, Align end and Justify buttons to the toolbar, which align the selected "
-                    + "paragraphs, headings, quotes and blocks of your own. Start and end follow the direction of "
-                    + "the element the text is shown in, from `dir` on the editor or the page, not the language of "
-                    + "the text: Align start is the left in a left-to-right page and the right under `dir=\"rtl\"`. "
+                    + "paragraphs, headings, quotes and blocks of your own. Start and end follow the way the text "
+                    + "runs, not its language: the paragraph's own direction with `AllowDirection` (see Mixed "
+                    + "directions), or else the direction of the element the text is shown in, from `dir` on the "
+                    + "editor or the page. Align start is the left in a left-to-right page and the right under "
+                    + "`dir=\"rtl\"`. "
                     + "With `RichTextBlocks.PageBreaks` in `Blocks`, the Page break button or Ctrl+Enter (Cmd+Enter "
                     + "on macOS) puts in a page break, which shows as a dashed line with its name under it and starts "
                     + "a new page when the text is printed.\n\n"
@@ -11383,13 +11385,32 @@ public static class ExampleCatalog
                     + "- Text pasted from Word or Google Docs keeps its alignment and page breaks when the editor "
                     + "allows them, and code that reads the value keeps them with `RichTextSchema.Alignment` and "
                     + "`RichTextBlocks.PageBreaks`.\n"
-                    + "- The value doesn't keep a paragraph's direction. Text pasted from a right-to-left document "
-                    + "keeps its alignment as start or end by its own `dir`, so shown in a left-to-right editor or "
-                    + "page it lines up on the other side. Edit and show right-to-left text inside an element with "
-                    + "`dir=\"rtl\"`, as the [right-to-left guide](guides/right-to-left) describes.\n"
+                    + "- Text pasted from a right-to-left document keeps its alignment as start or end by its own "
+                    + "`dir`. Without `AllowDirection` the value doesn't keep that direction, so shown in a "
+                    + "left-to-right editor or page the text lines up on the other side; with it, each paragraph "
+                    + "keeps its direction and its side, as Mixed directions shows.\n"
                     + "- `ToMarkdown` leaves alignment out, writing an aligned paragraph or heading as an unaligned "
                     + "one, and leaves page breaks out.",
                     typeof(RichTextEditorLayoutExample)),
+                new("mixed-directions", "Mixed directions", "`AllowDirection` lets each paragraph run left to right "
+                    + "or right to left, for text that mixes languages, such as an English letter quoting an Arabic "
+                    + "address. The Left-to-right and Right-to-left buttons, after the alignment buttons, set the "
+                    + "selected paragraphs' direction, or take it off again when they all have it. A paragraph "
+                    + "without a direction runs the way its first letter does, so Arabic typed into a left-to-right "
+                    + "editor starts on the right on its own. Align start and Align end follow each paragraph's own "
+                    + "direction.\n\n"
+                    + "- In the value, a paragraph with a direction has `dir=\"ltr\"` or `dir=\"rtl\"`, which the "
+                    + "browser follows wherever the value is shown. A paragraph without one has no `dir`, and "
+                    + "follows the element the value is shown in: give it a direction to keep its side there too.\n"
+                    + "- Paragraphs, headings, quotes and blocks of your own can have a direction; list items and "
+                    + "table cells follow the editor.\n"
+                    + "- Text pasted from Word or Google Docs keeps each paragraph's direction, from `dir` or the "
+                    + "`direction` style, and code that reads the value keeps it with `RichTextSchema.Direction`. "
+                    + "Google Docs writes `dir=\"ltr\"` on every left-to-right paragraph, so those keep it too.\n"
+                    + "- For text that runs one way throughout, set `dir` on the editor or the page instead, as the "
+                    + "[right-to-left guide](guides/right-to-left) describes.\n"
+                    + "- `ToMarkdown` leaves directions out.",
+                    typeof(RichTextEditorDirectionExample)),
                 new("page-view-and-printing", "Page view and printing", "`PageSetup` shows the text as a page of "
                     + "the paper and margins a `RichTextPageSetup` gives: `Paper` (Letter, Legal, A4 or A5), "
                     + "`Landscape`, and `Margin` as one to four lengths in `in`, `cm`, `mm` or `pt`, in the order of "
@@ -11666,7 +11687,9 @@ public static class ExampleCatalog
                     { When = "In the text, while the floating toolbar shows" },
             ],
             RightToLeftKeys = "In the toolbar and the floating toolbar, Left moves to the next button and Right "
-                + "to the previous one.",
+                + "to the previous one. In the text, Left and Right follow the paragraph the caret is in, which can "
+                + "run the other way from the page: one with a direction of its own, or, with AllowDirection, one "
+                + "whose first letter is right-to-left.",
             Labeling =
             [
                 "The `Label` names the editing area with `aria-labelledby`, since it isn't a form control a `<label>` "
@@ -11695,9 +11718,9 @@ public static class ExampleCatalog
                     + "match\", \"Match case\", \"Whole word\", \"Close\", \"Replace\" and \"Replace all\". Match case "
                     + "and Whole word say whether they are pressed, and so does the toolbar's button while the bar "
                     + "shows. `Labels` changes these.",
-                "The alignment buttons are named \"Align start\", \"Align center\", \"Align end\" and \"Justify\", and "
-                    + "the Page break button \"Page break\", the name each page break in the text has too; `Labels` "
-                    + "changes these.",
+                "The alignment buttons are named \"Align start\", \"Align center\", \"Align end\" and \"Justify\", the "
+                    + "direction buttons \"Left-to-right\" and \"Right-to-left\", and the Page break button \"Page "
+                    + "break\", the name each page break in the text has too; `Labels` changes these.",
                 "The Print button is named \"Print\" and names Ctrl+P and Cmd+P in `aria-keyshortcuts`; "
                     + "`Labels.Print` changes its name.",
                 "The button of one of your own marks is named by its `Label`, or by the mark's name without one, "
@@ -11710,8 +11733,8 @@ public static class ExampleCatalog
             Announcements =
             [
                 "A validation message that appears as someone edits the field is read out once, as on every field.",
-                "Each format, block and alignment button's state is announced through `aria-pressed`, and it follows "
-                    + "the selection as the caret moves.",
+                "Each format, block, alignment and direction button's state is announced through `aria-pressed`, and "
+                    + "it follows the selection as the caret moves.",
                 "The Text color menu's button doesn't say the selection's color; as the menu opens, that color "
                     + "is its checked item, with none checked when the selection has more than one.",
                 "As mention suggestions come in, their count is read out when it changes, such as \"Suggestions: "
@@ -11737,8 +11760,8 @@ public static class ExampleCatalog
                     + "the arrow keys moving between its buttons. Each format and block button uses `aria-pressed` to "
                     + "report whether it applies to all of the selection, part of it (mixed) or none, and names its "
                     + "shortcuts with `aria-keyshortcuts`. An alignment button is pressed when every selected "
-                    + "paragraph that can be aligned has its alignment; it's never mixed. The Link button has "
-                    + "`aria-haspopup=\"dialog\"`.",
+                    + "paragraph that can be aligned has its alignment; it's never mixed, and a direction button is "
+                    + "pressed the same way. The Link button has `aria-haspopup=\"dialog\"`.",
                 "The link dialog is a modal [dialog](components/dialog) with labeled fields, and focus returns to the "
                     + "editor, with the selection it had, when it closes.",
                 "Formats are real `<strong>`, `<em>`, `<u>`, `<s>`, `<sub>`, `<sup>`, `<code>`, `<mark>` and `<a>` "
@@ -11762,6 +11785,12 @@ public static class ExampleCatalog
                     + "show the value it's heard as a plain separator. The caret steps over it, and Backspace or "
                     + "Delete next to it removes it, as with a rule.",
                 "Screen readers don't announce alignment.",
+                "A paragraph's direction is its `dir`, which the browser follows to order its text and screen "
+                    + "readers follow to read it. With `AllowDirection`, a paragraph without one has `dir=\"auto\"` "
+                    + "in the editor, so it runs the way its first letter does. Screen readers don't announce the "
+                    + "direction, nor the language: set `lang` on the page or the element around the editor for the "
+                    + "main language. The value doesn't keep a paragraph's `lang`, so a screen reader reads a quoted "
+                    + "Arabic paragraph in the page's language unless it detects the language itself.",
                 "The page view changes only how the editing area looks: it stays one multi-line `textbox`, with no "
                     + "page edges for screen readers to cross. It reflows to the window's width, down to 320 pixels "
                     + "and at 400% zoom, without scrolling sideways, and its text resizes as on the rest of the page. "
@@ -11787,6 +11816,9 @@ public static class ExampleCatalog
                     + "mark can be, such as `kbd`.",
                 "Don't let alignment be the only sign of what a paragraph is, such as a centered line standing for "
                     + "a title: use a heading.",
+                "In the editor, a paragraph without a direction runs the way its first letter does, but where the "
+                    + "value is shown it follows the element around it. Give right-to-left paragraphs in left-to-right "
+                    + "text a direction, or show the value inside an element with the right `dir`.",
                 "Give each of your own kinds of block a `Label`, and say what a block is in its text, such as "
                     + "\"Note:\" at the start of a callout: a screen reader reads it as a plain paragraph, "
                     + "whatever your style makes it look like.",
@@ -11928,6 +11960,14 @@ public static class ExampleCatalog
                 "bUnit runs no script, so to test alignment or page breaks there, give `EnterAsync` the HTML they "
                     + "make, such as `<p data-tb-align=\"center\">Title</p><hr data-tb-break=\"page\">`. The editor "
                     + "keeps it only with `AllowAlignment` or `RichTextBlocks.PageBreaks`.",
+                "`DirectionOf(text)` (`DirectionOfAsync` in Playwright) reads the paragraph's direction the same way: "
+                    + "`Auto` for one without a direction of its own.",
+                "In Playwright, `SetDirectionAsync(text, RichTextDirection.RightToLeft)` clicks a direction button "
+                    + "with the caret in that paragraph, the pressed one for `Auto`, and waits until the app has the "
+                    + "value.",
+                "bUnit runs no script, so to test directions there, give `EnterAsync` the HTML the direction buttons "
+                    + "would make, such as `<p dir=\"rtl\">عنوان</p>`. The editor keeps it only with "
+                    + "`AllowDirection`.",
                 "A page break is the `separator` named \"Page break\": in Playwright, "
                     + "`GetByRole(AriaRole.Separator, new() { Name = \"Page break\" })`.",
                 "The Print button calls the browser's `print()`, whose dialog a test can't close. In Playwright, "
@@ -11957,6 +11997,8 @@ public static class ExampleCatalog
                 "With a `TelemetryName`, each click of an alignment button while the selection has a paragraph that "
                     + "can be aligned counts one `align` in `trailblazor.control.used`, and each page break put in by "
                     + "its button, Ctrl+Enter or a slash command counts one `page_break`.",
+                "With a `TelemetryName`, each click of a direction button while the selection has a paragraph that "
+                    + "can have a direction counts one `direction` in `trailblazor.control.used`.",
                 "With a `TelemetryName`, each press of Print or Ctrl+P counts one `print` in "
                     + "`trailblazor.control.used`, whether or not the dialog prints. The text itself is never "
                     + "recorded.",
