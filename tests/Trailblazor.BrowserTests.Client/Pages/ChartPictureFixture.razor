@@ -1,0 +1,56 @@
+@page "/chart-picture"
+@using System.Buffers.Binary
+
+@* A chart, a pie and a sparkline, and a button that turns each into a PNG and reads the size from the PNG's header,
+   with whether the chart's SVG had every color resolved. Another chart sits in a dark region with its own palette,
+   and a second button writes both charts' SVGs. *@
+<TbChart @ref="_chart" TItem="Month" Items="Months" X="month => month.Name" Title="Rescues by month"
+         data-testid="page-chart">
+    <TbBarSeries Name="Rescues" Value="month => month.Rescues" />
+    <TbLineSeries Name="Searches" Value="month => month.Searches" />
+</TbChart>
+<div data-tb-theme="dark" data-tb-palette="sand">
+    <TbChart @ref="_regionChart" TItem="Month" Items="Months" X="month => month.Name" Title="Rescues in the region"
+             data-testid="region-chart">
+        <TbBarSeries Name="Rescues" Value="month => month.Rescues" />
+    </TbChart>
+</div>
+<TbPieChart @ref="_pie" TItem="Month" Items="Months" Label="month => month.Name" Value="month => month.Rescues"
+            Title="Rescues by month" Donut />
+<TbSparkline @ref="_sparkline" Values="Months.Select(month => month.Rescues)" AriaLabel="Rescues, rising" />
+<TbButton OnClick="MakePicturesAsync">Make pictures</TbButton>
+<output aria-label="Pictures">@_pictures</output>
+<TbButton OnClick="MakeSvgsAsync">Make SVGs</TbButton>
+<pre data-testid="page-svg">@_pageSvg</pre>
+<pre data-testid="region-svg">@_regionSvg</pre>
+
+@code {
+    private static readonly Month[] Months = [new("May", 2, 5), new("Jun", 5, 3), new("Jul", 9, 4)];
+    private TbChart<Month>? _chart;
+    private TbChart<Month>? _regionChart;
+    private TbPieChart<Month>? _pie;
+    private TbSparkline<int>? _sparkline;
+    private string _pictures = "";
+    private string _pageSvg = "";
+    private string _regionSvg = "";
+
+    private async Task MakePicturesAsync()
+    {
+        var svg = await _chart!.ToSvgAsync(640, 360);
+        _pictures = string.Join(", ", Size("chart", await _chart.ToPngAsync(640, 360)),
+            Size("pie", await _pie!.ToPngAsync(300, 200)), Size("sparkline", await _sparkline!.ToPngAsync(120, 32)),
+            svg.Contains("var(") ? "colors unresolved" : "colors resolved");
+    }
+
+    private async Task MakeSvgsAsync() =>
+        (_pageSvg, _regionSvg) = (await _chart!.ToSvgAsync(640, 360), await _regionChart!.ToSvgAsync(640, 360));
+
+    // A PNG starts with its signature, then its header's chunk, which holds its width and height.
+    private static string Size(string name, byte[] png) =>
+        png.AsSpan(0, 8).SequenceEqual(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A })
+            ? $"{name} {BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(16))}x"
+                + $"{BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(20))}"
+            : $"{name} isn't a PNG";
+
+    private sealed record Month(string Name, int Rescues, int Searches);
+}

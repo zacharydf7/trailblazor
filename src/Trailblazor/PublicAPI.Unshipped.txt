@@ -1007,3 +1007,9 @@ override Trailblazor.RichTextPageSetup.GetHashCode() -> int
 override Trailblazor.RichTextPageSetup.ToString() -> string!
 static Trailblazor.RichTextPageSetup.operator !=(Trailblazor.RichTextPageSetup? left, Trailblazor.RichTextPageSetup? right) -> bool
 static Trailblazor.RichTextPageSetup.operator ==(Trailblazor.RichTextPageSetup? left, Trailblazor.RichTextPageSetup? right) -> bool
+Trailblazor.TbChart<TItem>.ToPngAsync(int width, int height) -> System.Threading.Tasks.Task<byte[]!>!
+Trailblazor.TbChart<TItem>.ToSvgAsync(int width, int height) -> System.Threading.Tasks.Task<string!>!
+Trailblazor.TbPieChart<TItem>.ToPngAsync(int width, int height) -> System.Threading.Tasks.Task<byte[]!>!
+Trailblazor.TbPieChart<TItem>.ToSvgAsync(int width, int height) -> System.Threading.Tasks.Task<string!>!
+Trailblazor.TbSparkline<TValue>.ToPngAsync(int width, int height) -> System.Threading.Tasks.Task<byte[]!>!
+Trailblazor.TbSparkline<TValue>.ToSvgAsync(int width, int height) -> System.Threading.Tasks.Task<string!>!

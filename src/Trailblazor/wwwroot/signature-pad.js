@@ -1,3 +1,5 @@
+export { toPng } from './svg-to-png.js';
+
 const svgNamespace = 'http://www.w3.org/2000/svg';
 
 // A press on the pad draws a stroke until it lifts, in the space its viewBox gives, whatever size it's shown at. The
@@ -83,21 +85,4 @@ export function createSignaturePad(surface) {
             surface.removeAttribute('data-ready');
         },
     };
-}
-
-// The browser draws the signature's SVG onto a canvas, which encodes it as a PNG that .NET reads as a stream.
-export async function toPng(svg, imageWidth, imageHeight) {
-    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
-    try {
-        const image = new Image();
-        image.src = url;
-        await image.decode();
-        const canvas = document.createElement('canvas');
-        canvas.width = imageWidth;
-        canvas.height = imageHeight;
-        canvas.getContext('2d').drawImage(image, 0, 0, imageWidth, imageHeight);
-        return await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-    } finally {
-        URL.revokeObjectURL(url);
-    }
 }

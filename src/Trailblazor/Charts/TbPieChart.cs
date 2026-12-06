@@ -232,8 +232,11 @@ public partial class TbPieChart<TItem>
     // A slice's classes: the color its item's place gives it, marked as a repeat once the colors start over, and its
     // tone's color in place of that when it has one, which repeats nothing.
     private static string? Color(int place, Row row) => ClassNames.Join($"tb-chart__series--{place % Slots + 1}",
-        place >= Slots && row.Tone is null ? "tb-chart__series--repeat" : null,
+        IsRepeat(place, row) ? "tb-chart__series--repeat" : null,
         row.Tone is { } tone ? ClassNames.Modifier("tb-chart__tone", tone) : null);
+
+    // A slice past the eighth with the color of the one eight before it, which it differs from by more than color.
+    private static bool IsRepeat(int place, Row row) => place >= Slots && row.Tone is null;
 
     // One line for each item, for the script to read. A name with a line break in it would count as two.
     private static string Places(List<Row> rows) =>

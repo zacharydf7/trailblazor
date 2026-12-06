@@ -1,0 +1,44 @@
+@using System.Text
+@inject IBrowserService Browser
+
+<TbStack Gap="3">
+    <TbChart @ref="_chart" TItem="Month" Items="Months" X="month => month.Name" Title="Rescues by month">
+        <TbBarSeries Name="Rescues" Value="month => month.Rescues" />
+        <TbLineSeries Name="Searches" Value="month => month.Searches" />
+    </TbChart>
+    <TbStack Row Gap="2">
+        <TbButton OnClick="SavePngAsync">Save as PNG</TbButton>
+        <TbButton Variant="Variant.Outlined" OnClick="SaveSvgAsync">Save as SVG</TbButton>
+        <TbButton Variant="Variant.Outlined" OnClick="SaveCsvAsync">Save the data as CSV</TbButton>
+    </TbStack>
+</TbStack>
+
+@code {
+    private static readonly Month[] Months =
+        [new("May", 2, 5), new("Jun", 5, 3), new("Jul", 9, 4), new("Aug", 7, 6), new("Sep", 3, 2)];
+
+    private TbChart<Month>? _chart;
+
+    private async Task SavePngAsync()
+    {
+        var png = await _chart!.ToPngAsync(1200, 600);
+        await Browser.DownloadAsync(new MemoryStream(png), "rescues-by-month.png", "image/png");
+    }
+
+    private async Task SaveSvgAsync()
+    {
+        var svg = await _chart!.ToSvgAsync(1200, 600);
+        await Browser.DownloadAsync(new MemoryStream(Encoding.UTF8.GetBytes(svg)), "rescues-by-month.svg",
+            "image/svg+xml");
+    }
+
+    // The values the chart's data table holds, for a report to carry beside the picture.
+    private async Task SaveCsvAsync()
+    {
+        var csv = string.Join("\r\n",
+            ["Month,Rescues,Searches", .. Months.Select(month => $"{month.Name},{month.Rescues},{month.Searches}")]);
+        await Browser.DownloadAsync(new MemoryStream(Encoding.UTF8.GetBytes(csv)), "rescues-by-month.csv", "text/csv");
+    }
+
+    private sealed record Month(string Name, int Rescues, int Searches);
+}

@@ -13,6 +13,8 @@ public partial class TbSparkline<TValue>
     // The drawing has this box however large the sparkline is, and is stretched to fit it.
     private static readonly string Box = $"0 0 {ChartPath.Grid} {ChartPath.Grid}";
 
+    private ElementReference _picture;
+
     /// <summary>A label this sparkline's use is counted under, such as <c>"hikers-this-week"</c>, so the app can
     /// count how often people see it through the <c>Trailblazor</c> meter. Controls that share a label count
     /// together; a control without one isn't counted. It names what the control shows, never the user.</summary>

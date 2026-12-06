@@ -42,6 +42,7 @@ import './bar-drag.js';
 import './roving-focus.js';
 import './scroll-edges.js';
 import './scroll-window.js';
+import './svg-to-png.js';
 import './swipe.js';
 import './autocomplete.js';
 import './browser.js';

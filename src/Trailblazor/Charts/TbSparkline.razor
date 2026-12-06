@@ -1,9 +1,11 @@
 @namespace Trailblazor
+@using Trailblazor.Primitives
 @typeparam TValue
 @inherits TbComponentBase
+@inject JsModuleLoader Modules
 
 @* A picture with a name, or one hidden from screen readers when the text beside it says what it shows. *@
-<svg @attributes="AdditionalAttributes" role="@(Name is null ? null : "img")" aria-label="@Name"
+<svg @ref="_picture" @attributes="AdditionalAttributes" role="@(Name is null ? null : "img")" aria-label="@Name"
      aria-hidden="@(Name is null ? "true" : null)" focusable="false" viewBox="@Box" preserveAspectRatio="none"
      style="@Styles.Join(Width is null ? null : $"--tb-sparkline-width: {Width}",
                 Height is null ? null : $"--tb-sparkline-height: {Height}",

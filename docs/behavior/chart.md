@@ -160,6 +160,9 @@ Familiar apps: Excel and Google Sheets charts, Grafana panels, Highcharts' acces
 - [x] On a static page the chart draws and its table opens. `ChartTests.Chart_ShouldDrawAndOpenItsTable_WhenThePageIsStatic`
 - [x] The drawing is one image named by its kind and its series, inside a figure named by the chart's title. `TbChartTests.Render_ShouldNameTheFigureByItsTitleAndTheDrawingByItsKindAndSeries_WhenGivenATitle`
 - [x] On an interactive page the point that has the tab stop is the only other image, and a point focus has left is no longer one. `ChartTests.Keys_ShouldMoveBetweenNamedPoints_WhenThePlotHasFocus`
+- [x] A picture of the chart from `ToSvgAsync` or `ToPngAsync` has the chart's `Title` as its `title` and the drawing's name as its `desc`, writes its legend and axis labels as text, leaves out hidden series, and is drawn in the colors the chart shows in its theme and palette, a dark or palette region's included. `TbChartPictureTests.ToSvgAsync_ShouldWriteTheTitleSummaryLegendAndAxisLabels_WhenCalled`, `TbChartPictureTests.ToSvgAsync_ShouldLeaveOutHiddenSeries_WhenASeriesIsHidden`, `TbChartPictureTests.ToSvgAsync_ShouldDrawInTheColorsThePageShows_WhenGivenATheme`, `ChartPictureTests.ToSvgAsync_ShouldDrawInTheColorsTheChartShows_WhenThePageOrItsRegionIsDark`
+- [x] `ToPngAsync` brings a PNG of the asked size from the browser to the app. `ChartPictureTests.ToPngAsync_ShouldBringAPngOfTheAskedSizeToDotNet_WhenCalled`
+- [x] A picture keeps no room for a second value axis's labels when that axis has none to show. `TbChartPictureTests.ToSvgAsync_ShouldDrawThePlotToTheEdge_WhenTheOppositeAxisHasNoValuesToLabel`
 
 ## Styles
 

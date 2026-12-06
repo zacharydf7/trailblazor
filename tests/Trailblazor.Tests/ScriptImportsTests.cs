@@ -28,6 +28,6 @@ public partial class ScriptImportsTests
         return StaticImport().Matches(File.ReadAllText(file)).Select(match => new Uri(script, match.Groups[1].Value));
     }
 
-    [GeneratedRegex("""^import\s+(?:[^'"]*?\s+from\s+)?['"]([^'"]+)['"]""", RegexOptions.Multiline)]
+    [GeneratedRegex("""^(?:import|export)\s+(?:[^'"]*?\s+from\s+)?['"]([^'"]+)['"]""", RegexOptions.Multiline)]
     private static partial Regex StaticImport();
 }

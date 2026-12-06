@@ -46,6 +46,7 @@ Familiar apps: Excel and Google Sheets pie charts, Grafana pie panels
 - [x] In forced-colors mode slices are filled, hollow, dashed or dotted in the text color, as their legend keys are. `PieChartTests.Slices_ShouldDifferWithoutColor_WhenColorsAreForced`
 - [ ] A screen reader speaks a slice's name as focus moves between slices. UNCONFIRMED #332
 - [ ] A screen reader's own command for activating a slice reaches it. UNCONFIRMED #332
+- [x] A picture of the chart from `ToSvgAsync` or `ToPngAsync` has the chart's `Title` as its `title` and the drawing's name as its `desc`, and writes each slice's label and share in its legend as text, in the colors the page shows. `TbChartPictureTests.ToSvgAsync_ShouldWriteThePiesTitleSummarySlicesAndLegend_WhenCalled`, `ChartPictureTests.ToPngAsync_ShouldBringAPngOfTheAskedSizeToDotNet_WhenCalled`
 
 ## Styles
 

@@ -1374,6 +1374,18 @@ public static class ExampleCatalog
                     + "`Labels.AllHidden` rewords. `Hidden` on a series hides it from the start, and "
                     + "`@bind-Hidden` tells the app when the user changes it. `CanHideSeries=\"false\"` leaves the "
                     + "legend as plain text.", typeof(ChartHideExample)),
+                new("picture", "Saving a picture", "`ToPngAsync(width, height)` and `ToSvgAsync(width, height)` turn "
+                    + "the chart into a picture that many pixels wide and high, for a report, an email or a slide, "
+                    + "and `IBrowserService.DownloadAsync` saves it as a file. A picture's values can't be copied or "
+                    + "read out, so the Save the data as CSV button saves them in a CSV file, for the report to carry "
+                    + "beside it.\n\n"
+                    + "- The picture has the chart's title, legend, axes, marks, values on marks and reference lines "
+                    + "and bands, in the colors the page shows, light or dark and in its palette, and names the "
+                    + "page's fonts.\n"
+                    + "- Hidden series are left out, and a zoomed chart shows its view.\n"
+                    + "- The SVG's `title` is the chart's `Title`, or else its `AriaLabel`, and its `desc` is the "
+                    + "drawing's name, such as \"Bar and line chart: Rescues, Searches\".",
+                    typeof(ChartPictureExample)),
                 new("empty", "No data", "A chart with no items, or no series, says so in place of its plot. "
                     + "`Labels.Empty` rewords it for what the chart shows, such as \"No closures so far this year\".",
                     typeof(ChartEmptyExample)),
@@ -1552,6 +1564,9 @@ public static class ExampleCatalog
                 "Don't tell marks or series apart by `Tone.Success` against `Tone.Danger` alone: red and green are "
                     + "the pair people with color blindness most often confuse. Use one tone and leave the rest in "
                     + "the series' color, as the example does, or say which is which in text.",
+                "When you put a picture of the chart in a document, give it alt text that says what the chart "
+                    + "shows, and put its values beside it, as a table or a CSV file: the picture's `title` and "
+                    + "`desc` name it, but its values can't be read out.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -1734,6 +1749,16 @@ public static class ExampleCatalog
                     + "still meet, and a line broken by gaps keeps each run's ends; both can be drawn through more "
                     + "than `MaxDrawnPoints` points. A series with markers is drawn through every point, so each "
                     + "marker sits on its line. Bars and scatter marks are never thinned."),
+                new("`ToSvgAsync` and `ToPngAsync` need an interactive page, since the browser resolves the theme's "
+                    + "colors and the font, and they throw an `ArgumentOutOfRangeException` for a width or a height "
+                    + "below 1 or above 4096. `ToPngAsync` throws an `InvalidOperationException` for a PNG larger "
+                    + "than 20 MB."),
+                new("A picture runs left to right, even on a right-to-left page. Its text widths are estimated, so "
+                    + "a long name in the legend or along an axis can come close to the next. The SVG names the "
+                    + "page's font, so a program without that font shows another; the PNG has the text drawn in an "
+                    + "installed font: a web font the page loads with `@font-face` isn't drawn, and the next font in "
+                    + "the list is.")
+                    { Pitfall = true },
             ],
             Target = new("figure", "Hikers by month"),
             Ready = new("[data-part=plot]", "the plot"),
@@ -1835,6 +1860,15 @@ public static class ExampleCatalog
                 "Without the helpers, a data table heading that adds its axis's title keeps the series' name in "
                     + "`data-series`, and a series' element has its name with the axis's title, as screen readers "
                     + "hear it, in `data-heading`.",
+                "In bUnit, no browser resolves the colors, so `ToSvgAsync` writes each one as its CSS, such as "
+                    + "`var(--tb-chart-series-1)`, and `ToPngAsync` returns no bytes.",
+                "To check a picture's colors in bUnit, give what each CSS color resolves to: "
+                    + "`JSInterop.SetupModule(\"./_content/Trailblazor/chart-picture.js\")"
+                    + ".Setup<Dictionary<string, string>>(\"resolveColors\", _ => true)"
+                    + ".SetResult(new() { [\"var(--tb-chart-series-1)\"] = \"#2563eb\" })`.",
+                "Set up `fontFamily` in the same module, returning a string such as `\"Inter, sans-serif\"`, to "
+                    + "name the picture's fonts; without it they are `sans-serif`.",
+                "In Playwright, wrap the click on the app's own save button in `page.RunAndWaitForDownloadAsync`.",
             ],
             Telemetry =
             [
@@ -1983,6 +2017,8 @@ public static class ExampleCatalog
                 "With `TooltipText`, also say in text near the chart anything it adds to the values: the legend and "
                     + "the data table have only the values and shares, and before the page is interactive there is "
                     + "no tooltip.",
+                "When you put a picture of the chart in a document, give it alt text that says what the chart "
+                    + "shows, and put its values beside it, as a table or a CSV file.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -2020,6 +2056,20 @@ public static class ExampleCatalog
                     + "readers, as a .NET number format such as `\"N0\"`, in the current culture."),
                 new("Right to left, the pie is mirrored: its first slice starts at the top and runs "
                     + "counterclockwise."),
+                new("`ToSvgAsync(width, height)` and `ToPngAsync(width, height)` turn the chart into a picture that "
+                    + "many pixels wide and high, as [Saving a picture](components/chart#picture) on the chart page "
+                    + "shows: its title, its slices, and a legend beside them with each slice's label and share. A "
+                    + "donut's middle, the `ChildContent` the app puts there, is left out of the picture."),
+                new("`ToSvgAsync` and `ToPngAsync` need an interactive page, since the browser resolves the theme's "
+                    + "colors and the font, and they throw an `ArgumentOutOfRangeException` for a width or a height "
+                    + "below 1 or above 4096. `ToPngAsync` throws an `InvalidOperationException` for a PNG larger "
+                    + "than 20 MB."),
+                new("A picture's slices run clockwise with the legend at the right, even on a right-to-left page. "
+                    + "Its text widths are estimated, so a long label can reach past the picture's edge. The SVG "
+                    + "names the page's font, so a program without that font shows another; the PNG has the text "
+                    + "drawn in an installed font: a web font the page loads with `@font-face` isn't drawn, and the "
+                    + "next font in the list is.")
+                    { Pitfall = true },
             ],
             Target = new("figure", "Passes sold this season"),
             Ready = new("[data-part=plot]", "the plot"),
@@ -2056,6 +2106,15 @@ public static class ExampleCatalog
                 "Without the helpers, the pie's `g[data-series]` in `svg.tb-chart__marks` has the texts in "
                     + "`data-tooltips`, a JSON array with an entry for each item, and the tooltip shows a slice's text "
                     + "in a `.tb-chart__tooltip-text`.",
+                "In bUnit, no browser resolves the colors, so `ToSvgAsync` writes each one as its CSS, such as "
+                    + "`var(--tb-chart-series-1)`, and `ToPngAsync` returns no bytes.",
+                "To check a picture's colors in bUnit, give what each CSS color resolves to: "
+                    + "`JSInterop.SetupModule(\"./_content/Trailblazor/chart-picture.js\")"
+                    + ".Setup<Dictionary<string, string>>(\"resolveColors\", _ => true)"
+                    + ".SetResult(new() { [\"var(--tb-chart-series-1)\"] = \"#2563eb\" })`.",
+                "Set up `fontFamily` in the same module, returning a string such as `\"Inter, sans-serif\"`, to "
+                    + "name the picture's fonts; without it they are `sans-serif`.",
+                "In Playwright, wrap the click on the app's own save button in `page.RunAndWaitForDownloadAsync`.",
             ],
             Telemetry =
             [
@@ -2128,6 +2187,8 @@ public static class ExampleCatalog
                 "Put the number, or a label, beside the sparkline.",
                 "Give it an `AriaLabel` that says what its shape shows, unless the text beside it already does.",
                 "Check a `Color` you set for 3:1 contrast against the surface in both themes.",
+                "When you put a picture of the sparkline in a document, give it alt text that says what its shape "
+                    + "shows, and the number beside it.",
             ],
             Modes = new(ModeSupport.Full, ModeSupport.Full),
             BeforeInteractive =
@@ -2151,6 +2212,13 @@ public static class ExampleCatalog
                     + "element, such as all those in one table."),
                 new("Right to left, the sparkline runs from the right, as a chart does: the first value is at "
                     + "the right edge."),
+                new("`ToSvgAsync(width, height)` and `ToPngAsync(width, height)` turn the sparkline into a picture "
+                    + "that many pixels wide and high, its drawing filling it on the surface's color, as "
+                    + "[Saving a picture](components/chart#picture) on the chart page shows. The picture's `title` is "
+                    + "the `AriaLabel`. It runs left to right on any page."),
+                new("`ToSvgAsync` and `ToPngAsync` need an interactive page, since the browser resolves the colors, "
+                    + "and they throw an `ArgumentOutOfRangeException` for a width or a height below 1 or above 4096. "
+                    + "`ToPngAsync` throws an `InvalidOperationException` for a PNG larger than 20 MB."),
             ],
             Target = new("img", "Hikers a day this week, rising to the weekend"),
             Blocks = ["tb-sparkline"],
@@ -2161,6 +2229,14 @@ public static class ExampleCatalog
                 "A line is a `path.tb-sparkline__line`, an area's fill a `path.tb-sparkline__area`, and each bar a "
                     + "`rect.tb-sparkline__bar`. A sparkline has no helper in the testing packages: test the values "
                     + "you give it, not the path it draws.",
+                "In bUnit, no browser resolves the colors, so `ToSvgAsync` writes each one as its CSS, such as "
+                    + "`var(--tb-chart-series-1)`, and `ToPngAsync` returns no bytes.",
+                "To check a picture's colors in bUnit, give what each CSS color resolves to: "
+                    + "`JSInterop.SetupModule(\"./_content/Trailblazor/chart-picture.js\")"
+                    + ".Setup<Dictionary<string, string>>(\"resolveColors\", _ => true)"
+                    + ".SetResult(new() { [\"var(--tb-chart-series-1)\"] = \"#2563eb\" })`.",
+                "Set up `fontFamily` in the same module, returning a string such as `\"Inter, sans-serif\"`, to "
+                    + "name the picture's fonts; without it they are `sans-serif`.",
             ],
             Telemetry =
             [
