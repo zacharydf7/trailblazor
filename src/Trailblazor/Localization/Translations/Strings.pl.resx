@@ -1859,6 +1859,21 @@
   <data name="RichTextEditor.HorizontalRule" xml:space="preserve">
     <value>Linia pozioma</value>
   </data>
+  <data name="RichTextEditor.AlignStart" xml:space="preserve">
+    <value>Wyrównaj do początku</value>
+  </data>
+  <data name="RichTextEditor.AlignCenter" xml:space="preserve">
+    <value>Wyśrodkuj</value>
+  </data>
+  <data name="RichTextEditor.AlignEnd" xml:space="preserve">
+    <value>Wyrównaj do końca</value>
+  </data>
+  <data name="RichTextEditor.Justify" xml:space="preserve">
+    <value>Wyjustuj</value>
+  </data>
+  <data name="RichTextEditor.PageBreak" xml:space="preserve">
+    <value>Podział strony</value>
+  </data>
   <data name="RichTextEditor.ClearFormatting" xml:space="preserve">
     <value>Wyczyść formatowanie</value>
   </data>

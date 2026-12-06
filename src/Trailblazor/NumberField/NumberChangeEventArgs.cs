@@ -70,6 +70,16 @@ public sealed class RichTextLinkEventArgs : EventArgs
     public bool Insert { get; set; }
 }
 
+/// <summary>A rich text editor command that telemetry counts, such as aligning paragraphs, sent by its script when the
+/// editor has a telemetry name. Raised by <see cref="TbRichTextEditor"/>'s editing area; consumers don't normally
+/// handle it.</summary>
+[EditorBrowsable(EditorBrowsableState.Never)]
+public sealed class RichTextUsedEventArgs : EventArgs
+{
+    /// <summary>The command's action, as telemetry names it: <c>align</c> or <c>page_break</c>.</summary>
+    public string Action { get; set; } = "";
+}
+
 /// <summary>A text field's counter crossing one of its thresholds near the limit, sent by its script. Raised by
 /// <see cref="TbTextField{TValue}"/>'s input; consumers don't normally handle it.</summary>
 [EditorBrowsable(EditorBrowsableState.Never)]
@@ -108,6 +118,8 @@ public sealed class CharactersLeftEventArgs : EventArgs
 [EventHandler("ontbrichtextpaste", typeof(RichTextChangeEventArgs), enableStopPropagation: true,
     enablePreventDefault: true)]
 [EventHandler("ontbrichtextlink", typeof(RichTextLinkEventArgs), enableStopPropagation: true,
+    enablePreventDefault: true)]
+[EventHandler("ontbrichtextused", typeof(RichTextUsedEventArgs), enableStopPropagation: true,
     enablePreventDefault: true)]
 [EventHandler("ontbtagadd", typeof(TagAddEventArgs), enableStopPropagation: true, enablePreventDefault: true)]
 [EventHandler("ontbtagremove", typeof(TagRemoveEventArgs), enableStopPropagation: true, enablePreventDefault: true)]

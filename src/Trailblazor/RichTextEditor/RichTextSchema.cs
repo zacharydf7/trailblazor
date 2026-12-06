@@ -1,21 +1,22 @@
 namespace Trailblazor;
 
 /// <summary>What a <see cref="RichTextDocument"/> may keep when it reads HTML: its formats, its kinds of block, the
-/// URL schemes its links and images may use, and whether it keeps mentions. A format it doesn't allow is dropped
-/// while its text stays, a block it doesn't allow gives way to an allowed block around it or a plain paragraph, a
-/// rule or image it doesn't allow is dropped, and a mention it doesn't allow is plain text.</summary>
+/// URL schemes its links and images may use, and whether it keeps mentions and alignment. A format it doesn't allow is
+/// dropped while its text stays, a block it doesn't allow gives way to an allowed block around it or a plain
+/// paragraph, a rule, image or page break it doesn't allow is dropped, a mention it doesn't allow is plain text, and
+/// an alignment it doesn't allow leaves the paragraph aligned to the start.</summary>
 public sealed record RichTextSchema
 {
-    /// <summary>Every format and every block but images and tables, links that use <c>http</c>, <c>https</c>,
-    /// <c>mailto</c> or <c>tel</c>, and no mentions.</summary>
+    /// <summary>Every format and every block but images, tables and page breaks, links that use <c>http</c>,
+    /// <c>https</c>, <c>mailto</c> or <c>tel</c>, no mentions and no alignment.</summary>
     public static RichTextSchema Default { get; } = new();
 
     /// <summary>The formats to keep. Without <see cref="RichTextFormats.Link"/>, every link becomes plain text.
     /// Defaults to all of them.</summary>
     public RichTextFormats Formats { get; init; } = RichTextHtmlReader.AllFormats;
 
-    /// <summary>The kinds of block to keep. Defaults to all of them but <see cref="RichTextBlocks.Images"/> and
-    /// <see cref="RichTextBlocks.Tables"/>.</summary>
+    /// <summary>The kinds of block to keep. Defaults to all of them but <see cref="RichTextBlocks.Images"/>,
+    /// <see cref="RichTextBlocks.Tables"/> and <see cref="RichTextBlocks.PageBreaks"/>.</summary>
     public RichTextBlocks Blocks { get; init; } = RichTextHtmlReader.AllBlocks;
 
     /// <summary>The URL schemes a link may use, such as <c>https</c>. A relative URL, which has no scheme, is always
@@ -33,6 +34,10 @@ public sealed record RichTextSchema
     /// that is a <see cref="Mention"/>, and otherwise as its text. Defaults to false, since other editors write that
     /// attribute too, with ids of their own.</summary>
     public bool Mentions { get; init; }
+
+    /// <summary>Whether to keep how paragraphs are aligned, as <see cref="RichTextParagraph.Alignment"/>. Defaults to
+    /// false, which leaves every paragraph aligned to the start.</summary>
+    public bool Alignment { get; init; }
 
     /// <summary>The names of the app's own marks to keep, each a <see cref="RichTextMark"/>'s name. A mark's element,
     /// or a <c>span</c> with its name in <c>data-tb-mark</c>, reads as text with that mark when the name is listed
@@ -56,20 +61,20 @@ public sealed record RichTextSchema
             : throw new ArgumentException("Each block must be a name a RichTextBlock can have.", nameof(value));
     } = [];
 
-    /// <summary>Whether this schema keeps the same formats, blocks, link schemes, image schemes, mentions, marks and
-    /// blocks of the app's own as another, with the schemes, the marks and those blocks listed in the same order;
-    /// schemes compare without regard to case.</summary>
+    /// <summary>Whether this schema keeps the same formats, blocks, link schemes, image schemes, mentions, marks,
+    /// blocks of the app's own and alignment as another, with the schemes, the marks and those blocks listed in the
+    /// same order; schemes compare without regard to case.</summary>
     /// <param name="other">The schema to compare with.</param>
     public bool Equals(RichTextSchema? other) => other is not null && Formats == other.Formats
         && Blocks == other.Blocks && LinkSchemes.SequenceEqual(other.LinkSchemes, StringComparer.OrdinalIgnoreCase)
         && ImageSchemes.SequenceEqual(other.ImageSchemes, StringComparer.OrdinalIgnoreCase)
         && Mentions == other.Mentions && Marks.SequenceEqual(other.Marks, StringComparer.Ordinal)
-        && CustomBlocks.SequenceEqual(other.CustomBlocks, StringComparer.Ordinal);
+        && CustomBlocks.SequenceEqual(other.CustomBlocks, StringComparer.Ordinal) && Alignment == other.Alignment;
 
     /// <summary>A hash code that equal schemas share.</summary>
     public override int GetHashCode() =>
         HashCode.Combine(Formats, Blocks, LinkSchemes.Count, ImageSchemes.Count, Mentions, Marks.Count,
-            CustomBlocks.Count);
+            CustomBlocks.Count, Alignment);
 
     internal bool AllowsLink(string url) => Allows(LinkSchemes, url);
 

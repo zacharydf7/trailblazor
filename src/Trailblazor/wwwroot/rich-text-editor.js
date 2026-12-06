@@ -64,7 +64,8 @@ const MARKDOWN_STARTS = new Map([['#', 'heading1'], ['##', 'heading2'], ['###', 
     ['-', 'bullet'], ['*', 'bullet'], ['1.', 'number']]);
 // Which way each key moves the caret, in left-to-right text.
 const CARET_MOVES = { ArrowLeft: -1, ArrowUp: -1, Home: -1, PageUp: -1, ArrowRight: 1, ArrowDown: 1, End: 1, PageDown: 1 };
-const KINDS = ['paragraph', 'heading1', 'heading2', 'heading3', 'quote', 'bullet', 'number', 'rule', 'table'];
+const KINDS = ['paragraph', 'heading1', 'heading2', 'heading3', 'quote', 'bullet', 'number', 'rule', 'table',
+    'pagebreak'];
 const HEADING_TAGS = { heading1: 'h1', heading2: 'h2', heading3: 'h3' };
 // A kind of block of the app's own, which the editor learns of by name: a paragraph with the name in data-tb-block,
 // as RichTextDocument writes it.
@@ -85,10 +86,12 @@ const TYPING_PAUSE = 1000;
 // Keeps each part under Blazor Server's default 32 KB message limit, even at 6 bytes of JSON per control character.
 const MAX_PART = 5000;
 
-// options: { formats, blocks, links, images, mentions, slash, transformsPaste, readOnly, updateOnInput, updateDelay },
-// with formats as mark names, blocks as kinds, and links and images as URL schemes split by spaces, links null where
-// links aren't allowed, images null where images aren't, mentions as the characters that start a mention, null where
-// mentions aren't kept, slash true where a typed slash opens commands, and updateDelay in milliseconds.
+// options: { formats, blocks, links, images, mentions, align, pageBreak, counts, slash, transformsPaste, readOnly,
+// updateOnInput, updateDelay }, with formats as mark names, blocks as kinds, and links and images as URL schemes split
+// by spaces, links null where links aren't allowed, images null where images aren't, mentions as the characters that
+// start a mention, null where mentions aren't kept, align true where paragraphs can be aligned, pageBreak the name a
+// page break shows, counts true where telemetry counts the editor's commands, slash true where a typed slash opens
+// commands, and updateDelay in milliseconds.
 export function attachRichTextEditor(root, value, options) {
     const toolbar = root.closest('.tb-rich-text-editor')?.querySelector('[data-part="toolbar"]') ?? null;
     const label = root.ownerDocument.getElementById(root.getAttribute('aria-labelledby') ?? '');
@@ -222,7 +225,9 @@ class Editor {
         });
         // Pressing a toolbar button must not take the selection out of the editor.
         on(toolbar, 'mousedown', event => {
-            if (event.target.closest('[data-format], [data-block], [data-command]')) event.preventDefault();
+            if (event.target.closest('[data-format], [data-block], [data-alignment], [data-command]')) {
+                event.preventDefault();
+            }
         });
         // A table menu command runs before the menu closes and moves focus into the editor, so the menu doesn't
         // return focus to its button. A disabled item does nothing, and tableCommand also refuses a command that
@@ -237,7 +242,7 @@ class Editor {
             if (item && item.getAttribute('aria-disabled') !== 'true') this.setColor(item.dataset.colorCommand || null);
         }, true);
         on(toolbar, 'click', event => {
-            const button = event.target.closest('[data-format], [data-block], [data-command]');
+            const button = event.target.closest('[data-format], [data-block], [data-alignment], [data-command]');
             if (!button || button.disabled) return;
             if (button.dataset.command === 'find') this.find.toggle();
             else this.runTool(button);
@@ -281,13 +286,18 @@ class Editor {
             links: options.links === null ? null : options.links.toLowerCase().split(' ').filter(Boolean),
             images: options.images === null ? null : options.images.toLowerCase().split(' ').filter(Boolean),
             mentions: !!options.mentions,
+            align: options.align === true,
         };
+        const relabeled = (options.pageBreak ?? '') !== this.pageBreakLabel;
+        this.pageBreakLabel = options.pageBreak ?? '';
+        this.counts = options.counts === true;
         this.mentionTriggers = options.mentions ?? '';
         this.slash = options.slash === true;
         this.transformsPaste = !!options.transformsPaste;
         this.readOnly = !!options.readOnly;
         this.updateOnInput = !!options.updateOnInput;
         this.updateDelay = options.updateDelay ?? 0;
+        if (this.doc && relabeled) this.render();
         if (this.doc) this.updateToolbar();
     }
 
@@ -408,8 +418,8 @@ class Editor {
     }
 
     // Takes out the slash and the text typed after it, then runs the command chosen when it is one of the editor's
-    // own: a kind of block, a plain paragraph, a rule or a table. One of the app's own runs in .NET, which is told
-    // only now, so what it puts in lands where the slash was.
+    // own: a kind of block, a plain paragraph, a rule, a page break or a table. One of the app's own runs in .NET,
+    // which is told only now, so what it puts in lands where the slash was.
     runSlashCommand(query, command, events) {
         // Text typed since Enter or Tab was pressed counts as typed after the command, since keys count in the order
         // pressed: it stays, with the caret after it.
@@ -421,10 +431,10 @@ class Editor {
             this.doc[query.block] = { ...target, runs: replace(target.runs, query.start, query.end, []) };
             const caret = { block: query.block, offset: query.start + past };
             this.selection = { anchor: caret, head: caret };
-            // A rule or a table goes in at the caret, so that text comes out first and goes back in after it.
-            if (command === 'rule' || command === 'table') typed = this.takeTypedSince(place);
+            // A rule, page break or table goes in at the caret, so that text comes out first and goes back in after it.
+            if (['rule', 'pagebreak', 'table'].includes(command)) typed = this.takeTypedSince(place);
         });
-        if (command === 'rule') this.insertRule();
+        if (command === 'rule' || command === 'pagebreak') this.insertRule(command);
         else if (command === 'table') this.insertTable();
         else if (command === 'paragraph' || this.schema.blocks.has(command)) this.setBlock(command);
         else {
@@ -458,8 +468,11 @@ class Editor {
         this.root.focus();
         if (button.dataset.format) this.toggleMark(button.dataset.format);
         else if (button.dataset.block) this.setBlock(button.dataset.block);
+        else if (button.dataset.alignment) this.setAlign(button.dataset.alignment);
         else if (button.dataset.command === 'link') this.requestLink();
-        else if (button.dataset.command === 'rule') this.insertRule();
+        else if (button.dataset.command === 'rule' || button.dataset.command === 'pagebreak') {
+            this.insertRule(button.dataset.command);
+        }
         else if (button.dataset.command === 'table') this.insertTable();
         else if (button.dataset.command === 'clear') this.clearFormatting();
         else this.indent(button.dataset.command === 'indent' ? 1 : -1);
@@ -647,7 +660,7 @@ class Editor {
     }
 
     readDocument() {
-        return withText(normalizeTables(normalizeLevels(readBlocks(this.root, false, this.schema))));
+        return withText(normalizeTables(normalizeBlocks(readBlocks(this.root, false, this.schema))));
     }
 
     // A list item's own text, without the lists nested inside it.
@@ -803,6 +816,16 @@ class Editor {
             if (!this.caretIn(target => isListItem(target.kind))) return;
             event.preventDefault();
             this.indent(event.shiftKey ? -1 : 1);
+            return;
+        }
+
+        // Ctrl+Enter (Cmd+Enter on macOS) breaks the page, as in word processors, where page breaks are allowed;
+        // elsewhere it does nothing, rather than letting the browser start a paragraph.
+        if (event.key === 'Enter' && mod && !event.shiftKey) {
+            event.preventDefault();
+            if (!this.schema.blocks.has('pagebreak')) return;
+            this.selection = this.readSelection() ?? this.selection;
+            this.insertRule('pagebreak');
             return;
         }
 
@@ -1034,7 +1057,7 @@ class Editor {
     edit(change) {
         this.checkpoint('edit', '');
         change();
-        this.doc = normalizeTables(normalizeLevels(this.doc));
+        this.doc = normalizeTables(normalizeBlocks(this.doc));
         this.render();
         this.writeSelection();
         this.changed();
@@ -1099,8 +1122,10 @@ class Editor {
     }
 
     // Pasted plain paragraphs take the kind of the one at the caret, and so does the first unless the caret starts it.
-    // A pasted rule or image leaves the text around it in paragraphs of their own. One pasted last gets a paragraph
-    // after it for the caret (plain at a heading's end), and one pasted at the document's start gets one before it.
+    // The first also takes the caret paragraph's alignment unless the caret starts it; the others keep their own, or
+    // take the caret paragraph's when they have none. A pasted rule, page break or image leaves the text around it in
+    // paragraphs of their own. One pasted last gets a paragraph after it for the caret (plain at a heading's end), and
+    // one pasted at the document's start gets one before it.
     insertParagraphs(paragraphs) {
         const { from: start, to } = this.range();
         this.deleteRange(start, to);
@@ -1128,8 +1153,10 @@ class Editor {
                     ...(i === last ? [headingTag(target.kind) && !tail.length ? paragraph([])
                         : { ...target, runs: tail }] : [])];
             }
-            const kind = (i === 0 && from.offset > 0) || pasted.kind === 'paragraph' ? target : pasted;
-            return [{ kind: kind.kind, level: kind.level, runs: normalize([...head, ...pasted.runs, ...tail]) }];
+            const joins = i === 0 && from.offset > 0;
+            const kind = joins || pasted.kind === 'paragraph' ? target : pasted;
+            const align = joins ? target.align : pasted.align ?? target.align;
+            return [paragraph(normalize([...head, ...pasted.runs, ...tail]), kind.kind, kind.level, align)];
         });
         const spaced = withRoomBetweenTables(blocks);
         this.doc.splice(from.block, 1, ...spaced);
@@ -1273,7 +1300,8 @@ class Editor {
     startBlock(from, kind) {
         this.edit(() => this.insertText(' '));
         this.edit(() => {
-            this.doc[from.block] = { kind, level: 0, runs: slice(this.doc[from.block].runs, from.offset + 1) };
+            const target = this.doc[from.block];
+            this.doc[from.block] = paragraph(slice(target.runs, from.offset + 1), kind, 0, target.align);
             const caret = { block: from.block, offset: 0 };
             this.selection = { anchor: caret, head: caret };
         });
@@ -1286,14 +1314,48 @@ class Editor {
         return kinds.every(each => each === kind) ? 'on' : kinds.some(each => each === kind) ? 'mixed' : 'off';
     }
 
-    // A rule goes in at the caret, splitting its paragraph, with the caret in the paragraph after it.
-    insertRule() {
-        if (this.readOnly || !this.schema.blocks.has('rule')) return;
+    // A rule or page break goes in at the caret, splitting its paragraph, with the caret in the paragraph after it.
+    insertRule(kind = 'rule') {
+        if (this.readOnly || !this.schema.blocks.has(kind)) return;
         this.readBack();
         this.edit(() => {
             this.leaveTable();
-            this.insertParagraphs([paragraph([], 'rule')]);
+            this.insertParagraphs([paragraph([], kind)]);
         });
+        if (kind === 'pagebreak') this.used('page_break');
+    }
+
+    // Aligns the selected paragraphs that can be aligned; start takes their alignment off.
+    setAlign(align) {
+        if (this.readOnly || !this.schema.align || !ALIGNMENTS.includes(align)) return;
+        this.readBack();
+        const { from, to } = this.range();
+        const value = align === 'start' ? undefined : align;
+        const blocks = this.doc.slice(from.block, to.block + 1);
+        if (!blocks.some(canAlign)) return;
+        if (blocks.some(target => canAlign(target) && target.align !== value)) {
+            this.edit(() => {
+                for (let block = from.block; block <= to.block; block++) {
+                    const target = this.doc[block];
+                    if (canAlign(target)) this.doc[block] = paragraph(target.runs, target.kind, target.level, value);
+                }
+            });
+        }
+        this.used('align');
+    }
+
+    // On when every selected paragraph that can be aligned has this alignment.
+    alignState(align) {
+        const { from, to } = this.range();
+        const aligned = this.doc.slice(from.block, to.block + 1).filter(canAlign);
+        return aligned.length && aligned.every(target => (target.align ?? 'start') === align) ? 'on' : 'off';
+    }
+
+    // Tells .NET of a command telemetry counts, where it counts the editor's commands.
+    used(action) {
+        if (this.counts) {
+            this.root.dispatchEvent(new CustomEvent('tb-rich-text-used', { bubbles: true, detail: { action } }));
+        }
     }
 
     // A table of three columns, with a header row and two more rows, goes in at the caret, with the caret in its
@@ -1311,7 +1373,7 @@ class Editor {
         });
     }
 
-    // A rule, image or table chosen from the toolbar in a table goes in after that table.
+    // A rule, page break, image or table chosen from the toolbar in a table goes in after that table.
     leaveTable() {
         const { from } = this.range();
         if (!isCell(this.doc[from.block])) return;
@@ -1447,7 +1509,7 @@ class Editor {
         });
     }
 
-    // Moves a caret just before the given block off a rule or image:
+    // Moves a caret just before the given block off a rule, page break or image:
     // to the next text's start, or back to the previous text's end.
     outOfAtom(position, backward) {
         const after = this.doc.findIndex((target, i) => i >= position.block && !isAtom(target));
@@ -1463,7 +1525,7 @@ class Editor {
         const { from, to } = this.range();
         const blocks = this.doc.slice(from.block, to.block + 1).map(target => !isListItem(target.kind) ? target
             : change > 0 ? { ...target, level: target.level + 1 } : outdented(target));
-        if (normalizeLevels([...this.doc.slice(0, from.block), ...blocks]).slice(from.block)
+        if (normalizeBlocks([...this.doc.slice(0, from.block), ...blocks]).slice(from.block)
             .every((target, i) => target.level === this.doc[from.block + i].level
                 && target.kind === this.doc[from.block + i].kind)) {
             return;
@@ -1643,7 +1705,7 @@ class Editor {
         // Safe: documentHtml escapes all text and each href, src and alt, and its only tags are the blocks', images',
         // marks' and links'.
         const shown = document.createElement('template');
-        shown.innerHTML = documentHtml(this.doc, false);
+        shown.innerHTML = documentHtml(this.doc, false, this.pageBreakLabel);
         if (this.root.innerHTML !== shown.innerHTML) {
             const elements = this.blockElements();
             if (elements.length === this.doc.length) this.doc.forEach((target, i) => updateBlock(elements[i], target));
@@ -1723,9 +1785,10 @@ class Editor {
     updateToolbar() {
         const floating = this.scope.querySelector(':scope > [data-part="floating-toolbar"]');
         const buttons = [this.toolbar, floating]
-            .flatMap(bar => [...bar?.querySelectorAll('[data-format], [data-block]') ?? []]);
+            .flatMap(bar => [...bar?.querySelectorAll('[data-format], [data-block], [data-alignment]') ?? []]);
         for (const button of buttons) {
             const state = button.dataset.format ? this.markState(button.dataset.format)
+                : button.dataset.alignment ? this.alignState(button.dataset.alignment)
                 : this.blockState(button.dataset.block);
             button.setAttribute('aria-pressed', state === 'mixed' ? 'mixed' : String(state === 'on'));
         }
@@ -1771,10 +1834,16 @@ class Editor {
 
 // Paragraph helpers.
 
-const paragraph = (runs, kind = 'paragraph', level = 0) => ({ kind, level, runs });
-// A rule or an image, whose block holds no text, so the caret steps over it. An image's block is { kind: 'image',
-// level: 0, runs: [], image: { source, alt } }.
-const isAtom = target => target?.kind === 'rule' || target?.kind === 'image';
+// An aligned paragraph has its alignment, 'center', 'end' or 'justify', in align; one aligned to the start has none.
+const paragraph = (runs, kind = 'paragraph', level = 0, align = undefined) =>
+    align ? { kind, level, runs, align } : { kind, level, runs };
+const ALIGNMENTS = ['start', 'center', 'end', 'justify'];
+// A list's markers stay at its start edge, and a table's cells line up by column, so neither is aligned.
+const canAlign = target => ['paragraph', 'heading1', 'heading2', 'heading3', 'quote'].includes(target.kind)
+    || isOwnBlock(target.kind);
+// A rule, a page break or an image, whose block holds no text, so the caret steps over it. An image's block is
+// { kind: 'image', level: 0, runs: [], image: { source, alt } }.
+const isAtom = target => ['rule', 'pagebreak', 'image'].includes(target?.kind);
 const isCell = target => target?.kind === 'cell';
 const isTableStart = target => isCell(target) && target.cell.row === 0 && target.cell.column === 0;
 // A heading, quote, list item or plain paragraph, which a block button can change.
@@ -1817,12 +1886,17 @@ const plainParagraphs = (text, marks, link) => text.split(/\r\n?|\n/)
 const compare = (a, b) => a.block - b.block || a.offset - b.offset;
 
 // As RichTextDocument does: a list item nests at most one level deeper than the list item before it, and other
-// paragraphs have level 0. Paragraphs that don't change keep their identity, which history compares.
-function normalizeLevels(doc) {
+// paragraphs have level 0; only a kind that can be aligned keeps an alignment. Paragraphs that don't change keep their
+// identity, which history compares.
+function normalizeBlocks(doc) {
     let previous = -1;
     return doc.map(target => {
         const level = isListItem(target.kind) ? Math.min(target.level, previous + 1) : 0;
         previous = isListItem(target.kind) ? level : -1;
+        if (target.align && !canAlign(target)) {
+            const { align: _, ...rest } = target;
+            return { ...rest, level };
+        }
         return level === target.level ? target : { ...target, level };
     });
 }
@@ -1954,12 +2028,13 @@ function diff(before, after, caret) {
 // value writes the ones HTML would collapse as &nbsp;.
 
 function toHtml(doc) {
-    if (doc.length === 1 && doc[0].kind === 'paragraph' && !doc[0].runs.length) return '';
+    if (doc.length === 1 && doc[0].kind === 'paragraph' && !doc[0].runs.length && !doc[0].align) return '';
     return documentHtml(doc, true);
 }
 
-// Each list item's <li> stays open for the list nested in it, and neighboring quote paragraphs share a <blockquote>.
-function documentHtml(doc, forValue) {
+// Each list item's <li> stays open for the list nested in it, and neighboring quote paragraphs share a <blockquote>. In
+// the editor, a page break is named for screen readers by pageBreakLabel, which the value leaves out.
+function documentHtml(doc, forValue, pageBreakLabel = '') {
     let html = '';
     const lists = [];
     let inQuote = false;
@@ -1990,6 +2065,11 @@ function documentHtml(doc, forValue) {
             html += '<hr>';
             continue;
         }
+        if (target.kind === 'pagebreak') {
+            html += forValue ? '<hr data-tb-break="page">'
+                : `<hr data-tb-break="page" aria-label="${attribute(pageBreakLabel)}">`;
+            continue;
+        }
         if (target.kind === 'image') {
             const { source, alt } = target.image;
             html += `<img src="${attribute(source)}"${alt === null ? '' : ` alt="${attribute(alt)}"`}>`;
@@ -2007,7 +2087,8 @@ function documentHtml(doc, forValue) {
         }
         const tag = headingTag(target.kind) ?? 'p';
         const named = isOwnBlock(target.kind) ? ` data-tb-block="${target.kind}"` : '';
-        html += `<${tag}${named}>${paragraphHtml(target.runs, forValue)}</${tag}>`;
+        const aligned = target.align ? ` data-tb-align="${target.align}"` : '';
+        html += `<${tag}${named}${aligned}>${paragraphHtml(target.runs, forValue)}</${tag}>`;
     }
     closeLists(0);
     return inQuote ? html + '</blockquote>' : html;
@@ -2100,10 +2181,11 @@ function updateBlock(element, target) {
     const own = [...element.childNodes].filter(node => !nested.includes(node));
     const ownHtml = own.map(node => node.nodeType === Node.TEXT_NODE ? escapeText(node.data) : node.outerHTML ?? '')
         .join('');
-    // A block of the app's own keeps the one attribute that names its kind.
-    const named = isOwnBlock(target.kind) ? target.kind : null;
-    const fits = named === null ? !element.attributes.length
-        : element.attributes.length === 1 && element.getAttribute('data-tb-block') === named;
+    // A block of the app's own keeps the attribute that names its kind, and an aligned paragraph its alignment.
+    const wanted = [...isOwnBlock(target.kind) ? [['data-tb-block', target.kind]] : [],
+        ...target.align ? [['data-tb-align', target.align]] : []];
+    const fits = element.attributes.length === wanted.length
+        && wanted.every(([name, value]) => element.getAttribute(name) === value);
     if (ownHtml === html && fits) return;
     for (const node of own) node.remove();
     const template = document.createElement('template');
@@ -2112,7 +2194,7 @@ function updateBlock(element, target) {
     template.innerHTML = html;
     element.insertBefore(template.content, nested[0] ?? null);
     for (const attribute of [...element.attributes]) element.removeAttribute(attribute.name);
-    if (named !== null) element.setAttribute('data-tb-block', named);
+    for (const [name, value] of wanted) element.setAttribute(name, value);
 }
 
 const escapeText = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -2125,11 +2207,11 @@ const attribute = value => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 const parseDocument = html => new DOMParser().parseFromString(html, 'text/html').body;
 
 function parseHtml(html, schema) {
-    return withText(normalizeLevels(readBlocks(parseDocument(html ?? ''), true, schema)));
+    return withText(normalizeBlocks(readBlocks(parseDocument(html ?? ''), true, schema)));
 }
 
-// The caret needs a paragraph on each side of a rule, image or table, so a document that starts or ends with one, or is
-// empty, gets an empty paragraph there.
+// The caret needs a paragraph on each side of a rule, page break, image or table, so a document that starts or ends
+// with one, or is empty, gets an empty paragraph there.
 function withText(doc) {
     doc = withRoomBetweenTables(doc);
     if (!doc.length) return [paragraph([])];
@@ -2153,9 +2235,10 @@ function withRoomBetweenTables(doc) {
 }
 
 // A block context is what an element puts its text in: its own allowed heading, quote, list item or Word list
-// paragraph, else its parent's, with the lists around it counted. Where tables are allowed, a table's cells wait until
-// it ends, so whatever else it holds, such as its caption, goes before it, as RichTextDocument reads it.
-function readBlocks(container, collapse, { formats, blocks, links, images, mentions, marks: own }) {
+// paragraph, else its parent's, with the lists around it counted, and a block's own direction and alignment, else its
+// parent's. Where tables are allowed, a table's cells wait until it ends, so whatever else it holds, such as its
+// caption, goes before it, as RichTextDocument reads it.
+function readBlocks(container, collapse, { formats, blocks, links, images, mentions, marks: own, align: aligns }) {
     const paragraphs = [];
     let runs = null;
     let block = null;
@@ -2168,10 +2251,13 @@ function readBlocks(container, collapse, { formats, blocks, links, images, menti
     let afterImage = false;
     // Whether the last Word list marker was a number or letters, which makes its list numbered.
     let numbered = false;
+    // Only a kind that can be aligned keeps its alignment, and only where the schema keeps alignment.
     const resolve = context => {
-        if (!context.word) return { kind: context.kind, level: context.level };
-        const kind = numbered ? 'number' : 'bullet';
-        return blocks.has(kind) ? { kind, level: context.level } : { kind: 'paragraph', level: 0 };
+        const item = numbered ? 'number' : 'bullet';
+        const [kind, level] = !context.word ? [context.kind, context.level]
+            : blocks.has(item) ? [item, context.level] : ['paragraph', 0];
+        const align = aligns && context.align !== 'start' && canAlign({ kind }) ? context.align : undefined;
+        return { kind, level, align };
     };
     const start = context => {
         if (runs) return;
@@ -2196,13 +2282,16 @@ function readBlocks(container, collapse, { formats, blocks, links, images, menti
             const hasBreak = runs.some(run => run.text.includes('\n'));
             const finished = finishParagraph(runs, collapse);
             // A line break shows a line even with nothing on it, such as a <br> between two paragraphs.
-            if (!collapse || finished.length || hasBreak) paragraphs.push(paragraph(finished, block.kind, block.level));
+            if (!collapse || finished.length || hasBreak) {
+                paragraphs.push(paragraph(finished, block.kind, block.level, block.align));
+            }
         }
         runs = null;
     };
     const contextOf = (element, parent) => {
         const name = element.localName;
-        const context = LISTS.has(name) ? { ...parent, lists: parent.lists + 1, ordered: name === 'ol' } : parent;
+        const listed = LISTS.has(name) ? { ...parent, lists: parent.lists + 1, ordered: name === 'ol' } : parent;
+        const context = BLOCKS.has(name) ? aligned(element, listed) : listed;
         const level = /mso-list:\s*l\d+\s+level(\d{1,2})/i.exec(element.getAttribute('style') ?? '');
         // A <p> that names one of the app's kinds of block is that kind.
         const named = name === 'p' ? element.getAttribute('data-tb-block') : null;
@@ -2229,6 +2318,13 @@ function readBlocks(container, collapse, { formats, blocks, links, images, menti
                 numbered = /^\(?([0-9]+|[a-z]+|[A-Z]+)[.)]$/.test(child.textContent.trim());
             } else if (child.nodeType === Node.ELEMENT_NODE && !SKIPPED.has(child.localName)) {
                 if (child.localName === 'br') {
+                    // A page break kept between two lines leaves them separate paragraphs; one that isn't kept is a
+                    // line break.
+                    if (isPageBreak(child) && blocks.has('pagebreak') && !inCell) {
+                        finish();
+                        paragraphs.push(paragraph([], 'pagebreak'));
+                        continue;
+                    }
                     if (afterImage) {
                         afterImage = false;
                         continue;
@@ -2238,10 +2334,12 @@ function readBlocks(container, collapse, { formats, blocks, links, images, menti
                         mention });
                     continue;
                 }
-                // A rule between two lines leaves them separate paragraphs, with the rule between if it's allowed.
+                // A rule or page break between two lines leaves them separate paragraphs, with it between if it's
+                // allowed.
                 if (child.localName === 'hr') {
                     finish();
-                    if (blocks.has('rule') && !inCell) paragraphs.push(paragraph([], 'rule'));
+                    const kind = isPageBreak(child) ? 'pagebreak' : 'rule';
+                    if (blocks.has(kind) && !inCell) paragraphs.push(paragraph([], kind));
                     continue;
                 }
                 // Unlike in a browser, an image is a block, so one kept inside a paragraph splits it in two; a cell
@@ -2299,16 +2397,61 @@ function readBlocks(container, collapse, { formats, blocks, links, images, menti
                 if (paragraphs.length === first && !inCell) {
                     const empty = resolve(childContext);
                     numbered = false;
-                    paragraphs.push(paragraph([], empty.kind, empty.level));
+                    paragraphs.push(paragraph([], empty.kind, empty.level, empty.align));
                 }
             }
         }
     };
     walk(container, [], false, { target: null, kept: null },
-        { kind: 'paragraph', level: 0, word: false, lists: 0, ordered: false }, null);
+        { kind: 'paragraph', level: 0, word: false, lists: 0, ordered: false, align: 'start', rtl: false }, null);
     finish();
     return paragraphs;
 }
+
+// The text-align values a browser takes, with left and right read by the text's direction.
+function alignmentOf(value, rtl) {
+    switch (value?.trim().toLowerCase()) {
+        case 'start': return 'start';
+        case 'end': return 'end';
+        case 'left': case '-webkit-left': return rtl ? 'end' : 'start';
+        case 'right': case '-webkit-right': return rtl ? 'start' : 'end';
+        case 'center': case '-webkit-center': return 'center';
+        case 'justify': return 'justify';
+        default: return null;
+    }
+}
+
+// A block's direction comes from its direction style or dir attribute. Its alignment comes from data-tb-align, its
+// text-align style, its align attribute (which on a table places the table instead), or being a <center>.
+function aligned(element, parent) {
+    const direction = styleValues(element, 'direction').findLast(value => value === 'ltr' || value === 'rtl')
+        ?? element.getAttribute('dir')?.trim().toLowerCase();
+    const rtl = direction === 'rtl' ? true : direction === 'ltr' ? false : parent.rtl;
+    const align = alignmentOf(element.getAttribute('data-tb-align'), rtl)
+        ?? styleValues(element, 'text-align').map(value => alignmentOf(value, rtl)).findLast(value => value)
+        ?? (element.localName === 'table' ? null : alignmentOf(element.getAttribute('align'), rtl))
+        ?? (element.localName === 'center' ? 'center' : null);
+    return { ...parent, rtl, align: align ?? parent.align };
+}
+
+// Our own data-tb-break="page", or a style that breaks the page before or after, as Word and Google Docs write.
+const isPageBreak = element => element.getAttribute('data-tb-break')?.trim().toLowerCase() === 'page'
+    || ['page-break-before', 'page-break-after', 'break-before', 'break-after']
+        .some(property => styleValues(element, property).some(value => PAGE_BREAKS.includes(value)));
+const PAGE_BREAKS = ['always', 'page', 'left', 'right', 'recto', 'verso'];
+
+// Read from the attribute's text, as RichTextHtmlReader does, since Firefox's style object drops -webkit-center.
+const styleValues = (element, property) => declarations(element.getAttribute('style') ?? '')
+    .filter(declaration => declaration.property === property).map(declaration => declaration.value);
+
+// A style's declarations, in order, each in lowercase and without !important.
+const declarations = style => style.split(';').filter(declaration => declaration.includes(':')).map(declaration => {
+    const colon = declaration.indexOf(':');
+    return {
+        property: declaration.slice(0, colon).trim().toLowerCase(),
+        value: declaration.slice(colon + 1).replace(/!important/gi, '').trim().toLowerCase(),
+    };
+});
 
 // An <a> starts a link whose target is its href as a browser reads it: tabs and line breaks inside are dropped, as are
 // spaces and controls around it. The text inside keeps the link only if the schema allows it, as in RichTextSchema.

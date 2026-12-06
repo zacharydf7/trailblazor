@@ -16,7 +16,7 @@ public sealed class RichTextParagraph
     /// <see cref="RichTextParagraph(IEnumerable{RichTextRun}, string)"/>.</param>
     /// <param name="level">How far a list item is nested, from 0 for the outermost list. Other kinds have level 0.
     /// </param>
-    /// <exception cref="ArgumentException">A rule is given runs with text, or the kind is
+    /// <exception cref="ArgumentException">A rule or page break is given runs with text, or the kind is
     /// <see cref="RichTextParagraphKind.Image"/>, <see cref="RichTextParagraphKind.TableCell"/> or
     /// <see cref="RichTextParagraphKind.Block"/>, which need an image, a cell or a name.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The level is negative, or not 0 for a paragraph that isn't a
@@ -70,9 +70,9 @@ public sealed class RichTextParagraph
         }
 
         Flush();
-        if (kind == RichTextParagraphKind.Rule && joined.Count > 0)
+        if (kind is RichTextParagraphKind.Rule or RichTextParagraphKind.PageBreak && joined.Count > 0)
         {
-            throw new ArgumentException("A rule has no text.", nameof(runs));
+            throw new ArgumentException("A rule or a page break has no text.", nameof(runs));
         }
 
         Runs = joined;
@@ -125,11 +125,12 @@ public sealed class RichTextParagraph
         Kind = RichTextParagraphKind.Block;
     }
 
-    /// <summary>Creates a paragraph like this one with other runs: the same kind, level, cell and block. Use it to
-    /// change a paragraph's text or formats without knowing each kind's constructor, as in a
+    /// <summary>Creates a paragraph like this one with other runs: the same kind, level, cell, block and alignment.
+    /// Use it to change a paragraph's text or formats without knowing each kind's constructor, as in a
     /// <see cref="TbRichTextEditor.TransformPaste"/>. An image, which has no runs, is returned as it is.</summary>
     /// <param name="runs">The new runs, in order.</param>
-    /// <exception cref="ArgumentException">The paragraph is a rule or an image and the runs have text.</exception>
+    /// <exception cref="ArgumentException">The paragraph is a rule, a page break or an image and the runs have text.
+    /// </exception>
     public RichTextParagraph WithRuns(IEnumerable<RichTextRun> runs)
     {
         ArgumentNullException.ThrowIfNull(runs);
@@ -139,7 +140,9 @@ public sealed class RichTextParagraph
                 : throw new ArgumentException("An image has no text.", nameof(runs));
         }
 
-        return Cell is not null ? new(runs, Cell) : Block is not null ? new(runs, Block) : new(runs, Kind, Level);
+        return Cell is not null ? new(runs, Cell)
+            : Block is not null ? new(runs, Block) { Alignment = Alignment }
+            : new(runs, Kind, Level) { Alignment = Alignment };
     }
 
     /// <summary>The runs, in order. An empty paragraph has none.</summary>
@@ -164,6 +167,33 @@ public sealed class RichTextParagraph
     /// every other kind.</summary>
     public string? Block { get; }
 
+    /// <summary>How the paragraph's lines line up. Only a plain paragraph, a heading, a quote paragraph and a block of
+    /// the app's own can be aligned; every other kind is <see cref="RichTextAlignment.Start"/>.</summary>
+    /// <exception cref="ArgumentException">An alignment other than <see cref="RichTextAlignment.Start"/> is given to a
+    /// paragraph of another kind.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The alignment isn't one of <see cref="RichTextAlignment"/>'s.
+    /// </exception>
+    public RichTextAlignment Alignment
+    {
+        get;
+        init
+        {
+            if (!Enum.IsDefined(value))
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), value, "There is no such alignment.");
+            }
+
+            field = value == RichTextAlignment.Start || CanAlign(Kind) ? value
+                : throw new ArgumentException("Only a paragraph, a heading, a quote or a block of the app's own can "
+                    + "be aligned.", nameof(value));
+        }
+    }
+
     internal static bool IsListItem(RichTextParagraphKind kind) =>
         kind is RichTextParagraphKind.BulletedItem or RichTextParagraphKind.NumberedItem;
+
+    // A list's markers stay at its start edge, and a table's cells line up by column, so neither is aligned.
+    internal static bool CanAlign(RichTextParagraphKind kind) => kind is RichTextParagraphKind.Paragraph
+        or RichTextParagraphKind.Heading1 or RichTextParagraphKind.Heading2 or RichTextParagraphKind.Heading3
+        or RichTextParagraphKind.Quote or RichTextParagraphKind.Block;
 }

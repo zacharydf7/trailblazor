@@ -115,6 +115,26 @@ public sealed record RichTextEditorLabels
     /// cref="TbStrings.RichTextEditorHorizontalRule"/>.</summary>
     public string? HorizontalRule { get; init; }
 
+    /// <summary>Names the button that lines paragraphs up at the text's start edge. Leave it null for the app's text
+    /// for <see cref="TbStrings.RichTextEditorAlignStart"/>.</summary>
+    public string? AlignStart { get; init; }
+
+    /// <summary>Names the button that centers paragraphs. Leave it null for the app's text for <see
+    /// cref="TbStrings.RichTextEditorAlignCenter"/>.</summary>
+    public string? AlignCenter { get; init; }
+
+    /// <summary>Names the button that lines paragraphs up at the text's end edge. Leave it null for the app's text for
+    /// <see cref="TbStrings.RichTextEditorAlignEnd"/>.</summary>
+    public string? AlignEnd { get; init; }
+
+    /// <summary>Names the justify button. Leave it null for the app's text for <see
+    /// cref="TbStrings.RichTextEditorJustify"/>.</summary>
+    public string? Justify { get; init; }
+
+    /// <summary>Names the button that inserts a page break, and each page break in the text for screen readers. Leave
+    /// it null for the app's text for <see cref="TbStrings.RichTextEditorPageBreak"/>.</summary>
+    public string? PageBreak { get; init; }
+
     /// <summary>Names the clear formatting button. Leave it null for the app's text for <see
     /// cref="TbStrings.RichTextEditorClearFormatting"/>.</summary>
     public string? ClearFormatting { get; init; }

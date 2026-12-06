@@ -1679,6 +1679,21 @@
   <data name="RichTextEditor.HorizontalRule" xml:space="preserve">
     <value>Horizontale lijn</value>
   </data>
+  <data name="RichTextEditor.AlignStart" xml:space="preserve">
+    <value>Uitlijnen aan begin</value>
+  </data>
+  <data name="RichTextEditor.AlignCenter" xml:space="preserve">
+    <value>Centreren</value>
+  </data>
+  <data name="RichTextEditor.AlignEnd" xml:space="preserve">
+    <value>Uitlijnen aan einde</value>
+  </data>
+  <data name="RichTextEditor.Justify" xml:space="preserve">
+    <value>Uitvullen</value>
+  </data>
+  <data name="RichTextEditor.PageBreak" xml:space="preserve">
+    <value>Pagina-einde</value>
+  </data>
   <data name="RichTextEditor.ClearFormatting" xml:space="preserve">
     <value>Opmaak wissen</value>
   </data>

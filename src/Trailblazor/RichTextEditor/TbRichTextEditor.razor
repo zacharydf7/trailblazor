@@ -43,7 +43,7 @@
                     @* The script keeps aria-pressed up to date as the selection moves, so .NET never changes it. *@
                     <TbIconButton Icon="tool.Icon" AriaLabel="@tool.Label" ShowTooltip Size="Size.Small"
                                   Disabled="@(Disabled || ReadOnly || _source)" data-format="@tool.Format"
-                                  data-block="@tool.Block" data-command="@tool.Command"
+                                  data-block="@tool.Block" data-alignment="@tool.Align" data-command="@tool.Command"
                                   aria-pressed="@(tool.Command is null ? "false" : null)"
                                   aria-haspopup="@(tool.Command == "link" ? "dialog" : null)"
                                   aria-keyshortcuts="@tool.Shortcuts" />
@@ -175,7 +175,8 @@
            attaches would be lost, so the area becomes editable only then, together with data-ready, which tests
            wait for. *@
         <div @attributes="ControlAttributes" @ref="_content" @ontbrichtextchange="OnChangedAsync"
-             @ontbrichtextlink="OnLinkAsync" @ontbrichtextpaste="OnPasteAsync" data-part="input"
+             @ontbrichtextlink="OnLinkAsync" @ontbrichtextpaste="OnPasteAsync" @ontbrichtextused="OnUsed"
+             data-part="input"
              id="@InputId" role="textbox" aria-autocomplete="@(Suggests ? "list" : null)"
              aria-controls="@(Suggests ? MentionListId : null)"
              data-slash-commands="@(SlashCommands && RendererInfo.IsInteractive ? string.Empty : null)"
@@ -279,13 +280,25 @@
     [Parameter]
     public RichTextFormats Formats { get; set; } = RichTextHtmlReader.AllFormats;
 
-    /// <summary>The kinds of block the editor allows: the toolbar has a button for each (three for headings, and
-    /// Horizontal line for <see cref="RichTextBlocks.Rules"/>), with outdent and indent buttons when it allows a list,
-    /// and text pasted in keeps only these. Defaults to all of them but <see cref="RichTextBlocks.Images"/> and
-    /// <see cref="RichTextBlocks.Tables"/>;
-    /// <see cref="RichTextBlocks.None"/> allows only plain paragraphs.</summary>
+    /// <summary>The kinds of block the editor allows: the toolbar has a button for each (three for headings,
+    /// Horizontal line for <see cref="RichTextBlocks.Rules"/>, and Page break for
+    /// <see cref="RichTextBlocks.PageBreaks"/>, which Ctrl+Enter also inserts), with outdent and indent buttons when it
+    /// allows a list, and text pasted in keeps only these. Defaults to all of them but
+    /// <see cref="RichTextBlocks.Images"/>, <see cref="RichTextBlocks.Tables"/> and
+    /// <see cref="RichTextBlocks.PageBreaks"/>; <see cref="RichTextBlocks.None"/> allows only plain
+    /// paragraphs.</summary>
     [Parameter]
     public RichTextBlocks Blocks { get; set; } = RichTextHtmlReader.AllBlocks;
+
+    /// <summary>Lets paragraphs be aligned: the toolbar gets Align start, Align center, Align end and Justify buttons
+    /// after the block buttons, and text pasted in keeps its paragraphs' alignment, as
+    /// <see cref="RichTextSchema.Alignment"/> describes. Start and end follow the direction of the element the text is
+    /// shown in, from <c>dir</c> on the editor or the page, so under <c>dir="rtl"</c> Align start lines paragraphs up
+    /// on the right. Plain paragraphs, headings, quotes and the app's own
+    /// <see cref="CustomBlocks"/> can be aligned; list items and table cells stay at the start. An aligned paragraph is
+    /// written with <c>data-tb-align</c>, such as <c>&lt;p data-tb-align="center"&gt;</c>. Off by default.</summary>
+    [Parameter]
+    public bool AllowAlignment { get; set; }
 
     /// <summary>The URL schemes a link may use, as <see cref="RichTextSchema.LinkSchemes"/> describes: a link pasted in
     /// with any other is dropped, and the link dialog won't take one. Defaults to <c>http</c>, <c>https</c>,
@@ -494,9 +507,10 @@
     public override ValueTask FocusAsync(bool preventScroll = false) =>
         (_source ? _sourceArea : _content).FocusAsync(preventScroll);
 
-    // A button applies a format, sets a kind of block, or runs a command; the script reads which from its data.
+    // A button applies a format, sets a kind of block, aligns paragraphs, or runs a command; the script reads which
+    // from its data.
     private sealed record Tool(string? Format, string? Block, string? Command, Icon Icon, string Label,
-        string? Shortcuts);
+        string? Shortcuts, string? Align = null);
 
     private IReadOnlyList<Tool> Tools => [.. MarkTools, .. ColorTools, .. LinkTools, .. BlockTools, .. ClearTools];
 
@@ -606,10 +620,28 @@
                     Labels.Indent ?? Localizer[TbStrings.RichTextEditorIndent], null);
             }
 
+            if (AllowAlignment)
+            {
+                yield return new Tool(null, null, null, RichTextEditorIcons.AlignStart,
+                    Labels.AlignStart ?? Localizer[TbStrings.RichTextEditorAlignStart], null, "start");
+                yield return new Tool(null, null, null, RichTextEditorIcons.AlignCenter,
+                    Labels.AlignCenter ?? Localizer[TbStrings.RichTextEditorAlignCenter], null, "center");
+                yield return new Tool(null, null, null, RichTextEditorIcons.AlignEnd,
+                    Labels.AlignEnd ?? Localizer[TbStrings.RichTextEditorAlignEnd], null, "end");
+                yield return new Tool(null, null, null, RichTextEditorIcons.Justify,
+                    Labels.Justify ?? Localizer[TbStrings.RichTextEditorJustify], null, "justify");
+            }
+
             if (Blocks.HasFlag(RichTextBlocks.Rules))
             {
                 yield return new Tool(null, null, "rule", RichTextEditorIcons.HorizontalRule,
                     Labels.HorizontalRule ?? Localizer[TbStrings.RichTextEditorHorizontalRule], null);
+            }
+
+            if (Blocks.HasFlag(RichTextBlocks.PageBreaks))
+            {
+                yield return new Tool(null, null, "pagebreak", RichTextEditorIcons.PageBreak, PageBreakLabel,
+                    "Control+Enter Meta+Enter");
             }
 
             if (Blocks.HasFlag(RichTextBlocks.Tables))
@@ -635,7 +667,7 @@
     // What a slash offers in a block of this kind, each under the id the script hands back when it is chosen:
     // Paragraph in a heading, quote or list item; each kind of block the toolbar has a button for, under the
     // button's name, except the kind the block already is, and none of them in a table's cell, which can't be one;
-    // a rule and a table; then the app's own commands.
+    // a rule, a page break and a table; then the app's own commands.
     private IEnumerable<(string Id, RichTextCommand Command)> SlashChoices(string? kind)
     {
         var inCell = kind == "cell";
@@ -644,7 +676,7 @@
             yield return ("paragraph", new(Labels.Paragraph ?? Localizer[TbStrings.RichTextEditorParagraph]));
         }
 
-        foreach (var tool in Tools.Where(tool => tool.Block is null ? tool.Command is "rule" or "table"
+        foreach (var tool in Tools.Where(tool => tool.Block is null ? tool.Command is "rule" or "pagebreak" or "table"
             : !inCell && tool.Block != kind))
         {
             yield return (tool.Block ?? tool.Command!, new(tool.Label));
@@ -658,6 +690,9 @@
 
     private string MentionListId => $"{FieldId}-mentions";
 
+    // The button and each page break in the text share a name.
+    private string PageBreakLabel => Labels.PageBreak ?? Localizer[TbStrings.RichTextEditorPageBreak];
+
     // The app's own word for a label, or the localized one.
     private string Word(string? label, string key) => label ?? Localizer[key];
 
@@ -665,7 +700,7 @@
     {
         Formats = Formats, Blocks = Blocks, LinkSchemes = LinkSchemes, ImageSchemes = ImageSchemes,
         Mentions = KeepsMentions, Marks = [.. (Marks ?? []).Select(mark => mark.Name)],
-        CustomBlocks = [.. (CustomBlocks ?? []).Select(block => block.Name)],
+        CustomBlocks = [.. (CustomBlocks ?? []).Select(block => block.Name)], Alignment = AllowAlignment,
     };
 
     // The value as the editor holds it: parsed, so only the allowed formats and safe markup reach the page.
@@ -745,10 +780,14 @@
             .Select(own => $"{own.Name} {own.Shortcut!.ReplaceLineEndings(" ")}")),
         blocks = string.Join(' ', BlockTools.Select(tool => tool.Block).OfType<string>()
             .Concat(Blocks.HasFlag(RichTextBlocks.Rules) ? ["rule"] : [])
-            .Concat(Blocks.HasFlag(RichTextBlocks.Tables) ? ["table"] : [])),
+            .Concat(Blocks.HasFlag(RichTextBlocks.Tables) ? ["table"] : [])
+            .Concat(Blocks.HasFlag(RichTextBlocks.PageBreaks) ? ["pagebreak"] : [])),
         links = Formats.HasFlag(RichTextFormats.Link) ? string.Join(' ', LinkSchemes) : null,
         images = Blocks.HasFlag(RichTextBlocks.Images) ? string.Join(' ', ImageSchemes) : null,
         mentions = KeepsMentions ? MentionTriggers : null,
+        align = AllowAlignment,
+        pageBreak = PageBreakLabel,
+        counts = TelemetryName is not null,
         slash = SlashCommands,
         transformsPaste = TransformPaste is not null,
         readOnly = ReadOnly,
@@ -1127,6 +1166,20 @@
         catch (JSDisconnectedException)
         {
             // The circuit is gone, and the editor went with it.
+        }
+    }
+
+    // The script names the commands telemetry counts; the actions are written out here, where the telemetry
+    // vocabulary is read from.
+    private void OnUsed(RichTextUsedEventArgs used)
+    {
+        if (used.Action == "align")
+        {
+            Telemetry.Used(TelemetryName, "align");
+        }
+        else if (used.Action == "page_break")
+        {
+            Telemetry.Used(TelemetryName, "page_break");
         }
     }
 

@@ -2,6 +2,10 @@
 Microsoft.Extensions.DependencyInjection.TrailblazorLocalizationServiceCollectionExtensions
 Trailblazor.DialogOptions.BlockedRegions.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.DialogOptions.BlockedRegions.init -> void
+Trailblazor.Internal.Events.RichTextUsedEventArgs
+Trailblazor.Internal.Events.RichTextUsedEventArgs.Action.get -> string!
+Trailblazor.Internal.Events.RichTextUsedEventArgs.Action.set -> void
+Trailblazor.Internal.Events.RichTextUsedEventArgs.RichTextUsedEventArgs() -> void
 Trailblazor.PluralCategory
 Trailblazor.PluralCategory.Few = 3 -> Trailblazor.PluralCategory
 Trailblazor.PluralCategory.Many = 4 -> Trailblazor.PluralCategory
@@ -9,6 +13,27 @@ Trailblazor.PluralCategory.One = 1 -> Trailblazor.PluralCategory
 Trailblazor.PluralCategory.Other = 5 -> Trailblazor.PluralCategory
 Trailblazor.PluralCategory.Two = 2 -> Trailblazor.PluralCategory
 Trailblazor.PluralCategory.Zero = 0 -> Trailblazor.PluralCategory
+Trailblazor.RichTextAlignment
+Trailblazor.RichTextAlignment.Center = 1 -> Trailblazor.RichTextAlignment
+Trailblazor.RichTextAlignment.End = 2 -> Trailblazor.RichTextAlignment
+Trailblazor.RichTextAlignment.Justify = 3 -> Trailblazor.RichTextAlignment
+Trailblazor.RichTextAlignment.Start = 0 -> Trailblazor.RichTextAlignment
+Trailblazor.RichTextBlocks.PageBreaks = 128 -> Trailblazor.RichTextBlocks
+Trailblazor.RichTextEditorLabels.AlignCenter.get -> string?
+Trailblazor.RichTextEditorLabels.AlignCenter.init -> void
+Trailblazor.RichTextEditorLabels.AlignEnd.get -> string?
+Trailblazor.RichTextEditorLabels.AlignEnd.init -> void
+Trailblazor.RichTextEditorLabels.AlignStart.get -> string?
+Trailblazor.RichTextEditorLabels.AlignStart.init -> void
+Trailblazor.RichTextEditorLabels.Justify.get -> string?
+Trailblazor.RichTextEditorLabels.Justify.init -> void
+Trailblazor.RichTextEditorLabels.PageBreak.get -> string?
+Trailblazor.RichTextEditorLabels.PageBreak.init -> void
+Trailblazor.RichTextParagraph.Alignment.get -> Trailblazor.RichTextAlignment
+Trailblazor.RichTextParagraph.Alignment.init -> void
+Trailblazor.RichTextParagraphKind.PageBreak = 11 -> Trailblazor.RichTextParagraphKind
+Trailblazor.RichTextSchema.Alignment.get -> bool
+Trailblazor.RichTextSchema.Alignment.init -> void
 Trailblazor.SchedulerLabels
 Trailblazor.SchedulerLabels.<Clone>$() -> Trailblazor.SchedulerLabels!
 Trailblazor.SchedulerLabels.AllDay.get -> string?
@@ -78,6 +103,8 @@ Trailblazor.TbResourceLocalizer
 Trailblazor.TbResourceLocalizer.Plural(string! key, int count) -> string!
 Trailblazor.TbResourceLocalizer.TbResourceLocalizer(Microsoft.Extensions.Options.IOptions<Trailblazor.TrailblazorOptions!>! options) -> void
 Trailblazor.TbResourceLocalizer.this[string! key].get -> string!
+Trailblazor.TbRichTextEditor.AllowAlignment.get -> bool
+Trailblazor.TbRichTextEditor.AllowAlignment.set -> void
 Trailblazor.TbScheduler<TEvent>
 Trailblazor.TbScheduler<TEvent>.AriaLabel.get -> string!
 Trailblazor.TbScheduler<TEvent>.AriaLabel.set -> void
@@ -128,6 +155,11 @@ Trailblazor.TbScheduler<TEvent>.WorkDayEnd.get -> System.TimeOnly
 Trailblazor.TbScheduler<TEvent>.WorkDayEnd.set -> void
 Trailblazor.TbScheduler<TEvent>.WorkDayStart.get -> System.TimeOnly
 Trailblazor.TbScheduler<TEvent>.WorkDayStart.set -> void
+const Trailblazor.TbStrings.RichTextEditorAlignCenter = "RichTextEditor.AlignCenter" -> string!
+const Trailblazor.TbStrings.RichTextEditorAlignEnd = "RichTextEditor.AlignEnd" -> string!
+const Trailblazor.TbStrings.RichTextEditorAlignStart = "RichTextEditor.AlignStart" -> string!
+const Trailblazor.TbStrings.RichTextEditorJustify = "RichTextEditor.Justify" -> string!
+const Trailblazor.TbStrings.RichTextEditorPageBreak = "RichTextEditor.PageBreak" -> string!
 const Trailblazor.TbStrings.SchedulerAllDay = "Scheduler.AllDay" -> string!
 const Trailblazor.TbStrings.SchedulerAllDayItem = "Scheduler.AllDayItem" -> string!
 const Trailblazor.TbStrings.SchedulerDay = "Scheduler.Day" -> string!

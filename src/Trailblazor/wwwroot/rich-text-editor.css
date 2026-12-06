@@ -152,6 +152,20 @@
         overflow-y: auto;
     }
 
+    /* In the editor, a page break's name sits under its line, so it doesn't read as a rule. */
+    .tb-rich-text-editor__content hr[data-tb-break="page"] {
+        overflow: visible;
+        margin-block-end: 2.25em;
+        text-align: center;
+    }
+
+    .tb-rich-text-editor__content hr[data-tb-break="page"]::after {
+        content: attr(aria-label);
+        display: block;
+        color: var(--tb-color-text-muted);
+        font-size: var(--tb-font-size-sm);
+    }
+
     .tb-rich-text-editor__content[data-empty]::before {
         content: attr(data-placeholder);
         position: absolute;

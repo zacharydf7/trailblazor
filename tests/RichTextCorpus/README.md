@@ -3,7 +3,8 @@
 HTML as a rich text editor receives it on paste, each sample paired with the canonical value it must read as
 (`<name>.expected.html`). The .NET unit tests check `RichTextDocument.Parse` against every sample. The browser tests
 paste every sample into the editor and check that its engine reads it as `RichTextDocument.Parse` does with the
-editor's schema, so the two readers agree.
+editor's schema, so the two readers agree. A sample that also has a `<name>.layout.expected.html` is read a second
+time with alignment and page breaks kept, in `RichTextLayoutTests` and the browser's `RichTextEditorLayoutTests`.
 
 | Sample | Source |
 | --- | --- |
@@ -19,5 +20,8 @@ editor's schema, so the two readers agree.
 | `images.html` | Hand-built: images in paragraphs, a list item, a quote, a link, bold text and preformatted text, with line breaks after them, alt text that has a line break or quotes, is empty or is missing, and sources that are relative, padded, missing, `http:` or `javascript:`. |
 | `tables.html` | Hand-built: a caption, a header row, formats, links and line breaks in cells, paragraphs, lists, a rule, an image and a table inside cells, a spanning cell, an empty row, cells and rows left open, text between cells, a paragraph and a rule directly in a table with text before and after them, a heading after the cells, and a header cell outside the first row. |
 | `mentions.html` | Hand-built: mention spans with tags, extra space and line breaks inside, one inside another, one in a link, one with no id and a trigger its text doesn't start with, an id and text that need escaping, the attribute on an element that isn't a span, two for the same item side by side, one in bold in a list, one with spaces at its edges and an empty one. Its expected value is read with the default schema, so its mentions are plain text; `RichTextEditorMentionTests` reads it with mentions kept. |
+| `word-layout.html` | Hand-built from the HTML Word puts on the clipboard: aligned paragraphs and a heading, `align` attributes, right-to-left text, an aligned list item, and page breaks as a `<br>` with `page-break-before:always`, alone and inside a paragraph. |
+| `google-docs-layout.html` | Hand-built from the HTML Google Docs puts on the clipboard: `text-align` on paragraphs, a heading and a list item, right-to-left text, and page breaks as an `<hr>` with `page-break-before:always`. Replace it with a real copy. |
+| `layout-forms.html` | Hand-built: one of each form of alignment and page break the readers take or refuse, such as `data-tb-align` in capitals, `!important`, `-webkit-center`, `<center>`, `align` on a table and a cell, direction from a parent and from a style over `dir`, `break-after: PAGE`, and page-break styles that leave a rule. |
 
-The Word samples keep everything Word wrote, except that the user folder in its file paths is renamed.
+The samples copied from Word keep everything Word wrote, except that the user folder in its file paths is renamed.

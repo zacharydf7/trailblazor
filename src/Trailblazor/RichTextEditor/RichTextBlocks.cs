@@ -31,4 +31,8 @@ public enum RichTextBlocks
     /// <summary>Tables of text cells. Without this, each cell reads as a paragraph. Like images, it's off by default.
     /// </summary>
     Tables = 64,
+
+    /// <summary>Page breaks between paragraphs, for text that is printed or exported as pages. Without this, page
+    /// breaks are dropped. Like tables, it's off by default.</summary>
+    PageBreaks = 128,
 }

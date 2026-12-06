@@ -30,6 +30,92 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
         return await Input.EvaluateAsync<string>("editor => editor.tbHtml()");
     }
 
+    /// <summary>How the paragraph with this text is aligned, read from <see cref="HtmlAsync"/>: a <c>'\n'</c> in the
+    /// text is a line break. Throws when no paragraph, or more than one, has the text.</summary>
+    public async Task<RichTextAlignment> AlignmentOfAsync(string paragraph)
+    {
+        var found = RichTextDocument.Parse(await HtmlAsync(), Readable).Paragraphs
+            .Where(each => each.Text == paragraph).ToList();
+        return found.Count == 1 ? found[0].Alignment : throw new InvalidOperationException(found.Count == 0
+            ? $"The editor has no paragraph \"{paragraph}\"."
+            : $"The editor has {found.Count} paragraphs \"{paragraph}\", so which one to read is unclear.");
+    }
+
+    /// <summary>Aligns the paragraph with this text as its toolbar button does: puts the caret at the paragraph's
+    /// end, presses the button, and leaves the editor, which commits it, then waits until the app has it. A
+    /// <c>'\n'</c> in the text is a line break. The editor needs <c>AllowAlignment</c> and its toolbar.</summary>
+    public async Task AlignAsync(string paragraph, RichTextAlignment alignment)
+    {
+        var button = Input.Locator("xpath=ancestor::*[@data-part='editor']")
+            .Locator($"[data-part=toolbar] button[data-alignment='{alignment.ToString().ToLowerInvariant()}']");
+        await CaretAtEndAsync(paragraph);
+        if (await button.CountAsync() == 0)
+        {
+            throw new InvalidOperationException("The editor has no alignment buttons: it needs AllowAlignment and "
+                + "its toolbar.");
+        }
+
+        await button.ClickAsync();
+        await BlurAndWaitAsync();
+    }
+
+    /// <summary>Puts a page break after the paragraph with this text, as Ctrl+Enter (Cmd+Enter on macOS) at its end
+    /// does, then leaves the editor, which commits it, and waits until the app has it. The editor starts an empty
+    /// paragraph after the break, as word processors do. A <c>'\n'</c> in the text is a line break. The editor
+    /// needs <c>RichTextBlocks.PageBreaks</c> in its <c>Blocks</c>; without it the key does nothing.</summary>
+    public async Task InsertPageBreakAsync(string paragraph)
+    {
+        await CaretAtEndAsync(paragraph);
+        await Input.PressAsync("ControlOrMeta+Enter");
+        await BlurAndWaitAsync();
+    }
+
+    // Keeps every kind of block and the alignment; the HTML already holds only what the editor allows.
+    private static readonly RichTextSchema Readable = new()
+    {
+        Blocks = RichTextSchema.Default.Blocks | RichTextBlocks.Images | RichTextBlocks.Tables
+            | RichTextBlocks.PageBreaks,
+        Alignment = true,
+    };
+
+    // Puts the caret after the paragraph's own text, before its closing line break and any list nested in it.
+    private async Task CaretAtEndAsync(string paragraph)
+    {
+        await FoundAsync();
+        await Assertions.Expect(Input).ToHaveAttributeAsync("data-ready", "");
+        var found = await Input.EvaluateAsync<int>("""
+            (editor, text) => {
+                const nested = node => /^(UL|OL)$/.test(node.nodeName);
+                const ownText = block => {
+                    const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
+                        { acceptNode: node => nested(node) ? 2 : 1 });
+                    const nodes = [];
+                    for (let node = walker.nextNode(); node; node = walker.nextNode()) nodes.push(node);
+                    // A paragraph's last line break shows nothing, so it isn't part of the text.
+                    const shown = nodes.at(-1)?.nodeName === 'BR' ? nodes.slice(0, -1) : nodes;
+                    return { nodes, text: shown.map(node => node.nodeName === 'BR' ? '\n' : node.data ?? '').join('') };
+                };
+                const blocks = [...editor.querySelectorAll('p, h1, h2, h3, li, td, th')]
+                    .map(block => ({ block, ...ownText(block) })).filter(each => each.text === text);
+                if (blocks.length !== 1) return blocks.length;
+                const { block, nodes } = blocks[0];
+                const last = nodes.findLast(node => node.nodeType === Node.TEXT_NODE);
+                editor.focus();
+                const range = document.createRange();
+                if (last) range.setStart(last, last.data.length);
+                else range.setStart(block, 0);
+                getSelection().removeAllRanges();
+                getSelection().addRange(range);
+                return 1;
+            }
+            """, paragraph);
+        if (found != 1)
+        {
+            throw new InvalidOperationException(found == 0 ? $"The editor has no paragraph \"{paragraph}\"."
+                : $"The editor has {found} paragraphs \"{paragraph}\", so which one to use is unclear.");
+        }
+    }
+
     /// <summary>Mentions an item: types this text at the end of the editor's text, chooses the suggestion with this
     /// name, and leaves the editor, which commits it, then waits until the app has it. The text must end with a
     /// trigger and the start of the mention, such as <c>"Thanks @ad"</c>.</summary>
@@ -70,6 +156,11 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
         await Assertions.Expect(list).ToBeHiddenAsync();
         // One of the app's commands puts its HTML in and calls back only once .NET has heard of the choice.
         await Assertions.Expect(Input).Not.ToHaveAttributeAsync("data-running-command", "");
+        await BlurAndWaitAsync();
+    }
+
+    private async Task BlurAndWaitAsync()
+    {
         await Input.BlurAsync();
         // An editor that updates as it is typed in sends its value several times on the way, so one commit isn't
         // the end. The editor counts the values it sent, and .NET the ones the app has finished with.

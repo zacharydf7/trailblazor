@@ -1676,6 +1676,21 @@
   <data name="RichTextEditor.HorizontalRule" xml:space="preserve">
     <value>水平线</value>
   </data>
+  <data name="RichTextEditor.AlignStart" xml:space="preserve">
+    <value>起始对齐</value>
+  </data>
+  <data name="RichTextEditor.AlignCenter" xml:space="preserve">
+    <value>居中</value>
+  </data>
+  <data name="RichTextEditor.AlignEnd" xml:space="preserve">
+    <value>末尾对齐</value>
+  </data>
+  <data name="RichTextEditor.Justify" xml:space="preserve">
+    <value>两端对齐</value>
+  </data>
+  <data name="RichTextEditor.PageBreak" xml:space="preserve">
+    <value>分页符</value>
+  </data>
   <data name="RichTextEditor.ClearFormatting" xml:space="preserve">
     <value>清除格式</value>
   </data>

@@ -1854,6 +1854,24 @@ public static class TbStrings
     /// <summary>"Horizontal line": names a rich text editor's button that inserts a rule.</summary>
     public const string RichTextEditorHorizontalRule = "RichTextEditor.HorizontalRule";
 
+    /// <summary>"Align start": names a rich text editor's button that lines paragraphs up at the text's start edge.
+    /// </summary>
+    public const string RichTextEditorAlignStart = "RichTextEditor.AlignStart";
+
+    /// <summary>"Align center": names a rich text editor's button that centers paragraphs.</summary>
+    public const string RichTextEditorAlignCenter = "RichTextEditor.AlignCenter";
+
+    /// <summary>"Align end": names a rich text editor's button that lines paragraphs up at the text's end edge.
+    /// </summary>
+    public const string RichTextEditorAlignEnd = "RichTextEditor.AlignEnd";
+
+    /// <summary>"Justify": names a rich text editor's button that stretches paragraphs' lines to both edges.</summary>
+    public const string RichTextEditorJustify = "RichTextEditor.Justify";
+
+    /// <summary>"Page break": names a rich text editor's button that inserts a page break, and each page break in
+    /// the text.</summary>
+    public const string RichTextEditorPageBreak = "RichTextEditor.PageBreak";
+
     /// <summary>"Clear formatting": names a rich text editor's button that takes the formats off the selection.
     /// </summary>
     public const string RichTextEditorClearFormatting = "RichTextEditor.ClearFormatting";
@@ -3498,6 +3516,11 @@ public static class TbStrings
         [RichTextEditorOutdent] = "Outdent",
         [RichTextEditorIndent] = "Indent",
         [RichTextEditorHorizontalRule] = "Horizontal line",
+        [RichTextEditorAlignStart] = "Align start",
+        [RichTextEditorAlignCenter] = "Align center",
+        [RichTextEditorAlignEnd] = "Align end",
+        [RichTextEditorJustify] = "Justify",
+        [RichTextEditorPageBreak] = "Page break",
         [RichTextEditorClearFormatting] = "Clear formatting",
         [RichTextEditorSource] = "HTML source",
         [RichTextEditorFindAndReplace] = "Find and replace",

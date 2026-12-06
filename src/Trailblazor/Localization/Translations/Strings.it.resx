@@ -1772,6 +1772,21 @@
   <data name="RichTextEditor.HorizontalRule" xml:space="preserve">
     <value>Linea orizzontale</value>
   </data>
+  <data name="RichTextEditor.AlignStart" xml:space="preserve">
+    <value>Allinea all'inizio</value>
+  </data>
+  <data name="RichTextEditor.AlignCenter" xml:space="preserve">
+    <value>Centra</value>
+  </data>
+  <data name="RichTextEditor.AlignEnd" xml:space="preserve">
+    <value>Allinea alla fine</value>
+  </data>
+  <data name="RichTextEditor.Justify" xml:space="preserve">
+    <value>Giustifica</value>
+  </data>
+  <data name="RichTextEditor.PageBreak" xml:space="preserve">
+    <value>Interruzione di pagina</value>
+  </data>
   <data name="RichTextEditor.ClearFormatting" xml:space="preserve">
     <value>Cancella formattazione</value>
   </data>

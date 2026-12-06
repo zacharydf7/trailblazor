@@ -131,7 +131,7 @@ internal sealed partial class RichTextHtmlReader
     // Whether the paragraph's last line has text, so a block ending inside a cell needs a line break there.
     private bool _lineHasText;
     // The kind and level of the paragraph being read, set when its first text arrives.
-    private (RichTextParagraphKind Kind, int Level, string? Block) _block;
+    private (RichTextParagraphKind Kind, int Level, string? Block, RichTextAlignment Alignment) _block;
     // The Word list marker being skipped and its text, which says, once it ends, whether its list is numbered.
     private Element? _markerElement;
     // The open <span data-mention>, whose text is one mention; one inside another is part of the outer one.
@@ -241,8 +241,7 @@ internal sealed partial class RichTextHtmlReader
         {
             _position++;
             var name = ReadName();
-            var (style, href, source, alt, mention, color, mark, ownBlock, selfClosing) = ReadAttributes();
-            StartTag(name, style, href, source, alt, mention, color, mark, ownBlock, selfClosing);
+            StartTag(name, ReadAttributes());
             if (RawText.Contains(name))
             {
                 ReadRawText(name);
@@ -255,8 +254,7 @@ internal sealed partial class RichTextHtmlReader
         }
     }
 
-    private void StartTag(string name, string style, string? href, string? source, string? alt, MentionMark? mention,
-        Tone? color, string? mark, string? ownBlock, bool selfClosing)
+    private void StartTag(string name, Attributes attributes)
     {
         _started = true;
         if (InOpenHead && !HeadContent.Contains(name))
@@ -282,7 +280,18 @@ internal sealed partial class RichTextHtmlReader
 
         if (name == "br")
         {
-            AddBreak();
+            // A page break kept between two lines leaves them separate paragraphs; one that isn't kept is a line break.
+            if (!InSkipped && IsPageBreak(attributes) && _schema.Blocks.HasFlag(RichTextBlocks.PageBreaks)
+                && _cell is null)
+            {
+                FinishParagraph();
+                AddAtom(new RichTextParagraph([], RichTextParagraphKind.PageBreak));
+            }
+            else
+            {
+                AddBreak();
+            }
+
             return;
         }
 
@@ -328,18 +337,21 @@ internal sealed partial class RichTextHtmlReader
 
         if (Void.Contains(name))
         {
-            // A rule between two lines leaves them separate paragraphs.
+            // A rule or page break between two lines leaves them separate paragraphs.
             if (name == "hr" && !InSkipped)
             {
                 FinishParagraph();
-                if (_schema.Blocks.HasFlag(RichTextBlocks.Rules) && _cell is null)
+                var pageBreak = IsPageBreak(attributes);
+                var allowed = pageBreak ? RichTextBlocks.PageBreaks : RichTextBlocks.Rules;
+                if (_schema.Blocks.HasFlag(allowed) && _cell is null)
                 {
-                    AddAtom(new RichTextParagraph([], RichTextParagraphKind.Rule));
+                    AddAtom(new RichTextParagraph([],
+                        pageBreak ? RichTextParagraphKind.PageBreak : RichTextParagraphKind.Rule));
                 }
             }
             else if (name == "img" && !InSkipped)
             {
-                AddImage(source, alt);
+                AddImage(attributes.Source, attributes.Alt);
             }
 
             return;
@@ -355,14 +367,14 @@ internal sealed partial class RichTextHtmlReader
             Close("dt");
         }
 
-        var marker = !InSkipped && WordListMarker().IsMatch(style);
+        var marker = !InSkipped && WordListMarker().IsMatch(attributes.Style);
         if (InSkipped || Skipped.Contains(name) || marker)
         {
             // A self-closing <svg/> or <math/> ends at once, as it does in a browser.
-            if (!(selfClosing && name is "svg" or "math"))
+            if (!(attributes.SelfClosing && name is "svg" or "math"))
             {
-                var skipped = new Element(name, style, default, Formats, OpenLink, OpenContext, block: false, InPre,
-                    skipped: true, _paragraphs.Count);
+                var skipped = new Element(name, attributes.Style, default, Formats, OpenLink, OpenContext, block: false,
+                    InPre, skipped: true, _paragraphs.Count);
                 Push(skipped);
                 if (marker)
                 {
@@ -398,19 +410,19 @@ internal sealed partial class RichTextHtmlReader
 
         // A browser keeps the white space in these as written.
         var pre = name is "pre" or "listing" or "xmp" or "plaintext";
-        var target = name == "a" ? RichTextSchema.CleanLink(href) : null;
+        var target = name == "a" ? RichTextSchema.CleanLink(attributes.Href) : null;
         var own = new LinkState(target, target is not null && _schema.AllowsLink(target) ? target : null);
         var link = LinkOf(name, own, OpenLink);
         // One of the app's marks is its own element, or a span that names it, where the schema keeps it. Such an
         // element isn't also the format it would otherwise stand for, as kbd stands for code.
-        var ownMark = name == "span" ? mark : name;
+        var ownMark = name == "span" ? attributes.Mark : name;
         ownMark = ownMark is not null && _marks.Contains(ownMark)
             && RichTextMark.IsElement(ownMark) == (name != "span") ? ownMark : null;
-        var formats = FormatsOf(ownMark is null ? name : "span", style, Formats, link.Target is not null);
-        var element = new Element(name, style, own, formats, link,
-            ContextOf(name, style, OpenContext, ownBlock), block, InPre || pre, skipped: false, _paragraphs.Count)
+        var formats = FormatsOf(ownMark is null ? name : "span", attributes.Style, Formats, link.Target is not null);
+        var element = new Element(name, attributes.Style, own, formats, link,
+            ContextOf(name, attributes, OpenContext), block, InPre || pre, skipped: false, _paragraphs.Count)
         {
-            OwnColor = name == "span" && _formats.HasFlag(RichTextFormats.Color) ? color : null,
+            OwnColor = name == "span" && _formats.HasFlag(RichTextFormats.Color) ? attributes.Color : null,
             OwnMark = ownMark,
         };
         if (!Push(element))
@@ -419,9 +431,9 @@ internal sealed partial class RichTextHtmlReader
         }
 
         element.FosteredInto = fosteredInto;
-        if (name == "span" && mention is not null && _schema.Mentions && _mentionElement is null)
+        if (name == "span" && attributes.Mention is not null && _schema.Mentions && _mentionElement is null)
         {
-            (element.Mention, _mentionElement) = (mention, element);
+            (element.Mention, _mentionElement) = (attributes.Mention, element);
         }
 
         if (name == "table" && _cell is null && _schema.Blocks.HasFlag(RichTextBlocks.Tables))
@@ -776,12 +788,18 @@ internal sealed partial class RichTextHtmlReader
     }
 
     // An element's own heading, quote, list item, Word list paragraph or block of the app's own, if the schema
-    // allows it, else its parent's. ownBlock is the name in a <p>'s data-tb-block.
-    private BlockContext ContextOf(string name, string style, BlockContext parent, string? ownBlock)
+    // allows it, else its parent's, and a block's own direction and alignment, else its parent's.
+    private BlockContext ContextOf(string name, Attributes attributes, BlockContext parent)
     {
+        var (style, ownBlock) = (attributes.Style, attributes.Block);
         var context = name is "ul" or "ol" or "menu" or "dir"
             ? parent with { Lists = parent.Lists + 1, Ordered = name == "ol" }
             : parent;
+        if (Blocks.Contains(name))
+        {
+            context = Aligned(name, attributes, context);
+        }
+
         var own = name switch
         {
             "p" when ownBlock is not null && _customBlocks.Contains(ownBlock) =>
@@ -812,24 +830,81 @@ internal sealed partial class RichTextHtmlReader
         };
     }
 
-    private (RichTextParagraphKind Kind, int Level, string? Block) CurrentBlock() => Resolve(OpenContext);
-
-    // A Word list paragraph is numbered when its skipped marker is a number or letters.
-    private (RichTextParagraphKind Kind, int Level, string? Block) Resolve(BlockContext context)
+    // The text-align values a browser takes, with left and right read by the text's direction.
+    private static RichTextAlignment? AlignmentOf(string? value, bool rightToLeft) => value switch
     {
-        if (!context.WordList)
+        "start" => RichTextAlignment.Start,
+        "end" => RichTextAlignment.End,
+        "left" or "-webkit-left" => rightToLeft ? RichTextAlignment.End : RichTextAlignment.Start,
+        "right" or "-webkit-right" => rightToLeft ? RichTextAlignment.Start : RichTextAlignment.End,
+        "center" or "-webkit-center" => RichTextAlignment.Center,
+        "justify" => RichTextAlignment.Justify,
+        _ => null,
+    };
+
+    // A block's direction comes from its direction style or dir attribute. Its alignment comes from data-tb-align, its
+    // text-align style, its align attribute (which on a table places the table instead), or being a <center>.
+    private static BlockContext Aligned(string name, Attributes attributes, BlockContext parent)
+    {
+        var direction = StyleValues(attributes.Style, "direction").LastOrDefault(value => value is "ltr" or "rtl")
+            ?? attributes.Direction;
+        var rightToLeft = direction switch { "rtl" => true, "ltr" => false, _ => parent.RightToLeft };
+        var alignment = AlignmentOf(attributes.OwnAlign, rightToLeft)
+            ?? StyleValues(attributes.Style, "text-align").Select(value => AlignmentOf(value, rightToLeft))
+                .LastOrDefault(value => value is not null)
+            ?? (name == "table" ? null : AlignmentOf(attributes.Align, rightToLeft))
+            ?? (name == "center" ? RichTextAlignment.Center : null);
+        return parent with { RightToLeft = rightToLeft, Alignment = alignment ?? parent.Alignment };
+    }
+
+    // Our own data-tb-break="page", or a style that breaks the page before or after, as Word and Google Docs write.
+    private static bool IsPageBreak(Attributes attributes) => attributes.Break == "page"
+        || new[] { "page-break-before", "page-break-after", "break-before", "break-after" }
+            .SelectMany(property => StyleValues(attributes.Style, property))
+            .Any(value => value is "always" or "page" or "left" or "right" or "recto" or "verso");
+
+    private static IEnumerable<string> StyleValues(string style, string property) =>
+        Declarations(style).Where(declaration => declaration.Property == property)
+            .Select(declaration => declaration.Value);
+
+    // A style's declarations, in order, each in lowercase and without !important.
+    private static IEnumerable<(string Property, string Value)> Declarations(string style)
+    {
+        foreach (var declaration in style.Split(';'))
         {
-            return (context.Kind, context.Level, context.Block);
+            var colon = declaration.IndexOf(':');
+            if (colon >= 0)
+            {
+                yield return (declaration[..colon].Trim().ToLowerInvariant(), declaration[(colon + 1)..]
+                    .Replace("!important", "", StringComparison.OrdinalIgnoreCase).Trim().ToLowerInvariant());
+            }
+        }
+    }
+
+    private (RichTextParagraphKind Kind, int Level, string? Block, RichTextAlignment Alignment) CurrentBlock() =>
+        Resolve(OpenContext);
+
+    // A Word list paragraph is numbered when its skipped marker is a number or letters. Only a kind that can be aligned
+    // keeps its alignment, and only where the schema keeps alignment.
+    private (RichTextParagraphKind Kind, int Level, string? Block, RichTextAlignment Alignment) Resolve(
+        BlockContext context)
+    {
+        var (kind, level) = (context.Kind, context.Level);
+        if (context.WordList)
+        {
+            var item = _numberedMarker ? RichTextParagraphKind.NumberedItem : RichTextParagraphKind.BulletedItem;
+            (kind, level) = Allows(item) ? (item, context.Level) : (RichTextParagraphKind.Paragraph, 0);
         }
 
-        var kind = _numberedMarker ? RichTextParagraphKind.NumberedItem : RichTextParagraphKind.BulletedItem;
-        return Allows(kind) ? (kind, context.Level, null) : (RichTextParagraphKind.Paragraph, 0, null);
+        var aligned = _schema.Alignment && RichTextParagraph.CanAlign(kind);
+        return (kind, level, context.Block, aligned ? context.Alignment : RichTextAlignment.Start);
     }
 
     // A block of the app's own is made by its name, and every other kind by its kind and level.
     private static RichTextParagraph ParagraphOf(List<RichTextRun> runs,
-        (RichTextParagraphKind Kind, int Level, string? Block) block) =>
-        block.Block is null ? new(runs, block.Kind, block.Level) : new(runs, block.Block);
+        (RichTextParagraphKind Kind, int Level, string? Block, RichTextAlignment Alignment) block) =>
+        block.Block is null ? new(runs, block.Kind, block.Level) { Alignment = block.Alignment }
+            : new(runs, block.Block) { Alignment = block.Alignment };
 
     private bool Allows(RichTextParagraphKind kind) => _schema.Blocks.HasFlag(kind switch
     {
@@ -839,6 +914,7 @@ internal sealed partial class RichTextHtmlReader
         RichTextParagraphKind.BulletedItem => RichTextBlocks.BulletedLists,
         RichTextParagraphKind.NumberedItem => RichTextBlocks.NumberedLists,
         RichTextParagraphKind.TableCell => RichTextBlocks.Tables,
+        RichTextParagraphKind.PageBreak => RichTextBlocks.PageBreaks,
         _ => RichTextBlocks.Rules,
     });
 
@@ -1082,17 +1158,8 @@ internal sealed partial class RichTextHtmlReader
 
         // The element's own font family, from the last font-family or font shorthand, as a browser keeps it.
         string? family = null;
-        foreach (var declaration in style.Split(';'))
+        foreach (var (property, value) in Declarations(style))
         {
-            var colon = declaration.IndexOf(':');
-            if (colon < 0)
-            {
-                continue;
-            }
-
-            var property = declaration[..colon].Trim().ToLowerInvariant();
-            var value = declaration[(colon + 1)..].Replace("!important", "", StringComparison.OrdinalIgnoreCase)
-                .Trim().ToLowerInvariant();
             if (property == "font-family")
             {
                 family = value;
@@ -1191,11 +1258,13 @@ internal sealed partial class RichTextHtmlReader
             || (oldLoose && !doctype.Contains(".dtd", StringComparison.Ordinal));
     }
 
-    // Reads to the end of a start tag, keeping only its style, href, src and alt, the id and trigger of a mention, its
-    // text color, the mark and the block it names and whether it closed itself.
-    private (string Style, string? Href, string? Source, string? Alt, MentionMark? Mention, Tone? Color,
-        string? Mark, string? Block, bool SelfClosing) ReadAttributes()
+    // Reads to the end of a start tag, keeping only the attributes that Attributes keeps.
+    private Attributes ReadAttributes()
     {
+        string? align = null;
+        string? ownAlign = null;
+        string? direction = null;
+        string? pageBreak = null;
         string? block = null;
         string? mark = null;
         string? color = null;
@@ -1277,10 +1346,28 @@ internal sealed partial class RichTextHtmlReader
             {
                 block = HtmlCharacterReferences.DecodeAttribute(value);
             }
+            else if (align is null && name.Equals("align", StringComparison.OrdinalIgnoreCase))
+            {
+                align = Keyword(value);
+            }
+            else if (ownAlign is null && name.Equals("data-tb-align", StringComparison.OrdinalIgnoreCase))
+            {
+                ownAlign = Keyword(value);
+            }
+            else if (direction is null && name.Equals("dir", StringComparison.OrdinalIgnoreCase))
+            {
+                direction = Keyword(value);
+            }
+            else if (pageBreak is null && name.Equals("data-tb-break", StringComparison.OrdinalIgnoreCase))
+            {
+                pageBreak = Keyword(value);
+            }
         }
 
-        return (style ?? "", href, source, alt, mention is null ? null : new(mention, trigger ?? ""),
-            RichTextRun.ColorOf(color), mark, block, selfClosing);
+        return new(style ?? "", href, source, alt, mention is null ? null : new(mention, trigger ?? ""),
+            RichTextRun.ColorOf(color), mark, block, align, ownAlign, direction, pageBreak, selfClosing);
+
+        static string Keyword(string value) => HtmlCharacterReferences.DecodeAttribute(value).Trim().ToLowerInvariant();
     }
 
     private string ReadAttributeValue()
@@ -1479,9 +1566,17 @@ internal sealed partial class RichTextHtmlReader
     // Target is any href (a styled underline under it is the link's look); Kept is Target if the schema allows it.
     private readonly record struct LinkState(string? Target, string? Kept);
 
-    // The kind and level of paragraph an element's text goes in, and the count of lists around it.
+    // The kind and level of paragraph an element's text goes in, the count of lists around it, and its alignment and
+    // direction.
     private readonly record struct BlockContext(RichTextParagraphKind Kind, int Level, bool WordList, int Lists,
-        bool Ordered, string? Block = null);
+        bool Ordered, string? Block = null, RichTextAlignment Alignment = RichTextAlignment.Start,
+        bool RightToLeft = false);
+
+    // A start tag's style, href, src and alt, the id and trigger of a mention, its text color, the mark and the block
+    // it names, its align, data-tb-align, dir and data-tb-break in lowercase, and whether it closed itself.
+    private readonly record struct Attributes(string Style, string? Href, string? Source, string? Alt,
+        MentionMark? Mention, Tone? Color, string? Mark, string? Block, string? Align, string? OwnAlign,
+        string? Direction, string? Break, bool SelfClosing);
 
     private enum Scope
     {

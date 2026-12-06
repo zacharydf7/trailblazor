@@ -295,6 +295,10 @@ function registerEvents(blazor) {
         browserEventName: 'tb-rich-text-link',
         createEventArgs: event => ({ link: event.detail.link, insert: event.detail.insert }),
     });
+    register('tbrichtextused', {
+        browserEventName: 'tb-rich-text-used',
+        createEventArgs: event => ({ action: event.detail.action }),
+    });
     register('tbtagadd', {
         browserEventName: 'tb-tag-add',
         createEventArgs: event => ({ text: event.detail.text }),

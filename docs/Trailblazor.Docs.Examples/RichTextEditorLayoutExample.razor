@@ -1,0 +1,13 @@
+<TbStack Gap="4" Style="max-inline-size: 36rem">
+    <TbRichTextEditor Label="Trip handout" @bind-Value="_handout" Blocks="Blocks" AllowAlignment />
+</TbStack>
+
+@code {
+    private const RichTextBlocks Blocks = RichTextBlocks.Headings | RichTextBlocks.BulletedLists
+        | RichTextBlocks.PageBreaks;
+
+    private string? _handout = "<h1 data-tb-align=\"center\">Lake loop</h1><p data-tb-align=\"center\">Saturday, "
+        + "8 a.m. at the lodge</p><p data-tb-align=\"justify\">The loop is 1.8 miles of level trail around the "
+        + "lake, with benches at the halfway point and a short spur to the boathouse.</p>"
+        + "<hr data-tb-break=\"page\"><h2>What to bring</h2><ul><li>Water</li><li>A warm layer</li></ul>";
+}

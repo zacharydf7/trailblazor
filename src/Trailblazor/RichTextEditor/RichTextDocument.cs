@@ -92,7 +92,8 @@ public sealed class RichTextDocument
         [.. Paragraphs.SelectMany(paragraph => paragraph.Runs).Select(run => run.Mention).OfType<Mention>()];
 
     /// <summary>Whether the document has no text: one empty paragraph.</summary>
-    public bool IsEmpty => Paragraphs is [{ Runs.Count: 0, Kind: RichTextParagraphKind.Paragraph }];
+    public bool IsEmpty =>
+        Paragraphs is [{ Runs.Count: 0, Kind: RichTextParagraphKind.Paragraph, Alignment: RichTextAlignment.Start }];
 
     /// <summary>Reads HTML into a document, keeping what <see cref="RichTextSchema.Default"/> allows.</summary>
     /// <inheritdoc cref="Parse(string?, RichTextSchema)" path="/remarks"/>
@@ -101,7 +102,13 @@ public sealed class RichTextDocument
 
     /// <summary>Reads HTML into a document, keeping only what the schema allows.</summary>
     /// <remarks>Any HTML is accepted, and only text, blocks, line breaks, formats and links survive. Headings, block
-    /// quotes, list items, rules, images and table cells keep their kind; other blocks become paragraphs. An image
+    /// quotes, list items, rules, images, table cells and page breaks keep their kind; other blocks become paragraphs.
+    /// A page break is an <c>&lt;hr&gt;</c> with <c>data-tb-break="page"</c>, or an <c>&lt;hr&gt;</c> or
+    /// <c>&lt;br&gt;</c> styled to break the page, as Google Docs and Word write them. Where the schema allows
+    /// alignment, a paragraph, heading, quote paragraph or block of the app's own takes its alignment from
+    /// <c>data-tb-align</c>, its <c>text-align</c> style or its <c>align</c> attribute, or else from the block it's in,
+    /// such as a <c>&lt;center&gt;</c>. <c>left</c> and <c>right</c> are read by the text's direction, from <c>dir</c>
+    /// or the <c>direction</c> style, or as left-to-right when neither is set. An image
     /// inside a paragraph ends it, and the text after the image starts another of the same kind. A table cell keeps
     /// only text: blocks inside it become line breaks, a table inside it adds only its text, and an image inside it
     /// is dropped. A cell spanning several rows or columns takes up a single cell, and text inside a table but outside
@@ -131,15 +138,17 @@ public sealed class RichTextDocument
     /// block of the app's own, <c>&lt;h1&gt;</c> to <c>&lt;h3&gt;</c> for headings,
     /// neighboring quote paragraphs in one <c>&lt;blockquote&gt;</c>, list items in <c>&lt;ul&gt;</c> and
     /// <c>&lt;ol&gt;</c> with each nested list inside the item before it, <c>&lt;hr&gt;</c> for a rule,
-    /// <c>&lt;img&gt;</c> with its <c>src</c> and <c>alt</c> for an image, and a <c>&lt;table&gt;</c> for each table,
+    /// <c>&lt;hr data-tb-break="page"&gt;</c> for a page break, <c>&lt;img&gt;</c> with its <c>src</c> and
+    /// <c>alt</c> for an image, and a <c>&lt;table&gt;</c> for each table,
     /// with its first row in a <c>&lt;thead&gt;</c> of <c>&lt;th scope="col"&gt;</c> cells when they're all header
-    /// cells and the other rows in a <c>&lt;tbody&gt;</c>. Inside a paragraph or cell, <c>&lt;br&gt;</c> is a
+    /// cells and the other rows in a <c>&lt;tbody&gt;</c>. An aligned paragraph has its alignment's name in
+    /// <c>data-tb-align</c>, such as <c>center</c>. Inside a paragraph or cell, <c>&lt;br&gt;</c> is a
     /// line break, a link is the outermost tag, the other formats follow in the order of
     /// <see cref="RichTextFormats"/>, a mention is a <c>&lt;span&gt;</c> inside its formats with its id in
     /// <c>data-mention</c> and its trigger in <c>data-trigger</c>, and <c>&amp;nbsp;</c> stands for each space HTML
     /// would otherwise collapse. An empty document is <c>""</c>. Parsing the result with a schema that allows its
-    /// formats, blocks, link schemes, image schemes, mentions, marks and blocks of the app's own gives back the same
-    /// document.</summary>
+    /// formats, blocks, link schemes, image schemes, mentions, marks, blocks of the app's own and alignment gives back
+    /// the same document.</summary>
     public string ToHtml()
     {
         if (IsEmpty)
@@ -216,12 +225,12 @@ public sealed class RichTextDocument
                 RichTextParagraphKind.Heading1 => "h1",
                 RichTextParagraphKind.Heading2 => "h2",
                 RichTextParagraphKind.Heading3 => "h3",
-                RichTextParagraphKind.Rule => null,
+                RichTextParagraphKind.Rule or RichTextParagraphKind.PageBreak => null,
                 _ => "p",
             };
             if (block is null)
             {
-                html.Append("<hr>");
+                html.Append(paragraph.Kind == RichTextParagraphKind.Rule ? "<hr>" : "<hr data-tb-break=\"page\">");
                 continue;
             }
 
@@ -229,6 +238,11 @@ public sealed class RichTextDocument
             if (paragraph.Block is not null)
             {
                 html.Append(" data-tb-block=\"").Append(paragraph.Block).Append('"');
+            }
+
+            if (paragraph.Alignment != RichTextAlignment.Start)
+            {
+                html.Append(" data-tb-align=\"").Append(AlignmentName(paragraph.Alignment)).Append('"');
             }
 
             html.Append('>');
@@ -440,6 +454,8 @@ public sealed class RichTextDocument
     }
 
     private static string Attribute(string value) => value.Replace("&", "&amp;").Replace("\"", "&quot;");
+
+    internal static string AlignmentName(RichTextAlignment alignment) => alignment.ToString().ToLowerInvariant();
 
     private static void WriteCharacter(StringBuilder html, string text, int i)
     {

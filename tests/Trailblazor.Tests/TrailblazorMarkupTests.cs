@@ -1490,6 +1490,32 @@ public class TrailblazorMarkupTests : BunitContext
     }
 
     [Fact]
+    public async Task RichTextEditor_ShouldPutInAPageBreakOrAlignedTextAsTheScriptDoes_WhenSlashCommandAsyncRunsIt()
+    {
+        string? notes = null;
+        var cut = RenderRichTextEditor(parameters => parameters.Add(editor => editor.SlashCommands, true)
+            .Add(editor => editor.Blocks, RichTextBlocks.PageBreaks).Add(editor => editor.AllowAlignment, true)
+            .Add(editor => editor.Commands,
+            [
+                new("New page") { Html = "<hr data-tb-break=\"page\">" },
+                new("Title") { Html = "<p data-tb-align=\"center\">Trip</p>" },
+            ])
+            .Add(editor => editor.ValueChanged, (string html) => notes = html));
+        var editor = cut.Tb().RichTextEditor("Notes");
+
+        // A page break stands apart, as a rule does, with a paragraph on each side of it to type in.
+        await editor.SlashCommandAsync("Above /new", "New page");
+        Assert.Equal("<p>Above&nbsp;</p><hr data-tb-break=\"page\"><p><br></p>", notes);
+        await editor.SlashCommandAsync("/new", "New page");
+        Assert.Equal("<p><br></p><hr data-tb-break=\"page\"><p><br></p>", notes);
+        // Aligned text keeps its alignment in place of the line, and takes the line's when it joins typed text.
+        await editor.SlashCommandAsync("/tit", "Title");
+        Assert.Equal("<p data-tb-align=\"center\">Trip</p>", notes);
+        await editor.SlashCommandAsync("Our /tit", "Title");
+        Assert.Equal("<p>Our Trip</p>", notes);
+    }
+
+    [Fact]
     public async Task RichTextEditor_ShouldSayWhatIsWrong_WhenSlashCommandAsyncCannotRunTheCommand()
     {
         var plain = RenderRichTextEditor(_ => { }).Tb().RichTextEditor("Notes");

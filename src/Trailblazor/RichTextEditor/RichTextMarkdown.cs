@@ -240,10 +240,13 @@ internal static partial class RichTextMarkdown
         for (var index = 0; index < all.Count; index++)
         {
             var paragraph = all[index];
-            // Markdown has no empty paragraph: blank lines only separate blocks. A table is written at its first cell.
+            // Markdown has no empty paragraph: blank lines only separate blocks. It has no page break or alignment
+            // either, so a page break is left out and an aligned paragraph is written plain. A table is written at its
+            // first cell.
             if ((paragraph.Kind is RichTextParagraphKind.Paragraph or RichTextParagraphKind.Quote
                     or RichTextParagraphKind.Block
-                && paragraph.Text.Trim(' ', '\n').Length == 0) || paragraph.Cell is { Row: > 0 } or { Column: > 0 })
+                && paragraph.Text.Trim(' ', '\n').Length == 0) || paragraph.Cell is { Row: > 0 } or { Column: > 0 }
+                || paragraph.Kind == RichTextParagraphKind.PageBreak)
             {
                 continue;
             }

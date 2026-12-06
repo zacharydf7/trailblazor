@@ -1,4 +1,5 @@
 #nullable enable
+Trailblazor.Testing.TbRichTextEditorDriver.AlignmentOf(string! paragraph) -> Trailblazor.RichTextAlignment
 Trailblazor.Testing.TbSchedulerDriver
 Trailblazor.Testing.TbSchedulerDriver.Days.get -> System.Collections.Generic.IReadOnlyList<System.DateOnly>!
 Trailblazor.Testing.TbSchedulerDriver.Element.get -> AngleSharp.Dom.IElement!

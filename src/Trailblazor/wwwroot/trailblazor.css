@@ -4958,6 +4958,19 @@
         color: var(--tb-color-info-text);
     }
 
+    /* A rich text value's paragraph alignment, wherever on the page the value is shown. */
+    [data-tb-align="center"] {
+        text-align: center;
+    }
+
+    [data-tb-align="end"] {
+        text-align: end;
+    }
+
+    [data-tb-align="justify"] {
+        text-align: justify;
+    }
+
     /* The border shows in forced colors, where the tint doesn't. */
     :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview, .tb-chat__body--markdown) [data-mention] {
         padding-inline: 0.2em;
@@ -4970,6 +4983,23 @@
         margin-block: 0.75em;
         border: 0;
         border-block-start: 1px solid var(--tb-border-subtle);
+    }
+
+    /* A page break is a dashed line on screen, and starts a new page wherever the value is printed. */
+    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview, .tb-chat__body--markdown)
+        hr[data-tb-break="page"] {
+        border-block-start-style: dashed;
+    }
+
+    hr[data-tb-break="page"] {
+        break-after: page;
+    }
+
+    @media print {
+        hr[data-tb-break="page"] {
+            visibility: hidden;
+            margin: 0;
+        }
     }
 
     /* An image sits on a line of its own at its natural width, but no wider than the text. */

@@ -9,6 +9,7 @@ public sealed class RichTextBlock
     private static readonly string[] Taken =
     [
         "paragraph", "heading1", "heading2", "heading3", "quote", "bullet", "number", "rule", "table", "image", "cell",
+        "pagebreak",
     ];
 
     /// <summary>Creates a kind of block.</summary>

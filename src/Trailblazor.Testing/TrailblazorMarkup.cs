@@ -6096,6 +6096,24 @@ public sealed class TbRichTextEditorDriver : TbFieldDriver
     /// whatever HTML put them in.</summary>
     public string Html => _scripts.RichTextHtml(_find().Id!);
 
+    /// <summary>How the paragraph with this text is aligned, read from <see cref="Html"/>: a <c>'\n'</c> in the text
+    /// is a line break. Throws when no paragraph, or more than one, has the text.</summary>
+    public RichTextAlignment AlignmentOf(string paragraph)
+    {
+        var found = RichTextDocument.Parse(Html, Readable).Paragraphs.Where(each => each.Text == paragraph).ToList();
+        return found.Count == 1 ? found[0].Alignment : throw new InvalidOperationException(found.Count == 0
+            ? $"The editor has no paragraph \"{paragraph}\"."
+            : $"The editor has {found.Count} paragraphs \"{paragraph}\", so which one to read is unclear.");
+    }
+
+    // Keeps every kind of block and the alignment; the HTML already holds only what the editor allows.
+    private static readonly RichTextSchema Readable = new()
+    {
+        Blocks = RichTextSchema.Default.Blocks | RichTextBlocks.Images | RichTextBlocks.Tables
+            | RichTextBlocks.PageBreaks,
+        Alignment = true,
+    };
+
     private IElement Unlocked()
     {
         var editor = _find();
@@ -6175,13 +6193,14 @@ public sealed class TbRichTextEditorDriver : TbFieldDriver
         var put = RichTextDocument.Parse(html, events.Schema ?? RichTextSchema.Default).Paragraphs;
         var before = typed[..^(query.Trigger.Length + query.Text.Length)];
         var line = new RichTextParagraph([new(before)]);
-        // As the script puts the HTML in: text joins the line being typed; a heading, quote or list starts under
-        // it, or in its place when nothing was typed; and a rule, image or table stands apart, with a paragraph
-        // after it when it comes last.
+        // As the script puts the HTML in: text joins the line being typed, keeping its alignment only when nothing
+        // was typed; a heading, quote or list starts under it, or in its place when nothing was typed; and a rule,
+        // page break, image or table stands apart, with a paragraph after it when it comes last.
         IEnumerable<RichTextParagraph> text = put switch
         {
             [{ Kind: RichTextParagraphKind.Paragraph } first, ..] =>
-                [new([.. line.Runs, .. first.Runs]), .. put.Skip(1)],
+                [new([.. line.Runs, .. first.Runs]) { Alignment = before.Length == 0 ? first.Alignment : default },
+                    .. put.Skip(1)],
             [var first, ..] when before.Length == 0 && HoldsText(first) => put,
             _ => [line, .. put],
         };
@@ -6189,7 +6208,7 @@ public sealed class TbRichTextEditorDriver : TbFieldDriver
     }
 
     private static bool HoldsText(RichTextParagraph paragraph) => paragraph.Kind is not (RichTextParagraphKind.Rule
-        or RichTextParagraphKind.Image or RichTextParagraphKind.TableCell);
+        or RichTextParagraphKind.PageBreak or RichTextParagraphKind.Image or RichTextParagraphKind.TableCell);
 }
 
 /// <summary>The <c>TbTour</c> on the page.</summary>

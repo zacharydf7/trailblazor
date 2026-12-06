@@ -243,7 +243,8 @@ public class TbRichTextEditorTests : BunitContext
         Assert.Equal("<p><strong>Hi</strong> there</p>", arguments[1]);
         Assert.Equal("""{"formats":"bold","marks":"kbd spoiler","shortcuts":"kbd Control\u002BShift\u002BK """
             + """Meta\u002BShift\u002BK","blocks":"quote bullet","links":null,"images":null,"""
-            + "\"mentions\":null,\"slash\":false,\"transformsPaste\":false,"
+            + "\"mentions\":null,\"align\":false,\"pageBreak\":\"Page break\",\"counts\":false,"
+            + "\"slash\":false,\"transformsPaste\":false,"
             + "\"readOnly\":false,\"updateOnInput\":true,\"updateDelay\":250}", JsonSerializer.Serialize(arguments[2]));
     }
 

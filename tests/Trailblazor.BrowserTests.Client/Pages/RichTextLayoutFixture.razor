@@ -1,0 +1,18 @@
+@page "/rich-text-layout"
+
+@* An editor that aligns paragraphs and puts in page breaks, with slash commands and telemetry, so the script reports
+   what telemetry counts. Its value shows and can be set from .NET, and its page breaks can be renamed. *@
+<TbRichTextEditor Label="Notes" @bind-Value="_notes" UpdateOnInput SlashCommands AllowAlignment Labels="_labels"
+                  Blocks="RichTextSchema.Default.Blocks | RichTextBlocks.PageBreaks" TelemetryName="trail-notes" />
+<output data-testid="notes">@_notes</output>
+<TbTextField TValue="string" Label="Source" @bind-Value="_source" UpdateOnInput />
+<TbButton OnClick="() => _notes = _source">Set notes</TbButton>
+<TbButton OnClick="RenamePageBreaks">Rename page breaks</TbButton>
+
+@code {
+    private RichTextEditorLabels _labels = new();
+    private string? _notes;
+    private string? _source;
+
+    private void RenamePageBreaks() => _labels = new() { PageBreak = "New page" };
+}

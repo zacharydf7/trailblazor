@@ -127,9 +127,14 @@
             <code>LinkSchemes</code> and <code>ImageSchemes</code> that links and images may use. A format or a mark it
             doesn't allow is dropped while its text stays, a block it doesn't allow gives way to an allowed block
             around it or a plain paragraph, a block of the app's own it doesn't name becomes a plain paragraph, and a
-            rule or image it doesn't allow is dropped. Images are kept only when
-            <code>Blocks</code> includes <code>RichTextBlocks.Images</code>, which it doesn't by default. For example,
-            a short description might allow only bold and italic, in plain paragraphs:
+            rule or image it doesn't allow is dropped. Images, tables and page breaks are each kept only when
+            <code>Blocks</code> includes their flag (<code>RichTextBlocks.Images</code>, <code>Tables</code> or
+            <code>PageBreaks</code>), and the default includes none of them. A paragraph's alignment, from
+            <code>data-tb-align</code>, a <code>text-align</code> style, an <code>align</code> attribute or a
+            <code>&lt;center&gt;</code>, is kept only when the schema's <code>Alignment</code> is on, which it isn't
+            by default. Left and right are read as start or end by the <code>dir</code> or <code>direction</code>
+            style of the paragraph or a block around it, not <code>&lt;html&gt;</code> or <code>&lt;body&gt;</code>. For example, a
+            short description might allow only bold and italic, in plain paragraphs:
         </TbText>
         <CodeBlock Label="Keeping some formats" Code="@KeepingFormats" />
 
@@ -140,8 +145,9 @@
             image's <code>src</code> and <code>alt</code>, a text color's <code>data-tb-color</code> (kept only when
             it names a tone), a mark's <code>data-tb-mark</code> (kept only when it names a mark the schema has) and a
             paragraph's <code>data-tb-block</code> (kept only when it names a block in the schema's
-            <code>CustomBlocks</code>). A link keeps its target only when it's relative or its
-            scheme is one the schema allows: <code>http</code>, <code>https</code>, <code>mailto</code> and
+            <code>CustomBlocks</code>). A paragraph's alignment is written as <code>data-tb-align</code>, and a page
+            break as <code>&lt;hr data-tb-break="page"&gt;</code>. A link keeps its target only when it's relative or
+            its scheme is one the schema allows: <code>http</code>, <code>https</code>, <code>mailto</code> and
             <code>tel</code> by default. Any other link becomes plain text, and so does one to
             <code>javascript:</code> or <code>vbscript:</code> even when a schema lists it; a run built in code refuses
             such a link. An image's <code>src</code> follows the same rule, checked against <code>ImageSchemes</code>
@@ -164,7 +170,15 @@
             nested. An image paragraph has no runs; its <code>Image</code> gives the source and alt text. A table cell
             is a paragraph of kind <code>TableCell</code>; its <code>Cell</code> gives its row, its column and whether
             it's a header cell. Neighboring cells make one table. A block of the app's own, such as a callout,
-            is a paragraph of kind <code>Block</code>; its <code>Block</code> gives the kind's name. A
+            is a paragraph of kind <code>Block</code>; its <code>Block</code> gives the kind's name. A page break is a
+            paragraph of kind <code>PageBreak</code>, with no runs. A paragraph's <code>Alignment</code> is
+            <code>Start</code> unless it's set to <code>Center</code>, <code>End</code> or <code>Justify</code>, and
+            only a paragraph, heading, quote or block of the app's own can be aligned. Start and end follow the
+            direction of the element the text is shown in, from <code>dir</code> on the page or a parent element, not
+            the language of the text. The document doesn't keep a paragraph's direction, so text read from a
+            right-to-left document keeps its alignment as start or end by its own <code>dir</code>, and shown in a
+            left-to-right page it lines up on the other side. Show right-to-left text inside an element with
+            <code>dir="rtl"</code>, as the <a href="guides/right-to-left">right-to-left guide</a> describes. A
             <code>'\n'</code> in a run's text is a line break. A run's <code>Formats</code> is a
             <code>RichTextFormats</code> flags value, such as <code>Bold | Italic</code>, its <code>Link</code> is
             the URL it links to, if any, and its <code>Color</code> is the <code>Tone</code> it's colored with, if
@@ -214,7 +228,8 @@
             <li>
                 <code>ToMarkdown</code> writes markdown that reads back the same, apart from what markdown can't hold:
                 underline, subscript, superscript, highlighted and colored text is written plain, as is text with one of
-                the app's own marks; a block of the app's own is written as a plain paragraph; empty paragraphs,
+                the app's own marks; a block of the app's own is written as a plain paragraph; alignment is left out,
+                so an aligned paragraph or heading is written as an unaligned one; page breaks and empty paragraphs,
                 line breaks at a paragraph's end and spaces at a line's start or end are left out; line breaks in a
                 heading or in code that shares its paragraph become spaces; a space or line break at a format's edge
                 moves outside it; and in a table, line breaks in a cell become spaces, header cells outside a first row

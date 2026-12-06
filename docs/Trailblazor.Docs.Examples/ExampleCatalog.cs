@@ -11052,6 +11052,28 @@ public static class ExampleCatalog
                     + "adds a row after the last one. A cell holds text, formats, links and line breaks; pasted "
                     + "tables keep only that, and `ToMarkdown` writes tables as pipe tables.",
                     typeof(RichTextEditorTablesExample)),
+                new("alignment-and-page-breaks", "Alignment and page breaks", "`AllowAlignment` adds Align start, "
+                    + "Align center, Align end and Justify buttons to the toolbar, which align the selected "
+                    + "paragraphs, headings, quotes and blocks of your own. Start and end follow the direction of "
+                    + "the element the text is shown in, from `dir` on the editor or the page, not the language of "
+                    + "the text: Align start is the left in a left-to-right page and the right under `dir=\"rtl\"`. "
+                    + "With `RichTextBlocks.PageBreaks` in `Blocks`, the Page break button or Ctrl+Enter (Cmd+Enter "
+                    + "on macOS) puts in a page break, which shows as a dashed line with its name under it and starts "
+                    + "a new page when the text is printed.\n\n"
+                    + "- In the value, an aligned paragraph has `data-tb-align` with `center`, `end` or `justify`, "
+                    + "which the library's style sheet aligns wherever the value is shown, and a page break is an "
+                    + "`<hr data-tb-break=\"page\">`.\n"
+                    + "- List items, table cells and images keep the start alignment.\n"
+                    + "- Text pasted from Word or Google Docs keeps its alignment and page breaks when the editor "
+                    + "allows them, and code that reads the value keeps them with `RichTextSchema.Alignment` and "
+                    + "`RichTextBlocks.PageBreaks`.\n"
+                    + "- The value doesn't keep a paragraph's direction. Text pasted from a right-to-left document "
+                    + "keeps its alignment as start or end by its own `dir`, so shown in a left-to-right editor or "
+                    + "page it lines up on the other side. Edit and show right-to-left text inside an element with "
+                    + "`dir=\"rtl\"`, as the [right-to-left guide](guides/right-to-left) describes.\n"
+                    + "- `ToMarkdown` leaves alignment out, writing an aligned paragraph or heading as an unaligned "
+                    + "one, and leaves page breaks out.",
+                    typeof(RichTextEditorLayoutExample)),
                 new("mentions", "Mentions", "`MentionTriggers` lists the characters that start a mention, such as "
                     + "`@`. With a `MentionSearch` function or `MentionItems` too, typing one at the start of a word "
                     + "opens a list of suggestions under the trigger, as a [mention input](components/mention-input) "
@@ -11076,8 +11098,8 @@ public static class ExampleCatalog
                     + "slash does. While it is on, the slash can't also be a mention trigger.\n\n"
                     + "The list has:\n"
                     + "- The kinds of block that `Blocks` allows and the toolbar has a button for, under their "
-                    + "buttons' names: headings, a quote and lists to turn the paragraph into, and a horizontal line "
-                    + "and a table to put in.\n"
+                    + "buttons' names: headings, a quote and lists to turn the paragraph into, and a horizontal line, "
+                    + "a page break and a table to put in.\n"
                     + "- Your own `CustomBlocks`, among those kinds.\n"
                     + "- The app's own `Commands`, after them.\n\n"
                     + "The list leaves out what can't apply where the slash is: the kind the block already is, and "
@@ -11232,10 +11254,16 @@ public static class ExampleCatalog
                 {
                     When = "At the start of a list item, quote paragraph or block of your own",
                 },
-                new(["Backspace", "Delete"], "Takes away the rule or image before or after the paragraph.")
+                new(["Backspace", "Delete"], "Takes away the rule, page break or image before or after the paragraph.")
                 {
-                    When = "At the start or end of a paragraph next to a rule or image",
+                    When = "At the start or end of a paragraph next to a rule, page break or image",
                 },
+                new(["Ctrl+Enter"], "Puts in a page break at the caret, splitting its paragraph and replacing any "
+                    + "selection; in a table, after the table. Cmd on macOS.")
+                    { When = "With `RichTextBlocks.PageBreaks`" },
+                new(["Left", "Right", "Up", "Down"],
+                    "Steps over the rule, page break or image to the paragraph beyond.")
+                    { When = "Next to a rule, page break or image" },
                 new(["Enter"], "Turns the paragraph into a horizontal rule.") { When = "In a plain paragraph of `---`" },
                 new(["Shift+Enter"], "Breaks the line within the paragraph."),
                 new(["Ctrl+Z"], "Undoes the last change, a word at a time while typing."),
@@ -11321,6 +11349,9 @@ public static class ExampleCatalog
                     + "match\", \"Match case\", \"Whole word\", \"Close\", \"Replace\" and \"Replace all\". Match case "
                     + "and Whole word say whether they are pressed, and so does the toolbar's button while the bar "
                     + "shows. `Labels` changes these.",
+                "The alignment buttons are named \"Align start\", \"Align center\", \"Align end\" and \"Justify\", and "
+                    + "the Page break button \"Page break\", the name each page break in the text has too; `Labels` "
+                    + "changes these.",
                 "The button of one of your own marks is named by its `Label`, or by the mark's name without one, "
                     + "and says whether the mark is on, as a format's button does.",
                 "The button of one of your own kinds of block is named by its `Label`, or by the kind's name "
@@ -11331,8 +11362,8 @@ public static class ExampleCatalog
             Announcements =
             [
                 "A validation message that appears as someone edits the field is read out once, as on every field.",
-                "Each format and block button's state is announced through `aria-pressed`, and it follows the "
-                    + "selection as the caret moves.",
+                "Each format, block and alignment button's state is announced through `aria-pressed`, and it follows "
+                    + "the selection as the caret moves.",
                 "The Text color menu's button doesn't say the selection's color; as the menu opens, that color "
                     + "is its checked item, with none checked when the selection has more than one.",
                 "As mention suggestions come in, their count is read out when it changes, such as \"Suggestions: "
@@ -11357,7 +11388,9 @@ public static class ExampleCatalog
                 "The toolbar is a [toolbar](components/toolbar), following its WAI-ARIA pattern: one Tab stop, with "
                     + "the arrow keys moving between its buttons. Each format and block button uses `aria-pressed` to "
                     + "report whether it applies to all of the selection, part of it (mixed) or none, and names its "
-                    + "shortcuts with `aria-keyshortcuts`. The Link button has `aria-haspopup=\"dialog\"`.",
+                    + "shortcuts with `aria-keyshortcuts`. An alignment button is pressed when every selected "
+                    + "paragraph that can be aligned has its alignment; it's never mixed. The Link button has "
+                    + "`aria-haspopup=\"dialog\"`.",
                 "The link dialog is a modal [dialog](components/dialog) with labeled fields, and focus returns to the "
                     + "editor, with the selection it had, when it closes.",
                 "Formats are real `<strong>`, `<em>`, `<u>`, `<s>`, `<sub>`, `<sup>`, `<code>`, `<mark>` and `<a>` "
@@ -11376,6 +11409,11 @@ public static class ExampleCatalog
                     + "next Tab leave, and the editing area's description says so.",
                 "An image is an `<img>` that keeps the alt text it came with, if any. The caret steps over it, and "
                     + "Backspace or Delete next to it removes it.",
+                "A page break is an `<hr>`, a `separator` that the editor names \"Page break\" with `aria-label`, so "
+                    + "screen readers can tell it from a horizontal line. In the value it has no name, so where you "
+                    + "show the value it's heard as a plain separator. The caret steps over it, and Backspace or "
+                    + "Delete next to it removes it, as with a rule.",
+                "Screen readers don't announce alignment.",
                 "The floating toolbar's buttons are out of the tab order, so Tab still leaves the editor in one "
                     + "step. Alt+F10 reaches them, every format they apply also has its keyboard shortcut, and "
                     + "each format's button says whether the format is on, as the main toolbar's do.",
@@ -11395,6 +11433,8 @@ public static class ExampleCatalog
                 "Give each of your own marks a `Label`, and don't let a mark's look be the only sign of what it "
                     + "means: a screen reader says nothing for a `span`, and little for most of the elements a "
                     + "mark can be, such as `kbd`.",
+                "Don't let alignment be the only sign of what a paragraph is, such as a centered line standing for "
+                    + "a title: use a heading.",
                 "Give each of your own kinds of block a `Label`, and say what a block is in its text, such as "
                     + "\"Note:\" at the start of a callout: a screen reader reads it as a plain paragraph, "
                     + "whatever your style makes it look like.",
@@ -11520,6 +11560,16 @@ public static class ExampleCatalog
                     + "editor, or when the form submits.",
                 "`Html` (`HtmlAsync()` in Playwright) reads the editor's text as canonical HTML, the form its value "
                     + "takes.",
+                "`AlignmentOf(text)` (`AlignmentOfAsync` in Playwright) reads the alignment of the paragraph with that "
+                    + "text, and throws when no paragraph or more than one has it.",
+                "In Playwright, `AlignAsync(text, RichTextAlignment.Center)` clicks an alignment button with the caret "
+                    + "in that paragraph, and `InsertPageBreakAsync(text)` presses Ctrl+Enter at its end, which leaves "
+                    + "an empty paragraph after the break; both wait until the app has the value.",
+                "bUnit runs no script, so to test alignment or page breaks there, give `EnterAsync` the HTML they "
+                    + "make, such as `<p data-tb-align=\"center\">Title</p><hr data-tb-break=\"page\">`. The editor "
+                    + "keeps it only with `AllowAlignment` or `RichTextBlocks.PageBreaks`.",
+                "A page break is the `separator` named \"Page break\": in Playwright, "
+                    + "`GetByRole(AriaRole.Separator, new() { Name = \"Page break\" })`.",
             ],
             Telemetry =
             [
@@ -11535,6 +11585,9 @@ public static class ExampleCatalog
                     + "the editor has a `TelemetryName`, and logged as a warning either way. With a `TelemetryName`, "
                     + "each call runs in a `TbRichTextEditor upload` span from the `Trailblazor` source, and how long "
                     + "it took is recorded in `trailblazor.load.duration` with the action `upload`.",
+                "With a `TelemetryName`, each click of an alignment button while the selection has a paragraph that "
+                    + "can be aligned counts one `align` in `trailblazor.control.used`, and each page break put in by "
+                    + "its button, Ctrl+Enter or a slash command counts one `page_break`.",
             ],
         },
         new("markdown-editor", "Markdown editor", ExampleCategory.Inputs,

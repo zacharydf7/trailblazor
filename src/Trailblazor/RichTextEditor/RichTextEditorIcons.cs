@@ -76,6 +76,20 @@ internal static class RichTextEditorIcons
 
     public static Icon Indent { get; } = Indenting("M4.5 9.5 7 12l-2.5 2.5");
 
+    // Lines of text lined up at their start, their middle, their end or both edges. Start and end follow the text's
+    // direction, so they mirror in right-to-left text.
+    public static Icon AlignStart { get; } = Aligning("M4 10h10M4 18h10") with { MirrorsInRightToLeft = true };
+
+    public static Icon AlignCenter { get; } = Aligning("M7 10h10M7 18h10");
+
+    public static Icon AlignEnd { get; } = Aligning("M10 10h10M10 18h10") with { MirrorsInRightToLeft = true };
+
+    public static Icon Justify { get; } = Aligning("M4 10h16M4 18h16");
+
+    // The foot of one page and the head of the next, with a dashed line between.
+    public static Icon PageBreak { get; } = new($"<path {Lines} stroke-width=\"2\" d=\"M6 3v5h12V3M6 21v-5h12v5\" />"
+        + $"<path {Lines} stroke-width=\"1.5\" d=\"M3 12h2M8 12h2M14 12h2M19 12h2\" />");
+
     // A frame with a sun and a hill in it.
     public static Icon Image { get; } = new($"<path {Lines} stroke-width=\"2\" d=\"M5 5h14v14H5z\" />"
         + $"<path {Lines} stroke-width=\"2\" d=\"m5 17 4.5-4.5 3 3 2-2L19 18\" />"
@@ -115,6 +129,10 @@ internal static class RichTextEditorIcons
     private static Icon Heading(string number) =>
         new($"<path {Lines} stroke-width=\"2\" d=\"M4 5v14M13 5v14M4 12h9\" />"
         + $"<path {Lines} stroke-width=\"1.5\" d=\"{number}\" />");
+
+    // Four lines of text: the first and third full width, the other two from `lines`.
+    private static Icon Aligning(string lines) =>
+        new($"<path {Lines} stroke-width=\"2\" d=\"M4 6h16M4 14h16{lines}\" />");
 
     // Lines of text, the middle ones indented, with an arrow saying which way they move.
     private static Icon Indenting(string arrow) =>

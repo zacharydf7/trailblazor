@@ -31,6 +31,7 @@ public static class TrailblazorServiceCollectionExtensions
     [DynamicDependency(Kept, typeof(ColumnOrderEventArgs))]
     [DynamicDependency(Kept, typeof(RichTextChangeEventArgs))]
     [DynamicDependency(Kept, typeof(RichTextLinkEventArgs))]
+    [DynamicDependency(Kept, typeof(RichTextUsedEventArgs))]
     [DynamicDependency(Kept, typeof(TagAddEventArgs))]
     [DynamicDependency(Kept, typeof(TagRemoveEventArgs))]
     [DynamicDependency(Kept, typeof(CharactersLeftEventArgs))]

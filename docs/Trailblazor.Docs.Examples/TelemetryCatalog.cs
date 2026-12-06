@@ -144,6 +144,7 @@ public static class TelemetryCatalog
         new("add", "Add a row to a data grid, or a tag to a tag input."),
         new("add_condition", "Add a condition to a query builder."),
         new("add_group", "Add a group to a query builder."),
+        new("align", "Align a rich text editor's paragraphs with one of its alignment buttons."),
         new("auto_hide", "Hide a dock manager's panel at the dock's edge."),
         new("cancel", "Cancel an in-place editor's edit or a popconfirm."),
         new("change", "Commit a new value in a field, once per change: typed text when the field is left, Enter "
@@ -213,6 +214,7 @@ public static class TelemetryCatalog
         new("open_detail", "Open a data grid row's detail."),
         new("page", "Go to another page of a data grid, a pagination or a PDF viewer's document, or another "
             + "period of a scheduler."),
+        new("page_break", "Put a page break in a rich text editor, with its button, Ctrl+Enter or a slash command."),
         new("paste", "Paste into a data grid, or press a smart paste."),
         new("pick", "Choose a carousel's slide from its picker."),
         new("pin", "Pin or unpin a data grid's column."),
