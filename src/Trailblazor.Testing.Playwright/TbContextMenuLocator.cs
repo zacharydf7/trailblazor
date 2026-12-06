@@ -22,8 +22,8 @@ public sealed class TbContextMenuLocator
     internal static TbContextMenuLocator Named(ILocator scope, string? name)
     {
         var target = name is null ? scope.Locator(".tb-context-menu[data-part=target]")
-            : scope.Locator($".tb-context-menu[data-part=target] > [role=menu][aria-label=\"{Css(name)}\"]")
-                .Locator("xpath=parent::*");
+            : scope.GetByRole(AriaRole.Menu, new() { Name = name, Exact = true, IncludeHidden = true })
+                .And(scope.Locator(".tb-context-menu[data-part=target] > [role=menu]")).Locator("xpath=parent::*");
         return new(scope, target, target, name is not null);
     }
 

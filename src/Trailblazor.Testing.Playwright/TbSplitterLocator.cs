@@ -70,8 +70,8 @@ public sealed class TbSplitterLocator(ILocator scope, string separator)
     // A stacked splitter hides its separators, and a hidden one would only show as a timeout.
     private async Task ThrowIfStackedAsync()
     {
-        var label = separator.Replace("\\", "\\\\").Replace("\"", "\\\"");
-        if (await scope.Locator($"[data-stacked] .tb-splitter__separator[aria-label=\"{label}\"]").CountAsync() > 0)
+        var named = scope.GetByRole(AriaRole.Separator, new() { Name = separator, Exact = true, IncludeHidden = true });
+        if (await named.And(scope.Locator("[data-stacked] .tb-splitter__separator")).CountAsync() > 0)
         {
             throw new InvalidOperationException($"\"{separator}\" is hidden while StackBelow has its splitter stacked; "
                 + "use a viewport wide enough for the panes to sit side by side.");

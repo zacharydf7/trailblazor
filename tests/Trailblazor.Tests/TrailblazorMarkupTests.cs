@@ -3434,6 +3434,42 @@ public class TrailblazorMarkupTests : BunitContext
     }
 
     [Fact]
+    public async Task Select_ShouldReadAndChooseOptionsByTheirNames_WhenALabelRunsOverSeveralLinesOrNamesThemInside()
+    {
+        string? chosen = null;
+        var cut = Render<TbSelect<string>>(parameters => parameters.Add(select => select.Label, "Camp")
+            .Add(select => select.ValueChanged, (string value) => chosen = value)
+            .AddChildContent<TbOption<string>>(option => option.Add(o => o.Value, "pine")
+                .AddChildContent("<span aria-label=\"Pine Hollow\">*</span>"))
+            .AddChildContent<TbOption<string>>(option => option.Add(o => o.Value, "cedar")
+                .Add(o => o.Text, "Cedar\n    Flats").AddChildContent("<em>Cedar</em>"))
+            .AddChildContent<TbOption<string>>(option => option.Add(o => o.Value, "lake")
+                .AddChildContent("<img alt=\"Lake camp\" src=\"lake.png\">"))
+            .AddChildContent<TbOption<string>>(option => option.Add(o => o.Value, "ridge")
+                .AddUnmatched("aria-labelledby", "camp-ridge")
+                .AddChildContent("<span id=\"camp-ridge\">Ridge camp</span> <em>(full)</em>")));
+        var select = cut.Tb().Select("Camp");
+
+        Assert.Equal(["Pine Hollow", "Cedar Flats", "Lake camp", "Ridge camp"], select.Options);
+        Assert.False(select.Option("Ridge camp").Chosen);
+        await select.ChooseAsync("Cedar Flats");
+        Assert.Equal("cedar", chosen);
+    }
+
+    [Fact]
+    public void SortableAndContextMenu_ShouldBeFoundByTheirLabelsAsOneLine_WhenTheLabelsHoldLineBreaks()
+    {
+        var sortable = Render<TbSortable<string>>(parameters => parameters
+            .Add(each => each.Label, "\n    Packing\n    steps\n").Add(each => each.Items, ["Tent", "Stove"])
+            .Add(each => each.ItemTemplate, step => builder => builder.AddContent(0, step)));
+        var menu = Render<TbContextMenu>(parameters => parameters.Add(each => each.AriaLabel, "Trail\n    actions")
+            .AddChildContent("<p>Ridge loop</p>"));
+
+        Assert.Equal(["Tent", "Stove"], sortable.Tb().Sortable("Packing steps").Items);
+        Assert.Contains("tb-context-menu", menu.Tb().ContextMenu("Trail actions").Element.ClassList);
+    }
+
+    [Fact]
     public async Task Breadcrumbs_ShouldReadTheTrailAndFollowALink_WhenTheHelperIsUsed()
     {
         var cut = Render<TbBreadcrumbs>(parameters => parameters

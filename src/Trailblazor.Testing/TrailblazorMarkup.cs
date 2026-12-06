@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
@@ -575,7 +576,7 @@ public sealed class TrailblazorMarkup
     /// .EnterAsync("city")</c> searches at once.</summary>
     public TrailblazorMarkup PropertyGrid(string label, string? path = null) => Within(() =>
     {
-        var grids = _findAll(".tb-property-grid[role=group]").Where(grid => grid.GetAttribute("aria-label") == label)
+        var grids = _findAll(".tb-property-grid[role=group]").Where(grid => Choices.AriaLabel(grid) == label)
             .ToList();
         if (grids.Count != 1)
         {
@@ -599,7 +600,7 @@ public sealed class TrailblazorMarkup
     public TbViewportDriver Viewport(string? label = null) => new(() =>
     {
         var viewports = _findAll("[data-part=viewport]").Where(viewport => label is null
-            || viewport.QuerySelector(":scope > [data-part=surface]")?.GetAttribute("aria-label") == label).ToList();
+            || Choices.AriaLabel(viewport.QuerySelector(":scope > [data-part=surface]")) == label).ToList();
         return viewports.Count == 1 ? viewports[0]
             : throw new InvalidOperationException(label is null
                 ? $"Expected one viewport, found {viewports.Count}; name the one to use."
@@ -611,7 +612,7 @@ public sealed class TrailblazorMarkup
     public TbQueryBuilderDriver QueryBuilder(string? label = null) => new(() =>
     {
         var builders = _findAll("[data-part=query-builder]")
-            .Where(builder => label is null || builder.GetAttribute("aria-label") == label).ToList();
+            .Where(builder => label is null || Choices.AriaLabel(builder) == label).ToList();
         return builders.Count == 1 ? builders[0]
             : throw new InvalidOperationException(label is null
                 ? $"Expected one query builder, found {builders.Count}; name the one to use."
@@ -622,7 +623,7 @@ public sealed class TrailblazorMarkup
     /// given.</summary>
     public TbDockDriver Dock(string? name = null) => new(() =>
     {
-        var docks = _findAll("[data-part=dock]").Where(dock => name is null || dock.GetAttribute("aria-label") == name)
+        var docks = _findAll("[data-part=dock]").Where(dock => name is null || Choices.AriaLabel(dock) == name)
             .ToList();
         return docks.Count == 1 ? docks[0]
             : throw new InvalidOperationException(name is null
@@ -672,7 +673,7 @@ public sealed class TrailblazorMarkup
     /// <summary>The <c>TbToggleGroup</c> or <c>TbMultiToggleGroup</c> with this label, or with this
     /// <c>AriaLabel</c> when it has no label.</summary>
     public TbToggleGroupDriver ToggleGroup(string label) => new(() =>
-        _findAll(".tb-toggle-group[role=group]").Where(group => (group.GetAttribute("aria-label")
+        _findAll(".tb-toggle-group[role=group]").Where(group => (Choices.AriaLabel(group)
                 ?? (_findAll($"[id='{group.GetAttribute("aria-labelledby")}']").SingleOrDefault() is { } named
                     ? Choices.NameOf(named) : null))
             == label).ToList() is [var group] ? group
@@ -681,7 +682,7 @@ public sealed class TrailblazorMarkup
     /// <summary>The <c>TbOverlay</c> with this <c>aria-label</c>, or the only one in the markup when no name is
     /// given. A closed overlay renders nothing, so it is found only while open.</summary>
     public TbOverlayDriver Overlay(string? name = null) => new(() =>
-        _findAll(".tb-overlay").Where(overlay => name is null || overlay.GetAttribute("aria-label") == name).ToList(),
+        _findAll(".tb-overlay").Where(overlay => name is null || Choices.AriaLabel(overlay) == name).ToList(),
         name, _scripts);
 
     /// <summary>The <c>TbList</c> with this <c>aria-label</c>, or the only one in the markup when no name is given.
@@ -689,11 +690,11 @@ public sealed class TrailblazorMarkup
     public TbListDriver List(string? name = null) => new(() =>
     {
         var all = _findAll(".tb-list[role=list]");
-        var lists = all.Where(list => name is null || list.GetAttribute("aria-label") == name).ToList();
+        var lists = all.Where(list => name is null || Choices.AriaLabel(list) == name).ToList();
         if (lists.Count == 0 && all.Count > 0)
         {
             throw new InvalidOperationException($"No list is named \"{name}\". The lists are named: "
-                + string.Join(", ", all.Select(list => list.GetAttribute("aria-label") is { } label ? $"\"{label}\""
+                + string.Join(", ", all.Select(list => Choices.AriaLabel(list) is { } label ? $"\"{label}\""
                     : "one without a name")) + ".");
         }
 
@@ -716,7 +717,7 @@ public sealed class TrailblazorMarkup
     public TbSplitterDriver Splitter(string separator) => new(() =>
     {
         var found = _findAll(".tb-splitter__separator")
-            .Where(element => element.GetAttribute("aria-label") == separator).ToList();
+            .Where(element => Choices.AriaLabel(element) == separator).ToList();
         return found.Count == 1 ? found[0] : throw new InvalidOperationException(found.Count == 0
             ? $"No separator is named \"{separator}\"." : $"{found.Count} separators are named \"{separator}\".");
     }, _scripts);
@@ -807,7 +808,7 @@ public sealed class TrailblazorMarkup
     public TbPaginationDriver Pagination(string? name = null) => new(() =>
     {
         var navs = _findAll("nav[data-page-count]")
-            .Where(nav => name is null || nav.GetAttribute("aria-label") == name).ToList();
+            .Where(nav => name is null || Choices.AriaLabel(nav) == name).ToList();
         return navs.Count == 1 ? navs[0]
             : throw new InvalidOperationException(name is null
                 ? $"Expected one pagination, found {navs.Count}; name the one to use."
@@ -819,7 +820,7 @@ public sealed class TrailblazorMarkup
     public TbBreadcrumbsDriver Breadcrumbs(string? name = null) => new(() =>
     {
         var trails = _findAll("nav.tb-breadcrumbs")
-            .Where(nav => name is null || nav.GetAttribute("aria-label") == name).ToList();
+            .Where(nav => name is null || Choices.AriaLabel(nav) == name).ToList();
         return trails.Count == 1 ? trails[0]
             : throw new InvalidOperationException(name is null
                 ? $"Expected one breadcrumb trail, found {trails.Count}; name the one to use."
@@ -831,7 +832,7 @@ public sealed class TrailblazorMarkup
     public TbStepperDriver Stepper(string? name = null) => new(() =>
     {
         var steppers = _findAll("ol[data-part=stepper]")
-            .Where(stepper => name is null || stepper.GetAttribute("aria-label") == name).ToList();
+            .Where(stepper => name is null || Choices.AriaLabel(stepper) == name).ToList();
         return steppers.Count == 1 ? steppers[0]
             : throw new InvalidOperationException(name is null
                 ? $"Expected one stepper, found {steppers.Count}; name the one to use."
@@ -842,7 +843,7 @@ public sealed class TrailblazorMarkup
     /// </summary>
     public TbFormDriver Form(string? name = null) => new(() =>
     {
-        var forms = _findAll("form.tb-form").Where(form => name is null || name == (form.GetAttribute("aria-label")
+        var forms = _findAll("form.tb-form").Where(form => name is null || name == (Choices.AriaLabel(form)
             ?? (_findAll($"[id='{form.GetAttribute("aria-labelledby")}']").SingleOrDefault() is { } heading
                 ? Choices.NameOf(heading) : null)))
             .ToList();
@@ -880,13 +881,13 @@ public sealed class TrailblazorMarkup
     public TbBannerDriver Banner(string? name = null) => new(() => Only(_findAll("section.tb-banner")
         .Where(banner => name is null || (banner.GetAttribute("aria-labelledby") is { } id
             ? (banner.QuerySelector($"[id='{id}']") is { } title ? Choices.NameOf(title) : null)
-            : banner.GetAttribute("aria-label")) == name)
+            : Choices.AriaLabel(banner)) == name)
         .ToList(), "banner", name));
 
     /// <summary>The <c>TbChat</c> with this <c>AriaLabel</c>, or the only one in the markup when no name is given.
     /// </summary>
     public TbChatDriver Chat(string? name = null) => new(() => Only(_findAll("section.tb-chat")
-        .Where(chat => name is null || chat.GetAttribute("aria-label") == name).ToList(), "chat", name), _scripts);
+        .Where(chat => name is null || Choices.AriaLabel(chat) == name).ToList(), "chat", name), _scripts);
 
     /// <summary>The <c>TbAiPrompt</c> with this <c>Label</c>, or the only one in the markup when no label is given.
     /// </summary>
@@ -898,14 +899,14 @@ public sealed class TrailblazorMarkup
     /// <summary>The <c>TbChart</c> with this <c>Title</c> or <c>AriaLabel</c>, or the only one in the markup when no
     /// name is given.</summary>
     public TbChartDriver Chart(string? name = null) => new(() => Only(_findAll("figure.tb-chart")
-        .Where(chart => name is null || name == (chart.GetAttribute("aria-label")
+        .Where(chart => name is null || name == (Choices.AriaLabel(chart)
             ?? (chart.QuerySelector(":scope > [data-part=title]") is { } title ? Choices.NameOf(title) : null)))
             .ToList(), "chart", name), _scripts);
 
     /// <summary>The <c>TbPieChart</c> with this <c>Title</c> or <c>AriaLabel</c>, or the only one in the markup when
     /// no name is given.</summary>
     public TbPieChartDriver PieChart(string? name = null) => new(() => Only(_findAll("figure.tb-pie")
-        .Where(chart => name is null || name == (chart.GetAttribute("aria-label")
+        .Where(chart => name is null || name == (Choices.AriaLabel(chart)
             ?? (chart.QuerySelector(":scope > [data-part=title]") is { } title ? Choices.NameOf(title) : null)))
             .ToList(), "pie chart", name),
         _scripts);
@@ -913,14 +914,14 @@ public sealed class TrailblazorMarkup
     /// <summary>The <c>TbCarousel</c> with this <c>AriaLabel</c>, or the only one in the markup when no name is
     /// given.</summary>
     public TbCarouselDriver Carousel(string? name = null) => new(() => Only(_findAll("section.tb-carousel")
-        .Where(carousel => name is null || carousel.GetAttribute("aria-label") == name).ToList(), "carousel", name));
+        .Where(carousel => name is null || Choices.AriaLabel(carousel) == name).ToList(), "carousel", name));
 
     /// <summary>The <c>TbVirtualList</c> with this <c>AriaLabel</c>, or the only one in the markup when no name is
     /// given.</summary>
     public TbVirtualListDriver VirtualList(string? name = null) => new(() =>
     {
         var lists = _findAll(".tb-virtual-list[data-part=feed]")
-            .Where(list => name is null || list.GetAttribute("aria-label") == name).ToList();
+            .Where(list => name is null || Choices.AriaLabel(list) == name).ToList();
         return lists.Count == 1 ? lists[0]
             : throw new InvalidOperationException(name is not null
                 ? lists.Count == 0 ? $"No virtual list is named \"{name}\"."
@@ -935,7 +936,7 @@ public sealed class TrailblazorMarkup
     /// <summary>The <c>TbChipGroup</c> with this <c>AriaLabel</c>, or the only one in the markup when no name is
     /// given.</summary>
     public TbChipGroupDriver ChipGroup(string? name = null) => new(() => Only(_findAll(".tb-chip-group")
-        .Where(group => name is null || group.GetAttribute("aria-label") == name).ToList(), "chip group", name),
+        .Where(group => name is null || Choices.AriaLabel(group) == name).ToList(), "chip group", name),
         _scripts);
 
     /// <summary>The <c>TbButton</c> or <c>TbIconButton</c> with this accessible name, a button or a link.</summary>
@@ -970,7 +971,7 @@ public sealed class TrailblazorMarkup
     public TbNavMenuDriver NavMenu(string? name = null) => new(() =>
     {
         var menus = _findAll("ul.tb-nav-menu").Where(menu => name is null
-            || menu.Closest("nav, [role=navigation]") is { } landmark && name == (landmark.GetAttribute("aria-label")
+            || menu.Closest("nav, [role=navigation]") is { } landmark && name == (Choices.AriaLabel(landmark)
                 ?? (_findAll($"[id='{landmark.GetAttribute("aria-labelledby")}']").SingleOrDefault() is { } named
                     ? Choices.NameOf(named) : null))).ToList();
         // An app shell's open drawer holds a second copy of its menu, the one a user sees on a narrow window.
@@ -988,7 +989,7 @@ public sealed class TrailblazorMarkup
     public TbSpeechToTextDriver SpeechToText(string label) => new(() =>
     {
         var buttons = _findAll(".tb-speech-to-text [data-part=button]")
-            .Where(button => button.GetAttribute("aria-label") == label).ToList();
+            .Where(button => Choices.AriaLabel(button) == label).ToList();
         return buttons.Count == 1 ? buttons[0] : throw new InvalidOperationException(buttons.Count == 0
             ? $"No dictation button is labeled \"{label}\"."
             : $"{buttons.Count} dictation buttons are labeled \"{label}\".");
@@ -1087,7 +1088,7 @@ public sealed class TrailblazorMarkup
     public TbInsertDividerDriver InsertDivider(string label) => new(() =>
     {
         var dividers = _findAll(".tb-insert-divider").Where(divider =>
-            divider.QuerySelector("[data-part=insert]")?.GetAttribute("aria-label") == label).ToList();
+            Choices.AriaLabel(divider.QuerySelector("[data-part=insert]")) == label).ToList();
         return dividers.Count == 1 ? dividers[0] : throw new InvalidOperationException(dividers.Count == 0
             ? $"No insert divider is labeled \"{label}\"."
             : $"{dividers.Count} insert dividers are labeled \"{label}\".");
@@ -1096,13 +1097,13 @@ public sealed class TrailblazorMarkup
     /// <summary>The <c>TbToolbar</c> with this <c>AriaLabel</c>, or the only one in the markup when no name is
     /// given.</summary>
     public TbToolbarDriver Toolbar(string? name = null) => new(() => Only(_findAll(".tb-toolbar[role=toolbar]")
-        .Where(toolbar => name is null || toolbar.GetAttribute("aria-label") == name).ToList(), "toolbar", name));
+        .Where(toolbar => name is null || Choices.AriaLabel(toolbar) == name).ToList(), "toolbar", name));
 
     /// <summary>The <c>TbRibbon</c> with this <c>AriaLabel</c>, or the only one in the markup when no name is
     /// given.</summary>
     public TbRibbonDriver Ribbon(string? name = null) => new(() => Only(_findAll(".tb-ribbon")
         .Where(ribbon => name is null
-            || ribbon.QuerySelector(":scope > .tb-tabs > [role=tablist]")?.GetAttribute("aria-label") == name)
+            || Choices.AriaLabel(ribbon.QuerySelector(":scope > .tb-tabs > [role=tablist]")) == name)
         .ToList(), "ribbon", name), _findAll, _scripts);
 
     // A helper that takes no name, such as DescriptionList(), points at Within to pick one of several.
@@ -1153,7 +1154,7 @@ public sealed class TrailblazorMarkup
     /// <summary>The <c>TbMenubar</c> with this <c>AriaLabel</c>, or the only one in the markup when no name is given.
     /// </summary>
     public TbMenubarDriver Menubar(string? name = null) => new(() => Only(_findAll("[role=menubar].tb-menubar")
-        .Where(bar => name is null || bar.GetAttribute("aria-label") == name).ToList(), "menubar", name), _scripts);
+        .Where(bar => name is null || Choices.AriaLabel(bar) == name).ToList(), "menubar", name), _scripts);
 
     /// <summary>The <c>TbHotkey</c> with these keys, written as its <c>Keys</c> are, such as <c>"Mod+S"</c>, or one of
     /// its alternates.</summary>
@@ -1173,7 +1174,7 @@ public sealed class TrailblazorMarkup
     public TbContextMenuDriver ContextMenu(string? name = null) => new(() =>
     {
         var targets = _findAll(".tb-context-menu[data-part=target]")
-            .Where(target => name is null || TbContextMenuDriver.Menu(target).GetAttribute("aria-label") == name)
+            .Where(target => name is null || Choices.AriaLabel(TbContextMenuDriver.Menu(target)) == name)
             .ToList();
         return targets.Count == 1 ? targets[0]
             : throw new InvalidOperationException(name is null
@@ -1189,7 +1190,7 @@ public sealed class TrailblazorMarkup
         // panel outside the scope doesn't count, so the helpers scoped to a panel find the tabs in it.
         var panels = _findAll("[role=tabpanel]");
         var lists = _findAll("[role=tablist]").Where(list => name is null
-            ? !panels.Any(panel => panel.Contains(list)) : list.GetAttribute("aria-label") == name).ToList();
+            ? !panels.Any(panel => panel.Contains(list)) : Choices.AriaLabel(list) == name).ToList();
         return lists.Count == 1 ? lists[0]
             : throw new InvalidOperationException(name is null
                 ? $"Expected one tab list, found {lists.Count}; name the one to use."
@@ -1205,7 +1206,7 @@ public sealed class TrailblazorMarkup
     /// </summary>
     public TbTreeDriver Tree(string? name = null) => new(() =>
     {
-        var trees = _findAll(".tb-tree").Where(tree => name is null || tree.GetAttribute("aria-label") == name)
+        var trees = _findAll(".tb-tree").Where(tree => name is null || Choices.AriaLabel(tree) == name)
             .ToList();
         return trees.Count == 1 ? trees[0]
             : throw new InvalidOperationException(name is null
@@ -1218,7 +1219,7 @@ public sealed class TrailblazorMarkup
     public TbGridDriver Grid(string? name = null) => new(_findAll, () =>
     {
         var tables = _findAll("[data-part=grid] table")
-            .Where(table => name is null || table.GetAttribute("aria-label") == name).ToList();
+            .Where(table => name is null || Choices.AriaLabel(table) == name).ToList();
         return tables.Count == 1 ? tables[0]
             : throw new InvalidOperationException(name is null
                 ? $"Expected one data grid, found {tables.Count}; name the one to use."
@@ -1240,7 +1241,7 @@ public sealed class TrailblazorMarkup
     /// <summary>The <c>TbKanban</c> with this <c>AriaLabel</c>, or the only one in the markup when no name is given.
     /// </summary>
     public TbKanbanDriver Kanban(string? name = null) => new(() => Only(_findAll("section.tb-kanban")
-        .Where(board => name is null || board.GetAttribute("aria-label") == name).ToList(), "Kanban board", name),
+        .Where(board => name is null || Choices.AriaLabel(board) == name).ToList(), "Kanban board", name),
         _findAll, _scripts);
 
     /// <summary>The <c>TbSortable</c> with this label, or the only one in the markup when no label is given.
@@ -1248,7 +1249,7 @@ public sealed class TrailblazorMarkup
     public TbSortableDriver Sortable(string? name = null) => new(() =>
     {
         var lists = _findAll("[data-part=list][data-sortable]")
-            .Where(list => name is null || list.GetAttribute("aria-label") == name).ToList();
+            .Where(list => name is null || Choices.AriaLabel(list) == name).ToList();
         return lists.Count == 1 ? lists[0]
             : throw new InvalidOperationException(name is null
                 ? $"Expected one sortable list, found {lists.Count}; name the one to use."
@@ -1258,11 +1259,11 @@ public sealed class TrailblazorMarkup
     /// <summary>The <c>TbScheduler</c> with this <c>AriaLabel</c>, or the only one in the markup when no name is
     /// given.</summary>
     public TbSchedulerDriver Scheduler(string? name = null) => new(() => Only([.. _findAll("[role=group].tb-scheduler")
-        .Where(scheduler => name is null || scheduler.GetAttribute("aria-label") == name)], "scheduler", name), _scripts);
+        .Where(scheduler => name is null || Choices.AriaLabel(scheduler) == name)], "scheduler", name), _scripts);
 
     /// <summary>The <c>TbDropZone</c> with this <c>Label</c>, such as "Trash".</summary>
     public TbDropZoneDriver DropZone(string label) => new(() => Only([.. _findAll(".tb-drop-zone")
-        .Where(zone => zone.GetAttribute("aria-label") == label)], "drop zone", label), _findAll, _scripts);
+        .Where(zone => Choices.AriaLabel(zone) == label)], "drop zone", label), _findAll, _scripts);
 
     // A field's label names its control by for or aria-labelledby; a required field's label ends with an asterisk. A
     // field with no label, such as one editing a grid's cell, is named by its aria-label, or by any one of the
@@ -1274,7 +1275,7 @@ public sealed class TrailblazorMarkup
         var labels = all.Where(element => LabelText(element) == label).ToList();
         var candidates = _findAll(string.Join(", ", controls));
         var unlabeled = labels.Count > 0 ? [] : candidates.Where(control =>
-            control.GetAttribute("aria-label") == label || Choices.Labels(control).Contains(label)).ToList();
+            Choices.AriaLabel(control) == label || Choices.Labels(control).Contains(label)).ToList();
         if (unlabeled is [var found])
         {
             return found;
@@ -1286,7 +1287,7 @@ public sealed class TrailblazorMarkup
                 ? $"{unlabeled.Count} fields are labeled \"{label}\"."
                 : $"No field is labeled \"{label}\"." + Choices.Present("fields", "labeled", all.Select(LabelText)
                     .Concat(candidates.SelectMany(control =>
-                        Choices.Labels(control).Prepend(control.GetAttribute("aria-label") ?? "")))));
+                        Choices.Labels(control).Prepend(Choices.AriaLabel(control) ?? "")))));
         }
 
         var named = labels.Select(ControlOf).OfType<IElement>().ToList();
@@ -1847,15 +1848,22 @@ internal static class Choices
             .Where(name => name != "").ToList();
     }
 
-    private static string OwnName(IElement element) => element.GetAttribute("aria-label")
+    private static string OwnName(IElement element) => AriaLabel(element)
         ?? (element.GetAttribute("aria-hidden") == "true" ? "" : ContentNameOf(element));
+
+    // An element's aria-label as a browser reads it into a name, with each run of spaces, tabs and line breaks as
+    // one space, so a label written from a multi-line string matches the name a test gives.
+    internal static string? AriaLabel(IElement? element) => Collapse(element?.GetAttribute("aria-label"));
+
+    [return: NotNullIfNotNull(nameof(text))]
+    internal static string? Collapse(string? text) => text is null ? null
+        : string.Join(' ', text.Split([' ', '\t', '\n', '\f', '\r'], StringSplitOptions.RemoveEmptyEntries));
 
     // The name an element's content gives it, even when the element itself is aria-hidden, as a label's is when it
     // names its field through its for attribute. A browser reads each run of spaces, tabs and line breaks as one space,
     // so a template's line breaks and indentation aren't part of the name. A non-breaking space isn't such a run, so
     // it stays.
-    internal static string ContentNameOf(IElement element) => string.Join(' ', string.Concat(ContentName(element))
-        .Trim().Split([' ', '\t', '\n', '\f', '\r'], StringSplitOptions.RemoveEmptyEntries));
+    internal static string ContentNameOf(IElement element) => Collapse(string.Concat(ContentName(element)).Trim());
 
     // The text a name takes from what an element holds, in order, as a browser takes it: an element inside that has
     // an aria-label, such as an avatar, counts with that label, an image with its alternative text, and what is
@@ -4663,7 +4671,7 @@ public sealed class TbDockDriver
     /// <summary>The panel with this title, to assert on what it shows. Throws when the panel's content isn't in the
     /// markup, as <see cref="Panel"/> does.</summary>
     public IElement PanelElement(string panel) =>
-        PoppedPanels().SingleOrDefault(each => each.GetAttribute("aria-label") == panel)
+        PoppedPanels().SingleOrDefault(each => Choices.AriaLabel(each) == panel)
         ?? (Tab(panel).GetAttribute("aria-controls") is { } id
             ? _find().Children.Single(child => child.Id == id)
             : throw new InvalidOperationException($"The content of the panel \"{panel}\" isn't in the markup; select "
@@ -4825,13 +4833,13 @@ public sealed class TbDockDriver
     }
 
     /// <summary>The titles of the panels that show in browser windows of their own.</summary>
-    public IReadOnlyList<string> PoppedOut => [.. PoppedPanels().Select(panel => panel.GetAttribute("aria-label")!)];
+    public IReadOnlyList<string> PoppedOut => [.. PoppedPanels().Select(panel => Choices.AriaLabel(panel)!)];
 
     /// <summary>Brings the panel with this title back to the dock from its own browser window, as that window's
     /// Return button does. Throws for a panel that isn't in a window of its own.</summary>
     public async Task ReturnAsync(string panel)
     {
-        var button = PoppedPanels().SingleOrDefault(each => each.GetAttribute("aria-label") == panel)
+        var button = PoppedPanels().SingleOrDefault(each => Choices.AriaLabel(each) == panel)
             ?.QuerySelector("[data-part=return]")
             ?? throw new InvalidOperationException($"The panel \"{panel}\" isn't in a browser window of its own.");
         await button.ClickAsync(new MouseEventArgs { Detail = 1 });
@@ -5022,7 +5030,7 @@ public sealed class TbDockDriver
 
     private IElement Separator(string separator) => _find().Children.SingleOrDefault(child =>
         child.GetAttribute("data-part") is "separator" or "slide-separator"
-        && child.GetAttribute("aria-label") == separator)
+        && Choices.AriaLabel(child) == separator)
             ?? throw new InvalidOperationException($"No separator is named \"{separator}\".");
 
     private static string Title(IElement tab) => Choices.NameOf(tab.QuerySelector("[data-part=title]")!);
@@ -6489,7 +6497,7 @@ public sealed class TbTreeDriver
         await ExpandAsync(row[..^1]);
         var menu = HandleOf(row);
         var choice = menu.QuerySelectorAll("[role=menuitem][data-list]")
-            .FirstOrDefault(choice => choice.GetAttribute("data-list") == list)
+            .FirstOrDefault(choice => Choices.Collapse(choice.GetAttribute("data-list")) == list)
             ?? throw new InvalidOperationException($"The row at {string.Join(" > ", row)} can't move to \"{list}\": no "
                 + "other list in the tree's group has that label.");
         await TbMenuDriver.ClickAsync(menu.QuerySelector("[aria-haspopup=menu]")!, choice);
@@ -7233,7 +7241,7 @@ public sealed class TbGridDriver
         var menu = HandleOf(MovableRow(row));
         var trigger = HandleMenu.TriggerOf(menu, row.Name);
         var choice = menu.QuerySelectorAll("[role=menuitem][data-list]")
-            .FirstOrDefault(choice => choice.GetAttribute("data-list") == list)
+            .FirstOrDefault(choice => Choices.Collapse(choice.GetAttribute("data-list")) == list)
             ?? throw new InvalidOperationException($"The row with {row} can't move to \"{list}\": no other list in the "
                 + "grid's group has that label.");
         await TbMenuDriver.ClickAsync(trigger, choice);
@@ -7920,7 +7928,7 @@ public sealed class TbKanbanDriver
     private IElement CellElement(string column, string lane) => ColumnElement(column)
         .QuerySelectorAll("[data-part=cell]")
         .FirstOrDefault(cell =>
-            cell.QuerySelector("[data-part=list]")?.GetAttribute("aria-label") == $"{column}, {lane}")
+            Choices.AriaLabel(cell.QuerySelector("[data-part=list]")) == $"{column}, {lane}")
         ?? throw new InvalidOperationException(IsCollapsed(column)
             ? $"The column \"{column}\" is collapsed, so it shows no cards; open it with ExpandAsync first."
             : $"This board has no lane \"{lane}\" in the column \"{column}\".");
@@ -7997,7 +8005,7 @@ public sealed class TbSortableDriver
         var menu = Item(item).Children.First(child => child.GetAttribute("data-part") == "handle");
         var trigger = HandleMenu.TriggerOf(menu, item);
         var choice = menu.QuerySelectorAll("[role=menuitem][data-list]")
-            .FirstOrDefault(choice => choice.GetAttribute("data-list") == list)
+            .FirstOrDefault(choice => Choices.Collapse(choice.GetAttribute("data-list")) == list)
             ?? throw new InvalidOperationException($"\"{item}\" can't move to \"{list}\": no other list in its group "
                 + "has that label.");
         await TbMenuDriver.ClickAsync(trigger, choice);
@@ -8082,7 +8090,7 @@ public sealed class TbDropZoneDriver
         var menu = Handle(item);
         var trigger = HandleMenu.TriggerOf(menu, name);
         var choice = menu.QuerySelectorAll("[role=menuitem][data-list]")
-            .FirstOrDefault(choice => choice.GetAttribute("data-list") == list)
+            .FirstOrDefault(choice => Choices.Collapse(choice.GetAttribute("data-list")) == list)
             ?? throw new InvalidOperationException($"\"{name}\" can't move to \"{list}\": no other list in its group "
                 + "has that label.");
         await TbMenuDriver.ClickAsync(trigger, choice);
@@ -8162,7 +8170,7 @@ internal static class GroupLists
     {
         var others = findAll("[data-part=list][data-sortable], table > tbody[data-sortable], "
                 + "table > tbody[data-group], .tb-tree[data-group], .tb-drop-zone[data-group]")
-            .Where(other => LabelOf(other) == label).ToList();
+            .Where(other => Choices.Collapse(LabelOf(other)) == label).ToList();
         if (others is not [var other])
         {
             throw new InvalidOperationException($"Expected one sortable list, grid, tree or drop zone labeled "

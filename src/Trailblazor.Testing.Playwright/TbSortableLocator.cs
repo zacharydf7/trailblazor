@@ -126,7 +126,7 @@ internal static class HandleMoves
         {
             foreach (var choice in await menu.Locator("[role=menuitem][data-list]").AllAsync())
             {
-                if (await choice.GetAttributeAsync("data-list") == label)
+                if (Lookup.Words(await choice.GetAttributeAsync("data-list") ?? "") == label)
                 {
                     return choice;
                 }
@@ -142,15 +142,19 @@ internal static class HandleMoves
     public static async Task DragToListAsync(ILocator scope, ILocator ready, ILocator answers, ILocator from,
         ILocator trigger, string name, string label, string? before)
     {
-        var quoted = Quote(label);
-        var other = scope.Locator($"[data-part=list][data-sortable][aria-label={quoted}], "
-            + $"table[aria-label={quoted}] > tbody:is([data-sortable], [data-group]), "
-            + $".tb-tree[data-group][aria-label={quoted}], .tb-drop-zone[data-group][aria-label={quoted}]");
-        if (await other.CountAsync() is var found and not 1)
+        // A grid's body is labeled by its table.
+        var lists = scope.Locator("[data-part=list][data-sortable], table > tbody:is([data-sortable], [data-group]), "
+            + ".tb-tree[data-group], .tb-drop-zone[data-group]");
+        var labels = await lists.EvaluateAllAsync<string?[]>("lists => lists.map(list => (" + Lookup.AriaLabel
+            + ")(list.localName === 'tbody' ? list.parentElement : list))");
+        var found = Enumerable.Range(0, labels.Length).Where(at => labels[at] == label).ToList();
+        if (found is not [var index])
         {
             throw new InvalidOperationException($"Expected one sortable list, grid, tree or drop zone labeled "
-                + $"\"{label}\", but found {found}.");
+                + $"\"{label}\", but found {found.Count}.");
         }
+
+        var other = lists.Nth(index);
 
         // Only another list of the item's group takes it.
         var group = await from.GetAttributeAsync("data-group");

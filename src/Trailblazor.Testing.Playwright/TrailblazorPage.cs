@@ -3786,39 +3786,27 @@ internal static class Choices
         }
     }
 
-    // An aria-label, else the text outside hidden parts, with each run of spaces, tabs and line breaks as one space,
-    // as a browser reads it: a template's line breaks and indentation aren't part of the name. A non-breaking space
-    // is no such run, and stays as it is.
-    public const string NameOf = """
-        element => {
-            if (element.hasAttribute('aria-label')) return element.getAttribute('aria-label');
-            const copy = element.cloneNode(true);
-            copy.querySelectorAll('[aria-hidden=true]').forEach(hidden => hidden.remove());
-            return copy.textContent.trim().replace(/[ \t\n\f\r]+/g, ' ');
-        }
-        """;
-
     // A native select shows its chosen options other than the placeholder, including one that keeps a value no option
     // has.
     public const string ShownNames = "control => control.localName === 'select' "
         + "? [...control.selectedOptions].filter(option => option.value !== '').map(option => option.text.trim()) "
         + ": [...control.querySelectorAll('[data-part=value], [data-part=chip], [data-part=more]')]"
-        + ".map(" + NameOf + ")";
+        + ".map(" + Lookup.Name + ")";
 
     public const string ChosenNames = "list => [...list.querySelectorAll("
-        + "'[role=option][aria-selected=true]:not([data-part=select-all])')].map(" + NameOf + ")";
+        + "'[role=option][aria-selected=true]:not([data-part=select-all])')].map(" + Lookup.Name + ")";
 
     public const string PressedNames = "group => [...group.querySelectorAll("
-        + "'[data-part=item][aria-pressed=true]')].map(" + NameOf + ")";
+        + "'[data-part=item][aria-pressed=true]')].map(" + Lookup.Name + ")";
 
     public const string CheckedNames = "group => [...group.querySelectorAll("
-        + "'[data-part=options] label:has(input:checked) > [data-part=label]')].map(" + NameOf + ")";
+        + "'[data-part=options] label:has(input:checked) > [data-part=label]')].map(" + Lookup.Name + ")";
 
     // Leaves out a native select's placeholder, its empty list's message, the option that keeps a value no option has,
     // and a free-text autocomplete's option that takes the typed text.
     public const string OptionNames = "list => [...list.querySelectorAll("
         + "'[role=option]:not([data-part=use]):not([hidden]), "
-        + "option:not([value=\"\"]):not([data-unmatched]):not([data-part=status])')].map(" + NameOf + ")";
+        + "option:not([value=\"\"]):not([data-unmatched]):not([data-part=status])')].map(" + Lookup.Name + ")";
 
     // An interactive field or option is turned off the ARIA way, and a static one natively.
     public const string Disabled =
@@ -3830,16 +3818,14 @@ internal static class Choices
         + "|| option.getAttribute('aria-checked') === 'true']";
 
     // A native option's group is its optgroup, and an interactive one's is the group around it inside its list, named
-    // by the elements its aria-labelledby lists or its aria-label.
+    // by Lookup.Name as any other element is.
     public const string GroupOf = """
         option => {
             const group = option.closest('optgroup, [role=group], [role=listbox]');
             if (group?.localName === 'optgroup') return group.label;
             if (group?.getAttribute('role') !== 'group') return null;
-            const ids = group.getAttribute('aria-labelledby')?.split(' ').filter(Boolean) ?? [];
-            const named = ids.length ? ids.map(id => option.ownerDocument.getElementById(id)).filter(Boolean) : [group];
-            return named.map(
-        """ + NameOf + ").join(' '); }";
+            return (
+        """ + Lookup.Name + ")(group); }";
 
     // The bUnit drivers' message: the name asked for and the names there are.
     public static InvalidOperationException NoOption(string name, IReadOnlyCollection<string> names) =>

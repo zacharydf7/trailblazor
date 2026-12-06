@@ -2299,11 +2299,25 @@
         </TbText>
         <TbText>
             The labels of fields and the parts of a component, such as tabs, steps, breadcrumbs, chips, nav links,
-            list items and suggestions, are found and read by their names in the same way, in both packages. Each run
-            of spaces and line breaks counts as one space, and anything marked <code>aria-hidden</code> is left out,
-            so a name written as markup over several lines, or beside an icon, is found by its words. A label still
-            names its field when it's <code>aria-hidden</code> itself.
+            list items, options and suggestions, are found and read by their names in the same way, in both packages:
         </TbText>
+        <ul>
+            <li>
+                Each run of spaces and line breaks counts as one space, in an <code>aria-label</code> too, so a name
+                written as markup over several lines is found by its words.
+            </li>
+            <li>
+                Anything marked <code>aria-hidden</code> is left out, so a name beside an icon is found by its words.
+            </li>
+            <li>A label still names its field when it's <code>aria-hidden</code> itself.</li>
+            <li>
+                A helper that finds a component by an <code>aria-label</code> it writes from your strings, such as
+                <code>Sortable(name)</code>, a board's <code>Cell(column, lane)</code> (labeled "Column, Lane") or
+                <code>ContextMenu(name)</code>, compares the same way. So does the list that
+                <code>MoveToListAsync</code>, <code>DragToListAsync</code>, <code>MoveCardToListAsync</code> and
+                <code>DragCardToListAsync</code> move to.
+            </li>
+        </ul>
         <TbText>
             These are matched on all their text instead, hidden parts included, with spaces and line breaks collapsed:
         </TbText>

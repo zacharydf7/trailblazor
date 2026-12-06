@@ -217,7 +217,7 @@ public partial class TbKanban<TItem> : ISortableBoard
         lane.Cards.GetValueOrDefault(column.Id) ?? [];
 
     private static string CellLabel(KanbanColumn<TItem> column, KanbanLane<TItem> lane) =>
-        $"{column.Title}, {lane.Title}";
+        $"{column.Title.Trim()}, {lane.Title.Trim()}";
 
     // An empty list of lanes shows the columns as a board without lanes does.
     private IReadOnlyList<KanbanLane<TItem>>? ShownLanes => Lanes is { Count: > 0 } ? Lanes : null;

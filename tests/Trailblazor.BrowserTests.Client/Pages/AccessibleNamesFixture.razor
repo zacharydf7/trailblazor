@@ -69,10 +69,12 @@
         <TbDockPanel Id="notes" Title="@("\n        Trail\n        notes\n    ")">Notes panel</TbDockPanel>
     </TbDockManager>
 </div>
-<TbKanban TItem="string" AriaLabel="Crew board" Columns="Columns" Lanes="Lanes" Collapsible>
+<TbKanban TItem="string" AriaLabel="Crew board" Columns="Columns" Lanes="Lanes" Collapsible
+          OnMove="move => move.ApplyBetween(_cells[move.FromList!], _cells[move.ToList!])">
     <CardTemplate>@context</CardTemplate>
 </TbKanban>
-<TbSortable TItem="string" Items="_steps" Label="Packing steps" OnMove="move => move.ApplyTo(_steps)">
+<TbSortable TItem="string" Items="_steps" Label="@("\n        Packing\n        steps\n    ")"
+            OnMove="move => move.ApplyTo(_steps)">
     <ItemTemplate>
         Pack the
         <em>@context</em>
@@ -85,6 +87,23 @@
     </ItemTemplate>
 </TbDropZone>
 <TbTagInput Label="Features" @bind-Value="_tags" />
+<TbContextMenu AriaLabel="@("\n        Trail\n        actions\n    ")">
+    <ChildContent>
+        <p>Ridge loop</p>
+    </ChildContent>
+    <Items>
+        <TbMenuItem OnClick="@(() => _last = "Rename")">Rename</TbMenuItem>
+    </Items>
+</TbContextMenu>
+<TbSelect TValue="string" Label="Camp" @bind-Value="_camp">
+    <TbOption Value="@("pine")"><span aria-label="Pine Hollow">&#x2605;</span></TbOption>
+    <TbOption Value="@("cedar")" Text="@("Cedar\n        Flats")"><em>Cedar</em></TbOption>
+    <TbOption Value="@("lake")"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Lake camp" /></TbOption>
+    <TbOption Value="@("ridge")" aria-labelledby="names-ridge">
+        <span id="names-ridge">Ridge camp</span>
+        <em>(full)</em>
+    </TbOption>
+</TbSelect>
 <button type="button" @onclick="() => _paletteOpen = true">Open commands</button>
 <TbCommandPalette TItem="string" Items="Picks" @bind-Open="_paletteOpen" Shortcut="@null" Label="Commands"
                   OnChoose="pick => _last = pick">
@@ -122,13 +141,21 @@
 <TbDialog @bind-Open="_tripOpen" Title="@("\n        Trip\n        details\n    ")">Trip panel</TbDialog>
 <output data-testid="last">@_last</output>
 <output data-testid="state">@string.Join(", ", _steps); @_place; @_ridge</output>
+<output data-testid="camp">@_camp</output>
 
 @code {
     private static readonly KanbanColumn<string>[] Columns =
         [new("todo", "\n        To\n        do\n    ", []), new("done", "Done", [])];
 
-    private static readonly KanbanLane<string>[] Lanes =
-        [new("north", "\n        North\n        crew\n    ", new Dictionary<string, IReadOnlyList<string>>())];
+    private readonly Dictionary<string, List<string>> _cells =
+        new() { ["north/todo"] = ["Map the ford"], ["north/done"] = [] };
+    private KanbanLane<string>[]? _lanes;
+
+    private KanbanLane<string>[] Lanes => _lanes ??= [new("north", "\n        North\n        crew\n    ",
+        new Dictionary<string, IReadOnlyList<string>>
+        {
+            ["todo"] = _cells["north/todo"], ["done"] = _cells["north/done"],
+        })];
 
     private static readonly string[] Picks = ["Pine"];
 
@@ -150,6 +177,7 @@
     private bool _paletteOpen;
     private bool _tripOpen;
     private string? _place;
+    private string? _camp;
     private string _last = "";
 
     [Parameter]

@@ -15,7 +15,7 @@ public sealed class TbCascaderLocator(ILocator scope, ILocator field) : TbFieldL
     {
         await FoundAsync();
         return await (await PopupAsync()).Locator("[data-part=results] [data-part=option]").EvaluateAllAsync<string[]>(
-            "options => options.map(" + Choices.NameOf + ")");
+            "options => options.map(" + Lookup.Name + ")");
     }
 
     /// <summary>Chooses a path a level at a time, as a user clicks through the lists: the choice with each text in

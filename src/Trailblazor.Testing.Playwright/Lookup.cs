@@ -9,15 +9,17 @@ internal static class Lookup
     private static readonly TimeSpan Wait = TimeSpan.FromSeconds(5);
 
     // What a screen reader reads, as bUnit's helpers work it out: the elements aria-labelledby names, else an
-    // aria-label, else the text outside hidden parts. A field's label is the text of its label part, without the
-    // hidden asterisk of a required one, and a group's legend holds its info button beside that text.
+    // aria-label, else the text outside hidden parts, each with every run of spaces, tabs and line breaks read as one
+    // space. A field's label is the text of its label part, without the hidden asterisk of a required one, and a
+    // group's legend holds its info button beside that text.
     private const string Read = """
         const text = node => [...node.childNodes].map(child => child.nodeType === 3 ? child.data
             : child.nodeType !== 1 || child.getAttribute('aria-hidden') === 'true' || child.hasAttribute('hidden')
                 ? '' : child.getAttribute('aria-label') ? ` ${child.getAttribute('aria-label')} `
                 : child.localName === 'img' ? ` ${child.getAttribute('alt') ?? ''} ` : text(child)).join('');
-        const own = element => element.getAttribute('aria-label') ?? (element.getAttribute('aria-hidden') === 'true'
-            ? '' : text(element).split(/[ \t\n\f\r]+/).filter(word => word).join(' '));
+        const words = value => value.split(/[ \t\n\f\r]+/).filter(word => word).join(' ');
+        const own = element => words(element.getAttribute('aria-label')
+            ?? (element.getAttribute('aria-hidden') === 'true' ? '' : text(element)));
         const name = element => {
             const labels = (element.getAttribute('aria-labelledby') ?? '').split(/\s+/).filter(id => id)
                 .map(id => element.ownerDocument.getElementById(id)).filter(label => label).map(own)
@@ -35,6 +37,14 @@ internal static class Lookup
 
     // The name of one element, for a script that reads it along with something else.
     public const string Name = $"element => {{ {Read} return name(element); }}";
+
+    // An element's aria-label with its whitespace collapsed, as a name takes it, or null when it has none.
+    public const string AriaLabel = $"element => {{ {Read} const given = element.getAttribute('aria-label'); "
+        + "return given === null ? null : words(given); }";
+
+    // Text read outside the page, with each run of spaces, tabs and line breaks as one space, as Read takes it.
+    public static string Words(string text) =>
+        string.Join(' ', text.Split([' ', '\t', '\n', '\f', '\r'], StringSplitOptions.RemoveEmptyEntries));
 
     // The names of each element's part, or of the element itself when no part is given; null where it has no part.
     private const string PartNames = $$"""

@@ -7,6 +7,8 @@ namespace Trailblazor.BrowserTests;
 // as the bUnit helpers do.
 public class AccessibleNamesTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
+    protected override bool HoldsTheMouse => true;
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Helpers_ShouldReadAndChooseNamesAsOneLine_WhenTabsStepsAndTrailsRunOverSeveralLines(
         string browser)
@@ -122,5 +124,41 @@ public class AccessibleNamesTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal("No trails", await page.Tb().EmptyState("No trails").TitleAsync());
         Assert.Equal(["Start point"], await page.Tb().DescriptionList().TermsAsync());
         Assert.Equal("Cedar Flats", await page.Tb().DescriptionList().ValueOfAsync("Start point"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Select_ShouldReadAndChooseOptionsByTheirNames_WhenALabelRunsOverSeveralLinesOrNamesThemInside(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/accessible-names");
+        var camp = page.Tb().Select("Camp");
+
+        var options = await camp.OptionsAsync();
+        var ridge = await camp.OptionAsync("Ridge camp");
+        await camp.ChooseAsync("Cedar Flats");
+
+        Assert.Equal(["Pine Hollow", "Cedar Flats", "Lake camp", "Ridge camp"], options);
+        Assert.False(ridge.Chosen);
+        await Expect(page.GetByTestId("camp")).ToHaveTextAsync("cedar");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Helpers_ShouldFindListsCellsAndMenusByTheirLabelsAsOneLine_WhenTheLabelsRunOverSeveralLines(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/accessible-names");
+        var board = page.Tb().Kanban("Crew board");
+
+        await board.MoveToColumnAsync("Map the ford", "Done", "North crew");
+        var moved = await board.CardsAsync("Done", "North crew");
+        await board.DragCardToListAsync("Map the ford", "To do, North crew");
+        await page.Tb().ContextMenu("Trail actions").On(page.GetByText("Ridge loop")).ChooseAsync("Rename");
+
+        Assert.Equal(["Map the ford"], moved);
+        Assert.Equal(["Map the ford"], await board.CardsAsync("To do", "North crew"));
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => board.MoveCardToListAsync("Map the ford", "Done,  North crew"));
+        Assert.Equal(["Pack the Tent", "Pack the Stove"], await page.Tb().Sortable("Packing steps").ItemsAsync());
+        await Expect(page.GetByTestId("last")).ToHaveTextAsync("Rename");
     }
 }

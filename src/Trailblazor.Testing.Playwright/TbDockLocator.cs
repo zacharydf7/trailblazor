@@ -356,7 +356,7 @@ public sealed class TbDockLocator(ILocator scope, string? name)
         var titles = new List<string>();
         await foreach (var popped in PoppedPanelsAsync())
         {
-            titles.Add((await popped.GetAttributeAsync("aria-label"))!);
+            titles.Add(await popped.EvaluateAsync<string>(Lookup.AriaLabel));
         }
 
         return titles;
@@ -369,7 +369,7 @@ public sealed class TbDockLocator(ILocator scope, string? name)
     {
         await foreach (var popped in PoppedPanelsAsync())
         {
-            if (await popped.GetAttributeAsync("aria-label") == panel)
+            if (await popped.EvaluateAsync<string?>(Lookup.AriaLabel) == panel)
             {
                 await Commit.CountedAsync(Root, "data-commits", async () =>
                 {

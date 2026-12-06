@@ -531,6 +531,32 @@ public class TbKanbanTests : BunitContext
     }
 
     [Fact]
+    public async Task Cells_ShouldBeFoundAndTakeCardsByTheirTitlesAsOneLine_WhenTheTitlesHoldLineBreaks()
+    {
+        Dictionary<string, List<string>> cells = new() { ["north/todo"] = ["Map the ford"], ["north/done"] = [] };
+        var cut = Render<TbKanban<string>>(parameters => parameters.Add(board => board.AriaLabel, "Crew board")
+            .Add(board => board.Columns, [new("todo", "\n    To\n    do\n", []), new("done", "Done", [])])
+            .Add(board => board.Lanes, [new KanbanLane<string>("north", "North\n    crew",
+                new Dictionary<string, IReadOnlyList<string>>
+                {
+                    ["todo"] = cells["north/todo"], ["done"] = cells["north/done"],
+                })])
+            .Add(board => board.CardTemplate, card => builder => builder.AddContent(0, card))
+            .Add(board => board.OnMove, (SortableMove<string> move) =>
+                move.ApplyBetween(cells[move.FromList!], cells[move.ToList!])));
+        var board = cut.Tb().Kanban("Crew board");
+
+        await board.MoveToColumnAsync("Map the ford", "Done", "North crew");
+        var moved = board.Cards("Done", "North crew");
+        await board.DragCardToListAsync("Map the ford", "To do, North crew");
+
+        Assert.Equal(["Map the ford"], moved);
+        Assert.Equal(["Map the ford"], board.Cards("To do", "North crew"));
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => board.MoveCardToListAsync("Map the ford", "Done,  North crew"));
+    }
+
+    [Fact]
     public void Lanes_ShouldShowTheColumnsAsABoardWithoutLanes_WhenEmpty()
     {
         var cut = RenderBoard(parameters => parameters.Add(board => board.Lanes, []));
