@@ -1,0 +1,290 @@
+@using System.Text
+@using System.Text.Encodings.Web
+@using System.Text.Json
+@using System.Text.Json.Nodes
+
+@* Each row shows its key, so a value's in-place editor keeps its label for screen readers alone. *@
+<style>
+    .json-tree .tb-in-place-editor > [data-part=label] {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .json-text textarea {
+        font-family: var(--tb-font-family-mono);
+    }
+</style>
+
+<TbStack Gap="4">
+    <TbTextField Label="Settings" @bind-Value="_text" @bind-Value:after="ReadText" Lines="10" Required
+                 RequiredMessage="Enter the settings as JSON." Validation="CheckJson" Class="json-text" />
+    <TbStack Row Gap="2">
+        <TbButton OnClick="Format">Format</TbButton>
+    </TbStack>
+    <TbTreeView @ref="_tree" TItem="Entry" TKey="Entry" AriaLabel="Settings as a tree" Items="_roots"
+                ChildrenSelector="entry => entry.Items" ItemText="Text" @bind-ExpandedKeys="_expanded" OnMove="Move"
+                CanMove="CheckMoveAsync" OnRename="Rename" ItemRenamable="entry => entry.Key is not null"
+                ItemMovable="entry => entry.Parent is not null" Class="json-tree">
+        <ItemTemplate>
+            <span data-part="text">@Text(context.Item)</span>
+            @if (context.Item.Items is not null)
+            {
+                <TbText As="TextElement.Span" Muted>@Count(context.Item)</TbText>
+            }
+        </ItemTemplate>
+        <ItemEndTemplate Context="row">
+            @if (row.Item.Items is null)
+            {
+                <TbInPlaceEditor TValue="string" Label="@Name(row.Item)" Value="@row.Item.Json"
+                                 ValueChanged="json => SetValueAsync(row.Item, json!)">
+                    <Editor>
+                        <TbTextField TValue="string" @bind-Value="context.Draft" AriaLabel="@Name(row.Item)" Required
+                                     RequiredMessage="Enter a value." Validation="CheckValue" />
+                    </Editor>
+                </TbInPlaceEditor>
+            }
+            else
+            {
+                <TbIconButton Icon="ExampleIcons.Plus" Size="Size.Small" AriaLabel="@($"Add to {Name(row.Item)}")"
+                              OnClick="() => InsertAsync(row.Item, row.Item.Items.Count)" />
+            }
+            @if (row.Item.Parent is not null)
+            {
+                <TbIconButton Icon="ExampleIcons.Trash" Size="Size.Small" AriaLabel="@($"Remove {Name(row.Item)}")"
+                              OnClick="() => RemoveAsync(row.Item)" />
+            }
+        </ItemEndTemplate>
+        <InsertTemplate>
+            @if (context.Parent is { } parent)
+            {
+                <TbIconButton Icon="ExampleIcons.Plus" Size="Size.Small" AriaLabel="@SlotName(parent, context.Index)"
+                              OnClick="() => InsertAsync(parent, context.Index)" />
+            }
+        </InsertTemplate>
+        <EmptyContent>Fix the JSON above to edit it as a tree.</EmptyContent>
+    </TbTreeView>
+</TbStack>
+
+@code {
+    // Keys stay unique, so a repeated key is an error rather than a value that silently wins.
+    private static readonly JsonDocumentOptions Reading = new() { AllowDuplicateProperties = false };
+    // The default encoder writes characters such as é and + as \u escapes; this keeps them as typed.
+    private static readonly JsonSerializerOptions Writing =
+        new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+    private static readonly JsonSerializerOptions Indented = new(Writing) { WriteIndented = true };
+
+    private string? _text = """
+        {
+          "siteName": "Hut bookings",
+          "season": { "opens": "05-01", "closes": "10-15" },
+          "maxNights": 3,
+          "waitlist": true,
+          "huts": ["Lower hut", "Ridge hut", "Summit hut"],
+          "discounts": [{ "code": "EARLY", "percent": 10 }, { "code": "GROUP", "percent": 15 }]
+        }
+        """;
+
+    private TbTreeView<Entry, Entry> _tree = default!;
+    // The JSON's root as the tree's one top row, or no rows while the text isn't valid JSON.
+    private List<Entry> _roots = [];
+    private IReadOnlyCollection<Entry>? _expanded;
+
+    // A value in the JSON. An object or array keeps its values in Items, in order; any other value keeps its JSON.
+    private sealed class Entry
+    {
+        // Its key in an object, or null in an array and at the root.
+        public string? Key { get; set; }
+
+        public Entry? Parent { get; set; }
+
+        public bool IsArray { get; set; }
+
+        public List<Entry>? Items { get; set; }
+
+        public string Json { get; set; } = "null";
+    }
+
+    protected override void OnInitialized() => ReadText();
+
+    private static IEnumerable<string> CheckJson(string? text)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(text ?? "", Reading);
+            return [];
+        }
+        catch (JsonException error) when (error.LineNumber is { } line)
+        {
+            // BytePositionInLine counts UTF-8 bytes, so count the characters before it.
+            var bytes = Encoding.UTF8.GetBytes(text!.Split('\n')[line]);
+            var column = Encoding.UTF8.GetCharCount(bytes, 0,
+                (int)Math.Min(error.BytePositionInLine ?? 0, bytes.Length));
+            return [$"This isn't valid JSON: check line {line + 1}, column {column + 1}."];
+        }
+        catch (JsonException)
+        {
+            // Only a repeated key is reported without a place, as it's found once its object is read.
+            return ["An object in the JSON has the same key twice."];
+        }
+    }
+
+    private static IEnumerable<string> CheckValue(string? json) =>
+        CheckJson(json).Any() ? ["Enter JSON, such as \"text\" in quotes, 42, true, null, {} or []."] : [];
+
+    // Builds the tree again from valid text, with every object and array open.
+    private void ReadText()
+    {
+        _roots = CheckJson(_text).Any() ? [] : [Fill(new Entry(), JsonNode.Parse(_text!, null, Reading))];
+        _expanded = [.. _roots.SelectMany(Containers)];
+    }
+
+    private void Format()
+    {
+        if (_roots is [var root])
+        {
+            _text = Write(root);
+        }
+    }
+
+    // Makes the entry hold the node: an object's or array's values as entries, or any other value as its JSON.
+    private static Entry Fill(Entry entry, JsonNode? node)
+    {
+        entry.IsArray = node is JsonArray;
+        entry.Items = node switch
+        {
+            JsonObject members => [.. members.Select(member => Fill(new() { Key = member.Key, Parent = entry },
+                member.Value))],
+            JsonArray values => [.. values.Select(value => Fill(new() { Parent = entry }, value))],
+            _ => null,
+        };
+        entry.Json = entry.Items is null ? node?.ToJsonString(Writing) ?? "null" : "";
+        return entry;
+    }
+
+    private static JsonNode? ToNode(Entry entry) => entry switch
+    {
+        { Items: null } => JsonNode.Parse(entry.Json),
+        { IsArray: true } => new JsonArray([.. entry.Items.Select(ToNode)]),
+        _ => new JsonObject(entry.Items.Select(item => KeyValuePair.Create(item.Key!, ToNode(item)))),
+    };
+
+    private static string Write(Entry root) => ToNode(root)?.ToJsonString(Indented) ?? "null";
+
+    private static IEnumerable<Entry> Containers(Entry entry) =>
+        entry.Items is null ? [] : entry.Items.SelectMany(Containers).Prepend(entry);
+
+    // A row shows a value's key, or its place in its array.
+    private static string Text(Entry entry) =>
+        entry.Key ?? (entry.Parent is { } array ? $"[{array.Items!.IndexOf(entry)}]" : "JSON");
+
+    // Buttons and fields are named by the value's path below the root, such as huts[0] or discounts[1].code.
+    private static string Name(Entry entry) =>
+        entry.Parent is { } parent ? PathIn(parent, entry.Key, parent.Items!.IndexOf(entry)) : "JSON";
+
+    // A key joins its object's path with a dot, and an index joins its array's path in brackets.
+    private static string PathIn(Entry parent, string? key, int index)
+    {
+        var above = parent.Parent is null ? "" : Name(parent);
+        return key is null ? $"{above}[{index}]" : above.Length == 0 ? key : $"{above}.{key}";
+    }
+
+    // An array's slot is named by the place a new item takes, and an object's by the key it goes beside.
+    private static string SlotName(Entry parent, int index) =>
+        parent.IsArray ? $"Add at {PathIn(parent, null, index)}"
+        : index == 0 ? $"Add to {Name(parent)} before {parent.Items![0].Key}"
+        : $"Add to {Name(parent)} after {parent.Items![index - 1].Key}";
+
+    private static string Count(Entry entry) => (entry.Items!.Count, entry.IsArray) switch
+    {
+        (1, true) => "1 item",
+        (var count, true) => $"{count} items",
+        (1, false) => "1 key",
+        (var count, false) => $"{count} keys",
+    };
+
+    // The text follows each change to the tree, and the tree builds its rows again from the entries.
+    private Task ChangedAsync()
+    {
+        _text = Write(_roots[0]);
+        return _tree.RefreshAsync();
+    }
+
+    // A value typed as an object or array becomes one, open to show what it holds.
+    private Task SetValueAsync(Entry entry, string json)
+    {
+        Fill(entry, JsonNode.Parse(json, null, Reading));
+        _expanded = [.. _expanded ?? [], .. Containers(entry)];
+        return ChangedAsync();
+    }
+
+    // A new value is null; in an object it gets a key no other value there has, for F2 to rename.
+    private Task InsertAsync(Entry parent, int index)
+    {
+        var key = parent.IsArray ? null
+            : Enumerable.Range(1, parent.Items!.Count + 1).Select(n => n == 1 ? "newKey" : $"newKey{n}")
+                .First(free => parent.Items.All(item => item.Key != free));
+        parent.Items!.Insert(index, new Entry { Key = key, Parent = parent });
+        _expanded = [.. _expanded ?? [], parent];
+        return ChangedAsync();
+    }
+
+    private Task RemoveAsync(Entry entry)
+    {
+        entry.Parent!.Items!.Remove(entry);
+        return ChangedAsync();
+    }
+
+    private static Task<MoveCheck> CheckMoveAsync(TreeMove<Entry> move)
+    {
+        var parent = move.Position == TreeMovePosition.Inside ? move.Target : move.Target?.Parent;
+        // Only an object's keys can clash; array items have none.
+        var taken = parent is { IsArray: false, Items: { } keys }
+            ? move.Items.FirstOrDefault(entry => entry.Parent != parent && keys.Any(item => item.Key == entry.Key))
+            : null;
+        return Task.FromResult(parent?.Items is null ? MoveCheck.Refuse("Only an object or array holds values.")
+            : move.Items.Any(entry => entry.Parent!.IsArray != parent.IsArray)
+                ? MoveCheck.Refuse("Keys belong in objects, and array items in arrays.")
+            : taken is not null ? MoveCheck.Refuse($"This object already has {taken.Key}.")
+            : MoveCheck.Allow);
+    }
+
+    // CheckMoveAsync has allowed the move; the tree builds its rows again once this returns.
+    private void Move(TreeMove<Entry> move)
+    {
+        var target = move.Target!;
+        var inside = move.Position == TreeMovePosition.Inside;
+        var parent = inside ? target : target.Parent!;
+        foreach (var entry in move.Items)
+        {
+            entry.Parent!.Items!.Remove(entry);
+            entry.Parent = parent;
+        }
+
+        var at = inside ? parent.Items!.Count
+            : parent.Items!.IndexOf(target) + (move.Position == TreeMovePosition.After ? 1 : 0);
+        parent.Items.InsertRange(at, move.Items);
+        _text = Write(_roots[0]);
+    }
+
+    // JSON keys are case-sensitive, so only the same key, letter for letter, is taken.
+    private void Rename(TreeRename<Entry> rename)
+    {
+        if (rename.Text.Length == 0)
+        {
+            rename.Error = "Enter a key.";
+        }
+        else if (rename.Item.Parent!.Items!.Any(entry => entry != rename.Item && entry.Key == rename.Text))
+        {
+            rename.Error = $"This object already has {rename.Text}.";
+        }
+        else
+        {
+            rename.Item.Key = rename.Text;
+            _text = Write(_roots[0]);
+        }
+    }
+}

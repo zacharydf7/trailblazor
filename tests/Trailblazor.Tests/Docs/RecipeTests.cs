@@ -1,5 +1,7 @@
 using System.Globalization;
+using System.Text.Json.Nodes;
 using Bunit;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
@@ -562,5 +564,171 @@ public class RecipeTests : DocsTest
         await cut.Tb().Form("Log in").SubmitAsync();
 
         Assert.Equal("Filled in. Your app's page would now sign in robin@example.com.", cut.Find("output").TextContent);
+    }
+
+    private static JsonNode JsonIn(IRenderedComponent<RecipeJsonExample> cut) =>
+        JsonNode.Parse(cut.Tb().TextField("Settings").Text!)!;
+
+    private static IReadOnlyList<string?> HutsIn(IRenderedComponent<RecipeJsonExample> cut) =>
+        [.. JsonIn(cut)["huts"]!.AsArray().Select(hut => hut?.GetValue<string>())];
+
+    [Fact]
+    public async Task JsonExample_ShouldSayWhichLineAndColumnIsWrongAndEmptyTheTree_WhenTheTextIsntValidJson()
+    {
+        var cut = Render<RecipeJsonExample>();
+
+        // The é takes two bytes, which the column counts as one character.
+        await cut.Tb().TextField("Settings").EnterAsync("{\n  \"siteName\": \"Café\", \"waitlist\": }");
+
+        Assert.Equal("This isn't valid JSON: check line 2, column 35.", cut.Tb().TextField("Settings").Error);
+        Assert.Empty(cut.Tb().Tree("Settings as a tree").Texts);
+        Assert.Contains("Fix the JSON above", cut.Tb().Tree("Settings as a tree").Element.TextContent);
+    }
+
+    [Fact]
+    public async Task JsonExample_ShouldSayAKeyIsRepeated_WhenAnObjectHasTheSameKeyTwice()
+    {
+        var cut = Render<RecipeJsonExample>();
+
+        await cut.Tb().TextField("Settings").EnterAsync("{\"maxNights\": 3, \"maxNights\": 4}");
+
+        Assert.Equal("An object in the JSON has the same key twice.", cut.Tb().TextField("Settings").Error);
+    }
+
+    [Fact]
+    public async Task JsonExample_ShouldPrettyPrintTheText_WhenFormatIsPressed()
+    {
+        var cut = Render<RecipeJsonExample>();
+        await cut.Tb().TextField("Settings").EnterAsync("{\"maxNights\":3,\"huts\":[\"Lower hut\"],\"note\":\"é+\"}");
+
+        await cut.Tb().Button("Format").ClickAsync();
+
+        Assert.Equal("{\n  \"maxNights\": 3,\n  \"huts\": [\n    \"Lower hut\"\n  ],\n  \"note\": \"é+\"\n}",
+            cut.Tb().TextField("Settings").Text!.ReplaceLineEndings("\n"));
+    }
+
+    [Fact]
+    public async Task JsonExample_ShouldShowEachValueInItsFieldAndWriteWhatsSaved_WhenAValueIsEdited()
+    {
+        var cut = Render<RecipeJsonExample>();
+        var maxNights = cut.Tb().InPlaceEditor("maxNights");
+        Assert.Equal("3", maxNights.Text);
+        Assert.Equal("\"Ridge hut\"", cut.Tb().InPlaceEditor("huts[1]").Text);
+
+        await maxNights.EditAsync();
+        await cut.Tb().TextField("maxNights").EnterAsync("4");
+        await maxNights.SaveAsync();
+        Assert.Equal("4", maxNights.Text);
+        await maxNights.EditAsync();
+        await cut.Tb().TextField("maxNights").EnterAsync("[4, 5]");
+        await maxNights.SaveAsync();
+
+        Assert.Equal("[4,5]", JsonIn(cut)["maxNights"]!.ToJsonString());
+        Assert.Equal(["[0]", "[1]"], cut.Tb().Tree("Settings as a tree").Branch("JSON", "maxNights").Texts);
+    }
+
+    [Fact]
+    public async Task JsonExample_ShouldAddANullValueWhereAsked_WhenAnAddButtonIsPressed()
+    {
+        var cut = Render<RecipeJsonExample>();
+
+        await cut.Tb().Button("Add at huts[1]").ClickAsync();
+        await cut.Tb().Button("Add to season after opens").ClickAsync();
+        await cut.Tb().Button("Add to season").ClickAsync();
+
+        Assert.Equal(["Lower hut", null, "Ridge hut", "Summit hut"], HutsIn(cut));
+        Assert.Equal("""{"opens":"05-01","newKey":null,"closes":"10-15","newKey2":null}""",
+            JsonIn(cut)["season"]!.ToJsonString());
+    }
+
+    [Fact]
+    public async Task JsonExample_ShouldTakeTheValueOutOfTheJson_WhenItsRemoveButtonIsPressed()
+    {
+        var cut = Render<RecipeJsonExample>();
+
+        await cut.Tb().Button("Remove huts[0]").ClickAsync();
+        await cut.Tb().Button("Remove season").ClickAsync();
+
+        Assert.Equal(["Ridge hut", "Summit hut"], HutsIn(cut));
+        Assert.Null(JsonIn(cut)["season"]);
+        Assert.Equal(["siteName", "maxNights", "waitlist", "huts", "discounts"],
+            JsonIn(cut).AsObject().Select(pair => pair.Key));
+    }
+
+    [Fact]
+    public async Task JsonExample_ShouldReorderTheArray_WhenAnItemIsMovedDown()
+    {
+        var cut = Render<RecipeJsonExample>();
+
+        await cut.Tb().Tree("Settings as a tree").MoveDownAsync("JSON", "huts", "[0]");
+
+        Assert.Equal(["Ridge hut", "Lower hut", "Summit hut"], HutsIn(cut));
+    }
+
+    [Fact]
+    public async Task JsonExample_ShouldMoveTheItemIntoTheArray_WhenAnArrayItemMovesIntoAnotherArray()
+    {
+        var cut = Render<RecipeJsonExample>();
+        var tree = cut.Tb().Tree("Settings as a tree");
+        await cut.Tb().TextField("Settings").EnterAsync("""{"a": [1], "b": [2]}""");
+
+        await tree.DragIntoAsync(["JSON", "b", "[0]"], ["JSON", "a"]);
+        Assert.Equal("""{"a":[1,2],"b":[]}""", JsonIn(cut).ToJsonString());
+        await cut.Tb().TextField("Settings").EnterAsync("[[1, 2], 3]");
+        await tree.MoveInAsync("JSON", "[1]");
+
+        Assert.Equal("[[1,2,3]]", JsonIn(cut).ToJsonString());
+    }
+
+    [Fact]
+    public async Task JsonExample_ShouldRefuseTheMoveAndSayWhy_WhenTheTargetObjectHasTheKey()
+    {
+        var cut = Render<RecipeJsonExample>();
+        await cut.Tb().TextField("Settings").EnterAsync("""{"a": {"x": 1}, "b": {"x": 2}}""");
+
+        await cut.Tb().Tree("Settings as a tree").DragIntoAsync(["JSON", "b", "x"], ["JSON", "a"]);
+
+        Assert.Equal("""{"a":{"x":1},"b":{"x":2}}""", JsonIn(cut).ToJsonString());
+        Assert.Contains("This object already has x.", Services.GetRequiredService<FakeAnnouncer>().Polite);
+    }
+
+    [Fact]
+    public async Task JsonExample_ShouldNameEachValueByItsPath_WhenAnArrayHoldsObjects()
+    {
+        var cut = Render<RecipeJsonExample>();
+
+        Assert.Equal("\"EARLY\"", cut.Tb().InPlaceEditor("discounts[0].code").Text);
+        Assert.Equal("\"GROUP\"", cut.Tb().InPlaceEditor("discounts[1].code").Text);
+        Assert.Equal("\"05-01\"", cut.Tb().InPlaceEditor("season.opens").Text);
+        await cut.Tb().Button("Remove discounts[1].code").ClickAsync();
+
+        Assert.Equal("""[{"code":"EARLY","percent":10},{"percent":15}]""", JsonIn(cut)["discounts"]!.ToJsonString());
+    }
+
+    [Fact]
+    public async Task JsonExample_ShouldOfferNoMove_WhenAnArrayItemWouldLeaveItsArrayForAnObject()
+    {
+        var cut = Render<RecipeJsonExample>();
+
+        // Moving out of huts would put the item in the root object, where it would need a key, so the menu turns that off.
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => cut.Tb().Tree("Settings as a tree").MoveOutAsync("JSON", "huts", "[0]"));
+
+        Assert.Equal(["Lower hut", "Ridge hut", "Summit hut"], HutsIn(cut));
+    }
+
+    [Fact]
+    public async Task JsonExample_ShouldRefuseAKeyItsObjectHasAndRenameOtherwise_WhenAKeyIsRenamed()
+    {
+        var cut = Render<RecipeJsonExample>();
+        var tree = cut.Tb().Tree("Settings as a tree");
+
+        await tree.RenameAsync(["JSON", "maxNights"], "siteName");
+        Assert.Equal("This object already has siteName.", cut.Find("[data-part=rename-error]").TextContent);
+        await cut.Find("[data-part=rename]").TriggerEventAsync("onkeydown", new KeyboardEventArgs { Key = "Escape" });
+        await tree.RenameAsync(["JSON", "maxNights"], "MaxNights");
+
+        Assert.Equal(["siteName", "season", "MaxNights", "waitlist", "huts", "discounts"],
+            JsonIn(cut).AsObject().Select(pair => pair.Key));
     }
 }

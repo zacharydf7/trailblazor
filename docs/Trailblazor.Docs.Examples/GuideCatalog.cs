@@ -177,6 +177,12 @@ public static class GuideCatalog
         {
             Demo = Demo(typeof(RecipeSignInExample)),
         },
+        new("recipes/edit-json", "Edit JSON",
+            "Check JSON text and format it, or edit it as a tree that keeps JSON's rules, for settings and payloads "
+                + "stored as JSON.")
+        {
+            Demo = Demo(typeof(RecipeJsonExample)),
+        },
     ];
 
     private static ExampleSection Demo(Type component, params Type[] parts) =>
