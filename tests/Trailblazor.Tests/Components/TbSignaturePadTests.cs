@@ -6,8 +6,10 @@ using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
+using Microsoft.JSInterop;
 using Trailblazor.Internal.Events;
 using Trailblazor.Testing;
+using Trailblazor.Tests.Primitives;
 
 namespace Trailblazor.Tests.Components;
 
@@ -300,7 +302,7 @@ public class TbSignaturePadTests : BunitContext
     public async Task ToPngAsync_ShouldDrawWithThePadsPen_WhenCalled()
     {
         var module = JSInterop.SetupModule("./_content/Trailblazor/signature-pad.js");
-        module.Setup<byte[]>("toPng", _ => true).SetResult([1]);
+        module.Setup<IJSStreamReference>("toPng", _ => true).SetResult(new BlobReference([1]));
         var cut = Render<TbSignaturePad>(parameters => parameters.Add(pad => pad.Label, "Signature")
             .Add(pad => pad.Value, new Signature([new([new(1, 2)])])).Add(pad => pad.StrokeColor, "#1F3A93")
             .Add(pad => pad.StrokeWidth, 2).Add(pad => pad.Background, "white"));
@@ -313,10 +315,24 @@ public class TbSignaturePadTests : BunitContext
     }
 
     [Fact]
+    public async Task ToPngAsync_ShouldThrow_WhenThePngIsLargerThanThePadReads()
+    {
+        var module = JSInterop.SetupModule("./_content/Trailblazor/signature-pad.js");
+        module.Setup<IJSStreamReference>("toPng", _ => true).SetResult(new BlobReference(new byte[10_000_001]));
+        var cut = Render<TbSignaturePad>(parameters => parameters.Add(pad => pad.Label, "Signature")
+            .Add(pad => pad.Value, new Signature([new([new(1, 2)])])));
+
+        var exception =
+            await Assert.ThrowsAsync<InvalidOperationException>(() => cut.InvokeAsync(cut.Instance.ToPngAsync));
+
+        Assert.IsType<ArgumentOutOfRangeException>(exception.InnerException);
+    }
+
+    [Fact]
     public async Task ToPngAsync_ShouldMakeAnImageTheSizeOfTheSignaturesSpace_WhenTheSpaceIsHigher()
     {
         var module = JSInterop.SetupModule("./_content/Trailblazor/signature-pad.js");
-        module.Setup<byte[]>("toPng", _ => true).SetResult([1]);
+        module.Setup<IJSStreamReference>("toPng", _ => true).SetResult(new BlobReference([1]));
         var cut = Render<TbSignaturePad>(parameters => parameters.Add(pad => pad.Label, "Signature")
             .Add(pad => pad.Value, new Signature([new([new(1, 2)])]) { SpaceHeight = 400 }));
 

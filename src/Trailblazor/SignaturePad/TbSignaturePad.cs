@@ -11,6 +11,9 @@ namespace Trailblazor;
 /// which <see cref="Signature.ToSvg"/> turns into an image, or null before anything is drawn or typed.</summary>
 public partial class TbSignaturePad
 {
+    // On Blazor Server the browser could send anything, so the server caps the PNG well above what a real signature makes.
+    private const long MaxPngSize = 10_000_000;
+
     private readonly PadSurface _surface = new();
     private readonly PadSurface _fullScreenSurface = new();
     private ElementReference _typedInput;
@@ -80,7 +83,8 @@ public partial class TbSignaturePad
     /// <summary>The signature as a PNG image the size of its space, 600 wide and its
     /// <see cref="Signature.SpaceHeight"/> high, drawn by the browser from <see cref="Signature.ToSvg"/> with the pad's
     /// <see cref="StrokeColor"/>, <see cref="StrokeWidth"/> and <see cref="Background"/>. Throws when nothing is drawn
-    /// or typed.</summary>
+    /// or typed, or when the PNG is larger than the 10 MB the pad reads, as for a dense signature in a very high
+    /// space.</summary>
     public async Task<byte[]> ToPngAsync()
     {
         if (Value is not { IsEmpty: false } signature)
@@ -90,7 +94,16 @@ public partial class TbSignaturePad
 
         var module = await Modules.ImportAsync("./_content/Trailblazor/signature-pad.js");
         var svg = signature.ToSvg(StrokeColor ?? Signature.DefaultColor, StrokeWidth, Background);
-        return await module.InvokeAsync<byte[]>("toPng", svg, Signature.Width, signature.SpaceHeight);
+        try
+        {
+            return await module.InvokeBlobAsync("toPng", MaxPngSize, CancellationToken.None, svg, Signature.Width,
+                signature.SpaceHeight);
+        }
+        catch (ArgumentOutOfRangeException exception)
+        {
+            throw new InvalidOperationException(
+                $"The signature's PNG is larger than the {MaxPngSize:N0} bytes the signature pad reads.", exception);
+        }
     }
 
     /// <inheritdoc />

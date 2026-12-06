@@ -1,0 +1,51 @@
+@page "/blob-stream"
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
+
+@* Buttons that read a 5 MB Blob from the browser, one with a limit above its size and one with a limit below it, and
+   a signature pad holding a dense signature whose PNG is larger than one Blazor Server message. *@
+<TbButton OnClick="() => ReadAsync(6_000_000)">Read</TbButton>
+<TbButton OnClick="() => ReadAsync(1_000_000)">Read over the limit</TbButton>
+<output aria-label="Read">@_read</output>
+<TbSignaturePad @ref="_pad" Label="Dense signature" Value="Dense" ReadOnly />
+<TbButton OnClick="MakeImageAsync">Make image</TbButton>
+<output aria-label="Image">@_image</output>
+
+@code {
+    private const int Size = 5_000_000;
+    private static readonly Signature Dense = MakeDense();
+    private TbSignaturePad? _pad;
+    private string _read = "";
+    private string _image = "";
+
+    private async Task ReadAsync(long maxAllowedSize)
+    {
+        await using var module = await JS.InvokeAsync<IJSObjectReference>("import", "./blob-stream.js");
+        try
+        {
+            var bytes = await module.InvokeBlobAsync("makeBlob", maxAllowedSize, CancellationToken.None, Size);
+            var inOrder = bytes.Select((value, at) => value == at % 251).All(same => same);
+            _read = $"{bytes.Length} bytes{(inOrder ? ", in order" : "")}";
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            _read = "refused";
+        }
+    }
+
+    private async Task MakeImageAsync()
+    {
+        var png = await _pad!.ToPngAsync();
+        _image = $"{Convert.ToHexString(png[..4])}, {(png.Length > 32 * 1024 ? "over" : "under")} 32 KB";
+    }
+
+    // Short strokes scattered over the whole space, which PNG can't pack small.
+    private static Signature MakeDense()
+    {
+        var random = new Random(1);
+        var strokes = Enumerable.Range(0, 3000).Select(_ => (X: random.Next(590), Y: random.Next(590)))
+            .Select(at => new SignatureStroke([new(at.X, at.Y), new(at.X + random.Next(10), at.Y + random.Next(10))]))
+            .ToList();
+        return new Signature(strokes) { SpaceHeight = 600 };
+    }
+}

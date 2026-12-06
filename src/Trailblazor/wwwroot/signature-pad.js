@@ -85,7 +85,7 @@ export function createSignaturePad(surface) {
     };
 }
 
-// The browser draws the signature's SVG onto a canvas, which encodes it as a PNG.
+// The browser draws the signature's SVG onto a canvas, which encodes it as a PNG that .NET reads as a stream.
 export async function toPng(svg, imageWidth, imageHeight) {
     const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
     try {
@@ -96,8 +96,7 @@ export async function toPng(svg, imageWidth, imageHeight) {
         canvas.width = imageWidth;
         canvas.height = imageHeight;
         canvas.getContext('2d').drawImage(image, 0, 0, imageWidth, imageHeight);
-        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-        return new Uint8Array(await blob.arrayBuffer());
+        return await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
     } finally {
         URL.revokeObjectURL(url);
     }

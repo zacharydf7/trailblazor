@@ -159,4 +159,14 @@ public class SignaturePadTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await Expect(Output(page, "Image")).ToHaveTextAsync("89504E47");
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ToPngAsync_ShouldReachTheServer_WhenThePngIsLargerThanAMessage(string browser)
+    {
+        var page = await OpenAsync(browser, "/blob-stream?mode=server");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Make image" }).ClickAsync();
+
+        await Expect(Output(page, "Image")).ToHaveTextAsync("89504E47, over 32 KB");
+    }
 }
