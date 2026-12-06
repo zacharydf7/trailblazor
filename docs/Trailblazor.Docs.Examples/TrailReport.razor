@@ -1,0 +1,11 @@
+@* The error boundary examples' failing part: it reads its report as it renders, so a read that throws fails it. *@
+<TbText>@_report</TbText>
+
+@code {
+    private string _report = "";
+
+    [Parameter, EditorRequired]
+    public Func<string> Read { get; set; } = default!;
+
+    protected override void OnParametersSet() => _report = Read();
+}

@@ -1,0 +1,10 @@
+@* Blazor's own ErrorBoundary with no ErrorContent, which Trailblazor's stylesheet shows in the danger colors. *@
+<TbSurface Outlined class="tb-p-3">
+    <ErrorBoundary>
+        <TrailReport Read="ReadReport" />
+    </ErrorBoundary>
+</TbSurface>
+
+@code {
+    private static string ReadReport() => throw new HttpRequestException("The trail service didn't answer.");
+}

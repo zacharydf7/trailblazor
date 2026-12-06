@@ -21,8 +21,8 @@ public class ComponentContractTests : BunitContext
     // TbDescriptionItem only inside a TbDescriptionList, TbLineSeries, TbAreaSeries, TbScatterSeries,
     // TbBarSeries, TbXAxis, TbYAxis, TbReferenceLine and TbReferenceBand only inside a TbChart, and TbGaugeRange
     // only inside a TbGauge or a TbLinearGauge.
-    // TbHotkeyEntry renders nothing at all, TbLeaveGuard only Blazor's NavigationLock, and TbMediaQuery only the
-    // app's content.
+    // TbHotkeyEntry renders nothing at all, TbLeaveGuard only Blazor's NavigationLock, TbMediaQuery only the app's
+    // content, and TbErrorBoundary only the app's content until it catches an error (see TbErrorBoundaryTests).
     internal static readonly Type[] NotRenderedAlone =
     [
         typeof(TbRoot), typeof(TbStyles), typeof(TbThemeHead), typeof(TbPaletteStyle), typeof(TbInteractiveMark),
@@ -38,7 +38,7 @@ public class ComponentContractTests : BunitContext
         typeof(TbBarSeries<>), typeof(TbXAxis), typeof(TbYAxis), typeof(TbAreaSeries<>),
         typeof(TbScatterSeries<>), typeof(TbGaugeRange), typeof(TbReferenceLine), typeof(TbReferenceBand),
         typeof(TbHotkeyEntry),
-        typeof(TbLeaveGuard), typeof(TbMediaQuery),
+        typeof(TbLeaveGuard), typeof(TbMediaQuery), typeof(TbErrorBoundary),
     ];
 
     // Generic components, such as fields, are checked with string as their type argument unless listed here.

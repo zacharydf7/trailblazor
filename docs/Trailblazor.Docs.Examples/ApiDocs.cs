@@ -37,6 +37,20 @@ public static partial class ApiDocs
     // Methods every component has, which a component's Methods table leaves out.
     private static readonly HashSet<string> SharedComponentMethods = ["SetParametersAsync", "Dispose", "DisposeAsync"];
 
+    // Blazor's own members that a component inherits, as TbErrorBoundary does, whose XML documentation isn't embedded.
+    private static readonly Dictionary<string, string> BlazorMembers = new()
+    {
+        ["P:Microsoft.AspNetCore.Components.ErrorBoundaryBase.ChildContent"] =
+            "The content, shown until a component inside it throws.",
+        ["P:Microsoft.AspNetCore.Components.ErrorBoundaryBase.ErrorContent"] = "Shown in place of the content once "
+            + "it catches an error, given the exception. Without it, the boundary shows its own message.",
+        ["P:Microsoft.AspNetCore.Components.ErrorBoundaryBase.MaximumErrorCount"] = "The most errors it catches. "
+            + "Past that, the next error is treated as fatal, as an uncaught error is: Blazor's error UI shows, and on "
+            + "Blazor Server the circuit ends. Recover() starts the count over.",
+        ["M:Microsoft.AspNetCore.Components.ErrorBoundaryBase.Recover"] =
+            "Shows the content again after an error, as the Retry button does; OnRecovered runs once it has.",
+    };
+
     private static readonly Dictionary<Type, string> Aliases = new()
     {
         [typeof(bool)] = "bool",
@@ -95,7 +109,8 @@ public static partial class ApiDocs
                 .Where(property => !property.IsDefined(typeof(ParameterAttribute))
                     && property.DeclaringType != typeof(TbComponentBase)), nullability, id), false),
             new("Methods", Methods(type.GetMethods(BindingFlags.Public | BindingFlags.Instance)
-                .Where(method => method.DeclaringType!.IsAssignableTo(typeof(TbComponentBase))
+                .Where(method => (method.DeclaringType!.IsAssignableTo(typeof(TbComponentBase))
+                        || BlazorMembers.ContainsKey($"M:{method.DeclaringType.FullName}.{method.Name}"))
                     && !SharedComponentMethods.Contains(method.Name)), id), false),
             new("For derived classes", type.IsAbstract ? Protected(type, nullability, id) : [], false)));
     }
@@ -337,7 +352,8 @@ public static partial class ApiDocs
     private static Type Definition(Type type) => type.IsGenericType ? type.GetGenericTypeDefinition() : type;
 
     private static string Summary(string member, bool links = true) =>
-        Summaries.Value.TryGetValue(member, out var summary) ? Text(summary, links) : "";
+        Summaries.Value.TryGetValue(member, out var summary) ? Text(summary, links)
+            : BlazorMembers.GetValueOrDefault(member, "");
 
     // Turns a summary into text: a cref shows its own text, or else its last two names, such as Variant.Outlined, and
     // links to its table when it has one.

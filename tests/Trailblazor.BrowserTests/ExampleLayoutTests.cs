@@ -25,6 +25,9 @@ public class ExampleLayoutTests(BrowserFixture fixture) : BrowserTest(fixture)
     // Examples that show a picture's fallback load a missing-* file on purpose, so its failed load isn't an error.
     private const string MissingPicture = "/missing-";
 
+    // The error boundary's examples catch an error on purpose, which Blazor's error boundary logger writes as an error.
+    private const string CaughtOnPurpose = "Microsoft.AspNetCore.Components.Web.ErrorBoundary";
+
     // TRAILBLAZOR_GALLERY names a folder that gets a screenshot of each page, by browser and view, for a person to
     // look through. No test compares them.
     private static readonly string? Gallery = Environment.GetEnvironmentVariable("TRAILBLAZOR_GALLERY");
@@ -76,7 +79,9 @@ public class ExampleLayoutTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         lock (_errors)
         {
-            Assert.True(_errors.Count == 0, string.Join(Environment.NewLine, _errors));
+            var errors = _errors.Where(error => example != "error-boundary"
+                || !error.Contains(CaughtOnPurpose, StringComparison.Ordinal)).ToList();
+            Assert.True(errors.Count == 0, string.Join(Environment.NewLine, errors));
         }
 
         Assert.Equal(ExampleCatalog.Find(example)!.Sections.Count, found.Frames);

@@ -1,0 +1,28 @@
+@* The trail service is down for the first read, so only the report's card fails; Retry reads it again. *@
+<TbGrid Gap="3">
+    <TbGridItem SpanSm="6" SpanLg="4">
+        <TbCard Title="Weather" Outlined>Sunny, 18 °C, light wind from the west.</TbCard>
+    </TbGridItem>
+    <TbGridItem SpanSm="6" SpanLg="4">
+        <TbCard Title="Trail report" Outlined>
+            @* Retry goes with the message, so focus moves to the report that takes its place. *@
+            <TbErrorBoundary OnRecovered="() => _report.FocusAsync().AsTask()">
+                <div @ref="_report" tabindex="-1">
+                    <TrailReport Read="ReadReport" />
+                </div>
+            </TbErrorBoundary>
+        </TbCard>
+    </TbGridItem>
+    <TbGridItem SpanSm="6" SpanLg="4">
+        <TbCard Title="Permits" Outlined>12 day permits left for Saturday.</TbCard>
+    </TbGridItem>
+</TbGrid>
+
+@code {
+    private int _reads;
+    private ElementReference _report;
+
+    private string ReadReport() => ++_reads == 1
+        ? throw new HttpRequestException("The trail service didn't answer.")
+        : "Pine Hollow loop is dry; Cedar Flats is muddy after the bridge.";
+}

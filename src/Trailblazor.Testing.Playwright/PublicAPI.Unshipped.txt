@@ -49,3 +49,9 @@ Trailblazor.Testing.Playwright.TbSchedulerLocator.DragAsync(string! text, System
 Trailblazor.Testing.Playwright.TbSchedulerLocator.MoveAsync(string! text, System.DateOnly date) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbSchedulerLocator.MoveAsync(string! text, System.DateTime start) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbSchedulerLocator.ResizeAsync(string! text, System.DateTime end) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbErrorBoundaryLocator
+Trailblazor.Testing.Playwright.TbErrorBoundaryLocator.Element.get -> Microsoft.Playwright.ILocator!
+Trailblazor.Testing.Playwright.TbErrorBoundaryLocator.MessageAsync() -> System.Threading.Tasks.Task<string!>!
+Trailblazor.Testing.Playwright.TbErrorBoundaryLocator.RetryAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbErrorBoundaryLocator.TbErrorBoundaryLocator(Microsoft.Playwright.ILocator! scope) -> void
+Trailblazor.Testing.Playwright.TrailblazorPage.ErrorBoundary() -> Trailblazor.Testing.Playwright.TbErrorBoundaryLocator!

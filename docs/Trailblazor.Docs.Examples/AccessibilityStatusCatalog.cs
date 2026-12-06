@@ -148,6 +148,7 @@ public static class AccessibilityStatusCatalog
         new("table-of-contents", Tested, Tested, Tested),
         new("link", Tested, Tested, None),
         new("async-content", None, None, Tested),
+        new("error-boundary", None, Tested, None),
         new("countdown", None, None, None),
         new("empty-state", None, None, None),
         new("skeleton", None, Tested, Tested),

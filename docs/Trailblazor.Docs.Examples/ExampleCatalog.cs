@@ -22431,6 +22431,129 @@ public static class ExampleCatalog
                     + "`Trailblazor` source (see [tracing](guides/telemetry#tracing)).",
             ],
         },
+        new("error-boundary", "Error boundary", ExampleCategory.Feedback,
+            "Blazor's error boundary in the theme's colors: when a component inside it throws, it shows a message with "
+                + "Retry in that component's place, and the rest of the page keeps working.")
+        {
+            WhenToUse =
+            [
+                "Use it in place of Blazor's `ErrorBoundary` around a part of the page that can fail on its own, such "
+                    + "as a widget fed by a service. Around the page's body in your layout, use it only when the whole "
+                    + "app is interactive; otherwise put it inside the interactive page or component.",
+            ],
+            WhenNotToUse =
+            [
+                "For a section that loads data, [async content](components/async-content) catches a failed load "
+                    + "itself and offers Retry, without losing what loaded before.",
+                "For a message you show on purpose, such as a warning about a form, use an [alert](components/alert).",
+            ],
+            Related = ["async-content", "alert", "empty-state"],
+            Pattern = new("alert", "https://www.w3.org/WAI/ARIA/apg/patterns/alert/"),
+            Sections =
+            [
+                new("basic", "Catching an error", "Wrap the part that can fail in a `TbErrorBoundary`. When a "
+                    + "component inside it throws, as it renders, in a lifecycle method or in an event handler, the "
+                    + "boundary logs the exception as Blazor's `ErrorBoundary` does and shows \"Something went "
+                    + "wrong.\" with a Retry button in that part's place. Retry calls `Recover()`, which renders the "
+                    + "content again. `OnRecovered` runs once the content has rendered again, so the app can move "
+                    + "focus into it. Here the trail report's card fails the first time it reads its report, as a "
+                    + "part whose service is down would, while the other cards show; Retry shows the report and focus "
+                    + "moves to it.",
+                    typeof(ErrorBoundaryExample), typeof(TrailReport)),
+                new("labels", "Your own words, without Retry", "`Labels` words the message and the Retry button for "
+                    + "one boundary; the app's `TbStrings` keys word every boundary in each language. Where trying "
+                    + "again can't help, `ShowRetry=\"false\"` leaves the button out, so say what to do in the "
+                    + "message.", typeof(ErrorBoundaryLabelsExample)),
+                new("error-content", "Your own error content", "`ErrorContent` takes the place of the message and "
+                    + "is given the `Exception`. Word what you show yourself rather than showing the exception's "
+                    + "message, which is written for developers. A button of your own calls `Recover()` through a "
+                    + "`@ref` to the boundary, as Try again does here, and `OnRecovered` runs after it as it does "
+                    + "after Retry.", typeof(ErrorBoundaryErrorContentExample)),
+                new("plain", "A plain ErrorBoundary", "Blazor's own `ErrorBoundary` with no `ErrorContent` renders "
+                    + "an empty `div` with the class `blazor-error-boundary`, which the template's `app.css` "
+                    + "styles. Trailblazor's stylesheet styles it too, in the theme's danger colors with the text "
+                    + "\"An error has occurred.\", so an app that dropped `app.css` still shows a caught error. The "
+                    + "rule is in a cascade layer, so a rule of your own outside a cascade layer wins for each "
+                    + "property it sets. CSS can't follow each user's language, so set `--tb-error-boundary-text` to "
+                    + "word it, such as `html:lang(de) { "
+                    + "--tb-error-boundary-text: \"Ein Fehler ist aufgetreten.\"; }`, or use a `TbErrorBoundary`, "
+                    + "whose words come from the app's strings.", typeof(ErrorBoundaryPlainExample)),
+            ],
+            Api = [typeof(TbErrorBoundary), typeof(ErrorBoundaryLabels)],
+            Labeling =
+            [
+                "The message has no name of its own; screen readers read its text. Retry is named by its words.",
+            ],
+            Announcements =
+            [
+                "The message is a danger [alert](components/alert) with `role=\"alert\"`, so screen readers read it "
+                    + "out as it replaces the content. `ErrorContent` is announced only if it has a live role of its "
+                    + "own, such as a danger or warning alert.",
+                "A plain `ErrorBoundary`'s box has no live role and its text is CSS, so screen readers may not "
+                    + "announce it at all; that's another reason to use a `TbErrorBoundary`.",
+            ],
+            Accessibility =
+            [
+                "It handles no keys of its own; Retry is an ordinary button.",
+                "The message keeps the alert's look in forced-colors mode, with a border on every side, and so does "
+                    + "a plain `ErrorBoundary`'s box.",
+            ],
+            AppDuties =
+            [
+                "After Retry, or a button of your own that calls `Recover()`, the button is gone with the message, "
+                    + "so focus is lost and falls to the page's body. Move it into the content in `OnRecovered`, as "
+                    + "the Catching an error example does.",
+            ],
+            Modes = new(ModeSupport.Partial, ModeSupport.Partial),
+            BeforeInteractive =
+            [
+                "On a static page, and while a page prerenders, it catches an error from a component inside it and "
+                    + "shows the message without Retry, which shows once the page is interactive.",
+            ],
+            Notes =
+            [
+                new("Content that fails as it renders again raises no `OnRecovered`; content that fails later, such "
+                    + "as after an await, can still show the message again after `OnRecovered`."),
+                new("It catches errors from its own `ChildContent` and the components inside it; an error in a "
+                    + "component around it reaches the boundary around that component instead."),
+                new("It doesn't catch an error across a render-mode boundary, so one in a static layout catches "
+                    + "errors only while the page renders statically or prerenders, not once an interactive part "
+                    + "inside it runs. Put the boundary inside the interactive page or component.") { Pitfall = true },
+                new("`MaximumErrorCount`, 100 unless set, caps how many errors it catches, as Blazor's "
+                    + "`ErrorBoundary` does. Past it, the next error is treated as fatal, as an uncaught error is: "
+                    + "Blazor's error UI shows, and on Blazor Server the circuit ends. Retry, or `Recover()`, starts "
+                    + "the count over."),
+                new("Its strings are `ErrorBoundary.Message` and `ErrorBoundary.Retry`, which `Labels` replaces for "
+                    + "one boundary."),
+            ],
+            Target = new("alert") { Text = "Something went wrong." },
+            Blocks = ["tb-alert", "blazor-error-boundary"],
+            DataParts =
+            [
+                new("retry", "The Retry button; the rest of the message has the parts of a danger alert."),
+            ],
+            Scenario = new("basic", "it waits for the report to fail, presses Retry, and checks that the report "
+                + "shows."),
+            TestingTips =
+            [
+                "`ErrorBoundary()` finds the boundary that shows its message: `Message` (`MessageAsync()` in "
+                    + "Playwright) reads it, and `RetryAsync()` presses Retry and returns once the boundary has "
+                    + "handled it.",
+                "By hand, find the message with `Locator(\".tb-error-boundary\")`, or by its role with "
+                    + "`GetByRole(AriaRole.Alert)`, and Retry with `GetByRole(AriaRole.Button, new() { Name = "
+                    + "\"Retry\" })`.",
+                "A plain `ErrorBoundary`'s box is `.blazor-error-boundary`; its text is CSS, which Playwright's "
+                    + "text matchers don't see.",
+            ],
+            Telemetry =
+            [
+                "With a `TelemetryName`, such as `\"trail-report\"`, it counts `trailblazor.control.shown` as it "
+                    + "first renders interactively, `trailblazor.control.failed` with the action `render` and the "
+                    + "exception's type for each error it catches, and `trailblazor.control.used` with the action "
+                    + "`retry` for each Retry. The exception's message is never recorded. Blazor's error boundary "
+                    + "logger logs each exception whether or not it has a `TelemetryName`.",
+            ],
+        },
         new("countdown", "Countdown", ExampleCategory.Feedback,
             "A timed redirect or action, such as going to sign in after a password reset, that the user can see "
                 + "coming, stop, speed up or extend.")

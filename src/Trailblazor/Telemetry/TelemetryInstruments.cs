@@ -35,8 +35,8 @@ internal sealed class TelemetryInstruments
         ControlsUsed = meter.CreateCounter<long>("trailblazor.control.used", "{use}",
             "Uses of controls with a TelemetryName, such as clicks and choices.");
         ControlsFailed = meter.CreateCounter<long>("trailblazor.control.failed", "{failure}",
-            "Loads, searches, exports, uploads, generated responses, extractions, copies and click handlers that "
-            + "failed in controls with a TelemetryName.");
+            "Loads, searches, exports, uploads, generated responses, extractions, copies, click handlers and error "
+            + "boundaries' content that failed in controls with a TelemetryName.");
         LoadDuration = meter.CreateHistogram<double>("trailblazor.load.duration", "s",
             "How long loads, searches and other calls to the app's code took in controls with a TelemetryName, by "
             + "whether they succeeded or failed.", tags: null,

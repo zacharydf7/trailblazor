@@ -1,0 +1,12 @@
+@page "/static-error-boundary"
+@attribute [ExcludeFromInteractiveRouting]
+@using Trailblazor.Docs.Examples
+
+@* A TbErrorBoundary rendered as static SSR, where the report it holds fails. *@
+<TbErrorBoundary>
+    <TrailReport Read="Fail" />
+</TbErrorBoundary>
+
+@code {
+    private static string Fail() => throw new InvalidOperationException("The report failed.");
+}

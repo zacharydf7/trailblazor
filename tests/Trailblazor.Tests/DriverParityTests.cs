@@ -54,6 +54,7 @@ public class DriverParityTests
         ["TbBadge"] = "Badge", ["TbEmptyState"] = "EmptyState",
         ["TbCopyButton"] = "CopyButton", ["TbSpeechToText"] = "SpeechToText", ["TbText"] = "Text",
         ["TbSmartPaste"] = "SmartPaste", ["TbValidationSummary"] = "ValidationSummary", ["TbAsyncContent"] = "AsyncContent",
+        ["TbErrorBoundary"] = "ErrorBoundary",
         ["TbDescriptionList"] = "DescriptionList",
         ["TbInPlaceEditor"] = "InPlaceEditor", ["TbDockManager"] = "Dock",
         ["TbNavMenu"] = "NavMenu", ["TbCodeField"] = "TextField", ["TbButton"] = "Button",

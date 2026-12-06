@@ -45,6 +45,9 @@ public partial class CallbackCountTests
         ["TbDialogHeader"] = "its dialog's data-window-commits counts WindowStateChanged, which MinimizeAsync and "
             + "MaximizeAsync wait on; a custom header has no window buttons of its own, and any the app adds are the "
             + "app's to count",
+        ["TbErrorBoundary"] = "OnRecovered runs once the content has rendered again, where the boundary has no "
+            + "element of its own to count on; Retry is a TbButton, whose data-clicks counts until the message leaves "
+            + "the page",
         ["TbHotkeysHelp"] = "it opens as a dialog, which ends a wait as any dialog does, and closes as one, which its "
             + "host counts",
         ["TbImage"] = "OnLoad and OnError come from the browser loading the image",

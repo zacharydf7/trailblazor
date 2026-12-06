@@ -1,0 +1,26 @@
+@page "/error-boundary"
+@using Trailblazor.Docs.Examples
+
+@* Plain ErrorBoundaries with no ErrorContent and none of the template's app.css, one worded by the app, and a
+   TbErrorBoundary whose report fails on its first read. *@
+<div data-testid="plain">
+    <ErrorBoundary>
+        <TrailReport Read="Fail" />
+    </ErrorBoundary>
+</div>
+<div data-testid="worded" style="--tb-error-boundary-text: 'Ein Fehler ist aufgetreten.'">
+    <ErrorBoundary>
+        <TrailReport Read="Fail" />
+    </ErrorBoundary>
+</div>
+<TbErrorBoundary>
+    <TrailReport Read="ReadOnce" />
+</TbErrorBoundary>
+
+@code {
+    private int _reads;
+
+    private static string Fail() => throw new InvalidOperationException("The report failed.");
+
+    private string ReadOnce() => ++_reads == 1 ? Fail() : "Pine Hollow loop is dry.";
+}

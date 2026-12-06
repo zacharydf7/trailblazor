@@ -48,8 +48,8 @@ public static class TelemetryCatalog
             + "keyboard made it, as trailblazor.input. A field counts change once for each new value the user "
             + "commits, never for one the app's code sets."),
         new("trailblazor.control.failed", "Counter", "{failure}",
-            "Loads, searches, exports, uploads, generated responses, extractions, copies and click handlers that "
-            + "failed in controls with a TelemetryName.",
+            "Loads, searches, exports, uploads, generated responses, extractions, copies, click handlers and error "
+            + "boundaries' content that failed in controls with a TelemetryName.",
             [.. CommonTags, ActionTag, ErrorTypeTag],
             "A data grid's DataProvider throws for its rows, a tree view's or tree select's LoadChildren throws, or "
             + "a virtual list's ItemsProvider or PageProvider throws, with the action load. A data grid's export "
@@ -62,12 +62,14 @@ public static class TelemetryCatalog
             + "speech to text's Recognize, with the action recognize. A copy button's copy is refused by the "
             + "browser, with the action copy. A button's, icon button's, floating action button's or menu item's "
             + "OnClick throws, with the action click; the exception still reaches the app, and Blazor logs it. An "
-            + "in-place editor's OnSave returns false or throws, with the action save. A failure that threw has "
+            + "in-place editor's OnSave returns false or throws, with the action save. An error boundary catches an "
+            + "error, with the action render. A failure that threw has "
             + "error.type, the exception's full type name, never its message, and a PDF viewer's has its error code, "
             + "such as network; a refused copy and an in-place "
             + "editor's OnSave that returns false have none. A load, a search or a click handler that was canceled "
             + "or replaced isn't counted. Each failure but a refused copy, an OnSave that returned false, a thrown "
-            + "click handler or a virtual list's load is also logged as a warning, whether or not the control has a "
+            + "click handler, a virtual list's load or an error boundary's catch (Blazor's error boundary logger logs "
+            + "that one) is also logged as a warning, whether or not the control has a "
             + "TelemetryName. A field's failed validation, and a change that a CanMove, CanChange, CanClose or "
             + "CanDismiss refuses, aren't failures."),
         new("trailblazor.load.duration", "Histogram", "s",
@@ -224,6 +226,8 @@ public static class TelemetryCatalog
             + "in-place editor's draft a field rejects."),
         new("reject", "Reject an inline AI prompt's suggestion, which leaves the text as it was."),
         new("remove", "Remove a chip, a tag, a chosen option or a query builder's condition or group."),
+        new("render", "Render what an error boundary holds: counted in trailblazor.control.failed when something "
+            + "inside it throws, as it renders, in a lifecycle method or in an event handler."),
         new("rename", "Rename a tree item."),
         new("reorder", "Reorder a data grid's columns."),
         new("resize", "Resize a data grid's column, a splitter's pane, a dock manager's panels or a PDF viewer's "
@@ -231,7 +235,7 @@ public static class TelemetryCatalog
         new("resize_auto_hidden", "Resize a dock manager's auto-hidden panel."),
         new("resize_window", "Resize a dock manager's floating window."),
         new("restore", "Restore a dialog, or a dock manager's panel groups after one filled the dock."),
-        new("retry", "Ask again: an async content's Retry, or an AI prompt's or a chat's."),
+        new("retry", "Ask again: an async content's or an error boundary's Retry, or an AI prompt's or a chat's."),
         new("return", "Return a dock manager's popped-out panel to the dock."),
         new("reveal", "Show a text field's password, or slide out a dock manager's auto-hidden panel."),
         new("rotate", "Turn a lightbox's image a quarter turn."),

@@ -1,0 +1,34 @@
+@* The first read fails; Try again calls Recover, which reads the report again, and focus moves to the report. *@
+<TbSurface Outlined class="tb-p-3">
+    <TbErrorBoundary @ref="_boundary" OnRecovered="() => _report.FocusAsync().AsTask()">
+        <ChildContent>
+            <div @ref="_report" tabindex="-1">
+                <TrailReport Read="ReadReport" />
+            </div>
+        </ChildContent>
+        <ErrorContent Context="failure">
+            <TbAlert Tone="Tone.Warning" Title="Trail report unavailable">
+                <ChildContent>
+                    @(failure is HttpRequestException
+                        ? "The ranger station isn't answering. Try again in a minute."
+                        : "The report couldn't be shown.")
+                </ChildContent>
+                <Actions>
+                    <TbButton Variant="Variant.Outlined" Size="Size.Small" OnClick="() => _boundary!.Recover()">
+                        Try again
+                    </TbButton>
+                </Actions>
+            </TbAlert>
+        </ErrorContent>
+    </TbErrorBoundary>
+</TbSurface>
+
+@code {
+    private TbErrorBoundary? _boundary;
+    private ElementReference _report;
+    private int _reads;
+
+    private string ReadReport() => ++_reads == 1
+        ? throw new HttpRequestException("The ranger station didn't answer.")
+        : "Pine Hollow loop is dry; Cedar Flats is muddy after the bridge.";
+}

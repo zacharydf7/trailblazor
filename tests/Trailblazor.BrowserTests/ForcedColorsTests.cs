@@ -154,12 +154,15 @@ public class ForcedColorsTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Empty(borderless);
     }
 
-    // Forced colors drop tints, so what sets a part apart has to be a border: every side of an alert, a validation
-    // summary, a chat message, a prompt box, a viewport's surface, an outlined accordion and a separated accordion's
-    // item, and the bottom of a banner, an accordion item, a table cell and a rich text editor's toolbar. An outlined
-    // accordion's last item leaves its bottom to the box. Grid lines between columns stay too.
+    // Forced colors drop tints, so what sets a part apart has to be a border: every side of an alert, an error
+    // boundary's message, a plain ErrorBoundary's box, a validation summary, a chat message, a prompt box, a viewport's
+    // surface, an outlined accordion and a separated accordion's item, and the bottom of a banner, an accordion item, a
+    // table cell and a rich text editor's toolbar. An outlined accordion's last item leaves its bottom to the box. Grid
+    // lines between columns stay too.
     [Theory]
     [InlineData("alert", ".tb-alert", "top right bottom left")]
+    [InlineData("error-boundary", ".tb-error-boundary", "top right bottom left")]
+    [InlineData("error-boundary", ".blazor-error-boundary", "top right bottom left")]
     [InlineData("banner", ".tb-banner", "bottom")]
     [InlineData("validation-summary", ".tb-validation-summary", "top right bottom left")]
     [InlineData("chat", ".tb-chat__bubble", "top right bottom left")]

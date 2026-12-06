@@ -2237,6 +2237,13 @@ public static class TbStrings
     /// <summary>"Retry": the button that loads an async content region again after a failure.</summary>
     public const string AsyncContentRetry = "AsyncContent.Retry";
 
+    /// <summary>"Something went wrong.": shown in place of an error boundary's content once it catches an error.
+    /// </summary>
+    public const string ErrorBoundaryMessage = "ErrorBoundary.Message";
+
+    /// <summary>"Retry": the button that shows an error boundary's content again after an error.</summary>
+    public const string ErrorBoundaryRetry = "ErrorBoundary.Retry";
+
     /// <summary>"Back to top": the name of the button that takes a scrolled page back to its top.</summary>
     public const string BackToTopLabel = "BackToTop.Label";
 
@@ -3608,6 +3615,8 @@ public static class TbStrings
         [AsyncContentLoading] = "Loading {0}",
         [AsyncContentLoadFailed] = "Unable to load {0}.",
         [AsyncContentRetry] = "Retry",
+        [ErrorBoundaryMessage] = "Something went wrong.",
+        [ErrorBoundaryRetry] = "Retry",
         [BackToTopLabel] = "Back to top",
         [InPlaceEditorEdit] = "Edit",
         [InPlaceEditorSave] = "Save",

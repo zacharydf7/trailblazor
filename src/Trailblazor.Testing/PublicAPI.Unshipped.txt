@@ -54,3 +54,8 @@ Trailblazor.Testing.TbSchedulerDriver.DragAsync(string! text, System.DateTime st
 Trailblazor.Testing.TbSchedulerDriver.MoveAsync(string! text, System.DateOnly date) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbSchedulerDriver.MoveAsync(string! text, System.DateTime start) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbSchedulerDriver.ResizeAsync(string! text, System.DateTime end) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbErrorBoundaryDriver
+Trailblazor.Testing.TbErrorBoundaryDriver.Element.get -> AngleSharp.Dom.IElement!
+Trailblazor.Testing.TbErrorBoundaryDriver.Message.get -> string!
+Trailblazor.Testing.TbErrorBoundaryDriver.RetryAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TrailblazorMarkup.ErrorBoundary() -> Trailblazor.Testing.TbErrorBoundaryDriver!

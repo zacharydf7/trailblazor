@@ -39,6 +39,8 @@ public partial class ExampleParameterTests
     // Parameters no example sets, keyed by the type that declares them, each with the reason.
     private static readonly Dictionary<string, string> Allowlist = new()
     {
+        ["ErrorBoundaryBase.MaximumErrorCount"] = "Blazor's own cap on the errors a boundary catches, which a demo "
+            + "can't show without a part that keeps failing; the error boundary page's notes cover it.",
         ["TbAccordion.HeadingLevel"] = Plain,
         ["TbAiPrompt.Disabled"] = Plain,
         ["TbAppBar.MenuButton"] = Plain,

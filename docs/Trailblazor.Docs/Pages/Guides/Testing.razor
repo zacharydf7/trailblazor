@@ -666,6 +666,13 @@
                         </td>
                     </tr>
                     <tr>
+                        <th scope="row"><code>ErrorBoundary().Message</code></th>
+                        <td>
+                            The message an error boundary shows once it has caught an error, and
+                            <code>RetryAsync()</code> presses Retry. <code>Within</code> tells several apart.
+                        </td>
+                    </tr>
+                    <tr>
                         <th scope="row"><code>ValidationSummary().Messages</code></th>
                         <td>
                             The messages the form's summary lists, none while it doesn't show.
@@ -2913,6 +2920,9 @@
             + "waits until no load is running and the first one has finished. `StateAsync()` reads what it shows, "
             + "`IsBusyAsync()` whether it's loading, and `RetryAsync()` presses Retry after a failure and waits for "
             + "the load."),
+        new("Error boundary", "None; scope the page to tell several apart", "`ErrorBoundary().MessageAsync()` reads "
+            + "the message it shows once it has caught an error, and `RetryAsync()` presses Retry and waits until the "
+            + "boundary has handled it."),
         new("Validation summary", "None; scope the page to tell several apart",
             "`ValidationSummary().MessagesAsync()` reads the messages it lists, and `FollowAsync(message)` presses a "
             + "message's link and waits until focus has reached the field."),

@@ -574,3 +574,37 @@ Trailblazor.TbColumnBase<TItem>.Width.get -> string?
 Trailblazor.TbColumnBase<TItem>.Width.set -> void
 Trailblazor.TbTemplateColumn<TItem>
 Trailblazor.TbTemplateColumn<TItem>.TbTemplateColumn() -> void
+Trailblazor.ErrorBoundaryLabels
+Trailblazor.ErrorBoundaryLabels.<Clone>$() -> Trailblazor.ErrorBoundaryLabels!
+Trailblazor.ErrorBoundaryLabels.ErrorBoundaryLabels() -> void
+Trailblazor.ErrorBoundaryLabels.Equals(Trailblazor.ErrorBoundaryLabels? other) -> bool
+Trailblazor.ErrorBoundaryLabels.Message.get -> string?
+Trailblazor.ErrorBoundaryLabels.Message.init -> void
+Trailblazor.ErrorBoundaryLabels.Retry.get -> string?
+Trailblazor.ErrorBoundaryLabels.Retry.init -> void
+override Trailblazor.ErrorBoundaryLabels.Equals(object? obj) -> bool
+override Trailblazor.ErrorBoundaryLabels.GetHashCode() -> int
+override Trailblazor.ErrorBoundaryLabels.ToString() -> string!
+static Trailblazor.ErrorBoundaryLabels.operator !=(Trailblazor.ErrorBoundaryLabels? left, Trailblazor.ErrorBoundaryLabels? right) -> bool
+static Trailblazor.ErrorBoundaryLabels.operator ==(Trailblazor.ErrorBoundaryLabels? left, Trailblazor.ErrorBoundaryLabels? right) -> bool
+Trailblazor.TbErrorBoundary
+Trailblazor.TbErrorBoundary.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+Trailblazor.TbErrorBoundary.AdditionalAttributes.set -> void
+Trailblazor.TbErrorBoundary.Class.get -> string?
+Trailblazor.TbErrorBoundary.Class.set -> void
+Trailblazor.TbErrorBoundary.Labels.get -> Trailblazor.ErrorBoundaryLabels!
+Trailblazor.TbErrorBoundary.Labels.set -> void
+Trailblazor.TbErrorBoundary.OnRecovered.get -> Microsoft.AspNetCore.Components.EventCallback
+Trailblazor.TbErrorBoundary.OnRecovered.set -> void
+Trailblazor.TbErrorBoundary.ShowRetry.get -> bool
+Trailblazor.TbErrorBoundary.ShowRetry.set -> void
+Trailblazor.TbErrorBoundary.Style.get -> string?
+Trailblazor.TbErrorBoundary.Style.set -> void
+Trailblazor.TbErrorBoundary.TbErrorBoundary() -> void
+Trailblazor.TbErrorBoundary.TelemetryName.get -> string?
+Trailblazor.TbErrorBoundary.TelemetryName.set -> void
+~override Trailblazor.TbErrorBoundary.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+override Trailblazor.TbErrorBoundary.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
+override Trailblazor.TbErrorBoundary.OnErrorAsync(System.Exception! exception) -> System.Threading.Tasks.Task!
+const Trailblazor.TbStrings.ErrorBoundaryMessage = "ErrorBoundary.Message" -> string!
+const Trailblazor.TbStrings.ErrorBoundaryRetry = "ErrorBoundary.Retry" -> string!

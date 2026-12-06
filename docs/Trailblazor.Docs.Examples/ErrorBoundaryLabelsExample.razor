@@ -1,0 +1,11 @@
+@* The report needs a newer version of the page, so trying again here wouldn't help. *@
+<TbSurface Outlined class="tb-p-3">
+    <TbErrorBoundary ShowRetry="false"
+                     Labels="@(new() { Message = "The trail report can't be shown. Reload the page to see it." })">
+        <TrailReport Read="ReadReport" />
+    </TbErrorBoundary>
+</TbSurface>
+
+@code {
+    private static string ReadReport() => throw new InvalidOperationException("The report's format is newer.");
+}

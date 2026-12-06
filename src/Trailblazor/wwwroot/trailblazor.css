@@ -81,6 +81,27 @@
         cursor: pointer;
     }
 
+    /* A plain ErrorBoundary with no ErrorContent renders an empty div when it catches an error; CSS writes its text. */
+    :where(.blazor-error-boundary) {
+        padding: calc(1.5 * var(--tb-control-padding-block)) var(--tb-space-4);
+        border-inline-start: 4px solid var(--tb-color-danger-text);
+        border-radius: var(--tb-radius-md);
+        background: var(--tb-color-danger-subtle);
+        color: var(--tb-color-text);
+        font-size: var(--tb-font-size-sm);
+    }
+
+    :where(.blazor-error-boundary)::after {
+        content: var(--tb-error-boundary-text, "An error has occurred.");
+    }
+
+    @media (forced-colors: active) {
+        :where(.blazor-error-boundary) {
+            border-block: 1px solid;
+            border-inline-end: 1px solid;
+        }
+    }
+
     /* FocusOnNavigate gives the heading it focuses tabindex="-1"; it isn't a control, so no ring, as in the template. */
     :where(:is(h1, h2, h3, h4, h5, h6)[tabindex="-1"]:focus) {
         outline: none;

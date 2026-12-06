@@ -91,7 +91,7 @@ public static class TbTokens
         "--tb-barcode-background", "--tb-barcode-color", "--tb-blocked-opacity", "--tb-button-height",
         "--tb-button-radius", "--tb-carousel-duration", "--tb-chart-height", "--tb-chat-max-height",
         "--tb-data-grid-editable-outline-color", "--tb-data-grid-row-height", "--tb-data-grid-stripe-color",
-        "--tb-dialog-radius", "--tb-dialog-z-index",
+        "--tb-dialog-radius", "--tb-dialog-z-index", "--tb-error-boundary-text",
         "--tb-fab-offset",
         "--tb-fab-radius", "--tb-fab-z-index", "--tb-field-background", "--tb-field-border-color",
         "--tb-field-border-width", "--tb-field-height", "--tb-field-label-width", "--tb-field-radius",

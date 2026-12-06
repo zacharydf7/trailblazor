@@ -2618,4 +2618,10 @@
   <data name="Scheduler.CantMove" xml:space="preserve">
     <value>予定をその時間に移動できません。</value>
   </data>
+  <data name="ErrorBoundary.Message" xml:space="preserve">
+    <value>問題が発生しました。</value>
+  </data>
+  <data name="ErrorBoundary.Retry" xml:space="preserve">
+    <value>再試行</value>
+  </data>
 </root>

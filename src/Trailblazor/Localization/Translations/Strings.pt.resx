@@ -2822,4 +2822,10 @@
   <data name="Scheduler.CantMove" xml:space="preserve">
     <value>O evento não pode ser movido para esse horário.</value>
   </data>
+  <data name="ErrorBoundary.Message" xml:space="preserve">
+    <value>Algo deu errado.</value>
+  </data>
+  <data name="ErrorBoundary.Retry" xml:space="preserve">
+    <value>Tentar novamente</value>
+  </data>
 </root>

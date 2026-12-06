@@ -22,6 +22,8 @@ public sealed class PageRenderer : IAsyncDisposable
         services.AddSingleton<IJSRuntime, NoScripts>();
         // Pages ask for one, though only after the first render, which a static render never reaches.
         services.AddSingleton(new HttpClient());
+        // The error boundary examples catch an error as they render, and a boundary logs what it catches.
+        services.AddSingleton<IErrorBoundaryLogger, CaughtErrors>();
         services.AddTrailblazor();
         _services = services.BuildServiceProvider();
         _renderer = new HtmlRenderer(_services, _services.GetRequiredService<ILoggerFactory>());
@@ -58,5 +60,14 @@ public sealed class PageRenderer : IAsyncDisposable
 
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken,
             object?[]? args) => ValueTask.FromResult(default(TValue)!);
+    }
+
+    private sealed class CaughtErrors(ILogger<CaughtErrors> logger) : IErrorBoundaryLogger
+    {
+        public ValueTask LogErrorAsync(Exception exception)
+        {
+            logger.LogDebug(exception, "An error boundary caught an error.");
+            return ValueTask.CompletedTask;
+        }
     }
 }
