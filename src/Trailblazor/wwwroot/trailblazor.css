@@ -11962,7 +11962,7 @@
         --_tb-slot-width: var(--tb-scheduler-slot-width, 3rem);
         --_tb-resource-width: var(--tb-scheduler-resource-width, 10rem);
         --_tb-row-height: calc(var(--_tb-scheduler-rows) * 1.75rem + 1.5rem);
-        --_tb-head-height: 3.5rem;
+        --_tb-head-height: 4.25rem;
         position: relative;
         display: block;
         inline-size: calc(var(--_tb-resource-width) + var(--_tb-timeline-slots) * var(--_tb-slot-width));
@@ -11981,6 +11981,7 @@
 
     .tb-scheduler__timeline-head--slots {
         inset-block-start: 1.75rem;
+        block-size: 2.5rem;
     }
 
     .tb-scheduler--timeline .tb-scheduler__corner {
@@ -11990,6 +11991,10 @@
         padding-block: 0;
         border-inline-end: 1px solid var(--tb-border-subtle);
         line-height: 1.75rem;
+    }
+
+    .tb-scheduler__timeline-head--slots > .tb-scheduler__corner {
+        line-height: 2.5rem;
     }
 
     .tb-scheduler__timeline-day,
@@ -12020,11 +12025,23 @@
         color: var(--tb-color-primary-text);
     }
 
+    /* Centered without padding, so a time's widest word fits a 3rem slot. */
     .tb-scheduler__timeline-time {
+        display: flex;
+        align-items: center;
+        justify-content: center;
         overflow: hidden;
         inline-size: var(--_tb-slot-width);
-        padding-inline: var(--tb-space-1);
         color: var(--tb-color-text-muted);
+        line-height: 1.5;
+        text-align: center;
+        white-space: normal;
+    }
+
+    /* Each word of a time on its own line, such as AM under 10:00, even where one line fits; CJK words stay whole. */
+    .tb-scheduler__timeline-time-text {
+        inline-size: min-content;
+        word-break: keep-all;
     }
 
     .tb-scheduler__timeline-row {

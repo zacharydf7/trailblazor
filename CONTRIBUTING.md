@@ -427,6 +427,16 @@ change that takes the scroll past the limit is treated like a size over budget: 
 the same commit with the reason. Each run writes its time to the test output, so a margin that's shrinking shows
 before it fails.
 
+`SchedulerTimelinePerformanceTests` opens a month's timeline of 1,000 resources in Chromium, on the server over a slow
+link and in WebAssembly. It scrolls down and across in 40 steps, 100 ms apart, and fails when one task keeps the page
+from answering for more than 200 ms.
+
+The goal is no task over 50 ms, which the browser counts as long. Locally the longest took 25 to 41 ms, but CI's runner
+is slower and took up to 121 ms, so the limit gives it room. A timeline that drew every column ran tasks of 470 ms in
+WebAssembly locally, and CI's runner is slower still, so the limit catches that. Each run writes its long tasks to the
+test output. A change past the limit is treated like a size over budget: find the cost, or raise the limit in the same
+commit with the reason.
+
 ## Benchmarks
 
 `tests/Trailblazor.Benchmarks` uses BenchmarkDotNet to time the library's work that needs no browser and to report the

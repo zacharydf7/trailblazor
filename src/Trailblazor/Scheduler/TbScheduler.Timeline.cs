@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using Microsoft.AspNetCore.Components;
 
 namespace Trailblazor;
@@ -187,7 +188,7 @@ public partial class TbScheduler<TEvent>
     private int TimelineHidden(int row, int slot) => _timeline.Hidden.GetValueOrDefault((row, slot));
 
     // What every cell of a drawn column shares, worked out once a render rather than for each of its rows: its column,
-    // its date, its slot of the day, its date and times as each cell says them, its class and its style.
+    // its aria-colindex, its date, its slot of the day, its date and times as each cell says them, its class and style.
     private List<TimelineColumn> TimelineColumns()
     {
         var columns = new List<TimelineColumn>(_columns.Count + 1);
@@ -195,7 +196,8 @@ public partial class TbScheduler<TEvent>
         {
             var (date, start, skipped) = (_axis.DateOf(slot), _axis.WallAt(slot), _axis.IsSkipped(slot));
             var text = Join(date.ToString("D", DateCulture), Range(TimeText(start), TimeText(start + SlotDuration)));
-            columns.Add(new(slot, CalendarDates.Iso(date), _axis.SlotInDay(slot),
+            columns.Add(new(slot, (slot + 2).ToString(CultureInfo.InvariantCulture), CalendarDates.Iso(date),
+                _axis.SlotInDay(slot).ToString(CultureInfo.InvariantCulture),
                 skipped ? Join(text, Labels.NoSuchTime ?? Localizer[TbStrings.SchedulerNoSuchTime]) : text,
                 skipped ? "tb-scheduler__slot tb-scheduler__slot--skipped" : "tb-scheduler__slot",
                 ColumnStyle(slot)));
@@ -204,8 +206,11 @@ public partial class TbScheduler<TEvent>
         return columns;
     }
 
+    // A slot's time as its header shows it, with a plain space before AM or PM, where the header breaks the line.
+    private string SlotHeadText(int slot) => TimeText(_axis.WallAt(slot)).Replace('\u202F', ' ');
+
     // A cell's name: its resource, then its column's date and times, then how many events start in it.
-    private string TimelineCellName(string join, string resource, string columnText, int row, int slot) =>
+    private string TimelineCellName(CompositeFormat join, string resource, string columnText, int row, int slot) =>
         WithCount(string.Format(CultureInfo.CurrentCulture, join, resource, columnText),
             _timelineStarts.GetValueOrDefault((row, slot)));
 
@@ -260,8 +265,8 @@ public partial class TbScheduler<TEvent>
         }
     }
 
-    private readonly record struct TimelineColumn(int Column, string Date, int Slot, string Text, string Class,
-        string Style);
+    private readonly record struct TimelineColumn(int Column, string Index, string Date, string Slot, string Text,
+        string Class, string Style);
 
     private string Window(AxisWindow window) => $"{window.First.ToString(CultureInfo.InvariantCulture)},"
         + window.Last.ToString(CultureInfo.InvariantCulture);

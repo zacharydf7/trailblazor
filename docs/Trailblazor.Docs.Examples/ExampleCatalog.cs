@@ -9741,8 +9741,9 @@ public static class ExampleCatalog
                     + "park's vehicles, with time running across: the `TimelineDays` days from `Date`, 7 unless set, "
                     + "here 3, in slots of `SlotDuration`, here an hour. Each `SchedulerResource` has a `Key` and a "
                     + "`Name`, and `ItemResource` gives the key of the resource an event is on. Add `Timeline` to "
-                    + "`Views` to offer it; the default views leave it out. `--tb-scheduler-slot-width`, 3rem unless "
-                    + "set, is each slot's width, and `--tb-scheduler-resource-width`, 10rem, the names' column.\n\n"
+                    + "`Views` to offer it; the default views leave it out. Each slot is "
+                    + "`--tb-scheduler-slot-width` wide, 3rem unless set, and its header puts each word of its time "
+                    + "on a line of its own; the names' column is `--tb-scheduler-resource-width`, 10rem.\n\n"
                     + "- Events that overlap stack within their resource's row. `TimelineEventRows`, 2 unless set, "
                     + "here 1, is how many of them each resource shows at once; where Truck 2's bookings overlap, "
                     + "each slot they share ends with a \"+N more\" button that lists them all.\n"
@@ -9895,9 +9896,10 @@ public static class ExampleCatalog
                     + "time, and each resource's row starts with a `rowheader` holding its name. `aria-rowcount` and "
                     + "`aria-colcount` count every resource and slot, those not drawn included, and each row and cell "
                     + "has its `aria-rowindex` and `aria-colindex`, so a screen reader says where it is among them. "
-                    + "Each slot is named by the resource, then its date and times. With resource columns, a row of "
-                    + "column headers under the dates names each day's resources, and each slot's name starts with "
-                    + "its resource.",
+                    + "With resource columns, a row of column headers under the dates names each day's resources, and "
+                    + "each slot's name starts with its resource.",
+                "Each slot of the timeline is named by its resource, date and times, and how many events start in "
+                    + "it, then by any events or \"+N more\" button it shows.",
                 "The timeline's corner above the names reads \"Resource\", and a timeline that shows neither 1 nor "
                     + "7 days names its Previous and Next buttons \"Previous period\" and \"Next period\".",
                 "In the agenda view, the list of days is a `group` named by the dates it covers. Each day with "

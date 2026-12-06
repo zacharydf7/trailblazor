@@ -1,4 +1,6 @@
 @namespace Trailblazor
+@using System.Globalization
+@using System.Text
 @typeparam TEvent
 @inherits TbComponentBase
 
@@ -345,7 +347,7 @@
     private RenderFragment Timeline => @<text>
         @{
             var columns = TimelineColumns();
-            var join = Labels.Join ?? Localizer[TbStrings.SchedulerJoin];
+            var join = CompositeFormat.Parse(Labels.Join ?? Localizer[TbStrings.SchedulerJoin]);
             var now = TimelineNow;
         }
         <div role="row" aria-rowindex="1" class="tb-scheduler__timeline-head">
@@ -371,7 +373,7 @@
                      style="@ColumnStyle(slot)"
                      class="@ClassNames.Join("tb-scheduler__timeline-time",
                                 _axis.IsOnHour(slot) ? null : "tb-scheduler__time--minor")">
-                    @TimeText(_axis.WallAt(slot))
+                    <span class="tb-scheduler__timeline-time-text">@SlotHeadText(slot)</span>
                 </div>
             }
         </div>
@@ -379,9 +381,10 @@
         {
             var bars = TimelineBars(row);
             var name = ResourceList[row].Name;
-            <div @key="row" role="row" aria-rowindex="@(row + 3)" data-resource="@row" style="@RowStyle(row)"
+            var resource = row.ToString(CultureInfo.InvariantCulture);
+            <div @key="row" role="row" aria-rowindex="@(row + 3)" data-resource="@resource" style="@RowStyle(row)"
                  class="tb-scheduler__timeline-row">
-                <div role="rowheader" aria-colindex="1" data-part="resource" data-resource="@row"
+                <div role="rowheader" aria-colindex="1" data-part="resource" data-resource="@resource"
                      class="tb-scheduler__resource">
                     @name
                 </div>
@@ -389,14 +392,21 @@
                 {
                     var column = shared.Column;
                     var hidden = TimelineHidden(row, column);
+                    var shows = hidden > 0 || bars.Contains(column);
+                    var home = IsTimelineHome(row, column);
+                    var label = TimelineCellName(join, name, shared.Text, row, column);
                     @* Keyed, so a cell and a focused event in it stay the same elements as the drawn columns shift.
-                       Named by aria-label, not hidden text as in the other views: an element more per cell is slow
-                       to draw while scrolling. *@
-                    <div @key="column" role="gridcell" aria-colindex="@(column + 2)" data-part="slot"
-                         data-date="@shared.Date" data-slot="@shared.Slot" data-resource="@row"
-                         aria-label="@TimelineCellName(join, name, shared.Text, row, column)"
-                         data-home="@(IsTimelineHome(row, column) ? "" : null)"
-                         tabindex="@(IsTimelineHome(row, column) ? 0 : -1)" style="@shared.Style" class="@shared.Class">
+                       An empty cell is named by aria-label, since one more element in every cell is slow to draw while
+                       scrolling; one that shows events is named by its content, as in the other views, so its name
+                       holds the text it shows (WCAG 2.5.3). *@
+                    <div @key="column" role="gridcell" aria-colindex="@shared.Index" data-part="slot"
+                         data-date="@shared.Date" data-slot="@shared.Slot" data-resource="@resource"
+                         aria-label="@(shows ? null : label)" data-home="@(home ? "" : null)"
+                         tabindex="@(home ? "0" : "-1")" style="@shared.Style" class="@shared.Class">
+                        @if (shows)
+                        {
+                            <span class="tb-visually-hidden">@label</span>
+                        }
                         @foreach (var bar in bars[column])
                         {
                             <button type="button" data-part="event" data-text="@ItemText(bar.Item)" tabindex="-1"

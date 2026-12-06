@@ -86,6 +86,9 @@ public sealed class TbSchedulerResourceTests : BunitContext
     private static string? Attribute(IRenderedComponent<TbScheduler<Booking>> cut, string selector, string name) =>
         cut.Find(selector).GetAttribute(name);
 
+    // ICU on Linux writes a narrow no-break space before AM and PM.
+    private static string? Plain(string? text) => text?.Replace('\u202F', ' ');
+
     private static string[] Names(IRenderedComponent<TbScheduler<Booking>> cut) =>
         [.. cut.FindAll("[role=rowheader][data-part=resource]").Select(header => header.TextContent.Trim())];
 
@@ -130,6 +133,24 @@ public sealed class TbSchedulerResourceTests : BunitContext
         Assert.Equal(["Standup"], cut.FindAll("[role=row][data-resource='1'] .tb-scheduler__event--timeline")
             .Select(item => item.GetAttribute("data-text")));
         Assert.Empty(cut.FindAll("[data-text='Lost']"));
+    }
+
+    [Fact]
+    public void Render_ShouldNameATimelineSlotByItsContent_WhenItShowsEvents()
+    {
+        var cut = RenderScheduler([new("Planning", "a", At(10, 9, 30), At(10, 10, 30)), new("Review", "a",
+            At(10, 9), At(10, 11))], parameters => parameters.Add(scheduler => scheduler.TimelineEventRows, 1));
+        var cells = Enumerable.Range(9, 3).Select(slot =>
+            cut.Find($"[role=row][data-resource='0'] [role=gridcell][data-date='2026-03-10'][data-slot='{slot}']"))
+            .ToList();
+
+        // Review starts at 9:00, and Planning is hidden under "+1 more" at 9:00 and 10:00; nothing shows at 11:00.
+        Assert.Equal([null, null, "Room A, Tuesday, March 10, 2026, 11:00 AM to 12:00 PM"],
+            cells.Select(cell => Plain(cell.GetAttribute("aria-label"))));
+        Assert.Equal(["Room A, Tuesday, March 10, 2026, 9:00 AM to 10:00 AM, 2 events",
+            "Room A, Tuesday, March 10, 2026, 10:00 AM to 11:00 AM", null],
+            cells.Select(cell => Plain(cell.FirstElementChild?.ClassList.Contains("tb-visually-hidden") == true
+                ? cell.FirstElementChild.TextContent : null)));
     }
 
     [Fact]
