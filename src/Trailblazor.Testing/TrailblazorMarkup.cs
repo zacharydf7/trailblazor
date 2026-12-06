@@ -9275,20 +9275,36 @@ public sealed class TbSchedulerDriver
     public SchedulerView View => SchedulerMarks.Parse(_find().GetAttribute("data-view"));
 
     /// <summary>The dates shown, in order. In the agenda view, all seven days of its period, those without events
-    /// included.</summary>
-    public IReadOnlyList<DateOnly> Days => View == SchedulerView.Agenda ? AgendaDays
-        : [.. _find().QuerySelectorAll(SchedulerMarks.Days)
-            .Select(day => SchedulerMarks.Date(day.GetAttribute("data-date")))];
+    /// included, and in the timeline all its days, those not drawn included.</summary>
+    public IReadOnlyList<DateOnly> Days => View switch
+    {
+        SchedulerView.Agenda => AgendaDays,
+        SchedulerView.Timeline => TimelineDays,
+        _ => [.. _find().QuerySelectorAll(SchedulerMarks.Days)
+            .Select(day => SchedulerMarks.Date(day.GetAttribute("data-date"))).Distinct()],
+    };
+
+    /// <summary>The names of the resources drawn, in order: the timeline's rows near the view, or those of the
+    /// resource columns. Empty in a view that shows no resources.</summary>
+    public IReadOnlyList<string> Resources => [.. _find().QuerySelectorAll(SchedulerMarks.Resources)
+        .Select(resource => resource.TextContent.Trim()).Distinct()];
 
     /// <summary>The text of each event shown, once each, in the order they show: all-day events, then the others by
     /// the time and day they start. In the month and agenda views, each day's events in turn, those behind "+N more"
-    /// included.</summary>
+    /// included. In the timeline, only the events drawn, near the view.</summary>
     public IReadOnlyList<string> Events => [.. _find().QuerySelectorAll(SchedulerMarks.Starts)
         .Select(item => item.GetAttribute("data-text") ?? "")];
 
-    private IReadOnlyList<DateOnly> Period => View == SchedulerView.Agenda ? AgendaDays
-        : [.. _find().QuerySelectorAll(SchedulerMarks.Period)
-            .Select(day => SchedulerMarks.Date(day.GetAttribute("data-date")))];
+    private IReadOnlyList<DateOnly> Period => View switch
+    {
+        SchedulerView.Agenda => AgendaDays,
+        SchedulerView.Timeline => TimelineDays,
+        _ => [.. _find().QuerySelectorAll(SchedulerMarks.Period)
+            .Select(day => SchedulerMarks.Date(day.GetAttribute("data-date"))).Distinct()],
+    };
+
+    private IReadOnlyList<DateOnly> TimelineDays => _find().QuerySelector("[role=grid]") is { } grid
+        ? SchedulerMarks.TimelineDays(grid.GetAttribute("data-first-date"), grid.GetAttribute("data-days")) : [];
 
     private IReadOnlyList<DateOnly> AgendaDays =>
         SchedulerMarks.Dates(_find().QuerySelector(SchedulerMarks.Agenda)!.GetAttribute("data-dates"));
@@ -9320,7 +9336,7 @@ public sealed class TbSchedulerDriver
     }
 
     /// <summary>Clicks the first event shown with this text, as a user would, which raises <c>OnItemClick</c>. In the
-    /// month view, that may be in a day's "+N more" list. Throws when no event shown has that text.</summary>
+    /// month view or the timeline, that may be in a "+N more" list. Throws when no event shown has that text.</summary>
     public async Task OpenEventAsync(string text) => await (_find().QuerySelectorAll("[data-part=event]")
         .FirstOrDefault(item => item.GetAttribute("data-text") == text)
         ?? throw new InvalidOperationException($"No event shown reads \"{text}\"."))
@@ -9329,8 +9345,17 @@ public sealed class TbSchedulerDriver
     /// <summary>Selects the time from <paramref name="start"/> to <paramref name="end"/>, wall times in the scheduler's
     /// zone on one day, as a user dragging over its slots would, after going to that day; it raises
     /// <c>OnSlotSelect</c>. <paramref name="end"/> may be the next midnight. Both must fall on slot boundaries. The
-    /// month view has no times and throws, as does the agenda view.</summary>
-    public async Task SelectAsync(DateTime start, DateTime end)
+    /// month view has no times and throws, as do the agenda view and a view that shows resources, where the overload
+    /// that takes a resource names one.</summary>
+    public Task SelectAsync(DateTime start, DateTime end) => SelectInAsync(start, end, null);
+
+    /// <summary>Selects the time from <paramref name="start"/> to <paramref name="end"/> in the row or column of the
+    /// resource with this name, as <see cref="SelectAsync(DateTime, DateTime)"/> does; <c>OnSlotSelect</c> gets that
+    /// resource's key. The resource must be drawn, in the timeline or a resource's column.</summary>
+    public Task SelectAsync(DateTime start, DateTime end, string resource) =>
+        SelectInAsync(start, end, resource);
+
+    private async Task SelectInAsync(DateTime start, DateTime end, string? resource)
     {
         if (View is SchedulerView.Month or SchedulerView.Agenda)
         {
@@ -9342,23 +9367,44 @@ public sealed class TbSchedulerDriver
             .GetAttribute("data-slots")!, CultureInfo.InvariantCulture));
         var date = DateOnly.FromDateTime(start);
         await GoToAsync(date);
+        if (resource is null && _find().QuerySelector(SchedulerMarks.Resources) is not null)
+        {
+            throw new InvalidOperationException(SchedulerMarks.ResourceNeeded);
+        }
+
+        var place = resource is null ? -1 : ResourcePlace(resource);
         var scheduler = _scripts.Scheduler(_find().GetAttribute("aria-label"));
-        await _scripts.InvokeAsync(() => scheduler.OnSelect(date, first, last));
+        await _scripts.InvokeAsync(() => scheduler.OnSelect(date, first, last, place));
     }
 
     /// <summary>Selects the whole of <paramref name="date"/>, as a user picking its all-day cell, or its day in the
     /// month view, would, after going to that day; it raises <c>OnSlotSelect</c> with an all-day slot. The agenda view
-    /// throws.</summary>
-    public async Task SelectAllDayAsync(DateOnly date)
+    /// and the timeline throw, as does a view with resource columns, where the overload that takes a resource names
+    /// one.</summary>
+    public Task SelectAllDayAsync(DateOnly date) => SelectAllDayInAsync(date, null);
+
+    /// <summary>Selects the whole of <paramref name="date"/> in the column of the resource with this name, as
+    /// <see cref="SelectAllDayAsync(DateOnly)"/> does, by its all-day cell in that resource's column;
+    /// <c>OnSlotSelect</c> gets that resource's key. The view must have resource columns.</summary>
+    public Task SelectAllDayAsync(DateOnly date, string resource) => SelectAllDayInAsync(date, resource);
+
+    private async Task SelectAllDayInAsync(DateOnly date, string? resource)
     {
-        if (View == SchedulerView.Agenda)
+        if (View is SchedulerView.Agenda or SchedulerView.Timeline)
         {
-            throw new InvalidOperationException(SchedulerMarks.NothingInAgenda);
+            throw new InvalidOperationException(View == SchedulerView.Agenda ? SchedulerMarks.NothingInAgenda
+                : SchedulerMarks.NoAllDayInTimeline);
         }
 
         await GoToAsync(date);
+        if (resource is null && _find().QuerySelector(SchedulerMarks.Resources) is not null)
+        {
+            throw new InvalidOperationException(SchedulerMarks.AllDayResourceNeeded);
+        }
+
+        var place = resource is null ? -1 : ResourcePlace(resource);
         var scheduler = _scripts.Scheduler(_find().GetAttribute("aria-label"));
-        await _scripts.InvokeAsync(() => scheduler.OnSelect(date, -1, -1));
+        await _scripts.InvokeAsync(() => scheduler.OnSelect(date, -1, -1, place));
     }
 
     /// <summary>Moves the first event shown with this text to start in the slot that holds <paramref name="start"/>, a
@@ -9376,9 +9422,9 @@ public sealed class TbSchedulerDriver
 
     /// <summary>Moves the end of the first event shown with this text to the slot that holds <paramref name="end"/>, a
     /// wall time in the scheduler's zone, keeping how far into its slot it ends, as a keyboard user picking it up with
-    /// Space, moving its end with Shift and Up or Down Arrow and dropping it with Enter would; it asks
-    /// <c>CanMove</c> and raises <c>OnMove</c>. The month and agenda views throw, as does an event that can't be resized.
-    /// </summary>
+    /// Space, moving its end with Shift and Up or Down Arrow, or Left or Right Arrow in the timeline, and dropping it
+    /// with Enter would; it asks <c>CanMove</c> and raises <c>OnMove</c>. The month and agenda views throw, as does an
+    /// event that can't be resized.</summary>
     public async Task ResizeAsync(string text, DateTime end)
     {
         ThrowUnlessTimes(SchedulerMarks.NoResizeInMonth);
@@ -9402,6 +9448,47 @@ public sealed class TbSchedulerDriver
     /// <see cref="MoveAsync(string, DateOnly)"/> moves it, but reported as a mouse drop there, with the input
     /// <c>pointer</c>. The checks along the way aren't made; <c>CanMove</c> is asked once, at the drop.</summary>
     public Task DragAsync(string text, DateOnly date) => MoveAsync(text, date, "pointer");
+
+    /// <summary>Moves the first event shown with this text to the resource with this name, keeping its times, as a
+    /// keyboard user picking it up with Space, moving it with Up or Down Arrow in the timeline, or Left or Right Arrow
+    /// between resource columns, and dropping it with Enter would; it asks <c>CanMove</c> and raises <c>OnMove</c> with
+    /// the new <c>ResourceKey</c>. The resource must be drawn. A view without resources throws, as does an event that
+    /// can't move or is on that resource already.</summary>
+    public Task MoveToResourceAsync(string text, string resource) => MoveToResourceAsync(text, resource, "keyboard");
+
+    /// <summary>Drags the first event shown with this text to the resource with this name, as
+    /// <see cref="MoveToResourceAsync(string, string)"/> moves it, but reported as a mouse drop there, with the input
+    /// <c>pointer</c>.</summary>
+    public Task DragToResourceAsync(string text, string resource) => MoveToResourceAsync(text, resource, "pointer");
+
+    private async Task MoveToResourceAsync(string text, string resource, string input)
+    {
+        var item = Movable(text);
+        var place = ResourcePlace(resource);
+        var current = item.Closest("[data-resource]")?.GetAttribute("data-resource");
+        if (current == place.ToString(CultureInfo.InvariantCulture))
+        {
+            throw new InvalidOperationException(SchedulerMarks.Unchanged(text));
+        }
+
+        var scheduler = _scripts.Scheduler(_find().GetAttribute("aria-label"));
+        await _scripts.InvokeAsync(() => scheduler.OnMove(item.GetAttribute("data-key")!,
+            SchedulerMarks.Date(item.GetAttribute("data-start")), Number(item, "data-start-slot"), 0, place, input));
+    }
+
+    // The place among the scheduler's resources of the one with this name, read from its drawn header.
+    private int ResourcePlace(string name)
+    {
+        var headers = _find().QuerySelectorAll(SchedulerMarks.Resources);
+        if (headers.Length == 0)
+        {
+            throw new InvalidOperationException(SchedulerMarks.NoResources);
+        }
+
+        var header = headers.FirstOrDefault(each => each.TextContent.Trim() == name)
+            ?? throw new InvalidOperationException(SchedulerMarks.NoResource(name));
+        return Number(header, "data-resource");
+    }
 
     private int Slots => int.Parse(_find().QuerySelector("[role=grid]")!.GetAttribute("data-slots")!,
         CultureInfo.InvariantCulture);
@@ -9464,6 +9551,6 @@ public sealed class TbSchedulerDriver
         }
 
         var scheduler = _scripts.Scheduler(_find().GetAttribute("aria-label"));
-        await _scripts.InvokeAsync(() => scheduler.OnMove(item.GetAttribute("data-key")!, date, slot, grow, input));
+        await _scripts.InvokeAsync(() => scheduler.OnMove(item.GetAttribute("data-key")!, date, slot, grow, -1, input));
     }
 }

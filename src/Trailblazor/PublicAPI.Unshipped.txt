@@ -712,3 +712,51 @@ static Trailblazor.RecurrenceSplit.operator ==(Trailblazor.RecurrenceSplit? left
 ~override Trailblazor.RecurrenceDay.Equals(object obj) -> bool
 ~override Trailblazor.RecurrenceOccurrence.Equals(object obj) -> bool
 ~override Trailblazor.RecurrenceOccurrence.ToString() -> string
+Trailblazor.SchedulerLabels.NextPeriod.get -> string?
+Trailblazor.SchedulerLabels.NextPeriod.init -> void
+Trailblazor.SchedulerLabels.PreviousPeriod.get -> string?
+Trailblazor.SchedulerLabels.PreviousPeriod.init -> void
+Trailblazor.SchedulerLabels.ResizeAlongKeys.get -> string?
+Trailblazor.SchedulerLabels.ResizeAlongKeys.init -> void
+Trailblazor.SchedulerLabels.Resource.get -> string?
+Trailblazor.SchedulerLabels.Resource.init -> void
+Trailblazor.SchedulerLabels.Timeline.get -> string?
+Trailblazor.SchedulerLabels.Timeline.init -> void
+Trailblazor.SchedulerMove<TEvent>.OldResourceKey.get -> object?
+Trailblazor.SchedulerMove<TEvent>.OldResourceKey.init -> void
+Trailblazor.SchedulerMove<TEvent>.ResourceKey.get -> object?
+Trailblazor.SchedulerMove<TEvent>.ResourceKey.init -> void
+Trailblazor.SchedulerRequest.ResourceKeys.get -> System.Collections.Generic.IReadOnlyList<object!>!
+Trailblazor.SchedulerRequest.ResourceKeys.init -> void
+Trailblazor.SchedulerResource
+Trailblazor.SchedulerResource.<Clone>$() -> Trailblazor.SchedulerResource!
+Trailblazor.SchedulerResource.Deconstruct(out object! Key, out string! Name) -> void
+Trailblazor.SchedulerResource.Equals(Trailblazor.SchedulerResource? other) -> bool
+Trailblazor.SchedulerResource.Key.get -> object!
+Trailblazor.SchedulerResource.Key.init -> void
+Trailblazor.SchedulerResource.Name.get -> string!
+Trailblazor.SchedulerResource.Name.init -> void
+Trailblazor.SchedulerResource.SchedulerResource(object! Key, string! Name) -> void
+Trailblazor.SchedulerSlot.ResourceKey.get -> object?
+Trailblazor.SchedulerSlot.ResourceKey.init -> void
+Trailblazor.SchedulerView.Timeline = 5 -> Trailblazor.SchedulerView
+Trailblazor.TbScheduler<TEvent>.ItemResource.get -> System.Func<TEvent, object?>?
+Trailblazor.TbScheduler<TEvent>.ItemResource.set -> void
+Trailblazor.TbScheduler<TEvent>.ResourceColumns.get -> bool
+Trailblazor.TbScheduler<TEvent>.ResourceColumns.set -> void
+Trailblazor.TbScheduler<TEvent>.Resources.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.SchedulerResource!>?
+Trailblazor.TbScheduler<TEvent>.Resources.set -> void
+Trailblazor.TbScheduler<TEvent>.TimelineDays.get -> int
+Trailblazor.TbScheduler<TEvent>.TimelineDays.set -> void
+Trailblazor.TbScheduler<TEvent>.TimelineEventRows.get -> int
+Trailblazor.TbScheduler<TEvent>.TimelineEventRows.set -> void
+const Trailblazor.TbStrings.SchedulerNextPeriod = "Scheduler.NextPeriod" -> string!
+const Trailblazor.TbStrings.SchedulerPreviousPeriod = "Scheduler.PreviousPeriod" -> string!
+const Trailblazor.TbStrings.SchedulerResizeAlongKeys = "Scheduler.ResizeAlongKeys" -> string!
+const Trailblazor.TbStrings.SchedulerResource = "Scheduler.Resource" -> string!
+const Trailblazor.TbStrings.SchedulerTimeline = "Scheduler.Timeline" -> string!
+override Trailblazor.SchedulerResource.Equals(object? obj) -> bool
+override Trailblazor.SchedulerResource.GetHashCode() -> int
+override Trailblazor.SchedulerResource.ToString() -> string!
+static Trailblazor.SchedulerResource.operator !=(Trailblazor.SchedulerResource? left, Trailblazor.SchedulerResource? right) -> bool
+static Trailblazor.SchedulerResource.operator ==(Trailblazor.SchedulerResource? left, Trailblazor.SchedulerResource? right) -> bool

@@ -166,7 +166,7 @@ public sealed class TbSchedulerMoveTests : BunitContext
         var key = KeyOf(cut, "Planning");
 
         await cut.InvokeAsync(() => Script().OnPickUp(key));
-        var check = await cut.InvokeAsync(() => Script().OnMoveStep(key, new DateOnly(2026, 3, 11), 18, 0));
+        var check = await cut.InvokeAsync(() => Script().OnMoveStep(key, new DateOnly(2026, 3, 11), 18, 0, -1));
         await cut.InvokeAsync(() => Script().OnPutBack(key));
 
         Assert.True(check.Allowed);
@@ -337,8 +337,8 @@ public sealed class TbSchedulerMoveTests : BunitContext
             }));
         var (planning, review) = (KeyOf(cut, "Planning"), KeyOf(cut, "Review"));
 
-        var first = cut.InvokeAsync(() => Script().OnMove(planning, new DateOnly(2026, 3, 11), 18, 0, "pointer"));
-        var second = cut.InvokeAsync(() => Script().OnMove(review, new DateOnly(2026, 3, 11), 26, 0, "pointer"));
+        var first = cut.InvokeAsync(() => Script().OnMove(planning, new DateOnly(2026, 3, 11), 18, 0, -1, "pointer"));
+        var second = cut.InvokeAsync(() => Script().OnMove(review, new DateOnly(2026, 3, 11), 26, 0, -1, "pointer"));
         checking.SetResult();
         await Task.WhenAll(first, second);
 

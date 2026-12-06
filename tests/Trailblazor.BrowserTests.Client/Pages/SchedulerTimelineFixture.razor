@@ -1,0 +1,55 @@
+@page "/scheduler-timeline"
+@using System.Globalization
+
+@* A month's timeline of a thousand vehicles with twenty bookings each, to scroll through. *@
+<TbScheduler TEvent="Booking" AriaLabel="Fleet bookings" Items="Bookings" Date="First" TimeZone="TimeZoneInfo.Utc"
+             View="SchedulerView.Timeline" Views="[SchedulerView.Timeline]" TimelineDays="31"
+             SlotDuration="TimeSpan.FromHours(1)" Resources="Vehicles" ItemResource="booking => booking.Vehicle"
+             ItemStart="booking => booking.Start" ItemEnd="booking => booking.End" ItemText="booking => booking.Title"
+             CanMove="CanMove" OnMove="Move" OnSlotSelect="Select" />
+<output>@_said</output>
+
+@code {
+    private const int VehicleCount = 1000;
+    private const int BookingsEach = 20;
+    private static readonly DateOnly First = new(2026, 7, 1);
+    private static readonly DateTimeOffset Midnight = new(2026, 7, 1, 0, 0, 0, TimeSpan.Zero);
+    private static readonly IReadOnlyList<SchedulerResource> Vehicles =
+        [.. Enumerable.Range(0, VehicleCount).Select(vehicle => new SchedulerResource(vehicle, $"Vehicle {vehicle}"))];
+
+    // Vehicle 6 also has a 30-hour booking from the month's first midnight, which starts before the columns first drawn.
+    private List<Booking> Bookings { get; } = [.. Enumerable.Range(0, VehicleCount).SelectMany(vehicle =>
+        Enumerable.Range(0, BookingsEach).Select(each => Book(vehicle, each))), new("Long haul", 6, Midnight,
+        Midnight.AddHours(30))];
+
+    private string _said = "";
+
+    // Each vehicle's bookings spread over the month, a day and a half apart, at hours that differ between vehicles.
+    private static Booking Book(int vehicle, int each)
+    {
+        var start = Midnight.AddHours(each * 36 + vehicle % 24);
+        return new($"Trip {vehicle}-{each}", vehicle, start, start.AddHours(2 + (vehicle + each) % 5));
+    }
+
+    // Vehicles 40 to 49 are in the shop, so nothing moves onto them.
+    private static Task<MoveCheck> CanMove(SchedulerMove<Booking> move) => Task.FromResult(
+        move.ResourceKey is int vehicle and >= 40 and < 50 ? MoveCheck.Refuse($"Vehicle {vehicle} is in the shop")
+            : MoveCheck.Allow);
+
+    private void Move(SchedulerMove<Booking> move)
+    {
+        Bookings[Bookings.IndexOf(move.Item)] = move.Item with
+        {
+            Vehicle = (int)move.ResourceKey!, Start = move.Start, End = move.End,
+        };
+        _said = $"Moved {move.Item.Title} to Vehicle {move.ResourceKey}, {Time(move.Start, "MMM d HH:mm")}";
+    }
+
+    private void Select(SchedulerSlot slot) =>
+        _said = $"Selected Vehicle {slot.ResourceKey}, {Time(slot.Start, "MMM d HH:mm")} to {Time(slot.End, "HH:mm")}";
+
+    private static string Time(DateTimeOffset time, string format) =>
+        time.ToString(format, CultureInfo.InvariantCulture);
+
+    private sealed record Booking(string Title, int Vehicle, DateTimeOffset Start, DateTimeOffset End);
+}

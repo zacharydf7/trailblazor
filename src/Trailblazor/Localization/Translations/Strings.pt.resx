@@ -2837,6 +2837,21 @@
   <data name="Scheduler.CantMove" xml:space="preserve">
     <value>O evento não pode ser movido para esse horário.</value>
   </data>
+  <data name="Scheduler.Timeline" xml:space="preserve">
+    <value>Linha do tempo</value>
+  </data>
+  <data name="Scheduler.Resource" xml:space="preserve">
+    <value>Recurso</value>
+  </data>
+  <data name="Scheduler.PreviousPeriod" xml:space="preserve">
+    <value>Período anterior</value>
+  </data>
+  <data name="Scheduler.NextPeriod" xml:space="preserve">
+    <value>Próximo período</value>
+  </data>
+  <data name="Scheduler.ResizeAlongKeys" xml:space="preserve">
+    <value>Shift com Seta para a esquerda ou para a direita move o seu fim.</value>
+  </data>
   <data name="ErrorBoundary.Message" xml:space="preserve">
     <value>Algo deu errado.</value>
   </data>

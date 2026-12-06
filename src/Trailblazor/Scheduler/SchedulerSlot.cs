@@ -6,4 +6,9 @@ namespace Trailblazor;
 /// <param name="End">When the last slot ends.</param>
 /// <param name="AllDay">Whether the user selected a day's all-day cell, or a day in the month view.
 /// <paramref name="Start"/> is then midnight that day and <paramref name="End"/> midnight the next.</param>
-public sealed record SchedulerSlot(DateTimeOffset Start, DateTimeOffset End, bool AllDay);
+public sealed record SchedulerSlot(DateTimeOffset Start, DateTimeOffset End, bool AllDay)
+{
+    /// <summary>The key of the resource whose row or column the slots are in, in the timeline view or in a resource's
+    /// column; otherwise null.</summary>
+    public object? ResourceKey { get; init; }
+}

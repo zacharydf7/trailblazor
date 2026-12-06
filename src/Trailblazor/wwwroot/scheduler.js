@@ -1,6 +1,7 @@
 import { callDotNet } from './dotnet-call.js';
 import { dayTarget } from './date-grid.js';
 import { attachMoves } from './scheduler-move.js';
+import { timelineOf, watchTimeline } from './scheduler-timeline.js';
 
 const dayMs = 24 * 60 * 60 * 1000;
 const toDate = iso => new Date(`${iso}T00:00:00Z`);
@@ -11,8 +12,8 @@ const elementOf = target =>
     /** @type {Element | null} */ (typeof /** @type {any} */ (target)?.closest === 'function' ? target : null);
 
 // The keys, slot selection and focus of a scheduler's grid. Each cell carries its date and slot, -1 for a day's all-day
-// cell or a month's day; the server writes every name and time, so the script works only in whole days and slot
-// numbers.
+// cell or a month's day, and in a resource's column or timeline row the resource's place among the resources; the
+// server writes every name and time, so the script works only in whole days, slot numbers and places.
 export function attachScheduler(grid, events) {
     // Blazor passes null for an element that was removed before this call arrived.
     if (!grid) {
@@ -20,22 +21,28 @@ export function attachScheduler(grid, events) {
     }
 
     const page = grid.ownerDocument;
-    // The cell the keys moved to in a period the server hasn't shown yet; focus lands there once it renders.
-    /** @type {{ date: string, slot: number } | null} */
+    const timeline = timelineOf(grid);
+    // The cell the keys moved to in a period, or a timeline row or column, the server hasn't drawn yet; focus lands
+    // there once it renders.
+    /** @type {{ date: string, slot: number, resource?: string } | { row: number, at: number } | null} */
     let intended = null;
     /** @type {HTMLElement | null} */
     let current = null;
-    /** @type {{ date: string, from: number, to: number } | null} */
+    /** @type {{ date: string, resource: string | undefined, from: number, to: number } | null} */
     let selection = null;
-    /** @type {{ date: string, slot: number, dragged: boolean } | null} */
+    /** @type {{ date: string, resource: string | undefined, slot: number, dragged: boolean } | null} */
     let drag = null;
     let skipClick = false;
 
     /** @returns {HTMLElement | null} */
-    const cellAt = (date, slot) => grid.querySelector(`[role="gridcell"][data-date="${date}"][data-slot="${slot}"]`);
-    const shownDates = () => [...grid.querySelectorAll('[role="columnheader"][data-date]')]
-        .map(header => /** @type {HTMLElement} */ (header).dataset.date);
+    const cellAt = (date, slot, resource = undefined) => grid.querySelector(`[role="gridcell"][data-date="${date}"]`
+        + `[data-slot="${slot}"]${resource === undefined ? '' : `[data-resource="${resource}"]`}`);
+    // The columns shown: each day's, or with resource columns each resource's within each day.
+    const shownColumns = () => [...grid.querySelectorAll('[role="columnheader"][data-date]')]
+        .map(header => ({ date: /** @type {HTMLElement} */ (header).dataset.date,
+            resource: /** @type {HTMLElement} */ (header).dataset.resource }));
     const slotOf = cell => Number(cell.dataset.slot);
+    const sameColumn = (cell, date, resource) => cell.dataset.date === date && cell.dataset.resource === resource;
     /** @returns {HTMLElement | null} */
     const cellOf = target => elementOf(target)?.closest('[role="gridcell"]') ?? null;
     // An event's button, or a month day's "+N more" button, which keys and clicks leave to the button.
@@ -82,15 +89,16 @@ export function attachScheduler(grid, events) {
         const high = Math.max(selection.from, selection.to);
         grid.querySelectorAll(`[role="gridcell"][data-date="${selection.date}"]`).forEach(cell => {
             const slot = slotOf(cell);
-            if (slot >= low && slot <= high) {
+            if (slot >= low && slot <= high && cell.dataset.resource === selection.resource) {
                 cell.setAttribute('aria-selected', 'true');
             }
         });
     };
-    const select = (date, from, to) => {
-        selection = { date, from, to };
+    const select = (date, from, to, resource) => {
+        selection = { date, resource, from, to };
         mark();
-        callDotNet(events, 'OnSelect', date, Math.min(from, to), Math.max(from, to));
+        callDotNet(events, 'OnSelect', date, Math.min(from, to), Math.max(from, to),
+            resource === undefined ? -1 : Number(resource));
     };
     const drop = () => {
         selection = null;
@@ -106,15 +114,41 @@ export function attachScheduler(grid, events) {
 
         return toIso(date);
     };
-    const goTo = (date, slot) => {
-        const shown = cellAt(date, slot);
+    const goTo = (date, slot, resource = undefined) => {
+        const shown = cellAt(date, slot, resource);
         if (shown) {
             focusCell(shown);
             return;
         }
 
-        intended = { date, slot };
+        intended = { date, slot, resource };
         callDotNet(events, 'OnShowDate', date);
+    };
+
+    // A timeline cell by its row and its slot from the first day's midnight, scrolled into view and focused once drawn.
+    const goToPlace = (row, at) => {
+        timeline.reveal(row, at);
+        const drawn = timeline.cellAt(row, at);
+        if (drawn) {
+            focusCell(drawn);
+        } else {
+            intended = { row, at };
+        }
+    };
+
+    // The timeline's moves, by row and by slot from the first day's midnight: Up and Down between resources, Left and
+    // Right between slots across the days shown, and Home and End to the day's first and last slot. Null where a key
+    // goes nowhere.
+    const timelineTarget = (event, row, at, slot, key) => {
+        const dayStart = at - slot;
+        return {
+            ArrowUp: row > 0 ? { row: row - 1, at } : null,
+            ArrowDown: row < timeline.rows() - 1 ? { row: row + 1, at } : null,
+            ArrowLeft: at > 0 ? { row, at: at - 1 } : null,
+            ArrowRight: at < timeline.total() - 1 ? { row, at: at + 1 } : null,
+            Home: { row, at: dayStart + (event.ctrlKey ? Number(grid.dataset.workFirst) : 0) },
+            End: { row, at: dayStart + (event.ctrlKey ? Number(grid.dataset.workLast) : timeline.slots() - 1) },
+        }[key];
     };
 
     // Up and Down move between a cell's buttons, or between the events of its "+N more" list. While that list is open,
@@ -194,21 +228,31 @@ export function attachScheduler(grid, events) {
             return;
         }
 
-        if (event.shiftKey && (key === 'ArrowUp' || key === 'ArrowDown') && slot >= 0) {
+        const resource = cell.dataset.resource;
+        const along = timeline.isOn();
+        const { row, slot: at } = along ? timeline.placeOf(cell) : { row: -1, slot: -1 };
+        // Shift widens the selection along the time: down a day's column, or across the timeline within the day.
+        const widen = (along ? { ArrowLeft: -1, ArrowRight: 1 } : { ArrowUp: -1, ArrowDown: 1 })[key];
+        if (event.shiftKey && widen && slot >= 0) {
             event.preventDefault();
-            const next = slot + (key === 'ArrowUp' ? -1 : 1);
+            const next = slot + widen;
             if (next >= 0 && next <= last) {
-                const from = selection?.date === date ? selection.from : slot;
-                selection = { date, from, to: next };
+                const from = selection && sameColumn(cell, selection.date, selection.resource) ? selection.from : slot;
+                selection = { date, resource, from, to: next };
                 mark();
-                focusCell(cellAt(date, next));
+                if (along) {
+                    goToPlace(row, at + widen);
+                } else {
+                    focusCell(cellAt(date, next, resource));
+                }
             }
 
             return;
         }
 
-        const widened = selection?.date === date && selection.from !== selection.to;
-        const first = /** @type {HTMLElement | null} */ (cell.querySelector('[data-part="event"]'));
+        const widened = selection !== null && sameColumn(cell, selection.date, selection.resource)
+            && selection.from !== selection.to;
+        const first = buttonsIn(cell)[0];
         if (key === 'Enter' && first && !widened) {
             event.preventDefault();
             first.focus();
@@ -218,9 +262,9 @@ export function attachScheduler(grid, events) {
         if (key === 'Enter' || key === ' ') {
             event.preventDefault();
             if (widened) {
-                select(date, selection.from, selection.to);
+                select(date, selection.from, selection.to, resource);
             } else {
-                select(date, slot, slot);
+                select(date, slot, slot, resource);
             }
 
             return;
@@ -236,17 +280,47 @@ export function attachScheduler(grid, events) {
             return;
         }
 
-        const shown = shownDates();
+        if (along) {
+            // Page Up and Page Down show the period before or after, at the same resource and time.
+            if (key === 'PageUp' || key === 'PageDown') {
+                event.preventDefault();
+                drop();
+                intended = { row, at };
+                const days = (key === 'PageUp' ? -1 : 1) * Number(grid.dataset.step);
+                callDotNet(events, 'OnShowDate', stepped(grid.dataset.firstDate, days));
+                return;
+            }
+
+            const place = timelineTarget(event, row, at, slot, key);
+            if (place === undefined) {
+                return;
+            }
+
+            event.preventDefault();
+            if (place) {
+                drop();
+                goToPlace(place.row, place.at);
+            }
+
+            return;
+        }
+
+        // Left and Right move a column, past the shown days into the next period: to the first resource's column going
+        // right, or the last one's going left, so the keys retrace their steps.
+        const shown = shownColumns();
         const step = key === 'ArrowLeft' ? -1 : 1;
+        const sameDay = shown.filter(column => column.date === date);
+        const beside = shown[shown.findIndex(column => column.date === date && column.resource === resource) + step]
+            ?? { date: stepped(date, step), resource: sameDay[step > 0 ? 0 : sameDay.length - 1]?.resource };
         const target = {
-            ArrowUp: slot > -1 ? { date, slot: slot - 1 } : null,
-            ArrowDown: slot < last ? { date, slot: slot + 1 } : null,
-            ArrowLeft: { date: shown[shown.indexOf(date) + step] ?? stepped(date, step), slot },
-            ArrowRight: { date: shown[shown.indexOf(date) + step] ?? stepped(date, step), slot },
-            Home: { date, slot: event.ctrlKey ? Number(grid.dataset.workFirst) : 0 },
-            End: { date, slot: event.ctrlKey ? Number(grid.dataset.workLast) : last },
-            PageUp: { date: stepped(date, -Number(grid.dataset.step)), slot },
-            PageDown: { date: stepped(date, Number(grid.dataset.step)), slot },
+            ArrowUp: slot > -1 ? { date, slot: slot - 1, resource } : null,
+            ArrowDown: slot < last ? { date, slot: slot + 1, resource } : null,
+            ArrowLeft: { ...beside, slot },
+            ArrowRight: { ...beside, slot },
+            Home: { date, slot: event.ctrlKey ? Number(grid.dataset.workFirst) : 0, resource },
+            End: { date, slot: event.ctrlKey ? Number(grid.dataset.workLast) : last, resource },
+            PageUp: { date: stepped(date, -Number(grid.dataset.step)), slot, resource },
+            PageDown: { date: stepped(date, Number(grid.dataset.step)), slot, resource },
         }[key];
         if (target === undefined) {
             return;
@@ -255,7 +329,7 @@ export function attachScheduler(grid, events) {
         event.preventDefault();
         if (target) {
             drop();
-            goTo(target.date, target.slot);
+            goTo(target.date, target.slot, target.resource);
         }
     };
 
@@ -288,19 +362,19 @@ export function attachScheduler(grid, events) {
             return;
         }
 
-        drag = { date: cell.dataset.date, slot: slotOf(cell), dragged: false };
+        drag = { date: cell.dataset.date, resource: cell.dataset.resource, slot: slotOf(cell), dragged: false };
         page.addEventListener('pointermove', onPointerMove);
         page.addEventListener('pointerup', onPointerUp);
     };
     const onPointerMove = event => {
         const cell = cellUnder(event.clientX, event.clientY);
-        if (!drag || drag.slot < 0 || !cell || cell.dataset.date !== drag.date || slotOf(cell) < 0) {
+        if (!drag || drag.slot < 0 || !cell || !sameColumn(cell, drag.date, drag.resource) || slotOf(cell) < 0) {
             return;
         }
 
         if (drag.dragged || slotOf(cell) !== drag.slot) {
             drag.dragged = true;
-            selection = { date: drag.date, from: drag.slot, to: slotOf(cell) };
+            selection = { date: drag.date, resource: drag.resource, from: drag.slot, to: slotOf(cell) };
             mark();
         }
     };
@@ -309,7 +383,7 @@ export function attachScheduler(grid, events) {
         page.removeEventListener('pointerup', onPointerUp);
         if (drag?.dragged && selection) {
             skipClick = true;
-            select(selection.date, selection.from, selection.to);
+            select(selection.date, selection.from, selection.to, selection.resource);
         }
 
         drag = null;
@@ -322,7 +396,7 @@ export function attachScheduler(grid, events) {
         }
 
         if (cell && grid.contains(cell) && !controlOf(event.target)) {
-            select(cell.dataset.date, slotOf(cell), slotOf(cell));
+            select(cell.dataset.date, slotOf(cell), slotOf(cell), cell.dataset.resource);
         }
     };
 
@@ -331,17 +405,18 @@ export function attachScheduler(grid, events) {
         if (cell && cell === event.target) {
             current = cell;
             setStop(cell);
-            if (selection && (cell.dataset.date !== selection.date || slotOf(cell) !== selection.to)) {
+            if (selection && (!sameColumn(cell, selection.date, selection.resource) || slotOf(cell) !== selection.to)) {
                 drop();
             }
         }
     };
 
-    // A render can show another period in the same cells, so focus moves to the cell the keys asked for, the tab stop
-    // stays on one cell, and a selection shows only on its own day.
+    // A render can show another period in the same cells, or other timeline rows and columns, so focus moves to the
+    // cell the keys asked for, the tab stop stays on one drawn cell, and a selection shows only on its own day.
     const renders = new MutationObserver(() => {
         if (intended) {
-            const cell = cellAt(intended.date, intended.slot);
+            const cell = 'row' in intended ? timeline.cellAt(intended.row, intended.at)
+                : cellAt(intended.date, intended.slot, intended.resource);
             if (cell) {
                 intended = null;
                 focusCell(cell);
@@ -349,7 +424,8 @@ export function attachScheduler(grid, events) {
         }
 
         const keep = current?.isConnected && grid.contains(current) ? current
-            : /** @type {HTMLElement | null} */ (grid.querySelector('[data-home]'));
+            : /** @type {HTMLElement | null} */ (grid.querySelector('[data-home]')
+                ?? grid.querySelector('[role="gridcell"]'));
         const stops = grid.querySelectorAll('[role="gridcell"][tabindex="0"]');
         if (keep && (stops.length !== 1 || stops[0] !== keep)) {
             setStop(keep);
@@ -360,7 +436,10 @@ export function attachScheduler(grid, events) {
     renders.observe(grid, { subtree: true, childList: true, attributes: true,
         attributeFilter: ['data-date', 'data-slot', 'data-home', 'tabindex'] });
 
-    const moves = attachMoves(grid, events);
+    const moves = attachMoves(grid, events, timeline);
+    const windows = watchTimeline(grid, timeline,
+        (firstRow, lastRow, firstColumn, lastColumn) => callDotNet(events, 'OnWindow', firstRow, lastRow, firstColumn,
+            lastColumn));
     grid.addEventListener('keydown', onKeyDown);
     grid.addEventListener('pointerdown', onPointerDown);
     grid.addEventListener('click', onClick);
@@ -370,13 +449,14 @@ export function attachScheduler(grid, events) {
     const start = /** @type {HTMLElement | null} */ (grid.querySelector(`[data-slot="${grid.dataset.workFirst}"]`));
     const head = /** @type {HTMLElement | null} */ (grid.querySelector('[role="columnheader"]'));
     const scroller = grid.parentElement;
-    if (start && head && scroller) {
+    if (start && head && scroller && !timeline.isOn()) {
         scroller.scrollTop = start.getBoundingClientRect().top - grid.getBoundingClientRect().top - head.offsetHeight;
     }
 
     return {
         dispose() {
             moves.dispose();
+            windows.dispose();
             renders.disconnect();
             grid.removeEventListener('keydown', onKeyDown);
             grid.removeEventListener('pointerdown', onPointerDown);

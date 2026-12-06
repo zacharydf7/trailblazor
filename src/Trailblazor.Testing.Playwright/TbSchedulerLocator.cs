@@ -18,22 +18,38 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
     public async Task<SchedulerView> ViewAsync() => SchedulerMarks.Parse(await Element.GetAttributeAsync("data-view"));
 
     /// <summary>The dates shown, in order. In the agenda view, all seven days of its period, those without events
-    /// included.</summary>
-    public async Task<IReadOnlyList<DateOnly>> DaysAsync() => await ViewAsync() == SchedulerView.Agenda
-        ? await AgendaDaysAsync()
-        : [.. (await Element.Locator(SchedulerMarks.Days).EvaluateAllAsync<string[]>(
-            "days => days.map(day => day.dataset.date)")).Select(SchedulerMarks.Date)];
+    /// included, and in the timeline all its days, those not drawn included.</summary>
+    public async Task<IReadOnlyList<DateOnly>> DaysAsync() => await ViewAsync() switch
+    {
+        SchedulerView.Agenda => await AgendaDaysAsync(),
+        SchedulerView.Timeline => await TimelineDaysAsync(),
+        _ => await DatesAsync(SchedulerMarks.Days),
+    };
+
+    /// <summary>The names of the resources drawn, in order: the timeline's rows near the view, or those of the
+    /// resource columns. Empty in a view that shows no resources.</summary>
+    public async Task<IReadOnlyList<string>> ResourcesAsync() => [.. (await Element.Locator(SchedulerMarks.Resources)
+        .EvaluateAllAsync<string[]>("headers => headers.map(header => header.textContent.trim())")).Distinct()];
 
     /// <summary>The text of each event shown, once each, in the order they show: all-day events, then the others by
     /// the time and day they start. In the month and agenda views, each day's events in turn, those behind "+N more"
-    /// included.</summary>
+    /// included. In the timeline, only the events drawn, near the view.</summary>
     public async Task<IReadOnlyList<string>> EventsAsync() => await Element.Locator(SchedulerMarks.Starts)
         .EvaluateAllAsync<string[]>("events => events.map(item => item.dataset.text ?? '')");
 
-    private async Task<IReadOnlyList<DateOnly>> PeriodAsync() => await ViewAsync() == SchedulerView.Agenda
-        ? await AgendaDaysAsync()
-        : [.. (await Element.Locator(SchedulerMarks.Period).EvaluateAllAsync<string[]>(
-            "days => days.map(day => day.dataset.date)")).Select(SchedulerMarks.Date)];
+    private async Task<IReadOnlyList<DateOnly>> PeriodAsync() => await ViewAsync() switch
+    {
+        SchedulerView.Agenda => await AgendaDaysAsync(),
+        SchedulerView.Timeline => await TimelineDaysAsync(),
+        _ => await DatesAsync(SchedulerMarks.Period),
+    };
+
+    private async Task<IReadOnlyList<DateOnly>> DatesAsync(string selector) => [.. (await Element.Locator(selector)
+        .EvaluateAllAsync<string[]>("days => days.map(day => day.dataset.date)")).Select(SchedulerMarks.Date)
+        .Distinct()];
+
+    private async Task<IReadOnlyList<DateOnly>> TimelineDaysAsync() => SchedulerMarks.TimelineDays(
+        await Grid.GetAttributeAsync("data-first-date"), await Grid.GetAttributeAsync("data-days"));
 
     private async Task<IReadOnlyList<DateOnly>> AgendaDaysAsync() =>
         SchedulerMarks.Dates(await Element.Locator(SchedulerMarks.Agenda).GetAttributeAsync("data-dates"));
@@ -83,8 +99,8 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
     }
 
     /// <summary>Clicks the first event shown with this text, as a user would, and waits for the app's
-    /// <c>OnItemClick</c>. In the month view, an event that shows only in a day's "+N more" list is clicked there,
-    /// after pressing "+N more". Throws when no event shown has that text.</summary>
+    /// <c>OnItemClick</c>. In the month view, or a timeline slot, an event that shows only in a "+N more" list is
+    /// clicked there, after pressing "+N more". Throws when no event shown has that text.</summary>
     public async Task OpenEventAsync(string text)
     {
         await ReadyAsync();
@@ -117,8 +133,19 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
     /// zone on one day, after going to that day: it focuses the first slot, widens the selection with Shift+Down Arrow
     /// and presses Space, as a keyboard user would, then waits for the app's <c>OnSlotSelect</c>.
     /// <paramref name="end"/> may be the next midnight. Both must fall on slot boundaries. The month view has no times
-    /// and throws, as does the agenda view.</summary>
-    public async Task SelectAsync(DateTime start, DateTime end)
+    /// and throws, as do the agenda view and a view that shows resources, where the overload that takes a resource
+    /// names one.</summary>
+    public Task SelectAsync(DateTime start, DateTime end) => SelectInAsync(start, end, null);
+
+    /// <summary>Selects the time from <paramref name="start"/> to <paramref name="end"/> in the row or column of the
+    /// resource with this name, as <see cref="SelectAsync(DateTime, DateTime)"/> does, widening it with Shift+Right
+    /// Arrow in the timeline; <c>OnSlotSelect</c> gets that resource's key. The resource must be drawn, in the timeline
+    /// or a resource's column. In the timeline, it first scrolls the slot into view, as its time may not be drawn yet.
+    /// </summary>
+    public Task SelectAsync(DateTime start, DateTime end, string resource) =>
+        SelectInAsync(start, end, resource);
+
+    private async Task SelectInAsync(DateTime start, DateTime end, string? resource)
     {
         await ReadyAsync();
         var view = await ViewAsync();
@@ -132,22 +159,42 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
         var (first, last) = SchedulerMarks.Slots(start, end, slots);
         var date = DateOnly.FromDateTime(start);
         await GoToAsync(date);
-        await PressAsync(date, first, last - first);
+        if (resource is null && await Element.Locator(SchedulerMarks.Resources).CountAsync() > 0)
+        {
+            throw new InvalidOperationException(SchedulerMarks.ResourceNeeded);
+        }
+
+        await PressAsync(date, first, last - first, resource is null ? null : await ResourcePlaceAsync(resource));
     }
 
     /// <summary>Selects the whole of <paramref name="date"/>, after going to that day: it focuses the day's all-day
     /// cell, or its day in the month view, and presses Space, as a keyboard user would, then waits for the app's
-    /// <c>OnSlotSelect</c>. The agenda view throws.</summary>
-    public async Task SelectAllDayAsync(DateOnly date)
+    /// <c>OnSlotSelect</c>. The agenda view and the timeline throw, as does a view with resource columns, where the
+    /// overload that takes a resource names one.</summary>
+    public Task SelectAllDayAsync(DateOnly date) => SelectAllDayInAsync(date, null);
+
+    /// <summary>Selects the whole of <paramref name="date"/> in the column of the resource with this name, as
+    /// <see cref="SelectAllDayAsync(DateOnly)"/> does, by its all-day cell in that resource's column;
+    /// <c>OnSlotSelect</c> gets that resource's key. The view must have resource columns.</summary>
+    public Task SelectAllDayAsync(DateOnly date, string resource) => SelectAllDayInAsync(date, resource);
+
+    private async Task SelectAllDayInAsync(DateOnly date, string? resource)
     {
         await ReadyAsync();
-        if (await ViewAsync() == SchedulerView.Agenda)
+        var view = await ViewAsync();
+        if (view is SchedulerView.Agenda or SchedulerView.Timeline)
         {
-            throw new InvalidOperationException(SchedulerMarks.NothingInAgenda);
+            throw new InvalidOperationException(view == SchedulerView.Agenda ? SchedulerMarks.NothingInAgenda
+                : SchedulerMarks.NoAllDayInTimeline);
         }
 
         await GoToAsync(date);
-        await PressAsync(date, -1, 0);
+        if (resource is null && await Element.Locator(SchedulerMarks.Resources).CountAsync() > 0)
+        {
+            throw new InvalidOperationException(SchedulerMarks.AllDayResourceNeeded);
+        }
+
+        await PressAsync(date, -1, 0, resource is null ? null : await ResourcePlaceAsync(resource));
     }
 
     /// <summary>Moves the first event shown with this text to start in the slot that holds <paramref name="start"/>, a
@@ -187,8 +234,9 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
 
     /// <summary>Moves the end of the first event shown with this text to the slot that holds <paramref name="end"/>, a
     /// wall time in the scheduler's zone, keeping how far into its slot it ends: it focuses the event, picks it up with
-    /// Space, moves its end with Shift and Up or Down Arrow and drops it with Enter, as a keyboard user would, then
-    /// waits for the app's answer. The month and agenda views throw, as does an event that can't be resized.</summary>
+    /// Space, moves its end with Shift and Up or Down Arrow, or Left or Right Arrow in the timeline, and drops it with
+    /// Enter, as a keyboard user would, then waits for the app's answer. The month and agenda views throw, as does an
+    /// event that can't be resized.</summary>
     public async Task ResizeAsync(string text, DateTime end)
     {
         await ReadyAsync();
@@ -236,6 +284,69 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
         await DragToAsync(text, item, date, await NumberAsync(item, "data-start-slot"));
     }
 
+    /// <summary>Moves the first event shown with this text to the resource with this name, keeping its times: it
+    /// focuses the event, picks it up with Space, moves it with Up or Down Arrow in the timeline, or Left or Right
+    /// Arrow between resource columns, and drops it with Enter, as a keyboard user would, then waits for the app's
+    /// answer. The resource must be drawn. A view without resources throws, as does an event that can't move or is on
+    /// that resource already.</summary>
+    public async Task MoveToResourceAsync(string text, string resource)
+    {
+        await ReadyAsync();
+        var item = await MovableAsync(text);
+        var (from, to) = await ResourceStepsAsync(text, item, resource);
+        var keyboard = Grid.Page.Keyboard;
+        await item.FocusAsync();
+        await keyboard.PressAsync(" ");
+        var timeline = await ViewAsync() == SchedulerView.Timeline;
+        var rtl = await Grid.EvaluateAsync<bool>("grid => getComputedStyle(grid).direction === 'rtl'");
+        var key = timeline ? to > from ? "ArrowDown" : "ArrowUp" : (to > from) != rtl ? "ArrowRight" : "ArrowLeft";
+        await PressTimesAsync(keyboard, key, Math.Abs(to - from));
+        await Commit.WaitAsync(Element, async () =>
+        {
+            await keyboard.PressAsync("Enter");
+            return true;
+        });
+    }
+
+    /// <summary>Drags the first event shown with this text with the mouse to the resource with this name, keeping its
+    /// times, as <see cref="MoveToResourceAsync(string, string)"/> moves it, then waits for the app's answer. Both the
+    /// event and that resource's row or column must be in view.</summary>
+    public async Task DragToResourceAsync(string text, string resource)
+    {
+        await ReadyAsync();
+        var item = await MovableAsync(text);
+        var (_, to) = await ResourceStepsAsync(text, item, resource);
+        var points = await item.EvaluateAsync<double[]?>(DragPoints, new object?[] { null, null, to })
+            ?? throw new InvalidOperationException($"\"{text}\" can't be dragged to {resource}: it or the "
+                + "resource's row or column is out of view or covered. Move it with MoveToResourceAsync.");
+        await DragBetweenAsync(points);
+    }
+
+    // The places among the resources of the one the event is on and the one with this name, which must differ.
+    private async Task<(int From, int To)> ResourceStepsAsync(string text, ILocator item, string resource)
+    {
+        var to = await ResourcePlaceAsync(resource);
+        var from = int.Parse((await item.EvaluateAsync<string>(
+            "item => item.closest('[data-resource]').dataset.resource"))!, CultureInfo.InvariantCulture);
+        return from == to ? throw new InvalidOperationException(SchedulerMarks.Unchanged(text)) : (from, to);
+    }
+
+    // The place among the scheduler's resources of the one with this name, read from its drawn header.
+    private async Task<int> ResourcePlaceAsync(string name)
+    {
+        var places = await Element.Locator(SchedulerMarks.Resources).EvaluateAllAsync<string?[]>(
+            "(headers, name) => headers.map(header => header.textContent.trim() === name ? header.dataset.resource "
+            + ": null)", name);
+        if (places.Length == 0)
+        {
+            throw new InvalidOperationException(SchedulerMarks.NoResources);
+        }
+
+        return places.FirstOrDefault(place => place is not null) is { } found
+            ? int.Parse(found, CultureInfo.InvariantCulture)
+            : throw new InvalidOperationException(SchedulerMarks.NoResource(name));
+    }
+
     private async Task<int> SlotsAsync() =>
         int.Parse((await Grid.GetAttributeAsync("data-slots"))!, CultureInfo.InvariantCulture);
 
@@ -266,13 +377,23 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
             ? throw new InvalidOperationException(SchedulerMarks.CantMove(text)) : item;
     }
 
-    // How many days and slots the event moves, after checking the day is shown and the move changes something.
+    // How many days, or columns with resource columns, and slots the event moves, after checking the day is shown and
+    // the move changes something. Between resource columns, it stays in its resource's.
     private async Task<(int Days, int Slots)> StepsAsync(string text, ILocator item, DateOnly date, int slot, int grow)
     {
-        var days = await Element.Locator(SchedulerMarks.Days).EvaluateAllAsync<string[]>(
-            "days => days.map(day => day.dataset.date)");
+        var resource = await item.EvaluateAsync<string?>(
+            "item => item.closest('[data-resource]')?.dataset.resource ?? null");
+        var timeline = await ViewAsync() == SchedulerView.Timeline;
+        var days = timeline
+            ? [.. (await TimelineDaysAsync()).Select(day => $"{day:yyyy-MM-dd}")]
+            : await Element.Locator(SchedulerMarks.Days).EvaluateAllAsync<string[]>(
+                "(days, resource) => days.filter(day => (day.dataset.resource ?? null) === resource)"
+                + ".map(day => day.dataset.date)", resource);
         var (from, to) = (Array.IndexOf(days, await item.GetAttributeAsync("data-start")),
             Array.IndexOf(days, $"{date:yyyy-MM-dd}"));
+        // Between resource columns each arrow moves one column, so a day takes one press per resource.
+        var perDay = resource is null || timeline || days.Length == 0 ? 1 : await Element
+            .Locator($"[role=columnheader][data-resource][data-date=\"{days[0]}\"]").CountAsync();
         if (to < 0)
         {
             throw new InvalidOperationException(SchedulerMarks.NotShown(date));
@@ -286,17 +407,33 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
 
         var slots = slot - await NumberAsync(item, "data-start-slot");
         return to == from && slots == 0 && grow == 0
-            ? throw new InvalidOperationException(SchedulerMarks.Unchanged(text)) : (to - from, slots);
+            ? throw new InvalidOperationException(SchedulerMarks.Unchanged(text)) : ((to - from) * perDay, slots);
     }
 
     private async Task PressMoveAsync(string text, ILocator item, DateOnly date, int slot, int grow)
     {
         var (days, slots) = await StepsAsync(text, item, date, slot, grow);
-        var month = await ViewAsync() == SchedulerView.Month;
+        var view = await ViewAsync();
+        var month = view == SchedulerView.Month;
         var rtl = await Grid.EvaluateAsync<bool>("grid => getComputedStyle(grid).direction === 'rtl'");
         var keyboard = Grid.Page.Keyboard;
         await item.FocusAsync();
         await keyboard.PressAsync(" ");
+        if (view == SchedulerView.Timeline)
+        {
+            // Time runs across the timeline: Left and Right Arrow move a slot, or a day for an all-day event.
+            var perDay = slot < 0 ? 1 : await SlotsAsync();
+            var along = days * perDay + slots;
+            await PressTimesAsync(keyboard, (along > 0) != rtl ? "ArrowRight" : "ArrowLeft", Math.Abs(along));
+            await PressTimesAsync(keyboard, (grow > 0) != rtl ? "Shift+ArrowRight" : "Shift+ArrowLeft", Math.Abs(grow));
+            await Commit.WaitAsync(Element, async () =>
+            {
+                await keyboard.PressAsync("Enter");
+                return true;
+            });
+            return;
+        }
+
         // In the month view Up and Down Arrow move a week, so they take the whole weeks and the arrows across the rest.
         var (weeks, across) = month ? (days / 7, days % 7) : (0, days);
         await PressTimesAsync(keyboard, (across > 0) != rtl ? "ArrowRight" : "ArrowLeft", Math.Abs(across));
@@ -317,34 +454,56 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
         }
     }
 
-    // Presses the event near its top, in the slot it starts in, and lets go at the same height in the target slot, or
-    // in the middle of the target day for an event that moves by days. A bar across days is pressed in its start day,
-    // since the move counts from the day pressed. A short first move starts the drag.
+    // A bar across days is pressed in its start day, since the move counts from the day pressed.
     private async Task DragToAsync(string text, ILocator item, DateOnly date, int slot)
     {
         await StepsAsync(text, item, date, slot, 0);
-        var points = await item.EvaluateAsync<double[]?>("""
-            (item, [date, slot]) => {
-                const grid = item.closest('[role=grid]');
-                const month = grid.dataset.month !== undefined;
-                const target = grid.querySelector(month ? `[data-part=day][data-date="${date}"]`
-                    : `[role=gridcell][data-date="${date}"][data-slot="${slot}"]`);
-                const [box, from, to] = [item, item.closest('[role=gridcell]'), target]
-                    .map(element => element.getBoundingClientRect());
-                const byDays = month || slot < 0;
-                const x = (Math.max(box.left, from.left) + Math.min(box.right, from.right)) / 2;
-                const y = byDays ? box.top + box.height / 2 : box.top + 2;
-                const dropX = to.left + to.width / 2;
-                const dropY = byDays ? to.top + to.height / 2 : to.top + y - from.top;
-                // Another event can lie over the target slot, so the drop point only has to be in view.
-                const view = grid.parentElement.getBoundingClientRect();
-                const shown = dropX >= Math.max(view.left, 0) && dropX < Math.min(view.right, innerWidth)
-                    && dropY >= Math.max(view.top, 0) && dropY < Math.min(view.bottom, innerHeight);
-                return item.contains(document.elementFromPoint(x, y)) && shown ? [x, y, dropX, dropY] : null;
-            }
-            """, new object[] { $"{date:yyyy-MM-dd}", slot })
+        var points = await item.EvaluateAsync<double[]?>(DragPoints, new object?[] { $"{date:yyyy-MM-dd}", slot, null })
             ?? throw new InvalidOperationException($"\"{text}\" can't be dragged there: it or its target is out of "
                 + "view or covered. Move it with MoveAsync.");
+        await DragBetweenAsync(points);
+    }
+
+    // Where a drag presses an event and lets it go, in the cell of the date and slot (null for the event's own) in the
+    // row or column of the resource at the place given (null for its own), or null when either is out of view.
+    private const string DragPoints = """
+        (item, [date, slot, place]) => {
+            const grid = item.closest('[role=grid]');
+            const cell = item.closest('[role=gridcell]');
+            const month = grid.dataset.month !== undefined;
+            const timeline = grid.dataset.timeline !== undefined;
+            const resource = place === null ? item.closest('[data-resource]')?.dataset.resource : String(place);
+            date ??= cell.dataset.date;
+            slot ??= Number(cell.dataset.slot);
+            const row = timeline ? `[role=row][data-resource="${resource}"] ` : '';
+            const column = resource === undefined ? '' : `[data-resource="${resource}"]`;
+            const target = grid.querySelector(month ? `[data-part=day][data-date="${date}"]`
+                : `${row}[role=gridcell][data-date="${date}"][data-slot="${slot}"]${column}`);
+            if (!target) {
+                return null;
+            }
+
+            const [box, from, to] = [item, cell, target].map(element => element.getBoundingClientRect());
+            const byDays = month || slot < 0;
+            const y = byDays || timeline ? box.top + box.height / 2 : box.top + 2;
+            const bare = x => item.contains(document.elementFromPoint(x, y))
+                && !document.elementFromPoint(x, y).closest('[data-part=resize]');
+            const x = timeline ? [...Array(Math.ceil(box.width / 4)).keys()].map(step => box.left + 2 + step * 4)
+                    .find(bare) ?? box.left + 2
+                : (Math.max(box.left, from.left) + Math.min(box.right, from.right)) / 2;
+            const dropX = timeline ? to.left + x - from.left : to.left + to.width / 2;
+            const dropY = byDays && !timeline ? to.top + to.height / 2 : to.top + y - from.top;
+            // Another event can lie over the target slot, so the drop point only has to be in view.
+            const view = grid.parentElement.getBoundingClientRect();
+            const shown = dropX >= Math.max(view.left, 0) && dropX < Math.min(view.right, innerWidth)
+                && dropY >= Math.max(view.top, 0) && dropY < Math.min(view.bottom, innerHeight);
+            return item.contains(document.elementFromPoint(x, y)) && shown ? [x, y, dropX, dropY] : null;
+        }
+        """;
+
+    // Presses at the first point and lets go at the second, after a short first move that starts the drag.
+    private async Task DragBetweenAsync(double[] points)
+    {
         var mouse = Grid.Page.Mouse;
         await Commit.WaitAsync(Element, async () =>
         {
@@ -357,13 +516,38 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
         });
     }
 
-    private async Task PressAsync(DateOnly date, int slot, int wider)
+    // Focuses a slot, in a resource's row or column when given, widens the selection along the time and presses Space.
+    // In the timeline, the slot is scrolled into view first, and drawn once the script reports the scroll.
+    private async Task PressAsync(DateOnly date, int slot, int wider, int? resource)
     {
-        var cell = Grid.Locator($"[role=gridcell][data-date=\"{date:yyyy-MM-dd}\"][data-slot=\"{slot}\"]");
+        var place = resource is { } given ? $"[data-resource=\"{given}\"]" : "";
+        var cell = Grid.Locator($"[role=gridcell][data-date=\"{date:yyyy-MM-dd}\"][data-slot=\"{slot}\"]{place}");
+        var timeline = await ViewAsync() == SchedulerView.Timeline;
+        if (timeline)
+        {
+            await Grid.EvaluateAsync("""
+                (grid, [date, slot]) => {
+                    const scroller = grid.parentElement;
+                    const day = Math.round((Date.parse(date) - Date.parse(grid.dataset.firstDate)) / 86400000);
+                    const width = grid.querySelector('[data-slot-head]').getBoundingClientRect().width;
+                    const names = grid.querySelector('[role=row][aria-rowindex="2"] [role=columnheader]').offsetWidth;
+                    const left = (day * Number(grid.dataset.slots) + slot) * width;
+                    const scrolled = Math.abs(scroller.scrollLeft);
+                    if (left < scrolled || left + width > scrolled + scroller.clientWidth - names) {
+                        scroller.scrollLeft = (getComputedStyle(grid).direction === 'rtl' ? -1 : 1) * left;
+                    }
+                }
+                """, new object[] { $"{date:yyyy-MM-dd}", slot });
+            await Assertions.Expect(cell).ToHaveCountAsync(1);
+        }
+
         await cell.FocusAsync();
+        var key = !timeline ? "Shift+ArrowDown"
+            : await Grid.EvaluateAsync<bool>("grid => getComputedStyle(grid).direction === 'rtl'") ? "Shift+ArrowLeft"
+            : "Shift+ArrowRight";
         for (var step = 0; step < wider; step++)
         {
-            await Grid.Page.Keyboard.PressAsync("Shift+ArrowDown");
+            await Grid.Page.Keyboard.PressAsync(key);
         }
 
         await Commit.WaitAsync(Element, async () =>

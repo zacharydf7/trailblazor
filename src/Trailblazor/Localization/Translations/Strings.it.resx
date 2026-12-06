@@ -2741,6 +2741,21 @@
   <data name="Scheduler.CantMove" xml:space="preserve">
     <value>L'evento non può essere spostato a quell'orario.</value>
   </data>
+  <data name="Scheduler.Timeline" xml:space="preserve">
+    <value>Sequenza temporale</value>
+  </data>
+  <data name="Scheduler.Resource" xml:space="preserve">
+    <value>Risorsa</value>
+  </data>
+  <data name="Scheduler.PreviousPeriod" xml:space="preserve">
+    <value>Periodo precedente</value>
+  </data>
+  <data name="Scheduler.NextPeriod" xml:space="preserve">
+    <value>Periodo successivo</value>
+  </data>
+  <data name="Scheduler.ResizeAlongKeys" xml:space="preserve">
+    <value>Maiusc con Freccia sinistra o destra sposta la fine.</value>
+  </data>
   <data name="ErrorBoundary.Message" xml:space="preserve">
     <value>Si è verificato un errore.</value>
   </data>

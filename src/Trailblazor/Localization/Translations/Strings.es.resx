@@ -2741,6 +2741,21 @@
   <data name="Scheduler.CantMove" xml:space="preserve">
     <value>El evento no se puede mover a esa hora.</value>
   </data>
+  <data name="Scheduler.Timeline" xml:space="preserve">
+    <value>Cronograma</value>
+  </data>
+  <data name="Scheduler.Resource" xml:space="preserve">
+    <value>Recurso</value>
+  </data>
+  <data name="Scheduler.PreviousPeriod" xml:space="preserve">
+    <value>Período anterior</value>
+  </data>
+  <data name="Scheduler.NextPeriod" xml:space="preserve">
+    <value>Período siguiente</value>
+  </data>
+  <data name="Scheduler.ResizeAlongKeys" xml:space="preserve">
+    <value>Mayús con Flecha izquierda o derecha mueve su final.</value>
+  </data>
   <data name="ErrorBoundary.Message" xml:space="preserve">
     <value>Algo salió mal.</value>
   </data>

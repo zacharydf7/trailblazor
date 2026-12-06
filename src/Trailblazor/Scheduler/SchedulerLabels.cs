@@ -152,4 +152,23 @@ public sealed record SchedulerLabels
     /// <summary>The change time dialog's error when the app's <c>CanMove</c> refuses the time without a reason, for
     /// <see cref="TbStrings.SchedulerCantMove"/>.</summary>
     public string? CantMove { get; init; }
+
+    /// <summary>The timeline view's button, for <see cref="TbStrings.SchedulerTimeline"/>.</summary>
+    public string? Timeline { get; init; }
+
+    /// <summary>Heads the timeline's column of resource names and labels the change time dialog's resource field, for
+    /// <see cref="TbStrings.SchedulerResource"/>.</summary>
+    public string? Resource { get; init; }
+
+    /// <summary>Names the button that shows the days before in a timeline that shows neither 1 nor 7 days, for
+    /// <see cref="TbStrings.SchedulerPreviousPeriod"/>.</summary>
+    public string? PreviousPeriod { get; init; }
+
+    /// <summary>Names the button that shows the days after in a timeline that shows neither 1 nor 7 days, for
+    /// <see cref="TbStrings.SchedulerNextPeriod"/>.</summary>
+    public string? NextPeriod { get; init; }
+
+    /// <summary>Added to <see cref="PickedUp"/> in the timeline when the event can be resized, for
+    /// <see cref="TbStrings.SchedulerResizeAlongKeys"/>.</summary>
+    public string? ResizeAlongKeys { get; init; }
 }

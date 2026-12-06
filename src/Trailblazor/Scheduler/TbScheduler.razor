@@ -2,12 +2,15 @@
 @typeparam TEvent
 @inherits TbComponentBase
 
-@* A layout grid: a row of day headers, a row of all-day cells, then a row per slot, or in the month view a row of
-   weekdays, then a row per week. Rows are display: contents, so every cell sits in one CSS grid, and each event is a
-   button inside the cell where it starts, stretched over its length. The agenda view is a list of days instead. *@
+@* A layout grid: a row of day headers, with a row of resource headers under them when days have resource columns, a
+   row of all-day cells, then a row per slot, or in the month view a row of weekdays, then a row per week. Rows are
+   display: contents, so every cell sits in one CSS grid, and each event is a button inside the cell where it starts,
+   stretched over its length. The timeline turns that on its side, a row per resource, and draws only the rows and
+   columns in view. The agenda view is a list of days instead. *@
 <div @attributes="AdditionalAttributes" role="group" aria-label="@AriaLabel" style="@Style" data-commits="@_handled"
      data-view="@ViewMark(_view)" data-static="@(AssignedRenderMode is null && !RendererInfo.IsInteractive ? "" : null)"
-     class="@ClassNames.Join("tb-scheduler", ClassNames.Modifier("tb-scheduler", _view), Class)">
+     class="@ClassNames.Join("tb-scheduler", ClassNames.Modifier("tb-scheduler", _view),
+                             HasResourceColumns ? "tb-scheduler--resource-columns" : null, Class)">
     <div class="tb-scheduler__toolbar" data-part="toolbar">
         <TbButton Variant="Trailblazor.Variant.Outlined" Size="Size.Small" BusyWhileRunning="false" data-part="today"
                   OnClick="TodayAsync">@TodayLabel</TbButton>
@@ -42,12 +45,19 @@
             <div @ref="_grid" role="@(IsAgenda ? null : "grid")" data-part="grid"
                  aria-multiselectable="@(IsAgenda ? null : "true")" aria-label="@(IsAgenda ? null : PeriodText)"
                  aria-busy="@(_busy ? "true" : null)"
-                 aria-rowcount="@(IsAgenda ? null : IsMonth ? _days.Count / 7 + 1 : Slots + 2)"
-                 aria-colcount="@(IsAgenda ? null : IsMonth ? 7 : _days.Count + 1)" style="@GridStyle" data-step="@Step"
+                 aria-rowcount="@(IsAgenda ? null : IsMonth ? _days.Count / 7 + 1 : IsTimeline ? ResourceList.Count + 2
+                                 : Slots + 1 + HeadRows)"
+                 aria-colcount="@(IsAgenda ? null : IsMonth ? 7 : IsTimeline ? _axis.Slots + 1
+                                 : _days.Count * ColumnsPerDay + 1)" style="@GridStyle" data-step="@Step"
                  data-month="@(IsMonth ? "" : null)" data-first-day="@((int)DateCulture.DateTimeFormat.FirstDayOfWeek)"
                  data-workweek="@(_view == SchedulerView.WorkWeek ? "" : null)"
                  data-work-first="@WorkFirst" data-work-last="@WorkLast" data-slots="@Slots"
-                 data-ready="@(_script is null ? null : "")" data-checks="@(CanMove is null ? null : "")"
+                 data-ready="@(IsReady ? "" : null)" data-checks="@(CanMove is null ? null : "")"
+                 data-timeline="@(IsTimeline ? "" : null)"
+                 data-first-date="@(IsTimeline ? CalendarDates.Iso(_days[0]) : null)"
+                 data-days="@(IsTimeline ? _days.Count : null)" data-rows="@(IsTimeline ? ResourceList.Count : null)"
+                 data-row-window="@(IsTimeline ? Window(_rows) : null)"
+                 data-column-window="@(IsTimeline ? Window(_columns) : null)"
                  class="@(IsAgenda ? null : "tb-scheduler__grid")">
                 @if (IsAgenda)
                 {
@@ -57,16 +67,27 @@
                 {
                     @Month
                 }
+                else if (IsTimeline)
+                {
+                    @Timeline
+                }
                 else
                 {
+                    var columns = _days.Count * ColumnsPerDay;
                     <div role="row" aria-rowindex="1" class="tb-scheduler__row tb-scheduler__head">
-                        <div role="columnheader" class="tb-scheduler__corner" data-part="zone">@ZoneText</div>
+                        <div role="columnheader" class="tb-scheduler__corner" data-part="zone"
+                             aria-rowspan="@(HasResourceColumns ? 2 : null)">@ZoneText</div>
                         @for (var day = 0; day < _days.Count; day++)
                         {
                             var date = _days[day];
                             var today = date == Today;
+                            @* With resource columns, the resources' headers carry the dates the scripts read. *@
                             <div role="columnheader" aria-current="@(today ? "date" : null)"
-                                 data-date="@CalendarDates.Iso(date)"
+                                 data-date="@(HasResourceColumns ? null : CalendarDates.Iso(date))"
+                                 data-day="@(HasResourceColumns ? CalendarDates.Iso(date) : null)"
+                                 aria-colindex="@(HasResourceColumns ? day * ColumnsPerDay + 2 : null)"
+                                 aria-colspan="@(HasResourceColumns ? ColumnsPerDay : null)"
+                                 style="@(HasResourceColumns ? $"grid-column: span {ColumnsPerDay}" : null)"
                                  class="@ClassNames.Join("tb-scheduler__day",
                                                          today ? "tb-scheduler__day--today" : null)">
                                 <span class="tb-visually-hidden">@date.ToString("D", DateCulture)</span>
@@ -75,14 +96,29 @@
                             </div>
                         }
                     </div>
-                    <div role="row" aria-rowindex="2" class="tb-scheduler__row tb-scheduler__all-day-row">
+                    @if (HasResourceColumns)
+                    {
+                        <div role="row" aria-rowindex="2" class="tb-scheduler__row tb-scheduler__head">
+                            @for (var column = 0; column < columns; column++)
+                            {
+                                <div role="columnheader" data-part="resource" aria-colindex="@(column + 2)"
+                                     data-date="@CalendarDates.Iso(_days[DayOf(column)])"
+                                     data-resource="@ResourceAt(column)" class="tb-scheduler__resource-head">
+                                    @ResourceList[ResourceAt(column)].Name
+                                </div>
+                            }
+                        </div>
+                    }
+                    <div role="row" aria-rowindex="@(HeadRows + 1)" class="tb-scheduler__row tb-scheduler__all-day-row">
                         <div role="rowheader" class="tb-scheduler__time tb-scheduler__time--all-day">@AllDayLabel</div>
-                        @for (var day = 0; day < _days.Count; day++)
+                        @for (var each = 0; each < columns; each++)
                         {
-                            var column = day;
-                            <div role="gridcell" data-part="all-day" data-date="@CalendarDates.Iso(_days[day])"
+                            var column = each;
+                            <div role="gridcell" data-part="all-day"
+                                 data-date="@CalendarDates.Iso(_days[DayOf(column)])"
+                                 data-resource="@(HasResourceColumns ? ResourceAt(column) : null)"
                                  data-slot="-1" tabindex="-1" class="tb-scheduler__all-day">
-                                <span class="tb-visually-hidden">@SlotName(day, -1)</span>
+                                <span class="tb-visually-hidden">@SlotName(column, -1)</span>
                                 @foreach (var bar in _bars[column])
                                 {
                                     <button type="button" data-part="event" data-text="@ItemText(bar.Item)"
@@ -109,8 +145,8 @@
                     @for (var slot = 0; slot < Slots; slot++)
                     {
                         var row = slot;
-                        var onHour = (row * SlotDuration).Ticks % TimeSpan.TicksPerHour == 0;
-                        <div role="row" aria-rowindex="@(row + 3)"
+                        var onHour = _axis.IsOnHour(row);
+                        <div role="row" aria-rowindex="@(row + HeadRows + 2)" data-row-slot="@row"
                              class="@ClassNames.Join("tb-scheduler__row", onHour ? "tb-scheduler__row--hour" : null,
                                         IsPrinted(row) ? null : "tb-scheduler__row--unprinted")">
                             <div role="rowheader"
@@ -118,14 +154,15 @@
                                                          onHour ? null : "tb-scheduler__time--minor")">
                                 @TimeText(SlotStart(0, row))
                             </div>
-                            @for (var day = 0; day < _days.Count; day++)
+                            @for (var each = 0; each < columns; each++)
                             {
-                                var column = day;
-                                <div role="gridcell" data-part="slot" data-date="@CalendarDates.Iso(_days[day])"
-                                     data-slot="@row"
-                                     data-home="@(IsHome(day, row) ? "" : null)" tabindex="@(IsHome(day, row) ? 0 : -1)"
-                                     class="@SlotClass(day, row)">
-                                    <span class="tb-visually-hidden">@SlotName(day, row)</span>
+                                var column = each;
+                                <div role="gridcell" data-part="slot"
+                                     data-date="@CalendarDates.Iso(_days[DayOf(column)])" data-slot="@row"
+                                     data-resource="@(HasResourceColumns ? ResourceAt(column) : null)"
+                                     data-home="@(IsHome(column, row) ? "" : null)"
+                                     tabindex="@(IsHome(column, row) ? 0 : -1)" class="@SlotClass(DayOf(column), row)">
+                                    <span class="tb-visually-hidden">@SlotName(column, row)</span>
                                     @foreach (var piece in _cells[(column, row)])
                                     {
                                         <button type="button" data-part="event" data-text="@ItemText(piece.Item)"
@@ -155,7 +192,7 @@
                                             }
                                         </button>
                                     }
-                                    @if (now is { } at && at.Day == column && at.Slot == row)
+                                    @if (now is { } at && at.Day == DayOf(column) && at.Slot == row)
                                     {
                                         <div data-part="now" aria-hidden="true" class="tb-scheduler__now"
                                              style="--_tb-offset: @Css(at.Offset)"></div>
@@ -177,6 +214,9 @@
 
 @code {
     private bool IsMonth => _view == SchedulerView.Month;
+
+    // The rows of headers over a grid of times: the days, and the resources under them when there are resource columns.
+    private int HeadRows => HasResourceColumns ? 2 : 1;
 
     private bool IsAgenda => _view == SchedulerView.Agenda;
 
@@ -296,6 +336,127 @@
                     </div>
                 }
             </div>
+        }
+    </text>;
+
+    // The timeline: a row of days and a row of slot times, then a row per resource, with the resource's name as its
+    // header. Only the rows and columns in view and some either side are drawn, each placed by its index, so the grid
+    // keeps its whole size as it scrolls.
+    private RenderFragment Timeline => @<text>
+        @{
+            var columns = TimelineColumns();
+            var join = Labels.Join ?? Localizer[TbStrings.SchedulerJoin];
+            var now = TimelineNow;
+        }
+        <div role="row" aria-rowindex="1" class="tb-scheduler__timeline-head">
+            <div role="columnheader" aria-colindex="1" class="tb-scheduler__corner" data-part="zone">@ZoneText</div>
+            @foreach (var cell in _timelineDays
+                .Where(cell => cell.First + cell.Count > _columns.First && cell.First <= _columns.Last))
+            {
+                var date = DateOnly.FromDateTime(cell.Start);
+                <div role="columnheader" aria-colindex="@(cell.First + 2)" aria-colspan="@cell.Count"
+                     data-day="@CalendarDates.Iso(date)" aria-current="@(date == Today ? "date" : null)"
+                     style="@DaySpanStyle(cell)" class="tb-scheduler__timeline-day">
+                    <span class="tb-scheduler__timeline-date">@date.ToString("D", DateCulture)</span>
+                </div>
+            }
+        </div>
+        <div role="row" aria-rowindex="2" class="tb-scheduler__timeline-head tb-scheduler__timeline-head--slots">
+            <div role="columnheader" aria-colindex="1" class="tb-scheduler__corner">
+                @(Labels.Resource ?? Localizer[TbStrings.SchedulerResource])
+            </div>
+            @foreach (var slot in columns.Select(column => column.Column))
+            {
+                <div @key="slot" role="columnheader" aria-colindex="@(slot + 2)" data-slot-head="@slot"
+                     style="@ColumnStyle(slot)"
+                     class="@ClassNames.Join("tb-scheduler__timeline-time",
+                                _axis.IsOnHour(slot) ? null : "tb-scheduler__time--minor")">
+                    @TimeText(_axis.WallAt(slot))
+                </div>
+            }
+        </div>
+        @foreach (var row in DrawnRows)
+        {
+            var bars = TimelineBars(row);
+            var name = ResourceList[row].Name;
+            <div @key="row" role="row" aria-rowindex="@(row + 3)" data-resource="@row" style="@RowStyle(row)"
+                 class="tb-scheduler__timeline-row">
+                <div role="rowheader" aria-colindex="1" data-part="resource" data-resource="@row"
+                     class="tb-scheduler__resource">
+                    @name
+                </div>
+                @foreach (var shared in columns)
+                {
+                    var column = shared.Column;
+                    var hidden = TimelineHidden(row, column);
+                    @* Keyed, so a cell and a focused event in it stay the same elements as the drawn columns shift.
+                       Named by aria-label, not hidden text as in the other views: an element more per cell is slow
+                       to draw while scrolling. *@
+                    <div @key="column" role="gridcell" aria-colindex="@(column + 2)" data-part="slot"
+                         data-date="@shared.Date" data-slot="@shared.Slot" data-resource="@row"
+                         aria-label="@TimelineCellName(join, name, shared.Text, row, column)"
+                         data-home="@(IsTimelineHome(row, column) ? "" : null)"
+                         tabindex="@(IsTimelineHome(row, column) ? 0 : -1)" style="@shared.Style" class="@shared.Class">
+                        @foreach (var bar in bars[column])
+                        {
+                            <button type="button" data-part="event" data-text="@ItemText(bar.Item)" tabindex="-1"
+                                    data-held="@(IsHeldEvent(bar.Item) ? "" : null)"
+                                    style="@TimelineEventStyle(bar, column)"
+                                    aria-label="@EventLabel(bar.Item, IsAllDay(bar.Item))"
+                                    @attributes="MoveAttributes(bar.Item)"
+                                    class="@ClassNames.Join("tb-scheduler__event", "tb-scheduler__event--timeline",
+                                               bar.Continues ? "tb-scheduler__event--continues" : null,
+                                               bar.GoesOn ? "tb-scheduler__event--goes-on" : null)"
+                                    @onclick="_open.For(bar.Item)">
+                                @EventContent(bar.Item, null)
+                                @if (!bar.GoesOn && IsResizable(bar.Item))
+                                {
+                                    <span data-part="resize" aria-hidden="true" class="tb-scheduler__resize"></span>
+                                }
+                            </button>
+                        }
+                        @if (hidden > 0)
+                        {
+                            <TbPopover Title="@Join(name, shared.Text)"
+                                       Open="_moreCell == (row, column)"
+                                       OpenChanged="open => MoreCellChanged((row, column), open)" MaxHeight="20rem"
+                                       class="tb-scheduler__more">
+                                <Trigger>
+                                    <button type="button" @attributes="context.Attributes" data-part="more"
+                                            tabindex="-1" class="tb-scheduler__more-button">
+                                        @MoreText(hidden)
+                                    </button>
+                                </Trigger>
+                                <ChildContent>
+                                    <ul class="tb-scheduler__more-list">
+                                        @foreach (var listed in TimelineListed(row, column))
+                                        {
+                                            var first = listed.Lane >= TimelineEventRows
+                                                && Math.Max((int)Math.Floor(listed.From), _columns.First) == column;
+                                            <li>
+                                                <button type="button" data-part="event"
+                                                        data-text="@ItemText(listed.Item)"
+                                                        data-copy="@(first ? null : "")"
+                                                        aria-label="@ListedEventLabel(listed.Item)"
+                                                        data-context-key="@MenuKey(listed.Item)"
+                                                        class="tb-scheduler__event tb-scheduler__event--listed"
+                                                        @onclick="_open.For(listed.Item)">
+                                                    @EventContent(listed.Item, MonthTimeText(listed.Item))
+                                                </button>
+                                            </li>
+                                        }
+                                    </ul>
+                                </ChildContent>
+                            </TbPopover>
+                        }
+                    </div>
+                }
+            </div>
+        }
+        @if (now is { } at)
+        {
+            <div data-part="now" aria-hidden="true" class="tb-scheduler__now tb-scheduler__now--timeline"
+                 style="--_tb-at: @Css(at)"></div>
         }
     </text>;
 

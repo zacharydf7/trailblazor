@@ -1,0 +1,42 @@
+<TbScheduler TEvent="Booking" AriaLabel="Park vehicle bookings" Items="_bookings" Date="Start" TimeZone="ParkTime"
+             View="SchedulerView.Timeline" Views="[SchedulerView.Timeline, SchedulerView.Week]" TimelineDays="3"
+             TimelineEventRows="1" SlotDuration="TimeSpan.FromHours(1)" Resources="Vehicles"
+             ItemResource="booking => booking.Vehicle" ItemStart="booking => booking.Start"
+             ItemEnd="booking => booking.End" ItemText="booking => booking.Title" OnMove="Move" />
+<output>@_said</output>
+
+@code {
+    private static readonly TimeZoneInfo ParkTime = TimeZoneInfo.FindSystemTimeZoneById("America/Denver");
+    private static readonly DateOnly Start = new(2026, 6, 15);
+    private string _said = "";
+
+    private static readonly IReadOnlyList<SchedulerResource> Vehicles =
+    [
+        new("truck-1", "Truck 1"), new("truck-2", "Truck 2"), new("truck-3", "Truck 3"), new("van", "Van"),
+        new("boat", "Patrol boat"), new("atv", "ATV"),
+    ];
+
+    private readonly List<Booking> _bookings =
+    [
+        new("Trail crew", "truck-1", At(15, 7), At(15, 16)),
+        new("Fence repair", "truck-2", At(15, 9), At(15, 12)),
+        new("Supply run", "truck-2", At(15, 10), At(15, 13)),
+        new("Ranger patrol", "truck-2", At(15, 11), At(15, 14)),
+        new("School group", "van", At(16, 8), At(16, 15)),
+        new("Lake survey", "boat", At(16, 10), At(16, 13)),
+        new("Campground rounds", "atv", At(17, 6), At(17, 9)),
+    ];
+
+    private void Move(SchedulerMove<Booking> move)
+    {
+        var vehicle = (string)move.ResourceKey!;
+        _bookings[_bookings.IndexOf(move.Item)] =
+            move.Item with { Vehicle = vehicle, Start = move.Start, End = move.End };
+        _said = $"Moved {move.Item.Title} to {Vehicles.First(each => Equals(each.Key, vehicle)).Name}, "
+            + $"{TimeZoneInfo.ConvertTime(move.Start, ParkTime):ddd h:mm tt}";
+    }
+
+    private static DateTimeOffset At(int day, int hour) => new(2026, 6, day, hour, 0, 0, TimeSpan.FromHours(-6));
+
+    private sealed record Booking(string Title, string Vehicle, DateTimeOffset Start, DateTimeOffset End);
+}

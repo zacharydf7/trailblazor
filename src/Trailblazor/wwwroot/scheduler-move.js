@@ -9,13 +9,15 @@ const daysBetween = (from, to) => Math.round((toDate(to).getTime() - toDate(from
 
 // Moves and resizes a scheduler's events by pointer and with the keyboard pick-up. The server writes each movable
 // event's key, the date and slot it starts in and how many slots it covers, and each slot's time; this works only in
-// dates and slot numbers. .NET turns them into times, asks the app's CanMove and raises OnMove, so no time math or
-// formatting happens here.
-export function attachMoves(grid, events) {
+// dates, slot numbers and resources' places. .NET turns them into times, asks the app's CanMove and raises OnMove, so
+// no time math or formatting happens here. The day columns run time down the page, and the timeline across it, each
+// with its own geometry; a lane is a column there and a resource's row here.
+export function attachMoves(grid, events, timeline) {
     const root = /** @type {HTMLElement} */ (grid.closest('.tb-scheduler'));
     const reasons = createReasons();
     const isMonth = () => grid.dataset.month !== undefined;
     const slots = () => Number(grid.dataset.slots);
+    // The columns' headers, a day's or, with resource columns, a resource's within a day.
     /** @returns {HTMLElement[]} */
     const columns = () => [...grid.querySelectorAll('[role="columnheader"][data-date]')];
     /** @returns {HTMLElement[]} */
@@ -63,13 +65,16 @@ export function attachMoves(grid, events) {
     };
 
     const laneDate = lane => (isMonth() ? days()[lane] : columns()[lane])?.dataset.date;
+    // The place among the resources of a resource's column, or -1 to keep the event's resource.
+    const laneResource = lane => Number(isMonth() ? -1 : columns()[lane]?.dataset.resource ?? -1);
 
-    // Where the event would go: the date and slot it starts in, and how many slots its end moves.
+    // Where the event would go: the date and slot it starts in, how many slots its end moves, and its resource.
     const targetOf = (button, mode, grab, here) => {
         const steps = here.slot - grab.slot;
         if (mode === 'resize') {
             const length = Number(button.dataset.length);
-            return { date: button.dataset.start, slot: Number(button.dataset.startSlot), grow: Math.max(steps, 1 - length) };
+            return { date: button.dataset.start, slot: Number(button.dataset.startSlot),
+                grow: Math.max(steps, 1 - length), resource: -1 };
         }
 
         const start = Number(button.dataset.startSlot);
@@ -77,6 +82,7 @@ export function attachMoves(grid, events) {
             date: addDays(button.dataset.start, daysBetween(laneDate(grab.lane), laneDate(here.lane))),
             slot: start < 0 || isMonth() ? start : start + steps,
             grow: 0,
+            resource: laneResource(here.lane),
         };
     };
 
@@ -92,23 +98,65 @@ export function attachMoves(grid, events) {
     };
 
     // The time a slot starts at, as its row's header writes it, for the label beside the event as it moves.
-    const slotTime = slot => grid.querySelector(`[role="row"][aria-rowindex="${(slot % slots() + slots()) % slots() + 3}"]`
+    const slotTime = slot => grid.querySelector(`[role="row"][data-row-slot="${(slot % slots() + slots()) % slots()}"]`
         + ' [role="rowheader"]')?.textContent?.trim() ?? '';
 
+    const laneOf = button => {
+        const cell = cellOf(button);
+        return (isMonth() ? days() : columns()).findIndex(lane => lane.dataset.date === cell?.dataset.date
+            && lane.dataset.resource === cell?.dataset.resource);
+    };
+
+    // Up and Down move a picked-up event a slot, or in the month view a week, and Left and Right a column; Shift with
+    // Up or Down moves its end.
+    const stepInColumns = (key, shiftKey, picked) => {
+        const { here } = picked;
+        const lanes = (isMonth() ? days() : columns()).length;
+        const resizing = shiftKey && (key === 'ArrowUp' || key === 'ArrowDown');
+        if (resizing && picked.button.dataset.resizable !== undefined) {
+            const length = Number(picked.button.dataset.length);
+            picked.grow = Math.max(picked.grow + (key === 'ArrowUp' ? -1 : 1), 1 - length);
+        } else if (key === 'ArrowUp' || key === 'ArrowDown') {
+            const sign = key === 'ArrowUp' ? -1 : 1;
+            if (isMonth()) {
+                here.lane = Math.min(Math.max(here.lane + 7 * sign, 0), lanes - 1);
+            } else if (timed(picked.button)) {
+                here.slot = Math.min(Math.max(here.slot + sign, 0), slots() - 1);
+            }
+        } else if (key === 'ArrowLeft' || key === 'ArrowRight') {
+            here.lane = Math.min(Math.max(here.lane + (key === 'ArrowLeft' ? -1 : 1), 0), lanes - 1);
+        } else {
+            return false;
+        }
+
+        return true;
+    };
+
+    const inColumns = {
+        at,
+        grabOf: button => ({ lane: laneOf(button), slot: timed(button) ? Number(cellOf(button).dataset.slot) : 0 }),
+        targetOf,
+        shiftOf,
+        growSize: () => firstSlot()?.getBoundingClientRect().height ?? 0,
+        dropTime: (button, mode, target) => (mode === 'resize'
+            ? slotTime(Number(button.dataset.endSlot) + target.grow) : slotTime(target.slot)),
+        step: stepInColumns,
+    };
+    const geometry = () => (timeline.isOn() ? timeline.geometry : inColumns);
+
     const show = (key, mode, grab, here, target) => {
-        const shift = mode === 'resize' ? { x: 0, y: 0 } : shiftOf(grab, here);
-        const height = firstSlot()?.getBoundingClientRect().height ?? 0;
+        const shape = geometry();
+        const shift = mode === 'resize' ? { x: 0, y: 0 } : shape.shiftOf(grab, here, piecesOf(key)[0]);
+        const size = shape.growSize();
         piecesOf(key).forEach(piece => {
             piece.dataset.moving = '';
             piece.style.translate = `${shift.x}px ${shift.y}px`;
-            piece.style.setProperty('--_tb-grow', `${target.grow * height}px`);
+            piece.style.setProperty('--_tb-grow', `${target.grow * size}px`);
             delete piece.dataset.dropRefused;
         });
         const first = piecesOf(key)[0];
-        if (first && timed(first)) {
-            first.dataset.dropTime = mode === 'resize'
-                ? slotTime(Number(first.dataset.endSlot) + target.grow)
-                : slotTime(target.slot);
+        if (first && Number(first.dataset.startSlot) >= 0 && !isMonth()) {
+            first.dataset.dropTime = shape.dropTime(first, mode, target);
         }
 
         reasons.hide(root);
@@ -153,9 +201,34 @@ export function attachMoves(grid, events) {
         const piece = refocus && settling === null ? movedPiece() : undefined;
         if (piece) {
             refocus = null;
+            if (timeline.isOn()) {
+                const { row, slot } = timeline.placeOf(cellOf(piece));
+                timeline.reveal(row, slot);
+            }
+
             if (grid.ownerDocument.activeElement !== piece) {
                 piece.focus();
             }
+
+            if (piece.dataset.held !== undefined) {
+                heldFocus = piece.dataset.key ?? null;
+            }
+        }
+    };
+
+    // An event .NET still holds after a put-back or a keyboard drop can be drawn in another cell once it lets go, which
+    // builds its button again, so that button is focused once the event is no longer marked held.
+    /** @type {string | null} */
+    let heldFocus = null;
+    const focusLetGo = () => {
+        if (heldFocus === null || piecesOf(heldFocus).some(each => each.dataset.held !== undefined)) {
+            return;
+        }
+
+        const piece = piecesOf(heldFocus).find(each => each.dataset.copy === undefined);
+        heldFocus = null;
+        if (piece && grid.ownerDocument.activeElement !== piece) {
+            piece.focus();
         }
     };
 
@@ -167,26 +240,51 @@ export function attachMoves(grid, events) {
         }
     });
     settled.observe(root, { attributes: true, attributeFilter: ['data-commits'] });
-    const renders = new MutationObserver(focusMoved);
-    renders.observe(grid, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-key'] });
+    const renders = new MutationObserver(() => {
+        focusMoved();
+        focusLetGo();
+    });
+    renders.observe(grid, { subtree: true, childList: true, attributes: true,
+        attributeFilter: ['data-key', 'data-held'] });
+    // Focus the user moves elsewhere meanwhile isn't taken back when the event is drawn later.
+    const onFocusIn = () => {
+        if (settling === null) {
+            refocus = null;
+            heldFocus = null;
+        }
+    };
+    grid.ownerDocument.addEventListener('focusin', onFocusIn);
+
+    // Puts an event back. In the timeline .NET keeps one put back with its button focused drawn until the view reaches
+    // it, so the view scrolls there; one put back as focus leaves it is let go first, so the view stays.
+    const sendPutBack = (key, place) => {
+        if (timeline.isOn() && place) {
+            heldFocus = key;
+            timeline.reveal(place.lane, place.slot);
+        } else if (timeline.isOn()) {
+            callDotNet(events, 'OnHold', key, false);
+        }
+
+        callDotNet(events, 'OnPutBack', key);
+    };
 
     // One drop waits for its answer at a time, so a second meanwhile is put back, as .NET would put it back.
     const drop = (key, target, input) => {
         if (settling) {
             clear(key);
-            callDotNet(events, 'OnPutBack', key);
+            sendPutBack(key, null);
             return;
         }
 
         settling = { key, commits: root.dataset.commits };
-        callDotNet(events, 'OnMove', key, target.date, target.slot, target.grow, input);
+        callDotNet(events, 'OnMove', key, target.date, target.slot, target.grow, target.resource, input);
     };
 
     // The check a target last asked for; an answer that arrives after the pointer moved on is ignored.
     let asked = null;
     const check = (key, target, method) => {
         const current = asked = {};
-        return callDotNet(events, method, key, target.date, target.slot, target.grow).then(answer => {
+        return callDotNet(events, method, key, target.date, target.slot, target.grow, target.resource).then(answer => {
             if (asked === current && answer && !answer.allowed) {
                 refuse(key, answer.reason);
             }
@@ -197,10 +295,14 @@ export function attachMoves(grid, events) {
     const barDrag = createBarDrag(grid, {
         itemSelector: '[data-part="event"][data-movable]',
         resizeSelector: '[data-part="resize"]',
-        at,
+        at: (point, button) => geometry().at(point, button),
         onStart: (button, mode) => {
             dragged = { key: button.dataset.key, target: null };
             putBack(false);
+            if (timeline.isOn()) {
+                callDotNet(events, 'OnHold', dragged.key, true);
+            }
+
             if (mode === 'resize') {
                 button.dataset.resizing = '';
             }
@@ -212,7 +314,7 @@ export function attachMoves(grid, events) {
                 return;
             }
 
-            const target = dragged.target = targetOf(button, mode, grab, here);
+            const target = dragged.target = geometry().targetOf(button, mode, grab, here);
             show(dragged.key, mode, grab, here, target);
             // Without the app's CanMove, nothing crosses to .NET until the drop.
             if (grid.dataset.checks !== undefined) {
@@ -228,40 +330,39 @@ export function attachMoves(grid, events) {
             delete button.dataset.resizing;
             if (dragged) {
                 clear(dragged.key);
+                callDotNet(events, 'OnHold', dragged.key, false);
             }
 
             dragged = null;
         },
     });
 
-    // The keyboard pick-up: Space picks an event up, the arrow keys move it a slot or a day (a day or a week in the
-    // month view), Shift with Up and Down moves its end, Enter drops it with one move, and Escape puts it back.
+    // The keyboard pick-up: Space picks an event up, the arrow keys move it a slot or a column (a day or a week in the
+    // month view, a slot or a resource in the timeline), Shift with an arrow moves its end, Enter drops it with one
+    // move, and Escape puts it back.
     /** @type {{ button: HTMLElement, key: string, grab: { lane: number, slot: number }, here: { lane: number,
-     *   slot: number }, grow: number, target: { date: string, slot: number, grow: number } | null } | null} */
+     *   slot: number }, grow: number, target: { date: string, slot: number, grow: number, resource: number } | null }
+     *   | null} */
     let picked = null;
     let swallowSpace = false;
 
-    const laneOf = button => {
-        const date = cellOf(button)?.dataset.date;
-        return (isMonth() ? days() : columns()).findIndex(lane => lane.dataset.date === date);
-    };
-
-    const putBack = announce => {
+    // Escape puts the event back where it keeps focus; Tab and leaving it put it back as focus leaves.
+    const putBack = (announce, focused = false) => {
         if (!picked) {
             return;
         }
 
-        const { key } = picked;
+        const { key, grab } = picked;
         picked = null;
         asked = null;
         clear(key);
         if (announce) {
-            callDotNet(events, 'OnPutBack', key);
+            sendPutBack(key, focused ? grab : null);
         }
     };
 
     const step = () => {
-        const moved = targetOf(picked.button, 'move', picked.grab, picked.here);
+        const moved = geometry().targetOf(picked.button, 'move', picked.grab, picked.here);
         const target = picked.target = { ...moved, grow: picked.grow };
         show(picked.key, 'move', picked.grab, picked.here, target);
         check(picked.key, target, 'OnMoveStep');
@@ -275,59 +376,45 @@ export function attachMoves(grid, events) {
 
             event.preventDefault();
             swallowSpace = true;
-            const lane = laneOf(button);
-            const grab = { lane, slot: timed(button) ? Number(cellOf(button).dataset.slot) : 0 };
+            const grab = geometry().grabOf(button);
             picked = { button, key: button.dataset.key, grab, here: { ...grab }, grow: 0, target: null };
             button.dataset.picked = '';
             callDotNet(events, 'OnPickUp', picked.key);
             return true;
         }
 
-        const lanes = (isMonth() ? days() : columns()).length;
         const swapped = getComputedStyle(grid).direction === 'rtl'
             && ({ ArrowLeft: 'ArrowRight', ArrowRight: 'ArrowLeft' })[event.key];
         const key = swapped || event.key;
-        const { here } = picked;
         if (key === 'Escape') {
             event.preventDefault();
             event.stopPropagation();
-            putBack(true);
+            putBack(true, true);
             return true;
         }
 
         if (key === 'Enter' || key === ' ') {
             event.preventDefault();
             swallowSpace = key === ' ';
-            const { key: moved, target, button: from } = picked;
+            const { key: moved, target, button: from, grab } = picked;
             picked = null;
             if (target) {
                 refocus = { key: moved, text: from.dataset.text, date: target.date };
                 drop(moved, target, 'keyboard');
             } else {
                 clear(moved);
-                callDotNet(events, 'OnPutBack', moved);
+                sendPutBack(moved, grab);
             }
 
             return true;
         }
 
-        const resizing = event.shiftKey && (key === 'ArrowUp' || key === 'ArrowDown');
-        if (resizing && picked.button.dataset.resizable !== undefined) {
-            const length = Number(picked.button.dataset.length);
-            picked.grow = Math.max(picked.grow + (key === 'ArrowUp' ? -1 : 1), 1 - length);
-        } else if (key === 'ArrowUp' || key === 'ArrowDown') {
-            const sign = key === 'ArrowUp' ? -1 : 1;
-            if (isMonth()) {
-                here.lane = Math.min(Math.max(here.lane + 7 * sign, 0), lanes - 1);
-            } else if (timed(picked.button)) {
-                here.slot = Math.min(Math.max(here.slot + sign, 0), slots() - 1);
-            }
-        } else if (key === 'ArrowLeft' || key === 'ArrowRight') {
-            here.lane = Math.min(Math.max(here.lane + (key === 'ArrowLeft' ? -1 : 1), 0), lanes - 1);
-        } else if (key === 'Tab') {
+        if (key === 'Tab') {
             putBack(true);
             return false;
-        } else {
+        }
+
+        if (!geometry().step(key, event.shiftKey, picked)) {
             return false;
         }
 
@@ -360,6 +447,7 @@ export function attachMoves(grid, events) {
             barDrag.dispose();
             grid.removeEventListener('keyup', onKeyUp);
             grid.removeEventListener('focusout', onFocusOut);
+            grid.ownerDocument.removeEventListener('focusin', onFocusIn);
         },
     };
 }

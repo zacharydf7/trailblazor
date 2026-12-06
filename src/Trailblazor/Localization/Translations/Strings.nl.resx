@@ -2639,6 +2639,21 @@
   <data name="Scheduler.CantMove" xml:space="preserve">
     <value>De afspraak kan niet naar die tijd worden verplaatst.</value>
   </data>
+  <data name="Scheduler.Timeline" xml:space="preserve">
+    <value>Tijdlijn</value>
+  </data>
+  <data name="Scheduler.Resource" xml:space="preserve">
+    <value>Resource</value>
+  </data>
+  <data name="Scheduler.PreviousPeriod" xml:space="preserve">
+    <value>Vorige periode</value>
+  </data>
+  <data name="Scheduler.NextPeriod" xml:space="preserve">
+    <value>Volgende periode</value>
+  </data>
+  <data name="Scheduler.ResizeAlongKeys" xml:space="preserve">
+    <value>Shift met pijl-links of pijl-rechts verplaatst het einde.</value>
+  </data>
   <data name="ErrorBoundary.Message" xml:space="preserve">
     <value>Er is iets misgegaan.</value>
   </data>

@@ -2633,6 +2633,21 @@
   <data name="Scheduler.CantMove" xml:space="preserve">
     <value>予定をその時間に移動できません。</value>
   </data>
+  <data name="Scheduler.Timeline" xml:space="preserve">
+    <value>タイムライン</value>
+  </data>
+  <data name="Scheduler.Resource" xml:space="preserve">
+    <value>リソース</value>
+  </data>
+  <data name="Scheduler.PreviousPeriod" xml:space="preserve">
+    <value>前の期間</value>
+  </data>
+  <data name="Scheduler.NextPeriod" xml:space="preserve">
+    <value>次の期間</value>
+  </data>
+  <data name="Scheduler.ResizeAlongKeys" xml:space="preserve">
+    <value>Shift キーと左または右矢印キーで終了時刻を移動します。</value>
+  </data>
   <data name="ErrorBoundary.Message" xml:space="preserve">
     <value>問題が発生しました。</value>
   </data>

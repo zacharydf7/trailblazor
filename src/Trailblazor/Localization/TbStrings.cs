@@ -2172,6 +2172,25 @@ public static class TbStrings
     /// app's CanMove refuses the time without a reason.</summary>
     public const string SchedulerCantMove = "Scheduler.CantMove";
 
+    /// <summary>"Timeline": the button of a scheduler's timeline view.</summary>
+    public const string SchedulerTimeline = "Scheduler.Timeline";
+
+    /// <summary>"Resource": heads the column of resource names in a scheduler's timeline, and labels the resource field
+    /// of its change time dialog.</summary>
+    public const string SchedulerResource = "Scheduler.Resource";
+
+    /// <summary>"Previous period": names the button that shows the days before in a scheduler's timeline that shows
+    /// neither 1 nor 7 days.</summary>
+    public const string SchedulerPreviousPeriod = "Scheduler.PreviousPeriod";
+
+    /// <summary>"Next period": names the button that shows the days after in a scheduler's timeline that shows neither
+    /// 1 nor 7 days.</summary>
+    public const string SchedulerNextPeriod = "Scheduler.NextPeriod";
+
+    /// <summary>"Shift with Left or Right Arrow moves its end.": added to what a scheduler says as an event that can be
+    /// resized is picked up in the timeline.</summary>
+    public const string SchedulerResizeAlongKeys = "Scheduler.ResizeAlongKeys";
+
     /// <summary>"({0})": the seconds left shown after a button's text while its <c>Cooldown</c> runs; {0} is how
     /// many.</summary>
     public const string ButtonCooldownLeft = "Button.CooldownLeft";
@@ -3613,6 +3632,11 @@ public static class TbStrings
         [SchedulerEventActions] = "Event actions",
         [SchedulerMoveHint] = "Space picks it up to move it, and Shift+F10 opens its menu.",
         [SchedulerCantMove] = "The event can't move to that time.",
+        [SchedulerTimeline] = "Timeline",
+        [SchedulerResource] = "Resource",
+        [SchedulerPreviousPeriod] = "Previous period",
+        [SchedulerNextPeriod] = "Next period",
+        [SchedulerResizeAlongKeys] = "Shift with Left or Right Arrow moves its end.",
         [ButtonCooldownLeft] = "({0})",
         [ButtonCooldown] = "Available again in {0} seconds",
         [ButtonCooldownOne] = "Available again in 1 second",

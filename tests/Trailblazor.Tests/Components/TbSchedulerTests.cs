@@ -271,9 +271,9 @@ public sealed class TbSchedulerTests : BunitContext
             (SchedulerSlot slot) => slots.Add(slot)).Add(scheduler => scheduler.TelemetryName, "bookings"));
         var script = Script();
 
-        await cut.InvokeAsync(() => script.OnSelect(Tuesday, 19, 18));
-        await cut.InvokeAsync(() => script.OnSelect(Tuesday, -1, -1));
-        await cut.InvokeAsync(() => script.OnSelect(new DateOnly(2026, 3, 8), 4, 4));
+        await cut.InvokeAsync(() => script.OnSelect(Tuesday, 19, 18, -1));
+        await cut.InvokeAsync(() => script.OnSelect(Tuesday, -1, -1, -1));
+        await cut.InvokeAsync(() => script.OnSelect(new DateOnly(2026, 3, 8), 4, 4, -1));
 
         Assert.Equal([new SchedulerSlot(At(10, 9), At(10, 10), false),
             new SchedulerSlot(At(10, 0), At(11, 0), true),
@@ -657,7 +657,7 @@ public sealed class TbSchedulerTests : BunitContext
         RenderMonth(configure: parameters => parameters
             .Add(scheduler => scheduler.OnSlotSelect, (SchedulerSlot slot) => slots.Add(slot)));
 
-        await Script().OnSelect(new DateOnly(2026, 3, 20), -1, -1);
+        await Script().OnSelect(new DateOnly(2026, 3, 20), -1, -1, -1);
 
         Assert.Equal([new SchedulerSlot(At(20, 0), At(21, 0), true)], slots);
     }

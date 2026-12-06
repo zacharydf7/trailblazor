@@ -11922,6 +11922,217 @@
         pointer-events: none;
     }
 
+    /* With resource columns, a day's date sits on one line over its resources, so their row sticks under it. */
+    .tb-scheduler--resource-columns .tb-scheduler__day {
+        flex-direction: row;
+        justify-content: center;
+        gap: var(--tb-space-1);
+        box-sizing: border-box;
+        block-size: 2.25rem;
+    }
+
+    .tb-scheduler--resource-columns .tb-scheduler__corner {
+        grid-row: span 2;
+    }
+
+    .tb-scheduler--day.tb-scheduler--resource-columns .tb-scheduler__grid {
+        grid-template-columns: 4.5rem repeat(var(--_tb-scheduler-days), minmax(8rem, 1fr));
+    }
+
+    .tb-scheduler__resource-head {
+        position: sticky;
+        inset-block-start: 2.25rem;
+        z-index: 2;
+        overflow: hidden;
+        padding: var(--tb-space-1) var(--tb-space-2);
+        border-block-end: 1px solid var(--tb-border-subtle);
+        border-inline-start: 1px solid var(--tb-border-subtle);
+        background: var(--tb-color-surface);
+        font-size: var(--tb-font-size-xs);
+        font-weight: 600;
+        text-align: center;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* The timeline is a box as big as all its rows and slots, in which only the rows and cells in view are drawn,
+       each placed by its index. The rows of days and times stick to the top and the resources' names to the start;
+       the slots' lines and the hours outside the working day are each row's background, not elements. */
+    .tb-scheduler--timeline .tb-scheduler__grid {
+        --_tb-slot-width: var(--tb-scheduler-slot-width, 3rem);
+        --_tb-resource-width: var(--tb-scheduler-resource-width, 10rem);
+        --_tb-row-height: calc(var(--_tb-scheduler-rows) * 1.75rem + 1.5rem);
+        --_tb-head-height: 3.5rem;
+        position: relative;
+        display: block;
+        inline-size: calc(var(--_tb-resource-width) + var(--_tb-timeline-slots) * var(--_tb-slot-width));
+        block-size: calc(var(--_tb-head-height) + var(--_tb-timeline-rows) * var(--_tb-row-height));
+    }
+
+    .tb-scheduler__timeline-head {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 5;
+        display: flex;
+        block-size: 1.75rem;
+        border-block-end: 1px solid var(--tb-border-subtle);
+        background: var(--tb-color-surface);
+    }
+
+    .tb-scheduler__timeline-head--slots {
+        inset-block-start: 1.75rem;
+    }
+
+    .tb-scheduler--timeline .tb-scheduler__corner {
+        box-sizing: border-box;
+        flex: none;
+        inline-size: var(--_tb-resource-width);
+        padding-block: 0;
+        border-inline-end: 1px solid var(--tb-border-subtle);
+        line-height: 1.75rem;
+    }
+
+    .tb-scheduler__timeline-day,
+    .tb-scheduler__timeline-time {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: calc(var(--_tb-resource-width) + var(--_tb-column) * var(--_tb-slot-width));
+        box-sizing: border-box;
+        border-inline-start: 1px solid var(--tb-border-subtle);
+        font-size: var(--tb-font-size-xs);
+        line-height: 1.75rem;
+        white-space: nowrap;
+    }
+
+    .tb-scheduler__timeline-day {
+        inline-size: calc(var(--_tb-span) * var(--_tb-slot-width));
+        font-weight: 600;
+    }
+
+    /* A day's date stays in view while its hours scroll under it. */
+    .tb-scheduler__timeline-date {
+        position: sticky;
+        inset-inline-start: calc(var(--_tb-resource-width) + var(--tb-space-2));
+        padding-inline: var(--tb-space-2);
+    }
+
+    .tb-scheduler__timeline-day[aria-current="date"] {
+        color: var(--tb-color-primary-text);
+    }
+
+    .tb-scheduler__timeline-time {
+        overflow: hidden;
+        inline-size: var(--_tb-slot-width);
+        padding-inline: var(--tb-space-1);
+        color: var(--tb-color-text-muted);
+    }
+
+    .tb-scheduler__timeline-row {
+        position: absolute;
+        inset-block-start: calc(var(--_tb-head-height) + var(--_tb-row) * var(--_tb-row-height));
+        inset-inline: 0;
+        box-sizing: border-box;
+        block-size: var(--_tb-row-height);
+        border-block-end: 1px solid var(--tb-border-subtle);
+        /* Small tiles, a slot and a day wide: one gradient as wide as the row is slow to paint. */
+        background-image: linear-gradient(to right, var(--tb-border-subtle) 0 1px, transparent 1px),
+            linear-gradient(to right, var(--tb-color-surface-sunken) calc(var(--_tb-work-from) * var(--_tb-slot-width)),
+                transparent calc(var(--_tb-work-from) * var(--_tb-slot-width))
+                calc(var(--_tb-work-to) * var(--_tb-slot-width)),
+                var(--tb-color-surface-sunken) calc(var(--_tb-work-to) * var(--_tb-slot-width)));
+        background-position: var(--_tb-resource-width) 0;
+        background-size: var(--_tb-slot-width) 100%, calc(var(--_tb-day-slots) * var(--_tb-slot-width)) 100%;
+    }
+
+    .tb-scheduler__timeline-row:dir(rtl) {
+        background-image: linear-gradient(to left, var(--tb-border-subtle) 0 1px, transparent 1px),
+            linear-gradient(to left, var(--tb-color-surface-sunken) calc(var(--_tb-work-from) * var(--_tb-slot-width)),
+                transparent calc(var(--_tb-work-from) * var(--_tb-slot-width))
+                calc(var(--_tb-work-to) * var(--_tb-slot-width)),
+                var(--tb-color-surface-sunken) calc(var(--_tb-work-to) * var(--_tb-slot-width)));
+        background-position: right var(--_tb-resource-width) top 0;
+    }
+
+    .tb-scheduler__resource {
+        position: sticky;
+        inset-inline-start: 0;
+        z-index: 4;
+        overflow: hidden;
+        box-sizing: border-box;
+        inline-size: var(--_tb-resource-width);
+        block-size: 100%;
+        padding: var(--tb-space-1) var(--tb-space-2);
+        border-inline-end: 1px solid var(--tb-border-subtle);
+        background: var(--tb-color-surface);
+        font-size: var(--tb-font-size-sm);
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .tb-scheduler--timeline .tb-scheduler__slot {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: calc(var(--_tb-resource-width) + var(--_tb-column) * var(--_tb-slot-width));
+        inline-size: var(--_tb-slot-width);
+        block-size: auto;
+        border-inline-start: 0;
+    }
+
+    /* A timeline event lies along its row from where it starts, in its lane. */
+    .tb-scheduler__event--timeline {
+        inset-block-start: calc(var(--_tb-lane) * 1.75rem + 0.125rem);
+        inset-inline-start: calc(var(--_tb-offset) * 100%);
+        flex-direction: row;
+        align-items: center;
+        inline-size: calc(var(--_tb-span) * 100% - 2px + var(--_tb-grow, 0px));
+        block-size: 1.5rem;
+        padding-block: 0;
+    }
+
+    .tb-scheduler__event--timeline.tb-scheduler__event--continues,
+    .tb-scheduler__event--timeline.tb-scheduler__event--goes-on {
+        border-radius: var(--tb-radius-sm);
+    }
+
+    .tb-scheduler__event--timeline.tb-scheduler__event--continues {
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+    }
+
+    .tb-scheduler__event--timeline.tb-scheduler__event--goes-on {
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+    }
+
+    .tb-scheduler__event--timeline .tb-scheduler__resize {
+        inset-block: 0;
+        inset-inline: auto 0;
+        inline-size: 0.375rem;
+        block-size: auto;
+        cursor: ew-resize;
+    }
+
+    @media (pointer: coarse) {
+        .tb-scheduler__event--timeline .tb-scheduler__resize {
+            inline-size: 0.75rem;
+            block-size: auto;
+        }
+    }
+
+    .tb-scheduler--timeline .tb-scheduler__more {
+        inset-block-start: calc(var(--_tb-scheduler-rows) * 1.75rem);
+    }
+
+    .tb-scheduler__now--timeline {
+        z-index: 3;
+        inset-block: var(--_tb-head-height) 0;
+        inset-inline-start: calc(var(--_tb-resource-width) + var(--_tb-at) * var(--_tb-slot-width));
+        inset-inline-end: auto;
+        border-block-start: 0;
+        border-inline-start: 2px solid var(--tb-color-danger);
+    }
+
     /* The agenda lists each day under its date, with each event's time in a column before its text. */
     .tb-scheduler__agenda-day {
         padding: var(--tb-space-2) var(--tb-space-3);
@@ -12031,6 +12242,10 @@
 
         .tb-scheduler__now {
             border-block-start-color: Highlight;
+        }
+
+        .tb-scheduler__now--timeline {
+            border-inline-start-color: Highlight;
         }
 
         .tb-scheduler__cell--outside .tb-scheduler__cell-date {

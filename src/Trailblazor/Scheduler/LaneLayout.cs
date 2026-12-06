@@ -40,6 +40,23 @@ internal static class LaneLayout
         return placed;
     }
 
+    // How many items lie in lanes past the first rows over each unit, from the first to the last unit each covers, for
+    // the "+N more" that a stack showing only rows lanes puts where items are hidden.
+    public static Dictionary<long, int> Hidden<T>(IEnumerable<Laned<T>> laned, int rows, Func<T, long> first,
+        Func<T, long> last)
+    {
+        var hidden = new Dictionary<long, int>();
+        foreach (var item in laned.Where(item => item.Lane >= rows).Select(item => item.Item))
+        {
+            for (var unit = first(item); unit <= last(item); unit++)
+            {
+                hidden[unit] = hidden.GetValueOrDefault(unit) + 1;
+            }
+        }
+
+        return hidden;
+    }
+
     private static void Flush<T>(List<(T Item, long Start, long End, int Lane)> cluster, int lanes,
         List<Laned<T>> placed)
     {

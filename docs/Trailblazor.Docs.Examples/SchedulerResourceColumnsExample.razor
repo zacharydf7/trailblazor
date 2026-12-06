@@ -1,0 +1,46 @@
+<TbScheduler TEvent="Booking" AriaLabel="Picnic shelter bookings" Items="_bookings" Date="Day" TimeZone="ParkTime"
+             View="SchedulerView.Day" Views="[SchedulerView.Day, SchedulerView.Week]" ResourceColumns
+             Resources="Shelters" ItemResource="booking => booking.Shelter" ItemStart="booking => booking.Start"
+             ItemEnd="booking => booking.End" ItemText="booking => booking.Title" OnMove="Move" OnSlotSelect="Select" />
+<output>@_said</output>
+
+@code {
+    private static readonly TimeZoneInfo ParkTime = TimeZoneInfo.FindSystemTimeZoneById("America/Denver");
+    private static readonly DateOnly Day = new(2026, 6, 20);
+    private string _said = "";
+
+    private static readonly IReadOnlyList<SchedulerResource> Shelters =
+    [
+        new("lakeside", "Lakeside"), new("meadow", "Meadow"), new("pines", "Pines"),
+    ];
+
+    private readonly List<Booking> _bookings =
+    [
+        new("Family reunion", "lakeside", At(10, 0), At(14, 0)),
+        new("Birding club", "meadow", At(8, 0), At(10, 30)),
+        new("Retirement party", "meadow", At(15, 0), At(18, 0)),
+        new("Scout troop", "pines", At(9, 0), At(12, 0)),
+    ];
+
+    private void Move(SchedulerMove<Booking> move)
+    {
+        var shelter = (string)move.ResourceKey!;
+        _bookings[_bookings.IndexOf(move.Item)] =
+            move.Item with { Shelter = shelter, Start = move.Start, End = move.End };
+        _said = $"Moved {move.Item.Title} to {Shelters.First(each => Equals(each.Key, shelter)).Name}, "
+            + $"{TimeZoneInfo.ConvertTime(move.Start, ParkTime):h:mm tt}";
+    }
+
+    private void Select(SchedulerSlot slot)
+    {
+        var shelter = Shelters.First(each => Equals(each.Key, slot.ResourceKey)).Name;
+        _said = slot.AllDay ? $"Selected {shelter}, all day"
+            : $"Selected {shelter}, {TimeZoneInfo.ConvertTime(slot.Start, ParkTime):h:mm tt} to "
+                + $"{TimeZoneInfo.ConvertTime(slot.End, ParkTime):h:mm tt}";
+    }
+
+    private static DateTimeOffset At(int hour, int minute) =>
+        new(2026, 6, 20, hour, minute, 0, TimeSpan.FromHours(-6));
+
+    private sealed record Booking(string Title, string Shelter, DateTimeOffset Start, DateTimeOffset End);
+}

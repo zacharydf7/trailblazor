@@ -1,0 +1,416 @@
+using System.Text.RegularExpressions;
+using Trailblazor.Testing.Playwright;
+
+namespace Trailblazor.BrowserTests;
+
+[Collection(nameof(PointerDrags))]
+public class SchedulerTimelineTests(BrowserFixture fixture) : BrowserTest(fixture)
+{
+    private const string Example = "/examples/scheduler/timeline";
+    private const string Columns = "/examples/scheduler/resource-columns";
+    private const string Fleet = "/scheduler-timeline";
+
+    protected override bool HoldsTheMouse => true;
+
+    private static ILocator Row(IPage page, int resource) => page.Locator($"[role=row][data-resource='{resource}']");
+
+    private static async Task<IPage> ReadyAsync(IPage page)
+    {
+        await Expect(page.Locator("[role=grid][data-ready]")).ToHaveCountAsync(1);
+        return page;
+    }
+
+    // Scrolls the timeline so this row and slot sit at the top and start of the view, under the sticky headers.
+    private static Task ScrollToAsync(IPage page, int row, int slot) => page.Locator("[data-part=scroll]")
+        .EvaluateAsync("""
+            (scroller, [row, slot]) => {
+                const grid = scroller.querySelector('[role=grid]');
+                const rowSize = grid.querySelector('[role=row][data-resource]').getBoundingClientRect().height;
+                const slotSize = grid.querySelector('[data-slot-head]').getBoundingClientRect().width;
+                scroller.scrollTop = row * rowSize;
+                scroller.scrollLeft = (getComputedStyle(grid).direction === 'rtl' ? -1 : 1) * slot * slotSize;
+            }
+            """, new[] { row, slot });
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Scroll_ShouldDrawTheRowsAndSlotsInView_WhenTheTimelineScrolls(string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Fleet));
+        var names = page.Locator("[role=rowheader][data-part=resource]");
+        await Expect(page.Locator("[role=grid]")).ToHaveAttributeAsync("aria-rowcount", "1002");
+        await Expect(names.First).ToHaveTextAsync("Vehicle 0");
+
+        await ScrollToAsync(page, 600, 480);
+
+        await Expect(names.GetByText("Vehicle 600", new() { Exact = true })).ToBeInViewportAsync();
+        await Expect(names.GetByText("Vehicle 0", new() { Exact = true })).ToHaveCountAsync(0);
+        await Expect(page.Locator("[data-slot-head='480']")).ToBeInViewportAsync();
+        await Expect(Row(page, 600)).ToHaveAttributeAsync("aria-rowindex", "603");
+        await Expect(Row(page, 600).Locator("[data-part=event][data-text='Trip 600-14']")).ToHaveCountAsync(1);
+        Assert.InRange(await names.CountAsync(), 10, 60);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldMoveFocusToRowsAndSlotsNotYetDrawn_WhenTheArrowsArePressed(string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Fleet));
+        await page.Locator("[role=gridcell][data-home]").FocusAsync();
+
+        for (var step = 1; step <= 25; step++)
+        {
+            await page.Keyboard.PressAsync("ArrowDown");
+            await Expect(page.Locator($"[role=gridcell][data-resource='{step}']:focus")).ToHaveCountAsync(1);
+        }
+
+        await page.Keyboard.PressAsync("End");
+        await page.Keyboard.PressAsync("ArrowRight");
+
+        var focused = page.Locator("[role=gridcell]:focus");
+        await Expect(focused).ToHaveAttributeAsync("data-date", "2026-07-02");
+        await Expect(focused).ToHaveAttributeAsync("data-slot", "0");
+        await Expect(focused).ToBeInViewportAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldMoveToTheDaysEdgesAndPageToTheSameResourceAndTime_WhenHomeEndAndPageKeysArePressed(
+        string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Example));
+        var focused = page.Locator("[role=gridcell]:focus");
+        await page.Locator("[role=gridcell][data-home]").FocusAsync();
+
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.Keyboard.PressAsync("End");
+        await page.Keyboard.PressAsync("ArrowRight");
+        await Expect(focused).ToHaveAttributeAsync("data-date", "2026-06-16");
+        await page.Keyboard.PressAsync("Control+End");
+        await Expect(focused).ToHaveAttributeAsync("data-slot", "16");
+        await page.Keyboard.PressAsync("Control+Home");
+        await Expect(focused).ToHaveAttributeAsync("data-slot", "8");
+        await page.Keyboard.PressAsync("Home");
+        await Expect(focused).ToHaveAttributeAsync("data-slot", "0");
+        await page.Keyboard.PressAsync("PageDown");
+
+        await Expect(page.Locator("[role=grid]")).ToHaveAttributeAsync("data-first-date", "2026-06-18");
+        await Expect(focused).ToHaveAttributeAsync("data-date", "2026-06-19");
+        await Expect(focused).ToHaveAttributeAsync("data-resource", "1");
+        await Expect(focused).ToHaveAttributeAsync("data-slot", "0");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldGoToTheFirstOrLastResourceOfTheNextOrPreviousDay_WhenLeftOrRightPassesTheColumns(
+        string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Columns));
+        var focused = page.Locator("[role=gridcell]:focus");
+        await page.Locator("[role=gridcell][data-date='2026-06-20'][data-slot='9'][data-resource='2']").FocusAsync();
+
+        await page.Keyboard.PressAsync("ArrowRight");
+        await Expect(focused).ToHaveAttributeAsync("data-date", "2026-06-21");
+        await Expect(focused).ToHaveAttributeAsync("data-resource", "0");
+        await page.Keyboard.PressAsync("ArrowLeft");
+
+        await Expect(focused).ToHaveAttributeAsync("data-date", "2026-06-20");
+        await Expect(focused).ToHaveAttributeAsync("data-resource", "2");
+        await Expect(focused).ToHaveAttributeAsync("data-slot", "9");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldSwapLeftAndRight_WhenTheTimelineIsRightToLeft(string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Example));
+        await page.Locator(".tb-scheduler").EvaluateAsync("scheduler => scheduler.dir = 'rtl'");
+        var focused = page.Locator("[role=gridcell]:focus");
+        await page.Locator("[role=gridcell][data-home]").FocusAsync();
+
+        await page.Keyboard.PressAsync("ArrowLeft");
+        await Expect(focused).ToHaveAttributeAsync("data-slot", "9");
+        await page.Locator("[data-part=event][data-text='Trail crew']").FocusAsync();
+        await page.Keyboard.PressAsync(" ");
+        await page.Keyboard.PressAsync("ArrowLeft");
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("Moved Trail crew to Truck 1, Mon 8:00 AM");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Drag_ShouldMoveOnlyTheEnd_WhenATimelineEventsEndEdgeIsDragged(string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Example));
+        var bar = page.Locator("[data-part=event][data-text='Trail crew']");
+        var strip = (await bar.Locator("[data-part=resize]").BoundingBoxAsync())!;
+        var slot = (await page.Locator("[data-slot-head]").First.BoundingBoxAsync())!.Width;
+        var (x, y) = (strip.X + strip.Width / 2, strip.Y + strip.Height / 2);
+
+        await page.Mouse.MoveAsync(x, y);
+        await page.Mouse.DownAsync();
+        await page.Mouse.MoveAsync(x + 4, y, new() { Steps = 2 });
+        await page.Mouse.MoveAsync(x + 2 * slot, y, new() { Steps = 10 });
+        await page.Mouse.UpAsync();
+
+        await Expect(bar).ToHaveAttributeAsync("data-end-slot", "18");
+        await Expect(bar).ToHaveAttributeAsync("data-start-slot", "7");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ShowViewAsync_ShouldOpenTheTimelineAtTheFirstResource_WhenSwitchedBackFromAScrolledWeek(
+        string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Example));
+        var scheduler = page.Tb().Scheduler("Park vehicle bookings");
+        var scroller = page.Locator("[data-part=scroll]");
+        await scheduler.ShowViewAsync(SchedulerView.Week);
+        await scroller.EvaluateAsync("scroller => scroller.scrollTop = 300");
+
+        await scheduler.ShowViewAsync(SchedulerView.Timeline);
+
+        await Expect(scroller).ToHaveJSPropertyAsync("scrollTop", 0);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task PickUp_ShouldKeepTheEventFocused_WhenItsKeysMoveItFarFromWhereItWasDrawn(string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Fleet));
+        await page.Locator("[data-part=event][data-text='Trip 3-0']").FocusAsync();
+
+        await page.Keyboard.PressAsync(" ");
+        for (var step = 0; step < 25; step++)
+        {
+            await page.Keyboard.PressAsync("ArrowDown");
+        }
+
+        for (var step = 0; step < 35; step++)
+        {
+            await page.Keyboard.PressAsync("ArrowRight");
+        }
+
+        await Expect(page.Locator("[role=row][data-resource='0']")).ToHaveCountAsync(0);
+        await Expect(page.Locator("[data-text='Trip 3-0'][data-picked]")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("Moved Trip 3-0 to Vehicle 28, Jul 2 14:00");
+        await FocusedAsync(page.Locator("[role=row][data-resource='28'] [data-text='Trip 3-0']"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Drop_ShouldScrollBackToTheEventAndKeepItFocused_WhenCanMoveRefusesAPlaceFarFromIt(string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Fleet));
+        var trip = Row(page, 3).Locator("[data-part=event][data-text='Trip 3-0']");
+        await trip.FocusAsync();
+
+        await page.Keyboard.PressAsync(" ");
+        for (var step = 0; step < 40; step++)
+        {
+            await page.Keyboard.PressAsync("ArrowDown");
+        }
+
+        await Expect(Row(page, 0)).ToHaveCountAsync(0);
+        await page.Keyboard.PressAsync("Enter");
+
+        // The event is drawn where it would go until the refusal is answered.
+        await Expect(page.Locator("[data-part=event][data-moving]")).ToHaveCountAsync(0);
+        await Expect(Row(page, 0)).ToHaveCountAsync(1);
+        await Expect(trip).ToBeInViewportAsync();
+        await FocusedAsync(trip);
+        await Expect(page.Locator("output")).ToHaveTextAsync("");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Escape_ShouldScrollBackToTheEventAndKeepItFocused_WhenItWasMovedFarFromWhereItWas(string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Fleet));
+        var trip = Row(page, 3).Locator("[data-part=event][data-text='Trip 3-0']");
+        await trip.FocusAsync();
+
+        await page.Keyboard.PressAsync(" ");
+        for (var step = 0; step < 25; step++)
+        {
+            await page.Keyboard.PressAsync("ArrowDown");
+        }
+
+        await Expect(Row(page, 0)).ToHaveCountAsync(0);
+        await page.Keyboard.PressAsync("Escape");
+
+        await Expect(Row(page, 0)).ToHaveCountAsync(1);
+        await Expect(trip).ToBeInViewportAsync();
+        await FocusedAsync(trip);
+    }
+
+    [Theory]
+    [MemberData(nameof(LetGoKeys))]
+    public async Task LetGo_ShouldKeepALongEventFocused_WhenItIsDrawnInAnotherCellOnceLetGo(string browser, string key,
+        int down)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Fleet));
+        var haul = Row(page, 6).Locator("[data-part=event][data-text='Long haul']");
+        await haul.FocusAsync();
+
+        await page.Keyboard.PressAsync(" ");
+        for (var step = 0; step < down; step++)
+        {
+            await page.Keyboard.PressAsync("ArrowDown");
+        }
+
+        for (var step = 0; step < 35; step++)
+        {
+            await page.Keyboard.PressAsync("ArrowRight");
+        }
+
+        // The columns drawn have moved past the cell the bar is held in.
+        await Expect(page.Locator("[role=grid]"))
+            .ToHaveAttributeAsync("data-column-window", new Regex(@"^(\d\d|[3-9])"));
+        await page.Keyboard.PressAsync(key);
+
+        await Expect(page.Locator("[data-held]")).ToHaveCountAsync(0);
+        // The bar starts before the columns drawn around the view it scrolls back to, so it's drawn in their first.
+        var cell = Row(page, 6).Locator("[role=gridcell]:has(> [data-text='Long haul'])");
+        await Expect(cell).ToHaveAttributeAsync("data-slot", "0");
+        await FocusedAsync(haul);
+        await Expect(page.Locator("output")).ToHaveTextAsync("");
+    }
+
+    // Escape puts the event back, and Enter drops it on vehicle 42, which CanMove refuses.
+    public static TheoryData<string, string, int> LetGoKeys() => new(AllBrowsers.Names.SelectMany(browser =>
+        new[] { (browser, "Escape", 25), (browser, "Enter", 36) }));
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Enter_ShouldMoveToPlusNMore_WhenATimelineSlotHasHiddenEventsButNoBarStartsInIt(string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Example));
+        var cell = page.Locator("[role=gridcell][data-resource='1'][data-date='2026-06-15'][data-slot='10']");
+        await cell.FocusAsync();
+
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(cell.Locator("[data-part=more]")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Drag_ShouldKeepTheEventAndDropItOnARowScrolledIntoView_WhenTheViewScrollsDuringTheDrag(
+        string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Fleet));
+        var bar = page.Locator("[data-part=event][data-text='Trip 3-0']");
+        await ScrollToAsync(page, 0, 0);
+        await Expect(bar).ToBeInViewportAsync();
+        var box = (await bar.BoundingBoxAsync())!;
+        var (x, y) = (box.X + 6, box.Y + box.Height / 2);
+        await page.Mouse.MoveAsync(x, y);
+        await page.Mouse.DownAsync();
+        await page.Mouse.MoveAsync(x, y + 8, new() { Steps = 2 });
+
+        await page.Locator("[data-part=scroll]").EvaluateAsync("scroller => scroller.scrollTop = 30 * scroller"
+            + ".querySelector('[role=row][data-resource]').getBoundingClientRect().height");
+        await Expect(Row(page, 33)).ToBeInViewportAsync();
+        await Expect(Row(page, 0)).ToHaveCountAsync(0);
+        await Expect(bar).ToHaveCountAsync(1);
+        var target = (await Row(page, 33).Locator("[role=rowheader]").BoundingBoxAsync())!;
+        await page.Mouse.MoveAsync(x, target.Y + target.Height / 2, new() { Steps = 10 });
+        await page.Mouse.UpAsync();
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("Moved Trip 3-0 to Vehicle 33, Jul 1 03:00");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SelectAsync_ShouldScrollToASlotNotYetDrawnAndSelectItInTheResourcesRow_WhenInTheTimeline(
+        string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Fleet));
+
+        await page.Tb().Scheduler("Fleet bookings").SelectAsync(new DateTime(2026, 7, 3, 14, 0, 0),
+            new DateTime(2026, 7, 3, 16, 0, 0), "Vehicle 2");
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("Selected Vehicle 2, Jul 3 14:00 to 16:00");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ResizeAsync_ShouldMoveTheEndAlongTheRowWithShiftAndTheArrows_WhenInTheTimeline(string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Example));
+
+        await page.Tb().Scheduler("Park vehicle bookings").ResizeAsync("Trail crew",
+            new DateTime(2026, 6, 15, 17, 0, 0));
+
+        await Expect(page.Locator("[data-part=event][data-text='Trail crew']")).ToHaveAttributeAsync("data-end-slot",
+            "17");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MoveAsync_ShouldMoveTheEventToTheDayInItsOwnResourcesColumn_WhenTheWeekHasResourceColumns(
+        string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Columns));
+        var scheduler = page.Tb().Scheduler("Picnic shelter bookings");
+        await scheduler.ShowViewAsync(SchedulerView.Week);
+
+        await scheduler.MoveAsync("Scout troop", new DateOnly(2026, 6, 18));
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("Moved Scout troop to Pines, 9:00 AM");
+        await Expect(page.Locator("[role=gridcell][data-date='2026-06-18'][data-resource='2'] "
+            + "[data-text='Scout troop']")).ToHaveCountAsync(1);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SelectAsync_ShouldSelectInTheNamedResourcesColumn_WhenResourceColumnsAreOn(string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Columns));
+        var scheduler = page.Tb().Scheduler("Picnic shelter bookings");
+
+        await scheduler.SelectAsync(new DateTime(2026, 6, 20, 9, 0, 0), new DateTime(2026, 6, 20, 10, 0, 0), "Meadow");
+        await Expect(page.Locator("output")).ToHaveTextAsync("Selected Meadow, 9:00 AM to 10:00 AM");
+        await scheduler.ShowViewAsync(SchedulerView.Week);
+        await scheduler.SelectAllDayAsync(new DateOnly(2026, 6, 19), "Pines");
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("Selected Pines, all day");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MoveToResourceAsync_ShouldMoveTheEventToAnotherRowWithTheKeys_WhenPickedUpAndDropped(
+        string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Example));
+
+        await page.Tb().Scheduler("Park vehicle bookings").MoveToResourceAsync("Trail crew", "Truck 3");
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("Moved Trail crew to Truck 3, Mon 7:00 AM");
+        await Expect(Row(page, 2).Locator("[data-part=event][data-text='Trail crew']")).ToHaveCountAsync(1);
+        await FocusedAsync(page.Locator("[data-part=event][data-text='Trail crew']"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MoveAsync_ShouldMoveTheEventAlongItsRowWithTheKeys_WhenPickedUpAndDropped(string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Example));
+
+        await page.Tb().Scheduler("Park vehicle bookings").MoveAsync("Lake survey", new DateTime(2026, 6, 17, 9, 0, 0));
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("Moved Lake survey to Patrol boat, Wed 9:00 AM");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DragToResourceAsync_ShouldMoveTheEventToTheRowItIsDroppedOn_WhenDragged(string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Example));
+
+        await page.Tb().Scheduler("Park vehicle bookings").DragToResourceAsync("Fence repair", "Van");
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("Moved Fence repair to Van, Mon 9:00 AM");
+        await Expect(Row(page, 3).Locator("[data-part=event][data-text='Fence repair']")).ToHaveCountAsync(1);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DragToResourceAsync_ShouldMoveTheEventToAnotherResourcesColumn_WhenResourceColumnsAreOn(
+        string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Columns));
+        var scheduler = page.Tb().Scheduler("Picnic shelter bookings");
+
+        await scheduler.DragToResourceAsync("Scout troop", "Lakeside");
+        await Expect(page.Locator("output")).ToHaveTextAsync("Moved Scout troop to Lakeside, 9:00 AM");
+        await scheduler.MoveToResourceAsync("Birding club", "Pines");
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("Moved Birding club to Pines, 8:00 AM");
+        await Expect(page.Locator("[role=gridcell][data-resource='2'] [data-text='Birding club']")).ToHaveCountAsync(1);
+    }
+}

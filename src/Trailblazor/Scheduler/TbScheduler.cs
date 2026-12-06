@@ -8,9 +8,9 @@ using Trailblazor.Primitives;
 namespace Trailblazor;
 
 /// <summary>A calendar of events: a day, a week or a work week of time slots in the user's time zone, with all-day
-/// events in a row above, a month of days with each day's events stacked in its cell, or an agenda that lists a
-/// week's events by day. Users move between periods, select slots or days for a new event and open an event, by
-/// pointer or with a grid's keys. It shows events and
+/// events in a row above, a month of days with each day's events stacked in its cell, an agenda that lists a
+/// week's events by day, or a timeline with a row for each resource. Users move between periods, select slots or days
+/// for a new event and open an event, by pointer or with a grid's keys. It shows events and
 /// doesn't edit them: the app opens its own form from <see cref="OnSlotSelect"/> and <see cref="OnItemClick"/>.
 /// </summary>
 /// <typeparam name="TEvent">The type of the events.</typeparam>
@@ -67,7 +67,7 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     [Parameter, EditorRequired]
     public string AriaLabel { get; set; } = "";
 
-    /// <summary>How the period shows: a day, a week, a work week, a month or an agenda. Defaults to
+    /// <summary>How the period shows: a day, a week, a work week, a month, an agenda or a timeline. Defaults to
     /// <see cref="SchedulerView.Week"/>.</summary>
     [Parameter]
     public SchedulerView View { get; set; } = SchedulerView.Week;
@@ -77,7 +77,8 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     public EventCallback<SchedulerView> ViewChanged { get; set; }
 
     /// <summary>The views the toolbar offers, in order. With one, the toolbar shows no view buttons. Defaults to the
-    /// day, week, work week, month and agenda views.</summary>
+    /// day, week, work week, month and agenda views; add <see cref="SchedulerView.Timeline"/> to offer the timeline.
+    /// </summary>
     [Parameter]
     public IReadOnlyList<SchedulerView> Views { get; set; } = AllViews;
 
@@ -245,7 +246,12 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
 
     private int Slots => (int)(TimeSpan.FromDays(1) / SlotDuration);
 
-    private int Step => _view == SchedulerView.Day ? 1 : 7;
+    private int Step => _view switch
+    {
+        SchedulerView.Day => 1,
+        SchedulerView.Timeline => TimelineDays,
+        _ => 7,
+    };
 
     private int WorkFirst => (int)(WorkDayStart.ToTimeSpan() / SlotDuration);
 
@@ -282,6 +288,9 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
 
         ArgumentOutOfRangeException.ThrowIfLessThan(AgendaHeadingLevel, 1, nameof(AgendaHeadingLevel));
         ArgumentOutOfRangeException.ThrowIfGreaterThan(AgendaHeadingLevel, 6, nameof(AgendaHeadingLevel));
+        ArgumentOutOfRangeException.ThrowIfLessThan(TimelineDays, 1, nameof(TimelineDays));
+        ArgumentOutOfRangeException.ThrowIfLessThan(TimelineEventRows, 1, nameof(TimelineEventRows));
+        ReadResources();
 
         if (!_started || Date != _givenDate)
         {
@@ -334,7 +343,8 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
             }
 
             _events = DotNetObjectReference.Create(new SchedulerEvents(DispatchExceptionAsync, SelectAsync,
-                ShowDateAsync, () => AriaLabel, CheckMoveAsync, StepAsync, PickUp, PutBack, DropAsync));
+                ShowDateAsync, () => AriaLabel, CheckMoveAsync, StepAsync, PickUp, PutBack, Hold, DropAsync,
+                WindowAsync));
             var script = await module.InvokeAsync<IJSObjectReference?>("attachScheduler", _grid, _events);
             if (script is null)
             {
@@ -368,6 +378,11 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
             return [.. Enumerable.Range(0, 7).Select(date.AddDays)];
         }
 
+        if (view == SchedulerView.Timeline)
+        {
+            return [.. Enumerable.Range(0, TimelineDays).Select(date.AddDays)];
+        }
+
         if (view == SchedulerView.Month)
         {
             var month = CalendarDates.FirstOfMonth(date);
@@ -387,7 +402,7 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
         date.AddDays(-(((int)date.DayOfWeek - (int)DateCulture.DateTimeFormat.FirstDayOfWeek + 7) % 7));
 
     private SchedulerRequest Request => new(WallTime.ToInstant(_days[0].ToDateTime(TimeOnly.MinValue), Zone),
-        WallTime.ToInstant(_days[^1].AddDays(1).ToDateTime(TimeOnly.MinValue), Zone));
+        WallTime.ToInstant(_days[^1].AddDays(1).ToDateTime(TimeOnly.MinValue), Zone)) { ResourceKeys = RequestedKeys };
 
     private async Task LoadAsync(bool force)
     {
@@ -430,6 +445,12 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
 
     private void Place()
     {
+        if (!IsTimeline)
+        {
+            _windowShown = false;
+            _held = null;
+        }
+
         _open.KeepOnly(Shown);
         _ids.Keep(Shown.Select(item => (object)item!).ToHashSet());
         if (_view == SchedulerView.Month)
@@ -445,7 +466,15 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
             return;
         }
 
-        _placement = SchedulerLayout.Place(Shown, _days, Zone, SlotDuration, ItemStart, ItemEnd, ItemAllDay);
+        _axis = new TimeAxis(_days[0], _days.Count, Zone, SlotDuration);
+        if (IsTimeline)
+        {
+            PlaceTimeline();
+            return;
+        }
+
+        _placement = SchedulerLayout.Place(Shown, _days, Zone, SlotDuration, ItemStart, ItemEnd, ItemAllDay,
+            HasResourceColumns ? ResourceOf : null, ColumnsPerDay);
         _cells = _placement.Timed.ToLookup(piece => (piece.Day, piece.Slot));
         _bars = _placement.AllDay.ToLookup(bar => bar.First);
         _starts = _placement.Timed.Where(piece => !piece.Continues).GroupBy(piece => (piece.Day, piece.Slot))
@@ -540,8 +569,9 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
 
     // The move to the slot of a date, keeping how far into its slot the event starts, with its end moved grow slots
     // more; a slot of -1 keeps its time of day. A wall time the clocks skip lands after the gap, and the event keeps its
-    // length as elapsed time. An all-day event keeps its dates as written. Null when nothing would change.
-    private SchedulerMove<TEvent>? MoveOf(TEvent item, DateOnly date, int slot, int grow)
+    // length as elapsed time. An all-day event keeps its dates as written. A resource of -1 keeps the event's own, and
+    // any other is the place of the one it moves to among the Resources. Null when nothing would change.
+    private SchedulerMove<TEvent>? MoveOf(TEvent item, DateOnly date, int slot, int grow, int resource)
     {
         var (start, end) = (ItemStart(item), ItemEnd(item));
         DateTimeOffset from;
@@ -564,15 +594,24 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
             }
         }
 
-        return to <= from || (from == start && to == end) ? null : Moving(item, from, to);
+        var key = resource >= 0 && resource < ResourceList.Count ? ResourceList[resource].Key
+            : ItemResource?.Invoke(item);
+        return to <= from || (from == start && to == end && Equals(key, ItemResource?.Invoke(item))) ? null
+            : Moving(item, from, to, key);
     }
 
-    private SchedulerMove<TEvent> Moving(TEvent item, DateTimeOffset start, DateTimeOffset end) => new(item, start, end)
+    private SchedulerMove<TEvent> Moving(TEvent item, DateTimeOffset start, DateTimeOffset end, object? resource)
     {
-        OldStart = ItemStart(item),
-        OldEnd = ItemEnd(item),
-        Resized = start == ItemStart(item),
-    };
+        var old = ItemResource?.Invoke(item);
+        return new(item, start, end)
+        {
+            OldStart = ItemStart(item),
+            OldEnd = ItemEnd(item),
+            ResourceKey = resource,
+            OldResourceKey = old,
+            Resized = start == ItemStart(item) && end != ItemEnd(item) && Equals(resource, old),
+        };
+    }
 
     private async Task<MoveCheck> AskAsync(SchedulerMove<TEvent> move) =>
         CanMove is null ? MoveCheck.Allow : await CanMove(move);
@@ -589,36 +628,52 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
         return check;
     }
 
-    private async Task<MoveCheck> CheckMoveAsync(string id, DateOnly date, int slot, int grow) =>
+    private async Task<MoveCheck> CheckMoveAsync(string id, DateOnly date, int slot, int grow, int resource) =>
         !TryFind(id, out var item) || !IsMovable(item) ? new(false)
-            : MoveOf(item, date, slot, grow) is { } move ? await AskAsync(move) : MoveCheck.Allow;
+            : MoveOf(item, date, slot, grow, resource) is { } move ? await AskAsync(move) : MoveCheck.Allow;
 
-    // Reads out where a picked-up event would go, or why it can't.
-    private async Task<MoveCheck> StepAsync(string id, DateOnly date, int slot, int grow)
+    // Reads out where a picked-up event would go, with its resource when it moves to another, or why it can't.
+    private async Task<MoveCheck> StepAsync(string id, DateOnly date, int slot, int grow, int resource)
     {
         if (!TryFind(id, out var item) || !IsMovable(item))
         {
             return new(false);
         }
 
-        var move = MoveOf(item, date, slot, grow);
+        var move = MoveOf(item, date, slot, grow, resource);
         var check = move is null ? MoveCheck.Allow : await AskAsync(move);
         Announcer.Polite(!check.Allowed && check.Reason is { } reason ? reason
-            : Join(ItemText(item), WhenText(move?.Start ?? ItemStart(item), move?.End ?? ItemEnd(item), IsAllDay(item))));
+            : Join(ItemText(item), WhereText(move, item)));
         return check;
+    }
+
+    // Where an event would go or went: its times, after the resource's name when it moves to another resource.
+    private string WhereText(SchedulerMove<TEvent>? move, TEvent item)
+    {
+        var when = WhenText(move?.Start ?? ItemStart(item), move?.End ?? ItemEnd(item), IsAllDay(item));
+        return move is not null && !Equals(move.ResourceKey, move.OldResourceKey) && ResourceName(move.ResourceKey) is
+            { } name ? Join(name, when) : when;
     }
 
     private void PickUp(string id)
     {
         if (TryFind(id, out var item) && IsMovable(item))
         {
+            Hold(id, true);
             var said = Format(Labels.PickedUp ?? Localizer[TbStrings.SchedulerPickedUp], ItemText(item));
-            Announcer.Polite(IsResizable(item)
-                ? $"{said} {Labels.ResizeKeys ?? Localizer[TbStrings.SchedulerResizeKeys]}" : said);
+            var resizeKeys = IsTimeline ? Labels.ResizeAlongKeys ?? Localizer[TbStrings.SchedulerResizeAlongKeys]
+                : Labels.ResizeKeys ?? Localizer[TbStrings.SchedulerResizeKeys];
+            Announcer.Polite(IsResizable(item) ? $"{said} {resizeKeys}" : said);
         }
     }
 
     private void PutBack(string id)
+    {
+        LetGo(id);
+        SayPutBack(id);
+    }
+
+    private void SayPutBack(string id)
     {
         if (TryFind(id, out var item))
         {
@@ -626,40 +681,54 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
         }
     }
 
-    private async Task DropAsync(string id, DateOnly date, int slot, int grow, string input)
+    private async Task DropAsync(string id, DateOnly date, int slot, int grow, int resource, string input)
     {
-        if (_moving)
+        try
         {
-            PutBack(id);
-        }
-        else if (TryFind(id, out var item) && IsMovable(item))
-        {
-            _moving = true;
-            try
+            if (_moving)
             {
-                if (MoveOf(item, date, slot, grow) is not { } move)
+                SayPutBack(id);
+            }
+            else if (TryFind(id, out var item) && IsMovable(item))
+            {
+                _moving = true;
+                try
                 {
-                    PutBack(id);
-                }
-                else if (await AskToMoveAsync(move) is { Allowed: false } refused)
-                {
-                    if (refused.Reason is { } reason)
+                    if (MoveOf(item, date, slot, grow, resource) is not { } move)
                     {
-                        Announcer.Polite(reason);
+                        SayPutBack(id);
+                    }
+                    else if (await AskToMoveAsync(move) is { Allowed: false } refused)
+                    {
+                        if (refused.Reason is { } reason)
+                        {
+                            Announcer.Polite(reason);
+                        }
+                        else
+                        {
+                            SayPutBack(id);
+                        }
                     }
                     else
                     {
-                        PutBack(id);
+                        await RunMoveAsync(move, input);
                     }
                 }
-                else
+                finally
                 {
-                    await RunMoveAsync(move, input);
+                    _moving = false;
                 }
             }
-            finally
+        }
+        finally
+        {
+            if (input == "keyboard")
             {
-                _moving = false;
+                LetGo(id);
+            }
+            else
+            {
+                Hold(id, false);
             }
         }
 
@@ -674,13 +743,13 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
         await OnMove.InvokeAsync(move);
         Telemetry.Used(TelemetryName, move.Resized ? "resize" : "move", input);
         Announcer.Polite(Format(Labels.Moved ?? Localizer[TbStrings.SchedulerMoved], ItemText(move.Item),
-            WhenText(move.Start, move.End, IsAllDay(move.Item))));
+            WhereText(move, move.Item)));
         await LoadAsync(force: true);
         Place();
     }
 
-    // "Change time…": a dialog with the event's start and end, or its first and last day when it lasts all day, which
-    // asks the app's CanMove before it closes.
+    // "Change time…": a dialog with the event's start and end, or its first and last day when it lasts all day, and its
+    // resource when the scheduler has resources, which asks the app's CanMove before it closes.
     private async Task ChangeTimeAsync(string? id, MouseEventArgs args)
     {
         if (id is null || !TryFind(id, out var item) || !IsMovable(item))
@@ -689,19 +758,23 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
         }
 
         var allDay = IsAllDay(item);
-        var (start, end) = (ItemStart(item), ItemEnd(item));
+        var (start, end, resource) = (ItemStart(item), ItemEnd(item), ItemResource?.Invoke(item));
         var title = Format(Labels.ChangeTimeTitle ?? Localizer[TbStrings.SchedulerChangeTimeTitle], ItemText(item));
         var result = await Dialogs.ShowAsync<SchedulerTimesDialog, SchedulerTimes>(title, dialog => dialog
-            .Set(times => times.Times, new SchedulerTimes(start, end)).Set(times => times.AllDay, allDay)
+            .Set(times => times.Times, new SchedulerTimes(start, end, resource)).Set(times => times.AllDay, allDay)
             .Set(times => times.Zone, Zone).Set(times => times.Culture, DateCulture)
             .Set(times => times.Step, SlotDuration).Set(times => times.Labels, Labels)
-            .Set(times => times.Check, chosen => AskToMoveAsync(Moving(item, chosen.Start, chosen.End))));
-        if (result is { Confirmed: true, Value: { } chosen } && (chosen.Start != start || chosen.End != end))
+            .Set(times => times.Resources, ItemResource is null ? [] : ResourceList)
+            .Set(times => times.Check, chosen => AskToMoveAsync(Moving(item, chosen.Start, chosen.End,
+                chosen.ResourceKey))));
+        if (result is { Confirmed: true, Value: { } chosen }
+            && (chosen.Start != start || chosen.End != end || !Equals(chosen.ResourceKey, resource)))
         {
             _moving = true;
             try
             {
-                await RunMoveAsync(Moving(item, chosen.Start, chosen.End), args.Detail > 0 ? "pointer" : "keyboard");
+                await RunMoveAsync(Moving(item, chosen.Start, chosen.End, chosen.ResourceKey),
+                    args.Detail > 0 ? "pointer" : "keyboard");
             }
             finally
             {
@@ -777,7 +850,7 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
         StateHasChanged();
     }
 
-    private async Task SelectAsync(DateOnly date, int first, int last)
+    private async Task SelectAsync(DateOnly date, int first, int last, int resource)
     {
         var midnight = date.ToDateTime(TimeOnly.MinValue);
         SchedulerSlot slot;
@@ -794,14 +867,15 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
         }
 
         Telemetry.Used(TelemetryName, "select");
-        await OnSlotSelect.InvokeAsync(slot);
+        await OnSlotSelect.InvokeAsync(resource >= 0 && resource < ResourceList.Count
+            ? slot with { ResourceKey = ResourceList[resource].Key } : slot);
         _handled++;
         StateHasChanged();
     }
 
     private async Task OpenAsync(TEvent item)
     {
-        _moreDay = null;
+        (_moreDay, _moreCell) = (null, null);
         Telemetry.Used(TelemetryName, "activate");
         await OnItemClick.InvokeAsync(item);
         _handled++;
@@ -814,7 +888,7 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
         {
             var (first, last) = (_days[0], _days[^1]);
             var format = DateCulture.DateTimeFormat;
-            if (_view == SchedulerView.Day)
+            if (_days.Count == 1)
             {
                 return first.ToString("D", DateCulture);
             }
@@ -845,6 +919,7 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
         SchedulerView.Week => Labels.Week ?? Localizer[TbStrings.SchedulerWeek],
         SchedulerView.WorkWeek => Labels.WorkWeek ?? Localizer[TbStrings.SchedulerWorkWeek],
         SchedulerView.Month => Labels.Month ?? Localizer[TbStrings.SchedulerMonth],
+        SchedulerView.Timeline => Labels.Timeline ?? Localizer[TbStrings.SchedulerTimeline],
         _ => Labels.Agenda ?? Localizer[TbStrings.SchedulerAgenda],
     };
 
@@ -855,21 +930,25 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
         SchedulerView.Week => "week",
         SchedulerView.WorkWeek => "work-week",
         SchedulerView.Month => "month",
+        SchedulerView.Timeline => "timeline",
         _ => "agenda",
     };
 
-    private string PreviousLabel => _view switch
+    // A timeline pages by its days, named as a day or a week when it shows one.
+    private string PreviousLabel => (_view, Step) switch
     {
-        SchedulerView.Day => Labels.PreviousDay ?? Localizer[TbStrings.SchedulerPreviousDay],
-        SchedulerView.Month => Labels.PreviousMonth ?? Localizer[TbStrings.SchedulerPreviousMonth],
-        _ => Labels.PreviousWeek ?? Localizer[TbStrings.SchedulerPreviousWeek],
+        (SchedulerView.Month, _) => Labels.PreviousMonth ?? Localizer[TbStrings.SchedulerPreviousMonth],
+        (_, 1) => Labels.PreviousDay ?? Localizer[TbStrings.SchedulerPreviousDay],
+        (_, 7) => Labels.PreviousWeek ?? Localizer[TbStrings.SchedulerPreviousWeek],
+        _ => Labels.PreviousPeriod ?? Localizer[TbStrings.SchedulerPreviousPeriod],
     };
 
-    private string NextLabel => _view switch
+    private string NextLabel => (_view, Step) switch
     {
-        SchedulerView.Day => Labels.NextDay ?? Localizer[TbStrings.SchedulerNextDay],
-        SchedulerView.Month => Labels.NextMonth ?? Localizer[TbStrings.SchedulerNextMonth],
-        _ => Labels.NextWeek ?? Localizer[TbStrings.SchedulerNextWeek],
+        (SchedulerView.Month, _) => Labels.NextMonth ?? Localizer[TbStrings.SchedulerNextMonth],
+        (_, 1) => Labels.NextDay ?? Localizer[TbStrings.SchedulerNextDay],
+        (_, 7) => Labels.NextWeek ?? Localizer[TbStrings.SchedulerNextWeek],
+        _ => Labels.NextPeriod ?? Localizer[TbStrings.SchedulerNextPeriod],
     };
 
     private string TodayLabel => Labels.Today ?? Localizer[TbStrings.SchedulerToday];
@@ -947,8 +1026,10 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
 
     private bool IsSkipped(int day, int slot) => Zone.IsInvalidTime(SlotStart(day, slot));
 
-    private string SlotName(int day, int slot)
+    // A slot's name in a column of the day, week or work week, after its resource's name in a resource's column.
+    private string SlotName(int column, int slot)
     {
+        var day = DayOf(column);
         var date = _days[day].ToString("D", DateCulture);
         string name;
         if (slot < 0)
@@ -965,7 +1046,12 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
             }
         }
 
-        return WithCount(name, _starts.GetValueOrDefault((day, slot)));
+        if (HasResourceColumns)
+        {
+            name = Join(ResourceList[ResourceAt(column)].Name, name);
+        }
+
+        return WithCount(name, _starts.GetValueOrDefault((column, slot)));
     }
 
     // A month's day is named by its date, with the day unpadded as it shows, and how many events it has.
@@ -979,9 +1065,10 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     private string MoreText(int count) => Format(Labels.More ?? Localizer[TbStrings.SchedulerMore], count);
 
     // The cell that takes the tab stop before focus has been in the grid: the working day's first slot, or in the month
-    // view the day itself, on the date shown.
-    private bool IsHome(int day, int slot) =>
-        slot == (_view == SchedulerView.Month ? -1 : WorkFirst) && day == Math.Max(0, IndexOf(_date));
+    // view the day itself, on the date shown, in its first resource's column when the days have resource columns.
+    private bool IsHome(int column, int slot) =>
+        slot == (_view == SchedulerView.Month ? -1 : WorkFirst)
+        && column == Math.Max(0, IndexOf(_date)) * ColumnsPerDay;
 
     private int IndexOf(DateOnly date)
     {
@@ -1009,7 +1096,8 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
         $"--_tb-days: {days.ToString(CultureInfo.InvariantCulture)}; "
         + $"--_tb-lane: {lane.ToString(CultureInfo.InvariantCulture)}";
 
-    private string GridStyle => $"--_tb-scheduler-days: {_days.Count.ToString(CultureInfo.InvariantCulture)}; "
+    private string GridStyle => IsTimeline ? TimelineStyle
+        : $"--_tb-scheduler-days: {(_days.Count * ColumnsPerDay).ToString(CultureInfo.InvariantCulture)}; "
         + $"--_tb-scheduler-lanes: {Math.Max(1, _placement.AllDayLanes).ToString(CultureInfo.InvariantCulture)}; "
         + $"--_tb-scheduler-rows: {MonthEventRows.ToString(CultureInfo.InvariantCulture)}";
 

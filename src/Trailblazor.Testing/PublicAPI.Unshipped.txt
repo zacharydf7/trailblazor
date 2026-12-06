@@ -60,3 +60,8 @@ Trailblazor.Testing.TbErrorBoundaryDriver.Element.get -> AngleSharp.Dom.IElement
 Trailblazor.Testing.TbErrorBoundaryDriver.Message.get -> string!
 Trailblazor.Testing.TbErrorBoundaryDriver.RetryAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TrailblazorMarkup.ErrorBoundary() -> Trailblazor.Testing.TbErrorBoundaryDriver!
+Trailblazor.Testing.TbSchedulerDriver.DragToResourceAsync(string! text, string! resource) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSchedulerDriver.MoveToResourceAsync(string! text, string! resource) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSchedulerDriver.Resources.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Trailblazor.Testing.TbSchedulerDriver.SelectAsync(System.DateTime start, System.DateTime end, string! resource) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSchedulerDriver.SelectAllDayAsync(System.DateOnly date, string! resource) -> System.Threading.Tasks.Task!

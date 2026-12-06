@@ -19,4 +19,8 @@ public enum SchedulerView
     /// <summary>Seven days from the date as a list: a heading for each day that has events, followed by its events
     /// in order. It suits screen readers and narrow screens, and prints well.</summary>
     Agenda,
+
+    /// <summary>A row for each of the scheduler's <c>Resources</c>, with time running across in slots, over
+    /// <c>TimelineDays</c> days from the date.</summary>
+    Timeline,
 }

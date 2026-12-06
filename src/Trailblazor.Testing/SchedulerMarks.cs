@@ -9,8 +9,12 @@ internal static class SchedulerMarks
     // there as continuing, and a month day's "+N more" list, or the agenda's later days, repeat events as copies.
     public const string Starts = "[data-part=event]:not(.tb-scheduler__event--continues):not([data-copy])";
 
-    // The dates shown: the day columns' headers, or the month's days.
+    // The dates shown: the day columns' headers, a date for each resource's column with resource columns, or the
+    // month's days. The timeline writes its period on the grid, since it draws only the days in view.
     public const string Days = "[role=columnheader][data-date], [data-part=day]";
+
+    // The resources' headers: the timeline's rows, or with resource columns each day's columns.
+    public const string Resources = "[data-part=resource]";
 
     // The dates of the period itself, without the shaded days of the months either side of the month view's.
     public const string Period = "[role=columnheader][data-date], [data-part=day]:not(.tb-scheduler__cell--outside)";
@@ -19,13 +23,26 @@ internal static class SchedulerMarks
 
     public const string NothingInAgenda = "The agenda view selects nothing; show another view first.";
 
+    public const string NoAllDayInTimeline = "The timeline has no all-day cells; select its slots with SelectAsync.";
+
+    public const string ResourceNeeded = "This view shows resources; name one with SelectAsync(start, end, resource).";
+
+    public const string AllDayResourceNeeded =
+        "This view shows resources; name one with SelectAllDayAsync(date, resource).";
+
     public const string DaysInMonth = "The month view moves events by whole days; pass a DateOnly.";
 
     public const string AllDayByDays = "An all-day event moves by whole days; pass a DateOnly.";
 
     public const string NoMovesInAgenda = "The agenda view moves nothing; show another view first.";
 
-    public const string NoResizeInMonth = "Only the day, week and work week views resize events.";
+    public const string NoResizeInMonth = "Only the day, week, work week and timeline views resize events.";
+
+    public const string NoResources = "Only the timeline, and the day, week and work week views with ResourceColumns, "
+        + "show resources.";
+
+    public static string NoResource(string name) => $"No resource drawn is named \"{name}\". The timeline draws only "
+        + "the rows near the view; scroll the row into view first.";
 
     public static string CantMove(string text) =>
         $"\"{text}\" can't move: the scheduler has no OnMove, or its ItemMovable leaves this event out.";
@@ -50,6 +67,7 @@ internal static class SchedulerMarks
         "work-week" => SchedulerView.WorkWeek,
         "month" => SchedulerView.Month,
         "agenda" => SchedulerView.Agenda,
+        "timeline" => SchedulerView.Timeline,
         _ => SchedulerView.Week,
     };
 
@@ -59,12 +77,17 @@ internal static class SchedulerMarks
         SchedulerView.WorkWeek => "work-week",
         SchedulerView.Month => "month",
         SchedulerView.Agenda => "agenda",
+        SchedulerView.Timeline => "timeline",
         _ => "week",
     };
 
     public static DateOnly Date(string? iso) => DateOnly.ParseExact(iso!, "yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     public static IReadOnlyList<DateOnly> Dates(string? isos) => [.. isos!.Split(' ').Select(Date)];
+
+    // The timeline's days, from the first day and how many it shows, as its grid writes them.
+    public static IReadOnlyList<DateOnly> TimelineDays(string? first, string? days) =>
+        [.. Enumerable.Range(0, int.Parse(days!, CultureInfo.InvariantCulture)).Select(Date(first).AddDays)];
 
     // The first and last slot a time covers, in a day of this many slots.
     public static (int First, int Last) Slots(DateTime start, DateTime end, int slots)

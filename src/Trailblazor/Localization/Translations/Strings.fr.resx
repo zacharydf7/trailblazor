@@ -2837,6 +2837,21 @@
   <data name="Scheduler.CantMove" xml:space="preserve">
     <value>L'événement ne peut pas être déplacé à cette heure.</value>
   </data>
+  <data name="Scheduler.Timeline" xml:space="preserve">
+    <value>Chronologie</value>
+  </data>
+  <data name="Scheduler.Resource" xml:space="preserve">
+    <value>Ressource</value>
+  </data>
+  <data name="Scheduler.PreviousPeriod" xml:space="preserve">
+    <value>Période précédente</value>
+  </data>
+  <data name="Scheduler.NextPeriod" xml:space="preserve">
+    <value>Période suivante</value>
+  </data>
+  <data name="Scheduler.ResizeAlongKeys" xml:space="preserve">
+    <value>Maj avec Flèche gauche ou droite déplace sa fin.</value>
+  </data>
   <data name="ErrorBoundary.Message" xml:space="preserve">
     <value>Une erreur s'est produite.</value>
   </data>

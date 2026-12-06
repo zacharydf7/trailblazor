@@ -15,6 +15,14 @@ public sealed record SchedulerMove<TEvent>(TEvent Item, DateTimeOffset Start, Da
     /// <summary>When the event ended before the move.</summary>
     public DateTimeOffset OldEnd { get; init; }
 
+    /// <summary>The key of the resource the event is on after the move, the same as <see cref="OldResourceKey"/> unless
+    /// the user moved it to another resource's row or column. Null when the scheduler has no
+    /// <c>ItemResource</c>.</summary>
+    public object? ResourceKey { get; init; }
+
+    /// <summary>The key of the resource the event was on before the move.</summary>
+    public object? OldResourceKey { get; init; }
+
     /// <summary>Whether only the end changed, as when the user drags the event's bottom edge.</summary>
     public bool Resized { get; init; }
 }

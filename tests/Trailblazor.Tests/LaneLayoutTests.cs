@@ -30,4 +30,25 @@ public class LaneLayoutTests
 
         Assert.Equal([("a", 0, 1, 2), ("b", 1, 1, 2), ("c", 0, 1, 1)], laid);
     }
+
+    [Fact]
+    public void Hidden_ShouldCountTheItemsPastTheShownRowsInEachUnitTheyCover_WhenLanesOverflow()
+    {
+        (string Name, long Start, long End)[] spans = [("a", 0, 4), ("b", 0, 2), ("c", 1, 4), ("d", 2, 3),
+            ("e", 2, 3)];
+        var laned = LaneLayout.Assign(spans, span => span.Start, span => span.End);
+
+        var hidden = LaneLayout.Hidden(laned, 2, span => span.Start, span => span.End - 1);
+
+        Assert.Equal(new Dictionary<long, int> { [1] = 1, [2] = 2, [3] = 1 }, hidden);
+    }
+
+    [Fact]
+    public void Hidden_ShouldBeEmpty_WhenEveryItemFitsInTheShownRows()
+    {
+        (string Name, long Start, long End)[] spans = [("a", 0, 4), ("b", 0, 2)];
+        var laned = LaneLayout.Assign(spans, span => span.Start, span => span.End);
+
+        Assert.Empty(LaneLayout.Hidden(laned, 2, span => span.Start, span => span.End - 1));
+    }
 }

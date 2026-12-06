@@ -1,0 +1,268 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Components;
+
+namespace Trailblazor;
+
+public partial class TbScheduler<TEvent>
+{
+    // How many rows and columns the timeline draws beyond each side of the view, so a short scroll or a key lands on
+    // drawn ones.
+    private const int RowOverscan = 3;
+    private const int ColumnOverscan = 6;
+
+    private TimeAxis _axis = new(DateOnly.MinValue, 1, TimeZoneInfo.Utc, TimeSpan.FromHours(1));
+    private TimelinePlacement<TEvent> _timeline =
+        new(Array.Empty<TimelineEvent<TEvent>>().ToLookup(bar => bar.Row), new Dictionary<(int, int), int>());
+    private Dictionary<(int Row, int Slot), int> _timelineStarts = [];
+    private IReadOnlyList<AxisCell> _timelineDays = [];
+    // The timeline's rows and columns drawn: those the script last reported in view, and more either side.
+    private AxisWindow _rows = AxisWindow.Empty;
+    private AxisWindow _columns = AxisWindow.Empty;
+    // Whether the script has reported the timeline's view since it was shown, so the rows and slots in view are drawn.
+    private bool _windowShown;
+    // The row and slot whose "+N more" list is open, so opening an event from it closes it.
+    private (int Row, int Slot)? _moreCell;
+    // The event picked up or dragged in the timeline, its row, the cell it was drawn in and where it started. The row
+    // and cell stay drawn while it moves, so its button keeps focus and the pointer however far the view scrolls.
+    private (string Id, int Row, int Column, double From, bool LetGo)? _held;
+
+    /// <summary>How many days the timeline view shows, from the date, and how far Previous and Next move. It must be
+    /// at least 1. Defaults to 7.</summary>
+    [Parameter]
+    public int TimelineDays { get; set; } = 7;
+
+    /// <summary>How many rows of events each resource shows in the timeline view, where events that overlap stack.
+    /// Where a resource has more at once, a "+N more" button under them lists all of that slot's events. It must be at
+    /// least 1. Defaults to 2.</summary>
+    [Parameter]
+    public int TimelineEventRows { get; set; } = 2;
+
+    private bool IsTimeline => _view == SchedulerView.Timeline;
+
+    // The timeline is ready once the rows and slots in view are drawn, not just once the script attaches.
+    private bool IsReady => _script is not null && (!IsTimeline || _windowShown || ResourceList.Count == 0);
+
+    private void PlaceTimeline()
+    {
+        _timelineDays = _axis.DayCells();
+        if (_rows.Count == 0 || _rows.Last >= ResourceList.Count)
+        {
+            _rows = AxisWindow.Empty.Follow(0, RowOverscan, ResourceList.Count, RowOverscan);
+        }
+
+        _columns = _columns.Count == 0 || _columns.Last >= _axis.Slots
+            ? AxisWindow.Empty.Follow(WorkFirst, WorkFirst + ColumnOverscan, _axis.Slots, ColumnOverscan) : _columns;
+        _timeline = SchedulerTimelineLayout.Place(Shown, _axis, TimelineEventRows, ResourceOf, ItemStart, ItemEnd,
+            ItemAllDay);
+        _timelineStarts = _timeline.Rows.SelectMany(row => row).Where(bar => !bar.Continues)
+            .GroupBy(bar => (bar.Row, (int)Math.Floor(bar.From)))
+            .ToDictionary(group => group.Key, group => group.Count());
+        if (_held is { } held && !_timeline.Rows[held.Row].Any(bar => IdOf(bar.Item) == held.Id))
+        {
+            _held = null;
+        }
+    }
+
+    // The script reports the rows and columns in view once they leave those drawn. With a data provider, new rows load
+    // their events after they're drawn.
+    private async Task WindowAsync(int firstRow, int lastRow, int firstColumn, int lastColumn)
+    {
+        if (!IsTimeline)
+        {
+            return;
+        }
+
+        var rows = _rows.Follow(firstRow, lastRow, ResourceList.Count, RowOverscan);
+        var columns = _columns.Follow(firstColumn, lastColumn, _axis.Slots, ColumnOverscan);
+        var first = !_windowShown;
+        _windowShown = true;
+        var reached = _held is { LetGo: true } held && held.Row >= firstRow && held.Row <= lastRow
+            && held.Column >= firstColumn && held.Column <= lastColumn;
+        if (reached)
+        {
+            _held = null;
+        }
+
+        if (rows == _rows && columns == _columns)
+        {
+            if (first || reached)
+            {
+                StateHasChanged();
+            }
+
+            return;
+        }
+
+        var newRows = rows != _rows;
+        (_rows, _columns) = (rows, columns);
+        StateHasChanged();
+        if (newRows && DataProvider is not null)
+        {
+            await LoadAsync(force: false);
+            Place();
+            StateHasChanged();
+        }
+    }
+
+    // The bars drawn in a row, each in the cell where it starts, or in the first drawn cell when it starts before them,
+    // leaving out those past the rows of events a resource shows. A held event stays in the cell it was drawn in.
+    private ILookup<int, TimelineEvent<TEvent>> TimelineBars(int row)
+    {
+        var held = _held?.Row == row ? _held : null;
+        bool IsHeld(TimelineEvent<TEvent> bar) => held is { } hold && IdOf(bar.Item) == hold.Id;
+        return _timeline.Rows[row]
+            .Where(bar => bar.Lane < TimelineEventRows
+                && (bar.To > _columns.First && bar.From < _columns.Last + 1 || IsHeld(bar)))
+            .ToLookup(bar => IsHeld(bar) ? held!.Value.Column : Math.Max((int)Math.Floor(bar.From), _columns.First));
+    }
+
+    // The rows or columns to draw: the window's, and the held event's when it's outside the window, in order.
+    private static IEnumerable<int> WithHeld(AxisWindow window, int? held)
+    {
+        if (held < window.First)
+        {
+            yield return held.Value;
+        }
+
+        for (var index = window.First; index <= window.Last; index++)
+        {
+            yield return index;
+        }
+
+        if (held > window.Last)
+        {
+            yield return held.Value;
+        }
+    }
+
+    private IEnumerable<int> DrawnRows => WithHeld(_rows, _held?.Row).Where(row => row < ResourceList.Count);
+
+    private IEnumerable<int> DrawnColumns => WithHeld(_columns, _held?.Column).Where(column => column < _axis.Slots);
+
+    // Holds an event picked up or dragged in the timeline, in the cell it's drawn in, or lets it go.
+    private void Hold(string id, bool held)
+    {
+        if (!held)
+        {
+            if (_held?.Id == id)
+            {
+                _held = null;
+            }
+
+            return;
+        }
+
+        _held = null;
+        if (IsTimeline && TryFind(id, out var item) && ResourceOf(item) is var row and >= 0
+            && _timeline.Rows[row].FirstOrDefault(bar => bar.Lane < TimelineEventRows && IdOf(bar.Item) == id) is
+                { } shown)
+        {
+            _held = (id, row, Math.Max((int)Math.Floor(shown.From), _columns.First), shown.From, false);
+        }
+    }
+
+    // Marks the held event's button, so the script can focus it again if letting go draws it in another cell.
+    private bool IsHeldEvent(TEvent item) => _held is { } held && held.Id == IdOf(item);
+
+    // Lets go of an event held by the keys. One that hasn't moved, in its cell outside those drawn, stays drawn, so its
+    // button keeps focus, until the script reports a view that reaches it, not an older report sent before it scrolled.
+    private void LetGo(string id)
+    {
+        if (_held is { } held && held.Id == id
+            && (held.Row < _rows.First || held.Row > _rows.Last || held.Column < _columns.First
+                || held.Column > _columns.Last)
+            && _timeline.Rows[held.Row].Any(bar => IdOf(bar.Item) == id && bar.From == held.From))
+        {
+            _held = held with { LetGo = true };
+            return;
+        }
+
+        Hold(id, false);
+    }
+
+    // A row's events over a slot, by start, for the slot's "+N more" list.
+    private IEnumerable<TimelineEvent<TEvent>> TimelineListed(int row, int slot) =>
+        _timeline.Rows[row].Where(bar => bar.From < slot + 1 && bar.To > slot).OrderBy(bar => bar.From);
+
+    private int TimelineHidden(int row, int slot) => _timeline.Hidden.GetValueOrDefault((row, slot));
+
+    // What every cell of a drawn column shares, worked out once a render rather than for each of its rows: its column,
+    // its date, its slot of the day, its date and times as each cell says them, its class and its style.
+    private List<TimelineColumn> TimelineColumns()
+    {
+        var columns = new List<TimelineColumn>(_columns.Count + 1);
+        foreach (var slot in DrawnColumns)
+        {
+            var (date, start, skipped) = (_axis.DateOf(slot), _axis.WallAt(slot), _axis.IsSkipped(slot));
+            var text = Join(date.ToString("D", DateCulture), Range(TimeText(start), TimeText(start + SlotDuration)));
+            columns.Add(new(slot, CalendarDates.Iso(date), _axis.SlotInDay(slot),
+                skipped ? Join(text, Labels.NoSuchTime ?? Localizer[TbStrings.SchedulerNoSuchTime]) : text,
+                skipped ? "tb-scheduler__slot tb-scheduler__slot--skipped" : "tb-scheduler__slot",
+                ColumnStyle(slot)));
+        }
+
+        return columns;
+    }
+
+    // A cell's name: its resource, then its column's date and times, then how many events start in it.
+    private string TimelineCellName(string join, string resource, string columnText, int row, int slot) =>
+        WithCount(string.Format(CultureInfo.CurrentCulture, join, resource, columnText),
+            _timelineStarts.GetValueOrDefault((row, slot)));
+
+    // The timeline's tab stop before focus has been in the grid: the first resource at the start of the working day.
+    private bool IsTimelineHome(int row, int slot) => row == 0 && slot == WorkFirst;
+
+    private string? TimelineEventStyle(TimelineEvent<TEvent> bar, int cell) =>
+        $"--_tb-offset: {Css(bar.From - cell)}; --_tb-span: {Css(bar.To - bar.From)}; "
+        + $"--_tb-lane: {bar.Lane.ToString(CultureInfo.InvariantCulture)}";
+
+    private static string CssVar(string property, int value) =>
+        $"{property}: {value.ToString(CultureInfo.InvariantCulture)}";
+
+    private string TimelineStyle
+    {
+        get
+        {
+            var (from, to) = _axis.WorkingSlots(WorkDayStart, WorkDayEnd);
+            return $"{CssVar("--_tb-timeline-rows", ResourceList.Count)}; "
+                + $"{CssVar("--_tb-timeline-slots", _axis.Slots)}; "
+                + $"{CssVar("--_tb-day-slots", Slots)}; {CssVar("--_tb-scheduler-rows", TimelineEventRows)}; "
+                + $"--_tb-work-from: {Css(from)}; --_tb-work-to: {Css(to)}";
+        }
+    }
+
+    // Where the "now" line crosses the timeline, in slots from its start, while now is in the period.
+    private double? TimelineNow
+    {
+        get
+        {
+            var at = _axis.SlotOf(Now);
+            return at >= 0 && at < _axis.Slots ? at : null;
+        }
+    }
+
+    private static string ColumnStyle(int slot) => CssVar("--_tb-column", slot);
+
+    private static string RowStyle(int row) => CssVar("--_tb-row", row);
+
+    private static string DaySpanStyle(AxisCell day) =>
+        $"{CssVar("--_tb-column", day.First)}; {CssVar("--_tb-span", day.Count)}";
+
+    private void MoreCellChanged((int Row, int Slot) cell, bool open)
+    {
+        if (open)
+        {
+            _moreCell = cell;
+        }
+        else if (_moreCell == cell)
+        {
+            _moreCell = null;
+        }
+    }
+
+    private readonly record struct TimelineColumn(int Column, string Date, int Slot, string Text, string Class,
+        string Style);
+
+    private string Window(AxisWindow window) => $"{window.First.ToString(CultureInfo.InvariantCulture)},"
+        + window.Last.ToString(CultureInfo.InvariantCulture);
+}

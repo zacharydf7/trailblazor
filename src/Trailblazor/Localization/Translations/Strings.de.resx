@@ -2639,6 +2639,21 @@
   <data name="Scheduler.CantMove" xml:space="preserve">
     <value>Der Termin kann nicht auf diese Zeit verschoben werden.</value>
   </data>
+  <data name="Scheduler.Timeline" xml:space="preserve">
+    <value>Zeitleiste</value>
+  </data>
+  <data name="Scheduler.Resource" xml:space="preserve">
+    <value>Ressource</value>
+  </data>
+  <data name="Scheduler.PreviousPeriod" xml:space="preserve">
+    <value>Vorheriger Zeitraum</value>
+  </data>
+  <data name="Scheduler.NextPeriod" xml:space="preserve">
+    <value>Nächster Zeitraum</value>
+  </data>
+  <data name="Scheduler.ResizeAlongKeys" xml:space="preserve">
+    <value>Umschalt mit Pfeil nach links oder rechts verschiebt sein Ende.</value>
+  </data>
   <data name="ErrorBoundary.Message" xml:space="preserve">
     <value>Etwas ist schiefgelaufen.</value>
   </data>

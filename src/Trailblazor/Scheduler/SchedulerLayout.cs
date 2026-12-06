@@ -2,22 +2,32 @@ namespace Trailblazor;
 
 // Where a scheduler's events go. Timed events are placed by wall time in the zone, one piece per day they cross, in the
 // slot where each piece starts; events in a repeated hour share its rows, so their lanes put them side by side.
-// All-day events are dates as written, never converted, and lie across the day columns they cover.
+// All-day events are dates as written, never converted, and lie across the day columns they cover. With resource
+// columns, each day has a column per resource, an event goes in its resource's columns, and an all-day event lies
+// across one column a day, since its resource's columns aren't side by side.
 internal static class SchedulerLayout
 {
     public static SchedulerPlacement<TEvent> Place<TEvent>(IEnumerable<TEvent> items, IReadOnlyList<DateOnly> days,
         TimeZoneInfo zone, TimeSpan slot, Func<TEvent, DateTimeOffset> start, Func<TEvent, DateTimeOffset> end,
-        Func<TEvent, bool>? allDay)
+        Func<TEvent, bool>? allDay, Func<TEvent, int>? resourceOf = null, int resources = 1)
     {
         var pieces = new List<Piece<TEvent>>();
         var bars = new List<(TEvent Item, int First, int Last)>();
         foreach (var item in items)
         {
+            var resource = resourceOf?.Invoke(item) ?? 0;
+            if (resource < 0)
+            {
+                continue;
+            }
+
             if (allDay?.Invoke(item) == true)
             {
                 if (Covered(start(item).DateTime, end(item).DateTime, days) is { } covered)
                 {
-                    bars.Add((item, covered.First, covered.Last));
+                    bars.AddRange(resources == 1 ? [(item, covered.First, covered.Last)]
+                        : Enumerable.Range(covered.First, covered.Last - covered.First + 1)
+                            .Select(day => (item, day * resources + resource, day * resources + resource)));
                 }
 
                 continue;
@@ -35,8 +45,8 @@ internal static class SchedulerLayout
                 if (pieceStart < next && (pieceEnd > pieceStart || from == pieceStart))
                 {
                     var shownEnd = pieceEnd - pieceStart < slot / 2 ? pieceStart + slot / 2 : pieceEnd;
-                    pieces.Add(new(item, day, pieceStart - midnight, (shownEnd > next ? next : shownEnd) - midnight,
-                        from < midnight, to > next));
+                    pieces.Add(new(item, day * resources + resource, pieceStart - midnight,
+                        (shownEnd > next ? next : shownEnd) - midnight, from < midnight, to > next));
                 }
             }
         }
@@ -124,17 +134,19 @@ internal static class SchedulerLayout
         return spans;
     }
 
-    // The first and last shown day of an event from its start and end as dates and times. An end at midnight after
-    // its start ends the day before, as an iCalendar date's exclusive end does.
-    private static (int First, int Last)? Covered(DateTime start, DateTime end, IReadOnlyList<DateOnly> days)
+    // The first and last day of an event from its start and end as dates and times. An end at midnight after its start
+    // ends the day before, as an iCalendar date's exclusive end does; an end before the start leaves no days.
+    public static (DateOnly First, DateOnly Last) Dates(DateTime start, DateTime end)
     {
         var first = DateOnly.FromDateTime(start);
         var last = DateOnly.FromDateTime(end);
-        if (end.TimeOfDay == TimeSpan.Zero && last > first)
-        {
-            last = last.AddDays(-1);
-        }
+        return (first, end.TimeOfDay == TimeSpan.Zero && last > first ? last.AddDays(-1) : last);
+    }
 
+    // The first and last shown day of an event from its start and end as dates and times.
+    private static (int First, int Last)? Covered(DateTime start, DateTime end, IReadOnlyList<DateOnly> days)
+    {
+        var (first, last) = Dates(start, end);
         var shown = Enumerable.Range(0, days.Count).Where(day => days[day] >= first && days[day] <= last).ToList();
         return shown.Count == 0 ? null : (shown[0], shown[^1]);
     }
@@ -154,12 +166,13 @@ internal static class SchedulerLayout
 internal sealed record SchedulerPlacement<TEvent>(IReadOnlyList<TimedEvent<TEvent>> Timed,
     IReadOnlyList<AllDayEvent<TEvent>> AllDay, int AllDayLanes);
 
-// A timed event's piece on one day: the slot it starts in, how far into that slot and for how many slots, as
-// fractions, and its lanes. Continues and GoesOn say it began on an earlier day or ends on a later one.
+// A timed event's piece on one day: its column, which is the day's unless the days have resource columns, the slot it
+// starts in, how far into that slot and for how many slots, as fractions, and its lanes. Continues and GoesOn say it
+// began on an earlier day or ends on a later one.
 internal sealed record TimedEvent<TEvent>(TEvent Item, int Day, int Slot, double Offset, double Span, int Lane,
     int Width, int Lanes, bool Continues, bool GoesOn);
 
-// An all-day event lying across Days columns from the shown day First, in its lane of the all-day row.
+// An all-day event lying across Days columns from the column First, in its lane of the all-day row.
 internal sealed record AllDayEvent<TEvent>(TEvent Item, int First, int Days, int Lane);
 
 // The bars a month shows, and each shown day's events in order, for its "+N more" list.
