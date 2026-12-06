@@ -34,7 +34,8 @@
        that links one file. It's written before the static web assets are resolved, so it ships with them. -->
   <ItemGroup>
     <BundledStylesheet Include="wwwroot\trailblazor.css;wwwroot\chart.css;wwwroot\data-grid.css" />
-    <BundledStylesheet Include="wwwroot\dock-manager.css;wwwroot\rich-text-editor.css;wwwroot\tabs.css" />
+    <BundledStylesheet Include="wwwroot\dock-manager.css;wwwroot\rich-text-editor.css;wwwroot\scheduler.css" />
+    <BundledStylesheet Include="wwwroot\tabs.css" />
   </ItemGroup>
 
   <Target Name="BundleStylesheets" BeforeTargets="ResolveProjectStaticWebAssets" Inputs="@(BundledStylesheet)"

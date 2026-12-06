@@ -13,6 +13,7 @@
      data-view="@ViewMark(_view)" data-static="@(AssignedRenderMode is null && !RendererInfo.IsInteractive ? "" : null)"
      class="@ClassNames.Join("tb-scheduler", ClassNames.Modifier("tb-scheduler", _view),
                              HasResourceColumns ? "tb-scheduler--resource-columns" : null, Class)">
+    @StylesheetLink.For("scheduler")
     <div class="tb-scheduler__toolbar" data-part="toolbar">
         <TbButton Variant="Trailblazor.Variant.Outlined" Size="Size.Small" BusyWhileRunning="false" data-part="today"
                   OnClick="TodayAsync">@TodayLabel</TbButton>

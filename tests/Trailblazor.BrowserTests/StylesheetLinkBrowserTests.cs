@@ -3,8 +3,8 @@ using Trailblazor.Testing.Playwright;
 
 namespace Trailblazor.BrowserTests;
 
-// The data grid, charts, dock manager, rich text editor and tabs link stylesheets of their own, which a page loads only
-// when it shows one of them.
+// The data grid, charts, dock manager, rich text editor, scheduler and tabs link stylesheets of their own, which a
+// page loads only when it shows one of them.
 public partial class StylesheetLinkBrowserTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
     private readonly List<string> _requested = [];
@@ -221,6 +221,7 @@ public partial class StylesheetLinkBrowserTests(BrowserFixture fixture) : Browse
     private static async Task<int[]> LinksAsync(IPage page, params string[] names) => await Task.WhenAll(
         names.Select(name => page.Locator($"body link[href*='/{name}.']").CountAsync()));
 
-    [GeneratedRegex(@"/_content/Trailblazor/(chart|data-grid|dock-manager|rich-text-editor|tabs)(\.[a-z0-9]+)?\.css$")]
+    [GeneratedRegex(@"/_content/Trailblazor/(chart|data-grid|dock-manager|rich-text-editor|scheduler|tabs)"
+        + @"(\.[a-z0-9]+)?\.css$")]
     private static partial Regex OwnStylesheet();
 }

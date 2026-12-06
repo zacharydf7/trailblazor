@@ -5,12 +5,12 @@ set -euo pipefail
 
 # Budgets in bytes.
 trailblazor_wasm_budget=1527300
-css_gzip_budget=80300
-component_css_gzip_budget=25500
+css_gzip_budget=76900
+component_css_gzip_budget=30500
 js_gzip_budget=336700
 
 # The components that link a stylesheet of their own, which only the pages that show one of them load.
-components=(chart data-grid dock-manager rich-text-editor tabs)
+components=(chart data-grid dock-manager rich-text-editor scheduler tabs)
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 out="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/trailblazor-sizes"

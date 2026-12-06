@@ -108,7 +108,7 @@ Familiar apps: Google Calendar's day, week, month and schedule views, Outlook's 
 
 ## Styles
 
-Nothing of its own: its styles are in `trailblazor.css`.
+- [x] Its styles are in `scheduler.css`, which it links as it renders; only the reason a drop is refused shares the sortable list's rule in `trailblazor.css`. On a static or prerendered page, the link is in the HTML the server sends, so it loads before the page is interactive. On an interactive page only one of the schedulers links it, however many the page shows. Until the file applies, the scheduler is invisible, though it keeps its space, so it never shows unstyled. `StylesheetLinkTests.Component_ShouldLinkItsOwnStylesheetBeforeItsContent_WhenRendered`, `StylesheetLinkTests.StylesheetLink_ShouldLinkEachStylesheetOnce_WhenSeveralComponentsShareIt`, `trailblazor.css`, `scheduler.css`
 
 ## Not applicable
 

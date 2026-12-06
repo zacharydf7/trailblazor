@@ -36,8 +36,8 @@ public sealed class TrailblazorOptions
 
     /// <summary>Whether <see cref="TbStyles"/> links <c>trailblazor.bundle.css</c>, one stylesheet with every
     /// component's styles, in place of <c>trailblazor.css</c>. Defaults to false: the data grid, charts, dock manager,
-    /// rich text editor and tabs then link stylesheets of their own, so a page loads their styles only when it shows
-    /// one. When true, they link none. In an app with a <c>.Client</c> project, set it in both projects. In a
+    /// rich text editor, scheduler and tabs then link stylesheets of their own, so a page loads their styles only when
+    /// it shows one. When true, they link none. In an app with a <c>.Client</c> project, set it in both projects. In a
     /// standalone WebAssembly app, also link <c>trailblazor.bundle.css</c> in place of <c>trailblazor.css</c> in
     /// index.html.</summary>
     public bool BundleStyles { get; set; }

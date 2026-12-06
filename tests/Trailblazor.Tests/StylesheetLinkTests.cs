@@ -15,6 +15,7 @@ public class StylesheetLinkTests : DocsTest
     [InlineData("pie-chart", ".tb-pie", "chart")]
     [InlineData("dock-manager", ".tb-dock-frame", "dock-manager")]
     [InlineData("rich-text-editor", ".tb-rich-text-editor", "rich-text-editor")]
+    [InlineData("scheduler", ".tb-scheduler", "scheduler")]
     [InlineData("tabs", ".tb-tabs", "tabs")]
     public void Component_ShouldLinkItsOwnStylesheetBeforeItsContent_WhenRendered(string page, string root,
         string file)
