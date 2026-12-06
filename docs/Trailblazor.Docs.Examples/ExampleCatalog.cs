@@ -11585,6 +11585,9 @@ public static class ExampleCatalog
                     + "Backspace and Delete at a cell's edge do nothing, deleting inside a table empties cells, and a "
                     + "selection reaching outside a table takes the whole table. A selection that starts or ends in a "
                     + "table can't be dragged; cut and paste moves it."),
+                new("Long documents stay fast. An edit draws again only the paragraphs, lists, quotes and tables it "
+                    + "changes, and .NET reads again only the part of the value around them, so typing in a 200-page "
+                    + "document shows about as quickly as in a short one."),
                 new("`@ref` the editor and call `FocusAsync()` to move focus to it."),
             ],
             Ready = new("[role=textbox]", "the editing area"),

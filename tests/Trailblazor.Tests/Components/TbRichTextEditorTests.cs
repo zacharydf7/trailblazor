@@ -65,6 +65,36 @@ public class TbRichTextEditorTests : BunitContext
         Assert.Equal("<p>Muddy</p>", storedAtBlur);
     }
 
+    // The value the script held was made canonical with the old formats, so it can't spare the unchanged paragraphs a
+    // second read.
+    [Fact]
+    public async Task Change_ShouldDropAFormatFromEveryParagraph_WhenTheFormatsStopAllowingItBeforeTheChange()
+    {
+        string? stored = null;
+        var cut = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Trail report")
+            .Add(editor => editor.Value, "<p><strong>Ridge</strong></p><p>Creek</p>")
+            .Add(editor => editor.ValueChanged, (string value) => stored = value));
+
+        cut.Render(parameters => parameters.Add(editor => editor.Formats, RichTextFormats.Italic));
+        await cut.Find("[data-part=input]").TriggerEventAsync("ontbrichtextchange",
+            new RichTextChangeEventArgs { Html = "<p><strong>Ridge</strong></p><p>Creeks</p>" });
+
+        Assert.Equal("<p>Ridge</p><p>Creeks</p>", stored);
+    }
+
+    [Fact]
+    public async Task Value_ShouldBeReadAgainWithTheNewFormats_WhenTheEditorsOwnValueComesBackWithAFormatsChange()
+    {
+        var cut = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Trail report")
+            .Add(editor => editor.Value, "<p>Ridge</p>").Add(editor => editor.ValueChanged, (string _) => { }));
+        await ChangeAsync(cut, "<p><strong>Ridges</strong></p>");
+
+        cut.Render(parameters => parameters.Add(editor => editor.Value, "<p><strong>Ridges</strong></p>")
+            .Add(editor => editor.Formats, RichTextFormats.Italic));
+
+        Assert.Equal("<p>Ridges</p>", _handle.Invocations["setValue"][^1].Arguments[0]);
+    }
+
     [Fact]
     public void Colors_ShouldBeTheTonesInTheScriptAndTheStyleSheet_WhenComparedWithTheToneEnum()
     {
@@ -245,7 +275,8 @@ public class TbRichTextEditorTests : BunitContext
             + """Meta\u002BShift\u002BK","blocks":"quote bullet","links":null,"images":null,"""
             + "\"mentions\":null,\"align\":false,\"pageBreak\":\"Page break\",\"counts\":false,"
             + "\"slash\":false,\"transformsPaste\":false,"
-            + "\"readOnly\":false,\"updateOnInput\":true,\"updateDelay\":250}", JsonSerializer.Serialize(arguments[2]));
+            + "\"readOnly\":false,\"updateOnInput\":true,\"updateDelay\":250,\"splitsValue\":true}",
+            JsonSerializer.Serialize(arguments[2]));
     }
 
     [Fact]

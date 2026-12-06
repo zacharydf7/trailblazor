@@ -250,6 +250,10 @@
     private int _sendsAnswered;
     // The value the script holds, so the value coming back from the parent isn't sent to it again.
     private string? _sent;
+    // The schema _sent was made canonical with; after a schema change, the next value the script sends is read whole.
+    private RichTextSchema? _sentSchema;
+    // The document _sent reads as, so its count, whether it's empty and its mentions don't take reading it again.
+    private RichTextDocument? _sentDocument;
     // A long value or paste comes in parts, one event each.
     private readonly StringBuilder _parts = new();
     private readonly StringBuilder _pasteParts = new();
@@ -728,13 +732,25 @@
     private Task OnSourceChangedAsync(ChangeEventArgs change)
     {
         var html = change.Value as string;
-        var canonical = RichTextDocument.Parse(html, Schema).ToHtml();
-        if (canonical != html)
+        var canonical = RichTextCanonical.Read(html, Schema);
+        if (canonical.Html != html)
         {
             _sourceChanges++;
         }
 
         return TakeAsync(html, canonical, load: true);
+    }
+
+    // The document a canonical value reads as, kept for the value the script holds.
+    private RichTextDocument DocumentOf(string? value, RichTextSchema schema) =>
+        value == _sent && schema == _sentSchema && _sentDocument is not null
+            ? _sentDocument : RichTextDocument.Parse(value, schema);
+
+    private void Hold(RichTextCanonical canonical)
+    {
+        _sent = canonical.Html;
+        _sentSchema = Schema;
+        _sentDocument = canonical.Document;
     }
 
     // The text's characters without its breaks, as text-count.js counts the editing area's text. Each render and each
@@ -746,8 +762,8 @@
         var schema = Schema;
         if (_count is not { } last || last.Value != value || last.Schema != schema)
         {
-            _count = (value, schema, RichTextDocument.Parse(value, schema).Paragraphs
-                .Sum(paragraph => paragraph.Text.Count(c => c != '\n')));
+            _count = (value, schema, DocumentOf(value, schema).Paragraphs
+                .Sum(paragraph => paragraph.Text.Length - paragraph.Text.AsSpan().Count('\n')));
         }
 
         return _count.Value.Count;
@@ -793,6 +809,8 @@
         readOnly = ReadOnly,
         updateOnInput = UpdateOnInput,
         updateDelay = UpdateDelay?.TotalMilliseconds,
+        // Only messages to a server have a size limit, and each part of a value is an event that renders the editor.
+        splitsValue = RendererInfo.Name != "WebAssembly",
     };
 
     private protected override bool LabelTargetsInput => false;
@@ -808,7 +826,8 @@
     {
         if (_missing is not { } last || last.Value != value)
         {
-            last = (value, string.IsNullOrWhiteSpace(RichTextDocument.Parse(value).ToPlainText()));
+            last = (value,
+                DocumentOf(value, Schema).Paragraphs.All(paragraph => string.IsNullOrWhiteSpace(paragraph.Text)));
             _missing = last;
         }
 
@@ -846,7 +865,7 @@
             _mentionsParameter = Value;
             if (Value != _mentionsOf)
             {
-                (_mentionsOf, _mentions) = (Value, RichTextDocument.Parse(Value, Schema).Mentions);
+                (_mentionsOf, _mentions) = (Value, DocumentOf(Value, Schema).Mentions);
             }
         }
 
@@ -868,10 +887,12 @@
             if (Value != _parameterValue)
             {
                 _parameterValue = Value;
-                var canonical = Canonical;
-                if (canonical != _sent && !_echoes.Contains(canonical))
+                // A value the editor sent comes back canonical already, so it isn't parsed again.
+                var echoed = Value is not null && Schema == _sentSchema && (Value == _sent || _echoes.Contains(Value));
+                var canonical = echoed ? null : RichTextCanonical.Read(Value, Schema);
+                if (canonical is not null && canonical.Html != _sent && !_echoes.Contains(canonical.Html))
                 {
-                    _sent = canonical;
+                    Hold(canonical);
                     await _handle.InvokeVoidAsync("setValue", _sent);
                 }
             }
@@ -895,7 +916,7 @@
         try
         {
             var module = await Modules.ImportAsync("./_content/Trailblazor/rich-text-editor.js");
-            _sent = Canonical;
+            Hold(RichTextCanonical.Read(Value, Schema));
             _parameterValue = Value;
             _sentOptions = Options;
             var handle = await module.InvokeAsync<IJSObjectReference>("attachRichTextEditor", _content, _sent,
@@ -1025,10 +1046,13 @@
         var html = _parts.ToString();
         _parts.Clear();
         _sendsReceived++;
-        await TakeAsync(html, RichTextDocument.Parse(html, Schema).ToHtml(), load: false);
+        var schema = Schema;
+        var held = schema == _sentSchema && _sent is not null && _sentDocument is not null
+            ? new RichTextCanonical(_sent, _sentDocument) : null;
+        await TakeAsync(html, RichTextCanonical.Of(html, held, schema), load: false);
     }
 
-    private async Task TakeAsync(string? html, string canonical, bool load)
+    private async Task TakeAsync(string? html, RichTextCanonical canonical, bool load)
     {
         var take = TakeCoreAsync(html, canonical, load);
         _takes.Add(take);
@@ -1043,12 +1067,12 @@
     }
 
     // The script holds the canonical value, loaded when it differs from what it sent or when the source changed it.
-    private async Task TakeCoreAsync(string? html, string canonical, bool load)
+    private async Task TakeCoreAsync(string? html, RichTextCanonical canonical, bool load)
     {
-        _sent = canonical;
-        if ((load || canonical != html) && _handle is not null)
+        Hold(canonical);
+        if ((load || canonical.Html != html) && _handle is not null)
         {
-            await _handle.InvokeVoidAsync("setValue", canonical);
+            await _handle.InvokeVoidAsync("setValue", _sent);
         }
 
         // A value typed while the parent's handler runs waits for it, and only the newest is delivered.
@@ -1224,7 +1248,7 @@
                 // Worked out before the parent has the value: its render sets the value here again, which counts
                 // as the app's own.
                 var mentions = OnMentionsChanged.HasDelegate
-                    ? RichTextDocument.Parse(delivered, Schema).Mentions : _mentions;
+                    ? DocumentOf(delivered, Schema).Mentions : _mentions;
                 _mentionsToReport = mentions.SequenceEqual(_mentions) ? null : mentions;
                 (_mentionsOf, _mentions) = (delivered, mentions);
                 // With UpdateOnInput, the editing area's changes are counted once, when the user leaves the editor.

@@ -1,0 +1,66 @@
+@page "/rich-text-long"
+@using System.Text
+
+@* An editor holding a long document of ?pages= pages, each a heading, five paragraphs of about a hundred words with
+   bold, italic and a link, and a list, with a table a third and two thirds of the way in, which counts its characters
+   and must have text. Only the value's length shows, since showing the whole value would add Blazor's diff of it to
+   the timings. *@
+<TbRichTextEditor Label="Contract" @bind-Value="_contract" ShowCount Required
+                  Blocks="RichTextSchema.Default.Blocks | RichTextBlocks.Tables" />
+<output data-testid="length">@_contract?.Length</output>
+
+@code {
+    private static readonly string[] Words =
+    [
+        "trail", "ridge", "the", "and", "of", "creek", "summit", "a", "permit", "ranger", "to", "camp", "with", "lake",
+        "season", "in", "crossing", "map", "for", "bridge", "hikers", "is", "valley", "grade", "water", "on", "station",
+        "forest", "by", "route", "clearing", "may", "loop", "gravel", "shall", "meadow", "district", "be", "access",
+    ];
+
+    private string? _contract;
+
+    [SupplyParameterFromQuery]
+    public int Pages { get; set; } = 10;
+
+    protected override void OnInitialized() => _contract = Document(Pages);
+
+    private static string Document(int pages)
+    {
+        var html = new StringBuilder();
+        var word = 0;
+        string Sentence(int length) =>
+            string.Join(' ', Enumerable.Range(0, length).Select(_ => Words[word++ % Words.Length]));
+        for (var page = 1; page <= pages; page++)
+        {
+            html.Append($"<h2>Section {page}</h2>");
+            for (var paragraph = 0; paragraph < 5; paragraph++)
+            {
+                html.Append($"<p>{Sentence(30)} <strong>{Sentence(4)}</strong> {Sentence(30)} <em>{Sentence(3)}</em> ")
+                    .Append($"<a href=\"https://example.com/{page}/{paragraph}\">{Sentence(3)}</a> {Sentence(30)}.</p>");
+            }
+
+            html.Append(page % 2 == 0 ? "<ul>" : "<ol>");
+            for (var item = 0; item < 3; item++)
+            {
+                html.Append($"<li>{Sentence(8)}</li>");
+            }
+
+            html.Append(page % 2 == 0 ? "</ul>" : "</ol>");
+            if (page == Math.Max(1, pages / 3) || page == Math.Max(2, pages * 2 / 3))
+            {
+                html.Append("<table><thead><tr>")
+                    .AppendJoin("", Enumerable.Range(1, 4).Select(column => $"<th>Column {column}</th>"))
+                    .Append("</tr></thead><tbody>");
+                for (var row = 0; row < 6; row++)
+                {
+                    html.Append("<tr>").AppendJoin("", Enumerable.Range(0, 4).Select(_ => $"<td>{Sentence(3)}</td>"))
+                        .Append("</tr>");
+                }
+
+                html.Append("</tbody></table>");
+            }
+        }
+
+        return html.ToString();
+    }
+}

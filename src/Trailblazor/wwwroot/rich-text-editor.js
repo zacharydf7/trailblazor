@@ -83,15 +83,31 @@ const LISTS = new Set(['ul', 'ol', 'menu', 'dir']);
 // The elements that hold one paragraph's own text in the editor, and rules and images, which hold none.
 const BLOCK_ELEMENTS = 'p, h1, h2, h3, li, hr, img, td, th';
 const TYPING_PAUSE = 1000;
-// Keeps each part under Blazor Server's default 32 KB message limit, even at 6 bytes of JSON per control character.
-const MAX_PART = 5000;
+// Keeps each part's text, in the event's JSON, under Blazor Server's default 32 KB message limit, with room for the rest
+// of the message.
+const MAX_PART_BYTES = 24000;
+// The most bytes a UTF-16 unit can take in UTF-8 JSON. A quote mark or backslash takes 2, a control character 6, and so
+// does a surrogate half, which JSON escapes when it stands alone.
+const jsonBytes = code => code < 0x20 || (code >= 0xd800 && code <= 0xdfff) ? 6 : code === 0x22 || code === 0x5c ? 2
+    : code < 0x80 ? 1 : code < 0x800 ? 2 : 3;
+
+// Where the part of a value that begins at start ends. It never ends between the two halves of a surrogate pair, which
+// JSON can't carry apart.
+function partEnd(html, start) {
+    let end = start;
+    for (let bytes = 0; end < html.length && bytes + jsonBytes(html.charCodeAt(end)) <= MAX_PART_BYTES; end++) {
+        bytes += jsonBytes(html.charCodeAt(end));
+    }
+    return end < html.length && /[\ud800-\udbff]/.test(html[end - 1]) ? end - 1 : end;
+}
 
 // options: { formats, blocks, links, images, mentions, align, pageBreak, counts, slash, transformsPaste, readOnly,
-// updateOnInput, updateDelay }, with formats as mark names, blocks as kinds, and links and images as URL schemes split
-// by spaces, links null where links aren't allowed, images null where images aren't, mentions as the characters that
-// start a mention, null where mentions aren't kept, align true where paragraphs can be aligned, pageBreak the name a
-// page break shows, counts true where telemetry counts the editor's commands, slash true where a typed slash opens
-// commands, and updateDelay in milliseconds.
+// updateOnInput, updateDelay, splitsValue }, with formats as mark names, blocks as kinds, and links and images as URL
+// schemes split by spaces, links null where links aren't allowed, images null where images aren't, mentions as the
+// characters that start a mention, null where mentions aren't kept, align true where paragraphs can be aligned,
+// pageBreak the name a page break shows, counts true where telemetry counts the editor's commands, slash true where a
+// typed slash opens commands, updateDelay in milliseconds, and splitsValue false where a value can go to .NET in one
+// event.
 export function attachRichTextEditor(root, value, options) {
     const toolbar = root.closest('.tb-rich-text-editor')?.querySelector('[data-part="toolbar"]') ?? null;
     const label = root.ownerDocument.getElementById(root.getAttribute('aria-labelledby') ?? '');
@@ -140,6 +156,8 @@ class Editor {
         this.dragged = null;
         this.pendingBlocks = new Map();
         this.pendingAll = false;
+        // The paragraphs the editing area shows, as of the last render, or null when it must be compared whole.
+        this.shown = null;
         this.sendTimer = 0;
         // How many values the editor has sent, which .NET answers in data-sends-answered once the app has them all.
         this.sends = 0;
@@ -297,7 +315,11 @@ class Editor {
         this.readOnly = !!options.readOnly;
         this.updateOnInput = !!options.updateOnInput;
         this.updateDelay = options.updateDelay ?? 0;
-        if (this.doc && relabeled) this.render();
+        this.splitsValue = options.splitsValue !== false;
+        if (this.doc && relabeled) {
+            this.shown = null;
+            this.render();
+        }
         if (this.doc) this.updateToolbar();
     }
 
@@ -317,6 +339,7 @@ class Editor {
         this.storedMarks = null;
         this.lastSent = this.value();
         this.selection = null;
+        this.shown = null;
         this.render();
         if (this.root.ownerDocument.activeElement === this.root) {
             this.selection = this.endSelection();
@@ -604,7 +627,8 @@ class Editor {
     note(records) {
         for (const record of records) {
             const block = this.blockOf(record.target);
-            if (block < 0) {
+            // Items moved between lists nested in an item, as an extension or execCommand can, change more than it.
+            if (block < 0 || (record.type === 'childList' && LISTS.has(record.target.localName))) {
                 this.pendingAll = true;
                 continue;
             }
@@ -626,6 +650,7 @@ class Editor {
         this.pendingBlocks.clear();
         // A read-only editor puts back whatever an input method or extension changed.
         if (this.readOnly) {
+            this.shown = null;
             this.render();
             this.writeSelection();
             return;
@@ -636,6 +661,7 @@ class Editor {
             // The browser changed the paragraphs themselves, so the DOM's own marks and blocks are taken as they are.
             this.checkpoint('type', '');
             this.doc = this.readDocument();
+            this.shown = null;
         } else {
             for (const [block, nodes] of pending) {
                 const read = this.readOwn(elements[block])[0]?.runs ?? [];
@@ -654,7 +680,7 @@ class Editor {
         }
 
         this.selection = selection ?? this.selection;
-        this.render();
+        this.render(readAll ? [] : pending.map(([block]) => block));
         this.writeSelection();
         this.changed();
     }
@@ -1700,7 +1726,19 @@ class Editor {
 
     // Rendering and selection: the editor holds the same lists and quotes as the value, with spaces as typed.
 
-    render() {
+    // Paragraph objects are never changed in place, so one that is the same object as last shown is left alone. The
+    // rest are drawn again, and so are the blocks the browser edited itself (touched, by index), which may hold markup
+    // the model doesn't.
+    render(touched = []) {
+        if (this.shown) this.renderChange(this.shown, touched);
+        else this.renderAll();
+        this.shown = [...this.doc];
+        this.root.toggleAttribute('data-empty',
+            this.doc.length === 1 && this.doc[0].kind === 'paragraph' && !this.doc[0].runs.length);
+        this.observer.takeRecords();
+    }
+
+    renderAll() {
         // Compared as the browser writes both, since it writes some attributes unlike documentHtml, such as a < in alt.
         // Safe: documentHtml escapes all text and each href, src and alt, and its only tags are the blocks', images',
         // marks' and links'.
@@ -1712,9 +1750,52 @@ class Editor {
             // Changed lists or quotes, or anything else the browser left in the editor, mean rewriting it whole.
             if (this.root.innerHTML !== shown.innerHTML) this.root.innerHTML = shown.innerHTML;
         }
-        this.root.toggleAttribute('data-empty',
-            this.doc.length === 1 && this.doc[0].kind === 'paragraph' && !this.doc[0].runs.length);
-        this.observer.takeRecords();
+    }
+
+    // Changed paragraphs that keep their element's shape are written into it; otherwise the top-level elements (a
+    // paragraph, list, quote or table) around the change are written again.
+    renderChange(before, touched) {
+        const doc = this.doc;
+        let start = 0;
+        while (start < before.length && start < doc.length && before[start] === doc[start]) start++;
+        let end = 0;
+        while (end < before.length - start && end < doc.length - start
+            && before[before.length - 1 - end] === doc[doc.length - 1 - end]) end++;
+        // The browser edits a block in place, so the list of blocks keeps its length.
+        for (const block of touched) {
+            start = Math.min(start, block);
+            end = Math.min(end, doc.length - 1 - block);
+        }
+        let oldEnd = before.length - end;
+        let newEnd = doc.length - end;
+        // Each check of the elements' count below catches anything else the browser left in the editor, and then the
+        // editor is compared whole.
+        if (oldEnd === newEnd && doc.slice(start, newEnd).every((target, i) => sameShape(before[start + i], target))) {
+            if (start === newEnd) return;
+            const elements = this.blockElements();
+            if (elements.length !== doc.length) return this.renderAll();
+            for (let block = start; block < newEnd; block++) updateBlock(elements[block], doc[block]);
+            return;
+        }
+
+        const continues = (blocks, block) => block < blocks.length && continuesGroup(blocks, block);
+        let from = start;
+        while (from > 0 && (continues(before, from) || continues(doc, from))) from--;
+        while (oldEnd < before.length && (continues(before, oldEnd) || continues(doc, newEnd))) {
+            oldEnd++;
+            newEnd++;
+        }
+        const first = groupsIn(before, 0, from);
+        const replaced = groupsIn(before, from, oldEnd);
+        if (this.root.children.length !== first + replaced + groupsIn(before, oldEnd, before.length)) {
+            return this.renderAll();
+        }
+        const next = this.root.children[first + replaced] ?? null;
+        for (let group = 0; group < replaced; group++) this.root.children[first].remove();
+        const shown = document.createElement('template');
+        // Safe, as in renderAll.
+        shown.innerHTML = documentHtml(doc.slice(from, newEnd), false, this.pageBreakLabel);
+        this.root.insertBefore(shown.content, next);
     }
 
     blockElements() {
@@ -1820,9 +1901,7 @@ class Editor {
 
     dispatchInParts(name, html) {
         for (let start = 0; ;) {
-            let end = Math.min(start + MAX_PART, html.length);
-            // A part never ends between the two halves of a surrogate pair, which JSON can't carry apart.
-            if (end < html.length && /[\ud800-\udbff]/.test(html[end - 1])) end--;
+            const end = this.splitsValue ? partEnd(html, start) : html.length;
             const continues = end < html.length;
             this.root.dispatchEvent(new CustomEvent(name,
                 { bubbles: true, detail: { html: html.slice(start, end), continues } }));
@@ -2093,6 +2172,35 @@ function documentHtml(doc, forValue, pageBreakLabel = '') {
     closeLists(0);
     return inQuote ? html + '</blockquote>' : html;
 }
+
+// Whether a block goes in the top-level element of the block before it, as documentHtml writes them: a list item in
+// its list (a list item at level 0 in a list of its own kind), a quote paragraph in its quote, or a cell in its table.
+function continuesGroup(doc, block) {
+    const previous = doc[block - 1];
+    const target = doc[block];
+    if (isCell(target)) return isCell(previous) && !isTableStart(target);
+    if (target.kind === 'quote') return previous.kind === 'quote';
+    if (!isListItem(target.kind) || !isListItem(previous.kind)) return false;
+    if (target.level > 0) return true;
+    let top = block - 1;
+    while (doc[top].level > 0) top--;
+    return doc[top].kind === target.kind;
+}
+
+// How many top-level elements the blocks from start to end make, when start begins one.
+function groupsIn(doc, start, end) {
+    let groups = 0;
+    for (let block = start; block < end; block++) {
+        if (block === start || !continuesGroup(doc, block)) groups++;
+    }
+    return groups;
+}
+
+// Whether one block can be written into the element another is drawn in: a block with text of the same kind, level
+// and table cell, so the elements around it stay as they are. A rule, page break or image is drawn whole.
+const sameShape = (shown, target) => shown === target || (!isAtom(target) && shown.kind === target.kind
+    && shown.level === target.level && (!isCell(target) || (shown.cell.row === target.cell.row
+        && shown.cell.column === target.cell.column && shown.cell.header === target.cell.header)));
 
 // The rows of the table whose first cell is at the index given.
 function tableRows(doc, start) {

@@ -1,0 +1,20 @@
+@page "/rich-text-mirror"
+
+@* An editor that starts with ?start=, and a mirror that loads each value it sends, which draws the whole document. *@
+<TbRichTextEditor Label="Draft" @bind-Value="_draft" UpdateOnInput AllowAlignment Blocks="MirroredBlocks"
+                  ImageSchemes="@(["https"])" />
+<TbRichTextEditor Label="Mirror" Value="@_draft" ValueChanged="_ => { }" AllowAlignment Blocks="MirroredBlocks"
+                  ImageSchemes="@(["https"])" />
+
+@code {
+    private const RichTextBlocks MirroredBlocks = RichTextBlocks.Headings | RichTextBlocks.BulletedLists
+        | RichTextBlocks.NumberedLists | RichTextBlocks.Quotes | RichTextBlocks.Rules | RichTextBlocks.Images
+        | RichTextBlocks.Tables | RichTextBlocks.PageBreaks;
+
+    private string? _draft;
+
+    [SupplyParameterFromQuery]
+    public string? Start { get; set; }
+
+    protected override void OnInitialized() => _draft = Start;
+}

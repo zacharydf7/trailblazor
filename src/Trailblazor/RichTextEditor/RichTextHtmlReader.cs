@@ -46,7 +46,7 @@ internal sealed partial class RichTextHtmlReader
     ];
 
     // A "<" inside these starts no tag until their own end tag.
-    private static readonly HashSet<string> RawText =
+    internal static readonly HashSet<string> RawText =
         ["iframe", "noembed", "noframes", "plaintext", "script", "style", "textarea", "title", "xmp"];
 
     private static readonly HashSet<string> Void =
@@ -210,6 +210,7 @@ internal sealed partial class RichTextHtmlReader
         FinishParagraph();
     }
 
+    // RichTextCanonical.Bounds and AttributesEnd split tags as this and ReadAttributes do, so change them together.
     private void ReadMarkup()
     {
         var next = CharAt(_position + 1);
@@ -1258,7 +1259,7 @@ internal sealed partial class RichTextHtmlReader
             || (oldLoose && !doctype.Contains(".dtd", StringComparison.Ordinal));
     }
 
-    // Reads to the end of a start tag, keeping only the attributes that Attributes keeps.
+    // Reads to the end of a start tag, keeping only the attributes that Attributes keeps; RichTextCanonical mirrors it.
     private Attributes ReadAttributes()
     {
         string? align = null;
@@ -1446,7 +1447,7 @@ internal sealed partial class RichTextHtmlReader
 
     private char CharAt(int index) => index < _html.Length ? _html[index] : '\0';
 
-    private static bool IsWhitespace(char character) => character is ' ' or '\t' or '\n' or '\f';
+    internal static bool IsWhitespace(char character) => character is ' ' or '\t' or '\n' or '\f';
 
     [GeneratedRegex("[\t\n\f\r ]+")]
     private static partial Regex Whitespace();

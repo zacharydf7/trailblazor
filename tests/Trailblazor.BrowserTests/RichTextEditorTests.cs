@@ -424,6 +424,27 @@ public class RichTextEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ReadBack_ShouldPutBackTheParagraphAsShownBefore_WhenTheBrowserWrapsItsTextWithoutChangingIt(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/rich-text-editor");
+        var notes = await SetAsync(page, "<p>Ridge</p><p>Creek <strong>trail</strong></p>", "trail");
+
+        await notes.EvaluateAsync("""
+            editor => {
+                const text = editor.querySelectorAll('p')[1].firstChild;
+                const span = document.createElement('span');
+                span.style.color = 'red';
+                text.replaceWith(span);
+                span.append(text);
+            }
+            """);
+
+        await Expect(notes.Locator("span")).ToHaveCountAsync(0);
+        Assert.Equal("Creek <strong>trail</strong>", await notes.Locator("p").Nth(1).InnerHTMLAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Typing_ShouldKeepEveryCharacterAndTheCaret_WhenEachChangeIsSlowToComeBack(string browser)
     {
         var page = await OpenAsync(browser, "/rich-text-editor");
@@ -474,6 +495,32 @@ public class RichTextEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.GetByRole(AriaRole.Button, new() { Name = "Save summary" }).ClickAsync();
 
         await Expect(page.GetByTestId("saved")).ToHaveTextAsync($"<p>{text.TrimEnd()}&nbsp;</p>");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Save_ShouldSendPartsUnderTheMessageLimit_WhenTheValueIsFullOfCharactersJsonEscapes(string browser)
+    {
+        var page = await OpenAsync(browser, "/rich-text-editor?mode=server");
+        var summary = Editor(page, "Summary");
+        // Quote marks, backslashes and control characters take more bytes in JSON than they have characters.
+        var text = string.Concat(Enumerable.Repeat("\"a\",\"b\",\\\u0001", 4_000));
+        await summary.EvaluateAsync("""
+            editor => {
+                window.largestPart = 0;
+                editor.addEventListener('tb-rich-text-change', event => {
+                    const json = new TextEncoder().encode(JSON.stringify(event.detail));
+                    window.largestPart = Math.max(window.largestPart, json.length);
+                });
+            }
+            """);
+
+        await CaretAsync(summary, 0, 0);
+        await PasteAsync(summary, null, text);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Save summary" }).ClickAsync();
+
+        await Expect(page.GetByTestId("saved")).ToHaveTextAsync(
+            await summary.EvaluateAsync<string>("editor => editor.tbHtml()"));
+        Assert.InRange(await page.EvaluateAsync<int>("() => window.largestPart"), 20_000, 32_000);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -1542,6 +1589,101 @@ public class RichTextEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
         string three = "3", string rows = "") =>
         $"<p>a</p><table><thead><tr><th scope=\"col\">{trail}</th><th scope=\"col\">{miles}</th></tr></thead>"
         + $"<tbody><tr><td>{pine}</td><td>{three}</td></tr>{rows}</tbody></table><p>b</p>";
+
+    private const string ThreeItems = "<ul><li>one</li><li>two</li><li>three</li></ul>";
+    private const string NestedItems = "<ul><li>one<ul><li>two</li><li>three</li></ul></li><li>four</li></ul>";
+    private const string TrailTable = "<p>a</p><table><thead><tr><th scope=\"col\">Trail</th>"
+        + "<th scope=\"col\">Miles</th></tr></thead><tbody><tr><td>Pine</td><td>3</td></tr><tr><td>Lake</td><td>5</td>"
+        + "</tr></tbody></table><p>b</p>";
+
+    // Each edit starts from a value and puts the caret in a block, by index, before it.
+    private static readonly Dictionary<string, (string Start, Func<IPage, ILocator, Task> Edit)> RedrawnEdits = new()
+    {
+        ["joining two lists"] = ("<ul><li>one</li></ul><p>two</p><ul><li>three</li></ul>", async (page, draft) =>
+        {
+            await SelectAsync(draft, 0, 3, 1, 3);
+            await page.Keyboard.PressAsync("Backspace");
+        }),
+        ["splitting a list"] = (ThreeItems, (_, draft) => ToolAtAsync(draft, 1, "Bulleted list")),
+        ["changing a list item's kind"] = (ThreeItems, (_, draft) => ToolAtAsync(draft, 1, "Numbered list")),
+        ["indenting a nested item"] = (NestedItems, (_, draft) => ToolAtAsync(draft, 3, "Indent")),
+        ["outdenting a nested item"] = (NestedItems, (_, draft) => ToolAtAsync(draft, 2, "Outdent")),
+        ["joining two quotes"] = ("<blockquote><p>one</p></blockquote><p>two</p><blockquote><p>three</p></blockquote>",
+            (_, draft) => ToolAtAsync(draft, 1, "Quote")),
+        ["splitting a quote"] = ("<blockquote><p>one</p><p>two</p><p>three</p></blockquote>",
+            (_, draft) => ToolAtAsync(draft, 1, "Quote")),
+        ["adding a row"] = (TrailTable, (page, draft) => TableMenuAtAsync(page, draft, "Add row below")),
+        ["deleting a row"] = (TrailTable, (page, draft) => TableMenuAtAsync(page, draft, "Delete row")),
+        ["adding a column"] = (TrailTable, (page, draft) => TableMenuAtAsync(page, draft, "Add column right")),
+        ["deleting a column"] = (TrailTable, (page, draft) => TableMenuAtAsync(page, draft, "Delete column")),
+        ["turning the header row off"] = (TrailTable, (page, draft) => TableMenuAtAsync(page, draft, "Header row")),
+        ["putting in a page break"] = ("<p>one</p><p>two</p>", (_, draft) => ToolAtAsync(draft, 0, "Page break")),
+        ["removing a page break"] = ("<p>one</p><hr data-tb-break=\"page\"><p>two</p>", async (page, draft) =>
+        {
+            await CaretAsync(draft, 2, 0);
+            await page.Keyboard.PressAsync("Backspace");
+        }),
+        ["putting in an image"] = ("<p>one</p><p>two</p>", async (_, draft) =>
+        {
+            await CaretAsync(draft, 0, 1);
+            await PasteAsync(draft, "<img src=\"https://example.invalid/pine.png\" alt=\"Pine\">", "ignored");
+        }),
+        ["removing an image"] = ("<p>one</p><img src=\"https://example.invalid/pine.png\" alt=\"Pine\"><p>two</p>",
+            async (page, draft) =>
+            {
+                await CaretAsync(draft, 2, 0);
+                await page.Keyboard.PressAsync("Backspace");
+            }),
+        ["aligning a paragraph"] = ("<p>one</p><p>two</p><p>three</p>",
+            (_, draft) => ToolAtAsync(draft, 1, "Align center")),
+    };
+
+    public static TheoryData<string, string> RedrawnEditCases => new(AllBrowsers.Names.SelectMany(browser =>
+        RedrawnEdits.Keys.Select(edit => (browser, edit))));
+
+    // An edit draws again only the blocks it changed, so the editor must then show what the mirror, which draws each
+    // value the editor sends whole, shows.
+    [Theory, MemberData(nameof(RedrawnEditCases))]
+    public async Task Edit_ShouldShowWhatDrawingTheWholeValueShows_WhenDoneUndoneAndRedone(string browser, string edit)
+    {
+        var (start, change) = RedrawnEdits[edit];
+        var page = await OpenAsync(browser, $"/rich-text-mirror?start={Uri.EscapeDataString(start)}");
+        var draft = Editor(page, "Draft");
+        var mirror = Editor(page, "Mirror");
+        await Expect(draft).ToHaveAttributeAsync("data-ready", "");
+        await Expect(mirror).ToHaveAttributeAsync("data-ready", "");
+        var started = await draft.EvaluateAsync<string>("editor => editor.tbHtml()");
+
+        await change(page, draft);
+        Assert.NotEqual(started, await ExpectMirroredAsync(page, draft, mirror));
+        await draft.FocusAsync();
+        await page.Keyboard.PressAsync("ControlOrMeta+z");
+        Assert.Equal(started, await ExpectMirroredAsync(page, draft, mirror));
+        await page.Keyboard.PressAsync("ControlOrMeta+Shift+z");
+
+        Assert.NotEqual(started, await ExpectMirroredAsync(page, draft, mirror));
+    }
+
+    private static async Task ToolAtAsync(ILocator editor, int block, string tool)
+    {
+        await CaretAsync(editor, block, 1);
+        await Tool(editor, tool).ClickAsync();
+    }
+
+    private static async Task TableMenuAtAsync(IPage page, ILocator editor, string command)
+    {
+        await CaretAsync(editor, 3, 2);
+        await TableMenuAsync(page, editor, command);
+    }
+
+    // Waits for the mirror to hold the editor's value, then compares what the two show, and returns the value.
+    private static async Task<string> ExpectMirroredAsync(IPage page, ILocator draft, ILocator mirror)
+    {
+        await page.WaitForFunctionAsync("([draft, mirror]) => draft.tbHtml() === mirror.tbHtml()",
+            new[] { await draft.ElementHandleAsync(), await mirror.ElementHandleAsync() });
+        Assert.Equal(await mirror.InnerHTMLAsync(), await draft.InnerHTMLAsync());
+        return await draft.EvaluateAsync<string>("editor => editor.tbHtml()");
+    }
 
     // Sets the trail table, which allows tables, from .NET and waits for the editor to show its cells.
     private static async Task<ILocator> SetTableAsync(IPage page, string html, int cells)
