@@ -70,7 +70,7 @@ public class LookupFailureTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal("No checkbox group labeled \"Days\" appeared within 5 seconds. The checkbox groups are labeled: "
             + "\"Checkbox group\".", read.Message);
         Assert.Equal("No toggle group named \"View\" appeared within 5 seconds. The toggle groups are named: "
-            + "\"Toggle group\".", group.Message);
+            + "\"Toggle group\", \"Repeat on\".", group.Message);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

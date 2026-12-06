@@ -396,9 +396,9 @@ public class ComponentAnalyzerTests
     public async Task ComponentAnalyzer_ShouldReportValueWithoutValueChanged_WhenReadOnlyIsNotTheInputsParameter()
     {
         var diagnostics = await RunAsync("""
-            __builder.OpenComponent<TbToggleGroup<string>>(0);
-            __builder.AddComponentParameter(1, nameof(TbToggleGroup<string>.AriaLabel), "View");
-            __builder.AddComponentParameter(2, nameof(TbToggleGroup<string>.Value), "list");
+            __builder.OpenComponent<TbMenuRadioGroup<string>>(0);
+            __builder.AddComponentParameter(1, nameof(TbMenuRadioGroup<string>.Label), "Sort by");
+            __builder.AddComponentParameter(2, nameof(TbMenuRadioGroup<string>.Value), "name");
             __builder.AddComponentParameter(3, "ReadOnly", true);
             __builder.CloseComponent();
             """);
