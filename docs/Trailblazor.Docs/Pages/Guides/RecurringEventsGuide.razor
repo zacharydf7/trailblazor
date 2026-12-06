@@ -1,0 +1,283 @@
+@page "/guides/recurring-events"
+
+<PageTitle>Recurring events · Trailblazor</PageTitle>
+
+<DocsArticle Class="docs-article--guide">
+    <Contents>
+        <TbTableOfContentsItem TargetId="rules" Text="Rules" />
+        <TbTableOfContentsItem TargetId="occurrences" Text="Occurrences" />
+        <TbTableOfContentsItem TargetId="data-provider" Text="In a scheduler's data provider" />
+        <TbTableOfContentsItem TargetId="exceptions" Text="Removed and moved occurrences" />
+        <TbTableOfContentsItem TargetId="this-and-following" Text="This and following" />
+        <TbTableOfContentsItem TargetId="clock-changes" Text="Clock changes" />
+        <TbTableOfContentsItem TargetId="supported" Text="What's supported" />
+        <TbTableOfContentsItem TargetId="testing" Text="Testing" />
+        <TbTableOfContentsItem TargetId="api" Text="API" />
+        <TbTableOfContentsItem TargetId="related" Text="Related" />
+    </Contents>
+    <Header>
+        <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Recurring events</TbText>
+        <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
+            <code>Recurrence</code> reads and writes the repeat rules calendars use, the RRULE of
+            <a href="https://www.rfc-editor.org/rfc/rfc5545">RFC 5545</a>, and lists when a recurring event happens in
+            any time zone, with removed and moved occurrences. It needs no component, so it runs where the events are
+            stored, such as in a scheduler's data provider or on a server.
+        </TbText>
+    </Header>
+    <ChildContent>
+        <DocsHeading Id="rules" Text="Rules" Class="docs-section" />
+        <TbText>
+            <code>Recurrence.Parse</code> reads an RRULE value, with or without <code>RRULE:</code> in front, and
+            <code>ToString</code> writes one, with its parts in one order and those at their defaults left out. The
+            constructor builds a rule from code, with an argument for each part.
+        </TbText>
+        <CodeBlock Label="Reading, building and writing rules" Code="@Rules" />
+
+        <DocsHeading Id="occurrences" Text="Occurrences" Class="docs-section" />
+        <TbText>
+            <code>Occurrences(start, zone, from, to, exceptions)</code> lists the occurrences of a series that start
+            from <code>from</code> up to, but not including, <code>to</code>, in order.
+        </TbText>
+        <ul>
+            <li>
+                <code>start</code> is when the first occurrence starts. Each occurrence keeps its wall time in
+                <code>zone</code>, so a 9:00 meeting stays at 9:00 after the clocks change.
+            </li>
+            <li>
+                A start that the rule doesn't match, such as a Tuesday for a Monday rule, isn't an occurrence itself.
+                RFC 5545 counts such a start as the first occurrence, so give a start the rule matches.
+            </li>
+            <li>
+                <code>COUNT</code> counts from the start, whatever the range, and counts removed and moved occurrences
+                too.
+            </li>
+            <li>
+                The range holds starts, so pass the range's start minus the event's length as <code>from</code> to
+                include an event that starts before the range and runs into it.
+            </li>
+        </ul>
+        <CodeBlock Label="The occurrences in March" Code="@March" />
+
+        <DocsHeading Id="data-provider" Text="In a scheduler's data provider" Class="docs-section" />
+        <TbText>
+            A <a href="components/scheduler">scheduler</a> with a <code>DataProvider</code> shows the events it
+            returns, so expand each series there, next to the data, and return its occurrences as plain events. Keep
+            the series' id and each occurrence's <code>OriginalStart</code> on the event, since they name the
+            occurrence when the user changes it.
+        </TbText>
+        <TbText>
+            Expand each series in its own zone, the one it was created in, not the viewer's: a 9:00 meeting in New
+            York stays at 9:00 there when the clocks change. The scheduler then shows each occurrence in the viewer's
+            zone.
+        </TbText>
+        <CodeBlock Label="Expanding series for the period shown" Code="@Provider" />
+
+        <DocsHeading Id="exceptions" Text="Removed and moved occurrences" Class="docs-section" />
+        <TbText>
+            <code>RecurrenceExceptions</code> holds what differs from the rule, each occurrence known by the start the
+            rule gives it, its <code>RECURRENCE-ID</code>:
+        </TbText>
+        <ul>
+            <li><code>Excluded</code> lists the occurrences removed, as <code>EXDATE</code> does.</li>
+            <li>
+                <code>Changed</code> maps each moved occurrence to where it starts now. <code>Occurrences</code>
+                lists it at its new start, when that is in the range, with its <code>OriginalStart</code> to find the
+                rest of its changes, such as a new title, in your data.
+            </li>
+            <li>An occurrence that is both removed and moved stays removed.</li>
+            <li>
+                A key matches an occurrence's <code>OriginalStart</code> as the same instant, exact to the tick,
+                whatever its offset, so store the <code>OriginalStart</code> you were given.
+            </li>
+            <li>
+                A <code>Changed</code> entry whose key isn't an occurrence of the rule, such as one past a
+                <code>COUNT</code> that was made shorter, is ignored.
+            </li>
+        </ul>
+        <CodeBlock Label="One occurrence removed and one moved" Code="@Exceptions" />
+
+        <DocsHeading Id="this-and-following" Text="This and following" Class="docs-section" />
+        <TbText>
+            To change an occurrence and every one after it, split the series there. <code>Split</code> returns the
+            rule for the occurrences before it, ending with the last of them, and the same rule for a new series that
+            starts at it.
+        </TbText>
+        <ul>
+            <li>
+                <code>at</code> is the occurrence's <code>OriginalStart</code>; any other time throws an
+                <code>ArgumentException</code>.
+            </li>
+            <li>
+                A <code>COUNT</code> is shared out between the two. Without one, the old rule ends with an
+                <code>UNTIL</code> in UTC, and the new one keeps the rule's own.
+            </li>
+            <li>
+                The exceptions are shared out too. <code>FollowingExceptions</code> is keyed by the old rule's starts,
+                so when the user's change moves the series' time, shift those keys by the same amount, or drop them.
+                Otherwise removed occurrences come back and moved ones go back to the series' time.
+            </li>
+            <li>
+                Store <code>FollowingStart</code> with its offset, or as its wall time with the series' zone, not
+                converted to UTC: after a clock change it can carry the offset from before the gap.
+            </li>
+            <li>
+                <code>Before</code> is null when the split is at the first occurrence; change the whole series then.
+            </li>
+        </ul>
+        <CodeBlock Label="Splitting a series" Code="@SplitCode" />
+
+        <DocsHeading Id="clock-changes" Text="Clock changes" Class="docs-section" />
+        <TbText>
+            Occurrences follow RFC 5545 and its
+            <a href="https://www.rfc-editor.org/errata/eid4271">erratum 4271</a>, as Google Calendar does:
+        </TbText>
+        <ul>
+            <li>
+                An occurrence in the hour the clocks skip moves on by the length of the gap, so 2:30 on the day New
+                York's clocks go forward is 3:30, rather than being left out.
+            </li>
+            <li>An occurrence in the hour the clocks repeat is the first of the two.</li>
+            <li>
+                A series whose first occurrence falls in the hour the clocks skip keeps its time on later days when its
+                start is written with the offset from before the gap, such as 2:30 at -05:00 in New York.
+                <code>Split</code> writes <code>FollowingStart</code> that way.
+            </li>
+        </ul>
+
+        <DocsHeading Id="supported" Text="What's supported" Class="docs-section" />
+        <TbText>
+            The rule parts are those calendar apps offer, with ordinals such as <code>1MO</code> and <code>-1FR</code>
+            for monthly and yearly rules and negative days of the month counting from the end:
+        </TbText>
+        <ul>
+            <li><code>FREQ</code> daily, weekly, monthly or yearly, and <code>INTERVAL</code></li>
+            <li><code>COUNT</code> or <code>UNTIL</code></li>
+            <li>
+                <code>BYDAY</code>, <code>BYMONTHDAY</code>, <code>BYMONTH</code>, <code>BYSETPOS</code> and
+                <code>WKST</code>
+            </li>
+        </ul>
+        <TbText>Details:</TbText>
+        <ul>
+            <li>
+                Any other part, such as <code>FREQ=HOURLY</code>, <code>BYWEEKNO</code> or <code>BYHOUR</code>, makes
+                <code>Parse</code> throw a <code>FormatException</code> that names it, so a rule is never half
+                followed. So does a value it can't take, such as <code>COUNT</code> with <code>UNTIL</code>, an
+                ordinal on a daily or weekly rule, <code>BYSETPOS</code> alone or a malformed <code>UNTIL</code>. The
+                constructor throws an <code>ArgumentException</code> for a value it can't take.
+            </li>
+            <li>
+                <code>UNTIL</code> ending in Z is an instant, which RFC 5545 requires for a series in a time zone, so
+                write it that way. To be lenient, one without the Z is read as a wall time in the series' zone, and a
+                date alone means midnight as that day starts, so a 9:00 occurrence on it isn't included.
+            </li>
+            <li>
+                A range that holds more than 10,000 occurrences (<code>MaxOccurrences</code>) throws an
+                <code>InvalidOperationException</code> rather than returning some of them, so ask for the period you
+                show.
+            </li>
+            <li>A rule that never matches, such as February 30, returns no occurrences.</li>
+            <li>One rule per series: more than one RRULE, <code>RDATE</code> and <code>EXRULE</code> aren't read.</li>
+        </ul>
+
+        <DocsHeading Id="testing" Text="Testing" Class="docs-section" />
+        <TbText>
+            <code>Recurrence</code> is plain .NET, so test the rules your app builds and the occurrences it shows with
+            plain unit tests, with no bUnit or browser. Give each test a zone by its id, such as
+            <code>America/New_York</code>, so it runs the same on every machine.
+        </TbText>
+        <CodeBlock Label="A unit test" Code="@Test" />
+
+        <DocsHeading Id="api" Text="API" Class="docs-section" />
+        <ApiTable Type="typeof(Recurrence)" />
+        <ApiTable Type="typeof(RecurrenceFrequency)" />
+        <ApiTable Type="typeof(RecurrenceDay)" />
+        <ApiTable Type="typeof(RecurrenceExceptions)" />
+        <ApiTable Type="typeof(RecurrenceOccurrence)" />
+        <ApiTable Type="typeof(RecurrenceSplit)" />
+
+        <DocsHeading Id="related" Text="Related" Class="docs-section" />
+        <ul>
+            <li><a href="components/scheduler">Scheduler</a>: showing events at their times over days and weeks.</li>
+            <li><a href="guides/time-zones">Time zones</a>: choosing the zone dates show in.</li>
+        </ul>
+        <GuideFooter Page="GetType()" />
+    </ChildContent>
+</DocsArticle>
+
+@code {
+    private const string Rules = """
+        var weekly = Recurrence.Parse("FREQ=WEEKLY;BYDAY=MO,WE;UNTIL=20270401T000000Z");
+        // weekly.Frequency is RecurrenceFrequency.Weekly, and weekly.ByDay holds Monday and Wednesday.
+        // weekly.ToString() is "FREQ=WEEKLY;UNTIL=20270401T000000Z;BYDAY=MO,WE".
+
+        var lastFriday = new Recurrence(RecurrenceFrequency.Monthly, byDay: [new(DayOfWeek.Friday, -1)]);
+        // lastFriday.ToString() is "FREQ=MONTHLY;BYDAY=-1FR".
+        """;
+
+    private const string March = """
+        var newYork = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
+        var start = new DateTimeOffset(2027, 3, 1, 9, 0, 0, TimeSpan.FromHours(-5));
+        var from = new DateTimeOffset(2027, 3, 1, 0, 0, 0, TimeSpan.FromHours(-5));
+        var to = new DateTimeOffset(2027, 4, 1, 0, 0, 0, TimeSpan.FromHours(-4));
+
+        var march = weekly.Occurrences(start, newYork, from, to);
+        // Every Monday and Wednesday at 9:00 New York time: 14:00 UTC until the clocks
+        // go forward on March 14, and 13:00 UTC after.
+        """;
+
+    private const string Provider = """
+        private async Task<IEnumerable<Booking>> LoadAsync(SchedulerRequest request, CancellationToken token)
+        {
+            var bookings = new List<Booking>();
+            foreach (var series in await Store.SeriesAsync(request.Start, request.End, token))
+            {
+                var occurrences = Recurrence.Parse(series.Rule).Occurrences(series.Start, series.Zone,
+                    request.Start - series.Length, request.End, series.Exceptions);
+                bookings.AddRange(occurrences.Select(occurrence => new Booking(series.Id, occurrence.OriginalStart,
+                    series.Title, occurrence.Start, occurrence.Start + series.Length)));
+            }
+
+            return bookings;
+        }
+        """;
+
+    private const string Exceptions = """
+        var exceptions = new RecurrenceExceptions
+        {
+            Excluded = [new DateTimeOffset(2027, 3, 3, 9, 0, 0, TimeSpan.FromHours(-5))],
+            Changed = new Dictionary<DateTimeOffset, DateTimeOffset>
+            {
+                // The meeting of March 8 moves to 11:00.
+                [new DateTimeOffset(2027, 3, 8, 9, 0, 0, TimeSpan.FromHours(-5))] =
+                    new DateTimeOffset(2027, 3, 8, 11, 0, 0, TimeSpan.FromHours(-5)),
+            },
+        };
+
+        var march = weekly.Occurrences(start, newYork, from, to, exceptions);
+        """;
+
+    private const string SplitCode = """
+        var split = Recurrence.Parse(series.Rule).Split(series.Start, series.Zone, booking.OriginalStart,
+            series.Exceptions);
+
+        // Keep split.Before and split.BeforeExceptions on the old series, or delete it when Before is null.
+        // Save a new series of split.Following from split.FollowingStart, with split.FollowingExceptions,
+        // and apply the user's change to it.
+        """;
+
+    private const string Test = """
+        [Fact]
+        public void Standup_ShouldSkipTheHoliday_WhenItIsExcluded()
+        {
+            var newYork = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
+            var start = new DateTimeOffset(2027, 5, 24, 9, 30, 0, TimeSpan.FromHours(-4));
+            var memorialDay = start.AddDays(7);
+
+            var occurrences = Recurrence.Parse("FREQ=WEEKLY;BYDAY=MO;COUNT=3")
+                .Occurrences(start, newYork, start, start.AddMonths(1), new() { Excluded = [memorialDay] });
+
+            Assert.Equal([start, start.AddDays(14)], occurrences.Select(occurrence => occurrence.Start));
+        }
+        """;
+}

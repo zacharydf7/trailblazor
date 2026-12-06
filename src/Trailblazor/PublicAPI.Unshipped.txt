@@ -608,3 +608,75 @@ override Trailblazor.TbErrorBoundary.OnAfterRenderAsync(bool firstRender) -> Sys
 override Trailblazor.TbErrorBoundary.OnErrorAsync(System.Exception! exception) -> System.Threading.Tasks.Task!
 const Trailblazor.TbStrings.ErrorBoundaryMessage = "ErrorBoundary.Message" -> string!
 const Trailblazor.TbStrings.ErrorBoundaryRetry = "ErrorBoundary.Retry" -> string!
+Trailblazor.Recurrence
+Trailblazor.Recurrence.ByDay.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.RecurrenceDay>!
+Trailblazor.Recurrence.ByMonth.get -> System.Collections.Generic.IReadOnlyList<int>!
+Trailblazor.Recurrence.ByMonthDay.get -> System.Collections.Generic.IReadOnlyList<int>!
+Trailblazor.Recurrence.BySetPosition.get -> System.Collections.Generic.IReadOnlyList<int>!
+Trailblazor.Recurrence.Count.get -> int?
+Trailblazor.Recurrence.Frequency.get -> Trailblazor.RecurrenceFrequency
+Trailblazor.Recurrence.Interval.get -> int
+Trailblazor.Recurrence.Occurrences(System.DateTimeOffset start, System.TimeZoneInfo! zone, System.DateTimeOffset from, System.DateTimeOffset to, Trailblazor.RecurrenceExceptions? exceptions = null) -> System.Collections.Generic.IReadOnlyList<Trailblazor.RecurrenceOccurrence>!
+Trailblazor.Recurrence.Recurrence(Trailblazor.RecurrenceFrequency frequency, int interval = 1, int? count = null, System.DateTime? until = null, System.Collections.Generic.IEnumerable<Trailblazor.RecurrenceDay>? byDay = null, System.Collections.Generic.IEnumerable<int>? byMonthDay = null, System.Collections.Generic.IEnumerable<int>? byMonth = null, System.Collections.Generic.IEnumerable<int>? bySetPosition = null, System.DayOfWeek weekStart = System.DayOfWeek.Monday) -> void
+Trailblazor.Recurrence.Split(System.DateTimeOffset start, System.TimeZoneInfo! zone, System.DateTimeOffset at, Trailblazor.RecurrenceExceptions? exceptions = null) -> Trailblazor.RecurrenceSplit!
+Trailblazor.Recurrence.Until.get -> System.DateTime?
+Trailblazor.Recurrence.WeekStart.get -> System.DayOfWeek
+Trailblazor.RecurrenceDay
+Trailblazor.RecurrenceDay.Day.get -> System.DayOfWeek
+Trailblazor.RecurrenceDay.Equals(Trailblazor.RecurrenceDay other) -> bool
+Trailblazor.RecurrenceDay.Ordinal.get -> int
+Trailblazor.RecurrenceDay.RecurrenceDay() -> void
+Trailblazor.RecurrenceDay.RecurrenceDay(System.DayOfWeek day, int ordinal = 0) -> void
+Trailblazor.RecurrenceExceptions
+Trailblazor.RecurrenceExceptions.Changed.get -> System.Collections.Generic.IReadOnlyDictionary<System.DateTimeOffset, System.DateTimeOffset>!
+Trailblazor.RecurrenceExceptions.Changed.init -> void
+Trailblazor.RecurrenceExceptions.Excluded.get -> System.Collections.Generic.IReadOnlyCollection<System.DateTimeOffset>!
+Trailblazor.RecurrenceExceptions.Excluded.init -> void
+Trailblazor.RecurrenceExceptions.RecurrenceExceptions() -> void
+Trailblazor.RecurrenceFrequency
+Trailblazor.RecurrenceFrequency.Daily = 0 -> Trailblazor.RecurrenceFrequency
+Trailblazor.RecurrenceFrequency.Monthly = 2 -> Trailblazor.RecurrenceFrequency
+Trailblazor.RecurrenceFrequency.Weekly = 1 -> Trailblazor.RecurrenceFrequency
+Trailblazor.RecurrenceFrequency.Yearly = 3 -> Trailblazor.RecurrenceFrequency
+Trailblazor.RecurrenceOccurrence
+Trailblazor.RecurrenceOccurrence.Deconstruct(out System.DateTimeOffset Start, out System.DateTimeOffset OriginalStart) -> void
+Trailblazor.RecurrenceOccurrence.Equals(Trailblazor.RecurrenceOccurrence other) -> bool
+Trailblazor.RecurrenceOccurrence.OriginalStart.get -> System.DateTimeOffset
+Trailblazor.RecurrenceOccurrence.OriginalStart.init -> void
+Trailblazor.RecurrenceOccurrence.RecurrenceOccurrence() -> void
+Trailblazor.RecurrenceOccurrence.RecurrenceOccurrence(System.DateTimeOffset Start, System.DateTimeOffset OriginalStart) -> void
+Trailblazor.RecurrenceOccurrence.Start.get -> System.DateTimeOffset
+Trailblazor.RecurrenceOccurrence.Start.init -> void
+Trailblazor.RecurrenceSplit
+Trailblazor.RecurrenceSplit.<Clone>$() -> Trailblazor.RecurrenceSplit!
+Trailblazor.RecurrenceSplit.Before.get -> Trailblazor.Recurrence?
+Trailblazor.RecurrenceSplit.Before.init -> void
+Trailblazor.RecurrenceSplit.BeforeExceptions.get -> Trailblazor.RecurrenceExceptions!
+Trailblazor.RecurrenceSplit.BeforeExceptions.init -> void
+Trailblazor.RecurrenceSplit.Deconstruct(out Trailblazor.Recurrence? Before, out Trailblazor.RecurrenceExceptions! BeforeExceptions, out Trailblazor.Recurrence! Following, out System.DateTimeOffset FollowingStart, out Trailblazor.RecurrenceExceptions! FollowingExceptions) -> void
+Trailblazor.RecurrenceSplit.Equals(Trailblazor.RecurrenceSplit? other) -> bool
+Trailblazor.RecurrenceSplit.Following.get -> Trailblazor.Recurrence!
+Trailblazor.RecurrenceSplit.Following.init -> void
+Trailblazor.RecurrenceSplit.FollowingExceptions.get -> Trailblazor.RecurrenceExceptions!
+Trailblazor.RecurrenceSplit.FollowingExceptions.init -> void
+Trailblazor.RecurrenceSplit.FollowingStart.get -> System.DateTimeOffset
+Trailblazor.RecurrenceSplit.FollowingStart.init -> void
+Trailblazor.RecurrenceSplit.RecurrenceSplit(Trailblazor.Recurrence? Before, Trailblazor.RecurrenceExceptions! BeforeExceptions, Trailblazor.Recurrence! Following, System.DateTimeOffset FollowingStart, Trailblazor.RecurrenceExceptions! FollowingExceptions) -> void
+const Trailblazor.Recurrence.MaxOccurrences = 10000 -> int
+override Trailblazor.Recurrence.ToString() -> string!
+override Trailblazor.RecurrenceDay.GetHashCode() -> int
+override Trailblazor.RecurrenceDay.ToString() -> string!
+override Trailblazor.RecurrenceOccurrence.GetHashCode() -> int
+override Trailblazor.RecurrenceSplit.Equals(object? obj) -> bool
+override Trailblazor.RecurrenceSplit.GetHashCode() -> int
+override Trailblazor.RecurrenceSplit.ToString() -> string!
+static Trailblazor.Recurrence.Parse(string! rule) -> Trailblazor.Recurrence!
+static Trailblazor.RecurrenceDay.operator !=(Trailblazor.RecurrenceDay left, Trailblazor.RecurrenceDay right) -> bool
+static Trailblazor.RecurrenceDay.operator ==(Trailblazor.RecurrenceDay left, Trailblazor.RecurrenceDay right) -> bool
+static Trailblazor.RecurrenceOccurrence.operator !=(Trailblazor.RecurrenceOccurrence left, Trailblazor.RecurrenceOccurrence right) -> bool
+static Trailblazor.RecurrenceOccurrence.operator ==(Trailblazor.RecurrenceOccurrence left, Trailblazor.RecurrenceOccurrence right) -> bool
+static Trailblazor.RecurrenceSplit.operator !=(Trailblazor.RecurrenceSplit? left, Trailblazor.RecurrenceSplit? right) -> bool
+static Trailblazor.RecurrenceSplit.operator ==(Trailblazor.RecurrenceSplit? left, Trailblazor.RecurrenceSplit? right) -> bool
+~override Trailblazor.RecurrenceDay.Equals(object obj) -> bool
+~override Trailblazor.RecurrenceOccurrence.Equals(object obj) -> bool
+~override Trailblazor.RecurrenceOccurrence.ToString() -> string

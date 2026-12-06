@@ -73,7 +73,7 @@ Nothing of its own: its styles are in `trailblazor.css`.
 ## Not applicable
 
 - Resizing an event from the month view or the all-day row, or turning a timed event into an all-day one: an accepted gap. A timed event's end can be dragged in the day, week and work week views, "Change time…" changes any event's times, and only the app's form can make an event all-day.
-- Resources (#833) and repeating events (#834, #835).
+- Resources (#833), and repeating events in the scheduler itself (#835). An app can expand each series with `Recurrence` (#834) in its `DataProvider` and return the occurrences as events.
 - Printing the resource timeline view (#833), which its first version leaves out.
 - A built-in form for an event's details: the app owns its fields and validation, as with the Kanban board, and the docs show a `TbDialog` opened from `OnSlotSelect` and `OnItemClick`.
 - Importing or exporting .ics files: an app can use any feed library.

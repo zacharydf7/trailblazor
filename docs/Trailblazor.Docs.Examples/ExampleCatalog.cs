@@ -9709,7 +9709,9 @@ public static class ExampleCatalog
                     + "`RefreshAsync` runs it again after the events change, as Load again does here. While it "
                     + "loads, the grid has `aria-busy`. In the month view, the request runs from the first to the "
                     + "last day of the weeks shown, the shaded days included. In the agenda view, it covers the "
-                    + "seven days listed.", typeof(SchedulerProviderExample)),
+                    + "seven days listed.\n\n"
+                    + "To show recurring events, expand each series here with `Recurrence`, as the "
+                    + "[recurring events guide](guides/recurring-events) shows.", typeof(SchedulerProviderExample)),
                 new("adding", "Adding and changing events", "The scheduler doesn't add or delete events, so an app "
                     + "opens its own form: here selecting a time asks who books the shelter, and opening a booking "
                     + "offers to cancel it. The new booking takes the `SchedulerSlot`'s `Start`, `End` and `AllDay`; "

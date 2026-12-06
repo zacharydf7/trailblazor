@@ -72,6 +72,16 @@ public static class GuideCatalog
         new("guides/time-zones", "Time zones",
             "Show timestamps, chat, timeline and data grid dates in each user's time zone, on Blazor Server as "
                 + "on WebAssembly."),
+        new("guides/recurring-events", "Recurring events",
+            "Read, write and expand the repeat rules calendars use, with removed and moved occurrences, in any time "
+                + "zone.")
+        {
+            Api =
+            [
+                typeof(Recurrence), typeof(RecurrenceFrequency), typeof(RecurrenceDay),
+                typeof(RecurrenceExceptions), typeof(RecurrenceOccurrence), typeof(RecurrenceSplit),
+            ],
+        },
         new("guides/testing", "Testing",
             "Test pages built with Trailblazor in bUnit and Playwright, and find components the way users do."),
         new("guides/migrating-tests", "Migrating tests",
