@@ -509,4 +509,33 @@ public class RecipeTests : DocsTest
         Assert.Equal(30, cut.Tb().Chart("Beds booked each night").Places.Count);
         Assert.Equal("480", cut.Tb().PieChart("Beds booked by hut").Value("Lower hut"));
     }
+
+    [Fact]
+    public void ContactExample_ShouldHideTheHoneypotFromSightScreenReadersTabAndAutofill_WhenRendered()
+    {
+        var cut = Render<RecipeContactExample>();
+
+        var trap = cut.Find("input[name='Question.Postscript']");
+        var wrapper = trap.Closest("[aria-hidden=true]");
+
+        Assert.NotNull(wrapper);
+        Assert.Contains("tb-visually-hidden", wrapper.ClassList);
+        Assert.Equal("-1", trap.GetAttribute("tabindex"));
+        Assert.Equal("off", trap.GetAttribute("autocomplete"));
+        // The fields people fill in stay outside the hidden wrapper.
+        Assert.All(cut.FindAll("input:not([name='Question.Postscript']), textarea"),
+            input => Assert.Null(input.Closest("[aria-hidden=true]")));
+    }
+
+    [Fact]
+    public async Task ContactExample_ShouldConfirmTheQuestion_WhenTheEmailAndQuestionAreFilledIn()
+    {
+        var cut = Render<RecipeContactExample>();
+        await cut.Tb().TextField("Your email").EnterAsync("robin@example.com");
+        await cut.Tb().TextField("Question").EnterAsync("Is the ridge hut open in May?");
+
+        await cut.Find("form").SubmitAsync();
+
+        Assert.Equal("Sent. The warden will answer at robin@example.com.", cut.Find("output").TextContent);
+    }
 }

@@ -1,0 +1,536 @@
+@page "/recipes/keep-bots-off"
+
+<PageTitle>Keep bots off a public form · Trailblazor</PageTitle>
+
+<DocsArticle Class="docs-article--guide">
+    <Contents>
+        <TbTableOfContentsItem TargetId="try-it" Text="Try it" />
+        <TbTableOfContentsItem TargetId="how-it-works" Text="How it works" />
+        <TbTableOfContentsItem TargetId="honeypot" Text="A honeypot field" />
+        <TbTableOfContentsItem TargetId="rate-limiting" Text="Rate limiting" />
+        <TbTableOfContentsItem TargetId="antiforgery" Text="Antiforgery" />
+        <TbTableOfContentsItem TargetId="captcha" Text="When you need a CAPTCHA" />
+        <TbTableOfContentsItem TargetId="accessibility" Text="Accessibility" />
+        <TbTableOfContentsItem TargetId="related" Text="Related" />
+    </Contents>
+    <Header>
+        <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Keep bots off a public form</TbText>
+        <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
+            Stop bots on a sign-up, contact or password reset form with checks that ask nothing of people, and add a
+            CAPTCHA only when you must.
+        </TbText>
+    </Header>
+    <ChildContent>
+        <DocsHeading Id="try-it" Text="Try it" Class="docs-section" />
+        <TbText>
+            This site has no server, so the demo is the form alone: its hidden field is there, but nothing checks it.
+            The sections below show the server's side.
+        </TbText>
+        <RecipeDemo Page="GetType()" />
+
+        <DocsHeading Id="how-it-works" Text="How it works" Class="docs-section" />
+        <ul>
+            <li>
+                Many bots that post forms are simple scripts, and checks that ask nothing of people stop a lot of them:
+                a field people never see, a limit on how often one address may post, and the antiforgery token Blazor
+                already adds.
+            </li>
+            <li>
+                W3C's note on the <a href="https://www.w3.org/TR/turingtest/">inaccessibility of CAPTCHA</a> prefers
+                such checks, since they pose no accessibility barrier: "if a honeypot suffices, use a honeypot".
+            </li>
+            <li>
+                Every check runs on the server. A static form posts to it, and an Interactive Server form's handler
+                already runs there. A form on a WebAssembly page sends its answers to an API that checks them.
+            </li>
+            <li>
+                Add a CAPTCHA only when the bots that still get through cost more than the people it turns away; see
+                <a href="recipes/keep-bots-off#captcha">When you need a CAPTCHA</a>.
+            </li>
+        </ul>
+
+        <DocsHeading Id="honeypot" Text="A honeypot field" Class="docs-section" />
+        <TbText>
+            A honeypot is a field people never see. Many bots fill in every field they find, so a post with text in that
+            field came from a bot. The demo hides its "Leave this field empty" field like this:
+        </TbText>
+        <ul>
+            <li>
+                From sight: the class <code>tb-visually-hidden</code> on its wrapper moves it out of view. Bots can
+                tell a field with <code>type="hidden"</code> or <code>display: none</code> from one a person would see,
+                so the field still renders, just out of sight.
+            </li>
+            <li>
+                From screen readers: <code>aria-hidden="true"</code> on the wrapper, since
+                <code>tb-visually-hidden</code> alone leaves the field for screen readers to read.
+            </li>
+            <li>From the keyboard: <code>tabindex="-1"</code> keeps Tab from reaching the input.</li>
+            <li>
+                From autofill: <code>autocomplete="off"</code>, and a name that browsers and password managers don't
+                fill in.
+            </li>
+            <li>
+                A text field's input is named for the property it's bound to, here <code>Question.Postscript</code>, so
+                pick a property that isn't an
+                <a href="https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#autofill">autofill
+                token</a> or a usual field such as a name, email, phone, address or URL.
+            </li>
+        </ul>
+        <TbText>
+            Its label says to leave it empty, so a person still knows what to do if the page's styles don't load. The
+            server answers a post with text in the field as it answers any other, so a bot can't learn it was caught.
+            On a static or Interactive Server page, the form's handler checks it:
+        </TbText>
+        <CodeBlock Label="The handler" Code="@Handler" />
+        <ul>
+            <li><code>Inbox</code> stands for your app's own service that sends or saves the question.</li>
+            <li>
+                A honeypot stops bots that fill in every field. A bot written for your form skips it, and rate limiting
+                and, if needed, a CAPTCHA stop those.
+            </li>
+            <li>
+                If a person's browser or a form-filling extension fills the field, they get the "Sent" answer while
+                the message is dropped, so log what the honeypot catches and watch for real messages.
+            </li>
+        </ul>
+
+        <DocsHeading Id="rate-limiting" Text="Rate limiting" Class="docs-section" />
+        <TbText>
+            ASP.NET Core's rate limiter turns away an address that posts too often, with 429 Too Many Requests. This
+            policy allows five posts a minute from each address and leaves reading the page alone:
+        </TbText>
+        <CodeBlock Label="Program.cs" Code="@RateLimiter" />
+        <ul>
+            <li>
+                On a static page, <code>@@attribute [EnableRateLimiting("forms")]</code>, from
+                <code>Microsoft.AspNetCore.RateLimiting</code>, puts the policy on the page's endpoint, which the form
+                posts to. An API takes it with <code>RequireRateLimiting("forms")</code>, as the API under
+                <a href="recipes/keep-bots-off#captcha">When you need a CAPTCHA</a> does.
+            </li>
+            <li>Every endpoint with the policy shares each address's five posts.</li>
+            <li>
+                Behind a proxy or load balancer, <code>RemoteIpAddress</code> is the proxy's, so every visitor would
+                share one limit. Set up
+                <a href="https://learn.microsoft.com/aspnet/core/host-and-deploy/proxy-load-balancer">forwarded
+                headers</a> first.
+            </li>
+            <li>
+                A submit on an Interactive Server page travels over the page's connection rather than as a request, so
+                the rate limiter never sees it. Send such a form to an API, or limit it in its handler with a limiter
+                of your own from <code>System.Threading.RateLimiting</code>.
+            </li>
+            <li>
+                A static post that's turned away gets an empty 429 response, which browsers show as a blank or error
+                page. Set the options' <code>OnRejected</code> to write a message that says when to try again.
+            </li>
+        </ul>
+
+        <DocsHeading Id="antiforgery" Text="Antiforgery" Class="docs-section" />
+        <TbText>
+            On a static form, <code>TbForm</code> renders Blazor's antiforgery token, as <code>EditForm</code> does,
+            and <code>UseAntiforgery()</code> checks it on each post. It stops another site from posting the form in a
+            visitor's name. It doesn't stop bots, which can load the page and its token like any visitor, so keep it
+            and add the other checks.
+        </TbText>
+        <ul>
+            <li>
+                An API that reads JSON, like the one under
+                <a href="recipes/keep-bots-off#captcha">When you need a CAPTCHA</a>, isn't checked for the token and
+                needs none: a page on another site can't send it JSON unless your CORS policy allows that site.
+            </li>
+        </ul>
+
+        <DocsHeading Id="captcha" Text="When you need a CAPTCHA" Class="docs-section" />
+        <TbText>
+            When bots still get through, add a CAPTCHA that asks as little of people as it can. Two that seldom show a
+            puzzle:
+        </TbText>
+        <ul>
+            <li>
+                <a href="https://developers.cloudflare.com/turnstile/">Cloudflare Turnstile</a> runs its checks in the
+                browser and usually lets people through without asking anything. It has a free plan. Its widget
+                loads from Cloudflare and reads signals from the visitor's browser under Cloudflare's privacy terms, so
+                check them against your own policy.
+            </li>
+            <li>
+                <a href="https://altcha.org/docs/">ALTCHA</a>, under the MIT license, has the browser solve a
+                proof-of-work puzzle with no third party: your own server hands out the challenges and checks the
+                answers.
+            </li>
+        </ul>
+        <TbText>
+            Trailblazor has no CAPTCHA component. A provider's widget is its own frame, which the library can't label,
+            word through <code>Labels</code> or drive from tests. The code below wires in Turnstile by hand. ALTCHA
+            fits the same way: its widget posts a field with the form, and the server checks it before saving.
+        </TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">On a static form</TbText>
+        <TbText>
+            The widget adds a <code>cf-turnstile-response</code> field to the form it's in, which posts with the rest.
+            The page reads it from the request and checks it after the honeypot:
+        </TbText>
+        <CodeBlock Label="Ask.razor" Code="@StaticPage" />
+        <ul>
+            <li>
+                Enhanced navigation doesn't run a script that arrives with a page, so link to the page with
+                <code>data-enhance-nav="false"</code>.
+            </li>
+            <li>
+                When the check fails, the page keeps what was typed and offers another way to reach you, since some
+                people can't pass any CAPTCHA.
+            </li>
+        </ul>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">On an interactive form</TbText>
+        <TbText>
+            On an interactive page, a script renders the widget and hands each token to the page, which keeps it in
+            the model. On WebAssembly, the form sends the model to an API, which checks the honeypot and the token:
+        </TbText>
+        <CodeBlock Label="App.razor, in the head" Code="@ExplicitScript" />
+        <CodeBlock Label="wwwroot/turnstile.js" Code="@Script" />
+        <CodeBlock Label="Ask.razor, interactive" Code="@InteractivePage" />
+        <CodeBlock Label="Program.cs, the WebAssembly app" Code="@ClientRegistration" />
+        <CodeBlock Label="Program.cs, the API" Code="@Api" />
+        <ul>
+            <li>
+                The script in <code>App.razor</code>'s head loads on every page, not only the form's, since the page
+                must find <code>turnstile</code> defined when it turns interactive.
+            </li>
+            <li>
+                The page turns off prerendering, since the server would otherwise need an <code>HttpClient</code> of
+                its own to prerender it, and the widget renders only in the browser anyway. The WebAssembly app
+                registers the <code>HttpClient</code> the page sends with.
+            </li>
+            <li>
+                A token can be checked once, within five minutes of being issued. The page resets the widget after
+                each send, and the widget fetches a new token when one expires.
+            </li>
+            <li>
+                The site key is public, so a WebAssembly app can read it from its <code>wwwroot/appsettings.json</code>.
+                The secret key stays on the server.
+            </li>
+            <li>The API checks the fields again, since anyone can post to it.</li>
+            <li>
+                On an Interactive Server page, the handler can check the token itself with
+                <code>TurnstileVerifier</code>, as the static page does.
+            </li>
+        </ul>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Checking the token</TbText>
+        <TbText>
+            Both pages ask Cloudflare's <code>siteverify</code> endpoint whether a token is real. Keep the secret key in
+            the server's configuration or a secret store:
+        </TbText>
+        <CodeBlock Label="TurnstileVerifier.cs" Code="@Verifier" />
+        <ul>
+            <li>
+                Under a Content Security Policy, allow <code>https://challenges.cloudflare.com</code> in
+                <code>script-src</code> and <code>frame-src</code>. The
+                <a href="guides/security">Content Security Policy guide</a> shows the rest of the policy.
+            </li>
+            <li>
+                Turnstile has <a href="https://developers.cloudflare.com/turnstile/troubleshooting/testing/">test
+                keys</a> that always pass or always fail, for development and automated tests.
+            </li>
+        </ul>
+
+        <DocsHeading Id="accessibility" Text="Accessibility" Class="docs-section" />
+        <ul>
+            <li>
+                The honeypot asks nothing of anyone: it's out of sight, out of the accessibility tree and out of the Tab
+                order, and gives browsers nothing to fill in.
+            </li>
+            <li>
+                <a href="https://www.w3.org/WAI/WCAG22/Understanding/non-text-content">WCAG 1.1.1 Non-text Content</a>
+                lets a CAPTCHA be non-text only if a text alternative says what it is for, and another form of it works
+                through a different sense, such as audio beside a picture.
+            </li>
+            <li>
+                <a href="https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum">WCAG 3.3.8
+                Accessible Authentication (Minimum)</a> forbids a cognitive function test at any step of signing in,
+                unless the step offers another way in or help to pass it.
+            </li>
+            <li>
+                Its exceptions are tests that only ask people to recognize objects, or pictures or other non-text
+                content they gave the site. Typing distorted text and solving a math puzzle fail it at level AA unless
+                the step offers another way.
+            </li>
+            <li>
+                It covers signing in and a password reset, not a sign-up or contact form, though the same puzzles keep
+                people out of those too.
+            </li>
+            <li>
+                Try the provider's widget with a keyboard and a screen reader yourself, since the library can't test
+                inside it.
+            </li>
+            <li>Offer another way to reach you, such as an email address, for people no CAPTCHA lets through.</li>
+        </ul>
+
+        <DocsHeading Id="related" Text="Related" Class="docs-section" />
+        <ul>
+            <li><a href="recipes/sign-up">A sign-up form</a>: the answers such a form asks for, checked on submit.</li>
+            <li>
+                <a href="guides/forms#static-form-posts">Forms and validation</a>: static form posts, server errors and
+                wording.
+            </li>
+            <li>
+                <a href="guides/security">Content Security Policy</a>: the sources to allow for a provider's script.
+            </li>
+        </ul>
+        <GuideFooter Page="GetType()" />
+    </ChildContent>
+</DocsArticle>
+
+@code {
+    private const string Handler = """
+        private async Task SendAsync()
+        {
+            // Text in the hidden field came from a bot, which gets the same answer as a person.
+            if (string.IsNullOrEmpty(Question!.Postscript))
+            {
+                await Inbox.SendAsync(Question.Email!, Question.Text!);
+            }
+
+            _sent = $"Sent. The warden will answer at {Question.Email}.";
+        }
+        """;
+
+    private const string RateLimiter = """
+        using System.Threading.RateLimiting;
+
+        builder.Services.AddRateLimiter(options =>
+        {
+            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            // Five posts a minute from each address. Reading the page isn't limited.
+            options.AddPolicy("forms", context => HttpMethods.IsPost(context.Request.Method)
+                ? RateLimitPartition.GetFixedWindowLimiter(context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                    _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(1) })
+                : RateLimitPartition.GetNoLimiter("reads"));
+        });
+
+        var app = builder.Build();
+
+        app.UseRateLimiter();
+        app.UseAntiforgery();
+        """;
+
+    private const string StaticPage = """
+        @page "/ask"
+        @using Microsoft.AspNetCore.RateLimiting
+        @attribute [EnableRateLimiting("forms")]
+        @inject TurnstileVerifier Turnstile
+        @inject IQuestionInbox Inbox
+        @inject IConfiguration Configuration
+
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+        <TbForm Model="Question" FormName="ask-the-warden" OnValidSubmit="SendAsync" aria-label="Ask the hut warden">
+            @* The email, question and hidden fields, as in the demo. *@
+            <div class="cf-turnstile" data-sitekey="@SiteKey"></div>
+            <TbButton Type="ButtonType.Submit">Send question</TbButton>
+            <output>@_sent</output>
+        </TbForm>
+
+        @code {
+            private string? _sent;
+
+            [CascadingParameter]
+            private HttpContext? HttpContext { get; set; }
+
+            [SupplyParameterFromForm(FormName = "ask-the-warden")]
+            private TrailQuestion? Question { get; set; }
+
+            private string? SiteKey => Configuration["Turnstile:SiteKey"];
+
+            protected override void OnInitialized() => Question ??= new();
+
+            private async Task SendAsync()
+            {
+                if (!string.IsNullOrEmpty(Question!.Postscript))
+                {
+                    _sent = $"Sent. The warden will answer at {Question.Email}.";
+                    return;
+                }
+
+                // The widget posts its token beside the model's fields.
+                var token = HttpContext!.Request.Form["cf-turnstile-response"].ToString();
+                if (!await Turnstile.VerifyAsync(token, HttpContext.RequestAborted))
+                {
+                    _sent = "We couldn't check that you're a person. Send it again, or email warden@example.com.";
+                    return;
+                }
+
+                await Inbox.SendAsync(Question.Email!, Question.Text!);
+                _sent = $"Sent. The warden will answer at {Question.Email}.";
+            }
+        }
+        """;
+
+    private const string ExplicitScript = """
+        @* Loaded before Blazor starts, so the page can render the widget as soon as it's interactive. *@
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
+        """;
+
+    private const string Script = """
+        // Draws the widget in the element, and hands the page each new token, or null when one expires.
+        export function render(element, siteKey, page) {
+            return turnstile.render(element, {
+                sitekey: siteKey,
+                callback: token => page.invokeMethodAsync("SetToken", token),
+                "expired-callback": () => page.invokeMethodAsync("SetToken", null),
+            });
+        }
+
+        export function reset(widgetId) {
+            turnstile.reset(widgetId);
+        }
+
+        export function remove(widgetId) {
+            turnstile.remove(widgetId);
+        }
+        """;
+
+    private const string InteractivePage = """
+        @page "/ask"
+        @rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
+        @using System.Net
+        @implements IAsyncDisposable
+        @inject IJSRuntime JS
+        @inject HttpClient Http
+        @inject IConfiguration Configuration
+
+        <TbForm Model="_question" OnValidSubmit="SendAsync" aria-label="Ask the hut warden">
+            @* The email, question and hidden fields, as in the demo. *@
+            <div @ref="_widget"></div>
+            <TbButton Type="ButtonType.Submit">Send question</TbButton>
+            <output>@_sent</output>
+        </TbForm>
+
+        @code {
+            private readonly TrailQuestion _question = new();
+            private ElementReference _widget;
+            private IJSObjectReference? _turnstile;
+            private DotNetObjectReference<Ask>? _self;
+            private string? _widgetId;
+            private string? _sent;
+
+            protected override async Task OnAfterRenderAsync(bool firstRender)
+            {
+                if (firstRender)
+                {
+                    _self = DotNetObjectReference.Create(this);
+                    _turnstile = await JS.InvokeAsync<IJSObjectReference>("import", "./turnstile.js");
+                    _widgetId = await _turnstile.InvokeAsync<string>("render", _widget,
+                        Configuration["Turnstile:SiteKey"], _self);
+                }
+            }
+
+            [JSInvokable]
+            public void SetToken(string? token) => _question.Token = token;
+
+            private async Task SendAsync()
+            {
+                using var response = await Http.PostAsJsonAsync("api/questions", _question);
+                _sent = response.StatusCode switch
+                {
+                    HttpStatusCode.OK => $"Sent. The warden will answer at {_question.Email}.",
+                    HttpStatusCode.TooManyRequests =>
+                        "Too many questions came from your network just now. Wait a minute, then send it again.",
+                    _ => "We couldn't check that you're a person. Send it again, or email warden@example.com.",
+                };
+                // A token can be checked only once, so the widget fetches a new one for the next send.
+                _question.Token = null;
+                await _turnstile!.InvokeVoidAsync("reset", _widgetId);
+            }
+
+            public async ValueTask DisposeAsync()
+            {
+                if (_turnstile is not null)
+                {
+                    await _turnstile.InvokeVoidAsync("remove", _widgetId);
+                    await _turnstile.DisposeAsync();
+                }
+
+                _self?.Dispose();
+            }
+        }
+        """;
+
+    private const string ClientRegistration = """
+        builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
+        """;
+
+    private const string Api = """
+        // The model the page sends, shared by the page and the server.
+        public sealed class TrailQuestion
+        {
+            public string? Email { get; set; }
+
+            public string? Text { get; set; }
+
+            public string? Postscript { get; set; }
+
+            public string? Token { get; set; }
+        }
+
+        // Program.cs
+        app.MapPost("/api/questions", async (TrailQuestion question, TurnstileVerifier turnstile, IQuestionInbox inbox,
+            CancellationToken cancel) =>
+        {
+            // Text in the hidden field came from a bot, which gets the same answer as a person.
+            if (!string.IsNullOrEmpty(question.Postscript))
+            {
+                return Results.Ok();
+            }
+
+            if (string.IsNullOrWhiteSpace(question.Email) || string.IsNullOrWhiteSpace(question.Text)
+                || !await turnstile.VerifyAsync(question.Token, cancel))
+            {
+                return Results.BadRequest();
+            }
+
+            await inbox.SendAsync(question.Email, question.Text);
+            return Results.Ok();
+        }).RequireRateLimiting("forms");
+        """;
+
+    private const string Verifier = """
+        using System.Net.Http.Json;
+
+        // Asks Cloudflare whether a token from the widget is real, unused and less than five minutes old.
+        public sealed class TurnstileVerifier(HttpClient http, IConfiguration configuration)
+        {
+            private readonly string _secret = configuration["Turnstile:SecretKey"]
+                ?? throw new InvalidOperationException("Set Turnstile:SecretKey in the server's configuration.");
+
+            public async Task<bool> VerifyAsync(string? token, CancellationToken cancel)
+            {
+                if (string.IsNullOrEmpty(token))
+                {
+                    return false;
+                }
+
+                using var content = new FormUrlEncodedContent(new Dictionary<string, string>
+                {
+                    ["secret"] = _secret,
+                    ["response"] = token,
+                });
+                try
+                {
+                    using var response = await http.PostAsync(
+                        "https://challenges.cloudflare.com/turnstile/v0/siteverify", content, cancel);
+                    response.EnsureSuccessStatusCode();
+                    var answer = await response.Content.ReadFromJsonAsync<Answer>(cancel);
+                    return answer?.Success == true;
+                }
+                catch (HttpRequestException)
+                {
+                    // Cloudflare can't answer, so the check fails and the page keeps what was typed.
+                    return false;
+                }
+            }
+
+            private sealed record Answer(bool Success);
+        }
+
+        // Program.cs
+        builder.Services.AddHttpClient<TurnstileVerifier>();
+        """;
+}

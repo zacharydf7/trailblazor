@@ -165,6 +165,12 @@ public static class GuideCatalog
         {
             Demo = Demo(typeof(FormExample)),
         },
+        new("recipes/keep-bots-off", "Keep bots off a public form",
+            "Stop bots on a sign-up, contact or password reset form with checks that ask nothing of people, and add a "
+                + "CAPTCHA only when you must.")
+        {
+            Demo = Demo(typeof(RecipeContactExample)),
+        },
     ];
 
     private static ExampleSection Demo(Type component, params Type[] parts) =>

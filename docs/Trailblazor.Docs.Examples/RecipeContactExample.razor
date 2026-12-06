@@ -1,0 +1,43 @@
+<TbForm Model="Question" FormName="ask-the-warden" OnValidSubmit="Send" OnInvalidSubmit="() => _sent = null"
+        aria-label="Ask the hut warden" Style="max-inline-size: 24rem">
+    <TbTextField Label="Your email" Type="TextFieldType.Email" @bind-Value="Question!.Email" Required
+                 RequiredMessage="Enter your email, so the warden can answer." InputAttributes="EmailAttributes" />
+    <TbTextField Label="Question" @bind-Value="Question.Text" Lines="4" Required
+                 RequiredMessage="Enter your question." />
+    @* People never see this field, so only a bot fills it in. *@
+    <div class="tb-visually-hidden" aria-hidden="true">
+        <TbTextField Label="Leave this field empty" @bind-Value="Question.Postscript"
+                     InputAttributes="TrapAttributes" />
+    </div>
+    <TbStack Row Gap="2">
+        <TbButton Type="ButtonType.Submit">Send question</TbButton>
+    </TbStack>
+    <output>@_sent</output>
+</TbForm>
+
+@code {
+    private static readonly Dictionary<string, object> EmailAttributes = new() { ["autocomplete"] = "email" };
+    private static readonly Dictionary<string, object> TrapAttributes = new()
+    {
+        ["autocomplete"] = "off",
+        ["tabindex"] = "-1",
+    };
+
+    private string? _sent;
+
+    [SupplyParameterFromForm(FormName = "ask-the-warden")]
+    private TrailQuestion? Question { get; set; }
+
+    protected override void OnInitialized() => Question ??= new();
+
+    private void Send() => _sent = $"Sent. The warden will answer at {Question!.Email}.";
+
+    private sealed class TrailQuestion
+    {
+        public string? Email { get; set; }
+
+        public string? Text { get; set; }
+
+        public string? Postscript { get; set; }
+    }
+}
