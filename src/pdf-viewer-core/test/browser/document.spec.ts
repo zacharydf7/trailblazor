@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -189,6 +190,84 @@ test("open_ShouldUseRangeRequests_WhenServerSupportsThem", async ({ page }) => {
   await viewer.open("range-large");
 
   expect(statuses).toContain(206);
+});
+
+/**
+ * Records the Range and Cache-Control headers of each request for a file, and returns a function that reads them once
+ * all are sent.
+ */
+function recordRequests(page: Page, fileName = "range-large.pdf") {
+  const requests: Promise<{ range?: string; cacheControl?: string }>[] = [];
+  page.on("request", (request) => {
+    if (request.url().endsWith(fileName)) {
+      requests.push(request.allHeaders()
+        .then((headers) => ({ range: headers.range, cacheControl: headers["cache-control"] })));
+    }
+  });
+  return () => Promise.all(requests);
+}
+
+test("open_ShouldSkipTheCacheForRangeRequests_WhenTheSourceIsSameOrigin", async ({ page }) => {
+  const viewer = new Viewer(page);
+  await viewer.goto();
+  const requests = recordRequests(page);
+
+  await viewer.open("range-large");
+
+  const sent = await requests();
+  expect(sent.filter((request) => request.range !== undefined)).not.toHaveLength(0);
+  expect(sent.filter((request) => request.cacheControl !== "no-cache")).toEqual([]);
+});
+
+test("open_ShouldSendTheAppsCacheControl_WhenTheSourceSetsOne", async ({ page }) => {
+  const viewer = new Viewer(page);
+  await viewer.goto();
+  const requests = recordRequests(page);
+
+  await viewer.host.evaluate((element: PdfViewerElement, url) =>
+    void element.open({ kind: "url", url, headers: { "cache-control": "max-age=0" } }), fixtureUrl("range-large"));
+
+  await expect(viewer.host).toHaveAttribute("data-document-state", "ready");
+  const sent = await requests();
+  expect(sent).not.toHaveLength(0);
+  expect(sent.filter((request) => request.cacheControl !== "max-age=0")).toEqual([]);
+});
+
+// The harness is on 127.0.0.1, so localhost is another origin; there the server allows only Range through CORS.
+test("open_ShouldNotAddCacheControl_WhenTheSourceIsCrossOrigin", async ({ page }) => {
+  const viewer = new Viewer(page);
+  await viewer.goto();
+  const requests = recordRequests(page);
+
+  await viewer.host.evaluate((element: PdfViewerElement, url) => void element.open({ kind: "url", url }),
+    `http://localhost:4173${fixtureUrl("range-large")}`);
+
+  await expect(viewer.host).toHaveAttribute("data-document-state", "ready");
+  const sent = await requests();
+  expect(sent.filter((request) => request.range !== undefined)).not.toHaveLength(0);
+  expect(sent.filter((request) => request.cacheControl !== undefined)).toEqual([]);
+});
+
+test("open_ShouldStillOpen_WhenASameOriginUrlRedirectsToAnOriginThatRefusesCacheControl", async ({ page }) => {
+  const viewer = new Viewer(page);
+  await viewer.goto();
+
+  await viewer.host.evaluate((element: PdfViewerElement, url) => void element.open({ kind: "url", url }),
+    `/elsewhere${fixtureUrl("range-large")}`);
+
+  await expect(viewer.host).toHaveAttribute("data-document-state", "ready");
+});
+
+test("open_ShouldAskOnce_WhenTheServerAnswersWithAnError", async ({ page }) => {
+  const viewer = new Viewer(page);
+  await viewer.goto();
+  const requests = recordRequests(page, "missing.pdf");
+
+  await viewer.host.evaluate((element: PdfViewerElement, url) => void element.open({ kind: "url", url }),
+    fixtureUrl("missing"));
+
+  await expect(viewer.host).toHaveAttribute("data-error-code", "network");
+  expect(await requests()).toHaveLength(1);
 });
 
 test("open_ShouldReportNoWholeLoad_WhenServerOffersRanges", async ({ page }) => {

@@ -3888,8 +3888,33 @@ public static class ExampleCatalog
                     + "(`.icc`). With `UseStaticFiles()` instead, add content types for both, or text in some "
                     + "documents won't show.") { Pitfall = true },
                 new("Range requests need the server to send `Accept-Ranges: bytes` and a `Content-Length`, and no "
-                    + "`Content-Encoding`. Without them, a large document loads whole, and the viewer logs a warning "
-                    + "that says what to change.") { Pitfall = true },
+                    + "`Content-Encoding`. A server on another origin must also list `Accept-Ranges` in "
+                    + "`Access-Control-Expose-Headers`. Without them, a large document loads whole, and the viewer "
+                    + "logs a warning that says what to change.") { Pitfall = true },
+                new("A URL source loads in 64 KB ranges as pages need them. For a URL on the app's own origin, "
+                    + "`PdfSource.FromStream` sources included, the viewer sends `Cache-Control: no-cache` with each "
+                    + "request, since Chromium otherwise sends requests for one URL one at a time, a round trip per "
+                    + "range on a slow link."),
+                new("In every browser, that means a document read in full goes back to the server rather than "
+                    + "reopening from the browser's cache. To keep the cache, pass another `Cache-Control`, such as "
+                    + "`max-age=3600`, in `PdfSource.FromUrl`'s headers. The viewer sends yours instead, and Chromium "
+                    + "then fetches the ranges one at a time again. A stream source's URL is new each time it opens, "
+                    + "so it has no cache to keep."),
+                new("A URL on another origin gets no `Cache-Control` from the viewer, since the browser would first "
+                    + "send a preflight `OPTIONS` request that the server must answer by allowing `Cache-Control` in "
+                    + "`Access-Control-Allow-Headers`. Once the server does, pass the header yourself: "
+                    + "`PdfSource.FromUrl(url, new Dictionary<string, string> { [\"Cache-Control\"] = \"no-cache\" "
+                    + "})`. Without it, Chromium fetches the ranges one at a time."),
+                new("A same-origin URL that redirects to another origin, such as a signed link to cloud storage, "
+                    + "still opens. Unless that origin allows `Cache-Control` in `Access-Control-Allow-Headers`, the "
+                    + "first try fails and the viewer tries again without the header, which costs the time of that "
+                    + "failed try."),
+                new("Some exporters write a document's pages as one flat list, with each page's dictionary spread "
+                    + "through the file. pdf.js reads every page's dictionary in turn to find the last page, so such a "
+                    + "document downloads nearly whole as it opens, which is slow on a slow link even when the server "
+                    + "offers ranges. Saving it again with object streams, for example with `qpdf "
+                    + "--object-streams=generate in.pdf out.pdf`, lets it open in about three requests. Linearizing "
+                    + "it alone doesn't help."),
                 new("A strict Content Security Policy needs `worker-src 'self'` and `'wasm-unsafe-eval'` for the "
                     + "viewer's worker and image decoders, and `img-src blob:` for printing and the side panel's "
                     + "thumbnails, which show pages as `blob:` images."),

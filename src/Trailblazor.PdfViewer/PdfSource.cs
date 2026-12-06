@@ -38,7 +38,9 @@ public sealed class PdfSource : IEquatable<PdfSource>
 
     /// <summary>
     /// A URL the browser fetches, with optional request headers and cross-origin credentials. A relative URL resolves
-    /// against the page's base address, as a link's does.
+    /// against the page's base address, as a link's does. For a URL on the page's own origin, the viewer adds
+    /// <c>Cache-Control: no-cache</c> unless <paramref name="headers"/> sets <c>Cache-Control</c>, so Chromium fetches
+    /// its ranges together; set <c>Cache-Control</c> yourself to keep the browser's cache.
     /// </summary>
     public static PdfSource FromUrl(string url, IReadOnlyDictionary<string, string>? headers = null,
         bool withCredentials = false)

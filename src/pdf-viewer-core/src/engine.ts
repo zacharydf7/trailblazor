@@ -204,12 +204,20 @@ export type PasswordProvider = (incorrect: boolean) => Promise<string | null>;
  * document's base, as a link's is. One that needs a password asks `askPassword`, or fails with password-required
  * without it.
  */
-export async function openDocument(source: DocumentSource, ownerDocument: Document, askPassword?: PasswordProvider)
+export function openDocument(source: DocumentSource, ownerDocument: Document, askPassword?: PasswordProvider)
   : Promise<EngineDocument> {
+  return openSource(source, ownerDocument, askPassword, true);
+}
+
+async function openSource(source: DocumentSource, ownerDocument: Document, askPassword: PasswordProvider | undefined,
+  skipCache: boolean): Promise<EngineDocument> {
   const pdfJs = await loadPdfJs();
   const url = source.kind === "url" ? new URL(source.url, ownerDocument.baseURI) : undefined;
+  const headers = source.kind === "url" ? source.headers : undefined;
+  const cacheSkipped = skipCache && url !== undefined && shouldSkipCache(url, headers);
   const location = source.kind === "url"
-    ? { url: url!.href, httpHeaders: source.headers, withCredentials: source.withCredentials }
+    ? { url: url!.href, httpHeaders: cacheSkipped ? { ...headers, "Cache-Control": "no-cache" } : headers,
+      withCredentials: source.withCredentials }
     : { data: source.kind === "file" ? new Uint8Array(await source.file.arrayBuffer()) : source.data };
   const task = pdfJs.getDocument({
     ...location,
@@ -260,6 +268,11 @@ export async function openDocument(source: DocumentSource, ownerDocument: Docume
     pageLabels = Object.freeze(await document.getPageLabels());
   } catch (error) {
     await task.destroy();
+    // A redirect to another origin fails when that origin doesn't allow Cache-Control, so try once without it.
+    if (cacheSkipped && !gaveUp && !(error instanceof pdfJs.ResponseException
+      || error instanceof pdfJs.PasswordException || error instanceof pdfJs.InvalidPDFException)) {
+      return openSource(source, ownerDocument, askPassword, false);
+    }
     throw gaveUp ? new DocumentError("password-required", "No password was given for the document.")
       : toDocumentError(pdfJs, error, source);
   }
@@ -333,6 +346,16 @@ function cachedTextContent(page: PDFPageProxy, cache: Map<number, Promise<TextCo
   return content;
 }
 
+/** Whether a URL source's requests should skip the cache: on this window's origin, unless the app set Cache-Control. */
+function shouldSkipCache(url: URL, headers: Record<string, string> | undefined): boolean {
+  // Chromium's cache lets one request for a URL through at a time, so pdf.js's ranges would go out in a row.
+  // Cross-origin, the header would need the server's CORS approval, so only the app can choose to send it.
+  // pdf.js fetches from this window, which may not be the viewer's own after a pop-out.
+  const sameOrigin = url.origin === globalThis.location.origin;
+  const hasCacheControl = Object.keys(headers ?? {}).some((name) => name.toLowerCase() === "cache-control");
+  return sameOrigin && !hasCacheControl;
+}
+
 /** The page number a link's destination goes to, or null when it names no page the document has. */
 async function pageOf(document: PDFDocumentProxy, destination: unknown): Promise<number | null> {
   try {
@@ -346,6 +369,37 @@ async function pageOf(document: PDFDocumentProxy, destination: unknown): Promise
     // A destination that points at nothing is a broken link, so it isn't shown.
     return null;
   }
+}
+
+/** A link annotation as pdf.js reads it, with its rectangle in PDF units: left, bottom, right, top. */
+export type LinkAnnotation =
+  { subtype: string; rect: [number, number, number, number]; url?: string; dest?: unknown; action?: string };
+
+/** The links among a page's annotations that go somewhere, in their order, placed on a page whose box is `view`. */
+export async function pageLinks(annotations: LinkAnnotation[], view: [number, number, number, number],
+  pageNumber: number, pageCount: number, resolveDestination: (destination: unknown) => Promise<number | null>)
+  : Promise<PageLink[]> {
+  const [x0, , , y1] = view;
+  // The named actions that turn pages, as a link button in a slide deck or form uses them.
+  const named: Record<string, number> = {
+    FirstPage: 1, LastPage: pageCount, NextPage: pageNumber + 1, PrevPage: pageNumber - 1,
+  };
+  // Resolved together, since each destination may wait on a range request.
+  const links = await Promise.all(annotations.map(async ({ subtype, rect: [left, bottom, right, top], url, dest,
+    action }): Promise<PageLink | null> => {
+    if (subtype !== "Link") {
+      return null;
+    }
+    const rect = { x: left - x0, y: y1 - top, width: right - left, height: top - bottom };
+    if (url !== undefined) {
+      return { rect, url };
+    }
+    const target = action !== undefined ? named[action]
+      : dest !== undefined ? await resolveDestination(dest) : null;
+    return target !== undefined && target !== null && target >= 1 && target <= pageCount
+      ? { rect, page: target } : null;
+  }));
+  return links.filter((link) => link !== null);
 }
 
 function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promise<TextContent>>,
@@ -439,31 +493,9 @@ function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promi
       return content.items.flatMap((item) => "str" in item ? [{ text: item.str, endsLine: item.hasEOL }] : []);
     },
     async links() {
-      const [x0, , , y1] = page.view as [number, number, number, number];
-      const annotations = await page.getAnnotations({ intent: "display" }) as {
-        subtype: string; rect: [number, number, number, number]; url?: string; dest?: unknown; action?: string;
-      }[];
-      // The named actions that turn pages, as a link button in a slide deck or form uses them.
-      const named: Record<string, number> = {
-        FirstPage: 1, LastPage: pageCount, NextPage: page.pageNumber + 1, PrevPage: page.pageNumber - 1,
-      };
-      const links: PageLink[] = [];
-      for (const { subtype, rect: [left, bottom, right, top], url, dest, action } of annotations) {
-        if (subtype !== "Link") {
-          continue;
-        }
-        const rect = { x: left - x0, y: y1 - top, width: right - left, height: top - bottom };
-        if (url !== undefined) {
-          links.push({ rect, url });
-          continue;
-        }
-        const target = action !== undefined ? named[action]
-          : dest !== undefined ? await resolveDestination(dest) : null;
-        if (target !== undefined && target !== null && target >= 1 && target <= pageCount) {
-          links.push({ rect, page: target });
-        }
-      }
-      return links;
+      const annotations = await page.getAnnotations({ intent: "display" }) as LinkAnnotation[];
+      return pageLinks(annotations, page.view as [number, number, number, number], page.pageNumber, pageCount,
+        resolveDestination);
     },
     structure: () => page.getStructTree() as Promise<StructureNode | null>,
     async notes() {

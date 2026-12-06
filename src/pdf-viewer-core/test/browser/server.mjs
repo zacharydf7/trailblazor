@@ -10,8 +10,24 @@ const repositoryRoot = join(packageRoot, "..", "..");
 const contentTypes = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
   ".pdf": "application/pdf", ".wasm": "application/wasm", ".json": "application/json" };
 
+const port = Number(process.argv[2]);
+
 createServer(async (request, response) => {
   const { pathname } = new URL(request.url, "http://localhost");
+  // The harness is on 127.0.0.1, so this sends a request to the same file on another origin, localhost.
+  if (pathname.startsWith("/elsewhere/")) {
+    response.writeHead(302, { Location: `http://localhost:${port}${pathname.slice("/elsewhere".length)}` }).end();
+    return;
+  }
+  // Answers another origin as a storage service might: Range is allowed through CORS, and no other header.
+  const origin = request.headers.origin;
+  const cors = origin !== undefined && origin !== `http://${request.headers.host}`
+    ? { "Access-Control-Allow-Origin": origin, "Access-Control-Expose-Headers": "Accept-Ranges" }
+    : {};
+  if (request.method === "OPTIONS") {
+    response.writeHead(204, { ...cors, "Access-Control-Allow-Headers": "Range" }).end();
+    return;
+  }
   let decoded;
   try {
     decoded = normalize(decodeURIComponent(pathname));
@@ -30,7 +46,8 @@ createServer(async (request, response) => {
     response.writeHead(404).end();
     return;
   }
-  const headers = { "Content-Type": contentTypes[extname(path)] ?? "application/octet-stream", "Accept-Ranges": "bytes" };
+  const headers = { ...cors, "Content-Type": contentTypes[extname(path)] ?? "application/octet-stream",
+    "Accept-Ranges": "bytes" };
   const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range ?? "");
   if (range === null) {
     response.writeHead(200, { ...headers, "Content-Length": info.size });
@@ -41,4 +58,4 @@ createServer(async (request, response) => {
   const end = range[2] === "" ? info.size - 1 : Math.min(Number(range[2]), info.size - 1);
   response.writeHead(206, { ...headers, "Content-Length": end - start + 1, "Content-Range": `bytes ${start}-${end}/${info.size}` });
   createReadStream(path, { start, end }).pipe(response);
-}).listen(Number(process.argv[2]), "127.0.0.1");
+}).listen(port, "127.0.0.1");
