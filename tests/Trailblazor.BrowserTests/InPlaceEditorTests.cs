@@ -118,6 +118,24 @@ public class InPlaceEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task InPlaceEditor_ShouldStayNamedAndFoundByItsLabel_WhenTheLabelIsHiddenFromSight(string browser)
+    {
+        var page = await OpenAsync(browser, "/in-place-editor-hidden-label");
+        var name = page.Tb().InPlaceEditor("Trail name");
+
+        var label = await page.Locator("[data-part=label]").BoundingBoxAsync();
+        Assert.True(label!.Width <= 1, $"The label is {label.Width} px wide.");
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Edit Trail name Pine Hollow loop" }))
+            .ToHaveCountAsync(1);
+        await name.EditAsync();
+        await Expect(page.GetByRole(AriaRole.Group, new() { Name = "Trail name", Exact = true })).ToHaveCountAsync(1);
+        await page.Keyboard.TypeAsync("Ridge loop");
+        await name.SaveAsync();
+
+        Assert.Equal("Ridge loop", await name.TextAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task InPlaceEditor_ShouldShowTheErrorAndKeepTheDraft_WhenOnSaveFails(string browser)
     {
         var page = await OpenAsync(browser, "/examples/in-place-editor/save");

@@ -12,7 +12,8 @@
 <div @ref="_root" @attributes="AdditionalAttributes" style="@Style" data-editing="@(_draft is null ? null : "")"
      data-commits="@(RendererInfo.IsInteractive ? _commits : null)"
      class="@ClassNames.Join("tb-in-place-editor", Class)">
-    <span id="@LabelId" data-part="label" class="tb-in-place-editor__label">@Label</span>
+    <span id="@LabelId" data-part="label"
+          class="@ClassNames.Join("tb-in-place-editor__label", Classes?.Label)">@Label</span>
     @if (_draft is not null)
     {
         @* Enter saves and Escape cancels, which the script hears, so a form around it doesn't submit. *@
@@ -33,7 +34,8 @@
         </div>
         @if (_failed)
         {
-            <div id="@ErrorId" data-part="error" class="tb-in-place-editor__error">@SaveFailedText</div>
+            <div id="@ErrorId" data-part="error"
+                 class="@ClassNames.Join("tb-in-place-editor__error", Classes?.Error)">@SaveFailedText</div>
         }
     }
     else
@@ -129,6 +131,12 @@
     /// <summary>The words its buttons say to screen readers.</summary>
     [Parameter]
     public InPlaceEditorLabels Labels { get; set; } = new();
+
+    /// <summary>Extra CSS classes for the label and the error; the other parts of <see cref="FieldClasses"/> don't
+    /// apply. <c>tb-visually-hidden</c> on <c>Label</c> hides the label from sight where the page already shows what
+    /// the value is; the label still names the value's button and the editor.</summary>
+    [Parameter]
+    public FieldClasses? Classes { get; set; }
 
     /// <summary>A label this editor's use is counted under, such as <c>"trail-name"</c>, so the app can count how
     /// often people see it and edit it through the <c>Trailblazor</c> meter. Controls that share a label count

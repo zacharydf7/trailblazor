@@ -82,6 +82,33 @@ public class TbInPlaceEditorTests : BunitContext
     }
 
     [Fact]
+    public async Task Classes_ShouldHideTheLabelFromSightAndKeepItAsTheName_WhenTheLabelIsVisuallyHidden()
+    {
+        var cut = RenderEditor(configure: parameters => parameters.Add(editor => editor.Classes,
+            new FieldClasses { Label = "tb-visually-hidden" }));
+        var editor = cut.Tb().InPlaceEditor("Trail name");
+
+        Assert.Contains("tb-visually-hidden", cut.Find("[data-part=label]").ClassList);
+        Assert.Equal("Edit Trail name Pine Hollow", Name(cut, cut.Find("[data-part=display]")));
+        Assert.Equal("Pine Hollow", editor.Text);
+        await editor.EditAsync();
+        Assert.Equal("Trail name", Name(cut, cut.Find("[data-part=editor]")));
+    }
+
+    [Fact]
+    public async Task Classes_ShouldAddTheErrorClass_WhenOnSaveFails()
+    {
+        var cut = RenderEditor(configure: parameters => parameters.Add(editor => editor.OnSave,
+            _ => Task.FromResult(false)).Add(editor => editor.Classes, new FieldClasses { Error = "my-error" }));
+        var editor = cut.Tb().InPlaceEditor("Trail name");
+        await editor.EditAsync();
+
+        await editor.SaveAsync();
+
+        Assert.Contains("my-error", cut.Find("[data-part=error]").ClassList);
+    }
+
+    [Fact]
     public void InPlaceEditor_ShouldBeFoundByItsLabelAsOneLine_WhenTheLabelHoldsLineBreaks()
     {
         var cut = Render<TbInPlaceEditor<string>>(parameters => parameters.Add(editor => editor.Value, "Pine Hollow")

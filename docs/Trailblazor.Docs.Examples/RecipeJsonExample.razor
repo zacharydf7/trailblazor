@@ -3,17 +3,7 @@
 @using System.Text.Json
 @using System.Text.Json.Nodes
 
-@* Each row shows its key, so a value's in-place editor keeps its label for screen readers alone. *@
 <style>
-    .json-tree .tb-in-place-editor > [data-part=label] {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-    }
-
     .json-text textarea {
         font-family: var(--tb-font-family-mono);
     }
@@ -72,8 +62,9 @@
         <ItemEndTemplate Context="row">
             @if (row.Item.Items is null)
             {
+                @* Each row shows its key, so a value's in-place editor keeps its label for screen readers alone. *@
                 <TbInPlaceEditor TValue="string" Label="@Name(row.Item)" Value="@row.Item.Json"
-                                 ValueChanged="json => SetValueAsync(row.Item, json!)">
+                                 ValueChanged="json => SetValueAsync(row.Item, json!)" Classes="HiddenLabel">
                     <Editor>
                         <TbTextField TValue="string" @bind-Value="context.Draft" AriaLabel="@Name(row.Item)" Required
                                      RequiredMessage="Enter a value." Validation="CheckValue" />
@@ -110,6 +101,7 @@
         new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
     private static readonly JsonSerializerOptions Indented = new(Writing) { WriteIndented = true };
     private static readonly TreeViewClasses RowClasses = new() { End = "json-tree__end" };
+    private static readonly FieldClasses HiddenLabel = new() { Label = "tb-visually-hidden" };
 
     private string? _text = """
         {

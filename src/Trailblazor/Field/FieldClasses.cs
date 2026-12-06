@@ -1,6 +1,7 @@
 namespace Trailblazor;
 
-/// <summary>Extra CSS classes for the parts inside a text field, number field or select.</summary>
+/// <summary>Extra CSS classes for the parts of a field-like component; each component's <c>Classes</c> says which
+/// parts it has.</summary>
 public sealed record FieldClasses
 {
     /// <summary>Added to the label (<c>data-part="label"</c>).</summary>
@@ -24,6 +25,6 @@ public sealed record FieldClasses
     /// <summary>Added to the validation status (<c>data-part="validation-status"</c>).</summary>
     public string? Status { get; init; }
 
-    /// <summary>Added to the validation messages (<c>data-part="error"</c>).</summary>
+    /// <summary>Added to the validation messages or error (<c>data-part="error"</c>).</summary>
     public string? Error { get; init; }
 }

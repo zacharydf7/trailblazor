@@ -17018,7 +17018,8 @@ public static class ExampleCatalog
                     + "the user moved it. Moving between the field and the editor's own buttons doesn't save.",
                     typeof(InPlaceEditorBlurExample)),
             ],
-            Api = [typeof(TbInPlaceEditor<>), typeof(InPlaceEditorContext<>), typeof(InPlaceEditorLabels)],
+            Api = [typeof(TbInPlaceEditor<>), typeof(InPlaceEditorContext<>), typeof(InPlaceEditorLabels),
+                typeof(FieldClasses)],
             Keyboard =
             [
                 new(["Enter", "Space"], "On the value: shows the editor and moves focus into it."),
@@ -17034,6 +17035,9 @@ public static class ExampleCatalog
                 "The value is a button named \"Edit\", the `Label` and the value it shows, such as \"Edit Trail name "
                     + "Pine Hollow loop\", so speech control can say what is on screen. The editor is a group named by "
                     + "the `Label`, and its buttons are named \"Save\" and \"Cancel\", unless `Labels` names them.",
+                "Where the page already shows what the value is, such as a tree row's key, a `Classes` of "
+                    + "`new FieldClasses { Label = \"tb-visually-hidden\" }` hides the label from sight. It still "
+                    + "names the value's button and the editor, as in the [JSON editing recipe](recipes/edit-json).",
             ],
             Announcements =
             [
@@ -17083,9 +17087,9 @@ public static class ExampleCatalog
                 + "and checks the value the app has after each."),
             TestingTips =
             [
-                "`InPlaceEditor(label)` finds the editor in both packages, and the draft changes through the "
-                    + "helper of the field the editor holds. `IsEditing` (`IsEditingAsync()` in Playwright) reads "
-                    + "whether the editor is open.",
+                "`InPlaceEditor(label)` finds the editor in both packages, even when its label is hidden from sight, "
+                    + "and the draft changes through the helper of the field the editor holds. `IsEditing` "
+                    + "(`IsEditingAsync()` in Playwright) reads whether the editor is open.",
                 "In Playwright, `EditAsync()` waits until the editor has focus. `SaveAsync()` and `CancelAsync()` "
                     + "wait until the save or cancel has finished, the app's `OnSave` and `ValueChanged` included, "
                     + "whether the editor closed or stayed open, which the editor counts in `data-commits` on its "

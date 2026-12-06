@@ -1,0 +1,16 @@
+@page "/in-place-editor-hidden-label"
+
+@* A row that shows its key, so the editor's label is hidden from sight but still names it. *@
+<TbStack Row Gap="2">
+    <span>Trail name</span>
+    <TbInPlaceEditor Label="Trail name" @bind-Value="_name" Classes="HiddenLabel">
+        <Editor>
+            <TbTextField TValue="string" @bind-Value="context.Draft" AriaLabel="Trail name" />
+        </Editor>
+    </TbInPlaceEditor>
+</TbStack>
+
+@code {
+    private static readonly FieldClasses HiddenLabel = new() { Label = "tb-visually-hidden" };
+    private string? _name = "Pine Hollow loop";
+}

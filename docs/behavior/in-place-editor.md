@@ -31,6 +31,7 @@ Familiar apps: the editable titles and fields in Jira, Trello and Notion
 
 - [x] The value is a button named "Edit", the label and the value or placeholder it shows. `TbInPlaceEditorTests.Render_ShouldShowTheValueInAButtonNamedForEditingIt_WhenCalled`
 - [x] The editor is a group named by the label, with buttons named Save and Cancel. `TbInPlaceEditorTests.EditAsync_ShouldShowTheEditorWithTheDraft_WhenPressed`
+- [x] `tb-visually-hidden` in `Classes.Label` hides the label from sight; it still names the value's button and the editor, and the helpers in both packages find the editor by it. `TbInPlaceEditorTests.Classes_ShouldHideTheLabelFromSightAndKeepItAsTheName_WhenTheLabelIsVisuallyHidden`, `InPlaceEditorTests.InPlaceEditor_ShouldStayNamedAndFoundByItsLabel_WhenTheLabelIsHiddenFromSight`
 - [x] In forced colors, the value keeps a border, so it reads as editable. `ForcedColorsTests.Example_ShouldBoxEachField_WhenColorsAreForced`
 - [x] A refused save moves focus to the first field with an error, whose message the screen reader reads with it, as a form's submit does. `TbInPlaceEditorTests.SaveAsync_ShouldKeepTheEditorOpen_WhenARequiredFieldIsEmpty`
 - [x] A failed save's error is announced, and describes the editor's group. `TbInPlaceEditorTests.OnSave_ShouldKeepTheDraftAndShowTheError_WhenItReturnsFalse`
