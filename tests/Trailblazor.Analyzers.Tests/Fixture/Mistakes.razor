@@ -1,7 +1,7 @@
 @using Trailblazor
 @page "/mistakes"
 <TbIconButton Icon="default" AriaLabel=" " />
-<TbTextField @bind-Value="_trail" />
+<TbTextField @bind-Value="_trail" @bind-Value:after="Save" />
 <TbCheckbox Label="Share" Value="true" />
 <TbDialog Title="" />
 <TbCheckbox T="bool" Label="Agree" @bind-Value="_agree" />
@@ -20,6 +20,7 @@
 <TbOverlay Visible="true" />
 <TbButton Lable="Go">Go</TbButton>
 <TbButton hx-get="/trails">Go</TbButton>
+<TbButton OnClick="() => Pick("files")">Files</TbButton>
 
 @code {
     private string? _trail;
@@ -29,4 +30,6 @@
     private string GetLabel() => "Trail";
 
     private void Save() { }
+
+    private void Pick(string what) { }
 }

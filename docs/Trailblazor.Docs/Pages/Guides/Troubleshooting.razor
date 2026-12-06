@@ -162,6 +162,16 @@
             fits the parent.
         </TbText>
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
+            Errors such as CS1026 or CS7036 in an attribute whose C# holds a string, with warning TB020
+        </TbText>
+        <TbText>
+            An attribute ends at the next quote of the kind it starts with, even one inside a C# string, so
+            <code>OnClick="() =&gt; Pick("files")"</code> passes only <code>() =&gt; Pick(</code>, and Razor reads the
+            rest as more attributes. Write the C# as <code>OnClick="@@(() =&gt; Pick("files"))"</code>, or put single
+            quotes around the attribute, as in <code>OnClick='() =&gt; Pick("files")'</code>. The
+            <a href="guides/analyzers#tb020">Analyzers</a> guide has the rule.
+        </TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
             A component throws as it renders, with warning TB006, TB007 or TB009
         </TbText>
         <TbText>

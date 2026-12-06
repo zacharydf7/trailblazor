@@ -21,10 +21,10 @@
             as plain text without its <code>@@</code>, hotkey keys that can't be used as written, a form with
             <code>OnSubmit</code> beside <code>OnValidSubmit</code> or <code>OnInvalidSubmit</code>, a
             <code>TelemetryName</code> built from data, a parameter set under the name it had before a rename, an
-            attribute that is neither a parameter nor HTML, and, in a trimmed app, a <code>PrerenderKey</code> without
-            <code>PrerenderJson</code>. It also suggests a filterable select where an autocomplete
-            opens a known list, and a <code>KeySelector</code> for a tree whose items are their own keys and compare by
-            reference.
+            attribute that is neither a parameter nor HTML, an attribute cut short by a quote in its C#, and, in a
+            trimmed app, a <code>PrerenderKey</code> without <code>PrerenderJson</code>. It also suggests a filterable
+            select where an autocomplete opens a known list, and a <code>KeySelector</code> for a tree whose items are
+            their own keys and compare by reference.
         </TbText>
     </Header>
     <ChildContent>
@@ -277,6 +277,22 @@
                             <a href="guides/getting-started#trimming">Trimming and AOT</a> shows.
                         </td>
                     </tr>
+                    <tr id="tb020">
+                        <th scope="row">TB020</th>
+                        <td>
+                            A component is given an attribute whose name holds a quote, parenthesis, bracket, brace or
+                            semicolon, such as <code>files")"</code>. An attribute ends at the next quote of the kind
+                            it starts with, even one in a C# string, so <code>OnClick="() =&gt; Pick("files")"</code>
+                            stops after <code>Pick(</code>, and Razor reads the rest as more names and reports errors
+                            in the C#. It's reported on any component, not only a Trailblazor one, once per component
+                            and in place of TB018. <code>trailblazor_known_attributes</code> doesn't pass such a name.
+                        </td>
+                        <td>
+                            Write the C# as an explicit expression, as in
+                            <code>OnClick="@@(() =&gt; Pick("files"))"</code>, or put the other kind of quotes around
+                            the attribute, as in <code>OnClick='() =&gt; Pick("files")'</code>.
+                        </td>
+                    </tr>
                 </tbody>
             </table>
         </div>
@@ -418,8 +434,9 @@
             <li>
                 TB018 checks only Trailblazor's own components, since one of yours may read attributes of its own. An
                 event attribute passes only in lowercase, as <code>@@onclick</code> writes it, so a misspelled
-                parameter such as <code>OnClik</code> is still reported. A renamed parameter gets TB017 instead, and a
-                name shaped like a type parameter on a generic component gets TB005.
+                parameter such as <code>OnClik</code> is still reported. A renamed parameter gets TB017 instead, a
+                name shaped like a type parameter on a generic component gets TB005, and the rest of an attribute cut
+                short by a quote gets TB020, on any component, with no TB018 for that component's other names.
             </li>
         </ul>
 

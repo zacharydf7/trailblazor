@@ -57,9 +57,9 @@ public class GuideTests : DocsTest
         Assert.Equal(shown.Select(heading => (heading.Id!, heading.TextContent.Trim())),
             text.Sections.Select(section => (section.Id, section.Title)));
         // Code the guide shows, such as <TbStack Gap="4">, @bind-Value or Value="@("week")", is text; Razor it runs
-        // is not.
+        // is not, unless it's an attribute's value.
         Assert.All(text.Sections.Select(section => section.Text).Prepend(text.Intro),
-            words => Assert.DoesNotMatch(@"@(?:(?<!Value=""@)\(|if\b|foreach\b|for\b)|PageTitle|· Trailblazor", words));
+            words => Assert.DoesNotMatch(@"@(?:(?<!=""@)\(|if\b|foreach\b|for\b)|PageTitle|· Trailblazor", words));
     }
 
     [Fact]

@@ -134,6 +134,15 @@ internal static class Rules
         "trailblazor_known_attributes setting of .editorconfig is passed on without a warning. A component that " +
         "takes no attributes beyond its parameters throws as it renders for any other name.", Guide + "tb018");
 
+    public static readonly DiagnosticDescriptor QuotesEndEarly = new("TB020", "An attribute's quotes end early",
+        "{1} on {0} looks like the rest of an attribute cut short by a quote in its C#. Write its C# as @(...), or " +
+        "put the other kind of quotes around the attribute.", Usage, DiagnosticSeverity.Warning,
+        isEnabledByDefault: true, "An attribute ends at the next quote of the kind it starts with, even one inside " +
+        "a C# string or character, as in OnClick=\"() => Pick(\"files\")\". Razor reads what's left as more " +
+        "attribute names and reports errors in the C#. Write the C# as @(...), as in " +
+        "OnClick=\"@(() => Pick(\"files\"))\", or put the other kind of quotes around the attribute, as in " +
+        "OnClick='() => Pick(\"files\")'. It's reported once for the component, in place of TB018.", Guide + "tb020");
+
     public static readonly DiagnosticDescriptor PrerenderByReflection = new("TB019",
         "A PrerenderKey has no PrerenderJson in a trimmed app", "{0} keeps its prerendered items by " +
         "reflection, which trimming can break. Set PrerenderJson to the metadata a JsonSerializerContext generates " +

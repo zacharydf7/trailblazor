@@ -2000,6 +2000,74 @@ public class ComponentAnalyzerTests
         Assert.Empty(ids);
     }
 
+    [Theory]
+    [InlineData("files\")\"")]
+    [InlineData("Tools\"]\"")]
+    [InlineData("{_trail}')'")]
+    [InlineData("trail;")]
+    public async Task ComponentAnalyzer_ShouldReportQuotesEndEarly_WhenANameHoldsWhatNoAttributeNameCan(
+        string attribute)
+    {
+        var diagnostics = await RunAsync($$"""
+            __builder.OpenComponent<TbButton>(0);
+            __builder.AddAttribute(1, "{{attribute.Replace("\"", "\\\"")}}", true);
+            __builder.CloseComponent();
+            """);
+
+        var diagnostic = Assert.Single(diagnostics);
+        Assert.Equal("TB020", diagnostic.Id);
+        Assert.Equal($"{attribute} on TbButton looks like the rest of an attribute cut short by a quote in its C#. "
+            + "Write its C# as @(...), or put the other kind of quotes around the attribute.", diagnostic.GetMessage());
+    }
+
+    [Fact]
+    public async Task ComponentAnalyzer_ShouldReportOnlyQuotesEndEarly_WhenAPlainLeftoverSitsBesideACutShortOne()
+    {
+        // What OnClick="() => Go("trail one")" leaves: trail and one")".
+        var ids = await IdsAsync("""
+            __builder.OpenComponent<TbButton>(0);
+            __builder.AddAttribute(1, "trail", true);
+            __builder.AddAttribute(2, "one\")\"", true);
+            __builder.CloseComponent();
+            """);
+
+        Assert.Equal(["TB020"], ids);
+    }
+
+    [Fact]
+    public async Task ComponentAnalyzer_ShouldReportQuotesEndEarly_WhenTheComponentIsntTrailblazors()
+    {
+        var ids = await IdsAsync("""
+            __builder.OpenComponent<Heading>(0);
+            __builder.AddAttribute(1, "files\")\"", true);
+            __builder.CloseComponent();
+            """, """
+            public class Heading : ComponentBase
+            {
+                [Parameter(CaptureUnmatchedValues = true)]
+                public Dictionary<string, object>? Attributes { get; set; }
+            }
+            """);
+
+        Assert.Equal(["TB020"], ids);
+    }
+
+    [Theory]
+    [InlineData("data-trail-id", null)]
+    [InlineData("aria-describedby", null)]
+    [InlineData("x-on:click.prevent", "x-on:*")]
+    public async Task ComponentAnalyzer_ShouldNotReportQuotesEndEarly_WhenANameIsAnAttributesOwn(string attribute,
+        string? known)
+    {
+        var diagnostics = await RunAsync($$"""
+            __builder.OpenComponent<TbButton>(0);
+            __builder.AddAttribute(1, "{{attribute}}", "trail");
+            __builder.CloseComponent();
+            """, knownAttributes: known);
+
+        Assert.Empty(diagnostics);
+    }
+
     [Fact]
     public void Renames_ShouldNameOnlyRemovedParametersAndTheirReplacements_WhenTheMapIsRead()
     {

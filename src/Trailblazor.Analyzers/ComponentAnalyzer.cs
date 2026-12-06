@@ -120,7 +120,7 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         Rules.TypeParameterAsAttribute, Rules.OutsideItsParent, Rules.ItemTypeMismatch, Rules.SliderNotANumber,
         Rules.TreeSetup, Rules.CodeAsText, Rules.KnownListAutocomplete, Rules.ReferenceKeys, Rules.GridSetup,
         Rules.HotkeyKeys, Rules.SubmitHandlers, Rules.TelemetryNameFromData,
-        Rules.RenamedParameter, Rules.UnknownAttribute, Rules.PrerenderByReflection);
+        Rules.RenamedParameter, Rules.UnknownAttribute, Rules.PrerenderByReflection, Rules.QuotesEndEarly);
 
     /// <inheritdoc />
     public override void Initialize(AnalysisContext context)
@@ -587,11 +587,20 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
             && string.Equals(entry.Old, name, StringComparison.OrdinalIgnoreCase)).New;
 
     // An attribute on a Trailblazor component that names none of its parameters. A renamed parameter, and a name
-    // shaped like a type parameter on a generic component, have rules of their own.
+    // shaped like a type parameter on a generic component, have rules of their own. On any component, a name with a
+    // quote, bracket or semicolon is the rest of an attribute cut short by a quote; the other names may be leftovers
+    // too, so none gets TB018.
     private static void CheckUnknownAttributes(OperationAnalysisContext context, ComponentUsage usage,
         (INamedTypeSymbol Type, string Old, string New)[] renamed, ImmutableDictionary<string, AdditionalText> razorFiles)
     {
         var component = usage.Component;
+        if (usage.Parameters.Keys.FirstOrDefault(name => name.IndexOfAny(NotInAttributeNames) >= 0) is { } leftover)
+        {
+            context.ReportDiagnostic(Diagnostic.Create(Rules.QuotesEndEarly, usage.Location, component.Name,
+                leftover));
+            return;
+        }
+
         if (component.ContainingNamespace.ToDisplayString() != "Trailblazor")
         {
             return;
@@ -614,6 +623,8 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
                 problem));
         }
     }
+
+    private static readonly char[] NotInAttributeNames = ['"', '\'', '(', ')', '{', '}', '[', ']', ';'];
 
     // A component with a parameter that captures unmatched values passes other attributes on to its element.
     private static bool TakesOtherAttributes(INamedTypeSymbol type)
