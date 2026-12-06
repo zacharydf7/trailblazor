@@ -9,6 +9,10 @@ site's Upgrading page is built from both.
 
 ### Renamed and removed
 
+#### 2026-12-06
+
+- TbPdfViewer's trailblazor.action side-panel, for opening its side panel → side_panel, snake_case like every other action; update dashboards and alerts that filter on the old value
+
 #### 2026-12-05
 
 - TbColumn\<TItem> with a Field → TbColumn\<TItem, TValue>, which takes TValue from its Field, such as string for trail => trail.Name. C# that names the type, such as OpenComponent\<TbColumn\<Trail>>, writes both type arguments, and markup that writes TItem="Trail" on the column writes TValue too

@@ -718,7 +718,7 @@ public partial class TbPdfViewer
         SidePanelOpen = !SidePanelOpen;
         if (SidePanelOpen)
         {
-            Telemetry.Used(TelemetryName, "side-panel");
+            Telemetry.Used(TelemetryName, "side_panel");
         }
         await SidePanelOpenChanged.InvokeAsync(SidePanelOpen);
     }

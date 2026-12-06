@@ -25,7 +25,12 @@ public partial class TelemetryVocabularyTests
         ["invalid"] = "a form submit's outcome is named as OnInvalidSubmit is",
     };
 
-    private static readonly string Source = Path.Combine(Repository.Root, "src", "Trailblazor");
+    private static readonly string Source = Path.Combine(Repository.Root, "src");
+
+    // The core and side packages; the testing packages read the values rather than report them.
+    private static readonly IEnumerable<string> Packages = Directory.EnumerateDirectories(Source)
+        .Where(folder => Directory.EnumerateFiles(folder, "*.csproj").Any()
+            && !Path.GetFileName(folder).Contains(".Testing", StringComparison.Ordinal));
 
     [Fact]
     public void Sources_ShouldReportOnlyTheDocumentedValues_WhenScanned()
@@ -80,7 +85,8 @@ public partial class TelemetryVocabularyTests
     {
         var found = new Dictionary<string, SortedSet<string>>();
         var separator = Path.DirectorySeparatorChar;
-        foreach (var folder in Directory.EnumerateDirectories(Source, "*", SearchOption.AllDirectories).Prepend(Source)
+        foreach (var folder in Packages.SelectMany(package =>
+                Directory.EnumerateDirectories(package, "*", SearchOption.AllDirectories).Prepend(package))
             .Where(folder => !folder.Contains($"{separator}obj", StringComparison.Ordinal)
                 && !folder.Contains($"{separator}bin", StringComparison.Ordinal)))
         {

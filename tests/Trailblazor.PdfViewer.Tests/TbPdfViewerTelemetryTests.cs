@@ -113,7 +113,7 @@ public sealed class TbPdfViewerTelemetryTests : BunitContext
         await ClickAsync(viewer, "Pages and outline");
         await ClickAsync(viewer, "Pages and outline");
 
-        Assert.Equal(["open", "side-panel"], Actions(used));
+        Assert.Equal(["open", "side_panel"], Actions(used));
     }
 
     [Fact]

@@ -546,8 +546,9 @@ stylesheet and source map, and the pdf.js files the package ships, with `THIRD-P
 - `TRAILBLAZOR_CSP=strict` sends the library's strict policy plus `worker-src 'self'`. CI's weekly run uses it in
   Chromium, where `PolicyWatch` fails a test on any violation.
 - The viewer counts itself with a `TelemetryName`, and `BehaviorChecklistTests` checks its checklist,
-  `docs/behavior/pdf-viewer.md`. The telemetry contract tests don't scan the viewer, so its actions and log events go
-  into `TelemetryCatalog` by hand.
+  `docs/behavior/pdf-viewer.md`. `TelemetryVocabularyTests` scans the viewer's actions with the core's against
+  `TelemetryCatalog`, and `PdfViewerLogTests` checks its log events there. `TelemetryContractTests` and
+  `TelemetryUseContractTests` look only at the core's components, so they don't check the viewer.
 - The Definition of done's script rules hold for the viewer through its own tests, since it can't use the core's
   internals. `TbPdfViewerFailureTests` checks that each notification from the script hands the app's failure to the
   renderer. `ScriptWindowsTests` checks that the script asks its element for its window, through `windowOf` in

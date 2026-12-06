@@ -4164,7 +4164,7 @@ public static class ExampleCatalog
                     + "zoom from the toolbar, a shortcut, Ctrl+wheel or a pinch (`zoom`, once a wheel gesture rests, "
                     + "trackpad pinches included, or once one of a touch pinch's fingers lifts), download or print "
                     + "from the toolbar or a shortcut (`download`, `print`), "
-                    + "time the side panel opens from the toolbar (`side-panel`) and region the user draws (`draw`), "
+                    + "time the side panel opens from the toolbar (`side_panel`) and region the user draws (`draw`), "
                     + "moves (`move`), resizes (`resize`) or deletes (`delete`).",
                 "Each document's load is timed in `trailblazor.load.duration`, in a span, and a document that can't "
                     + "open counts in `trailblazor.control.failed`, with the action `load` and its error code. "
