@@ -1,6 +1,8 @@
 @implements IAsyncDisposable
 
 <div class="tb-pdf-root" @attributes="AdditionalAttributes">
+    @* Here so the toolbar wraps before the viewer's script loads; the script links the file only once a document opens. *@
+    <link rel="stylesheet" href="_content/Trailblazor.PdfViewer/tb-pdf-viewer.css" data-tb-stylesheet />
     @if (!RendererInfo.IsInteractive && Source?.LinkUrl is { } link)
     {
         @* A static or prerendering page runs none of the viewer's script, so it links to the document instead. *@

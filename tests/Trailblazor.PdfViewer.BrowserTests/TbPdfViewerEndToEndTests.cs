@@ -166,6 +166,29 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Toolbar_ShouldWrap_WhenTheViewersScriptHasNotLoaded(string browser)
+    {
+        await StartAsync(browser);
+        var script = new TaskCompletionSource();
+        await _page.RouteAsync("**/tb-pdf-viewer*.js", async route =>
+        {
+            await script.Task;
+            await route.ContinueAsync();
+        });
+
+        try
+        {
+            await _page.GotoAsync("/?doc=documents/letter.pdf");
+
+            await Expect(_page.GetByRole(AriaRole.Toolbar)).ToHaveCSSAsync("flex-wrap", "wrap");
+        }
+        finally
+        {
+            script.SetResult();
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ToolbarDownload_ShouldSaveTheDocument_WhenClicked(string browser)
     {
         await StartAsync(browser);

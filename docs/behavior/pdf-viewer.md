@@ -111,7 +111,7 @@ A test named after a `*.spec.ts` or `*.test.ts` file comes from the script's own
 
 ## Styles
 
-- [x] The viewer links its own stylesheet when its first document opens; until then its element is empty. `viewer-element.ts`
+- [x] `TbPdfViewer` links its stylesheet ahead of its toolbar, so the toolbar wraps to fit before the viewer's script loads, even with no document. The script links it again in the page's head when its first document opens; until then the viewer's element is empty. `TbPdfViewerEndToEndTests.Toolbar_ShouldWrap_WhenTheViewersScriptHasNotLoaded`, `viewer-element.ts`
 - [x] In forced colors, regions stay distinguishable. `forced-colors.spec.ts regions_ShouldStayDistinguishable_WhenHighContrastModeIsOn`
 - [x] Theme tokens, a dark theme in which the page stays paper while the viewer's own parts follow, and right-to-left layouts, where the document area stays left to right and the toolbar's page arrows turn around. `theme.spec.ts background_ShouldFollowTheThemesSunkenSurface_WhenTrailblazorsTokensAreLoaded`, `theme.spec.ts page_ShouldStayWhitePaper_WhenThePageIsDark`, `theme.spec.ts drawRect_ShouldCreateRegionWhereDragged_WhenThePageIsRightToLeft`, `TbPdfViewerEndToEndTests.ToolbarArrows_ShouldTurnAround_WhenThePageIsRightToLeft`
 
