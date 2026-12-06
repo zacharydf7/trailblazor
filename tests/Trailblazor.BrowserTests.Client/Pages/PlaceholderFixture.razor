@@ -1,0 +1,12 @@
+@page "/placeholders"
+
+<TbTextField Label="Trail" @bind-Value="_trail" Placeholder="Any trail" />
+<TbSelect Label="Region" @bind-Value="_region" Placeholder="Any region">
+    <TbOption Value="@("North")">North</TbOption>
+    <TbOption Value="@("South")">South</TbOption>
+</TbSelect>
+
+@code {
+    private string? _trail;
+    private string? _region;
+}

@@ -80,6 +80,11 @@
         font-size: var(--tb-font-size-sm);
     }
 
+    .tb-rich-text-editor__find-input::placeholder {
+        color: var(--tb-color-text-muted);
+        opacity: 1;
+    }
+
     .tb-rich-text-editor__find-input:focus-visible {
         outline: var(--tb-focus-ring-width) solid var(--tb-focus-ring-color);
         outline-offset: var(--tb-focus-ring-offset);

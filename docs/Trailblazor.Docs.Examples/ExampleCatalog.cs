@@ -10812,7 +10812,8 @@ public static class ExampleCatalog
             ],
             Labeling =
             [
-                "The `Label` is a real `<label>` and names the field; give every field one. A placeholder is not a label.",
+                "The `Label` is a real `<label>` and names the field; give every field one. A placeholder is not a "
+                    + "label. It shows in the theme's muted text color, as a select's placeholder does.",
                 "A masked field's description says its format, such as \"Enter it as (123) 456-7890.\", while no "
                     + "error message shows, since the placeholder of underscores goes once typing starts. The "
                     + "incomplete message says the format instead.",
@@ -11832,7 +11833,8 @@ public static class ExampleCatalog
             ],
             Labeling =
             [
-                "The `Label` names the field. A `Placeholder` isn't a label: it shows only while the field is empty.",
+                "The `Label` names the field. A `Placeholder` isn't a label: it shows only while the field is empty, "
+                    + "in the theme's muted text color, as a select's placeholder does.",
                 "The step buttons are named \"Decrease\" and \"Increase\", or `Labels.Decrease` and "
                     + "`Labels.Increase`.",
             ],
@@ -12819,8 +12821,9 @@ public static class ExampleCatalog
                         ExampleControl.Switch(nameof(TbSelect<string>.Clearable))),
                 },
                 new("options-and-value", "Options and value", "Each `TbOption` is an option, `Placeholder` shows while "
-                    + "nothing is chosen, and `Disabled` on an option turns off that option alone. A value can be any "
-                    + "type, such as an enum.", typeof(SelectExample)),
+                    + "nothing is chosen, in the theme's muted text color as a text field's placeholder does, and "
+                    + "`Disabled` on an option turns off that option alone. A value can be any type, such as an enum.",
+                    typeof(SelectExample)),
                 new("clearing", "Clearing", "`Clearable` adds a button that clears the choice. A nullable value clears "
                     + "to `null`. In a string select, an empty string counts as a choice, so binding `\"\"` shows "
                     + "the clear button beside the placeholder. Bind `null` for nothing chosen.",
@@ -14735,7 +14738,7 @@ public static class ExampleCatalog
             Labeling =
             [
                 "The box is named by the `Label`, and shows the format as its placeholder unless `Placeholder` sets "
-                    + "another.",
+                    + "another. It shows in the theme's muted text color, as a select's placeholder does.",
                 "The calendar button and the calendar are named \"Choose a date\", or by `Labels.Open`, which can "
                     + "say \"Choose a month\" for a field with `Pick`. The button is described by the field's label, "
                     + "so a form with several pickers has buttons a screen reader can tell apart.",
@@ -15181,7 +15184,8 @@ public static class ExampleCatalog
             [
                 "The `Label` names the group of boxes, and each box adds its own name: \"Date\" and \"Time\", or "
                     + "`Labels.Date` and `Labels.Time`.",
-                "The date box shows the format as its placeholder unless `Placeholder` sets another.",
+                "The date box shows the format as its placeholder unless `Placeholder` sets another. It shows "
+                    + "in the theme's muted text color, as a select's placeholder does.",
                 "The calendar button and the calendar are named \"Choose a date\", or by `Labels.Open`, and the "
                     + "button is described by the field's label.",
                 "The clear button is named \"Clear\", or `Labels.Clear`, and is also described by the field's label.",
@@ -15376,7 +15380,8 @@ public static class ExampleCatalog
             [
                 "The two date boxes and the calendar button sit in a `group` named by the `Label`. Each box is named by "
                     + "the label and \"Start date\" or \"End date\", and shows the format as its placeholder unless "
-                    + "`StartPlaceholder` or `EndPlaceholder` sets another.",
+                    + "`StartPlaceholder` or `EndPlaceholder` sets another. It shows in the theme's muted text color, "
+                    + "as a select's placeholder does.",
                 "The calendar is a `dialog` with a `grid` for each month. Each day is named by its full date and "
                     + "described by what `DayTemplate` adds to it, which screen readers hear after the date.",
                 "The clear button is named \"Clear\" and the calendar button \"Choose dates\", or `Labels.Open`, and "

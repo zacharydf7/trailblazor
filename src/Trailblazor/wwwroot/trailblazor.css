@@ -4769,6 +4769,16 @@
         outline: none;
     }
 
+    /* Each browser has its own placeholder gray, and Firefox fades it; this one is the theme's, as a select's is. */
+    .tb-field__input::placeholder,
+    .tb-select__filter::placeholder,
+    .tb-command-palette__input::placeholder,
+    .tb-chat__input::placeholder,
+    .tb-ai-prompt__input::placeholder {
+        color: var(--tb-color-text-muted);
+        opacity: 1;
+    }
+
     /* Chromium draws a time box's clock button in its own color and weight; this one matches the calendar button. */
     .tb-field__input[type="time"]::-webkit-calendar-picker-indicator {
         width: 1rem;
@@ -6994,10 +7004,6 @@
 
     .tb-command-palette__input:focus {
         outline: none;
-    }
-
-    .tb-command-palette__input::placeholder {
-        color: var(--tb-color-text-muted);
     }
 
     .tb-command-palette__listbox {
