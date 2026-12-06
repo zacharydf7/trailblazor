@@ -114,8 +114,6 @@ public partial class ExampleParameterTests
         ["TbSmartPaste.Label"] = Wording,
         ["TbCalendar.OnDayPicked"] = "Lets a popup that holds a calendar close on any pick, as the date pickers do; "
             + "a calendar on a page has nothing to close.",
-        ["TbCountdown.Href"] = "Goes to another page when the time runs out, which would take the reader off the "
-            + "docs page.",
         ["TbDialog.Modal"] = "Sets the dialog option of the same name, which the dialog page's examples set through "
             + "`Options`.",
         ["TbDialog.Width"] = "Sets the dialog option of the same name, which the dialog page's examples set through "

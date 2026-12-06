@@ -538,4 +538,29 @@ public class RecipeTests : DocsTest
 
         Assert.Equal("Sent. The warden will answer at robin@example.com.", cut.Find("output").TextContent);
     }
+
+    [Fact]
+    public async Task SignInExample_ShouldTellPasswordManagersWhatToFillAndShowThePassword_WhenRendered()
+    {
+        var cut = Render<RecipeSignInExample>();
+
+        Assert.Equal("username webauthn", cut.Find("input[type=email]").GetAttribute("autocomplete"));
+        Assert.Equal("current-password", cut.Find("input[type=password]").GetAttribute("autocomplete"));
+        await cut.Tb().TextField("Password").ShowPasswordAsync();
+        Assert.True(cut.Tb().TextField("Password").IsPasswordShown);
+    }
+
+    [Fact]
+    public async Task SignInExample_ShouldAskForEachFieldAndThenConfirm_WhenSubmittedEmptyAndThenFilledIn()
+    {
+        var cut = Render<RecipeSignInExample>();
+        await cut.Tb().Form("Log in").SubmitAsync();
+
+        Assert.Equal(["Enter your email.", "Enter your password."], cut.Tb().Form("Log in").Errors);
+        await cut.Tb().TextField("Email").EnterAsync("robin@example.com");
+        await cut.Tb().TextField("Password").EnterAsync("Ridge-hut-2026!");
+        await cut.Tb().Form("Log in").SubmitAsync();
+
+        Assert.Equal("Filled in. Your app's page would now sign in robin@example.com.", cut.Find("output").TextContent);
+    }
 }

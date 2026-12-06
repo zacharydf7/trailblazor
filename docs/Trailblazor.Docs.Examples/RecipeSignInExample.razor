@@ -1,0 +1,30 @@
+<TbForm Model="SignIn" FormName="log-in" OnValidSubmit="LogIn" OnInvalidSubmit="() => _result = null"
+        aria-label="Log in" Style="max-inline-size: 24rem">
+    <TbTextField Label="Email" Type="TextFieldType.Email" @bind-Value="SignIn!.Email" Required
+                 RequiredMessage="Enter your email." autocomplete="username webauthn" />
+    <TbTextField Label="Password" Type="TextFieldType.Password" Revealable @bind-Value="SignIn.Password" Required
+                 RequiredMessage="Enter your password." autocomplete="current-password" />
+    <TbCheckbox Label="Remember me" @bind-Value="SignIn.RememberMe" />
+    <TbButton Type="ButtonType.Submit" FullWidth>Log in</TbButton>
+    <output>@_result</output>
+</TbForm>
+
+@code {
+    private string? _result;
+
+    [SupplyParameterFromForm(FormName = "log-in")]
+    private SignInAnswers? SignIn { get; set; }
+
+    protected override void OnInitialized() => SignIn ??= new();
+
+    private void LogIn() => _result = $"Filled in. Your app's page would now sign in {SignIn!.Email}.";
+
+    private sealed class SignInAnswers
+    {
+        public string? Email { get; set; }
+
+        public string? Password { get; set; }
+
+        public bool RememberMe { get; set; }
+    }
+}

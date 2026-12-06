@@ -171,6 +171,12 @@ public static class GuideCatalog
         {
             Demo = Demo(typeof(RecipeContactExample)),
         },
+        new("recipes/identity-pages", "Identity's sign-in pages",
+            "Rebuild the sign-in, register, password reset and two-factor pages that the Blazor template writes for "
+                + "ASP.NET Core Identity, keeping its lockout, confirmation, two-factor and passkey flow.")
+        {
+            Demo = Demo(typeof(RecipeSignInExample)),
+        },
     ];
 
     private static ExampleSection Demo(Type component, params Type[] parts) =>

@@ -1,0 +1,814 @@
+@page "/recipes/identity-pages"
+
+<PageTitle>Identity's sign-in pages · Trailblazor</PageTitle>
+
+<DocsArticle Class="docs-article--guide">
+    <Contents>
+        <TbTableOfContentsItem TargetId="try-it" Text="Try it" />
+        <TbTableOfContentsItem TargetId="how-it-works" Text="How it works" />
+        <TbTableOfContentsItem TargetId="set-up" Text="Set up the app" />
+        <TbTableOfContentsItem TargetId="sign-in" Text="Sign in" />
+        <TbTableOfContentsItem TargetId="passkeys" Text="Passkeys" />
+        <TbTableOfContentsItem TargetId="register" Text="Register" />
+        <TbTableOfContentsItem TargetId="reset-password" Text="Forgot and reset a password" />
+        <TbTableOfContentsItem TargetId="two-factor" Text="The two-factor code" />
+        <TbTableOfContentsItem TargetId="accessibility" Text="Accessibility" />
+        <TbTableOfContentsItem TargetId="testing" Text="Testing" />
+        <TbTableOfContentsItem TargetId="related" Text="Related" />
+    </Contents>
+    <Header>
+        <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Identity's sign-in pages</TbText>
+        <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
+            Rebuild the sign-in, register, password reset and two-factor pages that the Blazor template writes for
+            ASP.NET Core Identity, keeping its lockout, confirmation, two-factor and passkey flow.
+        </TbText>
+    </Header>
+    <ChildContent>
+        <DocsHeading Id="try-it" Text="Try it" Class="docs-section" />
+        <TbText>
+            This site has no server, so the demo is the sign-in form alone: its fields, their messages and the button
+            that shows the password. Nothing signs in. The sections below show each page as it runs in an app.
+        </TbText>
+        <RecipeDemo Page="GetType()" />
+
+        <DocsHeading Id="how-it-works" Text="How it works" Class="docs-section" />
+        <TbText>
+            <code>dotnet new blazor --auth Individual</code> writes Identity's pages into
+            <code>Components/Account</code>. Each page here is the template's page with its markup replaced, so the
+            calls to <code>SignInManager</code> and <code>UserManager</code>, and with them Identity's flow, stay as
+            they are.
+        </TbText>
+        <ul>
+            <li>
+                <code>TbForm</code> takes the place of <code>EditForm</code>, and <code>TbTextField</code>,
+                <code>TbCheckbox</code> and <code>TbCodeField</code> the place of <code>InputText</code> and
+                <code>InputCheckbox</code>. Each field shows its own message, so the pages drop
+                <code>ValidationSummary</code> and <code>ValidationMessage</code>.
+            </li>
+            <li>
+                The pages stay static, as the template's are: its <code>_Imports.razor</code> in
+                <code>Components/Account/Pages</code> marks them <code>[ExcludeFromInteractiveRouting]</code>, since
+                signing in writes a cookie, which needs the request's <code>HttpContext</code>.
+            </li>
+            <li>
+                A <code>TbForm</code> with a <code>FormName</code> posts to the server, as the template's forms do.
+                Each field's input is named for the property it's bound to, such as <code>Input.Email</code>, so
+                <code>[SupplyParameterFromForm]</code> fills the model as before.
+            </li>
+            <li>
+                Without a circuit, Trailblazor's script still shows and hides the password and marks the submit button
+                busy while the post is on its way. After a post that fails the form's check, on a form with
+                <code>OnValidSubmit</code>, it moves focus to the first error. The sign-in page, with
+                <code>OnSubmit</code>, uses <code>AutoFocus</code> instead.
+            </li>
+            <li>
+                The forms post natively, as the template's do, so each answer loads the page again. Add
+                <code>data-enhance</code> to a <code>TbForm</code> and Blazor sends the post and updates the page in
+                place instead. Every page here works either way, Identity's redirects included.
+            </li>
+            <li>
+                The sign-in page passes <code>lockoutOnFailure: true</code>, so wrong passwords count toward lockout, as
+                wrong two-factor codes already do. By Identity's defaults, 5 failures lock the account for 5 minutes, so
+                anyone who knows an email can lock its owner out that long. Tune both with <code>LockoutOptions</code>.
+            </li>
+            <li>
+                The template's other account pages, such as those under <code>Manage</code>, keep their markup until you
+                rewrite them the same way.
+            </li>
+        </ul>
+
+        <DocsHeading Id="set-up" Text="Set up the app" Class="docs-section" />
+        <TbText>
+            Add Trailblazor to the app as <a href="guides/getting-started">Getting started</a> shows. By default the
+            template sets interactivity page by page and the layout renders statically, so <code>TbRoot</code>'s host
+            for announcements takes the render mode the app's interactive pages use:
+        </TbText>
+        <CodeBlock Label="Program.cs" Code="@Registration" />
+        <CodeBlock Label="App.razor, in the head" Code="@Head" />
+        <CodeBlock Label="wwwroot/app.css, at the top" Code="@AppCss" />
+        <CodeBlock Label="MainLayout.razor" Code="@Layout" />
+        <ul>
+            <li>Add <code>@@using Trailblazor</code> to <code>Components/_Imports.razor</code>.</li>
+            <li>
+                Bootstrap's styles aren't in a cascade layer, so they win over Trailblazor's, which are: with the
+                template's link, Remember me's label drops under its box. So <code>App.razor</code> drops the link, and
+                <code>app.css</code> imports Bootstrap into a layer ahead of Trailblazor's, as
+                <a href="guides/theming#other-stylesheets">Other stylesheets</a> shows.
+            </li>
+            <li>
+                The template's <code>app.css</code> also sets the font and colors every link outside a layer, which
+                recolors <code>TbLink</code>. Move those rules into the same layer, as above, or delete them.
+            </li>
+            <li>
+                With global interactivity (<code>--all-interactive</code>), the account pages still render statically
+                and the same changes work. Under an interactive layout, <code>TbRoot</code> ignores
+                <code>HostRenderMode</code>.
+            </li>
+            <li>
+                <code>StatusMessage.razor</code>, which most account pages use for Identity's messages, shows them in a
+                <code>TbAlert</code>. Only its markup changes:
+            </li>
+        </ul>
+        <CodeBlock Label="Shared/StatusMessage.razor" Code="@StatusMessage" />
+        <TbText>
+            Each page below keeps the template's <code>@@page</code>, <code>@@using</code> and <code>@@inject</code>
+            lines. <code>Login.razor</code> is shown whole. The other pages show their markup and only the code that
+            changes; the rest of their code is the template's.
+        </TbText>
+
+        <DocsHeading Id="sign-in" Text="Sign in" Class="docs-section" />
+        <CodeBlock Label="Pages/Login.razor" Code="@Login" />
+        <ul>
+            <li>
+                The page keeps the template's <code>OnSubmit</code> and its own <code>EditContext</code>, so a post
+                that carries a passkey signs in without checking the email and password fields.
+            </li>
+            <li>
+                With <code>OnSubmit</code>, the form leaves focus to the page, so the page gives
+                <code>AutoFocus</code> to the first field with a message. It works on a static page too.
+            </li>
+            <li>
+                A static page comes back with what was posted, so after any failed post the page empties the password
+                rather than send it back in the page's HTML. The email stays.
+            </li>
+            <li>
+                <code>autocomplete</code> written on a field reaches its input: <code>username webauthn</code> on the
+                email lets the browser offer saved passkeys as well as passwords, and
+                <code>current-password</code> lets a password manager fill in the password.
+            </li>
+        </ul>
+
+        <DocsHeading Id="passkeys" Text="Passkeys" Class="docs-section" />
+        <TbText>
+            Passkey sign-in stays as the template has it: <code>PasskeySubmit</code> sits in the
+            <code>TbForm</code> beside the Trailblazor fields, as it sat in the <code>EditForm</code>, and its script,
+            which <code>App.razor</code> loads, runs unchanged.
+        </TbText>
+        <ul>
+            <li>
+                When pressed, its button stops the form's post, asks the browser for a passkey and posts the answer as
+                <code>Input.Passkey</code>. <code>TbForm</code> doesn't mark its submit button busy when a script
+                cancels the post.
+            </li>
+            <li>
+                As the page loads, the script also asks for a passkey quietly, so the browser can offer one in the
+                email field's suggestions. The <code>webauthn</code> token on that field allows it.
+            </li>
+            <li>
+                People add passkeys on the template's <code>Manage/Passkeys</code> page, which uses the same
+                component.
+            </li>
+            <li>
+                To give the passkey button Trailblazor's look, swap the button in <code>PasskeySubmit.razor</code> for a
+                <code>TbButton</code>:
+            </li>
+        </ul>
+        <CodeBlock Label="Shared/PasskeySubmit.razor, the button" Code="@PasskeyButton" />
+        <ul>
+            <li>
+                The button takes the attributes written on <code>PasskeySubmit</code>, so the sign-in page passes
+                <code>Variant="@@Variant.Outlined"</code> to set it apart from Log in.
+            </li>
+            <li>
+                The swap changes the button on <code>Manage/Passkeys</code> too. Remove the
+                <code>class="btn btn-primary"</code> written on it there, since <code>app.css</code> styles
+                <code>.btn-primary</code> outside a layer and would recolor it.
+            </li>
+        </ul>
+        <CodeBlock Label="Pages/Manage/Passkeys.razor, the button" Code="@AddPasskey" />
+
+        <DocsHeading Id="register" Text="Register" Class="docs-section" />
+        <CodeBlock Label="Pages/Register.razor" Code="@Register" />
+        <ul>
+            <li>
+                <code>new-password</code> lets a password manager offer a strong password and save it. The hint lists
+                Identity's default password rules, so people learn them before a post fails; if you change
+                <code>PasswordOptions</code>, change the hint to match.
+            </li>
+            <li>
+                The template's Confirm password field is gone: the button that shows the password lets people check
+                what they typed. <code>InputModel</code> drops <code>ConfirmPassword</code> with it.
+            </li>
+        </ul>
+
+        <DocsHeading Id="reset-password" Text="Forgot and reset a password" Class="docs-section" />
+        <TbText>
+            The forgot password page sends a link, the reset page sets the new password, and the confirmation page
+            goes to the login page after 30 seconds unless people choose to stay.
+        </TbText>
+        <CodeBlock Label="Pages/ForgotPassword.razor" Code="@ForgotPassword" />
+        <CodeBlock Label="ForgotPassword.razor, in OnValidSubmitAsync" Code="@ForgotLink" />
+        <CodeBlock Label="Pages/ResetPassword.razor" Code="@ResetPassword" />
+        <CodeBlock Label="Pages/ResetPasswordConfirmation.razor" Code="@ResetConfirmation" />
+        <ul>
+            <li>
+                The link carries the email as well as the code, so the reset page fills it in rather than ask for it
+                again. Putting the email in a link isn't new: the template's register page already puts it in the
+                address of the page it goes to.
+            </li>
+            <li>
+                The confirmation page stays static, and only <code>TbCountdown</code> runs interactively, through
+                <code>@@rendermode</code>. On a static page a countdown shows Go now as a link and doesn't count down.
+            </li>
+            <li>
+                The countdown shows the time left, pauses while focus or the pointer is on it, and offers Go now and
+                Stay on this page. The <a href="components/countdown">Countdown page</a> has the rest.
+            </li>
+        </ul>
+
+        <DocsHeading Id="two-factor" Text="The two-factor code" Class="docs-section" />
+        <CodeBlock Label="Pages/LoginWith2fa.razor" Code="@TwoFactor" />
+        <ul>
+            <li>
+                <code>TbCodeField</code> sets <code>autocomplete="one-time-code"</code> and a number keyboard, so a
+                phone can offer a code it received.
+            </li>
+            <li>
+                It checks for all six digits itself, on the server too, so <code>InputModel</code> drops the
+                template's <code>[StringLength]</code>, which would show a second message.
+            </li>
+            <li>
+                On a static page the field's script doesn't run, so the input takes the first six characters typed or
+                pasted. A code pasted as "123 456" loses its last digit, and the field then asks for all six.
+            </li>
+        </ul>
+
+        <DocsHeading Id="accessibility" Text="Accessibility" Class="docs-section" />
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Signing in without a memory test</TbText>
+        <TbText>
+            <a href="https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum">WCAG 3.3.8
+            Accessible Authentication (Minimum)</a> forbids a sign-in step that makes people remember or transcribe
+            something, unless the page offers an alternative or a mechanism that helps. These pages help in these ways:
+        </TbText>
+        <ul>
+            <li>
+                Nothing blocks pasting into a password or a code; the criterion fails a code people can't paste. On a
+                static page, though, a code pasted with a space, such as "123 456", is cut short and rejected, so
+                people paste it without the space or type it.
+            </li>
+            <li>
+                Each field's <code>autocomplete</code> tells browsers and password managers what to fill in:
+                <code>username</code>, <code>current-password</code>, <code>new-password</code> and
+                <code>one-time-code</code>.
+            </li>
+            <li>The button that shows the password lets people check it before they send it.</li>
+            <li>
+                Passkeys ask people to remember nothing, and the criterion counts signing in with a device through
+                WebAuthn as passing.
+            </li>
+        </ul>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Asking for nothing twice</TbText>
+        <TbText>
+            <a href="https://www.w3.org/WAI/WCAG22/Understanding/redundant-entry">WCAG 3.3.7 Redundant Entry</a> asks
+            that what people already gave in a process is filled in or offered, rather than typed again. A browser's
+            autofill alone doesn't count.
+        </TbText>
+        <ul>
+            <li>The reset page fills in the email from its link.</li>
+            <li>
+                Register and reset ask for the new password once. The criterion lets a page ask twice for a password
+                it doesn't show, so keep a confirmation field if your policy wants one.
+            </li>
+            <li>A failed sign-in keeps the email that was typed.</li>
+        </ul>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Time limits</TbText>
+        <TbText>
+            <a href="https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable">WCAG 2.2.1 Timing Adjustable</a>
+            asks that people can turn off, adjust or extend a time limit, unless it's longer than 20 hours.
+        </TbText>
+        <ul>
+            <li>
+                A page that goes elsewhere after a while fails it unless people can stop it. The reset confirmation's
+                countdown has Stay on this page, and pauses while focus or the pointer is on it.
+            </li>
+            <li>
+                Identity's sign-in cookie lasts 14 days and renews as people use the app, longer than 2.2.1's 20
+                hours. If you shorten its <code>ExpireTimeSpan</code>, warn people at least 20 seconds before it ends
+                and let them extend it with one action, at least ten times, as the countdown's
+                <a href="components/countdown#extend">Extending a session</a> example does.
+            </li>
+        </ul>
+
+        <DocsHeading Id="testing" Text="Testing" Class="docs-section" />
+        <TbText>
+            The pages need a request's <code>HttpContext</code> and Identity's services, so test them in a browser
+            against the running app with the Playwright helpers. This fixture, like the one that
+            <code>dotnet new trailblazor-app --tests</code> writes, runs the app on a free port, and gives it a
+            database of its own that it deletes at the end:
+        </TbText>
+        <CodeBlock Label="AppFixture.cs" Code="@Fixture" />
+        <CodeBlock Label="LoginBrowserTests.cs" Code="@BrowserTests" />
+        <ul>
+            <li>
+                On a static page, <code>EnterAsync</code> fills the input, and <code>ClickAsync</code> on a submit
+                button posts the form without waiting for an answer. Wait for what the answer shows, such as focus on
+                the first field with a message.
+            </li>
+            <li>
+                Set up the test project as the trailblazor-app template's test project does: an executable, as
+                <code>xunit.v3</code> needs, with a global <code>using Xunit</code>, that references
+                <code>xunit.v3</code>, <code>Microsoft.AspNetCore.Mvc.Testing</code>,
+                <code>Microsoft.Playwright</code>, <code>Trailblazor.Testing.Playwright</code> and the app's project.
+            </li>
+            <li>
+                A sign-in test that should succeed creates its user through the fixture's <code>Services</code>, as the
+                last test does. <code>UserManager</code> is scoped, so the test takes it from a scope.
+            </li>
+        </ul>
+        <TbText>
+            Fields that sit in a component of their own, as the demo's do, can be checked in bUnit with the markup
+            helpers, such as the <code>autocomplete</code> values that password managers rely on:
+        </TbText>
+        <CodeBlock Label="A bUnit test of the demo" Code="@BunitTest" />
+
+        <DocsHeading Id="related" Text="Related" Class="docs-section" />
+        <ul>
+            <li><a href="recipes/sign-up">A sign-up form</a>: the answers such a form asks for, checked on submit.</li>
+            <li>
+                <a href="recipes/keep-bots-off">Keep bots off a public form</a>: a hidden field, rate limiting and,
+                when you must, a CAPTCHA, for the register and forgot password pages.
+            </li>
+            <li>
+                <a href="guides/forms#static-form-posts">Forms and validation</a>: static form posts and how their
+                messages and focus work.
+            </li>
+            <li><a href="guides/testing#playwright">Testing</a>: the Playwright helpers.</li>
+        </ul>
+        <GuideFooter Page="GetType()" />
+    </ChildContent>
+</DocsArticle>
+
+@code {
+    private const string Registration = """
+        using Trailblazor;
+
+        builder.Services.AddRazorComponents()
+            .AddInteractiveServerComponents();
+        builder.Services.AddTrailblazor();
+        """;
+
+    private const string Head = """
+        <ResourcePreloader />
+        @* Bootstrap goes in the vendor layer, ahead of Trailblazor's, so Trailblazor's styles win over it. *@
+        <style>@@layer vendor, tb;</style>
+        <TbStyles />
+        <TbThemeHead />
+        <link rel="stylesheet" href="@Assets["app.css"]" />
+        """;
+
+    private const string AppCss = """
+        @import url("lib/bootstrap/dist/css/bootstrap.min.css") layer(vendor);
+
+        /* The template's rules for every page and link, in the same layer, so they don't restyle the components. */
+        @layer vendor {
+            html, body {
+                font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            }
+
+            a, .btn-link {
+                color: #006bb7;
+            }
+        }
+        """;
+
+    private const string Layout = """
+        @inherits LayoutComponentBase
+
+        @* The layout renders statically, so the host for announcements runs in the interactive pages' render mode. *@
+        <TbRoot HostRenderMode="InteractiveServer" />
+        """;
+
+    private const string StatusMessage = """
+        @if (!string.IsNullOrEmpty(DisplayMessage))
+        {
+            <TbAlert Tone="@(DisplayMessage.StartsWith("Error") ? Tone.Danger : Tone.Success)" Class="tb-mb-2">
+                @DisplayMessage
+            </TbAlert>
+        }
+        """;
+
+    private const string Login = """
+        <PageTitle>Log in</PageTitle>
+
+        <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Log in</TbText>
+        <StatusMessage Message="@errorMessage" />
+        <TbForm EditContext="editContext" FormName="login" OnSubmit="LoginUser" aria-label="Log in"
+                Style="max-inline-size: 24rem">
+            <DataAnnotationsValidator />
+            <TbTextField Label="Email" Type="TextFieldType.Email" @bind-Value="Input.Email"
+                         autocomplete="username webauthn" AutoFocus="@(firstError == nameof(Input.Email))" />
+            <TbTextField Label="Password" Type="TextFieldType.Password" Revealable @bind-Value="Input.Password"
+                         autocomplete="current-password" AutoFocus="@(firstError == nameof(Input.Password))" />
+            <TbCheckbox Label="Remember me" @bind-Value="Input.RememberMe" />
+            <TbButton Type="ButtonType.Submit" FullWidth>Log in</TbButton>
+            @* The template's passkey component, whose script runs unchanged. *@
+            <PasskeySubmit Operation="PasskeyOperation.Request" Name="Input.Passkey" EmailName="Input.Email"
+                           Variant="@Variant.Outlined">
+                Log in with a passkey
+            </PasskeySubmit>
+        </TbForm>
+        <TbStack Gap="2" Class="tb-mt-4">
+            <TbLink Href="Account/ForgotPassword">Forgot your password?</TbLink>
+            <TbLink Href="@RegisterUrl">Register as a new user</TbLink>
+            <TbLink Href="Account/ResendEmailConfirmation">Resend email confirmation</TbLink>
+        </TbStack>
+        <ExternalLoginPicker />
+
+        @code {
+            private string? errorMessage;
+            private string? firstError;
+            private EditContext editContext = default!;
+
+            [CascadingParameter]
+            private HttpContext HttpContext { get; set; } = default!;
+
+            [SupplyParameterFromForm]
+            private InputModel Input { get; set; } = default!;
+
+            [SupplyParameterFromQuery]
+            private string? ReturnUrl { get; set; }
+
+            private string RegisterUrl => NavigationManager.GetUriWithQueryParameters("Account/Register",
+                new Dictionary<string, object?> { ["ReturnUrl"] = ReturnUrl });
+
+            protected override async Task OnInitializedAsync()
+            {
+                Input ??= new();
+                editContext = new EditContext(Input);
+
+                if (HttpMethods.IsGet(HttpContext.Request.Method))
+                {
+                    // Clear the existing external cookie to ensure a clean login process
+                    await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
+                }
+            }
+
+            public async Task LoginUser()
+            {
+                if (!string.IsNullOrEmpty(Input.Passkey?.Error))
+                {
+                    errorMessage = $"Error: {Input.Passkey.Error}";
+                    Input.Password = "";
+                    return;
+                }
+
+                SignInResult result;
+                if (!string.IsNullOrEmpty(Input.Passkey?.CredentialJson))
+                {
+                    // When performing passkey sign-in, don't perform form validation.
+                    result = await SignInManager.PasskeySignInAsync(Input.Passkey.CredentialJson);
+                }
+                else
+                {
+                    // If doing a password sign-in, validate the form.
+                    if (!editContext.Validate())
+                    {
+                        // With OnSubmit, the form leaves focus to the page, so the first field with a message takes it.
+                        firstError = editContext.GetValidationMessages(() => Input.Email).Any()
+                            ? nameof(Input.Email) : nameof(Input.Password);
+                        // The page comes back with what was posted, so leave the password out of it.
+                        Input.Password = "";
+                        return;
+                    }
+
+                    // Each wrong password counts toward lockout, which LockoutOptions sets.
+                    result = await SignInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe,
+                        lockoutOnFailure: true);
+                }
+
+                if (result.Succeeded)
+                {
+                    Logger.LogInformation("User logged in.");
+                    RedirectManager.RedirectTo(ReturnUrl);
+                }
+                else if (result.RequiresTwoFactor)
+                {
+                    RedirectManager.RedirectTo("Account/LoginWith2fa",
+                        new() { ["returnUrl"] = ReturnUrl, ["rememberMe"] = Input.RememberMe });
+                }
+                else if (result.IsLockedOut)
+                {
+                    Logger.LogWarning("User account locked out.");
+                    RedirectManager.RedirectTo("Account/Lockout");
+                }
+                else
+                {
+                    errorMessage = "Error: Invalid login attempt.";
+                    Input.Password = "";
+                }
+            }
+
+            private sealed class InputModel
+            {
+                [Required]
+                [EmailAddress]
+                public string Email { get; set; } = "";
+
+                [Required]
+                [DataType(DataType.Password)]
+                public string Password { get; set; } = "";
+
+                [Display(Name = "Remember me?")]
+                public bool RememberMe { get; set; }
+
+                public PasskeyInputModel? Passkey { get; set; }
+            }
+        }
+        """;
+
+    private const string PasskeyButton = """
+        <TbButton Type="ButtonType.Submit" name="__passkeySubmit" @attributes="AdditionalAttributes">
+            @ChildContent
+        </TbButton>
+        """;
+
+    private const string AddPasskey = """
+        <PasskeySubmit Operation="PasskeyOperation.Create" Name="Input">Add a new passkey</PasskeySubmit>
+        """;
+
+    private const string Register = """
+        <PageTitle>Register</PageTitle>
+
+        <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Register</TbText>
+        <StatusMessage Message="@Message" />
+        <TbForm Model="Input" FormName="register" OnValidSubmit="RegisterUser" DataAnnotations
+                aria-label="Create a new account" Style="max-inline-size: 24rem">
+            <TbTextField Label="Email" Type="TextFieldType.Email" @bind-Value="Input.Email" autocomplete="username" />
+            <TbTextField Label="Password" Type="TextFieldType.Password" Revealable @bind-Value="Input.Password"
+                         autocomplete="new-password"
+                         HelperText="At least 6 characters, with a capital letter, a small letter, a digit and a symbol." />
+            <TbButton Type="ButtonType.Submit" FullWidth>Register</TbButton>
+        </TbForm>
+        <ExternalLoginPicker />
+
+        @code {
+            // The rest of the code is the template's.
+            private sealed class InputModel
+            {
+                [Required]
+                [EmailAddress]
+                [Display(Name = "Email")]
+                public string Email { get; set; } = "";
+
+                [Required]
+                [StringLength(100, MinimumLength = 6,
+                    ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.")]
+                [DataType(DataType.Password)]
+                [Display(Name = "Password")]
+                public string Password { get; set; } = "";
+            }
+        }
+        """;
+
+    private const string ForgotPassword = """
+        <PageTitle>Forgot your password?</PageTitle>
+
+        <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Forgot your password?</TbText>
+        <TbForm Model="Input" FormName="forgot-password" OnValidSubmit="OnValidSubmitAsync" DataAnnotations
+                aria-label="Forgot your password?" Style="max-inline-size: 24rem">
+            <TbTextField Label="Email" Type="TextFieldType.Email" @bind-Value="Input.Email" autocomplete="username"
+                         HelperText="We'll email you a link to reset your password." />
+            <TbButton Type="ButtonType.Submit" FullWidth>Reset password</TbButton>
+        </TbForm>
+        """;
+
+    private const string ForgotLink = """
+        // The email rides along, so the reset page can fill it in rather than ask for it again.
+        var callbackUrl = NavigationManager.GetUriWithQueryParameters(
+            NavigationManager.ToAbsoluteUri("Account/ResetPassword").AbsoluteUri,
+            new Dictionary<string, object?> { ["code"] = code, ["email"] = Input.Email });
+        """;
+
+    private const string ResetPassword = """
+        <PageTitle>Reset password</PageTitle>
+
+        <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Reset password</TbText>
+        <StatusMessage Message="@Message" />
+        <TbForm Model="Input" FormName="reset-password" OnValidSubmit="OnValidSubmitAsync" DataAnnotations
+                aria-label="Reset your password" Style="max-inline-size: 24rem">
+            <input type="hidden" name="Input.Code" value="@Input.Code" />
+            <TbTextField Label="Email" Type="TextFieldType.Email" @bind-Value="Input.Email" autocomplete="username" />
+            <TbTextField Label="New password" Type="TextFieldType.Password" Revealable @bind-Value="Input.Password"
+                         autocomplete="new-password"
+                         HelperText="At least 6 characters, with a capital letter, a small letter, a digit and a symbol." />
+            <TbButton Type="ButtonType.Submit" FullWidth>Reset</TbButton>
+        </TbForm>
+
+        @code {
+            // The rest of the code is the template's.
+            [SupplyParameterFromQuery]
+            private string? Email { get; set; }
+
+            protected override void OnInitialized()
+            {
+                Input ??= new();
+
+                if (Code is null)
+                {
+                    RedirectManager.RedirectTo("Account/InvalidPasswordReset");
+                    return;
+                }
+
+                Input.Code = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(Code));
+                // The link from the forgot password page carries the email, so it isn't typed twice.
+                if (string.IsNullOrEmpty(Input.Email))
+                {
+                    Input.Email = Email ?? "";
+                }
+            }
+
+            private sealed class InputModel
+            {
+                [Required]
+                [EmailAddress]
+                public string Email { get; set; } = "";
+
+                [Required]
+                [StringLength(100, MinimumLength = 6,
+                    ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.")]
+                [DataType(DataType.Password)]
+                public string Password { get; set; } = "";
+
+                [Required]
+                public string Code { get; set; } = "";
+            }
+        }
+        """;
+
+    private const string ResetConfirmation = """
+        @page "/Account/ResetPasswordConfirmation"
+
+        <PageTitle>Reset password confirmation</PageTitle>
+
+        <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Your password is reset</TbText>
+        @* The page stays static; only the countdown runs interactively, so it can count and go. *@
+        <TbCountdown @rendermode="InteractiveServer" Duration="TimeSpan.FromSeconds(30)"
+                     Text="Going to the login page in {0}." Href="Account/Login" />
+        """;
+
+    private const string TwoFactor = """
+        <PageTitle>Two-factor authentication</PageTitle>
+
+        <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Two-factor authentication</TbText>
+        <StatusMessage Message="@message" />
+        <TbForm Model="Input" FormName="login-with-2fa" OnValidSubmit="OnValidSubmitAsync" DataAnnotations
+                aria-label="Two-factor authentication" Style="max-inline-size: 24rem">
+            <input type="hidden" name="ReturnUrl" value="@ReturnUrl" />
+            <input type="hidden" name="RememberMe" value="@RememberMe" />
+            <TbCodeField Label="Authenticator code" @bind-Value="Input.TwoFactorCode"
+                         HelperText="Enter or paste the code your authenticator app shows." />
+            <TbCheckbox Label="Remember this machine" @bind-Value="Input.RememberMachine" />
+            <TbButton Type="ButtonType.Submit" FullWidth>Log in</TbButton>
+        </TbForm>
+        <TbText Class="tb-mt-3">
+            Don't have access to your authenticator device? You can
+            <TbLink Href="@($"Account/LoginWithRecoveryCode?ReturnUrl={Uri.EscapeDataString(ReturnUrl ?? "")}")">
+                log in with a recovery code</TbLink>.
+        </TbText>
+
+        @code {
+            // The rest of the code is the template's.
+            private sealed class InputModel
+            {
+                [Required]
+                [Display(Name = "Authenticator code")]
+                public string? TwoFactorCode { get; set; }
+
+                [Display(Name = "Remember this machine")]
+                public bool RememberMachine { get; set; }
+            }
+        }
+        """;
+
+    private const string Fixture = """
+        using Microsoft.AspNetCore.Hosting;
+        using Microsoft.AspNetCore.Mvc.Testing;
+        using Microsoft.Data.Sqlite;
+        using Microsoft.EntityFrameworkCore;
+        using Microsoft.Extensions.DependencyInjection;
+        using Microsoft.Playwright;
+        using BlazorApp.Components;
+        using BlazorApp.Data;
+
+        namespace BlazorApp.Tests;
+
+        // Runs the app on a free port, with a database of its own, and keeps one Chromium open for a test class.
+        // Install the browser once, after a build: pwsh bin/Debug/net10.0/playwright.ps1 install chromium
+        public sealed class AppFixture : IAsyncLifetime
+        {
+            private readonly string _database = Path.Combine(Path.GetTempPath(), $"app-tests-{Guid.NewGuid():N}.db");
+            private readonly WebApplicationFactory<App> _app;
+            private IPlaywright? _playwright;
+            private IBrowser? _browser;
+
+            public AppFixture() => _app = new WebApplicationFactory<App>().WithWebHostBuilder(host => host
+                .UseUrls("http://127.0.0.1:0")
+                .UseSetting("ConnectionStrings:DefaultConnection", $"Data Source={_database}"));
+
+            // The app's services, such as UserManager, for a test to set up its data.
+            public IServiceProvider Services => _app.Services;
+
+            public async ValueTask InitializeAsync()
+            {
+                _app.UseKestrel();
+                _app.StartServer();
+                using (var scope = Services.CreateScope())
+                {
+                    await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.MigrateAsync();
+                }
+
+                _playwright = await Playwright.CreateAsync();
+                _browser = await _playwright.Chromium.LaunchAsync();
+            }
+
+            public async Task<IPage> OpenAsync(string path)
+            {
+                var page = await _browser!.NewPageAsync();
+                await page.GotoAsync(new Uri(_app.ClientOptions.BaseAddress, path).ToString());
+                return page;
+            }
+
+            public async ValueTask DisposeAsync()
+            {
+                if (_browser is not null)
+                {
+                    await _browser.CloseAsync();
+                }
+
+                _playwright?.Dispose();
+                await _app.DisposeAsync();
+                // SQLite keeps pooled connections open, which would hold the file.
+                SqliteConnection.ClearAllPools();
+                File.Delete(_database);
+            }
+        }
+        """;
+
+    private const string BrowserTests = """
+        using Microsoft.AspNetCore.Identity;
+        using Microsoft.Extensions.DependencyInjection;
+        using Microsoft.Playwright;
+        using Trailblazor.Testing.Playwright;
+        using BlazorApp.Data;
+        using static Microsoft.Playwright.Assertions;
+
+        namespace BlazorApp.Tests;
+
+        public class LoginBrowserTests(AppFixture app) : IClassFixture<AppFixture>
+        {
+            [Fact]
+            public async Task Login_ShouldShowEachMessageAndFocusTheEmail_WhenSubmittedEmpty()
+            {
+                var page = await app.OpenAsync("/Account/Login");
+
+                await page.Tb().Button("Log in").ClickAsync();
+
+                // The page posts and comes back with the messages, and focus on the first field with one.
+                await Expect(page.GetByRole(AriaRole.Textbox, new() { Name = "Email" })).ToBeFocusedAsync();
+                Assert.Equal("Email is required.", await page.Tb().TextField("Email").ErrorAsync());
+                Assert.Equal("Password is required.", await page.Tb().TextField("Password").ErrorAsync());
+            }
+
+            [Fact]
+            public async Task Login_ShouldKeepTheEmailAndSayWhy_WhenThePasswordIsWrong()
+            {
+                var page = await app.OpenAsync("/Account/Login");
+
+                await page.Tb().TextField("Email").EnterAsync("robin@example.com");
+                await page.Tb().TextField("Password").EnterAsync("not-my-password");
+                await page.Tb().Button("Log in").ClickAsync();
+
+                await Expect(page.Tb().Alert("Error: Invalid login attempt.").Element).ToBeVisibleAsync();
+                await page.Tb().TextField("Email").ExpectTextAsync("robin@example.com");
+                Assert.Equal("", await page.Tb().TextField("Password").TextAsync());
+            }
+
+            [Fact]
+            public async Task Login_ShouldSignIn_WhenTheEmailAndPasswordMatch()
+            {
+                using var scope = app.Services.CreateScope();
+                var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+                var robin = new ApplicationUser { UserName = "robin@example.com", Email = "robin@example.com",
+                    EmailConfirmed = true };
+                Assert.True((await users.CreateAsync(robin, "Ridge-hut-2026!")).Succeeded);
+
+                var page = await app.OpenAsync("/Account/Login");
+
+                await page.Tb().TextField("Email").EnterAsync("robin@example.com");
+                await page.Tb().TextField("Password").EnterAsync("Ridge-hut-2026!");
+                await page.Tb().Button("Log in").ClickAsync();
+
+                await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Logout" })).ToBeVisibleAsync();
+            }
+        }
+        """;
+
+    private const string BunitTest = """
+        var cut = Render<RecipeSignInExample>();
+
+        Assert.Equal("username webauthn", cut.Find("input[type=email]").GetAttribute("autocomplete"));
+        Assert.Equal("current-password", cut.Find("input[type=password]").GetAttribute("autocomplete"));
+        await cut.Tb().TextField("Password").ShowPasswordAsync();
+        Assert.True(cut.Tb().TextField("Password").IsPasswordShown);
+        """;
+}
