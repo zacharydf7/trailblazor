@@ -19,8 +19,10 @@ An issue is done when all of these hold:
   stops and writes a hang dump and a `TestResults/*_hang.log` that lists the tests still running. In CI, when a
   test step's only failures are browser tests in at most 10 test methods,
   `tests/Trailblazor.BrowserTests/rerun-failed.sh` runs those methods once more, and the step passes if they all pass.
-  A unit test failure, a hang or a crash fails the step with no retry. The run's summary lists each retried test;
-  report one that passed only on the retry on the flaky-test issue (#280), so it gets fixed rather than hidden.
+  A unit test failure, a hang or a crash fails the step with no retry. The run's summary lists each retried test.
+  Every Tuesday, and when started by hand, the Flake tally workflow counts the tests retried in CI's last ten
+  finished runs on main and keeps the counts in one comment on the flaky-test issue (#280), which is where to read
+  them. A test retried in three or more of those runs gets an issue of its own, so it gets fixed rather than hidden.
   `TRAILBLAZOR_RENDER_MODE=webassembly` (or `auto`) runs the test host's pages in that render mode instead of on the
   server; a class whose tests need the server, as the circuit tests do, overrides `NeedsTheServer`, and a single test
   that needs it opens its page with `?mode=server`. The weekly run, and one started by hand, also run the browser tests

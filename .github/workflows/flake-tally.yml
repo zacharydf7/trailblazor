@@ -1,0 +1,61 @@
+name: Flake tally
+
+# Every Tuesday, after Monday's run in every browser, and on a run started by hand: tallies the browser tests that CI's
+# last ten finished runs on main retried, keeps the tally in one comment on the flaky-test issue (#280), and files an
+# issue for a test retried in three or more of those runs.
+on:
+  schedule:
+    - cron: "0 6 * * 2"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  issues: write
+
+jobs:
+  tally:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # A run a newer push cancelled kept no full set of results, so only passed and failed runs count.
+      - name: Download the retried tests of the last ten runs
+        run: |
+          mkdir runs
+          gh run list --workflow ci.yml --branch main --status completed --limit 50 --json databaseId,conclusion \
+            --jq '[.[] | select(.conclusion == "success" or .conclusion == "failure")][:10][].databaseId' \
+            > runs/order.txt
+          while read -r run; do
+            gh run download "$run" --pattern 'retried-tests*' --dir "runs/$run" || echo "Run $run kept none."
+          done < runs/order.txt
+
+      - name: Update the tally on #280
+        run: |
+          python3 .github/scripts/flake_tally.py runs tally.md flaky.txt "$GH_REPO"
+          comment="$(gh api "repos/$GH_REPO/issues/280/comments" --paginate \
+            --jq '.[] | select(.body | startswith("<!-- flake-tally -->")) | .id' | head -n 1)"
+          if [ -n "$comment" ]; then
+            gh api --method PATCH "repos/$GH_REPO/issues/comments/$comment" -F body=@tally.md > /dev/null
+          else
+            gh issue comment 280 --body-file tally.md
+          fi
+
+      # A test with an open issue, or one closed in the last two weeks while its fix proves itself, gets no new one.
+      - name: File an issue for each test retried in three or more runs
+        run: |
+          while read -r test; do
+            export TITLE="Flaky browser test: ${test#Trailblazor.BrowserTests.}"
+            known="$(gh issue list --state all --search "\"$TITLE\" in:title" --json title,state,closedAt --jq '
+              [.[] | select(.title == $ENV.TITLE
+                and (.state == "OPEN" or (.closedAt | fromdateiso8601) > now - 14 * 86400))] | length')"
+            if [ "$known" -eq 0 ]; then
+              body="CI retried \`$test\` in three or more of its last ten finished runs on main. The tally on #280"
+              body+=" has the counts and browsers. Fix the test, or the bug it found, rather than let the retry hide it."
+              gh issue create --title "$TITLE" --label bug --body "$body"
+            fi
+          done < flaky.txt

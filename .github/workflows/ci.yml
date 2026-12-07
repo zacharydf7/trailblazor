@@ -128,6 +128,14 @@ jobs:
           path: TestResults/gallery
           retention-days: 7
           if-no-files-found: warn
+      # The browser tests each step retried, which the flake tally workflow counts.
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: retried-tests
+          path: TestResults/retried-tests.jsonl
+          retention-days: 90
+          if-no-files-found: ignore
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
@@ -244,6 +252,13 @@ jobs:
       - if: ${{ !cancelled() && matrix.mode != '' }}
         timeout-minutes: 30
         run: dotnet test --configuration Release --no-build --project tests/Trailblazor.PdfViewer.BrowserTests
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: retried-tests-${{ matrix.leg }}
+          path: TestResults/retried-tests.jsonl
+          retention-days: 90
+          if-no-files-found: ignore
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

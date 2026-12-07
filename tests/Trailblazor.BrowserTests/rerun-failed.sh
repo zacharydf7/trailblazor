@@ -7,8 +7,14 @@ set -uo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 most=10
 log="$(mktemp)"
+retry_log="$(mktemp)"
 started="$(mktemp)"
-trap 'rm -f "$log" "$started"' EXIT
+trap 'rm -f "$log" "$retry_log" "$started"' EXIT
+# Each retried method is added here as a line of JSON, which CI keeps for the flake tally on #280. The file exists even
+# with nothing retried, so the tally can tell a run with no retries from one made before it kept them.
+retried_file="$root/TestResults/retried-tests.jsonl"
+mkdir -p "$(dirname "$retried_file")"
+touch "$retried_file"
 
 "$@" 2>&1 | tee "$log"
 code=${PIPESTATUS[0]}
@@ -51,8 +57,22 @@ while read -r method; do
 done <<< "$methods"
 
 # Through dotnet test, so the retry has the project's hang dump too.
-dotnet test --configuration Release --no-build --project "$root/tests/Trailblazor.BrowserTests" -- "${args[@]}"
-retried=$?
+dotnet test --configuration Release --no-build --project "$root/tests/Trailblazor.BrowserTests" -- "${args[@]}" 2>&1 \
+  | tee "$retry_log"
+retried=${PIPESTATUS[0]}
+again="$(sed $'s/\x1b\\[[0-9;]*m//g' "$retry_log" | grep -E '^\s*failed Trailblazor\.' \
+  | grep -oE 'Trailblazor\.BrowserTests\.[A-Za-z0-9_.]+' | sed 's/\.$//' | sort -u || true)"
+while read -r method; do
+  # A theory's failed cases name their browser, as in Method(browser: "webkit").
+  browsers="$(grep -F "$method(" <<< "$failed_lines" | grep -oE 'browser: "[a-z]+"' | cut -d'"' -f2 | sort -u \
+    | paste -sd, - || true)"
+  # A failed retry that names no failed test (a crash or a hang) counts against every method.
+  passed=true
+  if [ "$retried" -ne 0 ] && { [ -z "$again" ] || grep -qxF "$method" <<< "$again"; }; then
+    passed=false
+  fi
+  printf '{"test":"%s","browsers":"%s","passedOnRetry":%s}\n' "$method" "$browsers" "$passed" >> "$retried_file"
+done <<< "$methods"
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
   {
     echo "### Browser tests retried ($([ "$retried" -eq 0 ] && echo "passed" || echo "failed again"))"
