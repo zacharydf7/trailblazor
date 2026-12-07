@@ -114,6 +114,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private IJSObjectReference? _reorder;
     private DotNetObjectReference<SortableEvents>? _moveEvents;
     private ItemMover<TItem>? _mover;
+    private readonly MoveMenuChecks _menuChecks = new();
     private bool _reorderable;
     private bool _disposed;
     private bool _createdWaitingForReorder;
@@ -727,9 +728,11 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     [Parameter]
     public EventCallback<SortableMove<TItem>> OnMove { get; set; }
 
-    /// <summary>Asked while a row is dragged over a place and before a move is made. A refusal's reason shows beside
-    /// the drop and is read out. A move from another list of the <see cref="MoveGroup"/> is checked here, on the grid
-    /// it goes to, and not on the list it leaves.</summary>
+    /// <summary>Asked while a row is dragged over a place, before a move is made, and as a row's handle menu opens,
+    /// about the place each of Move up, Move down, Move to start and Move to end goes; the menu turns off a refused
+    /// move without saying why. A refusal's reason shows beside the drop and is read out when a move is tried. A move
+    /// from another list of the <see cref="MoveGroup"/> is checked here, on the grid it goes to, and not on the list it
+    /// leaves.</summary>
     [Parameter]
     public Func<SortableMove<TItem>, Task<MoveCheck>>? CanMove { get; set; }
 

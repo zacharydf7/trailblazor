@@ -265,7 +265,7 @@ public class SortableTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task SortableHelpers_ShouldMoveByMenuAndStopWhereRefused_WhenMovingAnItemToAPlace(string browser)
+    public async Task SortableHelpers_ShouldMoveByMenuAndThrowWhereRefused_WhenMovingAnItemToAPlace(string browser)
     {
         // Skips waiting for the page to turn interactive, so the order is only read after the helpers' own waits.
         var page = await OpenStaticAsync(browser, "/sortable");
@@ -276,7 +276,7 @@ public class SortableTests(BrowserFixture fixture) : BrowserTest(fixture)
             await page.GetByTestId("order").TextContentAsync());
         await rules.MoveAsync("Star the team", 0);
         Assert.Equal(["Star the team", "Flag invoices", "Block spam", "Catch-all"], await rules.ItemsAsync());
-        await rules.MoveAsync("Flag invoices", 3);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => rules.MoveAsync("Flag invoices", 3));
 
         Assert.Equal(["Star the team", "Flag invoices", "Block spam", "Catch-all"], await rules.ItemsAsync());
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => rules.MoveAsync("Catch-all", 4));

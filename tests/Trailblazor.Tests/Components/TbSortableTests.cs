@@ -287,6 +287,82 @@ public class TbSortableTests : BunitContext
         Assert.Empty(telemetry.Failed("rule-order"));
     }
 
+    [Fact]
+    public async Task Menu_ShouldTurnOffTheMovesCanMoveRefuses_WhenItOpens()
+    {
+        using var telemetry = this.CollectTelemetry();
+        var cut = RenderRules(parameters => parameters.Add(list => list.TelemetryName, "rule-order")
+            .Add(list => list.CanMove, move => Task.FromResult(move.To == 0
+                ? MoveCheck.Refuse("Block spam stays first.") : MoveCheck.Allow)));
+
+        await OpenMoveMenuAsync(cut, 1);
+        cut.Render();
+
+        // Move up and Move to start both go to the first place; the menu of the item below wasn't opened.
+        Assert.Equal(["true", null, "true", null], MovesTurnedOff(cut, 1));
+        Assert.Equal([null, "true", null, "true"], MovesTurnedOff(cut, 2));
+        Assert.DoesNotContain("refuse", telemetry.Used("rule-order").Select(use => use.Action));
+    }
+
+    [Fact]
+    public async Task Menu_ShouldForgetWhatCanMoveRefused_WhenItCloses()
+    {
+        var answer = Task.FromResult(MoveCheck.Refuse("The rules are locked."));
+        var cut = RenderRules(parameters => parameters.Add(list => list.CanMove, _ => answer));
+        var events = await OpenMoveMenuAsync(cut, 0);
+        Assert.Equal(["true", "true", "true", "true"], MovesTurnedOff(cut, 0));
+        await cut.InvokeAsync(() => events.OnToggle(false));
+
+        // The next opening waits for the app, so only an answer kept from before could turn a move off meanwhile.
+        var pending = new TaskCompletionSource<MoveCheck>();
+        answer = pending.Task;
+        var opening = cut.InvokeAsync(() => events.OnToggle(true));
+
+        Assert.Equal(["true", null, "true", null], MovesTurnedOff(cut, 0));
+        pending.SetResult(MoveCheck.Allow);
+        await opening;
+    }
+
+    [Fact]
+    public async Task Menu_ShouldStopAskingForAnOpeningAndKeepNoneOfItsAnswers_WhenTheMenuClosesAndOpensAgainFirst()
+    {
+        // Only the first question waits; the rest are answered at once.
+        List<int> asked = [];
+        var held = new TaskCompletionSource<MoveCheck>();
+        var cut = RenderRules(parameters => parameters.Add(list => list.CanMove, move =>
+        {
+            asked.Add(move.To);
+            return asked.Count == 1 ? held.Task : Task.FromResult(MoveCheck.Allow);
+        }));
+        Handles(cut)[0].TriggerEvent("onpointerenter", new());
+        var events = ((DotNetObjectReference<MenuEvents>)JSInterop.Invocations["createMenu"].Single()
+            .Arguments[3]!).Value;
+        var first = cut.InvokeAsync(() => events.OnToggle(true));
+        await cut.InvokeAsync(() => events.OnToggle(false));
+        await cut.InvokeAsync(() => events.OnToggle(true));
+
+        held.SetResult(MoveCheck.Refuse("The rules are locked."));
+        await first;
+
+        Assert.Equal([1, 1, 2], asked);
+        Assert.Equal(["true", null, "true", null], MovesTurnedOff(cut, 0));
+    }
+
+    // Opens the move menu of the item at index as its script would, and returns the menu's events.
+    private async Task<MenuEvents> OpenMoveMenuAsync(IRenderedComponent<TbSortable<string>> cut, int index)
+    {
+        Handles(cut)[index].TriggerEvent("onpointerenter", new());
+        var events = ((DotNetObjectReference<MenuEvents>)JSInterop.Invocations["createMenu"].Single()
+            .Arguments[3]!).Value;
+        await cut.InvokeAsync(() => events.OnToggle(true));
+        return events;
+    }
+
+    // Each of Move up, Move down, Move to start and Move to end in the item's handle menu: "true" when turned off.
+    private static IEnumerable<string?> MovesTurnedOff(IRenderedComponent<TbSortable<string>> cut, int index) =>
+        cut.FindAll("[data-part=item]")[index].QuerySelectorAll("[role=menuitem]")
+            .Select(item => item.GetAttribute("aria-disabled"));
+
     private IRenderedComponent<TbSortable<string>> RenderRules(
         Action<ComponentParameterCollectionBuilder<TbSortable<string>>>? configure = null) =>
         Render<TbSortable<string>>(parameters =>

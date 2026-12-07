@@ -74,10 +74,12 @@ public partial class TbKanban<TItem> : ISortableBoard
     [Parameter]
     public EventCallback<SortableMove<TItem>> OnMove { get; set; }
 
-    /// <summary>Asked while a card is dragged over a place and before a move is made, after the board's own check of
-    /// the limits when <see cref="LimitMode"/> is <see cref="KanbanLimitMode.Refuse"/>. A refusal's reason shows beside
-    /// the drop and is read out. With a <see cref="MoveGroup"/>, a card that comes from another list of the group is
-    /// checked here too, while one that leaves the board is checked by the list it goes to.</summary>
+    /// <summary>Asked after the board's own check of the limits when <see cref="LimitMode"/> is
+    /// <see cref="KanbanLimitMode.Refuse"/>: while a card is dragged over a place, before a move is made, and as a
+    /// card's handle menu opens. The menu turns off a refused move within the column, without saying why. A refusal's
+    /// reason shows beside the drop and is read out when a move is tried. With a <see cref="MoveGroup"/>, a card that
+    /// comes from another list of the group is checked here too, while one that leaves the board is checked by the
+    /// list it goes to.</summary>
     [Parameter]
     public Func<SortableMove<TItem>, Task<MoveCheck>>? CanMove { get; set; }
 

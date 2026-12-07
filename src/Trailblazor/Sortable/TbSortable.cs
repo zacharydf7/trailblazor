@@ -16,6 +16,7 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
     private IJSObjectReference? _handle;
     private DotNetObjectReference<SortableEvents>? _events;
     private ItemMover<TItem>? _mover;
+    private readonly MoveMenuChecks _menuChecks = new();
     private ControlTelemetry? _telemetry;
     private bool _disposed;
     // Counts the moves the user asked for that the app has answered, made or refused, so a test can wait for its own.
@@ -67,9 +68,11 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
     [Parameter]
     public EventCallback<SortableMove<TItem>> OnMove { get; set; }
 
-    /// <summary>Asked while an item is dragged over a place and before a move is made. A refusal's reason shows beside
-    /// the drop and is read out. A move from another list of the <see cref="Group"/> is checked here, on the list it goes
-    /// to, and not on the list it leaves.</summary>
+    /// <summary>Asked while an item is dragged over a place, before a move is made, and as an item's handle menu
+    /// opens, about the place each of Move up, Move down, Move to start and Move to end goes; the menu turns off a
+    /// refused move without saying why. A refusal's reason shows beside the drop and is read out when a move is tried.
+    /// A move from another list of the <see cref="Group"/> is checked here, on the list it goes to, and not on the list
+    /// it leaves.</summary>
     [Parameter]
     public Func<SortableMove<TItem>, Task<MoveCheck>>? CanMove { get; set; }
 

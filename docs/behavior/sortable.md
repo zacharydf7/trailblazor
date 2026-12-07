@@ -49,6 +49,7 @@ Familiar apps: Trello's lists, Jira's backlog, a mail app's filter rules
 - [x] Escape during a drag cancels it, and the release that follows doesn't open the handle's menu, whether or not the item had moved. `SortableTests.Handle_ShouldLeaveItsMenuClosed_WhenEscapeCancelsAMouseDragBeforeTheRelease`, `SortableTests.Handle_ShouldLeaveItsMenuClosed_WhenEscapeCancelsAFingersHoldBeforeItMoves`
 - [x] A click on a handle opens its menu, but a drag's release doesn't. `sortable.js`
 - [x] The menu moves the item in one click, and offers no move that goes nowhere. `SortableTests.Menu_ShouldMoveTheItemWithOneClick_WhenAMoveIsChosenFromItsHandle`
+- [x] As the menu opens, it asks `CanMove`, one place at a time, about the place each of Move up, Move down, Move to start and Move to end goes and turns off the moves it refuses; it forgets the answers as it closes, and an opening that's closed or replaced stops asking. The helpers' `MoveAsync(item, index)` opens the menu before each step, so it throws at a step the menu turns off, keeping the steps made before it. `TbSortableTests.Menu_ShouldTurnOffTheMovesCanMoveRefuses_WhenItOpens`, `TbSortableTests.Menu_ShouldForgetWhatCanMoveRefused_WhenItCloses`, `TbSortableTests.Menu_ShouldStopAskingForAnOpeningAndKeepNoneOfItsAnswers_WhenTheMenuClosesAndOpensAgainFirst`, `TrailblazorMarkupTests.Sortable_ShouldThrowAtTheStepTheAppRefusesAndKeepTheStepsBefore_WhenMovingAnItem`, `SortableTests.SortableHelpers_ShouldMoveByMenuAndThrowWhereRefused_WhenMovingAnItemToAPlace`
 - [x] Only the primary button starts a drag. `pointer-drag.js`
 - [x] A drag near the top or bottom of the scrolling area scrolls it. `pointer-drag.js`
 - [x] A drag held still near the top or bottom keeps scrolling until the pointer leaves the edge or the drag ends, and a drop lands at the row the scrolling brought under the pointer. `DragScrollTests.Sortable_ShouldKeepScrolling_WhenADragIsHeldStillNearTheBottom`, `DragScrollTests.Sortable_ShouldKeepScrollingUp_WhenADragIsHeldStillNearTheTop`, `DragScrollTests.Sortable_ShouldStopScrolling_WhenThePointerLeavesTheEdge`, `DragScrollTests.Sortable_ShouldStopScrolling_WhenTheDragEnds`, `DragScrollTests.Sortable_ShouldDropWhereTheScrollingBroughtIt_WhenReleasedAfterHoldingStill`, `DragScrollTests.Sortable_ShouldDropWhereTheScrollingBroughtIt_WhenTheBoxScrollsSmoothly`
@@ -80,6 +81,7 @@ Familiar apps: Trello's lists, Jira's backlog, a mail app's filter rules
 ## Telemetry
 
 - [x] With a `TelemetryName`, a move the user asks for that `CanMove` refuses counts `refuse`, not a failure. `TbSortableTests.CanMove_ShouldCountARefusalButNoFailure_WhenItRefusesAMoveInAListWithATelemetryName`
+- [x] Asking `CanMove` as a handle's menu opens isn't counted. `TbSortableTests.Menu_ShouldTurnOffTheMovesCanMoveRefuses_WhenItOpens`
 
 ## Not applicable
 

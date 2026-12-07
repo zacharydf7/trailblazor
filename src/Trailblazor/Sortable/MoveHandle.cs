@@ -19,9 +19,12 @@ internal sealed record MoveChoice(string Text, bool Disabled, Func<MouseEventArg
 // itself. The other lists are read as the menu draws its items, since lists join their group as they first render.
 internal static class MoveHandle
 {
+    // As the menu opens, check asks the list's CanMove, when it has one, about the place each move goes, and checks
+    // turns off a refused move for the item with this key.
     public static void Add(RenderTreeBuilder builder, int sequence, string label, int index, int count, bool disabled,
-        SortableLabels labels, ITbLocalizer localizer, Func<int, MouseEventArgs, Task> moveTo,
-        Func<IReadOnlyList<MoveChoice>>? targets = null, string? hint = null)
+        SortableLabels labels, ITbLocalizer localizer, Func<int, MouseEventArgs, Task> moveTo, MoveMenuChecks checks,
+        object key, Func<int, Task<MoveCheck>>? check, Func<IReadOnlyList<MoveChoice>>? targets = null,
+        string? hint = null)
     {
         AddMenu(builder, sequence, label, hint ?? labels.Hint ?? localizer[TbStrings.SortableHint], disabled, () =>
         [
@@ -30,10 +33,10 @@ internal static class MoveHandle
             Step(labels.MoveToStart ?? localizer[TbStrings.SortableMoveToStart], 0),
             Step(labels.MoveToEnd ?? localizer[TbStrings.SortableMoveToEnd], count - 1),
             .. targets?.Invoke() ?? [],
-        ]);
+        ], check is null ? null : open => checks.OpenChangedAsync(key, index, count, open, check));
 
-        MoveChoice Step(string text, int to) =>
-            new(text, to < 0 || to >= count || to == index, args => moveTo(to, args));
+        MoveChoice Step(string text, int to) => new(text, to < 0 || to >= count || to == index
+            || checks.Refuses(key, to), args => moveTo(to, args));
     }
 
     // The moves to each other list of the group, which take the item to the end of that list; a list that takes no

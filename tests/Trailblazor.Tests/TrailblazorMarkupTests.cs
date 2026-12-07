@@ -2331,15 +2331,16 @@ public class TrailblazorMarkupTests : BunitContext
     }
 
     [Fact]
-    public async Task Sortable_ShouldStopAtTheStepTheAppRefuses_WhenMovingAnItem()
+    public async Task Sortable_ShouldThrowAtTheStepTheAppRefusesAndKeepTheStepsBefore_WhenMovingAnItem()
     {
         List<string> rules = ["Block spam", "Flag invoices", "Star the team", "Catch-all"];
         var cut = RenderSortable(rules, move => move.ApplyTo(rules), move => Task.FromResult(
             move.To == 2 ? MoveCheck.Refuse("The third place is taken.") : MoveCheck.Allow));
+        var sortable = cut.Tb().Sortable("Rules");
 
-        await cut.Tb().Sortable("Rules").MoveAsync("Block spam", 2);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => sortable.MoveAsync("Block spam", 2));
 
-        Assert.Equal(["Flag invoices", "Block spam", "Star the team", "Catch-all"], cut.Tb().Sortable("Rules").Items);
+        Assert.Equal(["Flag invoices", "Block spam", "Star the team", "Catch-all"], sortable.Items);
     }
 
     [Fact]

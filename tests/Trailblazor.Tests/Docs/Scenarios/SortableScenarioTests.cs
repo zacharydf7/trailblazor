@@ -20,8 +20,8 @@ public class SortableScenarioTests : BunitContext
         await alerts.MoveAsync("Parking full", 0);
         Assert.Equal(["Parking full", "Trail closed", "Storm warning", "Everything else"], alerts.Items);
 
-        // The app refuses a move that would put another rule last, so the order stays.
-        await alerts.MoveAsync("Trail closed", 3);
+        // The app refuses a move that would put another rule last, so the menu turns it off and the order stays.
+        await Assert.ThrowsAsync<InvalidOperationException>(() => alerts.MoveAsync("Trail closed", 3));
         Assert.Equal(["Parking full", "Trail closed", "Storm warning", "Everything else"], alerts.Items);
     }
 }

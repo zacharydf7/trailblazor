@@ -7276,14 +7276,14 @@ public sealed class TbGridDriver
 
     /// <summary>Moves the row <paramref name="row"/> matches to <paramref name="index"/> among all the rows, on every
     /// page, through its handle's menu as a user would: Move to start or Move to end for the first or last place, else
-    /// Move up or Move down a place at a time, so <c>CanMove</c> and <c>OnMove</c> see each step. A step the app
-    /// refuses ends the move. The row must be on the page shown, and the
-    /// grid shows the page it lands on. Throws when the rows can't move or <paramref name="index"/> is past the last
-    /// row.</summary>
+    /// Move up or Move down a place at a time, so <c>CanMove</c> and <c>OnMove</c> see each step, and a step the app
+    /// doesn't make ends the move. The row must be on the page shown, and the grid shows the page it lands on. Throws
+    /// when the rows can't move, <paramref name="index"/> is past the last row, or the menu has a step turned off, as
+    /// it is for a move <c>CanMove</c> refuses; the steps made before it are kept.</summary>
     public async Task MoveRowAsync(GridRowMatch row, int index)
     {
         await ShowRowAsync(row);
-        await HandleMenu.MoveAsync(
+        await HandleMenu.MoveAsync(_scripts,
             () => MovableRow(row).Children.First(cell => cell.ClassList.Contains("tb-data-grid__handle"))
                 .FirstElementChild!,
             () => int.Parse(MovableRow(row).GetAttribute("data-index")!, CultureInfo.InvariantCulture),
@@ -8087,9 +8087,10 @@ public sealed class TbSortableDriver
 
     /// <summary>Moves the item named <paramref name="item"/> to <paramref name="index"/>, through its handle's menu as
     /// a user would: Move to start or Move to end for the first or last place, else Move up or Move down a place at a
-    /// time, so <c>CanMove</c> and <c>OnMove</c> see each step. A step the app refuses ends the move. Throws when the
-    /// list is disabled or <paramref name="index"/> is past its last item.</summary>
-    public async Task MoveAsync(string item, int index) => await HandleMenu.MoveAsync(
+    /// time, so <c>CanMove</c> and <c>OnMove</c> see each step, and a step the app doesn't make ends the move. Throws
+    /// when the list is disabled, <paramref name="index"/> is past its last item, or the menu has a step turned off,
+    /// as it is for a move <c>CanMove</c> refuses; the steps made before it are kept.</summary>
+    public async Task MoveAsync(string item, int index) => await HandleMenu.MoveAsync(_scripts,
         () => Item(item).Children.First(child => child.GetAttribute("data-part") == "handle"),
         () => PlaceOf(Item(item)), Count(), index, item);
 
@@ -8420,7 +8421,10 @@ internal static class HandleMenu
             : trigger;
     }
 
-    internal static async Task MoveAsync(Func<IElement> handle, Func<int> place, int count, int index, string name)
+    // The menu opens before each step, as it does for a user, so the moves CanMove refuses turn off. bUnit runs no
+    // script to close the menu after a choice, so the helper closes it before opening it again.
+    internal static async Task MoveAsync(ScriptCalls scripts, Func<IElement> handle, Func<int> place, int count,
+        int index, string name)
     {
         // A grid whose rows can't move has no count, so finding the row first throws the reason, not an out-of-range
         // index.
@@ -8429,6 +8433,8 @@ internal static class HandleMenu
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, count);
         while (from != index)
         {
+            await TbMenuDriver.ToggleAsync(scripts, TriggerOf(handle(), name), false);
+            await TbMenuDriver.ToggleAsync(scripts, TriggerOf(handle(), name), true);
             var menu = handle();
             var trigger = TriggerOf(menu, name);
 

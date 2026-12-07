@@ -692,7 +692,8 @@
                     @((RenderFragment)(handle => MoveHandle.Add(handle, 0,
                         Format(Labels.RowHandles.Handle, TbStrings.SortableHandle, label ?? LabelOf(item)), at,
                         _total, disabled: false, Labels.RowHandles, Localizer,
-                        (to, args) => MoveRowAsync(item, to, args.Detail > 0 ? "pointer" : "keyboard"),
+                        (to, args) => MoveRowAsync(item, to, args.Detail > 0 ? "pointer" : "keyboard"), _menuChecks,
+                        key, CanMove is null ? null : to => Mover.CheckAsync(AllItems, at, to, CanMove, MoveListId),
                         MoveGroup is null ? null : () => MoveTargets(item))))
                 </td>
             }

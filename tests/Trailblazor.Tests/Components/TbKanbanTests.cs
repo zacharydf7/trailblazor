@@ -193,6 +193,20 @@ public class TbKanbanTests : BunitContext
     }
 
     [Fact]
+    public async Task Column_ShouldTurnOffAMoveWithinItThatCanMoveRefuses_WhenACardsMenuOpens()
+    {
+        var cut = RenderBoard(parameters => parameters.Add(board => board.CanMove, (SortableMove<string> move) =>
+            Task.FromResult(move.To == 0 ? MoveCheck.Refuse("The first card stays first.") : MoveCheck.Allow)));
+        var column = cut.Tb().Kanban().Column("To do");
+
+        // The helper opens the card's menu first, as a user does, and throws for a move the menu has turned off.
+        await Assert.ThrowsAsync<InvalidOperationException>(() => column.MoveAsync("Mark the river ford", 0));
+
+        Assert.Equal(["Clear the ridge path", "Mark the river ford"], cut.Tb().Kanban().Cards("To do"));
+        Assert.Empty(_moves);
+    }
+
+    [Fact]
     public async Task LimitMode_ShouldRefuseAMoveIntoAFullColumnAndReadItOut_WhenRefuse()
     {
         _cards["done"].Add("Paint the trail blazes");

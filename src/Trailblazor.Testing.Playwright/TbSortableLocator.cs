@@ -26,8 +26,9 @@ public sealed class TbSortableLocator(ILocator scope, string? name)
     /// <summary>Moves the item named <paramref name="item"/> to <paramref name="index"/>, through its handle's menu as
     /// a user would: Move to start or Move to end for the first or last place, else Move up or Move down a place at a
     /// time, so <c>CanMove</c> and <c>OnMove</c> see each step. Waits for each step's answer, and a step the app
-    /// refuses ends the move. Throws when the list is disabled or <paramref name="index"/> is past its last
-    /// item.</summary>
+    /// doesn't make ends the move. Throws when the list is disabled, <paramref name="index"/> is past its last item,
+    /// or the menu has a step turned off, as it is for a move <c>CanMove</c> refuses; the steps made before it are
+    /// kept.</summary>
     public Task MoveAsync(string item, int index) =>
         HandleMoves.MoveAsync(List, Handle(item), () => PlaceAsync(item), CountAsync, index, item);
 

@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Publishes the trimmed test app in Release and checks what Trailblazor adds to an app's download against budgets set
-# about 5% above the sizes measured when each was last set. CONTRIBUTING says when to raise one.
+# about 5% above the sizes measured when each was last set, or 1% for Trailblazor.wasm. CONTRIBUTING says when to raise
+# one.
 set -euo pipefail
 
 # Budgets in bytes.
-trailblazor_wasm_budget=1527300
+trailblazor_wasm_budget=1540000
 css_gzip_budget=76900
 component_css_gzip_budget=30500
 js_gzip_budget=336700

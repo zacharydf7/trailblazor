@@ -3134,9 +3134,10 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// <summary>Moves the row <paramref name="row"/> matches to <paramref name="index"/>
     /// among all the rows, on every page, through its handle's menu as a user would: Move to start or Move to end for
     /// the first or last place, else Move up or Move down a place at a time, so <c>CanMove</c> and
-    /// <c>OnMove</c> see each step. Waits for each step's answer, and a step the app refuses ends the move. The row
-    /// must be on the page shown, and the grid shows the page it lands on. Throws when the rows can't move or
-    /// <paramref name="index"/> is past the last row.</summary>
+    /// <c>OnMove</c> see each step. Waits for each step's answer, and a step the app doesn't make ends the move. The
+    /// row must be on the page shown, and the grid shows the page it lands on. Throws when the rows can't move,
+    /// <paramref name="index"/> is past the last row, or the menu has a step turned off, as it is for a move
+    /// <c>CanMove</c> refuses; the steps made before it are kept.</summary>
     public async Task MoveRowAsync(GridRowMatch row, int index)
     {
         var found = await FindRowAsync(row);

@@ -1804,6 +1804,89 @@ public class TbDataGridTests : BunitContext
     }
 
     [Fact]
+    public async Task RowMove_ShouldTurnOffTheMenusMovesCanMoveRefuses_WhenItOpens()
+    {
+        using var telemetry = this.CollectTelemetry();
+        List<Trail> trails = [.. Trails];
+        var cut = RenderTrails(trails, parameters => parameters.Add(grid => grid.PageSize, 2).Add(grid => grid.Page, 2)
+            .Add(grid => grid.TelemetryName, "trail-grid")
+            .Add(grid => grid.OnMove, (SortableMove<Trail> move) => move.ApplyTo(trails))
+            .Add(grid => grid.CanMove, move => Task.FromResult(move.To == 0
+                ? MoveCheck.Refuse("Pine Hollow stays first.") : MoveCheck.Allow)));
+
+        await OpenMoveMenuAsync(cut, "4");
+
+        // Fern Gully is fourth of all five rows, so only Move to start goes to the first place.
+        Assert.Equal([null, null, "true", null], MovesTurnedOff(cut, "4"));
+        Assert.DoesNotContain("refuse", telemetry.Used("trail-grid").Select(use => use.Action));
+    }
+
+    [Fact]
+    public async Task RowMove_ShouldForgetWhatCanMoveRefused_WhenTheMenuCloses()
+    {
+        List<Trail> trails = [.. Trails];
+        var answer = Task.FromResult(MoveCheck.Refuse("The order is locked."));
+        var cut = RenderTrails(trails, parameters => parameters
+            .Add(grid => grid.OnMove, (SortableMove<Trail> move) => move.ApplyTo(trails))
+            .Add(grid => grid.CanMove, _ => answer));
+        var events = await OpenMoveMenuAsync(cut, "2");
+        Assert.Equal(["true", "true", "true", "true"], MovesTurnedOff(cut, "2"));
+        await cut.InvokeAsync(() => events.OnToggle(false));
+
+        // The next opening waits for the app, so only an answer kept from before could turn a move off meanwhile.
+        var pending = new TaskCompletionSource<MoveCheck>();
+        answer = pending.Task;
+        var opening = cut.InvokeAsync(() => events.OnToggle(true));
+
+        Assert.Equal([null, null, null, null], MovesTurnedOff(cut, "2"));
+        pending.SetResult(MoveCheck.Allow);
+        await opening;
+    }
+
+    [Fact]
+    public async Task MoveRowAsync_ShouldThrowAndMoveNothing_WhenCanMoveRefusesTheMove()
+    {
+        List<Trail> trails = [.. Trails];
+        var cut = RenderTrails(trails, parameters => parameters
+            .Add(grid => grid.OnMove, (SortableMove<Trail> move) => move.ApplyTo(trails))
+            .Add(grid => grid.CanMove, _ => Task.FromResult(MoveCheck.Refuse("The order is locked."))));
+        var grid = cut.Tb().Grid("Trails");
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => grid.MoveRowAsync("Pine Hollow", 1));
+
+        Assert.Equal(Trails, trails);
+    }
+
+    [Fact]
+    public async Task MoveRowAsync_ShouldThrowAndKeepTheStepsMadeBefore_WhenCanMoveRefusesALaterStep()
+    {
+        List<Trail> trails = [.. Trails];
+        var cut = RenderTrails(trails, parameters => parameters
+            .Add(grid => grid.OnMove, (SortableMove<Trail> move) => move.ApplyTo(trails))
+            .Add(grid => grid.CanMove, move => Task.FromResult(move.To == 2
+                ? MoveCheck.Refuse("Cedar Flats stays third.") : MoveCheck.Allow)));
+        var grid = cut.Tb().Grid("Trails");
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => grid.MoveRowAsync("Pine Hollow", 2));
+
+        Assert.Equal(["Eagle Ridge", "Pine Hollow", "Cedar Flats", "Fern Gully", "Lake Camp"], Names(cut));
+    }
+
+    // Opens the row's move menu as its script would, and returns the menu's events.
+    private async Task<MenuEvents> OpenMoveMenuAsync(IRenderedComponent<TbDataGrid<Trail>> cut, string key)
+    {
+        Row(cut, key).QuerySelector("[data-part=handle] [aria-haspopup=menu]")!.TriggerEvent("onpointerenter", new());
+        var events = ((DotNetObjectReference<MenuEvents>)JSInterop.Invocations["createMenu"].Single()
+            .Arguments[3]!).Value;
+        await cut.InvokeAsync(() => events.OnToggle(true));
+        return events;
+    }
+
+    // Each of Move up, Move down, Move to start and Move to end in the row's handle menu: "true" when turned off.
+    private static IEnumerable<string?> MovesTurnedOff(IRenderedComponent<TbDataGrid<Trail>> cut, string key) =>
+        Row(cut, key).QuerySelectorAll("[role=menuitem]").Select(item => item.GetAttribute("aria-disabled"));
+
+    [Fact]
     public async Task RowMove_ShouldTurnTheHandlesOffAndSayWhy_WhenTheGridIsSorted()
     {
         List<Trail> trails = [.. Trails];

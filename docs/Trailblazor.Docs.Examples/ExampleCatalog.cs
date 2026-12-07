@@ -9122,8 +9122,9 @@ public static class ExampleCatalog
             Sections =
             [
                 new("order", "Put items in order", "`OnMove` gets each move and the app applies it. `CanMove` can "
-                    + "refuse one and say why, as for the last rule here. `MoveAsync(from, to)` moves an item from the "
-                    + "app's own buttons, such as Raise, with the same check and announcement.",
+                    + "refuse one and say why, as for the last rule here. A handle's menu asks `CanMove` as it opens "
+                    + "and turns off the moves within the list it refuses. `MoveAsync(from, to)` moves an item from "
+                    + "the app's own buttons, such as Raise, with the same check and announcement.",
                     typeof(SortableExample)),
                 new("between-lists", "Between lists", "Lists with the same `Group` trade items, such as a board's "
                     + "columns. `ListId` names each list, and a move's `FromList` and `ToList` say which lists it left "
@@ -9230,6 +9231,9 @@ public static class ExampleCatalog
                 "A click or tap on a handle opens the same menu as Enter or Space, the single-pointer way that "
                     + "replaces dragging (WCAG 2.5.7). The menu also works where a screen reader keeps the arrow keys "
                     + "for itself.",
+                "In a handle's menu, a move with nowhere to go is turned off (`aria-disabled`), and so is one "
+                    + "`CanMove` refuses once the menu has asked, so a user knows before choosing it. The menu doesn't "
+                    + "say why a move is refused; the reason is read out when the move is tried by key or drag.",
                 "A finger starts a drag only once it has held a handle still for a moment, and a finger that lifts "
                     + "without having moved the item opens the handle's menu. A swipe on an item's content still "
                     + "scrolls the page.",
@@ -9269,12 +9273,14 @@ public static class ExampleCatalog
                     + "the cards it leaves out."),
             ],
             Scenario = new("order", "it moves a rule to the top from its handle's menu, checks the new order, and "
-                + "tries a move the app refuses."),
+                + "tries a move the app refuses, which the menu has turned off."),
             TestingTips =
             [
                 "The helpers move an item through its handle's menu, straight to either end or a place at a time: "
                     + "`page.Tb().Sortable(\"Trail alerts, first match wins\").MoveAsync(\"Storm warning\", 0)`, or "
                     + "`cut.Tb().Sortable()` in bUnit.",
+                "The helpers' `MoveAsync(item, index)` opens the menu before each step, as a user does, so it throws "
+                    + "at a step `CanMove` refuses, which the menu turns off; the steps made before it are kept.",
                 "`DragBeforeAsync` and `DragAfterAsync` drag an item onto another item, and in Playwright each waits "
                     + "for the app's answer. In a `Row`, they drop on the half of the item that comes first or last in "
                     + "reading order, so they work in right-to-left pages too.",
@@ -9300,7 +9306,8 @@ public static class ExampleCatalog
                 "With a `TelemetryName`, such as `\"alert-order\"`, each move the user makes counts "
                     + "`trailblazor.control.used` with the action `move` and the input `pointer` or `keyboard`, or "
                     + "`refuse` when `CanMove` refuses it, which isn't a failure. Moves made with `MoveAsync` aren't "
-                    + "counted, and which item moved is never recorded.",
+                    + "counted, nor is asking `CanMove` as a handle's menu opens, and which item moved is never "
+                    + "recorded.",
             ],
         },
         new("drop-zone", "Drop zone", ExampleCategory.Content,
@@ -9749,7 +9756,8 @@ public static class ExampleCatalog
                     + "a column's cards.",
                 "`MoveToColumnAsync(card, column)` moves a card to the end of another column through its handle's "
                     + "menu.",
-                "`Column(title)` gives that column's sortable list, for `MoveAsync` within it or a drag.",
+                "`Column(title)` gives that column's sortable list, for `MoveAsync` within it, which throws at a step "
+                    + "the menu turns off, or a drag.",
                 "With a `MoveGroup`, `MoveCardToListAsync(card, list)` moves a card to the end of another list of the "
                     + "group, such as a [tree view](components/tree-view#move-group), through its handle's menu, and "
                     + "`DragCardToListAsync(card, list, before)` drags it there.",
@@ -21263,7 +21271,9 @@ public static class ExampleCatalog
                     + "row gets a handle in an \"Order\" column: drag it, press the arrow keys on it, or choose from "
                     + "its menu. While the rows are sorted, filtered or grouped, the handles turn off and say why, as "
                     + "sorting by distance here shows. Moves can cross pages, and the app applies each one. `CanMove` "
-                    + "can refuse a move and say why, here keeping the trailhead first. A tree grid moves its rows with "
+                    + "can refuse a move and say why, here keeping the trailhead first. A handle's menu asks "
+                    + "`CanMove` as it opens and turns off the moves within the grid it refuses. A tree grid moves its "
+                    + "rows with "
                     + "`OnTreeMove` instead, as [Move rows](components/tree-grid#move-rows) shows.",
                     typeof(DataGridReorderExample)),
                 new("move-group", "Move rows between grids", "Grids with the same `MoveGroup` trade rows, as "
@@ -21540,6 +21550,9 @@ public static class ExampleCatalog
             [
                 "`LoadingContent` is hidden from screen readers, which read the loading message kept beside it.",
                 "A row drag held near the top or bottom of the scroll box keeps it scrolling, so a drop can reach any row.",
+                "In a row's handle menu, a move with nowhere to go is turned off (`aria-disabled`), and so is one "
+                    + "`CanMove` refuses once the menu has asked, so a user knows before choosing it. The menu doesn't "
+                    + "say why a move is refused; the reason is read out when the move is tried by key or drag.",
                 "In forced colors, stripes and the hover shade drop away, but grid lines and the outline on a cell "
                     + "that can start an edit stay in the system's text color, so `GridLines` keeps rows and columns "
                     + "apart there.",
@@ -21949,6 +21962,8 @@ public static class ExampleCatalog
                     + "Control+End reaches the last row.",
                 "With `OnMove`, `page.Tb().Grid(\"Route stops\").MoveRowAsync(\"Trailhead\", 2)` moves a row "
                     + "through its handle's menu, straight to either end or a place at a time.",
+                "`MoveRowAsync` opens the menu before each step, as a user does, so it throws at a step `CanMove` "
+                    + "refuses, which the menu turns off; the steps made before it are kept.",
                 "With `OnMove`, `DragRowBeforeAsync` and `DragRowAfterAsync` drag a row onto another row.",
                 "With a `MoveGroup`, `MoveRowToListAsync(\"Lake path\", \"Assigned\")` moves a row to the end of "
                     + "another grid, sortable list or tree view of the group through its handle's menu, and "
@@ -22077,7 +22092,8 @@ public static class ExampleCatalog
                     + "provider's groups, the number of groups and rows (see [tracing](guides/telemetry#tracing)). "
                     + "How long each took is recorded in `trailblazor.load.duration` with the action `load` and the "
                     + "outcome `succeeded` or `failed`.",
-                "A row move that `CanMove` refuses counts `refuse`, which isn't a failure.",
+                "A row move that `CanMove` refuses counts `refuse`, which isn't a failure. Asking `CanMove` as a "
+                    + "row's handle menu opens isn't counted.",
             ],
         },
         new("tree-grid", "Tree grid", ExampleCategory.Content,

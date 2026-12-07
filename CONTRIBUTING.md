@@ -428,10 +428,13 @@ own the same way:
   update the docs that name or count these components: Getting Started's stylesheet paragraphs, the Troubleshooting
   heading on components that stay invisible, and the `BundleStyles` XML doc.
 
-The budgets at the top of the script sit about 5% above the sizes when they were last set. A change that goes over a
-budget either gets smaller or raises the budget in the same commit, with the reason given in its review: new features
-earn their bytes, but a jump nobody can explain is a bug. When raising a budget, set it about 5% above the new size, so
-the next small addition still fits and a big one still fails.
+The budgets at the top of the script sit about 5% above the sizes when they were last set, except `Trailblazor.wasm`'s,
+which sits about 1% above: 5% of its 1.5 MB would let a jump of about 75 KB through. A change that goes over a budget
+either gets smaller or raises the budget in the same commit, with the reason given in its review: new features earn
+their bytes, but a jump nobody can explain is a bug. When raising a budget, set it about 5% above the new size, or 1%
+for `Trailblazor.wasm`, so the next small addition still fits and a big one still fails. Turning off the moves `CanMove`
+refuses in the grid's and sortable's menus (#999) took `Trailblazor.wasm` from 1,527,061 to 1,528,597 bytes, past its
+budget of 1,527,300, and the budget went to 1,540,000.
 
 ## Scrolling a large grid
 
