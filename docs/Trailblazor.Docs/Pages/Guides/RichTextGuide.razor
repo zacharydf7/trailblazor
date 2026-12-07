@@ -135,7 +135,12 @@
             by default. Left and right are read as start or end by the <code>dir</code> or <code>direction</code>
             style of the paragraph or a block around it, not <code>&lt;html&gt;</code> or <code>&lt;body&gt;</code>.
             That direction is kept only when the schema's <code>Direction</code> is on, which it isn't by default
-            either. For example, a short description might allow only bold and italic, in plain paragraphs:
+            either, and a paragraph's language only when the schema's <code>Language</code> is on. A paragraph then
+            takes the language all its letters are in, from the nearest <code>lang</code> (or <code>xml:lang</code>)
+            around them, such as the <code>span</code> Word writes around a paragraph in another language, or else its
+            own or a block's around it, never from <code>lang</code> on <code>&lt;html&gt;</code> or
+            <code>&lt;body&gt;</code>. An empty or malformed tag means no language, even inside an element that has
+            one. For example, a short description might allow only bold and italic, in plain paragraphs:
         </TbText>
         <CodeBlock Label="Keeping some formats" Code="@KeepingFormats" />
 
@@ -147,14 +152,15 @@
             it names a tone), a mark's <code>data-tb-mark</code> (kept only when it names a mark the schema has) and a
             paragraph's <code>data-tb-block</code> (kept only when it names a block in the schema's
             <code>CustomBlocks</code>). A paragraph's alignment is written as <code>data-tb-align</code>, its direction
-            as <code>dir</code>, and a page break as <code>&lt;hr data-tb-break="page"&gt;</code>. A link keeps its
-            target only when it's relative or its scheme is one the schema allows: <code>http</code>,
-            <code>https</code>, <code>mailto</code> and <code>tel</code> by default. Any other link becomes plain text,
-            and so does one to <code>javascript:</code> or <code>vbscript:</code> even when a schema lists it; a run
-            built in code refuses such a link. An image's <code>src</code> follows the same rule, checked against
-            <code>ImageSchemes</code> (<code>http</code> and <code>https</code> by default), except that an image it
-            can't keep is dropped. <code>ToHtml</code> escapes all the text and writes no tags but its own, so its
-            result is safe to render as markup, even when the HTML came from a user.
+            as <code>dir</code>, its language as <code>lang</code>, and a page break as
+            <code>&lt;hr data-tb-break="page"&gt;</code>. A link keeps its target only when it's relative or its scheme
+            is one the schema allows: <code>http</code>, <code>https</code>, <code>mailto</code> and <code>tel</code>
+            by default. Any other link becomes plain text, and so does one to <code>javascript:</code> or
+            <code>vbscript:</code> even when a schema lists it; a run built in code refuses such a link. An image's
+            <code>src</code> follows the same rule, checked against <code>ImageSchemes</code> (<code>http</code> and
+            <code>https</code> by default), except that an image it can't keep is dropped. <code>ToHtml</code> escapes
+            all the text and writes no tags but its own, so its result is safe to render as markup, even when the HTML
+            came from a user.
         </TbText>
         <CodeBlock Label="Showing stored HTML" Code="@Showing" />
         <DocsCallout Title="Read it on the server">
@@ -182,11 +188,16 @@
             read from a right-to-left document lines up as in its source, even in a left-to-right page. Without it,
             left and right are still read by the source's direction, but the direction itself is dropped, so such text
             lines up on the other side. The <a href="guides/right-to-left#mixed-directions">right-to-left guide</a>
-            says which to use for text that runs one way or mixes directions. A <code>'\n'</code> in a run's text is a
-            line break. A run's <code>Formats</code> is a <code>RichTextFormats</code> flags value, such as <code>Bold |
-            Italic</code>, its <code>Link</code> is the URL it links to, if any, and its <code>Color</code> is the
-            <code>Tone</code> it's colored with, if any. Its <code>Marks</code> are the names of the app's own marks it
-            has, sorted by name. Read the paragraphs and runs to turn the content into another format, or build them in
+            says which to use for text that runs one way or mixes directions. Those kinds can also have a
+            <code>Language</code>, a BCP 47 tag such as <code>ar</code> or <code>fr-CA</code>, written as
+            <code>lang</code> so screen readers read the paragraph in that language, or null to follow the page. A tag
+            is put in its usual case, so <code>AR-SA</code> becomes <code>ar-SA</code>, and a malformed one is
+            refused. A run has no language of its own, so a word in another language inside a paragraph is read in
+            the paragraph's. A <code>'\n'</code> in a run's text is a line break. A run's <code>Formats</code> is a
+            <code>RichTextFormats</code> flags value, such as <code>Bold | Italic</code>, its <code>Link</code> is the
+            URL it links to, if any, and its <code>Color</code> is the <code>Tone</code> it's colored with, if any. Its
+            <code>Marks</code> are the names of the app's own marks it has, sorted by name. Read the paragraphs and runs
+            to turn the content into another format, or build them in
             code. To change a paragraph's runs and keep what kind of block it is, call its <code>WithRuns</code>.
         </TbText>
         <CodeBlock Label="Reading runs" Code="@ReadingRuns" />
@@ -230,13 +241,13 @@
             <li>
                 <code>ToMarkdown</code> writes markdown that reads back the same, apart from what markdown can't hold:
                 underline, subscript, superscript, highlighted and colored text is written plain, as is text with one of
-                the app's own marks; a block of the app's own is written as a plain paragraph; alignment and direction
-                are left out, so an aligned paragraph or heading is written as an unaligned one; page breaks and empty
-                paragraphs, line breaks at a paragraph's end and spaces at a line's start or end are left out; line
-                breaks in a heading or in code that shares its paragraph become spaces; a space or line break at a
-                format's edge moves outside it; and in a table, line breaks in a cell become spaces, header cells
-                outside a first row of header cells become plain cells, a first row of empty header cells is left out,
-                and code with an odd number of backslashes right before a pipe reads back with one more.
+                the app's own marks; a block of the app's own is written as a plain paragraph; alignment, direction
+                and language are left out, so an aligned paragraph or heading is written as an unaligned one; page
+                breaks and empty paragraphs, line breaks at a paragraph's end and spaces at a line's start or end are
+                left out; line breaks in a heading or in code that shares its paragraph become spaces; a space or line
+                break at a format's edge moves outside it; and in a table, line breaks in a cell become spaces, header
+                cells outside a first row of header cells become plain cells, a first row of empty header cells is left
+                out, and code with an odd number of backslashes right before a pipe reads back with one more.
             </li>
         </ul>
         <CodeBlock Label="Markdown both ways" Code="@MarkdownBothWays" />

@@ -1,0 +1,13 @@
+@page "/rich-text-language"
+
+@* An editor that keeps each paragraph's language, alignment and direction. Its value shows as text outside the
+   editor, and can be set from .NET. *@
+<TbRichTextEditor Label="Notes" @bind-Value="_notes" UpdateOnInput AllowAlignment AllowDirection AllowLanguage />
+<output data-testid="notes">@_notes</output>
+<TbTextField TValue="string" Label="Source" @bind-Value="_source" UpdateOnInput />
+<TbButton OnClick="() => _notes = _source">Set notes</TbButton>
+
+@code {
+    private string? _notes;
+    private string? _source;
+}

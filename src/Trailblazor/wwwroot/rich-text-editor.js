@@ -101,14 +101,15 @@ function partEnd(html, start) {
     return end < html.length && /[\ud800-\udbff]/.test(html[end - 1]) ? end - 1 : end;
 }
 
-// options: { formats, blocks, links, images, mentions, align, direction, pageBreak, print, counts, slash,
+// options: { formats, blocks, links, images, mentions, align, direction, language, pageBreak, print, counts, slash,
 // transformsPaste, readOnly, updateOnInput, updateDelay, splitsValue }, with formats as mark names, blocks as kinds,
 // and links and images as URL schemes split by spaces, links null where links aren't allowed, images null where images
 // aren't, mentions as the characters that start a mention, null where mentions aren't kept, align true where
-// paragraphs can be aligned, direction true where they can have a direction, pageBreak the name a page break shows,
-// print the @page rule the text prints under, empty for the browser's default page and null where the editor doesn't
-// print, counts true where telemetry counts the editor's commands, slash true where a typed slash opens commands,
-// updateDelay in milliseconds, and splitsValue false where a value can go to .NET in one event.
+// paragraphs can be aligned, direction true where they can have a direction, language true where they keep their
+// language, pageBreak the name a page break shows, print the @page rule the text prints under, empty for the browser's
+// default page and null where the editor doesn't print, counts true where telemetry counts the editor's commands,
+// slash true where a typed slash opens commands, updateDelay in milliseconds, and splitsValue false where a value can
+// go to .NET in one event.
 export function attachRichTextEditor(root, value, options) {
     const toolbar = root.closest('.tb-rich-text-editor')?.querySelector('[data-part="toolbar"]') ?? null;
     const label = root.ownerDocument.getElementById(root.getAttribute('aria-labelledby') ?? '');
@@ -312,6 +313,7 @@ class Editor {
             mentions: !!options.mentions,
             align: options.align === true,
             direction: options.direction === true,
+            language: options.language === true,
         };
         // A paragraph without a direction shows as dir="auto" only where paragraphs can have one.
         const relabeled = (options.pageBreak ?? '') !== this.pageBreakLabel || this.schema.direction !== this.directs;
@@ -1166,10 +1168,11 @@ class Editor {
     }
 
     // Pasted plain paragraphs take the kind of the one at the caret, and so does the first unless the caret starts it.
-    // The first also takes the caret paragraph's alignment and direction unless the caret starts it; the others keep
-    // their own, or take the caret paragraph's when they have none. A pasted rule, page break or image leaves the text
-    // around it in paragraphs of their own. One pasted last gets a paragraph after it for the caret (plain, in the
-    // heading's direction, at a heading's end), and one pasted at the document's start gets one before it.
+    // The first also takes the caret paragraph's alignment, direction and language unless the caret starts it; the
+    // others keep their own, or take the caret paragraph's when they have none. A pasted rule, page break or image
+    // leaves the text around it in paragraphs of their own. One pasted last gets a paragraph after it for the caret
+    // (plain, in the heading's direction and language, at a heading's end), and one pasted at the document's start gets
+    // one before it.
     insertParagraphs(paragraphs) {
         const { from: start, to } = this.range();
         this.deleteRange(start, to);
@@ -1195,13 +1198,15 @@ class Editor {
                 const needsHead = i === 0 && (from.block === 0 || needsRoom(this.doc[from.block - 1], pasted));
                 return [...(head.length || needsHead ? [{ ...target, runs: head }] : []), pasted,
                     ...(i === last ? [headingTag(target.kind) && !tail.length
-                        ? paragraph([], 'paragraph', 0, undefined, target.dir) : { ...target, runs: tail }] : [])];
+                        ? paragraph([], 'paragraph', 0, undefined, target.dir, target.lang)
+                        : { ...target, runs: tail }] : [])];
             }
             const joins = i === 0 && from.offset > 0;
             const kind = joins || pasted.kind === 'paragraph' ? target : pasted;
             const align = joins ? target.align : pasted.align ?? target.align;
             const dir = joins ? target.dir : pasted.dir ?? target.dir;
-            return [paragraph(normalize([...head, ...pasted.runs, ...tail]), kind.kind, kind.level, align, dir)];
+            const lang = joins ? target.lang : pasted.lang ?? target.lang;
+            return [paragraph(normalize([...head, ...pasted.runs, ...tail]), kind.kind, kind.level, align, dir, lang)];
         });
         const spaced = withRoomBetweenTables(blocks);
         this.doc.splice(from.block, 1, ...spaced);
@@ -1212,7 +1217,7 @@ class Editor {
     }
 
     // Enter moves an empty list item or quote out a level, and a heading split at its end goes on as a paragraph in
-    // the heading's direction.
+    // the heading's direction and language.
     splitBlock() {
         const { from: start, to } = this.range();
         const marks = this.storedMarks ?? this.marksForReplacing(start, to);
@@ -1238,8 +1243,8 @@ class Editor {
         }
 
         const after = slice(target.runs, from.offset);
-        const next = headingTag(target.kind) && !after.length ? paragraph([], 'paragraph', 0, undefined, target.dir)
-            : { ...target, runs: after };
+        const next = headingTag(target.kind) && !after.length
+            ? paragraph([], 'paragraph', 0, undefined, target.dir, target.lang) : { ...target, runs: after };
         this.doc.splice(from.block, 1, { ...target, runs: slice(target.runs, 0, from.offset) }, next);
         const caret = { block: from.block + 1, offset: 0 };
         this.selection = { anchor: caret, head: caret };
@@ -1348,7 +1353,8 @@ class Editor {
         this.edit(() => this.insertText(' '));
         this.edit(() => {
             const target = this.doc[from.block];
-            this.doc[from.block] = paragraph(slice(target.runs, from.offset + 1), kind, 0, target.align, target.dir);
+            this.doc[from.block] = paragraph(slice(target.runs, from.offset + 1), kind, 0, target.align, target.dir,
+                target.lang);
             const caret = { block: from.block, offset: 0 };
             this.selection = { anchor: caret, head: caret };
         });
@@ -1385,7 +1391,8 @@ class Editor {
                 for (let block = from.block; block <= to.block; block++) {
                     const target = this.doc[block];
                     if (canAlign(target)) {
-                        this.doc[block] = paragraph(target.runs, target.kind, target.level, value, target.dir);
+                        this.doc[block] = paragraph(target.runs, target.kind, target.level, value, target.dir,
+                            target.lang);
                     }
                 }
             });
@@ -1405,7 +1412,8 @@ class Editor {
             for (let block = from.block; block <= to.block; block++) {
                 const target = this.doc[block];
                 if (canAlign(target)) {
-                    this.doc[block] = paragraph(target.runs, target.kind, target.level, target.align, value);
+                    this.doc[block] = paragraph(target.runs, target.kind, target.level, target.align, value,
+                        target.lang);
                 }
             }
         });
@@ -2004,9 +2012,10 @@ class Editor {
 // Paragraph helpers.
 
 // An aligned paragraph has its alignment, 'center', 'end' or 'justify', in align; one aligned to the start has none.
-// A paragraph with a direction has it, 'ltr' or 'rtl', in dir; one that follows its text has none.
-const paragraph = (runs, kind = 'paragraph', level = 0, align = undefined, dir = undefined) =>
-    ({ kind, level, runs, ...align ? { align } : {}, ...dir ? { dir } : {} });
+// A paragraph with a direction has it, 'ltr' or 'rtl', in dir; one that follows its text has none. A paragraph with a
+// language has its tag in lang.
+const paragraph = (runs, kind = 'paragraph', level = 0, align = undefined, dir = undefined, lang = undefined) =>
+    ({ kind, level, runs, ...align ? { align } : {}, ...dir ? { dir } : {}, ...lang ? { lang } : {} });
 const ALIGNMENTS = ['start', 'center', 'end', 'justify'];
 const DIRECTIONS = ['ltr', 'rtl'];
 // A list's markers stay at its start edge, and a table's cells line up by column, so neither is aligned or has a
@@ -2058,15 +2067,15 @@ const plainParagraphs = (text, marks, link) => text.split(/\r\n?|\n/)
 const compare = (a, b) => a.block - b.block || a.offset - b.offset;
 
 // As RichTextDocument does: a list item nests at most one level deeper than the list item before it, and other
-// paragraphs have level 0; only a kind that can be aligned keeps an alignment and a direction. Paragraphs that don't
-// change keep their identity, which history compares.
+// paragraphs have level 0; only a kind that can be aligned keeps an alignment, a direction and a language. Paragraphs
+// that don't change keep their identity, which history compares.
 function normalizeBlocks(doc) {
     let previous = -1;
     return doc.map(target => {
         const level = isListItem(target.kind) ? Math.min(target.level, previous + 1) : 0;
         previous = isListItem(target.kind) ? level : -1;
-        if ((target.align || target.dir) && !canAlign(target)) {
-            const { align: _, dir: __, ...rest } = target;
+        if ((target.align || target.dir || target.lang) && !canAlign(target)) {
+            const { align: _, dir: __, lang: ___, ...rest } = target;
             return { ...rest, level };
         }
         return level === target.level ? target : { ...target, level };
@@ -2200,7 +2209,8 @@ function diff(before, after, caret) {
 // value writes the ones HTML would collapse as &nbsp;.
 
 function toHtml(doc) {
-    if (doc.length === 1 && doc[0].kind === 'paragraph' && !doc[0].runs.length && !doc[0].align && !doc[0].dir) {
+    if (doc.length === 1 && doc[0].kind === 'paragraph' && !doc[0].runs.length && !doc[0].align && !doc[0].dir
+        && !doc[0].lang) {
         return '';
     }
     return documentHtml(doc, true);
@@ -2265,7 +2275,8 @@ function documentHtml(doc, forValue, pageBreakLabel = '', autoDirection = false)
         const aligned = target.align ? ` data-tb-align="${target.align}"` : '';
         const dir = shownDirection(target, autoDirection);
         const directed = dir ? ` dir="${dir}"` : '';
-        html += `<${tag}${named}${aligned}${directed}>${paragraphHtml(target.runs, forValue)}</${tag}>`;
+        const spoken = target.lang ? ` lang="${attribute(target.lang)}"` : '';
+        html += `<${tag}${named}${aligned}${directed}${spoken}>${paragraphHtml(target.runs, forValue)}</${tag}>`;
     }
     closeLists(0);
     return inQuote ? html + '</blockquote>' : html;
@@ -2393,10 +2404,11 @@ function updateBlock(element, target, autoDirection) {
     const ownHtml = own.map(node => node.nodeType === Node.TEXT_NODE ? escapeText(node.data) : node.outerHTML ?? '')
         .join('');
     // A block of the app's own keeps the attribute that names its kind, an aligned paragraph its alignment, and a
-    // paragraph its direction.
+    // paragraph its direction and language.
     const dir = shownDirection(target, autoDirection);
     const wanted = [...isOwnBlock(target.kind) ? [['data-tb-block', target.kind]] : [],
-        ...target.align ? [['data-tb-align', target.align]] : [], ...dir ? [['dir', dir]] : []];
+        ...target.align ? [['data-tb-align', target.align]] : [], ...dir ? [['dir', dir]] : [],
+        ...target.lang ? [['lang', target.lang]] : []];
     const fits = element.attributes.length === wanted.length
         && wanted.every(([name, value]) => element.getAttribute(name) === value);
     // Only what changed is written, so a dir that comes or goes as the first letter is typed leaves the text alone.
@@ -2451,11 +2463,11 @@ function withRoomBetweenTables(doc) {
 }
 
 // A block context is what an element puts its text in: its own allowed heading, quote, list item or Word list
-// paragraph, else its parent's, with the lists around it counted, and a block's own direction and alignment, else its
-// parent's. Where tables are allowed, a table's cells wait until it ends, so whatever else it holds, such as its
-// caption, goes before it, as RichTextDocument reads it.
+// paragraph, else its parent's, with the lists around it counted, a block's own direction, alignment and language,
+// else its parent's, and the language of its text. Where tables are allowed, a table's cells wait until it ends, so
+// whatever else it holds, such as its caption, goes before it, as RichTextDocument reads it.
 function readBlocks(container, collapse,
-    { formats, blocks, links, images, mentions, marks: own, align: aligns, direction: directs }) {
+    { formats, blocks, links, images, mentions, marks: own, align: aligns, direction: directs, language: speaks }) {
     const paragraphs = [];
     let runs = null;
     let block = null;
@@ -2476,14 +2488,21 @@ function readBlocks(container, collapse,
         const [align, dir] = canAlign({ kind }) ? [aligns ? context.align : 'start', directs ? context.dir : undefined]
             : ['start', undefined];
         const sided = aligns && directs && canAlign({ kind }) && context.sided && context.dir === undefined;
-        return { kind, level, align, dir, sided, rtl: context.rtl };
+        return { kind, level, align, dir, sided, rtl: context.rtl, lang: context.blockLang };
+    };
+    // The language all the paragraph's letters are in, else its block's, where languages are kept and the paragraph's
+    // kind can have one. An empty or malformed lang, held as '', means none.
+    const languageOf = (pieces, shape) => {
+        if (!speaks || !canAlign({ kind: shape.kind })) return undefined;
+        const languages = new Set(pieces.filter(piece => /\p{L}/u.test(piece.text)).map(piece => piece.lang));
+        return (languages.size === 1 ? [...languages][0] : shape.lang) || undefined;
     };
     // Where directions are kept, a paragraph without one is shown with dir="auto", so its left or right is read by
     // its first letter.
-    const made = (runs, shape) => {
+    const made = (runs, shape, lang) => {
         const rtl = shape.sided ? firstLetterRunsRightToLeft(runs) : null;
         const align = rtl !== null && rtl !== shape.rtl ? opposite(shape.align) : shape.align;
-        return paragraph(runs, shape.kind, shape.level, align === 'start' ? undefined : align, shape.dir);
+        return paragraph(runs, shape.kind, shape.level, align === 'start' ? undefined : align, shape.dir, lang);
     };
     const start = context => {
         if (runs) return;
@@ -2506,10 +2525,11 @@ function readBlocks(container, collapse,
         lineHasText = false;
         if (runs) {
             const hasBreak = runs.some(run => run.text.includes('\n'));
+            const lang = languageOf(runs, block);
             const finished = finishParagraph(runs, collapse);
             // A line break shows a line even with nothing on it, such as a <br> between two paragraphs.
             if (!collapse || finished.length || hasBreak) {
-                paragraphs.push(made(finished, block));
+                paragraphs.push(made(finished, block, lang));
             }
         }
         runs = null;
@@ -2517,7 +2537,10 @@ function readBlocks(container, collapse,
     const contextOf = (element, parent) => {
         const name = element.localName;
         const listed = LISTS.has(name) ? { ...parent, lists: parent.lists + 1, ordered: name === 'ol' } : parent;
-        const context = BLOCKS.has(name) ? aligned(element, listed) : listed;
+        const spoken = languageAttribute(element);
+        const languaged = spoken === undefined ? listed
+            : { ...listed, lang: spoken, ...BLOCKS.has(name) ? { blockLang: spoken } : {} };
+        const context = BLOCKS.has(name) ? aligned(element, languaged) : languaged;
         const level = /mso-list:\s*l\d+\s+level(\d{1,2})/i.exec(element.getAttribute('style') ?? '');
         // A <p> that names one of the app's kinds of block is that kind.
         const named = name === 'p' ? element.getAttribute('data-tb-block') : null;
@@ -2539,7 +2562,8 @@ function readBlocks(container, collapse,
                 if (afterImage && pre && text.startsWith('\n')) [text, afterImage] = [text.slice(1), false];
                 afterImage &&= /^[\t\n\f\r ]*$/.test(text);
                 start(context);
-                add({ text, marks: marks.filter(mark => formats.has(formatOf(mark))), link: link.kept, pre, mention });
+                add({ text, marks: marks.filter(mark => formats.has(formatOf(mark))), link: link.kept, pre, mention,
+                    lang: context.lang });
             } else if (child.nodeType === Node.ELEMENT_NODE && isWordListMarker(child)) {
                 numbered = /^\(?([0-9]+|[a-z]+|[A-Z]+)[.)]$/.test(child.textContent.trim());
             } else if (child.nodeType === Node.ELEMENT_NODE && !SKIPPED.has(child.localName)) {
@@ -2623,14 +2647,14 @@ function readBlocks(container, collapse,
                 if (paragraphs.length === first && !inCell) {
                     const empty = resolve(childContext);
                     numbered = false;
-                    paragraphs.push(made([], empty));
+                    paragraphs.push(made([], empty, languageOf([], empty)));
                 }
             }
         }
     };
     walk(container, [], false, { target: null, kept: null },
         { kind: 'paragraph', level: 0, word: false, lists: 0, ordered: false, align: 'start', sided: false,
-            dir: undefined, rtl: false }, null);
+            dir: undefined, rtl: false, lang: undefined, blockLang: undefined }, null);
     finish();
     return paragraphs;
 }
@@ -2680,6 +2704,29 @@ function firstLetterRunsRightToLeft(runs) {
     return letter ? letter[0] === '\u200F' || RIGHT_TO_LEFT_LETTER.test(letter[0]) : null;
 }
 const RIGHT_TO_LEFT_LETTER = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF\u{10800}-\u{10FFF}\u{1E800}-\u{1EFFF}]/u;
+
+// An element's lang, else its xml:lang, as a tag in its usual case: '' when it's empty or malformed, which still hides
+// the language around it, as in a browser, and undefined when it has neither.
+function languageAttribute(element) {
+    const value = element.getAttribute('lang') ?? element.getAttribute('xml:lang');
+    return value === null ? undefined : languageTag(value) ?? '';
+}
+
+// As RichTextParagraph reads a language tag: a language of two to eight letters, or x for a private-use tag, then
+// parts of one to eight letters or digits, joined by hyphens. It comes back with the language in lowercase, a script
+// in title case and a region in capitals, everything after a single-letter part in lowercase, or null.
+function languageTag(value) {
+    const tag = value.trim();
+    if (!/^(?:[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*|[xX](?:-[A-Za-z0-9]{1,8})+)$/.test(tag)) return null;
+    const parts = tag.split('-');
+    let single = parts[0].length === 1;
+    return parts.map((part, i) => {
+        part = part.toLowerCase();
+        single ||= i > 0 && part.length === 1;
+        return i === 0 || single ? part : part.length === 2 ? part.toUpperCase()
+            : /^[a-z]{4}$/.test(part) ? part[0].toUpperCase() + part.slice(1) : part;
+    }).join('-');
+}
 
 // Our own data-tb-break="page", or a style that breaks the page before or after, as Word and Google Docs write.
 const isPageBreak = element => element.getAttribute('data-tb-break')?.trim().toLowerCase() === 'page'

@@ -125,9 +125,10 @@ public sealed class RichTextParagraph
         Kind = RichTextParagraphKind.Block;
     }
 
-    /// <summary>Creates a paragraph like this one with other runs: the same kind, level, cell, block, alignment and
-    /// direction. Use it to change a paragraph's text or formats without knowing each kind's constructor, as in a
-    /// <see cref="TbRichTextEditor.TransformPaste"/>. An image, which has no runs, is returned as it is.</summary>
+    /// <summary>Creates a paragraph like this one with other runs: the same kind, level, cell, block, alignment,
+    /// direction and language. Use it to change a paragraph's text or formats without knowing each kind's
+    /// constructor, as in a <see cref="TbRichTextEditor.TransformPaste"/>. An image, which has no runs, is returned as
+    /// it is.</summary>
     /// <param name="runs">The new runs, in order.</param>
     /// <exception cref="ArgumentException">The paragraph is a rule, a page break or an image and the runs have text.
     /// </exception>
@@ -141,8 +142,8 @@ public sealed class RichTextParagraph
         }
 
         return Cell is not null ? new(runs, Cell)
-            : Block is not null ? new(runs, Block) { Alignment = Alignment, Direction = Direction }
-            : new(runs, Kind, Level) { Alignment = Alignment, Direction = Direction };
+            : Block is not null ? new(runs, Block) { Alignment = Alignment, Direction = Direction, Language = Language }
+            : new(runs, Kind, Level) { Alignment = Alignment, Direction = Direction, Language = Language };
     }
 
     /// <summary>The runs, in order. An empty paragraph has none.</summary>
@@ -209,6 +210,63 @@ public sealed class RichTextParagraph
                 : throw new ArgumentException("Only a paragraph, a heading, a quote or a block of the app's own can "
                     + "have a direction.", nameof(value));
         }
+    }
+
+    /// <summary>The language the paragraph's text is in, as a BCP 47 tag such as <c>ar</c> or <c>fr-CA</c>, so a
+    /// screen reader reads it in that language; null when it has none of its own and follows the page. The kinds that
+    /// can be aligned can have a language; every other kind has none. The tag's form is checked, not its parts against
+    /// the registry, and spaces around it are trimmed. The tag is put in its usual case, with the language in
+    /// lowercase, a script in title case and a region in capitals, so <c>AR-SA</c> becomes <c>ar-SA</c>.
+    /// </summary>
+    /// <exception cref="ArgumentException">The tag isn't a well-formed language tag, or a language is given to a
+    /// paragraph that can't be aligned.</exception>
+    public string? Language
+    {
+        get;
+        init
+        {
+            if (value is null)
+            {
+                field = null;
+                return;
+            }
+
+            var tag = LanguageTag(value) ?? throw new ArgumentException(
+                $"\"{value}\" isn't a well-formed language tag, such as \"ar\" or \"fr-CA\".", nameof(value));
+            field = CanAlign(Kind) ? tag
+                : throw new ArgumentException("Only a paragraph, a heading, a quote or a block of the app's own can "
+                    + "have a language.", nameof(value));
+        }
+    }
+
+    // A tag shaped as BCP 47 says, without checking its parts against the registry: a language of two to eight letters,
+    // or x for a private-use tag, then parts of one to eight letters or digits, joined by hyphens. It comes back in the
+    // usual case, or null when it isn't one. The editor's script reads tags the same way.
+    internal static string? LanguageTag(string value)
+    {
+        var parts = value.Trim().Split('-');
+        var first = parts[0];
+        var wellFormed = (first.Length is >= 2 and <= 8 && first.All(char.IsAsciiLetter)
+                || (first is "x" or "X" && parts.Length > 1))
+            && parts.Skip(1).All(part => part.Length is >= 1 and <= 8 && part.All(char.IsAsciiLetterOrDigit));
+        if (!wellFormed)
+        {
+            return null;
+        }
+
+        // Everything after a single-letter part, such as x, is lowercase.
+        var single = first.Length == 1;
+        for (var i = 0; i < parts.Length; i++)
+        {
+            var part = parts[i].ToLowerInvariant();
+            single |= i > 0 && part.Length == 1;
+            parts[i] = i == 0 || single ? part
+                : part.Length == 2 ? part.ToUpperInvariant()
+                : part.Length == 4 && part.All(char.IsAsciiLetter) ? char.ToUpperInvariant(part[0]) + part[1..]
+                : part;
+        }
+
+        return string.Join('-', parts);
     }
 
     internal static bool IsListItem(RichTextParagraphKind kind) =>

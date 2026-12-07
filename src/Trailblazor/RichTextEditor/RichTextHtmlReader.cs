@@ -163,9 +163,17 @@ internal sealed partial class RichTextHtmlReader
 
     private string Marks => _open.Count > 0 ? _open[^1].Marks : "";
 
+    private string? Language => _open.Count > 0 ? _open[^1].Language : null;
+
     private LinkState OpenLink => _open.Count > 0 ? _open[^1].Link : default;
 
     private BlockContext OpenContext => _open.Count > 0 ? _open[^1].Context : default;
+
+    // The open element that an element or text (#text) goes in: the innermost, except that a browser moves what is
+    // directly in a table, outside its cells, into the table's parent.
+    private Element? Around(string name) => _open.Count == 0 ? null
+        : name != "table" && !TableParts.Contains(name) && _open[^1].Name is "table" or "tbody" or "thead" or "tfoot"
+            or "tr" && FosteringTable() is { } table ? table.Parent : _open[^1];
 
     private string? Link => _formats.HasFlag(RichTextFormats.Link) ? OpenLink.Kept : null;
 
@@ -421,10 +429,13 @@ internal sealed partial class RichTextHtmlReader
             && RichTextMark.IsElement(ownMark) == (name != "span") ? ownMark : null;
         var formats = FormatsOf(ownMark is null ? name : "span", attributes.Style, Formats, link.Target is not null);
         var element = new Element(name, attributes.Style, own, formats, link,
-            ContextOf(name, attributes, OpenContext), block, InPre || pre, skipped: false, _paragraphs.Count)
+            ContextOf(name, attributes, Around(name)?.Context ?? default), block, InPre || pre, skipped: false,
+            _paragraphs.Count)
         {
             OwnColor = name == "span" && _formats.HasFlag(RichTextFormats.Color) ? attributes.Color : null,
             OwnMark = ownMark,
+            // The body's language is the source document's own, not its text's.
+            OwnLanguage = name is "html" or "body" ? null : attributes.Language,
         };
         if (!Push(element))
         {
@@ -603,8 +614,11 @@ internal sealed partial class RichTextHtmlReader
             var entry = _formatting[i]!;
             var link = LinkOf(entry.Name, entry.Own, OpenLink);
             var reopened = new Element(entry.Name, entry.Style, entry.Own,
-                FormatsOf(entry.Name, entry.Style, Formats, link.Target is not null), link, OpenContext, block: false,
-                InPre, skipped: false, _paragraphs.Count);
+                FormatsOf(entry.Name, entry.Style, Formats, link.Target is not null), link,
+                Around(entry.Name)?.Context ?? default, block: false, InPre, skipped: false, _paragraphs.Count)
+            {
+                OwnLanguage = entry.OwnLanguage,
+            };
             if (!Push(reopened))
             {
                 return;
@@ -623,6 +637,8 @@ internal sealed partial class RichTextHtmlReader
         }
 
         element.Color = element.OwnColor ?? Color;
+        element.Language = element.OwnLanguage ?? Around(element.Name)?.Language;
+        element.Parent = _open.Count > 0 ? _open[^1] : null;
         element.Marks = element.OwnMark is null ? Marks : RichTextMark.Join([.. Marks.Split(' ',
             StringSplitOptions.RemoveEmptyEntries), element.OwnMark]);
         _open.Add(element);
@@ -759,7 +775,7 @@ internal sealed partial class RichTextHtmlReader
             {
                 var empty = Resolve(element.Context);
                 _numberedMarker = false;
-                _paragraphs.Add(ParagraphOf([], empty));
+                _paragraphs.Add(ParagraphOf([], empty, LanguageOf([], empty)));
             }
 
             if (element.FosteredInto is { } table)
@@ -781,7 +797,8 @@ internal sealed partial class RichTextHtmlReader
         }
 
         table.Fostered = null;
-        var paragraph = ParagraphOf(Shown(fostered), Resolve(table.Context));
+        var shape = Resolve(table.Parent?.Context ?? default);
+        var paragraph = ParagraphOf(Shown(fostered), shape, LanguageOf(fostered, shape));
         if (paragraph.Runs.Count > 0 || fostered.Exists(piece => piece.Text.Contains('\n')))
         {
             _paragraphs.Insert(table.FirstParagraph++, paragraph);
@@ -789,7 +806,7 @@ internal sealed partial class RichTextHtmlReader
     }
 
     // An element's own heading, quote, list item, Word list paragraph or block of the app's own, if the schema
-    // allows it, else its parent's, and a block's own direction and alignment, else its parent's.
+    // allows it, else its parent's, and a block's own direction, alignment and language, else its parent's.
     private BlockContext ContextOf(string name, Attributes attributes, BlockContext parent)
     {
         var (style, ownBlock) = (attributes.Style, attributes.Block);
@@ -799,6 +816,7 @@ internal sealed partial class RichTextHtmlReader
         if (Blocks.Contains(name))
         {
             context = Aligned(name, attributes, context);
+            context = context with { Language = attributes.Language ?? context.Language };
         }
 
         var own = name switch
@@ -919,18 +937,37 @@ internal sealed partial class RichTextHtmlReader
         var (aligns, directs) = (_schema.Alignment && canAlign, _schema.Direction && canAlign);
         return new(kind, level, context.Block, aligns ? context.Alignment : RichTextAlignment.Start,
             directs ? context.Direction : RichTextDirection.Auto,
-            aligns && directs && context.Sided && context.Direction == RichTextDirection.Auto, context.RightToLeft);
+            aligns && directs && context.Sided && context.Direction == RichTextDirection.Auto, context.RightToLeft,
+            context.Language);
     }
 
     // A block of the app's own is made by its name, and every other kind by its kind and level. Where the schema keeps
     // directions, a paragraph without one is shown with dir="auto", so its left or right is read by its first letter.
-    private static RichTextParagraph ParagraphOf(List<RichTextRun> runs, ParagraphShape block)
+    private static RichTextParagraph ParagraphOf(List<RichTextRun> runs, ParagraphShape block, string? language)
     {
         var alignment = block.Sided && FirstLetterRunsRightToLeft(runs) is { } rightToLeft
             && rightToLeft != block.RightToLeft ? Opposite(block.Alignment) : block.Alignment;
         return block.Block is null
-            ? new(runs, block.Kind, block.Level) { Alignment = alignment, Direction = block.Direction }
-            : new(runs, block.Block) { Alignment = alignment, Direction = block.Direction };
+            ? new(runs, block.Kind, block.Level)
+            {
+                Alignment = alignment, Direction = block.Direction, Language = language,
+            }
+            : new(runs, block.Block) { Alignment = alignment, Direction = block.Direction, Language = language };
+    }
+
+    // The language all the paragraph's letters are in, else its block's, where the schema keeps languages and the
+    // paragraph's kind can have one. An empty or malformed lang, held as "", means none.
+    private string? LanguageOf(List<Piece> pieces, ParagraphShape block)
+    {
+        if (!_schema.Language || !RichTextParagraph.CanAlign(block.Kind))
+        {
+            return null;
+        }
+
+        var languages = pieces.Where(piece => piece.Text.EnumerateRunes().Any(Rune.IsLetter))
+            .Select(piece => piece.Language).Distinct().Take(2).ToList();
+        var language = languages.Count == 1 ? languages[0] : block.Language;
+        return language is "" ? null : language;
     }
 
     // Whether the first letter, or left-to-right or right-to-left mark, runs right to left, as dir="auto" decides, or
@@ -1057,7 +1094,8 @@ internal sealed partial class RichTextHtmlReader
         if (FosteringTable() is { } table)
         {
             (table.Fostered ??= []).Add(
-                new Piece(text, Formats & _formats, Link, pre, _mentionElement?.Mention, Color, Marks));
+                new Piece(text, Formats & _formats, Link, pre, _mentionElement?.Mention, Color, Marks,
+                    Around("#text")?.Language));
             return;
         }
 
@@ -1068,7 +1106,7 @@ internal sealed partial class RichTextHtmlReader
             _runs = [];
         }
 
-        _runs.Add(new Piece(text, Formats & _formats, Link, pre, _mentionElement?.Mention, Color, Marks));
+        _runs.Add(new Piece(text, Formats & _formats, Link, pre, _mentionElement?.Mention, Color, Marks, Language));
         var shown = text.TrimEnd(' ');
         if (shown.Length > 0)
         {
@@ -1097,7 +1135,8 @@ internal sealed partial class RichTextHtmlReader
         }
 
         var hasBreak = _runs.Exists(run => run.Text.Contains('\n'));
-        var paragraph = ParagraphOf(TakeRuns(), _block);
+        var language = LanguageOf(_runs, _block);
+        var paragraph = ParagraphOf(TakeRuns(), _block, language);
         // A line break shows a line even with nothing on it, such as a <br> between two paragraphs.
         if (paragraph.Runs.Count > 0 || hasBreak)
         {
@@ -1307,6 +1346,8 @@ internal sealed partial class RichTextHtmlReader
         string? align = null;
         string? ownAlign = null;
         string? direction = null;
+        string? language = null;
+        string? xmlLanguage = null;
         string? pageBreak = null;
         string? block = null;
         string? mark = null;
@@ -1405,10 +1446,21 @@ internal sealed partial class RichTextHtmlReader
             {
                 pageBreak = Keyword(value);
             }
+            else if (language is null && name.Equals("lang", StringComparison.OrdinalIgnoreCase))
+            {
+                language = HtmlCharacterReferences.DecodeAttribute(value);
+            }
+            else if (xmlLanguage is null && name.Equals("xml:lang", StringComparison.OrdinalIgnoreCase))
+            {
+                xmlLanguage = HtmlCharacterReferences.DecodeAttribute(value);
+            }
         }
 
+        // An empty or malformed lang still hides the language around it, as in a browser, so it's kept as "".
+        var tag = language ?? xmlLanguage;
         return new(style ?? "", href, source, alt, mention is null ? null : new(mention, trigger ?? ""),
-            RichTextRun.ColorOf(color), mark, block, align, ownAlign, direction, pageBreak, selfClosing);
+            RichTextRun.ColorOf(color), mark, block, align, ownAlign, direction, pageBreak, selfClosing,
+            tag is null ? null : RichTextParagraph.LanguageTag(tag) ?? "");
 
         static string Keyword(string value) => HtmlCharacterReferences.DecodeAttribute(value).Trim().ToLowerInvariant();
     }
@@ -1558,6 +1610,15 @@ internal sealed partial class RichTextHtmlReader
         // The app's marks the text inside has: its own and those around it, joined as a run keeps them.
         public string Marks { get; set; } = "";
 
+        // Its own lang or xml:lang, as Attributes holds it.
+        public string? OwnLanguage { get; init; }
+
+        // The language of the text inside: its own, or the one around it.
+        public string? Language { get; set; }
+
+        // The element that was innermost when it opened.
+        public Element? Parent { get; set; }
+
         public bool IsOpen { get; set; }
 
         // Rises with each element opened, so of two open elements the one with the higher serial is above.
@@ -1593,7 +1654,7 @@ internal sealed partial class RichTextHtmlReader
     }
 
     private readonly record struct Piece(string Text, RichTextFormats Formats, string? Link, bool Pre,
-        MentionMark? Mention, Tone? Color, string Marks = "");
+        MentionMark? Mention, Tone? Color, string Marks = "", string? Language = null);
 
     // A mention span's id and trigger. A class, so two spans for the same item stay two mentions.
     private sealed class MentionMark(string id, string trigger)
@@ -1610,21 +1671,23 @@ internal sealed partial class RichTextHtmlReader
     private readonly record struct LinkState(string? Target, string? Kept);
 
     // The kind and level of paragraph an element's text goes in, the count of lists around it, its alignment, whether
-    // that came from left or right, its direction, and the direction its left and right were read by.
+    // that came from left or right, its direction, the direction its left and right were read by, and its language.
     private readonly record struct BlockContext(RichTextParagraphKind Kind, int Level, bool WordList, int Lists,
         bool Ordered, string? Block = null, RichTextAlignment Alignment = RichTextAlignment.Start, bool Sided = false,
-        RichTextDirection Direction = RichTextDirection.Auto, bool RightToLeft = false);
+        RichTextDirection Direction = RichTextDirection.Auto, bool RightToLeft = false, string? Language = null);
 
     // What a paragraph is made as: its kind and level, the name of a block of the app's own, its alignment, its
-    // direction, whether its left or right is read again by its first letter, and the direction it was read by.
+    // direction, whether its left or right is read again by its first letter, the direction it was read by, and the
+    // language of its block.
     private readonly record struct ParagraphShape(RichTextParagraphKind Kind, int Level, string? Block,
-        RichTextAlignment Alignment, RichTextDirection Direction, bool Sided, bool RightToLeft);
+        RichTextAlignment Alignment, RichTextDirection Direction, bool Sided, bool RightToLeft, string? Language);
 
     // A start tag's style, href, src and alt, the id and trigger of a mention, its text color, the mark and the block
-    // it names, its align, data-tb-align, dir and data-tb-break in lowercase, and whether it closed itself.
+    // it names, its align, data-tb-align, dir and data-tb-break in lowercase, whether it closed itself, and its lang
+    // (or xml:lang) as a tag in its usual case, "" when empty or malformed and null when it has none.
     private readonly record struct Attributes(string Style, string? Href, string? Source, string? Alt,
         MentionMark? Mention, Tone? Color, string? Mark, string? Block, string? Align, string? OwnAlign,
-        string? Direction, string? Break, bool SelfClosing);
+        string? Direction, string? Break, bool SelfClosing, string? Language);
 
     private enum Scope
     {

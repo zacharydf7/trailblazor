@@ -41,6 +41,11 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
     public async Task<RichTextDirection> DirectionOfAsync(string paragraph) =>
         (await ParagraphWithAsync(paragraph)).Direction;
 
+    /// <summary>The language of the paragraph with this text, as its BCP 47 tag, read from <see cref="HtmlAsync"/>: a
+    /// <c>'\n'</c> in the text is a line break. Null for a paragraph without a language of its own. Throws when no
+    /// paragraph, or more than one, has the text.</summary>
+    public async Task<string?> LanguageOfAsync(string paragraph) => (await ParagraphWithAsync(paragraph)).Language;
+
     /// <summary>Gives the paragraph with this text a direction as its toolbar buttons do: puts the caret at the
     /// paragraph's end, presses Left-to-right or Right-to-left (for <see cref="RichTextDirection.Auto"/>, the pressed
     /// one, which takes the direction off), and leaves the editor, which commits it, then waits until the app has it.
@@ -107,13 +112,15 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
         await BlurAndWaitAsync();
     }
 
-    // Keeps every kind of block, the alignment and the direction; the HTML already holds only what the editor allows.
+    // Keeps every kind of block, the alignment, the direction and the language; the HTML already holds only what the
+    // editor allows.
     private static readonly RichTextSchema Readable = new()
     {
         Blocks = RichTextSchema.Default.Blocks | RichTextBlocks.Images | RichTextBlocks.Tables
             | RichTextBlocks.PageBreaks,
         Alignment = true,
         Direction = true,
+        Language = true,
     };
 
     // Puts the caret after the paragraph's own text, before its closing line break and any list nested in it.

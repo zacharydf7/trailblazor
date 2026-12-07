@@ -1,15 +1,15 @@
 namespace Trailblazor;
 
 /// <summary>What a <see cref="RichTextDocument"/> may keep when it reads HTML: its formats, its kinds of block, the
-/// URL schemes its links and images may use, and whether it keeps mentions, alignment and direction. A format it
-/// doesn't allow is dropped while its text stays, a block it doesn't allow gives way to an allowed block around it or a
-/// plain paragraph, a rule, image or page break it doesn't allow is dropped, a mention it doesn't allow is plain text,
-/// an alignment it doesn't allow leaves the paragraph aligned to the start, and a direction it doesn't allow leaves the
-/// paragraph following the element it's shown in.</summary>
+/// URL schemes its links and images may use, and whether it keeps mentions, alignment, direction and language. A
+/// format it doesn't allow is dropped while its text stays, a block it doesn't allow gives way to an allowed block
+/// around it or a plain paragraph, a rule, image or page break it doesn't allow is dropped, a mention it doesn't allow
+/// is plain text, an alignment it doesn't allow leaves the paragraph aligned to the start, and a direction or language
+/// it doesn't allow leaves the paragraph following the element it's shown in.</summary>
 public sealed record RichTextSchema
 {
     /// <summary>Every format and every block but images, tables and page breaks, links that use <c>http</c>,
-    /// <c>https</c>, <c>mailto</c> or <c>tel</c>, no mentions, no alignment and no direction.</summary>
+    /// <c>https</c>, <c>mailto</c> or <c>tel</c>, no mentions, no alignment, no direction and no language.</summary>
     public static RichTextSchema Default { get; } = new();
 
     /// <summary>The formats to keep. Without <see cref="RichTextFormats.Link"/>, every link becomes plain text.
@@ -45,6 +45,15 @@ public sealed record RichTextSchema
     /// leaves every paragraph <see cref="RichTextDirection.Auto"/>.</summary>
     public bool Direction { get; init; }
 
+    /// <summary>Whether to keep the language each paragraph is in, as <see cref="RichTextParagraph.Language"/>. A
+    /// paragraph takes the language all its letters are in, from <c>lang</c> on the nearest element around them, such
+    /// as the <c>span</c> Word writes around a paragraph in another language, or else the language of the paragraph or
+    /// a block around it. <c>xml:lang</c> counts on an element without <c>lang</c>. An empty or malformed tag means no
+    /// language, even inside an element that has one, and <c>lang</c> on <c>html</c> or <c>body</c>, the source
+    /// document's own language, isn't read. Defaults to false, which leaves every paragraph without a language.
+    /// </summary>
+    public bool Language { get; init; }
+
     /// <summary>The names of the app's own marks to keep, each a <see cref="RichTextMark"/>'s name. A mark's element,
     /// or a <c>span</c> with its name in <c>data-tb-mark</c>, reads as text with that mark when the name is listed
     /// here, and as its text alone otherwise. Defaults to none.</summary>
@@ -68,20 +77,20 @@ public sealed record RichTextSchema
     } = [];
 
     /// <summary>Whether this schema keeps the same formats, blocks, link schemes, image schemes, mentions, marks,
-    /// blocks of the app's own, alignment and direction as another, with the schemes, the marks and those blocks listed
-    /// in the same order; schemes compare without regard to case.</summary>
+    /// blocks of the app's own, alignment, direction and language as another, with the schemes, the marks and those
+    /// blocks listed in the same order; schemes compare without regard to case.</summary>
     /// <param name="other">The schema to compare with.</param>
     public bool Equals(RichTextSchema? other) => other is not null && Formats == other.Formats
         && Blocks == other.Blocks && LinkSchemes.SequenceEqual(other.LinkSchemes, StringComparer.OrdinalIgnoreCase)
         && ImageSchemes.SequenceEqual(other.ImageSchemes, StringComparer.OrdinalIgnoreCase)
         && Mentions == other.Mentions && Marks.SequenceEqual(other.Marks, StringComparer.Ordinal)
         && CustomBlocks.SequenceEqual(other.CustomBlocks, StringComparer.Ordinal) && Alignment == other.Alignment
-        && Direction == other.Direction;
+        && Direction == other.Direction && Language == other.Language;
 
     /// <summary>A hash code that equal schemas share.</summary>
     public override int GetHashCode() =>
         HashCode.Combine(Formats, Blocks, LinkSchemes.Count, ImageSchemes.Count, Mentions, Marks.Count,
-            CustomBlocks.Count, (Alignment, Direction));
+            CustomBlocks.Count, (Alignment, Direction, Language));
 
     internal bool AllowsLink(string url) => Allows(LinkSchemes, url);
 

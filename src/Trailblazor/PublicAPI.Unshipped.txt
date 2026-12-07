@@ -41,11 +41,15 @@ Trailblazor.RichTextParagraph.Alignment.get -> Trailblazor.RichTextAlignment
 Trailblazor.RichTextParagraph.Alignment.init -> void
 Trailblazor.RichTextParagraph.Direction.get -> Trailblazor.RichTextDirection
 Trailblazor.RichTextParagraph.Direction.init -> void
+Trailblazor.RichTextParagraph.Language.get -> string?
+Trailblazor.RichTextParagraph.Language.init -> void
 Trailblazor.RichTextParagraphKind.PageBreak = 11 -> Trailblazor.RichTextParagraphKind
 Trailblazor.RichTextSchema.Alignment.get -> bool
 Trailblazor.RichTextSchema.Alignment.init -> void
 Trailblazor.RichTextSchema.Direction.get -> bool
 Trailblazor.RichTextSchema.Direction.init -> void
+Trailblazor.RichTextSchema.Language.get -> bool
+Trailblazor.RichTextSchema.Language.init -> void
 Trailblazor.SchedulerLabels
 Trailblazor.SchedulerLabels.<Clone>$() -> Trailblazor.SchedulerLabels!
 Trailblazor.SchedulerLabels.AllDay.get -> string?
@@ -119,6 +123,8 @@ Trailblazor.TbRichTextEditor.AllowAlignment.get -> bool
 Trailblazor.TbRichTextEditor.AllowAlignment.set -> void
 Trailblazor.TbRichTextEditor.AllowDirection.get -> bool
 Trailblazor.TbRichTextEditor.AllowDirection.set -> void
+Trailblazor.TbRichTextEditor.AllowLanguage.get -> bool
+Trailblazor.TbRichTextEditor.AllowLanguage.set -> void
 Trailblazor.TbScheduler<TEvent>
 Trailblazor.TbScheduler<TEvent>.AriaLabel.get -> string!
 Trailblazor.TbScheduler<TEvent>.AriaLabel.set -> void

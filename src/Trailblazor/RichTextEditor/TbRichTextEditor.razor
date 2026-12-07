@@ -328,6 +328,17 @@
     [Parameter]
     public bool AllowDirection { get; set; }
 
+    /// <summary>Keeps the language each paragraph is in, from <c>lang</c> in the value and in text pasted in, as
+    /// <see cref="RichTextSchema.Language"/> describes, so a screen reader reads a paragraph in another language, such
+    /// as an Arabic paragraph pasted from Word, in that language. The editor shows each paragraph with its <c>lang</c>
+    /// too. Enter starts the next paragraph in the same language, and pasted paragraphs take the language of the
+    /// paragraph at the caret when they have none, and the first takes it when it joins the text before the caret, as
+    /// with direction. The toolbar has no button for it: the editor keeps the languages it's given, and an app can set
+    /// one through <see cref="TransformPaste"/> or the value. The same kinds that can be aligned can have a language. A
+    /// paragraph with one is written with <c>lang</c>, such as <c>&lt;p lang="ar"&gt;</c>. Off by default.</summary>
+    [Parameter]
+    public bool AllowLanguage { get; set; }
+
     /// <summary>The URL schemes a link may use, as <see cref="RichTextSchema.LinkSchemes"/> describes: a link pasted in
     /// with any other is dropped, and the link dialog won't take one. Defaults to <c>http</c>, <c>https</c>,
     /// <c>mailto</c> and <c>tel</c>.</summary>
@@ -754,7 +765,7 @@
         Formats = Formats, Blocks = Blocks, LinkSchemes = LinkSchemes, ImageSchemes = ImageSchemes,
         Mentions = KeepsMentions, Marks = [.. (Marks ?? []).Select(mark => mark.Name)],
         CustomBlocks = [.. (CustomBlocks ?? []).Select(block => block.Name)], Alignment = AllowAlignment,
-        Direction = AllowDirection,
+        Direction = AllowDirection, Language = AllowLanguage,
     };
 
     // The value as the editor holds it: parsed, so only the allowed formats and safe markup reach the page.
@@ -853,6 +864,7 @@
         mentions = KeepsMentions ? MentionTriggers : null,
         align = AllowAlignment,
         direction = AllowDirection,
+        language = AllowLanguage,
         pageBreak = PageBreakLabel,
         print = ShowPrint && !Disabled ? PageSetup?.PageRule() ?? "" : null,
         counts = TelemetryName is not null,

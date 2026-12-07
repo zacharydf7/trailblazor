@@ -276,8 +276,9 @@
                             until the app has it. <code>MentionAsync(typed, suggestion)</code> mentions an item the
                             app suggests, and <code>SlashCommandAsync(typed, command)</code> runs one of the app's
                             slash commands. <code>Html</code> reads the editor's text as canonical HTML, and
-                            <code>AlignmentOf(text)</code> and <code>DirectionOf(text)</code> read the alignment and
-                            direction of the paragraph with that text.
+                            <code>AlignmentOf(text)</code>, <code>DirectionOf(text)</code> and
+                            <code>LanguageOf(text)</code> read the alignment, direction and language of the paragraph
+                            with that text.
                         </td>
                     </tr>
                     <tr>
@@ -2680,8 +2681,8 @@
             + "editor's text as canonical HTML, typed or committed. `AlignAsync(text, alignment)` and "
             + "`SetDirectionAsync(text, direction)` click a toolbar button with the caret in the paragraph with that "
             + "text, `InsertPageBreakAsync(text)` presses Ctrl+Enter at its end, and each waits until the app has the "
-            + "value; `AlignmentOfAsync(text)` and `DirectionOfAsync(text)` read the paragraph's alignment and "
-            + "direction."),
+            + "value; `AlignmentOfAsync(text)`, `DirectionOfAsync(text)` and `LanguageOfAsync(text)` read the "
+            + "paragraph's alignment, direction and language."),
         new("Transfer list", "Its label", "`TransferList(label).MoveAsync(items)` moves items to the chosen list, "
             + "`MoveBackAsync(items)` moves them back, and `ChosenAsync()` reads the chosen ones."),
         new("Calendar", "Its label", "`Calendar(label).ChooseAsync(date)` picks a date as a user would, through the "

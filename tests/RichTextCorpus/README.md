@@ -6,7 +6,9 @@ paste every sample into the editor and check that its engine reads it as `RichTe
 editor's schema, so the two readers agree. A sample that also has a `<name>.layout.expected.html` is read a second
 time with alignment and page breaks kept, in `RichTextLayoutTests` and the browser's `RichTextEditorLayoutTests`. A
 sample that has a `<name>.direction.expected.html` is read once more with each paragraph's direction kept too, in
-`RichTextDirectionTests` and the browser's `RichTextEditorDirectionTests`.
+`RichTextDirectionTests` and the browser's `RichTextEditorDirectionTests`. A sample that has a
+`<name>.language.expected.html` is read with each paragraph's language kept, in `RichTextLanguageTests` and the
+browser's `RichTextEditorLanguageTests`.
 
 | Sample | Source |
 | --- | --- |
@@ -22,8 +24,9 @@ sample that has a `<name>.direction.expected.html` is read once more with each p
 | `images.html` | Hand-built: images in paragraphs, a list item, a quote, a link, bold text and preformatted text, with line breaks after them, alt text that has a line break or quotes, is empty or is missing, and sources that are relative, padded, missing, `http:` or `javascript:`. |
 | `tables.html` | Hand-built: a caption, a header row, formats, links and line breaks in cells, paragraphs, lists, a rule, an image and a table inside cells, a spanning cell, an empty row, cells and rows left open, text between cells, a paragraph and a rule directly in a table with text before and after them, a heading after the cells, and a header cell outside the first row. |
 | `mentions.html` | Hand-built: mention spans with tags, extra space and line breaks inside, one inside another, one in a link, one with no id and a trigger its text doesn't start with, an id and text that need escaping, the attribute on an element that isn't a span, two for the same item side by side, one in bold in a list, one with spaces at its edges and an empty one. Its expected value is read with the default schema, so its mentions are plain text; `RichTextEditorMentionTests` reads it with mentions kept. |
-| `word-layout.html` | Hand-built from the HTML Word puts on the clipboard: aligned paragraphs and a heading, `align` attributes, right-to-left text, an aligned list item, and page breaks as a `<br>` with `page-break-before:always`, alone and inside a paragraph. |
+| `word-layout.html` | Hand-built from the HTML Word puts on the clipboard: aligned paragraphs and a heading, `align` attributes, right-to-left text in spans that give its language, an aligned list item, and page breaks as a `<br>` with `page-break-before:always`, alone and inside a paragraph. |
 | `google-docs-layout.html` | Hand-built from the HTML Google Docs puts on the clipboard: `text-align` on paragraphs, a heading and a list item, right-to-left text, and page breaks as an `<hr>` with `page-break-before:always`. Replace it with a real copy. |
-| `layout-forms.html` | Hand-built: one of each form of alignment and page break the readers take or refuse, such as `data-tb-align` in capitals, `!important`, `-webkit-center`, `<center>`, `align` on a table and a cell, direction from a parent and from a style over `dir`, `break-after: PAGE`, and page-break styles that leave a rule. |
+| `layout-forms.html` | Hand-built: one of each form of alignment and page break the readers take or refuse, such as `data-tb-align` in capitals, `!important`, `-webkit-center`, `<center>`, `align` on a table and a cell, direction from a parent and from a style over `dir`, `break-after: PAGE`, page-break styles that leave a rule, and text and a block directly in a table, which take the direction and alignment around the table. |
+| `languages.html` | Hand-built: one of each form of language the readers take or refuse, such as `lang` in capitals, `xml:lang` alone and beside `lang`, a language from a block around, from spans around all of a paragraph's letters and from spans around only some, an empty, malformed or padded tag, a private-use tag, `lang` on the body and on a list item, and text, a block and bold text directly in a table, which take the language around the table, with a twin for direction and alignment. |
 
 The samples copied from Word keep everything Word wrote, except that the user folder in its file paths is renamed.

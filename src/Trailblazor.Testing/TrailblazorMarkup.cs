@@ -6167,6 +6167,11 @@ public sealed class TbRichTextEditorDriver : TbFieldDriver
     /// when no paragraph, or more than one, has the text.</summary>
     public RichTextDirection DirectionOf(string paragraph) => ParagraphWith(paragraph).Direction;
 
+    /// <summary>The language of the paragraph with this text, as its BCP 47 tag, read from <see cref="Html"/>: a
+    /// <c>'\n'</c> in the text is a line break. Null for a paragraph without a language of its own. Throws when no
+    /// paragraph, or more than one, has the text.</summary>
+    public string? LanguageOf(string paragraph) => ParagraphWith(paragraph).Language;
+
     private RichTextParagraph ParagraphWith(string text)
     {
         var found = RichTextDocument.Parse(Html, Readable).Paragraphs.Where(each => each.Text == text).ToList();
@@ -6175,13 +6180,15 @@ public sealed class TbRichTextEditorDriver : TbFieldDriver
             : $"The editor has {found.Count} paragraphs \"{text}\", so which one to read is unclear.");
     }
 
-    // Keeps every kind of block, the alignment and the direction; the HTML already holds only what the editor allows.
+    // Keeps every kind of block, the alignment, the direction and the language; the HTML already holds only what the
+    // editor allows.
     private static readonly RichTextSchema Readable = new()
     {
         Blocks = RichTextSchema.Default.Blocks | RichTextBlocks.Images | RichTextBlocks.Tables
             | RichTextBlocks.PageBreaks,
         Alignment = true,
         Direction = true,
+        Language = true,
     };
 
     private IElement Unlocked()
@@ -6263,9 +6270,10 @@ public sealed class TbRichTextEditorDriver : TbFieldDriver
         var put = RichTextDocument.Parse(html, events.Schema ?? RichTextSchema.Default).Paragraphs;
         var before = typed[..^(query.Trigger.Length + query.Text.Length)];
         var line = new RichTextParagraph([new(before)]);
-        // As the script puts the HTML in: text joins the line being typed, keeping its alignment and direction only
-        // when nothing was typed; a heading, quote or list starts under it, or in its place when nothing was typed;
-        // and a rule, page break, image or table stands apart, with a paragraph after it when it comes last.
+        // As the script puts the HTML in: text joins the line being typed, keeping its alignment, direction and
+        // language only when nothing was typed; a heading, quote or list starts under it, or in its place when
+        // nothing was typed; and a rule, page break, image or table stands apart, with a paragraph after it when it
+        // comes last.
         IEnumerable<RichTextParagraph> text = put switch
         {
             [{ Kind: RichTextParagraphKind.Paragraph } first, ..] =>
@@ -6274,6 +6282,7 @@ public sealed class TbRichTextEditorDriver : TbFieldDriver
                 {
                     Alignment = before.Length == 0 ? first.Alignment : default,
                     Direction = before.Length == 0 ? first.Direction : default,
+                    Language = before.Length == 0 ? first.Language : null,
                 },
                 .. put.Skip(1),
             ],

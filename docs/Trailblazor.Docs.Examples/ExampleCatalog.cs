@@ -11383,10 +11383,9 @@ public static class ExampleCatalog
                 new("alignment-and-page-breaks", "Alignment and page breaks", "`AllowAlignment` adds Align start, "
                     + "Align center, Align end and Justify buttons to the toolbar, which align the selected "
                     + "paragraphs, headings, quotes and blocks of your own. Start and end follow the way the text "
-                    + "runs, not its language: the paragraph's own direction with `AllowDirection` (see Mixed "
-                    + "directions), or else the direction of the element the text is shown in, from `dir` on the "
-                    + "editor or the page. Align start is the left in a left-to-right page and the right under "
-                    + "`dir=\"rtl\"`. "
+                    + "runs, not its language: the paragraph's own direction with `AllowDirection` (see below), or "
+                    + "else the direction of the element the text is shown in, from `dir` on the editor or the page. "
+                    + "Align start is the left in a left-to-right page and the right under `dir=\"rtl\"`. "
                     + "With `RichTextBlocks.PageBreaks` in `Blocks`, the Page break button or Ctrl+Enter (Cmd+Enter "
                     + "on macOS) puts in a page break, which shows as a dashed line with its name under it and starts "
                     + "a new page when the text is printed.\n\n"
@@ -11400,17 +11399,17 @@ public static class ExampleCatalog
                     + "- Text pasted from a right-to-left document keeps its alignment as start or end by its own "
                     + "`dir`. Without `AllowDirection` the value doesn't keep that direction, so shown in a "
                     + "left-to-right editor or page the text lines up on the other side; with it, each paragraph "
-                    + "keeps its direction and its side, as Mixed directions shows.\n"
+                    + "keeps its direction and its side, as Mixed directions and languages shows.\n"
                     + "- `ToMarkdown` leaves alignment out, writing an aligned paragraph or heading as an unaligned "
                     + "one, and leaves page breaks out.",
                     typeof(RichTextEditorLayoutExample)),
-                new("mixed-directions", "Mixed directions", "`AllowDirection` lets each paragraph run left to right "
-                    + "or right to left, for text that mixes languages, such as an English letter quoting an Arabic "
-                    + "address. The Left-to-right and Right-to-left buttons, after the alignment buttons, set the "
-                    + "selected paragraphs' direction, or take it off again when they all have it. A paragraph "
-                    + "without a direction runs the way its first letter does, so Arabic typed into a left-to-right "
-                    + "editor starts on the right on its own. Align start and Align end follow each paragraph's own "
-                    + "direction.\n\n"
+                new("mixed-directions", "Mixed directions and languages", "`AllowDirection` lets each paragraph run "
+                    + "left to right or right to left, for text that mixes languages, such as an English letter "
+                    + "quoting an Arabic address. The Left-to-right and Right-to-left buttons, after the alignment "
+                    + "buttons, set the selected paragraphs' direction, or take it off again when they all have it. A "
+                    + "paragraph without a direction runs the way its first letter does, so Arabic typed into a "
+                    + "left-to-right editor starts on the right on its own. Align start and Align end follow each "
+                    + "paragraph's own direction.\n\n"
                     + "- In the value, a paragraph with a direction has `dir=\"ltr\"` or `dir=\"rtl\"`, which the "
                     + "browser follows wherever the value is shown. A paragraph without one has no `dir`, and "
                     + "follows the element the value is shown in: give it a direction to keep its side there too.\n"
@@ -11421,7 +11420,13 @@ public static class ExampleCatalog
                     + "Google Docs writes `dir=\"ltr\"` on every left-to-right paragraph, so those keep it too.\n"
                     + "- For text that runs one way throughout, set `dir` on the editor or the page instead, as the "
                     + "[right-to-left guide](guides/right-to-left) describes.\n"
-                    + "- `ToMarkdown` leaves directions out.",
+                    + "- `AllowLanguage` keeps each paragraph's language too, as `lang`, so a screen reader reads the "
+                    + "address in Arabic; this example turns it on. A paragraph pasted from Word keeps its language "
+                    + "when Word marks all its text with one, and code that reads the value keeps languages with "
+                    + "`RichTextSchema.Language`. Enter and paste carry a language on as they carry a direction. "
+                    + "There's no button to set one: give it in the value or through `TransformPaste`. List items and "
+                    + "table cells keep none, and a word in another language inside a paragraph doesn't keep its own.\n"
+                    + "- `ToMarkdown` leaves directions and languages out.",
                     typeof(RichTextEditorDirectionExample)),
                 new("page-view-and-printing", "Page view and printing", "`PageSetup` shows the text as a page of "
                     + "the paper and margins a `RichTextPageSetup` gives: `Paper` (Letter, Legal, A4 or A5), "
@@ -11800,9 +11805,11 @@ public static class ExampleCatalog
                 "A paragraph's direction is its `dir`, which the browser follows to order its text and screen "
                     + "readers follow to read it. With `AllowDirection`, a paragraph without one has `dir=\"auto\"` "
                     + "in the editor, so it runs the way its first letter does. Screen readers don't announce the "
-                    + "direction, nor the language: set `lang` on the page or the element around the editor for the "
-                    + "main language. The value doesn't keep a paragraph's `lang`, so a screen reader reads a quoted "
-                    + "Arabic paragraph in the page's language unless it detects the language itself.",
+                    + "direction.",
+                "With `AllowLanguage`, a paragraph's language is its `lang`, in the editor and in the value, so a "
+                    + "screen reader that follows `lang` reads a pasted Arabic paragraph in an Arabic voice. Without "
+                    + "`AllowLanguage`, and for a word in another language inside a paragraph, the text is read in the "
+                    + "page's language unless the screen reader detects the language itself.",
                 "The page view changes only how the editing area looks: it stays one multi-line `textbox`, with no "
                     + "page edges for screen readers to cross. It reflows to the window's width, down to 320 pixels "
                     + "and at 400% zoom, without scrolling sideways, and its text resizes as on the rest of the page. "
@@ -11831,6 +11838,9 @@ public static class ExampleCatalog
                 "In the editor, a paragraph without a direction runs the way its first letter does, but where the "
                     + "value is shown it follows the element around it. Give right-to-left paragraphs in left-to-right "
                     + "text a direction, or show the value inside an element with the right `dir`.",
+                "Set `lang` on the page or around the editor for the main language, and show the value inside an "
+                    + "element with the same `lang`: a paragraph without a language of its own follows the element "
+                    + "around it. Show the value as HTML; `ToMarkdown` and `ToPlainText` leave languages out.",
                 "Give each of your own kinds of block a `Label`, and say what a block is in its text, such as "
                     + "\"Note:\" at the start of a callout: a screen reader reads it as a plain paragraph, "
                     + "whatever your style makes it look like.",
@@ -11980,6 +11990,11 @@ public static class ExampleCatalog
                 "bUnit runs no script, so to test directions there, give `EnterAsync` the HTML the direction buttons "
                     + "would make, such as `<p dir=\"rtl\">عنوان</p>`. The editor keeps it only with "
                     + "`AllowDirection`.",
+                "`LanguageOf(text)` (`LanguageOfAsync` in Playwright) reads the paragraph's language tag, or null "
+                    + "for one without a language of its own. The tag comes back in its usual case, such as `ar-SA` for "
+                    + "`AR-SA`.",
+                "To give a paragraph a language, in either package, give `EnterAsync` HTML with `lang`, such as "
+                    + "`<p lang=\"ar\">عنوان</p>`. The editor keeps it only with `AllowLanguage`.",
                 "A page break is the `separator` named \"Page break\": in Playwright, "
                     + "`GetByRole(AriaRole.Separator, new() { Name = \"Page break\" })`.",
                 "The Print button calls the browser's `print()`, whose dialog a test can't close. In Playwright, "

@@ -139,6 +139,11 @@
                 <code>RichTextDocument.Parse</code> with the schema's <code>Direction</code> on.
             </li>
             <li>
+                With <code>AllowLanguage</code> too, the editor keeps each paragraph's <code>lang</code>, from the value
+                and from pasted text, so a screen reader reads the Arabic address in Arabic rather than in the page's
+                language. It has no button for a language: give one in the value, as below.
+            </li>
+            <li>
                 For text from users shown in a line of its own, such as a comment or a name, use
                 <code>dir="auto"</code> on its element, so it takes its direction from its first letter.
             </li>
@@ -269,11 +274,11 @@
         """;
 
     private const string MixedLetter = """
-        <TbRichTextEditor Label="Letter" @bind-Value="_letter" AllowDirection />
+        <TbRichTextEditor Label="Letter" @bind-Value="_letter" AllowDirection AllowLanguage />
 
         @code {
             private string? _letter = "<p>Please send the maps to our office:</p>"
-                + "<p dir=\"rtl\">١٢ شارع الرينبو، عمّان</p>";
+                + "<p dir=\"rtl\" lang=\"ar\">١٢ شارع الرينبو، عمّان</p>";
         }
         """;
 
