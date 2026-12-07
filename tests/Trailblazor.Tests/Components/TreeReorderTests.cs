@@ -406,6 +406,120 @@ public class TreeReorderTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldPutTheSlotBelowAnOpenEmptyParentInsideIt_WhenHasChildrenNamesItAParent()
+    {
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.ExpandedKeys, [1, 4])
+            .Add(tree => tree.HasChildren, place => place.Children is not null)
+            .Add(tree => tree.InsertTemplate, SlotPlace), WithEmptyNorth);
+
+        Assert.Equal("true", Row(cut, "1").GetAttribute("aria-expanded"));
+        Assert.Equal(["top:0", "North:0", "South:0", "South:1"], Slots(cut));
+    }
+
+    [Fact]
+    public void Render_ShouldKeepAnEmptyRowALeafWithItsSlotAfterIt_WhenHasChildrenIsNotSet()
+    {
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.ExpandedKeys, [1, 4])
+            .Add(tree => tree.InsertTemplate, SlotPlace), WithEmptyNorth);
+
+        Assert.Null(Row(cut, "1").GetAttribute("aria-expanded"));
+        Assert.Equal(["top:0", "top:1", "South:0", "South:1"], Slots(cut));
+    }
+
+    [Fact]
+    public void Toggle_ShouldOpenAnEmptyParentWithoutLoading_WhenTheAppGivesItNoChildren()
+    {
+        var loads = 0;
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.InsertTemplate, SlotPlace)
+            .Add(tree => tree.HasChildren, place => place.Children is not null)
+            .Add(tree => tree.LoadChildren, (_, _) =>
+            {
+                loads++;
+                return Task.FromResult<IEnumerable<Place>>([new(7, "Pass")]);
+            }), WithEmptyNorth);
+
+        Row(cut, "1").QuerySelector("[data-part=toggle]")!.Click();
+
+        Assert.Equal(0, loads);
+        Assert.Equal("true", Row(cut, "1").GetAttribute("aria-expanded"));
+        Assert.Equal(["top:0", "North:0", "top:2"], Slots(cut));
+    }
+
+    [Fact]
+    public async Task Render_ShouldPutTheSlotAfterTheRow_WhenItsChildrenAreLoading()
+    {
+        var load = new TaskCompletionSource<IEnumerable<Place>>();
+        var cut = RenderLazy((_, _) => load.Task);
+
+        Row(cut, "1").QuerySelector("[data-part=toggle]")!.Click();
+        Assert.Equal(["top:0", "top:1", "top:2"], Slots(cut));
+        await cut.InvokeAsync(() => load.SetResult([new(2, "Ridge")]));
+
+        cut.WaitForAssertion(() => Assert.Equal(["top:0", "North:0", "North:1", "top:2"], Slots(cut)));
+    }
+
+    [Fact]
+    public void Render_ShouldPutTheSlotAfterTheRow_WhenItsChildrenFailedToLoad()
+    {
+        var cut = RenderLazy((_, _) =>
+            Task.FromException<IEnumerable<Place>>(new InvalidOperationException("Offline")));
+
+        Row(cut, "1").QuerySelector("[data-part=toggle]")!.Click();
+
+        Assert.Single(cut.FindAll("[data-part=failed]"));
+        Assert.Equal(["top:0", "top:1", "top:2"], Slots(cut));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Toggle_ShouldTurnTheRowIntoALeaf_WhenItsChildrenLoadEmpty(bool hasChildren)
+    {
+        var loads = 0;
+        var cut = RenderLazy((_, _) =>
+        {
+            loads++;
+            return Task.FromResult<IEnumerable<Place>>([]);
+        }, hasChildren);
+
+        Row(cut, "1").QuerySelector("[data-part=toggle]")!.Click();
+
+        Assert.Equal(1, loads);
+        Assert.Null(Row(cut, "1").GetAttribute("aria-expanded"));
+        Assert.Equal("top:1", Slots(cut).ElementAt(1));
+    }
+
+    [Fact]
+    public async Task TreeDriver_ShouldOpenTheOtherRows_WhenALazyRowLoadsNoChildren()
+    {
+        var cut = RenderLazy((place, _) =>
+            Task.FromResult<IEnumerable<Place>>(place.Id == 4 ? [new(5, "Lake")] : []), hasChildren: false);
+
+        await cut.Tb().Tree("Places").ExpandAllAsync();
+
+        Assert.Null(Row(cut, "1").GetAttribute("aria-expanded"));
+        Assert.Equal(["North", "South", "Lake"], cut.Tb().Tree("Places").Texts);
+    }
+
+    [Fact]
+    public async Task ExpandAllAsync_ShouldOpenEmptyParentsButNotLazyRows_WhenTheTreeAlsoLoadsChildren()
+    {
+        var loads = 0;
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.HasChildren, place => place.Name != "Lake")
+            .Add(tree => tree.LoadChildren, (_, _) =>
+            {
+                loads++;
+                return Task.FromResult<IEnumerable<Place>>([]);
+            }), [.. WithEmptyNorth, new(8, "East")]);
+
+        await cut.InvokeAsync(() => cut.Instance.ExpandAllAsync());
+
+        Assert.Equal("true", Row(cut, "1").GetAttribute("aria-expanded"));
+        Assert.Equal("false", Row(cut, "8").GetAttribute("aria-expanded"));
+        Assert.Equal(0, loads);
+    }
+
+    [Fact]
     public async Task Drop_ShouldShowTheMove_WhenTheAppMovesItsItemsInPlace()
     {
         List<Place> places = [new(1, "North"), new(4, "South")];
@@ -776,11 +890,36 @@ public class TreeReorderTests : BunitContext
     private static IElement Row(IRenderedComponent<TbTreeView<Place, int>> cut, string key) =>
         cut.Find($"[role=treeitem][data-key='{key}']");
 
-    private IRenderedComponent<TbTreeView<Place, int>> RenderPlaces(
-        Action<ComponentParameterCollectionBuilder<TbTreeView<Place, int>>>? configure = null) =>
+    // North holds nothing; South holds Lake.
+    private static IReadOnlyList<Place> WithEmptyNorth => [new(1, "North", []), new(4, "South", [new(5, "Lake")])];
+
+    private static RenderFragment SlotPlace(TreeInsertContext<Place> insert) =>
+        builder => builder.AddContent(0, $"{insert.Parent?.Name ?? "top"}:{insert.Index}");
+
+    private static IEnumerable<string> Slots(IRenderedComponent<TbTreeView<Place, int>> cut) =>
+        cut.FindAll("[data-part=insert]").Select(slot => slot.TextContent.Trim());
+
+    // North's children load when it opens; with HasChildren, South holds none, and without it, South loads too.
+    private IRenderedComponent<TbTreeView<Place, int>> RenderLazy(
+        Func<Place, CancellationToken, Task<IEnumerable<Place>>> load, bool hasChildren = true) =>
         Render<TbTreeView<Place, int>>(parameters =>
         {
-            parameters.Add(tree => tree.Items, Nested).Add(tree => tree.ChildrenSelector, place => place.Children)
+            parameters.Add(tree => tree.Items, [new(1, "North"), new(4, "South")])
+                .Add(tree => tree.KeySelector, place => place.Id).Add(tree => tree.AriaLabel, "Places")
+                .Add(tree => tree.LoadChildren, load).Add(tree => tree.InsertTemplate, SlotPlace);
+            if (hasChildren)
+            {
+                parameters.Add(tree => tree.HasChildren, place => place.Id == 1);
+            }
+        });
+
+    private IRenderedComponent<TbTreeView<Place, int>> RenderPlaces(
+        Action<ComponentParameterCollectionBuilder<TbTreeView<Place, int>>>? configure = null,
+        IReadOnlyList<Place>? items = null) =>
+        Render<TbTreeView<Place, int>>(parameters =>
+        {
+            parameters.Add(tree => tree.Items, items ?? Nested)
+                .Add(tree => tree.ChildrenSelector, place => place.Children)
                 .Add(tree => tree.KeySelector, place => place.Id).Add(tree => tree.AriaLabel, "Places")
                 .Add(tree => tree.OnMove, (TreeMove<Place> drop) => _drops.Add(drop));
             configure?.Invoke(parameters);

@@ -420,6 +420,31 @@ public class TreeReorderTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tree_ShouldReachTheFirstChildsSlotWithTab_WhenAnEmptyParentIsOpen(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/tree-view", new() { ReducedMotion = ReducedMotion.Reduce });
+        await PlanReadyAsync(page);
+        await AddAsync(page, "Add a day at 1");
+        await Row(page, "Day 8").Locator("[data-part=toggle]").ClickAsync();
+        await Expect(Row(page, "Day 8")).ToHaveAttributeAsync("aria-expanded", "true");
+        var slot = page.GetByRole(AriaRole.Button, new() { Name = "Add a stop to Day 8 at 1" });
+
+        // Tab from the row passes its move handle and the slot above the first row on the way.
+        await Row(page, "Day 8").FocusAsync();
+        for (var press = 0; press < 4 && !await slot.EvaluateAsync<bool>("button => button === document.activeElement");
+            press++)
+        {
+            await page.Keyboard.PressAsync("Tab");
+        }
+
+        await Expect(slot).ToBeFocusedAsync();
+        await Expect(page.Locator("[data-part=insert]").Filter(new() { Has = slot })).ToHaveCSSAsync("opacity", "1");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(Rows(page)).ToHaveTextAsync(["Day 8", "Stop 9", "Day 1", "Trailhead", "Pine Hollow", "Lake camp",
+            "Day 2", "Eagle Ridge", "Summit Gate"]);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Tree_ShouldHideAnInsertSlot_WhenThePointerLeavesAfterItsButtonWasClicked(string browser)
     {
         var page = await OpenAsync(browser, "/examples/tree-view", new() { ReducedMotion = ReducedMotion.Reduce });

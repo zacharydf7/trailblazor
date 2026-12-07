@@ -1856,9 +1856,10 @@ public sealed class TbTreeLocator(ILocator scope, ILocator tree)
         }
         """;
 
-    /// <summary>Opens every row, and the rows that appear inside them as they open, waiting for children that load. A
-    /// virtualized tree opens the rows it has rendered. In a branch, it opens the branch's row and the rows inside it.
-    /// A tree inside a row is a tree of its own, which this leaves closed; open it with its own helper.</summary>
+    /// <summary>Opens every row, and the rows that appear inside them as they open, waiting for children that load; a
+    /// row whose children load empty becomes a leaf. A virtualized tree opens the rows it has rendered. In a branch,
+    /// it opens the branch's row and the rows inside it. A tree inside a row is a tree of its own, which this leaves
+    /// closed; open it with its own helper.</summary>
     public async Task ExpandAllAsync()
     {
         await ExpandAsync();
@@ -1869,8 +1870,7 @@ public sealed class TbTreeLocator(ILocator scope, ILocator tree)
         {
             var row = await RowByKeyAsync(key);
             await HandledAsync(() => row.Locator("[data-part=toggle]").ClickAsync());
-            await Assertions.Expect(row).ToHaveAttributeAsync("aria-expanded", "true");
-            await Assertions.Expect(Tree.Locator("[data-part=loading]")).ToHaveCountAsync(0);
+            await OpenedAsync(row);
             await RowsBuiltAsync();
         }
     }
@@ -1883,7 +1883,8 @@ public sealed class TbTreeLocator(ILocator scope, ILocator tree)
         await Assertions.Expect(Tree).Not.ToHaveAttributeAsync("aria-busy", "true");
     }
 
-    /// <summary>Opens each row along the path, waiting for children that load.</summary>
+    /// <summary>Opens each row along the path, waiting for children that load. A row whose children load empty
+    /// becomes a leaf, and the helper returns.</summary>
     public async Task ExpandAsync(params string[] path)
     {
         await Assertions.Expect(Tree).ToHaveAttributeAsync("data-ready", "");
@@ -1896,9 +1897,15 @@ public sealed class TbTreeLocator(ILocator scope, ILocator tree)
                 await HandledAsync(() => row.Locator("[data-part=toggle]").ClickAsync());
             }
 
-            await Assertions.Expect(row).ToHaveAttributeAsync("aria-expanded", "true");
-            await Assertions.Expect(Tree.Locator("[data-part=loading]")).ToHaveCountAsync(0);
+            await OpenedAsync(row);
         }
+    }
+
+    // A row that loaded no children has no aria-expanded at all, so the wait is for it to stop being closed.
+    private async Task OpenedAsync(ILocator row)
+    {
+        await Assertions.Expect(row).Not.ToHaveAttributeAsync("aria-expanded", "false");
+        await Assertions.Expect(Tree.Locator("[data-part=loading]")).ToHaveCountAsync(0);
     }
 
     /// <summary>Closes the row at this path, as clicking its toggle does. It must be showing.</summary>

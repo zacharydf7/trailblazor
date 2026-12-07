@@ -13872,8 +13872,10 @@ public static class ExampleCatalog
                     typeof(TreeSelectExample)),
                 new("load-on-open", "Branches that load when opened", "`LoadChildren` loads a branch's items when it "
                     + "first opens, and `HasChildren` says which items have some, so they show as openable before "
-                    + "then. The filter covers only the branches loaded so far. `UnmatchedText` names a value whose "
-                    + "item hasn't loaded, such as the saved Cedar Flats here, in a region not yet opened.",
+                    + "then. A branch that loads no items becomes a plain item. With `ChildrenSelector`, `HasChildren` "
+                    + "makes a heading with no items openable. The filter covers only the branches loaded so far. "
+                    + "`UnmatchedText` names a value whose item hasn't loaded, such as the saved Cedar Flats here, in "
+                    + "a region not yet opened.",
                     typeof(TreeSelectLoadExample)),
                 new("choose-several", "Choosing several items", "`TbMultiTreeSelect` binds a list of keys. Its tree "
                     + "has a checkbox on each row, and stays open while items are checked by click, Enter or Space; "
@@ -20114,7 +20116,8 @@ public static class ExampleCatalog
                 new("load-on-open", "Children that load when opened", "`LoadChildren` loads a row's children the first "
                     + "time it opens, and `HasChildren` says which rows have a toggle before then. A loading row "
                     + "shows while they load. If the load fails, a row offers to try again, and `OnLoadFailed` gets the "
-                    + "exception.", typeof(TreeViewLoadExample)),
+                    + "exception. A row that loads no children becomes a leaf and loses its toggle, even when "
+                    + "`HasChildren` names it.", typeof(TreeViewLoadExample)),
                 new("prerendered-children", "Open rows on a prerendered page", "On a prerendered page, a row "
                     + "that starts open loads its children twice: once while the page prerenders and again when "
                     + "it turns interactive, with a loading row in place of the children in between. With a "
@@ -20150,7 +20153,14 @@ public static class ExampleCatalog
                     + "- Each row's move handle also moves it, from a menu, as Moving without dragging shows.\n\n"
                     + "`InsertTemplate` puts content on each row's edge, such as the buttons here that add a row. It "
                     + "shows when the pointer reaches that edge or the content has keyboard focus, and on a touch "
-                    + "screen for the focused row.",
+                    + "screen for the focused row. Its context says where the new item goes:\n\n"
+                    + "- Below an open row, the new item becomes the row's first child; below any other row, it goes "
+                    + "just after that row.\n"
+                    + "- `HasChildren` makes a row with no children a parent, as it does for each day here: add a day "
+                    + "at the top, open it, and its slot adds the day's first stop.\n"
+                    + "- While a row's children load, or after they fail to, its slot adds after it.\n"
+                    + "- No slot adds after an open row; for that place, give the parent its own add button, as the "
+                    + "[Edit JSON](recipes/edit-json) recipe does.",
                     typeof(TreeViewMoveExample)),
                 new("move-menu", "Moving without dragging", "Each row that can move has a move handle at its end. "
                     + "Its menu moves the row up or down past its neighbor, into the row above, or out one level, with "
@@ -20247,7 +20257,10 @@ public static class ExampleCatalog
                     + "an item moves on to the row's next control.") { When = "Moving around" },
                 new(["Up", "Down"], "Moves between rows.") { When = "Moving around" },
                 new(["Home", "End"], "Goes to the first or last row.") { When = "Moving around" },
-                new(["Right"], "Opens a row, or moves into it.") { When = "Moving around" },
+                new(["Right"], "Opens a row, or moves into it. On an open row with nothing inside, does nothing.")
+                {
+                    When = "Moving around",
+                },
                 new(["Left"], "Closes a row, or moves to its parent.") { When = "Moving around" },
                 new(["*"], "Opens the row's siblings.") { When = "Moving around" },
                 new(["A letter"], "Finds a row by its text. Pressed again quickly, it moves to the next row that "
@@ -20346,6 +20359,9 @@ public static class ExampleCatalog
                     + "`aria-expanded`, and `aria-selected` or `aria-checked`.",
                 "The arrows reach the loading row and the failed row, and focus moves on to the children once they "
                     + "arrive.",
+                "A parent with nothing inside still has a toggle and `aria-expanded`; open, it holds no rows, and "
+                    + "Right does nothing there. Tab from the row reaches its insert slot, if it has one, which adds "
+                    + "its first child.",
                 "A `TbTreeItem` with no `Value` has no `aria-selected`.",
                 "Each movable row is described by the keys that move it.",
                 "Each movable row has a move handle whose menu moves it with one click or tap, past its neighbors, "
@@ -20379,6 +20395,8 @@ public static class ExampleCatalog
                     + "out of its siblings at `From`. Give the tree an `AriaLabel` that stands apart from the group's "
                     + "other lists, since their menus and the testing helpers name it by that.",
                 "Word `Error` so it says what to change, such as \"A name can't be empty.\"",
+                "Say in a parent's row that it's empty, where that matters, such as with a count in `ItemTemplate`, "
+                    + "as the [Edit JSON](recipes/edit-json) recipe does.",
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
@@ -20458,7 +20476,8 @@ public static class ExampleCatalog
                 },
                 new("With cascading checks, a `TbTreeItem` with no `Value` checks the rows inside it. Such a row is "
                     + "never in the bound keys, so several of them can share a text without needing keys."),
-                new("`ExpandAllAsync` opens rows with `HasChildren` too, and the rows that appear in them."),
+                new("`ExpandAllAsync` opens rows with `HasChildren` too, including empty parents, and the rows that "
+                    + "appear in them; `InitialExpandDepth` leaves empty parents closed."),
                 new("Saving the text a row already has closes its rename box without raising `OnRename`."),
                 new("Put a row's buttons and menus in `ItemEndTemplate`, a `TbTreeItem`'s `End` or a "
                     + "`TbTreeItemEnd`, not directly in `ItemTemplate`. `ItemTemplate` renders in the row's content "
@@ -20529,7 +20548,8 @@ public static class ExampleCatalog
                     + "count of finished handlers in `data-commits`.",
                 "`ItemsAsync(...)` returns every row at a path, for rows that share their text.",
                 "`ExpandAllAsync()` opens every row, waiting for rows that load or that a `TbTreeItem` renders once "
-                    + "open.",
+                    + "open. A row that loads no children becomes a leaf, and `ExpandAsync` and `ExpandAllAsync` move "
+                    + "on.",
                 "`CollapseAsync(...)` closes a row, and `ActivateAsync(...)` double-clicks one, which raises "
                     + "`OnActivate`.",
                 "`RowAsync(text)` finds the one row that shows a text, at any depth, and `TextsAsync()` reads the "
@@ -20552,6 +20572,9 @@ public static class ExampleCatalog
                     + "`TbTreeItem`'s `Text`.",
                 "The helpers' paths match a row's `data-text` even when a template shows something else.",
                 "A row being dragged over carries `data-drop`.",
+                "Press an insert slot's content by its own name, built from its `TreeInsertContext`; a click reaches "
+                    + "it although it shows only on hover or focus. To add a parent's first child, open it with "
+                    + "`ExpandAsync`, which works on an empty parent, and press the slot below it.",
                 "`ItemAttributes` adds attributes to an item's row, such as an `id` a test can find the row by.",
                 "A row's toggle is its `[data-part=\"toggle\"]` child, so a row with the id `trail-12` has its "
                     + "toggle at `#trail-12 > [data-part=\"toggle\"]`.",

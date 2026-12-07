@@ -403,6 +403,19 @@ public class TbMultiTreeSelectTests : BunitContext
     }
 
     [Fact]
+    public void Check_ShouldOfferNoCheckOnAnEmptyHeading_WhenHasChildrenNamesItAParent()
+    {
+        var cut = RenderPlaces(parameters => parameters.Add(select => select.ItemSelectable, place => !place.Area)
+            .Add(select => select.HasChildren, place => place.Area),
+            [.. Places, new("closed", "Closed ridge", [], true)]);
+
+        var closed = Item(cut, "Closed ridge");
+        Assert.NotNull(closed.GetAttribute("aria-expanded"));
+        Assert.Null(closed.QuerySelector("[data-part=check]"));
+        Assert.NotNull(Item(cut, "North ridge").QuerySelector("[data-part=check]"));
+    }
+
+    [Fact]
     public void Check_ShouldOfferNoCheckOnAHeading_WhenItemSelectableExcludesItAndCascadeChecksIsOff()
     {
         var cut = RenderPlaces(parameters => parameters.Add(select => select.ItemSelectable, place => !place.Area)

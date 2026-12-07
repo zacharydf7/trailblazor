@@ -99,6 +99,18 @@ public class TbTreeViewTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldGiveAnEmptyParentAToggle_WhenHasChildrenNamesItInAFlatList()
+    {
+        var cut = RenderPlaces([new(1, "North"), new(2, "Ridge", 1), new(4, "South")], parameters => parameters
+            .Add(tree => tree.ParentKeySelector, place => place.ParentId)
+            .Add(tree => tree.HasChildren, place => place.ParentId is null).Add(tree => tree.ExpandedKeys, [1, 4]),
+            nested: false);
+
+        Assert.Equal("true", Row(cut, "4").GetAttribute("aria-expanded"));
+        Assert.Null(Row(cut, "2").GetAttribute("aria-expanded"));
+    }
+
+    [Fact]
     public void Render_ShouldThrowNamingTheKey_WhenTwoItemsShareOne()
     {
         var failure = Assert.Throws<InvalidOperationException>(() => RenderPlaces([new(1, "North"), new(1, "Copy")]));

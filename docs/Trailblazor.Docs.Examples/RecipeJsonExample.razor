@@ -16,9 +16,9 @@
         <TbButton OnClick="Format">Format</TbButton>
     </TbStack>
     <TbTreeView @ref="_tree" TItem="Entry" TKey="Entry" AriaLabel="Settings as a tree" Items="_roots"
-                ChildrenSelector="entry => entry.Items" ItemText="Text" @bind-ExpandedKeys="_expanded" OnMove="Move"
-                CanMove="CheckMoveAsync" OnRename="Rename" ItemRenamable="entry => entry.Key is not null"
-                ItemMovable="entry => entry.Parent is not null">
+                ChildrenSelector="entry => entry.Items" HasChildren="entry => entry.Items is not null" ItemText="Text"
+                @bind-ExpandedKeys="_expanded" OnMove="Move" CanMove="CheckMoveAsync" OnRename="Rename"
+                ItemRenamable="entry => entry.Key is not null" ItemMovable="entry => entry.Parent is not null">
         <ItemTemplate>
             <span data-part="text">@Text(context.Item)</span>
             @if (context.Item.Items is not null)
@@ -76,6 +76,7 @@
           "maxNights": 3,
           "waitlist": true,
           "huts": ["Lower hut", "Ridge hut", "Summit hut"],
+          "closedDates": [],
           "discounts": [{ "code": "EARLY", "percent": 10 }, { "code": "GROUP", "percent": 15 }]
         }
         """;
@@ -181,6 +182,7 @@
 
     private static string SlotName(Entry parent, int index) =>
         parent.IsArray ? $"Add at {PathIn(parent, null, index)}"
+        : parent.Items!.Count == 0 ? $"Add the first key to {Name(parent)}"
         : index == 0 ? $"Add to {Name(parent)} before {parent.Items![0].Key}"
         : $"Add to {Name(parent)} after {parent.Items![index - 1].Key}";
 

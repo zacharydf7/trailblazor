@@ -1,7 +1,8 @@
 @* Rows that move by dragging, or with Alt+Shift and the arrows; the page applies each move to its own list. *@
 <TbTreeView @ref="_planTree" TItem="Stop" TKey="int" AriaLabel="Trip plan" Items="_plan"
             KeySelector="stop => stop.Id" ChildrenSelector="stop => stop.Children" ItemText="stop => stop.Name"
-            InitialExpandDepth="1" OnMove="Move" CanMove="CheckMoveAsync">
+            HasChildren="stop => stop.Children is not null" InitialExpandDepth="1" OnMove="Move"
+            CanMove="CheckMoveAsync">
     <InsertTemplate>
         <TbIconButton Icon="ExampleIcons.Plus" Size="Size.Small" OnClick="() => Add(context)"
                       AriaLabel="@(context.Parent is null ? $"Add a day at {context.Index + 1}"

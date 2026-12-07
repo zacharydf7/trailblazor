@@ -16,8 +16,11 @@ internal sealed class TreeNode<TItem>(TItem item, object key, string id, TreeNod
 
     public List<TreeNode<TItem>> Children { get; } = [];
 
-    // True while lazy children haven't loaded, so the row still shows its toggle.
+    // True for a parent with no children: lazy ones that haven't loaded, or an empty one HasChildren names.
     public bool MayHaveChildren { get; set; }
+
+    // True while lazy children haven't loaded.
+    public bool LoadsChildren { get; set; }
 
     public bool HasChildren => Children.Count > 0 || MayHaveChildren;
 

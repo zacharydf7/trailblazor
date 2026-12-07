@@ -642,6 +642,18 @@ public class RecipeTests : DocsTest
     }
 
     [Fact]
+    public async Task JsonExample_ShouldAddTheFirstValue_WhenTheSlotInsideAnEmptyObjectOrArrayIsPressed()
+    {
+        var cut = Render<RecipeJsonExample>();
+        await cut.Tb().TextField("Settings").EnterAsync("""{"a": {}, "b": []}""");
+
+        await cut.Tb().Button("Add the first key to a").ClickAsync();
+        await cut.Tb().Button("Add at b[0]").ClickAsync();
+
+        Assert.Equal("""{"a":{"newKey":null},"b":[null]}""", JsonIn(cut).ToJsonString());
+    }
+
+    [Fact]
     public async Task JsonExample_ShouldTakeTheValueOutOfTheJson_WhenItsRemoveButtonIsPressed()
     {
         var cut = Render<RecipeJsonExample>();
@@ -651,7 +663,7 @@ public class RecipeTests : DocsTest
 
         Assert.Equal(["Ridge hut", "Summit hut"], HutsIn(cut));
         Assert.Null(JsonIn(cut)["season"]);
-        Assert.Equal(["siteName", "maxNights", "waitlist", "huts", "discounts"],
+        Assert.Equal(["siteName", "maxNights", "waitlist", "huts", "closedDates", "discounts"],
             JsonIn(cut).AsObject().Select(pair => pair.Key));
     }
 
@@ -728,7 +740,7 @@ public class RecipeTests : DocsTest
         await cut.Find("[data-part=rename]").TriggerEventAsync("onkeydown", new KeyboardEventArgs { Key = "Escape" });
         await tree.RenameAsync(["JSON", "maxNights"], "MaxNights");
 
-        Assert.Equal(["siteName", "season", "MaxNights", "waitlist", "huts", "discounts"],
+        Assert.Equal(["siteName", "season", "MaxNights", "waitlist", "huts", "closedDates", "discounts"],
             JsonIn(cut).AsObject().Select(pair => pair.Key));
     }
 }

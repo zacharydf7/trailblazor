@@ -124,6 +124,30 @@ public class TreeViewTests(BrowserFixture fixture) : TreeViewKeysTests(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ExpandAsync_ShouldReturn_WhenALazyRowLoadsNoChildren(string browser)
+    {
+        var page = await OpenAsync(browser, "/tree-view");
+        var remote = page.Tb().Tree("Remote");
+
+        await remote.ExpandAsync("Empty box");
+
+        Assert.Null(await (await remote.ItemAsync("Empty box")).GetAttributeAsync("aria-expanded"));
+        await Expect(await remote.ItemAsync("Archive")).ToHaveAttributeAsync("aria-expanded", "false");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ExpandAllAsync_ShouldOpenTheOtherRows_WhenALazyRowLoadsNoChildren(string browser)
+    {
+        var page = await OpenAsync(browser, "/tree-view");
+        var remote = page.Tb().Tree("Remote");
+
+        await remote.ExpandAllAsync();
+
+        Assert.Null(await (await remote.ItemAsync("Empty box")).GetAttributeAsync("aria-expanded"));
+        Assert.Equal(["Archive", "2025", "2026", "Empty box"], await remote.TextsAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Helper_ShouldCollapseAndActivateByPath_WhenGivenTheRowsTexts(string browser)
     {
         var page = await OpenAsync(browser, "/tree-view");

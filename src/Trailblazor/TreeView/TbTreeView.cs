@@ -151,8 +151,12 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     [Parameter]
     public Func<TItem, CancellationToken, Task<IEnumerable<TItem>>>? LoadChildren { get; set; }
 
-    /// <summary>Whether an item has children to load, so its toggle shows before they do. Defaults to true for every
-    /// item when <see cref="LoadChildren"/> is set.</summary>
+    /// <summary>Whether an item is a parent, so its row has a toggle while it has no children: before
+    /// <see cref="LoadChildren"/> loads them, or when <see cref="ChildrenSelector"/> or <see cref="ParentKeySelector"/>
+    /// gives it none, such as an empty folder. An empty parent opens with nothing inside, and its
+    /// <see cref="InsertTemplate"/> slot adds its first child. A row whose children load empty is a leaf, and a row
+    /// with children is always a parent. When null and <see cref="LoadChildren"/> is set, every item is a parent until
+    /// its children load; otherwise only items with children are.</summary>
     [Parameter]
     public Func<TItem, bool>? HasChildren { get; set; }
 
@@ -367,7 +371,9 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     /// <summary>A slot below each row, such as an "insert here" button, which shows while the pointer is on the row's
     /// lower edge or the slot has keyboard focus. Until it shows, it takes the pointer only on that edge, clear of the
     /// rows' content, so a click on a row's text selects the row. Its context says where an item inserted there would
-    /// go; the first row also has one above it.</summary>
+    /// go: below an open row, its first child, even in an empty parent (see <see cref="HasChildren"/>); below any other
+    /// row, including an open one whose children are loading or failed to load, the place after it. The first row also
+    /// has one above it.</summary>
     [Parameter]
     public RenderFragment<TreeInsertContext<TItem>>? InsertTemplate { get; set; }
 
@@ -598,11 +604,11 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     }
 
     // A row with no value is checked only through the rows inside it, as its own check would mean nothing. A row a
-    // tree select can't choose gets a checkbox only while checks cascade and it may hold rows, as otherwise its check
-    // would reach nothing.
+    // tree select can't choose gets a checkbox only while checks cascade and it holds rows or may once they load, as
+    // otherwise its check would reach nothing.
     private bool CanCheck(TreeNode<TItem> node) => Checkable
         && ((HasValue(node)
-                && (Choice is null || (CascadeChecks && node.HasChildren)
+                && (Choice is null || (CascadeChecks && (node.Children.Count > 0 || node.LoadsChildren))
                     || ItemSelectable?.Invoke(node.Item) != false))
             || (CascadeChecks && node.Children.Count > 0));
 
@@ -665,7 +671,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     }
 
     private Task LoadOpenRowsAsync() => Task.WhenAll(_expanded.Select(key => _nodes.GetValueOrDefault(key))
-        .OfType<TreeNode<TItem>>().Where(node => node.MayHaveChildren && !_failed.Contains(node.Key))
+        .OfType<TreeNode<TItem>>().Where(node => node.LoadsChildren && !_failed.Contains(node.Key))
         .ToList().Select(LoadIfNeededAsync));
 
     /// <inheritdoc />
@@ -785,7 +791,8 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
 
     /// <summary>Opens every row that has children, or only the rows down to <paramref name="depth"/>. Rows whose
     /// children haven't loaded stay closed, so this never starts a load; a <see cref="TbTreeItem{TItem}"/> with
-    /// <c>HasChildren</c> opens, and so do the rows that appear inside it. A tree of <see cref="TbTreeItem{TItem}"/>s
+    /// <c>HasChildren</c> opens, and so do the rows that appear inside it, and so does an empty parent that
+    /// <see cref="HasChildren"/> names. A tree of <see cref="TbTreeItem{TItem}"/>s
     /// is <c>aria-busy</c> until the last row this opens has rendered.</summary>
     public async Task ExpandAllAsync(int? depth = null)
     {
@@ -796,7 +803,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     }
 
     private IEnumerable<object> Expandable(int depth) => _nodes.Values
-        .Where(node => (node.Children.Count > 0 || (node.MayHaveChildren && LoadChildren is null))
+        .Where(node => (node.Children.Count > 0 || (node.MayHaveChildren && !node.LoadsChildren))
             && node.Level <= depth)
         .Select(node => node.Key);
 
@@ -1051,6 +1058,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         {
             var node = Add(item, parent);
             node.Children.AddRange(childrenOf[node.Key].Select(child => Place(child, node)));
+            node.MayHaveChildren = node.Children.Count == 0 && HasChildren?.Invoke(item) == true;
             return node;
         }
     }
@@ -1067,17 +1075,20 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     private TreeNode<TItem> AddWithChildren(TItem item, TreeNode<TItem>? parent)
     {
         var node = Add(item, parent);
-        var children = ChildrenSelector?.Invoke(item)
-            ?? (_loaded.TryGetValue(node.Key, out var loaded) ? loaded : null);
+        var given = ChildrenSelector?.Invoke(item);
+        var children = given ?? (_loaded.TryGetValue(node.Key, out var loaded) ? loaded : null);
         if (children is not null)
         {
             node.Children.AddRange(children.Select(child => AddWithChildren(child, node)));
         }
         else if (LoadChildren is not null)
         {
-            node.MayHaveChildren = HasChildren?.Invoke(item) ?? true;
+            node.LoadsChildren = HasChildren?.Invoke(item) ?? true;
         }
 
+        // Only children the app gives can be an empty parent's; a row whose children loaded empty is a leaf.
+        node.MayHaveChildren = node.LoadsChildren
+            || (given is not null && node.Children.Count == 0 && HasChildren?.Invoke(item) == true);
         return node;
     }
 
@@ -1422,11 +1433,12 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     private string HandleLabel(TreeNode<TItem> node) => string.Format(CultureInfo.CurrentCulture,
         Labels.Handle ?? Localizer[TbStrings.SortableHandle], TextOf(node));
 
-    // A slot below a row inserts as its first child when its children show under it, and otherwise just after it. A
-    // row with no value can't be named as the parent, so no slot goes inside one.
+    // A slot below an open row inserts its first child, even in an empty one, unless its children are loading or
+    // failed to load; otherwise it inserts just after the row. A row with no value can't be named as the parent, so no
+    // slot goes inside one.
     private TreeInsertContext<TItem>? InsertBelow(TreeNode<TItem> node, TreeItemContext<TItem, TKey> context)
     {
-        var inside = context.Expanded && node.Children.Count > 0;
+        var inside = context.Expanded && !node.LoadsChildren;
         if ((inside ? node : node.Parent) is { } parent && !HasValue(parent))
         {
             return null;
@@ -1991,7 +2003,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
 
     private async Task LoadIfNeededAsync(TreeNode<TItem> node)
     {
-        if (LoadChildren is not { } load || !node.MayHaveChildren || _loads.ContainsKey(node.Key)
+        if (LoadChildren is not { } load || !node.LoadsChildren || _loads.ContainsKey(node.Key)
             || !_expanded.Contains(node.Key))
         {
             return;

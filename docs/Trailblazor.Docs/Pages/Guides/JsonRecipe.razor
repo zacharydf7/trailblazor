@@ -120,8 +120,13 @@
                 shows when the pointer is at a row's lower edge or Tab reaches it.
             </li>
             <li>
-                An object's or array's own add button adds at its end. It's the only button that adds to an empty one,
-                which has no rows for a slot to sit between.
+                <code>HasChildren</code> makes every object and array a parent, so an empty one, such as
+                <code>closedDates</code>, still opens, and the slot below it adds its first value.
+            </li>
+            <li>
+                An object's or array's own add button adds at its end, even while it's closed. When its last value is
+                an open object or array, no slot reaches that place: the slots below that value, and below each row
+                inside it, all add inside it.
             </li>
             <li>
                 A new value is <code>null</code>. In an object it gets a key no other value there has, such as

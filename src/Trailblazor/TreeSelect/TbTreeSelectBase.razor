@@ -96,7 +96,10 @@
     [Parameter]
     public Func<TItem, CancellationToken, Task<IEnumerable<TItem>>>? LoadChildren { get; set; }
 
-    /// <summary>Whether an item has children to load, so it shows as openable before they load.</summary>
+    /// <summary>Whether an item is a parent, so it shows as openable while it has no children: before
+    /// <see cref="LoadChildren"/> loads them, or when <see cref="ChildrenSelector"/> gives it none. A row whose
+    /// children load empty is a leaf. When null and <see cref="LoadChildren"/> is set, every item is a parent until its
+    /// children load; otherwise only items with children are.</summary>
     [Parameter]
     public Func<TItem, bool>? HasChildren { get; set; }
 

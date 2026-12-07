@@ -51,6 +51,19 @@ public class TreeViewExampleTests : DocsTest
     }
 
     [Fact]
+    public async Task MoveExample_ShouldAddTheFirstStopToANewDay_WhenTheOpenDaysSlotIsPressed()
+    {
+        var cut = Render<TreeViewMoveExample>();
+        var plan = cut.Tb().Tree("Trip plan");
+
+        await cut.Tb().Button("Add a day at 1").ClickAsync();
+        await plan.ExpandAsync("Day 8");
+        await cut.Tb().Button("Add a stop to Day 8 at 1").ClickAsync();
+
+        Assert.Equal(["Stop 9"], plan.Branch("Day 8").Texts);
+    }
+
+    [Fact]
     public async Task OwnMoveExample_ShouldMoveStepsAndKeepTheButtonAtAnEndFocusable_WhenItsButtonsArePressed()
     {
         var cut = Render<TreeViewOwnMoveExample>();
