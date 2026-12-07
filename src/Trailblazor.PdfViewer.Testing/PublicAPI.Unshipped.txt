@@ -1,3 +1,1 @@
 #nullable enable
-Trailblazor.PdfViewer.Testing.FakePdfViewer.HoldChangeReports() -> void
-Trailblazor.PdfViewer.Testing.FakePdfViewer.ReleaseChangeReportsAsync() -> System.Threading.Tasks.Task!

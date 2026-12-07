@@ -29,6 +29,7 @@ Trailblazor.PdfViewer.Testing.FakePdfViewer.DrawDefaults.get -> Trailblazor.PdfV
 Trailblazor.PdfViewer.Testing.FakePdfViewer.FailDocumentAsync(Trailblazor.PdfViewer.PdfErrorCode code = Trailblazor.PdfViewer.PdfErrorCode.InvalidPdf, string! message = "The document couldn't be opened.") -> System.Threading.Tasks.Task!
 Trailblazor.PdfViewer.Testing.FakePdfViewer.FitZoom.get -> double
 Trailblazor.PdfViewer.Testing.FakePdfViewer.FitZoom.set -> void
+Trailblazor.PdfViewer.Testing.FakePdfViewer.HoldChangeReports() -> void
 Trailblazor.PdfViewer.Testing.FakePdfViewer.IsDisposed.get -> bool
 Trailblazor.PdfViewer.Testing.FakePdfViewer.IsDocumentOpen.get -> bool
 Trailblazor.PdfViewer.Testing.FakePdfViewer.IsOpening.get -> bool
@@ -48,6 +49,7 @@ Trailblazor.PdfViewer.Testing.FakePdfViewer.PageWidth.set -> void
 Trailblazor.PdfViewer.Testing.FakePdfViewer.Pages.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.Testing.FakePdfPage!>!
 Trailblazor.PdfViewer.Testing.FakePdfViewer.ReadOnly.get -> bool
 Trailblazor.PdfViewer.Testing.FakePdfViewer.Regions.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.PdfRegion!>!
+Trailblazor.PdfViewer.Testing.FakePdfViewer.ReleaseChangeReportsAsync() -> System.Threading.Tasks.Task!
 Trailblazor.PdfViewer.Testing.FakePdfViewer.ReportErrorAsync(Trailblazor.PdfViewer.PdfErrorCode code = Trailblazor.PdfViewer.PdfErrorCode.Render, string! message = "The page couldn't be painted.") -> System.Threading.Tasks.Task!
 Trailblazor.PdfViewer.Testing.FakePdfViewer.SearchResult.get -> Trailblazor.PdfViewer.PdfSearchResult?
 Trailblazor.PdfViewer.Testing.FakePdfViewer.SelectedRegionIds.get -> System.Collections.Generic.IReadOnlyList<string!>!
