@@ -775,7 +775,7 @@ internal sealed partial class RichTextHtmlReader
             {
                 var empty = Resolve(element.Context);
                 _numberedMarker = false;
-                _paragraphs.Add(ParagraphOf([], empty, LanguageOf([], empty)));
+                _paragraphs.Add(ParagraphOf([], empty, LanguageOf([], empty.Language)));
             }
 
             if (element.FosteredInto is { } table)
@@ -798,7 +798,7 @@ internal sealed partial class RichTextHtmlReader
 
         table.Fostered = null;
         var shape = Resolve(table.Parent?.Context ?? default);
-        var paragraph = ParagraphOf(Shown(fostered), shape, LanguageOf(fostered, shape));
+        var paragraph = ParagraphOf(Shown(fostered), shape, LanguageOf(fostered, shape.Language));
         if (paragraph.Runs.Count > 0 || fostered.Exists(piece => piece.Text.Contains('\n')))
         {
             _paragraphs.Insert(table.FirstParagraph++, paragraph);
@@ -955,19 +955,23 @@ internal sealed partial class RichTextHtmlReader
             : new(runs, block.Block) { Alignment = alignment, Direction = block.Direction, Language = language };
     }
 
-    // The language all the paragraph's letters are in, else its block's, where the schema keeps languages and the
-    // paragraph's kind can have one. An empty or malformed lang, held as "", means none.
-    private string? LanguageOf(List<Piece> pieces, ParagraphShape block)
+    // Where the schema keeps languages, the block's own or inherited language, else the one all its letters are in. An
+    // empty or malformed lang, held as "", means none.
+    private string? LanguageOf(List<Piece> pieces, string? block)
     {
-        if (!_schema.Language || !RichTextParagraph.CanAlign(block.Kind))
+        if (!_schema.Language)
         {
             return null;
         }
 
+        if (block is { Length: > 0 })
+        {
+            return block;
+        }
+
         var languages = pieces.Where(piece => piece.Text.EnumerateRunes().Any(Rune.IsLetter))
             .Select(piece => piece.Language).Distinct().Take(2).ToList();
-        var language = languages.Count == 1 ? languages[0] : block.Language;
-        return language is "" ? null : language;
+        return languages is [{ Length: > 0 } language] ? language : null;
     }
 
     // Whether the first letter, or left-to-right or right-to-left mark, runs right to left, as dir="auto" decides, or
@@ -1135,7 +1139,7 @@ internal sealed partial class RichTextHtmlReader
         }
 
         var hasBreak = _runs.Exists(run => run.Text.Contains('\n'));
-        var language = LanguageOf(_runs, _block);
+        var language = LanguageOf(_runs, _block.Language);
         var paragraph = ParagraphOf(TakeRuns(), _block, language);
         // A line break shows a line even with nothing on it, such as a <br> between two paragraphs.
         if (paragraph.Runs.Count > 0 || hasBreak)
@@ -1149,9 +1153,10 @@ internal sealed partial class RichTextHtmlReader
     {
         var table = _tables[^1];
         var place = table.Next(header: _cell!.Name == "th");
+        var language = LanguageOf(_runs ?? [], _cell.Context.Language);
         _cell = null;
         _afterImage = false;
-        table.Cells.Add(new RichTextParagraph(TakeRuns(), place));
+        table.Cells.Add(new RichTextParagraph(TakeRuns(), place) { Language = language });
     }
 
     // Takes the paragraph's runs, leaving none for the next paragraph.
@@ -1164,8 +1169,9 @@ internal sealed partial class RichTextHtmlReader
     }
 
     // A paragraph's pieces as HTML renders them outside <pre>: no space after another or at a line's start, and none
-    // at a line's end.
-    private static List<RichTextRun> Shown(List<Piece> pieces)
+    // at a line's end. Where the schema keeps languages, each run keeps its own, which its paragraph drops if it's the
+    // paragraph's.
+    private List<RichTextRun> Shown(List<Piece> pieces)
     {
         var runs = Keep(pieces, (text, i, pre) => pre || text[i] != ' ' || (i > 0 && text[i - 1] is not (' ' or '\n')));
         runs = Keep(runs, (text, i, pre) => pre || text[i] != ' ' || (i < text.Length - 1 && text[i + 1] != '\n'));
@@ -1175,9 +1181,13 @@ internal sealed partial class RichTextHtmlReader
         for (var i = 0; i < runs.Count; i++)
         {
             var run = runs[i];
+            var language = _schema.Language && run.Language is { Length: > 0 } tag ? tag : null;
             if (run.Mention is not { } mark)
             {
-                shown.Add(new RichTextRun(run.Text, run.Formats, run.Link, run.Color, vetted: true, run.Marks));
+                shown.Add(new RichTextRun(run.Text, run.Formats, run.Link, run.Color, vetted: true, run.Marks)
+                {
+                    Language = language,
+                });
                 continue;
             }
 
@@ -1189,7 +1199,7 @@ internal sealed partial class RichTextHtmlReader
             }
 
             shown.Add(new RichTextRun(mark.Of(text.ToString()), run.Formats & ~RichTextFormats.Link, run.Color,
-                run.Marks.Split(' ', StringSplitOptions.RemoveEmptyEntries)));
+                run.Marks.Split(' ', StringSplitOptions.RemoveEmptyEntries)) { Language = language });
         }
 
         return shown;

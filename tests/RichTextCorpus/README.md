@@ -7,8 +7,8 @@ editor's schema, so the two readers agree. A sample that also has a `<name>.layo
 time with alignment and page breaks kept, in `RichTextLayoutTests` and the browser's `RichTextEditorLayoutTests`. A
 sample that has a `<name>.direction.expected.html` is read once more with each paragraph's direction kept too, in
 `RichTextDirectionTests` and the browser's `RichTextEditorDirectionTests`. A sample that has a
-`<name>.language.expected.html` is read with each paragraph's language kept, in `RichTextLanguageTests` and the
-browser's `RichTextEditorLanguageTests`.
+`<name>.language.expected.html` is read with tables and each paragraph's, list item's, cell's and run's language
+kept, in `RichTextLanguageTests` and the browser's `RichTextEditorLanguageTests`.
 
 | Sample | Source |
 | --- | --- |
@@ -27,6 +27,6 @@ browser's `RichTextEditorLanguageTests`.
 | `word-layout.html` | Hand-built from the HTML Word puts on the clipboard: aligned paragraphs and a heading, `align` attributes, right-to-left text in spans that give its language, an aligned list item, and page breaks as a `<br>` with `page-break-before:always`, alone and inside a paragraph. |
 | `google-docs-layout.html` | Hand-built from the HTML Google Docs puts on the clipboard: `text-align` on paragraphs, a heading and a list item, right-to-left text, and page breaks as an `<hr>` with `page-break-before:always`. Replace it with a real copy. |
 | `layout-forms.html` | Hand-built: one of each form of alignment and page break the readers take or refuse, such as `data-tb-align` in capitals, `!important`, `-webkit-center`, `<center>`, `align` on a table and a cell, direction from a parent and from a style over `dir`, `break-after: PAGE`, page-break styles that leave a rule, and text and a block directly in a table, which take the direction and alignment around the table. |
-| `languages.html` | Hand-built: one of each form of language the readers take or refuse, such as `lang` in capitals, `xml:lang` alone and beside `lang`, a language from a block around, from spans around all of a paragraph's letters and from spans around only some, an empty, malformed or padded tag, a private-use tag, `lang` on the body and on a list item, and text, a block and bold text directly in a table, which take the language around the table, with a twin for direction and alignment. |
+| `languages.html` | Hand-built: one of each form of language the readers take or refuse, such as `lang` in capitals, `xml:lang` alone and beside `lang`, a language from a block around, from spans around all of a paragraph's letters and from spans around only some, an empty, malformed or padded tag, a private-use tag, `lang` on the body and on a list item, and text, a block and bold text directly in a table, which take the language around the table, with a twin for direction and alignment. Then a word in another language as Word writes it, runs inside format tags, some in the paragraph's language and some in another, a list with `lang` on the list, on one item and on a nested item, and a table with `lang` on it, on a cell and on a word in a cell. |
 
 The samples copied from Word keep everything Word wrote, except that the user folder in its file paths is renamed.

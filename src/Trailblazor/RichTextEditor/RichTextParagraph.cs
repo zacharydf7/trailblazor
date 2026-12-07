@@ -6,9 +6,9 @@ namespace Trailblazor;
 /// each with one set of formats, or the image it shows. A table cell is a paragraph too.</summary>
 public sealed class RichTextParagraph
 {
-    /// <summary>Creates a paragraph from its runs. Empty runs are dropped, and neighbors with the same formats and
-    /// link are joined, so the paragraph keeps the fewest runs that say the same thing. A mention stays a run of its
-    /// own.</summary>
+    /// <summary>Creates a paragraph from its runs. Empty runs are dropped, and neighbors with the same formats, link,
+    /// color, marks and language are joined, so the paragraph keeps the fewest runs that say the same thing. A mention
+    /// stays a run of its own.</summary>
     /// <param name="runs">The runs, in order. A rule has none.</param>
     /// <param name="kind">What kind of block the paragraph is. An image needs
     /// <see cref="RichTextParagraph(RichTextImage)"/> instead, a table cell
@@ -46,30 +46,7 @@ public sealed class RichTextParagraph
             throw new ArgumentOutOfRangeException(nameof(level), level, "Only a list item can be nested.");
         }
 
-        var joined = new List<RichTextRun>();
-        var text = new StringBuilder();
-        RichTextRun? style = null;
-        foreach (var run in runs.Where(run => run.Text.Length > 0))
-        {
-            if (run.Mention is not null)
-            {
-                Flush();
-                joined.Add(run);
-                style = null;
-                continue;
-            }
-
-            if (run.Formats != style?.Formats || run.Link != style?.Link || run.Color != style?.Color
-                || run.MarkNames != style?.MarkNames)
-            {
-                Flush();
-                style = run;
-            }
-
-            text.Append(run.Text);
-        }
-
-        Flush();
+        var joined = Join(runs, language: null);
         if (kind is RichTextParagraphKind.Rule or RichTextParagraphKind.PageBreak && joined.Count > 0)
         {
             throw new ArgumentException("A rule or a page break has no text.", nameof(runs));
@@ -79,13 +56,44 @@ public sealed class RichTextParagraph
         Text = string.Concat(joined.Select(run => run.Text));
         Kind = kind;
         Level = level;
+    }
+
+    // Drops empty runs and a language equal to the paragraph's, and joins neighbors that differ in nothing else.
+    private static List<RichTextRun> Join(IEnumerable<RichTextRun> runs, string? language)
+    {
+        var joined = new List<RichTextRun>();
+        var text = new StringBuilder();
+        RichTextRun? style = null;
+        foreach (var each in runs.Where(run => run.Text.Length > 0))
+        {
+            var run = each.Language is not null && each.Language == language ? each with { Language = null } : each;
+            if (run.Mention is not null)
+            {
+                Flush();
+                joined.Add(run);
+                style = null;
+                continue;
+            }
+
+            if (run.Formats != style?.Formats || run.Link != style?.Link || run.Color != style?.Color
+                || run.MarkNames != style?.MarkNames || run.Language != style?.Language)
+            {
+                Flush();
+                style = run;
+            }
+
+            text.Append(run.Text);
+        }
+
+        Flush();
+        return joined;
 
         void Flush()
         {
             if (style is not null)
             {
                 joined.Add(new RichTextRun(text.ToString(), style.Formats, style.Link, style.Color, vetted: true,
-                style.MarkNames));
+                    style.MarkNames) { Language = style.Language });
                 text.Clear();
             }
         }
@@ -141,13 +149,16 @@ public sealed class RichTextParagraph
                 : throw new ArgumentException("An image has no text.", nameof(runs));
         }
 
-        return Cell is not null ? new(runs, Cell)
-            : Block is not null ? new(runs, Block) { Alignment = Alignment, Direction = Direction, Language = Language }
-            : new(runs, Kind, Level) { Alignment = Alignment, Direction = Direction, Language = Language };
+        return Copy(runs, Language);
     }
 
+    internal RichTextParagraph Copy(IEnumerable<RichTextRun> runs, string? language) =>
+        Cell is not null ? new(runs, Cell) { Language = language }
+        : Block is not null ? new(runs, Block) { Alignment = Alignment, Direction = Direction, Language = language }
+        : new(runs, Kind, Level) { Alignment = Alignment, Direction = Direction, Language = language };
+
     /// <summary>The runs, in order. An empty paragraph has none.</summary>
-    public IReadOnlyList<RichTextRun> Runs { get; }
+    public IReadOnlyList<RichTextRun> Runs { get; private set; }
 
     /// <summary>The paragraph's text without formats. A <c>'\n'</c> in it is a line break.</summary>
     public string Text { get; }
@@ -213,13 +224,14 @@ public sealed class RichTextParagraph
     }
 
     /// <summary>The language the paragraph's text is in, as a BCP 47 tag such as <c>ar</c> or <c>fr-CA</c>, so a
-    /// screen reader reads it in that language; null when it has none of its own and follows the page. The kinds that
-    /// can be aligned can have a language; every other kind has none. The tag's form is checked, not its parts against
-    /// the registry, and spaces around it are trimmed. The tag is put in its usual case, with the language in
-    /// lowercase, a script in title case and a region in capitals, so <c>AR-SA</c> becomes <c>ar-SA</c>.
-    /// </summary>
+    /// screen reader reads it in that language; null when it has none of its own and follows the page. Every kind that
+    /// holds text can have a language, list items and table cells too; a rule, a page break and an image have none.
+    /// A run in another language has its own <see cref="RichTextRun.Language"/>, and a run's language that equals
+    /// this one is dropped. The tag's form is checked, not its parts against the registry, and spaces around it are
+    /// trimmed. The tag is put in its usual case, with the language in lowercase, a script in title case and a region
+    /// in capitals, so <c>AR-SA</c> becomes <c>ar-SA</c>.</summary>
     /// <exception cref="ArgumentException">The tag isn't a well-formed language tag, or a language is given to a
-    /// paragraph that can't be aligned.</exception>
+    /// rule, a page break or an image.</exception>
     public string? Language
     {
         get;
@@ -233,9 +245,12 @@ public sealed class RichTextParagraph
 
             var tag = LanguageTag(value) ?? throw new ArgumentException(
                 $"\"{value}\" isn't a well-formed language tag, such as \"ar\" or \"fr-CA\".", nameof(value));
-            field = CanAlign(Kind) ? tag
-                : throw new ArgumentException("Only a paragraph, a heading, a quote or a block of the app's own can "
-                    + "have a language.", nameof(value));
+            field = HoldsText(Kind) ? tag
+                : throw new ArgumentException("A rule, a page break or an image can't have a language.", nameof(value));
+            if (Runs.Any(run => run.Language == tag))
+            {
+                Runs = Join(Runs, tag);
+            }
         }
     }
 
@@ -271,6 +286,9 @@ public sealed class RichTextParagraph
 
     internal static bool IsListItem(RichTextParagraphKind kind) =>
         kind is RichTextParagraphKind.BulletedItem or RichTextParagraphKind.NumberedItem;
+
+    internal static bool HoldsText(RichTextParagraphKind kind) =>
+        kind is not (RichTextParagraphKind.Rule or RichTextParagraphKind.PageBreak or RichTextParagraphKind.Image);
 
     // A list's markers stay at its start edge, and a table's cells line up by column, so neither is aligned.
     internal static bool CanAlign(RichTextParagraphKind kind) => kind is RichTextParagraphKind.Paragraph

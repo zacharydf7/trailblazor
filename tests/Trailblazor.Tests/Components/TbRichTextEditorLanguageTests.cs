@@ -19,7 +19,8 @@ public class TbRichTextEditorLanguageTests : BunitContext
         handle.SetupVoid("dispose", _ => true).SetVoidResult();
     }
 
-    private const string Spoken = "<h2 lang=\"AR\">عنوان</h2><p><span lang=\"fr\">Bonjour</span></p><p>Body</p>";
+    private const string Spoken = "<h2 lang=\"AR\">عنوان</h2><p><span lang=\"fr\">Bonjour</span></p>"
+        + "<p>Body <span lang=\"DE\">Text</span></p><ul lang=\"es\"><li>Uno</li></ul>";
 
     [Fact]
     public void AllowLanguage_ShouldKeepTheValuesLanguages_WhenOn()
@@ -29,7 +30,8 @@ public class TbRichTextEditorLanguageTests : BunitContext
 
         var attached = _module.Invocations["attachRichTextEditor"].Single().Arguments;
 
-        Assert.Equal("<h2 lang=\"ar\">عنوان</h2><p lang=\"fr\">Bonjour</p><p>Body</p>", attached[1]);
+        Assert.Equal("<h2 lang=\"ar\">عنوان</h2><p lang=\"fr\">Bonjour</p><p>Body <span lang=\"de\">Text</span></p>"
+            + "<ul><li lang=\"es\">Uno</li></ul>", attached[1]);
         Assert.Contains("\"language\":true", JsonSerializer.Serialize(attached[2]));
         // Languages are only kept, so the toolbar gets no button for them.
         Assert.Equal(Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Notes"))
@@ -44,7 +46,7 @@ public class TbRichTextEditorLanguageTests : BunitContext
 
         var attached = _module.Invocations["attachRichTextEditor"].Single().Arguments;
 
-        Assert.Equal("<h2>عنوان</h2><p>Bonjour</p><p>Body</p>", attached[1]);
+        Assert.Equal("<h2>عنوان</h2><p>Bonjour</p><p>Body Text</p><ul><li>Uno</li></ul>", attached[1]);
         Assert.Contains("\"language\":false", JsonSerializer.Serialize(attached[2]));
     }
 
@@ -66,6 +68,25 @@ public class TbRichTextEditorLanguageTests : BunitContext
     }
 
     [Fact]
+    public async Task Driver_ShouldReadARunsLanguage_WhenAskedByItsParagraphAndItsText()
+    {
+        var cut = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Notes")
+            .Add(editor => editor.AllowLanguage, true));
+        var notes = cut.Tb().RichTextEditor("Notes");
+
+        await notes.EnterAsync("<p lang=\"en\">The name <span lang=\"ar\">محمد</span> is <b>Arabic</b> and "
+            + "<b>Arabic</b></p><ul><li lang=\"fr\">Un <i>deux</i></li></ul>");
+
+        Assert.Equal("ar", notes.LanguageOf("The name محمد is Arabic and Arabic", "محمد"));
+        // A run without a language of its own is read in its paragraph's.
+        Assert.Equal("en", notes.LanguageOf("The name محمد is Arabic and Arabic", "The name "));
+        Assert.Equal("fr", notes.LanguageOf("Un deux", "deux"));
+        Assert.Throws<InvalidOperationException>(() => notes.LanguageOf("Un deux", "Missing"));
+        Assert.Throws<InvalidOperationException>(() => notes.LanguageOf("The name محمد is Arabic and Arabic",
+            "Arabic"));
+    }
+
+    [Fact]
     public async Task SlashCommandAsync_ShouldPutInTextWithALanguageAsTheScriptDoes_WhenItRunsAnAppsCommand()
     {
         string? notes = null;
@@ -75,10 +96,10 @@ public class TbRichTextEditorLanguageTests : BunitContext
             .Add(editor => editor.ValueChanged, (string html) => notes = html));
         var editor = cut.Tb().RichTextEditor("Notes");
 
-        // The text keeps its language in place of the line, and takes the line's when it joins typed text.
+        // The text keeps its language in place of the line, and as its own when it joins typed text.
         await editor.SlashCommandAsync("/add", "Address");
         Assert.Equal("<p lang=\"ar\">عنوان</p>", notes);
         await editor.SlashCommandAsync("To /add", "Address");
-        Assert.Equal("<p>To عنوان</p>", notes);
+        Assert.Equal("<p>To <span lang=\"ar\">عنوان</span></p>", notes);
     }
 }

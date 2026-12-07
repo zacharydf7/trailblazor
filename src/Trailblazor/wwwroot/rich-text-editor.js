@@ -21,6 +21,11 @@ const MARK_TAGS = {
 const COLOR = 'color:';
 const COLORS = ['primary', 'secondary', 'neutral', 'success', 'warning', 'danger', 'info'];
 const isColor = mark => mark.startsWith(COLOR);
+// Text in a language other than its paragraph's has a mark too, 'lang:' and its tag, so it's kept and merged as the
+// others are, though text typed at either end stays outside it and clearing formats leaves it. It comes before a color,
+// since its <span> goes around the color's.
+const LANG = 'lang:';
+const isLanguage = mark => mark.startsWith(LANG);
 // The format that allows a mark: its own name, or 'color' for a color.
 const formatOf = mark => isColor(mark) ? 'color' : mark;
 const TAG_MARKS = {
@@ -678,7 +683,7 @@ class Editor {
             this.shown = null;
         } else {
             for (const [block, nodes] of pending) {
-                const read = this.readOwn(elements[block])[0]?.runs ?? [];
+                const read = this.readOwn(elements[block], this.doc[block].lang)[0]?.runs ?? [];
                 // Changes in several text nodes at once can't be told apart, so their marks come from the DOM.
                 if (nodes.size > 1) {
                     if (textOf(read) !== textOf(this.doc[block].runs) || !sameRuns(read, this.doc[block].runs)) {
@@ -703,11 +708,11 @@ class Editor {
         return withText(normalizeTables(normalizeBlocks(readBlocks(this.root, false, this.schema))));
     }
 
-    // A list item's own text, without the lists nested inside it.
-    readOwn(element) {
+    // A list item's own text, without the lists nested inside it; a clone loses the lang around it, so it's given.
+    readOwn(element, lang = undefined) {
         const own = element.cloneNode(true);
         for (const nested of own.querySelectorAll(':scope > ul, :scope > ol')) nested.remove();
-        return readBlocks(own, false, this.schema);
+        return readBlocks(own, false, this.schema, lang);
     }
 
     // Applies the browser's change to one paragraph's text; the engine, not the DOM, decides the new text's marks.
@@ -1132,13 +1137,13 @@ class Editor {
             const last = tableAt(this.doc, to.block).end - 1;
             to = { block: last, offset: length(this.doc[last].runs) };
         }
-        const merged = normalize([
-            ...slice(this.doc[from.block].runs, 0, from.offset), ...slice(this.doc[to.block].runs, to.offset)]);
         // A range that starts on a rule, image or table takes it along: what's left takes the kind of the block it ends
         // in, or is plain. A range inside one cell keeps the cell.
         const keeps = target => !isAtom(target) && (!isCell(target) || from.block === to.block);
-        const kept = keeps(this.doc[from.block]) ? this.doc[from.block]
-            : keeps(this.doc[to.block]) ? this.doc[to.block] : paragraph([]);
+        const [first, last] = [this.doc[from.block], this.doc[to.block]];
+        const kept = keeps(first) ? first : keeps(last) ? last : paragraph([]);
+        const merged = normalize([...spokenIn(slice(first.runs, 0, from.offset), first.lang, kept.lang),
+            ...spokenIn(slice(last.runs, to.offset), last.lang, kept.lang)]);
         this.doc.splice(from.block, to.block - from.block + 1, { ...kept, runs: merged });
         this.selection = { anchor: from, head: from };
     }
@@ -1169,7 +1174,8 @@ class Editor {
 
     // Pasted plain paragraphs take the kind of the one at the caret, and so does the first unless the caret starts it.
     // The first also takes the caret paragraph's alignment, direction and language unless the caret starts it; the
-    // others keep their own, or take the caret paragraph's when they have none. A pasted rule, page break or image
+    // others keep their own, or take the caret paragraph's when they have none. Text that joins a paragraph in another
+    // language keeps its own as a run's language. A pasted rule, page break or image
     // leaves the text around it in paragraphs of their own. One pasted last gets a paragraph after it for the caret
     // (plain, in the heading's direction and language, at a heading's end), and one pasted at the document's start gets
     // one before it.
@@ -1180,8 +1186,10 @@ class Editor {
         const target = this.doc[from.block];
         // In a cell, the pasted blocks become lines of its text, without rules and images.
         if (isCell(target)) {
-            const inserted = paragraphs.filter(pasted => !isAtom(pasted))
-                .flatMap((pasted, i) => i ? [{ text: '\n', marks: [], link: null }, ...pasted.runs] : pasted.runs);
+            const inserted = paragraphs.filter(pasted => !isAtom(pasted)).flatMap((pasted, i) => {
+                const runs = spokenIn(pasted.runs, pasted.lang, target.lang);
+                return i ? [{ text: '\n', marks: [], link: null }, ...runs] : runs;
+            });
             this.doc[from.block] = { ...target, runs: replace(target.runs, from.offset, from.offset, inserted) };
             const caret = { block: from.block, offset: from.offset + length(inserted) };
             this.selection = { anchor: caret, head: caret };
@@ -1206,7 +1214,9 @@ class Editor {
             const align = joins ? target.align : pasted.align ?? target.align;
             const dir = joins ? target.dir : pasted.dir ?? target.dir;
             const lang = joins ? target.lang : pasted.lang ?? target.lang;
-            return [paragraph(normalize([...head, ...pasted.runs, ...tail]), kind.kind, kind.level, align, dir, lang)];
+            const runs = [...spokenIn(head, target.lang, lang), ...spokenIn(pasted.runs, pasted.lang, lang),
+                ...spokenIn(tail, target.lang, lang)];
+            return [paragraph(normalize(runs), kind.kind, kind.level, align, dir, lang)];
         });
         const spaced = withRoomBetweenTables(blocks);
         this.doc.splice(from.block, 1, ...spaced);
@@ -1276,7 +1286,8 @@ class Editor {
 
     join(block) {
         const offset = length(this.doc[block].runs);
-        const runs = normalize([...this.doc[block].runs, ...this.doc[block + 1].runs]);
+        const next = this.doc[block + 1];
+        const runs = normalize([...this.doc[block].runs, ...spokenIn(next.runs, next.lang, this.doc[block].lang)]);
         this.doc.splice(block, 2, { ...this.doc[block], runs });
         this.selection = { anchor: { block, offset }, head: { block, offset } };
     }
@@ -1606,23 +1617,25 @@ class Editor {
         });
     }
 
-    // Takes every format off the selection, or at a caret off the text typed next; links and blocks stay.
+    // Takes every format off the selection, or at a caret off the text typed next; links, languages and blocks stay.
     clearFormatting() {
         if (this.readOnly) return;
         this.readBack();
         const { from, to } = this.range();
+        const unformatted = marks => marks.filter(isLanguage);
         if (compare(from, to) === 0) {
-            this.storedMarks = [];
+            this.storedMarks = unformatted(this.storedMarks ?? marksAt(this.doc[from.block].runs, from.offset));
             this.updateToolbar();
             return;
         }
-        if (!this.paragraphsIn(from, to).some(target => target.runs.some(run => run.marks.length))) return;
+        const runs = this.paragraphsIn(from, to).flatMap(target => target.runs);
+        if (!runs.some(run => unformatted(run.marks).length < run.marks.length)) return;
         this.edit(() => {
             for (let block = from.block; block <= to.block; block++) {
                 const start = block === from.block ? from.offset : 0;
                 const end = block === to.block ? to.offset : Infinity;
-                this.doc[block] = { ...this.doc[block],
-                    runs: mapRuns(this.doc[block].runs, start, end, run => ({ ...run, marks: [] })) };
+                this.doc[block] = { ...this.doc[block], runs: mapRuns(this.doc[block].runs, start, end,
+                    run => ({ ...run, marks: unformatted(run.marks) })) };
             }
         });
     }
@@ -1839,7 +1852,8 @@ class Editor {
         if (this.root.innerHTML !== shown.innerHTML) {
             const elements = this.blockElements();
             if (elements.length === this.doc.length) {
-                this.doc.forEach((target, i) => updateBlock(elements[i], target, this.schema.direction));
+                this.doc.forEach((target, i) => updateBlock(elements[i], target, this.schema.direction,
+                    parentLanguage(this.doc, i)));
             }
             // Changed lists or quotes, or anything else the browser left in the editor, mean rewriting it whole.
             if (this.root.innerHTML !== shown.innerHTML) this.root.innerHTML = shown.innerHTML;
@@ -1869,7 +1883,7 @@ class Editor {
             const elements = this.blockElements();
             if (elements.length !== doc.length) return this.renderAll();
             for (let block = start; block < newEnd; block++) {
-                updateBlock(elements[block], doc[block], this.schema.direction);
+                updateBlock(elements[block], doc[block], this.schema.direction, parentLanguage(doc, block));
             }
             return;
         }
@@ -2067,19 +2081,31 @@ const plainParagraphs = (text, marks, link) => text.split(/\r\n?|\n/)
 const compare = (a, b) => a.block - b.block || a.offset - b.offset;
 
 // As RichTextDocument does: a list item nests at most one level deeper than the list item before it, and other
-// paragraphs have level 0; only a kind that can be aligned keeps an alignment, a direction and a language. Paragraphs
-// that don't change keep their identity, which history compares.
+// paragraphs have level 0; a block without a language whose letters are all in runs of one language takes it; and only
+// a kind that can be aligned keeps an alignment and a direction. Paragraphs that don't change keep their identity,
+// which history compares.
 function normalizeBlocks(doc) {
     let previous = -1;
     return doc.map(target => {
-        const level = isListItem(target.kind) ? Math.min(target.level, previous + 1) : 0;
-        previous = isListItem(target.kind) ? level : -1;
-        if ((target.align || target.dir || target.lang) && !canAlign(target)) {
-            const { align: _, dir: __, lang: ___, ...rest } = target;
-            return { ...rest, level };
+        const listItem = isListItem(target.kind);
+        const level = listItem ? Math.min(target.level, previous + 1) : 0;
+        previous = listItem ? level : -1;
+        const lang = target.lang ?? lettersLanguage(target.runs);
+        // Runs in the language the block takes have none of their own.
+        const spoken = lang === target.lang ? {} : { lang, runs: spokenIn(target.runs, undefined, lang) };
+        if ((target.align || target.dir) && !canAlign(target)) {
+            const { align: _, dir: __, ...rest } = target;
+            return { ...rest, level, ...spoken };
         }
-        return level === target.level ? target : { ...target, level };
+        return level === target.level && lang === target.lang ? target : { ...target, level, ...spoken };
     });
+}
+
+// The one language all the runs' letters are in, if it's a run's own, as RichTextDocument reads it.
+function lettersLanguage(runs) {
+    if (!runs.some(run => run.marks.some(isLanguage))) return undefined;
+    const languages = new Set(runs.filter(run => /\p{L}/u.test(run.text)).map(run => run.marks.find(isLanguage)));
+    return languages.size === 1 ? [...languages][0]?.slice(LANG.length) : undefined;
 }
 
 // As RichTextDocument does: each table's rows and columns are numbered again in order, and a short row is padded with
@@ -2097,6 +2123,7 @@ function normalizeTables(doc) {
                 result.push(target?.cell.row === r && target.cell.column === column ? target : {
                     kind: 'cell', level: 0, runs: target?.runs ?? [],
                     cell: { row: r, column, header: target ? target.cell.header : header },
+                    ...target?.lang ? { lang: target.lang } : {},
                 });
             }
         });
@@ -2153,10 +2180,14 @@ const replace = (runs, from, to, inserted) => normalize([...slice(runs, 0, from)
 const mapRuns = (runs, from, to, change) => normalize([...slice(runs, 0, from), ...slice(runs, from, to).map(change),
     ...slice(runs, to)]);
 
-// Text typed at an offset takes the marks of the character before it, or of the first at a paragraph's start.
+// Text typed at an offset takes the marks of the character before it, or of the first at a paragraph's start, but a
+// language only from the characters on both sides: typed at either end of text in another language, it stays outside.
 function marksAt(runs, offset) {
     const at = offset > 0 ? offset - 1 : 0;
-    return slice(runs, at, at + 1)[0]?.marks ?? [];
+    const marks = slice(runs, at, at + 1)[0]?.marks ?? [];
+    const lang = marks.find(isLanguage);
+    const inside = offset > 0 && lang && slice(runs, offset, offset + 1)[0]?.marks.includes(lang);
+    return !lang || inside ? marks : marks.filter(mark => mark !== lang);
 }
 
 const linkAt = (runs, offset) => slice(runs, offset, offset + 1)[0]?.link ?? null;
@@ -2168,15 +2199,24 @@ function linkInside(runs, offset) {
 }
 
 function withMark(marks, mark) {
-    // Text has one color, so a new one replaces the old.
-    const set = new Set(isColor(mark) ? marks.filter(each => !isColor(each)) : marks);
+    // Text has one color and one language, so a new one replaces the old.
+    const set = new Set(isColor(mark) ? marks.filter(each => !isColor(each))
+        : isLanguage(mark) ? marks.filter(each => !isLanguage(each)) : marks);
     set.add(mark);
     if (mark === 'subscript') set.delete('superscript');
     if (mark === 'superscript') set.delete('subscript');
     // The editor's formats keep their order, and an app's marks follow sorted by name, as .NET writes them.
-    return [...[...set].filter(isColor), ...MARKS.filter(m => set.has(m)),
-        ...[...set].filter(m => !isColor(m) && !MARKS.includes(m)).sort()];
+    return [...[...set].filter(isLanguage), ...[...set].filter(isColor), ...MARKS.filter(m => set.has(m)),
+        ...[...set].filter(m => !isLanguage(m) && !isColor(m) && !MARKS.includes(m)).sort()];
 }
+
+// Runs moved from a paragraph in one language into one in another keep their own: each without one takes the
+// language it came from, and one in the paragraph's language has none.
+const spokenIn = (runs, from, to) => from === to ? runs : runs.map(run => {
+    const own = run.marks.find(isLanguage)?.slice(LANG.length) ?? from;
+    const marks = run.marks.filter(mark => !isLanguage(mark));
+    return { ...run, marks: own && own !== to ? withMark(marks, LANG + own) : marks };
+});
 
 // Repeated text makes a change ambiguous ("a" typed into "aa"), so the change slides back toward the caret.
 function diff(before, after, caret) {
@@ -2243,7 +2283,7 @@ function documentHtml(doc, forValue, pageBreakLabel = '', autoDirection = false)
                 html += `<${tag}>`;
                 lists.push(tag);
             }
-            html += `<li>${paragraphHtml(target.runs, forValue)}`;
+            html += `<li${spokenAttribute(target, parentLanguage(doc, i))}>${paragraphHtml(target.runs, forValue)}`;
             continue;
         }
         if (target.kind === 'rule') {
@@ -2275,11 +2315,30 @@ function documentHtml(doc, forValue, pageBreakLabel = '', autoDirection = false)
         const aligned = target.align ? ` data-tb-align="${target.align}"` : '';
         const dir = shownDirection(target, autoDirection);
         const directed = dir ? ` dir="${dir}"` : '';
-        const spoken = target.lang ? ` lang="${attribute(target.lang)}"` : '';
-        html += `<${tag}${named}${aligned}${directed}${spoken}>${paragraphHtml(target.runs, forValue)}</${tag}>`;
+        html += `<${tag}${named}${aligned}${directed}${spokenAttribute(target)}>`
+            + `${paragraphHtml(target.runs, forValue)}</${tag}>`;
     }
     closeLists(0);
     return inQuote ? html + '</blockquote>' : html;
+}
+
+// A block's lang, which a nested list item leaves out when it's the language of the item it's nested in, and writes
+// empty when it has none inside an item with one, so it doesn't take that item's.
+const shownLanguage = (target, inherited) => target.lang === inherited ? undefined : target.lang ?? '';
+
+const spokenAttribute = (target, inherited = undefined) => {
+    const lang = shownLanguage(target, inherited);
+    return lang === undefined ? '' : ` lang="${attribute(lang)}"`;
+};
+
+// The language of the list item a list item is nested in, whose <li> documentHtml writes it inside.
+function parentLanguage(doc, block) {
+    const target = doc[block];
+    if (!isListItem(target.kind) || target.level === 0) return undefined;
+    for (let i = block - 1; i >= 0; i--) {
+        if (doc[i].level < target.level) return doc[i].lang;
+    }
+    return undefined;
 }
 
 // Whether a block goes in the top-level element of the block before it, as documentHtml writes them: a list item in
@@ -2307,9 +2366,11 @@ function groupsIn(doc, start, end) {
 
 // Whether one block can be written into the element another is drawn in: a block with text of the same kind, level
 // and table cell, so the elements around it stay as they are. A rule, page break or image is drawn whole.
+// A list item's language changes the lang the items nested in it are written with, so it changes its shape too.
 const sameShape = (shown, target) => shown === target || (!isAtom(target) && shown.kind === target.kind
-    && shown.level === target.level && (!isCell(target) || (shown.cell.row === target.cell.row
-        && shown.cell.column === target.cell.column && shown.cell.header === target.cell.header)));
+    && shown.level === target.level && (!isListItem(target.kind) || shown.lang === target.lang)
+    && (!isCell(target) || (shown.cell.row === target.cell.row && shown.cell.column === target.cell.column
+        && shown.cell.header === target.cell.header)));
 
 // The rows of the table whose first cell is at the index given.
 function tableRows(doc, start) {
@@ -2322,12 +2383,12 @@ function tableRows(doc, start) {
 }
 
 // A first row of header cells is the table's head. The value gives its cells scope="col", as RichTextDocument writes
-// them; the editor's cells carry no attributes, which updateBlock would take off.
+// them; the editor's cells carry only a lang, since updateBlock would take off any other attribute.
 function tableHtml(rows, forValue) {
     const head = rows[0].every(target => target.cell.header);
     const rowHtml = (cells, scope) => `<tr>${cells.map(target => {
         const tag = target.cell.header ? 'th' : 'td';
-        return `<${tag}${scope}>${paragraphHtml(target.runs, forValue)}</${tag}>`;
+        return `<${tag}${scope}${spokenAttribute(target)}>${paragraphHtml(target.runs, forValue)}</${tag}>`;
     }).join('')}</tr>`;
     const body = rows.slice(head ? 1 : 0);
     return `<table>${head ? `<thead>${rowHtml(rows[0], forValue ? ' scope="col"' : '')}</thead>` : ''}`
@@ -2339,19 +2400,30 @@ function paragraphHtml(runs, forValue) {
     let html = '';
     let offset = 0;
     let link = null;
+    let lang = null;
     let color = null;
     for (const run of runs) {
-        // One link stays one <a> across its differently formatted runs, as RichTextDocument writes it, and inside
-        // it one color stays one <span> around the format tags.
+        // One link stays one <a> across its differently formatted runs, as RichTextDocument writes it, inside it one
+        // language stays one <span lang>, and inside that one color stays one <span> around the format tags.
+        const runLang = run.marks.find(isLanguage) ?? null;
         const runColor = run.marks.find(isColor) ?? null;
-        if (color !== null && (run.link !== link || runColor !== color)) {
+        const relinked = run.link !== link;
+        if (color !== null && (relinked || runLang !== lang || runColor !== color)) {
             html += '</span>';
             color = null;
         }
-        if (run.link !== link) {
+        if (lang !== null && (relinked || runLang !== lang)) {
+            html += '</span>';
+            lang = null;
+        }
+        if (relinked) {
             if (link !== null) html += '</a>';
             if (run.link !== null) html += `<a href="${attribute(run.link)}">`;
             link = run.link;
+        }
+        if (runLang !== lang) {
+            html += `<span lang="${attribute(runLang.slice(LANG.length))}">`;
+            lang = runLang;
         }
         if (runColor !== color) {
             html += `<span data-tb-color="${runColor.slice(COLOR.length)}">`;
@@ -2366,10 +2438,11 @@ function paragraphHtml(runs, forValue) {
             inner = `<span data-mention="${attribute(run.mention.id ?? '')}" data-trigger="`
                 + `${attribute(run.mention.trigger)}"${forValue ? '' : ' contenteditable="false"'}>${inner}</span>`;
         }
-        html += run.marks.filter(mark => !isColor(mark))
+        html += run.marks.filter(mark => !isColor(mark) && !isLanguage(mark))
             .reduceRight((content, mark) => `<${markOpen(mark)}>${content}</${markClose(mark)}>`, inner);
     }
     if (color !== null) html += '</span>';
+    if (lang !== null) html += '</span>';
     if (link !== null) html += '</a>';
     // A paragraph's last line break shows nothing, so an empty paragraph or a trailing break needs one more.
     return !text || text.endsWith('\n') ? html + '<br>' : html;
@@ -2396,19 +2469,20 @@ const shownDirection = (target, autoDirection) => target.dir
     ?? (autoDirection && canAlign(target) && firstLetterRunsRightToLeft(target.runs) !== null ? 'auto' : null);
 
 // Puts a paragraph's new text into its element in place, leaving the lists nested in a list item where they are.
-function updateBlock(element, target, autoDirection) {
+function updateBlock(element, target, autoDirection, inherited) {
     if (isAtom(target)) return;
     const html = paragraphHtml(target.runs, false);
     const nested = [...element.childNodes].filter(node => LISTS.has(node.localName));
     const own = [...element.childNodes].filter(node => !nested.includes(node));
     const ownHtml = own.map(node => node.nodeType === Node.TEXT_NODE ? escapeText(node.data) : node.outerHTML ?? '')
         .join('');
-    // A block of the app's own keeps the attribute that names its kind, an aligned paragraph its alignment, and a
-    // paragraph its direction and language.
+    // A block of the app's own keeps the attribute that names its kind, an aligned paragraph its alignment, a
+    // paragraph its direction, and any block its language, as documentHtml writes them.
     const dir = shownDirection(target, autoDirection);
+    const lang = shownLanguage(target, inherited);
     const wanted = [...isOwnBlock(target.kind) ? [['data-tb-block', target.kind]] : [],
         ...target.align ? [['data-tb-align', target.align]] : [], ...dir ? [['dir', dir]] : [],
-        ...target.lang ? [['lang', target.lang]] : []];
+        ...lang !== undefined ? [['lang', lang]] : []];
     const fits = element.attributes.length === wanted.length
         && wanted.every(([name, value]) => element.getAttribute(name) === value);
     // Only what changed is written, so a dir that comes or goes as the first letter is typed leaves the text alone.
@@ -2465,9 +2539,11 @@ function withRoomBetweenTables(doc) {
 // A block context is what an element puts its text in: its own allowed heading, quote, list item or Word list
 // paragraph, else its parent's, with the lists around it counted, a block's own direction, alignment and language,
 // else its parent's, and the language of its text. Where tables are allowed, a table's cells wait until it ends, so
-// whatever else it holds, such as its caption, goes before it, as RichTextDocument reads it.
+// whatever else it holds, such as its caption, goes before it, as RichTextDocument reads it. The container's text is
+// in the language given, if any.
 function readBlocks(container, collapse,
-    { formats, blocks, links, images, mentions, marks: own, align: aligns, direction: directs, language: speaks }) {
+    { formats, blocks, links, images, mentions, marks: own, align: aligns, direction: directs, language: speaks },
+    lang = undefined) {
     const paragraphs = [];
     let runs = null;
     let block = null;
@@ -2490,13 +2566,17 @@ function readBlocks(container, collapse,
         const sided = aligns && directs && canAlign({ kind }) && context.sided && context.dir === undefined;
         return { kind, level, align, dir, sided, rtl: context.rtl, lang: context.blockLang };
     };
-    // The language all the paragraph's letters are in, else its block's, where languages are kept and the paragraph's
-    // kind can have one. An empty or malformed lang, held as '', means none.
-    const languageOf = (pieces, shape) => {
-        if (!speaks || !canAlign({ kind: shape.kind })) return undefined;
+    // Where languages are kept, the block's own or inherited language, else the one all its letters are in. An empty
+    // or malformed lang, held as '', means none.
+    const languageOf = (pieces, block) => {
+        if (!speaks) return undefined;
+        if (block) return block;
         const languages = new Set(pieces.filter(piece => /\p{L}/u.test(piece.text)).map(piece => piece.lang));
-        return (languages.size === 1 ? [...languages][0] : shape.lang) || undefined;
+        return (languages.size === 1 ? [...languages][0] : block) || undefined;
     };
+    // Where languages are kept, each piece keeps its own as a mark, unless it's the paragraph's.
+    const spoken = (pieces, lang) => !speaks ? pieces : pieces.map(piece => piece.lang && piece.lang !== lang
+        ? { ...piece, marks: withMark(piece.marks, LANG + piece.lang) } : piece);
     // Where directions are kept, a paragraph without one is shown with dir="auto", so its left or right is read by
     // its first letter.
     const made = (runs, shape, lang) => {
@@ -2525,8 +2605,8 @@ function readBlocks(container, collapse,
         lineHasText = false;
         if (runs) {
             const hasBreak = runs.some(run => run.text.includes('\n'));
-            const lang = languageOf(runs, block);
-            const finished = finishParagraph(runs, collapse);
+            const lang = languageOf(runs, block.lang);
+            const finished = finishParagraph(spoken(runs, lang), collapse);
             // A line break shows a line even with nothing on it, such as a <br> between two paragraphs.
             if (!collapse || finished.length || hasBreak) {
                 paragraphs.push(made(finished, block, lang));
@@ -2581,7 +2661,7 @@ function readBlocks(container, collapse,
                     }
                     start(context);
                     add({ text: '\n', marks: marks.filter(mark => formats.has(formatOf(mark))), link: link.kept, pre,
-                        mention });
+                        mention, lang: context.lang });
                     continue;
                 }
                 // A rule or page break between two lines leaves them separate paragraphs, with it between if it's
@@ -2629,8 +2709,9 @@ function readBlocks(container, collapse,
                     afterImage = false;
                     lineHasText = false;
                     const cell = { row: table.row, column: table.column++, header: name === 'th' };
-                    const cellRuns = runs ? finishParagraph(runs, collapse) : [];
-                    table.cells.push({ kind: 'cell', level: 0, runs: cellRuns, cell });
+                    const lang = languageOf(runs ?? [], childContext.blockLang);
+                    const cellRuns = runs ? finishParagraph(spoken(runs, lang), collapse) : [];
+                    table.cells.push({ kind: 'cell', level: 0, runs: cellRuns, cell, ...lang ? { lang } : {} });
                     runs = null;
                     continue;
                 }
@@ -2647,14 +2728,14 @@ function readBlocks(container, collapse,
                 if (paragraphs.length === first && !inCell) {
                     const empty = resolve(childContext);
                     numbered = false;
-                    paragraphs.push(made([], empty, languageOf([], empty)));
+                    paragraphs.push(made([], empty, languageOf([], empty.lang)));
                 }
             }
         }
     };
     walk(container, [], false, { target: null, kept: null },
         { kind: 'paragraph', level: 0, word: false, lists: 0, ordered: false, align: 'start', sided: false,
-            dir: undefined, rtl: false, lang: undefined, blockLang: undefined }, null);
+            dir: undefined, rtl: false, lang, blockLang: lang }, null);
     finish();
     return paragraphs;
 }

@@ -2,6 +2,7 @@
 Trailblazor.Testing.TbRichTextEditorDriver.AlignmentOf(string! paragraph) -> Trailblazor.RichTextAlignment
 Trailblazor.Testing.TbRichTextEditorDriver.DirectionOf(string! paragraph) -> Trailblazor.RichTextDirection
 Trailblazor.Testing.TbRichTextEditorDriver.LanguageOf(string! paragraph) -> string?
+Trailblazor.Testing.TbRichTextEditorDriver.LanguageOf(string! paragraph, string! run) -> string?
 Trailblazor.Testing.TbSchedulerDriver
 Trailblazor.Testing.TbSchedulerDriver.Days.get -> System.Collections.Generic.IReadOnlyList<System.DateOnly>!
 Trailblazor.Testing.TbSchedulerDriver.Element.get -> AngleSharp.Dom.IElement!

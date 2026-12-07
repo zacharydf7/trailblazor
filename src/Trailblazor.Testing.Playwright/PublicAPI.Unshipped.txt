@@ -3,6 +3,7 @@ Trailblazor.Testing.Playwright.TbRichTextEditorLocator.AlignAsync(string! paragr
 Trailblazor.Testing.Playwright.TbRichTextEditorLocator.AlignmentOfAsync(string! paragraph) -> System.Threading.Tasks.Task<Trailblazor.RichTextAlignment>!
 Trailblazor.Testing.Playwright.TbRichTextEditorLocator.DirectionOfAsync(string! paragraph) -> System.Threading.Tasks.Task<Trailblazor.RichTextDirection>!
 Trailblazor.Testing.Playwright.TbRichTextEditorLocator.LanguageOfAsync(string! paragraph) -> System.Threading.Tasks.Task<string?>!
+Trailblazor.Testing.Playwright.TbRichTextEditorLocator.LanguageOfAsync(string! paragraph, string! run) -> System.Threading.Tasks.Task<string?>!
 Trailblazor.Testing.Playwright.TbRichTextEditorLocator.SetDirectionAsync(string! paragraph, Trailblazor.RichTextDirection direction) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbRichTextEditorLocator.InsertPageBreakAsync(string! paragraph) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbSchedulerLocator

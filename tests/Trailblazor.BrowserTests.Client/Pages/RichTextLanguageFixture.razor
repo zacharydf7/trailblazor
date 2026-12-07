@@ -1,8 +1,9 @@
 @page "/rich-text-language"
 
-@* An editor that keeps each paragraph's language, alignment and direction. Its value shows as text outside the
-   editor, and can be set from .NET. *@
-<TbRichTextEditor Label="Notes" @bind-Value="_notes" UpdateOnInput AllowAlignment AllowDirection AllowLanguage />
+@* An editor that keeps each paragraph's, list item's, cell's and run's language, alignment and direction, with tables.
+   Its value shows as text outside the editor, and can be set from .NET. *@
+<TbRichTextEditor Label="Notes" @bind-Value="_notes" UpdateOnInput AllowAlignment AllowDirection AllowLanguage
+                  Blocks="RichTextSchema.Default.Blocks | RichTextBlocks.Tables" />
 <output data-testid="notes">@_notes</output>
 <TbTextField TValue="string" Label="Source" @bind-Value="_source" UpdateOnInput />
 <TbButton OnClick="() => _notes = _source">Set notes</TbButton>

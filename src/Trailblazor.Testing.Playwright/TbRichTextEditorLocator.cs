@@ -46,6 +46,21 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
     /// paragraph, or more than one, has the text.</summary>
     public async Task<string?> LanguageOfAsync(string paragraph) => (await ParagraphWithAsync(paragraph)).Language;
 
+    /// <summary>The language a run of the paragraph with this text is read in, as its BCP 47 tag, read from
+    /// <see cref="HtmlAsync"/>: the run's own, such as a word in another language, else the paragraph's. The run is
+    /// the stretch of text with one set of formats, link, color and language whose text is exactly
+    /// <paramref name="run"/>. Null when neither has a language. Throws when no paragraph, or more than one, has the
+    /// text <paramref name="paragraph"/>, or when no run of it, or more than one, has the text
+    /// <paramref name="run"/>.</summary>
+    public async Task<string?> LanguageOfAsync(string paragraph, string run)
+    {
+        var found = await ParagraphWithAsync(paragraph);
+        var runs = found.Runs.Where(each => each.Text == run).ToList();
+        return runs.Count == 1 ? runs[0].Language ?? found.Language : throw new InvalidOperationException(
+            runs.Count == 0 ? $"The paragraph \"{paragraph}\" has no run \"{run}\"."
+            : $"The paragraph \"{paragraph}\" has {runs.Count} runs \"{run}\", so which one to read is unclear.");
+    }
+
     /// <summary>Gives the paragraph with this text a direction as its toolbar buttons do: puts the caret at the
     /// paragraph's end, presses Left-to-right or Right-to-left (for <see cref="RichTextDirection.Auto"/>, the pressed
     /// one, which takes the direction off), and leaves the editor, which commits it, then waits until the app has it.

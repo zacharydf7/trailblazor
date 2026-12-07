@@ -45,13 +45,16 @@ public sealed record RichTextSchema
     /// leaves every paragraph <see cref="RichTextDirection.Auto"/>.</summary>
     public bool Direction { get; init; }
 
-    /// <summary>Whether to keep the language each paragraph is in, as <see cref="RichTextParagraph.Language"/>. A
-    /// paragraph takes the language all its letters are in, from <c>lang</c> on the nearest element around them, such
-    /// as the <c>span</c> Word writes around a paragraph in another language, or else the language of the paragraph or
-    /// a block around it. <c>xml:lang</c> counts on an element without <c>lang</c>. An empty or malformed tag means no
-    /// language, even inside an element that has one, and <c>lang</c> on <c>html</c> or <c>body</c>, the source
-    /// document's own language, isn't read. Defaults to false, which leaves every paragraph without a language.
-    /// </summary>
+    /// <summary>Whether to keep the language each paragraph, list item and table cell is in, as
+    /// <see cref="RichTextParagraph.Language"/>, and the language of each run in another one, as
+    /// <see cref="RichTextRun.Language"/>. A paragraph takes its own language or that of a block around it, such as a
+    /// list, a list item or a table, and with neither, the language all its letters are in, from <c>lang</c> on the
+    /// nearest element around them, such as the <c>span</c> Word writes around a paragraph in another language. Text
+    /// whose language differs from its paragraph's keeps its own, such as a <c>span</c> Word writes around a word in
+    /// another language. <c>xml:lang</c> counts on an element without <c>lang</c>. An empty or malformed tag means no
+    /// language, even inside an element that has one, though text in a paragraph with a language then takes the
+    /// paragraph's. <c>lang</c> on <c>html</c> or <c>body</c>, the source document's own language, isn't read.
+    /// Defaults to false, which leaves every paragraph and run without a language.</summary>
     public bool Language { get; init; }
 
     /// <summary>The names of the app's own marks to keep, each a <see cref="RichTextMark"/>'s name. A mark's element,

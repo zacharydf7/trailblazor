@@ -17,10 +17,13 @@ public sealed class RichTextDocument
 
     /// <summary>Creates a document from its paragraphs. With no paragraphs, it has one empty paragraph. A list item
     /// nested more than one level deeper than the list item before it moves up to one level deeper, or to level 0 when
-    /// no list item comes right before it, as a list can only nest one level at a time. Neighboring table cells make
-    /// one table, and a cell at row 0, column 0 starts a new table; a cell whose row differs from the cell before it
-    /// starts a new row. Each table's rows and columns are renumbered from 0 in order, and a short row is padded at its
-    /// end with empty cells (header cells when the rest of the row is), so every table is a full grid.</summary>
+    /// no list item comes right before it, as a list can only nest one level at a time. A paragraph without a language
+    /// whose letters are all in runs of one language takes that language, so the document matches what Parse reads
+    /// back from its HTML.
+    /// Neighboring table cells make one table, and a cell at row 0, column 0 starts a new table; a cell whose row
+    /// differs from the cell before it starts a new row. Each table's rows and columns are renumbered from 0 in order,
+    /// and a short row is padded at its end with empty cells (header cells when the rest of the row is), so every
+    /// table is a full grid.</summary>
     /// <param name="paragraphs">The paragraphs, in order.</param>
     public RichTextDocument(IEnumerable<RichTextParagraph> paragraphs)
     {
@@ -44,21 +47,47 @@ public sealed class RichTextDocument
                     rows.Add([]);
                 }
 
-                rows[^1].Add(paragraph);
+                rows[^1].Add(Spoken(paragraph));
                 previousLevel = -1;
                 continue;
             }
 
             AddTable(list, rows);
             var listItem = RichTextParagraph.IsListItem(paragraph.Kind);
-            list.Add(listItem && paragraph.Level > previousLevel + 1
-                ? new RichTextParagraph(paragraph.Runs, paragraph.Kind, previousLevel + 1)
-                : paragraph);
-            previousLevel = listItem ? list[^1].Level : -1;
+            var level = listItem ? Math.Min(paragraph.Level, previousLevel + 1) : 0;
+            var spoken = Spoken(paragraph);
+            list.Add(level != spoken.Level
+                ? new RichTextParagraph(spoken.Runs, spoken.Kind, level)
+                {
+                    Alignment = spoken.Alignment, Direction = spoken.Direction, Language = spoken.Language,
+                }
+                : spoken);
+            previousLevel = listItem ? level : -1;
         }
 
         AddTable(list, rows);
         Paragraphs = list.Count > 0 ? list : [new RichTextParagraph([])];
+    }
+
+    // A paragraph without a language takes the one all its letters are in.
+    private static RichTextParagraph Spoken(RichTextParagraph paragraph)
+    {
+        var language = paragraph.Language ?? LettersLanguage(paragraph.Runs);
+        return language == paragraph.Language ? paragraph : paragraph.Copy(paragraph.Runs, language);
+    }
+
+    // The one language all the runs' letters are in, if it's a run's own. Parse reads such a paragraph back in that
+    // language.
+    private static string? LettersLanguage(IReadOnlyList<RichTextRun> runs)
+    {
+        if (!runs.Any(run => run.Language is not null))
+        {
+            return null;
+        }
+
+        var languages = runs.Where(run => run.Text.EnumerateRunes().Any(Rune.IsLetter)).Select(run => run.Language)
+            .Distinct().Take(2).ToList();
+        return languages.Count == 1 ? languages[0] : null;
     }
 
     // Adds a table's cells, numbered in order and padded to a full grid, then empties the rows for the next table.
@@ -73,7 +102,7 @@ public sealed class RichTextDocument
                 var cell = column < rows[row].Count ? rows[row][column] : null;
                 var place = new RichTextTableCell(row, column, cell?.Cell!.Header ?? header);
                 paragraphs.Add(cell is not null && cell.Cell == place ? cell
-                    : new RichTextParagraph(cell?.Runs ?? [], place));
+                    : new RichTextParagraph(cell?.Runs ?? [], place) { Language = cell?.Language });
             }
         }
 
@@ -114,8 +143,9 @@ public sealed class RichTextDocument
     /// no direction at all, then leaves a paragraph <see cref="RichTextDirection.Auto"/>, and its <c>left</c> or
     /// <c>right</c> is read by the way its first letter runs, as an editor showing it with <c>dir="auto"</c> does.
     /// Without direction kept, or in a paragraph with no letter, <c>left</c> and <c>right</c> with no direction set are
-    /// read as left-to-right. Where the schema allows language, those kinds keep the language their text is in, from
-    /// <c>lang</c>, as <see cref="RichTextSchema.Language"/> describes. An image inside a paragraph ends it, and the
+    /// read as left-to-right. Where the schema allows language, each block with text, list items and cells too, keeps
+    /// the language its text is in, from <c>lang</c>, and so does each run in another language, as
+    /// <see cref="RichTextSchema.Language"/> describes. An image inside a paragraph ends it, and the
     /// text after the image starts another of the same kind. A table cell keeps only text: blocks inside it become line
     /// breaks, a table inside it adds only its text, and an image inside it is dropped. A cell spanning several rows or
     /// columns takes up a single cell, and text inside a table but outside its cells goes before the table, as a
@@ -149,8 +179,11 @@ public sealed class RichTextDocument
     /// with its first row in a <c>&lt;thead&gt;</c> of <c>&lt;th scope="col"&gt;</c> cells when they're all header
     /// cells and the other rows in a <c>&lt;tbody&gt;</c>. An aligned paragraph has its alignment's name in
     /// <c>data-tb-align</c>, such as <c>center</c>, and a paragraph with a direction has <c>dir="ltr"</c> or
-    /// <c>dir="rtl"</c>, and one with a language has it in <c>lang</c>. Inside a paragraph or cell,
-    /// <c>&lt;br&gt;</c> is a line break, a link is the outermost tag, the other formats follow in the order of
+    /// <c>dir="rtl"</c>. A paragraph, list item or cell with a language has it in <c>lang</c>, except a nested list
+    /// item in the language of the item it's nested in, and a nested list item without a language inside an item with
+    /// one has <c>lang=""</c>. Inside a paragraph or cell, <c>&lt;br&gt;</c> is a line
+    /// break, a link is the outermost tag, a run in a language of its own is a <c>&lt;span lang&gt;</c> inside it,
+    /// a color is a <c>&lt;span data-tb-color&gt;</c> inside that, the other formats follow in the order of
     /// <see cref="RichTextFormats"/>, a mention is a <c>&lt;span&gt;</c> inside its formats with its id in
     /// <c>data-mention</c> and its trigger in <c>data-trigger</c>, and <c>&amp;nbsp;</c> stands for each space HTML
     /// would otherwise collapse. An empty document is <c>""</c>. Parsing the result with a schema that allows its
@@ -166,6 +199,8 @@ public sealed class RichTextDocument
         var html = new StringBuilder();
         // The lists open around the current item, outermost first; each item's <li> stays open for a nested list.
         var lists = new List<string>();
+        // The language of the open item at each level, which a nested item's own needn't repeat.
+        var itemLanguages = new List<string?>();
         var inQuote = false;
         for (var i = 0; i < Paragraphs.Count; i++)
         {
@@ -196,7 +231,13 @@ public sealed class RichTextDocument
                     lists.Add(tag);
                 }
 
-                html.Append("<li>");
+                html.Append("<li");
+                var inherited = paragraph.Level > 0 ? itemLanguages[paragraph.Level - 1] : null;
+                // An empty lang keeps a nested item without a language from taking the one of the item it's inside.
+                AppendLanguage(html, paragraph.Language == inherited ? null : paragraph.Language ?? "");
+                html.Append('>');
+                itemLanguages.RemoveRange(paragraph.Level, itemLanguages.Count - paragraph.Level);
+                itemLanguages.Add(paragraph.Language);
                 WriteParagraph(html, paragraph);
                 continue;
             }
@@ -257,11 +298,7 @@ public sealed class RichTextDocument
                 html.Append(paragraph.Direction == RichTextDirection.RightToLeft ? " dir=\"rtl\"" : " dir=\"ltr\"");
             }
 
-            if (paragraph.Language is not null)
-            {
-                html.Append(" lang=\"").Append(paragraph.Language).Append('"');
-            }
-
+            AppendLanguage(html, paragraph.Language);
             html.Append('>');
             WriteParagraph(html, paragraph);
             html.Append("</").Append(block).Append('>');
@@ -321,7 +358,9 @@ public sealed class RichTextDocument
         foreach (var cell in cells)
         {
             var tag = cell.Cell!.Header ? "th" : "td";
-            html.Append('<').Append(tag).Append(head ? " scope=\"col\"" : "").Append('>');
+            html.Append('<').Append(tag).Append(head ? " scope=\"col\"" : "");
+            AppendLanguage(html, cell.Language);
+            html.Append('>');
             WriteParagraph(html, cell);
             html.Append("</").Append(tag).Append('>');
         }
@@ -382,6 +421,7 @@ public sealed class RichTextDocument
         var text = paragraph.Text;
         var offset = 0;
         string? openLink = null;
+        string? openLanguage = null;
         Tone? openColor = null;
         foreach (var run in paragraph.Runs)
         {
@@ -392,6 +432,7 @@ public sealed class RichTextDocument
             if (run.Link != openLink)
             {
                 CloseColor();
+                CloseLanguage();
                 CloseLink();
                 if (run.Link is not null)
                 {
@@ -401,8 +442,21 @@ public sealed class RichTextDocument
                 openLink = run.Link;
             }
 
+            // A language stays one <span> across its differently formatted and colored runs, inside the link.
+            if (run.Language != openLanguage)
+            {
+                CloseColor();
+                CloseLanguage();
+                if (run.Language is not null)
+                {
+                    html.Append("<span lang=\"").Append(run.Language).Append("\">");
+                }
+
+                openLanguage = run.Language;
+            }
+
             // The color goes around the format tags, so an underline or a strikethrough takes it too, and one color
-            // stays one <span> across its differently formatted runs, inside the link.
+            // stays one <span> across its differently formatted runs, inside the link and the language.
             if (run.Color != openColor)
             {
                 CloseColor();
@@ -444,6 +498,7 @@ public sealed class RichTextDocument
         }
 
         CloseColor();
+        CloseLanguage();
         CloseLink();
         // A paragraph's last line break shows nothing, so an empty paragraph or a trailing break needs one more.
         if (text.Length == 0 || text[^1] == '\n')
@@ -460,6 +515,15 @@ public sealed class RichTextDocument
             }
         }
 
+        void CloseLanguage()
+        {
+            if (openLanguage is not null)
+            {
+                html.Append("</span>");
+                openLanguage = null;
+            }
+        }
+
         void CloseColor()
         {
             if (openColor is not null)
@@ -467,6 +531,14 @@ public sealed class RichTextDocument
                 html.Append("</span>");
                 openColor = null;
             }
+        }
+    }
+
+    private static void AppendLanguage(StringBuilder html, string? language)
+    {
+        if (language is not null)
+        {
+            html.Append(" lang=\"").Append(language).Append('"');
         }
     }
 

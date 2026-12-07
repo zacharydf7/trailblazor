@@ -278,7 +278,9 @@
                             slash commands. <code>Html</code> reads the editor's text as canonical HTML, and
                             <code>AlignmentOf(text)</code>, <code>DirectionOf(text)</code> and
                             <code>LanguageOf(text)</code> read the alignment, direction and language of the paragraph
-                            with that text.
+                            with that text. <code>LanguageOf(text, run)</code> reads the language of the run whose
+                            text is <code>run</code> in that paragraph: its own, such as a word in another language,
+                            or else the paragraph's.
                         </td>
                     </tr>
                     <tr>
@@ -2692,7 +2694,8 @@
             + "`SetDirectionAsync(text, direction)` click a toolbar button with the caret in the paragraph with that "
             + "text, `InsertPageBreakAsync(text)` presses Ctrl+Enter at its end, and each waits until the app has the "
             + "value; `AlignmentOfAsync(text)`, `DirectionOfAsync(text)` and `LanguageOfAsync(text)` read the "
-            + "paragraph's alignment, direction and language."),
+            + "paragraph's alignment, direction and language, and `LanguageOfAsync(text, run)` the language of the "
+            + "run whose text is `run` in that paragraph, its own or else the paragraph's."),
         new("Transfer list", "Its label", "`TransferList(label).MoveAsync(items)` moves items to the chosen list, "
             + "`MoveBackAsync(items)` moves them back, and `ChosenAsync()` reads the chosen ones."),
         new("Calendar", "Its label", "`Calendar(label).ChooseAsync(date)` picks a date as a user would, through the "

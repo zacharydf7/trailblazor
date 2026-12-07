@@ -6172,6 +6172,21 @@ public sealed class TbRichTextEditorDriver : TbFieldDriver
     /// paragraph, or more than one, has the text.</summary>
     public string? LanguageOf(string paragraph) => ParagraphWith(paragraph).Language;
 
+    /// <summary>The language a run of the paragraph with this text is read in, as its BCP 47 tag, read from
+    /// <see cref="Html"/>: the run's own, such as a word in another language, else the paragraph's. The run is the
+    /// stretch of text with one set of formats, link, color and language whose text is exactly
+    /// <paramref name="run"/>. Null when neither has a language. Throws when no paragraph, or more than one, has the
+    /// text <paramref name="paragraph"/>, or when no run of it, or more than one, has the text
+    /// <paramref name="run"/>.</summary>
+    public string? LanguageOf(string paragraph, string run)
+    {
+        var found = ParagraphWith(paragraph);
+        var runs = found.Runs.Where(each => each.Text == run).ToList();
+        return runs.Count == 1 ? runs[0].Language ?? found.Language : throw new InvalidOperationException(
+            runs.Count == 0 ? $"The paragraph \"{paragraph}\" has no run \"{run}\"."
+            : $"The paragraph \"{paragraph}\" has {runs.Count} runs \"{run}\", so which one to read is unclear.");
+    }
+
     private RichTextParagraph ParagraphWith(string text)
     {
         var found = RichTextDocument.Parse(Html, Readable).Paragraphs.Where(each => each.Text == text).ToList();
@@ -6271,14 +6286,14 @@ public sealed class TbRichTextEditorDriver : TbFieldDriver
         var before = typed[..^(query.Trigger.Length + query.Text.Length)];
         var line = new RichTextParagraph([new(before)]);
         // As the script puts the HTML in: text joins the line being typed, keeping its alignment, direction and
-        // language only when nothing was typed; a heading, quote or list starts under it, or in its place when
-        // nothing was typed; and a rule, page break, image or table stands apart, with a paragraph after it when it
-        // comes last.
+        // language only when nothing was typed, and otherwise keeping its language as its runs'; a heading, quote or
+        // list starts under it, or in its place when nothing was typed; and a rule, page break, image or table stands
+        // apart, with a paragraph after it when it comes last.
         IEnumerable<RichTextParagraph> text = put switch
         {
             [{ Kind: RichTextParagraphKind.Paragraph } first, ..] =>
             [
-                new([.. line.Runs, .. first.Runs])
+                new([.. line.Runs, .. first.Runs.Select(run => run with { Language = run.Language ?? first.Language })])
                 {
                     Alignment = before.Length == 0 ? first.Alignment : default,
                     Direction = before.Length == 0 ? first.Direction : default,

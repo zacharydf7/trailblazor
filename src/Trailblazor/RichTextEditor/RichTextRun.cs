@@ -1,7 +1,8 @@
 namespace Trailblazor;
 
-/// <summary>A stretch of text in a <see cref="RichTextParagraph"/> that has one set of formats and at most one link.
-/// A run can instead be a mention: one unit of text with formats but no link.</summary>
+/// <summary>A stretch of text in a <see cref="RichTextParagraph"/> that has one set of formats, at most one link and
+/// at most one language of its own. A run can instead be a mention: one unit of text with formats but no link.
+/// </summary>
 public sealed record RichTextRun
 {
     /// <summary>Creates a run.</summary>
@@ -142,6 +143,19 @@ public sealed record RichTextRun
     /// <summary>The names of the app's own marks the text has, each a <see cref="RichTextMark"/>'s name, sorted by
     /// name.</summary>
     public IReadOnlyList<string> Marks => MarkNames.Length == 0 ? [] : MarkNames.Split(' ');
+
+    /// <summary>The language the text is in when it differs from its paragraph's, such as a quoted Arabic name in an
+    /// English sentence, as a BCP 47 tag, checked and put in its usual case as for
+    /// <see cref="RichTextParagraph.Language"/>; null for text in its paragraph's language. A paragraph drops a run's
+    /// language that equals its own. In the HTML it is a <c>&lt;span lang&gt;</c>, inside the link and around the
+    /// color.</summary>
+    /// <exception cref="ArgumentException">The tag isn't a well-formed language tag.</exception>
+    public string? Language
+    {
+        get;
+        init => field = value is null ? null : RichTextParagraph.LanguageTag(value) ?? throw new ArgumentException(
+            $"\"{value}\" isn't a well-formed language tag, such as \"ar\" or \"fr-CA\".", nameof(value));
+    }
 
     // The marks as one string, so that two runs with the same marks are equal.
     internal string MarkNames { get; }

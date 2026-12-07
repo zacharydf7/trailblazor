@@ -328,14 +328,17 @@
     [Parameter]
     public bool AllowDirection { get; set; }
 
-    /// <summary>Keeps the language each paragraph is in, from <c>lang</c> in the value and in text pasted in, as
-    /// <see cref="RichTextSchema.Language"/> describes, so a screen reader reads a paragraph in another language, such
-    /// as an Arabic paragraph pasted from Word, in that language. The editor shows each paragraph with its <c>lang</c>
-    /// too. Enter starts the next paragraph in the same language, and pasted paragraphs take the language of the
-    /// paragraph at the caret when they have none, and the first takes it when it joins the text before the caret, as
-    /// with direction. The toolbar has no button for it: the editor keeps the languages it's given, and an app can set
-    /// one through <see cref="TransformPaste"/> or the value. The same kinds that can be aligned can have a language. A
-    /// paragraph with one is written with <c>lang</c>, such as <c>&lt;p lang="ar"&gt;</c>. Off by default.</summary>
+    /// <summary>Keeps the language each paragraph, list item and table cell is in, and each word or phrase in another
+    /// language, from <c>lang</c> in the value and in text pasted in, as <see cref="RichTextSchema.Language"/>
+    /// describes, so a screen reader reads text in another language, such as an Arabic paragraph or name pasted from
+    /// Word, in that language. The editor shows the text with its <c>lang</c> too. Enter starts the next paragraph in
+    /// the same language, text typed inside a phrase in another language joins it, and pasted paragraphs take the
+    /// language of the paragraph at the caret when they have none. The first pasted paragraph joins the text before the
+    /// caret and takes its language, as with direction, while its text keeps its own language as a run's. The toolbar
+    /// has no button for it: the editor keeps the languages it's given, and an app can set one through
+    /// <see cref="TransformPaste"/> or the value. A paragraph with one is written with <c>lang</c>, such as
+    /// <c>&lt;p lang="ar"&gt;</c>, and a phrase in another language as a <c>&lt;span lang&gt;</c>. Off by
+    /// default.</summary>
     [Parameter]
     public bool AllowLanguage { get; set; }
 

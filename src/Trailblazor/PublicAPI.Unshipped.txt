@@ -44,6 +44,8 @@ Trailblazor.RichTextParagraph.Direction.init -> void
 Trailblazor.RichTextParagraph.Language.get -> string?
 Trailblazor.RichTextParagraph.Language.init -> void
 Trailblazor.RichTextParagraphKind.PageBreak = 11 -> Trailblazor.RichTextParagraphKind
+Trailblazor.RichTextRun.Language.get -> string?
+Trailblazor.RichTextRun.Language.init -> void
 Trailblazor.RichTextSchema.Alignment.get -> bool
 Trailblazor.RichTextSchema.Alignment.init -> void
 Trailblazor.RichTextSchema.Direction.get -> bool

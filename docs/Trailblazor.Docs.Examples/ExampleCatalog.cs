@@ -11439,12 +11439,14 @@ public static class ExampleCatalog
                     + "Google Docs writes `dir=\"ltr\"` on every left-to-right paragraph, so those keep it too.\n"
                     + "- For text that runs one way throughout, set `dir` on the editor or the page instead, as the "
                     + "[right-to-left guide](guides/right-to-left) describes.\n"
-                    + "- `AllowLanguage` keeps each paragraph's language too, as `lang`, so a screen reader reads the "
-                    + "address in Arabic; this example turns it on. A paragraph pasted from Word keeps its language "
-                    + "when Word marks all its text with one, and code that reads the value keeps languages with "
-                    + "`RichTextSchema.Language`. Enter and paste carry a language on as they carry a direction. "
-                    + "There's no button to set one: give it in the value or through `TransformPaste`. List items and "
-                    + "table cells keep none, and a word in another language inside a paragraph doesn't keep its own.\n"
+                    + "- `AllowLanguage` keeps each paragraph's, list item's and table cell's language too, as `lang`, "
+                    + "so a screen reader reads the address in Arabic; this example turns it on. A word in another "
+                    + "language inside a paragraph, such as an Arabic name in an English sentence, keeps its own as a "
+                    + "`span` with `lang`. Text pasted from Word keeps the languages Word marks it with, and code that "
+                    + "reads the value keeps them with `RichTextSchema.Language`. Enter and paste carry a language on "
+                    + "as they carry a direction. Text typed inside a word in another language joins it, and text "
+                    + "typed at either end stays outside. There's no button to set one: give it in the value or "
+                    + "through `TransformPaste`.\n"
                     + "- `ToMarkdown` leaves directions and languages out.",
                     typeof(RichTextEditorDirectionExample)),
                 new("page-view-and-printing", "Page view and printing", "`PageSetup` shows the text as a page of "
@@ -11627,8 +11629,8 @@ public static class ExampleCatalog
                 new(["Ctrl+,", "Ctrl+."], "Turns subscript or superscript on or off."),
                 new(["Ctrl+E"], "Turns inline code on or off."),
                 new(["Ctrl+Shift+H"], "Turns highlight on or off."),
-                new(["Ctrl+\\"], "Takes every format off the selection, or off the next text typed. Links and "
-                    + "blocks stay."),
+                new(["Ctrl+\\"], "Takes every format off the selection, or off the next text typed. Links, "
+                    + "languages and blocks stay."),
                 new(["Ctrl+K"], "Opens the link dialog for the selected text, or for the link the caret is in or "
                     + "next to."),
                 new(["Ctrl+Alt+1", "Ctrl+Alt+2", "Ctrl+Alt+3"], "Turns the selected paragraphs into a heading of "
@@ -11825,10 +11827,11 @@ public static class ExampleCatalog
                     + "readers follow to read it. With `AllowDirection`, a paragraph without one has `dir=\"auto\"` "
                     + "in the editor, so it runs the way its first letter does. Screen readers don't announce the "
                     + "direction.",
-                "With `AllowLanguage`, a paragraph's language is its `lang`, in the editor and in the value, so a "
-                    + "screen reader that follows `lang` reads a pasted Arabic paragraph in an Arabic voice. Without "
-                    + "`AllowLanguage`, and for a word in another language inside a paragraph, the text is read in the "
-                    + "page's language unless the screen reader detects the language itself.",
+                "With `AllowLanguage`, a paragraph's, list item's or cell's language is its `lang`, and a word in "
+                    + "another language inside it is a `span` with its own `lang`, in the editor and in the value, so "
+                    + "a screen reader that follows `lang` reads a pasted Arabic paragraph or name in an Arabic voice. "
+                    + "Without `AllowLanguage`, the text is read in the page's language unless the screen reader "
+                    + "detects the language itself.",
                 "The page view changes only how the editing area looks: it stays one multi-line `textbox`, with no "
                     + "page edges for screen readers to cross. It reflows to the window's width, down to 320 pixels "
                     + "and at 400% zoom, without scrolling sideways, and its text resizes as on the rest of the page. "
@@ -12012,8 +12015,12 @@ public static class ExampleCatalog
                 "`LanguageOf(text)` (`LanguageOfAsync` in Playwright) reads the paragraph's language tag, or null "
                     + "for one without a language of its own. The tag comes back in its usual case, such as `ar-SA` for "
                     + "`AR-SA`.",
+                "`LanguageOf(paragraph, run)` (`LanguageOfAsync` in Playwright) reads the language of the run with "
+                    + "that text in that paragraph: its own, or else the paragraph's.",
                 "To give a paragraph a language, in either package, give `EnterAsync` HTML with `lang`, such as "
                     + "`<p lang=\"ar\">عنوان</p>`. The editor keeps it only with `AllowLanguage`.",
+                "For a word in another language, give a `span` with `lang`, such as "
+                    + "`<p>Hi <span lang=\"es\">hola</span></p>`. `lang` on a list, a list item or a cell works too.",
                 "A page break is the `separator` named \"Page break\": in Playwright, "
                     + "`GetByRole(AriaRole.Separator, new() { Name = \"Page break\" })`.",
                 "The Print button calls the browser's `print()`, whose dialog a test can't close. In Playwright, "
