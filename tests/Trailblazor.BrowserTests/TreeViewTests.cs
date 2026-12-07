@@ -389,6 +389,30 @@ public class TreeViewTests(BrowserFixture fixture) : TreeViewKeysTests(fixture)
         await Expect(size).ToBeFocusedAsync();
     }
 
+    // Disabled, the select renders tabindex="-1" again, the value the tree gave it in a row that isn't the stop.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ItemEnd_ShouldKeepASelectOutOfTheTabOrder_WhenItIsDisabledAgainWhileItsRowIsNotTheTabStop(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/tree-end-controls");
+        var tree = page.GetByRole(AriaRole.Tree, new() { Name = "Camps" });
+        await Expect(tree).ToHaveAttributeAsync("data-ready", "");
+        var pine = tree.Locator("[role=treeitem][data-text='Pine']");
+        var size = page.GetByRole(AriaRole.Combobox, new() { Name = "Pine size" });
+        await page.GetByRole(AriaRole.Button, new() { Name = "Enable size" }).ClickAsync();
+        await Expect(size).ToHaveAttributeAsync("tabindex", "0");
+
+        await tree.Locator("[role=treeitem][data-text='Cedar']").FocusAsync();
+        await Expect(size).ToHaveAttributeAsync("tabindex", "-1");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Disable size" }).ClickAsync();
+        await Expect(size).ToHaveAttributeAsync("aria-disabled", "true");
+        await pine.FocusAsync();
+        await page.Keyboard.PressAsync("Tab");
+
+        await Expect(page.Tb().InPlaceEditor("Pine beds").Element.Locator("[data-part=display]")).ToBeFocusedAsync();
+        await Expect(size).ToHaveAttributeAsync("tabindex", "-1");
+    }
+
     // A number field keeps its step buttons out of the tab order, and the tree's tab stop row leaves them out.
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ItemEnd_ShouldFocusTheInputAndTabPastTheStepButtons_WhenANumbersEditorIsClickedInAnotherRow(
@@ -409,6 +433,63 @@ public class TreeViewTests(BrowserFixture fixture) : TreeViewKeysTests(fixture)
         await page.Keyboard.PressAsync("Tab");
         await Expect(beds.Element.GetByRole(AriaRole.Button, new() { Name = "Save" })).ToBeFocusedAsync();
         await Expect(beds.Element.Locator("[data-part=decrement]")).ToHaveAttributeAsync("tabindex", "-1");
+    }
+
+    // The grid keeps its own single tab stop among its cells, in the tab order only while its row is the tree's.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ItemEnd_ShouldLeaveAGridOneTabStopAmongItsCells_WhenTheGridIsInARowsEnd(string browser)
+    {
+        var page = await OpenTreeEndGridAsync(browser);
+        var tree = page.GetByRole(AriaRole.Tree, new() { Name = "Camps" });
+        var pine = tree.Locator("[role=treeitem][data-text='Pine']");
+        var pineSites = page.Locator("table[aria-label='Pine sites']");
+        var cedarSites = page.Locator("table[aria-label='Cedar sites']");
+        var pick = pineSites.GetByRole(AriaRole.Button, new() { Name = "Pick site 1" });
+        await Expect(cedarSites.Locator("[tabindex='0']")).ToHaveCountAsync(0);
+
+        await pine.FocusAsync();
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(pineSites.Locator("thead th").First).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.Keyboard.PressAsync("ArrowRight");
+        await Expect(pick).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(pine.GetByRole(AriaRole.Button, new() { Name = "Book Pine" })).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Shift+Tab");
+        await Expect(pick).ToBeFocusedAsync();
+        await Expect(pineSites.Locator("[tabindex='0']")).ToHaveCountAsync(1);
+
+        await pine.FocusAsync();
+        await page.Keyboard.PressAsync("ArrowDown");
+        await Expect(tree.Locator("[role=treeitem][data-text='Cedar']")).ToBeFocusedAsync();
+        await Expect(pineSites.Locator("[tabindex='0']")).ToHaveCountAsync(0);
+        await Expect(cedarSites.Locator("[tabindex='0']")).ToHaveCountAsync(1);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ItemEnd_ShouldPutAPlainTablesButtonsInTheTabOrder_WhenTheTableIsInTheTabStopRow(string browser)
+    {
+        var page = await OpenTreeEndGridAsync(browser);
+        var oak = page.GetByRole(AriaRole.Tree, new() { Name = "Camps" }).Locator("[role=treeitem][data-text='Oak']");
+        var first = oak.GetByRole(AriaRole.Button, new() { Name = "Pick site 5" });
+        await Expect(first).ToHaveAttributeAsync("tabindex", "-1");
+
+        await oak.FocusAsync();
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(first).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(oak.GetByRole(AriaRole.Button, new() { Name = "Pick site 6" })).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Tab");
+
+        await Expect(oak.GetByRole(AriaRole.Button, new() { Name = "Book Oak" })).ToBeFocusedAsync();
+    }
+
+    private async Task<IPage> OpenTreeEndGridAsync(string browser)
+    {
+        var page = await OpenAsync(browser, "/tree-end-grid");
+        await Expect(page.GetByRole(AriaRole.Tree, new() { Name = "Camps" })).ToHaveAttributeAsync("data-ready", "");
+        await Expect(page.Locator("[data-part=grid][data-ready]")).ToHaveCountAsync(3);
+        return page;
     }
 
     // Names each row of the tree whose end controls or move handle overlap or, when edges are checked, pass the

@@ -77,6 +77,29 @@ public class GridDetailTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(map).Not.ToHaveAttributeAsync("tabindex", "-1");
     }
 
+    // A tree in the details takes the end buttons of its rows that aren't its tab stop out of Tab, which the grid
+    // leaves to it.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Details_ShouldLeaveATreesEndButtonsToIt_WhenTheTreesTabStopMovesBetweenRows(string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-detail");
+        var tree = page.GetByRole(AriaRole.Tree, new() { Name = "Stops on Pine Hollow loop" });
+        await Expect(tree).ToHaveAttributeAsync("data-ready", "");
+        await Expect(page.Locator("[data-part=grid]").Filter(new() { Has = tree }).Last)
+            .ToHaveAttributeAsync("data-ready", "");
+
+        await tree.Locator("[role=treeitem][data-text='Falls loop']").FocusAsync();
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(tree.GetByRole(AriaRole.Button, new() { Name = "Photo of Falls loop" })).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Shift+Tab");
+        await page.Keyboard.PressAsync("ArrowUp");
+        await Expect(tree.Locator("[role=treeitem][data-text='Trailhead to the falls']")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Tab");
+
+        await Expect(tree.GetByRole(AriaRole.Button, new() { Name = "Photo of Trailhead to the falls" }))
+            .ToBeFocusedAsync();
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Details_ShouldOpenUnderTheirRow_WhenTheButtonIsClicked(string browser)
     {

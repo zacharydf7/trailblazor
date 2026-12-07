@@ -26,6 +26,22 @@
     </DetailTemplate>
 </TbDataGrid>
 
+@* Details that hold a tree, whose rows each end with a button. *@
+<TbDataGrid TItem="Trail" Items="Trails" AriaLabel="Trail stops" KeySelector="trail => trail.Id" CellNavigation
+            ExpandedItems="Trails">
+    <ChildContent>
+        <TbColumn Field="trail => trail.Name" />
+    </ChildContent>
+    <DetailTemplate>
+        <TbTreeView TItem="string" TKey="string" AriaLabel="@($"Stops on {context.Name}")" Items="context.Stages"
+                    KeySelector="stage => stage" ItemText="stage => stage">
+            <ItemEndTemplate Context="stage">
+                <TbButton>Photo of @stage.Item</TbButton>
+            </ItemEndTemplate>
+        </TbTreeView>
+    </DetailTemplate>
+</TbDataGrid>
+
 @code {
     private static readonly Trail[] Trails =
     [

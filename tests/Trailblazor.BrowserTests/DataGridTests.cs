@@ -793,6 +793,92 @@ public class DataGridTests(BrowserFixture fixture) : DataGridKeysTests(fixture)
         await Expect(table.Locator("[data-tb-tab]")).ToHaveCountAsync(0);
     }
 
+    // A disabled select renders tabindex="-1", and Blazor changes it to 0 when the select is enabled and back to -1,
+    // the value the grid gives it, when it's disabled again.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task CellNavigation_ShouldReachACellsSelectOnlyWhileEnabled_WhenItIsEnabledAndDisabledAgain(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-cell-controls");
+        await Expect(page.Locator("[data-part=grid]")).ToHaveAttributeAsync("data-ready", "");
+        var grid = page.GetByRole(AriaRole.Grid, new() { Name = "Hikes" });
+        var cell = grid.Locator("tr[data-key='1'] td[data-column=size]");
+        var size = page.GetByRole(AriaRole.Combobox, new() { Name = "Pine Hollow size" });
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Enable size" }).ClickAsync();
+        await Expect(size).Not.ToHaveAttributeAsync("aria-disabled", "true");
+        await cell.FocusAsync();
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "After the grid" })).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Shift+Tab");
+        await Expect(cell).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(size).ToBeFocusedAsync();
+        await Expect(grid.Locator("[tabindex='0']")).ToHaveCountAsync(1);
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Disable size" }).ClickAsync();
+        await Expect(size).ToHaveAttributeAsync("aria-disabled", "true");
+        await cell.FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(cell).ToBeFocusedAsync();
+        await Expect(size).ToHaveAttributeAsync("tabindex", "-1");
+    }
+
+    // A cell hands its focus to a lone button, but not to one the page takes out of the tab order, in the row holding
+    // the grid's tab stop or another, where the button already has the grid's tabindex="-1".
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task CellNavigation_ShouldFocusTheCellsUntilTheirButtonsReturn_WhenThePageSkipsLoneButtons(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-cell-controls");
+        await Expect(page.Locator("[data-part=grid]")).ToHaveAttributeAsync("data-ready", "");
+        var grid = page.GetByRole(AriaRole.Grid, new() { Name = "Hikes" });
+        var pineCell = grid.Locator("tr[data-key='1'] td[data-column=map]");
+        var eagleCell = grid.Locator("tr[data-key='2'] td[data-column=map]");
+        var pineMap = grid.GetByRole(AriaRole.Button, new() { Name = "Map of Pine Hollow" });
+        var eagleMap = grid.GetByRole(AriaRole.Button, new() { Name = "Map of Eagle Ridge" });
+        await pineMap.FocusAsync();
+        await Expect(pineMap).ToHaveAttributeAsync("tabindex", "0");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Skip maps" }).ClickAsync();
+        await Expect(pineCell).ToHaveAttributeAsync("tabindex", "0");
+        await Expect(pineMap).ToHaveAttributeAsync("tabindex", "-1");
+        await pineCell.FocusAsync();
+        await page.Keyboard.PressAsync("ArrowDown");
+        await Expect(eagleCell).ToBeFocusedAsync();
+        await Expect(eagleMap).ToHaveAttributeAsync("tabindex", "-1");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Tab to maps" }).ClickAsync();
+        await Expect(eagleMap).ToHaveAttributeAsync("tabindex", "0");
+        await eagleMap.FocusAsync();
+        await page.Keyboard.PressAsync("ArrowUp");
+
+        await Expect(pineMap).ToBeFocusedAsync();
+        await Expect(grid.Locator("[tabindex='0']")).ToHaveCountAsync(1);
+    }
+
+    // The grid writes tabindex as the focus moves, before the page's change to the button has reached its observer.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task CellNavigation_ShouldFocusTheCell_WhenItsLoneButtonLeavesTheTabOrderJustBeforeFocusMoves(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-cell-controls");
+        await Expect(page.Locator("[data-part=grid]")).ToHaveAttributeAsync("data-ready", "");
+        var grid = page.GetByRole(AriaRole.Grid, new() { Name = "Hikes" });
+        var eagleMap = grid.GetByRole(AriaRole.Button, new() { Name = "Map of Eagle Ridge" });
+
+        await grid.EvaluateAsync("""
+            grid => {
+                grid.querySelector('tr[data-key="2"] td[data-column=map] button').tabIndex = -1;
+                grid.querySelector('tr[data-key="2"] td[data-column=size]').focus();
+            }
+            """);
+        await page.Keyboard.PressAsync("ArrowRight");
+
+        await Expect(grid.Locator("tr[data-key='2'] td[data-column=map]")).ToBeFocusedAsync();
+        await Expect(eagleMap).ToHaveAttributeAsync("tabindex", "-1");
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task CellEdit_ShouldSave_WhenFocusLeavesItsField(string browser)
     {

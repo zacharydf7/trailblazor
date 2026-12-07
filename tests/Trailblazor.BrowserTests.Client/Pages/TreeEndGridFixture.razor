@@ -1,0 +1,28 @@
+@page "/tree-end-grid"
+
+@* Each row's end holds a small table of sites, then a button. Pine's and Cedar's tables are grids that move among
+   their cells; Oak's is a plain table. *@
+<TbTreeView TItem="Camp" TKey="string" AriaLabel="Camps" Items="Camps" KeySelector="camp => camp.Name"
+            ItemText="camp => camp.Name">
+    <ItemEndTemplate>
+        <TbDataGrid TItem="Site" Items="context.Item.Sites" AriaLabel="@($"{context.Item.Name} sites")"
+                    CellNavigation="@(context.Item.Name != "Oak")">
+            <TbColumn Field="site => site.Number" />
+            <TbTemplateColumn Title="Pick" Id="pick">
+                <CellTemplate Context="site">
+                    <button type="button">Pick site @site.Number</button>
+                </CellTemplate>
+            </TbTemplateColumn>
+        </TbDataGrid>
+        <TbButton>Book @context.Item.Name</TbButton>
+    </ItemEndTemplate>
+</TbTreeView>
+
+@code {
+    private static readonly Camp[] Camps =
+        [new("Pine", [new(1), new(2)]), new("Cedar", [new(3), new(4)]), new("Oak", [new(5), new(6)])];
+
+    private sealed record Camp(string Name, Site[] Sites);
+
+    private sealed record Site(int Number);
+}

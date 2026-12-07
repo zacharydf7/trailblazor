@@ -906,6 +906,8 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, reach, keepInVi
     const isVirtual = () => table.hasAttribute('data-virtual-rows');
     const originalTabIndex = element => 'tbTab' in element.dataset ? element.dataset.tbTab
         : element.getAttribute('tabindex');
+    // A tree sets this on a grid in a row that isn't the tree's tab stop, so the grid's own stop leaves the tab order.
+    const stopTabIndex = () => table.hasAttribute('data-tb-skip-tab') ? -1 : 0;
     const controlsOf = cell => [...cell.querySelectorAll(focusable)].filter(element =>
         element.closest('td, th') === cell && !element.closest('[popover]') && !element.disabled
         && originalTabIndex(element) !== '-1');
@@ -1089,11 +1091,11 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, reach, keepInVi
 
     const makeStop = (element, cell) => {
         if (stop && stop !== element) {
-            stop.tabIndex = -1;
+            setTabIndex(stop, -1);
         }
 
         stop = element;
-        element.tabIndex = 0;
+        setTabIndex(element, stopTabIndex());
         place = { ...place, key: cell.parentElement.dataset.key ?? null,
             index: indexOf(cell.parentElement, linesOf(table)) };
     };
@@ -1150,7 +1152,7 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, reach, keepInVi
                         control.dataset.tbTab = control.getAttribute('tabindex') ?? '';
                     }
 
-                    control.tabIndex = -1;
+                    setTabIndex(control, -1);
                 }
 
                 if (controls.length === 1 && takesCellFocus(controls[0])) {
@@ -1163,7 +1165,7 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, reach, keepInVi
 
         if (!stop?.isConnected || !table.contains(stop) || stop.disabled || stopOf(stop.closest('td, th')) !== stop) {
             if (stop?.isConnected) {
-                stop.tabIndex = -1;
+                setTabIndex(stop, -1);
             }
 
             const row = rows.find(line => place.key !== null && line.dataset.key === place.key)
@@ -1200,7 +1202,7 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, reach, keepInVi
         }
 
         if (stop) {
-            stop.tabIndex = 0;
+            setTabIndex(stop, stopTabIndex());
             if (refocus) {
                 stop.focus();
                 // The focus counts as a move, so the count after it tells whether a key has moved on since.
@@ -1213,12 +1215,39 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, reach, keepInVi
     };
 
     // Newly drawn rows give up their tab stops before the next key can reach them; changes inside popups don't count.
+    // The grid drops the records its own tabindex writes leave, so a tabindex record on a control in one of its cells
+    // is the page's: the control's own new value, even one the grid had set, as when a select is disabled again. A
+    // row's details, and a plain table, leave tabindex to others, such as a tree in the details or around the table.
+    const counts = record => {
+        const target = /** @type {Element} */ (record.target);
+        const cell = target.parentElement?.closest('td, th');
+        return !target.closest?.('[popover]') && (record.attributeName !== 'tabindex'
+            || isGrid() && cell?.closest('table') === table && !isDetail(cell));
+    };
+    const keepPageTabIndexes = records => records
+        .filter(record => record.attributeName === 'tabindex' && counts(record))
+        .forEach(record => {
+            const control = /** @type {HTMLElement} */ (record.target);
+            control.dataset.tbTab = control.getAttribute('tabindex') ?? '';
+        });
     const observer = new MutationObserver(records => {
-        if (records.some(record => !/** @type {Element} */ (record.target).closest?.('[popover]'))) {
+        keepPageTabIndexes(records);
+        if (records.some(counts)) {
             updateTabStops();
         }
     });
-    observer.observe(table, { childList: true, subtree: true, attributeFilter: ['role', 'disabled'] });
+    // The page's records waiting when the grid writes are kept first, and the record of the grid's own write goes.
+    const setTabIndex = (element, value) => {
+        const earlier = observer.takeRecords();
+        keepPageTabIndexes(earlier);
+        element.tabIndex = value;
+        observer.takeRecords();
+        if (earlier.some(counts)) {
+            queueMicrotask(updateTabStops);
+        }
+    };
+    observer.observe(table, { childList: true, subtree: true,
+        attributeFilter: ['role', 'disabled', 'tabindex', 'data-tb-skip-tab'] });
 
     // The row a merged cell was reached through, which the keys go on from while focus stays on that cell.
     let lane = null;

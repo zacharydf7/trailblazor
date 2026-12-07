@@ -45,31 +45,45 @@ export function createTreeView(tree, events) {
     // Only the tab stop's own end-slot controls and move handle are in the tab order, so the tree stays one stop and
     // Tab from a row reaches its actions. A menu or other popup in a row keeps its own items' tab order, and a control
     // that keeps itself out of it, such as a number field's step button, stays out; `data-tb-tab` holds its own value.
-    // A tabindex other than the one the last pass left is the control's own new value, as when a select is enabled.
-    const lastTabIndex = new WeakMap();
+    // A grid in a row moves its own single stop among its cells and keeps it out of the tab order unless its row is the
+    // tree's tab stop.
+    const ends = ':is([data-part="end"], [data-part="insert"], [data-part="failed"])';
+    const grids = '[role="grid"], [role="treegrid"]';
+    const endControls = () => own(`${ends} :is(a[href], button, input, select, textarea, [tabindex]), `
+        + '[data-part="handle"] > [aria-haspopup="menu"]')
+        .filter(control => !tree.contains(control.closest(`[popover], ${grids}`)));
+    // The tree drops the records its own writes leave, so a tabindex record on an end control is the page's: the
+    // control's own new value, even one the tree had already set, as when a select is disabled again.
+    const keepPageTabIndexes = records => {
+        const targets = records.filter(record => record.attributeName === 'tabindex').map(record => record.target);
+        if (targets.length > 0) {
+            endControls().filter(control => targets.includes(control)).forEach(control => {
+                control.dataset.tbTab = control.getAttribute('tabindex') ?? '';
+            });
+        }
+    };
     const syncEnds = () => {
         const stop = own('[role="treeitem"][tabindex="0"]')[0];
-        own(':is([data-part="end"], [data-part="insert"], [data-part="failed"]) '
-            + ':is(a[href], button, input, select, textarea, [tabindex]), '
-            + '[data-part="handle"] > [aria-haspopup="menu"]')
-            .filter(control => !tree.contains(control.closest('[popover]')))
-            .forEach(control => {
-                const current = control.getAttribute('tabindex');
-                // A grid in the end keeps its controls' own values in `data-tb-tab` too and sets their tabindex itself.
-                const changed = lastTabIndex.has(control) && lastTabIndex.get(control) !== current
-                    && !tree.contains(control.closest('[role="grid"], [role="treegrid"]'));
-                if (!('tbTab' in control.dataset) || changed) {
-                    control.dataset.tbTab = current ?? '';
-                }
+        own(`${ends} :is(${grids})`).forEach(grid => {
+            grid.toggleAttribute('data-tb-skip-tab', grid.closest('[role="treeitem"]') !== stop);
+        });
+        // The page's records waiting when the tree writes are kept first, and the records of the tree's own writes go.
+        const earlier = observer.takeRecords();
+        keepPageTabIndexes(earlier);
+        endControls().forEach(control => {
+            if (!('tbTab' in control.dataset)) {
+                control.dataset.tbTab = control.getAttribute('tabindex') ?? '';
+            }
 
-                // Writing only real changes keeps the observer below from hearing its own writes forever.
-                const wanted = control.closest('[role="treeitem"]') === stop && control.dataset.tbTab !== '-1' ? 0 : -1;
-                if (control.tabIndex !== wanted) {
-                    control.tabIndex = wanted;
-                }
-
-                lastTabIndex.set(control, control.getAttribute('tabindex'));
-            });
+            const wanted = control.closest('[role="treeitem"]') === stop && control.dataset.tbTab !== '-1' ? 0 : -1;
+            if (control.tabIndex !== wanted) {
+                control.tabIndex = wanted;
+            }
+        });
+        observer.takeRecords();
+        if (earlier.length > 0) {
+            queueMicrotask(() => onMutations([]));
+        }
     };
     const makeStop = target => {
         own('[role="treeitem"][tabindex="0"]').forEach(other => { other.tabIndex = -1; });
@@ -166,14 +180,16 @@ export function createTreeView(tree, events) {
                 row);
         }
     };
-    const observer = new MutationObserver(() => {
+    const onMutations = records => {
+        keepPageTabIndexes(records);
         warnAboutHiddenContent();
         keepStatusFocus();
         keepRowFocus();
         syncEnds();
         reportOrder();
         scheduleView();
-    });
+    };
+    const observer = new MutationObserver(onMutations);
     // Every way focus reaches a row, a click included, makes it the tree's one tab stop.
     const onFocusIn = event => {
         if (!owns(event.target)) {

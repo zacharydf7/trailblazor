@@ -20261,7 +20261,9 @@ public static class ExampleCatalog
                 new(["Tab"], "Reaches the tree once. Each control at a row's end, its move handle and each insert "
                     + "slot is a tab stop after its row. Focus that reaches a row's control another way, such as a "
                     + "click, makes that row the tab stop. A menu in a row's end keeps its items' own order; Tab from "
-                    + "an item moves on to the row's next control.") { When = "Moving around" },
+                    + "an item moves on to the row's next control. A data grid with cell navigation in a row's end is "
+                    + "one stop: the arrows move among its cells, and Tab from it moves on to the row's next "
+                    + "control.") { When = "Moving around" },
                 new(["Up", "Down"], "Moves between rows.") { When = "Moving around" },
                 new(["Home", "End"], "Goes to the first or last row.") { When = "Moving around" },
                 new(["Right"], "Opens a row, or moves into it. On an open row with nothing inside, does nothing.")
@@ -21609,6 +21611,10 @@ public static class ExampleCatalog
                     + "takes it, such as Retry when the load fails again; with no control there, the table keeps it.",
                 "A cell holding just a menu's button or a row's move handle keeps focus until Enter, since those "
                     + "controls use the arrow keys.",
+                "A control that's disabled or has its own `tabindex=\"-1\"` is skipped, and the grid follows that "
+                    + "value as the app changes it, as when a select is enabled or disabled. A cell holding just such "
+                    + "a button keeps focus, and Enter on a cell whose only control is skipped clicks the row, as on a "
+                    + "cell with nothing to go into.",
                 "A resizable, movable or hideable column, and every column of a grid with `PinnableColumns`, has a "
                     + "menu button, named \"Options for\" and the column's title. Its items resize the column, move it "
                     + "earlier or later, or hide it with the keys or a single click, so dragging is never the only "
@@ -21716,6 +21722,9 @@ public static class ExampleCatalog
                     { Pitfall = true },
                 new("Each move handle is a menu with a script of its own, so set a `PageSize` on a grid with many rows "
                     + "that can move."),
+                new("In a [tree view](components/tree-view) row's end, a grid with `CellNavigation` is one of the "
+                    + "row's tab stops, in the tab order only while that row is the tree's tab stop; the arrows still "
+                    + "move among its cells."),
                 new("`Virtualize` keeps scrolling quick however many rows the grid holds, as "
                     + "[A hundred thousand rows](components/data-grid#many-rows) shows, but rows in `Items` are all "
                     + "held in memory, and each sort, filter, search or grouping goes through every one of them. When "

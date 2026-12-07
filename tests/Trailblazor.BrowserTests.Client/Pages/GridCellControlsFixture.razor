@@ -1,0 +1,38 @@
+@page "/grid-cell-controls"
+
+@* A grid that moves among cells. Each row's Size cell holds a select that the first button enables, and its Map cell
+   holds just a button that the second button takes out of the tab order. *@
+<TbButton OnClick="() => _sizeDisabled = !_sizeDisabled">@(_sizeDisabled ? "Enable size" : "Disable size")</TbButton>
+<TbButton OnClick="() => _mapSkipped = !_mapSkipped">@(_mapSkipped ? "Tab to maps" : "Skip maps")</TbButton>
+<TbDataGrid TItem="Hike" Items="Hikes" AriaLabel="Hikes" KeySelector="hike => hike.Id" CellNavigation
+            RowsVersion="(_sizeDisabled, _mapSkipped)">
+    <TbColumn Field="hike => hike.Name" />
+    <TbTemplateColumn Title="Size" Id="size">
+        <CellTemplate>
+            <TbSelect TValue="string" AriaLabel="@($"{context.Name} size")" Items="Sizes" Disabled="_sizeDisabled"
+                      @bind-Value="context.Size" />
+        </CellTemplate>
+    </TbTemplateColumn>
+    <TbTemplateColumn Title="Map" Id="map">
+        <CellTemplate>
+            <button type="button" tabindex="@(_mapSkipped ? "-1" : null)">Map of @context.Name</button>
+        </CellTemplate>
+    </TbTemplateColumn>
+</TbDataGrid>
+<button type="button">After the grid</button>
+
+@code {
+    private static readonly Hike[] Hikes = [new(1, "Pine Hollow"), new(2, "Eagle Ridge")];
+    private static readonly string[] Sizes = ["Small", "Large"];
+    private bool _sizeDisabled = true;
+    private bool _mapSkipped;
+
+    public sealed class Hike(int id, string name)
+    {
+        public int Id { get; } = id;
+
+        public string Name { get; } = name;
+
+        public string? Size { get; set; }
+    }
+}
