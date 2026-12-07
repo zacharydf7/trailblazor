@@ -90,6 +90,14 @@ An issue is done when all of these hold:
   `TRAILBLAZOR_GALLERY=<folder>` makes `ExampleLayoutTests` save a screenshot of each page there, by browser and view,
   for a person to look through; no test compares them. A CI run started by hand publishes the Chromium screenshots as
   the `gallery` artifact.
+- At 320 pixels, `DocsSiteTests` opens each guide and recipe in every browser, and each component page in Chromium,
+  and fails when two controls in an example overlap so that the one on top takes the other's taps. It checks with the
+  page's fonts and again with a wide font that stands in locally for CI's wider one, then repeats both with each
+  example's first in-place editor open, one example at a time. The failure names the section and both controls, such
+  as `labels: button.tb-button "Save" covers input.tb-input "Name" by 40x12px while editing, in a wide font`. Give the
+  controls room, such as by letting them wrap or stack; the check has no allowed list. It leaves out popovers and
+  dialogs, which stack on purpose, a control inside another, and a focusable surface such as a grid cell or scrolling
+  region under a control.
 - A docs review reads the component's page and API page against the [docs checklist](#docs-checklist), alongside the
   code and prose reviews, and every item is ticked or marked "n/a" with a reason.
 - The change follows the conventions: American English, comments only for real constraints, test names

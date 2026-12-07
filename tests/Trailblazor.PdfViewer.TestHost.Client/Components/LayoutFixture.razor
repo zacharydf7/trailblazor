@@ -1,0 +1,18 @@
+@page "/layout"
+
+@* A viewer in a box styled only by the query, so a test can give it no height or a small one. *@
+<div data-testid="box" style="@Box">
+    <TbPdfViewer Source="_source" SidePanelOpen="Panel" style="@Viewer" />
+</div>
+
+@code {
+    private readonly PdfSource _source = PdfSource.FromUrl("/documents/letter.pdf");
+
+    /// <summary>The box's style, such as a height; none leaves the viewer's height unset.</summary>
+    [SupplyParameterFromQuery] public string? Box { get; set; }
+
+    /// <summary>The viewer's own style, such as its minimum height.</summary>
+    [SupplyParameterFromQuery] public string? Viewer { get; set; }
+
+    [SupplyParameterFromQuery] public bool Panel { get; set; }
+}

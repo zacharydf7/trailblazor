@@ -540,13 +540,15 @@
   /* The side panel, when it's open, sits beside the document; the grip at its bottom corner widens it. */
   .tb-pdf-body {
     display: flex;
-    flex: 1 1 auto;
+    /* The pages get the minimum height unless the app gives the viewer less, so a wrapped toolbar can't push them out. */
+    flex: 1 1 var(--tb-pdf-viewer-min-height, 300px);
     min-height: 0;
   }
 
   .tb-pdf-body > .tb-pdf-viewer {
     flex: 1 1 auto;
     min-width: 0;
+    min-height: 0;
   }
 
   .tb-pdf-side {

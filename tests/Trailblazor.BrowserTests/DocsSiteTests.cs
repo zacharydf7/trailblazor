@@ -322,15 +322,18 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
         select (browser, guide.Path));
 
     [Theory, MemberData(nameof(Guides))]
-    public async Task Guide_ShouldFitThePageWidth_WhenTheScreenIsAPhone(string browser, string path)
+    public async Task Guide_ShouldFitThePageWidthAndKeepControlsApart_WhenTheScreenIsAPhone(string browser, string path)
     {
         // 320 pixels is the narrowest common phone, or a wider one with display zoom.
         var page = await OpenDocsAsync(browser, path, new() { ViewportSize = new() { Width = 320, Height = 640 } });
         await Expect(page.Locator(".docs-article__body > .docs-section > h2").First).ToBeVisibleAsync();
+        await GridsLoadedAsync(page);
         await page.EvaluateAsync("() => document.fonts.ready");
 
         Assert.True(await page.Locator("html").EvaluateAsync<bool>("html => html.scrollWidth <= html.clientWidth"),
             "Wide code and tables should scroll inside their own box, not the page.");
+        var overlaps = await OverlappingControlsAsync(page);
+        Assert.True(overlaps.Count == 0, string.Join(Environment.NewLine, overlaps));
     }
 
     public static TheoryData<string> ComponentPages => new(ExampleCatalog.All.Select(example => example.Name));
@@ -338,7 +341,7 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
     // Layout doesn't differ enough between engines to run every page in each. 320 pixels, as in the guides test
     // above, is the width WCAG's reflow criterion uses.
     [Theory, MemberData(nameof(ComponentPages))]
-    public async Task ComponentPage_ShouldFitThePageWidth_WhenTheScreenIsAPhone(string example)
+    public async Task ComponentPage_ShouldFitThePageWidthAndKeepControlsApart_WhenTheScreenIsAPhone(string example)
     {
         var page = await OpenDocsAsync("chromium", $"components/{example}",
             new() { ViewportSize = new() { Width = 320, Height = 640 } });
@@ -349,7 +352,108 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         Assert.True(await page.Locator("html").EvaluateAsync<bool>("html => html.scrollWidth <= html.clientWidth"),
             "Wide demos should scroll inside their own box, not the page.");
+        var overlaps = await OverlappingControlsAsync(page);
+        Assert.True(overlaps.Count == 0, string.Join(Environment.NewLine, overlaps));
     }
+
+    // An in-place editor's field takes more room than its value, so each example's first one is checked open too, one
+    // at a time, since an editor that saves on blur closes when another opens.
+    private static async Task<List<string>> OverlappingControlsAsync(IPage page)
+    {
+        var found = await OverlapsInBothFontsAsync(page, null, "");
+        var examples = page.Locator(".docs-example");
+        for (var i = 0; i < await examples.CountAsync(); i++)
+        {
+            var value = examples.Nth(i).Locator(EditableValue);
+            if (await value.CountAsync() == 0)
+            {
+                continue;
+            }
+
+            await value.First.ClickAsync();
+            var editor = examples.Nth(i).Locator(".tb-in-place-editor__editor").First;
+            await Expect(editor).ToBeVisibleAsync();
+            found.AddRange(await OverlapsInBothFontsAsync(page, examples.Nth(i), " while editing"));
+            await page.Keyboard.PressAsync("Escape");
+            await Expect(editor).ToBeHiddenAsync();
+        }
+
+        return found;
+    }
+
+    // CI's Linux font is wider than Windows', so each check runs again in a wide font, to catch locally what CI would.
+    private static async Task<List<string>> OverlapsInBothFontsAsync(IPage page, ILocator? example, string state)
+    {
+        Task<string[]> FindAsync() =>
+            example is null ? page.EvaluateAsync<string[]>(Overlaps) : example.EvaluateAsync<string[]>(Overlaps);
+
+        var found = (await FindAsync()).Select(overlap => overlap + state).ToList();
+        var wide = await page.AddStyleTagAsync(new() { Content = WideFont });
+        found.AddRange((await FindAsync()).Select(overlap => $"{overlap}{state}, in a wide font"));
+        await wide.EvaluateAsync("style => style.remove()");
+        return found;
+    }
+
+    // As wide as CI's font or wider, from a font Windows and macOS have.
+    private const string WideFont =
+        "body, body * { font-family: Verdana, sans-serif !important; letter-spacing: 0.03em; }";
+
+    private const string EditableValue = ".tb-in-place-editor__display:not(:disabled):visible";
+
+    // Two controls overlap when their boxes share more than a pixel each way and a tap in the middle of what they
+    // share reaches both, so one painted over the other takes it. Left out: a control inside the other, one that's
+    // hidden or that pointer-events lets taps through, one clipped away by a scrolling box, and controls in a popover
+    // or dialog, which stack on purpose. Also left out is a focusable surface, such as a grid cell, separator or
+    // scrolling region, under a control, since components put controls on surfaces by design; one painted over a
+    // control still counts. Given an example, it checks only that one.
+    private const string Overlaps = """
+        async only => {
+            await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+            const widgets = 'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], '
+                + '[role=link], [role=checkbox], [role=radio], [role=switch], [role=tab], [role=option], '
+                + '[role=menuitem], [role=slider]';
+            const controls = `${widgets}, [tabindex]:not([tabindex^="-"])`;
+            const shown = element => element.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+                && element.offsetWidth > 2 && element.offsetHeight > 2 && !element.closest('[popover], dialog');
+            const name = element => element.localName + [...element.classList].map(each => `.${each}`).join('')
+                + ` "${(element.getAttribute('aria-label') ?? element.labels?.[0]?.textContent ?? element.textContent)
+                    .replace(/\s+/g, ' ').trim().slice(0, 40)}"`;
+            const shared = (a, b) => {
+                const [first, second] = [a.getBoundingClientRect(), b.getBoundingClientRect()];
+                const [left, top] = [Math.max(first.left, second.left), Math.max(first.top, second.top)];
+                return { left, top, width: Math.min(first.right, second.right) - left,
+                    height: Math.min(first.bottom, second.bottom) - top };
+            };
+            const all = [...document.querySelectorAll('.docs-example')];
+            const found = [];
+            for (const example of only ? [only] : all) {
+                const section = example.querySelector('.docs-example__code')?.id.slice('code-'.length)
+                    ?? `example ${all.indexOf(example) + 1}`;
+                const elements = [...example.querySelectorAll(controls)]
+                    .filter(element => shown(element) && element.closest('.docs-example') === example);
+                for (let i = 0; i < elements.length; i++) {
+                    for (let j = i + 1; j < elements.length; j++) {
+                        const [a, b] = [elements[i], elements[j]];
+                        if (a.contains(b) || b.contains(a)) continue;
+                        let box = shared(a, b);
+                        if (box.width <= 1 || box.height <= 1) continue;
+                        // A point off the screen hits nothing, so the pair is brought into view first.
+                        a.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+                        box = shared(a, b);
+                        const hits = document.elementsFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+                        const [onA, onB] = [a, b].map(element => hits.findIndex(hit => element.contains(hit)));
+                        if (onA < 0 || onB < 0) continue;
+                        const [over, under] = onA < onB ? [a, b] : [b, a];
+                        if (!under.matches(widgets)) continue;
+                        const size = `${Math.round(box.width)}x${Math.round(box.height)}px`;
+                        found.push(`${section}: ${name(over)} covers ${name(under)} by ${size}`);
+                    }
+                }
+            }
+
+            return found;
+        }
+        """;
 
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ComponentPage_ShouldSpaceTheFindingItCodeFromTheTextAroundIt_WhenShown(string browser)
