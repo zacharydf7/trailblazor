@@ -176,6 +176,10 @@ site's Upgrading page is built from both.
 
 ### Markup and behavior
 
+#### 2026-12-07
+
+- A `TbTreeView` row's move menu and a tree grid's (`TbDataGrid` with `OnTreeMove`) stop asking `CanMove` or `CanTreeMove` for an opening once the menu closes or opens again, as the flat grid's and `TbSortable`'s do (#999). The old opening used to go on asking while the new one did too, so an app's checks could overlap, though its answers were thrown away (#1014).
+
 #### 2026-12-06
 
 - The scheduler's testing helpers in both packages reach a timeline event on a resource row that isn't drawn. `OpenEventAsync`, `MoveAsync`, `DragAsync`, `ResizeAsync`, `MoveToResourceAsync` and `DragToResourceAsync` use a drawn event with that text first; otherwise they ask the scheduler where the first event with that text is (in the top row that has one, the earliest) and scroll that row and day into view; in bUnit they report that view, as the grid's script does when it scrolls. In Playwright they also scroll a drawn event's row into view when it's outside the view, where `DragAsync` threw before. Before, the helpers searched only the rows drawn, day by day from the timeline's first day. With a `DataProvider`, the timeline loads the events of only the rows drawn, so the helpers find only those, and the error for an event not found names the rows drawn; the timeline's grid carries `data-provider` then, so the helpers can tell (#1015).

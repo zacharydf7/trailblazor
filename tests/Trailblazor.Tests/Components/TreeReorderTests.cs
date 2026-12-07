@@ -725,6 +725,31 @@ public class TreeReorderTests : BunitContext
     }
 
     [Fact]
+    public async Task Menu_ShouldStopAskingForAnOpeningAndKeepNoneOfItsAnswers_WhenTheMenuClosesAndOpensAgainFirst()
+    {
+        // Only the first question waits, and its answer refuses; the rest are allowed at once.
+        var asked = 0;
+        var held = new TaskCompletionSource<MoveCheck>();
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.InitialExpandDepth, 1)
+            .Add(tree => tree.CanMove, _ => ++asked == 1 ? held.Task : Task.FromResult(MoveCheck.Allow)));
+        Row(cut, "2").QuerySelector("[data-part=handle] [aria-haspopup=menu]")!.TriggerEvent("onpointerenter", new());
+        var events = ((DotNetObjectReference<MenuEvents>)JSInterop.Invocations["createMenu"].Single()
+            .Arguments[3]!).Value;
+        string?[] TurnedOff() =>
+            [.. Row(cut, "2").QuerySelectorAll("[role=menuitem]").Select(item => item.GetAttribute("aria-disabled"))];
+        var first = cut.InvokeAsync(() => events.OnToggle(true));
+        await cut.InvokeAsync(() => events.OnToggle(false));
+        await cut.InvokeAsync(() => events.OnToggle(true));
+        var (askedBefore, turnedOffBefore) = (asked, TurnedOff());
+
+        held.SetResult(MoveCheck.Refuse("Places are locked."));
+        await first;
+
+        Assert.Equal(askedBefore, asked);
+        Assert.Equal(turnedOffBefore, TurnedOff());
+    }
+
+    [Fact]
     public async Task Menu_ShouldForgetWhatCanMoveRefused_WhenCanMoveIsRemoved()
     {
         var cut = RenderPlaces(parameters => parameters.Add(tree => tree.CanMove,

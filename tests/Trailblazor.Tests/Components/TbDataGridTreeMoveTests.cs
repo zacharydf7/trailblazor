@@ -352,6 +352,32 @@ public class TbDataGridTreeMoveTests : BunitContext
     }
 
     [Fact]
+    public async Task Menu_ShouldStopAskingForAnOpeningAndKeepNoneOfItsAnswers_WhenTheMenuClosesAndOpensAgainFirst()
+    {
+        // Only the first question waits, and its answer refuses; the rest are allowed at once.
+        var asked = 0;
+        var held = new TaskCompletionSource<MoveCheck>();
+        var cut = RenderFolders(parameters => parameters.Add(grid => grid.CanTreeMove,
+            _ => ++asked == 1 ? held.Task : Task.FromResult(MoveCheck.Allow)));
+        RowNamed(cut, "Photos").QuerySelector("td.tb-data-grid__handle [aria-haspopup=menu]")!
+            .TriggerEvent("onpointerenter", new());
+        var events = ((DotNetObjectReference<MenuEvents>)JSInterop.Invocations["createMenu"].Single()
+            .Arguments[3]!).Value;
+        string?[] TurnedOff() => [.. RowNamed(cut, "Photos").QuerySelectorAll("[role=menuitem]")
+            .Select(item => item.GetAttribute("aria-disabled"))];
+        var first = cut.InvokeAsync(() => events.OnToggle(true));
+        await cut.InvokeAsync(() => events.OnToggle(false));
+        await cut.InvokeAsync(() => events.OnToggle(true));
+        var (askedBefore, turnedOffBefore) = (asked, TurnedOff());
+
+        held.SetResult(MoveCheck.Refuse("Folders are locked."));
+        await first;
+
+        Assert.Equal(askedBefore, asked);
+        Assert.Equal(turnedOffBefore, TurnedOff());
+    }
+
+    [Fact]
     public async Task MoveRowDownAsync_ShouldThrowAndMoveNothing_WhenCanTreeMoveRefusesTheMove()
     {
         var cut = RenderFolders(parameters => parameters.Add(grid => grid.CanTreeMove,

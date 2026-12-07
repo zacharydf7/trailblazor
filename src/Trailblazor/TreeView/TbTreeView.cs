@@ -1375,7 +1375,8 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     ];
 
     // As the menu opens, CanMove is asked about each move's places, and the moves it refuses everywhere turn off. The
-    // answers are dropped as the menu closes, so the next opening starts afresh and a late answer is ignored.
+    // answers are dropped as the menu closes, so the next opening starts afresh, and an opening that's closed or
+    // replaced stops asking, since an app's CanMove may not allow overlapping calls.
     private async Task CheckMenuMovesAsync(object key, bool open)
     {
         if (!open || CanMove is null || !_nodes.TryGetValue(key, out var node))
@@ -1396,7 +1397,13 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
             var allowed = false;
             foreach (var (target, position) in KeyTargets(node, moveKey))
             {
-                if ((await CheckDropAsync([node], target, position)).Check.Allowed)
+                var check = (await CheckDropAsync([node], target, position)).Check;
+                if (!ReferenceEquals(_menuMoves, asked))
+                {
+                    return;
+                }
+
+                if (check.Allowed)
                 {
                     allowed = true;
                     break;
@@ -1409,11 +1416,8 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
             }
         }
 
-        if (ReferenceEquals(_menuMoves, asked))
-        {
-            _menuMoves = asked with { Refused = refused };
-            StateHasChanged();
-        }
+        _menuMoves = asked with { Refused = refused };
+        StateHasChanged();
     }
 
     // A menu item's click doesn't draw the tree again, so the tree draws itself once the move is counted.

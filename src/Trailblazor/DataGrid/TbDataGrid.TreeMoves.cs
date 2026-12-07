@@ -321,7 +321,8 @@ public partial class TbDataGrid<TItem>
 
     // As the menu opens, CanTreeMove is asked about each move's places, and the moves it refuses everywhere turn off
     // when the menu draws again once this returns. The answers are dropped as the menu closes, so the next opening
-    // starts afresh and a late answer is ignored.
+    // starts afresh, and an opening that's closed or replaced stops asking, since an app's CanTreeMove may not allow
+    // overlapping calls.
     private async Task CheckTreeMenuMovesAsync(object key, bool open)
     {
         if (!open || CanTreeMove is null || !_treeItems.TryGetValue(key, out var item))
@@ -342,7 +343,13 @@ public partial class TbDataGrid<TItem>
             var allowed = false;
             foreach (var (target, position) in TreeKeyTargets(item, moveKey))
             {
-                if ((await CheckTreeMoveAsync(item, target, position)).Check.Allowed)
+                var check = (await CheckTreeMoveAsync(item, target, position)).Check;
+                if (!ReferenceEquals(_treeMenuMoves, asked))
+                {
+                    return;
+                }
+
+                if (check.Allowed)
                 {
                     allowed = true;
                     break;
@@ -355,10 +362,7 @@ public partial class TbDataGrid<TItem>
             }
         }
 
-        if (ReferenceEquals(_treeMenuMoves, asked))
-        {
-            _treeMenuMoves = asked with { Refused = refused };
-        }
+        _treeMenuMoves = asked with { Refused = refused };
     }
 
     // Each menu item, by the move key it stands for, its data-move, the place it goes and its text.
