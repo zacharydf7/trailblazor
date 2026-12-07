@@ -352,7 +352,7 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
 
             _events = DotNetObjectReference.Create(new SchedulerEvents(DispatchExceptionAsync, SelectAsync,
                 ShowDateAsync, () => AriaLabel, CheckMoveAsync, StepAsync, PickUp, PutBack, Hold, DropAsync,
-                WindowAsync));
+                WindowAsync, FindEvent));
             var script = await module.InvokeAsync<IJSObjectReference?>("attachScheduler", _grid, _events);
             if (script is null)
             {

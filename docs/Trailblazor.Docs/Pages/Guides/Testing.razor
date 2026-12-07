@@ -782,7 +782,8 @@
                             as <code>MoveAsync</code>, <code>DragAsync</code> or <code>ResizeAsync</code>, which
                             answers the scope question with it; without one they throw for an event that repeats, and
                             with one for an event that doesn't. In the timeline, <code>Events</code> lists only the
-                            events drawn, and the helpers that act on an event scroll along the days to it first.
+                            events drawn, and the helpers that act on an event draw it first by reporting its row and
+                            day as the grid's script would.
                         </td>
                     </tr>
                     <tr>
@@ -3023,7 +3024,7 @@
             + "`RecurrenceScope` to any moving helper, such as `MoveAsync`, `DragAsync` or `ResizeAsync`, which "
             + "answers the scope question with it; without one they throw for an event that repeats, and with one "
             + "for an event that doesn't. In the timeline, `EventsAsync()` lists only the events drawn, and the "
-            + "helpers that act on an event scroll along the days to it first."),
+            + "helpers that act on an event scroll its row and day into view first."),
         new("Menubar", "Its AriaLabel, or none for the only one", "`Menubar(name).Menu(menu)` gives the bar's "
             + "menu with this name, to open it or choose its items as `Menu(trigger)` does, such as "
             + "`Menu(\"Edit\").ChooseAsync(\"Undo\")`. `MenusAsync()` reads the menus' names."),

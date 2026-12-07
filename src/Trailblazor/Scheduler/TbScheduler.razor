@@ -60,6 +60,7 @@
                  data-first-date="@(IsTimeline ? CalendarDates.Iso(_days[0]) : null)"
                  data-days="@(IsTimeline ? _days.Count : null)" data-rows="@(IsTimeline ? ResourceList.Count : null)"
                  data-row-window="@(IsTimeline ? Window(_rows) : null)"
+                 data-provider="@(IsTimeline && DataProvider is not null ? "" : null)"
                  data-column-window="@(IsTimeline ? Window(_columns) : null)"
                  class="@(IsAgenda ? null : "tb-scheduler__grid")">
                 @if (IsAgenda)

@@ -416,26 +416,29 @@ public sealed class TbSchedulerResourceTests : BunitContext
         Assert.Equal(["Planning"], opened.Select(booking => booking.Title));
     }
 
-    // The columns first drawn run from 3:00 to 21:00 on Tuesday, so Wednesday afternoon's event isn't drawn.
-    private static readonly Booking Later = new("Planning", "b", At(11, 13), At(11, 14));
+    // On Room 90 of a hundred, far below the rows first drawn, and on Wednesday afternoon, past the columns first
+    // drawn, which run from 3:00 to 21:00 on Tuesday.
+    private static readonly Booking Far = new("Planning", "r90", At(11, 13), At(11, 14));
 
     [Fact]
-    public async Task OpenEventAsync_ShouldReportTheViewAlongTheTimelineUntilTheEventIsDrawn_WhenItIsNotDrawn()
+    public async Task OpenEventAsync_ShouldReportTheViewAtTheEventsRowAndStartAndClickIt_WhenItIsNotDrawn()
     {
         var opened = new List<Booking>();
-        var cut = RenderScheduler([Later], parameters => parameters
-            .Add(scheduler => scheduler.OnItemClick, (Booking booking) => opened.Add(booking)));
+        var cut = RenderScheduler([Far], parameters => parameters
+            .Add(scheduler => scheduler.OnItemClick, (Booking booking) => opened.Add(booking)), rooms: NamedRooms(100));
         Assert.Empty(cut.FindAll("[data-text='Planning']"));
 
         await cut.Tb().Scheduler().OpenEventAsync("Planning");
 
-        Assert.Equal([Later], opened);
+        Assert.Equal([Far], opened);
+        Assert.Equal(("87,93", "31,43"), (Attribute(cut, "[role=grid]", "data-row-window"),
+            Attribute(cut, "[role=grid]", "data-column-window")));
     }
 
     [Fact]
     public async Task MoveAsync_ShouldDrawTheEventAndMoveIt_WhenItIsNotDrawn()
     {
-        var cut = RenderScheduler([Later]);
+        var cut = RenderScheduler([Far], rooms: NamedRooms(100));
 
         await cut.Tb().Scheduler().MoveAsync("Planning", new DateTime(2026, 3, 11, 15, 0, 0));
 
@@ -446,7 +449,7 @@ public sealed class TbSchedulerResourceTests : BunitContext
     [Fact]
     public async Task DragAsync_ShouldDrawTheEventAndDropIt_WhenItIsNotDrawn()
     {
-        var cut = RenderScheduler([Later]);
+        var cut = RenderScheduler([Far], rooms: NamedRooms(100));
 
         await cut.Tb().Scheduler().DragAsync("Planning", new DateTime(2026, 3, 11, 10, 0, 0));
 
@@ -457,7 +460,7 @@ public sealed class TbSchedulerResourceTests : BunitContext
     [Fact]
     public async Task ResizeAsync_ShouldDrawTheEventAndMoveItsEnd_WhenItIsNotDrawn()
     {
-        var cut = RenderScheduler([Later]);
+        var cut = RenderScheduler([Far], rooms: NamedRooms(100));
 
         await cut.Tb().Scheduler().ResizeAsync("Planning", new DateTime(2026, 3, 11, 17, 0, 0));
 
@@ -468,29 +471,56 @@ public sealed class TbSchedulerResourceTests : BunitContext
     [Fact]
     public async Task MoveToResourceAsync_ShouldDrawTheEventAndMoveItToTheResource_WhenItIsNotDrawn()
     {
-        var cut = RenderScheduler([Later]);
+        var cut = RenderScheduler([Far], rooms: NamedRooms(100));
 
-        await cut.Tb().Scheduler().MoveToResourceAsync("Planning", "Room C");
+        await cut.Tb().Scheduler().MoveToResourceAsync("Planning", "Room 91");
 
         var move = Assert.Single(_moves);
-        Assert.Equal(("c", At(11, 13), At(11, 14)), (move.ResourceKey, move.Start, move.End));
+        Assert.Equal(("r91", At(11, 13), At(11, 14)), (move.ResourceKey, move.Start, move.End));
     }
 
     [Fact]
-    public async Task OpenEventAsync_ShouldNameTheRowsSearched_WhenTheEventIsOnARowNotDrawn()
+    public async Task OpenEventAsync_ShouldClickTheEventOnTheFirstRow_WhenEventsOnRowsNotDrawnShareItsText()
     {
-        var scheduler = RenderScheduler([new("Planning", "r15", At(10, 9), At(10, 10))], rooms: NamedRooms(20))
-            .Tb().Scheduler();
+        var opened = new List<Booking>();
+        // Later than Far, so only the row order picks it.
+        var upper = new Booking("Planning", "r20", At(11, 17), At(11, 18));
+        var cut = RenderScheduler([Far, upper], parameters => parameters
+            .Add(scheduler => scheduler.OnItemClick, (Booking booking) => opened.Add(booking)), rooms: NamedRooms(100));
+
+        await cut.Tb().Scheduler().OpenEventAsync("Planning");
+
+        Assert.Equal([upper], opened);
+    }
+
+    [Fact]
+    public async Task OpenEventAsync_ShouldNameTheRowsDrawn_WhenADataProviderHasNotLoadedTheEventsRow()
+    {
+        Booking[] bookings = [new("Planning", "r15", At(10, 9), At(10, 10))];
+        var scheduler = RenderScheduler(configure: parameters => parameters.Add(scheduler => scheduler.DataProvider,
+            (request, _) => Task.FromResult(bookings.Where(booking => request.ResourceKeys.Contains(booking.Room)))),
+            rooms: NamedRooms(20)).Tb().Scheduler();
 
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() => scheduler.OpenEventAsync("Planning"));
 
-        Assert.StartsWith("No event in the rows drawn, Room 0 to Room 6, reads \"Planning\".", error.Message);
+        Assert.Equal("No event shown reads \"Planning\". With a DataProvider, the timeline loads the events of only the "
+            + "rows drawn, Room 0 to Room 6; scroll the event's row into view first.", error.Message);
     }
 
     [Fact]
-    public async Task OpenEventAsync_ShouldThrow_WhenNoEventInAnyColumnOfTheTimelineHasTheText()
+    public async Task OpenEventAsync_ShouldThrowThePlainMessage_WhenNoEventInATimelineOfManyRowsHasTheText()
     {
-        var scheduler = RenderScheduler([Later]).Tb().Scheduler();
+        var scheduler = RenderScheduler([Far], rooms: NamedRooms(100)).Tb().Scheduler();
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => scheduler.OpenEventAsync("Review"));
+
+        Assert.Equal("No event shown reads \"Review\".", error.Message);
+    }
+
+    [Fact]
+    public async Task OpenEventAsync_ShouldThrow_WhenNoEventInTheTimelineHasTheText()
+    {
+        var scheduler = RenderScheduler([new("Planning", "b", At(11, 13), At(11, 14))]).Tb().Scheduler();
 
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() => scheduler.OpenEventAsync("Review"));
 

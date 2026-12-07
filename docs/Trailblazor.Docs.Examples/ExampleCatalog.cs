@@ -10335,8 +10335,9 @@ public static class ExampleCatalog
                     + "Playwright they use the keys, in bUnit the grid's script.",
                 "`SelectAllDayAsync` throws in the timeline, which has no all-day cells.",
                 "`OpenEventAsync(text)` clicks the first event with that text, raising `OnItemClick`; in the month "
-                    + "view or the timeline, one that shows only behind \"+N more\" is clicked in that list. In "
-                    + "Playwright, every action waits until the app has handled it.",
+                    + "view or the timeline, one that shows only behind \"+N more\" is clicked in that list. In the "
+                    + "timeline, a drawn one is used first. In Playwright, every action waits until the app has "
+                    + "handled it.",
                 "`MoveAsync(text, start)` moves an event so it starts in the slot that holds a time, keeping how far "
                     + "into its slot it starts, and `MoveAsync(text, date)` moves it to another day at the same time "
                     + "of day; `ResizeAsync(text, end)` moves its end. All of them ask `CanMove` and raise `OnMove`.",
@@ -10358,10 +10359,10 @@ public static class ExampleCatalog
                     + "the helpers, wait for the grid's `data-ready`; in the timeline it's set once the rows and slots "
                     + "in view are drawn.",
                 "In the timeline, `OpenEventAsync`, `MoveAsync`, `DragAsync`, `ResizeAsync`, `MoveToResourceAsync` "
-                    + "and `DragToResourceAsync` scroll along the days to the event first, from the first day when it "
-                    + "isn't drawn; bUnit reports the scroll as the grid's script would.",
-                "In the timeline, the helpers search only the resource rows drawn; when only some are, the error "
-                    + "for an event they don't find names those rows.",
+                    + "and `DragToResourceAsync` take a drawn event first, otherwise the earliest in the top row that "
+                    + "has one, and scroll its row and day into view; bUnit reports the scroll as the script would.",
+                "With a `DataProvider`, the timeline loads the events of only the rows drawn, so the helpers find "
+                    + "only those, and their error for an event they don't find names the rows drawn.",
                 "`SelectAsync(start, end, resource)` selects a time in a resource's row or column, raising "
                     + "`OnSlotSelect` with its key; without a resource, `SelectAsync` throws where resources show. In "
                     + "the timeline, Playwright scrolls to a slot not yet drawn first.",

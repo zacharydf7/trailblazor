@@ -44,11 +44,11 @@ internal static class SchedulerMarks
     public static string NoResource(string name) => $"No resource drawn is named \"{name}\". The timeline draws only "
         + "the rows near the view; scroll the row into view first.";
 
-    // No event with this text in the timeline's columns, searched in the rows drawn, which may be only some of them.
-    public static string NotDrawn(string text, IReadOnlyList<string> drawn, int rows) => drawn.Count == rows
-        ? $"No event shown reads \"{text}\"."
-        : $"No event in the rows drawn, {drawn[0].Trim()} to {drawn[^1].Trim()}, reads \"{text}\". The timeline draws "
-            + "only the rows near the view; scroll the event's row into view first.";
+    // No event with this text in the timeline, which with a data provider holds the events of only the rows drawn.
+    public static string NotDrawn(string text, IReadOnlyList<string> drawn, int rows, bool provider) =>
+        !provider || drawn.Count == rows ? $"No event shown reads \"{text}\"."
+        : $"No event shown reads \"{text}\". With a DataProvider, the timeline loads the events of only the rows "
+            + $"drawn, {drawn[0].Trim()} to {drawn[^1].Trim()}; scroll the event's row into view first.";
 
     public static string CantMove(string text) =>
         $"\"{text}\" can't move: the scheduler has no OnMove, or its ItemMovable leaves this event out.";
@@ -102,13 +102,6 @@ internal static class SchedulerMarks
     // The timeline's days, from the first day and how many it shows, as its grid writes them.
     public static IReadOnlyList<DateOnly> TimelineDays(string? first, string? days) =>
         [.. Enumerable.Range(0, int.Parse(days!, CultureInfo.InvariantCulture)).Select(Date(first).AddDays)];
-
-    // The first and last of the timeline's rows or columns drawn, as its grid writes them.
-    public static (int First, int Last) Window(string? window)
-    {
-        var ends = window!.Split(',');
-        return (int.Parse(ends[0], CultureInfo.InvariantCulture), int.Parse(ends[1], CultureInfo.InvariantCulture));
-    }
 
     // The first and last slot a time covers, in a day of this many slots.
     public static (int First, int Last) Slots(DateTime start, DateTime end, int slots)

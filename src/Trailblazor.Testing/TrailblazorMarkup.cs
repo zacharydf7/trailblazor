@@ -9423,9 +9423,10 @@ public sealed class TbSchedulerDriver
     }
 
     /// <summary>Clicks the first event shown with this text, as a user would, which raises <c>OnItemClick</c>. In the
-    /// month view or the timeline, that may be in a "+N more" list. In the timeline, an event that isn't drawn is drawn
-    /// first, by reporting each view along the days from the first day, in the rows drawn, as the grid's script does
-    /// when it scrolls. Throws when no event shown has that text.</summary>
+    /// month view or the timeline, that may be in a "+N more" list. In the timeline, a drawn event with that text is
+    /// used first; otherwise the scheduler's first, the earliest in the top row that has one, is drawn by reporting the
+    /// view at its row and start, as the grid's script does when it scrolls. Throws when no event shown has that
+    /// text.</summary>
     public async Task OpenEventAsync(string text)
     {
         await ShowEventAsync(text);
@@ -9436,8 +9437,8 @@ public sealed class TbSchedulerDriver
     private IElement? Drawn(string text) => _find().QuerySelectorAll("[data-part=event]")
         .FirstOrDefault(item => item.GetAttribute("data-text") == text);
 
-    // The timeline draws only the rows and columns near the view, so with no event of this text drawn, each view along
-    // the columns from the first day is reported, as the script reports a scroll, until one is.
+    // The timeline draws only the rows and columns near the view, so with no event of this text drawn, the scheduler
+    // is asked where the first one is, and the view at its row and column is reported, as the script reports a scroll.
     private async Task ShowEventAsync(string text)
     {
         if (View != SchedulerView.Timeline || Drawn(text) is not null)
@@ -9445,24 +9446,22 @@ public sealed class TbSchedulerDriver
             return;
         }
 
-        var rows = Window("data-row-window");
         var scheduler = _scripts.Scheduler(_find().GetAttribute("aria-label"));
-        for (var next = 0; Drawn(text) is null && next < TimelineDays.Count * Slots;
-            next = Window("data-column-window").Last + 1)
+        await _scripts.InvokeAsync(async () =>
         {
-            await _scripts.InvokeAsync(() => scheduler.OnWindow(rows.First, rows.Last, next, next));
-        }
-
+            if (await scheduler.FindEvent(text) is [var row, var column])
+            {
+                await scheduler.OnWindow(row, row, column, column);
+            }
+        });
         if (Drawn(text) is null)
         {
+            var grid = _find().QuerySelector("[role=grid]")!;
             throw new InvalidOperationException(SchedulerMarks.NotDrawn(text,
                 [.. _find().QuerySelectorAll(SchedulerMarks.Resources).Select(header => header.TextContent)],
-                Number(_find().QuerySelector("[role=grid]")!, "data-rows")));
+                Number(grid, "data-rows"), grid.HasAttribute("data-provider")));
         }
     }
-
-    private (int First, int Last) Window(string attribute) =>
-        SchedulerMarks.Window(_find().QuerySelector("[role=grid]")!.GetAttribute(attribute));
 
     /// <summary>Selects the time from <paramref name="start"/> to <paramref name="end"/>, wall times in the scheduler's
     /// zone on one day, as a user dragging over its slots would, after going to that day; it raises

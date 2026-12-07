@@ -440,6 +440,10 @@ export function attachScheduler(grid, events) {
     const windows = watchTimeline(grid, timeline,
         (firstRow, lastRow, firstColumn, lastColumn) => callDotNet(events, 'OnWindow', firstRow, lastRow, firstColumn,
             lastColumn));
+    // Only .NET holds this script's handle, so the Playwright driver dispatches a DOM event to ask where a timeline
+    // event is.
+    const onFindEvent = event => event.detail.found(callDotNet(events, 'FindEvent', event.detail.text));
+    grid.addEventListener('tb-find-event', onFindEvent);
     grid.addEventListener('keydown', onKeyDown);
     grid.addEventListener('pointerdown', onPointerDown);
     grid.addEventListener('click', onClick);
@@ -458,6 +462,7 @@ export function attachScheduler(grid, events) {
             moves.dispose();
             windows.dispose();
             renders.disconnect();
+            grid.removeEventListener('tb-find-event', onFindEvent);
             grid.removeEventListener('keydown', onKeyDown);
             grid.removeEventListener('pointerdown', onPointerDown);
             grid.removeEventListener('click', onClick);

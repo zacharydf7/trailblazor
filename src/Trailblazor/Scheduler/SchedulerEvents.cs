@@ -13,7 +13,7 @@ internal sealed class SchedulerEvents(Func<Exception, Task> onException, Func<Da
     Func<string, DateOnly, int, int, int, Task<MoveCheck>> onMoveCheck,
     Func<string, DateOnly, int, int, int, Task<MoveCheck>> onMoveStep, Action<string> onPickUp,
     Action<string> onPutBack, Action<string, bool> onHold, Func<string, DateOnly, int, int, int, string, Task> onMove,
-    Func<int, int, int, int, Task> onWindow)
+    Func<int, int, int, int, Task> onWindow, Func<string, int[]?> findEvent)
     : ScriptListener(onException)
 {
     // The scheduler's accessible name, by which the testing library finds it.
@@ -55,4 +55,9 @@ internal sealed class SchedulerEvents(Func<Exception, Task> onException, Func<Da
     [JSInvokable]
     public Task OnWindow(int firstRow, int lastRow, int firstColumn, int lastColumn) =>
         Run(() => onWindow(firstRow, lastRow, firstColumn, lastColumn));
+
+    // The row and column of the first timeline event with this text, or null, asked by the testing libraries, since
+    // the timeline draws only the rows and columns near the view.
+    [JSInvokable]
+    public Task<int[]?> FindEvent(string text) => Run(() => Task.FromResult(findEvent(text)), null);
 }
