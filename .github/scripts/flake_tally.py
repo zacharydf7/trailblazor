@@ -1,19 +1,22 @@
-"""Tallies the browser tests CI retried, from the retried-tests artifacts of its last runs on main.
+"""Tallies the browser tests CI retried, from the retried-tests artifacts of its recent runs on main.
 
-    python3 .github/scripts/flake_tally.py RUNS_FOLDER TALLY_FILE FLAKY_FILE OWNER/REPO
+    python3 .github/scripts/flake_tally.py RUNS_FOLDER TALLY_FILE FLAKY_FILE
 
-RUNS_FOLDER holds a folder per run, named by its id, with that run's retried-tests artifacts inside, newest run first
-in RUNS_FOLDER/order.txt. A run with no artifact came before CI kept them and is left out. TALLY_FILE gets the comment
-for #280, and FLAKY_FILE the tests retried in at least FLAKY_RUNS of the counted runs, one a line.
+RUNS_FOLDER holds a folder per run, named by its id, with that run's retried-tests artifacts inside, and the run ids in
+RUNS_FOLDER/order.txt. A run with no artifact came before CI kept them and is left out. TALLY_FILE gets the comment for
+#280, and FLAKY_FILE the tests retried in at least FLAKY_RUNS of the counted runs, one a line. The environment gives
+MARKER, which starts the comment, WINDOW_DAYS, the days the runs cover, and FLAKY_RUNS.
 """
 
 import json
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-MARKER = "<!-- flake-tally -->"
-FLAKY_RUNS = 3
+MARKER = os.environ["MARKER"]
+WINDOW_DAYS = int(os.environ["WINDOW_DAYS"])
+FLAKY_RUNS = int(os.environ["FLAKY_RUNS"])
 
 
 def read_runs(folder):
@@ -38,14 +41,13 @@ def tally(runs):
     return sorted(tests.items(), key=lambda item: (-len(item[1]["runs"]), -item[1]["failed_again"], item[0]))
 
 
-def comment(runs, tests, repository):
+def comment(runs, tests):
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     lines = [MARKER, f"## Flake tally, updated {today}", ""]
     if not runs:
-        lines.append("No finished CI run on main has kept its retried tests yet.")
+        lines.append(f"No finished CI run on main in the last {WINDOW_DAYS} days has kept its retried tests.")
         return "\n".join(lines) + "\n"
-    linked = ", ".join(f"[{run_id}](https://github.com/{repository}/actions/runs/{run_id})" for run_id, _ in runs)
-    lines.append(f"Browser tests CI retried in its last {len(runs)} finished runs on main ({linked}).")
+    lines.append(f"Browser tests CI retried in its {len(runs)} finished runs on main in the last {WINDOW_DAYS} days.")
     lines.append(f"A test retried in {FLAKY_RUNS} or more of them gets an issue of its own.")
     lines.append("")
     if not tests:
@@ -61,10 +63,9 @@ def comment(runs, tests, repository):
 
 def main():
     folder, tally_file, flaky_file = (Path(arg) for arg in sys.argv[1:4])
-    repository = sys.argv[4]
     runs = read_runs(folder)
     tests = tally(runs)
-    tally_file.write_text(comment(runs, tests, repository))
+    tally_file.write_text(comment(runs, tests))
     flaky_file.write_text("".join(f"{name}\n" for name, entry in tests if len(entry["runs"]) >= FLAKY_RUNS))
 
 
