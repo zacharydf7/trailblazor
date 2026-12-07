@@ -50,6 +50,13 @@ public sealed class BrowserFixture : IAsyncLifetime
         DocsAddress = await StartSiteAsync("docs-site");
         TrimmedAppAddress = await StartSiteAsync("trimmed-app");
 
+        // Under load WebKit can take longer than Expect's 5-second default to show what a test waits for. Playwright
+        // keeps one default for the whole process, so every browser in a run with WebKit waits up to 10 seconds.
+        if (AllBrowsers.Names.Contains("webkit"))
+        {
+            SetDefaultExpectTimeout(10_000);
+        }
+
         _playwright = await Playwright.CreateAsync();
         foreach (var name in AllBrowsers.Names)
         {
