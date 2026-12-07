@@ -1383,6 +1383,9 @@ public static class ExampleCatalog
                     + "and bands, in the colors the page shows, light or dark and in its palette, and names the "
                     + "page's fonts.\n"
                     + "- Hidden series are left out, and a zoomed chart shows its view.\n"
+                    + "- Right to left, the picture is mirrored as the chart is: the marks run from the right, the "
+                    + "labels up the plot's side are at its right, and the legend starts at the right. Its text stays "
+                    + "upright, with `direction=\"rtl\"` so that mixed scripts read in the right order.\n"
                     + "- The SVG's `title` is the chart's `Title`, or else its `AriaLabel`, and its `desc` is the "
                     + "drawing's name, such as \"Bar and line chart: Rescues, Searches\".",
                     typeof(ChartPictureExample)),
@@ -1750,14 +1753,13 @@ public static class ExampleCatalog
                     + "than `MaxDrawnPoints` points. A series with markers is drawn through every point, so each "
                     + "marker sits on its line. Bars and scatter marks are never thinned."),
                 new("`ToSvgAsync` and `ToPngAsync` need an interactive page, since the browser resolves the theme's "
-                    + "colors and the font, and they throw an `ArgumentOutOfRangeException` for a width or a height "
-                    + "below 1 or above 4096. `ToPngAsync` throws an `InvalidOperationException` for a PNG larger "
-                    + "than 20 MB."),
-                new("A picture runs left to right, even on a right-to-left page. Its text widths are estimated, so "
-                    + "a long name in the legend or along an axis can come close to the next. The SVG names the "
-                    + "page's font, so a program without that font shows another; the PNG has the text drawn in an "
-                    + "installed font: a web font the page loads with `@font-face` isn't drawn, and the next font in "
-                    + "the list is.")
+                    + "colors, the font and the direction, and they throw an `ArgumentOutOfRangeException` for a "
+                    + "width or a height below 1 or above 4096. `ToPngAsync` throws an `InvalidOperationException` "
+                    + "for a PNG larger than 20 MB."),
+                new("A picture's text widths are estimated, so a long name in the legend or along an axis can come "
+                    + "close to the next. The SVG names the page's font, so a program without that font shows "
+                    + "another; the PNG has the text drawn in an installed font: a web font the page loads with "
+                    + "`@font-face` isn't drawn, and the next font in the list is.")
                     { Pitfall = true },
             ],
             Target = new("figure", "Hikers by month"),
@@ -1866,8 +1868,9 @@ public static class ExampleCatalog
                     + "`JSInterop.SetupModule(\"./_content/Trailblazor/chart-picture.js\")"
                     + ".Setup<Dictionary<string, string>>(\"resolveColors\", _ => true)"
                     + ".SetResult(new() { [\"var(--tb-chart-series-1)\"] = \"#2563eb\" })`.",
-                "Set up `fontFamily` in the same module, returning a string such as `\"Inter, sans-serif\"`, to "
-                    + "name the picture's fonts; without it they are `sans-serif`.",
+                "A module you set up answers only the calls you set up, so set up `fontFamily` and `direction` in "
+                    + "it too: `fontFamily` returning a string such as `\"Inter, sans-serif\"` for the picture's "
+                    + "fonts, and `direction` returning `\"rtl\"` for a mirrored picture or `\"ltr\"` otherwise.",
                 "In Playwright, wrap the click on the app's own save button in `page.RunAndWaitForDownloadAsync`.",
             ],
             Telemetry =
@@ -1909,8 +1912,10 @@ public static class ExampleCatalog
                     + "names each slice and gives its share, and `Title` names the chart and shows above it. On an "
                     + "interactive page, a tooltip shows the value and the share of the slice the pointer is over, "
                     + "and the arrow keys move between the slices.", typeof(PieChartExample)),
-                new("donut", "Donut", "`Donut` leaves a hole in the middle, and what is inside the component shows "
-                    + "there, such as the total. Keep it to a few words: it has about half the pie's width.",
+                new("donut", "Donut", "`Donut` leaves a hole in the middle, and `CenterText` shows there, such as the "
+                    + "total and what it counts. Each line is centered, the first larger and in bold, and a picture "
+                    + "of the chart writes them too. For markup, put it inside the component instead; a picture "
+                    + "leaves that out. Keep it to a few words: it has about half the pie's width.",
                     typeof(PieChartDonutExample)),
                 new("tones", "Tones", "Slices take the theme's eight series colors in the order of the items. "
                     + "`ItemTone` gives single items a tone's color in place of that, such as danger for closed "
@@ -1940,7 +1945,7 @@ public static class ExampleCatalog
                 typeof(ChartClasses),
             ],
             Anatomy = """
-                <TbPieChart Items="…" Label="…" Value="…" Title="…" Donut>
+                <TbPieChart Items="…" Label="…" Value="…" Title="…" Donut CenterText="…">
                     …
                 </TbPieChart>
                 """,
@@ -1982,8 +1987,8 @@ public static class ExampleCatalog
                     + "chart, and a slice is never told apart by its color alone.",
                 "Screen readers hear the drawing as one image, then reach the legend and the table. On an "
                     + "interactive page the slice that has the tab stop is a second image, named for the slice.",
-                "What an app puts in a donut's middle is read after the drawing and before the legend, so keep it "
-                    + "to words that stand alone, such as \"30 huts\".",
+                "`CenterText`, or what an app puts in a donut's middle, is read after the drawing and before the "
+                    + "legend, so keep it to words that stand alone, such as \"30 huts\".",
                 "On an interactive page the pie is one tab stop, on the slice last visited or else the first. The "
                     + "focus ring is drawn in the middle of the slice, and the tooltip shows its value and share.",
                 "The tooltip shows on hover and on focus, stays for as long as the pointer is over a slice or a "
@@ -2058,17 +2063,21 @@ public static class ExampleCatalog
                     + "counterclockwise."),
                 new("`ToSvgAsync(width, height)` and `ToPngAsync(width, height)` turn the chart into a picture that "
                     + "many pixels wide and high, as [Saving a picture](components/chart#picture) on the chart page "
-                    + "shows: its title, its slices, and a legend beside them with each slice's label and share. A "
-                    + "donut's middle, the `ChildContent` the app puts there, is left out of the picture."),
+                    + "shows: its title, its slices, and a legend beside them with each slice's label and share. "
+                    + "Right to left, it is mirrored as the pie is, its slices running counterclockwise with the "
+                    + "legend at the left, and its text upright."),
+                new("A donut's picture writes its `CenterText` in the middle. Markup in `ChildContent` is left out, "
+                    + "since a picture can't carry it, so give `CenterText` too for words the picture should have: "
+                    + "the chart shows `ChildContent`, and the picture writes `CenterText`.")
+                    { Pitfall = true },
                 new("`ToSvgAsync` and `ToPngAsync` need an interactive page, since the browser resolves the theme's "
-                    + "colors and the font, and they throw an `ArgumentOutOfRangeException` for a width or a height "
-                    + "below 1 or above 4096. `ToPngAsync` throws an `InvalidOperationException` for a PNG larger "
-                    + "than 20 MB."),
-                new("A picture's slices run clockwise with the legend at the right, even on a right-to-left page. "
-                    + "Its text widths are estimated, so a long label can reach past the picture's edge. The SVG "
-                    + "names the page's font, so a program without that font shows another; the PNG has the text "
-                    + "drawn in an installed font: a web font the page loads with `@font-face` isn't drawn, and the "
-                    + "next font in the list is.")
+                    + "colors, the font and the direction, and they throw an `ArgumentOutOfRangeException` for a "
+                    + "width or a height below 1 or above 4096. `ToPngAsync` throws an `InvalidOperationException` "
+                    + "for a PNG larger than 20 MB."),
+                new("A picture's text widths are estimated, so a long label can reach past the picture's edge. The "
+                    + "SVG names the page's font, so a program without that font shows another; the PNG has the "
+                    + "text drawn in an installed font: a web font the page loads with `@font-face` isn't drawn, and "
+                    + "the next font in the list is.")
                     { Pitfall = true },
             ],
             Target = new("figure", "Passes sold this season"),
@@ -2078,7 +2087,7 @@ public static class ExampleCatalog
             [
                 new("title", "The chart's title."),
                 new("plot", "The square the pie is drawn in, or the message when there is nothing to draw."),
-                new("center", "What the app puts in the middle of a donut."),
+                new("center", "The middle of a donut, holding its `CenterText` or the app's `ChildContent`."),
                 new("legend", "The list of the slices' labels with their keys and shares."),
                 new("tooltip", "The value and the share of the slice the pointer or the keys are on, or the text "
                     + "the app's `TooltipText` gives it."),
@@ -2112,8 +2121,9 @@ public static class ExampleCatalog
                     + "`JSInterop.SetupModule(\"./_content/Trailblazor/chart-picture.js\")"
                     + ".Setup<Dictionary<string, string>>(\"resolveColors\", _ => true)"
                     + ".SetResult(new() { [\"var(--tb-chart-series-1)\"] = \"#2563eb\" })`.",
-                "Set up `fontFamily` in the same module, returning a string such as `\"Inter, sans-serif\"`, to "
-                    + "name the picture's fonts; without it they are `sans-serif`.",
+                "A module you set up answers only the calls you set up, so set up `fontFamily` and `direction` in "
+                    + "it too: `fontFamily` returning a string such as `\"Inter, sans-serif\"` for the picture's "
+                    + "fonts, and `direction` returning `\"rtl\"` for a mirrored picture or `\"ltr\"` otherwise.",
                 "In Playwright, wrap the click on the app's own save button in `page.RunAndWaitForDownloadAsync`.",
             ],
             Telemetry =
@@ -2215,10 +2225,11 @@ public static class ExampleCatalog
                 new("`ToSvgAsync(width, height)` and `ToPngAsync(width, height)` turn the sparkline into a picture "
                     + "that many pixels wide and high, its drawing filling it on the surface's color, as "
                     + "[Saving a picture](components/chart#picture) on the chart page shows. The picture's `title` is "
-                    + "the `AriaLabel`. It runs left to right on any page."),
-                new("`ToSvgAsync` and `ToPngAsync` need an interactive page, since the browser resolves the colors, "
-                    + "and they throw an `ArgumentOutOfRangeException` for a width or a height below 1 or above 4096. "
-                    + "`ToPngAsync` throws an `InvalidOperationException` for a PNG larger than 20 MB."),
+                    + "the `AriaLabel`. Right to left, it runs from the right, as the sparkline does."),
+                new("`ToSvgAsync` and `ToPngAsync` need an interactive page, since the browser resolves the colors "
+                    + "and the direction, and they throw an `ArgumentOutOfRangeException` for a width or a height "
+                    + "below 1 or above 4096. `ToPngAsync` throws an `InvalidOperationException` for a PNG larger "
+                    + "than 20 MB."),
             ],
             Target = new("img", "Hikers a day this week, rising to the weekend"),
             Blocks = ["tb-sparkline"],
@@ -2235,8 +2246,9 @@ public static class ExampleCatalog
                     + "`JSInterop.SetupModule(\"./_content/Trailblazor/chart-picture.js\")"
                     + ".Setup<Dictionary<string, string>>(\"resolveColors\", _ => true)"
                     + ".SetResult(new() { [\"var(--tb-chart-series-1)\"] = \"#2563eb\" })`.",
-                "Set up `fontFamily` in the same module, returning a string such as `\"Inter, sans-serif\"`, to "
-                    + "name the picture's fonts; without it they are `sans-serif`.",
+                "A module you set up answers only the calls you set up, so set up `fontFamily` and `direction` in "
+                    + "it too: `fontFamily` returning a string such as `\"Inter, sans-serif\"` for the picture's "
+                    + "fonts, and `direction` returning `\"rtl\"` for a mirrored picture or `\"ltr\"` otherwise.",
             ],
             Telemetry =
             [

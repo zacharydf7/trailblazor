@@ -739,6 +739,12 @@
         pointer-events: none;
     }
 
+    /* The first line of a donut's words stands out, as a total does. */
+    .tb-pie__center-lead {
+        font-size: var(--tb-font-size-md);
+        font-weight: var(--tb-font-weight-semibold);
+    }
+
     /* The legend takes the room beside the pie, where a long label wraps, and goes under it with less than 12rem. */
     .tb-pie__legend {
         flex: 1 1 12rem;

@@ -7,10 +7,10 @@ public partial class TbSparkline<TValue>
 
     /// <summary>The sparkline as a standalone SVG picture, for a report, an email or a slide, drawn to fill it in the
     /// color the page shows now, light or dark and in the current palette, on the surface's color. The picture's
-    /// <c>title</c> is the sparkline's <see cref="AriaLabel"/>, and it has no <c>desc</c>. It runs left to right on any
-    /// page, and needs an interactive page, since the browser resolves the colors. <paramref name="width"/> and
-    /// <paramref name="height"/> are in pixels, from 1 to 4096; a size outside that throws an
-    /// <see cref="ArgumentOutOfRangeException"/>.</summary>
+    /// <c>title</c> is the sparkline's <see cref="AriaLabel"/>, and it has no <c>desc</c>. Right to left, it runs from
+    /// the right, as the sparkline does. It needs an interactive page, since the browser resolves the colors and the
+    /// direction. <paramref name="width"/> and <paramref name="height"/> are in pixels, from 1 to 4096; a size outside
+    /// that throws an <see cref="ArgumentOutOfRangeException"/>.</summary>
     /// <param name="width">How wide the picture is, in pixels, from 1 to 4096.</param>
     /// <param name="height">How high the picture is, in pixels, from 1 to 4096.</param>
     /// <exception cref="ArgumentOutOfRangeException">The width or the height is below 1 or above 4096.</exception>

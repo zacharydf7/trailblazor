@@ -262,7 +262,7 @@ public class PieChartTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         // What the app gave is in the middle of the hole.
         var center = chart.Locator("[data-part=center]");
-        await Expect(center).ToHaveTextAsync("30 huts");
+        await Expect(center.Locator("div > div")).ToHaveTextAsync(["30", "huts"]);
         var content = await center.BoundingBoxAsync();
         Assert.InRange(content!.X + content.Width / 2 - middleX, -1, 1);
         Assert.InRange(content.Y + content.Height / 2 - middleY, -1, 1);
@@ -275,6 +275,48 @@ public class PieChartTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(tooltip.Locator(".tb-chart__tooltip-place")).ToHaveTextAsync("Booked");
         await page.Mouse.MoveAsync(middleX, middleY);
         await Expect(tooltip).ToBeHiddenAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task CenterText_ShouldStackItsLinesWithTheFirstLargerAndBolder_WhenItHasTwoLines(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/pie-chart/donut");
+        var lines = Pie(page, "Huts by booking").Locator("[data-part=center] > div > div");
+        await Expect(lines).ToHaveTextAsync(["30", "huts"]);
+        var font = "line => ['fontSize', 'fontWeight'].map(name => parseFloat(getComputedStyle(line)[name]))";
+
+        var first = await lines.First.EvaluateAsync<double[]>(font);
+        var second = await lines.Nth(1).EvaluateAsync<double[]>(font);
+        Assert.True(first[0] > second[0], $"The first line's font is {first[0]}px and the second's {second[0]}px.");
+        Assert.True(first[1] > second[1], $"The first line's weight is {first[1]} and the second's {second[1]}.");
+        var (top, bottom) = (await lines.First.BoundingBoxAsync(), await lines.Nth(1).BoundingBoxAsync());
+        Assert.True(bottom!.Y >= top!.Y + top.Height - 1,
+            $"The second line starts at {bottom.Y}, above the first's end at {top.Y + top.Height}.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Donut_ShouldShowItsChildContentInTheHoleAndHaveNoSliceThere_WhenGivenMarkup(string browser)
+    {
+        var page = await OpenAsync(browser, "/chart-picture");
+        var chart = page.GetByTestId("donut");
+        var plot = chart.Locator("[data-part=plot]");
+        await Expect(plot).ToHaveAttributeAsync("data-ready", "");
+        await plot.ScrollIntoViewIfNeededAsync();
+        var box = await plot.BoundingBoxAsync();
+        var (middleX, middleY) = (box!.X + box.Width / 2, box.Y + box.Height / 2);
+
+        // The app's markup, and only it, is in the middle of the hole.
+        var content = chart.Locator("[data-part=center] > div");
+        await Expect(content.Locator("strong")).ToHaveTextAsync("16");
+        await Expect(content).ToHaveTextAsync("16 rescues");
+        var contentBox = await content.BoundingBoxAsync();
+        Assert.InRange(contentBox!.X + contentBox.Width / 2 - middleX, -1, 1);
+        Assert.InRange(contentBox.Y + contentBox.Height / 2 - middleY, -1, 1);
+
+        // A slice is on the ring and none is in the hole.
+        var first = await MiddleAsync(chart, 0);
+        Assert.Equal("0", await page.EvaluateAsync<string>(SliceAt, new { x = (double)first.X, y = (double)first.Y }));
+        Assert.Equal("", await page.EvaluateAsync<string>(SliceAt, new { x = (double)middleX, y = (double)middleY }));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

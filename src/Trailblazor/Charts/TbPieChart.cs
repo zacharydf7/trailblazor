@@ -72,15 +72,24 @@ public partial class TbPieChart<TItem>
     [Parameter]
     public string? AriaLabel { get; set; }
 
-    /// <summary>Whether the pie has a hole in its middle, which <see cref="ChildContent"/> can fill. False by
-    /// default.</summary>
+    /// <summary>Whether the pie has a hole in its middle, which <see cref="CenterText"/> or
+    /// <see cref="ChildContent"/> can fill. False by default.</summary>
     [Parameter]
     public bool Donut { get; set; }
 
     /// <summary>What the middle of a <see cref="Donut"/> shows, such as the total. Keep it to a few words: it has
-    /// about half the pie's width.</summary>
+    /// about half the pie's width. A picture from <see cref="ToSvgAsync"/> leaves it out; give
+    /// <see cref="CenterText"/> for words the picture writes too.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Words for the middle of a <see cref="Donut"/>, which the chart shows and its picture writes, such as
+    /// <c>$"{total}\nhuts"</c>. Each line is centered, the first larger and in bold, so a total stands out. With
+    /// <see cref="ChildContent"/> too, the chart shows that, and the picture still writes these words. Ignored unless
+    /// <see cref="Donut"/> is set. Null by default, when the chart's middle shows <see cref="ChildContent"/> or
+    /// nothing, and the picture's middle is empty.</summary>
+    [Parameter]
+    public string? CenterText { get; set; }
 
     /// <summary>How wide and high the pie is, as a CSS length such as <c>"12rem"</c>. Without it, the
     /// <c>--tb-pie-diameter</c> token sets it, 16rem by default. The pie is never wider than its container.
@@ -270,6 +279,9 @@ public partial class TbPieChart<TItem>
         Labels.Summary ?? Localizer[TbStrings.ChartSummary],
         Donut ? Labels.Donut ?? Localizer[TbStrings.ChartDonut] : Labels.Pie ?? Localizer[TbStrings.ChartPie],
         string.Join(", ", rows.Where(row => row.Slice is not null).Select(row => row.Label)));
+
+    // The lines of a donut's words, which the chart and its picture each show one under the other.
+    private string[] CenterLines() => CenterText!.ReplaceLineEndings("\n").Split('\n', StringSplitOptions.TrimEntries);
 
     /// <summary>Stops the chart's script from following the pointer and the keys.</summary>
     public async ValueTask DisposeAsync()

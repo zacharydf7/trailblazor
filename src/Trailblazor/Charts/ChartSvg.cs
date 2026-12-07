@@ -7,13 +7,15 @@ using Trailblazor.Primitives;
 
 namespace Trailblazor;
 
-// The colors and the font a chart's picture is drawn with, as the page shows them: each CSS color the picture asked
-// for, such as "var(--tb-chart-series-1)", with what it resolved to in the page's theme and palette.
-internal sealed record ChartStyle(IReadOnlyDictionary<string, string> Colors, string Font);
+// The colors, the font and the direction a chart's picture is drawn with, as the page shows them: each CSS color the
+// picture asked for, such as "var(--tb-chart-series-1)", with what it resolved to in the page's theme and palette.
+internal sealed record ChartStyle(IReadOnlyDictionary<string, string> Colors, string Font, bool RightToLeft);
 
 // A chart written as one standalone SVG picture, in pixels, for an app to save or to turn into a PNG. A custom
 // property means nothing outside the page, so the browser resolves every color first, and text widths are estimated,
-// since nothing is measured.
+// since nothing is measured. Right to left, the picture is its left-to-right layout mirrored, as the stylesheet mirrors
+// the chart: its shapes are in groups flipped side to side, and its text is upright at the mirrored place, where
+// direction="rtl" puts a text's start at its right end.
 internal sealed class ChartSvg
 {
     // The largest picture on either side: 4096 by 4096 is the largest canvas every browser draws a PNG on.
@@ -46,13 +48,15 @@ internal sealed class ChartSvg
 
     private readonly StringBuilder _svg = new();
     private readonly ChartStyle _style;
+    private bool _flipped;
 
     public ChartSvg(int width, int height, ChartStyle style, string? title, string? description)
     {
         (Width, Height, _style) = (width, height, style);
         _svg.Append(CultureInfo.InvariantCulture, $"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{width}\" ")
             .Append(CultureInfo.InvariantCulture, $"height=\"{height}\" viewBox=\"0 0 {width} {height}\" ")
-            .Append(CultureInfo.InvariantCulture, $"font-family=\"{Encode(style.Font)}\">");
+            .Append(CultureInfo.InvariantCulture, $"font-family=\"{Encode(style.Font)}\"")
+            .Append(style.RightToLeft ? " direction=\"rtl\">" : ">");
         if (!string.IsNullOrWhiteSpace(title))
         {
             _svg.Append("<title>").Append(Encode(title)).Append("</title>");
@@ -92,7 +96,7 @@ internal sealed class ChartSvg
         ArgumentOutOfRangeException.ThrowIfGreaterThan(height, MaxSize);
     }
 
-    // Asks the browser for each color as the element shows it, and for the element's font.
+    // Asks the browser for each color as the element shows it, and for the element's font and direction.
     public static async Task<ChartStyle> StyleAsync(JsModuleLoader modules, ElementReference element,
         IEnumerable<string> colors)
     {
@@ -100,7 +104,8 @@ internal sealed class ChartSvg
         var resolved = await module.InvokeAsync<Dictionary<string, string>?>("resolveColors", element,
             colors.Distinct().ToArray());
         var font = await module.InvokeAsync<string?>("fontFamily", element);
-        return new(resolved ?? [], string.IsNullOrWhiteSpace(font) ? "sans-serif" : font);
+        var direction = await module.InvokeAsync<string?>("direction", element);
+        return new(resolved ?? [], string.IsNullOrWhiteSpace(font) ? "sans-serif" : font, direction == "rtl");
     }
 
     // The browser draws the picture on a canvas of its size and returns the canvas as a PNG.
@@ -138,6 +143,7 @@ internal sealed class ChartSvg
     // An element with no content. A null attribute is left out, and a number is written in pixels to a hundredth.
     public void Element(string name, params (string Name, object? Value)[] attributes)
     {
+        Flip(true);
         _svg.Append('<').Append(name);
         Attributes(attributes);
         _svg.Append("/>");
@@ -147,10 +153,11 @@ internal sealed class ChartSvg
     public void Label(double x, double y, string text, double size, string color, string anchor = "start",
         bool middle = false, bool bold = false)
     {
+        Flip(false);
         _svg.Append("<text");
-        Attributes([("x", x), ("y", y), ("dy", middle ? "0.35em" : null), ("font-size", size),
-            ("font-weight", bold ? "600" : null), ("text-anchor", anchor == "start" ? null : anchor),
-            ("fill", Color(color))]);
+        Attributes([("x", _style.RightToLeft ? Width - x : x), ("y", y), ("dy", middle ? "0.35em" : null),
+            ("font-size", size), ("font-weight", bold ? "600" : null),
+            ("text-anchor", anchor == "start" ? null : anchor), ("fill", Color(color))]);
         _svg.Append('>').Append(Encode(text)).Append("</text>");
     }
 
@@ -170,8 +177,11 @@ internal sealed class ChartSvg
     public void Message(double top, string message) =>
         Label(Width / 2, (top + Height) / 2, message, TextSize, Muted, "middle", middle: true);
 
+    // A group of shapes. Text never goes inside one: right to left, a label closes the flip group first, and that </g>
+    // would close this group instead.
     public void Open(string name, params (string Name, object? Value)[] attributes)
     {
+        Flip(true);
         _svg.Append('<').Append(name);
         Attributes(attributes);
         _svg.Append('>');
@@ -226,7 +236,18 @@ internal sealed class ChartSvg
         return scaled.ToString();
     }
 
-    public override string ToString() => new StringBuilder().Append(_svg).Append("</svg>").ToString();
+    public override string ToString() =>
+        new StringBuilder().Append(_svg).Append(_flipped ? "</g>" : "").Append("</svg>").ToString();
+
+    // Right to left, opens a group that flips the shapes after it side to side, or closes it before text.
+    private void Flip(bool shapes)
+    {
+        if (_style.RightToLeft && shapes != _flipped)
+        {
+            _svg.Append(shapes ? $"<g transform=\"matrix(-1 0 0 1 {N(Width)} 0)\">" : "</g>");
+            _flipped = shapes;
+        }
+    }
 
     private void Attributes((string Name, object? Value)[] attributes)
     {

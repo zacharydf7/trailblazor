@@ -53,6 +53,19 @@
                     @* One element around the app's content, so its words flow together as the grid's one item. *@
                     <div data-part="center" class="tb-pie__center"><div>@ChildContent</div></div>
                 }
+                else if (Donut && CenterText is not null)
+                {
+                    var lines = CenterLines();
+                    <div data-part="center" class="tb-pie__center">
+                        <div>
+                            <div class="tb-pie__center-lead">@lines[0]</div>
+                            @foreach (var line in lines.Skip(1))
+                            {
+                                <div>@line</div>
+                            }
+                        </div>
+                    </div>
+                }
             }
             @* The script shows these, moves them and names them, and Blazor never writes inside them: the line at the
                place, which a pie hides, the tooltip and the two elements focus moves between. *@

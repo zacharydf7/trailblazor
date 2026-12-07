@@ -89,6 +89,11 @@
                 A dialog's resize grip sits in the bottom-left corner and grows it to the left. Dragging a splitter, a
                 sortable item or a tree row follows the pointer as it does left to right.
             </li>
+            <li>
+                Charts, pie charts and sparklines: marks run from the right and a pie's slices counterclockwise, and a
+                picture from <code>ToSvgAsync</code> or <code>ToPngAsync</code> is mirrored the same way, with its text
+                upright.
+            </li>
         </ul>
 
         <DocsHeading Id="what-keeps-its-direction" Text="What keeps its direction" Class="docs-section" />
@@ -219,6 +224,10 @@
         <TbText>
             A culture is plain .NET, so a bUnit test can set <code>CultureInfo.CurrentCulture</code>, or pass a
             component its <code>Culture</code>, and check the text it renders.
+        </TbText>
+        <TbText>
+            In bUnit, a chart picture's direction comes from the <code>direction</code> call set up in
+            <code>chart-picture.js</code>, so a test can return <code>"rtl"</code> to check a mirrored picture.
         </TbText>
 
         <DocsHeading Id="related" Text="Related" Class="docs-section" />

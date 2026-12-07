@@ -25,7 +25,8 @@ Familiar apps: Excel and Google Sheets pie charts, Grafana pie panels
 - [x] Moving over the pie sends nothing to the server. `chart.js`
 - [x] The pie is a circle that fills a square plot, 16rem wide by default, with its legend beside it. `PieChartTests.Pie_ShouldBeARoundDrawingBesideItsLegend_WhenThereIsRoom`
 - [x] On a narrow page the pie is as wide as its container, still square, and its legend is under it. `PieChartTests.Pie_ShouldStaySquareAboveItsLegend_WhenThePageIsNarrow`
-- [x] A donut shows the app's content in the middle of its hole. `PieChartTests.Donut_ShouldShowItsContentInTheHoleAndHaveNoSliceThere_WhenDrawn`
+- [x] A donut shows the app's content in the middle of its hole. `PieChartTests.Donut_ShouldShowItsChildContentInTheHoleAndHaveNoSliceThere_WhenGivenMarkup`
+- [x] A donut shows its `CenterText` in the middle of its hole, keeping its line breaks, with the first line larger and in bold, and shows `ChildContent` in its place when it has both. `PieChartTests.Donut_ShouldShowItsContentInTheHoleAndHaveNoSliceThere_WhenDrawn`, `PieChartTests.CenterText_ShouldStackItsLinesWithTheFirstLargerAndBolder_WhenItHasTwoLines`, `TbPieChartTests.Render_ShouldShowTheCenterText_WhenADonutHasNoChildContent`
 - [x] A slice with a tone is drawn in the tone's color, as are its legend key and its tooltip's key. `PieChartTests.Tone_ShouldColorItsSliceItsLegendKeyAndItsTooltipKey_WhenAnItemHasOne`
 - [x] A slice past the eighth takes the color of the slice eight before it, as a tint inside an outline of that color, as does its legend key, unless it has a tone. `TbPieChartTests.Render_ShouldMarkSlicesPastTheEighthAsRepeats_WhenTheyHaveNoToneOfTheirOwn`, `ChartColorTests.RepeatedSeries_ShouldBeDashedOrOutlined_WhenPastTheEighth`
 - [x] An item whose value is missing, zero or below zero has no slice and no legend entry, and the others keep their colors. `TbPieChartTests.Render_ShouldLeaveAnItemOutOfThePieAndTheLegend_WhenItsValueIsMissingOrNotAboveZero`, `ChartArcTests.Slices_ShouldLeaveAValueOut_WhenItIsMissingOrNotAboveZero`
@@ -47,6 +48,8 @@ Familiar apps: Excel and Google Sheets pie charts, Grafana pie panels
 - [ ] A screen reader speaks a slice's name as focus moves between slices. UNCONFIRMED #332
 - [ ] A screen reader's own command for activating a slice reaches it. UNCONFIRMED #332
 - [x] A picture of the chart from `ToSvgAsync` or `ToPngAsync` has the chart's `Title` as its `title` and the drawing's name as its `desc`, and writes each slice's label and share in its legend as text, in the colors the page shows. `TbChartPictureTests.ToSvgAsync_ShouldWriteThePiesTitleSummarySlicesAndLegend_WhenCalled`, `ChartPictureTests.ToPngAsync_ShouldBringAPngOfTheAskedSizeToDotNet_WhenCalled`
+- [x] A donut's picture writes its `CenterText` centered in the middle, the first line larger and in bold, and leaves out `ChildContent`. `TbChartPictureTests.ToSvgAsync_ShouldWriteTheDonutsCenterTextInItsMiddle_WhenGivenCenterText`, `TbChartPictureTests.ToSvgAsync_ShouldLeaveTheMiddleEmpty_WhenTheDonutHasOnlyChildContent`
+- [x] Right to left, a picture is mirrored as the pie is: its slices run counterclockwise, its legend is at the left, and its text stays upright. `TbChartPictureTests.ToSvgAsync_ShouldMirrorThePieAndItsLegend_WhenThePageRunsRightToLeft`
 
 ## Styles
 

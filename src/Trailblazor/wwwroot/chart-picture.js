@@ -43,6 +43,12 @@ export function fontFamily(element) {
     return viewOf(element).getComputedStyle(element).fontFamily;
 }
 
+// The element's direction, "ltr" or "rtl", by which the chart's stylesheet mirrors it.
+export function direction(element) {
+    checkElement(element);
+    return viewOf(element).getComputedStyle(element).direction;
+}
+
 // Blazor passes null for an element that was removed before the call arrived, and a picture of it can't be drawn.
 function checkElement(element) {
     if (!element) {

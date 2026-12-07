@@ -140,6 +140,26 @@ public class TbPieChartTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldShowTheCenterText_WhenADonutHasNoChildContent()
+    {
+        var cut = RenderPie(parameters => parameters.Add(chart => chart.Donut, true)
+            .Add(chart => chart.CenterText, "100\r\npasses\nthis week"));
+
+        var lines = cut.FindAll("[data-part=center] > div > div");
+        Assert.Equal(["100", "passes", "this week"], lines.Select(line => line.TextContent));
+        Assert.Equal(["tb-pie__center-lead", "", ""], lines.Select(line => line.ClassName ?? ""));
+
+        cut.Render(parameters => parameters.AddChildContent("<b>100</b> passes"));
+
+        Assert.Equal("<b>100</b> passes", cut.Find("[data-part=center] > div").InnerHtml);
+        Assert.Empty(cut.FindAll(".tb-pie__center-lead"));
+
+        cut.Render(parameters => parameters.Add(chart => chart.Donut, false));
+
+        Assert.Empty(cut.FindAll("[data-part=center]"));
+    }
+
+    [Fact]
     public void Render_ShouldDrawWithoutItsScript_WhenThePageIsStatic()
     {
         SetRendererInfo(new RendererInfo("Static", isInteractive: false));

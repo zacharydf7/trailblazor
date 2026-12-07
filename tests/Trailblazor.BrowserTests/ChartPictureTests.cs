@@ -52,6 +52,31 @@ public class ChartPictureTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.NotEqual(darkColors[0], regionColors[0]);
     }
 
+    // The browser reads the chart's direction, and the picture's own direction="rtl" puts a text's start at its right
+    // end wherever the SVG is shown, here in a left-to-right page.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ToSvgAsync_ShouldMirrorTheChartWithItsTextReadingRightToLeft_WhenTheChartRunsRightToLeft(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/chart-picture");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Show right-to-left SVG" }).ClickAsync();
+        var svg = page.GetByTestId("right-to-left-svg").Locator("svg");
+        await Expect(svg).ToHaveAttributeAsync("direction", "rtl");
+
+        // The title starts at the right margin, and the value axis's 10 ends against the plot at the right.
+        var edges = await svg.EvaluateAsync<double[]>("""
+            svg => {
+                const text = words => [...svg.querySelectorAll('text')].find(one => one.textContent === words);
+                const [title, ten] = [text('Rescues from the right'), text('10')];
+                return [title.getBBox().x + title.getBBox().width, ten.getBBox().x, ten.x.baseVal[0].value];
+            }
+            """);
+        Assert.Equal(640 - 16, edges[0], 1.5);
+        Assert.Equal(edges[2], edges[1], 1.5);
+        Assert.True(edges[1] > 320);
+    }
+
     private static async Task<string> MakeSvgAsync(IPage page, string previous)
     {
         await page.GetByRole(AriaRole.Button, new() { Name = "Make SVGs" }).ClickAsync();

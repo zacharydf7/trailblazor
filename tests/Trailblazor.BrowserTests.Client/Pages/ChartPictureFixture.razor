@@ -1,9 +1,10 @@
 @page "/chart-picture"
 @using System.Buffers.Binary
 
-@* A chart, a pie and a sparkline, and a button that turns each into a PNG and reads the size from the PNG's header,
-   with whether the chart's SVG had every color resolved. Another chart sits in a dark region with its own palette,
-   and a second button writes both charts' SVGs. *@
+@* A chart, a donut with markup in its middle and a sparkline, and a button that turns each into a PNG and reads the
+   size from the PNG's header, with whether the chart's SVG had every color resolved. Another chart sits in a dark
+   region with its own palette, and a second button writes both charts' SVGs. A third chart sits in a right-to-left
+   region, and a third button shows its SVG in the left-to-right page. *@
 <TbChart @ref="_chart" TItem="Month" Items="Months" X="month => month.Name" Title="Rescues by month"
          data-testid="page-chart">
     <TbBarSeries Name="Rescues" Value="month => month.Rescues" />
@@ -15,24 +16,36 @@
         <TbBarSeries Name="Rescues" Value="month => month.Rescues" />
     </TbChart>
 </div>
+<div dir="rtl">
+    <TbChart @ref="_rightToLeftChart" TItem="Month" Items="Months" X="month => month.Name"
+             Title="Rescues from the right">
+        <TbBarSeries Name="Rescues" Value="month => month.Rescues" />
+    </TbChart>
+</div>
 <TbPieChart @ref="_pie" TItem="Month" Items="Months" Label="month => month.Name" Value="month => month.Rescues"
-            Title="Rescues by month" Donut />
+            Title="Rescues by month" Donut data-testid="donut">
+    <strong>16</strong> rescues
+</TbPieChart>
 <TbSparkline @ref="_sparkline" Values="Months.Select(month => month.Rescues)" AriaLabel="Rescues, rising" />
 <TbButton OnClick="MakePicturesAsync">Make pictures</TbButton>
 <output aria-label="Pictures">@_pictures</output>
 <TbButton OnClick="MakeSvgsAsync">Make SVGs</TbButton>
 <pre data-testid="page-svg">@_pageSvg</pre>
 <pre data-testid="region-svg">@_regionSvg</pre>
+<TbButton OnClick="ShowRightToLeftSvgAsync">Show right-to-left SVG</TbButton>
+<div data-testid="right-to-left-svg">@((MarkupString)_rightToLeftSvg)</div>
 
 @code {
     private static readonly Month[] Months = [new("May", 2, 5), new("Jun", 5, 3), new("Jul", 9, 4)];
     private TbChart<Month>? _chart;
     private TbChart<Month>? _regionChart;
+    private TbChart<Month>? _rightToLeftChart;
     private TbPieChart<Month>? _pie;
     private TbSparkline<int>? _sparkline;
     private string _pictures = "";
     private string _pageSvg = "";
     private string _regionSvg = "";
+    private string _rightToLeftSvg = "";
 
     private async Task MakePicturesAsync()
     {
@@ -44,6 +57,8 @@
 
     private async Task MakeSvgsAsync() =>
         (_pageSvg, _regionSvg) = (await _chart!.ToSvgAsync(640, 360), await _regionChart!.ToSvgAsync(640, 360));
+
+    private async Task ShowRightToLeftSvgAsync() => _rightToLeftSvg = await _rightToLeftChart!.ToSvgAsync(640, 360);
 
     // A PNG starts with its signature, then its header's chunk, which holds its width and height.
     private static string Size(string name, byte[] png) =>

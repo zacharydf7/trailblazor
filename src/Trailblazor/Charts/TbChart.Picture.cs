@@ -10,9 +10,10 @@ public partial class TbChart<TItem>
     /// names the page's fonts, and a web font the page loads is drawn only where it is installed; elsewhere the next
     /// font in the list is. The picture's <c>title</c> is the chart's <see cref="Title"/>, or else its
     /// <see cref="AriaLabel"/>, and its <c>desc</c> is what screen readers hear for the drawing, such as "Bar chart:
-    /// Rescues". It runs left to right on any page, and needs an interactive page, since the browser resolves the
-    /// colors. <paramref name="width"/> and <paramref name="height"/> are in pixels, from 1 to 4096; a size outside
-    /// that throws an <see cref="ArgumentOutOfRangeException"/>.</summary>
+    /// Rescues". Right to left, the picture is mirrored as the chart is: the marks run from the right, the labels
+    /// up the plot's side are at its right, and the text stays upright. It needs an interactive page, since the browser
+    /// resolves the colors and the direction. <paramref name="width"/> and <paramref name="height"/> are in pixels,
+    /// from 1 to 4096; a size outside that throws an <see cref="ArgumentOutOfRangeException"/>.</summary>
     /// <param name="width">How wide the picture is, in pixels, from 1 to 4096.</param>
     /// <param name="height">How high the picture is, in pixels, from 1 to 4096.</param>
     /// <exception cref="ArgumentOutOfRangeException">The width or the height is below 1 or above 4096.</exception>

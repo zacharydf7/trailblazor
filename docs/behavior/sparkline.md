@@ -33,6 +33,7 @@ Nothing of its own: it is a picture.
 - [x] With no values it draws nothing, and keeps its name. `TbSparklineTests.Render_ShouldDrawNothing_WhenThereAreNoValues`
 - [x] A tone or a color takes the place of the first series color. `SparklineTests.Sparkline_ShouldTakeItsToneColorAndSize_WhenTheyAreGiven`
 - [x] A picture of the sparkline from `ToSvgAsync` or `ToPngAsync` has its `AriaLabel` as its `title`, and is drawn in the color the page shows. `TbChartPictureTests.ToSvgAsync_ShouldDrawTheSparklineToFillThePictureInItsTone_WhenCalled`, `ChartPictureTests.ToPngAsync_ShouldBringAPngOfTheAskedSizeToDotNet_WhenCalled`
+- [x] Right to left, a picture runs from the right, as the sparkline does. `TbChartPictureTests.ToSvgAsync_ShouldRunTheSparklineFromTheRight_WhenThePageRunsRightToLeft`
 
 ## Not applicable
 

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
@@ -28,6 +29,7 @@ public class TbChartPictureTests : BunitContext
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
         _module = JSInterop.SetupModule(Script);
         _module.Setup<string>("fontFamily", _ => true).SetResult("\"Inter\", sans-serif");
+        _module.Setup<string>("direction", _ => true).SetResult("ltr");
         Resolve([]);
     }
 
@@ -129,22 +131,7 @@ public class TbChartPictureTests : BunitContext
     public async Task ToSvgAsync_ShouldWriteValuesOnMarksAndReferences_WhenAHorizontalChartHasThem()
     {
         Resolve(Themes["light"]);
-        var cut = Render<TbChart<Month>>(parameters => parameters.Add(chart => chart.Items, Months)
-            .Add(chart => chart.X, month => month.Name).Add(chart => chart.Title, "Rescues")
-            .Add(chart => chart.Horizontal, true).Add(chart => chart.ChildContent, (RenderFragment)(builder =>
-            {
-                builder.OpenComponent<TbBarSeries<Month>>(0);
-                builder.AddComponentParameter(1, nameof(TbBarSeries<>.Name), "Rescues");
-                builder.AddComponentParameter(2, nameof(TbBarSeries<>.Value),
-                    (Func<Month, object?>)(month => month.Rescues));
-                builder.AddComponentParameter(3, nameof(TbBarSeries<>.ShowValues), true);
-                builder.CloseComponent();
-                builder.OpenComponent<TbReferenceLine>(4);
-                builder.AddComponentParameter(5, nameof(TbReferenceLine.Value), 4d);
-                builder.AddComponentParameter(6, nameof(TbReferenceLine.Name), "Goal");
-                builder.AddComponentParameter(7, nameof(TbReferenceLine.Tone), Tone.Danger);
-                builder.CloseComponent();
-            })));
+        var cut = RenderHorizontal();
 
         var svg = await cut.InvokeAsync(() => cut.Instance.ToSvgAsync(600, 300));
 
@@ -284,6 +271,121 @@ public class TbChartPictureTests : BunitContext
     }
 
     [Fact]
+    public async Task ToSvgAsync_ShouldMirrorTheChartWithUprightText_WhenThePageRunsRightToLeft()
+    {
+        Resolve(Themes["light"]);
+        var cut = RenderChart(axes: true);
+        var leftToRight = await cut.InvokeAsync(() => cut.Instance.ToSvgAsync(600, 300));
+
+        RightToLeft();
+        var svg = await cut.InvokeAsync(() => cut.Instance.ToSvgAsync(600, 300));
+
+        Assert.StartsWith("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"600\" height=\"300\" "
+            + "viewBox=\"0 0 600 300\" font-family=\"&quot;Inter&quot;, sans-serif\" direction=\"rtl\">", svg);
+        // Each text is where its mirror image would be, with the same anchor, which right to left is the other side.
+        Assert.All(["Rescues by month", "Rescues", "Searches", "Calls", "Month", "May", "Jul", "0", "10"], text =>
+        {
+            Assert.Equal(600 - TextAt(leftToRight, text).X, TextAt(svg, text).X, 0.011);
+            Assert.Equal(TextAt(leftToRight, text).Anchor, TextAt(svg, text).Anchor);
+        });
+        // The title starts at the right, the value axis's labels end against the plot at its right, the first place
+        // is at the right, and the legend starts at the right.
+        Assert.Equal((584, "start"), TextAt(svg, "Rescues by month"));
+        Assert.Equal((569.6, "end"), TextAt(svg, "10"));
+        Assert.True(TextAt(svg, "May").X > TextAt(svg, "Jul").X);
+        Assert.True(TextAt(svg, "Rescues").X > TextAt(svg, "Searches").X);
+        // The shapes are in groups flipped side to side, and no text is inside one, so none is drawn backward.
+        Assert.Equal(Count(leftToRight, "<path d=\"M"), Count(svg, "<path d=\"M"));
+        Assert.Contains("<g transform=\"matrix(-1 0 0 1 600 0)\"><rect width=\"600\" height=\"300\"", svg);
+        Assert.DoesNotMatch("<g transform=\"matrix\\(-1[^\"]*\">(?:(?!</g>).)*<text", svg);
+        Assert.Equal(Count(svg, "<g "), Count(svg, "</g>"));
+    }
+
+    [Fact]
+    public async Task ToSvgAsync_ShouldMirrorAHorizontalChartsNamesAndValues_WhenThePageRunsRightToLeft()
+    {
+        Resolve(Themes["light"]);
+        RightToLeft();
+        var cut = RenderHorizontal();
+
+        var svg = await cut.InvokeAsync(() => cut.Instance.ToSvgAsync(600, 300));
+
+        // The names end against the plot at the right, the bars run left, and each value is past its bar's end. The
+        // value 2 is also along the base, so the values checked are 5 and 9.
+        Assert.All(["May", "Jun", "Jul"], name => Assert.Equal((562.4, "end"), TextAt(svg, name)));
+        Assert.All(["5", "9"], value => Assert.Equal("start", TextAt(svg, value).Anchor));
+        Assert.True(TextAt(svg, "9").X < TextAt(svg, "5").X);
+        Assert.True(TextAt(svg, "5").X < 562.4);
+    }
+
+    [Fact]
+    public async Task ToSvgAsync_ShouldMirrorThePieAndItsLegend_WhenThePageRunsRightToLeft()
+    {
+        Resolve(Themes["dark"]);
+        RightToLeft();
+        var cut = RenderPie();
+
+        var svg = await cut.InvokeAsync(() => cut.Instance.ToSvgAsync(400, 200));
+
+        // The slices are flipped, so they run counterclockwise from the top, with the legend at the pie's left.
+        Assert.Contains("<g transform=\"matrix(-1 0 0 1 400 0)\"><g transform=\"translate(84 46.4) scale(1.376)\">",
+            svg);
+        Assert.All(["May", "Jun", "Jul"], label => Assert.Equal((134.4, "start"), TextAt(svg, label)));
+        // A share comes after its label, to its left.
+        Assert.True(TextAt(svg, "12%").X < TextAt(svg, "May").X);
+        Assert.True(TextAt(svg, "May").X < 400 - 84 - 137.6);
+    }
+
+    [Theory]
+    [InlineData("ltr", 152.8)]
+    [InlineData("rtl", 247.2)]
+    public async Task ToSvgAsync_ShouldWriteTheDonutsCenterTextInItsMiddle_WhenGivenCenterText(string direction,
+        double middle)
+    {
+        Resolve(Themes["dark"]);
+        _module.Setup<string>("direction", _ => true).SetResult(direction);
+        var cut = RenderPie(parameters => parameters.Add(chart => chart.Donut, true)
+            .Add(chart => chart.CenterText, "16\r\nRescues").AddChildContent("<b>16</b> rescues"));
+
+        var svg = await cut.InvokeAsync(() => cut.Instance.ToSvgAsync(400, 200));
+
+        // Centered on the pie, the first line larger and in bold over the second, and the markup left out.
+        var at = middle.ToString(CultureInfo.InvariantCulture);
+        Assert.Contains($"<text x=\"{at}\" y=\"106.8\" dy=\"0.35em\" font-size=\"16\" font-weight=\"600\" "
+            + "text-anchor=\"middle\" fill=\"#f9fafb\">16</text>", svg);
+        Assert.Contains($"<text x=\"{at}\" y=\"126.4\" dy=\"0.35em\" font-size=\"12\" text-anchor=\"middle\" "
+            + "fill=\"#f9fafb\">Rescues</text>", svg);
+        Assert.DoesNotContain("rescues", svg);
+    }
+
+    [Fact]
+    public async Task ToSvgAsync_ShouldLeaveTheMiddleEmpty_WhenTheDonutHasOnlyChildContent()
+    {
+        Resolve(Themes["dark"]);
+        var cut = RenderPie(parameters => parameters.Add(chart => chart.Donut, true).AddChildContent("16 rescues"));
+
+        var svg = await cut.InvokeAsync(() => cut.Instance.ToSvgAsync(400, 200));
+
+        Assert.DoesNotContain("text-anchor=\"middle\"", svg);
+    }
+
+    [Fact]
+    public async Task ToSvgAsync_ShouldRunTheSparklineFromTheRight_WhenThePageRunsRightToLeft()
+    {
+        Resolve(Themes["light"]);
+        RightToLeft();
+        var cut = RenderSparkline();
+
+        var svg = await cut.InvokeAsync(() => cut.Instance.ToSvgAsync(102, 32));
+
+        Assert.Equal("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"102\" height=\"32\" viewBox=\"0 0 102 32\" "
+            + "font-family=\"&quot;Inter&quot;, sans-serif\" direction=\"rtl\"><title>Rescues a month, rising</title>"
+            + "<g transform=\"matrix(-1 0 0 1 102 0)\"><rect width=\"102\" height=\"32\" fill=\"#ffffff\"/>"
+            + "<path d=\"M1 31l100 -30\" fill=\"none\" stroke=\"#b91c1c\" stroke-width=\"1.5\" "
+            + "stroke-linejoin=\"round\" stroke-linecap=\"round\"/></g></svg>", svg);
+    }
+
+    [Fact]
     public async Task ToSvgAsync_ShouldWriteTheColorsAsCss_WhenATestSetsUpNoScript()
     {
         await using var context = new BunitContext();
@@ -310,7 +412,19 @@ public class TbChartPictureTests : BunitContext
     private void Resolve(Dictionary<string, string> colors) =>
         _module.Setup<Dictionary<string, string>>("resolveColors", _ => true).SetResult(colors);
 
+    private void RightToLeft() => _module.Setup<string>("direction", _ => true).SetResult("rtl");
+
     private static int Count(string text, string part) => text.Split(part).Length - 1;
+
+    // Where the one text that says this starts across the picture, and how it is anchored there.
+    private static (double X, string Anchor) TextAt(string svg, string text)
+    {
+        var attributes = Assert.Single(Regex.Matches(svg, $"<text ([^>]*)>{Regex.Escape(text)}</text>")).Groups[1]
+            .Value;
+        var x = Regex.Match(attributes, "x=\"([-0-9.]+)\"").Groups[1].Value;
+        var anchor = Regex.Match(attributes, "text-anchor=\"([a-z]+)\"");
+        return (double.Parse(x, CultureInfo.InvariantCulture), anchor.Success ? anchor.Groups[1].Value : "start");
+    }
 
     private IRenderedComponent<TbChart<Month>> RenderChart(bool axes = false, bool searchesHidden = false,
         string? searchesColor = null) => Render<TbChart<Month>>(parameters => parameters
@@ -341,10 +455,34 @@ public class TbChartPictureTests : BunitContext
             builder.CloseComponent();
         })));
 
-    private IRenderedComponent<TbPieChart<Month>> RenderPie() => Render<TbPieChart<Month>>(parameters => parameters
-        .Add(chart => chart.Items, Months).Add(chart => chart.Label, month => month.Name)
-        .Add(chart => chart.Value, month => month.Rescues).Add(chart => chart.Title, "Rescues by month")
-        .Add(chart => chart.ItemTone, month => month.Name == "Jul" ? Tone.Danger : null));
+    private IRenderedComponent<TbPieChart<Month>> RenderPie(
+        Action<ComponentParameterCollectionBuilder<TbPieChart<Month>>>? more = null) =>
+        Render<TbPieChart<Month>>(parameters =>
+        {
+            parameters.Add(chart => chart.Items, Months).Add(chart => chart.Label, month => month.Name)
+                .Add(chart => chart.Value, month => month.Rescues).Add(chart => chart.Title, "Rescues by month")
+                .Add(chart => chart.ItemTone, month => month.Name == "Jul" ? Tone.Danger : null);
+            more?.Invoke(parameters);
+        });
+
+    // Bars across, with their values written on them and a reference line.
+    private IRenderedComponent<TbChart<Month>> RenderHorizontal() => Render<TbChart<Month>>(parameters => parameters
+        .Add(chart => chart.Items, Months).Add(chart => chart.X, month => month.Name)
+        .Add(chart => chart.Title, "Rescues").Add(chart => chart.Horizontal, true)
+        .Add(chart => chart.ChildContent, (RenderFragment)(builder =>
+        {
+            builder.OpenComponent<TbBarSeries<Month>>(0);
+            builder.AddComponentParameter(1, nameof(TbBarSeries<>.Name), "Rescues");
+            builder.AddComponentParameter(2, nameof(TbBarSeries<>.Value),
+                (Func<Month, object?>)(month => month.Rescues));
+            builder.AddComponentParameter(3, nameof(TbBarSeries<>.ShowValues), true);
+            builder.CloseComponent();
+            builder.OpenComponent<TbReferenceLine>(4);
+            builder.AddComponentParameter(5, nameof(TbReferenceLine.Value), 4d);
+            builder.AddComponentParameter(6, nameof(TbReferenceLine.Name), "Goal");
+            builder.AddComponentParameter(7, nameof(TbReferenceLine.Tone), Tone.Danger);
+            builder.CloseComponent();
+        })));
 
     private IRenderedComponent<TbSparkline<int>> RenderSparkline() => Render<TbSparkline<int>>(parameters => parameters
         .Add(sparkline => sparkline.Values, [1, 4]).Add(sparkline => sparkline.Tone, Tone.Danger)

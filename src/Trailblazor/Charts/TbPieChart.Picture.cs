@@ -5,15 +5,20 @@ public partial class TbPieChart<TItem>
     // The room between the pie and its legend.
     private const double LegendGap = 24;
 
+    // How wide a donut's middle is, as a share of the pie's width: what the stylesheet's 22% inset leaves.
+    private const double CenterWidth = 0.56;
+
     /// <summary>The chart as a standalone SVG picture, for a report, an email or a slide: its title, its slices and a
     /// legend beside them with each slice's label and share, in the colors the page shows now, light or dark and in the
-    /// current palette. A donut's middle, the <see cref="ChildContent"/> the app puts there, is left out. The picture
-    /// names the page's fonts, and a web font the page loads is drawn only where it is installed; elsewhere the next
-    /// font in the list is. The picture's <c>title</c> is the chart's <see cref="Title"/>, or else its
-    /// <see cref="AriaLabel"/>, and its <c>desc</c> is what screen readers hear for the drawing, such as "Pie chart:
-    /// Done, Failed". Its slices run clockwise with the legend at the right on any page, and it needs an interactive
-    /// page, since the browser resolves the colors. <paramref name="width"/> and <paramref name="height"/> are in
-    /// pixels, from 1 to 4096; a size outside that throws an <see cref="ArgumentOutOfRangeException"/>.</summary>
+    /// current palette. A donut's middle has its <see cref="CenterText"/>, and leaves out
+    /// <see cref="ChildContent"/>, since a picture can't carry markup. The picture names the page's fonts, and a web
+    /// font the page loads is drawn only where it is installed; elsewhere the next font in the list is. The picture's
+    /// <c>title</c> is the chart's <see cref="Title"/>, or else its <see cref="AriaLabel"/>, and its <c>desc</c> is
+    /// what screen readers hear for the drawing, such as "Pie chart: Done, Failed". Right to left, the picture is
+    /// mirrored as the chart is, its slices running counterclockwise with the legend at the left. It needs an
+    /// interactive page, since the browser resolves the colors and the direction. <paramref name="width"/> and
+    /// <paramref name="height"/> are in pixels, from 1 to 4096; a size outside that throws an
+    /// <see cref="ArgumentOutOfRangeException"/>.</summary>
     /// <param name="width">How wide the picture is, in pixels, from 1 to 4096.</param>
     /// <param name="height">How high the picture is, in pixels, from 1 to 4096.</param>
     /// <exception cref="ArgumentOutOfRangeException">The width or the height is below 1 or above 4096.</exception>
@@ -72,6 +77,10 @@ public partial class TbPieChart<TItem>
             }
 
             svg.Close("g");
+            if (Donut && CenterText is not null)
+            {
+                DrawCenter(svg, left + diameter / 2, top + roomHeight / 2, diameter * CenterWidth);
+            }
         }
 
         var legendLeft = left + diameter + LegendGap;
@@ -88,6 +97,20 @@ public partial class TbPieChart<TItem>
             svg.Label(x + ChartSvg.TextWidth(label + " ", ChartSvg.TextSize), y + line / 2, rows[place].Share,
                 ChartSvg.TextSize, ChartSvg.Muted, middle: true);
             y += line;
+        }
+    }
+
+    // A donut's words, each line centered, the first larger and in bold, the lines together centered on the pie's.
+    private void DrawCenter(ChartSvg svg, double x, double middle, double room)
+    {
+        var lines = CenterLines();
+        var y = middle - (ChartSvg.TitleSize + (lines.Length - 1) * ChartSvg.TextSize) * ChartSvg.Leading / 2;
+        for (var line = 0; line < lines.Length; line++)
+        {
+            var size = line == 0 ? ChartSvg.TitleSize : ChartSvg.TextSize;
+            svg.Label(x, y + size * ChartSvg.Leading / 2, ChartSvg.Fit(lines[line], room, size), size, ChartSvg.Text,
+                "middle", middle: true, bold: line == 0);
+            y += size * ChartSvg.Leading;
         }
     }
 

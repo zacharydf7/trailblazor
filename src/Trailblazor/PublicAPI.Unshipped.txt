@@ -1032,3 +1032,5 @@ Trailblazor.TbSparkline<TValue>.ToPngAsync(int width, int height) -> System.Thre
 Trailblazor.TbSparkline<TValue>.ToSvgAsync(int width, int height) -> System.Threading.Tasks.Task<string!>!
 Trailblazor.TbInPlaceEditor<TValue>.Classes.get -> Trailblazor.FieldClasses?
 Trailblazor.TbInPlaceEditor<TValue>.Classes.set -> void
+Trailblazor.TbPieChart<TItem>.CenterText.get -> string?
+Trailblazor.TbPieChart<TItem>.CenterText.set -> void

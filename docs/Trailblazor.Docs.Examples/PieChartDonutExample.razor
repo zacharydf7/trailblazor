@@ -1,6 +1,5 @@
-<TbPieChart Items="Huts" Label="hut => hut.State" Value="hut => hut.Count" Title="Huts by booking" Donut>
-    <strong>@Huts.Sum(hut => hut.Count)</strong> huts
-</TbPieChart>
+<TbPieChart Items="Huts" Label="hut => hut.State" Value="hut => hut.Count" Title="Huts by booking" Donut
+            CenterText="@($"{Huts.Sum(hut => hut.Count)}\nhuts")" />
 
 @code {
     private static readonly Hut[] Huts = [new("Booked", 18), new("Free", 9), new("Closed for repair", 3)];
