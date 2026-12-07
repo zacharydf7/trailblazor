@@ -36,7 +36,11 @@ jobs:
               | select((.conclusion == "success" or .conclusion == "failure") and .event != "pull_request")
               | .databaseId' > runs/order.txt
           while read -r run; do
-            gh run download "$run" --pattern 'retried-tests*' --dir "runs/$run" || echo "Run $run kept none."
+            kept="$(gh api "repos/$GH_REPO/actions/runs/$run/artifacts" \
+              --jq '[.artifacts[].name | select(startswith("retried-tests"))] | length')"
+            if [ "$kept" -gt 0 ]; then
+              gh run download "$run" --pattern 'retried-tests*' --dir "runs/$run"
+            fi
           done < runs/order.txt
 
       - name: Update the tally on #280

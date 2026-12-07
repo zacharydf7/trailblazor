@@ -3,9 +3,9 @@
     python3 .github/scripts/flake_tally.py RUNS_FOLDER TALLY_FILE FLAKY_FILE
 
 RUNS_FOLDER holds a folder per run, named by its id, with that run's retried-tests artifacts inside, and the run ids in
-RUNS_FOLDER/order.txt. A run with no artifact came before CI kept them and is left out. TALLY_FILE gets the comment for
-#280, and FLAKY_FILE the tests retried in at least FLAKY_RUNS of the counted runs, one a line. The environment gives
-MARKER, which starts the comment, WINDOW_DAYS, the days the runs cover, and FLAKY_RUNS.
+RUNS_FOLDER/order.txt. A run with no artifact ran no browser tests, or came before CI kept them, and is left out.
+TALLY_FILE gets the comment for #280, and FLAKY_FILE the tests retried in at least FLAKY_RUNS of the counted runs, one
+a line. The environment gives MARKER, which starts the comment, WINDOW_DAYS, the days the runs cover, and FLAKY_RUNS.
 """
 
 import json
