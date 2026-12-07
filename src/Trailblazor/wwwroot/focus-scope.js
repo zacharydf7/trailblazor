@@ -205,6 +205,12 @@ export function firstTabbable(container) {
     return getTabbables(container)[0] ?? null;
 }
 
+// The first control in the container, of those the selector matches, that can take focus whether or not Tab reaches
+// it, or null.
+export function firstFocusable(container, selector = focusableSelector) {
+    return [...container.querySelectorAll(selector)].find(canFocus) ?? null;
+}
+
 // The controls Tab reaches in the container, in order. A radio group is one stop: its checked radio, or its first when
 // none is checked.
 export function getTabbables(container) {
@@ -341,6 +347,10 @@ function focusOnceUsable(element, path, address, focus, wait = focusWatchLimit) 
 
 export function isTabbable(element) {
     return element.matches(focusableSelector) && (element.tabIndex >= 0 || isStopWithoutTabIndex(element))
-        && !element.matches(':disabled')
-        && !element.closest('[inert]') && element.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true });
+        && canFocus(element);
+}
+
+function canFocus(element) {
+    return !element.matches(':disabled') && !element.closest('[inert]')
+        && element.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true });
 }

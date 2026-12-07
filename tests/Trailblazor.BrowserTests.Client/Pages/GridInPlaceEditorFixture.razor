@@ -1,0 +1,29 @@
+@page "/grid-in-place-editor"
+
+@* A grid that moves among cells, with an in-place editor for a number, with step buttons, in each row's Length cell. *@
+<TbDataGrid TItem="Hike" Items="_hikes" AriaLabel="Hikes" KeySelector="hike => hike.Id" CellNavigation>
+    <TbColumn Field="hike => hike.Name" />
+    <TbColumn Field="hike => hike.LengthKm" Title="Length (km)">
+        <CellTemplate>
+            <TbInPlaceEditor TValue="int" Label="@($"{context.Name} length")" @bind-Value="context.LengthKm">
+                <Editor Context="edit">
+                    <TbNumberField TValue="int" @bind-Value="edit.Draft" AriaLabel="@($"{context.Name} length")" />
+                </Editor>
+            </TbInPlaceEditor>
+        </CellTemplate>
+    </TbColumn>
+</TbDataGrid>
+
+@code {
+    private readonly List<Hike> _hikes =
+        [new(1, "Pine Hollow") { LengthKm = 6 }, new(2, "Eagle Ridge") { LengthKm = 14 }];
+
+    public sealed class Hike(int id, string name)
+    {
+        public int Id { get; } = id;
+
+        public string Name { get; } = name;
+
+        public int LengthKm { get; set; }
+    }
+}

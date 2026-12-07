@@ -43,18 +43,32 @@ export function createTreeView(tree, events) {
     };
 
     // Only the tab stop's own end-slot controls and move handle are in the tab order, so the tree stays one stop and
-    // Tab from a row reaches its actions. The handle's menu keeps its own items' tab order.
+    // Tab from a row reaches its actions. A menu or other popup in a row keeps its own items' tab order, and a control
+    // that keeps itself out of it, such as a number field's step button, stays out; `data-tb-tab` holds its own value.
+    // A tabindex other than the one the last pass left is the control's own new value, as when a select is enabled.
+    const lastTabIndex = new WeakMap();
     const syncEnds = () => {
         const stop = own('[role="treeitem"][tabindex="0"]')[0];
         own(':is([data-part="end"], [data-part="insert"], [data-part="failed"]) '
             + ':is(a[href], button, input, select, textarea, [tabindex]), '
             + '[data-part="handle"] > [aria-haspopup="menu"]')
+            .filter(control => !tree.contains(control.closest('[popover]')))
             .forEach(control => {
+                const current = control.getAttribute('tabindex');
+                // A grid in the end keeps its controls' own values in `data-tb-tab` too and sets their tabindex itself.
+                const changed = lastTabIndex.has(control) && lastTabIndex.get(control) !== current
+                    && !tree.contains(control.closest('[role="grid"], [role="treegrid"]'));
+                if (!('tbTab' in control.dataset) || changed) {
+                    control.dataset.tbTab = current ?? '';
+                }
+
                 // Writing only real changes keeps the observer below from hearing its own writes forever.
-                const wanted = control.closest('[role="treeitem"]') === stop ? 0 : -1;
+                const wanted = control.closest('[role="treeitem"]') === stop && control.dataset.tbTab !== '-1' ? 0 : -1;
                 if (control.tabIndex !== wanted) {
                     control.tabIndex = wanted;
                 }
+
+                lastTabIndex.set(control, control.getAttribute('tabindex'));
             });
     };
     const makeStop = target => {
@@ -175,6 +189,11 @@ export function createTreeView(tree, events) {
             callDotNet(events, 'OnFocus', event.target.dataset.key);
         } else if (event.target === row) {
             focusRow(row);
+        } else if (item && item.tabIndex !== 0) {
+            // Focus in a row's own control, such as a click on its end's button, makes the row the tab stop, so Tab
+            // from the control reaches the row's other controls.
+            makeStop(item);
+            callDotNet(events, 'OnFocus', item.dataset.key);
         }
     };
     // Focus that leaves the tree for good isn't brought back when its row goes later.

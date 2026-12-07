@@ -1,0 +1,38 @@
+@page "/tree-end-controls"
+
+@* An in-place editor for a number, with step buttons, and a menu in each row's end, beside the row's move handle.
+   Pine's end starts with a select that the button above enables. *@
+<TbButton OnClick="() => _sizeDisabled = !_sizeDisabled">@(_sizeDisabled ? "Enable size" : "Disable size")</TbButton>
+<TbTreeView TItem="Camp" TKey="string" AriaLabel="Camps" Items="Camps" KeySelector="camp => camp.Name"
+            ItemText="camp => camp.Name" OnMove="_ => { }" RowsVersion="_sizeDisabled">
+    <ItemEndTemplate>
+        @if (context.Item.Name == "Pine")
+        {
+            <TbSelect TValue="string" AriaLabel="Pine size" Items="Sizes" Disabled="_sizeDisabled"
+                      @bind-Value="_size" />
+        }
+        <TbInPlaceEditor TValue="int" Label="@($"{context.Item.Name} beds")" @bind-Value="context.Item.Beds">
+            <Editor Context="edit">
+                <TbNumberField TValue="int" @bind-Value="edit.Draft" AriaLabel="@($"{context.Item.Name} beds")" />
+            </Editor>
+        </TbInPlaceEditor>
+        <TbMenu Label="@($"Actions for {context.Item.Name}")">
+            <TbMenuItem>Rename</TbMenuItem>
+            <TbMenuItem>Remove</TbMenuItem>
+        </TbMenu>
+    </ItemEndTemplate>
+</TbTreeView>
+
+@code {
+    private static readonly Camp[] Camps = [new("Pine") { Beds = 4 }, new("Cedar") { Beds = 6 }];
+    private static readonly string[] Sizes = ["Small", "Large"];
+    private bool _sizeDisabled = true;
+    private string? _size;
+
+    private sealed class Camp(string name)
+    {
+        public string Name { get; } = name;
+
+        public int Beds { get; set; }
+    }
+}

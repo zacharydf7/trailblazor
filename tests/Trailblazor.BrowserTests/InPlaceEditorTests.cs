@@ -150,4 +150,27 @@ public class InPlaceEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
         await station.SaveAsync();
         Assert.Equal("South Fork station", await station.TextAsync());
     }
+
+    // The grid keeps every control in its cells out of the tab order, the number field's step buttons included, so the
+    // field's input takes focus without being a Tab stop.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task InPlaceEditor_ShouldFocusTheInputAndTabToSave_WhenANumberIsClickedInAGridCell(string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-in-place-editor");
+        var length = page.Tb().InPlaceEditor("Eagle Ridge length");
+        await Expect(length.Element).ToHaveAttributeAsync("data-ready", "");
+        var value = length.Element.Locator("[data-part=display]");
+        var input = page.GetByRole(AriaRole.Spinbutton, new() { Name = "Eagle Ridge length" });
+
+        await value.ClickAsync();
+        await Expect(input).ToBeFocusedAsync();
+        await page.Keyboard.TypeAsync("9");
+        await Expect(input).ToHaveValueAsync("9");
+
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(length.Element.GetByRole(AriaRole.Button, new() { Name = "Save" })).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(value).ToBeFocusedAsync();
+        Assert.Equal("14", await length.TextAsync());
+    }
 }

@@ -17095,6 +17095,8 @@ public static class ExampleCatalog
                 "Pressing the value moves focus to the editor's first control, and saving or canceling moves it back "
                     + "to the value. A save on blur leaves focus where the user moved it, and so does one a field "
                     + "refuses; a failed save leaves focus where it was.",
+                "Focus goes into the editor even where a tree row or grid cell keeps its controls out of the tab "
+                    + "order.",
                 "While `OnSave` runs, the save button is marked busy and stays focusable.",
                 "Enter and Escape are kept from the page while editing, so a form around the editor doesn't submit "
                     + "and a dialog around it doesn't close.",
@@ -17113,7 +17115,9 @@ public static class ExampleCatalog
             Notes =
             [
                 new("In a [tree view](components/tree-view) row's end, the label and value stay on one line, cut "
-                    + "short with an ellipsis, and the value's button keeps the whole value in its name."),
+                    + "short with an ellipsis, and the value's button keeps the whole value in its name. Pressing "
+                    + "the value in a row without focus makes that row the tree's tab stop, so Tab from the field "
+                    + "reaches Save and Cancel."),
             ],
             Ready = new(".tb-in-place-editor", "the editor, once its script hears Enter and Escape"),
             Target = new("button", "Edit Trail name"),
@@ -20211,7 +20215,9 @@ public static class ExampleCatalog
             Keyboard =
             [
                 new(["Tab"], "Reaches the tree once. Each control at a row's end, its move handle and each insert "
-                    + "slot is a tab stop after its row.") { When = "Moving around" },
+                    + "slot is a tab stop after its row. Focus that reaches a row's control another way, such as a "
+                    + "click, makes that row the tab stop. A menu in a row's end keeps its items' own order; Tab from "
+                    + "an item moves on to the row's next control.") { When = "Moving around" },
                 new(["Up", "Down"], "Moves between rows.") { When = "Moving around" },
                 new(["Home", "End"], "Goes to the first or last row.") { When = "Moving around" },
                 new(["Right"], "Opens a row, or moves into it.") { When = "Moving around" },

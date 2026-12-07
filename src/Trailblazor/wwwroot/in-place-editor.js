@@ -1,6 +1,8 @@
 import { isComposing } from './composing.js';
 import { callDotNet } from './dotnet-call.js';
-import { firstTabbable } from './focus-scope.js';
+import { firstFocusable, firstTabbable } from './focus-scope.js';
+
+const textEntry = 'input:not([type="hidden"]), textarea, select, [contenteditable]:not([contenteditable="false"])';
 
 // While editing, Enter saves and Escape cancels. Both are kept from the page, so a form around the editor doesn't
 // submit and a dialog around it doesn't close.
@@ -34,10 +36,12 @@ export function attachInPlaceEditor(root, events) {
     root.dataset.ready = '';
 
     return {
-        // The editor's first control takes focus, so typing starts at once.
+        // The first control takes focus, so typing starts at once. Where a tree or grid keeps every control out of the
+        // tab order, the field's text entry takes it, not a button the field keeps out of Tab, such as a step button.
         focusEditor() {
             const editor = root.querySelector('[data-part="editor"]');
-            const first = editor && firstTabbable(editor);
+            const first = editor
+                && (firstTabbable(editor) ?? firstFocusable(editor, textEntry) ?? firstFocusable(editor));
             first?.focus();
             first?.select?.();
         },

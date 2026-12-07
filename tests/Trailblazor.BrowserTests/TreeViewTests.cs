@@ -283,6 +283,110 @@ public class TreeViewTests(BrowserFixture fixture) : TreeViewKeysTests(fixture)
         Assert.Equal("", await tree.EvaluateAsync<string>(RowsOffTheScreenOrOverlapping, false));
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ItemEnd_ShouldFocusTheFieldAndMakeTheRowTheTabStop_WhenAnInPlaceEditorIsClickedInAnotherRow(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/tree-end-editor");
+        var tree = page.GetByRole(AriaRole.Tree, new() { Name = "Camps" });
+        await Expect(tree).ToHaveAttributeAsync("data-ready", "");
+        var editor = page.Tb().InPlaceEditor("Lake note");
+        await Expect(editor.Element).ToHaveAttributeAsync("data-ready", "");
+        var lake = tree.Locator("[role=treeitem][data-text='Lake']");
+        var value = editor.Element.Locator("[data-part=display]");
+        await Expect(lake).ToHaveAttributeAsync("tabindex", "-1");
+
+        await value.ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Textbox, new() { Name = "Lake note" })).ToBeFocusedAsync();
+
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(lake.GetByRole(AriaRole.Button, new() { Name = "Save" })).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(value).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Shift+Tab");
+        await Expect(lake).ToBeFocusedAsync();
+        await Expect(tree.Locator("[role=treeitem][tabindex='0']")).ToHaveCountAsync(1);
+    }
+
+    // Safari doesn't focus a clicked button, so the click is sent without moving focus.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ItemEnd_ShouldFocusTheField_WhenAnInPlaceEditorIsClickedInAnotherRowWhereButtonsTakeNoFocus(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/tree-end-editor");
+        var tree = page.GetByRole(AriaRole.Tree, new() { Name = "Camps" });
+        await Expect(tree).ToHaveAttributeAsync("data-ready", "");
+        var editor = page.Tb().InPlaceEditor("Lake note");
+        await Expect(editor.Element).ToHaveAttributeAsync("data-ready", "");
+        var lake = tree.Locator("[role=treeitem][data-text='Lake']");
+
+        await editor.Element.Locator("[data-part=display]").DispatchEventAsync("click");
+        await Expect(page.GetByRole(AriaRole.Textbox, new() { Name = "Lake note" })).ToBeFocusedAsync();
+
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(lake.GetByRole(AriaRole.Button, new() { Name = "Save" })).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ItemEnd_ShouldTabFromAMenusItemToTheRowsNextControl_WhenTheMenuIsClickedOpenInAnotherRow(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/tree-end-controls");
+        var tree = page.GetByRole(AriaRole.Tree, new() { Name = "Camps" });
+        await Expect(tree).ToHaveAttributeAsync("data-ready", "");
+        var cedar = tree.Locator("[role=treeitem][data-text='Cedar']");
+
+        await cedar.GetByRole(AriaRole.Button, new() { Name = "Actions for Cedar" }).ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Menuitem, new() { Name = "Rename" })).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Tab");
+
+        await Expect(cedar.GetByRole(AriaRole.Button, new() { Name = "Move Cedar" })).ToBeFocusedAsync();
+        await Expect(page.GetByRole(AriaRole.Menuitem, new() { Name = "Rename" })).ToBeHiddenAsync();
+    }
+
+    // A disabled select renders tabindex="-1", and Blazor changes it to 0 when the select is enabled.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ItemEnd_ShouldPutAnEnabledSelectInTheTabOrder_WhenItWasDisabledWhenTheTreeFirstSawIt(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/tree-end-controls");
+        var tree = page.GetByRole(AriaRole.Tree, new() { Name = "Camps" });
+        await Expect(tree).ToHaveAttributeAsync("data-ready", "");
+        var pine = tree.Locator("[role=treeitem][data-text='Pine']");
+        var size = page.GetByRole(AriaRole.Combobox, new() { Name = "Pine size" });
+        await Expect(pine).ToHaveAttributeAsync("tabindex", "0");
+        await Expect(size).ToHaveAttributeAsync("tabindex", "-1");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Enable size" }).ClickAsync();
+        await Expect(size).ToHaveAttributeAsync("tabindex", "0");
+        await pine.FocusAsync();
+        await page.Keyboard.PressAsync("Tab");
+
+        await Expect(size).ToBeFocusedAsync();
+    }
+
+    // A number field keeps its step buttons out of the tab order, and the tree's tab stop row leaves them out.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ItemEnd_ShouldFocusTheInputAndTabPastTheStepButtons_WhenANumbersEditorIsClickedInAnotherRow(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/tree-end-controls");
+        var tree = page.GetByRole(AriaRole.Tree, new() { Name = "Camps" });
+        await Expect(tree).ToHaveAttributeAsync("data-ready", "");
+        var beds = page.Tb().InPlaceEditor("Cedar beds");
+        await Expect(beds.Element).ToHaveAttributeAsync("data-ready", "");
+        var input = page.GetByRole(AriaRole.Spinbutton, new() { Name = "Cedar beds" });
+
+        await beds.Element.Locator("[data-part=display]").ClickAsync();
+        await Expect(input).ToBeFocusedAsync();
+        await page.Keyboard.TypeAsync("8");
+        await Expect(input).ToHaveValueAsync("8");
+
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(beds.Element.GetByRole(AriaRole.Button, new() { Name = "Save" })).ToBeFocusedAsync();
+        await Expect(beds.Element.Locator("[data-part=decrement]")).ToHaveAttributeAsync("tabindex", "-1");
+    }
+
     // Names each row of the tree whose end controls or move handle overlap or, when edges are checked, pass the
     // screen's edge, and then reports a page that scrolls sideways.
     private const string RowsOffTheScreenOrOverlapping = """
