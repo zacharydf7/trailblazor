@@ -10,8 +10,8 @@ log="$(mktemp)"
 retry_log="$(mktemp)"
 started="$(mktemp)"
 trap 'rm -f "$log" "$retry_log" "$started"' EXIT
-# Each retried method is added here as a line of JSON, which CI keeps for the flake tally on #280. The file exists even
-# with nothing retried, so the tally can tell a run with no retries from one made before it kept them.
+# Each retried method gets a line of JSON here, and CI keeps the file for the flake tally on #280. The file is created
+# even when nothing is retried, so the tally can tell a run with no retries from a run made before CI kept the file.
 retried_file="$root/TestResults/retried-tests.jsonl"
 mkdir -p "$(dirname "$retried_file")"
 touch "$retried_file"

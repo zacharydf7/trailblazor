@@ -5,7 +5,8 @@
 RUNS_FOLDER holds a folder per run, named by its id, with that run's retried-tests artifacts inside, and the run ids in
 RUNS_FOLDER/order.txt. A run with no artifact ran no browser tests, or came before CI kept them, and is left out.
 TALLY_FILE gets the comment for #280, and FLAKY_FILE the tests retried in at least FLAKY_RUNS of the counted runs, one
-a line. The environment gives MARKER, which starts the comment, WINDOW_DAYS, the days the runs cover, and FLAKY_RUNS.
+per line. It reads three environment variables: MARKER, the line the comment starts with; WINDOW_DAYS, how many days
+the runs cover; and FLAKY_RUNS.
 """
 
 import json
@@ -45,15 +46,16 @@ def comment(runs, tests):
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     lines = [MARKER, f"## Flake tally, updated {today}", ""]
     if not runs:
-        lines.append(f"No finished CI run on main in the last {WINDOW_DAYS} days has kept its retried tests.")
+        lines.append(f"No finished CI run on main in the last {WINDOW_DAYS} days saved a list of retried tests.")
         return "\n".join(lines) + "\n"
-    lines.append(f"Browser tests CI retried in its {len(runs)} finished runs on main in the last {WINDOW_DAYS} days.")
+    lines.append(f"Browser tests CI retried across the {len(runs)} finished runs on main in the last {WINDOW_DAYS} days "
+                 "that saved a list of retried tests.")
     lines.append(f"A test retried in {FLAKY_RUNS} or more of them gets an issue of its own.")
     lines.append("")
     if not tests:
         lines.append("None.")
         return "\n".join(lines) + "\n"
-    lines += ["| Test | Browsers | Runs retried | Failed again |", "| --- | --- | --- | --- |"]
+    lines += ["| Test | Browsers | Runs with a retry | Failed again |", "| --- | --- | --- | --- |"]
     for name, entry in tests:
         short = name.removeprefix("Trailblazor.BrowserTests.")
         browsers = ", ".join(sorted(entry["browsers"])) or "-"

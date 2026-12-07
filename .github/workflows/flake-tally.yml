@@ -26,8 +26,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # A run a newer push cancelled kept no full set of results, so only passed and failed runs count. Pull request
-      # runs test the request's code, not main's.
+      # A run canceled by a newer push has no full set of results, so only runs that passed or failed count. Pull
+      # request runs test the request's code, not main's.
       - name: Download the retried tests of the window's runs
         run: |
           mkdir runs
