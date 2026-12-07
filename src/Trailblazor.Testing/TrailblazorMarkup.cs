@@ -9431,8 +9431,9 @@ public sealed class TbSchedulerDriver
     /// <summary>Clicks the first event shown with this text, as a user would, which raises <c>OnItemClick</c>. In the
     /// month view or the timeline, that may be in a "+N more" list. In the timeline, a drawn event with that text is
     /// used first; otherwise the scheduler's first, the earliest in the top row that has one, is drawn by reporting the
-    /// view at its row and start, as the grid's script does when it scrolls. Throws when no event shown has that
-    /// text.</summary>
+    /// view at its row and start, as the grid's script does when it scrolls. With a <c>DataProvider</c>, when the rows
+    /// loaded have no event with that text, it reports views of a hundred rows from the top, awaiting each load, until
+    /// it finds one. Throws when no event has that text.</summary>
     public async Task OpenEventAsync(string text)
     {
         await ShowEventAsync(text);
@@ -9445,6 +9446,8 @@ public sealed class TbSchedulerDriver
 
     // The timeline draws only the rows and columns near the view, so with no event of this text drawn, the scheduler
     // is asked where the first one is, and the view at its row and column is reported, as the script reports a scroll.
+    // With a data provider, the scheduler holds the events of only the rows drawn, so when it has none with this text,
+    // views of a hundred rows are reported from the top, each awaiting its rows' load, until it has.
     private async Task ShowEventAsync(string text)
     {
         if (View != SchedulerView.Timeline || Drawn(text) is not null)
@@ -9453,19 +9456,25 @@ public sealed class TbSchedulerDriver
         }
 
         var scheduler = _scripts.Scheduler(_find().GetAttribute("aria-label"));
+        var grid = _find().QuerySelector("[role=grid]")!;
+        var (rows, provider) = (Number(grid, "data-rows"), grid.HasAttribute("data-provider"));
         await _scripts.InvokeAsync(async () =>
         {
-            if (await scheduler.FindEvent(text) is [var row, var column])
+            var place = await scheduler.FindEvent(text);
+            for (var next = 0; place is null && provider && next < rows; next += 100)
+            {
+                await scheduler.OnWindow(next, Math.Min(next + 100, rows) - 1, 0, 0);
+                place = await scheduler.FindEvent(text);
+            }
+
+            if (place is [var row, var column])
             {
                 await scheduler.OnWindow(row, row, column, column);
             }
         });
         if (Drawn(text) is null)
         {
-            var grid = _find().QuerySelector("[role=grid]")!;
-            throw new InvalidOperationException(SchedulerMarks.NotDrawn(text,
-                [.. _find().QuerySelectorAll(SchedulerMarks.Resources).Select(header => header.TextContent)],
-                Number(grid, "data-rows"), grid.HasAttribute("data-provider")));
+            throw new InvalidOperationException(SchedulerMarks.NotDrawn(text, rows, provider && rows > 0 ? rows : null));
         }
     }
 

@@ -10,6 +10,7 @@ public class SchedulerTimelineTests(BrowserFixture fixture) : BrowserTest(fixtur
     private const string Example = "/examples/scheduler/timeline";
     private const string Columns = "/examples/scheduler/resource-columns";
     private const string Fleet = "/scheduler-timeline";
+    private const string ProvidedFleet = "/scheduler-timeline?provider=true";
 
     protected override bool HoldsTheMouse => true;
 
@@ -459,6 +460,92 @@ public class SchedulerTimelineTests(BrowserFixture fixture) : BrowserTest(fixtur
 
         await Expect(page.Locator("output")).ToHaveTextAsync("Moved Trip 600-10 to Vehicle 600, Jul 16 00:00");
         await Expect(trip).ToHaveAttributeAsync("data-end-slot", "4");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task OpenEventAsync_ShouldLoadTheRowsFromTheTopAndClickTheEvent_WhenADataProviderHasNotLoadedItsRow(
+        string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, ProvidedFleet));
+        var trip = await FarRowTripAsync(page);
+
+        await page.Tb().Scheduler("Fleet bookings").OpenEventAsync("Trip 600-10");
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("Opened Trip 600-10");
+        await Expect(trip).ToBeInViewportAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MoveAsync_ShouldLoadTheRowsFromTheTopAndMoveTheEvent_WhenADataProviderHasNotLoadedItsRow(
+        string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, ProvidedFleet));
+        await FarRowTripAsync(page);
+
+        await page.Tb().Scheduler("Fleet bookings").MoveAsync("Trip 600-10", new DateTime(2026, 7, 16, 5, 0, 0));
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("Moved Trip 600-10 to Vehicle 600, Jul 16 05:00");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DragAsync_ShouldLoadTheRowsFromTheTopAndDragTheEvent_WhenADataProviderHasNotLoadedItsRow(
+        string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, ProvidedFleet));
+        await FarRowTripAsync(page);
+
+        await page.Tb().Scheduler("Fleet bookings").DragAsync("Trip 600-10", new DateTime(2026, 7, 16, 3, 0, 0));
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("Moved Trip 600-10 to Vehicle 600, Jul 16 03:00");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ResizeAsync_ShouldLoadTheRowsFromTheTopAndMoveTheEnd_WhenADataProviderHasNotLoadedItsRow(
+        string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, ProvidedFleet));
+        var trip = await FarRowTripAsync(page);
+
+        await page.Tb().Scheduler("Fleet bookings").ResizeAsync("Trip 600-10", new DateTime(2026, 7, 16, 4, 0, 0));
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("Moved Trip 600-10 to Vehicle 600, Jul 16 00:00");
+        await Expect(trip).ToHaveAttributeAsync("data-end-slot", "4");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task OpenEventAsync_ShouldNameTheRowsSearched_WhenNoRowADataProviderLoadsHasTheText(string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, ProvidedFleet));
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            page.Tb().Scheduler("Fleet bookings").OpenEventAsync("Trip 1000-0"));
+
+        Assert.Equal("No event reads \"Trip 1000-0\" in any of the timeline's 1000 rows, with each row's events loaded "
+            + "from its DataProvider.", error.Message);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task OpenEventAsync_ShouldWaitForTheNewRowsEvents_WhenItScrollsUpToADrawnEventWithADataProvider(
+        string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, ProvidedFleet));
+        var grid = page.Locator("[role=grid]");
+        await ScrollToAsync(page, 500, 0);
+        await Expect(Row(page, 500)).ToBeInViewportAsync();
+        await Expect(grid).Not.ToHaveAttributeAsync("aria-busy", "true");
+        // The first row drawn is above the view; its second booking starts 36 + (vehicle % 24) hours into the month.
+        var window = (await grid.GetAttributeAsync("data-row-window"))!;
+        var vehicle = int.Parse(window[..window.IndexOf(',')], CultureInfo.InvariantCulture);
+        await ScrollToAsync(page, 500, 36 + vehicle % 24 - 2);
+        var text = $"Trip {vehicle}-1";
+        await Expect(Row(page, vehicle).Locator($"[data-part=event][data-text='{text}']")).ToHaveCountAsync(1);
+        await Expect(Row(page, vehicle)).Not.ToBeInViewportAsync();
+
+        await page.Tb().Scheduler("Fleet bookings").OpenEventAsync(text);
+
+        // Scrolling up draws rows whose events load later and then come first among the events drawn, shifting the
+        // event's index.
+        await Expect(page.Locator("output")).ToHaveTextAsync($"Opened {text}");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

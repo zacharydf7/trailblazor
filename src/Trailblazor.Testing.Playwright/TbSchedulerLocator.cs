@@ -102,7 +102,9 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
     /// <c>OnItemClick</c>. In the month view, or a timeline slot, an event that shows only in a "+N more" list is
     /// clicked there, after pressing "+N more". In the timeline, a drawn event with that text is used first, otherwise
     /// the scheduler's first, the earliest in the top row that has one, and it first scrolls that event's row and start
-    /// into view, wherever they are. Throws when no event shown has that text.</summary>
+    /// into view, wherever they are. With a <c>DataProvider</c>, when the rows loaded have no event with that text, it
+    /// scrolls through the rows from the top, waiting for each view's events to load, until it finds one. Throws when
+    /// no event has that text, or when a load doesn't finish within 5 seconds.</summary>
     public async Task OpenEventAsync(string text)
     {
         await ReadyAsync();
@@ -205,7 +207,7 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
     /// with Space, moves it with the arrow keys and drops it with Enter, as a keyboard user would, then waits for the
     /// app's answer. The day must be shown with the event. The month and agenda views throw, as do an all-day event,
     /// which moves by days, and an event that can't move. In the timeline, it first scrolls the event's row and start
-    /// into view, wherever they are.</summary>
+    /// into view, wherever they are, as <see cref="OpenEventAsync(string)"/> does.</summary>
     public Task MoveAsync(string text, DateTime start) => MoveAsync(text, start, (RecurrenceScope?)null);
 
     /// <summary>Moves the event as <see cref="MoveAsync(string, DateTime)"/> does, for an occurrence of a recurring
@@ -232,7 +234,8 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
     /// focuses the event, picks it up with Space, moves it with the Left and Right Arrow keys (and Up and Down Arrow by
     /// weeks in the month view) and drops it with Enter, as a keyboard user would, then waits for the app's answer. The
     /// day must be shown with the event. The agenda view throws, as does an event that can't move. In the timeline, it
-    /// first scrolls the event's row and start into view, wherever they are.</summary>
+    /// first scrolls the event's row and start into view, wherever they are, as <see cref="OpenEventAsync(string)"/>
+    /// does.</summary>
     public Task MoveAsync(string text, DateOnly date) => MoveAsync(text, date, (RecurrenceScope?)null);
 
     /// <summary>Moves the event as <see cref="MoveAsync(string, DateOnly)"/> does, for an occurrence of a recurring
@@ -258,7 +261,7 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
     /// Space, moves its end with Shift and Up or Down Arrow, or Left or Right Arrow in the timeline, and drops it with
     /// Enter, as a keyboard user would, then waits for the app's answer. The month and agenda views throw, as does an
     /// event that can't be resized. In the timeline, it first scrolls the event's row and start into view, wherever
-    /// they are.</summary>
+    /// they are, as <see cref="OpenEventAsync(string)"/> does.</summary>
     public Task ResizeAsync(string text, DateTime end) => ResizeAsync(text, end, (RecurrenceScope?)null);
 
     /// <summary>Moves the event's end as <see cref="ResizeAsync(string, DateTime)"/> does, for an occurrence of a
@@ -287,7 +290,7 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
     /// <summary>Drags the first event shown with this text with the mouse so it starts in the slot that holds
     /// <paramref name="start"/>, as <see cref="MoveAsync(string, DateTime)"/> moves it, then waits for the app's
     /// answer. Both the event and that slot must be in view; in the timeline, it first scrolls the event's row and
-    /// start into view, wherever they are.</summary>
+    /// start into view, wherever they are, as <see cref="OpenEventAsync(string)"/> does.</summary>
     public Task DragAsync(string text, DateTime start) => DragAsync(text, start, (RecurrenceScope?)null);
 
     /// <summary>Drags the event as <see cref="DragAsync(string, DateTime)"/> does, for an occurrence of a recurring
@@ -312,8 +315,8 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
 
     /// <summary>Drags the first event shown with this text with the mouse to <paramref name="date"/>, as
     /// <see cref="MoveAsync(string, DateOnly)"/> moves it, then waits for the app's answer. Both the event and that
-    /// day must be in view; in the timeline, it first scrolls the event's row and start into view, wherever they
-    /// are.</summary>
+    /// day must be in view; in the timeline, it first scrolls the event's row and start into view, wherever they are,
+    /// as <see cref="OpenEventAsync(string)"/> does.</summary>
     public Task DragAsync(string text, DateOnly date) => DragAsync(text, date, (RecurrenceScope?)null);
 
     /// <summary>Drags the event as <see cref="DragAsync(string, DateOnly)"/> does, for an occurrence of a recurring
@@ -338,8 +341,8 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
     /// focuses the event, picks it up with Space, moves it with Up or Down Arrow in the timeline, or Left or Right
     /// Arrow between resource columns, and drops it with Enter, as a keyboard user would, then waits for the app's
     /// answer. The resource must be drawn. A view without resources throws, as does an event that can't move or is on
-    /// that resource already. In the timeline, it first scrolls the event's row and start into view, wherever they
-    /// are.</summary>
+    /// that resource already. In the timeline, it first scrolls the event's row and start into view, wherever they are,
+    /// as <see cref="OpenEventAsync(string)"/> does.</summary>
     public Task MoveToResourceAsync(string text, string resource) =>
         MoveToResourceAsync(text, resource, (RecurrenceScope?)null);
 
@@ -369,7 +372,7 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
     /// <summary>Drags the first event shown with this text with the mouse to the resource with this name, keeping its
     /// times, as <see cref="MoveToResourceAsync(string, string)"/> moves it, then waits for the app's answer. Both the
     /// event and that resource's row or column must be in view; in the timeline, it first scrolls the event's row and
-    /// start into view, wherever they are.</summary>
+    /// start into view, wherever they are, as <see cref="OpenEventAsync(string)"/> does.</summary>
     public Task DragToResourceAsync(string text, string resource) =>
         DragToResourceAsync(text, resource, (RecurrenceScope?)null);
 
@@ -683,7 +686,8 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
 
     // The timeline draws only the rows and columns near the view, so it finds the first drawn event with this text, or
     // asks the scheduler when none is drawn, then brings that event's row into view and its cell to the middle of the
-    // view, leaving room to drag it either way.
+    // view, leaving room to drag it either way. With a data provider, the scheduler holds the events of only the rows
+    // drawn, so when it has none with this text, the rows are walked from the top until it has.
     private async Task ShowEventAsync(string text)
     {
         if (await ViewAsync() != SchedulerView.Timeline)
@@ -691,17 +695,74 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
             return;
         }
 
-        if (await PlaceAsync(text) is not [var row, var column])
+        var place = await PlaceAsync(text);
+        var rows = int.Parse((await Grid.GetAttributeAsync("data-rows"))!, CultureInfo.InvariantCulture);
+        int? searched = null;
+        if (place is null && rows > 0 && await Grid.GetAttributeAsync("data-provider") is not null)
         {
-            throw new InvalidOperationException(SchedulerMarks.NotDrawn(text,
-                await Element.Locator(SchedulerMarks.Resources).AllTextContentsAsync(),
-                int.Parse((await Grid.GetAttributeAsync("data-rows"))!, CultureInfo.InvariantCulture),
-                await Grid.GetAttributeAsync("data-provider") is not null));
+            place = await Grid.EvaluateAsync<int[]>(WalkRows, text);
+            searched = place is [var count] ? count : null;
+        }
+
+        if (place is not [var row, var column])
+        {
+            throw new InvalidOperationException(SchedulerMarks.NotDrawn(text, rows, searched));
         }
 
         await ScrollToRowAsync(row);
         await ScrollToAsync(column, centered: true);
     }
+
+    // Makes the view a hundred rows tall, as TbGridLocator's row walk does, so each step loads more rows, and scrolls
+    // it from the top a view at a time, waiting each time until the rows in view are drawn and their events loaded,
+    // then asks the scheduler for the event. It answers the event's row and column, or else how many rows it searched,
+    // fewer than all of them when a load didn't finish within 5 seconds. The view gets its size back at the end.
+    private const string WalkRows = """
+        async (grid, text) => {
+            const scroller = grid.parentElement;
+            const rows = Number(grid.dataset.rows);
+            const drawn = grid.querySelector('[role=row][data-resource]');
+            const height = drawn.getBoundingClientRect().height;
+            const head = drawn.offsetTop - Number(drawn.dataset.resource) * height;
+            const drawnRows = () => grid.dataset.rowWindow.split(',').map(Number);
+            const loaded = async () => {
+                for (const end = performance.now() + 5000; performance.now() < end;) {
+                    const [first, last] = drawnRows();
+                    const top = Math.min(Math.floor(scroller.scrollTop / height), rows - 1);
+                    const bottom = Math.min(Math.floor((scroller.scrollTop + scroller.clientHeight - head - 1) / height),
+                        rows - 1);
+                    if (first <= top && last >= bottom && grid.getAttribute('aria-busy') !== 'true') {
+                        return true;
+                    }
+
+                    await new Promise(requestAnimationFrame);
+                }
+
+                return false;
+            };
+            const { minBlockSize, maxBlockSize } = scroller.style;
+            scroller.style.minBlockSize = scroller.style.maxBlockSize = `${head + 100 * height}px`;
+            try {
+                for (let next = 0; next < rows; next = drawnRows()[1] + 1) {
+                    scroller.scrollTop = next * height;
+                    if (!await loaded()) {
+                        return [next];
+                    }
+
+                    const place = await new Promise(found => grid.dispatchEvent(
+                        new CustomEvent('tb-find-event', { detail: { text, found } })));
+                    if (place) {
+                        return place;
+                    }
+                }
+
+                return [rows];
+            } finally {
+                scroller.style.minBlockSize = minBlockSize;
+                scroller.style.maxBlockSize = maxBlockSize;
+            }
+        }
+        """;
 
     // The row and column of the cell the first event drawn with this text is in, or else of the first one the scheduler
     // holds, which its script asks .NET for; null when there's none.
@@ -718,7 +779,8 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
         """, text);
 
     // Unless it already shows, scrolls the timeline's row with this index to the middle of the view, then waits until
-    // the rows at both edges of the view are drawn, once the script reports the scroll.
+    // the rows at both edges of the view are drawn, once the script reports the scroll, and with a data provider their
+    // events are loaded, so the events drawn don't change after.
     private async Task ScrollToRowAsync(int row)
     {
         var edges = await Grid.EvaluateAsync<int[]>("""
@@ -742,6 +804,8 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
         {
             await Assertions.Expect(Grid.Locator($"[role=row][data-resource=\"{edge}\"]")).ToHaveCountAsync(1);
         }
+
+        await Assertions.Expect(Grid).Not.ToHaveAttributeAsync("aria-busy", "true");
     }
 
     // A prerendered scheduler is replaced once the page is interactive, and its script attaches after that.

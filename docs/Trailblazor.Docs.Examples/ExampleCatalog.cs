@@ -10222,9 +10222,10 @@ public static class ExampleCatalog
                     + "its box is cut off with an ellipsis, though its name still holds all of it. Events that "
                     + "overlap share the day's width, so many at once get narrow lanes."),
                 new("While a `DataProvider` loads, the grid has `aria-busy` and shows no events for the new period, "
-                    + "so show the app's own progress beside it if a load can be slow. One that throws, other than "
-                    + "for its canceled token, fails the render as any exception would, so catch failures in it and "
-                    + "show the app's own message.") { Pitfall = true },
+                    + "or, in the timeline, for the rows a scroll brings into view, so show the app's own progress "
+                    + "beside it if a load can be slow. One that throws, other than for its canceled token, fails "
+                    + "the render as any exception would, so catch failures in it and show the app's own message.")
+                    { Pitfall = true },
                 new("On a touch screen a drag scrolls the grid, and a tap selects one slot. A finger held on an event "
                     + "that can move picks it up to drag it, and held longer opens its menu. The strip that drags an "
                     + "event's end is twice as tall for a finger, or twice as wide in the timeline."),
@@ -10365,12 +10366,14 @@ public static class ExampleCatalog
                     + "`DaysAsync()` returns all its days, drawn or not.",
                 "In the timeline, `EventsAsync()` and `Events` list only the events drawn, near the view. Without "
                     + "the helpers, wait for the grid's `data-ready`; in the timeline it's set once the rows and slots "
-                    + "in view are drawn.",
+                    + "in view are drawn. With a `DataProvider`, after a scroll also wait until the grid's `aria-busy` "
+                    + "clears.",
                 "In the timeline, `OpenEventAsync`, `MoveAsync`, `DragAsync`, `ResizeAsync`, `MoveToResourceAsync` "
                     + "and `DragToResourceAsync` take a drawn event first, otherwise the earliest in the top row that "
                     + "has one, and scroll its row and day into view; bUnit reports the scroll as the script would.",
-                "With a `DataProvider`, the timeline loads the events of only the rows drawn, so the helpers find "
-                    + "only those, and their error for an event they don't find names the rows drawn.",
+                "With a `DataProvider`, the timeline loads the events of only the rows drawn; when those lack the "
+                    + "event, the helpers walk the rows from the top, a hundred at a time, waiting for each load. "
+                    + "After a scroll, Playwright waits until the grid's `aria-busy` clears.",
                 "`SelectAsync(start, end, resource)` selects a time in a resource's row or column, raising "
                     + "`OnSlotSelect` with its key; without a resource, `SelectAsync` throws where resources show. In "
                     + "the timeline, Playwright scrolls to a slot not yet drawn first.",

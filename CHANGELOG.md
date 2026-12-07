@@ -179,6 +179,7 @@ site's Upgrading page is built from both.
 #### 2026-12-07
 
 - A `TbTreeView` row's move menu and a tree grid's (`TbDataGrid` with `OnTreeMove`) stop asking `CanMove` or `CanTreeMove` for an opening once the menu closes or opens again, as the flat grid's and `TbSortable`'s do (#999). The old opening used to go on asking while the new one did too, so an app's checks could overlap, though its answers were thrown away (#1014).
+- With a `DataProvider`, the scheduler's timeline grid has `aria-busy="true"` while the rows a scroll brings into view load their events, from the render that first draws them; before, it drew them without their events and without `aria-busy`. A load that fails clears it too. The testing helpers in both packages reach a timeline event on a row the `DataProvider` hasn't loaded: when the rows loaded have no event with that text, they walk the rows from the top, a hundred at a time, waiting for each load, and their error for an event not found says how many rows they searched. Playwright's helpers also wait until `aria-busy` clears after scrolling to an event's row, so the event they pick doesn't change as the new rows' events load. Before, the helpers found only events on the rows loaded, and the error named the rows drawn (#1023).
 
 #### 2026-12-06
 

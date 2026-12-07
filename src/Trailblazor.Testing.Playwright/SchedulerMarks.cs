@@ -44,11 +44,17 @@ internal static class SchedulerMarks
     public static string NoResource(string name) => $"No resource drawn is named \"{name}\". The timeline draws only "
         + "the rows near the view; scroll the row into view first.";
 
-    // No event with this text in the timeline, which with a data provider holds the events of only the rows drawn.
-    public static string NotDrawn(string text, IReadOnlyList<string> drawn, int rows, bool provider) =>
-        !provider || drawn.Count == rows ? $"No event shown reads \"{text}\"."
-        : $"No event shown reads \"{text}\". With a DataProvider, the timeline loads the events of only the rows "
-            + $"drawn, {drawn[0].Trim()} to {drawn[^1].Trim()}; scroll the event's row into view first.";
+    // No event with this text in the timeline. With a data provider, the helpers searched this many rows from the top,
+    // loading their events, fewer than all of them when a load didn't finish.
+    public static string NotDrawn(string text, int rows, int? searched) => searched switch
+    {
+        null => $"No event shown reads \"{text}\".",
+        var count when count >= rows => $"No event reads \"{text}\" in any of the timeline's {rows} rows, with each "
+            + "row's events loaded from its DataProvider.",
+        0 => $"No event reads \"{text}\": the DataProvider didn't load the timeline's first rows within 5 seconds.",
+        var count => $"No event reads \"{text}\" in the first {count} of the timeline's {rows} rows; the DataProvider "
+            + "didn't load the next rows within 5 seconds.",
+    };
 
     public static string CantMove(string text) =>
         $"\"{text}\" can't move: the scheduler has no OnMove, or its ItemMovable leaves this event out.";

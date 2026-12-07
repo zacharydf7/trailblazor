@@ -1,8 +1,10 @@
 @page "/scheduler-timeline"
 @using System.Globalization
 
-@* A month's timeline of a thousand vehicles with twenty bookings each, to scroll through. *@
-<TbScheduler TEvent="Booking" AriaLabel="Fleet bookings" Items="Bookings" Date="First" TimeZone="TimeZoneInfo.Utc"
+@* A month's timeline of a thousand vehicles with twenty bookings each, to scroll through. With ?provider=true, the
+   bookings load through a DataProvider, a quarter second for each load. *@
+<TbScheduler TEvent="Booking" AriaLabel="Fleet bookings" Items="@(Provider ? null : Bookings)"
+             DataProvider="@(Provider ? Load : null)" Date="First" TimeZone="TimeZoneInfo.Utc"
              View="SchedulerView.Timeline" Views="[SchedulerView.Timeline]" TimelineDays="31"
              SlotDuration="TimeSpan.FromHours(1)" Resources="Vehicles" ItemResource="booking => booking.Vehicle"
              ItemStart="booking => booking.Start" ItemEnd="booking => booking.End" ItemText="booking => booking.Title"
@@ -23,6 +25,10 @@
         Midnight.AddHours(30))];
 
     private string _said = "";
+    private int _loads;
+
+    [SupplyParameterFromQuery]
+    public bool Provider { get; set; }
 
     // Each vehicle's bookings spread over the month, a day and a half apart, at hours that differ between vehicles.
     private static Booking Book(int vehicle, int each)
@@ -45,7 +51,25 @@
         _said = $"Moved {move.Item.Title} to Vehicle {move.ResourceKey}, {Time(move.Start, "MMM d HH:mm")}";
     }
 
-    private void Open(Booking booking) => _said = $"Opened {booking.Title}";
+    // The bookings of the vehicles drawn, in the period.
+    private async Task<IEnumerable<Booking>> Load(SchedulerRequest request, CancellationToken token)
+    {
+        _loads++;
+        try
+        {
+            await Task.Delay(250, token);
+            var vehicles = request.ResourceKeys.ToHashSet();
+            return [.. Bookings.Where(booking => vehicles.Contains(booking.Vehicle) && booking.Start < request.End
+                && booking.End > request.Start)];
+        }
+        finally
+        {
+            _loads--;
+        }
+    }
+
+    // An event opened while a load runs may not be the one the test meant, as the events drawn change once it ends.
+    private void Open(Booking booking) => _said = $"Opened {booking.Title}{(_loads > 0 ? " while loading" : "")}";
 
     private void Select(SchedulerSlot slot) =>
         _said = $"Selected Vehicle {slot.ResourceKey}, {Time(slot.Start, "MMM d HH:mm")} to {Time(slot.End, "HH:mm")}";

@@ -493,18 +493,139 @@ public sealed class TbSchedulerResourceTests : BunitContext
         Assert.Equal([upper], opened);
     }
 
-    [Fact]
-    public async Task OpenEventAsync_ShouldNameTheRowsDrawn_WhenADataProviderHasNotLoadedTheEventsRow()
-    {
-        Booking[] bookings = [new("Planning", "r15", At(10, 9), At(10, 10))];
-        var scheduler = RenderScheduler(configure: parameters => parameters.Add(scheduler => scheduler.DataProvider,
+    // A scheduler over 300 rooms whose events load through a data provider, for the rooms drawn only.
+    private IRenderedComponent<TbScheduler<Booking>> RenderProvided(params Booking[] bookings) =>
+        RenderScheduler(configure: parameters => parameters.Add(scheduler => scheduler.DataProvider,
             (request, _) => Task.FromResult(bookings.Where(booking => request.ResourceKeys.Contains(booking.Room)))),
-            rooms: NamedRooms(20)).Tb().Scheduler();
+            rooms: NamedRooms(300));
 
-        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => scheduler.OpenEventAsync("Planning"));
+    // On Room 250, past the first walk step's hundred rows, which a data provider hasn't loaded.
+    private static readonly Booking Unloaded = Far with { Room = "r250" };
 
-        Assert.Equal("No event shown reads \"Planning\". With a DataProvider, the timeline loads the events of only the "
-            + "rows drawn, Room 0 to Room 6; scroll the event's row into view first.", error.Message);
+    [Fact]
+    public async Task OpenEventAsync_ShouldClickTheEventOnTheFirstRowItLoads_WhenADataProviderHasNotLoadedIt()
+    {
+        var opened = new List<Booking>();
+        // Later than Unloaded, so only the row order picks it.
+        var upper = new Booking("Planning", "r180", At(11, 17), At(11, 18));
+        var cut = RenderScheduler(configure: parameters => parameters
+            .Add(scheduler => scheduler.DataProvider, (request, _) => Task.FromResult(new[] { Unloaded, upper }
+                .Where(booking => request.ResourceKeys.Contains(booking.Room))))
+            .Add(scheduler => scheduler.OnItemClick, (Booking booking) => opened.Add(booking)), rooms: NamedRooms(300));
+
+        await cut.Tb().Scheduler().OpenEventAsync("Planning");
+
+        Assert.Equal([upper], opened);
+    }
+
+    [Fact]
+    public async Task MoveAsync_ShouldLoadTheEventsRowAndMoveIt_WhenADataProviderHasNotLoadedIt()
+    {
+        var cut = RenderProvided(Unloaded);
+
+        await cut.Tb().Scheduler().MoveAsync("Planning", new DateTime(2026, 3, 11, 15, 0, 0));
+
+        var move = Assert.Single(_moves);
+        Assert.Equal(("r250", At(11, 15), At(11, 16)), (move.ResourceKey, move.Start, move.End));
+    }
+
+    [Fact]
+    public async Task DragAsync_ShouldLoadTheEventsRowAndDropIt_WhenADataProviderHasNotLoadedIt()
+    {
+        var cut = RenderProvided(Unloaded);
+
+        await cut.Tb().Scheduler().DragAsync("Planning", new DateTime(2026, 3, 11, 10, 0, 0));
+
+        var move = Assert.Single(_moves);
+        Assert.Equal((At(11, 10), At(11, 11)), (move.Start, move.End));
+    }
+
+    [Fact]
+    public async Task ResizeAsync_ShouldLoadTheEventsRowAndMoveItsEnd_WhenADataProviderHasNotLoadedIt()
+    {
+        var cut = RenderProvided(Unloaded);
+
+        await cut.Tb().Scheduler().ResizeAsync("Planning", new DateTime(2026, 3, 11, 17, 0, 0));
+
+        var move = Assert.Single(_moves);
+        Assert.Equal((At(11, 13), At(11, 17), true), (move.Start, move.End, move.Resized));
+    }
+
+    [Fact]
+    public async Task MoveToResourceAsync_ShouldLoadTheEventsRowAndMoveItToTheResource_WhenADataProviderHasNotLoadedIt()
+    {
+        var cut = RenderProvided(Unloaded);
+
+        await cut.Tb().Scheduler().MoveToResourceAsync("Planning", "Room 251");
+
+        var move = Assert.Single(_moves);
+        Assert.Equal(("r251", At(11, 13), At(11, 14)), (move.ResourceKey, move.Start, move.End));
+    }
+
+    [Fact]
+    public async Task OpenEventAsync_ShouldNameTheRowsSearched_WhenNoRowADataProviderLoadsHasTheText()
+    {
+        var scheduler = RenderProvided(Unloaded).Tb().Scheduler();
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => scheduler.OpenEventAsync("Review"));
+
+        Assert.Equal("No event reads \"Review\" in any of the timeline's 300 rows, with each row's events loaded from "
+            + "its DataProvider.", error.Message);
+    }
+
+    [Fact]
+    public async Task OpenEventAsync_ShouldThrowThePlainMessage_WhenATimelineWithADataProviderHasNoResources()
+    {
+        var scheduler = RenderScheduler(configure: parameters => parameters.Add(scheduler => scheduler.DataProvider,
+            (_, _) => Task.FromResult(Enumerable.Empty<Booking>())), rooms: []).Tb().Scheduler();
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => scheduler.OpenEventAsync("Review"));
+
+        Assert.Equal("No event shown reads \"Review\".", error.Message);
+    }
+
+    [Fact]
+    public async Task Window_ShouldMarkTheGridBusyUntilTheNewRowsEventsLoad_WhenADataProviderLoadsThem()
+    {
+        var answers = new List<TaskCompletionSource<IEnumerable<Booking>>>();
+        var cut = RenderScheduler(configure: parameters => parameters.Add(scheduler => scheduler.DataProvider,
+            (_, _) =>
+            {
+                answers.Add(new());
+                return answers[^1].Task;
+            }), rooms: NamedRooms(100));
+        await cut.InvokeAsync(() => answers[0].SetResult([]));
+        Assert.Null(Attribute(cut, "[role=grid]", "aria-busy"));
+
+        var window = cut.InvokeAsync(() => Script().OnWindow(50, 60, 0, 10));
+
+        Assert.Equal("true", Attribute(cut, "[role=grid]", "aria-busy"));
+        Assert.Single(cut.FindAll("[role=row][data-resource='50']"));
+        await cut.InvokeAsync(() => answers[^1].SetResult([new("Planning", "r50", At(10, 9), At(10, 10))]));
+        await window;
+        Assert.Null(Attribute(cut, "[role=grid]", "aria-busy"));
+        Assert.Single(cut.FindAll("[data-text='Planning']"));
+    }
+
+    [Fact]
+    public async Task Window_ShouldClearTheBusyMarkAndReportTheFailure_WhenTheNewRowsFailToLoad()
+    {
+        var answers = new List<TaskCompletionSource<IEnumerable<Booking>>>();
+        var cut = RenderScheduler(configure: parameters => parameters.Add(scheduler => scheduler.DataProvider,
+            (_, _) =>
+            {
+                answers.Add(new());
+                return answers[^1].Task;
+            }), rooms: NamedRooms(100));
+        await cut.InvokeAsync(() => answers[0].SetResult([]));
+        var window = cut.InvokeAsync(() => Script().OnWindow(50, 60, 0, 10));
+
+        await cut.InvokeAsync(() => answers[^1].SetException(new HttpRequestException("Offline.")));
+        await window;
+
+        Assert.Null(Attribute(cut, "[role=grid]", "aria-busy"));
+        Assert.Equal("Offline.", (await Renderer.UnhandledException.WaitAsync(TimeSpan.FromSeconds(5),
+            Xunit.TestContext.Current.CancellationToken)).Message);
     }
 
     [Fact]

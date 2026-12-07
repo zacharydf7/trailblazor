@@ -94,9 +94,9 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     [Parameter]
     public IEnumerable<TEvent>? Items { get; set; }
 
-    /// <summary>Loads the events of the period on show, in place of <see cref="Items"/>, each time the period changes.
-    /// A new request cancels the last one. Call <see cref="RefreshAsync"/> to load again, such as after the app
-    /// saves an event.</summary>
+    /// <summary>Loads the events of the period on show, in place of <see cref="Items"/>, each time the period changes,
+    /// and in the timeline as other rows scroll into view. A new request cancels the last one. Call
+    /// <see cref="RefreshAsync"/> to load again, such as after the app saves an event.</summary>
     [Parameter]
     public Func<SchedulerRequest, CancellationToken, Task<IEnumerable<TEvent>>>? DataProvider { get; set; }
 

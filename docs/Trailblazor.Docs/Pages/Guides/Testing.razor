@@ -783,7 +783,8 @@
                             answers the scope question with it; without one they throw for an event that repeats, and
                             with one for an event that doesn't. In the timeline, <code>Events</code> lists only the
                             events drawn, and the helpers that act on an event draw it first by reporting its row and
-                            day as the grid's script would.
+                            day as the grid's script would; with a <code>DataProvider</code>, they report views of a
+                            hundred rows from the top, awaiting each load, until a loaded row has it.
                         </td>
                     </tr>
                     <tr>
@@ -1737,6 +1738,14 @@
                             <code>OnRowEdit</code>, has finished, and each cancel. <code>EditCellAsync</code>,
                             <code>CancelCellEditAsync</code>, and the <code>SaveAsync</code> and
                             <code>CancelAsync</code> of an edit from <code>EditRowAsync</code> wait this way.
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A scheduler's events</th>
+                        <td>
+                            <code>aria-busy</code> to clear from its grid, which a scheduler with a
+                            <code>DataProvider</code> sets while a period loads and, in the timeline, while the rows a
+                            scroll brings into view load.
                         </td>
                     </tr>
                     <tr>
@@ -3024,7 +3033,9 @@
             + "`RecurrenceScope` to any moving helper, such as `MoveAsync`, `DragAsync` or `ResizeAsync`, which "
             + "answers the scope question with it; without one they throw for an event that repeats, and with one "
             + "for an event that doesn't. In the timeline, `EventsAsync()` lists only the events drawn, and the "
-            + "helpers that act on an event scroll its row and day into view first."),
+            + "helpers that act on an event scroll its row and day into view first; with a `DataProvider`, they "
+            + "walk the rows from the top until a loaded row has it, and after a scroll they wait until the grid's "
+            + "`aria-busy` clears."),
         new("Menubar", "Its AriaLabel, or none for the only one", "`Menubar(name).Menu(menu)` gives the bar's "
             + "menu with this name, to open it or choose its items as `Menu(trigger)` does, such as "
             + "`Menu(\"Edit\").ChooseAsync(\"Undo\")`. `MenusAsync()` reads the menus' names."),

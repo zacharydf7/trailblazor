@@ -65,7 +65,7 @@ public partial class TbScheduler<TEvent>
     }
 
     // The script reports the rows and columns in view once they leave those drawn. With a data provider, new rows load
-    // their events after they're drawn.
+    // their events after they're drawn, and the grid is busy until they have.
     private async Task WindowAsync(int firstRow, int lastRow, int firstColumn, int lastColumn)
     {
         if (!IsTimeline)
@@ -96,12 +96,20 @@ public partial class TbScheduler<TEvent>
 
         var newRows = rows != _rows;
         (_rows, _columns) = (rows, columns);
+        var load = newRows && DataProvider is not null && Request != _requested;
+        _busy |= load;
         StateHasChanged();
-        if (newRows && DataProvider is not null)
+        if (load)
         {
-            await LoadAsync(force: false);
-            Place();
-            StateHasChanged();
+            try
+            {
+                await LoadAsync(force: false);
+                Place();
+            }
+            finally
+            {
+                StateHasChanged();
+            }
         }
     }
 
