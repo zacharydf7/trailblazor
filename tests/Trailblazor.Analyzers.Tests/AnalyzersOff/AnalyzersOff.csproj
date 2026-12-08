@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!-- A test builds this with the analyzers off. It imports what an app gets from the package. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Trailblazor\Trailblazor.csproj" />
+  </ItemGroup>
+
+  <Import Project="..\..\..\src\Trailblazor\buildTransitive\Trailblazor.targets" />
+
+</Project>

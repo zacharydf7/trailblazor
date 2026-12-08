@@ -10,3 +10,7 @@ Trailblazor.TbForm.ValidateAsync(bool recheck) -> System.Threading.Tasks.Task<bo
 override Trailblazor.ReferenceKey.Equals(object? obj) -> bool
 override Trailblazor.ReferenceKey.GetHashCode() -> int
 static Trailblazor.ReferenceKey.Of(object! item) -> Trailblazor.ReferenceKey!
+Trailblazor.TrailblazorOptions.WarnAboutUnknownAttributes.get -> bool
+Trailblazor.TrailblazorOptions.WarnAboutUnknownAttributes.set -> void
+override Trailblazor.TbComponentBase.SetParametersAsync(Microsoft.AspNetCore.Components.ParameterView parameters) -> System.Threading.Tasks.Task!
+override Trailblazor.TbErrorBoundary.OnParametersSet() -> void

@@ -336,6 +336,8 @@ public static class TelemetryCatalog
             + "clipboard."),
         new(47601, "SmartPasteFillFailed", "Warning", "A smart paste couldn't fill the form."),
         new(47700, "SpeechNotRecognized", "Warning", "A speech to text couldn't recognize a recording."),
+        new(47800, "UnknownAttribute", "Warning", "A component was given an attribute that starts with a capital "
+            + "letter, as a parameter does, but is neither one of its parameters nor HTML."),
         new(49900, "UrlLoadedWhole", "Warning", "A PDF viewer loaded a large document from a URL whole, because the "
             + "server didn't offer range requests."),
         new(49901, "StreamLoadedWhole", "Warning", "A PDF viewer loaded a large stream source whole, because its "

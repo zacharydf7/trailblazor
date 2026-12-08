@@ -20,6 +20,18 @@ public abstract class TbComponentBase : ComponentBase
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
+    [Inject]
+    private IServiceProvider AttributeServices { get; set; } = default!;
+
+    /// <inheritdoc />
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        // Checked first, since a misnamed parameter can make the component throw for want of the real one.
+        parameters.SetParameterProperties(this);
+        AttributeCheck.Check(AttributeServices, this, AdditionalAttributes);
+        return base.SetParametersAsync(ParameterView.Empty);
+    }
+
     // The id given, for a component whose id names the part users act on; one bound to null or empty gives none.
     private protected string? GivenId =>
         Convert.ToString(AdditionalAttributes?.GetValueOrDefault("id"), CultureInfo.InvariantCulture) is

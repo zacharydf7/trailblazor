@@ -74,4 +74,8 @@ internal static partial class TrailblazorLog
 
     [LoggerMessage(47700, LogLevel.Warning, "Speech to text {Name} couldn't recognize a recording.")]
     public static partial void SpeechNotRecognized(this ILogger logger, Exception exception, string? name);
+
+    [LoggerMessage(47800, LogLevel.Warning, "{Component} has no parameter {Name}, and HTML has no such attribute, so it "
+        + "does nothing. Correct the name.")]
+    public static partial void UnknownAttribute(this ILogger logger, string component, string name);
 }

@@ -69,6 +69,7 @@ public static class TrailblazorServiceCollectionExtensions
         services.AddMetrics();
         services.TryAddSingleton<TelemetryInstruments>();
         services.TryAddSingleton<SeededPalettes>();
+        services.TryAddSingleton<AttributeCheck>();
         services.TryAddScoped<Telemetry>();
         return services;
     }

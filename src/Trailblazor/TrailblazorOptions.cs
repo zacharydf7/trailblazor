@@ -53,6 +53,12 @@ public sealed class TrailblazorOptions
     /// <c>builder.Environment.IsDevelopment()</c> to warn only in Development.</summary>
     public bool WarnAboutContrast { get; set; } = true;
 
+    /// <summary>Whether a component logs a warning, once per app, for each attribute whose name starts with a capital
+    /// letter, as a parameter's does, and is neither one of its parameters nor HTML, such as a misspelled <c>Lable</c>.
+    /// Analyzer rule TB018 reports the same in a build that runs analyzers. Defaults to true; set it to
+    /// <c>builder.Environment.IsDevelopment()</c> to warn only in Development.</summary>
+    public bool WarnAboutUnknownAttributes { get; set; } = true;
+
     /// <summary>Text for built-in strings in place of the English, by the keys in <see cref="TbStrings"/>, for the
     /// default <see cref="TbLocalizer"/> and for <see cref="TbResourceLocalizer"/>, which also reads a counted key's
     /// forms here, such as <c>FileUpload.Chosen#one</c>. An app that registers its own <see cref="ITbLocalizer"/>

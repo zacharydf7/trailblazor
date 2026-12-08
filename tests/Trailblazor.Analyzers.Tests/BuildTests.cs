@@ -29,6 +29,22 @@ public partial class BuildTests
             "Mistakes.razor(9,56): error TB007"], reported);
     }
 
+    [Theory]
+    [InlineData(true, "-p:RunAnalyzersDuringBuild=false")]
+    [InlineData(true, "-p:RunAnalyzers=false")]
+    [InlineData(false, "-p:RunAnalyzersDuringBuild=false", "-p:RunAnalyzers=true")]
+    [InlineData(false, "-p:RunAnalyzers=false", "-p:TrailblazorWarnAboutAnalyzersOff=false")]
+    public async Task RazorBuild_ShouldWarnThatTheAnalyzerIsOff_WhenAnalyzersAreOff(bool warns, params string[] settings)
+    {
+        var project = Path.Combine(Dotnet.RepositoryRoot, "tests", "Trailblazor.Analyzers.Tests", "AnalyzersOff",
+            "AnalyzersOff.csproj");
+
+        var output = await Dotnet.RunAsync(["build", project, "-p:BuildProjectReferences=false", .. settings]);
+
+        Assert.Contains("Build succeeded", output, StringComparison.Ordinal);
+        Assert.Equal(warns, output.Contains("AnalyzersOff.csproj : warning TB100", StringComparison.Ordinal));
+    }
+
     [Fact]
     public async Task Package_ShouldCarryTheAnalyzer_WhenTrailblazorIsPacked()
     {
@@ -41,6 +57,7 @@ public partial class BuildTests
             using var package = ZipFile.OpenRead(Assert.Single(Directory.GetFiles(folder.FullName, "*.nupkg")));
             var entries = package.Entries.Select(entry => entry.FullName).ToList();
             Assert.Contains("analyzers/dotnet/cs/Trailblazor.Analyzers.dll", entries);
+            Assert.Contains("buildTransitive/Trailblazor.targets", entries);
             Assert.Contains("staticwebassets/tokens/tokens.json", entries);
         }
         finally

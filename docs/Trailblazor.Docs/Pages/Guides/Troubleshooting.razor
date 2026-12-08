@@ -195,7 +195,26 @@
             needs.
         </TbText>
 
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
+            Warning TB100, Trailblazor's analyzer is off in this project
+        </TbText>
+        <TbText>
+            The project turns analyzers off, so the build can't report mistakes such as a misspelled parameter.
+            <a href="guides/analyzers#analyzers-off">With analyzers off</a> shows how to turn Trailblazor's on again and
+            keep the build fast.
+        </TbText>
+
         <DocsHeading Id="behavior" Text="Behavior" Class="docs-section" />
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
+            A parameter does nothing, and the log says the component has no such parameter
+        </TbText>
+        <TbText>
+            The name is misspelled or belongs to another component, so it became an HTML attribute that browsers ignore.
+            <code>&lt;TbTextField InputType="password"&gt;</code>, for example, shows a password as it's typed, because
+            the parameter is <code>Type</code>. Correct the name. The build reports this as
+            <a href="guides/analyzers#tb018">TB018</a> unless <a href="guides/analyzers#analyzers-off">analyzers are
+            off</a>.
+        </TbText>
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
             Another library's date picker or dropdown opens beneath a dialog, or can't be clicked
         </TbText>

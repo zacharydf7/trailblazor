@@ -84,6 +84,10 @@
   </Target>
 
   <ItemGroup>
+    <Compile Include="..\Trailblazor.Analyzers\HtmlAttributes.cs" Link="HtmlAttributes.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="Trailblazor.Tests" />
     <!-- So a test's dialog can find its own content among others of its type. -->
     <InternalsVisibleTo Include="Trailblazor.Testing" />

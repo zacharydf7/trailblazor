@@ -2,8 +2,8 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <!-- The fixture is a Razor project of its own, built by a test. -->
-    <DefaultItemExcludes>$(DefaultItemExcludes);Fixture/**</DefaultItemExcludes>
+    <!-- Each is a Razor project of its own, built by a test. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);Fixture/**;AnalyzersOff/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>

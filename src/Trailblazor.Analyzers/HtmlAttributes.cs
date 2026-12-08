@@ -3,7 +3,8 @@ using System.Text.RegularExpressions;
 namespace Trailblazor.Analyzers;
 
 // The attributes a component may pass on to its element: HTML's own and SVG's common ones, aria-*, data-*, an
-// event such as onclick (as @onclick writes it), and the patterns an app lists in .editorconfig.
+// event such as onclick (as @onclick writes it), and the patterns an app lists in .editorconfig. The library compiles
+// this file too, for the warning it logs about an attribute as the page runs.
 internal static class HtmlAttributes
 {
     // The .editorconfig key that lists an app's own attributes, separated by commas, with * for any text.
@@ -33,11 +34,14 @@ internal static class HtmlAttributes
         "transform", "viewbox", "xmlns",
     };
 
-    private static readonly Regex Event = new("^on[a-z]+$", RegexOptions.CultureInvariant);
-
-    public static bool IsKnown(string name, string? appPatterns) =>
+    public static bool IsHtml(string name) =>
         Known.Contains(name) || name.StartsWith("aria-", StringComparison.OrdinalIgnoreCase)
-        || name.StartsWith("data-", StringComparison.OrdinalIgnoreCase) || Event.IsMatch(name)
+        || name.StartsWith("data-", StringComparison.OrdinalIgnoreCase) || IsEvent(name);
+
+    private static bool IsEvent(string name) => name.Length > 2 && name.StartsWith("on", StringComparison.Ordinal)
+        && name.All(letter => letter is >= 'a' and <= 'z');
+
+    public static bool IsKnown(string name, string? appPatterns) => IsHtml(name)
         || (appPatterns ?? "").Split(',').Select(pattern => pattern.Trim()).Where(pattern => pattern.Length > 0)
             .Any(pattern => Regex.IsMatch(name, "^" + Regex.Escape(pattern).Replace(@"\*", ".*") + "$",
                 RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));

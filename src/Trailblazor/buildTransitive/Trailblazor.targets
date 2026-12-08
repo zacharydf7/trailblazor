@@ -13,4 +13,16 @@
     </ItemGroup>
   </Target>
 
+  <!-- The same test as the compiler's, where RunAnalyzers wins. A project that gets Trailblazor through another project
+       imports this file but not the analyzer, so it gets no warning. -->
+  <Target Name="_WarnTrailblazorAnalyzersOff" BeforeTargets="CoreCompile"
+          Condition="'$(TrailblazorWarnAboutAnalyzersOff)' != 'false' and '$(DesignTimeBuild)' != 'true' and ('$(RunAnalyzers)' == 'false' or ('$(RunAnalyzers)' == '' and '$(RunAnalyzersDuringBuild)' == 'false'))">
+    <ItemGroup>
+      <_TrailblazorAnalyzer Include="@(Analyzer)" Condition="'%(Filename)' == 'Trailblazor.Analyzers'" />
+    </ItemGroup>
+    <Warning Condition="'@(_TrailblazorAnalyzer)' != ''" Code="TB100" File="$(MSBuildProjectFullPath)"
+             HelpLink="https://trailblazor.dev/guides/analyzers#analyzers-off"
+             Text="Trailblazor's analyzer is off in this project, so the build won't report mistakes such as a misspelled parameter. Set RunAnalyzers to true, or set TrailblazorWarnAboutAnalyzersOff to false to hide this warning." />
+  </Target>
+
 </Project>

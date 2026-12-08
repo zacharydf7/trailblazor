@@ -65,6 +65,9 @@ public partial class TbErrorBoundary
     private string RetryText => Labels.Retry ?? Localizer[TbStrings.ErrorBoundaryRetry];
 
     /// <inheritdoc />
+    protected override void OnParametersSet() => AttributeCheck.Check(Services, this, AdditionalAttributes);
+
+    /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         Telemetry.Rendered(TelemetryName);

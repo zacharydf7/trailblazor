@@ -7,6 +7,7 @@
         <TbTableOfContentsItem TargetId="rules" Text="Rules" />
         <TbTableOfContentsItem TargetId="what-it-can-see" Text="What it can see" />
         <TbTableOfContentsItem TargetId="turning-a-rule-off" Text="Turning a rule off" />
+        <TbTableOfContentsItem TargetId="analyzers-off" Text="With analyzers off" />
         <TbTableOfContentsItem TargetId="your-own-attributes" Text="Your own attributes" />
         <TbTableOfContentsItem TargetId="related" Text="Related" />
     </Contents>
@@ -453,10 +454,6 @@
         </TbText>
         <CodeBlock Label="MyApp.csproj" Code="@NoWarn" />
         <TbText>
-            <code>RunAnalyzersDuringBuild</code> set to <code>false</code> turns off every analyzer as the project
-            builds, Trailblazor's included.
-        </TbText>
-        <TbText>
             With <code>RunAnalyzersDuringBuild</code> on, as it is by default, ASP.NET Core's own Blazor analyzers run
             too. In a project that treats warnings as errors, their warnings fail the build, most often BL0007 and
             BL0008.
@@ -464,6 +461,28 @@
             <code>.editorconfig</code>.
         </TbText>
         <CodeBlock Label="MyApp.csproj" Code="@WarningsNotAsErrors" />
+
+        <DocsHeading Id="analyzers-off" Text="With analyzers off" Class="docs-section" />
+        <TbText>
+            Some projects set <code>RunAnalyzers</code> or <code>RunAnalyzersDuringBuild</code> to <code>false</code> to
+            build faster. That turns off every analyzer, Trailblazor's included, and the build shows warning TB100. To
+            turn them back on, set <code>RunAnalyzers</code> to <code>true</code>, which wins over
+            <code>RunAnalyzersDuringBuild</code>. To keep the build fast, turn off only the .NET SDK's own analyzers,
+            with <code>EnableNETAnalyzers</code>.
+        </TbText>
+        <CodeBlock Label="MyApp.csproj" Code="@OwnAnalyzersOff" />
+        <TbText>
+            To leave the analyzers off without the warning, set <code>TrailblazorWarnAboutAnalyzersOff</code> to
+            <code>false</code>.
+        </TbText>
+        <TbText>
+            With analyzers on or off, a Trailblazor component also logs a warning as the app runs for a name that starts
+            with a capital letter and is neither a parameter nor HTML, once for each component and name. This catches a
+            name passed along with <code>@@attributes</code>, which the analyzer can't see. It doesn't read
+            <code>trailblazor_known_attributes</code>, so write an attribute of your own in lowercase. To log it only in
+            Development, set <code>WarnAboutUnknownAttributes</code> where the app calls <code>AddTrailblazor</code>.
+        </TbText>
+        <CodeBlock Label="Program.cs" Code="@WarnInDevelopment" />
 
         <DocsHeading Id="your-own-attributes" Text="Your own attributes" Class="docs-section" />
         <TbText>
@@ -521,6 +540,18 @@
             as it renders
         Search.razor(7,54): warning TB007: TbOption's value is int, but the TbSelect
             it's in holds string
+        """;
+
+    private const string OwnAnalyzersOff = """
+        <PropertyGroup>
+          <RunAnalyzers>true</RunAnalyzers>
+          <EnableNETAnalyzers>false</EnableNETAnalyzers>
+        </PropertyGroup>
+        """;
+
+    private const string WarnInDevelopment = """
+        builder.Services.AddTrailblazor(options =>
+            options.WarnAboutUnknownAttributes = builder.Environment.IsDevelopment());
         """;
 
     private const string KnownAttributes = """
