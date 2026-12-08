@@ -57,19 +57,6 @@ public class SiteTests : DocsTest
     }
 
     [Fact]
-    public void NavMenu_ShouldListUpcomingComponentsUnlinkedWithTheirStage_WhenRendered()
-    {
-        var upcoming = UpcomingCatalog.Current[0];
-
-        var item = Render<NavMenu>().FindAll("li")
-            .Single(item => item.TextContent.Contains(upcoming.Component.Title)
-                && item.TextContent.Contains(upcoming.Label));
-
-        Assert.Empty(item.QuerySelectorAll("a"));
-        Assert.Equal(upcoming.Label, item.QuerySelector(".docs-nav__stage")!.TextContent);
-    }
-
-    [Fact]
     public void MainLayout_ShouldStartWithALinkThatSkipsToTheContent_WhenRendered()
     {
         Navigation.NavigateTo("guides/testing#bunit");

@@ -19,11 +19,9 @@ public partial class BehaviorChecklistTests
     {
         var names = Checklists().Select(Path.GetFileNameWithoutExtension).ToList();
         var pages = ExampleCatalog.All.Select(example => example.Name).ToList();
-        // A checklist is written before its component is built, so a component still on the roadmap may have one.
-        var upcoming = UpcomingCatalog.All.Select(component => component.Title.ToLowerInvariant().Replace(' ', '-'));
 
         Assert.Empty(pages.Except(names));
-        Assert.Empty(names.Except(pages).Except(upcoming));
+        Assert.Empty(names.Except(pages));
     }
 
     [Fact]

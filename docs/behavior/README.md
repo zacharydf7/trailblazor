@@ -5,13 +5,12 @@ WAI-ARIA Authoring Practices pattern asks for, and what the same control does in
 that stays open after a click isn't a missing feature, but it is a gap in behavior people expect, and a checklist finds
 gaps like that before a user does.
 
-Write the checklist before building a new component, and keep it up to date as the component changes. A component
-with no behavior of its own, such as a layout helper, still has a file that says so.
+Write the checklist before building a new component, commit it with the component's page, and keep it up to date as
+the component changes. A component with no behavior of its own, such as a layout helper, still has a file that says so.
 
 ## Format
 
-Name the file after the component's catalog name, such as `tree-view.md`, or for a component still on the roadmap,
-after its title there, such as `pdf-viewer.md`.
+Name the file after the component's catalog name, such as `tree-view.md`.
 
 ```markdown
 # Tree view

@@ -345,18 +345,6 @@ The same idea gets the same name on every component.
   exceptions it lists with their reasons. It also fails for a component with a `Labels` record that reads a string
   the record doesn't word, apart from the app-wide strings and the components it lists with their reasons.
 
-## Upcoming components
-
-The docs site's navigation lists each component still to come under its category. `UpcomingCatalog.All` names each one
-with its category and the issue that tracks it, and the issue sets its badge: "Coming soon" when the issue is in
-progress or its milestone is the current phase, and "Planned" otherwise. `UpcomingCatalog.CurrentPhase` names the
-current phase's milestone; change it when the next phase starts. Bugs, review findings and polish to shipped components
-go in the Maintenance milestone, which isn't a phase; a phase's milestone holds only the work the roadmap plans for it,
-and closes when that work is done. Add the `in progress` label to an issue when work on it starts and close it when the
-component ships; remove the component's entry from `All` in the change that adds its page. The Docs workflow fetches the
-issues again on every publish; `docs/update-roadmap.sh` refreshes the committed copy,
-`docs/Trailblazor.Docs.Examples/roadmap.json`.
-
 ## Breaking changes
 
 From 1.0, Trailblazor follows [Semantic Versioning](https://semver.org/): a patch release fixes bugs, a minor release

@@ -25,7 +25,6 @@
                       LogicalName="Scenarios/Bunit/%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\tests\Trailblazor.BrowserTests\Scenarios\*.cs"
                       LogicalName="Scenarios/Playwright/%(Filename)%(Extension)" />
-    <EmbeddedResource Include="roadmap.json" LogicalName="Roadmap/roadmap.json" />
     <EmbeddedResource Include="..\Trailblazor.Docs\Pages\Guides\*.razor" LogicalName="Guides/%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\src\Trailblazor\wwwroot\*.css"
                       Exclude="..\..\src\Trailblazor\wwwroot\trailblazor.bundle.css"
