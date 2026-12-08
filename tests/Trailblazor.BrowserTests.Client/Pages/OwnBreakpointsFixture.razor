@@ -1,0 +1,49 @@
+@page "/own-breakpoints"
+
+@Content("page")
+
+<div class="tb-own-breakpoints" style="inline-size: 700px">@Content("wide")</div>
+
+<div style="block-size: 400px">
+    <TbSplitter>
+        <TbSplitterPane Label="Pane" Size="30" class="tb-own-breakpoints">@Content("pane")</TbSplitterPane>
+        <TbSplitterPane Label="Rest" />
+    </TbSplitter>
+</div>
+
+<TbDockManager @bind-Layout="_layout" AriaLabel="Dock" Style="block-size: 400px">
+    <TbDockPanel Id="panel" Title="Panel" class="tb-own-breakpoints">@Content("panel")</TbDockPanel>
+    <TbDockPanel Id="rest" Title="Rest" />
+</TbDockManager>
+
+<TbDataGrid Items="_trails" StackBelow="Breakpoint.Sm" AriaLabel="Trails" class="tb-own-breakpoints"
+            style="inline-size: 500px">
+    <TbColumn Title="Name" Field="trail => trail.Name" />
+</TbDataGrid>
+
+<TbDrawer Open Modal="false" Title="Drawer" class="tb-own-breakpoints">@Content("drawer")</TbDrawer>
+
+@code {
+    private DockLayout _layout = new(new DockSplit(new DockGroup("panel"), new DockGroup("rest") { Size = 2 }));
+
+    private readonly List<Trail> _trails = [new("Cedar Loop")];
+
+    private sealed record Trail(string Name);
+
+    private static RenderFragment Content(string name) =>
+        @<div>
+            <TbGrid>
+                <TbGridItem SpanSm="6"><span data-testid="@($"{name}-item-1")">First item</span></TbGridItem>
+                <TbGridItem SpanSm="6"><span data-testid="@($"{name}-item-2")">Second item</span></TbGridItem>
+            </TbGrid>
+            <TbStack RowFrom="Breakpoint.Sm">
+                <span data-testid="@($"{name}-stacked-1")">First stacked</span>
+                <span data-testid="@($"{name}-stacked-2")">Second stacked</span>
+            </TbStack>
+            <TbFieldRow LabelPosition="FieldLabelPosition.Start" data-testid="@($"{name}-fields")">
+                <TbTextField TValue="string" Label="Trail" />
+            </TbFieldRow>
+            <TbHide Below="Breakpoint.Sm"><span data-testid="@($"{name}-from")">From sm</span></TbHide>
+            <span class="tb-hide-from-sm" data-testid="@($"{name}-below")">Below sm</span>
+        </div>;
+}

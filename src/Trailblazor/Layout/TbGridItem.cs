@@ -4,7 +4,8 @@ using Microsoft.AspNetCore.Components.Rendering;
 namespace Trailblazor;
 
 /// <summary>One item in a <see cref="TbGrid"/>, taking as much of its row as it asks for at each width: some of the
-/// grid's 12 columns, the room left in the row, or what its content needs.</summary>
+/// grid's 12 columns, the room left in the row, or what its content needs. The widths are the window's, or inside an
+/// element with the <c>tb-own-breakpoints</c> class, that element's.</summary>
 public sealed class TbGridItem : TbComponentBase
 {
     private const int Columns = 12;

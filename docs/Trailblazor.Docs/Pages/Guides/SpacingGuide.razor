@@ -11,6 +11,7 @@
         <TbTableOfContentsItem TargetId="text-alignment" Text="Text alignment" />
         <TbTableOfContentsItem TargetId="sticky" Text="Sticky bars" />
         <TbTableOfContentsItem TargetId="hide-by-breakpoint" Text="Show or hide by breakpoint" />
+        <TbTableOfContentsItem TargetId="own-breakpoints" Text="A panel's own breakpoints" />
         <TbTableOfContentsItem TargetId="layouts" Text="With TbStack and TbGrid" />
         <TbTableOfContentsItem TargetId="which-wins" Text="Which style wins" />
         <TbTableOfContentsItem TargetId="related" Text="Related" />
@@ -199,9 +200,10 @@
                 before it's interactive, without a flash of the other.
             </li>
             <li>
-                They follow the window's width, not the width of the box the element sits in. The
-                <code>StackBelow</code> of a table, data grid or splitter and a dock manager's
-                <code>CompactBelow</code> measure their own box instead, so they also respond in a narrow panel.
+                They follow the window's width, unless a box around the element has
+                <a href="guides/spacing#own-breakpoints">its own breakpoints</a>. The <code>StackBelow</code> of a table,
+                data grid or splitter and a dock manager's <code>CompactBelow</code> always measure their own box, so
+                they also respond in a narrow panel.
             </li>
             <li>
                 What they hide is hidden from screen readers too, but it still renders and reaches the browser. For
@@ -217,6 +219,29 @@
         <TbText>
             The table's page shows it working under <a href="components/table#cards-on-a-phone">Cards on a phone</a>.
         </TbText>
+
+        <DocsHeading Id="own-breakpoints" Text="A panel's own breakpoints" Class="docs-section" />
+        <TbText>
+            In a wide window, a form in a narrow dock panel, splitter pane or drawer gets the form's wide layout, because
+            breakpoints follow the window. Put <code>tb-own-breakpoints</code> on the panel, and the layouts in it follow
+            the panel's width instead: a <a href="components/grid">grid</a>'s spans and offsets, a
+            <a href="components/stack">stack</a>'s <code>RowFrom</code>, a
+            <a href="components/field-row">field row</a>'s labels, <code>TbHide</code> and the <code>tb-hide-*</code>
+            classes.
+        </TbText>
+        <CodeBlock Label="A drawer with its own breakpoints" Code="@OwnBreakpoints" />
+        <ul>
+            <li>
+                It works on any element whose width doesn't come from its content, such as a panel, a card or a grid
+                itself. One sized to its content, such as an item in a row stack without <code>Grow</code>, shrinks to
+                nothing.
+            </li>
+            <li>
+                A <code>TbMediaQuery</code>, an alternating timeline and a dialog opened from code still follow the
+                window. A <code>TbDialog</code> or <code>TbDrawer</code> written inside the panel follows the panel,
+                even though it opens over the page, so give it the class too.
+            </li>
+        </ul>
 
         <DocsHeading Id="layouts" Text="With TbStack and TbGrid" Class="docs-section" />
         <TbText>
@@ -300,6 +325,15 @@
                 <li><TbCard Title="@trail.Name" Subtitle="@trail.Length" Outlined /></li>
             }
         </TbStack>
+        """;
+
+    private const string OwnBreakpoints = """
+        <TbDrawer @bind-Open="_open" Title="New trip" class="tb-own-breakpoints">
+            <TbGrid>
+                <TbGridItem SpanSm="6"><TbTextField Label="Trailhead" @bind-Value="_trailhead" /></TbGridItem>
+                <TbGridItem SpanSm="6"><TbTextField Label="Meeting place" @bind-Value="_place" /></TbGridItem>
+            </TbGrid>
+        </TbDrawer>
         """;
 
     private const string Together = """

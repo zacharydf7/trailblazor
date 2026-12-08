@@ -246,6 +246,74 @@ public class LayoutTests(BrowserFixture fixture) : BrowserTest(fixture)
         }
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Layout_ShouldFollowItsBoxInsteadOfTheWindow_WhenTheBoxHasItsOwnBreakpoints(string browser)
+    {
+        var page = await OpenAtWidthAsync(browser, "/own-breakpoints", width: 1400);
+        await ExpectLayoutAsync(page, "page", wide: true);
+        await ExpectLayoutAsync(page, "wide", wide: true);
+        await ExpectLayoutAsync(page, "pane", wide: false);
+        await ExpectLayoutAsync(page, "panel", wide: false);
+        await ExpectLayoutAsync(page, "drawer", wide: false);
+
+        await page.SetViewportSizeAsync(600, 900);
+        await ExpectLayoutAsync(page, "page", wide: false);
+        await ExpectLayoutAsync(page, "wide", wide: true);
+    }
+
+    private static async Task ExpectLayoutAsync(IPage page, string name, bool wide)
+    {
+        await Expect(page.GetByTestId($"{name}-from")).ToBeVisibleAsync(new() { Visible = wide });
+        await Expect(page.GetByTestId($"{name}-below")).ToBeVisibleAsync(new() { Visible = !wide });
+        foreach (var kind in new[] { "item", "stacked" })
+        {
+            var first = await BoxAsync(page, $"{name}-{kind}-1");
+            var second = await BoxAsync(page, $"{name}-{kind}-2");
+            Assert.True(wide == Math.Abs(first.Y - second.Y) < 1, $"{name}'s {kind}s are at {first.Y} and {second.Y}.");
+        }
+
+        var field = page.GetByTestId($"{name}-fields");
+        var label = (await field.Locator("[data-part=label]").BoundingBoxAsync())!;
+        var box = (await field.Locator("[data-part=control]").BoundingBoxAsync())!;
+        Assert.True(wide == label.Y + label.Height > box.Y, $"{name}'s label is at {label.Y} and its box at {box.Y}.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DataGrid_ShouldStillStackItsRows_WhenItHasItsOwnBreakpoints(string browser)
+    {
+        var page = await OpenAtWidthAsync(browser, "/own-breakpoints", width: 1400);
+
+        await Expect(page.GetByRole(AriaRole.Table, new() { Name = "Trails" }).Locator("tbody tr"))
+            .ToHaveCSSAsync("display", "flex");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Grid_ShouldShowAsManyEqualColumnsAsFit_WhenGivenAMinColumnWidth(string browser)
+    {
+        var page = await OpenAtWidthAsync(browser, "/examples/grid/fit", width: 1400);
+        var cards = page.Locator(".tb-grid--fit > li");
+
+        var wide = await BoxesAsync();
+        await page.SetViewportSizeAsync(390, 900);
+        var narrow = await BoxesAsync();
+
+        Assert.All(wide, box => Assert.Equal(wide[0].Width, box.Width, tolerance: 1));
+        Assert.True(wide[0].Width >= 14 * 16, $"A column was {wide[0].Width}px.");
+        Assert.True(wide.Count(box => Math.Abs(box.Y - wide[0].Y) < 1) > 1, "The cards should share a row.");
+        Assert.Single(narrow, box => Math.Abs(box.Y - narrow[0].Y) < 1);
+
+        async Task<List<LocatorBoundingBoxResult>> BoxesAsync()
+        {
+            var boxes = new List<LocatorBoundingBoxResult>();
+            foreach (var card in await cards.AllAsync())
+            {
+                boxes.Add((await card.BoundingBoxAsync())!);
+            }
+
+            return boxes;
+        }
+    }
+
     private Task<IPage> OpenAtWidthAsync(string browser, string path, int width) =>
         OpenAsync(browser, path, new() { ViewportSize = new() { Width = width, Height = 900 } });
 

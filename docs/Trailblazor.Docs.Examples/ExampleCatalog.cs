@@ -6603,7 +6603,9 @@ public static class ExampleCatalog
                     + "`Wrap`s, it keeps its content's width, so the row wraps first. For empty space, use a "
                     + "[spacer](components/spacer).", typeof(StackGrowExample)),
                 new("responsive", "Column to row", "`RowFrom` keeps the items in a column on narrow screens and lays "
-                    + "them in a row from a breakpoint. The reading order stays the same either way.",
+                    + "them in a row from a breakpoint. It goes by the window's width, unless an element around the "
+                    + "stack has the [`tb-own-breakpoints` class](guides/spacing#own-breakpoints). The reading order "
+                    + "stays the same either way.",
                     typeof(StackResponsiveExample)),
                 new("element", "Element", "`As` renders the stack as another element, such as `LayoutElement.Nav` for "
                     + "a group of links or `LayoutElement.Ul` for a list. A list's items are `li` elements, written as "
@@ -6708,7 +6710,8 @@ public static class ExampleCatalog
                     + "than five characters in ZIP code, then leave the field to see the error.",
                     typeof(FieldRowErrorsExample)),
                 new("labels-beside", "Labels beside the boxes", "`LabelPosition=\"FieldLabelPosition.Start\"` puts "
-                    + "each label before its own box, each as wide as its text, so the whole row is one line. Below "
+                    + "each label before its own box, each as wide as its text, so the whole row is one line. In a "
+                    + "window, or a box with the [`tb-own-breakpoints` class](guides/spacing#own-breakpoints), below "
                     + "640px wide, the labels go back above the boxes. For labels that line up in a column, use "
                     + "[model fields](components/model-fields).", typeof(FieldRowLabelsExample)),
             ],
@@ -6739,12 +6742,14 @@ public static class ExampleCatalog
             [
                 "Use it for page layouts and cards whose columns line up across rows and change with the screen's "
                     + "width.",
+                "Use it with `MinColumnWidth` for cards of equal width, as many in a row as fit.",
             ],
             WhenNotToUse =
             [
                 "For items in one row or column with even gaps, use a [stack](components/stack).",
+                "For cards of different heights packed without gaps, use a [masonry](components/masonry).",
             ],
-            Related = ["stack", "container", "surface"],
+            Related = ["stack", "masonry", "container", "surface"],
             Sections =
             [
                 new("responsive-spans", "Responsive spans", "An item spans all 12 columns unless told otherwise. `Span` "
@@ -6759,6 +6764,14 @@ public static class ExampleCatalog
                 new("auto-and-grow", "Sizing to content", "`GridSpan.Auto` sizes an item to its content, and "
                     + "`GridSpan.Grow` takes what's left of its row. An item that doesn't fit starts the next row.",
                     typeof(GridAutoExample)),
+                new("fit", "As many columns as fit", "`MinColumnWidth` lays out equal columns at least that wide, as "
+                    + "many as fit in the grid, with no breakpoints. Its items need no `TbGridItem`. If all the items "
+                    + "fit in one row, they stretch to fill it.", typeof(GridFitExample)),
+                new("in-a-panel", "In a panel", "Spans follow the window's width, so a narrow panel in a wide window "
+                    + "gets the wide layout. Give the panel the `tb-own-breakpoints` class, and the grids, stacks and "
+                    + "hidden content in it follow the panel's width instead. Drag the separator until the Trip pane "
+                    + "is 640px wide, and its fields share a row. The [spacing guide](guides/spacing#own-breakpoints) "
+                    + "says where else the class works.", typeof(GridPanelExample)),
                 new("nested", "Nested grids", "A grid inside an item has its own 12 columns and its own `Gap`, the "
                     + "space between its items.", typeof(GridNestedExample)),
                 new("list", "List of cards", "Render the grid `As` `LayoutElement.Ul` and its items as "
@@ -7136,6 +7149,11 @@ public static class ExampleCatalog
                     + "`TabEnd` puts a count or a status dot after it, as on Mammals. That content is part of the "
                     + "tab's name, but the panel, the menus and the testing helpers still go by the title.",
                     typeof(DockManagerManyExample)),
+                new("panel-width", "Layouts that follow a panel", "Give a panel the `tb-own-breakpoints` class, and "
+                    + "[grid](components/grid) spans, a stack's `RowFrom` and `TbHide` in it follow the panel's width "
+                    + "instead of the window's. On a wide screen, choose Maximize in the Trip panel's menu to make it "
+                    + "at least 640px wide, and its fields share a row.",
+                    typeof(DockManagerBreakpointsExample)),
                 new("narrow", "Narrow docks", "A dock narrower than `CompactBelow`, 640 pixels unless set, is "
                     + "compact: where its layout puts groups side by side, it shows its docked panels as the tabs of "
                     + "one group that fills it, one panel at a time, in the groups' order. The layout keeps every "
@@ -8300,7 +8318,8 @@ public static class ExampleCatalog
                     + "narrower than a breakpoint, and `From` hides it from that width up. The widths are the "
                     + "`--tb-breakpoint-*` tokens' defaults: `Sm` 640px, `Md` 768px, `Lg` 1024px and `Xl` 1280px. "
                     + "Here a phone gets a button that calls and a wider window the number. Narrow the window below "
-                    + "768px to see them swap.", typeof(HideExample)),
+                    + "768px to see them swap. Inside an element with the [`tb-own-breakpoints` class]"
+                    + "(guides/spacing#own-breakpoints), `TbHide` follows that element's width.", typeof(HideExample)),
                 new("between", "Between two breakpoints", "With both, the content shows only between the two: "
                     + "`Below=\"Breakpoint.Sm\" From=\"Breakpoint.Lg\"` shows it from 640px up to 1023px. Resize the "
                     + "window to see each line give way to the next.", typeof(HideBetweenExample)),
@@ -8353,8 +8372,9 @@ public static class ExampleCatalog
                 {
                     Pitfall = true,
                 },
-                new("Both follow the window's width, not the width of the box they sit in. Media queries can't read "
-                    + "custom properties, so changing a `--tb-breakpoint-*` token doesn't move them."),
+                new("Both follow the window's width, though `TbHide` follows an element around it that has the "
+                    + "[`tb-own-breakpoints` class](guides/spacing#own-breakpoints). Media queries can't read custom "
+                    + "properties, so changing a `--tb-breakpoint-*` token doesn't move them."),
                 new("When `TbMediaQuery` switches, the content it leaves out is disposed and the other renders anew, "
                     + "so what someone typed there is lost. Keep that state in the page, or use `TbHide`, which keeps "
                     + "both."),

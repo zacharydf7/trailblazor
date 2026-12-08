@@ -15,6 +15,16 @@ public class TbGridTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldFitColumnsOfThatWidth_WhenGivenAMinColumnWidth()
+    {
+        var cut = Render<TbGrid>(parameters => parameters.Add(grid => grid.MinColumnWidth, "16rem"));
+
+        var grid = cut.Find(".tb-grid");
+        Assert.Contains("tb-grid--fit", grid.ClassList);
+        Assert.Contains("--_tb-grid-min-column: 16rem", grid.GetAttribute("style"));
+    }
+
+    [Fact]
     public void Render_ShouldTakeTheWholeRowWithNoOffsetAtEveryBreakpoint_WhenNoSpanIsSet()
     {
         var cut = Render<TbGridItem>();

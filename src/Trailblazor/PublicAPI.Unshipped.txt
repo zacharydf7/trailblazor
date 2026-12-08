@@ -14,3 +14,5 @@ Trailblazor.TrailblazorOptions.WarnAboutUnknownAttributes.get -> bool
 Trailblazor.TrailblazorOptions.WarnAboutUnknownAttributes.set -> void
 override Trailblazor.TbComponentBase.SetParametersAsync(Microsoft.AspNetCore.Components.ParameterView parameters) -> System.Threading.Tasks.Task!
 override Trailblazor.TbErrorBoundary.OnParametersSet() -> void
+Trailblazor.TbGrid.MinColumnWidth.get -> string?
+Trailblazor.TbGrid.MinColumnWidth.set -> void

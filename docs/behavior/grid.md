@@ -10,7 +10,8 @@ Nothing of its own. It only arranges its items, with no arrow keys between them.
 
 ## Pointer
 
-Nothing of its own. It only arranges its items.
+- [x] Spans and offsets change at each breakpoint of the window's width, or of the width of an element around the grid that has the `tb-own-breakpoints` class. `LayoutTests.Layout_ShouldFollowItsBoxInsteadOfTheWindow_WhenTheBoxHasItsOwnBreakpoints`
+- [x] With `MinColumnWidth`, it shows as many equal columns at least that wide as fit. `LayoutTests.Grid_ShouldShowAsManyEqualColumnsAsFit_WhenGivenAMinColumnWidth`, `TbGridTests.Render_ShouldFitColumnsOfThatWidth_WhenGivenAMinColumnWidth`
 
 ## Touch
 

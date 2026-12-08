@@ -10,7 +10,7 @@ Nothing of its own. It only arranges its items.
 
 ## Pointer
 
-Nothing of its own. It only arranges its items.
+- [x] With `RowFrom`, it's a column until a breakpoint of the window's width, or of the width of an element around it that has the `tb-own-breakpoints` class. `LayoutTests.Layout_ShouldFollowItsBoxInsteadOfTheWindow_WhenTheBoxHasItsOwnBreakpoints`
 
 ## Touch
 

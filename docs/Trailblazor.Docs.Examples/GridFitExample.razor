@@ -1,0 +1,15 @@
+<TbGrid MinColumnWidth="14rem" As="LayoutElement.Ul" aria-label="Trails nearby">
+    @foreach (var trail in Trails)
+    {
+        <li>
+            <TbSurface As="LayoutElement.Article" Outlined class="tb-p-3">
+                <TbText>@trail</TbText>
+            </TbSurface>
+        </li>
+    }
+</TbGrid>
+
+@code {
+    private static readonly string[] Trails =
+        ["Ridge loop", "Creek path", "Old mill", "Summit spur", "Lake shore", "Fire road"];
+}

@@ -1,0 +1,20 @@
+<TbDockManager @bind-Layout="_layout" AriaLabel="Trip planner" Style="block-size: 24rem">
+    <TbDockPanel Id="trip" Title="Trip" class="tb-own-breakpoints">
+        <div class="tb-p-3">
+            <TbGrid>
+                <TbGridItem SpanSm="6"><TbTextField Label="Trailhead" @bind-Value="_trailhead" /></TbGridItem>
+                <TbGridItem SpanSm="6"><TbTextField Label="Meeting place" @bind-Value="_place" /></TbGridItem>
+            </TbGrid>
+        </div>
+    </TbDockPanel>
+    <TbDockPanel Id="map" Title="Map">
+        <TbText class="tb-p-3">The map of the chosen trail.</TbText>
+    </TbDockPanel>
+</TbDockManager>
+
+@code {
+    private string? _trailhead;
+    private string? _place;
+
+    private DockLayout _layout = new(new DockSplit(new DockGroup("trip"), new DockGroup("map")));
+}

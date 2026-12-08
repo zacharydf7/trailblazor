@@ -3,7 +3,8 @@ using Microsoft.AspNetCore.Components.Rendering;
 
 namespace Trailblazor;
 
-/// <summary>Hides its content while the window is below or from a breakpoint's width. The stylesheet alone decides, so
+/// <summary>Hides its content while the window is below or from a breakpoint's width. Inside an element with the
+/// <c>tb-own-breakpoints</c> class, it goes by that element's width instead. The stylesheet alone decides, so
 /// the right content shows on a static page, and on a prerendered one before it's interactive. Hidden content still
 /// renders and reaches the browser; to leave it out, use a <see cref="TbMediaQuery"/>.</summary>
 public sealed class TbHide : TbComponentBase

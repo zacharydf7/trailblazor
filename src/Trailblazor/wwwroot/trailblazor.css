@@ -3420,26 +3420,51 @@
         flex-direction: row;
     }
 
-    /* A stack that turns into a row from a breakpoint; these widths repeat the --tb-breakpoint-* tokens. */
+    /* A stack that turns into a row from a breakpoint; these widths repeat the --tb-breakpoint-* tokens. They go
+       by the window's width or, inside a tb-own-breakpoints element, that element's. */
     @media (min-width: 640px) {
-        .tb-stack--row-from-sm {
+        .tb-stack--row-from-sm:where(:not(.tb-own-breakpoints *)) {
             flex-direction: row;
         }
     }
 
     @media (min-width: 768px) {
-        .tb-stack--row-from-md {
+        .tb-stack--row-from-md:where(:not(.tb-own-breakpoints *)) {
             flex-direction: row;
         }
     }
 
     @media (min-width: 1024px) {
-        .tb-stack--row-from-lg {
+        .tb-stack--row-from-lg:where(:not(.tb-own-breakpoints *)) {
             flex-direction: row;
         }
     }
 
     @media (min-width: 1280px) {
+        .tb-stack--row-from-xl:where(:not(.tb-own-breakpoints *)) {
+            flex-direction: row;
+        }
+    }
+
+    @container tb-breakpoints (min-width: 640px) {
+        .tb-stack--row-from-sm {
+            flex-direction: row;
+        }
+    }
+
+    @container tb-breakpoints (min-width: 768px) {
+        .tb-stack--row-from-md {
+            flex-direction: row;
+        }
+    }
+
+    @container tb-breakpoints (min-width: 1024px) {
+        .tb-stack--row-from-lg {
+            flex-direction: row;
+        }
+    }
+
+    @container tb-breakpoints (min-width: 1280px) {
         .tb-stack--row-from-xl {
             flex-direction: row;
         }
@@ -3580,8 +3605,29 @@
         align-self: center;
     }
 
-    /* Labels at the start share the boxes' line, each before its own box, until the window is narrow. */
+    /* Labels at the start share the boxes' line, each before its own box, until the window or a
+       tb-own-breakpoints element is narrow. */
     @media (min-width: 40rem) {
+        .tb-field-row--labels-start:where(:not(.tb-own-breakpoints *)) > .tb-field:has(> [data-part="control"]) {
+            grid-template-columns: auto minmax(0, 1fr);
+            column-gap: var(--tb-space-2);
+        }
+
+        .tb-field-row--labels-start:where(:not(.tb-own-breakpoints *)) > .tb-field:has(> [data-part="control"])
+            > :is([data-part="label"], .tb-field__label-row) {
+            grid-row: 2;
+            grid-column: 1;
+            align-self: center;
+            margin-block-start: var(--tb-space-1);
+        }
+
+        .tb-field-row--labels-start:where(:not(.tb-own-breakpoints *)) > .tb-field:has(> [data-part="control"])
+            > :not([data-part="label"], .tb-field__label-row) {
+            grid-column: 2;
+        }
+    }
+
+    @container tb-breakpoints (min-width: 40rem) {
         .tb-field-row--labels-start > .tb-field:has(> [data-part="control"]) {
             grid-template-columns: auto minmax(0, 1fr);
             column-gap: var(--tb-space-2);
@@ -3631,6 +3677,16 @@
         gap: var(--_tb-grid-gap);
     }
 
+    /* With MinColumnWidth, as many equal columns as fit, whatever the items' spans. */
+    .tb-grid--fit {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(var(--_tb-grid-min-column), 100%), 1fr));
+    }
+
+    .tb-grid--fit > .tb-grid-item {
+        margin-inline-start: 0;
+    }
+
     /* A column is the grid's width less its eleven gaps, over twelve; TbGridItem sizes its span in columns. */
     .tb-grid-item {
         --_tb-grid-column: calc((100% - 11 * var(--_tb-grid-gap)) / 12);
@@ -3663,27 +3719,55 @@
 
     /* These widths repeat the --tb-breakpoint-* tokens, because media queries can't read custom properties. */
     @media (min-width: 640px) {
-        .tb-grid-item {
+        .tb-grid-item:where(:not(.tb-own-breakpoints *)) {
             flex: var(--_tb-grid-flex-sm);
             margin-inline-start: calc(var(--_tb-grid-offset-sm) * (var(--_tb-grid-column) + var(--_tb-grid-gap)));
         }
     }
 
     @media (min-width: 768px) {
-        .tb-grid-item {
+        .tb-grid-item:where(:not(.tb-own-breakpoints *)) {
             flex: var(--_tb-grid-flex-md);
             margin-inline-start: calc(var(--_tb-grid-offset-md) * (var(--_tb-grid-column) + var(--_tb-grid-gap)));
         }
     }
 
     @media (min-width: 1024px) {
-        .tb-grid-item {
+        .tb-grid-item:where(:not(.tb-own-breakpoints *)) {
             flex: var(--_tb-grid-flex-lg);
             margin-inline-start: calc(var(--_tb-grid-offset-lg) * (var(--_tb-grid-column) + var(--_tb-grid-gap)));
         }
     }
 
     @media (min-width: 1280px) {
+        .tb-grid-item:where(:not(.tb-own-breakpoints *)) {
+            flex: var(--_tb-grid-flex-xl);
+            margin-inline-start: calc(var(--_tb-grid-offset-xl) * (var(--_tb-grid-column) + var(--_tb-grid-gap)));
+        }
+    }
+
+    @container tb-breakpoints (min-width: 640px) {
+        .tb-grid-item {
+            flex: var(--_tb-grid-flex-sm);
+            margin-inline-start: calc(var(--_tb-grid-offset-sm) * (var(--_tb-grid-column) + var(--_tb-grid-gap)));
+        }
+    }
+
+    @container tb-breakpoints (min-width: 768px) {
+        .tb-grid-item {
+            flex: var(--_tb-grid-flex-md);
+            margin-inline-start: calc(var(--_tb-grid-offset-md) * (var(--_tb-grid-column) + var(--_tb-grid-gap)));
+        }
+    }
+
+    @container tb-breakpoints (min-width: 1024px) {
+        .tb-grid-item {
+            flex: var(--_tb-grid-flex-lg);
+            margin-inline-start: calc(var(--_tb-grid-offset-lg) * (var(--_tb-grid-column) + var(--_tb-grid-gap)));
+        }
+    }
+
+    @container tb-breakpoints (min-width: 1280px) {
         .tb-grid-item {
             flex: var(--_tb-grid-flex-xl);
             margin-inline-start: calc(var(--_tb-grid-offset-xl) * (var(--_tb-grid-column) + var(--_tb-grid-gap)));
@@ -12704,51 +12788,105 @@
         border: 0;
     }
 
+    /* The layouts inside follow this element's width instead of the window's. The second name keeps a data grid's
+       StackBelow working on the same element, whose own container this replaces. */
+    .tb-own-breakpoints {
+        container: tb-breakpoints tb-row-stack / inline-size;
+    }
+
     /* Hidden below or from a breakpoint. These widths repeat the --tb-breakpoint-* tokens, which media queries can't
        read, and !important keeps an app's own display rule, outside any layer, from showing what they hide. */
     @media (width < 640px) {
-        .tb-hide-below-sm {
+        .tb-hide-below-sm:where(:not(.tb-own-breakpoints *)) {
             display: none !important;
         }
     }
 
     @media (width >= 640px) {
-        .tb-hide-from-sm {
+        .tb-hide-from-sm:where(:not(.tb-own-breakpoints *)) {
             display: none !important;
         }
     }
 
     @media (width < 768px) {
-        .tb-hide-below-md {
+        .tb-hide-below-md:where(:not(.tb-own-breakpoints *)) {
             display: none !important;
         }
     }
 
     @media (width >= 768px) {
-        .tb-hide-from-md {
+        .tb-hide-from-md:where(:not(.tb-own-breakpoints *)) {
             display: none !important;
         }
     }
 
     @media (width < 1024px) {
-        .tb-hide-below-lg {
+        .tb-hide-below-lg:where(:not(.tb-own-breakpoints *)) {
             display: none !important;
         }
     }
 
     @media (width >= 1024px) {
-        .tb-hide-from-lg {
+        .tb-hide-from-lg:where(:not(.tb-own-breakpoints *)) {
             display: none !important;
         }
     }
 
     @media (width < 1280px) {
-        .tb-hide-below-xl {
+        .tb-hide-below-xl:where(:not(.tb-own-breakpoints *)) {
             display: none !important;
         }
     }
 
     @media (width >= 1280px) {
+        .tb-hide-from-xl:where(:not(.tb-own-breakpoints *)) {
+            display: none !important;
+        }
+    }
+
+    @container tb-breakpoints (width < 640px) {
+        .tb-hide-below-sm {
+            display: none !important;
+        }
+    }
+
+    @container tb-breakpoints (width >= 640px) {
+        .tb-hide-from-sm {
+            display: none !important;
+        }
+    }
+
+    @container tb-breakpoints (width < 768px) {
+        .tb-hide-below-md {
+            display: none !important;
+        }
+    }
+
+    @container tb-breakpoints (width >= 768px) {
+        .tb-hide-from-md {
+            display: none !important;
+        }
+    }
+
+    @container tb-breakpoints (width < 1024px) {
+        .tb-hide-below-lg {
+            display: none !important;
+        }
+    }
+
+    @container tb-breakpoints (width >= 1024px) {
+        .tb-hide-from-lg {
+            display: none !important;
+        }
+    }
+
+    @container tb-breakpoints (width < 1280px) {
+        .tb-hide-below-xl {
+            display: none !important;
+        }
+    }
+
+    @container tb-breakpoints (width >= 1280px) {
         .tb-hide-from-xl {
             display: none !important;
         }

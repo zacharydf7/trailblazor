@@ -11,7 +11,8 @@ public sealed class TbStack : TbComponentBase
     public bool Row { get; set; }
 
     /// <summary>Lays the items out in a column below this breakpoint and in a row from it, such as
-    /// <see cref="Breakpoint.Md"/> for a row from 768px. <see cref="Row"/> makes it a row at every width.</summary>
+    /// <see cref="Breakpoint.Md"/> for a row from 768px. It goes by the window's width or, inside an element with the
+    /// <c>tb-own-breakpoints</c> class, that element's. <see cref="Row"/> makes it a row at every width.</summary>
     [Parameter]
     public Breakpoint? RowFrom { get; set; }
 
