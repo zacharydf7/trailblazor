@@ -62,8 +62,9 @@
 </section>
 
 @code {
-    // The tests type and read dates and times as English writes them, whatever the machine's culture.
-    private static readonly CultureInfo English = new("en-US");
+    // The tests type and read dates and times as English writes them, whatever the machine's culture. Linux's own
+    // pattern puts a narrow space before AM.
+    private static readonly CultureInfo English = new("en-US") { DateTimeFormat = { ShortTimePattern = "h:mm tt" } };
 
     private static readonly IReadOnlyList<string> Colors = ["#ff0000", "#0000ff"];
 
