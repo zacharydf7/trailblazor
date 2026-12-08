@@ -73,6 +73,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     private CancellationTokenSource? _checking;
     private Task _check = Task.CompletedTask;
     private TValue? _checkingValue;
+    private bool _answered;
     // What ValidationAsync last found, and the value it checked; Messages is null when the check threw.
     private (TValue? Value, List<string>? Messages)? _checked;
     // A check that a form's validation starts says nothing aloud, as the rest of that validation doesn't.
@@ -167,8 +168,10 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
 
     /// <summary>Checks a value with a slow call, such as asking the server whether a name is already taken, and
     /// returns its error messages, if any. It runs once <see cref="Validation"/> and the field's own checks pass. A
-    /// newer value cancels the check still running by canceling its token. <see cref="TbForm.ValidateAsync"/> and a
-    /// submit wait for it, and a check that throws counts as failed until it's run again.</summary>
+    /// newer value cancels the check still running by canceling its token. <see cref="TbForm.ValidateAsync()"/> and a
+    /// submit wait for it. A value that passes isn't checked again until it changes, the form's messages are reset, or
+    /// <see cref="TbForm.ValidateAsync(bool)"/> asks for a recheck. If the check fails or throws, the next submit runs
+    /// it again.</summary>
     [Parameter]
     public Func<TValue?, CancellationToken, Task<IEnumerable<string>>>? ValidationAsync { get; set; }
 
@@ -1131,12 +1134,11 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         }
         else if (ValidationAsync is not null)
         {
-            if (CheckedMessages is { } found)
-            {
-                _messages.AddRange(found);
-            }
-            // A form validating while a check runs waits for it rather than starting it again.
-            else if (_check.IsCompleted || _checking!.IsCancellationRequested || !SameValue(_checkingValue, Value))
+            var found = CheckedMessages;
+            _messages.AddRange(found ?? []);
+            // A form that validates asks again about a value that failed, but waits for a check that's still running.
+            if ((found is null || (_validationRequested && found.Count > 0))
+                && (_check.IsCompleted || _checking!.IsCancellationRequested || !SameValue(_checkingValue, Value)))
             {
                 Check(Value);
             }
@@ -1152,7 +1154,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     // A check has started for the value the field holds and hasn't answered. This reads the field's state, not the
     // check's task, which is still finishing when its answer first renders.
     private bool IsChecking => ValidationAsync is not null && _checking?.IsCancellationRequested == false
-        && SameValue(_checkingValue, Value) && !(_checked is { } found && SameValue(found.Value, Value));
+        && SameValue(_checkingValue, Value) && !_answered;
 
     private bool CheckFailed => _checked is { Messages: null } found && SameValue(found.Value, Value);
 
@@ -1161,6 +1163,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         _checking?.Cancel();
         _checking = new CancellationTokenSource();
         _checkingValue = value;
+        _answered = false;
         _check = CheckAsync(value, announce: !_validationRequested, _checking.Token);
     }
 
@@ -1196,6 +1199,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
 
         var before = Errors.ToList();
         _checked = (value, messages);
+        _answered = true;
         Validate();
         _editContext?.NotifyValidationStateChanged();
         if (announce)
@@ -1501,8 +1505,17 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     void IFormField.HideMessages()
     {
         _checking?.Cancel();
+        _checked = null;
         _messages.Clear();
         Store();
+    }
+
+    void IFormField.ForgetPass()
+    {
+        if (_checked is { Messages.Count: 0 })
+        {
+            _checked = null;
+        }
     }
 
     void IFormField.ShowMessages()

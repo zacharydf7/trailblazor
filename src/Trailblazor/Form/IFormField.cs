@@ -41,6 +41,9 @@ internal interface IFormField
     // Whether the field's ValidationAsync check is running for the value it holds and hasn't answered.
     bool IsChecking();
 
+    // Forgets that the field's ValidationAsync passed a value, so the next validation runs it again.
+    void ForgetPass();
+
     // Messages in the edit context that the field hides while it shows only its required message.
     IEnumerable<string> HiddenMessages();
 

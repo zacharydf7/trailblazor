@@ -182,6 +182,8 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 #### 2026-12-08
 
+- The new `TbForm.ShowErrorsAsync` shows a server's errors, keyed by property name, as in `ValidationProblemDetails.Errors`. Each field shows its own, and they go away when the field changes or the form is submitted again, unlike a field's `Error`, which stops the next submit until the app clears it (#1033).
+- A field's `ValidationAsync` check that returned messages runs again on the next submit or `ValidateAsync()`, even if the value hasn't changed, so "Couldn't check" doesn't block the form for good. `ResetValidationAsync()` and a form reset forget its answer, and the new `ValidateAsync(recheck: true)` also runs checks that passed, as when a save finds that a name has since been taken (#1032).
 - `TbPdfViewer` draws the Symbol and ZapfDingbats fonts right in a PDF that doesn't embed them, and its requests for them no longer fail with a 404. Both ship with the package. An app that serves static files with `UseStaticFiles()` adds a content type for `.pfb` (#1044).
 - In bUnit, a test that leaves a dialog unanswered for 10 seconds fails with a `TimeoutException` that names the dialog, instead of hanging. `FakeDialogService.AnswerTimeout` changes the time (#1041).
 - A `TbForm` updates `IsValid` and `Errors` when a component inside it adds or removes a field, and a field removed while it's invalid or checking raises `ValidationStatusChanged` with `None`, so a Save button that follows either one doesn't stay off (#1031).

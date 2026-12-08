@@ -10785,10 +10785,11 @@ public static class ExampleCatalog
                     + "form's submit and reset buttons. A field's own setting still applies when the form's is off, "
                     + "and other buttons in the form aren't affected.",
                     typeof(FormLockedExample)),
-                new("server-errors", "Server errors", "A field's `Error` shows what the server said, and blocks the "
-                    + "next submit until it is cleared, so clear it when the value changes. While the handler runs, "
-                    + "the form shows its submit button as busy and drops a second submit, so the page needs no "
-                    + "flag of its own.", typeof(FormServerExample)),
+                new("server-errors", "Server errors", "`ShowErrorsAsync` shows what the server said, given its "
+                    + "messages by property name. Each field shows its own, and focus moves to the first field that "
+                    + "has one. A message goes away when its field changes or the form is submitted again. While the "
+                    + "handler runs, the form shows its submit button as busy and drops a second submit, so the page "
+                    + "needs no flag of its own.", typeof(FormServerExample)),
                 new("error-summary", "Error summary", "`TbValidationSummary` lists the form's messages for you, each "
                     + "a link to its field: see [validation summary](components/validation-summary). Build your own, "
                     + "as here, when the summary should take focus on a failed submit. For a long form, list the "
@@ -10829,6 +10830,8 @@ public static class ExampleCatalog
                 "A failed submit reads out no messages, so a form with several errors doesn't speak them all at once. "
                     + "The user hears the field focus moves to, with its message.",
                 "A message that appears as someone edits a field, or an `Error` the parent sets, is read out once.",
+                "After `ShowErrorsAsync`, the user hears the field focus moves to, with its message, or just the "
+                    + "message when focus is already there. Any message that matches no field is read out.",
                 "A reset reads out nothing.",
             ],
             Accessibility =
@@ -10875,7 +10878,10 @@ public static class ExampleCatalog
             [
                 new("`IsValid` doesn't wait for a `ValidationAsync` check, so it can stay true while one runs. It "
                     + "counts a check's answer once it arrives, and a check that threw counts as failed. "
-                    + "`ValidateAsync` and a submit wait for every check."),
+                    + "`ValidateAsync` and a submit wait for every check that's running."),
+                new("A `ValidationAsync` check that failed runs again on the next submit or `ValidateAsync()`. One that "
+                    + "passed doesn't, unless the value changes, the form or its messages are reset, or you call "
+                    + "`ValidateAsync(recheck: true)`."),
                 new("`@bind-IsValid` checks the fields' `Validation`, and with `DataAnnotations` the model's "
                     + "annotations, without showing any message. When the app calls `AddValidation` and marks the "
                     + "model `[ValidatableType]`, it checks nested objects too, as a submit does. With "
@@ -10894,7 +10900,12 @@ public static class ExampleCatalog
                     + "field's `ValidationAsync` does. When the check of the whole model throws, that submit or "
                     + "`ValidateAsync()` fails; with `ValidateRenderedFieldsOnly`, so does any call that throws."),
                 new("A field's `Error`, like a `Required` field left empty, keeps the form from submitting and "
-                    + "`IsValid` false. `Invalid` marks a field without a message and doesn't stop a submit."),
+                    + "`IsValid` false. `Invalid` marks a field without a message and doesn't stop a submit, and "
+                    + "neither do messages from `ShowErrorsAsync`."),
+                new("`ShowErrorsAsync` finds a field by the property or variable it's bound to, whatever the name's "
+                    + "case: `email` finds one bound to `Email` or `_email`. With a `Model`, a path such as "
+                    + "`Address.City` or `Stops[0].City` works too. A message that matches no field shows in "
+                    + "`Errors` and a [validation summary](components/validation-summary)."),
                 new("A field bound to a `[Required]` text or nullable property is marked required. It shows one "
                     + "required message whether its `Required`, the model's `[Required]` or both apply, and the "
                     + "[guide](guides/forms#model-and-data-annotations) says which message."),

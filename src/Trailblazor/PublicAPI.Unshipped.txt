@@ -5,6 +5,8 @@ Trailblazor.TbHotkey.AllowEditingKey.set -> void
 virtual Trailblazor.TbDialogContent<TResult>.OnDismissAsync(Trailblazor.DialogDismissReason reason) -> System.Threading.Tasks.ValueTask
 Trailblazor.ReferenceKey
 Trailblazor.ReferenceKey.Equals(Trailblazor.ReferenceKey? other) -> bool
+Trailblazor.TbForm.ShowErrorsAsync(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, string![]!>>! errors) -> System.Threading.Tasks.Task!
+Trailblazor.TbForm.ValidateAsync(bool recheck) -> System.Threading.Tasks.Task<bool>!
 override Trailblazor.ReferenceKey.Equals(object? obj) -> bool
 override Trailblazor.ReferenceKey.GetHashCode() -> int
 static Trailblazor.ReferenceKey.Of(object! item) -> Trailblazor.ReferenceKey!

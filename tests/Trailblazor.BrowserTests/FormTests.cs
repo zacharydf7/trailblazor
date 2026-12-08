@@ -541,4 +541,30 @@ public class FormTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(Field(page, "Name")).ToBeFocusedAsync();
         await Expect(Field(page, "Nickname")).ToHaveAttributeAsync("aria-invalid", "true");
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ShowErrors_ShouldFocusTheFieldAndLetTheUserTryAgain_WhenTheServerFindsAnError(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/form/server-errors");
+        await Field(page, "Campsite").FillAsync("Ridge 12");
+
+        for (var time = 0; time < 2; time++)
+        {
+            await Button(page, "Reserve").ClickAsync();
+
+            await Expect(Field(page, "Campsite")).ToBeFocusedAsync();
+            await Expect(Field(page, "Campsite")).ToHaveAccessibleDescriptionAsync(new Regex("already taken. Choose"));
+        }
+
+        var announced = page.Locator("[data-part=announcer]").GetByText("Ridge 12 is already taken. Choose another campsite.");
+        await Expect(announced).ToHaveCountAsync(0);
+        // Focus is already in the field, so it doesn't move there and have the message read out.
+        await Field(page, "Campsite").PressAsync("Enter");
+        await Expect(announced).ToHaveCountAsync(1);
+
+        await Field(page, "Campsite").FillAsync("Ridge 14");
+        await Button(page, "Reserve").ClickAsync();
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("Reserved Ridge 14.");
+    }
 }

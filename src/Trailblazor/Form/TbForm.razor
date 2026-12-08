@@ -1,6 +1,8 @@
 @namespace Trailblazor
+@using System.Collections
 @using System.ComponentModel.DataAnnotations
 @using System.Diagnostics.CodeAnalysis
+@using System.Reflection
 @using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.Extensions.DependencyInjection
 @using Microsoft.Extensions.Options
@@ -12,6 +14,7 @@
 @inject JsModuleLoader Modules
 @inject IServiceProvider Services
 @inject FormRegistry Registry
+@inject IAnnouncer Announcer
 
 @* The fields check themselves, so the browser's own validation bubbles are turned off. *@
 <EditForm @attributes="FormAttributes" id="@Id" EditContext="_editContext" FormName="@FormName"
@@ -75,6 +78,12 @@
     // Whether Validator's last check of the whole model threw, or with ValidateRenderedFieldsOnly a property's check,
     // which fails the validation that started it.
     private bool _validatorFailed;
+    // What ShowErrorsAsync is showing, and the store that shows it.
+    private readonly List<(FieldIdentifier Field, string Message)> _shownErrors = [];
+    private ValidationMessageStore? _shownMessages;
+    // Whether to read out the first error's message if focus is already in its field, where moving it says nothing.
+    private bool _readFocusedError;
+    private bool _disposed;
 
     /// <inheritdoc />
     public TbForm() => _editContext = new EditContext(_noModel);
@@ -101,7 +110,7 @@
     public bool DataAnnotations { get; set; }
 
     /// <summary>Checks only the fields the form renders, for a form that shows part of a model, such as one step of a
-    /// wizard whose steps share the model. A submit or <see cref="ValidateAsync"/> checks each rendered field's
+    /// wizard whose steps share the model. A submit or <see cref="ValidateAsync()"/> checks each rendered field's
     /// property with the data annotations, and asks <see cref="Validator"/> about each one that belongs to the model
     /// itself, never the whole model, so empty properties on other steps don't block <see cref="OnValidSubmit"/>.
     /// Rules for the whole model, such as <c>IValidatableObject</c>, and a <see cref="Validator"/>'s rules for nested
@@ -114,14 +123,14 @@
 
     /// <summary>Checks the model with a validator of your own, such as a FluentValidation one. When a field bound to
     /// one of the model's own properties changes, it's called with the model, that property's name and a cancellation
-    /// token; on a submit or <see cref="ValidateAsync"/>, it's called with a null name to check the whole model, or
+    /// token; on a submit or <see cref="ValidateAsync()"/>, it's called with a null name to check the whole model, or
     /// with <see cref="ValidateRenderedFieldsOnly"/> with each rendered field's property name. It
     /// returns messages by property name, as FluentValidation's <c>ToDictionary()</c> does, and a field bound to a
     /// property shows that property's messages. A call for one property keeps only that property's messages; only the
     /// check of the whole model shows the rest, such as those under an empty name for the whole model, in
     /// <see cref="Errors"/>. A newer call for the same property, a check of the whole model, a reset or
     /// <see cref="ResetValidationAsync"/> cancels a call still running, and its answer is dropped.
-    /// <see cref="ValidateAsync"/> and a submit wait for every call. A call that throws goes to the renderer, as a
+    /// <see cref="ValidateAsync()"/> and a submit wait for every call. A call that throws goes to the renderer, as a
     /// field's <c>ValidationAsync</c> does, and a check of the whole model that throws makes that validation fail, as
     /// does any call that throws with <see cref="ValidateRenderedFieldsOnly"/>. It
     /// needs a <see cref="Model"/> or an <see cref="EditContext"/>.</summary>
@@ -227,7 +236,7 @@
     public EventCallback<IReadOnlyList<string>> ErrorsChanged { get; set; }
 
     /// <summary>Raised on submit instead of the form validating; check it yourself with
-    /// <see cref="ValidateAsync"/>. Focus stays where it is, so the handler can move it, for example to an error
+    /// <see cref="ValidateAsync()"/>. Focus stays where it is, so the handler can move it, for example to an error
     /// summary, or call <see cref="FocusFirstError"/> to send it to the first field with a message. The submit isn't
     /// counted under <see cref="TelemetryName"/>. A form with it throws if also given <see cref="OnValidSubmit"/> or
     /// <see cref="OnInvalidSubmit"/>.</summary>
@@ -336,6 +345,7 @@
         if (!ReferenceEquals(context, _editContext))
         {
             _editContext.OnFieldChanged -= OnFieldChanged;
+            _editContext.OnValidationRequested -= OnValidationRequested;
             _editContext.OnValidationStateChanged -= OnValidationStateChanged;
             _annotations?.Dispose();
             _annotations = null;
@@ -343,6 +353,8 @@
             _validatorFailed = false;
             _validatorMessages?.Clear();
             _validatorMessages = null;
+            ClearShownErrors();
+            _shownMessages = null;
             _editContext = context;
         }
 
@@ -373,8 +385,10 @@
         }
 
         _editContext.OnFieldChanged -= OnFieldChanged;
+        _editContext.OnValidationRequested -= OnValidationRequested;
         _editContext.OnValidationStateChanged -= OnValidationStateChanged;
         _editContext.OnFieldChanged += OnFieldChanged;
+        _editContext.OnValidationRequested += OnValidationRequested;
         _editContext.OnValidationStateChanged += OnValidationStateChanged;
         // The parent can change a value or the model without any field reporting it.
         _stale = true;
@@ -424,8 +438,22 @@
     }
 
     /// <summary>Shows every field's messages and returns whether the form is valid.</summary>
-    public async Task<bool> ValidateAsync()
+    public Task<bool> ValidateAsync() => ValidateAsync(recheck: false);
+
+    /// <summary>Shows every field's messages and returns whether the form is valid. With <paramref name="recheck"/>,
+    /// each field's <c>ValidationAsync</c> runs again, even for a value that passed. Use it when, for example, a save
+    /// fails because someone else has just taken the name.</summary>
+    public async Task<bool> ValidateAsync(bool recheck)
     {
+        if (recheck)
+        {
+            foreach (var field in _fields)
+            {
+                field.ForgetPass();
+            }
+        }
+
+        ClearShownErrors();
         // Code may have changed the model without any field reporting it.
         _modelPasses = null;
         if (Validator is not null && !ValidateRenderedFieldsOnly)
@@ -461,7 +489,7 @@
             await Task.WhenAll(running);
         }
 
-        var valid = !_validatorFailed && !CountedMessages().Any() && !_fields.Any(field => field.AwaitsCheck());
+        var valid = !_validatorFailed && BlockingMessages().Count == 0 && !_fields.Any(field => field.AwaitsCheck());
         await ReportAsync();
         return valid;
     }
@@ -496,14 +524,117 @@
             .SelectMany(field => _editContext.GetValidationMessages(field))
         : _editContext.GetValidationMessages();
 
+    private List<string> BlockingMessages()
+    {
+        var messages = CountedMessages().ToList();
+        foreach (var (_, message) in _shownErrors)
+        {
+            messages.Remove(message);
+        }
+
+        return messages;
+    }
+
+    /// <summary>Shows errors found after a submit, such as a server's, and moves focus to the first field with a
+    /// message. Key them by property name, as in <c>ValidationProblemDetails.Errors</c>. A field shows the messages for
+    /// the property it's bound to. Case and leading underscores don't matter, so <c>email</c> matches a field bound to
+    /// <c>Email</c> or <c>_email</c>. Messages for any other name, or an empty one, show in <see cref="Errors"/> and a
+    /// <see cref="TbValidationSummary"/>, and are read out.
+    /// <para>A field's messages go away when its value changes, and all of them go when the form next validates. They
+    /// never stop a submit, and they don't count in <see cref="IsValid"/>; for a message that does, set the field's
+    /// <c>Error</c>. Each call replaces the messages from the one before.</para></summary>
+    public async Task ShowErrorsAsync(IEnumerable<KeyValuePair<string, string[]>> errors)
+    {
+        ArgumentNullException.ThrowIfNull(errors);
+        // The user can leave the form while the server answers.
+        if (_disposed)
+        {
+            return;
+        }
+
+        ClearShownErrors();
+        _shownMessages ??= new ValidationMessageStore(_editContext);
+        foreach (var (name, messages) in errors)
+        {
+            var field = FieldNamed(name);
+            _shownMessages.Add(field, messages);
+            _shownErrors.AddRange(messages.Select(message => (field, message)));
+        }
+
+        _edits++;
+        try
+        {
+            _editContext.NotifyValidationStateChanged();
+        }
+        finally
+        {
+            _edits--;
+        }
+
+        // Focus reads out a field's messages, and nothing else reads the rest.
+        foreach (var (_, message) in _shownErrors.Where(error => error.Field.Equals(Of(""))))
+        {
+            Announcer.Polite(message);
+        }
+
+        if (_shownErrors.Any(error => !error.Field.Equals(Of(""))))
+        {
+            _readFocusedError = true;
+            FocusFirstError();
+        }
+
+        await ReportAsync();
+    }
+
+    // The rendered field an error's name refers to, such as "email" or "Address.City", or else the whole model.
+    private FieldIdentifier FieldNamed(string name)
+    {
+        var dot = name.LastIndexOf('.');
+        var owner = dot < 0 ? _editContext.Model : ValueAt(name[..dot]);
+        var member = name[(dot + 1)..].TrimStart('_');
+        // A name the model doesn't have can be a variable of the page's.
+        var anyOwner = dot < 0 && PropertyOf(owner!, member) is null;
+        return RenderedFields().Where(field => field.Model is not IFormField
+                && (anyOwner || ReferenceEquals(field.Model, owner))
+                && field.FieldName.TrimStart('_').Equals(member, StringComparison.OrdinalIgnoreCase))
+            .Select(field => (FieldIdentifier?)field).FirstOrDefault() ?? Of("");
+    }
+
+    // The object at a path from the model, such as "Address" or "Stops[0].Address".
+    private object? ValueAt(string path)
+    {
+        var value = (object?)_editContext.Model;
+        foreach (var part in path.Split(['.', '['], StringSplitOptions.RemoveEmptyEntries))
+        {
+            value = part.EndsWith(']')
+                ? int.TryParse(part[..^1], out var index) && value is IList items && index >= 0 && index < items.Count
+                    ? items[index] : null
+                : value is null ? null : PropertyOf(value, part)?.GetValue(value);
+        }
+
+        return value;
+    }
+
+    [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "As PropertyPasses.")]
+    private static PropertyInfo? PropertyOf(object owner, string name) =>
+        owner.GetType().GetProperties().FirstOrDefault(property => property.GetIndexParameters().Length == 0
+            && property.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+
+    private void ClearShownErrors()
+    {
+        _shownErrors.Clear();
+        _shownMessages?.Clear();
+    }
+
     /// <summary>Whether any field's <c>ValidationAsync</c> check is running, such as to turn off the submit button
     /// meanwhile. It raises no event of its own; a field's <c>ValidationStatusChanged</c> is the one to watch.</summary>
     public bool IsValidating => _fields.Any(member => member.IsChecking());
 
-    /// <summary>Hides the messages from the fields' own <c>Required</c> and <c>Validation</c> checks and from
-    /// <see cref="Validator"/>, as on a form the user hasn't touched yet, and cancels any <see cref="Validator"/> call
-    /// still running. Messages a validator such as <c>DataAnnotationsValidator</c> added stay until it validates
-    /// again.</summary>
+    /// <summary>Hides the messages from the fields' own <c>Required</c> and <c>Validation</c> checks, from
+    /// <see cref="Validator"/> and from <see cref="ShowErrorsAsync"/>, as on a form the user hasn't touched yet, and
+    /// cancels any <see cref="Validator"/> call still running. Messages a validator such as
+    /// <c>DataAnnotationsValidator</c> added stay until it validates again. Each field's <c>ValidationAsync</c> runs
+    /// again the next time the form validates, even for a value that passed.</summary>
     public async Task ResetValidationAsync()
     {
         foreach (var field in _fields)
@@ -514,6 +645,7 @@
         CancelValidatorCalls();
         _validatorMessages?.Clear();
         _validatorFailed = false;
+        ClearShownErrors();
 
         _edits++;
         try
@@ -530,13 +662,14 @@
 
     /// <summary>Takes every field back to the value its parent last gave it, or its value when
     /// <see cref="MarkAsSavedAsync"/> last ran, updating what it's bound to, and hides the messages from the fields'
-    /// own checks, from <see cref="DataAnnotations"/> and from <see cref="Validator"/>, as a button with
-    /// <see cref="ButtonType.Reset"/> does. It also cancels any <see cref="Validator"/> call still running. Focus stays
-    /// where it is. A field's <c>Error</c> from the parent stays. A message from a validator inside the form stays
-    /// too, unless the reset changes the field's value, in which case the validator checks the field again. A field
-    /// goes back to the last value its parent set on its own, not one it set in answer to an edit, such as a trimmed
-    /// one. Text still being typed in a focused input isn't part of the reset: if the field's value doesn't change,
-    /// the text stays and becomes the value once it's committed.</summary>
+    /// own checks, from <see cref="DataAnnotations"/>, from <see cref="Validator"/> and from
+    /// <see cref="ShowErrorsAsync"/>, as a button with <see cref="ButtonType.Reset"/> does. It also cancels any
+    /// <see cref="Validator"/> call still running. Focus stays where it is. A field's <c>Error</c> from the parent
+    /// stays. A message from a validator inside the form stays too, unless the reset changes the field's value, in
+    /// which case the validator checks the field again. A field goes back to the last value its parent set on its own,
+    /// not one it set in answer to an edit, such as a trimmed one. Text still being typed in a focused input isn't part
+    /// of the reset: if the field's value doesn't change, the text stays and becomes the value once it's
+    /// committed.</summary>
     public async Task ResetAsync()
     {
         // Counted in finally, after the app's OnReset, since the fields show their values again before it runs.
@@ -558,6 +691,8 @@
         _edits++;
         try
         {
+            // Before the fields, each of which has a validator check it again while it shows another's message.
+            ClearShownErrors();
             foreach (var field in _fields.ToList())
             {
                 await field.ResetAsync();
@@ -695,6 +830,8 @@
     {
         if (OnSubmit.HasDelegate)
         {
+            ClearShownErrors();
+            _editContext.NotifyValidationStateChanged();
             await OnSubmit.InvokeAsync(context);
             return;
         }
@@ -737,7 +874,12 @@
         try
         {
             var module = await Modules.ImportAsync("./_content/Trailblazor/form.js");
-            await module.InvokeVoidAsync("focusFirstError", Id);
+            var read = _readFocusedError;
+            _readFocusedError = false;
+            if (await module.InvokeAsync<string?>("focusFirstError", Id) is { } message && read)
+            {
+                Announcer.Polite(message);
+            }
         }
         catch (JSDisconnectedException)
         {
@@ -748,6 +890,12 @@
     private void OnFieldChanged(object? sender, FieldChangedEventArgs e)
     {
         _modelPasses = null;
+        if (_shownErrors.RemoveAll(error => error.Field.Equals(e.FieldIdentifier)) > 0)
+        {
+            _shownMessages!.Clear(e.FieldIdentifier);
+            _editContext.NotifyValidationStateChanged();
+        }
+
         // Only the model's own properties have a name the Validator knows; a nested object's are checked on submit.
         if (Validator is not null && ReferenceEquals(e.FieldIdentifier.Model, _editContext.Model))
         {
@@ -857,6 +1005,9 @@
         _modelCall = null;
     }
 
+    // The app can validate its own EditContext without the form.
+    private void OnValidationRequested(object? sender, ValidationRequestedEventArgs e) => ClearShownErrors();
+
     private void OnValidationStateChanged(object? sender, ValidationStateChangedEventArgs e) => ReportFromEvent();
 
     // An event raised in a render batch, such as by a parent setting a field's Error, reports with the batch.
@@ -873,7 +1024,7 @@
     private async Task ReportAsync()
     {
         _stale = false;
-        var valid = !_fields.Any(field => field.HasProblems()) && !CountedMessages().Any()
+        var valid = !_fields.Any(field => field.HasProblems()) && BlockingMessages().Count == 0
             && (_modelPasses ??= await ModelPassesAsync());
         if (valid != IsValid)
         {
@@ -986,8 +1137,12 @@
         }
 
         _editContext.OnFieldChanged -= OnFieldChanged;
+        _editContext.OnValidationRequested -= OnValidationRequested;
         _editContext.OnValidationStateChanged -= OnValidationStateChanged;
         _annotations?.Dispose();
         CancelValidatorCalls();
+        // An EditContext of the app's outlives the form.
+        ClearShownErrors();
+        _disposed = true;
     }
 }

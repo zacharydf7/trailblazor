@@ -157,6 +157,75 @@ public class FieldValidationAsyncTests : BunitContext
         Assert.True(await validating);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Validate_ShouldAskAgainAndKeepTheMessageMeanwhile_WhenTheCheckFailed(bool recheck)
+    {
+        var cut = RenderForm();
+        cut.Find("input").Change("Robin");
+        await cut.InvokeAsync(() => _checks[0].Answer.SetResult(["Couldn't check."]));
+
+        var validating = cut.InvokeAsync(() => cut.Instance.ValidateAsync(recheck));
+        cut.WaitForAssertion(() => Assert.Equal(2, _checks.Count));
+        Assert.Equal("Couldn't check.", cut.Find("[data-part=error]").TextContent.Trim());
+        Assert.True(cut.Instance.IsValidating);
+        await cut.InvokeAsync(() => _checks[1].Answer.SetResult([]));
+
+        Assert.True(await validating);
+        Assert.False(cut.Instance.IsValidating);
+        Assert.Empty(cut.FindAll("[data-part=error]"));
+    }
+
+    [Fact]
+    public async Task Validate_ShouldPass_WhenErrorsAreShownWhileItWaits()
+    {
+        var cut = RenderForm();
+        cut.Find("input").Change("Robin");
+        var validating = cut.InvokeAsync(() => cut.Instance.ValidateAsync());
+        var errors = new Dictionary<string, string[]> { [""] = ["Couldn't save the draft."] };
+        await cut.InvokeAsync(() => cut.Instance.ShowErrorsAsync(errors));
+
+        await cut.InvokeAsync(() => _checks[0].Answer.SetResult([]));
+
+        Assert.True(await validating);
+    }
+
+    [Fact]
+    public async Task Validate_ShouldAskAgain_WhenTheMessagesWereReset()
+    {
+        var cut = RenderForm();
+        cut.Find("input").Change("Robin");
+        await cut.InvokeAsync(() => _checks[0].Answer.SetResult([]));
+        await cut.InvokeAsync(() => cut.Instance.ResetValidationAsync());
+
+        var validating = cut.InvokeAsync(() => cut.Instance.ValidateAsync());
+        cut.WaitForAssertion(() => Assert.Equal(2, _checks.Count));
+        await cut.InvokeAsync(() => _checks[1].Answer.SetResult(["That name is taken."]));
+
+        Assert.False(await validating);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Validate_ShouldAskAgainOnlyOnARecheck_WhenTheCheckPassed(bool recheck)
+    {
+        var cut = RenderForm();
+        cut.Find("input").Change("Robin");
+        await cut.InvokeAsync(() => _checks[0].Answer.SetResult([]));
+
+        var validating = cut.InvokeAsync(() => cut.Instance.ValidateAsync(recheck));
+        if (recheck)
+        {
+            cut.WaitForAssertion(() => Assert.Equal(2, _checks.Count));
+            await cut.InvokeAsync(() => _checks[1].Answer.SetResult(["That name is taken."]));
+        }
+
+        Assert.Equal(!recheck, await validating);
+        Assert.Equal(recheck ? 2 : 1, _checks.Count);
+    }
+
     [Fact]
     public async Task Validate_ShouldNotWaitForACanceledCheck_WhenTheValueNowFailsItsOtherChecks()
     {

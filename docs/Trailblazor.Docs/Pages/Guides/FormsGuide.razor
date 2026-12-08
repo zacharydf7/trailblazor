@@ -208,13 +208,24 @@
 
         <DocsHeading Id="server-errors" Text="Server errors" Class="docs-section" />
         <TbText>
-            Some checks only the server can make. Set the field's <code>Error</code> to what it said. The field shows the
-            message and reads it out once, and the form won't submit again until you clear it, so clear it when the
-            value changes. Then move focus to the field with <code>FocusAsync()</code>.
+            Some checks only the server can make. Give its messages to the form's <code>ShowErrorsAsync</code>, keyed
+            by property name, as in <code>ValidationProblemDetails.Errors</code>. Each field shows its own messages, and
+            focus moves to the first field that has one. A message goes away when its field changes or the form is
+            submitted again, so the user can always try again.
         </TbText>
-        <CodeBlock Label="An error from the server" Code="@ServerError" />
+        <CodeBlock Label="Errors from the server" Code="@ServerErrors" />
         <TbText>
-            An error that isn't about one field, such as a lost connection, goes in a
+            A message whose name matches no field is read out, but it shows on the page only in a
+            <a href="components/validation-summary">validation summary</a>, so add one if the server can send such
+            messages. <a href="components/form#server-errors">Server errors</a> on the Form page shows this running.
+        </TbText>
+        <TbText>
+            In a form, prefer this to a field's <code>Error</code>, which stays until you clear it and keeps the form
+            from submitting until you do. <code>Error</code> suits a rule worked out from the form's own values, such as
+            <a href="guides/forms#custom-validation">comparing two fields</a>.
+        </TbText>
+        <TbText>
+            An error that isn't about the form's values, such as a lost connection, goes in a
             <a href="components/alert">danger alert</a> above the form, which is read out as it appears. Keep what the
             user typed, so they can try again.
         </TbText>
@@ -249,6 +260,13 @@
                         </td>
                     </tr>
                     <tr>
+                        <th scope="row"><code>ValidationAsync</code></th>
+                        <td>
+                            When the value changes, and when the form validates, unless that value has already
+                            passed. The message shows once the check answers
+                        </td>
+                    </tr>
+                    <tr>
                         <th scope="row"><code>Error</code></th>
                         <td>As soon as the parent sets it</td>
                     </tr>
@@ -258,8 +276,13 @@
         <TbText>
             The form validates on a submit, and when you call <code>ValidateAsync()</code>. A text field's value changes
             as the user leaves it or presses Enter, or as they type with <code>UpdateOnInput</code>.
-            <code>ResetValidationAsync()</code> hides the fields' messages and <code>Validator</code>'s again, as on a
-            form nobody has touched.
+            <code>ResetValidationAsync()</code> hides the messages from the fields, <code>Validator</code> and
+            <code>ShowErrorsAsync</code> again, as on a form nobody has touched.
+        </TbText>
+        <TbText>
+            A value that passed its <code>ValidationAsync</code> check can stop being right, as when someone else takes
+            the name before the form saves. If the save fails for that reason, call
+            <code>ValidateAsync(recheck: true)</code> to run every field's check again and show what it finds.
         </TbText>
         <TbText>
             <code>@@bind-IsValid</code> is different. It updates as the form changes and never shows a message.
@@ -625,21 +648,25 @@
         </TbForm>
         """;
 
-    private const string ServerError = """
-        <TbTextField @ref="_siteField" Label="Campsite" @bind-Value="_site"
-                     @bind-Value:after="() => _siteError = null" Error="@_siteError" />
+    private const string ServerErrors = """
+        <TbForm @ref="_form" Model="_reservation" OnValidSubmit="ReserveAsync">
+            <TbTextField Label="Campsite" @bind-Value="_reservation.Site" Required />
+            <TbButton Type="ButtonType.Submit">Reserve</TbButton>
+        </TbForm>
 
         @code {
             private async Task ReserveAsync()
             {
-                _siteError = await SendToServerAsync(_site);
-                if (_siteError is not null)
+                var response = await Http.PostAsJsonAsync("reservations", _reservation);
+                if (response.StatusCode == HttpStatusCode.BadRequest)
                 {
-                    // Show the error first, so a screen reader hears it with the field.
-                    StateHasChanged();
-                    await _siteField.FocusAsync();
+                    // Such as {"errors": {"Site": ["Ridge 12 is already taken. Choose another campsite."]}}.
+                    var problem = await response.Content.ReadFromJsonAsync<Problem>();
+                    await _form.ShowErrorsAsync(problem!.Errors);
                 }
             }
+
+            private sealed record Problem(Dictionary<string, string[]> Errors);
         }
         """;
 
