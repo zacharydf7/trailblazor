@@ -94,7 +94,9 @@ internal sealed class ToastFrame : ComponentBase, IDisposable
         builder.AddAttribute(22, "class", "tb-toast__message");
         if (Toast.Options.Content is { } content)
         {
-            builder.AddContent(23, content);
+            builder.OpenComponent<FieldHost>(23);
+            builder.AddComponentParameter(24, nameof(FieldHost.ChildContent), content);
+            builder.CloseComponent();
         }
         else
         {

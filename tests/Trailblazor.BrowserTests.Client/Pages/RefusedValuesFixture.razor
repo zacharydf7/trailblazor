@@ -1,0 +1,116 @@
+@page "/refused-values"
+
+@* The fields whose browser state Blazor must put back, on a page that counts each change and refuses it: with Value and
+   ValueChanged in the first section, and @@bind-Value:get and :set in the second. The other sections take every change. *@
+<p data-testid="changes">@_changes</p>
+<BusyRenders />
+<section aria-label="Handler">
+    <TbTextField TValue="string" Label="Text" Value="@Text" ValueChanged="RefuseText" UpdateOnInput />
+    <TbCheckbox TValue="bool" Label="Checkbox" Value="false" ValueChanged="RefuseFlag" />
+    <TbSwitch Label="Switch" Value="true" ValueChanged="RefuseFlag" />
+    <TbCheckboxGroup TItem="string" Label="Group" Value="Trees" ValueChanged="RefuseTrees">
+        <TbCheckboxItem TValue="string" Value="@("Pine")">Pine</TbCheckboxItem>
+        <TbCheckboxItem TValue="string" Value="@("Oak")">Oak</TbCheckboxItem>
+    </TbCheckboxGroup>
+    <TbRadioGroup TValue="string" Label="Radios" Value="@Text" ValueChanged="RefuseText">
+        <TbRadio TValue="string" Value="@("Pine")">Pine</TbRadio>
+        <TbRadio TValue="string" Value="@("Oak")">Oak</TbRadio>
+    </TbRadioGroup>
+    <TbRating Label="Rating" Value="2" ValueChanged="RefuseRating" />
+    <TbDatePicker TDate="DateOnly" Label="Date" Value="Day" ValueChanged="RefuseDay" />
+    <TbTimePicker TTime="TimeOnly" Label="Time" Value="Time" ValueChanged="RefuseTime" />
+    <TbDateTimePicker TDateTime="DateTime" Label="Start" Value="Start" ValueChanged="RefuseStart" />
+    <TbColorPicker Label="Color" Palette="Colors" Value="#ff0000" ValueChanged="RefuseText" />
+    <TbSignaturePad Label="Signature" Value="Signed" ValueChanged="RefuseSignature" />
+    <TbTagInput Label="Tags" Value="Trees" ValueChanged="RefuseTrees" />
+    <TbRichTextEditor Label="Notes" Value="@Html" ValueChanged="RefuseText" />
+</section>
+<section aria-label="Bind">
+    <TbTextField TValue="string" Label="Text" @bind-Value:get="Text" @bind-Value:set="RefuseText" UpdateOnInput />
+    <TbCheckbox TValue="bool" Label="Checkbox" @bind-Value:get="Off" @bind-Value:set="RefuseFlag" />
+    <TbSwitch Label="Switch" @bind-Value:get="On" @bind-Value:set="RefuseFlag" />
+    <TbCheckboxGroup TItem="string" Label="Group" @bind-Value:get="Trees" @bind-Value:set="RefuseTrees">
+        <TbCheckboxItem TValue="string" Value="@("Pine")">Pine</TbCheckboxItem>
+        <TbCheckboxItem TValue="string" Value="@("Oak")">Oak</TbCheckboxItem>
+    </TbCheckboxGroup>
+    <TbRadioGroup TValue="string" Label="Radios" @bind-Value:get="Text" @bind-Value:set="RefuseText">
+        <TbRadio TValue="string" Value="@("Pine")">Pine</TbRadio>
+        <TbRadio TValue="string" Value="@("Oak")">Oak</TbRadio>
+    </TbRadioGroup>
+    <TbRating Label="Rating" @bind-Value:get="Two" @bind-Value:set="RefuseRating" />
+    <TbDatePicker TDate="DateOnly" Label="Date" @bind-Value:get="Day" @bind-Value:set="RefuseDay" />
+    <TbTimePicker TTime="TimeOnly" Label="Time" @bind-Value:get="Time" @bind-Value:set="RefuseTime" />
+    <TbDateTimePicker TDateTime="DateTime" Label="Start" @bind-Value:get="Start" @bind-Value:set="RefuseStart" />
+    <TbColorPicker Label="Color" Palette="Colors" @bind-Value:get="Red" @bind-Value:set="RefuseText" />
+    <TbSignaturePad Label="Signature" @bind-Value:get="Signed" @bind-Value:set="RefuseSignature" />
+    <TbTagInput Label="Tags" @bind-Value:get="Trees" @bind-Value:set="RefuseTrees" />
+    <TbRichTextEditor Label="Notes" @bind-Value:get="Html" @bind-Value:set="RefuseText" />
+</section>
+<section aria-label="Kept">
+    <TbDatePicker TDate="DateOnly" Label="Date" @bind-Value="_day" />
+    <TbTimePicker TTime="TimeOnly" Label="Time" @bind-Value="_time" />
+    <TbDateTimePicker TDateTime="DateTime" Label="Start" @bind-Value="_start" />
+</section>
+<section aria-label="Add">
+    <TbForm OnSubmit="Add">
+        <TbTextField Label="Tree" @bind-Value="_tree" Required />
+        <TbButton Type="ButtonType.Submit">Add</TbButton>
+    </TbForm>
+    <p data-testid="added">@string.Join(", ", _added)</p>
+</section>
+
+@code {
+    private static readonly IReadOnlyList<string> Colors = ["#ff0000", "#0000ff"];
+
+    private static readonly Signature Signed = new([new([new(50, 50), new(150, 120)])]);
+
+    private readonly List<string> _added = [];
+    private int _changes;
+    private string? _tree;
+    private DateOnly? _day = new(2026, 1, 1);
+    private TimeOnly? _time = new(9, 0);
+    private DateTime? _start = new(2026, 1, 1, 9, 0, 0);
+
+    private static string? Text => "Pine";
+
+    // A new list on each render, as from LINQ.
+    private static IReadOnlyList<string> Trees => ["Pine"];
+
+    private static string? Html => "<p>Pine</p>";
+
+    private static bool Off => false;
+
+    private static bool On => true;
+
+    private static int Two => 2;
+
+    private static DateOnly? Day => new(2026, 1, 1);
+
+    private static TimeOnly? Time => new(9, 0);
+
+    private static DateTime? Start => new(2026, 1, 1, 9, 0, 0);
+
+    private static string? Red => "#ff0000";
+
+    private void Add()
+    {
+        _added.Add(_tree!);
+        _tree = "";
+    }
+
+    private void RefuseText(string? text) => _changes++;
+
+    private void RefuseFlag(bool flag) => _changes++;
+
+    private void RefuseTrees(IReadOnlyList<string>? trees) => _changes++;
+
+    private void RefuseRating(int rating) => _changes++;
+
+    private void RefuseDay(DateOnly? day) => _changes++;
+
+    private void RefuseTime(TimeOnly? time) => _changes++;
+
+    private void RefuseStart(DateTime? start) => _changes++;
+
+    private void RefuseSignature(Signature? signature) => _changes++;
+}

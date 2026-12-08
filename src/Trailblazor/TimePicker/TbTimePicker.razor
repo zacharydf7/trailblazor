@@ -7,14 +7,8 @@
     {
         var times = ListTimes;
         var start = StartTime(times);
-        @* The box shows and reads times in the culture's form, and the list offers one for each step. Tests wait for
-           the committed time, which data-value gives them in 24-hour form. *@
-        <input @attributes="ControlAttributes" @ref="_input" data-part="input" id="@InputId" name="@InputNameAttribute"
-               type="text" autocomplete="off" value="@Text" @onchange="args => SetTextAsync(args.Value as string)"
-               data-value="@(IsoOf(Value) ?? "")" role="combobox"
-               aria-autocomplete="none" aria-expanded="false" aria-controls="@ListboxId" disabled="@Disabled"
-               readonly="@ReadOnly" aria-required="@AriaRequired" aria-invalid="@(ShowsInvalid ? "true" : null)"
-               aria-describedby="@InputDescribedBy" class="@ClassNames.Join("tb-field__input", Classes?.Input)" />
+        @* The box shows and reads times in the culture's form, and the list offers one for each step. *@
+        @Input
         <div @ref="_listbox" id="@ListboxId" popover="manual" role="listbox" data-part="listbox"
              aria-labelledby="@(ShownLabel is null ? null : LabelId)"
              class="tb-select__listbox">
@@ -40,6 +34,37 @@
 </text>, Start, Joined(End, RendererInfo.IsInteractive && !Disabled && !ReadOnly ? Toggle : null))
 
 @code {
+    // Method groups keep their handler ids between renders, unlike @bind's closures; value syncs as with @bind.
+    private RenderFragment Input => builder =>
+    {
+        builder.OpenElement(0, "input");
+        builder.AddMultipleAttributes(1, ControlAttributes);
+        builder.AddAttribute(2, "data-part", "input");
+        builder.AddAttribute(3, "id", InputId);
+        builder.AddAttribute(4, "name", InputNameAttribute);
+        builder.AddAttribute(5, "type", "text");
+        builder.AddAttribute(6, "autocomplete", "off");
+        builder.AddAttribute(7, "value", Text);
+        builder.AddAttribute(8, "onchange", EventCallback.Factory.Create<ChangeEventArgs>(this, OnTextAsync));
+        builder.SetUpdatesAttributeName("value");
+        // Tests wait for the committed time, which data-value gives them in 24-hour form.
+        builder.AddAttribute(9, "data-value", IsoOf(Value) ?? "");
+        builder.AddAttribute(10, "role", "combobox");
+        builder.AddAttribute(11, "aria-autocomplete", "none");
+        builder.AddAttribute(12, "aria-expanded", "false");
+        builder.AddAttribute(13, "aria-controls", ListboxId);
+        builder.AddAttribute(14, "disabled", Disabled);
+        builder.AddAttribute(15, "readonly", ReadOnly);
+        builder.AddAttribute(16, "aria-required", AriaRequired);
+        builder.AddAttribute(17, "aria-invalid", ShowsInvalid ? "true" : null);
+        builder.AddAttribute(18, "aria-describedby", InputDescribedBy);
+        builder.AddAttribute(19, "class", ClassNames.Join("tb-field__input", Classes?.Input));
+        builder.AddElementReferenceCapture(20, input => _input = input);
+        builder.CloseElement();
+    };
+
+    private Task OnTextAsync(ChangeEventArgs args) => SetTextAsync(args.Value as string);
+
     // The keys open the list from the box, so the button is for a pointer and stays out of the Tab order.
     private RenderFragment Toggle => @<TbIconButton Icon="BuiltInIcons.Clock" AriaLabel="@OpenLabel" Size="Size.Small"
                                                     tabindex="-1" aria-describedby="@ClearDescribedBy"

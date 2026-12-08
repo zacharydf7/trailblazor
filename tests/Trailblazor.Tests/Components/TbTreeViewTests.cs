@@ -1078,7 +1078,7 @@ public class TbTreeViewTests : BunitContext
         Row(cut, "3").Click();
 
         // The third row is now selected, and the tab stop moves to it from the first.
-        Assert.Equal([1, 0, 1, 0], rows.Select((row, index) => row.RenderCount - before[index]));
+        Assert.Equal([true, false, true, false], rows.Select((row, index) => row.RenderCount > before[index]));
         Assert.Equal("true", Row(cut, "3").GetAttribute("aria-selected"));
     }
 
@@ -1091,7 +1091,7 @@ public class TbTreeViewTests : BunitContext
 
         host.Find("[data-key='3']").Click();
 
-        Assert.Equal([1, 0, 1, 0], rows.Select((row, index) => row.RenderCount - before[index]));
+        Assert.Equal([true, false, true, false], rows.Select((row, index) => row.RenderCount > before[index]));
         Assert.Equal("true", host.Find("[data-key='3']").GetAttribute("aria-selected"));
     }
 

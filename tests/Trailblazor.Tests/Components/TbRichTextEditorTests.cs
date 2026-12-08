@@ -1012,6 +1012,53 @@ public class TbRichTextEditorTests : BunitContext
     }
 
     [Fact]
+    public async Task Value_ShouldReachTheScript_WhenASlowAppRefusesAChangeAfterTakingOne()
+    {
+        var page = Render<RefusingEditor>();
+        var cut = page.FindComponent<TbRichTextEditor>();
+        var typed = new[] { ChangeAsync(cut, "<p>a</p>"), ChangeAsync(cut, "<p>ab</p>") };
+
+        await page.InvokeAsync(() => page.Instance.Answer(true));
+        page.WaitForAssertion(() => Assert.Equal(["<p>a</p>", "<p>ab</p>"], page.Instance.Asked));
+        await page.InvokeAsync(() => page.Instance.Answer(false));
+        await Task.WhenAll(typed);
+
+        Assert.Equal("<p>a</p>", cut.Instance.Value);
+        Assert.Equal("<p>a</p>", _handle.Invocations["setValue"][^1].Arguments[0]);
+    }
+
+    [Fact]
+    public async Task Value_ShouldLeaveWhatTheUserTyped_WhenASlowAppWritesTheSameDocumentAnotherWay()
+    {
+        var page = Render<RefusingEditor>(parameters => parameters
+            .Add(editor => editor.Rewrite, html => html.Replace("<p>", "<P>", StringComparison.Ordinal)));
+        var cut = page.FindComponent<TbRichTextEditor>();
+        var typed = new[] { ChangeAsync(cut, "<p>a</p>"), ChangeAsync(cut, "<p>ab</p>") };
+
+        await page.InvokeAsync(() => page.Instance.Answer(true));
+        page.WaitForAssertion(() => Assert.Equal(["<p>a</p>", "<p>ab</p>"], page.Instance.Asked));
+        await page.InvokeAsync(() => page.Instance.Answer(true));
+        await Task.WhenAll(typed);
+
+        Assert.Equal("<P>ab</p>", cut.Instance.Value);
+        Assert.Empty(_handle.Invocations["setValue"]);
+    }
+
+    [Fact]
+    public async Task ValueChanged_ShouldAskOnce_WhenASlowAppRefusesAChangeToHtmlTheEditorWritesAnotherWay()
+    {
+        var page = Render<RefusingEditor>(parameters => parameters.Add(editor => editor.Value, "Ridge"));
+        var cut = page.FindComponent<TbRichTextEditor>();
+        var typed = ChangeAsync(cut, "<p>Ridges</p>");
+
+        await page.InvokeAsync(() => page.Instance.Answer(false));
+        await typed;
+
+        Assert.Equal(["<p>Ridges</p>"], page.Instance.Asked);
+        Assert.Equal("<p>Ridge</p>", _handle.Invocations["setValue"][^1].Arguments[0]);
+    }
+
+    [Fact]
     public async Task Value_ShouldReachTheScript_WhenAParentThatKeepsNoValueClearsTheEditor()
     {
         var cut = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Notes")
@@ -1229,6 +1276,47 @@ public class TbRichTextEditorTests : BunitContext
             foreach (var finished in waiting)
             {
                 finished.SetResult();
+            }
+        }
+    }
+
+    // Takes or refuses each change only once the test answers.
+    private sealed class RefusingEditor : ComponentBase
+    {
+        private TaskCompletionSource<bool> _answer = new();
+
+        [Parameter]
+        public string? Value { get; set; }
+
+        // How the app writes a change it takes.
+        [Parameter]
+        public Func<string, string> Rewrite { get; set; } = html => html;
+
+        public List<string> Asked { get; } = [];
+
+        public void Answer(bool takes)
+        {
+            var answer = _answer;
+            _answer = new();
+            answer.SetResult(takes);
+        }
+
+        protected override void BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder builder)
+        {
+            builder.OpenComponent<TbRichTextEditor>(0);
+            builder.AddComponentParameter(1, nameof(TbRichTextEditor.Label), "Notes");
+            builder.AddComponentParameter(2, nameof(TbRichTextEditor.Value), Value);
+            builder.AddComponentParameter(3, nameof(TbRichTextEditor.ValueChanged),
+                EventCallback.Factory.Create<string>(this, AskAsync));
+            builder.CloseComponent();
+        }
+
+        private async Task AskAsync(string html)
+        {
+            Asked.Add(html);
+            if (await _answer.Task)
+            {
+                Value = Rewrite(html);
             }
         }
     }

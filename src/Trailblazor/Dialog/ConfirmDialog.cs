@@ -47,7 +47,9 @@ internal sealed class ConfirmDialog : TbDialogContent<bool>
             builder.OpenElement(6, "div");
             builder.AddAttribute(7, "id", Dialog.DescriptionId);
             builder.AddAttribute(8, "data-part", "message");
-            builder.AddContent(9, Content);
+            builder.OpenComponent<FieldHost>(9);
+            builder.AddComponentParameter(10, nameof(FieldHost.ChildContent), Content);
+            builder.CloseComponent();
             builder.CloseElement();
         }
         else

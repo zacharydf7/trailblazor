@@ -2204,7 +2204,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
             InsertTemplate is null ? 0 : index, place,
             Virtualize ? _inside[index] : null, node.Id == focusId, row.SetSize, row.Position, ContextOf(node),
             Equals(_rename?.Key, node.Key) ? _rename : null, Equals(_menuMoves?.Key, node.Key) ? _menuMoves : null));
-        builder.AddComponentParameter(2, nameof(TreeItemRow.Content),
+        builder.AddComponentParameter(2, nameof(TreeItemRow.ChildContent),
             (RenderFragment)(rowBuilder => RenderRow(rowBuilder, row, index, place, focusId)));
         builder.CloseComponent();
     }

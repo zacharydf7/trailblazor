@@ -7,17 +7,7 @@
 @Layout(Classes, @<text>
     @if (RendererInfo.IsInteractive)
     {
-        @* Tests type dates in the field's format and wait for the committed date, which data-format, data-culture and
-           data-value give them. *@
-        <input @attributes="ControlAttributes" @ref="_input" data-part="input" id="@InputId" name="@InputNameAttribute"
-               type="text" autocomplete="off" value="@Text" @onchange="args => SetTextAsync(args.Value as string)"
-               data-format="@DateFormat" data-pick="@PickMark(Pick)" data-culture="@DateCulture.Name"
-               data-value="@(Chosen is { } committed ? Iso(committed) : "")"
-               placeholder="@(Placeholder ?? FormatHint(DateFormat, Localizer))"
-               disabled="@Disabled" readonly="@ReadOnly"
-               aria-required="@AriaRequired" aria-invalid="@(ShowsInvalid ? "true" : null)"
-               aria-describedby="@InputDescribedBy"
-               class="@ClassNames.Join("tb-field__input", Classes?.Input)" />
+        @Input
     }
     else
     {
@@ -32,6 +22,37 @@
 </text>, Start, Joined(End, RendererInfo.IsInteractive ? Buttons : null))
 
 @code {
+    // Method groups keep their handler ids between renders, unlike @bind's closures; value syncs as with @bind.
+    private RenderFragment Input => builder =>
+    {
+        builder.OpenElement(0, "input");
+        builder.AddMultipleAttributes(1, ControlAttributes);
+        builder.AddAttribute(2, "data-part", "input");
+        builder.AddAttribute(3, "id", InputId);
+        builder.AddAttribute(4, "name", InputNameAttribute);
+        builder.AddAttribute(5, "type", "text");
+        builder.AddAttribute(6, "autocomplete", "off");
+        builder.AddAttribute(7, "value", Text);
+        builder.AddAttribute(8, "onchange", EventCallback.Factory.Create<ChangeEventArgs>(this, OnTextAsync));
+        builder.SetUpdatesAttributeName("value");
+        // Tests type dates in the field's format and wait for the committed date, which these four give them.
+        builder.AddAttribute(9, "data-format", DateFormat);
+        builder.AddAttribute(10, "data-pick", PickMark(Pick));
+        builder.AddAttribute(11, "data-culture", DateCulture.Name);
+        builder.AddAttribute(12, "data-value", Chosen is { } chosen ? Iso(chosen) : "");
+        builder.AddAttribute(13, "placeholder", Placeholder ?? FormatHint(DateFormat, Localizer));
+        builder.AddAttribute(14, "disabled", Disabled);
+        builder.AddAttribute(15, "readonly", ReadOnly);
+        builder.AddAttribute(16, "aria-required", AriaRequired);
+        builder.AddAttribute(17, "aria-invalid", ShowsInvalid ? "true" : null);
+        builder.AddAttribute(18, "aria-describedby", InputDescribedBy);
+        builder.AddAttribute(19, "class", ClassNames.Join("tb-field__input", Classes?.Input));
+        builder.AddElementReferenceCapture(20, input => _input = input);
+        builder.CloseElement();
+    };
+
+    private Task OnTextAsync(ChangeEventArgs args) => SetTextAsync(args.Value as string);
+
     private RenderFragment Buttons => @<text>
         @if (Clearable && !Disabled && !ReadOnly && (Value is not null || Text is { Length: > 0 }))
         {

@@ -47,7 +47,9 @@
                 <strong>Pass the binding through.</strong> <code>Value</code>, <code>ValueChanged</code> and
                 <code>ValueExpression</code> are what <code>@@bind-Value</code> sets. The expression ties the field to
                 its
-                validation messages and names its input for a static form post, so don't leave it out.
+                validation messages and names its input for a static form post, so don't leave it out. A page that
+                handles your wrapper's <code>ValueChanged</code> has to set its <code>Value</code> too, or the field
+                <a href="guides/forms#refusing-a-change">goes back</a> to the one it was given.
             </li>
             <li>
                 <strong>Pass everything else through.</strong> <code>CaptureUnmatchedValues</code> collects whatever you didn't declare, and <code>@@attributes</code> hands it
@@ -211,6 +213,11 @@
                 color input, render <code>RequiredDescription</code> and name it with
                 <code>DescribedWithRequired(InputDescribedBy)</code> instead. A form that fails to submit moves
                 focus to the first input that is marked invalid and described by a message.
+            </li>
+            <li>
+                <strong>Let Blazor put the input back.</strong> Bind it with <code>@@bind:get</code> and
+                <code>@@bind:set</code>. With <code>value</code> and <code>@@onchange</code>, Blazor doesn't know that
+                the browser changed the input, which then goes on showing a value the app refused.
             </li>
             <li>
                 <strong>Report the user's changes with <code>SetValueAsync</code>.</strong> It raises

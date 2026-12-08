@@ -5,9 +5,9 @@
    then raises no change, so the text beside it says when no color is picked yet. It can't carry aria-required either,
    so the hidden required text describes it instead. *@
 @Layout(@<text>
-    <input @ref="_input" @attributes="ControlAttributes" type="color" id="@InputId" name="@InputName" value="@Value"
-           disabled="@(Disabled || ReadOnly)" aria-invalid="@(ShowsInvalid ? "true" : null)"
-           aria-describedby="@DescribedWithRequired(InputDescribedBy)" @onchange="ChangeAsync" />
+    <input @ref="_input" @attributes="ControlAttributes" type="color" id="@InputId" name="@InputName"
+           @bind:get="Value" @bind:set="ChangeAsync" disabled="@(Disabled || ReadOnly)"
+           aria-invalid="@(ShowsInvalid ? "true" : null)" aria-describedby="@DescribedWithRequired(InputDescribedBy)" />
     @if (ReadOnly && !Disabled)
     {
         <input type="hidden" name="@InputName" value="@Value" />
@@ -21,5 +21,5 @@
 
     public override ValueTask FocusAsync(bool preventScroll = false) => _input.FocusAsync(preventScroll);
 
-    private Task ChangeAsync(ChangeEventArgs args) => SetValueAsync(args.Value as string);
+    private Task ChangeAsync(string? color) => SetValueAsync(color);
 }

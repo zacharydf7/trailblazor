@@ -5,22 +5,19 @@ namespace Trailblazor;
 
 // A row drawn from Items that draws again only when its state changes. The tree builds the row's markup, so events still
 // reach the tree.
-internal sealed class TreeItemRow : ComponentBase
+internal sealed class TreeItemRow : FieldHost
 {
     private TreeRowState _drawn;
 
     [Parameter]
     public TreeRowState State { get; set; }
 
-    [Parameter]
-    public RenderFragment? Content { get; set; }
-
-    protected override bool ShouldRender() => State != _drawn;
+    protected override bool HasChanged => State != _drawn;
 
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
         _drawn = State;
-        builder.AddContent(0, Content);
+        base.BuildRenderTree(builder);
     }
 }
 

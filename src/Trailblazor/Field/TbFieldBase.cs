@@ -45,6 +45,17 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     private TValue? _typedValue;
     private TValue? _lastValue;
     private TValue? _valueToResetTo;
+    // The Value the parent last gave, if it gave one, which the field goes back to when ValueChanged leaves it alone.
+    private TValue? _givenValue;
+    private bool _isGivenValue;
+    // Whether the parent has given that Value again since the user's edit.
+    private bool _givenAgain;
+    // How many ValueChanged calls are still running.
+    private int _delivering;
+    // Whether the app may still be answering the user's last edit, so a new Value is its answer.
+    private bool _edited;
+    // Whether the field has drawn since ValueChanged last ran. A server holds renders back on a slow connection.
+    private bool _drawn;
     // The value before the user's ongoing edit, such as typing in a field that updates as they type, which counts as
     // one change once committed.
     private bool _editing;
@@ -73,7 +84,8 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     [Parameter]
     public TValue? Value { get; set; }
 
-    /// <summary>Raised, and awaited, when the user changes the value. Setting <see cref="Value"/> never raises it, and
+    /// <summary>Raised, and awaited, when the user changes the value. If the handler leaves <see cref="Value"/> as it
+    /// was, as when it refuses the change, the field goes back to it. Setting <see cref="Value"/> never raises it, and
     /// neither does the user choosing a value that <c>Equals</c> the current one, unless the field was showing text it
     /// couldn't read.</summary>
     [Parameter]
@@ -279,6 +291,9 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     private IOptions<TrailblazorOptions> Options { get; set; } = default!;
 
     [CascadingParameter]
+    private FieldHost? Host { get; set; }
+
+    [CascadingParameter]
     private TbFocusScope? FocusScope { get; set; }
 
     private protected ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
@@ -394,13 +409,20 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     /// takes, such as <c>autocomplete</c>, that are written on the field; the mark <see cref="AutoFocus"/> needs;
     /// and <c>aria-busy</c> while a <see cref="ValidationAsync"/> check runs with
     /// <see cref="ShowValidationStatus"/>. Spread them on the input before its own attributes.</summary>
-    protected IReadOnlyDictionary<string, object>? ControlAttributes =>
-        ShownStatus is FieldValidationStatus.Checking
-            ? new Dictionary<string, object>(_controlAttributes ?? new Dictionary<string, object>())
-            {
-                ["aria-busy"] = "true",
-            }
-            : _controlAttributes;
+    protected IReadOnlyDictionary<string, object>? ControlAttributes
+    {
+        get
+        {
+            // A field an app wrote may draw its own root.
+            _drawn = true;
+            return ShownStatus is FieldValidationStatus.Checking
+                ? new Dictionary<string, object>(_controlAttributes ?? new Dictionary<string, object>())
+                {
+                    ["aria-busy"] = "true",
+                }
+                : _controlAttributes;
+        }
+    }
 
     private protected string? AutoFocusMark => AutoFocus ? "" : null;
 
@@ -581,10 +603,13 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         }
 
         _controlAttributes = AutoFocus ? WithAutofocus(control) : control;
-        // A value the field didn't report itself came from the parent, and a form reset goes back to it.
+        // A value the field didn't report itself came from the parent, and a form reset goes back to it unless it
+        // answers the user's edit.
+        var isNewValue = !SameValue(Value, _lastValue);
         if (!EqualityComparer<TValue>.Default.Equals(Value, _lastValue))
         {
-            _lastValue = _valueToResetTo = Value;
+            _lastValue = Value;
+            _valueToResetTo = _edited ? _valueToResetTo : Value;
             _checking?.Cancel();
         }
 
@@ -658,6 +683,12 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
             Store();
         }
 
+        // While ValueChanged runs, the edit itself checks the value once it's done.
+        if (isNewValue && _delivering == 0)
+        {
+            UpdateMessages();
+        }
+
         // The parent's error usually arrives after a submit, so it's read out as soon as it shows.
         if (ParentError != _shownError)
         {
@@ -684,9 +715,40 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         }
     }
 
+    // A value that answers the user's edit, such as one ValueChanged corrected, is checked as the edit was. Any other new
+    // value drops the messages, which were about the old one.
+    private void UpdateMessages()
+    {
+        var before = Errors.ToList();
+        if (_edited)
+        {
+            Validate();
+        }
+        else if (_messages.Count > 0)
+        {
+            _messages.Clear();
+            Store();
+        }
+        else
+        {
+            return;
+        }
+
+        _editContext?.NotifyValidationStateChanged();
+        AnnounceNewErrors(before);
+    }
+
     /// <inheritdoc />
     public override Task SetParametersAsync(ParameterView parameters)
     {
+        var edit = Value;
+        var given = parameters.TryGetValue<TValue>(nameof(Value), out var value);
+        if (given)
+        {
+            _givenAgain = _edited && _isGivenValue && SameValue(value, _givenValue);
+            (_givenValue, _isGivenValue) = (value, true);
+        }
+
         // Keeps the field's own Disabled and ReadOnly so they can be combined with the form's again whenever the
         // form's change.
         if (parameters.TryGetValue<bool>(nameof(Disabled), out var disabled))
@@ -700,9 +762,23 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         }
 
         parameters.SetParameterProperties(this);
+        // The edit stays until ValueChanged has run and the edit has rendered: going back is then a change of its own,
+        // so the browser follows it, even for a checkbox it has already checked.
+        if (_givenAgain)
+        {
+            Value = edit;
+        }
+
         Disabled = _ownDisabled || Form?.Disabled == true;
         ReadOnly = _ownReadOnly || Form?.ReadOnly == true || EditorFields?.ReadOnly == true;
-        return base.SetParametersAsync(ParameterView.Empty);
+        var set = base.SetParametersAsync(ParameterView.Empty);
+        // Once ValueChanged has run, the first new value is the app's answer, and any after it is the app's own.
+        if (given && !_givenAgain && _delivering == 0)
+        {
+            _edited = false;
+        }
+
+        return set;
     }
 
     /// <summary>Moves focus to the field's input, such as to the field to fix after a failed save.</summary>
@@ -776,6 +852,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         _parseErrors = null;
         _unparsedText = null;
         _lastValue = Value = value;
+        _edited = true;
         var change = _form is null ? ChangeAsync(value) : _form.EditAsync(() => ChangeAsync(value));
         if (typedText is not null)
         {
@@ -791,7 +868,65 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         if (!_disposed)
         {
             AnnounceNewErrors(before);
+            if (IsRefused)
+            {
+                StateHasChanged();
+            }
         }
+    }
+
+    // Whether the parent gives the field its value and hasn't given the one it shows.
+    private bool ShowsAnotherValue => _isGivenValue && !EqualityComparer<TValue>.Default.Equals(Value, _givenValue);
+
+    // Whether that value is refused, once everything has rendered: the parent gave its own again, or had no need to,
+    // since Blazor leaves a component alone when none of its parameters change. A ValueExpression, as @bind sets, always
+    // changes.
+    private bool IsRefused => ShowsAnotherValue && (_givenAgain
+        || (ValueExpression is null && CallbackReceiver?.GetValue(ValueChanged) is IComponent));
+
+    // The component that handles ValueChanged, which renders afterward. A handler that isn't a component's, such as a
+    // test's, has none, so nothing would give the field its new value. Blazor doesn't make the receiver public.
+    private static readonly FieldInfo? CallbackReceiver = typeof(EventCallback<TValue>)
+        .GetField("Receiver", BindingFlags.Instance | BindingFlags.NonPublic);
+
+    private async Task RaiseValueChangedAsync(TValue? value)
+    {
+        _delivering++;
+        try
+        {
+            await ValueChanged.InvokeAsync(value!);
+        }
+        finally
+        {
+            _delivering--;
+        }
+
+        _drawn = false;
+        // An async handler's answer can be here already.
+        _edited = _delivering > 0 || ShowsAnotherValue;
+        if (!_disposed && ShowsAnotherValue)
+        {
+            Host?.Render();
+        }
+    }
+
+    // The app has had its say on the user's edit: if it gave no new value, the field goes back to the one it was given.
+    private async Task SettleAsync()
+    {
+        if (_disposed || _delivering > 0 || !_drawn)
+        {
+            return;
+        }
+
+        var goBack = Task.CompletedTask;
+        if (IsRefused)
+        {
+            Value = _givenValue;
+            goBack = SetParametersAsync(ParameterView.Empty);
+        }
+
+        _edited = _givenAgain = false;
+        await goBack;
     }
 
     // In a form, the commit counts once the form's report has run, the app's IsValidChanged included, without holding
@@ -848,7 +983,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
 
     private async Task ChangeAsync(TValue? value)
     {
-        await ValueChanged.InvokeAsync(value!);
+        await RaiseValueChangedAsync(value);
         await ValueDeliveredAsync(value);
         if (_disposed)
         {
@@ -1215,7 +1350,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
 
     void IFormField.MarkAsSaved() => _lastValue = _valueToResetTo = Value;
 
-    // Whether two values are the same, for IsDirty; a field whose Comparer decides sameness overrides this to use it.
+    // Whether two values are the same, as for IsDirty; a field whose Comparer decides sameness overrides this to use it.
     private protected virtual bool SameValue(TValue? value, TValue? other) =>
         EqualityComparer<TValue>.Default.Equals(value, other);
 
@@ -1260,6 +1395,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        await SettleAsync();
         if (ValidationStatus is var status && status != _reportedStatus)
         {
             _reportedStatus = status;
@@ -1324,8 +1460,10 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     private protected virtual Task EditSettledAsync() => Task.CompletedTask;
 
     // Marks the root disabled, read-only or required, so testing helpers can read it whatever parts the field has.
+    // Every field draws its root, so this also notes that it has.
     private IReadOnlyDictionary<string, object>? WithStates(IReadOnlyDictionary<string, object>? attributes)
     {
+        _drawn = true;
         if (!Disabled && !ReadOnly && !IsRequired)
         {
             return attributes;
@@ -1384,7 +1522,9 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         if (changed)
         {
             _lastValue = Value = _valueToResetTo;
-            await ValueChanged.InvokeAsync(Value!);
+            await RaiseValueChangedAsync(Value);
+            // A value the app gives as the form resets is its own.
+            _edited = false;
         }
 
         // An earlier field's reset can remove this one.

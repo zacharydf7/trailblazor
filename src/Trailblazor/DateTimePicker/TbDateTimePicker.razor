@@ -40,13 +40,7 @@
                 </ChildContent>
             </TbPopover>
             @* The time box shows and reads times in the culture's form, and its list offers one for each step. *@
-            <input @ref="_timeInput" data-part="time-input" id="@TimeId" name="@NameOf("Time")" type="text"
-                   autocomplete="off" value="@TimeText" @onchange="args => SetTimeTextAsync(args.Value as string)"
-                   role="combobox" aria-autocomplete="none" aria-expanded="false" aria-controls="@TimeListId"
-                   disabled="@Disabled" readonly="@ReadOnly" aria-labelledby="@Names(TimeId)"
-                   aria-required="@AriaRequired" aria-invalid="@AriaInvalid(_timeBad)"
-                   aria-describedby="@InputDescribedBy"
-                   class="@ClassNames.Join("tb-field__input", "tb-date-time__time", Classes?.Input)" />
+            @TimeInput
             <div @ref="_timeList" id="@TimeListId" popover="manual" role="listbox" data-part="listbox"
                  aria-labelledby="@Names(TimeId)" class="tb-select__listbox">
                 @{
@@ -116,7 +110,35 @@
         builder.CloseElement();
     };
 
+    private RenderFragment TimeInput => builder =>
+    {
+        builder.OpenElement(0, "input");
+        builder.AddAttribute(1, "data-part", "time-input");
+        builder.AddAttribute(2, "id", TimeId);
+        builder.AddAttribute(3, "name", NameOf("Time"));
+        builder.AddAttribute(4, "type", "text");
+        builder.AddAttribute(5, "autocomplete", "off");
+        builder.AddAttribute(6, "value", TimeText);
+        builder.AddAttribute(7, "onchange", EventCallback.Factory.Create<ChangeEventArgs>(this, OnTimeChangedAsync));
+        builder.SetUpdatesAttributeName("value");
+        builder.AddAttribute(8, "role", "combobox");
+        builder.AddAttribute(9, "aria-autocomplete", "none");
+        builder.AddAttribute(10, "aria-expanded", "false");
+        builder.AddAttribute(11, "aria-controls", TimeListId);
+        builder.AddAttribute(12, "disabled", Disabled);
+        builder.AddAttribute(13, "readonly", ReadOnly);
+        builder.AddAttribute(14, "aria-labelledby", Names(TimeId));
+        builder.AddAttribute(15, "aria-required", AriaRequired);
+        builder.AddAttribute(16, "aria-invalid", AriaInvalid(_timeBad));
+        builder.AddAttribute(17, "aria-describedby", InputDescribedBy);
+        builder.AddAttribute(18, "class", ClassNames.Join("tb-field__input", "tb-date-time__time", Classes?.Input));
+        builder.AddElementReferenceCapture(19, input => _timeInput = input);
+        builder.CloseElement();
+    };
+
     private Task OnDateChangedAsync(ChangeEventArgs args) => SetDateTextAsync(args.Value as string);
+
+    private Task OnTimeChangedAsync(ChangeEventArgs args) => SetTimeTextAsync(args.Value as string);
 
     private string Names(string box) => ShownLabel is null ? $"{box}-name" : $"{LabelId} {box}-name";
 

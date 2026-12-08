@@ -152,6 +152,8 @@ public sealed record Example(string Name, string Title, ExampleCategory Category
         + "- `AutoFocus` moves focus to the field as it appears on an interactive page, unless the user is typing in "
         + "another field by then, or, in a dialog or focus scope, as that opens.\n"
         + "- A `Value` set without `ValueChanged` gets build warning TB003.\n"
+        + "- If `ValueChanged` doesn't change `Value`, the field goes back to it: see [refusing or correcting a "
+        + "change](guides/forms#refusing-a-change).\n"
         + "- With `Value` and a `ValueChanged` lambda in place of `@bind-Value`, Razor can't work out a generic "
         + "field's value type, so name its type parameter yourself, such as `TValue=\"string\"` on a text field or "
         + "`TDate=\"DateOnly\"` on a date picker.\n\n"
@@ -10911,8 +10913,9 @@ public static class ExampleCatalog
                     + "message from a `DataAnnotationsValidator` inside the form stays too, unless the reset changes "
                     + "the field's value and the validator passes the value it goes back to. The form's own "
                     + "`DataAnnotations` clears its messages either way. "
-                    + "A value the parent set in answer to an edit, such as a trimmed one, is what the field goes back "
-                    + "to. Controls that aren't Trailblazor fields are yours to reset in `OnReset`."),
+                    + "A field goes back to the last value the parent set on its own, not one it set in answer to an "
+                    + "edit, such as a trimmed one. Controls that aren't Trailblazor fields are yours to reset in "
+                    + "`OnReset`."),
             ],
             Target = new("form", "Trip sign-up"),
             Blocks = ["tb-form"],

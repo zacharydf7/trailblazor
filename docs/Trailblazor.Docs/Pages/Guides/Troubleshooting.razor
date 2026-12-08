@@ -155,6 +155,10 @@
             puts the old value back. Use <code>@@bind-Value</code>, or handle <code>ValueChanged</code>. The
             <a href="guides/analyzers#rules">Analyzers</a> guide lists this rule and the others.
         </TbText>
+        <TbText>
+            With no warning, the <code>ValueChanged</code> handler finished without storing the new value, which a field
+            takes for <a href="guides/forms#refusing-a-change">refusing the change</a>.
+        </TbText>
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
             Error CS0103 on an option's or item's <code>Value</code>
         </TbText>

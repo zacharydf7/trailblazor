@@ -194,11 +194,11 @@
     public EventCallback<bool> IsTouchedChanged { get; set; }
 
     /// <summary>Whether any field's value differs from the one a reset goes back to, or a field holds text it can't
-    /// read. That's the value its parent last gave it, or its value when <see cref="MarkAsSavedAsync"/> last ran, so
-    /// call that once changes are saved. A field that holds several values matches them in any order, and a field
-    /// whose <c>Comparer</c> decides when two values are the same, such as a select's, matches values with it.
-    /// <see cref="ConfirmLeave"/> uses it to ask before the user leaves with unsaved changes. Bind it with
-    /// <c>@bind-IsDirty</c>.</summary>
+    /// read. That's the value its parent last gave it other than in answer to an edit, or its value when
+    /// <see cref="MarkAsSavedAsync"/> last ran, so call that once changes are saved. A field that holds several values
+    /// matches them in any order, and a field whose <c>Comparer</c> decides when two values are the same, such as a
+    /// select's, matches values with it. <see cref="ConfirmLeave"/> uses it to ask before the user leaves with unsaved
+    /// changes. Bind it with <c>@bind-IsDirty</c>.</summary>
     [Parameter]
     public bool IsDirty { get; set; }
 
@@ -533,10 +533,10 @@
     /// own checks, from <see cref="DataAnnotations"/> and from <see cref="Validator"/>, as a button with
     /// <see cref="ButtonType.Reset"/> does. It also cancels any <see cref="Validator"/> call still running. Focus stays
     /// where it is. A field's <c>Error</c> from the parent stays. A message from a validator inside the form stays
-    /// too, unless the reset changes the field's value, in which case the validator checks the field again. A value
-    /// the parent set in answer to an edit, such as a trimmed one, is the value the field goes back to. Text still
-    /// being typed in a focused input isn't part of the reset: if the field's value doesn't change, the text stays and
-    /// becomes the value once it's committed.</summary>
+    /// too, unless the reset changes the field's value, in which case the validator checks the field again. A field
+    /// goes back to the last value its parent set on its own, not one it set in answer to an edit, such as a trimmed
+    /// one. Text still being typed in a focused input isn't part of the reset: if the field's value doesn't change,
+    /// the text stays and becomes the value once it's committed.</summary>
     public async Task ResetAsync()
     {
         // Counted in finally, after the app's OnReset, since the fields show their values again before it runs.

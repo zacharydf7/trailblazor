@@ -11,6 +11,7 @@ Familiar apps: the date field of a booking or travel form, a due-date field in a
 - [x] Enter or Space on the calendar button opens the calendar with focus on the chosen date, or today, each time. `DatePickerTests.Picker_ShouldOpenOnTheChosenDayAndPickWithTheKeys_WhenTheCalendarButtonIsPressed`, `DatePickerTests.Picker_ShouldCloseKeepingTheDateAndReopenOnIt_WhenEscapeIsPressed`
 - [x] The arrows, Home, End, Page Up and Page Down move as in a calendar, and Enter or Space picks the day, even the chosen one, closes the calendar and returns focus to the button. `DatePickerTests.Picker_ShouldOpenOnTheChosenDayAndPickWithTheKeys_WhenTheCalendarButtonIsPressed`, `DatePickerTests.Picker_ShouldCloseKeepingTheDateAndReopenOnIt_WhenEscapeIsPressed`
 - [x] Escape closes the calendar without changing the date. `DatePickerTests.Picker_ShouldCloseKeepingTheDateAndReopenOnIt_WhenEscapeIsPressed`
+- [x] Typing the field's current date in another form, such as "1/1/26", rewrites it in the field's format. `RefusedValuesTests.Fill_ShouldShowTheFieldsFormat_WhenTheSameDateOrTimeIsTypedAnotherWay`
 
 ## Pointer
 

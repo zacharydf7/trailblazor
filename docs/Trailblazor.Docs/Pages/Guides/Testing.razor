@@ -1312,6 +1312,11 @@
                 A disabled or read-only field never changes its value, whatever is clicked or typed in it.
             </li>
             <li>
+                A field goes back to its <code>Value</code> when your component's <code>ValueChanged</code> handler
+                refuses a change. To test that, render your component: a field given a lambda from the test keeps what
+                was entered, since nothing would give it the new value.
+            </li>
+            <li>
                 Once removed from the page, a component leaves nothing running: no handler on Trailblazor's services,
                 no callback the browser can still make, and no timer that later calls your page.
             </li>

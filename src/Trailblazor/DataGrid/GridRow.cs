@@ -1,12 +1,11 @@
 using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Rendering;
 
 namespace Trailblazor;
 
 // A grid row, drawn by the grid's own markup, that draws again only when its item, its selection, its class, its
 // attributes, its label, whether its details are open, its place in a tree, the cell it edits, its item's RowVersion or
 // the grid's rows changed, so a click on one row doesn't redraw the rest. C#, so it can stay internal.
-internal sealed class GridRow<TItem> : ComponentBase
+internal sealed class GridRow<TItem> : FieldHost
 {
     private TItem _item = default!;
     private bool _selected;
@@ -46,8 +45,7 @@ internal sealed class GridRow<TItem> : ComponentBase
     [Parameter]
     public TreePlace? Tree { get; set; }
 
-    [Parameter, EditorRequired]
-    public RenderFragment ChildContent { get; set; } = default!;
+    protected override bool HasChanged => _changed;
 
     protected override void OnParametersSet()
     {
@@ -57,10 +55,6 @@ internal sealed class GridRow<TItem> : ComponentBase
         (_item, _selected, _class, _attributes, _label, _version, _editing, _expanded, _tree) =
             (Item, Selected, Class, Attributes, Label, Version, Editing, Expanded, Tree);
     }
-
-    protected override bool ShouldRender() => _changed;
-
-    protected override void BuildRenderTree(RenderTreeBuilder builder) => builder.AddContent(0, ChildContent);
 
     // An item whose Equals reads only its id can still change, so a class is compared by reference.
     private static bool Same(TItem item, TItem other) => typeof(TItem).IsValueType

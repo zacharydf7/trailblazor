@@ -12,6 +12,7 @@
         <TbTableOfContentsItem TargetId="your-own-edit-context" Text="Your own edit context" />
         <TbTableOfContentsItem TargetId="server-errors" Text="Server errors" />
         <TbTableOfContentsItem TargetId="when-validation-runs" Text="When validation runs" />
+        <TbTableOfContentsItem TargetId="refusing-a-change" Text="Refusing or correcting a change" />
         <TbTableOfContentsItem TargetId="error-summary" Text="Error summary" />
         <TbTableOfContentsItem TargetId="submit-in-progress" Text="A submit in progress" />
         <TbTableOfContentsItem TargetId="static-form-posts" Text="Static form posts" />
@@ -263,6 +264,29 @@
         <TbText>
             <code>@@bind-IsValid</code> is different. It updates as the form changes and never shows a message.
         </TbText>
+        <TbText>
+            A value your code sets, such as the next record's, hides the messages from the field's own checks, such as
+            <code>Required</code> and <code>Validation</code>, which were about the old value. The new one shows none
+            until the user changes it or the form validates, but it does count in <code>IsValid</code>.
+        </TbText>
+
+        <DocsHeading Id="refusing-a-change" Text="Refusing or correcting a change" Class="docs-section" />
+        <TbText>
+            A field shows the <code>Value</code> you give it. If your <code>ValueChanged</code> handler doesn't change
+            that value, the field goes back to it. Here, answering Cancel turns the switch off again. If the handler
+            sets another value, the field shows and checks that one.
+        </TbText>
+        <CodeBlock Label="Asking first" Code="@AskFirst" />
+        <TbText>
+            The field shows what the user entered until the handler finishes.
+            <code>@@bind-Value:get</code> and <code>@@bind-Value:set</code> work the same way. A field with no
+            <code>Value</code> keeps whatever the user enters.
+        </TbText>
+        <TbText>
+            To search or save a moment after the user stops typing, store the text in the handler and delay only the
+            search or save. If the handler finishes before the text is stored, as when a timer stores it, the field
+            takes that for a refusal and the user loses what they typed.
+        </TbText>
 
         <DocsHeading Id="error-summary" Text="Error summary" Class="docs-section" />
         <TbText>
@@ -504,6 +528,24 @@
 
         @code {
             private bool LimitsCrossed => _largest < _smallest;
+        }
+        """;
+
+    private const string AskFirst = """
+        @inject IDialogService Dialogs
+
+        <TbSwitch Label="Public" Value="_public" ValueChanged="SetPublicAsync" />
+
+        @code {
+            private bool _public;
+
+            private async Task SetPublicAsync(bool value)
+            {
+                if (!value || await Dialogs.ConfirmAsync("Publish this trail?", "Anyone will be able to see it."))
+                {
+                    _public = value;
+                }
+            }
         }
         """;
 

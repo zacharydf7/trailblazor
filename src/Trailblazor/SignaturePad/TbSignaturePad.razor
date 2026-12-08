@@ -26,9 +26,7 @@
         <label data-part="typed-name" class="tb-signature-pad__typed">
             <span class="tb-signature-pad__typed-label">@(Labels.TypedName ?? Localizer[TbStrings.SignaturePadTypedName])</span>
             <span class="tb-field__control">
-                <input @ref="_typedInput" type="text" class="tb-field__input" value="@Value?.TypedName"
-                       disabled="@Disabled" readonly="@ReadOnly" autocomplete="name"
-                       aria-invalid="@(ShowsInvalid ? "true" : null)" @onchange="TypeAsync" />
+                @TypedInput
             </span>
         </label>
     }
@@ -70,6 +68,23 @@
 </div>
 
 @code {
+    // Method groups keep their handler ids between renders, unlike @bind's closures; value syncs as with @bind.
+    private RenderFragment TypedInput => builder =>
+    {
+        builder.OpenElement(0, "input");
+        builder.AddAttribute(1, "type", "text");
+        builder.AddAttribute(2, "class", "tb-field__input");
+        builder.AddAttribute(3, "value", Value?.TypedName);
+        builder.AddAttribute(4, "onchange", EventCallback.Factory.Create<ChangeEventArgs>(this, TypeAsync));
+        builder.SetUpdatesAttributeName("value");
+        builder.AddAttribute(5, "disabled", Disabled);
+        builder.AddAttribute(6, "readonly", ReadOnly);
+        builder.AddAttribute(7, "autocomplete", "name");
+        builder.AddAttribute(8, "aria-invalid", ShowsInvalid ? "true" : null);
+        builder.AddElementReferenceCapture(9, input => _typedInput = input);
+        builder.CloseElement();
+    };
+
     // Drawn with a pointer; the typed name is the way in for keys and screen readers.
     private RenderFragment Surface(PadSurface surface) =>
         @<div @ref="surface.Element" data-part="surface" role="img" aria-label="@SurfaceLabel"

@@ -1,0 +1,24 @@
+@using System.Diagnostics
+@implements IDisposable
+
+@* Renders faster than the browser confirms, so the server holds back its other renders, as on a slow connection. *@
+<button @onclick="RenderAsync">Keep rendering</button>
+<output data-testid="renders">@_renders</output>
+
+@code {
+    private int _renders;
+    private bool _disposed;
+
+    private async Task RenderAsync()
+    {
+        var clock = Stopwatch.StartNew();
+        while (!_disposed && clock.Elapsed < TimeSpan.FromSeconds(2))
+        {
+            _renders++;
+            StateHasChanged();
+            await Task.Yield();
+        }
+    }
+
+    public void Dispose() => _disposed = true;
+}

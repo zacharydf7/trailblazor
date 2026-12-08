@@ -13,6 +13,7 @@ Familiar apps: the start time of a calendar event, a pickup slot in a booking fo
 - [x] A time before the earliest or after the latest shows a message and marks the box invalid, one within them shows none, and a range across midnight takes times on either side of it. `TimePickerTests.Picker_ShouldShowAMessage_WhenTheTimeIsOutsideTheLimits`, `TbTimePickerTests.Change_ShouldShowAMessage_WhenTheTimeIsOutsideTheLimits`, `TbTimePickerTests.Change_ShouldShowNoMessage_WhenTheTimeIsWithinTheLimits`, `TbTimePickerTests.Change_ShouldTakeTimesAcrossMidnight_WhenMinIsAfterMax`
 - [x] With only an earliest or only a latest time, the message names just that one, such as "Choose 9:00 AM or later." `TbTimePickerTests.Change_ShouldSayTheOneLimit_WhenOnlyMinOrMaxIsSet`
 - [x] Text the box can't read shows a message, and a time with seconds reads when the step has them. `TbTimePickerTests.Change_ShouldShowAMessage_WhenTheTextIsntATime`, `TbTimePickerTests.Change_ShouldReadSeconds_WhenTheStepHasThem`
+- [x] Typing the field's current time in another form, such as "9 am", rewrites it in the field's format. `RefusedValuesTests.Fill_ShouldShowTheFieldsFormat_WhenTheSameDateOrTimeIsTypedAnotherWay`
 
 ## Pointer
 

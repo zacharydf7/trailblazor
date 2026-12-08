@@ -278,6 +278,8 @@
     // sends the last one as focus leaves.
     private readonly List<Task> _takes = [];
     private string? _parameterValue;
+    // The value the editor last reported, until the app gives another, such as the one before.
+    private string? _reported;
     private object? _sentOptions;
     private bool _disposed;
     private (string? Value, bool Missing)? _missing;
@@ -951,9 +953,22 @@
                 await _handle.InvokeVoidAsync("setOptions", _sentOptions);
             }
 
-            if (Value != _parameterValue)
+            var answersReport = false;
+            if (_reported is not null && Value != _reported)
+            {
+                // The same document written another way, as by a sanitizer, isn't another value.
+                answersReport = RichTextCanonical.Read(Value, Schema).Html != _reported;
+                _reported = answersReport ? null : Value;
+            }
+
+            if (Value != _parameterValue || answersReport)
             {
                 _parameterValue = Value;
+                if (answersReport)
+                {
+                    _echoes.Clear();
+                }
+
                 // A value the editor sent comes back canonical already, so it isn't parsed again.
                 var echoed = Value is not null && Schema == _sentSchema && (Value == _sent || _echoes.Contains(Value));
                 var canonical = echoed ? null : RichTextCanonical.Read(Value, Schema);
@@ -1327,12 +1342,18 @@
                 _mentionsToReport = mentions.SequenceEqual(_mentions) ? null : mentions;
                 (_mentionsOf, _mentions) = (delivered, mentions);
                 // With UpdateOnInput, the editing area's changes are counted once, when the user leaves the editor.
+                _reported = delivered;
                 _delivering = SetValueAsync(delivered,
                     edit: UpdateOnInput && !_source ? ValueEdit.Ongoing : ValueEdit.Committed);
                 await _delivering;
                 // A value the parent already holds raises no ValueChanged, as when an edit is undone back to a value
                 // the parent never replaced, but its mentions can still be news.
                 await ValueDeliveredAsync(delivered);
+                // The app refused or changed it, and the editor already shows the app's value.
+                if (_reported is null)
+                {
+                    break;
+                }
             }
         }
         finally

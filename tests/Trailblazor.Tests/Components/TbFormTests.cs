@@ -426,26 +426,6 @@ public class TbFormTests : BunitContext
     }
 
     [Fact]
-    public async Task Reset_ShouldGoBackToAValueTheParentRewrote_WhenItAnsweredAnEdit()
-    {
-        var cut = Render<TbForm>(parameters => parameters.Add(form => form.ChildContent, (RenderFragment)(builder =>
-        {
-            builder.OpenComponent<TbTextField<string>>(0);
-            builder.AddAttribute(1, nameof(TbTextField<string>.Value), _name);
-            builder.AddAttribute(2, nameof(TbTextField<string>.ValueChanged),
-                EventCallback.Factory.Create<string>(this, value => _name = value?.Trim()));
-            builder.CloseComponent();
-        })));
-        cut.Find("input").Change(" Sam ");
-        cut.Render();
-
-        await cut.InvokeAsync(() => cut.Instance.ResetAsync());
-
-        Assert.Equal("Sam", _name);
-        Assert.Equal("Sam", cut.Find("input").GetAttribute("value"));
-    }
-
-    [Fact]
     public async Task Reset_ShouldReadOutNothing_WhenTheValueItGoesBackToWouldFail()
     {
         var announcer = Render<AnnouncerHost>();
