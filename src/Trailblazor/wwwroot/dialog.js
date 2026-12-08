@@ -154,6 +154,9 @@ function blockWindows() {
     }
 }
 
+// Whether a window is held whole for a modal or a region in another.
+export const isWindowHeld = page => blockedWindows.has(page);
+
 // Each open dialog's way of finding its window again, run when the windows or the frontmost modal change.
 const settlers = new Set();
 let arrivedBy = null;

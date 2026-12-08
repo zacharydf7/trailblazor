@@ -134,6 +134,91 @@ public class HotkeysTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task PageHotkey_ShouldLeaveUndoToTheField_WhenFocusIsInAField(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        await page.EvaluateAsync("() => document.addEventListener('keydown', event => window.prevented = event.defaultPrevented)");
+
+        await page.GetByRole(AriaRole.Textbox, new() { Name = "Note" }).PressAsync("ControlOrMeta+Z");
+        Assert.False(await page.EvaluateAsync<bool>("() => window.prevented"));
+        await page.GetByRole(AriaRole.Slider, new() { Name = "Distance" }).PressAsync("ControlOrMeta+Z");
+
+        await Expect(page.GetByTestId("pressed")).ToHaveTextAsync("undo");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task PageHotkey_ShouldTakeAnEditingKeyFromAField_WhenItAllowsOne(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var note = page.GetByRole(AriaRole.Textbox, new() { Name = "Note" });
+        await note.FillAsync("pine ridge");
+
+        await note.PressAsync("ControlOrMeta+Backspace");
+
+        await Expect(page.GetByTestId("pressed")).ToHaveTextAsync("clear");
+        await Expect(note).ToHaveValueAsync("pine ridge");
+    }
+
+    public static TheoryData<string, string, string[]> TextKeys() => new(AllBrowsers.Names.SelectMany(browser => new[]
+    {
+        (browser, "Win32", new[] { "Mod+Y" }),
+        (browser, "MacIntel", ["Alt+ArrowLeft", "Alt+Backspace"]),
+    }));
+
+    // Pressed through the script, as the platform is faked and the browser would act on some of these keys itself.
+    [Theory, MemberData(nameof(TextKeys))]
+    public async Task PageHotkey_ShouldLeaveAFieldOnlyTheKeysThatEditText_WhenFocusIsInIt(string browser, string platform,
+        string[] own)
+    {
+        var page = await OpenReadyAsync(browser);
+
+        var left = await page.EvaluateAsync<string[]>("""
+            async platform => {
+                Object.defineProperty(navigator, 'userAgentData', { value: undefined });
+                Object.defineProperty(navigator, 'platform', { value: platform });
+                const hotkeys = await import('/_content/Trailblazor/hotkeys.js');
+                const { parseShortcut } = await import('/_content/Trailblazor/shortcuts.js');
+                document.querySelectorAll('[data-part=hotkey]').forEach(each => each.setAttribute('data-disabled', ''));
+                const field = document.querySelector('[aria-label=Note]');
+                const marker = document.body.appendChild(document.createElement('span'));
+                let fired = false;
+                marker.addEventListener('tb-hotkey', () => fired = true);
+                const keys = ['Mod+Z', 'Mod+Shift+Z', 'Mod+Y', 'Mod+X', 'Mod+C', 'Mod+V', 'Mod+Shift+V', 'Mod+A',
+                    'Mod+ArrowLeft', 'Mod+Shift+End', 'Mod+Backspace', 'Mod+Delete', 'Alt+ArrowLeft', 'Alt+Backspace',
+                    'Mod+Insert', 'Shift+Insert', 'Mod+K', 'Mod+Shift+A', 'Mod+Enter', 'Mod+Alt+Z', 'Alt+Z', 'F9'];
+                const isLeft = (text, press) => {
+                    const attached = hotkeys.attachHotkey(marker, text, 'Page');
+                    fired = false;
+                    field.dispatchEvent(new KeyboardEvent('keydown', { ...press, bubbles: true, cancelable: true }));
+                    attached.dispose();
+                    return !fired;
+                };
+                const left = keys.filter(text => isLeft(text, parseShortcut(text)));
+                const german = { ...parseShortcut('Mod+Z'), code: 'KeyY' };
+                return isLeft('Mod+Y', german) ? [...left, 'Mod+Z on a German keyboard'] : left;
+            }
+            """, platform);
+
+        Assert.Equal([.. new[] { "Mod+Z on a German keyboard", "Mod+Z", "Mod+Shift+Z", "Mod+X", "Mod+C", "Mod+V",
+            "Mod+Shift+V", "Mod+A", "Mod+ArrowLeft", "Mod+Shift+End", "Mod+Backspace", "Mod+Delete", "Mod+Insert",
+            "Shift+Insert" }
+            .Concat(own).Order()], left.Order());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task PageHotkey_ShouldStayOutOfARegion_WhenItKeepsItsOwnHotkeysAndHasTheFocus(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var pencil = page.GetByRole(AriaRole.Button, new() { Name = "Pencil" });
+
+        await pencil.PressAsync("F2");
+        await pencil.PressAsync("F8");
+        await page.GetByRole(AriaRole.Textbox, new() { Name = "Note" }).PressAsync("F2");
+
+        await Expect(page.GetByTestId("pressed")).ToHaveTextAsync("sketch, rename");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task PageHotkey_ShouldFireInAField_WhenItsKeyIsAFunctionKey(string browser)
     {
         var page = await OpenReadyAsync(browser);

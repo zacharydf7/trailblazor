@@ -60,6 +60,8 @@ public partial class ExampleParameterTests
         ["TbForm.Disabled"] = Plain,
         ["TbForm.RequiredMarkers"] = Plain,
         ["TbHighlight.CaseSensitive"] = Plain,
+        ["TbHotkey.AllowEditingKey"] = "Takes a key such as undo from the fields on the page, which a demo would do to "
+            + "its reader; the hotkeys page says which keys it covers.",
         ["TbInPlaceEditor.Disabled"] = Plain,
         ["TbInsertDivider.Disabled"] = Plain,
         ["TbKanban.Disabled"] = Plain,

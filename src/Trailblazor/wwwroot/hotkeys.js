@@ -1,5 +1,6 @@
 import { typedInSelector } from './pointer-origin.js';
-import { frontModal } from './dialog.js';
+import { frontModal, isWindowHeld } from './dialog.js';
+import { isApple } from './platform.js';
 import { matchesShortcut, parseShortcut } from './shortcuts.js';
 
 // Every hotkey on the page, heard through one listener so that only one of those with the same keys fires.
@@ -13,8 +14,18 @@ const owners = new WeakMap();
 // key that edits or moves through text, which sliders and radio buttons use too.
 const typing = `${typedInSelector}, select`;
 const editing = `${typing}, input[type=range], input[type=radio]`;
-const editingKeys = new Set(['backspace', 'delete', 'enter', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'home',
-    'end', 'pageup', 'pagedown']);
+const caretKeys = ['backspace', 'delete', 'insert', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'home', 'end'];
+const editingKeys = [...caretKeys, 'enter', 'pageup', 'pagedown'];
+
+// Undo, copy and the like, and the caret keys with Mod, or also Option on Apple devices, to act on a word or a line.
+const isTextCommand = ({ key: pressed, ctrlKey, metaKey, altKey, shiftKey }) => {
+    const key = pressed?.toLowerCase();
+    const apple = isApple();
+    const mod = !altKey && (apple ? metaKey && !ctrlKey : ctrlKey && !metaKey);
+    const option = apple && altKey && !ctrlKey && !metaKey;
+    const letters = shiftKey ? ['v', 'z'] : ['a', 'c', 'v', 'x', 'z', ...apple ? [] : ['y']];
+    return (mod && letters.includes(key)) || ((mod || option) && caretKeys.includes(key));
+};
 
 const depth = element => {
     let count = 0;
@@ -25,15 +36,26 @@ const depth = element => {
     return count;
 };
 
-// While a modal dialog is open, only hotkeys inside it fire, and while focus is in a non-modal one, only those inside
-// it. A Parent hotkey fires only while focus is inside the element it sits in. A marker the page has already removed
-// never fires; it only waits for its script to be disposed.
-const applies = (hotkey, shortcut, focus, modal) => hotkey.marker.isConnected
+// A blocking focus scope marks what it holds in its own window, and the app's other windows are held whole. A dialog
+// stays usable wherever it sits.
+const isHeld = marker => isWindowHeld(marker.ownerDocument)
+    || marker.closest('dialog, [data-tb-blocked]')?.hasAttribute('data-tb-blocked');
+
+// A hotkey also matches by where its key sits, so the key typed is checked too: on a German Mac, Cmd+Z matches Mod+Y.
+const keptByTheField = (hotkey, shortcut, focus, event) => !hotkey.marker.hasAttribute('data-allow-editing-key')
+    && ((shortcut.editingKey && focus?.closest(editing))
+        || ((isTextCommand(shortcut) || isTextCommand(event)) && focus?.closest(typedInSelector)));
+
+// While a modal dialog is open, only hotkeys inside it fire, and while focus is in a non-modal one or in a region that
+// keeps its own hotkeys, only those inside it. A Parent hotkey fires only while focus is inside the element it sits in.
+// A marker the page has already removed never fires; it only waits for its script to be disposed.
+const applies = (hotkey, shortcut, focus, modal, event) => hotkey.marker.isConnected
     && !hotkey.marker.hasAttribute('data-disabled')
+    && !isHeld(hotkey.marker)
     && !(shortcut.characterKey && focus?.closest(typing))
     && (!modal || modal.contains(hotkey.marker))
-    && (focus?.closest('dialog')?.contains(hotkey.marker) ?? true)
-    && (hotkey.scope === 'Page' ? !(shortcut.editingKey && focus?.closest(editing))
+    && (focus?.closest('dialog, [data-tb-own-hotkeys]')?.contains(hotkey.marker) ?? true)
+    && (hotkey.scope === 'Page' ? !keptByTheField(hotkey, shortcut, focus, event)
         : !!focus && hotkey.marker.parentElement.contains(focus));
 
 const onKeyDown = event => {
@@ -45,9 +67,13 @@ const onKeyDown = event => {
     // dialog.js knows which of its dialogs is in front; when none is open, a dialog the page opened itself counts while
     // the browser shows it as modal.
     const page = focus?.ownerDocument ?? document;
+    if (isWindowHeld(page)) {
+        return;
+    }
+
     const modal = frontModal(page) ?? [...page.querySelectorAll('dialog:modal')].at(-1);
     const found = [...hotkeys].filter(hotkey => hotkey.shortcuts
-        .some(shortcut => matchesShortcut(event, shortcut) && applies(hotkey, shortcut, focus, modal)));
+        .some(shortcut => matchesShortcut(event, shortcut) && applies(hotkey, shortcut, focus, modal, event)));
     if (found.length === 0) {
         return;
     }
@@ -74,7 +100,7 @@ export function attachHotkey(marker, keys, scope) {
     const shortcuts = keys.split(' ').map(parseShortcut).map(shortcut => {
         const plain = !shortcut.ctrlKey && !shortcut.metaKey && !shortcut.altKey;
         return { ...shortcut, characterKey: plain && shortcut.key.length === 1,
-            editingKey: plain && editingKeys.has(shortcut.key) };
+            editingKey: plain && editingKeys.includes(shortcut.key) };
     });
     const hotkey = { marker, shortcuts, scope };
     hotkeys.add(hotkey);

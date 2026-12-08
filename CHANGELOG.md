@@ -184,6 +184,8 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 - The new `PdfViewerOptions.ClickEditing`, on by default, can be turned off so that `TbPdfViewer` draws, moves and resizes regions with the pointer only by dragging. A click then only selects a region or clears the selection (#1066).
 - With the draw tool, a drag too thin to draw a region, under 2 page units wide or high, no longer counts as a click in `TbPdfViewer`. Before, it set a rectangle's first corner, and the rectangle followed the pointer until the next press (#1066).
+- A page-wide `TbHotkey` on a key that edits text, such as Ctrl+Z, Ctrl+C or Ctrl+Backspace, no longer fires while focus is in a field people type in, where the field uses the key itself. The new `AllowEditingKey` lets it fire there (#1027).
+- While a `TbFocusScope` with `Blocking` is in force, the hotkeys outside it don't fire, except in what it leaves usable, such as a dialog. The new `data-tb-own-hotkeys` attribute keeps the page's hotkeys out of an element: while focus is inside it, only the hotkeys inside it fire (#1027).
 
 #### 2026-12-07
 

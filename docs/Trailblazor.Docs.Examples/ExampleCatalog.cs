@@ -18002,15 +18002,26 @@ public static class ExampleCatalog
                     + "another window only brings the modal there, where it stops the hotkeys from then on.\n\n"
                     + "While focus is in a non-modal dialog, only the hotkeys inside it fire, since that dialog is the "
                     + "window people are working in.\n\n"
-                    + "In a field people type in, a page hotkey on a key that edits or moves through text, pressed "
-                    + "without Ctrl, Alt or Meta, leaves the key to the field: Backspace, Delete, Enter, the arrow "
-                    + "keys, Home, End, Page Up and Page Down. Sliders and radio buttons keep these keys too. Escape "
-                    + "and function keys such as F2 still fire there, and so does a `Parent` hotkey around the field, "
-                    + "such as an editor's Shift+Enter.",
+                    + "While a [focus scope](components/focus-scope) with `Blocking` is in force, the hotkeys outside "
+                    + "it don't fire, except in what it leaves usable, such as a dialog.\n\n"
+                    + "In a field people type in, a page hotkey leaves the keys that edit or move through text to the "
+                    + "field:\n"
+                    + "- Undo, redo, cut, copy, paste and select all: Mod with Z, X, C, V or A, Mod+Shift with Z or V, "
+                    + "and Ctrl+Y except on Apple devices.\n"
+                    + "- Backspace, Delete, Insert, the arrow keys, Home and End, alone, with Shift, or with Mod (or "
+                    + "also Option on Apple devices) to work on a word or a line.\n"
+                    + "- Enter, Page Up and Page Down, alone or with Shift.\n\n"
+                    + "Mod+S, Mod+K, Mod+Enter, Escape and function keys such as F2 still fire there, and so does a "
+                    + "`Parent` hotkey around the field, such as an editor's Shift+Enter. Sliders and radio buttons "
+                    + "keep only the last two groups, without Mod or Option. `AllowEditingKey` lets a page hotkey take "
+                    + "any of these keys.",
                     typeof(HotkeysExample)),
                 new("scope", "Keys for one part of the page", "`Scope=\"HotkeyScope.Parent\"` makes a hotkey fire only "
                     + "while focus is inside the element it sits in, such as an editor. There it wins over a page "
-                    + "hotkey with the same keys, so a part can take over keys the page also uses.",
+                    + "hotkey with the same keys, so a part can take over keys the page also uses.\n\n"
+                    + "To keep all of the page's hotkeys out of a part, such as an editor in a dock panel, add "
+                    + "`data-tb-own-hotkeys` to the element around it. While focus is inside, only the hotkeys inside "
+                    + "fire, as in a non-modal dialog.",
                     typeof(HotkeysScopeExample)),
                 new("alternates-and-entries", "Alternate keys and keys handled elsewhere", "Separate alternate keys "
                     + "with spaces, as in `Keys=\"Alt+Shift+F Alt+Shift+T\"`: each runs `OnPress`, and the help lists "
@@ -18897,6 +18908,7 @@ public static class ExampleCatalog
                     + "[dock](components/dock-manager) panel, where people still want to see the other panels.\n\n"
                     + "- A blocking scope holds the app's other windows too, such as a dock panel's own browser "
                     + "window, and a scope inside such a window holds the page.\n"
+                    + "- [Hotkeys](components/hotkeys) in what the scope holds don't fire.\n"
                     + "- Toasts, dialogs and the popups `DialogSettings.OutsidePopups` names stay usable, so the "
                     + "content can ask a question in a dialog.\n"
                     + "- With two blocking scopes, the one whose hold started last is in force until it goes or stops "

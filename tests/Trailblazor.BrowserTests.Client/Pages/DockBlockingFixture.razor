@@ -2,7 +2,10 @@
 
 @* A dock whose editor panel holds a focus scope that blocks the rest of the app while it is there, beside a panel
    that can be in a browser window of its own, as the editor's can. The draft panel, a tab behind the notes, gets
-   such a scope from a button on the page. *@
+   such a scope from a button on the page. F2 is a hotkey on the page, F4 one in the notes and F8 one
+   in the editor's scope. *@
+<TbHotkey Keys="F2" OnPress="@(() => _pressed.Add("F2"))" />
+<output data-testid="pressed">@string.Join(", ", _pressed)</output>
 <TbButton OnClick="() => _drafting = true">Draft</TbButton>
 <div style="inline-size: 40rem; block-size: 16rem">
     <TbDockManager @bind-Layout="_layout" AriaLabel="Workspace" AllowPopOut>
@@ -10,6 +13,7 @@
             @if (_editing)
             {
                 <TbFocusScope Blocking role="region" aria-label="Trip editor">
+                    <TbHotkey Keys="F8" OnPress="@(() => _pressed.Add("F8"))" />
                     <TbButton OnClick="() => _editing = false">Finish</TbButton>
                 </TbFocusScope>
             }
@@ -28,6 +32,7 @@
             }
         </TbDockPanel>
         <TbDockPanel Id="notes" Title="Notes">
+            <TbHotkey Keys="F4" OnPress="@(() => _pressed.Add("F4"))" />
             <TbButton OnClick="() => _notes++">Note</TbButton>
             <p data-testid="notes">@_notes</p>
         </TbDockPanel>
@@ -36,6 +41,7 @@
 
 @code {
     private DockLayout _layout = new(new DockSplit(new DockGroup("editor"), new DockGroup("notes", "draft")));
+    private readonly List<string> _pressed = [];
     private bool _editing;
     private bool _drafting;
     private int _notes;

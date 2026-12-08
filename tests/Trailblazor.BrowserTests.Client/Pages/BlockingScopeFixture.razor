@@ -4,7 +4,8 @@
 @* Two focus scopes that each block everything outside them while they are there. The editor holds a field, a button
    that asks a question in a dialog, one that starts the second scope, and one that adds a button beside the editor's
    section after the block has started. A third scope starts inside an element that doesn't show until Show is
-   pressed. *@
+   pressed. F2 is a hotkey on the page, and F4 one in the editor. *@
+<TbHotkey Keys="F2" OnPress="() => _outside++" />
 <TbButton OnClick="() => _outside++">Outside</TbButton>
 <p data-testid="outside">@_outside</p>
 <TbButton OnClick="() => _editing = true">Edit</TbButton>
@@ -33,6 +34,7 @@
         @if (_editing)
         {
             <TbFocusScope Blocking Trapped role="region" aria-label="Editor">
+                <TbHotkey Keys="F4" OnPress="@(() => _answer = "Pressed")" />
                 <TbTextField Label="Name" @bind-Value="_name" />
                 <TbButton OnClick="AskAsync">Ask</TbButton>
                 <TbButton OnClick="() => _details = true">More</TbButton>

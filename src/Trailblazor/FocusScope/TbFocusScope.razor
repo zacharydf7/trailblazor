@@ -54,7 +54,8 @@
     /// it goes or stops blocking, the one before it takes over. A scope the user can't get to, because it doesn't
     /// show or sits inside something inert
     /// such as a dock panel behind another tab, holds nothing until it can be reached. In the scope's own window,
-    /// what it holds is marked <c>data-tb-blocked</c> and dimmed. The hold starts once the page is interactive.
+    /// what it holds is marked <c>data-tb-blocked</c> and dimmed. A <see cref="TbHotkey"/> in what it holds doesn't
+    /// fire. The hold starts once the page is interactive.
     /// It can change while the scope is there: when it turns on, the hold starts and the focus moves into the scope
     /// unless <see cref="AutoFocus"/> is off; when it turns off, the hold ends and the focus goes back to where it was
     /// when the hold started unless <see cref="RestoreFocus"/> is off. A hold that started from a control inside the

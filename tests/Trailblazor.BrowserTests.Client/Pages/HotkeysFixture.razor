@@ -51,6 +51,14 @@
             <button type="button">Keep</button>
         </TbDialog>
     </section>
+    @* Page hotkeys on keys that edit text, the second of which takes its keys from fields too. *@
+    <TbHotkey Keys="Mod+Z" OnPress="@(() => _pressed.Add("undo"))" />
+    <TbHotkey Keys="Mod+Backspace" AllowEditingKey OnPress="@(() => _pressed.Add("clear"))" />
+    @* A region that keeps the page's hotkeys out. *@
+    <section aria-label="Sketch" data-tb-own-hotkeys>
+        <TbHotkey Keys="F8" OnPress="@(() => _pressed.Add("sketch"))" />
+        <button type="button">Pencil</button>
+    </section>
     @* A page hotkey deeper in the page than the editor's, which the editor's Parent hotkey still wins over. *@
     <div><div><div><div><div><div>
         <TbHotkey Keys="Mod+B" OnPress="@(() => _pressed.Add("page bold"))" />

@@ -212,6 +212,50 @@ public class BlockingScopeTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(notes.Page.Locator("[data-part=scrim]")).ToHaveCountAsync(0);
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Scope_ShouldStopTheHotkeysOutsideIt_WhenItBlocks(string browser)
+    {
+        var page = await OpenAsync(browser, "/blocking-scope");
+        await Button(page, "Edit").ClickAsync();
+        await Expect(page.Locator("[data-tb-blocked]").First).ToBeAttachedAsync();
+        await Expect(page.Locator("[data-part=hotkey]:not([data-ready])")).ToHaveCountAsync(0);
+
+        await Button(page, "Done").PressAsync("F2");
+        await Button(page, "Done").PressAsync("F4");
+
+        await Expect(page.GetByTestId("answer")).ToHaveTextAsync("Pressed");
+        await Expect(page.GetByTestId("outside")).ToHaveTextAsync("0");
+        await Button(page, "Done").ClickAsync();
+        await Expect(page.Locator("[data-tb-blocked]")).ToHaveCountAsync(0);
+        await Button(page, "Edit").PressAsync("F2");
+        await Expect(page.GetByTestId("outside")).ToHaveTextAsync("1");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Scope_ShouldStopTheHotkeysOfTheAppsOtherWindows_WhenItBlocks(string browser)
+    {
+        var page = await OpenAsync(browser, "/dock-blocking");
+        await Expect(page.GetByRole(AriaRole.Group, new() { Name = "Workspace" })).ToHaveAttributeAsync("data-ready", "");
+        await Expect(page.Locator("[data-part=hotkey]:not([data-ready])")).ToHaveCountAsync(0);
+        var dock = page.Tb().Dock("Workspace");
+        var notes = await dock.PopOutAsync("Notes");
+        await Button(page, "Start").ClickAsync();
+        await Expect(notes.Page.Locator("[data-part=scrim]")).ToBeAttachedAsync();
+        await Expect(page.Locator("[data-part=hotkey]:not([data-ready])")).ToHaveCountAsync(0);
+
+        // The held window's hotkey pressed on the page, and the scope's own pressed in the held window.
+        await Button(page, "Finish").PressAsync("F4");
+        await notes.Page.Keyboard.PressAsync("F8");
+        await Button(page, "Finish").PressAsync("F8");
+        await Expect(page.GetByTestId("pressed")).ToHaveTextAsync("F8");
+        await Button(page, "Finish").ClickAsync();
+
+        await Expect(notes.Page.Locator("[data-part=scrim]")).ToHaveCountAsync(0);
+        await notes.GetByRole(AriaRole.Button, new() { Name = "Note" }).PressAsync("F2");
+        await Button(page, "Start").PressAsync("F4");
+        await Expect(page.GetByTestId("pressed")).ToHaveTextAsync("F8, F2, F4");
+    }
+
     private async Task<IPage> OpenAllowingDockAsync(string browser)
     {
         var page = await OpenAsync(browser, "/dock-blocking-allow");

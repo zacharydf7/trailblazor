@@ -1,3 +1,5 @@
 #nullable enable
+Trailblazor.TbHotkey.AllowEditingKey.get -> bool
+Trailblazor.TbHotkey.AllowEditingKey.set -> void
 *REMOVED*virtual Trailblazor.TbDialogContent<TResult>.OnDismissAsync(Trailblazor.DialogDismissReason reason) -> System.Threading.Tasks.Task!
 virtual Trailblazor.TbDialogContent<TResult>.OnDismissAsync(Trailblazor.DialogDismissReason reason) -> System.Threading.Tasks.ValueTask

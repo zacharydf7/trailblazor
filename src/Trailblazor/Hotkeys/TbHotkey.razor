@@ -9,7 +9,8 @@
 
 @* The marker shows nothing. It stands where the hotkey is, which sets its scope, and its script tells it of presses. *@
 <span @ref="_marker" @attributes="AdditionalAttributes" hidden data-part="hotkey" data-keys="@Chords"
-      data-disabled="@(Disabled ? "" : null)" data-commits="@(RendererInfo.IsInteractive ? _commits : null)"
+      data-disabled="@(Disabled ? "" : null)" data-allow-editing-key="@(AllowEditingKey ? "" : null)"
+      data-commits="@(RendererInfo.IsInteractive ? _commits : null)"
       class="@ClassNames.Join("tb-hotkey", Class)" style="@Style" @ontbhotkey="PressAsync"></span>
 
 @code {
@@ -54,6 +55,12 @@
     /// (WCAG 2.1.4). A named key such as Escape or F2 needs no opt-in.</summary>
     [Parameter]
     public bool AllowCharacterKey { get; set; }
+
+    /// <summary>Lets a <see cref="HotkeyScope.Page"/> hotkey take a key that a field, slider or radio button would
+    /// otherwise keep, such as <c>"Mod+Z"</c>, <c>"Delete"</c> or <c>"ArrowDown"</c>. The control's own action for the
+    /// key, such as undo, then doesn't happen.</summary>
+    [Parameter]
+    public bool AllowEditingKey { get; set; }
 
     /// <summary>Stops the hotkey from firing, such as when people have turned it off. The keys then reach the page.
     /// </summary>
