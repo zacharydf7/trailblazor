@@ -1,1 +1,3 @@
 #nullable enable
+Trailblazor.Testing.FakeDialogService.AnswerTimeout.get -> System.TimeSpan
+Trailblazor.Testing.FakeDialogService.AnswerTimeout.set -> void

@@ -33,7 +33,8 @@ public static class TrailblazorBunitExtensions
     {
         context.Services.TryAddSingleton<FakeBrowserService>();
         context.Services.TryAddSingleton<IBrowserService>(provider => provider.GetRequiredService<FakeBrowserService>());
-        context.Services.TryAddScoped(provider => new FakeDialogService(provider.GetRequiredService<DialogService>()));
+        context.Services.TryAddScoped(provider =>
+            new FakeDialogService(provider.GetRequiredService<DialogService>(), TimeProvider.System));
         context.Services.TryAddScoped<IDialogService>(provider => provider.GetRequiredService<FakeDialogService>());
         context.Services.TryAddScoped(provider => new FakeAnnouncer(provider.GetRequiredService<Announcer>()));
         context.Services.TryAddScoped<IAnnouncer>(provider => provider.GetRequiredService<FakeAnnouncer>());

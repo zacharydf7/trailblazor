@@ -61,6 +61,9 @@ public abstract class DialogReference
         }
     }
 
+    // The title without the content's own, which is the app's code to run.
+    internal string? GivenTitle => _title;
+
     /// <summary>The options the dialog was opened with, with any left unset filled in from
     /// <see cref="DialogSettings"/>.</summary>
     public DialogOptions Options { get; }
@@ -417,6 +420,9 @@ public abstract class DialogReference
 
     internal abstract void Complete(bool confirmed, object? value);
 
+    // Called by the bUnit fake when a test leaves the dialog unanswered, so the code awaiting the result throws.
+    internal abstract bool Fail(Exception exception);
+
     // How the user dismissed it, if they did, and when it opened, for its telemetry.
     internal DialogDismissReason? DismissedBy { get; private set; }
 
@@ -463,6 +469,8 @@ public sealed class DialogReference<TResult> : DialogReference
         UpdateParameters(values.Values);
     }
 
-    internal override void Complete(bool confirmed, object? value) => _result.SetResult(
+    internal override void Complete(bool confirmed, object? value) => _result.TrySetResult(
         confirmed ? DialogResult<TResult>.Ok((TResult)value!) : DialogResult<TResult>.Cancel());
+
+    internal override bool Fail(Exception exception) => _result.TrySetException(exception);
 }

@@ -182,6 +182,7 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 #### 2026-12-08
 
+- In bUnit, a test that leaves a dialog unanswered for 10 seconds fails with a `TimeoutException` that names the dialog, instead of hanging. `FakeDialogService.AnswerTimeout` changes the time (#1041).
 - A `TbForm` updates `IsValid` and `Errors` when a component inside it adds or removes a field, and a field removed while it's invalid or checking raises `ValidationStatusChanged` with `None`, so a Save button that follows either one doesn't stay off (#1031).
 - The new `PdfViewerOptions.ClickEditing`, on by default, can be turned off so that `TbPdfViewer` draws, moves and resizes regions with the pointer only by dragging. A click then only selects a region or clears the selection (#1066).
 - With the draw tool, a drag too thin to draw a region, under 2 page units wide or high, no longer counts as a click in `TbPdfViewer`. Before, it set a rectangle's first corner, and the rectangle followed the pointer until the next press (#1066).

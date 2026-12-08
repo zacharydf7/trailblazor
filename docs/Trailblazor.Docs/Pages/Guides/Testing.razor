@@ -1196,6 +1196,20 @@
         </ol>
         <CodeBlock Label="Checking the dialogs a page opens" Code="@FakeDialogs" />
         <TbText>
+            If nothing answers the dialog for 10 seconds, the test fails with a <code>TimeoutException</code> that names
+            the dialog, instead of hanging. The code that awaits the dialog throws it, and so does disposing the test
+            context.
+        </TbText>
+        <ul>
+            <li>
+                The time starts again when a dialog opens or closes, and when the test finds one with
+                <code>Opened</code>, <code>Last</code> or <code>LastConfirm()</code> or uses a <code>Tb()</code> helper.
+            </li>
+            <li>
+                Set <code>FakeDialogService.AnswerTimeout</code> to change the time. In a debugger there's no limit.
+            </li>
+        </ul>
+        <TbText>
             To use a dialog's own controls, render a <code>TbRoot</code> before the page, as a layout does. The dialog
             shows in the root's markup, so <code>root.Tb()</code> finds its fields, and
             <code>root.Tb().Dialog(title)</code> clicks its buttons by name, clicks its header's close button with

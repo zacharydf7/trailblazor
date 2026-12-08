@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Components;
 
@@ -9,20 +10,52 @@ namespace Trailblazor.Testing;
 /// Dialogs open as they otherwise would, so a rendered <see cref="TbRoot"/> shows them, and each stays open until the
 /// test, the component or a click in it closes it, or, with a rendered <see cref="TbRoot"/>, the test navigates to
 /// another page.</summary>
-public sealed class FakeDialogService : IDialogService
+public sealed class FakeDialogService : IDialogService, IDisposable
 {
     private readonly DialogService _dialogs;
+    private readonly ITimer _answerTimer;
+    private TimeoutException? _unanswered;
     private readonly Lock _lock = new();
     private ImmutableList<DialogReference> _opened = [];
     private ImmutableDictionary<Type, Func<DialogReference, Task>> _answers =
         ImmutableDictionary<Type, Func<DialogReference, Task>>.Empty;
 
-    internal FakeDialogService(DialogService dialogs) => _dialogs = dialogs;
+    internal FakeDialogService(DialogService dialogs, TimeProvider time)
+    {
+        _dialogs = dialogs;
+        _dialogs.Changed += RestartAnswerTimer;
+        _answerTimer = time.CreateTimer(_ => FailOpenDialogs(), null, Timeout.InfiniteTimeSpan,
+            Timeout.InfiniteTimeSpan);
+    }
 
     /// <summary>Every dialog opened through <see cref="IDialogService"/>, oldest first, closed ones included; a
     /// <see cref="TbDialog"/> written in markup opens itself and isn't here. <c>Message</c>, from
     /// <see cref="DialogReferenceExtensions"/>, reads a confirm's or alert's message.</summary>
-    public IReadOnlyList<DialogReference> Opened => _opened;
+    public IReadOnlyList<DialogReference> Opened
+    {
+        get
+        {
+            RestartAnswerTimer();
+            return _opened;
+        }
+    }
+
+    /// <summary>How long a dialog may go unanswered: 10 seconds unless set, or no limit with
+    /// <see cref="Timeout.InfiniteTimeSpan"/> or in a debugger. After that, the code that awaits the dialog throws a
+    /// <see cref="TimeoutException"/> that names it, so a test that forgot to answer one fails instead of hanging.
+    /// Disposing the test context throws it too, since bUnit doesn't pass on what a click's handler throws after an
+    /// await. The time is real, whatever <see cref="TimeProvider"/> the test uses, and starts again whenever a dialog
+    /// opens or closes, or the test uses a <c>Tb()</c> helper, reads <see cref="Opened"/> or calls a <c>Last</c> or
+    /// <see cref="LastConfirm"/>.</summary>
+    public TimeSpan AnswerTimeout
+    {
+        get;
+        set
+        {
+            field = value;
+            RestartAnswerTimer();
+        }
+    } = TimeSpan.FromSeconds(10);
 
     /// <summary>Answers each confirm, question and alert as it opens, so a click that awaits one finishes: true
     /// confirms, false cancels a confirm and denies a question from <c>AskAsync</c>, and null leaves it open, as when
@@ -69,7 +102,7 @@ public sealed class FakeDialogService : IDialogService
     /// </summary>
     /// <exception cref="InvalidOperationException">No <typeparamref name="TDialog"/> was opened.</exception>
     public DialogReference<TResult> Last<TDialog, TResult>() where TDialog : TbDialogContent<TResult> =>
-        _opened.OfType<DialogReference<TResult>>().LastOrDefault(dialog => dialog.ContentType == typeof(TDialog))
+        Opened.OfType<DialogReference<TResult>>().LastOrDefault(dialog => dialog.ContentType == typeof(TDialog))
             ?? throw new InvalidOperationException($"No {typeof(TDialog).Name} was opened.");
 
     /// <summary>The last <typeparamref name="TDialog"/> opened, a dialog with no result, to check its title and
@@ -85,7 +118,7 @@ public sealed class FakeDialogService : IDialogService
     /// denies it and <c>CancelAsync()</c> cancels it. An alert closes on any of them.</summary>
     /// <exception cref="InvalidOperationException">No confirm, question or alert was opened.</exception>
     public DialogReference<bool> LastConfirm() =>
-        _opened.OfType<DialogReference<bool>>().LastOrDefault(dialog => dialog.ContentType == typeof(ConfirmDialog))
+        Opened.OfType<DialogReference<bool>>().LastOrDefault(dialog => dialog.ContentType == typeof(ConfirmDialog))
             ?? throw new InvalidOperationException("No confirm, question or alert was opened.");
 
     // The overloads differ in their type parameter count, so no call is ambiguous.
@@ -198,6 +231,50 @@ public sealed class FakeDialogService : IDialogService
     /// <inheritdoc />
     public Task CloseAllAsync() => _dialogs.CloseAllAsync();
 
+    void IDisposable.Dispose()
+    {
+        _dialogs.Changed -= RestartAnswerTimer;
+        _answerTimer.Dispose();
+        if (_unanswered is not null)
+        {
+            throw _unanswered;
+        }
+    }
+
+    internal void RestartAnswerTimer() => _answerTimer.Change(AnswerTimeout, Timeout.InfiniteTimeSpan);
+
+    private void FailOpenDialogs()
+    {
+        if (Debugger.IsAttached)
+        {
+            return;
+        }
+
+        foreach (var dialog in _opened.Intersect(_dialogs.OpenDialogs))
+        {
+            var unanswered = new TimeoutException(Unanswered(dialog));
+            if (dialog.Fail(unanswered))
+            {
+                _unanswered = unanswered;
+            }
+        }
+    }
+
+    private string Unanswered(DialogReference dialog)
+    {
+        var type = dialog.ContentType!.Name;
+        var name = string.IsNullOrWhiteSpace(dialog.GivenTitle) ? type : $"\"{dialog.GivenTitle}\"";
+        var answer = dialog.ContentType == typeof(ConfirmDialog)
+            ? $"Set {nameof(FakeDialogService)}.{nameof(Answer)} before it opens, or find it with "
+                + $"{nameof(LastConfirm)}() and close it."
+            : dialog.ContentType == typeof(PromptDialog)
+            ? $"Set {nameof(FakeDialogService)}.{nameof(AnswerPrompt)} before it opens."
+            : $"Call {nameof(FakeDialogService)}.{nameof(AnswerWith)} for {type} before it opens, or find it with "
+                + $"{nameof(Last)} and close it.";
+        return $"The dialog {name} has waited {AnswerTimeout.TotalSeconds:0.###} seconds for the test to answer it. "
+            + $"{answer} If the test needs longer, set {nameof(AnswerTimeout)}.";
+    }
+
     // An app can open a dialog off the dispatcher, as the real service allows, while a test reads Opened.
     private DialogReference<TResult> Record<TResult>(DialogReference<TResult> dialog)
     {
@@ -211,6 +288,7 @@ public sealed class FakeDialogService : IDialogService
             }
         }
 
+        RestartAnswerTimer();
         // The dialog's result is set even if closing fails, so the caller awaiting it finishes either way; a close that
         // has already failed throws here, as one for a confirm does.
         if (answer?.Invoke(dialog) is { IsFaulted: true } failed)

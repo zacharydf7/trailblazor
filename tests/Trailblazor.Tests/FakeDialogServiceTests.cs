@@ -2,6 +2,7 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 using Trailblazor.Testing;
 
 namespace Trailblazor.Tests;
@@ -15,6 +16,125 @@ public class FakeDialogServiceTests : BunitContext
     [Fact]
     public void AddTrailblazor_ShouldMakeTheFakeTheDialogService_WhenCalled() =>
         Assert.Same(Dialogs, Services.GetRequiredService<IDialogService>());
+
+    [Fact]
+    public async Task AnswerTimeout_ShouldEndTheClickAndFailTheTest_WhenNothingAnswersTheDialog()
+    {
+        var context = new BunitContext();
+        context.Services.AddSingleton<TimeProvider>(new FakeTimeProvider());
+        context.AddTrailblazor();
+        context.Services.GetRequiredService<FakeDialogService>().AnswerTimeout = TimeSpan.FromMilliseconds(1);
+        var page = context.Render<TrailPage>();
+
+        await page.Find("[data-testid=delete]").ClickAsync(new())
+            .WaitAsync(TimeSpan.FromSeconds(5), Xunit.TestContext.Current.CancellationToken);
+
+        var error = Assert.Throws<TimeoutException>(context.Dispose);
+        Assert.StartsWith("The dialog \"Delete trail?\" has waited 0.001 seconds", error.Message);
+    }
+
+    [Theory]
+    [InlineData("confirm", "The dialog \"Open\"", "Set FakeDialogService.Answer before")]
+    [InlineData("prompt", "The dialog \"Open\"", "Set FakeDialogService.AnswerPrompt before")]
+    [InlineData("content", "The dialog \"Open\"", "Call FakeDialogService.AnswerWith for RenameDialog before")]
+    [InlineData("untitled", "The dialog UntitledDialog ", "Call FakeDialogService.AnswerWith for UntitledDialog before")]
+    public async Task AnswerTimeout_ShouldSayHowToAnswerTheDialog_WhenNothingDoes(string kind, string name, string answer)
+    {
+        var time = new FakeTimeProvider();
+        var dialogs = DialogsAt(time);
+        Task showing = kind switch
+        {
+            "confirm" => dialogs.ConfirmAsync("Open", "Open the trail?"),
+            "prompt" => dialogs.PromptAsync("Open", "Name"),
+            "content" => dialogs.Show<RenameDialog, string>("Open").Result,
+            _ => dialogs.ShowAsync<UntitledDialog, string>(),
+        };
+
+        time.Advance(TimeSpan.FromSeconds(10));
+
+        Assert.True(showing.IsFaulted);
+        var error = await Assert.ThrowsAsync<TimeoutException>(() => showing);
+        Assert.StartsWith(name, error.Message);
+        Assert.Contains(answer, error.Message);
+    }
+
+    [Fact]
+    public async Task AnswerTimeout_ShouldLeaveTheDialogToClose_WhenItHasPassed()
+    {
+        var time = new FakeTimeProvider();
+        var dialog = DialogsAt(time).Show<RenameDialog, string>("Rename trail");
+        time.Advance(TimeSpan.FromSeconds(10));
+
+        await dialog.CancelAsync();
+
+        Assert.Empty(Dialogs.OpenDialogs);
+    }
+
+    [Fact]
+    public async Task AnswerTimeout_ShouldStartAgain_WhenTheTestLooksUpTheDialog()
+    {
+        var time = new FakeTimeProvider();
+        var dialogs = DialogsAt(time);
+        var asking = dialogs.ConfirmAsync("Delete trail?", "This can't be undone.");
+
+        time.Advance(TimeSpan.FromSeconds(9));
+        var confirm = dialogs.LastConfirm();
+        time.Advance(TimeSpan.FromSeconds(9));
+        await confirm.ConfirmAsync();
+
+        Assert.True(await asking);
+    }
+
+    [Fact]
+    public async Task AnswerTimeout_ShouldStartAgain_WhenAnotherDialogOpensOrCloses()
+    {
+        var time = new FakeTimeProvider();
+        var dialogs = DialogsAt(time);
+        var first = dialogs.ShowAsync<RenameDialog, string>("First");
+
+        time.Advance(TimeSpan.FromSeconds(9));
+        var second = dialogs.Show<RenameDialog, string>("Second");
+        time.Advance(TimeSpan.FromSeconds(9));
+        await second.CancelAsync();
+        time.Advance(TimeSpan.FromSeconds(9));
+        Assert.False(first.IsFaulted);
+        time.Advance(TimeSpan.FromSeconds(1));
+
+        Assert.True(first.IsFaulted);
+    }
+
+    [Fact]
+    public async Task AnswerTimeout_ShouldStartAgain_WhenTheTestUsesThePage()
+    {
+        var time = new FakeTimeProvider();
+        await using var context = new BunitContext();
+        context.Services.AddScoped(provider =>
+            new FakeDialogService(provider.GetRequiredService<DialogService>(), time));
+        context.AddTrailblazor();
+        var tb = context.Render<TrailPage>().Tb();
+        var dialog = context.Services.GetRequiredService<IDialogService>().Show<RenameDialog, string>("Rename trail");
+
+        time.Advance(TimeSpan.FromSeconds(9));
+        Assert.Empty(tb.Alerts);
+        time.Advance(TimeSpan.FromSeconds(9));
+
+        Assert.False(dialog.Result.IsFaulted);
+    }
+
+    [Fact]
+    public void AnswerTimeout_ShouldLeaveTheDialogWaiting_WhenInfinite()
+    {
+        var time = new FakeTimeProvider();
+        var dialogs = DialogsAt(time);
+        dialogs.AnswerTimeout = Timeout.InfiniteTimeSpan;
+        var asking = dialogs.ConfirmAsync("Delete trail?", "This can't be undone.");
+
+        time.Advance(TimeSpan.FromHours(1));
+
+        Assert.False(asking.IsCompleted);
+    }
+
+    private FakeDialogService DialogsAt(TimeProvider time) => new(Services.GetRequiredService<DialogService>(), time);
 
     [Theory]
     [InlineData(true)]
@@ -316,6 +436,11 @@ public class FakeDialogServiceTests : BunitContext
     }
 
     private sealed class OtherDialog : TbDialogContent<string>;
+
+    private sealed class UntitledDialog : TbDialogContent<string>
+    {
+        protected override string DefaultTitle => "Untitled";
+    }
 
     private sealed class NoticeDialog : TbDialogContent;
 
