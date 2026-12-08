@@ -37,15 +37,14 @@ test("textLayer_ShouldHaveJapaneseText_WhenFontNeedsCMapFiles", async ({ page })
   expect(cMapStatuses.every((status) => status === 200)).toBe(true);
 });
 
-// The package ships no standard font files, so text in a standard font the document doesn't embed comes from the
-// fonts on the user's device. pdf.js still asks for Symbol and ZapfDingbats, and falls back the same way when they're
-// missing.
+// Text in a standard font the document doesn't embed comes from the fonts on the user's device, except for Symbol and
+// ZapfDingbats, which ship with the viewer.
 // Each line of the fixture is one of the fourteen fonts, 28 units below the one before.
 test("page_ShouldDrawEveryLine_WhenStandardFontsAreNotEmbedded", async ({ page }) => {
-  const fontStatuses: number[] = [];
+  const fonts: string[] = [];
   page.on("response", (response) => {
-    if (response.url().includes("/standard_fonts/")) {
-      fontStatuses.push(response.status());
+    if (response.url().endsWith(".pfb")) {
+      fonts.push(`${response.status()} ${response.url().split("/").at(-1)}`);
     }
   });
 
@@ -72,5 +71,5 @@ test("page_ShouldDrawEveryLine_WhenStandardFontsAreNotEmbedded", async ({ page }
     });
   });
   expect(inkPerLine.every((dark) => dark > 20), `dark pixels per line: ${inkPerLine.join(", ")}`).toBe(true);
-  expect(fontStatuses.every((status) => status === 404)).toBe(true);
+  expect(fonts.sort()).toEqual(["200 FoxitDingbats.pfb", "200 FoxitSymbol.pfb"]);
 });

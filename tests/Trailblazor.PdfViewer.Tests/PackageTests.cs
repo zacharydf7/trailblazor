@@ -19,14 +19,17 @@ public class PackageTests
     }
 
     [Fact]
-    public void StaticAssets_ShouldHoldNoFontOrScriptingFile_WhenPackaged()
+    public void StaticAssets_ShouldHoldNoScriptingFileAndOnlyTheSymbolFonts_WhenPackaged()
     {
-        string[] leftOut = ["standard_fonts", ".pfb", ".ttf", ".otf", "quickjs", "sandbox"];
+        string[] scripting = ["quickjs", "sandbox"];
+        string[] fonts = [".pfb", ".ttf", ".otf"];
 
-        var shipped = ShippedPdfJsFiles().Where(file =>
-            leftOut.Any(part => file.Contains(part, StringComparison.OrdinalIgnoreCase)));
+        var shipped = ShippedPdfJsFiles().ToList();
 
-        Assert.Empty(shipped);
+        Assert.DoesNotContain(shipped, file =>
+            scripting.Any(part => file.Contains(part, StringComparison.OrdinalIgnoreCase)));
+        Assert.Equal(["standard_fonts/FoxitDingbats.pfb", "standard_fonts/FoxitSymbol.pfb"],
+            shipped.Where(file => fonts.Contains(Path.GetExtension(file))).Order(StringComparer.Ordinal));
     }
 
     /// <summary>Every project under src except the viewer's own, and the build files they all import.</summary>

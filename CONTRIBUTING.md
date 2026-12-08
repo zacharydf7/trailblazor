@@ -531,7 +531,7 @@ stylesheet and source map, and the pdf.js files the package ships, with `THIRD-P
   also ends with the performance project, whose budgets CI leaves out; `npm run test:performance` runs it alone.
 - pdf.js is pinned to one exact version in `package.json`, and `package-lock.json` holds its hash. The build refuses
   any other version, and fails if a file it ships isn't in the notices or its license looks copyleft. pdf.js's
-  standard fonts, sandbox and QuickJS never ship.
+  sandbox and QuickJS never ship, nor do its standard fonts other than Symbol and ZapfDingbats.
 - The browser suite has render goldens for the fixtures' pages, one per browser. They must come from CI's Ubuntu 24.04
   runner, so they run only on CI, in jobs that set `PDF_GOLDENS`, as the `pdf-viewer-script` job does. A change that
   alters how pages look takes new goldens from the **PDF viewer goldens** workflow, run on its branch.

@@ -4044,9 +4044,10 @@ public static class ExampleCatalog
                     { Pitfall = true },
                 new("pdf.js draws the pages. It ships inside the package, so an app needs no Node and no CDN, and "
                     + "the package's THIRD-PARTY-NOTICES.md covers its files."),
-                new("Hosting: `MapStaticAssets()` serves the viewer's character maps (`.bcmap`) and color profiles "
-                    + "(`.icc`). With `UseStaticFiles()` instead, add content types for both, or text in some "
-                    + "documents won't show.") { Pitfall = true },
+                new("Hosting: `MapStaticAssets()` serves the viewer's character maps (`.bcmap`), color profiles "
+                    + "(`.icc`) and symbol fonts (`.pfb`). With `UseStaticFiles()` instead, add content types for all "
+                    + "three, or text in some documents won't show or will show the wrong symbols.")
+                    { Pitfall = true },
                 new("Range requests need the server to send `Accept-Ranges: bytes` and a `Content-Length`, and no "
                     + "`Content-Encoding`. A server on another origin must also list `Accept-Ranges` in "
                     + "`Access-Control-Expose-Headers`. Without them, a large document loads whole, and the viewer "
@@ -4090,7 +4091,8 @@ public static class ExampleCatalog
                     + "own, the viewer keeps working there: it fits that window's size, and the document's fonts "
                     + "come along."),
                 new("Fonts a PDF names but doesn't embed, such as Helvetica, are drawn in the fonts on the user's "
-                    + "device, so their width can differ a little from the original."),
+                    + "device, so their width can differ a little from the original. Symbol and ZapfDingbats ship with "
+                    + "the viewer, and a browser gets them only for a PDF that needs them."),
                 new("A finger or pen draws, moves and resizes regions as the mouse does, and a tap works as a click. "
                     + "Where there's nothing to draw or drag, a finger scrolls the pages, and two fingers pinch to "
                     + "zoom them around the point between them."),

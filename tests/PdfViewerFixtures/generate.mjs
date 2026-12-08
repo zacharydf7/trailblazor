@@ -79,8 +79,8 @@ const fixtures = {
   "cjk-cmap": { font: "cjk", pages: [page(letter)] },
   // Pages labeled i, ii and iii.
   "page-labels": { pageLabels: "/r", pages: [page(letter), page(letter), page(letter)] },
-  // A line of text in each of the fourteen standard fonts, none embedded. The viewer ships no font files for them, so
-  // the fonts on the user's device stand in.
+  // A line of text in each of the fourteen standard fonts, none embedded. The viewer ships Symbol and
+  // ZapfDingbats, and the fonts on the user's device stand in for the others.
   "standard-fonts": { font: "standard14", pages: [page(letter)] },
   // Lines of Courier, 20 units high, whose characters are each 12 units wide, so a word's ink can be located from its
   // place in the line. Each line is [x, baseline, text], measured from the page's top-left corner. "gamma" is on

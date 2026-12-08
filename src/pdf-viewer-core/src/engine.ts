@@ -225,15 +225,13 @@ async function openSource(source: DocumentSource, ownerDocument: Document, askPa
     disableAutoFetch: true,
     disableStream: true,
     ownerDocument,
-    // The standard fonts don't ship, so text in one a PDF doesn't embed uses the fonts on the user's device. pdf.js
-    // still asks for Symbol and ZapfDingbats, which aren't there either, and then falls back the same way.
+    // Text in a standard font a PDF doesn't embed uses the fonts on the user's device. Symbol and ZapfDingbats are the
+    // exceptions: pdf.js always asks for its own, so those two ship.
     useSystemFonts: true,
     wasmUrl: `${assetsUrl}wasm/`,
     cMapUrl: `${assetsUrl}cmaps/`,
     cMapPacked: true,
     iccUrl: `${assetsUrl}iccs/`,
-    // Kept though the folder doesn't ship: without it, pdf.js stops fetching from its worker, which turns off its color
-    // management.
     standardFontDataUrl: `${assetsUrl}standard_fonts/`,
   });
 

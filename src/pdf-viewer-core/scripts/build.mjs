@@ -32,14 +32,17 @@ await build({
 });
 await cp(join(root, "src", "tb-pdf-viewer.css"), join(dist, "tb-pdf-viewer.css"));
 
-// pdf.js files ship byte for byte. Scripting stays off, so its sandbox and QuickJS are left out, and so are its
-// standard fonts: a PDF that doesn't embed them uses the system's fonts.
+// pdf.js files ship byte for byte. Scripting stays off, so its sandbox and QuickJS are left out. Of its standard fonts,
+// only Symbol and ZapfDingbats ship: a PDF that doesn't embed one of the others uses the system's fonts.
 for (const file of ["pdf.min.mjs", "pdf.worker.min.mjs"]) {
   await cp(join(pdfJs, "build", file), join(dist, "pdfjs", file));
 }
 await cp(join(pdfJs, "LICENSE"), join(dist, "pdfjs", "LICENSE"));
 for (const folder of ["cmaps", "iccs"]) {
   await cp(join(pdfJs, folder), join(dist, "pdfjs", folder), { recursive: true });
+}
+for (const file of ["FoxitSymbol.pfb", "FoxitDingbats.pfb", "LICENSE_FOXIT"]) {
+  await cp(join(pdfJs, "standard_fonts", file), join(dist, "pdfjs", "standard_fonts", file));
 }
 for (const file of await readdir(join(pdfJs, "wasm"))) {
   if (!file.toLowerCase().includes("quickjs")) {
@@ -97,6 +100,13 @@ const parts = [
     source: "https://github.com/saucecontrol/Compact-ICC-Profiles",
     files: ["iccs/"],
     licenses: ["iccs/LICENSE"],
+  },
+  {
+    name: "Symbol fonts",
+    description: "PDFium's stand-ins for the Symbol and ZapfDingbats fonts, for documents that don't embed them.",
+    source: "https://pdfium.googlesource.com/pdfium",
+    files: ["standard_fonts/FoxitSymbol.pfb", "standard_fonts/FoxitDingbats.pfb", "standard_fonts/LICENSE_FOXIT"],
+    licenses: ["standard_fonts/LICENSE_FOXIT"],
   },
 ];
 
