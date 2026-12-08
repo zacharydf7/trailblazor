@@ -1,1 +1,3 @@
 #nullable enable
+*REMOVED*virtual Trailblazor.TbDialogContent<TResult>.OnDismissAsync(Trailblazor.DialogDismissReason reason) -> System.Threading.Tasks.Task!
+virtual Trailblazor.TbDialogContent<TResult>.OnDismissAsync(Trailblazor.DialogDismissReason reason) -> System.Threading.Tasks.ValueTask

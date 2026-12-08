@@ -18,7 +18,7 @@
     protected override void OnInitialized() => _original = Name;
 
     // Escape, the backdrop and the close button cancel as the Cancel button does, asking first once the name changed.
-    protected override Task OnDismissAsync(DialogDismissReason reason) => CancelEditAsync();
+    protected override async ValueTask OnDismissAsync(DialogDismissReason reason) => await CancelEditAsync();
 
     private async Task CancelEditAsync()
     {

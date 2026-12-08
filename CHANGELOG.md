@@ -9,6 +9,10 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 ### Renamed and removed
 
+#### 2026-12-08
+
+- TbDialogContent\<TResult>.OnDismissAsync returning Task → returning ValueTask, as in protected override async ValueTask OnDismissAsync(DialogDismissReason reason); an override that isn't async returns new ValueTask(task). An override returning Task\<bool> used to compile, and left a dialog that couldn't be dismissed (#1030)
+
 #### 2026-12-06
 
 - TbPdfViewer's trailblazor.action side-panel, for opening its side panel → side_panel, snake_case like every other action; update dashboards and alerts that filter on the old value

@@ -1771,7 +1771,7 @@ public class DialogServiceTests : BunitContext
 
         public bool? CloseWith { get; set; }
 
-        protected override async Task OnDismissAsync(DialogDismissReason reason)
+        protected override async ValueTask OnDismissAsync(DialogDismissReason reason)
         {
             Asked.Add(reason);
             if (Failure is not null)

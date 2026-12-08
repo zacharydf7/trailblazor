@@ -29,7 +29,7 @@ public class TelemetryOutcomeTests : BunitContext
 
     private sealed class KeptTrail : TbDialogContent<bool>
     {
-        protected override Task OnDismissAsync(DialogDismissReason reason) => Task.CompletedTask;
+        protected override ValueTask OnDismissAsync(DialogDismissReason reason) => ValueTask.CompletedTask;
     }
 
     [Fact]

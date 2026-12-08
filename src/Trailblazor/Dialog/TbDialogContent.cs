@@ -33,7 +33,7 @@ public abstract class TbDialogContent<TResult> : ComponentBase
             _dialog = value;
             if (value is not null)
             {
-                value.Dismiss = OnDismissAsync;
+                value.Dismiss = reason => OnDismissAsync(reason).AsTask();
                 value.SetDefaultTitle(() => DefaultTitle);
             }
         }
@@ -65,5 +65,6 @@ public abstract class TbDialogContent<TResult> : ComponentBase
     /// about unsaved changes first; the dialog stays open unless the override closes it. Closing from code doesn't call
     /// it.
     /// </summary>
-    protected virtual Task OnDismissAsync(DialogDismissReason reason) => Dialog.CancelAsync();
+    // A ValueTask, since C# would let an override of a Task return a Task<bool> that nothing reads.
+    protected virtual ValueTask OnDismissAsync(DialogDismissReason reason) => new(Dialog.CancelAsync());
 }

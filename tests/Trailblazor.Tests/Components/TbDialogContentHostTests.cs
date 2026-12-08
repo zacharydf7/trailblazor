@@ -228,11 +228,11 @@ public class TbDialogContentHostTests : BunitContext
 
         public void Retitle(string title) => Dialog.Title = title;
 
-        protected override Task OnDismissAsync(DialogDismissReason reason)
+        protected override ValueTask OnDismissAsync(DialogDismissReason reason)
         {
             _asked = reason.ToString();
             StateHasChanged();
-            return KeepOpen ? Task.CompletedTask : base.OnDismissAsync(reason);
+            return KeepOpen ? ValueTask.CompletedTask : base.OnDismissAsync(reason);
         }
 
         protected override void BuildRenderTree(RenderTreeBuilder builder)
