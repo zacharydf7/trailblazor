@@ -70,7 +70,7 @@ await Expect(page.GetByText("Invoice total").OutsideViewers()).ToBeVisibleAsync(
 - **Clicks without a drag.** In the browser, a click on a region that's already selected, or on a handle, picks
   it up, and the next click on the page puts it down, so a second `ClickRegionAsync(id)` followed by a page click
   moves the region, since Playwright's `ClickAsync` doesn't move between press and release. Press Escape to let go of
-  what a click picked up. The bUnit fake doesn't model any of this.
+  what a click picked up. `ClickEditing = false` turns this off. The bUnit fake doesn't model any of this.
 - **Keyboard.** Focus the region, then press keys: `await viewer.Region(id).FocusAsync();` and
   `await page.Keyboard.PressAsync("Alt+ArrowRight");` to move it. Arrow keys alone move focus between regions, and
   Space selects. `data-page-rect` changes at once, and .NET hears of it shortly after. `PressDeleteKeyAsync(id)` focuses

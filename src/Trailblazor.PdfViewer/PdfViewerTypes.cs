@@ -399,6 +399,15 @@ public sealed record PdfViewerOptions
     public bool DrawOverRegions { get; init; }
 
     /// <summary>
+    /// Whether clicks without a drag also draw, move and resize regions, for users who can't drag. With the draw tool,
+    /// one click sets a rectangle's first corner and the next its opposite one; a click on a selected region, or one of
+    /// its handles, picks it up, and the next puts it down. When off, the pointer draws, moves and resizes only by
+    /// dragging, and a click only selects a region or clears the selection. WCAG 2.5.7 asks for a way to do each with a
+    /// pointer and no dragging, so if you turn this off, offer another, such as fields for a region's position and size.
+    /// </summary>
+    public bool ClickEditing { get; init; } = true;
+
+    /// <summary>
     /// Whether a press with the primary button outside the viewer clears the selection, as a press on empty page area
     /// does. It leaves the selection alone while the viewer is read-only, or when something stops the press from
     /// propagating to the document.

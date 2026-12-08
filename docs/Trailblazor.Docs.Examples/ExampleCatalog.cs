@@ -3670,6 +3670,9 @@ public static class ExampleCatalog
                     + "- Without dragging, click a selected region, or one of its handles, and then click where it "
                     + "goes: the spot you clicked on it moves to where you click next. With the draw tool, click "
                     + "one corner and then the opposite one. A double-click on a region that isn't selected picks it up too.\n"
+                    + "- `ClickEditing = false` in `Options` turns these clicks off, so the pointer draws, moves and "
+                    + "resizes only by dragging. To meet WCAG 2.5.7, your app then needs another way without dragging, "
+                    + "such as fields for a region's position and size.\n"
                     + "- With the draw tool chosen, D in the viewer, or `PdfViewerController.StartKeyboardDrawAsync`, "
                     + "draws from the keyboard: a rectangle appears in the middle of the page's visible part, arrow "
                     + "keys move it, Shift with them resizes it, and Enter keeps it as a drawn region.\n"
@@ -4021,6 +4024,9 @@ public static class ExampleCatalog
                 "For an untagged or scanned PDF, offer the content another way too when it matters.",
                 "With `ShowPasswordPrompt` off, your own prompt must label its field, move focus to it, and say when "
                     + "`PasswordRequiredArgs.Incorrect` is set.",
+                "With `ClickEditing` off, give another way to draw, move and resize regions with a pointer and no "
+                    + "dragging, such as fields for a region's position and size, since dragging and the keys alone "
+                    + "don't meet WCAG 2.5.7.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -4162,9 +4168,9 @@ public static class ExampleCatalog
                 "When your handler throws, such as an `OnDocumentLoaded` that fails, the fake's call throws that "
                     + "exception, so the test fails where it made the call. In the browser, it goes to the nearest "
                     + "`ErrorBoundary`.",
-                "In a browser, a click on a selected region, or on a handle, picks it up, the next click on the page "
-                    + "puts it down, and Escape lets it go. The bUnit fake doesn't model this, so use `SimulateEditAsync` "
-                    + "there.",
+                "In a browser, unless `ClickEditing` is off, a click on a selected region, or on a handle, picks it "
+                    + "up, the next click on the page puts it down, and Escape lets it go. The bUnit fake doesn't model "
+                    + "this, so use `SimulateEditAsync` there.",
                 "In bUnit, D or `StartKeyboardDrawAsync` adds a `StartKeyboardDrawAsync` entry to "
                     + "`FakePdfViewer.Commands` and draws nothing; use `SimulateDrawAsync` for the drawn region.",
                 "In a browser test, draw from the keyboard by focusing the viewer and pressing D, then arrow keys "

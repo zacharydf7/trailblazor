@@ -7,7 +7,7 @@ import type { RegionStore } from "./region-store.js";
 import { SelectTool } from "./select-tool.js";
 import type { DrawDefaults, RegionKeyPress, PointerInput, PointerPress, Preview, PressResult, Tool, ToolContext,
   ToolPresentation } from "./tool.js";
-import { clickTolerance, finalRect } from "./tool.js";
+import { clickTolerance, finalRect, isClick } from "./tool.js";
 
 /** The smallest width and height a drawn rectangle can have, in page units, so a click doesn't make one. */
 const minimumDrawSize = clickTolerance;
@@ -38,8 +38,8 @@ export class DrawRectTool implements Tool {
   /** Handles presses on regions. */
   readonly #select: SelectTool;
   /**
-   * A rectangle being drawn by a drag or, for users who can't drag, from the first corner a click left (carried is
-   * true). While the next press is under way, that corner is kept in corner.
+   * A rectangle being drawn by a drag or, with the clickEditing option on, from the first corner a click left (carried
+   * is true). While the next press is under way, that corner is kept in corner.
    */
   #draw: { page: number; start: Point; current: Point; carried: boolean; corner?: Point } | undefined;
   /** A rectangle drawn from the keyboard, until Enter keeps it or it's canceled. */
@@ -105,10 +105,12 @@ export class DrawRectTool implements Tool {
     }
     const end = clampPoint(input.geometry, input.point);
     if (draw.corner === undefined && tooSmall(rectFromCorners(draw.start, end))) {
-      // A click clears the selection, and leaves its point as the first corner for the next click.
       this.#store.select([], "user");
-      draw.carried = true;
-      return;
+      if (this.#context.options.clickEditing && isClick(draw.start, input.point)) {
+        // A click leaves its point as the first corner for the next click.
+        draw.carried = true;
+        return;
+      }
     }
     this.#draw = undefined;
     this.#show(undefined);
@@ -197,8 +199,7 @@ export class DrawRectTool implements Tool {
 
   /** The rectangle a press makes: from the first corner a click left while the press is a click, else its own. */
   #pressRect({ start, corner }: { start: Point; corner?: Point }, point: Point): Rect {
-    const dragged = rectFromCorners(start, point);
-    return corner !== undefined && tooSmall(dragged) ? rectFromCorners(corner, point) : dragged;
+    return rectFromCorners(corner !== undefined && isClick(start, point) ? corner : start, point);
   }
 
   #showKeyDraft(): void {

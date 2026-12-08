@@ -1,1 +1,3 @@
 #nullable enable
+Trailblazor.PdfViewer.PdfViewerOptions.ClickEditing.get -> bool
+Trailblazor.PdfViewer.PdfViewerOptions.ClickEditing.init -> void

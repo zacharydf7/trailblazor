@@ -80,8 +80,9 @@ describe("drawing", () => {
       tool.pointerUp(at(100 + width, 200 + height));
 
       expect(record.drafts).toEqual([]);
-      // It's the first corner of a rectangle drawn with clicks.
-      expect(tool.carrying).toBe(true);
+      // A thin drag isn't a click, so it leaves nothing behind.
+      expect(tool.carrying).toBe(false);
+      expect(record.shown.at(-1)).toBeUndefined();
     });
 
   it("pointerUp_ShouldLeaveDraft_WhenRectangleIsExactlyTwoUnitsWideAndHigh", () => {
@@ -387,6 +388,51 @@ describe("drawing with clicks", () => {
     tool.pointerUp(at(450, 560));
 
     expect(record.drafts.map(({ rect }) => rect)).toEqual([{ x: 400, y: 500, width: 50, height: 60 }]);
+  });
+
+  it("pointerUp_ShouldKeepTheFirstCorner_WhenTheClickWobblesWithinTheTolerance", () => {
+    const { tool } = setup();
+
+    tool.pointerDown(press(100, 200));
+    tool.pointerUp(at(102, 200));
+
+    expect(tool.carrying).toBe(true);
+  });
+
+  it("pointerUp_ShouldDrawNothingAndLetTheCornerGo_WhenThePressAfterAClickIsAThinDrag", () => {
+    const { tool, record } = setup();
+
+    click(tool, 100, 200);
+    tool.pointerDown(press(400, 500));
+    tool.pointerUp(at(600, 500));
+
+    expect(record.drafts).toEqual([]);
+    expect(tool.carrying).toBe(false);
+  });
+
+  it("pointerUp_ShouldLeaveNothing_WhenADragGoesStraightOffThePage", () => {
+    const { tool, record } = setup();
+
+    tool.pointerDown(press(1, 200));
+    tool.pointerUp(at(-100, 200));
+
+    expect(record.drafts).toEqual([]);
+    expect(tool.carrying).toBe(false);
+  });
+
+  it("pointerUp_ShouldClearSelectionAndLeaveNothing_WhenClickEditingIsOff", () => {
+    const { tool, store, record, context } = setup();
+    context.options = { ...context.options, clickEditing: false };
+    store.add({ id: "a", page: 1, rect: { x: 400, y: 400, width: 50, height: 50 } }, "api");
+    store.select(["a"], "api");
+
+    click(tool, 100, 200);
+
+    expect(tool.carrying).toBe(false);
+    expect(record.shown.at(-1)).toBeUndefined();
+    expect(store.selectedIds).toEqual([]);
+    click(tool, 300, 260);
+    expect(record.drafts).toEqual([]);
   });
 
   it("cancelPress_ShouldKeepTheFirstCorner_WhenThePressAfterAClickIsDropped", () => {

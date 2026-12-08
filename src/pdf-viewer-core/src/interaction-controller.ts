@@ -90,12 +90,16 @@ export class InteractionController {
   }
 
   /**
-   * Takes effect at once, even during a gesture, which carries on under the new options. When the new options change
-   * what catches the pointer or whether handles show, the pages update to match.
+   * Takes effect at once. A gesture under way carries on under the new options, but turning clickEditing off lets go of
+   * what a click picked up. When the new options change what catches the pointer or whether handles show, the pages
+   * update to match.
    */
   set options(options: ToolOptions) {
     const before = this.presentation;
     this.#context.options = options;
+    if (this.#carry !== undefined && !options.clickEditing) {
+      this.#cancelGesture();
+    }
     const after = this.presentation;
     if (after.pointer !== before.pointer || after.handles !== before.handles) {
       for (const page of this.#pages) {

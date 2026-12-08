@@ -4,7 +4,7 @@ import { KeyEditor } from "./key-editor.js";
 import type { RegionStore } from "./region-store.js";
 import type { RegionKeyPress, PointerInput, PointerPress, Preview, PressResult, Tool, ToolContext, ToolPresentation }
   from "./tool.js";
-import { clickTolerance, commitRect, isGone, minimumResizeSize, respondsToUser } from "./tool.js";
+import { commitRect, isClick, isGone, minimumResizeSize, respondsToUser } from "./tool.js";
 
 interface DragBase {
   id: string;
@@ -29,8 +29,9 @@ type Drag = (DragBase & { kind: "move" }) | (DragBase & { kind: "resize"; handle
 /**
  * Selects regions, drags them to move them, drags their handles to resize them, and edits the focused region with the
  * keyboard. Pressing empty page area clears the selection. In a read-only viewer it does all that only for regions
- * marked editableWhenReadOnly, and an empty press leaves the selection alone. For users who can't drag, a click on a
- * handle, or on a region that was already selected, picks it up, and the next press puts it where it's pressed.
+ * marked editableWhenReadOnly, and an empty press leaves the selection alone. For users who can't
+ * drag, the clickEditing option lets a click on a handle, or on a region that was already selected, pick it up, and the
+ * next press put it where it's pressed.
  */
 export class SelectTool implements Tool {
   readonly presentation: ToolPresentation;
@@ -124,9 +125,13 @@ export class SelectTool implements Tool {
       return;
     }
     this.#follow(drag, input);
-    if (drag.pickable && !drag.placing && this.#isClick(drag, input)) {
+    if (drag.pickable && !drag.placing && isClick(drag.start, pageToDisplay(input.geometry, input.point))) {
       // A click without a drag, even one that wobbles a little, picks the region or handle up, to put down with the
       // next press.
+      if (!this.#context.options.clickEditing) {
+        this.cancel();
+        return;
+      }
       drag.carried = true;
       if (drag.moved) {
         drag.moved = false;
@@ -208,12 +213,6 @@ export class SelectTool implements Tool {
 
   endKeyEdit(): void {
     this.#keys.end();
-  }
-
-  #isClick(drag: Drag, { geometry, point }: PointerInput): boolean {
-    const position = pageToDisplay(geometry, point);
-    return Math.abs(position.x - drag.start.x) <= clickTolerance
-      && Math.abs(position.y - drag.start.y) <= clickTolerance;
   }
 
   #follow(drag: Drag, { geometry, point }: PointerInput): void {

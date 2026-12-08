@@ -1091,7 +1091,8 @@ public class TbPdfViewerTests : BunitContext
             KeyboardEditing = false, KeyboardStep = 0.5, KeyboardLargeStep = 25,
             KeyboardMoveModifier = PdfKeyModifier.Meta,
             KeyboardLargeStepModifier = PdfKeyModifier.Alt, SelectOnFocus = true, RoundCoordinates = true,
-            SelectOnCreate = true, DrawOverRegions = true, ClearSelectionOnOutsidePress = true, WheelZoom = false,
+            SelectOnCreate = true, DrawOverRegions = true, ClickEditing = false, ClearSelectionOnOutsidePress = true,
+            WheelZoom = false,
             Coordinates = PdfCoordinates.Display, RegionHitArea = PdfRegionHitArea.Border,
         };
 
@@ -1102,7 +1103,8 @@ public class TbPdfViewerTests : BunitContext
             "keyboardEditing":false,"keyboardStep":0.5,"keyboardLargeStep":25,"keyboardMoveModifier":"meta",
             "keyboardLargeStepModifier":"alt",
             "selectOnFocus":true,"roundCoordinates":true,
-            "selectOnCreate":true,"drawOverRegions":true,"clearSelectionOnOutsidePress":true,"wheelZoom":false,
+            "selectOnCreate":true,"drawOverRegions":true,"clickEditing":false,"clearSelectionOnOutsidePress":true,
+            "wheelZoom":false,
             "coordinates":"display","regionHitArea":"border"}
             """;
         Assert.Equal(expected.Replace("\n", "").Replace("\r", ""), json);

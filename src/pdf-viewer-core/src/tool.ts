@@ -89,6 +89,8 @@ export interface ToolOptions extends KeyOptions {
   roundCoordinates: boolean;
   /** Whether the draw tool draws over regions, rather than selecting and moving them. */
   drawOverRegions: boolean;
+  /** Whether clicks without a drag draw, move and resize regions. */
+  clickEditing: boolean;
 }
 
 /** What a tool works with. It reads and changes regions only through the store, and never touches the DOM. */
@@ -145,6 +147,11 @@ export interface Tool {
 
 /** How far, in page units each way, a press can move and still count as a click, as a wobbling hand or a tap does. */
 export const clickTolerance = 2;
+
+/** Whether a press that went from one point to the other hardly moved, so it's a click. A long, thin one is a drag. */
+export function isClick(from: Point, to: Point): boolean {
+  return Math.abs(to.x - from.x) <= clickTolerance && Math.abs(to.y - from.y) <= clickTolerance;
+}
 
 /** The smallest width and height a resize leaves, in page units. */
 export const minimumResizeSize = 1;

@@ -306,11 +306,11 @@ selection, so it tells which of two events is newer.
 
 - **Sharp pixels at high zoom.** For a screenshot of a page too big for one sharp canvas, wait for `.tb-pdf-detail` and
   for `data-busy` to clear. After scrolling, wait out the 150 ms rest first, or wait for the detail to move.
-- **Clicks pick things up.** A click without a drag, which may move up to 2 page units, on a selected region or one of
-  its handles picks it up, and with the draw tool a click on the page sets a rectangle's first corner. What it picked
-  up follows the pointer, but `data-page-rect` stays as it was and no event is raised until the release of the next
-  press on the same page puts it down. Escape, a press outside the pages, on another page or, for a carried region, on
-  another region, a turn of the pages, or a key the viewer acts on lets it go.
+- **Clicks pick things up.** Unless the `clickEditing` option is off, a click without a drag, which may move up to 2
+  page units, on a selected region or one of its handles picks it up, and with the draw tool a click on the page sets a
+  rectangle's first corner. What it picked up follows the pointer, but `data-page-rect` stays as it was and no event is
+  raised until the release of the next press on the same page puts it down. Escape, a press outside the pages, on
+  another page or, for a carried region, on another region, a turn of the pages, or a key the viewer acts on lets it go.
 - **Don't retry.** The viewer's own suites run without test-level retries, and yours can too if they wait on the
   attributes above.
 - **Bring a page in before acting on it.** In the continuous layout, a page far from the view has no canvas, text or

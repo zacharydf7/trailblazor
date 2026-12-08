@@ -1883,9 +1883,10 @@ export class PdfViewerElement extends HTMLElement {
 }
 
 function toolOptions({ keyboardEditing, keyboardStep, keyboardLargeStep, keyboardMoveModifier,
-  keyboardLargeStepModifier, selectOnFocus, roundCoordinates, drawOverRegions }: ResolvedOptions): ToolOptions {
+  keyboardLargeStepModifier, selectOnFocus, roundCoordinates, drawOverRegions, clickEditing }: ResolvedOptions):
+  ToolOptions {
   return { keyboardEditing, keyboardStep, keyboardLargeStep, keyboardMoveModifier, keyboardLargeStepModifier,
-    selectOnFocus, roundCoordinates, drawOverRegions };
+    selectOnFocus, roundCoordinates, drawOverRegions, clickEditing };
 }
 
 /** A coordinate as a screen reader should read it: to one decimal place at most. */

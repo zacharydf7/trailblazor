@@ -159,6 +159,60 @@ test("clicks_ShouldPickNothingUp_WhenTheViewerIsReadOnly", async ({ page }) => {
   expect(await updated()).toHaveLength(0);
 });
 
+test("clicks_ShouldOnlySelect_WhenClickEditingIsOff", async ({ page }) => {
+  const viewer = await withRegion(page);
+  await viewer.host.evaluate((element: PdfViewerElement) => element.configure({ clickEditing: false }));
+  const changes = await viewer.recordEvents("tb-pdf-regions-changed");
+  const pageBox = (await viewer.pageElement(1).boundingBox())!;
+
+  await click(page, { x: pageBox.x + 150, y: pageBox.y + 125 });
+  await click(page, { x: pageBox.x + 150, y: pageBox.y + 125 });
+  await expect(viewer.region("a")).toHaveAttribute("aria-selected", "true");
+  await click(page, { x: pageBox.x + 350, y: pageBox.y + 425 });
+  await expect(viewer.region("a")).toHaveAttribute("aria-selected", "false");
+  await viewer.setTool("draw-rect");
+  await click(page, { x: pageBox.x + 100, y: pageBox.y + 200 });
+  await page.mouse.move(pageBox.x + 300, pageBox.y + 260, { steps: 5 });
+  await expect(page.locator("[data-draft]")).toHaveCount(0);
+  await click(page, { x: pageBox.x + 300, y: pageBox.y + 260 });
+  expect(await changes()).toHaveLength(0);
+
+  // A drag still draws, and commits where it's released.
+  await viewer.drag({ x: pageBox.x + 100, y: pageBox.y + 300 }, { x: pageBox.x + 200, y: pageBox.y + 340 });
+  await expect.poll(async () => (await changes()).length).toBe(1);
+  expectRectsClose((await changes())[0]!.added[0]!.rect, { x: 100, y: 300, width: 100, height: 40 }, 1);
+});
+
+test("carried_ShouldBeLetGo_WhenClickEditingIsTurnedOff", async ({ page }) => {
+  const viewer = await withRegion(page);
+  await viewer.setTool("draw-rect");
+  const added = await viewer.recordAdded();
+  const pageBox = (await viewer.pageElement(1).boundingBox())!;
+  await click(page, { x: pageBox.x + 100, y: pageBox.y + 200 });
+  await page.mouse.move(pageBox.x + 200, pageBox.y + 260, { steps: 5 });
+  await expect(page.locator("[data-draft]")).toHaveCount(1);
+
+  await viewer.host.evaluate((element: PdfViewerElement) => element.configure({ clickEditing: false }));
+
+  await expect(page.locator("[data-draft]")).toHaveCount(0);
+  await click(page, { x: pageBox.x + 300, y: pageBox.y + 260 });
+  expect(await added()).toHaveLength(0);
+});
+
+test("drawTool_ShouldLeaveNothingBehind_WhenAThinDragIsTooSmallToDraw", async ({ page }) => {
+  const viewer = await openViewer(page, { initialZoom: 1 });
+  await viewer.waitForPage(1);
+  await viewer.setTool("draw-rect");
+  const added = await viewer.recordAdded();
+  const pageBox = (await viewer.pageElement(1).boundingBox())!;
+
+  await viewer.drag({ x: pageBox.x + 100, y: pageBox.y + 200 }, { x: pageBox.x + 300, y: pageBox.y + 200 });
+  await page.mouse.move(pageBox.x + 350, pageBox.y + 260, { steps: 5 });
+
+  await expect(page.locator("[data-draft]")).toHaveCount(0);
+  expect(await added()).toHaveLength(0);
+});
+
 test("keys_ShouldActOnTheRegion_WhenPressedAfterAClickPickedItUp", async ({ page }) => {
   const viewer = await withRegion(page);
   const updated = await viewer.recordUpdated();

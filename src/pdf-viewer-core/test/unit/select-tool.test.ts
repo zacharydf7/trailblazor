@@ -652,6 +652,31 @@ describe("clicks without a drag", () => {
       .toEqual([["resize", { ...rect, width: 250, height: 150 }]]);
   });
 
+  it("pointerUp_ShouldPickNothingUp_WhenClickEditingIsOff", () => {
+    const { tool, store, record } = setup({ clickEditing: false });
+    store.select(["a"], "api");
+
+    click(tool, onRegion(150, 200));
+    expect(tool.carrying).toBe(false);
+    click(tool, onHandle("se", 300, 250));
+
+    expect(tool.carrying).toBe(false);
+    expect(store.selectedIds).toEqual(["a"]);
+    expect(record.updated).toEqual([]);
+  });
+
+  it("pointerUp_ShouldChangeNothing_WhenTheClickWobblesAndClickEditingIsOff", () => {
+    const { tool, store, record } = setup({ clickEditing: false });
+    store.select(["a"], "api");
+
+    tool.pointerDown(onRegion(150, 200));
+    tool.pointerMove(at(151.5, 198.5));
+    tool.pointerUp(at(151.5, 198.5));
+
+    expect(record.updated).toEqual([]);
+    expect(record.shown.at(-1)).toBeUndefined();
+  });
+
   it("pointerUp_ShouldPickNothingUp_WhenTheRegionIsLocked", () => {
     const { tool, store } = setup({}, { locked: true });
     store.select(["a"], "api");

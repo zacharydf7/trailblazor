@@ -73,6 +73,13 @@ export interface ViewerOptions {
    */
   drawOverRegions?: boolean;
   /**
+   * Whether clicks without a drag also draw, move and resize regions, for users who can't drag: one click picks up a
+   * selected region, one of its handles or a new rectangle's first corner, and the next puts it down. When off, the
+   * pointer does each only by dragging, though WCAG 2.5.7 asks for a way without it. Turning it off lets go of what a
+   * click picked up. Defaults to true.
+   */
+  clickEditing?: boolean;
+  /**
    * Whether a press with the primary button outside the viewer clears the selection, as a press on empty page area
    * does. It leaves the selection alone while the viewer is read-only, or when something stops the press from
    * propagating to the document. Defaults to false.
@@ -112,6 +119,7 @@ export const defaultOptions: ResolvedOptions = Object.freeze({
   roundCoordinates: false,
   selectOnCreate: false,
   drawOverRegions: false,
+  clickEditing: true,
   clearSelectionOnOutsidePress: false,
   wheelZoom: true,
   coordinates: "page",
@@ -142,6 +150,7 @@ export function mergeOptions(current: ResolvedOptions, options: ViewerOptions): 
     roundCoordinates: options.roundCoordinates ?? current.roundCoordinates,
     selectOnCreate: options.selectOnCreate ?? current.selectOnCreate,
     drawOverRegions: options.drawOverRegions ?? current.drawOverRegions,
+    clickEditing: options.clickEditing ?? current.clickEditing,
     clearSelectionOnOutsidePress: options.clearSelectionOnOutsidePress ?? current.clearSelectionOnOutsidePress,
     wheelZoom: options.wheelZoom ?? current.wheelZoom,
     coordinates: options.coordinates ?? current.coordinates,

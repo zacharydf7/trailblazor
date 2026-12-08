@@ -11,7 +11,7 @@ describe("merging", () => {
 
   it("mergeOptions_ShouldChangeOnlyOptionsGiven_WhenGivenSome", () => {
     const given = { roundCoordinates: true, selectOnCreate: true, regionHitArea: "border", keepZoom: true,
-      drawOverRegions: true, clearSelectionOnOutsidePress: true } as const;
+      drawOverRegions: true, clickEditing: false, clearSelectionOnOutsidePress: true } as const;
 
     expect(mergeOptions(defaultOptions, given)).toEqual({ ...defaultOptions, ...given });
   });

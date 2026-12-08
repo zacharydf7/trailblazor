@@ -180,6 +180,11 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 ### Markup and behavior
 
+#### 2026-12-08
+
+- The new `PdfViewerOptions.ClickEditing`, on by default, can be turned off so that `TbPdfViewer` draws, moves and resizes regions with the pointer only by dragging. A click then only selects a region or clears the selection (#1066).
+- With the draw tool, a drag too thin to draw a region, under 2 page units wide or high, no longer counts as a click in `TbPdfViewer`. Before, it set a rectangle's first corner, and the rectangle followed the pointer until the next press (#1066).
+
 #### 2026-12-07
 
 - A `TbTreeView` row's move menu and a tree grid's (`TbDataGrid` with `OnTreeMove`) stop asking `CanMove` or `CanTreeMove` for an opening once the menu closes or opens again, as the flat grid's and `TbSortable`'s do (#999). The old opening used to go on asking while the new one did too, so an app's checks could overlap, though its answers were thrown away (#1014).
