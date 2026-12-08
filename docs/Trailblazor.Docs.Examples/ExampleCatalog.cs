@@ -20488,7 +20488,7 @@ public static class ExampleCatalog
                     + "parent's rows, which the move handle and the keys can't reach. An `ItemMovePositions` that "
                     + "leaves out places can do the same. If your tree allows that, give another way to make such a "
                     + "move with one click or tap, or refuse it with `CanMove`.",
-                "When `ItemMovePositions` allows only `Inside`, on any row, also set `MovePositions` to "
+                "When `ItemMovePositions` allows neither `Before` nor `After` on any row, also set `MovePositions` to "
                     + "`TreeMovePositions.Inside`, so the move handle and the keys file rows into the others.",
                 "F2 is a keyboard shortcut people don't find on their own, so also give a visible way to rename, such "
                     + "as a Rename button that calls `StartRenameAsync`, which pointer and touch users need too.",

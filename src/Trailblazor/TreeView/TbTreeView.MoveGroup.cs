@@ -20,11 +20,11 @@ public partial class TbTreeView<TItem, TKey> : ITreeMoveList<TItem>
     /// the whole tree is one list, named by <see cref="MoveListId"/> and labeled by <see cref="AriaLabel"/>. A row
     /// moves to another list by a drag or from its move handle's menu, which adds Move to each other list. An item
     /// that comes in goes before, after or into the row it's dropped on, or from a menu after the tree's last
-    /// top-level row (into or before it when <see cref="MovePositions"/> or its <see cref="ItemMovePositions"/> leaves out
-    /// After), and is asked of <see cref="CanMove"/> and raised on <see cref="OnMove"/> with its <see cref="TreeMove{TItem}.FromList"/>. A row
-    /// that leaves is asked and raised on the other list's <c>CanMove</c> and <c>OnMove</c> instead, so only the list
-    /// an item goes to hears of the move. The lists must have the same item type, and the tree needs an
-    /// <see cref="OnMove"/> for its rows to move in or out.</summary>
+    /// top-level row (into or before it when <see cref="MovePositions"/> or its <see cref="ItemMovePositions"/> leaves
+    /// out After), and is asked of <see cref="CanMove"/> and raised on <see cref="OnMove"/> with its
+    /// <see cref="TreeMove{TItem}.FromList"/>. A row that leaves is asked and raised on the other list's <c>CanMove</c>
+    /// and <c>OnMove</c> instead, so only the list an item goes to hears of the move. The lists must have the same item
+    /// type, and the tree needs an <see cref="OnMove"/> for its rows to move in or out.</summary>
     [Parameter]
     public string? MoveGroup { get; set; }
 
@@ -94,8 +94,8 @@ public partial class TbTreeView<TItem, TKey> : ITreeMoveList<TItem>
         }
 
         TreeMovePosition[] ends = [TreeMovePosition.After, TreeMovePosition.Inside, TreeMovePosition.Before];
-        var last = _roots.LastOrDefault(root => PositionsAt(root) != TreeMovePositions.None);
-        return last is not null && HasValue(last) ? (last, ends.First(end => PositionsAt(last).Allows(end))) : null;
+        var last = _roots.LastOrDefault(root => HasValue(root) && PositionsAt(root) != TreeMovePositions.None);
+        return last is not null ? (last, ends.First(end => PositionsAt(last).Allows(end))) : null;
     }
 
     TreeMove<TItem>? ITreeMoveList<TItem>.MoveTo(TItem item, string? fromList, MoveSpot spot) =>
@@ -131,9 +131,10 @@ public partial class TbTreeView<TItem, TKey> : ITreeMoveList<TItem>
         _rowVersion++;
         Rebuild();
         StateHasChanged();
-        if (move is { Target: { } target, Position: TreeMovePosition.Inside })
+        // A struct's default, the target in an empty tree, may have no key.
+        if (move is { Target: { } target, Position: TreeMovePosition.Inside } && KeyOf(target) is TKey key)
         {
-            await ExpandAsync((TKey)KeyOf(target));
+            await ExpandAsync(key);
         }
 
         if (follow)

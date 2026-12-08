@@ -171,6 +171,7 @@ public class TreeReorderTests : BunitContext
     [Theory]
     [InlineData(TreeMovePositions.Before, "2", "MoveDown", false)]
     [InlineData(TreeMovePositions.After, "6", "MoveUp", false)]
+    [InlineData(TreeMovePositions.Before, "2", "Outdent", false)]
     [InlineData(TreeMovePositions.Before | TreeMovePositions.After, "6", "MoveUp", true)]
     [InlineData(TreeMovePositions.Before | TreeMovePositions.After, "6", "Indent", false)]
     public async Task Keys_ShouldMoveOnlyToAnAllowedPlace_WhenMovePositionsLimitThem(TreeMovePositions positions,

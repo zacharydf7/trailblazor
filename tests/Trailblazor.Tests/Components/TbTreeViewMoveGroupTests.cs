@@ -274,6 +274,67 @@ public class TbTreeViewMoveGroupTests : BunitContext
     }
 
     [Fact]
+    public async Task Item_ShouldMoveIn_WhenTheTreeIsEmptyAndItsItemsAreStructs()
+    {
+        List<Stop> done = [];
+        var cut = RenderStops(done, null, move => done.AddRange(move.Items));
+
+        await cut.Tb().Sortable("Planned").MoveToListAsync("Creek", "Done");
+
+        Assert.Equal("Creek", cut.Find("[role=treeitem]").GetAttribute("data-key"));
+    }
+
+    [Fact]
+    public async Task Item_ShouldLandByTheLastRowWithAValue_WhenMovedFromAMenu()
+    {
+        List<TreeMove<Stop>> moves = [];
+        var cut = RenderStops([], builder =>
+        {
+            builder.OpenComponent<TbTreeItem<Stop>>(0);
+            builder.AddComponentParameter(1, nameof(TbTreeItem<Stop>.Value), new Stop("Lake"));
+            builder.CloseComponent();
+            builder.OpenComponent<TbTreeItem<Stop>>(2);
+            builder.AddComponentParameter(3, nameof(TbTreeItem<Stop>.Text), "Someday");
+            builder.CloseComponent();
+        }, moves.Add);
+
+        await cut.Tb().Sortable("Planned").MoveToListAsync("Creek", "Done");
+
+        var move = Assert.Single(moves);
+        Assert.Equal(("Lake", TreeMovePosition.After), (move.Target.Id, move.Position));
+    }
+
+    private IRenderedComponent<IComponent> RenderStops(List<Stop> done, RenderFragment? rows,
+        Action<TreeMove<Stop>> onMove) =>
+        Render(builder =>
+        {
+            builder.OpenComponent<TbSortable<Stop>>(0);
+            builder.AddComponentParameter(1, nameof(TbSortable<Stop>.Items), new Stop[] { new("Creek") });
+            builder.AddComponentParameter(2, nameof(TbSortable<Stop>.Label), "Planned");
+            builder.AddComponentParameter(3, nameof(TbSortable<Stop>.Group), "stops");
+            builder.AddComponentParameter(4, nameof(TbSortable<Stop>.ListId), "planned");
+            builder.AddComponentParameter(5, nameof(TbSortable<Stop>.ItemLabel), (Func<Stop, string>)(stop => stop.Id));
+            builder.AddComponentParameter(6, nameof(TbSortable<Stop>.ItemTemplate),
+                (RenderFragment<Stop>)(stop => content => content.AddContent(0, stop.Id)));
+            builder.AddComponentParameter(7, nameof(TbSortable<Stop>.OnMove),
+                EventCallback.Factory.Create<SortableMove<Stop>>(this, _ => { }));
+            builder.CloseComponent();
+            builder.OpenComponent<TbTreeView<Stop, string>>(8);
+            builder.AddComponentParameter(9, nameof(TbTreeView<Stop, string>.Items), done);
+            builder.AddComponentParameter(10, nameof(TbTreeView<Stop, string>.AriaLabel), "Done");
+            builder.AddComponentParameter(11, nameof(TbTreeView<Stop, string>.KeySelector),
+                (Func<Stop, string>)(stop => stop.Id));
+            builder.AddComponentParameter(12, nameof(TbTreeView<Stop, string>.MoveGroup), "stops");
+            builder.AddComponentParameter(13, nameof(TbTreeView<Stop, string>.MoveListId), "done");
+            builder.AddComponentParameter(14, nameof(TbTreeView<Stop, string>.OnMove),
+                EventCallback.Factory.Create(this, onMove));
+            builder.AddComponentParameter(15, nameof(TbTreeView<Stop, string>.ChildContent), rows);
+            builder.CloseComponent();
+        });
+
+    private readonly record struct Stop(string Id);
+
+    [Fact]
     public async Task CanMove_ShouldAskTheTreeAndCountARefusalOnTheListTheItemLeft_WhenTheTreeRefuses()
     {
         using var telemetry = this.CollectTelemetry();
