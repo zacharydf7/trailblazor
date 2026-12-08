@@ -424,7 +424,9 @@ either gets smaller or raises the budget in the same commit, with the reason giv
 their bytes, but a jump nobody can explain is a bug. When raising a budget, set it about 5% above the new size, or 1%
 for `Trailblazor.wasm`, so the next small addition still fits and a big one still fails. Turning off the moves `CanMove`
 refuses in the grid's and sortable's menus (#999) took `Trailblazor.wasm` from 1,527,061 to 1,528,597 bytes, past its
-budget of 1,527,300, and the budget went to 1,540,000.
+budget of 1,527,300, and the budget went to 1,540,000. The form's `ShowErrorsAsync` (#1032), the warning about unknown
+attributes (#1034) and the rest of the changes from the rc.2 port report (#1065) took it from 1,529,109 to 1,543,957,
+and the budget to 1,559,400.
 
 ## Scrolling a large grid
 
