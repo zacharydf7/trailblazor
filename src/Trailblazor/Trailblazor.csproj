@@ -28,6 +28,7 @@
 
   <ItemGroup>
     <None Include="THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="\" />
+    <None Include="buildTransitive\Trailblazor.targets" Pack="true" PackagePath="buildTransitive" />
   </ItemGroup>
 
   <!-- trailblazor.bundle.css is trailblazor.css followed by each component's own stylesheet, in this order, for an app

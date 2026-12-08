@@ -374,12 +374,14 @@ pack writes into the packed `template.json` in place of `PACKAGE_VERSION`.
 CI's `templates` job runs `src/Trailblazor.Templates/check-templates.sh`. It packs every package, installs the
 templates in a hive of their own, creates an app with `--tests`, one with `--interactivity WebAssembly --tests` and
 one with `--interactivity Auto --tests --telemetry`, builds each with warnings as errors against the packed packages,
-installs Chromium, and runs the generated bUnit and Playwright tests. To run the check locally, run
-`bash src/Trailblazor.Templates/check-templates.sh` from the repository root, in Git Bash on Windows, where Windows
-PowerShell installs the browser if `pwsh` isn't installed. It works in `$TMPDIR/trailblazor-templates` (`/tmp` when
-that isn't set), outside the repository so its build settings don't reach the apps, and keeps the apps there to look
-at or run. The browser goes in an `ms-playwright` folder there too, since an install into the shared folder removes
-browsers that other projects' Playwright versions still use.
+installs Chromium, and runs the generated bUnit and Playwright tests. It then publishes each app with
+`Trailblazor.PdfViewer` added, and fails if a stylesheet or script of the packages isn't served compressed at its
+fingerprinted URL, which only happens to files from a package, not from a project reference. To run the check locally,
+run `bash src/Trailblazor.Templates/check-templates.sh` from the repository root, with Python installed, in Git Bash on
+Windows, where Windows PowerShell installs the browser if `pwsh` isn't installed. It works in
+`$TMPDIR/trailblazor-templates` (`/tmp` when that isn't set), outside the repository so its build settings don't reach
+the apps, and keeps the apps there to look at or run. The browser goes in an `ms-playwright` folder there
+too, since an install into the shared folder removes browsers that other projects' Playwright versions still use.
 
 ## Download size budgets
 

@@ -1,0 +1,16 @@
+<Project>
+
+  <!-- An asset loses its fingerprint pattern in a package, so .NET compresses it for its plain URL only, and pages, which
+       use the fingerprinted one, load it whole (dotnet/sdk#56648). This puts the pattern back. A file whose own name
+       has the fingerprint keeps it there, which the "!" says. -->
+  <Target Name="_KeepTrailblazorFingerprints"
+          BeforeTargets="UpdateExistingPackageStaticWebAssets;ResolveStaticWebAssetsInputs">
+    <ItemGroup>
+      <StaticWebAsset Condition="'%(SourceType)' == 'Package' and ('%(SourceId)' == 'Trailblazor' or '%(SourceId)' == 'Trailblazor.PdfViewer') and '%(Fingerprint)' != '' and !$([System.String]::Copy('%(RelativePath)').Contains('#['))">
+        <RelativePath Condition="$([System.String]::Copy('%(RelativePath)').Contains('.%(Fingerprint).'))">$([System.String]::Copy('%(RelativePath)').Replace('.%(Fingerprint).', '#[.{fingerprint}]!.'))</RelativePath>
+        <RelativePath Condition="!$([System.String]::Copy('%(RelativePath)').Contains('.%(Fingerprint).'))">$([System.Text.RegularExpressions.Regex]::Replace('%(RelativePath)', '(\.[^./]+)$', '#[.{fingerprint}]?$1'))</RelativePath>
+      </StaticWebAsset>
+    </ItemGroup>
+  </Target>
+
+</Project>
