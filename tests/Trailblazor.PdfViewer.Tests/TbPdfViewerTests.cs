@@ -214,6 +214,24 @@ public class TbPdfViewerTests : BunitContext
     }
 
     [Fact]
+    public void TbPdfViewer_ShouldKeepItsOwnClass_WhenGivenAClassStyleAndAttributes()
+    {
+        var cut = Render(builder =>
+        {
+            builder.OpenComponent<TbPdfViewer>(0);
+            builder.AddAttribute(1, "class", "guide");
+            builder.AddAttribute(2, "style", "height: 480px");
+            builder.AddAttribute(3, "data-contract", "yes");
+            builder.CloseComponent();
+        });
+
+        var root = cut.Find(".tb-pdf-root");
+        Assert.Contains("guide", root.ClassList);
+        Assert.Equal("height: 480px", root.GetAttribute("style"));
+        Assert.Equal("yes", root.GetAttribute("data-contract"));
+    }
+
+    [Fact]
     public void TbPdfViewer_ShouldThrow_WhenMoveAndLargeStepModifiersAreTheSame()
     {
         var options = new PdfViewerOptions

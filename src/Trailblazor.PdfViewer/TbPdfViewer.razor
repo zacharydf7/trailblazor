@@ -1,6 +1,7 @@
+@inherits TbComponentBase
 @implements IAsyncDisposable
 
-<div class="tb-pdf-root" @attributes="AdditionalAttributes">
+<div @attributes="AdditionalAttributes" class="tb-pdf-root @Class" style="@Style">
     @* Here so the toolbar wraps before the viewer's script loads; the script links the file only once a document opens. *@
     <link rel="stylesheet" href="_content/Trailblazor.PdfViewer/tb-pdf-viewer.css" data-tb-stylesheet />
     @if (!RendererInfo.IsInteractive && Source?.LinkUrl is { } link)

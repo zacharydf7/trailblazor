@@ -325,10 +325,6 @@ public partial class TbPdfViewer
     /// </summary>
     [Parameter] public PdfViewerLabels Labels { get; set; } = new();
 
-    /// <summary>Attributes for the viewer's outer element, such as <c>style</c> to give it a height.</summary>
-    [Parameter(CaptureUnmatchedValues = true)]
-    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
-
     private ControlTelemetry Telemetry => field ??= new(Services, GetType());
 
     // The viewer can render without AddTrailblazor, and then shows its English text.

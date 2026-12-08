@@ -235,7 +235,7 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
             CheckPrerenderJson(context, usage, types);
         }
 
-        if (component.ContainingNamespace.ToDisplayString() == "Trailblazor" && Property(component, "Value") is not null
+        if (IsTrailblazors(component) && Property(component, "Value") is not null
             && Property(component, "ValueChanged") is not null && usage.Has("Value") && !usage.Has("ValueChanged")
             && !usage.HasSplattedAttributes && !IsOn(usage, "ReadOnly") && !IsOn(usage, "Disabled"))
         {
@@ -265,6 +265,10 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         CheckName(context, usage, names, Rules.NoAccessibleName, usage.Component.Name, string.Join(" or ", shown));
     }
 
+    // The namespaces are listed, since a package that isn't Trailblazor's can have a name that starts with its own.
+    private static bool IsTrailblazors(INamedTypeSymbol component) =>
+        component.ContainingNamespace.ToDisplayString() is "Trailblazor" or "Trailblazor.PdfViewer";
+
     // An Icon? read from a model or a field may be null; one written in the markup is surely set.
     private static bool IsSurelyAnIcon(IOperation? value) => IsSurelySet(value) && Unwrap(value)?.Type
         is not INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T };
@@ -275,7 +279,7 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
     {
         var component = usage.Component;
         var typeParameters = component.OriginalDefinition.TypeParameters;
-        if (component.ContainingNamespace.ToDisplayString() != "Trailblazor" || typeParameters.Length == 0)
+        if (!IsTrailblazors(component) || typeParameters.Length == 0)
         {
             return;
         }
@@ -305,7 +309,7 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
             .Select(entry => entry.Host).ToList();
         if (hosts.Count == 0 || ComponentNesting.Enclosing(open) is not { } enclosing
             || enclosing.Any(owner => hosts.Any(host => InheritsFrom(owner, host))
-                || owner.ContainingNamespace.ToDisplayString() != "Trailblazor")
+                || !IsTrailblazors(owner))
             || !ComponentNesting.IsInPage(open))
         {
             return;
@@ -332,7 +336,7 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         }
 
         foreach (var owner in enclosing.TakeWhile(owner =>
-            owner.ContainingNamespace.ToDisplayString() == "Trailblazor"))
+            IsTrailblazors(owner)))
         {
             if (lists.Any(list => InheritsFrom(owner, list)))
             {
@@ -376,7 +380,7 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
     private static void CheckCodeAsText(OperationAnalysisContext context, IInvocationOperation open,
         ComponentUsage usage)
     {
-        if (usage.Component.ContainingNamespace.ToDisplayString() != "Trailblazor")
+        if (!IsTrailblazors(usage.Component))
         {
             return;
         }
@@ -549,7 +553,7 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
 
     private static void CheckTelemetryName(OperationAnalysisContext context, ComponentUsage usage)
     {
-        if (usage.Component.ContainingNamespace.ToDisplayString() == "Trailblazor"
+        if (IsTrailblazors(usage.Component)
             && usage.Parameters.TryGetValue("TelemetryName", out var name) && IsBuiltFromData(name.Value))
         {
             context.ReportDiagnostic(Diagnostic.Create(Rules.TelemetryNameFromData, name.Location,
@@ -607,7 +611,7 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        if (component.ContainingNamespace.ToDisplayString() != "Trailblazor")
+        if (!IsTrailblazors(component))
         {
             return;
         }

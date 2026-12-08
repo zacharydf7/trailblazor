@@ -187,6 +187,8 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 - A page-wide `TbHotkey` on a key that edits text, such as Ctrl+Z, Ctrl+C or Ctrl+Backspace, no longer fires while focus is in a field people type in, where the field uses the key itself. The new `AllowEditingKey` lets it fire there (#1027).
 - While a `TbFocusScope` with `Blocking` is in force, the hotkeys outside it don't fire, except in what it leaves usable, such as a dialog. The new `data-tb-own-hotkeys` attribute keeps the page's hotkeys out of an element: while focus is inside it, only the hotkeys inside it fire (#1027).
 - An app that installs the Trailblazor packages serves their styles and scripts compressed at the fingerprinted URLs its pages use. Before, a bug in the .NET SDK (dotnet/sdk#56648) left only the plain URLs compressed, so a page loaded 447 KB of `trailblazor.css` instead of 56 KB. There's nothing to change: the `Trailblazor` package adds a build step that works around it (#1024).
+- A `class` given to `TbPdfViewer` is added to the viewer's own. Before, it replaced it, which could leave the viewer with no height. The viewer now has the `Class` and `Style` parameters every other component has (#1028).
+- The analyzers check `TbPdfViewer` too, so a misspelled parameter on it is now a TB018 warning (#1028).
 
 #### 2026-12-07
 

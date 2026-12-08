@@ -140,6 +140,9 @@ public class ComponentContractTests : BunitContext
 
         var root = cut.Nodes.OfType<IElement>().First();
         Assert.Contains("contract-class", root.ClassList);
+        // On a static page, an option group is a plain <optgroup> with no class of its own.
+        Assert.True(component == typeof(TbOptionGroup) || root.ClassList.Any(name => name.StartsWith("tb-")),
+            $"{component.Name} lost its own class.");
         Assert.Contains("outline: 1px solid red", root.GetAttribute("style"));
         Assert.Equal("yes", root.GetAttribute("data-contract"));
         // An id names the part users act on: a field's control, unless it has two or is a group, or a trigger.

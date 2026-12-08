@@ -1983,6 +1983,22 @@ public class ComponentAnalyzerTests
     }
 
     [Fact]
+    public async Task ComponentAnalyzer_ShouldWarn_WhenThePdfViewerGetsAnUnknownAttribute()
+    {
+        var diagnostics = await RunAsync("""
+            __builder.OpenComponent<Trailblazor.PdfViewer.TbPdfViewer>(0);
+            __builder.AddAttribute(1, "class", "guide");
+            __builder.AddAttribute(2, "InitalPage", 3);
+            __builder.CloseComponent();
+            """);
+
+        var diagnostic = Assert.Single(diagnostics);
+        Assert.Equal("TB018", diagnostic.Id);
+        Assert.Equal("TbPdfViewer has no InitalPage parameter, and InitalPage isn't an HTML attribute, so it does " +
+            "nothing.", diagnostic.GetMessage());
+    }
+
+    [Fact]
     public async Task ComponentAnalyzer_ShouldReportNothing_WhenAComponentOutsideTrailblazorGetsAnUnknownAttribute()
     {
         var ids = await IdsAsync("""
