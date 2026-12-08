@@ -75,6 +75,15 @@ public class MarkdownTests
     }
 
     [Fact]
+    public async Task ComponentMarkdown_ShouldTableAnEnumsValues_WhenItsApiPageIsGenerated()
+    {
+        var viewer = await MarkdownOf("components/pdf-viewer/api");
+
+        Assert.Contains("\n| Name | Number | Description |\n", viewer);
+        Assert.Contains("\n| Name | Description |\n", viewer);
+    }
+
+    [Fact]
     public async Task ComponentMarkdown_ShouldWriteNotesAndKeyboardTablesAsMarkdown_WhenGenerated()
     {
         var markdown = await MarkdownOf("components/select");

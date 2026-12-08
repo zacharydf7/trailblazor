@@ -8,6 +8,9 @@ public class ApiDocsTests
         .Concat(GuideCatalog.All.SelectMany(guide => guide.Api)).Distinct()
         .Select(type => type.AssemblyQualifiedName!));
 
+    public static TheoryData<string> Enums => new(Types.Select(row => row.Data)
+        .Where(type => Type.GetType(type)!.IsEnum));
+
     [Fact]
     public void Describe_ShouldListAnInterfacesPropertiesEventsAndIndexers_WhenGivenAnInterface()
     {
@@ -199,6 +202,58 @@ public class ApiDocsTests
         Assert.Equal(Enum.GetNames<Variant>(), variant.Values.Select(value => value.Name));
         Assert.Equal(["Filled"], variant.Values.Where(value => value.Default).Select(value => value.Name));
         Assert.Empty(ApiDocs.Describe(typeof(TbButton)).Members.Single(member => member.Name == "Disabled").Values);
+    }
+
+    [Theory, MemberData(nameof(Enums))]
+    public void Describe_ShouldListEveryValue_WhenGivenAnEnumTheDocsTable(string type)
+    {
+        var values = Assert.Single(ApiDocs.Describe(Type.GetType(type)!).Groups);
+
+        Assert.Equal("Values", values.Name);
+        Assert.Equal(Enum.GetNames(Type.GetType(type)!).Order(), values.Members.Select(value => value.Name).Order());
+    }
+
+    [Fact]
+    public void Describe_ShouldGiveAnEnumsNumbers_WhenTheyAreNotJustCounted()
+    {
+        var rotation = Assert.Single(ApiDocs.Describe(typeof(Trailblazor.PdfViewer.PageRotation)).Groups);
+        var variant = Assert.Single(ApiDocs.Describe(typeof(Variant)).Groups);
+
+        Assert.Equal("Number", rotation.TypeHeading);
+        Assert.Equal(["0", "90", "180", "270"], rotation.Members.Select(value => value.Type));
+        Assert.Null(variant.TypeHeading);
+    }
+
+    [Theory, MemberData(nameof(Types))]
+    public void Describe_ShouldShowEveryDefaultThatHasText_WhenGivenATypeTheDocsTable(string type)
+    {
+        var groups = ApiDocs.Describe(Type.GetType(type)!).Groups;
+
+        Assert.All(groups.SelectMany(group => group.Members), member => Assert.DoesNotMatch(@"= [,)]", member.Name));
+        Assert.All(groups.Where(group => group.Defaults).SelectMany(group => group.Members), member =>
+        {
+            var value = Type.GetType(type)!.GetProperties().First(property => property.Name == member.ShortName)
+                .PropertyType;
+            if (value.IsPrimitive || value.IsEnum || value == typeof(TimeOnly) || value == typeof(TimeSpan))
+            {
+                Assert.NotEmpty(member.Default);
+            }
+        });
+    }
+
+    [Fact]
+    public void Describe_ShouldShowTheDefault_WhenItIsALongAStructATimeFlagsOrAList()
+    {
+        var controller = ApiDocs.Describe(typeof(Trailblazor.PdfViewer.PdfViewerController)).Members;
+        var scheduler = ApiDocs.Describe(typeof(TbScheduler<>)).Members;
+        var editor = ApiDocs.Describe(typeof(TbRichTextEditor)).Members;
+
+        Assert.Contains(controller, member => member.Name == "CopyDocumentToAsync(Stream destination, "
+            + "long maximumSize = 1073741824, CancellationToken cancellationToken = default)");
+        Assert.Contains(scheduler, member => member is { Name: "WorkDayStart", Default: "08:00" });
+        Assert.Contains(editor, member => member is { Name: "Blocks" } && member.Default.StartsWith(
+            "RichTextBlocks.Headings | RichTextBlocks.Quotes |", StringComparison.Ordinal));
+        Assert.Contains(editor, member => member is { Name: "ImageSchemes", Default: "[\"https\", \"http\"]" });
     }
 
     [Theory, MemberData(nameof(Types))]

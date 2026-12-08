@@ -23,7 +23,10 @@
             <thead role="rowgroup">
                 <tr role="row">
                     <th scope="col" role="columnheader">Name</th>
-                    <th scope="col" role="columnheader">Type</th>
+                    @if (group.TypeHeading is not null)
+                    {
+                        <th scope="col" role="columnheader">@group.TypeHeading</th>
+                    }
                     @if (group.Defaults)
                     {
                         <th scope="col" role="columnheader">Default</th>
@@ -44,27 +47,30 @@
                                 <span class="docs-api__required">Required</span>
                             }
                         </th>
-                        <td role="cell">
-                            <span class="docs-api__label" aria-hidden="true">Type</span>
-                            <code>@member.Type</code>
-                            @if (member.Values.Count > 0)
-                            {
-                                <ul class="docs-api__values" aria-label="@($"Values of {member.Name}")">
-                                    @foreach (var value in member.Values)
-                                    {
-                                        <li>
-                                            <span class="docs-api__value">
-                                                <code>@value.Name</code>@(value.Default ? " (default)" : null)
-                                            </span>
-                                            @if (value.Description.Length > 0)
-                                            {
-                                                <span>: @DocsText.Render(value.Description)</span>
-                                            }
-                                        </li>
-                                    }
-                                </ul>
-                            }
-                        </td>
+                        @if (group.TypeHeading is not null)
+                        {
+                            <td role="cell">
+                                <span class="docs-api__label" aria-hidden="true">@group.TypeHeading</span>
+                                <code>@member.Type</code>
+                                @if (member.Values.Count > 0)
+                                {
+                                    <ul class="docs-api__values" aria-label="@($"Values of {member.Name}")">
+                                        @foreach (var value in member.Values)
+                                        {
+                                            <li>
+                                                <span class="docs-api__value">
+                                                    <code>@value.Name</code>@(value.Default ? " (default)" : null)
+                                                </span>
+                                                @if (value.Description.Length > 0)
+                                                {
+                                                    <span>: @DocsText.Render(value.Description)</span>
+                                                }
+                                            </li>
+                                        }
+                                    </ul>
+                                }
+                            </td>
+                        }
                         @if (group.Defaults)
                         {
                             <td role="cell" class="@(member.Default.Length == 0 ? "docs-api__none" : null)">

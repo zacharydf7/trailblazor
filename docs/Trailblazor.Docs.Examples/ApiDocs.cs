@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Globalization;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -15,8 +16,10 @@ public sealed record ApiValue(string Name, string Description, bool Default);
 public sealed record ApiMember(string Name, string ShortName, string Type, string Default, string Description,
     bool Required, string Id, IReadOnlyList<ApiValue> Values);
 
-// A method's or a property's Type is what it returns; only a group of settable values has defaults.
-public sealed record ApiGroup(string Name, IReadOnlyList<ApiMember> Members, bool Defaults);
+// A method's or a property's Type is what it returns, and an enum value's its number; only a group of settable values
+// has defaults. A group with no TypeHeading has no types to show.
+public sealed record ApiGroup(string Name, IReadOnlyList<ApiMember> Members, bool Defaults,
+    string? TypeHeading = "Type");
 
 public sealed record ApiType(string Name, string Id, string Summary, IReadOnlyList<ApiGroup> Groups)
 {
@@ -55,6 +58,8 @@ public static partial class ApiDocs
     {
         [typeof(bool)] = "bool",
         [typeof(int)] = "int",
+        [typeof(long)] = "long",
+        [typeof(float)] = "float",
         [typeof(double)] = "double",
         [typeof(decimal)] = "decimal",
         [typeof(string)] = "string",
@@ -67,10 +72,21 @@ public static partial class ApiDocs
     // its own that aren't parameters, such as a layout to save, then its own methods. A type a caller makes, such as
     // options or a controller, lists the properties it sets with their defaults, then its read-only properties, events
     // and methods. A service interface, or a handle the library hands out, which has no constructor to call, lists its
-    // properties, events and methods, leaving out the accessor methods the compiler makes for the first two.
+    // properties, events and methods, leaving out the accessor methods the compiler makes for the first two. An enum
+    // lists its values, with their numbers unless they're just 0, 1, 2 and so on.
     public static ApiType Describe(Type type)
     {
         var id = IdOf(type);
+        if (type.IsEnum)
+        {
+            var values = EnumFields(type).Select(field => new ApiMember(field.Name, field.Name,
+                $"{field.GetRawConstantValue()}", "", Summary($"F:{DocId(type)}.{field.Name}"), false,
+                Anchor(id, field.Name), [])).ToList();
+            var counted = values.Index().All(value => value.Item.Type == $"{value.Index}");
+            return new(TypeName(type), id, Summary($"T:{type.FullName}"),
+                Groups(new ApiGroup("Values", values, false, counted ? null : "Number")));
+        }
+
         var component = type.IsAssignableTo(typeof(IComponent));
         if (type.IsInterface || (!component && !type.IsValueType && type.GetConstructor(Type.EmptyTypes) is null))
         {
@@ -169,7 +185,7 @@ public static partial class ApiDocs
                 Summary($"E:{DocId(Definition(eventInfo.DeclaringType!))}.{eventInfo.Name}"), false,
                 Anchor(id, eventInfo.Name), []))];
 
-    // Methods every object, value or enum has aren't the library's API, nor are a record's Equals, ToString and
+    // Methods every object or value has aren't the library's API, nor are a record's Equals, ToString and
     // Deconstruct, which come from the compiler.
     private static IReadOnlyList<ApiMember> OwnMethods(Type type, string id) =>
         Methods(type.GetMethods().Where(method => method.DeclaringType!.Assembly != typeof(object).Assembly
@@ -209,11 +225,13 @@ public static partial class ApiDocs
     {
         var options = Nullable.GetUnderlyingType(type) ?? type;
         return options.IsEnum
-            ? [.. options.GetFields(BindingFlags.Public | BindingFlags.Static).OrderBy(field => field.MetadataToken)
-                .Select(field => new ApiValue(field.Name, Summary($"F:{DocId(options)}.{field.Name}"),
-                    value == $"{options.Name}.{field.Name}"))]
+            ? [.. EnumFields(options).Select(field => new ApiValue(field.Name,
+                Summary($"F:{DocId(options)}.{field.Name}"), value == $"{options.Name}.{field.Name}"))]
             : [];
     }
+
+    private static IEnumerable<FieldInfo> EnumFields(Type type) =>
+        type.GetFields(BindingFlags.Public | BindingFlags.Static).OrderBy(field => field.MetadataToken);
 
     // An indexer shows as this[...], and its summary is found by its parameter types, as a method's is.
     private static ApiMember InterfaceProperty(PropertyInfo property, NullabilityInfoContext context, string owner)
@@ -265,9 +283,15 @@ public static partial class ApiDocs
         var text = parameter.IsOut
             ? $"out {TypeName(parameter.ParameterType.GetElementType()!, context.Create(parameter))} {parameter.Name}"
             : $"{TypeName(parameter.ParameterType, context.Create(parameter))} {parameter.Name}";
-        return parameter.HasDefaultValue
-            ? $"{text} = {(parameter.DefaultValue is null ? "null" : FormatDefault(parameter.DefaultValue))}"
-            : text;
+        if (!parameter.HasDefaultValue)
+        {
+            return text;
+        }
+
+        // A struct's default, such as a CancellationToken's, also reads as null.
+        var isStruct = parameter.ParameterType.IsValueType && Nullable.GetUnderlyingType(parameter.ParameterType) is null;
+        var value = parameter.DefaultValue is { } given ? FormatDefault(given) : isStruct ? "default" : "null";
+        return $"{text} = {value}";
     }
 
     // The type as the XML documentation names it: a generic type itself keeps its arity, as DialogReference`1, a use
@@ -313,13 +337,20 @@ public static partial class ApiDocs
     {
         bool flag => flag ? "true" : "false",
         string text => $"\"{text}\"",
-        Enum option => $"{option.GetType().Name}.{option}",
+        Enum option => $"{option.GetType().Name}.{option}".Replace(", ", $" | {option.GetType().Name}.",
+            StringComparison.Ordinal),
         TimeSpan span => span.ToString(),
         GridSpan span => span.ToString(),
-        int or double or decimal => Convert.ToString(value, CultureInfo.InvariantCulture)!,
+        TimeOnly time => time.ToString("HH:mm", CultureInfo.InvariantCulture),
+        int or long or float or double or decimal => Convert.ToString(value, CultureInfo.InvariantCulture)!,
+        IEnumerable items => FormatList([.. items.Cast<object?>().Select(FormatDefault)]),
         // A callback, a fragment or an object has no default worth showing.
         _ => "",
     };
+
+    // A list of objects with no text of their own is left out, as one of them would be.
+    private static string FormatList(IReadOnlyList<string> items) =>
+        items.Contains("") ? "" : $"[{string.Join(", ", items)}]";
 
     // With nullability, a reference type marked nullable gets a ?, here or in a type argument.
     public static string TypeName(Type type, NullabilityInfo? nullability = null)
