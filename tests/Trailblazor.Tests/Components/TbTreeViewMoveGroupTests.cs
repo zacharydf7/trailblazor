@@ -24,6 +24,7 @@ public class TbTreeViewMoveGroupTests : BunitContext
     private Func<TreeMove<Trail>, Task<MoveCheck>>? _canMoveToTrails;
     private Func<SortableMove<Trail>, Task<MoveCheck>>? _canMoveToInbox;
     private TreeMovePositions _trailPositions = TreeMovePositions.All;
+    private Func<Trail, TreeMovePositions>? _itemPositions;
     private bool _archiveTakesRows = true;
 
     public TbTreeViewMoveGroupTests() => this.AddTrailblazor();
@@ -229,6 +230,47 @@ public class TbTreeViewMoveGroupTests : BunitContext
         var move = Assert.IsType<TreeMove<Trail>>(Assert.Single(_moves));
         Assert.Equal(("South", TreeMovePosition.Before), (move.Target?.Name, move.Position));
         Assert.Equal(["North", "Creek", "South"], _trails.Select(trail => trail.Name));
+    }
+
+    [Fact]
+    public async Task Item_ShouldLandWhereTheRowAllows_WhenItemMovePositionsLimitIt()
+    {
+        _itemPositions = trail => trail.Name == "South" ? TreeMovePositions.Inside : TreeMovePositions.All;
+        var cut = RenderLists();
+        var creek = cut.Tb().Grid("Inbox").Row("Creek").GetAttribute("data-key")!;
+
+        await cut.InvokeAsync(() => SortableEvents("Inbox").OnDropList(creek, "trails", "South",
+            TreeMovePosition.Before));
+        Assert.Empty(_moves);
+        await cut.Tb().Grid("Inbox").MoveRowToListAsync("Creek", "Trails");
+
+        var move = Assert.IsType<TreeMove<Trail>>(Assert.Single(_moves));
+        Assert.Equal(("South", TreeMovePosition.Inside), (move.Target?.Name, move.Position));
+    }
+
+    [Fact]
+    public async Task Item_ShouldLandByTheLastRowThatTakesIt_WhenMovedFromAMenu()
+    {
+        _itemPositions = trail => trail.Name == "South" ? TreeMovePositions.None : TreeMovePositions.All;
+        var cut = RenderLists();
+
+        await cut.Tb().Grid("Inbox").MoveRowToListAsync("Creek", "Trails");
+
+        var move = Assert.IsType<TreeMove<Trail>>(Assert.Single(_moves));
+        Assert.Equal(("North", TreeMovePosition.After), (move.Target?.Name, move.Position));
+    }
+
+    [Fact]
+    public async Task Item_ShouldOpenTheRowItWentInto_WhenThatRowThenTakesNoMore()
+    {
+        _itemPositions = trail => trail.Children.Count == 0 ? TreeMovePositions.Inside : TreeMovePositions.None;
+        var cut = RenderLists();
+        var creek = cut.Tb().Grid("Inbox").Row("Creek").GetAttribute("data-key")!;
+
+        await cut.InvokeAsync(() => SortableEvents("Inbox").OnDropList(creek, "trails", "Ridge",
+            TreeMovePosition.Inside));
+
+        Assert.Equal("true", cut.Tb().Tree("Trails").Row("Ridge").GetAttribute("aria-expanded"));
     }
 
     [Fact]
@@ -485,9 +527,10 @@ public class TbTreeViewMoveGroupTests : BunitContext
         builder.AddComponentParameter(sequence + 8, nameof(TbTreeView<Trail, string>.MovePositions), positions);
         builder.AddComponentParameter(sequence + 9, nameof(TbTreeView<Trail, string>.TelemetryName), id);
         builder.AddComponentParameter(sequence + 10, nameof(TbTreeView<Trail, string>.InitialExpandDepth), 1);
+        builder.AddComponentParameter(sequence + 11, nameof(TbTreeView<Trail, string>.ItemMovePositions), _itemPositions);
         if (onMove is { } handler)
         {
-            builder.AddComponentParameter(sequence + 11, nameof(TbTreeView<Trail, string>.OnMove), handler);
+            builder.AddComponentParameter(sequence + 12, nameof(TbTreeView<Trail, string>.OnMove), handler);
         }
 
         builder.CloseComponent();

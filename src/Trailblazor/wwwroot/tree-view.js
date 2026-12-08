@@ -460,7 +460,7 @@ export function createTreeView(tree, events) {
             const box = under.getBoundingClientRect();
             const list = rows();
             const drop = treeDrop(under, list[list.indexOf(under) + 1], (event.clientY - box.top) / box.height,
-                (tree.dataset.movePositions ?? '').split(' '));
+                tree.dataset.movePositions);
             if (!drop || sources.includes(drop.row)) {
                 clearDrop();
                 return;

@@ -348,6 +348,17 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     [Parameter]
     public TreeMovePositions MovePositions { get; set; } = TreeMovePositions.All;
 
+    /// <summary>Where other rows may move to, relative to each item's row, for a tree such as one whose folders take rows
+    /// into them and whose files don't:
+    /// <c>entry => entry.IsFolder ? TreeMovePositions.All : TreeMovePositions.Before | TreeMovePositions.After</c>. It
+    /// can only narrow <see cref="MovePositions"/>, so a place must be in both. It doesn't limit where the row itself
+    /// moves; <see cref="ItemMovable"/> decides whether it can. A drag, the move keys and the handle's menu all follow
+    /// it. When no row takes moves before or after it, set <see cref="MovePositions"/> to Inside as well, so the move
+    /// keys file rows into others. It runs as each row renders, so keep it fast, and don't let it throw: an exception
+    /// there takes the page down. When null, every row takes the moves in <see cref="MovePositions"/>.</summary>
+    [Parameter]
+    public Func<TItem, TreeMovePositions>? ItemMovePositions { get; set; }
+
     /// <summary>Whether each row that can move shows a move handle at its end: a menu button whose menu moves the row
     /// up, down, into the row above or out one level, as Alt+Shift and the arrow keys do, for people who can't drag
     /// or use those keys. Defaults to true; turn it off only when the app gives another way to move a row with a
@@ -518,7 +529,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     private object RowsFor => (BuiltFor, Classes, Labels, Disabled, SelectionMode, Checkable, CascadeChecks, Virtualize,
         (ItemText?.Method, ItemIcon?.Method, ItemClass?.Method, ItemAttributes?.Method, ItemSelectable?.Method,
             ItemDisabled?.Method, ItemMovable?.Method, OnMove.HasDelegate, ShowMoveHandles, MovePositions,
-            ItemRenamable?.Method, OnRename.HasDelegate),
+            ItemMovePositions?.Method, ItemRenamable?.Method, OnRename.HasDelegate),
         (ItemTemplate?.Method, ItemEndTemplate?.Method, InsertTemplate?.Method), RowsVersion);
 
     /// <summary>Draws every row again. Call it after changing page state that a template, or a function such as
@@ -1334,6 +1345,10 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     private bool CanDragRow(TreeNode<TItem> node) => OnMove.HasDelegate && MovePositions != TreeMovePositions.None
         && HasValue(node) && !Disabled && !IsItemDisabled(node) && ItemMovable?.Invoke(node.Item) != false;
 
+    // Where rows may move relative to this one.
+    private TreeMovePositions PositionsAt(TreeNode<TItem> node) => ItemMovePositions is not null && HasValue(node)
+        ? MovePositions & ItemMovePositions(node.Item) : MovePositions;
+
     // The handle's menu offers the moves the keys make, each only when MovePositions allows its place, and turns off
     // one with nowhere to go, or one CanMove refuses, then the group's other lists. It's read as the menu draws, so it
     // follows the rows as they are when it opens.
@@ -1465,7 +1480,8 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     {
         // A row with no value can't be named to the app as the place a move goes, and a place the tree doesn't allow
         // is refused without a reason, as there is nothing the user could change.
-        if (sources.Count == 0 || !sources.All(CanDragRow) || !HasValue(target) || !MovePositions.Allows(position))
+        if (sources.Count == 0 || !sources.All(CanDragRow) || !HasValue(target)
+            || !PositionsAt(target).Allows(position))
         {
             return (new(false), false);
         }
@@ -1554,19 +1570,29 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
                 "MoveDown" => shown.Skip(at + 1).Where(row => !row.Ancestors().Contains(node)),
                 _ => node.Parent?.Parent is { } grandparent ? [grandparent] : [],
             };
-            return [.. targets.Select(target => (target, TreeMovePosition.Inside))];
+            return [.. targets.Where(target => PositionsAt(target).Allows(TreeMovePosition.Inside))
+                .Select(target => (target, TreeMovePosition.Inside))];
         }
 
-        var siblings = Siblings(node).Where(sibling => Filter is null || _keep.Contains(sibling.Key)).ToList();
-        var index = siblings.IndexOf(node);
-        var (neighbor, place) = key switch
+        // Above a row is also below the one before it, so a place that ItemMovePositions leaves out on the first row
+        // may still be reached from the second.
+        (TreeNode<TItem>? Target, TreeMovePosition Position)[] places = key switch
         {
-            "MoveUp" => (index > 0 ? siblings[index - 1] : null, TreeMovePosition.Before),
-            "MoveDown" => (index < siblings.Count - 1 ? siblings[index + 1] : null, TreeMovePosition.After),
-            "Indent" => (index > 0 ? siblings[index - 1] : null, TreeMovePosition.Inside),
-            _ => (node.Parent, TreeMovePosition.After),
+            "MoveUp" => [(Beside(node, -1), TreeMovePosition.Before), (Beside(node, -2), TreeMovePosition.After)],
+            "MoveDown" => [(Beside(node, 1), TreeMovePosition.After), (Beside(node, 2), TreeMovePosition.Before)],
+            "Indent" => [(Beside(node, -1), TreeMovePosition.Inside)],
+            _ => node.Parent is { } parent
+                ? [(parent, TreeMovePosition.After), (Beside(parent, 1), TreeMovePosition.Before)] : [],
         };
-        return neighbor is null ? [] : [(neighbor, place)];
+        return [.. places.Where(place => MovePositions.Allows(places[0].Position) && place.Target is not null
+            && PositionsAt(place.Target).Allows(place.Position)).Take(1).Select(place => (place.Target!, place.Position))];
+
+        // The sibling this many places away among those a filter keeps.
+        TreeNode<TItem>? Beside(TreeNode<TItem> from, int by)
+        {
+            var siblings = Siblings(from).Where(sibling => Filter is null || _keep.Contains(sibling.Key)).ToList();
+            return siblings.ElementAtOrDefault(siblings.IndexOf(from) + by);
+        }
     }
 
     // The app moves the items; the tree opens a target they went into and says what moved, or why it didn't.

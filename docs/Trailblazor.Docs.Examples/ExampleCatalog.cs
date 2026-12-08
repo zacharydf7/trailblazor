@@ -20274,16 +20274,25 @@ public static class ExampleCatalog
                     + "below that takes it, with Right into the row above, and with Left into its parent's parent. "
                     + "`Labels` changes what is read out after a move, here with `MovedInside`.",
                     typeof(TreeViewFileIntoExample)),
+                new("positions-per-row", "Different drops on different rows", "`ItemMovePositions` sets "
+                    + "where other rows may go relative to each row, out of the places `MovePositions` allows. Here a "
+                    + "folder allows them all. A file can't hold anything, so it leaves out `Inside`: a drop on its top "
+                    + "half goes before it and on its bottom half after it. The Alt+Shift keys and the move handles' "
+                    + "menus follow it too, so Move into the item above is off for Packing list, since Budget above it "
+                    + "is a file. Use `CanMove` instead to say why a place is refused, or when it depends on which row "
+                    + "is moving.",
+                    typeof(TreeViewRowPositionsExample)),
                 new("move-group", "Moving rows to and from other lists", "`MoveGroup` puts the whole tree in a group "
                     + "with the [sortable lists](components/sortable#between-lists) whose `Group` matches it, and with "
                     + "the [data grids](components/data-grid#move-group), [Kanban "
                     + "boards](components/kanban#move-group) and other trees that have the same `MoveGroup`, so a row "
                     + "can leave the tree and an item can join it.\n\n"
                     + "- Drag a row onto another list, or an item onto a row: the row's top or bottom edge puts it "
-                    + "before or after that row and its middle into it, as `MovePositions` allows.\n"
+                    + "before or after that row and its middle into it, as `MovePositions` and `ItemMovePositions` "
+                    + "allow.\n"
                     + "- A row's move handle adds Move to each other list.\n"
                     + "- An item moved in from a menu goes after the tree's last top-level row, or into or before it "
-                    + "when `MovePositions` leaves out After.\n\n"
+                    + "when `MovePositions`, or that row's `ItemMovePositions`, leaves out After.\n\n"
                     + "`MoveListId` names the tree in every move.\n\n"
                     + "| What moves | Goes to | As |\n"
                     + "| An item that comes in | The tree's `CanMove` and `OnMove` | A `TreeMove` whose `FromList` "
@@ -20421,7 +20430,8 @@ public static class ExampleCatalog
                 "A load that fails is read out.",
                 "A move is read out, such as \"Lake camp moved before Pine Hollow.\" `Labels` changes the words with "
                     + "`MovedBefore`, `MovedAfter` and `MovedInside`, so they can say what the app's move does.",
-                "A move key for a place `MovePositions` doesn't allow does nothing, and nothing is read out. With "
+                "A move key for a place `MovePositions` or `ItemMovePositions` doesn't allow does nothing, and nothing "
+                    + "is read out. With "
                     + "only `TreeMovePositions.Inside`, the reason the nearest row refuses is read out when no row "
                     + "takes it.",
                 "The reason `CanMove` gives for refusing a place is read out when the move is tried.",
@@ -20475,8 +20485,11 @@ public static class ExampleCatalog
                 "With `ShowMoveHandles=\"false\"`, give another way to move a row with one click or tap, such as "
                     + "buttons of your own, since dragging and the keys alone don't meet WCAG 2.5.7.",
                 "Unless `MovePositions` allows both `After` and `Inside`, a drag can drop a row among another "
-                    + "parent's rows, which the move handle and the keys can't reach. If your tree allows that, give "
-                    + "another way to make such a move with one click or tap, or refuse it with `CanMove`.",
+                    + "parent's rows, which the move handle and the keys can't reach. An `ItemMovePositions` that "
+                    + "leaves out places can do the same. If your tree allows that, give another way to make such a "
+                    + "move with one click or tap, or refuse it with `CanMove`.",
+                "When `ItemMovePositions` allows only `Inside`, on any row, also set `MovePositions` to "
+                    + "`TreeMovePositions.Inside`, so the move handle and the keys file rows into the others.",
                 "F2 is a keyboard shortcut people don't find on their own, so also give a visible way to rename, such "
                     + "as a Rename button that calls `StartRenameAsync`, which pointer and touch users need too.",
                 "With a `MoveGroup`, a move is raised only on the list it goes to, so the tree's `OnMove` takes an "

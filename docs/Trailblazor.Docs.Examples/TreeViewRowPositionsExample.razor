@@ -1,0 +1,49 @@
+@* A folder takes a drop before it, after it or into it; a file only before or after it. *@
+<TbTreeView TItem="Entry" TKey="string" AriaLabel="Trip documents" Items="_entries" KeySelector="entry => entry.Name"
+            ChildrenSelector="entry => entry.Children" ItemText="entry => entry.Name" InitialExpandDepth="1"
+            ItemMovePositions="PositionsAt" OnMove="Move" />
+
+@code {
+    private readonly List<Entry> _entries =
+    [
+        new("Maps", [new("Ridge map")]),
+        new("Budget"),
+        new("Packing list"),
+        new("Notes"),
+    ];
+
+    private sealed record Entry(string Name, List<Entry>? Children = null);
+
+    private static TreeMovePositions PositionsAt(Entry entry) => entry.Children is null
+        ? TreeMovePositions.Before | TreeMovePositions.After : TreeMovePositions.All;
+
+    private void Move(TreeMove<Entry> move)
+    {
+        // Target is null only for a move into an empty tree from another list of a MoveGroup.
+        if (move.Target is null)
+        {
+            return;
+        }
+
+        foreach (var entry in move.Items)
+        {
+            ListOf(entry).Remove(entry);
+        }
+
+        if (move.Position == TreeMovePosition.Inside)
+        {
+            move.Target.Children!.AddRange(move.Items);
+            return;
+        }
+
+        var siblings = ListOf(move.Target);
+        siblings.InsertRange(siblings.IndexOf(move.Target) + (move.Position == TreeMovePosition.After ? 1 : 0),
+            move.Items);
+    }
+
+    // The list that holds the entry: a folder's, or the top one.
+    private List<Entry> ListOf(Entry entry) => Lists(_entries).First(list => list.Contains(entry));
+
+    private static IEnumerable<List<Entry>> Lists(List<Entry> entries) =>
+        entries.Select(entry => entry.Children).OfType<List<Entry>>().SelectMany(Lists).Prepend(entries);
+}

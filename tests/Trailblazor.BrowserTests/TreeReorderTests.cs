@@ -57,6 +57,36 @@ public class TreeReorderTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tree_ShouldDropAfterAFileAndIntoAFolder_WhenItemMovePositionsTellThemApart(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/tree-view");
+        var tree = page.GetByRole(AriaRole.Tree, new() { Name = "Trip documents" });
+        var rows = tree.Locator("[role=treeitem] .tb-tree__text");
+        await Expect(rows).ToHaveTextAsync(["Maps", "Ridge map", "Budget", "Packing list", "Notes"]);
+
+        // Just below a file's middle, where a folder would take the row into it.
+        await DropAsync("Notes", "Budget", 0.6f);
+        await Expect(rows).ToHaveTextAsync(["Maps", "Ridge map", "Budget", "Notes", "Packing list"]);
+
+        await DropAsync("Notes", "Maps", 0.6f);
+        await Expect(rows).ToHaveTextAsync(["Maps", "Ridge map", "Notes", "Budget", "Packing list"]);
+        await Expect(tree.GetByRole(AriaRole.Treeitem, new() { Name = "Notes" })).ToHaveAttributeAsync("aria-level", "2");
+
+        async Task DropAsync(string row, string onto, float at)
+        {
+            await Expect(tree).ToHaveAttributeAsync("data-ready", "");
+            await tree.EvaluateAsync("tree => tree.scrollIntoView({ block: 'center' })");
+            var from = (await tree.Locator($"[data-text='{row}']").BoundingBoxAsync())!;
+            var to = (await tree.Locator($"[data-text='{onto}']").BoundingBoxAsync())!;
+            await page.Mouse.MoveAsync(from.X + from.Width / 2, from.Y + from.Height / 2);
+            await page.Mouse.DownAsync();
+            await page.Mouse.MoveAsync(from.X + from.Width / 2, from.Y + from.Height / 2 - 8, new() { Steps = 2 });
+            await page.Mouse.MoveAsync(to.X + to.Width / 2, to.Y + to.Height * at, new() { Steps = 10 });
+            await page.Mouse.UpAsync();
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Tree_ShouldMoveARowWithinABranch_WhenDraggedByPathsInsideIt(string browser)
     {
         var page = await OpenAsync(browser, "/examples/tree-view");

@@ -1953,18 +1953,18 @@ public sealed class TbTreeLocator(ILocator scope, ILocator tree)
     }
 
     /// <summary>Drags the row at <paramref name="row"/> onto the top edge of the row at <paramref name="target"/>,
-    /// to move it just before that row, or where the tree's <c>MovePositions</c> sends that edge. Both rows must be
-    /// showing, with their parents open.</summary>
+    /// to move it just before that row, or where the tree's <c>MovePositions</c> and <c>ItemMovePositions</c> send that
+    /// edge. Both rows must be showing, with their parents open.</summary>
     public Task DragBeforeAsync(string[] row, string[] target) => DragAsync(row, target, 0.1f);
 
     /// <summary>Drags the row at <paramref name="row"/> onto the bottom edge of the row at <paramref name="target"/>,
-    /// to move it just after that row, or where the tree's <c>MovePositions</c> sends that edge. Both rows must be
-    /// showing, with their parents open.</summary>
+    /// to move it just after that row, or where the tree's <c>MovePositions</c> and <c>ItemMovePositions</c> send that
+    /// edge. Both rows must be showing, with their parents open.</summary>
     public Task DragAfterAsync(string[] row, string[] target) => DragAsync(row, target, 0.9f);
 
     /// <summary>Drags the row at <paramref name="row"/> onto the middle of the row at <paramref name="target"/>, to
-    /// move it inside that row, or where the tree's <c>MovePositions</c> sends the middle. Both rows must be showing,
-    /// with their parents open.</summary>
+    /// move it inside that row, or where the tree's <c>MovePositions</c> and <c>ItemMovePositions</c> send the middle.
+    /// Both rows must be showing, with their parents open.</summary>
     public Task DragIntoAsync(string[] row, string[] target) => DragAsync(row, target, 0.5f);
 
     /// <summary>Opens the rows above the one at this path and moves it up past its neighbor, choosing Move up from its

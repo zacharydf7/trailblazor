@@ -16,3 +16,5 @@ override Trailblazor.TbComponentBase.SetParametersAsync(Microsoft.AspNetCore.Com
 override Trailblazor.TbErrorBoundary.OnParametersSet() -> void
 Trailblazor.TbGrid.MinColumnWidth.get -> string?
 Trailblazor.TbGrid.MinColumnWidth.set -> void
+Trailblazor.TbTreeView<TItem, TKey>.ItemMovePositions.get -> System.Func<TItem, Trailblazor.TreeMovePositions>?
+Trailblazor.TbTreeView<TItem, TKey>.ItemMovePositions.set -> void

@@ -34,7 +34,7 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
     const handleOf = element => element?.closest('[data-part="handle"]');
     const triggerOf = item => item?.querySelector('[data-part="handle"] [data-part="trigger"]');
     // A tree grid's body names the places its rows may go relative to another row: before, inside or after it.
-    const treePlaces = () => list.dataset.movePositions?.split(' ');
+    const treePlaces = () => list.dataset.movePositions;
     let source = null;
     let over = null;
     // The handle a drag was released on, whose click would open its menu. A touch drag sends no click, so the next

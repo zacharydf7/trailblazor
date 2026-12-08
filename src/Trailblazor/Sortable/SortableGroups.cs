@@ -208,8 +208,8 @@ internal interface ITreeMoveList<TItem> : IMoveList<TItem>
     // What is read out once the item, named by text, has moved to spot. It's asked before the app moves the item.
     string Said(MoveSpot spot, string text);
 
-    // Builds the rows again once the app has moved item to spot, and with follow gives its row focus.
-    Task TookAsync(TItem item, MoveSpot spot, bool follow);
+    // Builds the rows again once the app has made the move, and with follow gives the moved item's row focus.
+    Task TookAsync(TreeMove<TItem> move, bool follow);
 }
 
 // A TbDropZone, which takes one item at a time wherever it's dropped on it, as its Accepts allows; its SortableMove's To

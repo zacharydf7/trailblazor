@@ -141,7 +141,7 @@ const treeSpot = (tree, element, event) => {
 
     const box = row.getBoundingClientRect();
     const drop = treeDrop(row, rows[rows.indexOf(row) + 1], (event.clientY - box.top) / box.height,
-        (tree.dataset.movePositions ?? '').split(' '));
+        tree.dataset.movePositions);
     return drop ? { item: drop.row, position: drop.position } : null;
 };
 

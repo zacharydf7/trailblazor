@@ -6561,21 +6561,23 @@ public sealed class TbTreeDriver
     }
 
     /// <summary>Drops the row at <paramref name="row"/> where dragging it onto the top edge of the row at
-    /// <paramref name="target"/> does: just before it, or where the tree's <c>MovePositions</c> sends that edge. Both
-    /// rows must be showing, and the row must be one the tree lets move.</summary>
+    /// <paramref name="target"/> does: just before it, or where the tree's <c>MovePositions</c> and
+    /// <c>ItemMovePositions</c> send that edge. Both rows must be showing, and the row must be one the tree lets move.
+    /// </summary>
     public async Task DragBeforeAsync(string[] row, string[] target) =>
         await DragAsync(row, target, TreeMovePosition.Before);
 
     /// <summary>Drops the row at <paramref name="row"/> where dragging it onto the bottom edge of the row at
     /// <paramref name="target"/> does: just after it, which for an open row means above its first child, or where the
-    /// tree's <c>MovePositions</c> sends that edge. Both rows must be showing, and the row must be one the tree lets
-    /// move.</summary>
+    /// tree's <c>MovePositions</c> and <c>ItemMovePositions</c> send that edge. Both rows must be showing, and the row
+    /// must be one the tree lets move.</summary>
     public async Task DragAfterAsync(string[] row, string[] target) =>
         await DragAsync(row, target, TreeMovePosition.After);
 
     /// <summary>Drops the row at <paramref name="row"/> where dragging it onto the middle of the row at
-    /// <paramref name="target"/> does: inside it, or where the tree's <c>MovePositions</c> sends the middle. Both rows
-    /// must be showing, and the row must be one the tree lets move.</summary>
+    /// <paramref name="target"/> does: inside it, or where the tree's <c>MovePositions</c> and
+    /// <c>ItemMovePositions</c> send the middle. Both rows must be showing, and the row must be one the tree lets move.
+    /// </summary>
     public async Task DragIntoAsync(string[] row, string[] target) =>
         await DragAsync(row, target, TreeMovePosition.Inside);
 
@@ -6685,7 +6687,7 @@ public sealed class TbTreeDriver
     }
 
     // Follows the tree's script: a selected row brings the other selected rows that can move, where a drop on a row's
-    // top edge, middle or bottom edge goes depends on the places the tree allows, a drop below an open row goes above
+    // top edge, middle or bottom edge goes depends on the places that row allows, a drop below an open row goes above
     // its first child (or into the row when Before isn't allowed), and a drop on a moving row does nothing. The tree
     // then checks it with CanMove.
     private async Task DragAsync(string[] row, string[] target, TreeMovePosition gesture)
@@ -6707,8 +6709,8 @@ public sealed class TbTreeDriver
             return;
         }
 
-        var places = (_find().GetAttribute("data-move-positions") ?? "").Split(' ');
-        if (TreeDrops.Place(rows, onto, gesture, places) is { } drop && !moved.Contains(drop.Row))
+        if (TreeDrops.Place(rows, onto, gesture, _find().GetAttribute("data-move-positions")) is { } drop
+            && !moved.Contains(drop.Row))
         {
             await _find().TriggerEventAsync("ontbtreedrop", new TreeDropEventArgs
             {
@@ -7413,8 +7415,8 @@ public sealed class TbGridDriver
     }
 
     // The places a tree grid with an OnTreeMove lets its rows move to, or null for any other grid.
-    private string[]? TreePlaces() =>
-        _find().QuerySelector(":scope > tbody[data-move-positions]")?.GetAttribute("data-move-positions")?.Split(' ');
+    private string? TreePlaces() =>
+        _find().QuerySelector(":scope > tbody[data-move-positions]")?.GetAttribute("data-move-positions");
 
     private IElement TreeMovableRow(GridRowMatch match) =>
         TreePlaces() is not null && RowOf(match) is var row
@@ -7443,7 +7445,7 @@ public sealed class TbGridDriver
             var (moving, under) = (TreeMovableRow(row), RowOf(target));
             HandleMenu.TriggerOf(HandleOf(moving), row.Name);
             if (under != moving && TreeDrops.Place([.. _find().QuerySelectorAll(OwnRows)], under, gesture,
-                TreePlaces()!) is { } drop && drop.Row != moving)
+                TreePlaces()) is { } drop && drop.Row != moving)
             {
                 await Drag.DropInTreeAsync(_scripts, name, moving, drop.Row, drop.Position);
             }
@@ -8255,13 +8257,19 @@ public sealed class TbDropZoneDriver
 }
 
 // Where a drag onto a row of a tree view or a tree grid drops, as their scripts work it out: the row's top edge,
-// middle or bottom edge, split among the places allowed, and below an open row above its first child, or into the row
-// when Before isn't allowed. Null when there's no drop.
+// middle or bottom edge, split among the row's own places, or the tree's when the row lists none. Below an open row it
+// goes above the first child, or into the row when that child doesn't allow Before. Null when there's no drop.
 internal static class TreeDrops
 {
     public static (IElement Row, TreeMovePosition Position)? Place(List<IElement> rows, IElement onto,
-        TreeMovePosition gesture, string[] places)
+        TreeMovePosition gesture, string? treePlaces)
     {
+        var places = PlacesOf(onto, treePlaces);
+        if (places.Length == 0)
+        {
+            return null;
+        }
+
         var at = gesture switch
         {
             TreeMovePosition.Before => 0.1,
@@ -8280,9 +8288,12 @@ internal static class TreeDrops
             return (onto, position);
         }
 
-        return places.Contains("before") ? (next, TreeMovePosition.Before)
+        return PlacesOf(next, treePlaces).Contains("before") ? (next, TreeMovePosition.Before)
             : places.Contains("inside") ? (onto, TreeMovePosition.Inside) : null;
     }
+
+    private static string[] PlacesOf(IElement row, string? treePlaces) =>
+        (row.GetAttribute("data-move-positions") ?? treePlaces ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
     private static int Level(IElement row) => int.Parse(row.GetAttribute("aria-level")!, CultureInfo.InvariantCulture);
 }
@@ -8383,7 +8394,6 @@ internal static class GroupLists
     {
         List<IElement> rows = [.. tree.QuerySelectorAll("[role=treeitem][data-key]")
             .Where(row => row.Closest(".tb-tree") == tree)];
-        var places = (tree.GetAttribute("data-move-positions") ?? "").Split(' ');
         if (before is null && rows.Count == 0)
         {
             return (null, TreeMovePosition.After);
@@ -8391,8 +8401,8 @@ internal static class GroupLists
 
         var onto = before is null ? rows[^1] : rows.Where(row => row.GetAttribute("data-text") == before).ToList()
             is [var named] ? named : throw new InvalidOperationException($"Expected one row named \"{before}\".");
-        return TreeDrops.Place(rows, onto, before is null ? TreeMovePosition.After : TreeMovePosition.Before, places)
-            is (var row, var position) ? (row, position) : null;
+        return TreeDrops.Place(rows, onto, before is null ? TreeMovePosition.After : TreeMovePosition.Before,
+            tree.GetAttribute("data-move-positions")) is (var row, var position) ? (row, position) : null;
     }
 
     private static List<IElement> ItemsOf(IElement list) => [.. list.Children.Where(child => child.LocalName == "tr"

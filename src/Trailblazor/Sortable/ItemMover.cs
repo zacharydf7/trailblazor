@@ -136,18 +136,20 @@ internal sealed class ItemMover<TItem>(IAnnouncer announcer, ITbLocalizer locali
                 await flat.TookAsync(item, at, follow);
                 return true;
             case ITreeMoveList<TItem> tree:
+                TreeMove<TItem>? made = null;
                 if (!await RunAsync(items, from, candidate => tree.MoveTo(candidate, fromList, spot) is not null,
                     candidate => AskTreeAsync(tree, tree.MoveTo(candidate, fromList, spot)!, keeps), async candidate =>
                     {
                         var said = tree.Said(spot, text(candidate));
-                        await tree.OnMove.InvokeAsync(tree.MoveTo(candidate, fromList, spot)!);
+                        made = tree.MoveTo(candidate, fromList, spot)!;
+                        await tree.OnMove.InvokeAsync(made);
                         return said;
                     }))
                 {
                     return false;
                 }
 
-                await tree.TookAsync(item, spot, follow);
+                await tree.TookAsync(made!, follow);
                 return true;
             case IDropZone<TItem> zone:
                 if (!await RunAsync(items, from, _ => true,

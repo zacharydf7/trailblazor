@@ -137,6 +137,8 @@
              aria-selected="@(CanSelect(node) || context.Selected ? Flag(context.Selected) : null)"
              aria-checked="@(checkable ? context.Checked is { } isChecked ? Flag(isChecked) : "mixed" : null)"
              aria-disabled="@(disabled ? "true" : null)" tabindex="@(node.Id == focusId ? 0 : -1)"
+             data-move-positions="@(ItemMovePositions is not null && OnMove.HasDelegate
+                                        ? PositionsAt(node).ToAttribute() : null)"
              data-draggable="@(draggable ? "" : null)" data-renamable="@(renamable ? "" : null)"
              aria-describedby="@ClassNames.Joined([draggable ? MoveHintId : null, renamable ? RenameHintId : null], " ")"
              aria-labelledby="@(nameId is null ? null : $"{nameId}-content {nameId}-end")"

@@ -20,8 +20,8 @@ public partial class TbTreeView<TItem, TKey> : ITreeMoveList<TItem>
     /// the whole tree is one list, named by <see cref="MoveListId"/> and labeled by <see cref="AriaLabel"/>. A row
     /// moves to another list by a drag or from its move handle's menu, which adds Move to each other list. An item
     /// that comes in goes before, after or into the row it's dropped on, or from a menu after the tree's last
-    /// top-level row (into or before it when <see cref="MovePositions"/> leaves out After), and is asked of
-    /// <see cref="CanMove"/> and raised on <see cref="OnMove"/> with its <see cref="TreeMove{TItem}.FromList"/>. A row
+    /// top-level row (into or before it when <see cref="MovePositions"/> or its <see cref="ItemMovePositions"/> leaves out
+    /// After), and is asked of <see cref="CanMove"/> and raised on <see cref="OnMove"/> with its <see cref="TreeMove{TItem}.FromList"/>. A row
     /// that leaves is asked and raised on the other list's <c>CanMove</c> and <c>OnMove</c> instead, so only the list
     /// an item goes to hears of the move. The lists must have the same item type, and the tree needs an
     /// <see cref="OnMove"/> for its rows to move in or out.</summary>
@@ -71,9 +71,10 @@ public partial class TbTreeView<TItem, TKey> : ITreeMoveList<TItem>
             + $"of the group \"{MoveGroup}\"; give each list its own."));
     }
 
-    // Where an item from another list lands: beside or into the row the spot names, as MovePositions allows, or, when
-    // the spot names no row, after the last top-level row, or into or before it when After isn't allowed. In an empty
-    // tree it lands inside no row, as the first root. Null when the spot isn't a place in this tree.
+    // Where an item from another list lands: beside or into the row the spot names, as MovePositions and
+    // ItemMovePositions allow, or, when the spot names no row, after the last top-level row that takes a move, or into
+    // or before it when After isn't allowed. In an empty tree it lands inside no row, as the first root. Null when the
+    // spot isn't a place in this tree.
     private (TreeNode<TItem>? Target, TreeMovePosition Position)? PlaceOf(MoveSpot spot)
     {
         if (spot.Slot is not null)
@@ -84,7 +85,7 @@ public partial class TbTreeView<TItem, TKey> : ITreeMoveList<TItem>
         if (spot.TargetId is not null)
         {
             return _byId.TryGetValue(spot.TargetId, out var node) && HasValue(node)
-                && MovePositions.Allows(spot.Position) ? (node, spot.Position) : null;
+                && PositionsAt(node).Allows(spot.Position) ? (node, spot.Position) : null;
         }
 
         if (_roots.Count == 0)
@@ -92,10 +93,9 @@ public partial class TbTreeView<TItem, TKey> : ITreeMoveList<TItem>
             return (null, TreeMovePosition.Inside);
         }
 
-        var last = _roots[^1];
         TreeMovePosition[] ends = [TreeMovePosition.After, TreeMovePosition.Inside, TreeMovePosition.Before];
-        return HasValue(last) && ends.Where(end => MovePositions.Allows(end)).ToList() is [var position, ..]
-            ? (last, position) : null;
+        var last = _roots.LastOrDefault(root => PositionsAt(root) != TreeMovePositions.None);
+        return last is not null && HasValue(last) ? (last, ends.First(end => PositionsAt(last).Allows(end))) : null;
     }
 
     TreeMove<TItem>? ITreeMoveList<TItem>.MoveTo(TItem item, string? fromList, MoveSpot spot) =>
@@ -126,20 +126,19 @@ public partial class TbTreeView<TItem, TKey> : ITreeMoveList<TItem>
 
     // The app has put the item in its items, so the rows are built again from them, the row it went into opens, and a
     // move from a menu takes focus to its row.
-    async Task ITreeMoveList<TItem>.TookAsync(TItem item, MoveSpot spot, bool follow)
+    async Task ITreeMoveList<TItem>.TookAsync(TreeMove<TItem> move, bool follow)
     {
-        var place = PlaceOf(spot);
         _rowVersion++;
         Rebuild();
         StateHasChanged();
-        if (place is ({ } target, TreeMovePosition.Inside))
+        if (move is { Target: { } target, Position: TreeMovePosition.Inside })
         {
-            await ExpandAsync((TKey)target.Key);
+            await ExpandAsync((TKey)KeyOf(target));
         }
 
         if (follow)
         {
-            await ScrollToAsync((TKey)KeyOf(item), focus: true);
+            await ScrollToAsync((TKey)KeyOf(move.Items[0]), focus: true);
         }
     }
 

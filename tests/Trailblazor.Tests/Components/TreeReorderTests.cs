@@ -316,6 +316,110 @@ public class TreeReorderTests : BunitContext
         Assert.Equal(position, drop.Position);
     }
 
+    // A place with children takes every move; one without takes none into it.
+    private static TreeMovePositions AroundLeaves(Place place) => place.Children is null
+        ? TreeMovePositions.Before | TreeMovePositions.After : TreeMovePositions.All;
+
+    [Fact]
+    public async Task Drag_ShouldDropWhereTheRowAllows_WhenItemMovePositionsDiffer()
+    {
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.InitialExpandDepth, 2)
+            .Add(tree => tree.ItemMovePositions, AroundLeaves));
+        var tree = cut.Tb().Tree("Places");
+
+        await tree.DragIntoAsync(["North", "Pass"], ["South", "Lake"]);
+        await tree.DragIntoAsync(["North", "Pass"], ["South"]);
+
+        Assert.Equal([("Lake", TreeMovePosition.After), ("South", TreeMovePosition.Inside)],
+            _drops.Select(drop => (drop.Target?.Name, drop.Position)));
+        Assert.Equal(("before after", "before inside after"),
+            (Row(cut, "5").GetAttribute("data-move-positions"), Row(cut, "4").GetAttribute("data-move-positions")));
+    }
+
+    [Fact]
+    public async Task Drag_ShouldGoIntoAnOpenRowOrNowhere_WhenItemMovePositionsRefuseTheRowBelowIt()
+    {
+        // South is open, so its bottom edge is above Lake, which takes nothing.
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.InitialExpandDepth, 2)
+            .Add(tree => tree.ItemMovePositions,
+                place => place.Name == "Lake" ? TreeMovePositions.None : TreeMovePositions.All));
+        var tree = cut.Tb().Tree("Places");
+
+        await tree.DragAfterAsync(["North", "Pass"], ["South"]);
+        await tree.DragAfterAsync(["North", "Pass"], ["South", "Lake"]);
+
+        var drop = Assert.Single(_drops);
+        Assert.Equal(("South", TreeMovePosition.Inside), (drop.Target?.Name, drop.Position));
+    }
+
+    [Theory]
+    [InlineData("5", TreeMovePosition.Inside, TreeMovePositions.All, false)]
+    [InlineData("4", TreeMovePosition.Inside, TreeMovePositions.All, true)]
+    [InlineData("4", TreeMovePosition.Inside, TreeMovePositions.Before, false)]
+    public async Task Drop_ShouldMoveOnlyToAPlaceBothAllow_WhenItemMovePositionsNarrowMovePositions(
+        string target, TreeMovePosition position, TreeMovePositions whole, bool moves)
+    {
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.InitialExpandDepth, 2)
+            .Add(tree => tree.MovePositions, whole).Add(tree => tree.ItemMovePositions, AroundLeaves));
+
+        await cut.Find(".tb-tree").TriggerEventAsync("ontbtreedrop",
+            new TreeDropEventArgs { Rows = ["6"], Target = target, Position = position });
+
+        Assert.Equal(moves ? 1 : 0, _drops.Count);
+    }
+
+    [Theory]
+    [InlineData("4", "Indent", true)]
+    [InlineData("7", "Indent", false)]
+    [InlineData("7", "MoveUp", true)]
+    public async Task KeysAndMenu_ShouldMoveOnlyWhereTheRowAllows_WhenItemMovePositionsDiffer(string key, string move,
+        bool moves)
+    {
+        // North holds places, so South can move into it; Lake holds none, so Cove can't.
+        IReadOnlyList<Place> places = [new(1, "North", [new(2, "Ridge")]), new(4, "South"), new(5, "Lake"),
+            new(7, "Cove")];
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.ItemMovePositions, AroundLeaves), places);
+        Row(cut, key).QuerySelector("[aria-haspopup=menu]")!.PointerEnter();
+
+        var item = Row(cut, key).QuerySelector($"[data-move={(move == "Indent" ? "in" : "up")}]")!;
+        await cut.InvokeAsync(() => Events().OnKey(key, move, false, false));
+
+        Assert.Equal(moves, item.GetAttribute("aria-disabled") != "true");
+        Assert.Equal(moves ? 1 : 0, _drops.Count);
+    }
+
+    [Fact]
+    public void Menu_ShouldTurnOffEveryMove_WhenNoRowTakesTheRow()
+    {
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.InitialExpandDepth, 2)
+            .Add(tree => tree.MovePositions, TreeMovePositions.Inside)
+            .Add(tree => tree.ItemMovePositions, _ => TreeMovePositions.None));
+        Row(cut, "6").QuerySelector("[aria-haspopup=menu]")!.PointerEnter();
+
+        var moves = Row(cut, "6").QuerySelectorAll("[data-move]");
+        Assert.NotEmpty(moves);
+        Assert.All(moves, move => Assert.Equal("true", move.GetAttribute("aria-disabled")));
+    }
+
+    [Theory]
+    [InlineData("7", "MoveUp", "Lake", TreeMovePosition.After)]
+    [InlineData("5", "MoveDown", "Cove", TreeMovePosition.Before)]
+    [InlineData("2", "Outdent", "Cove", TreeMovePosition.Before)]
+    public async Task Keys_ShouldReachThePlaceFromItsOtherSide_WhenItemMovePositionsLeaveItOutOnTheNearestRow(string key,
+        string move, string target, TreeMovePosition position)
+    {
+        // North, which takes rows only into it, sits between two that take rows only before or after them.
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.InitialExpandDepth, 1)
+            .Add(tree => tree.ItemMovePositions, place => place.Children is null
+                ? TreeMovePositions.Before | TreeMovePositions.After : TreeMovePositions.Inside),
+            [new(5, "Lake"), new(1, "North", [new(2, "Ridge")]), new(7, "Cove")]);
+
+        await cut.InvokeAsync(() => Events().OnKey(key, move, false, false));
+
+        var drop = Assert.Single(_drops);
+        Assert.Equal((target, position), (drop.Target?.Name, drop.Position));
+    }
+
     [Fact]
     public async Task Drop_ShouldSayTheAppsWords_WhenTheLabelsGiveAMoveAnnouncement()
     {

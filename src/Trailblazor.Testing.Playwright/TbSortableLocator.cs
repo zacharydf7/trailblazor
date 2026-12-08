@@ -232,7 +232,9 @@ internal static class HandleMoves
 
         var (target, at) = named is not null ? (named, 0.1f)
             : await rows.CountAsync() > 0 ? (rows.Last, 0.9f) : (tree, 0.5f);
-        await DragOntoAsync(ready, answers, trigger, target, at, alongSource: false, answered: true, name);
+        // A drop where the row allows no place marks nothing and isn't sent to the app.
+        await DragOntoAsync(ready, answers, trigger, target, at, alongSource: false, answered: true, name,
+            landing: () => tree.EvaluateAsync<bool>("tree => tree.matches('[data-drop], :has([data-drop])')"));
     }
 
     private static string Quote(string text) => $"\"{text.Replace("\\", "\\\\").Replace("\"", "\\\"")}\"";
@@ -264,10 +266,11 @@ internal static class HandleMoves
     }
 
     // Drags the handle onto the target, at the fraction at of the target's height, in the handle's column when
-    // alongSource or else the target's, and waits for the app's answer when answered. In a sortable list with Row, at
+    // alongSource or else the target's, and waits for the app's answer when answered and landing, read just before the
+    // release, says it lands. In a sortable list with Row, at
     // runs along the target's width in reading order instead, and with Wrap the drop is in the target's column.
     public static async Task DragOntoAsync(ILocator ready, ILocator answers, ILocator trigger, ILocator target,
-        float at, bool alongSource, bool answered, string name)
+        float at, bool alongSource, bool answered, string name, Func<Task<bool>>? landing = null)
     {
         await ThrowIfLockedAsync(trigger, name);
         await Assertions.Expect(ready).ToHaveAttributeAsync("data-ready", "");
@@ -309,9 +312,8 @@ internal static class HandleMoves
                     + "out of view or covered. Move it with MoveAsync, or MoveRowAsync for a grid's row.");
             }
 
-            await PointerDrag.DragAsync(trigger.Page, start, async () => (await target.BoundingBoxAsync())!, along,
-                alongSource, sideways: sideways);
-            return answered;
+            return await PointerDrag.DragAsync(trigger.Page, start, async () => (await target.BoundingBoxAsync())!, along,
+                alongSource, landing, sideways) && answered;
         });
     }
 
