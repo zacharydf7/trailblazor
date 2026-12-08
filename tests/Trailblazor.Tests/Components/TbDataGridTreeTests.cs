@@ -311,7 +311,7 @@ public class TbDataGridTreeTests : BunitContext
     {
         Folder[] items = [new(1, "Docs", 5, [new(2, "Notes", 3), new(2, "Plans", 9)])];
 
-        var error = Assert.Throws<InvalidOperationException>(() => RenderFolders(grid => grid
+        var error = Assert.ThrowsAny<InvalidOperationException>(() => RenderFolders(grid => grid
             .Add(folder => folder.RowLabel, folder => folder.Name), items));
 
         Assert.Contains("the same key (2): \"Notes\" and \"Plans\"", error.Message);
@@ -322,7 +322,7 @@ public class TbDataGridTreeTests : BunitContext
     {
         Folder[] items = [new(7, "Music", 4), new(1, "Docs", 5), new(1, "Drafts", 2)];
 
-        var error = Assert.Throws<InvalidOperationException>(() => RenderFolders(grid => grid
+        var error = Assert.ThrowsAny<InvalidOperationException>(() => RenderFolders(grid => grid
             .Add(folder => folder.RowLabel, folder => folder.Name), items));
 
         Assert.Contains("\"Docs\" and \"Drafts\", at indexes 1 and 2 in Items.", error.Message);
@@ -335,7 +335,7 @@ public class TbDataGridTreeTests : BunitContext
         var loop = new Folder(1, "Loop", 1, children);
         children.Add(loop);
 
-        var error = Assert.Throws<InvalidOperationException>(() => RenderFolders(items: [loop]));
+        var error = Assert.ThrowsAny<InvalidOperationException>(() => RenderFolders(items: [loop]));
 
         Assert.Contains("under itself", error.Message);
     }

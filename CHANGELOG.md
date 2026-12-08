@@ -189,6 +189,8 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 - An app that installs the Trailblazor packages serves their styles and scripts compressed at the fingerprinted URLs its pages use. Before, a bug in the .NET SDK (dotnet/sdk#56648) left only the plain URLs compressed, so a page loaded 447 KB of `trailblazor.css` instead of 56 KB. There's nothing to change: the `Trailblazor` package adds a build step that works around it (#1024).
 - A `class` given to `TbPdfViewer` is added to the viewer's own. Before, it replaced it, which could leave the viewer with no height. The viewer now has the `Class` and `Style` parameters every other component has (#1028).
 - The analyzers check `TbPdfViewer` too, so a misspelled parameter on it is now a TB018 warning (#1028).
+- When `TbDataGrid` loads two rows with the same key, from a `DataProvider` or `LoadChildren`, that counts as a failed load instead of throwing: `OnLoadFailed` gets the error, and the grid offers to try again or closes the row or group. A loaded child that turns up among new top rows shows there, and the row it loaded under closes. Two rows of `Items` with the same key still throw (#1029).
+- `TbSortable` and `TbKanban` draw items that are equal, such as two blank strings, instead of failing on Blazor's "More than one sibling" error. The new `ReferenceKey.Of`, given to any `KeySelector`, tells objects apart by reference, for a list of objects that have no id (#1029).
 
 #### 2026-12-07
 

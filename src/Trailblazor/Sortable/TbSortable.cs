@@ -55,9 +55,10 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
 
     /// <summary>What tells the items apart as they move, such as an id. Defaults to the item itself, which suits
     /// strings and other values that stay unique. Items that can equal one another, or whose equality changes as
-    /// they're edited (instances of a class that overrides <c>Equals</c>, for example), need a key such as their id:
-    /// Blazor refuses to render two items with the same key, and draws an item whose key changed as a new one.
-    /// </summary>
+    /// they're edited (instances of a class that overrides <c>Equals</c>, for example), need a key such as their id, or
+    /// <see cref="ReferenceKey.Of"/> for objects that have none: an item whose key changed is drawn as a new one, and
+    /// when items share a key, what's on the page inside one, such as text typed into an unbound field, can end up in
+    /// another.</summary>
     [Parameter]
     public Func<TItem, object>? KeySelector { get; set; }
 
@@ -241,20 +242,7 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
             return Enumerable.Range(0, Items.Count);
         }
 
-        return _window.Shown(Items.Count, _held is null ? [] : [IndexOfKey(_held)]);
-    }
-
-    private int IndexOfKey(object key)
-    {
-        for (var index = 0; index < Items.Count; index++)
-        {
-            if (Equals(KeyOf(Items[index]), key))
-            {
-                return index;
-            }
-        }
-
-        return -1;
+        return _window.Shown(Items.Count, _held is null ? [] : [Keys().IndexOf(_held)]);
     }
 
     private void OnView(int start, int count)
@@ -267,9 +255,10 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
 
     private void OnHold(string id)
     {
-        if (IndexOf(id) is >= 0 and var index && !Equals(KeyOf(Items[index]), _held))
+        var key = Keys().Find(key => _ids.IdOf(key) == id);
+        if (key is not null && !Equals(key, _held))
         {
-            _held = KeyOf(Items[index]);
+            _held = key;
             StateHasChanged();
         }
     }
@@ -279,26 +268,35 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
     {
         if (from >= 0 && from < Items.Count)
         {
-            _held = KeyOf(Items[from]);
+            _held = Keys()[from];
         }
     }
 
     private object KeyOf(TItem item) => KeySelector?.Invoke(item) ?? item!;
 
-    private string IdOf(TItem item) => _ids.IdOf(KeyOf(item));
-
-    private int IndexOf(string id)
+    // Each item's key, in order. Of items with the same key, such as two blank strings, those after the first are told
+    // apart by their number among them.
+    private List<object> Keys()
     {
-        for (var index = 0; index < Items.Count; index++)
+        Dictionary<object, int> seen = [];
+        List<object> keys = [];
+        foreach (var key in Items.Select(KeyOf))
         {
-            if (IdOf(Items[index]) == id)
-            {
-                return index;
-            }
+            var before = seen.GetValueOrDefault(key);
+            keys.Add(before == 0 ? key : new RepeatedKey(key, before));
+            seen[key] = before + 1;
         }
 
-        return -1;
+        return keys;
     }
+
+    private sealed record RepeatedKey(object Key, int Before);
+
+    // The key of an item that was moved to a place, or the item's own if the app put it elsewhere.
+    private object KeyAt(int place, object key) =>
+        place < Items.Count && Equals(KeyOf(Items[place]), key) ? Keys()[place] : key;
+
+    private int IndexOf(string id) => Keys().FindIndex(key => _ids.IdOf(key) == id);
 
     private string TextOf(TItem item) => ItemLabel?.Invoke(item) ?? item?.ToString() ?? "";
 
@@ -322,7 +320,7 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
     {
         if (follow)
         {
-            _held = KeyOf(item);
+            _held = KeyAt(at, KeyOf(item));
             FocusHeldAfterRender();
         }
 
@@ -330,8 +328,8 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
     }
 
     // The handle's menu offers each other list of the group, and choosing one moves the item to the end of that list.
-    private IReadOnlyList<MoveChoice> MoveTargets(TItem item) => MoveHandle.ListChoices(Peers, Labels.MoveToList,
-        Localizer, (peer, args) => UserTransferAsync(IndexOf(IdOf(item)), peer, MoveSpot.End,
+    private IReadOnlyList<MoveChoice> MoveTargets(string id) => MoveHandle.ListChoices(Peers, Labels.MoveToList,
+        Localizer, (peer, args) => UserTransferAsync(IndexOf(id), peer, MoveSpot.End,
             args.Detail > 0 ? "pointer" : "keyboard", follow: true));
 
     // A plain column's handle takes the hint MoveHandle gives every handle.
@@ -408,8 +406,8 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
 
     // A move chosen from the handle's menu names the item, which is found where it is now. A key or the menu keeps
     // focus with the item, since the menu's button may be drawn anew; a drop leaves focus where it is.
-    private Task UserMoveAsync(TItem item, int to, string input) =>
-        UserMoveAsync(IndexOf(IdOf(item)), to, input, follow: true);
+    private Task UserMoveAsync(string id, int to, string input) =>
+        UserMoveAsync(IndexOf(id), to, input, follow: true);
 
     private async Task UserMoveAsync(int from, int to, string input, bool follow)
     {
@@ -420,6 +418,8 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
                 Hold(from);
             }
 
+            var held = _held;
+            var key = from >= 0 && from < Items.Count ? KeyOf(Items[from]) : null;
             _refused = false;
             if (Disabled || !await MoveAsync(from, to))
             {
@@ -430,6 +430,8 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
             Count("move", input);
             if (follow)
             {
+                // The user may have gone to another item while the app answered.
+                _held = Equals(_held, held) ? KeyAt(to, key!) : _held;
                 FocusHeldAfterRender();
             }
         }

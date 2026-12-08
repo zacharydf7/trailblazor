@@ -147,6 +147,76 @@ public class TbDataGridLazyTreeTests : BunitContext
     }
 
     [Fact]
+    public async Task Toggle_ShouldCloseBothRowsAndLoadThemAgain_WhenAChildMovedBetweenTheirLoads()
+    {
+        var children = new Dictionary<int, Folder[]>(Children);
+        Exception? failure = null;
+        IReadOnlyCollection<Folder>? open = null;
+        using var telemetry = this.CollectTelemetry();
+        var cut = RenderFolders((folder, _) => Task.FromResult<IEnumerable<Folder>>(children[folder.Id]), parameters =>
+            parameters.Add(grid => grid.OnLoadFailed, (Exception exception) => failure = exception)
+                .Add(grid => grid.TelemetryName, "folders")
+                .Add(grid => grid.ExpandedParentsChanged, rows => open = [.. rows]));
+        await ToggleAsync(cut, 1);
+        (children[1], children[5]) = ([new(3, "Plans")], [new(2, "Notes")]);
+
+        await ToggleAsync(cut, 5);
+
+        Assert.Contains("the same key (2)", failure?.Message);
+        Assert.Equal(["1 Docs", "1 Photos", "1 Music"], Lines(cut));
+        Assert.Empty(open!);
+        Assert.Equal(["succeeded", "failed"], telemetry.Loads("folders").Select(load => load.Outcome));
+        await ToggleAsync(cut, 5);
+        await ToggleAsync(cut, 1);
+        Assert.Equal(["1 Docs", "2 Plans", "1 Photos", "2 Notes", "1 Music"], Lines(cut));
+    }
+
+    [Fact]
+    public async Task Toggle_ShouldShowTheChild_WhenItMovedFromARowThatIsClosed()
+    {
+        var children = new Dictionary<int, Folder[]>(Children);
+        Exception? failure = null;
+        var cut = RenderFolders((folder, _) => Task.FromResult<IEnumerable<Folder>>(children[folder.Id]), parameters =>
+            parameters.Add(grid => grid.OnLoadFailed, (Exception exception) => failure = exception));
+        await ToggleAsync(cut, 1);
+        await ToggleAsync(cut, 1);
+        (children[1], children[5]) = ([new(3, "Plans")], [new(2, "Notes")]);
+
+        await ToggleAsync(cut, 5);
+        await ToggleAsync(cut, 1);
+
+        Assert.Null(failure);
+        Assert.Equal(["1 Docs", "2 Plans", "1 Photos", "2 Notes", "1 Music"], Lines(cut));
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(7)]
+    public async Task Toggle_ShouldCloseTheRow_WhenAChildHasTheSameKeyAsAnotherRow(int key)
+    {
+        var cut = RenderFolders((_, _) => Task.FromResult<IEnumerable<Folder>>([new(2, "Notes"), new(key, "Plans")]));
+
+        await ToggleAsync(cut, 1);
+
+        Assert.Equal(["1 Docs", "1 Photos", "1 Music"], Lines(cut));
+        Assert.Equal("false", Row(cut, 1).GetAttribute("aria-expanded"));
+    }
+
+    [Fact]
+    public async Task Items_ShouldWinOverLoadedChildren_WhenAChildBecomesATopRow()
+    {
+        IReadOnlyCollection<Folder>? open = null;
+        var cut = RenderFolders(configure: parameters => parameters
+            .Add(grid => grid.ExpandedParentsChanged, rows => open = [.. rows]));
+        await ToggleAsync(cut, 1);
+
+        cut.Render(parameters => parameters.Add(grid => grid.Items, [Docs, Children[1][0], Music]));
+
+        Assert.Equal(["1 Docs", "1 Notes", "1 Music"], Lines(cut));
+        Assert.Empty(open!);
+    }
+
+    [Fact]
     public void ExpandedParents_ShouldLoadTheChildren_WhenTheAppOpensAnUnloadedRow()
     {
         var cut = RenderFolders(configure: parameters => parameters.Add(grid => grid.ExpandedParents, [Docs]));

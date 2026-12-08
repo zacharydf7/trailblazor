@@ -41,6 +41,23 @@ public class TbSortableTests : BunitContext
     }
 
     [Fact]
+    public async Task Keys_ShouldMoveTheItemPressedAndFocusIt_WhenTwoItemsAreEqual()
+    {
+        _rules.Clear();
+        _rules.AddRange(["", "Block spam", "", "Archive the rest"]);
+        var cut = RenderRules();
+        var second = cut.FindAll("li[data-part=item]")[2].GetAttribute("data-key")!;
+
+        await cut.InvokeAsync(() => Events().OnKey(second, "Home"));
+
+        var move = Assert.Single(_moves);
+        Assert.Equal((2, 0), (move.From, move.To));
+        Assert.Equal(4, cut.FindAll("li[data-part=item]").Select(item => item.GetAttribute("data-key")).Distinct().Count());
+        var first = cut.FindAll("li[data-part=item]")[0].GetAttribute("data-key");
+        Assert.Equal(first, JSInterop.Invocations["focusHandle"].Last().Arguments[0]);
+    }
+
+    [Fact]
     public void Render_ShouldNameTheListAndEachHandle_WhenGivenItems()
     {
         var cut = RenderRules();

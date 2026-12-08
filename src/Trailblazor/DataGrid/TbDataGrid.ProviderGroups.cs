@@ -202,12 +202,15 @@ public partial class TbDataGrid<TItem>
         try
         {
             var result = await DataProvider!(GroupRequest(key), cancel.Token);
-            call?.Finish(cancel.IsCancellationRequested ? "canceled" : "succeeded",
-                result.Groups.Count + result.Items.Count);
             if (!cancel.IsCancellationRequested)
             {
+                CloseGroupsWith([.. result.Items.Select(KeyOf)], onlyHidden: true);
                 _groupContents[key] = new([.. result.Groups], [.. result.Items]);
+                ThrowIfGroupsShareARow();
             }
+
+            call?.Finish(cancel.IsCancellationRequested ? "canceled" : "succeeded",
+                result.Groups.Count + result.Items.Count);
         }
         catch (Exception) when (cancel.IsCancellationRequested)
         {
@@ -216,6 +219,11 @@ public partial class TbDataGrid<TItem>
         catch (Exception exception)
         {
             call?.Finish("failed", failure: exception);
+            if (exception is RepeatedKeyException clash)
+            {
+                CloseGroupsWith([clash.Key]);
+            }
+
             _openGroups.Remove(key);
             Announcer.Polite(LoadFailedLabel);
             Telemetry.Failed(TelemetryName, AriaLabel, "load", exception);
@@ -237,6 +245,32 @@ public partial class TbDataGrid<TItem>
             StateHasChanged();
         }
     }
+
+    // Groups load at different times, so a row that moved in between can be in two.
+    private void ThrowIfGroupsShareARow()
+    {
+        if (_groupContents.Values.SelectMany(contents => contents.Rows).GroupBy(KeyOf)
+            .FirstOrDefault(rows => rows.Count() > 1) is { } clash)
+        {
+            throw SameKey(clash.Key, clash.First(), clash.ElementAt(1), "If both are the same row, it moved from one "
+                + "group to another between their loads, and opening the groups again shows where it is. Otherwise, "
+                + $"give the grid a {nameof(KeySelector)} that gives each item a different key, such as its id.");
+        }
+    }
+
+    // Closes the groups that hold any of the rows, or only those that aren't on screen, to load their rows again when
+    // they next open.
+    private void CloseGroupsWith(HashSet<object> rowKeys, bool onlyHidden = false)
+    {
+        foreach (var group in _groupContents.Where(group => !(onlyHidden && IsShown(group.Key))
+            && group.Value.Rows.Exists(row => rowKeys.Contains(KeyOf(row)))).Select(group => group.Key).ToList())
+        {
+            _groupContents.Remove(group);
+            _openGroups.Remove(group);
+        }
+    }
+
+    private bool IsShown(GroupKey group) => _openGroups.Contains(group) && (group.Outer is null || IsShown(group.Outer));
 
     private async Task ToggleGroupAsync(GroupKey key)
     {

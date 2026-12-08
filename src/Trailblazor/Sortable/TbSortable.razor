@@ -13,7 +13,10 @@
         data-commits="@_answered" data-group="@Group" data-list-id="@ListId" data-item-size="@ItemSizeText"
         data-row="@Row" data-wrap="@Wrap"
         class="@ClassNames.Join("tb-sortable__list", Items.Count == 0 ? "tb-sortable__list--empty" : null)">
-        @{ var next = 0; }
+        @{
+            var next = 0;
+            var keys = Keys();
+        }
         @* Every spacer comes from the one <li> below: a keyed spacer that moves between two places in this markup
            that draw it loses its attributes in the browser. *@
         @foreach (var index in ShownIndexes().Append(Items.Count))
@@ -30,16 +33,17 @@
             next = index + 1;
             var item = Items[index];
             var at = index;
+            var id = _ids.IdOf(keys[at]);
             @* Test helpers find an item by its label, since an item holding a field has more text than its name. A
                list that leaves items out gives each its place, so screen readers count them all. *@
-            <li @key="KeyOf(item)" data-part="item" data-key="@IdOf(item)" data-text="@ItemLabel?.Invoke(item)"
+            <li @key="keys[at]" data-part="item" data-key="@id" data-text="@ItemLabel?.Invoke(item)"
                 aria-posinset="@(ItemSize is null ? null : at + 1)"
                 aria-setsize="@(ItemSize is null ? null : Items.Count)" class="tb-sortable__item">
                 @((RenderFragment)(handle => MoveHandle.Add(handle, 0, HandleLabel(item), at, Items.Count, Disabled,
-                    Labels, Localizer, (to, args) => UserMoveAsync(item, to, args.Detail > 0 ? "pointer" : "keyboard"),
-                    _menuChecks, KeyOf(item),
+                    Labels, Localizer, (to, args) => UserMoveAsync(id, to, args.Detail > 0 ? "pointer" : "keyboard"),
+                    _menuChecks, keys[at],
                     CanMove is null ? null : to => Mover.CheckAsync(Items, at, to, CanMove, ListId),
-                    Group is null ? null : () => MoveTargets(item), HandleHint)))
+                    Group is null ? null : () => MoveTargets(id), HandleHint)))
                 <div class="tb-sortable__content">@ItemTemplate(item)</div>
             </li>
         }

@@ -173,7 +173,8 @@ public static partial class ApiDocs
     // Deconstruct, which come from the compiler.
     private static IReadOnlyList<ApiMember> OwnMethods(Type type, string id) =>
         Methods(type.GetMethods().Where(method => method.DeclaringType!.Assembly != typeof(object).Assembly
-            && !method.IsDefined(typeof(CompilerGeneratedAttribute))), id);
+            && !method.IsDefined(typeof(CompilerGeneratedAttribute))
+            && method.Name is not (nameof(Equals) or nameof(GetHashCode))), id);
 
     private static IReadOnlyList<ApiMember> Methods(IEnumerable<MethodInfo> methods, string id)
     {

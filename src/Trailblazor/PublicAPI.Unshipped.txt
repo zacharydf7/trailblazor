@@ -3,3 +3,8 @@ Trailblazor.TbHotkey.AllowEditingKey.get -> bool
 Trailblazor.TbHotkey.AllowEditingKey.set -> void
 *REMOVED*virtual Trailblazor.TbDialogContent<TResult>.OnDismissAsync(Trailblazor.DialogDismissReason reason) -> System.Threading.Tasks.Task!
 virtual Trailblazor.TbDialogContent<TResult>.OnDismissAsync(Trailblazor.DialogDismissReason reason) -> System.Threading.Tasks.ValueTask
+Trailblazor.ReferenceKey
+Trailblazor.ReferenceKey.Equals(Trailblazor.ReferenceKey? other) -> bool
+override Trailblazor.ReferenceKey.Equals(object? obj) -> bool
+override Trailblazor.ReferenceKey.GetHashCode() -> int
+static Trailblazor.ReferenceKey.Of(object! item) -> Trailblazor.ReferenceKey!

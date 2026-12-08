@@ -59,7 +59,7 @@ public partial class TbKanban<TItem> : ISortableBoard
     public Func<TItem, string>? CardLabel { get; set; }
 
     /// <summary>A card's identity, so a card keeps its place in the page as cards move. Without it, the card itself is
-    /// the key.</summary>
+    /// the key. For cards that have no id and can equal one another, use <see cref="ReferenceKey.Of"/>.</summary>
     [Parameter]
     public Func<TItem, object>? KeySelector { get; set; }
 

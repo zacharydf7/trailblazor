@@ -55,6 +55,19 @@ public class TbDataGridProviderTreeTests : BunitContext
         return Task.FromResult<IEnumerable<Folder>>(Children[folder.Id]);
     }
 
+    [Fact]
+    public async Task RefreshAsync_ShouldShowTheRowsTheProviderGives_WhenALoadedChildIsNowATopRow()
+    {
+        var cut = RenderFolders();
+        await cut.Find("tr[data-key='1'] [data-part=tree-toggle]").ClickAsync(new());
+        _top = [Top[0], Children[1][0]];
+
+        await cut.InvokeAsync(cut.Instance.RefreshAsync);
+
+        Assert.Equal(["1", "2"], cut.FindAll("tbody tr[data-part=row]").Select(row => row.GetAttribute("data-key")));
+        Assert.Empty(cut.FindAll("[data-part=failed]"));
+    }
+
     private IRenderedComponent<TbDataGrid<Folder>> RenderFolders(
         Action<ComponentParameterCollectionBuilder<TbDataGrid<Folder>>>? configure = null,
         Func<Folder, CancellationToken, Task<IEnumerable<Folder>>>? load = null) =>

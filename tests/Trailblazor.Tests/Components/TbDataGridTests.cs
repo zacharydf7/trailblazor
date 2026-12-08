@@ -183,7 +183,7 @@ public class TbDataGridTests : BunitContext
     [Fact]
     public void Render_ShouldThrow_WhenTwoRowsHaveTheSameKey()
     {
-        var error = Assert.Throws<InvalidOperationException>(() => RenderTrails(
+        var error = Assert.ThrowsAny<InvalidOperationException>(() => RenderTrails(
             [Trails[0], Trails[1] with { Id = Trails[0].Id }],
             grid => grid.Add(trail => trail.RowLabel, trail => trail.Name)));
 
@@ -198,7 +198,7 @@ public class TbDataGridTests : BunitContext
         await cut.Tb().Grid("Trails").SortAsync("Name");
 
         // Sorted by name, the clashing rows show in the other order, and further apart, than in Items.
-        var error = Assert.Throws<InvalidOperationException>(() => cut.Render(parameters => parameters
+        var error = Assert.ThrowsAny<InvalidOperationException>(() => cut.Render(parameters => parameters
             .Add(grid => grid.Items, [Trails[4], Trails[0], Trails[1] with { Id = Trails[0].Id }, Trails[2]])));
 
         Assert.Contains($"\"{Trails[0].Name}\" and \"{Trails[1].Name}\", at indexes 1 and 2 in Items.", error.Message);
@@ -222,7 +222,7 @@ public class TbDataGridTests : BunitContext
     [Fact]
     public void Render_ShouldLeaveTheRowsDataOutOfTheError_WhenTwoRowsAreEqualItemsWithNoKeySelector()
     {
-        var error = Assert.Throws<InvalidOperationException>(() => Render<TbDataGrid<Trail>>(parameters => parameters
+        var error = Assert.ThrowsAny<InvalidOperationException>(() => Render<TbDataGrid<Trail>>(parameters => parameters
             .Add(grid => grid.Items, [Trails[0], Trails[0] with { }]).Add(grid => grid.AriaLabel, "Trails")));
 
         Assert.Contains("the same key, at indexes 0 and 1 in Items.", error.Message);
@@ -345,13 +345,29 @@ public class TbDataGridTests : BunitContext
     }
 
     [Fact]
-    public void DataProvider_ShouldThrowNotOfferToTryAgain_WhenTwoRowsHaveTheSameKey()
+    public async Task DataProvider_ShouldOfferToTryAgain_WhenTwoRowsHaveTheSameKey()
     {
-        var error = Assert.Throws<InvalidOperationException>(() => RenderProvided(_ =>
-            Task.FromResult(new GridResult<Trail>([Trails[1], Trails[0], Trails[0] with { }], 3))));
+        Exception? failure = null;
+        List<Trail> rows = [Trails[1], Trails[0], Trails[0] with { }];
+        using var telemetry = this.CollectTelemetry();
+        var cut = RenderProvided(_ => Task.FromResult(new GridResult<Trail>(rows, 3)), parameters => parameters
+            .Add(grid => grid.TelemetryName, "trails").Add(grid => grid.OnLoadFailed, (Exception exception) => failure = exception));
 
-        Assert.Contains("KeySelector", error.Message);
-        Assert.Contains("at indexes 1 and 2 in the rows the provider returned.", error.Message);
+        Assert.Contains("KeySelector", failure?.Message);
+        Assert.Contains("at indexes 1 and 2 in the rows the provider returned.", failure?.Message);
+        rows = [Trails[1], Trails[0]];
+        await cut.Find("[data-part=failed] button").ClickAsync(new());
+        Assert.Equal(2, cut.FindAll("tbody tr[data-part=row]").Count);
+        Assert.Equal(["failed", "succeeded"], telemetry.Loads("trails").Select(load => load.Outcome));
+    }
+
+    [Fact]
+    public void DataProvider_ShouldOfferToTryAgain_WhenTwoVirtualRowsHaveTheSameKey()
+    {
+        var cut = RenderVirtualProvided((_, _) =>
+            Task.FromResult(new GridResult<Trail>([Trails[0], Trails[0] with { }], 2)));
+
+        Assert.NotNull(cut.Find("[data-part=failed] button"));
     }
 
     [Fact]

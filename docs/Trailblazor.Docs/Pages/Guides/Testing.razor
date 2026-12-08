@@ -1114,8 +1114,9 @@
             <li>
                 A <code>TbSortable</code> keys each item by the item itself unless it has a
                 <code>KeySelector</code>, so items that can equal one another, or whose equality changes as
-                they're edited, need a key such as their id. Blazor refuses to render two items with the same key,
-                in a test as in the app, and draws an item whose key changed as a new one.
+                they're edited, need a key such as their id. An item whose key changed is drawn as a new one, in a
+                test as in the app, and when items share a key, what's on the page inside one, such as text typed into an
+                unbound field, can end up in another.
             </li>
         </ul>
 

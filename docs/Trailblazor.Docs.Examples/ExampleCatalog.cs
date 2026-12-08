@@ -9177,18 +9177,22 @@ public static class ExampleCatalog
                     + "the nearest item, on another line too, so a drop in a gap or past the end of a short line still "
                     + "lands.", typeof(SortableWrapExample)),
                 new("content", "Your own content", "`ItemTemplate` draws each item, and long text wraps inside it. "
-                    + "`ItemLabel` names the handle when items aren't strings, and `KeySelector` tells items apart as "
-                    + "they move. Without one, each item is its own key, so items that can equal one another, or "
-                    + "whose equality changes as they're edited (instances of a class that overrides `Equals`, for "
-                    + "example), need a `KeySelector` such as their id. Blazor refuses to render two items with the "
-                    + "same key, and draws an item whose key changed as a new one.",
+                    + "`ItemLabel` names the handle when items aren't strings.\n\n"
+                    + "`KeySelector` tells items apart as they move. Without one, each item is its own key, so items "
+                    + "that can equal one another, or whose equality changes as they're edited (instances of a class "
+                    + "that overrides `Equals`, for example), need a `KeySelector` such as their id. For objects that "
+                    + "have no id, `KeySelector=\"ReferenceKey.Of\"` gives each its own key, which stays the same as "
+                    + "its properties change.\n\n"
+                    + "An item whose key changed is drawn as a new one. When items share a key, what's on the page "
+                    + "inside one, such as text typed into an unbound field, can end up in another.",
                     typeof(SortableContentExample)),
                 new("disabled", "Disabled", "`Disabled` turns off the handles and dragging, so people can't change the "
                     + "order. An app's own `MoveAsync` still works.", typeof(SortableDisabledExample)),
                 new("empty", "Empty", "`EmptyContent` shows in the list while it has no items. It can hold text, or "
                     + "a button that adds the first ones.", typeof(SortableEmptyExample)),
             ],
-            Api = [typeof(TbSortable<>), typeof(SortableMove<>), typeof(MoveCheck), typeof(SortableLabels)],
+            Api = [typeof(TbSortable<>), typeof(SortableMove<>), typeof(MoveCheck), typeof(SortableLabels),
+                typeof(ReferenceKey)],
             Keyboard =
             [
                 new(["Home", "End"], "Moves the item to the start or end.") { When = "On a handle" },
@@ -9571,11 +9575,13 @@ public static class ExampleCatalog
                     + "keeps its own keys and menu. `@bind-SelectedCards` lets people select cards: each card gets a "
                     + "checkbox, named \"Select\" and the card's `CardLabel`, and Space on a card's body, or a click "
                     + "on it with Ctrl, or Cmd on a Mac, selects it or deselects it too. A selected card has a thicker "
-                    + "edge. Cards are told apart by `KeySelector`, and here the button moves the selected cards to "
-                    + "Done.", typeof(KanbanCardsExample)),
+                    + "edge. Here the button moves the selected cards to Done.\n\n"
+                    + "Cards are told apart by `KeySelector`, or by the card itself without one. For cards that have "
+                    + "no id and can equal one another, use `KeySelector=\"ReferenceKey.Of\"`.",
+                    typeof(KanbanCardsExample)),
             ],
             Api = [typeof(TbKanban<>), typeof(KanbanColumn<>), typeof(KanbanLane<>), typeof(KanbanLimit),
-                typeof(KanbanLimitMode), typeof(KanbanLabels), typeof(SortableMove<>)],
+                typeof(KanbanLimitMode), typeof(KanbanLabels), typeof(SortableMove<>), typeof(ReferenceKey)],
             Keyboard =
             [
                 new(["Up", "Down"], "Moves the card one place in its column, and focus stays on the handle.")
@@ -21199,7 +21205,8 @@ public static class ExampleCatalog
                     + "the header while they reload. A `DataProvider` does this by itself.",
                     typeof(DataGridLoadingExample)),
                 new("failed-load", "A failed load", "When a `DataProvider` fails, the grid says so and offers to try "
-                    + "again, and `OnLoadFailed` gets the exception. `RefreshAsync` loads again from code.",
+                    + "again, and `OnLoadFailed` gets the exception. `RefreshAsync` loads again from code. Two rows "
+                    + "that load with the same key count as a failed load too, since the grid can't tell them apart.",
                     typeof(DataGridFailedLoadExample)),
                 new("failed-content", "Your own failed-load content", "`FailedContent` takes the place of the "
                     + "message and its Retry button, so a failure can look like the page's other error states. It "
@@ -21251,7 +21258,8 @@ public static class ExampleCatalog
                     + "holding the values of the groups it sits in followed by its own.\n"
                     + "- Each comes all at once, without paging, and the grid pages the headings and rows it shows.\n"
                     + "- A group whose rows fail to load closes again and raises `OnLoadFailed`, and opening it tries "
-                    + "again.\n"
+                    + "again. When a row that loads already shows in another group, as after it moved, that's a failed "
+                    + "load, and that group closes too.\n"
                     + "- A new sort or filter loads the groups again, and the open ones with them.\n"
                     + "- With `GroupTotals`, each group's totals row shows its `GridGroup.Totals`, worked out for the "
                     + "request's `Aggregates`, and the top-level request's `Totals` fill the totals row.\n\n"
@@ -21329,7 +21337,7 @@ public static class ExampleCatalog
             Api =
             [
                 typeof(TbDataGrid<>), typeof(TbColumn<,>), typeof(TbTemplateColumn<>), typeof(TbColumnGroup<>),
-                typeof(DataGridLabels),
+                typeof(ReferenceKey), typeof(DataGridLabels),
                 typeof(SortableLabels), typeof(ComparisonLabels),
                 typeof(DataGridClasses),
                 typeof(GridRequest), typeof(GridLoadFailure),
@@ -21747,6 +21755,9 @@ public static class ExampleCatalog
                     + "`MoveListId` that another list of the group already uses. For a virtualized grid's details, see "
                     + "[Details of virtual rows](components/data-grid#virtual-details).")
                     { Pitfall = true },
+                new("Each row needs a key of its own. Two rows of `Items` with the same key throw an error, and two that "
+                    + "load with the same key count as a failed load. Give the grid a `KeySelector` such as an id, or "
+                    + "`ReferenceKey.Of` for objects that have none and aren't loaded again.") { Pitfall = true },
                 new("Rows that don't come back from JSON as they went in aren't kept under a `PrerenderKey`: "
                     + "the grid logs a warning as it prerenders and asks the provider again, as it does without "
                     + "a key. A property with a private setter is lost that way, and so is one with no setter "
@@ -22168,8 +22179,13 @@ public static class ExampleCatalog
                     + "rows have a button before then. While they load, the row's button shows a spinner and Down "
                     + "waits for them. If the load fails, the grid tells screen readers, the row closes so that "
                     + "opening it tries again, and `OnLoadFailed` gets the exception, so the app can show the error, "
-                    + "as this one does. Rows `ExpandedParents` opens load too. Children stay loaded for as long as "
-                    + "the grid is on the page, even with new `Items`. With `Items`, sorting, filters, totals and an "
+                    + "as this one does. Rows `ExpandedParents` opens load too.\n\n"
+                    + "Children stay loaded for as long as the grid is on the page, even with new `Items`. When one of "
+                    + "them turns up in another place, as after it moved, the row it loaded under closes and loads its "
+                    + "children again when it opens. If the new place is under another row and both rows are open, "
+                    + "that row's load counts as failed, so it closes too. So does a row with a child that's already a "
+                    + "top row.\n\n"
+                    + "With `Items`, sorting, filters, totals and an "
                     + "export cover the rows loaded so far, and `ScrollToAsync` reaches only rows whose parents have "
                     + "loaded.",
                     typeof(TreeGridLoadExample)),

@@ -209,6 +209,45 @@ public class TbDataGridProviderGroupTests : BunitContext
     }
 
     [Fact]
+    public async Task GroupToggle_ShouldShowTheRow_WhenItMovedFromAGroupThatIsClosed()
+    {
+        Exception? failed = null;
+        var cut = RenderHikes(["Difficulty"], parameters => parameters.Add(grid => grid.OnLoadFailed,
+            (Exception exception) => failed = exception));
+        await ToggleAsync(cut, "Difficulty: Easy");
+        await ToggleAsync(cut, "Difficulty: Easy");
+        _hikes[0] = _hikes[0] with { Difficulty = Difficulty.Hard };
+
+        await ToggleAsync(cut, "Difficulty: Hard");
+        await ToggleAsync(cut, "Difficulty: Easy");
+
+        Assert.Null(failed);
+        Assert.Equal(["Cedar Flats", "Eagle Ridge", "Pine Hollow"], cut.FindAll("tr[data-part=row] td[data-column=Name]")
+            .Select(cell => cell.TextContent.Trim()));
+    }
+
+    [Fact]
+    public async Task GroupToggle_ShouldCloseBothGroupsAndLoadThemAgain_WhenARowMovedBetweenTheirLoads()
+    {
+        Exception? failed = null;
+        using var telemetry = this.CollectTelemetry();
+        var cut = RenderHikes(["Difficulty"], parameters => parameters.Add(grid => grid.TelemetryName, "hikes")
+            .Add(grid => grid.OnLoadFailed, (Exception exception) => failed = exception));
+        await ToggleAsync(cut, "Difficulty: Easy");
+        _hikes[0] = _hikes[0] with { Difficulty = Difficulty.Hard };
+
+        await ToggleAsync(cut, "Difficulty: Hard");
+
+        Assert.Contains("the same key (1)", failed?.Message);
+        Assert.Equal(["succeeded", "succeeded", "failed"], telemetry.Loads("hikes").Select(load => load.Outcome));
+        Assert.Empty(cut.FindAll("tbody tr[data-part=row]"));
+        await ToggleAsync(cut, "Difficulty: Easy");
+        await ToggleAsync(cut, "Difficulty: Hard");
+        Assert.Equal(["Cedar Flats", "Eagle Ridge", "Pine Hollow"], cut.FindAll("tr[data-part=row] td[data-column=Name]")
+            .Select(cell => cell.TextContent.Trim()));
+    }
+
+    [Fact]
     public async Task GroupToggle_ShouldMarkTheHeadingBusy_WhileTheGroupsRowsLoad()
     {
         _holdGroups = true;
