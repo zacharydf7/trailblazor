@@ -262,6 +262,7 @@ public class TbKanbanMoveGroupTests : BunitContext
             Crew(builder, 60);
         });
 
+        cut.DrawMenus();
         Assert.Equal(["To do", "Doing", "Crew"], Choices(cut.Find("ul[aria-label=Backlog]")));
         Assert.Equal(["Backlog", "To do", "Crew"], Choices(cut.Find("ul[aria-label=Doing]")));
         Assert.Equal(["Backlog", "To do", "Doing"], Choices(cut.Find("table[aria-label=Crew]")));
@@ -316,7 +317,7 @@ public class TbKanbanMoveGroupTests : BunitContext
 
         Assert.Equal([new("Clear the ridge path", 0, 2) { FromList = "board/north/todo", ToList = "backlog" }],
             _moves);
-        Assert.Contains(cut.Find("ul[aria-label=Backlog]").QuerySelectorAll("[data-list]"),
+        Assert.Contains(cut.DrawMenus().FindAll("ul[aria-label=Backlog] [data-list]"),
             choice => choice.GetAttribute("data-list") == "Done, North");
     }
 

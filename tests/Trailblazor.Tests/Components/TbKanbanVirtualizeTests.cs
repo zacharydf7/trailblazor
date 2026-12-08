@@ -95,7 +95,8 @@ public class TbKanbanVirtualizeTests : BunitContext
     public async Task MoveToColumn_ShouldDrawTheCardAtTheEndOfTheLongColumn_WhenItsMenuIsUsedFromTheKeyboard()
     {
         var cut = RenderBoard();
-        var choice = Card(cut, "To do", "Mark the river ford").QuerySelector("[role=menuitem][data-list=Backlog]")!;
+        var choice = Card(cut.DrawMenus(), "To do", "Mark the river ford")
+            .QuerySelector("[role=menuitem][data-list=Backlog]")!;
 
         // A menu item chosen with Enter or Space clicks with no count of presses.
         await choice.ClickAsync(new MouseEventArgs());

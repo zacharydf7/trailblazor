@@ -1592,6 +1592,27 @@ public class TrailblazorMarkupTests : BunitContext
     }
 
     [Fact]
+    public async Task Menu_ShouldReadAndChooseItsItems_WhenItAttachesOnFirstUse()
+    {
+        var chosen = 0;
+        var cut = Render<TbMenu>(parameters => parameters.Add(menu => menu.Label, "Actions")
+            .Add(menu => menu.AttachOnFirstUse, true)
+            .AddChildContent<TbMenuItem>(item => item.Add(i => i.OnClick, () => chosen++).AddChildContent("Rename"))
+            .AddChildContent<TbMenuItem>(item => item.Add(i => i.Disabled, true).AddChildContent("Delete"))
+            .AddChildContent<TbMenuCheckboxItem>(item => item.Add(i => i.Checked, true).AddChildContent("Wrap lines")));
+        var other = Render<TbMenu>(parameters => parameters.Add(menu => menu.Label, "Actions")
+            .Add(menu => menu.AttachOnFirstUse, true)
+            .AddChildContent<TbMenuItem>(item => item.Add(i => i.OnClick, () => chosen++).AddChildContent("Rename")));
+
+        Assert.False(cut.Tb().Menu("Actions").IsOpen);
+        Assert.True(cut.Tb().Menu("Actions").IsDisabled("Delete"));
+        Assert.True(cut.Tb().Menu("Actions").IsChecked("Wrap lines"));
+        await other.Tb().Menu("Actions").ChooseAsync("Rename");
+
+        Assert.Equal(1, chosen);
+    }
+
+    [Fact]
     public async Task Menu_ShouldLeaveAClosedMenuAsItIs_WhenThePageIsStatic()
     {
         SetRendererInfo(new RendererInfo("Static", isInteractive: false));

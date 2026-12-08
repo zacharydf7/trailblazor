@@ -34,9 +34,11 @@ export function createMenu(root, menu, options, events) {
     let focusLastOnOpen = false;
     let triggerPath = [];
     let openedAt = '';
+    let used = menu.matches(':popover-open');
     const lists = attachLists(menu, events, {
         place: () => createAnchoredPosition(menu, trigger, options),
         toggled: open => {
+            used = true;
             trigger.setAttribute('aria-expanded', String(open));
             if (open) {
                 triggerPath = pathOf(trigger);
@@ -68,6 +70,19 @@ export function createMenu(root, menu, options, events) {
 
     return {
         setOpen: lists.setOpen,
+        // Opens the menu for a click made before it was on the page. In WebAssembly this can run before the browser
+        // acts on that click, which would close the menu again, so it waits for the browser to have its turn. Over a
+        // slow link it can come late: it leaves a menu the user has opened or closed since, or whose trigger the focus
+        // has moved away from, as it is.
+        open() {
+            viewOf(menu).setTimeout(() => {
+                const focused = menu.ownerDocument.activeElement;
+                const stayed = !focused || focused.contains(trigger) || root.contains(focused);
+                if (menu.isConnected && stayed && !used && !menu.matches(':popover-open')) {
+                    menu.showPopover();
+                }
+            });
+        },
         dispose() {
             // Cleared so tests can wait for a script attached in its place to mark it ready again.
             delete trigger.dataset.ready;

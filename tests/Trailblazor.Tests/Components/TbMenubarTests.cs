@@ -40,6 +40,17 @@ public class TbMenubarTests : BunitContext
     }
 
     [Fact]
+    public void Menu_ShouldBeDrawnAtOnce_WhenItAttachesOnFirstUse()
+    {
+        // The bar's script opens a menu from its neighbor, so the menu has to be there for it.
+        var cut = Render<TbMenubar>(parameters => parameters.Add(bar => bar.AriaLabel, "Trail editor")
+            .AddChildContent<TbMenu>(menu => menu.Add(each => each.Label, "File")
+                .Add(each => each.AttachOnFirstUse, true).AddChildContent(Item("Open"))));
+
+        Assert.Equal(cut.Find("[role=menu]").Id, cut.Find("[data-part=trigger]").GetAttribute("aria-controls"));
+    }
+
+    [Fact]
     public async Task Menu_ShouldChooseAnItem_WhenTheHelperIsUsedThroughTheBar()
     {
         var cut = RenderBar();

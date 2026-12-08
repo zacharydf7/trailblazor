@@ -143,11 +143,12 @@ public class TbDockManagerCompactTests : BunitContext
     {
         var cut = RenderDock(Hike);
         var dock = cut.Tb().Dock();
-        Assert.NotEmpty(cut.FindAll("[data-move-beside], [data-move-edge], [data-move=maximize]"));
+        Assert.NotEmpty(cut.DrawMenus().FindAll("[data-move-beside], [data-move-edge], [data-move=maximize]"));
 
         await dock.NarrowAsync();
 
-        Assert.Empty(cut.FindAll("[data-move-beside], [data-move-edge], [data-move=maximize], [data-move-group]"));
+        Assert.Empty(cut.DrawMenus()
+            .FindAll("[data-move-beside], [data-move-edge], [data-move=maximize], [data-move-group]"));
         Assert.NotEmpty(cut.FindAll("[data-move=float]"));
         var refused = await Assert.ThrowsAsync<InvalidOperationException>(
             () => dock.MoveToEdgeAsync("Trails", DockPosition.Bottom));

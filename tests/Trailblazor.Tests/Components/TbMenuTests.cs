@@ -8,10 +8,13 @@ namespace Trailblazor.Tests.Components;
 
 public class TbMenuTests : BunitContext
 {
+    private readonly BunitJSModuleInterop _handle;
+
     public TbMenuTests()
     {
         this.AddTrailblazor();
-        JSInterop.SetupModule("./_content/Trailblazor/menu.js").SetupModule("createMenu", _ => true);
+        _handle = JSInterop.SetupModule("./_content/Trailblazor/menu.js").SetupModule("createMenu", _ => true);
+        _handle.SetupVoid("open").SetVoidResult();
     }
 
     [Theory]
@@ -288,11 +291,11 @@ public class TbMenuTests : BunitContext
         Assert.True(trigger.HasAttribute("data-attach-on-use"));
         Assert.Equal(2, trigger.Attributes.Count(attribute =>
             attribute.Name is "blazor:onfocus" or "blazor:onpointerenter"));
-        Assert.Equal(cut.Find("[role=menu]").Id, trigger.GetAttribute("popovertarget"));
 
         trigger.Focus();
 
         Assert.Single(JSInterop.Invocations["createMenu"]);
+        Assert.Empty(_handle.Invocations["open"]);
         Assert.False(cut.Find("[data-part=trigger]").HasAttribute("data-attach-on-use"));
         // The trigger listened for its first use only, so later focus and hovers stay in the browser.
         Assert.DoesNotContain(cut.Find("[data-part=trigger]").Attributes, attribute =>
@@ -309,6 +312,56 @@ public class TbMenuTests : BunitContext
         cut.Find("[data-part=trigger]").PointerEnter();
 
         Assert.Single(JSInterop.Invocations["createMenu"]);
+    }
+
+    [Fact]
+    public void AttachOnFirstUse_ShouldDrawOnlyTheTrigger_WhenNotUsedYet()
+    {
+        var cut = Render<TbMenu>(parameters => parameters.Add(menu => menu.Label, "Actions")
+            .Add(menu => menu.AttachOnFirstUse, true)
+            .AddChildContent<TbMenuItem>(item => item.AddChildContent("Rename")));
+
+        Assert.Empty(cut.FindAll("[role=menu], [role=menuitem]"));
+        var trigger = cut.Find("[data-part=trigger]");
+        Assert.Equal("false", trigger.GetAttribute("aria-expanded"));
+        Assert.False(trigger.HasAttribute("popovertarget"));
+        Assert.False(trigger.HasAttribute("aria-controls"));
+
+        trigger.PointerEnter();
+
+        var menu = cut.Find("[role=menu]").Id;
+        trigger = cut.Find("[data-part=trigger]");
+        Assert.Equal((menu, menu), (trigger.GetAttribute("popovertarget"), trigger.GetAttribute("aria-controls")));
+        Assert.False(trigger.HasAttribute("aria-expanded"));
+        Assert.Equal("Rename", cut.Find("[role=menuitem]").TextContent.Trim());
+    }
+
+    [Fact]
+    public void AttachOnFirstUse_ShouldDrawTheMenuAtOnce_WhenThePageIsStatic()
+    {
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+
+        var cut = Render<TbMenu>(parameters => parameters.Add(menu => menu.Label, "Actions")
+            .Add(menu => menu.AttachOnFirstUse, true)
+            .AddChildContent<TbMenuItem>(item => item.AddChildContent("Rename")));
+
+        Assert.Equal(cut.Find("[role=menu]").Id, cut.Find("[data-part=trigger]").GetAttribute("popovertarget"));
+    }
+
+    [Fact]
+    public void AttachOnFirstUse_ShouldOpenTheMenuOnce_WhenTheTriggerIsClickedBeforeItIsDrawn()
+    {
+        var cut = Render<TbMenu>(parameters => parameters.Add(menu => menu.Label, "Actions")
+            .Add(menu => menu.AttachOnFirstUse, true)
+            .AddChildContent<TbMenuItem>(item => item.AddChildContent("Rename")));
+
+        cut.Find("[data-part=trigger]").Click();
+        cut.Render();
+        // The browser opens and closes the menu itself from here on.
+        cut.Find("[data-part=trigger]").Click();
+
+        Assert.Single(JSInterop.Invocations["createMenu"]);
+        Assert.Single(_handle.Invocations["open"]);
     }
 
     [Fact]

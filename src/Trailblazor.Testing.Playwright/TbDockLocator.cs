@@ -236,15 +236,14 @@ public sealed class TbDockLocator(ILocator scope, string? name)
             throw new InvalidOperationException(missing);
         }
 
-        // The items are on the page whether the menu is open or not.
-        var item = Scope.Document(scope).Locator($"[id='{await trigger.GetAttributeAsync("aria-controls")}']")
-            .Locator(hook);
+        var menu = new TbMenuLocator(scope, trigger);
+        var item = (await menu.DrawnMenuAsync()).Locator(hook);
         if (await item.CountAsync() == 0 || await item.GetAttributeAsync("aria-disabled") == "true")
         {
             throw new InvalidOperationException(missing);
         }
 
-        await new TbMenuLocator(scope, trigger).OpenAsync();
+        await menu.OpenAsync();
         var submenu = item.Locator(
             "xpath=ancestor::*[@role='menu'][1]/preceding-sibling::*[@data-part='submenu-trigger']");
         if (await submenu.CountAsync() > 0)

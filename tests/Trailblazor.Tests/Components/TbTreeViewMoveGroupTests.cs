@@ -79,7 +79,7 @@ public class TbTreeViewMoveGroupTests : BunitContext
             .Add(tree => tree.AriaLabel, "Trails").Add(tree => tree.OnMove, (TreeMove<Trail> move) => moved = move));
 
         Assert.Null(cut.Find(".tb-tree").GetAttribute("data-group"));
-        Assert.Empty(cut.FindAll("[role=menuitem][data-list]"));
+        Assert.Empty(cut.DrawMenus().FindAll("[role=menuitem][data-list]"));
         await cut.Find(".tb-tree").TriggerEventAsync("ontbtreedrop", new TreeDropEventArgs
         {
             Rows = ["Pass"],
@@ -209,7 +209,7 @@ public class TbTreeViewMoveGroupTests : BunitContext
     {
         var cut = RenderLists();
 
-        var choices = cut.Tb().Tree("Trails").Row("Ridge").QuerySelectorAll("[role=menuitem]")
+        var choices = cut.DrawMenus().Tb().Tree("Trails").Row("Ridge").QuerySelectorAll("[role=menuitem]")
             .Select(choice => choice.GetAttribute("data-list") ?? choice.GetAttribute("data-move")).ToList();
 
         Assert.Equal(["up", "down", "in", "out", "Archive", "Inbox", "Wishlist"], choices);
@@ -309,7 +309,8 @@ public class TbTreeViewMoveGroupTests : BunitContext
             TreeMovePosition.After));
 
         Assert.False(check.Allowed);
-        Assert.Contains(cut.Tb().Tree("Trails").Row("Pass").QuerySelectorAll("[role=menuitem][data-list=Archive]"),
+        Assert.Contains(cut.DrawMenus().Tb().Tree("Trails").Row("Pass")
+            .QuerySelectorAll("[role=menuitem][data-list=Archive]"),
             choice => choice.HasAttribute("disabled") || choice.GetAttribute("aria-disabled") == "true");
         await Assert.ThrowsAsync<InvalidOperationException>(
             () => cut.Tb().Tree("Trails").DragToListAsync(["North", "Pass"], "Archive"));

@@ -38,15 +38,18 @@
     {
         <span id="@DescriptionId" class="tb-visually-hidden">@Description</span>
     }
-    @* data-open comes with the items drawn as the menu opened, which tests wait for. *@
-    <div @ref="_menu" id="@MenuId" popover="auto" role="menu" aria-labelledby="@TriggerId" data-part="menu"
-         data-open="@(_open ? "" : null)" data-commits="@(RendererInfo.IsInteractive ? Commits.Count : null)"
-         data-open-commits="@(RendererInfo.IsInteractive ? _openCommits : null)"
-         class="@ClassNames.Join("tb-menu__list", ClassNames.Modifier("tb-menu__list", ListSize), Classes?.Menu)">
-        <CascadingValue Value="Commits" IsFixed>
-            <CascadingValue Value="Classes">@ChildContent</CascadingValue>
-        </CascadingValue>
-    </div>
+    @if (_drawn)
+    {
+        @* data-open comes with the items drawn as the menu opened, which tests wait for. *@
+        <div @ref="_menu" id="@MenuId" popover="auto" role="menu" aria-labelledby="@TriggerId" data-part="menu"
+             data-open="@(_open ? "" : null)" data-commits="@(RendererInfo.IsInteractive ? Commits.Count : null)"
+             data-open-commits="@(RendererInfo.IsInteractive ? _openCommits : null)"
+             class="@ClassNames.Join("tb-menu__list", ClassNames.Modifier("tb-menu__list", ListSize), Classes?.Menu)">
+            <CascadingValue Value="Commits" IsFixed>
+                <CascadingValue Value="Classes">@ChildContent</CascadingValue>
+            </CascadingValue>
+        </div>
+    }
 </div>
 
 @code {
@@ -66,6 +69,11 @@
     private bool _lastOpen;
     private bool _openFromParent;
     private bool _attaching;
+    // Whether the menu and its items are on the page, which they are from the start or, with AttachOnFirstUse, from the
+    // first use on.
+    private bool _drawn;
+    // Set by a click that came before the menu was on the page for the browser to open.
+    private bool _openOnceAttached;
 
     /// <summary>The text on the trigger button. Required unless an <see cref="Icon"/> or a <see cref="Trigger"/>
     /// gives the trigger.</summary>
@@ -162,9 +170,10 @@
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
-    /// <summary>Sets up the menu's script when its trigger is first focused, pointed at or clicked, not when the menu
-    /// first renders. That saves a call to the browser for each menu in a long list, such as a menu on every row. The
-    /// menu is placed and its keys added as it opens, as they are for any menu.</summary>
+    /// <summary>Draws the menu's items and sets up its script when its trigger is first focused, pointed at or clicked,
+    /// not when the menu first renders. That keeps a long list with a menu on every row light: until a menu is used,
+    /// only its trigger is on the page, and it makes no call to the browser. A static page draws the items at once; on a
+    /// prerendered one, the trigger opens nothing until the page is interactive.</summary>
     [Parameter]
     public bool AttachOnFirstUse { get; set; }
 
@@ -229,13 +238,20 @@
             {
                 ["id"] = TriggerId,
                 ["aria-haspopup"] = "menu",
-                ["aria-controls"] = MenuId,
                 ["data-part"] = "trigger",
             };
-            // A trigger off with a reason isn't natively disabled, so popovertarget would still open the menu.
-            if (!Disabled)
+            if (_drawn)
             {
-                attributes["popovertarget"] = MenuId;
+                attributes["aria-controls"] = MenuId;
+                // A trigger off with a reason isn't natively disabled, so popovertarget would still open the menu.
+                if (!Disabled)
+                {
+                    attributes["popovertarget"] = MenuId;
+                }
+            }
+            else
+            {
+                attributes["aria-expanded"] = "false";
             }
 
             if (DescriptionId is not null)
@@ -250,20 +266,19 @@
             }
 
             // A static page never runs the script, so tests know not to wait for it; popovertarget still opens it.
-            if (AssignedRenderMode is null && !RendererInfo.IsInteractive)
+            if (IsStatic)
             {
                 attributes["data-static"] = "";
             }
 
             // A menu that waits for its first use listens on its trigger and marks it, so tests know to focus it first.
             // A prerendered trigger is replaced as the page turns interactive, so only the interactive one is marked.
-            // A menu opened from code isn't marked: it attaches after this render, and no later render would unmark it.
-            if (AttachOnFirstUse && RendererInfo.IsInteractive && !_attaching && !_openFromParent)
+            if (!_drawn && RendererInfo.IsInteractive)
             {
                 attributes["data-attach-on-use"] = "";
-                attributes["onfocus"] = EventCallback.Factory.Create(this, AttachOnUseAsync);
-                attributes["onpointerenter"] = EventCallback.Factory.Create(this, AttachOnUseAsync);
-                attributes["onclick"] = EventCallback.Factory.Create<MouseEventArgs>(this, AttachOnUseAsync);
+                attributes["onfocus"] = EventCallback.Factory.Create(this, Draw);
+                attributes["onpointerenter"] = EventCallback.Factory.Create(this, Draw);
+                attributes["onclick"] = EventCallback.Factory.Create<MouseEventArgs>(this, DrawAndOpen);
             }
 
             // The built-in triggers take Disabled as a parameter; a custom one gets the attribute.
@@ -275,6 +290,8 @@
             return attributes;
         }
     }
+
+    private bool IsStatic => AssignedRenderMode is null && !RendererInfo.IsInteractive;
 
     private MenuCommits Commits => _commits ??= new(() => _ = InvokeAsync(StateHasChanged));
 
@@ -304,6 +321,9 @@
                 _openFromParent = true;
             }
         }
+
+        // A static page reports no first use, and a menubar's script opens its menus from one another.
+        _drawn |= !AttachOnFirstUse || _openFromParent || IsStatic || Menubar is not null;
     }
 
     /// <inheritdoc />
@@ -312,7 +332,7 @@
         Telemetry.Rendered(TelemetryName);
         try
         {
-            if ((!AttachOnFirstUse || _openFromParent) && !_attaching)
+            if (_drawn && !_attaching)
             {
                 _attaching = true;
                 await AttachAsync();
@@ -334,6 +354,12 @@
                 _openFromParent = false;
                 await _handle.InvokeVoidAsync("setOpen", _open);
             }
+
+            if (_handle is not null && _openOnceAttached)
+            {
+                _openOnceAttached = false;
+                await _handle.InvokeVoidAsync("open");
+            }
         }
         catch (JSDisconnectedException)
         {
@@ -341,22 +367,15 @@
         }
     }
 
-    private async Task AttachOnUseAsync()
-    {
-        if (_attaching)
-        {
-            return;
-        }
+    // The first use draws the menu, and the script attaches after that render.
+    private void Draw() => _drawn = true;
 
-        _attaching = true;
-        try
-        {
-            await AttachAsync();
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone, and the menu went with it.
-        }
+    // A button component keeps the OnClick it was first given, so this also hears later clicks, when popovertarget
+    // already opens and closes the menu.
+    private void DrawAndOpen()
+    {
+        _drawn = true;
+        _openOnceAttached = _handle is null;
     }
 
     private async Task AttachAsync()

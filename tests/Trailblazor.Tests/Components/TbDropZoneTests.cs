@@ -113,7 +113,7 @@ public class TbDropZoneTests : BunitContext
     {
         var announcer = Render<AnnouncerHost>();
         var cut = RenderDesk();
-        var choice = cut.FindAll(".tb-sortable [data-part=item]")[0].QuerySelectorAll("[role=menuitem]")
+        var choice = cut.DrawMenus().FindAll(".tb-sortable [data-part=item]")[0].QuerySelectorAll("[role=menuitem]")
             .Single(item => item.GetAttribute("data-list") == "Cover");
         Assert.Equal("Move to Cover", choice.TextContent.Trim());
 
@@ -220,7 +220,7 @@ public class TbDropZoneTests : BunitContext
         var trigger = cut.Find(".tb-drop-zone [data-part=trigger]");
         Assert.Equal("Drag Pine trail", trigger.GetAttribute("aria-label"));
         Assert.Equal("Opens the moves.", cut.Find($"#{trigger.GetAttribute("aria-describedby")}").TextContent);
-        Assert.Contains(cut.FindAll(".tb-drop-zone [role=menuitem]"),
+        Assert.Contains(cut.DrawMenus().FindAll(".tb-drop-zone [role=menuitem]"),
             item => item.TextContent.Trim() == "Send to Photos");
 
         await cut.Tb().Sortable("Photos").MoveToListAsync("Lake path", "Cover");
@@ -242,7 +242,8 @@ public class TbDropZoneTests : BunitContext
         await cut.InvokeAsync(() => ListEvents().OnDragOverList(Key(cut, "Old mill"), "cover", null,
             TreeMovePosition.After));
         // A menu item chosen with Enter is a click with no count of presses.
-        await cut.Find(".tb-drop-zone [role=menuitem][data-list=Photos]").ClickAsync(new MouseEventArgs { Detail = 0 });
+        await cut.DrawMenus().Find(".tb-drop-zone [role=menuitem][data-list=Photos]")
+            .ClickAsync(new MouseEventArgs { Detail = 0 });
 
         Assert.Equal([("move", "pointer"), ("refuse", null), ("move", "keyboard")],
             telemetry.Used("cover").Select(use => (use.Action, use.Input)));

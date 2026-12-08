@@ -17497,10 +17497,9 @@ public static class ExampleCatalog
                     + "you when the user does. The items are drawn again each time the menu opens, so one whose text "
                     + "or `Disabled` depends on state that changed since the page last rendered is up to date. This "
                     + "menu also sets `Description`, which adds text that screen readers read after the trigger's "
-                    + "name, such as a hint about other keys it takes. `AttachOnFirstUse` waits to set up a menu's "
-                    + "script until its trigger is first focused, pointed at or clicked, which saves a call to the "
-                    + "browser for each menu in a long list; the move handles on a data grid's or a sortable list's "
-                    + "rows use it.", typeof(MenuOpenExample)),
+                    + "name, such as a hint about other keys it takes. `AttachOnFirstUse` draws a menu's items and "
+                    + "sets up its script only once its trigger is first focused, pointed at or clicked, which keeps "
+                    + "a long list with a menu on every row light. Move handles use it.", typeof(MenuOpenExample)),
                 new("disabled", "Disabled", "`Disabled` on a menu turns off its trigger, built in or custom. "
                     + "`DisabledReason` says why the built-in trigger is off, in a tooltip and as its description, "
                     + "and keeps it a tab stop so the reason can be found, as a button's does.",
@@ -17578,6 +17577,8 @@ public static class ExampleCatalog
                 "The trigger already opens the list on click, Enter or Space, and a link in it already works. Until "
                     + "the page is interactive, the arrow keys don't move through the items, the list shows at the "
                     + "corner of the window rather than beside the trigger, and an item with `OnClick` does nothing.",
+                "With `AttachOnFirstUse`, the trigger opens nothing until the page is interactive, unless the page is "
+                    + "static, where the menu opens as any other.",
             ],
             Ready = new("[aria-haspopup=menu]", "the trigger"),
             Notes =
@@ -17637,16 +17638,16 @@ public static class ExampleCatalog
                 "In Playwright, `OpenAsync()`, `CloseAsync()` and `ChooseAsync` also return once your `OpenChanged` "
                     + "has finished, which the menu counts in `data-open-commits`; a `KeepOpen` item leaves the menu "
                     + "open, so there's no close to wait for.",
-                "With `AttachOnFirstUse`, the trigger gets `data-ready` only once it's first focused, pointed at or "
-                    + "clicked, so `ChooseAsync` focuses it first.",
+                "With `AttachOnFirstUse`, the items are on the page, and the trigger gets `data-ready`, only once the "
+                    + "trigger is first focused, pointed at or clicked. The helpers in both packages see to that "
+                    + "themselves; a test that finds the items another way focuses the trigger first.",
                 "In both packages, `OpenAsync()` and `CloseAsync()` open and close the menu, and `IsOpen` "
                     + "(`IsOpenAsync()` in Playwright) reads whether it's open.",
                 "`IsChecked(path)` (`IsCheckedAsync(path)` in Playwright) reads whether a checkbox or radio item is "
                     + "checked, through the submenus named before it, without opening the menu.",
                 "`IsDisabled(path)` (`IsDisabledAsync(path)` in Playwright) reads whether an item is disabled, the "
                     + "same way.",
-                "In bUnit, check `IsOpen` rather than the items, which are in the markup whether the menu is open or "
-                    + "not.",
+                "In bUnit, check `IsOpen` rather than the items, which can be in the markup while the menu is closed.",
             ],
             Telemetry =
             [
@@ -20647,7 +20648,7 @@ public static class ExampleCatalog
                 "`MoveUpAsync`, `MoveDownAsync`, `MoveInAsync` and `MoveOutAsync` move the row at a path through its "
                     + "handle's menu, in bUnit and Playwright. They throw when the row has no handle, or the menu "
                     + "doesn't offer the move or has it turned off.",
-                "A row with a move handle holds its menu's words, so read a row's text from `data-text` or its "
+                "Once its move handle has been used, a row holds the menu's words, so read its text from `data-text` or its "
                     + "`[data-part=\"text\"]`, as the helpers do.",
                 "`RenameAsync(path, text)` presses F2 on a row, types the text and presses Enter, in bUnit and "
                     + "Playwright. A refused name leaves the box open with `[data-part=\"rename-error\"]`.",

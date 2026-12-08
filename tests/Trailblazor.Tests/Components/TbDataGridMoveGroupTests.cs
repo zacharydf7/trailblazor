@@ -204,7 +204,7 @@ public class TbDataGridMoveGroupTests : BunitContext
     public async Task Menu_ShouldOfferEveryOtherListAndMoveTheRowToTheEndOfTheOneChosen_WhenARowsHandleIsUsed()
     {
         var cut = RenderLists();
-        var handle = cut.Tb().Grid("Assigned").Row("Fill water").QuerySelector("[data-part=handle]")!;
+        var handle = cut.DrawMenus().Tb().Grid("Assigned").Row("Fill water").QuerySelector("[data-part=handle]")!;
 
         Assert.Equal(["To do", "Done"], handle.QuerySelectorAll("[role=menuitem][data-list]")
             .Select(choice => choice.GetAttribute("data-list")));
@@ -226,7 +226,7 @@ public class TbDataGridMoveGroupTests : BunitContext
             TreeMovePosition.After));
 
         Assert.False(check.Allowed);
-        Assert.Contains(cut.Find("ul[aria-label='To do']").QuerySelectorAll("[role=menuitem][data-list=Done]"),
+        Assert.Contains(cut.DrawMenus().FindAll("ul[aria-label='To do'] [role=menuitem][data-list=Done]"),
             choice => choice.HasAttribute("disabled") || choice.GetAttribute("aria-disabled") == "true");
         await Assert.ThrowsAsync<InvalidOperationException>(
             () => cut.Tb().Sortable("To do").DragToListAsync("Pack food", "Done"));
@@ -250,10 +250,13 @@ public class TbDataGridMoveGroupTests : BunitContext
         var todo = Render<TbSortable<string>>(parameters => parameters.Add(list => list.Items, _todo)
             .Add(list => list.Label, "To do").Add(list => list.Group, "work").Add(list => list.ListId, "todo")
             .Add(list => list.ItemTemplate, task => content => content.AddContent(0, task)));
+        todo.DrawMenus();
+
         var grid = Render(builder => Grid(builder, 0, "assigned", "Assigned", _assigned, null, true));
 
         Assert.Contains(todo.FindAll("[role=menuitem]"), choice => choice.TextContent.Trim() == "Move to Assigned");
-        Assert.Contains(grid.FindAll("[role=menuitem]"), choice => choice.TextContent.Trim() == "Move to To do");
+        Assert.Contains(grid.DrawMenus().FindAll("[role=menuitem]"),
+            choice => choice.TextContent.Trim() == "Move to To do");
     }
 
     [Fact]

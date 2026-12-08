@@ -1334,9 +1334,8 @@
             </li>
             <li>
                 One kind of element doesn't keep all its handlers: a trigger with <code>AttachOnFirstUse</code>, such
-                as a move handle, listens for its first use only to start its script, then drops the handlers that
-                listened for it together with its <code>data-attach-on-use</code> mark. Raise focus or a click on it
-                only while it carries the mark, as the helpers do.
+                as a move handle, listens only for its first use, which starts its script and draws a menu's items. It
+                then drops those handlers together with its <code>data-attach-on-use</code> mark. Raise focus or a click on it only while it carries the mark, as the helpers do.
             </li>
         </ul>
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Check your own components</TbText>
@@ -1442,8 +1441,9 @@
                     <tr>
                         <th scope="row">Menu, submenu, context menu</th>
                         <td>
-                            A menu's trigger's <code>aria-expanded</code>, which the server leaves out, and a submenu's,
-                            rendered <code>"false"</code>. The first item takes focus on open, and focus goes back on
+                            A menu's trigger's <code>aria-expanded</code>, which the server leaves out (or renders
+                            <code>"false"</code> until the first use, with <code>AttachOnFirstUse</code>), and a
+                            submenu's, rendered <code>"false"</code>. The first item takes focus on open, and focus goes back on
                             close; hover and typing move it between items. A context menu, which has no trigger, has
                             only the focus moves.
                         </td>
@@ -1740,7 +1740,8 @@
                             input. The helpers wait for it too, and it stays the same between versions. A component
                             with <code>AttachOnFirstUse</code>, such as every move handle in a sortable list or a data
                             grid, gets it only once it's focused, pointed at or clicked, and carries
-                            <code>data-attach-on-use</code> until then. Wait for
+                            <code>data-attach-on-use</code> until then. Until then, such a menu's items aren't on the
+                            page either. Wait for
                             <code>[data-ready], [data-attach-on-use]</code>, which says the page is interactive; if it
                             carries <code>data-attach-on-use</code>, focus it, then wait for <code>data-ready</code>.
                         </td>

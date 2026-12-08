@@ -1,18 +1,21 @@
 using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Web;
+using Microsoft.AspNetCore.Components.HtmlRendering.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.JSInterop;
 
 namespace Trailblazor.Benchmarks;
 
-// Renders a component to HTML as a server does before the page turns interactive, with Blazor's own renderer.
+// Renders a component to HTML with Blazor's own renderer, as a server does for a static page, or with interactive, as
+// the first render of an interactive one.
 public sealed class StaticRenderer : IAsyncDisposable
 {
     private readonly ServiceProvider _services;
+    private readonly bool _interactive;
 
-    public StaticRenderer()
+    public StaticRenderer(bool interactive = false)
     {
+        _interactive = interactive;
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddSingleton<NavigationManager, Page>();
@@ -26,12 +29,22 @@ public sealed class StaticRenderer : IAsyncDisposable
         where TComponent : IComponent
     {
         await using var scope = _services.CreateAsyncScope();
-        await using var renderer = new HtmlRenderer(scope.ServiceProvider, NullLoggerFactory.Instance);
+        await using var renderer = new PageRenderer(scope.ServiceProvider, _interactive);
         return await renderer.Dispatcher.InvokeAsync(async () =>
-            (await renderer.RenderComponentAsync<TComponent>(ParameterView.FromDictionary(parameters))).ToHtmlString());
+        {
+            var root = renderer.BeginRenderingComponent(typeof(TComponent), ParameterView.FromDictionary(parameters));
+            await root.QuiescenceTask;
+            return root.ToHtmlString();
+        });
     }
 
     public ValueTask DisposeAsync() => _services.DisposeAsync();
+
+    private sealed class PageRenderer(IServiceProvider services, bool interactive)
+        : StaticHtmlRenderer(services, NullLoggerFactory.Instance)
+    {
+        protected override RendererInfo RendererInfo { get; } = new(interactive ? "Server" : "Static", interactive);
+    }
 
     private sealed class Page : NavigationManager
     {

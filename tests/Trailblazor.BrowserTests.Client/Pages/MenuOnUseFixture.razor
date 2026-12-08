@@ -1,0 +1,21 @@
+@page "/menu-on-use"
+
+@* Menus that draw their items only when first used, as on every row of a long list. *@
+<TbMenu Label="Actions" AttachOnFirstUse OpenChanged="@(open => _heard.Add(open.ToString()))">
+    <TbMenuItem OnClick="@(() => _heard.Add("Rename"))">Rename</TbMenuItem>
+    <TbMenuItem Disabled>Delete</TbMenuItem>
+</TbMenu>
+<TbMenu Label="More" AttachOnFirstUse>
+    <TbMenuItem>Print</TbMenuItem>
+</TbMenu>
+<input aria-label="Notes" @oninput="@(() => _heard.Add("Notes"))" />
+<output data-testid="heard">@string.Join(", ", _heard)</output>
+<TbSortable TItem="string" Items="_rules" Label="Rules" OnMove="move => move.ApplyTo(_rules)">
+    <ItemTemplate>@context</ItemTemplate>
+</TbSortable>
+<output data-testid="order">@string.Join(", ", _rules)</output>
+
+@code {
+    private readonly List<string> _heard = [];
+    private readonly List<string> _rules = ["Block spam", "Flag invoices", "Star the team"];
+}

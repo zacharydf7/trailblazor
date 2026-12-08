@@ -10,6 +10,17 @@ public class DockManagerPopOutTests(BrowserFixture fixture) : BrowserTest(fixtur
     // The page's outer dock. Its Map panel holds another one, which shows once the Map does.
     private static ILocator Workbench(IPage page) => page.GetByRole(AriaRole.Group, new() { Name = "Workbench" });
 
+    // The groups' menus are on the page only once their triggers are used.
+    private static async Task DrawMenusAsync(IPage page)
+    {
+        var triggers = Workbench(page).Locator(":scope > [data-part=group] [data-part=group-menu] [data-attach-on-use]");
+        while (await triggers.CountAsync() is > 0 and var left)
+        {
+            await triggers.First.DispatchEventAsync("pointerenter");
+            await Expect(triggers).ToHaveCountAsync(left - 1);
+        }
+    }
+
     private async Task<IPage> OpenDockAsync(string browser, string query = "")
     {
         var page = await OpenAsync(browser, "/dock-pop-out" + query);
@@ -740,6 +751,7 @@ public class DockManagerPopOutTests(BrowserFixture fixture) : BrowserTest(fixtur
 
         // Both groups' items are clicked in one task, so the second click comes before the dock has asked for
         // the first one's window.
+        await DrawMenusAsync(page);
         var windows = new List<IPage>();
         page.Popup += (_, popup) => windows.Add(popup);
         await Workbench(page).EvaluateAsync("""
@@ -788,6 +800,7 @@ public class DockManagerPopOutTests(BrowserFixture fixture) : BrowserTest(fixtur
 
         // Both clicks come before the dock has asked for a window, and the second one's window replaces the first's.
         // The dock hears the second click after the item has become the map's, and has no window to give the map.
+        await DrawMenusAsync(page);
         await Workbench(page).EvaluateAsync("""
             dock => {
                 const item = dock.querySelector(':scope > [data-part=group] [data-part=group-menu] [data-move=pop-out]');

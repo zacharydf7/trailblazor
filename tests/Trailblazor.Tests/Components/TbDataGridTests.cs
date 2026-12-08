@@ -1722,7 +1722,7 @@ public class TbDataGridTests : BunitContext
     }
 
     [Fact]
-    public void RowMove_ShouldStartNoMenuScriptForItsHandles_WhenALongGridRenders()
+    public void RowMove_ShouldDrawAndStartNoMenuForItsHandles_WhenALongGridRenders()
     {
         List<Trail> trails = [.. Enumerable.Range(1, 500).Select(id => new Trail(id, $"Trail {id}", id, default))];
 
@@ -1730,6 +1730,7 @@ public class TbDataGridTests : BunitContext
             .Add(grid => grid.OnMove, (SortableMove<Trail> move) => move.ApplyTo(trails)));
 
         Assert.Equal(500, cut.FindAll("[data-part=handle] > [data-part=trigger]").Count);
+        Assert.Empty(cut.FindAll("[data-part=handle] [role=menu]"));
         Assert.Empty(JSInterop.Invocations["createMenu"]);
     }
 

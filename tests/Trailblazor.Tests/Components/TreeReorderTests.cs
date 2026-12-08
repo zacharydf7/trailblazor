@@ -665,14 +665,23 @@ public class TreeReorderTests : BunitContext
     {
         var cut = RenderPlaces(parameters => parameters.Add(tree => tree.MovePositions, positions));
 
-        Assert.Equal(moves, Row(cut, "4").QuerySelectorAll("[role=menuitem]")
+        Assert.Equal(moves, Row(cut.DrawMenus(), "4").QuerySelectorAll("[role=menuitem]")
             .Select(item => item.GetAttribute("data-move")));
+    }
+
+    [Fact]
+    public void Menu_ShouldNotBeDrawn_WhenItsHandleIsNotUsedYet()
+    {
+        var cut = RenderPlaces();
+
+        Assert.NotEmpty(cut.FindAll("[data-part=handle] > [aria-haspopup=menu]"));
+        Assert.Empty(cut.FindAll("[role=menu]"));
     }
 
     [Fact]
     public void Render_ShouldTurnOffTheMovesWithNowhereToGo_WhenARowIsTheFirstRoot()
     {
-        var cut = RenderPlaces();
+        var cut = RenderPlaces().DrawMenus();
 
         Assert.Equal(["true", null, "true", "true"], Row(cut, "1").QuerySelectorAll("[role=menuitem]")
             .Select(item => item.GetAttribute("aria-disabled")));
@@ -882,7 +891,7 @@ public class TreeReorderTests : BunitContext
             MoveOut = "Up a level",
         }));
 
-        var row = Row(cut, "1");
+        var row = Row(cut.DrawMenus(), "1");
         Assert.Equal("Reorder North", row.QuerySelector("[aria-haspopup=menu]")!.GetAttribute("aria-label"));
         Assert.Equal(["Earlier", "Later", "Under the one above", "Up a level"],
             row.QuerySelectorAll("[role=menuitem]").Select(item => item.TextContent.Trim()));

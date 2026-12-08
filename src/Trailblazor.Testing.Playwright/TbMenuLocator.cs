@@ -29,6 +29,11 @@ public sealed class TbMenuLocator(ILocator scope, ILocator trigger)
     /// it's hidden and the app's <c>OpenChanged</c> has finished. A closed menu is left as it is.</summary>
     public async Task CloseAsync()
     {
+        if (!await IsDrawnAsync())
+        {
+            return;
+        }
+
         var menu = await MenuAsync();
         // Each Escape closes the topmost open list, so it stops as soon as none is open: once the menu closes, focus is
         // back on the page and another Escape would reach it.
@@ -55,7 +60,8 @@ public sealed class TbMenuLocator(ILocator scope, ILocator trigger)
     }
 
     /// <summary>Whether the checkbox or radio item with this name, through the submenus named before it, is checked.
-    /// The items are on the page whether the menu is open or not, so this reads it without opening the menu.</summary>
+    /// Reads it without opening the menu. If a menu with <c>AttachOnFirstUse</c> hasn't been used yet, this points at its
+    /// trigger first, which draws the items.</summary>
     public async Task<bool> IsCheckedAsync(params string[] path)
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
@@ -65,8 +71,9 @@ public sealed class TbMenuLocator(ILocator scope, ILocator trigger)
         return await item.GetAttributeAsync("aria-checked") == "true";
     }
 
-    /// <summary>Whether the item with this name, through the submenus named before it, is disabled. The items are on
-    /// the page whether the menu is open or not, so this reads it without opening the menu.</summary>
+    /// <summary>Whether the item with this name, through the submenus named before it, is disabled. Reads it
+    /// without opening the menu. If a menu with <c>AttachOnFirstUse</c> hasn't been used yet, this points at its trigger
+    /// first, which draws the items.</summary>
     public async Task<bool> IsDisabledAsync(params string[] path)
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
@@ -80,7 +87,7 @@ public sealed class TbMenuLocator(ILocator scope, ILocator trigger)
     // The menu's list, or the one reached through these submenus.
     private async Task<ILocator> ListAtAsync(string[] submenus)
     {
-        var list = await MenuAsync();
+        var list = await DrawnMenuAsync();
         foreach (var name in submenus)
         {
             var opener = await OwnAsync(list, Hidden(list, AriaRole.Menuitem, name)
@@ -117,7 +124,23 @@ public sealed class TbMenuLocator(ILocator scope, ILocator trigger)
     }
 
     /// <summary>Whether the menu is open. One still fading out after it closed isn't.</summary>
-    public async Task<bool> IsOpenAsync() => await Scope.IsOpenAsync(await MenuAsync());
+    public async Task<bool> IsOpenAsync() => await IsDrawnAsync() && await Scope.IsOpenAsync(await MenuAsync());
+
+    private async Task<bool> IsDrawnAsync() => await Trigger.GetAttributeAsync("aria-controls") is not null;
+
+    // A menu that attaches on first use isn't on the page until its trigger is used; pointing at the trigger draws the
+    // menu without opening it or moving focus.
+    internal async Task<ILocator> DrawnMenuAsync()
+    {
+        if (!await IsDrawnAsync())
+        {
+            await Trigger.And(scope.Locator("[aria-controls], [data-attach-on-use]")).WaitForAsync();
+            await Trigger.DispatchEventAsync("pointerenter");
+            await Trigger.And(scope.Locator("[aria-controls]")).WaitForAsync();
+        }
+
+        return await MenuAsync();
+    }
 
     private async Task<ILocator> MenuAsync() =>
         Scope.Document(scope).Locator($"[id='{await Trigger.GetAttributeAsync("aria-controls")}']");

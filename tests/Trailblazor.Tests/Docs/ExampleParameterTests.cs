@@ -18,7 +18,8 @@ public partial class ExampleParameterTests
         ["Labels"] = "A record of built-in strings; the localization guide shows how to reword them, and the API table "
             + "lists each record's members.",
         ["Comparer"] = "Matches values by key, as the select, list box and checkbox group pages show.",
-        ["AttachOnFirstUse"] = "Only delays setting up the script, which a demo can't show.",
+        ["AttachOnFirstUse"] = "Only delays setting up the script and, on a menu, drawing the items, which a demo can't "
+            + "show.",
         ["Start"] = "A slot before the main content, which works alike on every component that has one, as the text "
             + "field's Start and end content section shows.",
         ["End"] = "A slot after the main content, which works alike on every component that has one, as the text "

@@ -5033,17 +5033,19 @@ public sealed class TbDockDriver
             await SelectAsync(panel);
         }
 
-        var menu = Tab(panel).Closest("[data-part=group]")!.Children
-            .SingleOrDefault(child => child.GetAttribute("data-part") == "group-menu")
-            ?? throw new InvalidOperationException(IsLocked ? missing
-                : "The dock is on a static page, where it has no menus; render it on an interactive page.");
-        var found = menu.QuerySelector(item);
+        await TbMenuDriver.DrawnAsync(() => HandleMenu.Trigger(Menu()));
+        var found = Menu().QuerySelector(item);
         if (found is null || found.GetAttribute("aria-disabled") == "true")
         {
             throw new InvalidOperationException(missing);
         }
 
         await found.ClickAsync(new MouseEventArgs { Detail = 1 });
+
+        IElement Menu() => Tab(panel).Closest("[data-part=group]")!.Children
+            .SingleOrDefault(child => child.GetAttribute("data-part") == "group-menu")
+            ?? throw new InvalidOperationException(IsLocked ? missing
+                : "The dock is on a static page, where it has no menus; render it on an interactive page.");
     }
 
     private static string Side(DockPosition side, string parameter) =>
@@ -6624,12 +6626,13 @@ public sealed class TbTreeDriver
     public async Task MoveToListAsync(string[] row, string list)
     {
         await ExpandAsync(row[..^1]);
+        await TbMenuDriver.DrawnAsync(() => HandleMenu.Trigger(HandleOf(row)));
         var menu = HandleOf(row);
         var choice = menu.QuerySelectorAll("[role=menuitem][data-list]")
             .FirstOrDefault(choice => Choices.Collapse(choice.GetAttribute("data-list")) == list)
             ?? throw new InvalidOperationException($"The row at {string.Join(" > ", row)} can't move to \"{list}\": no "
                 + "other list in the tree's group has that label.");
-        await TbMenuDriver.ClickAsync(menu.QuerySelector("[aria-haspopup=menu]")!, choice);
+        await TbMenuDriver.ClickAsync(HandleMenu.Trigger(menu), choice);
     }
 
     /// <summary>Opens the rows above the one at <paramref name="row"/> and drags it into the list labeled
@@ -6669,8 +6672,8 @@ public sealed class TbTreeDriver
         await ExpandAsync(path[..^1]);
         if (_scripts is not null)
         {
-            await TbMenuDriver.ToggleAsync(_scripts, HandleOf(path).QuerySelector("[aria-haspopup=menu]")!, false);
-            await TbMenuDriver.ToggleAsync(_scripts, HandleOf(path).QuerySelector("[aria-haspopup=menu]")!, true);
+            await TbMenuDriver.ToggleAsync(_scripts, () => HandleMenu.Trigger(HandleOf(path)), false);
+            await TbMenuDriver.ToggleAsync(_scripts, () => HandleMenu.Trigger(HandleOf(path)), true);
         }
 
         var menu = HandleOf(path);
@@ -6678,7 +6681,7 @@ public sealed class TbTreeDriver
             == step) ?? throw new InvalidOperationException(
                 $"The move handle of {string.Join(" > ", path)} doesn't offer that move, which the tree's MovePositions "
                 + "doesn't allow.");
-        await TbMenuDriver.ClickAsync(menu.QuerySelector("[aria-haspopup=menu]")!, choice);
+        await TbMenuDriver.ClickAsync(HandleMenu.Trigger(menu), choice);
     }
 
     // Follows the tree's script: a selected row brings the other selected rows that can move, where a drop on a row's
@@ -7367,8 +7370,8 @@ public sealed class TbGridDriver
     public async Task MoveRowToListAsync(GridRowMatch row, string list)
     {
         await ShowRowAsync(row);
-        var menu = HandleOf(MovableRow(row));
-        var trigger = HandleMenu.TriggerOf(menu, row.Name);
+        var trigger = await TbMenuDriver.DrawnAsync(() => HandleMenu.TriggerOf(HandleOf(MovableRow(row)), row.Name));
+        var menu = trigger.ParentElement!;
         var choice = menu.QuerySelectorAll("[role=menuitem][data-list]")
             .FirstOrDefault(choice => Choices.Collapse(choice.GetAttribute("data-list")) == list)
             ?? throw new InvalidOperationException($"The row with {row} can't move to \"{list}\": no other list in the "
@@ -7397,14 +7400,16 @@ public sealed class TbGridDriver
     private async Task MoveTreeRowAsync(GridRowMatch row, string step)
     {
         await ShowRowAsync(row);
-        await TbMenuDriver.ToggleAsync(_scripts, HandleMenu.TriggerOf(HandleOf(TreeMovableRow(row)), row.Name), false);
-        await TbMenuDriver.ToggleAsync(_scripts, HandleMenu.TriggerOf(HandleOf(TreeMovableRow(row)), row.Name), true);
+        await TbMenuDriver.ToggleAsync(_scripts, FindTrigger, false);
+        await TbMenuDriver.ToggleAsync(_scripts, FindTrigger, true);
         var menu = HandleOf(TreeMovableRow(row));
-        var trigger = HandleMenu.TriggerOf(menu, row.Name);
+        var trigger = HandleMenu.Trigger(menu);
         var choice = menu.QuerySelectorAll("[role=menuitem]").FirstOrDefault(item => item.GetAttribute("data-move")
             == step) ?? throw new InvalidOperationException($"The handle of the row with {row} doesn't offer that "
                 + "move, which the grid's TreeMovePositions doesn't allow.");
         await TbMenuDriver.ClickAsync(trigger, choice);
+
+        IElement FindTrigger() => HandleMenu.TriggerOf(HandleOf(TreeMovableRow(row)), row.Name);
     }
 
     // The places a tree grid with an OnTreeMove lets its rows move to, or null for any other grid.
@@ -8132,8 +8137,8 @@ public sealed class TbSortableDriver
     /// the group has that label.</summary>
     public async Task MoveToListAsync(string item, string list)
     {
-        var menu = Item(item).Children.First(child => child.GetAttribute("data-part") == "handle");
-        var trigger = HandleMenu.TriggerOf(menu, item);
+        var trigger = await TbMenuDriver.DrawnAsync(() => Handle(Item(item), item));
+        var menu = trigger.ParentElement!;
         var choice = menu.QuerySelectorAll("[role=menuitem][data-list]")
             .FirstOrDefault(choice => Choices.Collapse(choice.GetAttribute("data-list")) == list)
             ?? throw new InvalidOperationException($"\"{item}\" can't move to \"{list}\": no other list in its group "
@@ -8173,8 +8178,8 @@ public sealed class TbSortableDriver
         return Drag.DropAsync(_scripts, _find().GetAttribute("aria-label"), source, onto, before);
     }
 
-    // Finds the item's handle, and throws when its list is disabled.
-    private static void Handle(IElement item, string name) => HandleMenu.TriggerOf(
+    // Finds the button of the item's handle, and throws when its list is disabled.
+    private static IElement Handle(IElement item, string name) => HandleMenu.TriggerOf(
         item.Children.First(child => child.GetAttribute("data-part") == "handle"), name);
 
     private List<IElement> ItemElements() =>
@@ -8216,9 +8221,9 @@ public sealed class TbDropZoneDriver
     /// group has that label.</summary>
     public async Task MoveToListAsync(string list)
     {
-        var (item, name) = Held();
-        var menu = Handle(item);
-        var trigger = HandleMenu.TriggerOf(menu, name);
+        var (_, name) = Held();
+        var trigger = await TbMenuDriver.DrawnAsync(() => HandleMenu.TriggerOf(Handle(Held().Item), name));
+        var menu = trigger.ParentElement!;
         var choice = menu.QuerySelectorAll("[role=menuitem][data-list]")
             .FirstOrDefault(choice => Choices.Collapse(choice.GetAttribute("data-list")) == list)
             ?? throw new InvalidOperationException($"\"{name}\" can't move to \"{list}\": no other list in its group "
@@ -8437,10 +8442,12 @@ internal static class Drag
 // in that order, so they're found by place, whatever the app's labels call them.
 internal static class HandleMenu
 {
+    internal static IElement Trigger(IElement menu) => menu.QuerySelector("[aria-haspopup=menu]")!;
+
     // Finds the handle's menu button, and throws when its list is disabled.
     internal static IElement TriggerOf(IElement menu, string name)
     {
-        var trigger = menu.QuerySelector("[aria-haspopup=menu]")!;
+        var trigger = Trigger(menu);
         return trigger.HasAttribute("disabled") || trigger.GetAttribute("aria-disabled") == "true"
             ? throw new InvalidOperationException($"\"{name}\" can't move, because its list is disabled.")
             : trigger;
@@ -8458,8 +8465,8 @@ internal static class HandleMenu
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, count);
         while (from != index)
         {
-            await TbMenuDriver.ToggleAsync(scripts, TriggerOf(handle(), name), false);
-            await TbMenuDriver.ToggleAsync(scripts, TriggerOf(handle(), name), true);
+            await TbMenuDriver.ToggleAsync(scripts, () => TriggerOf(handle(), name), false);
+            await TbMenuDriver.ToggleAsync(scripts, () => TriggerOf(handle(), name), true);
             var menu = handle();
             var trigger = TriggerOf(menu, name);
 
@@ -8913,9 +8920,9 @@ public sealed class TbMenuDriver
     /// <summary>The menu, around its trigger and its list.</summary>
     public IElement Element => Trigger().Closest(".tb-menu")!;
 
-    /// <summary>Whether the menu is open. Its items are in the markup either way, so this reads the menu's own state.
+    /// <summary>Whether the menu is open. Its items can be in the markup either way, so this reads the menu's own state.
     /// </summary>
-    public bool IsOpen => ListOf(Trigger()).HasAttribute("data-open");
+    public bool IsOpen => !Waits(Trigger()) && ListOf(Trigger()).HasAttribute("data-open");
 
     /// <summary>Opens the menu, as clicking its trigger does. An open menu is left as it is. Throws for a disabled
     /// menu, or one on a static page, which opens natively, without the script that tells the app it's open.</summary>
@@ -8932,29 +8939,29 @@ public sealed class TbMenuDriver
     public async Task ChooseAsync(params string[] path)
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
-        var trigger = EnabledTrigger();
+        var trigger = await DrawnAsync(EnabledTrigger);
         var item = Find(ListAt(trigger, path[..^1]), path[^1], Items, "item");
         await ClickAsync(trigger, item);
         _scripts.Follow(item);
     }
 
     /// <summary>Whether the checkbox or radio item with this name, through the submenus named before it, is checked.
-    /// The items are in the markup whether the menu is open or not, so this reads it either way. Throws for a name the
-    /// menu doesn't have as a checkbox or radio item.</summary>
+    /// Reads it whether the menu is open or not. If a menu with <c>AttachOnFirstUse</c> hasn't been used yet, this points
+    /// at its trigger first, which draws the items. Throws for a name the menu doesn't have as a checkbox or radio item.</summary>
     public bool IsChecked(params string[] path)
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
-        return Find(ListAt(Trigger(), path[..^1]), path[^1], "[role=menuitemcheckbox], [role=menuitemradio]",
+        return Find(ListAt(DrawnTrigger(), path[..^1]), path[^1], "[role=menuitemcheckbox], [role=menuitemradio]",
             "checkbox or radio item").GetAttribute("aria-checked") == "true";
     }
 
-    /// <summary>Whether the item with this name, through the submenus named before it, is disabled. The items are in
-    /// the markup whether the menu is open or not, so this reads it either way. Throws for a name the menu doesn't
-    /// have.</summary>
+    /// <summary>Whether the item with this name, through the submenus named before it, is disabled. Reads it
+    /// whether the menu is open or not. If a menu with <c>AttachOnFirstUse</c> hasn't been used yet, this points at its
+    /// trigger first, which draws the items. Throws for a name the menu doesn't have.</summary>
     public bool IsDisabled(params string[] path)
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
-        return Find(ListAt(Trigger(), path[..^1]), path[^1],
+        return Find(ListAt(DrawnTrigger(), path[..^1]), path[^1],
             "[role=menuitem], [role=menuitemcheckbox], [role=menuitemradio]", "item").GetAttribute("aria-disabled")
             == "true";
     }
@@ -8987,7 +8994,7 @@ public sealed class TbMenuDriver
         return item.ClickAsync(new MouseEventArgs { Detail = 1 });
     }
 
-    // The script tells the menu it opened or closed; a menu that attaches on first use does so as it's focused.
+    // The script tells the menu it opened or closed.
     private async Task SetOpenAsync(bool open)
     {
         if (IsOpen == open)
@@ -8996,25 +9003,39 @@ public sealed class TbMenuDriver
         }
 
         // Escape still closes a disabled menu that the app opened from code.
-        await ToggleAsync(_scripts, open ? EnabledTrigger() : Trigger(), open);
+        await ToggleAsync(_scripts, open ? EnabledTrigger : Trigger, open);
     }
 
-    internal static async Task ToggleAsync(ScriptCalls scripts, IElement trigger, bool open)
+    internal static async Task ToggleAsync(ScriptCalls scripts, Func<IElement> find, bool open)
     {
+        var trigger = await DrawnAsync(find);
         if (trigger.HasAttribute("data-static"))
         {
             throw new InvalidOperationException($"The menu \"{Choices.NameOf(trigger)}\" is on a static page, where it "
                 + "opens without its script; render it on an interactive page.");
         }
 
-        if (trigger.HasAttribute("data-attach-on-use"))
-        {
-            await trigger.FocusAsync(new FocusEventArgs());
-        }
-
         var events = scripts.Menu(trigger.GetAttribute("aria-controls"));
         await scripts.InvokeAsync(() => events.OnToggle(open));
     }
+
+    // A menu that attaches on first use has no items until its trigger is pointed at, so this points at it. The trigger
+    // is found again after that, since bUnit's elements don't follow a new render.
+    internal static async Task<IElement> DrawnAsync(Func<IElement> find)
+    {
+        var trigger = find();
+        if (!Waits(trigger))
+        {
+            return trigger;
+        }
+
+        await trigger.PointerEnterAsync(new PointerEventArgs());
+        return find();
+    }
+
+    private static bool Waits(IElement trigger) => trigger.HasAttribute("data-attach-on-use");
+
+    private IElement DrawnTrigger() => DrawnAsync(Trigger).GetAwaiter().GetResult();
 
     private IElement EnabledTrigger()
     {

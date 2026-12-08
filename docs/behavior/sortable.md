@@ -63,7 +63,7 @@ Familiar apps: Trello's lists, Jira's backlog, a mail app's filter rules
 
 - [x] A finger held on a handle for 300 ms starts a drag, through pointer events, and the page doesn't scroll under it. `pointer-drag.js`
 - [x] A tap on a handle opens its menu, which moves the item with no drag. `MoveHandle.cs`
-- [x] A slow tap, where the finger rests on a handle past the moment that picks the item up and lifts without moving, still opens the menu and moves nothing. `SortableTests.Handle_ShouldOpenItsMenu_WhenAFingerRestsOnItForAMomentBeforeLifting`
+- [x] A slow tap, where the finger rests on a handle past the moment that picks the item up and lifts without moving, still opens the menu and moves nothing, over a slow link too, where the menu isn't on the page yet. A drag that ends back on its handle leaves the menu closed. `SortableTests.Handle_ShouldOpenItsMenu_WhenAFingerRestsOnItForAMomentBeforeLifting`, `MenuOnUseTests.Handle_ShouldOpenItsMenu_WhenAFingerHoldsAndLiftsBeforeTheServerHearsOfIt`, `MenuOnUseTests.Handle_ShouldLeaveItsMenuClosed_WhenADragEndsBeforeTheServerHearsOfIt`
 - [x] A swipe on an item's content scrolls the page, since only the handle sets `touch-action: none`. `trailblazor.css`
 
 ## Focus

@@ -197,7 +197,7 @@ public class TbDockManagerCloseGuardTests : BunitContext
                 await cut.InvokeAsync(() => report.OnClose("trails", false));
                 break;
             case "group menu":
-                await cut.Find("[data-part=group-menu] [data-move=close]").ClickAsync();
+                await cut.DrawMenus().Find("[data-part=group-menu] [data-move=close]").ClickAsync();
                 break;
             case "tab menu":
                 await dock.ChooseFromTabMenuAsync("Trails", "Close");

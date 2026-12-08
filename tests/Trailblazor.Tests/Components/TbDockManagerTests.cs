@@ -622,7 +622,7 @@ public class TbDockManagerTests : BunitContext
         var cut = RenderDock(Hike, [new("trails", "Trails"), new("map", "Map"), new("notes", "Notes", Closable: false),
             new("weather", "Weather")]);
 
-        var menus = cut.FindAll("[data-part=group-menu]");
+        var menus = cut.DrawMenus().FindAll("[data-part=group-menu]");
         Assert.Equal(["Options for Trails", "Options for Notes", "Options for Weather"],
             menus.Select(menu => menu.QuerySelector("button")!.GetAttribute("aria-label")));
         // Trails is the first of two tabs, so it can go forward but not back.
@@ -647,7 +647,7 @@ public class TbDockManagerTests : BunitContext
         var cut = RenderDock(Hike, HikePanels);
         cut.Render(parameters => parameters.Add(dock => dock.Locked, true));
 
-        var menu = cut.FindAll("[data-part=group-menu]")[0];
+        var menu = cut.DrawMenus().FindAll("[data-part=group-menu]")[0];
         Assert.Empty(menu.QuerySelectorAll(
             "[data-move=back], [data-move=forward], [data-move=float], [data-move=pop-out], [data-move=dock], "
             + "[data-move-group], [data-move-beside], [data-move-edge], [data-move-hide]"));
@@ -797,7 +797,7 @@ public class TbDockManagerTests : BunitContext
         DockLayout? changed = null;
         var cut = RenderDock(Hike, HikePanels, layout => changed = layout);
 
-        await cut.Find("[data-part=group-menu] [data-go-to=map]").ClickAsync();
+        await cut.DrawMenus().Find("[data-part=group-menu] [data-go-to=map]").ClickAsync();
 
         Assert.Equal("map", changed!.GroupOf("map")!.Active);
         Assert.Equal("true", Tab(cut, "Map").GetAttribute("aria-selected"));
@@ -829,7 +829,7 @@ public class TbDockManagerTests : BunitContext
         cut.Render(parameters => parameters.Add(dock => dock.TelemetryName, "hike-planner"));
         var trails = Reference(cut, "Trails");
 
-        await cut.Find("[data-part=group-menu] [data-move=forward]").ClickAsync();
+        await cut.DrawMenus().Find("[data-part=group-menu] [data-move=forward]").ClickAsync();
 
         Assert.Equal(["Map", "Trails"], Titles(cut.FindAll("[data-part=group]")[0]));
         Assert.Equal(Hike.Move("trails", "map", DockPosition.After), changed);
@@ -1004,7 +1004,7 @@ public class TbDockManagerTests : BunitContext
             .Add(dock => dock.LayoutChanged, _ => heard.Task)
             .Add(dock => dock.ChildContent, Panels(HikePanels)));
 
-        var click = cut.Find("[data-part=group-menu] [data-move-group='3']").ClickAsync();
+        var click = cut.DrawMenus().Find("[data-part=group-menu] [data-move-group='3']").ClickAsync();
         cut.Render(parameters => parameters.Add(dock => dock.ChildContent, Panels(HikePanels[1..])));
         heard.SetResult();
         await click;
@@ -1019,7 +1019,7 @@ public class TbDockManagerTests : BunitContext
         // The app has no Trails or Map panel, so their group doesn't show and Notes has the first group.
         var cut = RenderDock(Hike, HikePanels[2..]);
 
-        await cut.FindAll("[data-part=group-menu]")[1].QuerySelector("[data-move-group='1']")!.ClickAsync();
+        await cut.DrawMenus().FindAll("[data-part=group-menu]")[1].QuerySelector("[data-move-group='1']")!.ClickAsync();
 
         Assert.Equal(["Weather moved to panel group 1."], Services.GetRequiredService<FakeAnnouncer>().Polite);
         Assert.Equal("Panel group 1", cut.Find("[role=tablist]").GetAttribute("aria-label"));
@@ -1031,7 +1031,7 @@ public class TbDockManagerTests : BunitContext
         DockLayout? changed = null;
         var cut = RenderDock(Hike, HikePanels, layout => changed = layout);
 
-        await cut.Find("[data-part=group-menu] [data-move-group='3']").ClickAsync();
+        await cut.DrawMenus().Find("[data-part=group-menu] [data-move-group='3']").ClickAsync();
 
         Assert.Equal([["Map"], ["Notes"], ["Weather", "Trails"]], cut.FindAll("[data-part=group]").Select(Titles));
         Assert.Equal("true", Tab(cut, "Trails").GetAttribute("aria-selected"));
@@ -1049,10 +1049,10 @@ public class TbDockManagerTests : BunitContext
     {
         var changes = new List<DockLayout>();
 
-        await RenderDock(Hike, HikePanels, changes.Add).Find($"[data-part=group-menu] [data-move-beside={side}]")
-            .ClickAsync();
-        await RenderDock(Hike, HikePanels, changes.Add).Find($"[data-part=group-menu] [data-move-edge={side}]")
-            .ClickAsync();
+        await RenderDock(Hike, HikePanels, changes.Add).DrawMenus()
+            .Find($"[data-part=group-menu] [data-move-beside={side}]").ClickAsync();
+        await RenderDock(Hike, HikePanels, changes.Add).DrawMenus()
+            .Find($"[data-part=group-menu] [data-move-edge={side}]").ClickAsync();
 
         Assert.Equal([Hike.Move("trails", "map", position), Hike.MoveToEdge("trails", position)], changes);
     }
@@ -1063,7 +1063,7 @@ public class TbDockManagerTests : BunitContext
         DockLayout? changed = null;
         var cut = RenderDock(Hike, HikePanels, layout => changed = layout);
 
-        await cut.FindAll("[data-part=group-menu]")[1].QuerySelector("[data-move=close]")!.ClickAsync();
+        await cut.DrawMenus().FindAll("[data-part=group-menu]")[1].QuerySelector("[data-move=close]")!.ClickAsync();
 
         Assert.Equal(["notes"], changed!.Closed);
         Assert.Equal([["Trails", "Map"], ["Weather"]], cut.FindAll("[data-part=group]").Select(Titles));
@@ -1074,7 +1074,7 @@ public class TbDockManagerTests : BunitContext
     {
         var cut = RenderDock(null, new Panel("map", "Map"));
 
-        var menu = cut.Find("[data-part=group-menu]");
+        var menu = cut.DrawMenus().Find("[data-part=group-menu]");
         Assert.Empty(menu.QuerySelectorAll("[data-move-group], [data-move-beside], [data-move-edge]"));
         Assert.Equal(["true", "true"], menu.QuerySelectorAll("[data-move=back], [data-move=forward]")
             .Select(item => item.GetAttribute("aria-disabled")));
@@ -1284,7 +1284,7 @@ public class TbDockManagerTests : BunitContext
             Float = "Loose",
         }));
 
-        var menu = cut.Find("[data-part=group-menu]");
+        var menu = cut.DrawMenus().Find("[data-part=group-menu]");
         Assert.Equal("Move Trails", menu.QuerySelector("button")!.GetAttribute("aria-label"));
         Assert.Equal("For this tab", cut.Find(".tb-dock__tab-area > [role=menu]").GetAttribute("aria-label"));
         Assert.Equal(["Earlier", "Later", "Loose", "Fill", "Shut"],
@@ -1339,7 +1339,7 @@ public class TbDockManagerTests : BunitContext
     public async Task Maximize_ShouldOfferRestoreInPlaceOfMaximize_WhenAGroupFillsTheDock()
     {
         var cut = RenderDock(Hike, HikePanels);
-        string?[] Moves(int group) => [.. cut.FindAll("[data-part=group-menu]")[group]
+        string?[] Moves(int group) => [.. cut.DrawMenus().FindAll("[data-part=group-menu]")[group]
             .QuerySelectorAll("[data-move=maximize], [data-move=restore]")
             .Select(item => item.GetAttribute("data-move"))];
         Assert.Equal(["maximize"], Moves(1));
@@ -1357,7 +1357,7 @@ public class TbDockManagerTests : BunitContext
     {
         var cut = RenderDock(null, HikePanels);
 
-        Assert.Empty(cut.FindAll("[data-move=maximize], [data-move=restore], [data-part=restore]"));
+        Assert.Empty(cut.DrawMenus().FindAll("[data-move=maximize], [data-move=restore], [data-part=restore]"));
     }
 
     [Fact]
@@ -1518,11 +1518,11 @@ public class TbDockManagerTests : BunitContext
         {
             Maximize = "Fill", Restore = "Back", Maximized = "Group {0} is alone", Restored = "All back",
         }));
-        Assert.Equal("Fill", cut.Find("[data-part=group-menu] [data-move=maximize]").TextContent.Trim());
+        Assert.Equal("Fill", cut.DrawMenus().Find("[data-part=group-menu] [data-move=maximize]").TextContent.Trim());
 
         await cut.Tb().Dock().MaximizeAsync("Notes");
 
-        Assert.Equal("Back", cut.Find("[data-part=group-menu] [data-move=restore]").TextContent.Trim());
+        Assert.Equal("Back", cut.DrawMenus().Find("[data-part=group-menu] [data-move=restore]").TextContent.Trim());
         Assert.Equal("Back", cut.Find("[data-part=restore]").GetAttribute("aria-label"));
 
         await cut.Tb().Dock().RestoreAsync();
@@ -1570,7 +1570,7 @@ public class TbDockManagerTests : BunitContext
         await cut.Tb().Dock().FloatAsync("Notes");
         await cut.Tb().Dock().FloatAsync("Weather");
 
-        var menu = cut.Find("[data-part=group][data-floating] [data-part=group-menu]");
+        var menu = cut.DrawMenus().Find("[data-part=group][data-floating] [data-part=group-menu]");
 
         // A window docks, moves to a group, another window or an edge, and closes; it has no group to split or to
         // fill the dock.
@@ -1581,7 +1581,7 @@ public class TbDockManagerTests : BunitContext
         Assert.Equal(4, menu.QuerySelectorAll("[data-move-edge]").Length);
         Assert.Empty(menu.QuerySelectorAll("[data-move-beside]"));
         // A docked group can move a panel into a window, by its number.
-        Assert.Equal(["Group 2: Notes", "Group 3: Weather"], cut.FindAll("[data-part=group-menu]")[0]
+        Assert.Equal(["Group 2: Notes", "Group 3: Weather"], cut.DrawMenus().FindAll("[data-part=group-menu]")[0]
             .QuerySelectorAll("[data-move-group]").Select(item => item.TextContent.Trim()));
     }
 
@@ -1590,7 +1590,7 @@ public class TbDockManagerTests : BunitContext
     {
         var cut = RenderDock(Hike.Float("notes").Move("weather", "notes", DockPosition.After), HikePanels);
         var dock = cut.Tb().Dock();
-        string[] Moves() => [.. cut.Find("[data-part=group][data-floating] [data-part=group-menu]")
+        string[] Moves() => [.. cut.DrawMenus().Find("[data-part=group][data-floating] [data-part=group-menu]")
             .QuerySelectorAll("[data-move]").Select(item => item.GetAttribute("data-move")!)];
         Assert.Equal(["back", "forward", "float", "dock", "close"], Moves());
 
@@ -1637,7 +1637,7 @@ public class TbDockManagerTests : BunitContext
         Assert.Equal(["Notes", "Weather"], dock.Floating);
         Assert.Equal("Weather floats in a window.", Services.GetRequiredService<FakeAnnouncer>().Polite[^1]);
         // A window with two tabs still has no group of its own to split.
-        Assert.Empty(cut.FindAll("[data-floating] [data-move-beside]"));
+        Assert.Empty(cut.DrawMenus().FindAll("[data-floating] [data-move-beside]"));
     }
 
     [Fact]
@@ -1646,7 +1646,7 @@ public class TbDockManagerTests : BunitContext
         var cut = RenderDock(new DockLayout(null, null, [new DockFloat(new DockGroup("notes"), 10, 10, 50, 50)]),
             new Panel("notes", "Notes"));
         var dock = cut.Tb().Dock();
-        Assert.Equal(4, cut.FindAll("[data-floating] [data-move-edge]").Count);
+        Assert.Equal(4, cut.DrawMenus().FindAll("[data-floating] [data-move-edge]").Count);
 
         await dock.MoveToEdgeAsync("Notes", DockPosition.Start);
 
@@ -1660,7 +1660,7 @@ public class TbDockManagerTests : BunitContext
         var cut = RenderDock(
             new DockLayout(new DockGroup("trails"), null, [new DockFloat(new DockGroup("notes"), 10, 10, 50, 50)]),
             new Panel("trails", "Trails"), new Panel("notes", "Notes"));
-        var docked = cut.Find("[data-part=group]:not([data-floating]) [data-part=group-menu]");
+        var docked = cut.DrawMenus().Find("[data-part=group]:not([data-floating]) [data-part=group-menu]");
 
         // An edge would give the trails the group they have, though they can still join the window or float.
         Assert.Empty(docked.QuerySelectorAll("[data-move-edge]"));
@@ -1779,7 +1779,8 @@ public class TbDockManagerTests : BunitContext
         Assert.Equal(["Notes", "Map"], dock.Showing);
         Assert.DoesNotContain("tb-dock__group--covered", cut.Find("[data-part=group][data-floating]").ClassList);
         // A window isn't a group to maximize, from its menu or with a double click.
-        Assert.Empty(cut.FindAll("[data-floating] [data-move=maximize], [data-floating] [data-move=restore]"));
+        Assert.Empty(cut.DrawMenus()
+            .FindAll("[data-floating] [data-move=maximize], [data-floating] [data-move=restore]"));
         await cut.InvokeAsync(() => Report().OnMaximize("map"));
         Assert.Equal(["Notes", "Map"], dock.Showing);
     }
@@ -1818,11 +1819,11 @@ public class TbDockManagerTests : BunitContext
         {
             Float = "Loose", Dock = "Pin", Floated = "{0} is loose", FloatingGroup = "Window {0}",
         }));
-        Assert.Equal("Loose", cut.Find("[data-part=group-menu] [data-move=float]").TextContent.Trim());
+        Assert.Equal("Loose", cut.DrawMenus().Find("[data-part=group-menu] [data-move=float]").TextContent.Trim());
 
         await cut.Tb().Dock().FloatAsync("Notes");
 
-        var window = cut.Find("[data-part=group][data-floating]");
+        var window = cut.DrawMenus().Find("[data-part=group][data-floating]");
         Assert.Equal("Window 3", window.QuerySelector("[role=tablist]")!.GetAttribute("aria-label"));
         Assert.Equal("Pin", window.QuerySelector("[data-move=dock]")!.TextContent.Trim());
         Assert.Equal(["Notes is loose"], Services.GetRequiredService<FakeAnnouncer>().Polite);
@@ -1915,7 +1916,7 @@ public class TbDockManagerTests : BunitContext
     public async Task Window_ShouldHaveAMoveButtonAndAGripThatAskTheScriptForSteps_WhenRendered()
     {
         var cut = RenderDock(Hike.Float("notes"), HikePanels);
-        var (move, grip) = (cut.Find("[data-floating] > [data-part=window-move]"),
+        var (move, grip) = (cut.DrawMenus().Find("[data-floating] > [data-part=window-move]"),
             cut.Find("[data-part=dock] > [data-part=window-grip]"));
 
         Assert.Equal(("Move the Notes window", "Resize the Notes window"),
@@ -1994,7 +1995,7 @@ public class TbDockManagerTests : BunitContext
         Assert.Contains("Arrows shift it", move.TextContent);
         Assert.Contains("Arrows size it", grip.TextContent);
         Assert.Equal(["West", "East", "North", "South", "Broader", "Slimmer", "Higher", "Lower"],
-            cut.FindAll("[data-step]:not([data-step=larger]):not([data-step=smaller])")
+            cut.DrawMenus().FindAll("[data-step]:not([data-step=larger]):not([data-step=smaller])")
                 .Select(item => item.TextContent.Trim()));
     }
 
@@ -2020,7 +2021,7 @@ public class TbDockManagerTests : BunitContext
         var cut = RenderDock(Hike, HikePanels);
         cut.Render(parameters => parameters.Add(dock => dock.Labels, new DockLabels { Moved = "{0} is in group {1}" }));
 
-        await cut.Find("[data-part=group-menu] [data-move-group='2']").ClickAsync();
+        await cut.DrawMenus().Find("[data-part=group-menu] [data-move-group='2']").ClickAsync();
 
         Assert.Equal(["Trails is in group 2"], Services.GetRequiredService<FakeAnnouncer>().Polite);
     }
@@ -2359,7 +2360,7 @@ public class TbDockManagerTests : BunitContext
         var button = OnceMade(cut, "[data-part=strip-button][data-panel=trails]");
 
         // The first group's menu acts on its showing panel, the trails.
-        await cut.Find("[data-part=group-menu] [data-move-hide=start]").ClickAsync();
+        await cut.DrawMenus().Find("[data-part=group-menu] [data-move-hide=start]").ClickAsync();
 
         Assert.Equal([Hike.AutoHide("trails", DockPosition.Start)], changes);
         var strip = cut.Find("[data-part=strip]");
@@ -2593,7 +2594,7 @@ public class TbDockManagerTests : BunitContext
     public async Task AutoHide_ShouldOfferASlidOutPanelWhatItCanDo_WhenItsMenuIsRendered()
     {
         var cut = RenderDock(Hike.Float("weather").AutoHide("notes", DockPosition.Top).Open("notes"), HikePanels);
-        var menu = cut.Find("[data-part=group][data-edge] [data-part=group-menu]");
+        var menu = cut.DrawMenus().Find("[data-part=group][data-edge] [data-part=group-menu]");
 
         // It docks, floats, goes to a group, a window, an edge of the dock or another strip, and closes; it has no
         // group to split or to fill the dock.
@@ -2606,7 +2607,7 @@ public class TbDockManagerTests : BunitContext
         Assert.Equal(4, menu.QuerySelectorAll("[data-move-edge]").Length);
         Assert.Empty(menu.QuerySelectorAll("[data-move-beside]"));
         // A docked group offers the four strips, and can't send a panel to the slid-out one.
-        var docked = cut.FindAll("[data-part=group-menu]")[0];
+        var docked = cut.DrawMenus().FindAll("[data-part=group-menu]")[0];
         Assert.Equal(4, docked.QuerySelectorAll("[data-move-hide]").Length);
         Assert.Equal(["Group 2: Weather"],
             docked.QuerySelectorAll("[data-move-group]").Select(item => item.TextContent.Trim()));
@@ -2688,7 +2689,8 @@ public class TbDockManagerTests : BunitContext
             Made("[data-part=strip-button][data-panel=notes]"), Made("[data-part=strip-button][data-panel=weather]"));
 
         // Close in the slid-out panel's menu gives the focus to the next button on its strip.
-        await cut.Find("[data-part=group][data-edge] [data-part=group-menu] [data-move=close]").ClickAsync();
+        await cut.DrawMenus().Find("[data-part=group][data-edge] [data-part=group-menu] [data-move=close]")
+            .ClickAsync();
 
         Assert.Equal(layout.Close("map"), changes[^1]);
         Assert.Equal(["Notes", "Weather"], dock.AutoHidden);
@@ -2806,7 +2808,7 @@ public class TbDockManagerTests : BunitContext
 
         Assert.Equal("Put away: At the start", cut.Find("[data-part=strip]").GetAttribute("aria-label"));
         Assert.Equal("Out for now", cut.Find("[data-edge] [role=tablist]").GetAttribute("aria-label"));
-        var menu = cut.FindAll("[data-part=group-menu]")[0];
+        var menu = cut.DrawMenus().FindAll("[data-part=group-menu]")[0];
         Assert.Contains("Put away", menu.TextContent);
 
         await menu.QuerySelector("[data-move-hide=top]")!.ClickAsync();
@@ -2834,14 +2836,14 @@ public class TbDockManagerTests : BunitContext
     public async Task PopOut_ShouldBeOfferedInEachGroupsMenu_WhenAllowPopOutIsOn()
     {
         var cut = RenderDock(Hike, HikePanels);
-        Assert.Empty(cut.FindAll("[data-move=pop-out]"));
+        Assert.Empty(cut.DrawMenus().FindAll("[data-move=pop-out]"));
         Assert.Equal("The panel \"Notes\" can't open in a window of its own: the dock's AllowPopOut is off, or the "
             + "panel's is.",
             (await Assert.ThrowsAsync<InvalidOperationException>(() => cut.Tb().Dock().PopOutAsync("Notes"))).Message);
 
         cut.Render(parameters => parameters.Add(dock => dock.AllowPopOut, true));
 
-        var items = cut.FindAll("[data-part=group-menu] [data-move=pop-out]");
+        var items = cut.DrawMenus().FindAll("[data-part=group-menu] [data-move=pop-out]");
         Assert.Equal(3, items.Count);
         Assert.All(items, item => Assert.Equal("Open in new window", item.TextContent.Trim()));
     }
@@ -2852,7 +2854,7 @@ public class TbDockManagerTests : BunitContext
         var cut = RenderPoppable(Hike, panels: [.. HikePanels.Select(Staying)]);
 
         // The notes have a group to themselves, and the other two groups still offer it.
-        Assert.Equal(2, cut.FindAll("[data-part=group-menu] [data-move=pop-out]").Count);
+        Assert.Equal(2, cut.DrawMenus().FindAll("[data-part=group-menu] [data-move=pop-out]").Count);
         Assert.Equal("The panel \"Notes\" can't open in a window of its own: the dock's AllowPopOut is off, or the "
             + "panel's is.",
             (await Assert.ThrowsAsync<InvalidOperationException>(() => cut.Tb().Dock().PopOutAsync("Notes"))).Message);
@@ -3060,7 +3062,7 @@ public class TbDockManagerTests : BunitContext
         var cut = RenderPoppable(Hike);
 
         // The script keeps the window a click opens for that panel, so two quick clicks don't share one.
-        Assert.All(cut.FindAll("[data-part=group]"), group =>
+        Assert.All(cut.DrawMenus().FindAll("[data-part=group]"), group =>
         {
             var showing = group.QuerySelector("[role=tab][aria-selected=true]")!.GetAttribute("data-panel");
             Assert.Equal(cut.Find($"[data-part=panel][data-panel={showing}]").Id,
@@ -3158,7 +3160,7 @@ public class TbDockManagerTests : BunitContext
 
         await cut.Tb().Dock().PopOutAsync("Notes");
 
-        var away = cut.Find("[data-part=away]");
+        var away = cut.DrawMenus().Find("[data-part=away]");
         Assert.Equal(("group", "Panels in their own windows"),
             (away.GetAttribute("role"), away.GetAttribute("aria-label")));
         var button = Assert.Single(away.QuerySelectorAll("[data-part=away-menu] [data-part=trigger]"));
@@ -3214,7 +3216,7 @@ public class TbDockManagerTests : BunitContext
         await dock.PopOutAsync("Notes");
         var tab = OnceMade(cut, "[role=tab][data-panel=notes]");
 
-        await cut.Find("[data-part=away] [data-away=return]").ClickAsync(new());
+        await cut.DrawMenus().Find("[data-part=away] [data-away=return]").ClickAsync(new());
 
         Assert.Empty(dock.PoppedOut);
         Assert.Empty(dock.Floating);
@@ -3390,7 +3392,7 @@ public class TbDockManagerTests : BunitContext
 
         // The weather closes while the notes are away, so they go back to their strip and not out over the dock.
         await dock.CloseAsync("Weather");
-        await cut.Find("[data-part=away] [data-away=return]").ClickAsync(new());
+        await cut.DrawMenus().Find("[data-part=away] [data-away=return]").ClickAsync(new());
 
         Assert.Equal(["Notes"], dock.AutoHidden);
         // The last focus the dock moved, after the one the closed tab's neighbor took.
@@ -3583,7 +3585,8 @@ public class TbDockManagerTests : BunitContext
             PopOutBlocked = "No window for {0}",
         }));
         var dock = cut.Tb().Dock();
-        Assert.All(cut.FindAll("[data-move=pop-out]"), item => Assert.Equal("Own window", item.TextContent.Trim()));
+        Assert.All(cut.DrawMenus().FindAll("[data-move=pop-out]"),
+            item => Assert.Equal("Own window", item.TextContent.Trim()));
 
         await dock.PopOutAsync("Notes");
         Assert.Equal("Back", cut.Find("[data-part=return]").TextContent.Trim());

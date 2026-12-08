@@ -161,7 +161,7 @@ public class TbSortableGroupTests : BunitContext
 
         await cut.InvokeAsync(() => Events(0).OnListKey("Pack food", "done"));
 
-        Assert.Contains(cut.FindAll(".tb-sortable")[1].QuerySelectorAll("[role=menuitem]"),
+        Assert.Contains(cut.DrawMenus().FindAll(".tb-sortable")[1].QuerySelectorAll("[role=menuitem]"),
             choice => choice.TextContent.Trim() == "Send to To do");
         announcer.WaitForAssertion(() => Assert.Equal("Pack food sent to Done, 1 of 2.",
             announcer.FindAll("[role=status] p").Last().TextContent));
@@ -171,7 +171,7 @@ public class TbSortableGroupTests : BunitContext
     public async Task Menu_ShouldOfferEachOtherListAndMoveTheItemToItsEnd_WhenOneIsChosen()
     {
         var cut = RenderBoard();
-        var menu = cut.FindAll(".tb-sortable")[0].QuerySelectorAll("[data-part=item]")[0];
+        var menu = cut.DrawMenus().FindAll(".tb-sortable")[0].QuerySelectorAll("[data-part=item]")[0];
         Assert.Contains("Left and Right", cut.Find($"#{menu.QuerySelector("[data-part=trigger]")!
             .GetAttribute("aria-describedby")}").TextContent);
 
@@ -179,7 +179,7 @@ public class TbSortableGroupTests : BunitContext
         await item.ClickAsync(new MouseEventArgs { Detail = 1 });
 
         Assert.Equal(["Book campsite", "Pack food"], _done);
-        Assert.DoesNotContain(cut.FindAll(".tb-sortable")[1].QuerySelectorAll("[role=menuitem]"),
+        Assert.DoesNotContain(cut.DrawMenus().FindAll(".tb-sortable")[1].QuerySelectorAll("[role=menuitem]"),
             choice => choice.TextContent.Trim() == "Move to Done");
     }
 
@@ -188,6 +188,7 @@ public class TbSortableGroupTests : BunitContext
     {
         // Two roots, as two parts of a page that render at different times.
         var todo = Render<TbSortable<string>>(parameters => Column(parameters, "todo", "To do", _todo));
+        todo.DrawMenus();
 
         Render<TbSortable<string>>(parameters => Column(parameters, "done", "Done", _done));
 
@@ -201,7 +202,7 @@ public class TbSortableGroupTests : BunitContext
 
         cut.FindComponents<TbSortable<string>>()[1].Render(parameters => parameters.Add(list => list.Group, null));
 
-        Assert.DoesNotContain(cut.FindAll(".tb-sortable")[0].QuerySelectorAll("[role=menuitem]"),
+        Assert.DoesNotContain(cut.DrawMenus().FindAll(".tb-sortable")[0].QuerySelectorAll("[role=menuitem]"),
             choice => choice.TextContent.Trim() == "Move to Done");
         Assert.False(cut.FindAll(".tb-sortable")[1].QuerySelector("ul")!.HasAttribute("data-group"));
     }

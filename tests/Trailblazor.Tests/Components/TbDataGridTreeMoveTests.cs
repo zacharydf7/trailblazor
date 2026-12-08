@@ -117,7 +117,7 @@ public class TbDataGridTreeMoveTests : BunitContext
         Assert.Equal("Up and Down move it past its neighbors, and Alt+Shift with the side arrows moves it into the "
             + "row above or out one level. Enter opens a menu of moves.",
             cut.Find($"[id='{trigger.GetAttribute("aria-describedby")}']").TextContent);
-        Assert.Equal(["up", "down", "in", "out"], cut.Tb().Grid("Folders").Row("Docs")
+        Assert.Equal(["up", "down", "in", "out"], cut.DrawMenus().Tb().Grid("Folders").Row("Docs")
             .QuerySelectorAll("[role=menuitem]").Select(item => item.GetAttribute("data-move")));
     }
 

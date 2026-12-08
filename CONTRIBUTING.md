@@ -477,13 +477,15 @@ the same rows.
   a `DataProvider` over such rows runs it.
 - `RenderBenchmarks`: a data grid of 1,000 and of 10,000 rows rendered whole, without paging or virtualization, and a
   tree view of as many items, arranged from a flat list by `ParentKeySelector` and rendered with every item open.
+  `GridWithHandles`, `TreeWithHandles` and `Sortable` render as many rows with move handles.
 - `SelectFilterBenchmarks`: one keystroke in the filter of a select with 100,000 options, for a query most options
   match and for one few match. A select with more than 100 options filters them in .NET and renders the rows in view.
 - `TelemetryBenchmarks`: one count of a control's use, with nothing listening and with a listener that takes every
   measurement.
 
-The grid and tree render statically with Blazor's `HtmlRenderer`, as a prerendered page does, so their times include
-writing the HTML but none of the browser's work, which `GridManyRowsTests` covers. `SelectFilterBenchmarks` renders in
+`Grid` and `Tree` render as a static page does, and the benchmarks with move handles as an interactive page's first
+render does. Both write HTML with Blazor's own renderer, so their times include that but none of the browser's work,
+which `GridManyRowsTests` covers. `SelectFilterBenchmarks` renders in
 bUnit, as on an interactive page. `FormBenchmarks` renders both ways: a static render keeps a native `<select>` with
 every option, which a page without scripts needs, while the interactive render is the dialog's case.
 

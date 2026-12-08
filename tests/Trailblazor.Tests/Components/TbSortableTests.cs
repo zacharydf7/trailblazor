@@ -219,10 +219,19 @@ public class TbSortableTests : BunitContext
     }
 
     [Fact]
+    public void Menu_ShouldNotBeDrawn_WhenItsHandleIsNotUsedYet()
+    {
+        var cut = RenderRules();
+
+        Assert.Equal(_rules.Count, Handles(cut).Count);
+        Assert.Empty(cut.FindAll("[role=menu]"));
+    }
+
+    [Fact]
     public async Task Menu_ShouldMoveTheItemOrOfferNothing_WhenAMoveIsChosenFromItsHandle()
     {
         var cut = RenderRules();
-        var choices = cut.FindAll("[data-part=handle]")[0].QuerySelectorAll("[role=menuitem]");
+        var choices = cut.DrawMenus().FindAll("[data-part=handle]")[0].QuerySelectorAll("[role=menuitem]");
 
         Assert.Equal(["Move up", "Move down", "Move to the start", "Move to the end"],
             choices.Select(choice => choice.TextContent.Trim()));
@@ -245,7 +254,7 @@ public class TbSortableTests : BunitContext
         Assert.Equal("Drag Block spam", Handles(cut)[0].GetAttribute("aria-label"));
         Assert.Equal("Use the arrows.",
             cut.Find($"#{Handles(cut)[0].GetAttribute("aria-describedby")}").TextContent.Trim());
-        Assert.Equal(["Up", "Down", "First", "Last"], cut.FindAll("[data-part=handle]")[0]
+        Assert.Equal(["Up", "Down", "First", "Last"], cut.DrawMenus().FindAll("[data-part=handle]")[0]
             .QuerySelectorAll("[role=menuitem]").Select(choice => choice.TextContent.Trim()));
         await cut.InvokeAsync(() => Events().OnKey("Block spam", "End"));
         announcer.WaitForAssertion(() => Assert.Equal("Block spam is now 3 of 3.",
@@ -314,6 +323,7 @@ public class TbSortableTests : BunitContext
 
         await OpenMoveMenuAsync(cut, 1);
         cut.Render();
+        cut.DrawMenus();
 
         // Move up and Move to start both go to the first place; the menu of the item below wasn't opened.
         Assert.Equal(["true", null, "true", null], MovesTurnedOff(cut, 1));
