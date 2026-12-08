@@ -20190,6 +20190,12 @@ public static class ExampleCatalog
                     + "function or template reads changes. Here `ItemText` reads whether lengths show in miles, and "
                     + "`RowsVersion` is given the same value: when it changes, compared with `Equals`, every row draws "
                     + "again. `RenderRows()` does the same from code.", typeof(TreeViewPageStateExample)),
+                new("row-version", "Items that change often", "New `Items`, `RefreshAsync`, a move or a rename normally "
+                    + "draws every row again, which is slow in a tree with thousands of rows. Give such a tree a "
+                    + "`RowVersion`, a function whose value changes whenever anything the item's row shows changes, "
+                    + "such as `item => item.UpdatedAt`. Then only the rows whose version, state or place changed draw "
+                    + "again. Here each count gives the tree new `Items`, and only the rows for that trail and its "
+                    + "region draw again.", typeof(TreeViewRowVersionExample)),
                 new("flat-data", "Flat data", "`ParentKeySelector` builds the tree from one list of every item, each "
                     + "naming its parent's key, with null for a root. Children keep the list's order.",
                     typeof(TreeViewFlatExample)),
@@ -20542,12 +20548,17 @@ public static class ExampleCatalog
                     + "opens or closes on Enter."),
                 new("With `Items`, choosing, opening or checking a row draws again only the rows that change, even "
                     + "when the page binds `SelectedKeys`, so a long tree stays quick without `Virtualize`. Every row "
-                    + "draws again when `RefreshAsync` runs, when the items or a tree-wide setting such as `Classes` "
-                    + "or `Disabled` change, or when a function or template changes to a different method, not just a "
+                    + "draws again when `RefreshAsync` runs or the items change, unless the tree has a "
+                    + "[`RowVersion`](components/tree-view#row-version); when a tree-wide setting such as `Classes` or "
+                    + "`Disabled` changes; or when a function or template changes to a different method, not just a "
                     + "new instance of the same lambda. A function, "
                     + "such as `ItemClass` or `ItemDisabled`, or a template that reads page state shows changes to "
                     + "that state only when `RowsVersion` changes or after a call to `RenderRows()`, as "
                     + "[Rows that read page state](components/tree-view#page-state) shows.") { Pitfall = true },
+                new("With a `RowVersion`, the version must cover everything a row shows, such as a count of its children. "
+                    + "A row that isn't drawn again keeps the item its templates were given, even when `Items` now "
+                    + "holds a newer copy, so a template's event handlers should look up the current item by its key.")
+                    { Pitfall = true },
                 new("Rows written as nested `TbTreeItem`s work from any component inside the tree. Each draws its row "
                     + "where it is written, followed by a `group` holding what is written inside it, so other content "
                     + "between rows shows in place and hides with its parent."),

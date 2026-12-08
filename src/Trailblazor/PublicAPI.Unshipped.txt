@@ -18,3 +18,5 @@ Trailblazor.TbGrid.MinColumnWidth.get -> string?
 Trailblazor.TbGrid.MinColumnWidth.set -> void
 Trailblazor.TbTreeView<TItem, TKey>.ItemMovePositions.get -> System.Func<TItem, Trailblazor.TreeMovePositions>?
 Trailblazor.TbTreeView<TItem, TKey>.ItemMovePositions.set -> void
+Trailblazor.TbTreeView<TItem, TKey>.RowVersion.get -> System.Func<TItem, object?>?
+Trailblazor.TbTreeView<TItem, TKey>.RowVersion.set -> void

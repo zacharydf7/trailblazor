@@ -22,6 +22,17 @@ public class TreeViewExampleTests : DocsTest
     }
 
     [Fact]
+    public async Task RowVersionExample_ShouldShowTheTrailsAndItsRegionsNewCounts_WhenAHikerIsCounted()
+    {
+        var cut = Render<TreeViewRowVersionExample>();
+
+        await cut.Tb().Button("Count a hiker on Cedar Flats").ClickAsync();
+
+        Assert.Equal(["North ridge: 21", "Pine Hollow loop: 13", "Eagle Ridge traverse: 8", "River valley: 11",
+            "Cedar Flats: 5", "Mill Creek: 6"], cut.Tb().Tree("Hikers today").Texts);
+    }
+
+    [Fact]
     public void LoadExample_ShouldShowTheLoadingRowThenTheChildren_WhenARowOpens()
     {
         var cut = Render<TreeViewLoadExample>();

@@ -1188,6 +1188,77 @@ public class TbTreeViewTests : BunitContext
     }
 
     [Fact]
+    public void RowVersion_ShouldDrawOnlyTheRowsThatChanged_WhenGivenNewItems()
+    {
+        var cut = RenderPlaces(Regions("Far"), parameters => parameters.Add(tree => tree.RowVersion, place => place.Name)
+            .Add(tree => tree.InitialExpandDepth, 1));
+        var drawn = DrawnSince(cut);
+
+        cut.Render(parameters => parameters.Add(tree => tree.Items, Regions("Near")));
+
+        Assert.Equal(["302"], drawn());
+        Assert.Equal("Near", Row(cut, "302").GetAttribute("data-text"));
+
+        // New instances every time, so without a version each row draws again.
+        static IReadOnlyList<Place> Regions(string name) => [.. Enumerable.Range(1, 10).Select(region =>
+            new Place(region * 100, $"Region {region}", Children: [.. Enumerable.Range(1, 5).Select(trail =>
+                new Place((region * 100) + trail, (region, trail) == (3, 2) ? name : $"Trail {trail}"))]))];
+    }
+
+    [Theory]
+    [InlineData(true, new[] { "2" })]
+    [InlineData(false, new[] { "1", "2", "3" })]
+    public async Task RowVersion_ShouldDrawOnlyTheRowsThatChanged_WhenRefreshed(bool versioned, string[] expected)
+    {
+        var names = new Dictionary<int, string> { [1] = "North", [2] = "East", [3] = "South" };
+        var cut = RenderPlaces([new(1, ""), new(2, ""), new(3, "")], parameters => parameters
+            .Add(tree => tree.ItemText, place => names[place.Id])
+            .Add(tree => tree.RowVersion, versioned ? place => names[place.Id] : null), nested: false);
+        var drawn = DrawnSince(cut);
+        names[2] = "Far East";
+
+        await cut.InvokeAsync(cut.Instance.RefreshAsync);
+
+        Assert.Equal(expected, drawn());
+        Assert.Equal(["North", "Far East", "South"], Texts(cut));
+    }
+
+    [Fact]
+    public async Task RowVersion_ShouldDrawOnlyTheRowsThatChanged_WhenADropIsApplied()
+    {
+        var names = new Dictionary<int, string> { [1] = "North", [2] = "East", [3] = "South" };
+        var cut = RenderPlaces([new(1, ""), new(2, ""), new(3, "")], parameters => parameters
+            .Add(tree => tree.ItemText, place => names[place.Id]).Add(tree => tree.RowVersion, place => names[place.Id])
+            .Add(tree => tree.OnMove, (TreeMove<Place> _) => names[3] = "Deep South"), nested: false);
+        var drawn = DrawnSince(cut);
+
+        await cut.Find(".tb-tree").TriggerEventAsync("ontbtreedrop",
+            new TreeDropEventArgs { Rows = ["2"], Target = "1", Position = TreeMovePosition.Before });
+
+        Assert.Equal(["3"], drawn());
+    }
+
+    [Fact]
+    public async Task Activate_ShouldPassTheCurrentItem_WhenTheRowsVersionHasNotChanged()
+    {
+        var cut = RenderPlaces([new(1, "North")], parameters => parameters.Add(tree => tree.RowVersion, place => place.Id),
+            nested: false);
+        cut.Render(parameters => parameters.Add(tree => tree.Items, [new(1, "Far north")]));
+
+        await Row(cut, "1").DoubleClickAsync(new());
+
+        Assert.Equal(["Far north"], _activated);
+    }
+
+    // The keys of the rows drawn again since it was called.
+    private static Func<IEnumerable<string>> DrawnSince(IRenderedComponent<TbTreeView<Place, int>> cut)
+    {
+        var before = cut.FindComponents<TreeItemRow>().Select(row => (Row: row, row.RenderCount)).ToList();
+        return () => before.Where(drawn => drawn.Row.RenderCount > drawn.RenderCount)
+            .Select(drawn => drawn.Row.Find("[role=treeitem]").GetAttribute("data-key")!);
+    }
+
+    [Fact]
     public void Toggle_ShouldLeaveTheRowsBelowAlone_WhenARowOpens()
     {
         var cut = RenderPlaces(Nested);

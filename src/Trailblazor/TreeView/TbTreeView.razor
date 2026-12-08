@@ -211,7 +211,7 @@
                         @InsertTemplate(new(default, 0))
                     </span>
                 }
-                @if (InsertBelow(node, context) is { } below)
+                @if (InsertBelow(node) is { } below)
                 {
                     <span data-part="insert" class="@ClassNames.Join("tb-tree__insert", Classes?.Insert)"
                           @onclick:stopPropagation

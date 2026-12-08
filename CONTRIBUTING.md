@@ -480,12 +480,14 @@ the same rows.
   `GridWithHandles`, `TreeWithHandles` and `Sortable` render as many rows with move handles.
 - `SelectFilterBenchmarks`: one keystroke in the filter of a select with 100,000 options, for a query most options
   match and for one few match. A select with more than 100 options filters them in .NET and renders the rows in view.
+- `TreeRefreshBenchmarks`: `RefreshAsync` on a tree view of 3,000 rows after one changed, with a `RowVersion` and
+  without one.
 - `TelemetryBenchmarks`: one count of a control's use, with nothing listening and with a listener that takes every
   measurement.
 
 `Grid` and `Tree` render as a static page does, and the benchmarks with move handles as an interactive page's first
 render does. Both write HTML with Blazor's own renderer, so their times include that but none of the browser's work,
-which `GridManyRowsTests` covers. `SelectFilterBenchmarks` renders in
+which `GridManyRowsTests` covers. `SelectFilterBenchmarks` and `TreeRefreshBenchmarks` render in
 bUnit, as on an interactive page. `FormBenchmarks` renders both ways: a static render keeps a native `<select>` with
 every option, which a page without scripts needs, while the interactive render is the dialog's case.
 

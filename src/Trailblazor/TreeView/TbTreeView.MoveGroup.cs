@@ -128,8 +128,7 @@ public partial class TbTreeView<TItem, TKey> : ITreeMoveList<TItem>
     // move from a menu takes focus to its row.
     async Task ITreeMoveList<TItem>.TookAsync(TreeMove<TItem> move, bool follow)
     {
-        _rowVersion++;
-        Rebuild();
+        RebuildChanged();
         StateHasChanged();
         // A struct's default, the target in an empty tree, may have no key.
         if (move is { Target: { } target, Position: TreeMovePosition.Inside } && KeyOf(target) is TKey key)
@@ -188,8 +187,7 @@ public partial class TbTreeView<TItem, TKey> : ITreeMoveList<TItem>
         }
 
         Telemetry.Used(TelemetryName, "move", input);
-        _rowVersion++;
-        Rebuild();
+        RebuildChanged();
         StateHasChanged();
     }
 

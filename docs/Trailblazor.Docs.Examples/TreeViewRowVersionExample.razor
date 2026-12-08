@@ -1,0 +1,28 @@
+<TbStack Gap="3" Align="Align.Start">
+    <TbButton OnClick="CountHiker">Count a hiker on Cedar Flats</TbButton>
+    <TbTreeView TItem="Place" TKey="int" AriaLabel="Hikers today" Items="_regions" KeySelector="place => place.Id"
+                ChildrenSelector="place => place.Trails" InitialExpandDepth="1"
+                ItemText="@(place => $"{place.Name}: {place.Hikers}")" RowVersion="place => place.Hikers" />
+</TbStack>
+
+@code {
+    private int _cedarFlats = 4;
+    private Place[] _regions = [];
+
+    protected override void OnInitialized() => _regions = Load();
+
+    private void CountHiker()
+    {
+        _cedarFlats++;
+        _regions = Load();
+    }
+
+    // Every place is a new object, as when an app loads them again.
+    private Place[] Load() =>
+    [
+        new(1, "North ridge", 21, [new(2, "Pine Hollow loop", 13), new(3, "Eagle Ridge traverse", 8)]),
+        new(4, "River valley", 6 + _cedarFlats, [new(5, "Cedar Flats", _cedarFlats), new(6, "Mill Creek", 6)]),
+    ];
+
+    private sealed record Place(int Id, string Name, int Hikers, Place[]? Trails = null);
+}

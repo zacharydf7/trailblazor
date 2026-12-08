@@ -23,6 +23,7 @@ internal sealed class TreeItemRow : FieldHost
 
 // What a tree row shows that the tree can change by itself, with the row's template context compared by value. The
 // version goes up when what the rows show from the tree's parameters changes, when RenderRows or RefreshAsync runs, or
-// when a drop is applied, which covers the rest: the items, the templates and the functions that style them.
-internal readonly record struct TreeRowState(int Version, int Index, int? Place, int? Inside, bool TabStop, int SetSize,
-    int Position, object Context, object? Rename, object? MenuMoves);
+// when a drop is applied, which covers the rest: the items, the templates and the functions that style them. With a
+// RowVersion, RefreshAsync, a drop and new items leave it alone, and ItemVersion says whether the item changed.
+internal readonly record struct TreeRowState(int Version, int Index, object? InsertParent, int? Place, int? Inside,
+    bool TabStop, int SetSize, int Position, object Context, object? ItemVersion, object? Rename, object? MenuMoves);

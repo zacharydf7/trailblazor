@@ -46,7 +46,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     private List<TreeNode<TItem>> _roots = [];
     private List<TreeRow<TItem>> _rows = [];
     private int[] _inside = [];
-    private int _rowVersion;
+    private int _rowsVersion;
     private HashSet<object> _keep = [];
     private HashSet<object> _matches = [];
     private HashSet<object> _matchAncestors = [];
@@ -202,6 +202,15 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     /// with <c>Equals</c>, every row draws again, as <see cref="RenderRows"/> does.</summary>
     [Parameter]
     public object? RowsVersion { get; set; }
+
+    /// <summary>Gives an item's version, a value that changes whenever anything its row shows changes, such as
+    /// <c>item => item.UpdatedAt</c>. With it, new <see cref="Items"/>, <see cref="RefreshAsync"/>, a move or a rename
+    /// draws again only the rows whose version, state or place changed, rather than every row, so a long tree that
+    /// changes often stays quick. Versions are compared with <c>Equals</c> each time the tree renders, and the items
+    /// themselves aren't compared: a row that isn't drawn again keeps the item its templates were last given. A tree
+    /// with both an <see cref="InsertTemplate"/> and a <see cref="Filter"/> still draws every row again.</summary>
+    [Parameter]
+    public Func<TItem, object?>? RowVersion { get; set; }
 
     /// <summary>The keys of the open rows. Bind it with <c>@bind-ExpandedKeys</c> to open rows from code or to save
     /// them. A <see cref="TbTreeItem{TItem}"/> with no value has no key, so it opens and closes only by the user,
@@ -462,7 +471,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         if (!rowsFor.Equals(_rowsFor))
         {
             _rowsFor = rowsFor;
-            _rowVersion++;
+            _rowsVersion++;
         }
 
         if (ChildContent is not null && (Items.Any() || ChildrenSelector is not null || ParentKeySelector is not null
@@ -515,9 +524,14 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         JoinMoveGroup();
     }
 
+    private object BuiltFor => (Items, ArrangedBy);
+
     // Markup makes a new delegate on every render, so selectors are compared by method.
-    private object BuiltFor => (Items, ChildContent, KeySelector?.Method, ChildrenSelector?.Method,
+    private object ArrangedBy => (ChildContent, KeySelector?.Method, ChildrenSelector?.Method,
         ParentKeySelector?.Method, HasChildren?.Method, LoadChildren is null);
+
+    // With a filter, an insert slot's index counts hidden rows, so it can change while the row's state doesn't.
+    private bool DrawsByVersion => RowVersion is not null && (InsertTemplate is null || Filter is null);
 
     // A tree must hold rows, so one with none is a group; its message, when shown, can hold a button of the app's own.
     private bool IsEmpty => _rows.Count == 0 && (ChildContent is null || _itemsRegistered);
@@ -526,7 +540,8 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
 
     // What a row shows beyond its context. Markup makes new functions and templates on every render, so they're
     // compared by method.
-    private object RowsFor => (BuiltFor, Classes, Labels, Disabled, SelectionMode, Checkable, CascadeChecks, Virtualize,
+    private object RowsFor => (DrawsByVersion ? null : Items, ArrangedBy, RowVersion?.Method, Classes, Labels, Disabled,
+        SelectionMode, Checkable, CascadeChecks, Virtualize,
         (ItemText?.Method, ItemIcon?.Method, ItemClass?.Method, ItemAttributes?.Method, ItemSelectable?.Method,
             ItemDisabled?.Method, ItemMovable?.Method, OnMove.HasDelegate, ShowMoveHandles, MovePositions,
             ItemMovePositions?.Method, ItemRenamable?.Method, OnRename.HasDelegate),
@@ -534,12 +549,13 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
 
     /// <summary>Draws every row again. Call it after changing page state that a template, or a function such as
     /// <see cref="ItemClass"/> or <see cref="ItemDisabled"/>, reads. A <see cref="RowsVersion"/> does the same
-    /// whenever its value changes. A parent render draws every row again only when the items or a tree-wide setting
-    /// such as <see cref="Classes"/> or <see cref="Disabled"/> change, or a function or template changes to a
-    /// different method; a row whose own state changes, such as being selected or opened, still draws again.</summary>
+    /// whenever its value changes. A parent render draws every row again only when the items (without a
+    /// <see cref="RowVersion"/>) or a tree-wide setting such as <see cref="Classes"/> or <see cref="Disabled"/> change,
+    /// or a function or template changes to a different method; a row whose own state changes, such as being selected
+    /// or opened, still draws again.</summary>
     public void RenderRows()
     {
-        _rowVersion++;
+        _rowsVersion++;
         StateHasChanged();
     }
 
@@ -550,10 +566,21 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     /// </summary>
     public Task RefreshAsync()
     {
-        _rowVersion++;
-        Rebuild();
+        RebuildChanged();
         StateHasChanged();
         return LoadOpenRowsAsync();
+    }
+
+    // Rebuilds the rows after the app may have changed its items in place. Without versions to say which rows changed,
+    // every row draws again.
+    private void RebuildChanged()
+    {
+        if (!DrawsByVersion)
+        {
+            _rowsVersion++;
+        }
+
+        Rebuild();
     }
 
     private void Rebuild()
@@ -1455,17 +1482,20 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     // A slot below an open row inserts its first child, even in an empty one, unless its children are loading or
     // failed to load; otherwise it inserts just after the row. A row with no value can't be named as the parent, so no
     // slot goes inside one.
-    private TreeInsertContext<TItem>? InsertBelow(TreeNode<TItem> node, TreeItemContext<TItem, TKey> context)
+    private TreeInsertContext<TItem>? InsertBelow(TreeNode<TItem> node)
     {
-        var inside = context.Expanded && !node.LoadsChildren;
-        if ((inside ? node : node.Parent) is { } parent && !HasValue(parent))
+        var parent = InsertParent(node);
+        if (parent is not null && !HasValue(parent))
         {
             return null;
         }
 
-        return inside ? new(node.Item, 0)
-            : new(node.Parent is { } above ? above.Item : default, Siblings(node).ToList().IndexOf(node) + 1);
+        return parent == node ? new(node.Item, 0)
+            : new(parent is null ? default : parent.Item, Siblings(node).ToList().IndexOf(node) + 1);
     }
+
+    private TreeNode<TItem>? InsertParent(TreeNode<TItem> node) =>
+        IsOpen(node) && !node.LoadsChildren ? node : node.Parent;
 
     // A row inside another row that moves goes with it, so only the outermost rows are moved.
     private List<TreeNode<TItem>> NodesOf(IEnumerable<string> ids)
@@ -1633,8 +1663,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         Telemetry.Used(TelemetryName, "move");
         await OnMove.InvokeAsync(MoveOf(sources, target, position));
         // The app applies a move to its items, often in place, so the rows are built again from them.
-        _rowVersion++;
-        Rebuild();
+        RebuildChanged();
         StateHasChanged();
         Announcer.Polite(string.Format(CultureInfo.CurrentCulture, said, moved, TextOf(target)));
         if (position == TreeMovePosition.Inside)
@@ -1781,7 +1810,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
                 if (!_slottedEnds && slot.Content is not null)
                 {
                     _slottedEnds = true;
-                    _rowVersion++;
+                    _rowsVersion++;
                     StateHasChanged();
                 }
             };
@@ -2178,8 +2207,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
 
                     Telemetry.Used(TelemetryName, "rename");
                     // The app renames its item, often in place, so the rows are built again from the items.
-                    _rowVersion++;
-                    Rebuild();
+                    RebuildChanged();
                     Announcer.Polite(string.Format(CultureInfo.CurrentCulture,
                         Labels.Renamed ?? Localizer[TbStrings.TreeViewRenamed], rename.Text,
                         _nodes.TryGetValue(rename.Key, out var renamed) ? TextOf(renamed) : text));
@@ -2225,10 +2253,14 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         var node = row.Node;
         builder.OpenComponent<TreeItemRow>(0);
         builder.SetKey(node.Key);
-        // Only the insert slots show a row's index, so without them a row that moves down needn't draw again.
-        builder.AddComponentParameter(1, nameof(TreeItemRow.State), new TreeRowState(_rowVersion,
-            InsertTemplate is null ? 0 : index, place,
-            Virtualize ? _inside[index] : null, node.Id == focusId, row.SetSize, row.Position, ContextOf(node),
+        var context = ContextOf(node);
+        // Only the insert slots show a row's index and parent, so without them a row that moves down needn't draw again.
+        (object, object?)? insertParent = InsertTemplate is not null && InsertParent(node) is { } parent
+            ? (parent.Key, RowVersion?.Invoke(parent.Item)) : null;
+        builder.AddComponentParameter(1, nameof(TreeItemRow.State), new TreeRowState(_rowsVersion,
+            InsertTemplate is null ? 0 : index, insertParent, place,
+            Virtualize ? _inside[index] : null, node.Id == focusId, row.SetSize, row.Position,
+            DrawsByVersion ? context with { Item = default! } : context, RowVersion?.Invoke(node.Item),
             Equals(_rename?.Key, node.Key) ? _rename : null, Equals(_menuMoves?.Key, node.Key) ? _menuMoves : null));
         builder.AddComponentParameter(2, nameof(TreeItemRow.ChildContent),
             (RenderFragment)(rowBuilder => RenderRow(rowBuilder, row, index, place, focusId)));

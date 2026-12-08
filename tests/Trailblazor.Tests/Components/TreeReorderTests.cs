@@ -510,6 +510,32 @@ public class TreeReorderTests : BunitContext
             cut.FindAll("[data-part=insert]").Select(slot => slot.TextContent.Trim()));
     }
 
+    [Theory]
+    [InlineData(1, "Far north")]
+    [InlineData(4, "South")]
+    public void InsertTemplate_ShouldNameTheNewParent_WhenAChildsVersionHasNotChanged(int id, string name)
+    {
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.RowVersion, place => place.Name)
+            .Add(tree => tree.ExpandedKeys, [1, 4]).Add(tree => tree.InsertTemplate, SlotPlace),
+            [new(1, "North", [new(2, "Ridge")])]);
+
+        cut.Render(parameters => parameters.Add(tree => tree.Items, [new(id, name, [new(2, "Ridge")])]));
+
+        Assert.Equal(["top:0", $"{name}:0", $"{name}:1"], Slots(cut));
+    }
+
+    [Fact]
+    public void InsertTemplate_ShouldGiveTheNewIndex_WhenAFilterHidesARowThatChangedIt()
+    {
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.RowVersion, place => place.Name)
+            .Add(tree => tree.Filter, place => place.Id == 2).Add(tree => tree.InsertTemplate, SlotPlace),
+            [new(1, "North"), new(2, "South")]);
+
+        cut.Render(parameters => parameters.Add(tree => tree.Items, [new(1, "North"), new(3, "East"), new(2, "South")]));
+
+        Assert.Equal(["top:0", "top:3"], Slots(cut));
+    }
+
     [Fact]
     public void Render_ShouldPutTheSlotBelowAnOpenEmptyParentInsideIt_WhenHasChildrenNamesItAParent()
     {
