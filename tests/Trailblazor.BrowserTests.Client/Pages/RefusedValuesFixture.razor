@@ -1,4 +1,5 @@
 @page "/refused-values"
+@using System.Globalization
 
 @* The fields whose browser state Blazor must put back, on a page that counts each change and refuses it: with Value and
    ValueChanged in the first section, and @@bind-Value:get and :set in the second. The other sections take every change. *@
@@ -17,9 +18,9 @@
         <TbRadio TValue="string" Value="@("Oak")">Oak</TbRadio>
     </TbRadioGroup>
     <TbRating Label="Rating" Value="2" ValueChanged="RefuseRating" />
-    <TbDatePicker TDate="DateOnly" Label="Date" Value="Day" ValueChanged="RefuseDay" />
-    <TbTimePicker TTime="TimeOnly" Label="Time" Value="Time" ValueChanged="RefuseTime" />
-    <TbDateTimePicker TDateTime="DateTime" Label="Start" Value="Start" ValueChanged="RefuseStart" />
+    <TbDatePicker Culture="English" TDate="DateOnly" Label="Date" Value="Day" ValueChanged="RefuseDay" />
+    <TbTimePicker Culture="English" TTime="TimeOnly" Label="Time" Value="Time" ValueChanged="RefuseTime" />
+    <TbDateTimePicker Culture="English" TDateTime="DateTime" Label="Start" Value="Start" ValueChanged="RefuseStart" />
     <TbColorPicker Label="Color" Palette="Colors" Value="#ff0000" ValueChanged="RefuseText" />
     <TbSignaturePad Label="Signature" Value="Signed" ValueChanged="RefuseSignature" />
     <TbTagInput Label="Tags" Value="Trees" ValueChanged="RefuseTrees" />
@@ -38,18 +39,19 @@
         <TbRadio TValue="string" Value="@("Oak")">Oak</TbRadio>
     </TbRadioGroup>
     <TbRating Label="Rating" @bind-Value:get="Two" @bind-Value:set="RefuseRating" />
-    <TbDatePicker TDate="DateOnly" Label="Date" @bind-Value:get="Day" @bind-Value:set="RefuseDay" />
-    <TbTimePicker TTime="TimeOnly" Label="Time" @bind-Value:get="Time" @bind-Value:set="RefuseTime" />
-    <TbDateTimePicker TDateTime="DateTime" Label="Start" @bind-Value:get="Start" @bind-Value:set="RefuseStart" />
+    <TbDatePicker Culture="English" TDate="DateOnly" Label="Date" @bind-Value:get="Day" @bind-Value:set="RefuseDay" />
+    <TbTimePicker Culture="English" TTime="TimeOnly" Label="Time" @bind-Value:get="Time" @bind-Value:set="RefuseTime" />
+    <TbDateTimePicker Culture="English" TDateTime="DateTime" Label="Start" @bind-Value:get="Start"
+                      @bind-Value:set="RefuseStart" />
     <TbColorPicker Label="Color" Palette="Colors" @bind-Value:get="Red" @bind-Value:set="RefuseText" />
     <TbSignaturePad Label="Signature" @bind-Value:get="Signed" @bind-Value:set="RefuseSignature" />
     <TbTagInput Label="Tags" @bind-Value:get="Trees" @bind-Value:set="RefuseTrees" />
     <TbRichTextEditor Label="Notes" @bind-Value:get="Html" @bind-Value:set="RefuseText" />
 </section>
 <section aria-label="Kept">
-    <TbDatePicker TDate="DateOnly" Label="Date" @bind-Value="_day" />
-    <TbTimePicker TTime="TimeOnly" Label="Time" @bind-Value="_time" />
-    <TbDateTimePicker TDateTime="DateTime" Label="Start" @bind-Value="_start" />
+    <TbDatePicker Culture="English" TDate="DateOnly" Label="Date" @bind-Value="_day" />
+    <TbTimePicker Culture="English" TTime="TimeOnly" Label="Time" @bind-Value="_time" />
+    <TbDateTimePicker Culture="English" TDateTime="DateTime" Label="Start" @bind-Value="_start" />
 </section>
 <section aria-label="Add">
     <TbForm OnSubmit="Add">
@@ -60,6 +62,9 @@
 </section>
 
 @code {
+    // The tests type and read dates and times as English writes them, whatever the machine's culture.
+    private static readonly CultureInfo English = new("en-US");
+
     private static readonly IReadOnlyList<string> Colors = ["#ff0000", "#0000ff"];
 
     private static readonly Signature Signed = new([new([new(50, 50), new(150, 120)])]);
