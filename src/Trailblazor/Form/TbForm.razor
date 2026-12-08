@@ -595,7 +595,11 @@
         await ReportAsync();
     }
 
-    internal void Add(IFormField field) => _fields.Add(field);
+    internal void Add(IFormField field)
+    {
+        _fields.Add(field);
+        ReportNewFields();
+    }
 
     internal void Add(TbValidationSummary summary) => _summaries.Add(summary);
 
@@ -634,7 +638,21 @@
         }
     }
 
-    internal void Remove(IFormField field) => _fields.Remove(field);
+    internal void Remove(IFormField field)
+    {
+        if (_fields.Remove(field))
+        {
+            ReportNewFields();
+        }
+    }
+
+    // A component inside the form can add or remove a field without the form rendering, and with
+    // ValidateRenderedFieldsOnly the model passes or fails by the fields there are.
+    private void ReportNewFields()
+    {
+        _modelPasses = null;
+        ReportFromEvent();
+    }
 
     private async Task SubmitAsync(EditContext context)
     {

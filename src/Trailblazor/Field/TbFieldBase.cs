@@ -189,7 +189,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     public RenderFragment<FieldValidationStatus>? StatusTemplate { get; set; }
 
     /// <summary>Raised when <see cref="ValidationStatus"/> changes, such as to turn off a submit button while a
-    /// check runs.</summary>
+    /// check runs. A field removed from the page goes back to <see cref="FieldValidationStatus.None"/>.</summary>
     [Parameter]
     public EventCallback<FieldValidationStatus> ValidationStatusChanged { get; set; }
 
@@ -1420,9 +1420,14 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         _disposed = true;
         OnDisposed();
         _checking?.Cancel();
-        _form?.Remove(this);
         _editorFields?.Remove(this);
         DetachEditContext();
+        _form?.Remove(this);
         WithdrawFixedErrors([]);
+        if (_reportedStatus != FieldValidationStatus.None)
+        {
+            _reportedStatus = FieldValidationStatus.None;
+            _ = ValidationStatusChanged.InvokeAsync(FieldValidationStatus.None);
+        }
     }
 }
