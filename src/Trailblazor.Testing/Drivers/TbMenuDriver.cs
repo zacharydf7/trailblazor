@@ -1,0 +1,172 @@
+using AngleSharp.Dom;
+using Bunit;
+using Microsoft.AspNetCore.Components.Web;
+
+namespace Trailblazor.Testing;
+
+/// <summary>A <c>TbMenu</c>, found by its trigger's name.</summary>
+public sealed class TbMenuDriver
+{
+    internal const string Items = "[role=menuitem]:not([data-part=submenu-trigger]), [role=menuitemcheckbox], "
+        + "[role=menuitemradio]";
+
+    private readonly string _trigger;
+    private readonly Func<string, IReadOnlyList<IElement>> _findAll;
+    private readonly ScriptCalls _scripts;
+
+    internal TbMenuDriver(string trigger, Func<string, IReadOnlyList<IElement>> findAll, ScriptCalls scripts) =>
+        (_trigger, _findAll, _scripts) = (trigger, findAll, scripts);
+
+    /// <summary>The menu, around its trigger and its list.</summary>
+    public IElement Element => Trigger().Closest(".tb-menu")!;
+
+    /// <summary>Whether the menu is open. Its items can be in the markup either way, so this reads the menu's own state.
+    /// </summary>
+    public bool IsOpen => !Waits(Trigger()) && ListOf(Trigger()).HasAttribute("data-open");
+
+    /// <summary>Opens the menu, as clicking its trigger does. An open menu is left as it is. Throws for a disabled
+    /// menu, or one on a static page, which opens natively, without the script that tells the app it's open.</summary>
+    public async Task OpenAsync() => await SetOpenAsync(true);
+
+    /// <summary>Closes the menu, as pressing Escape does. A closed menu is left as it is. Throws for an open menu on
+    /// a static page, as <see cref="OpenAsync"/> does.</summary>
+    public async Task CloseAsync() => await SetOpenAsync(false);
+
+    /// <summary>Clicks the item with this name, through the submenus named before it, as in
+    /// <c>ChooseAsync("Export", "PDF")</c>. A checkbox or radio item is clicked the same way, and a link item also
+    /// takes the test's <c>NavigationManager</c> to its address, unless it opens in a new tab. Throws for a disabled
+    /// menu or item, a name the menu doesn't have, or a button item on a static page, where only links work.</summary>
+    public async Task ChooseAsync(params string[] path)
+    {
+        ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
+        var trigger = await DrawnAsync(EnabledTrigger);
+        var item = Find(ListAt(trigger, path[..^1]), path[^1], Items, "item");
+        await ClickAsync(trigger, item);
+        _scripts.Follow(item);
+    }
+
+    /// <summary>Whether the checkbox or radio item with this name, through the submenus named before it, is checked.
+    /// Reads it whether the menu is open or not. If a menu with <c>AttachOnFirstUse</c> hasn't been used yet, this points
+    /// at its trigger first, which draws the items. Throws for a name the menu doesn't have as a checkbox or radio item.</summary>
+    public bool IsChecked(params string[] path)
+    {
+        ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
+        return Find(ListAt(DrawnTrigger(), path[..^1]), path[^1], "[role=menuitemcheckbox], [role=menuitemradio]",
+            "checkbox or radio item").GetAttribute("aria-checked") == "true";
+    }
+
+    /// <summary>Whether the item with this name, through the submenus named before it, is disabled. Reads it
+    /// whether the menu is open or not. If a menu with <c>AttachOnFirstUse</c> hasn't been used yet, this points at its
+    /// trigger first, which draws the items. Throws for a name the menu doesn't have.</summary>
+    public bool IsDisabled(params string[] path)
+    {
+        ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
+        return Find(ListAt(DrawnTrigger(), path[..^1]), path[^1],
+            "[role=menuitem], [role=menuitemcheckbox], [role=menuitemradio]", "item").GetAttribute("aria-disabled")
+            == "true";
+    }
+
+    // The list the trigger opens, or the one reached through these submenus.
+    private IElement ListAt(IElement trigger, string[] submenus)
+    {
+        var list = ListOf(trigger);
+        foreach (var name in submenus)
+        {
+            list = ListOf(Find(list, name, "[data-part=submenu-trigger]", "submenu"));
+        }
+
+        return list;
+    }
+
+    internal static Task ClickAsync(IElement trigger, IElement item)
+    {
+        if (item.GetAttribute("aria-disabled") == "true")
+        {
+            throw new InvalidOperationException($"The menu item \"{Choices.NameOf(item)}\" is disabled.");
+        }
+
+        if (trigger.HasAttribute("data-static") && item.TagName != "A")
+        {
+            throw new InvalidOperationException(
+                "This menu is on a static page, where only its links work; render it on an interactive page.");
+        }
+
+        return item.ClickAsync(new MouseEventArgs { Detail = 1 });
+    }
+
+    // The script tells the menu it opened or closed.
+    private async Task SetOpenAsync(bool open)
+    {
+        if (IsOpen == open)
+        {
+            return;
+        }
+
+        // Escape still closes a disabled menu that the app opened from code.
+        await ToggleAsync(_scripts, open ? EnabledTrigger : Trigger, open);
+    }
+
+    internal static async Task ToggleAsync(ScriptCalls scripts, Func<IElement> find, bool open)
+    {
+        var trigger = await DrawnAsync(find);
+        if (trigger.HasAttribute("data-static"))
+        {
+            throw new InvalidOperationException($"The menu \"{Choices.NameOf(trigger)}\" is on a static page, where it "
+                + "opens without its script; render it on an interactive page.");
+        }
+
+        var events = scripts.Menu(trigger.GetAttribute("aria-controls"));
+        await scripts.InvokeAsync(() => events.OnToggle(open));
+    }
+
+    // A menu that attaches on first use has no items until its trigger is pointed at, so this points at it. The trigger
+    // is found again after that, since bUnit's elements don't follow a new render.
+    internal static async Task<IElement> DrawnAsync(Func<IElement> find)
+    {
+        var trigger = find();
+        if (!Waits(trigger))
+        {
+            return trigger;
+        }
+
+        await trigger.PointerEnterAsync(new PointerEventArgs());
+        return find();
+    }
+
+    private static bool Waits(IElement trigger) => trigger.HasAttribute("data-attach-on-use");
+
+    private IElement DrawnTrigger() => DrawnAsync(Trigger).GetAwaiter().GetResult();
+
+    private IElement EnabledTrigger()
+    {
+        var trigger = Trigger();
+        return trigger.HasAttribute("disabled") || trigger.GetAttribute("aria-disabled") == "true"
+            ? throw new InvalidOperationException($"The menu \"{_trigger}\" is disabled.") : trigger;
+    }
+
+    private IElement Trigger()
+    {
+        var triggers = _findAll("[aria-haspopup=menu][data-part=trigger]")
+            .Where(button => Choices.NameOf(button) == _trigger).ToList();
+        return triggers.Count == 1 ? triggers[0]
+            : throw new InvalidOperationException(
+                $"Expected one menu trigger named \"{_trigger}\", found {triggers.Count}.");
+    }
+
+    private IElement ListOf(IElement opener) =>
+        _findAll($"[id='{opener.GetAttribute("aria-controls")}']").SingleOrDefault()
+        ?? throw new InvalidOperationException($"The menu that \"{Choices.NameOf(opener)}\" opens isn't in the markup.");
+
+    // A submenu's items sit inside the parent's list, so only the items whose nearest list is this one count.
+    internal static IElement Find(IElement list, string name, string selector, string kind)
+    {
+        var found = list.QuerySelectorAll(selector)
+            .Where(item => item.Closest("[role=menu]") == list && Choices.NameOf(item) == name).ToList();
+        return found.Count switch
+        {
+            1 => found[0],
+            0 => throw new InvalidOperationException($"The menu has no {kind} named \"{name}\"."),
+            _ => throw new InvalidOperationException($"The menu has {found.Count} {kind}s named \"{name}\"."),
+        };
+    }
+}
