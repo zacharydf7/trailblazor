@@ -184,6 +184,7 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 #### 2026-12-08
 
+- A test can set a fake PDF viewer's `DocumentBytes`, `PageText`, `Outline`, page size or `FitZoom` before the viewer renders; each viewer that renders starts with them. Before, the fake threw "No PDF viewer has rendered yet". A viewer rendered without `AddFakePdfViewer` under bUnit's loose JavaScript interop now says to add it when it selects a region or asks the browser for anything else, rather than throwing a `NullReferenceException` (#1061).
 - A PDF page's thumbnail, from `GetThumbnailUrlAsync` or in the side panel, now turns with a rotation `SetPageRotationAsync` sets for its page; before, it always showed the page as the document has it. It still doesn't turn with the viewing rotation (#1060).
 - The new `TbCard.TitleContent` takes the place of `Title` when the title needs more than text, such as a count badge. It becomes the card's heading, and its link when the card has an `Href` (#1058).
 - The new `PdfSource.FromBrowserFile` opens a file chosen in or dropped on a `TbFileUpload` without uploading it: the browser reads it. The new `TbFileUpload.InputElement` is the field's file input (#1059).

@@ -37,10 +37,14 @@ public sealed record FakePdfPage(int Number, string Name, bool IsMounted);
 public sealed class FakePdfViewer
 {
     private readonly Func<FakeViewerBackend> _findBackend;
+    private readonly Func<FakeViewerSettings> _findSettings;
 
-    internal FakePdfViewer(Func<FakeViewerBackend> findBackend) => _findBackend = findBackend;
+    internal FakePdfViewer(Func<FakeViewerBackend> findBackend, Func<FakeViewerSettings> findSettings) =>
+        (_findBackend, _findSettings) = (findBackend, findSettings);
 
     internal FakeViewerBackend Backend => _findBackend();
+
+    private FakeViewerSettings Settings => _findSettings();
 
     /// <summary>The options the component sent, from <see cref="TbPdfViewer.Options"/> or its defaults.</summary>
     public PdfViewerOptions Options => Backend.Options;
@@ -76,30 +80,30 @@ public sealed class FakePdfViewer
     /// The zoom a fit mode works out to, since the fake has no viewer size to fit the page to. 1 unless a test sets
     /// another. A change is reported with the next zoom or the next document that opens.
     /// </summary>
-    public double FitZoom { get => Backend.FitZoom; set => Backend.FitZoom = value; }
+    public double FitZoom { get => Settings.FitZoom; set => Settings.FitZoom = value; }
 
     /// <summary>
     /// The outline <see cref="PdfViewerController.GetOutlineAsync"/> gives while a document is open, empty unless a test
     /// sets one.
     /// </summary>
-    public IReadOnlyList<PdfOutlineItem> Outline { get => Backend.Outline; set => Backend.Outline = value; }
+    public IReadOnlyList<PdfOutlineItem> Outline { get => Settings.Outline; set => Settings.Outline = value; }
 
     /// <summary>The size of every page, in the coordinates regions use. US Letter unless a test sets another.</summary>
-    public double PageWidth { get => Backend.PageWidth; set => Backend.PageWidth = value; }
+    public double PageWidth { get => Settings.PageWidth; set => Settings.PageWidth = value; }
 
     /// <inheritdoc cref="PageWidth"/>
-    public double PageHeight { get => Backend.PageHeight; set => Backend.PageHeight = value; }
+    public double PageHeight { get => Settings.PageHeight; set => Settings.PageHeight = value; }
 
     /// <summary>
     /// The bytes <see cref="PdfViewerController.CopyDocumentToAsync"/> copies while a document is open.
     /// </summary>
-    public byte[] DocumentBytes { get => Backend.DocumentBytes; set => Backend.DocumentBytes = value; }
+    public byte[] DocumentBytes { get => Settings.DocumentBytes; set => Settings.DocumentBytes = value; }
 
     /// <summary>
     /// The text of each page, in page order, which searches match. A page past the end of the list has no text. Join
     /// lines with a line break, as the browser joins the runs of text it extracts.
     /// </summary>
-    public IReadOnlyList<string> PageText { get => Backend.PageText; set => Backend.PageText = value; }
+    public IReadOnlyList<string> PageText { get => Settings.PageText; set => Settings.PageText = value; }
 
     /// <summary>Where the search stands, or null when there's no search.</summary>
     public PdfSearchResult? SearchResult => Backend.SearchResult;

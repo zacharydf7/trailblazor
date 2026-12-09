@@ -47,6 +47,49 @@ public class FakePdfViewersTests : BunitContext
     }
 
     [Fact]
+    public async Task AddFakePdfViewer_ShouldKeepWhatATestSets_WhenItIsSetBeforeTheViewerRenders()
+    {
+        var viewer = Services.AddFakePdfViewer();
+        viewer.DocumentBytes = [1, 2, 3];
+        viewer.PageText = ["Trail map"];
+        var controller = new PdfViewerController();
+        Render<TbPdfViewer>(parameters => parameters.Add(component => component.Source, "/a.pdf")
+            .Add(component => component.Controller, controller));
+        await viewer.LoadDocumentAsync();
+        using var copy = new MemoryStream();
+
+        await controller.CopyDocumentToAsync(copy, cancellationToken: Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal([1, 2, 3], copy.ToArray());
+        Assert.Equal(["Trail map"], viewer.PageText);
+    }
+
+    [Fact]
+    public async Task AddFakePdfViewer_ShouldStartAViewerThatRendersAgainFromTheSettingsBeforeRendering_WhenChanged()
+    {
+        var viewer = Services.AddFakePdfViewer();
+        viewer.PageText = ["before"];
+        Render<TbPdfViewer>(parameters => parameters.Add(component => component.Source, "/a.pdf"));
+        viewer.PageText = ["after"];
+        await DisposeComponentsAsync();
+
+        Render<TbPdfViewer>(parameters => parameters.Add(component => component.Source, "/b.pdf"));
+
+        Assert.Equal(["before"], viewer.PageText);
+    }
+
+    [Fact]
+    public void TbPdfViewer_ShouldSayToAddTheFake_WhenAScriptCallGetsNoAnswerFromLooseInterop()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+
+        var failure = Assert.Throws<InvalidOperationException>(() => Render<TbPdfViewer>(parameters => parameters
+            .Add(component => component.Source, "/a.pdf").Add(component => component.SelectedRegionId, "trailhead")));
+
+        Assert.Contains("call Services.AddFakePdfViewer()", failure.Message);
+    }
+
+    [Fact]
     public void AddFakePdfViewer_ShouldThrow_WhenTwoViewersAreOnDisplay()
     {
         var viewer = Services.AddFakePdfViewer();

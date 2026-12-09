@@ -164,7 +164,7 @@ internal sealed class JsViewerBackend(IJSObjectReference module, IJSObjectRefere
     public Task ApplyRegionsAsync(RegionBatch batch) => SendAsync("applyRegions", batch);
 
     public Task<SelectionApplied> SelectRegionIfPresentAsync(string? id) =>
-        bridge.InvokeAsync<SelectionApplied>("selectRegionIfPresent", id).AsTask();
+        Answered(bridge.InvokeAsync<SelectionApplied?>("selectRegionIfPresent", id));
 
     public Task GoToPageAsync(int page, CancellationToken cancellationToken) =>
         bridge.InvokeVoidAsync("goToPage", cancellationToken, page).AsTask();
@@ -199,20 +199,21 @@ internal sealed class JsViewerBackend(IJSObjectReference module, IJSObjectRefere
     public Task AnnounceAsync(string message) => SendAsync("announce", message);
 
     public Task<PageInfo> GetPageInfoAsync(int page, CancellationToken cancellationToken) =>
-        bridge.InvokeAsync<PageInfo>("getPageInfo", cancellationToken, page).AsTask();
+        Answered(bridge.InvokeAsync<PageInfo?>("getPageInfo", cancellationToken, page));
 
     public Task<IReadOnlyList<PdfOutlineItem>> GetOutlineAsync(CancellationToken cancellationToken) =>
-        bridge.InvokeAsync<IReadOnlyList<PdfOutlineItem>>("getOutline", cancellationToken).AsTask();
+        Answered(bridge.InvokeAsync<IReadOnlyList<PdfOutlineItem>?>("getOutline", cancellationToken));
 
     public Task<string> GetThumbnailUrlAsync(int page, int width, CancellationToken cancellationToken) =>
-        bridge.InvokeAsync<string>("thumbnail", cancellationToken, page, width).AsTask();
+        Answered(bridge.InvokeAsync<string?>("thumbnail", cancellationToken, page, width));
 
     public Task SetToolAsync(PdfTool tool, PdfDrawDefaults? drawDefaults) =>
         SendAsync("setTool", tool, drawDefaults);
 
     public async Task CopyDocumentToAsync(Stream destination, long maximumSize, CancellationToken cancellationToken)
     {
-        await using var data = await bridge.InvokeAsync<IJSStreamReference>("getDocumentData", cancellationToken, []);
+        await using var data =
+            await Answered(bridge.InvokeAsync<IJSStreamReference?>("getDocumentData", cancellationToken, []));
         await using var source = await data.OpenReadStreamAsync(maximumSize, cancellationToken);
         await source.CopyToAsync(destination, cancellationToken);
     }
@@ -229,22 +230,28 @@ internal sealed class JsViewerBackend(IJSObjectReference module, IJSObjectRefere
     public async Task<IReadOnlyList<string>> GetSelectedRegionIdsAsync(CancellationToken cancellationToken)
     {
         await using var data =
-            await bridge.InvokeAsync<IJSStreamReference>("getSelectedRegionIds", cancellationToken, []);
+            await Answered(bridge.InvokeAsync<IJSStreamReference?>("getSelectedRegionIds", cancellationToken, []));
         await using var source = await data.OpenReadStreamAsync(MaximumSelectionSize, cancellationToken);
         return await JsonSerializer.DeserializeAsync<string[]>(source, cancellationToken: cancellationToken) ?? [];
     }
 
     public Task<PdfSearchResult> SearchAsync(string query, PdfSearchOptions? options,
         CancellationToken cancellationToken) =>
-        bridge.InvokeAsync<PdfSearchResult>("search", cancellationToken, query, options).AsTask();
+        Answered(bridge.InvokeAsync<PdfSearchResult?>("search", cancellationToken, query, options));
 
     public Task<PdfSearchResult> NextMatchAsync(CancellationToken cancellationToken) =>
-        bridge.InvokeAsync<PdfSearchResult>("nextMatch", cancellationToken, []).AsTask();
+        Answered(bridge.InvokeAsync<PdfSearchResult?>("nextMatch", cancellationToken, []));
 
     public Task<PdfSearchResult> PreviousMatchAsync(CancellationToken cancellationToken) =>
-        bridge.InvokeAsync<PdfSearchResult>("previousMatch", cancellationToken, []).AsTask();
+        Answered(bridge.InvokeAsync<PdfSearchResult?>("previousMatch", cancellationToken, []));
 
     public Task ClearSearchAsync() => SendAsync("clearSearch");
+
+    // The script always answers these calls; bUnit's loose JavaScript interop answers null.
+    private static async Task<T> Answered<T>(ValueTask<T?> call) where T : class => await call
+        ?? throw new InvalidOperationException("The PDF viewer's script returned nothing, which is what JavaScript "
+            + "interop does when a test hasn't set it up. In a bUnit test, call Services.AddFakePdfViewer() before "
+            + "rendering the viewer.");
 
     /// <summary>
     /// The custom element destroys the document itself when it leaves the page, which also works if the circuit is

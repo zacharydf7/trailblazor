@@ -15,7 +15,14 @@ public sealed class FakePdfViewers
     /// <summary>A fake for each viewer, in the order the viewers attached, including any since disposed.</summary>
     public IReadOnlyList<FakePdfViewer> All => _viewers;
 
-    internal void Add(FakeViewerBackend backend) => _viewers.Add(new FakePdfViewer(() => backend));
+    /// <summary>The settings a test made before any viewer rendered, which each viewer starts with.</summary>
+    internal FakeViewerSettings Pending { get; } = new();
+
+    internal void Add(FakeViewerBackend backend) =>
+        _viewers.Add(new FakePdfViewer(() => backend, () => backend.Settings));
+
+    /// <summary>The settings of the viewer <see cref="Only"/> finds, or those waiting for one to render.</summary>
+    internal FakeViewerSettings OnlySettings() => _viewers.Count == 0 ? Pending : Only().Settings;
 
     /// <summary>The only viewer on display, or the last one shown once none is.</summary>
     internal FakeViewerBackend Only()
@@ -42,13 +49,17 @@ public static class FakePdfViewerServiceCollectionExtensions
     /// </summary>
     /// <remarks>
     /// The fake acts on the viewer on display each time it's used, so it can be taken before the component renders,
-    /// and it follows a viewer that renders again, whose settings such as <see cref="FakePdfViewer.PageText"/> start
-    /// over. Once that viewer has gone, it uses the last one shown, so a test can still check
-    /// <see cref="FakePdfViewer.IsDisposed"/>. It throws when no viewer has rendered yet, or when more than one is on
-    /// display; for a page with several viewers, use <see cref="AddFakePdfViewers"/>.
+    /// and it follows a viewer that renders again. Settings such as <see cref="FakePdfViewer.PageText"/> made before
+    /// any viewer renders are where each viewer starts; made afterward, they change only the viewer on display. Once
+    /// that viewer has gone, the fake uses the last one shown, so a test can still check
+    /// <see cref="FakePdfViewer.IsDisposed"/>. Its other members throw when no viewer has rendered yet, or when more
+    /// than one is on display; for a page with several viewers, use <see cref="AddFakePdfViewers"/>.
     /// </remarks>
-    public static FakePdfViewer AddFakePdfViewer(this IServiceCollection services) =>
-        new(services.AddFakePdfViewers().Only);
+    public static FakePdfViewer AddFakePdfViewer(this IServiceCollection services)
+    {
+        var viewers = services.AddFakePdfViewers();
+        return new(viewers.Only, viewers.OnlySettings);
+    }
 
     /// <summary>
     /// Makes every <see cref="TbPdfViewer"/> rendered with these services use a fake instead of the browser, and
@@ -70,7 +81,7 @@ internal sealed class FakeViewerBackendFactory(FakePdfViewers viewers) : IViewer
     public Task<IViewerBackend?> AttachAsync(ElementReference host, ViewerNotifications notifications,
         PdfViewerOptions options, ViewerSubscriptions subscriptions, CancellationToken cancellationToken)
     {
-        var backend = new FakeViewerBackend(notifications, options, subscriptions);
+        var backend = new FakeViewerBackend(notifications, options, subscriptions, viewers.Pending.Copy());
         viewers.Add(backend);
         return Task.FromResult<IViewerBackend?>(backend);
     }

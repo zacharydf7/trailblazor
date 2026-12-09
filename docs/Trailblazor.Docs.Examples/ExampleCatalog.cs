@@ -4144,6 +4144,9 @@ public static class ExampleCatalog
                 "Install `Trailblazor.PdfViewer.Testing` for bUnit: `Services.AddFakePdfViewer()` puts a fake viewer "
                     + "in the browser's place and returns it, so your test can drive it as a user would, such as with "
                     + "`SimulateDrawAsync`.",
+                "Set what the fake gives back, such as `PageText` or `DocumentBytes`, before rendering, and each "
+                    + "viewer that renders starts with it. Without the fake, the viewer's first call that needs an answer "
+                    + "from the browser throws an error that says to add it.",
                 "On a page with several viewers, `Services.AddFakePdfViewers()` returns them instead, with one for "
                     + "each viewer in `All` once the page renders.",
                 "Install `Trailblazor.PdfViewer.Testing.Playwright` for browser tests: `TbPdfViewerLocator` draws "

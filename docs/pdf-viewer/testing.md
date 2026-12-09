@@ -135,11 +135,16 @@ Assert.Single(page.Instance.Regions);
 
 - **Setup.** The viewer asks bUnit's renderer whether the page is interactive, and shows only a link to the document
   when it isn't. `AddTrailblazor()` makes the renderer interactive; without it, call bUnit's `SetRendererInfo`.
+  Without the fake, under bUnit's loose JavaScript interop, the viewer renders but never opens a document, and the
+  first call that needs an answer from the browser, such as selecting a region, throws an error that says to add it.
 - **One viewer or several.** `AddFakePdfViewer()` returns the fake for your test's one viewer and finds that viewer
-  each time you use it, so you can take it before rendering, but set `PageText`, `Outline` or `FitZoom` after it; a
-  viewer that renders again starts them over. It throws before any viewer has rendered, and when more than one is on
-  display. For a page with several, `AddFakePdfViewers()` returns the fakes, with `All` holding a fake for each viewer
-  that has rendered, in order, including any since disposed.
+  each time you use it, so you can take it before rendering. Its other members throw before any viewer has rendered,
+  and when more than one is on display. For a page with several, `AddFakePdfViewers()` returns the fakes, with `All`
+  holding a fake for each viewer that has rendered, in order, including any since disposed.
+- **Values to start with.** Set `DocumentBytes`, `PageText`, `Outline`, `PageWidth`, `PageHeight` or `FitZoom` on
+  `AddFakePdfViewer()`'s fake before rendering, and each viewer that renders starts with them. Set afterward, they
+  change only the viewer on display, and a viewer that renders again starts from the values set before the first
+  render, or the defaults. With `AddFakePdfViewers()`, set them on each fake in `All` once its viewer has rendered.
 - **Opening.** A document doesn't open by itself. After your component sets a source, call `LoadDocumentAsync`, or
   `FailDocumentAsync` to test how it handles a document that can't open. `ReportErrorAsync` reports an error that
   leaves the document open, such as a page that couldn't be painted.

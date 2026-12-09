@@ -53,12 +53,13 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
     private Task _sent = Task.CompletedTask;
 
     internal FakeViewerBackend(ViewerNotifications notifications, PdfViewerOptions options,
-        ViewerSubscriptions subscriptions)
+        ViewerSubscriptions subscriptions, FakeViewerSettings settings)
     {
         _notifications = notifications;
         Options = options;
         _subscriptions = subscriptions;
         _zoomMode = options.InitialZoom;
+        Settings = settings;
     }
 
     public PdfViewerOptions Options { get; private set; }
@@ -82,17 +83,19 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
         : Layout == PdfLayout.SinglePage ? [PageAt(_pageNumber)]
         : [.. Enumerable.Range(1, PageCount).Select(PageAt)];
 
-    public double FitZoom { get; set; } = 1;
+    public FakeViewerSettings Settings { get; }
 
-    public IReadOnlyList<PdfOutlineItem> Outline { get; set; } = [];
+    private double FitZoom => Settings.FitZoom;
 
-    public double PageWidth { get; set; } = 612;
+    private IReadOnlyList<PdfOutlineItem> Outline => Settings.Outline;
 
-    public double PageHeight { get; set; } = 792;
+    private double PageWidth => Settings.PageWidth;
 
-    public byte[] DocumentBytes { get; set; } = [];
+    private double PageHeight => Settings.PageHeight;
 
-    public IReadOnlyList<string> PageText { get; set; } = [];
+    private byte[] DocumentBytes => Settings.DocumentBytes;
+
+    private IReadOnlyList<string> PageText => Settings.PageText;
 
     public PdfSearchResult? SearchResult { get; private set; }
 
