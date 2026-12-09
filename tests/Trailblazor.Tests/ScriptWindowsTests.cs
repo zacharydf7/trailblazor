@@ -20,6 +20,7 @@ public partial class ScriptWindowsTests
         ["static-form.js"] = "It serves static pages, which show in no other window.",
         ["speech-to-text.js"] = "It reads the page's language.",
         ["interaction-timing.js"] = "It times clicks on the page, whose changes and paints it watches.",
+        ["stylesheet-check.js"] = "It checks the page's own stylesheets and styles.",
     };
 
     // Single lines that are about the page itself, in scripts that otherwise follow their element.
@@ -43,6 +44,9 @@ public partial class ScriptWindowsTests
         "Trailblazor.lib.module.js: document.querySelectorAll('[data-tb-interactive][data-tb-session]')",
         "Trailblazor.lib.module.js: document.documentElement.dataset.tbApple = '';",
         "Trailblazor.lib.module.js: Object.assign(document.documentElement.dataset, globalThis.trailblazorTheme);",
+        // A static page's mark asking for the stylesheet checks.
+        "Trailblazor.lib.module.js: const mark = document.querySelector("
+            + "'template[data-tb-check-unlayered], template[data-tb-check-tokens]');",
         // A tour's step names its target with a selector, which is looked up on the page and watched from there.
         "tour.js: return document.querySelector(selector);",
         "tour.js: watch = new ResizeObserver(highlight);",

@@ -131,3 +131,5 @@ static Trailblazor.DockLayoutChange.operator ==(Trailblazor.DockLayoutChange? le
 Trailblazor.TbCard.TitleContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbCard.TitleContent.set -> void
 Trailblazor.TbFileUpload.InputElement.get -> Microsoft.AspNetCore.Components.ElementReference?
+Trailblazor.TrailblazorOptions.WarnAboutUnknownTokens.get -> bool
+Trailblazor.TrailblazorOptions.WarnAboutUnknownTokens.set -> void

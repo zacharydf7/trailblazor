@@ -184,6 +184,7 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 #### 2026-12-08
 
+- A page now warns in the browser's console about a `--tb-` name in the app's CSS that isn't a Trailblazor token, such as a misspelled `--tb-color-boder`, unless the app both sets and reads it. The new `TrailblazorOptions.WarnAboutUnknownTokens` turns it off. A page rendered as static SSR, whose `TbRoot` has no `HostRenderMode`, now runs both checks too, once Trailblazor's script has started; before, only an interactive page checked for unlayered stylesheets (#1063).
 - Most bUnit field helpers also take a function that finds the field, such as `NumberField(() => cut.Find("#red"))`, for rows of fields that share their labels, just as the Playwright helpers take a locator (#1062).
 - The new `TbTreeDriver.IsMovable(path)` and `TbTreeLocator.IsMovableAsync(path)` say whether the user can drag a row, and the new `TbAccordionItemDriver.IsExpanded` and `TbAccordionItemLocator.IsExpandedAsync()` say whether an item is open (#1062).
 - The new `TbRichTextEditorDriver.PasteAsync(html)` hands back what the editor would put in for a paste, after the app's `TransformPaste` (#1062).

@@ -1,3 +1,5 @@
+import { tokenNames } from './token-names.js';
+
 // Trailblazor's rules sit in cascade layers, so any rule outside a layer wins over them however specific they are. A
 // reset or framework stylesheet that sets the properties below on every element, or on bare buttons, labels, legends
 // and headings, squares buttons, strips spacing and resizes titles and labels.
@@ -76,5 +78,44 @@ export function checkStylesheets() {
         console.warn('Trailblazor: rules outside a cascade layer style every element, or buttons, labels, legends or '
             + "headings, and win over Trailblazor's. Move their stylesheets into a layer that comes before "
             + `Trailblazor's (https://trailblazor.dev/guides/theming#other-stylesheets). Stylesheets: ${names}`);
+    }
+}
+
+const known = new Set(tokenNames);
+const used = /var\(\s*(--tb-[\w-]+)/g;
+
+// Collects the --tb- names these rules set, and those they read with var(), through imports and nested rules.
+function appNames(rules, names) {
+    for (const rule of rules) {
+        if (rule instanceof CSSStyleRule) {
+            [...rule.style].filter(name => name.startsWith('--tb-')).forEach(name => names.set.add(name));
+            [...rule.cssText.matchAll(used)].forEach(([, name]) => names.read.add(name));
+        }
+
+        if (rule instanceof CSSImportRule && rule.styleSheet) {
+            appNames(readable(rule.styleSheet), names);
+        }
+
+        if (rule.cssRules) {
+            appNames(rule.cssRules, names);
+        }
+    }
+}
+
+// A --tb- name that isn't Trailblazor's is a typo, such as --tb-color-boder, unless the app both sets and reads it,
+// as it would a name of its own. Trailblazor's stylesheets are left out.
+export function checkTokens() {
+    const names = { set: new Set(), read: new Set() };
+    [...document.styleSheets].filter(sheet => !sheet.href?.includes('/_content/Trailblazor/'))
+        .forEach(sheet => appNames(readable(sheet), names));
+    document.querySelectorAll('[style*="--tb-"]').forEach(element => {
+        [...element.style].filter(name => name.startsWith('--tb-')).forEach(name => names.set.add(name));
+        [...element.getAttribute('style').matchAll(used)].forEach(([, name]) => names.read.add(name));
+    });
+    const unknown = [...new Set([...names.set, ...names.read])]
+        .filter(name => !known.has(name) && names.set.has(name) !== names.read.has(name));
+    if (unknown.length > 0) {
+        console.warn(`Trailblazor: no token is named ${unknown.join(', ')}. Check the spelling against the tokens `
+            + 'TbTokens lists (https://trailblazor.dev/guides/theming#tokens).');
     }
 }

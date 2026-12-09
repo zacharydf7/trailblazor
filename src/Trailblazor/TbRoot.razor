@@ -3,14 +3,15 @@
 
 @code {
     /// <summary>The render mode for the dialogs, toasts and announcements when interactivity is set page by page, so
-    /// they run in the same session as the interactive pages that open them. The check that warns about other
-    /// stylesheets overriding Trailblazor's runs in it too, as do the mark that
+    /// they run in the same session as the interactive pages that open them. The checks that warn about other
+    /// stylesheets overriding Trailblazor's and about unknown <c>--tb-</c> names run in it too, as do the mark that
     /// <c>page.Tb().InteractiveAsync()</c> waits for, the watch that tells <see cref="IThemeService"/> when the
     /// device switches between light and dark, and the timing of clicks that
     /// <see cref="TelemetrySettings.TimeInteractions"/> turns on. Give it the render mode those pages use, such as
     /// <c>InteractiveServer</c>, and leave it unset when the whole app is interactive. It applies only while the root
     /// renders statically; when the root itself renders interactively, as under an interactive Routes, the hosts run in
-    /// that render's mode.</summary>
+    /// that render's mode. Without it, on a page that renders statically, Trailblazor's script runs the checks.
+    /// </summary>
     [Parameter]
     public IComponentRenderMode? HostRenderMode { get; set; }
 

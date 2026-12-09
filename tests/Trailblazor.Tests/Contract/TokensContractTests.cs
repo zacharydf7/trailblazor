@@ -21,6 +21,9 @@ public partial class TokensContractTests
     private static readonly string[] BuiltInCode =
         ["--tb-color-", "--tb-space-", "--tb-breakpoint-", "--tb-chart-series-"];
 
+    // The start every token shares, which the check for unknown tokens looks for, and the misspelling its docs give.
+    private static readonly string[] NotTokens = ["--tb-", "--tb-color-boder"];
+
     private static readonly string Stylesheet = DesignTokens.Stylesheets();
 
     [Fact]
@@ -28,10 +31,12 @@ public partial class TokensContractTests
     {
         var unlisted = Sources
             .SelectMany(folder => Directory.EnumerateFiles(folder, "*.*", SearchOption.AllDirectories))
-            .Where(file => Kinds.Contains(Path.GetExtension(file))
+            // token-names.js lists every package's names, and TokenNamesTests checks it.
+            .Where(file => Kinds.Contains(Path.GetExtension(file)) && Path.GetFileName(file) != "token-names.js"
                 && !Path.GetRelativePath(Repository.Root, file).Split(Path.DirectorySeparatorChar)
                     .Any(part => part is "bin" or "obj"))
             .SelectMany(file => Name().Matches(File.ReadAllText(file)).Select(match => (file, match.Value)))
+            .Where(use => !NotTokens.Contains(use.Value))
             .Where(use => use.Value.EndsWith('-') ? !BuiltInCode.Contains(use.Value) : !Listed.Contains(use.Value))
             .Select(use => $"{use.Value} in {Path.GetFileName(use.file)}").Distinct().Order().ToList();
 

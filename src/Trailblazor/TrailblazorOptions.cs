@@ -42,11 +42,19 @@ public sealed class TrailblazorOptions
     /// index.html.</summary>
     public bool BundleStyles { get; set; }
 
-    /// <summary>Whether a page, once interactive, warns in the browser's console about another stylesheet from the
-    /// same origin, such as a CSS reset, whose rules outside a cascade layer override Trailblazor's on every element or
-    /// on buttons, labels, legends or headings. Defaults to true; turn it off once the warning is dealt with, or when a
-    /// stylesheet overrides them on purpose.</summary>
+    /// <summary>Whether a page warns in the browser's console about another stylesheet from the same origin, such as a
+    /// CSS reset, whose rules outside a cascade layer override Trailblazor's on every element or on buttons, labels,
+    /// legends or headings. A page checks once it's interactive, or once Trailblazor's script has started on a page
+    /// rendered as static SSR. Defaults to true; turn it off once the warning is dealt with, or when a stylesheet
+    /// overrides them on purpose.</summary>
     public bool WarnAboutUnlayeredStyles { get; set; } = true;
+
+    /// <summary>Whether a page warns in the browser's console about a <c>--tb-</c> name, such as a misspelled
+    /// <c>--tb-color-boder</c>, that isn't one of Trailblazor's tokens and that the app's stylesheets or inline
+    /// styles set without reading, or read without setting. A name the app both sets and reads counts as its own. A
+    /// page checks at the same time as it does for <see cref="WarnAboutUnlayeredStyles"/>. Defaults to true; set it to
+    /// <c>builder.Environment.IsDevelopment()</c> to warn only in Development.</summary>
+    public bool WarnAboutUnknownTokens { get; set; } = true;
 
     /// <summary>Whether a palette built from <see cref="Palette.Seeds"/> logs a warning, once per app, for each pair of
     /// its colors under the WCAG contrast minimum. Defaults to true; set it to

@@ -32,6 +32,7 @@ import { measurePageScrollbar } from './page-scroll.js';
 import { restorePaletteStyle } from './theme.js';
 import { keepStylesheets } from './component-stylesheets.js';
 import { isApple } from './platform.js';
+import { checkStylesheets, checkTokens } from './stylesheet-check.js';
 // Every module that another one imports loads here too, so a component's module finds its imports already loaded.
 import './anchored-position.js';
 import './composing.js';
@@ -68,6 +69,7 @@ import './option-reasons.js';
 import './overlay.js';
 import './shortcuts.js';
 import './toolbar.js';
+import './token-names.js';
 import './tree-drop.js';
 import './typeahead.js';
 import './unnamed-options.js';
@@ -96,9 +98,26 @@ const markRoot = () => {
 };
 markRoot();
 
+// A page rendered as static SSR has no interactive check, so TbRoot's mark asks for one, once per document.
+let stylesheetsChecked = false;
+const checkStaticStylesheets = () => {
+    const mark = document.querySelector('template[data-tb-check-unlayered], template[data-tb-check-tokens]');
+    if (mark && !stylesheetsChecked) {
+        stylesheetsChecked = true;
+        if (mark.hasAttribute('data-tb-check-unlayered')) {
+            checkStylesheets();
+        }
+
+        if (mark.hasAttribute('data-tb-check-tokens')) {
+            checkTokens();
+        }
+    }
+};
+
 // Blazor Web Apps call afterWebStarted; standalone WebAssembly and older hosts call afterStarted.
 export function afterWebStarted(blazor) {
     registerEvents(blazor);
+    checkStaticStylesheets();
     // An enhanced navigation copies the server's <html>, which has no theme, so the one the page showed goes back.
     blazor.addEventListener('enhancedload', () => {
         if (globalThis.trailblazorTheme) {
@@ -117,6 +136,7 @@ export function afterWebStarted(blazor) {
         // AutoFocus first, so a failed post's first error takes focus last.
         focusMarksOnPage();
         focusMarkedForms();
+        checkStaticStylesheets();
     });
 }
 

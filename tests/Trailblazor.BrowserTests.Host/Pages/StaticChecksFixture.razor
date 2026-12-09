@@ -1,0 +1,16 @@
+@page "/static-checks"
+@attribute [ExcludeFromInteractiveRouting]
+@layout StaticRootLayout
+
+@* Rendered as static SSR in an app with nothing interactive: a reset's rule outside any cascade layer, which squares
+   Trailblazor's buttons, and a misspelled token. *@
+<style>
+    button {
+        border-radius: 0;
+    }
+
+    .trail {
+        --tb-color-boder: crimson;
+    }
+</style>
+<TbButton class="trail">Save</TbButton>

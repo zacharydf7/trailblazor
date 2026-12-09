@@ -80,9 +80,9 @@
         </TbText>
         <TbText>
             Rules outside a cascade layer, such as another library's reset, win over Trailblazor's, which are in layers.
-            Once the page is interactive, a warning in the browser's console names each such stylesheet from the app's
-            own origin; one from a CDN isn't checked. <a href="guides/theming#other-stylesheets">Other stylesheets</a>
-            shows how to put them in a layer.
+            Once the page is interactive, or once Trailblazor's script has started on a static page, a warning in the
+            browser's console names each such stylesheet from the app's own origin; one from a CDN isn't checked.
+            <a href="guides/theming#other-stylesheets">Other stylesheets</a> shows how to put them in a layer.
         </TbText>
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
             The page ignores the device's dark setting, or forgets the user's theme on reload
@@ -92,7 +92,11 @@
             step 4 of <a href="guides/getting-started#set-up">Getting started</a>.
         </TbText>
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
-            A --tb- custom property you set stopped working
+            A --tb- custom property you set changes nothing, or stopped working
+        </TbText>
+        <TbText>
+            The browser's console names a <code>--tb-</code> property your CSS sets or reads that isn't a token, such
+            as a misspelled one; see <a href="guides/theming#tokens">Change tokens</a>.
         </TbText>
         <TbText>
             Some properties a component sets for itself, such as <code>--tb-dialog-width</code>, were renamed to start

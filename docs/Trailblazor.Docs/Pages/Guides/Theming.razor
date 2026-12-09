@@ -236,6 +236,17 @@
             it.
         </TbText>
 
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Misspelled tokens</TbText>
+        <TbText>
+            A misspelled token, such as <code>--tb-color-boder</code>, changes nothing, so Trailblazor names it in the
+            browser's console. Once, as it does for <a href="guides/theming#other-stylesheets">other stylesheets</a>,
+            it checks the <code>--tb-</code> names your same-origin stylesheets and inline styles set or read with
+            <code>var()</code>, and warns about each one that isn't Trailblazor's, unless you both set and read it, as
+            you would a property of your own. Set <code>options.WarnAboutUnknownTokens</code> to
+            <code>builder.Environment.IsDevelopment()</code> to warn only in Development, or to <code>false</code> to
+            turn it off; in an app with a <code>.Client</code> project, set it in both projects.
+        </TbText>
+
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">A primary for part of a page</TbText>
         <TbText>
             The primary's hover, pressed, subtle and text colors and the focus ring are worked out from
@@ -337,8 +348,8 @@
             <li>Radio buttons lose their dot.</li>
         </ul>
         <TbText>
-            Once a page is interactive, Trailblazor names such a stylesheet from the same origin in the browser's
-            console. Put that stylesheet in a cascade layer
+            Once a page is interactive, or once Trailblazor's script has started on a static page, Trailblazor names
+            such a stylesheet from the same origin in the browser's console. Put that stylesheet in a cascade layer
             of its own, ordered before Trailblazor's, so Trailblazor's styles win over it and yours still win over both:
         </TbText>
         <ol>
