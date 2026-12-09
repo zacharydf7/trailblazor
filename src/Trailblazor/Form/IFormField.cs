@@ -61,7 +61,7 @@ internal interface IFormField
     // Counts the field in trailblazor.field.invalid when it has an error, after its form failed to submit.
     void CountIfInvalid();
 
-    // Applies the form's new Disabled or ReadOnly.
+    // Applies the form's new Disabled, ReadOnly or ValidateOn.
     Task FollowFormAsync();
 
     // The field as smart paste describes it to the app's model, or null for one it can't fill.

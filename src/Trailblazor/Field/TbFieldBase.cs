@@ -78,6 +78,8 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     private bool _answered;
     // What ValidationAsync last found, and the value it checked; Messages is null when the check threw.
     private (TValue? Value, List<string>? Messages)? _checked;
+    // Whether the field has been checked since its value was given or its messages were hidden.
+    private bool _validated;
     // A check that a form's validation starts says nothing aloud, as the rest of that validation doesn't.
     private bool _validationRequested;
     private FieldValidationStatus _reportedStatus;
@@ -141,12 +143,12 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     public bool ReadOnly { get; set; }
 
     /// <summary>Marks the field as required: screen readers hear it, the label shows a marker, and an empty value
-    /// shows <see cref="RequiredMessage"/> once the user changes the field or its form validates. A disabled or
-    /// read-only field isn't checked, since the user can't fill it in. A bound property with
-    /// <see cref="RequiredAttribute"/> marks the field the same way when the attribute rejects the value a cleared
-    /// field holds, as it does for text or a nullable value but not for a list. While the field shows its required
-    /// message, it shows no other, such as the same message from a <c>DataAnnotationsValidator</c>.
-    /// </summary>
+    /// shows <see cref="RequiredMessage"/> once the user changes the field, its form validates or, with
+    /// <see cref="ValidateOn.Blur"/>, the user leaves the field. A disabled or read-only field isn't checked, since the
+    /// user can't fill it in. A bound property with <see cref="RequiredAttribute"/> marks the field the same way when
+    /// the attribute rejects the value a cleared field holds, as it does for text or a nullable value but not for a
+    /// list. While the field shows its required message, it shows no other, such as the same message from a
+    /// <c>DataAnnotationsValidator</c>.</summary>
     [Parameter]
     public bool Required { get; set; }
 
@@ -168,9 +170,10 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     [Parameter]
     public string? Error { get; set; }
 
-    /// <summary>Checks a new value and returns its error messages, if any. It runs when the value changes and
-    /// when the surrounding <see cref="EditForm"/> validates, but not while the field shows
-    /// <see cref="RequiredMessage"/>, so that message is the only one then.</summary>
+    /// <summary>Checks a new value and returns its error messages, if any. It runs when the value changes, when
+    /// the surrounding <see cref="EditForm"/> validates, and with <see cref="ValidateOn.Blur"/> when the user leaves the
+    /// field, but not while the field shows <see cref="RequiredMessage"/>, so that message is the only one then.
+    /// </summary>
     [Parameter]
     public Func<TValue?, IEnumerable<string>>? Validation { get; set; }
 
@@ -461,6 +464,8 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
 
     private FieldSettings FieldSettings => Options.Value.Fields;
 
+    private bool ValidatesOnBlur => (Form?.ValidateOn ?? FieldSettings.ValidateOn) == ValidateOn.Blur;
+
     // The status shown under the field: checking or valid, while the field shows its status.
     private protected FieldValidationStatus? ShownStatus => ShowsStatus
         && ValidationStatus is FieldValidationStatus.Checking or FieldValidationStatus.Valid ? ValidationStatus : null;
@@ -664,6 +669,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
             _field = field;
             _parseErrors = null;
             _unparsedText = null;
+            _validated = false;
             _messages.Clear();
             _messageStore?.Clear();
         }
@@ -737,6 +743,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     private void UpdateMessages()
     {
         var before = Errors.ToList();
+        _validated = false;
         if (_edited)
         {
             Validate();
@@ -1121,6 +1128,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
 
     private void Validate()
     {
+        _validated = true;
         _messages.Clear();
         if (_parseErrors is not null)
         {
@@ -1439,12 +1447,24 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     private IReadOnlyDictionary<string, object>? WithFocusEvents(IReadOnlyDictionary<string, object>? attributes)
     {
         var commits = CommitsOnLeaving && TelemetryName is not null;
-        if (!OnFocus.HasDelegate && !OnBlur.HasDelegate && !commits)
+        var crosses = OnFocus.HasDelegate || OnBlur.HasDelegate || commits;
+        if (!crosses && !ValidatesOnBlur)
         {
             return attributes;
         }
 
         var withEvents = attributes?.ToDictionary() ?? [];
+        if (ValidatesOnBlur)
+        {
+            withEvents["data-tb-leave"] = "";
+            withEvents["ontbleave"] = EventCallback.Factory.Create(this, ValidateOnLeavingAsync);
+        }
+
+        if (!crosses)
+        {
+            return withEvents;
+        }
+
         // "field" tells a test helper this is the field's own root, not a grid's editor or row around it.
         withEvents["data-tb-focus-root"] = "field";
         if (OnFocus.HasDelegate)
@@ -1470,6 +1490,37 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
 
         return withEvents;
     }
+
+    // A field that shows a message, such as a server's, keeps it, and an edit still being delivered checks itself after.
+    private async Task ValidateOnLeavingAsync()
+    {
+        await EditSettledAsync();
+        if (_disposed || _delivering > 0 || CantChange || ReadOnly || InOwnDialog || Errors.Count > 0)
+        {
+            return;
+        }
+
+        // The form's validators, which can be slow, check a value once; the field's own checks can have changed.
+        var asksForm = !_validated;
+        Validate();
+        // The form reports once, after the field is marked as unmodified again.
+        await (_form is null ? ValidateInContext(asksForm) : _form.EditAsync(() => ValidateInContext(asksForm)));
+        AnnounceNewErrors([]);
+    }
+
+    private Task ValidateInContext(bool asksForm)
+    {
+        if (asksForm)
+        {
+            _editContext?.ValidateField(_field!.Value);
+        }
+
+        _editContext?.NotifyValidationStateChanged();
+        return Task.CompletedTask;
+    }
+
+    // Whether the user is in a dialog the field opened, as a rich text editor does for a link, so hasn't left it.
+    private protected virtual bool InOwnDialog => false;
 
     // A field that updates its value while the user edits, with no commit event of its own, commits on being left.
     private protected virtual bool CommitsOnLeaving => false;
@@ -1518,6 +1569,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     // The parent's error stays: only the parent can clear it.
     void IFormField.HideMessages()
     {
+        _validated = false;
         _checking?.Cancel();
         _checked = null;
         _messages.Clear();

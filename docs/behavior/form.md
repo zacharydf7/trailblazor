@@ -73,6 +73,8 @@ Familiar apps: sign-in and checkout forms on the web, the settings forms in clou
 
 ## Focus
 
+- [x] With `ValidateOn.Blur`, on the form or for the whole app, leaving a field that hasn't been checked yet shows and reads out its messages, and doesn't count as a change. Moving into the field's own popup, or the window losing focus, isn't leaving it. `TbFormValidateOnTests.Leave_ShouldShowAndReadOutTheMessageOnce_WhenTheUserTabsPastARequiredField`, `TbFormValidateOnTests.Leave_ShouldFollowTheFormBeforeTheApp_WhenEitherIsSet`, `ComponentContractTests.Leave_ShouldCheckTheFieldOnce_WhenItsFormValidatesOnBlur`, `ValidateOnBlurTests.Form_ShouldShowTheMessage_WhenTheUserTabsPastARequiredField`, `ValidateOnBlurTests.Form_ShouldShowTheMessageOnlyOnceTheFieldIsLeft_WhenFocusMovesIntoASelectsFilter`, `ValidateOnBlurTests.Form_ShouldShowTheMessageOnlyOnceTheFieldIsLeft_WhenFocusMovesIntoACalendar`, `ValidateOnBlurTests.Form_ShouldShowTheMessageOnlyOnceTheFieldIsLeft_WhenFocusLeavesAFieldInsideIt`
+- [x] With `ValidateOn.Blur`, a press that leaves a field ends before the message shows, so what was pressed doesn't move out from under the pointer. A press on a part of the field that takes no focus isn't leaving it, and one on a button or link that's on shows no message, since it may cancel or reset the form. `ValidateOnBlurTests.Form_ShouldOpenTheSelectThenShowTheMessage_WhenAPressBelowTheFieldLeavesIt`, `ValidateOnBlurTests.Form_ShouldShowNoMessage_WhenThePressThatLeavesTheFieldIsOnAButton`, `ValidateOnBlurTests.Form_ShouldShowTheMessageOnlyOnceTheUserGoesOn_WhenThePressIsOnAPartOfTheFieldWithNoFocus`
 - [x] A failed submit moves focus to the first field with an error, once its message shows. `FormTests.Form_ShouldShowEveryErrorAndFocusTheFirst_WhenASubmitFails`
 - [x] When that field is a radio group, focus goes to its checked or first enabled radio. `FormTests.Form_ShouldFocusTheGroupsFirstRadio_WhenASubmitFailsOnARadioGroupFirst`
 - [x] When that field is a checkbox group, focus goes to its first enabled box. `form.js`
@@ -93,4 +95,4 @@ Familiar apps: sign-in and checkout forms on the web, the settings forms in clou
 
 ## Not applicable
 
-- Checking a field as focus leaves it: the fields check on change and on submit, and an app can use a field's `OnBlur`.
+- Checking every field as focus leaves it by default: a form, or the whole app, opts in with `ValidateOn`.

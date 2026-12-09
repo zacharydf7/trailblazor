@@ -842,8 +842,7 @@ public abstract class TbFieldLocator
     // or row has a root of its own, which isn't the field's.
     private const string Leave = """
         control => {
-            const root = control.closest('[data-tb-focus-root]');
-            const field = root?.dataset.tbFocusRoot === 'field' ? root : control;
+            const field = control.closest('[data-tb-focus-root=field], [data-tb-leave]') ?? control;
             if (field.contains(document.activeElement)) {
                 document.activeElement.blur();
             }
@@ -909,10 +908,10 @@ public abstract class TbFieldLocator
     /// <c>aria-invalid</c>, which screen readers announce.</summary>
     public Task<bool> IsInvalidAsync() => OnceFoundAsync(() => Control.EvaluateAsync<bool>(Marked));
 
-    /// <summary>Moves focus out of the field, as tabbing away does, which raises its <c>OnBlur</c> and commits what
-    /// was typed in an editor that commits on leaving, such as a markdown editor or a mention input. Does nothing when
-    /// focus isn't in the field, since a user who isn't in a field can't leave it. Wait for what the app does next with
-    /// <c>Expect</c>.</summary>
+    /// <summary>Moves focus out of the field, as tabbing away does, which raises its <c>OnBlur</c>, checks the field where
+    /// <c>ValidateOn</c> is <c>Blur</c>, and commits what was typed in an editor that commits on leaving, such as a
+    /// markdown editor or a mention input. Does nothing when focus isn't in the field, since a user who isn't in a field
+    /// can't leave it. Wait for what the app does next with <c>Expect</c>.</summary>
     public Task LeaveAsync() => OnceFoundAsync(() => Control.EvaluateAsync(Leave));
 
     // When the field was found by its label, waits a short while for it, then fails, listing the labels of the fields

@@ -64,3 +64,10 @@ Trailblazor.TbOption<TValue>.DisabledReason.get -> string?
 Trailblazor.TbOption<TValue>.DisabledReason.set -> void
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.ItemAttributes.get -> System.Func<TItem, System.Collections.Generic.IReadOnlyDictionary<string!, object!>?>?
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.ItemAttributes.set -> void
+Trailblazor.ValidateOn
+Trailblazor.ValidateOn.Blur = 1 -> Trailblazor.ValidateOn
+Trailblazor.ValidateOn.Change = 0 -> Trailblazor.ValidateOn
+Trailblazor.FieldSettings.ValidateOn.get -> Trailblazor.ValidateOn
+Trailblazor.FieldSettings.ValidateOn.set -> void
+Trailblazor.TbForm.ValidateOn.get -> Trailblazor.ValidateOn?
+Trailblazor.TbForm.ValidateOn.set -> void

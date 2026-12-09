@@ -1,0 +1,24 @@
+@page "/validate-on-blur"
+
+<TbForm ValidateOn="ValidateOn.Blur" aria-label="Trip">
+    <TbTextField Label="Name" @bind-Value="_name" Required HelperText="As on the permit" />
+    <TbSelect TValue="string" Label="Trail" Items="Trails" Filterable @bind-Value="_trail" Required />
+    <TbButton OnClick="() => _presses++">Press</TbButton>
+    <TbSelect TValue="string" Label="Camp" Items="Trails" @bind-Value="_camp" Required>
+        <Header><TbTextField Label="Find" @bind-Value="_find" UpdateOnInput Required /></Header>
+    </TbSelect>
+    <TbDatePicker Label="Start" TDate="DateOnly" @bind-Value="_start" Required />
+    <TbButton>After</TbButton>
+</TbForm>
+<output data-testid="heard" @onkeydown="() => _keys++">@_keys keys, @_presses presses, finding @_find</output>
+
+@code {
+    private static readonly string[] Trails = ["Cedar flats", "Lake shore"];
+    private string? _name;
+    private string? _trail;
+    private string? _camp;
+    private string? _find;
+    private DateOnly? _start;
+    private int _presses;
+    private int _keys;
+}

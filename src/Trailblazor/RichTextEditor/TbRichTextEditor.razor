@@ -282,6 +282,7 @@
     private string? _reported;
     private object? _sentOptions;
     private bool _disposed;
+    private bool _asking;
     private (string? Value, bool Missing)? _missing;
     private bool _source;
     private RichTextTableState _table = new(false, false, false);
@@ -1196,11 +1197,11 @@
     // editor's last selection.
     private async Task InsertImageAsync()
     {
-        var result = await Dialogs.ShowAsync<RichTextImageDialog, RichTextImage>(
+        var result = await AskAsync(Dialogs.ShowAsync<RichTextImageDialog, RichTextImage>(
             Labels.InsertImage ?? Localizer[TbStrings.RichTextEditorInsertImage], parameters => parameters
                 .Set(dialog => dialog.Upload, UploadAsync).Set(dialog => dialog.MaxFileSize, MaxImageSize)
                 .Set(dialog => dialog.Schema, Schema).Set(dialog => dialog.Labels, Labels),
-            new DialogOptions { Size = DialogSize.Small });
+            new DialogOptions { Size = DialogSize.Small }));
         if (_disposed || result is not { Confirmed: true, Value: { } image } || _handle is null)
         {
             return;
@@ -1297,15 +1298,31 @@
         }
     }
 
+    private async Task<DialogResult<T>> AskAsync<T>(Task<DialogResult<T>> answer)
+    {
+        _asking = true;
+        try
+        {
+            return await answer;
+        }
+        finally
+        {
+            _asking = false;
+        }
+    }
+
+    private protected override bool InOwnDialog => _asking;
+
     // The script asks for the link dialog on Ctrl+K or the link button, and puts in what it returns.
     private async Task OnLinkAsync(RichTextLinkEventArgs request)
     {
         var title = request.Link is null ? Labels.AddLink ?? Localizer[TbStrings.RichTextEditorAddLink]
             : Labels.EditLink ?? Localizer[TbStrings.RichTextEditorEditLink];
-        var result = await Dialogs.ShowAsync<RichTextLinkDialog, RichTextLinkEdit>(title, parameters => parameters
-            .Set(dialog => dialog.Link, request.Link).Set(dialog => dialog.Insert, request.Insert)
-            .Set(dialog => dialog.Schema, Schema).Set(dialog => dialog.Labels, Labels),
-            new DialogOptions { Size = DialogSize.Small });
+        var result = await AskAsync(Dialogs.ShowAsync<RichTextLinkDialog, RichTextLinkEdit>(title,
+            parameters => parameters.Set(dialog => dialog.Link, request.Link)
+                .Set(dialog => dialog.Insert, request.Insert).Set(dialog => dialog.Schema, Schema)
+                .Set(dialog => dialog.Labels, Labels),
+            new DialogOptions { Size = DialogSize.Small }));
         if (_disposed || result is not { Confirmed: true, Value: { } edit } || _handle is null)
         {
             return;

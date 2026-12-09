@@ -9,6 +9,11 @@ public sealed class FieldSettings
     /// false.</summary>
     public bool ShowValidationStatus { get; set; }
 
+    /// <summary>When fields check their values: as the user changes them, or also as focus leaves a field not yet
+    /// checked. A <see cref="TbForm"/>'s <see cref="TbForm.ValidateOn"/> overrides it. Defaults to
+    /// <see cref="ValidateOn.Change"/>.</summary>
+    public ValidateOn ValidateOn { get; set; }
+
     /// <summary>The icons for the validation status in place of the built-in ones.</summary>
     public FieldStatusIcons StatusIcons { get; set; } = new();
 }

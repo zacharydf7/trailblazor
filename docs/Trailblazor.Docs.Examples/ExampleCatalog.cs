@@ -127,9 +127,9 @@ public sealed record Example(string Name, string Title, ExampleCategory Category
         "Where the testing packages have a helper for the field, it reads the field's error messages: `Error` is the "
             + "first one, `Errors` all of them in order, and `IsInvalid` whether the field is marked invalid. In "
             + "Playwright they're `ErrorAsync()`, `ErrorsAsync()` and `IsInvalidAsync()`.",
-        "`LeaveAsync()` moves focus out of the field, which raises its `OnBlur` and commits what was typed in an "
-            + "editor that commits on leaving, such as a markdown editor or a mention input, which is when its "
-            + "`change` counts.",
+        "`LeaveAsync()` moves focus out of the field, which raises its `OnBlur`, shows its messages where "
+            + "`ValidateOn` is `Blur`, and commits what was typed in an editor that commits on leaving, such as a "
+            + "markdown editor or a mention input, which is when its `change` counts.",
         "`IsDisabled`, `IsReadOnly` and `IsRequired` (`IsDisabledAsync()`, `IsReadOnlyAsync()` and `IsRequiredAsync()` "
             + "in Playwright) read whether the field is turned off, read-only or required.",
         "`Element` is the field's root, around its label, control and messages, for checking what the helper doesn't "
@@ -10787,6 +10787,14 @@ public static class ExampleCatalog
                 new("your-own-checks", "Your own checks", "`Validation` checks one value and returns its messages. To "
                     + "compare two fields, as here when the largest group goes below the smallest, an `Error` works "
                     + "from both values and an `Invalid` marks the other field.", typeof(FormValidationExample)),
+                new("validate-on-blur", "Checking a field as someone leaves it", "Fields show their messages once their "
+                    + "value changes or the form validates. With `ValidateOn=\"ValidateOn.Blur\"`, a field also shows "
+                    + "them when someone leaves it without changing it. That helps most where the button stays off "
+                    + "until the form is valid, as here, so a submit can't show what's missing; "
+                    + "[leaving the button on](guides/forms#leave-the-submit-button-on) is usually better. Moving into "
+                    + "a field's own popup, such as a calendar, isn't leaving it, and neither is switching to another "
+                    + "window. To do this in every form, set `options.Fields.ValidateOn` in `AddTrailblazor`.",
+                    typeof(FormBlurExample)),
                 new("checks-that-take-time", "Checks that take time", "`ValidationAsync` checks a value with a slow "
                     + "call, such as asking the server whether a name is taken, once the field's other checks pass. A newer value "
                     + "cancels the check still running, and a submit waits for it.", typeof(FormCheckExample)),
@@ -10882,7 +10890,8 @@ public static class ExampleCatalog
             [
                 "A failed submit reads out no messages, so a form with several errors doesn't speak them all at once. "
                     + "The user hears the field focus moves to, with its message.",
-                "A message that appears as someone edits a field, or an `Error` the parent sets, is read out once.",
+                "A message that appears as someone edits a field, or leaves one with `ValidateOn.Blur`, or an `Error` "
+                    + "the parent sets, is read out once.",
                 "After `ShowErrorsAsync`, the user hears the field focus moves to, with its message, or just the "
                     + "message when focus is already there. Any message that matches no field is read out.",
                 "A reset reads out nothing.",
@@ -10940,8 +10949,8 @@ public static class ExampleCatalog
                     + "model `[ValidatableType]`, it checks nested objects too, as a submit does. With "
                     + "`ValidateRenderedFieldsOnly`, it checks only the rendered fields' properties."),
                 new("`@bind-IsValid` counts a `Validator`'s messages once they show. The form calls `Validator` only "
-                    + "when a field changes, on a submit or on `ValidateAsync()`, so a property no field has changed "
-                    + "counts as passing until a submit."),
+                    + "when a field changes, on a submit, on `ValidateAsync()` or, with `ValidateOn.Blur`, when someone "
+                    + "leaves a field, so a property not yet checked counts as passing."),
                 new("`Validator` is called per property only for the model's own properties. A change to a nested "
                     + "object's property is checked with the whole model, on a submit or `ValidateAsync()`, and "
                     + "messages under a nested name such as `Camp.Site` show in `Errors` and a validation summary, not "
@@ -10989,6 +10998,8 @@ public static class ExampleCatalog
                 + "in the fields and signs up again, and checks the line the app shows each time."),
             TestingTips =
             [
+                "With `ValidateOn.Blur`, `TextField(label).LeaveAsync()` leaves a field, and its `Error` (`ErrorAsync()` in "
+                    + "Playwright) reads the message. In Playwright, focus must be in the field first.",
                 "`page.Tb().Form(\"Trip sign-up\")` in Playwright, or `cut.Tb().Form(...)` in bUnit, finds the form "
                     + "by its accessible name.",
                 "`SubmitAsync()` submits the form, and `ErrorsAsync()` or `Errors` reads the messages its fields "
@@ -11248,8 +11259,9 @@ public static class ExampleCatalog
                     + "surrounds it, such as a filter above a list, `AriaLabel` names it for screen readers. A visible "
                     + "label is better wherever there's room.", typeof(TextFieldAriaLabelExample)),
                 new("when-focus-leaves", "When focus comes and goes", "`OnFocus` runs when focus moves into the "
-                    + "field. `OnBlur` runs when it leaves, which suits checking or saving what was entered as "
-                    + "someone moves on.", typeof(TextFieldBlurExample)),
+                    + "field. `OnBlur` runs when it leaves, which suits saving what was entered as someone moves on. "
+                    + "To show a field's own messages then, set the form's "
+                    + "[`ValidateOn`](components/form#validate-on-blur).", typeof(TextFieldBlurExample)),
             ],
             Api =
             [

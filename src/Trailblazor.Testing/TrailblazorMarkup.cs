@@ -474,20 +474,27 @@ public abstract class TbFieldDriver
     public bool IsInvalid => _control() is var control
         && (control.GetAttribute("aria-invalid") == "true" || control.QuerySelector("[aria-invalid=true]") is not null);
 
-    /// <summary>Moves focus out of the field, as tabbing away does. That raises its <c>OnBlur</c> and, when a
-    /// markdown editor, a mention input or a rich text editor with <c>UpdateOnInput</c> has a <c>TelemetryName</c>,
-    /// commits what the user typed, which counts as one <c>change</c>. Does nothing when the field has neither an
-    /// <c>OnBlur</c> nor a commit on leaving.</summary>
+    /// <summary>Moves focus out of the field, as tabbing away does. That raises its <c>OnBlur</c>, checks the field where
+    /// <c>ValidateOn</c> is <c>Blur</c> and, when a markdown editor, a mention input or a rich text editor with
+    /// <c>UpdateOnInput</c> has a <c>TelemetryName</c>, commits what the user typed, which counts as one <c>change</c>.
+    /// Does nothing when the field does none of these.</summary>
     public async Task LeaveAsync()
     {
-        // Only the field's own root raises OnBlur, and only when the app set one; the nearest root may instead be a
-        // grid's editor or row. Focus going nowhere leaves the grid's edit around the field too, as a blur does.
-        var root = _control().Closest("[data-tb-focus-root]");
-        if (root?.GetAttribute("data-tb-focus-root") == "field" && root.HasAttribute("blazor:ontbfocusleave"))
+        // The field's own root hears that focus left, and only where something acts on it; a grid's editor or row has
+        // another. Focus going nowhere leaves the grid's edit around the field too, as a blur does.
+        if (Root() is { } checkedRoot && checkedRoot.HasAttribute("blazor:ontbleave"))
+        {
+            await checkedRoot.TriggerEventAsync("ontbleave", EventArgs.Empty);
+        }
+
+        // Last, since leaving a grid's edit can close it, and the field with it.
+        if (Root() is { } root && root.HasAttribute("blazor:ontbfocusleave"))
         {
             await root.TriggerEventAsync("ontbfocusleave",
                 new FieldFocusEventArgs { CrossesField = true, CrossesEdit = true });
         }
+
+        IElement? Root() => _control().Closest("[data-tb-focus-root=field], [data-tb-leave]");
     }
 }
 

@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using AngleSharp.Dom;
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
@@ -304,6 +305,32 @@ public class ComponentContractTests : BunitContext
         await root.TriggerEventAsync("ontbfocusleave", new FieldFocusEventArgs { CrossesField = true });
 
         Assert.Equal(["focus", "blur"], events);
+    }
+
+    [Theory, MemberData(nameof(Fields))]
+    public async Task Leave_ShouldCheckTheFieldOnce_WhenItsFormValidatesOnBlur(Type field)
+    {
+        var context = new EditContext(new object());
+        var checks = 0;
+        context.OnFieldChanged += (_, _) => checks++;
+        var cut = Render(builder =>
+        {
+            builder.OpenComponent<TbForm>(0);
+            builder.AddComponentParameter(1, nameof(TbForm.EditContext), context);
+            builder.AddComponentParameter(2, nameof(TbForm.ValidateOn), (ValidateOn?)ValidateOn.Blur);
+            builder.AddComponentParameter(3, nameof(TbForm.ChildContent), (RenderFragment)(form =>
+            {
+                form.OpenComponent(0, field);
+                AddRequiredParameters(form, field, sequence: 1);
+                form.CloseComponent();
+            }));
+            builder.CloseComponent();
+        });
+
+        await cut.Find("[data-tb-leave]").TriggerEventAsync("ontbleave", EventArgs.Empty);
+        await cut.Find("[data-tb-leave]").TriggerEventAsync("ontbleave", EventArgs.Empty);
+
+        Assert.Equal(1, checks);
     }
 
     [Theory, MemberData(nameof(Fields))]

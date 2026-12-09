@@ -70,7 +70,7 @@
     // The model's own check from the last report, kept until a value may have changed.
     private bool? _modelPasses;
     private ControlTelemetry? _telemetry;
-    private (bool Disabled, bool ReadOnly) _fieldState;
+    private (bool Disabled, bool ReadOnly, ValidateOn? ValidateOn) _fieldState;
     private ValidationMessageStore? _validatorMessages;
     // Validator's calls: the last whole-model call, and the latest call for each property changed since it began.
     private readonly Dictionary<string, (CancellationTokenSource Cancel, Task Answer)> _propertyCalls = [];
@@ -122,8 +122,8 @@
     public bool ValidateRenderedFieldsOnly { get; set; }
 
     /// <summary>Checks the model with a validator of your own, such as a FluentValidation one. When a field bound to
-    /// one of the model's own properties changes, it's called with the model, that property's name and a cancellation
-    /// token; on a submit or <see cref="ValidateAsync()"/>, it's called with a null name to check the whole model, or
+    /// one of the model's own properties changes, or is checked on leaving (see <see cref="ValidateOn"/>), it's called
+    /// with the model, that property's name and a cancellation token; on a submit or <see cref="ValidateAsync()"/>, it's called with a null name to check the whole model, or
     /// with <see cref="ValidateRenderedFieldsOnly"/> with each rendered field's property name. It
     /// returns messages by property name, as FluentValidation's <c>ToDictionary()</c> does, and a field bound to a
     /// property shows that property's messages. A call for one property keeps only that property's messages; only the
@@ -136,6 +136,14 @@
     /// needs a <see cref="Model"/> or an <see cref="EditContext"/>.</summary>
     [Parameter]
     public Func<object, string?, CancellationToken, Task<IDictionary<string, string[]>>>? Validator { get; set; }
+
+    /// <summary>When the form's fields check their values: as the user changes them, or with
+    /// <see cref="Trailblazor.ValidateOn.Blur"/> also as focus leaves a field not yet checked, which suits a form whose
+    /// submit button stays off until it's valid. Null uses the app's <see cref="FieldSettings.ValidateOn"/>. A field
+    /// checked on leaving raises the edit context's <c>OnFieldChanged</c>, so validators check it too, and it isn't
+    /// marked as modified.</summary>
+    [Parameter]
+    public ValidateOn? ValidateOn { get; set; }
 
     /// <summary>Names the form, so it posts as a static SSR form.</summary>
     [Parameter]
@@ -319,9 +327,9 @@
     protected override async Task OnParametersSetAsync()
     {
         // A field whose own parameters didn't change isn't rendered again, so it's told to follow the form.
-        if ((Disabled, ReadOnly) != _fieldState)
+        if ((Disabled, ReadOnly, ValidateOn) != _fieldState)
         {
-            _fieldState = (Disabled, ReadOnly);
+            _fieldState = (Disabled, ReadOnly, ValidateOn);
             foreach (var field in _fields.ToList())
             {
                 await field.FollowFormAsync();
@@ -494,7 +502,7 @@
         return valid;
     }
 
-    // Each field checks itself, and a change notice for its property has the model's validators check just that.
+    // Each field checks itself, then the model's validators check its property.
     private void ValidateRenderedFields()
     {
         _validatorFailed = false;
@@ -505,12 +513,7 @@
 
         foreach (var property in RenderedFields().Where(field => field.Model is not IFormField).ToList())
         {
-            var modified = _editContext.IsModified(property);
-            _editContext.NotifyFieldChanged(property);
-            if (!modified)
-            {
-                _editContext.MarkAsUnmodified(property);
-            }
+            _editContext.ValidateField(property);
         }
     }
 

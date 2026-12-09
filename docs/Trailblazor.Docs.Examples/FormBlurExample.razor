@@ -1,0 +1,23 @@
+@* The button stays off until the form is valid, so each field says what it needs as soon as someone leaves it. *@
+<TbForm ValidateOn="ValidateOn.Blur" @bind-IsValid="_valid" OnValidSubmit="Save" aria-label="Hazard report"
+        Style="max-inline-size: 24rem">
+    <TbTextField Label="Hazard" @bind-Value="_hazard" Required RequiredMessage="Describe the hazard." />
+    <TbSelect Label="Seen on" Placeholder="Choose a trail" @bind-Value="_trail" Required
+              RequiredMessage="Choose a trail.">
+        <TbOption Value="@("Pine Hollow")" />
+        <TbOption Value="@("Eagle Ridge")" />
+    </TbSelect>
+    <TbButton Type="ButtonType.Submit" Disabled="!_valid" DisabledReason="Fill in both fields first.">
+        Report the hazard
+    </TbButton>
+    <output>@_saved</output>
+</TbForm>
+
+@code {
+    private string? _hazard;
+    private string? _trail;
+    private bool _valid;
+    private string? _saved;
+
+    private void Save() => _saved = $"Reported: {_hazard} on {_trail}.";
+}

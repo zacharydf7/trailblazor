@@ -27,6 +27,7 @@ import './debounced-input.js';
 import './text-count.js';
 import './text-copy.js';
 import './message-hold.js';
+import './field-leave.js';
 import { measurePageScrollbar } from './page-scroll.js';
 import { restorePaletteStyle } from './theme.js';
 import { keepStylesheets } from './component-stylesheets.js';
@@ -39,6 +40,7 @@ import './focus-scope.js';
 import './grip-drag.js';
 import './pages.js';
 import './pointer-drag.js';
+import './press.js';
 import './bar-drag.js';
 import './roving-focus.js';
 import './scroll-edges.js';
@@ -176,6 +178,8 @@ function registerEvents(blazor) {
     register('tbenter', { browserEventName: 'tb-enter' });
     register('tbfocusleave',
         { browserEventName: 'focusout', createEventArgs: fieldFocusEventArgs });
+    // field-leave.js sends this to a field that's checked as the user leaves it.
+    register('tbleave', { browserEventName: 'tb-leave' });
     // A label can't take focus, so pressing one sends focus to the page, then back when its click focuses the box.
     // In a field that already holds focus, the press leaves focus where it is, so moving between options isn't leaving.
     // A link or other control inside a label still takes focus when pressed.

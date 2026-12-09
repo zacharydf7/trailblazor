@@ -280,6 +280,20 @@
             <code>ShowErrorsAsync</code> again, as on a form nobody has touched.
         </TbText>
         <TbText>
+            By default, a user who tabs past an empty required field sees no message until they submit, and never sees
+            one if the submit button stays off until the form is valid. Set the form's <code>ValidateOn</code> to
+            <code>ValidateOn.Blur</code>, and leaving a field that hasn't been checked yet runs every check in the
+            table but <code>Error</code> for that field.
+            <a href="components/form#validate-on-blur">Checking a field as someone leaves it</a> shows this running.
+        </TbText>
+        <TbText>
+            Going into the field's own popup, such as a calendar, isn't leaving it, and neither is switching to another
+            window. Nothing shows when the user leaves by pressing a button or a link either, since that may cancel or
+            reset the form. To check this way in every form, and for fields outside one, set it where the app calls
+            <code>AddTrailblazor</code>:
+        </TbText>
+        <CodeBlock Label="Program.cs" Code="@ValidateOnBlur" />
+        <TbText>
             A value that passed its <code>ValidationAsync</code> check can stop being right, as when someone else takes
             the name before the form saves. If the save fails for that reason, call
             <code>ValidateAsync(recheck: true)</code> to run every field's check again and show what it finds.
@@ -290,7 +304,8 @@
         <TbText>
             A value your code sets, such as the next record's, hides the messages from the field's own checks, such as
             <code>Required</code> and <code>Validation</code>, which were about the old value. The new one shows none
-            until the user changes it or the form validates, but it does count in <code>IsValid</code>.
+            until the user changes it, the form validates or, with <code>ValidateOn.Blur</code>, the user leaves the
+            field, but it does count in <code>IsValid</code>.
         </TbText>
 
         <DocsHeading Id="refusing-a-change" Text="Refusing or correcting a change" Class="docs-section" />
@@ -565,6 +580,10 @@
         @code {
             private bool LimitsCrossed => _largest < _smallest;
         }
+        """;
+
+    private const string ValidateOnBlur = """
+        builder.Services.AddTrailblazor(options => options.Fields.ValidateOn = ValidateOn.Blur);
         """;
 
     private const string AskFirst = """
