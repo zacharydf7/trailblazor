@@ -434,7 +434,6 @@ public class DockManagerTabDragTests(BrowserFixture fixture) : DockManagerPage(f
     {
         var (page, touch, x, y) = await OpenForTouchAsync();
         var dock = page.Locator(".tb-dock");
-        var notes = (await Tab(page, "Notes").BoundingBoxAsync())!;
 
         // Focus makes the group's panel active, which the page binds, so the press brings no render into the hold.
         await Tab(page, "Trails").FocusAsync();
@@ -446,12 +445,59 @@ public class DockManagerTabDragTests(BrowserFixture fixture) : DockManagerPage(f
         await DialogMoveAndResizeTests.TouchAsync(touch, "touchStart", x, y);
         await page.Clock.RunForAsync(300);
         await Expect(Tab(page, "Map")).ToHaveAttributeAsync("data-dragging", "");
+
+        await CarryMapPastNotesAsync(page, touch, x, y, commits);
+    }
+
+    [Fact]
+    public async Task Dock_ShouldMoveAPanelAfterAHold_WhenThePageThatBindsActivePanelRendersDuringTheHold()
+    {
+        var (page, touch, x, y) = await OpenForTouchAsync();
+        var dock = page.Locator(".tb-dock");
+        await Expect(page.GetByTestId("active")).ToBeEmptyAsync();
+
+        // The press makes Trails, the showing panel of Map's group, active, and the page that binds it renders again
+        // before the held clock lets the hold end.
+        await DialogMoveAndResizeTests.TouchAsync(touch, "touchStart", x, y);
+        await Expect(page.GetByTestId("active")).ToHaveTextAsync("trails");
+        var commits = int.Parse((await dock.GetAttributeAsync("data-commits"))!, CultureInfo.InvariantCulture);
+        await page.Clock.RunForAsync(300);
+        await Expect(Tab(page, "Map")).ToHaveAttributeAsync("data-dragging", "");
+
+        await CarryMapPastNotesAsync(page, touch, x, y, commits);
+    }
+
+    [Fact]
+    public async Task Dock_ShouldMoveAPanelOnTheDrop_WhenThePageThatBindsActivePanelRendersDuringTheDrag()
+    {
+        var (page, touch, x, y) = await OpenForTouchAsync();
+        var dock = page.Locator(".tb-dock");
+        await Tab(page, "Trails").FocusAsync();
+        await Expect(dock).ToHaveAttributeAsync("data-active-panel", "trails");
+        var commits = int.Parse((await dock.GetAttributeAsync("data-commits"))!, CultureInfo.InvariantCulture);
+        await DialogMoveAndResizeTests.TouchAsync(touch, "touchStart", x, y);
+        await page.Clock.RunForAsync(300);
+        await Expect(Tab(page, "Map")).ToHaveAttributeAsync("data-dragging", "");
+
+        // As a slow server's answer to an earlier press would, the page sets Gear, which the dock turns into Notes, the
+        // showing panel of Gear's group, and the page renders with that too.
+        await page.GetByTestId("set-gear").EvaluateAsync("button => button.click()");
+        await Expect(page.GetByTestId("active")).ToHaveTextAsync("notes");
+
+        await CarryMapPastNotesAsync(page, touch, x, y, commits);
+    }
+
+    // Carries the picked-up Map tab past the middle of Notes, checks the mark there, and drops it.
+    private async Task CarryMapPastNotesAsync(IPage page, ICDPSession touch, double x, double y, int commits)
+    {
+        var notes = (await Tab(page, "Notes").BoundingBoxAsync())!;
         await DialogMoveAndResizeTests.TouchAsync(touch, "touchMove", (x + notes.X) / 2, y);
         await DialogMoveAndResizeTests.TouchAsync(touch, "touchMove", notes.X + notes.Width * 0.75, y);
         await ExpectMarkAsync(page, notes.X + notes.Width - 1, notes.Y, 2, notes.Height);
         await DialogMoveAndResizeTests.TouchAsync(touch, "touchEnd", null, null);
 
-        await Expect(dock).ToHaveAttributeAsync("data-commits", (commits + 1).ToString(CultureInfo.InvariantCulture));
+        await Expect(page.Locator(".tb-dock"))
+            .ToHaveAttributeAsync("data-commits", (commits + 1).ToString(CultureInfo.InvariantCulture));
         Assert.Equal(["Trails", "Notes", "Map", "Gear", "Weather"], await page.Tb().Dock().PanelsAsync());
     }
 

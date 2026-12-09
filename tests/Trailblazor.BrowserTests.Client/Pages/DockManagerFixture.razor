@@ -61,6 +61,8 @@
 @* Below the dock, so text that wraps as the layout changes never moves what a test has measured. *@
 <p data-testid="layout">@_layout.ToJson()</p>
 <p data-testid="active">@_active</p>
+@* A test clicks this from script, so the page sets the active panel while a finger is down. *@
+<button type="button" hidden data-testid="set-gear" @onclick="@(() => _active = "gear")">Set Gear active</button>
 
 @code {
     // Trails and Map share a group beside Notes and Gear, which sit above the weather.
