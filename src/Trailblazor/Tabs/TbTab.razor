@@ -114,6 +114,9 @@
     [Inject]
     private IServiceProvider Services { get; set; } = default!;
 
+    [Inject]
+    private ITbLocalizer Localizer { get; set; } = default!;
+
     private ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
 
     // A given id names the tab users click, rather than its panel.
@@ -124,6 +127,8 @@
     internal string ErrorId => $"{Id}-error";
 
     internal bool HasError => Error is not null || Invalid;
+
+    internal string ErrorText => Error ?? Tabs?.Labels.HasErrors ?? Localizer[TbStrings.HasErrors];
 
     // Until the page is interactive, every panel renders, so the startup script and find-in-page can show any of them.
     internal bool IsPanelRendered => ChildContent is not null

@@ -22,7 +22,7 @@
     }
     @if (HasError)
     {
-        <span id="@ErrorId" hidden data-part="error">@(Error ?? Localizer[TbStrings.HasErrors])</span>
+        <span id="@ErrorId" hidden data-part="error">@ErrorText</span>
     }
     @* The content stays rendered while closed, so fields inside keep what was typed; inert keeps it out of reach.
        Until the page is interactive, an enabled item's panel is hidden until found instead, so find-in-page can
@@ -120,6 +120,8 @@
 
     private bool HasError => Error is not null || Invalid;
 
+    private string ErrorText => Error ?? Localizer[TbStrings.HasErrors];
+
     private bool FindsPanel => !_expanded && !Disabled && !RendererInfo.IsInteractive;
 
     private string PanelId => $"{Id}-panel";
@@ -152,7 +154,7 @@
             </span>
             @if (HasError)
             {
-                <TbIcon Icon="BuiltInIcons.Warning" Size="Size.Small" data-part="error-icon" />
+                @ErrorMark.For(ErrorText)
             }
             <TbIcon Icon="BuiltInIcons.ChevronDown" Size="Size.Small" data-part="chevron"
                     Class="tb-accordion__chevron" />

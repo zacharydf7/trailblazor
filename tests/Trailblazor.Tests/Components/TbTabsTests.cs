@@ -155,7 +155,10 @@ public class TbTabsTests : BunitContext
         Assert.Contains("tb-tabs__tab--error", tab.ClassList);
         Assert.NotNull(tab.QuerySelector("[data-part=error-icon][aria-hidden=true]"));
         Assert.Equal("2 fields need attention", cut.Find($"#{tab.GetAttribute("aria-describedby")}").TextContent);
-        Assert.Equal("Labels", tab.TextContent);
+        var tooltip = tab.QuerySelector("[data-holder-focus] > [data-part=tooltip][aria-hidden=true]")!;
+        Assert.Equal("2 fields need attention", tooltip.TextContent);
+        Assert.Equal("false", tooltip.GetAttribute("data-describes"));
+        Assert.Equal("Labels", Choices.NameOf(tab));
         Assert.Equal("2 fields need attention", cut.Tb().Tabs().ErrorOf("Labels"));
         await cut.Tb().Tabs().SelectAsync("Labels");
     }

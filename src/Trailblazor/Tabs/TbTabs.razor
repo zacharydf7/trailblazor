@@ -76,7 +76,7 @@
     @foreach (var tab in _tabs.Where(tab => tab.HasError))
     {
         <span id="@tab.ErrorId" hidden data-part="error">
-            @(tab.Error ?? Labels.HasErrors ?? Localizer[TbStrings.HasErrors])
+            @tab.ErrorText
         </span>
     }
     @* A tab list holds only tabs, so the add button and the End content follow it. *@

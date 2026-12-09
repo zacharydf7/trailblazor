@@ -22,6 +22,49 @@ public class TabsTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Error_ShouldShowInATooltipOnHoverAndKeyboardFocus_WhenATabHasOne(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/tabs/forms");
+        var itinerary = page.GetByRole(AriaRole.Tab, new() { Name = "Itinerary", Exact = true });
+        var tooltip = itinerary.Locator("[data-part=tooltip]");
+
+        await page.Tb().Button("Save trip").ClickAsync();
+        await Expect(itinerary.Locator("[data-holder-focus][data-ready]")).ToBeAttachedAsync();
+        await itinerary.Locator("[data-part=error-icon]").HoverAsync();
+
+        await Expect(tooltip).ToBeVisibleAsync();
+        await Expect(tooltip).ToHaveTextAsync("Add a trail");
+        await Expect(itinerary).ToHaveAccessibleDescriptionAsync("Add a trail");
+        await page.Mouse.MoveAsync(0, 0);
+        await Expect(tooltip).ToBeHiddenAsync();
+        await page.GetByRole(AriaRole.Tab, new() { Name = "Leader" }).FocusAsync();
+        await page.Keyboard.PressAsync("ArrowRight");
+        await Expect(itinerary).ToBeFocusedAsync();
+        await Expect(tooltip).ToBeVisibleAsync();
+        await page.Keyboard.PressAsync("ArrowLeft");
+        await Expect(tooltip).ToBeHiddenAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Error_ShouldLeaveKeyboardFocusToACutOffTitlesFullText_WhenTheTabHasBoth(string browser)
+    {
+        var page = await OpenAsync(browser, "/error-mark-title");
+        var trail = page.GetByRole(AriaRole.Tab).First;
+        var gear = page.GetByRole(AriaRole.Tab, new() { Name = "Gear" });
+        await Expect(page.GetByRole(AriaRole.Tablist)).ToHaveAttributeAsync("data-ready", "");
+        await Expect(gear.Locator("[data-holder-focus][data-ready]")).ToBeAttachedAsync();
+
+        await trail.FocusAsync();
+        await page.Keyboard.PressAsync("ArrowRight");
+        await Expect(gear.Locator("[data-holder-focus] > [data-part=tooltip]")).ToBeVisibleAsync();
+        await page.Keyboard.PressAsync("ArrowLeft");
+
+        await Expect(trail.Locator(".tb-text--full-text > [data-part=tooltip]")).ToBeVisibleAsync();
+        await Expect(trail.Locator("[data-holder-focus] > [data-part=tooltip]")).ToBeHiddenAsync();
+        await Expect(trail).ToHaveAccessibleDescriptionAsync("Add a trail");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Tabs_ShouldTakeTheIndicatorSizeFromAroundThem_WhenThePageSetsIt(string browser)
     {
         Assert.SkipWhen(Popped, ChangesThePagesMain);

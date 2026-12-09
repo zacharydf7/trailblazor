@@ -40,11 +40,7 @@ internal sealed class TabHeader : ComponentBase
 
         if (Tab.HasError)
         {
-            builder.OpenComponent<TbIcon>(7);
-            builder.AddComponentParameter(8, nameof(TbIcon.Icon), BuiltInIcons.Warning);
-            builder.AddComponentParameter(9, nameof(TbIcon.Size), Size.Small);
-            builder.AddAttribute(10, "data-part", "error-icon");
-            builder.CloseComponent();
+            builder.AddContent(7, ErrorMark.For(Tab.ErrorText));
         }
 
         // A tab can't hold a button, so the mark serves the pointer, and the keys in aria-keyshortcuts the keyboard.

@@ -19737,6 +19737,8 @@ public static class ExampleCatalog
                     + "here; it's described as \"Has errors\", which `Labels.HasErrors` rewords. Press Save trip "
                     + "with the fields empty to see the marks.\n\n"
                     + "Details:\n"
+                    + "- Hovering the warning mark, or focusing the tab with the keyboard, shows the message in a "
+                    + "tooltip. A title cut short with `ShowFullText` shows its full text on focus instead.\n"
                     + "- A selected `Soft` or `Filled` tab keeps its own text color, and a disabled tab its gray, so "
                     + "they show only the warning mark.\n"
                     + "- An empty `Error` still marks the tab; set it to null to clear the mark.",
@@ -19832,8 +19834,8 @@ public static class ExampleCatalog
                     + "made the move, which `Labels.Moved` rewords. A move the app doesn't make says nothing.",
                 "A tab with an `Error` or `Invalid` is described by its message, or \"Has errors\", which "
                     + "`Labels.HasErrors` rewords, before its close and move hints. It isn't part of the tab's name, "
-                    + "and it's heard when the tab gets focus, not when the error appears. The warning mark is "
-                    + "hidden from screen readers.",
+                    + "and it's heard when the tab gets focus, not when the error appears. The warning mark and its "
+                    + "tooltip are hidden from screen readers, so the message is heard once.",
             ],
             Accessibility =
             [
@@ -19902,6 +19904,8 @@ public static class ExampleCatalog
                 new("icon", "A tab's icon."),
                 new("close", "The close mark of a tab with an `OnClose`."),
                 new("error-icon", "The warning mark of a tab with an `Error` or `Invalid`."),
+                new("tooltip", "The tooltip that shows a tab's message when its warning mark is hovered or the tab "
+                    + "gets keyboard focus, hidden from screen readers."),
                 new("error", "The hidden message that describes a tab with an `Error` or `Invalid`."),
                 new("add", "The add button that `OnAdd` shows."),
                 new("scroll-start", "The button that scrolls the row toward its start, or a column up, with "
@@ -20032,6 +20036,8 @@ public static class ExampleCatalog
                     + "the app's text for `TbStrings.HasErrors` ([translations](guides/localization)). Press Place "
                     + "order with the fields empty to see the marks.\n\n"
                     + "Details:\n"
+                    + "- Hovering the warning mark, or focusing the header with the keyboard, shows the message in a "
+                    + "tooltip. A title cut short with `ShowFullText` shows its full text on focus instead.\n"
                     + "- A disabled item keeps its gray title and shows only the warning mark.\n"
                     + "- An empty `Error` still marks the item; set it to null to clear the mark.",
                     typeof(AccordionErrorExample)),
@@ -20065,7 +20071,8 @@ public static class ExampleCatalog
                     + "otherwise. Choose the level that fits the page's outline.",
                 "An item with an `Error` or `Invalid` describes its header's button by its message, or \"Has "
                     + "errors\". It isn't part of the button's name, and it's heard when the button gets focus, not "
-                    + "when the error appears. The warning mark is hidden from screen readers.",
+                    + "when the error appears. The warning mark and its tooltip are hidden from screen readers, so the "
+                    + "message is heard once.",
             ],
             Accessibility =
             [
@@ -20104,6 +20111,8 @@ public static class ExampleCatalog
                 new("trigger", "The button that opens and closes a section."),
                 new("chevron", "The arrow that shows whether a section is open."),
                 new("error-icon", "The warning mark of a section with an `Error` or `Invalid`."),
+                new("tooltip", "The tooltip that shows a section's message when its warning mark is hovered or its "
+                    + "trigger gets keyboard focus, hidden from screen readers."),
                 new("error", "The hidden message that describes a section's trigger when it has an `Error` or "
                     + "`Invalid`."),
                 new("actions", "The buttons beside a section's trigger."),

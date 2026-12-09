@@ -52,6 +52,31 @@ public class AccordionTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Error_ShouldShowInATooltipOnHoverAndKeyboardFocus_WhenAnItemHasOne(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/accordion/errors");
+        var delivery = page.Tb().AccordionItem("Delivery");
+        var tooltip = delivery.Trigger.Locator("[data-part=tooltip]");
+
+        await page.Tb().Button("Place order").ClickAsync();
+        await Expect(delivery.Trigger.Locator("[data-holder-focus][data-ready]")).ToBeAttachedAsync();
+        await delivery.Trigger.Locator("[data-part=error-icon]").HoverAsync();
+
+        await Expect(tooltip).ToBeVisibleAsync();
+        await Expect(tooltip).ToHaveTextAsync("Add a postal code");
+        await Expect(delivery.Trigger).ToHaveAccessibleNameAsync("Delivery");
+        await Expect(delivery.Trigger).ToHaveAccessibleDescriptionAsync("Add a postal code");
+        await page.Mouse.MoveAsync(0, 0);
+        await Expect(tooltip).ToBeHiddenAsync();
+        await page.Tb().AccordionItem("Payment").Trigger.FocusAsync();
+        await page.Keyboard.PressAsync("Shift+Tab");
+        await Expect(delivery.Trigger).ToBeFocusedAsync();
+        await Expect(tooltip).ToBeVisibleAsync();
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(tooltip).ToBeHiddenAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Helper_ShouldFindAnItemByItsTitleOrFullName_WhenItsHeaderShowsABadge(string browser)
     {
         var page = await OpenAsync(browser, "/accordion-item");

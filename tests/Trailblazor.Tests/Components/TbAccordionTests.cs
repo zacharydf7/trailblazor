@@ -36,7 +36,10 @@ public class TbAccordionTests : BunitContext
         Assert.Contains("tb-accordion__item--error", cut.Find("[data-part=item]").ClassList);
         Assert.NotNull(trigger.QuerySelector("[data-part=error-icon][aria-hidden=true]"));
         Assert.Equal("2 fields need attention", cut.Find($"#{trigger.GetAttribute("aria-describedby")}").TextContent);
-        Assert.Equal("Shipping", trigger.TextContent.Trim());
+        var tooltip = trigger.QuerySelector("[data-holder-focus] > [data-part=tooltip][aria-hidden=true]")!;
+        Assert.Equal("2 fields need attention", tooltip.TextContent);
+        Assert.Equal("false", tooltip.GetAttribute("data-describes"));
+        Assert.Equal("Shipping", Choices.NameOf(trigger));
         Assert.Equal("2 fields need attention", cut.Tb().AccordionItem("Shipping").Error);
         await cut.Tb().AccordionItem("Shipping").ExpandAsync();
     }

@@ -305,6 +305,8 @@ public partial class ExampleCatalogTests
         ["Dialog"] = ["drawer"],
         ["NavMenu"] = ["app-shell"],
         ["Popover"] = ["popconfirm"],
+        ["Primitives"] = ["tabs", "accordion"],
+        ["Tooltip"] = ["tabs", "accordion"],
         ["Field"] =
         [
             "text-field", "number-field", "checkbox", "checkbox-group", "switch", "slider", "radio-group", "select",

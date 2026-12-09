@@ -1174,10 +1174,12 @@
         display: none;
     }
 
-    /* The tooltip of ShowFullText sits inside the text, and that of a button's reason inside the button, so it
-       takes back what its trigger's style hands down, such as keeping to one line, and breaks a long ID to fit. */
+    /* The tooltip of ShowFullText sits inside the text, that of a button's reason inside the button, and that of an
+       error mark inside its tab or accordion header, so it takes back what its trigger's style hands down, such as
+       keeping to one line, and breaks a long ID to fit. */
     .tb-text > .tb-tooltip,
-    .tb-button--reason > .tb-tooltip {
+    .tb-button--reason > .tb-tooltip,
+    .tb-error-mark > .tb-tooltip {
         font-family: var(--tb-font-family);
         font-style: normal;
         font-weight: var(--tb-font-weight-regular);
@@ -5975,7 +5977,8 @@
     }
 
     /* The tooltip of a button's reason sits inside the button, so it doesn't show the button's cursor. */
-    .tb-button--reason > .tb-tooltip {
+    .tb-button--reason > .tb-tooltip,
+    .tb-error-mark > .tb-tooltip {
         cursor: default;
     }
 

@@ -1,0 +1,13 @@
+@page "/error-mark-title"
+
+@* Tabs with an error, one whose title is cut-off text that shows its full text and one with a plain title. *@
+<TbTabs AriaLabel="Trip plan">
+    <TbTab Error="Add a trail">
+        <TextContent>
+            <TbText As="TextElement.Span" MaxLines="1" ShowFullText Style="max-inline-size: 6rem"
+                    Text="Cedar Flats loop through the old growth" />
+        </TextContent>
+        <ChildContent>Trail</ChildContent>
+    </TbTab>
+    <TbTab Text="Gear" Error="Pack a map">Gear</TbTab>
+</TbTabs>

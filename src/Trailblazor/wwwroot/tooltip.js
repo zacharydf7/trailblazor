@@ -38,13 +38,17 @@ const anchorOf = target => {
 };
 
 // Cut-off text alone inside something that takes focus, such as a link or a grid's cell, is no tab stop of its own;
-// focus on the holder shows its tooltip instead, when it holds exactly one such text. text.js uses this list to tell
-// whether a text sits in one.
+// focus on the holder shows its tooltip instead, when it holds exactly one such text. Without one, so does a lone
+// anchor marked data-holder-focus, such as a tab's error mark. text.js uses this list to tell whether a text sits in
+// one.
 export const textHolders = `${focusTakers}, :is([role=grid], [role=treegrid]) :is(td, th)`;
 const heldTextOf = target => {
-    const texts = [...(target?.querySelectorAll?.('.tb-text--full-text') ?? [])]
-        .filter(text => bubbleOf(text) && text.parentElement.closest(textHolders) === target);
-    return texts.length === 1 ? texts[0] : null;
+    const lone = selector => {
+        const anchors = [...(target?.querySelectorAll?.(selector) ?? [])]
+            .filter(anchor => bubbleOf(anchor) && anchor.parentElement.closest(textHolders) === target);
+        return anchors.length === 1 ? anchors[0] : null;
+    };
+    return lone('.tb-text--full-text') ?? lone('[data-holder-focus]');
 };
 
 // When something else, such as Escape or another tooltip, hides a tooltip the app holds open, it tells the app so Open
@@ -256,9 +260,10 @@ document.addEventListener('pointerdown', event => {
     }
 
     hide(anchor);
-    // A context menu's long press, and a sortable item's pickup, win over a tooltip inside them.
+    // A context menu's long press, and a sortable item's or reorderable tab's pickup, win over a tooltip inside them.
     if (event.pointerType === 'touch' && trigger?.contains(event.target) && !trigger.matches(textEntry)
-        && !trigger.closest('.tb-context-menu:not([data-disabled]), .tb-sortable__item')) {
+        && !trigger.closest('.tb-context-menu:not([data-disabled]), .tb-sortable__item, '
+            + '[role=tablist][data-reorderable] > [role=tab]')) {
         startLongPress(anchor, event);
     }
 });
