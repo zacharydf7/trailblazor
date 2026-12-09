@@ -13,15 +13,16 @@
             {
                 <TbIconButton @attributes="AdditionalAttributes" Icon="icon" AriaLabel="@AriaLabel" Variant="Variant"
                               Size="ShownSize" Disabled="Disabled" DisabledReason="@DisabledReason"
-                              BusyWhileRunning="BusyWhileRunning" OnClick="OnClick" TelemetryName="@TelemetryName"
-                              Class="@Class" Style="@Style" aria-describedby="@DescribedBy"
-                              aria-keyshortcuts="@KeyShortcuts" />
+                              BusyWhileRunning="BusyWhileRunning" Pressed="Pressed" PressedChanged="PressedChanged"
+                              OnClick="OnClick" TelemetryName="@TelemetryName" Class="@Class" Style="@Style"
+                              aria-describedby="@DescribedBy" aria-keyshortcuts="@KeyShortcuts" />
             }
             else
             {
                 <TbButton @attributes="AdditionalAttributes" Variant="Variant" Size="ShownSize" Disabled="Disabled"
-                          DisabledReason="@DisabledReason" BusyWhileRunning="BusyWhileRunning" OnClick="OnClick"
-                          TelemetryName="@TelemetryName" Class="@Class" Style="@Style" aria-describedby="@DescribedBy"
+                          DisabledReason="@DisabledReason" BusyWhileRunning="BusyWhileRunning" Pressed="Pressed"
+                          PressedChanged="PressedChanged" OnClick="OnClick" TelemetryName="@TelemetryName"
+                          Class="@Class" Style="@Style" aria-describedby="@DescribedBy"
                           aria-keyshortcuts="@KeyShortcuts">
                     @Label
                 </TbButton>
@@ -36,8 +37,9 @@
 else
 {
     <TbButton @attributes="AdditionalAttributes" Variant="Variant" Size="ShownSize" Disabled="Disabled"
-              DisabledReason="@DisabledReason" BusyWhileRunning="BusyWhileRunning" OnClick="OnClick"
-              TelemetryName="@TelemetryName" data-toolbar-item="@Id" Class="@Class" Style="@Style">
+              DisabledReason="@DisabledReason" BusyWhileRunning="BusyWhileRunning" Pressed="Pressed"
+              PressedChanged="PressedChanged" OnClick="OnClick" TelemetryName="@TelemetryName" data-toolbar-item="@Id"
+              Class="@Class" Style="@Style">
         @Label
     </TbButton>
 }
@@ -86,7 +88,8 @@ else
     public bool Disabled { get; set; }
 
     /// <summary>Why the button is off, shown in a tooltip on hover, keyboard focus and a press, and read as its
-    /// description, as a <see cref="TbButton"/>'s is. It applies only while the button is off.</summary>
+    /// description, as a <see cref="TbButton"/>'s is. It applies only while the button is
+    /// <see cref="Disabled"/>.</summary>
     [Parameter]
     public string? DisabledReason { get; set; }
 
@@ -114,6 +117,16 @@ else
     /// <see cref="TbButton"/> does. Defaults to the app's <see cref="ButtonSettings.BusyWhileRunning"/>.</summary>
     [Parameter]
     public bool? BusyWhileRunning { get; set; }
+
+    /// <summary>Whether a toggle button is on, such as Bold. Bind it with <c>@bind-Pressed</c>, which makes the
+    /// button a toggle and its item in the overflow menu a checkbox item.</summary>
+    [Parameter]
+    public bool Pressed { get; set; }
+
+    /// <summary>Raised with the new state when a toggle button, or its item in the overflow menu, is chosen, before
+    /// <see cref="OnClick"/>.</summary>
+    [Parameter]
+    public EventCallback<bool> PressedChanged { get; set; }
 
     /// <summary>Raised when the button, or its item in the overflow menu, is chosen.</summary>
     [Parameter]

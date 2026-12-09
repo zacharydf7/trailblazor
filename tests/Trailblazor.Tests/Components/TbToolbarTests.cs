@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
+using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
 
@@ -184,6 +185,103 @@ public class TbToolbarTests : BunitContext
         Assert.NotNull(described.Find(".tb-tooltip-anchor[data-toolbar-item] [role=tooltip]"));
         Assert.Equal("F2 Control+Z Meta+Z", described.Find("button").GetAttribute("aria-keyshortcuts"));
         Assert.Null(described.Find("button").GetAttribute("aria-describedby"));
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public async Task Button_ShouldTurnOnAndOff_WhenItIsAToggle(bool icon, bool described)
+    {
+        var cut = RenderToggle(icon, described, startOn: true);
+
+        Assert.True(cut.Tb().Button("Huts").IsPressed);
+        await cut.Tb().Toolbar("Map").ClickAsync("Huts");
+        Assert.False(cut.Tb().Button("Huts").IsPressed);
+        await cut.Tb().Toolbar("Map").ClickAsync("Huts");
+
+        Assert.Equal(["off", "clicked", "on", "clicked"], cut.FindComponent<HutsToggle>().Instance.Raised);
+    }
+
+    [Fact]
+    public async Task Overflow_ShouldTurnAToggleIntoACheckboxItem_WhenItMoves()
+    {
+        var cut = await RenderMovedToggleAsync(startOn: true);
+
+        var item = cut.Find("[role=menuitemcheckbox]");
+        Assert.Equal(("true", "Huts", "Alt+H"), (item.GetAttribute("aria-checked"),
+            item.QuerySelector("[data-part=label]")!.TextContent.Trim(), item.GetAttribute("aria-keyshortcuts")));
+        Assert.Equal("Marks where to sleep", cut.Find($"#{item.GetAttribute("aria-describedby")}").TextContent);
+        Assert.NotNull(item.QuerySelector("[data-part=shortcut]"));
+        Assert.Empty(cut.FindAll("[role=menuitem]"));
+    }
+
+    [Fact]
+    public async Task Overflow_ShouldTurnTheToggleOnAndRunItsHandlers_WhenItsItemIsChosen()
+    {
+        var cut = await RenderMovedToggleAsync();
+
+        await cut.Find("[role=menuitemcheckbox]").ClickAsync(new());
+
+        Assert.Equal(["on", "clicked"], cut.FindComponent<HutsToggle>().Instance.Raised);
+        Assert.Equal("true", cut.Find("[role=menuitemcheckbox]").GetAttribute("aria-checked"));
+        Assert.Equal("true", cut.Find("[data-toolbar-item] button").GetAttribute("aria-pressed"));
+    }
+
+    private IRenderedComponent<TbToolbar> RenderToggle(bool icon, bool described, bool startOn = false) =>
+        Render<TbToolbar>(parameters => parameters.Add(toolbar => toolbar.AriaLabel, "Map")
+            .AddChildContent<HutsToggle>(toggle => toggle.Add(huts => huts.IconOnly, icon)
+                .Add(huts => huts.Described, described).Add(huts => huts.StartOn, startOn)));
+
+    private async Task<IRenderedComponent<TbToolbar>> RenderMovedToggleAsync(bool startOn = false)
+    {
+        var module = JSInterop.SetupModule("./_content/Trailblazor/toolbar.js");
+        module.SetupModule("attachToolbar", _ => true);
+        var cut = RenderToggle(icon: false, described: true, startOn);
+        var overflow =
+            (DotNetObjectReference<ToolbarOverflow>)module.Invocations["attachToolbar"].Single().Arguments[2]!;
+        await cut.InvokeAsync(() =>
+            overflow.Value.OnOverflow([cut.Find("[data-toolbar-item]").GetAttribute("data-toolbar-item")!]));
+        return cut;
+    }
+
+    private sealed class HutsToggle : ComponentBase
+    {
+        private bool _on;
+
+        [Parameter]
+        public bool IconOnly { get; set; }
+
+        [Parameter]
+        public bool Described { get; set; }
+
+        [Parameter]
+        public bool StartOn { get; set; }
+
+        public List<string> Raised { get; } = [];
+
+        protected override void OnInitialized() => _on = StartOn;
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            builder.OpenComponent<TbToolbarButton>(0);
+            builder.AddComponentParameter(1, IconOnly ? nameof(TbToolbarButton.AriaLabel)
+                : nameof(TbToolbarButton.Label), "Huts");
+            builder.AddComponentParameter(2, nameof(TbToolbarButton.Icon), IconOnly ? Square : (Icon?)null);
+            builder.AddComponentParameter(3, nameof(TbToolbarButton.Description),
+                Described ? "Marks where to sleep" : null);
+            builder.AddComponentParameter(4, nameof(TbToolbarButton.Shortcut), Described ? "Alt+H" : null);
+            builder.AddComponentParameter(5, nameof(TbToolbarButton.Pressed), _on);
+            builder.AddComponentParameter(6, nameof(TbToolbarButton.PressedChanged),
+                EventCallback.Factory.Create<bool>(this, on =>
+                {
+                    _on = on;
+                    Raised.Add(on ? "on" : "off");
+                }));
+            builder.AddComponentParameter(7, nameof(TbToolbarButton.OnClick),
+                EventCallback.Factory.Create<MouseEventArgs>(this, () => Raised.Add("clicked")));
+            builder.CloseComponent();
+        }
     }
 
     [Fact]

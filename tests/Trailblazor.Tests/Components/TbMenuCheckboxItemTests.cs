@@ -45,6 +45,33 @@ public class TbMenuCheckboxItemTests : BunitContext
     }
 
     [Fact]
+    public async Task Click_ShouldDescribeItselfShowItsKeysAndRunOnClickLast_WhenGivenThem()
+    {
+        var raised = new List<string>();
+        var cut = Render<TbMenuCheckboxItem>(parameters => parameters.Add(item => item.Description, "Marks huts")
+            .Add(item => item.Shortcut, "Alt+H").Add(item => item.CheckedChanged, (bool on) => raised.Add($"{on}"))
+            .Add(item => item.OnClick, () => raised.Add("clicked")).AddChildContent("Huts"));
+
+        var item = cut.Find("button");
+        Assert.Equal(("Marks huts", "Alt+H", "Huts"), (cut.Find($"#{item.GetAttribute("aria-describedby")}").TextContent,
+            item.GetAttribute("aria-keyshortcuts"), item.QuerySelector("[data-part=label]")!.TextContent));
+        Assert.NotNull(item.QuerySelector("[data-part=shortcut] kbd"));
+        await item.ClickAsync(new());
+        Assert.Equal(["True", "clicked"], raised);
+    }
+
+    [Fact]
+    public void Render_ShouldDescribeTheItemByItsReason_WhenDisabledWithOne()
+    {
+        var cut = Render<TbMenuCheckboxItem>(parameters => parameters.Add(item => item.Disabled, true)
+            .Add(item => item.Description, "Marks where to sleep").Add(item => item.DisabledReason, "Download the map")
+            .AddChildContent("Huts"));
+
+        Assert.Equal("Download the map",
+            cut.Find($"#{cut.Find("button").GetAttribute("aria-describedby")}").TextContent);
+    }
+
+    [Fact]
     public void Click_ShouldDoNothing_WhenTheItemIsDisabled()
     {
         var reported = false;

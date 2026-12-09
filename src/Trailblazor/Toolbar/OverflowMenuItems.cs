@@ -37,6 +37,11 @@ internal sealed class OverflowMenuItems : ComponentBase
             }
 
             afterItem = true;
+            if (button.PressedChanged.HasDelegate)
+            {
+                AddToggle(builder, id, button);
+                continue;
+            }
 
             builder.OpenComponent<TbMenuItem>(0);
             builder.SetKey(id);
@@ -51,5 +56,23 @@ internal sealed class OverflowMenuItems : ComponentBase
             builder.AddComponentParameter(8, nameof(TbMenuItem.Shortcut), button.Shortcut);
             builder.CloseComponent();
         }
+    }
+
+    private static void AddToggle(RenderTreeBuilder builder, string id, TbToolbarButton button)
+    {
+        builder.OpenComponent<TbMenuCheckboxItem>(9);
+        builder.SetKey(id);
+        builder.AddComponentParameter(10, nameof(TbMenuCheckboxItem.Icon), button.Icon);
+        builder.AddComponentParameter(11, nameof(TbMenuCheckboxItem.Disabled), button.Disabled);
+        builder.AddComponentParameter(12, nameof(TbMenuCheckboxItem.Checked), button.Pressed);
+        builder.AddComponentParameter(13, nameof(TbMenuCheckboxItem.CheckedChanged), button.PressedChanged);
+        builder.AddComponentParameter(14, nameof(TbMenuCheckboxItem.OnClick), button.OnClick);
+        builder.AddComponentParameter(15, nameof(TbMenuCheckboxItem.TelemetryName), button.TelemetryName);
+        builder.AddComponentParameter(16, nameof(TbMenuCheckboxItem.ChildContent),
+            (RenderFragment)(content => content.AddContent(0, button.Name)));
+        builder.AddComponentParameter(17, nameof(TbMenuCheckboxItem.DisabledReason), button.DisabledReason);
+        builder.AddComponentParameter(18, nameof(TbMenuCheckboxItem.Description), button.Description);
+        builder.AddComponentParameter(19, nameof(TbMenuCheckboxItem.Shortcut), button.Shortcut);
+        builder.CloseComponent();
     }
 }

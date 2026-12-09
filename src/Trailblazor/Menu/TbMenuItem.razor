@@ -133,19 +133,7 @@ else
         {
             <TbIcon Icon="icon" Size="Size.Small" Class="@Classes?.Icon" data-part="icon" />
         }
-        @if (ShownDescription is null)
-        {
-            <span data-part="label" class="@Classes?.Label">@ChildContent</span>
-        }
-        else
-        {
-            @* aria-hidden keeps the description out of the item's name; aria-describedby still reads it. *@
-            <span class="tb-menu__text">
-                <span data-part="label" class="@Classes?.Label">@ChildContent</span>
-                <span id="@DescriptionId" data-part="description" class="tb-menu__description"
-                      aria-hidden="true">@ShownDescription</span>
-            </span>
-        }
+        @Text(ChildContent, Classes, ShownDescription, ShownDescription is null ? null : DescriptionId)
         @if (End is not null)
         {
             @* Razor drops the whitespace here, so this space keeps the label and end apart in the item's name. *@
@@ -153,10 +141,31 @@ else
         }
         @if (Shortcut is not null)
         {
-            @* aria-keyshortcuts tells screen readers the keys, so the keycaps stay out of the item's name. *@
-            <span data-part="shortcut" class="tb-menu__shortcut" aria-hidden="true"><TbKbd Keys="@Shortcut" /></span>
+            @Keycaps(Shortcut)
         }
     </text>;
+
+    // An item's text, over its description when it has one. A checkbox item's is the same.
+    internal static RenderFragment Text(RenderFragment? label, MenuClasses? classes, string? description,
+        string? descriptionId) => @<text>
+        @if (description is null)
+        {
+            <span data-part="label" class="@classes?.Label">@label</span>
+        }
+        else
+        {
+            @* aria-hidden keeps the description out of the item's name; aria-describedby still reads it. *@
+            <span class="tb-menu__text">
+                <span data-part="label" class="@classes?.Label">@label</span>
+                <span id="@descriptionId" data-part="description" class="tb-menu__description"
+                      aria-hidden="true">@description</span>
+            </span>
+        }
+    </text>;
+
+    // aria-keyshortcuts tells screen readers the keys, so the keycaps stay out of the item's name.
+    internal static RenderFragment Keycaps(string shortcut) =>
+        @<span data-part="shortcut" class="tb-menu__shortcut" aria-hidden="true"><TbKbd Keys="@shortcut" /></span>;
 
     // These come after the consumer's attributes, so they carry the consumer's own target and rel along.
     private object? TargetAttribute => NewTab ? "_blank" : AdditionalAttributes?.GetValueOrDefault("target");

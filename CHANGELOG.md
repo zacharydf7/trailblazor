@@ -185,6 +185,7 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 - A `TbDialogHeaderActions` in content that a `TbDialogContentHost` shows now appears above the content; it showed nothing before. The new `DialogOptions.AnswerButtonAttributes` gives a confirm's, question's, alert's or prompt's answer buttons attributes such as an `id` (#1052).
 - `IDialogService.Show<TDialog>()` and `ShowAsync<TDialog>()` take a `TbDialogContent<bool>` too. A class of the app's own that implements `IDialogService` changes those two methods' constraint to `where TDialog : TbDialogContent<bool>` (#1052).
+- A `TbToolbarButton` can be a toggle: bind the new `Pressed` with `@bind-Pressed` and the button gets `aria-pressed`, and in the overflow menu it's a checkbox item. `TbMenuCheckboxItem` takes `Description`, `Shortcut`, `DisabledReason` and `OnClick`, as `TbMenuItem` does (#1051).
 - The new `TbForm.ValidateOn`, and `options.Fields.ValidateOn` for the whole app, set when fields check their values. With `ValidateOn.Blur`, leaving a field without changing it shows its messages, such as "Name is required." (#1048).
 - The new `TbButton.AvailableAt` keeps a button cooling down until that time, as after a click with `Cooldown`. Set it when a page has just sent a code, or when a server says when to try again (#1050).
 - While a dialog that a button's `OnClick` or a form's submit handler opened is open, the button shows no spinner and isn't marked `aria-busy` or `aria-disabled`. A second press still doesn't run the handler again (#1050).

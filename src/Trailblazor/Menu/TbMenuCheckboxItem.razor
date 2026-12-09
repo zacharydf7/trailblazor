@@ -3,8 +3,9 @@
 
 <button @attributes="AdditionalAttributes" type="button" role="menuitemcheckbox" tabindex="-1" style="@Style"
         aria-checked="@(Checked ? "true" : "false")" aria-disabled="@(Disabled ? "true" : null)"
-        data-keep-open="@(KeepOpen ? "" : null)"
-        class="@ClassNames.Join("tb-menu__item", Classes?.Item, Class)" @onclick="ToggleAsync">
+        aria-describedby="@DescribedBy" aria-keyshortcuts="@KeyShortcuts" data-keep-open="@(KeepOpen ? "" : null)"
+        class="@ClassNames.Join("tb-menu__item", Classes?.Item, Class)"
+        data-tb-telemetry="@TimedName" @onclick="ToggleAsync">
     <span data-part="indicator" class="@ClassNames.Join("tb-menu__indicator", Classes?.Indicator)">
         @if (Checked)
         {
@@ -15,7 +16,11 @@
     {
         <TbIcon Icon="icon" Size="Size.Small" Class="@Classes?.Icon" data-part="icon" />
     }
-    <span data-part="label" class="@Classes?.Label">@ChildContent</span>
+    @TbMenuItem.Text(ChildContent, Classes, ShownDescription, ShownDescription is null ? null : DescriptionId)
+    @if (Shortcut is not null)
+    {
+        @TbMenuItem.Keycaps(Shortcut)
+    }
 </button>
 
 @code {
@@ -48,9 +53,30 @@
     [Parameter]
     public Icon? Icon { get; set; }
 
+    /// <summary>A line of muted text under the item's text, such as what it turns on. Screen readers hear it as the
+    /// item's description, after its name, so the item is still found by its text alone.</summary>
+    [Parameter]
+    public string? Description { get; set; }
+
+    /// <summary>The keys that turn the option on or off, written as <see cref="TbKbd.Keys"/> are, such as
+    /// <c>"Mod+B"</c>. The item shows them at its end and tells screen readers through <c>aria-keyshortcuts</c>; it
+    /// doesn't listen for them, so pair it with a <see cref="TbHotkey"/> that does.</summary>
+    [Parameter]
+    public string? Shortcut { get; set; }
+
     /// <summary>Keeps the item in the menu but stops it from being chosen.</summary>
     [Parameter]
     public bool Disabled { get; set; }
+
+    /// <summary>Why the item is off, shown in place of its <see cref="Description"/> line and read as its
+    /// description. It applies only while the item is <see cref="Disabled"/>, so it can stay set after the item is
+    /// enabled again.</summary>
+    [Parameter]
+    public string? DisabledReason { get; set; }
+
+    /// <summary>Raised when the item is chosen, by click, Enter or Space, after <see cref="CheckedChanged"/>.</summary>
+    [Parameter]
+    public EventCallback<MouseEventArgs> OnClick { get; set; }
 
     /// <summary>A label this item's use is counted under, such as <c>"show-closed"</c>, through the <c>Trailblazor</c>
     /// meter. An item renders hidden until its menu opens, so it counts uses only. Controls that share a label count
@@ -63,16 +89,39 @@
 
     private ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
 
-    private async Task ToggleAsync()
+    // As in TbMenuItem: an item outside a menu or disabled isn't timed.
+    private string? TimedName => !RendererInfo.IsInteractive || Disabled || Commits is null ? null
+        : Telemetry.Timed(TelemetryName);
+
+    private string? ShownDescription => Disabled && !string.IsNullOrWhiteSpace(DisabledReason) ? DisabledReason
+        : Description;
+
+    private string DescriptionId => field ??= $"tb-menu-item-{ElementIds.For(Services).Next()}-description";
+
+    private string? DescribedBy => ClassNames.Joined([AdditionalAttributes?.GetValueOrDefault("aria-describedby")
+        as string, ShownDescription is null ? null : DescriptionId], " ");
+
+    private string? KeyShortcuts => ClassNames.Joined([AdditionalAttributes?.GetValueOrDefault("aria-keyshortcuts")
+        as string, Shortcut is null ? null : KeyShortcut.Aria(Shortcut)], " ");
+
+    /// <inheritdoc />
+    protected override void OnParametersSet() => KeyShortcut.Check(Shortcut, nameof(TbMenuCheckboxItem));
+
+    private Task ToggleAsync(MouseEventArgs args)
     {
         if (Disabled)
         {
-            return;
+            return Task.CompletedTask;
         }
 
         Telemetry.Used(TelemetryName);
         Checked = !Checked;
-        await (Commits is null ? CheckedChanged.InvokeAsync(Checked)
-            : Commits.RunAsync(() => CheckedChanged.InvokeAsync(Checked)));
+        return Commits is null ? RunAsync(args) : Commits.RunAsync(() => RunAsync(args));
+    }
+
+    private async Task RunAsync(MouseEventArgs args)
+    {
+        await CheckedChanged.InvokeAsync(Checked);
+        await Telemetry.InvokeAsync(TelemetryName, "click", OnClick, args);
     }
 }

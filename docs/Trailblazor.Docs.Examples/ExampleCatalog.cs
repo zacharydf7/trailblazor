@@ -6404,13 +6404,17 @@ public static class ExampleCatalog
                     + "`TbToolbarButton` does to its tooltip, under its name, and `Shortcut` shows its keys beside "
                     + "the name. Screen readers hear the description as the button's description, and the keys "
                     + "through `aria-keyshortcuts`. A text button shows its name in a tooltip only when it has one of "
-                    + "them. While the button is off, its `DisabledReason` takes the description's place. A button "
+                    + "them. While the button is disabled, its `DisabledReason` takes the description's place. A button "
                     + "that moves into the overflow menu keeps both. `Shortcut` doesn't listen for the keys, so pair "
                     + "it with a [hotkey](components/hotkeys) that does, as this toolbar does. Try Alt+Shift+P.\n\n"
                     + "Don't wrap a toolbar button in a `TbTooltip`: where the button has a tooltip of its own, with "
                     + "an `Icon`, a `Description`, a `Shortcut` or a reason it's off, the outer one never shows, yet "
                     + "screen readers still read it. Use `Description` and `Shortcut` instead.",
                     typeof(ToolbarTipsExample)),
+                new("toggles", "Toggle buttons", "`@bind-Pressed` makes a `TbToolbarButton` a toggle, which stays on "
+                    + "until it is pressed again. In the overflow menu it's a checkbox item. Drag the frame's corner "
+                    + "to narrow the toolbar and move the toggles into the More menu. To pick one of a few, use a "
+                    + "[toggle group](components/toggle-group).", typeof(ToolbarToggleExample)),
                 new("overflow-label", "Naming the menu", "`OverflowLabel` names the button that opens the overflow "
                     + "menu. The name is \"More\" unless set.", typeof(ToolbarOverflowExample)),
                 new("vertical", "Vertical", "`Vertical` stacks the controls in a column, and the up and down arrows "
@@ -6446,10 +6450,12 @@ public static class ExampleCatalog
                 "A tooltip that repeats a button's name isn't read a second time as its description.",
                 "A disabled `TbToolbarButton`'s `DisabledReason` is its description, in the row and in the overflow "
                     + "menu.",
+                "A toggle's state is its `aria-pressed` in the row, and its item's `aria-checked` in the overflow menu.",
             ],
             Accessibility =
             [
-                "In the overflow menu, each button is a `menuitem` with the same text and action.",
+                "In the overflow menu, each button is a `menuitem` with the same text and action, or a "
+                    + "`menuitemcheckbox` if it's a toggle.",
                 "A `TbToolbarSeparator` is a `separator` whose `aria-orientation` is `vertical` in a horizontal "
                     + "toolbar and `horizontal` in a vertical one. When it moves into the overflow menu between "
                     + "buttons, it's a `separator` there too.",
@@ -6477,7 +6483,8 @@ public static class ExampleCatalog
                     + "`trailblazor.control.shown` as it first renders and `trailblazor.control.used` each time it "
                     + "is chosen, in the row or in the overflow menu. Uses in the row are tagged "
                     + "`trailblazor.component` `TbButton`, or `TbIconButton` for an icon-only button. Uses from the "
-                    + "overflow menu are tagged `TbMenuItem`. A press in the row on a disabled button with a "
+                    + "overflow menu are tagged `TbMenuItem`, or `TbMenuCheckboxItem` for a toggle. "
+                    + "A press in the row on a disabled button with a "
                     + "`DisabledReason` counts as `trailblazor.control.used` with the action `press_off`; its "
                     + "item in the overflow menu counts nothing.",
                 "With a `TelemetryName`, how long each `OnClick` took is recorded in `trailblazor.handler.duration` "
@@ -6511,12 +6518,16 @@ public static class ExampleCatalog
                     + "`cut.Tb().Toolbar(...)` in bUnit, clicks a toolbar button by its name once the toolbar is "
                     + "ready.",
                 "In Playwright, `ClickAsync` chooses the button from the More menu when it has moved there.",
+                "`cut.Tb().Button(\"Huts\").IsPressed` in bUnit, or `page.Tb().Button(\"Huts\").IsPressedAsync()` "
+                    + "in Playwright, reads a toggle. In Playwright, a toggle in the overflow menu is read with "
+                    + "`page.Tb().Menu(\"More\").IsCheckedAsync(\"Huts\")`.",
                 "A button's `Shortcut` is in its `aria-keyshortcuts`, such as `Alt+Shift+P`, with `Mod` written as "
                     + "both, such as `Control+P Meta+P`. Its `Description` is its accessible description, so "
                     + "`ToHaveAccessibleDescriptionAsync` checks it.",
                 "By hand, find the button with `GetByRole(AriaRole.Button, new() { Name = \"Add a note\" })`.",
                 "To test the overflow by hand, set the page's viewport narrow, wait for the toolbar's `data-ready`, "
-                    + "open the menu button named \"More\" and choose the `menuitem`.",
+                    + "open the menu button named \"More\" and choose the `menuitem`, or the `menuitemcheckbox` for a "
+                    + "toggle.",
             ],
         },
         new("insert-divider", "Insert divider", ExampleCategory.Actions,
@@ -17579,8 +17590,8 @@ public static class ExampleCatalog
                     + "text under an item's text, and `Shortcut` shows the keys that do the same thing, such as "
                     + "`\"Alt+Shift+R\"`. Neither becomes part of the item's name; screen readers hear both after "
                     + "it. The item only shows its shortcut; a `TbHotkey` listens for the keys. While an item is "
-                    + "`Disabled`, its `DisabledReason` takes the description's place to say why.",
-                    typeof(MenuShortcutExample)),
+                    + "`Disabled`, its `DisabledReason` takes the description's place to say why. A "
+                    + "`TbMenuCheckboxItem` takes all three too.", typeof(MenuShortcutExample)),
                 new("submenus", "Submenus", "`TbSubMenu` opens a second list beside an item. Resting the pointer on "
                     + "the item opens the list without moving focus into it, and on the way there the pointer can "
                     + "cross other items without the submenu closing. This menu also sets `Icon`, which makes its "
@@ -17589,7 +17600,7 @@ public static class ExampleCatalog
                     + "a value in a menu. `TbMenuGroup` and `TbMenuRadioGroup` group items under a `Label`, and "
                     + "`TbMenuSeparator` draws a line between them. A radio group's `Comparer` decides whether two "
                     + "values are the same, such as entities matched by id, so a value loaded again still checks its "
-                    + "item.", typeof(MenuCheckExample)),
+                    + "item. A checkbox item's `OnClick` runs after `CheckedChanged`.", typeof(MenuCheckExample)),
                 new("keep-open", "Keeping the menu open", "`KeepOpen` on a checkbox or radio item keeps the menu open "
                     + "when the item is set, with focus still on it, so several can be set in a row.",
                     typeof(MenuKeepOpenExample)),

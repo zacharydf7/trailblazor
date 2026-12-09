@@ -1,0 +1,27 @@
+@* Drag the corner to narrow the toolbar and move its toggles into the More menu. *@
+<div style="inline-size: 100%; max-inline-size: 40rem; resize: inline; overflow: hidden;
+                                        border: 1px solid var(--tb-border-subtle); border-radius: var(--tb-radius-md)">
+    <TbToolbar AriaLabel="Map layers">
+        <TbToolbarButton Label="Huts" @bind-Pressed="_huts" />
+        <TbToolbarButton Label="Summits" @bind-Pressed="_summits" />
+        <TbToolbarSeparator />
+        <TbToolbarButton AriaLabel="Alerts" Icon="ExampleIcons.Bell" @bind-Pressed="_alerts" />
+    </TbToolbar>
+</div>
+<TbText>The map shows @Shown.</TbText>
+
+@code {
+    private bool _huts = true;
+    private bool _summits;
+    private bool _alerts;
+
+    private string Shown
+    {
+        get
+        {
+            string?[] layers = [_huts ? "huts" : null, _summits ? "summits" : null, _alerts ? "alerts" : null];
+            var shown = layers.OfType<string>().ToList();
+            return shown.Count == 0 ? "no layers" : string.Join(", ", shown);
+        }
+    }
+}

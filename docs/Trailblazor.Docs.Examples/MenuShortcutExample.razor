@@ -1,5 +1,6 @@
 <TbStack Row Gap="4" Align="Align.Center">
     <TbHotkey Keys="Alt+Shift+R" Description="Reverse the route" OnPress="Reverse" />
+    <TbHotkey Keys="Alt+Shift+H" Description="Show huts" OnPress="() => _huts = !_huts" />
     <TbMenu Label="Route">
         <TbMenuItem Description="Starts from the other end" Shortcut="Alt+Shift+R" OnClick="Reverse">
             Reverse
@@ -10,12 +11,16 @@
         <TbMenuItem Description="Sends the route to the group" Disabled DisabledReason="Name the route first">
             Share
         </TbMenuItem>
+        <TbMenuCheckboxItem @bind-Checked="_huts" Description="Marks where to sleep" Shortcut="Alt+Shift+H">
+            Show huts
+        </TbMenuCheckboxItem>
     </TbMenu>
     <output aria-label="Last route action">@_last</output>
 </TbStack>
 
 @code {
     private string _last = "";
+    private bool _huts;
 
     private void Reverse() => _last = _last == "Reversed" ? "Reversed back" : "Reversed";
 }

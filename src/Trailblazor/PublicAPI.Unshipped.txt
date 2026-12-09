@@ -91,3 +91,16 @@ Trailblazor.DialogOptions.AnswerButtonAttributes.init -> void
 Trailblazor.TbButton.AvailableAt.get -> System.DateTimeOffset?
 Trailblazor.TbButton.AvailableAt.set -> void
 override Trailblazor.TbButtonBase.OnInitialized() -> void
+override Trailblazor.TbMenuCheckboxItem.OnParametersSet() -> void
+Trailblazor.TbMenuCheckboxItem.Description.get -> string?
+Trailblazor.TbMenuCheckboxItem.Description.set -> void
+Trailblazor.TbMenuCheckboxItem.DisabledReason.get -> string?
+Trailblazor.TbMenuCheckboxItem.DisabledReason.set -> void
+Trailblazor.TbMenuCheckboxItem.Shortcut.get -> string?
+Trailblazor.TbMenuCheckboxItem.Shortcut.set -> void
+Trailblazor.TbMenuCheckboxItem.OnClick.get -> Microsoft.AspNetCore.Components.EventCallback<Microsoft.AspNetCore.Components.Web.MouseEventArgs!>
+Trailblazor.TbMenuCheckboxItem.OnClick.set -> void
+Trailblazor.TbToolbarButton.Pressed.get -> bool
+Trailblazor.TbToolbarButton.Pressed.set -> void
+Trailblazor.TbToolbarButton.PressedChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
+Trailblazor.TbToolbarButton.PressedChanged.set -> void
