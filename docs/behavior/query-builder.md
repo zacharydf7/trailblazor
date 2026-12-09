@@ -6,7 +6,7 @@ Familiar apps: Jira's advanced search builder, Notion's and Airtable's filter gr
 
 ## Keyboard
 
-- [x] Tab moves through each group's Not button and Match list, its conditions' fields and remove buttons, and its Add buttons, in order. `TbQueryBuilder.razor`
+- [x] Tab moves through each group's Not button and Match list, its conditions' fields and remove buttons, and its Add buttons, in order. `QueryBuilderTests.Tab_ShouldReachEachGroupsControlsInOrder_WhenPressed`
 - [x] Enter on Add condition adds a condition and moves focus to its Field list. `QueryBuilderTests.Focus_ShouldFollowAddedAndRemovedConditions_WhenTheButtonsArePressedWithTheKeyboard`
 - [x] Enter on a condition's remove button removes it and moves focus to its group's Add condition button. `QueryBuilderTests.Focus_ShouldFollowAddedAndRemovedConditions_WhenTheButtonsArePressedWithTheKeyboard`
 - [x] Each field takes the keys it takes anywhere else, since it is the same select, number field, date picker or text field. `TbQueryBuilder.razor`
@@ -33,7 +33,7 @@ Familiar apps: Jira's advanced search builder, Notion's and Airtable's filter gr
 
 ## Focus
 
-- [x] A new group's Match list takes focus. `TbQueryBuilder.razor`
+- [x] A new group's Match list takes focus. `QueryBuilderTests.Focus_ShouldMoveToTheNewGroupsMatchList_WhenAddGroupIsPressedWithTheKeyboard`
 - [x] The Not button is a toggle button, so screen readers say whether it's pressed. `TbQueryBuilderTests.NotAsync_ShouldPressTheGroupsNotButtonAndCarryItIntoTheQuery_WhenPressed`
 - [x] Removing a group moves focus to its parent group's Add condition button. `TbQueryBuilderTests.Remove_ShouldTakeOutTheConditionOrGroupAndFocusItsGroupsAddButton_WhenClicked`
 - [x] In forced colors, each condition's fields keep their borders. `ForcedColorsTests.Example_ShouldBoxEachField_WhenColorsAreForced`

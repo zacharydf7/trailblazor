@@ -31,7 +31,7 @@ Familiar apps: the editable titles and fields in Jira, Trello and Notion
 
 ## Focus
 
-- [x] The value is a button named "Edit", the label and the value or placeholder it shows. `TbInPlaceEditorTests.Render_ShouldShowTheValueInAButtonNamedForEditingIt_WhenCalled`
+- [x] The value is a button named "Edit", the label and the value it shows, in the app's `Display` when it gives one, or the placeholder while it's empty. `TbInPlaceEditorTests.Render_ShouldShowTheValueInAButtonNamedForEditingIt_WhenCalled`, `TbInPlaceEditorTests.Display_ShouldShowTheValueItsWayAndNameTheButtonByIt_WhenGiven`
 - [x] The editor is a group named by the label, with buttons named Save and Cancel. `TbInPlaceEditorTests.EditAsync_ShouldShowTheEditorWithTheDraft_WhenPressed`
 - [x] `tb-visually-hidden` in `Classes.Label` hides the label from sight; it still names the value's button and the editor, and the helpers in both packages find the editor by it. `TbInPlaceEditorTests.Classes_ShouldHideTheLabelFromSightAndKeepItAsTheName_WhenTheLabelIsVisuallyHidden`, `InPlaceEditorTests.InPlaceEditor_ShouldStayNamedAndFoundByItsLabel_WhenTheLabelIsHiddenFromSight`
 - [x] In forced colors, the value keeps a border, so it reads as editable. `ForcedColorsTests.Example_ShouldBoxEachField_WhenColorsAreForced`

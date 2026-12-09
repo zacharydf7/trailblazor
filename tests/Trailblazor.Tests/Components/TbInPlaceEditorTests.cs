@@ -82,6 +82,17 @@ public class TbInPlaceEditorTests : BunitContext
     }
 
     [Fact]
+    public void Display_ShouldShowTheValueItsWayAndNameTheButtonByIt_WhenGiven()
+    {
+        RenderFragment<string?> display = value => builder => builder.AddContent(0, $"{value} (loop)");
+        var cut = RenderEditor(configure: parameters => parameters.Add(editor => editor.Display, display));
+        var empty = RenderEditor(value: null, parameters => parameters.Add(editor => editor.Display, display));
+
+        Assert.Equal("Edit Trail name Pine Hollow (loop)", Name(cut, cut.Find("[data-part=display]")));
+        Assert.Equal("Add a name", empty.Find("[data-part=value]").TextContent.Trim());
+    }
+
+    [Fact]
     public async Task Classes_ShouldHideTheLabelFromSightAndKeepItAsTheName_WhenTheLabelIsVisuallyHidden()
     {
         var cut = RenderEditor(configure: parameters => parameters.Add(editor => editor.Classes,

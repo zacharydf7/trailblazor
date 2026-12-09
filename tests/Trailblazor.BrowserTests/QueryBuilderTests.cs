@@ -95,6 +95,51 @@ public class QueryBuilderTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(add).ToBeFocusedAsync();
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Focus_ShouldMoveToTheNewGroupsMatchList_WhenAddGroupIsPressedWithTheKeyboard(string browser)
+    {
+        var page = await OpenAsync(browser, "/query-builder");
+        var builder = page.GetByRole(AriaRole.Group, new() { Name = "Trail search" });
+        await Expect(page.Locator("[data-part=query-builder]")).ToBeVisibleAsync();
+        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+
+        await builder.GetByRole(AriaRole.Button, new() { Name = "Add group" }).FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(builder.GetByRole(AriaRole.Group, new() { Name = "Group 1" })
+            .GetByRole(AriaRole.Combobox, new() { Name = "Match" })).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tab_ShouldReachEachGroupsControlsInOrder_WhenPressed(string browser)
+    {
+        var page = await OpenAsync(browser, "/query-builder");
+        var search = page.Tb().QueryBuilder("Trail search");
+        await search.AddGroupAsync();
+        var builder = page.GetByRole(AriaRole.Group, new() { Name = "Trail search" });
+        var group = builder.GetByRole(AriaRole.Group, new() { Name = "Group 1" });
+        var condition = group.GetByRole(AriaRole.Group, new() { Name = "Condition 1" });
+        ILocator Button(ILocator scope, string name) =>
+            scope.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
+        ILocator List(ILocator scope, string name) =>
+            scope.GetByRole(AriaRole.Combobox, new() { Name = name, Exact = true });
+
+        ILocator[] order =
+        [
+            Button(builder, "Not").First, List(builder, "Match").First, Button(group, "Not"), List(group, "Match"),
+            Button(group, "Remove group 1"), List(condition, "Field"), List(condition, "Comparison"),
+            condition.GetByRole(AriaRole.Textbox, new() { Name = "Value" }), Button(condition, "Remove condition 1"),
+            Button(group, "Add condition"), Button(group, "Add group"), Button(builder, "Add condition").Last,
+            Button(builder, "Add group").Last,
+        ];
+        await order[0].FocusAsync();
+        foreach (var next in order.Skip(1))
+        {
+            await page.Keyboard.PressAsync("Tab");
+            await Expect(next).ToBeFocusedAsync();
+        }
+    }
+
     private static ILocator Readout(IPage page) =>
         page.GetByRole(AriaRole.Status, new() { Name = "Matches", Exact = true });
 }
