@@ -33,7 +33,7 @@ describe("compareFocusOrder", () => {
 describe("inFocusOrder", () => {
   const page = (rotation: Rotation): PageGeometry => ({ width: 600, height: 800, rotation });
   const region = (id: string, rect: Rect, focusOrder = 0): PageRegion => ({ id, page: 1, rect, shape: "rect",
-    locked: false, selectable: true, hidden: false, editableWhenReadOnly: false, focusOrder });
+    locked: false, selectable: true, hidden: false, decorative: false, editableWhenReadOnly: false, focusOrder });
   const topLeft = region("top-left", { x: 10, y: 10, width: 50, height: 20 });
   const topRight = region("top-right", { x: 400, y: 10, width: 50, height: 20 });
   const bottomLeft = region("bottom-left", { x: 10, y: 600, width: 50, height: 20 });

@@ -83,7 +83,7 @@ document. A file input, stream or other URL source, such as a `data:` URL, shows
 | `data-render-scale` | The zoom of the last finished render |
 | `data-rotation` | Total clockwise rotation, including the page's own |
 | `data-page-width`, `data-page-height` | Size in the coordinates regions use: unrotated in `page` coordinates, as displayed in `display` coordinates |
-| `data-region-count` | Number of regions on this page |
+| `data-region-count` | Number of regions on this page, leaving out decorative ones |
 
 Apart from `data-page-number`, `data-mounted` and an `error` page state, these appear only while the page is mounted.
 
@@ -120,6 +120,7 @@ built again when it mounts. Assert on the accessibility tree, such as Playwright
 | `data-region-shape` | `rect` |
 | `data-app-*` | One attribute per entry in the region's app data, such as `data-app-section="3"` |
 | `hidden` | Present when the region is hidden, which leaves it neither visible nor reachable by pointer or keyboard |
+| `data-decorative` | Present when the region is decorative |
 | `class` | `tb-pdf-region`, followed by the region's own CSS classes |
 | `data-page-rect` | `x,y,width,height` in the coordinates regions use |
 | `data-locked`, `data-selectable` | `true` or `false` |
@@ -133,11 +134,16 @@ without a label is named "Region 3 on page 2" or similar, with a number no other
 gets which number depends on the order regions were shown, so use `data-region-id` for identity, as names can also be
 localized or repeated.
 
+A decorative region has no role and no accessible name. It has `aria-hidden="true"` and no number, so adding or
+removing one doesn't rename the others, and the user can't focus, select or press it. A page whose regions are all decorative has no
+`listbox`.
+
 Regions appear only on mounted pages. A region whose `page` is `null` appears on the current page, at the same
 coordinates, and is clipped where that page is smaller than its rectangle. If one of these regions has focus when the
 user scrolls to another page, they all stay on the page they're on until focus leaves them, so scrolling doesn't take
 focus away. To read any region in the document, mounted or not, call `getRegion(id)` or `getRegions()` on the
-element. `data-region-count` gives the number on a mounted page. The regions these return are frozen, so change one
+element; both include decorative regions. `data-region-count` gives the number on a mounted page, without
+decorative ones. The regions these return are frozen, so change one
 with `updateRegion`. `scrollRegionIntoView(id)` scrolls only as far as it takes to show a region, and first turns to
 its page if that isn't mounted.
 

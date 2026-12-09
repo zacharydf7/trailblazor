@@ -30,6 +30,8 @@ export class RegionView {
   /** The app data keys each element shows, so keys a region drops can be removed without reading the DOM back. */
   readonly #appDataKeys = new Map<string, readonly string[]>();
   #nextNumber = 1;
+  /** The decorative regions shown, which aren't options in the page's list. */
+  readonly #decorativeIds = new Set<string>();
   readonly #page: HTMLElement;
   readonly #pageNumber: number;
   readonly #store: RegionStore;
@@ -167,7 +169,6 @@ export class RegionView {
   /** Brings the DOM in line with the store, keeping existing elements so focus survives updates. */
   sync(): void {
     const regions = this.#store.forPage(this.#pageNumber).filter((region) => this.#isShown(region));
-    this.#page.dataset.regionCount = String(regions.length);
 
     const ids = new Set(regions.map((region) => region.id));
     for (const [id, element] of this.#regionElements) {
@@ -178,7 +179,7 @@ export class RegionView {
     for (const region of regions) {
       this.#applyRegion(region);
     }
-    this.#syncListboxRole(regions.length);
+    this.#syncCount();
     this.#shownSelection = this.#store.selectedIds;
     this.#syncHandles();
     this.syncDrafts();
@@ -223,9 +224,7 @@ export class RegionView {
         }
       }
     }
-    const count = this.#regionElements.size;
-    this.#page.dataset.regionCount = String(count);
-    this.#syncListboxRole(count);
+    this.#syncCount();
     const primary = this.#store.primarySelectedId;
     if (primary !== null && ids.includes(primary)) {
       this.#syncHandles();
@@ -297,7 +296,15 @@ export class RegionView {
     this.#regionElements.delete(id);
     this.#appliedStates.delete(id);
     this.#numbers.delete(id);
+    this.#decorativeIds.delete(id);
     this.#appDataKeys.delete(id);
+  }
+
+  /** Counts the page's options, which leave out decorative regions, and gives the list its role while it has any. */
+  #syncCount(): void {
+    const count = this.#regionElements.size - this.#decorativeIds.size;
+    this.#page.dataset.regionCount = String(count);
+    this.#syncListboxRole(count);
   }
 
   /**
@@ -327,10 +334,8 @@ export class RegionView {
     let element = this.#regionElements.get(region.id);
     if (element === undefined) {
       element = document.createElement("div");
-      element.setAttribute("role", "option");
       element.dataset.regionId = region.id;
       this.#regionElements.set(region.id, element);
-      this.#numbers.set(region.id, this.#nextNumber++);
       this.#targets.set(element, { kind: "region", id: region.id });
       this.#regionsElement.append(element);
     }
@@ -349,14 +354,40 @@ export class RegionView {
     element.dataset.selectable = String(region.selectable);
     element.dataset.editableWhenReadOnly = String(region.editableWhenReadOnly);
     element.dataset.focusOrder = String(region.focusOrder);
-    const label = region.label ?? formatLabel(this.#labels.region, this.#numbers.get(region.id)!, this.#pageNumber);
-    element.setAttribute("aria-label", label);
+    this.#applyRole(element, region);
     element.setAttribute("aria-selected", String(selected));
     element.tabIndex = focusable && region.id === this.#tabStop ? 0 : -1;
     element.style.setProperty("--tb-pdf-region-color", region.style?.color ?? "");
     element.style.setProperty("--tb-pdf-region-fill", region.style?.fill ?? "");
     element.style.setProperty("--tb-pdf-region-border-width", borderWidthCss(region.style?.borderWidth));
     element.style.setProperty("--tb-pdf-region-border-style", region.style?.borderStyle ?? "");
+  }
+
+  /**
+   * Makes the region an option with a name, or a decorative region hidden from assistive technology. A region is
+   * numbered when it first becomes an option, so decorative regions don't change other regions' names.
+   */
+  #applyRole(element: HTMLElement, region: PageRegion): void {
+    if (region.decorative) {
+      if (element.contains(element.ownerDocument.activeElement)) {
+        this.#lostFocusAt = { rect: region.rect, focusOrder: region.focusOrder };
+      }
+      this.#decorativeIds.add(region.id);
+      element.dataset.decorative = "";
+      element.removeAttribute("role");
+      element.removeAttribute("aria-label");
+      element.setAttribute("aria-hidden", "true");
+      return;
+    }
+    this.#decorativeIds.delete(region.id);
+    delete element.dataset.decorative;
+    element.removeAttribute("aria-hidden");
+    element.setAttribute("role", "option");
+    if (!this.#numbers.has(region.id)) {
+      this.#numbers.set(region.id, this.#nextNumber++);
+    }
+    const label = region.label ?? formatLabel(this.#labels.region, this.#numbers.get(region.id)!, this.#pageNumber);
+    element.setAttribute("aria-label", label);
   }
 
   /** Writes each value as a data-app-* attribute, and removes those for keys the region no longer has. */

@@ -1665,7 +1665,7 @@ export class PdfViewerElement extends HTMLElement {
   #onDraftResolved(id: string, committed: boolean): void {
     this.#syncDrafts();
     const region = this.#store.get(id);
-    if (committed && this.#options.selectOnCreate && region?.selectable && !region.hidden) {
+    if (committed && this.#options.selectOnCreate && region?.selectable && !region.hidden && !region.decorative) {
       this.#store.select([id], "user");
     }
   }

@@ -71,6 +71,7 @@ public class KitParityTests
     {
         [nameof(TbPdfViewerLocator.Host)] = "a bUnit test finds the component's element in its markup",
         [nameof(TbPdfViewerLocator.Region)] = "the fake's Regions list has each region",
+        [nameof(TbPdfViewerLocator.DecorativeRegions)] = "the fake's Regions list has them, with Decorative set",
         [nameof(TbPdfViewerLocator.Matches)] = "the fake's SearchResult says what matched",
         [nameof(TbPdfViewerLocator.CurrentMatch)] = "the fake's SearchResult says which match is current",
         [nameof(TbPdfViewerLocator.PageRectAsync)] = "the fake's Regions list has each region's rectangle",

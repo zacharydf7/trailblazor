@@ -185,7 +185,8 @@ test.describe("drafts", () => {
     expect((await added()).map(({ origin }) => origin)).toEqual(["api"]);
   });
 
-  for (const [state, values] of [["Unselectable", { selectable: false }], ["Hidden", { hidden: true }]] as const) {
+  for (const [state, values] of [["Unselectable", { selectable: false }], ["Hidden", { hidden: true }],
+    ["Decorative", { decorative: true }]] as const) {
     test(`addRegion_ShouldNotSelectCommittedDraft_WhenRegionIs${state}`, async ({ page }) => {
       const viewer = await openViewer(page);
       await viewer.host.evaluate((element: PdfViewerElement) => element.configure({ selectOnCreate: true }));
@@ -1595,6 +1596,79 @@ test.describe("application fields", () => {
     for (const [index, id] of ["a", "b", "c"].entries()) {
       await expect(viewer.region(id)).toHaveAttribute("aria-label", `Region ${index + 1} on page 1`);
     }
+  });
+});
+
+test.describe("decorative regions", () => {
+  const mark = { x: 50, y: 50, width: 400, height: 300 };
+
+  test("decorativeRegion_ShouldBeDrawnOutsideTheListAndNumbering_WhenAdded", async ({ page }) => {
+    const viewer = await openViewer(page);
+    await viewer.addRegion({ id: "mark", page: 1, rect: mark, decorative: true });
+
+    await expect(viewer.region("mark")).toBeVisible();
+    await expect(viewer.region("mark")).toHaveAttribute("aria-hidden", "true");
+    await expect(page.getByRole("listbox")).toHaveCount(0);
+    await expect(viewer.pageElement()).toHaveAttribute("data-region-count", "0");
+
+    await viewer.addRegion({ id: "a", page: 1, rect: start });
+
+    await expect(page.getByRole("option")).toHaveCount(1);
+    await expect(viewer.region("a")).toHaveAttribute("aria-label", "Region 1 on page 1");
+    await expect(viewer.pageElement()).toHaveAttribute("data-region-count", "1");
+  });
+
+  test("decorativeRegion_ShouldTakeTheNextNumber_WhenItStopsBeingDecorative", async ({ page }) => {
+    const viewer = await openViewer(page);
+    await viewer.addRegion({ id: "mark", page: 1, rect: mark, decorative: true });
+    await viewer.addRegion({ id: "a", page: 1, rect: start });
+
+    await viewer.host.evaluate((element: PdfViewerElement) => element.updateRegion("mark", { decorative: false }));
+
+    await expect(viewer.region("mark")).toHaveRole("option");
+    await expect(viewer.region("mark")).not.toHaveAttribute("aria-hidden");
+    await expect(viewer.region("mark")).toHaveAttribute("aria-label", "Region 2 on page 1");
+    await expect(viewer.region("a")).toHaveAttribute("aria-label", "Region 1 on page 1");
+    await expect(viewer.pageElement()).toHaveAttribute("data-region-count", "2");
+  });
+
+  test("decorativeRegion_ShouldLetClicksThroughToTheRegionOrPageUnderIt_WhenClicked", async ({ page }) => {
+    const viewer = await openViewer(page);
+    await viewer.addRegion({ id: "a", page: 1, rect: start });
+    await viewer.addRegion({ id: "mark", page: 1, rect: mark, decorative: true });
+
+    const center = await viewer.center(viewer.region("a"));
+    await page.mouse.click(center.x, center.y);
+    await expect(viewer.host).toHaveAttribute("data-selected-region", "a");
+
+    // Inside the decorative region but outside "a": a click on empty page area clears the selection.
+    const empty = await viewer.pagePoint(0.12, 0.09);
+    await page.mouse.click(empty.x, empty.y);
+    await expect(viewer.host).toHaveAttribute("data-selected-region", "");
+  });
+
+  test("focus_ShouldMoveToTheNextRegion_WhenTheFocusedRegionTurnsDecorative", async ({ page }) => {
+    const viewer = await openViewer(page);
+    await viewer.addRegion({ id: "a", page: 1, rect: start });
+    await viewer.addRegion({ id: "b", page: 1, rect: { ...start, x: 350 } });
+    await viewer.region("a").focus();
+
+    await viewer.host.evaluate((element: PdfViewerElement) => element.updateRegion("a", { decorative: true }));
+
+    await expect(viewer.region("b")).toBeFocused();
+  });
+
+  test("arrowKeys_ShouldSkipDecorativeRegions_WhenMovingFocus", async ({ page }) => {
+    const viewer = await openViewer(page);
+    await viewer.addRegion({ id: "c", page: 1, rect: { ...start, y: 400 } });
+    await viewer.addRegion({ id: "b", page: 1, rect: { ...start, x: 350 }, decorative: true });
+    await viewer.addRegion({ id: "a", page: 1, rect: start });
+    await viewer.region("a").focus();
+
+    await page.keyboard.press("ArrowRight");
+
+    expect(await page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.regionId)).toBe("c");
+    await expect(viewer.region("b")).toHaveAttribute("tabindex", "-1");
   });
 });
 

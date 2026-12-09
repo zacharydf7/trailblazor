@@ -1607,6 +1607,7 @@ public class TbPdfViewerTests : BunitContext
             [nameof(PdfRegion.Locked)] = true,
             [nameof(PdfRegion.Selectable)] = false,
             [nameof(PdfRegion.Hidden)] = true,
+            [nameof(PdfRegion.Decorative)] = true,
             [nameof(PdfRegion.EditableWhenReadOnly)] = true,
             [nameof(PdfRegion.FocusOrder)] = 3,
             [nameof(PdfRegion.Label)] = "other",

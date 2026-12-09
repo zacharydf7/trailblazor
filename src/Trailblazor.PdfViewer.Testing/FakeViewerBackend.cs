@@ -852,7 +852,8 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
         foreach (var draft in committed)
         {
             // The application may have kept it hidden or unselectable, and then it isn't selected.
-            if (Options.SelectOnCreate && _regions.GetValueOrDefault(draft.Id) is { Selectable: true, Hidden: false })
+            if (Options.SelectOnCreate
+                && _regions.GetValueOrDefault(draft.Id) is { Selectable: true, Hidden: false, Decorative: false })
             {
                 Select([draft.Id], ChangeOrigin.User);
             }
@@ -1049,6 +1050,7 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
                 ? $"is on page {page}, but page {_pageNumber} is displayed"
                 : $"is on page {page}, which isn't mounted while page {_pageNumber} is current",
             { Hidden: true } => "is hidden",
+            { Decorative: true } => "is decorative",
             { Selectable: false } => "isn't selectable",
             { EditableWhenReadOnly: false } when ReadOnly => "isn't editable while the viewer is read-only",
             _ => null,
@@ -1100,7 +1102,7 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
     /// <summary>Whether a region on the current page catches a press at a point, with the fill hit area.</summary>
     private bool CatchesPress(PdfRegion target, double x, double y) =>
         (target.Page is null || target.Page == _pageNumber) && !target.Hidden && target.Selectable &&
-        x >= target.Rect.X && x < target.Rect.X + target.Rect.Width &&
+        !target.Decorative && x >= target.Rect.X && x < target.Rect.X + target.Rect.Width &&
         y >= target.Rect.Y && y < target.Rect.Y + target.Rect.Height;
 
     /// <summary>

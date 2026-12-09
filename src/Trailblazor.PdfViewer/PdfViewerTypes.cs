@@ -162,6 +162,13 @@ public sealed record PdfRegion(string Id, int? Page, PageRect Rect)
     public bool Hidden { get; init; }
 
     /// <summary>
+    /// A decorative region is drawn, but hidden from assistive technology and left out of its page's region list and
+    /// numbering. The user can't focus or select it, and the pointer reaches the page or the region under it. Use it
+    /// for marks the user reads but doesn't act on, such as highlights, table lines or comparison overlays.
+    /// </summary>
+    public bool Decorative { get; init; }
+
+    /// <summary>
     /// Whether the user can still select and edit the region while <see cref="TbPdfViewer.ReadOnly"/> is on. Set it on
     /// a region a dialog puts on the page for the user to adjust.
     /// </summary>
@@ -210,7 +217,7 @@ public sealed record PdfRegion(string Id, int? Page, PageRect Rect)
     /// </summary>
     public bool Equals(PdfRegion? other) =>
         other is not null && Id == other.Id && Page == other.Page && Rect == other.Rect && Locked == other.Locked
-        && Selectable == other.Selectable && Hidden == other.Hidden
+        && Selectable == other.Selectable && Hidden == other.Hidden && Decorative == other.Decorative
         && EditableWhenReadOnly == other.EditableWhenReadOnly && FocusOrder == other.FocusOrder && Label == other.Label
         && Kind == other.Kind
         && CssClass == other.CssClass && Style == other.Style && SameEntries(AppData, other.AppData);

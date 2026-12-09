@@ -41,6 +41,11 @@ export interface PageRegion {
   /** A hidden region is neither visible nor reachable by pointer or keyboard, and keeps the rest of its state. */
   readonly hidden: boolean;
   /**
+   * A decorative region is drawn, but hidden from assistive technology and left out of its page's region list and
+   * numbering. The user can't focus, select or press it.
+   */
+  readonly decorative: boolean;
+  /**
    * Whether the user can still select and edit the region while the viewer is read-only, as with a rectangle a dialog
    * puts on the page for the user to adjust.
    */
@@ -382,6 +387,7 @@ function frozenRegion(region: NewPageRegion): PageRegion {
     locked: false,
     selectable: true,
     hidden: false,
+    decorative: false,
     editableWhenReadOnly: false,
     focusOrder: 0,
     ...region,

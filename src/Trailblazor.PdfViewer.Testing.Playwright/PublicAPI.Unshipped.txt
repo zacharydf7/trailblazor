@@ -1,1 +1,2 @@
 #nullable enable
+Trailblazor.PdfViewer.Testing.Playwright.TbPdfViewerLocator.DecorativeRegions.get -> Microsoft.Playwright.ILocator!

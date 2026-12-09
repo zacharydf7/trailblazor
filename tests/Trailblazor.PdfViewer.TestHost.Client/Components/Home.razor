@@ -20,6 +20,9 @@
             <button type="button" data-testid="add-selected-region" @onclick="AddSelectedRegion">
                 Add from code and select
             </button>
+            <button type="button" data-testid="add-decorative-region" @onclick="AddDecorativeRegion">
+                Add a decorative region
+            </button>
             <button type="button" data-testid="rotate-page" @onclick="RotateCurrentPage">Rotate page to 180</button>
             <button type="button" data-testid="read-bytes" @onclick="ReadDocumentBytes">Read document bytes</button>
             <button type="button" data-testid="go-to-page-3" @onclick="GoToThirdPage">Go to page 3</button>
@@ -248,6 +251,12 @@
         var region = new PdfRegion(id, _controller.CurrentPage, rect) { Label = $"Region {id}" };
         _regions.Add(region);
         Record("Added", ChangeOrigin.Api, region);
+    }
+
+    private void AddDecorativeRegion()
+    {
+        AddRegion();
+        _regions[^1] = _regions[^1] with { Decorative = true };
     }
 
     /// <summary>The viewer gets the region before the selection, though both change in one render.</summary>

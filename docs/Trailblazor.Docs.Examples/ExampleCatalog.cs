@@ -3694,7 +3694,13 @@ public static class ExampleCatalog
                     + "through `OnRegionsChanged`, and that update's `Previous` is the region before the call.\n"
                     + "- To undo a burst of nudges in one step, hold on to the first update's `Previous` until an "
                     + "update for another region or gesture arrives or a short pause passes, then record one undo "
-                    + "entry from it to the last update's `Region`.",
+                    + "entry from it to the last update's `Region`.\n"
+                    + "- A `Decorative` region is a mark the user reads but doesn't act on, such as a highlight, a "
+                    + "table's lines or a comparison overlay. It's drawn, but screen readers skip it, it isn't "
+                    + "numbered among the page's regions, and the pointer and keys pass it by. The yellow highlight "
+                    + "behind the water warning here is one.\n"
+                    + "- A decorative region is still an element on its page, like any other, and the viewer is "
+                    + "tested to stay quick with 5,000 regions on one page.",
                     typeof(PdfViewerRegionsExample)),
                 new("approving", "Approving drawn regions", "With an `OnRegionDrawn` handler, a region the user draws "
                     + "stays a dashed draft while the handler runs. Add it to `Regions` to keep it; finish without "
@@ -3951,7 +3957,7 @@ public static class ExampleCatalog
                     + "viewer for its document, set `Labels`, as in `Labels=\"new() { Viewer = \\\"Trail guide\\\" "
                     + "}\"`.",
                 "A region is named by its `Label`, or else \"Region 2 on page 3\". Give regions labels that say what "
-                    + "they mark.",
+                    + "they mark. A decorative region has no name, since screen readers skip it.",
                 "The password prompt is a dialog named \"Password needed\", with a field named \"Password\" that "
                     + "takes focus when it opens. A wrong password shows as the field's error.",
                 "A link in the document is named for where it goes, such as \"Go to page 2\" or \"Link to "
@@ -4151,6 +4157,9 @@ public static class ExampleCatalog
                     + "each viewer in `All` once the page renders.",
                 "Install `Trailblazor.PdfViewer.Testing.Playwright` for browser tests: `TbPdfViewerLocator` draws "
                     + "with the real mouse and reads regions in page units.",
+                "`TbPdfViewerLocator.Regions` leaves out decorative regions, which `DecorativeRegions` finds, and "
+                    + "`Region(id)` finds either. In bUnit, `FakePdfViewer.Regions` includes them, and "
+                    + "`SimulateClickAsync` on one throws, since the user can't reach it.",
                 "In a browser test, find a tagged document's parts by role, such as `GetByRole(AriaRole.Heading, new() "
                     + "{ Level = 1, Name = \"Ridge Trail Guide\" })`. Only the pages near the view have them, so go to "
                     + "a page before you look for its parts. The fake viewer has no structure.",

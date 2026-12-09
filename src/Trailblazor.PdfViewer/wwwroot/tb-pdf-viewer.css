@@ -343,7 +343,7 @@
     cursor: default;
   }
 
-  .tb-pdf-region[data-selectable="false"],
+  .tb-pdf-region:is([data-selectable="false"], [data-decorative]),
   .tb-pdf-viewer[data-readonly="true"] .tb-pdf-region[data-editable-when-read-only="false"],
   .tb-pdf-region-layer:is([data-pointer="page"], [data-pointer="none"]) .tb-pdf-region {
     pointer-events: none;
@@ -444,7 +444,7 @@
     }
   }
 
-  .tb-pdf-viewer[data-region-hit-area="border"] .tb-pdf-region[data-selectable="false"]::before,
+  .tb-pdf-viewer[data-region-hit-area="border"] .tb-pdf-region:is([data-selectable="false"], [data-decorative])::before,
   .tb-pdf-viewer[data-readonly="true"] .tb-pdf-region[data-editable-when-read-only="false"]::before,
   .tb-pdf-region-layer:is([data-pointer="page"], [data-pointer="none"]) .tb-pdf-region::before {
     pointer-events: none;

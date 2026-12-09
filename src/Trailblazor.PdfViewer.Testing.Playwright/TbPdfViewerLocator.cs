@@ -34,13 +34,19 @@ public sealed class TbPdfViewerLocator
     /// </summary>
     public ILocator Page(int number) => Host.Locator($".tb-pdf-page[data-page-number=\"{number}\"]");
 
-    /// <summary>The region with this ID, while its page is mounted.</summary>
+    /// <summary>The region with this ID, decorative or not, while its page is mounted.</summary>
     public ILocator Region(string id) => Host.Locator($"[data-region-id={CssString(id)}]");
 
-    /// <summary>The regions on the mounted pages, optionally only those of one kind. Drafts aren't included.</summary>
+    /// <summary>
+    /// The regions on the mounted pages, hidden ones included, optionally only those of one kind. Decorative regions
+    /// and drafts aren't included; <see cref="DecorativeRegions"/> finds decorative ones.
+    /// </summary>
     public ILocator Regions(string? kind = null) => kind is null
-        ? Host.Locator("[data-region-id]")
-        : Host.Locator($"[data-region-id][data-region-kind={CssString(kind)}]");
+        ? Host.Locator("[data-region-id]:not([data-decorative])")
+        : Host.Locator($"[data-region-id][data-region-kind={CssString(kind)}]:not([data-decorative])");
+
+    /// <summary>The decorative regions on the mounted pages.</summary>
+    public ILocator DecorativeRegions => Host.Locator("[data-region-id][data-decorative]");
 
     /// <summary>The drawn regions on the mounted pages that are still drafts.</summary>
     public ILocator Drafts => Host.Locator("[data-draft-id]");

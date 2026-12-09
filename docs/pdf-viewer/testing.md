@@ -24,7 +24,7 @@ await Expect(viewer.Regions("heading")).ToHaveCountAsync(1);
 
 | Member | Use |
 |---|---|
-| `Page(n)`, `Region(id)`, `Regions(kind)`, `Drafts`, `Selected` | Locators for a page and for the regions on the mounted pages. `Regions` leaves out drafts |
+| `Page(n)`, `Region(id)`, `Regions(kind)`, `DecorativeRegions`, `Drafts`, `Selected` | Locators for a page and for the regions on the mounted pages. `Regions` leaves out drafts and decorative regions, which `DecorativeRegions` finds; `Region(id)` finds either |
 | `WaitForReadyAsync(page)` | Waits until the document is open and the page is rendered with its text ready |
 | `WaitForToolAsync(tool, kind)` | Waits until a tool chosen from .NET has reached the browser |
 | `PageRectAsync(id)` | A region's rectangle as a `PageRect`, parsed without depending on the test machine's culture |
@@ -167,6 +167,7 @@ Assert.Single(page.Instance.Regions);
 - **State.** `Regions`, `Drafts`, `SelectedRegionIds`, `Tool`, `ReadOnly`, `Layout`, `CurrentPage` and `SearchResult`
   show what the viewer has, and `Commands` lists what your code sent through the controller, such as zoom changes,
   and what the toolbar asked for, such as `DownloadAsync`, `PrintAsync`, `StartKeyboardDrawAsync` and `ChooseFile`.
+  `Regions` includes decorative regions, which the Playwright locator's `Regions` leaves out.
 - **Outline and thumbnails.** `Outline`, empty unless a test sets one, is what `GetOutlineAsync` and the side panel
   show. `GetThumbnailUrlAsync` gives `fake-thumbnail:{page}:{width}`, which the panel's thumbnails show.
 - **Zoom.** The controller's zoom methods change the fake's zoom, between 10% and 1000%, and report it through

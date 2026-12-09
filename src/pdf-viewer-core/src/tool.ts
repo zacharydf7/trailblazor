@@ -75,11 +75,11 @@ export interface ToolPresentation {
 }
 
 /**
- * Whether a region responds to the user: it's selectable, and while the viewer is read-only it's marked to stay
- * editable.
+ * Whether a region responds to the user: it's selectable and not decorative, and while the viewer is read-only it's
+ * marked to stay editable.
  */
 export function respondsToUser(region: PageRegion, readOnly: boolean): boolean {
-  return region.selectable && (!readOnly || region.editableWhenReadOnly);
+  return region.selectable && !region.decorative && (!readOnly || region.editableWhenReadOnly);
 }
 
 /** The viewer options that tools use. */

@@ -3,7 +3,7 @@ import type { RegionsChanged, SelectionChanged } from "../../src/region-store.js
 import { isOnPage, RegionStore } from "../../src/region-store.js";
 
 const rect = { x: 1, y: 2, width: 3, height: 4 };
-const defaults = { shape: "rect", locked: false, selectable: true, hidden: false, editableWhenReadOnly: false,
+const defaults = { shape: "rect", locked: false, selectable: true, hidden: false, decorative: false, editableWhenReadOnly: false,
   focusOrder: 0 };
 /** A listener that ignores everything, for tests to override the parts they watch. */
 const silent = { onChanged() {}, onSelectionChanged() {}, onDraftAdded() {}, onDraftResolved() {} };

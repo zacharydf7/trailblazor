@@ -108,7 +108,7 @@ public sealed class FakePdfViewer
     /// <summary>Where the search stands, or null when there's no search.</summary>
     public PdfSearchResult? SearchResult => Backend.SearchResult;
 
-    /// <summary>Every region, in the order added.</summary>
+    /// <summary>Every region, in the order added, decorative ones included.</summary>
     public IReadOnlyList<PdfRegion> Regions => Backend.Regions;
 
     /// <summary>

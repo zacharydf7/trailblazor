@@ -298,6 +298,45 @@ public class FakePdfViewerTests : BunitContext
     }
 
     [Fact]
+    public async Task SimulateDrawAsync_ShouldDraw_WhenDrawStartsOnDecorativeRegion()
+    {
+        var page = await OpenAsync(regions: Region with { Decorative = true });
+        await DrawHeadingsAsync(page);
+
+        await Viewer.SimulateDrawAsync(new PageRect(60, 60, 100, 40));
+
+        Assert.Equal(2, page.Instance.Regions.Count);
+    }
+
+    [Fact]
+    public async Task SimulateDrawAsync_ShouldNotSelectTheRegion_WhenTheAppKeepsItAsDecorative()
+    {
+        var page = await OpenAsync(parameters => parameters
+            .Add(p => p.Options, new() { SelectOnCreate = true }).Add(p => p.ConfirmDraw, true));
+        await DrawHeadingsAsync(page);
+        var drawing = Viewer.SimulateDrawAsync(new PageRect(10, 20, 100, 40));
+        page.WaitForAssertion(() => Assert.Single(Viewer.Drafts));
+
+        page.Instance.Regions.Add(Viewer.Drafts[0] with { Decorative = true });
+        await page.InvokeAsync(page.Instance.Refresh);
+        page.Instance.Keep.SetResult(false);
+        await drawing;
+
+        Assert.True(Assert.Single(Viewer.Regions).Decorative);
+        Assert.Empty(Viewer.SelectedRegionIds);
+    }
+
+    [Fact]
+    public async Task SimulateClickAsync_ShouldThrow_WhenRegionIsDecorative()
+    {
+        await OpenAsync(regions: Region with { Decorative = true });
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => Viewer.SimulateClickAsync("region"));
+
+        Assert.Contains("is decorative", exception.Message);
+    }
+
+    [Fact]
     public async Task SimulateDrawAsync_ShouldDrawOverRegion_WhenDrawOverRegionsIsOn()
     {
         var page = await OpenAsync(parameters => parameters.Add(p => p.Options, new() { DrawOverRegions = true }),

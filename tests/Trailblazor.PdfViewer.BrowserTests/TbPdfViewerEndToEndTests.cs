@@ -470,6 +470,21 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Regions_ShouldLeaveOutDecorativeRegions_WhenTheAppAddsOne(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync();
+
+        await TestId("add-region").ClickAsync();
+        await TestId("add-decorative-region").ClickAsync();
+
+        await Expect(_viewer.DecorativeRegions).ToHaveCountAsync(1);
+        await Expect(_viewer.Region("code-2")).ToHaveAttributeAsync("aria-hidden", "true");
+        await Expect(_viewer.Regions()).ToHaveCountAsync(1);
+        await Expect(_viewer.Regions()).ToHaveAttributeAsync("data-region-id", "code-1");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Region_ShouldMoveWhereClicked_WhenClickedAgainOnceSelectedAndThenThePageIsClicked(string browser)
     {
         await StartAsync(browser);
