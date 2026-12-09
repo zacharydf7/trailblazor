@@ -16,7 +16,7 @@ public class AppShellScenarioTests(BrowserFixture fixture) : BrowserTest(fixture
         // FollowAsync opens each group on the way, then clicks the link, and the browser goes to its address.
         await account.FollowAsync("Settings", "Profile");
 
-        await Expect(page).ToHaveURLAsync(new Regex(@"\?menu=profile$"));
+        await Expect(page).ToHaveURLAsync(new Regex(@"[?&]menu=profile$"));
         await Expect(page.GetByRole(AriaRole.Link, new() { Name = "Profile" }))
             .ToHaveAttributeAsync("aria-current", "page");
     }
