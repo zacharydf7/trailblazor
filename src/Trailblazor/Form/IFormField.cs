@@ -61,6 +61,9 @@ internal interface IFormField
     // Counts the field in trailblazor.field.invalid when it has an error, after its form failed to submit.
     void CountIfInvalid();
 
+    // Ends the user's edit as the form submits, so a value the app gives after it is the app's own, not its answer.
+    void EndEdit();
+
     // Applies the form's new Disabled, ReadOnly or ValidateOn.
     Task FollowFormAsync();
 

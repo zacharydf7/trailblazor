@@ -136,6 +136,22 @@ public class FieldNewValueTests : BunitContext
     }
 
     [Fact]
+    public async Task Submit_ShouldKeepTheEdit_WhenTheAppIsStillDecidingAboutIt()
+    {
+        var answer = new TaskCompletionSource();
+        var cut = Render<SlowFormPage>(parameters => parameters.Add(page => page.Answer, answer.Task));
+        var change = cut.Find("input").ChangeAsync(new() { Value = "yes" });
+
+        await cut.Find("form").SubmitAsync();
+        cut.Render();
+        Assert.Equal("yes", cut.FindComponent<TbTextField<string>>().Instance.Value);
+        answer.SetResult();
+        await change;
+
+        Assert.Equal("ok", cut.Find("input").GetAttribute("value"));
+    }
+
+    [Fact]
     public async Task Change_ShouldKeepTheEdit_WhenTheAppMakesTheSameListAgainWhileItDecides()
     {
         var answer = new TaskCompletionSource();
@@ -356,6 +372,34 @@ public class FieldNewValueTests : BunitContext
                     (Expression<Func<string>>)(() => "ok"));
             }
 
+            builder.CloseComponent();
+        }
+
+        private Task WaitAsync(string value) => Answer;
+    }
+
+    // A form whose field, bound as @bind binds it, waits for Answer in ValueChanged and then keeps its value.
+    private sealed class SlowFormPage : ComponentBase
+    {
+        private readonly string _name = "ok";
+
+        [Parameter]
+        public Task Answer { get; set; } = Task.CompletedTask;
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            builder.OpenComponent<TbForm>(0);
+            builder.AddComponentParameter(1, nameof(TbForm.ChildContent), (RenderFragment)(form =>
+            {
+                form.OpenComponent<TbTextField<string>>(0);
+                form.AddComponentParameter(1, nameof(TbTextField<>.Label), "Name");
+                form.AddComponentParameter(2, nameof(TbTextField<>.Value), _name);
+                form.AddComponentParameter(3, nameof(TbTextField<>.ValueChanged),
+                    EventCallback.Factory.Create<string>(this, WaitAsync));
+                form.AddComponentParameter(4, nameof(TbTextField<>.ValueExpression),
+                    (Expression<Func<string>>)(() => _name));
+                form.CloseComponent();
+            }));
             builder.CloseComponent();
         }
 

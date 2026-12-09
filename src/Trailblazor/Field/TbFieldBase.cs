@@ -1303,6 +1303,15 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
 
     IReadOnlyList<string> IFormField.ShownErrors() => Errors;
 
+    void IFormField.EndEdit()
+    {
+        // A ValueChanged still running answers the edit when it ends.
+        if (_delivering == 0)
+        {
+            _edited = false;
+        }
+    }
+
     void IFormField.AnnounceNewErrors(List<string> before) => AnnounceNewErrors(before);
 
     string IFormField.ControlId => ControlId;

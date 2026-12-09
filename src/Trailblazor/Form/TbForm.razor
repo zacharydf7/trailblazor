@@ -837,6 +837,16 @@
         }
     }
 
+    // On a slow connection the fields may not have drawn the user's last edit yet, so a value the submit handler sets,
+    // such as emptying a field, would look like the app refusing the edit.
+    private void EndEdits()
+    {
+        foreach (var field in _fields)
+        {
+            field.EndEdit();
+        }
+    }
+
     private void OnDialogsChanged() => _ = InvokeAsync(() =>
     {
         Registry.Change(_registeredId!);
@@ -849,6 +859,7 @@
         {
             ClearShownErrors();
             _editContext.NotifyValidationStateChanged();
+            EndEdits();
             await OnSubmit.InvokeAsync(context);
             return;
         }
@@ -856,6 +867,7 @@
         if (await ValidateAsync())
         {
             Telemetry.Submitted(TelemetryName, valid: true);
+            EndEdits();
             await OnValidSubmit.InvokeAsync(context);
             return;
         }

@@ -56,6 +56,7 @@
 <section aria-label="Add">
     <TbForm OnSubmit="Add">
         <TbTextField Label="Tree" @bind-Value="_tree" Required />
+        <TbCheckbox TValue="bool" Label="Another" @bind-Value="_another" />
         <TbButton Type="ButtonType.Submit">Add</TbButton>
     </TbForm>
     <p data-testid="added">@string.Join(", ", _added)</p>
@@ -73,6 +74,7 @@
     private readonly List<string> _added = [];
     private int _changes;
     private string? _tree;
+    private bool _another;
     private DateOnly? _day = new(2026, 1, 1);
     private TimeOnly? _time = new(9, 0);
     private DateTime? _start = new(2026, 1, 1, 9, 0, 0);
@@ -102,6 +104,7 @@
     {
         _added.Add(_tree!);
         _tree = "";
+        _another = false;
     }
 
     private void RefuseText(string? text) => _changes++;

@@ -160,7 +160,7 @@ public class RefusedValuesTests(BrowserFixture fixture) : BrowserTest(fixture)
     {
         var page = await OpenAsync(browser, "/refused-values");
         var fields = page.GetByRole(AriaRole.Region, new() { Name = "Add" });
-        var box = fields.Locator("input[data-part=input]");
+        var box = fields.GetByRole(AriaRole.Textbox, new() { Name = "Tree" });
         foreach (var (tree, added) in new[] { ("Oak", "Oak"), ("Elm", "Oak, Elm") })
         {
             await box.FillAsync(tree);
@@ -168,6 +168,31 @@ public class RefusedValuesTests(BrowserFixture fixture) : BrowserTest(fixture)
 
             await Expect(page.GetByTestId("added")).ToHaveTextAsync(added);
             await Expect(box).ToHaveValueAsync("");
+            await Expect(fields.Locator("[data-part=error]")).ToHaveCountAsync(0);
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Enter_ShouldLeaveTheEmptiedFieldWithNoMessage_WhenTheServerHoldsBackRenders(string browser)
+    {
+        var page = await OpenAsync(browser, "/refused-values");
+        var fields = page.GetByRole(AriaRole.Region, new() { Name = "Add" });
+        var box = fields.GetByRole(AriaRole.Textbox, new() { Name = "Tree" });
+        var another = fields.GetByRole(AriaRole.Checkbox, new() { Name = "Another" });
+        var renders = page.GetByTestId("renders");
+        foreach (var (tree, added) in new[] { ("Oak", "Oak"), ("Elm", "Oak, Elm") })
+        {
+            var before = await renders.TextContentAsync();
+            await page.GetByText("Keep rendering").ClickAsync();
+            await Expect(renders).Not.ToHaveTextAsync(before!);
+
+            await box.FillAsync(tree);
+            await another.CheckAsync(new() { Force = true });
+            await box.PressAsync("Enter");
+
+            await Expect(page.GetByTestId("added")).ToHaveTextAsync(added);
+            await Expect(box).ToHaveValueAsync("");
+            await Expect(another).Not.ToBeCheckedAsync();
             await Expect(fields.Locator("[data-part=error]")).ToHaveCountAsync(0);
         }
     }
