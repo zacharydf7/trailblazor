@@ -1,3 +1,5 @@
+import { textOf } from './option-reasons.js';
+
 // Matching ignores case and accents, as TextFold does on the server: lowercase first, in the culture the list was
 // drawn in, so Turkish "İ" becomes "i", then without accents, so "eagle" finds "Éagle". Only the combining diacritical
 // marks and Hebrew's and Arabic's vowel and cantillation marks go, since other scripts' marks are letters. Greek's
@@ -23,7 +25,7 @@ export function filterOptions(listbox, query, status, ruleFor = option => null, 
     const locale = localeOf(listbox);
     const folded = fold(query, locale);
     for (const option of listbox.querySelectorAll('[role="option"]')) {
-        const hide = ruleFor(option) ?? !fold(option.dataset.text || option.textContent, locale).includes(folded);
+        const hide = ruleFor(option) ?? !fold(textOf(option), locale).includes(folded);
         if (option.hidden !== hide) {
             option.hidden = hide;
         }

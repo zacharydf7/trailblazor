@@ -84,11 +84,15 @@
             }
         </div>;
 
-    private RenderFragment Suggestion(TValue item, int index) =>
-        @<div id="@($"{ListboxId}-{index}")" role="option" data-part="option" class="tb-select__option"
-              aria-selected="@(IsChosen(item) ? "true" : "false")" @onclick="_choose.For(item)"
-              aria-disabled="@(IsDisabled(item) ? "true" : null)"
-              aria-label="@(ShowsColumns ? ColumnsLabel(item) : null)" style="@ColumnsStyle">
+    private RenderFragment Suggestion(TValue item, int index)
+    {
+        var option = ItemOption.For($"{ListboxId}-{index}", item, null, OptionSource, _ => FormatValue(item));
+        return @<div @attributes="option.Attributes" id="@option.Id" role="option" data-part="option"
+                     class="@ClassNames.Join("tb-select__option", option.Class)"
+                     aria-selected="@(IsChosen(item) ? "true" : "false")" @onclick="_choose.For(item)"
+                     aria-disabled="@(option.Disabled ? "true" : null)" aria-describedby="@option.DescribedBy"
+                     aria-label="@(ShowsColumns ? ColumnsLabel(item) : null)"
+                     style="@ClassNames.Joined([ColumnsStyle, option.Style], "; ")">
             @if (ShowsColumns)
             {
                 @foreach (var column in Columns!)
@@ -96,15 +100,17 @@
                     <span data-part="cell" class="tb-autocomplete__cell">@column.Value(item)</span>
                 }
             }
-            else if (ItemTemplate is null)
-            {
-                @TextOf(item)
-            }
             else
             {
-                @ItemTemplate(item)
+                @option.Content
+            }
+            @if (option.Reason is not null)
+            {
+                <span id="@option.ReasonId" aria-hidden="true" data-part="reason"
+                      class="tb-select__reason">@option.Reason</span>
             }
         </div>;
+    }
 
     // Method groups keep their handler ids between renders, unlike @bind's closures; value syncs as with @bind.
     private RenderFragment Input => builder =>

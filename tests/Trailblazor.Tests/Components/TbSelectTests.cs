@@ -72,6 +72,56 @@ public class TbSelectTests : BunitContext
     }
 
     [Fact]
+    public void DisabledReason_ShouldDescribeTheOptionOnlyWhileItIsDisabled_WhenGiven()
+    {
+        var cut = Render<OptionWithReason>(parameters => parameters.Add(parent => parent.Disabled, true));
+        var option = cut.Find("[role=option]");
+        Assert.Equal($"{option.Id}-reason", option.GetAttribute("aria-describedby"));
+        Assert.Equal("Sold out.", cut.Find($"[id='{option.Id}-reason']").TextContent);
+        Assert.Equal("Sold out.", cut.Tb().Select("Size").Option("Large").DisabledReason);
+
+        cut.Render(parameters => parameters.Add(parent => parent.Disabled, false));
+
+        Assert.Empty(cut.FindAll("[data-part=reason]"));
+        Assert.False(cut.Find("[role=option]").HasAttribute("aria-describedby"));
+    }
+
+    [Fact]
+    public void DisabledReason_ShouldFollowTheOptionsText_WhenThePageIsStatic()
+    {
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+
+        var cut = Render<OptionWithReason>(parameters => parameters.Add(parent => parent.Disabled, true));
+
+        Assert.Equal("Large (Sold out.)",
+            string.Join(' ', cut.Find("option[value=L]").TextContent.Split((char[]?)null,
+                StringSplitOptions.RemoveEmptyEntries)));
+    }
+
+    private sealed class OptionWithReason : ComponentBase
+    {
+        [Parameter]
+        public bool Disabled { get; set; }
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            builder.OpenComponent<TbSelect<string>>(0);
+            builder.AddComponentParameter(1, nameof(TbSelect<string>.Label), "Size");
+            builder.AddComponentParameter(2, nameof(TbSelect<string>.ChildContent), (RenderFragment)(options =>
+            {
+                options.OpenComponent<TbOption<string>>(0);
+                options.AddComponentParameter(1, nameof(TbOption<string>.Value), "L");
+                options.AddComponentParameter(2, nameof(TbOption<string>.Disabled), Disabled);
+                options.AddComponentParameter(3, nameof(TbOption<string>.DisabledReason), "Sold out.");
+                options.AddComponentParameter(4, nameof(TbOption<string>.ChildContent),
+                    (RenderFragment)(content => content.AddContent(0, "Large")));
+                options.CloseComponent();
+            }));
+            builder.CloseComponent();
+        }
+    }
+
+    [Fact]
     public void Click_ShouldKeepTheValueAndHideClear_WhenReadOnly()
     {
         var cut = RenderSelect("Small");

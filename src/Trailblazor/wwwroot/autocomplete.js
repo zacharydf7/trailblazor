@@ -5,6 +5,7 @@ import { callDotNet } from './dotnet-call.js';
 import { pointerMoved } from './resting-pointer.js';
 import { firstTabbable } from './focus-scope.js';
 import { viewOf } from './pages.js';
+import { movableOptions } from './option-reasons.js';
 
 // The list opens as the user types and the server fills it; the keys move an active option in the browser, and
 // choosing clicks it, which reaches the server. Focus stays in the input, unless Tab takes it to a control in the
@@ -34,7 +35,6 @@ export function createAutocomplete(input, listbox, events) {
     const inExtraTextBox = target =>
         target.closest(extras)?.contains(target.closest('input, textarea, select, [contenteditable]')) ?? false;
     const choosable = '[role="option"]:not([aria-disabled="true"])';
-    const options = () => [...listbox.querySelectorAll(choosable)];
 
     const setActive = option => {
         active?.removeAttribute('data-active');
@@ -93,7 +93,7 @@ export function createAutocomplete(input, listbox, events) {
         report(false);
     };
     const move = step => {
-        const list = options();
+        const list = movableOptions(listbox);
         if (list.length === 0) {
             return;
         }

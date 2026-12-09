@@ -9,6 +9,7 @@ import { pointerMoved } from './resting-pointer.js';
 import { inAppControl } from './field-slots.js';
 import { firstTabbable } from './focus-scope.js';
 import { discard } from './debounced-input.js';
+import { canMoveTo, movableOptions } from './option-reasons.js';
 
 // Keys, typing and the open list stay in the browser; choosing clicks the option, which reaches the server.
 export function createSelect(combobox, listbox, toggle) {
@@ -76,11 +77,11 @@ export function createSelect(combobox, listbox, toggle) {
         const timer = setTimeout(() => done(atPlace(index)), optionWait);
         scrollToward(index);
     });
-    // The first enabled option at or past a place, in the step's direction, or null. A newer search, or a key that
-    // moves without one, replaces it, and then it gives undefined.
+    // The first option at or past a place, in the step's direction, that the keys can stop on, or null. A newer search,
+    // or a key that moves without one, replaces it, and then it gives undefined.
     let reaching = 0;
     let choosing = false;
-    const reach = async (index, step) => {
+    const reach = async (index, step, stopsOn = canMoveTo) => {
         const ticket = ++reaching;
         for (let at = index; at >= 0 && at < count(); at += step) {
             const option = atPlace(at) ?? await render(at, ticket);
@@ -92,14 +93,16 @@ export function createSelect(combobox, listbox, toggle) {
                 return null;
             }
 
-            if (option.getAttribute('aria-disabled') !== 'true') {
+            if (stopsOn(option)) {
                 return option;
             }
         }
 
         return null;
     };
-    const reachThen = (index, step, then) => reach(index, step).then(option => option && isOpen() && then(option));
+    const reachThen = (index, step, then, stopsOn) =>
+        reach(index, step, stopsOn).then(option => option && isOpen() && then(option));
+    const isEnabled = option => option.getAttribute('aria-disabled') !== 'true';
     // Choosing in a multiple select toggles the option and leaves the list open for more.
     const multiple = () => listbox.getAttribute('aria-multiselectable') === 'true';
     const enabled = () => [...listbox.querySelectorAll('[role="option"]:not([aria-disabled="true"]):not([hidden])')];
@@ -166,7 +169,7 @@ export function createSelect(combobox, listbox, toggle) {
         const first = enabled()[0];
         if (!target && !selected() && virtual() && (chosen !== undefined || !first)) {
             setActive(first);
-            reachThen(chosen === undefined ? 0 : Number(chosen), 1, setActive);
+            reachThen(chosen === undefined ? 0 : Number(chosen), 1, setActive, isEnabled);
             return;
         }
 
@@ -186,7 +189,7 @@ export function createSelect(combobox, listbox, toggle) {
         option?.click();
     };
     const move = (option, step) => {
-        const options = enabled();
+        const options = movableOptions(listbox);
         const index = options.indexOf(option);
         return options[Math.min(Math.max(index + step, 0), options.length - 1)];
     };
@@ -214,7 +217,7 @@ export function createSelect(combobox, listbox, toggle) {
             return;
         }
 
-        // Moving down past the last enabled option stays on it; moving up past the first reaches "Select all".
+        // Moving down past the last option the keys stop on stays there; moving up past the first reaches "Select all".
         reach(index, step)
             .then(option => option !== null || step < 0 ? option : reach(Math.min(index, last), -1))
             .then(option => {
@@ -250,7 +253,7 @@ export function createSelect(combobox, listbox, toggle) {
         }
 
         // Typing finds an option by its name, so it passes over "Select all".
-        const match = typing.find(enabled().filter(option => option.dataset.part !== 'select-all'),
+        const match = typing.find(movableOptions(listbox).filter(option => option.dataset.part !== 'select-all'),
             active ?? selected(), key);
         if (match) {
             open(match);
@@ -321,7 +324,7 @@ export function createSelect(combobox, listbox, toggle) {
         if (!isOpen()) {
             if (['ArrowDown', 'ArrowUp', 'Enter', ' ', 'Home', 'End'].includes(key)) {
                 event.preventDefault();
-                const options = enabled();
+                const options = movableOptions(listbox);
                 if (virtual() && (key === 'Home' || key === 'End')) {
                     open();
                     moveVirtual(key);
@@ -359,21 +362,21 @@ export function createSelect(combobox, listbox, toggle) {
                 break;
             case 'ArrowUp':
                 if (event.altKey) {
-                    if (multiple()) {
-                        close();
-                    } else {
+                    if (!multiple()) {
                         choose(active);
                     }
+
+                    close();
                 } else {
                     setActive(move(active, -1));
                 }
 
                 break;
             case 'Home':
-                setActive(enabled()[0]);
+                setActive(movableOptions(listbox)[0]);
                 break;
             case 'End':
-                setActive(enabled().at(-1));
+                setActive(movableOptions(listbox).at(-1));
                 break;
             case 'PageDown':
                 setActive(move(active, rowsShown()));
@@ -435,7 +438,7 @@ export function createSelect(combobox, listbox, toggle) {
         if (virtual()) {
             const ticket = ++reaching;
             callDotNet(toggle, 'OnFilter', filter.value.trim())
-                .then(() => ticket === reaching && reachThen(0, 1, setActive));
+                .then(() => ticket === reaching && reachThen(0, 1, setActive, isEnabled));
         }
 
         setActive(enabled()[0]);

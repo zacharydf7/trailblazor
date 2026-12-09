@@ -1,4 +1,6 @@
-const unnamed = option => !option.getAttribute('aria-label') && !option.textContent.trim()
+import { textOf } from './option-reasons.js';
+
+const unnamed = option => !option.getAttribute('aria-label') && !textOf(option).trim()
     && !option.querySelector('[alt]:not([alt=""]), [aria-label], [title]');
 
 // An option that shows no text, such as an image with no alt, has no name a screen reader can say, so the developer

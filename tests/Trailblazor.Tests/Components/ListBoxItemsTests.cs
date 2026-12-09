@@ -117,6 +117,32 @@ public class ListBoxItemsTests : BunitContext
         Assert.Single(cut.FindAll("[role=listbox] [data-part=status]"));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ItemDisabledReason_ShouldDescribeTheOptionItCantChoose_WhenTheItemIsDisabled(bool multiple)
+    {
+        var changes = 0;
+        IRenderedComponent<IComponent> cut = multiple
+            ? Render<TbMultiListBox<Trail>>(parameters => parameters.Add(list => list.Label, "Trail")
+                .Add(list => list.Items, Trails).Add(list => list.ItemText, trail => trail.Name)
+                .Add(list => list.ItemDisabled, trail => trail.Id == 2).Add(list => list.ItemDisabledReason, _ => "Flooded.")
+                .Add(list => list.ItemAttributes, trail => new Dictionary<string, object> { ["id"] = $"trail-{trail.Id}" })
+                .Add(list => list.ValueChanged, (IReadOnlyList<Trail> _) => changes++))
+            : Render<TbListBox<Trail>>(parameters => parameters.Add(list => list.Label, "Trail")
+                .Add(list => list.Items, Trails).Add(list => list.ItemText, trail => trail.Name)
+                .Add(list => list.ItemDisabled, trail => trail.Id == 2).Add(list => list.ItemDisabledReason, _ => "Flooded.")
+                .Add(list => list.ItemAttributes, trail => new Dictionary<string, object> { ["id"] = $"trail-{trail.Id}" })
+                .Add(list => list.ValueChanged, (Trail _) => changes++));
+
+        await cut.Find("#trail-2").ClickAsync(new());
+
+        Assert.Equal(0, changes);
+        Assert.Equal("Flooded.", cut.Tb().ListBox("Trail").Option("Lake shore").DisabledReason);
+        Assert.Equal("trail-2-reason", cut.Find("#trail-2").GetAttribute("aria-describedby"));
+        Assert.Single(cut.FindAll("[data-part=reason]"));
+    }
+
     [Fact]
     public void Render_ShouldMakeNativeOptionsInTheirGroups_WhenRenderedStatically()
     {
@@ -125,11 +151,11 @@ public class ListBoxItemsTests : BunitContext
         var cut = Render<TbListBox<Trail>>(parameters => parameters.Add(list => list.Label, "Trail")
             .Add(list => list.Items, Trails).Add(list => list.ItemText, trail => trail.Name)
             .Add(list => list.ItemGroup, trail => trail.Level).Add(list => list.ItemDisabled, trail => trail.Id == 3)
-            .Add(list => list.Value, Trails[1]));
+            .Add(list => list.ItemDisabledReason, _ => "flooded").Add(list => list.Value, Trails[1]));
 
         Assert.Equal(["Hard", "Easy"], cut.FindAll("select > optgroup").Select(group => group.GetAttribute("label")));
         var options = cut.FindAll("optgroup > option");
-        Assert.Equal(["Ridge loop", "Lake shore", "Cedar flats"], options.Select(option => option.TextContent));
+        Assert.Equal(["Ridge loop", "Lake shore", "Cedar flats (flooded)"], options.Select(option => option.TextContent));
         Assert.Equal((false, true, false), (options[0].HasAttribute("selected"), options[1].HasAttribute("selected"),
             options[1].HasAttribute("disabled")));
         Assert.True(options[2].HasAttribute("disabled"));

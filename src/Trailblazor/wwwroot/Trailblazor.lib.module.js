@@ -62,6 +62,7 @@ import './ribbon-key-tips.js';
 import './rich-text-find.js';
 import './rich-text-floating-toolbar.js';
 import './option-filter.js';
+import './option-reasons.js';
 import './overlay.js';
 import './shortcuts.js';
 import './toolbar.js';

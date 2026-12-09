@@ -1868,7 +1868,11 @@ internal static class Choices
     internal static OptionInfo Describe(IEnumerable<IElement> options, string text)
     {
         var option = Named(options.ToList(), text);
-        return new(text, IsDisabled(option), IsChosen(option)) { Group = GroupOf(option) };
+        return new(text, IsDisabled(option), IsChosen(option))
+        {
+            Group = GroupOf(option),
+            DisabledReason = option.Children.FirstOrDefault(part => part.Matches("[data-part=reason]"))?.TextContent,
+        };
     }
 
     // A native option's group is its optgroup, and an interactive one's is the group around it inside its list.

@@ -3,6 +3,7 @@ import { watchForUnnamedOptions } from './unnamed-options.js';
 import { filterOptions } from './option-filter.js';
 import { callDotNet } from './dotnet-call.js';
 import { isComposing } from './composing.js';
+import { movableOptions } from './option-reasons.js';
 
 // How many option ids go to the server in one call, to stay within a circuit's message size limit.
 const rangeBatch = 100;
@@ -45,7 +46,7 @@ export function attachListBox(listbox, events) {
 
     const disabled = () => listbox.getAttribute('aria-disabled') === 'true';
     const multiple = () => listbox.getAttribute('aria-multiselectable') === 'true';
-    // The keys reach only the options a filter shows.
+    // What the keys can choose: the options a filter shows that aren't off.
     const enabled = () => [...listbox.querySelectorAll('[role="option"]:not([aria-disabled="true"]):not([hidden])')];
     const selected = () => listbox.querySelector(
         '[role="option"][aria-selected="true"]:not([aria-disabled="true"]):not([hidden])');
@@ -90,7 +91,7 @@ export function attachListBox(listbox, events) {
         }
     };
     const step = by => {
-        const options = enabled();
+        const options = movableOptions(listbox);
         // An option the server removed is gone from the list, so the move starts over from the top.
         const index = options.indexOf(active);
         return options[Math.min(Math.max(index + by, 0), options.length - 1)];
@@ -136,9 +137,10 @@ export function attachListBox(listbox, events) {
     filterShown.observe(body, { childList: true });
 
     const rowsShown = () => Math.max(1, Math.floor(listbox.clientHeight / (enabled()[0]?.offsetHeight || 1)));
-    // The enabled options from one option through another, in either direction; one that's gone starts at the other.
+    // The options from one option through another, in either direction; one that's gone starts at the other. The server
+    // leaves out those that are off.
     const between = (from, to) => {
-        const options = enabled();
+        const options = movableOptions(listbox);
         const [start, end] = [options.indexOf(from), options.indexOf(to)];
         return options.slice(Math.min(start < 0 ? end : start, end), Math.max(start, end) + 1);
     };
@@ -215,7 +217,7 @@ export function attachListBox(listbox, events) {
         // Shift+Home and Shift+End, with Ctrl or Cmd or without, choose from the active option to the first or last.
         if (multiple() && !disabled() && event.shiftKey && !event.altKey && (key === 'Home' || key === 'End')) {
             event.preventDefault();
-            const to = key === 'Home' ? enabled()[0] : enabled().at(-1);
+            const to = key === 'Home' ? movableOptions(listbox)[0] : movableOptions(listbox).at(-1);
             if (to) {
                 const range = between(active, to);
                 setActive(to);
@@ -238,10 +240,10 @@ export function attachListBox(listbox, events) {
                 moveTo(step(-1), event.shiftKey);
                 break;
             case 'Home':
-                moveTo(enabled()[0]);
+                moveTo(movableOptions(listbox)[0]);
                 break;
             case 'End':
-                moveTo(enabled().at(-1));
+                moveTo(movableOptions(listbox).at(-1));
                 break;
             case 'PageDown':
                 moveTo(step(rowsShown()));
@@ -251,7 +253,7 @@ export function attachListBox(listbox, events) {
                 break;
             case ' ':
                 if (typing.typing()) {
-                    moveTo(typing.find(enabled(), active, key));
+                    moveTo(typing.find(movableOptions(listbox), active, key));
                 } else if (active && multiple() && event.shiftKey) {
                     chooseRange(between(lastToggled ?? active, active), false, true);
                 } else if (active && multiple()) {
@@ -266,7 +268,7 @@ export function attachListBox(listbox, events) {
                     return;
                 }
 
-                moveTo(typing.find(enabled(), active ?? selected(), key));
+                moveTo(typing.find(movableOptions(listbox), active ?? selected(), key));
                 break;
         }
 

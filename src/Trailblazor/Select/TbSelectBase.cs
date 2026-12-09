@@ -391,12 +391,10 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
 
     // Options are made again on each render, as TbOption children are, so items added to a list in place,
     // and an ItemDisabled that reads the page's state, take effect.
-    private protected void UseItems<TItem>(IEnumerable<TItem>? items, Func<TItem, string>? itemText,
-        RenderFragment<TItem>? itemTemplate, Func<TItem, bool>? itemDisabled, Func<TItem, string?>? itemGroup)
+    private protected void UseItems<TItem>(ItemSource<TItem> source)
     {
         _options.RemoveAll(option => option is ItemOption);
-        _itemOptions = ItemOption.FromItems(FieldId, items, itemText, itemTemplate, itemDisabled, itemGroup,
-            FormatItem);
+        _itemOptions = ItemOption.FromItems(FieldId, source, FormatItem);
         _chooseItem.KeepOnly(_itemOptions.Select(option => option.Id));
         _options.AddRange(_itemOptions);
         Show();
@@ -437,7 +435,8 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
     // The script calls this only for a virtualized list, so _shown is never null.
     private Task<int> OnFindAsync(int from, string typed) => Task.FromResult(Typeahead.Find(_shown!.Count,
         place => _shown[place].Option.Text,
-        place => _shown[place].Option.Disabled || Blocks(_shown[place].Option.Value), from, typed));
+        place => _shown[place].Option is { Reason: null } option && (option.Disabled || Blocks(option.Value)), from,
+        typed));
 
     private readonly record struct ShownOption(int Index, ItemOption Option);
 

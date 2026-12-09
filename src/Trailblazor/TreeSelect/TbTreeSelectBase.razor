@@ -42,6 +42,7 @@
                                 LoadChildren="@(LoadChildren is null ? null : LoadAndKeepAsync)"
                                 HasChildren="HasChildren" ItemText="ItemText" ItemIcon="ItemIcon"
                                 ItemSelectable="ItemSelectable" ItemDisabled="TreeItemDisabled"
+                                ItemAttributes="ItemAttributes"
                                 InitialExpandDepth="InitialExpandDepth" AriaLabel="@ShownLabel" Filter="FilterMatch"
                                 FilterKeepsDescendants SelectedKeys="SelectedKeys" Checkable="ChecksRows"
                                 CheckedKeys="CheckedKeys" CheckedKeysChanged="CheckedAsync"
@@ -120,6 +121,12 @@
     /// <summary>Whether an item is turned off: it shows, but can't be chosen.</summary>
     [Parameter]
     public Func<TItem, bool>? ItemDisabled { get; set; }
+
+    /// <summary>Extra attributes for an item's row, such as an <c>id</c> or a hook a test finds it by. Any attribute
+    /// the tree sets itself wins, such as its role, ARIA attributes, <c>data-*</c> hooks, <c>style</c> and
+    /// <c>class</c>.</summary>
+    [Parameter]
+    public Func<TItem, IReadOnlyDictionary<string, object>?>? ItemAttributes { get; set; }
 
     /// <summary>How many levels of the tree start open.</summary>
     [Parameter]

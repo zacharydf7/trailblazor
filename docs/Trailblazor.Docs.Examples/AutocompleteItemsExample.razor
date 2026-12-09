@@ -1,5 +1,6 @@
 <TbStack Gap="2" Style="max-inline-size: 24rem">
-    <TbAutocomplete @bind-Value="_region" Label="Region" Items="Regions" />
+    <TbAutocomplete TValue="string" @bind-Value="_region" Label="Region" Items="Regions"
+                    ItemAttributes="@(region => new Dictionary<string, object> { ["data-region"] = region })" />
     <output>Region value: @(_region ?? "null")</output>
 </TbStack>
 

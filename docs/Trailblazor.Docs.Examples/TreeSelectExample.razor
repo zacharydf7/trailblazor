@@ -3,7 +3,9 @@
                   ItemText="place => place.Name" ChildrenSelector="place => place.Children"
                   ItemSelectable="place => place.Children is null" Placeholder="Choose a trail" Filterable Clearable
                   ItemIcon="place => place.Children is null ? ExampleIcons.Trail : ExampleIcons.Folder"
-                  ItemDisabled="place => place.Closed" @bind-Value="_trail" />
+                  ItemDisabled="place => place.Closed"
+                  ItemAttributes="@(place => new Dictionary<string, object> { ["data-place"] = place.Id })"
+                  @bind-Value="_trail" />
     <output aria-label="Chosen trail">@(_trail is null ? "No trail chosen." : $"Chosen: {_trail}.")</output>
 </TbStack>
 

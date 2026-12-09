@@ -1,0 +1,40 @@
+@page "/option-reasons"
+
+@* Birch is off with no reason, and Cedar and Elm say why they are. *@
+<TbSelect TValue="string" Label="Select" Items="Trees" ItemDisabled="Off" ItemDisabledReason="Reason"
+          @bind-Value="_select" />
+<output data-testid="select">@_select</output>
+<TbListBox TValue="string" Label="List" Items="Trees" ItemDisabled="Off" ItemDisabledReason="Reason"
+           @bind-Value="_list" />
+<output data-testid="list">@_list</output>
+<TbMultiListBox TItem="string" Label="Several" Items="Trees" ItemDisabled="Off" ItemDisabledReason="Reason"
+                @bind-Value="_several" />
+<output data-testid="several">@string.Join(", ", _several)</output>
+<TbAutocomplete TValue="string" Label="Typed" Items="Trees" ItemDisabled="Off" ItemDisabledReason="Reason" OpenOnFocus
+                @bind-Value="_typed" />
+<output data-testid="typed">@_typed</output>
+<TbListBox Label="Filtered" Filterable @bind-Value="_filtered" data-testid="filtered">
+    <TbOption Value="@("fir")" Disabled DisabledReason="Too wet.">Fir</TbOption>
+    <TbOption Value="@("yew")">Yew, wet</TbOption>
+</TbListBox>
+@* Long enough to be virtualized. *@
+<TbSelect TValue="string" Label="Long filtered" Items="LongTrees" ItemDisabled="Off" ItemDisabledReason="Reason" Filterable
+          @bind-Value="_longFiltered" />
+<TbSelect TValue="string" Label="Long" Items="LongTrees" ItemDisabled="Off" ItemDisabledReason="Reason"
+          @bind-Value="_long" />
+
+@code {
+    private static readonly string[] Trees = ["Alder", "Birch", "Cedar", "Dogwood", "Elm"];
+    private static readonly string[] LongTrees = [.. Trees, "Cedar grove", .. Enumerable.Range(1, 200).Select(id => $"Tree {id}")];
+    private string? _select;
+    private string? _list;
+    private IReadOnlyList<string> _several = [];
+    private string? _typed;
+    private string? _long;
+    private string? _longFiltered;
+    private string? _filtered;
+
+    private static bool Off(string tree) => tree is "Birch" or "Cedar" or "Elm";
+
+    private static string? Reason(string tree) => tree == "Birch" ? null : $"No {tree} here.";
+}

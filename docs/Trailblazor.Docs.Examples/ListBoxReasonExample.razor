@@ -1,0 +1,28 @@
+@* DisabledReason says why a TbOption is off; for Items, ItemDisabledReason does. *@
+<TbStack Gap="4" Style="max-inline-size: 24rem">
+    <TbListBox Label="Shuttle" Rows="3" @bind-Value="_shuttle">
+        <TbOption Value="@("early")" Disabled DisabledReason="Full. Try the one at nine.">Seven o'clock</TbOption>
+        <TbOption Value="@("late")">Nine o'clock</TbOption>
+    </TbListBox>
+    <TbListBox TValue="Site" Label="Campsite" Rows="5" Items="Sites" ItemText="site => site.Name"
+               ItemDisabled="site => site.Closed is not null" ItemDisabledReason="site => site.Closed"
+               @bind-Value="_site" />
+    <TbMultiListBox TItem="Site" Label="Sites to inspect" Rows="5" Items="Sites" ItemText="site => site.Name"
+                    ItemDisabled="site => site.Closed is not null" ItemDisabledReason="site => site.Closed"
+                    @bind-Value="_inspected" />
+</TbStack>
+
+@code {
+    private static readonly Site[] Sites =
+    [
+        new("Creek bend"),
+        new("Meadow edge", "Closed while the grass grows back."),
+        new("Upper ridge"),
+    ];
+
+    private string? _shuttle;
+    private Site? _site;
+    private IReadOnlyList<Site> _inspected = [];
+
+    private sealed record Site(string Name, string? Closed = null);
+}

@@ -100,23 +100,29 @@
 
     // An option made from Items: keep this markup in step with TbOption's.
     private RenderFragment ItemOptionView(ItemOption option) =>
-        @<div @key="option.Id" id="@option.Id" role="option" data-text="@option.Text" aria-label="@option.Name"
+        @<div @attributes="option.Attributes" @key="option.Id" id="@option.Id" role="option" data-text="@option.Text"
+              aria-label="@option.Name" aria-describedby="@option.DescribedBy"
               aria-selected="@(IsChosen(option.Value) ? "true" : "false")"
-              aria-disabled="@(option.Disabled ? "true" : null)" data-part="option" class="tb-select__option"
-              @onclick="_chooseItem.For(option.Id)">
+              aria-disabled="@(option.Disabled ? "true" : null)" data-part="option"
+              class="@ClassNames.Join("tb-select__option", option.Class)" @onclick="_chooseItem.For(option.Id)">
             @if (Multiple)
             {
                 <span aria-hidden="true" class="tb-select__box"></span>
             }
             @option.Content
+            @if (option.Reason is not null)
+            {
+                <span id="@option.ReasonId" aria-hidden="true" data-part="reason"
+                      class="tb-select__reason">@option.Reason</span>
+            }
         </div>;
 
     private RenderFragment NativeOptions(IEnumerable<ItemOption> options) =>
         @<text>
             @foreach (var option in options)
             {
-                <option value="@FormatItem(option.Value)" selected="@IsChosen(option.Value)"
-                        disabled="@option.Disabled">@option.Text</option>
+                <option @attributes="option.Attributes" value="@FormatItem(option.Value)"
+                        selected="@IsChosen(option.Value)" disabled="@option.Disabled">@option.NativeText</option>
             }
         </text>;
 }

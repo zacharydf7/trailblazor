@@ -2,11 +2,21 @@
     <TbAutocomplete TValue="string" Label="Lead ranger" Items="Rangers" ItemDisabled="Retired.Contains"
                     @bind-Value="_lead" HelperText="Retired rangers can't lead a trip." />
     <output aria-label="Lead">@(_lead is null ? "No lead yet." : $"{_lead} leads the trip.")</output>
+    @* ItemDisabledReason says why under the name. *@
+    <TbAutocomplete TValue="Guide" Label="Guide" Items="Guides" ItemText="guide => guide.Name"
+                    ItemDisabled="guide => guide.Away is not null" ItemDisabledReason="guide => guide.Away"
+                    @bind-Value="_guide" />
 </TbStack>
 
 @code {
     private static readonly string[] Rangers = ["Ada Moss", "Bea Hollis", "Cal Reyes", "Dee Arden"];
     private static readonly HashSet<string> Retired = ["Bea Hollis"];
 
+    private static readonly Guide[] Guides =
+        [new("Ana Ruiz"), new("Ben Okafor", "On leave until Monday."), new("Cleo Marsh")];
+
     private string? _lead;
+    private Guide? _guide;
+
+    private sealed record Guide(string Name, string? Away = null);
 }

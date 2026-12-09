@@ -3870,7 +3870,12 @@ internal static class Choices
         }
 
         var state = await option.EvaluateAsync<bool[]>(State);
-        return new(name, state[0], state[1]) { Group = await option.EvaluateAsync<string?>(GroupOf) };
+        return new(name, state[0], state[1])
+        {
+            Group = await option.EvaluateAsync<string?>(GroupOf),
+            DisabledReason = await option.EvaluateAsync<string?>(
+                "option => option.querySelector(':scope > [data-part=reason]')?.textContent ?? null"),
+        };
     }
 }
 

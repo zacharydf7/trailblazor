@@ -9,6 +9,9 @@ public class SelectItemsTests : BunitContext
 {
     private static readonly Trail[] Trails = [new(1, "Ridge loop"), new(2, "Lake shore"), new(3, "Cedar flats")];
 
+    // Only a disabled trail has a reason to look up.
+    private static readonly Dictionary<int, string> Reasons = new() { [2] = "Flooded." };
+
     public SelectItemsTests() => this.AddTrailblazor();
 
     [Fact]
@@ -54,6 +57,60 @@ public class SelectItemsTests : BunitContext
 
         Assert.Equal(0, chosen);
         Assert.Equal("true", cut.FindAll("[role=option]")[1].GetAttribute("aria-disabled"));
+    }
+
+    [Fact]
+    public async Task ItemDisabledReason_ShouldDescribeTheOptionWithoutNamingIt_WhenTheItemIsDisabled()
+    {
+        var cut = Render<TbSelect<Trail>>(parameters => parameters.Add(select => select.Label, "Trail")
+            .Add(select => select.Items, Trails).Add(select => select.ItemText, trail => trail.Name)
+            .Add(select => select.ItemDisabled, trail => trail.Id == 2)
+            .Add(select => select.ItemDisabledReason, trail => Reasons[trail.Id]));
+        var select = cut.Tb().Select("Trail");
+
+        await select.OpenAsync();
+
+        Assert.Equal(["Ridge loop", "Lake shore", "Cedar flats"], select.Options);
+        Assert.Equal("Flooded.", select.Option("Lake shore").DisabledReason);
+        Assert.Null(select.Option("Ridge loop").DisabledReason);
+        var reason = Assert.Single(cut.FindAll("[data-part=reason]"));
+        Assert.Equal(reason.Id, cut.FindAll("[role=option]")[1].GetAttribute("aria-describedby"));
+        Assert.Equal("true", reason.GetAttribute("aria-hidden"));
+    }
+
+    [Fact]
+    public void ItemDisabledReason_ShouldFollowTheOptionsText_WhenThePageIsStatic()
+    {
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+
+        var cut = Render<TbSelect<Trail>>(parameters => parameters.Add(select => select.Label, "Trail")
+            .Add(select => select.Items, Trails).Add(select => select.ItemText, trail => trail.Name)
+            .Add(select => select.ItemDisabled, trail => trail.Id == 2)
+            .Add(select => select.ItemDisabledReason, _ => "flooded"));
+
+        Assert.Equal(["Ridge loop", "Lake shore (flooded)", "Cedar flats"],
+            cut.FindAll("select > option:not([value=''])").Select(option => option.TextContent));
+    }
+
+    [Fact]
+    public void ItemAttributes_ShouldJoinTheOptionsOwn_WhenGiven()
+    {
+        var cut = Render<TbMultiSelect<Trail>>(parameters => parameters.Add(select => select.Label, "Trails")
+            .Add(select => select.Items, Trails).Add(select => select.ItemText, trail => trail.Name)
+            .Add(select => select.ItemDisabled, trail => trail.Id == 2)
+            .Add(select => select.ItemDisabledReason, _ => "Flooded.")
+            .Add(select => select.ItemAttributes, trail => trail.Id != 2 ? null : new Dictionary<string, object>
+            {
+                ["id"] = "lake", ["class"] = "wet", ["style"] = "order: 2", ["data-hook"] = trail.Id, ["role"] = "button",
+                ["aria-describedby"] = "map",
+            }));
+
+        var option = cut.Find("#lake");
+        Assert.Equal("tb-select__option wet", option.ClassName);
+        Assert.Equal(("order: 2", "2", "option", "map lake-reason"), (option.GetAttribute("style"),
+            option.GetAttribute("data-hook"), option.GetAttribute("role"), option.GetAttribute("aria-describedby")));
+        Assert.Equal("Flooded.", cut.Find("#lake-reason").TextContent);
+        Assert.Equal("tb-select__option", cut.FindAll("[role=option]")[0].ClassName);
     }
 
     [Fact]
@@ -254,6 +311,17 @@ public class SelectItemsTests : BunitContext
         var cut = RenderLong(count: 150, value: null);
 
         Assert.Equal(found, await cut.InvokeAsync(() => Toggle().OnFind(from, typed)));
+    }
+
+    [Fact]
+    public async Task Find_ShouldGiveADisabledMatchsPlace_WhenItSaysWhyItIsDisabled()
+    {
+        var cut = RenderLong(count: 150, value: null);
+        Assert.Equal(19, await cut.InvokeAsync(() => Toggle().OnFind(-1, "trail 2")));
+
+        cut.Render(parameters => parameters.Add(select => select.ItemDisabledReason, _ => "Flooded."));
+
+        Assert.Equal(1, await cut.InvokeAsync(() => Toggle().OnFind(-1, "trail 2")));
     }
 
     [Fact]

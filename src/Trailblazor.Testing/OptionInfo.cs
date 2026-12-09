@@ -9,4 +9,7 @@ public sealed record OptionInfo(string Text, bool Disabled, bool Chosen)
     /// <summary>The name of the group the option is in, as a screen reader hears it, or null when it's in none.
     /// </summary>
     public string? Group { get; init; }
+
+    /// <summary>Why the option is off, as it shows under the option, or null when it's on or gives no reason.</summary>
+    public string? DisabledReason { get; init; }
 }

@@ -40,3 +40,27 @@ Trailblazor.TbAutocomplete<TValue>.HideFreeTextOption.get -> bool
 Trailblazor.TbAutocomplete<TValue>.HideFreeTextOption.set -> void
 Trailblazor.TbAutocomplete<TValue>.UpdateOnInput.get -> bool
 Trailblazor.TbAutocomplete<TValue>.UpdateOnInput.set -> void
+Trailblazor.TbSelect<TValue>.ItemDisabledReason.get -> System.Func<TValue, string?>?
+Trailblazor.TbSelect<TValue>.ItemDisabledReason.set -> void
+Trailblazor.TbSelect<TValue>.ItemAttributes.get -> System.Func<TValue, System.Collections.Generic.IReadOnlyDictionary<string!, object!>?>?
+Trailblazor.TbSelect<TValue>.ItemAttributes.set -> void
+Trailblazor.TbMultiSelect<TItem>.ItemDisabledReason.get -> System.Func<TItem, string?>?
+Trailblazor.TbMultiSelect<TItem>.ItemDisabledReason.set -> void
+Trailblazor.TbMultiSelect<TItem>.ItemAttributes.get -> System.Func<TItem, System.Collections.Generic.IReadOnlyDictionary<string!, object!>?>?
+Trailblazor.TbMultiSelect<TItem>.ItemAttributes.set -> void
+Trailblazor.TbListBox<TValue>.ItemDisabledReason.get -> System.Func<TValue, string?>?
+Trailblazor.TbListBox<TValue>.ItemDisabledReason.set -> void
+Trailblazor.TbListBox<TValue>.ItemAttributes.get -> System.Func<TValue, System.Collections.Generic.IReadOnlyDictionary<string!, object!>?>?
+Trailblazor.TbListBox<TValue>.ItemAttributes.set -> void
+Trailblazor.TbMultiListBox<TItem>.ItemDisabledReason.get -> System.Func<TItem, string?>?
+Trailblazor.TbMultiListBox<TItem>.ItemDisabledReason.set -> void
+Trailblazor.TbMultiListBox<TItem>.ItemAttributes.get -> System.Func<TItem, System.Collections.Generic.IReadOnlyDictionary<string!, object!>?>?
+Trailblazor.TbMultiListBox<TItem>.ItemAttributes.set -> void
+Trailblazor.TbAutocomplete<TValue>.ItemDisabledReason.get -> System.Func<TValue, string?>?
+Trailblazor.TbAutocomplete<TValue>.ItemDisabledReason.set -> void
+Trailblazor.TbAutocomplete<TValue>.ItemAttributes.get -> System.Func<TValue, System.Collections.Generic.IReadOnlyDictionary<string!, object!>?>?
+Trailblazor.TbAutocomplete<TValue>.ItemAttributes.set -> void
+Trailblazor.TbOption<TValue>.DisabledReason.get -> string?
+Trailblazor.TbOption<TValue>.DisabledReason.set -> void
+Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.ItemAttributes.get -> System.Func<TItem, System.Collections.Generic.IReadOnlyDictionary<string!, object!>?>?
+Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.ItemAttributes.set -> void

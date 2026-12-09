@@ -8858,6 +8858,31 @@
         opacity: var(--tb-disabled-opacity);
     }
 
+    /* Why a disabled option is off goes on a line of its own under the option. */
+    .tb-select__option:has(> .tb-select__reason) {
+        flex-wrap: wrap;
+    }
+
+    .tb-select__reason {
+        flex-basis: 100%;
+        grid-column: 1 / -1;
+        color: var(--tb-color-text-muted);
+        font-size: var(--tb-font-size-xs);
+    }
+
+    /* The box stays beside text too long for one line, which would otherwise wrap under it. */
+    .tb-select__option:has(> .tb-select__reason):has(> .tb-select__box) {
+        position: relative;
+        align-content: flex-start;
+        padding-inline-start: calc(var(--tb-space-3) + var(--_tb-choice-box, 1.125rem) + var(--tb-space-2));
+    }
+
+    .tb-select__option:has(> .tb-select__reason) > .tb-select__box {
+        position: absolute;
+        inset-block-start: calc(var(--tb-space-1) + (1lh - var(--_tb-choice-box, 1.125rem)) / 2);
+        inset-inline-start: var(--tb-space-3);
+    }
+
     .tb-field__control:has(> .tb-listbox, > .tb-listbox-body) {
         align-items: stretch;
         padding: var(--tb-space-1);

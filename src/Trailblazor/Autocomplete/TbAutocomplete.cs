@@ -71,7 +71,22 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
     [Parameter]
     public Func<TValue, bool>? ItemDisabled { get; set; }
 
+    /// <summary>Why a suggestion can't be chosen, shown under it and read as its description, so the suggestion is
+    /// still found by its text alone. The arrow keys then stop on the suggestion, though they skip a disabled one with no
+    /// reason. It's asked for only while <see cref="ItemDisabled"/> says the suggestion is off.</summary>
+    [Parameter]
+    public Func<TValue, string?>? ItemDisabledReason { get; set; }
+
+    /// <summary>Extra attributes for a suggestion, such as an <c>id</c> or a hook a test finds it by. A <c>class</c>
+    /// or <c>aria-describedby</c> joins the suggestion's own, and an <c>id</c> replaces it. Any other attribute the list
+    /// sets itself wins, such as its role.</summary>
+    [Parameter]
+    public Func<TValue, IReadOnlyDictionary<string, object>?>? ItemAttributes { get; set; }
+
     private bool IsDisabled(TValue item) => ItemDisabled?.Invoke(item) == true;
+
+    private ItemSource<TValue> OptionSource => new(null, ItemText, ItemTemplate, ItemDisabled, ItemDisabledReason, null,
+        ItemAttributes);
 
     /// <summary>The name of the group a suggestion is listed under, or null for none. Each group's suggestions are
     /// shown together under its name as a heading, in the order the groups first appear, and screen readers hear the

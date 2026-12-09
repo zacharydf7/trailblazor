@@ -39,11 +39,23 @@ public class TbSelect<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes
     [Parameter]
     public Func<TValue, bool>? ItemDisabled { get; set; }
 
+    /// <summary>Why an item can't be chosen, shown under it and read as its description, so the item is still found by
+    /// its text alone. The arrow keys then stop on the item, though they skip a disabled one with no reason. It's asked
+    /// for only while <see cref="ItemDisabled"/> says the item is off.</summary>
+    [Parameter]
+    public Func<TValue, string?>? ItemDisabledReason { get; set; }
+
     /// <summary>The name of the group an item is listed under, or null for none. Each group's items are shown together
     /// under its name as a heading, in the order the groups first appear, and screen readers hear the group's name.
     /// Items with no group are listed together, without a heading, where the first of them appears.</summary>
     [Parameter]
     public Func<TValue, string?>? ItemGroup { get; set; }
+
+    /// <summary>Extra attributes for an item's option, such as an <c>id</c> or a hook a test finds it by. A
+    /// <c>class</c> or <c>aria-describedby</c> joins the option's own, and an <c>id</c> replaces it. Any other attribute
+    /// the list sets itself wins, such as its role.</summary>
+    [Parameter]
+    public Func<TValue, IReadOnlyDictionary<string, object>?>? ItemAttributes { get; set; }
 
     /// <summary>The shorter text a chosen value shows in the select, in place of its option's content, such as
     /// "Standard" for "Standard (.docx)". Screen readers read it there too; the list still shows the full content.
@@ -54,7 +66,8 @@ public class TbSelect<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes
     private protected override string? ChosenTextOf(object? value) =>
         ChosenText is { } text && value is TValue chosen ? text(chosen) : null;
 
-    private protected override void UseItems() => UseItems(Items, ItemText, ItemTemplate, ItemDisabled, ItemGroup);
+    private protected override void UseItems() => UseItems(new ItemSource<TValue>(Items, ItemText, ItemTemplate,
+        ItemDisabled, ItemDisabledReason, ItemGroup, ItemAttributes));
 
     private protected override bool Multiple => false;
 

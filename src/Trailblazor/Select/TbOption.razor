@@ -9,7 +9,7 @@
 @if (RendererInfo.IsInteractive)
 {
     <div @attributes="AdditionalAttributes" id="@OptionId" role="option" data-text="@Text"
-         aria-label="@(ChildContent is null ? null : Text)"
+         aria-label="@(ChildContent is null ? null : Text)" aria-describedby="@DescribedBy"
          aria-selected="@(Select!.IsSelected(Value) ? "true" : "false")"
          aria-disabled="@(Disabled || Select.Blocks(Value) ? "true" : null)"
          data-part="option" class="@ClassNames.Join("tb-select__option", Class)" style="@Style" @onclick="ChooseAsync">
@@ -22,6 +22,11 @@
         {
             <TbIcon Icon="BuiltInIcons.Check" Size="Size.Small" Tone="Tone.Primary" data-part="check"
                     class="tb-select__check" />
+        }
+        @if (Reason is not null)
+        {
+            @* aria-hidden keeps the reason out of the option's name; aria-describedby still reads it. *@
+            <span id="@ReasonId" aria-hidden="true" data-part="reason" class="tb-select__reason">@Reason</span>
         }
     </div>
 }
@@ -37,6 +42,10 @@ else
         else
         {
             @Text
+        }
+        @if (Reason is not null)
+        {
+            @($" ({Reason})")
         }
     </option>
 }
@@ -67,6 +76,12 @@ else
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>Why the option is off, shown under it and read as its description, so the option is still found by its
+    /// text alone. The arrow keys then stop on the option, though they skip a disabled one with no reason. It applies
+    /// only while the option is <see cref="Disabled"/>, so it can stay set when the option turns on.</summary>
+    [Parameter]
+    public string? DisabledReason { get; set; }
+
     /// <summary>A label this option's use is counted under, such as <c>"size-large"</c>, so the app can see how often
     /// people choose it through the <c>Trailblazor</c> meter. It counts uses only, as a select's list renders hidden
     /// until opened; give the select a <c>TelemetryName</c> to count how often it is shown. A choice a disabled or
@@ -95,6 +110,12 @@ else
 
     // A given id names the option, and the list's active-descendant and selection follow it.
     private string OptionId => GivenId ?? Id;
+
+    private string? Reason => Disabled && !string.IsNullOrWhiteSpace(DisabledReason) ? DisabledReason : null;
+
+    private string ReasonId => ItemOption.ReasonIdOf(OptionId);
+
+    private string? DescribedBy => ItemOption.DescribedByOf(AdditionalAttributes, OptionId, Reason);
 
     RenderFragment ISelectOption.Content => Content;
 
@@ -128,14 +149,14 @@ else
 
     // Draws only when what it shows changed: equal values can format differently, and ChildContent can't be compared.
     private Drawn Shows => new(Select!.Format(Value), Text, ChildContent is null, Disabled || Select.Blocks(Value),
-        Select.IsSelected(Value), Class, Style);
+        Reason, Select.IsSelected(Value), Class, Style);
 
     /// <inheritdoc />
     protected override bool ShouldRender() => ChildContent is not null || !Shows.Equals(_drawn)
         || !SameAttributes(AdditionalAttributes, _drawnAttributes);
 
-    private readonly record struct Drawn(string? Value, string? Text, bool Plain, bool Disabled, bool Selected,
-        string? Class, string? Style);
+    private readonly record struct Drawn(string? Value, string? Text, bool Plain, bool Disabled, string? Reason,
+        bool Selected, string? Class, string? Style);
 
     // A choice the script makes for a key, such as Enter, is a click with no count of presses.
     private async Task ChooseAsync(MouseEventArgs args)

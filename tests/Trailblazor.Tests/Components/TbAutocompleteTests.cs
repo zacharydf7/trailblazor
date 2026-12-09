@@ -115,6 +115,27 @@ public class TbAutocompleteTests : BunitContext
     }
 
     [Fact]
+    public void ItemDisabledReason_ShouldDescribeTheSuggestionWithoutNamingIt_WhenItIsDisabled()
+    {
+        var cut = Render<TbAutocomplete<string?>>(parameters => parameters.Add(field => field.Label, "Trail")
+            .Add(field => field.Items, Trails).Add(field => field.ItemDisabled, trail => trail == "Eagle Ridge")
+            .Add(field => field.ItemDisabledReason, _ => "Flooded.")
+            .Add(field => field.ItemAttributes, trail => new Dictionary<string, object>
+            {
+                ["class"] = "trail", ["data-trail"] = trail!.Length,
+            }));
+
+        cut.Find("input").Input("e");
+
+        var field = cut.Tb().Autocomplete("Trail");
+        Assert.Equal("Flooded.", field.Suggestion("Eagle Ridge").DisabledReason);
+        var reason = Assert.Single(cut.FindAll("[data-part=reason]"));
+        var option = cut.Find("[role=option][aria-disabled=true]");
+        Assert.Equal((reason.Id, "tb-select__option trail", "11"), (option.GetAttribute("aria-describedby"),
+            option.ClassName, option.GetAttribute("data-trail")));
+    }
+
+    [Fact]
     public async Task ChooseAsync_ShouldThrow_WhenTheSuggestionIsDisabled()
     {
         string? chosen = null;

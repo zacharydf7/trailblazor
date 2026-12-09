@@ -1,0 +1,30 @@
+@* DisabledReason says why a TbOption is off; for Items, ItemDisabledReason does. *@
+<TbStack Gap="4" Style="max-inline-size: 24rem">
+    <TbSelect Label="Permit" Placeholder="Choose a permit" @bind-Value="_permit">
+        <TbOption Value="@("day")">Day hike</TbOption>
+        <TbOption Value="@("overnight")" Disabled DisabledReason="Campsites open on May 1.">Overnight</TbOption>
+        <TbOption Value="@("season")">Season pass</TbOption>
+    </TbSelect>
+    <TbSelect TValue="Hut" Label="First night" Placeholder="Choose a hut" Items="Huts" ItemText="hut => hut.Name"
+              ItemDisabled="hut => hut.Closed is not null" ItemDisabledReason="hut => hut.Closed"
+              @bind-Value="_first" />
+    <TbMultiSelect TItem="Hut" Label="Other nights" Placeholder="Choose huts" Items="Huts" ItemText="hut => hut.Name"
+                   ItemDisabled="hut => hut.Closed is not null" ItemDisabledReason="hut => hut.Closed"
+                   @bind-Value="_others" />
+</TbStack>
+
+@code {
+    private static readonly Hut[] Huts =
+    [
+        new("Cedar hut"),
+        new("Eagle hut", "Closed for repairs until June."),
+        new("Lake hut"),
+        new("Pine hut", "Full on these dates."),
+    ];
+
+    private string? _permit;
+    private Hut? _first;
+    private IReadOnlyList<Hut> _others = [];
+
+    private sealed record Hut(string Name, string? Closed = null);
+}

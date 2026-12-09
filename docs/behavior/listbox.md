@@ -7,6 +7,8 @@ Familiar apps: a native `<select size>`, the list panes in Windows dialogs and m
 ## Keyboard
 
 - [x] Down and Up move through the options, skip disabled ones, and choose in a single-selection list. `ListBoxTests.ListBox_ShouldChooseTheOptionItMovesTo_WhenTheArrowKeysAreUsed`
+- [x] The keys and type-ahead stop on a disabled option that has a `DisabledReason` or `ItemDisabledReason` and leave the value alone there; a range chosen through it leaves it out. The reason shows under the option and describes it, without being part of its name. `OptionReasonTests.ListBox_ShouldKeepItsValue_WhenTheKeysReachAnOptionThatSaysWhyItIsOff`, `OptionReasonTests.MultiListBox_ShouldLeaveOutTheOptionsThatAreOff_WhenARangeIsChosen`, `ListBoxItemsTests.ItemDisabledReason_ShouldDescribeTheOptionItCantChoose_WhenTheItemIsDisabled`
+- [x] `ItemAttributes` adds attributes to an item's option, whose `id` it can set. `ListBoxItemsTests.ItemDisabledReason_ShouldDescribeTheOptionItCantChoose_WhenTheItemIsDisabled`
 - [x] Home and End go to the first and last option, and choose in a single-selection list. `ListBoxTests.ListBox_ShouldChooseTheOptionItMovesTo_WhenTheArrowKeysAreUsed`
 - [x] Page Up and Page Down move the active option by as many options as the list shows, instead of only scrolling the list away from it, and choose in a single-selection list. `ListBoxKeysTests.ListBox_ShouldMoveByTheRowsShownAndChoose_WhenPageKeysArePressed`, `ListBoxKeysTests.MultiListBox_ShouldMoveWithoutChoosing_WhenPageKeysArePressed`, `ListBoxKeysTests.ListBox_ShouldStopAtTheEndsOfTheList_WhenPageKeysReachThem`
 - [x] Typing letters jumps to the option that starts with them. `ListBoxTests.ListBox_ShouldJumpToTheOptionTyped_WhenLettersAreTyped`

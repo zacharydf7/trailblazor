@@ -13561,7 +13561,13 @@ public static class ExampleCatalog
                     + "length goes in both. `TbMultiSelect` takes the same parameters, as the second field "
                     + "shows. Past 100 items, only the options in view are in "
                     + "the page, so a list of thousands opens quickly; the keys, type-ahead and the filter still reach "
-                    + "every one.", typeof(SelectItemsExample)),
+                    + "every one.\n\n"
+                    + "`ItemAttributes` adds attributes to each item's option, such as a hook for a script, here each "
+                    + "trail's length as `data-km`.", typeof(SelectItemsExample)),
+                new("disabled-reason", "Why an option is off", "`DisabledReason` on a disabled `TbOption`, or "
+                    + "`ItemDisabledReason` for `Items`, says under the option why it can't be chosen. The arrows and "
+                    + "typing skip a disabled option, but stop on one with a reason so screen readers can read it. "
+                    + "Choosing it still does nothing.", typeof(SelectReasonExample)),
                 new("item-groups", "Groups from a list", "`ItemGroup` names the group of each of the `Items`, and "
                     + "the list shows each group's items together under its name, in the order the groups first "
                     + "appear. Screen readers hear each group's name. It works past 100 items too, as here, where a "
@@ -13759,6 +13765,7 @@ public static class ExampleCatalog
                     + "`aria-describedby`, so the list isn't read as one dimmed option.",
                 "The clear button sends focus back to the field.",
                 "\"Select all\" is an option the arrows reach like any other.",
+                "A disabled option's reason describes it through `aria-describedby` and isn't part of its name.",
                 "At `MaxSelected`, the options not chosen are marked `aria-disabled`, so the arrows and typing skip "
                     + "them and screen readers hear them as unavailable.",
                 "With `Chips`, the remove buttons are for the pointer, and options can still be deselected in the list.",
@@ -13801,6 +13808,7 @@ public static class ExampleCatalog
                 "`Header` and `Footer` don't show until the page is interactive, since the browser's own list can't "
                     + "hold them.",
                 "The groups `ItemGroup` makes are native option groups.",
+                "A disabled option's reason follows its text in parentheses.",
                 "With `Search`, the native select lists only the chosen values, since nothing searches until the page "
                     + "is interactive, and a value `NewItem` added is listed as a chosen option too.",
             ],
@@ -13847,6 +13855,7 @@ public static class ExampleCatalog
                 new("group-label", "A group's heading. Past 100 `Items`, a row of its own, hidden from screen "
                     + "readers."),
                 new("option", "One option."),
+                new("reason", "Why a disabled option is off, under it."),
                 new("check", "The check beside a chosen option."),
                 new("select-all", "The option that chooses every option."),
                 new("no-results", "The message shown when the filter matches nothing. Not with `Search`, which uses "
@@ -13910,6 +13919,8 @@ public static class ExampleCatalog
                     + "`IsDisabledAsync()`.",
                 "`Option(name).Group` reads the name of the group an option is in, from a `TbOptionGroup` or "
                     + "`ItemGroup`, or null; in Playwright, through `OptionAsync`.",
+                "`Option(name).DisabledReason` reads why a disabled option is off, or null; in Playwright, through "
+                    + "`OptionAsync`. The reason isn't part of the name, so look the option up by its text alone.",
                 "A control in `Header` or `Footer`, as in [Header and footer](components/select#header-and-footer), "
                     + "is an ordinary one on the page, so in Playwright find it by its role and name once the list is "
                     + "open, as `page.GetByRole(AriaRole.Button, new() { Name = \"Add a shelter\" })`.",
@@ -13978,6 +13989,7 @@ public static class ExampleCatalog
                     + "- `ItemSelectable` lets headings such as a region open without being chosen.\n"
                     + "- `ItemIcon` puts an icon before an item's text, and `ItemDisabled` shows an item that can't be "
                     + "chosen, here the closed Summit Gate.\n"
+                    + "- `ItemAttributes` adds attributes to an item's row, such as a hook for a script.\n"
                     + "- `Filterable` adds a filter box that keeps the items whose text contains what's typed, with "
                     + "the items above and below them, once typing pauses. Matching ignores case and accents.\n"
                     + "- `Clearable` adds a button that clears the choice.\n"
@@ -14199,14 +14211,17 @@ public static class ExampleCatalog
                     + "`MinCharacters`, none of which a select has.",
                     typeof(AutocompleteOrSelectExample)),
                 new("items", "A fixed list", "`Items` is a list you already have, filtered by what someone types, "
-                    + "ignoring case and accents. A long suggestion widens the list.",
+                    + "ignoring case and accents. A long suggestion widens the list. `ItemAttributes` adds attributes "
+                    + "to each suggestion, such as a hook for a script.",
                     typeof(AutocompleteItemsExample)),
                 new("many-items", "Many items", "A long list scrolls. It shows the first 50 matches; type to narrow it "
                     + "down, or set `MaxItems` to `null` to show them all.", typeof(AutocompleteManyExample)),
                 new("disabled-items", "Suggestions that can't be chosen", "`ItemDisabled` keeps a suggestion in the "
                     + "list but out of reach, such as a retired ranger here: screen readers hear it as unavailable, "
                     + "the arrow keys skip it, and neither a click nor, without `FreeText`, typing its name chooses "
-                    + "it.",
+                    + "it.\n\n"
+                    + "`ItemDisabledReason` says why under the suggestion, as in the second field. The arrow keys then "
+                    + "stop on it, so screen readers read the reason.",
                     typeof(AutocompleteDisabledExample)),
                 new("groups", "Groups", "`ItemGroup` names the group of each suggestion, and the list shows each "
                     + "group's matches together under its name, in the order the groups first appear. Screen readers "
@@ -14315,8 +14330,8 @@ public static class ExampleCatalog
                     { When = "While closed" },
                 new(["Enter"], "Handles what was typed the way leaving the field does. In a form, also submits the "
                     + "form.") { When = "While closed" },
-                new(["Down", "Up"], "Moves to the next or previous suggestion that isn't disabled, or to the typed "
-                    + "text's option.") { When = "While open" },
+                new(["Down", "Up"], "Moves to the next or previous suggestion, skipping a disabled one that gives no "
+                    + "reason, or to the typed text's option.") { When = "While open" },
                 new(["Enter"], "Chooses the active suggestion or option. With none active, closes the list and does "
                     + "what Enter does while closed.") { When = "While open" },
                 new(["Escape"], "Closes the list, wherever focus is, and returns focus to the input from the header "
@@ -14378,7 +14393,8 @@ public static class ExampleCatalog
                     + "through the list, not the caret.",
                 "An empty list's message isn't an `option`: it's `aria-hidden` and describes the `listbox` through "
                     + "`aria-describedby`, so the list isn't read as one dimmed option.",
-                "A suggestion `ItemDisabled` marks has `aria-disabled`, so screen readers say it's unavailable.",
+                "A suggestion `ItemDisabled` marks has `aria-disabled`, so screen readers say it's unavailable. Its "
+                    + "`ItemDisabledReason` describes it and isn't part of its name.",
                 "The typed text's option comes after the suggestions, outside any group. It's an `option` of the list, "
                     + "so a screen reader counts it with them, though the announced number of suggestions doesn't.",
                 "`Header` and `Footer` sit in the popup outside the `listbox`, so the count and places screen readers "
@@ -14408,6 +14424,7 @@ public static class ExampleCatalog
                 new("group", "A group of suggestions that `ItemGroup` makes."),
                 new("group-label", "A group's heading."),
                 new("option", "One suggestion. With `Columns`, it's named by each column's title and value."),
+                new("reason", "Why a disabled suggestion is off, under it."),
                 new("use", "With `FreeText`, the option that takes the typed text, after the suggestions, unless "
                     + "`HideFreeTextOption` or `UpdateOnInput` is set."),
                 new("count", "The counter under the field, with `ShowCount`."),
@@ -14429,8 +14446,8 @@ public static class ExampleCatalog
                 "With `FreeText`, the typed text's option is named \"Use\" and the text, as in \"Use “Bear Creek”\", "
                     + "so choose it by that name, or commit the text with `EnterAsync`. `Suggestions` leaves it out. With "
                     + "`HideFreeTextOption` or `UpdateOnInput` there's no such option, so use `EnterAsync`.",
-                "`SuggestionAsync(name)`, or `Suggestion(name)` in bUnit, reads one suggestion's `Group` and whether "
-                    + "it is disabled and chosen. `ChooseAsync` throws for a disabled one.",
+                "`SuggestionAsync(name)`, or `Suggestion(name)` in bUnit, reads one suggestion's `Group`, whether "
+                    + "it is disabled and chosen, and its `DisabledReason`. `ChooseAsync` throws for a disabled one.",
                 "A control in `Header` or `Footer`, as in "
                     + "[Header and footer](components/autocomplete#header-and-footer), is an ordinary one on the page, "
                     + "so in Playwright find it by its role and name once the list is open.",
@@ -16341,7 +16358,14 @@ public static class ExampleCatalog
                     + "text (here, how many sites are free); screen readers read `ItemText` instead, so the count goes "
                     + "in both. `ItemDisabled` turns off the full camps, and `ItemGroup` "
                     + "lists them under their areas. `TbMultiListBox` takes the same parameters, as the second field "
-                    + "shows. Items come after any `TbOption` children.", typeof(ListBoxItemsExample)),
+                    + "shows. Items come after any `TbOption` children.\n\n"
+                    + "`ItemAttributes` adds attributes to each item's option, such as a hook for a script, here each "
+                    + "camp's area as `data-area`.", typeof(ListBoxItemsExample)),
+                new("disabled-reason", "Why an option is off", "`DisabledReason` on a disabled `TbOption`, or "
+                    + "`ItemDisabledReason` for `Items`, says under the option why it can't be chosen. The arrows and "
+                    + "typing skip a disabled option, but stop on one with a reason so screen readers can read it. "
+                    + "Choosing it still does nothing, so a single list box keeps its value.",
+                    typeof(ListBoxReasonExample)),
                 new("rich-options", "Options with more than text", "An option's content can hold more than text, such "
                     + "as a chip, and its words name the option. `Text` is for content without words, such as an "
                     + "image, and replaces that name, so include any words the option shows. A "
@@ -16381,9 +16405,11 @@ public static class ExampleCatalog
             Keyboard =
             [
                 new(["Down"], "Moves from the filter into the list.") { When = "In a `Filterable` list box's filter" },
-                new(["Down", "Up"], "Moves to the next or previous option that isn't disabled, and chooses it.")
+                new(["Down", "Up"], "Moves to the next or previous option, skipping a disabled one that gives no "
+                    + "reason, and chooses it unless it's disabled.")
                     { When = "In a `TbListBox`" },
-                new(["Home", "End"], "Moves to the first or last option that isn't disabled, and chooses it.")
+                new(["Home", "End"], "Moves to the first or last option, skipping a disabled one that gives no "
+                    + "reason, and chooses it unless it's disabled.")
                     { When = "In a `TbListBox`" },
                 new(["Page Up", "Page Down"], "Moves up or down by as many options as the list shows, and chooses "
                     + "the one it reaches.")
@@ -16393,9 +16419,11 @@ public static class ExampleCatalog
                     { When = "In a `TbListBox`" },
                 new(["Space"], "Chooses the active option. A Space typed mid-search adds to the search instead.")
                     { When = "In a `TbListBox`" },
-                new(["Down", "Up"], "Moves to the next or previous option that isn't disabled.")
+                new(["Down", "Up"], "Moves to the next or previous option, skipping a disabled one that gives no "
+                    + "reason.")
                     { When = "In a `TbMultiListBox`" },
-                new(["Home", "End"], "Moves to the first or last option that isn't disabled.")
+                new(["Home", "End"], "Moves to the first or last option, skipping a disabled one that gives no "
+                    + "reason.")
                     { When = "In a `TbMultiListBox`" },
                 new(["Page Up", "Page Down"], "Moves up or down by as many options as the list shows.")
                     { When = "In a `TbMultiListBox`" },
@@ -16406,8 +16434,8 @@ public static class ExampleCatalog
                     { When = "In a `TbMultiListBox`" },
                 new(["Space"], "Chooses or clears the active option. A Space typed mid-search adds to the search "
                     + "instead.") { When = "In a `TbMultiListBox`" },
-                new(["Shift+Down", "Shift+Up"], "Moves to the next or previous option that isn't disabled, and chooses "
-                    + "it.")
+                new(["Shift+Down", "Shift+Up"], "Moves to the next or previous option, skipping a disabled one that "
+                    + "gives no reason, and chooses it unless it's disabled.")
                     { When = "In a `TbMultiListBox`" },
                 new(["Shift+Home", "Shift+End"], "Chooses the options from the active one to the first or last, and "
                     + "moves there. Ctrl or Cmd with them does the same.")
@@ -16446,11 +16474,13 @@ public static class ExampleCatalog
                 "An empty list's message isn't an `option`: it's `aria-hidden` and describes the `listbox` through "
                     + "`aria-describedby`, so the list isn't read as one dimmed option.",
                 "It is one tab stop.",
+                "A disabled option's reason describes it through `aria-describedby` and isn't part of its name.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
             [
                 "It renders as the browser's own `<select>` list, so it still works and posts with its form.",
+                "A disabled option's reason follows its text in parentheses.",
                 "A `ReadOnly` native list puts its choice back whenever the user changes it, and posts. A `Disabled` "
                     + "one doesn't post.",
                 "Until the page is interactive, an option with `Text` shows that text instead of its content, since the "
@@ -16477,6 +16507,7 @@ public static class ExampleCatalog
                 new("group", "A group of options."),
                 new("group-label", "A group's heading."),
                 new("option", "One option."),
+                new("reason", "Why a disabled option is off, under it."),
                 new("status", "The message the list shows when it has no options. Once the page is interactive, it "
                     + "describes the list instead of being one of its options; before that, the native list shows it "
                     + "as a disabled option."),
@@ -16511,8 +16542,9 @@ public static class ExampleCatalog
                     + "Playwright) reads the selected names.",
                 "`Option(\"Stove\")` reads whether one option is `Disabled` and `Chosen`, and `IsDisabled` reads "
                     + "the list box; in Playwright they're `OptionAsync` and `IsDisabledAsync()`.",
-                "`Option(name).Group` reads the group an option is in, from a `TbOptionGroup` or an `ItemGroup` "
-                    + "(`OptionAsync(name)` in Playwright).",
+                "`Option(name).Group` reads the group an option is in, from a `TbOptionGroup` or an `ItemGroup`, and "
+                    + "`Option(name).DisabledReason` why a disabled option is off (`OptionAsync(name)` in Playwright). "
+                    + "The reason isn't part of the name.",
             ],
             Telemetry =
             [

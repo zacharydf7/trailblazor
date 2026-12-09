@@ -109,6 +109,12 @@ public class TbMultiSelect<[DynamicallyAccessedMembers(DynamicallyAccessedMember
     [Parameter]
     public Func<TItem, bool>? ItemDisabled { get; set; }
 
+    /// <summary>Why an item can't be chosen, shown under it and read as its description, so the item is still found by
+    /// its text alone. The arrow keys then stop on the item, though they skip a disabled one with no reason. It's asked
+    /// for only while <see cref="ItemDisabled"/> says the item is off.</summary>
+    [Parameter]
+    public Func<TItem, string?>? ItemDisabledReason { get; set; }
+
     /// <summary>The shorter text a chosen item shows in the select and its chip, in place of its option's content,
     /// such as "Standard" for "Standard (.docx)". Screen readers read it there too; the list still shows the full
     /// content.</summary>
@@ -124,8 +130,16 @@ public class TbMultiSelect<[DynamicallyAccessedMembers(DynamicallyAccessedMember
     [Parameter]
     public Func<TItem, string?>? ItemGroup { get; set; }
 
-    private protected override void UseItems() =>
-        UseItems(Search is null ? Items : Runner.Results, ItemText, ItemTemplate, ItemDisabled, ItemGroup);
+    /// <summary>Extra attributes for an item's option, such as an <c>id</c> or a hook a test finds it by. A
+    /// <c>class</c> or <c>aria-describedby</c> joins the option's own, and an <c>id</c> replaces it. Any other attribute
+    /// the list sets itself wins, such as its role.</summary>
+    [Parameter]
+    public Func<TItem, IReadOnlyDictionary<string, object>?>? ItemAttributes { get; set; }
+
+    private protected override void UseItems() => UseItems(Source);
+
+    private ItemSource<TItem> Source => new(Search is null ? Items : Runner.Results, ItemText, ItemTemplate,
+        ItemDisabled, ItemDisabledReason, ItemGroup, ItemAttributes);
 
     private protected override bool TakesText => Search is not null || NewItem is not null;
 
@@ -187,8 +201,7 @@ public class TbMultiSelect<[DynamicallyAccessedMembers(DynamicallyAccessedMember
         _chipIds.RemoveAll(each => !chosen.Any(item => OptionValues.Same(Comparer, item, each.Item)));
         return [.. matched, .. chosen
             .Where(item => !matched.Any(option => OptionValues.Same(Comparer, item, option.Value)))
-            .Select(item => ItemOption.For(ChipId(item), item, ItemText, ItemTemplate, ItemDisabled,
-                ItemGroup?.Invoke(item), FormatItem))];
+            .Select(item => ItemOption.For(ChipId(item), item, ItemGroup?.Invoke(item), Source, FormatItem))];
     }
 
     private string ChipId(TItem item)

@@ -410,6 +410,16 @@ public class TbTreeSelectTests : BunitContext
     }
 
     [Fact]
+    public void ItemAttributes_ShouldGoOnTheItemsRow_WhenGiven()
+    {
+        var cut = RenderPlaces(parameters => parameters.Add(select => select.ChildrenSelector, place => place.Children)
+            .Add(select => select.ItemAttributes,
+                place => new Dictionary<string, object> { ["data-place"] = place.Id }));
+
+        Assert.Equal("North ridge", ItemName(cut.Find("[role=treeitem][data-place=north]")));
+    }
+
+    [Fact]
     public async Task TreeSelectDriver_ShouldReadAnItemsState_WhenGivenItsPath()
     {
         var cut = RenderPlaces(parameters => parameters.Add(select => select.ChildrenSelector, place => place.Children)

@@ -1,1 +1,3 @@
 #nullable enable
+Trailblazor.Testing.Playwright.OptionInfo.DisabledReason.get -> string?
+Trailblazor.Testing.Playwright.OptionInfo.DisabledReason.init -> void

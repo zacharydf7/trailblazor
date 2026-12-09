@@ -3,7 +3,8 @@
    both. *@
 <TbStack Gap="4" Style="max-inline-size: 24rem">
     <TbSelect TValue="Trail" Label="Trail" Items="Trails" ItemText="TrailText"
-              ItemDisabled="trail => trail.Closed" Placeholder="Choose a trail" @bind-Value="_trail">
+              ItemDisabled="trail => trail.Closed" ItemAttributes="TrailAttributes" Placeholder="Choose a trail"
+              @bind-Value="_trail">
         <ItemTemplate>
             <TbStack Row Gap="2" Align="Align.Baseline">
                 <span>@context.Name</span>
@@ -12,7 +13,8 @@
         </ItemTemplate>
     </TbSelect>
     <TbMultiSelect TItem="Trail" Label="Trails this week" Items="Trails" ItemText="TrailText"
-                   ItemDisabled="trail => trail.Closed" Placeholder="Choose trails" @bind-Value="_week">
+                   ItemDisabled="trail => trail.Closed" ItemAttributes="TrailAttributes" Placeholder="Choose trails"
+                   @bind-Value="_week">
         <ItemTemplate>
             <TbStack Row Gap="2" Align="Align.Baseline">
                 <span>@context.Name</span>
@@ -35,6 +37,8 @@
     private IReadOnlyList<Trail> _week = [];
 
     private static string TrailText(Trail trail) => $"{trail.Name}, {trail.LengthKm} km";
+
+    private static Dictionary<string, object> TrailAttributes(Trail trail) => new() { ["data-km"] = trail.LengthKm };
 
     private sealed record Trail(string Name, double LengthKm, bool Closed);
 }
