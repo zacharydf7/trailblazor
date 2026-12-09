@@ -8,7 +8,7 @@ namespace Trailblazor.PdfViewer;
 internal sealed class PdfViewerThumbnail : ComponentBase
 {
     private string? _url;
-    private int _loaded;
+    private (int Page, PageRotation? Rotation) _loaded;
 
     [Parameter] public int Page { get; set; }
 
@@ -20,13 +20,21 @@ internal sealed class PdfViewerThumbnail : ComponentBase
 
     [Parameter] public EventCallback OnChoose { get; set; }
 
+    /// <summary>The rotation set for the page, which the image is drawn at; a new one draws it again.</summary>
+    [Parameter] public PageRotation? Rotation { get; set; }
+
     protected override async Task OnParametersSetAsync()
     {
-        if (_loaded != Page)
+        var wanted = (Page, Rotation);
+        if (_loaded != wanted)
         {
-            _loaded = Page;
+            _loaded = wanted;
             _url = null;
-            _url = await Load(Page);
+            var url = await Load(Page);
+            if (_loaded == wanted)
+            {
+                _url = url;
+            }
         }
     }
 

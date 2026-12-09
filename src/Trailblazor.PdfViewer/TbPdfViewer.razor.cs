@@ -398,6 +398,7 @@ public partial class TbPdfViewer
         next.SetState(previous.PageCount, previous.CurrentPage);
         next.SetSearchResult(previous.SearchResult);
         next.SetZoom(previous.Zoom, previous.ZoomMode);
+        next.TakePageRotations(previous);
         previous.Detach(this);
         await SendChangesAsync(_backend);
         // If the viewer was disposed or swapped controllers again during the wait, this controller never takes over
@@ -409,7 +410,7 @@ public partial class TbPdfViewer
             next.SetZoom(null, null);
             return;
         }
-        next.Attach(this, _backend);
+        next.Attach(this, _backend, PageRotationsChanged);
     }
 
     /// <inheritdoc />
@@ -442,7 +443,7 @@ public partial class TbPdfViewer
         if (!_disposed)
         {
             _attachedController = ActiveController;
-            _attachedController.Attach(this, backend);
+            _attachedController.Attach(this, backend, PageRotationsChanged);
         }
     }
 
@@ -706,6 +707,7 @@ public partial class TbPdfViewer
         builder.AddComponentParameter(4, nameof(PdfViewerThumbnail.Load), (Func<int, Task<string?>>)LoadThumbnailAsync);
         builder.AddComponentParameter(5, nameof(PdfViewerThumbnail.OnChoose),
             EventCallback.Factory.Create(this, () => GoToPageAsync(page)));
+        builder.AddComponentParameter(6, nameof(PdfViewerThumbnail.Rotation), ActiveController.PageRotationOf(page));
         builder.CloseComponent();
     };
 
@@ -780,6 +782,9 @@ public partial class TbPdfViewer
             [.. items.Select((item, index) => new OutlineNode($"{prefix}{index}", item,
                 From(item.Items, $"{prefix}{index}.")))];
     }
+
+    // The side panel draws a page's thumbnail again at the rotation the app set for it.
+    private void PageRotationsChanged() => _ = InvokeAsync(StateHasChanged);
 
     // A thumbnail that can't be drawn, such as one for a document that closed meanwhile, shows its number alone.
     private async Task<string?> LoadThumbnailAsync(int page)

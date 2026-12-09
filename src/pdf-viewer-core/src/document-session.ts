@@ -96,6 +96,11 @@ export class DocumentSession {
     }
   }
 
+  /** The rotation set for one page alone, or null when it has its own rotation plus the viewing rotation. */
+  rotationSetFor(pageNumber: number): Rotation | null {
+    return this.#pageRotations.get(pageNumber) ?? null;
+  }
+
   /**
    * The rotation to add to a page's own: the viewing rotation, or whatever reaches the rotation set for that page
    * alone.

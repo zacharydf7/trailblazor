@@ -12,6 +12,7 @@ public sealed class PdfViewerController
     private readonly List<Func<IViewerBackend, Task>> _waiting = [];
     private IViewerBackend? _backend;
     private object? _viewer;
+    private Action? _pageRotationsChanged;
 
     /// <summary>Whether a document has opened and not closed since.</summary>
     public bool IsDocumentOpen => PageCount > 0;
@@ -36,6 +37,9 @@ public sealed class PdfViewerController
     /// <see cref="SearchResult"/> changes.
     /// </summary>
     public event Action? StateChanged;
+
+    // Kept so the side panel can draw a page's thumbnail again at the rotation set for it.
+    private readonly Dictionary<int, PageRotation> _pageRotations = [];
 
     /// <summary>
     /// Completes once the page is shown, or once the turn has failed or another has replaced it. In the continuous
@@ -125,13 +129,20 @@ public sealed class PdfViewerController
     /// return to its own rotation plus the viewing rotation. The result doesn't depend on any rotation the page already
     /// has.
     /// </summary>
-    public Task SetPageRotationAsync(int page, PageRotation? rotation)
+    public async Task SetPageRotationAsync(int page, PageRotation? rotation)
     {
         if (rotation is { } value)
         {
             ThrowIfUndefined(value);
+            _pageRotations[page] = value;
         }
-        return SendAsync(backend => backend.SetPageRotationAsync(page, (int?)rotation));
+        else
+        {
+            _pageRotations.Remove(page);
+        }
+        await SendAsync(backend => backend.SetPageRotationAsync(page, (int?)rotation));
+        // Tell the viewer only after the script has the rotation, so a redrawn thumbnail uses it.
+        _pageRotationsChanged?.Invoke();
     }
 
     /// <summary>
@@ -166,9 +177,9 @@ public sealed class PdfViewerController
     /// <summary>
     /// The address of an image of page <paramref name="page"/>, counting from 1, <paramref name="width"/> CSS pixels wide,
     /// for an <c>img</c>. The browser draws it and keeps it until the document closes, so no image crosses a Blazor
-    /// Server circuit. It shows the page as the document has it, without the viewing rotation. It waits for a document
-    /// being opened, and the task fails, rather than reporting through <see cref="TbPdfViewer.OnError"/>, for a page the
-    /// document doesn't have.
+    /// Server circuit. It shows the page at the rotation <see cref="SetPageRotationAsync"/> set for it, if any, or else as
+    /// the document has it, never with the viewing rotation. It waits for a document being opened, and the task fails,
+    /// rather than reporting through <see cref="TbPdfViewer.OnError"/>, for a page the document doesn't have.
     /// </summary>
     public Task<string> GetThumbnailUrlAsync(int page, int width, CancellationToken cancellationToken = default) =>
         RunAsync(backend => backend.GetThumbnailUrlAsync(page, width, cancellationToken), cancellationToken);
@@ -265,8 +276,11 @@ public sealed class PdfViewerController
 
     internal Task RotateByAsync(int degrees) => SendAsync(backend => backend.RotateByAsync(degrees));
 
-    /// <summary>Starts sending commands to a viewer, beginning with those that have been waiting.</summary>
-    internal void Attach(object viewer, IViewerBackend backend)
+    /// <summary>
+    /// Starts sending commands to a viewer, beginning with those that have been waiting, and tells it each time a page's
+    /// rotation is set.
+    /// </summary>
+    internal void Attach(object viewer, IViewerBackend backend, Action pageRotationsChanged)
     {
         if (_viewer is not null && _viewer != viewer)
         {
@@ -274,6 +288,7 @@ public sealed class PdfViewerController
         }
         _viewer = viewer;
         _backend = backend;
+        _pageRotationsChanged = pageRotationsChanged;
         // Each call reaches the browser before the next starts, because sending happens before a command first waits.
         var waiting = _waiting.ToArray();
         _waiting.Clear();
@@ -292,8 +307,21 @@ public sealed class PdfViewerController
         {
             _viewer = null;
             _backend = null;
+            _pageRotationsChanged = null;
             SetState(0, 0);
             SetSearchResult(null);
+        }
+    }
+
+    /// <summary>The rotation <see cref="SetPageRotationAsync"/> set for a page of the open document, if any.</summary>
+    internal PageRotation? PageRotationOf(int page) => _pageRotations.TryGetValue(page, out var rotation) ? rotation : null;
+
+    /// <summary>Takes the page rotations another controller set for the open document.</summary>
+    internal void TakePageRotations(PdfViewerController previous)
+    {
+        foreach (var (page, rotation) in previous._pageRotations)
+        {
+            _pageRotations[page] = rotation;
         }
     }
 
@@ -307,6 +335,10 @@ public sealed class PdfViewerController
     /// <summary>Records what the viewer reported, raising <see cref="StateChanged"/> if anything changed.</summary>
     internal void SetState(int pageCount, int currentPage)
     {
+        if (pageCount == 0)
+        {
+            _pageRotations.Clear();
+        }
         if (pageCount == PageCount && currentPage == CurrentPage)
         {
             return;

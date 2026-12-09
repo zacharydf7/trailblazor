@@ -184,6 +184,7 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 #### 2026-12-08
 
+- A PDF page's thumbnail, from `GetThumbnailUrlAsync` or in the side panel, now turns with a rotation `SetPageRotationAsync` sets for its page; before, it always showed the page as the document has it. It still doesn't turn with the viewing rotation (#1060).
 - The new `TbCard.TitleContent` takes the place of `Title` when the title needs more than text, such as a count badge. It becomes the card's heading, and its link when the card has an `Href` (#1058).
 - The new `PdfSource.FromBrowserFile` opens a file chosen in or dropped on a `TbFileUpload` without uploading it: the browser reads it. The new `TbFileUpload.InputElement` is the field's file input (#1059).
 - A `TbDialogHeaderActions` in content that a `TbDialogContentHost` shows now appears above the content; it showed nothing before (#1052).

@@ -59,18 +59,61 @@ test("thumbnail_ShouldShowThePageAsTheDocumentHasIt_WhenTheViewIsRotated", async
   expect(landscape).toBe(false);
 });
 
-test("thumbnail_ShouldIgnoreARotationSetForThePage_WhenDrawn", async ({ page }) => {
+test("thumbnail_ShouldTurnWithTheRotationSetForThePage_WhenOneIsSetOrCleared", async ({ page }) => {
   const viewer = await openViewer(page, { initialZoom: 1 });
 
-  const landscape = await viewer.host.evaluate(async (element: PdfViewerElement) => {
+  const sizes = await viewer.host.evaluate(async (element: PdfViewerElement) => {
+    const size = async () => {
+      const image = new Image();
+      image.src = await element.thumbnail(1, 120);
+      await image.decode();
+      return { width: image.naturalWidth / devicePixelRatio, height: image.naturalHeight / devicePixelRatio };
+    };
+    const before = await size();
     await element.setPageRotation(1, 90);
-    const image = new Image();
-    image.src = await element.thumbnail(1, 120);
-    await image.decode();
-    return image.naturalWidth > image.naturalHeight;
+    const turned = await size();
+    await element.setPageRotation(1, null);
+    return { before, turned, after: await size() };
   });
 
-  expect(landscape).toBe(false);
+  expect(sizes.turned.width).toBeCloseTo(120, 0);
+  // The canvas's pixel size is a whole number, so the height can be up to a pixel short.
+  expect(Math.abs(sizes.turned.height - 120 * 612 / 792)).toBeLessThan(1);
+  expect(sizes.after).toEqual(sizes.before);
+});
+
+test("thumbnail_ShouldMatchTheRotationSetForThePage_WhenOneWasSetWhileItWasDrawn", async ({ page }) => {
+  const viewer = await openViewer(page, { initialZoom: 1 });
+
+  const wrong = await viewer.host.evaluate(async (element: PdfViewerElement) => {
+    const portrait = async (url: Promise<string>) => {
+      const image = new Image();
+      image.src = await url;
+      await image.decode();
+      return image.naturalWidth < image.naturalHeight;
+    };
+    const failures: string[] = [];
+    // Each width is drawn afresh, and the rotation lands a few more microtasks into the drawing each time.
+    for (let delay = 0; delay < 12; delay++) {
+      const width = 100 + delay;
+      const drawing = element.thumbnail(1, width);
+      for (let tick = 0; tick < delay; tick++) {
+        await Promise.resolve();
+      }
+      await element.setPageRotation(1, 90);
+      await drawing;
+      if (await portrait(element.thumbnail(1, width))) {
+        failures.push(`${delay}: upright with the rotation set`);
+      }
+      await element.setPageRotation(1, null);
+      if (!(await portrait(element.thumbnail(1, width)))) {
+        failures.push(`${delay}: turned with the rotation cleared`);
+      }
+    }
+    return failures;
+  });
+
+  expect(wrong).toEqual([]);
 });
 
 test("thumbnail_ShouldReject_WhenThePageIsntThere", async ({ page }) => {

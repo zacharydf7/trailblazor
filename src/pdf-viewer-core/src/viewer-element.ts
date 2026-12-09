@@ -588,8 +588,8 @@ export class PdfViewerElement extends HTMLElement {
 
   /**
    * An image of a page, `width` CSS pixels wide, as an object URL that stays valid until the document closes. It shows
-   * the page as the document has it, without the viewing rotation or one set for the page, so it stays right as either
-   * changes. Each page is drawn once at each width.
+   * the page at the rotation set for it, if any, or else as the document has it, never with the viewing rotation. Each
+   * page is drawn once at each width and rotation.
    */
   async thumbnail(pageNumber: number, width: number): Promise<string> {
     const session = await this.#requireSession();
@@ -599,10 +599,12 @@ export class PdfViewerElement extends HTMLElement {
     if (!(width > 0)) {
       throw new RangeError(`A thumbnail's width must be more than 0, not ${width}.`);
     }
-    const key = `${pageNumber} ${width}`;
+    const rotation = session.rotationSetFor(pageNumber);
+    const key = `${pageNumber} ${width} ${rotation ?? "own"}`;
     let thumbnail = this.#thumbnails.get(key);
     if (thumbnail === undefined) {
-      thumbnail = drawThumbnail(this.ownerDocument, session, pageNumber, width, this.#options.hideFormFields);
+      thumbnail = drawThumbnail(this.ownerDocument, session, pageNumber, width, rotation,
+        this.#options.hideFormFields);
       this.#thumbnails.set(key, thumbnail);
       // A failure isn't kept, so asking again tries again.
       thumbnail.catch(() => {
@@ -1922,17 +1924,18 @@ function nameOf(source: DocumentSource, baseUri: string): string {
 }
 
 /**
- * Draws a page at a width, sharp at the screen's pixel ratio, and returns it as an object URL. The canvas is made in
- * the viewer's document, so the ratio is that of the viewer's window.
+ * Draws a page at a width and at the rotation set for it, or else as the document has it, sharp at the screen's pixel
+ * ratio, and returns it as an object URL. The canvas is made in the viewer's document, so the ratio is that of the
+ * viewer's window.
  */
 async function drawThumbnail(owner: Document, session: DocumentSession, pageNumber: number, width: number,
-  hideFormFields: boolean): Promise<string> {
+  setRotation: Rotation | null, hideFormFields: boolean): Promise<string> {
   const page = await session.getPage(pageNumber);
   const canvas = owner.createElement("canvas");
   try {
-    // The page's own rotation only: neither the viewing rotation nor one set for this page alone.
-    const scale = width / page.cssSize(1, 0).width;
-    await page.renderCanvas(canvas, scale, 0, { maximumPixels: maximumCanvasPixels(), hideFormFields }).done;
+    const rotation = setRotation === null ? 0 : normalizeRotation(setRotation - page.geometry(0).rotation);
+    const scale = width / page.cssSize(1, rotation).width;
+    await page.renderCanvas(canvas, scale, rotation, { maximumPixels: maximumCanvasPixels(), hideFormFields }).done;
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve));
     if (blob === null) {
       throw new Error(`The browser couldn't make an image of page ${pageNumber}.`);

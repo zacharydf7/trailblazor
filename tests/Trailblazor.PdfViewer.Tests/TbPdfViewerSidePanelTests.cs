@@ -31,6 +31,9 @@ public sealed class TbPdfViewerSidePanelTests : BunitContext
             more?.Invoke(parameters);
         });
 
+    private IEnumerable<FakePdfCommand> ThumbnailsDrawn(int page) => Viewer.Commands.Where(command =>
+        command.Name == nameof(PdfViewerController.GetThumbnailUrlAsync) && Equals(command.Arguments[0], page));
+
     // Found by its pressed state, since a test can rename it through the labels.
     private static IElement ToggleButton(IRenderedComponent<TbPdfViewer> viewer) =>
         viewer.Find(".tb-pdf-toolbar button[aria-pressed]");
@@ -90,6 +93,83 @@ public sealed class TbPdfViewerSidePanelTests : BunitContext
         viewer.WaitForAssertion(() =>
             Assert.Equal("fake-thumbnail:1:120", viewer.Find("[data-page-number='1'] img").GetAttribute("src")));
         Assert.Null(viewer.Find("[data-page-number='2']").GetAttribute("aria-current"));
+    }
+
+    [Fact]
+    public async Task Thumbnail_ShouldBeDrawnAgain_WhenTheAppSetsOrClearsItsPagesRotation()
+    {
+        var controller = new PdfViewerController();
+        var viewer = await OpenPanelAsync(parameters => parameters.Add(component => component.Controller, controller));
+        viewer.WaitForAssertion(() => Assert.Single(ThumbnailsDrawn(1)));
+
+        await viewer.InvokeAsync(() => controller.SetPageRotationAsync(1, PageRotation.Clockwise90));
+        viewer.WaitForAssertion(() => Assert.Equal(2, ThumbnailsDrawn(1).Count()));
+        await viewer.InvokeAsync(() => controller.SetPageRotationAsync(1, null));
+
+        viewer.WaitForAssertion(() => Assert.Equal(3, ThumbnailsDrawn(1).Count()));
+        Assert.Single(ThumbnailsDrawn(2));
+    }
+
+    [Fact]
+    public async Task PageRotations_ShouldBeForgotten_WhenAnotherDocumentOpens()
+    {
+        var controller = new PdfViewerController();
+        var viewer = await OpenPanelAsync(parameters => parameters.Add(component => component.Controller, controller));
+        await viewer.InvokeAsync(() => controller.SetPageRotationAsync(1, PageRotation.Clockwise90));
+
+        viewer.Render(parameters => parameters.Add(component => component.Source, "/map.pdf"));
+
+        Assert.Null(controller.PageRotationOf(1));
+    }
+
+    [Fact]
+    public void Thumbnail_ShouldShowTheLatestImage_WhenAnEarlierOneFinishesLast()
+    {
+        var loads = new Queue<TaskCompletionSource<string?>>();
+        var thumbnail = Render<PdfViewerThumbnail>(parameters => parameters
+            .Add(component => component.Page, 1).Add(component => component.Name, "Page 1 of 3")
+            .Add(component => component.Load, (int _) => Enqueue(loads).Task));
+        loads.Dequeue().SetResult("upright");
+
+        thumbnail.Render(parameters => parameters.Add(component => component.Rotation, PageRotation.Clockwise90));
+        thumbnail.Render(parameters => parameters.Add(component => component.Rotation, (PageRotation?)null));
+        var (turned, upright) = (loads.Dequeue(), loads.Dequeue());
+        thumbnail.InvokeAsync(() => upright.SetResult("upright again"));
+        thumbnail.InvokeAsync(() => turned.SetResult("turned"));
+
+        Assert.Equal("upright again", thumbnail.Find("img").GetAttribute("src"));
+    }
+
+    private static TaskCompletionSource<string?> Enqueue(Queue<TaskCompletionSource<string?>> loads)
+    {
+        var load = new TaskCompletionSource<string?>();
+        loads.Enqueue(load);
+        return load;
+    }
+
+    [Fact]
+    public async Task PageRotations_ShouldBeKept_WhenTheAppSwapsControllers()
+    {
+        var first = new PdfViewerController();
+        var viewer = await OpenPanelAsync(parameters => parameters.Add(component => component.Controller, first));
+        await viewer.InvokeAsync(() => first.SetPageRotationAsync(1, PageRotation.Clockwise90));
+        var second = new PdfViewerController();
+
+        viewer.Render(parameters => parameters.Add(component => component.Controller, second));
+
+        viewer.WaitForAssertion(() => Assert.Equal(PageRotation.Clockwise90, second.PageRotationOf(1)));
+    }
+
+    [Fact]
+    public async Task PageRotations_ShouldBeForgotten_WhenSetBeforeADocumentOpens()
+    {
+        var controller = new PdfViewerController();
+        var viewer = Render<TbPdfViewer>(parameters => parameters.Add(component => component.Controller, controller));
+        await viewer.InvokeAsync(() => controller.SetPageRotationAsync(1, PageRotation.Clockwise90));
+
+        viewer.Render(parameters => parameters.Add(component => component.Source, "/guide.pdf"));
+
+        Assert.Null(controller.PageRotationOf(1));
     }
 
     [Fact]
