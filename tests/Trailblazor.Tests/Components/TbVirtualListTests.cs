@@ -226,6 +226,48 @@ public class TbVirtualListTests : BunitContext
     }
 
     [Fact]
+    public void InitialIndex_ShouldScrollItToTheTopAndThenShowTheList_WhenTheScriptAttaches()
+    {
+        var handle = _module.SetupModule("createVirtualList", _ => true);
+        var scroll = handle.SetupVoid("scrollToIndex", _ => true);
+
+        var cut = RenderList(parameters => parameters.Add(list => list.Items, Trails).Add(list => list.InitialIndex, 2));
+
+        cut.WaitForAssertion(() => Assert.Single(handle.Invocations["scrollToIndex"]));
+        Assert.True(cut.Find("[data-part=feed]").HasAttribute("data-positioning"));
+        scroll.SetVoidResult();
+        cut.WaitForAssertion(() => Assert.False(cut.Find("[data-part=feed]").HasAttribute("data-positioning")));
+        Assert.Equal([2, false, true], handle.Invocations["scrollToIndex"].Single().Arguments);
+    }
+
+    [Fact]
+    public async Task ScrollToAsync_ShouldRunEachCallInTurn_WhenCalledWhileTheListOpensAtItsInitialIndex()
+    {
+        var handle = _module.SetupModule("createVirtualList", _ => true);
+        var opening = handle.SetupVoid("scrollToIndex", call => (int)call.Arguments[0]! == 1);
+        var first = handle.SetupVoid("scrollToIndex", call => (int)call.Arguments[0]! == 2);
+        handle.SetupVoid("scrollToIndex", call => (int)call.Arguments[0]! == 0).SetVoidResult();
+        var cut = RenderList(parameters => parameters.Add(list => list.Items, Trails).Add(list => list.InitialIndex, 1));
+        cut.WaitForAssertion(() => Assert.Single(opening.Invocations));
+
+        var waiting = cut.InvokeAsync(() => cut.Instance.ScrollToAsync(2));
+        opening.SetVoidResult();
+        cut.WaitForAssertion(() => Assert.Single(first.Invocations));
+        var later = cut.InvokeAsync(() => cut.Instance.ScrollToAsync(0));
+        first.SetVoidResult();
+        await Task.WhenAll(waiting, later);
+
+        Assert.Equal([1, 2, 0], handle.Invocations["scrollToIndex"].Select(call => (int)call.Arguments[0]!));
+    }
+
+    [Fact]
+    public void Render_ShouldThrow_WhenTheInitialIndexIsNegative()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => RenderList(parameters => parameters
+            .Add(list => list.Items, Trails).Add(list => list.InitialIndex, -1)));
+    }
+
+    [Fact]
     public async Task ScrollToAsync_ShouldThrow_WhenThePlaceIsPastTheLastItem()
     {
         var cut = RenderList(parameters => parameters.Add(list => list.Items, Trails));

@@ -108,3 +108,5 @@ Trailblazor.GridRequest.Page.get -> int?
 Trailblazor.GridRequest.PageSize.get -> int?
 Trailblazor.TbDataGrid<TItem>.SelectionFollowsFocus.get -> bool
 Trailblazor.TbDataGrid<TItem>.SelectionFollowsFocus.set -> void
+Trailblazor.TbVirtualList<TItem>.InitialIndex.get -> int
+Trailblazor.TbVirtualList<TItem>.InitialIndex.set -> void

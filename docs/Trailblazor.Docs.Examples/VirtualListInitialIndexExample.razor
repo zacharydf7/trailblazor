@@ -1,0 +1,15 @@
+<TbVirtualList TItem="TrailReport" AriaLabel="Report inbox" Items="Reports" Height="20rem" InitialIndex="120"
+               ItemLabel="@(report => report.Trail)">
+    <div class="tb-p-3">
+        <TbText TextStyle="TextStyle.Subtitle">@context.Trail</TbText>
+        <TbText>@context.Note</TbText>
+    </div>
+</TbVirtualList>
+
+@code {
+    private static readonly TrailReport[] Reports = [.. Enumerable.Range(1, 500)
+        .Select(number => new TrailReport($"Report {number}: Trail {(number % 40) + 1}",
+            number <= 120 ? "Read." : "Not read yet."))];
+
+    private sealed record TrailReport(string Trail, string Note);
+}

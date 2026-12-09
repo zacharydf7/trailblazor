@@ -43,6 +43,12 @@ export function createVirtualList(feed) {
 
         return feed.ownerDocument.scrollingElement;
     };
+    // Scrolls only the list's scroller, where scrollIntoView would also scroll the page to the list.
+    const toTop = element => {
+        const box = scroller();
+        const top = box === feed.ownerDocument.scrollingElement ? 0 : box.getBoundingClientRect().top + box.clientTop;
+        box.scrollTop += element.getBoundingClientRect().top - top;
+    };
     // Resolves at the first render that makes until true, or after the wait, with until's last answer.
     const rendered = (wait, until = () => true) => new Promise(resolve => {
         const done = () => {
@@ -68,7 +74,14 @@ export function createVirtualList(feed) {
 
     // Virtualize draws only the items near the view, so the list scrolls from the nearest drawn place toward a far item
     // by its estimated distance, until Virtualize draws it.
-    async function scrollToIndex(index, focus) {
+    async function scrollToIndex(index, focus, atTop = false) {
+        // A provider's list has no count until the provider first answers, so a list opening at an item waits for it.
+        // An answer with no items draws the empty content instead.
+        const answered = () => room() > 0 || feed.querySelector(':scope > [data-part="empty"]');
+        if (atTop && !answered()) {
+            await rendered(5000, answered);
+        }
+
         if (index >= room()) {
             return;
         }
@@ -81,7 +94,7 @@ export function createVirtualList(feed) {
             const drawn = [...feed.querySelectorAll(':scope > [data-index]')].map(place => Number(place.dataset.index));
             const nearest = index < Math.min(...drawn) ? Math.min(...drawn) : Math.max(...drawn);
             if (drawn.length > 0 && nearest !== index) {
-                feed.querySelector(`:scope > [data-index="${nearest}"]`).scrollIntoView({ block: 'start' });
+                toTop(feed.querySelector(`:scope > [data-index="${nearest}"]`));
                 scroller().scrollTop += (index - nearest) * estimate();
             }
 
@@ -95,7 +108,11 @@ export function createVirtualList(feed) {
             return;
         }
 
-        target.scrollIntoView({ block: 'nearest' });
+        if (atTop) {
+            toTop(target);
+        } else {
+            target.scrollIntoView({ block: 'nearest' });
+        }
         if (focus) {
             holdTabStop();
             target.focus();

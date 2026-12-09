@@ -11513,6 +11513,11 @@
         color: var(--tb-color-text);
     }
 
+    /* On its way to InitialIndex, the list keeps its place in the layout, so it can be scrolled, but isn't seen. */
+    .tb-virtual-list[data-positioning] {
+        visibility: hidden;
+    }
+
     .tb-virtual-list--scrolls {
         overflow-y: auto;
         overscroll-behavior: contain;

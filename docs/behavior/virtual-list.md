@@ -16,6 +16,8 @@ Familiar apps: a social feed or news reader that scrolls on and on, a chat histo
 
 - [x] Scrolling draws the items coming into view. `VirtualListTests.VirtualList_ShouldKeepTheKeysWorking_WhenTheFocusedItemScrollsOutOfTheList`
 - [x] `ScrollToAsync` draws a far item, scrolls it into view and can focus it. `VirtualListTests.ScrollToAsync_ShouldDrawAndFocusAFarItem_WhenCalled`, `TbVirtualListTests.ScrollToAsync_ShouldAskTheBrowserToScrollAndFocus_WhenCalled`
+- [x] A `ScrollToAsync` call made before the list's script has attached, such as in the page's first render, waits for the script and then scrolls, and calls made while the list opens at its `InitialIndex` run after it, in turn. `VirtualListTests.ScrollToAsync_ShouldWaitForTheScriptAndScroll_WhenCalledInTheFirstRender`, `TbVirtualListTests.ScrollToAsync_ShouldRunEachCallInTurn_WhenCalledWhileTheListOpensAtItsInitialIndex`
+- [x] `InitialIndex` opens the list with that item at the top of the view, without scrolling the page. The list stays hidden until it gets there, even while the page prerenders, so it doesn't jump from the first items; a provider's list waits for the provider's first answer, and shows its empty content at once when that has no items. A negative `InitialIndex` throws. `VirtualListTests.InitialIndex_ShouldShowTheListFirstWithThatItemAtTheTop_WhenSet`, `VirtualListTests.InitialIndex_ShouldWaitForTheProvidersCount_WhenTheListHasAProvider`, `VirtualListTests.InitialIndex_ShouldShowTheEmptyContentWithoutWaiting_WhenTheProviderHasNoItems`, `TbVirtualListTests.InitialIndex_ShouldScrollItToTheTopAndThenShowTheList_WhenTheScriptAttaches`, `TbVirtualListTests.Render_ShouldThrow_WhenTheInitialIndexIsNegative`
 
 ## Touch
 

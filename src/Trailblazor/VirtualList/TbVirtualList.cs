@@ -24,6 +24,11 @@ public partial class TbVirtualList<TItem>
     private int _loads;
     private bool _drawn;
     private bool _disposed;
+    // A ScrollToAsync call made before the script attached, run once it has, and the task its callers wait on.
+    private (int Index, bool Focus)? _waitingScroll;
+    private TaskCompletionSource? _scrolled;
+    // Set once the script attached and went to InitialIndex, or failed to; until then scrolls wait and the list hides.
+    private bool _settled;
 
     /// <summary>Names the list for screen readers, such as "Trail reports". Required.</summary>
     [Parameter, EditorRequired]
@@ -81,6 +86,15 @@ public partial class TbVirtualList<TItem>
     [Parameter]
     public string? Height { get; set; }
 
+    /// <summary>The position, from 0, of the item at the top of the view when the list opens, such as the first one
+    /// not read yet: 0 by default, and a negative one throws. The list stays hidden until it is there, so it doesn't
+    /// show the first items and then jump, even on a prerendered page. It applies once, when the list first becomes
+    /// interactive, so give the list its items by then, such as by rendering it once they've loaded; later, use
+    /// <see cref="ScrollToAsync"/>. A position past the last item opens the list at the top, as does a position more
+    /// than a page past the first page of a <see cref="PageProvider"/>.</summary>
+    [Parameter]
+    public int InitialIndex { get; set; }
+
     [Inject]
     private JsModuleLoader Modules { get; set; } = default!;
 
@@ -116,10 +130,14 @@ public partial class TbVirtualList<TItem>
 
     private string ItemSizeText => ItemSize.ToString(CultureInfo.InvariantCulture);
 
-    /// <summary>Scrolls the item at this position, from 0, into view, drawing it first if needed. It does nothing
-    /// before the page is interactive and the list's script has attached, which the list marks with
-    /// <c>data-ready</c>, or before <see cref="ItemsProvider"/> has given the total. With a <see cref="PageProvider"/>
-    /// that hasn't said where the items end, it can scroll as far as a page past the items loaded so far.</summary>
+    private bool Positioning => InitialIndex > 0 && InitialIndex < (Items?.Count ?? int.MaxValue) && !_settled
+        && (RendererInfo.IsInteractive || AssignedRenderMode is not null);
+
+    /// <summary>Scrolls the item at this position, from 0, into view, drawing it first if needed. Called before the
+    /// list's script has attached, which the list marks with <c>data-ready</c>, it waits for the script and then
+    /// scrolls; a later call made while it waits takes its place. It does nothing before the page is interactive, or
+    /// before <see cref="ItemsProvider"/> has given the total. With a <see cref="PageProvider"/> that hasn't said where
+    /// the items end, it can scroll as far as a page past the items loaded so far.</summary>
     /// <param name="index">The item's position.</param>
     /// <param name="focus">Whether to move focus to it too.</param>
     /// <exception cref="ArgumentOutOfRangeException">The position is negative, or past the last item.</exception>
@@ -131,9 +149,15 @@ public partial class TbVirtualList<TItem>
             ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, Room);
         }
 
-        if (_handle is not null)
+        if (_handle is not null && _settled)
         {
             await _handle.InvokeVoidAsync("scrollToIndex", index, focus);
+        }
+        else if (RendererInfo.IsInteractive && !_settled && !_disposed)
+        {
+            _waitingScroll = (index, focus);
+            _scrolled ??= new(TaskCreationOptions.RunContinuationsAsynchronously);
+            await _scrolled.Task;
         }
     }
 
@@ -152,6 +176,8 @@ public partial class TbVirtualList<TItem>
         {
             throw new InvalidOperationException($"{nameof(TbVirtualList<TItem>)} needs an {nameof(AriaLabel)}.");
         }
+
+        ArgumentOutOfRangeException.ThrowIfNegative(InitialIndex);
 
         if ((Items is null ? 0 : 1) + (ItemsProvider is null ? 0 : 1) + (PageProvider is null ? 0 : 1) != 1)
         {
@@ -195,10 +221,36 @@ public partial class TbVirtualList<TItem>
             }
 
             _handle = handle;
+            if (handle is not null && Positioning)
+            {
+                await handle.InvokeVoidAsync("scrollToIndex", InitialIndex, false, true);
+            }
+
+            while (handle is not null && !_disposed && _waitingScroll is { } waiting)
+            {
+                _waitingScroll = null;
+                await handle.InvokeVoidAsync("scrollToIndex", waiting.Index, waiting.Focus);
+            }
         }
         catch (JSDisconnectedException)
         {
             // The circuit is gone, and the list went with it.
+        }
+        finally
+        {
+            ReleaseWaiting();
+        }
+    }
+
+    // Shows a list that was hidden on its way to InitialIndex, and ends any ScrollToAsync calls still waiting.
+    private void ReleaseWaiting()
+    {
+        _settled = true;
+        _scrolled?.TrySetResult();
+        _scrolled = null;
+        if (InitialIndex > 0 && !_disposed)
+        {
+            StateHasChanged();
         }
     }
 
@@ -292,6 +344,7 @@ public partial class TbVirtualList<TItem>
     public async ValueTask DisposeAsync()
     {
         _disposed = true;
+        _scrolled?.TrySetResult();
         if (_handle is not null)
         {
             await _handle.DisposeHandleAsync();

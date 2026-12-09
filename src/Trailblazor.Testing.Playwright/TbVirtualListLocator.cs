@@ -41,6 +41,8 @@ public sealed class TbVirtualListLocator(ILocator scope, string? name)
         if (await Element.GetAttributeAsync("data-static") is null)
         {
             await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
+            // A list opening at its InitialIndex goes there first.
+            await Assertions.Expect(Element).Not.ToHaveAttributeAsync("data-positioning", "");
             await Element.EvaluateAsync(
                 "(feed, index) => feed.dispatchEvent(new CustomEvent('tb-scroll-to', { detail: index }))", index);
         }

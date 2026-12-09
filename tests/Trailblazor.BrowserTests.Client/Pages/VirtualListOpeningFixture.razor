@@ -1,0 +1,45 @@
+@page "/virtual-list-opening"
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+
+@* A list scrolled from code in its first render, before its script has attached, and providers' lists opening at an
+   item before the provider has answered, one of them with no items. *@
+<TbVirtualList @ref="_list" TItem="string" AriaLabel="Posts" Items="Posts" Height="20rem" ItemLabel="@(post => post)">
+    <TbText class="tb-p-3">@context</TbText>
+</TbVirtualList>
+<output aria-label="Scroll">@_status</output>
+<TbVirtualList TItem="string" AriaLabel="Sightings" ItemsProvider="LoadAsync" Height="20rem" InitialIndex="150"
+               ItemLabel="@(sighting => sighting)">
+    <TbText class="tb-p-3">@context</TbText>
+</TbVirtualList>
+<TbVirtualList TItem="string" AriaLabel="Tickets" ItemsProvider="LoadNoneAsync" Height="10rem" InitialIndex="20">
+    <ChildContent><TbText class="tb-p-3">@context</TbText></ChildContent>
+    <EmptyContent>No tickets</EmptyContent>
+</TbVirtualList>
+
+@code {
+    private static readonly string[] Posts = [.. Enumerable.Range(1, 300).Select(number => $"Post {number}")];
+
+    private TbVirtualList<string>? _list;
+    private string _status = "Waiting";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && RendererInfo.IsInteractive)
+        {
+            await _list!.ScrollToAsync(150);
+            _status = "Scrolled";
+            StateHasChanged();
+        }
+    }
+
+    private static ValueTask<ItemsProviderResult<string>> LoadNoneAsync(ItemsProviderRequest request) =>
+        ValueTask.FromResult(new ItemsProviderResult<string>([], 0));
+
+    private static async ValueTask<ItemsProviderResult<string>> LoadAsync(ItemsProviderRequest request)
+    {
+        await Task.Delay(300, request.CancellationToken);
+        var count = Math.Min(request.Count, 300 - request.StartIndex);
+        return new(Enumerable.Range(request.StartIndex + 1, Math.Max(0, count)).Select(number => $"Sighting {number}"),
+            300);
+    }
+}

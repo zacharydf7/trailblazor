@@ -3050,6 +3050,12 @@ public static class ExampleCatalog
                     + "a database, and gives their total. `Placeholder` stands in while they load, and `ItemSize` is "
                     + "the height to expect until items are measured. `ScrollToAsync` scrolls an item into view, and "
                     + "can focus it.", typeof(VirtualListProviderExample)),
+                new("initial-index", "Opening at an item", "`InitialIndex` opens the list with an item at the top of "
+                    + "the view, such as the first one not read yet. The list stays hidden until it gets there, so it "
+                    + "doesn't show the first items and then jump. A `ScrollToAsync` call made before the list's "
+                    + "script is ready, such as in the page's first render, waits for it and then scrolls, but the "
+                    + "list shows its first items while it waits.",
+                    typeof(VirtualListInitialIndexExample)),
                 new("pages", "Loading without a count", "When counting the items would be slow, `PageProvider` "
                     + "gives the items asked for and whether more follow them, such as by reading one item past the "
                     + "page. The list leaves room to scroll one page past the items loaded and loads that page as it "
@@ -3101,7 +3107,9 @@ public static class ExampleCatalog
             [
                 "A static or prerendered page lists every item in `Items`, so for a very long list use "
                     + "`ItemsProvider` or `PageProvider`, or turn prerendering off. With a provider, nothing shows "
-                    + "until the page is interactive. Either way, the keys work only once the page is interactive.",
+                    + "until the page is interactive. Either way, the keys work only once the page is interactive. On a "
+                    + "prerendered page, a list with an `InitialIndex` stays hidden until then; on a static page it "
+                    + "shows its first items.",
             ],
             Ready = new("[data-part=feed]", "the feed"),
             Target = new("feed", "Trail reports"),
@@ -3119,7 +3127,7 @@ public static class ExampleCatalog
             [
                 "`await page.Tb().VirtualList(\"Trail reports\").ItemAsync(500)` from "
                     + "`Trailblazor.Testing.Playwright` scrolls the list to an item, as a user does, and returns it "
-                    + "once drawn.",
+                    + "once drawn. On a list with an `InitialIndex`, it waits for the list to open at that item first.",
                 "`CountAsync()` reads how many items there are, once a provider has answered; with a `PageProvider` "
                     + "that hasn't said where they end, it reads those loaded so far, and `ItemAsync` reaches a page "
                     + "past them.",

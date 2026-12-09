@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Trailblazor.Testing.Playwright;
 
 namespace Trailblazor.BrowserTests;
@@ -102,6 +103,61 @@ public class VirtualListTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Keyboard.PressAsync("Control+Home");
 
         await Expect(goTo).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task InitialIndex_ShouldShowTheListFirstWithThatItemAtTheTop_WhenSet(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/virtual-list");
+        var list = page.GetByRole(AriaRole.Feed, new() { Name = "Report inbox" });
+        var item = list.Locator(":scope > [data-part=item][data-index='120']");
+
+        await Expect(list).Not.ToHaveAttributeAsync("data-positioning", "");
+
+        var prerendered = await (await page.APIRequest.GetAsync(page.Url)).TextAsync();
+        Assert.Contains("data-positioning", Regex.Match(prerendered, "<div[^>]*\"Report inbox\"[^>]*>").Value);
+        Assert.Equal(0, await page.EvaluateAsync<double>("() => window.scrollY"));
+        await list.ScrollIntoViewIfNeededAsync();
+        await Expect(item).ToBeInViewportAsync();
+        Assert.Equal(0, await list.Locator(":scope > [data-part=item][data-index='0']").CountAsync());
+        var gap = await item.EvaluateAsync<double>(
+            "item => item.getBoundingClientRect().top - item.parentElement.getBoundingClientRect().top");
+        Assert.InRange(gap, -2, 2);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task InitialIndex_ShouldWaitForTheProvidersCount_WhenTheListHasAProvider(string browser)
+    {
+        var page = await OpenAsync(browser, "/virtual-list-opening");
+        var list = page.GetByRole(AriaRole.Feed, new() { Name = "Sightings" });
+
+        await Expect(list).Not.ToHaveAttributeAsync("data-positioning", "", new() { Timeout = 10_000 });
+
+        var item = list.Locator(":scope > [data-part=item][data-index='150']");
+        await Expect(item).ToBeInViewportAsync();
+        var gap = await item.EvaluateAsync<double>(
+            "item => item.getBoundingClientRect().top - item.parentElement.getBoundingClientRect().top");
+        Assert.InRange(gap, -2, 2);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task InitialIndex_ShouldShowTheEmptyContentWithoutWaiting_WhenTheProviderHasNoItems(string browser)
+    {
+        var page = await OpenAsync(browser, "/virtual-list-opening");
+
+        // Well inside the 5 seconds the list would otherwise wait for a count.
+        await Expect(page.GetByText("No tickets")).ToBeVisibleAsync(new() { Timeout = 2_500 });
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ScrollToAsync_ShouldWaitForTheScriptAndScroll_WhenCalledInTheFirstRender(string browser)
+    {
+        var page = await OpenAsync(browser, "/virtual-list-opening");
+        var list = page.GetByRole(AriaRole.Feed, new() { Name = "Posts" });
+
+        await Expect(page.Locator("output[aria-label=Scroll]")).ToHaveTextAsync("Scrolled");
+
+        await Expect(list.Locator(":scope > [data-part=item][data-index='150']")).ToBeInViewportAsync();
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
