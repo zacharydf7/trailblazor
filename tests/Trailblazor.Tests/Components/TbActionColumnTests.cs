@@ -115,6 +115,97 @@ public class TbActionColumnTests : BunitContext
     }
 
     [Fact]
+    public async Task ChooseRowActionAsync_ShouldClickTheRowsButton_WhenTheActionShowsAsAButton()
+    {
+        Hike? deleted = null;
+        var cut = RenderGrid(Hikes, Action("Edit"), Action("Delete", onClick: hike => deleted = hike));
+
+        await cut.Tb().Grid("Hikes").ChooseRowActionAsync("Fern Gully", "Delete");
+
+        Assert.Equal(Hikes[1], deleted);
+    }
+
+    [Fact]
+    public async Task ChooseRowActionAsync_ShouldChooseFromTheRowsMenu_WhenTheActionFoldedIntoIt()
+    {
+        Hike? deleted = null;
+        var cut = RenderGrid(Hikes, Action("Edit"), Action("Copy"), Action("Delete", onClick: hike => deleted = hike));
+        await FitAsync(cut, 1);
+
+        await cut.Tb().Grid("Hikes").ChooseRowActionAsync("Fern Gully", "Delete");
+
+        Assert.Equal(Hikes[1], deleted);
+    }
+
+    [Fact]
+    public async Task ChooseRowActionAsync_ShouldLookInEachColumnsMenu_WhenTheGridHasTwoActionColumns()
+    {
+        Hike? archived = null;
+        var cut = Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.Items, Hikes)
+            .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.KeySelector, hike => hike.Id)
+            .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
+            {
+                Column("Edits", Action("Edit"), Action("Copy"));
+                Column("Others", Action("Share"), Action("Archive", onClick: hike => archived = hike));
+
+                void Column(string title, params RenderFragment[] actions)
+                {
+                    builder.OpenComponent<TbActionColumn<Hike>>(0);
+                    builder.AddComponentParameter(1, nameof(TbActionColumn<Hike>.Title), title);
+                    builder.AddComponentParameter(2, nameof(TbActionColumn<Hike>.ChildContent),
+                        (RenderFragment)(content =>
+                        {
+                            foreach (var action in actions)
+                            {
+                                content.AddContent(0, action);
+                            }
+                        }));
+                    builder.CloseComponent();
+                }
+            })));
+        foreach (var invocation in _module.Invocations["attachActionColumn"])
+        {
+            await cut.InvokeAsync(() => ((DotNetObjectReference<ActionFitListener>)invocation.Arguments[1]!).Value
+                .OnFit(1));
+        }
+
+        await cut.Tb().Grid("Hikes").ChooseRowActionAsync(GridRowMatch.Key("2"), "Archive");
+
+        Assert.Equal(Hikes[1], archived);
+    }
+
+    [Theory]
+    [InlineData(3)]
+    [InlineData(1)]
+    public async Task ChooseRowActionAsync_ShouldThrow_WhenTheActionIsOffForTheRow(int fit)
+    {
+        var restored = false;
+        var cut = RenderGrid(Hikes, Action("Edit"), Action("Copy"),
+            Action("Restore", disabled: hike => !hike.Archived, onClick: _ => restored = true));
+        await FitAsync(cut, fit);
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            cut.Tb().Grid("Hikes").ChooseRowActionAsync("Cedar Flats", "Restore"));
+
+        Assert.Contains("is off", error.Message);
+        Assert.False(restored);
+    }
+
+    [Theory]
+    [InlineData(3)]
+    [InlineData(1)]
+    public async Task ChooseRowActionAsync_ShouldThrow_WhenTheRowShowsNoSuchAction(int fit)
+    {
+        var cut = RenderGrid(Hikes, Action("Edit"), Action("Copy"), Action("Delete", visible: hike => hike.Archived));
+        await FitAsync(cut, fit);
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            cut.Tb().Grid("Hikes").ChooseRowActionAsync("Cedar Flats", "Delete"));
+
+        Assert.Contains("shows no action labeled \"Delete\"", error.Message);
+    }
+
+    [Fact]
     public async Task Labels_ShouldWordTheRowsActionsAndItsMenu_WhenGiven()
     {
         var labels = new DataGridLabels

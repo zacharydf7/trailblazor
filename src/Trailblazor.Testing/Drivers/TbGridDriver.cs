@@ -217,6 +217,57 @@ public sealed class TbGridDriver
                 + "batch grid, Deletable and an OnBatchSave.")).ClickAsync(new MouseEventArgs { Detail = 1 });
     }
 
+    /// <summary>Chooses the action labeled <paramref name="label"/> in the row <paramref name="row"/> matches, as a
+    /// user does, wherever its <c>TbActionColumn</c> shows it: it clicks the action's button or, when the action is in
+    /// the row's More actions menu, chooses it there. bUnit has no layout, so there every action shows as a button.
+    /// Throws when the row shows no action with that label, or when the action is off for the row.</summary>
+    public async Task ChooseRowActionAsync(GridRowMatch row, string label)
+    {
+        await ShowRowAsync(row);
+        var button = Actions().SelectMany(group => group.QuerySelectorAll(":scope > .tb-button"))
+            .FirstOrDefault(button => LabelOf(button) == label);
+        if (button is not null)
+        {
+            ThrowIfOff(Choices.IsDisabled(button));
+            await button.ClickAsync(new MouseEventArgs { Detail = 1 });
+            return;
+        }
+
+        var menus = Triggers().Count();
+        for (var index = 0; index < menus; index++)
+        {
+            // The menu draws its items once a pointer or focus reaches its button.
+            var at = index;
+            var trigger = await TbMenuDriver.DrawnAsync(() => Triggers().ElementAt(at));
+            var item = _findAll($"[id='{trigger.GetAttribute("aria-controls")}'] [role=menuitem]")
+                .FirstOrDefault(item => LabelOf(item) == label);
+            if (item is not null)
+            {
+                ThrowIfOff(item.GetAttribute("aria-disabled") == "true");
+                await TbMenuDriver.ClickAsync(trigger, item);
+                return;
+            }
+        }
+
+        throw new InvalidOperationException($"The row with {row} shows no action labeled \"{label}\".");
+
+        IEnumerable<IElement> Actions() => RowOf(row).QuerySelectorAll(":scope > td > [data-part=actions]");
+
+        IEnumerable<IElement> Triggers() =>
+            Actions().Select(group => group.QuerySelector("[aria-haspopup=menu]")).OfType<IElement>();
+
+        static string? LabelOf(IElement action) =>
+            Choices.Collapse(action.QuerySelector("[data-part=label]")?.TextContent);
+
+        void ThrowIfOff(bool off)
+        {
+            if (off)
+            {
+                throw new InvalidOperationException($"The action \"{label}\" is off for the row with {row}.");
+            }
+        }
+    }
+
     /// <summary>Types this text into the search field of a grid with <c>ShowSearch</c> and commits it, as pressing
     /// Enter does, so it applies without waiting for typing to pause. An empty text clears the search. Throws when the
     /// grid has no search field.</summary>

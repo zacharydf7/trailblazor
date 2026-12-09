@@ -13,3 +13,4 @@ Trailblazor.Testing.Playwright.TbMultiSliderLocator.Thumbs.get -> Microsoft.Play
 Trailblazor.Testing.Playwright.TbMultiSliderLocator.ValuesAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<decimal>!>!
 Trailblazor.Testing.Playwright.TrailblazorPage.MultiSlider(Microsoft.Playwright.ILocator! slider) -> Trailblazor.Testing.Playwright.TbMultiSliderLocator!
 Trailblazor.Testing.Playwright.TrailblazorPage.MultiSlider(string! label) -> Trailblazor.Testing.Playwright.TbMultiSliderLocator!
+Trailblazor.Testing.Playwright.TbGridLocator.ChooseRowActionAsync(Trailblazor.Testing.Playwright.GridRowMatch! row, string! label) -> System.Threading.Tasks.Task!

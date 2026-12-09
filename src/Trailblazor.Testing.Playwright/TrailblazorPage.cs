@@ -2762,6 +2762,57 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         await AnsweredAsync(() => button.ClickAsync());
     }
 
+    /// <summary>Chooses the action labeled <paramref name="label"/> in the row <paramref name="row"/> matches, as a
+    /// user does, wherever its <c>TbActionColumn</c> shows it: it clicks the action's button or, when the action
+    /// doesn't fit, chooses it from the row's More actions menu. It first waits until the column has measured how
+    /// many actions fit and the rows show that many, and then until the app has run the action's <c>OnClick</c>.
+    /// Throws when the row shows no action with that label, or when the action is off for the row.</summary>
+    public async Task ChooseRowActionAsync(GridRowMatch row, string label)
+    {
+        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        // One poll reads both, since a second measure can replace the first before the rows show it.
+        var table = await Table.ElementHandleAsync();
+        await (await table.OwnerFrameAsync())!.WaitForFunctionAsync("""
+            table => [...table.querySelectorAll(':scope > thead [data-part=actions-ruler]')].every(ruler =>
+                /^\d+$/.test(ruler.dataset.measured ?? '') && ruler.dataset.measured === ruler.dataset.shown)
+            """, table);
+
+        var actions = (await FindRowAsync(row)).Locator(":scope > td > [data-part=actions]");
+        var exact = new Regex($@"^\s*{Regex.Escape(label)}\s*$");
+        var button = actions.Locator(":scope > .tb-button")
+            .Filter(new() { Has = Table.Page.Locator("[data-part=label]", new() { HasTextRegex = exact }) });
+        if (await button.CountAsync() > 0)
+        {
+            var action = new TbButtonLocator(scope, button.First);
+            if (await action.IsDisabledAsync())
+            {
+                throw new InvalidOperationException($"The action \"{label}\" is off for the row with {row}.");
+            }
+
+            await action.ClickAsync();
+            return;
+        }
+
+        foreach (var trigger in await actions.Locator("[aria-haspopup=menu]").AllAsync())
+        {
+            var menu = new TbMenuLocator(scope, trigger);
+            var item = (await menu.DrawnMenuAsync()).Locator("[role=menuitem]")
+                .Filter(new() { Has = Table.Page.Locator("[data-part=label]", new() { HasTextRegex = exact }) });
+            if (await item.CountAsync() > 0)
+            {
+                if (await item.First.GetAttributeAsync("aria-disabled") == "true")
+                {
+                    throw new InvalidOperationException($"The action \"{label}\" is off for the row with {row}.");
+                }
+
+                await menu.ChooseAsync(await item.First.GetAttributeAsync("aria-label") ?? label);
+                return;
+            }
+        }
+
+        throw new InvalidOperationException($"The row with {row} shows no action labeled \"{label}\".");
+    }
+
     /// <summary>Waits until the page is interactive, types this text into the search field of a grid with
     /// <c>ShowSearch</c> and presses Enter, and waits until the grid has the new search and the app has answered. An
     /// empty text clears the search. Throws when the grid has no search field.</summary>

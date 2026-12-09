@@ -22283,7 +22283,8 @@ public static class ExampleCatalog
                     + "its end for those that don't fit. Not `row-actions`, which is a row's Save and Cancel while it's "
                     + "edited."),
                 new("actions-ruler", "The hidden copy of an action column's actions in its header, which the column "
-                    + "measures. It carries `data-ready` once the arrow keys work."),
+                    + "measures. It carries `data-ready` once the arrow keys work, `data-measured` with how many "
+                    + "actions fit, and `data-shown` with how many the rows show as buttons."),
             ],
             Anatomy = """
                 <TbDataGrid Items="_items" AriaLabel="…" KeySelector="item => item.Id">
@@ -22312,6 +22313,9 @@ public static class ExampleCatalog
                     + "for `data-ready` on `[data-part=actions-ruler]` before pressing the arrow keys.",
                 "bUnit has no layout, so there every action stays a button and no More menu shows. In a browser, the "
                     + "column's width decides which actions are in the menu.",
+                "`ChooseRowActionAsync(row, \"Archive\")` chooses an action by its label from its button or the row's "
+                    + "More actions menu, in either kit, and throws when it's off for the row. With your own locators "
+                    + "in a browser, first wait until the ruler's `data-measured` equals its `data-shown`.",
                 "A failed load's row is `[data-part=\"failed\"]`; press its Retry button, or the button of your "
                     + "own `FailedContent`, by its name inside the grid.",
                 "`SearchAsync(\"ridge\")` types into the search field and commits it, in either kit; in Playwright it "

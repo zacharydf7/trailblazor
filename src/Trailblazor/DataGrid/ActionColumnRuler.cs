@@ -29,6 +29,10 @@ internal sealed class ActionColumnRuler : ComponentBase, IAsyncDisposable
     [Parameter, EditorRequired]
     public Action<int> OnFit { get; set; } = default!;
 
+    // How many actions the rows show, beside the count the script last measured, so a test can tell the rows caught up.
+    [Parameter]
+    public int Shown { get; set; }
+
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
         builder.OpenElement(0, "span");
@@ -36,8 +40,9 @@ internal sealed class ActionColumnRuler : ComponentBase, IAsyncDisposable
         builder.AddAttribute(2, "class", "tb-data-grid__actions-ruler");
         builder.AddAttribute(3, "aria-hidden", "true");
         builder.AddAttribute(4, "inert", true);
-        builder.AddElementReferenceCapture(5, element => _ruler = element);
-        builder.AddContent(6, Content);
+        builder.AddAttribute(5, "data-shown", Shown);
+        builder.AddElementReferenceCapture(6, element => _ruler = element);
+        builder.AddContent(7, Content);
         builder.CloseElement();
     }
 

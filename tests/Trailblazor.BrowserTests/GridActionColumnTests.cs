@@ -1,3 +1,5 @@
+using Trailblazor.Testing.Playwright;
+
 namespace Trailblazor.BrowserTests;
 
 public class GridActionColumnTests(BrowserFixture fixture) : BrowserTest(fixture)
@@ -95,6 +97,47 @@ public class GridActionColumnTests(BrowserFixture fixture) : BrowserTest(fixture
             await page.Locator("#box").EvaluateAsync("(box, width) => box.style.inlineSize = width + 'px'", width);
             await page.WaitForFunctionAsync(NoneCrowded, null, new() { Timeout = 5000 });
         }
+    }
+
+    // Without OpenGridAsync, so the helper has to wait out the first measure itself.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ChooseRowActionAsync_ShouldChooseTheActionWhereverItShows_WhenTheGridIsWideOrNarrow(
+        string browser)
+    {
+        foreach (var query in new[] { "", "?width=20rem" })
+        {
+            var page = await OpenAsync(browser, "/grid-action-column" + query);
+            var grid = page.Tb().Grid("Hikes");
+
+            await grid.ChooseRowActionAsync("Hike 2", "Delete");
+
+            await Expect(page.Locator("#chosen")).ToHaveTextAsync("Delete Hike 2");
+            var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                grid.ChooseRowActionAsync("Hike 3", "Archive"));
+            Assert.Contains("is off", error.Message);
+            error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                grid.ChooseRowActionAsync("Hike 3", "Share"));
+            Assert.Contains("shows no action labeled", error.Message);
+        }
+    }
+
+    // Until the script measures, every action shows as a button, so choosing one then could hit a button that is
+    // about to move into the menu.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ChooseRowActionAsync_ShouldWaitForTheFirstMeasure_WhenTheColumnsScriptIsSlow(string browser)
+    {
+        var (page, script) = await OpenWithAScriptHeldAsync(browser, "/grid-action-column?width=20rem",
+            "**/action-column.*js");
+
+        var choosing = page.Tb().Grid("Hikes").ChooseRowActionAsync("Hike 2", "Delete");
+        await Task.WhenAny(choosing, Task.Delay(1000, TestContext.Current.CancellationToken));
+        Assert.False(choosing.IsCompleted);
+        script.SetResult();
+        await choosing;
+
+        await Expect(page.Locator("#chosen")).ToHaveTextAsync("Delete Hike 2");
+        Assert.Equal(1, await page.GetByRole(AriaRole.Button, new() { Name = "More actions for Hike 2", Exact = true })
+            .CountAsync());
     }
 
     // The arrow keys work once the column's script has attached, which data-ready marks.

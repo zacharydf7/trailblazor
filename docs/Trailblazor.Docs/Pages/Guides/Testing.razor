@@ -1051,7 +1051,10 @@
                             <code>CollapseGroupAsync(group)</code> open and close a group by its heading, waiting for
                             a <code>DataProvider</code>'s rows. With <code>OnRowDelete</code>,
                             <code>DeleteRowAsync(row)</code> presses a row's Delete button, as it does in a grid
-                            that edits in batches with <code>Deletable</code>. With <code>NewItem</code>
+                            that edits in batches with <code>Deletable</code>. <code>ChooseRowActionAsync(row,
+                            label)</code> chooses a <code>TbActionColumn</code> action by its label, from its button
+                            or from the row's More actions menu; bUnit has no layout, so there every action shows as a
+                            button. With <code>NewItem</code>
                             and <code>OnRowAdd</code>, or <code>NewItem</code> and <code>OnBatchSave</code> in a grid
                             that edits in batches, <code>AddRowAsync</code> presses Add row, and <code>NewRow</code> is
                             the new row, in a batch grid the newest one added. <code>EditCellAsync(row, column,
@@ -2805,8 +2808,10 @@
             + "resizes it with Alt+R and the arrows, and `SearchAsync(text)` types in the search field. "
             + "`EditCellAsync(row, column, fill)` fills a cell's field and presses Enter, "
             + "`CancelCellEditAsync` presses Escape instead, and `EditRowAsync(row)` opens a row or form edit to fill "
-            + "and save or cancel. Rows are matched by any cell's text, or by `GridRowMatch.Cell(column, text)` or "
-            + "`GridRowMatch.Key(key)` where rows share a value "
+            + "and save or cancel. `ChooseRowActionAsync(row, label)` waits until the action column has measured, then "
+            + "chooses a row's action, whether it shows as a button or in the row's More actions menu. Rows are "
+            + "matched by any cell's text, or by `GridRowMatch.Cell(column, text)` or `GridRowMatch.Key(key)` where "
+            + "rows share a value "
             + "(`Row(column, text)` and `RowByKey(key)` find a row the same ways), "
             + "and a virtualized grid is scrolled until the row is drawn. All of these wait until the app has run its "
             + "callbacks, such as `SortsChanged`, `OnRowClick`, `OnCellEdit` or `StateChanged`. `RowsAsync()` and "

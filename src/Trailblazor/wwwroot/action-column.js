@@ -33,6 +33,7 @@ export function attachActionColumn(ruler, listener) {
         const widths = [...ruler.querySelectorAll('[data-ruler-action]')].map(widthOf);
         // The ruler draws before the actions join the column; until they do, there's nothing to fit.
         if (widths.length === 0) {
+            ruler.dataset.measured = 0;
             return;
         }
 
@@ -51,6 +52,8 @@ export function attachActionColumn(ruler, listener) {
             fit--;
         }
 
+        // Tests wait until the server's data-shown matches it, so the rows show what this measured.
+        ruler.dataset.measured = fit;
         if (fit !== reported) {
             reported = fit;
             callDotNet(listener, 'OnFit', fit);
@@ -116,6 +119,7 @@ export function attachActionColumn(ruler, listener) {
             table.removeEventListener('keydown', onKeyDown, true);
             table.removeEventListener('focusout', onFocusOut);
             delete ruler.dataset.ready;
+            delete ruler.dataset.measured;
         },
     };
 }

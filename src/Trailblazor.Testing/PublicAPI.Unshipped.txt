@@ -42,3 +42,4 @@ Trailblazor.Testing.TbMultiSliderDriver.MoveAsync(int index, decimal value) -> S
 Trailblazor.Testing.TbMultiSliderDriver.Values.get -> System.Collections.Generic.IReadOnlyList<decimal>!
 Trailblazor.Testing.TrailblazorMarkup.MultiSlider(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbMultiSliderDriver!
 Trailblazor.Testing.TrailblazorMarkup.MultiSlider(string! label) -> Trailblazor.Testing.TbMultiSliderDriver!
+Trailblazor.Testing.TbGridDriver.ChooseRowActionAsync(Trailblazor.Testing.GridRowMatch! row, string! label) -> System.Threading.Tasks.Task!

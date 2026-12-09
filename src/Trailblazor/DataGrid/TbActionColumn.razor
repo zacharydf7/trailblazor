@@ -98,6 +98,7 @@
         builder.AddComponentParameter(2, nameof(ActionColumnRuler.Content), Ruler);
         builder.AddComponentParameter(3, nameof(ActionColumnRuler.Version), Version);
         builder.AddComponentParameter(4, nameof(ActionColumnRuler.OnFit), (Action<int>)OnFit);
+        builder.AddComponentParameter(5, nameof(ActionColumnRuler.Shown), Math.Min(Fit, _actions.Count));
         builder.CloseComponent();
     };
 
