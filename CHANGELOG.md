@@ -184,6 +184,7 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 #### 2026-12-09
 
+- A small `TbDataGrid` or `TbTable` leaves a gap above and below a small control in a cell. Its cells set `--tb-control-height-sm` to the cell's height less `--tb-space-1` on each side, but no lower than 24px, so a small button or plain field there is 24px at the comfortable density instead of 32px; a field with its own buttons, such as a number field, is 26px. At the compact density, a small row is 30px instead of 24px, with the same controls. A row's details and the popovers and dialogs opened from a cell, such as a column's filter menu, keep the page's sizes (#1076).
 - `TbMentionInput` gains `Start` and `End`, rendered in the box's `[data-part=start]` and `[data-part=end]` as on a text field (#714).
 - With `AllowLanguage`, the new `Languages` parameter gives `TbRichTextEditor` a Language menu: an author puts the selected text, or the paragraph at the caret, in one of the app's languages, or takes its language off, so a screen reader reads a French quote in French. Playwright's `SetLanguageAsync` chooses from it (#1022).
 - A tree grid's dragged row, and an item dragged into a tree view from another list of its `MoveGroup`, now land after an open row when dropped on the bottom edge of the last row of the open row's branch with the pointer under its indent, as a drag within a tree view already does. The drop line starts at that level. Before, they landed after that last row (#1074).

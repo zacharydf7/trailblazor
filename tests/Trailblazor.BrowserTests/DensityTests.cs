@@ -12,7 +12,7 @@ public class DensityTests(BrowserFixture fixture) : BrowserTest(fixture)
         ("accordion", ".tb-accordion__trigger", "min-height", "44px", "32px", null),
         ("list", ".tb-list__item", "min-height", "44px", "32px", null),
         ("chip", ".tb-chip:not(.tb-chip--small, .tb-chip--large)", "height", "32px", "24px", null),
-        ("table", ".tb-table--small td", "height", "32px", "24px", null),
+        ("table", ".tb-table--small td", "height", "32px", "30px", null),
         ("tree-view", ".tb-tree__item", "min-height", "32px", "28px", null),
         ("listbox", "[role=option]", "min-height", "40px", "36px", null),
         ("menu", "[role=menuitem]", "min-height", "32px", "28px", "Actions"),

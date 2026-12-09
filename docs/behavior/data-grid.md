@@ -297,6 +297,7 @@ Familiar apps: Excel, Google Sheets, Outlook's message list, File Explorer's det
 ## Styles
 
 - [x] Its styles are in `data-grid.css`, which it links as it renders. On a static or prerendered page, the link is in the HTML the server sends, so it loads before the page is interactive. On an interactive page only one of the data grids links it, however many the page shows. Until the file applies, the data grid is invisible, though it keeps its space, so it never shows unstyled. `StylesheetLinkBrowserTests.StylesheetLink_ShouldStyleEachComponentBeforeItShows_WhenAStaticPageLoads`, `StylesheetLinkBrowserTests.StylesheetLink_ShouldKeepEachComponentStyled_WhenThePageBecomesInteractive`, `trailblazor.css`, `data-grid.css`
+- [x] A small button or field in a small grid's cell leaves a gap above and below it, at the comfortable and the compact density, a field with its own buttons included: in a small grid a small control shrinks to the cell's height less `--tb-space-1` on each side, but no lower than 24px, and a compact small row is 30px. A small control in a row's details or in a popover opened from a cell keeps the page's size. `GridCellsTests.SmallGrid_ShouldLeaveAGapAboveAndBelowASmallControl_WhenComfortableOrCompact`, `GridCellsTests.SmallGrid_ShouldKeepThePageSizeForAControlInARowsDetailsOrAPopover_WhenComfortableOrCompact`
 
 ## Not applicable
 

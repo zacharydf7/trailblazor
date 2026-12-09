@@ -10138,8 +10138,28 @@
     /* A grid's own cells only, so a grid inside a row's details keeps its own size. */
     .tb-table--small :is(th, td),
     .tb-data-grid--small > .tb-data-grid__scroll > .tb-data-grid__table > * > tr > :is(th, td) {
-        height: max(1.5rem, calc(var(--tb-table-row-height, var(--tb-row-height)) - 0.75rem));
+        --_tb-small-cell-height: max(1.875rem, calc(var(--tb-table-row-height, var(--tb-row-height)) - 0.75rem));
+        height: var(--_tb-small-cell-height);
         padding-block: 0;
+    }
+
+    /* A small control is as tall as a small row, so in one it shrinks to leave a gap above and below, but no lower
+       than the 24px target WCAG 2.5.8 asks for. A small row is at least 30px, so a field with its own 24px buttons,
+       26px tall, keeps a gap too. A row's details, popovers and dialogs hold content of their own sizes. */
+    .tb-table--small,
+    .tb-data-grid--small {
+        --_tb-page-control-height-sm: var(--tb-control-height-sm);
+    }
+
+    .tb-table--small :is(th, td),
+    .tb-data-grid--small > .tb-data-grid__scroll > .tb-data-grid__table > * > tr
+        > :is(th, td):not(.tb-data-grid__detail-cell) {
+        --tb-control-height-sm: max(24px, calc(var(--_tb-small-cell-height) - 2 * var(--tb-space-1)));
+    }
+
+    .tb-table--small :is(th, td) :is([popover], dialog),
+    .tb-data-grid--small > .tb-data-grid__scroll > .tb-data-grid__table > * > tr > :is(th, td) :is([popover], dialog) {
+        --tb-control-height-sm: var(--_tb-page-control-height-sm);
     }
 
     .tb-table--large :is(th, td),

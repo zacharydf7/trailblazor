@@ -21020,7 +21020,9 @@ public static class ExampleCatalog
                     + "buttons.\n\nEach `TbColumn` shows a `Field` and takes its value type from it, so a "
                     + "column of `trail => trail.LengthKm` holds a `double`. A `TbTemplateColumn`, such as Plan here, "
                     + "has no field: it draws each cell with its `CellTemplate`, which can hold buttons, and needs a "
-                    + "`Title` or an `Id`.",
+                    + "`Title` or an `Id`. Give the buttons and fields in a cell `Size.Small`: they fit a medium or "
+                    + "large row at the comfortable density, and in a small grid they shrink to fit at either density, "
+                    + "with a gap above and below.",
                     typeof(DataGridExample)),
                 new("row-click", "Clicking a row", "With a `SelectionMode` set, a click on a row selects it, unless the "
                     + "click lands on a button, link or field inside the row. `RowClickSelects=\"false\"` leaves "

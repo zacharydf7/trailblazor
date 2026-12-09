@@ -1,0 +1,59 @@
+@page "/grid-small-controls"
+
+@* A small grid and a small table whose cells hold a filled small button and small fields, the controls closest to a
+   small row's height. The first row's details and the second row's popover hold small buttons that keep the page's
+   size, as the one outside both does. *@
+<TbButton Size="Size.Small" data-testid="reference">Reference</TbButton>
+
+<TbDataGrid TItem="Hike" Items="_hikes" AriaLabel="Hikes" KeySelector="hike => hike.Id" Size="Size.Small"
+            ExpandedItems="_expanded">
+    <ChildContent>
+        <TbColumn Field="hike => hike.Name" />
+        <TbTemplateColumn Title="Actions" Id="actions">
+            <CellTemplate>
+                <TbButton Size="Size.Small" aria-label="@($"Plan {context.Name}")">Plan</TbButton>
+            </CellTemplate>
+        </TbTemplateColumn>
+        <TbTemplateColumn Title="Note" Id="note">
+            <CellTemplate>
+                <TbTextField TValue="string" Size="Size.Small" AriaLabel="@($"Note on {context.Name}")" />
+            </CellTemplate>
+        </TbTemplateColumn>
+        <TbTemplateColumn Title="Hikers" Id="hikers">
+            <CellTemplate>
+                <TbNumberField TValue="int?" Size="Size.Small" AriaLabel="@($"Hikers on {context.Name}")" />
+            </CellTemplate>
+        </TbTemplateColumn>
+        <TbTemplateColumn Title="Gear" Id="gear">
+            <CellTemplate>
+                @if (context.Id == 2)
+                {
+                    <TbPopover Label="Gear">
+                        <TbButton Size="Size.Small" data-testid="popover-button">Pack</TbButton>
+                    </TbPopover>
+                }
+            </CellTemplate>
+        </TbTemplateColumn>
+    </ChildContent>
+    <DetailTemplate>
+        <TbButton Size="Size.Small" data-testid="detail-button">Book @context.Name</TbButton>
+    </DetailTemplate>
+</TbDataGrid>
+
+<TbTable aria-label="Huts" Size="Size.Small" data-testid="table">
+    <thead><tr><th scope="col">Hut</th><th scope="col">Actions</th></tr></thead>
+    <tbody>
+        <tr>
+            <td>Alder Hut</td>
+            <td data-column="actions"><TbButton Size="Size.Small">Book Alder Hut</TbButton></td>
+        </tr>
+    </tbody>
+</TbTable>
+
+@code {
+    private static readonly List<Hike> Hikes = [new(1, "Pine Hollow"), new(2, "Eagle Ridge")];
+    private readonly List<Hike> _hikes = Hikes;
+    private readonly IReadOnlyCollection<Hike> _expanded = [Hikes[0]];
+
+    private sealed record Hike(int Id, string Name);
+}

@@ -314,6 +314,54 @@ public class GridCellsTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(name).ToHaveCSSAsync("outline-color", await SystemColorAsync(page, "CanvasText"));
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SmallGrid_ShouldLeaveAGapAboveAndBelowASmallControl_WhenComfortableOrCompact(string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-small-controls");
+
+        foreach (var density in new[] { "comfortable", "compact" })
+        {
+            await page.Locator("html").EvaluateAsync("(html, density) => html.dataset.tbDensity = density", density);
+            // A number field's steppers make it 26px tall, 2px more than a plain small field.
+            foreach (var (cell, control) in new[]
+            {
+                ("tr[data-key='1'] td[data-column=actions]", "button"),
+                ("tr[data-key='1'] td[data-column=note]", "[data-part=control]"),
+                ("tr[data-key='1'] td[data-column=hikers]", "[data-part=control]"),
+                ("[aria-label=Huts] td[data-column=actions]", "button"),
+            })
+            {
+                var gaps = await page.Locator(cell).EvaluateAsync<double[]>(
+                    "(cell, control) => { const box = cell.getBoundingClientRect(); "
+                    + "const inner = cell.querySelector(control).getBoundingClientRect(); "
+                    + "return [inner.top - box.top, box.bottom - inner.bottom, inner.height]; }", control);
+                Assert.True(gaps[..2].All(gap => gap >= 1), $"{cell} at {density}: {string.Join(", ", gaps)}");
+                // WCAG 2.5.8 asks for a 24px target, which a compact small cell would shrink a control below.
+                Assert.True(gaps[2] >= 23.5, $"{cell} at {density} is {gaps[2]}px tall");
+            }
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SmallGrid_ShouldKeepThePageSizeForAControlInARowsDetailsOrAPopover_WhenComfortableOrCompact(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-small-controls");
+
+        foreach (var density in new[] { "comfortable", "compact" })
+        {
+            await page.Locator("html").EvaluateAsync("(html, density) => html.dataset.tbDensity = density", density);
+            var expected = (await page.GetByTestId("reference").BoundingBoxAsync())!.Height;
+            await page.GetByRole(AriaRole.Button, new() { Name = "Gear" }).ClickAsync();
+            await Expect(page.GetByTestId("popover-button")).ToBeVisibleAsync();
+
+            Assert.Equal(expected, (await page.GetByTestId("detail-button").BoundingBoxAsync())!.Height, 0.5);
+            Assert.Equal(expected, (await page.GetByTestId("popover-button").BoundingBoxAsync())!.Height, 0.5);
+            await page.Keyboard.PressAsync("Escape");
+            await Expect(page.GetByTestId("popover-button")).ToBeHiddenAsync();
+        }
+    }
+
     private async Task<IPage> OpenReadyAsync(string browser)
     {
         var page = await OpenAsync(browser, "/grid-cells");
