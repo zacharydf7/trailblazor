@@ -266,6 +266,53 @@ public class TbFormValidatorTests : BunitContext
     }
 
     [Fact]
+    public async Task Dispose_ShouldDropTheValidatorsMessages_WhenTheEditContextOutlivesTheForm()
+    {
+        var context = new EditContext(_trip);
+        var first = Render<TbForm>(parameters => parameters.Add(form => form.EditContext, context)
+            .Add(form => form.Validator, Check)
+            .Add(form => form.ChildContent, builder =>
+                AddField(builder, 0, "Name", _trip.Name, value => _trip.Name = value, () => _trip.Name)));
+        first.Find("input").Change("Al");
+        await first.InvokeAsync(() => _calls[0].Answer.SetResult(Found((nameof(Trip.Name), ShortName))));
+
+        await DisposeComponentsAsync();
+        var submitted = 0;
+        var second = Render<TbForm>(parameters => parameters.Add(form => form.EditContext, context)
+            .Add(form => form.OnValidSubmit, (EditContext _) => submitted++));
+        await second.Find("form").SubmitAsync();
+
+        Assert.Equal(1, submitted);
+    }
+
+    [Fact]
+    public async Task Dispose_ShouldMakeAnotherFormOnTheEditContextValid_WhenTheValidatorFoundAProblem()
+    {
+        var context = new EditContext(_trip);
+        var first = Render<Shown>(parameters => parameters.Add(shown => shown.ChildContent, builder =>
+        {
+            builder.OpenComponent<TbForm>(0);
+            builder.AddComponentParameter(1, nameof(TbForm.EditContext), context);
+            builder.AddComponentParameter(2, nameof(TbForm.Validator),
+                (Func<object, string?, CancellationToken, Task<IDictionary<string, string[]>>>)Check);
+            builder.AddComponentParameter(3, nameof(TbForm.ChildContent), (RenderFragment)(field =>
+                AddField(field, 0, "Name", _trip.Name, value => _trip.Name = value, () => _trip.Name)));
+            builder.CloseComponent();
+        }));
+        var valid = true;
+        Render<TbForm>(parameters => parameters.Add(form => form.EditContext, context)
+            .Add(form => form.IsValid, valid)
+            .Add(form => form.IsValidChanged, (bool now) => valid = now));
+        first.Find("input").Change("Al");
+        await first.InvokeAsync(() => _calls[0].Answer.SetResult(Found((nameof(Trip.Name), ShortName))));
+        Assert.False(valid);
+
+        first.Render(parameters => parameters.Add(shown => shown.Show, false));
+
+        Assert.True(valid);
+    }
+
+    [Fact]
     public void Render_ShouldThrow_WhenGivenAValidatorWithoutAModel()
     {
         var thrown = Assert.Throws<InvalidOperationException>(() => Render<TbForm>(parameters => parameters
@@ -320,6 +367,24 @@ public class TbFormValidatorTests : BunitContext
         public string? Name { get; set; }
 
         public string? Code { get; set; }
+    }
+
+    // Takes its content away when Show turns false, as a stepper does with a step's form.
+    private sealed class Shown : ComponentBase
+    {
+        [Parameter]
+        public bool Show { get; set; } = true;
+
+        [Parameter]
+        public RenderFragment? ChildContent { get; set; }
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            if (Show)
+            {
+                builder.AddContent(0, ChildContent);
+            }
+        }
     }
 
     // Checks the trip whenever the edit context asks, as an edit context validator component does.
