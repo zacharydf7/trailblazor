@@ -108,7 +108,7 @@ export function checkTokens() {
     const names = { set: new Set(), read: new Set() };
     [...document.styleSheets].filter(sheet => !sheet.href?.includes('/_content/Trailblazor/'))
         .forEach(sheet => appNames(readable(sheet), names));
-    document.querySelectorAll('[style*="--tb-"]').forEach(element => {
+    /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('[style*="--tb-"]')).forEach(element => {
         [...element.style].filter(name => name.startsWith('--tb-')).forEach(name => names.set.add(name));
         [...element.getAttribute('style').matchAll(used)].forEach(([, name]) => names.read.add(name));
     });

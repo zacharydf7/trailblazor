@@ -428,7 +428,8 @@ budget of 1,527,300, and the budget went to 1,540,000. The form's `ShowErrorsAsy
 attributes (#1034) and the rest of the changes from the rc.2 port report (#1065) took it from 1,529,109 to 1,543,957,
 and the budget to 1,559,400. Checking a form's fields as the user leaves them (#1048), `TbButton.AvailableAt` (#1050),
 toolbar toggles (#1051), the dialog changes (#1052) and error tooltips (#1053) took it to 1,561,365, and the budget to
-1,577,000.
+1,577,000. The warning about misspelled tokens (#1063), whose list of token names is about 2,100 bytes gzipped, took the
+gzipped scripts to 337,105 bytes, past their budget of 336,700, and the budget went to 354,000.
 
 ## Scrolling a large grid
 

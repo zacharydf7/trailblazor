@@ -8,7 +8,7 @@ set -euo pipefail
 trailblazor_wasm_budget=1577000
 css_gzip_budget=76900
 component_css_gzip_budget=30500
-js_gzip_budget=336700
+js_gzip_budget=354000
 
 # The components that link a stylesheet of their own, which only the pages that show one of them load.
 components=(chart data-grid dock-manager rich-text-editor scheduler tabs)
