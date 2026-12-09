@@ -393,21 +393,23 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     /// rows' content, so a click on a row's text selects the row. Its context says where an item inserted there would
     /// go: below an open row, its first child, even in an empty parent (see <see cref="HasChildren"/>); below any other
     /// row, including an open one whose children are loading or failed to load, the place after it. The first row also
-    /// has one above it.</summary>
+    /// has one above it. The last row of an open row's branch has slots for the place after that open row and after
+    /// each enclosing open row whose branch ends there too, side by side, shallowest first.</summary>
     [Parameter]
     public RenderFragment<TreeInsertContext<TItem>>? InsertTemplate { get; set; }
 
     /// <summary>Renders only the rows in view, and a few either side, so a tree of tens of thousands of rows stays
-    /// quick. Every row is then <see cref="ItemSize"/> tall. Give the tree a height to scroll in, or let the page
-    /// scroll it. It needs <see cref="Items"/>, since <see cref="TbTreeItem{TItem}"/>s draw their rows where they are
-    /// written.</summary>
+    /// quick. Every row is then one height: the density's, or <see cref="ItemSize"/> when set. Give the tree a height
+    /// to scroll in, or let the page scroll it. It needs <see cref="Items"/>, since <see cref="TbTreeItem{TItem}"/>s
+    /// draw their rows where they are written.</summary>
     [Parameter]
     public bool Virtualize { get; set; }
 
-    /// <summary>The height of every row, in pixels, when <see cref="Virtualize"/> is on. Defaults to 32, the
-    /// comfortable row height; use 28 with <see cref="Density.Compact"/>.</summary>
+    /// <summary>The height of every row, in pixels, when <see cref="Virtualize"/> is on. When null, the default, rows
+    /// take <c>--tb-tree-item-height</c> when it is set, or else the density's item height: 32 comfortable, 28
+    /// compact.</summary>
     [Parameter]
-    public float ItemSize { get; set; } = 32;
+    public float? ItemSize { get; set; }
 
     /// <summary>A label the tree's use is counted under, such as <c>"folders"</c>, so the app can see how people use it
     /// through the <c>Trailblazor</c> meter: shown when it renders, and used with the action <c>expand</c>,
@@ -1209,9 +1211,9 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
 
             open.Push(index);
         }
-
-        static int LevelOf(TreeRow<TItem> row) => row.IsItem ? row.Node.Level : row.Node.Level + 1;
     }
+
+    private static int LevelOf(TreeRow<TItem> row) => row.IsItem ? row.Node.Level : row.Node.Level + 1;
 
     private bool IsOpen(TreeNode<TItem> node) => node.HasChildren && !_closedWhileFiltering.Contains(node.Key)
         && (_expanded.Contains(node.Key) || _matchAncestors.Contains(node.Key));
@@ -1482,16 +1484,63 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     // A slot below an open row inserts its first child, even in an empty one, unless its children are loading or
     // failed to load; otherwise it inserts just after the row. A row with no value can't be named as the parent, so no
     // slot goes inside one.
-    private TreeInsertContext<TItem>? InsertBelow(TreeNode<TItem> node)
+    private TreeInsertContext<TItem>? InsertBelow(TreeNode<TItem> node) =>
+        InsertParent(node) != node ? InsertAfter(node) : HasValue(node) ? new(node.Item, 0) : null;
+
+    private TreeInsertContext<TItem>? InsertAfter(TreeNode<TItem> node) =>
+        node.Parent is { } parent && !HasValue(parent) ? null
+            : new(node.Parent is null ? default : node.Parent.Item, Siblings(node).ToList().IndexOf(node) + 1);
+
+    // Open rows whose branch ends at this row, nearest first: each one the next row isn't inside, this row included
+    // when it's open and empty.
+    private IEnumerable<TreeNode<TItem>> BranchesEndedAt(int index)
     {
-        var parent = InsertParent(node);
-        if (parent is not null && !HasValue(parent))
+        var node = _rows[index].Node;
+        var nextLevel = index + 1 < _rows.Count ? LevelOf(_rows[index + 1]) : 1;
+        IEnumerable<TreeNode<TItem>> open = InsertParent(node) == node ? [node, .. node.Ancestors()] : node.Ancestors();
+        return open.TakeWhile(branch => branch.Level >= nextLevel);
+    }
+
+    // The last row of an open branch has a slot after each open row the branch ends, shallowest first, beside its own,
+    // so an item can go after an open row as well as among its children.
+    private List<InsertPlace> InsertsBelow(TreeNode<TItem> node, int index)
+    {
+        List<InsertPlace> places = [];
+        foreach (var branch in BranchesEndedAt(index).Reverse())
         {
-            return null;
+            if (InsertAfter(branch) is { } after)
+            {
+                places.Add(new(after, branch.Parent));
+            }
         }
 
-        return parent == node ? new(node.Item, 0)
-            : new(parent is null ? default : parent.Item, Siblings(node).ToList().IndexOf(node) + 1);
+        if (InsertBelow(node) is { } own)
+        {
+            places.Add(new(own, InsertParent(node), Own: true));
+        }
+
+        return places;
+    }
+
+    // A slot's place and the row its item would go inside, null among the roots, which sets the level it sits at.
+    private readonly record struct InsertPlace(TreeInsertContext<TItem> Context, TreeNode<TItem>? Parent,
+        bool Own = false)
+    {
+        public int Level => (Parent?.Level ?? 0) + 1;
+    }
+
+    // The parents of the slots after the open rows this row ends, with their versions, so the row draws again when one
+    // changes. A slot's index changes only with a sibling before its open row, which moves this row too.
+    private int InsertsVersion(int index)
+    {
+        var version = new HashCode();
+        foreach (var branch in BranchesEndedAt(index))
+        {
+            version.Add(branch.Parent?.Key);
+            version.Add(branch.Parent is { } parent ? RowVersion?.Invoke(parent.Item) : null);
+        }
+
+        return version.ToHashCode();
     }
 
     private TreeNode<TItem>? InsertParent(TreeNode<TItem> node) =>
@@ -2258,7 +2307,8 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         (object, object?)? insertParent = InsertTemplate is not null && InsertParent(node) is { } parent
             ? (parent.Key, RowVersion?.Invoke(parent.Item)) : null;
         builder.AddComponentParameter(1, nameof(TreeItemRow.State), new TreeRowState(_rowsVersion,
-            InsertTemplate is null ? 0 : index, insertParent, place,
+            InsertTemplate is null ? 0 : index, insertParent,
+            InsertTemplate is null ? 0 : InsertsVersion(index), place,
             Virtualize ? _inside[index] : null, node.Id == focusId, row.SetSize, row.Position,
             DrawsByVersion ? context with { Item = default! } : context, RowVersion?.Invoke(node.Item),
             Equals(_rename?.Key, node.Key) ? _rename : null, Equals(_menuMoves?.Key, node.Key) ? _menuMoves : null));

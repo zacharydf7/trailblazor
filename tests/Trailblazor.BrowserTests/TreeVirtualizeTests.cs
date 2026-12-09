@@ -87,6 +87,40 @@ public class TreeVirtualizeTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(tree.Locator("[role=treeitem][data-text='Number 2000']")).ToBeInViewportAsync();
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tree_ShouldTakeTheDensitysRowHeight_WhenItHasNoItemSize(string browser)
+    {
+        var page = await OpenAsync(browser, "/tree-virtualize");
+        var tree = page.GetByRole(AriaRole.Tree, new() { Name = "Compact rows" });
+        await Expect(tree).ToHaveAttributeAsync("data-ready", "");
+        var row = tree.Locator("[role=treeitem][data-text='Number 1']");
+        Assert.Equal(28, await row.EvaluateAsync<double>("row => row.getBoundingClientRect().height"), 0.5);
+
+        await tree.EvaluateAsync("tree => tree.scrollTop = 1000 * 28");
+
+        var far = tree.Locator("[role=treeitem][data-text='Number 1001']");
+        await Expect(far).ToBeInViewportAsync();
+        var gap = await far.EvaluateAsync<double>(
+            "row => row.getBoundingClientRect().top - row.parentElement.getBoundingClientRect().top");
+        Assert.InRange(gap, -2, 2);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tree_ShouldRenderOnlyTheRowsNearItsView_WhenItsRowsArriveAfterItAttaches(string browser)
+    {
+        var page = await OpenAsync(browser, "/tree-virtualize");
+        // An empty tree has the group role until it has rows, so it's found by its label.
+        var tree = page.Locator(".tb-tree[aria-label='Late rows']");
+        await Expect(tree).ToHaveAttributeAsync("data-ready", "");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Fetch late rows" }).ClickAsync();
+
+        await Expect(tree.Locator("[role=treeitem][data-text='Number 1']")).ToBeVisibleAsync();
+        await page.WaitForTimeoutAsync(300);
+        // About seven rows show; the tree keeps a few dozen either side, not one row for each pixel of its height.
+        Assert.InRange(await tree.Locator("[role=treeitem]").CountAsync(), 7, 60);
+    }
+
     private static ILocator Tree(IPage page) => page.GetByRole(AriaRole.Tree, new() { Name = Atlas });
 
     private static ILocator Row(IPage page, string text) =>

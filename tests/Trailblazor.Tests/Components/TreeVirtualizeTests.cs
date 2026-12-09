@@ -33,6 +33,16 @@ public class TreeVirtualizeTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldLeaveTheRowHeightToTheDensity_WhenItemSizeIsNotGiven()
+    {
+        var byDensity = RenderPlaces(Flat);
+        var sized = RenderPlaces(Flat, parameters => parameters.Add(tree => tree.ItemSize, 40.5f));
+
+        Assert.Null(byDensity.Find("[role=tree]").GetAttribute("style"));
+        Assert.Equal("--_tb-tree-row-size: 40.5px", sized.Find("[role=tree]").GetAttribute("style"));
+    }
+
+    [Fact]
     public void Render_ShouldGiveEachRenderedRowItsItemsAttributes_WhenVirtualized()
     {
         var cut = RenderPlaces(Flat, parameters => parameters.Add(tree => tree.ItemAttributes,

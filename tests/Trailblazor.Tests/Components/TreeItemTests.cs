@@ -369,8 +369,24 @@ public class TreeItemTests : BunitContext
                 builder.AddContent(0, "+");
             }));
 
-        Assert.Equal(2, cut.FindAll("[data-part=insert]").Count);
-        Assert.Equal([new(null, 0), new(null, 2)], slots.Distinct());
+        Assert.Equal(3, cut.FindAll("[data-part=insert]").Count);
+        Assert.Equal([new(null, 0), new(null, 1), new(null, 2)], slots.Distinct().OrderBy(slot => slot.Index));
+        // The slot below guide adds after Guides, so it sits at Guides' level rather than guide's.
+        Assert.Equal("--_tb-tree-level: 0",
+            cut.Find("[data-part=item][data-text=guide] > .tb-tree__inserts").GetAttribute("style"));
+    }
+
+    [Fact]
+    public void TreeItem_ShouldWidenTheSlotBeforeALevelWithNoSlot_WhenTheRowsBranchIsInsideOneWithNoValue()
+    {
+        Row[] rows = [new("guides", [new("intro", [new("start", [])])], "Guides", NoValue: true)];
+        var cut = RenderFiles(rows, parameters => parameters.Add(tree => tree.InitialExpandDepth, 2)
+            .Add(tree => tree.InsertTemplate, _ => builder => builder.AddContent(0, "+")));
+
+        // Below start, the slot after Guides spans its own level and intro's, which has no slot, so start's own slot
+        // sits at start's level.
+        var slots = cut.FindAll("[data-part=item][data-text=start] > .tb-tree__inserts > [data-part=insert]");
+        Assert.Equal(["--_tb-tree-levels: 2", null], slots.Select(slot => slot.GetAttribute("style")));
     }
 
     [Fact]

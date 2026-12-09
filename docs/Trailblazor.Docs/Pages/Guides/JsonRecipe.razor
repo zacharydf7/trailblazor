@@ -125,8 +125,8 @@
             </li>
             <li>
                 An object's or array's own add button adds at its end, even while it's closed. When its last value is
-                an open object or array, no slot reaches that place: the slots below that value, and below each row
-                inside it, all add inside it.
+                an open object or array, the last row inside that value also has a slot for the outer level, which adds
+                after the value.
             </li>
             <li>
                 A new value is <code>null</code>. In an object it gets a key no other value there has, such as

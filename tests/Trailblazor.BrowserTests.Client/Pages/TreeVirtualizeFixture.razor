@@ -4,9 +4,22 @@
 <TbButton OnClick="Load">Load</TbButton>
 <TbTreeView TItem="int" TKey="int" AriaLabel="Numbers" Items="_numbers" ItemText="@(number => $"Number {number}")"
             Virtualize="@(_numbers.Count > 100)" Style="block-size: 12rem" />
+@* A virtualized tree with no ItemSize in a compact region, whose rows take the region's height. *@
+<div data-tb-density="compact">
+    <TbTreeView TItem="int" TKey="int" AriaLabel="Compact rows" Items="Many" ItemText="@(number => $"Number {number}")"
+                Virtualize Style="block-size: 12rem" />
+</div>
+
+@* A virtualized tree that has no rows when it attaches, as one whose items are still being fetched. *@
+<TbButton OnClick="() => _late = Many">Fetch late rows</TbButton>
+<TbTreeView TItem="int" TKey="int" AriaLabel="Late rows" Items="_late" ItemText="@(number => $"Number {number}")"
+            Virtualize Style="block-size: 12rem" />
 
 @code {
+    private static readonly List<int> Many = [.. Enumerable.Range(1, 2000)];
+
     private List<int> _numbers = [1, 2, 3];
+    private List<int> _late = [];
 
     private void Load() => _numbers = [.. Enumerable.Range(1, 2000)];
 }

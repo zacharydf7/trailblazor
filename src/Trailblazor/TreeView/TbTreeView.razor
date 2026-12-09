@@ -20,8 +20,7 @@
      data-move-positions="@(OnMove.HasDelegate ? MovePositions.ToAttribute() : null)"
      data-group="@MoveGroup" data-list-id="@MoveListId"
      data-follows-focus="@(FollowsFocus ? "" : null)" data-no-typeahead="@(TypeAhead ? null : "")"
-     data-row-size="@(Virtualize ? RowSize : null)"
-     style="@(Virtualize ? Styles.Join($"--_tb-tree-row-size: {RowSize}px", Style) : Style)"
+     style="@(Virtualize && ItemSize is { } size ? Styles.Join($"--_tb-tree-row-size: {Px(size)}", Style) : Style)"
      class="@ClassNames.Join("tb-tree", Disabled ? "tb-tree--disabled" : null,
                 Virtualize ? "tb-tree--virtual" : null, InsertTemplate is null ? null : "tb-tree--inserts", Class)">
     @ChildContent
@@ -148,7 +147,8 @@
                         valued ? ItemClass?.Invoke(node.Item) : null)"
              @onclick="_rowClick.For(node.Key)" @ondblclick="_rowDoubleClick.For(node.Key)"
              @onclick:stopPropagation="Nested" @ondblclick:stopPropagation="Nested">
-            <span data-part="toggle" aria-hidden="true" class="@ClassNames.Join("tb-tree__toggle", Classes?.Toggle)"
+            <span data-part="@(node.HasChildren ? "toggle" : "toggle-space")" aria-hidden="true"
+                  class="@ClassNames.Join("tb-tree__toggle", Classes?.Toggle)"
                   @onclick="_toggle.For(node.Key)" @onclick:stopPropagation @ondblclick:stopPropagation>
                 @if (node.HasChildren)
                 {
@@ -211,12 +211,18 @@
                         @InsertTemplate(new(default, 0))
                     </span>
                 }
-                @if (InsertBelow(node) is { } below)
+                var below = InsertsBelow(node, index);
+                @if (below is [{ Own: true } own])
                 {
-                    <span data-part="insert" class="@ClassNames.Join("tb-tree__insert", Classes?.Insert)"
-                          @onclick:stopPropagation
-                          @ondblclick:stopPropagation @onkeydown:stopPropagation>
-                        @InsertTemplate(below)
+                    @InsertSlot(own.Context)
+                }
+                else if (below.Count > 0)
+                {
+                    <span class="tb-tree__inserts" style="--_tb-tree-level: @(below[0].Level - 1)">
+                        @for (var i = 0; i < below.Count; i++)
+                        {
+                            @InsertSlot(below[i].Context, i + 1 < below.Count ? below[i + 1].Level - below[i].Level : 1)
+                        }
                     </span>
                 }
             }
@@ -226,7 +232,14 @@
     // Rows with insert slots or move handles are named by their content and end alone, leaving those controls out.
     private bool NamesRowsByParts => InsertTemplate is not null || (ShowMoveHandles && OnMove.HasDelegate);
 
-    private string RowSize => ItemSize.ToString(CultureInfo.InvariantCulture);
+    private RenderFragment InsertSlot(TreeInsertContext<TItem> slot, int levels = 1) =>
+        @<span data-part="insert" class="@ClassNames.Join("tb-tree__insert", Classes?.Insert)"
+               style="@(levels > 1 ? $"--_tb-tree-levels: {levels}" : null)" @onclick:stopPropagation
+               @ondblclick:stopPropagation @onkeydown:stopPropagation>
+            @InsertTemplate!(slot)
+        </span>;
+
+    private static string Px(float size) => $"{size.ToString(CultureInfo.InvariantCulture)}px";
 
     // Keys the spacer that stands for the rows a virtualized tree leaves out, apart from any item's key.
     private sealed record Gap(int Start);

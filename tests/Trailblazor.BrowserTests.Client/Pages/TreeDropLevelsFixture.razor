@@ -1,0 +1,14 @@
+@page "/tree-drop-levels"
+
+@* A branch three levels deep, Trip > Day 1 > Trailhead, whose last row ends two open rows, and a root after it. *@
+<TbTreeView TItem="Place" TKey="string" AriaLabel="Levels" Items="_places" KeySelector="place => place.Name"
+            ChildrenSelector="place => place.Children" ItemText="place => place.Name" InitialExpandDepth="2"
+            OnMove="@(move => _moved = $"{move.Items[0].Name} {move.Position} {move.Target?.Name}")" />
+<output data-testid="moved">@_moved</output>
+
+@code {
+    private readonly List<Place> _places = [new("Trip", [new("Day 1", [new("Trailhead")])]), new("Camp")];
+    private string _moved = "";
+
+    private sealed record Place(string Name, List<Place>? Children = null);
+}

@@ -10500,6 +10500,7 @@
 
     /* Every row of a virtualized tree is one size, so a spacer can stand in for the rows it leaves out. */
     .tb-tree--virtual {
+        --_tb-tree-row-size: var(--tb-tree-item-height, var(--tb-item-height));
         overflow-y: auto;
     }
 
@@ -10769,6 +10770,20 @@
         box-shadow: inset 0 -2px 0 var(--_tb-tree-drop);
     }
 
+    /* A drop after an open row, shown on the last row of its branch, draws its line from the open row's level. */
+    .tb-tree__item[data-drop="after"][data-drop-level] {
+        box-shadow: none;
+    }
+
+    .tb-tree__item[data-drop="after"][data-drop-level]::after {
+        position: absolute;
+        inset-block-end: 0;
+        inset-inline: calc(var(--_tb-tree-drop-level) * var(--tb-tree-indent)) 0;
+        border-block-end: 2px solid var(--_tb-tree-drop);
+        content: "";
+        pointer-events: none;
+    }
+
     .tb-tree__item[data-drop="inside"] {
         box-shadow: inset 0 0 0 2px var(--_tb-tree-drop);
     }
@@ -10834,6 +10849,28 @@
         translate: 0 -50%;
     }
 
+    /* Below the last row of an open branch, the slots after each open row it ends sit side by side, from the shallowest
+       one's level, and each takes at least the indents up to the next one's, so the next starts at or past its own
+       level. Only the slots take the pointer. */
+    .tb-tree__inserts {
+        position: absolute;
+        inset-block-end: 0;
+        inset-inline-start: calc(var(--_tb-tree-level) * var(--tb-tree-indent)
+            + var(--tb-tree-insert-offset, 1.5rem + var(--tb-space-2)));
+        z-index: 1;
+        display: flex;
+        translate: 0 50%;
+        pointer-events: none;
+    }
+
+    .tb-tree__inserts > .tb-tree__insert {
+        position: relative;
+        inset: auto;
+        min-inline-size: calc(var(--_tb-tree-levels, 1) * var(--tb-tree-indent));
+        translate: none;
+        pointer-events: auto;
+    }
+
     /* The reveal is a hover affordance, so a click's focus doesn't hold it; keyboard focus does. */
     .tb-tree__insert:hover,
     .tb-tree__insert:has(:focus-visible) {
@@ -10844,13 +10881,15 @@
     /* Where nothing can hover, a hidden slot takes no taps. With any touch screen, the focused row's slots show, since a
        tap focuses a row; a touch laptop's mouse still finds the others on the edge, so a finger there can too. */
     @media (hover: none) {
-        .tb-tree__insert {
+        .tb-tree__insert,
+        .tb-tree__inserts > .tb-tree__insert {
             pointer-events: none;
         }
     }
 
     @media (hover: none), (any-pointer: coarse) {
         .tb-tree__item:focus > .tb-tree__insert,
+        .tb-tree__item:focus > .tb-tree__inserts > .tb-tree__insert,
         .tb-tree__insert:focus-within {
             opacity: 1;
             clip-path: none;
@@ -10891,6 +10930,14 @@
 
         .tb-tree__item[data-drop="after"] {
             border-block-end: 2px solid Highlight;
+        }
+
+        .tb-tree__item[data-drop="after"][data-drop-level] {
+            border-block-end-style: none;
+        }
+
+        .tb-tree__item[data-drop="after"][data-drop-level]::after {
+            border-block-end-color: Highlight;
         }
 
         .tb-tree__item[data-drop="inside"] {

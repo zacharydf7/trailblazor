@@ -287,6 +287,7 @@ public partial class ExampleCatalogTests
         ["Scheduler"] = ["scope-confirm"],
         ["Select"] = ["placeholder", "value"],
         ["Slider"] = ["start-thumb", "end-thumb"],
+        ["TreeView"] = ["toggle", "toggle-space"],
     };
 
     // Parts a folder's script makes, which its markup doesn't hold: the script, and the parts it sets by name.

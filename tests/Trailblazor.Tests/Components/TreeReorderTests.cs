@@ -506,7 +506,7 @@ public class TreeReorderTests : BunitContext
             .Add(tree => tree.InsertTemplate, insert => builder =>
                 builder.AddContent(0, $"{insert.Parent?.Name ?? "top"}:{insert.Index}")));
 
-        Assert.Equal(["top:0", "North:0", "North:1", "North:2", "South:0", "South:1"],
+        Assert.Equal(["top:0", "North:0", "North:1", "top:1", "North:2", "South:0", "top:2", "South:1"],
             cut.FindAll("[data-part=insert]").Select(slot => slot.TextContent.Trim()));
     }
 
@@ -521,7 +521,21 @@ public class TreeReorderTests : BunitContext
 
         cut.Render(parameters => parameters.Add(tree => tree.Items, [new(id, name, [new(2, "Ridge")])]));
 
-        Assert.Equal(["top:0", $"{name}:0", $"{name}:1"], Slots(cut));
+        Assert.Equal(["top:0", $"{name}:0", "top:1", $"{name}:1"], Slots(cut));
+    }
+
+    [Fact]
+    public void InsertTemplate_ShouldNameTheNewParentAfterAnOpenRow_WhenTheParentChangesAndTheLastRowDoesNot()
+    {
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.RowVersion, place => place.Name)
+            .Add(tree => tree.ExpandedKeys, [1, 2]).Add(tree => tree.InsertTemplate, SlotPlace),
+            [new(1, "North", [new(2, "Ridge", [new(3, "Summit")])])]);
+
+        cut.Render(parameters => parameters.Add(tree => tree.Items,
+            [new(1, "Far north", [new(2, "Ridge", [new(3, "Summit")])])]));
+
+        // Summit's row is the same, but its slot after Ridge adds to the new North.
+        Assert.Equal(["top:0", "Far north:0", "Ridge:0", "top:1", "Far north:1", "Ridge:1"], Slots(cut));
     }
 
     [Fact]
@@ -544,7 +558,7 @@ public class TreeReorderTests : BunitContext
             .Add(tree => tree.InsertTemplate, SlotPlace), WithEmptyNorth);
 
         Assert.Equal("true", Row(cut, "1").GetAttribute("aria-expanded"));
-        Assert.Equal(["top:0", "North:0", "South:0", "South:1"], Slots(cut));
+        Assert.Equal(["top:0", "top:1", "North:0", "South:0", "top:2", "South:1"], Slots(cut));
     }
 
     [Fact]
@@ -554,7 +568,7 @@ public class TreeReorderTests : BunitContext
             .Add(tree => tree.InsertTemplate, SlotPlace), WithEmptyNorth);
 
         Assert.Null(Row(cut, "1").GetAttribute("aria-expanded"));
-        Assert.Equal(["top:0", "top:1", "South:0", "South:1"], Slots(cut));
+        Assert.Equal(["top:0", "top:1", "South:0", "top:2", "South:1"], Slots(cut));
     }
 
     [Fact]
@@ -573,7 +587,7 @@ public class TreeReorderTests : BunitContext
 
         Assert.Equal(0, loads);
         Assert.Equal("true", Row(cut, "1").GetAttribute("aria-expanded"));
-        Assert.Equal(["top:0", "North:0", "top:2"], Slots(cut));
+        Assert.Equal(["top:0", "top:1", "North:0", "top:2"], Slots(cut));
     }
 
     [Fact]
@@ -586,7 +600,7 @@ public class TreeReorderTests : BunitContext
         Assert.Equal(["top:0", "top:1", "top:2"], Slots(cut));
         await cut.InvokeAsync(() => load.SetResult([new(2, "Ridge")]));
 
-        cut.WaitForAssertion(() => Assert.Equal(["top:0", "North:0", "North:1", "top:2"], Slots(cut)));
+        cut.WaitForAssertion(() => Assert.Equal(["top:0", "North:0", "top:1", "North:1", "top:2"], Slots(cut)));
     }
 
     [Fact]

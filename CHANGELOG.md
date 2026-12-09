@@ -13,6 +13,7 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 - TbDialogContent\<TResult>.OnDismissAsync returning Task → returning ValueTask, as in protected override async ValueTask OnDismissAsync(DialogDismissReason reason); an override that isn't async returns new ValueTask(task). An override returning Task\<bool> used to compile, and left a dialog that couldn't be dismissed (#1030)
 - TbColorPicker.Eyedropper as a bool → a bool?, null by default; C# that reads it, such as a subclass, reads Eyedropper ?? !PaletteOnly (#1045)
+- TbTreeView.ItemSize as a float, 32 by default → a float?, null by default, which takes the density's item height (28 compact); C# that reads it reads ItemSize ?? 32 for the old value (#1056)
 
 #### 2026-12-06
 
@@ -187,6 +188,8 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 - The new `DialogOptions.AnswerButtonAttributes` gives a confirm's, question's, alert's or prompt's answer buttons attributes such as an `id` (#1052).
 - `IDialogService.Show<TDialog>()` and `ShowAsync<TDialog>()` take a `TbDialogContent<bool>` too. An app's own `IDialogService` implementation must change those two methods' constraint to `where TDialog : TbDialogContent<bool>` (#1052).
 - A `TbToolbarButton` can be a toggle: bind the new `Pressed` with `@bind-Pressed` and the button gets `aria-pressed`, and in the overflow menu it's a checkbox item. `TbMenuCheckboxItem` takes `Description`, `Shortcut`, `DisabledReason` and `OnClick`, as `TbMenuItem` does (#1051).
+- A `TbTreeView` can now add or drop after an open row, not only inside it. With an `InsertTemplate`, the last row of an open row's branch, and an open row with no children, get a slot beside their own for the place after each open row that ends there. A drag onto that last row's bottom edge, with the pointer under an open row's indent, drops after that open row; the drop line then starts at that row's level, and the row showing it gets `data-drop-level` (#1056).
+- A `TbTreeView` leaf row's toggle place is now `data-part="toggle-space"`, so `toggle` marks only a row that can open. A selector meant for every row's toggle place should match both parts, or use the `tb-tree__toggle` class (#1056).
 - The new `TbDataGrid.SelectionFollowsFocus` selects each row that focus comes into, or whose button, link or field is pressed, so editing one row doesn't leave another selected. `GridRequest.Page` and `PageSize` give a pager's page and its size for an API that takes those; they aren't written to the request's JSON (#1054).
 - The new `TbForm.ValidateOn`, and `options.Fields.ValidateOn` for the whole app, set when fields check their values. With `ValidateOn.Blur`, leaving a field without changing it shows its messages, such as "Name is required." (#1048).
 - The new `TbVirtualList.InitialIndex` opens the list at an item, hiding the list with `data-positioning` until it gets there. A `ScrollToAsync` call made before the list's script is ready now waits for it and then scrolls, instead of doing nothing (#1055).

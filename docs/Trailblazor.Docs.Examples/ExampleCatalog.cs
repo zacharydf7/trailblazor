@@ -20391,6 +20391,9 @@ public static class ExampleCatalog
                     + "edge after it, and on its middle into it. An open row's bottom edge is above its first child, so "
                     + "`OnMove` gets that child as `Target` with `Position` `Before` (or the row with `Inside` when "
                     + "`MovePositions` allows `Inside` but not `Before`).\n"
+                    + "- On the bottom edge of the last row of an open row's branch, how far in the pointer is picks "
+                    + "the level: under the open row's own indent, the drop goes after the open row, and the drop line "
+                    + "starts at its level.\n"
                     + "- With the default `MovePositions`, moving a row out one level, with Alt+Shift+Left or from "
                     + "its menu, gives `OnMove` its old parent as `Target` with `Position` `After`, and the row lands "
                     + "after the parent and every row inside it.\n"
@@ -20406,8 +20409,8 @@ public static class ExampleCatalog
                     + "- `HasChildren` makes a row with no children a parent, as it does for each day here: add a day "
                     + "at the top, open it, and its slot adds the day's first stop.\n"
                     + "- While a row's children load, or after they fail to, its slot adds after it.\n"
-                    + "- No slot adds after an open row; for that place, give the parent its own add button, as the "
-                    + "[Edit JSON](recipes/edit-json) recipe does.",
+                    + "- The last row of an open row's branch also has a slot for the place after the open row, left "
+                    + "of its own: below Lake camp, the left slot adds a day and the right one adds a stop.",
                     typeof(TreeViewMoveExample)),
                 new("move-menu", "Moving without dragging", "Each row that can move has a move handle at its end. "
                     + "Its menu moves the row up or down past its neighbor, into the row above, or out one level, with "
@@ -20472,9 +20475,10 @@ public static class ExampleCatalog
                     + "rules.",
                     typeof(TreeViewRenameExample)),
                 new("many-rows", "Many rows", "With `Virtualize`, only the rows in view render, so ten thousand rows "
-                    + "scroll smoothly. Every row is `ItemSize` pixels tall, and the rows scroll in a tree given a "
-                    + "height or in the page's own scroll. Here `SelectionFollowsFocus`, which applies to single "
-                    + "selection, selects each row the arrows, Home, End or typing move to. `Virtualize` needs `Items`.",
+                    + "scroll smoothly. Every row is the same height: the density's item height, or `ItemSize` pixels "
+                    + "when set. The rows scroll in a tree given a height or in the page's own scroll. Here "
+                    + "`SelectionFollowsFocus`, which applies to single selection, selects each row the arrows, Home, "
+                    + "End or typing move to. `Virtualize` needs `Items`.",
                     typeof(TreeViewVirtualExample)),
                 new("content-instead-of-rows", "Content instead of rows", "A row shows its toggle once a `TbTreeItem` "
                     + "inside it exists. Other content doesn't count, so a row holding only other content needs "
@@ -20619,8 +20623,8 @@ public static class ExampleCatalog
                 "The arrows reach the loading row and the failed row, and focus moves on to the children once they "
                     + "arrive.",
                 "A parent with nothing inside still has a toggle and `aria-expanded`; open, it holds no rows, and "
-                    + "Right does nothing there. Tab from the row reaches its insert slot, if it has one, which adds "
-                    + "its first child.",
+                    + "Right does nothing there. Tab from the row reaches its insert slots, if it has them; the last "
+                    + "one adds its first child, and those before it add after the row and any open rows it ends.",
                 "A `TbTreeItem` with no `Value` has no `aria-selected`.",
                 "Each movable row is described by the keys that move it.",
                 "Each movable row has a move handle whose menu moves it with one click or tap, past its neighbors, "
@@ -20776,6 +20780,7 @@ public static class ExampleCatalog
                 new("group", "What a row holds: its child rows and any other content. Sets `--tb-tree-level`."),
                 new("spacer", "Space that stands in for rows a large tree leaves out of the page."),
                 new("toggle", "The arrow that opens and closes a row."),
+                new("toggle-space", "The space a leaf row keeps where a parent's arrow goes."),
                 new("check", "A checkable tree's checkbox."),
                 new("content", "The row's text or template."),
                 new("text", "The row's text, inside its content. A template keeps the ellipsis and a filter match's "
@@ -20838,13 +20843,18 @@ public static class ExampleCatalog
                 "Every row carries `data-key`, `data-level` and `data-text`, which holds the row's `ItemText`, or a "
                     + "`TbTreeItem`'s `Text`.",
                 "The helpers' paths match a row's `data-text` even when a template shows something else.",
-                "A row being dragged over carries `data-drop`.",
+                "A row being dragged over carries `data-drop`. For a drop after an open row, the last row of its "
+                    + "branch shows it, with `data-drop-level` giving the open row's level.",
+                "To drop after an open row, drag onto the bottom edge of the last row of its branch with the pointer "
+                    + "under the open row's indent. `DragAfterAsync` drops after the row it's given, not after an open "
+                    + "row whose branch that row ends.",
                 "Press an insert slot's content by its own name, built from its `TreeInsertContext`; a click reaches "
                     + "it although it shows only on hover or focus. To add a parent's first child, open it with "
                     + "`ExpandAsync`, which works on an empty parent, and press the slot below it.",
                 "`ItemAttributes` adds attributes to an item's row, such as an `id` a test can find the row by.",
                 "A row's toggle is its `[data-part=\"toggle\"]` child, so a row with the id `trail-12` has its "
-                    + "toggle at `#trail-12 > [data-part=\"toggle\"]`.",
+                    + "toggle at `#trail-12 > [data-part=\"toggle\"]`. A leaf row has `[data-part=\"toggle-space\"]` "
+                    + "there instead.",
                 "A tree of `TbTreeItem`s sets `aria-busy` while items it has just been given become rows, and from the "
                     + "start of the app's `ExpandAllAsync()` until the last row it opens has rendered.",
                 "`TextsAsync()` and the Playwright helpers that find rows wait for `aria-busy` to clear. A test that "

@@ -2201,7 +2201,8 @@ public sealed class TbTreeLocator(ILocator scope, ILocator tree)
                         scroller = scroller.parentElement;
                     }
 
-                    const offset = index * Number(tree.dataset.rowSize);
+                    const row = tree.querySelector(':scope > .tb-tree__item');
+                    const offset = index * parseFloat(getComputedStyle(row).height);
                     if (scroller === tree) {
                         tree.scrollTop = offset;
                         return;

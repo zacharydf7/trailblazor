@@ -8,7 +8,8 @@ public sealed record TreeViewClasses
     /// <see cref="TbTreeView{TItem, TKey}.ItemClass"/> gives it.</summary>
     public string? Item { get; init; }
 
-    /// <summary>Added to every row's expand toggle (<c>data-part="toggle"</c>).</summary>
+    /// <summary>Added to a parent row's expand toggle (<c>data-part="toggle"</c>) and to the space a leaf row keeps in
+    /// its place (<c>data-part="toggle-space"</c>).</summary>
     public string? Toggle { get; init; }
 
     /// <summary>Added to every row's checkbox (<c>data-part="check"</c>) when the tree is

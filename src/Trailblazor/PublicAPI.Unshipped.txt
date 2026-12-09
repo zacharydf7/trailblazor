@@ -110,3 +110,5 @@ Trailblazor.TbDataGrid<TItem>.SelectionFollowsFocus.get -> bool
 Trailblazor.TbDataGrid<TItem>.SelectionFollowsFocus.set -> void
 Trailblazor.TbVirtualList<TItem>.InitialIndex.get -> int
 Trailblazor.TbVirtualList<TItem>.InitialIndex.set -> void
+*REMOVED*Trailblazor.TbTreeView<TItem, TKey>.ItemSize.get -> float
+Trailblazor.TbTreeView<TItem, TKey>.ItemSize.get -> float?

@@ -4,7 +4,7 @@ import { callDotNet } from './dotnet-call.js';
 import { isComposing } from './composing.js';
 import { frames, rowsNearView, watchSizes } from './pages.js';
 import { createGroupDrop, createReasons, groupListAt } from './move-group.js';
-import { treeDrop } from './tree-drop.js';
+import { outerDrop, treeDrop } from './tree-drop.js';
 
 // Alt+Shift with an arrow moves the focused row: past its neighbors, into the row above, or out of its parent.
 const moveKeys = { ArrowUp: 'MoveUp', ArrowDown: 'MoveDown', ArrowRight: 'Indent', ArrowLeft: 'Outdent' };
@@ -410,6 +410,8 @@ export function createTreeView(tree, events) {
         own('[data-drop]').forEach(row => {
             delete row.dataset.drop;
             delete row.dataset.dropRefused;
+            delete row.dataset.dropLevel;
+            row.style.removeProperty('--_tb-tree-drop-level');
         });
         reasons.hide(tree);
         over = null;
@@ -430,8 +432,8 @@ export function createTreeView(tree, events) {
     const pointerDrag = createPointerDrag(tree, {
         itemSelector: '[role="treeitem"][data-draggable]',
         ownsPress: owns,
-        ignoreSelector: ':is([data-part="toggle"], [data-part="check"], [data-part="end"], [data-part="insert"], '
-            + '[data-part="rename"])',
+        ignoreSelector: ':is([data-part="toggle"], [data-part="toggle-space"], [data-part="check"], [data-part="end"], '
+            + '[data-part="insert"], [data-part="rename"])',
         // Dragging a selected row moves every selected row that can move. While it runs, the insert slots on the
         // rows' edges let the pointer through to the rows.
         onStart: row => {
@@ -459,20 +461,27 @@ export function createTreeView(tree, events) {
 
             const box = under.getBoundingClientRect();
             const list = rows();
-            const drop = treeDrop(under, list[list.indexOf(under) + 1], (event.clientY - box.top) / box.height,
-                tree.dataset.movePositions);
+            const places = tree.dataset.movePositions;
+            const at = (event.clientY - box.top) / box.height;
+            const drop = outerDrop(treeDrop(under, list[list.indexOf(under) + 1], at, places), list, event.clientX,
+                places);
             if (!drop || sources.includes(drop.row)) {
                 clearDrop();
                 return;
             }
 
             const { row, position } = drop;
+            const line = drop.line ?? row;
             if (over?.row === row && over.position === position) {
                 return;
             }
 
             clearDrop();
-            row.dataset.drop = position.toLowerCase();
+            line.dataset.drop = position.toLowerCase();
+            if (drop.line) {
+                line.dataset.dropLevel = String(drop.level);
+                line.style.setProperty('--_tb-tree-drop-level', String(drop.level));
+            }
             const current = over = { row, position };
             // Resting on a closed row opens it, so the drop can go among its children.
             if (position === 'Inside' && row.getAttribute('aria-expanded') === 'false') {
@@ -482,7 +491,7 @@ export function createTreeView(tree, events) {
             callDotNet(events, 'OnDragOver', sources.map(source => source.dataset.key), row.dataset.key,
                 position).then(check => {
                 if (over === current && check && !check.allowed) {
-                    showRefusal(row, check.reason);
+                    showRefusal(line, check.reason);
                 }
             });
         },
@@ -507,10 +516,13 @@ export function createTreeView(tree, events) {
     });
 
     // A virtualized tree tells the server which rows are in view, with some to spare either side, as the tree or the
-    // page scrolls. The tree scrolls its own rows, which start below its border.
+    // page scrolls. The tree scrolls its own rows, which start below its border, and every row is one height.
+    const firstRow = () => tree.querySelector(':scope > .tb-tree__item');
+    const rowSize = () => parseFloat(getComputedStyle(firstRow()).height);
     const reportView = rowsNearView(tree, () => tree.getBoundingClientRect().top + tree.clientTop - tree.scrollTop,
-        () => Number(tree.dataset.rowSize), (start, count) => callDotNet(events, 'OnView', start, count));
-    const frame = frames(tree, reportView);
+        rowSize, (start, count) => callDotNet(events, 'OnView', start, count));
+    // With no row yet there's no height to count rows by, so the server's first window stands until rows arrive.
+    const frame = frames(tree, () => firstRow() && reportView());
     const scheduleView = () => {
         if (virtual()) {
             frame.request();
