@@ -3133,6 +3133,21 @@ public class TbDockManagerTests : BunitContext
     }
 
     [Fact]
+    public async Task Open_ShouldDockThePanelWhereItWas_WhenTheAppClosedItWhileItWasInAWindowOfItsOwn()
+    {
+        DockLayout? changed = null;
+        var cut = RenderPoppable(Hike, layout => changed = layout);
+        await cut.Tb().Dock().PopOutAsync("Notes");
+
+        cut.Render(parameters => parameters.Add(dock => dock.Layout, changed!.Close("notes")));
+        var opened = changed!.Open("notes");
+        cut.Render(parameters => parameters.Add(dock => dock.Layout, opened));
+
+        Assert.Equal(Hike, opened);
+        Assert.Empty(cut.Tb().Dock().Floating);
+    }
+
+    [Fact]
     public async Task LayoutToSave_ShouldPutEachPanelBackWhereItWas_WhenSeveralAreAwayOrOneFloatedAlready()
     {
         var floating = Hike.Float("weather");

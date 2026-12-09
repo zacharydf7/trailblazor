@@ -578,22 +578,22 @@
     /// keeps layouts itself and allows windows saves this layout's <c>ToJson()</c> rather than the layout
     /// <see cref="LayoutChanged"/> hands it, which holds a floating window for each panel that is away. It is up to
     /// date when <see cref="LayoutChanged"/> is raised.</summary>
-    public DockLayout LayoutToSave
-    {
-        get
-        {
-            // The last to go is the first back, as when the panels come home, so each finds the layout it left.
-            var layout = _layout;
-            foreach (var (panel, home) in _homes.OrderByDescending(each => each.Value.Turn))
-            {
-                if (layout.FloatOf(panel) is { Group.Panels.Count: 1 })
-                {
-                    layout = layout.Redocked(panel, home.Before, home.Floated);
-                }
-            }
+    public DockLayout LayoutToSave => Redocked(_layout, _homes);
 
-            return layout;
+    // The layout with each of these panels that is still alone in its floating window back where it was before it
+    // went. The last to go is the first back, as when the panels come home, so each finds the layout it left.
+    private static DockLayout Redocked(DockLayout layout,
+        IEnumerable<KeyValuePair<string, (DockLayout Before, DockLayout Floated, int Turn)>> homes)
+    {
+        foreach (var (panel, home) in homes.OrderByDescending(each => each.Value.Turn))
+        {
+            if (layout.FloatOf(panel) is { Group.Panels.Count: 1 })
+            {
+                layout = layout.Redocked(panel, home.Before, home.Floated);
+            }
         }
+
+        return layout;
     }
 
     /// <summary>Brings a panel back to the dock from its own browser window, which closes. The panel shows where it
@@ -707,13 +707,22 @@
         if (!DockLayout.Same(Layout, _layoutFromParent))
         {
             _layoutFromParent = Layout;
-            var layout = Layout ?? new();
+            var given = Layout ?? new();
+            var layout = ClosedAtHome(given);
+            _layoutOwed |= !DockLayout.Same(layout, given);
             // A binding hands back the layout the dock just raised, which is saved already.
             _saveAfterRender |= !DockLayout.Same(layout, _layout);
             Follow(layout);
             _layout = layout;
         }
     }
+
+    // A panel the app closed while it showed in a browser window of its own is remembered where it was before it went,
+    // not in the floating window that kept its place, so Open puts it back there.
+    private DockLayout ClosedAtHome(DockLayout layout) => layout.Left is not { } left ? layout : layout with
+    {
+        Left = Redocked(left, _homes.Where(each => _popped.Contains(each.Key) && layout.Closed.Contains(each.Key))),
+    };
 
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
