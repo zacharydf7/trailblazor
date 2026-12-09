@@ -182,6 +182,10 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 ### Markup and behavior
 
+#### 2026-12-09
+
+- The dock manager counts in `data-refused` the user's changes it drops after asking `CanChangeLayout`: those it refuses, those made while it answers and those the layout changed under. Playwright's `SelectAsync`, `RevealAsync` and `ResizeAsync` now return once the dock has dropped their change; before, they waited for it until they timed out. A separator whose move is refused also states its kept value in `aria-valuenow` again, where before it kept the refused one (#1075).
+
 #### 2026-12-08
 
 - The new `TbDataGrid.TreeRowMovePositions` sets where a tree grid's rows may be dropped relative to each row, as a tree view's `ItemMovePositions` does, so a folder can take drops into it while a file takes them only before or after. It narrows `TreeMovePositions`, and the move keys and the handle's menu follow it (#1070).

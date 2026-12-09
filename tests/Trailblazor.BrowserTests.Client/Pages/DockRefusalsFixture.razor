@@ -1,0 +1,30 @@
+@page "/dock-refusals"
+
+@* A dock whose app refuses every change: two tabs in one group beside a group of one, and a panel on a strip. A
+   second dock's app allows every change, but takes a while to answer. *@
+<div style="inline-size: 40rem; block-size: 16rem">
+    <TbDockManager @bind-Layout="_layout" AriaLabel="Trip" CanChangeLayout="@(_ => Task.FromResult(false))">
+        <TbDockPanel Id="notes" Title="Notes"><p>Pack light.</p></TbDockPanel>
+        <TbDockPanel Id="map" Title="Map"><p>The ridge trail.</p></TbDockPanel>
+        <TbDockPanel Id="search" Title="Search"><p>No trails yet.</p></TbDockPanel>
+        <TbDockPanel Id="tools" Title="Tools"><p>Compass and knife.</p></TbDockPanel>
+    </TbDockManager>
+</div>
+<div style="inline-size: 40rem; block-size: 16rem">
+    <TbDockManager @bind-Layout="_slow" AriaLabel="Slow trip" CanChangeLayout="AllowSlowlyAsync">
+        <TbDockPanel Id="gear" Title="Gear"><p>Boots and poles.</p></TbDockPanel>
+        <TbDockPanel Id="food" Title="Food"><p>Two days of meals.</p></TbDockPanel>
+    </TbDockManager>
+</div>
+
+@code {
+    private DockLayout _layout = new(new DockSplit(new DockGroup("notes", "map"), new DockGroup("search")),
+        autoHidden: [new DockAutoHidden("tools", DockPosition.End)]);
+    private DockLayout _slow = new(new DockSplit(new DockGroup("gear"), new DockGroup("food")));
+
+    private static async Task<bool> AllowSlowlyAsync(DockLayoutChange change)
+    {
+        await Task.Delay(100);
+        return true;
+    }
+}

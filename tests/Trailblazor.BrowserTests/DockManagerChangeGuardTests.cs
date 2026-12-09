@@ -1,4 +1,5 @@
 using System.Globalization;
+using Trailblazor.Testing.Playwright;
 
 namespace Trailblazor.BrowserTests;
 
@@ -34,6 +35,36 @@ public class DockManagerChangeGuardTests(BrowserFixture fixture) : DockManagerPa
         await DeskTab(desk, "Route").DblClickAsync();
         await Expect(desk).ToHaveAttributeAsync("data-commits", "5");
         await ExpectKeptAsync(desk);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Helpers_ShouldReturnWithTheLayoutKept_WhenCanChangeLayoutRefusesTheirChanges(string browser)
+    {
+        var page = await OpenAsync(browser, "/dock-refusals");
+        var dock = page.Tb().Dock("Trip");
+        var trip = page.GetByRole(AriaRole.Group, new() { Name = "Trip", Exact = true });
+        await Expect(trip).ToHaveAttributeAsync("data-ready", "");
+        var size = await dock.SizeAsync("Resize Notes");
+
+        await dock.SelectAsync("Map");
+        await dock.RevealAsync("Tools");
+        await dock.ResizeAsync("Resize Notes", size + 10);
+
+        Assert.Equal(["Notes", "Search"], await dock.ShowingAsync());
+        Assert.Equal(size, await dock.SizeAsync("Resize Notes"));
+        await Expect(trip).Not.ToHaveAttributeAsync("data-refused", "0");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ResizeAsync_ShouldReachThePercent_WhenCanChangeLayoutTakesAWhileToAllowEachPress(string browser)
+    {
+        var page = await OpenAsync(browser, "/dock-refusals");
+        var dock = page.Tb().Dock("Slow trip");
+
+        // Two presses with Shift and three without.
+        await dock.ResizeAsync("Resize Gear", 27);
+
+        Assert.Equal(27, await dock.SizeAsync("Resize Gear"));
     }
 
     private static ILocator DeskTab(ILocator desk, string name) =>

@@ -64,6 +64,7 @@
 <div @ref="_root" role="group" aria-label="@AriaLabel" data-part="dock"
      tabindex="@(empty ? "-1" : null)"
      data-report="@_reported" data-commits="@(RendererInfo.IsInteractive ? _counted : null)"
+     data-refused="@(RendererInfo.IsInteractive ? _refused : null)"
      data-min-size="@MinGroupSize" data-focusable-panels="@PanelStops" data-persistence-key="@PersistenceKey"
      data-compact-below="@CompactWidth" data-compact="@_compact" data-locked="@(Locked ? "" : null)"
      data-active-panel="@_active"
@@ -415,6 +416,9 @@
     private int _commits;
     // The count the page shows, which catches up once an action's render and the focus it moves are both done.
     private int _counted;
+    // Counts the user's changes dropped after asking CanChangeLayout: refused, made while it answered, or overtaken by
+    // a change of the layout meanwhile, so a test can tell a dropped change from one that is slow to show.
+    private int _refused;
     private bool _disposed;
     // Whether the script found the dock narrower than CompactBelow.
     private bool _narrow;
@@ -1284,6 +1288,7 @@
 
         if (_askingChange)
         {
+            _refused++;
             return false;
         }
 
@@ -1297,7 +1302,13 @@
                 Telemetry.Used(TelemetryName, "refuse");
             }
 
-            return may && !_disposed && ReferenceEquals(_layout, from);
+            if (may && !_disposed && ReferenceEquals(_layout, from))
+            {
+                return true;
+            }
+
+            _refused++;
+            return false;
         }
         finally
         {

@@ -129,6 +129,21 @@ public class TbDockManagerChangeGuardTests : BunitContext
     }
 
     [Fact]
+    public async Task Dock_ShouldCountTheChangesItDrops_WhenCanChangeLayoutRefusesOneAndAnotherComesWhileItAnswers()
+    {
+        var answer = new TaskCompletionSource<bool>();
+        _answer = () => answer.Task;
+        var cut = RenderDock(Hike);
+        var first = ChangeAsync(cut, "close");
+
+        await ChangeAsync(cut, "select");
+        answer.SetResult(false);
+        await first;
+
+        Assert.Equal("2", cut.Find("[data-part=dock]").GetAttribute("data-refused"));
+    }
+
+    [Fact]
     public async Task CanChangeLayout_ShouldDropTheChange_WhenTheAppChangedTheLayoutWhileItWasBeingAnswered()
     {
         var answer = new TaskCompletionSource<bool>();

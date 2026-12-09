@@ -7880,10 +7880,8 @@ public static class ExampleCatalog
                     + "the dock; bUnit runs no script, so a press or the focus doesn't change it there.",
                 "For a locked dock the move helpers, `FloatAsync`, `DockAsync`, `AutoHideAsync` and `PopOutAsync` "
                     + "throw; selecting, closing, maximizing, restoring and resizing still work.",
-                "In Playwright, a change `CanChangeLayout` refuses still counts in `data-commits`, so `CloseAsync` "
-                    + "returns, but helpers that wait for the change to show, such as `SelectAsync` and `ResizeAsync`, "
-                    + "time out. Test a "
-                    + "refusal by pressing or dragging as a user does, then check the layout.",
+                "In Playwright, the dock's helpers return once the dock has dropped a change `CanChangeLayout` "
+                    + "refuses, so check the layout afterward. The dock counts in `data-refused` the changes it drops.",
                 "The helpers find a tab by its title even when its `TabEnd` adds to its name. A `tab` role locator "
                     + "with `Exact = true` needs the whole name, as in `GetByRole(AriaRole.Tab, new() { Name = "
                     + "\"Mammals 2 new\", Exact = true })`.",

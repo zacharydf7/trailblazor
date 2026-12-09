@@ -215,6 +215,7 @@ export function attachDock(root, reporter) {
             return;
         }
 
+        const separators = [...moved.keys()].filter(element => element.dataset.part === 'separator');
         for (const shown of [...moved.keys()].flatMap(withGrip)) {
             for (const side of sides) {
                 shown.style.removeProperty(`--_tb-dock-live-${names[side]}`);
@@ -223,6 +224,13 @@ export function attachDock(root, reporter) {
 
         moved.clear();
         movedSides.clear();
+        // A render that keeps the sizes, as after a refused move, leaves the value set during the move, so reset it.
+        for (const separator of separators) {
+            const { before, after } = sidesOf(separator);
+            const length = vertical(separator) ? 'height' : 'width';
+            const share = before[length] / (before[length] + after[length]);
+            separator.setAttribute('aria-valuenow', String(Math.round(share * 100)));
+        }
     };
     const rendered = new MutationObserver(settle);
     rendered.observe(root, { attributes: true, attributeFilter: ['data-report'] });

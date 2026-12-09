@@ -112,19 +112,30 @@ public sealed class TbDockLocator(ILocator scope, string? name)
         Root.Locator(":scope > .tb-dock__group:not(.tb-dock__group--covered) .tb-dock__tab[aria-selected=true]")
             .Locator("[data-part=title]"));
 
-    /// <summary>Clicks the tab of the panel with this title and waits until it shows. Throws for a panel behind
-    /// the group that fills the dock, as every helper that clicks does, and for one that would cover a panel with
-    /// <c>KeepInView</c>.</summary>
+    /// <summary>Clicks the tab of the panel with this title and waits until it shows, or until the dock has dropped
+    /// the change because <c>CanChangeLayout</c> refused it. Throws for a panel behind the group that fills the dock,
+    /// as every helper that clicks does, and for one that would cover a panel with <c>KeepInView</c>.</summary>
     public async Task SelectAsync(string panel)
     {
         var tab = await ReachableAsync(panel);
         await ThrowIfKeptAsync(tab, panel);
-        await Commit.CountedAsync(Root, "data-commits", async () =>
+        if (await ChangedAsync(async () =>
         {
             await tab.ClickAsync();
             return true;
-        });
-        await Assertions.Expect(tab).ToHaveAttributeAsync("aria-selected", "true");
+        }))
+        {
+            await Assertions.Expect(tab).ToHaveAttributeAsync("aria-selected", "true");
+        }
+    }
+
+    // Waits until the dock has handled what the action raises, and says whether it kept every change: one that
+    // CanChangeLayout refused still counts as handled, but the layout stays as it was.
+    private async Task<bool> ChangedAsync(Func<Task<bool>> act)
+    {
+        var refused = await Root.GetAttributeAsync("data-refused");
+        await Commit.CountedAsync(Root, "data-commits", act);
+        return await Root.GetAttributeAsync("data-refused") == refused;
     }
 
     // The dock disables what would take a panel with KeepInView out of view, so a click would wait until it timed out.
@@ -296,8 +307,8 @@ public sealed class TbDockLocator(ILocator scope, string? name)
             $"The panel \"{panel}\" is on that strip already.");
 
     /// <summary>Slides the auto-hidden panel with this title out over the dock, with its button on its strip, and
-    /// waits until it is out. A panel that is out already stays out. Throws for a panel that isn't on a strip.
-    /// </summary>
+    /// waits until it is out, or until the dock has dropped the change because <c>CanChangeLayout</c> refused it. A
+    /// panel that is out already stays out. Throws for a panel that isn't on a strip.</summary>
     public async Task RevealAsync(string panel)
     {
         await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
@@ -310,11 +321,14 @@ public sealed class TbDockLocator(ILocator scope, string? name)
         if (await button.GetAttributeAsync("aria-expanded") != "true")
         {
             await ThrowIfKeptAsync(button, panel);
-            await Commit.CountedAsync(Root, "data-commits", async () =>
+            if (!await ChangedAsync(async () =>
             {
                 await button.ClickAsync();
                 return true;
-            });
+            }))
+            {
+                return;
+            }
         }
 
         await Assertions.Expect(button).ToHaveAttributeAsync("aria-expanded", "true");
@@ -498,6 +512,8 @@ public sealed class TbDockLocator(ILocator scope, string? name)
 
     /// <summary>Moves the separator with this name with its keys, as a keyboard user would, until the part before it
     /// has this percent of the space it and the part after it take together, and waits until the app has the sizes.
+    /// When <c>CanChangeLayout</c> refuses a press, it returns once the dock has handled every press, with the
+    /// separator short of the percent.
     /// For a slid-out panel's inner edge, the percent is the share of the dock the panel takes. A percent outside the
     /// separator's <c>aria-valuemin</c> and <c>aria-valuemax</c> throws: they are how far <c>MinGroupSize</c> lets it
     /// go at the dock's current size, and for the edge never less than 10 or more than 90. The separator's own value,
@@ -517,17 +533,20 @@ public sealed class TbDockLocator(ILocator scope, string? name)
 
         var presses = await SeparatorKeys.PressesAsync(bar, percent - await SizeAsync(separator));
         await bar.FocusAsync();
-        // The dock counts each press once the app has its sizes.
-        await Commit.CountedAsync(Root, "data-commits", async () =>
+        // The dock counts each press once the app has its sizes, and drops a press made while the app answers
+        // CanChangeLayout, so each waits for the one before.
+        foreach (var press in presses)
         {
-            foreach (var press in presses)
+            if (!await ChangedAsync(async () =>
             {
                 await bar.Page.Keyboard.PressAsync(press);
+                return true;
+            }))
+            {
+                return;
             }
+        }
 
-            return presses.Count > 0;
-        }, presses.Count);
-        await Assertions.Expect(bar).ToHaveAttributeAsync("aria-valuenow",
-            percent.ToString(CultureInfo.InvariantCulture));
+        await Assertions.Expect(bar).ToHaveAttributeAsync("aria-valuenow", percent.ToString(CultureInfo.InvariantCulture));
     }
 }
