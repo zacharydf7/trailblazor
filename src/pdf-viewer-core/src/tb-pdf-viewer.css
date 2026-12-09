@@ -334,6 +334,56 @@
     cursor: move;
   }
 
+  /*
+    A line's box can have no width or height, so pseudo-elements as long as the box's diagonal, turned to run from one
+    corner to the other, draw it and catch the pointer. The line is one's border, which keeps the region's border
+    style. The other is a 24px band, the target WCAG 2.5.8 asks for, so the box around a sloping line doesn't catch the
+    pointer, and regions under it stay reachable.
+  */
+  .tb-pdf-region[data-region-shape="line"] {
+    container-type: size;
+    border: none;
+    background: none;
+    pointer-events: none;
+  }
+
+  .tb-pdf-region[data-region-shape="line"]::before,
+  .tb-pdf-region[data-region-shape="line"]::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: hypot(100cqw, 100cqh);
+    transform-origin: 0 50%;
+    rotate: atan2(100cqh, 100cqw);
+  }
+
+  .tb-pdf-region[data-region-shape="line"]::before {
+    height: 24px;
+    translate: 0 -50%;
+    pointer-events: auto;
+  }
+
+  .tb-pdf-region[data-region-shape="line"]::after {
+    border-top: var(--tb-pdf-region-border-width, 2px) var(--tb-pdf-region-border-style, solid)
+      var(--tb-pdf-region-color, #1565c0);
+    translate: 0 calc(var(--tb-pdf-region-border-width, 2px) / -2);
+  }
+
+  .tb-pdf-region[data-region-shape="line"][data-line-slope="up"]::before,
+  .tb-pdf-region[data-region-shape="line"][data-line-slope="up"]::after {
+    top: 100%;
+    rotate: atan2(-100cqh, 100cqw);
+  }
+
+  .tb-pdf-region[data-region-shape="line"]:is([data-selectable="false"], [data-decorative])::before,
+  .tb-pdf-viewer[data-readonly="true"]
+    .tb-pdf-region[data-region-shape="line"][data-editable-when-read-only="false"]::before,
+  .tb-pdf-region-layer:is([data-pointer="page"], [data-pointer="none"])
+    .tb-pdf-region[data-region-shape="line"]::before {
+    pointer-events: none;
+  }
+
   /* Keeps a hidden region hidden even when the application's own classes set display. */
   .tb-pdf-region[hidden] {
     display: none;
@@ -408,7 +458,7 @@
     pointer-events: none;
   }
 
-  .tb-pdf-viewer[data-region-hit-area="border"] .tb-pdf-region::before {
+  .tb-pdf-viewer[data-region-hit-area="border"] .tb-pdf-region:where(:not([data-region-shape="line"]))::before {
     --band: 8px;
     content: "";
     position: absolute;
@@ -433,7 +483,7 @@
     narrows by the same 4px, so it reaches as far inside the region as the select tool's ring does.
   */
   .tb-pdf-viewer[data-region-hit-area="border"] .tb-pdf-region-layer[data-pointer="regions-and-page"]
-    .tb-pdf-region::before {
+    .tb-pdf-region:where(:not([data-region-shape="line"]))::before {
     --band: 4px;
     inset: calc(-1 * var(--tb-pdf-region-border-width, 2px));
   }

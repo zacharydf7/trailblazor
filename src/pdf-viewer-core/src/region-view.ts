@@ -343,6 +343,12 @@ export class RegionView {
     element.dataset.pageRect = formatRect(region.rect);
     element.className = region.cssClass === undefined ? "tb-pdf-region" : `tb-pdf-region ${region.cssClass}`;
     element.dataset.regionShape = region.shape;
+    if (region.shape === "line") {
+      // A quarter turn shows the rectangle's top-left corner at the top right or bottom left, so the line slopes up.
+      element.dataset.lineSlope = this.#geometry.rotation % 180 === 0 ? "down" : "up";
+    } else {
+      delete element.dataset.lineSlope;
+    }
     if (region.kind === undefined) {
       delete element.dataset.regionKind;
     } else {

@@ -153,8 +153,15 @@ export function isClick(from: Point, to: Point): boolean {
   return Math.abs(to.x - from.x) <= clickTolerance && Math.abs(to.y - from.y) <= clickTolerance;
 }
 
-/** The smallest width and height a resize leaves, in page units. */
-export const minimumResizeSize = 1;
+/** The smallest width and height a resize leaves, in page units. A line can keep none, so a straight one stays so. */
+export function minimumResizeSize(region: PageRegion): number {
+  return region.shape === "line" ? 0 : 1;
+}
+
+/** Whether a rectangle still shows: a line may lose its width or its height, but not both. */
+export function hasSize(rect: Rect): boolean {
+  return rect.width > 0 || rect.height > 0;
+}
 
 /** Whether an edit's region was removed, hidden or moved to another page since the edit began. */
 export function isGone(store: RegionStore, { id, page }: { id: string; page: number | null }): boolean {

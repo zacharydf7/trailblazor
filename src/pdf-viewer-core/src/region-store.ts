@@ -30,8 +30,11 @@ export interface PageRegion {
   /** The region's page, or null to show it on whichever page is displayed. */
   readonly page: number | null;
   readonly rect: Readonly<Rect>;
-  /** The region's shape. Rectangles are the only one so far. */
-  readonly shape: "rect";
+  /**
+   * The region's shape: its rectangle, or a line from the rectangle's top-left corner to its bottom-right, which is
+   * horizontal or vertical when the rectangle has no height or width.
+   */
+  readonly shape: "rect" | "line";
   /** The application's own category for this region, such as "heading", shown as data-region-kind. */
   readonly kind?: string;
   /** A locked region can be selected, but not moved, resized or deleted by the user. */

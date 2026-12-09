@@ -37,6 +37,22 @@ public sealed record PdfRegionStyle
     public PdfBorderStyle? BorderStyle { get; init; }
 }
 
+/// <summary>The shape a region draws within its rectangle.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<PdfRegionShape>))]
+public enum PdfRegionShape
+{
+    /// <summary>The rectangle, with its border and fill.</summary>
+    [JsonStringEnumMemberName("rect")] Rectangle,
+
+    /// <summary>
+    /// A line from the rectangle's top-left corner to its bottom-right, in the coordinates regions use, drawn in the
+    /// border's color, width and style at any rotation. A rectangle with no height or width gives a horizontal or
+    /// vertical line. A 24px band along the line catches the pointer, so regions under the rest of its rectangle stay
+    /// reachable.
+    /// </summary>
+    [JsonStringEnumMemberName("line")] Line,
+}
+
 /// <summary>How a region's border is drawn.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<PdfBorderStyle>))]
 public enum PdfBorderStyle
@@ -211,6 +227,9 @@ public sealed record PdfRegion(string Id, int? Page, PageRect Rect)
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PdfRegionStyle? Style { get; init; }
 
+    /// <summary>The shape drawn within <see cref="Rect"/>: the rectangle itself, or a line across it.</summary>
+    public PdfRegionShape Shape { get; init; }
+
     /// <summary>
     /// Compares <see cref="AppData"/> by its entries rather than by reference, so regions with the same values are
     /// equal. The viewer sends a region again only when it differs from what it last sent.
@@ -220,7 +239,8 @@ public sealed record PdfRegion(string Id, int? Page, PageRect Rect)
         && Selectable == other.Selectable && Hidden == other.Hidden && Decorative == other.Decorative
         && EditableWhenReadOnly == other.EditableWhenReadOnly && FocusOrder == other.FocusOrder && Label == other.Label
         && Kind == other.Kind
-        && CssClass == other.CssClass && Style == other.Style && SameEntries(AppData, other.AppData);
+        && CssClass == other.CssClass && Style == other.Style && Shape == other.Shape
+        && SameEntries(AppData, other.AppData);
 
     /// <summary>A hash code that agrees with <see cref="Equals(PdfRegion?)"/>.</summary>
     public override int GetHashCode() => HashCode.Combine(Id, Page, Rect, Kind, Label);

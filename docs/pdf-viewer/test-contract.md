@@ -81,7 +81,7 @@ document. A file input, stream or other URL source, such as a `data:` URL, shows
 | `data-page-state` | `pending` (no size to fit yet, usually because the viewer is hidden), `rendering`, `rendered`, `error`. On a placeholder, only `error`, for a page that couldn't be loaded |
 | `data-text-state` | `pending`, `ready`, `error` |
 | `data-render-scale` | The zoom of the last finished render |
-| `data-rotation` | Total clockwise rotation, including the page's own |
+| `data-rotation` | Total clockwise rotation in degrees (`0`, `90`, `180` or `270`): the viewing rotation plus the page's own `/Rotate`, or the rotation `SetPageRotationAsync` gave the page in place of both |
 | `data-page-width`, `data-page-height` | Size in the coordinates regions use: unrotated in `page` coordinates, as displayed in `display` coordinates |
 | `data-region-count` | Number of regions on this page, leaving out decorative ones |
 
@@ -117,7 +117,7 @@ built again when it mounts. Assert on the accessibility tree, such as Playwright
 |---|---|
 | `data-region-id` | The ID your application gave it, or a generated version 4 UUID for regions the user draws |
 | `data-region-kind` | The application's own category, if it gave one |
-| `data-region-shape` | `rect` |
+| `data-region-shape` | `rect`, or `line` for a line from the rectangle's top-left corner to its bottom-right |
 | `data-app-*` | One attribute per entry in the region's app data, such as `data-app-section="3"` |
 | `hidden` | Present when the region is hidden, which leaves it neither visible nor reachable by pointer or keyboard |
 | `data-decorative` | Present when the region is decorative |

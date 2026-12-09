@@ -2,7 +2,7 @@ import type { PageGeometry, Rect } from "./geometry.js";
 import type { KeyAction } from "./keyboard-editing.js";
 import { rectAfterEdit } from "./keyboard-editing.js";
 import type { ToolContext } from "./tool.js";
-import { commitRect, finalRect, isGone, minimumResizeSize, respondsToUser } from "./tool.js";
+import { commitRect, finalRect, hasSize, isGone, minimumResizeSize, respondsToUser } from "./tool.js";
 
 /**
  * Keys that moved or resized one region, shown on the page but not yet in the store. Like a drag, the run is one
@@ -51,8 +51,11 @@ export class KeyEditor {
       this.end();
     }
     // Each step is rounded as the store would round it, so the run ends where the same keys one at a time would.
-    const edited = rectAfterEdit(geometry, this.#edit?.rect ?? region.rect, action, minimumResizeSize);
+    const edited = rectAfterEdit(geometry, this.#edit?.rect ?? region.rect, action, minimumResizeSize(region));
     const rect = finalRect(geometry, edited, this.#context.options.roundCoordinates);
+    if (!hasSize(rect)) {
+      return true;
+    }
     this.#edit = { id, page: region.page, gesture, geometry, rect };
     this.#context.show({ kind: "region", id, rect });
     this.#context.announceEdit(id, rect, action.resize);

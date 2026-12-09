@@ -1672,6 +1672,83 @@ test.describe("decorative regions", () => {
   });
 });
 
+test.describe("line regions", () => {
+  /** Whether a region's line catches the pointer at a point given in page units. */
+  async function lineAt(viewer: Viewer, id: string, x: number, y: number): Promise<boolean> {
+    return viewer.host.evaluate((element: PdfViewerElement, { id, point }) => {
+      const client = element.pageToClient(1, point)!;
+      return document.elementFromPoint(client.x, client.y)?.getAttribute("data-region-id") === id;
+    }, { id, point: { x, y } });
+  }
+
+  async function clickPagePoint(viewer: Viewer, x: number, y: number): Promise<void> {
+    const point = await viewer.host.evaluate((element: PdfViewerElement, at) => element.pageToClient(1, at)!, { x, y });
+    await viewer.page.mouse.click(point.x, point.y);
+  }
+
+  test("lineRegion_ShouldCatchThePointerOnlyAlongItsLine_WhenEitherHitAreaIsOn", async ({ page }) => {
+    const viewer = await openViewer(page);
+    // The slope runs from (100, 100) to (300, 200); (200, 180) is inside its rectangle but away from the line.
+    await viewer.addRegion({ id: "slope", page: 1, rect: { x: 100, y: 100, width: 200, height: 100 }, shape: "line" });
+
+    for (const regionHitArea of ["fill", "border"] as const) {
+      await viewer.host.evaluate((element: PdfViewerElement, value) => {
+        element.configure({ regionHitArea: value });
+        element.selectRegion(null);
+      }, regionHitArea);
+
+      await clickPagePoint(viewer, 200, 150);
+      await expect(viewer.host, regionHitArea).toHaveAttribute("data-selected-region", "slope");
+      await clickPagePoint(viewer, 200, 180);
+      await expect(viewer.host, regionHitArea).toHaveAttribute("data-selected-region", "");
+    }
+  });
+
+  test("lineRegion_ShouldStayHorizontal_WhenResizedWithTheKeys", async ({ page }) => {
+    const viewer = await openViewer(page);
+    await viewer.addRegion({ id: "rule", page: 1, rect: { x: 100, y: 300, width: 200, height: 0 }, shape: "line" });
+    await viewer.region("rule").focus();
+
+    await page.keyboard.press("Alt+Shift+ArrowRight");
+    await page.keyboard.press("Alt+Shift+ArrowUp");
+
+    await expect(viewer.region("rule")).toHaveAttribute("data-page-rect", "100,300,201,0");
+  });
+
+  test("lineRegion_ShouldKeepSomeLength_WhenResizedToAPoint", async ({ page }) => {
+    const viewer = await openViewer(page);
+    await viewer.addRegion({ id: "keys", page: 1, rect: { x: 100, y: 300, width: 2, height: 0 }, shape: "line" });
+    await viewer.addRegion({ id: "drag", page: 1, rect: { x: 100, y: 500, width: 200, height: 0 }, shape: "line" });
+
+    await viewer.region("keys").focus();
+    for (let press = 0; press < 3; press++) {
+      await page.keyboard.press("Alt+Shift+ArrowLeft");
+    }
+    await clickPagePoint(viewer, 200, 500);
+    const from = await viewer.center(viewer.handle("e"));
+    await viewer.drag(from, { x: from.x - 200, y: from.y });
+
+    await expect(viewer.region("keys")).toHaveAttribute("data-page-rect", "100,300,1,0");
+    await expect(viewer.region("drag")).toHaveAttribute("data-page-rect", /^100,500,[1-9]\d*,0$/);
+  });
+
+  test("lineRegion_ShouldBeDrawnFromCornerToCorner_WhenThePageIsRotated", async ({ page }) => {
+    const viewer = await openViewer(page);
+    await viewer.addRegion({ id: "slope", page: 1, rect: { x: 100, y: 100, width: 200, height: 100 }, shape: "line" });
+    await viewer.addRegion({ id: "rule", page: 1, rect: { x: 400, y: 100, width: 0, height: 300 }, shape: "line" });
+
+    for (const rotation of [0, 90, 180, 270]) {
+      await viewer.setRotation(rotation);
+
+      // The slope runs from (100, 100) to (300, 200) on the page, and the rule from (400, 100) to (400, 400).
+      expect([await lineAt(viewer, "slope", 150, 125), await lineAt(viewer, "slope", 250, 175),
+        await lineAt(viewer, "slope", 150, 170), await lineAt(viewer, "slope", 250, 130),
+        await lineAt(viewer, "rule", 400, 250), await lineAt(viewer, "rule", 425, 250)], `at ${rotation}`)
+        .toEqual([true, true, false, false, true, false]);
+    }
+  });
+});
+
 test.describe("regions on every page", () => {
   test("region_ShouldAppearOnEveryPage_WhenItsPageIsNull", async ({ page }) => {
     const viewer = await openViewer(page, "mixed-sizes");

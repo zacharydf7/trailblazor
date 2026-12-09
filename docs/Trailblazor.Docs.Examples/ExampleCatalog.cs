@@ -3665,7 +3665,14 @@ public static class ExampleCatalog
                     + "turning to either is instant.\n"
                     + "- `PdfViewerController.SetPageRotationAsync` gives one page the rotation you choose, in place "
                     + "of its own rotation and the viewing rotation, such as for a scan your server found sideways. "
-                    + "Rotate then leaves that page as it is, and null gives it back.",
+                    + "Rotate then leaves that page as it is, and null gives it back.\n"
+                    + "- Each page element has `data-rotation`, the clockwise rotation it's shown at, in degrees: 0, "
+                    + "90, 180 or 270. It counts the viewing rotation and the page's own `/Rotate`, or it's the "
+                    + "rotation `SetPageRotationAsync` gave the page.\n"
+                    + "- Your CSS can use it to find the edge a page's top shows on: the top at 0, the right at 90, "
+                    + "the bottom at 180 and the left at 270. For a region with `CssClass = \"rule\"`, "
+                    + "`.tb-pdf-page[data-rotation=\"90\"] .rule { border-right: 1px solid; }` keeps its border on "
+                    + "the page's top side. For a line, a line region is simpler; see Regions.",
                     typeof(PdfViewerExample)),
                 new("regions", "Regions", "Regions are the app's own rectangles on pages. Users select them, and with "
                     + "the draw tool they draw new ones; they move and resize them with the pointer or the "
@@ -3700,7 +3707,12 @@ public static class ExampleCatalog
                     + "numbered among the page's regions, and the pointer and keys pass it by. The yellow highlight "
                     + "behind the water warning here is one.\n"
                     + "- A decorative region is still an element on its page, like any other, and the viewer is "
-                    + "tested to stay quick with 5,000 regions on one page.",
+                    + "tested to stay quick with 5,000 regions on one page.\n"
+                    + "- `Shape = PdfRegionShape.Line` draws a line from the rectangle's top-left corner to its "
+                    + "bottom-right instead of the rectangle, in the border's color, width and style, at any rotation. "
+                    + "A rectangle with no width or no height gives a vertical or horizontal line, such as a table's "
+                    + "rule, such as the one under the water warning here. A 24px band along the line catches the "
+                    + "pointer, so regions under the rest of its rectangle stay reachable.",
                     typeof(PdfViewerRegionsExample)),
                 new("approving", "Approving drawn regions", "With an `OnRegionDrawn` handler, a region the user draws "
                     + "stays a dashed draft while the handler runs. Add it to `Regions` to keep it; finish without "

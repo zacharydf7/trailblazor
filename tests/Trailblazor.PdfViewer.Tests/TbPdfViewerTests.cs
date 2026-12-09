@@ -692,6 +692,17 @@ public class TbPdfViewerTests : BunitContext
     }
 
     [Fact]
+    public void PdfRegion_ShouldSendAndReadItsShape_WhenSerialized()
+    {
+        var line = new PdfRegion("a", 1, new PageRect(1, 2, 0, 4)) { Shape = PdfRegionShape.Line };
+
+        var json = System.Text.Json.JsonSerializer.Serialize(line, InteropJson);
+
+        Assert.Contains("\"shape\":\"line\"", json);
+        Assert.Equal(line, System.Text.Json.JsonSerializer.Deserialize<PdfRegion>(json, InteropJson));
+    }
+
+    [Fact]
     public void PageInfo_ShouldReadRotationInDegrees_WhenDeserializedFromViewer()
     {
         var info = System.Text.Json.JsonSerializer.Deserialize<PageInfo>(
@@ -1615,6 +1626,7 @@ public class TbPdfViewerTests : BunitContext
             [nameof(PdfRegion.CssClass)] = "other",
             [nameof(PdfRegion.AppData)] = new Dictionary<string, string> { ["k"] = "v" },
             [nameof(PdfRegion.Style)] = new PdfRegionStyle { Color = "red" },
+            [nameof(PdfRegion.Shape)] = PdfRegionShape.Line,
         };
         var properties = typeof(PdfRegion).GetProperties(BindingFlags.Public | BindingFlags.Instance);
 

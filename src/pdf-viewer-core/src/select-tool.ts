@@ -4,7 +4,7 @@ import { KeyEditor } from "./key-editor.js";
 import type { RegionStore } from "./region-store.js";
 import type { RegionKeyPress, PointerInput, PointerPress, Preview, PressResult, Tool, ToolContext, ToolPresentation }
   from "./tool.js";
-import { commitRect, isClick, isGone, minimumResizeSize, respondsToUser } from "./tool.js";
+import { commitRect, hasSize, isClick, isGone, minimumResizeSize, respondsToUser } from "./tool.js";
 
 interface DragBase {
   id: string;
@@ -24,7 +24,8 @@ interface DragBase {
   pickable: boolean;
 }
 
-type Drag = (DragBase & { kind: "move" }) | (DragBase & { kind: "resize"; handle: ResizeHandle });
+type Drag = (DragBase & { kind: "move" })
+  | (DragBase & { kind: "resize"; handle: ResizeHandle; minimumSize: number });
 
 /**
  * Selects regions, drags them to move them, drags their handles to resize them, and edits the focused region with the
@@ -88,8 +89,9 @@ export class SelectTool implements Tool {
     const { id, page, rect } = region;
     const start = pageToDisplay(geometry, point);
     if (target.kind === "handle") {
-      this.#drag = { kind: "resize", handle: target.handle, id, page, start, rotation: geometry.rotation,
-        original: rect, rect, moved: false, carried: false, placing: false, pickable: true };
+      this.#drag = { kind: "resize", handle: target.handle, minimumSize: minimumResizeSize(region), id, page, start,
+        rotation: geometry.rotation, original: rect, rect, moved: false, carried: false, placing: false,
+        pickable: true };
       return { gesture: true, focus: id };
     }
     const wasSelected = this.#store.isSelected(id);
@@ -224,8 +226,11 @@ export class SelectTool implements Tool {
       return;
     }
     drag.moved = true;
-    drag.rect = drag.kind === "move"
+    const rect = drag.kind === "move"
       ? moveRect(geometry, drag.original, deltaX, deltaY)
-      : resizeRectBy(geometry, drag.original, drag.handle, deltaX, deltaY, minimumResizeSize);
+      : resizeRectBy(geometry, drag.original, drag.handle, deltaX, deltaY, drag.minimumSize);
+    if (hasSize(rect)) {
+      drag.rect = rect;
+    }
   }
 }
