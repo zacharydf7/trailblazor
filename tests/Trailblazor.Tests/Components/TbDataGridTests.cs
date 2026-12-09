@@ -985,6 +985,33 @@ public class TbDataGridTests : BunitContext
     }
 
     [Fact]
+    public async Task SelectionFollowsFocus_ShouldSelectTheRowFocusComesInto_WhenSetOnASingleSelectionGrid()
+    {
+        Trail? selected = null;
+        var cut = RenderTrails(configure: parameters => parameters
+            .Add(grid => grid.SelectionMode, SelectionMode.Single).Add(grid => grid.SelectionFollowsFocus, true)
+            .Add(grid => grid.SelectedItemChanged, (Trail? trail) => selected = trail));
+
+        await Row(cut, "3").TriggerEventAsync("ontbrowfocus", new EventArgs());
+
+        Assert.True(cut.Find("table").HasAttribute("data-selection-follows-focus"));
+        Assert.Equal(3, selected?.Id);
+        Assert.NotNull(Row(cut, "3").GetAttribute("data-selected"));
+    }
+
+    [Theory]
+    [InlineData(SelectionMode.Single, false)]
+    [InlineData(SelectionMode.Multiple, true)]
+    public void SelectionFollowsFocus_ShouldLeaveTheScriptOff_WhenNotSetOrTheGridSelectsSeveralRows(
+        SelectionMode mode, bool follows)
+    {
+        var cut = RenderTrails(configure: parameters => parameters
+            .Add(grid => grid.SelectionMode, mode).Add(grid => grid.SelectionFollowsFocus, follows));
+
+        Assert.False(cut.Find("table").HasAttribute("data-selection-follows-focus"));
+    }
+
+    [Fact]
     public async Task RowClick_ShouldLeaveTheClickToTheControl_WhenItLandsOnAControlInTheRow()
     {
         Trail? clicked = null;
@@ -1038,6 +1065,21 @@ public class TbDataGridTests : BunitContext
         Assert.Equal([new(0, 2, []), new(0, 2, [new("Name", SortDirection.Ascending)]),
             new(0, 2, [new("Name", SortDirection.Ascending)])], requests, new RequestComparer());
         Assert.Equal("1–2 of 5", cut.Find("[data-part=summary]").TextContent.Trim());
+    }
+
+    [Fact]
+    public void DataProvider_ShouldBeToldThePageAndItsSize_WhenTheGridHasAPager()
+    {
+        var requests = new List<GridRequest>();
+        var cut = RenderProvided(request =>
+        {
+            requests.Add(request);
+            return Task.FromResult(new GridResult<Trail>([.. Trails.Skip(request.StartIndex).Take(2)], Trails.Count));
+        });
+
+        cut.Render(parameters => parameters.Add(grid => grid.Page, 3));
+
+        Assert.Equal([(1, 2), (3, 2)], requests.Select(request => (request.Page, request.PageSize)));
     }
 
     [Fact]

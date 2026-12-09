@@ -1,0 +1,32 @@
+<TbStack Gap="3">
+    <TbDataGrid TItem="Booking" Items="_bookings" AriaLabel="Bookings" KeySelector="booking => booking.Id"
+                SelectionMode="SelectionMode.Single" SelectionFollowsFocus @bind-SelectedItem="_selected">
+        <TbColumn Field="booking => booking.Trail" />
+        <TbTemplateColumn Title="Note" Id="note">
+            <CellTemplate>
+                <TbTextField @bind-Value="context.Note" AriaLabel="@($"Note for {context.Trail}")" />
+            </CellTemplate>
+        </TbTemplateColumn>
+    </TbDataGrid>
+    <output aria-label="Selected booking">Selected: @(_selected?.Trail ?? "none").</output>
+</TbStack>
+
+@code {
+    private readonly Booking[] _bookings =
+    [
+        new(1, "Pine Hollow loop"),
+        new(2, "Cedar Flats"),
+        new(3, "Summit Gate"),
+    ];
+
+    private Booking? _selected;
+
+    private sealed class Booking(int id, string trail)
+    {
+        public int Id { get; } = id;
+
+        public string Trail { get; } = trail;
+
+        public string? Note { get; set; }
+    }
+}

@@ -249,6 +249,12 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     [Parameter]
     public bool RowClickSelects { get; set; } = true;
 
+    /// <summary>Selects each row that focus comes into, by Tab, a click on a field, button or link in it, or the
+    /// arrows of cell navigation, so the selected row is always the one being worked in. Applies to
+    /// <see cref="SelectionMode.Single"/>.</summary>
+    [Parameter]
+    public bool SelectionFollowsFocus { get; set; }
+
     /// <summary>Raised when a row is clicked anywhere but on a button, link or field in it. With cell navigation, which
     /// <see cref="CellNavigation"/> or an editable column turns on, Enter on a cell with nothing to go into raises it too.
     /// Without it, only a pointer can click a row, so give anything this does a button in a cell too.</summary>
@@ -3641,6 +3647,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         : _rows.Count > 0 && _rows.All(IsSelected);
 
     private bool SomeSelected => !AllSelected && (_allMatching is not null || _rows.Any(IsSelected));
+
+    private bool FollowsFocus => SelectionFollowsFocus && SelectionMode == SelectionMode.Single;
 
     private async Task OnRowClickedAsync(TItem item, RowClickEventArgs args)
     {

@@ -147,6 +147,7 @@
                @ontbcellrange="OnCellRange" @ontbcellrange:stopPropagation
                aria-colcount="@(VirtualizeColumns ? ColumnCount : null)" data-virtual-columns="@(VirtualizeColumns ? "" : null)"
                data-virtual-rows="@(Virtualize ? "" : null)"
+               data-selection-follows-focus="@(FollowsFocus ? "" : null)"
                data-column-keys="@UnpinnedKeys" data-column-widths="@UnpinnedWidths"
                data-column-window="@(VirtualizeColumns ? $"{_columnWindow.First},{_columnWindow.Last}" : null)"
                @ontbcolumnwindow="OnColumnWindow" @ontbcolumnwindow:stopPropagation
@@ -568,6 +569,7 @@
                                      : null))"
              @ontbrowclick="_rowClick.For(key)"
              @ontbrowextend="_rowExtend.For(key)"
+             @ontbrowfocus="_choose.For(key)"
              class="@ClassNames.Join("tb-data-grid__row", selected ? "tb-data-grid__row--selected" : null,
                         Virtualize && at % 2 == 1 ? "tb-data-grid__row--stripe" : null,
                         IsDeleted(key) ? "tb-data-grid__row--deleted" : null, Classes?.Row, rowClass)">

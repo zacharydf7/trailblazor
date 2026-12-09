@@ -249,6 +249,7 @@ function registerEvents(blazor) {
         browserEventName: 'tb-row-extend',
         createEventArgs: event => ({ from: event.detail }),
     });
+    register('tbrowfocus', { browserEventName: 'tb-row-focus', createEventArgs: () => ({}) });
     register('tbcellrange', {
         browserEventName: 'tb-cell-range',
         createEventArgs: event => event.detail,

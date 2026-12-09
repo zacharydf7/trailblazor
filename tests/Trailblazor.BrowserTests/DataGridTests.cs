@@ -36,6 +36,25 @@ public class DataGridTests(BrowserFixture fixture) : DataGridKeysTests(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SelectionFollowsFocus_ShouldSelectTheRowFocusComesInto_WhenAFieldIsClickedOrTabbedInto(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/data-grid/focus-select");
+        var grid = page.Tb().Grid("Bookings");
+
+        await page.GetByRole(AriaRole.Textbox, new() { Name = "Note for Cedar Flats" }).ClickAsync();
+        await page.Keyboard.TypeAsync("Bring water");
+
+        await Expect(grid.Row("Cedar Flats")).ToHaveAttributeAsync("data-selected", "");
+        await Expect(Readout(page, "Selected booking")).ToHaveTextAsync("Selected: Cedar Flats.");
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(grid.Row("Summit Gate")).ToHaveAttributeAsync("data-selected", "");
+        await Expect(grid.Row("Cedar Flats")).Not.ToHaveAttributeAsync("data-selected", "");
+        await Expect(page.GetByRole(AriaRole.Textbox, new() { Name = "Note for Cedar Flats" }))
+            .ToHaveValueAsync("Bring water");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Links_ShouldSortAndPageTheGrid_WhenThePageIsStatic(string browser)
     {
         var page = await OpenStaticAsync(browser, "/static-grid-links");

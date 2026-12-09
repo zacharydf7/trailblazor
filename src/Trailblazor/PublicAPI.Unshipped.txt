@@ -104,3 +104,7 @@ Trailblazor.TbToolbarButton.Pressed.get -> bool
 Trailblazor.TbToolbarButton.Pressed.set -> void
 Trailblazor.TbToolbarButton.PressedChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
 Trailblazor.TbToolbarButton.PressedChanged.set -> void
+Trailblazor.GridRequest.Page.get -> int?
+Trailblazor.GridRequest.PageSize.get -> int?
+Trailblazor.TbDataGrid<TItem>.SelectionFollowsFocus.get -> bool
+Trailblazor.TbDataGrid<TItem>.SelectionFollowsFocus.set -> void

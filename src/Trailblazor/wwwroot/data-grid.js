@@ -309,6 +309,25 @@ export function createDataGrid(table, waitForReorder) {
     statusRows.observe(body, { childList: true });
     table.addEventListener('focusin', noteStatusFocus);
     table.addEventListener('focusout', leaveStatusFocus);
+    // With SelectionFollowsFocus, focus coming into one of this grid's own unselected rows selects it; a nested grid
+    // handles its own. A press on a control in a row counts too, since Safari and Firefox on macOS don't focus a
+    // pressed button or link.
+    const selectRowOf = target => {
+        const row = target.closest('tr.tb-data-grid__row');
+        if (table.hasAttribute('data-selection-follows-focus') && row?.closest('table') === table
+            && !row.hasAttribute('data-selected')) {
+            row.dispatchEvent(new CustomEvent('tb-row-focus', { bubbles: true }));
+        }
+    };
+    const selectFocusedRow = event => selectRowOf(event.target);
+    const selectPressedRow = event => {
+        const control = event.target.closest(focusable);
+        if (control?.closest('tr.tb-data-grid__row')) {
+            selectRowOf(control);
+        }
+    };
+    table.addEventListener('focusin', selectFocusedRow);
+    table.addEventListener('pointerdown', selectPressedRow);
     // Pinned columns stay in view whatever is past them, so the side they cover shows no fade.
     const edges = markScrollEdges(scroll, () => ({
         start: !!headers.querySelector('[data-pinned="start"]'), end: !!headers.querySelector('[data-pinned="end"]'),
@@ -879,6 +898,8 @@ export function createDataGrid(table, waitForReorder) {
             statusRows.disconnect();
             table.removeEventListener('focusin', noteStatusFocus);
             table.removeEventListener('focusout', leaveStatusFocus);
+            table.removeEventListener('focusin', selectFocusedRow);
+            table.removeEventListener('pointerdown', selectPressedRow);
             columns.disconnect();
             edges.dispose();
             scroll.removeEventListener('scroll', onHorizontalScroll);

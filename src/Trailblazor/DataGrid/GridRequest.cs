@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 
 namespace Trailblazor;
@@ -43,6 +44,19 @@ public sealed partial record GridRequest(int StartIndex, int? Count, IReadOnlyLi
     /// <see cref="GridResult{TItem}.Groups"/>, sorted by <see cref="Sorts"/> when one of them sorts their column; once
     /// it holds a value for each, give the group's rows. Either way, give them all, without paging.</summary>
     public IReadOnlyList<object?> Group { get; init; } = [];
+
+    /// <summary>The page asked for, counted from 1, when <see cref="StartIndex"/> falls at the start of a page of
+    /// <see cref="Count"/> rows, as it always does for a grid with a pager; otherwise null, as when every row is asked
+    /// for, or when a scrolling grid's rows start partway into a page. For an API that takes a page and a size, send
+    /// it with <see cref="PageSize"/>. It isn't written to JSON, since it follows from <see cref="StartIndex"/> and
+    /// <see cref="Count"/>.</summary>
+    [JsonIgnore]
+    public int? Page => Count is > 0 and var size && StartIndex % size == 0 ? StartIndex / size + 1 : null;
+
+    /// <summary>The rows in a page, <see cref="Count"/>, while <see cref="Page"/> isn't null; otherwise null. It isn't
+    /// written to JSON.</summary>
+    [JsonIgnore]
+    public int? PageSize => Page is null ? null : Count;
 
     /// <summary>The JSON metadata for a request, generated at build time, so a trimmed WebAssembly app can send one to
     /// its server without reflection, such as with <c>Http.PostAsJsonAsync(url, request, GridRequest.Json)</c>, and the

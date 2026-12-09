@@ -243,6 +243,7 @@ Familiar apps: Excel, Google Sheets, Outlook's message list, File Explorer's det
 - [x] In forced colors, a changed cell in a batch grid has a dashed outline, which sets it apart from the focus ring's solid one; the marks where a dragged row or column would drop take the system's highlight, and the reason a drop is refused has a border. `GridBatchTests.ChangedCell_ShouldHaveADashedOutline_WhenColorsAreForced`, `data-grid.css`
 - [x] In forced colors, a filtered column's filter button has a border in the system's highlight, since the color that marks it is repainted there. `DataGridKeysTests.FilteredColumn_ShouldOutlineItsFilterButtonInTheHighlight_WhenColorsAreForced`
 - [x] With reduced motion, nothing on it moves: its transitions and animations take no time, apart from an animation that only fades. `ReducedMotionTests.Example_ShouldHaveNoMotion_WhenMotionIsReduced`, `AccessibilityStatusTests.Stylesheet_ShouldOverrideEveryOtherDuration_WhenMotionIsReduced`
+- [x] With `SelectionFollowsFocus` and `Single` selection, each row focus comes into is selected, by a click on a field, button or link in it, by Tab, or by the arrows of cell navigation; a press on a control counts too, since Safari and Firefox on macOS don't focus a pressed button or link. A `Multiple` grid ignores the setting, and a nested grid's rows leave the outer grid's selection alone. `TbDataGridTests.SelectionFollowsFocus_ShouldSelectTheRowFocusComesInto_WhenSetOnASingleSelectionGrid`, `TbDataGridTests.SelectionFollowsFocus_ShouldLeaveTheScriptOff_WhenNotSetOrTheGridSelectsSeveralRows`, `DataGridTests.SelectionFollowsFocus_ShouldSelectTheRowFocusComesInto_WhenAFieldIsClickedOrTabbedInto`, `data-grid.js`
 
 ## Search
 
@@ -258,6 +259,7 @@ Familiar apps: Excel, Google Sheets, Outlook's message list, File Explorer's det
 - [x] With a `StateHref`, a sort from a column's menu goes to the address that holds it. `TbDataGridColumnMenuTests.ColumnMenu_ShouldPutTheSortInTheAddress_WhenTheGridHasAStateHref`
 - [x] With a `StateHref`, a new search replaces the address with one that holds it. `TbDataGridFilterTests.Search_ShouldPutTheSearchInTheAddress_WhenTheGridHasAStateHref`
 - [x] `GridState` keeps the search, and its query parameters carry it as `q`. `TbDataGridStateTests.State_ShouldHoldTheSearch_WhenTheUserSearchesAndWhenSetBack`, `GridStateQueryTests.FromQuery_ShouldReadBackWhatToQueryParametersWrote_WhenGivenTheSamePrefix`
+- [x] A grid with a pager gives its `DataProvider` the page, counted from 1, and its size in `GridRequest.Page` and `PageSize`; they're null when every row is asked for or the rows don't start a page, and they aren't written to the request's JSON. `TbDataGridTests.DataProvider_ShouldBeToldThePageAndItsSize_WhenTheGridHasAPager`, `GridRequestQueryableTests.Page_ShouldFollowTheStartAndCount_WhenGivenThem`, `GridRequestQueryableTests.Json_ShouldLeaveOutThePageButGiveItBack_WhenWrittenAndRead`
 
 ## Row menu
 
@@ -300,7 +302,6 @@ Familiar apps: Excel, Google Sheets, Outlook's message list, File Explorer's det
 
 - Touch controls for undo, redo and fill down: they have keys only, and on touch, editing a cell back to its value or Discard changes takes a change back, as the page's Notes say.
 - Merged cells in an exported workbook or PDF: each row keeps its own value, so a spreadsheet can still sort and filter the rows, and a PDF reads the same as the CSV.
-- Arrows selecting as they move: that would be a new option, as `SelectionFollowsFocus` is on the tree, not a fix.
 - Ctrl+Space selecting a column, and Shift with the arrows selecting cells: the grid selects rows, and cell ranges are #176.
 - A second F2 leaving a cell: Enter saves and Escape cancels.
 - Left and Right closing and opening a group: its heading is a button that Enter or Space toggles, not a row of a tree grid.

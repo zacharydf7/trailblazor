@@ -20940,6 +20940,12 @@ public static class ExampleCatalog
                     + "`Multiple` grid, Shift with a click on a row or its checkbox selects the range from the row last "
                     + "chosen. In a virtualized grid with a `DataProvider`, the range covers only the rows it has loaded.",
                     typeof(DataGridRowClickExample)),
+                new("focus-select", "Selection that follows focus", "A click on a field in a row doesn't select the "
+                    + "row, so editing one row can leave another selected. `SelectionFollowsFocus` selects each row "
+                    + "that focus comes into, by a click on a field, button or link in it, by Tab, or by the arrows "
+                    + "of cell navigation, so the selected row is always the one being worked in. It applies to "
+                    + "`Single` selection. Type a note on Cedar Flats to see it selected.",
+                    typeof(DataGridFocusSelectExample)),
                 new("columns", "Column options", "`Width` sets a column's width and `Align` lines up its cells. "
                     + "Without `Align`, numbers line up at the end and everything else at the start.\n\n"
                     + "Widths:\n"
@@ -21433,6 +21439,10 @@ public static class ExampleCatalog
                     + "one in its `columns`, and a key it can't find throws.\n\n"
                     + "`ApplyTo` gives the filtered, searched and sorted query alone: it doesn't page, list groups or "
                     + "narrow to `Group`.\n\n"
+                    + "For an API that takes a page and a size, a grid with a pager gives them in `GridRequest.Page`, "
+                    + "counted from 1, and `PageSize`. They're null when every row is asked for, or when the rows "
+                    + "asked for don't start a page, as can happen when a virtualized grid scrolls. They aren't "
+                    + "written to the request's JSON.\n\n"
                     + "Here the request reaches a stand-in server as JSON, through `GridRequest.Json`, as a "
                     + "WebAssembly page sends it. The [data grid from a database](recipes/grid-from-database) recipe "
                     + "runs it over EF Core.",
@@ -21602,6 +21612,8 @@ public static class ExampleCatalog
                 new(["Page Up", "Page Down"], "Moves by a screenful, scrolling a virtualized grid to rows not yet "
                     + "drawn.") { When = "With cell navigation" },
                 new(["Space"], "Selects or unselects the row of the cell in focus.") { When = "With cell navigation" },
+                new(["Up", "Down", "Page Up", "Page Down", "Ctrl+Home", "Ctrl+End"], "Also selects the row focus "
+                    + "moves to.") { When = "With cell navigation and `SelectionFollowsFocus`" },
                 new(["Enter", "F2"], "Moves into the cell's fields, or starts editing an `Editable` cell.")
                     { When = "With cell navigation" },
                 new(["A character"], "Starts editing an `Editable` cell, with what's typed replacing a text, "

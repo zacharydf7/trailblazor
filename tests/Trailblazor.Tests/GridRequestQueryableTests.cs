@@ -441,6 +441,30 @@ public class GridRequestQueryableTests
         Assert.Contains("\"value\":\"2026-05-02\"", json);
     }
 
+    [Theory]
+    [InlineData(0, 25, 1, 25)]
+    [InlineData(50, 25, 3, 25)]
+    [InlineData(30, 25, null, null)]
+    [InlineData(0, null, null, null)]
+    [InlineData(0, 0, null, null)]
+    public void Page_ShouldFollowTheStartAndCount_WhenGivenThem(int start, int? count, int? page, int? size)
+    {
+        var request = new GridRequest(start, count, []);
+
+        Assert.Equal((page, size), (request.Page, request.PageSize));
+    }
+
+    [Fact]
+    public void Json_ShouldLeaveOutThePageButGiveItBack_WhenWrittenAndRead()
+    {
+        var request = new GridRequest(50, 25, []);
+
+        var json = JsonSerializer.Serialize(request, GridRequest.Json);
+
+        Assert.DoesNotContain("page", json, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal((3, 25), (RoundTrip(request).Page, RoundTrip(request).PageSize));
+    }
+
     [Fact]
     public void Json_ShouldReadBackEveryPartOfTheRequest_WhenWrittenAndRead()
     {
