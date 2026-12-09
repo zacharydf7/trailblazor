@@ -1025,6 +1025,9 @@
   <data name="HasErrors" xml:space="preserve">
     <value>Zawiera błędy</value>
   </data>
+  <data name="NumberField.Clear" xml:space="preserve">
+    <value>Wyczyść</value>
+  </data>
   <data name="NumberField.Decrease" xml:space="preserve">
     <value>Zmniejsz</value>
   </data>

@@ -905,6 +905,9 @@
   <data name="HasErrors" xml:space="preserve">
     <value>Bevat fouten</value>
   </data>
+  <data name="NumberField.Clear" xml:space="preserve">
+    <value>Wissen</value>
+  </data>
   <data name="NumberField.Decrease" xml:space="preserve">
     <value>Verlagen</value>
   </data>

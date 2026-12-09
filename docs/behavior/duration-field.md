@@ -21,7 +21,7 @@ Familiar apps: the time worked in a timesheet such as Harvest or Toggl, the esti
 - [x] A typed duration outside the limits explains them and keeps the old value; `Min` defaults to zero, so a negative duration does too. `TbDurationFieldTests.Change_ShouldExplainTheLimitsAndKeepTheValue_WhenATypedDurationIsOutsideThem`, `TbDurationFieldTests.Change_ShouldRefuseANegativeDuration_WhenMinIsLeftAtZero`
 - [x] A duration your code sets past a limit explains it once the form validates, and the form doesn't submit. `TbDurationFieldTests.Submit_ShouldExplainALimitAndRefuse_WhenTheAppSetADurationPastIt`
 - [x] `Labels` rewords the messages, with the field's label in `{0}`. `TbDurationFieldTests.Labels_ShouldWordTheMessagesWithTheLabel_WhenGiven`
-- [x] A nullable field clears to null; a required one then asks for a duration, and a field that can't be empty explains that it needs one. `TbDurationFieldTests.Change_ShouldClearTheValue_WhenANullableFieldIsEmptied`, `TbDurationFieldTests.Required_ShouldAskForADuration_WhenANullableFieldIsEmptied`, `TbDurationFieldTests.Change_ShouldExplain_WhenANonNullableFieldIsEmptied`
+- [x] A nullable field clears to null; a required one then asks for a duration, and so does a field that can't be empty, which keeps its value. `TbDurationFieldTests.Change_ShouldClearTheValue_WhenANullableFieldIsEmptied`, `TbDurationFieldTests.Required_ShouldAskForADuration_WhenANullableFieldIsEmptied`, `TbDurationFieldTests.Change_ShouldAskForADuration_WhenANonNullableFieldIsEmptied`
 - [x] A form reset puts the duration back and takes its message away. `TbDurationFieldTests.Reset_ShouldPutTheDurationBack_WhenTheFormResets`
 - [x] Enter commits the text and submits the field's form. `TbDurationField.razor`
 

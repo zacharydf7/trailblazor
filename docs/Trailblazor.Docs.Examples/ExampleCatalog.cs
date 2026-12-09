@@ -5593,7 +5593,8 @@ public static class ExampleCatalog
                     + "`Value` holds them.", typeof(ToggleGroupMultipleExample)),
                 new("label", "Label and helper text", "`Label` shows above the items and names the group, so it takes "
                     + "the place of `AriaLabel`. `HelperText` shows under them, and screen readers read it with the "
-                    + "group.", typeof(ToggleGroupLabelExample)),
+                    + "group. `HelperContent` takes markup instead, such as a bold word.",
+                    typeof(ToggleGroupLabelExample)),
                 new("items", "Items", "In either group, an item shows its `Text`, or `ChildContent` for richer "
                     + "content, such as Camps' count here. It can have an `Icon` or be `Disabled`, and one with only "
                     + "an icon needs an `AriaLabel`.",
@@ -5635,9 +5636,9 @@ public static class ExampleCatalog
             Labeling =
             [
                 "A `group` named by its `Label` through `aria-labelledby`, or by its `AriaLabel` when it has no "
-                    + "label, and described by its `HelperText`. A group with neither name throws when it renders. An "
-                    + "item with only an icon needs an `AriaLabel` of its own, which also shows in a tooltip on hover, "
-                    + "keyboard focus and a long press, and a blank one throws.",
+                    + "label, and described by its `HelperText` or `HelperContent`. A group with neither name throws "
+                    + "when it renders. An item with only an icon needs an `AriaLabel` of its own, which also shows "
+                    + "in a tooltip on hover, keyboard focus and a long press, and a blank one throws.",
             ],
             Announcements =
             [
@@ -5685,7 +5686,7 @@ public static class ExampleCatalog
             [
                 new("item", "One toggle button in the group."),
                 new("label", "The `Label`, above the group."),
-                new("helper", "The `HelperText`, under the group."),
+                new("helper", "The `HelperText` or `HelperContent`, under the group."),
             ],
             Scenario = new("any-number", "it reads which seasons are pressed, turns on two more and turns one off, "
                 + "and checks what the app shows."),
@@ -11151,7 +11152,9 @@ public static class ExampleCatalog
                         ExampleControl.Choice(nameof(TbTextField<string>.TextAlign), TextAlign.Start)),
                 },
                 new("label-and-help", "Label and help text", "`Label` names the field, and `HelperText` says what people "
-                    + "need before they type. A long label wraps. The value stays `null` until something is typed.",
+                    + "need before they type. For more than plain text, such as a bold word or a link, use "
+                    + "`HelperContent`, which every field takes. A long label wraps. The value stays `null` until "
+                    + "something is typed.",
                     typeof(TextFieldExample)),
                 new("info", "Info button", "`Info` adds a button beside the label that explains the field, and "
                     + "`InfoContent` shows richer content, such as a link. Every field takes them. They need a "
@@ -12435,7 +12438,9 @@ public static class ExampleCatalog
                     + "limit, instead of showing an error.", typeof(NumberFieldClampExample)),
                 new("empty-values", "Empty values", "A nullable type such as `int?` lets the field stay empty, which "
                     + "binds as `null`. `Placeholder` can say what an empty field means, as \"No limit\" does here; "
-                    + "it isn't a label.", typeof(NumberFieldEmptyExample)),
+                    + "it isn't a label. `Clearable` shows a button that empties the field and puts focus back in it. "
+                    + "A type that isn't nullable keeps its value when the box is emptied, and shows the "
+                    + "`RequiredMessage`.", typeof(NumberFieldEmptyExample)),
                 new("hidden-step-buttons", "Hidden step buttons", "`HideStepButtons` removes the buttons for a value "
                     + "people just type, though the arrow keys still step it.", typeof(NumberFieldNoButtonsExample)),
                 new("updating-while-typing", "Updating while typing", "The value updates when the user leaves the field or "
@@ -12467,6 +12472,8 @@ public static class ExampleCatalog
                     + "in the theme's muted text color, as a select's placeholder does.",
                 "The step buttons are named \"Decrease\" and \"Increase\", or `Labels.Decrease` and "
                     + "`Labels.Increase`.",
+                "The clear button is named \"Clear\", or `Labels.Clear`, and described by the field's label, so a "
+                    + "screen reader says which field it clears.",
             ],
             Announcements =
             [
@@ -12492,7 +12499,7 @@ public static class ExampleCatalog
             BeforeInteractive =
             [
                 "Before the page is interactive, a field with a `Format` is a plain number box, since a static form "
-                    + "posts numbers in the invariant culture.",
+                    + "posts numbers in the invariant culture. The clear button shows once it is.",
                 "A static form's post is checked against `Min` and `Max` on the server, as a typed value is, unless "
                     + "the field is read-only; use `Validation` to check a read-only value.",
             ],
@@ -12505,7 +12512,7 @@ public static class ExampleCatalog
                 new("`ClampToRange` also moves a number too large or small for the value's type to the nearer limit."),
                 new("A field too narrow for its step buttons and about four digits, such as one in an 80-pixel "
                     + "column, hides the buttons, as `HideStepButtons` does, and shows them again once it has room. "
-                    + "It does on a static or prerendered page too."),
+                    + "It does on a static or prerendered page too. The clear button counts toward the room it needs."),
             ],
             Ready = new("[data-part=input]", "the input"),
             Target = new("spinbutton", "Quantity"),
@@ -12513,7 +12520,7 @@ public static class ExampleCatalog
             [
                 "Typed text counts one `change` when the field is left or Enter is pressed, even with "
                     + "`UpdateOnInput`. Each step of its buttons or arrow keys counts, and a held button counts "
-                    + "once, when it's let go.",
+                    + "once, when it's let go. The clear button counts one.",
             ],
             Blocks = ["tb-field"],
             DataParts =
@@ -12522,6 +12529,7 @@ public static class ExampleCatalog
                 new("input", "The number input."),
                 new("decrement", "The button that steps the value down."),
                 new("increment", "The button that steps the value up."),
+                new("clear", "The button that empties the field."),
             ],
             Scenario = new("limits-and-steps", "it steps the quantity up with the field's buttons, types a number "
                 + "past the limit and checks that the field is invalid and the app keeps its value, then types one "
@@ -13002,6 +13010,8 @@ public static class ExampleCatalog
                     + "`Min` equals `Max`, the slider shows that value and is disabled, so it isn't posted with a form."),
                 new("`@ref` the slider and call `FocusAsync()` to move focus to it. A range slider focuses its start "
                     + "thumb."),
+                new("An `id` on a range slider goes on its root, and its thumbs get that id with `-start` and `-end` "
+                    + "after it."),
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -14740,7 +14750,9 @@ public static class ExampleCatalog
                     + "`#2da44e66`.", typeof(ColorPickerAlphaExample)),
                 new("palette-only", "Palette only", "`PaletteOnly` hides the custom picker and the eyedropper, "
                     + "leaving the swatches. A color typed in the box must be one of the palette's, or the field says "
-                    + "so and keeps its value; on a static page, the browser checks it.",
+                    + "so and keeps its value; on a static page, the browser checks it. `Eyedropper=\"true\"` brings "
+                    + "the eyedropper back, as on the guyline color, and a color it takes from the screen can be "
+                    + "outside the palette.",
                     typeof(ColorPickerPaletteOnlyExample)),
                 new("eyedropper", "Eyedropper", "A button takes a color from the screen, in browsers that have an "
                     + "eyedropper. `Eyedropper=\"false\"` leaves it out. While the eyedropper is open, the scrims of "
@@ -14963,7 +14975,8 @@ public static class ExampleCatalog
                     + "don't post, and a dropped file is refused. `Disabled` behaves and looks the same on this field.",
                     typeof(FileUploadStatesExample)),
                 new("labels", "Built-in text", "`Labels` replaces the words the field shows and reads out, such as the "
-                    + "zone's text and the number of files chosen.", typeof(FileUploadLabelsExample)),
+                    + "zone's text and the number of files chosen. In `TooMany`, `{0}` is the most allowed and `{1}` "
+                    + "how many there would be.", typeof(FileUploadLabelsExample)),
             ],
             Api = [typeof(TbFileUpload), typeof(FileUploadItem), typeof(FileUploadStatus), typeof(FileUploadLabels),
                 typeof(FieldClasses)],
@@ -16028,6 +16041,8 @@ public static class ExampleCatalog
                     + "a unit, as on a [text field](components/text-field#start-and-end). `End` comes after the "
                     + "field's own buttons."),
                 new("`@ref` the picker and call `FocusAsync()` to move focus to the date box."),
+                new("An `id` goes on the field's root, and once the page is interactive its boxes get that id with "
+                    + "`-date` and `-time` after it."),
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -16231,6 +16246,7 @@ public static class ExampleCatalog
                 new("A press around the date boxes, such as on the field's padding, focuses the start box, unless it lands "
                     + "on a button."),
                 new("`@ref` the picker and call `FocusAsync()` to move focus to the start box."),
+                new("An `id` goes on the field's root, and its boxes get that id with `-start` and `-end` after it."),
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =

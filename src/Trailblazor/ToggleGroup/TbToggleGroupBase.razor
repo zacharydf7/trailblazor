@@ -15,9 +15,11 @@ else
             <span id="@LabelId" data-part="label" class="tb-field__label">@ShownLabel</span>
         }
         @Group(null, null, null)
-        @if (HelperText is not null)
+        @if (HasHelper)
         {
-            <div id="@HelperId" data-part="helper" class="tb-field__helper">@HelperText</div>
+            <div id="@HelperId" data-part="helper" class="tb-field__helper">
+                @HelperContent@(HelperContent is null ? HelperText : null)
+            </div>
         }
     </div>
 }
@@ -26,7 +28,7 @@ else
     private RenderFragment Group(IReadOnlyDictionary<string, object>? attributes, string? style, string? @class) =>
         @<div @attributes="attributes" @ref="_group" role="group" aria-label="@(ShownLabel is null ? AriaLabel : null)"
               aria-labelledby="@(ShownLabel is null ? null : LabelId)"
-              aria-describedby="@(HelperText is null ? null : HelperId)" style="@style"
+              aria-describedby="@(HasHelper ? HelperId : null)" style="@style"
               data-static="@(AssignedRenderMode is null && !RendererInfo.IsInteractive ? "" : null)"
               data-multiple="@(TakesSeveral ? "" : null)" data-clearable="@(LetsGo ? "" : null)"
               class="@ClassNames.Join("tb-toggle-group", Vertical ? "tb-toggle-group--vertical" : null, @class)">

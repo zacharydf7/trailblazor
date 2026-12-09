@@ -9,7 +9,7 @@
 
 @* The step buttons repeat the arrow keys for pointers, so they stay out of the tab order. They sit at the box's two
    edges, outside the Start and End content, so a prefix reads with the number and not with the minus beside it. *@
-@Layout(Classes, Input, Start, End,
+@Layout(Classes, Input, Start, Joined(ShowsClear ? ClearButton : null, End),
     before: HideStepButtons ? null : @<TbIconButton Icon="BuiltInIcons.Minus"
                   AriaLabel="@(Labels.Decrease ?? Localizer[TbStrings.NumberFieldDecrease])" Size="Size.Small"
                   tabindex="-1" data-part="decrement" Disabled="@(Disabled || ReadOnly || !CanStep(-1))"
@@ -73,8 +73,12 @@
     [Parameter]
     public bool HideStepButtons { get; set; }
 
-    /// <summary>The words the field shows and says to screen readers: the step buttons' names and its messages. Each
-    /// one left null uses the app's text.</summary>
+    /// <summary>Shows a button that empties the field. It needs a nullable type, such as <c>int?</c>.</summary>
+    [Parameter]
+    public bool Clearable { get; set; }
+
+    /// <summary>The words the field shows and says to screen readers: its buttons' names and its messages. Each one
+    /// left null uses the app's text.</summary>
     [Parameter]
     public NumberFieldLabels Labels { get; set; } = new();
 
@@ -188,6 +192,20 @@
         builder.CloseElement();
     };
 
+    private bool ShowsClear => Clearable && !Disabled && !ReadOnly && RendererInfo.IsInteractive
+        && !string.IsNullOrEmpty(ShownText);
+
+    private RenderFragment ClearButton =>
+        @<TbIconButton Icon="BuiltInIcons.Close" AriaLabel="@(Labels.Clear ?? Localizer[TbStrings.NumberFieldClear])"
+                       aria-describedby="@ClearDescribedBy" Size="Size.Small" OnClick="ClearAsync" data-part="clear" />;
+
+    // The button goes away with the number, so focus moves to the input rather than dropping to the page.
+    private async Task ClearAsync()
+    {
+        await SetValueAsync(default);
+        await _input.FocusAsync();
+    }
+
     private decimal Lower => Math.Max(Min ?? decimal.MinValue, NumberTypes.Limits(NumberType).Min);
 
     private decimal Upper => Math.Min(Max ?? decimal.MaxValue, NumberTypes.Limits(NumberType).Max);
@@ -202,6 +220,13 @@
         {
             throw new InvalidOperationException(
                 $"{nameof(TbNumberField<TValue>)} needs a number type, not {NumberType.Name}.");
+        }
+
+        // A value type's default is a real value, 0, so clearing needs a nullable type.
+        if (Clearable && Nullable.GetUnderlyingType(typeof(TValue)) is null)
+        {
+            throw new InvalidOperationException(
+                $"A clearable number field needs a nullable type, such as {NumberType.Name}?.");
         }
 
         if (Step <= 0)
@@ -356,7 +381,7 @@
         if (!(Formatted ? TryConvertFormatted(text, out value) : TryConvert(text, out value))
             && !(ClampToRange && TryClampBeyondType(text, out value)))
         {
-            error = NotANumber;
+            error = string.IsNullOrWhiteSpace(text) ? RequiredText : NotANumber;
             return false;
         }
 

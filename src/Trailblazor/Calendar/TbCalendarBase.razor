@@ -184,7 +184,7 @@
 
 @code {
     private RenderFragment CalendarLabel =>
-        @<label data-part="label" id="@LabelId" for="@(RendererInfo.IsInteractive ? null : InputId)"
+        @<label data-part="label" id="@LabelId" for="@(RendererInfo.IsInteractive ? null : ControlId)"
                 class="@ClassNames.Join("tb-field__label", LabelHiddenClass, Classes?.Label)">
             @ShownLabel@RequiredMarker
         </label>;
@@ -210,8 +210,8 @@
         @<text>
             <span id="@($"{InputId}-start-name")" hidden>@startName</span>
             <span id="@($"{InputId}-end-name")" hidden>@endName</span>
-            @DateBox(InputId, NameOf("Start"), start, "start-input", BoxNames("start"))
-            @DateBox($"{InputId}-end", NameOf("End"), end, "end-input", BoxNames("end"))
+            @DateBox(ControlId, NameOf("Start"), start, "start-input", BoxNames("start"))
+            @DateBox($"{BoxesId}-end", NameOf("End"), end, "end-input", BoxNames("end"))
         </text>;
 
     // Several dates can't be picked without the grid, so a read-only box lists them, and hidden inputs post them.

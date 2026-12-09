@@ -187,6 +187,19 @@ public class TbTextFieldTests : BunitContext
         Assert.Null(input.GetAttribute("aria-invalid"));
     }
 
+    [Fact]
+    public void HelperContent_ShouldShowInPlaceOfTheHelperTextAndDescribeTheInput_WhenSet()
+    {
+        var cut = Render<TbTextField<string>>(parameters => parameters.Add(field => field.Label, "Permit")
+            .Add(field => field.HelperText, "As on your permit")
+            .Add(field => field.HelperContent, "As on your <b>permit card</b>."));
+
+        var helper = cut.Find("[data-part=helper]");
+        Assert.Equal("permit card", helper.QuerySelector("b")!.TextContent);
+        Assert.Equal("As on your permit card.", helper.TextContent.Trim());
+        Assert.Equal(helper.Id, cut.Find("input").GetAttribute("aria-describedby"));
+    }
+
     [Theory]
     [InlineData(1, false, null, "onchange")]
     [InlineData(1, true, null, "oninput")]

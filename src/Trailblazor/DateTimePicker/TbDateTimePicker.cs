@@ -138,7 +138,7 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
     // The label names the group of boxes, not one box, unless the browser's own box stands in for both.
     private protected override bool LabelTargetsInput => !RendererInfo.IsInteractive;
 
-    // Its two boxes are named from the field's own ids, so an id it is given stays on its root.
+    // Neither of its two boxes is the field's one control, so an id it is given stays on its root.
     private protected override bool IdNamesControl => false;
 
     private protected override bool Pastable => SmartPasteField.Takes(typeof(TDateTime));
@@ -158,7 +158,7 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
         return true;
     }
 
-    private string DateId => $"{InputId}-date";
+    private string DateId => $"{BoxesId}-date";
 
     // A static page shows the browser's own date and time box in place of the two boxes.
     private protected override string ControlId => RendererInfo.IsInteractive ? DateId : InputId;
@@ -170,7 +170,7 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
     [Inject]
     private JsModuleLoader Modules { get; set; } = default!;
 
-    private string TimeId => $"{InputId}-time";
+    private string TimeId => $"{BoxesId}-time";
 
     private string TimeListId => $"{InputId}-times";
 

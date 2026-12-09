@@ -898,12 +898,13 @@ public static class TbStrings
     /// <summary>"{0} GB": a file's size in gigabytes; {0} is the number.</summary>
     public const string FileUploadGigabytes = "FileUpload.Gigabytes";
 
-    /// <summary>"Choose at most {0} files.": shown when too many files are chosen; {0} is the limit. Asked for through
-    /// <see cref="ITbLocalizer.Plural"/>, with <see cref="FileUploadTooManyOne"/> as its one-form.</summary>
+    /// <summary>"Choose at most {0} files.": shown when too many files are chosen; {0} is the limit and {1} how many
+    /// there would be. Asked for through <see cref="ITbLocalizer.Plural"/>, with <see cref="FileUploadTooManyOne"/> as
+    /// its one-form.</summary>
     public const string FileUploadTooMany = "FileUpload.TooMany";
 
     /// <summary>"Choose only one file.": shown when several files are chosen for a single-file upload; {0}, if used, is
-    /// the limit.</summary>
+    /// the limit, and {1} how many there would be.</summary>
     public const string FileUploadTooManyOne = "FileUpload.TooManyOne";
 
     /// <summary>"Upload": the file upload's button that sends the chosen files when it doesn't send them at once.
@@ -1005,6 +1006,9 @@ public static class TbStrings
 
     /// <summary>"Increase": names a number field's step-up button.</summary>
     public const string NumberFieldIncrease = "NumberField.Increase";
+
+    /// <summary>"Clear": names the button that empties a number field.</summary>
+    public const string NumberFieldClear = "NumberField.Clear";
 
     /// <summary>"{0} must be a number.": shown for text that isn't a number; {0} is the field's label.</summary>
     public const string NumberFieldNotANumber = "NumberField.NotANumber";
@@ -3450,6 +3454,7 @@ public static class TbStrings
         [HasErrors] = "Has errors",
         [NumberFieldDecrease] = "Decrease",
         [NumberFieldIncrease] = "Increase",
+        [NumberFieldClear] = "Clear",
         [NumberFieldNotANumber] = "{0} must be a number.",
         [NumberFieldRange] = "{0} must be from {1} to {2}.",
         [NumberFieldAtLeast] = "{0} must be at least {1}.",

@@ -468,7 +468,7 @@ public partial class TbFileUpload
         _rejected.Clear();
         var kept = Appends ? Files.ToList() : [];
         var chosen = new List<IBrowserFile>();
-        var tooMany = false;
+        var leftOut = 0;
         foreach (var file in args.GetMultipleFiles(args.FileCount))
         {
             if (Appends && kept.Concat(chosen).Any(listed => SameFile(listed, file)))
@@ -486,7 +486,7 @@ public partial class TbFileUpload
             }
             else if (kept.Count + chosen.Count >= (TakesSeveral ? MaxFiles ?? int.MaxValue : 1))
             {
-                tooMany = true;
+                leftOut++;
             }
             else
             {
@@ -494,15 +494,17 @@ public partial class TbFileUpload
             }
         }
 
-        if (tooMany)
+        if (leftOut > 0)
         {
+            var total = kept.Count + chosen.Count + leftOut;
             if (RejectAllWhenTooMany)
             {
                 chosen.Clear();
             }
 
             var most = TakesSeveral ? MaxFiles ?? 1 : 1;
-            _rejected.Add(Counted(most == 1 ? Labels.TooManyOne : Labels.TooMany, TbStrings.FileUploadTooMany, most));
+            _rejected.Add(string.Format(CultureInfo.CurrentCulture, (most == 1 ? Labels.TooManyOne : Labels.TooMany)
+                ?? Localizer.Plural(TbStrings.FileUploadTooMany, most), most, total));
         }
 
         Announcer.Polite(string.Join(" ", [Count(chosen.Count), .. _rejected]));

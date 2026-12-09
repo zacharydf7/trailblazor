@@ -41,12 +41,15 @@ public sealed record FileUploadLabels
     /// its name. Leave it null for the app's text for <see cref="TbStrings.FileUploadAlreadyListed"/>.</summary>
     public string? AlreadyListed { get; init; }
 
-    /// <summary>The message when more files are chosen than allowed, with <c>{0}</c> for the most allowed. Leave it
-    /// null for the app's text for <see cref="TbStrings.FileUploadTooMany"/>.</summary>
+    /// <summary>The message when more files are chosen than allowed, with <c>{0}</c> for the most allowed and
+    /// <c>{1}</c> for how many there would be, counting the files an <see cref="TbFileUpload.Append"/> field already
+    /// lists but not those left out for another reason, such as their type. Leave it null for the app's text for
+    /// <see cref="TbStrings.FileUploadTooMany"/>.</summary>
     public string? TooMany { get; init; }
 
     /// <summary>The message when more than one file is chosen where one is allowed, with <c>{0}</c>, if used, for the
-    /// limit. Leave it null for the app's text for <see cref="TbStrings.FileUploadTooManyOne"/>.</summary>
+    /// limit and <c>{1}</c> for how many there would be. Leave it null for the app's text for
+    /// <see cref="TbStrings.FileUploadTooManyOne"/>.</summary>
     public string? TooManyOne { get; init; }
 
     /// <summary>A file's size under a kilobyte, with <c>{0}</c> for the number. Leave it null for the app's text for

@@ -141,17 +141,8 @@
                 <TbIcon Icon="icon" Size="Size.Small" Tone="@(Variant == Variant.Filled ? null : IconTone)"
                         data-part="icon" />
             }
-            <span data-part="label" class="tb-chip__label">
-                @if (ChildContent is null)
-                {
-                    @Text
-                }
-                else
-                {
-                    @ChildContent
-                }
-            </span>
-        </text>;
+            @* Kept on one line, since a line break after the span would end up in the chip's TextContent. *@
+            <span data-part="label" class="tb-chip__label">@ChildContent@(ChildContent is null ? Text : null)</span></text>;
 
     /// <inheritdoc />
     protected override void OnAfterRender(bool firstRender) => Telemetry.Rendered(TelemetryName);

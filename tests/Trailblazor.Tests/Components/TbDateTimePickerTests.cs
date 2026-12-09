@@ -22,6 +22,17 @@ public class TbDateTimePickerTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldNameItsBoxesFromTheFieldsId_WhenGivenAnId()
+    {
+        var cut = Render<TbDateTimePicker<DateTime>>(parameters => parameters.Add(picker => picker.Label, "Departs")
+            .AddUnmatched("id", "departs"));
+
+        Assert.Equal("departs", cut.Find(".tb-field").Id);
+        Assert.Equal("departs-date", cut.Find("[data-part=date-input]").Id);
+        Assert.Equal("departs-time", cut.Find("[data-part=time-input]").Id);
+    }
+
+    [Fact]
     public void Render_ShouldDescribeTheCalendarAndClockButtonsByTheFieldsLabel_WhenLabeled()
     {
         var cut = RenderPicker(null);

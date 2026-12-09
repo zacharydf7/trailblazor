@@ -902,6 +902,9 @@
   <data name="HasErrors" xml:space="preserve">
     <value>エラーがあります</value>
   </data>
+  <data name="NumberField.Clear" xml:space="preserve">
+    <value>クリア</value>
+  </data>
   <data name="NumberField.Decrease" xml:space="preserve">
     <value>減らす</value>
   </data>

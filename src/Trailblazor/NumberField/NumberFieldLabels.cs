@@ -11,6 +11,10 @@ public sealed record NumberFieldLabels
     /// <see cref="TbStrings.NumberFieldIncrease"/>.</summary>
     public string? Increase { get; init; }
 
+    /// <summary>Names the button that empties the field. Leave it null for the app's text for
+    /// <see cref="TbStrings.NumberFieldClear"/>.</summary>
+    public string? Clear { get; init; }
+
     /// <summary>The message for text that isn't a number, with <c>{0}</c> for the field's label. Leave it null for the
     /// app's text for <see cref="TbStrings.NumberFieldNotANumber"/>.</summary>
     public string? NotANumber { get; init; }

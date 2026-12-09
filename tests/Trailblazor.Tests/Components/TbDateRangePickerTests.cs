@@ -24,6 +24,17 @@ public class TbDateRangePickerTests : BunitContext
     private static DateRange<DateOnly> September1To4 => new(new DateOnly(2026, 9, 1), new DateOnly(2026, 9, 4));
 
     [Fact]
+    public void Render_ShouldNameItsBoxesFromTheFieldsId_WhenGivenAnId()
+    {
+        var cut = Render<TbDateRangePicker<DateOnly>>(parameters => parameters.Add(picker => picker.Label, "Stay")
+            .AddUnmatched("id", "stay"));
+
+        Assert.Equal("stay", cut.Find(".tb-field").Id);
+        Assert.Equal("stay-start", cut.Find("[data-part=start-input]").Id);
+        Assert.Equal("stay-end", cut.Find("[data-part=end-input]").Id);
+    }
+
+    [Fact]
     public void Render_ShouldDescribeTheCalendarButtonByTheFieldsLabel_WhenLabeled()
     {
         var cut = RenderPicker(June3To10);

@@ -23,6 +23,19 @@ public class TbChipTests : BunitContext
         Assert.Empty(cut.FindAll("button"));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Render_ShouldPutNoSpaceAroundItsText_WhenItHasTextOrContent(bool content)
+    {
+        var cut = Render<TbChip>(parameters => parameters.Add(chip => chip.Text, "Invoices")
+            .Add(chip => chip.ChildContent, content ? text => text.AddContent(0, "Invoices") : (RenderFragment?)null)
+            .Add(chip => chip.OnClick, () => { }).Add(chip => chip.OnRemove, () => { }));
+
+        Assert.Equal("Invoices", cut.Find("[data-part=label]").TextContent);
+        Assert.Equal("Invoices", cut.Find(".tb-chip").TextContent);
+    }
+
     [Fact]
     public void Render_ShouldCallNoScript_WhenTheChipCanBeRemoved()
     {

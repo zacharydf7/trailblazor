@@ -153,6 +153,25 @@ public class TbFileUploadTests : BunitContext
         Assert.Empty(cut.FindAll("[data-part=rejected]"));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Labels_ShouldSayHowManyFilesThereWouldBe_WhenThereAreTooMany(bool rejectAll)
+    {
+        var cut = RenderUpload(parameters => parameters.Add(upload => upload.Multiple, true)
+            .Add(upload => upload.Append, true).Add(upload => upload.MaxFiles, 2).Add(upload => upload.Accept, ".pdf")
+            .Add(upload => upload.RejectOtherTypes, true).Add(upload => upload.RejectAllWhenTooMany, rejectAll)
+            .Add(upload => upload.Labels, new() { TooMany = "{1} files is over the limit of {0}." }));
+        var upload = cut.Tb().FileUpload("Documents");
+        await upload.ChooseAsync(Pdf("a.pdf"));
+
+        // The listed file counts, and the one of the wrong type doesn't.
+        await upload.ChooseAsync(Pdf("b.pdf"), Pdf("c.pdf"), Pdf("d.pdf"), Pdf("notes.txt"));
+
+        Assert.Contains("4 files is over the limit of 2.",
+            cut.FindAll("[data-part=rejected]").Select(message => message.TextContent.Trim()).Last());
+    }
+
     [Fact]
     public void Choose_ShouldAskTheLocalizerForTheCountedWords_WhenThereAreMoreThanMaxFiles()
     {

@@ -18,6 +18,18 @@ public class TbToggleGroupTests : BunitContext
     }
 
     [Fact]
+    public void HelperContent_ShouldShowInPlaceOfTheHelperTextAndDescribeTheGroup_WhenSet()
+    {
+        var cut = Render<TbToggleGroup<string>>(parameters => parameters.Add(group => group.AriaLabel, "View")
+            .Add(group => group.HelperText, "Used on the map")
+            .Add(group => group.HelperContent, "Used on the <b>trail map</b>."));
+
+        var helper = cut.Find("[data-part=helper]");
+        Assert.Equal("Used on the trail map.", helper.TextContent.Trim());
+        Assert.Equal(helper.Id, cut.Find("[role=group]").GetAttribute("aria-describedby"));
+    }
+
+    [Fact]
     public void Render_ShouldBeANamedGroupOfToggleButtons_WhenCalled()
     {
         var cut = RenderGroup("Satellite");

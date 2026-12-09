@@ -53,6 +53,7 @@ Familiar apps: the start of a calendar event, a ride or shuttle booking
 - [x] The chosen day in its calendar says "selected" in its name. `TbCalendarTests.TbCalendar_ShouldSayTheDayIsSelected_WhenItIsTheValue`, `DateTimePickerTests.Picker_ShouldPickADayWithTheKeysAndKeepTheTime_WhenTheCalendarButtonIsPressed`
 - [x] The calendar and clock buttons are described by the field's label, so several pickers' buttons can be told apart. `TbDateTimePickerTests.Render_ShouldDescribeTheCalendarAndClockButtonsByTheFieldsLabel_WhenLabeled`
 - [x] The panel fades in, and in Chrome and Edge fades out, inert and hidden from screen readers, once closed; with reduced motion it opens and closes at once. `trailblazor.css`
+- [x] An `id` given stays on the field's root, and its boxes get it with `-date` and `-time` after it. `TbDateTimePickerTests.Render_ShouldNameItsBoxesFromTheFieldsId_WhenGivenAnId`
 
 ## Testing helpers
 

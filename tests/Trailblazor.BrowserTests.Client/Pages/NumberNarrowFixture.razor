@@ -11,7 +11,11 @@
         <End>L</End>
     </TbNumberField>
 </div>
+<div data-testid="clearable">
+    <TbNumberField Label="Limit" @bind-Value="_limit" Clearable />
+</div>
 
 @code {
     private int _count = 120;
+    private int? _limit;
 }

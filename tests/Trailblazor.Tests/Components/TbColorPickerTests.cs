@@ -181,6 +181,36 @@ public class TbColorPickerTests : BunitContext
         Assert.Single(cut.FindAll("[data-part=swatch]"));
     }
 
+    [Theory]
+    [InlineData(false, null, true)]
+    [InlineData(false, true, true)]
+    [InlineData(false, false, false)]
+    [InlineData(true, null, false)]
+    [InlineData(true, true, true)]
+    [InlineData(true, false, false)]
+    public void Eyedropper_ShouldShow_WhenTurnedOnOrLeftOutWithoutPaletteOnly(bool paletteOnly, bool? eyedropper,
+        bool shown)
+    {
+        var cut = RenderPicker("#336699", parameters => parameters.Add(picker => picker.Palette, ["#336699"])
+            .Add(picker => picker.PaletteOnly, paletteOnly).Add(picker => picker.Eyedropper, eyedropper));
+
+        Assert.Equal(shown, cut.FindAll("[data-part=eyedropper]").Count == 1);
+    }
+
+    [Fact]
+    public void Eyedropper_ShouldTakeAColorOutsideThePalette_WhenPaletteOnly()
+    {
+        Browser.PickedColor = "#123456";
+        var cut = RenderPicker("#336699", parameters => parameters.Add(picker => picker.Palette, ["#336699"])
+            .Add(picker => picker.PaletteOnly, true).Add(picker => picker.Eyedropper, true));
+        cut.Find("[data-part=input]").Change("#abcdef");
+
+        cut.Find("[data-part=eyedropper]").Click();
+
+        Assert.Equal(["#123456"], _changes);
+        Assert.Empty(cut.FindAll("[data-part=error]"));
+    }
+
     [Fact]
     public void PaletteOnly_ShouldTurnDownATypedColor_WhenItIsntInThePalette()
     {

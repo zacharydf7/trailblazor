@@ -46,8 +46,8 @@ public partial class TbColorPicker : IAsyncDisposable
     [Parameter]
     public Func<string, string>? SwatchName { get; set; }
 
-    /// <summary>Offers only the swatches, without the custom picker or the eyedropper. A color typed in the box must
-    /// be one of <see cref="Palette"/>'s, on a static page too.</summary>
+    /// <summary>Offers only the swatches, without the custom picker or, unless <see cref="Eyedropper"/> is true, the
+    /// eyedropper. A color typed in the box must be one of <see cref="Palette"/>'s, on a static page too.</summary>
     [Parameter]
     public bool PaletteOnly { get; set; }
 
@@ -56,11 +56,12 @@ public partial class TbColorPicker : IAsyncDisposable
     [Parameter]
     public bool Alpha { get; set; }
 
-    /// <summary>Shows a button that takes a color from the screen, in browsers that have an eyedropper. Defaults to
-    /// true. While the eyedropper is open, the scrims of open dialogs clear, so they don't darken what's picked. <see
-    /// cref="PaletteOnly"/> leaves it out.</summary>
+    /// <summary>Shows a button that takes a color from the screen, in browsers that have an eyedropper. Left null, it
+    /// shows unless <see cref="PaletteOnly"/> is set; with both set to true, a color from the screen doesn't have to be
+    /// in <see cref="Palette"/>. While the eyedropper is open, the scrims of open dialogs clear, so they don't darken
+    /// what's picked.</summary>
     [Parameter]
-    public bool Eyedropper { get; set; } = true;
+    public bool? Eyedropper { get; set; }
 
     /// <summary>Raised with true just before the eyedropper opens and with false once it closes, picked or not, so the
     /// app can move a dialog or panel out of the way of what's picked. Keep the handler quick: the browser lets the
@@ -151,7 +152,7 @@ public partial class TbColorPicker : IAsyncDisposable
                 await AttachPadAsync();
             }
 
-            if (Eyedropper && !PaletteOnly && await Browser.CanPickColorAsync())
+            if ((Eyedropper ?? !PaletteOnly) && await Browser.CanPickColorAsync())
             {
                 _canPickColor = true;
                 StateHasChanged();

@@ -65,6 +65,7 @@ Familiar apps: the volume slider in an OS or video player, the price range filte
 - [x] Moving between a range slider's thumbs doesn't raise `OnFocus` or `OnBlur`. `TbFieldBase.cs`
 - [x] A range slider's thumbs are named by the label followed by "Minimum" or "Maximum", which `Labels` replaces. `TbSliderTests.Render_ShouldNameEachThumbByTheLabelAndItsEnd_WhenARangeSlider`, `TbSliderTests.Labels_ShouldNameTheThumbs_WhenGiven`
 - [x] A vertical slider's thumbs have `aria-orientation="vertical"`. `TbSliderTests.Render_ShouldMarkEveryThumbVertical_WhenVertical`
+- [x] An `id` given to a range slider stays on its root, and its thumbs get it with `-start` and `-end` after it. `TbSliderTests.RangeSlider_ShouldNameItsThumbsFromTheFieldsId_WhenGivenAnId`
 
 ## Telemetry
 

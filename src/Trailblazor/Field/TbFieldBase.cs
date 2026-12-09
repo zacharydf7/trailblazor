@@ -21,6 +21,8 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     : TbComponentBase, IFormField, IDisposable
 {
     private readonly List<string> _messages = [];
+    // The bound property's [Required], for its message; _modelRequired is the same one where it makes the field required.
+    private RequiredAttribute? _requiredAttribute;
     private RequiredAttribute? _modelRequired;
     // The validator's message for the model's [Required], in its own words; the field shows RequiredText in its place.
     private string? _modelRequiredCopy;
@@ -105,6 +107,11 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     [Parameter]
     public string? HelperText { get; set; }
 
+    /// <summary>Content shown instead of <see cref="HelperText"/>, such as a hint with a link. Screen readers read its
+    /// text with the field.</summary>
+    [Parameter]
+    public RenderFragment? HelperContent { get; set; }
+
     /// <summary>Text an info button beside the label shows, explaining the field. Line breaks are kept. It needs a
     /// <see cref="Label"/>, which also names the button; the field's own name is still just the label. It stays in the
     /// page while the button's popover is closed.</summary>
@@ -143,9 +150,10 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     [Parameter]
     public bool Required { get; set; }
 
-    /// <summary>The message for a <see cref="Required"/> field left empty. Defaults to the bound property's
-    /// <see cref="RequiredAttribute"/> message when it sets one, or else the app's text for
-    /// <see cref="TbStrings.FieldRequired"/>, "{label} is required." in English.</summary>
+    /// <summary>The message for a <see cref="Required"/> field left empty, or for an emptied number or duration field
+    /// whose type isn't nullable. Defaults to the bound property's <see cref="RequiredAttribute"/> message when it sets
+    /// one, or else the app's text for <see cref="TbStrings.FieldRequired"/>, "{label} is required." in English.
+    /// </summary>
     [Parameter]
     public string? RequiredMessage { get; set; }
 
@@ -371,6 +379,9 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     private protected IReadOnlyDictionary<string, object>? GroupRootAttributes =>
         WithStates(WithFocusEvents(AutoFocus ? WithAutofocus(AdditionalAttributes) : AdditionalAttributes));
 
+    // A field with two boxes names each from the id it's given, which its root keeps, or from one of its own.
+    private protected string BoxesId => GivenId ?? InputId;
+
     private protected string LabelId => $"{FieldId}-label";
 
     // An AriaLabel is drawn as a label only screen readers see, so every part named by the label is named by it too.
@@ -437,6 +448,8 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
 
     // What a field shows under its helper text and messages, such as a text field's counter.
     private protected virtual RenderFragment? AfterMessages => null;
+
+    private bool HasHelper => HelperText is not null || HelperContent is not null;
 
     private protected string HelperId => $"{FieldId}-helper";
 
@@ -553,9 +566,9 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         && ((Required && IsMissing(Value)) || _modelRequired?.IsValid(Value) == false);
 
     // A [Required] that sets its own message keeps it; the default one gives way to the app's text.
-    private string RequiredText => RequiredMessage
-        ?? (_modelRequired is { ErrorMessage: not null } or { ErrorMessageResourceType: not null }
-            ? _modelRequired.FormatErrorMessage(ShownLabel ?? Localizer[TbStrings.FieldUnnamed])
+    private protected string RequiredText => RequiredMessage
+        ?? (_requiredAttribute is { ErrorMessage: not null } or { ErrorMessageResourceType: not null }
+            ? _requiredAttribute.FormatErrorMessage(ShownLabel ?? Localizer[TbStrings.FieldUnnamed])
             : Message(TbStrings.FieldRequired));
 
     // What's wrong with a value however it arrived (typed, posted or set by code), such as a number past a limit.
@@ -579,7 +592,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         var errors = Errors;
         string?[] messages = message is null || !errors.Contains(message) ? [errors.Count == 0 ? null : ErrorId]
             : [.. errors.Select((error, index) => error == message ? null : MessageId(index))];
-        return ClassNames.Joined([HelperText is null ? null : HelperId, ShownStatus is null ? null : StatusId,
+        return ClassNames.Joined([HasHelper ? HelperId : null, ShownStatus is null ? null : StatusId,
             .. messages], " ");
     }
 
@@ -628,12 +641,12 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         }
 
         _inputName = FieldNames.From(ValueExpression);
+        _requiredAttribute =
+            (ValueExpression?.Body as MemberExpression)?.Member.GetCustomAttribute<RequiredAttribute>();
         // [Required] marks the field only where it rejects what a cleared field holds, so not a value type that is
         // never null, an empty list, or empty text it allows.
         _modelRequired = default(TValue) is null && !ClearsToEmptyList
-            && ValueExpression?.Body is MemberExpression { Member: var member }
-            && member.GetCustomAttribute<RequiredAttribute>() is { AllowEmptyStrings: false } required
-            ? required : null;
+            && _requiredAttribute is { AllowEmptyStrings: false } ? _requiredAttribute : null;
         // A validator names the member by its [Display] name, or else by the member's own name.
         _modelRequiredCopy = _modelRequired is not null
             && ValueExpression?.Body is MemberExpression { Member: var named }

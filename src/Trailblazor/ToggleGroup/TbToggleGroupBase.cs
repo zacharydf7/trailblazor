@@ -27,6 +27,11 @@ public abstract partial class TbToggleGroupBase<TValue> : TbComponentBase, ITogg
     [Parameter]
     public string? HelperText { get; set; }
 
+    /// <summary>Content shown instead of <see cref="HelperText"/>, such as a hint with a link. Screen readers read its
+    /// text with the group.</summary>
+    [Parameter]
+    public RenderFragment? HelperContent { get; set; }
+
     /// <summary>The group's accessible name, such as "Text alignment", for a group with no
     /// <see cref="Label"/>.</summary>
     [Parameter]
@@ -87,7 +92,9 @@ public abstract partial class TbToggleGroupBase<TValue> : TbComponentBase, ITogg
 
     private string? ShownLabel => string.IsNullOrWhiteSpace(Label) ? null : Label;
 
-    private bool Wrapped => ShownLabel is not null || HelperText is not null;
+    private bool Wrapped => ShownLabel is not null || HasHelper;
+
+    private bool HasHelper => HelperText is not null || HelperContent is not null;
 
     private string LabelId => $"{Id}-label";
 

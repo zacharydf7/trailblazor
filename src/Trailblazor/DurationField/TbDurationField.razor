@@ -196,7 +196,7 @@
 
         if (string.IsNullOrWhiteSpace(text) || !Durations.TryRead(text, out var duration))
         {
-            error = NotADuration;
+            error = string.IsNullOrWhiteSpace(text) ? RequiredText : NotADuration;
             return false;
         }
 

@@ -73,6 +73,7 @@ Familiar apps: any web form, Windows and macOS text boxes, the search box in a m
 - [x] A masked field is described by its format in words, such as "Enter it as (123) 456-7890.", while no error message shows, and a partly filled one says it isn't complete and how to enter it. `TextFieldMaskTests.Render_ShouldDescribeTheFormatInWords_WhenMasked`, `TextFieldMaskTests.Change_ShouldSayTheFieldIsntCompleteAndKeepTheText_WhenSlotsAreEmpty`
 - [x] With `Masks`, the description and the incomplete message say every format, as in "Enter it as 3412 345678 90123 or 1234 5678 9012 3456." `TextFieldMaskTests.Render_ShouldDescribeEveryMasksFormat_WhenGivenMasks`, `TextFieldMaskTests.Change_ShouldSayEveryFormat_WhenTheTextFillsNoMask`
 - [x] With no helper text, message, count or mask, the input has no `aria-describedby`, rather than an empty one, on a static page too. `ComponentContractTests.Render_ShouldLeaveAriaDescribedByOff_WhenNothingDescribesAnElement`
+- [x] `HelperContent` shows in place of `HelperText` on any field, and describes the input as it does. `TbTextFieldTests.HelperContent_ShouldShowInPlaceOfTheHelperTextAndDescribeTheInput_WhenSet`
 
 ## Telemetry
 

@@ -77,10 +77,10 @@
 
     private protected RenderFragment Messages(string? helperClass, string? statusClass, string? errorClass) =>
         @<text>
-            @if (HelperText is not null)
+            @if (HasHelper)
             {
                 <div data-part="helper" id="@HelperId" class="@ClassNames.Join("tb-field__helper", helperClass)">
-                    @HelperText
+                    @HelperContent@(HelperContent is null ? HelperText : null)
                 </div>
             }
             @if (ShownStatus is { } status)

@@ -1,10 +1,13 @@
-<TbStack Gap="2">
+<TbStack Gap="4">
     <TbColorPicker Label="Tent color" @bind-Value="_tent" Palette="Tents" PaletteOnly />
     <output>Tent color value: @(_tent ?? "null")</output>
+    <TbColorPicker Label="Guyline color" @bind-Value="_guyline" Palette="Tents" PaletteOnly Eyedropper="true"
+                   HelperText="One of the tent colors, or one from the screen." />
 </TbStack>
 
 @code {
     private static readonly string[] Tents = ["#2da44e", "#f2c037", "#d1242f"];
 
     private string? _tent = "#2da44e";
+    private string? _guyline = "#f2c037";
 }

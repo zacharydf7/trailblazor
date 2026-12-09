@@ -3,10 +3,17 @@
                  RequiredMessage="Enter a name." />
     <TbTextField Label="Who should we call if your group is overdue returning from the trail?" @bind-Value="_contact"
                  HelperText="Someone who isn't on the trip." />
+    <TbTextField Label="Parking pass" @bind-Value="_pass">
+        <HelperContent>
+            The number starting with <strong>PX</strong> on your
+            <TbLink Href="components/text-field#label-and-help">booking</TbLink>.
+        </HelperContent>
+    </TbTextField>
     <output>Name: @(_name ?? "(null until something is typed)")</output>
 </TbStack>
 
 @code {
     private string? _name;
     private string? _contact;
+    private string? _pass;
 }

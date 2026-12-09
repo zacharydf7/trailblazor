@@ -22,6 +22,17 @@ Trailblazor.TbTreeView<TItem, TKey>.RowVersion.get -> System.Func<TItem, object?
 Trailblazor.TbTreeView<TItem, TKey>.RowVersion.set -> void
 Trailblazor.DockLayout.MoveToEdge(string! panel, Trailblazor.DockPosition edge, double size) -> Trailblazor.DockLayout!
 Trailblazor.DockLayout.WithPanelsFrom(Trailblazor.DockLayout! other) -> Trailblazor.DockLayout!
+*REMOVED*Trailblazor.TbColorPicker.Eyedropper.get -> bool
+Trailblazor.NumberFieldLabels.Clear.get -> string?
+Trailblazor.NumberFieldLabels.Clear.init -> void
+Trailblazor.TbColorPicker.Eyedropper.get -> bool?
+Trailblazor.TbFieldBase<TValue>.HelperContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbFieldBase<TValue>.HelperContent.set -> void
+Trailblazor.TbNumberField<TValue>.Clearable.get -> bool
+Trailblazor.TbNumberField<TValue>.Clearable.set -> void
+Trailblazor.TbToggleGroupBase<TValue>.HelperContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbToggleGroupBase<TValue>.HelperContent.set -> void
+const Trailblazor.TbStrings.NumberFieldClear = "NumberField.Clear" -> string!
 Trailblazor.TbDockManager.FocusPanelAsync(string! panel) -> System.Threading.Tasks.Task!
 Trailblazor.TbDockPanel.KeepInView.get -> bool
 Trailblazor.TbDockPanel.KeepInView.set -> void

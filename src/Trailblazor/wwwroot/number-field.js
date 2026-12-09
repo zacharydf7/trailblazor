@@ -191,7 +191,15 @@ function fitStepButtons(control) {
 export function watchWidth(input) {
     const control = input.closest('[data-part="control"]');
     fits.observe(control);
-    return { dispose: () => fits.unobserve(control) };
+    // A clear button that comes or goes changes the input's room but not the box's size.
+    const contents = new MutationObserver(() => fitStepButtons(control));
+    contents.observe(control, { childList: true, subtree: true });
+    return {
+        dispose() {
+            fits.unobserve(control);
+            contents.disconnect();
+        },
+    };
 }
 
 // A static or prerendered box has no session to call watchWidth, so the page watches each one it shows, on load and

@@ -196,13 +196,13 @@ public class TbDurationFieldTests : BunitContext
     }
 
     [Fact]
-    public void Change_ShouldExplain_WhenANonNullableFieldIsEmptied()
+    public void Change_ShouldAskForADuration_WhenANonNullableFieldIsEmptied()
     {
         var cut = RenderField(TimeSpan.FromHours(1));
 
         cut.Find("input").Change("");
 
-        Assert.Equal(NotADuration, cut.Find("[data-part=error]").TextContent.Trim());
+        Assert.Equal("Time worked is required.", cut.Find("[data-part=error]").TextContent.Trim());
     }
 
     [Fact]

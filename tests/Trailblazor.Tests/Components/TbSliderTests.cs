@@ -17,6 +17,15 @@ public class TbSliderTests : BunitContext
     }
 
     [Fact]
+    public void RangeSlider_ShouldNameItsThumbsFromTheFieldsId_WhenGivenAnId()
+    {
+        var cut = Render<TbRangeSlider<int>>(parameters => parameters.Add(slider => slider.Label, "Distance")
+            .AddUnmatched("id", "distance"));
+
+        Assert.Equal(["distance-start", "distance-end"], cut.FindAll("input").Select(input => input.Id));
+    }
+
+    [Fact]
     public async Task Slide_ShouldCountTheMoveOnceValueChangedHasFinished_WhenTheHandlerIsSlow()
     {
         var changed = new TaskCompletionSource();

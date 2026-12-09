@@ -1,5 +1,5 @@
 <TbStack Gap="4" Style="max-inline-size: 24rem">
-    <TbNumberField Label="Copy limit" Placeholder="No limit" @bind-Value="_copies" />
+    <TbNumberField Label="Copy limit" Placeholder="No limit" Clearable @bind-Value="_copies" />
     <output>Copy limit value: @(_copies?.ToString() ?? "null")</output>
 </TbStack>
 

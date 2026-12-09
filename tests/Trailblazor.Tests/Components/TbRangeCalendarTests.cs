@@ -247,6 +247,19 @@ public class TbRangeCalendarTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldNameItsDateBoxesFromItsId_WhenStatic()
+    {
+        SetRendererInfo(new RendererInfo("Static", false));
+
+        var cut = Render<TbRangeCalendar<DateOnly>>(parameters => parameters.Add(calendar => calendar.Label, "Stay")
+            .AddUnmatched("id", "stay"));
+
+        Assert.Equal("stay", cut.Find(".tb-calendar").Id);
+        Assert.Equal(["stay-start", "stay-end"], cut.FindAll("input[type=date]").Select(box => box.Id));
+        Assert.Equal("stay-start", cut.Find("label").GetAttribute("for"));
+    }
+
+    [Fact]
     public async Task ChooseAsync_ShouldPickTheStartAndEndThroughTheViews_WhenUsedFromTheTestingDriver()
     {
         var cut = RenderCalendar(June3To6);

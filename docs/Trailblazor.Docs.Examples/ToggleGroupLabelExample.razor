@@ -1,8 +1,18 @@
-<TbToggleGroup @bind-Value="_elevation" Label="Elevation in" HelperText="Used for every climb on the map.">
-    <TbToggleItem Value="@("Feet")" Text="Feet" />
-    <TbToggleItem Value="@("Meters")" Text="Meters" />
-</TbToggleGroup>
+<TbStack Gap="4">
+    <TbToggleGroup @bind-Value="_elevation" Label="Elevation in" HelperText="Used for every climb on the map.">
+        <TbToggleItem Value="@("Feet")" Text="Feet" />
+        <TbToggleItem Value="@("Meters")" Text="Meters" />
+    </TbToggleGroup>
+    <TbToggleGroup @bind-Value="_distance" Label="Distance in">
+        <ChildContent>
+            <TbToggleItem Value="@("Miles")" Text="Miles" />
+            <TbToggleItem Value="@("Kilometers")" Text="Kilometers" />
+        </ChildContent>
+        <HelperContent>Measured <strong>along the trail</strong>, not in a straight line.</HelperContent>
+    </TbToggleGroup>
+</TbStack>
 
 @code {
     private string? _elevation = "Feet";
+    private string? _distance = "Miles";
 }

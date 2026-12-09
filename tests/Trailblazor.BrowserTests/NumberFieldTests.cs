@@ -271,6 +271,36 @@ public class NumberFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(increase).ToBeVisibleAsync();
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task NumberField_ShouldHideItsStepButtons_WhenTheClearButtonTakesTheirRoom(string browser)
+    {
+        var page = await OpenAsync(browser, "/number-narrow");
+        var limit = page.GetByRole(AriaRole.Spinbutton, new() { Name = "Limit" });
+        var increase = limit.Locator("xpath=ancestor::*[@data-part='control'][1]/*[@data-part='increment']");
+        // The narrowest column, to the nearest few pixels, with room for the step buttons but no more.
+        await page.GetByTestId("clearable").EvaluateAsync("""
+            async column => {
+                const increase = column.querySelector('[data-part=increment]');
+                for (let width = 80; width <= 320; width += 4) {
+                    column.style.width = `${width}px`;
+                    await new Promise(drawn => requestAnimationFrame(() => requestAnimationFrame(drawn)));
+                    if (increase.getClientRects().length > 0) {
+                        return;
+                    }
+                }
+            }
+            """);
+        await Expect(increase).ToBeVisibleAsync();
+
+        await page.Tb().NumberField("Limit").EnterAsync("120");
+
+        await Expect(increase).ToBeHiddenAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Clear" }).ClickAsync();
+        await Expect(limit).ToBeFocusedAsync();
+        await Expect(limit).ToHaveValueAsync("");
+        await Expect(increase).ToBeVisibleAsync();
+    }
+
     [Theory, MemberData(nameof(NarrowFields))]
     public async Task NumberField_ShouldHideItsStepButtons_WhenItsColumnNarrowedWhileItWasHidden(string browser,
         string label)

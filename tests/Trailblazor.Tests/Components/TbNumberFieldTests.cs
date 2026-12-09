@@ -300,13 +300,16 @@ public class TbNumberFieldTests : BunitContext
     }
 
     [Fact]
-    public void Labels_ShouldNameTheStepButtons_WhenGiven()
+    public void Labels_ShouldNameTheButtons_WhenGiven()
     {
-        var cut = Render<TbNumberField<int>>(parameters => parameters.Add(field => field.Label, "Quantity")
-            .Add(field => field.Labels, new() { Decrease = "One fewer", Increase = "One more" }));
+        var cut = Render<TbNumberField<int?>>(parameters => parameters.Add(field => field.Label, "Quantity")
+            .Add(field => field.Labels, new() { Decrease = "One fewer", Increase = "One more", Clear = "No limit" })
+            .Add(field => field.Clearable, true).Add(field => field.Value, 4));
 
-        Assert.Equal(("One fewer", "One more"), (cut.Find("[data-part=decrement]").GetAttribute("aria-label"),
-            cut.Find("[data-part=increment]").GetAttribute("aria-label")));
+        Assert.Equal(("One fewer", "One more", "No limit"), (
+            cut.Find("[data-part=decrement]").GetAttribute("aria-label"),
+            cut.Find("[data-part=increment]").GetAttribute("aria-label"),
+            cut.Find("[data-part=clear]").GetAttribute("aria-label")));
     }
 
     [Theory]
@@ -345,14 +348,118 @@ public class TbNumberFieldTests : BunitContext
         Assert.Equal(message, cut.Find("[data-part=error]").TextContent.Trim());
     }
 
-    [Fact]
-    public void Change_ShouldShowAnError_WhenANonNullableFieldIsEmptied()
+    [Theory]
+    [InlineData(null, "Quantity is required.")]
+    [InlineData("Say how many.", "Say how many.")]
+    public void Change_ShouldAskForAValueAndKeepTheOldOne_WhenANonNullableFieldIsEmptied(string? required,
+        string message)
     {
-        var cut = Render<TbNumberField<int>>(parameters => parameters.Add(field => field.Label, "Quantity"));
+        var changed = false;
+        var cut = Render<TbNumberField<int>>(parameters => parameters.Add(field => field.Label, "Quantity")
+            .Add(field => field.Value, 4).Add(field => field.RequiredMessage, required)
+            .Add(field => field.ValueChanged, (int _) => changed = true));
 
         Commit(cut, "");
 
-        Assert.Equal("Quantity must be a number.", cut.Find("[data-part=error]").TextContent.Trim());
+        Assert.False(changed);
+        Assert.Equal(message, cut.Find("[data-part=error]").TextContent.Trim());
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("N0")]
+    public void Clear_ShouldEmptyTheFieldAndFocusIt_WhenClicked(string? format)
+    {
+        List<int?> values = [];
+        var cut = Render<TbNumberField<int?>>(parameters => parameters.Add(field => field.Clearable, true)
+            .Add(field => field.Label, "Copies").Add(field => field.Value, 4).Add(field => field.Format, format)
+            .Add(field => field.ValueChanged, (int? value) => values.Add(value)));
+        var input = cut.Find("input").GetAttribute("blazor:elementreference");
+        var clear = cut.Find("[data-part=clear]");
+        Assert.Equal("Clear", clear.GetAttribute("aria-label"));
+        Assert.Equal("Copies", cut.Find($"[id='{clear.GetAttribute("aria-describedby")}']").TextContent.Trim());
+
+        clear.Click();
+
+        Assert.Equal([null], values);
+        Assert.Equal(input, ((ElementReference)JSInterop.VerifyFocusAsyncInvoke().Arguments[0]!).Id);
+        Assert.Empty(cut.FindAll("[data-part=clear]"));
+    }
+
+    [Theory]
+    [InlineData(0, false, false, true)]
+    [InlineData(null, false, false, false)]
+    [InlineData(4, true, false, false)]
+    [InlineData(4, false, true, false)]
+    public void Render_ShouldShowTheClearButtonOnlyForANumberThatCanChange_WhenClearable(int? value, bool disabled,
+        bool readOnly, bool shown)
+    {
+        var cut = Render<TbNumberField<int?>>(parameters => parameters.Add(field => field.Clearable, true)
+            .Add(field => field.Value, value).Add(field => field.Disabled, disabled)
+            .Add(field => field.ReadOnly, readOnly));
+
+        Assert.Equal(shown, cut.FindAll("[data-part=clear]").Count == 1);
+    }
+
+    [Fact]
+    public void Render_ShouldKeepTheEndContentsComponents_WhenTheClearButtonComesAndGoes()
+    {
+        var cut = Render<TbNumberField<int?>>(parameters => parameters.Add(field => field.Clearable, true)
+            .Add(field => field.End, builder =>
+            {
+                builder.OpenComponent<TbButton>(0);
+                builder.CloseComponent();
+            }));
+        var button = cut.FindComponent<TbButton>().Instance;
+
+        cut.Render(parameters => parameters.Add(field => field.Value, 4));
+
+        Assert.Single(cut.FindAll("[data-part=clear]"));
+        Assert.Same(button, cut.FindComponent<TbButton>().Instance);
+
+        cut.Render(parameters => parameters.Add(field => field.Value, null));
+
+        Assert.Empty(cut.FindAll("[data-part=clear]"));
+        Assert.Same(button, cut.FindComponent<TbButton>().Instance);
+    }
+
+    [Fact]
+    public void Change_ShouldShowTheModelsOwnRequiredMessage_WhenANonNullableFieldIsEmptied()
+    {
+        var model = new Package { Width = 4 };
+        var cut = Render<TbNumberField<int>>(parameters => parameters.Add(field => field.Label, "Width")
+            .Add(field => field.Value, model.Width).Add(field => field.ValueExpression, () => model.Width));
+
+        Commit(cut, "");
+
+        Assert.Equal("Enter a width.", cut.Find("[data-part=error]").TextContent.Trim());
+        Assert.False(cut.Find("input").HasAttribute("aria-required"));
+    }
+
+    private sealed class Package
+    {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Enter a width.")]
+        public int Width { get; set; }
+    }
+
+    [Fact]
+    public void Render_ShouldLeaveOutTheClearButton_WhenThePageIsStatic()
+    {
+        Renderer.SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+
+        var cut = Render<TbNumberField<int?>>(parameters => parameters.Add(field => field.Clearable, true)
+            .Add(field => field.Value, 4));
+
+        Assert.Empty(cut.FindAll("[data-part=clear]"));
+    }
+
+    [Fact]
+    public void Render_ShouldThrow_WhenAClearableFieldsTypeIsNotNullable()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => Render<TbNumberField<decimal>>(parameters =>
+            parameters.Add(field => field.Clearable, true)));
+
+        Assert.Equal("A clearable number field needs a nullable type, such as Decimal?.", error.Message);
     }
 
     [Fact]

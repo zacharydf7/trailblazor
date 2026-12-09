@@ -35,6 +35,8 @@ public class TbRangeCalendar<[DynamicallyAccessedMembers(DynamicallyAccessedMemb
     // Before the page is interactive it shows two date boxes, so an id it is given stays on its root.
     private protected override bool IdNamesControl => false;
 
+    private protected override string ControlId => RendererInfo.IsInteractive ? InputId : $"{BoxesId}-start";
+
     private protected override DateOnly? ShownDate => StartDate ?? EndDate;
 
     private protected override string Selection => "range";

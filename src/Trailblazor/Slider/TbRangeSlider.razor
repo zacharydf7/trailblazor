@@ -74,14 +74,14 @@
 
     private protected override Type NumberType => Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue);
 
-    // Its two thumbs are named from the field's own ids, so an id it is given stays on its root.
+    // Neither of its two thumbs is the field's one control, so an id it is given stays on its root.
     private protected override bool IdNamesControl => false;
 
-    private string StartId => $"{InputId}-start";
+    private string StartId => $"{BoxesId}-start";
 
     private protected override string ControlId => StartId;
 
-    private string EndId => $"{InputId}-end";
+    private string EndId => $"{BoxesId}-end";
 
     // A range the parent left empty, or turned around, still draws its thumbs in order.
     private decimal Start => Math.Clamp(Math.Min(ToNumber(Value.Start) ?? Min, ToNumber(Value.End) ?? Max), Min, Max);
