@@ -58,6 +58,7 @@ Familiar apps: a native file input, the drop zones in GitHub and Google Drive
 - [x] A real file's stream reaches `Upload` on the server and in WebAssembly. `FileUploadTests.Upload_ShouldSendTheFileThroughItsStream_WhenChosenOnTheServerOrInWebAssembly`
 - [x] `FileTemplate` shows a file in place of its name and size, and the testing helpers still find it by name. `TbFileUploadSendTests.FileTemplate_ShouldShowInPlaceOfTheNameAndSize_WhenGiven`
 - [x] With `Append`, uploaded and failed files stay listed with their status when more are chosen. `TbFileUploadSendTests.Append_ShouldKeepTheUploadedAndFailedFiles_WhenMoreAreChosen`
+- [x] `InputElement` is the field's file input, which holds the chosen files in the browser, so the PDF viewer can open one without an upload. `TbFileUploadTests.InputElement_ShouldBeSet_WhenTheFieldHasRendered`, `TbPdfViewerEndToEndTests.BrowserFile_ShouldOpenAnyFileAnUploadLists_WhenItWasChosenWithoutUploading`
 
 ## Telemetry
 

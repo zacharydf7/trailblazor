@@ -185,6 +185,7 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 #### 2026-12-08
 
 - The new `TbCard.TitleContent` takes the place of `Title` when the title needs more than text, such as a count badge. It becomes the card's heading, and its link when the card has an `Href` (#1058).
+- The new `PdfSource.FromBrowserFile` opens a file chosen in or dropped on a `TbFileUpload` without uploading it: the browser reads it. The new `TbFileUpload.InputElement` is the field's file input (#1059).
 - A `TbDialogHeaderActions` in content that a `TbDialogContentHost` shows now appears above the content; it showed nothing before (#1052).
 - The new `DialogOptions.AnswerButtonAttributes` gives a confirm's, question's, alert's or prompt's answer buttons attributes such as an `id` (#1052).
 - `IDialogService.Show<TDialog>()` and `ShowAsync<TDialog>()` take a `TbDialogContent<bool>` too. An app's own `IDialogService` implementation must change those two methods' constraint to `where TDialog : TbDialogContent<bool>` (#1052).

@@ -3814,8 +3814,11 @@ public static class ExampleCatalog
                     + "reads.\n\n"
                     + "- `PdfSource.FromUrl` takes request headers and `withCredentials` for a document behind "
                     + "authentication.\n"
-                    + "- `PdfSource.FromFileInput` opens the file chosen in an `input type=\"file\"`; the browser "
-                    + "reads it, so its bytes never cross the circuit.\n"
+                    + "- `PdfSource.FromBrowserFile` opens a file chosen in or dropped on a "
+                    + "[file upload](components/file-upload), as here, without uploading it. Any file the field lists "
+                    + "opens, including one an appending field kept from an earlier choice.\n"
+                    + "- `PdfSource.FromFileInput` opens the file chosen in a plain `input type=\"file\"`. Either "
+                    + "way, the browser reads the file itself, so its bytes never cross the circuit.\n"
                     + "- `PdfSource.FromStream` opens a document the server reads, through the "
                     + "`Trailblazor.PdfViewer.Server` package (see the notes below).\n"
                     + "- Whatever the source, `PdfViewerController.CopyDocumentToAsync` copies the original document "
@@ -15037,6 +15040,11 @@ public static class ExampleCatalog
                     + "again, or set `Append` to keep them, as [Adding to the files](components/file-upload#append) "
                     + "shows.",
                     typeof(FileUploadReadExample)),
+                new("in-the-browser", "Opening a file without uploading it", "`InputElement` is the field's file "
+                    + "input, which holds the chosen files in the browser. The [PDF viewer](components/pdf-viewer) "
+                    + "opens a listed file from it with `PdfSource.FromBrowserFile`, so the file shows without being "
+                    + "uploaded, even one dropped on the zone or kept from an earlier choice.",
+                    typeof(PdfViewerSourcesExample)),
                 new("append", "Adding to the files", "With `Multiple` or `Folder`, `Append` adds each new choice or "
                     + "drop to the listed files instead of replacing them, and the earlier files can still be read. A "
                     + "file with the same name, size and last-changed time as one already listed is left out with a "

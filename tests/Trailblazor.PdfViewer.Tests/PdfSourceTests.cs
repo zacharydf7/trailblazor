@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
 
 namespace Trailblazor.PdfViewer.Tests;
 
@@ -103,10 +104,35 @@ public class PdfSourceTests
     }
 
     [Fact]
+    public void Equals_ShouldBeFalse_WhenBrowserFileSourcesComeFromSeparateCalls()
+    {
+        var upload = new TbFileUpload();
+        var file = new ChosenFile("trail.pdf", 10);
+
+        Assert.NotEqual(PdfSource.FromBrowserFile(upload, file), PdfSource.FromBrowserFile(upload, file));
+    }
+
+    [Fact]
+    public void ToInterop_ShouldThrow_WhenTheUploadHasNotRenderedInteractively() =>
+        Assert.Throws<InvalidOperationException>(() =>
+            PdfSource.FromBrowserFile(new TbFileUpload(), new ChosenFile("trail.pdf", 10)).ToInterop());
+
+    [Fact]
     public void ToInterop_ShouldLeaveTheNameToTheUrl_WhenGivenAUrl()
     {
         var json = System.Text.Json.JsonSerializer.Serialize(PdfSource.FromUrl("/files/trail.pdf").ToInterop());
 
         Assert.Contains("\"fileName\":null", json);
+    }
+
+    private sealed class ChosenFile(string name, long size) : IBrowserFile
+    {
+        public string Name => name;
+        public DateTimeOffset LastModified => default;
+        public long Size => size;
+        public string ContentType => "application/pdf";
+
+        public Stream OpenReadStream(long maxAllowedSize = 512000, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
     }
 }

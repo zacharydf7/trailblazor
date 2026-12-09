@@ -13,7 +13,15 @@ interface DotNetReference {
   invokeMethodAsync(method: string, ...args: unknown[]): Promise<unknown>;
 }
 
-type BlazorSource = DocumentSource | { kind: "file-input"; input: HTMLInputElement };
+/** Blazor's InputFile keeps each chosen file on its input, under the name and size it reports to .NET. */
+type BlazorFileInput = HTMLInputElement & {
+  _blazorFilesById?: Record<string, { name: string; size: number; blob: File }>;
+};
+
+type BlazorSource =
+  | DocumentSource
+  | { kind: "file-input"; input: HTMLInputElement }
+  | { kind: "browser-file"; input: BlazorFileInput; name: string; size: number; lastModified: number };
 
 /**
  * Which frequent notifications .NET has handlers for. Each region change is one message, so an application that
@@ -143,6 +151,15 @@ export class ViewerBridge {
    * circuit.
    */
   open(source: BlazorSource, initialPage: number): void {
+    if (source.kind === "browser-file") {
+      const chosen = Object.values(source.input._blazorFilesById ?? {}).find(entry => entry.name === source.name
+        && entry.size === source.size && entry.blob.lastModified === source.lastModified);
+      // A file the field no longer holds fails to open as an unreadable one would, so the app hears of it.
+      const gone = new Blob();
+      gone.arrayBuffer = () => Promise.reject(new Error(`The field no longer holds ${source.name}.`));
+      this.#run(this.#host.open({ kind: "file", file: chosen?.blob ?? gone }, initialPage));
+      return;
+    }
     if (source.kind !== "file-input") {
       this.#run(this.#host.open(source, initialPage));
       return;

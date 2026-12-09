@@ -1,10 +1,9 @@
+@using Microsoft.AspNetCore.Components.Forms
 @using Trailblazor.PdfViewer
 
 <TbStack Gap="2">
-    <TbStack Row Gap="2" Align="Align.Center" Wrap>
-        <label for="pdf-file">Open a PDF from your device</label>
-        <input id="pdf-file" type="file" accept="application/pdf" @ref="_input" @onchange="OpenFile" />
-    </TbStack>
+    <TbFileUpload @ref="_upload" Label="Open a PDF from your device" Accept=".pdf" @bind-Value="_files"
+                  @bind-Value:after="OpenFile" />
     @if (_error is not null)
     {
         <TbAlert Tone="Tone.Warning" Title="That file didn't open">It isn't a PDF, or it's damaged.</TbAlert>
@@ -13,14 +12,15 @@
 </TbStack>
 
 @code {
-    private ElementReference _input;
+    private TbFileUpload _upload = default!;
+    private IReadOnlyList<IBrowserFile>? _files;
     private PdfSource? _source = ExampleDocuments.TrailGuide;
     private PdfErrorCode? _error;
 
-    // The browser reads the file itself, so no bytes of it cross a Blazor Server circuit.
+    // The browser reads the file itself, so it isn't uploaded and no bytes of it cross a Blazor Server circuit.
     private void OpenFile()
     {
         _error = null;
-        _source = PdfSource.FromFileInput(_input);
+        _source = _files is [var file, ..] ? PdfSource.FromBrowserFile(_upload, file) : ExampleDocuments.TrailGuide;
     }
 }

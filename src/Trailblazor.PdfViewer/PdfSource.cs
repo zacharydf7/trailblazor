@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
 
 namespace Trailblazor.PdfViewer;
 
@@ -12,6 +13,8 @@ public sealed class PdfSource : IEquatable<PdfSource>
     private readonly IReadOnlyDictionary<string, string>? _headers;
     private readonly bool _withCredentials;
     private readonly ElementReference? _fileInput;
+    private readonly TbFileUpload? _upload;
+    private readonly IBrowserFile? _file;
     private readonly Func<CancellationToken, Task<Stream>>? _openStream;
     /// <summary>Tells one file selection or stream source from another, since nothing else about them can.</summary>
     private readonly Guid _selection;
@@ -26,6 +29,13 @@ public sealed class PdfSource : IEquatable<PdfSource>
     private PdfSource(ElementReference fileInput)
     {
         _fileInput = fileInput;
+        _selection = Guid.NewGuid();
+    }
+
+    private PdfSource(TbFileUpload upload, IBrowserFile file)
+    {
+        _upload = upload;
+        _file = file;
         _selection = Guid.NewGuid();
     }
 
@@ -56,6 +66,18 @@ public sealed class PdfSource : IEquatable<PdfSource>
     public static PdfSource FromFileInput(ElementReference fileInput) => new(fileInput);
 
     /// <summary>
+    /// A file chosen in or dropped on a <see cref="TbFileUpload"/>. The browser reads it, so it opens without being
+    /// uploaded. Any file the field lists opens, including one an appending field kept from an earlier choice. Each
+    /// call counts as a new source, so create one when the file to show changes rather than during rendering.
+    /// </summary>
+    public static PdfSource FromBrowserFile(TbFileUpload upload, IBrowserFile file)
+    {
+        ArgumentNullException.ThrowIfNull(upload);
+        ArgumentNullException.ThrowIfNull(file);
+        return new(upload, file);
+    }
+
+    /// <summary>
     /// A document the server reads, such as a file in storage or a row in a database, for a viewer rendered on the
     /// server. The browser fetches it from the endpoint that <c>MapPdfViewerStreams</c> in
     /// <c>Trailblazor.PdfViewer.Server</c> maps, with range requests, so no PDF bytes cross the circuit. Each call
@@ -84,7 +106,7 @@ public sealed class PdfSource : IEquatable<PdfSource>
     /// The URL a link to the document can use, which only a relative or http(s) URL source has. A data: URL would put the
     /// whole document in the page.
     /// </summary>
-    internal string? LinkUrl => _fileInput is null && _openStream is null && IsWebUrl(_url!) ? _url : null;
+    internal string? LinkUrl => _url is not null && _openStream is null && IsWebUrl(_url) ? _url : null;
 
     /// <summary>
     /// A web URL source as a log may name it: without its query and fragment, which can hold a token.
@@ -130,7 +152,19 @@ public sealed class PdfSource : IEquatable<PdfSource>
     /// <summary>
     /// The shape the viewer's JavaScript expects. A stream source has to be served first, which gives it its URL.
     /// </summary>
-    internal object ToInterop() => _fileInput is { } input
+    internal object ToInterop() => _file is { } file
+        ? new
+        {
+            kind = "browser-file",
+            input = _upload!.InputElement ?? throw new InvalidOperationException(
+                "The TbFileUpload hasn't rendered yet, so it has no file input to read the file from. Create the source "
+                + "after the field renders."),
+            // The field's own test for the same file, so one of two with the same name and size opens.
+            name = file.Name,
+            size = file.Size,
+            lastModified = file.LastModified.ToUnixTimeMilliseconds(),
+        }
+        : _fileInput is { } input
         ? new { kind = "file-input", input }
         : new
         {

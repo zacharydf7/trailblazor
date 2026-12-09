@@ -636,6 +636,39 @@ test.describe("Blazor bridge", () => {
     await expect(viewer.host).toHaveAttribute("data-document-state", "idle");
   });
 
+  // Blazor's InputFile keeps each chosen file on its input, under the name, size and file it reports to .NET.
+  async function openBrowserFile(viewer: Viewer, lastModified: number): Promise<void> {
+    await viewer.host.evaluate(async (element: PdfViewerElement, wanted: number) => {
+      const { attach } = await import("/dist/tb-pdf-viewer.js" as string) as typeof import("../../src/index.js");
+      const bridge = attach(element, { invokeMethodAsync: () => Promise.resolve() }, {},
+        { regions: true, selection: true, drawn: false, deleteRequested: false, wheelZoom: false, password: false });
+      const file = async (name: string, modified: number) => new File(
+        [await (await fetch(`/tests/PdfViewerFixtures/${name}.pdf`)).arrayBuffer()], "trail.pdf",
+        { lastModified: modified });
+      const input = Object.assign(document.createElement("input"), { _blazorFilesById: {
+        1: { name: "trail.pdf", size: 100, blob: await file("letter", 1) },
+        2: { name: "trail.pdf", size: 100, blob: await file("range-large", 2) },
+      } });
+      bridge.open({ kind: "browser-file", input, name: "trail.pdf", size: 100, lastModified: wanted }, 1);
+    }, lastModified);
+  }
+
+  test("open_ShouldOpenTheChosenFile_WhenTheFieldHoldsAnotherWithTheSameNameAndSize", async ({ page }) => {
+    const viewer = await openViewer(page, { initialZoom: 1 });
+
+    await openBrowserFile(viewer, 2);
+
+    await expect(viewer.host).toHaveAttribute("data-page-count", "40");
+  });
+
+  test("open_ShouldFailTheDocument_WhenTheFieldNoLongerHoldsTheFile", async ({ page }) => {
+    const viewer = await openViewer(page, { initialZoom: 1 });
+
+    await openBrowserFile(viewer, 3);
+
+    await expect(viewer.host).toHaveAttribute("data-document-state", "error");
+  });
+
   test("zoomBy_ShouldDoNothing_WhenNoPageHasBeenSized", async ({ page }) => {
     const viewer = new Viewer(page);
     await viewer.goto();

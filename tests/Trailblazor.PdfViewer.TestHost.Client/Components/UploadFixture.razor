@@ -1,0 +1,16 @@
+@page "/upload"
+@using Microsoft.AspNetCore.Components.Forms
+
+@* An upload that adds each choice to its list and never sends a file, beside a viewer that opens a listed file. *@
+<TbFileUpload @ref="_upload" Label="Documents" @bind-Value="_files" Multiple Append Accept=".pdf" />
+@foreach (var file in _files ?? [])
+{
+    <button type="button" @onclick="() => _source = PdfSource.FromBrowserFile(_upload, file)">Open @file.Name</button>
+}
+<TbPdfViewer Source="_source" style="block-size: 600px" />
+
+@code {
+    private TbFileUpload _upload = default!;
+    private IReadOnlyList<IBrowserFile>? _files;
+    private PdfSource? _source;
+}

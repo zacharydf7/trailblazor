@@ -130,3 +130,4 @@ static Trailblazor.DockLayoutChange.operator !=(Trailblazor.DockLayoutChange? le
 static Trailblazor.DockLayoutChange.operator ==(Trailblazor.DockLayoutChange? left, Trailblazor.DockLayoutChange? right) -> bool
 Trailblazor.TbCard.TitleContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbCard.TitleContent.set -> void
+Trailblazor.TbFileUpload.InputElement.get -> Microsoft.AspNetCore.Components.ElementReference?

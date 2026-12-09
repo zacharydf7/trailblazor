@@ -56,6 +56,9 @@ public class TbFileUploadTests : BunitContext
     }
 
     [Fact]
+    public void InputElement_ShouldBeSet_WhenTheFieldHasRendered() => Assert.NotNull(RenderUpload().Instance.InputElement);
+
+    [Fact]
     public void Render_ShouldTurnOffThePickerAndEveryButton_WhenReadOnly()
     {
         var cut = RenderUpload(parameters => parameters.Add(upload => upload.Multiple, true));

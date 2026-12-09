@@ -564,6 +564,23 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task BrowserFile_ShouldOpenAnyFileAnUploadLists_WhenItWasChosenWithoutUploading(string browser)
+    {
+        await StartAsync(browser);
+        await _page.GotoAsync("/upload");
+        var upload = _page.Tb().FileUpload("Documents");
+        await upload.ChooseAsync(Path.Combine(DocumentsDirectory, "letter.pdf"));
+        await upload.ChooseAsync(Path.Combine(DocumentsDirectory, "range-large.pdf"));
+
+        await _page.GetByRole(AriaRole.Button, new() { Name = "Open letter.pdf" }).ClickAsync();
+        await Expect(_viewer.Host).ToHaveAttributeAsync("data-page-count", "3");
+        await _page.GetByRole(AriaRole.Button, new() { Name = "Open range-large.pdf" }).ClickAsync();
+
+        await Expect(_viewer.Host).ToHaveAttributeAsync("data-page-count", "40");
+        Assert.Equal(["letter.pdf", "range-large.pdf"], await upload.FilesAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task UrlSource_ShouldUsePartialResponses_WhenServedByAspNetCore(string browser)
     {
         await StartAsync(browser);

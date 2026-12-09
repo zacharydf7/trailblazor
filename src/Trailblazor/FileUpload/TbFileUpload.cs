@@ -430,6 +430,10 @@ public partial class TbFileUpload
     private string Named(string? label, string key, string name) =>
         string.Format(CultureInfo.CurrentCulture, label ?? Localizer[key], name);
 
+    /// <summary>The field's file input, which holds the chosen files in the browser, such as for opening one in
+    /// the PDF viewer with <c>PdfSource.FromBrowserFile</c>. It is null until the field has rendered.</summary>
+    public ElementReference? InputElement => _input?.Element;
+
     /// <inheritdoc />
     public override ValueTask FocusAsync(bool preventScroll = false) =>
         _input!.Element!.Value.FocusAsync(preventScroll);
