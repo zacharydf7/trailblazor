@@ -39,6 +39,7 @@ Familiar apps: mentioning someone with @ in GitHub, Slack or Google Docs comment
 - [x] The app hears each mention's item while its text stays, and loses it when the text goes. `TbMentionInputTests.ChooseAsync_ShouldPutTheMentionInAndReportIt_WhenASuggestionIsChosen`, `TbMentionInputTests.TypeAsync_ShouldDropAMention_WhenItsTextIsDeleted`
 - [x] In forced colors, the suggestions have a border on every side, and the active one keeps its outline. `MentionInputTests.Suggestions_ShouldKeepTheirBorderAndTheActiveOutline_WhenColorsAreForced`
 - [x] The list fades in, and in Chrome and Edge fades out, inert and hidden from screen readers, once closed; with reduced motion it opens and closes at once. `trailblazor.css`
+- [x] `Start` and `End` show the app's content before and after the text, in the box's `start` and `end` slots. `FieldAdornmentTests.Render_ShouldPutTheAppsStartAndEndFirstInTheBoxsSlots_WhenGivenStartAndEnd`
 
 ## Testing helpers
 

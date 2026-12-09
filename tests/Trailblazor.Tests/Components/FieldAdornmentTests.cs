@@ -8,10 +8,8 @@ namespace Trailblazor.Tests.Components;
 // Start and End on every boxed field whose box has room for them.
 public class FieldAdornmentTests : BunitContext
 {
-    // A code field's boxes hold one character each, and an editor's box is taken up by its toolbar and its text. The
-    // mention input has room, and gets them in #622's follow-up.
-    private static readonly Type[] Without =
-        [typeof(TbCodeField), typeof(TbRichTextEditor), typeof(TbMarkdownEditor), typeof(TbMentionInput)];
+    // A code field's boxes hold one character each, and an editor's box is taken up by its toolbar and its text.
+    private static readonly Type[] Without = [typeof(TbCodeField), typeof(TbRichTextEditor), typeof(TbMarkdownEditor)];
 
     public FieldAdornmentTests() => this.AddTrailblazor();
 

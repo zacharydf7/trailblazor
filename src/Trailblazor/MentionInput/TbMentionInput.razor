@@ -18,7 +18,7 @@
             @_suggestions.Options(ListboxId, ItemTemplate, withIds: false)
         </div>
     }
-</text>, null, null)
+</text>, Start, End)
 
 @code {
     // Method groups keep their handler ids between renders, unlike @bind's closures; value syncs as with @bind.
@@ -118,6 +118,14 @@
     /// <summary>The field's height, in lines of text. Defaults to 3; 1 makes it a one-line input.</summary>
     [Parameter]
     public int Lines { get; set; } = 3;
+
+    /// <summary>Content before the input, usually an icon.</summary>
+    [Parameter]
+    public RenderFragment? Start { get; set; }
+
+    /// <summary>Content after the input, such as a button.</summary>
+    [Parameter]
+    public RenderFragment? End { get; set; }
 
     /// <summary>The words the field says to screen readers.</summary>
     [Parameter]

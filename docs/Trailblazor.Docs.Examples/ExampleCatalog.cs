@@ -11273,7 +11273,7 @@ public static class ExampleCatalog
                     typeof(TextFieldSearchExample)),
                 new("start-and-end", "Start and end content", "`Start` and `End` hold an icon, a prefix or a unit beside "
                     + "the input. Every boxed field has them, except the code field and the editors, whose boxes have "
-                    + "no room, and the mention input for now. On a select, tree select, autocomplete, cascader, date "
+                    + "no room. On a select, tree select, autocomplete, cascader, date "
                     + "picker, date range picker or color picker, `End` comes before the field's own buttons, such as "
                     + "its clear button. On a text field, as on a date-time picker, it comes after them.",
                     typeof(TextFieldAdornmentExample)),
@@ -12447,13 +12447,15 @@ public static class ExampleCatalog
                 new("When the field opens with saved text, pass its saved mentions in `Mentions` too, so they're kept "
                     + "until their text is deleted."),
                 new("`Lines=\"1\"` makes it a one-line input, such as for a chat message."),
+                new("`Start` and `End` hold an icon or a button beside the text, as on a "
+                    + "[text field](components/text-field#start-and-end)."),
             ],
             Ready = new(".tb-mention-input__input[data-ready]", "the field"),
             Target = new("textbox", "Comment"),
             Blocks = ["tb-field", "tb-mention-input"],
             DataParts =
             [
-                .. FieldParts.Where(part => part.Name is not ("start" or "end")),
+                .. FieldParts,
                 new("input", "The text area, or the input with `Lines=\"1\"`."),
                 new("caret", "The mark the script moves to the trigger being typed; the list opens under it."),
                 new("listbox", "The list of suggestions."),

@@ -150,3 +150,7 @@ Trailblazor.TbRichTextEditor.Languages.set -> void
 const Trailblazor.TbStrings.RichTextEditorDefaultLanguage = "RichTextEditor.DefaultLanguage" -> string!
 const Trailblazor.TbStrings.RichTextEditorLanguage = "RichTextEditor.Language" -> string!
 const Trailblazor.TbStrings.RichTextEditorLanguageChosen = "RichTextEditor.LanguageChosen" -> string!
+Trailblazor.TbMentionInput.End.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbMentionInput.End.set -> void
+Trailblazor.TbMentionInput.Start.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbMentionInput.Start.set -> void
