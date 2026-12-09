@@ -4,7 +4,7 @@
 <TbSurface @attributes="AdditionalAttributes" As="As" Elevation="Elevation" Outlined="Outlined" Style="@Style"
            aria-labelledby="@(Named ? TitleId : GivenName)" data-part="card"
            Class="@ClassNames.Join("tb-card", Href is null ? null : "tb-card--link", Class)">
-    @if (Title is not null || Subtitle is not null || Start is not null || End is not null)
+    @if (HasTitle || Subtitle is not null || Start is not null || End is not null)
     {
         <div data-part="header" class="tb-card__header">
             @if (Start is not null)
@@ -12,7 +12,7 @@
                 <div data-part="start" class="tb-card__start">@Start</div>
             }
             <div class="tb-card__heading">
-                @if (Title is not null)
+                @if (HasTitle)
                 {
                     @Heading
                 }
@@ -54,9 +54,15 @@
     private ControlTelemetry? _telemetry;
 
     /// <summary>The card's title, shown as a heading at <see cref="HeadingLevel"/>. It names the card for screen
-    /// readers.</summary>
+    /// readers. <see cref="TitleContent"/> replaces it when set.</summary>
     [Parameter]
     public string? Title { get; set; }
+
+    /// <summary>Content for the card's title in place of <see cref="Title"/>, such as the title with a count badge.
+    /// It is the heading's content and names the card, so keep it short, give any badge a label a screen reader can
+    /// say, and leave controls out of it; with <see cref="Href"/> it is the link's content.</summary>
+    [Parameter]
+    public RenderFragment? TitleContent { get; set; }
 
     /// <summary>A line under the title, such as a date or a short description.</summary>
     [Parameter]
@@ -101,7 +107,7 @@
 
     /// <summary>Makes the whole card a link to this address. The title is the link, so the link is named by the title
     /// alone rather than the whole card, and a click anywhere on the card follows it; buttons and links inside the
-    /// card still work on their own. Needs a <see cref="Title"/>.</summary>
+    /// card still work on their own. Needs a <see cref="Title"/> or <see cref="TitleContent"/>.</summary>
     [Parameter]
     public string? Href { get; set; }
 
@@ -134,8 +140,10 @@
     // The card's aria-labelledby replaces the consumer's, so this passes theirs through when the title doesn't name it.
     private object? GivenName => AdditionalAttributes?.GetValueOrDefault("aria-labelledby");
 
+    private bool HasTitle => Title is not null || TitleContent is not null;
+
     // Only these elements can take a name; a div or li named by aria-labelledby is an error.
-    private bool Named => Title is not null
+    private bool Named => HasTitle
         && As is LayoutElement.Article or LayoutElement.Section or LayoutElement.Aside;
 
     private RenderFragment Heading => builder =>
@@ -144,13 +152,15 @@
         builder.AddAttribute(1, "id", TitleId);
         builder.AddAttribute(2, "data-part", "title");
         builder.AddAttribute(3, "class", "tb-card__title");
-        builder.AddContent(4, TitleContent);
+        builder.AddContent(4, TitleText);
         builder.CloseElement();
     };
 
-    private RenderFragment TitleContent => Href is null
-        ? @<text>@Title</text>
-        : @<a href="@Href" data-part="link" class="tb-card__link" @onclick="Followed">@Title</a>;
+    private RenderFragment ShownTitle => TitleContent ?? (builder => builder.AddContent(0, Title));
+
+    private RenderFragment TitleText => Href is null
+        ? ShownTitle
+        : @<a href="@Href" data-part="link" class="tb-card__link" @onclick="Followed">@ShownTitle</a>;
 
     private void Followed() => Telemetry.Used(TelemetryName);
 
@@ -162,9 +172,10 @@
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(HeadingLevel, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(HeadingLevel, 6);
-        if (Href is not null && Title is null)
+        if (Href is not null && !HasTitle)
         {
-            throw new InvalidOperationException($"{nameof(TbCard)} needs a {nameof(Title)} to be a link.");
+            throw new InvalidOperationException(
+                $"{nameof(TbCard)} needs a {nameof(Title)} or {nameof(TitleContent)} to be a link.");
         }
     }
 }

@@ -1,0 +1,19 @@
+@* Fields in a card inside a form: the form spaces only the fields directly in it, so a stack spaces these. *@
+<TbForm OnValidSubmit="Save" aria-label="Trip" Style="max-inline-size: 24rem">
+    <TbCard Title="Who's going" Outlined>
+        <TbStack Gap="4">
+            <TbTextField Label="Leader" @bind-Value="_leader" Required />
+            <TbTextField Label="Emergency contact" @bind-Value="_contact" />
+        </TbStack>
+    </TbCard>
+    <TbButton Type="ButtonType.Submit">Save trip</TbButton>
+    <output>@_status</output>
+</TbForm>
+
+@code {
+    private string? _leader;
+    private string? _contact;
+    private string? _status;
+
+    private void Save() => _status = $"Saved, led by {_leader}.";
+}

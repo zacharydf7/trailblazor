@@ -4403,6 +4403,10 @@ public static class ExampleCatalog
                 new("basic", "Title, content and actions", "`Title` is the card's heading and names it for screen "
                     + "readers, with `Subtitle` on a line under it. The content goes below them, and `Actions` holds "
                     + "buttons along the bottom.", typeof(CardExample)),
+                new("title-content", "Title with a badge", "`TitleContent` takes the place of `Title` when the title "
+                    + "needs more than text, such as a count [badge](components/badge) after it. It's still the "
+                    + "heading and names the card, so keep it short, give the badge a `Label` a screen reader can "
+                    + "say, and leave controls out of it.", typeof(CardTitleContentExample)),
                 new("media", "Picture and header", "`Media` puts a picture across the top, and "
                     + "`MediaAspectRatio` gives that area a shape, here `\"4 / 3\"`; the picture fills it and is "
                     + "cropped to fit, so pictures of any shape take the same space. `Start` and `End` hold "
@@ -4422,10 +4426,15 @@ public static class ExampleCatalog
                     + "the card. It reaches the card's edges, without the padding the rest of the card has. It comes "
                     + "after `Actions`, and the elements directly in it lose their rounded corners, so they sit flush.",
                     typeof(CardFooterExample)),
+                new("fields", "Fields in a card", "A [form](components/form) spaces out the fields directly in it, "
+                    + "but not the fields in a card inside it, since a card lays out its content as written. Put "
+                    + "them in a [stack](components/stack) with `Gap=\"4\"`, the same spacing the form uses.",
+                    typeof(CardFieldsExample)),
             ],
             Api = [typeof(TbCard)],
             Anatomy = """
                 <TbCard Title="…" Subtitle="…" Href="…">
+                    <TitleContent>…</TitleContent>
                     <Start>…</Start>
                     <End>…</End>
                     <Media>…</Media>
@@ -4446,6 +4455,8 @@ public static class ExampleCatalog
                     + "level that fits the headings around the card.",
                 "With `Href`, the link is named by the title alone, so screen readers don't read the whole card as "
                     + "its name.",
+                "With `TitleContent`, everything in it names the card, and the link too with an `Href`. That "
+                    + "includes a badge's `Label`, so the name reads \"Trail reports 3 new\".",
             ],
             Accessibility =
             [
@@ -4458,6 +4469,8 @@ public static class ExampleCatalog
                     + "decorates.",
                 "Name each button inside a card for the card it belongs to, such as \"Save Old mill\", so it makes "
                     + "sense on its own.",
+                "Keep a `TitleContent` short and free of buttons, links and fields, and give a badge in it a "
+                    + "`Label`, since it all becomes the card's name.",
             ],
             Modes = new(ModeSupport.Full, ModeSupport.Full),
             BeforeInteractive =
@@ -4487,6 +4500,8 @@ public static class ExampleCatalog
                 "Find a card by its role and title, with `GetByRole(AriaRole.Article, new() { Name = \"Ridge loop\" "
                     + "})` in Playwright. A card with an `Href` is also found by its link, with "
                     + "`GetByRole(AriaRole.Link, new() { Name = \"Old mill\" })`.",
+                "With a `TitleContent`, the name includes a badge's `Label`, such as \"Trail reports 3 new\". "
+                    + "`Name = \"Trail reports\"` still finds the card, but with `Exact = true` give the whole name.",
             ],
             Telemetry =
             [
@@ -18617,6 +18632,9 @@ public static class ExampleCatalog
             ],
             Notes =
             [
+                new("A dialog's body lays out its content as written, so fields directly in it touch. Put them in a "
+                    + "[stack](components/stack) with `Gap=\"4\"`, the spacing a [form](components/form) gives "
+                    + "its fields, or in a `TbForm`."),
                 new("A field that takes focus behind the buttons in `TbDialogActions` scrolls clear of them as long as "
                     + "they fit on one row; a second row of buttons can cover part of it."),
                 new("A modal stops the page from scrolling behind it and makes up for the width of the scrollbar it "
