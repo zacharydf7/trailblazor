@@ -1,13 +1,1 @@
 #nullable enable
-*REMOVED*Trailblazor.PdfViewer.TbPdfViewer.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
-*REMOVED*Trailblazor.PdfViewer.TbPdfViewer.AdditionalAttributes.set -> void
-Trailblazor.PdfViewer.PdfViewerOptions.ClickEditing.get -> bool
-Trailblazor.PdfViewer.PdfViewerOptions.ClickEditing.init -> void
-static Trailblazor.PdfViewer.PdfSource.FromBrowserFile(Trailblazor.TbFileUpload! upload, Microsoft.AspNetCore.Components.Forms.IBrowserFile! file) -> Trailblazor.PdfViewer.PdfSource!
-Trailblazor.PdfViewer.PdfRegion.Decorative.get -> bool
-Trailblazor.PdfViewer.PdfRegion.Decorative.init -> void
-Trailblazor.PdfViewer.PdfRegion.Shape.get -> Trailblazor.PdfViewer.PdfRegionShape
-Trailblazor.PdfViewer.PdfRegion.Shape.init -> void
-Trailblazor.PdfViewer.PdfRegionShape
-Trailblazor.PdfViewer.PdfRegionShape.Line = 1 -> Trailblazor.PdfViewer.PdfRegionShape
-Trailblazor.PdfViewer.PdfRegionShape.Rectangle = 0 -> Trailblazor.PdfViewer.PdfRegionShape

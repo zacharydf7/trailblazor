@@ -3,6 +3,7 @@ Trailblazor.PdfViewer.Testing.Playwright.LocatorExtensions
 Trailblazor.PdfViewer.Testing.Playwright.TbPdfViewerLocator
 Trailblazor.PdfViewer.Testing.Playwright.TbPdfViewerLocator.ClickRegionAsync(string! id) -> System.Threading.Tasks.Task!
 Trailblazor.PdfViewer.Testing.Playwright.TbPdfViewerLocator.CurrentMatch.get -> Microsoft.Playwright.ILocator!
+Trailblazor.PdfViewer.Testing.Playwright.TbPdfViewerLocator.DecorativeRegions.get -> Microsoft.Playwright.ILocator!
 Trailblazor.PdfViewer.Testing.Playwright.TbPdfViewerLocator.Drafts.get -> Microsoft.Playwright.ILocator!
 Trailblazor.PdfViewer.Testing.Playwright.TbPdfViewerLocator.DragRegionByAsync(string! id, double deltaX, double deltaY) -> System.Threading.Tasks.Task!
 Trailblazor.PdfViewer.Testing.Playwright.TbPdfViewerLocator.DrawAsync(Trailblazor.PdfViewer.PageRect rect, int? page = null) -> System.Threading.Tasks.Task!

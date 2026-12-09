@@ -1,16 +1,1 @@
 #nullable enable
-Trailblazor.Testing.Playwright.OptionInfo.DisabledReason.get -> string?
-Trailblazor.Testing.Playwright.OptionInfo.DisabledReason.init -> void
-Trailblazor.Testing.Playwright.TbTreeLocator.IsMovableAsync(params string![]! path) -> System.Threading.Tasks.Task<bool>!
-Trailblazor.Testing.Playwright.TbAccordionItemLocator.IsExpandedAsync() -> System.Threading.Tasks.Task<bool>!
-Trailblazor.Testing.Playwright.TbTreeLocator.DragAfterBranchAsync(string![]! row, string![]! target) -> System.Threading.Tasks.Task!
-Trailblazor.Testing.Playwright.TbRichTextEditorLocator.SetLanguageAsync(string! paragraph, string! text, string? language) -> System.Threading.Tasks.Task!
-Trailblazor.Testing.Playwright.TbRichTextEditorLocator.SetLanguageAsync(string! paragraph, string? language) -> System.Threading.Tasks.Task!
-Trailblazor.Testing.Playwright.TbMultiSliderLocator
-Trailblazor.Testing.Playwright.TbMultiSliderLocator.MoveAsync(int index, decimal value) -> System.Threading.Tasks.Task!
-Trailblazor.Testing.Playwright.TbMultiSliderLocator.TbMultiSliderLocator(Microsoft.Playwright.ILocator! scope, Microsoft.Playwright.ILocator! root) -> void
-Trailblazor.Testing.Playwright.TbMultiSliderLocator.Thumbs.get -> Microsoft.Playwright.ILocator!
-Trailblazor.Testing.Playwright.TbMultiSliderLocator.ValuesAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<decimal>!>!
-Trailblazor.Testing.Playwright.TrailblazorPage.MultiSlider(Microsoft.Playwright.ILocator! slider) -> Trailblazor.Testing.Playwright.TbMultiSliderLocator!
-Trailblazor.Testing.Playwright.TrailblazorPage.MultiSlider(string! label) -> Trailblazor.Testing.Playwright.TbMultiSliderLocator!
-Trailblazor.Testing.Playwright.TbGridLocator.ChooseRowActionAsync(Trailblazor.Testing.Playwright.GridRowMatch! row, string! label) -> System.Threading.Tasks.Task!

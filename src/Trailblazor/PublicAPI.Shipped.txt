@@ -860,6 +860,8 @@ Trailblazor.DataGridLabels.Max.get -> string?
 Trailblazor.DataGridLabels.Max.init -> void
 Trailblazor.DataGridLabels.Min.get -> string?
 Trailblazor.DataGridLabels.Min.init -> void
+Trailblazor.DataGridLabels.MoreRowActions.get -> string?
+Trailblazor.DataGridLabels.MoreRowActions.init -> void
 Trailblazor.DataGridLabels.MoveIn.get -> string?
 Trailblazor.DataGridLabels.MoveIn.init -> void
 Trailblazor.DataGridLabels.MoveOut.get -> string?
@@ -920,6 +922,10 @@ Trailblazor.DataGridLabels.Resizing.get -> string?
 Trailblazor.DataGridLabels.Resizing.init -> void
 Trailblazor.DataGridLabels.Retry.get -> string?
 Trailblazor.DataGridLabels.Retry.init -> void
+Trailblazor.DataGridLabels.RowAction.get -> string?
+Trailblazor.DataGridLabels.RowAction.init -> void
+Trailblazor.DataGridLabels.RowActions.get -> string?
+Trailblazor.DataGridLabels.RowActions.init -> void
 Trailblazor.DataGridLabels.RowAdded.get -> string?
 Trailblazor.DataGridLabels.RowAdded.init -> void
 Trailblazor.DataGridLabels.RowDeleted.get -> string?
@@ -1092,6 +1098,16 @@ Trailblazor.Density.Compact = 1 -> Trailblazor.Density
 Trailblazor.DescriptionLayout
 Trailblazor.DescriptionLayout.Inline = 1 -> Trailblazor.DescriptionLayout
 Trailblazor.DescriptionLayout.Stacked = 0 -> Trailblazor.DescriptionLayout
+Trailblazor.DialogAnswerButtonAttributes
+Trailblazor.DialogAnswerButtonAttributes.<Clone>$() -> Trailblazor.DialogAnswerButtonAttributes!
+Trailblazor.DialogAnswerButtonAttributes.Cancel.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+Trailblazor.DialogAnswerButtonAttributes.Cancel.init -> void
+Trailblazor.DialogAnswerButtonAttributes.Confirm.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+Trailblazor.DialogAnswerButtonAttributes.Confirm.init -> void
+Trailblazor.DialogAnswerButtonAttributes.Deny.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+Trailblazor.DialogAnswerButtonAttributes.Deny.init -> void
+Trailblazor.DialogAnswerButtonAttributes.DialogAnswerButtonAttributes() -> void
+Trailblazor.DialogAnswerButtonAttributes.Equals(Trailblazor.DialogAnswerButtonAttributes? other) -> bool
 Trailblazor.DialogClasses
 Trailblazor.DialogClasses.<Clone>$() -> Trailblazor.DialogClasses!
 Trailblazor.DialogClasses.Body.get -> string?
@@ -1163,6 +1179,8 @@ Trailblazor.DialogLabels.SizeSmall.get -> string?
 Trailblazor.DialogLabels.SizeSmall.init -> void
 Trailblazor.DialogOptions
 Trailblazor.DialogOptions.<Clone>$() -> Trailblazor.DialogOptions!
+Trailblazor.DialogOptions.AnswerButtonAttributes.get -> Trailblazor.DialogAnswerButtonAttributes?
+Trailblazor.DialogOptions.AnswerButtonAttributes.init -> void
 Trailblazor.DialogOptions.BlockedRegions.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.DialogOptions.BlockedRegions.init -> void
 Trailblazor.DialogOptions.Classes.get -> Trailblazor.DialogClasses?
@@ -1483,6 +1501,7 @@ Trailblazor.DockLayout.Maximize(string! panel) -> Trailblazor.DockLayout!
 Trailblazor.DockLayout.Maximized.get -> Trailblazor.DockGroup?
 Trailblazor.DockLayout.Move(string! panel, string! target, Trailblazor.DockPosition position) -> Trailblazor.DockLayout!
 Trailblazor.DockLayout.MoveToEdge(string! panel, Trailblazor.DockPosition edge) -> Trailblazor.DockLayout!
+Trailblazor.DockLayout.MoveToEdge(string! panel, Trailblazor.DockPosition edge, double size) -> Trailblazor.DockLayout!
 Trailblazor.DockLayout.MoveWindow(string! panel, double x, double y, double width, double height) -> Trailblazor.DockLayout!
 Trailblazor.DockLayout.Open(string! panel) -> Trailblazor.DockLayout!
 Trailblazor.DockLayout.ResizeAutoHidden(string! panel, double size) -> Trailblazor.DockLayout!
@@ -1491,6 +1510,16 @@ Trailblazor.DockLayout.Retain(System.Collections.Generic.IEnumerable<string!>! p
 Trailblazor.DockLayout.Revealed.get -> string?
 Trailblazor.DockLayout.Root.get -> Trailblazor.DockNode?
 Trailblazor.DockLayout.ToJson() -> string!
+Trailblazor.DockLayout.WithPanelsFrom(Trailblazor.DockLayout! other) -> Trailblazor.DockLayout!
+Trailblazor.DockLayoutChange
+Trailblazor.DockLayoutChange.<Clone>$() -> Trailblazor.DockLayoutChange!
+Trailblazor.DockLayoutChange.Deconstruct(out Trailblazor.DockLayout! From, out Trailblazor.DockLayout! To) -> void
+Trailblazor.DockLayoutChange.DockLayoutChange(Trailblazor.DockLayout! From, Trailblazor.DockLayout! To) -> void
+Trailblazor.DockLayoutChange.Equals(Trailblazor.DockLayoutChange? other) -> bool
+Trailblazor.DockLayoutChange.From.get -> Trailblazor.DockLayout!
+Trailblazor.DockLayoutChange.From.init -> void
+Trailblazor.DockLayoutChange.To.get -> Trailblazor.DockLayout!
+Trailblazor.DockLayoutChange.To.init -> void
 Trailblazor.DockNode
 Trailblazor.DockNode.DockNode(Trailblazor.DockNode! original) -> void
 Trailblazor.DockNode.Size.get -> double
@@ -1593,6 +1622,8 @@ Trailblazor.FieldSettings.ShowValidationStatus.get -> bool
 Trailblazor.FieldSettings.ShowValidationStatus.set -> void
 Trailblazor.FieldSettings.StatusIcons.get -> Trailblazor.FieldStatusIcons!
 Trailblazor.FieldSettings.StatusIcons.set -> void
+Trailblazor.FieldSettings.ValidateOn.get -> Trailblazor.ValidateOn
+Trailblazor.FieldSettings.ValidateOn.set -> void
 Trailblazor.FieldStatusIcons
 Trailblazor.FieldStatusIcons.<Clone>$() -> Trailblazor.FieldStatusIcons!
 Trailblazor.FieldStatusIcons.Checking.get -> Trailblazor.Icon?
@@ -1833,6 +1864,8 @@ Trailblazor.GridRequest.Group.get -> System.Collections.Generic.IReadOnlyList<ob
 Trailblazor.GridRequest.Group.init -> void
 Trailblazor.GridRequest.Groups.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.GridRequest.Groups.init -> void
+Trailblazor.GridRequest.Page.get -> int?
+Trailblazor.GridRequest.PageSize.get -> int?
 Trailblazor.GridRequest.Query.get -> Trailblazor.QueryGroup?
 Trailblazor.GridRequest.Query.init -> void
 Trailblazor.GridRequest.Search.get -> string?
@@ -2480,6 +2513,8 @@ Trailblazor.NumberFieldLabels.AtLeast.get -> string?
 Trailblazor.NumberFieldLabels.AtLeast.init -> void
 Trailblazor.NumberFieldLabels.AtMost.get -> string?
 Trailblazor.NumberFieldLabels.AtMost.init -> void
+Trailblazor.NumberFieldLabels.Clear.get -> string?
+Trailblazor.NumberFieldLabels.Clear.init -> void
 Trailblazor.NumberFieldLabels.Decrease.get -> string?
 Trailblazor.NumberFieldLabels.Decrease.init -> void
 Trailblazor.NumberFieldLabels.Equals(Trailblazor.NumberFieldLabels? other) -> bool
@@ -2910,6 +2945,8 @@ Trailblazor.RecurrenceSplit.FollowingExceptions.init -> void
 Trailblazor.RecurrenceSplit.FollowingStart.get -> System.DateTimeOffset
 Trailblazor.RecurrenceSplit.FollowingStart.init -> void
 Trailblazor.RecurrenceSplit.RecurrenceSplit(Trailblazor.Recurrence? Before, Trailblazor.RecurrenceExceptions! BeforeExceptions, Trailblazor.Recurrence! Following, System.DateTimeOffset FollowingStart, Trailblazor.RecurrenceExceptions! FollowingExceptions) -> void
+Trailblazor.ReferenceKey
+Trailblazor.ReferenceKey.Equals(Trailblazor.ReferenceKey? other) -> bool
 Trailblazor.RibbonLabels
 Trailblazor.RibbonLabels.<Clone>$() -> Trailblazor.RibbonLabels!
 Trailblazor.RibbonLabels.Collapse.get -> string?
@@ -3031,6 +3068,8 @@ Trailblazor.RichTextEditorLabels.DecorativeHelp.get -> string?
 Trailblazor.RichTextEditorLabels.DecorativeHelp.init -> void
 Trailblazor.RichTextEditorLabels.DefaultColor.get -> string?
 Trailblazor.RichTextEditorLabels.DefaultColor.init -> void
+Trailblazor.RichTextEditorLabels.DefaultLanguage.get -> string?
+Trailblazor.RichTextEditorLabels.DefaultLanguage.init -> void
 Trailblazor.RichTextEditorLabels.DeleteColumn.get -> string?
 Trailblazor.RichTextEditorLabels.DeleteColumn.init -> void
 Trailblazor.RichTextEditorLabels.DeleteRow.get -> string?
@@ -3086,6 +3125,10 @@ Trailblazor.RichTextEditorLabels.Italic.get -> string?
 Trailblazor.RichTextEditorLabels.Italic.init -> void
 Trailblazor.RichTextEditorLabels.Justify.get -> string?
 Trailblazor.RichTextEditorLabels.Justify.init -> void
+Trailblazor.RichTextEditorLabels.Language.get -> string?
+Trailblazor.RichTextEditorLabels.Language.init -> void
+Trailblazor.RichTextEditorLabels.LanguageChosen.get -> string?
+Trailblazor.RichTextEditorLabels.LanguageChosen.init -> void
 Trailblazor.RichTextEditorLabels.Leave.get -> string?
 Trailblazor.RichTextEditorLabels.Leave.init -> void
 Trailblazor.RichTextEditorLabels.LeftToRight.get -> string?
@@ -3173,6 +3216,10 @@ Trailblazor.RichTextImage.Alt.get -> string?
 Trailblazor.RichTextImage.Equals(Trailblazor.RichTextImage? other) -> bool
 Trailblazor.RichTextImage.RichTextImage(string! source, string? alt) -> void
 Trailblazor.RichTextImage.Source.get -> string!
+Trailblazor.RichTextLanguage
+Trailblazor.RichTextLanguage.Name.get -> string!
+Trailblazor.RichTextLanguage.RichTextLanguage(string! tag, string! name) -> void
+Trailblazor.RichTextLanguage.Tag.get -> string!
 Trailblazor.RichTextMark
 Trailblazor.RichTextMark.Floating.get -> bool
 Trailblazor.RichTextMark.Floating.init -> void
@@ -3916,6 +3963,12 @@ Trailblazor.TbAccordionItem.Title.get -> string?
 Trailblazor.TbAccordionItem.Title.set -> void
 Trailblazor.TbAccordionItem.TitleContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbAccordionItem.TitleContent.set -> void
+Trailblazor.TbActionColumn<TItem>
+Trailblazor.TbActionColumn<TItem>.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbActionColumn<TItem>.ChildContent.set -> void
+Trailblazor.TbActionColumn<TItem>.Size.get -> Trailblazor.Size
+Trailblazor.TbActionColumn<TItem>.Size.set -> void
+Trailblazor.TbActionColumn<TItem>.TbActionColumn() -> void
 Trailblazor.TbAiPrompt
 Trailblazor.TbAiPrompt.Disabled.get -> bool
 Trailblazor.TbAiPrompt.Disabled.set -> void
@@ -4068,8 +4121,14 @@ Trailblazor.TbAutocomplete<TValue>.FreeText.get -> bool
 Trailblazor.TbAutocomplete<TValue>.FreeText.set -> void
 Trailblazor.TbAutocomplete<TValue>.Header.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbAutocomplete<TValue>.Header.set -> void
+Trailblazor.TbAutocomplete<TValue>.HideFreeTextOption.get -> bool
+Trailblazor.TbAutocomplete<TValue>.HideFreeTextOption.set -> void
+Trailblazor.TbAutocomplete<TValue>.ItemAttributes.get -> System.Func<TValue, System.Collections.Generic.IReadOnlyDictionary<string!, object!>?>?
+Trailblazor.TbAutocomplete<TValue>.ItemAttributes.set -> void
 Trailblazor.TbAutocomplete<TValue>.ItemDisabled.get -> System.Func<TValue, bool>?
 Trailblazor.TbAutocomplete<TValue>.ItemDisabled.set -> void
+Trailblazor.TbAutocomplete<TValue>.ItemDisabledReason.get -> System.Func<TValue, string?>?
+Trailblazor.TbAutocomplete<TValue>.ItemDisabledReason.set -> void
 Trailblazor.TbAutocomplete<TValue>.ItemGroup.get -> System.Func<TValue, string?>?
 Trailblazor.TbAutocomplete<TValue>.ItemGroup.set -> void
 Trailblazor.TbAutocomplete<TValue>.ItemTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TValue>?
@@ -4105,6 +4164,8 @@ Trailblazor.TbAutocomplete<TValue>.ShowCount.set -> void
 Trailblazor.TbAutocomplete<TValue>.Start.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbAutocomplete<TValue>.Start.set -> void
 Trailblazor.TbAutocomplete<TValue>.TbAutocomplete() -> void
+Trailblazor.TbAutocomplete<TValue>.UpdateOnInput.get -> bool
+Trailblazor.TbAutocomplete<TValue>.UpdateOnInput.set -> void
 Trailblazor.TbAvatar
 Trailblazor.TbAvatar.Decorative.get -> bool
 Trailblazor.TbAvatar.Decorative.set -> void
@@ -4256,6 +4317,8 @@ Trailblazor.TbBreadcrumbs.TbBreadcrumbs() -> void
 Trailblazor.TbBreadcrumbs.TelemetryName.get -> string?
 Trailblazor.TbBreadcrumbs.TelemetryName.set -> void
 Trailblazor.TbButton
+Trailblazor.TbButton.AvailableAt.get -> System.DateTimeOffset?
+Trailblazor.TbButton.AvailableAt.set -> void
 Trailblazor.TbButton.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbButton.ChildContent.set -> void
 Trailblazor.TbButton.Classes.get -> Trailblazor.ButtonClasses?
@@ -4390,6 +4453,8 @@ Trailblazor.TbCard.TelemetryName.get -> string?
 Trailblazor.TbCard.TelemetryName.set -> void
 Trailblazor.TbCard.Title.get -> string?
 Trailblazor.TbCard.Title.set -> void
+Trailblazor.TbCard.TitleContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbCard.TitleContent.set -> void
 Trailblazor.TbCarousel
 Trailblazor.TbCarousel.ActiveIndex.get -> int
 Trailblazor.TbCarousel.ActiveIndex.set -> void
@@ -4671,7 +4736,7 @@ Trailblazor.TbColorPicker.Clearable.set -> void
 Trailblazor.TbColorPicker.DisposeAsync() -> System.Threading.Tasks.ValueTask
 Trailblazor.TbColorPicker.End.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbColorPicker.End.set -> void
-Trailblazor.TbColorPicker.Eyedropper.get -> bool
+Trailblazor.TbColorPicker.Eyedropper.get -> bool?
 Trailblazor.TbColorPicker.Eyedropper.set -> void
 Trailblazor.TbColorPicker.EyedropperOpenChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
 Trailblazor.TbColorPicker.EyedropperOpenChanged.set -> void
@@ -5045,6 +5110,8 @@ Trailblazor.TbDataGrid<TItem>.SelectedItems.get -> System.Collections.Generic.IR
 Trailblazor.TbDataGrid<TItem>.SelectedItems.set -> void
 Trailblazor.TbDataGrid<TItem>.SelectedItemsChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.Collections.Generic.IReadOnlyCollection<TItem>!>
 Trailblazor.TbDataGrid<TItem>.SelectedItemsChanged.set -> void
+Trailblazor.TbDataGrid<TItem>.SelectionFollowsFocus.get -> bool
+Trailblazor.TbDataGrid<TItem>.SelectionFollowsFocus.set -> void
 Trailblazor.TbDataGrid<TItem>.SelectionMode.get -> Trailblazor.SelectionMode
 Trailblazor.TbDataGrid<TItem>.SelectionMode.set -> void
 Trailblazor.TbDataGrid<TItem>.ShowFirstLast.get -> bool
@@ -5077,6 +5144,8 @@ Trailblazor.TbDataGrid<TItem>.ToolbarContent.get -> Microsoft.AspNetCore.Compone
 Trailblazor.TbDataGrid<TItem>.ToolbarContent.set -> void
 Trailblazor.TbDataGrid<TItem>.TreeMovePositions.get -> Trailblazor.TreeMovePositions
 Trailblazor.TbDataGrid<TItem>.TreeMovePositions.set -> void
+Trailblazor.TbDataGrid<TItem>.TreeRowMovePositions.get -> System.Func<TItem, Trailblazor.TreeMovePositions>?
+Trailblazor.TbDataGrid<TItem>.TreeRowMovePositions.set -> void
 Trailblazor.TbDataGrid<TItem>.TryGetItem(string? contextKey, out TItem item) -> bool
 Trailblazor.TbDataGrid<TItem>.Virtualize.get -> bool
 Trailblazor.TbDataGrid<TItem>.Virtualize.set -> void
@@ -5318,6 +5387,8 @@ Trailblazor.TbDockManager.AllowPopOut.get -> bool
 Trailblazor.TbDockManager.AllowPopOut.set -> void
 Trailblazor.TbDockManager.AriaLabel.get -> string?
 Trailblazor.TbDockManager.AriaLabel.set -> void
+Trailblazor.TbDockManager.CanChangeLayout.get -> System.Func<Trailblazor.DockLayoutChange!, System.Threading.Tasks.Task<bool>!>?
+Trailblazor.TbDockManager.CanChangeLayout.set -> void
 Trailblazor.TbDockManager.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbDockManager.ChildContent.set -> void
 Trailblazor.TbDockManager.CompactBelow.get -> Trailblazor.Breakpoint
@@ -5325,6 +5396,7 @@ Trailblazor.TbDockManager.CompactBelow.set -> void
 Trailblazor.TbDockManager.DisposeAsync() -> System.Threading.Tasks.ValueTask
 Trailblazor.TbDockManager.EmptyContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbDockManager.EmptyContent.set -> void
+Trailblazor.TbDockManager.FocusPanelAsync(string! panel) -> System.Threading.Tasks.Task!
 Trailblazor.TbDockManager.FocusablePanels.get -> Trailblazor.TabPanelFocus
 Trailblazor.TbDockManager.FocusablePanels.set -> void
 Trailblazor.TbDockManager.Labels.get -> Trailblazor.DockLabels!
@@ -5366,6 +5438,8 @@ Trailblazor.TbDockPanel.Id.get -> string!
 Trailblazor.TbDockPanel.Id.set -> void
 Trailblazor.TbDockPanel.KeepAlive.get -> bool
 Trailblazor.TbDockPanel.KeepAlive.set -> void
+Trailblazor.TbDockPanel.KeepInView.get -> bool
+Trailblazor.TbDockPanel.KeepInView.set -> void
 Trailblazor.TbDockPanel.KeepWindowFor.get -> System.TimeSpan?
 Trailblazor.TbDockPanel.KeepWindowFor.set -> void
 Trailblazor.TbDockPanel.Modified.get -> bool
@@ -5519,6 +5593,8 @@ Trailblazor.TbFieldBase<TValue>.Disabled.set -> void
 Trailblazor.TbFieldBase<TValue>.Dispose() -> void
 Trailblazor.TbFieldBase<TValue>.Error.get -> string?
 Trailblazor.TbFieldBase<TValue>.Error.set -> void
+Trailblazor.TbFieldBase<TValue>.HelperContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbFieldBase<TValue>.HelperContent.set -> void
 Trailblazor.TbFieldBase<TValue>.HelperText.get -> string?
 Trailblazor.TbFieldBase<TValue>.HelperText.set -> void
 Trailblazor.TbFieldBase<TValue>.Info.get -> string?
@@ -5603,6 +5679,7 @@ Trailblazor.TbFileUpload.Folder.get -> bool
 Trailblazor.TbFileUpload.Folder.set -> void
 Trailblazor.TbFileUpload.Hidden.get -> bool
 Trailblazor.TbFileUpload.Hidden.set -> void
+Trailblazor.TbFileUpload.InputElement.get -> Microsoft.AspNetCore.Components.ElementReference?
 Trailblazor.TbFileUpload.Labels.get -> Trailblazor.FileUploadLabels!
 Trailblazor.TbFileUpload.Labels.set -> void
 Trailblazor.TbFileUpload.MaxConcurrent.get -> int
@@ -5696,12 +5773,16 @@ Trailblazor.TbForm.RequiredMarkers.get -> bool
 Trailblazor.TbForm.RequiredMarkers.set -> void
 Trailblazor.TbForm.ResetAsync() -> System.Threading.Tasks.Task!
 Trailblazor.TbForm.ResetValidationAsync() -> System.Threading.Tasks.Task!
+Trailblazor.TbForm.ShowErrorsAsync(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, string![]!>>! errors) -> System.Threading.Tasks.Task!
 Trailblazor.TbForm.ShowSubmitting.get -> bool
 Trailblazor.TbForm.ShowSubmitting.set -> void
 Trailblazor.TbForm.TbForm() -> void
 Trailblazor.TbForm.TelemetryName.get -> string?
 Trailblazor.TbForm.TelemetryName.set -> void
 Trailblazor.TbForm.ValidateAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.TbForm.ValidateAsync(bool recheck) -> System.Threading.Tasks.Task<bool>!
+Trailblazor.TbForm.ValidateOn.get -> Trailblazor.ValidateOn?
+Trailblazor.TbForm.ValidateOn.set -> void
 Trailblazor.TbForm.ValidateRenderedFieldsOnly.get -> bool
 Trailblazor.TbForm.ValidateRenderedFieldsOnly.set -> void
 Trailblazor.TbForm.Validator.get -> System.Func<object!, string?, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IDictionary<string!, string![]!>!>!>?
@@ -5752,6 +5833,8 @@ Trailblazor.TbGrid.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFra
 Trailblazor.TbGrid.ChildContent.set -> void
 Trailblazor.TbGrid.Gap.get -> int
 Trailblazor.TbGrid.Gap.set -> void
+Trailblazor.TbGrid.MinColumnWidth.get -> string?
+Trailblazor.TbGrid.MinColumnWidth.set -> void
 Trailblazor.TbGrid.TbGrid() -> void
 Trailblazor.TbGridItem
 Trailblazor.TbGridItem.As.get -> Trailblazor.LayoutElement
@@ -5800,6 +5883,8 @@ Trailblazor.TbHighlight.WholePhrase.set -> void
 Trailblazor.TbHotkey
 Trailblazor.TbHotkey.AllowCharacterKey.get -> bool
 Trailblazor.TbHotkey.AllowCharacterKey.set -> void
+Trailblazor.TbHotkey.AllowEditingKey.get -> bool
+Trailblazor.TbHotkey.AllowEditingKey.set -> void
 Trailblazor.TbHotkey.Description.get -> string?
 Trailblazor.TbHotkey.Description.set -> void
 Trailblazor.TbHotkey.Disabled.get -> bool
@@ -6068,8 +6153,12 @@ Trailblazor.TbList.TbList() -> void
 Trailblazor.TbListBox<TValue>
 Trailblazor.TbListBox<TValue>.Comparer.get -> System.Collections.Generic.IEqualityComparer<TValue>?
 Trailblazor.TbListBox<TValue>.Comparer.set -> void
+Trailblazor.TbListBox<TValue>.ItemAttributes.get -> System.Func<TValue, System.Collections.Generic.IReadOnlyDictionary<string!, object!>?>?
+Trailblazor.TbListBox<TValue>.ItemAttributes.set -> void
 Trailblazor.TbListBox<TValue>.ItemDisabled.get -> System.Func<TValue, bool>?
 Trailblazor.TbListBox<TValue>.ItemDisabled.set -> void
+Trailblazor.TbListBox<TValue>.ItemDisabledReason.get -> System.Func<TValue, string?>?
+Trailblazor.TbListBox<TValue>.ItemDisabledReason.set -> void
 Trailblazor.TbListBox<TValue>.ItemGroup.get -> System.Func<TValue, string?>?
 Trailblazor.TbListBox<TValue>.ItemGroup.set -> void
 Trailblazor.TbListBox<TValue>.ItemTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TValue>?
@@ -6170,6 +6259,8 @@ Trailblazor.TbMentionInput
 Trailblazor.TbMentionInput.Classes.get -> Trailblazor.FieldClasses?
 Trailblazor.TbMentionInput.Classes.set -> void
 Trailblazor.TbMentionInput.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Trailblazor.TbMentionInput.End.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbMentionInput.End.set -> void
 Trailblazor.TbMentionInput.ItemTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<Trailblazor.MentionItem!>?
 Trailblazor.TbMentionInput.ItemTemplate.set -> void
 Trailblazor.TbMentionInput.Items.get -> System.Collections.Generic.IEnumerable<Trailblazor.MentionItem!>?
@@ -6190,6 +6281,8 @@ Trailblazor.TbMentionInput.Placeholder.get -> string?
 Trailblazor.TbMentionInput.Placeholder.set -> void
 Trailblazor.TbMentionInput.Search.get -> System.Func<Trailblazor.MentionQuery!, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IEnumerable<Trailblazor.MentionItem!>!>!>?
 Trailblazor.TbMentionInput.Search.set -> void
+Trailblazor.TbMentionInput.Start.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbMentionInput.Start.set -> void
 Trailblazor.TbMentionInput.TbMentionInput() -> void
 Trailblazor.TbMentionInput.Triggers.get -> string!
 Trailblazor.TbMentionInput.Triggers.set -> void
@@ -6243,12 +6336,20 @@ Trailblazor.TbMenuCheckboxItem.CheckedChanged.get -> Microsoft.AspNetCore.Compon
 Trailblazor.TbMenuCheckboxItem.CheckedChanged.set -> void
 Trailblazor.TbMenuCheckboxItem.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbMenuCheckboxItem.ChildContent.set -> void
+Trailblazor.TbMenuCheckboxItem.Description.get -> string?
+Trailblazor.TbMenuCheckboxItem.Description.set -> void
 Trailblazor.TbMenuCheckboxItem.Disabled.get -> bool
 Trailblazor.TbMenuCheckboxItem.Disabled.set -> void
+Trailblazor.TbMenuCheckboxItem.DisabledReason.get -> string?
+Trailblazor.TbMenuCheckboxItem.DisabledReason.set -> void
 Trailblazor.TbMenuCheckboxItem.Icon.get -> Trailblazor.Icon?
 Trailblazor.TbMenuCheckboxItem.Icon.set -> void
 Trailblazor.TbMenuCheckboxItem.KeepOpen.get -> bool
 Trailblazor.TbMenuCheckboxItem.KeepOpen.set -> void
+Trailblazor.TbMenuCheckboxItem.OnClick.get -> Microsoft.AspNetCore.Components.EventCallback<Microsoft.AspNetCore.Components.Web.MouseEventArgs!>
+Trailblazor.TbMenuCheckboxItem.OnClick.set -> void
+Trailblazor.TbMenuCheckboxItem.Shortcut.get -> string?
+Trailblazor.TbMenuCheckboxItem.Shortcut.set -> void
 Trailblazor.TbMenuCheckboxItem.TbMenuCheckboxItem() -> void
 Trailblazor.TbMenuCheckboxItem.TelemetryName.get -> string?
 Trailblazor.TbMenuCheckboxItem.TelemetryName.set -> void
@@ -6361,8 +6462,12 @@ Trailblazor.TbMultiCalendar<TDate>.TbMultiCalendar() -> void
 Trailblazor.TbMultiListBox<TItem>
 Trailblazor.TbMultiListBox<TItem>.Comparer.get -> System.Collections.Generic.IEqualityComparer<TItem>?
 Trailblazor.TbMultiListBox<TItem>.Comparer.set -> void
+Trailblazor.TbMultiListBox<TItem>.ItemAttributes.get -> System.Func<TItem, System.Collections.Generic.IReadOnlyDictionary<string!, object!>?>?
+Trailblazor.TbMultiListBox<TItem>.ItemAttributes.set -> void
 Trailblazor.TbMultiListBox<TItem>.ItemDisabled.get -> System.Func<TItem, bool>?
 Trailblazor.TbMultiListBox<TItem>.ItemDisabled.set -> void
+Trailblazor.TbMultiListBox<TItem>.ItemDisabledReason.get -> System.Func<TItem, string?>?
+Trailblazor.TbMultiListBox<TItem>.ItemDisabledReason.set -> void
 Trailblazor.TbMultiListBox<TItem>.ItemGroup.get -> System.Func<TItem, string?>?
 Trailblazor.TbMultiListBox<TItem>.ItemGroup.set -> void
 Trailblazor.TbMultiListBox<TItem>.ItemTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TItem>?
@@ -6381,8 +6486,12 @@ Trailblazor.TbMultiSelect<TItem>.Comparer.get -> System.Collections.Generic.IEqu
 Trailblazor.TbMultiSelect<TItem>.Comparer.set -> void
 Trailblazor.TbMultiSelect<TItem>.DebounceDelay.get -> System.TimeSpan
 Trailblazor.TbMultiSelect<TItem>.DebounceDelay.set -> void
+Trailblazor.TbMultiSelect<TItem>.ItemAttributes.get -> System.Func<TItem, System.Collections.Generic.IReadOnlyDictionary<string!, object!>?>?
+Trailblazor.TbMultiSelect<TItem>.ItemAttributes.set -> void
 Trailblazor.TbMultiSelect<TItem>.ItemDisabled.get -> System.Func<TItem, bool>?
 Trailblazor.TbMultiSelect<TItem>.ItemDisabled.set -> void
+Trailblazor.TbMultiSelect<TItem>.ItemDisabledReason.get -> System.Func<TItem, string?>?
+Trailblazor.TbMultiSelect<TItem>.ItemDisabledReason.set -> void
 Trailblazor.TbMultiSelect<TItem>.ItemGroup.get -> System.Func<TItem, string?>?
 Trailblazor.TbMultiSelect<TItem>.ItemGroup.set -> void
 Trailblazor.TbMultiSelect<TItem>.ItemTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TItem>?
@@ -6406,6 +6515,14 @@ Trailblazor.TbMultiSelect<TItem>.Search.set -> void
 Trailblazor.TbMultiSelect<TItem>.SelectAll.get -> bool
 Trailblazor.TbMultiSelect<TItem>.SelectAll.set -> void
 Trailblazor.TbMultiSelect<TItem>.TbMultiSelect() -> void
+Trailblazor.TbMultiSlider<TValue>
+Trailblazor.TbMultiSlider<TValue>.AllowCrossing.get -> bool
+Trailblazor.TbMultiSlider<TValue>.AllowCrossing.set -> void
+Trailblazor.TbMultiSlider<TValue>.TbMultiSlider() -> void
+Trailblazor.TbMultiSlider<TValue>.ThumbLabel.get -> System.Func<int, string!>?
+Trailblazor.TbMultiSlider<TValue>.ThumbLabel.set -> void
+Trailblazor.TbMultiSlider<TValue>.ValueFormatter.get -> System.Func<TValue, string!>?
+Trailblazor.TbMultiSlider<TValue>.ValueFormatter.set -> void
 Trailblazor.TbMultiToggleGroup<TItem>
 Trailblazor.TbMultiToggleGroup<TItem>.Comparer.get -> System.Collections.Generic.IEqualityComparer<TItem>?
 Trailblazor.TbMultiToggleGroup<TItem>.Comparer.set -> void
@@ -6471,6 +6588,8 @@ Trailblazor.TbNumberField<TValue>.ClampToRange.get -> bool
 Trailblazor.TbNumberField<TValue>.ClampToRange.set -> void
 Trailblazor.TbNumberField<TValue>.Classes.get -> Trailblazor.FieldClasses?
 Trailblazor.TbNumberField<TValue>.Classes.set -> void
+Trailblazor.TbNumberField<TValue>.Clearable.get -> bool
+Trailblazor.TbNumberField<TValue>.Clearable.set -> void
 Trailblazor.TbNumberField<TValue>.Culture.get -> System.Globalization.CultureInfo?
 Trailblazor.TbNumberField<TValue>.Culture.set -> void
 Trailblazor.TbNumberField<TValue>.Decimals.get -> int?
@@ -6504,6 +6623,8 @@ Trailblazor.TbOption<TValue>.ChildContent.get -> Microsoft.AspNetCore.Components
 Trailblazor.TbOption<TValue>.ChildContent.set -> void
 Trailblazor.TbOption<TValue>.Disabled.get -> bool
 Trailblazor.TbOption<TValue>.Disabled.set -> void
+Trailblazor.TbOption<TValue>.DisabledReason.get -> string?
+Trailblazor.TbOption<TValue>.DisabledReason.set -> void
 Trailblazor.TbOption<TValue>.Dispose() -> void
 Trailblazor.TbOption<TValue>.TbOption() -> void
 Trailblazor.TbOption<TValue>.TelemetryName.get -> string?
@@ -7007,6 +7128,8 @@ Trailblazor.TbRichTextEditor.ImageSchemes.get -> System.Collections.Generic.IRea
 Trailblazor.TbRichTextEditor.ImageSchemes.set -> void
 Trailblazor.TbRichTextEditor.Labels.get -> Trailblazor.RichTextEditorLabels!
 Trailblazor.TbRichTextEditor.Labels.set -> void
+Trailblazor.TbRichTextEditor.Languages.get -> System.Collections.Generic.IEnumerable<Trailblazor.RichTextLanguage!>?
+Trailblazor.TbRichTextEditor.Languages.set -> void
 Trailblazor.TbRichTextEditor.Lines.get -> int
 Trailblazor.TbRichTextEditor.Lines.set -> void
 Trailblazor.TbRichTextEditor.LinkSchemes.get -> System.Collections.Generic.IReadOnlyList<string!>!
@@ -7064,6 +7187,23 @@ Trailblazor.TbRoot
 Trailblazor.TbRoot.HostRenderMode.get -> Microsoft.AspNetCore.Components.IComponentRenderMode?
 Trailblazor.TbRoot.HostRenderMode.set -> void
 Trailblazor.TbRoot.TbRoot() -> void
+Trailblazor.TbRowAction<TItem>
+Trailblazor.TbRowAction<TItem>.Disabled.get -> System.Func<TItem, bool>?
+Trailblazor.TbRowAction<TItem>.Disabled.set -> void
+Trailblazor.TbRowAction<TItem>.Dispose() -> void
+Trailblazor.TbRowAction<TItem>.Icon.get -> Trailblazor.Icon?
+Trailblazor.TbRowAction<TItem>.Icon.set -> void
+Trailblazor.TbRowAction<TItem>.Label.get -> string!
+Trailblazor.TbRowAction<TItem>.Label.set -> void
+Trailblazor.TbRowAction<TItem>.OnClick.get -> Microsoft.AspNetCore.Components.EventCallback<TItem>
+Trailblazor.TbRowAction<TItem>.OnClick.set -> void
+Trailblazor.TbRowAction<TItem>.TbRowAction() -> void
+Trailblazor.TbRowAction<TItem>.TelemetryName.get -> string?
+Trailblazor.TbRowAction<TItem>.TelemetryName.set -> void
+Trailblazor.TbRowAction<TItem>.Tone.get -> Trailblazor.Tone
+Trailblazor.TbRowAction<TItem>.Tone.set -> void
+Trailblazor.TbRowAction<TItem>.Visible.get -> System.Func<TItem, bool>?
+Trailblazor.TbRowAction<TItem>.Visible.set -> void
 Trailblazor.TbScatterSeries<TItem>
 Trailblazor.TbScatterSeries<TItem>.TbScatterSeries() -> void
 Trailblazor.TbScheduler<TEvent>
@@ -7149,8 +7289,12 @@ Trailblazor.TbSelect<TValue>.ChosenText.get -> System.Func<TValue, string!>?
 Trailblazor.TbSelect<TValue>.ChosenText.set -> void
 Trailblazor.TbSelect<TValue>.Comparer.get -> System.Collections.Generic.IEqualityComparer<TValue>?
 Trailblazor.TbSelect<TValue>.Comparer.set -> void
+Trailblazor.TbSelect<TValue>.ItemAttributes.get -> System.Func<TValue, System.Collections.Generic.IReadOnlyDictionary<string!, object!>?>?
+Trailblazor.TbSelect<TValue>.ItemAttributes.set -> void
 Trailblazor.TbSelect<TValue>.ItemDisabled.get -> System.Func<TValue, bool>?
 Trailblazor.TbSelect<TValue>.ItemDisabled.set -> void
+Trailblazor.TbSelect<TValue>.ItemDisabledReason.get -> System.Func<TValue, string?>?
+Trailblazor.TbSelect<TValue>.ItemDisabledReason.set -> void
 Trailblazor.TbSelect<TValue>.ItemGroup.get -> System.Func<TValue, string?>?
 Trailblazor.TbSelect<TValue>.ItemGroup.set -> void
 Trailblazor.TbSelect<TValue>.ItemTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TValue>?
@@ -7867,6 +8011,8 @@ Trailblazor.TbToggleGroupBase<TValue>.ChildContent.set -> void
 Trailblazor.TbToggleGroupBase<TValue>.Disabled.get -> bool
 Trailblazor.TbToggleGroupBase<TValue>.Disabled.set -> void
 Trailblazor.TbToggleGroupBase<TValue>.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Trailblazor.TbToggleGroupBase<TValue>.HelperContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbToggleGroupBase<TValue>.HelperContent.set -> void
 Trailblazor.TbToggleGroupBase<TValue>.HelperText.get -> string?
 Trailblazor.TbToggleGroupBase<TValue>.HelperText.set -> void
 Trailblazor.TbToggleGroupBase<TValue>.Label.get -> string?
@@ -7934,6 +8080,10 @@ Trailblazor.TbToolbarButton.Label.get -> string?
 Trailblazor.TbToolbarButton.Label.set -> void
 Trailblazor.TbToolbarButton.OnClick.get -> Microsoft.AspNetCore.Components.EventCallback<Microsoft.AspNetCore.Components.Web.MouseEventArgs!>
 Trailblazor.TbToolbarButton.OnClick.set -> void
+Trailblazor.TbToolbarButton.Pressed.get -> bool
+Trailblazor.TbToolbarButton.Pressed.set -> void
+Trailblazor.TbToolbarButton.PressedChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
+Trailblazor.TbToolbarButton.PressedChanged.set -> void
 Trailblazor.TbToolbarButton.Shortcut.get -> string?
 Trailblazor.TbToolbarButton.Shortcut.set -> void
 Trailblazor.TbToolbarButton.Size.get -> Trailblazor.Size
@@ -8060,6 +8210,8 @@ Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.HasChildren.get -> System.Func
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.HasChildren.set -> void
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.InitialExpandDepth.get -> int
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.InitialExpandDepth.set -> void
+Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.ItemAttributes.get -> System.Func<TItem, System.Collections.Generic.IReadOnlyDictionary<string!, object!>?>?
+Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.ItemAttributes.set -> void
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.ItemDisabled.get -> System.Func<TItem, bool>?
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.ItemDisabled.set -> void
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.ItemIcon.get -> System.Func<TItem, Trailblazor.Icon?>?
@@ -8142,11 +8294,13 @@ Trailblazor.TbTreeView<TItem, TKey>.ItemIcon.get -> System.Func<TItem, Trailblaz
 Trailblazor.TbTreeView<TItem, TKey>.ItemIcon.set -> void
 Trailblazor.TbTreeView<TItem, TKey>.ItemMovable.get -> System.Func<TItem, bool>?
 Trailblazor.TbTreeView<TItem, TKey>.ItemMovable.set -> void
+Trailblazor.TbTreeView<TItem, TKey>.ItemMovePositions.get -> System.Func<TItem, Trailblazor.TreeMovePositions>?
+Trailblazor.TbTreeView<TItem, TKey>.ItemMovePositions.set -> void
 Trailblazor.TbTreeView<TItem, TKey>.ItemRenamable.get -> System.Func<TItem, bool>?
 Trailblazor.TbTreeView<TItem, TKey>.ItemRenamable.set -> void
 Trailblazor.TbTreeView<TItem, TKey>.ItemSelectable.get -> System.Func<TItem, bool>?
 Trailblazor.TbTreeView<TItem, TKey>.ItemSelectable.set -> void
-Trailblazor.TbTreeView<TItem, TKey>.ItemSize.get -> float
+Trailblazor.TbTreeView<TItem, TKey>.ItemSize.get -> float?
 Trailblazor.TbTreeView<TItem, TKey>.ItemSize.set -> void
 Trailblazor.TbTreeView<TItem, TKey>.ItemTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<Trailblazor.TreeItemContext<TItem, TKey>!>?
 Trailblazor.TbTreeView<TItem, TKey>.ItemTemplate.set -> void
@@ -8182,6 +8336,8 @@ Trailblazor.TbTreeView<TItem, TKey>.PrerenderKey.get -> string?
 Trailblazor.TbTreeView<TItem, TKey>.PrerenderKey.set -> void
 Trailblazor.TbTreeView<TItem, TKey>.RefreshAsync() -> System.Threading.Tasks.Task!
 Trailblazor.TbTreeView<TItem, TKey>.RenderRows() -> void
+Trailblazor.TbTreeView<TItem, TKey>.RowVersion.get -> System.Func<TItem, object?>?
+Trailblazor.TbTreeView<TItem, TKey>.RowVersion.set -> void
 Trailblazor.TbTreeView<TItem, TKey>.RowsVersion.get -> object?
 Trailblazor.TbTreeView<TItem, TKey>.RowsVersion.set -> void
 Trailblazor.TbTreeView<TItem, TKey>.ScrollToAsync(TKey key, bool focus = false) -> System.Threading.Tasks.Task!
@@ -8254,6 +8410,8 @@ Trailblazor.TbVirtualList<TItem>.EmptyContent.get -> Microsoft.AspNetCore.Compon
 Trailblazor.TbVirtualList<TItem>.EmptyContent.set -> void
 Trailblazor.TbVirtualList<TItem>.Height.get -> string?
 Trailblazor.TbVirtualList<TItem>.Height.set -> void
+Trailblazor.TbVirtualList<TItem>.InitialIndex.get -> int
+Trailblazor.TbVirtualList<TItem>.InitialIndex.set -> void
 Trailblazor.TbVirtualList<TItem>.ItemLabel.get -> System.Func<TItem, string!>?
 Trailblazor.TbVirtualList<TItem>.ItemLabel.set -> void
 Trailblazor.TbVirtualList<TItem>.ItemSize.get -> float
@@ -8610,6 +8768,10 @@ Trailblazor.TrailblazorOptions.TrailblazorOptions() -> void
 Trailblazor.TrailblazorOptions.UseTestDefaults() -> void
 Trailblazor.TrailblazorOptions.WarnAboutContrast.get -> bool
 Trailblazor.TrailblazorOptions.WarnAboutContrast.set -> void
+Trailblazor.TrailblazorOptions.WarnAboutUnknownAttributes.get -> bool
+Trailblazor.TrailblazorOptions.WarnAboutUnknownAttributes.set -> void
+Trailblazor.TrailblazorOptions.WarnAboutUnknownTokens.get -> bool
+Trailblazor.TrailblazorOptions.WarnAboutUnknownTokens.set -> void
 Trailblazor.TrailblazorOptions.WarnAboutUnlayeredStyles.get -> bool
 Trailblazor.TrailblazorOptions.WarnAboutUnlayeredStyles.set -> void
 Trailblazor.TransferListLabels
@@ -8784,6 +8946,9 @@ Trailblazor.TreeViewLabels.Retry.init -> void
 Trailblazor.TreeViewLabels.SelectedCount.get -> string?
 Trailblazor.TreeViewLabels.SelectedCount.init -> void
 Trailblazor.TreeViewLabels.TreeViewLabels() -> void
+Trailblazor.ValidateOn
+Trailblazor.ValidateOn.Blur = 1 -> Trailblazor.ValidateOn
+Trailblazor.ValidateOn.Change = 0 -> Trailblazor.ValidateOn
 Trailblazor.ValueEdit
 Trailblazor.ValueEdit.Committed = 0 -> Trailblazor.ValueEdit
 Trailblazor.ValueEdit.Ongoing = 1 -> Trailblazor.ValueEdit
@@ -9071,6 +9236,7 @@ const Trailblazor.TbStrings.DataGridLoading = "DataGrid.Loading" -> string!
 const Trailblazor.TbStrings.DataGridMarkedDeleted = "DataGrid.MarkedDeleted" -> string!
 const Trailblazor.TbStrings.DataGridMax = "DataGrid.Max" -> string!
 const Trailblazor.TbStrings.DataGridMin = "DataGrid.Min" -> string!
+const Trailblazor.TbStrings.DataGridMoreRowActions = "DataGrid.MoreRowActions" -> string!
 const Trailblazor.TbStrings.DataGridMovesOff = "DataGrid.MovesOff" -> string!
 const Trailblazor.TbStrings.DataGridNarrower = "DataGrid.Narrower" -> string!
 const Trailblazor.TbStrings.DataGridNewRow = "DataGrid.NewRow" -> string!
@@ -9096,6 +9262,8 @@ const Trailblazor.TbStrings.DataGridResizeKept = "DataGrid.ResizeKept" -> string
 const Trailblazor.TbStrings.DataGridResizeWidth = "DataGrid.ResizeWidth" -> string!
 const Trailblazor.TbStrings.DataGridResizing = "DataGrid.Resizing" -> string!
 const Trailblazor.TbStrings.DataGridRetry = "DataGrid.Retry" -> string!
+const Trailblazor.TbStrings.DataGridRowAction = "DataGrid.RowAction" -> string!
+const Trailblazor.TbStrings.DataGridRowActions = "DataGrid.RowActions" -> string!
 const Trailblazor.TbStrings.DataGridRowAdded = "DataGrid.RowAdded" -> string!
 const Trailblazor.TbStrings.DataGridRowDeleted = "DataGrid.RowDeleted" -> string!
 const Trailblazor.TbStrings.DataGridRowMarkedDeleted = "DataGrid.RowMarkedDeleted" -> string!
@@ -9351,9 +9519,11 @@ const Trailblazor.TbStrings.MultiSelectLimitReachedOne = "MultiSelect.LimitReach
 const Trailblazor.TbStrings.MultiSelectMore = "MultiSelect.More" -> string!
 const Trailblazor.TbStrings.MultiSelectRemoved = "MultiSelect.Removed" -> string!
 const Trailblazor.TbStrings.MultiSelectSelectAll = "MultiSelect.SelectAll" -> string!
+const Trailblazor.TbStrings.MultiSliderThumb = "MultiSlider.Thumb" -> string!
 const Trailblazor.TbStrings.NewTabHint = "NewTabHint" -> string!
 const Trailblazor.TbStrings.NumberFieldAtLeast = "NumberField.AtLeast" -> string!
 const Trailblazor.TbStrings.NumberFieldAtMost = "NumberField.AtMost" -> string!
+const Trailblazor.TbStrings.NumberFieldClear = "NumberField.Clear" -> string!
 const Trailblazor.TbStrings.NumberFieldDecrease = "NumberField.Decrease" -> string!
 const Trailblazor.TbStrings.NumberFieldIncrease = "NumberField.Increase" -> string!
 const Trailblazor.TbStrings.NumberFieldNotANumber = "NumberField.NotANumber" -> string!
@@ -9497,6 +9667,7 @@ const Trailblazor.TbStrings.RichTextEditorColorSecondary = "RichTextEditor.Color
 const Trailblazor.TbStrings.RichTextEditorColorSuccess = "RichTextEditor.ColorSuccess" -> string!
 const Trailblazor.TbStrings.RichTextEditorColorWarning = "RichTextEditor.ColorWarning" -> string!
 const Trailblazor.TbStrings.RichTextEditorDefaultColor = "RichTextEditor.DefaultColor" -> string!
+const Trailblazor.TbStrings.RichTextEditorDefaultLanguage = "RichTextEditor.DefaultLanguage" -> string!
 const Trailblazor.TbStrings.RichTextEditorDeleteColumn = "RichTextEditor.DeleteColumn" -> string!
 const Trailblazor.TbStrings.RichTextEditorDeleteRow = "RichTextEditor.DeleteRow" -> string!
 const Trailblazor.TbStrings.RichTextEditorDeleteTable = "RichTextEditor.DeleteTable" -> string!
@@ -9526,6 +9697,8 @@ const Trailblazor.TbStrings.RichTextEditorIndent = "RichTextEditor.Indent" -> st
 const Trailblazor.TbStrings.RichTextEditorInsertImage = "RichTextEditor.InsertImage" -> string!
 const Trailblazor.TbStrings.RichTextEditorItalic = "RichTextEditor.Italic" -> string!
 const Trailblazor.TbStrings.RichTextEditorJustify = "RichTextEditor.Justify" -> string!
+const Trailblazor.TbStrings.RichTextEditorLanguage = "RichTextEditor.Language" -> string!
+const Trailblazor.TbStrings.RichTextEditorLanguageChosen = "RichTextEditor.LanguageChosen" -> string!
 const Trailblazor.TbStrings.RichTextEditorLeave = "RichTextEditor.Leave" -> string!
 const Trailblazor.TbStrings.RichTextEditorLeftToRight = "RichTextEditor.LeftToRight" -> string!
 const Trailblazor.TbStrings.RichTextEditorLink = "RichTextEditor.Link" -> string!
@@ -9895,6 +10068,9 @@ override Trailblazor.DateRangePreset<TDate>.ToString() -> string!
 override Trailblazor.DateTimePickerLabels.Equals(object? obj) -> bool
 override Trailblazor.DateTimePickerLabels.GetHashCode() -> int
 override Trailblazor.DateTimePickerLabels.ToString() -> string!
+override Trailblazor.DialogAnswerButtonAttributes.Equals(object? obj) -> bool
+override Trailblazor.DialogAnswerButtonAttributes.GetHashCode() -> int
+override Trailblazor.DialogAnswerButtonAttributes.ToString() -> string!
 override Trailblazor.DialogClasses.Equals(object? obj) -> bool
 override Trailblazor.DialogClasses.GetHashCode() -> int
 override Trailblazor.DialogClasses.ToString() -> string!
@@ -9926,6 +10102,9 @@ override Trailblazor.DockLabels.ToString() -> string!
 override Trailblazor.DockLayout.Equals(object? obj) -> bool
 override Trailblazor.DockLayout.GetHashCode() -> int
 override Trailblazor.DockLayout.ToString() -> string!
+override Trailblazor.DockLayoutChange.Equals(object? obj) -> bool
+override Trailblazor.DockLayoutChange.GetHashCode() -> int
+override Trailblazor.DockLayoutChange.ToString() -> string!
 override Trailblazor.DockNode.Equals(object? obj) -> bool
 override Trailblazor.DockNode.GetHashCode() -> int
 override Trailblazor.DockNode.ToString() -> string!
@@ -10117,6 +10296,8 @@ override Trailblazor.RecurrenceSeriesSplit.ToString() -> string!
 override Trailblazor.RecurrenceSplit.Equals(object? obj) -> bool
 override Trailblazor.RecurrenceSplit.GetHashCode() -> int
 override Trailblazor.RecurrenceSplit.ToString() -> string!
+override Trailblazor.ReferenceKey.Equals(object? obj) -> bool
+override Trailblazor.ReferenceKey.GetHashCode() -> int
 override Trailblazor.RibbonLabels.Equals(object? obj) -> bool
 override Trailblazor.RibbonLabels.GetHashCode() -> int
 override Trailblazor.RibbonLabels.ToString() -> string!
@@ -10252,6 +10433,7 @@ override Trailblazor.TbBreadcrumb.OnParametersSet() -> void
 override Trailblazor.TbBreadcrumbs.OnAfterRender(bool firstRender) -> void
 override Trailblazor.TbBreadcrumbs.OnParametersSet() -> void
 override Trailblazor.TbButtonBase.OnAfterRender(bool firstRender) -> void
+override Trailblazor.TbButtonBase.OnInitialized() -> void
 override Trailblazor.TbButtonBase.OnParametersSet() -> void
 override Trailblazor.TbButtonBase.SetParametersAsync(Microsoft.AspNetCore.Components.ParameterView parameters) -> System.Threading.Tasks.Task!
 override Trailblazor.TbCalendarBase<TDate, TValue>.FocusAsync(bool preventScroll = false) -> System.Threading.Tasks.ValueTask
@@ -10294,6 +10476,7 @@ override Trailblazor.TbColorPicker.OnAfterRenderAsync(bool firstRender) -> Syste
 override Trailblazor.TbColorPicker.OnParametersSet() -> void
 override Trailblazor.TbColumnGroup<TItem>.OnInitialized() -> void
 override Trailblazor.TbColumnGroup<TItem>.OnParametersSet() -> void
+override Trailblazor.TbComponentBase.SetParametersAsync(Microsoft.AspNetCore.Components.ParameterView parameters) -> System.Threading.Tasks.Task!
 override Trailblazor.TbContextMenu.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 override Trailblazor.TbCopyButton.OnAfterRender(bool firstRender) -> void
 override Trailblazor.TbCountdown.OnAfterRender(bool firstRender) -> void
@@ -10322,6 +10505,7 @@ override Trailblazor.TbEmptyState.OnAfterRender(bool firstRender) -> void
 override Trailblazor.TbEmptyState.OnParametersSet() -> void
 override Trailblazor.TbErrorBoundary.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 override Trailblazor.TbErrorBoundary.OnErrorAsync(System.Exception! exception) -> System.Threading.Tasks.Task!
+override Trailblazor.TbErrorBoundary.OnParametersSet() -> void
 override Trailblazor.TbFab.OnParametersSet() -> void
 override Trailblazor.TbFieldBase<TValue>.OnAfterRender(bool firstRender) -> void
 override Trailblazor.TbFieldBase<TValue>.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
@@ -10365,11 +10549,13 @@ override Trailblazor.TbMentionInput.OnParametersSet() -> void
 override Trailblazor.TbMenu.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 override Trailblazor.TbMenu.OnParametersSet() -> void
 override Trailblazor.TbMenu.SetParametersAsync(Microsoft.AspNetCore.Components.ParameterView parameters) -> System.Threading.Tasks.Task!
+override Trailblazor.TbMenuCheckboxItem.OnParametersSet() -> void
 override Trailblazor.TbMenuItem.OnParametersSet() -> void
 override Trailblazor.TbMenuRadioItem<TValue>.OnParametersSet() -> void
 override Trailblazor.TbMenubar.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 override Trailblazor.TbMenubar.OnParametersSet() -> void
 override Trailblazor.TbMultiCalendar<TDate>.OnParametersSet() -> void
+override Trailblazor.TbMultiSlider<TValue>.FocusAsync(bool preventScroll = false) -> System.Threading.Tasks.ValueTask
 override Trailblazor.TbMultiTreeSelect<TItem, TKey>.OnAfterRender(bool firstRender) -> void
 override Trailblazor.TbNavGroup.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 override Trailblazor.TbNavGroup.OnInitialized() -> void
@@ -10644,6 +10830,8 @@ static Trailblazor.DateRangePreset<TDate>.operator !=(Trailblazor.DateRangePrese
 static Trailblazor.DateRangePreset<TDate>.operator ==(Trailblazor.DateRangePreset<TDate>? left, Trailblazor.DateRangePreset<TDate>? right) -> bool
 static Trailblazor.DateTimePickerLabels.operator !=(Trailblazor.DateTimePickerLabels? left, Trailblazor.DateTimePickerLabels? right) -> bool
 static Trailblazor.DateTimePickerLabels.operator ==(Trailblazor.DateTimePickerLabels? left, Trailblazor.DateTimePickerLabels? right) -> bool
+static Trailblazor.DialogAnswerButtonAttributes.operator !=(Trailblazor.DialogAnswerButtonAttributes? left, Trailblazor.DialogAnswerButtonAttributes? right) -> bool
+static Trailblazor.DialogAnswerButtonAttributes.operator ==(Trailblazor.DialogAnswerButtonAttributes? left, Trailblazor.DialogAnswerButtonAttributes? right) -> bool
 static Trailblazor.DialogClasses.operator !=(Trailblazor.DialogClasses? left, Trailblazor.DialogClasses? right) -> bool
 static Trailblazor.DialogClasses.operator ==(Trailblazor.DialogClasses? left, Trailblazor.DialogClasses? right) -> bool
 static Trailblazor.DialogLabels.operator !=(Trailblazor.DialogLabels? left, Trailblazor.DialogLabels? right) -> bool
@@ -10667,6 +10855,8 @@ static Trailblazor.DockLabels.operator ==(Trailblazor.DockLabels? left, Trailbla
 static Trailblazor.DockLayout.TryParse(string? json, out Trailblazor.DockLayout? layout) -> bool
 static Trailblazor.DockLayout.operator !=(Trailblazor.DockLayout? left, Trailblazor.DockLayout? right) -> bool
 static Trailblazor.DockLayout.operator ==(Trailblazor.DockLayout? left, Trailblazor.DockLayout? right) -> bool
+static Trailblazor.DockLayoutChange.operator !=(Trailblazor.DockLayoutChange? left, Trailblazor.DockLayoutChange? right) -> bool
+static Trailblazor.DockLayoutChange.operator ==(Trailblazor.DockLayoutChange? left, Trailblazor.DockLayoutChange? right) -> bool
 static Trailblazor.DockNode.operator !=(Trailblazor.DockNode? left, Trailblazor.DockNode? right) -> bool
 static Trailblazor.DockNode.operator ==(Trailblazor.DockNode? left, Trailblazor.DockNode? right) -> bool
 static Trailblazor.DockSplit.operator !=(Trailblazor.DockSplit? left, Trailblazor.DockSplit? right) -> bool
@@ -10823,6 +11013,7 @@ static Trailblazor.RecurrenceSeriesSplit.operator !=(Trailblazor.RecurrenceSerie
 static Trailblazor.RecurrenceSeriesSplit.operator ==(Trailblazor.RecurrenceSeriesSplit? left, Trailblazor.RecurrenceSeriesSplit? right) -> bool
 static Trailblazor.RecurrenceSplit.operator !=(Trailblazor.RecurrenceSplit? left, Trailblazor.RecurrenceSplit? right) -> bool
 static Trailblazor.RecurrenceSplit.operator ==(Trailblazor.RecurrenceSplit? left, Trailblazor.RecurrenceSplit? right) -> bool
+static Trailblazor.ReferenceKey.Of(object! item) -> Trailblazor.ReferenceKey!
 static Trailblazor.RibbonLabels.operator !=(Trailblazor.RibbonLabels? left, Trailblazor.RibbonLabels? right) -> bool
 static Trailblazor.RibbonLabels.operator ==(Trailblazor.RibbonLabels? left, Trailblazor.RibbonLabels? right) -> bool
 static Trailblazor.RichTextDocument.Empty.get -> Trailblazor.RichTextDocument!
@@ -10957,7 +11148,7 @@ virtual Trailblazor.DockNode.EqualityContract.get -> System.Type!
 virtual Trailblazor.DockNode.Equals(Trailblazor.DockNode? other) -> bool
 virtual Trailblazor.DockNode.PrintMembers(System.Text.StringBuilder! builder) -> bool
 virtual Trailblazor.TbDialogContent<TResult>.DefaultTitle.get -> string!
-virtual Trailblazor.TbDialogContent<TResult>.OnDismissAsync(Trailblazor.DialogDismissReason reason) -> System.Threading.Tasks.Task!
+virtual Trailblazor.TbDialogContent<TResult>.OnDismissAsync(Trailblazor.DialogDismissReason reason) -> System.Threading.Tasks.ValueTask
 ~override Trailblazor.DateRange<TDate>.Equals(object obj) -> bool
 ~override Trailblazor.DateRange<TDate>.ToString() -> string
 ~override Trailblazor.GridSpan.Equals(object obj) -> bool
@@ -11055,6 +11246,7 @@ virtual Trailblazor.TbDialogContent<TResult>.OnDismissAsync(Trailblazor.DialogDi
 ~override Trailblazor.TbMenuRadioItem<TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Trailblazor.TbMenuSeparator.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Trailblazor.TbMenubar.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Trailblazor.TbMultiSlider<TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Trailblazor.TbNavGroup.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Trailblazor.TbNavLink.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Trailblazor.TbNavMenu.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

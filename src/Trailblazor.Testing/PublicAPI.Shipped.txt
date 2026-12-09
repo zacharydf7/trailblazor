@@ -72,6 +72,8 @@ Trailblazor.Testing.FakeDialogService.Answer.get -> System.Func<Trailblazor.Dial
 Trailblazor.Testing.FakeDialogService.Answer.set -> void
 Trailblazor.Testing.FakeDialogService.AnswerPrompt.get -> System.Func<Trailblazor.DialogReference!, string?>?
 Trailblazor.Testing.FakeDialogService.AnswerPrompt.set -> void
+Trailblazor.Testing.FakeDialogService.AnswerTimeout.get -> System.TimeSpan
+Trailblazor.Testing.FakeDialogService.AnswerTimeout.set -> void
 Trailblazor.Testing.FakeDialogService.AnswerWith<TDialog, TResult>(TResult result) -> void
 Trailblazor.Testing.FakeDialogService.AnswerWithCancel<TDialog, TResult>() -> void
 Trailblazor.Testing.FakeDialogService.AnswerWithCancel<TDialog>() -> void
@@ -123,6 +125,8 @@ Trailblazor.Testing.OptionInfo.Chosen.init -> void
 Trailblazor.Testing.OptionInfo.Deconstruct(out string! Text, out bool Disabled, out bool Chosen) -> void
 Trailblazor.Testing.OptionInfo.Disabled.get -> bool
 Trailblazor.Testing.OptionInfo.Disabled.init -> void
+Trailblazor.Testing.OptionInfo.DisabledReason.get -> string?
+Trailblazor.Testing.OptionInfo.DisabledReason.init -> void
 Trailblazor.Testing.OptionInfo.Equals(Trailblazor.Testing.OptionInfo? other) -> bool
 Trailblazor.Testing.OptionInfo.Group.get -> string?
 Trailblazor.Testing.OptionInfo.Group.init -> void
@@ -156,6 +160,7 @@ Trailblazor.Testing.TbAccordionItemDriver.CollapseAsync() -> System.Threading.Ta
 Trailblazor.Testing.TbAccordionItemDriver.Element.get -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbAccordionItemDriver.Error.get -> string?
 Trailblazor.Testing.TbAccordionItemDriver.ExpandAsync() -> System.Threading.Tasks.Task<AngleSharp.Dom.IElement!>!
+Trailblazor.Testing.TbAccordionItemDriver.IsExpanded.get -> bool
 Trailblazor.Testing.TbAccordionItemDriver.Trigger.get -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbAiPromptDriver
 Trailblazor.Testing.TbAiPromptDriver.AcceptAsync() -> System.Threading.Tasks.Task!
@@ -419,6 +424,7 @@ Trailblazor.Testing.TbGridDriver
 Trailblazor.Testing.TbGridDriver.AddRowAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.CancelCellEditAsync(Trailblazor.Testing.GridRowMatch! row, string! column, System.Func<Trailblazor.Testing.TrailblazorMarkup!, System.Threading.Tasks.Task!>! fill) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.Cell(Trailblazor.Testing.GridRowMatch! row, string! column) -> AngleSharp.Dom.IElement!
+Trailblazor.Testing.TbGridDriver.ChooseRowActionAsync(Trailblazor.Testing.GridRowMatch! row, string! label) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.ClickRowAsync(Trailblazor.Testing.GridRowMatch! row) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.CollapseAsync(Trailblazor.Testing.GridRowMatch! row) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.CollapseGroupAsync(params string![]! path) -> System.Threading.Tasks.Task!
@@ -574,6 +580,9 @@ Trailblazor.Testing.TbMenubarDriver
 Trailblazor.Testing.TbMenubarDriver.Element.get -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbMenubarDriver.Menu(string! name) -> Trailblazor.Testing.TbMenuDriver!
 Trailblazor.Testing.TbMenubarDriver.Menus.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Trailblazor.Testing.TbMultiSliderDriver
+Trailblazor.Testing.TbMultiSliderDriver.MoveAsync(int index, decimal value) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbMultiSliderDriver.Values.get -> System.Collections.Generic.IReadOnlyList<decimal>!
 Trailblazor.Testing.TbNavMenuDriver
 Trailblazor.Testing.TbNavMenuDriver.CollapseAsync(params string![]! path) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbNavMenuDriver.Current.get -> string?
@@ -666,6 +675,7 @@ Trailblazor.Testing.TbRichTextEditorDriver.Html.get -> string!
 Trailblazor.Testing.TbRichTextEditorDriver.LanguageOf(string! paragraph) -> string?
 Trailblazor.Testing.TbRichTextEditorDriver.LanguageOf(string! paragraph, string! run) -> string?
 Trailblazor.Testing.TbRichTextEditorDriver.MentionAsync(string! typed, string! suggestion) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbRichTextEditorDriver.PasteAsync(string! html) -> System.Threading.Tasks.Task<string?>!
 Trailblazor.Testing.TbRichTextEditorDriver.SlashCommandAsync(string! typed, string! command) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbSchedulerDriver
 Trailblazor.Testing.TbSchedulerDriver.Days.get -> System.Collections.Generic.IReadOnlyList<System.DateOnly>!
@@ -828,12 +838,14 @@ Trailblazor.Testing.TbTreeDriver.Branch(params string![]! path) -> Trailblazor.T
 Trailblazor.Testing.TbTreeDriver.CheckAsync(params string![]! path) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTreeDriver.CollapseAsync(params string![]! path) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTreeDriver.DragAfterAsync(string![]! row, string![]! target) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbTreeDriver.DragAfterBranchAsync(string![]! row, string![]! target) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTreeDriver.DragBeforeAsync(string![]! row, string![]! target) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTreeDriver.DragIntoAsync(string![]! row, string![]! target) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTreeDriver.DragToListAsync(string![]! row, string! list, string? before = null) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTreeDriver.Element.get -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbTreeDriver.ExpandAllAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTreeDriver.ExpandAsync(params string![]! path) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbTreeDriver.IsMovable(params string![]! path) -> bool
 Trailblazor.Testing.TbTreeDriver.Item(params string![]! path) -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbTreeDriver.Items(params string![]! path) -> System.Collections.Generic.IReadOnlyList<AngleSharp.Dom.IElement!>!
 Trailblazor.Testing.TbTreeDriver.MoveDownAsync(params string![]! path) -> System.Threading.Tasks.Task!
@@ -908,35 +920,46 @@ Trailblazor.Testing.TrailblazorMarkup.Alert(string! text) -> Trailblazor.Testing
 Trailblazor.Testing.TrailblazorMarkup.Alerts.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.Testing.TrailblazorMarkup.All<TDriver>() -> System.Collections.Generic.IReadOnlyList<TDriver!>!
 Trailblazor.Testing.TrailblazorMarkup.AsyncContent(string? label = null) -> Trailblazor.Testing.TbAsyncContentDriver!
+Trailblazor.Testing.TrailblazorMarkup.Autocomplete(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbAutocompleteDriver!
 Trailblazor.Testing.TrailblazorMarkup.Autocomplete(string! label) -> Trailblazor.Testing.TbAutocompleteDriver!
 Trailblazor.Testing.TrailblazorMarkup.BackToTop() -> Trailblazor.Testing.TbBackToTopDriver!
 Trailblazor.Testing.TrailblazorMarkup.Badge(string? name = null) -> Trailblazor.Testing.TbBadgeDriver!
 Trailblazor.Testing.TrailblazorMarkup.Banner(string? name = null) -> Trailblazor.Testing.TbBannerDriver!
 Trailblazor.Testing.TrailblazorMarkup.Breadcrumbs(string? name = null) -> Trailblazor.Testing.TbBreadcrumbsDriver!
 Trailblazor.Testing.TrailblazorMarkup.Button(string! name) -> Trailblazor.Testing.TbButtonDriver!
+Trailblazor.Testing.TrailblazorMarkup.Calendar(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbCalendarDriver!
 Trailblazor.Testing.TrailblazorMarkup.Calendar(string! label) -> Trailblazor.Testing.TbCalendarDriver!
 Trailblazor.Testing.TrailblazorMarkup.Carousel(string? name = null) -> Trailblazor.Testing.TbCarouselDriver!
+Trailblazor.Testing.TrailblazorMarkup.Cascader(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbCascaderDriver!
 Trailblazor.Testing.TrailblazorMarkup.Cascader(string! label) -> Trailblazor.Testing.TbCascaderDriver!
 Trailblazor.Testing.TrailblazorMarkup.Chart(string? name = null) -> Trailblazor.Testing.TbChartDriver!
 Trailblazor.Testing.TrailblazorMarkup.Chat(string? name = null) -> Trailblazor.Testing.TbChatDriver!
+Trailblazor.Testing.TrailblazorMarkup.Checkbox(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbCheckboxDriver!
 Trailblazor.Testing.TrailblazorMarkup.Checkbox(string! label) -> Trailblazor.Testing.TbCheckboxDriver!
+Trailblazor.Testing.TrailblazorMarkup.CheckboxGroup(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbCheckboxGroupDriver!
 Trailblazor.Testing.TrailblazorMarkup.CheckboxGroup(string! label) -> Trailblazor.Testing.TbCheckboxGroupDriver!
 Trailblazor.Testing.TrailblazorMarkup.Chip(string! text) -> Trailblazor.Testing.TbChipDriver!
 Trailblazor.Testing.TrailblazorMarkup.ChipGroup(string? name = null) -> Trailblazor.Testing.TbChipGroupDriver!
+Trailblazor.Testing.TrailblazorMarkup.ColorPicker(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbColorPickerDriver!
 Trailblazor.Testing.TrailblazorMarkup.ColorPicker(string! label) -> Trailblazor.Testing.TbColorPickerDriver!
 Trailblazor.Testing.TrailblazorMarkup.CommandPalette(string? name = null) -> Trailblazor.Testing.TbCommandPaletteDriver!
 Trailblazor.Testing.TrailblazorMarkup.ContextMenu(string? name = null) -> Trailblazor.Testing.TbContextMenuDriver!
 Trailblazor.Testing.TrailblazorMarkup.CopyButton(string? label = null) -> Trailblazor.Testing.TbCopyButtonDriver!
+Trailblazor.Testing.TrailblazorMarkup.DatePicker(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbDatePickerDriver!
 Trailblazor.Testing.TrailblazorMarkup.DatePicker(string! label) -> Trailblazor.Testing.TbDatePickerDriver!
+Trailblazor.Testing.TrailblazorMarkup.DateRangePicker(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbDateRangePickerDriver!
 Trailblazor.Testing.TrailblazorMarkup.DateRangePicker(string! label) -> Trailblazor.Testing.TbDateRangePickerDriver!
+Trailblazor.Testing.TrailblazorMarkup.DateTimePicker(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbDateTimePickerDriver!
 Trailblazor.Testing.TrailblazorMarkup.DateTimePicker(string! label) -> Trailblazor.Testing.TbDateTimePickerDriver!
 Trailblazor.Testing.TrailblazorMarkup.DescriptionList() -> Trailblazor.Testing.TbDescriptionListDriver!
 Trailblazor.Testing.TrailblazorMarkup.Dialog(string? title = null) -> Trailblazor.Testing.TbDialogDriver!
 Trailblazor.Testing.TrailblazorMarkup.Dock(string? name = null) -> Trailblazor.Testing.TbDockDriver!
 Trailblazor.Testing.TrailblazorMarkup.DropZone(string! label) -> Trailblazor.Testing.TbDropZoneDriver!
+Trailblazor.Testing.TrailblazorMarkup.DurationField(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbDurationFieldDriver!
 Trailblazor.Testing.TrailblazorMarkup.DurationField(string! label) -> Trailblazor.Testing.TbDurationFieldDriver!
 Trailblazor.Testing.TrailblazorMarkup.EmptyState(string? title = null) -> Trailblazor.Testing.TbEmptyStateDriver!
 Trailblazor.Testing.TrailblazorMarkup.ErrorBoundary() -> Trailblazor.Testing.TbErrorBoundaryDriver!
+Trailblazor.Testing.TrailblazorMarkup.FileUpload(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbFileUploadDriver!
 Trailblazor.Testing.TrailblazorMarkup.FileUpload(string! label) -> Trailblazor.Testing.TbFileUploadDriver!
 Trailblazor.Testing.TrailblazorMarkup.Form(string? name = null) -> Trailblazor.Testing.TbFormDriver!
 Trailblazor.Testing.TrailblazorMarkup.Grid(string? name = null) -> Trailblazor.Testing.TbGridDriver!
@@ -948,12 +971,18 @@ Trailblazor.Testing.TrailblazorMarkup.Kanban(string? name = null) -> Trailblazor
 Trailblazor.Testing.TrailblazorMarkup.Lightbox(string? title = null) -> Trailblazor.Testing.TbLightboxDriver!
 Trailblazor.Testing.TrailblazorMarkup.Link(string! name) -> Trailblazor.Testing.TbLinkDriver!
 Trailblazor.Testing.TrailblazorMarkup.List(string? name = null) -> Trailblazor.Testing.TbListDriver!
+Trailblazor.Testing.TrailblazorMarkup.ListBox(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbListBoxDriver!
 Trailblazor.Testing.TrailblazorMarkup.ListBox(string! label) -> Trailblazor.Testing.TbListBoxDriver!
+Trailblazor.Testing.TrailblazorMarkup.MarkdownEditor(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbMarkdownEditorDriver!
 Trailblazor.Testing.TrailblazorMarkup.MarkdownEditor(string! label) -> Trailblazor.Testing.TbMarkdownEditorDriver!
+Trailblazor.Testing.TrailblazorMarkup.MentionInput(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbMentionInputDriver!
 Trailblazor.Testing.TrailblazorMarkup.MentionInput(string! label) -> Trailblazor.Testing.TbMentionInputDriver!
 Trailblazor.Testing.TrailblazorMarkup.Menu(string! trigger) -> Trailblazor.Testing.TbMenuDriver!
 Trailblazor.Testing.TrailblazorMarkup.Menubar(string? name = null) -> Trailblazor.Testing.TbMenubarDriver!
+Trailblazor.Testing.TrailblazorMarkup.MultiSlider(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbMultiSliderDriver!
+Trailblazor.Testing.TrailblazorMarkup.MultiSlider(string! label) -> Trailblazor.Testing.TbMultiSliderDriver!
 Trailblazor.Testing.TrailblazorMarkup.NavMenu(string? name = null) -> Trailblazor.Testing.TbNavMenuDriver!
+Trailblazor.Testing.TrailblazorMarkup.NumberField(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbNumberFieldDriver!
 Trailblazor.Testing.TrailblazorMarkup.NumberField(string! label) -> Trailblazor.Testing.TbNumberFieldDriver!
 Trailblazor.Testing.TrailblazorMarkup.Overlay(string? name = null) -> Trailblazor.Testing.TbOverlayDriver!
 Trailblazor.Testing.TrailblazorMarkup.Pagination(string? name = null) -> Trailblazor.Testing.TbPaginationDriver!
@@ -962,16 +991,24 @@ Trailblazor.Testing.TrailblazorMarkup.Popconfirm(string! trigger) -> Trailblazor
 Trailblazor.Testing.TrailblazorMarkup.Popover(string! trigger) -> Trailblazor.Testing.TbPopoverDriver!
 Trailblazor.Testing.TrailblazorMarkup.PropertyGrid(string! label, string? path = null) -> Trailblazor.Testing.TrailblazorMarkup!
 Trailblazor.Testing.TrailblazorMarkup.QueryBuilder(string? label = null) -> Trailblazor.Testing.TbQueryBuilderDriver!
+Trailblazor.Testing.TrailblazorMarkup.RadioGroup(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbRadioGroupDriver!
 Trailblazor.Testing.TrailblazorMarkup.RadioGroup(string! label) -> Trailblazor.Testing.TbRadioGroupDriver!
+Trailblazor.Testing.TrailblazorMarkup.RangeSlider(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbRangeSliderDriver!
 Trailblazor.Testing.TrailblazorMarkup.RangeSlider(string! label) -> Trailblazor.Testing.TbRangeSliderDriver!
+Trailblazor.Testing.TrailblazorMarkup.Rating(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbRatingDriver!
 Trailblazor.Testing.TrailblazorMarkup.Rating(string! label) -> Trailblazor.Testing.TbRatingDriver!
 Trailblazor.Testing.TrailblazorMarkup.RatingDisplay() -> Trailblazor.Testing.TbRatingDisplayDriver!
+Trailblazor.Testing.TrailblazorMarkup.RecurrenceEditor(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbRecurrenceEditorDriver!
 Trailblazor.Testing.TrailblazorMarkup.RecurrenceEditor(string! label) -> Trailblazor.Testing.TbRecurrenceEditorDriver!
 Trailblazor.Testing.TrailblazorMarkup.Ribbon(string? name = null) -> Trailblazor.Testing.TbRibbonDriver!
+Trailblazor.Testing.TrailblazorMarkup.RichTextEditor(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbRichTextEditorDriver!
 Trailblazor.Testing.TrailblazorMarkup.RichTextEditor(string! label) -> Trailblazor.Testing.TbRichTextEditorDriver!
 Trailblazor.Testing.TrailblazorMarkup.Scheduler(string? name = null) -> Trailblazor.Testing.TbSchedulerDriver!
+Trailblazor.Testing.TrailblazorMarkup.Select(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbSelectDriver!
 Trailblazor.Testing.TrailblazorMarkup.Select(string! label) -> Trailblazor.Testing.TbSelectDriver!
+Trailblazor.Testing.TrailblazorMarkup.SignaturePad(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbSignaturePadDriver!
 Trailblazor.Testing.TrailblazorMarkup.SignaturePad(string! label) -> Trailblazor.Testing.TbSignaturePadDriver!
+Trailblazor.Testing.TrailblazorMarkup.Slider(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbSliderDriver!
 Trailblazor.Testing.TrailblazorMarkup.Slider(string! label) -> Trailblazor.Testing.TbSliderDriver!
 Trailblazor.Testing.TrailblazorMarkup.SmartPaste(string? label = null) -> Trailblazor.Testing.TbSmartPasteDriver!
 Trailblazor.Testing.TrailblazorMarkup.Sortable(string? name = null) -> Trailblazor.Testing.TbSortableDriver!
@@ -979,20 +1016,27 @@ Trailblazor.Testing.TrailblazorMarkup.SpeechToText(string! label) -> Trailblazor
 Trailblazor.Testing.TrailblazorMarkup.Splitter(string! separator) -> Trailblazor.Testing.TbSplitterDriver!
 Trailblazor.Testing.TrailblazorMarkup.Statistic(string! label) -> Trailblazor.Testing.TbStatisticDriver!
 Trailblazor.Testing.TrailblazorMarkup.Stepper(string? name = null) -> Trailblazor.Testing.TbStepperDriver!
+Trailblazor.Testing.TrailblazorMarkup.Switch(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbCheckboxDriver!
 Trailblazor.Testing.TrailblazorMarkup.Switch(string! label) -> Trailblazor.Testing.TbCheckboxDriver!
 Trailblazor.Testing.TrailblazorMarkup.Tabs(string? name = null) -> Trailblazor.Testing.TbTabsDriver!
+Trailblazor.Testing.TrailblazorMarkup.TagInput(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbTagInputDriver!
 Trailblazor.Testing.TrailblazorMarkup.TagInput(string! label) -> Trailblazor.Testing.TbTagInputDriver!
 Trailblazor.Testing.TrailblazorMarkup.Text(string! text) -> Trailblazor.Testing.TbTextDriver!
+Trailblazor.Testing.TrailblazorMarkup.TextField(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbTextFieldDriver!
 Trailblazor.Testing.TrailblazorMarkup.TextField(string! label) -> Trailblazor.Testing.TbTextFieldDriver!
+Trailblazor.Testing.TrailblazorMarkup.TimePicker(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbTimePickerDriver!
 Trailblazor.Testing.TrailblazorMarkup.TimePicker(string! label) -> Trailblazor.Testing.TbTimePickerDriver!
 Trailblazor.Testing.TrailblazorMarkup.Toasts.get -> Trailblazor.Testing.TbToastsDriver!
+Trailblazor.Testing.TrailblazorMarkup.ToggleGroup(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbToggleGroupDriver!
 Trailblazor.Testing.TrailblazorMarkup.ToggleGroup(string! label) -> Trailblazor.Testing.TbToggleGroupDriver!
 Trailblazor.Testing.TrailblazorMarkup.Toolbar(string? name = null) -> Trailblazor.Testing.TbToolbarDriver!
 Trailblazor.Testing.TrailblazorMarkup.Tooltip(System.Func<AngleSharp.Dom.IElement!>! trigger) -> Trailblazor.Testing.TbTooltipDriver!
 Trailblazor.Testing.TrailblazorMarkup.Tooltip(string! trigger) -> Trailblazor.Testing.TbTooltipDriver!
 Trailblazor.Testing.TrailblazorMarkup.Tour() -> Trailblazor.Testing.TbTourDriver!
+Trailblazor.Testing.TrailblazorMarkup.TransferList(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbTransferListDriver!
 Trailblazor.Testing.TrailblazorMarkup.TransferList(string! label) -> Trailblazor.Testing.TbTransferListDriver!
 Trailblazor.Testing.TrailblazorMarkup.Tree(string? name = null) -> Trailblazor.Testing.TbTreeDriver!
+Trailblazor.Testing.TrailblazorMarkup.TreeSelect(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbTreeSelectDriver!
 Trailblazor.Testing.TrailblazorMarkup.TreeSelect(string! label) -> Trailblazor.Testing.TbTreeSelectDriver!
 Trailblazor.Testing.TrailblazorMarkup.ValidationSummary() -> Trailblazor.Testing.TbValidationSummaryDriver!
 Trailblazor.Testing.TrailblazorMarkup.Viewport(string? label = null) -> Trailblazor.Testing.TbViewportDriver!
