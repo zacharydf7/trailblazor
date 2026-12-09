@@ -3,7 +3,7 @@
                     @bind-Value="_lead" HelperText="Retired rangers can't lead a trip." />
     <output aria-label="Lead">@(_lead is null ? "No lead yet." : $"{_lead} leads the trip.")</output>
     @* ItemDisabledReason says why under the name. *@
-    <TbAutocomplete TValue="Guide" Label="Guide" Items="Guides" ItemText="guide => guide.Name"
+    <TbAutocomplete TValue="Guide" Label="Trip guide" Items="Guides" ItemText="guide => guide.Name"
                     ItemDisabled="guide => guide.Away is not null" ItemDisabledReason="guide => guide.Away"
                     @bind-Value="_guide" />
 </TbStack>
