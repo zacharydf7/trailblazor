@@ -16,6 +16,11 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
     private ElementReference _listbox;
     private string _text = "";
     private TValue? _shownValue;
+    // Whether UpdateOnInput took the value from the typed text, so leaving the field can still choose its suggestion.
+    private bool _valueTyped;
+    // The value from before that typing, which typing its text back brings back.
+    private TValue? _valueBeforeTyping;
+    private int _typedUpdates;
     private SearchRunner<TValue>? _runner;
     private CancellationTokenSource? _typing;
     private bool _typedSinceReport;
@@ -76,13 +81,15 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
     public Func<TValue, string?>? ItemGroup { get; set; }
 
     /// <summary>Content above the suggestions in the list's popup, such as a note on what the list holds. It isn't a
-    /// suggestion: the arrow keys pass it by, and a control in it is reached with Tab while the list is open.</summary>
+    /// suggestion: the arrow keys pass it by, and a control in it is reached with Tab while the list is open. It's drawn
+    /// again after each search, and takes no room while it's empty.</summary>
     [Parameter]
     public RenderFragment? Header { get; set; }
 
     /// <summary>Content below the suggestions in the list's popup, such as a button that adds what was typed. It isn't
     /// a suggestion: the arrow keys pass it by, and a control in it is reached with Tab while the list is open, which
-    /// leaves the typed text as it is until focus leaves the field.</summary>
+    /// leaves the typed text as it is until focus leaves the field. It's drawn again after each search, so it can show
+    /// what <see cref="Search"/> found, such as how many matched in all, and takes no room while it's empty.</summary>
     [Parameter]
     public RenderFragment? Footer { get; set; }
 
@@ -103,10 +110,23 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
 
     /// <summary>Makes what the user typed the value when it isn't a suggestion, read as the value's type. With it, when
     /// the typed text reads as a new value and no suggestion that can be chosen has it, the list also offers it as an
-    /// option of its own, such as "Use “Bear Creek”". Without it, leaving the field puts back the chosen value's
-    /// text.</summary>
+    /// option of its own, such as "Use “Bear Creek”", unless <see cref="HideFreeTextOption"/> or
+    /// <see cref="UpdateOnInput"/> is set. Without it, leaving the field puts back the chosen value's text.</summary>
     [Parameter]
     public bool FreeText { get; set; }
+
+    /// <summary>With <see cref="FreeText"/>, leaves the typed text's own option out of the list, such as in a search
+    /// box, where "Use “Bear Creek”" means little. Enter or leaving the field still takes the text.</summary>
+    [Parameter]
+    public bool HideFreeTextOption { get; set; }
+
+    /// <summary>With <see cref="FreeText"/>, updates the value as the user types, not only when they leave the field,
+    /// press Enter or choose an option, so a Save button can turn on as soon as there is a value. With a
+    /// <see cref="Search"/>, it updates once the user stops typing for <see cref="DebounceDelay"/>. Leaving the field or
+    /// pressing Enter still chooses a suggestion the text matches, or shows an error for text that doesn't read as the
+    /// value's type.</summary>
+    [Parameter]
+    public bool UpdateOnInput { get; set; }
 
     /// <summary>The most characters the field takes, counted as the browser counts them (UTF-16 code units), so typing
     /// and pasting stop there. A longer value set from code shows an error.</summary>
@@ -214,9 +234,10 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
 
     // With FreeText, typed text that reads as a new value is offered once its search is done, unless committing it
     // would take a suggestion.
-    private string? UseText => FreeText && !ReadOnly && !Disabled && !string.IsNullOrWhiteSpace(_text)
-        && Runner.Searched && Runner.ResultsFor == _text && !(Value is not null && _text == TextOf(Value))
-        && !TryMatch(_text, out _) && TryParse(_text, out _, out _) ? _text : null;
+    private string? UseText => FreeText && !HideFreeTextOption && !UpdateOnInput && !ReadOnly && !Disabled
+        && !string.IsNullOrWhiteSpace(_text) && Runner.Searched && Runner.ResultsFor == _text
+        && !(Value is not null && _text == TextOf(Value)) && !TryMatch(_text, out _)
+        && TryParse(_text, out _, out _) ? _text : null;
 
     private string? UseOptionName => UseText is { } text
         ? string.Format(CultureInfo.CurrentCulture, Labels.Use ?? Localizer[TbStrings.AutocompleteUse], text) : null;
@@ -245,6 +266,7 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
     {
         Runner.Stop();
         _shownValue = Value;
+        _valueTyped = false;
         _text = Value is null ? "" : TextOf(Value);
         Runner.Clear();
         return Task.CompletedTask;
@@ -259,11 +281,13 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
             throw new InvalidOperationException("An autocomplete's MaxLength has to be at least 1.");
         }
 
-        // A new value from the parent or the user, or new text for the same value, puts its text in the field.
-        if (!SameValue(Value, _shownValue) || (Value is not null && _shownValue is not null
-            && TextOf(Value) != TextOf(_shownValue)))
+        // A new value from the parent or the user, or new text for the same value, puts its text in the field, unless
+        // it answers typing that more typing followed.
+        if (_typedUpdates < 2 && (!SameValue(Value, _shownValue) || (Value is not null && _shownValue is not null
+            && TextOf(Value) != TextOf(_shownValue))))
         {
             _shownValue = Value;
+            _valueTyped = false;
             _text = Value is null ? "" : TextOf(Value);
         }
 
@@ -378,11 +402,66 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
     {
         _text = text ?? "";
         _typedSinceReport = true;
-        // The report runs beside the search, so a slow listener doesn't hold back the suggestions.
+        // These run beside the search, so a slow listener doesn't hold back the suggestions.
+        var update = UpdateValueAsync();
         var report = ReportTypedAsync();
         await SearchAsync();
         StateHasChanged();
+        await update;
         await report;
+    }
+
+    private async Task UpdateValueAsync()
+    {
+        if (!UpdateOnInput || !FreeText || ReadOnly || Disabled)
+        {
+            return;
+        }
+
+        _typedUpdates++;
+        try
+        {
+            await TakeTypedTextAsync();
+        }
+        finally
+        {
+            _typedUpdates--;
+        }
+    }
+
+    // _shownValue is set first, so the value coming back from the parent doesn't write over the text, such as "2." with
+    // a 2.
+    private async Task TakeTypedTextAsync()
+    {
+        var before = _valueTyped ? _valueBeforeTyping : Value;
+        if (before is not null && _text == TextOf(before))
+        {
+            _shownValue = before;
+            _valueTyped = false;
+            await SetValueAsync(before, ValueEdit.Ongoing);
+            return;
+        }
+
+        if (TryParse(_text, out var value, out _))
+        {
+            _shownValue = value;
+            _valueBeforeTyping = before;
+            _valueTyped = true;
+        }
+
+        await SetTypedTextAsync(_text);
+    }
+
+    // An emptied field holds no value, rather than empty text.
+    private protected override bool TryParse(string? text, out TValue? value, out string? error)
+    {
+        if (string.IsNullOrEmpty(text))
+        {
+            (value, error) = (default, null);
+            return true;
+        }
+
+        return base.TryParse(text, out value, out error);
     }
 
     // Each keystroke restarts the wait, so only text the user paused on is reported; with a search, the browser has
@@ -475,6 +554,7 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
         Runner.Stop();
         _text = TextOf(item);
         _shownValue = item;
+        _valueTyped = false;
         await SetValueAsync(item);
         await ReportTextAsync();
     }
@@ -508,12 +588,13 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
         if (string.IsNullOrEmpty(_text))
         {
             _shownValue = default;
+            _valueTyped = false;
             await SetValueAsync(default);
             return;
         }
 
         // Typing the value's own text back keeps the value, and drops an error left by text that didn't parse.
-        if (Value is not null && _text == TextOf(Value))
+        if (!_valueTyped && Value is not null && _text == TextOf(Value))
         {
             await SetValueAsync(Value);
             return;
@@ -527,6 +608,12 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
         {
             await SetTextAsync(_text);
             _shownValue = Value;
+            // Text typed as "2.50" settles as its value's, as it does when the parent gives a new value.
+            if (_valueTyped && !HasParseError)
+            {
+                _valueTyped = false;
+                _text = Value is null ? "" : TextOf(Value);
+            }
         }
         else
         {
@@ -557,6 +644,7 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
         _text = "";
         Runner.Clear();
         _shownValue = default;
+        _valueTyped = false;
         await SetValueAsync(default);
         await ReportTextAsync();
         if (!_disposed)

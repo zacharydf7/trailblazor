@@ -74,6 +74,20 @@ public class AutocompleteExampleTests : DocsTest
         cut.Find("[role=combobox]").Input("as");
 
         cut.WaitForAssertion(() => Assert.Equal(3, cut.FindAll("[role=option]").Count));
+        Assert.Equal("4 towns match. Keep typing to narrow them down.",
+            cut.Find("[data-part=footer]").TextContent.Trim());
+    }
+
+    [Fact]
+    public async Task UpdateExample_ShouldSaveWhatIsTyped_WhenTheFieldHasntBeenLeft()
+    {
+        var cut = Render<AutocompleteUpdateExample>();
+        Assert.True(cut.Find("button").HasAttribute("disabled"));
+
+        cut.Find("[role=combobox]").Input("Night hike");
+        await cut.Find("button").ClickAsync(new());
+
+        Assert.Equal("Saved Night hike.", cut.Find("output").TextContent);
     }
 
     [Fact]

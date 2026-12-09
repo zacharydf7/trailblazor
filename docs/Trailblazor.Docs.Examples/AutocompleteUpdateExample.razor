@@ -1,0 +1,12 @@
+<TbStack Gap="3" Style="max-inline-size: 24rem">
+    <TbAutocomplete @bind-Value="_trip" Label="Trip name" Items="Trips" FreeText UpdateOnInput />
+    <TbButton Disabled="@string.IsNullOrWhiteSpace(_trip)" OnClick="() => _saved = _trip">Save trip</TbButton>
+    <output aria-label="Saved trip">@(_saved is null ? "Nothing saved yet." : $"Saved {_saved}.")</output>
+</TbStack>
+
+@code {
+    private static readonly string[] Trips = ["Autumn loop", "Lake weekend", "Summit day"];
+
+    private string? _trip;
+    private string? _saved;
+}

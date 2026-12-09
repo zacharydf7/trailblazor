@@ -36,3 +36,7 @@ const Trailblazor.TbStrings.NumberFieldClear = "NumberField.Clear" -> string!
 Trailblazor.TbDockManager.FocusPanelAsync(string! panel) -> System.Threading.Tasks.Task!
 Trailblazor.TbDockPanel.KeepInView.get -> bool
 Trailblazor.TbDockPanel.KeepInView.set -> void
+Trailblazor.TbAutocomplete<TValue>.HideFreeTextOption.get -> bool
+Trailblazor.TbAutocomplete<TValue>.HideFreeTextOption.set -> void
+Trailblazor.TbAutocomplete<TValue>.UpdateOnInput.get -> bool
+Trailblazor.TbAutocomplete<TValue>.UpdateOnInput.set -> void

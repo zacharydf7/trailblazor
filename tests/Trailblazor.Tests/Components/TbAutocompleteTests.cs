@@ -868,6 +868,14 @@ public class TbAutocompleteTests : BunitContext
         [Parameter]
         public List<string> Reported { get; set; } = [];
 
+        [Parameter]
+        public bool UpdateOnInput { get; set; }
+
+        [Parameter]
+        public Func<string?, Task> Saving { get; set; } = async _ => await Task.Yield();
+
+        public string? Trail => _trail;
+
         protected override void BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder builder)
         {
             builder.OpenComponent<TbAutocomplete<string?>>(0);
@@ -878,11 +886,12 @@ public class TbAutocompleteTests : BunitContext
             builder.AddComponentParameter(5, nameof(TbAutocomplete<string?>.ValueChanged),
                 EventCallback.Factory.Create<string?>(this, async value =>
                 {
-                    await Task.Yield();
+                    await Saving(value);
                     _trail = value;
                 }));
             builder.AddComponentParameter(6, nameof(TbAutocomplete<string?>.OnTextChanged),
                 EventCallback.Factory.Create<string>(this, Reported.Add));
+            builder.AddComponentParameter(7, nameof(TbAutocomplete<string?>.UpdateOnInput), UpdateOnInput);
             builder.CloseComponent();
         }
     }
@@ -1059,6 +1068,149 @@ public class TbAutocompleteTests : BunitContext
 
         Assert.Equal("pine b", chosen);
         Assert.Equal(["Pine Bluff"], trail.Suggestions);
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void FreeText_ShouldTakeTheTypedTextWithoutOfferingIt_WhenItsOptionIsHiddenOrTheValueFollowsTyping(
+        bool hidden, bool updateOnInput)
+    {
+        var announcer = Render<AnnouncerHost>();
+        string? chosen = null;
+        var cut = Render<TbAutocomplete<string?>>(parameters => parameters.Add(field => field.Label, "Trail")
+            .Add(field => field.Items, Trails).Add(field => field.FreeText, true)
+            .Add(field => field.HideFreeTextOption, hidden).Add(field => field.UpdateOnInput, updateOnInput)
+            .Add(field => field.ValueChanged, (string? value) => chosen = value));
+
+        cut.Find("input").Input("Bear Creek");
+
+        Assert.Empty(cut.FindAll("[data-part=use]"));
+        Assert.Equal("Suggestions: 0", announcer.Find("[role=status] p").TextContent);
+        cut.Find("input").Change("Bear Creek");
+        Assert.Equal("Bear Creek", chosen);
+    }
+
+    [Fact]
+    public void Input_ShouldUpdateTheValueAndLeaveTheTextAlone_WhenUpdateOnInput()
+    {
+        var changes = new List<double?>();
+        var cut = Render<TbAutocomplete<double?>>(parameters => parameters.Add(field => field.Label, "Weight")
+            .Add(field => field.Items, [5, 7.5]).Add(field => field.FreeText, true)
+            .Add(field => field.UpdateOnInput, true));
+        cut.Render(parameters => parameters.Add(field => field.ValueChanged, (double? value) =>
+        {
+            changes.Add(value);
+            cut.Render(again => again.Add(field => field.Value, value));
+        }));
+
+        foreach (var text in new[] { "2", "2.", "2.x", "2.50", "" })
+        {
+            cut.Find("input").Input(text);
+            Assert.Equal(text, cut.Find("input").GetAttribute("value"));
+        }
+
+        Assert.Equal([2, 2.5, null], changes);
+        Assert.Empty(cut.FindAll("[data-part=error]"));
+    }
+
+    [Fact]
+    public async Task Input_ShouldKeepTheTextAsTyped_WhenUpdateOnInputAndTheAppTakesAnEarlierValueLate()
+    {
+        var saves = new Dictionary<string, TaskCompletionSource> { ["zz"] = new(), ["zzz"] = new() };
+        var cut = Render<BindingParent>(parameters => parameters.Add(parent => parent.UpdateOnInput, true)
+            .Add(parent => parent.Saving, value => saves[value!].Task));
+
+        cut.Find("input").Input("zz");
+        cut.Find("input").Input("zzz");
+        await cut.InvokeAsync(saves["zz"].SetResult);
+        await cut.WaitForAssertionAsync(() => Assert.Equal("zz", cut.Instance.Trail));
+        Assert.Equal("zzz", cut.Find("input").GetAttribute("value"));
+        await cut.InvokeAsync(saves["zzz"].SetResult);
+
+        await cut.WaitForAssertionAsync(() => Assert.Equal("zzz", cut.Instance.Trail));
+        Assert.Equal("zzz", cut.Find("input").GetAttribute("value"));
+    }
+
+    [Fact]
+    public void Input_ShouldBringTheChosenValueBack_WhenUpdateOnInputAndItsTextIsTypedBack()
+    {
+        var changes = new List<string?>();
+        var cut = Render<TbAutocomplete<string?>>(parameters => parameters.Add(field => field.Label, "Trail")
+            .Add(field => field.Value, "PH").Add(field => field.Items, ["PH", "ER"])
+            .Add(field => field.ItemText, code => code == "PH" ? "Pine Hollow" : code!)
+            .Add(field => field.FreeText, true).Add(field => field.UpdateOnInput, true)
+            .Add(field => field.ValueChanged, (string? value) => changes.Add(value)));
+
+        foreach (var text in new[] { "Pine Hollowx", "Pine Hollowxx", "Pine Hollow" })
+        {
+            cut.Find("input").Input(text);
+        }
+
+        Assert.Equal(["Pine Hollowx", "Pine Hollowxx", "PH"], changes);
+    }
+
+    [Fact]
+    public void Change_ShouldShowTheValuesOwnText_WhenUpdateOnInputTookTheValueAlready()
+    {
+        var cut = Render<TbAutocomplete<double?>>(parameters => parameters.Add(field => field.Label, "Weight")
+            .Add(field => field.Items, [5, 7.5]).Add(field => field.FreeText, true)
+            .Add(field => field.UpdateOnInput, true));
+
+        cut.Find("input").Input("2.50");
+        cut.Find("input").Change("2.50");
+
+        Assert.Equal("2.5", cut.Find("input").GetAttribute("value"));
+    }
+
+    [Fact]
+    public void Input_ShouldWaitForTheFieldToBeLeft_WhenUpdateOnInputIsSetWithoutFreeText()
+    {
+        var changes = new List<string?>();
+        var cut = Render<TbAutocomplete<string?>>(parameters => parameters.Add(field => field.Label, "Trail")
+            .Add(field => field.Items, Trails).Add(field => field.UpdateOnInput, true)
+            .Add(field => field.ValueChanged, (string? value) => changes.Add(value)));
+
+        cut.Find("input").Input("pine bluff");
+        Assert.Empty(changes);
+        cut.Find("input").Change("pine bluff");
+
+        Assert.Equal(["Pine Bluff"], changes);
+    }
+
+    [Fact]
+    public void Change_ShouldChooseTheSuggestionTheTextMatches_WhenUpdateOnInputTookTheTextItself()
+    {
+        var changes = new List<string?>();
+        var cut = Render<TbAutocomplete<string?>>(parameters => parameters.Add(field => field.Label, "Trail")
+            .Add(field => field.Items, ["PH", "ER"]).Add(field => field.FreeText, true)
+            .Add(field => field.ItemText, code => code == "PH" ? "Pine Hollow" : code!)
+            .Add(field => field.UpdateOnInput, true)
+            .Add(field => field.ValueChanged, (string? value) => changes.Add(value)));
+
+        cut.Find("input").Input("Pine Hollow");
+        cut.Find("input").Change("Pine Hollow");
+
+        Assert.Equal(["Pine Hollow", "PH"], changes);
+    }
+
+    [Fact]
+    public void Footer_ShouldShowWhatTheSearchFound_WhenNothingElseRendersIt()
+    {
+        var found = 0;
+        var cut = Render<TbAutocomplete<string?>>(parameters => parameters.Add(field => field.Label, "Trail")
+            .Add(field => field.Search, (text, _) =>
+            {
+                found = text.Length * 10;
+                return Task.FromResult<IEnumerable<string?>>(Trails);
+            })
+            .Add(field => field.Footer, builder => builder.AddContent(0, $"{found} match")));
+
+        cut.Find("input").Input("pin");
+        Assert.Equal("30 match", cut.Find("[data-part=footer]").TextContent);
+        cut.Find("input").Input("pine");
+
+        Assert.Equal("40 match", cut.Find("[data-part=footer]").TextContent);
     }
 
     [Fact]

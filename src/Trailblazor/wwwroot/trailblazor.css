@@ -8692,6 +8692,11 @@
         border-block-start: 1px solid var(--tb-border-subtle);
     }
 
+    .tb-select__header:empty,
+    .tb-select__footer:empty {
+        display: none;
+    }
+
     /* A cascader's lists sit side by side, one for each level, each scrolling on its own. */
     .tb-cascader__popup {
         max-inline-size: calc(100vw - 2 * var(--tb-space-2));

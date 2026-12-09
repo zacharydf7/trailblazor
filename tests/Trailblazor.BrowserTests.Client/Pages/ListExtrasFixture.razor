@@ -33,6 +33,15 @@
 </TbAutocomplete>
 <output aria-label="Ranger note shown">@_rangerNote</output>
 
+<TbAutocomplete TValue="string" Label="Lookout" Search="FindLookoutsAsync">
+    <Footer>
+        @if (_lookouts > 1)
+        {
+            <span>@_lookouts lookouts match</span>
+        }
+    </Footer>
+</TbAutocomplete>
+
 @code {
     private static readonly string[] LongTrails = Enumerable.Range(1, 1000).Select(id => $"Trail {id}").ToArray();
     private static readonly string[] Shelters = ["Bear hut", "Fern lodge", "Lake cabin"];
@@ -49,6 +58,14 @@
     private string _permitNote = "";
     private string? _ranger;
     private string _rangerNote = "";
+    private int _lookouts;
+
+    private Task<IEnumerable<string>> FindLookoutsAsync(string text, CancellationToken token)
+    {
+        var found = Camps.Where(camp => camp.Contains(text, StringComparison.OrdinalIgnoreCase)).ToList();
+        _lookouts = found.Count;
+        return Task.FromResult<IEnumerable<string>>(found);
+    }
 
     private static string? TenOf(string trail)
     {

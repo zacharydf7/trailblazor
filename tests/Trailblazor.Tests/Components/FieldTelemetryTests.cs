@@ -68,6 +68,26 @@ public class FieldTelemetryTests : BunitContext
     }
 
     [Fact]
+    public async Task Autocomplete_ShouldCountOneChangeForEachEdit_WhenUpdateOnInput()
+    {
+        var cut = Render<TbAutocomplete<string?>>(parameters => parameters.Add(field => field.Label, "Trail")
+            .Add(field => field.Items, ["Pine Hollow"]).Add(field => field.FreeText, true)
+            .Add(field => field.UpdateOnInput, true).Add(field => field.TelemetryName, "trail-name"));
+        var input = cut.Find("input");
+
+        await input.InputAsync(new ChangeEventArgs { Value = "B" });
+        await input.InputAsync(new ChangeEventArgs { Value = "Bear" });
+        Assert.Empty(_telemetry.Used("trail-name"));
+        await input.ChangeAsync(new ChangeEventArgs { Value = "Bear" });
+        Assert.Single(_telemetry.Used("trail-name", "change"));
+        await input.InputAsync(new ChangeEventArgs { Value = "pine hollow" });
+        await input.ChangeAsync(new ChangeEventArgs { Value = "pine hollow" });
+
+        Assert.Equal("Pine Hollow", cut.Instance.Value);
+        Assert.Equal(2, _telemetry.Used("trail-name", "change").Count);
+    }
+
+    [Fact]
     public async Task TextField_ShouldCountNothing_WhenTypingIsUndoneBeforeTheCommit()
     {
         var cut = RenderTextField(field => field.Add(each => each.UpdateOnInput, true).Add(each => each.Value, "Pine"));

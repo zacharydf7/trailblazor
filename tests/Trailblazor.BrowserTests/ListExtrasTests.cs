@@ -166,6 +166,22 @@ public class ListExtrasTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Autocomplete_ShouldHideItsFooter_WhenItIsEmpty(string browser)
+    {
+        var page = await OpenExtrasAsync(browser);
+        var lookout = page.Tb().Autocomplete("Lookout");
+        var footer = page.Locator("[data-part=popup]").Filter(new() { Has = page.GetByRole(AriaRole.Listbox,
+            new() { Name = "Lookout" }) }).Locator("[data-part=footer]");
+
+        await lookout.TypeAsync("camp");
+        await Expect(footer).ToHaveTextAsync("3 lookouts match");
+        await lookout.TypeAsync("alder");
+
+        await Expect(page.GetByRole(AriaRole.Option, new() { Name = "Alder camp" })).ToBeVisibleAsync();
+        await Expect(footer).ToHaveCSSAsync("display", "none");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Autocomplete_ShouldKeepTheTypedText_WhenATextBoxInItsFooterIsClicked(string browser)
     {
         var page = await OpenExtrasAsync(browser);

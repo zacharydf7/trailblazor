@@ -1,8 +1,33 @@
-<TbAutocomplete @bind-Value="_town" Label="Town" Items="Towns" MinCharacters="2" MaxItems="3"
-                HelperText="Type two letters to see up to three towns." />
+@* The list draws its footer again after each search, so it can show how many towns matched. *@
+<TbAutocomplete TValue="string" @bind-Value="_town" Label="Town" Search="FindAsync" MinCharacters="2" MaxItems="3"
+                OnTextChanged="ForgetCount" HelperText="Type two letters to see up to three towns.">
+    <Footer>
+        @if (_found > 3)
+        {
+            <TbText TextStyle="TextStyle.Caption" Muted>@_found towns match. Keep typing to narrow them down.</TbText>
+        }
+    </Footer>
+</TbAutocomplete>
 
 @code {
     private static readonly string[] Towns = ["Ashford", "Ashland", "Ashton", "Asheville", "Bridgeport", "Brighton"];
 
     private string? _town;
+    private int _found;
+
+    // Nothing is searched for under two letters, so the last count no longer applies.
+    private void ForgetCount(string text)
+    {
+        if (text.Length < 2)
+        {
+            _found = 0;
+        }
+    }
+
+    private Task<IEnumerable<string>> FindAsync(string text, CancellationToken token)
+    {
+        var towns = Towns.Where(town => town.Contains(text, StringComparison.CurrentCultureIgnoreCase)).ToList();
+        _found = towns.Count;
+        return Task.FromResult<IEnumerable<string>>(towns);
+    }
 }

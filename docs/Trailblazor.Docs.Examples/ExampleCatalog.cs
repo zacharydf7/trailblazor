@@ -14219,9 +14219,15 @@ public static class ExampleCatalog
                     + "like any suggestion; Enter or leaving the field takes the text too. Without `FreeText`, leaving "
                     + "the field puts back the chosen value's text.",
                     typeof(AutocompleteFreeTextExample)),
+                new("update-on-input", "Updating as someone types", "With `FreeText`, `UpdateOnInput` updates the value "
+                    + "as someone types, so the button below turns on at the first letter. With a `Search`, the value "
+                    + "waits for the same pause in typing as the search. With `UpdateOnInput`, the list has no \"Use\" "
+                    + "option.",
+                    typeof(AutocompleteUpdateExample)),
                 new("header-and-footer", "Header and footer", "`Header` and `Footer` put content above and below the "
                     + "suggestions, such as a count or a button that adds what was typed. They sit outside the list, "
-                    + "so the place screen readers give each suggestion counts only the suggestions.\n\n"
+                    + "so the place screen readers give each suggestion counts only the suggestions. Both are drawn "
+                    + "again after each search, and one left empty takes no room.\n\n"
                     + "With the list open, Tab moves to the first control in the header or footer and keeps the "
                     + "typed text, which is settled only once focus leaves the field. From there:\n"
                     + "- Shift+Tab goes back to the input.\n"
@@ -14247,7 +14253,7 @@ public static class ExampleCatalog
                     typeof(AutocompleteColumnsExample)),
                 new("limits", "Minimum characters and maximum items", "`MinCharacters` sets how much someone must type "
                     + "before suggestions show, and `MaxItems` caps how many the list shows. It defaults to 50; set it to "
-                    + "`null` to show every match.",
+                    + "`null` to show every match. Here the `Footer` says how many `Search` found in all.",
                     typeof(AutocompleteLimitsExample)),
                 new("character-limit", "Character limit and count", "`MaxLength` stops typing and pasting at a number "
                     + "of characters, and a longer value set from code shows an error. `ShowCount` puts a count of the "
@@ -14260,7 +14266,9 @@ public static class ExampleCatalog
                     typeof(AutocompleteDelayExample)),
                 new("text-changed", "Acting on what is typed", "`OnTextChanged` gives the field's text once someone "
                     + "stops typing for `DebounceDelay`, and at once when they choose a suggestion or clear the field. "
-                    + "Use it to filter other content while they type, as this list does.",
+                    + "Use it to filter other content while they type, as this list does. `FreeText` keeps a word that "
+                    + "isn't a park's name in the field, and `HideFreeTextOption` leaves its \"Use\" option out of the "
+                    + "list.",
                     typeof(AutocompleteFilterExample)),
                 new("open-on-focus", "Opening on focus", "`OpenOnFocus` opens the list as focus comes into the field, "
                     + "with suggestions for the text already there or for an empty field, so people can pick without "
@@ -14335,7 +14343,7 @@ public static class ExampleCatalog
                 "The clear button is named \"Clear\" and described by the field's label, so a screen reader says "
                     + "which field it clears.",
                 "With `FreeText`, the typed text's option is named \"Use\" and the text, as in \"Use “Bear Creek”\" "
-                    + "(`Labels.Use`).",
+                    + "(`Labels.Use`). `HideFreeTextOption` and `UpdateOnInput` leave it out.",
             ],
             Announcements =
             [
@@ -14361,8 +14369,8 @@ public static class ExampleCatalog
                 new("A press anywhere in the box outside its controls, such as its padding, focuses the "
                     + "input."),
                 new("With `FreeText`, typed text becomes the value when the user presses Enter, leaves the field or "
-                    + "chooses its \"Use\" option. To act on the text as it's typed, such as filtering a list, handle "
-                    + "`OnTextChanged`."),
+                    + "chooses its \"Use\" option, or as they type with `UpdateOnInput`. To act on the text as it's "
+                    + "typed, such as filtering a list, handle `OnTextChanged`."),
             ],
             Accessibility =
             [
@@ -14400,7 +14408,8 @@ public static class ExampleCatalog
                 new("group", "A group of suggestions that `ItemGroup` makes."),
                 new("group-label", "A group's heading."),
                 new("option", "One suggestion. With `Columns`, it's named by each column's title and value."),
-                new("use", "With `FreeText`, the option that takes the typed text, after the suggestions."),
+                new("use", "With `FreeText`, the option that takes the typed text, after the suggestions, unless "
+                    + "`HideFreeTextOption` or `UpdateOnInput` is set."),
                 new("count", "The counter under the field, with `ShowCount`."),
                 new("columns", "The columns' titles above the suggestions, hidden from screen readers."),
                 new("column-title", "One column's title."),
@@ -14418,7 +14427,8 @@ public static class ExampleCatalog
                 "`SuggestionsAsync()`, or `Suggestions` in bUnit, reads the suggestions in the list, which stay "
                     + "after a choice closes it.",
                 "With `FreeText`, the typed text's option is named \"Use\" and the text, as in \"Use “Bear Creek”\", "
-                    + "so choose it by that name, or commit the text with `EnterAsync`. `Suggestions` leaves it out.",
+                    + "so choose it by that name, or commit the text with `EnterAsync`. `Suggestions` leaves it out. With "
+                    + "`HideFreeTextOption` or `UpdateOnInput` there's no such option, so use `EnterAsync`.",
                 "`SuggestionAsync(name)`, or `Suggestion(name)` in bUnit, reads one suggestion's `Group` and whether "
                     + "it is disabled and chosen. `ChooseAsync` throws for a disabled one.",
                 "A control in `Header` or `Footer`, as in "

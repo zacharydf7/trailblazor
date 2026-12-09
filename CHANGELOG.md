@@ -183,6 +183,7 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 #### 2026-12-08
 
+- `TbAutocomplete` with `FreeText` takes two new parameters: `UpdateOnInput` updates the value as the user types, and `HideFreeTextOption` leaves the "Use" option out of the list. An empty `Header` or `Footer` on an autocomplete or a select takes no room (#1046).
 - The new `TbDockPanel.KeepInView` keeps a panel that shows from being covered, closed or put away by the user, such as while it holds a blocking `TbFocusScope` that allows the dock's tabs. The tabs and menu items that would do that are disabled (#1040).
 - Emptying a `TbNumberField` or `TbDurationField` whose type isn't nullable shows the required message, such as "Width is required.", instead of "Width must be a number." The number field's new `Clearable` shows a button that empties a nullable one (#1049).
 - The new `HelperContent`, on every field and on toggle groups, takes markup in place of `HelperText` (#1049).
