@@ -41,6 +41,90 @@ public class TreeGridMoveTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Drag_ShouldMoveARowAfterAnOpenRow_WhenDroppedOnItsLastRowsBottomEdgeUnderItsIndent(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var grid = page.Tb().Grid("Folders");
+        await grid.ExpandAsync("Docs");
+        var from = (await Handle(page, "Music").BoundingBoxAsync())!;
+        var plans = (await grid.Row("Plans").BoundingBoxAsync())!;
+        // Half an indent in from where Docs' level starts: Plans' toggle less its one indent.
+        var x = await grid.Row("Plans").Locator(".tb-data-grid__tree").EvaluateAsync<float>(
+            "toggle => toggle.getBoundingClientRect().left "
+            + "- parseFloat(getComputedStyle(toggle).marginInlineStart) / 2");
+
+        await page.Mouse.MoveAsync(from.X + from.Width / 2, from.Y + from.Height / 2);
+        await page.Mouse.DownAsync();
+        await page.Mouse.MoveAsync(x, plans.Y + plans.Height * 0.9f, new() { Steps = 10 });
+        await Expect(grid.Row("Plans")).ToHaveAttributeAsync("data-drop-level", "0");
+        // The line starts in the tree cell where Docs' own toggle does.
+        var (line, docs) = await LineStartAsync(grid.Row("Plans"), grid.Row("Docs"));
+        Assert.InRange(line, docs - 1, docs + 1);
+        await page.Mouse.UpAsync();
+
+        await Expect(Rows(page, "Folders")).ToHaveTextAsync(["Docs", "Notes", "Plans", "Music", "Photos"]);
+        await Expect(Said(page)).ToHaveTextAsync("Music moved after Docs.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Drag_ShouldMoveARowAfterAnOpenRow_WhenDroppedUnderItsIndentRightToLeft(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var grid = page.Tb().Grid("Folders right to left");
+        await grid.ExpandAsync("Docs");
+        var from = (await Handle(page, "Music", "Folders right to left").BoundingBoxAsync())!;
+        var plans = (await grid.Row("Plans").BoundingBoxAsync())!;
+        var x = await grid.Row("Plans").Locator(".tb-data-grid__tree").EvaluateAsync<float>(
+            "toggle => toggle.getBoundingClientRect().right "
+            + "+ parseFloat(getComputedStyle(toggle).marginInlineStart) / 2");
+
+        await page.Mouse.MoveAsync(from.X + from.Width / 2, from.Y + from.Height / 2);
+        await page.Mouse.DownAsync();
+        await page.Mouse.MoveAsync(x, plans.Y + plans.Height * 0.9f, new() { Steps = 10 });
+        await Expect(grid.Row("Plans")).ToHaveAttributeAsync("data-drop-level", "0");
+        var (line, docs) = await LineStartAsync(grid.Row("Plans"), grid.Row("Docs"));
+        Assert.InRange(line, docs - 1, docs + 1);
+        await page.Mouse.UpAsync();
+
+        await Expect(Rows(page, "Folders right to left"))
+            .ToHaveTextAsync(["Docs", "Notes", "Plans", "Music", "Photos"]);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DragRowAfterAsync_ShouldMoveAfterTheBranchsLastRow_WhenItDragsAlongTheHandles(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var grid = page.Tb().Grid("Folders");
+        await grid.ExpandAsync("Docs");
+
+        await grid.DragRowAfterAsync("Music", "Plans");
+
+        await Expect(Rows(page, "Folders")).ToHaveTextAsync(["Docs", "Notes", "Plans", "Music", "Photos"]);
+        await Expect(grid.Row("Music")).ToHaveAttributeAsync("aria-level", "2");
+        await Expect(Said(page)).ToHaveTextAsync("Music moved after Plans.");
+    }
+
+    // The screen x of the start edge (right in a right-to-left grid) of the line drawn on the row and of the other
+    // row's toggle, or -1 for the line when none is drawn.
+    private static async Task<(float Line, float Toggle)> LineStartAsync(ILocator row, ILocator other)
+    {
+        const string Start = """
+            row => {
+                const cell = row.querySelector(':scope > [data-part="tree-cell"]');
+                const after = getComputedStyle(cell, '::after');
+                const box = cell.getBoundingClientRect();
+                return after.borderBottomWidth === '0px' ? -1 : getComputedStyle(cell).direction === 'rtl'
+                    ? box.right - parseFloat(after.right) : box.left + parseFloat(after.left);
+            }
+            """;
+        var line = await row.EvaluateAsync<float>(Start);
+        var toggle = await other.Locator(".tb-data-grid__tree").EvaluateAsync<float>(
+            "toggle => getComputedStyle(toggle).direction === 'rtl' ? toggle.getBoundingClientRect().right "
+            + ": toggle.getBoundingClientRect().left");
+        return (line, toggle);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Drag_ShouldMarkTheDropPlaceAndShowWhyItsRefused_WhenTheRowIsHeldWhereItMayNotGo(string browser)
     {
         var page = await OpenReadyAsync(browser);

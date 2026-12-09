@@ -63,6 +63,23 @@ public class TreeMoveGroupTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Handle_ShouldPutTheGridsRowAfterTheOpenRow_WhenDroppedOnItsLastRowUnderItsIndent(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var pass = Row(page, "Trails", "Pass");
+        // Pass sits one indent in, so half its padding is in North's level.
+        var x = await pass.EvaluateAsync<float>(
+            "row => row.getBoundingClientRect().left + parseFloat(getComputedStyle(row).paddingInlineStart) / 2");
+
+        await DragAsync(page, GridHandle(page, "Creek"), pass, 0.9f, async () =>
+            await Expect(pass).ToHaveAttributeAsync("data-drop-level", "0"), x);
+
+        await Expect(Texts(page, "Trails")).ToHaveTextAsync(["North", "Ridge", "Pass", "Creek", "South", "Lake"]);
+        await Expect(Row(page, "Trails", "Creek")).ToHaveAttributeAsync("aria-level", "1");
+        await Expect(Said(page)).ToHaveTextAsync("Creek moved to Trails, after North.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Row_ShouldOutlineTheEmptyTreeAndMoveIn_WhenDraggedOntoIt(string browser)
     {
         var page = await OpenReadyAsync(browser);
@@ -172,14 +189,15 @@ public class TreeMoveGroupTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     // Presses the row or handle, moves onto the target at this height, checks what shows, and lets go.
-    private static async Task DragAsync(IPage page, ILocator from, ILocator target, float at, Func<Task> whileOver)
+    private static async Task DragAsync(IPage page, ILocator from, ILocator target, float at, Func<Task> whileOver,
+        float? x = null)
     {
         var start = (await from.BoundingBoxAsync())!;
         await page.Mouse.MoveAsync(start.X + start.Width / 2, start.Y + start.Height / 2);
         await page.Mouse.DownAsync();
         await page.Mouse.MoveAsync(start.X + start.Width / 2, start.Y + start.Height / 2 + 8, new() { Steps = 2 });
         var to = (await target.BoundingBoxAsync())!;
-        await page.Mouse.MoveAsync(to.X + to.Width / 2, to.Y + to.Height * at, new() { Steps = 10 });
+        await page.Mouse.MoveAsync(x ?? to.X + to.Width / 2, to.Y + to.Height * at, new() { Steps = 10 });
         await whileOver();
         await page.Mouse.UpAsync();
     }

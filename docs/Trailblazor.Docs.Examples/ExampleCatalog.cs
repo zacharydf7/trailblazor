@@ -20507,7 +20507,8 @@ public static class ExampleCatalog
                     + "can leave the tree and an item can join it.\n\n"
                     + "- Drag a row onto another list, or an item onto a row: the row's top or bottom edge puts it "
                     + "before or after that row and its middle into it, as `MovePositions` and `ItemMovePositions` "
-                    + "allow.\n"
+                    + "allow. As within the tree, a drop on the bottom edge of the last row of an open row's branch, "
+                    + "with the pointer under the open row's indent, puts it after the open row.\n"
                     + "- A row's move handle adds Move to each other list.\n"
                     + "- An item moved in from a menu goes after the tree's last top-level row, or into or before it "
                     + "when `MovePositions`, or that row's `ItemMovePositions`, leaves out After.\n\n"
@@ -22514,7 +22515,9 @@ public static class ExampleCatalog
                     typeof(TreeGridVirtualProviderExample)),
                 new("move-rows", "Move rows", "With `OnTreeMove`, each row gets a handle in an \"Order\" column, and "
                     + "a row moves before, after or into another by dragging its handle onto the other row's top "
-                    + "edge, bottom edge or middle. An open row's bottom edge puts it above that row's first child.\n\n"
+                    + "edge, bottom edge or middle. An open row's bottom edge puts it above that row's first child. On "
+                    + "the bottom edge of the last row of an open row's branch, a pointer under the open row's indent "
+                    + "in the tree column puts it after the open row, and the drop line starts at that level.\n\n"
                     + "On the handle:\n"
                     + "- Up and Down move it past its neighbors.\n"
                     + "- Alt+Shift with Right or Left moves it into the row above or out of its parent.\n"
@@ -22659,7 +22662,8 @@ public static class ExampleCatalog
                 new("handle", "A movable row's move handle, the menu around the button a drag starts from. Each menu "
                     + "item carries `data-move`: `up`, `down`, `in` or `out`. The row a drop goes before, into or "
                     + "after carries `data-drop` set to `before`, `inside` or `after`, and `data-drop-refused` when "
-                    + "the row may not go there."),
+                    + "the row may not go there. For a drop after an open row, the last row of its branch carries "
+                    + "them instead, with `data-drop-level` giving the open row's level."),
                 new("drop-reason", "The reason shown while a dragged row is held over a place it may not go."),
             ],
             Scenario = new("nested-rows", "it filters the trails by name and checks that the match shows under its park and region, then "
@@ -22681,6 +22685,9 @@ public static class ExampleCatalog
                     + "the [data grid's](components/data-grid#testing) helpers work as they do there.",
                 "With `OnTreeMove`, `DragRowBeforeAsync`, `DragRowAfterAsync` and `DragRowIntoAsync` drag a row's "
                     + "handle onto another row's top edge, bottom edge or middle, in both packages.",
+                "To drop after an open row, drag onto the bottom edge of the last row of its branch with the "
+                    + "pointer under the open row's indent in the tree column. `DragRowAfterAsync` drags along the "
+                    + "handle column, so it drops after the row it's given.",
                 "`MoveRowUpAsync`, `MoveRowDownAsync`, `MoveRowInAsync` and `MoveRowOutAsync` move a row from its "
                     + "handle's menu, in both packages. In Playwright these and the drags wait for the app's answer.",
                 "The move helpers throw when the menu doesn't offer the move or has it turned off, as it is for a "

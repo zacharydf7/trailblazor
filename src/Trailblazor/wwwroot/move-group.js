@@ -1,6 +1,6 @@
 import { createAnchoredPosition } from './anchored-position.js';
 import { viewOf } from './pages.js';
-import { treeDrop } from './tree-drop.js';
+import { outerDrop, treeDrop } from './tree-drop.js';
 
 // Drags between the lists of a move group: sortable lists, grids' bodies, tree views and drop zones. sortable.js and
 // tree-view.js share these, so an item dragged from either lands, and shows why not, the same way in each kind of list.
@@ -129,8 +129,9 @@ const flatSpot = (list, element, event) => {
     return { item: target, position: target && beforeMiddle(list, target, event) ? 'Before' : 'After' };
 };
 
-// Over a tree's row, the item goes before, into or after it, as a drag within the tree does; past its rows, or in an
-// empty tree, it goes after its last top-level row, or where the tree's MovePositions allow.
+// Over a tree's row, the item goes before, into or after it, as a drag within the tree does, including after an open
+// row from the last row of its branch. Past its rows, or in an empty tree, it goes after its last top-level row, or
+// where the tree's MovePositions allow.
 const treeSpot = (tree, element, event) => {
     const rows = [...tree.querySelectorAll('[role="treeitem"][data-key]')]
         .filter(row => row.closest('.tb-tree') === tree);
@@ -140,9 +141,10 @@ const treeSpot = (tree, element, event) => {
     }
 
     const box = row.getBoundingClientRect();
-    const drop = treeDrop(row, rows[rows.indexOf(row) + 1], (event.clientY - box.top) / box.height,
-        tree.dataset.movePositions);
-    return drop ? { item: drop.row, position: drop.position } : null;
+    const places = tree.dataset.movePositions;
+    const drop = outerDrop(treeDrop(row, rows[rows.indexOf(row) + 1], (event.clientY - box.top) / box.height, places),
+        rows, event.clientX, places);
+    return drop ? { item: drop.row, position: drop.position, line: drop.line, level: drop.level } : null;
 };
 
 // A drag over the other lists of a group. Each list marks where the item would land, the item it goes before, after or
@@ -155,6 +157,8 @@ export function createGroupDrop(reasons, check) {
         if (over) {
             delete over.marked.dataset.drop;
             delete over.marked.dataset.dropRefused;
+            delete over.marked.dataset.dropLevel;
+            over.marked.style.removeProperty('--_tb-tree-drop-level');
             reasons.hide(rootOf(over.list));
         }
 
@@ -173,8 +177,13 @@ export function createGroupDrop(reasons, check) {
         }
 
         clear();
-        const marked = spot.item ?? list;
+        const marked = spot.line ?? spot.item ?? list;
         marked.dataset.drop = spot.item ? spot.position.toLowerCase() : 'end';
+        if (spot.line) {
+            marked.dataset.dropLevel = String(spot.level);
+            marked.style.setProperty('--_tb-tree-drop-level', String(spot.level));
+        }
+
         const current = over = { list, marked, ...spot };
         check(list, spot.item?.dataset.key ?? null, spot.position).then(answer => {
             if (over === current && answer && !answer.allowed) {

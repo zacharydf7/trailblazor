@@ -3,7 +3,7 @@ import { callDotNet } from './dotnet-call.js';
 import { frames, rowsNearView, watchSizes } from './pages.js';
 import { beforeMiddle, createGroupDrop, createReasons, groupListAt, inRow, nearest, onBothAxes, rightToLeft }
     from './move-group.js';
-import { treeDrop } from './tree-drop.js';
+import { cellIndent, outerDrop, treeDrop } from './tree-drop.js';
 
 const moveKeys = ['ArrowUp', 'ArrowDown', 'Home', 'End'];
 // A tree grid's handle moves its row past its neighbors, into the row above or out of its parent, as Alt+Shift with
@@ -52,6 +52,8 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
         items().forEach(element => {
             delete element.dataset.drop;
             delete element.dataset.dropRefused;
+            delete element.dataset.dropLevel;
+            element.style.removeProperty('--_tb-data-grid-drop-inset');
         });
         reasons.hide(root);
         over = null;
@@ -66,29 +68,44 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
         reasons.show(root, element, text);
     };
 
-    // Over a tree grid's row, the dragged row goes before, inside or after it, as over a tree view's row.
+    // Over a tree grid's row, the dragged row goes before, inside or after it, as over a tree view's row, including
+    // after an open row from the last row of its branch.
     const dragOverTreeRow = (item, event, places) => {
         const box = item.getBoundingClientRect();
         const all = items();
-        const drop = treeDrop(item, all[all.indexOf(item) + 1], (event.clientY - box.top) / box.height, places);
+        const drop = outerDrop(treeDrop(item, all[all.indexOf(item) + 1], (event.clientY - box.top) / box.height,
+            places), all, event.clientX, places, cellIndent);
         if (!drop || drop.row === source) {
             clearDrop();
             return;
         }
 
         const { row, position } = drop;
+        const line = drop.line ?? row;
         if (over?.item === row && over.position === position) {
             return;
         }
 
         clearDrop();
-        row.dataset.drop = position.toLowerCase();
+        line.dataset.drop = position.toLowerCase();
+        if (drop.line) {
+            line.dataset.dropLevel = String(drop.level);
+            line.style.setProperty('--_tb-data-grid-drop-inset', `${lineInset(line, drop.level)}px`);
+        }
+
         const current = over = { item: row, position };
         callDotNet(events, 'OnTreeDragOver', source.dataset.key, row.dataset.key, position).then(check => {
             if (over === current && check && !check.allowed) {
-                showRefusal(row, check.reason);
+                showRefusal(line, check.reason);
             }
         });
+    };
+    // How far in from its tree cell's start edge a line at this level starts.
+    const lineInset = (line, level) => {
+        const { start, indent } = cellIndent(line);
+        const cell = line.querySelector(':scope > [data-part="tree-cell"]');
+        const [box, own] = [line.getBoundingClientRect(), cell.getBoundingClientRect()];
+        return start + level * indent - (rightToLeft(list) ? box.right - own.right : own.left - box.left);
     };
 
     // The move key the server hears for a key pressed on a handle, or null for another key. In a row, Left and Right

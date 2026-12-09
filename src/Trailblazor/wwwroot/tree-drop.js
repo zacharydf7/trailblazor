@@ -25,8 +25,10 @@ export function treeDrop(row, next, at, treePlaces) {
 
 // Below the last row of an open row's branch, how far in from the row's edge the pointer is picks the level an After
 // drop goes to: after the row itself, or after an open row whose branch it ends, so a drop can land past an open row's
-// rows. Returns the drop as given, or one After that open row, with the row its line shows on and the line's level.
-export function outerDrop(drop, rows, x, treePlaces) {
+// rows. indentOf gives where the first level starts, in from the row's edge, how wide a level is and, when it isn't the
+// row's edge, where the pick begins; or null when the row has nothing to measure. Returns the drop as given, or one
+// After that open row, with the row its line shows on and the line's level.
+export function outerDrop(drop, rows, x, treePlaces, indentOf = paddedIndent) {
     const row = drop?.row;
     const at = rows.indexOf(row);
     const lowest = at + 1 < rows.length ? level(rows[at + 1]) : 1;
@@ -34,17 +36,45 @@ export function outerDrop(drop, rows, x, treePlaces) {
         return drop;
     }
 
-    const style = getComputedStyle(row);
+    const measured = indentOf(row);
+    if (!measured) {
+        return drop;
+    }
+
     const box = row.getBoundingClientRect();
-    const indent = parseFloat(style.paddingInlineStart) / (level(row) - 1);
-    const across = style.direction === 'rtl' ? box.right - x : x - box.left;
-    const wanted = Math.max(lowest, Math.min(level(row), Math.floor(across / indent) + 1));
+    const inward = getComputedStyle(row).direction === 'rtl' ? box.right - x : x - box.left;
+    // A pointer before where the pick begins, as over a tree grid's handle, picks no level.
+    if (inward < (measured.from ?? 0)) {
+        return drop;
+    }
+
+    const { start, indent } = measured;
+    const wanted = Math.max(lowest, Math.min(level(row), Math.floor((inward - start) / indent) + 1));
     const open = rows.slice(0, at).findLast(other => level(other) === wanted);
     return wanted === level(row) || !open || !placesOf(open, treePlaces).includes('after') ? drop
         : { row: open, position: 'After', line: row, level: wanted - 1 };
 }
 
 const level = element => Number(element.getAttribute('aria-level'));
+
+// A tree view's row sets its content in by its padding, one indent a level.
+const paddedIndent = row =>
+    ({ start: 0, indent: parseFloat(getComputedStyle(row).paddingInlineStart) / (level(row) - 1) });
+
+// A tree grid's row indents the toggle in its tree cell by its margin, one indent a level, and picks a level only from
+// the tree cell on. A row whose tree cell isn't drawn, as when columns are virtualized, has nothing to measure.
+export const cellIndent = row => {
+    const toggle = row.querySelector(':scope > [data-part="tree-cell"] > .tb-data-grid__tree');
+    if (!toggle) {
+        return null;
+    }
+
+    const margin = parseFloat(getComputedStyle(toggle).marginInlineStart);
+    const box = row.getBoundingClientRect();
+    const inset = element => getComputedStyle(row).direction === 'rtl'
+        ? box.right - element.getBoundingClientRect().right : element.getBoundingClientRect().left - box.left;
+    return { start: inset(toggle) - margin, indent: margin / (level(row) - 1), from: inset(toggle.parentElement) };
+};
 
 const placesOf = (element, treePlaces) =>
     (element.dataset.movePositions ?? treePlaces ?? '').split(' ').filter(Boolean);
