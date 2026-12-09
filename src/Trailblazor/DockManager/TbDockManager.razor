@@ -408,6 +408,8 @@
     private int _stamps;
     // The number of the browser's last resize report this render shows.
     private int _reported;
+    // Whether the app is answering CanChangeLayout, during which the user's other changes are dropped.
+    private bool _askingChange;
     // Counts the selections, closes and resizes the dock has finished with, the app's LayoutChanged included, so a
     // test can wait for its own.
     private int _commits;
@@ -462,6 +464,20 @@
     /// group, and when the dock restores the layout saved under its <see cref="PersistenceKey"/>.</summary>
     [Parameter]
     public EventCallback<DockLayout> LayoutChanged { get; set; }
+
+    /// <summary>Asked before a change the user makes to the layout takes effect, with the layout the dock has and the
+    /// one the change would give. It's asked about selecting a tab; moving, floating, docking, auto-hiding or closing a
+    /// panel; sliding an auto-hidden panel out or resizing it; moving a separator; moving or resizing a window; and
+    /// maximizing or restoring a group. A close is asked here before the panel's <see cref="TbDockPanel.CanClose"/>,
+    /// and again if the layout changes while that is answered.
+    /// Return false to keep the layout, such as to keep a panel open or in its place; a dragged separator or window
+    /// then goes back. Another change the user makes before the answer is dropped, so the app can take its time
+    /// answering. It isn't asked about the app's own changes, an auto-hidden panel sliding back, a window coming to the
+    /// front, or a compact dock bringing a panel to the front without changing the layout. Nor is it asked about a
+    /// panel going out to a browser window or coming back from one, since the browser opens the window as the menu
+    /// item is pressed, and the window may already be closed when the panel comes back.</summary>
+    [Parameter]
+    public Func<DockLayoutChange, Task<bool>>? CanChangeLayout { get; set; }
 
     /// <summary>What shows in place of the panels when none is docked, such as a hint on how to open one.</summary>
     [Parameter]
@@ -1178,7 +1194,11 @@
     {
         try
         {
-            if (Hides(() => _layout.Open(panel), panel))
+            var opened = _layout.Open(panel);
+            var selects = _layout.GroupOf(panel) is { } group && group.Active != panel;
+            // Checked again after the answer, since the app may keep a panel in view meanwhile.
+            if (Hides(() => opened, panel)
+                || selects && (!await MayChangeAsync(opened) || Hides(() => opened, panel)))
             {
                 return;
             }
@@ -1189,9 +1209,9 @@
                 _front = panel;
             }
 
-            if (_layout.GroupOf(panel) is { } group && group.Active != panel)
+            if (selects)
             {
-                await ChangeAsync(_layout.Open(panel), "select");
+                await ChangeAsync(opened, "select");
             }
             else if (_compact && _front != showed)
             {
@@ -1221,9 +1241,12 @@
         try
         {
             // The answer can take a while, and the panel can have gone by another way meanwhile, or the whole dock, or
-            // it can be one to keep in view now.
-            if (Panel(panel) is { MayClose: true } closing && _layout.Holds(panel) && await MayCloseAsync(closing)
-                && !_disposed && closing.MayClose && _layout.Holds(panel))
+            // it can be one to keep in view now. The user may change the layout while CanClose is answered.
+            var asked = _layout;
+            if (Panel(panel) is { MayClose: true } closing && _layout.Holds(panel)
+                && await MayChangeAsync(_layout.Close(panel)) && closing.MayClose && await MayCloseAsync(closing)
+                && !_disposed && closing.MayClose && _layout.Holds(panel)
+                && (ReferenceEquals(_layout, asked) || await MayChangeAsync(_layout.Close(panel))))
             {
                 var button = StripAfterClosing(panel);
                 // When the closed panel was on a strip and no other button is left there, a tab that shows takes the
@@ -1239,6 +1262,37 @@
         finally
         {
             _commits++;
+        }
+    }
+
+    // Asks CanChangeLayout about a change the user made. It's dropped too if the layout changed while the app answered.
+    private async Task<bool> MayChangeAsync(DockLayout layout)
+    {
+        if (CanChangeLayout is not { } canChange)
+        {
+            return true;
+        }
+
+        if (_askingChange)
+        {
+            return false;
+        }
+
+        var from = _layout;
+        _askingChange = true;
+        try
+        {
+            var may = await canChange(new DockLayoutChange(from, layout));
+            if (!may)
+            {
+                Telemetry.Used(TelemetryName, "refuse");
+            }
+
+            return may && !_disposed && ReferenceEquals(_layout, from);
+        }
+        finally
+        {
+            _askingChange = false;
         }
     }
 
@@ -1348,7 +1402,9 @@
     {
         try
         {
-            if (!layout.Equals(_layout) && !Hides(() => layout, panel))
+            // Checked again after the answer, since the app may lock the dock or keep a panel in view meanwhile.
+            if (!layout.Equals(_layout) && !Hides(() => layout, panel) && await MayChangeAsync(layout) && !Locked
+                && !Hides(() => layout, panel) && Panel(panel) is not null)
             {
                 // Read before the app's LayoutChanged runs, since the app may take the panel away in it.
                 var title = Panel(panel)!.Title;
@@ -1384,7 +1440,8 @@
             var group = groups.FindIndex(each => each.Panels.Contains(panel));
             var layout = !maximize ? _layout.Restore()
                 : group >= 0 && groups.Count > 1 ? _layout.Maximize(panel) : _layout;
-            if (!layout.Equals(_layout) && !Hides(() => layout, panel))
+            if (!layout.Equals(_layout) && !Hides(() => layout, panel) && await MayChangeAsync(layout)
+                && !Hides(() => layout, panel))
             {
                 _focusAfterRender = maximize || group < 0 ? panel : groups[group].Active;
                 await ChangeAsync(layout, maximize ? "maximize" : "restore");
@@ -1868,7 +1925,9 @@
     {
         try
         {
-            if (Hides(() => _layout.AutoHide(panel, edge)))
+            var layout = _layout.AutoHide(panel, edge);
+            if (Hides(() => layout) || !await MayChangeAsync(layout) || Locked || Hides(() => layout)
+                || Panel(panel) is null)
             {
                 return;
             }
@@ -1876,7 +1935,7 @@
             // Read before the app's LayoutChanged runs, since the app may take the panel away in it.
             var title = Panel(panel)!.Title;
             _focusStripAfterRender = panel;
-            await ChangeAsync(_layout.AutoHide(panel, edge), AutoHideAction);
+            await ChangeAsync(layout, AutoHideAction);
             Announcer.Polite(Format(Labels.AutoHidden, TbStrings.DockAutoHidden, title));
         }
         finally
@@ -1912,7 +1971,7 @@
         {
             var reveals = _layout.Revealed != panel;
             var layout = Toggled(panel);
-            if (!Hides(() => layout))
+            if (!Hides(() => layout) && (!reveals || await MayChangeAsync(layout) && !Hides(() => layout)))
             {
                 _focusAfterRender = reveals ? panel : _focusAfterRender;
                 await ChangeAsync(layout, reveals ? RevealAction : null);
@@ -1933,7 +1992,7 @@
         {
             // Rounded as the panel's style is, so a step at a limit reports the size the layout has.
             var layout = _layout.ResizeAutoHidden(panel, Round(size));
-            if (!layout.Equals(_layout))
+            if (!layout.Equals(_layout) && await MayChangeAsync(layout))
             {
                 await ChangeAsync(layout, ResizeAutoHiddenAction);
             }
@@ -2127,7 +2186,7 @@
         {
             // Rounded as the window's style is, so a step that changes nothing reports the box the layout has.
             var layout = _layout.MoveWindow(panel, Round(box.X), Round(box.Y), Round(box.Width), Round(box.Height));
-            if (!layout.Equals(_layout))
+            if (!layout.Equals(_layout) && await MayChangeAsync(layout))
             {
                 await ChangeAsync(layout, resized ? "resize_window" : "move_window");
                 // The layout keeps a box inside the dock, whatever was reported.
@@ -2151,10 +2210,11 @@
         _reported = report;
         try
         {
-            if (Shown().Separators.ElementAtOrDefault(index) is { } separator && fraction is > 0 and < 1)
+            if (Shown().Separators.ElementAtOrDefault(index) is { } separator && fraction is > 0 and < 1
+                && _layout.Resize(separator.Split, separator.Before, separator.After, fraction) is var resized
+                && await MayChangeAsync(resized))
             {
-                await ChangeAsync(_layout.Resize(separator.Split, separator.Before, separator.After, fraction),
-                    "resize");
+                await ChangeAsync(resized, "resize");
             }
         }
         finally

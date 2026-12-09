@@ -1,0 +1,38 @@
+<TbStack Gap="2">
+    <TbDockManager @bind-Layout="_layout" CanChangeLayout="KeepWeatherShowingAsync" AriaLabel="Ranger desk"
+                   Style="block-size: 20rem">
+        <TbDockPanel Id="route" Title="Route">
+            <TbText class="tb-p-3">Trailhead to the saddle, then along the ridge to the summit.</TbText>
+        </TbDockPanel>
+        <TbDockPanel Id="gear" Title="Gear">
+            <TbText class="tb-p-3">Boots, water filter, rain shell and a map.</TbText>
+        </TbDockPanel>
+        <TbDockPanel Id="weather" Title="Weather">
+            <TbText class="tb-p-3">Clear in the morning, with showers after three.</TbText>
+        </TbDockPanel>
+    </TbDockManager>
+    <TbText role="status">@_refused</TbText>
+</TbStack>
+
+@code {
+    private DockLayout _layout = new(new DockSplit(
+        new DockGroup("route", "gear") { Size = 2 },
+        new DockGroup("weather") { Size = 1 }));
+
+    private string? _refused;
+
+    // Weather stays docked and showing: a change that closes, floats, auto-hides or covers it is refused.
+    private Task<bool> KeepWeatherShowingAsync(DockLayoutChange change)
+    {
+        var to = change.To;
+        var hidden = to.Closed.Contains("weather")
+            || to.Floating.Any(window => window.Group.Panels.Contains("weather"))
+            || to.AutoHidden.Any(strip => strip.Panel == "weather")
+            || to.Maximized is { } filling && !filling.Panels.Contains("weather")
+            || to.GroupOf("weather") is { } group && (group.Active ?? group.Panels[0]) != "weather";
+        _refused = hidden ? "Weather stays docked and showing, so the layout was kept." : null;
+        // Unlike an EventCallback, a Func doesn't render the page again, so it calls StateHasChanged for the message.
+        StateHasChanged();
+        return Task.FromResult(!hidden);
+    }
+}

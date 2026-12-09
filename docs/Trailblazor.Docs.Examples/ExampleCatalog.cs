@@ -7196,6 +7196,15 @@ public static class ExampleCatalog
                     + "as here: a covered scope holds nothing, so without `KeepInView` a double click on the Map tab "
                     + "would lift the block. Choose Rename, then try to show Packing or fill the dock with the map.",
                     typeof(DockManagerKeepInViewExample)),
+                new("refusing", "Refusing a change", "`CanChangeLayout` is asked before a change the user makes takes "
+                    + "effect, with the layout the dock has as `From` and the one the change would give as `To`. It "
+                    + "covers every change the user makes, such as selecting a tab, closing a panel or dragging a "
+                    + "separator, except a window coming to the front, a compact dock bringing a panel to the front, an "
+                    + "auto-hidden panel sliding back, and a panel going to or coming back from a browser window. "
+                    + "Return false to keep the layout; a dragged separator or window goes back. Unlike `Locked` and "
+                    + "`KeepInView`, the rule is the app's own, and the app's own changes to `Layout` aren't asked.\n\n"
+                    + "Here Weather stays docked and showing. Drag Gear onto it, close it, or double-click Route to "
+                    + "fill the dock, and the layout stays as it was.", typeof(DockManagerRefuseExample)),
                 new("keep-alive", "Keeping content alive", "A panel's content renders when the panel first shows "
                     + "and then stays, hidden, while another tab shows, so what the user typed, opened or scrolled "
                     + "to is still there. `KeepAlive=\"false\"` drops the content while it's hidden, for content "
@@ -7234,7 +7243,7 @@ public static class ExampleCatalog
             ],
             Api = [typeof(TbDockManager), typeof(TbDockPanel), typeof(DockLayout), typeof(DockGroup),
                 typeof(DockSplit), typeof(DockNode), typeof(DockFloat), typeof(DockAutoHidden), typeof(DockPosition),
-                typeof(DockLabels)],
+                typeof(DockLabels), typeof(DockLayoutChange)],
             Keyboard =
             [
                 new(["Left", "Right"], "Moves to the previous or next tab of the group, wrapping at the ends, "
@@ -7503,6 +7512,8 @@ public static class ExampleCatalog
                 "Give `TabEnd` content text a screen reader can say, such as a badge's `Label`, since a dot alone "
                     + "says nothing; keep it short, and put no links or buttons in it, since the tab is a button.",
                 "When the layout is `Locked`, say so on the page, since a drag that does nothing gives no reason.",
+                "When `CanChangeLayout` refuses a change, say why on the page, as Refusing a change does, since a drag "
+                    + "that goes back gives no reason.",
                 "Name the panel a command acts on, as in Save Route, since the dock doesn't show or announce which "
                     + "panel is active.",
                 "When `CanClose` asks a question, ask it in a dialog, which gives the focus back to where it "
@@ -7544,7 +7555,8 @@ public static class ExampleCatalog
                 new("A panel's `Id` names it in a saved layout. Keep ids the same between versions of the app."),
                 new("The dock replaces its own layout only when the parent passes a different one, so a parent "
                     + "that renders again with the same layout doesn't undo what the user did since. Bind the "
-                    + "layout to keep the two in step."),
+                    + "layout to keep the two in step. To refuse a change the user makes, use `CanChangeLayout`; "
+                    + "passing the old layout back from `LayoutChanged` doesn't undo it."),
                 new("A layout tidies its tree as it's made: a panel listed twice stays where it's first listed, a "
                     + "group with no panels is dropped, a split with one part gives its place to that part, a split "
                     + "inside a split of the same direction joins it, and only the first group marked `Maximized` "
@@ -7847,6 +7859,10 @@ public static class ExampleCatalog
                     + "the dock; bUnit runs no script, so a press or the focus doesn't change it there.",
                 "For a locked dock the move helpers, `FloatAsync`, `DockAsync`, `AutoHideAsync` and `PopOutAsync` "
                     + "throw; selecting, closing, maximizing, restoring and resizing still work.",
+                "In Playwright, a change `CanChangeLayout` refuses still counts in `data-commits`, so `CloseAsync` "
+                    + "returns, but helpers that wait for the change to show, such as `SelectAsync` and `ResizeAsync`, "
+                    + "time out. Test a "
+                    + "refusal by pressing or dragging as a user does, then check the layout.",
                 "The helpers find a tab by its title even when its `TabEnd` adds to its name. A `tab` role locator "
                     + "with `Exact = true` needs the whole name, as in `GetByRole(AriaRole.Tab, new() { Name = "
                     + "\"Mammals 2 new\", Exact = true })`.",

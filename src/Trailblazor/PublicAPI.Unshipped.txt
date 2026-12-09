@@ -112,3 +112,19 @@ Trailblazor.TbVirtualList<TItem>.InitialIndex.get -> int
 Trailblazor.TbVirtualList<TItem>.InitialIndex.set -> void
 *REMOVED*Trailblazor.TbTreeView<TItem, TKey>.ItemSize.get -> float
 Trailblazor.TbTreeView<TItem, TKey>.ItemSize.get -> float?
+Trailblazor.DockLayoutChange
+Trailblazor.DockLayoutChange.<Clone>$() -> Trailblazor.DockLayoutChange!
+Trailblazor.DockLayoutChange.DockLayoutChange(Trailblazor.DockLayout! From, Trailblazor.DockLayout! To) -> void
+Trailblazor.DockLayoutChange.Deconstruct(out Trailblazor.DockLayout! From, out Trailblazor.DockLayout! To) -> void
+Trailblazor.DockLayoutChange.Equals(Trailblazor.DockLayoutChange? other) -> bool
+Trailblazor.DockLayoutChange.From.get -> Trailblazor.DockLayout!
+Trailblazor.DockLayoutChange.From.init -> void
+Trailblazor.DockLayoutChange.To.get -> Trailblazor.DockLayout!
+Trailblazor.DockLayoutChange.To.init -> void
+Trailblazor.TbDockManager.CanChangeLayout.get -> System.Func<Trailblazor.DockLayoutChange!, System.Threading.Tasks.Task<bool>!>?
+Trailblazor.TbDockManager.CanChangeLayout.set -> void
+override Trailblazor.DockLayoutChange.Equals(object? obj) -> bool
+override Trailblazor.DockLayoutChange.GetHashCode() -> int
+override Trailblazor.DockLayoutChange.ToString() -> string!
+static Trailblazor.DockLayoutChange.operator !=(Trailblazor.DockLayoutChange? left, Trailblazor.DockLayoutChange? right) -> bool
+static Trailblazor.DockLayoutChange.operator ==(Trailblazor.DockLayoutChange? left, Trailblazor.DockLayoutChange? right) -> bool

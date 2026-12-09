@@ -228,8 +228,8 @@ public static class TelemetryCatalog
         new("redo", "Redo a data grid's edit."),
         new("refuse", "Ask for a change the component refuses, which isn't a failure: a tab or step CanChange "
             + "keeps, a move a sortable's, kanban board's, tree view's or data grid's CanMove or a kanban's limit "
-            + "refuses, a panel a dock manager's CanClose keeps, a dialog or drawer CanDismiss keeps open, or an "
-            + "in-place editor's draft a field rejects."),
+            + "refuses, a panel a dock manager's CanClose keeps or a layout change its CanChangeLayout refuses, a "
+            + "dialog or drawer CanDismiss keeps open, or an in-place editor's draft a field rejects."),
         new("reject", "Reject an inline AI prompt's suggestion, which leaves the text as it was."),
         new("remove", "Remove a chip, a tag, a chosen option or a query builder's condition or group."),
         new("render", "Render what an error boundary holds: counted in trailblazor.control.failed when something "
