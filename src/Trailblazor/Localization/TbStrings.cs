@@ -2820,6 +2820,17 @@ public static class TbStrings
     /// <summary>"Options for {0}": names a data grid column's menu; {0} is the column.</summary>
     public const string DataGridColumnMenu = "DataGrid.ColumnMenu";
 
+    /// <summary>"Actions for {0}": names a row's group of actions in a data grid's action column; {0} is the row.
+    /// </summary>
+    public const string DataGridRowActions = "DataGrid.RowActions";
+
+    /// <summary>"More actions for {0}": names the menu that holds a row's actions that don't fit in its cell; {0} is
+    /// the row.</summary>
+    public const string DataGridMoreRowActions = "DataGrid.MoreRowActions";
+
+    /// <summary>"{0} {1}": names a row's action, such as "Edit Hike 5"; {0} is the action and {1} the row.</summary>
+    public const string DataGridRowAction = "DataGrid.RowAction";
+
     /// <summary>"Move {0} earlier": a column menu item that moves the column one place toward the start of the row;
     /// {0} is the column.</summary>
     public const string DataGridEarlier = "DataGrid.Earlier";
@@ -3967,6 +3978,9 @@ public static class TbStrings
         [DataGridGroupBy] = "Group by",
         [DataGridSearch] = "Search",
         [DataGridColumnMenu] = "Options for {0}",
+        [DataGridRowActions] = "Actions for {0}",
+        [DataGridMoreRowActions] = "More actions for {0}",
+        [DataGridRowAction] = "{0} {1}",
         [DataGridEarlier] = "Move {0} earlier",
         [DataGridLater] = "Move {0} later",
         [DataGridColumnMoved] = "{0} moved to column {1} of {2}",

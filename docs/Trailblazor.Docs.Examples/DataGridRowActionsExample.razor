@@ -1,0 +1,44 @@
+<TbStack Gap="3">
+    <TbDataGrid TItem="Trail" Items="_trails" AriaLabel="Trails to look after" KeySelector="trail => trail.Id">
+        <TbColumn Field="trail => trail.Name" />
+        <TbColumn Field="trail => trail.Status" />
+        <TbActionColumn TItem="Trail" Title="Actions" Width="12rem">
+            <TbRowAction TItem="Trail" Label="View" OnClick="@(trail => _done = $"Viewed {trail.Name}")" />
+            <TbRowAction TItem="Trail" Label="Close" Visible="trail => trail.Status == Open"
+                         OnClick="@(trail => SetStatus(trail, Closed))" />
+            <TbRowAction TItem="Trail" Label="Reopen" Visible="trail => trail.Status == Closed"
+                         OnClick="@(trail => SetStatus(trail, Open))" />
+            <TbRowAction TItem="Trail" Label="Report" Disabled="trail => trail.Status == Closed"
+                         OnClick="@(trail => _done = $"Reported {trail.Name}")" />
+            <TbRowAction TItem="Trail" Label="Delete" Icon="ExampleIcons.Trash" Tone="Tone.Danger" OnClick="Delete" />
+        </TbActionColumn>
+    </TbDataGrid>
+    <output aria-label="Last row action">Last row action: @(_done ?? "none")</output>
+</TbStack>
+
+@code {
+    private const string Open = "Open", Closed = "Closed";
+
+    private List<Trail> _trails =
+    [
+        new(1, "Pine Hollow loop", Open),
+        new(2, "Cedar Flats", Closed),
+        new(3, "Summit Gate", Open),
+    ];
+
+    private string? _done;
+
+    private void SetStatus(Trail trail, string status)
+    {
+        _trails = [.. _trails.Select(each => each.Id == trail.Id ? each with { Status = status } : each)];
+        _done = $"{status} {trail.Name}";
+    }
+
+    private void Delete(Trail trail)
+    {
+        _trails = [.. _trails.Where(each => each.Id != trail.Id)];
+        _done = $"Deleted {trail.Name}";
+    }
+
+    private sealed record Trail(int Id, string Name, string Status);
+}

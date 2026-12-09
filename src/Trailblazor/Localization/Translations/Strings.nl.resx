@@ -2282,6 +2282,15 @@
   <data name="DataGrid.ColumnMenu" xml:space="preserve">
     <value>Opties voor {0}</value>
   </data>
+  <data name="DataGrid.RowActions" xml:space="preserve">
+    <value>Acties voor {0}</value>
+  </data>
+  <data name="DataGrid.MoreRowActions" xml:space="preserve">
+    <value>Meer acties voor {0}</value>
+  </data>
+  <data name="DataGrid.RowAction" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
   <data name="DataGrid.Earlier" xml:space="preserve">
     <value>{0} naar voren verplaatsen</value>
   </data>

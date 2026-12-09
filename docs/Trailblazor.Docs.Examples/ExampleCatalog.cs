@@ -20998,7 +20998,8 @@ public static class ExampleCatalog
             "Shows items as rows of a table, with sortable and filterable columns, paging and row selection.")
         {
             RightToLeftKeys = "Left moves to the next cell and Right to the previous one. While a column is resized "
-                + "with the keys, Left widens it and Right narrows it.",
+                + "with the keys, Left widens it and Right narrows it. On a row's actions, Left moves to the next "
+                + "action and Right to the previous one.",
             FullWidth = true,
             WhenToUse =
             [
@@ -21043,7 +21044,8 @@ public static class ExampleCatalog
                     + "has no field: it draws each cell with its `CellTemplate`, which can hold buttons, and needs a "
                     + "`Title` or an `Id`. Give the buttons and fields in a cell `Size.Small`: they fit a medium or "
                     + "large row at the comfortable density, and in a small grid they shrink to fit at either density, "
-                    + "with a gap above and below.",
+                    + "with a gap above and below. For several actions on each row, use a "
+                    + "[`TbActionColumn`](components/data-grid#action-column).",
                     typeof(DataGridExample)),
                 new("row-click", "Clicking a row", "With a `SelectionMode` set, a click on a row selects it, unless the "
                     + "click lands on a button, link or field inside the row. `RowClickSelects=\"false\"` leaves "
@@ -21058,6 +21060,19 @@ public static class ExampleCatalog
                     + "of cell navigation, so the selected row is always the one being worked in. It applies to "
                     + "`Single` selection. Type a note on Cedar Flats to see it selected.",
                     typeof(DataGridFocusSelectExample)),
+                new("action-column", "Row actions", "A `TbActionColumn` shows each row's `TbRowAction`s as small text "
+                    + "buttons on one line, each named for its row, such as \"Report Cedar Flats\". A row's actions are "
+                    + "one Tab stop, with the arrow keys moving between them.\n\n"
+                    + "Details:\n"
+                    + "- Without a `Width`, the column grows to show every action, and shrinks no further than the first "
+                    + "action beside the menu's button. Here `Width=\"12rem\"` leaves room for only some, so the rest "
+                    + "move into a menu at the end of the row's actions.\n"
+                    + "- The column measures how many fit once for all its rows.\n"
+                    + "- `Visible` hides an action in some rows, as Close and Reopen do, and `Disabled` turns it off, as "
+                    + "Report is on a closed trail.\n"
+                    + "- `Size` is `Small` by default, so the buttons fit a row at any of the grid's sizes.\n\n"
+                    + "Show a row's state as text in a column of its own, as Status does, not as a turned-off button.",
+                    typeof(DataGridRowActionsExample)),
                 new("columns", "Column options", "`Width` sets a column's width and `Align` lines up its cells. "
                     + "Without `Align`, numbers line up at the end and everything else at the start.\n\n"
                     + "Widths:\n"
@@ -21666,7 +21681,8 @@ public static class ExampleCatalog
             ],
             Api =
             [
-                typeof(TbDataGrid<>), typeof(TbColumn<,>), typeof(TbTemplateColumn<>), typeof(TbColumnGroup<>),
+                typeof(TbDataGrid<>), typeof(TbColumn<,>), typeof(TbTemplateColumn<>), typeof(TbActionColumn<>),
+                typeof(TbRowAction<>), typeof(TbColumnGroup<>),
                 typeof(ReferenceKey), typeof(DataGridLabels),
                 typeof(SortableLabels), typeof(ComparisonLabels),
                 typeof(DataGridClasses),
@@ -21802,6 +21818,12 @@ public static class ExampleCatalog
                 new(["Up", "Down"], "Moves the row up or down, and focus stays on the handle.")
                     { When = "On a row's move handle" },
                 new(["Home", "End"], "Moves the row to the start or end.") { When = "On a row's move handle" },
+                new(["Tab"], "Reaches a row's actions once, on the first action that isn't turned off, or else on the "
+                    + "More button. Leaving the row's actions puts the stop back there.")
+                    { When = "On a row's actions, without cell navigation" },
+                new(["Left", "Right"], "Moves to the previous or next action, skipping those that are off, and wraps "
+                    + "at the ends.") { When = "On a row's actions" },
+                new(["Home", "End"], "Moves to the first or last action.") { When = "On a row's actions" },
                 new(["Enter", "Space"], "Opens its menu of moves, which with a `MoveGroup` ends with Move to each "
                     + "other list of the group.") { When = "On a row's move handle" },
                 new(["Left", "Right"], "Stay with the grid, and don't move the row to another list of its "
@@ -21819,6 +21841,11 @@ public static class ExampleCatalog
                     + "named \"Delete\" and the row's label, such as "
                     + "\"Delete Pine Hollow\", under a column whose hidden header is \"Delete\" (`Labels.DeleteRow` "
                     + "and `Labels.Delete`).",
+                "In a `TbActionColumn`, each row's actions are a toolbar named \"Actions for\" and the row, such as "
+                    + "\"Actions for Cedar Flats\" (`Labels.RowActions`). Each action is named with the row, such as "
+                    + "\"View Cedar Flats\" (`Labels.RowAction`, which lets a language put the row first), and the menu's "
+                    + "button \"More actions for\" and the row (`Labels.MoreRowActions`). The row is its `RowLabel`, or "
+                    + "else its first column's text.",
                 "In a grid that edits in batches, a row's Delete button is a toggle: `aria-pressed` says whether the "
                     + "row is marked deleted. A cell with an unsaved change is described as \"Changed\" "
                     + "(`Labels.Changed`), and each cell of a marked row as \"Marked for deletion\" "
@@ -21991,8 +22018,11 @@ public static class ExampleCatalog
                     + "empty row goes with its row, such as Retry (the built-in button or one in `FailedContent`) or a "
                     + "button in `EmptyContent`. The table holds focus while a load runs, then the first row's first control "
                     + "takes it, such as Retry when the load fails again; with no control there, the table keeps it.",
-                "A cell holding just a menu's button or a row's move handle keeps focus until Enter, since those "
-                    + "controls use the arrow keys.",
+                "A cell holding just a menu's button, a row's move handle or a toolbar, such as a row's actions in a "
+                    + "`TbActionColumn`, keeps focus until Enter, since those controls use the arrow keys.",
+                "A row's actions follow the WAI-ARIA toolbar pattern: they are one Tab stop, on the first action "
+                    + "that isn't turned off, or else the More button, and the stop goes back there when focus leaves "
+                    + "the row's actions.",
                 "A control that's disabled or has its own `tabindex=\"-1\"` is skipped, and the grid follows that "
                     + "value as the app changes it, as when a select is enabled or disabled. A cell holding just such "
                     + "a button keeps focus, and Enter on a cell whose only control is skipped clicks the row, as on a "
@@ -22030,8 +22060,8 @@ public static class ExampleCatalog
                     + "level to fit the page.",
                 "Without cell navigation, only a pointer clicks a row, so whatever `OnRowClick` does needs a button in "
                     + "a cell too, as [Clicking a row](components/data-grid#row-click) shows.",
-                "Set `RowLabel` when a row's first column doesn't say which row it is, so its checkbox, move handle "
-                    + "and Delete button can.",
+                "Set `RowLabel` when a row's first column doesn't say which row it is, so its checkbox, move handle, "
+                    + "Delete button and actions can.",
                 "Give each list of a `MoveGroup` its own label, since the other lists' menus and the testing "
                     + "helpers name a list by it.",
                 "Ask before a delete that can't be undone, or offer Undo after it, as "
@@ -22069,6 +22099,9 @@ public static class ExampleCatalog
                     + "those rows, without totals. It asks again once the page is interactive, and shows the loading "
                     + "row meanwhile, unless a `PrerenderKey` [keeps the prerendered rows]"
                     + "(components/data-grid#prerendered-rows).",
+                "Until the page is interactive, a `TbActionColumn` shows all of each row's actions, even where they "
+                    + "run past the column, and Tab reaches only each row's first action. Once it's interactive, the "
+                    + "actions run, the arrow keys move between them and the column fits them.",
             ],
             Notes =
             [
@@ -22095,8 +22128,9 @@ public static class ExampleCatalog
                     + "a key. A property with a private setter is lost that way, and so is one with no setter "
                     + "that no constructor takes, unless it is computed from the others.") { Pitfall = true },
                 new("A row draws again only when its item, its selection, its `RowClass`, its `RowAttributes`, its "
-                    + "`RowLabel` or the columns change. When a `CellTemplate` shows something else, give the grid "
-                    + "a `RowsVersion` holding it, or call `RenderRows` after it changes. After changing `Items` in "
+                    + "`RowLabel` or the columns change. When a `CellTemplate` shows something else, or a "
+                    + "`TbRowAction`'s `Visible` or `Disabled` reads it, give the grid a `RowsVersion` holding it, or "
+                    + "call `RenderRows` after it changes. After changing `Items` in "
                     + "place, call `RefreshAsync`. After the page changes a filter of its own, call `RefreshAsync(1)`: "
                     + "the new matches may not reach the page shown, so it goes back to page 1 and loads it in one "
                     + "request.\n\n"
@@ -22219,6 +22253,11 @@ public static class ExampleCatalog
                 new("summary", "The text that says which rows the page shows, such as \"1–10 of 42\", or \"1–10 of "
                     + "many\" without a count."),
                 new("pager", "The pagination under the grid."),
+                new("actions", "A row's actions in a `TbActionColumn`: a toolbar named for the row, with a menu at "
+                    + "its end for those that don't fit. Not `row-actions`, which is a row's Save and Cancel while it's "
+                    + "edited."),
+                new("actions-ruler", "The hidden copy of an action column's actions in its header, which the column "
+                    + "measures. It carries `data-ready` once the arrow keys work."),
             ],
             Anatomy = """
                 <TbDataGrid Items="_items" AriaLabel="…" KeySelector="item => item.Id">
@@ -22229,6 +22268,9 @@ public static class ExampleCatalog
                         <TbTemplateColumn Title="…">
                             <CellTemplate>…</CellTemplate>
                         </TbTemplateColumn>
+                        <TbActionColumn Title="…">
+                            <TbRowAction Label="…" OnClick="…" />
+                        </TbActionColumn>
                     </ChildContent>
                 </TbDataGrid>
                 """,
@@ -22239,6 +22281,11 @@ public static class ExampleCatalog
             [
                 "A cell that can start an edit carries `data-editable`, so a test can check that a column is "
                     + "read-only by checking that its cells don't carry it.",
+                "In [Row actions](components/data-grid#action-column), find an action by role and name, such as the "
+                    + "button \"View Cedar Flats\", or open \"More actions for Cedar Flats\" and choose its item. Wait "
+                    + "for `data-ready` on `[data-part=actions-ruler]` before pressing the arrow keys.",
+                "bUnit has no layout, so there every action stays a button and no More menu shows. In a browser, the "
+                    + "column's width decides which actions are in the menu.",
                 "A failed load's row is `[data-part=\"failed\"]`; press its Retry button, or the button of your "
                     + "own `FailedContent`, by its name inside the grid.",
                 "`SearchAsync(\"ridge\")` types into the search field and commits it, in either kit; in Playwright it "
@@ -22469,6 +22516,9 @@ public static class ExampleCatalog
                     + "outcome `succeeded` or `failed`.",
                 "A row move that `CanMove` refuses counts `refuse`, which isn't a failure. Asking `CanMove` as a "
                     + "row's handle menu opens isn't counted.",
+                "A `TbRowAction`'s `TelemetryName` counts as a button's does in each row that shows it as a button: "
+                    + "`trailblazor.control.shown` once for each row drawn, and `trailblazor.control.used` for each "
+                    + "click. In a row's More menu it counts as a menu item's does. The row's item is never recorded.",
             ],
         },
         new("tree-grid", "Tree grid", ExampleCategory.Content,

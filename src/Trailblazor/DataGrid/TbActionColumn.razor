@@ -1,0 +1,155 @@
+@namespace Trailblazor
+@typeparam TItem
+@inherits TbColumnBase<TItem>
+
+<CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
+
+@code {
+    private readonly List<TbRowAction<TItem>> _actions = [];
+    private RenderFragment<TItem>? _cell;
+    private RenderFragment? _header;
+    private Size? _size;
+
+    /// <summary>The column's actions: <see cref="TbRowAction{TItem}"/>s, in the order each row shows them.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>The size of the actions' buttons. Small, the default, fits the buttons in a row at any of the grid's
+    /// sizes.</summary>
+    [Parameter]
+    public Size Size { get; set; } = Size.Small;
+
+    private protected override string MissingKey =>
+        $"A {nameof(TbActionColumn<>)} needs an {nameof(Id)} or a {nameof(Title)}.";
+
+    // How many of the actions fit beside the menu, as the browser last measured them: all of them until it has.
+    private int Fit { get; set; } = int.MaxValue;
+
+    // Changes when an action does, so the ruler measures again.
+    private int Version { get; set; }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        if (CellTemplate is not null && CellTemplate != _cell || Header is not null && Header != _header)
+        {
+            throw new InvalidOperationException($"A {nameof(TbActionColumn<>)} draws its own cells and header, so it "
+                + $"takes no {nameof(CellTemplate)} or {nameof(Header)}.");
+        }
+
+        CellTemplate = _cell ??= item => Cell(item);
+        Header = _header ??= HeaderContent;
+        if (_size != Size)
+        {
+            _size = Size;
+            ActionChanged();
+        }
+
+        base.OnParametersSet();
+    }
+
+    internal void Add(TbRowAction<TItem> action)
+    {
+        _actions.Add(action);
+        Version++;
+        Grid.ColumnContentChanged();
+    }
+
+    internal void Remove(TbRowAction<TItem> action)
+    {
+        _actions.Remove(action);
+        Version++;
+        Grid.ColumnContentChanged();
+    }
+
+    internal void ActionChanged()
+    {
+        Version++;
+        Grid.ColumnChanged();
+    }
+
+    // The fit is kept even when the rows show the same actions, such as all of them before the first measure, since
+    // an action that joins later is measured against it; only a change in what the rows show draws them again.
+    private void OnFit(int fit)
+    {
+        var shown = Math.Min(Fit, _actions.Count);
+        Fit = fit;
+        if (Math.Min(fit, _actions.Count) != shown)
+        {
+            Grid.ColumnChanged();
+        }
+    }
+
+    // A row shows the first actions that fit, less those it hides, so it is never wider than the ruler measured.
+    private IEnumerable<TbRowAction<TItem>> Shown(TItem item) =>
+        _actions.Take(Fit).Where(action => action.ShowsFor(item));
+
+    private IEnumerable<TbRowAction<TItem>> Folded(TItem item) =>
+        _actions.Skip(Fit).Where(action => action.ShowsFor(item));
+
+    // The row's one Tab stop: its first action that isn't off, or else its menu.
+    private TbRowAction<TItem>? StopOf(TItem item) =>
+        Shown(item).FirstOrDefault(action => !action.IsDisabledFor(item));
+
+    private RenderFragment HeaderContent => builder =>
+    {
+        builder.AddContent(0, Heading);
+        builder.OpenComponent<ActionColumnRuler>(1);
+        builder.AddComponentParameter(2, nameof(ActionColumnRuler.Content), Ruler);
+        builder.AddComponentParameter(3, nameof(ActionColumnRuler.Version), Version);
+        builder.AddComponentParameter(4, nameof(ActionColumnRuler.OnFit), (Action<int>)OnFit);
+        builder.CloseComponent();
+    };
+
+    // Every action as the rows draw it; the first sits beside the menu's button, the least a narrow column shows.
+    private RenderFragment Ruler =>
+        @<text>
+            <span class="tb-data-grid__actions-least">
+                @if (_actions.FirstOrDefault() is { } first)
+                {
+                    @RulerButton(first)
+                }
+                <TbIconButton Icon="BuiltInIcons.More" Size="Size" AriaLabel="More" tabindex="-1" data-ruler-more />
+            </span>
+            @foreach (var action in _actions.Skip(1))
+            {
+                @RulerButton(action)
+            }
+        </text>;
+
+    private RenderFragment RulerButton(TbRowAction<TItem> action) =>
+        @<TbButton Variant="Variant.Text" Tone="action.Tone" Size="Size" StartIcon="action.Icon" tabindex="-1"
+                   data-ruler-action>@action.Label</TbButton>;
+
+    private RenderFragment Cell(TItem item) =>
+        @<div role="toolbar" aria-label="@Grid.RowActionsName(item)" data-part="actions"
+              class="tb-data-grid__actions">
+            @foreach (var action in Shown(item))
+            {
+                <TbButton Variant="Variant.Text" Tone="action.Tone" Size="Size" StartIcon="action.Icon"
+                          Disabled="action.IsDisabledFor(item)" TelemetryName="@action.TelemetryName"
+                          aria-label="@Grid.RowActionName(action.Label, item)"
+                          tabindex="@(action == StopOf(item) ? 0 : -1)"
+                          OnClick="() => action.OnClick.InvokeAsync(item)">@action.Label</TbButton>
+            }
+            @if (Folded(item).Any())
+            {
+                <TbMenu AttachOnFirstUse Align="PlacementAlign.End">
+                    <Trigger>
+                        <TbIconButton Icon="BuiltInIcons.More" Size="Size" @attributes="context.Attributes"
+                                      tabindex="@(StopOf(item) is null ? 0 : -1)"
+                                      AriaLabel="@Grid.MoreRowActionsName(item)" />
+                    </Trigger>
+                    <ChildContent>
+                        @foreach (var action in Folded(item))
+                        {
+                            <TbMenuItem Icon="action.Icon" Disabled="action.IsDisabledFor(item)"
+                                        TelemetryName="@action.TelemetryName"
+                                        aria-label="@Grid.RowActionName(action.Label, item)"
+                                        OnClick="() => action.OnClick.InvokeAsync(item)">@action.Label</TbMenuItem>
+                        }
+                    </ChildContent>
+                </TbMenu>
+            }
+        </div>;
+}

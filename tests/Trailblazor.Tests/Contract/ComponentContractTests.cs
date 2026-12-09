@@ -16,8 +16,9 @@ public class ComponentContractTests : BunitContext
     // TbStyles only a <link>, TbThemeHead only a <script>, TbPaletteStyle only a <style> with a nonce and
     // TbInteractiveMark only a hidden mark, which take no class or style; TbRadio, TbCheckboxItem, TbTab, TbOption,
     // TbToggleItem, TbSplitterPane, TbTreeItem, TbMenuRadioItem, TbDialogDescription, TbColumn, TbTemplateColumn,
-    // TbColumnGroup, TbTableOfContentsItem, TbBreadcrumb, TbNavLink, TbNavGroup, TbStep, TbCarouselSlide, TbDockPanel
-    // and TbRibbonTab only render inside their parent (see their parents' tests),
+    // TbActionColumn, TbColumnGroup, TbTableOfContentsItem, TbBreadcrumb, TbNavLink, TbNavGroup, TbStep,
+    // TbCarouselSlide, TbDockPanel and TbRibbonTab only render inside their parent (see their parents' tests),
+    // TbRowAction only inside a TbActionColumn,
     // TbTreeItemEnd only in a tree row's template, TbSmartPaste and TbValidationSummary only inside a TbForm,
     // TbDescriptionItem only inside a TbDescriptionList, TbLineSeries, TbAreaSeries, TbScatterSeries,
     // TbBarSeries, TbXAxis, TbYAxis, TbReferenceLine and TbReferenceBand only inside a TbChart, and TbGaugeRange
@@ -31,7 +32,7 @@ public class ComponentContractTests : BunitContext
         typeof(TbCheckboxItem<>), typeof(TbTab), typeof(TbOption<>), typeof(TbToggleItem<>), typeof(TbSplitterPane),
         typeof(TbRibbonTab),
         typeof(TbTreeItem<>), typeof(TbMenuRadioItem<>), typeof(TbDialogDescription), typeof(TbColumn<,>),
-        typeof(TbTemplateColumn<>), typeof(TbDialogTitle),
+        typeof(TbTemplateColumn<>), typeof(TbActionColumn<>), typeof(TbRowAction<>), typeof(TbDialogTitle),
         typeof(TbTableOfContentsItem), typeof(TbBreadcrumb), typeof(TbNavLink), typeof(TbNavGroup),
         typeof(TbStep), typeof(TbCarouselSlide), typeof(TbColumnGroup<>), typeof(TbModelField),
         typeof(TbDialogHeaderActions), typeof(TbDialogHeader), typeof(TbTreeItemEnd), typeof(TbSmartPaste),
@@ -92,6 +93,8 @@ public class ComponentContractTests : BunitContext
         [typeof(TbTab)] = (nameof(TbTab.Text), "Sample"),
         [typeof(TbColumn<string, string>)] = (nameof(TbColumn<string, string>.Title), "Sample"),
         [typeof(TbTemplateColumn<string>)] = (nameof(TbTemplateColumn<string>.Title), "Sample"),
+        [typeof(TbActionColumn<string>)] = (nameof(TbActionColumn<string>.Title), "Sample"),
+        [typeof(TbRowAction<string>)] = (nameof(TbRowAction<string>.Label), "Sample"),
         [typeof(TbModelField)] = (nameof(TbModelField.Name), nameof(string.Length)),
         [typeof(TbWatermark)] = (nameof(TbWatermark.Text), "Sample"),
         [typeof(TbMediaQuery)] = (nameof(TbMediaQuery.Query), "(hover: none)"),

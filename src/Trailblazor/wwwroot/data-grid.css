@@ -156,6 +156,28 @@
         margin-block-start: var(--tb-space-1);
     }
 
+    /* An action column's width comes from its header's ruler, so a row's buttons never widen it. */
+    .tb-data-grid__actions {
+        display: flex;
+        align-items: center;
+        gap: var(--tb-space-1);
+        contain: inline-size;
+    }
+
+    /* Hidden, but laid out: its widest is every action on one line, and its narrowest the first beside the menu. */
+    .tb-data-grid__actions-ruler,
+    .tb-data-grid__actions-least {
+        display: flex;
+        gap: var(--tb-space-1);
+    }
+
+    .tb-data-grid__actions-ruler {
+        flex-wrap: wrap;
+        block-size: 0;
+        overflow: hidden;
+        visibility: hidden;
+    }
+
     .tb-data-grid__row-error {
         margin-inline-end: auto;
         color: var(--tb-color-danger-text);

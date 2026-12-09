@@ -63,6 +63,8 @@ public partial class CallbackCountTests
         ["TbRibbon"] = "its tabs are a TbTabs and its collapse button a TbIconButton, which count; Ctrl+F1 and a "
             + "double-clicked tab have no helper",
         ["TbRibbonButton"] = Button, ["TbToolbarButton"] = Button,
+        ["TbRowAction"] = "it shows as a TbButton, whose data-clicks counts after its OnClick, or as an item of a "
+            + "TbMenu, whose data-commits counts",
         ["TbSpeedDial"] = "it is a TbMenu, whose data-open-commits and data-commits count",
         ["TbSplitterPane"] = "its TbSplitter's data-commits and data-reporting count its changes, and its grip menu's "
             + "items wait for the resize through the menu's data-commits",

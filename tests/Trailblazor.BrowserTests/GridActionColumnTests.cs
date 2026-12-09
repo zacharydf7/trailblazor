@@ -1,0 +1,120 @@
+namespace Trailblazor.BrowserTests;
+
+public class GridActionColumnTests(BrowserFixture fixture) : BrowserTest(fixture)
+{
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ActionColumn_ShouldBeOneTabStopPerRowWithArrowsBetweenItsActions_WhenTheGridHasNoCellNavigation(
+        string browser)
+    {
+        var page = await OpenGridAsync(browser, "");
+        await page.Locator("#before").FocusAsync();
+
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(Button(page, "Edit Hike 1")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ArrowRight");
+        await Expect(Button(page, "Copy Hike 1")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("End");
+        await Expect(Button(page, "Delete Hike 1")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(Button(page, "Edit Hike 2")).ToBeFocusedAsync();
+        // Leaving a row puts its stop back on its first action.
+        await page.Keyboard.PressAsync("Shift+Tab");
+        await Expect(Button(page, "Edit Hike 1")).ToBeFocusedAsync();
+
+        // The arrows pass over an action that's off, as Archive is for Hike 3.
+        await Button(page, "Copy Hike 3").FocusAsync();
+        await page.Keyboard.PressAsync("ArrowRight");
+        await Expect(Button(page, "Delete Hike 3")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ActionColumn_ShouldLeaveTheGridOneTabStopAndKeepTheArrowsInARow_WhenTheGridHasCellNavigation(
+        string browser)
+    {
+        var page = await OpenGridAsync(browser, "?cells=true");
+        var actions = page.Locator("tr[data-key='1'] td[data-column=actions]");
+        await page.GetByRole(AriaRole.Gridcell, new() { Name = "Hike 1", Exact = true }).ClickAsync();
+
+        await page.Keyboard.PressAsync("ArrowRight");
+        await Expect(actions).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(Button(page, "Edit Hike 1")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ArrowRight");
+        await Expect(Button(page, "Copy Hike 1")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(actions).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ArrowDown");
+        await Expect(page.Locator("tr[data-key='2'] td[data-column=actions]")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(page.Locator("#after")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ActionColumn_ShouldMoveWhatDoesntFitIntoAMenuNamedForTheRow_WhenTheGridIsNarrow(string browser)
+    {
+        var page = await OpenGridAsync(browser, "?width=20rem");
+        var more = page.GetByRole(AriaRole.Button, new() { Name = "More actions for Hike 2", Exact = true });
+
+        await more.ClickAsync();
+        await page.GetByRole(AriaRole.Menuitem, new() { Name = "Delete Hike 2", Exact = true }).ClickAsync();
+
+        await Expect(page.Locator("#chosen")).ToHaveTextAsync("Delete Hike 2");
+        Assert.Equal(0, await page.GetByRole(AriaRole.Button, new() { Name = "More", Exact = true }).CountAsync());
+        Assert.Equal(0, await CrowdedRowsAsync(page));
+
+        await page.Locator("#box").EvaluateAsync("box => box.style.inlineSize = '60rem'");
+
+        await Expect(more).ToHaveCountAsync(0);
+        await Expect(Button(page, "Delete Hike 2")).ToBeVisibleAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ActionColumn_ShouldFitEveryRowFromOneMeasure_WhenTheGridNarrowsAndWidens(string browser)
+    {
+        var page = await OpenGridAsync(browser, "");
+
+        foreach (var width in new[] { "24rem", "18rem", "40rem", "16rem" })
+        {
+            await page.Locator("#box").EvaluateAsync("(box, width) => box.style.inlineSize = width", width);
+            await page.WaitForFunctionAsync(NoneCrowded);
+
+            // Every row draws from the same count, so the last row's buttons match the first's.
+            Assert.Equal(await page.Locator("tr[data-key='2'] [data-part=actions] > button").CountAsync(),
+                await page.Locator("tr[data-key='100'] [data-part=actions] > button").CountAsync());
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ActionColumn_ShouldLeaveNoRowCrowded_WhenTheGridNarrowsAFewPixelsAtATime(string browser)
+    {
+        var page = await OpenGridAsync(browser, "?width=32rem");
+
+        // Steps smaller than the gap between two actions, so one lands where the actions would fit only without it.
+        for (var width = 512; width >= 256; width -= 3)
+        {
+            await page.Locator("#box").EvaluateAsync("(box, width) => box.style.inlineSize = width + 'px'", width);
+            await page.WaitForFunctionAsync(NoneCrowded, null, new() { Timeout = 5000 });
+        }
+    }
+
+    // The arrow keys work once the column's script has attached, which data-ready marks.
+    private async Task<IPage> OpenGridAsync(string browser, string query)
+    {
+        var page = await OpenAsync(browser, "/grid-action-column" + query);
+        await Expect(page.Locator("[data-part=actions-ruler]")).ToHaveAttributeAsync("data-ready", "");
+        return page;
+    }
+
+    private static ILocator Button(IPage page, string name) =>
+        page.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
+
+    // A row whose buttons run past the end of its cell.
+    private const string CountCrowded =
+        "groups => [...groups].filter(group => group.scrollWidth > group.clientWidth + 1).length";
+
+    private const string NoneCrowded =
+        $"() => ({CountCrowded})(document.querySelectorAll('[data-part=actions]')) === 0";
+
+    private static Task<int> CrowdedRowsAsync(IPage page) =>
+        page.Locator("[data-part=actions]").EvaluateAllAsync<int>(CountCrowded);
+}

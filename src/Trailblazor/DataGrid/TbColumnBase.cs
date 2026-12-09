@@ -27,7 +27,7 @@ public abstract class TbColumnBase<TItem> : ComponentBase, IDisposable
     }
 
     [CascadingParameter]
-    private TbDataGrid<TItem> Grid { get; set; } = default!;
+    private protected TbDataGrid<TItem> Grid { get; set; } = default!;
 
     [CascadingParameter]
     private TbColumnGroup<TItem>? Band { get; set; }

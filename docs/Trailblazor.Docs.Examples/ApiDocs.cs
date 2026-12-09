@@ -31,11 +31,15 @@ public static partial class ApiDocs
 {
     private static readonly Lazy<IReadOnlyDictionary<string, XElement>> Summaries = new(LoadSummaries);
 
-    // Where each type with a table lives, so a cross-reference to it can link there.
-    private static readonly Lazy<IReadOnlyDictionary<Type, string>> Pages = new(() => ExampleCatalog.All
+    // Each type with a table, in the order the docs list them, and the page that holds its table.
+    private static readonly Lazy<IReadOnlyList<(Type Type, string Path)>> Tables = new(() => [.. ExampleCatalog.All
         .SelectMany(example => example.Api.Select(type => (type, path: $"components/{example.Name}/api")))
         .Concat(GuideCatalog.All.SelectMany(guide => guide.Api.Select(type => (type, path: guide.Path))))
-        .DistinctBy(page => page.type).ToDictionary(page => page.type, page => page.path));
+        .DistinctBy(page => page.type)]);
+
+    // Where each type with a table lives, so a cross-reference to it can link there.
+    private static readonly Lazy<IReadOnlyDictionary<Type, string>> Pages =
+        new(() => Tables.Value.ToDictionary(table => table.Type, table => table.Path));
 
     // Methods every component has, which a component's Methods table leaves out.
     private static readonly HashSet<string> SharedComponentMethods = ["SetParametersAsync", "Dispose", "DisposeAsync"];
@@ -438,11 +442,11 @@ public static partial class ApiDocs
             : name[..name.LastIndexOf('.')]);
     }
 
-    // A base without a table of its own, such as TbColumnBase`1, is read in the table of the first type, by name, that
-    // derives from it.
+    // A base without a table of its own, such as TbColumnBase`1, is read in the table of the first type the docs list
+    // that derives from it, such as TbColumn.
     private static Type? Tabled(Type? type) => type is null || Pages.Value.ContainsKey(type) ? type
-        : Pages.Value.Keys.Where(tabled => tabled.BaseType is { } parent && Definition(parent) == type)
-            .OrderBy(tabled => tabled.FullName, StringComparer.Ordinal).FirstOrDefault() ?? type;
+        : Tables.Value.Select(table => table.Type)
+            .FirstOrDefault(tabled => tabled.BaseType is { } parent && Definition(parent) == type) ?? type;
 
     // A member of a base without a table is named for the type whose table holds it, such as TbColumn.Filterable.
     private static string ShortName(string cref)

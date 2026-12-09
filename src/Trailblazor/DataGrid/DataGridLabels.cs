@@ -337,6 +337,19 @@ public sealed record DataGridLabels
     /// for the app's text for <see cref="TbStrings.DataGridColumnMenu"/>.</summary>
     public string? ColumnMenu { get; init; }
 
+    /// <summary>Names a row's group of actions in a <see cref="TbActionColumn{TItem}"/>; <c>{0}</c> is the row:
+    /// "Actions for {0}" in English. Leave it null for the app's text for <see cref="TbStrings.DataGridRowActions"/>.
+    /// </summary>
+    public string? RowActions { get; init; }
+
+    /// <summary>Names the menu that holds a row's actions that don't fit in its cell; <c>{0}</c> is the row: "More
+    /// actions for {0}" in English. Leave it null for the app's text for <see cref="TbStrings.DataGridMoreRowActions"/>.</summary>
+    public string? MoreRowActions { get; init; }
+
+    /// <summary>Names a row's action; <c>{0}</c> is the action and <c>{1}</c> the row: "{0} {1}" in English, such as
+    /// "Edit Hike 5". Leave it null for the app's text for <see cref="TbStrings.DataGridRowAction"/>.</summary>
+    public string? RowAction { get; init; }
+
     /// <summary>A column menu item that moves the column one place toward the start of the row; <c>{0}</c> is the
     /// column: "Move {0} earlier" in English. Leave it null for the app's text for <see
     /// cref="TbStrings.DataGridEarlier"/>.</summary>

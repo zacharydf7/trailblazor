@@ -2021,6 +2021,18 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         }
     }
 
+    // An action joining or leaving an action column changes what the column draws, as a column joining the grid does,
+    // so the grid renders again even while a render for its columns is still to finish.
+    internal void ColumnContentChanged()
+    {
+        if (!_disposed)
+        {
+            _columnVersion++;
+            _rowVersion++;
+            StateHasChanged();
+        }
+    }
+
     private async Task AttachAsync()
     {
         var module = await Modules.ImportAsync("./_content/Trailblazor/data-grid.js");
@@ -3748,6 +3760,15 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     private string LabelOf(TItem item) => RowLabel?.Invoke(item)
         ?? _columns.Select(column => column.TextOf(item)).FirstOrDefault(text => text is not null) ?? IdOf(item);
+
+    internal string RowActionsName(TItem item) =>
+        Format(Labels.RowActions, TbStrings.DataGridRowActions, LabelOf(item));
+
+    internal string MoreRowActionsName(TItem item) =>
+        Format(Labels.MoreRowActions, TbStrings.DataGridMoreRowActions, LabelOf(item));
+
+    internal string RowActionName(string action, TItem item) =>
+        Format(Labels.RowAction, TbStrings.DataGridRowAction, action, LabelOf(item));
 
     private string Text(string? label, string key) => label ?? Localizer[key];
 

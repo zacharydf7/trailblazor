@@ -49,7 +49,7 @@ public class TelemetryContractTests : BunitContext
         ["TbRibbon"] = "its tabs and buttons count themselves",
 
         ["TbBreadcrumb"] = Part, ["TbCarouselSlide"] = Part, ["TbCheckboxItem"] = Part, ["TbColumn"] = Part,
-        ["TbTemplateColumn"] = Part, ["TbColumnGroup"] = Part, ["TbDialogActions"] = Part,
+        ["TbTemplateColumn"] = Part, ["TbActionColumn"] = Part, ["TbColumnGroup"] = Part, ["TbDialogActions"] = Part,
         ["TbDialogDescription"] = Part, ["TbDialogHeader"] = Part, ["TbDialogHeaderActions"] = Part,
         ["TbDockPanel"] = Part,
         ["TbDialogTitle"] = Part, ["TbMenuGroup"] = Part, ["TbMenuRadioGroup"] = Part, ["TbMenuSeparator"] = Part,

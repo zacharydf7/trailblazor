@@ -23,6 +23,7 @@ public class DisposeContractTests : BunitContext
         [typeof(TbDialogDescription)] = typeof(TbDialog), [typeof(TbDialogTitle)] = typeof(TbDialog),
         [typeof(TbDialogHeaderActions)] = typeof(TbDialog), [typeof(TbDialogHeader)] = typeof(TbDialog),
         [typeof(TbColumn<,>)] = typeof(TbDataGrid<>), [typeof(TbTemplateColumn<>)] = typeof(TbDataGrid<>),
+        [typeof(TbActionColumn<>)] = typeof(TbDataGrid<>), [typeof(TbRowAction<>)] = typeof(TbActionColumn<>),
         [typeof(TbTableOfContentsItem)] = typeof(TbTableOfContents),
         [typeof(TbBreadcrumb)] = typeof(TbBreadcrumbs), [typeof(TbNavLink)] = typeof(TbNavMenu),
         [typeof(TbNavGroup)] = typeof(TbNavMenu), [typeof(TbStep)] = typeof(TbStepper),
@@ -69,17 +70,7 @@ public class DisposeContractTests : BunitContext
     {
         var values = parametersOf(component);
         var shown = component;
-        var own = values;
-        RenderFragment child = builder =>
-        {
-            builder.OpenComponent(0, component);
-            foreach (var (name, value) in own)
-            {
-                builder.AddAttribute(1, name, value);
-            }
-
-            builder.CloseComponent();
-        };
+        var child = Fragment(component, values);
         // A TbTreeItemEnd fills the end slot of the row whose template it's in, so it renders in a tree's
         // ItemTemplate, not its ChildContent, which some tests set and a tree with Items mustn't have.
         if (component == typeof(TbTreeItemEnd))
@@ -91,12 +82,17 @@ public class DisposeContractTests : BunitContext
             values[nameof(TbTreeView<string, string>.ItemTemplate)] =
                 (RenderFragment<TreeItemContext<string, string>>)(_ => child);
         }
-        else if (component.IsGenericType && Parents.TryGetValue(component.GetGenericTypeDefinition(), out var parent)
-            || Parents.TryGetValue(component, out parent))
+        else
         {
-            shown = Close(parent);
-            values = parametersOf(shown);
-            values["ChildContent"] = child;
+            // A part's parent may itself be a part, as a row action's column is, so the part is wrapped in each parent in turn.
+            while (shown.IsGenericType && Parents.TryGetValue(shown.GetGenericTypeDefinition(), out var parent)
+                || Parents.TryGetValue(shown, out parent))
+            {
+                child = Fragment(shown, values);
+                shown = Close(parent);
+                values = parametersOf(shown);
+                values["ChildContent"] = child;
+            }
         }
 
         parameters.Add(host => host.Type, shown).Add(host => host.Parameters, values);
@@ -133,6 +129,17 @@ public class DisposeContractTests : BunitContext
             }),
         },
         _ => [],
+    };
+
+    private static RenderFragment Fragment(Type component, Dictionary<string, object> values) => builder =>
+    {
+        builder.OpenComponent(0, component);
+        foreach (var (name, value) in values)
+        {
+            builder.AddAttribute(1, name, value);
+        }
+
+        builder.CloseComponent();
     };
 
     private static Type Close(Type type) => type.IsGenericTypeDefinition

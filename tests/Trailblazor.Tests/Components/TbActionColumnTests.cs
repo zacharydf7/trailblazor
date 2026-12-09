@@ -1,0 +1,221 @@
+using Bunit;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.JSInterop;
+using Trailblazor.Testing;
+
+namespace Trailblazor.Tests.Components;
+
+public class TbActionColumnTests : BunitContext
+{
+    private readonly BunitJSModuleInterop _module;
+
+    public TbActionColumnTests()
+    {
+        this.AddTrailblazor();
+        _module = JSInterop.SetupModule("./_content/Trailblazor/action-column.js");
+        _module.SetupModule("attachActionColumn", _ => true).Mode = JSRuntimeMode.Loose;
+    }
+
+    public sealed record Hike(int Id, string Name, bool Archived = false);
+
+    private static readonly Hike[] Hikes = [new(1, "Cedar Flats"), new(2, "Fern Gully", Archived: true)];
+
+    [Fact]
+    public void Render_ShouldNameEachRowsActionsForTheRow_WhenCalled()
+    {
+        var cut = RenderGrid(Hikes, Action("Edit"), Action("Delete"));
+
+        var actions = Actions(cut, "1");
+        Assert.Equal("toolbar", actions.GetAttribute("role"));
+        Assert.Equal("Actions for Cedar Flats", actions.GetAttribute("aria-label"));
+        Assert.Equal(["Edit Cedar Flats", "Delete Cedar Flats"],
+            actions.QuerySelectorAll("button").Select(button => button.GetAttribute("aria-label")));
+        Assert.Equal(["Edit", "Delete"],
+            actions.QuerySelectorAll("button").Select(button => button.TextContent.Trim()));
+    }
+
+    [Fact]
+    public void Render_ShouldMakeTheFirstActionThatIsOnTheRowsOnlyTabStop_WhenCalled()
+    {
+        var cut = RenderGrid(Hikes, Action("Restore", disabled: hike => !hike.Archived), Action("Edit"),
+            Action("Delete"));
+
+        Assert.Equal(["-1", "0", "-1"], TabIndexes(cut, "1"));
+        Assert.Equal(["0", "-1", "-1"], TabIndexes(cut, "2"));
+        Assert.NotNull(Actions(cut, "1").QuerySelector("button[aria-label='Restore Cedar Flats']")!
+            .GetAttribute("disabled"));
+    }
+
+    [Fact]
+    public async Task Fit_ShouldMoveTheActionsThatDontFitIntoAMenuNamedForTheRow_WhenTheScriptReportsIt()
+    {
+        var cut = RenderGrid(Hikes, Action("Edit"), Action("Copy"), Action("Delete"));
+
+        await FitAsync(cut, 1);
+
+        var actions = Actions(cut, "1");
+        Assert.Equal(["Edit Cedar Flats", "More actions for Cedar Flats"],
+            actions.QuerySelectorAll("button").Select(button => button.GetAttribute("aria-label")));
+        Assert.Equal(["0", "-1"], TabIndexes(cut, "1"));
+    }
+
+    [Fact]
+    public async Task Fit_ShouldMoveAnActionThatJoinsLaterIntoTheMenu_WhenEveryActionFitBeforeIt()
+    {
+        var joined = false;
+        RenderFragment later = builder =>
+        {
+            if (joined)
+            {
+                builder.AddContent(0, Action("Delete"));
+            }
+        };
+        var cut = RenderGrid(Hikes, Action("Edit"), Action("Copy"), later);
+        await FitAsync(cut, 2);
+
+        joined = true;
+        cut.Render();
+
+        Assert.Equal(["Edit Cedar Flats", "Copy Cedar Flats", "More actions for Cedar Flats"],
+            Actions(cut, "1").QuerySelectorAll("button").Select(button => button.GetAttribute("aria-label")));
+    }
+
+    [Fact]
+    public async Task Fit_ShouldMakeTheMenuTheRowsTabStop_WhenNoActionShownIsOn()
+    {
+        var cut = RenderGrid(Hikes, Action("Edit", disabled: _ => true), Action("Delete"));
+
+        await FitAsync(cut, 1);
+
+        Assert.Equal(["-1", "0"], TabIndexes(cut, "1"));
+    }
+
+    [Fact]
+    public void Visible_ShouldLeaveTheActionOutOfARow_WhenItReturnsFalse()
+    {
+        var cut = RenderGrid(Hikes, Action("Edit"), Action("Restore", visible: hike => hike.Archived));
+
+        Assert.Equal(["Edit"],
+            Actions(cut, "1").QuerySelectorAll("button").Select(button => button.TextContent.Trim()));
+        Assert.Equal(["Edit", "Restore"],
+            Actions(cut, "2").QuerySelectorAll("button").Select(button => button.TextContent.Trim()));
+    }
+
+    [Fact]
+    public async Task OnClick_ShouldGetTheRowsItem_WhenTheActionsButtonIsClicked()
+    {
+        Hike? edited = null;
+        var cut = RenderGrid(Hikes, Action("Edit", onClick: hike => edited = hike));
+
+        await Actions(cut, "2").QuerySelector("button")!.ClickAsync(new MouseEventArgs { Detail = 1 });
+
+        Assert.Equal(Hikes[1], edited);
+    }
+
+    [Fact]
+    public async Task Labels_ShouldWordTheRowsActionsAndItsMenu_WhenGiven()
+    {
+        var labels = new DataGridLabels
+        {
+            RowActions = "Do with {0}", MoreRowActions = "Other things for {0}", RowAction = "{1}: {0}",
+        };
+        var cut = RenderGrid(Hikes, labels, Action("Edit"), Action("Delete"));
+
+        await FitAsync(cut, 1);
+
+        var actions = Actions(cut, "1");
+        Assert.Equal("Do with Cedar Flats", actions.GetAttribute("aria-label"));
+        Assert.Equal(["Cedar Flats: Edit", "Other things for Cedar Flats"],
+            actions.QuerySelectorAll("button").Select(button => button.GetAttribute("aria-label")));
+    }
+
+    [Fact]
+    public void Render_ShouldAttachOneScriptForTheColumn_WhenTheGridHasManyRows()
+    {
+        var hikes = Enumerable.Range(1, 100).Select(id => new Hike(id, $"Hike {id}")).ToArray();
+
+        var cut = RenderGrid(hikes, Action("Edit"), Action("Delete"));
+
+        Assert.Equal(100, cut.FindAll("[data-part=actions]").Count);
+        Assert.Single(_module.Invocations["attachActionColumn"]);
+        Assert.Single(cut.FindAll("[data-part=actions-ruler]"));
+    }
+
+    [Fact]
+    public void Render_ShouldThrow_WhenAnActionHasNoLabel()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => RenderGrid(Hikes, Action("")));
+
+        Assert.Contains("Label", error.Message);
+    }
+
+    [Fact]
+    public void Render_ShouldThrow_WhenTheColumnIsGivenACellTemplate()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => Render<TbDataGrid<Hike>>(parameters => parameters
+            .Add(grid => grid.Items, Hikes).Add(grid => grid.AriaLabel, "Hikes")
+            .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
+            {
+                builder.OpenComponent<TbActionColumn<Hike>>(0);
+                builder.AddComponentParameter(1, nameof(TbActionColumn<Hike>.Title), "Actions");
+                builder.AddComponentParameter(2, nameof(TbActionColumn<Hike>.CellTemplate),
+                    (RenderFragment<Hike>)(hike => text => text.AddContent(0, hike.Name)));
+                builder.CloseComponent();
+            }))));
+
+        Assert.Contains("CellTemplate", error.Message);
+    }
+
+    private static RenderFragment Action(string label, Func<Hike, bool>? disabled = null,
+        Func<Hike, bool>? visible = null, Action<Hike>? onClick = null) => builder =>
+    {
+        builder.OpenComponent<TbRowAction<Hike>>(0);
+        builder.AddComponentParameter(1, nameof(TbRowAction<Hike>.Label), label);
+        builder.AddComponentParameter(2, nameof(TbRowAction<Hike>.Disabled), disabled);
+        builder.AddComponentParameter(3, nameof(TbRowAction<Hike>.Visible), visible);
+        builder.AddComponentParameter(4, nameof(TbRowAction<Hike>.OnClick),
+            EventCallback.Factory.Create<Hike>(new object(), hike => onClick?.Invoke(hike)));
+        builder.CloseComponent();
+    };
+
+    private IRenderedComponent<TbDataGrid<Hike>> RenderGrid(Hike[] hikes, params RenderFragment[] actions) =>
+        RenderGrid(hikes, new DataGridLabels(), actions);
+
+    private IRenderedComponent<TbDataGrid<Hike>> RenderGrid(Hike[] hikes, DataGridLabels labels,
+        params RenderFragment[] actions) =>
+        Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.Items, hikes)
+            .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.KeySelector, hike => hike.Id)
+            .Add(grid => grid.Labels, labels).Add(grid => grid.ChildContent, (RenderFragment)(builder =>
+            {
+                builder.OpenComponent<TbColumn<Hike, string>>(0);
+                builder.AddComponentParameter(1, nameof(TbColumn<Hike, string>.Field),
+                    (System.Linq.Expressions.Expression<Func<Hike, string>>)(hike => hike.Name));
+                builder.CloseComponent();
+                builder.OpenComponent<TbActionColumn<Hike>>(2);
+                builder.AddComponentParameter(3, nameof(TbActionColumn<Hike>.Title), "Actions");
+                builder.AddComponentParameter(4, nameof(TbActionColumn<Hike>.ChildContent),
+                    (RenderFragment)(content =>
+                    {
+                        foreach (var action in actions)
+                        {
+                            content.AddContent(0, action);
+                        }
+                    }));
+                builder.CloseComponent();
+            })));
+
+    private async Task FitAsync(IRenderedComponent<TbDataGrid<Hike>> cut, int fit)
+    {
+        var listener = (DotNetObjectReference<ActionFitListener>)_module.Invocations["attachActionColumn"].Single()
+            .Arguments[1]!;
+        await cut.InvokeAsync(() => listener.Value.OnFit(fit));
+    }
+
+    private static AngleSharp.Dom.IElement Actions(IRenderedComponent<TbDataGrid<Hike>> cut, string key) =>
+        cut.Find($"tr[data-key='{key}'] [data-part=actions]");
+
+    private static IEnumerable<string?> TabIndexes(IRenderedComponent<TbDataGrid<Hike>> cut, string key) =>
+        Actions(cut, key).QuerySelectorAll("button").Select(button => button.GetAttribute("tabindex"));
+}
