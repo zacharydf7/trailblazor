@@ -1,3 +1,5 @@
 #nullable enable
 Trailblazor.Testing.Playwright.OptionInfo.DisabledReason.get -> string?
 Trailblazor.Testing.Playwright.OptionInfo.DisabledReason.init -> void
+Trailblazor.Testing.Playwright.TbTreeLocator.IsMovableAsync(params string![]! path) -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbAccordionItemLocator.IsExpandedAsync() -> System.Threading.Tasks.Task<bool>!

@@ -184,12 +184,12 @@ internal sealed class ScriptCalls(IServiceProvider services, Func<Func<Task>, Ta
         "The editor suggests no mentions: it needs MentionTriggers and a MentionSearch or MentionItems, and its "
             + "script attaches once it renders interactively.");
 
-    // The HTML a rich text editor handed its script to put in while this call ran, or null when it handed none.
-    public async Task<string?> RichTextInsertAsync(Func<Task> call)
+    // The HTML a rich text editor handed this script function to put in during the call, or null when it handed none.
+    public async Task<string?> RichTextInsertAsync(Func<Task> call, string identifier = "insertCommand")
     {
-        var before = Js.Invocations["insertCommand"].Count;
+        var before = Js.Invocations[identifier].Count;
         await InvokeAsync(call);
-        return Js.Invocations["insertCommand"].Skip(before).Select(put => put.Arguments[0] as string).LastOrDefault();
+        return Js.Invocations[identifier].Skip(before).Select(put => put.Arguments[0] as string).LastOrDefault();
     }
 
     // The events the chat script calls back for the chat whose feed has this id, as the reader nears its top.
@@ -215,6 +215,10 @@ internal sealed class ScriptCalls(IServiceProvider services, Func<Func<Task>, Ta
             services.GetRequiredService<NavigationManager>().NavigateTo(href);
         }
     }
+
+    // Whether the rich text editor with this editing area id hands a paste to the app's TransformPaste.
+    public bool RichTextTransformsPaste(string id) =>
+        richTextEditors().Single(editor => editor.Shown.Id == id).TransformPaste is not null;
 
     // The canonical HTML the script of the rich text editor with this editing area id holds.
     public string RichTextHtml(string id) => richTextEditors().Select(editor => editor.Shown)
@@ -699,14 +703,28 @@ public sealed class TrailblazorMarkup
     public TbTextFieldDriver TextField(string label) => new(() => Field(label, ".tb-text-field input[data-part=input]",
         ".tb-text-field textarea[data-part=input]", "input.tb-code-field__input"), _scripts);
 
+    /// <summary>The <c>TbTextField</c> or <c>TbCodeField</c> that <paramref name="field"/> finds: either its input,
+    /// such as one found by the id the field was given, or an element that holds just one such field, such as one of
+    /// several rows whose fields share their labels. It's found again each time, as with <see cref="Within"/>. Most
+    /// other field helpers take a function in the same way.</summary>
+    public TbTextFieldDriver TextField(Func<IElement> field) => At<TbTextFieldDriver>(field);
+
     /// <summary>The <c>TbSelect</c> or <c>TbMultiSelect</c> with this label, or with this <c>AriaLabel</c> when it
     /// has no label.</summary>
     public TbSelectDriver Select(string label) =>
         new(() => Field(label, "[role=combobox]", "select"), _findAll, _scripts);
 
+    /// <summary>The <c>TbSelect</c> or <c>TbMultiSelect</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbSelectDriver Select(Func<IElement> field) => At<TbSelectDriver>(field);
+
     /// <summary>The <c>TbListBox</c> or <c>TbMultiListBox</c> with this label, or with this <c>AriaLabel</c> when it
     /// has no label.</summary>
     public TbListBoxDriver ListBox(string label) => new(() => Field(label, "[role=listbox]", "select"));
+
+    /// <summary>The <c>TbListBox</c> or <c>TbMultiListBox</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbListBoxDriver ListBox(Func<IElement> field) => At<TbListBoxDriver>(field);
 
     /// <summary>The <c>TbTransferList</c> with this label.</summary>
     public TbTransferListDriver TransferList(string label) => new(() =>
@@ -716,6 +734,10 @@ public sealed class TrailblazorMarkup
         return lists.Count == 1 ? lists[0] : throw new InvalidOperationException(lists.Count == 0
             ? $"No transfer list is labeled \"{label}\"." : $"{lists.Count} transfer lists are labeled \"{label}\".");
     });
+
+    /// <summary>The <c>TbTransferList</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbTransferListDriver TransferList(Func<IElement> field) => At<TbTransferListDriver>(field);
 
     /// <summary>The <c>TbRecurrenceEditor</c> with this label.</summary>
     public TbRecurrenceEditorDriver RecurrenceEditor(string label) => new(() =>
@@ -728,21 +750,47 @@ public sealed class TrailblazorMarkup
             : $"{editors.Count} recurrence editors are labeled \"{label}\".");
     }, _findAll, _scripts);
 
+    /// <summary>The <c>TbRecurrenceEditor</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbRecurrenceEditorDriver RecurrenceEditor(Func<IElement> field) => At<TbRecurrenceEditorDriver>(field);
+
     /// <summary>The <c>TbCheckbox</c> with this label, or with this <c>AriaLabel</c> when it has no label.</summary>
     public TbCheckboxDriver Checkbox(string label) =>
         new(() => Field(label, "input[type=checkbox][data-part=input]:not([role=switch])"));
 
+    /// <summary>The <c>TbCheckbox</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbCheckboxDriver Checkbox(Func<IElement> field) =>
+        new(() => FieldAt(field, ".tb-checkbox input[type=checkbox][data-part=input]"));
+
     /// <summary>The <c>TbSwitch</c> with this label, or with this <c>AriaLabel</c> when it has no label.</summary>
     public TbCheckboxDriver Switch(string label) => new(() => Field(label, "input[type=checkbox][role=switch]"));
+
+    /// <summary>The <c>TbSwitch</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbCheckboxDriver Switch(Func<IElement> field) =>
+        new(() => FieldAt(field, ".tb-switch input[role=switch][data-part=input]"));
 
     /// <summary>The <c>TbCheckboxGroup</c> with this label.</summary>
     public TbCheckboxGroupDriver CheckboxGroup(string label) => new(() => Group(label, "fieldset.tb-checkbox-group"));
 
+    /// <summary>The <c>TbCheckboxGroup</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbCheckboxGroupDriver CheckboxGroup(Func<IElement> field) => At<TbCheckboxGroupDriver>(field);
+
     /// <summary>The <c>TbRadioGroup</c> with this label.</summary>
     public TbRadioGroupDriver RadioGroup(string label) => new(() => Group(label, "fieldset.tb-radio-group"));
 
+    /// <summary>The <c>TbRadioGroup</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbRadioGroupDriver RadioGroup(Func<IElement> field) => At<TbRadioGroupDriver>(field);
+
     /// <summary>The <c>TbRating</c> with this label.</summary>
     public TbRatingDriver Rating(string label) => new(() => Group(label, "fieldset.tb-rating"));
+
+    /// <summary>The <c>TbRating</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbRatingDriver Rating(Func<IElement> field) => At<TbRatingDriver>(field);
 
     /// <summary>The <c>TbToggleGroup</c> or <c>TbMultiToggleGroup</c> with this label, or with this
     /// <c>AriaLabel</c> when it has no label.</summary>
@@ -752,6 +800,10 @@ public sealed class TrailblazorMarkup
                     ? Choices.NameOf(named) : null))
             == label).ToList() is [var group] ? group
             : throw new InvalidOperationException($"Expected one toggle group named \"{label}\"."));
+
+    /// <summary>The <c>TbToggleGroup</c> or <c>TbMultiToggleGroup</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbToggleGroupDriver ToggleGroup(Func<IElement> field) => At<TbToggleGroupDriver>(field);
 
     /// <summary>The <c>TbOverlay</c> with this <c>aria-label</c>, or the only one in the markup when no name is
     /// given. A closed overlay renders nothing, so it is found only while open.</summary>
@@ -779,13 +831,25 @@ public sealed class TrailblazorMarkup
     public TbNumberFieldDriver NumberField(string label) =>
         new(() => Field(label, "input[type=number]", "input[role=spinbutton]:not(.tb-duration-field *)"));
 
+    /// <summary>The <c>TbNumberField</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbNumberFieldDriver NumberField(Func<IElement> field) => At<TbNumberFieldDriver>(field);
+
     /// <summary>The <c>TbDurationField</c> with this label, or with this <c>AriaLabel</c> when it has no label.
     /// </summary>
     public TbDurationFieldDriver DurationField(string label) =>
         new(() => Field(label, ".tb-duration-field input[data-part=input]"));
 
+    /// <summary>The <c>TbDurationField</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbDurationFieldDriver DurationField(Func<IElement> field) => At<TbDurationFieldDriver>(field);
+
     /// <summary>The <c>TbSlider</c> with this label, or with this <c>AriaLabel</c> when it has no label.</summary>
     public TbSliderDriver Slider(string label) => new(() => Field(label, "input[type=range][data-part=input]"));
+
+    /// <summary>The <c>TbSlider</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbSliderDriver Slider(Func<IElement> field) => At<TbSliderDriver>(field);
 
     /// <summary>The <c>TbSplitter</c> separator with this name, such as "Resize Trails".</summary>
     public TbSplitterDriver Splitter(string separator) => new(() =>
@@ -800,29 +864,53 @@ public sealed class TrailblazorMarkup
     public TbRangeSliderDriver RangeSlider(string label) =>
         new(() => Field(label, "input[type=range][data-part=start-thumb]"));
 
+    /// <summary>The <c>TbRangeSlider</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbRangeSliderDriver RangeSlider(Func<IElement> field) => At<TbRangeSliderDriver>(field);
+
     /// <summary>The <c>TbAutocomplete</c> with this label, or with this <c>AriaLabel</c> when it has no label.
     /// </summary>
     public TbAutocompleteDriver Autocomplete(string label) =>
         new(() => Field(label, ".tb-autocomplete input[data-part=input]"), _findAll, _scripts);
+
+    /// <summary>The <c>TbAutocomplete</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbAutocompleteDriver Autocomplete(Func<IElement> field) => At<TbAutocompleteDriver>(field);
 
     /// <summary>The <c>TbMentionInput</c> with this label, or with this <c>AriaLabel</c> when it has no label.
     /// </summary>
     public TbMentionInputDriver MentionInput(string label) =>
         new(() => Field(label, ".tb-mention-input__input"), _findAll, _scripts);
 
+    /// <summary>The <c>TbMentionInput</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbMentionInputDriver MentionInput(Func<IElement> field) => At<TbMentionInputDriver>(field);
+
     /// <summary>The <c>TbCascader</c> with this label, or with this <c>AriaLabel</c> when it has no label.</summary>
     public TbCascaderDriver Cascader(string label) =>
         new(() => Field(label, ".tb-cascader input[data-part=input]"), _findAll);
+
+    /// <summary>The <c>TbCascader</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbCascaderDriver Cascader(Func<IElement> field) => At<TbCascaderDriver>(field);
 
     /// <summary>The <c>TbColorPicker</c> with this label, or with this <c>AriaLabel</c> when it has no label.
     /// </summary>
     public TbColorPickerDriver ColorPicker(string label) =>
         new(() => Field(label, ".tb-color-picker input[data-part=input]"));
 
+    /// <summary>The <c>TbColorPicker</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbColorPickerDriver ColorPicker(Func<IElement> field) => At<TbColorPickerDriver>(field);
+
     /// <summary>The <c>TbFileUpload</c> with this label, or with this <c>AriaLabel</c> when it has no label.
     /// </summary>
     public TbFileUploadDriver FileUpload(string label) =>
         new(() => Field(label, "input[type=file][data-part=input]"), _scripts);
+
+    /// <summary>The <c>TbFileUpload</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbFileUploadDriver FileUpload(Func<IElement> field) => At<TbFileUploadDriver>(field);
 
     /// <summary>The open dialog with this title, or the only open dialog when no title is given: a <c>TbDialog</c> or
     /// <c>TbDrawer</c>, or one from <c>IDialogService</c> such as a confirm. A dialog from the service renders in the
@@ -837,8 +925,16 @@ public sealed class TrailblazorMarkup
     public TbTagInputDriver TagInput(string label) =>
         new(() => Field(label, "input[data-part=input].tb-tag-input__input"));
 
+    /// <summary>The <c>TbTagInput</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbTagInputDriver TagInput(Func<IElement> field) => At<TbTagInputDriver>(field);
+
     /// <summary>The <c>TbCalendar</c> with this label, or with this <c>AriaLabel</c> when it has no label.</summary>
     public TbCalendarDriver Calendar(string label) => new(() => Field(label, ".tb-calendar"));
+
+    /// <summary>The <c>TbCalendar</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbCalendarDriver Calendar(Func<IElement> field) => At<TbCalendarDriver>(field);
 
     /// <summary>The <c>TbSignaturePad</c> with this label, or with this <c>AriaLabel</c> when it has no label.</summary>
     public TbSignaturePadDriver SignaturePad(string label) => new(() =>
@@ -846,10 +942,18 @@ public sealed class TrailblazorMarkup
             && LabelText(named) == label).ToList() is [var pad]
             ? pad : throw new InvalidOperationException($"No signature pad is labeled \"{label}\"."));
 
+    /// <summary>The <c>TbSignaturePad</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbSignaturePadDriver SignaturePad(Func<IElement> field) => At<TbSignaturePadDriver>(field);
+
     /// <summary>The <c>TbRichTextEditor</c> with this label, or with this <c>AriaLabel</c> when it has no label.
     /// </summary>
     public TbRichTextEditorDriver RichTextEditor(string label) =>
         new(() => Field(label, "[role=textbox][contenteditable]"), _findAll, _scripts);
+
+    /// <summary>The <c>TbRichTextEditor</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbRichTextEditorDriver RichTextEditor(Func<IElement> field) => At<TbRichTextEditorDriver>(field);
 
     /// <summary>The <c>TbTour</c> on the page; a page shows one tour at a time.</summary>
     public TbTourDriver Tour() => new(() => _findAll(".tb-tour"));
@@ -859,12 +963,24 @@ public sealed class TrailblazorMarkup
     public TbMarkdownEditorDriver MarkdownEditor(string label) =>
         new(() => Field(label, "textarea.tb-markdown-editor__input"));
 
+    /// <summary>The <c>TbMarkdownEditor</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbMarkdownEditorDriver MarkdownEditor(Func<IElement> field) => At<TbMarkdownEditorDriver>(field);
+
     /// <summary>The <c>TbTimePicker</c> with this label, or with this <c>AriaLabel</c> when it has no label.</summary>
     public TbTimePickerDriver TimePicker(string label) => new(() => Field(label, "input[data-part=input]"));
+
+    /// <summary>The <c>TbTimePicker</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbTimePickerDriver TimePicker(Func<IElement> field) => At<TbTimePickerDriver>(field);
 
     /// <summary>The <c>TbDatePicker</c> with this label, or with this <c>AriaLabel</c> when it has no label.</summary>
     public TbDatePickerDriver DatePicker(string label) =>
         new(() => Field(label, "input[data-format]", "input[type=date][data-static]:not(.tb-calendar__input)"));
+
+    /// <summary>The <c>TbDatePicker</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbDatePickerDriver DatePicker(Func<IElement> field) => At<TbDatePickerDriver>(field);
 
     /// <summary>The <c>TbDateTimePicker</c> with this label, or with this <c>AriaLabel</c> when it has no label.
     /// </summary>
@@ -872,10 +988,18 @@ public sealed class TrailblazorMarkup
         new(() => Field(label, "[role=group][data-format]:has([data-part=time-input])",
             "input[type=datetime-local][data-static]"));
 
+    /// <summary>The <c>TbDateTimePicker</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbDateTimePickerDriver DateTimePicker(Func<IElement> field) => At<TbDateTimePickerDriver>(field);
+
     /// <summary>The <c>TbDateRangePicker</c> with this label, or with this <c>AriaLabel</c> when it has no label.
     /// </summary>
     public TbDateRangePickerDriver DateRangePicker(string label) =>
         new(() => Field(label, "[role=group][data-format]:has([data-part=end-input])"));
+
+    /// <summary>The <c>TbDateRangePicker</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbDateRangePickerDriver DateRangePicker(Func<IElement> field) => At<TbDateRangePickerDriver>(field);
 
     /// <summary>The <c>TbPagination</c> with this accessible name, or the only one in the markup when no name is
     /// given.</summary>
@@ -1276,6 +1400,10 @@ public sealed class TrailblazorMarkup
     public TbTreeSelectDriver TreeSelect(string label) =>
         new(() => Field(label, ".tb-tree-select__trigger"), _findAll);
 
+    /// <summary>The <c>TbTreeSelect</c> or <c>TbMultiTreeSelect</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbTreeSelectDriver TreeSelect(Func<IElement> field) => At<TbTreeSelectDriver>(field);
+
     /// <summary>The <c>TbTreeView</c> with this accessible name, or the only tree in the markup when no name is given.
     /// </summary>
     public TbTreeDriver Tree(string? name = null) => new(() =>
@@ -1382,6 +1510,28 @@ public sealed class TrailblazorMarkup
                 : $"None of the {labels.Count} fields labeled \"{label}\" is the kind asked for."),
             _ => throw new InvalidOperationException($"{fields.Count} fields are labeled \"{label}\"."),
         };
+    }
+
+    // The field the function finds, by the selector All uses for its kind, so the parts of other fields don't count.
+    private TDriver At<TDriver>(Func<IElement> field)
+    {
+        var (selector, create) = Kinds[typeof(TDriver)];
+        return (TDriver)create(this, () => FieldAt(field, selector));
+    }
+
+    // The element itself, such as a field's input found by its id, or the one control of the kind asked for inside it.
+    private static IElement FieldAt(Func<IElement> find, string controls)
+    {
+        var element = find();
+        if (element.Matches(controls))
+        {
+            return element;
+        }
+
+        var inside = element.QuerySelectorAll(controls).Where(found => found.Matches(Unowned)).ToList();
+        return inside.Count == 1 ? inside[0] : throw new InvalidOperationException(inside.Count == 0
+            ? "The element given isn't a field of the kind asked for, and holds none."
+            : $"The element given holds {inside.Count} fields of the kind asked for.");
     }
 
     // A checkbox's label holds its input. A label's for names only what a browser labels, not a div with a role.
@@ -2497,6 +2647,9 @@ public sealed class TbAccordionItemDriver
 
     /// <summary>The header's button, whose <c>aria-expanded</c> says whether the item is open.</summary>
     public IElement Trigger => _trigger();
+
+    /// <summary>Whether the item is open.</summary>
+    public bool IsExpanded => Trigger.GetAttribute("aria-expanded") == "true";
 
     private static IElement Find(string header, Func<string, IReadOnlyList<IElement>> findAll)
     {
@@ -6195,6 +6348,22 @@ public sealed class TbRichTextEditorDriver : TbFieldDriver
     public async Task EnterAsync(string html) =>
         await Unlocked().TriggerEventAsync("ontbrichtextchange", new RichTextChangeEventArgs { Html = html });
 
+    /// <summary>Pastes this HTML, through the same event the editor's script raises in a browser, and returns the HTML
+    /// the editor would put in at the caret: what the app's <c>TransformPaste</c> returns. bUnit runs no script, so the
+    /// editor's text and value stay as they are. An editor without a <c>TransformPaste</c> throws, since a browser
+    /// puts its paste in without it, and so does a disabled or read-only one, since the user can't change it.</summary>
+    public async Task<string?> PasteAsync(string html)
+    {
+        if (!_scripts.RichTextTransformsPaste(_find().Id!))
+        {
+            throw new InvalidOperationException("The editor has no TransformPaste, so a browser puts a paste in "
+                + "without the app; enter the HTML with EnterAsync to test what the editor keeps.");
+        }
+
+        return await _scripts.RichTextInsertAsync(() => Unlocked().TriggerEventAsync("ontbrichtextpaste",
+            new RichTextChangeEventArgs { Html = html }), "insertPasted");
+    }
+
     /// <summary>The canonical HTML of the editor's text: only the formats the editor allows, written the same way
     /// whatever HTML put them in.</summary>
     public string Html => _scripts.RichTextHtml(_find().Id!);
@@ -6481,6 +6650,9 @@ public sealed class TbTreeDriver
 
     /// <summary>Every row at this path, for rows that share their text. Their parents must be open.</summary>
     public IReadOnlyList<IElement> Items(params string[] path) => Find([.. _branch, .. path]);
+
+    /// <summary>Whether the user can drag the row at this path.</summary>
+    public bool IsMovable(params string[] path) => Item(path).HasAttribute("data-draggable");
 
     private IElement At(string[] path) => Find(path).FirstOrDefault()
         ?? throw new InvalidOperationException($"No row shows at {string.Join(" > ", path)}.");

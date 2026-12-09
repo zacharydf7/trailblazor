@@ -220,13 +220,124 @@ public class TrailblazorMarkupTests : BunitContext
             }).AddChildContent("Tent, stove"));
 
         await cut.Tb().AccordionItem(() => cut.Find("#gear")).ExpandAsync();
-        var opened = cut.Find("button").GetAttribute("aria-expanded");
+        var opened = cut.Tb().AccordionItem(() => cut.Find("#gear")).IsExpanded;
         await cut.Tb().AccordionItem(() => cut.Find("button")).CollapseAsync();
 
-        Assert.Equal(("true", "false"), (opened, cut.Find("button").GetAttribute("aria-expanded")));
+        Assert.Equal((true, false), (opened, cut.Tb().AccordionItem(() => cut.Find("button")).IsExpanded));
+        Assert.Equal("false", cut.Find("button").GetAttribute("aria-expanded"));
         Assert.Throws<InvalidOperationException>(() => cut.Tb().AccordionItem(() => cut.Find("#gear-title")).Trigger);
         Assert.Throws<InvalidOperationException>(
             () => cut.Tb().AccordionItem(() => cut.Find("[role=region]")).Trigger);
+    }
+
+    [Fact]
+    public async Task NumberField_ShouldFindTheFieldByAnElement_WhenRowsOfFieldsShareTheirLabels()
+    {
+        int? red = null, blue = null;
+        var cut = Render(builder =>
+        {
+            builder.OpenElement(0, "section");
+            foreach (var (row, set) in new (string, Action<int?>)[] { ("red", v => red = v), ("blue", v => blue = v) })
+            {
+                builder.OpenElement(0, "div");
+                builder.AddAttribute(1, "id", $"row-{row}");
+                builder.OpenComponent<TbNumberField<int?>>(2);
+                builder.AddComponentParameter(3, nameof(TbNumberField<int?>.Label), "Count");
+                builder.AddComponentParameter(4, nameof(TbNumberField<int?>.ValueChanged),
+                    EventCallback.Factory.Create(this, set));
+                builder.AddAttribute(5, "id", row);
+                builder.CloseComponent();
+                builder.CloseElement();
+            }
+            builder.CloseElement();
+        });
+
+        await cut.Tb().NumberField(() => cut.Find("#red")).EnterAsync("12");
+        await cut.Tb().NumberField(() => cut.Find("#row-blue")).EnterAsync("7");
+
+        Assert.Equal((12, 7), (red, blue));
+        var failure = Assert.Throws<InvalidOperationException>(
+            () => cut.Tb().NumberField(() => cut.Find("section")).Text);
+        Assert.Equal("The element given holds 2 fields of the kind asked for.", failure.Message);
+    }
+
+    [Fact]
+    public async Task NumberField_ShouldSkipTheFieldsAnotherComponentRendersForItself_WhenFoundInsideAnElement()
+    {
+        int? count = null;
+        var cut = Render(builder =>
+        {
+            builder.OpenElement(0, "div");
+            builder.AddAttribute(1, "id", "row");
+            builder.OpenComponent<TbRecurrenceEditor>(2);
+            builder.AddComponentParameter(3, nameof(TbRecurrenceEditor.Label), "Repeat");
+            builder.AddComponentParameter(4, nameof(TbRecurrenceEditor.Value), "FREQ=DAILY;INTERVAL=2");
+            builder.CloseComponent();
+            builder.OpenComponent<TbNumberField<int?>>(5);
+            builder.AddComponentParameter(6, nameof(TbNumberField<int?>.Label), "Count");
+            builder.AddComponentParameter(7, nameof(TbNumberField<int?>.ValueChanged),
+                EventCallback.Factory.Create<int?>(this, value => count = value));
+            builder.CloseComponent();
+            builder.CloseElement();
+        });
+
+        await cut.Tb().NumberField(() => cut.Find("#row")).EnterAsync("5");
+
+        Assert.Equal(5, count);
+    }
+
+    [Fact]
+    public async Task Select_ShouldFindTheSelectInARow_WhenItsFilterAndATimePickerAreComboboxesToo()
+    {
+        string? size = null;
+        TimeOnly? start = null;
+        var cut = Render(builder =>
+        {
+            builder.OpenElement(0, "div");
+            builder.AddAttribute(1, "id", "row");
+            builder.OpenComponent<TbSelect<string>>(2);
+            builder.AddComponentParameter(3, nameof(TbSelect<string>.Label), "Size");
+            builder.AddComponentParameter(4, nameof(TbSelect<string>.Filterable), true);
+            builder.AddComponentParameter(5, nameof(TbSelect<string>.Items), new[] { "Small", "Large" });
+            builder.AddComponentParameter(6, nameof(TbSelect<string>.ValueChanged),
+                EventCallback.Factory.Create(this, (string? value) => size = value));
+            builder.CloseComponent();
+            builder.OpenComponent<TbTimePicker<TimeOnly>>(7);
+            builder.AddComponentParameter(8, nameof(TbTimePicker<TimeOnly>.Label), "Start");
+            builder.AddComponentParameter(9, nameof(TbTimePicker<TimeOnly>.ValueChanged),
+                EventCallback.Factory.Create(this, (TimeOnly? time) => start = time));
+            builder.CloseComponent();
+            builder.CloseElement();
+        });
+
+        await cut.Tb().Select(() => cut.Find("#row")).ChooseAsync("Large");
+        await cut.Tb().TimePicker(() => cut.Find("#row")).ChooseAsync(new TimeOnly(9, 30));
+
+        Assert.Equal(("Large", new TimeOnly(9, 30)), (size, start));
+    }
+
+    [Fact]
+    public async Task RichTextEditor_ShouldRefuseToPaste_WhenItHasNoTransformPaste()
+    {
+        var cut = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Notes"));
+
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => cut.Tb().RichTextEditor("Notes").PasteAsync("<p>map</p>"));
+
+        Assert.StartsWith("The editor has no TransformPaste", failure.Message);
+    }
+
+    [Fact]
+    public async Task RichTextEditor_ShouldHandBackWhatTheTransformMakesOfAPaste_WhenPasted()
+    {
+        var cut = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Notes")
+            .Add(editor => editor.TransformPaste, document => new RichTextDocument(document.Paragraphs
+                .Select(paragraph => new RichTextParagraph([new RichTextRun(paragraph.Text.ToUpperInvariant())])))));
+
+        var pasted = await cut.Tb().RichTextEditor("Notes").PasteAsync("<p><b>trail</b> map</p>");
+
+        Assert.Equal("<p>TRAIL MAP</p>", pasted);
+        Assert.Equal("", cut.Tb().RichTextEditor("Notes").Html);
     }
 
     [Fact]

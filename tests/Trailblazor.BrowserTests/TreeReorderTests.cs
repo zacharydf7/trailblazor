@@ -22,6 +22,16 @@ public class TreeReorderTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task IsMovableAsync_ShouldSayWhetherTheUserCanDragTheRow_WhenItemMovableAllowsSome(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/tree-view");
+
+        var tree = page.Tb().Tree("Packing order");
+
+        Assert.Equal((false, true), (await tree.IsMovableAsync("Tent"), await tree.IsMovableAsync("Map")));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Tree_ShouldMoveARowAfterTheBottomHalf_WhenOnlyBeforeAndAfterAreAllowed(string browser)
     {
         var page = await OpenAsync(browser, "/examples/tree-view");

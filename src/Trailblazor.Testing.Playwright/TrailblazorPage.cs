@@ -1813,6 +1813,10 @@ public sealed class TbTreeLocator(ILocator scope, ILocator tree)
     /// do, it is the first.</summary>
     public Task<ILocator> ItemAsync(params string[] path) => RowAsync(path);
 
+    /// <summary>Whether the user can drag the row at this path.</summary>
+    public async Task<bool> IsMovableAsync(params string[] path) =>
+        await (await RowAsync(path)).GetAttributeAsync("data-draggable") is not null;
+
     /// <summary>Every row at this path, for rows that share their text, such as several "P" rows under a heading. Their
     /// parents must be open. A virtualized tree doesn't render every row, so it can't list them.</summary>
     public async Task<IReadOnlyList<ILocator>> ItemsAsync(params string[] path)

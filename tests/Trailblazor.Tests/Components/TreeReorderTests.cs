@@ -42,6 +42,16 @@ public class TreeReorderTests : BunitContext
     }
 
     [Fact]
+    public void IsMovable_ShouldSayWhetherTheUserCanDragTheRow_WhenItemMovableAllowsSome()
+    {
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.ItemMovable, place => place.Name != "South"));
+
+        var tree = cut.Tb().Tree();
+
+        Assert.Equal((true, false), (tree.IsMovable("North"), tree.IsMovable("South")));
+    }
+
+    [Fact]
     public void Render_ShouldLetNoRowMove_WhenOnMoveIsNotSet()
     {
         var cut = Render<TbTreeView<Place, int>>(parameters => parameters.Add(tree => tree.Items, Nested)

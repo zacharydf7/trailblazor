@@ -91,6 +91,19 @@ public class AccordionTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task IsExpandedAsync_ShouldSayWhetherTheItemIsOpen_WhenItIsClosedAndOpened(string browser)
+    {
+        var page = await OpenAsync(browser, "/accordion-item");
+        var item = page.Tb().AccordionItem("Reviews");
+
+        await item.CollapseAsync();
+        var closed = await item.IsExpandedAsync();
+        await item.ExpandAsync();
+
+        Assert.Equal((false, true), (closed, await item.IsExpandedAsync()));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task AccordionItem_ShouldLeaveFocusAlone_WhenCodeClosesItWithFocusOutsideItsPanel(string browser)
     {
         var page = await OpenAsync(browser, "/accordion");

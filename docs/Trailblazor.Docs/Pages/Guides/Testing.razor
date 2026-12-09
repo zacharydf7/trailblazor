@@ -183,6 +183,15 @@
                         </td>
                     </tr>
                     <tr>
+                        <th scope="row"><code>NumberField(() =&gt; element)</code></th>
+                        <td>
+                            For fields that share a label, finds a field by its control, such as
+                            <code>NumberField(() =&gt; cut.Find("#red"))</code> for a field with that id, or by an
+                            element that holds just one such field. Most field helpers take a function this way, as the
+                            Playwright helpers take a locator; the in-place editor and speech-to-text helpers don't.
+                        </td>
+                    </tr>
+                    <tr>
                         <th scope="row"><code>All&lt;TbSelectDriver&gt;()</code></th>
                         <td>
                             Lists every field, toggle group, button, link, data grid, tree or tabs of one kind in the
@@ -281,6 +290,15 @@
                             with that text. <code>LanguageOf(text, run)</code> reads the language of the run whose
                             text is <code>run</code> in that paragraph: its own, such as a word in another language,
                             or else the paragraph's.
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>RichTextEditor(label).PasteAsync(html)</code></th>
+                        <td>
+                            Hands back what the editor would put in at the caret for this pasted HTML, as the app's
+                            <code>TransformPaste</code> changes it. bUnit runs no script, so the editor's text doesn't
+                            change. It throws for an editor without a <code>TransformPaste</code>; test what such an
+                            editor keeps with <code>EnterAsync</code>.
                         </td>
                     </tr>
                     <tr>
@@ -389,6 +407,7 @@
                             <code>ExpandAsync</code>, <code>CollapseAsync</code>, <code>SelectAsync</code>,
                             <code>CheckAsync</code>, <code>ActivateAsync</code> and the drag steps
                             <code>DragBeforeAsync</code>, <code>DragAfterAsync</code> and <code>DragIntoAsync</code>.
+                            <code>IsMovable(path)</code> says whether the user can drag a row.
                             <code>Texts</code> reads the rows that show, with each text as the app gives it, spaces
                             included, so a text it returns works in a path. <code>Row(text)</code> finds the one row
                             that shows a text at any depth, and <code>Branch(path)</code> scopes the helpers to a row's
@@ -444,8 +463,8 @@
                             is its full name, or just its title when the header also shows a badge. For a header
                             built from <code>TitleContent</code>, pass a function that finds the item or its header's
                             button, such as <code>AccordionItem(() =&gt; cut.Find("#gear"))</code> for an item with
-                            that id. <code>Error</code> reads the item's error the same way as <code>ErrorOf</code> on
-                            tabs.
+                            that id. <code>IsExpanded</code> reads whether it's open, and <code>Error</code> reads the
+                            item's error the same way as <code>ErrorOf</code> on tabs.
                         </td>
                     </tr>
                     <tr>
@@ -1682,7 +1701,8 @@
             When a select, color picker, text field, number field or autocomplete shares its label with others, as in
             the rows of an editable list, pass a locator instead of the label, such as
             <code>page.Tb().Select(row.GetByLabel("Size"))</code>, or scope the helpers to the row with
-            <code>row.Tb()</code>. In bUnit, <code>cut.Tb().Within(() =&gt; row)</code> scopes them the same way.
+            <code>row.Tb()</code>. In bUnit, scope them with <code>cut.Tb().Within(() =&gt; row)</code>, or pass a
+            function that finds the field, such as <code>cut.Tb().Select(() =&gt; cut.Find("#size"))</code>.
         </DocsCallout>
         <TbText>
             Check what a helper's action changes, such as a value shown elsewhere on the page, with Playwright's
@@ -2497,6 +2517,10 @@
             name or have none, as <code>page.Tb().Tabs(page.Locator("#views"))</code>; point it at the element their
             id goes on, which for a menu is its trigger.
         </TbText>
+        <TbText>
+            In bUnit, most field helpers take a function that finds the field instead of a locator, as
+            <code>cut.Tb().Slider(() =&gt; cut.Find("#pace"))</code>.
+        </TbText>
         <CodeBlock Label="Finding components" Code="@Locators" />
 
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Types for your own helpers</TbText>
@@ -2732,7 +2756,8 @@
             + "app has run its `PageChanged`, and `PageAsync()` reads the current one."),
         new("Tree", "Its name", "`Tree(name)` expands, collapses, selects, checks, activates and drags rows by the "
             + "texts along their path, waiting each time until the app has run its callback; a drag that lands "
-            + "nowhere, such as onto one of the moving rows, returns at once. `TextsAsync()` reads the rows that show, "
+            + "nowhere, such as onto one of the moving rows, returns at once. `IsMovableAsync(path)` says whether the "
+            + "user can drag a row. `TextsAsync()` reads the rows that show, "
             + "with each text as the app gives it, spaces included, so a text it returns works in a path; "
             + "`RowAsync(text)` finds the one row that shows a text at any depth, and `Branch(path)` scopes the "
             + "helpers to a row's branch, with paths that start inside it. `ExpandAllAsync()` opens this tree's rows "
@@ -2781,7 +2806,8 @@
             + "helpers, such as `Sortable(name).MoveToListAsync(item, \"Trash\")`."),
         new("Accordion", "An item's header, or its title alone beside a badge",
             "`AccordionItem(header).ExpandAsync()` opens the item, waits until the app's `ExpandedChanged` has run "
-            + "and it is open, and hands back its panel; `CollapseAsync()` closes it. `ErrorAsync()` reads the "
+            + "and it is open, and hands back its panel; `CollapseAsync()` closes it, and `IsExpandedAsync()` reads "
+            + "whether it's open. `ErrorAsync()` reads the "
             + "item's error: its `Error`, \"Has errors\" for an `Invalid` item, or null. For a header built from "
             + "`TitleContent`, pass a locator for the item or its header's button instead of the header."),
         new("Tooltip", "Its trigger, or its trigger's name", "`Tooltip(trigger).TextAsync()` rests the pointer on "

@@ -162,6 +162,8 @@ public class DriverParityTests
             + "paragraph's direction, which only a browser runs; bUnit enters the HTML with dir with EnterAsync",
         ["TbRichTextEditorLocator.InsertPageBreak(String)"] = "the editor's script puts in the page break on "
             + "Ctrl+Enter, which only a browser runs; bUnit enters the HTML with EnterAsync",
+        ["TbRichTextEditorDriver.Paste(String)"] = "it hands back what TransformPaste makes of a paste, since bUnit "
+            + "runs no script to put it in; a browser test pastes into the real editor",
         ["TbBackToTopLocator.IsShown()"] = "it shows once the page scrolls, which only a browser does",
         ["TbTextDriver.SetCut(Boolean)"] = "only a browser measures whether MaxLines cuts text off; Playwright's "
             + "IsCutAsync waits for that measurement",

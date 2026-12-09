@@ -11474,7 +11474,8 @@ public static class ExampleCatalog
                     + "pattern, so `EnterAsync(\"378282246310005\")` shows \"3782 822463 10005\" in bUnit as in the "
                     + "browser. bUnit runs no script, so it shows the fitted text once the text is committed.",
                 "For fields that share a label, pass a locator in Playwright, as "
-                    + "`TextField(row.GetByLabel(\"Name\"))`.",
+                    + "`TextField(row.GetByLabel(\"Name\"))`, or a function in bUnit, as "
+                    + "`TextField(() => cut.Find(\"#name\"))`.",
                 "A field with `UpdateDelay` takes its value once typing pauses, so assert with Playwright's "
                     + "`Expect`, which waits, or press Enter to update it at once.",
                 "In bUnit, which runs no browser, a field with `UpdateDelay` takes its value on each input, so "
@@ -11692,7 +11693,8 @@ public static class ExampleCatalog
                     + "returns the document to put in. This example keeps the formats but drops the links. A "
                     + "paragraph's `WithRuns` gives the same kind of paragraph with other runs, so the function "
                     + "needn't know how each kind is made. It's a plain function, so test it on a "
-                    + "`RichTextDocument` without rendering the editor.",
+                    + "`RichTextDocument` without rendering the editor, or in the editor with bUnit's "
+                    + "`PasteAsync(html)`.",
                     typeof(RichTextEditorPasteExample)),
                 new("without-a-toolbar", "Without a toolbar", "`ShowToolbar=\"false\"` hides the toolbar for a small "
                     + "field. The shortcuts and paste still apply the formats it allows.",
@@ -12138,7 +12140,8 @@ public static class ExampleCatalog
                     + "has the value.",
                 "In bUnit, `MentionAsync` replaces the editor's text with the typed text and the mention, and runs "
                     + "the app's `MentionSearch` or filters `MentionItems` as in a browser.",
-                "`TransformPaste` is a plain function, so test it on a `RichTextDocument` without the editor.",
+                "`TransformPaste` is a plain function, so test it on a `RichTextDocument` without the editor. To "
+                    + "test it in the editor in bUnit, `PasteAsync(html)` hands back what the editor would put in.",
                 "To find and replace in Playwright, press `ControlOrMeta+f` in `RichTextEditor(label).Input`, then "
                     + "work in the `group` named \"Find and replace\".",
                 "In the \"Find and replace\" group, fill the \"Find\" and \"Replace with\" textboxes and click "
@@ -12628,7 +12631,8 @@ public static class ExampleCatalog
                 "`Text` (`TextAsync()` in Playwright) reads what the field shows, and `Value` (`ValueAsync()`) the "
                     + "number it holds as a `decimal?`, whatever culture and format show it.",
                 "For fields that share a label, pass a locator in Playwright, as "
-                    + "`NumberField(row.GetByLabel(\"Count\"))`.",
+                    + "`NumberField(row.GetByLabel(\"Count\"))`, or a function in bUnit, as "
+                    + "`NumberField(() => cut.Find(\"#count\"))`.",
                 "Without a `Format`, the field reads what was typed through its own change event, which bUnit's "
                     + "`Change` doesn't reach.",
                 "In bUnit, `await cut.Tb().NumberField(\"Quantity\").EnterAsync(\"3\")` from `Trailblazor.Testing` "
@@ -13981,7 +13985,7 @@ public static class ExampleCatalog
                     + "own name.",
                 "For selects that share a label, as in rows of an editable list, pass a locator instead: "
                     + "`page.Tb().Select(row.GetByLabel(\"Size\"))`, or `page.Locator(\"#size\")` for one with an "
-                    + "`id`.",
+                    + "`id`. In bUnit, pass a function, as `cut.Tb().Select(() => cut.Find(\"#size\"))`.",
                 "In bUnit, `await cut.Tb().Select(\"Shipping\").ChooseAsync(\"Express (1 day)\")` from "
                     + "`Trailblazor.Testing` does the same, and `cut.Tb().Select(\"Shipping\").Text` reads what it "
                     + "shows.",
@@ -14552,7 +14556,8 @@ public static class ExampleCatalog
                 "Only the first `MaxItems` matches, 50 by default, become options, so type enough to bring the one "
                     + "you want into the list.",
                 "For fields that share a label, pass a locator in Playwright, as "
-                    + "`Autocomplete(row.GetByLabel(\"Town\"))`.",
+                    + "`Autocomplete(row.GetByLabel(\"Town\"))`, or a function in bUnit, as "
+                    + "`Autocomplete(() => cut.Find(\"#town\"))`.",
             ],
             Telemetry =
             [
@@ -14988,7 +14993,8 @@ public static class ExampleCatalog
                 "`await page.Tb().ColorPicker(\"Trail marker\").ChooseAsync(\"#d1242f\")` from "
                     + "`Trailblazor.Testing.Playwright` types the color and waits until the field has taken it.",
                 "For pickers that share a label, pass a locator in Playwright, as "
-                    + "`ColorPicker(row.GetByLabel(\"Color\"))`.",
+                    + "`ColorPicker(row.GetByLabel(\"Color\"))`, or a function in bUnit, as "
+                    + "`ColorPicker(() => cut.Find(\"#color\"))`.",
                 "In bUnit, `cut.Tb().ColorPicker(\"Trail marker\").ChooseAsync(\"#d1242f\")` types and commits the "
                     + "color.",
                 "`ValueAsync()`, or `Value` in bUnit, reads the color the field holds.",
@@ -15838,7 +15844,8 @@ public static class ExampleCatalog
                     + "duration the field shows as a `TimeSpan?`, rounded to the units it writes (the minute, or the "
                     + "second with `ShowSeconds`), or null while it's empty or holds text that isn't a duration.",
                 "For fields that share a label, pass a locator in Playwright, as "
-                    + "`DurationField(row.GetByLabel(\"Hours\"))`.",
+                    + "`DurationField(row.GetByLabel(\"Hours\"))`, or a function in bUnit, as "
+                    + "`DurationField(() => cut.Find(\"#hours\"))`.",
                 "On a static page, Playwright's `EnterAsync` fills the box, which posts with its form, and bUnit's "
                     + "throws, since nothing would read the text.",
             ],
@@ -20190,7 +20197,7 @@ public static class ExampleCatalog
                 "An item's `data-state` reads `opening` or `closing` while its panel moves, then `open` or `closed`.",
                 "On a static page, click the item's header instead.",
                 "In bUnit, `cut.Tb().AccordionItem(\"Sizing\")` from `Trailblazor.Testing` has the same "
-                    + "`ExpandAsync` and `CollapseAsync`.",
+                    + "`ExpandAsync`, `CollapseAsync` and `IsExpanded`.",
                 "bUnit runs no script, so an item the helper opens or closes there stays `opening` or `closing`.",
                 "Both packages find an item by its header's full name, or by its title alone when the header also "
                     + "shows a badge, such as \"Reviews\" beside a count.",
@@ -20199,7 +20206,8 @@ public static class ExampleCatalog
                     + "`AccordionItem(() => cut.Find(\"#gear\"))` in bUnit.",
                 "In both packages, `Trigger` is the header's button, whose `aria-expanded` says whether the item is "
                     + "open.",
-                "To test an app's Expand all button, click it, then read each item's `Trigger` `aria-expanded`.",
+                "`IsExpandedAsync()` in Playwright and `IsExpanded` in bUnit say whether the item is open.",
+                "To test an app's Expand all button, click it, then check each item's `IsExpandedAsync()`.",
                 "The item helper's `Error` in bUnit and `ErrorAsync()` in Playwright return the item's `Error`, "
                     + "\"Has errors\" for an `Invalid` item, or null.",
             ],
@@ -20872,7 +20880,8 @@ public static class ExampleCatalog
                 "`RowAsync(text)` finds the one row that shows a text, at any depth, and `TextsAsync()` reads the "
                     + "texts of the rows that show, in order.",
                 "`Branch(\"River valley\")` gives the same helpers with paths that start inside that row.",
-                "`DragBeforeAsync`, `DragAfterAsync` and `DragIntoAsync` drag one row's path onto another's.",
+                "`DragBeforeAsync`, `DragAfterAsync` and `DragIntoAsync` drag one row's path onto another's, and "
+                    + "`IsMovableAsync(path)` says whether the user can drag the row.",
                 "`MoveUpAsync`, `MoveDownAsync`, `MoveInAsync` and `MoveOutAsync` move the row at a path through its "
                     + "handle's menu, in bUnit and Playwright. They throw when the row has no handle, or the menu "
                     + "doesn't offer the move or has it turned off.",
@@ -20907,8 +20916,8 @@ public static class ExampleCatalog
                     + "screenshots.",
                 "In bUnit, `cut.Tb().Tree(\"Trails by region\")` from `Trailblazor.Testing` has the same "
                     + "`ExpandAsync`, `CollapseAsync`, `ExpandAllAsync`, `SelectAsync`, `CheckAsync`, "
-                    + "`ActivateAsync`, `Branch`, `DragBeforeAsync`, `DragAfterAsync`, `DragIntoAsync`, and the move "
-                    + "and rename helpers.",
+                    + "`ActivateAsync`, `Branch`, `DragBeforeAsync`, `DragAfterAsync`, `DragIntoAsync`, the move "
+                    + "and rename helpers, and `IsMovable`.",
                 "In bUnit, `Texts` reads the rows that show, and `Row`, `Item` and `Items` find rows.",
                 "A bUnit drag step moves what a drag in the browser would, selected rows included, and goes through "
                     + "`CanMove` and `OnMove`.",
