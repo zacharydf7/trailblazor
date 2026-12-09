@@ -561,6 +561,8 @@
              aria-level="@tree?.Level" aria-posinset="@tree?.Position" aria-setsize="@tree?.SetSize"
              aria-expanded="@(tree?.Open is { } open ? open ? "true" : "false" : null)"
              aria-busy="@(tree?.Loading == true ? "true" : null)"
+             data-move-positions="@(tree is not null && TreeRowMovePositions is not null && CanMoveTreeRows
+                                        ? TreePositionsAt(item).ToAttribute() : null)"
              data-parent-row="@(Virtualize && tree is { ParentIndex: >= 0 } place ? RowsAboveBody + place.ParentIndex + 1
                                  : null)"
              data-tb-focus-root="@(EditMode == GridEditMode.Row && RowEditOf(key) is not null ? "edit" : null)"

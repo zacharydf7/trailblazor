@@ -1,0 +1,52 @@
+@* A folder takes a drop before it, after it or into it; a file only before or after it. *@
+<TbDataGrid TItem="Entry" Items="_entries" AriaLabel="Trip documents" KeySelector="entry => entry.Name"
+            ChildrenSelector="entry => entry.Children" @bind-ExpandedParents="_open" OnTreeMove="Move"
+            TreeRowMovePositions="PositionsAt">
+    <TbColumn Field="entry => entry.Name" />
+    <TbColumn Field="entry => entry.Kind" />
+</TbDataGrid>
+
+@code {
+    private readonly List<Entry> _entries =
+    [
+        new("Maps", [new("Ridge map")]),
+        new("Budget"),
+        new("Packing list"),
+        new("Notes"),
+    ];
+
+    private IReadOnlyCollection<Entry> _open = [];
+
+    private sealed record Entry(string Name, List<Entry>? Children = null)
+    {
+        public string Kind => Children is null ? "File" : "Folder";
+    }
+
+    private static TreeMovePositions PositionsAt(Entry entry) => entry.Children is null
+        ? TreeMovePositions.Before | TreeMovePositions.After : TreeMovePositions.All;
+
+    private void Move(TreeMove<Entry> move)
+    {
+        // Target is null only for a move into an empty tree view from another list of a MoveGroup, never here.
+        var target = move.Target!;
+        foreach (var entry in move.Items)
+        {
+            ListOf(entry).Remove(entry);
+        }
+
+        if (move.Position == TreeMovePosition.Inside)
+        {
+            target.Children!.AddRange(move.Items);
+            return;
+        }
+
+        var siblings = ListOf(target);
+        siblings.InsertRange(siblings.IndexOf(target) + (move.Position == TreeMovePosition.After ? 1 : 0), move.Items);
+    }
+
+    // The list that holds the entry: a folder's, or the top one.
+    private List<Entry> ListOf(Entry entry) => Lists(_entries).First(list => list.Contains(entry));
+
+    private static IEnumerable<List<Entry>> Lists(List<Entry> entries) =>
+        entries.Select(entry => entry.Children).OfType<List<Entry>>().SelectMany(Lists).Prepend(entries);
+}

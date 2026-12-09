@@ -3173,20 +3173,21 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
 
     /// <summary>Drags the row <paramref name="row"/> matches by its handle onto the top half of the row
     /// <paramref name="target"/> matches, to move it just before that row, and waits for the app's answer. In a tree
-    /// grid it drops on the row's top edge, which goes before the row or where the grid's <c>TreeMovePositions</c>
-    /// sends that edge. Both rows must be on the page shown.</summary>
+    /// grid it drops on the row's top edge, which goes before the row or where the grid's <c>TreeMovePositions</c> and
+    /// <c>TreeRowMovePositions</c> send that edge. Both rows must be on the page shown.</summary>
     public Task DragRowBeforeAsync(GridRowMatch row, GridRowMatch target) => DragRowAsync(row, target, 0.1f);
 
     /// <summary>Drags the row <paramref name="row"/> matches by its handle onto the bottom half of the row
     /// <paramref name="target"/> matches, to move it just after that row, and waits for the app's answer. In a tree
     /// grid it drops on the row's bottom edge, which goes after the row, above the first child of an open row, or
-    /// where the grid's <c>TreeMovePositions</c> sends that edge. Both rows must be on the page shown.</summary>
+    /// where the grid's <c>TreeMovePositions</c> and <c>TreeRowMovePositions</c> send that edge. Both rows must be on
+    /// the page shown.</summary>
     public Task DragRowAfterAsync(GridRowMatch row, GridRowMatch target) => DragRowAsync(row, target, 0.9f);
 
     /// <summary>Drags the tree grid row <paramref name="row"/> matches by its handle onto the middle of the row
-    /// <paramref name="target"/> matches, to move it into that row, or where the grid's <c>TreeMovePositions</c> sends
-    /// the middle, and waits for the app's answer. Both rows must be showing. Throws for a grid that isn't a tree grid
-    /// with an <c>OnTreeMove</c>.</summary>
+    /// <paramref name="target"/> matches, to move it into that row, or where the grid's <c>TreeMovePositions</c> and
+    /// <c>TreeRowMovePositions</c> send the middle, and waits for the app's answer. Both rows must be showing. Throws
+    /// for a grid that isn't a tree grid with an <c>OnTreeMove</c>.</summary>
     public Task DragRowIntoAsync(GridRowMatch row, GridRowMatch target) => DragRowAsync(row, target, 0.5f);
 
     /// <summary>Moves the tree grid row <paramref name="row"/> matches up past its neighbor, choosing Move up from its

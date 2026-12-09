@@ -795,6 +795,18 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     [Parameter]
     public TreeMovePositions TreeMovePositions { get; set; } = TreeMovePositions.All;
 
+    /// <summary>Where other rows may move to, relative to each item's row, for a tree grid such as one whose folders
+    /// take rows into them and whose files don't:
+    /// <c>entry => entry.IsFolder ? TreeMovePositions.All : TreeMovePositions.Before | TreeMovePositions.After</c>. It
+    /// can only narrow <see cref="TreeMovePositions"/>, so a place must be in both. It doesn't limit where the row
+    /// itself moves; <see cref="CanTreeMove"/> can refuse that. A drag, the move keys and the handle's menu all follow
+    /// it. When no row takes moves before or after it, set <see cref="TreeMovePositions"/> to Inside as well, so the
+    /// move keys file rows into others. It runs as each row renders, so keep it fast, and don't let it throw: an
+    /// exception there takes the page down. When it reads more than the item, call <see cref="RenderRows"/> after that
+    /// changes. When null, every row takes the moves in <see cref="TreeMovePositions"/>.</summary>
+    [Parameter]
+    public Func<TItem, TreeMovePositions>? TreeRowMovePositions { get; set; }
+
     /// <summary>A label the grid's use is counted under, such as <c>"jobs"</c>, so the app can see how people use it
     /// through the <c>Trailblazor</c> meter: shown when it renders, and used with the action <c>sort</c>,
     /// <c>filter</c>, <c>page</c>, <c>set_page_size</c>, <c>select</c>, <c>move</c>, <c>group</c>, <c>expand</c>,
@@ -1135,11 +1147,11 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         }
 
         // Rows draw again for a new collection, whose items may have changed in place, or when the selection mode,
-        // cell navigation, cell selection or part classes change a row's markup, or RowsVersion changes. Each row
-        // compares its own class and label, which may read from outside the item.
+        // cell navigation, cell selection, part classes or the tree move positions change a row's markup, or
+        // RowsVersion changes. Each row compares its own class and label, which may read from outside the item.
         WarnIfChangedInPlace();
         object rowOptions = (Items, SelectionMode, CellNavigation, CellSelection, Classes, GroupTemplate is null,
-            RowsVersion);
+            TreeMovePositions, TreeRowMovePositions?.Method, RowsVersion);
         if (!rowOptions.Equals(_rowOptions))
         {
             _rowOptions = rowOptions;

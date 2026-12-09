@@ -141,6 +141,38 @@ public class TreeGridMoveTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(Rows(page, "Folders")).ToHaveTextAsync(["Photos", "Music", "Docs", "Notes", "Plans"]);
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Drag_ShouldDropAfterAFileAndIntoAFolder_WhenTreeRowMovePositionsTellThemApart(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/tree-grid");
+        var grid = page.Tb().Grid("Trip documents");
+        await Expect(Rows(page, "Trip documents")).ToHaveTextAsync(["Maps", "Budget", "Packing list", "Notes"]);
+
+        // Just below a file's middle, where a folder would take the row into it.
+        await DropAsync("Notes", "Budget", "after");
+        await Expect(Rows(page, "Trip documents")).ToHaveTextAsync(["Maps", "Budget", "Notes", "Packing list"]);
+
+        await DropAsync("Notes", "Maps", "inside");
+        await Expect(Rows(page, "Trip documents")).ToHaveTextAsync(["Maps", "Ridge map", "Notes", "Budget",
+            "Packing list"]);
+        await Expect(grid.Row("Notes")).ToHaveAttributeAsync("aria-level", "2");
+
+        async Task DropAsync(string row, string onto, string drop)
+        {
+            await Expect(page.GetByRole(AriaRole.Treegrid, new() { Name = "Trip documents" })
+                .Locator("xpath=ancestor::*[@data-part='grid'][1]")).ToHaveAttributeAsync("data-ready", "");
+            await grid.Row(onto).EvaluateAsync("row => row.scrollIntoView({ block: 'center' })");
+            var from = (await Handle(page, row, "Trip documents").BoundingBoxAsync())!;
+            var to = (await grid.Row(onto).BoundingBoxAsync())!;
+            var x = from.X + from.Width / 2;
+            await page.Mouse.MoveAsync(x, from.Y + from.Height / 2);
+            await page.Mouse.DownAsync();
+            await page.Mouse.MoveAsync(x, to.Y + to.Height * 0.6f, new() { Steps = 10 });
+            await Expect(grid.Row(onto)).ToHaveAttributeAsync("data-drop", drop);
+            await page.Mouse.UpAsync();
+        }
+    }
+
     // The rows' first cells, in order.
     private static ILocator Rows(IPage page, string grid) =>
         page.GetByRole(AriaRole.Treegrid, new() { Name = grid, Exact = true }).Locator("tbody td[data-column=Name]");

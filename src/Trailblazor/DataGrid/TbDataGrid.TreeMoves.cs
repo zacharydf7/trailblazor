@@ -19,6 +19,10 @@ public partial class TbDataGrid<TItem>
 
     private bool HandlesMoves => OnMove.HasDelegate || OnTreeMove.HasDelegate;
 
+    // Where rows may move relative to this one.
+    private TreeMovePositions TreePositionsAt(TItem row) => TreeRowMovePositions is null ? TreeMovePositions
+        : TreeMovePositions & TreeRowMovePositions(row);
+
     // Stands for the parent of the top rows among the shown siblings.
     private static readonly object TopRows = new();
 
@@ -123,7 +127,7 @@ public partial class TbDataGrid<TItem>
         TreeMovePosition position)
     {
         // A place the grid doesn't allow is refused without a reason, as there is nothing the user could change.
-        if (!CanMoveTreeRows || !TreeMovePositions.Allows(position))
+        if (!CanMoveTreeRows || !TreePositionsAt(target).Allows(position))
         {
             return (new(false), false);
         }
@@ -204,7 +208,8 @@ public partial class TbDataGrid<TItem>
         {
             if (key == "Outdent")
             {
-                if (parent is not null && _parentOf.TryGetValue(parent, out var grandparent))
+                if (parent is not null && _parentOf.TryGetValue(parent, out var grandparent)
+                    && TreePositionsAt(grandparent).Allows(TreeMovePosition.Inside))
                 {
                     yield return (grandparent, TreeMovePosition.Inside);
                 }
@@ -215,7 +220,8 @@ public partial class TbDataGrid<TItem>
                 var (from, to, step) = key == "MoveUp" ? (at - 1, -1, -1) : (shown.End[own], shown.Rows.Count, 1);
                 for (var index = from; index != to; index += step)
                 {
-                    if (!Equals(KeyOf(shown.Rows[index]), parent))
+                    if (!Equals(KeyOf(shown.Rows[index]), parent)
+                        && TreePositionsAt(shown.Rows[index]).Allows(TreeMovePosition.Inside))
                     {
                         yield return (shown.Rows[index], TreeMovePosition.Inside);
                     }
@@ -225,30 +231,27 @@ public partial class TbDataGrid<TItem>
             yield break;
         }
 
-        if (key == "Outdent")
+        // Above a row is also below the one before it, so a place that TreeRowMovePositions leaves out on the first
+        // row may still be reached from the second.
+        List<(TItem Target, TreeMovePosition Position)> places = key switch
         {
-            if (_parentOf.TryGetValue(own, out var above))
-            {
-                yield return (above, TreeMovePosition.After);
-            }
-
-            yield break;
+            "MoveUp" => [.. Beside(item, -1, TreeMovePosition.Before), .. Beside(item, -2, TreeMovePosition.After)],
+            "MoveDown" => [.. Beside(item, 1, TreeMovePosition.After), .. Beside(item, 2, TreeMovePosition.Before)],
+            "Indent" => [.. Beside(item, -1, TreeMovePosition.Inside)],
+            _ => _parentOf.TryGetValue(own, out var above)
+                ? [(above, TreeMovePosition.After), .. Beside(above, 1, TreeMovePosition.Before)] : [],
+        };
+        foreach (var place in places.Where(place => TreeMovePositions.Allows(places[0].Position)
+            && TreePositionsAt(place.Target).Allows(place.Position)).Take(1))
+        {
+            yield return place;
         }
 
-        if (!shown.Place.TryGetValue(own, out var place))
-        {
-            yield break;
-        }
-
-        var siblings = shown.Siblings[parent ?? TopRows];
-        if (key is "MoveUp" or "Indent" && place > 0)
-        {
-            yield return (siblings[place - 1], key == "MoveUp" ? TreeMovePosition.Before : TreeMovePosition.Inside);
-        }
-        else if (key == "MoveDown" && place < siblings.Count - 1)
-        {
-            yield return (siblings[place + 1], TreeMovePosition.After);
-        }
+        // The shown sibling `by` steps from `from`, if there is one, paired with `position`.
+        IEnumerable<(TItem, TreeMovePosition)> Beside(TItem from, int by, TreeMovePosition position) =>
+            shown.Place.TryGetValue(KeyOf(from), out var place)
+                && shown.Siblings[ParentKeyOf(from) ?? TopRows] is var siblings
+                && place + by >= 0 && place + by < siblings.Count ? [(siblings[place + by], position)] : [];
     }
 
     // The app moves the item; the grid opens a row it went into, draws the rows again and says what moved. A key

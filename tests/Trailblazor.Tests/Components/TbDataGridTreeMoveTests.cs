@@ -478,4 +478,131 @@ public class TbDataGridTreeMoveTests : BunitContext
 
         Assert.Equal((row, target, position), Shape(Assert.Single(Moves)));
     }
+
+    // A folder with folders in it takes every move; an empty one takes none into it.
+    private static TreeMovePositions AroundEmpty(Folder folder) => folder.Children.Count == 0
+        ? TreeMovePositions.Before | TreeMovePositions.After : TreeMovePositions.All;
+
+    [Fact]
+    public void Render_ShouldGiveEachRowThePlacesItAndTheGridAllow_WhenTreeRowMovePositionsIsGiven()
+    {
+        var cut = RenderFolders(parameters => parameters.Add(grid => grid.TreeMovePositions,
+            TreeMovePositions.Before | TreeMovePositions.Inside));
+        Assert.Null(RowNamed(cut, "Music").GetAttribute("data-move-positions"));
+
+        cut.Render(parameters => parameters.Add(grid => grid.TreeRowMovePositions, AroundEmpty));
+
+        Assert.Equal(("before inside", "before", "before inside"), (RowNamed(cut, "Docs").GetAttribute(
+            "data-move-positions"), RowNamed(cut, "Music").GetAttribute("data-move-positions"),
+            cut.Find("tbody").GetAttribute("data-move-positions")));
+    }
+
+    [Fact]
+    public async Task DragRowIntoAsync_ShouldDropWhereTheRowAllows_WhenTreeRowMovePositionsDiffer()
+    {
+        var cut = RenderFolders(parameters => parameters.Add(grid => grid.TreeRowMovePositions, AroundEmpty));
+        var grid = cut.Tb().Grid("Folders");
+
+        await grid.DragRowIntoAsync("Photos", "Music");
+        await grid.DragRowIntoAsync("Music", "Docs");
+
+        Assert.Equal([("Photos", "Music", TreeMovePosition.After), ("Music", "Docs", TreeMovePosition.Inside)],
+            Moves.Select(Shape));
+    }
+
+    [Theory]
+    [InlineData(TreeMovePositions.All, true)]
+    [InlineData(TreeMovePositions.Before | TreeMovePositions.After, false)]
+    public async Task DragRowAfterAsync_ShouldGoIntoAnOpenRowOrNowhere_WhenTreeRowMovePositionsRefuseTheRowBelowIt(
+        TreeMovePositions photos, bool moves)
+    {
+        // Photos is open, so its bottom edge is above Trips, which takes nothing.
+        var cut = RenderFolders(parameters => parameters.Add(grid => grid.TreeRowMovePositions, folder => folder.Name
+            switch { "Trips" => TreeMovePositions.None, "Photos" => photos, _ => TreeMovePositions.All }), "Photos");
+
+        await cut.Tb().Grid("Folders").DragRowAfterAsync("Music", "Photos");
+
+        (string, string?, TreeMovePosition)[] expected = moves ? [("Music", "Photos", TreeMovePosition.Inside)] : [];
+        Assert.Equal(expected, Moves.Select(Shape));
+    }
+
+    [Theory]
+    [InlineData("Music", TreeMovePositions.All, false)]
+    [InlineData("Docs", TreeMovePositions.All, true)]
+    [InlineData("Docs", TreeMovePositions.Before, false)]
+    public async Task Drop_ShouldMoveOnlyToAPlaceBothAllow_WhenTreeRowMovePositionsNarrowTreeMovePositions(
+        string target, TreeMovePositions whole, bool moves)
+    {
+        var cut = RenderFolders(parameters => parameters.Add(grid => grid.TreeMovePositions, whole)
+            .Add(grid => grid.TreeRowMovePositions, AroundEmpty));
+
+        var check = await cut.InvokeAsync(() => MoveEvents().OnTreeDragOver("Photos", target,
+            TreeMovePosition.Inside));
+        await cut.InvokeAsync(() => MoveEvents().OnTreeDrop("Photos", target, TreeMovePosition.Inside));
+
+        Assert.Equal((moves, moves ? 1 : 0), (check.Allowed, Moves.Count));
+    }
+
+    [Theory]
+    [InlineData("Photos", "Indent", "in", true)]
+    [InlineData("Video", "Indent", "in", false)]
+    [InlineData("Video", "MoveUp", "up", true)]
+    public async Task KeysAndMenu_ShouldMoveOnlyWhereTheRowAllows_WhenTreeRowMovePositionsDiffer(string row, string key,
+        string move, bool moves)
+    {
+        // Docs holds folders, so Photos can move into it; Music holds none, so Video can't.
+        _folders.Add(Of("Video"));
+        var cut = RenderFolders(parameters => parameters.Add(grid => grid.TreeRowMovePositions, AroundEmpty));
+        await OpenMoveMenuAsync(cut, row);
+        var turnedOff = Disabled(cut, row, move);
+
+        await cut.InvokeAsync(() => MoveEvents().OnKey(row, key));
+
+        Assert.Equal((moves, moves ? 1 : 0), (turnedOff != "true", Moves.Count));
+    }
+
+    [Fact]
+    public async Task Menu_ShouldTurnOffEveryMove_WhenNoRowTakesTheRow()
+    {
+        // Without TreeRowMovePositions, Photos could go into Plans above it, into Music below it or into Docs.
+        var cut = RenderFolders(parameters => parameters.Add(grid => grid.TreeMovePositions, TreeMovePositions.Inside)
+            .Add(grid => grid.TreeRowMovePositions, _ => TreeMovePositions.None), "Docs");
+
+        await OpenMoveMenuAsync(cut, "Photos");
+
+        var moves = RowNamed(cut, "Photos").QuerySelectorAll("[role=menuitem][data-move]");
+        Assert.NotEmpty(moves);
+        Assert.All(moves, move => Assert.Equal("true", move.GetAttribute("aria-disabled")));
+    }
+
+    [Theory]
+    [InlineData("Cove", "MoveUp", "Lake", TreeMovePosition.After)]
+    [InlineData("Lake", "MoveDown", "Cove", TreeMovePosition.Before)]
+    [InlineData("Ridge", "Outdent", "Cove", TreeMovePosition.Before)]
+    public async Task Keys_ShouldReachThePlaceFromItsOtherSide_WhenTreeRowMovePositionsLeaveItOutOnTheNearestRow(
+        string row, string key, string target, TreeMovePosition position)
+    {
+        // North, which takes rows only into it, sits between two that take rows only before or after them.
+        _folders.Clear();
+        _folders.AddRange([Of("Lake"), Of("North", Of("Ridge")), Of("Cove")]);
+        var cut = RenderFolders(parameters => parameters.Add(grid => grid.TreeRowMovePositions,
+            folder => folder.Children.Count == 0 ? TreeMovePositions.Before | TreeMovePositions.After
+                : TreeMovePositions.Inside), "North");
+
+        await cut.InvokeAsync(() => MoveEvents().OnKey(row, key));
+
+        Assert.Equal((row, target, position), Shape(Assert.Single(Moves)));
+    }
+
+    [Fact]
+    public async Task Keys_ShouldMoveNothing_WhenTreeMovePositionsLeavesOutTheKeysOwnPlace()
+    {
+        // After Docs is the same place as before Photos, but Up moves a row before its neighbor, which isn't allowed.
+        var cut = RenderFolders(parameters => parameters.Add(grid => grid.TreeMovePositions,
+            TreeMovePositions.After | TreeMovePositions.Inside));
+
+        await cut.InvokeAsync(() => MoveEvents().OnKey("Music", "MoveUp"));
+
+        Assert.Empty(Moves);
+    }
 }

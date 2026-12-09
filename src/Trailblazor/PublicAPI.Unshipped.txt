@@ -133,3 +133,5 @@ Trailblazor.TbCard.TitleContent.set -> void
 Trailblazor.TbFileUpload.InputElement.get -> Microsoft.AspNetCore.Components.ElementReference?
 Trailblazor.TrailblazorOptions.WarnAboutUnknownTokens.get -> bool
 Trailblazor.TrailblazorOptions.WarnAboutUnknownTokens.set -> void
+Trailblazor.TbDataGrid<TItem>.TreeRowMovePositions.get -> System.Func<TItem, Trailblazor.TreeMovePositions>?
+Trailblazor.TbDataGrid<TItem>.TreeRowMovePositions.set -> void

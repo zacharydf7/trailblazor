@@ -6,8 +6,8 @@ namespace Trailblazor;
 [Flags]
 public enum TreeMovePositions
 {
-    /// <summary>Nowhere: no row can be moved. From a tree view's <c>ItemMovePositions</c>, no row can move before, after
-    /// or into that one.</summary>
+    /// <summary>Nowhere: no row can be moved. From a tree view's <c>ItemMovePositions</c> or a tree grid's
+    /// <c>TreeRowMovePositions</c>, no row can move before, after or into that one.</summary>
     None = 0,
 
     /// <summary>Before the row, among its siblings.</summary>

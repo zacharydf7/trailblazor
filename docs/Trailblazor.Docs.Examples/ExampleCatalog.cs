@@ -22531,11 +22531,21 @@ public static class ExampleCatalog
                     + "- No row can move into itself or a row under it.\n"
                     + "- `TreeMovePositions` sets where rows may go, as a tree view's `MovePositions` does in "
                     + "[No drops into a row](components/tree-view#reorder-only) and "
-                    + "[Drop onto a row](components/tree-view#file-into).\n"
+                    + "[Drop onto a row](components/tree-view#file-into). `TreeRowMovePositions` narrows those places "
+                    + "for each row, as [Different drops on different "
+                    + "rows](components/tree-grid#positions-per-row) shows.\n"
                     + "- The rows move while the grid isn't sorted; while it is, the handles turn off and say why, as "
                     + "sorting by files here shows. "
                     + "`OnTreeMove` needs a `ChildrenSelector`.",
                     typeof(TreeGridMoveExample)),
+                new("positions-per-row", "Different drops on different rows", "`TreeRowMovePositions` sets where "
+                    + "other rows may go relative to each row, out of the places `TreeMovePositions` allows. Here a "
+                    + "folder allows them all. A file can't hold anything, so it leaves out `Inside`: a drop on its top "
+                    + "half goes before it and on its bottom half after it. The keys and the move handles' menus "
+                    + "follow it too, so Move into the item above is off for Packing list, since Budget above it is a "
+                    + "file. Use `CanTreeMove` instead to say why a place is refused, or when it depends on which row "
+                    + "is moving.",
+                    typeof(TreeGridRowPositionsExample)),
             ],
             Api =
             [
@@ -22595,7 +22605,8 @@ public static class ExampleCatalog
                     + "`MovedBefore`, `MovedAfter` and `MovedInside`.",
                 "The reason `CanTreeMove` gives for refusing a place is read out when the move is tried, and so is "
                     + "\"An item can't move into itself.\" (`Labels.CantMoveIntoItself`) for a place on a row under "
-                    + "it. A key for a place `TreeMovePositions` doesn't allow does nothing, and nothing is read out.",
+                    + "it. A key for a place `TreeMovePositions` or `TreeRowMovePositions` doesn't allow does nothing, "
+                    + "and nothing is read out.",
                 "With only `TreeMovePositions.Inside`, the reason the nearest row refuses is read out when no row "
                     + "takes it.",
                 "A move chosen from a row's handle is read out as the matching key's is. `CanTreeMove` is asked "
@@ -22622,8 +22633,12 @@ public static class ExampleCatalog
                 "Give the grid an `AriaLabel`, and make each row's label identify it, through `RowLabel` or the first "
                     + "column's text, since a row's expand button and move handle are named by it.",
                 "Unless `TreeMovePositions` allows both `After` and `Inside`, a drag can drop a row among another "
-                    + "parent's rows, which the move handle and the keys can't reach. If your grid allows that, give "
-                    + "another way to make such a move with one click or tap, or refuse it with `CanTreeMove`.",
+                    + "parent's rows, which the move handle and the keys can't reach. A `TreeRowMovePositions` that "
+                    + "leaves out places can do the same. If your grid allows that, give another way to make such a "
+                    + "move with one click or tap, or refuse it with `CanTreeMove`.",
+                "When `TreeRowMovePositions` allows neither `Before` nor `After` on any row, also set "
+                    + "`TreeMovePositions` to `TreeMovePositions.Inside`, so the move handle and the keys file rows "
+                    + "into the others.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =

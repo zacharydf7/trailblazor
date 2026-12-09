@@ -184,6 +184,7 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 #### 2026-12-08
 
+- The new `TbDataGrid.TreeRowMovePositions` sets where a tree grid's rows may be dropped relative to each row, as a tree view's `ItemMovePositions` does, so a folder can take drops into it while a file takes them only before or after. It narrows `TreeMovePositions`, and the move keys and the handle's menu follow it (#1070).
 - A dock panel the app closes with `Layout.Close` while it shows in a browser window of its own now opens again where it was docked before it went. Before, `Open` or `FocusPanelAsync` floated it in the window the layout had kept for it. The dock raises `LayoutChanged` with the corrected layout (#1071).
 - A clearable `TbTextField` on a static page no longer shows a clear button, which did nothing there, and the components in its `End` content keep their state as the clear button comes and goes, as `TbNumberField`'s do (#1072).
 - A form's submit now ends its fields' edits before it raises `OnSubmit` or `OnValidSubmit`, so a value the handler gives, such as emptying a required field, is the app's own. Before, on a slow Blazor Server connection, a field that hadn't drawn the user's last edit yet took it as the app refusing the edit and showed "required" after a successful submit (#1068).

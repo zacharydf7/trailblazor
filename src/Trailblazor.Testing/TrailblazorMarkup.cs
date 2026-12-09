@@ -7529,23 +7529,24 @@ public sealed class TbGridDriver
     /// <summary>Drags the row <paramref name="row"/> matches by its handle onto the top half of the row
     /// <paramref name="target"/> matches, to move it just before that row, reporting the drag and the drop as the
     /// grid's script would. In a tree grid it drops on the row's top edge, which goes before the row or where the
-    /// grid's <c>TreeMovePositions</c> sends that edge. Both rows must be on the page shown, and the grid needs a name
-    /// no other grid or sortable list shares, by which the drag reaches its script.</summary>
+    /// grid's <c>TreeMovePositions</c> and <c>TreeRowMovePositions</c> send that edge. Both rows must be on the page
+    /// shown, and the grid needs a name no other grid or sortable list shares, by which the drag reaches its script.
+    /// </summary>
     public async Task DragRowBeforeAsync(GridRowMatch row, GridRowMatch target) =>
         await DragRowAsync(row, target, TreeMovePosition.Before);
 
     /// <summary>Drags the row <paramref name="row"/> matches by its handle onto the bottom half of the row
     /// <paramref name="target"/> matches, to move it just after that row, reporting the drag and the drop as the
     /// grid's script would. In a tree grid it drops on the row's bottom edge, which goes after the row, above the
-    /// first child of an open row, or where the grid's <c>TreeMovePositions</c> sends that edge. Both rows must be on
-    /// the page shown.</summary>
+    /// first child of an open row, or where the grid's <c>TreeMovePositions</c> and <c>TreeRowMovePositions</c> send
+    /// that edge. Both rows must be on the page shown.</summary>
     public async Task DragRowAfterAsync(GridRowMatch row, GridRowMatch target) =>
         await DragRowAsync(row, target, TreeMovePosition.After);
 
     /// <summary>Drags the tree grid row <paramref name="row"/> matches by its handle onto the middle of the row
-    /// <paramref name="target"/> matches, to move it into that row, or where the grid's <c>TreeMovePositions</c> sends
-    /// the middle, reporting the drag and the drop as the grid's script would. Both rows must be showing. Throws for a
-    /// grid that isn't a tree grid with an <c>OnTreeMove</c>.</summary>
+    /// <paramref name="target"/> matches, to move it into that row, or where the grid's <c>TreeMovePositions</c> and
+    /// <c>TreeRowMovePositions</c> send the middle, reporting the drag and the drop as the grid's script would. Both
+    /// rows must be showing. Throws for a grid that isn't a tree grid with an <c>OnTreeMove</c>.</summary>
     public async Task DragRowIntoAsync(GridRowMatch row, GridRowMatch target) =>
         await DragRowAsync(row, target, TreeMovePosition.Inside);
 
