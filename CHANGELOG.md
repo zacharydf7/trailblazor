@@ -183,6 +183,8 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 #### 2026-12-08
 
+- A `TbDialogHeaderActions` in content that a `TbDialogContentHost` shows now appears above the content; it showed nothing before. The new `DialogOptions.AnswerButtonAttributes` gives a confirm's, question's, alert's or prompt's answer buttons attributes such as an `id` (#1052).
+- `IDialogService.Show<TDialog>()` and `ShowAsync<TDialog>()` take a `TbDialogContent<bool>` too. A class of the app's own that implements `IDialogService` changes those two methods' constraint to `where TDialog : TbDialogContent<bool>` (#1052).
 - The new `TbForm.ValidateOn`, and `options.Fields.ValidateOn` for the whole app, set when fields check their values. With `ValidateOn.Blur`, leaving a field without changing it shows its messages, such as "Name is required." (#1048).
 - `TbAutocomplete` with `FreeText` takes two new parameters: `UpdateOnInput` updates the value as the user types, and `HideFreeTextOption` leaves the "Use" option out of the list. An empty `Header` or `Footer` on an autocomplete or a select takes no room (#1046).
 - A disabled option can say why: `DisabledReason` on `TbOption`, and `ItemDisabledReason` on `TbSelect`, `TbMultiSelect`, `TbListBox`, `TbMultiListBox` and `TbAutocomplete`, show a reason under it. Screen readers read the reason, and the arrow keys stop on the option. `ItemAttributes` on those fields and the tree selects adds attributes to each item's option (#1047).

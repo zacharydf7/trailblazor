@@ -138,12 +138,12 @@ public sealed class FakeDialogService : IDialogService, IDisposable
     /// <inheritdoc />
     public DialogReference<bool> Show<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TDialog>(
         string? title = null, Action<DialogParameters<TDialog>>? parameters = null, DialogOptions? options = null)
-        where TDialog : TbDialogContent => Show<TDialog, bool>(title, parameters, options);
+        where TDialog : TbDialogContent<bool> => Show<TDialog, bool>(title, parameters, options);
 
     /// <inheritdoc />
     public async Task<bool> ShowAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TDialog>(
         string? title = null, Action<DialogParameters<TDialog>>? parameters = null, DialogOptions? options = null)
-        where TDialog : TbDialogContent =>
+        where TDialog : TbDialogContent<bool> =>
         DialogService.IsYes(await Show<TDialog>(title, parameters, options).Result);
 #pragma warning restore RS0026
 

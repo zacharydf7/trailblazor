@@ -33,20 +33,20 @@ public interface IDialogService
         string? title = null, Action<DialogParameters<TDialog>>? parameters = null, DialogOptions? options = null)
         where TDialog : TbDialogContent<TResult>;
 
-    /// <summary>Opens <typeparamref name="TDialog"/>, a dialog with no result, and returns at once, as
-    /// <see cref="Show{TDialog, TResult}"/> does. Close it as confirmed with
+    /// <summary>Opens <typeparamref name="TDialog"/>, a dialog with no result or a <see cref="bool"/> one, and returns
+    /// at once, as <see cref="Show{TDialog, TResult}"/> does. Close it as confirmed with
     /// <see cref="DialogReference.ConfirmAsync"/>, or cancel it with <see cref="DialogReference.CancelAsync"/>.
     /// </summary>
     DialogReference<bool> Show<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TDialog>(
         string? title = null, Action<DialogParameters<TDialog>>? parameters = null, DialogOptions? options = null)
-        where TDialog : TbDialogContent;
+        where TDialog : TbDialogContent<bool>;
 
-    /// <summary>Opens <typeparamref name="TDialog"/>, a dialog with no result, waits until it closes, and returns
-    /// whether it was confirmed. Closing it from code with <c>CloseAsync(false)</c> returns false, as canceling it
-    /// does.</summary>
+    /// <summary>Opens <typeparamref name="TDialog"/>, a dialog with no result or a <see cref="bool"/> one, waits until
+    /// it closes, and returns whether it was confirmed. Closing it with <c>CloseAsync(false)</c> returns false, as
+    /// canceling it does.</summary>
     Task<bool> ShowAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TDialog>(
         string? title = null, Action<DialogParameters<TDialog>>? parameters = null, DialogOptions? options = null)
-        where TDialog : TbDialogContent;
+        where TDialog : TbDialogContent<bool>;
 #pragma warning restore RS0026
 
     /// <summary>Opens a dialog whose content type is chosen at run time, such as from a list, and returns at once, as

@@ -96,6 +96,10 @@ public sealed record DialogOptions
     /// </summary>
     public DialogWindowButtonAttributes? WindowButtonAttributes { get; init; }
 
+    /// <summary>Extra attributes, such as an <c>id</c>, for the buttons that answer a confirm, question, alert or
+    /// prompt. Other dialogs' buttons are the app's own.</summary>
+    public DialogAnswerButtonAttributes? AnswerButtonAttributes { get; init; }
+
     /// <summary>The words the header's buttons and the Move and Resize menus show and say to screen readers. Each one
     /// left null uses the app's text.</summary>
     public DialogLabels? Labels { get; init; }

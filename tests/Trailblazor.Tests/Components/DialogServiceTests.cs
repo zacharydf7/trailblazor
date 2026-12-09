@@ -256,6 +256,22 @@ public class DialogServiceTests : BunitContext
         Assert.Equal(expected, await showing);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ShowAsync_ShouldReturnTheBool_WhenGivenOnlyADialogThatClosesWithOne(bool answer)
+    {
+        var dialogs = Services.GetRequiredService<DialogService>();
+        var showing = dialogs.ShowAsync<TitledDialog>("Trail");
+
+        await ((DialogReference<bool>)Assert.Single(dialogs.OpenDialogs)).CloseAsync(answer);
+
+        Assert.Equal(answer, await showing);
+        var faked = Dialogs.ShowAsync<TitledDialog>("Trail");
+        await Dialogs.OpenDialogs.OfType<DialogReference<bool>>().Last().CloseAsync(answer);
+        Assert.Equal(answer, await faked);
+    }
+
     [Fact]
     public void ConfirmAndAlert_ShouldStayOpenOnABackdropClickButTakeEscape_WhenTheAppKeepsTheDefaults()
     {
@@ -826,6 +842,39 @@ public class DialogServiceTests : BunitContext
         var close = host.Find("#notes-close");
         Assert.Equal(("close", "close-notes"), (close.GetAttribute("data-part"), close.GetAttribute("data-testid")));
     }
+
+    [Fact]
+    public void ConfirmAlertAndPrompt_ShouldGiveEachAnswerButtonItsAttributes_WhenTheOptionsSetThem()
+    {
+        var host = Render<DialogHost>();
+        var options = new DialogOptions
+        {
+            AnswerButtonAttributes = new()
+            {
+                Confirm = new Dictionary<string, object> { ["data-testid"] = "yes" },
+                Deny = new Dictionary<string, object> { ["data-testid"] = "no" },
+                Cancel = new Dictionary<string, object> { ["data-testid"] = "cancel" },
+            },
+        };
+
+        _ = Dialogs.AskAsync("Close the trip?", "It has changes.", "Save", "Don't save", options: options);
+        host.WaitForElement("[data-testid=yes]");
+        Assert.Equal(["cancel Cancel", "no Don't save", "yes Save"], Answers(host));
+        _ = Dialogs.CloseAllAsync();
+        host.WaitForAssertion(() => Assert.Empty(Answers(host)));
+
+        _ = Dialogs.AlertAsync("Saved", "The trip is saved.", options: options);
+        host.WaitForAssertion(() => Assert.Equal(["yes OK"], Answers(host)));
+        _ = Dialogs.CloseAllAsync();
+        host.WaitForAssertion(() => Assert.Empty(Answers(host)));
+
+        _ = Dialogs.PromptAsync("Rename", "Name", options: options);
+        host.WaitForAssertion(() => Assert.Equal(["cancel Cancel", "yes OK"], Answers(host)));
+    }
+
+    private static IEnumerable<string> Answers(IRenderedComponent<DialogHost> host) =>
+        host.FindAll("[data-part=actions] button").Select(button =>
+            $"{button.GetAttribute("data-testid")} {button.TextContent.Trim()}");
 
     [Fact]
     public void CustomHeader_ShouldShowInPlaceOfTheTitleAndButtonsAndKeepMove_WhenTheContentHasATbDialogHeader()

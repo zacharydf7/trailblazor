@@ -43,8 +43,11 @@ internal sealed class PromptDialog : TbDialogContent<string>
         builder.OpenComponent<TbDialogActions>(8);
         builder.AddComponentParameter(9, nameof(TbDialogActions.ChildContent), (RenderFragment)(actions =>
         {
-            DialogButtons.Add(actions, 0, this, CancelText, Variant.Outlined, Tone.Neutral, Dialog.CancelAsync);
-            DialogButtons.Add(actions, 10, this, ConfirmText, Variant.Filled, Tone.Primary, SubmitAsync);
+            var attributes = Dialog.Options.AnswerButtonAttributes;
+            DialogButtons.Add(actions, 0, this, CancelText, Variant.Outlined, Tone.Neutral, Dialog.CancelAsync,
+                attributes: attributes?.Cancel);
+            DialogButtons.Add(actions, 10, this, ConfirmText, Variant.Filled, Tone.Primary, SubmitAsync,
+                attributes: attributes?.Confirm);
         }));
         builder.CloseComponent();
     }

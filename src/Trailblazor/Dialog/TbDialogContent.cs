@@ -18,7 +18,8 @@ public abstract class TbDialogContent : TbDialogContent<bool>
 /// <summary>The base for a dialog's content that closes with a <typeparamref name="TResult"/>, opened with
 /// <see cref="IDialogService.ShowAsync{TDialog, TResult}"/>. Its markup becomes the dialog's body; put the buttons in a
 /// <see cref="TbDialogActions"/>. For a dialog with no result, inherit <see cref="TbDialogContent"/>, whose
-/// <c>Dialog</c> closes with <c>ConfirmAsync()</c>.</summary>
+/// <c>Dialog</c> closes with <c>ConfirmAsync()</c>. One that closes with a <see cref="bool"/> opens with
+/// <see cref="IDialogService.ShowAsync{TDialog}"/> too, which returns it.</summary>
 public abstract class TbDialogContent<TResult> : ComponentBase
 {
     private DialogReference? _dialog;

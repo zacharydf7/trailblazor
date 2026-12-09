@@ -65,19 +65,22 @@ internal sealed class ConfirmDialog : TbDialogContent<bool>
         builder.OpenComponent<TbDialogActions>(13);
         builder.AddComponentParameter(14, nameof(TbDialogActions.ChildContent), (RenderFragment)(actions =>
         {
+            var attributes = Dialog.Options.AnswerButtonAttributes;
             // Beside a deny button, cancel steps back as a text button, so the two answers stand out.
             if (CancelText is not null)
             {
                 DialogButtons.Add(actions, 0, this, CancelText, DenyText is null ? Variant.Outlined : Variant.Text,
-                    Tone.Neutral, Dialog.CancelAsync);
+                    Tone.Neutral, Dialog.CancelAsync, attributes: attributes?.Cancel);
             }
 
             if (DenyText is not null)
             {
-                DialogButtons.Add(actions, 5, this, DenyText, Variant.Outlined, Tone, () => Dialog.CloseAsync(false));
+                DialogButtons.Add(actions, 10, this, DenyText, Variant.Outlined, Tone, () => Dialog.CloseAsync(false),
+                    attributes: attributes?.Deny);
             }
 
-            DialogButtons.Add(actions, 10, this, ConfirmText, Variant.Filled, Tone, () => Dialog.CloseAsync(true));
+            DialogButtons.Add(actions, 20, this, ConfirmText, Variant.Filled, Tone, () => Dialog.CloseAsync(true),
+                attributes: attributes?.Confirm);
         }));
         builder.CloseComponent();
     }

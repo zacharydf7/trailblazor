@@ -6761,6 +6761,11 @@
         gap: var(--tb-space-2);
     }
 
+    .tb-dialog-content > .tb-dialog__header-actions {
+        justify-content: flex-end;
+        margin-block-end: var(--tb-space-3);
+    }
+
     .tb-dialog__title .tb-icon {
         vertical-align: -0.2em;
     }

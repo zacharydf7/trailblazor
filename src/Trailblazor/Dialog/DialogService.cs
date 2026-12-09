@@ -58,11 +58,11 @@ internal sealed class DialogService(IOptions<TrailblazorOptions> trailblazorOpti
 
     public DialogReference<bool> Show<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TDialog>(
         string? title = null, Action<DialogParameters<TDialog>>? parameters = null, DialogOptions? options = null)
-        where TDialog : TbDialogContent => Show<TDialog, bool>(title, parameters, options);
+        where TDialog : TbDialogContent<bool> => Show<TDialog, bool>(title, parameters, options);
 
     public async Task<bool> ShowAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TDialog>(
         string? title = null, Action<DialogParameters<TDialog>>? parameters = null, DialogOptions? options = null)
-        where TDialog : TbDialogContent => IsYes(await Show<TDialog>(title, parameters, options).Result);
+        where TDialog : TbDialogContent<bool> => IsYes(await Show<TDialog>(title, parameters, options).Result);
 
     public DialogReference<TResult> ShowDynamic<TResult>(
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] Type dialog, string? title = null,

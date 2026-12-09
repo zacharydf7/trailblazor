@@ -31,6 +31,46 @@ public class TbDialogContentHostTests : BunitContext
     }
 
     [Fact]
+    public async Task Host_ShouldShowTheHeaderActionsAboveTheContent_WhenTheContentHasSome()
+    {
+        var cut = Render<TbDialogContentHost<SharedContent, string>>();
+
+        Assert.Equal("Shared 0", cut.Find("[data-part=header-actions] + p").TextContent);
+        await cut.Find("[data-part=header-actions] button").ClickAsync(new());
+        Assert.Equal("Shared 1", cut.Find("[data-part=header-actions] + p").TextContent);
+        await cut.Find("[data-part=header-actions] button").ClickAsync(new());
+
+        // The content takes its actions away after two presses.
+        Assert.Empty(cut.FindAll("[data-part=header-actions]"));
+    }
+
+    private sealed class SharedContent : TbDialogContent<string>
+    {
+        private int _shared;
+
+        protected override string DefaultTitle => "Trip";
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            if (_shared < 2)
+            {
+                builder.OpenComponent<TbDialogHeaderActions>(0);
+                builder.AddComponentParameter(1, nameof(TbDialogHeaderActions.ChildContent),
+                    (RenderFragment)(actions =>
+                    {
+                        actions.OpenElement(0, "button");
+                        actions.AddAttribute(1, "onclick", EventCallback.Factory.Create(this, () => _shared++));
+                        actions.AddContent(2, "Share");
+                        actions.CloseElement();
+                    }));
+                builder.CloseComponent();
+            }
+
+            builder.AddMarkupContent(2, $"<p>Shared {_shared}</p>");
+        }
+    }
+
+    [Fact]
     public async Task Host_ShouldGiveTheValueOnceAndRenderNothing_WhenTheContentCloses()
     {
         var closed = new List<DialogResult<string>>();

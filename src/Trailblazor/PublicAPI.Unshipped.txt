@@ -71,3 +71,20 @@ Trailblazor.FieldSettings.ValidateOn.get -> Trailblazor.ValidateOn
 Trailblazor.FieldSettings.ValidateOn.set -> void
 Trailblazor.TbForm.ValidateOn.get -> Trailblazor.ValidateOn?
 Trailblazor.TbForm.ValidateOn.set -> void
+Trailblazor.DialogAnswerButtonAttributes
+Trailblazor.DialogAnswerButtonAttributes.<Clone>$() -> Trailblazor.DialogAnswerButtonAttributes!
+Trailblazor.DialogAnswerButtonAttributes.Cancel.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+Trailblazor.DialogAnswerButtonAttributes.Cancel.init -> void
+Trailblazor.DialogAnswerButtonAttributes.DialogAnswerButtonAttributes() -> void
+Trailblazor.DialogAnswerButtonAttributes.Equals(Trailblazor.DialogAnswerButtonAttributes? other) -> bool
+Trailblazor.DialogAnswerButtonAttributes.Deny.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+Trailblazor.DialogAnswerButtonAttributes.Deny.init -> void
+Trailblazor.DialogAnswerButtonAttributes.Confirm.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+Trailblazor.DialogAnswerButtonAttributes.Confirm.init -> void
+override Trailblazor.DialogAnswerButtonAttributes.Equals(object? obj) -> bool
+override Trailblazor.DialogAnswerButtonAttributes.GetHashCode() -> int
+override Trailblazor.DialogAnswerButtonAttributes.ToString() -> string!
+static Trailblazor.DialogAnswerButtonAttributes.operator !=(Trailblazor.DialogAnswerButtonAttributes? left, Trailblazor.DialogAnswerButtonAttributes? right) -> bool
+static Trailblazor.DialogAnswerButtonAttributes.operator ==(Trailblazor.DialogAnswerButtonAttributes? left, Trailblazor.DialogAnswerButtonAttributes? right) -> bool
+Trailblazor.DialogOptions.AnswerButtonAttributes.get -> Trailblazor.DialogAnswerButtonAttributes?
+Trailblazor.DialogOptions.AnswerButtonAttributes.init -> void

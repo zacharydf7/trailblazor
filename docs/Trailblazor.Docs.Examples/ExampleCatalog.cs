@@ -18306,7 +18306,8 @@ public static class ExampleCatalog
                     + "`TbDialogContent<TResult>` and waits for its result. The content closes the dialog with "
                     + "`Dialog.CloseAsync(value)` or `Dialog.CancelAsync()`. A dialog with no result, such as one "
                     + "that only informs, inherits `TbDialogContent` and closes with `Dialog.ConfirmAsync()` in place "
-                    + "of `CloseAsync`. `ShowAsync` then returns whether it was confirmed. Escape, the backdrop and "
+                    + "of `CloseAsync`. `ShowAsync` then returns whether it was confirmed, as it does for a "
+                    + "`TbDialogContent<bool>` opened as `ShowAsync<TDialog>()`. Escape, the backdrop and "
                     + "the close button call `OnDismissAsync`, which cancels by default. Override it to run a cancel "
                     + "of your own, as this rename dialog does to ask before discarding a changed name.\n\n"
                     + "A `TbButton` whose `OnClick` awaits `ShowAsync`, or any other dialog, stays busy until the "
@@ -18370,7 +18371,8 @@ public static class ExampleCatalog
                     + "there.\n"
                     + "- Once the content closes the host renders nothing.\n\n"
                     + "The host has no window:\n"
-                    + "- A size, a position or a header the content sets does nothing.\n"
+                    + "- A size, a position or a header the content sets does nothing, but its "
+                    + "`TbDialogHeaderActions` show above the content.\n"
                     + "- The content's title comes through `@bind-Title`, which here puts its `DefaultTitle` on the "
                     + "panel's tab.\n"
                     + "- The content's `Dialog.HasWindow` is false there, so it can leave out controls of its own that "
@@ -18482,7 +18484,7 @@ public static class ExampleCatalog
                 typeof(TbDialogContent<>), typeof(TbDialog), typeof(TbDialogContentHost<,>), typeof(TbDialogActions),
                 typeof(TbDialogTitle), typeof(TbDialogHeaderActions),
                 typeof(TbDialogHeader), typeof(TbDialogDescription), typeof(DialogClasses),
-                typeof(DialogWindowButtonAttributes), typeof(DialogLabels),
+                typeof(DialogWindowButtonAttributes), typeof(DialogAnswerButtonAttributes), typeof(DialogLabels),
             ],
             Keyboard =
             [
@@ -18629,7 +18631,8 @@ public static class ExampleCatalog
                 new("dialog", "The dialog window."),
                 new("header", "The title bar, with the title, the header actions and the window buttons."),
                 new("title", "The dialog's title, in its header."),
-                new("header-actions", "The buttons or menu from `TbDialogHeaderActions`, after the title."),
+                new("header-actions", "The buttons or menu from `TbDialogHeaderActions`, after the title, or above the "
+                    + "content in a `TbDialogContentHost`."),
                 new("header-content", "The page's own header content from `TbDialogHeader`."),
                 new("icon", "The tone icon beside a confirmation dialog's message."),
                 new("message", "A confirmation's or alert's message given as content, which describes the dialog."),
@@ -18707,7 +18710,9 @@ public static class ExampleCatalog
                 "Nothing on the page marks when a service dialog's caller has finished with the answer, so in "
                     + "Playwright, check what it does with `Expect`.",
                 "To give the header's minimize, maximize and close buttons an `id` or other attributes a test can "
-                    + "find them by, set `DialogOptions.WindowButtonAttributes`.",
+                    + "find them by, set `DialogOptions.WindowButtonAttributes`. "
+                    + "`DialogOptions.AnswerButtonAttributes` does the same for a confirm's, question's, alert's or "
+                    + "prompt's answers.",
                 "`IDialogService.OpenDialogs` lists the open dialogs, newest last, including any still fading out, "
                     + "which have `IsClosing` set.",
                 "`HasOpenDialogs` says whether any dialog is open and not closing.",
@@ -18725,7 +18730,7 @@ public static class ExampleCatalog
                 "`FakeDialogService` answers confirms, questions and alerts with `Answer`, and other dialogs as they "
                     + "open with `AnswerWith<TDialog, TResult>(result)` or `AnswerWithCancel<TDialog, TResult>()`, as "
                     + "the Testing guide shows.",
-                "For a dialog with no result, `AnswerWithConfirm<TDialog>()` confirms it and "
+                "For a dialog with no result or a `bool` one, `AnswerWithConfirm<TDialog>()` confirms it and "
                     + "`AnswerWithCancel<TDialog>()` cancels it.",
                 "A confirm's, question's or alert's `Message` is the text it shows, or null when the message is "
                     + "content, which a rendered `TbRoot` shows in `[data-part=message]`.",
