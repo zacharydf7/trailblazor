@@ -1970,6 +1970,14 @@ public sealed class TbTreeLocator(ILocator scope, ILocator tree)
     /// Both rows must be showing, with their parents open.</summary>
     public Task DragIntoAsync(string[] row, string[] target) => DragAsync(row, target, 0.5f);
 
+    /// <summary>Drags the row at <paramref name="row"/> onto the bottom edge of the last row inside the open row at
+    /// <paramref name="target"/>, with the pointer under the open row's indent, to move it just after that row and
+    /// every row inside it, or where the tree's <c>MovePositions</c> and <c>ItemMovePositions</c> send that place. When
+    /// the row at <paramref name="target"/> is closed, or has no rows showing inside it, this does what
+    /// <c>DragAfterAsync</c> does. Both rows must be showing, with their parents open, and in a virtualized tree the
+    /// branch's last row too.</summary>
+    public Task DragAfterBranchAsync(string[] row, string[] target) => DragAsync(row, target, 0.9f, branch: true);
+
     /// <summary>Opens the rows above the one at this path and moves it up past its neighbor, choosing Move up from its
     /// move handle's menu as a user would, and waits for the app's answer. Throws when the row has no handle, or the
     /// menu doesn't offer the move or has it turned off.</summary>
@@ -2066,7 +2074,7 @@ public sealed class TbTreeLocator(ILocator scope, ILocator tree)
     }
 
     // A drag near the window's edge scrolls the page, so the target is brought to the middle first.
-    private async Task DragAsync(string[] row, string[] target, float at)
+    private async Task DragAsync(string[] row, string[] target, float at, bool branch = false)
     {
         await Assertions.Expect(Tree).ToHaveAttributeAsync("data-ready", "");
         var sourceKey = await Key(Full(row));
@@ -2079,6 +2087,13 @@ public sealed class TbTreeLocator(ILocator scope, ILocator tree)
         }
 
         var destination = await RowAsync(target);
+        Func<LocatorBoundingBoxResult, float>? across = null;
+        if (branch && await destination.EvaluateAsync<BranchEnd?>(BranchEndOf) is { } end)
+        {
+            destination = await RowByKeyAsync(end.Key);
+            across = box => end.RightToLeft ? box.X + box.Width - end.Inset : box.X + end.Inset;
+        }
+
         await destination.EvaluateAsync("row => row.scrollIntoView({ block: 'center' })");
         if (!await ShowsAsync(sourceKey))
         {
@@ -2092,7 +2107,40 @@ public sealed class TbTreeLocator(ILocator scope, ILocator tree)
         // A drop onto a moving row, or where the tree allows no place, marks no row and isn't sent to the app.
         await Commit.CountedAsync(Tree, "data-commits", () => PointerDrag.DragAsync(scope.Page, box,
             () => BoxAsync(destination, target), at,
-            landing: async () => await Tree.Locator("[data-drop]").CountAsync() > 0));
+            landing: async () => await Tree.Locator("[data-drop]").CountAsync() > 0, dropX: across));
+    }
+
+    // The last row of an open row's branch, and how far from that row's start edge the pointer must be (the middle of
+    // the open row's indent) for a drop on its bottom edge to go after the open row. Null when no rows show inside it.
+    private const string BranchEndOf = """
+        row => {
+            const tree = row.closest('[role=tree]');
+            const rows = [...tree.querySelectorAll('[role=treeitem][data-key]')]
+                .filter(other => other.closest('[role=tree]') === tree);
+            const level = other => Number(other.getAttribute('aria-level'));
+            let at = rows.indexOf(row);
+            while (at + 1 < rows.length && level(rows[at + 1]) > level(row)) {
+                at++;
+            }
+
+            const end = rows[at];
+            if (end === row) {
+                return null;
+            }
+
+            const style = getComputedStyle(end);
+            const indent = parseFloat(style.paddingInlineStart) / (level(end) - 1);
+            return { key: end.dataset.key, inset: indent * (level(row) - 0.5), rightToLeft: style.direction === 'rtl' };
+        }
+        """;
+
+    private sealed class BranchEnd
+    {
+        public string Key { get; set; } = "";
+
+        public float Inset { get; set; }
+
+        public bool RightToLeft { get; set; }
     }
 
     // A row shows the change before the app's callback runs, so the helpers wait for the tree's count of finished

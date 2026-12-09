@@ -184,6 +184,7 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 #### 2026-12-09
 
+- The new `TbTreeDriver.DragAfterBranchAsync(row, target)` and `TbTreeLocator.DragAfterBranchAsync(row, target)` drop a row just after an open row and every row inside it, as a drag onto the bottom edge of its branch's last row under the open row's indent does (#1073).
 - The dock manager counts in `data-refused` the user's changes it drops after asking `CanChangeLayout`: those it refuses, those made while it answers and those the layout changed under. Playwright's `SelectAsync`, `RevealAsync` and `ResizeAsync` now return once the dock has dropped their change; before, they waited for it until they timed out. A separator whose move is refused also states its kept value in `aria-valuenow` again, where before it kept the refused one (#1075).
 
 #### 2026-12-08

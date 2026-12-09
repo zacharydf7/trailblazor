@@ -36,3 +36,4 @@ Trailblazor.Testing.TrailblazorMarkup.TreeSelect(System.Func<AngleSharp.Dom.IEle
 Trailblazor.Testing.TbTreeDriver.IsMovable(params string![]! path) -> bool
 Trailblazor.Testing.TbAccordionItemDriver.IsExpanded.get -> bool
 Trailblazor.Testing.TbRichTextEditorDriver.PasteAsync(string! html) -> System.Threading.Tasks.Task<string?>!
+Trailblazor.Testing.TbTreeDriver.DragAfterBranchAsync(string![]! row, string![]! target) -> System.Threading.Tasks.Task!

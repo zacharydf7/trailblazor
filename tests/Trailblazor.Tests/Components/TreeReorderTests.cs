@@ -742,6 +742,57 @@ public class TreeReorderTests : BunitContext
     }
 
     [Fact]
+    public async Task TreeDriver_ShouldDropAfterTheOpenRow_WhenItDragsARowAfterItsBranch()
+    {
+        var cut = RenderPlaces();
+        var tree = cut.Tb().Tree("Places");
+        await tree.ExpandAllAsync();
+
+        await tree.DragAfterBranchAsync(["South", "Lake"], ["North"]);
+        await tree.DragAfterBranchAsync(["South", "Lake"], ["North", "Ridge"]);
+
+        Assert.Equal([("North", TreeMovePosition.After), ("Ridge", TreeMovePosition.After)],
+            _drops.Select(drop => (drop.Target?.Name, drop.Position)));
+    }
+
+    [Fact]
+    public async Task TreeDriver_ShouldDropNothing_WhenTheBranchsLastRowIsTheOneDragged()
+    {
+        var cut = RenderPlaces();
+        var tree = cut.Tb().Tree("Places");
+        await tree.ExpandAsync("North");
+
+        await tree.DragAfterBranchAsync(["North", "Pass"], ["North"]);
+
+        Assert.Empty(_drops);
+    }
+
+    [Fact]
+    public async Task TreeDriver_ShouldDropAfterTheRowItself_WhenItDragsAfterTheBranchOfAClosedRow()
+    {
+        var cut = RenderPlaces();
+        var tree = cut.Tb().Tree("Places");
+        await tree.ExpandAsync("North");
+
+        await tree.DragAfterBranchAsync(["North", "Pass"], ["South"]);
+
+        Assert.Equal(("South", TreeMovePosition.After), (Assert.Single(_drops).Target?.Name, _drops[0].Position));
+    }
+
+    [Fact]
+    public async Task TreeDriver_ShouldDropAfterTheBranchsLastRow_WhenTheOpenRowTakesNoDropAfterIt()
+    {
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.ItemMovePositions, place =>
+            place.Name == "North" ? TreeMovePositions.Before | TreeMovePositions.Inside : TreeMovePositions.All));
+        var tree = cut.Tb().Tree("Places");
+        await tree.ExpandAllAsync();
+
+        await tree.DragAfterBranchAsync(["South", "Lake"], ["North"]);
+
+        Assert.Equal(("Pass", TreeMovePosition.After), (Assert.Single(_drops).Target?.Name, _drops[0].Position));
+    }
+
+    [Fact]
     public async Task TreeDriver_ShouldDropNothing_WhenTheTargetIsOneOfTheMovingRows()
     {
         var announcer = Render<AnnouncerHost>();

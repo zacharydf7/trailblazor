@@ -6782,6 +6782,14 @@ public sealed class TbTreeDriver
     public async Task DragIntoAsync(string[] row, string[] target) =>
         await DragAsync(row, target, TreeMovePosition.Inside);
 
+    /// <summary>Drops the row at <paramref name="row"/> just after the open row at <paramref name="target"/> and every
+    /// row inside it, as a drag onto the bottom edge of that branch's last row does with the pointer under the open
+    /// row's indent. The tree's <c>MovePositions</c> and <c>ItemMovePositions</c> can send it elsewhere, as they would
+    /// that drag. When the row at <paramref name="target"/> is closed, or has no rows showing inside it, this does what
+    /// <c>DragAfterAsync</c> does. Both rows must be showing, and the row must be one the tree lets move.</summary>
+    public async Task DragAfterBranchAsync(string[] row, string[] target) =>
+        await DragAsync(row, target, TreeMovePosition.After, branch: true);
+
     /// <summary>Opens the rows above the one at this path and moves it up past its neighbor, choosing Move up from its
     /// move handle's menu as a user would. Throws when the row has no handle, or the menu doesn't offer the move or
     /// has it turned off.</summary>
@@ -6891,7 +6899,7 @@ public sealed class TbTreeDriver
     // top edge, middle or bottom edge goes depends on the places that row allows, a drop below an open row goes above
     // its first child (or into the row when Before isn't allowed), and a drop on a moving row does nothing. The tree
     // then checks it with CanMove.
-    private async Task DragAsync(string[] row, string[] target, TreeMovePosition gesture)
+    private async Task DragAsync(string[] row, string[] target, TreeMovePosition gesture, bool branch = false)
     {
         var source = Item(row);
         if (!source.HasAttribute("data-draggable"))
@@ -6905,13 +6913,15 @@ public sealed class TbTreeDriver
         List<IElement> moved = Selected(source)
             ? [.. rows.Where(other => Selected(other) && other.HasAttribute("data-draggable"))] : [source];
         var onto = Item(target);
-        if (moved.Contains(onto))
+        // A drag after a branch ends over its last row, and a drop over a moving row drops nothing.
+        if (moved.Contains(onto) || branch && moved.Contains(TreeDrops.BranchEnd(rows, onto)))
         {
             return;
         }
 
-        if (TreeDrops.Place(rows, onto, gesture, _find().GetAttribute("data-move-positions")) is { } drop
-            && !moved.Contains(drop.Row))
+        var places = _find().GetAttribute("data-move-positions");
+        if ((branch ? TreeDrops.AfterBranch(rows, onto, places) : TreeDrops.Place(rows, onto, gesture, places)) is
+            { } drop && !moved.Contains(drop.Row))
         {
             await _find().TriggerEventAsync("ontbtreedrop", new TreeDropEventArgs
             {
@@ -8492,6 +8502,29 @@ internal static class TreeDrops
 
         return PlacesOf(next, treePlaces).Contains("before") ? (next, TreeMovePosition.Before)
             : places.Contains("inside") ? (onto, TreeMovePosition.Inside) : null;
+    }
+
+    // A drop on the bottom edge of the last row of an open row's branch, under the open row's indent, goes after the
+    // open row when the last row takes an After drop and the open row allows one.
+    public static (IElement Row, TreeMovePosition Position)? AfterBranch(List<IElement> rows, IElement onto,
+        string? treePlaces)
+    {
+        var last = BranchEnd(rows, onto);
+        var drop = Place(rows, last, TreeMovePosition.After, treePlaces);
+        return last == onto || drop?.Position != TreeMovePosition.After
+            || !PlacesOf(onto, treePlaces).Contains("after") ? drop : (onto, TreeMovePosition.After);
+    }
+
+    // The last row of the row's branch, or the row itself when no rows show inside it.
+    public static IElement BranchEnd(List<IElement> rows, IElement row)
+    {
+        var last = rows.IndexOf(row);
+        while (last + 1 < rows.Count && Level(rows[last + 1]) > Level(row))
+        {
+            last++;
+        }
+
+        return rows[last];
     }
 
     private static string[] PlacesOf(IElement row, string? treePlaces) =>

@@ -20901,9 +20901,9 @@ public static class ExampleCatalog
                 "The helpers' paths match a row's `data-text` even when a template shows something else.",
                 "A row being dragged over carries `data-drop`. For a drop after an open row, the last row of its "
                     + "branch shows it, with `data-drop-level` giving the open row's level.",
-                "To drop after an open row, drag onto the bottom edge of the last row of its branch with the pointer "
-                    + "under the open row's indent. `DragAfterAsync` drops after the row it's given, not after an open "
-                    + "row whose branch that row ends.",
+                "`DragAfterBranchAsync(row, openRow)` drops after an open row and every row inside it: onto the "
+                    + "bottom edge of its branch's last row, under the open row's indent.",
+                "`DragAfterAsync` onto an open row drops above its first child.",
                 "Press an insert slot's content by its own name, built from its `TreeInsertContext`; a click reaches "
                     + "it although it shows only on hover or focus. To add a parent's first child, open it with "
                     + "`ExpandAsync`, which works on an empty parent, and press the slot below it.",
@@ -20918,8 +20918,7 @@ public static class ExampleCatalog
                     + "screenshots.",
                 "In bUnit, `cut.Tb().Tree(\"Trails by region\")` from `Trailblazor.Testing` has the same "
                     + "`ExpandAsync`, `CollapseAsync`, `ExpandAllAsync`, `SelectAsync`, `CheckAsync`, "
-                    + "`ActivateAsync`, `Branch`, `DragBeforeAsync`, `DragAfterAsync`, `DragIntoAsync`, the move "
-                    + "and rename helpers, and `IsMovable`.",
+                    + "`ActivateAsync`, `Branch`, the drag, move and rename helpers, and `IsMovable`.",
                 "In bUnit, `Texts` reads the rows that show, and `Row`, `Item` and `Items` find rows.",
                 "A bUnit drag step moves what a drag in the browser would, selected rows included, and goes through "
                     + "`CanMove` and `OnMove`.",

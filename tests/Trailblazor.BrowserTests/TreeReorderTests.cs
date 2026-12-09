@@ -444,17 +444,8 @@ public class TreeReorderTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task Tree_ShouldDropAfterAnOpenRow_WhenDraggedOntoItsLastRowsBottomEdgeAtItsLevel(string browser)
     {
         var page = await OpenAsync(browser, "/examples/tree-view");
-        await PlanReadyAsync(page);
-        var from = (await Row(page, "Day 1").BoundingBoxAsync())!;
-        var to = (await Row(page, "Summit Gate").BoundingBoxAsync())!;
 
-        // Left of the stop's own indent, where Day 2 starts, so the drop goes after Day 2 rather than after the stop.
-        await page.Mouse.MoveAsync(from.X + from.Width / 2, from.Y + from.Height / 2);
-        await page.Mouse.DownAsync();
-        await page.Mouse.MoveAsync(from.X + from.Width / 2, from.Y + from.Height / 2 - 8, new() { Steps = 2 });
-        await page.Mouse.MoveAsync(to.X + 4, to.Y + to.Height * 0.9f, new() { Steps = 10 });
-        await Expect(Row(page, "Summit Gate")).ToHaveAttributeAsync("data-drop-level", "0");
-        await page.Mouse.UpAsync();
+        await page.Tb().Tree(Plan).DragAfterBranchAsync(["Day 1"], ["Day 2"]);
 
         await Expect(Rows(page)).ToHaveTextAsync(["Day 2", "Eagle Ridge", "Summit Gate", "Day 1", "Trailhead",
             "Pine Hollow", "Lake camp"]);
@@ -481,6 +472,17 @@ public class TreeReorderTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Mouse.MoveAsync(to.X + indent * 1.5f, to.Y + to.Height * 0.9f, new() { Steps = 10 });
         await Expect(trailhead).ToHaveAttributeAsync("data-drop-level", "1");
         await page.Mouse.UpAsync();
+
+        await Expect(page.GetByTestId("moved")).ToHaveTextAsync("Camp After Day 1");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DragAfterBranchAsync_ShouldDropAfterTheMiddleOpenRow_WhenTheTreeRunsRightToLeft(string browser)
+    {
+        var page = await OpenAsync(browser, "/tree-drop-levels");
+        await page.EvaluateAsync("() => document.documentElement.dir = 'rtl'");
+
+        await page.Tb().Tree("Levels").DragAfterBranchAsync(["Camp"], ["Trip", "Day 1"]);
 
         await Expect(page.GetByTestId("moved")).ToHaveTextAsync("Camp After Day 1");
     }
