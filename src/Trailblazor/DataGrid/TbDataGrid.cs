@@ -48,6 +48,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private IReadOnlyCollection<TItem>? _openParentsFromParent;
     private readonly HashSet<object> _closedWhileFiltered = [];
     private object? _closedWhileFilteredFor;
+    // The tree rows that show open as the tree's lines were last built: on every page in memory, on this one from a
+    // DataProvider.
+    private readonly HashSet<object> _shownOpen = [];
     // Each tree row's parent, by key, so a row can be shown by opening the rows it's nested under.
     private readonly Dictionary<object, TItem> _parentOf = [];
     private readonly Dictionary<object, TItem> _treeItems = [];
@@ -2503,6 +2506,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
         List<TItem> matched = [];
         List<GridLine> lines = [];
+        _shownOpen.Clear();
         void Add(List<TreeNode> nodes, int level, int parent)
         {
             for (var at = 0; at < nodes.Count; at++)
@@ -2518,6 +2522,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
                 lines.Add(new(node.Item, index, Tree: place));
                 if (open == true)
                 {
+                    _shownOpen.Add(key);
                     Add(node.Children, level + 1, index);
                 }
             }
@@ -2676,12 +2681,15 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         ArrangeTree();
         StateHasChanged();
         var call = Telemetry.StartCall(TelemetryName, "load");
+        var closedHidden = false;
         try
         {
             List<TItem> children = [.. await load(item, cancel.Token)];
             if (!cancel.IsCancellationRequested)
             {
+                var open = _openParents.Count;
                 ForgetChildrenWith([.. children.Select(KeyOf)], onlyClosed: true);
+                closedHidden = _openParents.Count < open;
                 _loadedChildren[key] = children;
                 ArrangeTree();
             }
@@ -2711,6 +2719,11 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         {
             _childLoads.Remove(key);
             done.SetResult();
+        }
+
+        if (closedHidden)
+        {
+            await ExpandedParentsChanged.InvokeAsync([.. _openParents.Values]);
         }
 
         if (!_disposed)
@@ -2745,11 +2758,11 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         }
     }
 
-    // Closes each row whose loaded children hold any of the keys, or only lets a closed one's children go, so that
-    // opening it loads them again. Returns whether any did.
+    // Closes each row whose loaded children hold any of the keys, or only lets go of the children of one that doesn't
+    // show open, so that opening it loads them again. Returns whether any did.
     private bool ForgetChildrenWith(HashSet<object> keys, bool onlyClosed = false)
     {
-        List<object> parents = [.. _loadedChildren.Where(loaded => !(onlyClosed && _openParents.ContainsKey(loaded.Key))
+        List<object> parents = [.. _loadedChildren.Where(loaded => !(onlyClosed && _shownOpen.Contains(loaded.Key))
             && loaded.Value.Exists(child => keys.Contains(KeyOf(child)))).Select(loaded => loaded.Key)];
         foreach (var parent in parents)
         {

@@ -189,6 +189,47 @@ public class TbDataGridLazyTreeTests : BunitContext
         Assert.Equal(["1 Docs", "2 Plans", "1 Photos", "2 Notes", "1 Music"], Lines(cut));
     }
 
+    [Fact]
+    public async Task Toggle_ShouldShowTheChild_WhenItMovedFromAnOpenRowInsideAClosedOne()
+    {
+        var children = new Dictionary<int, Folder[]>(Children) { [3] = [new(4, "Sketch")] };
+        Exception? failure = null;
+        IReadOnlyCollection<Folder>? open = null;
+        var cut = RenderFolders((folder, _) => Task.FromResult<IEnumerable<Folder>>(children[folder.Id]), parameters =>
+            parameters.Add(grid => grid.OnLoadFailed, (Exception exception) => failure = exception)
+                .Add(grid => grid.ExpandedParentsChanged, rows => open = [.. rows]));
+        await ToggleAsync(cut, 1);
+        await ToggleAsync(cut, 3);
+        await ToggleAsync(cut, 1);
+        (children[3], children[5]) = ([], [new(4, "Sketch")]);
+
+        await ToggleAsync(cut, 5);
+        Assert.Equal([5], open?.Select(folder => folder.Id));
+        await ToggleAsync(cut, 1);
+
+        Assert.Null(failure);
+        Assert.Equal(["1 Docs", "2 Notes", "2 Plans", "1 Photos", "2 Sketch", "1 Music"], Lines(cut));
+    }
+
+    [Fact]
+    public async Task Toggle_ShouldCloseBothRows_WhenAChildMovedFromARowThatFiltersShowOpen()
+    {
+        var children = new Dictionary<int, Folder[]>(Children);
+        Exception? failure = null;
+        var cut = RenderFolders((folder, _) => Task.FromResult<IEnumerable<Folder>>(children[folder.Id]), parameters =>
+            parameters.Add(grid => grid.OnLoadFailed, (Exception exception) => failure = exception));
+        await ToggleAsync(cut, 1);
+        await ToggleAsync(cut, 1);
+        await cut.Tb().Grid("Folders").FilterAsync("Name", "o");
+        Assert.Equal(["1 Docs", "2 Notes", "1 Photos"], Lines(cut));
+        (children[1], children[5]) = ([new(3, "Plans")], [new(2, "Notes")]);
+
+        await ToggleAsync(cut, 5);
+
+        Assert.Contains("the same key (2)", failure?.Message);
+        Assert.Equal(["1 Docs", "1 Photos"], Lines(cut));
+    }
+
     [Theory]
     [InlineData(2)]
     [InlineData(7)]
