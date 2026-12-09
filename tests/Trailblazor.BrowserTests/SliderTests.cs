@@ -73,7 +73,7 @@ public class SliderTests(BrowserFixture fixture) : SliderKeysTests(fixture)
         await Slider(page, "Elevation Maximum").FillAsync("3000");
         await page.GetByRole(AriaRole.Button, new() { Name = "Send" }).ClickAsync();
 
-        await Expect(page.GetByTestId("posted")).ToHaveTextAsync("70 | 800-3000");
+        await Expect(page.GetByTestId("posted")).ToHaveTextAsync("70 | 800-3000 | 25,75");
         await Expect(Slider(page, "Elevation Maximum")).ToHaveValueAsync("3000");
     }
 
@@ -226,7 +226,7 @@ public class SliderTests(BrowserFixture fixture) : SliderKeysTests(fixture)
         Assert.Equal(70, await page.Tb().Slider("Brightness").ValueAsync());
         Assert.Equal((1000m, 3000m), await page.Tb().RangeSlider("Elevation").RangeAsync());
         await page.GetByRole(AriaRole.Button, new() { Name = "Send" }).ClickAsync();
-        await Expect(page.GetByTestId("posted")).ToHaveTextAsync("70 | 1000-3000");
+        await Expect(page.GetByTestId("posted")).ToHaveTextAsync("70 | 1000-3000 | 25,75");
     }
 
     public static TheoryData<string, string> TurnedOffSliders => new(AllBrowsers.Names

@@ -34,6 +34,7 @@ public class TrailblazorMarkupAllTests : BunitContext
             [nameof(TbToggleGroupDriver)] = "unlabeled, unlabeled", [nameof(TbNumberFieldDriver)] = "Number",
             [nameof(TbDurationFieldDriver)] = "Duration",
             [nameof(TbSliderDriver)] = "Slider", [nameof(TbRangeSliderDriver)] = "Range",
+            [nameof(TbMultiSliderDriver)] = "Multi slider",
             [nameof(TbRecurrenceEditorDriver)] = "Recurrence",
             [nameof(TbAutocompleteDriver)] = "Autocomplete", [nameof(TbMentionInputDriver)] = "Mention",
             [nameof(TbCascaderDriver)] = "Cascader", [nameof(TbColorPickerDriver)] = "Color",
@@ -255,7 +256,7 @@ public class TrailblazorMarkupAllTests : BunitContext
         typeof(TbTextFieldDriver), typeof(TbSelectDriver), typeof(TbListBoxDriver), typeof(TbTransferListDriver),
         typeof(TbCheckboxDriver), typeof(TbCheckboxGroupDriver), typeof(TbRadioGroupDriver), typeof(TbRatingDriver),
         typeof(TbToggleGroupDriver), typeof(TbNumberFieldDriver), typeof(TbDurationFieldDriver), typeof(TbSliderDriver),
-        typeof(TbRangeSliderDriver), typeof(TbRecurrenceEditorDriver),
+        typeof(TbRangeSliderDriver), typeof(TbMultiSliderDriver), typeof(TbRecurrenceEditorDriver),
         typeof(TbAutocompleteDriver), typeof(TbMentionInputDriver), typeof(TbCascaderDriver),
         typeof(TbColorPickerDriver), typeof(TbFileUploadDriver), typeof(TbTagInputDriver), typeof(TbCalendarDriver),
         typeof(TbSignaturePadDriver), typeof(TbRichTextEditorDriver), typeof(TbMarkdownEditorDriver),
@@ -283,6 +284,7 @@ public class TrailblazorMarkupAllTests : BunitContext
         Field<TbDurationField<TimeSpan>>(builder, "Duration");
         Field<TbSlider<int>>(builder, "Slider");
         Field<TbRangeSlider<int>>(builder, "Range");
+        Field<TbMultiSlider<int>>(builder, "Multi slider", ("Value", new[] { 20, 60 }));
         Field<TbRecurrenceEditor>(builder, "Recurrence", ("Value", "FREQ=WEEKLY;COUNT=3;BYDAY=MO"));
         Field<TbAutocomplete<string>>(builder, "Autocomplete", ("Items", Towns));
         Field<TbMentionInput>(builder, "Mention");

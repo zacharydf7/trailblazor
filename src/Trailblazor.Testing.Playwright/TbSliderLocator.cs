@@ -25,10 +25,13 @@ public sealed class TbRangeSliderLocator(ILocator scope, ILocator root) : TbFiel
 {
     private protected override ILocator Control => Field;
 
-    private ILocator Field => root.And(scope.Locator(".tb-slider--range"));
+    private ILocator Field => root.And(scope.Locator(Root));
+
+    // A multi slider also has tb-slider--range, so its own class leaves it out here.
+    internal const string Root = ".tb-slider--range:not(.tb-slider--multi)";
 
     // Found from its label upward, since a Has filter on the scope would look for the scope inside each match.
-    internal static ILocator Named(ILocator scope, string label) => scope.Locator(".tb-slider--range label")
+    internal static ILocator Named(ILocator scope, string label) => scope.Locator($"{Root} label")
         .Filter(new() { HasTextRegex = FieldLabel.Matching(label) })
         .Locator("xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' tb-slider--range ')][1]");
 
@@ -65,6 +68,51 @@ public sealed class TbRangeSliderLocator(ILocator scope, ILocator root) : TbFiel
     {
         await FoundAsync();
         return (await SliderThumb.ValueAsync(Start), await SliderThumb.ValueAsync(End));
+    }
+}
+
+/// <summary>A <c>TbMultiSlider</c>, found by its label or a locator.</summary>
+public sealed class TbMultiSliderLocator(ILocator scope, ILocator root) : TbFieldLocator
+{
+    private protected override ILocator Control => Field;
+
+    private ILocator Field => root.And(scope.Locator(".tb-slider--multi"));
+
+    // Found from its label upward, since a Has filter on the scope would look for the scope inside each match.
+    internal static ILocator Named(ILocator scope, string label) => scope.Locator(".tb-slider--multi label")
+        .Filter(new() { HasTextRegex = FieldLabel.Matching(label) })
+        .Locator("xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' tb-slider--multi ')][1]");
+
+    /// <summary>The slider's thumbs, one for each value, in the list's order.</summary>
+    public ILocator Thumbs => Field.Locator("input[type=range][data-part=thumb]");
+
+    /// <summary>Moves the thumb at <paramref name="index"/>, counting from 0, and waits until the field has taken the
+    /// value and the app's <c>ValueChanged</c> and <c>OnValueCommitted</c> have run. Without <c>AllowCrossing</c> the
+    /// thumb stops at the ones beside it.</summary>
+    public async Task MoveAsync(int index, decimal value)
+    {
+        await FoundAsync();
+        var count = await Thumbs.CountAsync();
+        if (index < 0 || index >= count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(index), index,
+                $"The index must be below the slider's thumb count, {count}.");
+        }
+
+        await SliderThumb.MoveAsync(Thumbs.Nth(index), value);
+    }
+
+    /// <summary>The values the field holds, one for each thumb, in the list's order.</summary>
+    public async Task<IReadOnlyList<decimal>> ValuesAsync()
+    {
+        await FoundAsync();
+        var values = new List<decimal>();
+        for (var index = 0; index < await Thumbs.CountAsync(); index++)
+        {
+            values.Add(await SliderThumb.ValueAsync(Thumbs.Nth(index)));
+        }
+
+        return values;
     }
 }
 

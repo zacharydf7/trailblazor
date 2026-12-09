@@ -46,7 +46,7 @@ public class SliderExampleTests : DocsTest
     {
         var cut = ComponentPage("slider");
 
-        Assert.Equal(["Right", "Up", "Left", "Down", "Page Up", "Page Down", "Home", "End", "Tab"],
+        Assert.Equal(["Right", "Up", "Left", "Down", "Page Up", "Page Down", "Home", "End", "Tab", "Tab"],
             cut.FindAll("kbd").Select(key => key.TextContent));
         Assert.DoesNotContain("ReadOnly", cut.Find("ul[aria-label=Accessibility]").TextContent);
         Assert.DoesNotContain("FocusAsync", cut.Find("ul[aria-label=Accessibility]").TextContent);

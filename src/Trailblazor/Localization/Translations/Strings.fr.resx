@@ -1367,6 +1367,9 @@
   <data name="RangeSlider.End" xml:space="preserve">
     <value>Maximum</value>
   </data>
+  <data name="MultiSlider.Thumb" xml:space="preserve">
+    <value>Valeur {0}</value>
+  </data>
   <data name="Rating.Star" xml:space="preserve">
     <value>1 étoile</value>
   </data>

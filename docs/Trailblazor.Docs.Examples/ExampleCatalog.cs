@@ -13028,13 +13028,15 @@ public static class ExampleCatalog
             Telemetry = SwitchTelemetry,
         },
         new("slider", "Slider", ExampleCategory.Inputs,
-            "Chooses a number, or a range, by dragging a thumb along a track or with the arrow keys.")
+            "Chooses a number, a range or several numbers by dragging thumbs along a track or with the arrow keys.")
         {
             FullWidth = true,
             WhenToUse =
             [
                 "Use it when the rough position matters more than the exact number, such as brightness or a price "
                     + "range.",
+                "Use a multi slider for any number of values on one track, such as grade boundaries, and a range "
+                    + "slider for the two ends of one range.",
             ],
             WhenNotToUse =
             [
@@ -13068,7 +13070,14 @@ public static class ExampleCatalog
                     + "overlap, separate in the direction they're dragged. `Labels.Start` and `Labels.End` name the "
                     + "thumbs.",
                     typeof(SliderRangeExample)),
-                new("vertical", "Vertical", "On a slider or a range slider, `Vertical` runs the track up from `Min` at "
+                new("multiple-values", "Multiple values", "`TbMultiSlider` binds a list of values, with a thumb for "
+                    + "each, such as grade boundaries or the stops of a gradient. A thumb stops at the next one, so "
+                    + "the values stay in order; with `AllowCrossing` each moves on its own, and its value keeps its "
+                    + "place in the list when it passes another. A click on the track moves the nearest thumb, and "
+                    + "thumbs on one value separate in the direction they're dragged. `ThumbLabel` names each thumb "
+                    + "from its place in the list, and adding or removing a value adds or removes a thumb.",
+                    typeof(SliderMultiExample)),
+                new("vertical", "Vertical", "On any of the sliders, `Vertical` runs the track up from `Min` at "
                     + "the bottom, which suits a level in a narrow panel or toolbar. Up and Right raise the value, and "
                     + "right-to-left text doesn't flip the direction. Marks sit beside the track, and the shown value "
                     + "sits before it. `--tb-slider-length` sets how tall it is, 12rem by default.",
@@ -13079,8 +13088,8 @@ public static class ExampleCatalog
                     + "density.",
                     typeof(SliderSizeExample)),
                 new("validation", "Validation", "The thumb always sits on a value, so `Required` only catches a "
-                    + "nullable slider still bound to `null`. `Validation` checks the value once it is changed or its "
-                    + "form validates.",
+                    + "nullable slider still bound to `null`, or a multi slider with no values. `Validation` checks "
+                    + "the value once it is changed or its form validates.",
                     typeof(SliderValidationExample)),
                 new("read-only-and-disabled", "Read-only and disabled", "`ReadOnly` keeps the thumbs focusable and "
                     + "posted, but neither the pointer nor the keys move them. `Disabled` takes them out of the tab "
@@ -13089,22 +13098,27 @@ public static class ExampleCatalog
                     + "shown value stays above the thumb. The [right-to-left guide](guides/right-to-left) has the rest.",
                     typeof(SliderRightToLeftExample)),
             ],
-            Api = [typeof(TbSlider<>), typeof(TbRangeSlider<>), typeof(RangeSliderLabels), typeof(SliderMark),
-                typeof(SliderRange<>), typeof(ChoiceClasses)],
+            Api = [typeof(TbSlider<>), typeof(TbRangeSlider<>), typeof(TbMultiSlider<>), typeof(RangeSliderLabels),
+                typeof(SliderMark), typeof(SliderRange<>), typeof(ChoiceClasses)],
             Keyboard =
             [
                 new(["Right", "Up"], "Raises the value by `Step`."),
                 new(["Left", "Down"], "Lowers the value by `Step`."),
                 new(["Page Up", "Page Down"], "Raises or lowers the value by a larger amount, which the browser "
                     + "chooses."),
-                new(["Home", "End"], "Goes to `Min` or `Max`."),
-                new(["Tab"], "Moves from one thumb to the other.") { When = "On a range slider" },
+                new(["Home", "End"], "Goes to `Min` or `Max`. On a range or multi slider, a thumb stops at its "
+                    + "neighbor on the way, unless `AllowCrossing` lets it pass."),
+                new(["Tab"], "Moves from one thumb to the next.") { When = "On a range or multi slider" },
+                new(["Tab"], "Moves through the thumbs in the list's order, which can differ from their order on "
+                    + "the track.") { When = "On a multi slider with `AllowCrossing`" },
             ],
             Labeling =
             [
                 "Each thumb is the browser's own range input, a `slider` named by the `Label`.",
                 "A range slider names each thumb with the label followed by \"Minimum\" or \"Maximum\", which "
                     + "`Labels.Start` and `Labels.End` replace.",
+                "A multi slider names each thumb with the label followed by \"Value 1\", \"Value 2\" and so on, "
+                    + "which `ThumbLabel` replaces.",
             ],
             Announcements =
             [
@@ -13134,21 +13148,27 @@ public static class ExampleCatalog
                     + "number type also needs a whole `Min`, `Max` and `Step`. Anything else throws when it renders. When "
                     + "`Min` equals `Max`, the slider shows that value and is disabled, so it isn't posted with a form."),
                 new("`@ref` the slider and call `FocusAsync()` to move focus to it. A range slider focuses its start "
-                    + "thumb."),
+                    + "thumb, and a multi slider its first thumb, or nothing when it has no values."),
                 new("An `id` on a range slider goes on its root, and its thumbs get that id with `-start` and `-end` "
-                    + "after it."),
+                    + "after it. An `id` on a multi slider goes on its root too, and its thumbs get that id with "
+                    + "`-thumb-0`, `-thumb-1` and so on after it."),
+                new("A multi slider with an empty list draws no thumbs."),
+                new("Without `AllowCrossing`, a multi slider sorts the values the app gives it before drawing them, "
+                    + "and once a thumb moves, it writes the whole list back sorted, with each value within `Min` and "
+                    + "`Max`."),
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
             [
-                "It posts in a static form, as a number or as `Start` and `End`.",
+                "It posts in a static form, as a number, as `Start` and `End`, or as a multi slider's list.",
                 "Before the page is interactive, a thumb moves, but the fill, the shown value and the text screen "
                     + "readers hear stay where they were until the next render.",
-                "Nothing stops a range slider's thumbs from passing each other until the page is interactive, so on a "
-                    + "static post, check that `Start` isn't above `End`.",
+                "Nothing stops a range or multi slider's thumbs from passing each other until the page is "
+                    + "interactive, so on a static post, check that a range's `Start` isn't above its `End`, and "
+                    + "sort a multi slider's list unless it has `AllowCrossing`.",
                 "`ReadOnly` already works on a static page.",
             ],
-            Ready = new("[data-part=input]", "the input, or each thumb of a range slider"),
+            Ready = new("[data-part=input]", "the input, or each thumb of a range or multi slider"),
             Target = new("slider", "Map brightness"),
             Telemetry =
             [
@@ -13162,11 +13182,13 @@ public static class ExampleCatalog
                 new("error", "The validation message, shown while the value is invalid."),
                 new("value", "The value shown above each thumb, or before it on a vertical slider."),
                 new("track", "The track the thumbs move along."),
-                new("fill", "The part of the track up to the value, or between a range's two values."),
+                new("fill", "The part of the track up to the value, between a range's two values, or between a multi "
+                    + "slider's lowest and highest values."),
                 new("mark", "A tick mark under the track, or beside a vertical one, with an optional label."),
                 new("input", "A single slider's range input."),
                 new("start-thumb", "A range slider's input for its low end."),
                 new("end-thumb", "A range slider's input for its high end."),
+                new("thumb", "A multi slider's range input for one of its values."),
             ],
             Scenario = new("range", "it reads both ends of the elevation range, sets new ones, and checks what the "
                 + "app has."),
@@ -13178,11 +13200,15 @@ public static class ExampleCatalog
                 "`ValueAsync()` reads the value back.",
                 "`RangeSlider(label)` sets both thumbs the same way, and `RangeAsync()` reads them.",
                 "A range slider's thumbs are named \"Elevation Minimum\" and \"Elevation Maximum\".",
+                "A multi slider's thumbs are named by the label and each thumb's name, such as \"Grade boundaries "
+                    + "Pass\", or \"Grade boundaries Value 1\" without `ThumbLabel`.",
                 "With `GetByRole(AriaRole.Slider).FillAsync(\"80\")` alone, `ToHaveValueAsync(\"80\")` passes before "
                     + "the app hears of the change.",
                 "In bUnit, `cut.Tb().Slider(\"Map brightness\").SetAsync(80)` moves the slider as a drag does, "
                     + "landing on the nearest step, and `Value` reads it.",
                 "In bUnit, `Range` reads a range slider's thumbs.",
+                "In both packages, `MultiSlider(label).MoveAsync(index, value)` moves the thumb at that place in "
+                    + "the list, counting from 0. `ValuesAsync()` in Playwright and `Values` in bUnit read them all.",
                 "`SetAsync` in both packages doesn't depend on which way the track runs, so it moves a `Vertical` "
                     + "slider the same way.",
             ],

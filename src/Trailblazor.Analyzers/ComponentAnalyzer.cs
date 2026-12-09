@@ -68,6 +68,7 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         ("Trailblazor.TbSelectBase`1", ["Label", "AriaLabel", "InputAttributes"]),
         ("Trailblazor.TbListBoxBase`1", ["Label", "AriaLabel", "InputAttributes"]),
         ("Trailblazor.TbRangeSlider`1", ["Label", "AriaLabel", "InputAttributes"]),
+        ("Trailblazor.TbMultiSlider`1", ["Label", "AriaLabel", "InputAttributes"]),
         ("Trailblazor.TbDateRangePicker`1", ["Label", "AriaLabel", "InputAttributes"]),
         ("Trailblazor.TbCalendar`1", ["Label", "AriaLabel", "InputAttributes"]),
     ];
@@ -141,7 +142,8 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
             var types = new KnownTypes(Resolve(compilation, Named), fieldBase, Resolve(compilation, OtherFields),
                 compilation.GetTypeByMetadataName("Trailblazor.TbDialog"),
                 compilation.GetTypeByMetadataName("Trailblazor.IDialogService"), Pairs(compilation, Hosted),
-                Pairs(compilation, Listed), [.. new[] { "Trailblazor.TbSlider`1", "Trailblazor.TbRangeSlider`1" }
+                Pairs(compilation, Listed), [.. new[] { "Trailblazor.TbSlider`1", "Trailblazor.TbRangeSlider`1",
+                    "Trailblazor.TbMultiSlider`1" }
                     .Select(compilation.GetTypeByMetadataName).OfType<INamedTypeSymbol>()],
                 compilation.GetTypeByMetadataName("Trailblazor.TbTreeView`2"),
                 [.. Labeled.Select(compilation.GetTypeByMetadataName).OfType<INamedTypeSymbol>()],

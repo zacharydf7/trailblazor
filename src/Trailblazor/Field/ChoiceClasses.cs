@@ -8,7 +8,8 @@ public sealed record ChoiceClasses
     public string? Label { get; init; }
 
     /// <summary>Added to the input element (<c>data-part="input"</c>), which is each radio of a radio group or
-    /// rating and each thumb of a range slider (<c>start-thumb</c> and <c>end-thumb</c>).</summary>
+    /// rating, each thumb of a range slider (<c>start-thumb</c> and <c>end-thumb</c>) and each thumb of a multi slider
+    /// (<c>thumb</c>).</summary>
     public string? Input { get; init; }
 
     /// <summary>Added to the helper text (<c>data-part="helper"</c>).</summary>

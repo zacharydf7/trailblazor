@@ -48,6 +48,7 @@ public class ComponentContractTests : BunitContext
     {
         [typeof(TbNumberField<>)] = typeof(int), [typeof(TbCheckbox<>)] = typeof(bool),
         [typeof(TbSlider<>)] = typeof(int), [typeof(TbRangeSlider<>)] = typeof(int),
+        [typeof(TbMultiSlider<>)] = typeof(int),
         [typeof(TbDateRangePicker<>)] = typeof(DateOnly), [typeof(TbCalendar<>)] = typeof(DateOnly),
         [typeof(TbRangeCalendar<>)] = typeof(DateOnly), [typeof(TbMultiCalendar<>)] = typeof(DateOnly),
         [typeof(TbDatePicker<>)] = typeof(DateOnly), [typeof(TbTimePicker<>)] = typeof(TimeOnly),
@@ -416,6 +417,11 @@ public class ComponentContractTests : BunitContext
         else if (component == typeof(TbEmptyState))
         {
             yield return (nameof(TbEmptyState.Title), "Sample");
+        }
+        // A multi slider draws a thumb for each value, so with none it would have no control.
+        else if (component == typeof(TbMultiSlider<int>))
+        {
+            yield return (nameof(TbMultiSlider<int>.Value), new[] { 20, 60 });
         }
         // An AI prompt needs a Generate, which isn't marked as required because an inline prompt takes Revise instead.
         else if (component == typeof(TbAiPrompt))

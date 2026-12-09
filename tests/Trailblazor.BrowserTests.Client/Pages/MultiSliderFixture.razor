@@ -1,0 +1,23 @@
+@page "/multi-slider"
+
+@* Thumbs apart, two sharing a value, thumbs that may cross, a vertical slider, and one whose values the app adds to. *@
+<TbMultiSlider TValue="int" Label="Apart" Min="0" Max="100" Step="10" @bind-Value="_apart"
+               OnValueCommitted="_ => _commits++" />
+<TbMultiSlider TValue="int" Label="Shared" Min="0" Max="100" Step="10" @bind-Value="_shared" />
+<TbMultiSlider TValue="int" Label="Crossing" Min="0" Max="100" Step="10" AllowCrossing @bind-Value="_crossing" />
+<TbMultiSlider TValue="int" Label="Levels" Min="0" Max="100" Step="10" Vertical @bind-Value="_levels" />
+<TbMultiSlider TValue="int" Label="Growing" Min="0" Max="100" Step="10" @bind-Value="_growing" />
+<TbButton OnClick="@(() => _growing = [.. _growing, 90])">Add a value</TbButton>
+<output data-testid="commits">@_commits</output>
+<output data-testid="values">
+    @string.Join(",", _apart) | @string.Join(",", _crossing) | @string.Join(",", _growing)
+</output>
+
+@code {
+    private IReadOnlyList<int> _apart = [20, 50, 80];
+    private IReadOnlyList<int> _shared = [20, 50, 50, 80];
+    private IReadOnlyList<int> _crossing = [20, 50, 80];
+    private IReadOnlyList<int> _levels = [20, 80];
+    private IReadOnlyList<int> _growing = [30];
+    private int _commits;
+}

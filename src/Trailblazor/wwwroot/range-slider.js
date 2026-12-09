@@ -1,10 +1,10 @@
-// A range slider's inputs take the pointer only on their thumbs, so a press on the track would reach neither, and thumbs
-// that overlap can't be told apart until the pointer moves. Those two presses are handled here: the track moves the
-// nearer thumb, and a press on both thumbs moves the one on the side the pointer heads to. Any other press on a thumb
-// stays native.
+// A range or multi slider's inputs take the pointer only on their thumbs, so a press on the track would reach none, and
+// thumbs that overlap can't be told apart until the pointer moves. Those two presses are handled here: the track moves
+// the nearest thumb, and a press on several thumbs moves the one on the side the pointer heads to. Any other press on a
+// thumb stays native.
 const control = '.tb-slider--range .tb-slider__control';
 
-// During a press on both thumbs, the browser mustn't drag the one on top natively, since it would stop at the other.
+// During a press on several thumbs, the browser mustn't drag the one on top natively, since it would stop at another.
 const held = ['mousedown', 'touchstart', 'touchmove', 'touchend'];
 const hold = event => event.preventDefault();
 
@@ -20,20 +20,19 @@ const thumbWidth = where => {
 
 document.addEventListener('pointerdown', event => {
     const where = /** @type {Element} */ (event.target).closest?.(control);
-    /** @type {HTMLInputElement} */
-    const start = where?.querySelector('[data-part="start-thumb"]');
-    /** @type {HTMLInputElement} */
-    const end = where?.querySelector('[data-part="end-thumb"]');
-    if (!where || event.button !== 0 || start.matches(':disabled') || start.getAttribute('aria-readonly') === 'true') {
+    /** @type {HTMLInputElement[]} */
+    const thumbs = where ? [...where.querySelectorAll('input.tb-slider__input')] : [];
+    const [first] = thumbs;
+    if (!first || event.button !== 0 || first.matches(':disabled') || first.getAttribute('aria-readonly') === 'true') {
         return;
     }
 
-    const [min, max, step] = [Number(start.min), Number(start.max), Number(start.step)];
+    const [min, max, step] = [Number(first.min), Number(first.max), Number(first.step)];
     const thumbSize = thumbWidth(where);
-    const box = start.getBoundingClientRect();
+    const box = first.getBoundingClientRect();
     // A vertical slider runs up from the bottom in either text direction.
     const vertical = where.closest('.tb-slider--vertical') !== null;
-    const rtl = getComputedStyle(start).direction === 'rtl';
+    const rtl = getComputedStyle(first).direction === 'rtl';
     const span = (max - min) / ((vertical ? box.height : box.width) - thumbSize);
     const valueAt = point => min + ((vertical ? box.bottom - point.clientY
         : rtl ? box.right - point.clientX : point.clientX - box.left) - thumbSize / 2) * span;
@@ -42,7 +41,7 @@ document.addEventListener('pointerdown', event => {
 
     const moveTo = (input, value) => {
         const before = input.value;
-        // The browser keeps the value to the step and limits, and the slider stops a thumb at the other.
+        // The browser keeps the value to the step and limits, and the slider stops a thumb at the next one.
         input.value = String(value);
         if (input.value !== before) {
             input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -50,11 +49,15 @@ document.addEventListener('pointerdown', event => {
     };
 
     const pressed = valueAt(event);
-    const [low, high] = [Number(start.value), Number(end.value)];
-    // A press on both thumbs moves the one on the side the pointer heads to, which keeps its offset from the pointer.
+    const values = new Map(thumbs.map(thumb => [thumb, Number(thumb.value)]));
+    const distance = thumb => Math.abs(pressed - values.get(thumb));
+    // In value order, and in the list's order where values are equal, so the first can move down and the last up.
+    const byValue = [...thumbs].sort((a, b) => values.get(a) - values.get(b));
+    // A press on several thumbs moves the one on the side the pointer heads to, keeping its offset from the pointer.
     const reach = thumbSize / 2 * span;
-    const onThumbs = Math.abs(pressed - low) <= reach && Math.abs(pressed - high) <= reach;
-    const pressedThumb = event.target === start || event.target === end ? event.target : null;
+    const under = byValue.filter(thumb => distance(thumb) <= reach);
+    const onThumbs = under.length > 1;
+    const pressedThumb = thumbs.includes(event.target) ? event.target : null;
     if (pressedThumb && !onThumbs) {
         return;
     }
@@ -65,12 +68,14 @@ document.addEventListener('pointerdown', event => {
         }
     }
 
-    let input = onThumbs ? null : pressed < (low + high) / 2 ? start : end;
+    // Of the thumbs nearest a press on the track, the one on the press's side moves.
+    const nearest = byValue.filter(thumb => distance(thumb) === Math.min(...thumbs.map(distance)));
+    let input = onThumbs ? null : pressed < values.get(nearest[0]) ? nearest[0] : nearest.at(-1);
     let moved = false;
 
     // Focus from a script would show the ring that's for the keyboard, so data-pointer-focus holds it back.
     const focusThumb = () => {
-        const thumb = input ?? end;
+        const thumb = input ?? under.at(-1);
         thumb.dataset.pointerFocus = '';
         thumb.focus({ preventScroll: true });
     };
@@ -107,10 +112,11 @@ document.addEventListener('pointerdown', event => {
         const at = valueAt(move);
         // The choice follows the pointer back past the press, and the thumb left behind returns, so a wobble can't
         // lock in the wrong thumb.
-        const choice = !onThumbs ? input : at - pressed <= -step / 2 ? start : at - pressed >= step / 2 ? end : input;
+        const choice = !onThumbs ? input
+            : at - pressed <= -step / 2 ? under[0] : at - pressed >= step / 2 ? under.at(-1) : input;
         if (choice !== input) {
             if (input) {
-                moveTo(input, input === start ? low : high);
+                moveTo(input, values.get(input));
             }
 
             input = choice;
@@ -118,7 +124,7 @@ document.addEventListener('pointerdown', event => {
         }
 
         if (input) {
-            moveTo(input, onThumbs ? (input === start ? low : high) + at - pressed : at);
+            moveTo(input, onThumbs ? values.get(input) + at - pressed : at);
         }
     };
     const onUp = up => {
@@ -143,7 +149,7 @@ document.addEventListener('pointerdown', event => {
             }
         }
 
-        if (input && (Number(start.value) !== low || Number(end.value) !== high)) {
+        if (input && thumbs.some(thumb => Number(thumb.value) !== values.get(thumb))) {
             input.dispatchEvent(new Event('change', { bubbles: true }));
         }
     };

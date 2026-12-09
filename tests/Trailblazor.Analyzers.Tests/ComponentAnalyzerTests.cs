@@ -482,11 +482,13 @@ public class ComponentAnalyzerTests
         Assert.Equal(["TB004"], ids);
     }
 
-    [Fact]
-    public async Task ComponentAnalyzer_ShouldReportNoFieldLabel_WhenASelectIsGivenOnlyAnId()
+    [Theory]
+    [InlineData("TbSelect<string>")]
+    [InlineData("TbMultiSlider<int>")]
+    public async Task ComponentAnalyzer_ShouldReportNoFieldLabel_WhenAFieldWithNoOneInputIsGivenOnlyAnId(string field)
     {
-        var ids = await IdsAsync("""
-            __builder.OpenComponent<TbSelect<string>>(0);
+        var ids = await IdsAsync($$"""
+            __builder.OpenComponent<{{field}}>(0);
             __builder.AddComponentParameter(1, "id", "size");
             __builder.CloseComponent();
             """);
@@ -1018,6 +1020,8 @@ public class ComponentAnalyzerTests
     [InlineData("TbRangeSlider<bool>", "TB008")]
     [InlineData("TbSlider<int?>", "")]
     [InlineData("TbRangeSlider<decimal>", "")]
+    [InlineData("TbMultiSlider<string>", "TB008")]
+    [InlineData("TbMultiSlider<double>", "")]
     public async Task ComponentAnalyzer_ShouldReportSliderNotANumber_WhenItsTypeIsntANumber(string slider,
         string expected)
     {

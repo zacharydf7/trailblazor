@@ -1,0 +1,139 @@
+@namespace Trailblazor
+@using System.Globalization
+@typeparam TValue
+@inherits TbSliderBase<IReadOnlyList<TValue>>
+
+@* One native range input per value shares the track, each taking the pointer only on its thumb. range-slider.js takes
+   the rest. *@
+@{
+    var numbers = Numbers;
+}
+@Layout(numbers.Count == 0 ? null : ThumbId(0), numbers.Count == 0 ? 0 : Fraction(numbers.Min()),
+    numbers.Count == 0 ? 0 : Fraction(numbers.Max()), @<text>
+    @for (var index = 0; index < numbers.Count; index++)
+    {
+        <span id="@($"{ThumbId(index)}-name")" hidden>@NameOf(index)</span>
+        @Thumb(index, numbers[index])
+        @Bubble(Fraction(numbers[index]), Format(numbers[index]))
+    }
+</text>)
+
+@code {
+    private readonly ItemHandlers<int, EventCallback<ChangeEventArgs>> _slide;
+    private ElementReference _first;
+
+    /// <summary>Creates the slider.</summary>
+    public TbMultiSlider() =>
+        _slide = new(index => EventCallback.Factory.Create<ChangeEventArgs>(this, args => SlideAsync(index, args)));
+
+    private RenderFragment Thumb(int index, decimal value) => builder =>
+    {
+        var id = ThumbId(index);
+        builder.OpenElement(0, "input");
+        builder.AddMultipleAttributes(1, InputAttributes);
+        builder.AddAttribute(2, "data-part", "thumb");
+        builder.AddAttribute(3, "id", id);
+        builder.AddAttribute(4, "data-tb-autofocus", index == 0 ? AutoFocusMark : null);
+        builder.AddAttribute(5, "name", InputNameAttribute is null ? null : $"{InputNameAttribute}[{index}]");
+        builder.AddAttribute(6, "type", "range");
+        builder.AddAttribute(7, "data-value", Invariant(value));
+        builder.AddAttribute(8, "data-static", StaticMark);
+        builder.AddAttribute(9, "data-ready", ReadyMark);
+        builder.AddAttribute(10, "min", Invariant(Min));
+        builder.AddAttribute(11, "max", Invariant(Max));
+        builder.AddAttribute(12, "step", Invariant(Step));
+        builder.AddAttribute(13, "value", Invariant(value));
+        builder.AddAttribute(14, "oninput", _slide.For(index));
+        builder.SetUpdatesAttributeName("value");
+        builder.AddAttribute(15, "onchange", EventCallback.Factory.Create(this, CommitAsync));
+        builder.AddAttribute(16, "disabled", CantChange);
+        builder.AddAttribute(17, "aria-valuetext", Format(value));
+        builder.AddAttribute(18, "aria-labelledby", ShownLabel is null ? $"{id}-name" : $"{LabelId} {id}-name");
+        builder.AddAttribute(19, "aria-readonly", ReadOnly ? "true" : null);
+        builder.AddAttribute(20, "aria-invalid", ShowsInvalid ? "true" : null);
+        builder.AddAttribute(21, "aria-describedby", InputDescribedBy);
+        builder.AddAttribute(22, "aria-orientation", Orientation);
+        builder.AddAttribute(23, "class", ClassNames.Join("tb-slider__input", Classes?.Input));
+        if (index == 0)
+        {
+            builder.AddElementReferenceCapture(24, input => _first = input);
+        }
+
+        builder.CloseElement();
+    };
+
+    /// <summary>Names each thumb, such as "Left edge", from its place in the list, counting from 0. Screen readers hear
+    /// the name after the field's label. Defaults to the app's text for <see cref="TbStrings.MultiSliderThumb"/>,
+    /// "Value 1", "Value 2" and so on in English.</summary>
+    [Parameter]
+    public Func<int, string>? ThumbLabel { get; set; }
+
+    /// <summary>Lets a thumb pass the others, so each value moves on its own and keeps its place in the list instead of
+    /// being sorted. By default a thumb stops at the next one, so the values stay in order.</summary>
+    [Parameter]
+    public bool AllowCrossing { get; set; }
+
+    /// <summary>Turns a thumb's value into the text shown above it and read by screen readers, such as "40%".
+    /// Defaults to the number itself.</summary>
+    [Parameter]
+    public Func<TValue, string>? ValueFormatter { get; set; }
+
+    /// <inheritdoc />
+    public override ValueTask FocusAsync(bool preventScroll = false) =>
+        Numbers.Count == 0 ? ValueTask.CompletedTask : _first.FocusAsync(preventScroll);
+
+    // Each change builds a new list, so lists with the same values in the same order are the same value.
+    private protected override bool SameValue(IReadOnlyList<TValue>? value, IReadOnlyList<TValue>? other) =>
+        ReferenceEquals(value, other) || value is not null && other is not null && value.SequenceEqual(other);
+
+    private protected override Type NumberType => Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue);
+
+    // No one thumb is the field's control, so an id it is given stays on its root.
+    private protected override bool IdNamesControl => false;
+
+    private protected override string KindClass => "tb-slider--multi";
+
+    private protected override string ControlId => ThumbId(0);
+
+    private string ThumbId(int index) => $"{BoxesId}-thumb-{index}";
+
+    // Each value on the track; without AllowCrossing, values the parent gave out of order are drawn in order.
+    private List<decimal> Numbers
+    {
+        get
+        {
+            var numbers = (Value ?? []).Select(value => Math.Clamp(ToNumber(value) ?? Min, Min, Max)).ToList();
+            if (!AllowCrossing)
+            {
+                numbers.Sort();
+            }
+
+            return numbers;
+        }
+    }
+
+    private string NameOf(int index) => ThumbLabel?.Invoke(index)
+        ?? string.Format(CultureInfo.CurrentCulture, Localizer[TbStrings.MultiSliderThumb], index + 1);
+
+    private string Format(decimal number) => ValueFormatter?.Invoke((TValue)ToValue(number)) ?? Invariant(number);
+
+    // Without AllowCrossing a thumb stops at its neighbors, so the values never change order.
+    // Assistive technology sets a range input's value without keys or the pointer, so read-only holds here too.
+    private Task SlideAsync(int index, ChangeEventArgs args)
+    {
+        var numbers = Numbers;
+        if (ReadOnly || index >= numbers.Count || Parse(args.Value as string) is not decimal number)
+        {
+            return Task.CompletedTask;
+        }
+
+        if (!AllowCrossing)
+        {
+            number = Math.Clamp(number, index == 0 ? Min : numbers[index - 1],
+                index == numbers.Count - 1 ? Max : numbers[index + 1]);
+        }
+
+        numbers[index] = number;
+        return SetValueAsync([.. numbers.Select(each => (TValue)ToValue(each))], edit: ValueEdit.Ongoing);
+    }
+}

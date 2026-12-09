@@ -228,6 +228,14 @@ public sealed class TrailblazorPage(ILocator scope)
     /// itself, as <c>page.Locator("#elevation")</c>.</summary>
     public TbRangeSliderLocator RangeSlider(ILocator slider) => new(scope, slider);
 
+    /// <summary>The <c>TbMultiSlider</c> with this label.</summary>
+    public TbMultiSliderLocator MultiSlider(string label) => new(scope, TbMultiSliderLocator.Named(scope, label))
+        { FoundBy = (scope, label) };
+
+    /// <summary>The <c>TbMultiSlider</c> whose root this finds, inside the scope, such as one whose label the app draws
+    /// itself, as <c>page.Locator("#guides")</c>.</summary>
+    public TbMultiSliderLocator MultiSlider(ILocator slider) => new(scope, slider);
+
     /// <summary>The <c>TbTimePicker</c> with this label.</summary>
     public TbTimePickerLocator TimePicker(string label) => new(scope, scope.GetByLabel(FieldLabel.Matching(label)))
         { FoundBy = (scope, label) };

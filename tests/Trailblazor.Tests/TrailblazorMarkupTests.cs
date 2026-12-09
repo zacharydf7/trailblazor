@@ -58,6 +58,31 @@ public class TrailblazorMarkupTests : BunitContext
     }
 
     [Fact]
+    public async Task MultiSlider_ShouldMoveEachThumbUpToItsNeighbors_WhenTheHelperIsUsed()
+    {
+        var cut = Render<TbMultiSlider<int>>(parameters => parameters.Add(field => field.Label, "Stops")
+            .Add(field => field.Value, [20, 50, 80]).Add(field => field.Step, 5));
+        var stops = cut.Tb().MultiSlider("Stops");
+
+        // 62 lands on 60, and 95 stops at the next thumb, now at 60.
+        await stops.MoveAsync(1, 62);
+        await stops.MoveAsync(0, 95);
+
+        Assert.Equal([60m, 60m, 80m], stops.Values);
+        Assert.Equal("Stops", stops.Label);
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => stops.MoveAsync(3, 10));
+    }
+
+    [Fact]
+    public void MultiSlider_ShouldReadNoValues_WhenTheListIsEmpty()
+    {
+        var cut = Render<TbMultiSlider<int>>(parameters => parameters.Add(field => field.Label, "Stops")
+            .Add(field => field.Value, []));
+
+        Assert.Empty(cut.Tb().MultiSlider("Stops").Values);
+    }
+
+    [Fact]
     public async Task Sliders_ShouldMoveByValue_WhenVertical()
     {
         var single = Render<TbSlider<int>>(parameters => parameters.Add(field => field.Label, "Volume")

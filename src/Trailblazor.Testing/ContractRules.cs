@@ -271,8 +271,21 @@ internal static class ContractRules
         _ when type.IsAssignableFrom(typeof(GridFilter[])) => (
             new[] { new GridFilter("Name", FilterOperator.Contains, "Pine") },
             new[] { new GridFilter("Name", FilterOperator.Contains, "Cedar") }),
+        // A list of any type with samples holds its first sample twice, then its first and second.
+        { IsGenericType: true } when type.GetGenericTypeDefinition() == typeof(IReadOnlyList<>)
+            && Samples(type.GetGenericArguments()[0]) is { } values =>
+            (Pair(type.GetGenericArguments()[0], values.First, values.First),
+                Pair(type.GetGenericArguments()[0], values.First, values.Second)),
         _ => null,
     };
+
+    private static Array Pair(Type type, object first, object second)
+    {
+        var pair = Array.CreateInstance(type, 2);
+        pair.SetValue(first, 0);
+        pair.SetValue(second, 1);
+        return pair;
+    }
 
     // A type's name as C# writes it, such as IReadOnlyList<Trail> or Trail[].
     public static string NameOf(Type type) => type switch

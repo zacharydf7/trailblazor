@@ -89,6 +89,8 @@ public sealed class TrailblazorMarkup
                 (_, find) => new TbSliderDriver(find)),
             [typeof(TbRangeSliderDriver)] = (".tb-slider--range input[type=range][data-part=start-thumb]",
                 (_, find) => new TbRangeSliderDriver(find)),
+            [typeof(TbMultiSliderDriver)] = (".tb-slider--multi",
+                (_, find) => new TbMultiSliderDriver(find)),
             [typeof(TbAutocompleteDriver)] = (".tb-autocomplete input[data-part=input]",
                 (markup, find) => new TbAutocompleteDriver(find, markup._findAll, markup._scripts)),
             [typeof(TbMentionInputDriver)] = (".tb-mention-input__input",
@@ -368,6 +370,19 @@ public sealed class TrailblazorMarkup
     /// <summary>The <c>TbRangeSlider</c> that <paramref name="field"/> finds, as for
     /// <see cref="TextField(Func{IElement})"/>.</summary>
     public TbRangeSliderDriver RangeSlider(Func<IElement> field) => At<TbRangeSliderDriver>(field);
+
+    /// <summary>The <c>TbMultiSlider</c> with this label.</summary>
+    public TbMultiSliderDriver MultiSlider(string label) => new(() =>
+    {
+        var sliders = _findAll(".tb-slider--multi").Where(slider =>
+            slider.QuerySelector("[data-part=label]") is { } name && LabelText(name) == label).ToList();
+        return sliders.Count == 1 ? sliders[0] : throw new InvalidOperationException(sliders.Count == 0
+            ? $"No multi slider is labeled \"{label}\"." : $"{sliders.Count} multi sliders are labeled \"{label}\".");
+    });
+
+    /// <summary>The <c>TbMultiSlider</c> that <paramref name="field"/> finds, as for
+    /// <see cref="TextField(Func{IElement})"/>.</summary>
+    public TbMultiSliderDriver MultiSlider(Func<IElement> field) => At<TbMultiSliderDriver>(field);
 
     /// <summary>The <c>TbAutocomplete</c> with this label, or with this <c>AriaLabel</c> when it has no label.
     /// </summary>

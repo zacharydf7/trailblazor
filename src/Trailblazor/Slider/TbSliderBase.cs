@@ -4,7 +4,8 @@ using Microsoft.AspNetCore.Components;
 
 namespace Trailblazor;
 
-/// <summary>What <see cref="TbSlider{TValue}"/> and <see cref="TbRangeSlider{TValue}"/> share: a track between
+/// <summary>What <see cref="TbSlider{TValue}"/>, <see cref="TbRangeSlider{TValue}"/> and
+/// <see cref="TbMultiSlider{TValue}"/> share: a track between
 /// <see cref="Min"/> and <see cref="Max"/> with native range inputs as its thumbs.</summary>
 public abstract partial class TbSliderBase<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue>
     : TbFieldBase<TValue>
@@ -83,6 +84,9 @@ public abstract partial class TbSliderBase<[DynamicallyAccessedMembers(Dynamical
         Min == Max ? 0 : (double)((Math.Clamp(number, Min, Max) - Min) / (Max - Min));
 
     private protected string? Orientation => Vertical ? "vertical" : null;
+
+    // A class that tells a kind of slider from the others drawn the same way, such as a multi slider from a range.
+    private protected virtual string? KindClass => null;
 
     // A track with only one value leaves nothing to choose, so the thumb can't move.
     private protected override bool CantChange => Disabled || Min == Max;

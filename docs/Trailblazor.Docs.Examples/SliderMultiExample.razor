@@ -1,0 +1,21 @@
+<TbStack Gap="2">
+    <TbMultiSlider @bind-Value="_boundaries" Label="Grade boundaries" Min="0" Max="100" ShowValue
+                   ThumbLabel="@(index => _grades[index])" ValueFormatter="@(value => $"{value}%")" />
+    <output>Pass from @_boundaries[0]%, merit from @_boundaries[1]%, distinction from @_boundaries[2]%</output>
+    @* Each stop keeps its place in the list as it passes the others. *@
+    <TbMultiSlider @bind-Value="_stops" Label="Gradient stops" Min="0" Max="100" AllowCrossing
+                   ValueFormatter="@(value => $"{value}%")" />
+    <TbStack Row Gap="2">
+        <TbButton OnClick="@(() => _stops = [.. _stops, 50])">Add a stop</TbButton>
+        <TbButton OnClick="@(() => _stops = _stops.SkipLast(1).ToList())" Disabled="@(_stops.Count == 0)">
+            Remove the last stop
+        </TbButton>
+    </TbStack>
+    <output>@(_stops.Count == 0 ? "No stops" : $"Stops at {string.Join(", ", _stops)}%")</output>
+</TbStack>
+
+@code {
+    private readonly string[] _grades = ["Pass", "Merit", "Distinction"];
+    private IReadOnlyList<int> _boundaries = [40, 60, 75];
+    private IReadOnlyList<int> _stops = [20, 80];
+}

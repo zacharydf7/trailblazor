@@ -928,6 +928,13 @@
                         <td>Moves both thumbs, each landing on the nearest step, and <code>Range</code> reads them.</td>
                     </tr>
                     <tr>
+                        <th scope="row"><code>MultiSlider(label).MoveAsync(index, value)</code></th>
+                        <td>
+                            Moves the thumb at that place in the list, counting from 0, as a drag does, and
+                            <code>Values</code> reads them all.
+                        </td>
+                    </tr>
+                    <tr>
                         <th scope="row"><code>Splitter(separator).ResizeAsync(percent)</code></th>
                         <td>
                             Resizes the pane as the separator's keys do, within both panes' limits, and
@@ -2741,6 +2748,10 @@
         new("Range slider", "Its label", "`RangeSlider(label).SetAsync(start, end)` moves both thumbs and waits until "
             + "the field has the range and the app's `ValueChanged` and `OnValueCommitted` have run; `RangeAsync()` "
             + "reads it."),
+        new("Multi slider", "Its label", "`MultiSlider(label).MoveAsync(index, value)` moves the thumb at that place "
+            + "in the list, counting from 0, and waits until the field has the value and the app's "
+            + "`ValueChanged` and `OnValueCommitted` have run; `ValuesAsync()` reads them all, and `Thumbs` is the "
+            + "thumbs, for assertions."),
         new("Tag input", "Its label", "`TagInput(label).AddAsync(text)` types a tag and presses Enter, "
             + "`RemoveAsync(tag)` clicks its remove button, and both wait for the app's answer; `TagsAsync()` reads "
             + "the tags' text, and `Tags` is the tag elements, for assertions. With `Items` or `Search`, "

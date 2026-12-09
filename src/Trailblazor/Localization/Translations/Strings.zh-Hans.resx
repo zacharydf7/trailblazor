@@ -1217,6 +1217,9 @@
   <data name="RangeSlider.End" xml:space="preserve">
     <value>最大值</value>
   </data>
+  <data name="MultiSlider.Thumb" xml:space="preserve">
+    <value>值 {0}</value>
+  </data>
   <data name="Rating.Star" xml:space="preserve">
     <value>1 颗星</value>
   </data>

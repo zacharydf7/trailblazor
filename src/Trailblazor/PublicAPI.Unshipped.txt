@@ -186,3 +186,14 @@ Trailblazor.TbRowAction<TItem>.Visible.set -> void
 const Trailblazor.TbStrings.DataGridMoreRowActions = "DataGrid.MoreRowActions" -> string!
 const Trailblazor.TbStrings.DataGridRowAction = "DataGrid.RowAction" -> string!
 const Trailblazor.TbStrings.DataGridRowActions = "DataGrid.RowActions" -> string!
+const Trailblazor.TbStrings.MultiSliderThumb = "MultiSlider.Thumb" -> string!
+Trailblazor.TbMultiSlider<TValue>
+Trailblazor.TbMultiSlider<TValue>.TbMultiSlider() -> void
+Trailblazor.TbMultiSlider<TValue>.ThumbLabel.get -> System.Func<int, string!>?
+Trailblazor.TbMultiSlider<TValue>.ThumbLabel.set -> void
+Trailblazor.TbMultiSlider<TValue>.AllowCrossing.get -> bool
+Trailblazor.TbMultiSlider<TValue>.AllowCrossing.set -> void
+Trailblazor.TbMultiSlider<TValue>.ValueFormatter.get -> System.Func<TValue, string!>?
+Trailblazor.TbMultiSlider<TValue>.ValueFormatter.set -> void
+override Trailblazor.TbMultiSlider<TValue>.FocusAsync(bool preventScroll = false) -> System.Threading.Tasks.ValueTask
+~override Trailblazor.TbMultiSlider<TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

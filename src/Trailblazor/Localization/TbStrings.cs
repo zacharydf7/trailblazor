@@ -1336,6 +1336,10 @@ public static class TbStrings
     /// <summary>"Maximum": names a range slider's upper thumb, after the field's label.</summary>
     public const string RangeSliderEnd = "RangeSlider.End";
 
+    /// <summary>"Value {0}": names a multi slider's thumb, after the field's label; {0} is its place, counting from 1.
+    /// </summary>
+    public const string MultiSliderThumb = "MultiSlider.Thumb";
+
     /// <summary>"1 star": what screen readers hear for a rating's first star; {0}, if used, is its number.</summary>
     public const string RatingStar = "Rating.Star";
 
@@ -3561,6 +3565,7 @@ public static class TbStrings
         [PdfViewerPlacing] = "Click where it goes, or press Escape to cancel.",
         [RangeSliderStart] = "Minimum",
         [RangeSliderEnd] = "Maximum",
+        [MultiSliderThumb] = "Value {0}",
         [RatingStar] = "1 star",
         [RatingStars] = "{0} stars",
         [RatingDisplayRated] = "Rated {0} out of {1}",
