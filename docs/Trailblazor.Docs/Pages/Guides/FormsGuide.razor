@@ -388,6 +388,19 @@
                 form's <code>FocusFirstError()</code>, here as on an interactive page.
             </li>
             <li>
+                To post the items of a list, bind each field by its index, as in
+                <code>@@bind-Value="Model.Stops[index].Name"</code> inside a <code>for</code> loop whose body starts with
+                <code>var index = i;</code>. The input is then named <code>Model.Stops[0].Name</code>, and the post
+                brings the list back. Post every item, since Blazor stops reading at the first index that's missing. An
+                unchecked checkbox posts nothing, so an item needs another field too.
+            </li>
+            <li>
+                A field bound to a <code>foreach</code> variable, as in <code>stop.Name</code>, gets a name that doesn't
+                start at the model, so its value doesn't come back unless its <code>InputAttributes</code> set a
+                <code>name</code> like the one above. An index calculated in the binding, as in
+                <code>Model.Stops[i + 1].Name</code>, gives the input no name.
+            </li>
+            <li>
                 Numbers and dates post in the invariant culture, as
                 <a href="guides/right-to-left#static-forms">right-to-left and culture</a> explains.
             </li>

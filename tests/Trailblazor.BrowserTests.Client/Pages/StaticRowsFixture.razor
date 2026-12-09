@@ -1,0 +1,51 @@
+@page "/static-rows"
+@attribute [ExcludeFromInteractiveRouting]
+
+@* A static form that binds the fields of a list's items by index, some of an array's and some of a dictionary's. *@
+<TbForm Model="Model" FormName="static-rows" OnValidSubmit="Post">
+    @for (var i = 0; i < Model!.Rows.Count; i++)
+    {
+        var index = i;
+        <TbTextField Label="@($"Find {index + 1}")" @bind-Value="Model.Rows[index].Find" />
+        <TbNumberField Label="@($"Count {index + 1}")" @bind-Value="Model.Rows[index].Count" />
+        <TbCheckbox Label="@($"Whole {index + 1}")" @bind-Value="Model.Rows[index].Whole" />
+    }
+    <TbTextField Label="Tag" @bind-Value="Model.Tags[0]" />
+    <TbTextField Label="Note" @bind-Value="@Model.Notes["a"]" />
+    <TbButton Type="ButtonType.Submit">Send</TbButton>
+</TbForm>
+<output data-testid="posted">@_posted</output>
+
+@code {
+    private string? _posted;
+
+    [SupplyParameterFromForm]
+    private Edits? Model { get; set; }
+
+    protected override void OnInitialized() => Model ??= new()
+    {
+        Rows = [new(), new()], Tags = [""], Notes = new() { ["a"] = "" },
+    };
+
+    private void Post() => _posted = string.Join("; ", [.. Model!.Rows.Select(row =>
+        $"{row.Find} {row.Count} {row.Whole}"), Model.Tags[^1], Model.Notes["a"]]);
+
+    private sealed class Edits
+    {
+        public List<Row> Rows { get; set; } = [];
+
+        public string[] Tags { get; set; } = [];
+
+        public Dictionary<string, string> Notes { get; set; } = [];
+    }
+
+    private sealed class Row
+    {
+        [System.ComponentModel.DataAnnotations.Required]
+        public string? Find { get; set; }
+
+        public int Count { get; set; }
+
+        public bool Whole { get; set; }
+    }
+}

@@ -41,7 +41,9 @@
             <input type="hidden" name="@name" value="@tag" />
         }
     }
+    @* In a static form the tags post under the name, and the text box would add a blank one. *@
     <input @attributes="ControlAttributes" @ref="_input" data-part="input" id="@InputId" type="text"
+           name="@(RendererInfo.IsInteractive ? InputAttributes?.GetValueOrDefault("name") : null)"
            autocomplete="off" data-separators="@Separators" data-input-delay="@InputDelay"
            data-sends-on-leave="@(InputDelay is null ? null : "")"
            role="@(Suggests ? "combobox" : null)" aria-autocomplete="@(Suggests ? "list" : null)"

@@ -1241,7 +1241,17 @@ public class TbTextFieldTests : BunitContext
         cut.Find("input").Change("blue");
 
         Assert.Equal("blue", tags[0]);
-        Assert.Null(cut.Find("input").GetAttribute("name"));
+    }
+
+    [Fact]
+    public void InputAttributes_ShouldNameTheInput_WhenTheFieldIsBoundToo()
+    {
+        var name = "red";
+        var cut = Render<TbTextField<string>>(parameters => parameters.Add(field => field.Value, name)
+            .Add(field => field.ValueExpression, () => name)
+            .Add(field => field.InputAttributes, new Dictionary<string, object> { ["name"] = "Model.Tags[0]" }));
+
+        Assert.Equal("Model.Tags[0]", cut.Find("input").GetAttribute("name"));
     }
 
     [Fact]

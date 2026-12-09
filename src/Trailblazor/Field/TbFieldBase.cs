@@ -471,11 +471,12 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     protected string? DescribedWithRequired(string? describedBy) =>
         !IsRequired ? describedBy : describedBy is null ? RequiredId : $"{describedBy} {RequiredId}";
 
-    // The input attributes come first, so ours win; where ours are empty the consumer's still apply.
-    private protected object? InputNameAttribute => _inputName ?? InputAttributes?.GetValueOrDefault("name");
+    // A name the consumer gives wins, as on Blazor's own inputs.
+    private protected object? InputNameAttribute => InputAttributes?.GetValueOrDefault("name") ?? _inputName;
 
-    /// <summary>The <c>name</c> for the field's input, so a static form posts its value: the path of the property
-    /// bound with <c>@bind-Value</c>, or else the <c>name</c> in <see cref="InputAttributes"/>.</summary>
+    /// <summary>The <c>name</c> for the field's input, so a static form posts its value: the <c>name</c> in
+    /// <see cref="InputAttributes"/>, or else the path of the property bound with <c>@bind-Value</c>, such as
+    /// <c>Model.Name</c> or <c>Model.Stops[0].Name</c>.</summary>
     protected string? InputName => InputNameAttribute?.ToString();
 
     // Radios group by their shared name; only a static form post needs that name to be the bound field path.

@@ -306,6 +306,18 @@ public class TbTagInputTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldPostOnlyTheTags_WhenThePageIsStaticAndTheAppNamesTheInput()
+    {
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+
+        var cut = Render<TbTagInput>(parameters => parameters.Add(field => field.Value, ["Shade", "Water"])
+            .Add(field => field.InputAttributes, new Dictionary<string, object> { ["name"] = "Model.Tags" }));
+
+        Assert.Equal(["Shade", "Water"],
+            cut.FindAll("[name='Model.Tags']").Select(input => input.GetAttribute("value")));
+    }
+
+    [Fact]
     public void Render_ShouldPostEachTagWithoutRemoveButtons_WhenThePageIsStatic()
     {
         SetRendererInfo(new RendererInfo("Static", isInteractive: false));
