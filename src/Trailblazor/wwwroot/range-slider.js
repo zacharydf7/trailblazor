@@ -20,8 +20,8 @@ const thumbWidth = where => {
 
 document.addEventListener('pointerdown', event => {
     const where = /** @type {Element} */ (event.target).closest?.(control);
-    /** @type {HTMLInputElement[]} */
-    const thumbs = where ? [...where.querySelectorAll('input.tb-slider__input')] : [];
+    const thumbs = where
+        ? /** @type {HTMLInputElement[]} */ ([...where.querySelectorAll('input.tb-slider__input')]) : [];
     const [first] = thumbs;
     if (!first || event.button !== 0 || first.matches(':disabled') || first.getAttribute('aria-readonly') === 'true') {
         return;
@@ -57,7 +57,7 @@ document.addEventListener('pointerdown', event => {
     const reach = thumbSize / 2 * span;
     const under = byValue.filter(thumb => distance(thumb) <= reach);
     const onThumbs = under.length > 1;
-    const pressedThumb = thumbs.includes(event.target) ? event.target : null;
+    const pressedThumb = thumbs.find(thumb => thumb === event.target) ?? null;
     if (pressedThumb && !onThumbs) {
         return;
     }
