@@ -19,6 +19,10 @@
 </TbForm>
 <output data-testid="report">@_report</output>
 
+@* Once its dialog is answered, the handler works for less than the spinner's delay, so the button never shows busy. *@
+<TbButton OnClick="ArchiveAsync">Archive a report</TbButton>
+<output data-testid="archived">@_archived</output>
+
 @* The handler takes the form off the page once it has run. *@
 @if (!_sent)
 {
@@ -47,6 +51,7 @@
     private string _trip = "";
     private string _noted = "";
     private string _report = "";
+    private int _archived;
     private bool _sent;
     private bool _booking;
     private string? _guest;
@@ -73,6 +78,15 @@
     private async Task AskAsync() =>
         _report = await Dialogs.ConfirmAsync("Delete the report?", "This can't be undone.", "Delete")
             ? "Deleted" : "Kept";
+
+    private async Task ArchiveAsync()
+    {
+        if (await Dialogs.ConfirmAsync("Archive a report?", "It leaves the list.", "Archive"))
+        {
+            await Task.Delay(Slow / 4);
+            _archived++;
+        }
+    }
 
     private async Task SendAsync()
     {

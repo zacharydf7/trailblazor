@@ -4620,15 +4620,22 @@ public static class ExampleCatalog
                     + "`OnClick`, and no flag is needed. `BusyWhileRunning=\"false\"` turns this off for a button "
                     + "whose presses should all count, such as a stepper. In `AddTrailblazor`, "
                     + "`options.Buttons.BusyWhileRunning` sets it for the app, and `options.Busy.ShowDelay` and "
-                    + "`Minimum` the timing. Toggles and links are never busy this way. A button whose `OnClick` "
-                    + "awaits a dialog's answer stays busy while the dialog is open, which suits a modal one; for a "
-                    + "non-modal window, turn it off.", typeof(ButtonBusyExample)),
+                    + "`Minimum` the timing. Toggles and links are never busy this way.\n\n"
+                    + "While a dialog that `OnClick` opened is open, no spinner shows behind it, but clicks are still "
+                    + "ignored; for a non-modal window, turn `BusyWhileRunning` off.", typeof(ButtonBusyExample)),
                 new("cooldown", "Cooldown", "`Cooldown` makes the button ignore clicks for that long after its "
                     + "`OnClick` finishes without throwing, for an action such as Resend code. It stays focusable and "
                     + "shows the seconds left after its text. Its description says how many seconds are left, and "
                     + "screen readers hear it once as the cooldown starts. Toggles and links never cool down. A "
                     + "reload ends it, so enforce any limit that must hold on the server. `Labels` words the "
                     + "seconds and the description.", typeof(ButtonCooldownExample)),
+                new("available-at", "Cooling down from code", "`AvailableAt` keeps the button cooling down until that "
+                    + "time. Set it when the page has just sent a code, as here, or when a server says when to try "
+                    + "again. A new value replaces the old one, and null or a past time ends the wait. If `OnClick` "
+                    + "sets a time that's still ahead, `Cooldown` doesn't apply.\n\n"
+                    + "The time is compared with the clock where the component runs. In WebAssembly that's the "
+                    + "user's, so add the server's wait, such as its `Retry-After`, to the current time. On a static "
+                    + "page, which can't count down, `AvailableAt` does nothing.", typeof(ButtonAvailableAtExample)),
                 new("loading", "Loading", "`Loading` shows the same spinner and ignores clicks for as long as the "
                     + "app sets it, such as when the button's text changes while it saves. The button stays focusable, "
                     + "so "
@@ -4684,9 +4691,9 @@ public static class ExampleCatalog
             Announcements =
             [
                 "`Loading`, or a click still running once its spinner shows, marks it `aria-busy`.",
-                "During a `Cooldown`, its description says how many seconds are left, such as \"Available again "
-                    + "in 30 seconds\", and is read out once as it starts; the seconds shown after its text are "
-                    + "hidden from screen readers.",
+                "While it cools down, its description says how many seconds are left, such as \"Available again "
+                    + "in 30 seconds\". It's read out once as the cooldown starts, unless the button first rendered "
+                    + "cooling down. The seconds shown after its text are hidden from screen readers.",
                 "With a `DisabledReason`, a disabled button's reason is read as its description after its name.",
                 "With `@bind-Pressed`, its state is announced through `aria-pressed`.",
             ],
@@ -4714,6 +4721,8 @@ public static class ExampleCatalog
                 "A `DisabledReason` already describes the button and shows in its tooltip; a press on it counts as "
                     + "`press_off` only once the page is interactive.",
                 "A submit button that's off with a `DisabledReason` doesn't post its form, though it stays a tab stop.",
+                "Until its `AvailableAt`, a prerendered button already shows the seconds left, and counts down once "
+                    + "the page is interactive.",
                 InlineClickNote,
             ],
             Notes =
@@ -4729,7 +4738,7 @@ public static class ExampleCatalog
                 new("start", "The start icon or content, before the label."),
                 new("icon", "An icon button's icon."),
                 new("label", "The button's text."),
-                new("cooldown", "The seconds left of a `Cooldown`, after the text, hidden from screen readers."),
+                new("cooldown", "The seconds left of a cooldown, after the text, hidden from screen readers."),
                 new("reason", "The hidden text of a `DisabledReason`, which describes the button while it's off."),
                 new("tooltip", "The tooltip of a `DisabledReason`, inside the button while it's off, hidden from "
                     + "screen readers."),
@@ -4763,16 +4772,23 @@ public static class ExampleCatalog
                     + "`ClickAsync()` waits for it to end before it clicks; an `IsBusyAsync()` read straight after a "
                     + "click can still be true.",
                 "In bUnit, register a `FakeTimeProvider` as `TimeProvider` to step through a running click's "
-                    + "spinner delay and minimum. A second click in its first 200 milliseconds is ignored without "
-                    + "throwing, since the button isn't marked busy yet.",
+                    + "spinner delay and minimum.",
+                "In bUnit, a second click in the handler's first 200 milliseconds, or while a dialog "
+                    + "its `OnClick` opened is open, is ignored without throwing, since the button isn't marked busy "
+                    + "then.",
                 "In bUnit, `cut.Tb().Button(\"Save\").ClickAsync()` throws while the button is busy instead of "
                     + "waiting, and `IsBusy`, `IsPressed` and `IsMixed` read the same states.",
                 "By hand, check a toggle with `ToHaveAttributeAsync(\"aria-pressed\", \"true\")` and a busy "
                     + "button with `ToHaveAttributeAsync(\"aria-busy\", \"true\")`.",
                 "By hand, check a disabled button with `ToBeDisabledAsync()`, which also passes for `aria-disabled`.",
-                "During a `Cooldown`, `ClickAsync()` throws in both packages, since the button is marked "
-                    + "`aria-disabled`. In bUnit, step through it with a `FakeTimeProvider`; the seconds left are in "
-                    + "`[data-part=cooldown]`, and `FakeAnnouncer.Polite` has the description exactly once.",
+                "While the button cools down, `ClickAsync()` throws in both packages, since the button is marked "
+                    + "`aria-disabled`.",
+                "In bUnit, step through a cooldown with a `FakeTimeProvider`; the seconds left are in "
+                    + "`[data-part=cooldown]`, and `FakeAnnouncer.Polite` has the description exactly once, unless "
+                    + "the button first rendered cooling down.",
+                "`AvailableAt` is compared with the app's `TimeProvider`. If the page sets it from "
+                    + "`DateTimeOffset.UtcNow`, start the test's clock there: "
+                    + "`new FakeTimeProvider(DateTimeOffset.UtcNow)`.",
                 "To move focus to a button from code, `@ref` it and call `FocusAsync()`.",
             ],
             Telemetry = ButtonTelemetry("TbButton"),
@@ -10907,7 +10923,7 @@ public static class ExampleCatalog
                 "A reset leaves focus where it was.",
                 "While the form handles a submit, each of its submit buttons, in it or naming it with `form`, "
                     + "shows a spinner, is marked `aria-busy` and `aria-disabled`, and stays focusable, as a button "
-                    + "with `Loading` does, unless `ShowSubmitting` is off.",
+                    + "with `Loading` does, unless `ShowSubmitting` is off or a dialog the handler opened is open.",
                 "With `ConfirmLeave`, a navigation inside the app opens an alert dialog named by its title and "
                     + "described by its message; Stay, Escape or the close button keeps the page. The browser's own "
                     + "prompt is the browser's to present.",
@@ -10978,8 +10994,8 @@ public static class ExampleCatalog
                     + "throws as it renders, and build warning [TB015](guides/analyzers#rules) reports it in markup.")
                     { Pitfall = true },
                 new("From a submit until its handler finishes, `IsSubmitting` is true, the form's submit buttons "
-                    + "show as busy, and another submit is dropped. `ShowSubmitting=\"false\"` leaves the buttons "
-                    + "as they are. A submit button outside the form, such as in a dialog's footer, shows as busy "
+                    + "show as busy, except while a dialog the handler opened is open, and another submit is dropped. "
+                    + "`ShowSubmitting=\"false\"` leaves the buttons as they are. A submit button outside the form, such as in a dialog's footer, shows as busy "
                     + "and turns off with it too when the form has an `id` and the button's `form` attribute names "
                     + "it: `<TbForm id=\"trip\">` and `<TbButton Type=\"ButtonType.Submit\" form=\"trip\">`. A submit "
                     + "button inside another form follows the form it names rather than the one around it."),
@@ -18310,9 +18326,9 @@ public static class ExampleCatalog
                     + "`TbDialogContent<bool>` opened as `ShowAsync<TDialog>()`. Escape, the backdrop and "
                     + "the close button call `OnDismissAsync`, which cancels by default. Override it to run a cancel "
                     + "of your own, as this rename dialog does to ask before discarding a changed name.\n\n"
-                    + "A `TbButton` whose `OnClick` awaits `ShowAsync`, or any other dialog, stays busy until the "
-                    + "dialog closes. `BusyWhileRunning=\"false\"` on the button turns that off; see "
-                    + "[busy while it runs](components/button#busy).",
+                    + "A `TbButton` whose `OnClick` awaits `ShowAsync`, or any other dialog, ignores clicks until the "
+                    + "dialog closes, but shows no spinner behind it. `BusyWhileRunning=\"false\"` on the button lets "
+                    + "clicks through; see [busy while it runs](components/button#busy).",
                     typeof(DialogExample), typeof(RenameDialog)),
                 new("confirming", "Confirming and alerting", "`ConfirmAsync` asks a question with two buttons, and "
                     + "`AlertAsync` tells the user something with one. Focus starts on the first button, so a "

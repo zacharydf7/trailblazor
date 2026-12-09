@@ -3,6 +3,7 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Rendering;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Trailblazor.Tests.Components;
 
@@ -95,6 +96,25 @@ public class TbFormSubmittingTests : BunitContext
     }
 
     [Fact]
+    public async Task Submit_ShouldShowNoSubmitButtonBusyButIgnoreClicks_WhenADialogTheHandlerOpenedIsOpen()
+    {
+        var dialogs = Services.GetRequiredService<IDialogService>();
+        var cut = Render<HeldForm>(parameters => parameters.Add(form => form.Confirms, dialogs));
+
+        var submit = cut.Find("form").SubmitAsync();
+        Assert.Empty(Busy(cut));
+        Assert.Equal([true], cut.Instance.Reports);
+        await cut.Find("button[type=submit]").ClickAsync(new());
+        Assert.Equal(0, cut.Instance.Clicks);
+        await cut.InvokeAsync(dialogs.CloseAllAsync);
+
+        Assert.Equal(["Save", "Send"], Busy(cut));
+        cut.Instance.Hold.SetResult();
+        await submit;
+        Assert.Empty(Busy(cut));
+    }
+
+    [Fact]
     public async Task Submit_ShouldStopSubmitting_WhenTheHandlerThrows()
     {
         var cut = Render<HeldForm>();
@@ -137,6 +157,10 @@ public class TbFormSubmittingTests : BunitContext
 
         [Parameter]
         public bool Disabled { get; set; }
+
+        // Where the handler asks for confirmation first, when set.
+        [Parameter]
+        public IDialogService? Confirms { get; set; }
 
         public TaskCompletionSource Hold { get; } = new();
 
@@ -189,6 +213,11 @@ public class TbFormSubmittingTests : BunitContext
         private async Task HandleAsync()
         {
             Handled++;
+            if (Confirms is not null)
+            {
+                await Confirms.ConfirmAsync("Save?", "It can't be undone.");
+            }
+
             await Hold.Task;
         }
     }

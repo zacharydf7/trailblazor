@@ -430,6 +430,9 @@ public abstract class DialogReference
 
     // The address the app was at when the dialog opened, which says whether a navigation left its page.
     internal string? OpenedOn { get; init; }
+
+    // The mark of the button's or form's handler that opened the dialog.
+    internal object? Handler { get; init; }
 }
 
 /// <summary>A dialog that is open and closes with a <typeparamref name="TResult"/>, as

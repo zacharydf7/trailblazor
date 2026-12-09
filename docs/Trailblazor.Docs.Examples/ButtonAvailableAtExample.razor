@@ -1,0 +1,13 @@
+<TbButton Variant="Variant.Outlined" AvailableAt="_availableAt" OnClick="ResendAsync">Resend code</TbButton>
+
+@code {
+    // The page sent a code as it opened, so the button starts off cooling down.
+    private DateTimeOffset _availableAt = DateTimeOffset.UtcNow.AddSeconds(30);
+
+    // Stands in for sending the code again. The server answers with how long to wait this time.
+    private async Task ResendAsync()
+    {
+        await Task.Delay(300);
+        _availableAt = DateTimeOffset.UtcNow.AddSeconds(60);
+    }
+}

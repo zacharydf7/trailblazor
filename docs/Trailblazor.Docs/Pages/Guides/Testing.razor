@@ -2122,8 +2122,9 @@
                         <th scope="row">Buttons and async content</th>
                         <td>
                             A click or a load that runs longer than <code>Busy.ShowDelay</code>, 200 milliseconds by
-                            default, shows as busy for at least <code>Busy.Minimum</code>, 400 milliseconds. A button's
-                            <code>Cooldown</code> makes it ignore clicks for that long, counting down each second.
+                            default, shows as busy for at least <code>Busy.Minimum</code>, 400 milliseconds. A button
+                            with <code>Cooldown</code> ignores clicks for that long, and one with
+                            <code>AvailableAt</code> until that time, counting down each second.
                         </td>
                         <td>
                             Advance the clock, or set the <code>Busy</code> times to zero in

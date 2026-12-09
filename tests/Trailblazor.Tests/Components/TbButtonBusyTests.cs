@@ -112,6 +112,70 @@ public class TbButtonBusyTests : BunitContext
     }
 
     [Fact]
+    public async Task Click_ShouldShowNoSpinnerButIgnoreClicks_WhenADialogTheHandlerOpenedIsOpen()
+    {
+        this.AddTrailblazor();
+        var cut = Render<TbButton>(parameters => parameters.Add(button => button.OnClick, async () =>
+        {
+            _calls++;
+            await Services.GetRequiredService<IDialogService>().ConfirmAsync("Delete?", "It can't be undone.");
+            await _work.Task;
+        }).AddChildContent("Delete"));
+
+        var click = ClickAsync(cut);
+        _time.Advance(TimeSpan.FromSeconds(5));
+        Assert.Empty(cut.FindAll("[data-part=spinner]"));
+        Assert.Null(cut.Find("button").GetAttribute("aria-busy"));
+        await ClickAsync(cut);
+        Assert.Equal(1, _calls);
+
+        // The rest of the handler is work again, and shows the spinner after its usual delay.
+        await cut.InvokeAsync(Services.GetRequiredService<IDialogService>().CloseAllAsync);
+        Assert.Empty(cut.FindAll("[data-part=spinner]"));
+        _time.Advance(TimeSpan.FromMilliseconds(200));
+        Assert.Single(cut.FindAll("[data-part=spinner]"));
+        await cut.InvokeAsync(_work.SetResult);
+        await click;
+    }
+
+    [Fact]
+    public async Task Click_ShouldTakeTheSpinnerAway_WhenTheHandlerOpensADialogOnceItHasShown()
+    {
+        this.AddTrailblazor();
+        var cut = Render<TbButton>(parameters => parameters.Add(button => button.OnClick, async () =>
+        {
+            await _work.Task;
+            await Services.GetRequiredService<IDialogService>().AlertAsync("Deleted", "It's gone.");
+        }).AddChildContent("Delete"));
+
+        var click = ClickAsync(cut);
+        _time.Advance(TimeSpan.FromMilliseconds(250));
+        Assert.Single(cut.FindAll("[data-part=spinner]"));
+        await cut.InvokeAsync(_work.SetResult);
+
+        Assert.Empty(cut.FindAll("[data-part=spinner]"));
+        await cut.InvokeAsync(Services.GetRequiredService<IDialogService>().CloseAllAsync);
+        await click;
+    }
+
+    [Fact]
+    public async Task Click_ShouldKeepTheSpinner_WhenADialogOpensFromElsewhere()
+    {
+        var cut = RenderSave();
+
+        var click = ClickAsync(cut);
+        _time.Advance(TimeSpan.FromMilliseconds(200));
+        var elsewhere = cut.InvokeAsync(() =>
+            Services.GetRequiredService<IDialogService>().AlertAsync("New message", "Ada is at the hut."));
+
+        Assert.Single(cut.FindAll("[data-part=spinner]"));
+        await cut.InvokeAsync(Services.GetRequiredService<IDialogService>().CloseAllAsync);
+        await elsewhere;
+        await cut.InvokeAsync(_work.SetResult);
+        await click;
+    }
+
+    [Fact]
     public async Task Click_ShouldAcceptClicksAgain_WhenTheHandlerThrew()
     {
         var cut = RenderSave();

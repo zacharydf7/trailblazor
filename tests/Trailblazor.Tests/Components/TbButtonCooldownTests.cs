@@ -1,4 +1,6 @@
 using Bunit;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
@@ -6,7 +8,7 @@ using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
 
-// After a click whose OnClick finishes, a button with a Cooldown stays off for that long.
+// A button stays off for its Cooldown after a click whose OnClick finishes, and until its AvailableAt.
 public class TbButtonCooldownTests : BunitContext
 {
     private readonly FakeTimeProvider _time = new();
@@ -26,7 +28,7 @@ public class TbButtonCooldownTests : BunitContext
                 return work?.Invoke() ?? Task.CompletedTask;
             }).AddChildContent("Resend code"));
 
-    private static string? Left(IRenderedComponent<TbButton> cut) =>
+    private static string? Left(IRenderedComponent<IComponent> cut) =>
         cut.FindAll("[data-part=cooldown]").SingleOrDefault()?.TextContent;
 
     [Fact]
@@ -185,5 +187,126 @@ public class TbButtonCooldownTests : BunitContext
         await cut.Find("a").ClickAsync(new MouseEventArgs());
 
         Assert.Equal(2, _calls);
+    }
+
+    private IReadOnlyList<string> Spoken => Services.GetRequiredService<FakeAnnouncer>().Polite;
+
+    private IRenderedComponent<TbButton> RenderWaiting(DateTimeOffset? availableAt, TimeSpan? cooldown = null) =>
+        Render<TbButton>(parameters => parameters.Add(button => button.AvailableAt, availableAt)
+            .Add(button => button.Cooldown, cooldown).Add(button => button.OnClick, () => _calls++)
+            .AddChildContent("Resend code"));
+
+    private DateTimeOffset In(double seconds) => _time.GetUtcNow().AddSeconds(seconds);
+
+    [Fact]
+    public async Task AvailableAt_ShouldKeepTheButtonOffUntilThen_WhenItLiesAheadAsTheButtonRenders()
+    {
+        var cut = RenderWaiting(In(29.5));
+
+        Assert.Equal(("true", "(30)"), (cut.Find("button").GetAttribute("aria-disabled"), Left(cut)));
+        await cut.Find("button").ClickAsync(new MouseEventArgs());
+        Assert.Equal(0, _calls);
+        _time.Advance(TimeSpan.FromSeconds(0.5));
+        Assert.Equal("(29)", Left(cut));
+        _time.Advance(TimeSpan.FromSeconds(29));
+
+        Assert.Null(Left(cut));
+        // A cooldown running at the first render isn't read out.
+        Assert.Empty(Spoken);
+        await cut.Find("button").ClickAsync(new MouseEventArgs());
+        Assert.Equal(1, _calls);
+    }
+
+    [Fact]
+    public void AvailableAt_ShouldStartReplaceAndEndTheWait_WhenItChanges()
+    {
+        var cut = RenderWaiting(null);
+
+        cut.Render(parameters => parameters.Add(button => button.AvailableAt, In(30)));
+        Assert.Equal("(30)", Left(cut));
+        Assert.Equal(["Available again in 30 seconds"], Spoken);
+        cut.Render(parameters => parameters.Add(button => button.AvailableAt, In(10)));
+        Assert.Equal("(10)", Left(cut));
+        cut.Render(parameters => parameters.Add(button => button.AvailableAt, null));
+
+        Assert.Null(Left(cut));
+    }
+
+    [Fact]
+    public async Task AvailableAt_ShouldDecideInPlaceOfTheCooldown_WhenItLiesAhead()
+    {
+        var cut = Render<TbButton>(parameters => parameters.Add(button => button.Cooldown, TimeSpan.FromSeconds(30))
+            .Add(button => button.AvailableAt, In(-5)).AddChildContent("Resend code"));
+        cut.Render(parameters => parameters.Add(button => button.OnClick,
+            () => cut.Render(more => more.Add(button => button.AvailableAt, In(10)))));
+
+        await cut.Find("button").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal("(10)", Left(cut));
+        Assert.Equal(["Available again in 10 seconds"], Spoken);
+    }
+
+    [Fact]
+    public async Task AvailableAt_ShouldBeAllThatIsReadOut_WhenAnOnClickThatEndsAtOnceSetsIt()
+    {
+        var cut = Render<Resend>();
+
+        await cut.Find("button").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(("(10)", "Available again in 10 seconds"), (Left(cut),
+            Assert.Single(Services.GetRequiredService<Announcer>().PoliteMessages).Message));
+    }
+
+    // A handler that ends at once renders the page only after the button has started its Cooldown.
+    private sealed class Resend : ComponentBase
+    {
+        private DateTimeOffset? _availableAt;
+
+        [Inject]
+        private TimeProvider Time { get; set; } = default!;
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            builder.OpenComponent<TbButton>(0);
+            builder.AddComponentParameter(1, nameof(TbButton.Cooldown), TimeSpan.FromSeconds(30));
+            builder.AddComponentParameter(2, nameof(TbButton.AvailableAt), _availableAt);
+            builder.AddComponentParameter(3, nameof(TbButton.OnClick), EventCallback.Factory.Create<MouseEventArgs>(this,
+                () => _availableAt = Time.GetUtcNow().AddSeconds(10)));
+            builder.AddComponentParameter(4, nameof(TbButton.ChildContent),
+                (RenderFragment)(text => text.AddContent(0, "Resend code")));
+            builder.CloseComponent();
+        }
+    }
+
+    [Fact]
+    public void AvailableAt_ShouldKeepTheButtonOff_WhenItIsTheLastTimeThereIs()
+    {
+        var cut = RenderWaiting(DateTimeOffset.MaxValue);
+
+        _time.Advance(TimeSpan.FromDays(2));
+
+        Assert.Equal("true", cut.Find("button").GetAttribute("aria-disabled"));
+    }
+
+    [Fact]
+    public async Task AvailableAt_ShouldLeaveAClicksCooldownRunning_WhenItHadPassed()
+    {
+        var cut = RenderWaiting(In(-5), TimeSpan.FromSeconds(30));
+        await cut.Find("button").ClickAsync(new MouseEventArgs());
+
+        cut.Render(parameters => parameters.Add(button => button.AvailableAt, null));
+
+        Assert.Equal("(30)", Left(cut));
+    }
+
+    [Fact]
+    public void AvailableAt_ShouldDoNothing_WhenThePageIsStatic()
+    {
+        SetRendererInfo(new("Static", isInteractive: false));
+
+        var cut = RenderWaiting(In(30));
+
+        Assert.Null(Left(cut));
+        Assert.Null(cut.Find("button").GetAttribute("aria-disabled"));
     }
 }

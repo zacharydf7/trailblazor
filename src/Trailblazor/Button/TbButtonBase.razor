@@ -70,11 +70,11 @@
                         aria-disabled="@(Inert ? "true" : null)" aria-busy="@(Busy ? "true" : null)"
                         aria-describedby="@DescribedBy"
                         data-clicks="@Clicks" data-static="@StaticMark" data-disabled="@(Off ? "" : null)"
-                        data-tb-telemetry="@TimedName"
+                        data-running="@(RunsQuietly ? "" : null)" data-tb-telemetry="@TimedName"
                         aria-pressed="@(Toggles ? (Mixed ? "mixed" : Pressed ? "true" : "false")
                                           : Theirs("aria-pressed"))"
                         class="@RootClass(extraClass)" style="@Style" @onclick="OnClickAsync"
-                        @onclick:preventDefault="Inert || _blocking">
+                        @onclick:preventDefault="CancelsClicks">
                     @content
                     @if (CooldownLeft is { } left)
                     {

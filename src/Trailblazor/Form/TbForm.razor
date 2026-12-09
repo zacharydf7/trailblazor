@@ -14,6 +14,7 @@
 @inject JsModuleLoader Modules
 @inject IServiceProvider Services
 @inject FormRegistry Registry
+@inject DialogService Dialogs
 @inject IAnnouncer Announcer
 
 @* The fields check themselves, so the browser's own validation bubbles are turned off. *@
@@ -24,7 +25,7 @@
            being rendered again by their parents. *@
         <CascadingValue Value="Disabled" Name="@DisabledCascade">
             <CascadingValue Value="!RequiredMarkers" Name="@HiddenMarkersCascade">
-                <CascadingValue Value="@ShowsSubmitting" Name="@SubmittingCascade">
+                <CascadingValue Value="@Submitting" Name="@SubmittingCascade">
                     @ChildContent
                 </CascadingValue>
             </CascadingValue>
@@ -61,6 +62,8 @@
     private int _resets;
     // IsSubmitting is a parameter the parent can overwrite, so the form tracks the real state here.
     private bool _submitting;
+    // While a submit runs, what marks the dialogs its handler opens.
+    private object? _handler;
     private string? _registeredId;
     private bool _registeredDisabled;
     // While a field's edit, a reset or a validation is under way, renders and the context's events hold their report
@@ -178,9 +181,9 @@
     /// <summary>Whether the form is handling a submit: from the submit, through its checks, until
     /// <see cref="OnSubmit"/>, <see cref="OnValidSubmit"/> or <see cref="OnInvalidSubmit"/> finishes, even by
     /// throwing. A submit that arrives meanwhile is dropped, and the form's submit buttons, in it or naming it with
-    /// a <c>form</c> attribute, show as busy unless
-    /// <see cref="ShowSubmitting"/> is off. Bind it with <c>@bind-IsSubmitting</c>, such as to turn off a cancel
-    /// button meanwhile. Setting it from the page doesn't start or end a submit.</summary>
+    /// a <c>form</c> attribute, show as busy unless <see cref="ShowSubmitting"/> is off or a dialog the handler opened
+    /// is open. Bind it with <c>@bind-IsSubmitting</c>, such as to turn off a cancel button meanwhile. Setting it from
+    /// the page doesn't start or end a submit.</summary>
     [Parameter]
     public bool IsSubmitting { get; set; }
 
@@ -279,7 +282,8 @@
 
     private object Id => AdditionalAttributes?.GetValueOrDefault("id") ?? OwnId;
 
-    internal bool ShowsSubmitting => _submitting && ShowSubmitting;
+    internal FormSubmitting Submitting => _handler is null || !ShowSubmitting ? FormSubmitting.No
+        : Dialogs.HasDialogFrom(_handler) ? FormSubmitting.BehindDialog : FormSubmitting.Busy;
 
     // FormReporter is internal, so Razor can't name it; the form renders it through this.
     private RenderFragment Reporter => builder =>
@@ -815,6 +819,8 @@
         }
 
         _submitting = IsSubmitting = true;
+        _handler = DialogService.MarkHandler();
+        Dialogs.Changed += OnDialogsChanged;
         try
         {
             Registry.Change(_registeredId!);
@@ -824,10 +830,18 @@
         finally
         {
             _submitting = IsSubmitting = false;
+            Dialogs.Changed -= OnDialogsChanged;
+            _handler = null;
             Registry.Change(_registeredId!);
             await IsSubmittingChanged.InvokeAsync(false);
         }
     }
+
+    private void OnDialogsChanged() => _ = InvokeAsync(() =>
+    {
+        Registry.Change(_registeredId!);
+        StateHasChanged();
+    });
 
     private async Task RaiseSubmitAsync(EditContext context)
     {
@@ -1143,6 +1157,7 @@
         _editContext.OnValidationRequested -= OnValidationRequested;
         _editContext.OnValidationStateChanged -= OnValidationStateChanged;
         _annotations?.Dispose();
+        Dialogs.Changed -= OnDialogsChanged;
         CancelValidatorCalls();
         // An EditContext of the app's outlives the form.
         ClearShownErrors();

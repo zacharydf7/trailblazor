@@ -105,6 +105,8 @@ public sealed class TbButtonLocator(ILocator scope, string name)
         // A prerendered button is replaced once the page is interactive, and would lose the click.
         await Assertions.Expect(Element).ToHaveAttributeAsync("data-clicks", new Regex(@"^\d+$"));
         await Assertions.Expect(Element).Not.ToHaveAttributeAsync("aria-busy", "true");
+        // Behind a dialog its handler opened, and just after, the button ignores clicks without showing busy.
+        await Assertions.Expect(Element).Not.ToHaveAttributeAsync("data-running", "");
         if (await Element.IsDisabledAsync() || await Element.GetAttributeAsync("aria-disabled") == "true")
         {
             throw new InvalidOperationException("The button is disabled, so a user can't click it.");

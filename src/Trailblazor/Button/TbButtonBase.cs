@@ -24,11 +24,15 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
     private bool _busyShown;
     private DateTimeOffset _busyShownAt;
     private ITimer? _busyTimer;
-    // The running cooldown's start and length, and the timers that count it down and end it.
-    private long? _coolingSince;
-    private TimeSpan _coolingFor;
-    private ITimer? _cooledTimer;
+    // What marks the dialogs the running OnClick opens, and whether one is open.
+    private DialogService? _dialogs;
+    private object? _handler;
+    private bool _behindDialog;
+    // When the running cooldown ends, its announcement, and the timer for its next second.
+    private DateTimeOffset? _coolingUntil;
+    private AnnouncementHandle? _coolingSpoken;
     private ITimer? _cooldownTimer;
+    private DateTimeOffset? _availableTime;
     private string CooldownId => field ??= $"tb-button-cooldown-{ElementIds.For(Services).Next()}";
     private string ReasonId => field ??= $"tb-button-reason-{ElementIds.For(Services).Next()}";
     private string ReasonTipId => field ??= $"tb-button-reason-tip-{ElementIds.For(Services).Next()}";
@@ -114,15 +118,17 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
     public EventCallback<MouseEventArgs> OnClick { get; set; }
 
     /// <summary>Whether the button counts as busy while the task its <see cref="OnClick"/> returned is still running:
-    /// it ignores clicks, stays focusable, and after a moment shows its spinner, as with <see cref="Loading"/>. Toggle
-    /// buttons and links never do. Defaults to the app's <see cref="ButtonSettings.BusyWhileRunning"/>, which
-    /// defaults to true.
-    /// </summary>
+    /// it ignores clicks, stays focusable, and after a moment shows its spinner, as with <see cref="Loading"/>. While a
+    /// dialog that <see cref="OnClick"/> opened with <see cref="IDialogService"/> is open, no spinner shows. Toggle
+    /// buttons and links are never busy this way. Defaults to the app's
+    /// <see cref="ButtonSettings.BusyWhileRunning"/>, which defaults to true.</summary>
     [Parameter]
     public bool? BusyWhileRunning { get; set; }
 
-    // A TbButton's Cooldown and its words; the other buttons have no text to show the seconds after.
+    // A TbButton's Cooldown, AvailableAt and words; the other buttons have no text to show the seconds after.
     private protected virtual TimeSpan? CooldownLength => null;
+
+    private protected virtual DateTimeOffset? AvailableTime => null;
 
     private protected virtual string CooldownWords(int seconds) => "";
 
@@ -141,7 +147,7 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
     private bool FormDisabled { get; set; }
 
     [CascadingParameter(Name = TbForm.SubmittingCascade)]
-    private bool FormSubmitting { get; set; }
+    private FormSubmitting FormSubmitting { get; set; }
 
     [Inject]
     private protected IServiceProvider Services { get; set; } = default!;
@@ -155,26 +161,31 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
     private bool Off => Disabled || Group?.Disabled == true
         || (OwnForm(FormDisabled, form => form.Disabled) && Type is ButtonType.Submit or ButtonType.Reset);
 
-    private protected bool Busy => Loading || _busyShown || (OwnForm(FormSubmitting, form => form.ShowsSubmitting)
-        && Type is ButtonType.Submit);
+    private FormSubmitting Submitting => Type is ButtonType.Submit ? OwnForm(FormSubmitting, form => form.Submitting)
+        : FormSubmitting.No;
 
-    // Busy, or running a click that hasn't shown its spinner yet: clicks are ignored either way.
-    private bool Ignores => Busy || _running;
+    private protected bool Busy => Loading || _busyShown || Submitting is FormSubmitting.Busy;
 
-    private bool Cooling => _coolingSince is not null;
+    // Ignores clicks without showing busy: before a click's spinner shows, or behind a dialog.
+    private bool RunsQuietly => !Busy && (_running || Submitting is FormSubmitting.BehindDialog);
+
+    private bool Ignores => Busy || RunsQuietly;
+
+    private bool Cooling => _coolingUntil is not null;
 
     // The browser times a click by data-clicks, which only an interactive button shows, and a click on a button that's
     // off or cooling down runs no handler.
     private string? TimedName => !RendererInfo.IsInteractive || Off || Cooling ? null : Telemetry.Timed(TelemetryName);
 
-    // The whole seconds left of the cooldown, counting a part second as one.
     // A timer can fire a few milliseconds early, which mustn't round a second up to the one before.
     private static readonly TimeSpan TickLeeway = TimeSpan.FromMilliseconds(50);
 
-    private protected int? CooldownLeft => _coolingSince is { } since
-        ? Math.Max(1, (int)Math.Ceiling((_coolingFor - Time.GetElapsedTime(since) - TickLeeway).TotalSeconds))
-        : null;
+    private static readonly TimeSpan LongestWait = TimeSpan.FromDays(1);
 
+    // The whole seconds left of the cooldown, counting a part second as one.
+    private protected int? CooldownLeft => _coolingUntil is { } until
+        ? Math.Max(1, (int)Math.Ceiling((until - Time.GetUtcNow() - TickLeeway).TotalSeconds))
+        : null;
 
     private string? DescribedBy => ClassNames.Joined([Theirs("aria-describedby") as string,
         Cooling ? CooldownId : null, ShowsReason ? ReasonId : null], " ");
@@ -209,14 +220,16 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
 
     private FormRegistry? Registry => field ??= Services.GetService<FormRegistry>();
 
-    private bool OwnForm(bool around, Func<TbForm, bool> named) =>
-        FormId is { } id ? Registry?.Find(id) is { } form && named(form) : around;
+    private T OwnForm<T>(T around, Func<TbForm, T> named) where T : struct =>
+        FormId is not { } id ? around : Registry?.Find(id) is { } form ? named(form) : default;
 
     private ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
 
     private string TypeAttribute => Type.ToString().ToLowerInvariant();
 
     private bool Toggles => PressedChanged.HasDelegate;
+
+    private bool CancelsClicks => Inert || _blocking || Submitting is FormSubmitting.BehindDialog;
 
     // Still focusable, but nothing happens when it is pressed.
     private bool Inert => Busy || Cooling || (Off && KeepsFocus);
@@ -247,8 +260,12 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
     }
 
     /// <inheritdoc />
+    protected override void OnInitialized() => FollowAvailableTime(announce: false);
+
+    /// <inheritdoc />
     protected override void OnParametersSet()
     {
+        FollowAvailableTime(announce: true);
         // Only a button that names a form hears the forms change, so a page of plain buttons costs nothing.
         if ((FormId is not null) != _hearsForms && Registry is { } registry)
         {
@@ -275,10 +292,9 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
-        _busyTimer?.Dispose();
-        _busyTimer = null;
+        StopBusyTimer();
         _cooldownTimer?.Dispose();
-        _cooledTimer?.Dispose();
+        _dialogs?.Changed -= OnDialogsChanged;
         if (_hearsForms)
         {
             Registry!.Changed -= OnFormChanged;
@@ -342,6 +358,10 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
         }
 
         _running = true;
+        _handler = DialogService.MarkHandler();
+        // A button works without AddTrailblazor.
+        _dialogs ??= Services.GetService<DialogService>();
+        _dialogs?.Changed += OnDialogsChanged;
         _ = BlockLaterClicksAsync();
         SetBusyTimer(ShowBusy, Options.Busy.ShowDelay);
         try
@@ -353,6 +373,9 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
         {
             _running = false;
             _blocking = false;
+            _dialogs?.Changed -= OnDialogsChanged;
+            _handler = null;
+            _behindDialog = false;
             var left = _busyShownAt + Options.Busy.Minimum - Time.GetUtcNow();
             if (_busyShown && left > TimeSpan.Zero && !Cooling)
             {
@@ -360,12 +383,30 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
             }
             else
             {
-                _busyTimer?.Dispose();
-                _busyTimer = null;
+                StopBusyTimer();
                 _busyShown = false;
             }
         }
     }
+
+    private void OnDialogsChanged() => _ = InvokeAsync(() =>
+    {
+        var behind = _handler is not null && _dialogs!.HasDialogFrom(_handler);
+        if (behind == _behindDialog)
+        {
+            return;
+        }
+
+        _behindDialog = behind;
+        _busyShown = false;
+        StopBusyTimer();
+        if (!behind)
+        {
+            SetBusyTimer(ShowBusy, Options.Busy.ShowDelay);
+        }
+
+        StateHasChanged();
+    });
 
     // This click's own action, such as submitting the form, runs once its handler returns, and in WebAssembly a render
     // inside the click would come first; so later clicks are cancelled from the next task on, not from this one.
@@ -377,6 +418,12 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
             _blocking = true;
             StateHasChanged();
         }
+    }
+
+    private void StopBusyTimer()
+    {
+        _busyTimer?.Dispose();
+        _busyTimer = null;
     }
 
     private void SetBusyTimer(Action then, TimeSpan after)
@@ -413,25 +460,85 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
 
     private void HideBusy() => _busyShown = false;
 
-    // Starts the cooldown, announces once how long it lasts, updates the seconds left each second and ends it on time.
+    private bool NeverCools => Toggles || Href is not null;
+
     private void CoolDown()
     {
-        if (CooldownLength is not { } length || length <= TimeSpan.Zero || Toggles || Href is not null)
+        var now = Time.GetUtcNow();
+        // While it lies ahead, the app's AvailableAt decides.
+        if (CooldownLength is { } length && length > TimeSpan.Zero && !NeverCools && !(AvailableTime > now))
+        {
+            CoolDownUntil(now + length, announce: true);
+        }
+    }
+
+    private void FollowAvailableTime(bool announce)
+    {
+        // A static page can't count down, so its button would stay off.
+        if (AvailableTime == _availableTime || NeverCools || StaticMark is not null)
         {
             return;
         }
 
-        (_coolingSince, _coolingFor) = (Time.GetTimestamp(), length);
-        Services.GetRequiredService<IAnnouncer>().Polite(CooldownWords(CooldownLeft!.Value));
-        _cooldownTimer?.Dispose();
-        _cooldownTimer = Time.CreateTimer(_ => _ = InvokeAsync(StateHasChanged), null, TimeSpan.FromSeconds(1),
-            TimeSpan.FromSeconds(1));
-        _cooledTimer?.Dispose();
-        _cooledTimer = Time.CreateTimer(_ => _ = InvokeAsync(() =>
+        var now = Time.GetUtcNow();
+        var ahead = _availableTime > now;
+        _availableTime = AvailableTime;
+        if (_availableTime is { } until && until > now)
         {
-            _cooldownTimer?.Dispose();
-            _coolingSince = null;
-            StateHasChanged();
-        }), null, length, Timeout.InfiniteTimeSpan);
+            CoolDownUntil(until, announce);
+        }
+        else if (ahead)
+        {
+            _coolingUntil = null;
+        }
+    }
+
+    private void CoolDownUntil(DateTimeOffset until, bool announce)
+    {
+        _coolingUntil = until;
+        if (announce)
+        {
+            var announcer = Services.GetRequiredService<IAnnouncer>();
+            // An OnClick that sets AvailableAt renders only after the Cooldown has started, so this replaces its words.
+            if (_coolingSpoken is not null)
+            {
+                announcer.Withdraw(_coolingSpoken);
+            }
+
+            _coolingSpoken = announcer.Polite(CooldownWords(CooldownLeft!.Value));
+        }
+
+        if (RendererInfo.IsInteractive)
+        {
+            _cooldownTimer ??= Time.CreateTimer(_ => _ = InvokeAsync(CountDown), null, Timeout.InfiniteTimeSpan,
+                Timeout.InfiniteTimeSpan);
+            WaitForNextSecond(until);
+        }
+    }
+
+    private void CountDown()
+    {
+        if (_coolingUntil is not { } until)
+        {
+            return;
+        }
+
+        if (until <= Time.GetUtcNow())
+        {
+            _coolingUntil = null;
+        }
+        else
+        {
+            WaitForNextSecond(until);
+        }
+
+        StateHasChanged();
+    }
+
+    private void WaitForNextSecond(DateTimeOffset until)
+    {
+        var wait = until - Time.GetUtcNow() - TimeSpan.FromSeconds(CooldownLeft!.Value - 1);
+        // A time decades ahead has more seconds than an int holds, so its wait isn't a second but longer than a timer's.
+        _cooldownTimer!.Change(wait < LongestWait ? wait : LongestWait, Timeout.InfiniteTimeSpan);
     }
 }

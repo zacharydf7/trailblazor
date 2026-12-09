@@ -15,6 +15,8 @@ internal sealed class DialogService(IOptions<TrailblazorOptions> trailblazorOpti
     // An app can open dialogs off the dispatcher, such as from a hub handler, while the host renders them, so the list
     // is replaced rather than changed.
     private readonly Lock _lock = new();
+    // Follows a handler through its awaits, so a dialog it opens can be told from others.
+    private static readonly AsyncLocal<object?> Handler = new();
     private ImmutableList<DialogReference> _open = [];
     private int _answered;
 
@@ -23,6 +25,10 @@ internal sealed class DialogService(IOptions<TrailblazorOptions> trailblazorOpti
     public bool HasOpenDialogs => _open.Any(dialog => !dialog.IsClosing);
 
     internal HostCheck Hosts { get; } = new("A dialog", time, logger, js, navigation);
+
+    internal static object MarkHandler() => Handler.Value = new();
+
+    internal bool HasDialogFrom(object handler) => _open.Any(dialog => dialog.Handler == handler);
 
     // A modal makes the rest of the page inert, so toasts and announcements go inside the topmost one.
     public DialogReference? TopmostModal => _open.LastOrDefault(dialog => dialog.IsBlocking && !dialog.IsClosing);
@@ -288,6 +294,7 @@ internal sealed class DialogService(IOptions<TrailblazorOptions> trailblazorOpti
             Ids = ids,
             OpenedAt = time.GetTimestamp(),
             OpenedOn = navigation?.Uri,
+            Handler = Handler.Value,
         };
         dialog.BlockingChanged += () => Changed?.Invoke();
         lock (_lock)

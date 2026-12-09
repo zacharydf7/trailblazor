@@ -73,4 +73,18 @@ public class SubmitButtonWaitTests(BrowserFixture fixture) : BrowserTest(fixture
         await page.Tb().Button("Send the message").ClickAsync();
         Assert.Equal("Sent", await page.GetByTestId("message").TextContentAsync());
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Button_ShouldWaitForItsLastClicksHandler_WhenItWorksOnAfterItsDialogIsAnswered(string browser)
+    {
+        var page = await OpenAsync(browser, "/slow-submit");
+
+        for (var click = 0; click < 2; click++)
+        {
+            await page.Tb().Button("Archive a report").ClickAsync();
+            await page.Tb().Dialog("Archive a report?").ChooseAsync("Archive");
+        }
+
+        await Expect(page.GetByTestId("archived")).ToHaveTextAsync("2");
+    }
 }

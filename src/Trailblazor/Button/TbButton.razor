@@ -71,7 +71,16 @@
     [Parameter]
     public TimeSpan? Cooldown { get; set; }
 
-    /// <summary>The words the button shows and says while its <see cref="Cooldown"/> runs.</summary>
+    /// <summary>When the button can be pressed. Until then it cools down as after a click with <see cref="Cooldown"/>.
+    /// Set it when a page has just sent a code, or when a server says when to try again. Screen readers hear the
+    /// cooldown only if it starts after the button first renders. A new value replaces the old one, and null or a past
+    /// time ends the wait. If <c>OnClick</c> sets a time that's still ahead, <see cref="Cooldown"/> doesn't apply. The
+    /// time is compared with the clock where the component runs, which in WebAssembly is the user's, so there, add the
+    /// server's wait to the current time. It does nothing on a static page, which can't count down.</summary>
+    [Parameter]
+    public DateTimeOffset? AvailableAt { get; set; }
+
+    /// <summary>The words the button shows and says while it cools down.</summary>
     [Parameter]
     public ButtonLabels Labels { get; set; } = new();
 
@@ -79,6 +88,8 @@
     private ITbLocalizer Localizer => Services.GetRequiredService<ITbLocalizer>();
 
     private protected override TimeSpan? CooldownLength => Cooldown;
+
+    private protected override DateTimeOffset? AvailableTime => AvailableAt;
 
     private string LeftText(int left) => string.Format(
         System.Globalization.CultureInfo.CurrentCulture, Labels.CooldownLeft ?? Localizer[TbStrings.ButtonCooldownLeft],
