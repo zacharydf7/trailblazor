@@ -1,0 +1,28 @@
+@page "/dock-focus"
+
+@* A panel of each kind for FocusPanelAsync to show: closed, behind another tab, on a strip, floating and without a
+   control. *@
+@foreach (var panel in new[] { "find", "gear", "tasks", "chat", "map" })
+{
+    <TbButton @key="panel" OnClick="() => _dock.FocusPanelAsync(panel)">Go to @panel</TbButton>
+}
+<div style="inline-size: 40rem; block-size: 20rem">
+    <TbDockManager @ref="_dock" @bind-Layout="_layout" AriaLabel="Trip">
+        <TbDockPanel Id="notes" Title="Notes"><input aria-label="Note" /></TbDockPanel>
+        <TbDockPanel Id="gear" Title="Gear"><input aria-label="Item" /></TbDockPanel>
+        <TbDockPanel Id="map" Title="Map"><p>The north ridge.</p></TbDockPanel>
+        <TbDockPanel Id="find" Title="Find">
+            <button type="button">Recent</button>
+            <input aria-label="Words" autofocus />
+        </TbDockPanel>
+        <TbDockPanel Id="tasks" Title="Tasks"><input aria-label="Task" /></TbDockPanel>
+        <TbDockPanel Id="chat" Title="Chat"><input aria-label="Message" /></TbDockPanel>
+    </TbDockManager>
+</div>
+
+@code {
+    private TbDockManager _dock = null!;
+    private DockLayout _layout = new DockLayout(new DockSplit(new DockGroup("notes", "gear"), new DockGroup("map")))
+        .MoveToEdge("find", DockPosition.Start, 30).Close("find").AutoHide("tasks", DockPosition.Bottom)
+        .FloatAt("chat", 50, 50, 40, 40);
+}

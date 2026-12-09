@@ -3,6 +3,7 @@ import { createGripDrag } from './grip-drag.js';
 import { viewOf, watchSizes } from './pages.js';
 import { createPointerDrag } from './pointer-drag.js';
 import { markScrollEdges } from './scroll-edges.js';
+import { autofocusTarget, getTabbables } from './focus-scope.js';
 import { hold, release } from './inert.js';
 import { showInWindow } from './pop-out.js';
 import { nextTab, scrollTabIntoRow, startsWithControl } from './tabs.js';
@@ -1458,6 +1459,13 @@ export function attachDock(root, reporter) {
             // it gives back to the panel later.
             showConnection();
             return null;
+        },
+        // Moves the focus into a panel that shows: to the control marked autofocus, its first control or the panel.
+        focusPanel(id) {
+            const panel = windows.get(id)?.panel ?? root.ownerDocument.getElementById(id);
+            const controls = panel ? getTabbables(panel) : [];
+            const first = controls.find(each => !each.closest('[data-part=return-bar]'));
+            (autofocusTarget(panel) ?? first ?? panel)?.focus();
         },
         // Notes a panel's scroll positions in its window, before the dock draws it as its own for a return that
         // the page asked for.

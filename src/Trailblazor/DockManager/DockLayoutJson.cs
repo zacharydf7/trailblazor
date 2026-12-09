@@ -6,7 +6,8 @@ namespace Trailblazor;
 // A layout as JSON: {"version":1,"root":…,"closed":[…]}, where a group is {"panels":[…],"active":…,"size":…}, with
 // "maximized":true when it fills the dock, and a split is {"split":"row" or "column","size":…,"children":[…]}. A
 // layout with windows adds "floating":[…], each {"panels":[…],"active":…,"x":…,"y":…,"width":…,"height":…}, and one
-// with strips "autoHidden":[…], each {"panel":…,"edge":"start", "end", "top" or "bottom","size":…}. Which panel is
+// with strips "autoHidden":[…], each {"panel":…,"edge":"start", "end", "top" or "bottom","size":…}. A layout
+// with closed panels adds "left":{…}, the "root", "floating" and "autoHidden" from before they closed. Which panel is
 // slid out isn't written.
 internal static class DockLayoutJson
 {
@@ -27,12 +28,7 @@ internal static class DockLayoutJson
         {
             writer.WriteStartObject();
             writer.WriteNumber("version", Version);
-            if (layout.Root is not null)
-            {
-                writer.WritePropertyName("root");
-                Write(writer, layout.Root);
-            }
-
+            WriteRoot(writer, layout);
             writer.WriteStartArray("closed");
             foreach (var panel in layout.Closed)
             {
@@ -40,42 +36,63 @@ internal static class DockLayoutJson
             }
 
             writer.WriteEndArray();
-            if (layout.Floating.Count > 0)
+            WriteWindowsAndStrips(writer, layout);
+            if (layout.Left is { } left)
             {
-                writer.WriteStartArray("floating");
-                foreach (var window in layout.Floating)
-                {
-                    writer.WriteStartObject();
-                    WritePanels(writer, window.Group);
-                    writer.WriteNumber("x", window.X);
-                    writer.WriteNumber("y", window.Y);
-                    writer.WriteNumber("width", window.Width);
-                    writer.WriteNumber("height", window.Height);
-                    writer.WriteEndObject();
-                }
-
-                writer.WriteEndArray();
-            }
-
-            if (layout.AutoHidden.Count > 0)
-            {
-                writer.WriteStartArray("autoHidden");
-                foreach (var hidden in layout.AutoHidden)
-                {
-                    writer.WriteStartObject();
-                    writer.WriteString("panel", hidden.Panel);
-                    writer.WriteString("edge", Edges.Single(edge => edge.Value == hidden.Edge).Key);
-                    writer.WriteNumber("size", hidden.Size);
-                    writer.WriteEndObject();
-                }
-
-                writer.WriteEndArray();
+                writer.WriteStartObject("left");
+                WriteRoot(writer, left);
+                WriteWindowsAndStrips(writer, left);
+                writer.WriteEndObject();
             }
 
             writer.WriteEndObject();
         }
 
         return Encoding.UTF8.GetString(stream.ToArray());
+    }
+
+    private static void WriteRoot(Utf8JsonWriter writer, DockLayout layout)
+    {
+        if (layout.Root is not null)
+        {
+            writer.WritePropertyName("root");
+            Write(writer, layout.Root);
+        }
+    }
+
+    private static void WriteWindowsAndStrips(Utf8JsonWriter writer, DockLayout layout)
+    {
+        if (layout.Floating.Count > 0)
+        {
+            writer.WriteStartArray("floating");
+            foreach (var window in layout.Floating)
+            {
+                writer.WriteStartObject();
+                WritePanels(writer, window.Group);
+                writer.WriteNumber("x", window.X);
+                writer.WriteNumber("y", window.Y);
+                writer.WriteNumber("width", window.Width);
+                writer.WriteNumber("height", window.Height);
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndArray();
+        }
+
+        if (layout.AutoHidden.Count > 0)
+        {
+            writer.WriteStartArray("autoHidden");
+            foreach (var hidden in layout.AutoHidden)
+            {
+                writer.WriteStartObject();
+                writer.WriteString("panel", hidden.Panel);
+                writer.WriteString("edge", Edges.Single(edge => edge.Value == hidden.Edge).Key);
+                writer.WriteNumber("size", hidden.Size);
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndArray();
+        }
     }
 
     // Null for anything that isn't a layout this version wrote.
@@ -96,13 +113,12 @@ internal static class DockLayoutJson
                 return null;
             }
 
-            var closed = root.TryGetProperty("closed", out var list) ? Strings(list) : [];
-            var floating = root.TryGetProperty("floating", out var windows)
-                ? windows.EnumerateArray().Select(ReadWindow).ToList() : [];
-            var hidden = root.TryGetProperty("autoHidden", out var strips)
-                ? strips.EnumerateArray().Select(ReadHidden).ToList() : [];
-            return new DockLayout(root.TryGetProperty("root", out var node) ? Read(node) : null, closed, floating,
-                hidden);
+            return new(ReadRoot(root), root.TryGetProperty("closed", out var closed) ? Strings(closed) : [],
+                ReadWindows(root), ReadStrips(root))
+            {
+                Left = root.TryGetProperty("left", out var left)
+                    ? new(ReadRoot(left), null, ReadWindows(left), ReadStrips(left)) : null,
+            };
         }
         catch (Exception exception) when (exception is JsonException or InvalidOperationException
             or KeyNotFoundException or ArgumentException or FormatException)
@@ -110,6 +126,15 @@ internal static class DockLayoutJson
             return null;
         }
     }
+
+    private static DockNode? ReadRoot(JsonElement layout) =>
+        layout.TryGetProperty("root", out var node) ? Read(node) : null;
+
+    private static List<DockFloat> ReadWindows(JsonElement layout) =>
+        layout.TryGetProperty("floating", out var windows) ? [.. windows.EnumerateArray().Select(ReadWindow)] : [];
+
+    private static List<DockAutoHidden> ReadStrips(JsonElement layout) =>
+        layout.TryGetProperty("autoHidden", out var strips) ? [.. strips.EnumerateArray().Select(ReadHidden)] : [];
 
     private static void Write(Utf8JsonWriter writer, DockNode node)
     {

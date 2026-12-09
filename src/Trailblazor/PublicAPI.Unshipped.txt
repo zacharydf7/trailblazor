@@ -20,3 +20,6 @@ Trailblazor.TbTreeView<TItem, TKey>.ItemMovePositions.get -> System.Func<TItem, 
 Trailblazor.TbTreeView<TItem, TKey>.ItemMovePositions.set -> void
 Trailblazor.TbTreeView<TItem, TKey>.RowVersion.get -> System.Func<TItem, object?>?
 Trailblazor.TbTreeView<TItem, TKey>.RowVersion.set -> void
+Trailblazor.DockLayout.MoveToEdge(string! panel, Trailblazor.DockPosition edge, double size) -> Trailblazor.DockLayout!
+Trailblazor.DockLayout.WithPanelsFrom(Trailblazor.DockLayout! other) -> Trailblazor.DockLayout!
+Trailblazor.TbDockManager.FocusPanelAsync(string! panel) -> System.Threading.Tasks.Task!

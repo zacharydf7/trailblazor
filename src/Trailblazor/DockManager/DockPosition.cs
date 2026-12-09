@@ -1,7 +1,8 @@
 namespace Trailblazor;
 
 /// <summary>Where <see cref="DockLayout.Move"/> puts a panel beside another panel, or
-/// <see cref="DockLayout.MoveToEdge"/> along an edge of the dock. Start and End follow the reading direction.
+/// <see cref="DockLayout.MoveToEdge(string, DockPosition)"/> along an edge of the dock. Start and End follow the
+/// reading direction.
 /// </summary>
 public enum DockPosition
 {

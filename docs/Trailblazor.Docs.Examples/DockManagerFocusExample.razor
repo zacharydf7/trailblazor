@@ -1,0 +1,27 @@
+<TbStack Gap="2">
+    <TbStack Row Gap="2" Align="Align.Center">
+        <TbButton Size="Size.Small" OnClick="@(() => _dock.FocusPanelAsync("find"))">Find a place</TbButton>
+    </TbStack>
+    <TbDockManager @ref="_dock" @bind-Layout="_layout" AriaLabel="Trail guide" Style="block-size: 16rem">
+        <TbDockPanel Id="guide" Title="Guide">
+            <TbText class="tb-p-3">The path follows the creek to a meadow, then climbs to the pass.</TbText>
+        </TbDockPanel>
+        <TbDockPanel Id="sights" Title="Sights">
+            <TbText class="tb-p-3">Twin Falls, the old mill and Eagle Rock.</TbText>
+        </TbDockPanel>
+        <TbDockPanel Id="find" Title="Find">
+            <div class="tb-p-3">
+                <TbTextField Label="Place" @bind-Value="_place" />
+            </div>
+        </TbDockPanel>
+    </TbDockManager>
+</TbStack>
+
+@code {
+    private TbDockManager _dock = null!;
+    private string? _place;
+
+    // Find starts closed. It opens along the end edge, 35% of the dock wide.
+    private DockLayout _layout = new DockLayout(new DockGroup("guide", "sights"))
+        .MoveToEdge("find", DockPosition.End, 35).Close("find");
+}

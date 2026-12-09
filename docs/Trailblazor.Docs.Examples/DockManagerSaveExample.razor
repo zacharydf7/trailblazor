@@ -25,7 +25,8 @@
     private static readonly DockLayout Default =
         new(new DockSplit(new DockGroup("route"), new DockGroup("gear", "crew")));
 
-    // The panels this version has. A layout saved by an older version forgets any other as it is restored.
+    // The panels this version has. Restoring a layout saved by another version drops any panel not listed here, and
+    // adds any it lacks from Default.
     private static readonly string[] Panels = ["route", "gear", "crew"];
 
     private TbDockManager _dock = null!;
@@ -37,7 +38,7 @@
     {
         if (DockLayout.TryParse(_saved, out var layout))
         {
-            _layout = layout.Retain(Panels);
+            _layout = layout.Retain(Panels).WithPanelsFrom(Default);
         }
     }
 }

@@ -70,6 +70,9 @@ public sealed record DockLayout
     /// <summary>The ids of the panels the user closed, oldest first.</summary>
     public IReadOnlyList<string> Closed { get; }
 
+    // What was docked, floating and on the strips before the closed panels closed, for Open to put them back.
+    internal DockLayout? Left { get; init => field = value is not null && Closed.Any(value.Holds) ? value : null; }
+
     /// <summary>The windows that float above the docked panels, back to front.</summary>
     public IReadOnlyList<DockFloat> Floating { get; }
 
@@ -92,19 +95,21 @@ public sealed record DockLayout
         .FirstOrDefault(group => group.Panels.Contains(panel));
 
     /// <summary>Shows the panel with this id. A docked one becomes the showing tab of its group, and one in a window
-    /// the showing tab of its window, which comes to the front. One on a strip slides out over the dock. A closed
-    /// one, or one the layout doesn't hold, joins the largest group as its showing tab. A group that covers the
-    /// panel's group is restored. For a panel in a browser window of its own, only its place in the layout changes:
-    /// a browser lets a page bring another window forward only during the user's own click, so that window stays
-    /// where it is. Show its window, on the panel's button in the dock, brings it forward.</summary>
+    /// the showing tab of its window, which comes to the front. One on a strip slides out over the dock. One
+    /// that <see cref="Close"/> closed goes back where it was, or as near as what is left around it allows. Any other
+    /// joins the largest group as its showing tab. A group that covers the panel's group is restored. For a panel in a
+    /// browser window of its own, only its place in the layout changes: a browser lets a page bring another window
+    /// forward only during the user's own click, so that window stays where it is. Show its window, on the panel's
+    /// button in the dock, brings it forward.</summary>
     public DockLayout Open(string panel)
     {
-        if (StripOf(panel) is not null)
+        var placed = Holds(panel) ? this : Left?.Holds(panel) is true ? PutBack(panel, Left) : Place(panel);
+        if (placed.StripOf(panel) is not null)
         {
-            return Revealed == panel ? this : new(Root, Closed, Floating, AutoHidden, panel);
+            return placed.Revealed == panel ? placed
+                : placed.With(placed.Root, placed.Closed, placed.Floating, placed.AutoHidden, panel);
         }
 
-        var placed = Place(panel);
         if (placed.FloatOf(panel) is { } window)
         {
             return placed.InFront(window, window.With(Holding(window.Group, window.Group.Panels, panel)));
@@ -115,11 +120,11 @@ public sealed record DockLayout
     }
 
     /// <summary>Closes the panel with this id: it leaves its group, its window or its strip and joins
-    /// <see cref="Closed"/>. When it was the showing tab, the tab after it shows instead, or the one before it when
-    /// it was last. A panel the layout shows nowhere changes nothing.</summary>
-    public DockLayout Close(string panel) =>
-        GroupOf(panel) is null && StripOf(panel) is null ? this : new(Without(panel), Closed.Append(panel),
-            FloatingWithout(panel), AutoHidden.Where(hidden => hidden.Panel != panel), Revealed);
+    /// <see cref="Closed"/>, and the layout remembers its place for <see cref="Open"/>. When it was the showing tab,
+    /// the tab after it shows instead, or the one before it when it was last. A panel the layout shows nowhere changes
+    /// nothing.</summary>
+    public DockLayout Close(string panel) => !Holds(panel) ? this
+        : TakenOut(panel, Closed.Append(panel)) with { Left = Reopened() };
 
     /// <summary>Moves the panel with this id beside another panel: to a tab before or after the other's tab, as the
     /// group's showing tab, or to a new group on one side of the other's group, which takes half of that group's
@@ -157,7 +162,18 @@ public sealed record DockLayout
     /// <param name="edge">The edge: Start, End, Top or Bottom.</param>
     /// <exception cref="ArgumentOutOfRangeException">The edge is Before or After, which put a panel beside another
     /// panel.</exception>
-    public DockLayout MoveToEdge(string panel, DockPosition edge)
+    public DockLayout MoveToEdge(string panel, DockPosition edge) => MoveToEdge(panel, edge, 25);
+
+    /// <summary>Moves the panel with this id to a new group along an edge of the dock, which takes this much of the
+    /// dock, or all of it when nothing else is docked. A closed panel, a floating one, one on a strip, or one the
+    /// layout doesn't hold, is docked there. A group that filled the dock is restored.</summary>
+    /// <param name="panel">The id of the panel to move.</param>
+    /// <param name="edge">The edge: Start, End, Top or Bottom.</param>
+    /// <param name="size">How much of the dock the new group takes, in percent: of its width at the start or end, of
+    /// its height at the top or bottom.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The edge is Before or After, which put a panel beside another
+    /// panel, or the size isn't between 0 and 100.</exception>
+    public DockLayout MoveToEdge(string panel, DockPosition edge, double size)
     {
         if (edge is DockPosition.Before or DockPosition.After)
         {
@@ -165,9 +181,14 @@ public sealed record DockLayout
                 "Before and After put a panel beside another panel; use Move for those.");
         }
 
+        if (size is not (> 0 and < 100))
+        {
+            throw new ArgumentOutOfRangeException(nameof(size), size, "A size is a percentage between 0 and 100.");
+        }
+
         var lifted = Lifted(panel);
-        return lifted.With(
-            lifted.Root is { } rest ? Beside(rest with { Size = 3 }, panel, edge, 1) : new DockGroup(panel),
+        return lifted.With(lifted.Root is { } rest
+            ? Beside(rest with { Size = (100 - size) / size }, panel, edge, 1) : new DockGroup(panel),
             lifted.Floating).Uncovered(panel);
     }
 
@@ -222,7 +243,7 @@ public sealed record DockLayout
         var hidden = StripOf(panel) is { } was ? new DockAutoHidden(panel, edge) { Size = was.Size }
             : new DockAutoHidden(panel, edge);
         var lifted = Lifted(panel);
-        return new(lifted.Root, Closed, lifted.Floating,
+        return With(lifted.Root, Closed, lifted.Floating,
             [.. AutoHidden.Where(each => each.Panel != panel), hidden], Revealed == panel ? null : Revealed);
     }
 
@@ -234,12 +255,12 @@ public sealed record DockLayout
     /// <exception cref="ArgumentOutOfRangeException">The panel is on a strip and the size isn't a finite number.
     /// </exception>
     public DockLayout ResizeAutoHidden(string panel, double size) => StripOf(panel) is not { } hidden ? this
-        : new(Root, Closed, Floating,
+        : With(Root, Closed, Floating,
             AutoHidden.Select(each => ReferenceEquals(each, hidden) ? each with { Size = size } : each), Revealed);
 
     /// <summary>Slides the auto-hidden panel that is out over the dock back to its strip, and changes nothing when
     /// none is out.</summary>
-    public DockLayout Conceal() => Revealed is null ? this : new(Root, Closed, Floating, AutoHidden);
+    public DockLayout Conceal() => Revealed is null ? this : With(Root, Closed, Floating, AutoHidden, null);
 
     /// <summary>Shows the panel with this id and has its group fill the dock, covering the other groups, which
     /// keep their places. A panel that isn't docked changes nothing, and in a layout with one group the panel only
@@ -261,19 +282,32 @@ public sealed record DockLayout
 
     // This layout with a panel back where an earlier layout had it, for a panel that floated only while it showed
     // in a browser window of its own. When nothing else has changed since the panel floated, that is the earlier
-    // layout itself. Otherwise the panel goes to its strip, or beside the nearest tab of its old group that is still
-    // docked, or, when it had a group to itself, the group goes back at its size on its side of what was next to it.
-    // With none of its neighbors left it stays where it is.
-    internal DockLayout Redocked(string panel, DockLayout before, DockLayout floated)
-    {
-        if (Equals(floated))
-        {
-            return before;
-        }
+    // layout itself.
+    internal DockLayout Redocked(string panel, DockLayout before, DockLayout floated) =>
+        Same(this, floated) ? before : NearWhereItWas(panel, before);
 
+    // This layout with a missing panel put back where another layout has it. When nothing that was around it is left,
+    // it goes in a window with the same box if it floated, or else at the end of the largest group.
+    private DockLayout PutBack(string panel, DockLayout before)
+    {
+        var back = NearWhereItWas(panel, before);
+        return back.Holds(panel) ? back
+            : before.FloatOf(panel) is { } window ? FloatAt(panel, window.X, window.Y, window.Width, window.Height)
+            : Place(panel);
+    }
+
+    // The panel goes to its strip, or after the nearest earlier tab of its old group that is still there, or else
+    // before the nearest later one, or, when none is, its group goes back at its size on its side of what was nearest
+    // to it. With none of its neighbors left the layout stays as it is.
+    private DockLayout NearWhereItWas(string panel, DockLayout before)
+    {
         if (before.StripOf(panel) is { } strip)
         {
-            return AutoHide(panel, strip.Edge).ResizeAutoHidden(panel, strip.Size);
+            var earlier = before.AutoHidden.TakeWhile(hidden => hidden.Panel != panel).Select(hidden => hidden.Panel);
+            var strips = AutoHidden.Where(hidden => hidden.Panel != panel).ToList();
+            strips.Insert(strips.FindLastIndex(hidden => earlier.Contains(hidden.Panel)) + 1, strip);
+            var rest = Lifted(panel);
+            return With(rest.Root, Closed, rest.Floating, strips, Revealed);
         }
 
         if (before.GroupOf(panel) is not { } group)
@@ -332,7 +366,7 @@ public sealed record DockLayout
     }
 
     // The parts of the tree on either side of this panel's group, each with the side of it that the group is on:
-    // first those next to it in its own split, then those next to that split in the one around it, and so on
+    // first those in its own split, nearest first, then those next to that split in the one around it, and so on
     // outward.
     private IEnumerable<(DockNode Part, DockPosition Side)> PartsBeside(string panel)
     {
@@ -340,14 +374,17 @@ public sealed record DockLayout
         {
             var at = split.Children.ToList()
                 .FindIndex(child => GroupsIn(child).Any(group => group.Panels.Contains(panel)));
-            if (at > 0)
+            for (var away = 1; at >= 0 && away < split.Children.Count; away++)
             {
-                yield return (split.Children[at - 1], split.Vertical ? DockPosition.Bottom : DockPosition.End);
-            }
+                if (at - away >= 0)
+                {
+                    yield return (split.Children[at - away], split.Vertical ? DockPosition.Bottom : DockPosition.End);
+                }
 
-            if (at >= 0 && at + 1 < split.Children.Count)
-            {
-                yield return (split.Children[at + 1], split.Vertical ? DockPosition.Top : DockPosition.Start);
+                if (at + away < split.Children.Count)
+                {
+                    yield return (split.Children[at + away], split.Vertical ? DockPosition.Top : DockPosition.Start);
+                }
             }
         }
     }
@@ -364,12 +401,66 @@ public sealed record DockLayout
     public DockLayout Retain(IEnumerable<string> panels)
     {
         var kept = panels.ToHashSet(StringComparer.Ordinal);
-        var gone = Groups.Concat(Floating.Select(window => window.Group)).SelectMany(group => group.Panels)
-            .Concat(AutoHidden.Select(hidden => hidden.Panel)).Where(panel => !kept.Contains(panel)).ToList();
-        var layout = gone.Aggregate(this, (current, panel) => current.Close(panel));
-        return new(layout.Root, layout.Closed.Where(kept.Contains), layout.Floating, layout.AutoHidden,
-            layout.Revealed);
+        DockLayout Kept(DockLayout layout) => layout.PanelIds.Where(panel => !kept.Contains(panel)).ToList()
+            .Aggregate(layout, (current, panel) => current.TakenOut(panel, current.Closed));
+        var layout = Kept(this);
+        return layout.With(layout.Root, layout.Closed.Where(kept.Contains), layout.Floating, layout.AutoHidden,
+            layout.Revealed) with
+        {
+            Left = Left is null ? null : Kept(Left),
+        };
     }
+
+    /// <summary>The layout with the panels that only the other layout knows: each is docked, floats or is on a strip
+    /// as the other layout has it, or as near as what is left around it allows, or is closed when it is closed there.
+    /// The tabs that show here keep showing. Use it on a saved layout to add the panels that a newer version of the
+    /// app starts with, which otherwise join the largest group.</summary>
+    /// <param name="other">The layout to take the panels from, which is usually the one the app starts with.</param>
+    public DockLayout WithPanelsFrom(DockLayout other)
+    {
+        var layout = this;
+        foreach (var panel in other.PanelIds.Where(panel => !Holds(panel) && !Closed.Contains(panel)))
+        {
+            layout = layout.PutBack(panel, other);
+        }
+
+        layout = layout.Showing(other).Showing(this);
+        var closed = other.Closed.Where(panel => !Holds(panel) && !Closed.Contains(panel)).ToList();
+        if (closed.Count > 0)
+        {
+            var left = closed.Where(panel => other.Left?.Holds(panel) is true)
+                .Aggregate(layout.Reopened(), (all, panel) => all.PutBack(panel, other.Left!));
+            layout = layout.With(layout.Root, layout.Closed.Concat(closed), layout.Floating, layout.AutoHidden,
+                Revealed) with { Left = left };
+        }
+
+        return Maximized is { Active: { } front } ? layout.Maximize(front) : layout;
+    }
+
+    // The layout with the tabs that show in another layout showing here too.
+    private DockLayout Showing(DockLayout other)
+    {
+        var fronts = other.Groups.Concat(other.Floating.Select(window => window.Group))
+            .Select(group => group.Active!).ToHashSet();
+        DockGroup Shown(DockGroup group) =>
+            group with { Active = group.Panels.FirstOrDefault(fronts.Contains) ?? group.Active };
+        var root = Groups.ToList().Aggregate(Root, (tree, group) => Swap(tree!, group, Shown(group)));
+        return With(root, Floating.Select(window => window.With(Shown(window.Group))));
+    }
+
+    private IEnumerable<string> PanelIds => Groups.Concat(Floating.Select(window => window.Group))
+        .SelectMany(group => group.Panels).Concat(AutoHidden.Select(hidden => hidden.Panel));
+
+    // The places of the panels that show, and of the closed ones as if they had stayed, so panels that close one after
+    // another and come back in any order find each other.
+    private DockLayout Reopened()
+    {
+        var all = Closed.Where(panel => Left?.Holds(panel) is true).Reverse().Aggregate(this,
+            (layout, panel) => layout.PutBack(panel, Left!));
+        return new(all.Root, null, all.Floating, all.AutoHidden);
+    }
+
+    internal bool Holds(string panel) => GroupOf(panel) is not null || StripOf(panel) is not null;
 
     /// <summary>Writes the layout as JSON, which <see cref="TryParse"/> reads back.</summary>
     public string ToJson() => DockLayoutJson.Write(this);
@@ -387,13 +478,17 @@ public sealed record DockLayout
         && Closed.SequenceEqual(other.Closed) && Floating.SequenceEqual(other.Floating)
         && AutoHidden.SequenceEqual(other.AutoHidden) && Revealed == other.Revealed;
 
+    // Equal layouts can still differ in where their closed panels were.
+    internal static bool Same(DockLayout? one, DockLayout? other) =>
+        Equals(one, other) && Equals(one?.Left, other?.Left);
+
     /// <summary>A hash that equal layouts share.</summary>
     public override int GetHashCode() => HashCode.Combine(Root, Closed.Count);
 
     // The layout with the panel in it: where it is, or else at the end of the largest group, without showing it.
     internal DockLayout Place(string panel)
     {
-        if (GroupOf(panel) is not null || StripOf(panel) is not null)
+        if (Holds(panel))
         {
             return this;
         }
@@ -454,7 +549,11 @@ public sealed record DockLayout
     // The layout with another tree and other windows, and everything else as it is. A panel that the tree or a window
     // now holds leaves its strip as the layout is tidied.
     private DockLayout With(DockNode? root, IEnumerable<DockFloat> floating) =>
-        new(root, Closed, floating, AutoHidden, Revealed);
+        With(root, Closed, floating, AutoHidden, Revealed);
+
+    private DockLayout With(DockNode? root, IEnumerable<string> closed, IEnumerable<DockFloat> floating,
+        IEnumerable<DockAutoHidden> autoHidden, string? revealed) =>
+        new(root, closed, floating, autoHidden, revealed) { Left = Left };
 
     private DockLayout Replace(DockNode node, DockNode replacement) => With(Swap(Root!, node, replacement), Floating);
 
@@ -468,6 +567,10 @@ public sealed record DockLayout
 
     // The layout with the panel out of its group or window, for the caller to place again.
     private DockLayout Lifted(string panel) => With(Without(panel), FloatingWithout(panel));
+
+    // The layout with the panel out of its group, its window or its strip.
+    private DockLayout TakenOut(string panel, IEnumerable<string> closed) => With(Without(panel), closed,
+        FloatingWithout(panel), AutoHidden.Where(hidden => hidden.Panel != panel), Revealed);
 
     // The windows with the panel out of the one that holds it. A window left empty goes when the layout is tidied.
     private IEnumerable<DockFloat> FloatingWithout(string panel) => Floating.Select(window =>

@@ -152,13 +152,157 @@ public class DockLayoutTests
         Assert.Equal("terminal", layout.GroupOf("terminal")!.Active);
     }
 
-    [Fact]
-    public void Open_ShouldBringAClosedPanelBack_WhenCalled()
+    [Theory]
+    [InlineData("explorer")]
+    [InlineData("search")]
+    [InlineData("editor")]
+    [InlineData("problems")]
+    public void Open_ShouldPutAClosedPanelBackWhereItWas_WhenCalled(string panel)
     {
-        var layout = Workbench.Close("search").Open("search");
+        Assert.Equal(Workbench.Open(panel), Workbench.Close(panel).Open(panel));
+    }
 
+    [Theory]
+    [InlineData("explorer", "search")]
+    [InlineData("search", "explorer")]
+    public void Open_ShouldPutClosedPanelsBackInOneGroup_WhenTheyWereItsOnlyTabs(string first, string second)
+    {
+        var layout = Workbench.Close("search").Close("explorer").Open(first).Open(second);
+
+        Assert.Equal(Workbench.Open(second), layout);
+    }
+
+    [Fact]
+    public void Open_ShouldPutAClosedPanelBack_WhenTheLayoutWasSavedAndReadMeanwhile()
+    {
+        Assert.True(DockLayout.TryParse(Workbench.Close("search").Close("editor").ToJson(), out var read));
+
+        Assert.Equal(Workbench.Open("search"), read.Open("editor").Open("search"));
+    }
+
+    [Fact]
+    public void Open_ShouldFloatAClosedPanelInItsOldBox_WhenItFloatedAlone()
+    {
+        var floating = Workbench.FloatAt("search", 10, 20, 30, 40);
+
+        Assert.Equal(floating, floating.Close("search").Open("search"));
+    }
+
+    [Fact]
+    public void Open_ShouldSlideAClosedPanelOutOfItsStrip_WhenItWasOnOne()
+    {
+        var strip = Workbench.AutoHide("search", DockPosition.Bottom).ResizeAutoHidden("search", 40);
+
+        Assert.Equal(strip.Open("search"), strip.Close("search").Open("search"));
+    }
+
+    [Fact]
+    public void Open_ShouldPutAClosedPanelBackInItsOwnGroup_WhenTheGroupBesideItIsClosedToo()
+    {
+        var columns = new DockLayout(new DockSplit(new DockGroup("a"), new DockGroup("b"), new DockGroup("c")));
+
+        var layout = columns.Close("b").Close("c").Open("c");
+
+        Assert.Equal([["a"], ["c"]], layout.Groups.Select(group => group.Panels));
+        Assert.Equal([["a"], ["b"], ["c"]], layout.Open("b").Groups.Select(group => group.Panels));
+    }
+
+    [Fact]
+    public void Open_ShouldPutAClosedPanelBackAtItsPlaceOnTheStrip_WhenOthersAreThere()
+    {
+        var strip = new DockLayout(autoHidden: [new("map", DockPosition.Start), new("notes", DockPosition.Start)]);
+
+        Assert.Equal(["map", "notes"], strip.Close("map").Open("map").AutoHidden.Select(hidden => hidden.Panel));
+    }
+
+    [Fact]
+    public void Open_ShouldPutAClosedPanelInTheLargestGroup_WhenNothingAroundItIsLeft()
+    {
+        var layout = new DockLayout(new DockGroup("map")).Close("map").Open("notes").Open("map");
+
+        Assert.Equal(["notes", "map"], Assert.Single(layout.Groups).Panels);
+    }
+
+    [Fact]
+    public void ToJson_ShouldWriteEachPanelsPlaceOnce_WhenManyPanelsAreClosed()
+    {
+        var ids = Enumerable.Range(0, 100).Select(i => $"document-{i:000}").ToArray();
+        var layout = ids.Aggregate(new DockLayout(new DockGroup(ids)), (current, id) => current.Close(id));
+
+        // Once among the closed panels and once where it was, however many closed, and no other place.
+        Assert.Equal(3, layout.ToJson().Split("\"document-050\"").Length);
+    }
+
+    [Fact]
+    public void Retain_ShouldForgetWhereOthersWere_WhenAClosedPanelIsKept()
+    {
+        var layout = Workbench.Close("search").Retain(["search", "explorer"]);
+
+        Assert.DoesNotContain("editor", layout.ToJson());
+        Assert.Equal(["explorer", "search"], layout.Open("search").GroupOf("search")!.Panels);
+    }
+
+    [Fact]
+    public void WithPanelsFrom_ShouldShowTheOthersTab_WhenEveryPanelOfItsGroupIsNew()
+    {
+        var start = new DockLayout(new DockSplit(new DockGroup("map"), new DockGroup("chat", "notes")
+        {
+            Active = "notes",
+        }));
+
+        var merged = new DockLayout(new DockGroup("map")).WithPanelsFrom(start);
+
+        Assert.Equal("notes", merged.GroupOf("chat")!.Active);
+    }
+
+    [Fact]
+    public void Open_ShouldPutAClosedPanelInTheLargestGroup_WhenTheLayoutNeverHeldIt()
+    {
+        var layout = new DockLayout(Workbench.Root, closed: ["terminal"]).Open("terminal");
+
+        Assert.Equal(["editor", "terminal"], layout.GroupOf("terminal")!.Panels);
         Assert.Empty(layout.Closed);
-        Assert.Equal("search", layout.GroupOf("search")!.Active);
+    }
+
+    [Fact]
+    public void WithPanelsFrom_ShouldAddThePanelsOnlyTheOtherKnows_WhenTheyAreDockedFloatingOnAStripOrClosed()
+    {
+        var start = Workbench.FloatAt("chat", 10, 20, 30, 40).AutoHide("tasks", DockPosition.Bottom)
+            .MoveToEdge("help", DockPosition.End).Close("help").Open("problems");
+        var saved = new DockLayout(new DockSplit(new DockGroup("search"), new DockGroup("editor", "output")
+        {
+            Active = "output",
+        }), closed: ["explorer"]);
+
+        var merged = saved.WithPanelsFrom(start);
+
+        // The new panel is a tab beside the old one it was next to, and the tab that showed still does.
+        Assert.Equal([["search"], ["editor", "output", "problems"]], merged.Groups.Select(group => group.Panels));
+        Assert.Equal(["search", "output"], merged.Groups.Select(group => group.Active));
+        Assert.Equal(start.Floating, merged.Floating);
+        Assert.Equal(start.AutoHidden, merged.AutoHidden);
+        Assert.Equal(["explorer", "help"], merged.Closed);
+        // The closed panel opens where the other layout had it.
+        Assert.Equal(["help"], merged.Open("help").Groups.Last().Panels);
+    }
+
+    [Fact]
+    public void WithPanelsFrom_ShouldKeepAGroupFillingTheDock_WhenItAddsAPanelBesideIt()
+    {
+        var saved = Workbench.Retain(["explorer", "search", "editor"]).Maximize("editor");
+
+        var merged = saved.WithPanelsFrom(Workbench);
+
+        Assert.Equal(["editor"], merged.Maximized?.Panels);
+        Assert.Equal(Workbench, merged.Restore());
+    }
+
+    [Fact]
+    public void WithPanelsFrom_ShouldChangeNothing_WhenTheLayoutKnowsEveryPanel()
+    {
+        var saved = Workbench.Float("search").AutoHide("output", DockPosition.Start).Close("editor");
+
+        Assert.Equal(saved, saved.WithPanelsFrom(Workbench));
     }
 
     [Fact]
@@ -402,6 +546,28 @@ public class DockLayoutTests
         var moved = layout.MoveToEdge("photos", DockPosition.End);
 
         Assert.Equal([1, 2, 1], Assert.IsType<DockSplit>(moved.Root).Children.Select(child => child.Size));
+    }
+
+    [Theory]
+    [InlineData(DockPosition.Start, 0, 0, 30, 100)]
+    [InlineData(DockPosition.Bottom, 0, 70, 100, 30)]
+    public void MoveToEdge_ShouldGiveThePanelThatMuchOfTheDock_WhenGivenASize(DockPosition edge, double x, double y,
+        double width, double height)
+    {
+        var box = Workbench.MoveToEdge("terminal", edge, 30).Arrange(_ => true).Groups
+            .Single(group => group.Active == "terminal").Box;
+
+        Assert.Equal((x, y, width, height), (box.X, Math.Round(box.Y, 6), Math.Round(box.Width, 6),
+            Math.Round(box.Height, 6)));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(100)]
+    [InlineData(double.NaN)]
+    public void MoveToEdge_ShouldThrow_WhenGivenASizeThatLeavesNoRoom(double size)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => Workbench.MoveToEdge("editor", DockPosition.Start, size));
     }
 
     [Fact]
@@ -759,8 +925,7 @@ public class DockLayoutTests
         Assert.Equal(Workbench.MoveToEdge("output", DockPosition.Bottom),
             layout.MoveToEdge("output", DockPosition.Bottom));
         Assert.Equal(Workbench.Close("output").Close("problems"), layout.Close("output").Close("problems"));
-        // A closed panel opens in the largest group, which the editor's is.
-        Assert.Null(layout.Close("output").Open("output").Maximized);
+        Assert.Null(layout.Close("search").Open("search").Maximized);
     }
 
     [Fact]
@@ -848,6 +1013,7 @@ public class DockLayoutTests
     [InlineData("""{"version":1,"root":"map"}""")]
     [InlineData("""{"version":1,"closed":"map"}""")]
     [InlineData("""{"version":1,"closed":[null]}""")]
+    [InlineData("""{"version":1,"closed":["map"],"left":{"root":1}}""")]
     public void TryParse_ShouldGiveFalse_WhenTheTextIsNotALayout(string? json)
     {
         Assert.False(DockLayout.TryParse(json, out var layout));

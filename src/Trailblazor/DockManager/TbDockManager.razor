@@ -75,6 +75,7 @@
     <span id="@ModifiedHintId" hidden>@(Labels.Modified ?? Localizer[TbStrings.DockModified])</span>
     @* The script shows this over the place where a dragged tab's panel would land. *@
     <div data-part="drop-mark" aria-hidden="true" class="tb-dock__drop"></div>
+    @{ _focusRendered = _focusPanel; }
     @foreach (var slot in slots)
     {
         @if (slot is GroupSlot group)
@@ -358,6 +359,9 @@
     private HashSet<string> _rendered = [];
     private DockLayout _layout = new();
     private DockLayout? _layoutFromParent;
+    // The layout the app gave with its PersistenceKey, which has the places of panels the saved layout doesn't know.
+    private DockLayout? _startLayout;
+    private string? _startKey;
     private ElementReference _root;
     private IJSObjectReference? _handle;
     private DotNetObjectReference<DockReport>? _report;
@@ -390,6 +394,11 @@
     // The auto-hidden panels the dock shows on its strips, as of the last render.
     private IReadOnlyList<DockAutoHidden> _strips = [];
     private bool _focusDockAfterRender;
+    // The panel FocusPanelAsync is to focus and the task its caller waits for, and the one the last render showed.
+    private (string Panel, TaskCompletionSource Done)? _focusPanel;
+    private (string Panel, TaskCompletionSource Done)? _focusRendered;
+    // Completes once the layout saved under the current key has been read.
+    private TaskCompletionSource _read = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private bool _saveAfterRender;
     // The key whose saved layout the dock has read.
     private string? _restoredKey;
@@ -460,16 +469,19 @@
     /// <summary>Saves the layout in the browser under this key after each change, and reads it back once the page
     /// is interactive, so a reload keeps the user's arrangement. The saved layout replaces <see cref="Layout"/> and
     /// raises <see cref="LayoutChanged"/>; setting another <see cref="Layout"/> later replaces the saved one, which
-    /// is how a Reset button works. Use a key unique to each dock. When the key changes, the dock reads the layout
-    /// saved under the new one. To keep layouts on a server instead, bind <see cref="Layout"/> and save
-    /// <see cref="DockLayout.ToJson"/> of <see cref="LayoutToSave"/>. With <see cref="AllowPopOut"/>, the dock also
-    /// saves where each panel's browser window last was, and its size, beside the layout; without a key it keeps
-    /// them for the browser session, under the dock's <see cref="AriaLabel"/>, so docks whose panels share ids need
-    /// different names.</summary>
+    /// is how a Reset button works. A panel the saved layout doesn't know, such as one from a newer version of the
+    /// app, starts where the <see cref="Layout"/> the app gave with the key has it, or closed when it is closed there.
+    /// Use a key unique to each dock. When the key changes, the dock reads the layout saved under the new one; set
+    /// <see cref="Layout"/> with it to the layout that key starts with. To keep
+    /// layouts on a server instead, bind <see cref="Layout"/> and save <see cref="DockLayout.ToJson"/> of
+    /// <see cref="LayoutToSave"/>. With <see cref="AllowPopOut"/>, the dock also saves where each panel's browser
+    /// window last was, and its size, beside the layout; without a key it keeps them for the browser session, under
+    /// the dock's <see cref="AriaLabel"/>, so docks whose panels share ids need different names.</summary>
     [Parameter]
     public string? PersistenceKey { get; set; }
 
-    /// <summary>Changes the layout read back under the <see cref="PersistenceKey"/> before the dock shows it, such
+    /// <summary>Changes the layout read back under the <see cref="PersistenceKey"/> before the dock shows it. It gets
+    /// that layout with the panels only the app's <see cref="Layout"/> knows already added. Use it for changes such
     /// as <c>saved => saved.Retain(ids)</c> to forget the panels this version of the app no longer has, which a saved
     /// layout otherwise keeps a place for. Give <c>Retain</c> every panel id the app can show, also those it renders
     /// only at times, or such a panel loses its saved place. What the function returns is shown and handed to
@@ -595,6 +607,48 @@
         StateHasChanged();
     });
 
+    /// <summary>Shows a panel wherever it is, docked, floating, on a strip or closed, as <see cref="DockLayout.Open"/>
+    /// does, and moves the focus into it: to the control marked <c>autofocus</c>, or else its first control, or the
+    /// panel itself when it has none. Raises <see cref="LayoutChanged"/> when that changes the layout.
+    /// The task completes once the focus has moved, so the app can then focus another control in the panel. A layout or
+    /// a panel that the app sets in the same handler, just before the call, is applied first; in a handler that has
+    /// awaited something, call <c>StateHasChanged</c> between the two. A panel in a browser window of its own takes the
+    /// focus there, but its window stays where it is. Does nothing for an id with no <see cref="TbDockPanel"/>.
+    /// </summary>
+    public Task FocusPanelAsync(string panel) => InvokeAsync(async () =>
+    {
+        // Lets the app's own render run first, with a layout or a panel that its handler has just set.
+        await Task.Yield();
+        if (RendererInfo.IsInteractive)
+        {
+            // A saved layout that is still on its way would replace one opened here.
+            await _read.Task;
+        }
+
+        if (_disposed || Panel(panel) is null)
+        {
+            return;
+        }
+
+        var layout = _layout.Open(panel);
+        if (!layout.Equals(_layout))
+        {
+            await ChangeAsync(layout, null);
+        }
+
+        if (_disposed || !RendererInfo.IsInteractive)
+        {
+            return;
+        }
+
+        _front = IsDocked(panel) ? panel : _front;
+        _focusPanel?.Done.TrySetResult();
+        var done = new TaskCompletionSource();
+        _focusPanel = (panel, done);
+        StateHasChanged();
+        await done.Task;
+    });
+
     /// <summary>The dock's accessible name, such as "Workbench".</summary>
     [Parameter]
     public string? AriaLabel { get; set; }
@@ -622,14 +676,23 @@
             _activeGroup = [];
         }
 
+        if (PersistenceKey != _startKey)
+        {
+            (_startKey, _startLayout) = (PersistenceKey, Layout);
+            if (_handle is not null && _read.Task.IsCompleted)
+            {
+                _read = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            }
+        }
+
         // The dock replaces its own layout only when the parent passes a different one, so a render with the same
         // layout keeps what the user did since.
-        if (!Equals(Layout, _layoutFromParent))
+        if (!DockLayout.Same(Layout, _layoutFromParent))
         {
             _layoutFromParent = Layout;
             var layout = Layout ?? new();
             // A binding hands back the layout the dock just raised, which is saved already.
-            _saveAfterRender |= !layout.Equals(_layout);
+            _saveAfterRender |= !DockLayout.Same(layout, _layout);
             Follow(layout);
             _layout = layout;
         }
@@ -685,6 +748,7 @@
             if (firstRender)
             {
                 await AttachAsync();
+                _read.TrySetResult();
             }
             else if (_handle is not null && PersistenceKey != _restoredKey)
             {
@@ -694,6 +758,22 @@
             {
                 _saveAfterRender = false;
                 await SaveAsync();
+            }
+
+            if (_focusPanel is { } focusing && focusing == _focusRendered)
+            {
+                _focusPanel = null;
+                try
+                {
+                    if (_handle is not null)
+                    {
+                        await _handle.InvokeVoidAsync("focusPanel", PanelId(focusing.Panel));
+                    }
+                }
+                finally
+                {
+                    focusing.Done.TrySetResult();
+                }
             }
         }
         catch (JSDisconnectedException)
@@ -742,19 +822,23 @@
         if (_handle is null || PersistenceKey is not { } key
             || !DockLayout.TryParse(await _handle.InvokeAsync<string?>("saved", key), out var read) || _disposed)
         {
+            _read.TrySetResult();
             return;
         }
 
-        var restored = RestoreLayout?.Invoke(read) ?? read;
-        if (!restored.Equals(_layout))
+        var known = _startLayout is null ? read : read.WithPanelsFrom(_startLayout);
+        var restored = RestoreLayout?.Invoke(known) ?? known;
+        var changes = !DockLayout.Same(restored, _layout);
+        _layout = changes ? restored : _layout;
+        _read.TrySetResult();
+        if (changes)
         {
-            _layout = restored;
             await LayoutChanged.InvokeAsync(restored);
             StateHasChanged();
         }
 
-        // The layout as RestoreLayout left it replaces the one read from the browser.
-        if (!restored.Equals(read))
+        // The layout, with any panels added and as RestoreLayout left it, replaces the one read from the browser.
+        if (!DockLayout.Same(restored, read))
         {
             await SaveAsync();
         }
@@ -1089,8 +1173,8 @@
         try
         {
             // The answer can take a while, and the panel can have gone by another way meanwhile, or the whole dock.
-            if (Panel(panel) is { Closable: true } closing && InLayout(panel) && await MayCloseAsync(closing)
-                && !_disposed && InLayout(panel))
+            if (Panel(panel) is { Closable: true } closing && _layout.Holds(panel) && await MayCloseAsync(closing)
+                && !_disposed && _layout.Holds(panel))
             {
                 var button = StripAfterClosing(panel);
                 // When the closed panel was on a strip and no other button is left there, a tab that shows takes the
@@ -1108,8 +1192,6 @@
             _commits++;
         }
     }
-
-    private bool InLayout(string panel) => _layout.GroupOf(panel) is not null || _layout.StripOf(panel) is not null;
 
     // A second request to close a panel is dropped while its CanClose is being answered.
     private async Task<bool> MayCloseAsync(TbDockPanel panel)
@@ -1464,10 +1546,9 @@
         }
         @if (group.Layer is not null)
         {
-            @* Close then Open docks it the way Open docks a panel the layout doesn't hold: as the showing tab of
-               the largest group. *@
+            @* It becomes the showing tab of the largest group. *@
             <TbMenuItem data-move="dock"
-                        OnClick="() => MoveAsync(panel, _layout.Close(panel).Open(panel), DockAction)">
+                        OnClick="() => MoveAsync(panel, _layout.Close(panel).Place(panel).Open(panel), DockAction)">
                 @(Labels.Dock ?? Localizer[TbStrings.DockDock])
             </TbMenuItem>
         }
@@ -2051,6 +2132,8 @@
     public async ValueTask DisposeAsync()
     {
         _disposed = true;
+        _read.TrySetResult();
+        _focusPanel?.Done.TrySetResult();
         // Cleared, so what checks for the script after the dock has gone, such as a save, finds none.
         if (_handle is { } handle)
         {

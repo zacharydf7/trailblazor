@@ -1120,6 +1120,190 @@ public class TbDockManagerTests : BunitContext
     }
 
     [Fact]
+    public void PersistenceKey_ShouldPlaceANewPanelAsTheAppsLayoutDoes_WhenTheSavedLayoutDoesNotKnowIt()
+    {
+        var saved = Hike.Retain(["trails", "notes"]);
+        _handle.Setup<string?>("saved", _ => true).SetResult(saved.ToJson());
+
+        var cut = Render<TbDockManager>(parameters => parameters.Add(dock => dock.Layout, Hike.Close("weather"))
+            .Add(dock => dock.PersistenceKey, "hike").Add(dock => dock.ChildContent, Panels(HikePanels)));
+
+        Assert.Equal([["Trails", "Map"], ["Notes"]], cut.FindAll("[data-part=group]").Select(Titles));
+        Assert.Equal("true", Tab(cut, "Trails").GetAttribute("aria-selected"));
+    }
+
+    [Fact]
+    public async Task PersistenceKey_ShouldReopenAPanelWhereTheUserClosedIt_WhenTheAppsLayoutHasItClosedElsewhere()
+    {
+        var elsewhere = Hike.Move("weather", "trails", DockPosition.Before).Close("weather").Open("trails");
+        _handle.Setup<string?>("saved", _ => true).SetResult(elsewhere.ToJson());
+        var cut = Render<TbDockManager>(parameters => parameters.Add(dock => dock.Layout, Hike.Close("weather"))
+            .Add(dock => dock.PersistenceKey, "hike").Add(dock => dock.ChildContent, Panels(HikePanels)));
+
+        await cut.InvokeAsync(() => cut.Instance.FocusPanelAsync("weather"));
+
+        Assert.Equal([["Weather", "Trails", "Map"], ["Notes"]], cut.FindAll("[data-part=group]").Select(Titles));
+    }
+
+    [Fact]
+    public async Task FocusPanelAsync_ShouldOpenThePanelThenMoveTheFocusIntoIt_WhenItIsClosed()
+    {
+        var changes = new List<DockLayout>();
+        var focus = _handle.SetupVoid("focusPanel", _ => true);
+        var cut = Render<TbDockManager>(parameters => parameters.Add(dock => dock.Layout, Hike.Close("weather"))
+            .Add(dock => dock.LayoutChanged, changes.Add).Add(dock => dock.ChildContent, Panels(HikePanels)));
+
+        var focused = cut.Instance.FocusPanelAsync("weather");
+
+        cut.WaitForAssertion(() => Assert.Equal(cut.Find("[data-panel=weather][role=tabpanel]").Id,
+            focus.Invocations.Single().Arguments[0]));
+        Assert.False(focused.IsCompleted);
+        focus.SetVoidResult();
+        await focused;
+        Assert.Equal([Hike], changes);
+    }
+
+    [Fact]
+    public async Task FocusPanelAsync_ShouldKeepTheAppsNewLayout_WhenItIsSetInTheSameHandler()
+    {
+        var cut = Render<SearchPage>(page => page.Add(search => search.Before, Panels(new Panel("map", "Map")))
+            .Add(search => search.After, Panels(new("map", "Map"), new("find", "Find"))));
+
+        await cut.Find("#find").ClickAsync();
+
+        Assert.Equal([["Map"], ["Find"]], cut.FindAll("[data-part=group]").Select(Titles));
+        Assert.EndsWith("-panel-find", (string)_handle.Invocations["focusPanel"].Single().Arguments[0]!);
+    }
+
+    [Fact]
+    public async Task FocusPanelAsync_ShouldOpenThePanelInTheSavedLayout_WhenTheLayoutIsReadAfterTheCall()
+    {
+        var saved = _handle.Setup<string?>("saved", _ => true);
+        var cut = Render<TbDockManager>(parameters => parameters.Add(dock => dock.Layout, Hike.Close("weather"))
+            .Add(dock => dock.PersistenceKey, "hike").Add(dock => dock.ChildContent, Panels(HikePanels)));
+
+        var focused = cut.Instance.FocusPanelAsync("weather");
+        Assert.Empty(_handle.Invocations["save"]);
+        saved.SetResult(Hike.Close("trails").Close("weather").ToJson());
+        await focused;
+
+        Assert.Equal([["Map"], ["Notes"], ["Weather"]], cut.FindAll("[data-part=group]").Select(Titles));
+        Assert.Single(_handle.Invocations["focusPanel"]);
+    }
+
+    [Fact]
+    public async Task FocusPanelAsync_ShouldComplete_WhenTheAppAwaitsItAsItHearsTheSavedLayout()
+    {
+        var focused = new TaskCompletionSource();
+        IRenderedComponent<TbDockManager>? cut = null;
+        var saved = _handle.Setup<string?>("saved", _ => true);
+        cut = Render<TbDockManager>(parameters => parameters.Add(dock => dock.Layout, Hike)
+            .Add(dock => dock.PersistenceKey, "hike").Add(dock => dock.ChildContent, Panels(HikePanels))
+            .Add(dock => dock.LayoutChanged, async _ =>
+            {
+                await cut!.Instance.FocusPanelAsync("notes");
+                focused.TrySetResult();
+            }));
+
+        saved.SetResult(Hike.Close("weather").ToJson());
+
+        await focused.Task.WaitAsync(TimeSpan.FromSeconds(5), Xunit.TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task FocusPanelAsync_ShouldComplete_WhenTheDockGoesBeforeThePanelTakesTheFocus()
+    {
+        // The saved layout never comes, so the dock isn't ready to focus anything.
+        _handle.Setup<string?>("saved", _ => true);
+        var cut = Render<TbDockManager>(parameters => parameters.Add(dock => dock.Layout, Hike)
+            .Add(dock => dock.PersistenceKey, "hike").Add(dock => dock.ChildContent, Panels(HikePanels)));
+        var focused = cut.Instance.FocusPanelAsync("notes");
+        Assert.False(focused.IsCompleted);
+
+        await DisposeComponentsAsync();
+
+        await focused.WaitAsync(TimeSpan.FromSeconds(5), Xunit.TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task Layout_ShouldReopenAPanelWhereTheAppHadIt_WhenTheAppResetsItAfterThePanelClosedElsewhere()
+    {
+        var start = Hike.Close("weather");
+        var cut = RenderDock(start, HikePanels);
+        var moved = Hike.Move("weather", "trails", DockPosition.Before);
+        cut.Render(parameters => parameters.Add(dock => dock.Layout, moved));
+        cut.Render(parameters => parameters.Add(dock => dock.Layout, moved.Close("weather").Open("trails")));
+
+        cut.Render(parameters => parameters.Add(dock => dock.Layout, start));
+        await cut.Instance.FocusPanelAsync("weather");
+
+        Assert.Equal([["Trails", "Map"], ["Notes"], ["Weather"]],
+            cut.FindAll("[data-part=group]").Select(Titles));
+    }
+
+    [Fact]
+    public void PersistenceKey_ShouldAddNoPanelsOfAnEarlierKeysLayout_WhenTheKeyAndTheLayoutChange()
+    {
+        _handle.Setup<string?>("saved", call => call.Arguments[0] is "one").SetResult(null);
+        _handle.Setup<string?>("saved", call => call.Arguments[0] is "two")
+            .SetResult(new DockLayout(new DockGroup("map")).ToJson());
+        var cut = Render<TbDockManager>(parameters => parameters.Add(dock => dock.Layout, Hike)
+            .Add(dock => dock.PersistenceKey, "one").Add(dock => dock.ChildContent, Panels(HikePanels)));
+
+        cut.Render(parameters => parameters.Add(dock => dock.PersistenceKey, "two")
+            .Add(dock => dock.ChildContent, Panels(new("map", "Map"), new("notes", "Notes")))
+            .Add(dock => dock.Layout, new DockLayout(new DockSplit(new DockGroup("map"), new DockGroup("notes")))));
+
+        // Its own layout's notes join the map that was saved, and the earlier one's weather isn't in it.
+        Assert.Equal([["map"], ["notes"]], cut.Instance.LayoutToSave.Groups.Select(group => group.Panels));
+        Assert.DoesNotContain("weather", (string)_handle.Invocations["save"].Last().Arguments[1]!);
+    }
+
+    [Fact]
+    public async Task FocusPanelAsync_ShouldDoNothing_WhenTheDockHasNoSuchPanel()
+    {
+        var cut = RenderDock(Hike, HikePanels);
+
+        await cut.Instance.FocusPanelAsync("photos");
+
+        Assert.Empty(_handle.Invocations["focusPanel"]);
+    }
+
+    // An app whose button makes a panel, places it and focuses it at once.
+    private sealed class SearchPage : ComponentBase
+    {
+        private DockLayout _layout = new(new DockGroup("map"));
+        private TbDockManager? _dock;
+        private bool _finding;
+
+        [Parameter]
+        public RenderFragment? Before { get; set; }
+
+        [Parameter]
+        public RenderFragment? After { get; set; }
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            builder.OpenElement(0, "button");
+            builder.AddAttribute(1, "id", "find");
+            builder.AddAttribute(2, "onclick", EventCallback.Factory.Create(this, () =>
+            {
+                _finding = true;
+                _layout = _layout.MoveToEdge("find", DockPosition.End, 30);
+                return _dock!.FocusPanelAsync("find");
+            }));
+            builder.CloseElement();
+            builder.OpenComponent<TbDockManager>(3);
+            builder.AddComponentParameter(4, nameof(TbDockManager.Layout), _layout);
+            builder.AddComponentParameter(5, nameof(TbDockManager.LayoutChanged),
+                EventCallback.Factory.Create<DockLayout>(this, layout => _layout = layout));
+            builder.AddComponentParameter(6, nameof(TbDockManager.ChildContent), _finding ? After : Before);
+            builder.AddComponentReferenceCapture(7, dock => _dock = (TbDockManager)dock);
+            builder.CloseComponent();
+        }
+    }
+
+    [Fact]
     public async Task PersistenceKey_ShouldNotHandTheSavedLayoutToTheApp_WhenTheBrowserAnswersAfterTheDockWent()
     {
         var answer = _handle.Setup<string?>("saved", _ => true);

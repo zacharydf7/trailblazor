@@ -6930,7 +6930,19 @@ public static class ExampleCatalog
                     + "`Start`, `End`, `Top` or `Bottom` gives it a new group on that side of the target's group, "
                     + "with half of the group's space. `MoveToEdge(panel, edge)` gives it a new group along an "
                     + "edge of the dock, which takes a quarter of the dock, or all of it when nothing else is "
-                    + "docked. A moved panel keeps its content.", typeof(DockManagerMoveExample)),
+                    + "docked. `MoveToEdge(panel, edge, 30)` gives it 30% of the dock instead. A moved panel keeps "
+                    + "its content.", typeof(DockManagerMoveExample)),
+                new("showing-from-code", "Showing a panel from code", "`FocusPanelAsync(panel)` on the dock, through "
+                    + "`@ref`, shows a panel wherever it is, even closed, and moves the focus into it, as a Find "
+                    + "command does. The focus goes to the control marked `autofocus`, such as a field with "
+                    + "`AutoFocus`, or else to the panel's first control, or to the panel itself when it has none."
+                    + "\n\n"
+                    + "- To show a panel and leave the focus where it is, set `Layout` to `Layout.Open(panel)`. For a "
+                    + "docked panel, `ShowAsync(panel)` also works in a compact dock (see Narrow docks).\n"
+                    + "- To give a panel that starts closed a place to open in, put it there and then close it, as "
+                    + "this example does.\n"
+                    + "- To focus another control in the panel, await `FocusPanelAsync` first.",
+                    typeof(DockManagerFocusExample)),
                 new("maximizing", "Maximizing a group", "A double click on a tab has its group fill the dock, "
                     + "over the other groups, and a double click on any tab of that group shows them all again. "
                     + "The covered panels keep their content.\n\n"
@@ -7017,8 +7029,9 @@ public static class ExampleCatalog
                     + "- `PoppedOut` lists the panels that are away, and `PoppedOutChanged` gives their ids each time "
                     + "a panel pops out or comes back.\n"
                     + "- `ReturnAsync` brings a panel back.\n"
-                    + "- `Layout.Open` on a panel that is away doesn't bring its window forward, since a browser lets "
-                    + "a page do that only during the user's own click. The button's Show its window item does.\n\n"
+                    + "- `Layout.Open` or `FocusPanelAsync` on a panel that is away doesn't bring its window forward, "
+                    + "since a browser lets a page do that only during the user's own click. The button's Show its "
+                    + "window item does.\n\n"
                     + "Details:\n"
                     + "- Which panels are in windows of their own isn't part of the layout, since a page can't open "
                     + "windows as it loads.\n"
@@ -7092,8 +7105,11 @@ public static class ExampleCatalog
                     + "- The saved layout replaces `Layout` and raises `LayoutChanged`.\n"
                     + "- Setting another `Layout` later replaces what is saved, which is how the Reset button works.\n"
                     + "- A saved layout keeps a place for each panel in it, including ones a later version of the app "
-                    + "no longer has: they aren't shown, but stay in what is saved.\n\n"
-                    + "`RestoreLayout` changes the layout as it is read, before the dock shows it, so "
+                    + "no longer has: they aren't shown, but stay in what is saved.\n"
+                    + "- A panel the saved layout doesn't know, such as one a later version of the app adds, starts "
+                    + "where the `Layout` the app gave with the key has it, or closed when it is closed there. If the "
+                    + "key changes, set `Layout` along with it.\n\n"
+                    + "`RestoreLayout` changes the layout after that, before the dock shows it, so "
                     + "`saved => saved.Retain(ids)` forgets the panels not in `ids`, both in the dock and in the "
                     + "browser's storage. Give it every panel id this version of the app can show, including panels "
                     + "it renders only at times, or such a panel loses its saved place.\n\n"
@@ -7107,11 +7123,11 @@ public static class ExampleCatalog
                 new("saving", "Saving the layout yourself", "To keep layouts with the app's own settings, such as "
                     + "on a server, `ToJson` writes a layout as text and `DockLayout.TryParse` reads it back, "
                     + "giving false for text that isn't a layout.\n\n"
-                    + "- A panel the saved layout doesn't know joins the largest group.\n"
-                    + "- A saved panel the app no longer has isn't shown, though the layout keeps its place.\n\n"
-                    + "A layout saved by one version of the app can outlive the panels a later version removes or "
-                    + "renames. After `TryParse`, call `Retain` with the ids the app has now, which forgets every "
-                    + "other one, then `Open` the panels this version needs shown.\n\n"
+                    + "A later version of the app may have other panels than the saved layout. After `TryParse`:\n"
+                    + "- Call `Retain` with the ids the app has now. The layout otherwise keeps a place for each "
+                    + "panel that is gone.\n"
+                    + "- Call `WithPanelsFrom` with the layout the app starts with, to add the new panels in the places "
+                    + "it gives them. Otherwise, they join the largest group.\n\n"
                     + "Save the dock's `LayoutToSave`, read from the dock through `@ref`, as this example does, "
                     + "instead of the layout the dock hands to `LayoutChanged`. When the dock allows browser windows, "
                     + "that one holds a floating window for each panel that is in a window of its own. "
@@ -7121,9 +7137,11 @@ public static class ExampleCatalog
                     typeof(DockManagerSaveExample)),
                 new("closing", "Closing and reopening", "A panel closes from the mark on its tab, with Delete or "
                     + "Backspace on the tab, with a middle click, or from Close in its group's menu. Closing "
-                    + "disposes the panel's content. The "
-                    + "layout lists the closed panels in `Closed`, and `Open` brings one back, built anew, as the "
-                    + "showing tab of the largest group. `EmptyContent` shows when every panel is closed. A panel "
+                    + "disposes the panel's content.\n\n"
+                    + "The layout lists the closed panels in `Closed`. `Open` brings one back, built anew, to its "
+                    + "place in its group, in its floating window or on its strip, or as near to it as the panels "
+                    + "still there allow. "
+                    + "`EmptyContent` shows when every panel is closed. A panel "
                     + "with `Closable=\"false\"` has no mark and stays open, as the Map panel does under Panels and "
                     + "their layout.", typeof(DockManagerCloseExample)),
                 new("unsaved", "Unsaved changes", "`Modified` marks a panel that holds unsaved changes: its tab "
@@ -7956,7 +7974,9 @@ public static class ExampleCatalog
                     + "test the tab order in a browser, once the dock has `data-ready`.",
                 "A `DockLayout` needs no renderer: test what your app does with `Open`, `Close`, `Move`, "
                     + "`MoveToEdge`, `Float`, `FloatAt`, `MoveWindow`, `AutoHide`, `Conceal`, `ResizeAutoHidden`, "
-                    + "`Maximize`, `Restore`, `ToJson` and `TryParse` in plain unit tests.",
+                    + "`Maximize`, `Restore`, `WithPanelsFrom`, `ToJson` and `TryParse` in plain unit tests.",
+                "In bUnit, `FocusPanelAsync` opens the panel but moves no focus. Await the click that calls it, and "
+                    + "test where the focus goes in a browser.",
                 "A dock with a `PersistenceKey` starts from what the browser has saved. Playwright gives each new "
                     + "context empty storage, and bUnit has no storage, so there the dock starts from `Layout`.",
             ],
