@@ -182,6 +182,7 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 #### 2026-12-08
 
+- The new `TbDockPanel.KeepInView` keeps a panel that shows from being covered, closed or put away by the user, such as while it holds a blocking `TbFocusScope` that allows the dock's tabs. The tabs and menu items that would do that are disabled (#1040).
 - `DockLayout.Open` puts a closed panel back in the group, floating window or strip it was in, instead of in the largest group, and a saved layout keeps that place. The new `TbDockManager.FocusPanelAsync` shows a panel, even a closed one, and moves the focus into it, and the new `MoveToEdge(panel, edge, size)` sets how much of the dock the panel takes. With a `PersistenceKey`, a panel that the saved layout doesn't know starts where the app's `Layout` has it; the new `WithPanelsFrom` does the same for a layout the app saves itself (#1039).
 - A field bound to an item of a list, array or dictionary, such as `Model.Stops[index].Name`, gets a `name` like `Model.Stops[0].Name`, as Blazor's own inputs do, so a static form posts it. A `name` in a field's `InputAttributes` now wins over the one from its binding, so it can also name a field bound to a `foreach` variable (#1043).
 - The new `TbTreeView.RowVersion` takes a function whose value changes whenever anything an item's row shows changes, such as `item => item.UpdatedAt`. With it, new `Items`, `RefreshAsync`, a move or a rename draws again only the rows that changed, so a long tree that changes often stays quick (#1037).

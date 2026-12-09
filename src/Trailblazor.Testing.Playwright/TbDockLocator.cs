@@ -113,16 +113,28 @@ public sealed class TbDockLocator(ILocator scope, string? name)
             .Locator("[data-part=title]"));
 
     /// <summary>Clicks the tab of the panel with this title and waits until it shows. Throws for a panel behind
-    /// the group that fills the dock, as every helper that clicks does.</summary>
+    /// the group that fills the dock, as every helper that clicks does, and for one that would cover a panel with
+    /// <c>KeepInView</c>.</summary>
     public async Task SelectAsync(string panel)
     {
         var tab = await ReachableAsync(panel);
+        await ThrowIfKeptAsync(tab, panel);
         await Commit.CountedAsync(Root, "data-commits", async () =>
         {
             await tab.ClickAsync();
             return true;
         });
         await Assertions.Expect(tab).ToHaveAttributeAsync("aria-selected", "true");
+    }
+
+    // The dock disables what would take a panel with KeepInView out of view, so a click would wait until it timed out.
+    private static async Task ThrowIfKeptAsync(ILocator control, string panel)
+    {
+        if (await control.GetAttributeAsync("aria-disabled") == "true")
+        {
+            throw new InvalidOperationException(
+                $"The dock doesn't allow this for \"{panel}\", since it would take a panel with KeepInView out of view.");
+        }
     }
 
     /// <summary>Clicks the close mark on the tab of the panel with this title and waits until the dock has handled
@@ -238,11 +250,14 @@ public sealed class TbDockLocator(ILocator scope, string? name)
 
         var menu = new TbMenuLocator(scope, trigger);
         var item = (await menu.DrawnMenuAsync()).Locator(hook);
-        if (await item.CountAsync() == 0 || await item.GetAttributeAsync("aria-disabled") == "true")
+        // A showing panel's tab moves unless it's at the end of its row, whatever is kept in view.
+        if (await item.CountAsync() == 0 || (await item.GetAttributeAsync("aria-disabled") == "true"
+            && await item.GetAttributeAsync("data-move") is "back" or "forward"))
         {
             throw new InvalidOperationException(missing);
         }
 
+        await ThrowIfKeptAsync(item, panel);
         await menu.OpenAsync();
         var submenu = item.Locator(
             "xpath=ancestor::*[@role='menu'][1]/preceding-sibling::*[@data-part='submenu-trigger']");
@@ -294,6 +309,7 @@ public sealed class TbDockLocator(ILocator scope, string? name)
 
         if (await button.GetAttributeAsync("aria-expanded") != "true")
         {
+            await ThrowIfKeptAsync(button, panel);
             await Commit.CountedAsync(Root, "data-commits", async () =>
             {
                 await button.ClickAsync();
@@ -315,6 +331,8 @@ public sealed class TbDockLocator(ILocator scope, string? name)
             throw new InvalidOperationException("No auto-hidden panel is slid out.");
         }
 
+        await ThrowIfKeptAsync(StripButtons.And(Frame.Locator("[aria-expanded=true]")),
+            await tab.Locator("[data-part=title]").InnerTextAsync());
         await tab.FocusAsync();
         await Commit.CountedAsync(Root, "data-commits", async () =>
         {

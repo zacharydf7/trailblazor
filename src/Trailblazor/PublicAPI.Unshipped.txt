@@ -23,3 +23,5 @@ Trailblazor.TbTreeView<TItem, TKey>.RowVersion.set -> void
 Trailblazor.DockLayout.MoveToEdge(string! panel, Trailblazor.DockPosition edge, double size) -> Trailblazor.DockLayout!
 Trailblazor.DockLayout.WithPanelsFrom(Trailblazor.DockLayout! other) -> Trailblazor.DockLayout!
 Trailblazor.TbDockManager.FocusPanelAsync(string! panel) -> System.Threading.Tasks.Task!
+Trailblazor.TbDockPanel.KeepInView.get -> bool
+Trailblazor.TbDockPanel.KeepInView.set -> void

@@ -410,6 +410,11 @@
         box-shadow: inset 0 2px 0 var(--tb-color-primary);
     }
 
+    :is(.tb-dock__tab, .tb-dock__strip-button)[aria-disabled="true"] {
+        color: var(--tb-color-text-disabled);
+        cursor: default;
+    }
+
     .tb-dock__tab:focus-visible {
         outline: var(--tb-focus-ring-width) solid var(--tb-focus-ring-color);
         outline-offset: calc(-1 * var(--tb-focus-ring-width));

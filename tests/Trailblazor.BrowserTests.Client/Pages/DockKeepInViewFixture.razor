@@ -1,0 +1,24 @@
+@page "/dock-keep-in-view"
+
+@* A dock whose editor panel holds the rest of the app while it edits, except the dock's rows of tabs, and stays in
+   view meanwhile. *@
+<div style="inline-size: 48rem; block-size: 16rem">
+    <TbDockManager @bind-Layout="_layout" AriaLabel="Workspace">
+        <TbDockPanel Id="editor" Title="Editor" KeepInView="_editing">
+            <TbFocusScope Blocking="_editing" Allow="@(["[data-part=group]"])" role="region" aria-label="Trip editor">
+                <TbButton OnClick="() => _editing = !_editing">@(_editing ? "Finish" : "Start")</TbButton>
+            </TbFocusScope>
+        </TbDockPanel>
+        <TbDockPanel Id="draft" Title="Draft">A draft.</TbDockPanel>
+        <TbDockPanel Id="notes" Title="Notes">
+            <TbButton>Note</TbButton>
+        </TbDockPanel>
+        <TbDockPanel Id="map" Title="Map">The north ridge.</TbDockPanel>
+    </TbDockManager>
+</div>
+
+@code {
+    private DockLayout _layout =
+        new(new DockSplit(new DockGroup("editor", "draft"), new DockGroup("notes", "map")));
+    private bool _editing;
+}

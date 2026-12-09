@@ -125,10 +125,11 @@
                                 var selected = id == group.Box.Active;
                                 <button @key="id" @ref="_tabs[id]" type="button" role="tab" id="@TabId(id)"
                                         aria-selected="@(selected ? "true" : "false")"
+                                        aria-disabled="@(Hides(() => _layout.Open(id), id) ? "true" : null)"
                                         aria-controls="@(_rendered.Contains(id) ? PanelId(id) : null)"
                                         tabindex="@(selected ? 0 : -1)" data-part="tab" data-panel="@id"
                                         data-context-key="@id"
-                                        aria-keyshortcuts="@(panel.Closable ? "Delete Backspace" : null)"
+                                        aria-keyshortcuts="@(panel.MayClose ? "Delete Backspace" : null)"
                                         aria-describedby="@TabHints(panel)" class="tb-dock__tab"
                                         data-modified="@(panel.Modified ? "" : null)" @onclick="_select.For(id)">
                                     @if (panel.Icon is { } icon)
@@ -149,7 +150,7 @@
                                     }
                                     @* A tab can't hold a button, so the mark serves the pointer and the keys in
                                        aria-keyshortcuts serve the keyboard. *@
-                                    @if (panel.Closable)
+                                    @if (panel.MayClose)
                                     {
                                         <span data-part="close" aria-hidden="true" class="tb-dock__close"
                                               @onclick="_close.For(id)" @onclick:stopPropagation="true">
@@ -951,22 +952,64 @@
     // reports is matched against this, not against what was last rendered.
     private DockArrangement Shown() => Shown(_layout, out _);
 
-    private DockArrangement Shown(DockLayout layout, out bool compact)
+    private DockArrangement Shown(DockLayout layout, out bool compact) => Shown(layout, _front, out compact);
+
+    private DockArrangement Shown(DockLayout layout, string? front, out bool compact)
     {
         var shown = layout.Arrange(id => Panel(id) is not null);
         compact = _narrow && CompactWidth is not null
             && shown.Separators.Any(separator => !separator.Split.Vertical);
-        return compact ? Merged(shown) : shown;
+        return compact ? Merged(shown, front) : shown;
+    }
+
+    // Whether what the user asks for would take a panel with KeepInView out of view. Front is the panel it brings to
+    // the front.
+    private bool Hides(Func<DockLayout> change, string? front = null)
+    {
+        var kept = KeptInView();
+        return kept.Count > 0 && kept.Except(InView(change(), front)).Any();
+    }
+
+    // The panels with KeepInView that show now.
+    private List<string> KeptInView()
+    {
+        var kept = _panels.Where(panel => panel.KeepInView).Select(panel => panel.Name).ToList();
+        return kept.Count == 0 ? kept : [.. kept.Intersect(InView(_layout, null))];
+    }
+
+    // Shows these panels again after a change the dock can't refuse, such as a browser window closing. Of two that
+    // can't both show, the one that still does stays.
+    private DockLayout Uncover(List<string> kept, DockLayout layout)
+    {
+        foreach (var panel in kept)
+        {
+            var showing = kept.Intersect(InView(layout, null)).ToList();
+            var opened = layout.Open(panel);
+            if (!showing.Contains(panel) && !showing.Except(InView(opened, panel)).Any())
+            {
+                layout = opened;
+                _front = layout.Groups.Any(group => group.Panels.Contains(panel)) ? panel : _front;
+            }
+        }
+
+        return layout;
+    }
+
+    private IEnumerable<string> InView(DockLayout layout, string? front)
+    {
+        var shown = Shown(layout, layout.Groups.Any(group => group.Panels.Contains(front)) ? front : _front, out _);
+        var groups = shown.Maximized is { } filling ? [shown.Groups[filling]] : shown.Groups;
+        return groups.Concat(shown.Floats).Append(shown.Revealed).OfType<DockGroupBox>().Select(group => group.Active);
     }
 
     // A compact dock shows its docked panels as the tabs of one group that fills it, in the groups' order. The panel
     // last brought to the front shows, or the one that took its place among the tabs when it has gone.
-    private DockArrangement Merged(DockArrangement shown)
+    private DockArrangement Merged(DockArrangement shown, string? front)
     {
         var panels = shown.Groups.SelectMany(group => group.Panels).ToList();
         var first = shown.Groups[shown.Maximized ?? 0];
-        var active = _front is not null && panels.Contains(_front) ? _front
-            : _merged.IndexOf(_front!) is >= 0 and var at ? panels[Math.Min(at, panels.Count - 1)] : first.Active;
+        var active = front is not null && panels.Contains(front) ? front
+            : _merged.IndexOf(front!) is >= 0 and var at ? panels[Math.Min(at, panels.Count - 1)] : first.Active;
         return shown with
         {
             Groups = [new DockGroupBox(first.Group, new DockBox(0, 0, 100, 100), panels, active)],
@@ -1135,6 +1178,11 @@
     {
         try
         {
+            if (Hides(() => _layout.Open(panel), panel))
+            {
+                return;
+            }
+
             var showed = _front;
             if (IsDocked(panel))
             {
@@ -1172,9 +1220,10 @@
     {
         try
         {
-            // The answer can take a while, and the panel can have gone by another way meanwhile, or the whole dock.
-            if (Panel(panel) is { Closable: true } closing && _layout.Holds(panel) && await MayCloseAsync(closing)
-                && !_disposed && _layout.Holds(panel))
+            // The answer can take a while, and the panel can have gone by another way meanwhile, or the whole dock, or
+            // it can be one to keep in view now.
+            if (Panel(panel) is { MayClose: true } closing && _layout.Holds(panel) && await MayCloseAsync(closing)
+                && !_disposed && closing.MayClose && _layout.Holds(panel))
             {
                 var button = StripAfterClosing(panel);
                 // When the closed panel was on a strip and no other button is left there, a tab that shows takes the
@@ -1225,7 +1274,7 @@
     // What describes a tab to screen readers: that its panel has unsaved changes, and how to close it.
     private string? TabHints(TbDockPanel panel)
     {
-        var hints = new[] { panel.Modified ? ModifiedHintId : null, panel.Closable ? CloseHintId : null }
+        var hints = new[] { panel.Modified ? ModifiedHintId : null, panel.MayClose ? CloseHintId : null }
             .OfType<string>().ToList();
         return hints.Count == 0 ? null : string.Join(' ', hints);
     }
@@ -1299,7 +1348,7 @@
     {
         try
         {
-            if (!layout.Equals(_layout))
+            if (!layout.Equals(_layout) && !Hides(() => layout, panel))
             {
                 // Read before the app's LayoutChanged runs, since the app may take the panel away in it.
                 var title = Panel(panel)!.Title;
@@ -1335,7 +1384,7 @@
             var group = groups.FindIndex(each => each.Panels.Contains(panel));
             var layout = !maximize ? _layout.Restore()
                 : group >= 0 && groups.Count > 1 ? _layout.Maximize(panel) : _layout;
-            if (!layout.Equals(_layout))
+            if (!layout.Equals(_layout) && !Hides(() => layout, panel))
             {
                 _focusAfterRender = maximize || group < 0 ? panel : groups[group].Active;
                 await ChangeAsync(layout, maximize ? "maximize" : "restore");
@@ -1428,7 +1477,8 @@
             <TbSubMenu Label="@(Labels.GoToTab ?? Localizer[TbStrings.DockGoToTab])">
                 @foreach (var each in tabs)
                 {
-                    <TbMenuItem @key="each" data-go-to="@each" OnClick="() => SelectAsync(each)">
+                    <TbMenuItem @key="each" Disabled="Hides(() => _layout.Open(each), each)" data-go-to="@each"
+                                OnClick="() => SelectAsync(each)">
                         @Panel(each)!.Title
                     </TbMenuItem>
                 }
@@ -1442,11 +1492,12 @@
         }
         else if (canMaximize)
         {
-            <TbMenuItem data-move="maximize" OnClick="() => MaximizeAsync(panel, true)">
+            <TbMenuItem Disabled="Hides(() => _layout.Maximize(panel), panel)" data-move="maximize"
+                        OnClick="() => MaximizeAsync(panel, true)">
                 @(Labels.Maximize ?? Localizer[TbStrings.DockMaximize])
             </TbMenuItem>
         }
-        @if (Panel(panel)!.Closable)
+        @if (Panel(panel)!.MayClose)
         {
             @if (!Locked || tabs.Count > 1 || group.Maximized || canMaximize)
             {
@@ -1460,7 +1511,7 @@
 
     // Whether the menu for one of a group's panels has anything to offer: a locked dock can leave it empty.
     private bool HasMenu(GroupSlot group, string panel, List<GroupSlot> others) => !Locked || group.Box.Panels.Count > 1
-        || group.Maximized || CanMaximize(group, others) || Panel(panel)!.Closable;
+        || group.Maximized || CanMaximize(group, others) || Panel(panel)!.MayClose;
 
     private static bool CanMaximize(GroupSlot group, List<GroupSlot> others) =>
         group.Layer is null && others.Any(each => each.Layer is null);
@@ -1471,11 +1522,15 @@
         var tabs = group.Box.Panels;
         var at = tabs.TakeWhile(each => each != panel).Count();
         var sibling = tabs.FirstOrDefault(each => each != panel);
-        <TbMenuItem Disabled="at == 0" data-move="back"
+        DockLayout Docked() => _layout.Close(panel).Place(panel).Open(panel);
+        <TbMenuItem Disabled="at == 0 || Hides(() => _layout.Move(panel, tabs[at - 1], DockPosition.Before), panel)"
+                    data-move="back"
                     OnClick="() => MoveAsync(panel, tabs[at - 1], DockPosition.Before)">
             @(Labels.MoveTabBack ?? Localizer[TbStrings.DockMoveTabBack])
         </TbMenuItem>
-        <TbMenuItem Disabled="at == tabs.Count - 1" data-move="forward"
+        <TbMenuItem Disabled="at == tabs.Count - 1
+                        || Hides(() => _layout.Move(panel, tabs[at + 1], DockPosition.After), panel)"
+                    data-move="forward"
                     OnClick="() => MoveAsync(panel, tabs[at + 1], DockPosition.After)">
             @(Labels.MoveTabForward ?? Localizer[TbStrings.DockMoveTabForward])
         </TbMenuItem>
@@ -1486,6 +1541,7 @@
                 {
                     var last = other.Box.Panels[^1];
                     <TbMenuItem @key="other.Index" data-move-group="@(other.Index + 1)"
+                                Disabled="Hides(() => _layout.Move(panel, last, DockPosition.After), panel)"
                                 OnClick="() => MoveAsync(panel, last, DockPosition.After)">
                         @Format(Labels.GroupItem, TbStrings.DockGroupItem, other.Index + 1,
                             Panel(other.Box.Active)!.Title)
@@ -1523,6 +1579,7 @@
                 @if (position != group.Edge)
                 {
                     <TbMenuItem @key="position" data-move-hide="@label"
+                                Disabled="Hides(() => _layout.AutoHide(panel, position))"
                                 OnClick="() => AutoHideAsync(panel, position)">
                         @text
                     </TbMenuItem>
@@ -1547,8 +1604,8 @@
         @if (group.Layer is not null)
         {
             @* It becomes the showing tab of the largest group. *@
-            <TbMenuItem data-move="dock"
-                        OnClick="() => MoveAsync(panel, _layout.Close(panel).Place(panel).Open(panel), DockAction)">
+            <TbMenuItem data-move="dock" Disabled="Hides(Docked, panel)"
+                        OnClick="() => MoveAsync(panel, Docked(), DockAction)">
                 @(Labels.Dock ?? Localizer[TbStrings.DockDock])
             </TbMenuItem>
         }
@@ -1583,6 +1640,7 @@
                     <button @key="id" @ref="_stripButtons[id]" type="button" id="@($"{Id}-strip-{id}")"
                             data-part="strip-button" data-panel="@id"
                             aria-expanded="@(_layout.Revealed == id ? "true" : "false")"
+                            aria-disabled="@(Hides(() => Toggled(id)) ? "true" : null)"
                             aria-controls="@(_rendered.Contains(id) ? PanelId(id) : null)"
                             aria-describedby="@(panel.Modified ? ModifiedHintId : null)"
                             data-modified="@(panel.Modified ? "" : null)"
@@ -1800,7 +1858,7 @@
         if (_layout.FloatOf(panel) is { Group.Panels.Count: 1 }
             && _layout.Redocked(panel, home.Before, home.Floated) is var docked && !docked.Equals(_layout))
         {
-            await ChangeAsync(docked, null);
+            await ChangeAsync(Uncover(KeptInView(), docked), null);
             StateHasChanged();
         }
     }
@@ -1810,6 +1868,11 @@
     {
         try
         {
+            if (Hides(() => _layout.AutoHide(panel, edge)))
+            {
+                return;
+            }
+
             // Read before the app's LayoutChanged runs, since the app may take the panel away in it.
             var title = Panel(panel)!.Title;
             _focusStripAfterRender = panel;
@@ -1840,19 +1903,19 @@
         StateHasChanged();
     }
 
+    private DockLayout Toggled(string panel) => _layout.Revealed == panel ? _layout.Conceal() : _layout.Open(panel);
+
     // A strip's button slides its panel out, with the focus on the panel's tab, and slides it back.
     private async Task ToggleRevealAsync(string panel)
     {
         try
         {
-            if (_layout.Revealed == panel)
+            var reveals = _layout.Revealed != panel;
+            var layout = Toggled(panel);
+            if (!Hides(() => layout))
             {
-                await ChangeAsync(_layout.Conceal(), null);
-            }
-            else
-            {
-                _focusAfterRender = panel;
-                await ChangeAsync(_layout.Open(panel), RevealAction);
+                _focusAfterRender = reveals ? panel : _focusAfterRender;
+                await ChangeAsync(layout, reveals ? RevealAction : null);
             }
         }
         finally
@@ -1886,7 +1949,7 @@
     // else slides it back too, leaves the focus where it went and, like a window coming forward, isn't counted.
     private async Task ConcealFromScriptAsync(bool escaped)
     {
-        if (_layout.Revealed is not { } panel)
+        if (_layout.Revealed is not { } panel || Hides(_layout.Conceal))
         {
             return;
         }
@@ -1985,8 +2048,9 @@
     // The dock got narrower than CompactBelow, or wide enough again. Focused is the panel whose tab holds the focus, or
     // that holds it inside, which stays in front. The tabs are drawn anew in the one row, or back in their groups'
     // rows, so a tab that held the focus takes it again.
-    private Task OnNarrowAsync(bool narrow, string? focused, bool onTab)
+    private async Task OnNarrowAsync(bool narrow, string? focused, bool onTab)
     {
+        var kept = KeptInView();
         _narrow = narrow;
         if (focused is not null && IsDocked(focused))
         {
@@ -1994,8 +2058,13 @@
             _focusAfterRender = onTab ? focused : _focusAfterRender;
         }
 
+        var layout = Uncover(kept, _layout);
+        if (!layout.Equals(_layout))
+        {
+            await ChangeAsync(layout, null);
+        }
+
         StateHasChanged();
-        return Task.CompletedTask;
     }
 
     // The script's calls arrive outside Blazor's events, so the dock renders what they changed itself.

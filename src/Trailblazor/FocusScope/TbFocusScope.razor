@@ -52,8 +52,8 @@
     /// announcer, dialogs and the popups <see cref="DialogSettings.OutsidePopups"/> names stay usable, so content
     /// in the scope can open a dialog. With several such scopes, the one whose hold started last is in force; when
     /// it goes or stops blocking, the one before it takes over. A scope the user can't get to, because it doesn't
-    /// show or sits inside something inert
-    /// such as a dock panel behind another tab, holds nothing until it can be reached. In the scope's own window,
+    /// show or sits inside something inert such as a dock panel behind another tab, holds nothing until it can be
+    /// reached; <see cref="TbDockPanel.KeepInView"/> keeps a dock panel from being covered. In the scope's own window,
     /// what it holds is marked <c>data-tb-blocked</c> and dimmed. A <see cref="TbHotkey"/> in what it holds doesn't
     /// fire. The hold starts once the page is interactive.
     /// It can change while the scope is there: when it turns on, the hold starts and the focus moves into the scope

@@ -45,6 +45,19 @@ public sealed class TbDockPanel : TbComponentBase, IDisposable
     [Parameter]
     public Func<Task<bool>>? CanClose { get; set; }
 
+    /// <summary>Keeps the panel in view once it shows, such as while it holds an edit that has to be finished. The user
+    /// can't select another tab of its group, move a panel to a tab in front of it, have another group fill the dock
+    /// over it, close it or put it away on a strip, and the tabs, buttons and menu items that would do so are disabled.
+    /// It can still be resized, moved to another group, floated or opened in a browser window of its own, and a floating
+    /// window or a slid-out panel can overlap it. If it's covered when a browser window closes or the dock's width
+    /// changes, the dock shows it again. What the app does with <see cref="TbDockManager.Layout"/> isn't limited.
+    /// Turning this on doesn't show a panel that is hidden: <see cref="TbDockManager.FocusPanelAsync"/> does.</summary>
+    [Parameter]
+    public bool KeepInView { get; set; }
+
+    // Whether the user can close the panel now.
+    internal bool MayClose => Closable && !KeepInView;
+
     /// <summary>Marks the panel as holding unsaved changes. Its tab shows a dot, which gives way to the close mark
     /// while the pointer or the keyboard focus is on the tab, and screen readers hear "Unsaved changes" with the tab's
     /// name. The button of a panel put away on a strip shows and says the same, and so do the panel's button in the

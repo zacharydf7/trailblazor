@@ -4759,11 +4759,24 @@ public sealed class TbDockDriver
         Tabs().Where(tab => tab.GetAttribute("aria-selected") == "true" && !Covered(tab)).Select(Title).ToList();
 
     /// <summary>Selects the panel with this title, as clicking its tab does. Throws for a panel behind the group
-    /// that fills the dock, as every helper that clicks does.</summary>
+    /// that fills the dock, as every helper that clicks does, and for one that would cover a panel with
+    /// <c>KeepInView</c>.</summary>
     public async Task SelectAsync(string panel)
     {
         await SlidOutAsync(panel);
-        await Reachable(panel).ClickAsync(new MouseEventArgs { Detail = 1 });
+        var tab = Reachable(panel);
+        ThrowIfKept(tab, panel);
+        await tab.ClickAsync(new MouseEventArgs { Detail = 1 });
+    }
+
+    // The dock disables what would take a panel with KeepInView out of view.
+    private static void ThrowIfKept(IElement control, string panel)
+    {
+        if (control.GetAttribute("aria-disabled") == "true")
+        {
+            throw new InvalidOperationException(
+                $"The dock doesn't allow this for \"{panel}\", since it would take a panel with KeepInView out of view.");
+        }
     }
 
     /// <summary>Closes the panel with this title, as clicking the close mark on its tab does, so the panel's
@@ -4869,6 +4882,7 @@ public sealed class TbDockDriver
             ?? throw new InvalidOperationException($"The panel \"{panel}\" isn't on a strip.");
         if (button.GetAttribute("aria-expanded") != "true")
         {
+            ThrowIfKept(button, panel);
             await button.ClickAsync(new MouseEventArgs { Detail = 1 });
         }
     }
@@ -4879,6 +4893,7 @@ public sealed class TbDockDriver
     {
         var tab = Tabs().FirstOrDefault(each => each.Closest("[data-part=group]")!.HasAttribute("data-edge"))
             ?? throw new InvalidOperationException("No auto-hidden panel is slid out.");
+        ThrowIfKept(StripButtons().Single(each => Title(each) == Title(tab)), Title(tab));
         var report = _scripts.Dock(tab.Id!);
         await _scripts.InvokeAsync(() => report.OnConceal(true));
     }
@@ -5035,11 +5050,14 @@ public sealed class TbDockDriver
 
         await TbMenuDriver.DrawnAsync(() => HandleMenu.Trigger(Menu()));
         var found = Menu().QuerySelector(item);
-        if (found is null || found.GetAttribute("aria-disabled") == "true")
+        // A showing panel's tab moves unless it's at the end of its row, whatever is kept in view.
+        if (found is null || (found.GetAttribute("aria-disabled") == "true"
+            && found.GetAttribute("data-move") is "back" or "forward"))
         {
             throw new InvalidOperationException(missing);
         }
 
+        ThrowIfKept(found, panel);
         await found.ClickAsync(new MouseEventArgs { Detail = 1 });
 
         IElement Menu() => Tab(panel).Closest("[data-part=group]")!.Children

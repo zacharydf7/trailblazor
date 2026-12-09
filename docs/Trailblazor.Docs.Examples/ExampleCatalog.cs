@@ -7151,6 +7151,15 @@ public static class ExampleCatalog
                     + "any route, and returning false keeps it open, with its content and the focus as they were. "
                     + "Change the entry and close its tab to be asked. The app's own `Layout.Close` isn't asked.",
                     typeof(DockManagerUnsavedExample)),
+                new("keeping-in-view", "Keeping a panel in view", "`KeepInView` keeps a panel that shows from being "
+                    + "covered by what the user does, such as while it holds an edit to finish. The tabs and menu "
+                    + "items that would cover it, close it or put it away on a strip are disabled, while it can "
+                    + "still be resized, moved, floated or opened in a window of its own. The app's own changes to "
+                    + "`Layout` aren't limited.\n\n"
+                    + "Pair it with a [focus scope](components/focus-scope) that blocks but allows the dock's tabs, "
+                    + "as here: a covered scope holds nothing, so without `KeepInView` a double click on the Map tab "
+                    + "would lift the block. Choose Rename, then try to show Packing or fill the dock with the map.",
+                    typeof(DockManagerKeepInViewExample)),
                 new("keep-alive", "Keeping content alive", "A panel's content renders when the panel first shows "
                     + "and then stays, hidden, while another tab shows, so what the user typed, opened or scrolled "
                     + "to is still there. `KeepAlive=\"false\"` drops the content while it's hidden, for content "
@@ -7193,10 +7202,11 @@ public static class ExampleCatalog
             Keyboard =
             [
                 new(["Left", "Right"], "Moves to the previous or next tab of the group, wrapping at the ends, "
-                    + "and shows its panel.") { When = "On a tab" },
-                new(["Home", "End"], "Moves to the group's first or last tab and shows its panel.")
-                    { When = "On a tab" },
-                new(["Delete", "Backspace"], "Closes the panel, unless its `Closable` is false. Either way the "
+                    + "and shows its panel, unless that would cover one with `KeepInView`.") { When = "On a tab" },
+                new(["Home", "End"], "Moves to the group's first or last tab and shows its panel, unless that would "
+                    + "cover one with `KeepInView`.") { When = "On a tab" },
+                new(["Delete", "Backspace"], "Closes the panel, unless its `Closable` is false or its `KeepInView` is "
+                    + "on. Either way the "
                     + "key's default is prevented, so a key listener of your own can skip it by checking "
                     + "`event.defaultPrevented`.")
                     { When = "On a tab" },
@@ -7317,6 +7327,8 @@ public static class ExampleCatalog
                     + "`Modified` adds \"Unsaved changes\", on its tab before that hint, and on its strip button. In "
                     + "a window of its own, it's said on the panel's button in the away row, after \"In its own "
                     + "browser window\", and on its window's return button.",
+                "Screen readers say that a tab or strip button that would take a panel with `KeepInView` out of view is "
+                    + "unavailable.",
                 "After a panel moves, from a menu or a dropped tab or strip button, screen readers hear where it went, "
                     + "as in \"Trails moved to panel group 2.\"",
                 "As a tab's menu opens, screen readers hear its name, \"Tab options\".",
@@ -18977,7 +18989,8 @@ public static class ExampleCatalog
                     + "- With two blocking scopes, the one whose hold started last is in force until it goes or stops "
                     + "blocking.\n"
                     + "- A scope nobody can get to, such as one in a dock panel behind another tab, holds nothing "
-                    + "until it shows, so the app is never left with nothing usable.",
+                    + "until it shows, so the app is never left with nothing usable. Set `KeepInView` on the dock "
+                    + "panel to stop people from covering it.",
                     typeof(FocusScopeBlockingExample)),
                 new("allowing", "Keeping one region usable", "`Allow` names regions, by CSS selector, that a "
                     + "blocking scope leaves usable: here the map, which people still zoom as they edit the "
@@ -18985,7 +18998,9 @@ public static class ExampleCatalog
                     + "other windows too: open the map in a window of its own from its tab's menu, then choose "
                     + "Edit route, and the map stays usable there with no scrim over its window. Only this "
                     + "scope's hold lets the regions through: a modal dialog or a newer blocking scope holds "
-                    + "them like everything else, and an overlay or a tour holds those in its own window.",
+                    + "them like everything else, and an overlay or a tour holds those in its own window.\n\n"
+                    + "When `Allow` names a dock's rows of tabs, `[data-part=group]`, also set `KeepInView` on the "
+                    + "scope's panel, or people can cover it with another panel, which lifts the hold.",
                     typeof(FocusScopeAllowExample)),
                 new("editing", "Holding only while editing", "`Blocking` and `Trapped` can change while a scope is "
                     + "there, so content that stays on the page can hold the rest of it for a while: bind "
