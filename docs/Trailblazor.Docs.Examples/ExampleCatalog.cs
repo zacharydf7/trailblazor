@@ -11614,8 +11614,10 @@ public static class ExampleCatalog
                     + "`span` with `lang`. Text pasted from Word keeps the languages Word marks it with, and code that "
                     + "reads the value keeps them with `RichTextSchema.Language`. Enter and paste carry a language on "
                     + "as they carry a direction. Text typed inside a word in another language joins it, and text "
-                    + "typed at either end stays outside. There's no button to set one: give it in the value or "
-                    + "through `TransformPaste`.\n"
+                    + "typed at either end stays outside.\n"
+                    + "- With `Languages`, as here, the toolbar's Language menu sets a language on the selected "
+                    + "text, or on the whole paragraph when nothing is selected or all its text is, and its Default "
+                    + "item takes it off.\n"
                     + "- `ToMarkdown` leaves directions and languages out.",
                     typeof(RichTextEditorDirectionExample)),
                 new("page-view-and-printing", "Page view and printing", "`PageSetup` shows the text as a page of "
@@ -11916,6 +11918,8 @@ public static class ExampleCatalog
                     + "color's name, such as \"Red\", or \"Primary\" and \"Secondary\" for the palette's own "
                     + "two, so screen readers hear a color rather than the tone's name, \"danger\"; `Labels` "
                     + "changes these.",
+                "The Language menu's button is named \"Language\", and its items \"Default\" and each language's "
+                    + "`Name`; `Labels` changes \"Language\", \"Default\" and what's read out as one is chosen.",
                 "The list of mention suggestions is a `listbox` named by the editor's label. Each suggestion is "
                     + "named by its text, with its description as its accessible description.",
                 "Slash commands show in the same `listbox`. The editor's own are named Paragraph or after their "
@@ -12002,6 +12006,10 @@ public static class ExampleCatalog
                     + "a screen reader that follows `lang` reads a pasted Arabic paragraph or name in an Arabic voice. "
                     + "Without `AllowLanguage`, the text is read in the page's language unless the screen reader "
                     + "detects the language itself.",
+                "The Language menu is a menu button whose languages are radio items, as in the Text color menu. The "
+                    + "selection's language is checked as it opens, none when its letters are in more than one, and "
+                    + "the arrow keys and Enter or Space work as in any menu. After a choice, a screen reader hears "
+                    + "\"Language:\" and the language's name, and focus returns to the editor.",
                 "The page view changes only how the editing area looks: it stays one multi-line `textbox`, with no "
                     + "page edges for screen readers to cross. It reflows to the window's width, down to 320 pixels "
                     + "and at 400% zoom, without scrolling sideways, and its text resizes as on the rest of the page. "
@@ -12099,6 +12107,8 @@ public static class ExampleCatalog
                 new("table-menu", "The table menu, with `RichTextBlocks.Tables`."),
                 new("color-menu", "The Text color menu, with `RichTextFormats.Color`. Each of its items has its "
                     + "tone's name in `data-color-command`, empty for Default."),
+                new("language-menu", "The Language menu, with `AllowLanguage` and `Languages`. Each of its items has "
+                    + "its language's tag in `data-language-command`, empty for Default."),
                 new("mention-list", "The list of mention suggestions, and of slash commands. Each suggestion is an "
                     + "`option` part, with the text it puts in as `data-insert` and its item's `Id` as "
                     + "`data-mention-id`, and a `description` part when it has one. A slash command is an `option` "
@@ -12188,8 +12198,9 @@ public static class ExampleCatalog
                     + "`AR-SA`.",
                 "`LanguageOf(paragraph, run)` (`LanguageOfAsync` in Playwright) reads the language of the run with "
                     + "that text in that paragraph: its own, or else the paragraph's.",
-                "To give a paragraph a language, in either package, give `EnterAsync` HTML with `lang`, such as "
-                    + "`<p lang=\"ar\">عنوان</p>`. The editor keeps it only with `AllowLanguage`.",
+                "Playwright's `SetLanguageAsync(paragraph, tag)` and `SetLanguageAsync(paragraph, text, tag)` "
+                    + "choose from the Language menu, and a null tag takes a language off. bUnit runs no script, so "
+                    + "give `EnterAsync` HTML with `lang`, such as `<p lang=\"ar\">عنوان</p>`.",
                 "For a word in another language, give a `span` with `lang`, such as "
                     + "`<p>Hi <span lang=\"es\">hola</span></p>`. `lang` on a list, a list item or a cell works too.",
                 "A page break is the `separator` named \"Page break\": in Playwright, "
@@ -12223,6 +12234,8 @@ public static class ExampleCatalog
                     + "its button, Ctrl+Enter or a slash command counts one `page_break`.",
                 "With a `TelemetryName`, each click of a direction button while the selection has a paragraph that "
                     + "can have a direction counts one `direction` in `trailblazor.control.used`.",
+                "With a `TelemetryName`, each language chosen from the Language menu counts one `language` in "
+                    + "`trailblazor.control.used`.",
                 "With a `TelemetryName`, each press of Print or Ctrl+P counts one `print` in "
                     + "`trailblazor.control.used`, whether or not the dialog prints. The text itself is never "
                     + "recorded.",

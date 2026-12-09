@@ -1,5 +1,6 @@
 <TbStack Gap="4" Style="max-inline-size: 36rem">
-    <TbRichTextEditor Label="Letter" @bind-Value="_letter" AllowAlignment AllowDirection AllowLanguage />
+    <TbRichTextEditor Label="Letter" @bind-Value="_letter" AllowAlignment AllowDirection AllowLanguage
+                      Languages="_languages" />
     <output>Value: <code>@_letter</code></output>
 </TbStack>
 
@@ -8,4 +9,6 @@
         + "(<span lang=\"ar\">عمّان</span>):</p>"
         + "<p dir=\"rtl\" lang=\"ar\">١٢ شارع الرينبو، عمّان، الأردن</p>"
         + "<p>Thank you for your help.</p>";
+
+    private readonly RichTextLanguage[] _languages = [new("en", "English"), new("ar", "Arabic")];
 }

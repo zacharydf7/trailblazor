@@ -1883,6 +1883,16 @@ public static class TbStrings
     /// <summary>"Right-to-left": names a rich text editor's button that makes paragraphs run right to left.</summary>
     public const string RichTextEditorRightToLeft = "RichTextEditor.RightToLeft";
 
+    /// <summary>"Language": names a rich text editor's language menu.</summary>
+    public const string RichTextEditorLanguage = "RichTextEditor.Language";
+
+    /// <summary>"Default": the language menu's item that takes a language off.</summary>
+    public const string RichTextEditorDefaultLanguage = "RichTextEditor.DefaultLanguage";
+
+    /// <summary>"Language: {0}": read out as a language is chosen from a rich text editor's language menu; {0} is its
+    /// name.</summary>
+    public const string RichTextEditorLanguageChosen = "RichTextEditor.LanguageChosen";
+
     /// <summary>"Page break": names a rich text editor's button that inserts a page break, and each page break in
     /// the text.</summary>
     public const string RichTextEditorPageBreak = "RichTextEditor.PageBreak";
@@ -3702,6 +3712,9 @@ public static class TbStrings
         [RichTextEditorJustify] = "Justify",
         [RichTextEditorLeftToRight] = "Left-to-right",
         [RichTextEditorRightToLeft] = "Right-to-left",
+        [RichTextEditorLanguage] = "Language",
+        [RichTextEditorDefaultLanguage] = "Default",
+        [RichTextEditorLanguageChosen] = "Language: {0}",
         [RichTextEditorPageBreak] = "Page break",
         [RichTextEditorClearFormatting] = "Clear formatting",
         [RichTextEditorSource] = "HTML source",

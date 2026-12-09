@@ -205,6 +205,8 @@ public static class TelemetryCatalog
         new("hide", "Hide a data grid's column or a chart's series."),
         new("ignore_busy", "Press a button that ignores the click because it is busy."),
         new("insert", "Insert an AI prompt's response, or use an insert divider."),
+        new("language", "Set or take off the language of a rich text editor's text or paragraphs with its Language "
+            + "menu."),
         new("load", "A data grid's, tree view's, tree select's, virtual list's, async content's or PDF viewer's load: "
             + "timed, traced, and counted when it fails."),
         new("maximize", "Maximize a dialog or a dock manager's panel group."),

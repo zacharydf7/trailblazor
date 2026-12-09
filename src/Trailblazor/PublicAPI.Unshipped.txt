@@ -135,3 +135,18 @@ Trailblazor.TrailblazorOptions.WarnAboutUnknownTokens.get -> bool
 Trailblazor.TrailblazorOptions.WarnAboutUnknownTokens.set -> void
 Trailblazor.TbDataGrid<TItem>.TreeRowMovePositions.get -> System.Func<TItem, Trailblazor.TreeMovePositions>?
 Trailblazor.TbDataGrid<TItem>.TreeRowMovePositions.set -> void
+Trailblazor.RichTextEditorLabels.DefaultLanguage.get -> string?
+Trailblazor.RichTextEditorLabels.DefaultLanguage.init -> void
+Trailblazor.RichTextEditorLabels.Language.get -> string?
+Trailblazor.RichTextEditorLabels.Language.init -> void
+Trailblazor.RichTextEditorLabels.LanguageChosen.get -> string?
+Trailblazor.RichTextEditorLabels.LanguageChosen.init -> void
+Trailblazor.RichTextLanguage
+Trailblazor.RichTextLanguage.Name.get -> string!
+Trailblazor.RichTextLanguage.RichTextLanguage(string! tag, string! name) -> void
+Trailblazor.RichTextLanguage.Tag.get -> string!
+Trailblazor.TbRichTextEditor.Languages.get -> System.Collections.Generic.IEnumerable<Trailblazor.RichTextLanguage!>?
+Trailblazor.TbRichTextEditor.Languages.set -> void
+const Trailblazor.TbStrings.RichTextEditorDefaultLanguage = "RichTextEditor.DefaultLanguage" -> string!
+const Trailblazor.TbStrings.RichTextEditorLanguage = "RichTextEditor.Language" -> string!
+const Trailblazor.TbStrings.RichTextEditorLanguageChosen = "RichTextEditor.LanguageChosen" -> string!

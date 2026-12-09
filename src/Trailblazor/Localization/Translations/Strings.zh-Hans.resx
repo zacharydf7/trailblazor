@@ -1700,6 +1700,15 @@
   <data name="RichTextEditor.RightToLeft" xml:space="preserve">
     <value>从右向左</value>
   </data>
+  <data name="RichTextEditor.Language" xml:space="preserve">
+    <value>语言</value>
+  </data>
+  <data name="RichTextEditor.DefaultLanguage" xml:space="preserve">
+    <value>默认</value>
+  </data>
+  <data name="RichTextEditor.LanguageChosen" xml:space="preserve">
+    <value>语言：{0}</value>
+  </data>
   <data name="RichTextEditor.PageBreak" xml:space="preserve">
     <value>分页符</value>
   </data>

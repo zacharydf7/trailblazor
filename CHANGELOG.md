@@ -184,6 +184,7 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 #### 2026-12-09
 
+- With `AllowLanguage`, the new `Languages` parameter gives `TbRichTextEditor` a Language menu: an author puts the selected text, or the paragraph at the caret, in one of the app's languages, or takes its language off, so a screen reader reads a French quote in French. Playwright's `SetLanguageAsync` chooses from it (#1022).
 - A tree grid's dragged row, and an item dragged into a tree view from another list of its `MoveGroup`, now land after an open row when dropped on the bottom edge of the last row of the open row's branch with the pointer under its indent, as a drag within a tree view already does. The drop line starts at that level. Before, they landed after that last row (#1074).
 - The new `TbTreeDriver.DragAfterBranchAsync(row, target)` and `TbTreeLocator.DragAfterBranchAsync(row, target)` drop a row just after an open row and every row inside it, as a drag onto the bottom edge of its branch's last row under the open row's indent does (#1073).
 - The dock manager counts in `data-refused` the user's changes it drops after asking `CanChangeLayout`: those it refuses, those made while it answers and those the layout changed under. Playwright's `SelectAsync`, `RevealAsync` and `ResizeAsync` now return once the dock has dropped their change; before, they waited for it until they timed out. A separator whose move is refused also states its kept value in `aria-valuenow` again, where before it kept the refused one (#1075).

@@ -92,6 +92,11 @@ internal static class RichTextEditorIcons
 
     public static Icon RightToLeft { get; } = Directing("M20 18.5H4m2.5-2.5L4 18.5 6.5 21");
 
+    // A globe.
+    public static Icon Language { get; } = new($"<circle {Lines} stroke-width=\"1.8\" cx=\"12\" cy=\"12\" r=\"8.5\" />"
+        + $"<path {Lines} stroke-width=\"1.8\" d=\"M3.5 12h17M12 3.5c-2.4 2.5-3.5 5.3-3.5 8.5s1.1 6 3.5 8.5"
+        + "c2.4-2.5 3.5-5.3 3.5-8.5S14.4 6 12 3.5z\" />");
+
     // The foot of one page and the head of the next, with a dashed line between.
     public static Icon PageBreak { get; } = new($"<path {Lines} stroke-width=\"2\" d=\"M6 3v5h12V3M6 21v-5h12v5\" />"
         + $"<path {Lines} stroke-width=\"1.5\" d=\"M3 12h2M8 12h2M14 12h2M19 12h2\" />");

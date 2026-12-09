@@ -1796,6 +1796,15 @@
   <data name="RichTextEditor.RightToLeft" xml:space="preserve">
     <value>Da destra a sinistra</value>
   </data>
+  <data name="RichTextEditor.Language" xml:space="preserve">
+    <value>Lingua</value>
+  </data>
+  <data name="RichTextEditor.DefaultLanguage" xml:space="preserve">
+    <value>Predefinita</value>
+  </data>
+  <data name="RichTextEditor.LanguageChosen" xml:space="preserve">
+    <value>Lingua: {0}</value>
+  </data>
   <data name="RichTextEditor.PageBreak" xml:space="preserve">
     <value>Interruzione di pagina</value>
   </data>

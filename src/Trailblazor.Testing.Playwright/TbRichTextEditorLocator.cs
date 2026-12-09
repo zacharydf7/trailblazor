@@ -84,8 +84,52 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
             return;
         }
 
-        await CaretAtEndAsync(paragraph);
+        await SelectInAsync(paragraph);
         await button.ClickAsync();
+        await BlurAndWaitAsync();
+    }
+
+    /// <summary>Puts the paragraph with this text in a language as the toolbar's Language menu does: puts the caret
+    /// at the paragraph's end, chooses the language with this BCP 47 tag (for null, Default, which takes the
+    /// paragraph's language off), and leaves the editor, which commits it, then waits until the app has it. Text in
+    /// another language inside the paragraph keeps its own. A <c>'\n'</c> in the text is a line break. The editor
+    /// needs <c>AllowLanguage</c>, the language among its <c>Languages</c>, and its toolbar.</summary>
+    public Task SetLanguageAsync(string paragraph, string? language) => ChooseLanguageAsync(paragraph, null, language);
+
+    /// <summary>Puts <paramref name="text"/>, in the paragraph with the text <paramref name="paragraph"/>, in a
+    /// language as the toolbar's Language menu does: selects it, chooses the language with this BCP 47 tag (for null,
+    /// Default, which takes the text's own language off, so it's read in the paragraph's), and leaves the editor,
+    /// which commits it, then waits until the app has it. When <paramref name="text"/> is all of the paragraph's text,
+    /// the paragraph itself takes the language. A <c>'\n'</c> in either text is a line break. Throws when the
+    /// paragraph doesn't have the text, or has it more than once. The editor needs <c>AllowLanguage</c>, the language
+    /// among its <c>Languages</c>, and its toolbar.</summary>
+    public Task SetLanguageAsync(string paragraph, string text, string? language)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(text);
+        return ChooseLanguageAsync(paragraph, text, language);
+    }
+
+    private async Task ChooseLanguageAsync(string paragraph, string? text, string? language)
+    {
+        var menu = Input.Locator("xpath=ancestor::*[@data-part='editor']")
+            .Locator("[data-part=toolbar] [data-part=language-menu]");
+        if (await menu.CountAsync() == 0)
+        {
+            throw new InvalidOperationException("The editor has no Language menu: it needs AllowLanguage, Languages "
+                + "and its toolbar.");
+        }
+
+        await SelectInAsync(paragraph, text);
+        await menu.Locator(":scope > button").ClickAsync();
+        var list = menu.Locator("[data-part=menu][data-open]");
+        await Assertions.Expect(list).ToBeVisibleAsync();
+        var item = list.Locator($"[data-language-command=\"{language?.Replace("\"", "\\\"") ?? ""}\"]");
+        if (await item.CountAsync() == 0)
+        {
+            throw new InvalidOperationException($"The editor's Language menu has no language \"{language}\".");
+        }
+
+        await item.ClickAsync();
         await BlurAndWaitAsync();
     }
 
@@ -105,7 +149,7 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
     {
         var button = Input.Locator("xpath=ancestor::*[@data-part='editor']")
             .Locator($"[data-part=toolbar] button[data-alignment='{alignment.ToString().ToLowerInvariant()}']");
-        await CaretAtEndAsync(paragraph);
+        await SelectInAsync(paragraph);
         if (await button.CountAsync() == 0)
         {
             throw new InvalidOperationException("The editor has no alignment buttons: it needs AllowAlignment and "
@@ -122,7 +166,7 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
     /// needs <c>RichTextBlocks.PageBreaks</c> in its <c>Blocks</c>; without it the key does nothing.</summary>
     public async Task InsertPageBreakAsync(string paragraph)
     {
-        await CaretAtEndAsync(paragraph);
+        await SelectInAsync(paragraph);
         await Input.PressAsync("ControlOrMeta+Enter");
         await BlurAndWaitAsync();
     }
@@ -138,13 +182,14 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
         Language = true,
     };
 
-    // Puts the caret after the paragraph's own text, before its closing line break and any list nested in it.
-    private async Task CaretAtEndAsync(string paragraph)
+    // Puts the caret after the paragraph's own text, before its closing line break and any list nested in it, or,
+    // given some of that text, selects it.
+    private async Task SelectInAsync(string paragraph, string? text = null)
     {
         await FoundAsync();
         await Assertions.Expect(Input).ToHaveAttributeAsync("data-ready", "");
         var found = await Input.EvaluateAsync<int>("""
-            (editor, text) => {
+            (editor, [text, part]) => {
                 const nested = node => /^(UL|OL)$/.test(node.nodeName);
                 const ownText = block => {
                     const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
@@ -159,20 +204,46 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
                     .map(block => ({ block, ...ownText(block) })).filter(each => each.text === text);
                 if (blocks.length !== 1) return blocks.length;
                 const { block, nodes } = blocks[0];
-                const last = nodes.findLast(node => node.nodeType === Node.TEXT_NODE);
-                editor.focus();
                 const range = document.createRange();
-                if (last) range.setStart(last, last.data.length);
-                else range.setStart(block, 0);
+                if (part === null) {
+                    const last = nodes.findLast(node => node.nodeType === Node.TEXT_NODE);
+                    if (last) range.setStart(last, last.data.length);
+                    else range.setStart(block, 0);
+                } else {
+                    const at = blocks[0].text.indexOf(part);
+                    if (at < 0) return -1;
+                    if (blocks[0].text.indexOf(part, at + 1) >= 0) return -2;
+                    // The text node and offset at a place in the text, where a line break counts as one.
+                    const place = offset => {
+                        for (const node of nodes) {
+                            const text = node.nodeType === Node.TEXT_NODE;
+                            if (text && offset <= node.data.length) return [node, offset];
+                            // Text that ends at a line break with no text after it ends before the break.
+                            if (node.nodeName === 'BR' && offset === 0) {
+                                return [node.parentNode, [...node.parentNode.childNodes].indexOf(node)];
+                            }
+                            offset -= text ? node.data.length : node.nodeName === 'BR' ? 1 : 0;
+                        }
+                    };
+                    range.setStart(...place(at));
+                    range.setEnd(...place(at + part.length));
+                }
+                editor.focus();
                 getSelection().removeAllRanges();
                 getSelection().addRange(range);
                 return 1;
             }
-            """, paragraph);
+            """, new object?[] { paragraph, text });
         if (found != 1)
         {
-            throw new InvalidOperationException(found == 0 ? $"The editor has no paragraph \"{paragraph}\"."
-                : $"The editor has {found} paragraphs \"{paragraph}\", so which one to use is unclear.");
+            throw new InvalidOperationException(found switch
+            {
+                0 => $"The editor has no paragraph \"{paragraph}\".",
+                -1 => $"The paragraph \"{paragraph}\" has no text \"{text}\".",
+                -2 => $"The paragraph \"{paragraph}\" has the text \"{text}\" more than once, so which to select "
+                    + "is unclear.",
+                _ => $"The editor has {found} paragraphs \"{paragraph}\", so which one to use is unclear.",
+            });
         }
     }
 

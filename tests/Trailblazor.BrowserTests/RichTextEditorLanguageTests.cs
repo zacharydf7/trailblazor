@@ -16,10 +16,17 @@ public class RichTextEditorLanguageTests(BrowserFixture fixture) : BrowserTest(f
         notes.Locator("xpath=ancestor::*[@data-part='editor']").Locator("[data-part=toolbar]")
             .GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
 
+    // Opens the page and collects the commands the script reports for telemetry.
     private async Task<IPage> OpenLanguageAsync(string browser)
     {
         var page = await OpenAsync(browser, "/rich-text-language");
         await Expect(Editor(page, "Notes")).ToHaveAttributeAsync("data-ready", "");
+        await page.EvaluateAsync("""
+            () => {
+                window.used = [];
+                document.addEventListener('tb-rich-text-used', event => window.used.push(event.detail.action));
+            }
+            """);
         return page;
     }
 
@@ -133,6 +140,140 @@ public class RichTextEditorLanguageTests(BrowserFixture fixture) : BrowserTest(f
         await page.Keyboard.TypeAsync("# Titre");
         await Expect(page.GetByTestId("notes")).ToHaveTextAsync(
             "<p data-tb-align=\"center\" dir=\"rtl\" lang=\"ar\">نص</p><h1 lang=\"fr\">Titre</h1>");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task LanguageMenu_ShouldPutTheSelectedTextInTheLanguageAndTakeItOff_WhenOneIsChosen(string browser)
+    {
+        var page = await OpenLanguageAsync(browser);
+        var notes = await SetAsync(page, "<p>Hello bonjour</p>", "Hello bonjour");
+        ILocator Choice(string name) => page.GetByRole(AriaRole.Menuitemradio, new() { Name = name, Exact = true });
+
+        await SelectAsync(notes, 0, 6, 0, 13);
+        await Tool(notes, "Language").ClickAsync();
+        await Expect(Choice("Default")).ToHaveAttributeAsync("aria-checked", "true");
+        await Choice("French").ClickAsync();
+
+        await Expect(page.GetByTestId("notes")).ToHaveTextAsync("<p>Hello <span lang=\"fr\">bonjour</span></p>");
+        await Expect(notes.Locator("span[lang=fr]")).ToHaveTextAsync("bonjour");
+        // Focus returns to the editor. Over letters in two languages the menu has none chosen, and otherwise the
+        // language of the selection's letters.
+        await FocusedAsync(notes);
+        await SelectAsync(notes, 0, 4, 0, 13);
+        await Tool(notes, "Language").ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Menuitemradio, new() { Checked = true })).ToHaveCountAsync(0);
+        await page.Keyboard.PressAsync("Escape");
+        await SelectAsync(notes, 0, 5, 0, 13);
+        await Tool(notes, "Language").ClickAsync();
+        await Expect(Choice("French")).ToHaveAttributeAsync("aria-checked", "true");
+        await page.Keyboard.PressAsync("Escape");
+
+        // Default takes the text's own language off.
+        await SelectAsync(notes, 0, 4, 0, 13);
+        await Tool(notes, "Language").ClickAsync();
+        await Choice("Default").ClickAsync();
+
+        await Expect(page.GetByTestId("notes")).ToHaveTextAsync("<p>Hello bonjour</p>");
+        Assert.Equal(["language", "language"], await page.EvaluateAsync<string[]>("() => window.used"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task LanguageMenu_ShouldMarkEachParagraphTheSelectionCovers_WhenItSpansParagraphs(string browser)
+    {
+        var page = await OpenLanguageAsync(browser);
+        var notes = await SetAsync(page, "<p>Hello bonjour</p><p>Merci</p><p></p>", "Merci");
+
+        // From inside the first paragraph to the start of the empty last one: the first's selected text takes the
+        // language, the middle paragraph takes it whole, and the last, where the selection only ends, doesn't.
+        await SelectAsync(notes, 0, 6, 2, 0);
+        await Tool(notes, "Language").ClickAsync();
+        await page.GetByRole(AriaRole.Menuitemradio, new() { Name = "French", Exact = true }).ClickAsync();
+
+        await Expect(page.GetByTestId("notes")).ToHaveTextAsync(
+            "<p>Hello <span lang=\"fr\">bonjour</span></p><p lang=\"fr\">Merci</p><p><br></p>");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task LanguageMenu_ShouldSetTheParagraphsLanguage_WhenNothingOrAllOfItsTextIsSelected(string browser)
+    {
+        var page = await OpenLanguageAsync(browser);
+        var notes = await SetAsync(page,
+            "<p>Hello <span lang=\"de\">Welt</span></p><p>Two <span lang=\"de\">drei</span></p>", "Two drei");
+        ILocator Choice(string name) => page.GetByRole(AriaRole.Menuitemradio, new() { Name = name, Exact = true });
+
+        // From the keyboard the menu opens on Default, and the next item down is the first language. The caret goes in
+        // the last paragraph, where the editor's caret already is, since WebKit can report a script's caret after focus
+        // has left the editor.
+        await CaretAsync(notes, 1, 2);
+        await Tool(notes, "Language").FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await FocusedAsync(Choice("Default"));
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.Keyboard.PressAsync("Enter");
+
+        // The paragraph at the caret takes it, and its word in another language keeps its own.
+        await FocusedAsync(notes);
+        await Expect(page.GetByTestId("notes")).ToHaveTextAsync(
+            "<p>Hello <span lang=\"de\">Welt</span></p><p lang=\"fr\">Two <span lang=\"de\">drei</span></p>");
+        await Expect(notes.Locator("p").Nth(1)).ToHaveAttributeAsync("lang", "fr");
+
+        // All of a paragraph's text selected gives the paragraph the language, and its words lose theirs.
+        await SelectAsync(notes, 1, 0, 1, 8);
+        await Tool(notes, "Language").ClickAsync();
+        await Choice("Arabic").ClickAsync();
+        await Expect(page.GetByTestId("notes")).ToHaveTextAsync(
+            "<p>Hello <span lang=\"de\">Welt</span></p><p lang=\"ar\">Two drei</p>");
+
+        // At the caret the menu shows the paragraph's language, not that of a word in another.
+        await SelectAsync(notes, 1, 4, 1, 8);
+        await Tool(notes, "Language").ClickAsync();
+        await Choice("German").ClickAsync();
+        await Expect(page.GetByTestId("notes")).ToHaveTextAsync(
+            "<p>Hello <span lang=\"de\">Welt</span></p><p lang=\"ar\">Two <span lang=\"de\">drei</span></p>");
+        await CaretAsync(notes, 1, 2);
+        await Tool(notes, "Language").ClickAsync();
+        await Expect(Choice("Arabic")).ToHaveAttributeAsync("aria-checked", "true");
+        await page.Keyboard.PressAsync("Escape");
+
+        // A word put back in its paragraph's language has none of its own.
+        await SelectAsync(notes, 1, 4, 1, 8);
+        await Tool(notes, "Language").ClickAsync();
+        await Choice("Arabic").ClickAsync();
+        await Expect(page.GetByTestId("notes")).ToHaveTextAsync(
+            "<p>Hello <span lang=\"de\">Welt</span></p><p lang=\"ar\">Two drei</p>");
+
+        // Default at the caret takes the paragraph's language off.
+        await CaretAsync(notes, 1, 2);
+        await Tool(notes, "Language").ClickAsync();
+        await Choice("Default").ClickAsync();
+        await Expect(page.GetByTestId("notes")).ToHaveTextAsync(
+            "<p>Hello <span lang=\"de\">Welt</span></p><p>Two drei</p>");
+        Assert.False(await notes.Locator("p").Nth(1).EvaluateAsync<bool>("p => p.hasAttribute('lang')"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Locator_ShouldSetTheLanguage_WhenSetLanguageAsyncIsCalled(string browser)
+    {
+        var page = await OpenLanguageAsync(browser);
+        await SetAsync(page, "<p>Hello bonjour</p><p>Eins<br>zwei drei</p><p>Ende<br><br></p>", "Hello bonjour");
+        var notes = page.Tb().RichTextEditor("Notes");
+
+        await notes.SetLanguageAsync("Hello bonjour", "bonjour", "fr");
+        await notes.SetLanguageAsync("Eins\nzwei drei", "zwei", "de");
+        // Text that ends at the paragraph's last line break.
+        await notes.SetLanguageAsync("Ende\n", "de\n", "de");
+        await notes.SetLanguageAsync("Hello bonjour", "ar");
+
+        Assert.Equal("ar", await notes.LanguageOfAsync("Hello bonjour"));
+        Assert.Equal("fr", await notes.LanguageOfAsync("Hello bonjour", "bonjour"));
+        Assert.Equal("de", await notes.LanguageOfAsync("Eins\nzwei drei", "zwei"));
+        Assert.Null(await notes.LanguageOfAsync("Eins\nzwei drei", " drei"));
+        Assert.Equal("de", await notes.LanguageOfAsync("Ende\n", "de\n"));
+
+        await notes.SetLanguageAsync("Hello bonjour", null);
+        Assert.Null(await notes.LanguageOfAsync("Hello bonjour"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => notes.SetLanguageAsync("Hello bonjour", "o", "fr"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => notes.SetLanguageAsync("Hello bonjour", "es"));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

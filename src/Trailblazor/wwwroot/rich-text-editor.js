@@ -128,6 +128,7 @@ export function attachRichTextEditor(root, value, options) {
         insertImage: (source, alt) => editor.insertImage(source, alt),
         tableState: () => editor.tableState(),
         colorState: () => editor.colorState(),
+        languageState: () => editor.languageState(),
         insertPasted: html => editor.insertPasted(html),
         insertCommand: html => editor.insertCommand(html),
         // What an inline AI prompt in the editor's End uses: the editing area and the selection's box, which its panel
@@ -269,6 +270,13 @@ class Editor {
             const item = event.target.closest('[data-color-command]');
             if (item && item.getAttribute('aria-disabled') !== 'true') this.setColor(item.dataset.colorCommand || null);
         }, true);
+        // So does the language menu's; its Default item takes a language off.
+        on(toolbar, 'click', event => {
+            const item = event.target.closest('[data-language-command]');
+            if (item && item.getAttribute('aria-disabled') !== 'true') {
+                this.setLanguage(item.dataset.languageCommand || null);
+            }
+        }, true);
         on(toolbar, 'click', event => {
             const button = event.target
                 .closest('[data-format], [data-block], [data-alignment], [data-direction], [data-command]');
@@ -328,6 +336,7 @@ class Editor {
         this.counts = options.counts === true;
         this.mentionTriggers = options.mentions ?? '';
         this.slash = options.slash === true;
+        this.languages = (options.languages ?? '').split(' ').filter(Boolean);
         this.transformsPaste = !!options.transformsPaste;
         this.readOnly = !!options.readOnly;
         this.updateOnInput = !!options.updateOnInput;
@@ -1553,6 +1562,63 @@ class Editor {
             }
         }
         return found ?? '';
+    }
+
+    // Puts the selected text in this language, or with null takes its own off, so it's read in its paragraph's. A
+    // paragraph whose text is all selected takes the language itself and its runs lose theirs; so does the paragraph
+    // at the caret when nothing is selected, but its runs keep theirs.
+    setLanguage(lang) {
+        if (this.readOnly || !this.schema.language || (lang && !this.languages.includes(lang))) return;
+        this.readBack();
+        const { from, to } = this.range();
+        const caret = compare(from, to) === 0;
+        const unspoken = runs => runs.map(run => ({ ...run, marks: run.marks.filter(mark => !isLanguage(mark)) }));
+        this.root.focus();
+        this.edit(() => {
+            for (let block = from.block; block <= to.block; block++) {
+                const target = this.doc[block];
+                const length = textOf(target.runs).length;
+                const start = block === from.block ? from.offset : 0;
+                const end = block === to.block ? to.offset : length;
+                // A selection that ends at the start of a paragraph, or starts at the end of one, leaves it alone.
+                if (isAtom(target) || (!caret && start === end && (block === from.block || block === to.block))) {
+                    continue;
+                }
+                if (caret || (start === 0 && end >= length)) {
+                    const { lang: _, ...rest } = target;
+                    const runs = caret ? spokenIn(target.runs, undefined, lang ?? undefined)
+                        : normalize(unspoken(target.runs));
+                    this.doc[block] = lang ? { ...rest, runs, lang } : { ...rest, runs };
+                } else {
+                    const mark = lang && lang !== target.lang ? LANG + lang : null;
+                    this.doc[block] = { ...target, runs: mapRuns(target.runs, start, end, run => {
+                        const [own] = unspoken([run]);
+                        return mark ? { ...own, marks: withMark(own.marks, mark) } : own;
+                    }) };
+                }
+            }
+        });
+        this.used('language');
+    }
+
+    // The language of the selection's letters, or of the paragraph at the caret when nothing is selected, for the
+    // language menu: a tag, '' for none, and null where the letters are in more than one.
+    languageState() {
+        const { from, to } = this.range();
+        if (compare(from, to) === 0) return this.doc[from.block].lang ?? '';
+        let found = null;
+        for (let block = from.block; block <= to.block; block++) {
+            const target = this.doc[block];
+            const start = block === from.block ? from.offset : 0;
+            const end = block === to.block ? to.offset : Infinity;
+            for (const run of slice(target.runs, start, end)) {
+                if (!/\p{L}/u.test(run.text)) continue;
+                const lang = run.marks.find(isLanguage)?.slice(LANG.length) ?? target.lang ?? '';
+                if (found !== null && found !== lang) return null;
+                found = lang;
+            }
+        }
+        return found ?? this.doc[from.block].lang ?? '';
     }
 
     // Where the caret is, for the table menu.

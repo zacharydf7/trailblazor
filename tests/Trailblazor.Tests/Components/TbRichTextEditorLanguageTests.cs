@@ -1,5 +1,8 @@
+using System.Diagnostics.Metrics;
 using System.Text.Json;
 using Bunit;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 
 namespace Trailblazor.Tests.Components;
 
@@ -17,6 +20,77 @@ public class TbRichTextEditorLanguageTests : BunitContext
         handle.SetupVoid("setMentions", _ => true).SetVoidResult();
         handle.SetupVoid("insertCommand", _ => true).SetVoidResult();
         handle.SetupVoid("dispose", _ => true).SetVoidResult();
+    }
+
+    private static readonly RichTextLanguage[] Languages = [new("FR", "French"), new("ar-sa", "Arabic")];
+
+    [Fact]
+    public void Languages_ShouldOfferAMenuOfThemAfterTheDirectionButtons_WhenLanguageIsAllowed()
+    {
+        var cut = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Notes")
+            .Add(editor => editor.AllowDirection, true).Add(editor => editor.AllowLanguage, true)
+            .Add(editor => editor.Languages, Languages)
+            .Add(editor => editor.Labels, new RichTextEditorLabels { Language = "Tongue", DefaultLanguage = "None" }));
+
+        Assert.Equal(["ltr", "rtl", "language-menu"], cut.FindAll("[data-direction], [data-part=language-menu]")
+            .Select(tool => tool.GetAttribute("data-direction") ?? tool.GetAttribute("data-part")));
+        Assert.Equal("Tongue", cut.Find("[data-part=language-menu] button").GetAttribute("aria-label"));
+        Assert.Contains("\"languages\":\"fr ar-SA\"",
+            JsonSerializer.Serialize(_module.Invocations["attachRichTextEditor"].Single().Arguments[2]));
+        cut.Find("[data-part=language-menu] button").Click();
+
+        cut.WaitForAssertion(() => Assert.Equal(["None", "French", "Arabic"],
+            cut.FindAll("[data-part=language-menu] [role=menuitemradio]").Select(item => item.TextContent.Trim())));
+        Assert.Equal(["", "fr", "ar-SA"], cut.FindAll("[data-part=language-menu] [role=menuitemradio]")
+            .Select(item => item.GetAttribute("data-language-command")));
+    }
+
+    [Fact]
+    public void Languages_ShouldOfferNoMenu_WhenLanguageIsNotAllowedOrNoneAreGiven()
+    {
+        var cut = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Notes")
+            .Add(editor => editor.Languages, Languages));
+
+        Assert.Empty(cut.FindAll("[data-part=language-menu]"));
+        Assert.Contains("\"languages\":null",
+            JsonSerializer.Serialize(_module.Invocations["attachRichTextEditor"].Single().Arguments[2]));
+
+        cut.Render(parameters => parameters.Add(editor => editor.AllowLanguage, true)
+            .Add(editor => editor.Languages, []));
+
+        Assert.Empty(cut.FindAll("[data-part=language-menu]"));
+    }
+
+    [Fact]
+    public void LanguageMenu_ShouldSayTheLanguageChosen_WhenOneIsChosen()
+    {
+        var announcer = Render<AnnouncerHost>();
+        var cut = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Notes")
+            .Add(editor => editor.AllowLanguage, true).Add(editor => editor.Languages, Languages));
+
+        cut.Find("[data-part=language-menu] button").Click();
+        cut.WaitForElement("[data-language-command=fr]").Click();
+        cut.Find("[data-part=language-menu] button").Click();
+        cut.WaitForElement("[data-language-command='']").Click();
+
+        Assert.Equal(["Language: French", "Language: Default"],
+            announcer.FindAll("[role=status] p").Select(spoken => spoken.TextContent));
+    }
+
+    [Fact]
+    public async Task Telemetry_ShouldCountSettingALanguage_WhenTheScriptReportsIt()
+    {
+        using var used = new MetricCollector<long>(Services.GetRequiredService<IMeterFactory>(), "Trailblazor",
+            "trailblazor.control.used");
+        var cut = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Notes")
+            .Add(editor => editor.TelemetryName, "letter").Add(editor => editor.AllowLanguage, true)
+            .Add(editor => editor.Languages, Languages));
+
+        await cut.Find("[data-part=input]").TriggerEventAsync("ontbrichtextused",
+            new RichTextUsedEventArgs { Action = "language" });
+
+        Assert.Equal(["language"],
+            used.GetMeasurementSnapshot().Select(measurement => measurement.Tags["trailblazor.action"]));
     }
 
     private const string Spoken = "<h2 lang=\"AR\">عنوان</h2><p><span lang=\"fr\">Bonjour</span></p>"

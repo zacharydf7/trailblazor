@@ -20,6 +20,29 @@
                        aria-controls="@InputId" Class="tb-rich-text-editor__toolbar">
                 @foreach (var tool in Tools)
                 {
+                    @if (tool.Command == "language")
+                    {
+                        @* The script says which language the selection is in as the menu opens, and puts the text in
+                           the one chosen. *@
+                        <TbMenu Icon="tool.Icon" Variant="Trailblazor.Variant.Text" Size="Size.Small"
+                                Disabled="@(Disabled || ReadOnly || _source)" data-part="language-menu"
+                                AriaLabel="@tool.Label" OpenChanged="OpenLanguageMenuAsync">
+                            <TbMenuRadioGroup TValue="string" aria-label="@tool.Label" Value="_language"
+                                              ValueChanged="OnLanguageChosen">
+                                <TbMenuRadioItem Value="@("")" data-language-command="">
+                                    @(Labels.DefaultLanguage ?? Localizer[TbStrings.RichTextEditorDefaultLanguage])
+                                </TbMenuRadioItem>
+                                @foreach (var language in Languages ?? [])
+                                {
+                                    <TbMenuRadioItem Value="@language.Tag" data-language-command="@language.Tag">
+                                        @language.Name
+                                    </TbMenuRadioItem>
+                                }
+                            </TbMenuRadioGroup>
+                        </TbMenu>
+                        continue;
+                    }
+
                     @if (tool.Command == "color")
                     {
                         @* The script says which color the selection has as the menu opens, and applies the one
@@ -288,6 +311,7 @@
     private RichTextTableState _table = new(false, false, false);
     // The color the menu shows as chosen: a tone's name, empty for none, or null where the selection has several.
     private string? _color = "";
+    private string? _language = "";
     private int _sourceChanges;
     private ElementReference _sourceArea;
 
@@ -337,13 +361,22 @@
     /// Word, in that language. The editor shows the text with its <c>lang</c> too. Enter starts the next paragraph in
     /// the same language, text typed inside a phrase in another language joins it, and pasted paragraphs take the
     /// language of the paragraph at the caret when they have none. The first pasted paragraph joins the text before the
-    /// caret and takes its language, as with direction, while its text keeps its own language as a run's. The toolbar
-    /// has no button for it: the editor keeps the languages it's given, and an app can set one through
-    /// <see cref="TransformPaste"/> or the value. A paragraph with one is written with <c>lang</c>, such as
+    /// caret and takes its language, as with direction, while its text keeps its own language as a run's. Authors set
+    /// one with the toolbar's Language menu, from the <see cref="Languages"/> the app gives, and an app can set one
+    /// through <see cref="TransformPaste"/> or the value. A paragraph with one is written with <c>lang</c>, such as
     /// <c>&lt;p lang="ar"&gt;</c>, and a phrase in another language as a <c>&lt;span lang&gt;</c>. Off by
     /// default.</summary>
     [Parameter]
     public bool AllowLanguage { get; set; }
+
+    /// <summary>The languages the toolbar's Language menu offers with <see cref="AllowLanguage"/>, so an author can
+    /// mark text in another language. With text selected, the language chosen goes on that text, and a paragraph whose
+    /// text is all selected takes it as its own; with nothing selected, the paragraph at the caret takes it. The menu's
+    /// Default item takes a language off: from the selected text, which is then read in its paragraph's language, or
+    /// from the paragraph. The menu opens on the selection's language, and a screen reader hears the one chosen. When
+    /// this is null or empty, the toolbar has no Language menu.</summary>
+    [Parameter]
+    public IEnumerable<RichTextLanguage>? Languages { get; set; }
 
     /// <summary>The URL schemes a link may use, as <see cref="RichTextSchema.LinkSchemes"/> describes: a link pasted in
     /// with any other is dropped, and the link dialog won't take one. Defaults to <c>http</c>, <c>https</c>,
@@ -702,6 +735,12 @@
                     Labels.RightToLeft ?? Localizer[TbStrings.RichTextEditorRightToLeft], null, Direction: "rtl");
             }
 
+            if (AllowLanguage && Languages?.Any() == true)
+            {
+                yield return new Tool(null, null, "language", RichTextEditorIcons.Language,
+                    Labels.Language ?? Localizer[TbStrings.RichTextEditorLanguage], null);
+            }
+
             if (Blocks.HasFlag(RichTextBlocks.Rules))
             {
                 yield return new Tool(null, null, "rule", RichTextEditorIcons.HorizontalRule,
@@ -871,6 +910,7 @@
         align = AllowAlignment,
         direction = AllowDirection,
         language = AllowLanguage,
+        languages = AllowLanguage ? string.Join(' ', (Languages ?? []).Select(language => language.Tag)) : null,
         pageBreak = PageBreakLabel,
         print = ShowPrint && !Disabled ? PageSetup?.PageRule() ?? "" : null,
         counts = TelemetryName is not null,
@@ -1258,6 +1298,34 @@
         }
     }
 
+    // The language menu shows the language of the selection as it opens.
+    private async Task OpenLanguageMenuAsync(bool open)
+    {
+        if (!open || _handle is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _language = await _handle.InvokeAsync<string?>("languageState");
+        }
+        catch (JSDisconnectedException)
+        {
+            // The circuit is gone, and the editor went with it.
+        }
+    }
+
+    // The script puts the text in the language chosen, and a screen reader hears which.
+    private void OnLanguageChosen(string? tag)
+    {
+        _language = tag;
+        var name = (Languages ?? []).FirstOrDefault(language => language.Tag == tag)?.Name
+            ?? Labels.DefaultLanguage ?? Localizer[TbStrings.RichTextEditorDefaultLanguage];
+        Announcer.Polite(string.Format(System.Globalization.CultureInfo.CurrentCulture,
+            Labels.LanguageChosen ?? Localizer[TbStrings.RichTextEditorLanguageChosen], name));
+    }
+
     // The table menu's commands fit where the caret is as it opens.
     private async Task OpenTableMenuAsync(bool open)
     {
@@ -1287,6 +1355,10 @@
         else if (used.Action == "direction")
         {
             Telemetry.Used(TelemetryName, "direction");
+        }
+        else if (used.Action == "language")
+        {
+            Telemetry.Used(TelemetryName, "language");
         }
         else if (used.Action == "page_break")
         {

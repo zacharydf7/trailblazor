@@ -139,6 +139,18 @@ public sealed record RichTextEditorLabels
     /// cref="TbStrings.RichTextEditorRightToLeft"/>.</summary>
     public string? RightToLeft { get; init; }
 
+    /// <summary>Names the language menu's button. Leave it null for the app's text for <see
+    /// cref="TbStrings.RichTextEditorLanguage"/>.</summary>
+    public string? Language { get; init; }
+
+    /// <summary>The language menu's item that takes a language off. Leave it null for the app's text for <see
+    /// cref="TbStrings.RichTextEditorDefaultLanguage"/>.</summary>
+    public string? DefaultLanguage { get; init; }
+
+    /// <summary>Read out as a language is chosen from the language menu, with <c>{0}</c> for its name. Leave it null
+    /// for the app's text for <see cref="TbStrings.RichTextEditorLanguageChosen"/>.</summary>
+    public string? LanguageChosen { get; init; }
+
     /// <summary>Names the button that inserts a page break, and each page break in the text for screen readers. Leave
     /// it null for the app's text for <see cref="TbStrings.RichTextEditorPageBreak"/>.</summary>
     public string? PageBreak { get; init; }

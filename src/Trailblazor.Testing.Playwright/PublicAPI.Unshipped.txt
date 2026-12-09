@@ -4,3 +4,5 @@ Trailblazor.Testing.Playwright.OptionInfo.DisabledReason.init -> void
 Trailblazor.Testing.Playwright.TbTreeLocator.IsMovableAsync(params string![]! path) -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbAccordionItemLocator.IsExpandedAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbTreeLocator.DragAfterBranchAsync(string![]! row, string![]! target) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbRichTextEditorLocator.SetLanguageAsync(string! paragraph, string! text, string? language) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbRichTextEditorLocator.SetLanguageAsync(string! paragraph, string? language) -> System.Threading.Tasks.Task!

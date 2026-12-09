@@ -14,6 +14,14 @@ public class RichTextLanguageTests
         .Select(path => Path.GetFileName(path)[..^".language.expected.html".Length])
         .Order());
 
+    [Fact]
+    public void RichTextLanguage_ShouldKeepTheTagInItsUsualCase_WhenCreated() =>
+        Assert.Equal("ar-SA", new RichTextLanguage(" AR-sa ", "Arabic").Tag);
+
+    [Fact]
+    public void RichTextLanguage_ShouldThrow_WhenGivenATagThatIsNotWellFormed() =>
+        Assert.Throws<ArgumentException>(() => new RichTextLanguage("fr_CA", "French"));
+
     [Theory, MemberData(nameof(LanguageSamples))]
     public void Parse_ShouldReadTheExpectedLanguages_WhenGivenACorpusSampleWithLanguageKept(string sample)
     {
