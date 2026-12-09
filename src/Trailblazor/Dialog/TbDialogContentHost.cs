@@ -8,10 +8,10 @@ namespace Trailblazor;
 /// written as a <see cref="TbDialogContent{TResult}"/> works there unchanged: its <c>Dialog.CloseAsync(value)</c> and
 /// <c>Dialog.CancelAsync()</c> end it with a result, which <see cref="Result"/> and <see cref="OnClosed"/> give. The
 /// host has no window, so what the content sets on <c>Dialog</c> for one, such as its size or position, does nothing
-/// here, and a <see cref="TbDialogTitle"/> or <see cref="TbDialogHeader"/> in the content isn't shown. A
+/// here, and a <see cref="TbDialogTitle"/> or <see cref="TbDialogHeader"/> in the content isn't shown, though a
 /// <see cref="TbDialogHeaderActions"/> shows above the content. The content can tell by its <c>Dialog.HasWindow</c>,
-/// which is false here. Its <c>Class</c>, <c>Style</c> and other attributes go on the element around the content. Once the content closes,
-/// the host renders nothing; give it a new <c>@key</c> to show the content again.</summary>
+/// which is false here. Its <c>Class</c>, <c>Style</c> and other attributes go on the element around the content.
+/// Once the content closes, the host renders nothing; give it a new <c>@key</c> to show the content again.</summary>
 /// <typeparam name="TDialog">The content to show.</typeparam>
 /// <typeparam name="TResult">What the content closes with.</typeparam>
 public sealed class TbDialogContentHost<

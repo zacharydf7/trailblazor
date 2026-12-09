@@ -18333,8 +18333,8 @@ public static class ExampleCatalog
                     + "`TbDialogContent<TResult>` and waits for its result. The content closes the dialog with "
                     + "`Dialog.CloseAsync(value)` or `Dialog.CancelAsync()`. A dialog with no result, such as one "
                     + "that only informs, inherits `TbDialogContent` and closes with `Dialog.ConfirmAsync()` in place "
-                    + "of `CloseAsync`. `ShowAsync` then returns whether it was confirmed, as it does for a "
-                    + "`TbDialogContent<bool>` opened as `ShowAsync<TDialog>()`. Escape, the backdrop and "
+                    + "of `CloseAsync`. `ShowAsync` then returns whether it was confirmed. A `TbDialogContent<bool>` "
+                    + "opened with `ShowAsync<TDialog>()` returns the bool it closes with. Escape, the backdrop and "
                     + "the close button call `OnDismissAsync`, which cancels by default. Override it to run a cancel "
                     + "of your own, as this rename dialog does to ask before discarding a changed name.\n\n"
                     + "A `TbButton` whose `OnClick` awaits `ShowAsync`, or any other dialog, ignores clicks until the "
@@ -18757,7 +18757,7 @@ public static class ExampleCatalog
                 "`FakeDialogService` answers confirms, questions and alerts with `Answer`, and other dialogs as they "
                     + "open with `AnswerWith<TDialog, TResult>(result)` or `AnswerWithCancel<TDialog, TResult>()`, as "
                     + "the Testing guide shows.",
-                "For a dialog with no result or a `bool` one, `AnswerWithConfirm<TDialog>()` confirms it and "
+                "For a dialog with no result or a `bool` result, `AnswerWithConfirm<TDialog>()` confirms it and "
                     + "`AnswerWithCancel<TDialog>()` cancels it.",
                 "A confirm's, question's or alert's `Message` is the text it shows, or null when the message is "
                     + "content, which a rendered `TbRoot` shows in `[data-part=message]`.",

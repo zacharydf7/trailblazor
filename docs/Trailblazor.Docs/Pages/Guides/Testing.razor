@@ -1124,9 +1124,9 @@
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">A dialog on its own</TbText>
         <TbText>
             <code>this.ShowDialogAsync&lt;TDialog, TResult&gt;()</code> opens a dialog as a page would, and
-            <code>this.ShowDialogAsync&lt;TDialog&gt;()</code> opens one with no result or a <code>bool</code> one. Each
-            renders a <code>TbRoot</code> to host the dialog and opens it through <code>IDialogService</code> with the title,
-            parameters and options you give. The result has three properties:
+            <code>this.ShowDialogAsync&lt;TDialog&gt;()</code> opens one with no result or a <code>bool</code>
+            result. Each renders a <code>TbRoot</code> to host the dialog and opens it through
+            <code>IDialogService</code> with the title, parameters and options you give. The result has three properties:
         </TbText>
         <ul>
             <li><code>Root</code>, to find what the dialog shows.</li>
@@ -1150,11 +1150,11 @@
         <ul>
             <li>
                 <code>Last&lt;TDialog, TResult&gt;()</code> finds the last dialog of a type, to check and close, and
-                <code>Last&lt;TDialog&gt;()</code> finds one with no result or a <code>bool</code> one.
-                <code>ShowAsync&lt;TDialog&gt;</code> returns true when that one is closed with <code>ConfirmAsync()</code> or
-                <code>CloseAsync(true)</code>, and false after <code>CancelAsync()</code> or
-                <code>CloseAsync(false)</code>. A title from the content's <code>DefaultTitle</code> is there only
-                once a rendered <code>TbRoot</code> shows the dialog.
+                <code>Last&lt;TDialog&gt;()</code> finds one with no result or a <code>bool</code> result.
+                <code>ShowAsync&lt;TDialog&gt;</code> returns true when that one is closed with
+                <code>ConfirmAsync()</code> or <code>CloseAsync(true)</code>, and false after
+                <code>CancelAsync()</code> or <code>CloseAsync(false)</code>. A title from the content's
+                <code>DefaultTitle</code> is there only once a rendered <code>TbRoot</code> shows the dialog.
             </li>
             <li>
                 With a rendered <code>TbRoot</code>, a test that navigates to another page with its
@@ -1180,7 +1180,7 @@
             <li>
                 <code>AnswerWith&lt;TDialog, TResult&gt;(result)</code> closes each <code>TDialog</code> with
                 <code>result</code> as it opens, and <code>AnswerWithCancel&lt;TDialog, TResult&gt;()</code> cancels
-                each one, so a click that awaits it finishes. For a dialog with no result or a <code>bool</code> one,
+                each one, so a click that awaits it finishes. For a dialog with no result or a <code>bool</code> result,
                 <code>AnswerWithConfirm&lt;TDialog&gt;()</code> confirms each one and
                 <code>AnswerWithCancel&lt;TDialog&gt;()</code> cancels each one.
             </li>

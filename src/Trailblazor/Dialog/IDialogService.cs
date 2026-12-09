@@ -33,16 +33,16 @@ public interface IDialogService
         string? title = null, Action<DialogParameters<TDialog>>? parameters = null, DialogOptions? options = null)
         where TDialog : TbDialogContent<TResult>;
 
-    /// <summary>Opens <typeparamref name="TDialog"/>, a dialog with no result or a <see cref="bool"/> one, and returns
-    /// at once, as <see cref="Show{TDialog, TResult}"/> does. Close it as confirmed with
+    /// <summary>Opens <typeparamref name="TDialog"/>, a dialog with no result or a <see cref="bool"/> result, and
+    /// returns at once, as <see cref="Show{TDialog, TResult}"/> does. Close it as confirmed with
     /// <see cref="DialogReference.ConfirmAsync"/>, or cancel it with <see cref="DialogReference.CancelAsync"/>.
     /// </summary>
     DialogReference<bool> Show<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TDialog>(
         string? title = null, Action<DialogParameters<TDialog>>? parameters = null, DialogOptions? options = null)
         where TDialog : TbDialogContent<bool>;
 
-    /// <summary>Opens <typeparamref name="TDialog"/>, a dialog with no result or a <see cref="bool"/> one, waits until
-    /// it closes, and returns whether it was confirmed. Closing it with <c>CloseAsync(false)</c> returns false, as
+    /// <summary>Opens <typeparamref name="TDialog"/>, a dialog with no result or a <see cref="bool"/> result, waits
+    /// until it closes, and returns whether it was confirmed. Closing it with <c>CloseAsync(false)</c> returns false, as
     /// canceling it does.</summary>
     Task<bool> ShowAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TDialog>(
         string? title = null, Action<DialogParameters<TDialog>>? parameters = null, DialogOptions? options = null)
