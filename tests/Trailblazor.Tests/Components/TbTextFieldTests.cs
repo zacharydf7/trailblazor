@@ -344,6 +344,39 @@ public class TbTextFieldTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldLeaveOutTheClearButton_WhenThePageIsStatic()
+    {
+        Renderer.SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+
+        var cut = Render<TbTextField<string>>(parameters => parameters.Add(field => field.Clearable, true)
+            .Add(field => field.Value, "tea"));
+
+        Assert.Empty(cut.FindAll("[data-part=clear]"));
+    }
+
+    [Fact]
+    public void Render_ShouldKeepTheEndContentsComponents_WhenTheClearButtonComesAndGoes()
+    {
+        var cut = Render<TbTextField<string>>(parameters => parameters.Add(field => field.Clearable, true)
+            .Add(field => field.End, builder =>
+            {
+                builder.OpenComponent<TbButton>(0);
+                builder.CloseComponent();
+            }));
+        var button = cut.FindComponent<TbButton>().Instance;
+
+        cut.Render(parameters => parameters.Add(field => field.Value, "tea"));
+
+        Assert.Single(cut.FindAll("[data-part=clear]"));
+        Assert.Same(button, cut.FindComponent<TbButton>().Instance);
+
+        cut.Render(parameters => parameters.Add(field => field.Value, ""));
+
+        Assert.Empty(cut.FindAll("[data-part=clear]"));
+        Assert.Same(button, cut.FindComponent<TbButton>().Instance);
+    }
+
+    [Fact]
     public void Render_ShouldDescribeTheClearButtonByTheFieldsLabel_WhenTheFieldHasALabel()
     {
         var cut = Render<TbTextField<string>>(parameters => parameters.Add(field => field.Label, "Search")

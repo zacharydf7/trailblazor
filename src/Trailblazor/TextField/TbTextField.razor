@@ -55,8 +55,8 @@
     [Parameter]
     public string? Placeholder { get; set; }
 
-    /// <summary>Shows a button that empties the field while it holds text and can be changed. Focus goes back to the
-    /// input. A value type has to be nullable, such as <c>int?</c>.</summary>
+    /// <summary>Shows a button that empties the field while it holds text and can be changed, on an interactive page.
+    /// Focus goes back to the input. A value type has to be nullable, such as <c>int?</c>.</summary>
     [Parameter]
     public bool Clearable { get; set; }
 
@@ -297,9 +297,13 @@
     private void OnCharactersLeft(CharactersLeftEventArgs args) =>
         Announcer.Polite(FieldCount.CharactersLeft(Localizer, args.Left, Labels.CharactersLeft));
 
-    private bool ShowsClear => Clearable && !Disabled && !ReadOnly && !string.IsNullOrEmpty(Text);
+    private bool ShowsClear => Clearable && !Disabled && !ReadOnly && RendererInfo.IsInteractive
+        && !string.IsNullOrEmpty(Text);
 
-    private RenderFragment? EndWithClear => !ShowsClear && !Revealable && !Copyable ? EndForPrompt :
+    private RenderFragment? EndWithClear =>
+        Joined(ShowsClear || Revealable || Copyable ? OwnButtons : null, EndForPrompt);
+
+    private RenderFragment OwnButtons =>
         @<text>
             @if (ShowsClear)
             {
@@ -321,7 +325,6 @@
                 <TbCopyButton IconOnly Text="@(Text ?? "")" Size="Size.Small" Disabled="Disabled"
                               aria-describedby="@ClearDescribedBy" data-part="copy" />
             }
-            @EndForPrompt
         </text>;
 
     // An inline AI prompt in End works on this field.

@@ -184,6 +184,7 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 #### 2026-12-08
 
+- A clearable `TbTextField` on a static page no longer shows a clear button, which did nothing there, and the components in its `End` content keep their state as the clear button comes and goes, as `TbNumberField`'s do (#1072).
 - A form's submit now ends its fields' edits before it raises `OnSubmit` or `OnValidSubmit`, so a value the handler gives, such as emptying a required field, is the app's own. Before, on a slow Blazor Server connection, a field that hadn't drawn the user's last edit yet took it as the app refusing the edit and showed "required" after a successful submit (#1068).
 - A `TbForm` that goes away, as when a stepper moves on, now takes its `Validator`'s messages out of an `EditContext` of the app's. Before, they stayed, kept another form on that `EditContext` from turning valid and stopped its submits (#1069).
 - A tree grid whose `LoadChildren` gives a row that moved from another row's loaded children now goes by the rows on screen: the old parent lets go of it when it doesn't show open, such as when it's inside a closed row, and keeps it, failing the load once as for any open row, when filters show it open (#1067).
