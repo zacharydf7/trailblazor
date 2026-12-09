@@ -109,6 +109,15 @@
             read, as in <code>cut.Tb().Select("Size").Element.QuerySelector("[data-part=helper]")</code>. A field's
             root holds its label, control and messages.
         </TbText>
+        <DocsCallout Tone="Tone.Warning" Title="Drive fields through the helpers">
+            bUnit's <code>Change()</code> and <code>Input()</code> raise the browser's events, which not every field
+            listens for: a select's box isn't an input, and a number field without a <code>Format</code> listens for
+            its own script's events. On such a field they fail with a "no event handler" error. And because a select's
+            box isn't a native control, <code>IsDisabled()</code> on a disabled select's id is false: the box is
+            marked <code>aria-disabled</code> instead. Each field's helper drives it the way a user does, such as
+            <code>EnterAsync</code> on a number field and <code>ChooseAsync</code> on a select, and its
+            <code>IsDisabled</code> works for every field.
+        </DocsCallout>
         <div class="docs-api" tabindex="0" role="region" aria-label="bUnit helpers">
             <table>
                 <thead>
@@ -859,7 +868,10 @@
                             Waits for the newest toast with this text, at whichever position it shows, and hands it
                             back. <code>DismissAsync(text)</code> closes it with its dismiss button, and
                             <code>ChooseAsync(text, action)</code> clicks its action, such as <code>Undo</code>. Call
-                            them on the markup of the <code>TbRoot</code> that shows the toasts.
+                            them on the markup of the <code>TbRoot</code> that shows the toasts. Until its
+                            announcement clears, after a few seconds, a toast's text is in the markup twice, in the
+                            toast and in the live region that announces it, so find toasts with these helpers rather
+                            than by their text.
                         </td>
                     </tr>
                     <tr>
@@ -2489,6 +2501,7 @@
                     <tr><th scope="row">A radio or checkbox in a group</th><td>Its input</td></tr>
                     <tr><th scope="row">Option</th><td>Itself</td></tr>
                     <tr><th scope="row">Tab</th><td>Its tab button, not its panel</td></tr>
+                    <tr><th scope="row">Accordion item</th><td>Its root, which holds its header and panel</td></tr>
                     <tr><th scope="row">Menu and popover</th><td>Its trigger, built in or your own</td></tr>
                     <tr><th scope="row">Popover without a trigger</th><td>Its panel</td></tr>
                     <tr><th scope="row">List item</th><td>Its link or button when it acts, otherwise the item</td></tr>
@@ -2936,7 +2949,9 @@
             + "they also wait until its `OpenChanged` has run. `TitleAsync()`, "
             + "`IsOpenAsync()` and `WindowStateAsync()` read it; `MinimizeAsync()`, `MaximizeAsync()` and "
             + "`RestoreAsync()` use its window buttons and wait until `TbDialogHeader.WindowStateChanged` has run; "
-            + "and `WaitForClosedAsync()` waits until the app closes it."),
+            + "and `WaitForClosedAsync()` waits until the app closes it. A confirm, question or alert has the "
+            + "`alertdialog` role, which `Dialog(title)` finds but `GetByRole(AriaRole.Dialog)` doesn't; use "
+            + "`AriaRole.Alertdialog` for it."),
         new("Overlay", "Its `aria-label`, or none for the only open one", "`Overlay(name).ClickAsync()` clicks "
             + "it outside its content once the page is interactive, and waits until the app has run its `OnClick` "
             + "and, with `CloseOnClick`, it has closed; `PressEscapeAsync()` closes one with `CloseOnClick`. "
@@ -3106,7 +3121,9 @@
             + "first, to show its commands. `PressKeyTipsAsync(\"H\", \"B\")` presses Alt and then each key tip, "
             + "waiting for its badge first; each call starts over from Alt."),
         new("Toast", "Its text", "`Toasts.WaitForAsync(text)` finds it once it shows, `DismissAsync(text)` closes "
-            + "it, and `ChooseAsync(text, action)` clicks its action and waits until the app has run it."),
+            + "it, and `ChooseAsync(text, action)` clicks its action and waits until the app has run it. Until its "
+            + "announcement clears, after a few seconds, a toast's text is on the page twice, in the toast and in the "
+            + "live region that announces it, so `GetByText` finds two."),
         new("Announcements", "Nothing: it reads TbRoot's live regions and any open modal's",
             "`Announcements.ExpectAnnouncedAsync(text)` "
             + "waits until a message containing this text is announced, politely or assertively. `Messages`, "

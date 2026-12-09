@@ -108,6 +108,20 @@
                 </tbody>
             </table>
         </div>
+        <DocsCallout Title="Before the first page">
+            <ul>
+                <li>
+                    Trailblazor's styles sit in cascade layers, so the other library's reset, outside a layer, wins
+                    over them. <a href="guides/theming#other-stylesheets">Put it in a layer</a>, and see
+                    <a href="guides/theming#beside-another-library">Running beside another library</a> for what else
+                    can clash.
+                </li>
+                <li>
+                    <code>TbFileUpload</code> refuses files over 512,000 bytes unless you set
+                    <code>MaxFileSize</code>, and pass the same size to <code>OpenReadStream</code>.
+                </li>
+            </ul>
+        </DocsCallout>
 
         <DocsHeading Id="components" Text="Components by another name" Class="docs-section" />
         <TbText>

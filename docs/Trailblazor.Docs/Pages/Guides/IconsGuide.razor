@@ -182,8 +182,10 @@
         <DocsHeading Id="size-and-license" Text="Size and license" Class="docs-section" />
         <ul>
             <li>
-                Each icon is its own property and both packages are marked trimmable, so a WebAssembly app published
-                with trimming can leave out the icons it never uses. The packages are also AOT-compatible.
+                Untrimmed, the Material Symbols assembly, with its six styles, is about 16 MB, and the Tabler Icons
+                one about 5 MB. A server app loads them on the server only. Each icon is its own property and both
+                packages are marked trimmable, so a WebAssembly app published with trimming, as a WebAssembly publish
+                is by default, leaves out the icons it never uses. The packages are also AOT-compatible.
             </li>
             <li>Material Symbols' paths are Google's, under the Apache License 2.0; the package carries the notice.</li>
             <li>Tabler Icons are under the MIT license; the package carries the notice.</li>

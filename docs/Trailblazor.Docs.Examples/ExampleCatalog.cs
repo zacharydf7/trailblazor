@@ -9009,11 +9009,13 @@ public static class ExampleCatalog
             WhenToUse =
             [
                 "Use it for tags and filters that people add, remove or toggle.",
+                "Use one with a `Tone` and no handlers as a status label, such as Completed or Failed in a table "
+                    + "cell.",
             ],
             WhenNotToUse =
             [
                 "For an action unrelated to a tag or filter, use a [button](components/button).",
-                "For a count or status on something else, use a [badge](components/badge).",
+                "For a count or a dot on something else, use a [badge](components/badge).",
                 "To pick from a fixed set in a form, use a [checkbox group](components/checkbox-group).",
             ],
             Related = ["badge", "button", "checkbox-group", "toggle-group"],
@@ -10548,6 +10550,7 @@ public static class ExampleCatalog
             ],
             WhenNotToUse =
             [
+                "For a status in words, such as Completed or Failed, use a [chip](components/chip).",
                 "For a tag people add, remove or toggle, use a [chip](components/chip).",
                 "For a message that needs reading, use an [alert](components/alert).",
             ],
@@ -18218,8 +18221,9 @@ public static class ExampleCatalog
             Sections =
             [
                 new("page", "Keys for the page", "A `TbHotkey` runs `OnPress` when its `Keys` are pressed, such as "
-                    + "`\"Alt+Shift+S\"`: any of Mod, Ctrl, Alt, Shift and Meta, then one key, where Mod is ⌘ on Apple "
-                    + "devices and Ctrl elsewhere. It shows nothing.\n\n"
+                    + "`\"Alt+Shift+S\"`: any of Mod, Ctrl, Alt, Shift and Meta, then one key, where Mod is ⌘ "
+                    + "(Command) on macOS, iOS and iPadOS, and Ctrl on Windows, Linux, ChromeOS and Android. It shows "
+                    + "nothing.\n\n"
                     + "`TbHotkeysHelp` lists every enabled hotkey that has a `Description`, under its `Group`, in a "
                     + "dialog. Its own `Keys`, here `\"?\"`, open it, and so does `@bind-Open`, such as from a "
                     + "button.\n\n"
@@ -20807,9 +20811,9 @@ public static class ExampleCatalog
                     + "`TbTreeItemEnd`, not directly in `ItemTemplate`. `ItemTemplate` renders in the row's content "
                     + "(`data-part=\"content\"`), where a click selects the row, or opens it when it can't be selected "
                     + "and isn't disabled. The end (`data-part=\"end\"`) keeps clicks and keys to itself."),
-                new("A row's `data-key` is its key's text for a string, number or date key. Any other key gets a "
-                    + "made-up id such as `key-3`, and so does a key whose text is empty or that another key already "
-                    + "has."),
+                new("A row's `data-key` is its key's text for a string, number, date, `Guid` or other formattable "
+                    + "key, such as an enum. Any other key gets a made-up id such as `key-3`, and so does a key whose "
+                    + "text is empty or that another key already has."),
                 new("A `MoveGroup` throws without a `MoveListId` or an `AriaLabel`, or when another list of the group "
                     + "has the same id.")
                     { Pitfall = true },
@@ -21273,7 +21277,8 @@ public static class ExampleCatalog
                     + "(components/tree-grid#virtual-provider-rows)). `ScrollToAsync` finds only a loaded row. "
                     + "`ScrollToAsync`, and with `CellNavigation` Ctrl+Home, "
                     + "Ctrl+End, Page Up and Page Down, reach a row even when rows are taller than the grid's `Size` "
-                    + "sets, such as with `--tb-data-grid-row-height` or text that wraps.",
+                    + "sets, such as with `--tb-data-grid-row-height` or text that wraps.\n\n"
+                    + "A form around the grid validates only the fields of the rows that are drawn.",
                     typeof(DataGridVirtualExample)),
                 new("many-rows", "A hundred thousand rows", "Pressing Show 100,000 entries fills this grid with "
                     + "100,000 trail log entries. With `Virtualize`, it draws only the rows in view and a few around "
@@ -22064,8 +22069,8 @@ public static class ExampleCatalog
                     + "calling `RefreshAsync`: when the parent renders again, a row whose version changed draws "
                     + "again, and the rows sort, filter and page again.")
                     { Pitfall = true },
-                new("Each move handle is a menu with a script of its own, so set a `PageSize` on a grid with many rows "
-                    + "that can move."),
+                new("Each move handle is a menu with a script of its own, so on a grid with many rows that can move, "
+                    + "set a `PageSize` or `Virtualize` to draw only some rows at a time."),
                 new("In a [tree view](components/tree-view) row's end, a grid with `CellNavigation` is one of the "
                     + "row's tab stops, in the tab order only while that row is the tree's tab stop; the arrows still "
                     + "move among its cells."),
@@ -22074,12 +22079,16 @@ public static class ExampleCatalog
                     + "held in memory, and each sort, filter, search or grouping goes through every one of them. When "
                     + "that takes too long, or the rows live on a server, use a `DataProvider`, which holds only the "
                     + "rows it loaded."),
+                new("With `Virtualize` or a `PageSize`, a form around the grid validates only the fields of the rows "
+                    + "that are drawn, so validate every row's data yourself before saving.")
+                    { Pitfall = true },
                 new("A grid with `StackBelow` measures its own width, so it takes the width its container gives it, "
                     + "not its columns' width: in a row of a flex layout, give it a width or let it grow. While "
                     + "stacked, column widths don't apply, column groups' headings are hidden, and the header, pinned "
                     + "rows and totals scroll with the cards; all come back when the grid is wide again."),
-                new("A row's `data-key` is its key's text for a string, number or date key, and a made-up id such as "
-                    + "`key-3` for any other key, when the text is empty, or when another key has it."),
+                new("A row's `data-key` is its key's text for a string, number, date, `Guid` or other formattable "
+                    + "key, such as an enum, and a made-up id such as `key-3` for any other key, when the text is "
+                    + "empty, or when another key has it."),
                 new("Undo, redo and fill down have keys only. On touch, editing a cell back or Discard changes takes "
                     + "a change back."),
             ],
@@ -23944,7 +23953,10 @@ public static class ExampleCatalog
                     + "as an upload's progress at the bottom while confirmations stay at the top. Each position in use "
                     + "has its own list, which shows up to `MaxVisible` toasts, and F8 still goes to the newest toast, "
                     + "wherever it is. An update, through `Key` or `Update`, replaces the options, so give `Position` "
-                    + "again or the toast moves to the app's position.", typeof(ToastPositionExample)),
+                    + "again or the toast moves to the app's position.\n\n"
+                    + "A toast at the bottom shows above an open dialog and can cover its buttons, so show toasts "
+                    + "that can appear while a dialog is open at the top.",
+                    typeof(ToastPositionExample)),
                 new("count", "Counting open toasts", "`Changed` is raised whenever a toast opens, changes or closes, "
                     + "so a bell or badge can show how many are open. It can be raised off the renderer's thread, so "
                     + "render with `InvokeAsync(StateHasChanged)`.", typeof(ToastCountExample)),
