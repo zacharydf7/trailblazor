@@ -67,12 +67,17 @@ public sealed class TbNumberFieldLocator(ILocator scope, ILocator field) : TbFie
         await Assertions.Expect(input).ToHaveAttributeAsync("data-ready", "");
         var button = input.Locator("xpath=ancestor::*[@data-part='control'][1]")
             .Locator(count < 0 ? "[data-part=decrement]" : "[data-part=increment]");
-        for (var step = 0; step < Math.Abs(count) && await button.IsEnabledAsync(); step++)
+        for (var step = 0; step < Math.Abs(count); step++)
         {
             // The first step can show a clear button, which hides a narrow field's step buttons.
             if (!await button.IsVisibleAsync())
             {
                 throw new InvalidOperationException("This field hides its step buttons; use EnterAsync instead.");
+            }
+
+            if (!await button.IsEnabledAsync())
+            {
+                return;
             }
 
             await Commit.WaitAsync(input, async () =>
