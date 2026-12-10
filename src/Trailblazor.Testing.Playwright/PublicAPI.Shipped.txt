@@ -28,6 +28,17 @@ Trailblazor.Testing.Playwright.OptionInfo.Group.init -> void
 Trailblazor.Testing.Playwright.OptionInfo.OptionInfo(string! Text, bool Disabled, bool Chosen) -> void
 Trailblazor.Testing.Playwright.OptionInfo.Text.get -> string!
 Trailblazor.Testing.Playwright.OptionInfo.Text.init -> void
+Trailblazor.Testing.Playwright.RowActionInfo
+Trailblazor.Testing.Playwright.RowActionInfo.<Clone>$() -> Trailblazor.Testing.Playwright.RowActionInfo!
+Trailblazor.Testing.Playwright.RowActionInfo.Deconstruct(out string! Label, out bool Disabled, out bool Loading) -> void
+Trailblazor.Testing.Playwright.RowActionInfo.Disabled.get -> bool
+Trailblazor.Testing.Playwright.RowActionInfo.Disabled.init -> void
+Trailblazor.Testing.Playwright.RowActionInfo.Equals(Trailblazor.Testing.Playwright.RowActionInfo? other) -> bool
+Trailblazor.Testing.Playwright.RowActionInfo.Label.get -> string!
+Trailblazor.Testing.Playwright.RowActionInfo.Label.init -> void
+Trailblazor.Testing.Playwright.RowActionInfo.Loading.get -> bool
+Trailblazor.Testing.Playwright.RowActionInfo.Loading.init -> void
+Trailblazor.Testing.Playwright.RowActionInfo.RowActionInfo(string! Label, bool Disabled, bool Loading) -> void
 Trailblazor.Testing.Playwright.SavedFile
 Trailblazor.Testing.Playwright.SavedFile.<Clone>$() -> Trailblazor.Testing.Playwright.SavedFile!
 Trailblazor.Testing.Playwright.SavedFile.Content.get -> byte[]!
@@ -400,6 +411,7 @@ Trailblazor.Testing.Playwright.TbGridLocator.ResizeColumnAsync(string! column, d
 Trailblazor.Testing.Playwright.TbGridLocator.ResizeColumnWithKeysAsync(string! column, int steps) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbGridLocator.Row(string! cell) -> Microsoft.Playwright.ILocator!
 Trailblazor.Testing.Playwright.TbGridLocator.Row(string! column, string! text) -> Microsoft.Playwright.ILocator!
+Trailblazor.Testing.Playwright.TbGridLocator.RowActionsAsync(Trailblazor.Testing.Playwright.GridRowMatch! row) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Trailblazor.Testing.Playwright.RowActionInfo!>!>!
 Trailblazor.Testing.Playwright.TbGridLocator.RowByKey(string! key) -> Microsoft.Playwright.ILocator!
 Trailblazor.Testing.Playwright.TbGridLocator.RowCountAsync() -> System.Threading.Tasks.Task<int>!
 Trailblazor.Testing.Playwright.TbGridLocator.RowsAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string!>!>!>!
@@ -1039,6 +1051,9 @@ override Trailblazor.Testing.Playwright.HotkeyInfo.ToString() -> string!
 override Trailblazor.Testing.Playwright.OptionInfo.Equals(object? obj) -> bool
 override Trailblazor.Testing.Playwright.OptionInfo.GetHashCode() -> int
 override Trailblazor.Testing.Playwright.OptionInfo.ToString() -> string!
+override Trailblazor.Testing.Playwright.RowActionInfo.Equals(object? obj) -> bool
+override Trailblazor.Testing.Playwright.RowActionInfo.GetHashCode() -> int
+override Trailblazor.Testing.Playwright.RowActionInfo.ToString() -> string!
 override Trailblazor.Testing.Playwright.SavedFile.Equals(object? obj) -> bool
 override Trailblazor.Testing.Playwright.SavedFile.GetHashCode() -> int
 override Trailblazor.Testing.Playwright.SavedFile.ToString() -> string!
@@ -1053,6 +1068,8 @@ static Trailblazor.Testing.Playwright.HotkeyInfo.operator !=(Trailblazor.Testing
 static Trailblazor.Testing.Playwright.HotkeyInfo.operator ==(Trailblazor.Testing.Playwright.HotkeyInfo? left, Trailblazor.Testing.Playwright.HotkeyInfo? right) -> bool
 static Trailblazor.Testing.Playwright.OptionInfo.operator !=(Trailblazor.Testing.Playwright.OptionInfo? left, Trailblazor.Testing.Playwright.OptionInfo? right) -> bool
 static Trailblazor.Testing.Playwright.OptionInfo.operator ==(Trailblazor.Testing.Playwright.OptionInfo? left, Trailblazor.Testing.Playwright.OptionInfo? right) -> bool
+static Trailblazor.Testing.Playwright.RowActionInfo.operator !=(Trailblazor.Testing.Playwright.RowActionInfo? left, Trailblazor.Testing.Playwright.RowActionInfo? right) -> bool
+static Trailblazor.Testing.Playwright.RowActionInfo.operator ==(Trailblazor.Testing.Playwright.RowActionInfo? left, Trailblazor.Testing.Playwright.RowActionInfo? right) -> bool
 static Trailblazor.Testing.Playwright.SavedFile.operator !=(Trailblazor.Testing.Playwright.SavedFile? left, Trailblazor.Testing.Playwright.SavedFile? right) -> bool
 static Trailblazor.Testing.Playwright.SavedFile.operator ==(Trailblazor.Testing.Playwright.SavedFile? left, Trailblazor.Testing.Playwright.SavedFile? right) -> bool
 static Trailblazor.Testing.Playwright.SlowLink.UseSlowLinkAsync(this Microsoft.Playwright.IPage! page, System.TimeSpan delay) -> System.Threading.Tasks.Task!

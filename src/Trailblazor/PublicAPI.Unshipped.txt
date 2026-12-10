@@ -1,7 +1,1 @@
 #nullable enable
-Trailblazor.TbHotkey.IgnoreInTextFields.get -> bool
-Trailblazor.TbHotkey.IgnoreInTextFields.set -> void
-Trailblazor.TbRowAction<TItem>.Loading.get -> System.Func<TItem, bool>?
-Trailblazor.TbRowAction<TItem>.Loading.set -> void
-Trailblazor.TbRowAction<TItem>.LoadingLabel.get -> string?
-Trailblazor.TbRowAction<TItem>.LoadingLabel.set -> void

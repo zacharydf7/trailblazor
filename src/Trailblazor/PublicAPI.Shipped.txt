@@ -5892,6 +5892,8 @@ Trailblazor.TbHotkey.Disabled.set -> void
 Trailblazor.TbHotkey.DisposeAsync() -> System.Threading.Tasks.ValueTask
 Trailblazor.TbHotkey.Group.get -> string?
 Trailblazor.TbHotkey.Group.set -> void
+Trailblazor.TbHotkey.IgnoreInTextFields.get -> bool
+Trailblazor.TbHotkey.IgnoreInTextFields.set -> void
 Trailblazor.TbHotkey.Keys.get -> string!
 Trailblazor.TbHotkey.Keys.set -> void
 Trailblazor.TbHotkey.OnPress.get -> Microsoft.AspNetCore.Components.EventCallback
@@ -7195,6 +7197,10 @@ Trailblazor.TbRowAction<TItem>.Icon.get -> Trailblazor.Icon?
 Trailblazor.TbRowAction<TItem>.Icon.set -> void
 Trailblazor.TbRowAction<TItem>.Label.get -> string!
 Trailblazor.TbRowAction<TItem>.Label.set -> void
+Trailblazor.TbRowAction<TItem>.Loading.get -> System.Func<TItem, bool>?
+Trailblazor.TbRowAction<TItem>.Loading.set -> void
+Trailblazor.TbRowAction<TItem>.LoadingLabel.get -> string?
+Trailblazor.TbRowAction<TItem>.LoadingLabel.set -> void
 Trailblazor.TbRowAction<TItem>.OnClick.get -> Microsoft.AspNetCore.Components.EventCallback<TItem>
 Trailblazor.TbRowAction<TItem>.OnClick.set -> void
 Trailblazor.TbRowAction<TItem>.TbRowAction() -> void

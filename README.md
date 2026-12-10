@@ -18,7 +18,7 @@ beside what opens them.
   use it. The counts go through OpenTelemetry to the dashboard you already have, so features that are shown but never
   used stand out. Nothing is recorded until the app listens, and nothing about the user is recorded at all.
 
-Trailblazor is in development, and its latest release candidate, 1.0.0-rc.3, is on nuget.org. Try the components on
+Trailblazor is in development, and its latest release candidate, 1.0.0-rc.4, is on nuget.org. Try the components on
 the documentation site: https://trailblazor.dev/. `dotnet new trailblazor-app`, from the Trailblazor.Templates
 package, starts an app set up with Trailblazor; Getting Started lists the options. For a coding
 assistant, every page is also published as Markdown, listed in https://trailblazor.dev/llms.txt (or all in one file,

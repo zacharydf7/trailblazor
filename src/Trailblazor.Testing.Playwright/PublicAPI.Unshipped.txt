@@ -1,18 +1,1 @@
 #nullable enable
-Trailblazor.Testing.Playwright.RowActionInfo
-Trailblazor.Testing.Playwright.RowActionInfo.<Clone>$() -> Trailblazor.Testing.Playwright.RowActionInfo!
-Trailblazor.Testing.Playwright.RowActionInfo.Deconstruct(out string! Label, out bool Disabled, out bool Loading) -> void
-Trailblazor.Testing.Playwright.RowActionInfo.Disabled.get -> bool
-Trailblazor.Testing.Playwright.RowActionInfo.Disabled.init -> void
-Trailblazor.Testing.Playwright.RowActionInfo.Equals(Trailblazor.Testing.Playwright.RowActionInfo? other) -> bool
-Trailblazor.Testing.Playwright.RowActionInfo.Label.get -> string!
-Trailblazor.Testing.Playwright.RowActionInfo.Label.init -> void
-Trailblazor.Testing.Playwright.RowActionInfo.Loading.get -> bool
-Trailblazor.Testing.Playwright.RowActionInfo.Loading.init -> void
-Trailblazor.Testing.Playwright.RowActionInfo.RowActionInfo(string! Label, bool Disabled, bool Loading) -> void
-Trailblazor.Testing.Playwright.TbGridLocator.RowActionsAsync(Trailblazor.Testing.Playwright.GridRowMatch! row) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Trailblazor.Testing.Playwright.RowActionInfo!>!>!
-override Trailblazor.Testing.Playwright.RowActionInfo.Equals(object? obj) -> bool
-override Trailblazor.Testing.Playwright.RowActionInfo.GetHashCode() -> int
-override Trailblazor.Testing.Playwright.RowActionInfo.ToString() -> string!
-static Trailblazor.Testing.Playwright.RowActionInfo.operator !=(Trailblazor.Testing.Playwright.RowActionInfo? left, Trailblazor.Testing.Playwright.RowActionInfo? right) -> bool
-static Trailblazor.Testing.Playwright.RowActionInfo.operator ==(Trailblazor.Testing.Playwright.RowActionInfo? left, Trailblazor.Testing.Playwright.RowActionInfo? right) -> bool

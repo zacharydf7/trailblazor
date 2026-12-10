@@ -1,18 +1,1 @@
 #nullable enable
-Trailblazor.Testing.RowActionInfo
-Trailblazor.Testing.RowActionInfo.<Clone>$() -> Trailblazor.Testing.RowActionInfo!
-Trailblazor.Testing.RowActionInfo.Deconstruct(out string! Label, out bool Disabled, out bool Loading) -> void
-Trailblazor.Testing.RowActionInfo.Disabled.get -> bool
-Trailblazor.Testing.RowActionInfo.Disabled.init -> void
-Trailblazor.Testing.RowActionInfo.Equals(Trailblazor.Testing.RowActionInfo? other) -> bool
-Trailblazor.Testing.RowActionInfo.Label.get -> string!
-Trailblazor.Testing.RowActionInfo.Label.init -> void
-Trailblazor.Testing.RowActionInfo.Loading.get -> bool
-Trailblazor.Testing.RowActionInfo.Loading.init -> void
-Trailblazor.Testing.RowActionInfo.RowActionInfo(string! Label, bool Disabled, bool Loading) -> void
-Trailblazor.Testing.TbGridDriver.RowActionsAsync(Trailblazor.Testing.GridRowMatch! row) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Trailblazor.Testing.RowActionInfo!>!>!
-override Trailblazor.Testing.RowActionInfo.Equals(object? obj) -> bool
-override Trailblazor.Testing.RowActionInfo.GetHashCode() -> int
-override Trailblazor.Testing.RowActionInfo.ToString() -> string!
-static Trailblazor.Testing.RowActionInfo.operator !=(Trailblazor.Testing.RowActionInfo? left, Trailblazor.Testing.RowActionInfo? right) -> bool
-static Trailblazor.Testing.RowActionInfo.operator ==(Trailblazor.Testing.RowActionInfo? left, Trailblazor.Testing.RowActionInfo? right) -> bool
