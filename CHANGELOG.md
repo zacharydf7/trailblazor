@@ -10,6 +10,10 @@ site's Upgrading page is built from both.
 
 ### Renamed and removed
 
+#### 2026-12-10
+
+- The packages with Microsoft.AspNetCore.Components.Web 10.0.14 or later → 10.0.16 or later, since earlier 10.0 versions bring in Microsoft.Extensions.Validation with a denial-of-service vulnerability (CVE-2026-136568), which restore reports as an error under warnings-as-errors; an app updates its own ASP.NET Core package references, such as those the dotnet new template wrote, to 10.0.16, and the template now writes 10.0.16
+
 #### 2026-12-08
 
 - TbDialogContent\<TResult>.OnDismissAsync returning Task → returning ValueTask, as in protected override async ValueTask OnDismissAsync(DialogDismissReason reason); an override that isn't async returns new ValueTask(task). An override returning Task\<bool> used to compile, and left a dialog that couldn't be dismissed (#1030)

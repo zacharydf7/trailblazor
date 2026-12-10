@@ -10,7 +10,7 @@
   <ItemGroup>
     <PackageReference Include="Trailblazor" Version="TRAILBLAZOR_VERSION" />
     <!--#if (UseWebAssembly) -->
-    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="10.0.14" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="10.0.16" />
     <!--#endif -->
     <!--#if (telemetry) -->
     <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.20.1" />
