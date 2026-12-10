@@ -14938,9 +14938,9 @@ public static class ExampleCatalog
                     + "open dialogs clear, so the colors it samples aren't darkened.\n\n"
                     + "`EyedropperOpenChanged` is raised with `true` just before the eyedropper opens and with `false` "
                     + "once it closes, picked or not, so the app can minimize a dialog or move a panel out of the way "
-                    + "first. Keep the handler quick, with no awaited web request or database call: the browser lets "
-                    + "the eyedropper open only for a short time after the click, and a slow handler can stop it from "
-                    + "opening.",
+                    + "first. A picked color reaches `ValueChanged` before `false`. Keep the handler quick, with no "
+                    + "awaited web request or database call: the browser lets the eyedropper open only for a short "
+                    + "time after the click, and a slow handler can stop it from opening.",
                     typeof(ColorPickerEyedropperExample)),
                 new("clearing", "Clearing", "`Clearable` shows a button that sets the value to `null` and puts focus "
                     + "back in the text box. `Placeholder` shows while there's no color.",

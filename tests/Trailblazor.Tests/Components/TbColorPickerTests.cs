@@ -123,21 +123,20 @@ public class TbColorPickerTests : BunitContext
     }
 
     [Fact]
-    public async Task Eyedropper_ShouldTellTheAppBeforeItOpensAndOnceItCloses_WhenAColorIsPicked()
+    public async Task Eyedropper_ShouldTellTheAppBeforeItOpensAndAfterTheColorIsSet_WhenAColorIsPicked()
     {
-        List<bool> events = [];
+        List<string> events = [];
         var cut = RenderPicker("#336699", parameters => parameters
             .Add(picker => picker.EyedropperOpenChanged, (bool open) =>
             {
-                events.Add(open);
+                events.Add(open ? "opened" : $"closed after [{string.Join(", ", _changes)}]");
                 // A color set here is picked only if the eyedropper opens after the app hears it will.
                 Browser.PickedColor = open ? "#123456" : null;
             }));
 
         await cut.Find("[data-part=eyedropper]").ClickAsync(new());
 
-        Assert.Equal([true, false], events);
-        Assert.Equal(["#123456"], _changes);
+        Assert.Equal(["opened", "closed after [#123456]"], events);
     }
 
     [Fact]
@@ -151,6 +150,24 @@ public class TbColorPickerTests : BunitContext
 
         Assert.Equal([true, false], events);
         Assert.Empty(_changes);
+    }
+
+    [Fact]
+    public async Task Eyedropper_ShouldTellTheAppItClosed_WhenTakingThePickedColorThrows()
+    {
+        List<string> events = [];
+        Browser.PickedColor = "#123456";
+        var cut = Render<TbColorPicker>(parameters => parameters.Add(picker => picker.Label, "Accent")
+            .Add(picker => picker.ValueChanged, (string? color) =>
+            {
+                events.Add($"saving {color}");
+                throw new InvalidOperationException("Not saved");
+            })
+            .Add(picker => picker.EyedropperOpenChanged, (bool open) => events.Add(open ? "opened" : "closed")));
+
+        await cut.Find("[data-part=eyedropper]").ClickAsync(new());
+
+        Assert.Equal(["opened", "saving #123456", "closed"], events);
     }
 
     [Fact]

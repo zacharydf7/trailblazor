@@ -183,6 +183,10 @@ site's Upgrading page is built from both.
 
 ### Markup and behavior
 
+#### 2026-12-10
+
+- `TbColorPicker` raises `EyedropperOpenChanged` with `false` after a picked color reaches `ValueChanged`, not before, so an app that restores a dialog on close reads the new color (#1083).
+
 #### 2026-12-09
 
 - `TbActionColumn` shows each row's `TbRowAction`s in a `TbDataGrid` as small text buttons on one line, in a `role="toolbar"` (`data-part="actions"`) named "Actions for" and the row, which is one Tab stop with the arrow keys moving between its buttons. Each action is named with its row, and those that don't fit move into a menu named "More actions for" and the row. The header holds a hidden copy of the actions (`data-part="actions-ruler"`, with `data-ready` once the keys work) that sets the column's widest and narrowest widths and is measured once for all the rows (#1078).
