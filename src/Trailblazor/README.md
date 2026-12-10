@@ -26,4 +26,19 @@ The packages ship together, at one version:
 - **Trailblazor.PdfViewer.Testing.Playwright**: Playwright helpers that drive `TbPdfViewer` through its test
   contract.
 
+## Set up
+
+```shell
+dotnet add package Trailblazor --prerelease
+```
+
+Register the services in `Program.cs`, in both projects of an app with a `.Client` project:
+
+```csharp
+builder.Services.AddTrailblazor();
+```
+
+Then add `<TbStyles />` and `<TbThemeHead />` to the `<head>` in `App.razor`, `<TbRoot />` to the layout, and
+`@using Trailblazor` to `_Imports.razor`.
+
 Getting started, the component pages and the guides are at [trailblazor.dev](https://trailblazor.dev/).

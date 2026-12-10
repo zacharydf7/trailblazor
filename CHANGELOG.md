@@ -185,6 +185,7 @@ site's Upgrading page is built from both.
 
 #### 2026-12-10
 
+- Each package carries a README of its own, which nuget.org shows as its page: what the package is for, the packages it goes with, its install and setup lines, and its docs page on trailblazor.dev. Until now, every package carried the Trailblazor package's README (#1087).
 - `TbRowAction.Loading` shows an action as working in the rows it returns true for, as `TbButton.Loading` does. The row's button has `aria-busy`, a spinner and `data-loading`, and the action's menu item is off, with `aria-busy` and `data-loading`; both show `LoadingLabel` in place of the label. `data-loading` holds the action's `Label`, and a menu item has `data-disabled` when the action's `Disabled` turns it off. The column's width leaves room for both looks. Both kits' `RowActionsAsync(row)` list a row's actions with their labels and state, and `ChooseRowActionAsync` throws for a loading action, found by either of its labels (#1085).
 - In a short container, a `TbDataGrid` with `Fill` keeps room for its toolbar, its pager, and its header and three rows at the row height of its `Size`. A container that scrolls, such as a dialog's body, scrolls to them instead of the pager covering the rows. `--tb-data-grid-fill-min-rows` sets how many rows it keeps (#1086).
 - `TbHotkey.IgnoreInTextFields` keeps a hotkey from firing while focus is in a field people type in, such as a text field, a text area or a rich text editor, and leaves its keys to the field. Its marker carries `data-ignore-in-text-fields` (#1084).

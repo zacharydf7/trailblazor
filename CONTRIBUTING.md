@@ -520,7 +520,7 @@ The translations are machine-assisted, and each file's header says so until a na
   2. Add `Strings.<language>.resx`, named for the language's neutral culture, such as `pt` or `zh-Hans`, with every
      key translated and its placeholders kept, plus the forms its rule needs for each key whose `TbStrings` summary
      says it's asked for through `Plural`. Mark it machine-assisted in its header until it's reviewed.
-  3. Add the language to `TbResourceLocalizer.Languages`, the localization guide's list, `src/package-readme.md` and
+  3. Add the language to `TbResourceLocalizer.Languages`, the localization guide's list, `src/Trailblazor/README.md` and
      the CHANGELOG.
 
 ## The PDF viewer's script
@@ -584,8 +584,10 @@ API key is stored. That job runs in the `release` environment, which holds the n
 secret. nuget.org's trusted publishing policy names the repository, `release.yml` and that environment. Starting the
 workflow by hand packs the packages only, as a dry run.
 
-The packages link to trailblazor.dev, not to the repository. Their symbols embed the sources instead of using Source
-Link, which would point debuggers at the repository, so debugging into a package still shows its code.
+Each package packs the `README.md` beside its project as its nuget.org page: what it's for, the packages it goes
+with, its install and setup lines, and its docs page. A new package needs one. The packages link to trailblazor.dev,
+not to the repository. Their symbols embed the sources instead of using Source Link, which would point debuggers at
+the repository, so debugging into a package still shows its code.
 
 From 1.0, package validation also compares each package with the last stable release of the same major version,
 which the workflow finds from the `v*` tags and sets as `PackageValidationBaselineVersion`, so a break to shipped API

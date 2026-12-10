@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 
 namespace Trailblazor.Analyzers.Tests;
 
@@ -95,6 +96,43 @@ public partial class BuildTests
             folder.Delete(recursive: true);
         }
     }
+
+    [Fact]
+    public async Task Packages_ShouldEachCarryAReadmeTitledWithThePackage_WhenTheSolutionIsPacked()
+    {
+        var folder = Directory.CreateTempSubdirectory("trailblazor-readmes-");
+        try
+        {
+            var output = await Dotnet.RunAsync("pack", Path.Combine(Dotnet.RepositoryRoot, "Trailblazor.slnx"),
+                "--no-build", "--output", folder.FullName);
+
+            Assert.False(output.Contains(": error ", StringComparison.Ordinal), output);
+            var packed = Directory.GetFiles(folder.FullName, "*.nupkg").Select(ReadmeOf).ToList();
+            Assert.Equal(Packages.Order(), packed.Select(package => package.Id).Order());
+            Assert.All(packed, package => Assert.Equal(("README.md", $"# {package.Id}"),
+                (package.Readme, package.Title)));
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+
+        static (string Id, string? Readme, string Title) ReadmeOf(string path)
+        {
+            using var package = ZipFile.OpenRead(path);
+            var nuspec = XDocument.Load(package.Entries.Single(entry => entry.FullName.EndsWith(".nuspec")).Open());
+            var metadata = nuspec.Root!.Elements().Single(element => element.Name.LocalName == "metadata");
+            string? Value(string name) => metadata.Elements().SingleOrDefault(element => element.Name.LocalName == name)
+                ?.Value;
+            using var readme = new StreamReader(package.GetEntry("README.md")?.Open() ?? Stream.Null);
+            return (Value("id")!, Value("readme"), readme.ReadLine() ?? "");
+        }
+    }
+
+    private static readonly string[] Packages = ["Trailblazor", "Trailblazor.Icons.Generator",
+        "Trailblazor.Icons.Material", "Trailblazor.Icons.Tabler", "Trailblazor.PdfViewer",
+        "Trailblazor.PdfViewer.Server", "Trailblazor.PdfViewer.Testing", "Trailblazor.PdfViewer.Testing.Playwright",
+        "Trailblazor.Templates", "Trailblazor.Testing", "Trailblazor.Testing.Playwright", "Trailblazor.Testing.Server"];
 
     [GeneratedRegex(@"Mistakes\.razor\(\d+,\d+\): \w+ TB\d+")]
     private static partial Regex Reported();

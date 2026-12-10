@@ -15,8 +15,27 @@
     <ProjectReference Include="..\..\src\Trailblazor.Analyzers\Trailblazor.Analyzers.csproj" />
     <ProjectReference Include="..\..\src\Trailblazor\Trailblazor.csproj" />
     <ProjectReference Include="..\..\src\Trailblazor.PdfViewer\Trailblazor.PdfViewer.csproj" />
-    <!-- Built for the test that packs it as a tool. -->
+    <!-- Built for the tests that pack every package, and the generator as a tool. -->
     <ProjectReference Include="..\..\tools\Trailblazor.Icons.Generator\Trailblazor.Icons.Generator.csproj"
+                      ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\Trailblazor.Icons.Material\Trailblazor.Icons.Material.csproj"
+                      ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\Trailblazor.Icons.Tabler\Trailblazor.Icons.Tabler.csproj"
+                      ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\Trailblazor.PdfViewer.Server\Trailblazor.PdfViewer.Server.csproj"
+                      ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\Trailblazor.PdfViewer.Testing\Trailblazor.PdfViewer.Testing.csproj"
+                      ReferenceOutputAssembly="false" />
+    <ProjectReference
+        Include="..\..\src\Trailblazor.PdfViewer.Testing.Playwright\Trailblazor.PdfViewer.Testing.Playwright.csproj"
+        ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\Trailblazor.Templates\Trailblazor.Templates.csproj"
+                      ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\Trailblazor.Testing\Trailblazor.Testing.csproj"
+                      ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\Trailblazor.Testing.Playwright\Trailblazor.Testing.Playwright.csproj"
+                      ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\Trailblazor.Testing.Server\Trailblazor.Testing.Server.csproj"
                       ReferenceOutputAssembly="false" />
   </ItemGroup>
 
