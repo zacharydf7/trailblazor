@@ -228,6 +228,8 @@ test.describe("canvas budget", () => {
 
   test("goToPage_ShouldNotRenderPagesPassedOver_WhenAnotherTurnFollowsAtOnce", async ({ page }) => {
     const viewer = await openViewer(page, {}, thousand);
+    // Opening waits only for page 1, so let the other opening pages finish before recording.
+    await waitForIdle(viewer);
     const rendered = await viewer.recordEvents("tb-pdf-page-rendered");
 
     await viewer.host.evaluate(async (element: PdfViewerElement) => {
