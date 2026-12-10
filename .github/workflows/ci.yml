@@ -5,7 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
-  # Pushes test in Chromium only; this run and a manual one cover every browser.
+  # Pushes test in Chromium only; this run and a manual one add the other browsers in the legs job.
   schedule:
     - cron: "0 6 * * 1"
   workflow_dispatch:
@@ -26,8 +26,8 @@ jobs:
     env:
       # The unit tests write their coverage of the library in this job only.
       TRAILBLAZOR_COVERAGE: true
-      TRAILBLAZOR_BROWSERS: >-
-        ${{ (github.event_name == 'push' || github.event_name == 'pull_request') && 'chromium' || '' }}
+      # Three browsers in one job outrun its six-hour limit, so the legs job runs Firefox and WebKit.
+      TRAILBLAZOR_BROWSERS: chromium
     steps:
       - uses: actions/checkout@v7
         with:
@@ -39,7 +39,6 @@ jobs:
 
       - run: dotnet restore
       - run: dotnet build --configuration Release --no-restore
-      # An empty list installs every browser.
       - run: >-
           pwsh tests/Trailblazor.BrowserTests/bin/Release/net10.0/playwright.ps1 install --with-deps
           $TRAILBLAZOR_BROWSERS
@@ -67,11 +66,11 @@ jobs:
           }
       # The suites for the components a dock panel often holds run again with each page inside a panel that shows in a
       # browser window of its own, where a script that asks the page's window for something gives itself away. Run
-      # this way, the suites have no hang dump of their own, so the step has a time limit: 15 minutes for each browser
-      # of the run. A failed test in the step before doesn't keep this one from running, so neither hides the other.
+      # this way, the suites have no hang dump of their own, so the step has a time limit. A failed test in the step
+      # before doesn't keep this one from running, so neither hides the other. The legs job runs the same command.
       - if: ${{ !cancelled() && steps.tests.conclusion != 'skipped' }}
-        timeout-minutes: ${{ env.TRAILBLAZOR_BROWSERS == 'chromium' && 15 || 45 }}
-        run: >-
+        timeout-minutes: 15
+        run: &popped >-
           bash tests/Trailblazor.BrowserTests/rerun-failed.sh
           dotnet tests/Trailblazor.BrowserTests/bin/Release/net10.0/Trailblazor.BrowserTests.dll
           -class "*.TooltipTests" -class "*.PopoverTests" -class "*.MenuTests" -class "*.SelectTests"
@@ -210,8 +209,9 @@ jobs:
             src/pdf-viewer-core/test-results/
           if-no-files-found: ignore
 
-  # Once a week, and on a run started by hand, the browser tests run in Chromium in the other two render modes, and in
-  # WebKit on macOS, which is closer to Safari than WebKit on Linux. A failure in one leg doesn't stop the others.
+  # Once a week, and on a run started by hand, the browser tests run in Firefox and WebKit, in Chromium in the other two
+  # render modes, and in WebKit on macOS, which is closer to Safari than WebKit on Linux. A failure in one leg doesn't
+  # stop the others.
   legs:
     if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     name: ${{ matrix.leg }}
@@ -219,12 +219,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { leg: firefox, os: ubuntu-24.04, browser: firefox, mode: "" }
+          - { leg: webkit, os: ubuntu-24.04, browser: webkit, mode: "" }
           - { leg: webassembly, os: ubuntu-24.04, browser: chromium, mode: webassembly }
           - { leg: auto, os: ubuntu-24.04, browser: chromium, mode: auto }
           # Pinned, as Ubuntu is above: the WebKit build Playwright installs depends on the macOS release.
           - { leg: webkit-macos, os: macos-15, browser: webkit, mode: "" }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 120
+    # The WebAssembly leg's tests alone take more than two hours, and a stalled test stops the run by its hang dump.
+    timeout-minutes: 330
     env:
       TRAILBLAZOR_BROWSERS: ${{ matrix.browser }}
       TRAILBLAZOR_RENDER_MODE: ${{ matrix.mode }}
@@ -245,11 +248,18 @@ jobs:
       - if: runner.os == 'macOS'
         run: defaults write -g AppleKeyboardUIMode -int 2
       # Through dotnet test for the hang dump, as in the strict policy step.
-      - run: >-
+      - id: tests
+        run: >-
           bash tests/Trailblazor.BrowserTests/rerun-failed.sh
           dotnet test --configuration Release --no-build --project tests/Trailblazor.BrowserTests
-      # The PDF viewer's browser tests run in the other two render modes too, without retries, as on every push.
-      - if: ${{ !cancelled() && matrix.mode != '' }}
+      # The dock panel suites run in their own windows in Firefox and WebKit too, as in the build job.
+      - if: ${{ !cancelled() && steps.tests.conclusion != 'skipped' && matrix.mode == '' && runner.os == 'Linux' }}
+        timeout-minutes: 30
+        run: *popped
+        env:
+          TRAILBLAZOR_POPPED: 1
+      # The PDF viewer's browser tests run in every leg on Linux, without retries, as on every push.
+      - if: ${{ !cancelled() && runner.os == 'Linux' }}
         timeout-minutes: 30
         run: dotnet test --configuration Release --no-build --project tests/Trailblazor.PdfViewer.BrowserTests
       - if: ${{ !cancelled() }}
@@ -265,7 +275,7 @@ jobs:
           name: hang-logs-${{ matrix.leg }}
           path: TestResults/*_hang.log
           if-no-files-found: ignore
-      - if: failure() && matrix.mode != ''
+      - if: failure() && runner.os == 'Linux'
         uses: actions/upload-artifact@v4
         with:
           name: pdf-viewer-test-host-log-${{ matrix.leg }}
