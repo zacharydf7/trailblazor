@@ -123,7 +123,7 @@ built again when it mounts. Assert on the accessibility tree, such as Playwright
 | `data-decorative` | Present when the region is decorative |
 | `class` | `tb-pdf-region`, followed by the region's own CSS classes |
 | `data-page-rect` | `x,y,width,height` in the coordinates regions use |
-| `data-locked`, `data-selectable` | `true` or `false` |
+| `data-locked`, `data-selectable` | `true` or `false`: the region's own `Locked` and `Selectable`. A region with `data-decorative` can't be selected or moved, whatever they say |
 | `data-editable-when-read-only` | `true` if the user can still select and edit the region while the viewer is read-only, otherwise `false` |
 | `data-focus-order` | The region's focus order, `0` unless the application gave one. Arrow keys move focus from lower to higher, in reading order where they tie |
 | `aria-selected` | `true` or `false` |

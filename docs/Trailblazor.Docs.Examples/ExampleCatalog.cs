@@ -4220,6 +4220,8 @@ public static class ExampleCatalog
                     + "crew\" })`, and its text with `ToHaveAccessibleDescriptionAsync`. The fake viewer has no notes.",
                 "Both kits work through the viewer's test contract, `data-*` attributes such as "
                     + "`data-document-state` and `data-region-id` that ship in production, so tests need no timers.",
+                "A decorative region keeps the `data-selectable` and `data-locked` the app gave it, but its "
+                    + "`data-decorative` means the user can't select or move it, so check that first.",
             ],
             Telemetry =
             [
