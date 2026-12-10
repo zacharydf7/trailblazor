@@ -68,6 +68,11 @@ const dragThreshold = 4;
 
 const clamp = (value, low, high) => Math.min(Math.max(value, low), Math.max(low, high));
 
+// Whether the dialog, rather than a control in it, takes the focus as it opens. It is known before the dialog shows,
+// unlike which control would take it.
+const focusesItself = (dialog, options) => options.initialFocus === 'Dialog'
+    && !dialog.querySelector('[data-part="body"]')?.querySelector('[autofocus], [data-tb-autofocus]');
+
 // An element marked autofocus wins.
 function dialogFocusTarget(dialog, options) {
     const body = dialog.querySelector('[data-part="body"]');
@@ -193,7 +198,7 @@ function hide(dialog) {
     }
 }
 
-function show(dialog, modal, topLayer) {
+function show(dialog, modal, topLayer, keepsFocus = false) {
     if (!topLayer) {
         // Out of the top layer, it draws its own backdrop, under popups added to the page.
         dialog.removeAttribute('popover');
@@ -207,7 +212,12 @@ function show(dialog, modal, topLayer) {
         dialog.show();
     } else if (modal) {
         dialog.removeAttribute('popover');
+        // showModal would focus the first control, which WebKit rings even after a click and focusing it again can't
+        // undo. Marked autofocus, the dialog takes that focus itself, and the script then gives the control its own. A
+        // dialog that keeps the focus itself is left unmarked, since WebKit would ring it the same way.
+        dialog.autofocus = !keepsFocus;
         dialog.showModal();
+        dialog.autofocus = false;
     } else {
         // show() alone leaves a non-modal dialog out of the top layer; the manual popover puts it there.
         dialog.popover = 'manual';
@@ -319,7 +329,7 @@ export function openDialog(dialog, dotNet, options, outsidePopups, modal, window
     hold(blocked);
 
     dialog.dataset.windowState = windowState;
-    show(dialog, modal, topLayer);
+    show(dialog, modal, topLayer, windowState !== 'minimized' && focusesItself(dialog, options));
     // Whether it is modal now, which can change while it's open.
     const entry = { dialog, options, modal, topLayer, usable, goTo };
     stack.push(entry);
@@ -623,7 +633,7 @@ export function openDialog(dialog, dotNet, options, outsidePopups, modal, window
             hide(each.dialog);
         }
 
-        show(dialog, entry.modal, entry.topLayer);
+        show(dialog, entry.modal, entry.topLayer, focusesItself(dialog, entry.options));
         if (entry.modal) {
             focusWhenDrawn();
         } else {
@@ -759,7 +769,7 @@ export function openDialog(dialog, dotNet, options, outsidePopups, modal, window
             const focused = dialog.contains(page.activeElement) ? page.activeElement : null;
             entry.modal = modal;
             hide(dialog);
-            show(dialog, modal, entry.topLayer);
+            show(dialog, modal, entry.topLayer, !focused && focusesItself(dialog, options));
             // Opening again puts it above the others, so Escape goes to it first.
             stack.splice(stack.indexOf(entry), 1);
             stack.push(entry);

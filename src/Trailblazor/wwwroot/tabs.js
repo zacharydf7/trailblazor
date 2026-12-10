@@ -529,6 +529,8 @@ const skippedByTab = ':is(a, button, input, select, textarea, [role=tab], [role=
 // something, in a label, a legend or an element an aria-labelledby points at, doesn't count. Neither does a control Tab
 // skips because it shares one tab stop with others, such as the tabs before a nested list's selected one.
 export function startsWithControl(panel) {
+    // WebKit answers checkVisibility from its last layout, which new content from an enhanced navigation hasn't had.
+    panel.getBoundingClientRect();
     const names = element => element.id !== ''
         && panel.querySelector(`[aria-labelledby~="${CSS.escape(element.id)}"]`) !== null;
     // An element with display: contents has no box of its own, but what it holds still shows.

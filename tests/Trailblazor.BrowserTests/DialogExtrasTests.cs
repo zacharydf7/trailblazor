@@ -86,6 +86,29 @@ public class DialogExtrasTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal(keyboard, await cancel.EvaluateAsync<bool>("button => button.matches(':focus-visible')"));
     }
 
+    [Theory]
+    [MemberData(nameof(OpenedBy))]
+    public async Task Dialog_ShouldRingItselfOnlyForTheKeyboard_WhenItsInitialFocusIsTheDialog(string browser,
+        bool keyboard)
+    {
+        var page = await OpenAsync(browser, "/dialogs");
+        var about = page.GetByRole(AriaRole.Button, new() { Name = "About" });
+
+        if (keyboard)
+        {
+            await about.FocusAsync();
+            await page.Keyboard.PressAsync("Enter");
+        }
+        else
+        {
+            await about.ClickAsync();
+        }
+
+        var dialog = page.GetByRole(AriaRole.Dialog, new() { Name = "About" });
+        await Expect(dialog).ToBeFocusedAsync();
+        Assert.Equal(keyboard, await dialog.EvaluateAsync<bool>("dialog => dialog.matches(':focus-visible')"));
+    }
+
     public static TheoryData<string, bool> OpenedBy => new(
         from browser in AllBrowsers.Names from keyboard in new[] { true, false } select (browser, keyboard));
 
