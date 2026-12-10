@@ -665,7 +665,7 @@ public class TextFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Keyboard.TypeAsync("0");
         await Expect(phone).ToHaveValueAsync("(055) 512-3456 x789");
         Assert.Equal(2, await Caret(phone));
-        await phone.PressAsync("End");
+        await phone.PressAsync(LineEnd);
         foreach (var _ in "789")
         {
             await page.Keyboard.PressAsync("Backspace");
@@ -693,7 +693,7 @@ public class TextFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Keyboard.TypeAsync("3");
         await Expect(card).ToHaveValueAsync("3411 111111");
         Assert.Equal(1, await Caret(card));
-        await card.PressAsync("End");
+        await card.PressAsync(LineEnd);
         await page.Keyboard.TypeAsync("11111");
         await Expect(card).ToHaveValueAsync("3411 111111 11111");
         await card.BlurAsync();

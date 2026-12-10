@@ -529,7 +529,7 @@ public class ToolbarTests(BrowserFixture fixture) : BrowserTest(fixture)
         var search = page.GetByRole(AriaRole.Textbox, new() { Name = "Search notes" });
         await search.FocusAsync();
 
-        await page.Keyboard.PressAsync("End");
+        await page.Keyboard.PressAsync(LineEnd);
         await page.Keyboard.PressAsync("ArrowLeft");
 
         await Expect(search).ToBeFocusedAsync();

@@ -72,7 +72,7 @@ public class MentionInputTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Keyboard.TypeAsync("Thanks @an");
         await Expect(Listbox(page)).ToBeVisibleAsync();
 
-        await page.Keyboard.PressAsync("Home");
+        await page.Keyboard.PressAsync(LineStart);
 
         await Expect(Listbox(page)).ToBeHiddenAsync();
     }

@@ -103,7 +103,7 @@ public class RichTextEditorSuggestionTests(BrowserFixture fixture) : BrowserTest
         await Expect(list).ToBeHiddenAsync();
         await page.Keyboard.TypeAsync(" @a");
         await Expect(list).ToBeVisibleAsync();
-        await page.Keyboard.PressAsync("Home");
+        await page.Keyboard.PressAsync(LineStart);
 
         await Expect(list).ToBeHiddenAsync();
     }

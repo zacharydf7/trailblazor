@@ -77,12 +77,14 @@ public class HotkeysTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.GetByRole(AriaRole.Button, new() { Name = "Toggle Alt+D" }).ClickAsync();
         await Expect(page.Locator("[data-keys='Alt+D']")).Not.ToHaveAttributeAsync("data-disabled", "");
         await page.Locator("body").ClickAsync(new() { Position = new() { X = 1, Y = 1 } });
+        // Mod is Command on a Mac.
+        var mod = OperatingSystem.IsMacOS() ? "metaKey" : "ctrlKey";
 
-        await page.EvaluateAsync("""
+        await page.EvaluateAsync($$"""
             () => {
                 const press = init => document.body.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, ...init }));
                 press({ key: '∂', code: 'KeyD', altKey: true });
-                press({ key: ' ', code: 'Space', ctrlKey: true });
+                press({ key: ' ', code: 'Space', {{mod}}: true });
                 press({ key: '?', code: 'Slash', shiftKey: true });
             }
             """);
@@ -123,7 +125,7 @@ public class HotkeysTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await OpenReadyAsync(browser);
         var note = page.GetByRole(AriaRole.Textbox, new() { Name = "Note" });
         await note.FillAsync("ab");
-        await note.PressAsync("Home");
+        await note.PressAsync(LineStart);
 
         await note.PressAsync("Delete");
         await Expect(note).ToHaveValueAsync("b");
@@ -397,6 +399,7 @@ public class HotkeysTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Contains(new HotkeyInfo("General", "e Alt+E", "Edit"), hotkeys);
         Assert.Contains(new HotkeyInfo("Map", "Ctrl+Wheel", "Zoom"), hotkeys);
         await Expect(help.GetByText("Mod", new() { Exact = true })).ToHaveCountAsync(0);
+        await page.EvaluateAsync("() => delete document.documentElement.dataset.tbApple");
         await Expect(help.Locator(".tb-kbd__mod-other").First).ToBeVisibleAsync();
         await page.EvaluateAsync("() => document.documentElement.dataset.tbApple = ''");
         await Expect(help.Locator(".tb-kbd__mod-apple").First).ToBeVisibleAsync();

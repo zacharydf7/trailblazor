@@ -36,6 +36,11 @@ public abstract partial class BrowserTest(BrowserFixture fixture) : IAsyncDispos
     // may use inline handlers and styles of their own, and a contract test checks that the components' markup has none.
     protected static bool StrictPolicy { get; } = Environment.GetEnvironmentVariable("TRAILBLAZOR_CSP") == "strict";
 
+    // A text field on macOS takes Command and the arrow keys to the start or end of its line, and ignores Home and End.
+    protected static string LineStart { get; } = OperatingSystem.IsMacOS() ? "Meta+ArrowLeft" : "Home";
+
+    protected static string LineEnd { get; } = OperatingSystem.IsMacOS() ? "Meta+ArrowRight" : "End";
+
     // Why a test skips itself under the strict policy.
     protected const string UsesInlineContent =
         "It adds an inline style or handler of its own, which the strict Content Security Policy refuses.";

@@ -210,7 +210,7 @@ public class GridSelectTests(BrowserFixture fixture) : BrowserTest(fixture)
         var note = Grid(page).GetByRole(AriaRole.Textbox, new() { Name = "Note for Birch", Exact = true });
         await note.ClickAsync(new() { Modifiers = [KeyboardModifier.Shift] });
 
-        await page.Keyboard.PressAsync("Control+a");
+        await page.Keyboard.PressAsync("ControlOrMeta+a");
 
         Assert.Equal(5, await note.EvaluateAsync<int>("note => note.selectionEnd - note.selectionStart"));
     }
@@ -234,7 +234,7 @@ public class GridSelectTests(BrowserFixture fixture) : BrowserTest(fixture)
         var grid = Grid(page, "Numbers");
         await grid.GetByRole(AriaRole.Gridcell, new() { Name = "0", Exact = true }).FocusAsync();
 
-        await page.Keyboard.PressAsync("Control+a");
+        await page.Keyboard.PressAsync("ControlOrMeta+a");
 
         await Expect(grid.Locator("[aria-selected=true]")).ToHaveCountAsync(0);
         Assert.False(await NoTextSelectedAsync(page));
@@ -324,7 +324,7 @@ public class GridSelectTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await OpenReadyAsync(browser);
         var note = Grid(page).GetByRole(AriaRole.Textbox, new() { Name = "Note for Birch", Exact = true });
         await note.ClickAsync();
-        await page.Keyboard.PressAsync("Home");
+        await page.Keyboard.PressAsync(LineStart);
 
         await note.ClickAsync(new() { Modifiers = [KeyboardModifier.Shift] });
 
@@ -334,7 +334,7 @@ public class GridSelectTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         var free = Grid(page).GetByRole(AriaRole.Textbox, new() { Name = "Free note for Birch" });
         await free.ClickAsync();
-        await page.Keyboard.PressAsync("Home");
+        await page.Keyboard.PressAsync(LineStart);
         await free.ClickAsync(new() { Modifiers = [KeyboardModifier.Shift] });
 
         Assert.False(await NoTextSelectedAsync(page));

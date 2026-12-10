@@ -879,7 +879,8 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
         var phoneSearch = phone.GetByRole(AriaRole.Combobox, new() { Name = "Search" });
         await Expect(page.Locator("html[data-shortcuts]")).ToHaveCountAsync(1);
         await Expect(phone.Locator("html[data-shortcuts]")).ToHaveCountAsync(1);
-        await Expect(search).ToHaveAttributeAsync("aria-keyshortcuts", "/ Control+K");
+        await Expect(search).ToHaveAttributeAsync("aria-keyshortcuts",
+            OperatingSystem.IsMacOS() ? "/ Meta+K" : "/ Control+K");
 
         await page.Keyboard.PressAsync("/");
         await Expect(search).ToBeFocusedAsync();
@@ -887,7 +888,7 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Keyboard.PressAsync("/");
         await Expect(search).ToHaveValueAsync("/");
         await Expect(phoneSearch).ToBeHiddenAsync();
-        await phone.Keyboard.PressAsync("Control+k");
+        await phone.Keyboard.PressAsync("ControlOrMeta+k");
 
         await Expect(phoneSearch).ToBeFocusedAsync();
     }
@@ -900,7 +901,7 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.Locator("[data-command-palette='Command palette'] [data-part=hotkey]"))
             .ToHaveAttributeAsync("data-ready", "Mod+K");
 
-        await page.Keyboard.PressAsync("Control+k");
+        await page.Keyboard.PressAsync("ControlOrMeta+k");
 
         await Expect(page.GetByRole(AriaRole.Combobox, new() { Name = "Command palette" })).ToBeFocusedAsync();
         await Expect(page.GetByRole(AriaRole.Combobox, new() { Name = "Search" })).Not.ToBeFocusedAsync();

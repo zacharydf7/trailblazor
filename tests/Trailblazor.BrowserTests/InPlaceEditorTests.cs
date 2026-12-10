@@ -81,7 +81,7 @@ public class InPlaceEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Keyboard.PressAsync("Tab");
         await Expect(trailhead.Element.Locator("[data-part=save]")).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("Shift+Tab");
-        await page.Keyboard.PressAsync("End");
+        await page.Keyboard.PressAsync(LineEnd);
         await page.Keyboard.TypeAsync(" lot");
         await page.Locator("output").ClickAsync();
 

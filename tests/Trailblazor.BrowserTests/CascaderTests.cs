@@ -112,12 +112,12 @@ public class CascaderTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await field.PressSequentiallyAsync("ridge");
         await Expect(field).ToHaveAttributeAsync("aria-expanded", "true");
-        await field.PressAsync("Home");
+        await field.PressAsync(LineStart);
         Assert.Equal(0, await field.EvaluateAsync<int>("input => input.selectionStart"));
         await field.PressAsync("ArrowRight");
         await field.PressAsync("ArrowRight");
         Assert.Equal(2, await field.EvaluateAsync<int>("input => input.selectionStart"));
-        await field.PressAsync("End");
+        await field.PressAsync(LineEnd);
 
         Assert.Equal(5, await field.EvaluateAsync<int>("input => input.selectionStart"));
         await Expect(field).Not.ToHaveAttributeAsync("aria-activedescendant", new Regex("."));
