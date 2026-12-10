@@ -523,6 +523,97 @@ public class DataGridTests(BrowserFixture fixture) : DataGridKeysTests(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Grid_ShouldKeepItsHeaderAndThreeRowsAndScrollItsContainer_WhenAFillingGridsContainerIsShort(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/data-grid-fill");
+
+        // At each size, and under a filter row, the rows' box keeps its header and three rows, or the rows the app
+        // asks for, the pager sits below them, and the container scrolls to it.
+        foreach (var (grid, rows) in new[] { ("Small short trails", 3), ("Medium short trails", 3),
+            ("Large short trails", 3), ("Filtered short trails", 3), ("Five short trails", 5),
+            ("Short trails above actions", 3) })
+        {
+            var layout = await ScrollBox(page, grid).EvaluateAsync<string>("""
+                async (box, rows) => {
+                    const grid = box.closest('[data-part=grid]'), holder = grid.parentElement;
+                    const head = grid.querySelector('thead').getBoundingClientRect().height;
+                    const row = grid.querySelector('tbody tr').getBoundingClientRect().height;
+                    // The grid measures its header after it draws.
+                    for (let frame = 0; frame < 30 && Math.abs(box.getBoundingClientRect().height - head - rows * row)
+                        >= 1; frame++) {
+                        await new Promise(requestAnimationFrame);
+                    }
+
+                    holder.scrollTop = holder.scrollHeight;
+                    const pager = grid.querySelector('[data-part=pager]').getBoundingClientRect();
+                    return [Math.abs(box.getBoundingClientRect().height - head - rows * row) < 1,
+                        pager.top >= box.getBoundingClientRect().bottom - 1,
+                        holder.scrollHeight > holder.clientHeight,
+                        pager.bottom <= holder.getBoundingClientRect().bottom + 1].join(' ')
+                        + ` (box ${box.getBoundingClientRect().height}, head ${head}, row ${row})`;
+                }
+                """, rows);
+
+            Assert.True(layout.StartsWith("true true true true ", StringComparison.Ordinal), $"{grid}: {layout}");
+        }
+
+        // A grid that is a flex item, as in a full dialog's body, stops shrinking there, so its pager stays inside it
+        // and above what follows.
+        var above = await ScrollBox(page, "Short trails above actions").EvaluateAsync<bool[]>("""
+            box => {
+                const grid = box.closest('[data-part=grid]');
+                const pager = grid.querySelector('[data-part=pager]').getBoundingClientRect();
+                return [pager.bottom <= grid.getBoundingClientRect().bottom + 1,
+                    document.querySelector('[data-testid=Actions]').getBoundingClientRect().top >= pager.bottom - 1];
+            }
+            """);
+        Assert.Equal([true, true], above);
+
+        // A part the grid adds later, such as a refused delete's message, raises that floor too.
+        var added = await ScrollBox(page, "Short trails above actions").EvaluateAsync<bool[]>("""
+            async box => {
+                const grid = box.closest('[data-part=grid]');
+                const part = grid.insertBefore(document.createElement('div'), grid.firstChild);
+                part.style.minBlockSize = '3rem';
+                for (let frame = 0; frame < 3; frame++) {
+                    await new Promise(requestAnimationFrame);
+                }
+
+                const pager = grid.querySelector('[data-part=pager]').getBoundingClientRect();
+                const result = [pager.bottom <= grid.getBoundingClientRect().bottom + 1,
+                    document.querySelector('[data-testid=Actions]').getBoundingClientRect().top >= pager.bottom - 1];
+                part.remove();
+                return result;
+            }
+            """);
+        Assert.Equal([true, true], added);
+
+        // A grid that grew with its container shrinks with it again.
+        var follows = await ScrollBox(page, "Paged trails").EvaluateAsync<bool>("""
+            async box => {
+                const grid = box.closest('[data-part=grid]'), holder = grid.parentElement;
+                const frames = async () => {
+                    for (let frame = 0; frame < 3; frame++) {
+                        await new Promise(requestAnimationFrame);
+                    }
+                };
+                holder.style.blockSize = '30rem';
+                await frames();
+                holder.style.blockSize = '16rem';
+                await frames();
+                return Math.abs(grid.getBoundingClientRect().height - holder.clientHeight) < 1;
+            }
+            """);
+        Assert.True(follows);
+
+        // Printed, the rows' box holds every row.
+        await page.EmulateMediaAsync(new() { Media = Media.Print });
+        Assert.True(await ScrollBox(page, "Medium short trails")
+            .EvaluateAsync<bool>("box => box.scrollHeight <= box.clientHeight + 1"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Grid_ShouldRunABarUnderItsHeaderWithoutMovingTheRows_WhenRowsReload(string browser)
     {
         var page = await OpenAsync(browser, "/grid-reload");

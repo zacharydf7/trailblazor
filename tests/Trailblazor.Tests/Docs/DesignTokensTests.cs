@@ -45,7 +45,8 @@ public class DesignTokensTests
 
         Assert.Contains("--tb-table-row-height", Names("tb-table"));
         Assert.Equal(
-            ["--tb-data-grid-editable-outline-color", "--tb-data-grid-row-height", "--tb-data-grid-stripe-color"],
+            ["--tb-data-grid-editable-outline-color", "--tb-data-grid-fill-min-rows", "--tb-data-grid-row-height",
+                "--tb-data-grid-stripe-color"],
             Names("tb-data-grid"));
         Assert.Equal(["--tb-tabs-indicator-color", "--tb-tabs-indicator-size"], Names("tb-tabs"));
     }

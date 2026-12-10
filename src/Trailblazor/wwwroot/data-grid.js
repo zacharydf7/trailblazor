@@ -194,6 +194,7 @@ export function createDataGrid(table, waitForReorder) {
     // landing under them.
     const headers = headerRowOf(table);
     const scroll = table.parentElement;
+    const grid = scroll.parentElement;
     const measurePins = () => {
         const place = (cells, name) => cells.reduce((offset, cell, slot) => {
             table.style.setProperty(`--_tb-data-grid-pin-${name}${slot}`, `${offset}px`);
@@ -223,6 +224,20 @@ export function createDataGrid(table, waitForReorder) {
         const bottom = scrolls && table.tFoot ? `${table.tFoot.getBoundingClientRect().height}px` : '';
         if (scroll.style.scrollPaddingBlockEnd !== bottom) {
             scroll.style.scrollPaddingBlockEnd = bottom;
+        }
+
+        // A filling grid is at least as tall as its toolbar, its pager and its rows' box at that box's minimum height,
+        // so in a short container none of them spills out over what follows.
+        if (grid.classList.contains('tb-data-grid--fill')) {
+            const parts = [...grid.children].filter(child => ['static', 'relative', 'sticky']
+                .includes(getComputedStyle(child).position) && child.getClientRects().length > 0);
+            const extent = Math.max(...parts.map(part => part.getBoundingClientRect().bottom))
+                - grid.getBoundingClientRect().top;
+            const least = `${extent - scroll.getBoundingClientRect().height
+                + parseFloat(getComputedStyle(scroll).minBlockSize)}px`;
+            if (grid.style.getPropertyValue('--_tb-data-grid-fill-size') !== least) {
+                grid.style.setProperty('--_tb-data-grid-fill-size', least);
+            }
         }
     };
     // The box is a stop for Tab only when keys have something to scroll and cell navigation doesn't scroll it for them.
@@ -254,6 +269,9 @@ export function createDataGrid(table, waitForReorder) {
         [...headers.cells].filter(cell => cell.dataset.pinned).forEach(cell => resizes.observe(cell));
         resizes.observe(scroll);
         resizes.observe(table);
+        // A toolbar that wraps, or a part the grid adds, such as a refused delete's message, changes what a filling
+        // grid holds.
+        [...grid.children].filter(child => child !== scroll).forEach(child => resizes.observe(child));
         // The header always reports its size, so the padding is measured again even when nothing is left pinned.
         resizes.observe(table.tHead);
     };
@@ -334,18 +352,21 @@ export function createDataGrid(table, waitForReorder) {
         start: !!headers.querySelector('[data-pinned="start"]'), end: !!headers.querySelector('[data-pinned="end"]'),
     }));
     // Changes inside a header, such as its filter menu opening, leave the pins alone. Blazor rewrites the scroll
-    // box's style when the grid's height changes, which drops its padding.
+    // box's style when the grid's height changes, which drops its padding, and the grid's style when its Style
+    // changes, which drops its measured minimum. A part the grid adds is watched too.
     const columns = new MutationObserver(changes => {
-        if (changes.some(change => change.target === headers || change.attributeName === 'data-pinned')) {
+        if (changes.some(change => change.target === headers || change.attributeName === 'data-pinned'
+            || (change.target === grid && change.type === 'childList'))) {
             watchPins();
             edges.sync();
-        } else if (changes.some(change => change.target === scroll)) {
+        } else if (changes.some(change => change.target === scroll || change.target === grid)) {
             measurePins();
             syncScrollStop();
         }
     });
     columns.observe(headers, { childList: true, subtree: true, attributeFilter: ['data-pinned'] });
     columns.observe(scroll, { attributeFilter: ['style'] });
+    columns.observe(grid, { childList: true, attributeFilter: ['style'] });
     watchPins();
 
     const rowHeight = () => {

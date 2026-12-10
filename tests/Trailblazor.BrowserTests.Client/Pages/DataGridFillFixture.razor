@@ -1,7 +1,8 @@
 @page "/data-grid-fill"
 
-@* Filling grids with more rows than fit: one with a pager in a fixed-height box, and one in filling tabs inside a
-   flex column. *@
+@* Filling grids with more rows than fit: one with a pager in a fixed-height box, one in filling tabs inside a flex
+   column, and some with a pager in a box too short for their rows: at each size, under a filter row, keeping five
+   rows, and above actions. *@
 <div data-testid="Box" style="block-size: 16rem">
     <TbDataGrid TItem="string" Items="Trails" AriaLabel="Paged trails" KeySelector="trail => trail" Fill PageSize="30">
         <TbColumn Field="trail => trail" Title="Name" />
@@ -18,6 +19,35 @@
             </TbTab>
         </TbTabs>
     </div>
+</div>
+@foreach (var size in new[] { Size.Small, Size.Medium, Size.Large })
+{
+    <div style="block-size: 6rem; overflow: auto">
+        <TbDataGrid TItem="string" Items="Trails" AriaLabel="@($"{size} short trails")" KeySelector="trail => trail"
+                    Fill PageSize="30" Size="size">
+            <TbColumn Field="trail => trail" Title="Name" />
+        </TbDataGrid>
+    </div>
+}
+<div style="block-size: 6rem; overflow: auto">
+    <TbDataGrid TItem="string" Items="Trails" AriaLabel="Filtered short trails" KeySelector="trail => trail" Fill
+                PageSize="30" FilterMode="GridFilterMode.Row">
+        <TbColumn Field="trail => trail" Title="Name" Filterable />
+    </TbDataGrid>
+</div>
+<div style="block-size: 6rem; overflow: auto; --tb-data-grid-fill-min-rows: 5">
+    <TbDataGrid TItem="string" Items="Trails" AriaLabel="Five short trails" KeySelector="trail => trail" Fill
+                PageSize="30">
+        <TbColumn Field="trail => trail" Title="Name" />
+    </TbDataGrid>
+</div>
+@* As a full dialog's body holds a grid above its actions. *@
+<div style="display: flex; flex-direction: column; block-size: 8rem; overflow: auto">
+    <TbDataGrid TItem="string" Items="Trails" AriaLabel="Short trails above actions" KeySelector="trail => trail" Fill
+                PageSize="30">
+        <TbColumn Field="trail => trail" Title="Name" />
+    </TbDataGrid>
+    <p data-testid="Actions" style="margin: 0">Save</p>
 </div>
 
 @code {

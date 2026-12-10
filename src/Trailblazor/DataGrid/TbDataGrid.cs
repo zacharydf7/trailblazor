@@ -588,7 +588,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     /// <summary>Makes the grid as tall as its container, which needs a height of its own, as a full or maximized
     /// dialog's body has. The rows scroll in the room the toolbar and pager leave, under a header that stays in view.
-    /// </summary>
+    /// In a short container, the grid keeps room for its header and three rows, and a container that scrolls, such as
+    /// a dialog's body, scrolls instead; <c>--tb-data-grid-fill-min-rows</c> sets how many rows it keeps.</summary>
     [Parameter]
     public bool Fill { get; set; }
 

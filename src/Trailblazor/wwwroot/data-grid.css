@@ -37,16 +37,30 @@
         overflow: auto;
     }
 
-    /* A filling grid is as tall as its container, and its rows' box takes the room the toolbar and pager leave. */
+    /* A filling grid is as tall as its container, and its rows' box takes the room the toolbar and pager leave. Its
+       script measures its minimum height from what it holds, since only Chromium sizes the grid by its content here.
+    */
     .tb-data-grid--fill {
         display: flex;
         flex-direction: column;
         block-size: 100%;
-        min-block-size: 0;
+        min-block-size: var(--_tb-data-grid-fill-size, 0);
     }
 
+    /* A scroll box would shrink to nothing in a short container, so it keeps its header and a few rows. */
     .tb-data-grid--fill > .tb-data-grid__scroll {
+        --_tb-data-grid-fill-row: var(--tb-table-row-height);
         flex: 1;
+        min-block-size: calc(var(--_tb-data-grid-header-size, var(--_tb-data-grid-fill-row))
+            + var(--tb-data-grid-fill-min-rows, 3) * var(--_tb-data-grid-fill-row));
+    }
+
+    .tb-data-grid--fill.tb-data-grid--small > .tb-data-grid__scroll {
+        --_tb-data-grid-fill-row: max(1.875rem, calc(var(--tb-table-row-height) - 0.75rem));
+    }
+
+    .tb-data-grid--fill.tb-data-grid--large > .tb-data-grid__scroll {
+        --_tb-data-grid-fill-row: calc(var(--tb-table-row-height) + 0.5rem);
     }
 
     .tb-data-grid__scroll:focus-visible {

@@ -21345,7 +21345,10 @@ public static class ExampleCatalog
                     + "`ScrollToAsync` goes to the page that holds a row and scrolls to it.",
                     typeof(DataGridHeightExample)),
                 new("fill", "Filling a container", "`Fill` makes the grid as tall as its container, which needs a "
-                    + "height of its own, as a full dialog's body has. The rows scroll in the room the pager leaves.",
+                    + "height of its own, as a full dialog's body has. The rows scroll in the room the pager leaves. "
+                    + "In a short container, the grid keeps room for its header and three rows, at the row height "
+                    + "of its `Size`, and a container that scrolls, such as a dialog's body or a filling tab's panel, "
+                    + "scrolls instead. Set `--tb-data-grid-fill-min-rows` to keep more or fewer rows.",
                     typeof(DataGridFillExample)),
                 new("virtual-rows", "Virtual rows", "With `Virtualize` and a `Height` or `Fill`, only the rows in "
                     + "view are drawn, so the grid can hold thousands of rows without pages. `ScrollToAsync` scrolls "
