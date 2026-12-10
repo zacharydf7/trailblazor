@@ -53,6 +53,7 @@ const applies = (hotkey, shortcut, focus, modal, event) => hotkey.marker.isConne
     && !hotkey.marker.hasAttribute('data-disabled')
     && !isHeld(hotkey.marker)
     && !(shortcut.characterKey && focus?.closest(typing))
+    && !(hotkey.marker.hasAttribute('data-ignore-in-text-fields') && focus?.closest(typedInSelector))
     && (!modal || modal.contains(hotkey.marker))
     && (focus?.closest('dialog, [data-tb-own-hotkeys]')?.contains(hotkey.marker) ?? true)
     && (hotkey.scope === 'Page' ? !keptByTheField(hotkey, shortcut, focus, event)

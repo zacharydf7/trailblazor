@@ -219,6 +219,26 @@ public class HotkeysTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task PageHotkey_ShouldFireOnlyOutsideFieldsPeopleTypeIn_WhenItIgnoresTextFields(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var note = page.GetByRole(AriaRole.Textbox, new() { Name = "Note" });
+        var story = page.GetByRole(AriaRole.Textbox, new() { Name = "Story" });
+        // The editor takes typing only once its script attaches.
+        await Expect(story).ToHaveAttributeAsync("data-ready", "");
+
+        // Mod+D stays out of a text field and a rich text editor, while F2 still fires from both.
+        await note.PressAsync("ControlOrMeta+D");
+        await note.PressAsync("F2");
+        await story.PressAsync("ControlOrMeta+D");
+        await story.PressAsync("F2");
+        await page.Locator("body").ClickAsync(new() { Position = new() { X = 1, Y = 1 } });
+        await page.Keyboard.PressAsync("ControlOrMeta+D");
+
+        await Expect(page.GetByTestId("pressed")).ToHaveTextAsync("rename, rename, duplicate");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task PageHotkey_ShouldFireInAField_WhenItsKeyIsAFunctionKey(string browser)
     {
         var page = await OpenReadyAsync(browser);

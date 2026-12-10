@@ -1,1 +1,3 @@
 #nullable enable
+Trailblazor.TbHotkey.IgnoreInTextFields.get -> bool
+Trailblazor.TbHotkey.IgnoreInTextFields.set -> void

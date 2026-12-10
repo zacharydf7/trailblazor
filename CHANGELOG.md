@@ -186,6 +186,7 @@ site's Upgrading page is built from both.
 #### 2026-12-10
 
 - In a short container, a `TbDataGrid` with `Fill` keeps room for its toolbar, its pager, and its header and three rows at the row height of its `Size`. A container that scrolls, such as a dialog's body, scrolls to them instead of the pager covering the rows. `--tb-data-grid-fill-min-rows` sets how many rows it keeps (#1086).
+- `TbHotkey.IgnoreInTextFields` keeps a hotkey from firing while focus is in a field people type in, such as a text field, a text area or a rich text editor, and leaves its keys to the field. Its marker carries `data-ignore-in-text-fields` (#1084).
 - `TbColorPicker` raises `EyedropperOpenChanged` with `false` after a picked color reaches `ValueChanged`, not before, so an app that restores a dialog on close reads the new color (#1083).
 
 #### 2026-12-09

@@ -40,6 +40,17 @@ public class TbHotkeyTests : BunitContext
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Render_ShouldMarkTheHotkeyForItsScript_WhenGivenIgnoreInTextFields(bool ignore)
+    {
+        var cut = Render<TbHotkey>(parameters => parameters.Add(hotkey => hotkey.Keys, "Mod+D")
+            .Add(hotkey => hotkey.IgnoreInTextFields, ignore));
+
+        Assert.Equal(ignore, cut.Find("[data-part=hotkey]").HasAttribute("data-ignore-in-text-fields"));
+    }
+
+    [Theory]
     [InlineData("Mod+", "can't read the keys")]
     [InlineData("Hyper+S", "can't read the keys")]
     [InlineData("g", "is a key people type")]

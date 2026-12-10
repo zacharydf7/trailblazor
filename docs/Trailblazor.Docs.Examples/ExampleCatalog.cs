@@ -18318,6 +18318,14 @@ public static class ExampleCatalog
                     + "`data-tb-own-hotkeys` to the element around it. While focus is inside, only the hotkeys inside "
                     + "fire, as in a non-modal dialog.",
                     typeof(HotkeysScopeExample)),
+                new("text-fields", "Keys that stay out of text fields", "`IgnoreInTextFields` keeps a hotkey from "
+                    + "firing while focus is in a field people type in, such as a text field, a text area or a rich "
+                    + "text editor, and leaves its keys to the field and the browser. Sliders, checkboxes, radio "
+                    + "buttons and selects don't count. Without it, a page hotkey still fires there, apart from the "
+                    + "keys that edit text, so Mod+S or F2 works from a form. Use it for a hotkey that acts on "
+                    + "something outside the field, such as duplicating the selected rows, and give that hotkey keys "
+                    + "the browser doesn't use.",
+                    typeof(HotkeysFieldsExample)),
                 new("alternates-and-entries", "Alternate keys and keys handled elsewhere", "Separate alternate keys "
                     + "with spaces, as in `Keys=\"Alt+Shift+F Alt+Shift+T\"`: each runs `OnPress`, and the help lists "
                     + "them in one row, joined by \"or\" (`Labels.Or`). A `TbHotkeyEntry` lists keys or a gesture "
@@ -18400,6 +18408,9 @@ public static class ExampleCatalog
                 "In Playwright, `PressAsync` waits until the `OnPress` of the hotkey that fired has run, which its "
                     + "marker counts in `data-commits`.",
                 "Focus what the hotkey needs first, such as a field inside a `Parent` hotkey's element.",
+                "bUnit's `PressAsync` fires a hotkey wherever focus is, so check `IgnoreInTextFields` in Playwright: "
+                    + "focus the field, call `PressAsync` and check that nothing ran. `PressAsync` returns at once "
+                    + "when no hotkey fires.",
                 "In bUnit, `await cut.Tb().Hotkey(\"Alt+Shift+S\").PressAsync()` runs the hotkey as a press would.",
                 "`Hotkey(keys)` takes all of a hotkey's `Keys` or one of its alternates; in Playwright it presses the "
                     + "one named, or the first.",

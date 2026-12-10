@@ -10,6 +10,7 @@
 @* The marker shows nothing. It stands where the hotkey is, which sets its scope, and its script tells it of presses. *@
 <span @ref="_marker" @attributes="AdditionalAttributes" hidden data-part="hotkey" data-keys="@Chords"
       data-disabled="@(Disabled ? "" : null)" data-allow-editing-key="@(AllowEditingKey ? "" : null)"
+      data-ignore-in-text-fields="@(IgnoreInTextFields ? "" : null)"
       data-commits="@(RendererInfo.IsInteractive ? _commits : null)"
       class="@ClassNames.Join("tb-hotkey", Class)" style="@Style" @ontbhotkey="PressAsync"></span>
 
@@ -61,6 +62,13 @@
     /// key, such as undo, then doesn't happen.</summary>
     [Parameter]
     public bool AllowEditingKey { get; set; }
+
+    /// <summary>Keeps the hotkey from firing while focus is in a field people type in, such as a text field, a text
+    /// area or a rich text editor, so its keys reach the field and the browser as if the hotkey weren't there. Suits a
+    /// hotkey that acts on something outside the field, such as an Alt+Shift+D that duplicates the selected rows; pick
+    /// keys the browser doesn't use, since in a field the browser still acts on them.</summary>
+    [Parameter]
+    public bool IgnoreInTextFields { get; set; }
 
     /// <summary>Stops the hotkey from firing, such as when people have turned it off. The keys then reach the page.
     /// </summary>

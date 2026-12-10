@@ -63,6 +63,9 @@
     <div><div><div><div><div><div>
         <TbHotkey Keys="Mod+B" OnPress="@(() => _pressed.Add("page bold"))" />
     </div></div></div></div></div></div>
+    @* A page hotkey that leaves fields people type in alone, and a rich text editor to type in. *@
+    <TbHotkey Keys="Mod+D" IgnoreInTextFields OnPress="@(() => _pressed.Add("duplicate"))" />
+    <TbRichTextEditor AriaLabel="Story" />
     <output data-testid="pressed">@string.Join(", ", _pressed)</output>
 </div>
 

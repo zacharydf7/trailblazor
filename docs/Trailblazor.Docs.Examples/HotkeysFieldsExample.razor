@@ -1,0 +1,12 @@
+@* Alt+Shift+D duplicates the stop from anywhere but the stop note, which keeps the keys while focus is in it. *@
+<TbStack Gap="3">
+    <TbHotkey Keys="Alt+Shift+D" IgnoreInTextFields Description="Duplicate the stop" OnPress="() => _stops++" />
+    <TbText>Outside the stop note, press <TbKbd Keys="Alt+Shift+D" /> to duplicate the stop.</TbText>
+    <TbTextField Label="Stop note" @bind-Value="_note" />
+    <output aria-label="Stops">Stops: @_stops</output>
+</TbStack>
+
+@code {
+    private string? _note;
+    private int _stops = 1;
+}
