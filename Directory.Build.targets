@@ -10,4 +10,35 @@
     </ItemGroup>
   </Target>
 
+  <!-- A package records each static web asset's file time to the second, but a zip keeps file times only in
+       two-second steps, so an asset written on an odd second comes out of the package a second older. In Development,
+       ASP.NET then takes it for an edited file and sends it in full on every visit, so an asset's odd-second time is
+       moved to the next even second before the assets are defined. The target runs after the projects' own targets
+       that add assets, which come first in the import order. -->
+  <Target Name="EvenStaticWebAssetTimes" BeforeTargets="ResolveProjectStaticWebAssets"
+          Condition="'$(IsPackable)' == 'true' and '$(NoBuild)' != 'true' and '$(DesignTimeBuild)' != 'true'">
+    <EvenFileTimes Files="@(Content)" />
+  </Target>
+
+  <UsingTask TaskName="EvenFileTimes" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Files ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        foreach (var file in Files)
+        {
+            var path = file.GetMetadata("FullPath");
+            var time = File.GetLastWriteTimeUtc(path);
+            if (time.Second % 2 == 1)
+            {
+                var second = new DateTime(time.Ticks - time.Ticks % TimeSpan.TicksPerSecond, DateTimeKind.Utc);
+                File.SetLastWriteTimeUtc(path, second.AddSeconds(1));
+            }
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
 </Project>

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO.Compression;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
@@ -129,10 +130,47 @@ public partial class BuildTests
         }
     }
 
+    // In Development, an asset whose recorded time differs from its file's is taken for an edited one and sent in full.
+    [Theory]
+    [InlineData("Trailblazor")]
+    [InlineData("Trailblazor.PdfViewer")]
+    public async Task Package_ShouldRecordEachAssetsTimeAsItsZipEntryKeepsIt_WhenPacked(string project)
+    {
+        var folder = Directory.CreateTempSubdirectory("trailblazor-asset-times-");
+        try
+        {
+            var path = Path.Combine(Dotnet.RepositoryRoot, "src", project, $"{project}.csproj");
+            await Dotnet.RunAsync("pack", path, "--no-build", "--output", folder.FullName);
+
+            using var package = ZipFile.OpenRead(Assert.Single(Directory.GetFiles(folder.FullName, "*.nupkg")));
+            var props = XDocument.Load(package.GetEntry("build/Microsoft.AspNetCore.StaticWebAssets.props")!.Open());
+            var assets = props.Descendants().Where(element => element.Name.LocalName == "StaticWebAsset").ToList();
+            Assert.NotEmpty(assets);
+            // NuGet writes a zip entry's UTC time with no zone and .NET reads it as local, so raw fields are compared.
+            Assert.All(assets, asset =>
+            {
+                var entry = package.GetEntry(EntryOf(asset.Attribute("Include")!.Value))!;
+                var recorded = DateTime.Parse(asset.Elements().Single(element => element.Name.LocalName ==
+                    "LastWriteTime").Value, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal);
+                Assert.Equal((entry.FullName, recorded), (entry.FullName, entry.LastWriteTime.DateTime));
+            });
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+
+        static string EntryOf(string include) =>
+            "staticwebassets/" + AssetPath().Match(include).Groups[1].Value.Replace('\\', '/');
+    }
+
     private static readonly string[] Packages = ["Trailblazor", "Trailblazor.Icons.Generator",
         "Trailblazor.Icons.Material", "Trailblazor.Icons.Tabler", "Trailblazor.PdfViewer",
         "Trailblazor.PdfViewer.Server", "Trailblazor.PdfViewer.Testing", "Trailblazor.PdfViewer.Testing.Playwright",
         "Trailblazor.Templates", "Trailblazor.Testing", "Trailblazor.Testing.Playwright", "Trailblazor.Testing.Server"];
+
+    [GeneratedRegex(@"staticwebassets\\(.+?)'\)\)$")]
+    private static partial Regex AssetPath();
 
     [GeneratedRegex(@"Mistakes\.razor\(\d+,\d+\): \w+ TB\d+")]
     private static partial Regex Reported();

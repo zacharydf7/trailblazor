@@ -56,6 +56,16 @@
             <a href="guides/getting-started#other-setups">Other setups</a>.
         </TbText>
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
+            In Development, the stylesheet or a script downloads in full on every visit
+        </TbText>
+        <TbText>
+            Up to 1.0.0-rc.3, the packages recorded the time of some of their files a second later than the time
+            those files have once unpacked. ASP.NET's Development server takes such a file for an edited one: it
+            compresses it again for each request and gives it a new ETag, so the browser's cached copy never matches.
+            Published apps aren't affected. On those versions, set <code>"ReloadStaticAssetsAtRuntime": false</code> in
+            <code>appsettings.Development.json</code>; static files you edit then don't reload until the app restarts.
+        </TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
             "An unhandled error has occurred" shows at the bottom of every page
         </TbText>
         <TbText>
