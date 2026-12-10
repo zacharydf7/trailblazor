@@ -1,7 +1,7 @@
 @page "/grid-action-column"
 
 @* A hundred rows of actions in a small grid, with or without cell navigation, in a box whose width a test sets. Hike 3
-   can't be archived, and only even hikes can be shared. *@
+   can't be archived, only even hikes can be shared, and Hike 4 is being copied, under a longer label. *@
 <button id="before">Before</button>
 <div id="box" style="inline-size: @Width">
     <TbDataGrid TItem="Hike" Items="_hikes" AriaLabel="Hikes" KeySelector="hike => hike.Id" Size="Size.Small"
@@ -9,7 +9,8 @@
         <TbColumn Field="hike => hike.Name" />
         <TbActionColumn TItem="Hike" Title="Actions" Id="actions">
             <TbRowAction TItem="Hike" Label="Edit" OnClick="hike => Choose(hike, Edit)" />
-            <TbRowAction TItem="Hike" Label="Copy" OnClick="hike => Choose(hike, Copy)" />
+            <TbRowAction TItem="Hike" Label="Copy" Loading="hike => hike.Id == 4" LoadingLabel="Copying the hike"
+                         OnClick="hike => Choose(hike, Copy)" />
             <TbRowAction TItem="Hike" Label="Share" Visible="hike => hike.Id % 2 == 0"
                          OnClick="hike => Choose(hike, Share)" />
             <TbRowAction TItem="Hike" Label="Archive" Disabled="hike => hike.Id == 3"

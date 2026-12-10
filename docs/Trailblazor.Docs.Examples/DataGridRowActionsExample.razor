@@ -2,14 +2,14 @@
     <TbDataGrid TItem="Trail" Items="_trails" AriaLabel="Upkeep" KeySelector="trail => trail.Id">
         <TbColumn Field="trail => trail.Name" />
         <TbColumn Field="trail => trail.Status" />
-        <TbActionColumn TItem="Trail" Title="Actions" Width="12rem">
+        <TbActionColumn TItem="Trail" Title="Actions" Width="14rem">
             <TbRowAction TItem="Trail" Label="View" OnClick="@(trail => _done = $"Viewed {trail.Name}")" />
+            <TbRowAction TItem="Trail" Label="Report" Disabled="trail => trail.Status == Closed"
+                         Loading="trail => trail.Reporting" LoadingLabel="Reporting" OnClick="Report" />
             <TbRowAction TItem="Trail" Label="Close" Visible="trail => trail.Status == Open"
                          OnClick="@(trail => SetStatus(trail, Closed))" />
             <TbRowAction TItem="Trail" Label="Reopen" Visible="trail => trail.Status == Closed"
                          OnClick="@(trail => SetStatus(trail, Open))" />
-            <TbRowAction TItem="Trail" Label="Report" Disabled="trail => trail.Status == Closed"
-                         OnClick="@(trail => _done = $"Reported {trail.Name}")" />
             <TbRowAction TItem="Trail" Label="Delete" Icon="ExampleIcons.Trash" Tone="Tone.Danger" OnClick="Delete" />
         </TbActionColumn>
     </TbDataGrid>
@@ -30,8 +30,16 @@
 
     private void SetStatus(Trail trail, string status)
     {
-        _trails = [.. _trails.Select(each => each.Id == trail.Id ? each with { Status = status } : each)];
+        Replace(trail, each => each with { Status = status });
         _done = $"{status} {trail.Name}";
+    }
+
+    private async Task Report(Trail trail)
+    {
+        Replace(trail, each => each with { Reporting = true });
+        await Task.Delay(1500);
+        Replace(trail, each => each with { Reporting = false });
+        _done = $"Reported {trail.Name}";
     }
 
     private void Delete(Trail trail)
@@ -40,5 +48,8 @@
         _done = $"Deleted {trail.Name}";
     }
 
-    private sealed record Trail(int Id, string Name, string Status);
+    private void Replace(Trail trail, Func<Trail, Trail> change) =>
+        _trails = [.. _trails.Select(each => each.Id == trail.Id ? change(each) : each)];
+
+    private sealed record Trail(int Id, string Name, string Status, bool Reporting = false);
 }

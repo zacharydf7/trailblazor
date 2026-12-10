@@ -206,6 +206,69 @@ public class TbActionColumnTests : BunitContext
     }
 
     [Fact]
+    public void Loading_ShouldShowABusyButtonUnderItsLoadingLabel_WhenItReturnsTrueForTheRow()
+    {
+        var cut = RenderGrid(Hikes, Action("Edit"),
+            Action("Outputs", loading: hike => hike.Archived, loadingLabel: "Zipping outputs"));
+
+        var loading = Actions(cut, "2").QuerySelectorAll("button")[1];
+        Assert.Equal(["true", "Zipping outputs Fern Gully", "Zipping outputs"],
+            [loading.GetAttribute("aria-busy"), loading.GetAttribute("aria-label"), loading.TextContent.Trim()]);
+        Assert.NotNull(loading.QuerySelector("[data-part=spinner]"));
+        var idle = Actions(cut, "1").QuerySelectorAll("button")[1];
+        Assert.Equal([null, "Outputs Cedar Flats"], [idle.GetAttribute("aria-busy"), idle.GetAttribute("aria-label")]);
+    }
+
+    [Theory]
+    [InlineData(3)]
+    [InlineData(1)]
+    public async Task RowActionsAsync_ShouldReportEachActionsLabelAndState_WhenTheRowShowsThemAsButtonsOrInAMenu(
+        int fit)
+    {
+        var cut = RenderGrid(Hikes, Action("Edit"), Action("Restore", disabled: hike => !hike.Archived),
+            Action("Outputs", loading: hike => hike.Archived, loadingLabel: "Zipping outputs"));
+        await FitAsync(cut, fit);
+
+        var actions = await cut.Tb().Grid("Hikes").RowActionsAsync(GridRowMatch.Key("2"));
+
+        Assert.Equal([new("Edit", false, false), new("Restore", false, false),
+            new RowActionInfo("Zipping outputs", false, true)], actions);
+        Assert.Equal(new RowActionInfo("Restore", true, false),
+            (await cut.Tb().Grid("Hikes").RowActionsAsync(GridRowMatch.Key("1")))[1]);
+    }
+
+    [Theory]
+    [InlineData(3, "Zipping outputs")]
+    [InlineData(1, "Zipping outputs")]
+    [InlineData(3, "Outputs")]
+    [InlineData(1, "Outputs")]
+    public async Task ChooseRowActionAsync_ShouldThrow_WhenTheActionIsLoadingForTheRow(int fit, string label)
+    {
+        var zipped = false;
+        var cut = RenderGrid(Hikes, Action("Edit"), Action("Copy"), Action("Outputs", loading: hike => hike.Archived,
+            loadingLabel: "Zipping outputs", onClick: _ => zipped = true));
+        await FitAsync(cut, fit);
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            cut.Tb().Grid("Hikes").ChooseRowActionAsync("Fern Gully", label));
+
+        Assert.Contains("is loading", error.Message);
+        Assert.False(zipped);
+    }
+
+    [Fact]
+    public void Ruler_ShouldMeasureBothLooksOfAnActionThatCanLoad_WhenCalled()
+    {
+        var cut = RenderGrid(Hikes, Action("Edit"), Action("Outputs", loading: _ => false, loadingLabel: "Zipping"));
+
+        var measured = cut.FindAll("[data-part=actions-ruler] [data-ruler-action]");
+
+        Assert.Equal(["Edit", "OutputsZipping"], measured.Select(action => action.TextContent.Replace(" ", "")
+            .Replace("\n", "").Replace("\r", "")));
+        Assert.Equal("true", measured[1].QuerySelectorAll("button")[1].GetAttribute("aria-busy"));
+    }
+
+    [Fact]
     public async Task Labels_ShouldWordTheRowsActionsAndItsMenu_WhenGiven()
     {
         var labels = new DataGridLabels
@@ -260,7 +323,8 @@ public class TbActionColumnTests : BunitContext
     }
 
     private static RenderFragment Action(string label, Func<Hike, bool>? disabled = null,
-        Func<Hike, bool>? visible = null, Action<Hike>? onClick = null) => builder =>
+        Func<Hike, bool>? visible = null, Action<Hike>? onClick = null, Func<Hike, bool>? loading = null,
+        string? loadingLabel = null) => builder =>
     {
         builder.OpenComponent<TbRowAction<Hike>>(0);
         builder.AddComponentParameter(1, nameof(TbRowAction<Hike>.Label), label);
@@ -268,6 +332,8 @@ public class TbActionColumnTests : BunitContext
         builder.AddComponentParameter(3, nameof(TbRowAction<Hike>.Visible), visible);
         builder.AddComponentParameter(4, nameof(TbRowAction<Hike>.OnClick),
             EventCallback.Factory.Create<Hike>(new object(), hike => onClick?.Invoke(hike)));
+        builder.AddComponentParameter(5, nameof(TbRowAction<Hike>.Loading), loading);
+        builder.AddComponentParameter(6, nameof(TbRowAction<Hike>.LoadingLabel), loadingLabel);
         builder.CloseComponent();
     };
 

@@ -192,6 +192,10 @@
         visibility: hidden;
     }
 
+    .tb-data-grid__ruler-looks {
+        display: inline-grid;
+    }
+
     .tb-data-grid__row-error {
         margin-inline-end: auto;
         color: var(--tb-color-danger-text);

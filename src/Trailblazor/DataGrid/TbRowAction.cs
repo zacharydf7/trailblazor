@@ -38,6 +38,18 @@ public sealed class TbRowAction<TItem> : ComponentBase, IDisposable
     [Parameter]
     public Func<TItem, bool>? Visible { get; set; }
 
+    /// <summary>Shows the action as working in the rows it returns true for, such as <c>hike => hike.Zipping</c>, as
+    /// a button's <c>Loading</c> does: the row's button shows a spinner, is marked busy and ignores clicks but keeps
+    /// focus, and the action's item in the row's menu is off. Like <see cref="Disabled"/>, it is read when a row draws.
+    /// </summary>
+    [Parameter]
+    public Func<TItem, bool>? Loading { get; set; }
+
+    /// <summary>The text shown in place of <see cref="Label"/> while the action is loading, such as "Zipping outputs".
+    /// Without one, the action keeps its <see cref="Label"/>. The column leaves room for both.</summary>
+    [Parameter]
+    public string? LoadingLabel { get; set; }
+
     /// <summary>The name the action is counted under in telemetry, such as "edit-hike". It counts as a button's
     /// <c>TelemetryName</c> does in each row that shows it as a button, and as a menu item's does in a row's menu.
     /// </summary>
@@ -47,6 +59,10 @@ public sealed class TbRowAction<TItem> : ComponentBase, IDisposable
     internal bool ShowsFor(TItem item) => Visible?.Invoke(item) ?? true;
 
     internal bool IsDisabledFor(TItem item) => Disabled?.Invoke(item) ?? false;
+
+    internal bool IsLoadingFor(TItem item) => Loading?.Invoke(item) ?? false;
+
+    internal string LabelFor(TItem item) => IsLoadingFor(item) ? LoadingLabel ?? Label : Label;
 
     /// <inheritdoc />
     protected override void OnInitialized()
@@ -68,7 +84,8 @@ public sealed class TbRowAction<TItem> : ComponentBase, IDisposable
             throw new InvalidOperationException($"{nameof(TbRowAction<>)} needs a {nameof(Label)}.");
         }
 
-        object shown = (Label, Icon, Tone, Disabled?.Method, Visible?.Method, TelemetryName);
+        object shown = (Label, Icon, Tone, Disabled?.Method, Visible?.Method, Loading?.Method, LoadingLabel,
+            TelemetryName);
         if (!shown.Equals(_shown))
         {
             _shown = shown;

@@ -2766,51 +2766,96 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// user does, wherever its <c>TbActionColumn</c> shows it: it clicks the action's button or, when the action
     /// doesn't fit, chooses it from the row's More actions menu. It first waits until the column has measured how
     /// many actions fit and the rows show that many, and then until the app has run the action's <c>OnClick</c>.
-    /// Throws when the row shows no action with that label, or when the action is off for the row.</summary>
+    /// Throws when the row shows no action with that label, or when the action is off or loading for the row.</summary>
     public async Task ChooseRowActionAsync(GridRowMatch row, string label)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
-        // One poll reads both, since a second measure can replace the first before the rows show it.
-        var table = await Table.ElementHandleAsync();
-        await (await table.OwnerFrameAsync())!.WaitForFunctionAsync("""
-            table => [...table.querySelectorAll(':scope > thead [data-part=actions-ruler]')].every(ruler =>
-                /^\d+$/.test(ruler.dataset.measured ?? '') && ruler.dataset.measured === ruler.dataset.shown)
-            """, table);
-
-        var actions = (await FindRowAsync(row)).Locator(":scope > td > [data-part=actions]");
-        var exact = new Regex($@"^\s*{Regex.Escape(label)}\s*$");
-        var button = actions.Locator(":scope > .tb-button")
-            .Filter(new() { Has = Table.Page.Locator("[data-part=label]", new() { HasTextRegex = exact }) });
-        if (await button.CountAsync() > 0)
+        var actions = await RowActionsOfAsync(row);
+        foreach (var button in await actions.Locator(":scope > .tb-button").AllAsync())
         {
-            var action = new TbButtonLocator(scope, button.First);
-            if (await action.IsDisabledAsync())
+            if (await IsLabeledAsync(button, label))
             {
-                throw new InvalidOperationException($"The action \"{label}\" is off for the row with {row}.");
+                await ThrowIfOffAsync(button);
+                await new TbButtonLocator(scope, button).ClickAsync();
+                return;
             }
-
-            await action.ClickAsync();
-            return;
         }
 
         foreach (var trigger in await actions.Locator("[aria-haspopup=menu]").AllAsync())
         {
             var menu = new TbMenuLocator(scope, trigger);
-            var item = (await menu.DrawnMenuAsync()).Locator("[role=menuitem]")
-                .Filter(new() { Has = Table.Page.Locator("[data-part=label]", new() { HasTextRegex = exact }) });
-            if (await item.CountAsync() > 0)
+            foreach (var item in await (await menu.DrawnMenuAsync()).Locator("[role=menuitem]").AllAsync())
             {
-                if (await item.First.GetAttributeAsync("aria-disabled") == "true")
+                if (await IsLabeledAsync(item, label))
                 {
-                    throw new InvalidOperationException($"The action \"{label}\" is off for the row with {row}.");
+                    await ThrowIfOffAsync(item);
+                    await menu.ChooseAsync(await item.GetAttributeAsync("aria-label") ?? label);
+                    return;
                 }
-
-                await menu.ChooseAsync(await item.First.GetAttributeAsync("aria-label") ?? label);
-                return;
             }
         }
 
         throw new InvalidOperationException($"The row with {row} shows no action labeled \"{label}\".");
+
+        async Task ThrowIfOffAsync(ILocator action)
+        {
+            if (await action.GetAttributeAsync("data-loading") is not null)
+            {
+                throw new InvalidOperationException($"The action \"{label}\" is loading for the row with {row}.");
+            }
+
+            if (await action.GetAttributeAsync("data-disabled") is not null)
+            {
+                throw new InvalidOperationException($"The action \"{label}\" is off for the row with {row}.");
+            }
+        }
+    }
+
+    /// <summary>The actions of the row <paramref name="row"/> matches, in the order its <c>TbActionColumn</c> shows
+    /// them, its buttons and then its More actions menu, each with the label it shows and whether it is off or loading.
+    /// It first waits until the column has measured how many actions fit and the rows show that many.</summary>
+    public async Task<IReadOnlyList<RowActionInfo>> RowActionsAsync(GridRowMatch row)
+    {
+        var actions = await RowActionsOfAsync(row);
+        var found = new List<RowActionInfo>();
+        foreach (var button in await actions.Locator(":scope > .tb-button").AllAsync())
+        {
+            found.Add(await InfoAsync(button));
+        }
+
+        foreach (var trigger in await actions.Locator("[aria-haspopup=menu]").AllAsync())
+        {
+            var menu = await new TbMenuLocator(scope, trigger).DrawnMenuAsync();
+            foreach (var item in await menu.Locator("[role=menuitem]").AllAsync())
+            {
+                found.Add(await InfoAsync(item));
+            }
+        }
+
+        return found;
+
+        static async Task<RowActionInfo> InfoAsync(ILocator action) => new(await ActionLabelAsync(action),
+            await action.GetAttributeAsync("data-disabled") is not null,
+            await action.GetAttributeAsync("data-loading") is not null);
+    }
+
+    // An action is found by the label it shows or, while it loads, by its Label, which data-loading holds.
+    private static async Task<bool> IsLabeledAsync(ILocator action, string label) =>
+        await ActionLabelAsync(action) == label || await action.GetAttributeAsync("data-loading") == label;
+
+    private static async Task<string> ActionLabelAsync(ILocator action) =>
+        Regex.Replace(await action.Locator("[data-part=label]").TextContentAsync() ?? "", @"\s+", " ").Trim();
+
+    // A row's actions, once the column has measured how many fit and the rows show that many. One poll reads both,
+    // since a second measure can replace the first before the rows show it.
+    private async Task<ILocator> RowActionsOfAsync(GridRowMatch row)
+    {
+        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        var table = await Table.ElementHandleAsync();
+        await (await table.OwnerFrameAsync())!.WaitForFunctionAsync("""
+            table => [...table.querySelectorAll(':scope > thead [data-part=actions-ruler]')].every(ruler =>
+                /^\d+$/.test(ruler.dataset.measured ?? '') && ruler.dataset.measured === ruler.dataset.shown)
+            """, table);
+        return (await FindRowAsync(row)).Locator(":scope > td > [data-part=actions]");
     }
 
     /// <summary>Waits until the page is interactive, types this text into the search field of a grid with

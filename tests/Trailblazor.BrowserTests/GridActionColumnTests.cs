@@ -121,6 +121,31 @@ public class GridActionColumnTests(BrowserFixture fixture) : BrowserTest(fixture
         }
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RowActionsAsync_ShouldReportTheLoadingActionAndRefuseIt_WhenTheGridIsWideOrNarrow(string browser)
+    {
+        foreach (var query in new[] { "", "?width=20rem" })
+        {
+            var page = await OpenAsync(browser, "/grid-action-column" + query);
+            var grid = page.Tb().Grid("Hikes");
+
+            var actions = await grid.RowActionsAsync("Hike 4");
+
+            Assert.Equal([new("Edit", false, false), new("Copying the hike", false, true), new("Share", false, false),
+                new("Archive", false, false), new RowActionInfo("Delete", false, false)], actions);
+            // At 20rem the loading action is in the menu.
+            Assert.Equal(query == "", await Button(page, "Copying the hike Hike 4").IsVisibleAsync());
+            foreach (var label in new[] { "Copying the hike", "Copy" })
+            {
+                var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                    grid.ChooseRowActionAsync("Hike 4", label));
+                Assert.Contains("is loading", error.Message);
+            }
+
+            await Expect(page.Locator("#chosen")).ToHaveTextAsync("");
+        }
+    }
+
     // Until the script measures, every action shows as a button, so choosing one then could hit a button that is
     // about to move into the menu.
     [Theory, ClassData(typeof(AllBrowsers))]

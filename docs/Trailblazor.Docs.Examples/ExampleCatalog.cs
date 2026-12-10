@@ -21104,11 +21104,13 @@ public static class ExampleCatalog
                     + "one Tab stop, with the arrow keys moving between them.\n\n"
                     + "Details:\n"
                     + "- Without a `Width`, the column grows to show every action, and shrinks no further than the first "
-                    + "action beside the menu's button. Here `Width=\"12rem\"` leaves room for only some, so the rest "
+                    + "action beside the menu's button. Here `Width=\"14rem\"` leaves room for only some, so the rest "
                     + "move into a menu at the end of the row's actions.\n"
                     + "- The column measures how many fit once for all its rows.\n"
                     + "- `Visible` hides an action in some rows, as Close and Reopen do, and `Disabled` turns it off, as "
                     + "Report is on a closed trail.\n"
+                    + "- `Loading` shows an action as working in the rows it returns true for, from state on the item, "
+                    + "with `LoadingLabel` in place of its label. Press Report on an open trail to see it.\n"
                     + "- `Size` is `Small` by default, so the buttons fit a row at any of the grid's sizes.\n\n"
                     + "Show a row's state as text in a column of its own, as Status does, not as a turned-off button.",
                     typeof(DataGridRowActionsExample)),
@@ -21888,6 +21890,9 @@ public static class ExampleCatalog
                     + "\"View Cedar Flats\" (`Labels.RowAction`, which lets a language put the row first), and the menu's "
                     + "button \"More actions for\" and the row (`Labels.MoreRowActions`). The row is its `RowLabel`, or "
                     + "else its first column's text.",
+                "While an action loads, it's named with its `LoadingLabel` and the row, such as \"Reporting Pine "
+                    + "Hollow loop\". Its button is busy (`aria-busy`) and keeps focus, and its item in the menu is "
+                    + "off.",
                 "In a grid that edits in batches, a row's Delete button is a toggle: `aria-pressed` says whether the "
                     + "row is marked deleted. A cell with an unsaved change is described as \"Changed\" "
                     + "(`Labels.Changed`), and each cell of a marked row as \"Marked for deletion\" "
@@ -22330,8 +22335,11 @@ public static class ExampleCatalog
                 "bUnit has no layout, so there every action stays a button and no More menu shows. In a browser, the "
                     + "column's width decides which actions are in the menu.",
                 "`ChooseRowActionAsync(row, \"Archive\")` chooses an action by its label from its button or the row's "
-                    + "More actions menu, in either kit, and throws when it's off for the row. With your own locators "
-                    + "in a browser, first wait until the ruler's `data-measured` equals its `data-shown`.",
+                    + "More actions menu, in either kit, and throws when it's off or loading for the row. With your own "
+                    + "locators in a browser, first wait until the ruler's `data-measured` equals its `data-shown`.",
+                "`RowActionsAsync(row)` lists a row's actions in order, each with the label it shows (its "
+                    + "`LoadingLabel` while it loads) and whether it's off or loading, from its buttons and its More "
+                    + "actions menu, in either kit.",
                 "A failed load's row is `[data-part=\"failed\"]`; press its Retry button, or the button of your "
                     + "own `FailedContent`, by its name inside the grid.",
                 "`SearchAsync(\"ridge\")` types into the search field and commits it, in either kit; in Playwright it "

@@ -118,20 +118,29 @@
             }
         </text>;
 
-    private RenderFragment RulerButton(TbRowAction<TItem> action) =>
-        @<TbButton Variant="Variant.Text" Tone="action.Tone" Size="Size" StartIcon="action.Icon" tabindex="-1"
-                   data-ruler-action>@action.Label</TbButton>;
+    // An action that can load is measured in both its looks, so the wider of the two sets its room.
+    private RenderFragment RulerButton(TbRowAction<TItem> action) => action.Loading is null
+        ? @<TbButton Variant="Variant.Text" Tone="action.Tone" Size="Size" StartIcon="action.Icon" tabindex="-1"
+                     data-ruler-action>@action.Label</TbButton>
+        : @<span class="tb-data-grid__ruler-looks" data-ruler-action>
+              <TbButton Variant="Variant.Text" Tone="action.Tone" Size="Size" StartIcon="action.Icon"
+                        tabindex="-1">@action.Label</TbButton>
+              <TbButton Variant="Variant.Text" Tone="action.Tone" Size="Size" StartIcon="action.Icon" Loading
+                        tabindex="-1">@(action.LoadingLabel ?? action.Label)</TbButton>
+          </span>;
 
     private RenderFragment Cell(TItem item) =>
         @<div role="toolbar" aria-label="@Grid.RowActionsName(item)" data-part="actions"
               class="tb-data-grid__actions">
             @foreach (var action in Shown(item))
             {
+                var loading = action.IsLoadingFor(item);
                 <TbButton Variant="Variant.Text" Tone="action.Tone" Size="Size" StartIcon="action.Icon"
-                          Disabled="action.IsDisabledFor(item)" TelemetryName="@action.TelemetryName"
-                          aria-label="@Grid.RowActionName(action.Label, item)"
+                          Disabled="action.IsDisabledFor(item)" Loading="loading"
+                          data-loading="@(loading ? action.Label : null)" TelemetryName="@action.TelemetryName"
+                          aria-label="@Grid.RowActionName(action.LabelFor(item), item)"
                           tabindex="@(action == StopOf(item) ? 0 : -1)"
-                          OnClick="() => action.OnClick.InvokeAsync(item)">@action.Label</TbButton>
+                          OnClick="() => action.OnClick.InvokeAsync(item)">@action.LabelFor(item)</TbButton>
             }
             @if (Folded(item).Any())
             {
@@ -144,10 +153,15 @@
                     <ChildContent>
                         @foreach (var action in Folded(item))
                         {
-                            <TbMenuItem Icon="action.Icon" Disabled="action.IsDisabledFor(item)"
-                                        TelemetryName="@action.TelemetryName"
-                                        aria-label="@Grid.RowActionName(action.Label, item)"
-                                        OnClick="() => action.OnClick.InvokeAsync(item)">@action.Label</TbMenuItem>
+                            var disabled = action.IsDisabledFor(item);
+                            var loading = action.IsLoadingFor(item);
+                            var label = action.LabelFor(item);
+                            <TbMenuItem Icon="action.Icon" Disabled="disabled || loading"
+                                        TelemetryName="@action.TelemetryName" aria-busy="@(loading ? "true" : null)"
+                                        data-disabled="@(disabled ? "" : null)"
+                                        data-loading="@(loading ? action.Label : null)"
+                                        aria-label="@Grid.RowActionName(label, item)"
+                                        OnClick="() => action.OnClick.InvokeAsync(item)">@label</TbMenuItem>
                         }
                     </ChildContent>
                 </TbMenu>

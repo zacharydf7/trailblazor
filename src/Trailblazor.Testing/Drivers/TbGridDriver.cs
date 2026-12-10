@@ -220,30 +220,30 @@ public sealed class TbGridDriver
     /// <summary>Chooses the action labeled <paramref name="label"/> in the row <paramref name="row"/> matches, as a
     /// user does, wherever its <c>TbActionColumn</c> shows it: it clicks the action's button or, when the action is in
     /// the row's More actions menu, chooses it there. bUnit has no layout, so there every action shows as a button.
-    /// Throws when the row shows no action with that label, or when the action is off for the row.</summary>
+    /// Throws when the row shows no action with that label, or when the action is off or loading for the row.</summary>
     public async Task ChooseRowActionAsync(GridRowMatch row, string label)
     {
         await ShowRowAsync(row);
-        var button = Actions().SelectMany(group => group.QuerySelectorAll(":scope > .tb-button"))
-            .FirstOrDefault(button => LabelOf(button) == label);
+        var button = Actions(row).SelectMany(group => group.QuerySelectorAll(":scope > .tb-button"))
+            .FirstOrDefault(button => IsLabeled(button, label));
         if (button is not null)
         {
-            ThrowIfOff(Choices.IsDisabled(button));
+            ThrowIfOff(button);
             await button.ClickAsync(new MouseEventArgs { Detail = 1 });
             return;
         }
 
-        var menus = Triggers().Count();
+        var menus = Triggers(row).Count();
         for (var index = 0; index < menus; index++)
         {
             // The menu draws its items once a pointer or focus reaches its button.
             var at = index;
-            var trigger = await TbMenuDriver.DrawnAsync(() => Triggers().ElementAt(at));
+            var trigger = await TbMenuDriver.DrawnAsync(() => Triggers(row).ElementAt(at));
             var item = _findAll($"[id='{trigger.GetAttribute("aria-controls")}'] [role=menuitem]")
-                .FirstOrDefault(item => LabelOf(item) == label);
+                .FirstOrDefault(item => IsLabeled(item, label));
             if (item is not null)
             {
-                ThrowIfOff(item.GetAttribute("aria-disabled") == "true");
+                ThrowIfOff(item);
                 await TbMenuDriver.ClickAsync(trigger, item);
                 return;
             }
@@ -251,22 +251,54 @@ public sealed class TbGridDriver
 
         throw new InvalidOperationException($"The row with {row} shows no action labeled \"{label}\".");
 
-        IEnumerable<IElement> Actions() => RowOf(row).QuerySelectorAll(":scope > td > [data-part=actions]");
-
-        IEnumerable<IElement> Triggers() =>
-            Actions().Select(group => group.QuerySelector("[aria-haspopup=menu]")).OfType<IElement>();
-
-        static string? LabelOf(IElement action) =>
-            Choices.Collapse(action.QuerySelector("[data-part=label]")?.TextContent);
-
-        void ThrowIfOff(bool off)
+        void ThrowIfOff(IElement action)
         {
-            if (off)
+            if (action.HasAttribute("data-loading"))
+            {
+                throw new InvalidOperationException($"The action \"{label}\" is loading for the row with {row}.");
+            }
+
+            if (action.HasAttribute("data-disabled"))
             {
                 throw new InvalidOperationException($"The action \"{label}\" is off for the row with {row}.");
             }
         }
     }
+
+    /// <summary>The actions of the row <paramref name="row"/> matches, in the order its <c>TbActionColumn</c> shows
+    /// them, its buttons and then its More actions menu, each with the label it shows and whether it is off or loading.
+    /// bUnit has no layout, so there every action shows as a button.</summary>
+    public async Task<IReadOnlyList<RowActionInfo>> RowActionsAsync(GridRowMatch row)
+    {
+        await ShowRowAsync(row);
+        var found = Actions(row).SelectMany(group => group.QuerySelectorAll(":scope > .tb-button")).Select(Info)
+            .ToList();
+        var menus = Triggers(row).Count();
+        for (var index = 0; index < menus; index++)
+        {
+            var at = index;
+            var trigger = await TbMenuDriver.DrawnAsync(() => Triggers(row).ElementAt(at));
+            found.AddRange(_findAll($"[id='{trigger.GetAttribute("aria-controls")}'] [role=menuitem]").Select(Info));
+        }
+
+        return found;
+
+        static RowActionInfo Info(IElement action) => new(LabelOf(action) ?? "", action.HasAttribute("data-disabled"),
+            action.HasAttribute("data-loading"));
+    }
+
+    private IEnumerable<IElement> Actions(GridRowMatch row) =>
+        RowOf(row).QuerySelectorAll(":scope > td > [data-part=actions]");
+
+    private IEnumerable<IElement> Triggers(GridRowMatch row) =>
+        Actions(row).Select(group => group.QuerySelector("[aria-haspopup=menu]")).OfType<IElement>();
+
+    // An action is found by the label it shows or, while it loads, by its Label, which data-loading holds.
+    private static bool IsLabeled(IElement action, string label) =>
+        LabelOf(action) == label || action.GetAttribute("data-loading") == label;
+
+    private static string? LabelOf(IElement action) =>
+        Choices.Collapse(action.QuerySelector("[data-part=label]")?.TextContent);
 
     /// <summary>Types this text into the search field of a grid with <c>ShowSearch</c> and commits it, as pressing
     /// Enter does, so it applies without waiting for typing to pause. An empty text clears the search. Throws when the
