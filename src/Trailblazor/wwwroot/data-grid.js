@@ -410,30 +410,30 @@ export function createDataGrid(table, waitForReorder) {
 
     // Until Virtualize measures its rows it spaces those it hasn't drawn by its own guess at their height, so a jump can
     // land short of the row. Each time rows are drawn without it, the grid aims again, up to ten times, while the caller
-    // still wants the row. A later jump, or the person scrolling the box or clicking anywhere, stops it and is reported
-    // as left.
+    // still wants the row. A later jump, or the person scrolling or clicking anywhere, stops it and is reported as left:
+    // focusing a row can scroll the page, leaving the pointer off the box while its wheel still scrolls it.
     let jumps = 0;
     const reach = async (find, index, wanted) => {
         const jump = ++jumps;
         let tries = 0;
         let touched = false;
         const touch = () => touched = true;
-        const inputs = ['wheel', 'touchstart'];
-        inputs.forEach(name => scroll.addEventListener(name, touch, { passive: true }));
-        table.ownerDocument.addEventListener('pointerdown', touch, { capture: true, passive: true });
+        const inputs = ['wheel', 'touchstart', 'pointerdown'];
+        const page = table.ownerDocument;
+        inputs.forEach(name => page.addEventListener(name, touch, { capture: true, passive: true }));
         aimAt(index);
         const row = await waitFor(find, () => {
             if (!touched && jump === jumps && wanted() && tries++ < 10) {
                 aimAt(index);
             }
         });
-        inputs.forEach(name => scroll.removeEventListener(name, touch));
-        table.ownerDocument.removeEventListener('pointerdown', touch, { capture: true });
+        inputs.forEach(name => page.removeEventListener(name, touch, { capture: true }));
         return { row, left: touched || jump !== jumps };
     };
 
     // Virtualize can measure rows after a jump and redraw them elsewhere, so a row scrolled to is kept in view until
-    // the rows settle, the person scrolls, clicks or presses a key, or another row is asked for, at most five seconds.
+    // the rows settle, the person scrolls or clicks anywhere or presses a key in the box, or another row is asked for, at
+    // most five seconds.
     // Each time the row is drawn again, redrawn gets it.
     let stopKeeping = () => {};
     let scrolls = 0;
@@ -448,14 +448,15 @@ export function createDataGrid(table, waitForReorder) {
                 aimAt(index);
             }
         };
-        const inputs = ['wheel', 'touchstart', 'keydown'];
+        const inputs = ['wheel', 'touchstart', 'pointerdown'];
+        const page = table.ownerDocument;
         let quiet;
         const stop = () => {
             watch.disconnect();
             clearTimeout(quiet);
             clearTimeout(limit);
-            inputs.forEach(name => scroll.removeEventListener(name, stop));
-            table.ownerDocument.removeEventListener('pointerdown', stop, { capture: true });
+            scroll.removeEventListener('keydown', stop);
+            inputs.forEach(name => page.removeEventListener(name, stop, { capture: true }));
             if (stopKeeping === stop) {
                 stopKeeping = () => {};
             }
@@ -470,8 +471,8 @@ export function createDataGrid(table, waitForReorder) {
             settle();
         });
         watch.observe(rowsBodyOf(table), { childList: true, subtree: true, attributeFilter: ['data-key', 'style'] });
-        inputs.forEach(name => scroll.addEventListener(name, stop, { passive: true }));
-        table.ownerDocument.addEventListener('pointerdown', stop, { capture: true, passive: true });
+        scroll.addEventListener('keydown', stop, { passive: true });
+        inputs.forEach(name => page.addEventListener(name, stop, { capture: true, passive: true }));
         stopKeeping = stop;
         settle();
     };

@@ -96,9 +96,21 @@ public class GridScrollTests(BrowserFixture fixture) : BrowserTest(fixture)
 
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task CellNavigation_ShouldLeaveTheScrollToThePerson_WhenTheyScrollAwayBeforeControlEndArrives(
-        string browser)
+        string browser) => await ScrollAwayFromControlEndAsync(await OpenAsync(browser, "/virtual-sizes"));
+
+    // On a slow computer the last row can come before the wheel, and focusing it scrolls the page, so the wheel's event
+    // lands beside the box it scrolls. Chromium alone can slow its own processor.
+    [Theory, InlineData("chromium")]
+    public async Task CellNavigation_ShouldLeaveTheScrollToThePerson_WhenTheyScrollAwayOnASlowComputer(string browser)
     {
         var page = await OpenAsync(browser, "/virtual-sizes");
+        var cdp = await page.Context.NewCDPSessionAsync(page);
+        await cdp.SendAsync("Emulation.setCPUThrottlingRate", new Dictionary<string, object> { ["rate"] = 20 });
+        await ScrollAwayFromControlEndAsync(page);
+    }
+
+    private static async Task ScrollAwayFromControlEndAsync(IPage page)
+    {
         var grid = page.GetByRole(AriaRole.Grid, new() { Name = "Tall numbers" });
         await grid.Locator("tr[aria-rowindex='2'] td[data-column=Number]").ClickAsync();
 
