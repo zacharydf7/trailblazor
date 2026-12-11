@@ -7763,9 +7763,10 @@
         counter-increment: tb-step;
     }
 
+    /* Each step's number lines up with its title's first line, so steps with longer notes still line up. */
     .tb-stepper__header {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         gap: var(--tb-space-2);
         box-sizing: border-box;
         width: 100%;
@@ -7801,6 +7802,7 @@
         flex: 1;
         min-width: var(--tb-space-4);
         height: 1px;
+        margin-block-start: calc(var(--_tb-stepper-indicator-size) / 2);
         background: var(--tb-border-strong);
     }
 
@@ -7852,6 +7854,7 @@
         display: flex;
         flex-direction: column;
         min-width: 0;
+        padding-block-start: calc((var(--_tb-stepper-indicator-size) - 1lh) / 2);
         overflow-wrap: break-word;
     }
 
@@ -7879,7 +7882,12 @@
     @container (max-width: 9rem) {
         .tb-stepper:not(.tb-stepper--vertical) .tb-stepper__header {
             flex-direction: column;
+            align-items: center;
             text-align: center;
+        }
+
+        .tb-stepper:not(.tb-stepper--vertical) .tb-stepper__text {
+            padding-block-start: 0;
         }
 
         .tb-stepper:not(.tb-stepper--vertical) .tb-stepper__step:not(:last-child) .tb-stepper__header::after {

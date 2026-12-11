@@ -189,6 +189,7 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 #### 2026-12-11
 
+- A `TbStepper` lines each step's number up with its title's first line, with the line to the next step through the number, so a step whose note wraps no longer sits lower than the others (#1095).
 - A `TbScheduler` day or week opens with the label of the working day's first hour in full under the day headers; before, the headers hid its top half (#1095).
 - In a `TbScheduler` timeline, a slot's "+N more" button shows just the count, such as "+2", and keeps "+2 more" as its name, so it fits on one line in its slot instead of wrapping into the next resource's row. `SchedulerLabels.MoreCount` and `TbStrings.SchedulerMoreCount` set the shorter text (#1095).
 - A `TbBadge` count wider than one digit, such as "99+", grows away from the corner it sits on instead of spreading back over the icon or button under it, so it covers no more of it than one digit does (#1095).

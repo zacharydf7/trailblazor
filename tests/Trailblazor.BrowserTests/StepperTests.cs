@@ -90,6 +90,42 @@ public class StepperTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Stepper_ShouldLineUpEveryNumberWithItsTitle_WhenOneStepsNoteWraps(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/stepper");
+        var permit = page.GetByRole(AriaRole.List, new() { Name = "Permit request" });
+        // Narrow enough that "A ranger checks the route" wraps, while each step keeps its title beside its number.
+        await permit.EvaluateAsync("list => list.style.inlineSize = '40rem'");
+
+        // Each step's number's top and middle, its note's height, its title's first line's middle and the middle of the
+        // line to the next step, which the last step doesn't have.
+        var steps = await permit.Locator("[data-part=step]").EvaluateAllAsync<double[][]>("""
+            steps => steps.map(step => {
+                const number = step.querySelector('[data-part=indicator]').getBoundingClientRect();
+                const title = document.createRange();
+                title.selectNodeContents(step.querySelector('[data-part=title]'));
+                const line = title.getClientRects()[0];
+                const note = step.querySelector('[data-part=description]')?.getBoundingClientRect().height ?? 0;
+                const header = step.querySelector('.tb-stepper__header');
+                const box = getComputedStyle(header);
+                const after = getComputedStyle(header, '::after');
+                const next = after.content === 'none' ? number.top + number.height / 2
+                    : header.getBoundingClientRect().top + parseFloat(box.borderTopWidth) + parseFloat(box.paddingTop)
+                        + parseFloat(after.marginTop) + parseFloat(after.height) / 2;
+                return [number.top, number.top + number.height / 2, note, line.top + line.height / 2, next];
+            })
+            """);
+
+        Assert.True(steps.Max(step => step[2]) > 30, "No note wraps.");
+        Assert.All(steps, step =>
+        {
+            Assert.Equal(steps[0][0], step[0], tolerance: 1);
+            Assert.Equal(step[1], step[3], tolerance: 1.5);
+            Assert.Equal(step[1], step[4], tolerance: 1);
+        });
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Stepper_ShouldPutEachTitleUnderItsNumber_WhenTheScreenIsAPhone(string browser)
     {
         var page = await OpenAsync(browser, "/examples/stepper",

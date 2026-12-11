@@ -21,6 +21,7 @@ Familiar apps: the checkout steps of a shop, and the setup of a new phone
 - [x] The steps are numbered in the order they appear, even when the app adds one later. `trailblazor.css`
 - [x] A vertical stepper shows the current step's content under it, and only that step's; a horizontal one shows it under the row of steps. `TbStepperTests.Render_ShouldShowOnlyTheCurrentStepsContent_WhenGivenALayout`
 - [x] On a phone, or wherever a horizontal stepper's steps get narrow, each title goes under its number, so it can use the step's whole width. `StepperTests.Stepper_ShouldPutEachTitleUnderItsNumber_WhenTheScreenIsAPhone`, `StepperTests.Stepper_ShouldPutEachTitleUnderItsNumber_WhenSixStepsShareAMidWidth`
+- [x] Each step's number lines up with its title's first line, and the line to the next step runs through the number, so a step with a longer note doesn't sit lower than the rest. `StepperTests.Stepper_ShouldLineUpEveryNumberWithItsTitle_WhenOneStepsNoteWraps`
 - [x] A vertical stepper squeezed beside other content in a row breaks its titles only between words. `StepperTests.Stepper_ShouldBreakTitlesOnlyBetweenWords_WhenVerticalInARow`
 - [x] Clicking the current step does nothing. `TbStepperTests.StepButton_ShouldDoNothing_WhenItIsTheCurrentStep`
 - [x] With `ShowNavigation`, Back, Next and Finish move through the steps, a step left with Next counts as completed, and Finish raises `OnFinish` and shows `CompletedContent` in place of the content and buttons. `TbStepperTests.Navigation_ShouldMoveThroughTheStepsAndShowTheCompletedContent_WhenItsButtonsArePressed`
