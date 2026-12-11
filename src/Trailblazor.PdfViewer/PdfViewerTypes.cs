@@ -70,6 +70,39 @@ public enum PdfBorderStyle
     [JsonStringEnumMemberName("double")] Double,
 }
 
+/// <summary>Which way a <see cref="PdfGuide"/> runs across its region's rectangle.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<PdfGuideAxis>))]
+public enum PdfGuideAxis
+{
+    /// <summary>From the rectangle's top edge to its bottom edge.</summary>
+    [JsonStringEnumMemberName("vertical")] Vertical,
+
+    /// <summary>From the rectangle's left edge to its right edge.</summary>
+    [JsonStringEnumMemberName("horizontal")] Horizontal,
+}
+
+/// <summary>
+/// A line a region draws inside its rectangle, such as a table's column or row separator. It's part of the region's
+/// element, so it moves and scales with the region during a drag, nudge or resize. It takes no pointer input and is
+/// hidden from assistive technology, and it's drawn in the region's color and border width: those of its
+/// <see cref="PdfRegion.Style"/>, or the <c>--tb-pdf-region-color</c> and <c>--tb-pdf-region-border-width</c>
+/// properties.
+/// </summary>
+/// <param name="Axis">Which way the line runs, in the unrotated coordinates regions use.</param>
+/// <param name="Fraction">
+/// Where the line is, from 0 to 1: a fraction of the rectangle's width from its left edge for a vertical line, or of
+/// its height from its top edge for a horizontal one. The viewer rejects a region with a fraction outside that range.
+/// </param>
+public sealed record PdfGuide(PdfGuideAxis Axis, double Fraction)
+{
+    /// <summary>
+    /// How the line is drawn. Null draws a solid line. Like a region's border style, it survives high contrast modes,
+    /// so it can tell kinds of line apart there.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PdfBorderStyle? LineStyle { get; init; }
+}
+
 /// <summary>
 /// A length that is either a CSS length, such as <c>"2px"</c>, or a number of page units, in the coordinates regions
 /// use, which scale with the zoom. A string converts to a CSS length, so <c>BorderWidth = "2px"</c> works.
@@ -231,8 +264,17 @@ public sealed record PdfRegion(string Id, int? Page, PageRect Rect)
     public PdfRegionShape Shape { get; init; }
 
     /// <summary>
-    /// Compares <see cref="AppData"/> by its entries rather than by reference, so regions with the same values are
-    /// equal. The viewer sends a region again only when it differs from what it last sent.
+    /// Lines the region draws inside its rectangle, at fractions of its width or height, such as a table's column and
+    /// row separators. They follow the region live in a drag, nudge or resize, and turn with the page. Only a
+    /// <see cref="PdfRegionShape.Rectangle"/> draws them; a <see cref="PdfRegionShape.Line"/> ignores them.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<PdfGuide>? Guides { get; init; }
+
+    /// <summary>
+    /// Compares <see cref="AppData"/> by its entries and <see cref="Guides"/> by its items rather than by reference,
+    /// so regions with the same values are equal. The viewer sends a region again only when it differs from what it
+    /// last sent.
     /// </summary>
     public bool Equals(PdfRegion? other) =>
         other is not null && Id == other.Id && Page == other.Page && Rect == other.Rect && Locked == other.Locked
@@ -240,10 +282,13 @@ public sealed record PdfRegion(string Id, int? Page, PageRect Rect)
         && EditableWhenReadOnly == other.EditableWhenReadOnly && FocusOrder == other.FocusOrder && Label == other.Label
         && Kind == other.Kind
         && CssClass == other.CssClass && Style == other.Style && Shape == other.Shape
-        && SameEntries(AppData, other.AppData);
+        && SameEntries(AppData, other.AppData) && SameItems(Guides, other.Guides);
 
     /// <summary>A hash code that agrees with <see cref="Equals(PdfRegion?)"/>.</summary>
     public override int GetHashCode() => HashCode.Combine(Id, Page, Rect, Kind, Label);
+
+    private static bool SameItems(IReadOnlyList<PdfGuide>? first, IReadOnlyList<PdfGuide>? second) =>
+        ReferenceEquals(first, second) || (first is not null && second is not null && first.SequenceEqual(second));
 
     private static bool SameEntries(IReadOnlyDictionary<string, string>? first,
         IReadOnlyDictionary<string, string>? second) =>

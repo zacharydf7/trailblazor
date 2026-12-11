@@ -384,6 +384,34 @@
     pointer-events: none;
   }
 
+  /*
+    A guide's percentages measure its region's box inside the border, so its offset adds the border back to place it at
+    a fraction of the whole rectangle. It's drawn as a border, which keeps its style in high contrast modes.
+  */
+  .tb-pdf-guide {
+    --tb-pdf-guide-offset: calc(var(--tb-pdf-guide-at) * (100% + 2 * var(--tb-pdf-region-border-width, 2px))
+      - var(--tb-pdf-region-border-width, 2px));
+    position: absolute;
+    border: 0 var(--tb-pdf-guide-style, solid) var(--tb-pdf-region-color, #1565c0);
+    pointer-events: none;
+  }
+
+  .tb-pdf-guide[data-shown-axis="vertical"] {
+    top: 0;
+    bottom: 0;
+    left: var(--tb-pdf-guide-offset);
+    translate: -50% 0;
+    border-left-width: var(--tb-pdf-region-border-width, 2px);
+  }
+
+  .tb-pdf-guide[data-shown-axis="horizontal"] {
+    left: 0;
+    right: 0;
+    top: var(--tb-pdf-guide-offset);
+    translate: 0 -50%;
+    border-top-width: var(--tb-pdf-region-border-width, 2px);
+  }
+
   /* Keeps a hidden region hidden even when the application's own classes set display. */
   .tb-pdf-region[hidden] {
     display: none;

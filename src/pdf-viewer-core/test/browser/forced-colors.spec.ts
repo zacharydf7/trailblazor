@@ -48,3 +48,23 @@ test("regions_ShouldStayDistinguishable_WhenHighContrastModeIsOn", async ({ page
   // A hidden region isn't displayed at all, so there's no border for high contrast to recolor.
   await expect(viewer.region("hidden")).toBeHidden();
 });
+
+test("guides_ShouldStayVisibleAndKeepTheirLineStyles_WhenHighContrastModeIsOn", async ({ page }) => {
+  const viewer = await openViewer(page, { initialZoom: 1 });
+  const guides = [{ axis: "vertical", fraction: 0.3, lineStyle: "dashed" },
+    { axis: "vertical", fraction: 0.6, lineStyle: "dotted" }] as const;
+  await viewer.host.evaluate((element: PdfViewerElement, region) => element.setRegions([region]),
+    { id: "table", page: 1, rect, style: { color: "rgb(200 0 0)" }, guides });
+
+  const lines = await viewer.region("table").locator('[data-part="guide"]').evaluateAll((elements) =>
+    elements.map((element) => {
+      const { borderLeftStyle, borderLeftColor, borderLeftWidth } = getComputedStyle(element);
+      return { style: borderLeftStyle, color: borderLeftColor, width: borderLeftWidth };
+    }));
+  const border = await viewer.region("table").evaluate((element) => getComputedStyle(element).borderTopColor);
+
+  // The guides take the region border's system color, in place of the app's red, and keep their dashes and dots.
+  expect(border).not.toBe("rgb(200, 0, 0)");
+  expect(lines).toEqual([{ style: "dashed", color: border, width: "2px" },
+    { style: "dotted", color: border, width: "2px" }]);
+});

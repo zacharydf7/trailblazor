@@ -187,6 +187,10 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 ### Markup and behavior
 
+#### 2026-12-11
+
+- `PdfRegion.Guides` draws lines inside a region at fractions of its width or height, such as a table's column and row separators: `Guides = [new(PdfGuideAxis.Vertical, 0.25)]`. Each guide is a `[data-part="guide"]` element, with `data-axis` and `data-fraction`, inside the region's element, so it moves and resizes with the region during a drag, nudge or resize, where separate decorative regions jump only at the drop. Guides are drawn in the region's color and border width (`Style.Color` and `BorderWidth`, or `--tb-pdf-region-color` and `--tb-pdf-region-border-width`) and their own `LineStyle`, which high contrast modes keep. They take no pointer input, are hidden from screen readers and turn with the page. A line region doesn't draw them, and a fraction outside 0 to 1 is rejected with a `JSException`, by the fake viewer too (#1092).
+
 #### 2026-12-10
 
 - In Safari and other WebKit browsers, a dialog opened by a click no longer shows a focus ring on its first button, as in the other browsers; WebKit had focused that button with a ring as the dialog opened (#632).

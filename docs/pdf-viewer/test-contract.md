@@ -129,6 +129,10 @@ built again when it mounts. Assert on the accessibility tree, such as Playwright
 | `aria-selected` | `true` or `false` |
 | `tabindex` | `0` on the one region Tab reaches on the page, and `-1` on the others |
 
+A region with guides holds a `[data-part="guide"]` element for each, in the order the app gave them, with `data-axis`
+(`vertical` or `horizontal`, in the unrotated coordinates regions use) and `data-fraction`, such as `0.25`. Guides are
+`aria-hidden` and take no pointer input, and a line region has none.
+
 Regions also have `role="option"` and an accessible name, so `getByRole("option", { name: "..." })` works. A region
 without a label is named "Region 3 on page 2" or similar, with a number no other region on its page has. Which region
 gets which number depends on the order regions were shown, so use `data-region-id` for identity, as names can also be

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PageGeometry, Rect, Rotation } from "../../src/geometry.js";
 import type { PageRegion } from "../../src/region-store.js";
-import { borderWidthCss, compareFocusOrder, inFocusOrder } from "../../src/region-view.js";
+import { borderWidthCss, compareFocusOrder, guideAsShown, inFocusOrder } from "../../src/region-view.js";
 
 describe("borderWidthCss", () => {
   it("borderWidthCss_ShouldScaleByPageUnit_WhenGivenNumber", () => {
@@ -61,4 +61,19 @@ describe("inFocusOrder", () => {
 
     expect(input).toEqual(regions);
   });
+});
+
+describe("guideAsShown", () => {
+  // A quarter turn shows the rectangle's left edge at the top or bottom, and a half turn swaps opposite edges.
+  it.each([[0, "vertical", 0.25], [90, "horizontal", 0.25], [180, "vertical", 0.75],
+    [270, "horizontal", 0.75]] as const)(
+    "guideAsShown_ShouldFollowTheRectangle_WhenAVerticalGuideIsRotatedBy%i", (rotation, axis, fraction) => {
+      expect(guideAsShown({ axis: "vertical", fraction: 0.25 }, rotation)).toEqual({ axis, fraction });
+    });
+
+  it.each([[0, "horizontal", 0.25], [90, "vertical", 0.75], [180, "horizontal", 0.75],
+    [270, "vertical", 0.25]] as const)(
+    "guideAsShown_ShouldFollowTheRectangle_WhenAHorizontalGuideIsRotatedBy%i", (rotation, axis, fraction) => {
+      expect(guideAsShown({ axis: "horizontal", fraction: 0.25 }, rotation)).toEqual({ axis, fraction });
+    });
 });

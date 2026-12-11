@@ -21,7 +21,16 @@
     private readonly List<PdfRegion> _regions =
     [
         new("water", 1, new PageRect(66, 202, 470, 24)) { Label = "Water warning" },
-        new("steep", 2, new PageRect(66, 136, 420, 24)) { Label = "Steep section" },
+        // A table of the trail's sections, with a dashed line between rows. Drag or resize it: the lines go with it.
+        new("sections", 2, new PageRect(66, 115, 420, 66))
+        {
+            Label = "Trail sections",
+            Guides =
+            [
+                new(PdfGuideAxis.Horizontal, 1 / 3d) { LineStyle = PdfBorderStyle.Dashed },
+                new(PdfGuideAxis.Horizontal, 2 / 3d) { LineStyle = PdfBorderStyle.Dashed },
+            ],
+        },
         // A highlight the user reads but can't select: the pointer and keys pass it by.
         new("water-highlight", 1, new PageRect(60, 196, 482, 36))
         {

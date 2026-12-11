@@ -22,6 +22,22 @@ export interface RegionStyle {
 }
 
 /**
+ * A line a region draws inside its rectangle, such as a table's column or row separator, in the region's border color
+ * and width. It's part of the region's element, so it follows the region live in a drag or resize.
+ */
+export interface RegionGuide {
+  /** "vertical" runs from the rectangle's top edge to its bottom, and "horizontal" from its left edge to its right. */
+  readonly axis: "vertical" | "horizontal";
+  /**
+   * Where the line is, from 0 to 1: a fraction of the unrotated rectangle's width from its left edge for a vertical
+   * line, or of its height from its top edge for a horizontal one.
+   */
+  readonly fraction: number;
+  /** How the line is drawn. Defaults to "solid". */
+  readonly lineStyle?: BorderStyle;
+}
+
+/**
  * An app-defined region on a page. Its rectangle is in the viewer's coordinates, which are page space by default, as
  * described in geometry.ts. The store's regions are frozen, so a change always goes through the store.
  */
@@ -69,6 +85,8 @@ export interface PageRegion {
    */
   readonly appData?: Readonly<Record<string, string>>;
   readonly style?: Readonly<RegionStyle>;
+  /** Lines drawn inside the rectangle. Only the "rect" shape draws them. */
+  readonly guides?: readonly Readonly<RegionGuide>[];
 }
 
 export type NewPageRegion = Pick<PageRegion, "id" | "page" | "rect"> & Partial<PageRegion>;
@@ -397,6 +415,7 @@ function frozenRegion(region: NewPageRegion): PageRegion {
     rect: Object.freeze({ ...region.rect }),
     ...(region.style !== undefined && { style: Object.freeze({ ...region.style }) }),
     ...(region.appData !== undefined && { appData: frozenAppData(region.appData) }),
+    ...(region.guides !== undefined && { guides: frozenGuides(region.id, region.guides) }),
   });
 }
 
@@ -413,4 +432,13 @@ export function checkAppDataKeys(appData: Readonly<Record<string, string>>): voi
 function frozenAppData(appData: Readonly<Record<string, string>>): Readonly<Record<string, string>> {
   checkAppDataKeys(appData);
   return Object.freeze({ ...appData });
+}
+
+function frozenGuides(id: string, guides: readonly Readonly<RegionGuide>[]): readonly Readonly<RegionGuide>[] {
+  for (const { fraction } of guides) {
+    if (!(fraction >= 0 && fraction <= 1)) {
+      throw new Error(`Region "${id}" has a guide at ${fraction}, but a fraction must be from 0 to 1.`);
+    }
+  }
+  return Object.freeze(guides.map((guide) => Object.freeze({ ...guide })));
 }

@@ -54,6 +54,23 @@ describe("RegionStore", () => {
       .toEqual({ "review-step-2": "x" });
   });
 
+  it.each([-0.1, 1.5, Number.NaN])("add_ShouldThrow_WhenAGuideIsAt%s", (fraction) => {
+    const guides = [{ axis: "vertical", fraction: 0.5 }, { axis: "horizontal", fraction }] as const;
+
+    expect(() => store.add({ id: "a", page: 1, rect, guides }, "api")).toThrow(/fraction must be from 0 to 1/);
+    expect(store.get("a")).toBeUndefined();
+  });
+
+  it("add_ShouldKeepFrozenCopyOfGuides_WhenGivenSomeAtEitherEdge", () => {
+    const guides = [{ axis: "vertical" as const, fraction: 0 }, { axis: "horizontal" as const, fraction: 1 }];
+
+    const added = store.add({ id: "a", page: 1, rect, guides }, "api");
+    guides[0]!.fraction = 0.5;
+
+    expect(added.guides).toEqual([{ axis: "vertical", fraction: 0 }, { axis: "horizontal", fraction: 1 }]);
+    expect(Object.isFrozen(added.guides) && Object.isFrozen(added.guides![0])).toBe(true);
+  });
+
   it("add_ShouldThrow_WhenIdAlreadyExists", () => {
     store.add({ id: "a", page: 1, rect }, "api");
     expect(() => store.add({ id: "a", page: 2, rect }, "api")).toThrow(/already exists/);

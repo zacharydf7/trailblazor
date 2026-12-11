@@ -778,6 +778,7 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
         foreach (var region in batch.Upsert)
         {
             CheckAppData(region.AppData);
+            CheckGuides(region);
         }
         bool ChangedSince(string id) => _userChanges.GetValueOrDefault(id) > batch.BasedOn;
 
@@ -1034,6 +1035,18 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
 
     [GeneratedRegex("^[a-z][a-z0-9-]*$")]
     private static partial Regex AppDataKey();
+
+    private static void CheckGuides(PdfRegion region)
+    {
+        foreach (var guide in region.Guides ?? [])
+        {
+            if (!(guide.Fraction is >= 0 and <= 1))
+            {
+                throw new JSException(string.Create(CultureInfo.InvariantCulture,
+                    $"Region \"{region.Id}\" has a guide at {guide.Fraction}, but a fraction must be from 0 to 1."));
+            }
+        }
+    }
 
     /// <summary>A region a command names, which fails in the browser if there's no such region.</summary>
     private PdfRegion RequireRegion(string id) => _regions.GetValueOrDefault(id)

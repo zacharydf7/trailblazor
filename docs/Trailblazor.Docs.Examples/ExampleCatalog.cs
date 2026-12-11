@@ -3712,7 +3712,16 @@ public static class ExampleCatalog
                     + "bottom-right instead of the rectangle, in the border's color, width and style, at any rotation. "
                     + "A rectangle with no width or no height gives a vertical or horizontal line, such as a table's "
                     + "rule, such as the one under the water warning here. A 24px band along the line catches the "
-                    + "pointer, so regions under the rest of its rectangle stay reachable.",
+                    + "pointer, so regions under the rest of its rectangle stay reachable.\n"
+                    + "- `Guides` draws lines inside a region at fractions of its width or height, such as a table's "
+                    + "column and row separators: `Guides = [new(PdfGuideAxis.Vertical, 0.25)]` puts one a quarter of "
+                    + "the way across. They're part of the region, so they move and resize with it during a drag, "
+                    + "before `OnRegionsChanged` reports it, where separate decorative regions would jump only at the "
+                    + "drop. The table on page 2 here has two.\n"
+                    + "- Guides are drawn in the region's `Color` and `BorderWidth` and their own `LineStyle`, "
+                    + "which high contrast modes keep. They take no pointer input, screen readers skip them, and they "
+                    + "turn with the page, so give fractions of the unrotated rectangle. A line region doesn't draw "
+                    + "them.",
                     typeof(PdfViewerRegionsExample)),
                 new("approving", "Approving drawn regions", "With an `OnRegionDrawn` handler, a region the user draws "
                     + "stays a dashed draft while the handler runs. Add it to `Regions` to keep it; finish without "
@@ -3868,6 +3877,7 @@ public static class ExampleCatalog
             ],
             Api = [typeof(TbPdfViewer), typeof(PdfViewerController), typeof(PdfSource), typeof(PdfViewerOptions),
                 typeof(PdfViewerShortcuts), typeof(PdfViewerLabels), typeof(PdfRegion), typeof(PdfRegionStyle),
+                typeof(PdfGuide), typeof(PdfGuideAxis),
                 typeof(PdfDrawDefaults), typeof(PdfSearchOptions), typeof(PdfSearchResult), typeof(RegionsChangedArgs),
                 typeof(ZoomChangedArgs), typeof(PasswordRequiredArgs), typeof(PdfOutlineItem), typeof(PdfError),
                 typeof(RegionUpdate), typeof(EditGesture), typeof(SelectionChangedArgs), typeof(ChangeOrigin),
@@ -3898,6 +3908,7 @@ public static class ExampleCatalog
                                             <span class="tb-pdf-note__text">   its text, shown on hover, focus or press
                                     <div role="listbox">               the page's regions, one tab stop
                                         <div role="option" data-region-id="water" data-page-rect="66,202,470,24">
+                                            <div data-part="guide" data-axis="horizontal">   one for each Guide
                                     <div data-handle="nw" data-handle-for="water">   the selected region's handles
                 """,
             Keyboard =
@@ -4044,7 +4055,8 @@ public static class ExampleCatalog
                 "Widening the side panel needs a pointer. There's no keyboard or touch way, and its default width "
                     + "fits a thumbnail.",
                 "In forced colors, regions, handles and search highlights keep visible outlines in system colors, "
-                    + "and links and notes keep their focus rings.",
+                    + "and links and notes keep their focus rings. A region's guides keep their line style, so dashed "
+                    + "and dotted ones stay apart.",
             ],
             AppDuties =
             [
@@ -4222,6 +4234,9 @@ public static class ExampleCatalog
                     + "`data-document-state` and `data-region-id` that ship in production, so tests need no timers.",
                 "A decorative region keeps the `data-selectable` and `data-locked` the app gave it, but its "
                     + "`data-decorative` means the user can't select or move it, so check that first.",
+                "A region's guides are `[data-part=guide]` children of its element, with `data-axis` and "
+                    + "`data-fraction`, in the order the app gave them. In bUnit, read them from the region in "
+                    + "`FakePdfViewer.Regions`.",
             ],
             Telemetry =
             [

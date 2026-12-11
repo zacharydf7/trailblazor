@@ -788,6 +788,21 @@ public class FakePdfViewerTests : BunitContext
             page.Instance.Controller.SetToolAsync(PdfTool.DrawRectangle, defaults));
     }
 
+    [Theory]
+    [InlineData(-0.1)]
+    [InlineData(1.5)]
+    public async Task ApplyRegions_ShouldFail_WhenAGuideIsOutsideItsRegion(double fraction)
+    {
+        var page = await OpenAsync();
+        var table = Region with { Guides = [new(PdfGuideAxis.Vertical, 0.5), new(PdfGuideAxis.Horizontal, fraction)] };
+
+        var batch = new RegionBatch([table], [], 0);
+
+        await Assert.ThrowsAsync<JSException>(() =>
+            page.InvokeAsync(() => ((IViewerBackend)Viewer.Backend).ApplyRegionsAsync(batch)));
+        Assert.Empty(Viewer.Regions);
+    }
+
     [Fact]
     public async Task ApplyRegions_ShouldKeepUserEdit_WhenBatchIsBasedOnOlderSequence()
     {

@@ -1,6 +1,6 @@
-import type { PageGeometry, Point, Rect, ResizeHandle } from "./geometry.js";
-import { compareReadingOrder, pageRectToDisplay, pageRectToPercent } from "./geometry.js";
-import type { RegionStore, RegionStyle, PageRegion } from "./region-store.js";
+import type { PageGeometry, Point, Rect, ResizeHandle, Rotation } from "./geometry.js";
+import { compareReadingOrder, pageRectToDisplay, pageRectToPercent, pageToDisplay } from "./geometry.js";
+import type { RegionGuide, RegionStore, RegionStyle, PageRegion } from "./region-store.js";
 import type { DrawDefaults, PointerTarget, Preview, ToolPresentation } from "./tool.js";
 import { respondsToUser } from "./tool.js";
 import type { ViewerLabels } from "./labels.js";
@@ -356,6 +356,7 @@ export class RegionView {
     }
     element.hidden = region.hidden;
     this.#applyAppData(element, region);
+    this.#applyGuides(element, region);
     element.dataset.locked = String(region.locked);
     element.dataset.selectable = String(region.selectable);
     element.dataset.editableWhenReadOnly = String(region.editableWhenReadOnly);
@@ -412,6 +413,12 @@ export class RegionView {
     } else {
       this.#appDataKeys.delete(id);
     }
+  }
+
+  /** Draws the guides as the region's children, so a gesture that moves or resizes the region carries them along. */
+  #applyGuides(element: HTMLElement, { shape, guides = [] }: PageRegion): void {
+    const shown = shape === "rect" ? guides : [];
+    element.replaceChildren(...shown.map((guide) => guideElement(guide, this.#geometry.rotation)));
   }
 
   #position(element: HTMLElement, rect: Rect): void {
@@ -571,6 +578,36 @@ function styleDraft(element: HTMLElement, { kind, cssClass, style }: DrawDefault
   }
   element.style.setProperty("--tb-pdf-region-color", style?.color ?? "");
   element.style.setProperty("--tb-pdf-region-border-width", borderWidthCss(style?.borderWidth));
+}
+
+function guideElement(guide: Readonly<RegionGuide>, rotation: Rotation): HTMLElement {
+  const element = document.createElement("div");
+  element.className = "tb-pdf-guide";
+  element.dataset.part = "guide";
+  element.dataset.axis = guide.axis;
+  element.dataset.fraction = String(guide.fraction);
+  element.setAttribute("aria-hidden", "true");
+  const shown = guideAsShown(guide, rotation);
+  element.dataset.shownAxis = shown.axis;
+  element.style.setProperty("--tb-pdf-guide-at", String(shown.fraction));
+  if (guide.lineStyle !== undefined) {
+    element.style.setProperty("--tb-pdf-guide-style", guide.lineStyle);
+  }
+  return element;
+}
+
+/**
+ * Where a guide shows on its region's box at this rotation: its axis as shown, and its fraction of the box's width
+ * from the left or of its height from the top. A quarter turn shows a vertical guide horizontally, and half and
+ * three-quarter turns can count its fraction from the other edge.
+ */
+export function guideAsShown({ axis, fraction }: Pick<RegionGuide, "axis" | "fraction">,
+  rotation: Rotation): Pick<RegionGuide, "axis" | "fraction"> {
+  // On a unit page, the guide's end on the rectangle's top or left edge lands where the line shows.
+  const end = pageToDisplay({ width: 1, height: 1, rotation }, axis === "vertical" ? { x: fraction, y: 0 }
+    : { x: 0, y: fraction });
+  const showsVertical = (axis === "vertical") === (rotation % 180 === 0);
+  return showsVertical ? { axis: "vertical", fraction: end.x } : { axis: "horizontal", fraction: end.y };
 }
 
 /**

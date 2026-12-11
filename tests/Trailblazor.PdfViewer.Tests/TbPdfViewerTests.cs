@@ -703,6 +703,36 @@ public class TbPdfViewerTests : BunitContext
     }
 
     [Fact]
+    public void PdfRegion_ShouldSendAndReadItsGuides_WhenSerialized()
+    {
+        var table = new PdfRegion("a", 1, new PageRect(1, 2, 30, 40))
+        {
+            Guides =
+            [
+                new(PdfGuideAxis.Vertical, 0.25),
+                new(PdfGuideAxis.Horizontal, 0.5) { LineStyle = PdfBorderStyle.Dashed },
+            ],
+        };
+
+        var json = System.Text.Json.JsonSerializer.Serialize(table, InteropJson);
+
+        Assert.Contains("""
+            "guides":[{"axis":"vertical","fraction":0.25},{"axis":"horizontal","fraction":0.5,"lineStyle":"dashed"}]
+            """, json);
+        Assert.Equal(table, System.Text.Json.JsonSerializer.Deserialize<PdfRegion>(json, InteropJson));
+    }
+
+    [Fact]
+    public void PdfRegion_ShouldLeaveOutGuides_WhenItHasNone()
+    {
+        var region = new PdfRegion("a", 1, new PageRect(1, 2, 3, 4));
+
+        var json = System.Text.Json.JsonSerializer.Serialize(region, InteropJson);
+
+        Assert.DoesNotContain("guides", json);
+    }
+
+    [Fact]
     public void PageInfo_ShouldReadRotationInDegrees_WhenDeserializedFromViewer()
     {
         var info = System.Text.Json.JsonSerializer.Deserialize<PageInfo>(
@@ -1606,6 +1636,33 @@ public class TbPdfViewerTests : BunitContext
     }
 
     [Fact]
+    public void PdfRegion_ShouldEqualAnother_WhenGuidesHaveSameItemsInAnotherList()
+    {
+        var first = new PdfRegion("a", 1, new PageRect(1, 2, 3, 4))
+        {
+            Guides = [new(PdfGuideAxis.Vertical, 0.25), new(PdfGuideAxis.Horizontal, 0.5)],
+        };
+        var second = first with
+        {
+            Guides = new List<PdfGuide> { new(PdfGuideAxis.Vertical, 0.25), new(PdfGuideAxis.Horizontal, 0.5) },
+        };
+
+        Assert.Equal(first, second);
+        Assert.Equal(first.GetHashCode(), second.GetHashCode());
+    }
+
+    [Fact]
+    public void PdfRegion_ShouldDifferFromAnother_WhenGuidesDifferInOrderOrStyle()
+    {
+        PdfGuide column = new(PdfGuideAxis.Vertical, 0.25), row = new(PdfGuideAxis.Horizontal, 0.5);
+        var first = new PdfRegion("a", 1, new PageRect(1, 2, 3, 4)) { Guides = [column, row] };
+
+        Assert.NotEqual(first, first with { Guides = [row, column] });
+        Assert.NotEqual(first, first with { Guides = [column, row with { LineStyle = PdfBorderStyle.Dotted }] });
+        Assert.NotEqual(first, first with { Guides = [] });
+    }
+
+    [Fact]
     public void PdfRegion_ShouldDifferFromAnother_WhenAnyOnePropertyDiffers()
     {
         var original = new PdfRegion("a", 1, new PageRect(1, 2, 3, 4));
@@ -1627,6 +1684,7 @@ public class TbPdfViewerTests : BunitContext
             [nameof(PdfRegion.AppData)] = new Dictionary<string, string> { ["k"] = "v" },
             [nameof(PdfRegion.Style)] = new PdfRegionStyle { Color = "red" },
             [nameof(PdfRegion.Shape)] = PdfRegionShape.Line,
+            [nameof(PdfRegion.Guides)] = new[] { new PdfGuide(PdfGuideAxis.Vertical, 0.5) },
         };
         var properties = typeof(PdfRegion).GetProperties(BindingFlags.Public | BindingFlags.Instance);
 

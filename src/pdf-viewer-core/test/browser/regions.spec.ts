@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import type { Point } from "../../src/geometry.js";
 import type { PdfViewerElement } from "../../src/viewer-element.js";
 import type { PageLayout } from "../../src/viewer-options.js";
 import { expectRectsClose, fixtureUrl, parseRect, Viewer } from "./support.js";
@@ -1746,6 +1747,156 @@ test.describe("line regions", () => {
         await lineAt(viewer, "rule", 400, 250), await lineAt(viewer, "rule", 425, 250)], `at ${rotation}`)
         .toEqual([true, true, false, false, true, false]);
     }
+  });
+});
+
+test.describe("guides", () => {
+  const guides = [{ axis: "vertical", fraction: 0.25 }, { axis: "horizontal", fraction: 0.5, lineStyle: "dashed" }] as const;
+  const table = { id: "table", page: 1, rect: { x: 100, y: 100, width: 200, height: 100 }, guides };
+
+  interface ShownLine { x: number; y: number; vertical: boolean }
+
+  /** Each guide's center on screen, and whether it shows as a vertical line. */
+  function guidesOf(viewer: Viewer, id: string): Promise<ShownLine[]> {
+    return viewer.region(id).locator('[data-part="guide"]').evaluateAll((guides) => guides.map((guide) => {
+      const box = guide.getBoundingClientRect();
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2, vertical: box.height > box.width };
+    }));
+  }
+
+  /** Where the line between two points in page units shows on screen. */
+  function lineOnScreen(viewer: Viewer, from: Point, to: Point): Promise<ShownLine> {
+    return viewer.host.evaluate((element: PdfViewerElement, [a, b]) => {
+      const start = element.pageToClient(1, a!)!;
+      const end = element.pageToClient(1, b!)!;
+      return { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2,
+        vertical: Math.abs(end.y - start.y) > Math.abs(end.x - start.x) };
+    }, [from, to]);
+  }
+
+  function expectLinesClose(actual: ShownLine[], expected: ShownLine[], message?: string): void {
+    expect(actual.map(({ vertical }) => vertical), message).toEqual(expected.map(({ vertical }) => vertical));
+    actual.forEach((line, index) => {
+      expect(Math.abs(line.x - expected[index]!.x), message).toBeLessThanOrEqual(1);
+      expect(Math.abs(line.y - expected[index]!.y), message).toBeLessThanOrEqual(1);
+    });
+  }
+
+  test("guides_ShouldBeDrawnInsideTheRegionAndLetThePointerThrough_WhenAdded", async ({ page }) => {
+    const viewer = await openViewer(page);
+
+    await viewer.addRegion(table);
+
+    const lines = viewer.region("table").locator('[data-part="guide"]');
+    await expect(lines).toHaveCount(2);
+    for (const [index, { axis, fraction }] of guides.entries()) {
+      await expect(lines.nth(index)).toHaveAttribute("data-axis", axis);
+      await expect(lines.nth(index)).toHaveAttribute("data-fraction", String(fraction));
+      await expect(lines.nth(index)).toHaveAttribute("aria-hidden", "true");
+    }
+    // The column guide is drawn as a left border, and the row guide as a top border.
+    const looks = await lines.evaluateAll(([column, row]) => {
+      const { borderLeftStyle, borderLeftWidth, borderLeftColor } = getComputedStyle(column!);
+      const { borderTopStyle, borderTopWidth, borderTopColor } = getComputedStyle(row!);
+      return [[borderLeftStyle, borderLeftWidth, borderLeftColor], [borderTopStyle, borderTopWidth, borderTopColor]];
+    });
+    const color = await viewer.region("table").evaluate((element) => getComputedStyle(element).borderTopColor);
+    expect(looks).toEqual([["solid", "2px", color], ["dashed", "2px", color]]);
+    // The column guide is a quarter of the way across, at x = 150; the row guide halfway down, at y = 150.
+    expectLinesClose(await guidesOf(viewer, "table"), [
+      await lineOnScreen(viewer, { x: 150, y: 100 }, { x: 150, y: 200 }),
+      await lineOnScreen(viewer, { x: 100, y: 150 }, { x: 300, y: 150 }),
+    ]);
+    const [column] = await guidesOf(viewer, "table");
+    await page.mouse.click(column!.x, column!.y);
+    await expect(viewer.host).toHaveAttribute("data-selected-region", "table");
+  });
+
+  test("guides_ShouldSitAtTheirFractionsOfTheWholeRectangle_WhenTheBorderIsThick", async ({ page }) => {
+    const viewer = await openViewer(page);
+
+    await viewer.addRegion({ ...table, style: { borderWidth: "10px" } });
+
+    expectLinesClose(await guidesOf(viewer, "table"), [
+      await lineOnScreen(viewer, { x: 150, y: 100 }, { x: 150, y: 200 }),
+      await lineOnScreen(viewer, { x: 100, y: 150 }, { x: 300, y: 150 }),
+    ]);
+  });
+
+  test("guides_ShouldStayAtTheirFractionsOfTheRectangle_WhenThePageIsRotated", async ({ page }) => {
+    const viewer = await openViewer(page);
+    await viewer.addRegion(table);
+
+    for (const rotation of [0, 90, 180, 270]) {
+      await viewer.setRotation(rotation);
+
+      expectLinesClose(await guidesOf(viewer, "table"), [
+        await lineOnScreen(viewer, { x: 150, y: 100 }, { x: 150, y: 200 }),
+        await lineOnScreen(viewer, { x: 100, y: 150 }, { x: 300, y: 150 }),
+      ], `at ${rotation}`);
+    }
+  });
+
+  test("guides_ShouldMoveWithTheRegion_WhenItIsDraggedBeforeTheDrop", async ({ page }) => {
+    const viewer = await openViewer(page);
+    await viewer.addRegion(table);
+    const before = await guidesOf(viewer, "table");
+
+    const from = await viewer.center(viewer.region("table"));
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(from.x + 60, from.y + 40, { steps: 5 });
+
+    const moved = before.map((line) => ({ ...line, x: line.x + 60, y: line.y + 40 }));
+    await expect(async () => expectLinesClose(await guidesOf(viewer, "table"), moved)).toPass();
+    await expect(viewer.region("table")).toHaveAttribute("data-page-rect", "100,100,200,100");
+    await page.mouse.up();
+  });
+
+  test("guides_ShouldScaleWithTheRegion_WhenItIsResizedBeforeTheDrop", async ({ page }) => {
+    const viewer = await openViewer(page);
+    await viewer.addRegion(table);
+    await viewer.region("table").click();
+    const before = (await viewer.region("table").boundingBox())!;
+
+    const from = await viewer.center(viewer.handle("se"));
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(from.x + 40, from.y + 20, { steps: 5 });
+
+    // The box grows to 240 by 120, so the column guide is 60 in and the row guide 60 down.
+    const resized = [{ x: before.x + 60, y: before.y + 60, vertical: true },
+      { x: before.x + 120, y: before.y + 60, vertical: false }];
+    await expect(async () => expectLinesClose(await guidesOf(viewer, "table"), resized)).toPass();
+    await expect(viewer.region("table")).toHaveAttribute("data-page-rect", "100,100,200,100");
+    await page.mouse.up();
+  });
+
+  test("guides_ShouldNotBeDrawn_WhenTheRegionIsALine", async ({ page }) => {
+    const viewer = await openViewer(page);
+    await viewer.addRegion({ ...table, id: "rule", shape: "line" });
+    await viewer.addRegion(table);
+    await expect(viewer.region("table").locator('[data-part="guide"]')).toHaveCount(2);
+
+    await viewer.host.evaluate((element: PdfViewerElement) => element.updateRegion("table", { shape: "line" }));
+
+    await expect(page.locator('[data-part="guide"]')).toHaveCount(0);
+  });
+
+  test("addRegion_ShouldThrowAndAddNothing_WhenAGuideIsOutsideTheRectangle", async ({ page }) => {
+    const viewer = await openViewer(page);
+
+    const error = await viewer.host.evaluate((element: PdfViewerElement, region) => {
+      try {
+        element.addRegion(region);
+        return undefined;
+      } catch (thrown) {
+        return (thrown as Error).message;
+      }
+    }, { ...table, guides: [{ axis: "horizontal", fraction: 1.5 }] } as const);
+
+    expect(error).toMatch(/fraction must be from 0 to 1/);
+    await expect(viewer.region("table")).toHaveCount(0);
   });
 });
 
