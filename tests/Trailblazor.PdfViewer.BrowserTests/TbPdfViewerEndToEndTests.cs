@@ -452,7 +452,7 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
         var rect = await _viewer.PageRectAsync(id);
         Assert.Equal((153, 99), (Math.Round(rect.Width), Math.Round(rect.Height)));
         var kept = (await _viewer.Region(id).BoundingBoxAsync())!;
-        Assert.Equal(10, (kept.X - placed.X) * rect.Width / kept.Width, 1);
+        Assert.Equal(10, (kept.X - placed.X) * rect.Width / kept.Width, tolerance: 0.05);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -502,8 +502,8 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
 
         await Expect(TestId("last-change")).ToHaveTextAsync("Updated User code-1");
         var after = await _viewer.PageRectAsync("code-1");
-        Assert.Equal(before.X + 100 * before.Width / box.Width, after.X, 1);
-        Assert.Equal(before.Y, after.Y, 1);
+        Assert.Equal(before.X + 100 * before.Width / box.Width, after.X, tolerance: 0.05);
+        Assert.Equal(before.Y, after.Y, tolerance: 0.05);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
