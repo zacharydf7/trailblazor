@@ -34,10 +34,12 @@ public class TbChartScaleTests : BunitContext
         var labels = cut.FindAll(".tb-chart__x > span");
         Assert.Equal(["Jul 1", "Jul 2", "Jul 3", "Jul 4", "Jul 5", "Jul 6", "Jul 7", "Jul 8", "Jul 9"],
             labels.Select(label => label.TextContent.Trim()));
-        Assert.Equal("inset-inline-start: 50%; --_tb-chart-stride: 4", labels[4].GetAttribute("style"));
+        Assert.Equal("inset-inline-start: 50%; --_tb-chart-at: 0.5; --_tb-chart-label-chars: 5; --_tb-chart-stride: 4",
+            labels[4].GetAttribute("style"));
         // The marks on the plot's edges keep their labels inside it.
         Assert.Equal([("start", "inset-inline-start: 0%; --_tb-chart-stride: 16"), (null, "inset-inline-start: 12.5%; "
-            + "--_tb-chart-stride: 1"), ("end", "inset-inline-end: 0; --_tb-chart-stride: 8")],
+            + "--_tb-chart-at: 0.125; --_tb-chart-label-chars: 5; --_tb-chart-stride: 1"),
+            ("end", "inset-inline-end: 0; --_tb-chart-stride: 8")],
             new[] { labels[0], labels[1], labels[8] }
                 .Select(label => (label.GetAttribute("data-edge"), label.GetAttribute("style"))));
         // With a label on each edge the two may be the only ones showing, each reaching inward, so labels are given

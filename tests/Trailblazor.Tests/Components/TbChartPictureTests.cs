@@ -87,6 +87,20 @@ public class TbChartPictureTests : BunitContext
     }
 
     [Fact]
+    public async Task ToSvgAsync_ShouldLeaveOutANameWiderThanTheRoomBesideItsMark_WhenThePictureIsNarrow()
+    {
+        Resolve(Themes["light"]);
+        var cut = RenderChart(items: [new("Eagle Ridge to Pine Hollow", 7, 1), new("Fox Creek", 2, 3),
+            new("Bear Pass", 4, 2)]);
+
+        var narrow = await cut.InvokeAsync(() => cut.Instance.ToSvgAsync(240, 200));
+        var wide = await cut.InvokeAsync(() => cut.Instance.ToSvgAsync(1200, 400));
+
+        Assert.DoesNotContain(">Eagle Ridge to Pine Hollow</text>", narrow);
+        Assert.Contains(">Eagle Ridge to Pine Hollow</text>", wide);
+    }
+
+    [Fact]
     public async Task ToSvgAsync_ShouldLeaveOutHiddenSeries_WhenASeriesIsHidden()
     {
         Resolve(Themes["light"]);
@@ -427,8 +441,8 @@ public class TbChartPictureTests : BunitContext
     }
 
     private IRenderedComponent<TbChart<Month>> RenderChart(bool axes = false, bool searchesHidden = false,
-        string? searchesColor = null) => Render<TbChart<Month>>(parameters => parameters
-        .Add(chart => chart.Items, Months).Add(chart => chart.X, month => month.Name)
+        string? searchesColor = null, Month[]? items = null) => Render<TbChart<Month>>(parameters => parameters
+        .Add(chart => chart.Items, items ?? Months).Add(chart => chart.X, month => month.Name)
         .Add(chart => chart.Title, "Rescues by month").Add(chart => chart.ChildContent, (RenderFragment)(builder =>
         {
             if (axes)

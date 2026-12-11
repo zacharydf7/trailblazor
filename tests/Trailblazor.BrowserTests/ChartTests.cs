@@ -84,6 +84,58 @@ public class ChartTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task PlaceLabels_ShouldShowAName_WhenItsOwnHalfFitsBesideItsMarkThoughTheLongestNamesWouldNot(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/chart/long-names");
+        var chart = Chart(page, "Rescues by trail this year");
+
+        // The first of six places is half a place from the axis's start. Its name has 26 characters and the longest
+        // 32, so an axis 12 times 14.5 characters wide leaves room for half the first name there, not half the longest.
+        var first = await chart.EvaluateAsync<double>("""
+            chart => {
+                const axis = chart.querySelector('.tb-chart__x');
+                const probe = axis.appendChild(document.createElement('span'));
+                probe.textContent = '0';
+                const ch = probe.getBoundingClientRect().width;
+                probe.remove();
+                chart.style.inlineSize = '60rem';
+                chart.style.inlineSize = `calc(60rem + ${12 * 14.5 * ch - axis.getBoundingClientRect().width}px)`;
+                return axis.children[0].getBoundingClientRect().width;
+            }
+            """);
+
+        Assert.True(first > 0, "Eagle Ridge to Pine Hollow is left out.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task PlaceLabels_ShouldStayInsideTheAxis_WhenANameIsWiderThanTheRoomBesideItsMark(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/chart/long-names");
+        var chart = Chart(page, "Rescues by trail this year");
+
+        foreach (var (direction, width) in new[] { ("ltr", 1280), ("rtl", 1280), ("ltr", 390), ("rtl", 390) })
+        {
+            await page.SetViewportSizeAsync(width, 800);
+            await page.EvaluateAsync("direction => { document.documentElement.dir = direction; }", direction);
+
+            // The axis's start and end, then each shown label's start and end.
+            var edges = await chart.Locator(".tb-chart__x").EvaluateAsync<double[][]>("""
+                axis => [axis, ...axis.children].map(part => part.getBoundingClientRect())
+                    .filter(box => box.width > 0).map(box => [box.left, box.right])
+                """);
+
+            var (start, end) = (edges[0][0], edges[0][1]);
+            Assert.All(edges.Skip(1), label => Assert.True(label[0] >= start - 0.5 && label[1] <= end + 0.5,
+                $"A label runs from {label[0]} to {label[1]}, outside {start} to {end}, at {width}px, {direction}."));
+            if (width > 1000)
+            {
+                Assert.True(edges.Length > 2, $"{edges.Length - 1} place labels show at {width} pixels, {direction}.");
+            }
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Scale_ShouldPlaceItemsByTheirDatesAndFollowTheNearest_WhenContinuous(string browser)
     {
         var page = await OpenAsync(browser, "/examples/chart/scale");

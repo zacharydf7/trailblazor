@@ -930,8 +930,13 @@ public partial class TbChart<TItem>
         ? (plan.ValueTicks.Count - 1).ToString(CultureInfo.InvariantCulture) : Steps(plan);
 
     // Where a label is along the axis: at its mark, or against the plot's far end when its mark is on that edge.
-    private static string Along(double x, string? edge) =>
-        edge == "end" ? "inset-inline-end: 0" : $"inset-inline-start: {ChartPath.Percent(x)}";
+    private static string Along(double x, string? edge, int chars) => edge switch
+    {
+        "end" => "inset-inline-end: 0",
+        "start" => $"inset-inline-start: {ChartPath.Percent(x)}",
+        _ => $"inset-inline-start: {ChartPath.Percent(x)}; "
+            + $"--_tb-chart-at: {x.ToString("0.####", CultureInfo.InvariantCulture)}; --_tb-chart-label-chars: {chars}",
+    };
 
     private static string Steps(ChartPlan plan) =>
         Math.Round(plan.Along.Steps, 3).ToString(CultureInfo.InvariantCulture);

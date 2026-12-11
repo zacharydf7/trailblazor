@@ -97,7 +97,8 @@ internal sealed class ChartPlan
 
     // A place's label shows whenever labels this many places apart have room, so thinning keeps them evenly spaced:
     // every eighth, then every fourth, and so on. The first label's stride is the widest the axis holds, so it shows
-    // on any plot with room for one label.
+    // on any plot with room for one label, unless half of it is wider than the room between its mark and the plot's
+    // start.
     public int Stride(int place) => Stride(place, Places.Count);
 
     // The labels along the chart: each with its share of the plot from the left, its text, and its stride. An even

@@ -457,7 +457,8 @@ public partial class TbChart<TItem>
     }
 
     // A row of labels along the plot, thinned evenly as the chart thins them so that none run together. A label on
-    // the plot's edge starts or ends there instead of centering on it.
+    // the plot's edge starts or ends there instead of centering on it, and one centered on its mark is left out when
+    // half of it is wider than the room between its mark and either end of the plot.
     private static void PictureRow(ChartSvg svg, List<(double At, string Text, int Stride)> labels, PicturePlot plot,
         double baseline)
     {
@@ -467,6 +468,12 @@ public partial class TbChart<TItem>
         foreach (var label in labels.Where(label => label.Stride >= stride))
         {
             var anchor = label.At <= 0 ? "start" : label.At >= 1 ? "end" : "middle";
+            var half = ChartSvg.TextWidth(label.Text, ChartSvg.TextSize) / 2;
+            if (anchor == "middle" && Math.Min(label.At, 1 - label.At) * plot.Width < half)
+            {
+                continue;
+            }
+
             svg.Label(plot.X(label.At), baseline, label.Text, ChartSvg.TextSize, ChartSvg.Muted, anchor);
         }
     }

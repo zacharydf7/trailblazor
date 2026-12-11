@@ -1351,11 +1351,11 @@ public static class ExampleCatalog
                     + "part shown in more detail. `MaxDrawnPoints` sets how many points are drawn, here 1,500 for a "
                     + "finer line, and 0 draws them all.", typeof(ChartThinExample)),
                 new("long-names", "Long names", "A label along the axis is never wrapped or cut short: it shows in "
-                    + "full, or not at all when its neighbors leave it no room. With long names on a narrow chart, "
-                    + "most places go unlabeled, so keep names along the axis short and put the full ones in the "
-                    + "text or a table. For a bar chart, `Horizontal` gives the names a column of their own, as "
-                    + "\"Horizontal bars\" shows, where a name too long for the column is cut short with an "
-                    + "ellipsis.", typeof(ChartLongNamesExample)),
+                    + "full, or not at all when its neighbors or the end of the axis leave it no room. With long "
+                    + "names on a narrow chart, most places or all of them go unlabeled, so keep names along the axis "
+                    + "short and put the full ones in the text or a table. For a bar chart, `Horizontal` gives the "
+                    + "names a column of their own, as \"Horizontal bars\" shows, where a name too long for the column "
+                    + "is cut short with an ellipsis.", typeof(ChartLongNamesExample)),
                 new("tooltip", "Tooltip text", "`TooltipText` writes the tooltip's text for each point in place of "
                     + "its value, here how many hikers a day the month had. It gets a `ChartTooltipContext` with the "
                     + "item, its `X` as given, its place as the chart writes it, the series' name, the value, and the "

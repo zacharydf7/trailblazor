@@ -66,6 +66,7 @@ Familiar apps: Excel and Google Sheets charts, Grafana panels, Highcharts' acces
 - [x] The chart is as wide as its container at any width, with each label on its grid line or its mark. `ChartTests.Labels_ShouldSitOnTheirGridLinesAndMarks_WhenTheChartIsAnyWidthAndDirection`
 - [x] An axis shows only the labels that fit, evenly spaced, and none overlap. `ChartTests.PlaceLabels_ShouldNotOverlap_WhenTheChartIsNarrow`
 - [x] A chart with nothing to draw shows its empty text centered in a dashed box, clear of the box's sides, as an empty pie does. `PieChartTests.Pie_ShouldKeepItsEmptyTextClearOfTheSidesOfItsBox_WhenThePieIsSmall`, `chart.css`
+- [x] A label centered on its mark shows only while half of it fits between the mark and each end of the axis, so a long name never runs past the chart's edge. `ChartTests.PlaceLabels_ShouldStayInsideTheAxis_WhenANameIsWiderThanTheRoomBesideItsMark`
 - [x] In forced-colors mode, every mark shows, lines differ by their dashes and bars by their fill, and each legend key is drawn as its series' marks are. `ChartTests.Series_ShouldDifferWithoutColor_WhenColorsAreForced`
 - [x] In forced-colors mode an area keeps its line, which differs by its dashes, and loses its fill, in the plot and in its legend key. `ChartTests.Area_ShouldKeepItsLineAndLoseItsFill_WhenColorsAreForced`
 - [x] In forced-colors mode a click inside a band of a stack still activates that band's point. `ChartTests.Point_ShouldBeTheBandUnderThePointer_WhenColorsAreForcedAndFillsAreNotPainted`

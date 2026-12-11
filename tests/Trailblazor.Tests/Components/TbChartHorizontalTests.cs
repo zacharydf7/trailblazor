@@ -63,7 +63,7 @@ public class TbChartHorizontalTests : BunitContext
             cut.FindAll(".tb-chart__x > span")
                 .Select(mark => (mark.TextContent.Trim(), mark.GetAttribute("data-edge"))));
         Assert.Equal("--_tb-chart-count: 4; --_tb-chart-chars: 4", cut.Find(".tb-chart__x").GetAttribute("style"));
-        Assert.Equal("inset-inline-start: 25%; --_tb-chart-stride: 1",
+        Assert.Equal("inset-inline-start: 25%; --_tb-chart-at: 0.25; --_tb-chart-label-chars: 2; --_tb-chart-stride: 1",
             cut.FindAll(".tb-chart__x > span")[1].GetAttribute("style"));
     }
 

@@ -686,11 +686,13 @@
         container-type: inline-size;
     }
 
-    /* A label shows only while the labels of its stride have room: its width is all or nothing, with no script. */
+    /* A label shows only while the labels of its stride have room, and it has room inside the axis: its width is all
+       or nothing, with no script. */
     .tb-chart__x > span {
+        --_tb-chart-reach: 100cqi;
         position: absolute;
-        max-inline-size: clamp(0px, calc((100cqi * var(--_tb-chart-stride) / var(--_tb-chart-count)
-            - var(--_tb-chart-chars) * 1ch - var(--tb-space-2)) * 9999), 100cqi);
+        max-inline-size: clamp(0px, min(100cqi * var(--_tb-chart-stride) / var(--_tb-chart-count)
+            - var(--_tb-chart-chars) * 1ch - var(--tb-space-2), var(--_tb-chart-reach)) * 9999, 100cqi);
         overflow: hidden;
         white-space: nowrap;
         transform: translateX(-50%);
@@ -698,6 +700,12 @@
 
     .tb-chart__x:dir(rtl) > span {
         transform: translateX(50%);
+    }
+
+    /* A label centered on its mark needs half its width between the mark and each end of the axis. */
+    .tb-chart__x > span:not([data-edge]) {
+        --_tb-chart-reach: calc(min(var(--_tb-chart-at), 1 - var(--_tb-chart-at)) * 100cqi
+            - var(--_tb-chart-label-chars) * 0.5ch);
     }
 
     /* A label on the plot's edge starts or ends there instead of centering on its mark, in either writing

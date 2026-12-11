@@ -283,7 +283,8 @@ public class TbChartTests : BunitContext
         Assert.Single(cut.FindAll("line.tb-chart__grid--zero"));
         var places = cut.FindAll(".tb-chart__x > span");
         Assert.Equal(["Jan", "Feb", "Mar"], places.Select(place => place.TextContent.Trim()));
-        Assert.Equal("inset-inline-start: 50%; --_tb-chart-stride: 1", places[1].GetAttribute("style"));
+        Assert.Equal("inset-inline-start: 50%; --_tb-chart-at: 0.5; --_tb-chart-label-chars: 3; --_tb-chart-stride: 1",
+            places[1].GetAttribute("style"));
         Assert.Equal("--_tb-chart-count: 3; --_tb-chart-chars: 3", cut.Find(".tb-chart__x").GetAttribute("style"));
     }
 

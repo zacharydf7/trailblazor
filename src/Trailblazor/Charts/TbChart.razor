@@ -475,7 +475,8 @@
                 {
                     @* A mark on the plot's edge has its label inside the plot, not half out of it. *@
                     var edge = label.At <= 0 ? "start" : label.At >= 1 ? "end" : null;
-                    <span data-edge="@edge" style="@Along(label.At, edge); --_tb-chart-stride: @label.Stride">
+                    <span data-edge="@edge"
+                          style="@Along(label.At, edge, label.Text.Length); --_tb-chart-stride: @label.Stride">
                         @label.Text
                     </span>
                 }
