@@ -189,6 +189,7 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 #### 2026-12-11
 
+- A `TbScheduler` timeline event that starts before the hours scrolled to keeps the start of its title in view beside the resource names while enough of the event shows to hold it, instead of showing only its last letters (#1095).
 - A `TbDateTimePicker` date box is wide enough for its placeholder as well as its longest date, so an empty box shows all of MM/DD/YYYY, or of a longer `Placeholder`, instead of cutting it off while the time box has room to spare (#1095).
 - A `TbStepper` lines each step's number up with its title's first line, with the line to the next step through the number, so a step whose note wraps no longer sits lower than the others (#1095).
 - A `TbScheduler` day or week opens with the label of the working day's first hour in full under the day headers; before, the headers hid its top half (#1095).

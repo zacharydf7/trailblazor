@@ -289,6 +289,25 @@ public class SchedulerTimelineTests(BrowserFixture fixture) : BrowserTest(fixtur
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Event_ShouldKeepTheStartOfItsTitleInView_WhenItStartedBeforeTheHoursScrolledTo(string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Example));
+        var bar = page.Locator("[data-part=event][data-text='Trail crew']");
+
+        // The event's start edge, its title's start edge and the end edge of the resource names over the scrolled hours.
+        var edges = await bar.EvaluateAsync<double[]>("""
+            bar => {
+                const names = bar.closest('[role=row]').querySelector('[role=rowheader]').getBoundingClientRect();
+                const title = bar.querySelector('.tb-scheduler__event-text').getBoundingClientRect();
+                return [bar.getBoundingClientRect().left, title.left, names.right];
+            }
+            """);
+
+        Assert.True(edges[0] < edges[2], "The event starts in view.");
+        Assert.InRange(edges[1], edges[2], edges[2] + 8);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task PlusNMore_ShouldKeepToOneLineInsideItsSlot_WhenTheSlotIsNarrow(string browser)
     {
         var page = await ReadyAsync(await OpenAsync(browser, Example));

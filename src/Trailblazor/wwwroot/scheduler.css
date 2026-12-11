@@ -612,6 +612,14 @@
         inline-size: calc(var(--_tb-span) * 100% - 2px + var(--_tb-grow, 0px));
         block-size: 1.5rem;
         padding-block: 0;
+        /* Clipped rather than hidden, so the event isn't a scroll container and its title can stick. */
+        overflow: clip;
+    }
+
+    /* An event that starts before the hours scrolled to keeps its title's start in view beside the resource names. */
+    .tb-scheduler__event--timeline > .tb-scheduler__event-text {
+        position: sticky;
+        inset-inline-start: calc(var(--_tb-resource-width) + var(--tb-space-1));
     }
 
     .tb-scheduler__event--timeline.tb-scheduler__event--continues,
