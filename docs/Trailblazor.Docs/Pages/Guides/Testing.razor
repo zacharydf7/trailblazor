@@ -2330,10 +2330,10 @@
         <TbText>
             <code>page.Tb().ScreenshotAsync(locator)</code> waits for the page to settle, then takes a screenshot of
             what the locator finds and returns it as PNG bytes. To settle, it moves the pointer off the page, then waits
-            until the page's web fonts have loaded, nothing is fading out, no tooltip or hover popover is waiting to
-            hide, no animation that ends is still running, and the page has gone two animation frames without a change.
-            For the shot itself, it hides the text caret and stops any animation that repeats forever, such as a
-            spinner's. To use a screenshot tool of your own, call <code>page.Tb().SettleAsync()</code> first; it settles
+            until nothing shows as hovered, the page's web fonts have loaded, nothing is fading out, no tooltip or hover
+            popover is waiting to hide, no animation that ends is still running, and the page has gone two animation
+            frames without a change. For the shot itself, it hides the text caret and stops any animation that repeats
+            forever, such as a spinner's. To use a screenshot tool of your own, call <code>page.Tb().SettleAsync()</code> first; it settles
             the page without taking the shot.
         </TbText>
         <TbText>

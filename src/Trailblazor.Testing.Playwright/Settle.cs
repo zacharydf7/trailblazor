@@ -20,7 +20,8 @@ internal static class Settle
         """;
 
     // Checked on each animation frame. An animation that repeats forever never ends, so only those that end count. A
-    // tooltip or hover popover the pointer has left is marked data-hiding until its hide delay ends.
+    // tooltip or hover popover the pointer has left is marked data-hiding until its hide delay ends, and a busy Firefox
+    // can tell the page the pointer left a few frames late, so nothing may still be hovered.
     private const string Settled = """
         () => {
             const state = window.tbSettle;
@@ -28,8 +29,8 @@ internal static class Settle
             state.seen = state.changes;
             const moving = document.getAnimations().some(animation => animation.playState === 'running'
                 && animation.effect?.getComputedTiming().endTime !== Infinity);
-            return document.fonts.status === 'loaded' && !document.querySelector('[data-leaving], [data-hiding]') && !moving
-                && state.quiet >= 2;
+            return document.fonts.status === 'loaded' && !document.querySelector('[data-leaving], [data-hiding], :hover')
+                && !moving && state.quiet >= 2;
         }
         """;
 
