@@ -100,6 +100,7 @@ Familiar apps: Google Calendar's day, week, month and schedule views, Outlook's 
 - [x] A timeline of other than one or seven days names its Previous and Next buttons "Previous period" and "Next period". `TbSchedulerResourceTests.Render_ShouldNameThePagingButtonsByPeriod_WhenTheTimelineShowsOtherThanOneOrSevenDays`
 - [x] In the timeline, picking up an event that can be resized ends the keys read out with "Shift with Left or Right Arrow moves its end." `TbSchedulerResourceTests.PickUp_ShouldSayShiftWithLeftOrRightMovesTheEnd_WhenAResizableEventIsPickedUpInTheTimeline`
 - [x] Switching to the timeline opens it at the first resource and the working day's start. `SchedulerTimelineTests.ShowViewAsync_ShouldOpenTheTimelineAtTheFirstResource_WhenSwitchedBackFromAScrolledWeek`
+- [x] A day or week opens scrolled to the working day, under the day headers, with its first hour's label shown in full. `SchedulerTests.Grid_ShouldOpenScrolledToTheWorkingDaysFirstHourInFullUnderTheDayHeaders_WhenShown`
 - [x] A time selected in a resource's row or column gives `OnSlotSelect` that resource's key, as does a whole day selected in a resource's column. `TbSchedulerResourceTests.SelectAllDayAsync_ShouldGiveTheSlotTheResourcesKey_WhenAResourceIsNamed`, `SchedulerTimelineTests.SelectAsync_ShouldSelectInTheNamedResourcesColumn_WhenResourceColumnsAreOn`, `TbSchedulerResourceTests.SelectAsync_ShouldGiveTheSlotTheResourcesKey_WhenAResourceIsNamed`
 
 ## Reflow and print

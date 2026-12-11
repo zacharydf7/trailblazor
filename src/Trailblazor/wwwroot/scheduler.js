@@ -449,12 +449,16 @@ export function attachScheduler(grid, events) {
     grid.addEventListener('click', onClick);
     grid.addEventListener('focusin', onFocusIn);
 
-    // The grid opens scrolled to the working day, under the sticky row of day headers.
+    // The grid opens scrolled to the working day under the sticky row of day headers, with the label that sits on its
+    // first line shown in full.
     const start = /** @type {HTMLElement | null} */ (grid.querySelector(`[data-slot="${grid.dataset.workFirst}"]`));
     const head = /** @type {HTMLElement | null} */ (grid.querySelector('[role="columnheader"]'));
     const scroller = grid.parentElement;
     if (start && head && scroller && !timeline.isOn()) {
-        scroller.scrollTop = start.getBoundingClientRect().top - grid.getBoundingClientRect().top - head.offsetHeight;
+        const label = start.closest('[role="row"]')?.querySelector('[role="rowheader"]');
+        const above = label ? Math.max(0, start.getBoundingClientRect().top - label.getBoundingClientRect().top) : 0;
+        scroller.scrollTop = start.getBoundingClientRect().top - grid.getBoundingClientRect().top - head.offsetHeight
+            - above;
     }
 
     return {

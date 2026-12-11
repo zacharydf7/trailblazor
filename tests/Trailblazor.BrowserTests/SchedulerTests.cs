@@ -179,16 +179,22 @@ public class SchedulerTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task Grid_ShouldOpenScrolledToTheWorkingDayUnderTheDayHeaders_WhenShown(string browser)
+    public async Task Grid_ShouldOpenScrolledToTheWorkingDaysFirstHourInFullUnderTheDayHeaders_WhenShown(string browser)
     {
         var page = await OpenReadyAsync(browser);
 
-        var gap = await page.Locator("[data-part=scroll]").EvaluateAsync<double>("""
-            scroll => scroll.querySelector('[data-slot="16"]').getBoundingClientRect().top
-                - scroll.querySelector('[role=columnheader]').getBoundingClientRect().bottom
+        // How far below the day headers the 8:00 label's top and the 8:00 line sit.
+        var gaps = await page.Locator("[data-part=scroll]").EvaluateAsync<double[]>("""
+            scroll => {
+                const head = scroll.querySelector('[role=columnheader]').getBoundingClientRect().bottom;
+                const slot = scroll.querySelector('[data-slot="16"]');
+                const label = slot.closest('[role=row]').querySelector('[role=rowheader]');
+                return [label.getBoundingClientRect().top - head, slot.getBoundingClientRect().top - head];
+            }
             """);
 
-        Assert.InRange(gap, -1, 1);
+        Assert.InRange(gaps[0], -1, 1);
+        Assert.InRange(gaps[1], 4, 20);
     }
 
     // The month example shows June 2026, from Sunday, May 31, to Saturday, July 4.
