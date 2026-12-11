@@ -1,0 +1,11 @@
+@page "/date-time-picker-placeholder"
+@using System.Globalization
+
+@* A placeholder longer than any date, so the date box's width has to come from the placeholder. *@
+<TbDateTimePicker TDateTime="DateTime" Label="Hike starts" @bind-Value="_start" Culture="_culture"
+                  Placeholder="First day of the hike" />
+
+@code {
+    private readonly CultureInfo _culture = CultureInfo.GetCultureInfo("en-US");
+    private DateTime? _start;
+}

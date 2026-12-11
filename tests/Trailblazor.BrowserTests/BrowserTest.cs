@@ -425,22 +425,26 @@ public abstract partial class BrowserTest(BrowserFixture fixture) : IAsyncDispos
     protected static Task StyleFieldsParentAsync(ILocator inField, object styles) => inField.EvaluateAsync(
         "(element, styles) => Object.assign(element.closest('.tb-field').parentElement.style, styles)", styles);
 
-    // Whether a text box is wide enough to show its whole value.
-    protected static Task<bool> ShowsWholeValueAsync(ILocator input) => input.EvaluateAsync<bool>("""
-        input => {
+    // Whether a text box is wide enough to show its whole value, or its whole placeholder.
+    protected static Task<bool> ShowsWholeValueAsync(ILocator input, bool placeholder = false) =>
+        input.EvaluateAsync<bool>("""
+        (input, placeholder) => {
+            const text = placeholder ? input.placeholder : input.value;
             const style = getComputedStyle(input);
             const probe = document.body.appendChild(document.createElement('span'));
             for (const name of ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'fontVariantNumeric']) {
                 probe.style[name] = style[name];
             }
             probe.style.whiteSpace = 'pre';
-            probe.textContent = input.value;
+            probe.textContent = text;
             const needed = probe.getBoundingClientRect().width;
             probe.remove();
-            const shown = input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-            return input.value.length > 0 && shown >= needed;
+            // Firefox's clientWidth for a text box leaves out its padding, so this starts from its bounding box instead.
+            const shown = input.getBoundingClientRect().width - parseFloat(style.borderLeftWidth)
+                - parseFloat(style.borderRightWidth) - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+            return text.length > 0 && shown >= needed;
         }
-        """);
+        """, placeholder);
 
     public async ValueTask DisposeAsync()
     {

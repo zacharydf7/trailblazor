@@ -30,6 +30,57 @@ public class DateTimePickerTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Picker_ShouldShowTheWholePlaceholder_WhenItsDocsExampleIsShownOnADesktopOrAPhone(string browser)
+    {
+        // The docs examples' stages shrink to fit their pickers, which then size their own date boxes.
+        foreach (var width in new[] { 1440, 390 })
+        {
+            var page = await OpenDocsAsync(browser, "components/date-time-picker",
+                new() { ViewportSize = new() { Width = width, Height = 844 } });
+            foreach (var (label, placeholder) in
+                new[] { ("Try this picker", "MM/DD/YYYY"), ("Ranger shift starts", "Year first") })
+            {
+                var name = page.GetByText(label, new() { Exact = true });
+                var date = page.Locator(".tb-field").Filter(new() { Has = name }).Locator("[data-part=date-input]");
+                await Expect(date).ToHaveAttributeAsync("placeholder", placeholder);
+                Assert.True(await ShowsWholeValueAsync(date, placeholder: true),
+                    $"{placeholder} is cut off at {width}px.");
+            }
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Picker_ShouldShowTheWholePlaceholder_WhenItIsLongerThanAnyDate(string browser)
+    {
+        var page = await OpenAsync(browser, "/date-time-picker-placeholder");
+        var date = page.Locator("[data-part=date-input]");
+        await Expect(date).ToHaveAttributeAsync("placeholder", "First day of the hike");
+        await CenterFieldAsync(date);
+
+        Assert.True(await ShowsWholeValueAsync(date, placeholder: true));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Picker_ShouldStayInsideItsGridColumn_WhenTheColumnIsNarrowerThanItsPlaceholder(string browser)
+    {
+        var page = await OpenAsync(browser, "/date-time-picker-placeholder");
+        var date = page.Locator("[data-part=date-input]");
+        await Expect(date).ToHaveAttributeAsync("placeholder", "First day of the hike");
+
+        // Room for the longest date but not the placeholder: the date box gives way, so the field, its boxes and its
+        // buttons end inside the column.
+        await StyleFieldsParentAsync(date, new { display = "grid", gridTemplateColumns = "1fr", width = "19rem" });
+        Assert.True(await page.Locator(".tb-field").EvaluateAsync<bool>("""
+            field => {
+                const parent = field.parentElement.getBoundingClientRect().right;
+                const control = field.querySelector('.tb-field__control').getBoundingClientRect().right;
+                return control <= parent + 0.5 && [...field.querySelectorAll('input, button')]
+                    .every(part => part.getBoundingClientRect().right <= control + 0.5);
+            }
+            """));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Picker_ShouldKeepItsBoxesAndButtonsInsideTheField_WhenItsContainerIsNarrow(string browser)
     {
         var page = await OpenAsync(browser, "/examples/date-time-picker");

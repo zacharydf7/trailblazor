@@ -198,6 +198,8 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
 
     private int DateChars => CalendarDates.LongestDate(DateFormat, DateCulture);
 
+    private string DatePlaceholder => Placeholder ?? CalendarDates.FormatHint(DateFormat, Localizer);
+
     private int TimeChars => CalendarDates.LongestTime(ShowsSeconds ? "T" : "t", DateCulture);
 
     private string? TimeText => _timeText ?? (ChosenTime is { } time ? TimeOfDay(time) : null);

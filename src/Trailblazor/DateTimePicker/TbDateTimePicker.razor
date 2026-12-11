@@ -15,7 +15,7 @@
              data-culture="@DateCulture.Name" data-value="@(Chosen is { } chosen ? Iso(chosen) : "")"
              class="tb-date-time__boxes"
              style="--_tb-date-time-date-chars: @DateChars; --_tb-date-time-time-chars: @TimeChars">
-            @DateInput
+            <span class="tb-date-time__date-box" data-placeholder="@DatePlaceholder">@DateInput</span>
             <TbPopover Disabled="@(Disabled || ReadOnly)" Open="_open" OpenChanged="OnOpenChangedAsync"
                        data-part="popover">
                 <Trigger>
@@ -98,7 +98,7 @@
         builder.AddAttribute(7, "value", DateText);
         builder.AddAttribute(8, "onchange", EventCallback.Factory.Create<ChangeEventArgs>(this, OnDateChangedAsync));
         builder.SetUpdatesAttributeName("value");
-        builder.AddAttribute(9, "placeholder", Placeholder ?? CalendarDates.FormatHint(DateFormat, Localizer));
+        builder.AddAttribute(9, "placeholder", DatePlaceholder);
         builder.AddAttribute(10, "disabled", Disabled);
         builder.AddAttribute(11, "readonly", ReadOnly);
         builder.AddAttribute(12, "aria-labelledby", Names(DateId));
