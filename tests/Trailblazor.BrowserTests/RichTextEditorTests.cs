@@ -5,8 +5,6 @@ namespace Trailblazor.BrowserTests;
 
 public class RichTextEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
-    public static TheoryData<string> Chromium => new(AllBrowsers.Names.Where(name => name == "chromium"));
-
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Count_ShouldFollowTypingAndAnnounceTheCharactersLeft_WhenTheEditorShowsACount(string browser)
     {
@@ -1354,7 +1352,7 @@ public class RichTextEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal([true, true, false], escapes);
     }
 
-    [Theory, MemberData(nameof(Chromium))]
+    [Theory, InlineData("chromium")]
     public async Task Composition_ShouldCommitTheTextInsideTheMark_WhenAnInputMethodComposesInABoldRun(string browser)
     {
         var page = await OpenAsync(browser, "/rich-text-editor");
@@ -1373,7 +1371,7 @@ public class RichTextEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.GetByTestId("notes")).ToHaveTextAsync("<p><strong>a日本b</strong></p>");
     }
 
-    [Theory, MemberData(nameof(Chromium))]
+    [Theory, InlineData("chromium")]
     public async Task Composition_ShouldMergeTheParagraphsFirst_WhenItStartsOverASelectionAcrossThem(string browser)
     {
         var page = await OpenAsync(browser, "/rich-text-editor");
