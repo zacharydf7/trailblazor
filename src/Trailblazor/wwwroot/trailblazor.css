@@ -1447,12 +1447,13 @@
     }
 
     .tb-badge {
+        --_tb-badge-size: 1.25rem;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         box-sizing: border-box;
-        min-inline-size: 1.25rem;
-        block-size: 1.25rem;
+        min-inline-size: var(--_tb-badge-size);
+        block-size: var(--_tb-badge-size);
         padding-inline: var(--tb-space-1);
         border-radius: var(--tb-radius-full);
         background: var(--_tb-badge-fill);
@@ -1473,12 +1474,14 @@
     }
 
     /* On an icon or button, the badge straddles a corner, ringed in the surface color to stand apart. The x and y
-       signs say which way it hangs over, and the reading direction flips x. */
+       signs say which way it hangs over, and the reading direction flips x. A count wider than one digit grows away
+       from the corner, so it covers no more of the host than one digit does. */
     .tb-badge-host--overlap > .tb-badge {
         --_tb-badge-inset: var(--_tb-badge-offset);
         --_tb-badge-direction: 1;
         position: absolute;
-        translate: calc(var(--_tb-badge-x) * var(--_tb-badge-direction) * 50%) calc(var(--_tb-badge-y) * 50%);
+        translate: calc(var(--_tb-badge-x) * var(--_tb-badge-direction) * (100% - min(50%, var(--_tb-badge-size) / 2)))
+            calc(var(--_tb-badge-y) * 50%);
         box-shadow: 0 0 0 2px var(--tb-color-surface);
         pointer-events: none;
     }

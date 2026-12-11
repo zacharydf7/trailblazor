@@ -189,6 +189,7 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 #### 2026-12-11
 
+- A `TbBadge` count wider than one digit, such as "99+", grows away from the corner it sits on instead of spreading back over the icon or button under it, so it covers no more of it than one digit does (#1095).
 - Under a Content Security Policy with a nonce, the server's CSS for a palette in `ThemeSettings.Palettes` keeps winning over older CSS the browser remembered for it after an enhanced navigation; before, the navigation could put the server's CSS in a style the policy refused, so the remembered colors came back (#632).
 - `page.Tb().SettleAsync()` and `ScreenshotAsync` also wait until nothing shows as hovered, since a busy Firefox can report the pointer leaving a few frames late; before, a hover popover could still be open when they returned (#632).
 - After Ctrl+End or Ctrl+Home in a virtualized `TbDataGrid`, a wheel or touch scroll anywhere on the page stops the grid from keeping the row it moved to in view. Before, focusing that row could scroll the page out from under the pointer, and the grid then took the person's next scroll back, since it only heard scrolls that started over its box (#632).

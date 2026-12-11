@@ -10607,8 +10607,9 @@ public static class ExampleCatalog
                 new("count", "Count", "Wrap a badge around what it marks, and `Count` shows the number. It takes no "
                     + "focus and never catches clicks, which reach what's under it.", typeof(BadgeExample)),
                 new("dot", "Dot", "With no `Count`, a badge is a dot.", typeof(BadgeDotExample)),
-                new("max", "Maximum", "`Max` caps the number a badge shows, as in \"99+\". It is 99 unless set.",
-                    typeof(BadgeMaxExample)),
+                new("max", "Maximum", "`Max` caps the number a badge shows, as in \"99+\". It is 99 unless set. "
+                    + "A count wider than one digit grows away from the corner, so it covers no more of the icon "
+                    + "than one digit does.", typeof(BadgeMaxExample)),
                 new("visible", "Showing and hiding", "`Visible` hides the badge and leaves what it marks.",
                     typeof(BadgeVisibleExample)),
                 new("in-text", "In a line of text", "With nothing inside it, a badge sits in the line of text. A count "

@@ -13,6 +13,10 @@ Nothing of its own. A badge has no keys, and what it sits on keeps its own.
 - [x] A click on the badge reaches the button under it. `BadgeTests.Badge_ShouldLetClicksReachTheButton_WhenThePointerIsOnTheBadge`
 - [x] Hiding the badge leaves what it sits on. `BadgeTests.Badge_ShouldHideAndLeaveTheButton_WhenItIsNoLongerVisible`
 
+## Layout
+
+- [x] A count wider than one digit grows away from its corner, so it covers no more of what it sits on than one digit does. `BadgeTests.Badge_ShouldGrowAwayFromTheCorner_WhenItsCountIsWiderThanOneDigit`
+
 ## Touch
 
 Nothing of its own. A tap passes through the badge as a click does.
