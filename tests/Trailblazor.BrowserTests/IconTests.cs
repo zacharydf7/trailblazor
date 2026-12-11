@@ -36,6 +36,7 @@ public class IconTests(BrowserFixture fixture) : BrowserTest(fixture)
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task FontIcon_ShouldFillItsBoxAtEachSize_WhenItsFontSetsASizeOfItsOwn(string browser)
     {
+        Assert.SkipWhen(StrictPolicy, UsesInlineContent);
         var page = await OpenAsync(browser, "/font-icons");
 
         var boxes = await page.EvaluateAsync<double[][]>("""
@@ -54,6 +55,7 @@ public class IconTests(BrowserFixture fixture) : BrowserTest(fixture)
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task FontIcon_ShouldDrawTheLigatureAtItsBoxsSize_WhenItsFontSetsASizeOfItsOwn(string browser)
     {
+        Assert.SkipWhen(StrictPolicy, UsesInlineContent);
         var page = await OpenAsync(browser, "/font-icons");
 
         var drawn = await page.EvaluateAsync<string[]>("""

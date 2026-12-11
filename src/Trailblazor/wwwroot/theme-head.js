@@ -21,13 +21,14 @@
     };
     Object.assign(document.documentElement.dataset, globalThis.trailblazorTheme);
 
-    // A remembered seeded palette comes back with the CSS theme.js kept for it, in a style marked as theme.js marks it.
+    // A remembered seeded palette comes back with the CSS theme.js kept for it, in a style marked and placed first as
+    // theme.js does it: before the server's style, so an enhanced navigation leaves the server's style where it is.
     const css = remembered('tbPalette') === null ? null : remembered('tbPaletteStyle');
     if (css) {
         globalThis.trailblazorPaletteCss = css;
         const style = Object.assign(document.createElement('style'), { nonce: globalThis.trailblazorNonce });
         style.dataset.tbPaletteStyle = '';
         style.textContent = css;
-        document.head.append(style);
+        document.head.prepend(style);
     }
 })();
