@@ -58,6 +58,34 @@ public class PieChartTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Pie_ShouldKeepItsEmptyTextClearOfTheSidesOfItsBox_WhenThePieIsSmall(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/pie-chart/empty");
+        var empty = Pie(page, "Days closed by cause").Locator("[data-part=plot]");
+        await empty.EvaluateAsync("plot => plot.style.setProperty('--tb-pie-diameter', '9rem')");
+
+        // Each line of the text's gaps to the box's two sides.
+        var gaps = await empty.EvaluateAsync<double[][]>("""
+            plot => {
+                const box = plot.getBoundingClientRect();
+                const texts = document.createTreeWalker(plot, NodeFilter.SHOW_TEXT);
+                const lines = [];
+                for (let text = texts.nextNode(); text; text = texts.nextNode()) {
+                    const range = document.createRange();
+                    range.selectNodeContents(text);
+                    lines.push(...range.getClientRects());
+                }
+                return lines.filter(line => line.width > 0).map(line => [line.left - box.left, box.right - line.right]);
+            }
+            """);
+        Assert.All(gaps, line =>
+        {
+            Assert.True(line.Min() >= 7.5, $"A line of the text is {line.Min()} from a side of its box.");
+            Assert.InRange(line[0] - line[1], -1, 1);
+        });
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Pie_ShouldStaySquareAboveItsLegend_WhenThePageIsNarrow(string browser)
     {
         var page = await OpenAsync(browser, "/examples/pie-chart/basic");

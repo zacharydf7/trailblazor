@@ -30,6 +30,7 @@ Familiar apps: Excel and Google Sheets pie charts, Grafana pie panels
 - [x] A slice with a tone is drawn in the tone's color, as are its legend key and its tooltip's key. `PieChartTests.Tone_ShouldColorItsSliceItsLegendKeyAndItsTooltipKey_WhenAnItemHasOne`
 - [x] A slice past the eighth takes the color of the slice eight before it, as a tint inside an outline of that color, as does its legend key, unless it has a tone. `TbPieChartTests.Render_ShouldMarkSlicesPastTheEighthAsRepeats_WhenTheyHaveNoToneOfTheirOwn`, `ChartColorTests.RepeatedSeries_ShouldBeDashedOrOutlined_WhenPastTheEighth`
 - [x] An item whose value is missing, zero or below zero has no slice and no legend entry, and the others keep their colors. `TbPieChartTests.Render_ShouldLeaveAnItemOutOfThePieAndTheLegend_WhenItsValueIsMissingOrNotAboveZero`, `ChartArcTests.Slices_ShouldLeaveAValueOut_WhenItIsMissingOrNotAboveZero`
+- [x] A pie with no slices shows its empty text centered in a dashed box, clear of the box's sides even in a small pie. `PieChartTests.Pie_ShouldKeepItsEmptyTextClearOfTheSidesOfItsBox_WhenThePieIsSmall`
 
 ## Touch
 
