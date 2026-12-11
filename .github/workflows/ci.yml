@@ -86,11 +86,12 @@ jobs:
           TRAILBLAZOR_POPPED: 1
       # Once a week, and on a run started by hand, the browser tests run again in Chromium under the strict policy
       # from the docs' Content Security Policy guide, and a test fails on any violation the library's scripts cause.
-      # It runs through dotnet test for the hang dump, which names the tests still running when one stalls.
+      # It runs through dotnet test for the hang dump, which names the tests still running when one stalls. The Chromium
+      # browser tests have taken over 70 minutes.
       - if: >-
           ${{ !cancelled() && steps.tests.conclusion != 'skipped'
           && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
-        timeout-minutes: 60
+        timeout-minutes: 120
         run: >-
           bash tests/Trailblazor.BrowserTests/rerun-failed.sh
           dotnet test --configuration Release --no-build --project tests/Trailblazor.BrowserTests
@@ -109,17 +110,18 @@ jobs:
           TRAILBLAZOR_CSP: strict
       # On a run started by hand, the example layout checks run again in Chromium and save a screenshot of every
       # component page, published for a person to look through. Each run's screenshots take a few hundred megabytes, so
-      # pushes leave them out.
+      # pushes leave them out. The step has run past 20 minutes.
       - id: gallery
         if: ${{ !cancelled() && steps.tests.conclusion != 'skipped' && github.event_name == 'workflow_dispatch' }}
-        timeout-minutes: 20
+        timeout-minutes: 45
         run: >-
           bash tests/Trailblazor.BrowserTests/rerun-failed.sh
           dotnet tests/Trailblazor.BrowserTests/bin/Release/net10.0/Trailblazor.BrowserTests.dll
           -class "*.ExampleLayoutTests"
         env:
           TRAILBLAZOR_BROWSERS: chromium
-          TRAILBLAZOR_GALLERY: TestResults/gallery
+          # The tests run from their own output folder, so a relative path would land there, not where the upload looks.
+          TRAILBLAZOR_GALLERY: ${{ github.workspace }}/TestResults/gallery
       - if: ${{ !cancelled() && steps.gallery.conclusion != 'skipped' }}
         uses: actions/upload-artifact@v4
         with:
