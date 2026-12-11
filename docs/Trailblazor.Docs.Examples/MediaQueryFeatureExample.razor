@@ -1,3 +1,8 @@
 <TbMediaQuery Query="(orientation: portrait)">
-    <TbAlert Tone="Tone.Info">Turn your phone sideways to see the whole elevation profile.</TbAlert>
+    <ChildContent>
+        <TbAlert Tone="Tone.Info">Turn your phone sideways to see the whole elevation profile.</TbAlert>
+    </ChildContent>
+    <NotMatchedContent>
+        <TbText>The window is wider than it is tall, so the whole elevation profile fits.</TbText>
+    </NotMatchedContent>
 </TbMediaQuery>

@@ -8475,7 +8475,8 @@ public static class ExampleCatalog
                     + "interactive; without it, neither renders until then.", typeof(MediaQueryExample)),
                 new("query", "Any media query", "`Query` takes any CSS media query, such as `(hover: none)`, "
                     + "`(pointer: coarse)` or `(prefers-reduced-motion: reduce)`. Here a hint shows while the window "
-                    + "is taller than it is wide; make it narrow and tall to see it. `NotMatchedContent` is optional.",
+                    + "is taller than it is wide, and a note while it isn't; make the window narrow and tall to see "
+                    + "the hint. `NotMatchedContent` is optional.",
                     typeof(MediaQueryFeatureExample)),
                 new("bind", "Reading it in C#", "`@bind-Matches` keeps a field in step with the query, so you can "
                     + "set a parameter that no CSS class can change, such as the tabs' `Vertical`. A media query with "

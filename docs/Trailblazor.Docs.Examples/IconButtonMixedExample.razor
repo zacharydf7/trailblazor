@@ -13,7 +13,7 @@
         <TbText>
             @foreach (var word in _words)
             {
-                <span style="@(word.Bold ? "font-weight: 700" : null)">@word.Text </span>
+                <span style="@(word.Bold ? "font-weight: 700" : null)">@word.Text</span>@(" ")
             }
         </TbText>
     </TbStack>
