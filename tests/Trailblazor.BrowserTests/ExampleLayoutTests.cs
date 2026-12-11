@@ -2,9 +2,9 @@ using Trailblazor.Docs.Examples;
 
 namespace Trailblazor.BrowserTests;
 
-// Every docs example, on its component page, must fit its frame, show what it holds without cutting it off and log no
-// errors: at a desktop width in the dark theme and at a phone's in the light one, as the 2026-11-23 screenshot sweep
-// looked at them.
+// Every docs example, on its component page, must fit its frame, show what it holds without cutting it off or squeezing
+// its text and log no errors: at a desktop width in the dark theme and at a phone's in the light one, as the 2026-11-23
+// screenshot sweep looked at them.
 public class ExampleLayoutTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
     private readonly List<string> _errors = [];
@@ -114,7 +114,8 @@ public class ExampleLayoutTests(BrowserFixture fixture) : BrowserTest(fixture)
     // overflow and has more than fits. Text cut short with an ellipsis or a line clamp is cut on purpose, and a box a
     // pixel or two across is a visually hidden label, which is meant to clip. So is a child that an endless animation
     // slides through its box, such as an indeterminate progress bar's indicator, and a rating display's part-filled
-    // star, whose fill shows only part of the star it holds.
+    // star, whose fill shows only part of the star it holds. Text squeezed to a word a line has lost its room, as a
+    // banner does when a centered frame lets it shrink to nothing; a visually hidden label wraps that way on purpose.
     private const string Problems = """
         () => {
             const hides = value => value === 'hidden' || value === 'clip';
@@ -144,6 +145,24 @@ public class ExampleLayoutTests(BrowserFixture fixture) : BrowserTest(fixture)
                         const sizes = `${element.scrollWidth}x${element.scrollHeight} in `
                             + `${element.clientWidth}x${element.clientHeight}`;
                         problems.push({ section, text: `${name(element)} cuts off what it holds: ${sizes}` });
+                    }
+                }
+
+                const texts = document.createTreeWalker(stage, NodeFilter.SHOW_TEXT);
+                for (let text = texts.nextNode(); text; text = texts.nextNode()) {
+                    const words = text.data.trim().split(/\s+/);
+                    if (words.length < 4 || !shown(text.parentElement)) continue;
+                    let hidden = false;
+                    for (let box = text.parentElement; box !== stage; box = box.parentElement) {
+                        hidden ||= box.clientWidth > 0 && box.clientWidth <= 2;
+                    }
+
+                    const range = document.createRange();
+                    range.selectNodeContents(text);
+                    const lines = new Set([...range.getClientRects()].map(line => Math.round(line.top))).size;
+                    if (!hidden && lines >= words.length) {
+                        const start = words.slice(0, 4).join(' ');
+                        problems.push({ section, text: `${name(text.parentElement)} wraps "${start}" to a word a line` });
                     }
                 }
             }

@@ -23826,6 +23826,7 @@ public static class ExampleCatalog
             "A timed redirect or action, such as going to sign in after a password reset, that the user can see "
                 + "coming, stop, speed up or extend.")
         {
+            FullWidth = true,
             WhenToUse =
             [
                 "Use it when the page will act on its own after a while, such as going to sign in once a password is "
