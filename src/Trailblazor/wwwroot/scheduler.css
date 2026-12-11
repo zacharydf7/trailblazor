@@ -644,8 +644,18 @@
         }
     }
 
+    /* A timeline's slots are narrow, so "+N" keeps to one line inside its slot and cuts what doesn't fit. */
     .tb-scheduler--timeline .tb-scheduler__more {
         inset-block-start: calc(var(--_tb-scheduler-rows) * 1.75rem);
+        inset-inline-end: 0.125rem;
+    }
+
+    .tb-scheduler--timeline .tb-scheduler__more-button {
+        max-inline-size: 100%;
+        overflow: hidden;
+        padding: 0 0.125rem;
+        white-space: nowrap;
+        text-overflow: ellipsis;
     }
 
     .tb-scheduler__now--timeline {

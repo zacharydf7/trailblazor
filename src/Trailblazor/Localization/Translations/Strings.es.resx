@@ -2723,6 +2723,9 @@
   <data name="Scheduler.More" xml:space="preserve">
     <value>+{0} más</value>
   </data>
+  <data name="Scheduler.MoreCount" xml:space="preserve">
+    <value>+{0}</value>
+  </data>
   <data name="Scheduler.Range" xml:space="preserve">
     <value>de {0} a {1}</value>
   </data>

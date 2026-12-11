@@ -289,6 +289,37 @@ public class SchedulerTimelineTests(BrowserFixture fixture) : BrowserTest(fixtur
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task PlusNMore_ShouldKeepToOneLineInsideItsSlot_WhenTheSlotIsNarrow(string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, Example));
+        var more = page.Locator("[data-part=more]");
+        var wide = await MeasureAsync(more);
+        // A slot too narrow even for "+1" cuts it rather than spill out, as it does a longer translation.
+        await page.Locator(".tb-scheduler").EvaluateAsync(
+            "scheduler => scheduler.style.setProperty('--tb-scheduler-slot-width', '1rem')");
+        var narrow = await MeasureAsync(more);
+
+        Assert.NotEmpty(wide);
+        Assert.All(wide.Concat(narrow), button =>
+        {
+            Assert.True(button[0] < 2 * button[1], $"{button[0]}px tall for a {button[1]}px line");
+            Assert.True(button[2..].All(gap => gap > -1), string.Join(", ", button));
+        });
+    }
+
+    // Each button's height and line height, then its gaps to its slot's sides and its row's bottom; rounding can push
+    // a gap up to half a pixel below zero.
+    private static Task<double[][]> MeasureAsync(ILocator more) => more.EvaluateAllAsync<double[][]>("""
+            buttons => buttons.map(button => {
+                const box = button.getBoundingClientRect();
+                const slot = button.closest('[role=gridcell]').getBoundingClientRect();
+                const row = button.closest('[role=row]').getBoundingClientRect();
+                return [box.height, parseFloat(getComputedStyle(button).lineHeight), box.left - slot.left,
+                    slot.right - box.right, row.bottom - box.bottom];
+            })
+            """);
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Drag_ShouldKeepTheEventAndDropItOnARowScrolledIntoView_WhenTheViewScrollsDuringTheDrag(
         string browser)
     {

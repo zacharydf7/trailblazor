@@ -104,6 +104,7 @@ Familiar apps: Google Calendar's day, week, month and schedule views, Outlook's 
 
 ## Reflow and print
 
+- [x] A timeline slot's "+N more" button shows just the count, such as "+2", named "+2 more", and keeps to one line inside its slot. `SchedulerTimelineTests.PlusNMore_ShouldKeepToOneLineInsideItsSlot_WhenTheSlotIsNarrow`, `TbSchedulerResourceTests.Render_ShouldPutEachEventInItsResourcesRowAndListTheOverflowUnderPlusNMore_WhenEventsOverlap`
 - [x] When `Views` includes the agenda, a week, work week or month too narrow to show its days without scrolling sideways, as at 320 pixels wide, shows a "Show as a list" button that switches to the agenda and moves focus into it (WCAG 1.4.10). `SchedulerTests.Narrow_ShouldOfferTheAgendaAndMoveFocusIntoIt_WhenAViewIsTooNarrowForItsDays`, `TbSchedulerTests.ShowAgenda_ShouldSwitchToTheAgenda_WhenPressedInTheWeekView`, `TbSchedulerTests.ShowAgenda_ShouldBeOffered_WhenGivenAViewOfDays`
 - [x] Printed, the scheduler drops its scroll box and its toolbar except the title; a day or week keeps the working day, widened to the period's events, a month its weeks and the agenda its whole list. `SchedulerTests.Print_ShouldDropTheScrollAndButtonsAndKeepTheWorkingDay_WhenPrinted`, `TbSchedulerTests.Render_ShouldLeaveOutOfPrintTheSlotsBeyondTheWorkingDayAndItsEvents_WhenAWeekHasEventsOutsideIt`
 

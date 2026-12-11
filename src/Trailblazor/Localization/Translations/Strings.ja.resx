@@ -2615,6 +2615,9 @@
   <data name="Scheduler.More" xml:space="preserve">
     <value>他 {0} 件</value>
   </data>
+  <data name="Scheduler.MoreCount" xml:space="preserve">
+    <value>他 {0} 件</value>
+  </data>
   <data name="Scheduler.Range" xml:space="preserve">
     <value>{0}～{1}</value>
   </data>

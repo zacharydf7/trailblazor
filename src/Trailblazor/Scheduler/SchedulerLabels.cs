@@ -80,6 +80,11 @@ public sealed record SchedulerLabels
     /// are, for <see cref="TbStrings.SchedulerMore"/>.</summary>
     public string? More { get; init; }
 
+    /// <summary>The shorter text a timeline slot's "+N more" button shows, with <c>{0}</c> for how many more there
+    /// are, for <see cref="TbStrings.SchedulerMoreCount"/>. <see cref="More"/> stays the button's name, so its text
+    /// should contain this one.</summary>
+    public string? MoreCount { get; init; }
+
     /// <summary>A range of times or dates, with <c>{0}</c> for its start and <c>{1}</c> for its end, for
     /// <see cref="TbStrings.SchedulerRange"/>.</summary>
     public string? Range { get; init; }

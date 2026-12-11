@@ -1,3 +1,6 @@
 #nullable enable
 Trailblazor.TbActionColumn<TItem>.Variant.get -> Trailblazor.Variant
 Trailblazor.TbActionColumn<TItem>.Variant.set -> void
+const Trailblazor.TbStrings.SchedulerMoreCount = "Scheduler.MoreCount" -> string!
+Trailblazor.SchedulerLabels.MoreCount.get -> string?
+Trailblazor.SchedulerLabels.MoreCount.init -> void

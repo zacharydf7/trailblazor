@@ -128,8 +128,8 @@ public sealed class TbSchedulerResourceTests : BunitContext
 
         var roomA = cut.Find("[role=row][data-resource='0']");
         Assert.Single(roomA.QuerySelectorAll(".tb-scheduler__event--timeline"));
-        Assert.Equal(["+1 more", "+1 more"], roomA.QuerySelectorAll("[data-part=more]").Select(more =>
-            more.TextContent.Trim()));
+        Assert.Equal([("+1", "+1 more"), ("+1", "+1 more")], roomA.QuerySelectorAll("[data-part=more]").Select(more =>
+            (more.TextContent.Trim(), more.GetAttribute("aria-label"))));
         Assert.Equal(["Standup"], cut.FindAll("[role=row][data-resource='1'] .tb-scheduler__event--timeline")
             .Select(item => item.GetAttribute("data-text")));
         Assert.Empty(cut.FindAll("[data-text='Lost']"));

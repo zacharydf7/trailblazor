@@ -2139,6 +2139,12 @@ public static class TbStrings
     /// them don't show.</summary>
     public const string SchedulerMore = "Scheduler.More";
 
+    /// <summary>"+{0}": the shorter text of the "+N more" button in a timeline slot, which is too narrow for
+    /// <see cref="SchedulerMore"/>'s text; that text stays the button's name. {0} is how many events don't show.
+    /// Translate it as part of <see cref="SchedulerMore"/>'s text, so the button's name contains what it
+    /// shows.</summary>
+    public const string SchedulerMoreCount = "Scheduler.MoreCount";
+
     /// <summary>"{0} to {1}": a range of times or dates in the scheduler; {0} is its start and {1} its end.</summary>
     public const string SchedulerRange = "Scheduler.Range";
 
@@ -3807,6 +3813,7 @@ public static class TbStrings
         [SchedulerEvents] = "{0} events",
         [SchedulerEventsOne] = "1 event",
         [SchedulerMore] = "+{0} more",
+        [SchedulerMoreCount] = "+{0}",
         [SchedulerRange] = "{0} to {1}",
         [SchedulerJoin] = "{0}, {1}",
         [SchedulerZone] = "UTC{0}",

@@ -1089,6 +1089,9 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
 
     private string MoreText(int count) => Format(Labels.More ?? Localizer[TbStrings.SchedulerMore], count);
 
+    private string MoreCountText(int count) =>
+        Format(Labels.MoreCount ?? Localizer[TbStrings.SchedulerMoreCount], count);
+
     // The cell that takes the tab stop before focus has been in the grid: the working day's first slot, or in the month
     // view the day itself, on the date shown, in its first resource's column when the days have resource columns.
     private bool IsHome(int column, int slot) =>

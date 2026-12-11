@@ -441,9 +441,11 @@
                                        OpenChanged="open => MoreCellChanged((row, column), open)" MaxHeight="20rem"
                                        class="tb-scheduler__more">
                                 <Trigger>
+                                    @* Too narrow a slot for the text: the button shows the count, named by the text. *@
                                     <button type="button" @attributes="context.Attributes" data-part="more"
-                                            tabindex="-1" class="tb-scheduler__more-button">
-                                        @MoreText(hidden)
+                                            tabindex="-1" aria-label="@MoreText(hidden)"
+                                            class="tb-scheduler__more-button">
+                                        @MoreCountText(hidden)
                                     </button>
                                 </Trigger>
                                 <ChildContent>
