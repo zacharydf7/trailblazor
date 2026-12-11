@@ -1,1 +1,3 @@
 #nullable enable
+Trailblazor.TbActionColumn<TItem>.Variant.get -> Trailblazor.Variant
+Trailblazor.TbActionColumn<TItem>.Variant.set -> void

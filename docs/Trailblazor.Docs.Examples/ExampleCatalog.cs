@@ -21114,19 +21114,20 @@ public static class ExampleCatalog
                     + "of cell navigation, so the selected row is always the one being worked in. It applies to "
                     + "`Single` selection. Type a note on Cedar Flats to see it selected.",
                     typeof(DataGridFocusSelectExample)),
-                new("action-column", "Row actions", "A `TbActionColumn` shows each row's `TbRowAction`s as small text "
+                new("action-column", "Row actions", "A `TbActionColumn` shows each row's `TbRowAction`s as small "
                     + "buttons on one line, each named for its row, such as \"Report Cedar Flats\". A row's actions are "
                     + "one Tab stop, with the arrow keys moving between them.\n\n"
                     + "Details:\n"
                     + "- Without a `Width`, the column grows to show every action, and shrinks no further than the first "
                     + "action beside the menu's button. Here `Width=\"14rem\"` leaves room for only some, so the rest "
                     + "move into a menu at the end of the row's actions.\n"
-                    + "- The column measures how many fit once for all its rows.\n"
-                    + "- `Visible` hides an action in some rows, as Close and Reopen do, and `Disabled` turns it off, as "
-                    + "Report is on a closed trail.\n"
+                    + "- The column measures its actions once for all its rows, and each row fits the actions it shows.\n"
+                    + "- `Visible` hides an action in some rows, as Close and Reopen do, and a hidden action takes no "
+                    + "room there. `Disabled` turns an action off, as Report is on a closed trail.\n"
                     + "- `Loading` shows an action as working in the rows it returns true for, from state on the item, "
                     + "with `LoadingLabel` in place of its label. Press Report on an open trail to see it.\n"
-                    + "- `Size` is `Small` by default, so the buttons fit a row at any of the grid's sizes.\n\n"
+                    + "- `Size` is `Small` by default, so the buttons fit a row at any of the grid's sizes, and "
+                    + "`Variant` is `Text`, so they stay quiet beside the row's cells.\n\n"
                     + "Show a row's state as text in a column of its own, as Status does, not as a turned-off button.",
                     typeof(DataGridRowActionsExample)),
                 new("columns", "Column options", "`Width` sets a column's width and `Align` lines up its cells. "
@@ -22319,8 +22320,8 @@ public static class ExampleCatalog
                     + "its end for those that don't fit. Not `row-actions`, which is a row's Save and Cancel while it's "
                     + "edited."),
                 new("actions-ruler", "The hidden copy of an action column's actions in its header, which the column "
-                    + "measures. It carries `data-ready` once the arrow keys work, `data-measured` with how many "
-                    + "actions fit, and `data-shown` with how many the rows show as buttons."),
+                    + "measures. It carries `data-ready` once the arrow keys work, `data-measured` with the sequence number "
+                    + "of the last measure, and `data-shown` with that of the measure the rows show."),
             ],
             Anatomy = """
                 <TbDataGrid Items="_items" AriaLabel="…" KeySelector="item => item.Id">

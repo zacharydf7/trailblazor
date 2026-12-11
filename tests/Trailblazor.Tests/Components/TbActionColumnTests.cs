@@ -10,6 +10,7 @@ namespace Trailblazor.Tests.Components;
 public class TbActionColumnTests : BunitContext
 {
     private readonly BunitJSModuleInterop _module;
+    private int _sequence;
 
     public TbActionColumnTests()
     {
@@ -73,7 +74,7 @@ public class TbActionColumnTests : BunitContext
             }
         };
         var cut = RenderGrid(Hikes, Action("Edit"), Action("Copy"), later);
-        await FitAsync(cut, 2);
+        await MeasureAsync(cut, [10, 10], 25);
 
         joined = true;
         cut.Render();
@@ -90,6 +91,91 @@ public class TbActionColumnTests : BunitContext
         await FitAsync(cut, 1);
 
         Assert.Equal(["-1", "0"], TabIndexes(cut, "1"));
+    }
+
+    [Fact]
+    public async Task Fit_ShouldGiveAHiddenActionsRoomToTheNextOnes_WhenTheRowHidesItsFirstAction()
+    {
+        var cut = RenderGrid(Hikes, Action("Cancel", visible: hike => !hike.Archived), Action("Outputs"),
+            Action("Report"));
+
+        await MeasureAsync(cut, [10, 10, 10], 20);
+
+        Assert.Equal(["Cancel Cedar Flats", "More actions for Cedar Flats"],
+            Actions(cut, "1").QuerySelectorAll("button").Select(button => button.GetAttribute("aria-label")));
+        Assert.Equal(["Outputs Fern Gully", "Report Fern Gully"],
+            Actions(cut, "2").QuerySelectorAll("button").Select(button => button.GetAttribute("aria-label")));
+    }
+
+    [Fact]
+    public async Task Fit_ShouldFitEachRowsOwnActionsByTheirWidths_WhenTheyDiffer()
+    {
+        var cut = RenderGrid(Hikes, Action("Restore everything", visible: hike => !hike.Archived), Action("Edit"),
+            Action("Copy"));
+
+        await MeasureAsync(cut, [100, 10, 10], 30);
+
+        Assert.Equal(["More actions for Cedar Flats"],
+            Actions(cut, "1").QuerySelectorAll("button").Select(button => button.GetAttribute("aria-label")));
+        Assert.Equal(["0"], TabIndexes(cut, "1"));
+        Assert.Equal(["Edit Fern Gully", "Copy Fern Gully"],
+            Actions(cut, "2").QuerySelectorAll("button").Select(button => button.GetAttribute("aria-label")));
+    }
+
+    [Fact]
+    public async Task Measure_ShouldMarkItShownWithoutDrawingTheRowsAgain_WhenNoRowFitsDifferently()
+    {
+        var reads = 0;
+        var cut = RenderGrid(Hikes, Action("Edit", visible: _ => ++reads > 0), Action("Copy"), Action("Delete"));
+        await MeasureAsync(cut, [10, 10, 10], 20);
+        var drawn = reads;
+
+        await MeasureAsync(cut, [10, 10, 10], 22);
+
+        Assert.Equal(drawn, reads);
+        Assert.Equal("2", cut.Find("[data-part=actions-ruler]").GetAttribute("data-shown"));
+        await MeasureAsync(cut, [10, 10, 10], 30);
+        Assert.True(reads > drawn);
+        Assert.Equal(3, Actions(cut, "1").QuerySelectorAll("button").Length);
+    }
+
+    [Fact]
+    public async Task Measure_ShouldBeLeftForTheNextOne_WhenItHasAWidthForADifferentNumberOfActions()
+    {
+        var cut = RenderGrid(Hikes, Action("Edit"), Action("Copy"), Action("Delete"));
+
+        await MeasureAsync(cut, [10, 10], 10);
+
+        Assert.Equal("0", cut.Find("[data-part=actions-ruler]").GetAttribute("data-shown"));
+        Assert.Equal(3, Actions(cut, "1").QuerySelectorAll("button").Length);
+    }
+
+    [Fact]
+    public async Task Fit_ShouldLeaveAGapAfterEachActionButTheLast_WhenTheScriptReportsOne()
+    {
+        var cut = RenderGrid(Hikes, Action("Edit"), Action("Delete"));
+
+        await MeasureAsync(cut, [10, 10], 24, gap: 4);
+        Assert.Equal(["Edit Cedar Flats", "Delete Cedar Flats"],
+            Actions(cut, "1").QuerySelectorAll("button").Select(button => button.GetAttribute("aria-label")));
+
+        await MeasureAsync(cut, [10, 10], 23, gap: 4);
+        Assert.Equal(["Edit Cedar Flats", "More actions for Cedar Flats"],
+            Actions(cut, "1").QuerySelectorAll("button").Select(button => button.GetAttribute("aria-label")));
+    }
+
+    [Fact]
+    public async Task Variant_ShouldDrawTheButtonsAndTheRulerInIt_WhenGiven()
+    {
+        var cut = RenderGrid(Hikes, new DataGridLabels(), Variant.Outlined, Action("Edit"), Action("Delete"));
+
+        await FitAsync(cut, 1);
+
+        Assert.Equal(2, Actions(cut, "1").QuerySelectorAll("button").Length);
+        Assert.All(Actions(cut, "1").QuerySelectorAll("button"),
+            button => Assert.Contains("tb-button--outlined", button.ClassList));
+        Assert.All(cut.FindAll("[data-part=actions-ruler] :is([data-ruler-action], [data-ruler-more])"),
+            button => Assert.Contains("tb-button--outlined", button.ClassList));
     }
 
     [Fact]
@@ -165,8 +251,7 @@ public class TbActionColumnTests : BunitContext
             })));
         foreach (var invocation in _module.Invocations["attachActionColumn"])
         {
-            await cut.InvokeAsync(() => ((DotNetObjectReference<ActionFitListener>)invocation.Arguments[1]!).Value
-                .OnFit(1));
+            await MeasureAsync(cut, invocation.Arguments[1], [10, 10], 15);
         }
 
         await cut.Tb().Grid("Hikes").ChooseRowActionAsync(GridRowMatch.Key("2"), "Archive");
@@ -341,6 +426,9 @@ public class TbActionColumnTests : BunitContext
         RenderGrid(hikes, new DataGridLabels(), actions);
 
     private IRenderedComponent<TbDataGrid<Hike>> RenderGrid(Hike[] hikes, DataGridLabels labels,
+        params RenderFragment[] actions) => RenderGrid(hikes, labels, Variant.Text, actions);
+
+    private IRenderedComponent<TbDataGrid<Hike>> RenderGrid(Hike[] hikes, DataGridLabels labels, Variant variant,
         params RenderFragment[] actions) =>
         Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.Items, hikes)
             .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.KeySelector, hike => hike.Id)
@@ -352,7 +440,8 @@ public class TbActionColumnTests : BunitContext
                 builder.CloseComponent();
                 builder.OpenComponent<TbActionColumn<Hike>>(2);
                 builder.AddComponentParameter(3, nameof(TbActionColumn<Hike>.Title), "Actions");
-                builder.AddComponentParameter(4, nameof(TbActionColumn<Hike>.ChildContent),
+                builder.AddComponentParameter(4, nameof(TbActionColumn<Hike>.Variant), variant);
+                builder.AddComponentParameter(5, nameof(TbActionColumn<Hike>.ChildContent),
                     (RenderFragment)(content =>
                     {
                         foreach (var action in actions)
@@ -363,12 +452,22 @@ public class TbActionColumnTests : BunitContext
                 builder.CloseComponent();
             })));
 
-    private async Task FitAsync(IRenderedComponent<TbDataGrid<Hike>> cut, int fit)
+    // Measures each of the column's actions 10 pixels wide, with room for the first `fit` of them beside the menu.
+    private Task FitAsync(IRenderedComponent<TbDataGrid<Hike>> cut, int fit)
     {
-        var listener = (DotNetObjectReference<ActionFitListener>)_module.Invocations["attachActionColumn"].Single()
-            .Arguments[1]!;
-        await cut.InvokeAsync(() => listener.Value.OnFit(fit));
+        var count = cut.FindAll("[data-part=actions-ruler] [data-ruler-action]").Count;
+        return MeasureAsync(cut, _module.Invocations["attachActionColumn"].Single().Arguments[1],
+            Enumerable.Repeat(10.0, count).ToArray(), fit * 10 + (fit < count ? 5 : 0));
     }
+
+    // Reports a measure as the script does, with a 5-pixel menu button and no gap unless given one.
+    private Task MeasureAsync(IRenderedComponent<TbDataGrid<Hike>> cut, object? listener, double[] widths,
+        double room, double gap = 0) => cut.InvokeAsync(() => ((DotNetObjectReference<ActionFitListener>)listener!)
+        .Value.OnMeasure(++_sequence, widths, 5, gap, room));
+
+    private Task MeasureAsync(IRenderedComponent<TbDataGrid<Hike>> cut, double[] widths, double room,
+        double gap = 0) => MeasureAsync(cut, _module.Invocations["attachActionColumn"].Single().Arguments[1], widths,
+        room, gap);
 
     private static AngleSharp.Dom.IElement Actions(IRenderedComponent<TbDataGrid<Hike>> cut, string key) =>
         cut.Find($"tr[data-key='{key}'] [data-part=actions]");

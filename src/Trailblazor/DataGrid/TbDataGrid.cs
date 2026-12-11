@@ -2022,8 +2022,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         }
     }
 
-    // An action joining or leaving an action column changes what the column draws, as a column joining the grid does,
-    // so the grid renders again even while a render for its columns is still to finish.
+    // An action joining or leaving an action column, or a measure that fits its actions differently, changes what the
+    // column draws, as a column joining the grid does, so the grid renders again even while a render for its columns is
+    // still to finish.
     internal void ColumnContentChanged()
     {
         if (!_disposed)

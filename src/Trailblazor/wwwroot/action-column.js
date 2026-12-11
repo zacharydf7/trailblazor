@@ -2,7 +2,8 @@ import { callDotNet } from './dotnet-call.js';
 import { frames, watchSizes } from './pages.js';
 
 // An action column: each row's actions are one Tab stop whose arrow keys move between them, and the header's hidden
-// ruler, which holds every action, tells the server how many fit beside the menu. One measure serves every row.
+// ruler, which holds every action, tells the server each one's width and the room in a row. One measure serves every
+// row, and the server fits each row's own actions from it.
 export function attachActionColumn(ruler, listener) {
     const header = ruler?.closest('th');
     const table = header?.closest('table');
@@ -20,8 +21,7 @@ export function attachActionColumn(ruler, listener) {
     const buttonsOf = group => [...group.querySelectorAll('button')].filter(button => !button.closest('[popover]'));
     const stopsOf = group => buttonsOf(group).filter(button => !button.disabled);
 
-    // A subpixel's slack, since widths are fractions that may round either way.
-    const slack = 0.5;
+    let sequence = 0;
     let reported = null;
     const measure = () => {
         // A grid that isn't shown, such as one in a hidden tab, has nothing to measure.
@@ -33,7 +33,7 @@ export function attachActionColumn(ruler, listener) {
         const widths = [...ruler.querySelectorAll('[data-ruler-action]')].map(widthOf);
         // The ruler draws before the actions join the column; until they do, there's nothing to fit.
         if (widths.length === 0) {
-            ruler.dataset.measured = 0;
+            ruler.dataset.measured = sequence;
             return;
         }
 
@@ -44,20 +44,15 @@ export function attachActionColumn(ruler, listener) {
         const style = getComputedStyle(header);
         const room = group?.clientWidth
             ?? header.clientWidth - parseFloat(style.paddingInlineStart) - parseFloat(style.paddingInlineEnd);
-        // The first `count` actions with a gap after each, then the menu's button, or no last gap when all fit.
-        const needed = count => widths.slice(0, count).reduce((sum, width) => sum + width + gap, 0)
-            + (count < widths.length ? more : -gap);
-        let fit = widths.length;
-        while (fit > 0 && needed(fit) > room + slack) {
-            fit--;
+        const report = [...widths, more, gap, room].join(' ');
+        if (report !== reported) {
+            reported = report;
+            sequence++;
+            callDotNet(listener, 'OnMeasure', sequence, widths, more, gap, room);
         }
 
         // Tests wait until the server's data-shown matches it, so the rows show what this measured.
-        ruler.dataset.measured = fit;
-        if (fit !== reported) {
-            reported = fit;
-            callDotNet(listener, 'OnFit', fit);
-        }
+        ruler.dataset.measured = sequence;
     };
     const frame = frames(ruler, measure);
     const resizes = watchSizes(() => frame.request());
@@ -111,8 +106,12 @@ export function attachActionColumn(ruler, listener) {
     ruler.dataset.ready = '';
 
     return {
-        // Call after the actions change, since a new label may not change the ruler's size.
-        measure: () => frame.request(),
+        // Call after the actions change, since a new label may not change the ruler's size. It reports even when the
+        // numbers match the last report, since the server keeps widths by action and new actions need theirs.
+        measure: () => {
+            reported = null;
+            frame.request();
+        },
         dispose() {
             frame.cancel();
             resizes.disconnect();

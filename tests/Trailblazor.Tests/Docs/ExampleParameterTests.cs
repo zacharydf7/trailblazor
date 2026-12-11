@@ -44,6 +44,7 @@ public partial class ExampleParameterTests
             + "can't show without a part that keeps failing; the error boundary page's notes cover it.",
         ["TbAccordion.HeadingLevel"] = Plain,
         ["TbActionColumn.Size"] = Plain,
+        ["TbActionColumn.Variant"] = Plain,
         ["TbAiPrompt.Disabled"] = Plain,
         ["TbAppBar.MenuButton"] = Plain,
         ["TbAvatar.Icon"] = Plain,

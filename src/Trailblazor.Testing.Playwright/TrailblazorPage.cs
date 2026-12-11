@@ -2764,8 +2764,8 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
 
     /// <summary>Chooses the action labeled <paramref name="label"/> in the row <paramref name="row"/> matches, as a
     /// user does, wherever its <c>TbActionColumn</c> shows it: it clicks the action's button or, when the action
-    /// doesn't fit, chooses it from the row's More actions menu. It first waits until the column has measured how
-    /// many actions fit and the rows show that many, and then until the app has run the action's <c>OnClick</c>.
+    /// doesn't fit, chooses it from the row's More actions menu. It first waits until the rows show the column's latest
+    /// measure, and then until the app has run the action's <c>OnClick</c>.
     /// Throws when the row shows no action with that label, or when the action is off or loading for the row.</summary>
     public async Task ChooseRowActionAsync(GridRowMatch row, string label)
     {
@@ -2812,7 +2812,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
 
     /// <summary>The actions of the row <paramref name="row"/> matches, in the order its <c>TbActionColumn</c> shows
     /// them, its buttons and then its More actions menu, each with the label it shows and whether it is off or loading.
-    /// It first waits until the column has measured how many actions fit and the rows show that many.</summary>
+    /// It first waits until the rows show the column's latest measure.</summary>
     public async Task<IReadOnlyList<RowActionInfo>> RowActionsAsync(GridRowMatch row)
     {
         var actions = await RowActionsOfAsync(row);
@@ -2845,8 +2845,8 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     private static async Task<string> ActionLabelAsync(ILocator action) =>
         Regex.Replace(await action.Locator("[data-part=label]").TextContentAsync() ?? "", @"\s+", " ").Trim();
 
-    // A row's actions, once the column has measured how many fit and the rows show that many. One poll reads both,
-    // since a second measure can replace the first before the rows show it.
+    // A row's actions, once the rows show the column's latest measure. One poll reads both, since a second measure can
+    // replace the first before the rows show it.
     private async Task<ILocator> RowActionsOfAsync(GridRowMatch row)
     {
         await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");

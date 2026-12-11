@@ -1,21 +1,32 @@
 @page "/grid-action-column"
 
 @* A hundred rows of actions in a small grid, with or without cell navigation, in a box whose width a test sets. Hike 3
-   can't be archived, only even hikes can be shared, and Hike 4 is being copied, under a longer label. *@
+   can't be archived, only even hikes can be shared, and Hike 4 is being copied, under a longer label. With ?cancel=true,
+   even hikes start with a long action the odd ones hide. "Drop the actions" takes them all out, and pressed again brings
+   back new ones just the same. *@
+<button id="drop" @onclick="() => _dropped = !_dropped">Drop the actions</button>
 <button id="before">Before</button>
 <div id="box" style="inline-size: @Width">
     <TbDataGrid TItem="Hike" Items="_hikes" AriaLabel="Hikes" KeySelector="hike => hike.Id" Size="Size.Small"
                 CellNavigation="Cells" style="block-size: 30rem">
         <TbColumn Field="hike => hike.Name" />
         <TbActionColumn TItem="Hike" Title="Actions" Id="actions">
-            <TbRowAction TItem="Hike" Label="Edit" OnClick="hike => Choose(hike, Edit)" />
-            <TbRowAction TItem="Hike" Label="Copy" Loading="hike => hike.Id == 4" LoadingLabel="Copying the hike"
-                         OnClick="hike => Choose(hike, Copy)" />
-            <TbRowAction TItem="Hike" Label="Share" Visible="hike => hike.Id % 2 == 0"
-                         OnClick="hike => Choose(hike, Share)" />
-            <TbRowAction TItem="Hike" Label="Archive" Disabled="hike => hike.Id == 3"
-                         OnClick="hike => Choose(hike, Archive)" />
-            <TbRowAction TItem="Hike" Label="Delete" Tone="Tone.Danger" OnClick="hike => Choose(hike, Delete)" />
+            @if (!_dropped)
+            {
+                @if (Cancel)
+                {
+                    <TbRowAction TItem="Hike" Label="Cancel the hike" Visible="hike => hike.Id % 2 == 0"
+                                 OnClick="hike => Choose(hike, CancelHike)" />
+                }
+                <TbRowAction TItem="Hike" Label="Edit" OnClick="hike => Choose(hike, Edit)" />
+                <TbRowAction TItem="Hike" Label="Copy" Loading="hike => hike.Id == 4" LoadingLabel="Copying the hike"
+                             OnClick="hike => Choose(hike, Copy)" />
+                <TbRowAction TItem="Hike" Label="Share" Visible="hike => hike.Id % 2 == 0"
+                             OnClick="hike => Choose(hike, Share)" />
+                <TbRowAction TItem="Hike" Label="Archive" Disabled="hike => hike.Id == 3"
+                             OnClick="hike => Choose(hike, Archive)" />
+                <TbRowAction TItem="Hike" Label="Delete" Tone="Tone.Danger" OnClick="hike => Choose(hike, Delete)" />
+            }
         </TbActionColumn>
     </TbDataGrid>
 </div>
@@ -23,11 +34,15 @@
 <p id="chosen">@_chosen</p>
 
 @code {
-    private const string Edit = "Edit", Copy = "Copy", Share = "Share", Archive = "Archive", Delete = "Delete";
+    private const string Edit = "Edit", Copy = "Copy", Share = "Share", Archive = "Archive", Delete = "Delete",
+        CancelHike = "Cancel the hike";
     private readonly List<Hike> _hikes = [.. Enumerable.Range(1, 100).Select(id => new Hike(id, $"Hike {id}"))];
     private string _chosen = "";
+    private bool _dropped;
 
     [SupplyParameterFromQuery] public bool Cells { get; set; }
+
+    [SupplyParameterFromQuery] public bool Cancel { get; set; }
 
     [SupplyParameterFromQuery] public string Width { get; set; } = "60rem";
 

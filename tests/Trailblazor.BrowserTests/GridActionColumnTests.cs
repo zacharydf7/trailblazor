@@ -78,9 +78,10 @@ public class GridActionColumnTests(BrowserFixture fixture) : BrowserTest(fixture
         foreach (var width in new[] { "24rem", "18rem", "40rem", "16rem" })
         {
             await page.Locator("#box").EvaluateAsync("(box, width) => box.style.inlineSize = width", width);
+            await page.WaitForFunctionAsync(Measured);
             await page.WaitForFunctionAsync(NoneCrowded);
 
-            // Every row draws from the same count, so the last row's buttons match the first's.
+            // Rows that show the same actions fit them the same way, so the last row's buttons match the first's.
             Assert.Equal(await page.Locator("tr[data-key='2'] [data-part=actions] > button").CountAsync(),
                 await page.Locator("tr[data-key='100'] [data-part=actions] > button").CountAsync());
         }
@@ -97,6 +98,46 @@ public class GridActionColumnTests(BrowserFixture fixture) : BrowserTest(fixture
             await page.Locator("#box").EvaluateAsync("(box, width) => box.style.inlineSize = width + 'px'", width);
             await page.WaitForFunctionAsync(NoneCrowded, null, new() { Timeout = 5000 });
         }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ActionColumn_ShouldGiveAHiddenActionsRoomToTheRowsNextOnes_WhenTheRowHidesItsFirstAction(
+        string browser)
+    {
+        var page = await OpenGridAsync(browser, "?cancel=true");
+        var shown = page.Locator("tr[data-key='2'] [data-part=actions] > button");
+
+        for (var rem = 40; rem >= 10; rem--)
+        {
+            await page.Locator("#box").EvaluateAsync("(box, width) => box.style.inlineSize = width", $"{rem}rem");
+            await page.WaitForFunctionAsync(Measured);
+            // The menu's button sits in its own wrapper, so only the actions shown as buttons count here.
+            if (await shown.CountAsync() == 1 && await Button(page, "Cancel the hike Hike 2").IsVisibleAsync())
+            {
+                // Hike 1 hides the long first action, so the room it leaves goes to the next.
+                await Expect(Button(page, "Edit Hike 1")).ToBeVisibleAsync();
+                return;
+            }
+        }
+
+        Assert.Fail("No width left Hike 2 with only its first action and its menu.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ActionColumn_ShouldMeasureNewActionsAgain_WhenTheAppBringsBackOnesJustTheSame(string browser)
+    {
+        var page = await OpenGridAsync(browser, "?width=30rem");
+        await page.WaitForFunctionAsync(Measured);
+        var shown = page.Locator("tr[data-key='1'] [data-part=actions] > button");
+        var before = await shown.AllInnerTextsAsync();
+
+        await page.Locator("#drop").ClickAsync();
+        await Expect(page.Locator("[data-ruler-action]")).ToHaveCountAsync(0);
+        await page.WaitForFunctionAsync(Measured);
+        await page.Locator("#drop").ClickAsync();
+
+        Assert.NotEmpty(before);
+        await Expect(shown).ToHaveTextAsync(before.ToArray());
     }
 
     // Without OpenGridAsync, so the helper has to wait out the first measure itself.
@@ -182,6 +223,15 @@ public class GridActionColumnTests(BrowserFixture fixture) : BrowserTest(fixture
 
     private const string NoneCrowded =
         $"() => ({CountCrowded})(document.querySelectorAll('[data-part=actions]')) === 0";
+
+    // Waits two frames for the script to measure the new width, then until the rows show that measure.
+    private const string Measured = """
+        () => new Promise(done => {
+            const check = () => [...document.querySelectorAll('[data-part=actions-ruler]')]
+                .every(ruler => ruler.dataset.measured === ruler.dataset.shown) ? done(true) : requestAnimationFrame(check);
+            requestAnimationFrame(() => requestAnimationFrame(check));
+        })
+        """;
 
     private static Task<int> CrowdedRowsAsync(IPage page) =>
         page.Locator("[data-part=actions]").EvaluateAllAsync<int>(CountCrowded);
