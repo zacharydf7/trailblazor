@@ -9,7 +9,8 @@
    and a list box each labeled with a 300 ms handler beside an unlabeled one, tabs that can be dragged with a labeled
    tab that answers after a second, a link menu item and a ribbon button with a key tip, each labeled with a 300 ms
    handler, and each click time this app's
-   Trailblazor meter records, as an app's own OpenTelemetry setup would hear it. *@
+   Trailblazor meter records, as an app's own OpenTelemetry setup would hear it. With ?hold=true the slow menu item
+   answers only once the quick one has been chosen, however slow the browser is to choose it. *@
 <TbButton TelemetryName="save-draft" OnClick="() => _saves++">Save</TbButton>
 <TbButton OnClick="() => _saves++">Publish</TbButton>
 <TbButton TelemetryName="slow-save" OnClick="SaveSlowlyAsync">Save slowly</TbButton>
@@ -18,7 +19,7 @@
 </TbButton>
 <TbMenu Label="Actions">
     <TbMenuItem TelemetryName="slow-archive" OnClick="ArchiveAsync">Archive</TbMenuItem>
-    <TbMenuItem TelemetryName="quick-note" OnClick="() => _saves++">Note</TbMenuItem>
+    <TbMenuItem TelemetryName="quick-note" OnClick="Note">Note</TbMenuItem>
 </TbMenu>
 <TbTabs AriaLabel="Sections">
     <TbTab Text="Overview" OnClick="() => _saves++" />
@@ -67,6 +68,9 @@
     private bool _savingOnce;
     private string? _trail;
     private string? _region;
+    private readonly TaskCompletionSource _noted = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    [SupplyParameterFromQuery] public bool Hold { get; set; }
 
     protected override void OnInitialized()
     {
@@ -129,7 +133,20 @@
     private async Task ArchiveAsync()
     {
         await Task.Delay(1000);
+        if (Hold)
+        {
+            await Task.WhenAny(_noted.Task, Task.Delay(8000));
+            // So the quick item's answer renders first, as it would without the hold.
+            await Task.Delay(300);
+        }
+
         _saves++;
+    }
+
+    private void Note()
+    {
+        _saves++;
+        _noted.TrySetResult();
     }
 
     public void Dispose() => _listener.Dispose();

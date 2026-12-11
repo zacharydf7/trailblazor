@@ -132,7 +132,7 @@ public sealed class InteractionTimingTests(BrowserFixture fixture, InteractionTi
     public async Task MenuItem_ShouldTimeTheSlowChoiceToItsAnswer_WhenAQuickOneIsChosenWhileItRuns(string browser)
     {
         await using var context = await Fixture.NewContextAsync(browser);
-        var page = await OpenTimedAsync(context);
+        var page = await OpenTimedAsync(context, "?hold=true");
         var menu = page.Tb().Menu("Actions");
 
         await menu.OpenAsync();
@@ -421,10 +421,10 @@ public sealed class InteractionTimingTests(BrowserFixture fixture, InteractionTi
         Assert.InRange(Seconds((await time.TextContentAsync())!), 0.3, 10);
     }
 
-    private async Task<IPage> OpenTimedAsync(IBrowserContext context)
+    private async Task<IPage> OpenTimedAsync(IBrowserContext context, string query = "")
     {
         var page = await context.NewPageAsync();
-        await page.GotoAsync(new Uri(host.BaseAddress, "/interaction-timing").ToString());
+        await page.GotoAsync(new Uri(host.BaseAddress, "/interaction-timing" + query).ToString());
         await page.Locator("main[data-interactive]").WaitForAsync(new() { State = WaitForSelectorState.Attached });
         return page;
     }
