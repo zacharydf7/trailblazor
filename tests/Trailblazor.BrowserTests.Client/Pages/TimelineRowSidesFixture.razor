@@ -1,0 +1,21 @@
+@page "/timeline-row-sides"
+
+@* Rows in each position with opposite content and events of different heights, which the docs examples don't show. *@
+@foreach (var position in new[] { TimelinePosition.End, TimelinePosition.Start, TimelinePosition.Alternate })
+{
+    <TbTimeline Row Position="position" AriaLabel="@($"{position} row")">
+        <TbTimelineItem Title="Trailhead">
+            <Opposite><div>Day 1</div><div>1,200 m</div></Opposite>
+        </TbTimelineItem>
+        <TbTimelineItem Title="Hut">
+            <Opposite><div>Day 1</div></Opposite>
+            <ChildContent><div>Dinner and a bunk for the night.</div><div>Water from the spring.</div></ChildContent>
+        </TbTimelineItem>
+        <TbTimelineItem Title="Summit">
+            <Opposite><div>Day 2</div><div>2,410 m</div><div>Clear skies</div></Opposite>
+        </TbTimelineItem>
+        <TbTimelineItem Title="Back down">
+            <Opposite><div>Day 2</div></Opposite>
+        </TbTimelineItem>
+    </TbTimeline>
+}

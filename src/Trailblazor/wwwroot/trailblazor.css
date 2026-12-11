@@ -8145,6 +8145,18 @@
         padding-inline: 0 var(--tb-space-3);
     }
 
+    /* What sits above the line ends at it, so a short event's text is beside its dot, not at the top of the row. */
+    .tb-timeline--row > .tb-timeline__item > .tb-timeline__opposite,
+    .tb-timeline--row.tb-timeline--start > .tb-timeline__item > .tb-timeline__body,
+    .tb-timeline--row.tb-timeline--alternate > .tb-timeline__item:nth-child(even) > .tb-timeline__body {
+        align-self: end;
+    }
+
+    .tb-timeline--row.tb-timeline--start > .tb-timeline__item > .tb-timeline__opposite,
+    .tb-timeline--row.tb-timeline--alternate > .tb-timeline__item:nth-child(even) > .tb-timeline__opposite {
+        align-self: start;
+    }
+
     .tb-timeline__time {
         color: var(--tb-color-text-muted);
         font-size: var(--tb-font-size-sm);

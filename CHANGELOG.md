@@ -189,6 +189,7 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 #### 2026-12-11
 
+- In a `TbTimeline` row, the text above the line ends at it, so a short event's time and title sit beside its dot instead of at the top of the row, far above it (#1095).
 - A `TbChart` axis label too wide for the room between its mark and the end of the axis is left out, as one without room beside its neighbors is, instead of running past the chart's edge (#1095).
 - An empty `TbChart` or `TbPieChart` keeps its text clear of the sides of its dashed box and centers it when it wraps, instead of letting it touch the border (#1095).
 - A `TbScheduler` timeline event that starts before the hours scrolled to keeps the start of its title in view beside the resource names while enough of the event shows to hold it, instead of showing only its last letters (#1095).

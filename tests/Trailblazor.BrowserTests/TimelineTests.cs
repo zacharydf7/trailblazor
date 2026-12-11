@@ -82,6 +82,52 @@ public class TimelineTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RowTimeline_ShouldEndEachEventJustOverItsDot_WhenItsEventsDifferInHeight(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/timeline/row", Window(1280));
+        var status = page.GetByRole(AriaRole.List, new() { Name = "Order status" });
+
+        // For each event, the gap from its last line of text above the line to the middle of the line.
+        var gaps = await status.GetByRole(AriaRole.Listitem).EvaluateAllAsync<double[]>(@"items => items.map(item => {
+            const line = item.querySelector('.tb-timeline__marker').getBoundingClientRect();
+            const text = item.querySelector('.tb-timeline__body').lastElementChild.getBoundingClientRect();
+            return line.top + line.height / 2 - text.bottom;
+        })");
+
+        Assert.True(gaps.Max() - gaps.Min() <= 1, $"The gaps to the line are {string.Join(", ", gaps)}.");
+        Assert.InRange(gaps[0], 0, 32);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RowTimeline_ShouldKeepTheTextOnBothSidesNextToTheLine_WhenTheSidesDifferInHeight(string browser)
+    {
+        var page = await OpenAsync(browser, "/timeline-row-sides", Window(1280));
+
+        foreach (var name in new[] { "End row", "Start row", "Alternate row" })
+        {
+            // For each event, the gaps from the line's middle to the text just above it and to the text just below it.
+            var gaps = await page.GetByRole(AriaRole.List, new() { Name = name }).GetByRole(AriaRole.Listitem)
+                .EvaluateAllAsync<double[][]>(@"items => items.map(item => {
+                    const line = item.querySelector('.tb-timeline__marker').getBoundingClientRect();
+                    const middle = line.top + line.height / 2;
+                    const sides = [...item.querySelectorAll('.tb-timeline__body, .tb-timeline__opposite')];
+                    const above = sides.find(side => side.getBoundingClientRect().bottom <= middle);
+                    const below = sides.find(side => side.getBoundingClientRect().top >= middle);
+                    return [middle - above.lastElementChild.getBoundingClientRect().bottom,
+                        below.firstElementChild.getBoundingClientRect().top - middle];
+                })");
+
+            foreach (var side in new[] { 0, 1 })
+            {
+                var spread = gaps.Select(gap => gap[side]).ToArray();
+                var message = $"{name}, side {side}: the gaps are {string.Join(", ", spread)}.";
+                Assert.True(spread.Max() - spread.Min() <= 1, message);
+                Assert.InRange(spread[0], 0, 32);
+            }
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Timeline_ShouldPutItsEventsAndOppositeContentOnTheirSides_WhenTheWindowIsWide(string browser)
     {
         var page = await OpenAsync(browser, "/examples/timeline", Window(1000));
