@@ -2,12 +2,15 @@ namespace Trailblazor.BrowserTests;
 
 public class GridScrollTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
+    // The docs page draws many grids before the readings, which on a slow link can take more than five seconds.
+    private const float ReadingsLoadTimeout = 15_000;
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task VirtualRows_ShouldScrollToARowClearOfTheHeader_WhenItIsntDrawnYet(string browser)
     {
         var page = await OpenAsync(browser, "/examples/data-grid");
         var table = page.GetByRole(AriaRole.Table, new() { Name = "Readings", Exact = true });
-        await Expect(table.Locator("tbody tr[data-part=row]").First).ToBeVisibleAsync();
+        await Expect(table.Locator("tbody tr[data-part=row]").First).ToBeVisibleAsync(new() { Timeout = ReadingsLoadTimeout });
         await Expect(table.Locator("tr[data-key='5000']")).ToHaveCountAsync(0);
 
         await page.GetByRole(AriaRole.Button, new() { Name = "Go to reading 5000" }).ClickAsync();
@@ -32,7 +35,7 @@ public class GridScrollTests(BrowserFixture fixture) : BrowserTest(fixture)
     {
         var page = await OpenAsync(browser, "/examples/data-grid");
         var table = page.GetByRole(AriaRole.Table, new() { Name = "Readings", Exact = true });
-        await Expect(table.Locator("tbody tr[data-part=row]").First).ToBeVisibleAsync();
+        await Expect(table.Locator("tbody tr[data-part=row]").First).ToBeVisibleAsync(new() { Timeout = ReadingsLoadTimeout });
         await page.GetByRole(AriaRole.Button, new() { Name = "Go to reading 5000" }).ClickAsync();
         var row = table.Locator("tr[data-key='5000']");
         await Expect(row).ToBeInViewportAsync();

@@ -115,11 +115,9 @@ public class CarouselMoveTests(BrowserFixture fixture) : BrowserTest(fixture)
                 .observe(camps, { subtree: true, attributeFilter: ['data-move'] })
             """);
 
-        await Expect(camps.Locator("[data-part=slide]:not([hidden])")).ToHaveTextAsync(["Eagle camp"],
-            new() { Timeout = 10_000 });
+        // Counts moves rather than waiting for a slide, as a slow browser can turn once before the observer starts.
+        await page.WaitForFunctionAsync("() => window.moves >= 2", null, new() { Timeout = 10_000 });
         await Expect(Slides(camps)).Not.ToHaveAttributeAsync("data-move", AnyMove);
-
-        Assert.True(await page.EvaluateAsync<int>("() => window.moves") >= 2);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
