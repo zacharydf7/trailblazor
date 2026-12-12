@@ -14,7 +14,7 @@
         <div role="group" aria-labelledby="@(ShownLabel is null ? null : LabelId)" data-format="@DateFormat"
              data-culture="@DateCulture.Name" data-value="@(Chosen is { } chosen ? Iso(chosen) : "")"
              class="tb-date-time__boxes"
-             style="--_tb-date-time-date-chars: @DateChars; --_tb-date-time-time-chars: @TimeChars">
+             style="--_tb-date-time-date-chars: @DateChars">
             <span class="tb-date-time__date-box" data-placeholder="@DatePlaceholder">@DateInput</span>
             <TbPopover Disabled="@(Disabled || ReadOnly)" Open="_open" OpenChanged="OnOpenChangedAsync"
                        data-part="popover">
@@ -40,7 +40,7 @@
                 </ChildContent>
             </TbPopover>
             @* The time box shows and reads times in the culture's form, and its list offers one for each step. *@
-            @TimeInput
+            <span class="tb-date-time__time-box" data-times="@TimeSamples">@TimeInput</span>
             <div @ref="_timeList" id="@TimeListId" popover="manual" role="listbox" data-part="listbox"
                  aria-labelledby="@Names(TimeId)" class="tb-select__listbox">
                 @{

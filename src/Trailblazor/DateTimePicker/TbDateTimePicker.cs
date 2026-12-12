@@ -200,7 +200,9 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
 
     private string DatePlaceholder => Placeholder ?? CalendarDates.FormatHint(DateFormat, Localizer);
 
-    private int TimeChars => CalendarDates.LongestTime(ShowsSeconds ? "T" : "t", DateCulture);
+    // Times with the most and widest digits, morning and evening, one to a line, which the time box sizes itself to.
+    private string TimeSamples =>
+        string.Join('\n', new[] { 10, 12, 20, 22 }.Select(hour => TimeOfDay(new(hour, 48, 48))));
 
     private string? TimeText => _timeText ?? (ChosenTime is { } time ? TimeOfDay(time) : null);
 

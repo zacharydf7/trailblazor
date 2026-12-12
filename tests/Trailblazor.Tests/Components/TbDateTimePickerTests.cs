@@ -79,22 +79,22 @@ public class TbDateTimePickerTests : BunitContext
         Assert.Equal([new DateTime(2026, 6, 12, 14, 30, 0)], _changes);
     }
 
-    // Each box's width in the stylesheet is its longest text in characters: the longest month and weekday names, a
-    // two-digit day and hour, and the longer of AM and PM.
+    // The date box's width in the stylesheet is its longest date in characters: the longest month and weekday names
+    // and a two-digit day. The time box sizes itself to drawn copies of its widest times.
     [Theory]
-    [InlineData("en-US", null, false, 10, 8)]
-    [InlineData("en-US", "dddd, MMMM d, yyyy", false, 29, 8)]
-    [InlineData("en-US", "M/d/y", true, 8, 11)]
-    [InlineData("de-DE", null, false, 10, 5)]
-    public void Render_ShouldGiveEachBoxItsLongestTextsLength_WhenGivenAFormatAndCulture(string culture, string? format,
-        bool seconds, int dateChars, int timeChars)
+    [InlineData("en-US", null, false, 10, "10:48 AM|12:48 PM|8:48 PM|10:48 PM")]
+    [InlineData("en-US", "dddd, MMMM d, yyyy", false, 29, "10:48 AM|12:48 PM|8:48 PM|10:48 PM")]
+    [InlineData("en-US", "M/d/y", true, 8, "10:48:48 AM|12:48:48 PM|8:48:48 PM|10:48:48 PM")]
+    [InlineData("de-DE", null, false, 10, "10:48|12:48|20:48|22:48")]
+    public void Render_ShouldSizeEachBoxToItsLongestTexts_WhenGivenAFormatAndCulture(string culture, string? format,
+        bool seconds, int dateChars, string times)
     {
         var cut = RenderPicker(null, parameters => parameters.Add(picker => picker.Format, format)
             .Add(picker => picker.Step, seconds ? TimeSpan.FromSeconds(30) : null),
             culture: CultureInfo.GetCultureInfo(culture));
 
-        Assert.Equal($"--_tb-date-time-date-chars: {dateChars}; --_tb-date-time-time-chars: {timeChars}",
-            cut.Find("[role=group]").GetAttribute("style"));
+        Assert.Equal($"--_tb-date-time-date-chars: {dateChars}", cut.Find("[role=group]").GetAttribute("style"));
+        Assert.Equal(times.Replace('|', '\n'), cut.Find(".tb-date-time__time-box").GetAttribute("data-times"));
     }
 
     [Fact]

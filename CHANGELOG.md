@@ -189,6 +189,7 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 #### 2026-12-11
 
+- A `TbDateTimePicker`'s time box is as wide as its widest times in the font shown, instead of two characters wider than its text, so a wide font no longer cuts the date's placeholder short on a phone (#1095).
 - A `TbRecurrenceEditor` keeps its seven weekdays in one row of equal buttons, even on a phone, instead of wrapping Saturday onto a row of its own there; a culture with long short day names still wraps them (#1095).
 - A vertical `TbSlider`, `TbRangeSlider` or `TbMultiSlider` centers each mark label on its tick, instead of putting the top label below its tick and the bottom one above (#1095).
 - In a `TbTimeline` row, the text above the line ends at it, so a short event's time and title sit beside its dot instead of at the top of the row, far above it (#1095).

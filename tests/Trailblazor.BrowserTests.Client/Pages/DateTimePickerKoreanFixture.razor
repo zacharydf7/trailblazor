@@ -1,0 +1,10 @@
+@page "/date-time-picker-korean"
+@using System.Globalization
+
+@* Korean writes the evening as 오후, whose characters are wider than the time's digits. *@
+<TbDateTimePicker TDateTime="DateTime" Label="Hike starts" @bind-Value="_start" Culture="_culture" />
+
+@code {
+    private readonly CultureInfo _culture = CultureInfo.GetCultureInfo("ko-KR");
+    private DateTime? _start = new DateTime(2026, 3, 3, 22, 48, 0);
+}

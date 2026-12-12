@@ -19,6 +19,17 @@ public class DateTimePickerTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Picker_ShouldShowTheWholeTime_WhenItsDayPeriodIsWiderThanItsDigits(string browser)
+    {
+        var page = await OpenAsync(browser, "/date-time-picker-korean");
+        var time = page.Locator("[data-part=time-input]");
+        await Expect(time).ToHaveValueAsync(new Regex("오후 10:48"));
+        await CenterFieldAsync(time);
+
+        Assert.True(await ShowsWholeValueAsync(time));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Picker_ShouldShowTheWholeLongDate_WhenItsFieldIsCentered(string browser)
     {
         var page = await OpenAsync(browser, "/date-time-picker-long-format");
