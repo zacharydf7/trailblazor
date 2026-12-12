@@ -141,15 +141,32 @@ export function attachDock(root, reporter) {
     };
     // A tab selected from code may sit outside a row that overflows. Scrolling only the row leaves the page alone.
     // A tab is revealed only as it becomes its row's selected one, so a row the user has since scrolled stays put.
+    // A row that changes width before the user scrolls it reveals its tab again from its start, so it keeps no
+    // scroll it no longer needs.
     const revealed = new WeakMap();
     // A row with no width yet can't be measured, so it isn't taken as revealed.
     const reveal = row => {
         const tab = row.querySelector(':scope > [aria-selected="true"]');
-        if (tab && row.clientWidth > 0 && revealed.get(row) !== tab.id) {
-            revealed.set(row, tab.id);
+        const last = revealed.get(row);
+        const resized = tab && last?.id === tab.id && last.width !== row.clientWidth && !last.scrolled;
+        if (tab && row.clientWidth > 0 && (last?.id !== tab.id || resized)) {
+            if (resized) {
+                row.scrollTo({ left: 0, behavior: 'instant' });
+            }
             scrollTabIntoRow(row, tab);
+            revealed.set(row, { id: tab.id, width: row.clientWidth, left: row.scrollLeft, scrolled: false });
         }
     };
+    // A scroll away from where the tab was revealed is the user's. The browser's own, as a row can't scroll as far
+    // as it was, only brings it as near to there as it can go.
+    const noteScroll = event => {
+        const [row, last] = [event.currentTarget, revealed.get(event.currentTarget)];
+        const nearest = last && Math.min(Math.abs(last.left), row.scrollWidth - row.clientWidth);
+        if (last && Math.abs(Math.abs(row.scrollLeft) - nearest) >= 1) {
+            last.scrolled = true;
+        }
+    };
+    const rowSizes = watchSizes(entries => entries.forEach(entry => reveal(entry.target)));
     // A tab selected in place changes its attribute. One that arrives already selected changes none, but its panel
     // arrives or moves with it, which changes the dock's children, and every row is looked at again then.
     const selected = new MutationObserver(records => {
@@ -164,14 +181,18 @@ export function attachDock(root, reporter) {
         for (const group of parts('group')) {
             const row = group.querySelector('.tb-dock__tabs');
             selected.observe(row, { subtree: true, attributes: true, attributeFilter: ['aria-selected'] });
+            rowSizes.observe(row);
             reveal(row);
             if (!edges.has(row)) {
                 edges.set(row, markScrollEdges(row));
+                row.addEventListener('scroll', noteScroll);
             }
         }
 
         for (const [row, marks] of [...edges].filter(([row]) => !row.isConnected)) {
             marks.dispose();
+            rowSizes.unobserve(row);
+            row.removeEventListener('scroll', noteScroll);
             edges.delete(row);
         }
     };
@@ -1515,10 +1536,14 @@ export function attachDock(root, reporter) {
             added.disconnect();
             regrouped.disconnect();
             selected.disconnect();
+            rowSizes.disconnect();
             rendered.disconnect();
             limited.disconnect();
             sized.disconnect();
-            edges.forEach(marks => marks.dispose());
+            edges.forEach((marks, row) => {
+                marks.dispose();
+                row.removeEventListener('scroll', noteScroll);
+            });
             stopsWatch.disconnect();
             root.removeEventListener('pointerdown', onPointerDown);
             root.removeEventListener('pointermove', onPointerMove);

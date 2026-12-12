@@ -304,6 +304,56 @@ public class DockManagerTests(BrowserFixture fixture) : DockManagerPage(fixture)
 
         await page.WaitForFunctionAsync(ShowingTabInView);
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Dock_ShouldDropAScrollItsRowNoLongerNeeds_WhenTheRowWidensUnlessTheUserScrolledIt(string browser)
+    {
+        var page = await OpenDockAsync(browser, "?layout=crowded");
+        var row = page.Locator(".tb-dock__tabs").First;
+        // Map, the second tab, shows in a row narrowed to little more than Trails, the first, by scrolling past it.
+        await row.EvaluateAsync("row => row.style.maxInlineSize = `${row.children[0].offsetWidth + 20}px`");
+        await Tab(page, "Map").ClickAsync();
+        await Expect(Tab(page, "Map")).ToHaveAttributeAsync("aria-selected", "true");
+        await page.WaitForFunctionAsync(ShowingTabInView);
+        var scrolled = await row.EvaluateAsync<double>("row => row.scrollLeft");
+
+        // The row widens as its last tab goes, so it can't scroll as far as it was, and the browser pulls it back.
+        await row.EvaluateAsync("row => { row.style.maxInlineSize = ''; row.lastElementChild.style.display = 'none'; }");
+
+        // It scrolls only until Map rests at its end, clear of the fade.
+        await page.WaitForFunctionAsync("""
+            row => {
+                const [map, box] = [row.children[1].getBoundingClientRect(), row.getBoundingClientRect()];
+                const fade = parseFloat(getComputedStyle(row).scrollPaddingRight);
+                return Math.abs(map.right - (box.right - fade)) < 1 && row.scrollWidth > row.clientWidth;
+            }
+            """, await row.ElementHandleAsync());
+        Assert.True(await row.EvaluateAsync<double>("row => row.scrollLeft") < scrolled);
+        await row.EvaluateAsync("row => row.scrollLeft = 0");
+        await row.EvaluateAsync("row => row.style.maxInlineSize = `${row.clientWidth - 10}px`");
+        await row.EvaluateAsync("row => new Promise(done => requestAnimationFrame(() => setTimeout(done, 100)))");
+        Assert.Equal(0, await row.EvaluateAsync<double>("row => row.scrollLeft"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Dock_ShouldLeaveARowAtItsEnd_WhenTheUserScrolledItThereAndItWidens(string browser)
+    {
+        var page = await OpenDockAsync(browser, "?layout=crowded");
+        var row = page.Locator(".tb-dock__tabs").First;
+        await row.EvaluateAsync("row => row.style.maxInlineSize = `${row.children[0].offsetWidth + 20}px`");
+        await Tab(page, "Map").ClickAsync();
+        await Expect(Tab(page, "Map")).ToHaveAttributeAsync("aria-selected", "true");
+        await page.WaitForFunctionAsync(ShowingTabInView);
+        // Past where the script left it, so the widened row pulls both back to the same place.
+        await row.EvaluateAsync("row => row.scrollLeft = row.scrollWidth");
+        await row.EvaluateAsync("row => new Promise(done => requestAnimationFrame(() => setTimeout(done)))");
+
+        await row.EvaluateAsync("row => { row.style.maxInlineSize = ''; row.lastElementChild.style.display = 'none'; }");
+        await row.EvaluateAsync("row => new Promise(done => requestAnimationFrame(() => setTimeout(done, 100)))");
+
+        Assert.Equal(await row.EvaluateAsync<double>("row => row.scrollWidth - row.clientWidth"),
+            await row.EvaluateAsync<double>("row => row.scrollLeft"), 1);
+    }
 }
 
 public class DockManagerActivePanelTests(BrowserFixture fixture) : DockManagerPage(fixture)
