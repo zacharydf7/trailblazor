@@ -1,5 +1,5 @@
 <TbStack Gap="2">
-    <TbStack Row Gap="2" Align="Align.Center">
+    <TbStack Row Gap="2" Align="Align.Center" Wrap>
         <TbButton Size="Size.Small" OnClick="@(() => _dock.FocusPanelAsync("find"))">Find a place</TbButton>
     </TbStack>
     <TbDockManager @ref="_dock" @bind-Layout="_layout" AriaLabel="Trail guide" Style="block-size: 16rem">
