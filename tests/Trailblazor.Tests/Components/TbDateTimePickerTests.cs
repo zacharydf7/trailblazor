@@ -94,7 +94,9 @@ public class TbDateTimePickerTests : BunitContext
             culture: CultureInfo.GetCultureInfo(culture));
 
         Assert.Equal($"--_tb-date-time-date-chars: {dateChars}", cut.Find("[role=group]").GetAttribute("style"));
-        Assert.Equal(times.Replace('|', '\n'), cut.Find(".tb-date-time__time-box").GetAttribute("data-times"));
+        // Newer ICU versions write a narrow no-break space before AM and PM.
+        Assert.Equal(times.Replace('|', '\n'),
+            cut.Find(".tb-date-time__time-box").GetAttribute("data-times")?.Replace('\u202F', ' '));
     }
 
     [Fact]
