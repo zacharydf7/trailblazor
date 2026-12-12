@@ -3,7 +3,7 @@
 <TbStack Gap="3">
     <TbQueryBuilder Label="Saved search" Fields="Fields" MaxDepth="2" @bind-Value="_query" />
     <TbText Muted>Saved as:</TbText>
-    <pre role="region" tabindex="0" aria-label="Saved as" class="tb-m-0" style="overflow: auto"><code>@(
+    <pre class="tb-m-0" style="white-space: pre-wrap; overflow-wrap: anywhere"><code>@(
         JsonSerializer.Serialize(_query, Indented))</code></pre>
 </TbStack>
 
