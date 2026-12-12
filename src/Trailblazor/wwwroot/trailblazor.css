@@ -9104,7 +9104,16 @@
     }
 
     .tb-pagination__box {
-        inline-size: 5rem;
+        inline-size: max-content;
+    }
+
+    /* Sized in the font the page number is drawn in, which is larger than the box's, with the same padding in every
+       browser and page. */
+    .tb-pagination__box .tb-field__input {
+        box-sizing: border-box;
+        inline-size: calc(max(var(--_tb-pagination-digits), 2) * 1ch + 0.5rem);
+        padding-inline: 0.125rem;
+        font-variant-numeric: tabular-nums;
     }
 
     @media (forced-colors: active) {

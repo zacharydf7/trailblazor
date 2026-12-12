@@ -8,6 +8,10 @@
 </form>
 <output data-testid="box-page">@_boxPage</output>
 <output data-testid="submits">@_submits</output>
+@* Each starts on its last page, and each page count has more digits than the one before. *@
+<TbPagination Page="20" PageCount="20" Compact AriaLabel="20 pages" />
+<TbPagination Page="140" PageCount="140" Compact AriaLabel="140 pages" />
+<TbPagination Page="12000" PageCount="12000" Compact AriaLabel="12000 pages" />
 
 @code {
     private int _page = 1;

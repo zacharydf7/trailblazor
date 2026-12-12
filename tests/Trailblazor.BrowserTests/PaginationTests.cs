@@ -220,6 +220,22 @@ public class PaginationTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task PageBox_ShouldShowTheWholeLastPageAndGrowWithItsDigits_WhenCompact(string browser)
+    {
+        var page = await OpenAsync(browser, "/pagination");
+        var widths = new List<double>();
+        foreach (var name in new[] { "20 pages", "140 pages", "12000 pages" })
+        {
+            var box = Navigation(page, name).Locator("[data-part=page-box]");
+            await Expect(Navigation(page, name)).ToHaveAttributeAsync("data-ready", "");
+            Assert.True(await ShowsWholeValueAsync(box.Locator("input")), $"The {name} box cuts off its last page.");
+            widths.Add(await box.EvaluateAsync<double>("box => box.getBoundingClientRect().width"));
+        }
+
+        Assert.True(widths[0] < widths[1] && widths[1] < widths[2], string.Join(", ", widths));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Pagination_ShouldGoToTheNextPage_WhenUpIsPressedInCompactMode(string browser)
     {
         var page = await OpenAsync(browser, "/examples/pagination");

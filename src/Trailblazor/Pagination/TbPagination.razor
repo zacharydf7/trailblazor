@@ -37,7 +37,7 @@
                         <TbNumberField TValue="int?" Value="CurrentPage"
                                        ValueChanged="(int? page) => CountedAsync(() => GoToTypedPageAsync(page))"
                                        HideStepButtons Disabled="Disabled" InputAttributes="PageBoxAttributes"
-                                       data-part="page-box" Class="tb-pagination__box" />
+                                       data-part="page-box" Class="tb-pagination__box" Style="@PageBoxStyle" />
                     </CascadingValue>
                 </CascadingValue>
                 <span id="@CountId" data-part="page-count">
@@ -161,6 +161,9 @@
     private int CurrentPage => Math.Clamp(Page, 1, Count);
 
     private string CountId => field ??= $"tb-pagination-{ElementIds.For(Services).Next()}-count";
+
+    // The page box is as wide as the last page's number, so a compact pager fits a phone's width.
+    private string PageBoxStyle => $"--_tb-pagination-digits: {Count.ToString(CultureInfo.InvariantCulture).Length}";
 
     private IReadOnlyDictionary<string, object> PageBoxAttributes => new Dictionary<string, object>
     {
