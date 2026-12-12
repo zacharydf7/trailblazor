@@ -189,6 +189,7 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 #### 2026-12-11
 
+- A `TbDataGrid` header too narrow for its title, in a grid with resized columns or `VirtualizeColumns`, ends the title with an ellipsis instead of cutting it mid-letter. A header with a column menu already did (#1095).
 - A compact `TbPagination`'s page box is as wide as its last page's number instead of a fixed 5rem, so a pager with first and last buttons and three-digit pages fits on one row on most phones (#1095).
 - A `TbDateTimePicker`'s time box is as wide as its widest times in the font shown, instead of two characters wider than its text, so a wide font no longer cuts the date's placeholder short on a phone (#1095).
 - A `TbRecurrenceEditor` keeps its seven weekdays in one row of equal buttons, even on a phone, instead of wrapping Saturday onto a row of its own there; a culture with long short day names still wraps them (#1095).

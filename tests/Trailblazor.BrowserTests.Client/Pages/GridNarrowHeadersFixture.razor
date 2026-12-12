@@ -1,0 +1,14 @@
+@page "/grid-narrow-headers"
+
+@* A grid that draws only the columns in view, so its set widths hold, and they're too narrow for one-word titles: one
+   on a sort button and one plain, with no column menu. *@
+<TbDataGrid TItem="Trail" Items="_trails" AriaLabel="Trails" VirtualizeColumns>
+    <TbColumn Field="trail => trail.Surface" Sortable Width="3rem" />
+    <TbColumn Field="trail => trail.Elevation" Width="3rem" />
+</TbDataGrid>
+
+@code {
+    private readonly Trail[] _trails = [new("Gravel", 1200), new("Boardwalk", 340)];
+
+    public sealed record Trail(string Surface, int Elevation);
+}

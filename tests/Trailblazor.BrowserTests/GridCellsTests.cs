@@ -216,6 +216,28 @@ public class GridCellsTests(BrowserFixture fixture) : BrowserTest(fixture)
             .getBoundingClientRect().right <= cell.getBoundingClientRect().right
         """;
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Header_ShouldEndItsTitleWithAnEllipsis_WhenItsSetWidthIsNarrowerThanTheTitle(string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-narrow-headers");
+        await Expect(page.Locator("[data-part=grid]")).ToHaveAttributeAsync("data-ready", "");
+        await Expect(page.GetByRole(AriaRole.Columnheader)).ToHaveCountAsync(2);
+
+        foreach (var header in await page.GetByRole(AriaRole.Columnheader).AllAsync())
+        {
+            // The title's own box is cut short and ends inside the header, so the ellipsis it ends with shows.
+            Assert.True(await header.EvaluateAsync<bool>("""
+                header => {
+                    const title = header.querySelector('.tb-data-grid__sort > span:first-child, .tb-data-grid__title');
+                    const end = header.getBoundingClientRect().right - parseFloat(getComputedStyle(header).paddingRight);
+                    const style = getComputedStyle(title);
+                    return style.textOverflow === 'ellipsis' && title.scrollWidth > title.clientWidth
+                        && title.getBoundingClientRect().right - parseFloat(style.paddingRight) <= end + 0.5;
+                }
+                """), $"{await header.TextContentAsync()} is cut mid-letter.");
+        }
+    }
+
     // The selected range, once the server has marked it.
     private static async Task<IReadOnlyList<IReadOnlyList<string>>> RangeAsync(IPage page, TbGridLocator grid)
     {

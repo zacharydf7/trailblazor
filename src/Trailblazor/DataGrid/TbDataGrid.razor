@@ -273,17 +273,13 @@
                             style="@HeaderStyle(column)"
                             class="@ClassNames.Join("tb-data-grid__header",
                                        ClassNames.Modifier("tb-data-grid__header", column.Alignment), Classes?.Header)">
-                            @if (HasColumnMenu(column))
-                            {
-                                <div class="tb-data-grid__header-content">
-                                    @HeaderContent(column, at, sort)
-                                    @ColumnMenu(column)
-                                </div>
-                            }
-                            else
-                            {
+                            <div class="tb-data-grid__header-content">
                                 @HeaderContent(column, at, sort)
-                            }
+                                @if (HasColumnMenu(column))
+                                {
+                                    @ColumnMenu(column)
+                                }
+                            </div>
                             @if (CanResize(column))
                             {
                                 @* The column menu resizes from the keys or a click, so the edge is for dragging. *@

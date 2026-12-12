@@ -242,7 +242,8 @@
         margin-inline-start: var(--tb-space-1);
     }
 
-    /* A resizable column's title shrinks before its buttons do, so its menu stays in reach at any width. */
+    /* A column's title shrinks before its buttons do, so its menus stay in reach and a cut title ends with an
+       ellipsis. */
     .tb-data-grid__header-content {
         display: flex;
         align-items: center;
