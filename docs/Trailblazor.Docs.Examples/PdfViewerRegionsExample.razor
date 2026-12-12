@@ -36,8 +36,8 @@
         {
             Decorative = true, Style = new() { Color = "transparent", Fill = "rgb(250 204 21 / 0.25)" },
         },
-        // A rectangle with no height gives a horizontal line.
-        new("water-rule", 1, new PageRect(66, 234, 470, 0)) { Shape = PdfRegionShape.Line, Decorative = true },
+        // A rectangle with no height gives a horizontal line, here under the warning and inside its highlight.
+        new("water-rule", 1, new PageRect(66, 229, 470, 0)) { Shape = PdfRegionShape.Line, Decorative = true },
     ];
 
     private async Task UseAsync(PdfTool tool)
