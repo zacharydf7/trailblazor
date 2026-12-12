@@ -76,7 +76,15 @@ public class TimelineTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.True(await status.EvaluateAsync<bool>("list => list.scrollWidth > list.clientWidth"));
         await status.FocusAsync();
         await page.Keyboard.PressAsync("ArrowRight");
-        await page.WaitForFunctionAsync("() => document.querySelector('[aria-label=\"Order status\"]').scrollLeft > 0");
+        // WebKit on Linux scrolls by the arrow keys smoothly, so the scroll has to end before the next key.
+        await page.WaitForFunctionAsync("""
+            () => {
+                const left = document.querySelector('[aria-label="Order status"]').scrollLeft;
+                const settled = left > 0 && left === window.lastLeft;
+                window.lastLeft = left;
+                return settled;
+            }
+            """);
         await page.Keyboard.PressAsync("ArrowLeft");
         await Expect(status).ToHaveJSPropertyAsync("scrollLeft", 0);
     }

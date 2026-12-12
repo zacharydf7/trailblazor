@@ -975,10 +975,11 @@ class Editor {
         const page = this.root.ownerDocument;
         const point = page.caretPositionFromPoint?.(event.clientX, event.clientY);
         const range = point ? null : page.caretRangeFromPoint?.(event.clientX, event.clientY);
-        const node = point?.offsetNode ?? range?.startContainer;
+        // WebKit on Linux finds no caret over a page break, so the drop goes by the element under the pointer.
+        const node = point?.offsetNode ?? range?.startContainer ?? page.elementFromPoint(event.clientX, event.clientY);
         if (!node || !this.root.contains(node)) return;
         this.readBack();
-        let target = this.positionOf(node, point?.offset ?? range.startOffset);
+        let target = this.positionOf(node, point?.offset ?? range?.startOffset ?? 0);
         if (isAtom(this.doc[target.block])) target = this.outOfAtom(target, false);
         const copy = isApple() ? event.altKey : event.ctrlKey;
         if (!dragged || copy) {

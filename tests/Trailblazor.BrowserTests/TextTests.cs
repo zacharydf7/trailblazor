@@ -257,12 +257,12 @@ public class TextTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.True(await eagle.IsCutAsync());
         Assert.True(await cedar.IsCutAsync());
 
-        // Tab goes from the link, which WebKit leaves out of the Tab order by default, to the plain item's text,
-        // never into the link's own text. The link's focus shows that text's tooltip.
+        // Tab goes from the link, which WebKit leaves out of the Tab order by default except on Linux, to the plain
+        // item's text, never into the link's own text. The link's focus shows that text's tooltip.
         var link = cedar.Element.Locator("xpath=ancestor::a");
         await page.GetByRole(AriaRole.Button, new() { Name = "Between" }).FocusAsync();
         await page.Keyboard.PressAsync("Tab");
-        if (browser != "webkit")
+        if (browser != "webkit" || OperatingSystem.IsLinux())
         {
             await Expect(link).ToBeFocusedAsync();
             await page.Keyboard.PressAsync("Tab");

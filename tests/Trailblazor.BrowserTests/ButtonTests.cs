@@ -99,7 +99,9 @@ public class ButtonTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(reason).ToBeVisibleAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Save draft" }).TapAsync();
         await Expect(reason).ToBeHiddenAsync();
-        // Keyboard focus shows it too, and Escape hides it.
+        // Keyboard focus shows it too, and Escape hides it. WebKit on Linux ignores Shift+Tab from a button a tap
+        // focused until focus leaves it.
+        await page.EvaluateAsync("() => document.activeElement.blur()");
         await page.GetByRole(AriaRole.Button, new() { Name = "Save draft" }).FocusAsync();
         await page.Keyboard.PressAsync("Shift+Tab");
         await Expect(publish).ToBeFocusedAsync();

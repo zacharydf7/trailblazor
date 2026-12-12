@@ -78,8 +78,9 @@ public static class FakeSpeech
 
                 return { getTracks: () => [{ stop() {} }] };
             };
+            // On the prototype, as WebKit on Linux can drop what's set on navigator.mediaDevices itself.
             if (navigator.mediaDevices) {
-                navigator.mediaDevices.getUserMedia = getUserMedia;
+                MediaDevices.prototype.getUserMedia = getUserMedia;
             } else {
                 Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia }, configurable: true });
             }
