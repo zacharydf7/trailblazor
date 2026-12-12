@@ -12,6 +12,9 @@
     @* Only as wide as its content, with a mark label as long as the column leaves room for. *@
     <TbSlider TValue="int" Label="Level" Vertical Step="10" @bind-Value="_level" ShowValue Marks="LevelMarks"
               ValueFormatter="@(value => $"{value} dB")" />
+    @* Small, with the smallest thumb its centered mark labels must fit beside. *@
+    <TbSlider TValue="int" Label="Murmur" Vertical Size="Size.Small" Step="10" @bind-Value="_murmur" ShowValue
+              Marks="LevelMarks" ValueFormatter="@(value => $"{value} dB")" />
 </div>
 <output>@_commits</output>
 
@@ -21,6 +24,7 @@
     private SliderRange<int> _band = new(20, 80);
     private SliderRange<int> _flippedBand = new(20, 80);
     private int _level = 70;
+    private int _murmur = 70;
     private int _commits;
 
     private static readonly SliderMark[] LevelMarks =

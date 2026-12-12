@@ -90,6 +90,32 @@ public class VerticalSliderTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Slider_ShouldCenterEachMarkLabelOnItsValue_WhenVertical(string browser)
+    {
+        var page = await OpenAsync(browser, "/vertical-slider");
+
+        foreach (var (name, value, label) in new[] { ("Level", 0, "Silent"), ("Level", 100, "Loudest"),
+                     ("Murmur", 0, "Silent"), ("Murmur", 100, "Loudest") })
+        {
+            var slider = page.Locator(".tb-slider").Filter(new() { Has = Thumb(page, name) });
+            var control = (await slider.Locator(".tb-slider__control").BoundingBoxAsync())!;
+            await page.Tb().Slider(name).SetAsync(value);
+            await Expect(slider.Locator("[data-part=value]")).ToHaveTextAsync($"{value} dB");
+
+            // The shown value is centered on the thumb.
+            var bubble = (await slider.Locator("[data-part=value]").BoundingBoxAsync())!;
+            var markLabel = slider.Locator("[data-part=mark]").GetByText(label);
+            var mark = (await markLabel.BoundingBoxAsync())!;
+            var tick = await markLabel.EvaluateAsync<double>(
+                "mark => parseFloat(getComputedStyle(mark, '::before').bottom)");
+            var middle = bubble.Y + bubble.Height / 2;
+            Assert.InRange(mark.Y + mark.Height / 2, middle - 1, middle + 1);
+            Assert.InRange(tick, mark.Height / 2 - 1, mark.Height / 2 + 1);
+            Assert.InRange(mark.Y, control.Y - 1, control.Y + control.Height - mark.Height + 1);
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task SetAsync_ShouldMoveTheSliders_WhenTheyAreVertical(string browser)
     {
         var page = await OpenAsync(browser, "/vertical-slider");
