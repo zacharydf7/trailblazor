@@ -100,4 +100,32 @@ public class RecurrenceEditorTests(BrowserFixture fixture) : BrowserTest(fixture
         await Expect(tuesday).ToHaveAttributeAsync("aria-disabled", "true");
         Assert.Equal("FREQ=WEEKLY;BYDAY=MO", await editor.RuleAsync());
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Weekdays_ShouldShareOneRowUnlessTheirNamesAreTooLong_WhenTheWindowIsPhoneSized(string browser)
+    {
+        var page = await OpenAsync(browser, "/recurrence-weekdays",
+            new() { ViewportSize = new() { Width = 320, Height = 800 } });
+
+        // For each weekday group, how many rows it takes and how many day names run past their button's sides.
+        var groups = page.Locator("[data-part=weekdays]");
+        var layouts = await groups.EvaluateAllAsync<int[][]>(@"groups => groups.map(group => {
+            const buttons = [...group.querySelectorAll('button')];
+            const rows = new Set(buttons.map(button => Math.round(button.getBoundingClientRect().top))).size;
+            const over = buttons.filter(button => {
+                const box = button.getBoundingClientRect();
+                const name = button.querySelector('[aria-hidden]').getBoundingClientRect();
+                return name.left < box.left + 1 || name.right > box.right - 1;
+            }).length;
+            return [buttons.length, rows, over];
+        })");
+
+        Assert.Equal([7, 1, 0], layouts[0]);
+        Assert.Equal(7, layouts[1][0]);
+        Assert.InRange(layouts[1][1], 2, 3);
+        Assert.Equal(0, layouts[1][2]);
+        Assert.Equal(7, layouts[2][0]);
+        Assert.InRange(layouts[2][1], 2, 7);
+        Assert.Equal(0, layouts[2][2]);
+    }
 }

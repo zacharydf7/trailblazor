@@ -1,0 +1,19 @@
+@page "/recurrence-weekdays"
+@using System.Globalization
+
+@* Weekly editors with short day names, with Arabic ones, which are whole words, and with Chinese ones in a narrow
+   box, whose characters are twice as wide. *@
+<TbRecurrenceEditor Label="Short names" @bind-Value="_short" Culture="English" />
+<TbRecurrenceEditor Label="Long names" @bind-Value="_long" Culture="Arabic" />
+<div style="inline-size: 12rem">
+    <TbRecurrenceEditor Label="Wide names" @bind-Value="_wide" Culture="Chinese" />
+</div>
+
+@code {
+    private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-US");
+    private static readonly CultureInfo Arabic = CultureInfo.GetCultureInfo("ar-SA");
+    private static readonly CultureInfo Chinese = CultureInfo.GetCultureInfo("zh-CN");
+    private string? _short = "FREQ=WEEKLY;BYDAY=TU";
+    private string? _long = "FREQ=WEEKLY;BYDAY=TU";
+    private string? _wide = "FREQ=WEEKLY;BYDAY=TU";
+}

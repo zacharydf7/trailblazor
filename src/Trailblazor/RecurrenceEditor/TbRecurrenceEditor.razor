@@ -40,7 +40,8 @@
             @if (_frequency == (int)RecurrenceFrequency.Weekly)
             {
                 <TbMultiToggleGroup TItem="DayOfWeek" data-part="weekdays" Label="@OnLabel" Value="_weekdays"
-                                    ValueChanged="SetWeekdaysAsync" Disabled="Disabled" ReadOnly="ReadOnly">
+                                    Style="@WeekdayStyle" ValueChanged="SetWeekdaysAsync" Disabled="Disabled"
+                                    ReadOnly="ReadOnly">
                     @foreach (var day in WeekDays)
                     {
                         @* Named by the full name rather than aria-label, which would have to hold the short one. *@

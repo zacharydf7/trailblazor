@@ -5819,13 +5819,20 @@
         max-inline-size: 14rem;
     }
 
-    /* Seven weekdays don't fit one row on a phone or at 400% zoom, so they wrap. */
+    /* The weekdays share a row in equal widths, which give up their padding on a phone or at 400% zoom, and wrap only
+       when even the longest short day name wouldn't fit. */
     .tb-recurrence-editor .tb-toggle-group-field {
         max-inline-size: 100%;
     }
 
     .tb-recurrence-editor .tb-toggle-group {
         flex-wrap: wrap;
+    }
+
+    .tb-recurrence-editor .tb-toggle-group > * {
+        --_tb-weekday-min: calc(var(--_tb-weekday-chars) * 1ch + 2 * var(--tb-space-1) + 2px);
+        flex: 1 1 var(--_tb-weekday-min);
+        min-inline-size: var(--_tb-weekday-min);
     }
 
     .tb-recurrence-editor__note {

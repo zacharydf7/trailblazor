@@ -26,6 +26,7 @@ Familiar apps: Google Calendar's "Custom recurrence" dialog, Outlook's "Make rec
 ## Touch
 
 - [ ] The weekday buttons are large enough to tap on a phone, at 24 by 24 CSS pixels or more. UNCONFIRMED
+- [x] On a phone the seven weekdays share one row in equal widths, giving up some padding, and wrap only when the culture's short day names are too long for that. `RecurrenceEditorTests.Weekdays_ShouldShareOneRowUnlessTheirNamesAreTooLong_WhenTheWindowIsPhoneSized`
 
 ## Focus
 

@@ -92,6 +92,11 @@ public partial class TbRecurrenceEditor
 
     private IEnumerable<DayOfWeek> WeekDays => CalendarDates.WeekDays(DateCulture).Select(day => (DayOfWeek)day);
 
+    // The longest short day name, which sets how narrow the weekday buttons may get before they wrap; a CJK, kana or
+    // Hangul character is about two characters wide.
+    private string WeekdayStyle =>
+        $"--_tb-weekday-chars: {Names.AbbreviatedDayNames.Max(name => name.Sum(c => c >= '\u2E80' ? 2 : 1))}";
+
     private DateOnly Start => StartDate ?? DateOnly.FromDateTime(
         TimeZoneInfo.ConvertTime(Clock.GetUtcNow(), TimeZone ?? Clock.LocalTimeZone).DateTime);
 
