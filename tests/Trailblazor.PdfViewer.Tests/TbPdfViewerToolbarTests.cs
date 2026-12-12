@@ -324,6 +324,41 @@ public sealed class TbPdfViewerToolbarTests : BunitContext
         Assert.Equal("Fit width", viewer.Tb().Select("Zoom").Text);
     }
 
+    [Theory]
+    [InlineData(PdfZoomMode.FitWidth, "Fit width")]
+    [InlineData(PdfZoomMode.FitPage, "Fit page")]
+    public void ZoomMenu_ShouldShowTheInitialZoom_WhenNoDocumentIsOpen(PdfZoomMode initial, string text)
+    {
+        var viewer = RenderViewer(parameters => parameters.Add(component => component.Options,
+            new PdfViewerOptions { InitialZoom = initial }));
+
+        Assert.Equal(text, viewer.Tb().Select("Zoom").Text);
+    }
+
+    [Theory]
+    // The machine's culture decides whether a space comes before the percent sign.
+    [InlineData(true, @"^200\s?%$")]
+    [InlineData(false, "^Fit width$")]
+    public async Task ZoomMenu_ShouldShowTheZoomTheNextDocumentOpensAt_WhenAZoomedDocumentCloses(bool keepZoom,
+        string text)
+    {
+        var controller = new PdfViewerController();
+        var viewer = RenderViewer(parameters => parameters.Add(component => component.Controller, controller)
+            .Add(component => component.Options, new PdfViewerOptions { KeepZoom = keepZoom }));
+        await Viewer.LoadDocumentAsync(pageCount: 1);
+        await controller.SetZoomAsync(2);
+
+        viewer.Render(parameters => parameters.Add(component => component.Source, (PdfSource?)null));
+
+        Assert.Matches(text, viewer.Tb().Select("Zoom").Text);
+
+        // A new initial zoom replaces a kept one while no document is open.
+        viewer.Render(parameters => parameters.Add(component => component.Options,
+            new PdfViewerOptions { KeepZoom = keepZoom, InitialZoom = PdfZoomMode.FitPage }));
+
+        Assert.Equal("Fit page", viewer.Tb().Select("Zoom").Text);
+    }
+
     [Fact]
     public async Task ZoomMenu_ShouldZoomToTheChoice_WhenOneIsChosen()
     {

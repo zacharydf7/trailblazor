@@ -39,6 +39,8 @@ public partial class TbPdfViewer
     private int? _outlinePage;
     private string _password = "";
     private PdfViewerOptions? _sentOptions;
+    // The zoom the viewer last showed, which it keeps for the next document when KeepZoom is on.
+    private ZoomChangedArgs? _lastZoom;
     private ViewerLabelTexts? _sentLabels;
     private ViewerSubscriptions _sentSubscriptions;
     /// <summary>The layout the browser has, which starts as the continuous one.</summary>
@@ -463,6 +465,11 @@ public partial class TbPdfViewer
         }
         if (!_disposed && CurrentOptions != _sentOptions)
         {
+            // With no document open, the viewer takes a new initial zoom at once, in place of the one it kept.
+            if (!ActiveController.IsDocumentOpen && CurrentOptions.InitialZoom != _sentOptions?.InitialZoom)
+            {
+                _lastZoom = null;
+            }
             _sentOptions = CurrentOptions;
             await backend.ConfigureAsync(_sentOptions);
         }
@@ -642,6 +649,7 @@ public partial class TbPdfViewer
     internal async Task HandleZoomChangedAsync(ZoomChangedArgs args)
     {
         ActiveController.SetZoom(args.Zoom, args.Mode);
+        _lastZoom = args;
         await OnZoomChanged.InvokeAsync(args);
         StateHasChanged();
     }
@@ -656,12 +664,18 @@ public partial class TbPdfViewer
         _ => double.Parse(choice, CultureInfo.InvariantCulture).ToString("P0", CultureInfo.CurrentCulture),
     };
 
-    private static string? ZoomValue(PdfViewerController controller) => controller.ZoomMode switch
+    private static string? ZoomChoice(double? zoom, PdfZoomMode? mode) => (mode, zoom) switch
     {
-        PdfZoomMode.FitWidth => "fit-width",
-        PdfZoomMode.FitPage => "fit-page",
-        _ => controller.Zoom is { } zoom ? Math.Round(zoom, 2).ToString(CultureInfo.InvariantCulture) : null,
+        (PdfZoomMode.FitWidth, _) => "fit-width",
+        (PdfZoomMode.FitPage, _) => "fit-page",
+        (_, { } value) => Math.Round(value, 2).ToString(CultureInfo.InvariantCulture),
+        _ => null,
     };
+
+    // With no document there is no zoom, so the box shows the one the next document opens at.
+    private string ZoomValue(PdfViewerController controller) => ZoomChoice(controller.Zoom, controller.ZoomMode)
+        ?? (CurrentOptions.KeepZoom && _lastZoom is { } last ? ZoomChoice(last.Zoom, last.Mode) : null)
+        ?? ZoomChoice(null, CurrentOptions.InitialZoom)!;
 
     private string PageCountText(int pageCount) => string.Format(CultureInfo.CurrentCulture,
         Text(Labels.PageCount, TbStrings.PdfViewerPageCount), pageCount);
