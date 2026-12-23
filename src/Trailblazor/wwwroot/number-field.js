@@ -56,16 +56,19 @@ document.addEventListener('mousedown', event => {
 });
 
 // A mouse press on a step button that turned off at a limit passes through to the box, so this finds the button under the
-// pointer and commits any typed text. It doesn't step, since the button looked off when it was pressed. A touch is left
-// alone: its click could land on the button once the commit turns it back on, and step after all.
+// pointer and commits any typed text. It doesn't step, since the button looked off when it was pressed. A touch commits
+// the text only as it lifts, when the blur it causes can turn the button back on in time for the tap's click, so that
+// click is dropped.
 const offButton = '[data-part="increment"]:disabled, [data-part="decrement"]:disabled';
+let touchedOff = null;
 document.addEventListener('pointerdown', event => {
     const box = /** @type {Element} */ (event.target).closest?.('[data-part="control"]');
     const input = box?.querySelector('input[data-part="input"]');
-    const under = [...(box?.querySelectorAll(offButton) ?? [])].some(button => {
+    const under = [...(box?.querySelectorAll(offButton) ?? [])].find(button => {
         const { left, right, top, bottom } = button.getBoundingClientRect();
         return event.clientX >= left && event.clientX < right && event.clientY >= top && event.clientY < bottom;
     });
+    touchedOff = event.pointerType === 'mouse' ? null : under;
     if (under && event.pointerType === 'mouse' && event.button === 0 && typed.has(input)) {
         input.dispatchEvent(new Event('change', { bubbles: true }));
     }
@@ -143,7 +146,13 @@ document.addEventListener('pointerdown', event => {
     hold.timer = setTimeout(repeat, holdDelay);
     holding = hold;
 }, { capture: true });
-document.addEventListener('pointerup', release, { capture: true });
+document.addEventListener('pointerup', () => {
+    release();
+    if (touchedOff) {
+        dropping = { button: touchedOff, until: performance.now() + dropWindow };
+        touchedOff = null;
+    }
+}, { capture: true });
 document.addEventListener('pointercancel', release, { capture: true });
 // Captured on the button's own window, so the click never reaches the button or the app, even in another window.
 const dropClick = (/** @type {MouseEvent} */ event) => {

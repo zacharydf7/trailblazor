@@ -1,4 +1,4 @@
-@page "/message-hold"
+@page "/press-hold"
 
 @* A required field above the form's button, so clearing its message would move the button up. *@
 <TbForm aria-label="Trip" OnValidSubmit="() => _saves++">
@@ -13,7 +13,22 @@
     <TbButton Type="ButtonType.Submit">Upload</TbButton>
 </TbForm>
 
+@* A grid whose row is taller while it's edited, so ending the edit would move the button below the grid up. *@
+<TbDataGrid TItem="Hike" AriaLabel="Hikes" Items="Hikes" KeySelector="hike => hike.Name" EditMode="GridEditMode.Row">
+    <TbColumn Field="hike => hike.Name" Editable />
+</TbDataGrid>
+<TbButton OnClick="() => _counted++">Count</TbButton>
+<output aria-label="Counted">@_counted</output>
+
 @code {
+    private static readonly Hike[] Hikes = [new() { Name = "Pine" }];
+
+    private int _counted;
     private string? _name;
     private int _saves;
+
+    private sealed class Hike
+    {
+        public string Name { get; set; } = "";
+    }
 }

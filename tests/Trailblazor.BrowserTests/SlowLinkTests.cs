@@ -156,6 +156,8 @@ public class SlowLinkTreeGridTests(BrowserFixture fixture) : TreeGridTests(fixtu
 // Opening the palette and searching each take round trips, so typing and Enter can get ahead of them on a slow link.
 public class SlowLinkCommandPaletteTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
+    protected override bool NeedsTheServer => true;
+
     protected override Task PreparePageAsync(IPage page) => page.UseSlowLinkAsync(SlowLinkDelay.Value);
 
     [Theory, ClassData(typeof(AllBrowsers))]

@@ -77,7 +77,8 @@ public class MenuOnUseTests(BrowserFixture fixture) : BrowserTest(fixture)
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Menu_ShouldStayClosed_WhenTheFocusMovesOnBeforeTheMenuIsDrawn(string browser)
     {
-        var page = await OpenAsync(browser, "/menu-on-use");
+        // WebAssembly draws the menu at once, so only over a circuit can the focus move on before it's drawn.
+        var page = await OpenAsync(browser, "/menu-on-use?mode=server");
         await Expect(Trigger(page)).ToHaveAttributeAsync("data-attach-on-use", "");
         var notes = page.GetByRole(AriaRole.Textbox, new() { Name = "Notes" });
 

@@ -332,9 +332,9 @@ public class NumberFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.False(await increase.IsVisibleAsync(), "The step buttons came back in a box too narrow for them.");
     }
 
-    private async Task<IPage> OpenStepAsync(string browser, BrowserNewContextOptions? options = null)
+    private async Task<IPage> OpenStepAsync(string browser, BrowserNewContextOptions? options = null, string query = "")
     {
-        var page = await OpenAsync(browser, "/number-step", options);
+        var page = await OpenAsync(browser, "/number-step" + query, options);
         await Expect(page.GetByRole(AriaRole.Spinbutton, new() { Name = "Copies" })).ToHaveValueAsync("5");
         return page;
     }
@@ -605,6 +605,26 @@ public class NumberFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         // Focus left the field, which commits the text, but nothing stepped.
         await Expect(Chosen(page)).ToHaveTextAsync("3");
+    }
+
+    // WebAssembly commits the text as the tap's blur is handled, in time for the tap's click to find the button on.
+    [Fact]
+    public async Task StepButton_ShouldNotStep_WhenTappedWhileOffInWebAssembly()
+    {
+        var page = await OpenStepAsync("chromium", new() { HasTouch = true }, "?mode=webassembly");
+        var copies = page.GetByRole(AriaRole.Spinbutton, new() { Name = "Copies" });
+        await copies.FillAsync("10");
+        await copies.PressAsync("Enter");
+        await Expect(StepButton(page, "Increase")).ToBeDisabledAsync();
+        await copies.FillAsync("3");
+        var box = (await StepButton(page, "Increase").BoundingBoxAsync())!;
+
+        await page.Touchscreen.TapAsync(box.X + box.Width / 2, box.Y + box.Height / 2);
+        await Expect(StepButton(page, "Increase")).ToBeEnabledAsync();
+        await Expect(Chosen(page)).ToHaveTextAsync("3");
+        await page.Touchscreen.TapAsync(box.X + box.Width / 2, box.Y + box.Height / 2);
+
+        await Expect(Chosen(page)).ToHaveTextAsync("4");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

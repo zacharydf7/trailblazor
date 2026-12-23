@@ -187,6 +187,11 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 ### Markup and behavior
 
+#### 2026-12-23
+
+- Pressing a button below a `TbDataGrid` whose row is being edited clicks it. Before, in WebAssembly or on a quick server connection, the press ended the edit and the row shrank, which moved the button out from under the pointer before the click (#632).
+- In WebAssembly, tapping a `TbNumberField` step button that is off at a limit no longer steps when the field holds typed text that isn't committed yet. Before, the tap's blur committed the text and turned the button on in time for the tap's own click (#632).
+
 #### 2026-12-11
 
 - Text dropped on a `TbRichTextEditor` page break in WebKit on Linux goes in after the break, as in other browsers, instead of being lost (#632).

@@ -169,7 +169,8 @@ public class GridColumnsTests(BrowserFixture fixture) : BrowserTest(fixture)
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Focus_ShouldEndOnTheChosenCell_WhenACellIsChosenBeforeTheColumnIsDrawn(string browser)
     {
-        var page = await OpenReadyAsync(browser);
+        // WebAssembly draws the column at once, so only over a circuit can a cell be chosen before it's drawn.
+        var page = await OpenReadyAsync(browser, "/grid-columns?mode=server");
         var table = page.GetByRole(AriaRole.Grid, new() { Name = "Readings" });
         await Expect(table).Not.ToHaveAttributeAsync("data-column-window", "0,9");
 

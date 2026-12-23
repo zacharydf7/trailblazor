@@ -1,0 +1,9 @@
+@page "/components/{Name}"
+
+@* Where the examples' links lead. In WebAssembly, a link to a page the app doesn't have reloads without end. *@
+<h1>@Name</h1>
+
+@code {
+    [Parameter]
+    public string? Name { get; set; }
+}

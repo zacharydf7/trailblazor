@@ -26,7 +26,7 @@ import './throttled-input.js';
 import './debounced-input.js';
 import './text-count.js';
 import './text-copy.js';
-import './message-hold.js';
+import './press-hold.js';
 import './field-leave.js';
 import { measurePageScrollbar } from './page-scroll.js';
 import { restorePaletteStyle } from './theme.js';
