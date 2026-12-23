@@ -194,6 +194,8 @@ public class DocsPageLoadTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task ComponentPage_ShouldMountEveryDemo_WhenAboutToPrint(string browser)
     {
         var page = await OpenDocsAsync(browser, "components/data-grid", everyDemo: false);
+        // The script that hears the print also mounts the demos in view, so once one has mounted, the script has loaded.
+        await Expect(page.Locator(".docs-example__demo:not([data-waiting])").First).ToBeAttachedAsync();
         await Expect(page.Locator(Waiting).First).ToBeAttachedAsync();
 
         await page.EvaluateAsync("() => window.dispatchEvent(new Event('beforeprint'))");

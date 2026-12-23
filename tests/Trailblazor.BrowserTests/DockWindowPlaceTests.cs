@@ -16,6 +16,9 @@ public class DockWindowPlaceTests(BrowserFixture fixture) : BrowserTest(fixture)
         }
         """;
 
+    // Where the dock keeps the place of its Notes window.
+    private const string NotesKey = "tb-dock-window::Workbench:notes";
+
     private const string Box = "() => [innerWidth, innerHeight, screenX, screenY]";
 
     private static ILocator Workbench(IPage page) => page.GetByRole(AriaRole.Group, new() { Name = "Workbench" });
@@ -38,6 +41,21 @@ public class DockWindowPlaceTests(BrowserFixture fixture) : BrowserTest(fixture)
     private static Task FrameAsync(IPage window) => window.EvaluateAsync(
         "() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))");
 
+    // WebKit on macOS tells a window of its new size before its new top, and the dock notes the top a little later, so
+    // this waits until the dock has kept the window's place.
+    private static async Task<int[]> KeptBoxAsync(IPage page, IPage window, string key)
+    {
+        await FrameAsync(window);
+        var box = await window.EvaluateAsync<int[]>(Box);
+        await page.WaitForFunctionAsync("""
+            ([key, ...box]) => {
+                const kept = JSON.parse(sessionStorage.getItem(key) ?? localStorage.getItem(key));
+                return kept && [kept.width, kept.height, kept.left, kept.top].every((side, at) => side === box[at]);
+            }
+            """, new object[] { key, box[0], box[1], box[2], box[3] });
+        return box;
+    }
+
     private static string Asking(int[] box) => $"popup,width={box[0]},height={box[1]},left={box[2]},top={box[3]}";
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -46,8 +64,7 @@ public class DockWindowPlaceTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await OpenDockAsync(browser);
         var window = await PopOutAsync(page, "Notes");
         await window.SetViewportSizeAsync(520, 410);
-        var box = await window.EvaluateAsync<int[]>(Box);
-        await FrameAsync(window);
+        var box = await KeptBoxAsync(page, window, NotesKey);
 
         await window.GetByRole(AriaRole.Button, new() { Name = "Return to the dock" }).ClickAsync();
         await Expect(page.GetByRole(AriaRole.Tab, new() { Name = "Notes" })).ToBeVisibleAsync();
@@ -60,8 +77,7 @@ public class DockWindowPlaceTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         // A window the user closes is remembered just like one left by its Return button.
         await again.SetViewportSizeAsync(610, 380);
-        box = await again.EvaluateAsync<int[]>(Box);
-        await FrameAsync(again);
+        box = await KeptBoxAsync(page, again, NotesKey);
         await again.CloseAsync();
         await Expect(page.GetByRole(AriaRole.Tab, new() { Name = "Notes" })).ToBeVisibleAsync();
         await PopOutAsync(page, "Notes");
@@ -124,8 +140,7 @@ public class DockWindowPlaceTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await OpenDockAsync(browser);
         var window = await PopOutAsync(page, "Map");
         await window.SetViewportSizeAsync(520, 410);
-        var box = await window.EvaluateAsync<int[]>(Box);
-        await FrameAsync(window);
+        var box = await KeptBoxAsync(page, window, "tb-dock-window::Workbench:map");
         await window.GetByRole(AriaRole.Button, new() { Name = "Return to the dock" }).ClickAsync();
         await Expect(page.GetByRole(AriaRole.Tab, new() { Name = "Map", Exact = true })).ToBeVisibleAsync();
 
@@ -147,8 +162,7 @@ public class DockWindowPlaceTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await OpenDockAsync(browser);
         var window = await PopOutAsync(page, "Notes");
         await window.SetViewportSizeAsync(520, 410);
-        var box = await window.EvaluateAsync<int[]>(Box);
-        await FrameAsync(window);
+        var box = await KeptBoxAsync(page, window, NotesKey);
 
         // A minimized window says it is out of view, and may say it is another size or somewhere else.
         await window.EvaluateAsync("() => Object.defineProperty(document, 'visibilityState', { get: () => 'hidden' })");
@@ -169,8 +183,7 @@ public class DockWindowPlaceTests(BrowserFixture fixture) : BrowserTest(fixture)
             var page = await OpenDockAsync(browser, query);
             var window = await PopOutAsync(page, "Notes");
             await window.SetViewportSizeAsync(520, 410);
-            var box = await window.EvaluateAsync<int[]>(Box);
-            await FrameAsync(window);
+            var box = await KeptBoxAsync(page, window, kept ? "tb-dock-window:trip:notes" : NotesKey);
             await window.GetByRole(AriaRole.Button, new() { Name = "Return to the dock" }).ClickAsync();
             await Expect(page.GetByRole(AriaRole.Tab, new() { Name = "Notes" })).ToBeVisibleAsync();
 

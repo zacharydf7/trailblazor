@@ -95,9 +95,11 @@ public class TabsOverflowTests(BrowserFixture fixture) : BrowserTest(fixture)
         }
 
         await Expect(cut).ToHaveAttributeAsync("aria-selected", "true");
-        var (tab, row) = ((await cut.BoundingBoxAsync())!, (await months.BoundingBoxAsync())!);
-        // Firefox brings a focused tab further in than the 2rem the others stop at.
-        Assert.True(row.X + row.Width - tab.X - tab.Width >= 31.5, "The tab rests under the fade.");
+        // The row may still be scrolling, so this waits. Firefox brings a focused tab further in than the 2rem the
+        // others stop at.
+        await page.WaitForFunctionAsync("""
+            tab => tab.parentElement.getBoundingClientRect().right - tab.getBoundingClientRect().right >= 31.5
+            """, await cut.ElementHandleAsync());
         await Expect(months).ToHaveCSSAsync("mask-size", "auto, 100% 1px");
     }
 

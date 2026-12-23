@@ -2,8 +2,8 @@
 
 @* A test sets each frame's width. The first pager shares a row with a note and with a chip that comes and goes, the
    second is in a wrapper only as wide as what it holds, the third has no step buttons, so its compact form is a single
-   item, and the fourth gets hidden. The note and the chip have set widths, so the room they leave doesn't depend on
-   the machine's fonts. *@
+   item, and the fourth gets hidden. The note, the chip and the Export button have set widths, so the room they leave
+   doesn't depend on the machine's fonts. *@
 <div data-testid="shared" style="display: flex; align-items: center; gap: 1rem">
     <span style="flex: none; inline-size: @_noteWidth; overflow: hidden; white-space: nowrap">@_note</span>
     <TbPagination @bind-Page="_shared" PageCount="20" AriaLabel="Shared row" />
@@ -18,7 +18,7 @@
 <div data-testid="wrapped" style="display: flex">
     <div style="display: flex; align-items: center; gap: 1rem">
         <TbPagination @bind-Page="_wrapped" PageCount="20" AriaLabel="Wrapped" />
-        <button type="button" style="flex: none">Export</button>
+        <button type="button" style="flex: none; inline-size: 4rem; overflow: hidden">Export</button>
     </div>
 </div>
 

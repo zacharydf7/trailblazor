@@ -124,7 +124,7 @@ public class PaginationTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Page(page, "Wrapped", 5).FocusAsync();
 
         // Page 5 is a sibling the pager gives up, and then every page goes for the page box.
-        await WidenAsync(page, "wrapped", "24rem");
+        await WidenAsync(page, "wrapped", "26.5rem");
         await Expect(Page(page, "Wrapped", 1)).ToBeFocusedAsync();
         await WidenAsync(page, "wrapped", "12rem");
         await Expect(Navigation(page, "Wrapped").Locator("[data-part=page-box] input")).ToBeFocusedAsync();
