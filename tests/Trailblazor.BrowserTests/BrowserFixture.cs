@@ -20,11 +20,14 @@ public sealed class BrowserFixture : IAsyncLifetime
 {
     // Circuits log their creation and disposal at Debug, so a test can follow its own circuit in what the server logged.
     // They log failed event dispatches at Debug too, and the run checks for those when it ends.
+    // The fake log keeps every record until the run ends, and the lines logged for each request, hundreds for a page that
+    // starts WebAssembly, would fill a CI machine's memory, so the rest of ASP.NET logs only warnings.
     // The derived factory ignores UseKestrel(port), so UseUrls asks for a free one; otherwise the app takes port 5000.
     private readonly WebApplicationFactory<Program> _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(
         host => host.UseUrls("http://127.0.0.1:0")
-            .ConfigureServices(services => services.AddFakeLogging().AddLogging(logging =>
-                logging.AddFilter("Microsoft.AspNetCore.Components.Server.Circuits", LogLevel.Debug))));
+            .ConfigureServices(services => services.AddFakeLogging().AddLogging(logging => logging
+                .AddFilter("Microsoft.AspNetCore", LogLevel.Warning)
+                .AddFilter("Microsoft.AspNetCore.Components.Server.Circuits", LogLevel.Debug))));
     private readonly Dictionary<string, Lazy<Task<IBrowser>>> _browsers = [];
     private readonly ConcurrentBag<IBrowser> _spareFirefoxes = [];
     private IPlaywright? _playwright;
