@@ -1,0 +1,117 @@
+@using Trailblazor.PdfViewer
+
+<div class="tb-own-breakpoints">
+    <TbGrid>
+        <TbGridItem SpanMd="4">
+            <TbStack Gap="3">
+                <TbButton @ref="_start" Variant="Variant.Outlined" Pressed="_drawing" PressedChanged="DrawAsync"
+                          Disabled="_draft is not null" FocusableWhenDisabled>
+                    Comment on a part
+                </TbButton>
+                @if (_draft is not null)
+                {
+                    <TbTextField Label="Comment" @bind-Value="_text" Lines="3" AutoFocus Error="@_error" />
+                    <TbStack Row Gap="2">
+                        <TbButton OnClick="Post">Post</TbButton>
+                        <TbButton Variant="Variant.Outlined" OnClick="() => _draft.TrySetResult(false)">
+                            Discard
+                        </TbButton>
+                    </TbStack>
+                }
+                <TbList aria-label="Comments">
+                    @foreach (var comment in _comments)
+                    {
+                        <TbListItem @key="comment.Region.Id" Selected="comment.Region.Id == _selected"
+                                    OnClick="() => ShowAsync(comment)">
+                            <ChildContent>@comment.Text</ChildContent>
+                            <Description>@comment.Author, page @comment.Region.Page</Description>
+                            <End>
+                                <TbButton Variant="Variant.Text" Size="Size.Small"
+                                          aria-label="@($"Resolve: {comment.Text}")"
+                                          OnClick="() => ResolveAsync(comment)">Resolve</TbButton>
+                            </End>
+                        </TbListItem>
+                    }
+                </TbList>
+                @if (_comments.Count == 0)
+                {
+                    <TbText>No open comments.</TbText>
+                }
+            </TbStack>
+        </TbGridItem>
+        <TbGridItem SpanMd="8">
+            <TbPdfViewer Source="ExampleDocuments.TrailGuide" Controller="_viewer" Regions="Regions"
+                         @bind-SelectedRegionId="_selected" OnRegionDrawn="AskAsync"
+                         style="height: min(85vh, 60rem)" />
+        </TbGridItem>
+    </TbGrid>
+</div>
+
+@code {
+    private readonly PdfViewerController _viewer = new();
+    private readonly List<Comment> _comments =
+    [
+        Create("Priya", "The spring was dry in July last year. Say July here?", "spring", 1, new(66, 202, 470, 24)),
+        Create("Tom", "Is the fire road still closed?", "fire-road", 3, new(66, 202, 390, 24)),
+    ];
+    private string? _selected;
+    private string? _text;
+    private string? _error;
+    private bool _drawing;
+    private TbButton _start = default!;
+    private TaskCompletionSource<bool>? _draft;
+
+    private List<PdfRegion> Regions => [.. _comments.Select(comment => comment.Region)];
+
+    private async Task DrawAsync(bool drawing)
+    {
+        _drawing = drawing;
+        await _viewer.SetToolAsync(drawing ? PdfTool.DrawRectangle : PdfTool.Select);
+    }
+
+    private async Task ShowAsync(Comment comment)
+    {
+        _selected = comment.Region.Id;
+        await _viewer.ScrollRegionIntoViewAsync(comment.Region.Id);
+    }
+
+    // The part the user drew stays a draft while they write about it. The first await shows the form, so the draft is
+    // set before it.
+    private async Task AskAsync(RegionDrawnArgs drawn)
+    {
+        (_text, _error, _draft) = (null, null, new());
+        await DrawAsync(false);
+        if (await _draft.Task)
+        {
+            _comments.Add(Create("You", _text!, drawn.Region.Id, drawn.Region.Page, drawn.Region.Rect));
+            _selected = drawn.Region.Id;
+        }
+        _draft = null;
+        await _start.FocusAsync();
+    }
+
+    private void Post()
+    {
+        _error = string.IsNullOrWhiteSpace(_text) ? "Write a comment, or discard it." : null;
+        if (_error is null)
+        {
+            _draft!.TrySetResult(true);
+        }
+    }
+
+    // The comment's own button is about to go away with focus on it.
+    private async Task ResolveAsync(Comment comment)
+    {
+        _comments.Remove(comment);
+        await _start.FocusAsync();
+    }
+
+    // Comments stay where they were made, so their parts are locked.
+    private static Comment Create(string author, string text, string id, int? page, PageRect rect) =>
+        new(author, text, new(id, page, rect)
+        {
+            Label = $"{author}: {text}", Locked = true, Style = new() { Fill = "rgb(250 204 21 / 0.25)" },
+        });
+
+    private sealed record Comment(string Author, string Text, PdfRegion Region);
+}

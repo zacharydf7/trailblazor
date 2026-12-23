@@ -1,0 +1,92 @@
+@using Trailblazor.PdfViewer
+
+<TbStack Gap="2">
+    <TbStack Row Gap="2" Align="Align.Center" Wrap>
+        <TbToggleGroup TValue="string" @bind-Value="_signer" AriaLabel="Signer" Disabled="_sent">
+            <TbToggleItem Value="@("Owner")" Text="Owner" />
+            <TbToggleItem Value="@("Renter")" Text="Renter" />
+        </TbToggleGroup>
+        <TbButton Variant="Variant.Outlined" Disabled="!_open || _sent"
+                  OnClick="@(() => AddAsync("signature", 200, 32))">
+            Add signature
+        </TbButton>
+        <TbButton Variant="Variant.Outlined" Disabled="!_open || _sent"
+                  OnClick="@(() => AddAsync("date", 110, 24))">
+            Add date
+        </TbButton>
+        <TbButton Disabled="_sent || Unsigned.Count > 0" FocusableWhenDisabled OnClick="() => _sent = true">
+            Send
+        </TbButton>
+    </TbStack>
+    <TbText role="status">
+        @if (_sent)
+        {
+            @:Sent, with @_places.Count places to fill in.
+        }
+        else if (Unsigned.Count > 0)
+        {
+            @:Still needs a place to sign: @string.Join(" and ", Unsigned).
+        }
+        else
+        {
+            @:Everyone has a place to sign.
+        }
+    </TbText>
+    <TbPdfViewer Source="ExampleDocuments.RentalAgreement" Controller="_viewer" Options="WholePage"
+                 ReadOnly="_sent" Regions="Regions" @bind-SelectedRegionId="_selected" OnRegionsChanged="Apply"
+                 OnDocumentLoaded="() => _open = true" style="height: min(85vh, 60rem)" />
+</TbStack>
+
+@code {
+    private static readonly string[] Signers = ["Owner", "Renter"];
+    private static readonly PdfViewerOptions WholePage = new() { InitialZoom = PdfZoomMode.FitPage };
+
+    private readonly PdfViewerController _viewer = new();
+    private readonly List<Place> _places =
+    [
+        Create("Owner", "signature", 1, new PageRect(76, 440, 200, 32)),
+        Create("Owner", "date", 1, new PageRect(76, 508, 110, 24)),
+    ];
+    private string? _signer = "Renter";
+    private string? _selected;
+    private bool _open;
+    private bool _sent;
+
+    private List<PdfRegion> Regions => [.. _places.Select(place => place.Region)];
+
+    private List<string> Unsigned => [.. Signers.Where(signer =>
+        !_places.Exists(place => place.Signer == signer && place.Region.Kind == "signature"))];
+
+    // A new place starts in the middle of the page, selected, and the user moves it to its line.
+    private async Task AddAsync(string kind, double width, double height)
+    {
+        var page = await _viewer.GetPageInfoAsync(_viewer.CurrentPage);
+        var place = Create(_signer!, kind, page.Page,
+            new PageRect((page.Width - width) / 2, (page.Height - height) / 2, width, height));
+        _places.Add(place);
+        _selected = place.Region.Id;
+    }
+
+    // Each signer has a border of their own, dashed or solid, so the two differ without color too.
+    private static Place Create(string signer, string kind, int page, PageRect rect) =>
+        new(signer, new(Guid.NewGuid().ToString(), page, rect)
+        {
+            Label = $"{signer} {kind}", Kind = kind,
+            Style = signer == "Owner" ? null : new() { Color = "#b3541e", BorderStyle = PdfBorderStyle.Dashed },
+        });
+
+    private void Apply(RegionsChangedArgs change)
+    {
+        foreach (var update in change.Updated)
+        {
+            var index = _places.FindIndex(place => place.Region.Id == update.Region.Id);
+            if (index >= 0)
+            {
+                _places[index] = _places[index] with { Region = update.Region };
+            }
+        }
+        _places.RemoveAll(place => change.Removed.Any(removed => removed.Id == place.Region.Id));
+    }
+
+    private sealed record Place(string Signer, PdfRegion Region);
+}

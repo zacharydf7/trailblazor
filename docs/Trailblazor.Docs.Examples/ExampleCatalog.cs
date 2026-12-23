@@ -3634,8 +3634,10 @@ public static class ExampleCatalog
             WhenToUse =
             [
                 "Use it to show a PDF inside the app: a statement, a contract, a scanned form.",
-                "Use its regions when the app works on top of a document: marking zones to extract, places for "
-                    + "fields, or parts to review.",
+                "Use its regions when the app works on top of a document, as in "
+                    + "[checking values read from it](components/pdf-viewer#checking-values), "
+                    + "[placing signatures](components/pdf-viewer#signing) or "
+                    + "[commenting on parts of a page](components/pdf-viewer#comments).",
             ],
             WhenNotToUse =
             [
@@ -3676,7 +3678,10 @@ public static class ExampleCatalog
                     typeof(PdfViewerExample)),
                 new("regions", "Regions", "Regions are the app's own rectangles on pages. Users select them, and with "
                     + "the draw tool they draw new ones; they move and resize them with the pointer or the "
-                    + "keyboard.\n\n"
+                    + "keyboard. This example shows what they can do. For ways to use them, see "
+                    + "[Checking values read from a document](components/pdf-viewer#checking-values), "
+                    + "[Placing signatures and dates](components/pdf-viewer#signing) and "
+                    + "[Commenting on parts of a page](components/pdf-viewer#comments).\n\n"
                     + "- `Regions` is the app's list, and `OnRegionsChanged` reports each change the user made, once a "
                     + "gesture ends.\n"
                     + "- `@bind-SelectedRegionId` follows the selection. When several parts of the page set it one "
@@ -3732,6 +3737,40 @@ public static class ExampleCatalog
                     + "regions, while scrolling, zoom and text selection still work. A region with "
                     + "`EditableWhenReadOnly` stays editable, such as one a dialog asks the user to adjust.",
                     typeof(PdfViewerReadOnlyExample)),
+                new("checking-values", "Checking values read from a document", "When a service reads the values off an "
+                    + "invoice, a receipt or a scanned form, someone often checks them before they're used. A region "
+                    + "for each value shows where it came from, so nobody has to search the page. Move through the "
+                    + "fields and the page follows; choose another value on the page to go to its field. The total "
+                    + "here was misread, and its dashed region and its field's help text ask for a closer look.\n\n"
+                    + "- The regions are `Locked`: users can select them, but not move them, since each marks where "
+                    + "its value was found.\n"
+                    + "- `SelectionChangedArgs.Origin` says whether the user or the app made the selection, so focus "
+                    + "moves only when the user did.\n"
+                    + "- In a longer document, `PdfViewerController.ScrollRegionIntoViewAsync` brings a value on "
+                    + "another page into view.",
+                    typeof(PdfViewerCheckValuesExample)),
+                new("signing", "Placing signatures and dates", "Before a contract goes out, whoever sends it marks "
+                    + "where each person signs and dates it. Each place is a region: choose a signer, add a signature "
+                    + "or a date, and move it onto its line. The owner's places are set here, and the renter's are "
+                    + "still to add.\n\n"
+                    + "- Each region's `Label` names its signer and what goes there, and its `Kind` is the category "
+                    + "an app can group places by.\n"
+                    + "- The app checks its own list for signers without a place to sign, and Send stays disabled "
+                    + "until everyone has one. `ReadOnly` then keeps the places as they were sent.\n"
+                    + "- The rectangles are in page units from the page's top-left corner. A service that fills in "
+                    + "the signatures and measures from the bottom left has to convert them first.",
+                    typeof(PdfViewerSigningExample)),
+                new("comments", "Commenting on parts of a page", "When people review a draft, a drawing or a report, a "
+                    + "comment is clearer if it points at the part it's about. Choose \"Comment on a part\", draw "
+                    + "around the text, or press D in the viewer to draw with the keyboard, and write the comment. "
+                    + "Choose a comment in the list to see its part. The comments are the app's own, kept beside the "
+                    + "document, which stays as it was.\n\n"
+                    + "- The drawn region stays a draft while the `OnRegionDrawn` handler waits for the comment, so "
+                    + "discarding the comment discards the region too.\n"
+                    + "- The same steps work for anything that needs a mark and a note, such as a defect on a drawing "
+                    + "or a passage to redact. A region only covers a passage on screen; to redact it, your server has "
+                    + "to remove it from the file.",
+                    typeof(PdfViewerCommentsExample)),
                 new("search", "Search", "`PdfViewerController.SearchAsync` searches every page, highlights the "
                     + "matches and moves to the first one on or after the current page. `NextMatchAsync` and "
                     + "`PreviousMatchAsync` move on, wrapping around, and `OnSearchChanged` reports each result.\n\n"

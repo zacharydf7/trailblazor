@@ -21,6 +21,10 @@ public static class ExampleDocuments
     // The same guide, protected with the password "ridge".
     public const string ProtectedTrailGuide = "_content/Trailblazor.Docs.Examples/protected-trail-guide.pdf";
 
+    public const string Invoice = "_content/Trailblazor.Docs.Examples/invoice.pdf";
+
+    public const string RentalAgreement = "_content/Trailblazor.Docs.Examples/rental-agreement.pdf";
+
     // A document that isn't there, for the example of one that can't open.
     public const string MissingGuide = "_content/Trailblazor.Docs.Examples/missing-guide.pdf";
 }

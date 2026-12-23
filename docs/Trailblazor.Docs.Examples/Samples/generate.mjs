@@ -1,5 +1,5 @@
-// Writes the sample PDFs the PDF viewer examples show: the trail guide, and a copy of it protected with the password
-// "ridge". Run with: node docs/Trailblazor.Docs.Examples/Samples/generate.mjs
+// Writes the sample PDFs the PDF viewer examples show: the trail guide, a copy of it protected with the password
+// "ridge", an invoice and a rental agreement. Run with: node docs/Trailblazor.Docs.Examples/Samples/generate.mjs
 import { writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -127,15 +127,7 @@ function addOutline(add, kids) {
  * screen readers get its headings; the protected copy isn't, since its tags' strings would have to be encrypted.
  */
 function buildGuide(encryption) {
-  const objects = [];
-  const add = (body) => objects.push(body) && objects.length;
-  add.set = (id, body) => {
-    objects[id - 1] = body;
-  };
-  const catalog = add("");
-  const pageTree = add("");
-  const regular = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
-  const bold = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  const { objects, add, catalog, pageTree, regular, bold } = newDocument();
   const tagged = encryption === undefined;
   const pageTags = [];
   const kids = pages.map((page, index) => {
@@ -171,7 +163,25 @@ function buildGuide(encryption) {
   objects[pageTree - 1] = `<< /Type /Pages /Kids [${kids.map((id) => `${id} 0 R`).join(" ")}] /Count ${kids.length} >>`;
   const encrypt = encryption === undefined ? ""
     : ` /Encrypt ${add(encryption.dictionary)} 0 R /ID [${encryption.id} ${encryption.id}]`;
+  return serialize(objects, catalog, encrypt);
+}
 
+/** An empty document's objects: its catalog and page tree, to fill in once the pages are known, and its two fonts. */
+function newDocument() {
+  const objects = [];
+  const add = (body) => objects.push(body) && objects.length;
+  add.set = (id, body) => {
+    objects[id - 1] = body;
+  };
+  const catalog = add("");
+  const pageTree = add("");
+  const regular = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  const bold = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  return { objects, add, catalog, pageTree, regular, bold };
+}
+
+/** The PDF file that holds the objects, with `trailerEntries` added to its trailer. */
+function serialize(objects, catalog, trailerEntries) {
   let pdf = "%PDF-1.7\n";
   const offsets = objects.map((body, index) => {
     const offset = Buffer.byteLength(pdf);
@@ -181,10 +191,83 @@ function buildGuide(encryption) {
   const xref = Buffer.byteLength(pdf);
   pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
     + offsets.map((offset) => `${String(offset).padStart(10, "0")} 00000 n \n`).join("")
-    + `trailer\n<< /Size ${objects.length + 1} /Root ${catalog} 0 R${encrypt} >>\nstartxref\n${xref}\n%%EOF\n`;
+    + `trailer\n<< /Size ${objects.length + 1} /Root ${catalog} 0 R${trailerEntries} >>\nstartxref\n${xref}\n%%EOF\n`;
   return pdf;
 }
 
+// A one-page form's parts. Each `y` is a baseline measured down from the top of the page, as a region's is. A rule is
+// a decorative line, so it's tagged as an artifact.
+const text = (x, y, words, { tag = "P", size = 11, bold = false } = {}) => ({ x, y, words, tag, size, bold });
+const heading = (x, y, words) => text(x, y, words, { tag: "H2", size: 13, bold: true });
+const rule = (x, y, width) => ({ x, y, width });
+
+const invoice = [
+  text(72, 88, "Invoice", { tag: "H1", size: 24, bold: true }),
+  text(72, 120, "Pine Hollow Outfitters", { size: 13, bold: true }),
+  text(72, 138, "18 Mill Road, Pine Hollow"),
+  text(360, 120, "Invoice number"), text(460, 120, "PH-2048"),
+  text(360, 138, "Issued"), text(460, 138, "June 2, 2026"),
+  text(360, 156, "Due"), text(460, 156, "July 2, 2026"),
+  heading(72, 196, "Bill to"),
+  text(72, 216, "Ridge Trail Association"),
+  text(72, 268, "Item", { bold: true }), text(300, 268, "Quantity", { bold: true }),
+  text(390, 268, "Price", { bold: true }), text(480, 268, "Amount", { bold: true }),
+  rule(72, 276, 468),
+  text(72, 296, "Cedar trail signs"), text(300, 296, "12"), text(390, 296, "$48.00"), text(480, 296, "$576.00"),
+  text(72, 318, "Boot brushes"), text(300, 318, "4"), text(390, 318, "$35.50"), text(480, 318, "$142.00"),
+  text(72, 340, "Rope, 60 meters"), text(300, 340, "3"), text(390, 340, "$72.00"), text(480, 340, "$216.00"),
+  rule(72, 352, 468),
+  text(390, 374, "Subtotal"), text(480, 374, "$934.00"),
+  text(390, 396, "Tax, 8%"), text(480, 396, "$74.72"),
+  text(390, 422, "Total due", { bold: true }), text(480, 422, "$1,008.72", { bold: true }),
+  text(72, 470, "Please pay within 30 days, and give the invoice number with your payment."),
+];
+
+const agreement = [
+  text(72, 88, "Equipment rental agreement", { tag: "H1", size: 22, bold: true }),
+  text(72, 120, "Between Pine Hollow Outfitters, the owner, and Ridge Trail Association, the renter."),
+  heading(72, 160, "1. Equipment"),
+  text(72, 180, "The owner rents the renter two chainsaws and one brush cutter, in working order."),
+  heading(72, 214, "2. Rental period"),
+  text(72, 234, "The rental runs from June 8 to June 19, 2026, with returns by 5 p.m. on the last day."),
+  heading(72, 268, "3. Payment"),
+  text(72, 288, "The renter pays $420.00 when the equipment is collected."),
+  heading(72, 322, "4. Damage"),
+  text(72, 342, "The renter pays for repairs beyond normal wear, up to the cost of replacing the equipment."),
+  heading(72, 400, "Signatures"),
+  text(72, 424, "For the owner", { bold: true }), text(324, 424, "For the renter", { bold: true }),
+  rule(72, 474, 216), rule(324, 474, 216),
+  text(72, 490, "Signature", { size: 9 }), text(324, 490, "Signature", { size: 9 }),
+  rule(72, 534, 120), rule(324, 534, 120),
+  text(72, 550, "Date", { size: 9 }), text(324, 550, "Date", { size: 9 }),
+];
+
+/** A tagged document with one page that holds the parts. */
+function buildForm(title, parts) {
+  const { objects, add, catalog, pageTree, regular, bold } = newDocument();
+  const tags = [];
+  const stream = parts.map((part) => {
+    const y = 792 - part.y;
+    if (part.words === undefined) {
+      return `/Artifact BMC 0.75 w ${part.x} ${y} m ${part.x + part.width} ${y} l S EMC`;
+    }
+    tags.push(part.tag);
+    return `/${part.tag} << /MCID ${tags.length - 1} >> BDC BT /${part.bold ? "F2" : "F1"} ${part.size} Tf `
+      + `${part.x} ${y} Td (${escape(part.words)}) Tj ET EMC`;
+  }).join("\n");
+  const contents = add(`<< /Length ${Buffer.byteLength(stream, "latin1")} >>\nstream\n${stream}\nendstream`);
+  const page = add(`<< /Type /Page /Parent ${pageTree} 0 R /MediaBox [0 0 612 792] /Contents ${contents} 0 R `
+    + `/Resources << /Font << /F1 ${regular} 0 R /F2 ${bold} 0 R >> >> /StructParents 0 >>`);
+  const structure = addStructure(add, [page], [tags]);
+  const info = add(`<< /Title (${escape(title)}) >>`);
+  add.set(catalog, `<< /Type /Catalog /Pages ${pageTree} 0 R${structure} >>`);
+  add.set(pageTree, `<< /Type /Pages /Kids [${page} 0 R] /Count 1 >>`);
+  return serialize(objects, catalog, ` /Info ${info} 0 R`);
+}
+
+await writeFile(join(outputDirectory, "invoice.pdf"), buildForm("Invoice PH-2048", invoice), "latin1");
+await writeFile(join(outputDirectory, "rental-agreement.pdf"),
+  buildForm("Equipment rental agreement", agreement), "latin1");
 await writeFile(join(outputDirectory, "trail-guide.pdf"), buildGuide(), "latin1");
 await writeFile(join(outputDirectory, "protected-trail-guide.pdf"),
   buildGuide(standardEncryption("ridge-owner", "ridge")), "latin1");

@@ -1,0 +1,67 @@
+@using Trailblazor.PdfViewer
+
+<div class="tb-own-breakpoints">
+    <TbGrid>
+        <TbGridItem SpanMd="4">
+            <TbStack Gap="3">
+                <TbText>These values were read from the invoice. Check them against the page.</TbText>
+                @foreach (var field in _fields)
+                {
+                    <TbTextField @key="field.Region.Id" @ref="field.Input" Label="@field.Region.Label"
+                                 @bind-Value="field.Value" OnFocus="() => _selected = field.Region.Id"
+                                 HelperText="@(field.Unsure ? "Hard to read. Check this one." : null)" />
+                }
+                <TbButton OnClick="() => _approvedTotal = _fields[^1].Value">Approve</TbButton>
+                <TbText role="status">
+                    @(_approvedTotal is null ? null : $"Approved, with a total of {_approvedTotal}.")
+                </TbText>
+            </TbStack>
+        </TbGridItem>
+        <TbGridItem SpanMd="8">
+            <TbPdfViewer Source="ExampleDocuments.Invoice" Regions="_regions"
+                         @bind-SelectedRegionId="_selected" OnSelectionChanged="GoToFieldAsync"
+                         style="height: min(85vh, 60rem)" />
+        </TbGridItem>
+    </TbGrid>
+</div>
+
+@code {
+    // A service that reads documents gives each value and where it found it. Its places stay put, so they're locked.
+    private readonly List<ReadField> _fields =
+    [
+        new(new("supplier", 1, new PageRect(66, 104, 160, 22)) { Label = "Supplier", Locked = true },
+            "Pine Hollow Outfitters"),
+        new(new("number", 1, new PageRect(454, 104, 70, 22)) { Label = "Invoice number", Locked = true }, "PH-2048"),
+        new(new("due", 1, new PageRect(454, 140, 80, 22)) { Label = "Due", Locked = true }, "July 2, 2026"),
+        new(new("total", 1, new PageRect(474, 406, 72, 22))
+        {
+            Label = "Total due", Locked = true, Style = new() { BorderStyle = PdfBorderStyle.Dashed },
+        }, "$1,003.72") { Unsure = true },
+    ];
+    private List<PdfRegion> _regions = [];
+    private string? _selected;
+    private string? _approvedTotal;
+
+    protected override void OnInitialized() => _regions = [.. _fields.Select(field => field.Region)];
+
+    // Choosing a value on the page moves to its field. A selection this code made leaves focus alone.
+    private async Task GoToFieldAsync(SelectionChangedArgs change)
+    {
+        if (change.Origin == ChangeOrigin.User
+            && _fields.Find(field => field.Region.Id == change.PrimaryId)?.Input is { } input)
+        {
+            await input.FocusAsync();
+        }
+    }
+
+    private sealed class ReadField(PdfRegion region, string value)
+    {
+        public PdfRegion Region { get; } = region;
+
+        public string? Value { get; set; } = value;
+
+        public bool Unsure { get; init; }
+
+        public TbTextField<string?>? Input { get; set; }
+    }
+}
