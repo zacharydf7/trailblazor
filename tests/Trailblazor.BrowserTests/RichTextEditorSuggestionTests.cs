@@ -222,6 +222,8 @@ public class RichTextEditorSuggestionTests(BrowserFixture fixture) : BrowserTest
         await page.Keyboard.TypeAsync(" @bo");
         await Expect(list.GetByRole(AriaRole.Option)).ToHaveCountAsync(1);
         await page.Keyboard.PressAsync("Enter");
+        // The list for "@b" has one suggestion too, so Enter can come before the one for "@bo", and wait for it.
+        await Expect(page.GetByTestId("mentions")).ToHaveTextAsync("@Bo=2");
 
         // The mention's own text starts with a trigger, but it isn't a mention being typed: with the caret right
         // after it, nothing is searched for, where a search for "Bo" would find Bo again.
