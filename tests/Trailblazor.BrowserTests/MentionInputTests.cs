@@ -244,7 +244,7 @@ public class MentionInputTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await page.Keyboard.PressAsync("ControlOrMeta+z");
 
-        await Expect(input).ToHaveValueAsync("@an");
+        await Expect(input).ToHaveValueAsync(UndoesEverythingAtOnce(browser) ? "" : "@an");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

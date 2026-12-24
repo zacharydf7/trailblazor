@@ -75,7 +75,10 @@ public class TimelineTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.All(above, Assert.True);
         Assert.True(await status.EvaluateAsync<bool>("list => list.scrollWidth > list.clientWidth"));
         await status.FocusAsync();
-        await page.Keyboard.PressAsync("ArrowRight");
+        // WebKit on macOS scrolls for as long as an arrow key is held, so each is held until the list has moved.
+        await page.Keyboard.DownAsync("ArrowRight");
+        await Expect(status).Not.ToHaveJSPropertyAsync("scrollLeft", 0);
+        await page.Keyboard.UpAsync("ArrowRight");
         // WebKit on Linux scrolls by the arrow keys smoothly, so the scroll has to end before the next key.
         await page.WaitForFunctionAsync("""
             () => {
@@ -85,8 +88,9 @@ public class TimelineTests(BrowserFixture fixture) : BrowserTest(fixture)
                 return settled;
             }
             """);
-        await page.Keyboard.PressAsync("ArrowLeft");
+        await page.Keyboard.DownAsync("ArrowLeft");
         await Expect(status).ToHaveJSPropertyAsync("scrollLeft", 0);
+        await page.Keyboard.UpAsync("ArrowLeft");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

@@ -41,6 +41,9 @@ public abstract partial class BrowserTest(BrowserFixture fixture) : IAsyncDispos
 
     protected static string LineEnd { get; } = OperatingSystem.IsMacOS() ? "Meta+ArrowRight" : "End";
 
+    // In Playwright's WebKit on macOS, one undo takes back everything typed or put in since the page opened.
+    protected static bool UndoesEverythingAtOnce(string browser) => browser == "webkit" && OperatingSystem.IsMacOS();
+
     // Why a test skips itself under the strict policy.
     protected const string UsesInlineContent =
         "It adds an inline style or handler of its own, which the strict Content Security Policy refuses.";

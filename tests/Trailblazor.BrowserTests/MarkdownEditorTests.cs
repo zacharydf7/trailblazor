@@ -139,7 +139,8 @@ public class MarkdownEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await page.Keyboard.PressAsync("ControlOrMeta+z");
 
-        await Expect(input).ToHaveValueAsync("steep");
+        await Expect(input).ToHaveValueAsync(UndoesEverythingAtOnce(browser)
+            ? "## Pine Hollow loop\n\n**Muddy** after the rain. Bring:\n\n- Water\n- A map" : "steep");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

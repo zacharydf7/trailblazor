@@ -89,12 +89,18 @@ public class GridScrollTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(row).ToBeInViewportAsync();
         // The grid holds a scrolled-to row until its rows have been still for a second, so the check waits past that.
         await page.WaitForTimeoutAsync(1500);
-        Assert.True(await row.EvaluateAsync<bool>("""
+        // Says what covers the row's corner and where the row, its box and the window are, or nothing when it's clear.
+        var covered = await row.EvaluateAsync<string>("""
             row => {
                 const box = row.getBoundingClientRect();
-                return row.contains(document.elementFromPoint(box.left + 4, box.top + 4));
+                const top = document.elementFromPoint(box.left + 4, box.top + 4);
+                const scroll = row.closest('[data-part=scroll]').getBoundingClientRect();
+                return row.contains(top) ? '' : `${top?.outerHTML.slice(0, 80) ?? 'nothing'} is at the row's corner: `
+                    + `the row is at ${box.top} to ${box.bottom}, its box at ${scroll.top} to ${scroll.bottom}, and the `
+                    + `window ends at ${innerHeight}`;
             }
-            """));
+            """);
+        Assert.True(covered == "", covered);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
