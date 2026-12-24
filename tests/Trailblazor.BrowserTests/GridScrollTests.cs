@@ -82,9 +82,8 @@ public class GridScrollTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await OpenAsync(browser, "/virtual-sizes");
         var table = page.GetByRole(AriaRole.Table, new() { Name = "Tall list" });
         await Expect(table.Locator("tbody tr[data-part=row]").First).ToBeVisibleAsync();
-        await KeepDrawingAsync(page);
 
-        await page.GetByRole(AriaRole.Button, new() { Name = "Go to number 4999" }).ClickAsync();
+        await PressGoToTheLastRowAsync(page);
 
         var row = table.Locator("tr[aria-rowindex='5000']");
         await Expect(row).ToBeInViewportAsync();
@@ -104,16 +103,18 @@ public class GridScrollTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.True(covered == "", covered);
     }
 
-    // On macOS, Playwright's WebKit can lose a page scroll unless each frame reads the scroll position (#632).
-    private static Task KeepDrawingAsync(IPage page) => page.EvaluateAsync("""
-        () => {
-            const draw = () => {
-                window.lastPagePlace = scrollY;
-                requestAnimationFrame(draw);
-            };
-            draw();
+    // The grids above the tall list grow as their rows arrive, which would move the list out of the window after the
+    // click.
+    private static async Task PressGoToTheLastRowAsync(IPage page)
+    {
+        foreach (var name in new[] { "Small numbers", "Medium numbers", "Large numbers", "Tall numbers" })
+        {
+            await Expect(page.GetByRole(AriaRole.Grid, new() { Name = name }).Locator("tbody tr[data-part=row]").First)
+                .ToBeVisibleAsync();
         }
-        """);
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Go to number 4999" }).ClickAsync();
+    }
 
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ScrollToAsync_ShouldScrollOnceTheScriptArrives_WhenCalledBefore(string browser)
@@ -121,8 +122,7 @@ public class GridScrollTests(BrowserFixture fixture) : BrowserTest(fixture)
         var (page, script) = await OpenWithAScriptHeldAsync(browser, "/virtual-sizes", "**/data-grid.*js");
         var table = page.GetByRole(AriaRole.Table, new() { Name = "Tall list" });
         await Expect(table.Locator("tbody tr[data-part=row]").First).ToBeVisibleAsync();
-        await KeepDrawingAsync(page);
-        await page.GetByRole(AriaRole.Button, new() { Name = "Go to number 4999" }).ClickAsync();
+        await PressGoToTheLastRowAsync(page);
 
         script.SetResult();
 
