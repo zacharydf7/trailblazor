@@ -177,6 +177,7 @@ public class SettleTests(BrowserFixture fixture) : BrowserTest(fixture)
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Settle_ShouldNameEachAnimationAndItsElement_WhenTheyOutlastTheTimeout(string browser)
     {
+        Assert.SkipWhen(StrictPolicy, UsesInlineContent);
         var page = await OpenAsync(browser, "/examples/dialog");
 
         var message = await TimeoutAsync(page, """

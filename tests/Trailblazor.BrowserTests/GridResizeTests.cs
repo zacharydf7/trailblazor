@@ -41,6 +41,11 @@ public class GridResizeTests(BrowserFixture fixture) : BrowserTest(fixture)
                 const tops = new Set();
                 const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
                 while (walker.nextNode()) {
+                    // The column menu is in the header, and its text still shows while it fades out.
+                    if (walker.currentNode.parentElement.closest('[popover]')) {
+                        continue;
+                    }
+
                     const range = document.createRange();
                     range.selectNodeContents(walker.currentNode);
                     [...range.getClientRects()].filter(rect => rect.width > 1)
