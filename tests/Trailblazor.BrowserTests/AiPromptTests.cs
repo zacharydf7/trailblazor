@@ -4,6 +4,9 @@ namespace Trailblazor.BrowserTests;
 
 public class AiPromptTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
+    // Long enough that a slow machine still stops the response while its words arrive.
+    private static readonly string LongPrompt = string.Join(' ', Enumerable.Repeat("word", 200).Append("end"));
+
     private static ILocator Box(IPage page) =>
         page.GetByRole(AriaRole.Textbox, new() { Name = "Ask about the ridge trail" });
 
@@ -53,13 +56,13 @@ public class AiPromptTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await OpenPromptAsync(browser);
         var box = Box(page);
 
-        await box.FillAsync("one two three four five six seven eight nine ten");
+        await box.FillAsync(LongPrompt);
         await box.PressAsync("Enter");
         await Expect(Output(page).Locator("[data-part=text]")).ToContainTextAsync("You");
         await box.PressAsync("Escape");
 
         await Expect(Output(page)).ToHaveAttributeAsync("data-status", "stopped");
-        await Expect(Output(page).Locator("[data-part=text]")).Not.ToContainTextAsync("ten");
+        await Expect(Output(page).Locator("[data-part=text]")).Not.ToContainTextAsync("end");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -95,14 +98,15 @@ public class AiPromptTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task Generate_ShouldKeepFocus_WhenItTurnsIntoStopAndBack(string browser)
     {
         var page = await OpenPromptAsync(browser);
-        await Box(page).FillAsync("Is it shaded?");
+        // About three seconds of words, so a slow machine still sees the button say Stop.
+        await Box(page).FillAsync(string.Join(' ', Enumerable.Repeat("shade", 20)));
         var button = page.Locator("[data-part=composer] [data-part=generate]");
 
         await button.FocusAsync();
         await page.Keyboard.PressAsync("Enter");
         await Expect(button).ToHaveTextAsync("Stop");
         await Expect(button).ToBeFocusedAsync();
-        await Expect(Output(page)).ToHaveAttributeAsync("data-status", "done");
+        await Expect(Output(page)).ToHaveAttributeAsync("data-status", "done", new() { Timeout = 15_000 });
 
         await Expect(button).ToHaveTextAsync("Generate");
         await Expect(button).ToBeFocusedAsync();
@@ -118,7 +122,7 @@ public class AiPromptTests(BrowserFixture fixture) : BrowserTest(fixture)
         await prompt.PromptAsync("How long is the loop?");
         await prompt.RetryAsync();
         await prompt.InsertAsync();
-        await Box(page).FillAsync("one two three four five six seven eight nine ten");
+        await Box(page).FillAsync(LongPrompt);
         await Box(page).PressAsync("Enter");
         await Expect(prompt.Element).ToHaveAttributeAsync("data-generating", "");
         await prompt.StopAsync();

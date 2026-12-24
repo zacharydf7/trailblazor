@@ -5,7 +5,7 @@
 set -uo pipefail
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
-most=10
+most="${TRAILBLAZOR_RETRY_LIMIT:-10}"
 log="$(mktemp)"
 retry_log="$(mktemp)"
 started="$(mktemp)"

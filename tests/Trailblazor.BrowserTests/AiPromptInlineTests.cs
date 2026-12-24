@@ -102,11 +102,16 @@ public class AiPromptInlineTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task Escape_ShouldStopTheSuggestionAndThenClose_WhenPressedTwice(string browser)
     {
         var page = await OpenPageAsync(browser);
+        // The suggestion repeats the title, which is long enough that a slow machine still presses Escape while its
+        // words arrive.
+        var title = string.Join(' ', Enumerable.Repeat("ridge", 200));
+        await page.GetByRole(AriaRole.Textbox, new() { Name = "Title", Exact = true }).FillAsync(title);
         var prompt = page.Tb().AiPrompt("Rewrite the title");
         await prompt.OpenAsync();
+        await Expect(page.GetByTestId("title")).ToHaveTextAsync(title);
         var box = Box(page, "Rewrite the title");
 
-        await box.FillAsync("one two three four five six seven eight nine ten");
+        await box.FillAsync("Shout");
         await box.PressAsync("Enter");
         await Expect(prompt.Element).ToHaveAttributeAsync("data-generating", "");
         await box.PressAsync("Escape");
@@ -115,7 +120,7 @@ public class AiPromptInlineTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(Panel(page, "Rewrite the title")).ToBeVisibleAsync();
         await box.PressAsync("Escape");
         await Expect(Panel(page, "Rewrite the title")).ToBeHiddenAsync();
-        await Expect(page.GetByTestId("title")).ToHaveTextAsync("Ridge loop");
+        await Expect(page.GetByTestId("title")).ToHaveTextAsync(title);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

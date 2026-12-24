@@ -17,8 +17,9 @@ An issue is done when all of these hold:
   (`AxeTests`, `ExampleLayoutTests`, `ZoomTests` and the rest) can run for just the examples a change touched; CI runs
   them all. If five minutes pass with no test finishing, the run
   stops and writes a hang dump and a `TestResults/*_hang.log` that lists the tests still running. In CI, when a
-  test step's only failures are browser tests in at most 10 test methods,
-  `tests/Trailblazor.BrowserTests/rerun-failed.sh` runs those methods once more, and the step passes if they all pass.
+  test step's only failures are browser tests in at most 10 test methods (30 in the jobs that run only weekly or by
+  hand, for the other browsers and render modes), `tests/Trailblazor.BrowserTests/rerun-failed.sh` runs those methods
+  once more, and the step passes if they all pass.
   A unit test failure, a hang or a crash fails the step with no retry. The run's summary lists each retried test.
   Every Tuesday, and when started by hand, the Flake tally workflow counts the tests retried in CI's finished
   runs on main in the last week and keeps the counts in one comment on the flaky-test issue (#280), which is where
@@ -29,10 +30,13 @@ An issue is done when all of these hold:
   that needs it opens its page with `?mode=server`. The weekly run, and one started by hand, also run the browser tests
   in Chromium in each of those modes, and in WebKit on macOS, which is closer to Safari; `TRAILBLAZOR_BROWSERS=webkit`
   on a Mac runs that leg locally, with keyboard navigation turned on (System Settings > Keyboard), since macOS
-  otherwise tabs only to text fields. `TRAILBLAZOR_POPPED=1` runs each test that opens an interactive page against
-  that page inside a dock panel that shows in a browser window of its own. CI runs the suites listed in `ci.yml`
-  that way, in the browsers of the run, and a test in them that can't run there skips itself with
-  `Assert.SkipWhen(Popped, ...)` and one of the reasons in `BrowserTest`.
+  otherwise tabs only to text fields. To run a few test classes on CI's Ubuntu or macOS without a whole run, start the
+  Browser tests workflow by hand, such as with
+  `gh workflow run browser-tests.yml --ref my-branch -f classes="SettleTests" -f browser=firefox`. The `os`, `mode` and
+  `popped` inputs choose where and how the classes run, and `times` how many times (3 unless set). `TRAILBLAZOR_POPPED=1`
+  runs each test that opens an interactive page against that page inside a dock panel that shows in a browser window of
+  its own. CI runs the suites listed in `ci.yml` that way, in the browsers of the run, and a test in them that can't run
+  there skips itself with `Assert.SkipWhen(Popped, ...)` and one of the reasons in `BrowserTest`.
 - CI's browsers run on Linux, where a few things differ. The system's font is wider there (DejaVu Sans), so a test or
   an example must not count on how wide its text runs: a box that has to hold some text gets a width in `ch`, or room
   to spare. While one page of Firefox holds a mouse button down, clicks and moves meant for the browser's other pages

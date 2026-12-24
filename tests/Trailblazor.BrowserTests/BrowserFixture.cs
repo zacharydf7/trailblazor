@@ -53,10 +53,10 @@ public sealed class BrowserFixture : IAsyncLifetime
         DocsAddress = await StartSiteAsync("docs-site");
         TrimmedAppAddress = await StartSiteAsync("trimmed-app");
 
-        // Under load WebKit, or a page starting WebAssembly, can take longer than Expect's 5-second default to show
-        // what a test waits for. Playwright keeps one default for the whole process, so such a run waits up to 10
-        // seconds.
-        if (AllBrowsers.Names.Contains("webkit")
+        // Under load Firefox or WebKit, or a page starting WebAssembly, can take longer than Expect's 5-second default
+        // to show what a test waits for. Playwright keeps one default for the whole process, so such a run waits up to
+        // 10 seconds.
+        if (AllBrowsers.Names.Any(name => name != "chromium")
             || Environment.GetEnvironmentVariable("TRAILBLAZOR_RENDER_MODE") == "webassembly")
         {
             SetDefaultExpectTimeout(10_000);

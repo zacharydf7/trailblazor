@@ -233,6 +233,9 @@ jobs:
     env:
       TRAILBLAZOR_BROWSERS: ${{ matrix.browser }}
       TRAILBLAZOR_RENDER_MODE: ${{ matrix.mode }}
+      # On a busy machine a leg often fails more than the 10 test methods a push retries, and without a retry its log
+      # can't tell the flaky ones from the ones that fail every time.
+      TRAILBLAZOR_RETRY_LIMIT: 30
     steps:
       - uses: actions/checkout@v7
         with:

@@ -1,0 +1,72 @@
+name: Browser tests
+
+# Runs chosen browser test classes on a chosen system, browser and render mode, several times over: to check a fix for
+# a failure of CI's weekly legs without the hours a whole run takes, or to see how often a flaky test fails.
+on:
+  workflow_dispatch:
+    inputs:
+      classes:
+        description: "Test classes, separated by spaces, such as SettleTests GridScrollTests"
+        required: true
+      browser:
+        type: choice
+        options: [chromium, firefox, webkit]
+      os:
+        type: choice
+        options: [ubuntu-24.04, macos-15]
+      mode:
+        description: "Render mode"
+        type: choice
+        options: [server, webassembly, auto]
+      popped:
+        description: "Open each page in a dock panel's own window"
+        type: boolean
+      times:
+        description: "How many times to run the classes"
+        type: choice
+        options: ["1", "3", "5", "10"]
+        default: "3"
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: ${{ inputs.classes }} (${{ inputs.browser }}, ${{ inputs.os }})
+    runs-on: ${{ inputs.os }}
+    timeout-minutes: 90
+    env:
+      TRAILBLAZOR_BROWSERS: ${{ inputs.browser }}
+      TRAILBLAZOR_RENDER_MODE: ${{ inputs.mode != 'server' && inputs.mode || '' }}
+      TRAILBLAZOR_POPPED: ${{ inputs.popped && '1' || '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - run: dotnet build tests/Trailblazor.BrowserTests --configuration Release
+      - run: >-
+          pwsh tests/Trailblazor.BrowserTests/bin/Release/net10.0/playwright.ps1 install --with-deps
+          $TRAILBLAZOR_BROWSERS
+      # As in CI's macOS leg.
+      - if: runner.os == 'macOS'
+        run: defaults write -g AppleKeyboardUIMode -int 2
+      # Every run goes ahead whatever the ones before it did, and the step fails if any of them failed. Each class runs
+      # on its own, since dotnet test fails when a filter matches no test, but not when only one of several doesn't.
+      - run: |
+          failed=0
+          for run in $(seq "$TIMES"); do
+            for class in $CLASSES; do
+              echo "$class, run $run of $TIMES"
+              dotnet test --configuration Release --no-build --project tests/Trailblazor.BrowserTests \
+                -- --filter-class "*.$class" || failed=1
+            done
+          done
+          exit "$failed"
+        env:
+          CLASSES: ${{ inputs.classes }}
+          TIMES: ${{ inputs.times }}
