@@ -495,6 +495,28 @@ public class DataGridTests(BrowserFixture fixture) : DataGridKeysTests(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ScrollBox_ShouldAlreadyBeATabStop_WhenTheGridIsMarkedReady(string browser)
+    {
+        Assert.SkipWhen(Popped, LeavesThePage);
+        var page = await OpenAsync(browser, "/data-grid-scroll");
+        // Reads the box's stop as its grid is marked ready, before a later frame could decide it.
+        await page.AddInitScriptAsync("""
+            new MutationObserver(records => {
+                const grid = records.map(record => record.target)
+                    .find(target => target.querySelector('table[aria-label="Wide trails"]'));
+                if (grid) {
+                    window.stopWhenReady = grid.querySelector('[data-part=scroll]').getAttribute('tabindex') ?? 'no stop';
+                }
+            }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-ready'] });
+            """);
+
+        await page.ReloadAsync();
+
+        await WaitForTheScrollStopAsync(page, "Wide trails");
+        Assert.Equal("0", await page.EvaluateAsync<string>("() => window.stopWhenReady"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Grid_ShouldFillItsContainerAndScrollItsRows_WhenFillIsSet(string browser)
     {
         var page = await OpenAsync(browser, "/data-grid-fill");
@@ -1074,13 +1096,9 @@ public class DataGridTests(BrowserFixture fixture) : DataGridKeysTests(fixture)
     private static ILocator ScrollBox(IPage page, string grid) => page.Locator("[data-part=scroll]")
         .Filter(new() { Has = page.Locator($"table[aria-label='{grid}']") });
 
-    // The script measures the box on the frame after it attaches, which data-ready alone doesn't promise.
-    private static async Task WaitForTheScrollStopAsync(IPage page, string grid)
-    {
-        await Expect(page.Locator("[data-part=grid]").Filter(new() { Has = page.Locator($"table[aria-label='{grid}']") }))
+    private static Task WaitForTheScrollStopAsync(IPage page, string grid) =>
+        Expect(page.Locator("[data-part=grid]").Filter(new() { Has = page.Locator($"table[aria-label='{grid}']") }))
             .ToHaveAttributeAsync("data-ready", "");
-        await page.EvaluateAsync("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))");
-    }
 
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task RowContextMenu_ShouldActOnTheRowItOpenedOn_WhenRightClickedOrOpenedWithShiftF10(string browser)

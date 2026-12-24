@@ -44,6 +44,7 @@ public class AxeTests(BrowserFixture fixture) : BrowserTest(fixture)
     {
         var page = await OpenAsync(browser, $"/examples/{example}");
         await SetThemeAsync(page, theme);
+        await GridScriptsReadyAsync(page);
 
         AssertNoViolations(await page.RunAxe(WcagAA));
         AssertNoViolations(await page.RunAxe(BestPractices));
@@ -71,6 +72,7 @@ public class AxeTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await OpenAsync("chromium", $"/examples/{example}");
         await page.EvaluateAsync("palette => document.documentElement.dataset.tbPalette = palette", palette);
         await SetThemeAsync(page, theme);
+        await GridScriptsReadyAsync(page);
 
         AssertNoViolations(await page.RunAxe(WcagAA));
         if (OpeningsOf(ExampleCatalog.Find(example)!).FirstOrDefault() is { } opening)
@@ -131,6 +133,7 @@ public class AxeTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await OpenAsync("chromium", $"/examples/{example}");
         await page.EvaluateAsync("() => document.documentElement.dataset.tbDensity = 'compact'");
         await WaitForFadesAsync(page);
+        await GridScriptsReadyAsync(page);
 
         AssertNoViolations(await page.RunAxe(WcagAA));
         if (OpeningsOf(ExampleCatalog.Find(example)!).FirstOrDefault() is { } opening)
@@ -468,6 +471,7 @@ public class AxeTests(BrowserFixture fixture) : BrowserTest(fixture)
         }
 
         await WaitForFadesAsync(page);
+        await GridScriptsReadyAsync(page);
 
         AssertNoViolations(await page.RunAxe(WcagAA));
         // A dialog is only judged while it shows.
@@ -608,6 +612,10 @@ public class AxeTests(BrowserFixture fixture) : BrowserTest(fixture)
             AssertNoViolations(await page.RunAxe(WcagAA));
         }
     }
+
+    // A grid's script makes its scroll box a stop for Tab, which axe asks of a box that scrolls.
+    private static Task GridScriptsReadyAsync(IPage page) =>
+        Expect(page.Locator("[data-part=grid]:not([data-ready])")).ToHaveCountAsync(0, new() { Timeout = 30_000 });
 
     private static void AssertNoViolations(AxeResult result) => Assert.Empty(result.Violations.Select(violation =>
         $"{violation.Id}: {string.Join(", ", violation.Nodes.Select(node => node.Target))}"));

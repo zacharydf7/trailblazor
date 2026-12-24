@@ -165,6 +165,8 @@ public abstract partial class BrowserTest(BrowserFixture fixture) : IAsyncDispos
     // has drawn it again.
     protected static async Task<string> CallsAsync(IPage page, int counted)
     {
+        // WebAssembly can take longer to start than the click waits for its button to turn interactive.
+        await page.Locator("main[data-interactive]").WaitForAsync(new() { State = WaitForSelectorState.Attached });
         await page.Tb().Button("Count").ClickAsync();
         await Expect(page.GetByTestId("counted")).ToHaveTextAsync($"{counted}");
         return (await page.GetByTestId("calls").TextContentAsync())!;

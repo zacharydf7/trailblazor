@@ -818,6 +818,8 @@ export function createDataGrid(table, waitForReorder) {
     table.addEventListener('selectstart', keepTextUnselected);
     table.addEventListener('click', extendFromBox);
     const setReady = ready => table.closest('[data-part="grid"]')?.toggleAttribute('data-ready', ready);
+    // Decided before data-ready is set, so whoever waits for that mark finds the stop settled.
+    syncScrollStop();
     setReady(!waitForReorder);
     return {
         setReady,
