@@ -96,9 +96,9 @@ public class TabsOverflowTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await Expect(cut).ToHaveAttributeAsync("aria-selected", "true");
         // The row may still be scrolling, so this waits. Firefox brings a focused tab further in than the 2rem the
-        // others stop at.
+        // others stop at, and WebKit scrolls by whole pixels, which can leave the tab almost a pixel short of it.
         await page.WaitForFunctionAsync("""
-            tab => tab.parentElement.getBoundingClientRect().right - tab.getBoundingClientRect().right >= 31.5
+            tab => tab.parentElement.getBoundingClientRect().right - tab.getBoundingClientRect().right >= 31
             """, await cut.ElementHandleAsync());
         await Expect(months).ToHaveCSSAsync("mask-size", "auto, 100% 1px");
     }
