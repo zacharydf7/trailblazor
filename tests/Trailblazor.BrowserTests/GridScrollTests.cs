@@ -104,6 +104,19 @@ public class GridScrollTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ScrollToAsync_ShouldScrollOnceTheScriptArrives_WhenCalledBefore(string browser)
+    {
+        var (page, script) = await OpenWithAScriptHeldAsync(browser, "/virtual-sizes", "**/data-grid.*js");
+        var table = page.GetByRole(AriaRole.Table, new() { Name = "Tall list" });
+        await Expect(table.Locator("tbody tr[data-part=row]").First).ToBeVisibleAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Go to number 4999" }).ClickAsync();
+
+        script.SetResult();
+
+        await Expect(table.Locator("tr[aria-rowindex='5000']")).ToBeInViewportAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task CellNavigation_ShouldLeaveTheScrollToThePerson_WhenTheyScrollAwayBeforeControlEndArrives(
         string browser) => await ScrollAwayFromControlEndAsync(await OpenAsync(browser, "/virtual-sizes"));
 

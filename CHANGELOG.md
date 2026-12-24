@@ -196,6 +196,7 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 - `TbDataGrid` makes its scroll box a Tab stop before it sets `data-ready`, not a frame later, so an axe check that waits for the mark no longer reports `scrollable-region-focusable` now and then (#1103).
 - When a `TbMenu` opens before its script has loaded and one of its items is focused, as a test or assistive technology can do, the item keeps the focus. Before, the script moved it to the first item, so Enter could choose the wrong one (#1101).
 - A `TbNumberField` added while a style sheet is still loading no longer makes Safari report "ResizeObserver loop completed with undelivered notifications", which an app may log as an error (#1104).
+- `TbDataGrid.ScrollToAsync` with `Virtualize`, called before the grid's script has loaded, such as in the page's first render, waits for the script and then scrolls. Before, it did nothing (#1110).
 
 #### 2026-12-11
 

@@ -21430,6 +21430,8 @@ public static class ExampleCatalog
                     + "`ScrollToAsync`, and with `CellNavigation` Ctrl+Home, "
                     + "Ctrl+End, Page Up and Page Down, reach a row even when rows are taller than the grid's `Size` "
                     + "sets, such as with `--tb-data-grid-row-height` or text that wraps.\n\n"
+                    + "A `ScrollToAsync` call made before the grid's script is ready, such as in the page's first "
+                    + "render, waits for the script and then scrolls.\n\n"
                     + "A form around the grid validates only the fields of the rows that are drawn.",
                     typeof(DataGridVirtualExample)),
                 new("many-rows", "A hundred thousand rows", "Pressing Show 100,000 entries fills this grid with "

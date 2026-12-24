@@ -111,6 +111,54 @@ public class ScriptWaitTests : BunitContext
         Assert.True(waited.Elapsed < BunitContext.DefaultWaitTimeout / 2);
     }
 
+    [Fact]
+    public async Task DataGrid_ShouldScrollToTheRowOnceItsScriptAttaches_WhenAskedToBefore()
+    {
+        var arrival = new TaskCompletionSource();
+        var grid = JSInterop.SetupModule("./_content/Trailblazor/data-grid.js").SetupModule("createDataGrid", _ => true);
+        grid.Mode = JSRuntimeMode.Loose;
+        Services.AddSingleton<IJSRuntime>(new LateModule(JSInterop.JSRuntime, "data-grid.js", arrival.Task));
+        var cut = RenderVirtualGrid();
+
+        var scroll = cut.InvokeAsync(() => cut.Instance.ScrollToAsync("South"));
+        Assert.False(scroll.IsCompleted);
+        arrival.SetResult();
+        await scroll;
+
+        Assert.Equal(1, grid.Invocations["scrollToRow"].Single().Arguments[1]);
+    }
+
+    [Fact]
+    public async Task DataGrid_ShouldEndTheWaitToScroll_WhenItIsDisposedBeforeItsScriptAttaches()
+    {
+        var never = new TaskCompletionSource().Task;
+        Services.AddSingleton<IJSRuntime>(new LateModule(JSInterop.JSRuntime, "data-grid.js", never));
+        var cut = RenderVirtualGrid();
+        var scroll = cut.InvokeAsync(() => cut.Instance.ScrollToAsync("South"));
+
+        await cut.InvokeAsync(() => cut.Instance.DisposeAsync().AsTask());
+
+        await scroll.WaitAsync(BunitContext.DefaultWaitTimeout, Xunit.TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task DataGrid_ShouldEndTheWaitToScroll_WhenItsScriptFailsToLoad()
+    {
+        var arrival = new TaskCompletionSource();
+        Services.AddSingleton<IJSRuntime>(new LateModule(JSInterop.JSRuntime, "data-grid.js", arrival.Task));
+        var cut = RenderVirtualGrid();
+        var scroll = cut.InvokeAsync(() => cut.Instance.ScrollToAsync("South"));
+
+        arrival.SetException(new JSException("The script couldn't be loaded."));
+
+        await scroll.WaitAsync(BunitContext.DefaultWaitTimeout, Xunit.TestContext.Current.CancellationToken);
+    }
+
+    private IRenderedComponent<TbDataGrid<string>> RenderVirtualGrid() =>
+        Render<TbDataGrid<string>>(parameters => parameters.Add(grid => grid.AriaLabel, "Places")
+            .Add(grid => grid.Items, ["North", "South"]).Add(grid => grid.KeySelector, place => place)
+            .Add(grid => grid.Virtualize, true).Add(grid => grid.Height, "20rem"));
+
     // Holds a component's module import until the arrival completes.
     private sealed class LateModule(IJSRuntime inner, string module, Task arrival) : IJSRuntime
     {

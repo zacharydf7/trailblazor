@@ -114,6 +114,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private ElementReference _table;
     private ElementReference _body;
     private IJSObjectReference? _handle;
+    // Completes once the script has attached or failed to, for a ScrollToAsync called before then.
+    private readonly TaskCompletionSource _attached = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private IJSObjectReference? _reorder;
     private DotNetObjectReference<SortableEvents>? _moveEvents;
     private ItemMover<TItem>? _mover;
@@ -1188,7 +1190,14 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             await FocusFilterMenusAsync();
             if (firstRender && RendererInfo.IsInteractive)
             {
-                await AttachAsync();
+                try
+                {
+                    await AttachAsync();
+                }
+                finally
+                {
+                    _attached.TrySetResult();
+                }
             }
 
             if (_moveEvents is null && HandlesMoves && RendererInfo.IsInteractive)
@@ -1307,7 +1316,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// <summary>Goes to the page that holds this item's row, found by its <see cref="KeySelector"/> key, and scrolls
     /// the row into view. With a <see cref="DataProvider"/>, only a row on the current page can be found or, when
     /// <see cref="Virtualize"/> is set, only a loaded row. With <see cref="LoadChildren"/>, only a row whose parents
-    /// have loaded can be found.</summary>
+    /// have loaded can be found. Called before a virtualized grid's script has attached, which the grid marks with
+    /// <c>data-ready</c>, it waits for the script and then scrolls.</summary>
     public async Task ScrollToAsync(TItem item)
     {
         var key = KeyOf(item);
@@ -1318,6 +1328,11 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             if (opened)
             {
                 await NextRenderAsync();
+            }
+
+            if (RendererInfo.IsInteractive)
+            {
+                await _attached.Task;
             }
 
             var at = DrawsHeldLines ? PlaceOf(_lines, key)
@@ -3804,6 +3819,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         ForgetGroupContents();
 
         _scrollAfterRender?.Done.TrySetResult();
+        _attached.TrySetResult();
         _nextRender?.TrySetResult();
         _drawing.ForEach(drawn => drawn.TrySetResult());
         _edit = null;
