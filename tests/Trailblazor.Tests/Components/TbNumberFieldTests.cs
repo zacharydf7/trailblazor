@@ -1135,6 +1135,58 @@ public class TbNumberFieldTests : BunitContext
     }
 
     [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task Step_ShouldLeaveTheValue_WhenTheFieldTurnsOffOrReadOnlyWhileAStepButtonIsHeld(bool disabled,
+        bool readOnly)
+    {
+        var changes = new List<int>();
+        var cut = Render<TbNumberField<int>>(parameters => parameters.Add(field => field.Label, "Seats")
+            .Add(field => field.Value, 5).Add(field => field.ValueChanged, (int value) => changes.Add(value)));
+        await cut.Find("[data-part=input]").TriggerEventAsync("ontbnumberstep",
+            new NumberStepEventArgs { Direction = 1, Held = true });
+
+        cut.Render(parameters => parameters.Add(field => field.Disabled, disabled)
+            .Add(field => field.ReadOnly, readOnly));
+
+        Assert.Equal("5", cut.Find("[data-part=input]").GetAttribute("value"));
+        await cut.Find("[data-part=input]").TriggerEventAsync("ontbnumberstep", new NumberStepEventArgs());
+        Assert.Empty(changes);
+    }
+
+    [Fact]
+    public async Task Step_ShouldGoOnFromTheAppsValue_WhenTheAppSetsOneWhileAStepButtonIsHeld()
+    {
+        var changes = new List<int>();
+        var cut = Render<TbNumberField<int>>(parameters => parameters.Add(field => field.Label, "Seats")
+            .Add(field => field.Value, 5).Add(field => field.ValueChanged, (int value) => changes.Add(value)));
+        var held = new NumberStepEventArgs { Direction = 1, Held = true };
+        await cut.Find("[data-part=input]").TriggerEventAsync("ontbnumberstep", held);
+
+        cut.Render(parameters => parameters.Add(field => field.Value, 20));
+
+        Assert.Equal("20", cut.Find("[data-part=input]").GetAttribute("value"));
+        await cut.Find("[data-part=input]").TriggerEventAsync("ontbnumberstep", held);
+        await cut.Find("[data-part=input]").TriggerEventAsync("ontbnumberstep", new NumberStepEventArgs());
+        Assert.Equal([21], changes);
+    }
+
+    [Fact]
+    public async Task Step_ShouldKeepWhatAHeldButtonShows_WhenTheAppRendersTheSameValueAgain()
+    {
+        var changes = new List<int>();
+        var cut = Render<TbNumberField<int>>(parameters => parameters.Add(field => field.Label, "Seats")
+            .Add(field => field.Value, 5).Add(field => field.ValueChanged, (int value) => changes.Add(value)));
+        await cut.Find("[data-part=input]").TriggerEventAsync("ontbnumberstep",
+            new NumberStepEventArgs { Direction = 1, Held = true });
+
+        cut.Render(parameters => parameters.Add(field => field.Value, 5));
+
+        await cut.Find("[data-part=input]").TriggerEventAsync("ontbnumberstep", new NumberStepEventArgs());
+        Assert.Equal([6], changes);
+    }
+
+    [Theory]
     [InlineData(null, 1, 15)]
     [InlineData(null, -1, -5)]
     [InlineData(4, 1, 9)]

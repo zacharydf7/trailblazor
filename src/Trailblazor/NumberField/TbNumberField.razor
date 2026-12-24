@@ -24,6 +24,7 @@
 
     // While a step button is held, its steps show in the field, and the value changes once, when it's let go.
     private decimal? _held;
+    private TValue? _heldFrom;
 
     // Hides the step buttons while the field is too narrow for them and a few digits.
     private IJSObjectReference? _widthHandle;
@@ -239,6 +240,12 @@
             throw new InvalidOperationException(
                 $"{nameof(Decimals)} must be from 0 to 28, the places a decimal can hold, not {Decimals}.");
         }
+
+        // Letting go of the button mustn't change a field that has turned off, or replace a value the app has set.
+        if (Disabled || ReadOnly || !EqualityComparer<TValue>.Default.Equals(Value, _heldFrom))
+        {
+            _held = null;
+        }
     }
 
     // A double that decimal can't hold, such as NaN or 1e30, can't be stepped.
@@ -289,7 +296,7 @@
             Upper);
         if (held)
         {
-            _held = stepped;
+            (_held, _heldFrom) = (stepped, Value);
             return Task.CompletedTask;
         }
 
