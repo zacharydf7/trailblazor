@@ -25,6 +25,7 @@ Familiar apps: Excel and Google Sheets pie charts, Grafana pie panels
 - [x] Moving over the pie sends nothing to the server. `chart.js`
 - [x] The pie is a circle that fills a square plot, 16rem wide by default, with its legend beside it. `PieChartTests.Pie_ShouldBeARoundDrawingBesideItsLegend_WhenThereIsRoom`
 - [x] On a narrow page the pie is as wide as its container, still square, and its legend is under it. `PieChartTests.Pie_ShouldStaySquareAboveItsLegend_WhenThePageIsNarrow`
+- [x] In a container sized to its content, such as a float or an inline block, the pie still has its full diameter where there is room, with its legend beside it, and shrinks where there isn't. `PieChartTests.Pie_ShouldKeepItsDiameterWhereThereIsRoom_WhenItsContainerIsSizedToItsContent`
 - [x] A donut shows the app's content in the middle of its hole. `PieChartTests.Donut_ShouldShowItsChildContentInTheHoleAndHaveNoSliceThere_WhenGivenMarkup`
 - [x] A donut shows its `CenterText` in the middle of its hole, keeping its line breaks, with the first line larger and in bold, and shows `ChildContent` in its place when it has both. `PieChartTests.Donut_ShouldShowItsContentInTheHoleAndHaveNoSliceThere_WhenDrawn`, `PieChartTests.CenterText_ShouldStackItsLinesWithTheFirstLargerAndBolder_WhenItHasTwoLines`, `TbPieChartTests.Render_ShouldShowTheCenterText_WhenADonutHasNoChildContent`
 - [x] A slice with a tone is drawn in the tone's color, as are its legend key and its tooltip's key. `PieChartTests.Tone_ShouldColorItsSliceItsLegendKeyAndItsTooltipKey_WhenAnItemHasOne`

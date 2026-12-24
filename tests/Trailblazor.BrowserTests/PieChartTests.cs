@@ -63,26 +63,34 @@ public class PieChartTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await OpenAsync(browser, "/examples/pie-chart/empty");
         var empty = Pie(page, "Days closed by cause").Locator("[data-part=plot]");
         await empty.EvaluateAsync("plot => plot.style.setProperty('--tb-pie-diameter', '9rem')");
+        await ExpectClearTextAsync();
 
-        // Each line of the text's gaps to the box's two sides.
-        var gaps = await empty.EvaluateAsync<double[][]>("""
-            plot => {
-                const box = plot.getBoundingClientRect();
-                const texts = document.createTreeWalker(plot, NodeFilter.SHOW_TEXT);
-                const lines = [];
-                for (let text = texts.nextNode(); text; text = texts.nextNode()) {
-                    const range = document.createRange();
-                    range.selectNodeContents(text);
-                    lines.push(...range.getClientRects());
-                }
-                return lines.filter(line => line.width > 0).map(line => [line.left - box.left, box.right - line.right]);
-            }
-            """);
-        Assert.All(gaps, line =>
+        // In a container as narrow as its longest word, the pie is that narrow too.
+        await empty.EvaluateAsync("plot => plot.closest('figure').style.inlineSize = 'min-content'");
+        await ExpectClearTextAsync();
+
+        async Task ExpectClearTextAsync()
         {
-            Assert.True(line.Min() >= 7.5, $"A line of the text is {line.Min()} from a side of its box.");
-            Assert.InRange(line[0] - line[1], -1, 1);
-        });
+            // Each line of the text's gaps to the box's two sides.
+            var gaps = await empty.EvaluateAsync<double[][]>("""
+                plot => {
+                    const box = plot.getBoundingClientRect();
+                    const texts = document.createTreeWalker(plot, NodeFilter.SHOW_TEXT);
+                    const lines = [];
+                    for (let text = texts.nextNode(); text; text = texts.nextNode()) {
+                        const range = document.createRange();
+                        range.selectNodeContents(text);
+                        lines.push(...range.getClientRects());
+                    }
+                    return lines.filter(line => line.width > 0).map(line => [line.left - box.left, box.right - line.right]);
+                }
+                """);
+            Assert.All(gaps, line =>
+            {
+                Assert.True(line.Min() >= 7.5, $"A line of the text is {line.Min()} from a side of its box.");
+                Assert.InRange(line[0] - line[1], -1, 1);
+            });
+        }
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -100,6 +108,39 @@ public class PieChartTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.True(plot!.Width < 250 && plot.Width <= figure!.Width + 0.5, $"The pie is {plot.Width} wide.");
         Assert.InRange(plot.Width - plot.Height, -0.5, 0.5);
         Assert.True(legend!.Y >= plot.Y + plot.Height, $"The legend starts at {legend.Y}, beside the pie.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Pie_ShouldKeepItsDiameterWhereThereIsRoom_WhenItsContainerIsSizedToItsContent(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/pie-chart/basic");
+        var chart = Pie(page, "Passes sold this season");
+        // The chart goes into a box of the page's own, as wide as its content, such as a float or a table.
+        foreach (var box in new[] { "float: left", "display: inline-block", "display: table", "position: absolute" })
+        {
+            await page.SetViewportSizeAsync(1000, 700);
+            var widths = await chart.EvaluateAsync<double[]>("""
+                (chart, style) => {
+                    const box = document.createElement('div');
+                    box.style.cssText = style;
+                    document.body.prepend(box);
+                    box.append(chart);
+                    const plot = chart.querySelector('[data-part=plot]').getBoundingClientRect();
+                    const legend = chart.querySelector('[data-part=legend]').getBoundingClientRect();
+                    return [plot.width, plot.height, legend.left - plot.right];
+                }
+                """, box);
+            Assert.True(Math.Abs(widths[0] - 256) < 0.5 && Math.Abs(widths[1] - 256) < 0.5,
+                $"In a box with {box}, the pie is {widths[0]} by {widths[1]}.");
+            Assert.True(widths[2] >= 0, $"In a box with {box}, the legend isn't beside the pie.");
+
+            await page.SetViewportSizeAsync(220, 700);
+            // The pie is what counts: WebKit leaves an absolute box itself at its old width until its next layout.
+            var narrow = (await chart.Locator("[data-part=plot]").BoundingBoxAsync())!;
+            Assert.True(narrow.X + narrow.Width <= 220.5 && narrow.Width > 150
+                && Math.Abs(narrow.Width - narrow.Height) < 0.5,
+                $"In a narrow box with {box}, the pie is {narrow.Width} by {narrow.Height}, starting at {narrow.X}.");
+        }
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

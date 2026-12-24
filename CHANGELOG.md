@@ -187,6 +187,10 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 ### Markup and behavior
 
+#### 2026-12-24
+
+- A `TbPieChart` in a container sized to its content, such as a float, an inline block or an absolutely positioned panel, has its full `Diameter` where there is room, with its legend beside it. Before, it shrank to the width of its title or legend (#1097).
+
 #### 2026-12-23
 
 - Pressing a button below a `TbDataGrid` whose row is being edited clicks it. Before, in WebAssembly or on a quick server connection, the press ended the edit and the row shrank, which moved the button out from under the pointer before the click (#632).

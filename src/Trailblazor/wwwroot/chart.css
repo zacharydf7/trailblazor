@@ -722,11 +722,21 @@
         gap: var(--tb-space-4);
     }
 
+    /* A percentage asks for no room of a container sized to its content, so the grid's one column asks for the
+       diameter there, while it can still shrink to nothing. */
     .tb-pie__plot {
+        display: grid;
+        grid-template-columns: minmax(0, var(--tb-pie-diameter, 16rem));
         flex: none;
         box-sizing: border-box;
         inline-size: min(100%, var(--tb-pie-diameter, 16rem));
         aspect-ratio: 1;
+    }
+
+    /* An empty pie's text needs room for its longest word, and stays centered in a column narrower than the pie. */
+    .tb-pie__plot.tb-chart__plot--empty {
+        grid-template-columns: minmax(min-content, var(--tb-pie-diameter, 16rem));
+        justify-content: center;
     }
 
     /* A line in the surface's color parts the slices. Browsers disagree on where such a line is for the pointer, so
@@ -762,6 +772,14 @@
         flex-direction: column;
         gap: var(--tb-space-1);
         min-inline-size: 0;
+    }
+
+    /* Asks a container sized to its content for the 12rem too, so short labels fit beside the pie. */
+    .tb-pie__legend::before {
+        content: "";
+        display: grid;
+        grid-template-columns: minmax(0, 12rem);
+        margin-block-end: calc(-1 * var(--tb-space-1));
     }
 
     .tb-pie__share {
