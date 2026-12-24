@@ -359,6 +359,75 @@ public sealed class TbPdfViewerToolbarTests : BunitContext
         Assert.Equal("Fit page", viewer.Tb().Select("Zoom").Text);
     }
 
+    [Theory]
+    // The machine's culture decides whether a space comes before the percent sign.
+    [InlineData(2, @"^200\s?%$")]
+    // The viewer zooms to 1000% at most, and ignores a zoom that isn't a number.
+    [InlineData(50, @"^1\D?000\s?%$")]
+    [InlineData(double.NaN, "^Fit width$")]
+    public async Task ZoomMenu_ShouldShowTheZoomTheNextDocumentOpensAt_WhenCodeSetsItWithNoDocumentOpen(double zoom,
+        string text)
+    {
+        var controller = new PdfViewerController();
+        var viewer = RenderViewer(parameters => parameters.Add(component => component.Controller, controller)
+            .Add(component => component.Options, new PdfViewerOptions { KeepZoom = true }));
+
+        await controller.SetZoomAsync(zoom);
+
+        Assert.Matches(text, viewer.Tb().Select("Zoom").Text);
+        Assert.Null(controller.Zoom);
+
+        await Viewer.LoadDocumentAsync(pageCount: 1);
+
+        Assert.Matches(text, viewer.Tb().Select("Zoom").Text);
+    }
+
+    [Fact]
+    public async Task ZoomMenu_ShouldShowTheFitMode_WhenCodeSetsItWithNoDocumentOpen()
+    {
+        var controller = new PdfViewerController();
+        // Set before the viewer renders, so the command waits for it.
+        var zooming = controller.SetZoomAsync(PdfZoomMode.FitPage);
+
+        var viewer = RenderViewer(parameters => parameters.Add(component => component.Controller, controller)
+            .Add(component => component.Options, new PdfViewerOptions { KeepZoom = true }));
+        await zooming;
+
+        Assert.Equal("Fit page", viewer.Tb().Select("Zoom").Text);
+    }
+
+    [Fact]
+    public async Task ZoomMenu_ShouldShowTheZoomCodeSet_WhenAClosedDocumentsReportComesLate()
+    {
+        var controller = new PdfViewerController();
+        var viewer = RenderViewer(parameters => parameters.Add(component => component.Controller, controller)
+            .Add(component => component.Options, new PdfViewerOptions { KeepZoom = true }));
+        await Viewer.LoadDocumentAsync(pageCount: 1);
+        viewer.Render(parameters => parameters.Add(component => component.Source, (PdfSource?)null));
+
+        await viewer.InvokeAsync(() => viewer.Instance.HandleZoomChangedAsync(new(3, null)));
+        await controller.SetZoomAsync(2);
+
+        Assert.Null(controller.Zoom);
+        Assert.Matches(@"^200\s?%$", viewer.Tb().Select("Zoom").Text);
+    }
+
+    [Fact]
+    public async Task ZoomMenu_ShouldForgetTheZoomCodeSet_WhenADocumentOpensWithKeepZoomOff()
+    {
+        var controller = new PdfViewerController();
+        var viewer = RenderViewer(parameters => parameters.Add(component => component.Controller, controller));
+        viewer.Render(parameters => parameters.Add(component => component.Source, (PdfSource?)null));
+        await controller.SetZoomAsync(2);
+
+        viewer.Render(parameters => parameters.Add(component => component.Source, "/broken.pdf"));
+        await Viewer.FailDocumentAsync(PdfErrorCode.InvalidPdf, "Broken");
+        viewer.Render(parameters => parameters.Add(component => component.Options,
+            new PdfViewerOptions { KeepZoom = true }));
+
+        Assert.Equal("Fit width", viewer.Tb().Select("Zoom").Text);
+    }
+
     [Fact]
     public async Task ZoomMenu_ShouldZoomToTheChoice_WhenOneIsChosen()
     {

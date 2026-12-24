@@ -190,6 +190,7 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 #### 2026-12-24
 
 - A `TbPieChart` in a container sized to its content, such as a float, an inline block or an absolutely positioned panel, has its full `Diameter` where there is room, with its legend beside it. Before, it shrank to the width of its title or legend (#1097).
+- With `KeepZoom` on and no document open, a `TbPdfViewer`'s zoom menu shows a zoom set with `PdfViewerController.SetZoomAsync`, which the next document opens at. Before, it kept showing the last zoom it had shown (#1098).
 
 #### 2026-12-23
 

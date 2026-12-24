@@ -39,8 +39,12 @@ public partial class TbPdfViewer
     private int? _outlinePage;
     private string _password = "";
     private PdfViewerOptions? _sentOptions;
-    // The zoom the viewer last showed, which it keeps for the next document when KeepZoom is on.
-    private ZoomChangedArgs? _lastZoom;
+    // The script's limits for a zoom.
+    internal const double MinimumZoom = 0.1;
+    internal const double MaximumZoom = 10;
+
+    // The zoom last shown or set, as a choice of the zoom menu, which the next document opens at when KeepZoom is on.
+    private string? _lastZoom;
     private ViewerLabelTexts? _sentLabels;
     private ViewerSubscriptions _sentSubscriptions;
     /// <summary>The layout the browser has, which starts as the continuous one.</summary>
@@ -412,7 +416,7 @@ public partial class TbPdfViewer
             next.SetZoom(null, null);
             return;
         }
-        next.Attach(this, _backend, PageRotationsChanged);
+        next.Attach(this, _backend, PageRotationsChanged, ZoomSet);
     }
 
     /// <inheritdoc />
@@ -445,7 +449,7 @@ public partial class TbPdfViewer
         if (!_disposed)
         {
             _attachedController = ActiveController;
-            _attachedController.Attach(this, backend, PageRotationsChanged);
+            _attachedController.Attach(this, backend, PageRotationsChanged, ZoomSet);
         }
     }
 
@@ -528,6 +532,10 @@ public partial class TbPdfViewer
             {
                 Telemetry.Used(TelemetryName, "open");
                 StartLoad();
+                if (!CurrentOptions.KeepZoom)
+                {
+                    _lastZoom = null;
+                }
                 await backend.OpenAsync(Serve(shown), InitialPage);
             }
         }
@@ -648,10 +656,28 @@ public partial class TbPdfViewer
 
     internal async Task HandleZoomChangedAsync(ZoomChangedArgs args)
     {
-        ActiveController.SetZoom(args.Zoom, args.Mode);
-        _lastZoom = args;
+        // A report can arrive after its document closed.
+        if (ActiveController.IsDocumentOpen)
+        {
+            ActiveController.SetZoom(args.Zoom, args.Mode);
+        }
+        _lastZoom = ZoomChoice(args.Zoom, args.Mode);
         await OnZoomChanged.InvokeAsync(args);
         StateHasChanged();
+    }
+
+    // The script keeps a zoom set while no document is open but doesn't report it, so this keeps the same one.
+    private void ZoomSet(double? zoom, PdfZoomMode? mode)
+    {
+        if (zoom is { } value && !double.IsFinite(value))
+        {
+            return;
+        }
+        _ = InvokeAsync(() =>
+        {
+            _lastZoom = ZoomChoice(zoom is { } scale ? Math.Clamp(scale, MinimumZoom, MaximumZoom) : null, mode);
+            StateHasChanged();
+        });
     }
 
     private static readonly string[] ZoomChoices = ["fit-width", "fit-page", "0.5", "0.75", "1", "1.25", "1.5", "2",
@@ -674,7 +700,7 @@ public partial class TbPdfViewer
 
     // With no document there is no zoom, so the box shows the one the next document opens at.
     private string ZoomValue(PdfViewerController controller) => ZoomChoice(controller.Zoom, controller.ZoomMode)
-        ?? (CurrentOptions.KeepZoom && _lastZoom is { } last ? ZoomChoice(last.Zoom, last.Mode) : null)
+        ?? (CurrentOptions.KeepZoom ? _lastZoom : null)
         ?? ZoomChoice(null, CurrentOptions.InitialZoom)!;
 
     private string PageCountText(int pageCount) => string.Format(CultureInfo.CurrentCulture,

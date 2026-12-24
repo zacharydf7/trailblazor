@@ -666,7 +666,7 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
         {
             return Task.CompletedTask;
         }
-        (_zoomMode, _zoom) = (mode, Math.Clamp(zoom, 0.1, 10));
+        (_zoomMode, _zoom) = (mode, Math.Clamp(zoom, TbPdfViewer.MinimumZoom, TbPdfViewer.MaximumZoom));
         return IsDocumentOpen ? ReportZoomAsync(notifications) : Task.CompletedTask;
     }
 

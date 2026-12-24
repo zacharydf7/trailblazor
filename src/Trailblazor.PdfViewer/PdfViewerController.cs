@@ -13,6 +13,7 @@ public sealed class PdfViewerController
     private IViewerBackend? _backend;
     private object? _viewer;
     private Action? _pageRotationsChanged;
+    private Action<double?, PdfZoomMode?>? _zoomSet;
 
     /// <summary>Whether a document has opened and not closed since.</summary>
     public bool IsDocumentOpen => PageCount > 0;
@@ -52,14 +53,22 @@ public sealed class PdfViewerController
         RunAsync(backend => backend.GoToPageAsync(page, cancellationToken), cancellationToken);
 
     /// <summary>Zooms to <paramref name="scale"/>, where 1 is 100%.</summary>
-    public Task SetZoomAsync(double scale) => SendAsync(backend => backend.SetZoomAsync(scale));
+    public Task SetZoomAsync(double scale) => SendAsync(backend =>
+    {
+        _zoomSet?.Invoke(scale, null);
+        return backend.SetZoomAsync(scale);
+    });
 
     /// <summary>
     /// Zooms so the page's width fills the viewer inside its padding (<see cref="PdfZoomMode.FitWidth"/>) or the whole
     /// page fits
     /// (<see cref="PdfZoomMode.FitPage"/>), and keeps it so as the viewer resizes.
     /// </summary>
-    public Task SetZoomAsync(PdfZoomMode mode) => SendAsync(backend => backend.SetZoomAsync(mode));
+    public Task SetZoomAsync(PdfZoomMode mode) => SendAsync(backend =>
+    {
+        _zoomSet?.Invoke(null, mode);
+        return backend.SetZoomAsync(mode);
+    });
 
     /// <summary>
     /// The zoom the viewer shows, where 1 is 100%, or null while no page has been sized. It changes when the viewer
@@ -278,9 +287,10 @@ public sealed class PdfViewerController
 
     /// <summary>
     /// Starts sending commands to a viewer, beginning with those that have been waiting, and tells it each time a page's
-    /// rotation is set.
+    /// rotation or the zoom is set.
     /// </summary>
-    internal void Attach(object viewer, IViewerBackend backend, Action pageRotationsChanged)
+    internal void Attach(object viewer, IViewerBackend backend, Action pageRotationsChanged,
+        Action<double?, PdfZoomMode?> zoomSet)
     {
         if (_viewer is not null && _viewer != viewer)
         {
@@ -289,6 +299,7 @@ public sealed class PdfViewerController
         _viewer = viewer;
         _backend = backend;
         _pageRotationsChanged = pageRotationsChanged;
+        _zoomSet = zoomSet;
         // Each call reaches the browser before the next starts, because sending happens before a command first waits.
         var waiting = _waiting.ToArray();
         _waiting.Clear();
@@ -308,6 +319,7 @@ public sealed class PdfViewerController
             _viewer = null;
             _backend = null;
             _pageRotationsChanged = null;
+            _zoomSet = null;
             SetState(0, 0);
             SetSearchResult(null);
         }
