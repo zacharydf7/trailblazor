@@ -553,14 +553,16 @@ public class DockManagerPopOutTests(BrowserFixture fixture) : BrowserTest(fixtur
             """));
     }
 
-    // Adds a sheet that the page only offers as an alternate, and waits until it has loaded.
     // A same-origin sheet from the test host, which the strict policy allows where it refuses a data: address.
     private static string Sheet(string css) => $"slow.css?wait=0&css={Uri.EscapeDataString(css)}";
 
+    // Adds a sheet that the page only offers as an alternate, and waits until it has loaded. One the policy refuses
+    // reports an error instead.
     private static Task AddAnAlternateAsync(IPage page, string id, string address,
         string rel = "alternate stylesheet") => page.EvaluateAsync("""
-        ([id, href, rel]) => new Promise(loaded => {
-            const link = Object.assign(document.createElement('link'), { id, rel, title: id, href, onload: loaded });
+        ([id, href, rel]) => new Promise((loaded, failed) => {
+            const link = Object.assign(document.createElement('link'), { id, rel, title: id, href, onload: loaded,
+                onerror: () => failed(new Error(`The sheet ${id} didn't load.`)) });
             document.head.append(link);
         })
         """, new[] { id, address, rel });
@@ -681,7 +683,6 @@ public class DockManagerPopOutTests(BrowserFixture fixture) : BrowserTest(fixtur
     public async Task Window_ShouldLeaveAnAlternateSheetOff_WhenItComesFromAnotherOriginAndWasNeverTurnedOn(
         string browser)
     {
-        // Chromium's page crashes when the policy refuses an alternate sheet, rather than leaving the sheet out.
         Assert.SkipWhen(StrictPolicy, "Its sheet comes from another origin, which the strict policy refuses.");
         var page = await OpenDockAsync(browser);
         // The test host under another name is another origin, so the page's scripts can't read its sheet's rules.
