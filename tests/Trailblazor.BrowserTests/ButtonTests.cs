@@ -31,7 +31,8 @@ public class ButtonTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Tb().Button("Save").ClickAsync();
 
         Assert.Equal("1", await page.GetByLabel("Saved").TextContentAsync());
-        Assert.False(await page.Tb().Button("Save").IsBusyAsync());
+        // The spinner stays for a minimum time once it shows, so it can outlast the handler.
+        await Expect(page.Tb().Button("Save").Element).Not.ToHaveAttributeAsync("aria-busy", "true");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
