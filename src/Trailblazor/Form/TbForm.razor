@@ -4,9 +4,6 @@
 @using System.Diagnostics.CodeAnalysis
 @using System.Reflection
 @using Microsoft.AspNetCore.Components.Forms
-@using Microsoft.Extensions.DependencyInjection
-@using Microsoft.Extensions.Options
-@using Microsoft.Extensions.Validation
 @using Microsoft.JSInterop
 @using Trailblazor.Primitives
 @inherits TbComponentBase
@@ -1054,7 +1051,7 @@
     {
         _stale = false;
         var valid = !_fields.Any(field => field.HasProblems()) && BlockingMessages().Count == 0
-            && (_modelPasses ??= await ModelPassesAsync());
+            && (_modelPasses ??= ModelPasses());
         if (valid != IsValid)
         {
             IsValid = valid;
@@ -1110,12 +1107,8 @@
         }
     }
 
-    // Checked like the form's validator, with its services: AddValidation's types if registered, else the model's own.
-#pragma warning disable ASP0029 // The validation types are experimental; the validator itself uses them.
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "DataAnnotations reads the app's model by "
-        + "reflection, as Blazor's DataAnnotationsValidator does; the Forms guide tells a trimmed app to keep the "
-        + "model's properties.")]
-    private async Task<bool> ModelPassesAsync()
+    // Runs the same validator as the form, on a separate EditContext so its messages don't show in the fields.
+    private bool ModelPasses()
     {
         if (!DataAnnotations || ReferenceEquals(_editContext.Model, _noModel))
         {
@@ -1127,22 +1120,14 @@
             return RenderedFields().All(PropertyPasses);
         }
 
-        var model = _editContext.Model;
-        var validation = new ValidationContext(model, Services, null);
-        var options = Services.GetService<IOptions<ValidationOptions>>()?.Value;
-        if (options is null || !options.TryGetValidatableTypeInfo(model.GetType(), out var type))
-        {
-            return System.ComponentModel.DataAnnotations.Validator.TryValidateObject(model, validation, null, true);
-        }
-
-        var context = new ValidateContext { ValidationOptions = options, ValidationContext = validation };
-        await type.ValidateAsync(model, context, CancellationToken.None);
-        return context.ValidationErrors is not { Count: > 0 };
+        var context = new EditContext(_editContext.Model);
+        using var annotations = context.EnableDataAnnotationsValidation(Services);
+        return context.Validate();
     }
-#pragma warning restore ASP0029
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "As ModelPassesAsync: the Forms guide tells a "
-        + "trimmed app to keep the model's properties.")]
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "DataAnnotations reads the app's model by "
+        + "reflection, as Blazor's DataAnnotationsValidator does; the Forms guide tells a trimmed app to keep the "
+        + "model's properties.")]
     [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "As above.")]
     private bool PropertyPasses(FieldIdentifier field)
     {

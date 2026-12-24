@@ -17,9 +17,9 @@ public static class DocsMarkdown
 {
     public const string Site = "https://trailblazor.dev/";
 
-    public const string Tagline = "Accessible Blazor components for .NET 10, built on the browser's own dialogs and "
-        + "popovers, themed with design tokens, easy to test with bUnit and Playwright, with built-in telemetry that "
-        + "counts which features people use.";
+    public const string Tagline = "Accessible Blazor components for .NET 10 and .NET 11, built on the browser's own "
+        + "dialogs and popovers, themed with design tokens, easy to test with bUnit and Playwright, with built-in "
+        + "telemetry that counts which features people use.";
 
     public static async Task<IReadOnlyList<MarkdownPage>> RenderAsync()
     {

@@ -17,7 +17,8 @@ public class ChannelTests
     [InlineData("calc(l - 0.06 + 0.12 * clamp(0, (0.2 - l) * 1000, 1))", 0.15, 0.21)]
     public void Evaluate_ShouldReturnTheChannel_WhenGivenAnExpression(string expression, double l, double expected)
     {
-        Assert.Equal((decimal)expected, Channel.Evaluate(expression, (decimal)l, 0.17m, 260m));
+        Assert.Equal(NumberTypes.ToDecimal(expected),
+            Channel.Evaluate(expression, NumberTypes.ToDecimal(l), 0.17m, 260m));
     }
 
     [Theory]

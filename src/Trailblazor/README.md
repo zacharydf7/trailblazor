@@ -1,9 +1,9 @@
 # Trailblazor
 
-A Blazor UI component library for .NET 10: accessible by default, styled with design tokens and cascade layers, and
-built on the browser's native `<dialog>` and Popover API. It's MIT-licensed, apart from the Material Symbols paths in
-Trailblazor.Icons.Material, which are Apache 2.0, and the pdf.js files that Trailblazor.PdfViewer bundles, which are
-Apache 2.0 with BSD, MIT and CC0 parts.
+A Blazor UI component library for apps on .NET 10 and .NET 11: accessible by default, styled with design tokens and
+cascade layers, and built on the browser's native `<dialog>` and Popover API. It's MIT-licensed, apart from the
+Material Symbols paths in Trailblazor.Icons.Material, which are Apache 2.0, and the pdf.js files that
+Trailblazor.PdfViewer bundles, which are Apache 2.0 with BSD, MIT and CC0 parts.
 
 The packages ship together, at one version:
 

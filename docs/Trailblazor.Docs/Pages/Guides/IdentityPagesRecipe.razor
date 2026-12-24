@@ -693,6 +693,7 @@
 
         // Runs the app on a free port, with a database of its own, and keeps one Chromium open for a test class.
         // Install the browser once, after a build: pwsh bin/Debug/net10.0/playwright.ps1 install chromium
+        // (net11.0 for an app on .NET 11)
         public sealed class AppFixture : IAsyncLifetime
         {
             private readonly string _database = Path.Combine(Path.GetTempPath(), $"app-tests-{Guid.NewGuid():N}.db");

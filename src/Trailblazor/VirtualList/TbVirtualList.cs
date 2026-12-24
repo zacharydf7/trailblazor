@@ -280,7 +280,8 @@ public partial class TbVirtualList<TItem>
                 found = page.Items;
                 _reach.Take(request.StartIndex, page.Items.Count, page.HasMore);
                 SetTotal(_reach.Reached);
-                total = _room = _reach.Room(request.Count);
+                _room = _reach.Room(request.Count);
+                total = _reach.VirtualizeCount(request.Count);
             }
             else
             {

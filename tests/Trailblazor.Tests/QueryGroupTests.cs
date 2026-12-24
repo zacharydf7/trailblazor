@@ -21,6 +21,8 @@ public class QueryGroupTests
         public Guid Id { get; init; }
     }
 
+    public sealed record Permit(decimal Fee);
+
     private static readonly Trail[] Trails =
     [
         new("Pine Hollow", "North ridge", 6.4, 12, new(2026, 5, 2), new(2026, 6, 1, 8, 30, 0), true, Difficulty.Easy,
@@ -81,6 +83,16 @@ public class QueryGroupTests
         double value, string expected)
     {
         Assert.Equal(expected.Split(','), Matching(Where(new GridFilter(field, op, (decimal)value))));
+    }
+
+    [Fact]
+    public void ToExpression_ShouldFindADecimal_WhenGivenItAsADouble()
+    {
+        var fees = new[] { new Permit(0.15m), new Permit(0.25m) }.AsQueryable();
+
+        var found = fees.Where(Where(new GridFilter("Fee", FilterOperator.EqualTo, 0.15)).ToExpression<Permit>());
+
+        Assert.Equal(0.15m, Assert.Single(found).Fee);
     }
 
     [Theory]

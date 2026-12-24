@@ -34,6 +34,9 @@ public class TbModelFieldsTests : BunitContext
         [Range(1, 50), Display(Name = "Length (km)", Order = 2)]
         public int Length { get; set; } = 5;
 
+        [Range(0.15, 0.95), Display(Order = 3)]
+        public double Grade { get; set; } = 0.5;
+
         [EmailAddress, DataType(DataType.EmailAddress), Display(GroupName = "Contact", Order = 0)]
         public string? Email { get; set; }
 
@@ -119,7 +122,8 @@ public class TbModelFieldsTests : BunitContext
     {
         var cut = RenderForm();
 
-        Assert.Equal(["Name", "Length", "Notes", "Public", "Code", "Speed", "Start", "Mode", "Packed", "Badge", "Email"], Names(cut));
+        Assert.Equal(["Name", "Length", "Grade", "Notes", "Public", "Code", "Speed", "Start", "Mode", "Packed", "Badge",
+            "Email"], Names(cut));
         Assert.Equal("Contact", cut.Find("[data-part=group] > [data-part=group-label]").TextContent);
         Assert.Equal("Email", cut.Find("[data-part=group] [data-part=field]").GetAttribute("data-name"));
     }
@@ -132,6 +136,7 @@ public class TbModelFieldsTests : BunitContext
         Assert.Equal("Ridge loop", cut.Find("[data-name=Name] input").GetAttribute("placeholder"));
         Assert.Equal("1", cut.Find("[data-name=Length] input").GetAttribute("min"));
         Assert.Equal("50", cut.Find("[data-name=Length] input").GetAttribute("max"));
+        Assert.Equal("0.15", cut.Find("[data-name=Grade] input").GetAttribute("min"));
         Assert.Equal("email", cut.Find("[data-name=Email] input").GetAttribute("type"));
         Assert.Equal("Notes", cut.Find("[data-name=Notes] label").TextContent.Trim());
         Assert.Single(cut.FindAll("[data-name=Notes] textarea"));
@@ -233,7 +238,8 @@ public class TbModelFieldsTests : BunitContext
             builder.AddContent(2, Override("Name", set => set(nameof(TbModelField.ReadOnly), true)));
         }, columns: 2);
 
-        Assert.Equal(["Notes", "Name", "Length", "Code", "Speed", "Start", "Mode", "Packed", "Badge", "Email"], Names(cut));
+        Assert.Equal(["Notes", "Name", "Length", "Grade", "Code", "Speed", "Start", "Mode", "Packed", "Badge", "Email"],
+            Names(cut));
         Assert.Equal("Trip notes", cut.Find("[data-name=Notes] label").TextContent.Trim());
         Assert.Contains("Anything worth remembering.", cut.Find("[data-name=Notes]").TextContent);
         Assert.Contains("--_tb-model-fields-span: 2;", cut.Find("[data-name=Notes]").GetAttribute("style"));

@@ -689,7 +689,7 @@ public class TbNumberFieldTests : BunitContext
 
         cut.Find("input").Change(text);
 
-        Assert.Equal((decimal)expected, value);
+        Assert.Equal(NumberTypes.ToDecimal(expected), value);
     }
 
     [Fact]

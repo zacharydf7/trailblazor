@@ -18,9 +18,19 @@ internal static class NumberTypes
             return false;
         }
 
-        number = Convert.ToDecimal(value, CultureInfo.InvariantCulture);
+        number = ToDecimal(value);
         return true;
     }
+
+    // .NET 11's own conversion turns the double 0.15 into 0.1499999999999999944; this rounds it, as .NET 10's does.
+    public static decimal ToDecimal(object value) => value switch
+    {
+        double number => decimal.Parse(number.ToString("G15", CultureInfo.InvariantCulture), NumberStyles.Float,
+            CultureInfo.InvariantCulture),
+        float number => decimal.Parse(number.ToString("G7", CultureInfo.InvariantCulture), NumberStyles.Float,
+            CultureInfo.InvariantCulture),
+        _ => Convert.ToDecimal(value, CultureInfo.InvariantCulture),
+    };
 
     public static bool IsWhole(Type type) => Type.GetTypeCode(type) is >= TypeCode.SByte and <= TypeCode.UInt64;
 

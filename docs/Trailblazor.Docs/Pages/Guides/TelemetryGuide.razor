@@ -581,7 +581,7 @@
 
         <DocsHeading Id="find-the-slow-feature" Text="Find the slow feature in your traces" Class="docs-section" />
         <TbText>
-            .NET 10's Blazor traces each event it hands to a component, and times it in
+            Blazor traces each event it hands to a component, and times it in
             <code>aspnetcore.components.handle_event.duration</code>. Both name the handler Blazor called, which for
             a Trailblazor control is the library's own, such as <code>TbButton</code>'s, not the feature. Listen to
             Blazor's sources beside Trailblazor's, and a labeled control tags Blazor's span for the event with
@@ -766,7 +766,7 @@
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Export from WebAssembly</TbText>
         <ol>
             <li>
-                Turn on <code>MetricsSupport</code> in the client project, which .NET 10 leaves off for WebAssembly.
+                Turn on <code>MetricsSupport</code> in the client project, which is off by default for WebAssembly.
             </li>
             <li>Use OpenTelemetry .NET 1.15.2 or later, which can export from the browser's single thread.</li>
             <li>

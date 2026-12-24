@@ -19,8 +19,8 @@
     <Header>
         <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Getting started</TbText>
         <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
-            Start an app from the template, or add Trailblazor to a Blazor app for .NET 10, check that it works, and
-            choose a render mode.
+            Start an app from the template, or add Trailblazor to a Blazor app for .NET 10 or .NET 11, check that it
+            works, and choose a render mode.
         </TbText>
     </Header>
     <ChildContent>
@@ -28,7 +28,8 @@
         <TbText>
             The <code>Trailblazor.Templates</code> package adds a <code>dotnet new</code> template that creates a
             Blazor Web App already set up as the steps under <a href="guides/getting-started#set-up">Set up an app</a>
-            describe. The template needs the .NET 10 SDK. Install the package once, then create an app and run it:
+            describe. The app targets .NET 10, so install the .NET 10 SDK to build and run it; for an app on
+            .NET 11, follow those steps instead. Install the package once, then create an app and run it:
         </TbText>
         <CodeBlock Label="Create an app" Code="@Template" Language="CodeLanguage.Shell" />
         <TbText>Or create one with every option, which the list below explains:</TbText>
@@ -95,16 +96,17 @@
 
         <DocsHeading Id="set-up" Text="Set up an app" Class="docs-section" />
         <TbText>
-            To add Trailblazor to an app of your own, start from a Blazor app for .NET 10 with interactive server
-            rendering, as <code>dotnet new blazor --interactivity Server</code> creates. Six steps add Trailblazor to it
-            and check that it works. If your app's pages run in WebAssembly or Auto, or it's a standalone WebAssembly
-            app, steps 2, 4 and 5 differ; <a href="guides/getting-started#other-setups">Other setups</a> shows how.
+            To add Trailblazor to an app of your own, start from a Blazor app for .NET 10 or .NET 11 with interactive
+            server rendering, as <code>dotnet new blazor --interactivity Server</code> creates. Six steps add
+            Trailblazor to it and check that it works. If your app's pages run in WebAssembly or Auto, or it's a
+            standalone WebAssembly app, steps 2, 4 and 5 differ;
+            <a href="guides/getting-started#other-setups">Other setups</a> shows how.
         </TbText>
 
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">1. Add the library</TbText>
         <TbText>
             Trailblazor is on nuget.org. Until 1.0.0, its packages are prereleases, so add them with
-            <code>--prerelease</code>:
+            <code>--prerelease</code>. An app on .NET 11 needs a release after 1.0.0-rc.4, whose forms throw there:
         </TbText>
         <CodeBlock Label="Add the package" Code="@AddPackage" Language="CodeLanguage.Shell" />
         <TbText>Add the companion packages your app needs the same way. They ship at the same version:</TbText>
@@ -123,6 +125,11 @@
                 draws pages with pdf.js, in its own package so apps without it don't carry pdf.js.
             </li>
         </ul>
+        <TbText>
+            On .NET 11.0.1, bugs in Blazor's own <code>Virtualize</code> show in a virtualized grid, list or select.
+            Pressing Home or End in a grid's cell jumps to the grid's first or last row instead of moving along the
+            row, and a scroll made by code just after more items load can leave blank space.
+        </TbText>
 
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">2. Register the services</TbText>
         <TbText>

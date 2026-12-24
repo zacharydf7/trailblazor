@@ -8,6 +8,15 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
+  <!-- TestDotNet11 moves the tests, and the apps they drive, to .NET 11; CI's dotnet11 job sets it for the bUnit tests.
+       The packages are still built for .NET 10, as an app on .NET 11 gets them. The tests also run on .NET 10, so they
+       keep to its APIs, and what .NET 11 calls obsolete (CS0618) or its new analyzers report (BL) is left off. -->
+  <PropertyGroup Condition="'$(TestDotNet11)' == 'true' And
+      $(MSBuildProjectDirectory.StartsWith('$(MSBuildThisFileDirectory)tests'))">
+    <TargetFramework>net11.0</TargetFramework>
+    <NoWarn>$(NoWarn);CS0618;BL0012;BL0016</NoWarn>
+  </PropertyGroup>
+
   <PropertyGroup>
     <Authors>Zachary Fry</Authors>
     <Copyright>Copyright (c) 2026 Zachary Fry</Copyright>

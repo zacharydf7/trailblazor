@@ -143,7 +143,8 @@ public sealed partial record QueryGroup
         if (NumberTypes.IsNumber(plain))
         {
             return Matching(condition.Operator, values, member, value =>
-                Expression.Constant(Convert.ChangeType(value, plain, CultureInfo.InvariantCulture), member.Type));
+                Expression.Constant(plain == typeof(decimal) ? NumberTypes.ToDecimal(value)
+                    : Convert.ChangeType(value, plain, CultureInfo.InvariantCulture), member.Type));
         }
 
         return Matching(condition.Operator, values, member, value =>

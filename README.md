@@ -2,9 +2,9 @@
 
 # Trailblazor
 
-An MIT-licensed Blazor UI component library for .NET 10: accessible by default, styled with design tokens and
-cascade layers, and built on the browser's native `<dialog>` and Popover API, with a small script placing popups
-beside what opens them.
+An MIT-licensed Blazor UI component library for apps on .NET 10 and .NET 11: accessible by default, styled with design
+tokens and cascade layers, and built on the browser's native `<dialog>` and Popover API, with a small script placing
+popups beside what opens them.
 
 ## Why Trailblazor
 

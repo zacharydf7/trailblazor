@@ -26,6 +26,15 @@ public class TbSliderTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldShowTheValueAsItIsWritten_WhenBoundToADouble()
+    {
+        var cut = Render<TbSlider<double>>(parameters => parameters.Add(field => field.Value, 0.15)
+            .Add(field => field.Max, 1m).Add(field => field.Step, 0.05m));
+
+        Assert.Equal("0.15", cut.Find("input").GetAttribute("data-value"));
+    }
+
+    [Fact]
     public async Task Slide_ShouldCountTheMoveOnceValueChangedHasFinished_WhenTheHandlerIsSlow()
     {
         var changed = new TaskCompletionSource();

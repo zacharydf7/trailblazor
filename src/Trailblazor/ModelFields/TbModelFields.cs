@@ -157,7 +157,7 @@ public sealed partial class TbModelFields<
     private static decimal? Limit(object? value) => value switch
     {
         int number => number,
-        double number when Math.Abs(number) < 7.9e28 => (decimal)number,
+        double number when Math.Abs(number) < 7.9e28 => NumberTypes.ToDecimal(number),
         string text when decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out var number)
             => number,
         _ => null,

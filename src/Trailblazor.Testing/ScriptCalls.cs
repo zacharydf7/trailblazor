@@ -234,9 +234,11 @@ internal sealed class ScriptCalls(IServiceProvider services, Func<Func<Task>, Ta
             }
 
             var scrolled = callbacks.GetType().GetMethod("OnSpacerBeforeVisible")!;
+            // From .NET 11 the script also says why the spacer is in view, and 0 is a user's scroll.
+            object[] reason = scrolled.GetParameters().Length > 3 ? [0] : [];
             scrolls.Add(spacerSize => InvokeAsync(() =>
             {
-                scrolled.Invoke(callbacks, [spacerSize, 0f, 1_000_000_000f]);
+                scrolled.Invoke(callbacks, [spacerSize, 0f, 1_000_000_000f, .. reason]);
                 return Task.CompletedTask;
             }));
         }

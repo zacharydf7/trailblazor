@@ -8,6 +8,8 @@ internal sealed class UncountedReach
 
     public bool Ended { get; private set; }
 
+    private bool _overshot;
+
     public void Reset() => (Reached, Ended) = (0, false);
 
     public void Set(int reached, bool ended) => (Reached, Ended) = (reached, ended);
@@ -16,6 +18,7 @@ internal sealed class UncountedReach
     {
         // A page that comes back empty ends the items where it starts, unless it starts past the items known, as after a
         // filter while scrolled down.
+        _overshot = count == 0 && start > Reached;
         if (count == 0 && start > 0)
         {
             if (start <= Reached)
@@ -38,4 +41,8 @@ internal sealed class UncountedReach
     }
 
     public int Room(int page) => Ended ? Reached : Reached + Math.Max(page, 1);
+
+    // The count to give Virtualize: the room, but one item past those known after an empty page beyond them, since
+    // .NET 11's goes back to them only from past its count.
+    public int VirtualizeCount(int page) => _overshot && !Ended ? Reached + 1 : Room(page);
 }

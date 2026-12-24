@@ -142,12 +142,13 @@ public sealed class TbGridDriver
         var above = table.QuerySelectorAll(
             ":scope > thead > tr[aria-rowindex], :scope > tbody[data-part=new-rows] > tr[aria-rowindex]").Length;
         var end = count - table.QuerySelectorAll(":scope > tfoot > tr[aria-rowindex]").Length - above;
-        // Each row not drawn adds its height to the spacer above or below the rows drawn.
+        // Each row not drawn adds its height to a spacer, whose style, or an attribute from .NET 11, gives the total.
         var drawn = table.QuerySelectorAll(Walked + "[aria-rowindex]").Length;
         var spacers = table.QuerySelectorAll(Walked + ":not([aria-rowindex]):not([data-part])")
-            .Select(spacer => System.Text.RegularExpressions.Regex.Match(spacer.GetAttribute("style") ?? "",
-                @"height:\s*([\d.]+)px")).Where(height => height.Success)
-            .Sum(height => float.Parse(height.Groups[1].Value, CultureInfo.InvariantCulture));
+            .Select(spacer => spacer.GetAttribute("data-blazor-virtualize-reserved-height")
+                ?? System.Text.RegularExpressions.Regex.Match(spacer.GetAttribute("style") ?? "",
+                    @"height:\s*([\d.]+)px").Groups[1].Value)
+            .Sum(height => float.TryParse(height, CultureInfo.InvariantCulture, out var pixels) ? pixels : 0);
         if (end <= drawn || spacers <= 0)
         {
             return;
@@ -164,7 +165,7 @@ public sealed class TbGridDriver
                     return;
                 }
 
-                // The Virtualize also draws the three rows above the first one in view.
+                // The Virtualize also draws at least the three rows above the first one in view.
                 await ShowFromAsync(scroll, (place + 3) * height);
                 // Another grid's Virtualize leaves this grid's rows where they were, so that Virtualize is scrolled
                 // back to its top.

@@ -25,6 +25,40 @@ public class UncountedReachTests
     }
 
     [Fact]
+    public void VirtualizeCount_ShouldBeOneItemPastThoseReached_WhenAnEmptyPageStartsPastThem()
+    {
+        var reach = new UncountedReach();
+        reach.Take(0, 20, hasMore: true);
+
+        reach.Take(40, 0, hasMore: false);
+
+        Assert.Equal(21, reach.VirtualizeCount(10));
+    }
+
+    [Fact]
+    public void VirtualizeCount_ShouldBeAPagePastTheItemsReached_WhenAPageWithItemsFollowsAnEmptyOne()
+    {
+        var reach = new UncountedReach();
+        reach.Take(0, 20, hasMore: true);
+        reach.Take(40, 0, hasMore: false);
+
+        reach.Take(0, 20, hasMore: true);
+
+        Assert.Equal(30, reach.VirtualizeCount(10));
+    }
+
+    [Fact]
+    public void VirtualizeCount_ShouldBeTheItemsReached_WhenAnEmptyPageStartsPastTheEnd()
+    {
+        var reach = new UncountedReach();
+        reach.Take(0, 20, hasMore: false);
+
+        reach.Take(40, 0, hasMore: false);
+
+        Assert.Equal(20, reach.VirtualizeCount(10));
+    }
+
+    [Fact]
     public void Take_ShouldTakeBackTheEnd_WhenALaterPageReachesPastIt()
     {
         var reach = new UncountedReach();

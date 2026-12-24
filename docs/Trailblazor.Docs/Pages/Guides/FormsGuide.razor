@@ -140,9 +140,17 @@
             Annotations stop at the model's own properties. To check nested objects too, add the
             <code>Microsoft.Extensions.Validation</code> package, call <code>AddValidation</code>, and mark the model
             <code>[ValidatableType]</code>. Its source generator reads only public, top-level classes in a
-            <code>.cs</code> file. The attribute is experimental, so it needs warning <code>ASP0029</code> suppressed.
+            <code>.cs</code> file. On .NET 10 the attribute is experimental, so it needs warning <code>ASP0029</code>
+            suppressed; on .NET 11 it doesn't.
         </TbText>
         <CodeBlock Label="Checking nested objects" Code="@Nested" />
+        <TbText>
+            On .NET 11, don't put an <code>AsyncValidationAttribute</code> on a form's model. A submit,
+            <code>ValidateAsync()</code> and <code>IsValid</code> ask only its synchronous <code>IsValid</code>, which
+            such attributes often write to throw; only a change to its field asks <code>IsValidAsync</code>. Put async
+            rules in the field's <code>ValidationAsync</code> or the form's <code>Validator</code>, which a submit waits
+            for.
+        </TbText>
 
         <DocsHeading Id="fluentvalidation" Text="FluentValidation and other validators" Class="docs-section" />
         <TbText>
@@ -187,10 +195,10 @@
             A component that validates the form's <code>EditContext</code>, such as <code>FluentValidator</code> from
             the Blazilla package, goes inside the form, as a <code>DataAnnotationsValidator</code> would. Each field
             shows the messages it adds, they make <code>IsValid</code> false, and a failed submit moves focus to the
-            first one. On .NET 10 the form validates its <code>EditContext</code> without waiting, though, so a submit
-            can't wait for a component's async rules. Put those in <code>Validator</code>, or call Blazilla's
-            <code>editContext.ValidateAsync()</code> yourself from <code>OnSubmit</code>, then the form's
-            <code>FocusFirstError()</code> when it fails.
+            first one. The form validates its <code>EditContext</code> without waiting, though, so a submit can't wait
+            for a component's async rules. Put those in <code>Validator</code>, or call
+            <code>editContext.ValidateAsync()</code>, which is Blazilla's on .NET 10 and Blazor's own on .NET 11,
+            yourself from <code>OnSubmit</code>, then the form's <code>FocusFirstError()</code> when it fails.
         </TbText>
         <CodeBlock Label="A validator component" Code="@Component" />
 
@@ -609,7 +617,7 @@
         builder.Services.AddValidation();
 
         // Expedition.cs
-        #pragma warning disable ASP0029 // The validation types are experimental.
+        #pragma warning disable ASP0029 // Only for .NET 10, where the validation types are experimental.
         [ValidatableType]
         #pragma warning restore ASP0029
         public sealed class Expedition

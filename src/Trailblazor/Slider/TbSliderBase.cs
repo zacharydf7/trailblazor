@@ -91,8 +91,7 @@ public abstract partial class TbSliderBase<[DynamicallyAccessedMembers(Dynamical
     // A track with only one value leaves nothing to choose, so the thumb can't move.
     private protected override bool CantChange => Disabled || Min == Max;
 
-    private protected decimal? ToNumber(object? value) =>
-        value is null ? null : Convert.ToDecimal(value, CultureInfo.InvariantCulture);
+    private protected decimal? ToNumber(object? value) => value is null ? null : NumberTypes.ToDecimal(value);
 
     private protected object ToValue(decimal number) =>
         Convert.ChangeType(Math.Clamp(number, Min, Max), NumberType, CultureInfo.InvariantCulture);

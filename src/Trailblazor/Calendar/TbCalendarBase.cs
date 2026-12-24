@@ -12,7 +12,8 @@ namespace Trailblazor;
 /// and then the decade's years, to reach a distant date quickly. <c>TDate</c> is <see cref="DateOnly"/> or
 /// <see cref="DateTime"/>; it never converts time zones, and a picked date is midnight.</summary>
 public abstract partial class TbCalendarBase<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TDate,
-    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue> : IAsyncDisposable where TDate : struct
+    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue> : TbFieldBase<TValue>, IAsyncDisposable
+    where TDate : struct
 {
     private ElementReference _grid;
     // Set once the script has attached and given the browser's date; the grid's data-ready tells tests so.

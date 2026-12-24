@@ -1584,7 +1584,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         StateHasChanged();
         // Virtualize sizes its scroll by the count, so while more rows follow, the count runs a page past those loaded.
         return new(rows.Select((row, index) => new GridLine(row, request.StartIndex + index)),
-            CountUnknown ? _reach.Room(request.Count) : _total);
+            CountUnknown ? _reach.VirtualizeCount(request.Count) : _total);
     }
 
     // A render already under way when a wait starts can finish without the change, so a wait counts only a render

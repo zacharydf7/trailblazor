@@ -387,6 +387,14 @@ Windows, where Windows PowerShell installs the browser if `pwsh` isn't installed
 the apps, and keeps the apps there to look at or run. The browser goes in an `ms-playwright` folder there
 too, since an install into the shared folder removes browsers that other projects' Playwright versions still use.
 
+## .NET 11
+
+The packages are built for .NET 10, and an app on .NET 11 uses the same ones. CI's `dotnet11` job builds the bUnit test
+projects, and the packages they use, with the .NET 11 SDK and runs those tests on .NET 11. To do the same with that SDK
+installed beside the .NET 10 one, set `version` in `global.json` to `11.0.100` without committing it, then run
+`dotnet test --project tests/Trailblazor.Tests -p:TestDotNet11=true`. The property moves every project under `tests` to
+.NET 11, so with `--project tests/Trailblazor.BrowserTests` it runs the browser tests there, which CI doesn't.
+
 ## Download size budgets
 
 CI's `sizes` job runs `tests/Trailblazor.TrimmedApp/check-sizes.sh`. It publishes the trimmed test app in Release and

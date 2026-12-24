@@ -40,6 +40,7 @@ Familiar apps: the volume slider in an OS or video player, the price range filte
 - [x] A mark's label lines up with its tick in step with where it sits, so the first starts at its tick and the last ends at it, and on a narrow page neither reaches past the slider. `SliderTests.Marks_ShouldKeepTheirLabelsInTheSliderAndTicksOnTheirValues_WhenThePageIsNarrow`
 - [x] A vertical slider's mark labels and shown value stay inside the slider, even when it is only as wide as its content. `VerticalSliderTests.Slider_ShouldKeepItsMarkLabelsAndValueInside_WhenVerticalAndAsWideAsItsContent`
 - [x] A vertical slider's mark labels are centered on their ticks, the end ones too, at every size. `VerticalSliderTests.Slider_ShouldCenterEachMarkLabelOnItsValue_WhenVertical`
+- [x] A `double` shows as it is written: 0.15 reads 0.15, on .NET 11 too, where converting it to a `decimal` gives 0.1499999999999999944. `TbSliderTests.Render_ShouldShowTheValueAsItIsWritten_WhenBoundToADouble`
 
 ## Touch
 
