@@ -322,7 +322,8 @@ jobs:
             10.0.x
             11.0.x
 
-      - run: sed -i 's/"version": "10[^"]*"/"version": "11.0.100"/' global.json
+      - run: |
+          sed -i 's/"version": "10[^"]*"/"version": "11.0.100"/' global.json
       - run: dotnet test --configuration Release -p:TestDotNet11=true --project tests/Trailblazor.Tests
       - run: dotnet test --configuration Release -p:TestDotNet11=true --project tests/Trailblazor.PdfViewer.Tests
       - run: dotnet test --configuration Release -p:TestDotNet11=true --project tests/Trailblazor.Testing.Server.Tests
