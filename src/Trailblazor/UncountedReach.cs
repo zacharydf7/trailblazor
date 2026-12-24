@@ -42,7 +42,7 @@ internal sealed class UncountedReach
 
     public int Room(int page) => Ended ? Reached : Reached + Math.Max(page, 1);
 
-    // The count to give Virtualize: the room, but one item past those known after an empty page beyond them, since
-    // .NET 11's goes back to them only from past its count.
+    // The count to give Virtualize. Usually the room, but after an empty page past the items known, just one more than
+    // those items: .NET 11's Virtualize goes back to them only when it starts at or past the count it was given.
     public int VirtualizeCount(int page) => _overshot && !Ended ? Reached + 1 : Room(page);
 }

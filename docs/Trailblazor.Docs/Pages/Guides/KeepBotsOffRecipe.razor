@@ -132,6 +132,12 @@
             visitor's name. It doesn't stop bots, which can load the page and its token like any visitor, so keep it
             and add the other checks.
         </TbText>
+        <TbText>
+            On .NET 11, a new app has no <code>UseAntiforgery()</code>. Instead, ASP.NET Core reads each post's
+            <code>Sec-Fetch-Site</code> and <code>Origin</code> headers and refuses one that comes from another site. A
+            script that sends neither header gets past that check, so add <code>UseAntiforgery()</code> to make each
+            post carry a token from the page too.
+        </TbText>
         <ul>
             <li>
                 An API that reads JSON, like the one under

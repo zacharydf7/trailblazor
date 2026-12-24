@@ -428,7 +428,10 @@
                 <a href="guides/right-to-left#static-forms">right-to-left and culture</a> explains.
             </li>
             <li>
-                The app needs Blazor's antiforgery middleware, <code>UseAntiforgery()</code>, as usual for a static form.
+                On .NET 10, the app needs Blazor's antiforgery middleware, <code>UseAntiforgery()</code>, as usual for a
+                static form. On .NET 11, the app doesn't need it, since ASP.NET Core refuses posts from other sites
+                itself. <a href="recipes/keep-bots-off#antiforgery">Keep bots off a public form</a> says when to add it
+                anyway.
             </li>
         </ul>
 
