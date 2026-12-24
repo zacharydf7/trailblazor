@@ -32,11 +32,12 @@ await build({
 });
 await cp(join(root, "src", "tb-pdf-viewer.css"), join(dist, "tb-pdf-viewer.css"));
 
-// pdf.js files ship byte for byte. Scripting stays off, so its sandbox and QuickJS are left out. Of its standard fonts,
-// only Symbol and ZapfDingbats ship: a PDF that doesn't embed one of the others uses the system's fonts.
-for (const file of ["pdf.min.mjs", "pdf.worker.min.mjs"]) {
-  await cp(join(pdfJs, "build", file), join(dist, "pdfjs", file));
-}
+// pdf.js files ship byte for byte, except the worker. Scripting stays off, so its sandbox and QuickJS are left out. Of
+// its standard fonts, only Symbol and ZapfDingbats ship: a PDF that doesn't embed one of the others uses the system's
+// fonts.
+await cp(join(pdfJs, "build", "pdf.min.mjs"), join(dist, "pdfjs", "pdf.min.mjs"));
+await writeFile(join(dist, "pdfjs", "pdf.worker.min.mjs"), withoutLiberationSans(
+  await readFile(join(pdfJs, "build", "pdf.worker.min.mjs"), "utf8")));
 await cp(join(pdfJs, "LICENSE"), join(dist, "pdfjs", "LICENSE"));
 for (const folder of ["cmaps", "iccs"]) {
   await cp(join(pdfJs, folder), join(dist, "pdfjs", folder), { recursive: true });
@@ -52,6 +53,21 @@ for (const file of await readdir(join(pdfJs, "wasm"))) {
 
 await rm(webAssets, { recursive: true, force: true });
 await cp(dist, webAssets, { recursive: true });
+
+/**
+ * For text in Helvetica or Arial on a device with neither, pdf.js's worker names its own Liberation Sans files. Those
+ * are under the GPL, so they don't ship, and without their names the browser uses its own sans-serif font instead of
+ * asking for them.
+ */
+function withoutLiberationSans(worker) {
+  const path = /,path:"LiberationSans-\w+\.ttf"/g;
+  const found = worker.match(path)?.length ?? 0;
+  if (found !== 4) {
+    throw new Error(`pdf.js's worker names ${found} Liberation Sans files where the build takes out 4.`);
+  }
+  return "/* Changed by Trailblazor.PdfViewer: the paths of the Liberation Sans fonts, which it doesn't ship, are taken " +
+    `out. */\n${worker.replace(path, "")}`;
+}
 
 /**
  * Each part of pdf.js the package ships: the shipped files it covers, as paths under pdfjs/ or folder prefixes, and its
@@ -135,9 +151,11 @@ async function writeNotices() {
     }
   }
   let notices = "# Third-party notices\n\n" +
-    `Trailblazor.PdfViewer is under the MIT license. It ships these parts of pdf.js ${pdfJsVersion}, unmodified, in\n` +
-    "`wwwroot/pdfjs`, served at `_content/Trailblazor.PdfViewer/pdfjs/`. Each is under the license whose text\n" +
-    "follows it. `src/pdf-viewer-core/scripts/build.mjs` writes this file from the files it ships.\n";
+    `Trailblazor.PdfViewer is under the MIT license. It ships these parts of pdf.js ${pdfJsVersion} in\n` +
+    "`wwwroot/pdfjs`, served at `_content/Trailblazor.PdfViewer/pdfjs/`. They are unmodified, except that\n" +
+    "`pdf.worker.min.mjs` leaves out the paths of the Liberation Sans fonts, which the package doesn't ship.\n" +
+    "Each is under the license whose text follows it. `src/pdf-viewer-core/scripts/build.mjs` writes this file\n" +
+    "from the files it ships.\n";
   for (const part of parts) {
     const files = part.files.filter((path) => !part.licenses.includes(path)).map((path) => `\`${path}\``).join(", ");
     notices += `\n## ${part.name}\n\n${part.description} Source: ${part.source}\n\nFiles: ${files}\n`;

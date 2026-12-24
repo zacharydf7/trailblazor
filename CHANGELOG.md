@@ -198,6 +198,7 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 - A `TbNumberField` added while a style sheet is still loading no longer makes Safari report "ResizeObserver loop completed with undelivered notifications", which an app may log as an error (#1104).
 - `TbDataGrid.ScrollToAsync` with `Virtualize`, called before the grid's script has loaded, such as in the page's first render, waits for the script and then scrolls. Before, it did nothing (#1110).
 - A `TbTabs` list carries `data-moving` from a move key or drop until it can take the next one, and `TbTabsLocator.MoveAsync` waits for that before each step. Before, in WebAssembly, a test could press the next key too soon and lose it (#632).
+- On a device with no Helvetica, Arial or similar font, a `TbPdfViewer` showing a PDF that names one without embedding it no longer asks for a font file the package doesn't ship. The text still draws in the browser's own sans-serif font; before, the browser logged a 404 too (#1109).
 
 #### 2026-12-11
 

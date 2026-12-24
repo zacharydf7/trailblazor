@@ -1,8 +1,10 @@
 # Third-party notices
 
-Trailblazor.PdfViewer is under the MIT license. It ships these parts of pdf.js 6.5.438, unmodified, in
-`wwwroot/pdfjs`, served at `_content/Trailblazor.PdfViewer/pdfjs/`. Each is under the license whose text
-follows it. `src/pdf-viewer-core/scripts/build.mjs` writes this file from the files it ships.
+Trailblazor.PdfViewer is under the MIT license. It ships these parts of pdf.js 6.5.438 in
+`wwwroot/pdfjs`, served at `_content/Trailblazor.PdfViewer/pdfjs/`. They are unmodified, except that
+`pdf.worker.min.mjs` leaves out the paths of the Liberation Sans fonts, which the package doesn't ship.
+Each is under the license whose text follows it. `src/pdf-viewer-core/scripts/build.mjs` writes this file
+from the files it ships.
 
 ## pdf.js
 

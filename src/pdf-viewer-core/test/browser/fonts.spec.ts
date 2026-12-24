@@ -37,6 +37,30 @@ test("textLayer_ShouldHaveJapaneseText_WhenFontNeedsCMapFiles", async ({ page })
   expect(cMapStatuses.every((status) => status === 200)).toBe(true);
 });
 
+// A font the browser has under none of its local names is fetched from the address that follows them, so one there would
+// be asked for only on a device without Arial or Helvetica.
+test("page_ShouldNameNoFontFileThePackageLacks_WhenStandardFontsAreNotEmbedded", async ({ page }) => {
+  await page.addInitScript(() => {
+    const sources: string[] = [];
+    Object.assign(window, { fontSources: sources });
+    window.FontFace = class extends FontFace {
+      constructor(family: string, source: string | BufferSource, descriptors?: FontFaceDescriptors) {
+        super(family, source, descriptors);
+        if (typeof source === "string") {
+          sources.push(source);
+        }
+      }
+    };
+  });
+
+  const viewer = await openViewer(page, { initialZoom: 1 }, "standard-fonts");
+
+  await expect(viewer.pageElement().locator(".textLayer")).toContainText("Helvetica-BoldOblique");
+  const sources = await page.evaluate(() => (window as unknown as { fontSources: string[] }).fontSources);
+  expect(sources.filter((source) => source.includes("local(Helvetica")).length).toBeGreaterThan(0);
+  expect(sources.filter((source) => source.includes("url("))).toEqual([]);
+});
+
 // Text in a standard font the document doesn't embed comes from the fonts on the user's device, except for Symbol and
 // ZapfDingbats, which ship with the viewer.
 // Each line of the fixture is one of the fourteen fonts, 28 units below the one before.

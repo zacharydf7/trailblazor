@@ -141,7 +141,8 @@ before applying it.
    beyond the patch.
 3. If the build's notices guard failed, the release ships a file the notices don't cover. Add it to `parts` in
    `scripts/build.mjs` with its license, or leave it out of what ships. A copyleft license means the release can't ship
-   as it is, which is the owner's call.
+   as it is, which is the owner's call. If the build says the worker names a different number of Liberation Sans files,
+   look at `substitutionMap` in the new `pdf.worker.mjs` and update `withoutLiberationSans` in `scripts/build.mjs`.
 4. Fix what the type check and the suites found. `src/engine.ts` is the only file that uses pdf.js's API.
 5. Look through each changed golden in the run's Playwright report. An improvement or a harmless change stays in the
    patch. A regression holds the update back until pdf.js fixes it; report it upstream.
