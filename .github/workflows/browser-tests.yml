@@ -11,16 +11,20 @@ on:
       browser:
         type: choice
         options: [chromium, firefox, webkit]
+        default: chromium
       os:
         type: choice
         options: [ubuntu-24.04, macos-15]
+        default: ubuntu-24.04
       mode:
         description: "Render mode"
         type: choice
         options: [server, webassembly, auto]
+        default: server
       popped:
         description: "Open each page in a dock panel's own window"
         type: boolean
+        default: false
       times:
         description: "How many times to run the classes"
         type: choice
@@ -48,7 +52,9 @@ jobs:
         with:
           global-json-file: global.json
 
-      - run: dotnet build tests/Trailblazor.BrowserTests --configuration Release
+      # The whole solution, since the docs project builds with a tool it has no reference to.
+      - run: dotnet restore
+      - run: dotnet build tests/Trailblazor.BrowserTests --configuration Release --no-restore
       - run: >-
           pwsh tests/Trailblazor.BrowserTests/bin/Release/net10.0/playwright.ps1 install --with-deps
           $TRAILBLAZOR_BROWSERS
