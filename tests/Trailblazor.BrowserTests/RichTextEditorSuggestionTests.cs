@@ -167,26 +167,29 @@ public class RichTextEditorSuggestionTests(BrowserFixture fixture) : BrowserTest
     public async Task Suggestions_ShouldDropTheWaitingChoice_WhenTheQueryIsEditedTheCaretMovesBackOrAParagraphIsStarted(
         string browser)
     {
-        var page = await OpenAsync(browser, "/rich-text-mentions");
+        var page = await OpenAsync(browser, "/rich-text-mentions?held=1");
         await StartAsync(page);
         var list = page.GetByRole(AriaRole.Listbox, new() { Name = "Notes" });
         await page.Keyboard.TypeAsync(" @a");
         await Expect(list.GetByRole(AriaRole.Option, new() { Name = "Ada Lovelace" }))
             .ToHaveAttributeAsync("data-active", "");
 
-        // The search for "adam" is slow. A letter of the query deleted while Enter waits drops the choice, and the
-        // suggestions for "ada" just show.
+        // The search for "adam" goes on until the test finishes it. A letter of the query deleted while Enter waits
+        // drops the choice, and the suggestions for "ada" just show.
         await page.Keyboard.TypeAsync("dam");
         await page.Keyboard.PressAsync("Enter");
         await page.Keyboard.PressAsync("Backspace");
+        // The list stays busy until the suggestions for "ada" land.
+        await Expect(list).Not.ToHaveAttributeAsync("aria-busy", "true");
         await Expect(list.GetByRole(AriaRole.Option)).ToHaveCountAsync(2);
 
         // The caret moved back into the query drops it too.
         await page.Keyboard.TypeAsync("m");
         await page.Keyboard.PressAsync("Enter");
         await page.Keyboard.PressAsync("ArrowLeft");
+        await Expect(list).Not.ToHaveAttributeAsync("aria-busy", "true");
         await Expect(list.GetByRole(AriaRole.Option)).ToHaveCountAsync(2);
-        await page.WaitForTimeoutAsync(700);
+        await FinishTheSearchAsync(page);
         await Expect(page.GetByTestId("notes")).ToHaveTextAsync("<p>Hi @adam</p>");
 
         // So does the caret leaving the paragraph: the list closes when " x" is typed, so the second Enter isn't the
@@ -197,9 +200,17 @@ public class RichTextEditorSuggestionTests(BrowserFixture fixture) : BrowserTest
         await page.Keyboard.PressAsync("Enter");
         await page.Keyboard.TypeAsync(" x");
         await page.Keyboard.PressAsync("Enter");
-        await page.WaitForTimeoutAsync(700);
+        await FinishTheSearchAsync(page);
 
         await Expect(page.GetByTestId("notes")).ToHaveTextAsync("<p>Hi @adam x</p><p><br></p>");
+    }
+
+    // The button is clicked from the page's script, which leaves focus in the editor.
+    private static async Task FinishTheSearchAsync(IPage page)
+    {
+        await page.GetByRole(AriaRole.Button, new() { Name = "Finish the search" })
+            .EvaluateAsync("button => button.click()");
+        await page.WaitForTimeoutAsync(300);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

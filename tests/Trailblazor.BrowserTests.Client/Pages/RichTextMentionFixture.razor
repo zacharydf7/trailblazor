@@ -2,7 +2,8 @@
 
 @* An editor that keeps mentions and suggests people for @ and tags for #, with its value and its mentions shown and a
    way to set the value from .NET. A search for "boom" fails, and one for "adam" is slow. With slow in the address, the
-   app takes a while over each value and each change of mentions, as one that saves them does. *@
+   app takes a while over each value and each change of mentions, as one that saves them does. With held in it, a
+   search for "adam" goes on until the button finishes it. *@
 <TbRichTextEditor Label="Notes" Value="@_notes" ValueChanged="OnNotesAsync" UpdateOnInput MentionTriggers="@("@#")"
                   MentionSearch="SearchAsync" OnMentionsChanged="OnMentionsAsync"
                   OnMentionSearchFailed="_ => _failed++" />
@@ -12,6 +13,7 @@
 <output data-testid="failed">@_failed</output>
 <TbTextField TValue="string" Label="Source" @bind-Value="_source" UpdateOnInput />
 <TbButton OnClick="() => _notes = _source">Set notes</TbButton>
+<TbButton OnClick="FinishSearch">Finish the search</TbButton>
 
 @code {
     private static readonly MentionItem[] People =
@@ -30,6 +32,17 @@
     [SupplyParameterFromQuery]
     private string? Slow { get; set; }
 
+    [SupplyParameterFromQuery]
+    private string? Held { get; set; }
+
+    private TaskCompletionSource _finish = new();
+
+    private void FinishSearch()
+    {
+        _finish.SetResult();
+        _finish = new();
+    }
+
     private async Task OnNotesAsync(string? notes)
     {
         await Task.Delay(Slow is null ? 0 : 150);
@@ -42,9 +55,11 @@
         _mentions = mentions;
     }
 
-    private static async Task<IEnumerable<MentionItem>> SearchAsync(MentionQuery query, CancellationToken cancel)
+    private async Task<IEnumerable<MentionItem>> SearchAsync(MentionQuery query, CancellationToken cancel)
     {
-        await Task.Delay(query.Text == "adam" ? 500 : 50, cancel);
+        await (query.Text == "adam" && Held is not null
+            ? _finish.Task.WaitAsync(cancel)
+            : Task.Delay(query.Text == "adam" ? 500 : 50, cancel));
         if (query.Text == "boom")
         {
             throw new InvalidOperationException("The search is down.");
