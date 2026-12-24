@@ -21219,8 +21219,8 @@ public static class ExampleCatalog
                     + "dates are typed in.",
                     typeof(DataGridFilterExample)),
                 new("filter-by", "Filter by another value", "`FilterBy` gives a column's filter a value other than "
-                    + "the one its cells show. Here the Name filter reads each name without its accents, so "
-                    + "\"ecrins\" finds Tour des Écrins.", typeof(DataGridFilterByExample)),
+                    + "the one its cells show. Here the Name filter reads each peak's local name too, so "
+                    + "\"cervino\" finds Matterhorn.", typeof(DataGridFilterByExample)),
                 new("filter-menu", "Filter menu", "With `FilterMode` set to `Menu`, each filterable header gets a "
                     + "filter button whose menu takes a condition and a value, or has checkboxes for the values of an "
                     + "enum, a bool or a column's `FilterChoices`. Nothing applies until you press Apply, or Enter in "
@@ -21235,11 +21235,11 @@ public static class ExampleCatalog
                     + "- A `FilterTemplate` draws a filter of your own.",
                     typeof(DataGridFilterMenuExample)),
                 new("search", "Search", "`ShowSearch` adds a search field to the bar above the rows. It shows the rows "
-                    + "whose shown text in any shown `Filterable` column holds the text, ignoring case, on top of the "
-                    + "filters. It searches once typing pauses, or at once on Enter, and goes back to the first page. "
-                    + "Use `@bind-SearchText` to search from code or keep the text; a `DataProvider` gets it as "
-                    + "`GridRequest.Search`, and `GridState` keeps it, which `ToQueryParameters` writes as `q` in the "
-                    + "address.",
+                    + "whose shown text in any shown `Filterable` column holds the text, ignoring case and accents, on "
+                    + "top of the filters. It searches once typing pauses, or at once on Enter, and goes back to the "
+                    + "first page. Use `@bind-SearchText` to search from code or keep the text; a `DataProvider` "
+                    + "gets it as `GridRequest.Search`, and `GridState` keeps it, which `ToQueryParameters` "
+                    + "writes as `q` in the address.",
                     typeof(DataGridSearchExample)),
                 new("query", "Filter by a query", "`Query` takes a `QueryGroup`, such as a "
                     + "[query builder](components/query-builder)'s, which rows must match on top of the filters and "

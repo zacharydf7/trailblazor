@@ -284,6 +284,16 @@ public class TbDataGridFilterTests : BunitContext
     }
 
     [Fact]
+    public async Task Search_ShouldIgnoreAccents_WhenTyped()
+    {
+        var cut = RenderHikes(configure: parameters => parameters.Add(grid => grid.ShowSearch, true));
+
+        await cut.Tb().Grid("Hikes").SearchAsync("éagle");
+
+        Assert.Equal(["Eagle Ridge"], Names(cut));
+    }
+
+    [Fact]
     public async Task Search_ShouldKeepTheSpacesTyped_WhenTypingPausesAfterOne()
     {
         var cut = RenderHikes(configure: parameters => parameters.Add(grid => grid.ShowSearch, true));

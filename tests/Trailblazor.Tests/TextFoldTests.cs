@@ -17,6 +17,18 @@ public class TextFoldTests
     }
 
     [Theory]
+    [InlineData(0xD83D)]
+    [InlineData(0xDE00)]
+    [InlineData(0xFFFE)]
+    public void Contains_ShouldSearchTheRestOfTheText_WhenItHoldsACharacterThatIsNotValid(int invalid)
+    {
+        var text = $"Hut é {(char)invalid} 2";
+
+        Assert.True(TextFold.Contains(text, "hut e"));
+        Assert.False(TextFold.Contains(text, "ridge"));
+    }
+
+    [Theory]
     [InlineData("काम", "कम")]
     [InlineData("パン", "ハン")]
     public void Contains_ShouldKeepAnotherScriptsMarks_WhenTheyAreLetters(string text, string query)

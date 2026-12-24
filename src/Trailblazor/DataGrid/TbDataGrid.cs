@@ -369,10 +369,10 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     public EventCallback<IReadOnlyList<GridFilter>> FiltersChanged { get; set; }
 
     /// <summary>Text a row must hold in the shown text of any shown <see cref="TbColumnBase{TItem}.Filterable"/> column
-    /// to show, ignoring case and the spaces around it. It applies on top of <see cref="Filters"/>. The user types it
-    /// in the search field <see cref="ShowSearch"/> adds; bind it with <c>@bind-SearchText</c> to search from code or
-    /// from a field of your own. A <see cref="DataProvider"/> gets it, trimmed, as <see cref="GridRequest.Search"/>.
-    /// </summary>
+    /// to show, ignoring case, accents and the spaces around it. It applies on top of <see cref="Filters"/>. The user
+    /// types it in the search field <see cref="ShowSearch"/> adds; bind it with <c>@bind-SearchText</c> to search from
+    /// code or from a field of your own. A <see cref="DataProvider"/> gets it, trimmed, as
+    /// <see cref="GridRequest.Search"/>.</summary>
     [Parameter]
     public string? SearchText { get; set; }
 
@@ -3065,8 +3065,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             bool Meets(GridFilter filter) => FilterMatch.Matches(value, () => filters.Key.TextOf(value), filter);
             return filters.Skip(1).Aggregate(Meets(filters.First().Filter), (before, next) =>
                 next.Filter.Join == FilterJoin.Or ? before || Meets(next.Filter) : before && Meets(next.Filter));
-        }) && (search.Length == 0 || searched.Any(column => CultureInfo.CurrentCulture.CompareInfo.IndexOf(
-            column.TextOf(column.FilterValueOf(item)) ?? "", search, CompareOptions.IgnoreCase) >= 0))
+        }) && (search.Length == 0 || searched.Any(column =>
+            FilterMatch.Contains(column.TextOf(column.FilterValueOf(item)) ?? "", search)))
             && (query is null || query(item));
     }
 

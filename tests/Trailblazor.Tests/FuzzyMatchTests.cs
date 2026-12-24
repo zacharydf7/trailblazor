@@ -56,4 +56,11 @@ public class FuzzyMatchTests
 
     [Fact]
     public void Find_ShouldReturnNull_WhenGivenAQueryOfSpaces() => Assert.Null(FuzzyMatch.Find("New tab", "  "));
+
+    [Fact]
+    public void Find_ShouldGiveThePlacesOfBothHalves_WhenTheQueryIsAnEmoji()
+    {
+        Assert.Equal([4, 5], FuzzyMatch.Find("Hut \U0001F3D4 map", "\U0001F3D4")!.Value.Places);
+        Assert.Equal([0, 7], FuzzyMatch.Find("Hut \U0001F3D4 map", "hm")!.Value.Places);
+    }
 }

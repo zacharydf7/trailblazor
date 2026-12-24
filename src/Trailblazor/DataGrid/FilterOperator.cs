@@ -2,7 +2,8 @@ using System.Text.Json.Serialization;
 
 namespace Trailblazor;
 
-/// <summary>How a <see cref="GridFilter"/> compares a column's values with its own.</summary>
+/// <summary>How a <see cref="GridFilter"/> compares a column's values with its own. A grid that filters its
+/// <see cref="TbDataGrid{TItem}.Items"/> ignores accents as well as case where a text operator ignores case.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<FilterOperator>))]
 public enum FilterOperator
 {

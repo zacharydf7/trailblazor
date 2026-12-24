@@ -7,9 +7,18 @@ namespace Trailblazor;
 // first, so Turkish "İ" becomes "i", then without accents, so "jose" finds "José".
 internal static class TextFold
 {
-    // Greek's final sigma becomes σ, the lowercase of Σ, so a word typed in capitals still matches.
-    public static string Fold(string text) => string.Concat(text.ToLower(CultureInfo.CurrentCulture)
-        .Replace('\u03C2', '\u03C3').Normalize(NormalizationForm.FormD).Where(letter => !IsAccent(letter)));
+    // Greek's final sigma becomes σ, the lowercase of Σ, so a word typed in capitals still matches. ASCII text has no
+    // accents to take off, so a grid that filters many rows skips that work for it.
+    public static string Fold(string text)
+    {
+        var lower = text.ToLower(CultureInfo.CurrentCulture);
+        return Ascii.IsValid(lower) ? lower : string.Concat(Valid(lower).Replace('\u03C2', '\u03C3')
+            .Normalize(NormalizationForm.FormD).Where(letter => !IsAccent(letter)));
+    }
+
+    // Normalize throws for half an emoji, which text cut at a length can end with, and for U+FFFE.
+    private static string Valid(string text) => text.Any(letter => char.IsSurrogate(letter) || letter == '\uFFFE')
+        ? string.Concat(text.EnumerateRunes()).Replace('\uFFFE', '\uFFFD') : text;
 
     public static bool Contains(string text, string query) =>
         Fold(text).Contains(Fold(query), StringComparison.Ordinal);

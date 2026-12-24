@@ -66,7 +66,8 @@
             </li>
             <li>
                 Text compares in lower case on both sides, so a filter ignores case whatever the database's collation,
-                as a grid given <code>Items</code> does. On SQLite, <code>lower</code> lowers only the letters A to Z
+                as a grid given <code>Items</code> does. That grid ignores accents too, while here "cafe" finds "Café"
+                only when the database's collation ignores them. On SQLite, <code>lower</code> lowers only the letters A to Z
                 in the column, while the typed text is lowered in full. So a capital such as É in a column never
                 matches, whatever case is typed, while a small é in a column matches whether É or é is typed.
             </li>

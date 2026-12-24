@@ -77,7 +77,7 @@ public abstract class TbColumnBase<TItem> : ComponentBase, IDisposable
     public bool Filterable { get; set; }
 
     /// <summary>The value rows filter by, when it isn't the <see cref="TbColumn{TItem, TValue}.Field"/>'s, such as a
-    /// name without accents. The filter still suits the field's type. Call the grid's
+    /// name along with its older name. The filter still suits the field's type. Call the grid's
     /// <see cref="TbDataGrid{TItem}.RefreshAsync()"/> when what it reads from outside the item changes.</summary>
     [Parameter]
     public Func<TItem, object?>? FilterBy { get; set; }

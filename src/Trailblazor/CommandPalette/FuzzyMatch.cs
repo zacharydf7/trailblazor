@@ -84,13 +84,18 @@ internal static class FuzzyMatch
     {
         var letters = new List<char>(text.Length);
         var places = new List<int>(text.Length);
-        for (var index = 0; index < text.Length; index++)
+        var index = 0;
+        foreach (var rune in text.EnumerateRunes())
         {
-            foreach (var letter in TextFold.Fold(text[index].ToString()))
+            // An emoji is two chars, each with a place of its own.
+            var folded = TextFold.Fold(rune.ToString());
+            for (var at = 0; at < folded.Length; at++)
             {
-                letters.Add(letter);
-                places.Add(index);
+                letters.Add(folded[at]);
+                places.Add(index + Math.Min(at, rune.Utf16SequenceLength - 1));
             }
+
+            index += rune.Utf16SequenceLength;
         }
 
         return (letters, places);

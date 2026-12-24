@@ -1,23 +1,17 @@
-@using System.Globalization
-@using System.Text
-
-@* Type "ecrins" or "crete" in the name filter: the filter reads each name without its accents. *@
-<TbDataGrid TItem="Trail" Items="Trails" AriaLabel="Alpine routes" KeySelector="trail => trail.Id">
-    <TbColumn Field="trail => trail.Name" Filterable FilterBy="trail => WithoutAccents(trail.Name)" />
-    <TbColumn Field="trail => trail.Country" Filterable />
+@* Type "cervino" or "sagarmatha" in the name filter: the filter reads each peak's local names too. *@
+<TbDataGrid TItem="Peak" Items="Peaks" AriaLabel="Peaks" KeySelector="peak => peak.Id">
+    <TbColumn Field="peak => peak.Name" Filterable FilterBy="@(peak => $"{peak.Name} {peak.LocalNames}")" />
+    <TbColumn Field="peak => peak.Height" Title="Height (m)" Filterable />
 </TbDataGrid>
 
 @code {
-    private static readonly Trail[] Trails =
+    private static readonly Peak[] Peaks =
     [
-        new(1, "Tour des Écrins", "France"),
-        new(2, "Crête de la Forclaz", "Switzerland"),
-        new(3, "Höhenweg am Lötschberg", "Switzerland"),
-        new(4, "Sentiero della Val Gardena", "Italy"),
+        new(1, "Matterhorn", "Cervino, Mont Cervin", 4478),
+        new(2, "Mount Everest", "Sagarmatha, Chomolungma", 8849),
+        new(3, "Mount McKinley", "Denali", 6190),
+        new(4, "Mount Cook", "Aoraki", 3724),
     ];
 
-    private static string WithoutAccents(string text) => new([.. text.Normalize(NormalizationForm.FormD)
-        .Where(letter => CharUnicodeInfo.GetUnicodeCategory(letter) != UnicodeCategory.NonSpacingMark)]);
-
-    private sealed record Trail(int Id, string Name, string Country);
+    private sealed record Peak(int Id, string Name, string LocalNames, int Height);
 }

@@ -15,10 +15,10 @@ internal static class FilterMatch
         {
             FilterOperator.IsEmpty => IsEmpty(value),
             FilterOperator.IsNotEmpty => !IsEmpty(value),
-            FilterOperator.Contains => compare.IndexOf(text() ?? "", wanted, CompareOptions.IgnoreCase) >= 0,
-            FilterOperator.DoesNotContain => compare.IndexOf(text() ?? "", wanted, CompareOptions.IgnoreCase) < 0,
-            FilterOperator.StartsWith => compare.IsPrefix(text() ?? "", wanted, CompareOptions.IgnoreCase),
-            FilterOperator.EndsWith => compare.IsSuffix(text() ?? "", wanted, CompareOptions.IgnoreCase),
+            FilterOperator.Contains => Contains(text() ?? "", wanted),
+            FilterOperator.DoesNotContain => !Contains(text() ?? "", wanted),
+            FilterOperator.StartsWith => StartsWith(text() ?? "", wanted),
+            FilterOperator.EndsWith => EndsWith(text() ?? "", wanted),
             // Typed text compares with the text of a value that isn't text, such as a time.
             FilterOperator.EqualTo or FilterOperator.NotEqualTo
                 when filter.Value is string && value is not (null or string) =>
@@ -41,6 +41,20 @@ internal static class FilterMatch
             },
         };
     }
+
+    // Each finds text without its accents too, as the library's other filters do. The culture's own comparison comes
+    // first, since it also takes a typed space for the no-break one in a French number.
+    public static bool Contains(string text, string wanted) =>
+        CultureInfo.CurrentCulture.CompareInfo.IndexOf(text, wanted, CompareOptions.IgnoreCase) >= 0
+        || TextFold.Contains(text, wanted);
+
+    private static bool StartsWith(string text, string wanted) =>
+        CultureInfo.CurrentCulture.CompareInfo.IsPrefix(text, wanted, CompareOptions.IgnoreCase)
+        || TextFold.Fold(text).StartsWith(TextFold.Fold(wanted), StringComparison.Ordinal);
+
+    private static bool EndsWith(string text, string wanted) =>
+        CultureInfo.CurrentCulture.CompareInfo.IsSuffix(text, wanted, CompareOptions.IgnoreCase)
+        || TextFold.Fold(text).EndsWith(TextFold.Fold(wanted), StringComparison.Ordinal);
 
     private static bool IsEmpty(object? value) => value is null or string { Length: 0 };
 

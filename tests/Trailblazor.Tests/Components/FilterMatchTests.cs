@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Trailblazor.Tests.Components;
 
 public class FilterMatchTests
@@ -8,6 +10,14 @@ public class FilterMatchTests
         { "Pine Hollow", "Pine Hollow", FilterOperator.DoesNotContain, "holl", false },
         { "Pine Hollow", "Pine Hollow", FilterOperator.StartsWith, "pine", true },
         { "Pine Hollow", "Pine Hollow", FilterOperator.EndsWith, "pine", false },
+        { "Café Ridge", "Café Ridge", FilterOperator.Contains, "CAFE", true },
+        { "Café Ridge", "Café Ridge", FilterOperator.DoesNotContain, "cafe r", false },
+        { "Élan Peak", "Élan Peak", FilterOperator.StartsWith, "elan", true },
+        { "Upper Café", "Upper Café", FilterOperator.EndsWith, "cafe", true },
+        { "Upper Café", "Upper Café", FilterOperator.StartsWith, "cafe", false },
+        { "Café Ridge", "Café Ridge", FilterOperator.EndsWith, "cafe", false },
+        // An exact match keeps accents, so it can tell two names apart.
+        { "Café", "Café", FilterOperator.EqualTo, "cafe", false },
         // The text operators read the shown text, such as a formatted date.
         { new DateOnly(2026, 5, 2), "5/2/2026", FilterOperator.Contains, "5/2", true },
         { null, null, FilterOperator.Contains, "a", false },
@@ -53,5 +63,23 @@ public class FilterMatchTests
         var matches = FilterMatch.Matches(value, () => text, new GridFilter("Column", op, wanted));
 
         Assert.Equal(expected, matches);
+    }
+
+    [Fact]
+    public void Matches_ShouldTakeATypedSpaceForANoBreakOne_WhenANumberIsFormattedInFrench()
+    {
+        var culture = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo("fr-FR");
+            var shown = 1234.ToString("N0", CultureInfo.CurrentCulture);
+
+            Assert.DoesNotContain(' ', shown);
+            Assert.True(FilterMatch.Matches(1234, () => shown, new GridFilter("Column", FilterOperator.Contains, "1 2")));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = culture;
+        }
     }
 }

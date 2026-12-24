@@ -298,13 +298,13 @@ public class DataGridExampleTests : DocsTest
     }
 
     [Fact]
-    public async Task FilterByExample_ShouldFindANameWithAccents_WhenItIsTypedWithout()
+    public async Task FilterByExample_ShouldFindAPeak_WhenItsLocalNameIsTyped()
     {
         var cut = Render<DataGridFilterByExample>();
 
-        await cut.Tb().Grid("Alpine routes").FilterAsync("Name", "ecrins");
+        await cut.Tb().Grid("Peaks").FilterAsync("Name", "cervino");
 
-        Assert.Equal(["Tour des Écrins"], Names(cut, "Alpine routes"));
+        Assert.Equal(["Matterhorn"], Names(cut, "Peaks"));
     }
 
     [Fact]
