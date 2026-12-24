@@ -332,6 +332,31 @@ public class NumberFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.False(await increase.IsVisibleAsync(), "The step buttons came back in a box too narrow for them.");
     }
 
+    // WebKit alone draws nothing new after a style sheet that is on its way, as one a component brings with it can be.
+    [Theory, InlineData("webkit")]
+    public async Task NumberField_ShouldCauseNoResizeLoopError_WhenItIsAddedWhileAStyleSheetLoads(string browser)
+    {
+        var page = await OpenAsync(browser, "/number-narrow");
+        var gate = Guid.NewGuid().ToString();
+        await page.EvaluateAsync("""
+            gate => {
+                window.errors = [];
+                addEventListener('error', event => errors.push(event.message));
+                document.body.prepend(Object.assign(document.createElement('link'),
+                    { rel: 'stylesheet', href: `slow.css?wait=0&gate=${gate}` }));
+            }
+            """, gate);
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Add a field" }).ClickAsync();
+        var added = page.GetByLabel("Added", new() { Exact = true });
+        await added.WaitForAsync(new() { State = WaitForSelectorState.Attached });
+        await page.WaitForTimeoutAsync(500);
+        await page.EvaluateAsync("gate => fetch(`open-gate?gate=${gate}`)", gate);
+
+        await Expect(added).ToBeVisibleAsync();
+        Assert.Empty(await page.EvaluateAsync<string[]>("() => window.errors"));
+    }
+
     private async Task<IPage> OpenStepAsync(string browser, BrowserNewContextOptions? options = null, string query = "")
     {
         var page = await OpenAsync(browser, "/number-step" + query, options);

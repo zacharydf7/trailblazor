@@ -14,8 +14,14 @@
 <div data-testid="clearable">
     <TbNumberField Label="Limit" @bind-Value="_limit" Clearable />
 </div>
+<button type="button" @onclick="() => _more = true">Add a field</button>
+@if (_more)
+{
+    <TbNumberField TValue="int" Label="Added" @bind-Value="_count" />
+}
 
 @code {
     private int _count = 120;
     private int? _limit;
+    private bool _more;
 }

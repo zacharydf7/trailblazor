@@ -175,7 +175,10 @@ document.addEventListener('contextmenu', event => {
 // squeezing the value out of sight. The input's own width decides, so Start and End content, size and density count.
 // While they're hidden, the buttons come back once the input has room for them and the digits.
 const buttonRoom = new WeakMap();
-const fits = watchSizes(entries => entries.forEach(({ target }) => fitStepButtons(target)));
+// Reading any width here makes WebKit lay out what waits for a late style sheet, and a size that changes inside this
+// callback is reported as a loop error. So a box with no size yet is left until the browser gives it one.
+const fits = watchSizes(entries => entries.filter(entry => entry.borderBoxSize[0].inlineSize > 0)
+    .forEach(({ target }) => fitStepButtons(target)));
 
 function fitStepButtons(control) {
     const input = control.querySelector(':scope > [data-part="input"]');
