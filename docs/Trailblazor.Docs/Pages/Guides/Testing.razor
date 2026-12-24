@@ -2337,6 +2337,13 @@
             the page without taking the shot.
         </TbText>
         <TbText>
+            A page that never settles fails the test after Playwright's timeout, 30 seconds by default. The message
+            names what the page was still waiting for: the font, the element still hovered, fading out or waiting to
+            hide, the animation and its element, or what on the page changed last, such as
+            <code>the page keeps changing (last change: the content of &lt;span class="stopwatch"&gt;)</code>. If the
+            browser has stopped drawing the page, the message says that instead.
+        </TbText>
+        <TbText>
             Neither kit saves the first copy for you. When the saved file is missing, write <code>cut.Markup</code> or
             the screenshot to it, look it over, and commit it; when the page changes on purpose, write it again.
         </TbText>

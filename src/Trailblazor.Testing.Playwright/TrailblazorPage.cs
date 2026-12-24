@@ -523,7 +523,8 @@ public sealed class TrailblazorPage(ILocator scope)
     /// (<c>data-leaving</c>), no tooltip or hover popover is waiting out its hide delay (<c>data-hiding</c>), no
     /// animation or transition that ends is running, and the page has gone two animation frames without a change (a
     /// script marking its component <c>data-ready</c> counts as one). An animation that repeats forever, such as a
-    /// spinner's, keeps running; <see cref="ScreenshotAsync"/> stops it for the shot.</summary>
+    /// spinner's, keeps running; <see cref="ScreenshotAsync"/> stops it for the shot. A page that doesn't settle within
+    /// Playwright's timeout throws a <see cref="TimeoutException"/> that says what it was still waiting for.</summary>
     public Task SettleAsync() => Settle.PageAsync(scope);
 
     /// <summary>Settles the page, as <see cref="SettleAsync"/> does, then takes a screenshot of what
