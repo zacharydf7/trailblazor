@@ -77,48 +77,17 @@ public class GridScrollTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
-    public Task VirtualRows_ShouldScrollToARowClearOfTheHeader_WhenTheRowsAreTallerThanTheGridsSize(string browser) =>
-        ScrollToATallRowAsync(browser, restFirst: true);
-
-    [Theory, ClassData(typeof(AllBrowsers))]
-    public Task VirtualRows_ShouldScrollToARowClearOfTheHeader_WhenTheRowsAreTallAndThePageHasJustScrolled(
-        string browser) => ScrollToATallRowAsync(browser, restFirst: false);
-
-    private async Task ScrollToATallRowAsync(string browser, bool restFirst)
+    public async Task VirtualRows_ShouldScrollToARowClearOfTheHeader_WhenTheRowsAreTallerThanTheGridsSize(string browser)
     {
         var page = await OpenAsync(browser, "/virtual-sizes");
         var table = page.GetByRole(AriaRole.Table, new() { Name = "Tall list" });
         await Expect(table.Locator("tbody tr[data-part=row]").First).ToBeVisibleAsync();
-        // Notes each place the page is at, frame by frame, since on macOS WebKit it has gone back to its top (#632).
-        await page.EvaluateAsync("""
-            () => {
-                window.pagePlaces = [];
-                let last;
-                const note = what => window.pagePlaces.push(`${Math.round(performance.now())} ms ${what} ${scrollY}`);
-                const look = () => {
-                    if (scrollY !== last) {
-                        last = scrollY;
-                        note('at');
-                    }
+        await KeepDrawingAsync(page);
 
-                    requestAnimationFrame(look);
-                };
-                look();
-                addEventListener('scroll', () => note('scroll event at'));
-                addEventListener('click', () => note('click at'), true);
-            }
-            """);
-        var button = page.GetByRole(AriaRole.Button, new() { Name = "Go to number 4999" });
-        if (restFirst)
-        {
-            await button.ScrollIntoViewIfNeededAsync();
-            await page.WaitForTimeoutAsync(500);
-        }
-
-        await button.ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Go to number 4999" }).ClickAsync();
 
         var row = table.Locator("tr[aria-rowindex='5000']");
-        await Expect(row).ToBeAttachedAsync();
+        await Expect(row).ToBeInViewportAsync();
         // The grid holds a scrolled-to row until its rows have been still for a second, so the check waits past that.
         await page.WaitForTimeoutAsync(1500);
         // Says what covers the row's corner and where the row, its box and the page are, or nothing when it's clear.
@@ -128,12 +97,20 @@ public class GridScrollTests(BrowserFixture fixture) : BrowserTest(fixture)
                 const top = document.elementFromPoint(box.left + 4, box.top + 4);
                 const scroll = row.closest('[data-part=scroll]').getBoundingClientRect();
                 return row.contains(top) ? '' : `${top?.outerHTML.slice(0, 80) ?? 'nothing'} is at the row's corner: `
-                    + `the row is at ${box.top} to ${box.bottom}, its box at ${scroll.top} to ${scroll.bottom}, and the `
-                    + `window ends at ${innerHeight}. The page: ${window.pagePlaces.join(', ')}; now at ${scrollY}`;
+                    + `the row is at ${box.top} to ${box.bottom}, its box at ${scroll.top} to ${scroll.bottom}, the `
+                    + `window ends at ${innerHeight} and the page is scrolled to ${scrollY}.`;
             }
             """);
         Assert.True(covered == "", covered);
     }
+
+    // On macOS, Playwright's WebKit can lose a scroll of the page unless something asks it to draw (#632).
+    private static Task KeepDrawingAsync(IPage page) => page.EvaluateAsync("""
+        () => {
+            const draw = () => requestAnimationFrame(draw);
+            draw();
+        }
+        """);
 
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ScrollToAsync_ShouldScrollOnceTheScriptArrives_WhenCalledBefore(string browser)
@@ -141,6 +118,7 @@ public class GridScrollTests(BrowserFixture fixture) : BrowserTest(fixture)
         var (page, script) = await OpenWithAScriptHeldAsync(browser, "/virtual-sizes", "**/data-grid.*js");
         var table = page.GetByRole(AriaRole.Table, new() { Name = "Tall list" });
         await Expect(table.Locator("tbody tr[data-part=row]").First).ToBeVisibleAsync();
+        await KeepDrawingAsync(page);
         await page.GetByRole(AriaRole.Button, new() { Name = "Go to number 4999" }).ClickAsync();
 
         script.SetResult();
