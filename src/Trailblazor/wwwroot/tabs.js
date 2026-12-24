@@ -15,19 +15,19 @@ export function attachTabs(list, order, followsSelection) {
     }
 
     const reorderable = () => 'reorderable' in list.dataset;
-    // One move at a time, so the next counts from the order the app's answer to the last one leaves.
-    let moving = false;
     let moved = null;
+    // One move at a time, so the next counts from the order the app's answer to the last one leaves. The list carries
+    // data-moving until that answer arrives, which tests wait for before the next key.
     const move = (tab, method, ...args) => {
-        if (moving) {
+        if ('moving' in list.dataset) {
             return;
         }
 
-        moving = true;
+        list.dataset.moving = '';
         const at = [...list.children].indexOf(tab);
         moved = { tab, at };
         callDotNet(order, method, ...args).finally(() => {
-            moving = false;
+            delete list.dataset.moving;
             // A move the app didn't make leaves the tab in place, and no order report will come to clear it.
             const headers = headerIds();
             if (moved?.tab === tab && headers.indexOf(tab.id) === at

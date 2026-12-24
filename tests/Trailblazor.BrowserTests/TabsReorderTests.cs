@@ -225,12 +225,15 @@ public class TabsReorderTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(Tabs(page, "Day plan")).ToHaveTextAsync(["Trailhead", "Lookout", "Falls", "Lake"]);
         await Expect(falls).ToBeFocusedAsync();
         await Expect(Announced(page)).ToHaveTextAsync("Falls moved to position 3 of 4.");
+        await Expect(List(page, "Day plan")).Not.ToHaveAttributeAsync("data-moving", "");
         await page.Keyboard.PressAsync("Alt+Shift+Home");
         await Expect(Tabs(page, "Day plan")).ToHaveTextAsync(["Falls", "Trailhead", "Lookout", "Lake"]);
         await Expect(falls).ToBeFocusedAsync();
+        await Expect(List(page, "Day plan")).Not.ToHaveAttributeAsync("data-moving", "");
         await page.Keyboard.PressAsync("Alt+Shift+End");
         await Expect(Tabs(page, "Day plan")).ToHaveTextAsync(["Trailhead", "Lookout", "Lake", "Falls"]);
         await Expect(falls).ToBeFocusedAsync();
+        await Expect(List(page, "Day plan")).Not.ToHaveAttributeAsync("data-moving", "");
         await page.Keyboard.PressAsync("Alt+Shift+ArrowLeft");
         // Keys across the row move nothing.
         await Expect(Tabs(page, "Day plan")).ToHaveTextAsync(["Trailhead", "Lookout", "Falls", "Lake"]);
@@ -302,6 +305,7 @@ public class TabsReorderTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Keyboard.PressAsync("Alt+Shift+ArrowDown");
         await Expect(page.GetByTestId("packs")).ToHaveTextAsync("Food, Shelter, Water");
         await Expect(Tab(page, "Packing", "Water")).ToBeFocusedAsync();
+        await Expect(List(page, "Packing")).Not.ToHaveAttributeAsync("data-moving", "");
         await page.Keyboard.PressAsync("Alt+Shift+ArrowLeft");
         await page.Keyboard.PressAsync("Alt+Shift+ArrowUp");
 
@@ -324,6 +328,18 @@ public class TabsReorderTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(leg).ToBeInViewportAsync(new() { Ratio = 0.99f });
         var (row, moved) = ((await List(page, "Long trip").BoundingBoxAsync())!, (await leg.BoundingBoxAsync())!);
         Assert.True(moved.X + moved.Width <= row.X + row.Width + 1, "The moved tab is past the row's end.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Helper_ShouldReturnOnceTheDialogOpens_WhenOnReorderAsksWithADialog(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+
+        await page.Tb().Tabs("Asked plan").MoveAsync("Breakfast", 1);
+
+        await Expect(page.GetByTestId("meals")).ToHaveTextAsync("Breakfast, Lunch, Dinner");
+        await page.Tb().Dialog("Move this meal?").ChooseAsync("Move");
+        await Expect(page.GetByTestId("meals")).ToHaveTextAsync("Lunch, Breakfast, Dinner");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

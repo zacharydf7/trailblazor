@@ -20086,7 +20086,9 @@ public static class ExampleCatalog
             DataParts =
             [
                 new("list", "The row of tabs, with `data-more-left` and `data-more-right` on the sides that fade, "
-                    + "and `data-reorderable` with `Reorderable` once the page is interactive. Where the browser "
+                    + "and `data-reorderable` with `Reorderable` once the page is interactive. It has `data-moving` "
+                    + "from a move key or drop until it can take the next one, so a test that presses the keys itself "
+                    + "waits for that to go. Where the browser "
                     + "supports anchor positioning and colors aren't forced, its `::after` is the selected tab's line "
                     + "in `Text` and `Outlined` tabs, and the copy of the pill's fill that slides to a newly selected "
                     + "tab in `Soft` and `Filled` tabs."),

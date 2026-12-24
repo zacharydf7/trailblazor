@@ -111,6 +111,8 @@ public sealed class TbTabsLocator(ILocator scope, ILocator tabs)
         while (from != index)
         {
             var key = index == 0 ? "Home" : index == last ? "End" : index < from ? back : forward;
+            // The script ignores a move key until the answer to the last move has reached it.
+            await Assertions.Expect(List).Not.ToHaveAttributeAsync("data-moving", "");
             await Commit.WaitAsync(List, async () =>
             {
                 await button.PressAsync($"Alt+Shift+{key}");
