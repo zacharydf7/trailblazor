@@ -104,10 +104,13 @@ public class GridScrollTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.True(covered == "", covered);
     }
 
-    // On macOS, Playwright's WebKit can lose a scroll of the page unless something asks it to draw (#632).
+    // On macOS, Playwright's WebKit can lose a page scroll unless each frame reads the scroll position (#632).
     private static Task KeepDrawingAsync(IPage page) => page.EvaluateAsync("""
         () => {
-            const draw = () => requestAnimationFrame(draw);
+            const draw = () => {
+                window.lastPagePlace = scrollY;
+                requestAnimationFrame(draw);
+            };
             draw();
         }
         """);
