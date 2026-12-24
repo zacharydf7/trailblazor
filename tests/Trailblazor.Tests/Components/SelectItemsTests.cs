@@ -314,6 +314,18 @@ public class SelectItemsTests : BunitContext
     }
 
     [Fact]
+    public async Task Find_ShouldFindNothing_WhenTheItemsDropTo100BeforeTheTypedTextArrives()
+    {
+        var cut = RenderLong(count: 150, value: null);
+        cut.Render(parameters => parameters.Add(select => select.Items,
+            Enumerable.Range(1, 100).Select(id => new Trail(id, $"Trail {id}")).ToList()));
+
+        Assert.Equal(-1, await cut.InvokeAsync(() => Toggle().OnFind(-1, "trail 9")));
+
+        Assert.False(Renderer.UnhandledException.IsCompleted);
+    }
+
+    [Fact]
     public async Task Find_ShouldGiveADisabledMatchsPlace_WhenItSaysWhyItIsDisabled()
     {
         var cut = RenderLong(count: 150, value: null);

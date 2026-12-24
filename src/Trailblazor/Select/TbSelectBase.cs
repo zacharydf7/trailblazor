@@ -432,11 +432,11 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
         return Task.CompletedTask;
     }
 
-    // The script calls this only for a virtualized list, so _shown is never null.
-    private Task<int> OnFindAsync(int from, string typed) => Task.FromResult(Typeahead.Find(_shown!.Count,
-        place => _shown[place].Option.Text,
-        place => _shown[place].Option is { Reason: null } option && (option.Disabled || Blocks(option.Value)), from,
-        typed));
+    // The items can drop to too few for a virtualized list while the script's call is on its way.
+    private Task<int> OnFindAsync(int from, string typed) => Task.FromResult(_shown is null ? -1
+        : Typeahead.Find(_shown.Count, place => _shown[place].Option.Text,
+            place => _shown[place].Option is { Reason: null } option && (option.Disabled || Blocks(option.Value)), from,
+            typed));
 
     private readonly record struct ShownOption(int Index, ItemOption Option);
 

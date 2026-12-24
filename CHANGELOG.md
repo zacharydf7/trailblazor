@@ -190,6 +190,7 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 #### 2026-12-24
 
 - The packages work in an app on .NET 11 as well as .NET 10. Before, a `TbForm` there threw a `MissingMethodException` as it rendered, and a `double` such as 0.15 became 0.1499999999999999944 in a `TbSlider`'s value or a `[Range]` limit in `TbModelFields`, and matched no `decimal` 0.15 in `QueryGroup.ToExpression` (#1111).
+- Typing in a `TbSelect` or `TbMultiSelect` just as its `Items` drop from over 100 to 100 or fewer no longer throws a `NullReferenceException`, which ended the page's circuit (#449).
 - On .NET 11, filtering a virtualized `TbDataGrid` that is scrolled down, and whose `DataProvider` doesn't count its rows, shows the rows that match. Before, the grid went blank. So did a `TbVirtualList` with a `PageProvider` when it was refreshed after its items shrank to a few (#1111).
 - In a test on .NET 11, `TbGridDriver`'s helpers that take a row, such as `ExpandAsync` and `EditCellAsync`, find one far down a virtualized grid. Before, they failed with "No row has a cell that reads …" (#1111).
 - A `TbPieChart` in a container sized to its content, such as a float, an inline block or an absolutely positioned panel, has its full `Diameter` where there is room, with its legend beside it. Before, it shrank to the width of its title or legend (#1097).
