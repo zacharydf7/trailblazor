@@ -194,6 +194,7 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 - When `page.Tb().SettleAsync()` or `ScreenshotAsync` times out, the message says what the page was still waiting for, such as a font, an animation and its element, or the part of the page that keeps changing (#1107).
 - In WebAssembly, when a `TbPdfViewer`'s `OnSelectionChanged` handler moves focus, focus stays where the handler put it after the user presses a locked region. Before, the browser moved focus back to the region right after (#632).
 - `TbDataGrid` makes its scroll box a Tab stop before it sets `data-ready`, not a frame later, so an axe check that waits for the mark no longer reports `scrollable-region-focusable` now and then (#1103).
+- When a `TbMenu` opens before its script has loaded and one of its items is focused, as a test or assistive technology can do, the item keeps the focus. Before, the script moved it to the first item, so Enter could choose the wrong one (#1101).
 
 #### 2026-12-11
 

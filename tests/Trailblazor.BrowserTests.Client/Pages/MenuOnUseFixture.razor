@@ -7,6 +7,7 @@
 </TbMenu>
 <TbMenu Label="More" AttachOnFirstUse>
     <TbMenuItem>Print</TbMenuItem>
+    <TbMenuItem>Share</TbMenuItem>
 </TbMenu>
 <input aria-label="Notes" @oninput="@(() => _heard.Add("Notes"))" />
 <output data-testid="heard">@string.Join(", ", _heard)</output>

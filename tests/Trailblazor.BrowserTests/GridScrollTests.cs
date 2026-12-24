@@ -119,9 +119,9 @@ public class GridScrollTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await page.EvaluateAsync("""
             () => {
-                const start = scrollY;
-                window.pageMoved = false;
-                document.addEventListener('scroll', () => window.pageMoved ||= scrollY !== start);
+                const isLast = element => element.closest('tr')?.ariaRowIndex === '5001';
+                document.addEventListener('wheel',
+                    () => window.rowCameFirst ??= isLast(document.activeElement), { capture: true });
             }
             """);
         await page.Keyboard.PressAsync("Control+End");
@@ -129,16 +129,15 @@ public class GridScrollTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         // The grid gives up on a row that hasn't come after five seconds, so the check waits past that.
         await page.WaitForTimeoutAsync(6500);
-        // The last row stays out of sight. When its focus scrolled the page first, the wheel scrolls the page back
-        // instead of the grid, and the row keeps focus. Otherwise focus stays where the wheel left it: on the page, or
-        // on the first row's cell if it's still drawn.
+        // The last row stays out of sight. A row that came before the wheel keeps the focus it took. Otherwise focus
+        // stays where the wheel left it: on the page, or on the first row's cell if it's still drawn.
         Assert.True(await grid.EvaluateAsync<bool>("""
             grid => {
                 const box = grid.closest('[data-part=scroll]').getBoundingClientRect();
                 const last = grid.querySelector("tr[aria-rowindex='5001']")?.getBoundingClientRect();
                 const focused = document.activeElement;
                 return (!last || last.top >= Math.min(box.bottom, innerHeight) || last.bottom <= Math.max(box.top, 0))
-                    && (window.pageMoved || !grid.contains(focused) || focused.closest('tr')?.ariaRowIndex === '2');
+                    && (window.rowCameFirst || !grid.contains(focused) || focused.closest('tr')?.ariaRowIndex === '2');
             }
             """));
     }

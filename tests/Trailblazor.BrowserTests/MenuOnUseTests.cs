@@ -75,6 +75,30 @@ public class MenuOnUseTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Menu_ShouldLeaveFocusOnTheItem_WhenItIsReachedBeforeTheScriptArrives(string browser)
+    {
+        var arrive = new TaskCompletionSource();
+        var page = await OpenAsync(browser, "/menu-on-use");
+        await page.RouteAsync("**/menu*.js", async route =>
+        {
+            await arrive.Task;
+            await route.ContinueAsync();
+        });
+        var more = page.GetByRole(AriaRole.Button, new() { Name = "More", Exact = true });
+        await Expect(more).ToHaveAttributeAsync("data-attach-on-use", "");
+        await more.HoverAsync();
+        await Expect(more).ToHaveAttributeAsync("popovertarget", new Regex("."));
+        await more.ClickAsync();
+        var item = page.GetByRole(AriaRole.Menuitem, new() { Name = "Share" });
+
+        await item.FocusAsync();
+        arrive.SetResult();
+
+        await Expect(more).ToHaveAttributeAsync("aria-expanded", "true");
+        await Expect(item).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Menu_ShouldStayClosed_WhenTheFocusMovesOnBeforeTheMenuIsDrawn(string browser)
     {
         // WebAssembly draws the menu at once, so only over a circuit can the focus move on before it's drawn.

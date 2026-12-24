@@ -392,9 +392,13 @@ function attachLists(menu, events, hooks) {
         }
 
         if (open) {
-            // A submenu the pointer opened leaves focus where it was, as the pointer may only be passing through.
-            if (!openedByHover.delete(list)) {
-                focusItem(list, list === menu ? hooks.firstItem() : 0);
+            // A submenu the pointer opened leaves focus where it was, as the pointer may only be passing through. So does
+            // a list whose items the focus reached before this ran, as when the script arrives after the menu opened.
+            const reached = !reopened && list.contains(list.ownerDocument.activeElement);
+            // Asked at every opening, since it also forgets that ArrowUp opened the menu.
+            const first = list === menu ? hooks.firstItem() : 0;
+            if (!openedByHover.delete(list) && !reached) {
+                focusItem(list, first);
             }
 
             return;
