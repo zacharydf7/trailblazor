@@ -82,6 +82,13 @@ public class GridScrollTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await OpenAsync(browser, "/virtual-sizes");
         var table = page.GetByRole(AriaRole.Table, new() { Name = "Tall list" });
         await Expect(table.Locator("tbody tr[data-part=row]").First).ToBeVisibleAsync();
+        await page.EvaluateAsync("""
+            () => {
+                window.pageScrolls = [];
+                addEventListener('scroll', () => window.pageScrolls.push(
+                    `${Math.round(performance.now())} ms: ${scrollY} of ${document.documentElement.scrollHeight}`));
+            }
+            """);
 
         await page.GetByRole(AriaRole.Button, new() { Name = "Go to number 4999" }).ClickAsync();
 
@@ -97,7 +104,8 @@ public class GridScrollTests(BrowserFixture fixture) : BrowserTest(fixture)
                 const scroll = row.closest('[data-part=scroll]').getBoundingClientRect();
                 return row.contains(top) ? '' : `${top?.outerHTML.slice(0, 80) ?? 'nothing'} is at the row's corner: `
                     + `the row is at ${box.top} to ${box.bottom}, its box at ${scroll.top} to ${scroll.bottom}, and the `
-                    + `window ends at ${innerHeight}`;
+                    + `window ends at ${innerHeight}. Page scrolls: `
+                    + `${window.pageScrolls.join(', ') || 'none'}`;
             }
             """);
         Assert.True(covered == "", covered);

@@ -89,7 +89,8 @@ public class TimelineTests(BrowserFixture fixture) : BrowserTest(fixture)
             }
             """);
         await page.Keyboard.DownAsync("ArrowLeft");
-        await Expect(status).ToHaveJSPropertyAsync("scrollLeft", 0);
+        // WebKit on macOS stretches the list past its start while the key is held, so scrollLeft goes below 0.
+        await page.WaitForFunctionAsync("() => document.querySelector('[aria-label=\"Order status\"]').scrollLeft <= 0");
         await page.Keyboard.UpAsync("ArrowLeft");
     }
 
