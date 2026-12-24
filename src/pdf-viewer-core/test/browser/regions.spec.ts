@@ -446,6 +446,23 @@ test.describe("moving and resizing", () => {
     await expect(page.locator("[data-handle]")).toHaveCount(0);
   });
 
+  test("press_ShouldLeaveFocusWhereTheAppPutIt_WhenLockedRegionIsChosen", async ({ page }) => {
+    const viewer = await openViewer(page);
+    await viewer.addRegion({ id: "a", page: 1, rect: start, locked: true });
+    // An app in WebAssembly hears of a selection in a microtask, before the browser's own focus change at mousedown.
+    await viewer.host.evaluate((element) => {
+      const field = document.createElement("input");
+      field.setAttribute("aria-label", "Total");
+      element.after(field);
+      element.addEventListener("tb-pdf-selection-change", () => queueMicrotask(() => field.focus()));
+    });
+
+    await viewer.region("a").click();
+
+    await expect(viewer.region("a")).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("textbox", { name: "Total" })).toBeFocused();
+  });
+
   test("handle_ShouldResizeFromThatCorner_WhenDragged", async ({ page }) => {
     const viewer = await openViewer(page);
     await viewer.addRegion({ id: "a", page: 1, rect: start });

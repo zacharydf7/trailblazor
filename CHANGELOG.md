@@ -192,6 +192,7 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 - Pressing a button below a `TbDataGrid` whose row is being edited clicks it. Before, in WebAssembly or on a quick server connection, the press ended the edit and the row shrank, which moved the button out from under the pointer before the click (#632).
 - In WebAssembly, tapping a `TbNumberField` step button that is off at a limit no longer steps when the field holds typed text that isn't committed yet. Before, the tap's blur committed the text and turned the button on in time for the tap's own click (#632).
 - When `page.Tb().SettleAsync()` or `ScreenshotAsync` times out, the message says what the page was still waiting for, such as a font, an animation and its element, or the part of the page that keeps changing (#1107).
+- In WebAssembly, when a `TbPdfViewer`'s `OnSelectionChanged` handler moves focus, focus stays where the handler put it after the user presses a locked region. Before, the browser moved focus back to the region right after (#632).
 
 #### 2026-12-11
 

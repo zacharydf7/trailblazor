@@ -244,11 +244,14 @@ export class InteractionController {
       this.#endCarry();
     }
     if (gesture) {
-      event.preventDefault();
       page.element.setPointerCapture(event.pointerId);
       this.#startGesture(page, event.pointerId);
     }
-    // Starting a gesture prevents the browser's default, including moving focus, so arrow keys need this after a click.
+    // The browser would move focus only at mousedown, after an application in WebAssembly has heard of the selection and
+    // may have moved focus itself.
+    if (gesture || focus !== undefined) {
+      event.preventDefault();
+    }
     if (focus !== undefined) {
       page.regions.focus(focus);
     }

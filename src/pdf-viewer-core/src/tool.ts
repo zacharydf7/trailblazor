@@ -53,7 +53,7 @@ export type Preview =
 export interface PressResult {
   /** Whether a gesture started. The pointer's moves and release then go to the tool. */
   gesture: boolean;
-  /** A region to focus. Starting a gesture stops the browser from moving focus, so the tool asks for it here. */
+  /** A region to focus. A press that asks for it stops the browser from moving focus itself. */
   focus?: string;
 }
 
