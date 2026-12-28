@@ -109,6 +109,20 @@ Trailblazor.PdfViewer.PdfErrorCode.PasswordIncorrect = 4 -> Trailblazor.PdfViewe
 Trailblazor.PdfViewer.PdfErrorCode.PasswordRequired = 3 -> Trailblazor.PdfViewer.PdfErrorCode
 Trailblazor.PdfViewer.PdfErrorCode.Render = 6 -> Trailblazor.PdfViewer.PdfErrorCode
 Trailblazor.PdfViewer.PdfErrorCode.Unknown = 0 -> Trailblazor.PdfViewer.PdfErrorCode
+Trailblazor.PdfViewer.PdfGuide
+Trailblazor.PdfViewer.PdfGuide.<Clone>$() -> Trailblazor.PdfViewer.PdfGuide!
+Trailblazor.PdfViewer.PdfGuide.Axis.get -> Trailblazor.PdfViewer.PdfGuideAxis
+Trailblazor.PdfViewer.PdfGuide.Axis.init -> void
+Trailblazor.PdfViewer.PdfGuide.Deconstruct(out Trailblazor.PdfViewer.PdfGuideAxis Axis, out double Fraction) -> void
+Trailblazor.PdfViewer.PdfGuide.Equals(Trailblazor.PdfViewer.PdfGuide? other) -> bool
+Trailblazor.PdfViewer.PdfGuide.Fraction.get -> double
+Trailblazor.PdfViewer.PdfGuide.Fraction.init -> void
+Trailblazor.PdfViewer.PdfGuide.LineStyle.get -> Trailblazor.PdfViewer.PdfBorderStyle?
+Trailblazor.PdfViewer.PdfGuide.LineStyle.init -> void
+Trailblazor.PdfViewer.PdfGuide.PdfGuide(Trailblazor.PdfViewer.PdfGuideAxis Axis, double Fraction) -> void
+Trailblazor.PdfViewer.PdfGuideAxis
+Trailblazor.PdfViewer.PdfGuideAxis.Horizontal = 1 -> Trailblazor.PdfViewer.PdfGuideAxis
+Trailblazor.PdfViewer.PdfGuideAxis.Vertical = 0 -> Trailblazor.PdfViewer.PdfGuideAxis
 Trailblazor.PdfViewer.PdfKeyModifier
 Trailblazor.PdfViewer.PdfKeyModifier.Alt = 1 -> Trailblazor.PdfViewer.PdfKeyModifier
 Trailblazor.PdfViewer.PdfKeyModifier.Control = 0 -> Trailblazor.PdfViewer.PdfKeyModifier
@@ -146,6 +160,8 @@ Trailblazor.PdfViewer.PdfRegion.EditableWhenReadOnly.init -> void
 Trailblazor.PdfViewer.PdfRegion.Equals(Trailblazor.PdfViewer.PdfRegion? other) -> bool
 Trailblazor.PdfViewer.PdfRegion.FocusOrder.get -> int
 Trailblazor.PdfViewer.PdfRegion.FocusOrder.init -> void
+Trailblazor.PdfViewer.PdfRegion.Guides.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.PdfGuide!>?
+Trailblazor.PdfViewer.PdfRegion.Guides.init -> void
 Trailblazor.PdfViewer.PdfRegion.Hidden.get -> bool
 Trailblazor.PdfViewer.PdfRegion.Hidden.init -> void
 Trailblazor.PdfViewer.PdfRegion.Id.get -> string!
@@ -554,6 +570,9 @@ override Trailblazor.PdfViewer.PdfDrawDefaults.ToString() -> string!
 override Trailblazor.PdfViewer.PdfError.Equals(object? obj) -> bool
 override Trailblazor.PdfViewer.PdfError.GetHashCode() -> int
 override Trailblazor.PdfViewer.PdfError.ToString() -> string!
+override Trailblazor.PdfViewer.PdfGuide.Equals(object? obj) -> bool
+override Trailblazor.PdfViewer.PdfGuide.GetHashCode() -> int
+override Trailblazor.PdfViewer.PdfGuide.ToString() -> string!
 override Trailblazor.PdfViewer.PdfLength.GetHashCode() -> int
 override Trailblazor.PdfViewer.PdfOutlineItem.Equals(object? obj) -> bool
 override Trailblazor.PdfViewer.PdfOutlineItem.GetHashCode() -> int
@@ -614,6 +633,8 @@ static Trailblazor.PdfViewer.PdfDrawDefaults.operator !=(Trailblazor.PdfViewer.P
 static Trailblazor.PdfViewer.PdfDrawDefaults.operator ==(Trailblazor.PdfViewer.PdfDrawDefaults? left, Trailblazor.PdfViewer.PdfDrawDefaults? right) -> bool
 static Trailblazor.PdfViewer.PdfError.operator !=(Trailblazor.PdfViewer.PdfError? left, Trailblazor.PdfViewer.PdfError? right) -> bool
 static Trailblazor.PdfViewer.PdfError.operator ==(Trailblazor.PdfViewer.PdfError? left, Trailblazor.PdfViewer.PdfError? right) -> bool
+static Trailblazor.PdfViewer.PdfGuide.operator !=(Trailblazor.PdfViewer.PdfGuide? left, Trailblazor.PdfViewer.PdfGuide? right) -> bool
+static Trailblazor.PdfViewer.PdfGuide.operator ==(Trailblazor.PdfViewer.PdfGuide? left, Trailblazor.PdfViewer.PdfGuide? right) -> bool
 static Trailblazor.PdfViewer.PdfLength.Css(string! length) -> Trailblazor.PdfViewer.PdfLength
 static Trailblazor.PdfViewer.PdfLength.PageUnits(double units) -> Trailblazor.PdfViewer.PdfLength
 static Trailblazor.PdfViewer.PdfLength.implicit operator Trailblazor.PdfViewer.PdfLength(string! cssLength) -> Trailblazor.PdfViewer.PdfLength

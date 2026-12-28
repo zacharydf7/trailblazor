@@ -3391,6 +3391,8 @@ Trailblazor.SchedulerLabels.Month.get -> string?
 Trailblazor.SchedulerLabels.Month.init -> void
 Trailblazor.SchedulerLabels.More.get -> string?
 Trailblazor.SchedulerLabels.More.init -> void
+Trailblazor.SchedulerLabels.MoreCount.get -> string?
+Trailblazor.SchedulerLabels.MoreCount.init -> void
 Trailblazor.SchedulerLabels.MoveHint.get -> string?
 Trailblazor.SchedulerLabels.MoveHint.init -> void
 Trailblazor.SchedulerLabels.Moved.get -> string?
@@ -3969,6 +3971,8 @@ Trailblazor.TbActionColumn<TItem>.ChildContent.set -> void
 Trailblazor.TbActionColumn<TItem>.Size.get -> Trailblazor.Size
 Trailblazor.TbActionColumn<TItem>.Size.set -> void
 Trailblazor.TbActionColumn<TItem>.TbActionColumn() -> void
+Trailblazor.TbActionColumn<TItem>.Variant.get -> Trailblazor.Variant
+Trailblazor.TbActionColumn<TItem>.Variant.set -> void
 Trailblazor.TbAiPrompt
 Trailblazor.TbAiPrompt.Disabled.get -> bool
 Trailblazor.TbAiPrompt.Disabled.set -> void
@@ -9755,6 +9759,7 @@ const Trailblazor.TbStrings.SchedulerJoin = "Scheduler.Join" -> string!
 const Trailblazor.TbStrings.SchedulerLastDay = "Scheduler.LastDay" -> string!
 const Trailblazor.TbStrings.SchedulerMonth = "Scheduler.Month" -> string!
 const Trailblazor.TbStrings.SchedulerMore = "Scheduler.More" -> string!
+const Trailblazor.TbStrings.SchedulerMoreCount = "Scheduler.MoreCount" -> string!
 const Trailblazor.TbStrings.SchedulerMoveHint = "Scheduler.MoveHint" -> string!
 const Trailblazor.TbStrings.SchedulerMoved = "Scheduler.Moved" -> string!
 const Trailblazor.TbStrings.SchedulerNextDay = "Scheduler.NextDay" -> string!
