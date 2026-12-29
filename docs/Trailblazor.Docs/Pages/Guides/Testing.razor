@@ -2414,6 +2414,15 @@
                 written as markup over several lines is found by its words.
             </li>
             <li>
+                A part the browser lays out as a box of its own, such as a chip, a <code>div</code> or an element in a
+                <code>TbStack</code>, is read with a space on each side, so an option with an "Allowed" and a "High
+                Risk" chip reads "Allowed High Risk" even with no space between them in the markup. A word that's partly
+                bold stays one word inside an element such as a <code>span</code>, but not directly in an option, which
+                lays out each element in it as a box: <code>&lt;b&gt;Gui&lt;/b&gt;de</code> there reads "Gui de". The
+                Playwright helpers go by the page's styles. bUnit has none, so its helpers go by HTML's block elements
+                and Trailblazor's stylesheets, and don't see your app's own CSS.
+            </li>
+            <li>
                 Anything marked <code>aria-hidden</code> is left out, so a name beside an icon is found by its words.
             </li>
             <li>A label still names its field when it's <code>aria-hidden</code> itself.</li>

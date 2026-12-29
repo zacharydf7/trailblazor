@@ -16,7 +16,9 @@ internal static class Lookup
         const text = node => [...node.childNodes].map(child => child.nodeType === 3 ? child.data
             : child.nodeType !== 1 || child.getAttribute('aria-hidden') === 'true' || child.hasAttribute('hidden')
                 ? '' : child.getAttribute('aria-label') ? ` ${child.getAttribute('aria-label')} `
-                : child.localName === 'img' ? ` ${child.getAttribute('alt') ?? ''} ` : text(child)).join('');
+                : child.localName === 'img' ? ` ${child.getAttribute('alt') ?? ''} `
+                : child.localName !== 'br' && getComputedStyle(child).display === 'inline' ? text(child)
+                : ` ${text(child)} `).join('');
         const words = value => value.split(/[ \t\n\f\r]+/).filter(word => word).join(' ');
         const own = element => words(element.getAttribute('aria-label')
             ?? (element.getAttribute('aria-hidden') === 'true' ? '' : text(element)));
@@ -82,11 +84,12 @@ internal static class Lookup
     }
 
     // A pattern for these words with any whitespace between and around them, since a text locator sees the markup's
-    // line breaks and indents. Unlike a name, it counts text hidden from screen readers.
+    // line breaks and indents, and no space beside a part such as a chip, where a name has one. Unlike a name, it
+    // counts text hidden from screen readers.
     public static Regex Whole(string text)
     {
         var words = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(Regex.Escape);
-        return new($@"^\s*{string.Join(@"\s+", words)}\s*$");
+        return new($@"^\s*{string.Join(@"\s*", words)}\s*$");
     }
 
     private static async Task WaitAsync(ILocator found, string missing, Func<Task<string[]>> present, string kind,

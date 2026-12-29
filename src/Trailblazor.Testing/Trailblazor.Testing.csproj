@@ -13,6 +13,13 @@
                       VersionOverride="$(TimeProviderTestingMinimum)" />
   </ItemGroup>
 
+  <!-- The bUnit helpers read these stylesheets to tell which parts a browser lays out as boxes. The bundle, written
+       as Trailblazor builds, only repeats them. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\Trailblazor\wwwroot\*.css" Exclude="..\Trailblazor\wwwroot\trailblazor.bundle.css"
+                      LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="Trailblazor.Tests" />
   </ItemGroup>

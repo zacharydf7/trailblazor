@@ -124,7 +124,8 @@ internal static class Choices
 
     // The text a name takes from what an element holds, in order, as a browser takes it: an element inside that has
     // an aria-label, such as an avatar, counts with that label, an image with its alternative text, and what is
-    // aria-hidden or hidden doesn't count.
+    // aria-hidden or hidden doesn't count. What the browser lays out as a box of its own, such as a chip, has a
+    // space on each side.
     private static IEnumerable<string> ContentName(INode node)
     {
         foreach (var child in node.ChildNodes)
@@ -145,6 +146,10 @@ internal static class Choices
             else if (inner.LocalName == "img")
             {
                 yield return $" {inner.GetAttribute("alt")} ";
+            }
+            else if (PartLayout.IsBox(inner))
+            {
+                yield return $" {string.Concat(ContentName(inner))} ";
             }
             else
             {

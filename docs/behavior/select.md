@@ -97,6 +97,7 @@ Familiar apps: a native `<select>`, the dropdowns in Windows and macOS settings
 
 ## Testing helpers
 
+- [x] Both kits read an option's name as the browser does when its parts have no space between them, such as two chips or elements in a `TbStack`. `PartLayoutTests.Options_ShouldReadThePartsABrowserSetsApartAsWords_WhenTheMarkupHasNoSpaceBetweenThem`, `BoxedNamesTests.Select_ShouldReadTheNamesTheBrowserReads_WhenAnOptionsPartsHaveNoSpaceBetween`
 - [x] The list counts each open and close in `data-open-commits` on the combobox once the app's `OpenChanged` has finished, and Playwright's `OpenAsync`, `CloseAsync` and `ChooseAsync` wait for it, as does every helper that opens the list. For a single select, `ChooseAsync` waits for both the new value and the close the choice causes. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenAPopupsOpenChangedIsSlow`
 - [x] A multiple select's list that was open before `ChooseAsync` or `UnchooseAsync` stays open, in both kits; a single select's closes. `SelectTests.ChooseAsync_ShouldLeaveTheListOpen_WhenAMultipleSelectsListWasOpenBeforeTheCall`, `TrailblazorMarkupTests.Select_ShouldLeaveTheListOpen_WhenAMultipleSelectsListWasOpenBeforeTheCall`, `TrailblazorMarkupTests.Select_ShouldCloseTheList_WhenASingleSelectsListWasOpenAndItKeepsItsOption`
 

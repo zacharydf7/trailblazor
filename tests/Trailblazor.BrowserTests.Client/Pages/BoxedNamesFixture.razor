@@ -1,0 +1,37 @@
+@page "/boxed-names"
+
+@* Names whose parts have no whitespace between them. The select holds the same markup as PartLayoutTests, in order. *@
+<TbAutocomplete TValue="string" Label="Permission" Items="@(["Jobs.Cancel", "Jobs.View"])" @bind-Value="_permission">
+    <ItemTemplate Context="permission">@permission<TbChip>Allowed</TbChip><TbChip>High Risk</TbChip></ItemTemplate>
+</TbAutocomplete>
+<TbSelect TValue="int" Label="Trail">
+    @foreach (var (content, index) in Contents.Select((content, index) => (content, index)))
+    {
+        <TbOption Value="index">@((MarkupString)content)</TbOption>
+    }
+</TbSelect>
+<TbCheckbox @bind-Value="_agreed">Agree<TbChip>New</TbChip></TbCheckbox>
+<TbTabs AriaLabel="Mail">
+    <TbTab>
+        <TextContent><span>Inbox</span><span>3</span></TextContent>
+        <ChildContent>Three letters</ChildContent>
+    </TbTab>
+    <TbTab Text="Sent">None</TbTab>
+</TbTabs>
+<output>@_permission</output>
+
+@code {
+    private static readonly string[] Contents =
+    [
+        "<span>Jobs<span class=\"tb-chip\">Allowed</span><span class=\"tb-chip\">High Risk</span></span>",
+        "<div class=\"tb-stack\"><span>Ridge</span><span>Easy</span></div>",
+        "<div>Ridge</div><div>Easy</div>",
+        "<span>Ridge<br>Easy</span>",
+        "<span>Ridge<span class=\"tb-visually-hidden\">new</span></span>",
+        "<span><b>Gui</b>de</span>",
+        "<b>Gui</b>de",
+    ];
+
+    private string? _permission;
+    private bool _agreed;
+}
