@@ -23,8 +23,17 @@ internal sealed class ThemeService(JsModuleLoader modules, IOptions<TrailblazorO
     public async Task LoadAsync()
     {
         var module = await modules.ImportAsync(Module);
-        // A bUnit test without the browser answers null, which reads as a page that shows none of them.
-        var shown = await module.InvokeAsync<string?[]?>("read") ?? [null, null, null];
+        // A bUnit test has no page to read and answers null, which keeps what the test has set.
+        if (await module.InvokeAsync<string?[]?>("read") is { } shown)
+        {
+            Take(shown);
+        }
+
+        Changed?.Invoke();
+    }
+
+    private void Take(string?[] shown)
+    {
         Mode = Enum.TryParse<ThemeMode>(shown[0], ignoreCase: true, out var mode) ? mode : _settings.Mode;
         // The app's own palettes keep their seeds, so each still equals the one in the options.
         Palette = string.IsNullOrWhiteSpace(shown[1]) ? _settings.Palette
@@ -36,8 +45,6 @@ internal sealed class ThemeService(JsModuleLoader modules, IOptions<TrailblazorO
         {
             _deviceDark = device == "dark";
         }
-
-        Changed?.Invoke();
     }
 
     // The device switched between light and dark, as TbRoot's ThemeWatch hears it; the page shows it only in System

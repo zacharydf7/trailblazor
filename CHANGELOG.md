@@ -188,6 +188,12 @@ renamed and removed public API, and changes to markup and behavior that tests, s
 
 ### Markup and behavior
 
+#### 2026-12-30
+
+- In bUnit, `IThemeService.LoadAsync()` keeps the mode, palette and density a test has set, as a browser does. Before, it put back the ones in `TrailblazorOptions.Theme`, and so did rendering a `TbThemePicker`. A test that relied on that needs to set them itself (#1137).
+- In both testing packages, `Button` and `Link` find one of several that share a name by its element: `Button(() => cut.Find("#edit-2"))` in bUnit and `Button(page.Locator("#edit-2"))` in Playwright. In bUnit, `Menu`, `Tree`, `Tabs` and `Grid` take a function too, as they already took a locator in Playwright, and when several share a name, the error says so and how to choose one (#1138).
+- `TbCard` takes `TitleId`, an id for its title's heading, so something in the card, such as a list that scrolls, can take its name from the title with `aria-labelledby` (#1139).
+
 #### 2026-12-29
 
 - A `TbMenu`, `TbContextMenu` or `TbSelect` that its own item or choice removes, such as a row's menu whose Delete removes the row, raises `OpenChanged` with false in WebAssembly too, as it did on a server. The bUnit helpers do the same, so a test that counts `OpenChanged` calls around such a choice needs to expect one more (#1132).

@@ -70,7 +70,9 @@
             </li>
             <li>
                 A <code>FakeThemeService</code>, whose <code>SwitchDevice(dark)</code> switches the device between
-                light and dark, for code that reads <code>IThemeService.IsDark</code>.
+                light and dark, for code that reads <code>IThemeService.IsDark</code>. A mode, palette or density a
+                test sets before rendering stays, even when a component calls <code>LoadAsync</code>, as
+                <code>TbThemePicker</code> does.
             </li>
             <li>
                 An interactive renderer, so components render as they do once a page is interactive, with no renderer
@@ -198,6 +200,8 @@
                             <code>NumberField(() =&gt; cut.Find("#red"))</code> for a field with that id, or by an
                             element that holds just one such field. Most field helpers take a function this way, as the
                             Playwright helpers take a locator; the in-place editor and speech-to-text helpers don't.
+                            The button, link, menu, tree, tabs, grid and accordion item helpers take one too, such as
+                            <code>Button(() =&gt; cut.Find("#edit-2"))</code> for one of several Edit buttons.
                         </td>
                     </tr>
                     <tr>
@@ -2564,13 +2568,13 @@
             locator, and look for its match inside the scope as they do for a label. Point it at the element the
             field's id goes on: a single field's control, or the root of a range slider,
             checkbox group, radio group, rating, toggle group, date range picker, date-time picker, transfer list or
-            signature pad. The tree, tabs, grid, menu and accordion item take a locator too, for when several share a
-            name or have none, as <code>page.Tb().Tabs(page.Locator("#views"))</code>; point it at the element their
-            id goes on, which for a menu is its trigger.
+            signature pad. The button, link, tree, tabs, grid, menu and accordion item take a locator too, for when
+            several share a name or have none, as <code>page.Tb().Button(page.Locator("#edit-2"))</code>; point it at
+            the element their id goes on, which for a menu is its trigger.
         </TbText>
         <TbText>
-            In bUnit, most field helpers take a function that finds the field instead of a locator, as
-            <code>cut.Tb().Slider(() =&gt; cut.Find("#pace"))</code>.
+            In bUnit, most field helpers, and the helpers for those seven components, take a function that finds the
+            component instead of a locator, as <code>cut.Tb().Slider(() =&gt; cut.Find("#pace"))</code>.
         </TbText>
         <CodeBlock Label="Finding components" Code="@Locators" />
 
@@ -2809,7 +2813,8 @@
             + "wait the same way, and `IsSignedAsync()` says whether anything is drawn or typed."),
         new("Pagination", "Its name", "`Pagination(name).GoToPageAsync(number)` goes to a page and waits until the "
             + "app has run its `PageChanged`, and `PageAsync()` reads the current one."),
-        new("Tree", "Its name", "`Tree(name)` expands, collapses, selects, checks, activates and drags rows by the "
+        new("Tree", "Its name, or a locator",
+            "`Tree(name)` expands, collapses, selects, checks, activates and drags rows by the "
             + "texts along their path, waiting each time until the app has run its callback; a drag that lands "
             + "nowhere, such as onto one of the moving rows, returns at once. `IsMovableAsync(path)` says whether the "
             + "user can drag a row. `TextsAsync()` reads the rows that show, "
@@ -2827,7 +2832,8 @@
             + "`OpenAsync()` and `CloseAsync()` open and close its tree and wait for the app's `OpenChanged`, as the "
             + "other helpers do when they open it, and `IsOpenAsync()` reads whether it's open. "
             + "`OptionAsync(path)` reads an item's text, and whether it's disabled and chosen."),
-        new("Data grid", "Its name", "`Grid(name)` finds rows and cells by their text, and sorts, filters, selects "
+        new("Data grid", "Its name, or a locator",
+            "`Grid(name)` finds rows and cells by their text, and sorts, filters, selects "
             + "and pages, and `ClickRowAsync(cell)` clicks a row. `MoveRowAsync(row, index)` moves a row through its "
             + "handle's menu, and `DragRowBeforeAsync` and `DragRowAfterAsync` drag it onto another row. "
             + "`ExpandAsync(row)` and `CollapseAsync(row)` open and close a tree grid's row, and "
@@ -2955,7 +2961,8 @@
             + "`OnCancel` has run. Both open it as `Popover(trigger).OpenAsync()` does, waiting for the app's "
             + "`OpenChanged`. An `OnConfirm` that waits for the user, such as one that opens a dialog, would keep "
             + "the helper waiting, so click the confirm button instead."),
-        new("Menu or speed dial", "Its trigger", "`Menu(trigger).ChooseAsync(path)` chooses an item through its "
+        new("Menu or speed dial", "Its trigger's name, or a locator",
+            "`Menu(trigger).ChooseAsync(path)` chooses an item through its "
             + "submenus and waits until the app has run the item's handler and the menu's `OpenChanged`. `OpenAsync()` "
             + "and `CloseAsync()` open and close the menu and wait for `OpenChanged` too, `IsOpenAsync()` reads "
             + "whether it's open, and `IsCheckedAsync(path)` and `IsDisabledAsync(path)` read whether an item is "
@@ -2980,7 +2987,8 @@
             + "that key, and waits until the app has run the item's handler and the menu's `OpenChanged` for the open "
             + "and the close. `On(element)` right-clicks a given "
             + "element instead, and without `On` it right-clicks the whole area."),
-        new("Tabs", "Their list's name", "`Tabs(name).SelectAsync(tab)` selects a tab by its name, `TabsAsync()` "
+        new("Tabs", "Their list's name, or a locator",
+            "`Tabs(name).SelectAsync(tab)` selects a tab by its name, `TabsAsync()` "
             + "reads the tabs and `SelectedAsync()` the selected one. `Panel(tab)` scopes the helpers to that tab's "
             + "panel, and `PanelElement(tab)` hands back the panel itself; select the tab first, since a hidden "
             + "panel's fields can't be used. With no name, `Tabs()` finds "
@@ -3003,7 +3011,7 @@
             + "it outside its content once the page is interactive, and waits until the app has run its `OnClick` "
             + "and, with `CloseOnClick`, it has closed; `PressEscapeAsync()` closes one with `CloseOnClick`. "
             + "`IsOpenAsync()` reads whether it's open, which is when it's on the page."),
-        new("Button, icon button or floating action button", "Its name",
+        new("Button, icon button or floating action button", "Its name, or a locator",
             "`Button(name).ClickAsync()` clicks it once the page is interactive and it's no longer busy, then waits "
             + "until the app has run its `OnClick`, or until a dialog opens, in case the handler awaits the dialog's "
             + "answer; for a `TbForm`'s submit button it then waits until the form has handled the submit, and for its "
@@ -3013,10 +3021,11 @@
             + "why, and `ToneAsync()` its tone. With no button of that name after five seconds, each throws, listing "
             + "the buttons there, and says when the name is a popover's custom trigger that isn't a `TbButton`, which `Popover(trigger)` "
             + "opens."),
-        new("Link", "Its name", "`Link(name).ClickAsync()` clicks it once the page is interactive, then waits until "
-            + "the app has run its `OnClick`, the page it goes to has replaced this one, or a dialog opens. On a static "
-            + "page it follows a link with an address and throws for one without. With no link of that name after five "
-            + "seconds, it throws, listing the links there."),
+        new("Link", "Its name, or a locator",
+            "`Link(name).ClickAsync()` clicks it once the page is interactive, then waits "
+            + "until the app has run its `OnClick`, the page it goes to has replaced this one, or a dialog opens. On a "
+            + "static page it follows a link with an address and throws for one without. With no link of that name "
+            + "after five seconds, it throws, listing the links there."),
         new("Every field, toggle group, button, link, data grid, tree or tabs of one kind", "Its locator's type",
             "`AllAsync<TbSelectLocator>()` lists each one in the scope, in document order, or none. See "
             + "[Find components](guides/testing#finding)."),

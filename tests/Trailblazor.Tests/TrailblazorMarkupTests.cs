@@ -283,7 +283,7 @@ public class TrailblazorMarkupTests : BunitContext
         Assert.Equal((12, 7), (red, blue));
         var failure = Assert.Throws<InvalidOperationException>(
             () => cut.Tb().NumberField(() => cut.Find("section")).Text);
-        Assert.Equal("The element given holds 2 fields of the kind asked for.", failure.Message);
+        Assert.Equal("The element given holds 2 components of the kind asked for.", failure.Message);
     }
 
     [Fact]
@@ -2285,6 +2285,7 @@ public class TrailblazorMarkupTests : BunitContext
         })));
 
         Assert.Equal(["Route"], cut.Tb().Tabs().Tabs);
+        Assert.Equal(["Route"], cut.Tb().Tabs(() => cut.Find(".tb-tabs")).Tabs);
         Assert.Equal(["North"], cut.Tb().Tabs("Legs").Tabs);
         Assert.Equal(["North"], cut.Tb().Tabs().Panel("Route").Tabs().Tabs);
     }
@@ -4817,6 +4818,167 @@ public class TrailblazorMarkupTests : BunitContext
         Assert.Equal(1, clicks);
         Assert.StartsWith("No button is named \"X\". The buttons are named: \"Delete Ridge loop\".",
             Assert.Throws<InvalidOperationException>(() => cut.Tb().Button("X").IsBusy).Message);
+    }
+
+    // Two rows, each with an Edit button, a View link and an Actions menu, whose ids end in the row's number.
+    private IRenderedComponent<IComponent> RenderRowsThatShareNames(List<string> used) => Render(builder =>
+    {
+        foreach (var row in new[] { 1, 2 })
+        {
+            builder.OpenElement(0, "div");
+            builder.AddAttribute(1, "id", $"row-{row}");
+            builder.OpenComponent<TbButton>(2);
+            builder.AddAttribute(3, "id", $"edit-{row}");
+            builder.AddAttribute(4, nameof(TbButton.OnClick),
+                EventCallback.Factory.Create<MouseEventArgs>(this, () => used.Add($"edit {row}")));
+            builder.AddAttribute(5, nameof(TbButton.ChildContent), Words("Edit"));
+            builder.CloseComponent();
+            builder.OpenComponent<TbLink>(6);
+            builder.AddAttribute(7, "id", $"view-{row}");
+            builder.AddAttribute(8, nameof(TbLink.OnClick),
+                EventCallback.Factory.Create<MouseEventArgs>(this, () => used.Add($"view {row}")));
+            builder.AddAttribute(9, nameof(TbLink.ChildContent), Words("View"));
+            builder.CloseComponent();
+            builder.OpenComponent<TbMenu>(10);
+            builder.AddAttribute(11, "id", $"actions-{row}");
+            builder.AddAttribute(12, nameof(TbMenu.Label), "Actions");
+            builder.AddAttribute(13, nameof(TbMenu.ChildContent), (RenderFragment)(items =>
+            {
+                items.OpenComponent<TbMenuItem>(0);
+                items.AddAttribute(1, nameof(TbMenuItem.OnClick),
+                    EventCallback.Factory.Create<MouseEventArgs>(this, () => used.Add($"delete {row}")));
+                items.AddAttribute(2, nameof(TbMenuItem.ChildContent), Words("Delete"));
+                items.CloseComponent();
+            }));
+            builder.CloseComponent();
+            builder.CloseElement();
+        }
+    });
+
+    private static RenderFragment Words(string words) => builder => builder.AddContent(0, words);
+
+    [Fact]
+    public async Task Helpers_ShouldUseTheButtonLinkAndMenuTheyAreGiven_WhenRowsShareTheirNames()
+    {
+        var used = new List<string>();
+        var cut = RenderRowsThatShareNames(used);
+
+        await cut.Tb().Button(() => cut.Find("#edit-2")).ClickAsync();
+        await cut.Tb().Link(() => cut.Find("#view-2")).ClickAsync();
+        await cut.Tb().Menu(() => cut.Find("#actions-2")).ChooseAsync("Delete");
+        await cut.Tb().Link(() => cut.Find("#row-1")).ClickAsync();
+        await cut.Tb().Menu(() => cut.Find("#row-1")).ChooseAsync("Delete");
+
+        Assert.Equal(["edit 2", "view 2", "delete 2", "view 1", "delete 1"], used);
+    }
+
+    [Fact]
+    public void Helpers_ShouldSayHowToTellThemApart_WhenSeveralShareTheName()
+    {
+        var cut = RenderRowsThatShareNames([]);
+
+        Assert.Equal("2 buttons are named \"Edit\"; look inside one part of the page with Within, or give Button a "
+            + "function that finds the one to use.",
+            Assert.Throws<InvalidOperationException>(() => cut.Tb().Button("Edit").Element).Message);
+        Assert.StartsWith("2 links are named \"View\"; ",
+            Assert.Throws<InvalidOperationException>(() => cut.Tb().Link("View").Element).Message);
+        Assert.StartsWith("2 menu triggers are named \"Actions\"; ",
+            Assert.Throws<InvalidOperationException>(() => cut.Tb().Menu("Actions").Element).Message);
+    }
+
+    [Fact]
+    public void Button_ShouldThrow_WhenTheElementGivenIsAnotherComponent()
+    {
+        var cut = RenderRowsThatShareNames([]);
+
+        Assert.Equal("The element given isn't a component of the kind asked for, and holds none.",
+            Assert.Throws<InvalidOperationException>(
+                () => cut.Tb().Button(() => cut.Find("#view-1")).Element).Message);
+    }
+
+    private sealed record Place(string Name);
+
+    [Fact]
+    public async Task Helpers_ShouldUseTheTreeTabsAndGridTheyAreGiven_WhenTheyShareTheirNames()
+    {
+        var chosen = new List<string>();
+        var cut = Render(builder =>
+        {
+            foreach (var part in new[] { "first", "second" })
+            {
+                builder.OpenComponent<TbTreeView<Place, string>>(0);
+                builder.AddAttribute(1, "id", $"{part}-tree");
+                builder.AddAttribute(2, "AriaLabel", "Places");
+                builder.AddAttribute(3, "Items", (IEnumerable<Place>)[new("Ridge")]);
+                builder.AddAttribute(4, "KeySelector", (Func<Place, string>)(place => place.Name));
+                builder.AddAttribute(5, "ItemText", (Func<Place, string>)(place => place.Name));
+                builder.AddAttribute(6, "SelectedKeysChanged",
+                    EventCallback.Factory.Create<IReadOnlyCollection<string>>(this,
+                        keys => chosen.Add($"{part} {keys.Single()}")));
+                builder.CloseComponent();
+                builder.OpenComponent<TbTabs>(7);
+                builder.AddAttribute(8, "id", $"{part}-tabs");
+                builder.AddAttribute(9, "AriaLabel", "Views");
+                builder.AddAttribute(10, "ActiveKeyChanged",
+                    EventCallback.Factory.Create<string?>(this, key => chosen.Add($"{part} {key}")));
+                builder.AddAttribute(11, "ChildContent", (RenderFragment)(tabs =>
+                {
+                    foreach (var key in new[] { "Map", "Notes" })
+                    {
+                        tabs.OpenComponent<TbTab>(0);
+                        tabs.AddAttribute(1, "Key", key);
+                        tabs.AddAttribute(2, "Text", key);
+                        tabs.CloseComponent();
+                    }
+                }));
+                builder.CloseComponent();
+                builder.OpenComponent<TbDataGrid<Place>>(12);
+                builder.AddAttribute(13, "id", $"{part}-grid");
+                builder.AddAttribute(14, "AriaLabel", "Place list");
+                builder.AddAttribute(15, "Items", (IEnumerable<Place>)[new($"{part} lake")]);
+                builder.AddAttribute(16, "ChildContent", (RenderFragment)(columns =>
+                {
+                    columns.OpenComponent<TbColumn<Place, string>>(0);
+                    columns.AddAttribute(1, "Field",
+                        (System.Linq.Expressions.Expression<Func<Place, string?>>)(place => place.Name));
+                    columns.CloseComponent();
+                }));
+                builder.CloseComponent();
+            }
+        });
+
+        await cut.Tb().Tree(() => cut.Find("#second-tree")).SelectAsync("Ridge");
+        await cut.Tb().Tabs(() => cut.Find("#second-tabs")).SelectAsync("Notes");
+
+        Assert.Equal(["second Ridge", "second Notes"], chosen);
+        Assert.NotNull(cut.Tb().Grid(() => cut.Find("#second-grid")).Row("second lake"));
+        string[] failures =
+        [
+            Assert.Throws<InvalidOperationException>(() => cut.Tb().Tree("Places").Element).Message,
+            Assert.Throws<InvalidOperationException>(() => cut.Tb().Tabs("Views").Element).Message,
+            Assert.Throws<InvalidOperationException>(() => cut.Tb().Grid("Place list").Element).Message,
+        ];
+        Assert.Equal(["2 trees are named \"Places\"", "2 tab lists are named \"Views\"",
+            "2 data grids are named \"Place list\""], failures.Select(message => message.Split(';')[0]));
+    }
+
+    [Fact]
+    public void Grid_ShouldFindTheOuterTable_WhenARowsDetailsHoldAnother()
+    {
+        var cut = Render<TbDataGrid<Place>>(parameters => parameters.AddUnmatched("id", "places")
+            .Add(grid => grid.Items, [new("Ridge")]).Add(grid => grid.ExpandedItems, [new("Ridge")])
+            .Add(grid => grid.DetailTemplate, _ => builder => builder.AddMarkupContent(0,
+                "<table><tbody><tr><td>Hut</td></tr></tbody></table>"))
+            .Add(grid => grid.ChildContent, builder =>
+            {
+                builder.OpenComponent<TbColumn<Place, string>>(0);
+                builder.AddAttribute(1, "Field",
+                    (System.Linq.Expressions.Expression<Func<Place, string?>>)(place => place.Name));
+                builder.CloseComponent();
+            }));
+
+        Assert.Equal(2, cut.FindAll("table").Count);
+        Assert.Equal(1, cut.Tb().Grid(() => cut.Find("#places")).RowCount);
     }
 
     [Fact]

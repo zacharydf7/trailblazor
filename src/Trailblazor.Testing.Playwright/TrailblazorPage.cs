@@ -417,6 +417,10 @@ public sealed class TrailblazorPage(ILocator scope)
     /// <summary>The <c>TbLink</c> with this name, a link or, without an address, a button.</summary>
     public TbLinkLocator Link(string name) => new(scope, name);
 
+    /// <summary>The <c>TbLink</c> this finds, inside the scope, such as one of several that share a name, as
+    /// <c>page.Locator("#route-2")</c>.</summary>
+    public TbLinkLocator Link(ILocator link) => new(scope, link);
+
     /// <summary>The <c>TbMenu</c> whose trigger has this name.</summary>
     public TbMenuLocator Menu(string trigger) =>
         new(scope, scope.GetByRole(AriaRole.Button, new() { Name = trigger, Exact = true }));
@@ -435,6 +439,10 @@ public sealed class TrailblazorPage(ILocator scope)
 
     /// <summary>The <c>TbButton</c> or <c>TbIconButton</c> with this accessible name, a button or a link.</summary>
     public TbButtonLocator Button(string name) => new(scope, name);
+
+    /// <summary>The <c>TbButton</c> or <c>TbIconButton</c> this finds, inside the scope, such as one of several that
+    /// share a name, as <c>page.Locator("#edit-2")</c>.</summary>
+    public TbButtonLocator Button(ILocator button) => new(scope, button);
 
     /// <summary>The <c>TbNavMenu</c> in the navigation landmark with this name, or the only one shown when no name
     /// is given. While a <c>TbAppShell</c>'s drawer is open on a narrow window, the menu in the drawer is the one

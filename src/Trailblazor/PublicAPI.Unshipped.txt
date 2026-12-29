@@ -1,1 +1,3 @@
 #nullable enable
+Trailblazor.TbCard.TitleId.get -> string?
+Trailblazor.TbCard.TitleId.set -> void

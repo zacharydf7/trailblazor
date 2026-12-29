@@ -4,18 +4,25 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace Trailblazor.Testing;
 
-/// <summary>A <c>TbMenu</c>, found by its trigger's name.</summary>
+/// <summary>A <c>TbMenu</c>, found by its trigger's name or its trigger.</summary>
 public sealed class TbMenuDriver
 {
     internal const string Items = "[role=menuitem]:not([data-part=submenu-trigger]), [role=menuitemcheckbox], "
         + "[role=menuitemradio]";
 
-    private readonly string _trigger;
+    internal const string Triggers = "[aria-haspopup=menu][data-part=trigger]";
+
+    private readonly Func<IElement> _trigger;
     private readonly Func<string, IReadOnlyList<IElement>> _findAll;
     private readonly ScriptCalls _scripts;
 
-    internal TbMenuDriver(string trigger, Func<string, IReadOnlyList<IElement>> findAll, ScriptCalls scripts) =>
+    internal TbMenuDriver(Func<IElement> trigger, Func<string, IReadOnlyList<IElement>> findAll, ScriptCalls scripts) =>
         (_trigger, _findAll, _scripts) = (trigger, findAll, scripts);
+
+    internal TbMenuDriver(string trigger, Func<string, IReadOnlyList<IElement>> findAll, ScriptCalls scripts)
+        : this(() => Named(trigger, findAll), findAll, scripts)
+    {
+    }
 
     /// <summary>The menu, around its trigger and its list.</summary>
     public IElement Element => Trigger().Closest(".tb-menu")!;
@@ -152,16 +159,17 @@ public sealed class TbMenuDriver
     {
         var trigger = Trigger();
         return trigger.HasAttribute("disabled") || trigger.GetAttribute("aria-disabled") == "true"
-            ? throw new InvalidOperationException($"The menu \"{_trigger}\" is disabled.") : trigger;
+            ? throw new InvalidOperationException($"The menu \"{Choices.NameOf(trigger)}\" is disabled.") : trigger;
     }
 
-    private IElement Trigger()
+    private IElement Trigger() => _trigger();
+
+    private static IElement Named(string name, Func<string, IReadOnlyList<IElement>> findAll)
     {
-        var triggers = _findAll("[aria-haspopup=menu][data-part=trigger]")
-            .Where(button => Choices.NameOf(button) == _trigger).ToList();
-        return triggers.Count == 1 ? triggers[0]
-            : throw new InvalidOperationException(
-                $"Expected one menu trigger named \"{_trigger}\", found {triggers.Count}.");
+        var triggers = findAll(Triggers).Where(button => Choices.NameOf(button) == name).ToList();
+        return triggers.Count == 1 ? triggers[0] : throw new InvalidOperationException(triggers.Count == 0
+            ? $"Expected one menu trigger named \"{name}\", found 0."
+            : TrailblazorMarkup.Several(triggers.Count, "menu triggers", name, nameof(TrailblazorMarkup.Menu)));
     }
 
     private IElement ListOf(IElement opener) =>

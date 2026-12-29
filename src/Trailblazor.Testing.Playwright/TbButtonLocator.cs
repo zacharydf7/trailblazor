@@ -3,16 +3,18 @@ using Microsoft.Playwright;
 
 namespace Trailblazor.Testing.Playwright;
 
-/// <summary>A <c>TbButton</c>, <c>TbIconButton</c> or <c>TbFab</c>, found by its accessible name.</summary>
+/// <summary>A <c>TbButton</c>, <c>TbIconButton</c> or <c>TbFab</c>, found by its accessible name or a
+/// locator.</summary>
 public sealed class TbButtonLocator(ILocator scope, string name)
 {
-    // A button AllAsync listed was there already, so it has no name to wait for.
-    private readonly ILocator? _listed;
+    // A button found by a locator, or listed by AllAsync, has no name to look for.
+    private readonly ILocator? _given;
 
-    internal TbButtonLocator(ILocator scope, ILocator listed) : this(scope, "") => _listed = listed;
+    internal TbButtonLocator(ILocator scope, ILocator given) : this(scope, "") =>
+        _given = given.And(scope.Locator(".tb-button"));
 
     /// <summary>The button or link.</summary>
-    public ILocator Element => _listed ?? scope.GetByRole(AriaRole.Button, new() { Name = name, Exact = true })
+    public ILocator Element => _given ?? scope.GetByRole(AriaRole.Button, new() { Name = name, Exact = true })
         .Or(scope.GetByRole(AriaRole.Link, new() { Name = name, Exact = true })).And(scope.Locator(".tb-button"));
 
     /// <summary>The button's <c>Tone</c>, its own or the one its <c>TbButtonGroup</c> gives it.</summary>
@@ -53,8 +55,9 @@ public sealed class TbButtonLocator(ILocator scope, string name)
 
     private async Task FoundAsync()
     {
-        if (_listed is not null)
+        if (_given is not null)
         {
+            await _given.WaitForAsync(new() { State = WaitForSelectorState.Attached });
             return;
         }
 

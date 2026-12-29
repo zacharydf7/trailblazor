@@ -28,6 +28,16 @@ public class TbCardTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldGiveTheHeadingTheTitleId_WhenOneIsSet()
+    {
+        var cut = Render<TbCard>(parameters => parameters.Add(card => card.Title, "Alerts")
+            .Add(card => card.TitleId, "alerts"));
+
+        Assert.Equal(("alerts", "alerts"),
+            (cut.Find("[data-part=title]").Id, cut.Find("[data-part=card]").GetAttribute("aria-labelledby")));
+    }
+
+    [Fact]
     public void Render_ShouldUseTheGivenHeadingLevel_WhenOneIsSet()
     {
         var cut = Render<TbCard>(parameters => parameters.Add(card => card.Title, "Ridge loop")

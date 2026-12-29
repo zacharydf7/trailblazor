@@ -2,7 +2,9 @@ namespace Trailblazor.Testing;
 
 /// <summary>Stands in for the theme service in bUnit, and lets a test switch the device between light and dark.
 /// <c>AddTrailblazor()</c> registers it as the <see cref="IThemeService"/>; get it from <c>Services</c> to call
-/// <see cref="SwitchDevice"/> and check what a canvas or chart draws in dark mode.</summary>
+/// <see cref="SwitchDevice"/> and check what a canvas or chart draws in dark mode. <see cref="LoadAsync"/>, which a
+/// <c>TbThemePicker</c> calls on its first render, keeps the mode, palette and density the test has set, as a browser
+/// does.</summary>
 public sealed class FakeThemeService : IThemeService
 {
     private readonly ThemeService _theme;

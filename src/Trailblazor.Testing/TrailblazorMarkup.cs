@@ -1,5 +1,6 @@
 using AngleSharp.Dom;
 using Bunit;
+using Bunit.Web.AngleSharp;
 
 namespace Trailblazor.Testing;
 
@@ -264,7 +265,7 @@ public sealed class TrailblazorMarkup
     /// <summary>The <c>TbCheckbox</c> that <paramref name="field"/> finds, as for
     /// <see cref="TextField(Func{IElement})"/>.</summary>
     public TbCheckboxDriver Checkbox(Func<IElement> field) =>
-        new(() => FieldAt(field, ".tb-checkbox input[type=checkbox][data-part=input]"));
+        new(() => ComponentAt(field, ".tb-checkbox input[type=checkbox][data-part=input]"));
 
     /// <summary>The <c>TbSwitch</c> with this label, or with this <c>AriaLabel</c> when it has no label.</summary>
     public TbCheckboxDriver Switch(string label) => new(() => Field(label, "input[type=checkbox][role=switch]"));
@@ -272,7 +273,7 @@ public sealed class TrailblazorMarkup
     /// <summary>The <c>TbSwitch</c> that <paramref name="field"/> finds, as for
     /// <see cref="TextField(Func{IElement})"/>.</summary>
     public TbCheckboxDriver Switch(Func<IElement> field) =>
-        new(() => FieldAt(field, ".tb-switch input[role=switch][data-part=input]"));
+        new(() => ComponentAt(field, ".tb-switch input[role=switch][data-part=input]"));
 
     /// <summary>The <c>TbCheckboxGroup</c> with this label.</summary>
     public TbCheckboxGroupDriver CheckboxGroup(string label) => new(() => Group(label, "fieldset.tb-checkbox-group"));
@@ -661,8 +662,13 @@ public sealed class TrailblazorMarkup
         return buttons.Count == 1 ? buttons[0] : throw new InvalidOperationException(buttons.Count == 0
             ? $"No button is named \"{name}\".{Choices.Present("buttons", "named", all.Select(Choices.NameOf))}"
                 + PopoverTriggerHint(name)
-            : $"{buttons.Count} buttons are named \"{name}\".");
+            : Several(buttons.Count, "buttons", name, nameof(Button)));
     }, _scripts);
+
+    /// <summary>The <c>TbButton</c> or <c>TbIconButton</c> that <paramref name="button"/> finds, such as one of
+    /// several that share a name, as <c>Button(() =&gt; cut.Find("#edit-2"))</c>, or the only one inside the element it
+    /// finds. It's found again each time, as with <see cref="Within"/>.</summary>
+    public TbButtonDriver Button(Func<IElement> button) => At<TbButtonDriver>(button);
 
     // A popover's own Trigger can be a plain button, which Button doesn't find.
     private string PopoverTriggerHint(string name) =>
@@ -676,8 +682,12 @@ public sealed class TrailblazorMarkup
         var links = all.Where(link => Choices.NameOf(link) == name).ToList();
         return links.Count == 1 ? links[0] : throw new InvalidOperationException(links.Count == 0
             ? $"No link is named \"{name}\".{Choices.Present("links", "named", all.Select(Choices.NameOf))}"
-            : $"{links.Count} links are named \"{name}\".");
+            : Several(links.Count, "links", name, nameof(Link)));
     }, _scripts);
+
+    /// <summary>The <c>TbLink</c> that <paramref name="link"/> finds, as for <see cref="Button(Func{IElement})"/>.
+    /// </summary>
+    public TbLinkDriver Link(Func<IElement> link) => At<TbLinkDriver>(link);
 
     /// <summary>The <c>TbNavMenu</c> in the navigation landmark with this name, or the only one in the markup when no
     /// name is given. While a <c>TbAppShell</c>'s drawer is open, the menu in the drawer is the one found, and
@@ -861,6 +871,11 @@ public sealed class TrailblazorMarkup
     /// <summary>The <c>TbMenu</c> whose trigger has this name.</summary>
     public TbMenuDriver Menu(string trigger) => new(trigger, _findAll, _scripts);
 
+    /// <summary>The <c>TbMenu</c> whose trigger <paramref name="trigger"/> finds, or the only one inside the element it
+    /// finds, as for <see cref="Button(Func{IElement})"/>. An id given to the menu goes on its trigger.</summary>
+    public TbMenuDriver Menu(Func<IElement> trigger) =>
+        new(() => ComponentAt(trigger, TbMenuDriver.Triggers), _findAll, _scripts);
+
     /// <summary>The open <c>TbHotkeysHelp</c>.</summary>
     public TbHotkeysHelpDriver HotkeysHelp() =>
         new(() => Only(_findAll("dialog.tb-hotkeys-help").ToList(), "open hotkeys help", null, takesName: false));
@@ -898,6 +913,8 @@ public sealed class TrailblazorMarkup
 
     /// <summary>The <c>TbTabs</c> with this accessible name, or the only tabs in the markup when no name is given.
     /// </summary>
+    // A name and a function are never confused, and the name stays optional as on the other helpers.
+#pragma warning disable RS0027
     public TbTabsDriver Tabs(string? name = null) => new(() =>
     {
         // With no name, only outer tab lists count, so tabs nested in a panel don't make the lookup ambiguous. A
@@ -908,8 +925,15 @@ public sealed class TrailblazorMarkup
         return lists.Count == 1 ? lists[0]
             : throw new InvalidOperationException(name is null
                 ? $"Expected one tab list, found {lists.Count}; name the one to use."
-                : $"No tab list is named \"{name}\".");
+                : lists.Count == 0 ? $"No tab list is named \"{name}\"."
+                : Several(lists.Count, "tab lists", name, nameof(Tabs)));
     }, _findAll, _scripts);
+#pragma warning restore RS0027
+
+    /// <summary>The <c>TbTabs</c> that <paramref name="tabs"/> finds, by its tab list or the tabs around it, as for
+    /// <see cref="Button(Func{IElement})"/>.</summary>
+    public TbTabsDriver Tabs(Func<IElement> tabs) =>
+        At<TbTabsDriver>(() => OwnPart(tabs(), ".tb-tabs", "[role=tablist]"));
 
     /// <summary>The <c>TbTreeSelect</c> or <c>TbMultiTreeSelect</c> with this label, or with this <c>AriaLabel</c>
     /// when it has no label.</summary>
@@ -922,6 +946,8 @@ public sealed class TrailblazorMarkup
 
     /// <summary>The <c>TbTreeView</c> with this accessible name, or the only tree in the markup when no name is given.
     /// </summary>
+    // A name and a function are never confused, and the name stays optional as on the other helpers.
+#pragma warning disable RS0027
     public TbTreeDriver Tree(string? name = null) => new(() =>
     {
         var trees = _findAll(".tb-tree").Where(tree => name is null || Choices.AriaLabel(tree) == name)
@@ -929,11 +955,19 @@ public sealed class TrailblazorMarkup
         return trees.Count == 1 ? trees[0]
             : throw new InvalidOperationException(name is null
                 ? $"Expected one tree, found {trees.Count}; name the one to use."
-                : $"No tree is named \"{name}\".");
+                : trees.Count == 0 ? $"No tree is named \"{name}\"."
+                : Several(trees.Count, "trees", name, nameof(Tree)));
     }, _scripts, _findAll);
+#pragma warning restore RS0027
+
+    /// <summary>The <c>TbTreeView</c> that <paramref name="tree"/> finds, as for
+    /// <see cref="Button(Func{IElement})"/>.</summary>
+    public TbTreeDriver Tree(Func<IElement> tree) => At<TbTreeDriver>(tree);
 
     /// <summary>The <c>TbDataGrid</c> whose table has this accessible name, or the only grid in the markup when no
     /// name is given.</summary>
+    // A name and a function are never confused, and the name stays optional as on the other helpers.
+#pragma warning disable RS0027
     public TbGridDriver Grid(string? name = null) => new(_findAll, () =>
     {
         var tables = _findAll("[data-part=grid] table")
@@ -941,8 +975,15 @@ public sealed class TrailblazorMarkup
         return tables.Count == 1 ? tables[0]
             : throw new InvalidOperationException(name is null
                 ? $"Expected one data grid, found {tables.Count}; name the one to use."
-                : $"No data grid is named \"{name}\".");
+                : tables.Count == 0 ? $"No data grid is named \"{name}\"."
+                : Several(tables.Count, "data grids", name, nameof(Grid)));
     }, _scripts);
+#pragma warning restore RS0027
+
+    /// <summary>The <c>TbDataGrid</c> that <paramref name="grid"/> finds, by its table or the grid around it, as for
+    /// <see cref="Button(Func{IElement})"/>.</summary>
+    public TbGridDriver Grid(Func<IElement> grid) =>
+        At<TbGridDriver>(() => OwnPart(grid(), "[data-part=grid]", ".tb-data-grid__table"));
 
     /// <summary>The <c>TbCommandPalette</c> with this label, or the only one in the markup when no label is given.
     /// </summary>
@@ -1028,26 +1069,36 @@ public sealed class TrailblazorMarkup
         };
     }
 
-    // The field the function finds, by the selector All uses for its kind, so the parts of other fields don't count.
-    private TDriver At<TDriver>(Func<IElement> field)
+    internal static string Several(int count, string kind, string name, string helper) => $"{count} {kind} are named "
+        + $"\"{name}\"; look inside one part of the page with Within, or give {helper} a function that finds the one "
+        + "to use.";
+
+    // The component the function finds, by the selector All uses for its kind, so the parts of others don't count.
+    private TDriver At<TDriver>(Func<IElement> find)
     {
         var (selector, create) = Kinds[typeof(TDriver)];
-        return (TDriver)create(this, () => FieldAt(field, selector));
+        return (TDriver)create(this, () => ComponentAt(find, selector));
     }
 
-    // The element itself, such as a field's input found by its id, or the one control of the kind asked for inside it.
-    private static IElement FieldAt(Func<IElement> find, string controls)
+    // The part of a component given by its root, which comes before any part of another nested in it.
+    private static IElement OwnPart(IElement element, string root, string part) =>
+        element.Matches(root) ? element.QuerySelector(part) ?? element : element;
+
+    // The element itself, such as a field's input found by its id, or the only component of its kind inside it.
+    private static IElement ComponentAt(Func<IElement> find, string selector)
     {
-        var element = find();
-        if (element.Matches(controls))
+        // cut.Find wraps its element, and a wrapper never equals the element the drivers look for.
+        var given = find();
+        var element = given is IElementWrapper<IElement> wrapper ? wrapper.WrappedElement : given;
+        if (element.Matches(selector))
         {
             return element;
         }
 
-        var inside = element.QuerySelectorAll(controls).Where(found => found.Matches(Unowned)).ToList();
+        var inside = element.QuerySelectorAll(selector).Where(found => found.Matches(Unowned)).ToList();
         return inside.Count == 1 ? inside[0] : throw new InvalidOperationException(inside.Count == 0
-            ? "The element given isn't a field of the kind asked for, and holds none."
-            : $"The element given holds {inside.Count} fields of the kind asked for.");
+            ? "The element given isn't a component of the kind asked for, and holds none."
+            : $"The element given holds {inside.Count} components of the kind asked for.");
     }
 
     // A checkbox's label holds its input. A label's for names only what a browser labels, not a div with a role.

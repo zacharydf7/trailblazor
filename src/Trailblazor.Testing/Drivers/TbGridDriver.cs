@@ -7,7 +7,7 @@ using Trailblazor.Internal.Events;
 
 namespace Trailblazor.Testing;
 
-/// <summary>A <c>TbDataGrid</c>, found by its table's accessible name. The row helpers take a
+/// <summary>A <c>TbDataGrid</c>, found by its table's accessible name or its element. The row helpers take a
 /// <see cref="GridRowMatch"/>: a plain string finds the row with a cell whose text is exactly that, and a match can
 /// also name a column or a key. Columns are found by their header's title.</summary>
 public sealed class TbGridDriver

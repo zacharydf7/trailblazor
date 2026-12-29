@@ -7,9 +7,9 @@ using Trailblazor.Internal.Events;
 
 namespace Trailblazor.Testing;
 
-/// <summary>A <c>TbTreeView</c>, found by its accessible name, with the same helper names as the Playwright locator.
-/// Rows are found by their path of texts from a root, such as <c>("Docs", "Guide")</c>, or from a branch's row.
-/// </summary>
+/// <summary>A <c>TbTreeView</c>, found by its accessible name or its element, with the same helper names as the
+/// Playwright locator. Rows are found by their path of texts from a root, such as <c>("Docs", "Guide")</c>, or from a
+/// branch's row.</summary>
 public sealed class TbTreeDriver
 {
     private readonly Func<IElement> _find;

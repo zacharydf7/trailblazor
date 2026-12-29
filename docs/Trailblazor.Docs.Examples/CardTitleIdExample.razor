@@ -1,0 +1,19 @@
+@* The list scrolls and takes focus, so keyboard users can scroll it too, and the card's title names it. *@
+<TbCard Title="Trail alerts" TitleId="trail-alerts" Style="max-inline-size: 22rem">
+    <div role="region" aria-labelledby="trail-alerts" tabindex="0" style="max-block-size: 9rem; overflow: auto">
+        <TbList>
+            @foreach (var alert in Alerts)
+            {
+                <TbListItem>@alert</TbListItem>
+            }
+        </TbList>
+    </div>
+</TbCard>
+
+@code {
+    private static readonly string[] Alerts =
+    [
+        "Bridge out at Fern Gully", "Bear seen near the north camp", "Ice above 900 meters",
+        "Fallen tree at the lookout", "Water tap closed at the hut", "Parking full by 9 on weekends",
+    ];
+}

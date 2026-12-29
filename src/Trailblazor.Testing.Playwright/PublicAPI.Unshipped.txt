@@ -1,1 +1,3 @@
 #nullable enable
+Trailblazor.Testing.Playwright.TrailblazorPage.Button(Microsoft.Playwright.ILocator! button) -> Trailblazor.Testing.Playwright.TbButtonLocator!
+Trailblazor.Testing.Playwright.TrailblazorPage.Link(Microsoft.Playwright.ILocator! link) -> Trailblazor.Testing.Playwright.TbLinkLocator!

@@ -2,7 +2,7 @@
 @inherits TbComponentBase
 
 <TbSurface @attributes="AdditionalAttributes" As="As" Elevation="Elevation" Outlined="Outlined" Style="@Style"
-           aria-labelledby="@(Named ? TitleId : GivenName)" data-part="card"
+           aria-labelledby="@(Named ? HeadingId : GivenName)" data-part="card"
            Class="@ClassNames.Join("tb-card", Href is null ? null : "tb-card--link", Class)">
     @if (HasTitle || Subtitle is not null || Start is not null || End is not null)
     {
@@ -50,19 +50,25 @@
 </TbSurface>
 
 @code {
-    private string TitleId => field ??= $"tb-card-{ElementIds.For(Services).Next()}-title";
     private ControlTelemetry? _telemetry;
 
     /// <summary>The card's title, shown as a heading at <see cref="HeadingLevel"/>. It names the card for screen
-    /// readers. <see cref="TitleContent"/> replaces it when set.</summary>
+    /// readers, and with a <see cref="TitleId"/> something in the card too. <see cref="TitleContent"/> replaces it when
+    /// set.</summary>
     [Parameter]
     public string? Title { get; set; }
 
     /// <summary>Content for the card's title in place of <see cref="Title"/>, such as the title with a count badge.
     /// It is the heading's content and names the card, so keep it short, give any badge a label a screen reader can
-    /// say, and leave controls out of it; with <see cref="Href"/> it is the link's content.</summary>
+    /// say, and leave controls out of it; with <see cref="Href"/> it is the link's content. <see cref="TitleId"/> gives
+    /// the heading an id.</summary>
     [Parameter]
     public RenderFragment? TitleContent { get; set; }
+
+    /// <summary>The id of the title's heading, so something in the card, such as a list that scrolls, can take its name
+    /// from the title with <c>aria-labelledby</c>. Generated when left out.</summary>
+    [Parameter]
+    public string? TitleId { get; set; }
 
     /// <summary>A line under the title, such as a date or a short description.</summary>
     [Parameter]
@@ -140,6 +146,10 @@
     // The card's aria-labelledby replaces the consumer's, so this passes theirs through when the title doesn't name it.
     private object? GivenName => AdditionalAttributes?.GetValueOrDefault("aria-labelledby");
 
+    private string GeneratedId => field ??= $"tb-card-{ElementIds.For(Services).Next()}-title";
+
+    private string HeadingId => TitleId ?? GeneratedId;
+
     private bool HasTitle => Title is not null || TitleContent is not null;
 
     // Only these elements can take a name; a div or li named by aria-labelledby is an error.
@@ -149,7 +159,7 @@
     private RenderFragment Heading => builder =>
     {
         builder.OpenElement(0, $"h{HeadingLevel}");
-        builder.AddAttribute(1, "id", TitleId);
+        builder.AddAttribute(1, "id", HeadingId);
         builder.AddAttribute(2, "data-part", "title");
         builder.AddAttribute(3, "class", "tb-card__title");
         builder.AddContent(4, TitleText);

@@ -4,7 +4,8 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace Trailblazor.Testing;
 
-/// <summary>A <c>TbButton</c> or <c>TbIconButton</c>, found by its accessible name.</summary>
+/// <summary>A <c>TbButton</c> or <c>TbIconButton</c>, found by its accessible name or its
+/// element.</summary>
 public sealed class TbButtonDriver
 {
     private readonly Func<IElement> _find;

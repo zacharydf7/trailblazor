@@ -4552,12 +4552,12 @@ public static class ExampleCatalog
                 new("title-content", "Title with a badge", "`TitleContent` takes the place of `Title` when the title "
                     + "needs more than text, such as a count [badge](components/badge) after it. It's still the "
                     + "heading and names the card, so keep it short, give the badge a `Label` a screen reader can "
-                    + "say, and leave controls out of it.\n\n"
-                    + "The heading's own id is generated. To name something inside the card by its title, such as a "
-                    + "list that scrolls, put the title's text in an element with an id of your own in "
-                    + "`TitleContent`, as in `<span id=\"alerts\">Alerts</span>`, and point "
-                    + "`aria-labelledby=\"alerts\"` at it.",
-                    typeof(CardTitleContentExample)),
+                    + "say, and leave controls out of it.", typeof(CardTitleContentExample)),
+                new("title-id", "Naming something by the title", "`TitleId` gives the title's heading an id of your "
+                    + "own, so something else can take its name from the title. Here, the scrolling region around the "
+                    + "list points `aria-labelledby` at it. The name is the whole heading, including any badge in "
+                    + "`TitleContent`. To leave the badge out, put the id on an element around just the title's text "
+                    + "instead, as in `<span id=\"alerts\">Alerts</span>`.", typeof(CardTitleIdExample)),
                 new("media", "Picture and header", "`Media` puts a picture across the top, and "
                     + "`MediaAspectRatio` gives that area a shape, here `\"4 / 3\"`; the picture fills it and is "
                     + "cropped to fit, so pictures of any shape take the same space. `Start` and `End` hold "
@@ -4926,6 +4926,10 @@ public static class ExampleCatalog
             [
                 "`await page.Tb().Button(\"Save\").ClickAsync()` from `Trailblazor.Testing.Playwright` clicks a "
                     + "button once the page is interactive and the button is no longer busy.",
+                "When buttons share a name, as in a list's rows, give the helper the button itself: "
+                    + "`Button(() => cut.Find(\"#edit-2\"))` in bUnit, or `Button(page.Locator(\"#edit-2\"))` in "
+                    + "Playwright. To search one row instead, use `Within(() => row).Button(\"Edit\")` in bUnit, or "
+                    + "`row.Tb().Button(\"Edit\")` in Playwright.",
                 "The Playwright `ClickAsync()` returns once the app has run the button's `OnClick`, or once a dialog "
                     + "opens, since a handler that awaits the dialog's answer finishes only after the test answers "
                     + "it.",
@@ -6133,6 +6137,8 @@ public static class ExampleCatalog
                 + "theme."),
             TestingTips =
             [
+                "In bUnit, set the mode, palette or density a test starts with through `IThemeService` before "
+                    + "rendering, as in `await theme.SetModeAsync(ThemeMode.Dark)`.",
                 "A test that needs one theme can set `data-tb-theme` on `html` itself. Focusing a choice shows a "
                     + "`tooltip` role with its name.",
                 "In bUnit, `SwitchDevice(dark: true)` on `FakeThemeService` from `Services` switches the device to "
@@ -18066,6 +18072,9 @@ public static class ExampleCatalog
                 "`await page.Tb().Menu(\"More options\").ChooseAsync(\"Share\", \"Email\")` from "
                     + "`Trailblazor.Testing.Playwright` waits for `data-ready`, opens the menu and its submenus, "
                     + "clicks the item, and waits until the app has run the item's handler.",
+                "When menus share a name, as in a list's rows, give the helper the menu's trigger, which has the "
+                    + "menu's `id`: `Menu(() => cut.Find(\"#actions-2\"))` in bUnit, or "
+                    + "`Menu(page.Locator(\"#actions-2\"))` in Playwright.",
                 "The menu closes before the handler runs, so the Playwright `ChooseAsync` waits on the menu's count "
                     + "of finished handlers in `data-commits`.",
                 "In Playwright, `OpenAsync()`, `CloseAsync()` and `ChooseAsync` also return once your `OpenChanged` "
@@ -20258,6 +20267,9 @@ public static class ExampleCatalog
                 + "in each tab's field, and saves again."),
             TestingTips =
             [
+                "When several tabs components share a name or have none, give the helper the one to use: "
+                    + "`Tabs(() => cut.Find(\"#views\"))` in bUnit, or `Tabs(page.Locator(\"#views\"))` in "
+                    + "Playwright.",
                 "Find tabs with `GetByRole(AriaRole.Tab, new() { Name = \"Summary\" })` and check `aria-selected`; "
                     + "the shown panel is `GetByRole(AriaRole.Tabpanel)`.",
                 "Before an axe scan right after selecting a `Soft` or `Filled` tab, wait for its own fill (its "
@@ -21141,6 +21153,9 @@ public static class ExampleCatalog
                 + "by its path, and checks what the app shows."),
             TestingTips =
             [
+                "When trees share a name or have none, give the helper the one to use: "
+                    + "`Tree(() => cut.Find(\"#places\"))` in bUnit, or `Tree(page.Locator(\"#places\"))` in "
+                    + "Playwright.",
                 "In Playwright, `page.Tb().Tree(\"Trails by region\")` from `Trailblazor.Testing.Playwright` follows "
                     + "rows by their path of texts: `ExpandAsync(\"River valley\", \"Fern Gully\")`, "
                     + "`SelectAsync(...)`, `CheckAsync(...)` and `ItemAsync(...)`.",
@@ -22546,6 +22561,9 @@ public static class ExampleCatalog
                 + "counted."),
             TestingTips =
             [
+                "When grids share a name or have none, give the helper the one to use: "
+                    + "`Grid(() => cut.Find(\"#trails\"))` in bUnit, or `Grid(page.Locator(\"#trails\"))` in "
+                    + "Playwright.",
                 "A cell that can start an edit carries `data-editable`, so a test can check that a column is "
                     + "read-only by checking that its cells don't carry it.",
                 "In [Row actions](components/data-grid#action-column), find an action by role and name, such as the "
@@ -23760,6 +23778,8 @@ public static class ExampleCatalog
                 "A link with an `Href` has the `link` role and one without has the `button` role.",
                 "`Tb().Link(name).ClickAsync()` clicks either kind and waits until its `OnClick` has run, which the "
                     + "link counts in `data-clicks`.",
+                "When links share a name, give the helper the link itself: `Link(() => cut.Find(\"#view-2\"))` in "
+                    + "bUnit, or `Link(page.Locator(\"#view-2\"))` in Playwright.",
                 "In Playwright, when no link has the name, the helper fails after five seconds, not the action's "
                     + "30, with a message that lists the links there; wait with `Expect` first for a link that takes "
                     + "longer to appear.",

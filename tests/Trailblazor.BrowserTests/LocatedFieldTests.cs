@@ -72,6 +72,8 @@ public class LocatedFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
         await tb.Tree(page.Locator("#places")).Branch("North").SelectAsync("Ridge");
         await tb.Tabs(page.Locator("#views")).SelectAsync("Notes");
         await tb.Grid(page.Locator("#place-grid")).SelectAsync("South");
+        await tb.Button(page.Locator("#edit-south")).ClickAsync();
+        await tb.Link(page.Locator("#view-south")).ClickAsync();
 
         Assert.Equal("ridge", await page.GetByTestId("region").TextContentAsync());
         await Expect(expanded).ToHaveTextAsync("Pack light.");
@@ -79,6 +81,9 @@ public class LocatedFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal("ridge", await page.GetByTestId("places").TextContentAsync());
         Assert.Equal("notes", await page.GetByTestId("view").TextContentAsync());
         Assert.Equal("South", await page.GetByTestId("chosen").TextContentAsync());
+        Assert.Equal("edit south, view south", await page.GetByTestId("used").TextContentAsync());
+        Assert.True(await tb.Button(page.Locator("#edit-north")).IsDisabledAsync());
+        Assert.Equal("Closed for winter", await tb.Button(page.Locator("#edit-north")).DisabledReasonAsync());
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

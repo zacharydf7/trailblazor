@@ -3,16 +3,17 @@ using Microsoft.Playwright;
 
 namespace Trailblazor.Testing.Playwright;
 
-/// <summary>A <c>TbLink</c>, found by its accessible name.</summary>
+/// <summary>A <c>TbLink</c>, found by its accessible name or a locator.</summary>
 public sealed class TbLinkLocator(ILocator scope, string name)
 {
-    // A link AllAsync listed was there already, so it has no name to wait for.
-    private readonly ILocator? _listed;
+    // A link found by a locator, or listed by AllAsync, has no name to look for.
+    private readonly ILocator? _given;
 
-    internal TbLinkLocator(ILocator scope, ILocator listed) : this(scope, "") => _listed = listed;
+    internal TbLinkLocator(ILocator scope, ILocator given) : this(scope, "") =>
+        _given = given.And(scope.Locator(".tb-link"));
 
     /// <summary>The link, or the button a link without an address renders.</summary>
-    public ILocator Element => _listed ?? scope.GetByRole(AriaRole.Link, new() { Name = name, Exact = true })
+    public ILocator Element => _given ?? scope.GetByRole(AriaRole.Link, new() { Name = name, Exact = true })
         .Or(scope.GetByRole(AriaRole.Button, new() { Name = name, Exact = true })).And(scope.Locator(".tb-link"));
 
     /// <summary>Clicks the link, as a user does, once the page is interactive, and waits until the app has run its
@@ -22,7 +23,7 @@ public sealed class TbLinkLocator(ILocator scope, string name)
     /// <see cref="TimeoutException"/> that lists the links there.</summary>
     public async Task ClickAsync()
     {
-        if (_listed is null)
+        if (_given is null)
         {
             await Lookup.FoundAsync(Element, scope.GetByRole(AriaRole.Link).Or(scope.GetByRole(AriaRole.Button))
                 .And(scope.Locator(".tb-link")), "link", name);
