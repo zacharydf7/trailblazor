@@ -7,5 +7,6 @@ Trailblazor.DockLayout.OpensInWindow.get -> System.Collections.Generic.IReadOnly
 Trailblazor.DockLayout.OpensInWindow.init -> void
 Trailblazor.TbDockManager.ReopenWindows.get -> bool
 Trailblazor.TbDockManager.ReopenWindows.set -> void
+Trailblazor.TbTreeView<TItem, TKey>.TryGetItem(string? contextKey, out TItem item) -> bool
 const Trailblazor.TbStrings.DockKeepDocked = "Dock.KeepDocked" -> string!
 const Trailblazor.TbStrings.DockOpensInWindow = "Dock.OpensInWindow" -> string!

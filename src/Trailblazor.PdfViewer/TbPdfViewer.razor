@@ -144,7 +144,8 @@
                             <TbTreeView TItem="OutlineNode" TKey="string" AriaLabel="@outline" Items="_outline"
                                         KeySelector="node => node.Key" ItemText="node => node.Item.Title"
                                         ChildrenSelector="node => node.Children" SelectedKeys="_outlineSelection"
-                                        SelectedKeysChanged="FollowOutlineAsync" />
+                                        SelectedKeysChanged="FollowOutlineAsync"
+                                        ItemAttributes="_ => NoContextKey" />
                         }
                     </TbTab>
                 </TbTabs>

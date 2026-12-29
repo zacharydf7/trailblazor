@@ -192,6 +192,8 @@ is built from both.
 #### 2026-12-31
 
 - `TbDockManager` takes `ReopenWindows`, which remembers the panels that were in browser windows of their own, as `OpensInWindow` in the layout, and opens each window again from a press on the panel's tab, strip button or button above the dock (`data-part="away-open"`). Keep in the dock (`data-move="keep-docked"`) in the panel's menus takes it off the list. In a saved layout's JSON the list is `opensInWindow`, left out when it is empty. The testing packages have `ReopenAsync`, and `OpensInWindow` in bUnit or `OpensInWindowAsync` in Playwright (#1146).
+- Each `TbTreeView` row that has an item carries its key as `data-context-key`, so a `TbContextMenu` around the tree opens for the row, and `TbTreeView.TryGetItem` gives the row's item from the menu's `context.Key`. A `data-context-key` you set yourself, with `ItemAttributes` or on a `TbTreeItem`, still wins. Without one, a menu opened on a row now gets the row's key, where before it got the key of an element around the row, or null. Keys are unique only within one tree, so a tree inside a keyed row needs a context menu of its own (#1147).
+- A long press that opens a `TbContextMenu` no longer also clicks the button or link under the finger as it lifts, such as a movable row's move handle, which opened its own menu too, or an item of the menu, when a small window makes it open under the finger (#1147).
 
 #### 2026-12-30
 

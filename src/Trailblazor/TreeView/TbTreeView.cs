@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
@@ -172,12 +173,12 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     [Parameter]
     public Func<TItem, string?>? ItemClass { get; set; }
 
-    /// <summary>Extra attributes for an item's row, such as an <c>id</c> a test finds the row by, or the attributes a
-    /// context menu needs. Any attribute the tree sets itself wins, such as its role, ARIA attributes, <c>data-*</c>
-    /// hooks, <c>tabindex</c>, <c>style</c> and <c>class</c>; use <see cref="ItemClass"/> to add classes. On a
-    /// <see cref="TbTreeItem{TItem}"/> with a value, the item's own attributes win over these. A row's toggle is its
-    /// <c>[data-part="toggle"]</c> child, so a row given the id <c>trail-12</c> has its toggle at
-    /// <c>#trail-12 > [data-part="toggle"]</c>.</summary>
+    /// <summary>Extra attributes for an item's row, such as an <c>id</c> a test finds the row by. Any attribute the
+    /// tree sets itself wins, such as its role, ARIA attributes, <c>data-*</c> hooks, <c>tabindex</c>, <c>style</c>
+    /// and <c>class</c>; use <see cref="ItemClass"/> to add classes. The exception is <c>data-context-key</c>: set it to
+    /// give a context menu around the tree a key of your own for the row. On a <see cref="TbTreeItem{TItem}"/> with a
+    /// value, the item's own attributes win over these. A row's toggle is its <c>[data-part="toggle"]</c> child, so a
+    /// row given the id <c>trail-12</c> has its toggle at <c>#trail-12 > [data-part="toggle"]</c>.</summary>
     [Parameter]
     public Func<TItem, IReadOnlyDictionary<string, object>?>? ItemAttributes { get; set; }
 
@@ -896,6 +897,22 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
             await SetSelectedAsync([node.Key], byUser: false);
             StateHasChanged();
         }
+    }
+
+    /// <summary>Finds the item of the row a <see cref="TbContextMenu"/> around the tree opened on: each row carries its
+    /// key as <c>data-context-key</c>, so pass the menu's <see cref="ContextMenuContext.Key"/>. Returns false when the
+    /// menu opened outside the rows, on a <see cref="TbTreeItem{TItem}"/> with no value, or on a row that's gone. Keys
+    /// are unique only within one tree, so a tree or grid inside a row needs a context menu of its own.</summary>
+    public bool TryGetItem(string? contextKey, [MaybeNullWhen(false)] out TItem item)
+    {
+        if (contextKey is not null && _byId.TryGetValue(contextKey, out var node) && HasValue(node))
+        {
+            item = node.Item;
+            return true;
+        }
+
+        item = default;
+        return false;
     }
 
     /// <summary>Opens the rows the row with this key sits in, and scrolls it into view, focusing it if asked.

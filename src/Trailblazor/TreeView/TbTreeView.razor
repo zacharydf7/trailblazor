@@ -126,8 +126,10 @@
         @* Ids from the row's key, escaped so they hold no spaces, keep a row's markup the same wherever it moves. *@
         var nameId = NamesRowsByParts ? $"{TreeId}-row-{Uri.EscapeDataString(node.Id)}" : null;
         @* A row is named by all it shows, its end slot included, as the tree pattern's rows are. *@
-        <div @attributes="RowAttributes(node, declared, valued)" @key="node.Key" @ref="_rowRefs[node.Key]" role="treeitem"
-             data-part="item" data-key="@node.Id" data-index="@place"
+        @* The context key comes before the app's attributes, so one of the app's own wins. *@
+        <div data-context-key="@(valued && Choice is null ? node.Id : null)"
+             @attributes="RowAttributes(node, declared, valued)" @key="node.Key" @ref="_rowRefs[node.Key]"
+             role="treeitem" data-part="item" data-key="@node.Id" data-index="@place"
              data-inside="@(Virtualize ? _inside[index] : null)"
              data-text="@TextOf(node)" data-level="@node.Level" aria-level="@node.Level"
              aria-setsize="@(declared is null ? row.SetSize : null)"

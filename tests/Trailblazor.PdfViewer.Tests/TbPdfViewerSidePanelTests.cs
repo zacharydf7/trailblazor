@@ -200,6 +200,17 @@ public sealed class TbPdfViewerSidePanelTests : BunitContext
     }
 
     [Fact]
+    public async Task Outline_ShouldCarryNoContextKeys_WhenShown()
+    {
+        var viewer = await OpenPanelAsync(_ => { }, Outline);
+
+        await viewer.Tb().Tabs("Pages and outline").SelectAsync("Outline");
+
+        Assert.NotEmpty(viewer.FindAll("[role=treeitem]"));
+        Assert.Empty(viewer.FindAll("[data-context-key]"));
+    }
+
+    [Fact]
     public async Task OutlineEntry_ShouldGoToItsPageAgain_WhenChosenAgainAfterThePageMoved()
     {
         var controller = new PdfViewerController();

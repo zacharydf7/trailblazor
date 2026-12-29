@@ -1061,6 +1061,29 @@ public class TbTreeViewTests : BunitContext
     }
 
     [Fact]
+    public void Rows_ShouldCarryAContextKeyThatMapsBackToTheirItem_WhenRendered()
+    {
+        var cut = RenderPlaces(Nested, parameters => parameters.Add(tree => tree.ExpandedKeys, [1]));
+
+        var row = Row(cut, "2");
+        var found = cut.Instance.TryGetItem(row.GetAttribute("data-context-key"), out var place);
+
+        Assert.True(found);
+        Assert.Equal("Ridge", place!.Name);
+        Assert.False(cut.Instance.TryGetItem(null, out _));
+        Assert.False(cut.Instance.TryGetItem("gone", out _));
+    }
+
+    [Fact]
+    public void Rows_ShouldCarryTheAppsContextKey_WhenItemAttributesGiveOne()
+    {
+        var cut = RenderPlaces(Nested, parameters => parameters.Add(tree => tree.ItemAttributes,
+            place => new Dictionary<string, object> { ["data-context-key"] = $"place-{place.Id}" }));
+
+        Assert.Equal("place-1", Row(cut, "1").GetAttribute("data-context-key"));
+    }
+
+    [Fact]
     public void Render_ShouldLeaveOutAnAriaStateTheTreeOmits_WhenItemAttributesSetIt()
     {
         var cut = RenderPlaces(Flat, parameters => parameters.Add(tree => tree.ItemAttributes,

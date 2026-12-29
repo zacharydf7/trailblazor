@@ -1,0 +1,76 @@
+<TbStack Gap="3">
+    <TbContextMenu AriaLabel="Folder actions">
+        <ChildContent>
+            <TbTreeView @ref="_tree" TItem="Folder" TKey="int" AriaLabel="Trip folders" Items="_folders"
+                        KeySelector="folder => folder.Id" ChildrenSelector="folder => folder.Folders"
+                        ItemText="folder => folder.Name" InitialExpandDepth="1" OnRename="Rename" />
+        </ChildContent>
+        <Items>
+            @if (_tree.TryGetItem(context.Key, out var folder))
+            {
+                <TbMenuItem OnClick="() => _tree.StartRenameAsync(folder.Id)">Rename</TbMenuItem>
+                <TbMenuItem OnClick="() => AddAsync(folder.Folders)">New folder inside</TbMenuItem>
+                <TbMenuItem OnClick="() => DeleteAsync(folder)">Delete @folder.Name</TbMenuItem>
+            }
+            else
+            {
+                <TbMenuItem OnClick="() => AddAsync(_folders)">New folder</TbMenuItem>
+            }
+        </Items>
+    </TbContextMenu>
+    <output aria-label="Last folder action">@_last</output>
+</TbStack>
+
+@code {
+    private readonly List<Folder> _folders =
+    [
+        new(1, "Maps") { Folders = { new(2, "Ridge maps"), new(3, "Lake maps") } },
+        new(4, "Permits") { Folders = { new(5, "Fishing") } },
+    ];
+
+    private TbTreeView<Folder, int> _tree = default!;
+    private int _lastId = 5;
+    private string _last = "";
+
+    private sealed class Folder(int id, string name)
+    {
+        public int Id { get; } = id;
+
+        public string Name { get; set; } = name;
+
+        public List<Folder> Folders { get; } = [];
+    }
+
+    private async Task AddAsync(List<Folder> siblings)
+    {
+        var folder = new Folder(++_lastId, $"New folder {_lastId}");
+        siblings.Add(folder);
+        await _tree.RefreshAsync();
+        _last = $"Added {folder.Name}.";
+        // Opens the folder it was added to, then a text box with the new name selected.
+        await _tree.StartRenameAsync(folder.Id);
+    }
+
+    private async Task DeleteAsync(Folder folder)
+    {
+        SiblingsOf(folder, _folders)!.Remove(folder);
+        await _tree.RefreshAsync();
+        _last = $"Deleted {folder.Name}.";
+    }
+
+    private void Rename(TreeRename<Folder> rename)
+    {
+        var name = rename.Text.Trim();
+        if (name.Length == 0)
+        {
+            rename.Error = "A name can't be empty.";
+            return;
+        }
+
+        _last = $"Renamed {rename.Item.Name} to {name}.";
+        rename.Item.Name = name;
+    }
+
+    private static List<Folder>? SiblingsOf(Folder folder, List<Folder> folders) => folders.Contains(folder) ? folders
+        : folders.Select(parent => SiblingsOf(folder, parent.Folders)).FirstOrDefault(found => found is not null);
+}

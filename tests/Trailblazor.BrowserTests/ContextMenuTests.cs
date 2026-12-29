@@ -347,6 +347,55 @@ public class ContextMenuTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Fact]
+    public async Task LongPress_ShouldNotClickTheButtonItRestedOnButLeaveTheNextTapAlone_WhenTheFingerLifts()
+    {
+        var page = await OpenReadyAsync("chromium", new() { HasTouch = true });
+        var lake = page.GetByRole(AriaRole.Button, new() { Name = "Lake path" });
+        await lake.EvaluateAsync("""
+            button => {
+                window.clicks = 0;
+                button.addEventListener('click', () => window.clicks++);
+            }
+            """);
+        var box = (await lake.BoundingBoxAsync())!;
+        var touch = await page.Context.NewCDPSessionAsync(page);
+
+        await DialogMoveAndResizeTests.TouchAsync(touch, "touchStart", box.X + box.Width / 2, box.Y + box.Height / 2);
+        await Expect(Menu(page, "Trail actions")).ToBeVisibleAsync();
+        await DialogMoveAndResizeTests.TouchAsync(touch, "touchEnd", null, null);
+        await page.WaitForTimeoutAsync(300);
+        Assert.Equal(0, await page.EvaluateAsync<int>("() => window.clicks"));
+        await Expect(Menu(page, "Trail actions")).ToBeVisibleAsync();
+
+        await lake.TapAsync();
+
+        await Expect(Menu(page, "Trail actions")).ToBeHiddenAsync();
+        Assert.Equal(1, await page.EvaluateAsync<int>("() => window.clicks"));
+    }
+
+    [Fact]
+    public async Task LongPress_ShouldChooseNothing_WhenTheMenuOpensUnderTheFingerAndItLifts()
+    {
+        var page = await OpenReadyAsync("chromium",
+            new() { HasTouch = true, ViewportSize = new() { Width = 220, Height = 220 } });
+        var menu = Menu(page, "Trail actions");
+        var touch = await page.Context.NewCDPSessionAsync(page);
+
+        await DialogMoveAndResizeTests.TouchAsync(touch, "touchStart", 110, 110);
+        await Expect(menu).ToBeVisibleAsync();
+        Assert.True(await menu.EvaluateAsync<bool>("menu => menu.contains(document.elementFromPoint(110, 110))"));
+        await DialogMoveAndResizeTests.TouchAsync(touch, "touchEnd", null, null);
+        await page.WaitForTimeoutAsync(300);
+
+        await Expect(menu).ToBeVisibleAsync();
+        await Expect(page.GetByTestId("chosen")).ToBeEmptyAsync();
+
+        await menu.GetByRole(AriaRole.Menuitem).First.TapAsync();
+
+        await Expect(page.GetByTestId("chosen")).ToContainTextAsync("Rename");
+    }
+
+    [Fact]
     public async Task LongPress_ShouldOpenNothing_WhenTheTouchMovesBeforeTheDelay()
     {
         var page = await OpenReadyAsync("chromium", new() { HasTouch = true });

@@ -314,6 +314,19 @@ public class TreeItemTests : BunitContext
     }
 
     [Fact]
+    public void TreeItem_ShouldCarryAContextKeyOnlyWithAValue_WhenRendered()
+    {
+        Row[] rows = [new("guides", [], "Guides", NoValue: true), new("src")];
+
+        var cut = RenderFiles(rows);
+
+        Assert.Equal([null, "src"], cut.FindAll("[data-part=item]").Select(row => row.GetAttribute("data-context-key")));
+        Assert.True(cut.Instance.TryGetItem("src", out var found));
+        Assert.Equal("src", found);
+        Assert.False(cut.Instance.TryGetItem(cut.Find("[data-part=item]").GetAttribute("data-key"), out _));
+    }
+
+    [Fact]
     public async Task TreeItem_ShouldNotBeDraggedOrDroppedBeside_WhenItHasNoValue()
     {
         List<TreeMove<string>> drops = [];

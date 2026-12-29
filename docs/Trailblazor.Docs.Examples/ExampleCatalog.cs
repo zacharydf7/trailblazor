@@ -18300,7 +18300,7 @@ public static class ExampleCatalog
                     + "actions elsewhere too, such as in a [menu](components/menu) on the row.",
                 "For a few actions that should be seen, use a [menu](components/menu) or [buttons](components/button).",
             ],
-            Related = ["menu", "command-palette", "popover", "data-grid"],
+            Related = ["menu", "command-palette", "popover", "data-grid", "tree-view"],
             Pattern = new("menu", "https://www.w3.org/WAI/ARIA/apg/patterns/menubar/"),
             RightToLeftKeys = "The menu opens toward the left of the pointer, Left opens a submenu and Right closes it.",
             Sections =
@@ -18321,9 +18321,11 @@ public static class ExampleCatalog
                     + "that need their own items, such as rows, and read `context.Key` in `Items`: it holds the key of "
                     + "the element the menu opened on, or null for the rest of the area. One context menu then "
                     + "serves every row. When the menu opens on a key whose items aren't drawn yet, it waits until "
-                    + "they are, so it never shows another row's items. A [data grid](components/data-grid#context-menu)'s "
-                    + "rows already carry theirs. With `KeyedOnly`, the menu opens only on the keyed elements, and "
-                    + "the rest of the area keeps the browser's own menu, as a "
+                    + "they are, so it never shows another row's items.\n\nThe rows of a "
+                    + "[data grid](components/data-grid#context-menu) and a "
+                    + "[tree view](components/tree-view#context-menu) already carry theirs. With "
+                    + "`KeyedOnly`, the menu opens only on the keyed elements, and the rest of the area keeps the "
+                    + "browser's own menu, as a "
                     + "[scheduler](components/scheduler#moving)'s empty slots do.", typeof(ContextMenuKeysExample)),
                 new("sizes", "Item sizes", "`ItemSize` sizes the menu's items and those of its submenus: `Small`, "
                     + "`Medium` by default, or `Large`, as on a [menu](components/menu#sizes).",
@@ -20716,7 +20718,7 @@ public static class ExampleCatalog
                 "For rows with several columns, use a [data grid](components/data-grid), or a "
                     + "[tree grid](components/tree-grid) when they nest.",
             ],
-            Related = ["accordion", "listbox", "data-grid", "tree-grid", "menu"],
+            Related = ["accordion", "listbox", "data-grid", "tree-grid", "menu", "context-menu"],
             Pattern = new("tree view", "https://www.w3.org/WAI/ARIA/apg/patterns/treeview/"),
             Sections =
             [
@@ -20777,7 +20779,7 @@ public static class ExampleCatalog
                     + "its item, here one that strikes through a closed trail. Say the same thing in words too, as the "
                     + "row's text does here. `ItemAttributes` gives a row other attributes, such as the `id` here, "
                     + "which a link to `#place-3` goes to. Attributes the tree sets itself, such as its role and ARIA "
-                    + "attributes, win.", typeof(TreeViewRowClassExample)),
+                    + "attributes, win, except for `data-context-key`.", typeof(TreeViewRowClassExample)),
                 new("page-state", "Rows that read page state", "Rows don't draw again when the page renders, unless "
                     + "the items or a tree-wide setting change, so the tree has to be told when page state that a "
                     + "function or template reads changes. Here `ItemText` reads whether lengths show in miles, and "
@@ -20914,6 +20916,18 @@ public static class ExampleCatalog
                     + "button does, and `ItemRenamable` decides which rows can be renamed, here all but the park's "
                     + "rules.",
                     typeof(TreeViewRenameExample)),
+                new("context-menu", "Row context menu", "Each row carries its key as `data-context-key`, so a "
+                    + "[context menu](components/context-menu) around the tree knows which row it opened on, by "
+                    + "right-click, by a long press, or by Shift+F10 on the focused row. `TryGetItem` turns the menu's "
+                    + "`context.Key` back into the row's item.\n\n"
+                    + "Rename here calls `StartRenameAsync`, which puts the focus in the row's text box. When Delete "
+                    + "removes the row, the focus goes to the row that takes its place, or to the row before it when "
+                    + "it was last. Nothing on screen shows that the menu is there, so offer its actions elsewhere "
+                    + "too.\n\n"
+                    + "To use a key of your own, give the row a `data-context-key` with `ItemAttributes`, and look the "
+                    + "item up yourself. A `TbTreeItem` with no `Value` has no key unless you put a "
+                    + "`data-context-key` on it.",
+                    typeof(TreeViewContextMenuExample)),
                 new("many-rows", "Many rows", "With `Virtualize`, only the rows in view render, so ten thousand rows "
                     + "scroll smoothly. Every row is the same height: the density's item height, or `ItemSize` pixels "
                     + "when set. The rows scroll in a tree given a height or in the page's own scroll. Here "
@@ -21010,6 +21024,10 @@ public static class ExampleCatalog
                 new(["Escape"], "Cancels, leaving the name as it was, and puts focus back on the row.")
                 {
                     When = "Renaming",
+                },
+                new(["Shift+F10", "Context menu key"], "Opens the menu for the row.")
+                {
+                    When = "On a row, in a tree with a context menu around it",
                 },
                 new(["Tab", "Shift+Tab"], "Leaves the box, which saves the name. A name the app refuses keeps the "
                     + "box open, showing why.") { When = "Renaming" },
@@ -21163,7 +21181,9 @@ public static class ExampleCatalog
                 new("A tree inside another tree's row is a tree of its own: its rows take their own keys, focus, clicks "
                     + "and drags, the outer tree's arrows pass over them, and the outer row isn't selected by them, even "
                     + "by a press that starts on one inner row and ends on another. A click on the inner tree outside "
-                    + "its rows reaches the outer row."),
+                    + "its rows reaches the outer row. Row keys are unique only within one tree, so with a context "
+                    + "menu around the outer tree, give the inner one a `TbContextMenu` of its own; otherwise "
+                    + "`TryGetItem` can find an outer row's item for an inner row."),
                 new("A row's content keeps a minimum width of about six characters (`--tb-tree-text-min-width`), so "
                     + "a row deeper than the tree is wide overflows sideways into the scrolling box around the tree "
                     + "instead of shrinking to an ellipsis."),
@@ -21216,7 +21236,8 @@ public static class ExampleCatalog
             Blocks = ["tb-tree"],
             DataParts =
             [
-                new("item", "One row."),
+                new("item", "One row. For a context menu, its `data-context-key` repeats its `data-key`, unless "
+                    + "the row has no `Value` or the app gives its own."),
                 new("group", "What a row holds: its child rows and any other content. Sets `--tb-tree-level`."),
                 new("spacer", "Space that stands in for rows a large tree leaves out of the page."),
                 new("toggle", "The arrow that opens and closes a row."),
@@ -21296,6 +21317,8 @@ public static class ExampleCatalog
                     + "it although it shows only on hover or focus. To add a parent's first child, open it with "
                     + "`ExpandAsync`, which works on an empty parent, and press the slot below it.",
                 "`ItemAttributes` adds attributes to an item's row, such as an `id` a test can find the row by.",
+                "Open a row's context menu with `page.Tb().ContextMenu(\"Folder actions\").On(\"2\")"
+                    + ".ChooseAsync(\"Rename\")`, or `cut.Tb()` in bUnit, where \"2\" is the row's `data-key`.",
                 "A row's toggle is its `[data-part=\"toggle\"]` child, so a row with the id `trail-12` has its "
                     + "toggle at `#trail-12 > [data-part=\"toggle\"]`. A leaf row has `[data-part=\"toggle-space\"]` "
                     + "there instead.",

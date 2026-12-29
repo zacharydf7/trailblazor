@@ -1,0 +1,38 @@
+@page "/tree-context-menu"
+
+@* One menu around a tree with movable rows, and one around a virtualized tree. *@
+<TbContextMenu AriaLabel="Place actions">
+    <ChildContent>
+        <TbTreeView @ref="_places" TItem="string" TKey="string" AriaLabel="Places" Items="_roots"
+                    ChildrenSelector="@(place => place == "North" ? ["Ridge", "Pass"] : null)" InitialExpandDepth="1"
+                    OnMove="@((TreeMove<string> _) => _moves++)" />
+    </ChildContent>
+    <Items>
+        <TbMenuItem>@(_places.TryGetItem(context.Key, out var place) ? $"Show {place}" : "Show all")</TbMenuItem>
+    </Items>
+</TbContextMenu>
+<output data-testid="moves">@_moves</output>
+
+<TbContextMenu AriaLabel="Number actions">
+    <ChildContent>
+        <TbTreeView @ref="_numbers" TItem="int" TKey="int" AriaLabel="Numbers" Items="Many"
+                    ItemText="@(number => $"Number {number}")" Virtualize Style="block-size: 12rem" />
+    </ChildContent>
+    <Items>
+        @if (_numbers.TryGetItem(context.Key, out var number))
+        {
+            <TbMenuItem OnClick="() => _chosen = number">Choose @number</TbMenuItem>
+        }
+    </Items>
+</TbContextMenu>
+<output data-testid="chosen">@_chosen</output>
+
+@code {
+    private static readonly List<int> Many = [.. Enumerable.Range(1, 2000)];
+
+    private readonly List<string> _roots = ["North", "South"];
+    private TbTreeView<string, string> _places = default!;
+    private TbTreeView<int, int> _numbers = default!;
+    private int _moves;
+    private int _chosen;
+}

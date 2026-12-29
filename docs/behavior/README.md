@@ -34,7 +34,7 @@ Familiar apps: File Explorer, VS Code's file tree
 
 ## Not applicable
 
-- Context menus: the tree has no menu of its own, and an app can attach one through a row's template or attributes.
+- A context menu of the tree's own: the app puts a `TbContextMenu` around the tree.
 ```
 
 - `[x]` means the component does it. Name a test that shows it, or the source file when only the code shows it. A test

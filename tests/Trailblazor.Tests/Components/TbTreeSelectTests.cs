@@ -420,6 +420,15 @@ public class TbTreeSelectTests : BunitContext
     }
 
     [Fact]
+    public void Rows_ShouldCarryNoContextKey_WhenRendered()
+    {
+        var cut = RenderPlaces(parameters => parameters.Add(select => select.ChildrenSelector, place => place.Children));
+
+        Assert.NotEmpty(cut.FindAll("[role=treeitem]"));
+        Assert.Empty(cut.FindAll("[data-context-key]"));
+    }
+
+    [Fact]
     public async Task TreeSelectDriver_ShouldReadAnItemsState_WhenGivenItsPath()
     {
         var cut = RenderPlaces(parameters => parameters.Add(select => select.ChildrenSelector, place => place.Children)

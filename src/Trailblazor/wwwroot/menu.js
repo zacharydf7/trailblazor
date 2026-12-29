@@ -15,6 +15,8 @@ const viewportPadding = 8;
 // A touch that rests this long on a context menu's target opens the menu, unless it moves further than pressSlop.
 const longPressDelay = 500;
 const pressSlop = 10;
+// A long press may end with no click at all, so only a click this soon after the finger lifts is the press's.
+const clickWindow = 1000;
 
 // Keyboard and focus handling stay in the browser; only choosing an item, and a labeled menu's opens, reach the server.
 export function createMenu(root, menu, options, events) {
@@ -115,6 +117,8 @@ export function createContextMenu(target, menu, events) {
     let returnPath = [];
     let openedAt = '';
     let press = null;
+    // When a long press has opened the menu, the time until which a click counts as the one that ends it, or 0.
+    let heldUntil = 0;
     let keyOpened = false;
     const lists = attachLists(menu, events, {
         place: () => keepAtPoint(menu, point),
@@ -221,6 +225,7 @@ export function createContextMenu(target, menu, events) {
         clearTimeout(press.timer);
         press.timer = setTimeout(() => {
             press = null;
+            heldUntil = Infinity;
             open(element, at);
         }, longPressDelay);
     };
@@ -241,12 +246,29 @@ export function createContextMenu(target, menu, events) {
         clearTimeout(press?.timer);
         press = null;
     };
+    const onLift = () => {
+        cancelPress();
+        if (heldUntil === Infinity) {
+            heldUntil = performance.now() + clickWindow;
+        }
+    };
+    // The finger that opened the menu lifts over what it rested on, or over an item of a menu that opened under it, which
+    // the browser may then click. A key's click has no detail.
+    const onHeldClick = event => {
+        if (performance.now() <= heldUntil && event.detail > 0) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }
+
+        heldUntil = 0;
+    };
     // The menu is a manual popover, as the browser would close an auto one as the press that opened it ends. So it
     // closes itself on a press outside it, and on Escape unless a submenu is open, which Escape closes first.
     // A press outside also drops an opening still waiting for the server, as the user has moved on. It doesn't send
     // focus back, since the press itself moves focus once the menu has closed.
     const onOutsidePress = event => {
         keyOpened = false;
+        heldUntil = 0;
         if (!menu.contains(event.target)) {
             pending = null;
             if (menu.matches(':popover-open')) {
@@ -276,8 +298,9 @@ export function createContextMenu(target, menu, events) {
     target.addEventListener('keyup', onKeyUp);
     target.addEventListener('pointerdown', onPointerDown);
     target.addEventListener('pointermove', onPointerMove);
-    target.addEventListener('pointerup', cancelPress);
-    target.addEventListener('pointercancel', cancelPress);
+    target.addEventListener('pointerup', onLift);
+    target.addEventListener('pointercancel', onLift);
+    target.addEventListener('click', onHeldClick, true);
     target.addEventListener('tb-drag-pickup', onPickup);
     document.addEventListener('pointerdown', onOutsidePress, true);
     window.addEventListener('scroll', onScroll, { capture: true, passive: true });
@@ -296,8 +319,9 @@ export function createContextMenu(target, menu, events) {
             target.removeEventListener('keyup', onKeyUp);
             target.removeEventListener('pointerdown', onPointerDown);
             target.removeEventListener('pointermove', onPointerMove);
-            target.removeEventListener('pointerup', cancelPress);
-            target.removeEventListener('pointercancel', cancelPress);
+            target.removeEventListener('pointerup', onLift);
+            target.removeEventListener('pointercancel', onLift);
+            target.removeEventListener('click', onHeldClick, true);
             target.removeEventListener('tb-drag-pickup', onPickup);
             document.removeEventListener('pointerdown', onOutsidePress, true);
             window.removeEventListener('scroll', onScroll, { capture: true });

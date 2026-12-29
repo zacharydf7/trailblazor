@@ -895,6 +895,9 @@ public partial class TbPdfViewer
                 .FirstOrDefault(found => found is not null);
     }
 
+    // An app's context menu around the viewer can't look up the outline's keys, so its rows carry none.
+    private static readonly Dictionary<string, object> NoContextKey = new() { ["data-context-key"] = null! };
+
     /// <summary>An outline entry with a key from its place in the tree, as the tree view needs.</summary>
     private sealed record OutlineNode(string Key, PdfOutlineItem Item, IReadOnlyList<OutlineNode> Children)
     {

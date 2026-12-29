@@ -281,6 +281,20 @@ public class TreeViewExampleTests : DocsTest
     }
 
     [Fact]
+    public async Task ContextMenuExample_ShouldActOnTheRowItOpenedOn_WhenAnItemIsChosen()
+    {
+        var cut = Render<TreeViewContextMenuExample>();
+        var menu = cut.Tb().ContextMenu("Folder actions");
+
+        await menu.On("2").ChooseAsync("Delete Ridge maps");
+        Assert.Equal(["Maps", "Lake maps", "Permits", "Fishing"], cut.Tb().Tree("Trip folders").Texts);
+
+        await menu.ChooseAsync("New folder");
+        Assert.Equal(["Maps", "Lake maps", "Permits", "Fishing", "New folder 6"],
+            cut.Tb().Tree("Trip folders").Texts);
+    }
+
+    [Fact]
     public void ComponentPage_ShouldGroupTheKeysAndKeepFeaturesOutOfAccessibility_WhenShowingTheTreeView()
     {
         var cut = ComponentPage("tree-view");
