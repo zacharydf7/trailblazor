@@ -57,6 +57,42 @@ public class TbAutocompleteTests : BunitContext
         Assert.Equal(["Café Rouge"], cut.FindAll("[role=option]").Select(option => option.TextContent.Trim()));
     }
 
+    private IRenderedComponent<TbAutocomplete<string?>> RenderNumbered() => Render<TbAutocomplete<string?>>(parameters =>
+        parameters.Add(field => field.Label, "Trail").Add(field => field.Items, ["Pine Bluff", "Eagle Ridge", "Café Loop"])
+            .Add(field => field.ItemKeywords, trail => trail switch
+            {
+                "Pine Bluff" => ["No. 7", "Old Café Road"],
+                "Eagle Ridge" => ["No. 41"],
+                _ => [],
+            }));
+
+    [Theory]
+    [InlineData("41", "Eagle Ridge")]
+    [InlineData("no.", "Pine Bluff, Eagle Ridge")]
+    [InlineData("cafe", "Café Loop, Pine Bluff")]
+    public void ItemKeywords_ShouldFindItemsAfterThoseWhoseTextMatches_WhenTheTypedTextIsInAKeyword(string typed,
+        string found)
+    {
+        var cut = RenderNumbered();
+
+        cut.Find("input").Input(typed);
+
+        Assert.Equal(found, string.Join(", ", cut.Tb().Autocomplete("Trail").Suggestions));
+    }
+
+    [Fact]
+    public async Task ItemKeywords_ShouldNotCommitAnItem_WhenAKeywordIsTypedAndTheFieldLeft()
+    {
+        var cut = RenderNumbered();
+        var trail = cut.Tb().Autocomplete("Trail");
+
+        await trail.EnterAsync("No. 41");
+
+        Assert.Null(cut.Instance.Value);
+        await trail.ChooseAsync("41", "Eagle Ridge");
+        Assert.Equal("Eagle Ridge", cut.Instance.Value);
+    }
+
     [Fact]
     public void Input_ShouldSuggestFiftyMatches_WhenMoreMatchAndMaxItemsIsNotSet()
     {

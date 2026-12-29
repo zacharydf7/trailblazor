@@ -1,0 +1,25 @@
+<TbStack Gap="2" Style="max-inline-size: 24rem">
+    <TbAutocomplete TValue="Trail" Label="Trail" Items="Trails" ItemText="trail => trail.Name"
+                    ItemKeywords="trail => [trail.Number, trail.OldName]" @bind-Value="_trail"
+                    HelperText="Find a trail by its name, number or old name.">
+        <ItemTemplate>
+            <TbStack Gap="0">
+                <span>@context.Name</span>
+                <TbText TextStyle="TextStyle.Caption">No. @context.Number, once @context.OldName</TbText>
+            </TbStack>
+        </ItemTemplate>
+    </TbAutocomplete>
+    <output aria-label="Trail chosen">@(_trail is null ? "No trail chosen." : $"{_trail.Name} chosen.")</output>
+</TbStack>
+
+@code {
+    private static readonly Trail[] Trails =
+    [
+        new("Cedar Flats", "12", "Sawmill Road"), new("Eagle Ridge", "41", "Lookout Way"),
+        new("Mill Creek", "8", "River Path"), new("Pine Hollow", "27", "Quarry Loop"),
+    ];
+
+    private Trail? _trail;
+
+    private sealed record Trail(string Name, string Number, string OldName);
+}

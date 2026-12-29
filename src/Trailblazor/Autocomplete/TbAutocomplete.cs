@@ -61,6 +61,13 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
     [Parameter]
     public Func<TValue, string>? ItemText { get; set; }
 
+    /// <summary>Other words that find one of the <see cref="Items"/>, such as a trail's number or its old name. They
+    /// match as its text does, and suggestions found only by them come after those found by their text. Leaving the field
+    /// or pressing Enter with no suggestion active still takes only one whose text is what was typed. A
+    /// <see cref="Search"/> decides for itself what matches.</summary>
+    [Parameter]
+    public Func<TValue, IEnumerable<string>>? ItemKeywords { get; set; }
+
     /// <summary>Draws a suggestion in the list instead of its text.</summary>
     [Parameter]
     public RenderFragment<TValue>? ItemTemplate { get; set; }
@@ -542,12 +549,20 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
     {
         var text = _text;
         await Runner.RunAsync(text, MinCharacters, async token => Search is not null ? await Search(text, token)
-                : Items?.Where(item => TextFold.Contains(TextOf(item), text)) ?? [], Keep, remote: Search is not null,
+                : MatchingItems(text), Keep, remote: Search is not null,
             () => Search is null ? null : Telemetry.StartCall(TelemetryName, "search"), async exception =>
             {
                 Telemetry.Failed(TelemetryName, Label ?? AriaLabel, "search", exception);
                 await OnSearchFailed.InvokeAsync(exception);
             });
+    }
+
+    private IEnumerable<TValue> MatchingItems(string text)
+    {
+        var items = Items ?? [];
+        bool HasText(TValue item) => TextFold.Contains(TextOf(item), text);
+        return ItemKeywords is null ? items.Where(HasText) : items.Where(HasText).Concat(items.Where(item =>
+            !HasText(item) && ItemKeywords(item).Any(keyword => TextFold.Contains(keyword, text))));
     }
 
     private List<TValue> Keep(IEnumerable<TValue> found)

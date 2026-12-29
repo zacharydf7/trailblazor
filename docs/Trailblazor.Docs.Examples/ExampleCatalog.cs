@@ -14435,13 +14435,19 @@ public static class ExampleCatalog
                     + "pick from a list you already have, use a [select](components/select#filtering) with "
                     + "`Filterable`, which shows an arrow and opens on a click even when it already has focus. "
                     + "Analyzer rule [TB011](guides/analyzers#rules) suggests one for an autocomplete given `Items` "
-                    + "and `OpenOnFocus` with no `Search`, `FreeText`, `OnTextChanged`, `Columns` or "
-                    + "`MinCharacters`, none of which a select has.",
+                    + "and `OpenOnFocus` with no `Search`, `FreeText`, `OnTextChanged`, `Columns`, `ItemKeywords` "
+                    + "or `MinCharacters`, none of which a select has.",
                     typeof(AutocompleteOrSelectExample)),
                 new("items", "A fixed list", "`Items` is a list you already have, filtered by what someone types, "
                     + "ignoring case and accents. A long suggestion widens the list. `ItemAttributes` adds attributes "
                     + "to each suggestion, such as a hook for a script.",
                     typeof(AutocompleteItemsExample)),
+                new("keywords", "Finding items by other words", "`ItemKeywords` gives each of the `Items` other words "
+                    + "that find it, such as a code, a nickname or an old name, ignoring case and accents as its text "
+                    + "does. Suggestions found only by a keyword come last. Type \"41\" or \"mill\" here: an "
+                    + "`ItemTemplate` shows the number and old name, so it's clear why a trail is listed. Leaving the "
+                    + "field with a keyword typed doesn't choose its trail. A `Search` decides for itself what matches.",
+                    typeof(AutocompleteKeywordsExample)),
                 new("many-items", "Many items", "A long list scrolls. It shows the first 50 matches; type to narrow it "
                     + "down, or set `MaxItems` to `null` to show them all.", typeof(AutocompleteManyExample)),
                 new("disabled-items", "Suggestions that can't be chosen", "`ItemDisabled` keeps a suggestion in the "
