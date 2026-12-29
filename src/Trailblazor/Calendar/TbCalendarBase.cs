@@ -348,7 +348,7 @@ public abstract partial class TbCalendarBase<[DynamicallyAccessedMembers(Dynamic
         StateHasChanged();
     }
 
-    // Once a date picker has lost its date, its calendar goes back to the month an empty one opens on.
+    // Once the app has taken a date picker's date away, its calendar goes back to the month an empty one opens on.
     internal Task ShowEmptyAsync()
     {
         ShowChosen();
@@ -388,9 +388,9 @@ public abstract partial class TbCalendarBase<[DynamicallyAccessedMembers(Dynamic
 
     // A picker shows its new value's month and reports it before the value's commit counts, so a test that waits for
     // the commit waits for the app's MonthChanged too.
-    internal Task ShowDateAsync(DateOnly date)
+    internal Task ShowDateAsync(DateOnly? date, TDate? defaultMonth)
     {
-        _focus = Clamp(date);
+        _focus = Clamp(date ?? OpeningDate(defaultMonth, Today));
         return ReportMonthAsync();
     }
 

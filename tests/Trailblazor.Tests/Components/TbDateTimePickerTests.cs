@@ -637,7 +637,8 @@ public class TbDateTimePickerTests : BunitContext
     public void Clear_ShouldShowTheDefaultMonthOrTodays_WhenTheFieldStartedWithADate(string? month, string shown)
     {
         var months = new List<DateOnly?>();
-        var cut = RenderPicker(new DateTime(2019, 6, 3, 14, 0, 0), parameters => parameters.Add(picker => picker.Clearable, true)
+        var cut = RenderPicker(new DateTime(2019, 6, 3, 14, 0, 0), parameters => parameters
+            .Add(picker => picker.Clearable, true)
             .Add(picker => picker.DefaultMonth,
                 month is null ? null : DateOnly.Parse(month, CultureInfo.InvariantCulture))
             .Add(picker => picker.MonthChanged, (DateOnly? changed) => months.Add(changed)));
@@ -645,6 +646,37 @@ public class TbDateTimePickerTests : BunitContext
         cut.Find("[data-part=clear]").Click();
 
         Assert.Equal([new DateOnly(2019, 6, 1), DateOnly.Parse(shown, CultureInfo.InvariantCulture)], months);
+    }
+
+    [Fact]
+    public async Task Clear_ShouldCountItsCommitOnceMonthChangedHasFinished_WhenTheHandlerIsSlow()
+    {
+        var loading = new TaskCompletionSource();
+        var cut = RenderPicker(new DateTime(2019, 6, 3, 14, 0, 0), parameters => parameters
+            .Add(picker => picker.Clearable, true)
+            .Add(picker => picker.MonthChanged,
+                (DateOnly? month) => month?.Year == 2019 ? Task.CompletedTask : loading.Task));
+        var before = cut.Find("[data-commits]").GetAttribute("data-commits");
+
+        var clearing = cut.Find("[data-part=clear]").ClickAsync(new MouseEventArgs());
+        var during = cut.Find("[data-commits]").GetAttribute("data-commits");
+        await cut.InvokeAsync(loading.SetResult);
+        await clearing;
+
+        Assert.Equal(before, during);
+        Assert.NotEqual(before, cut.Find("[data-commits]").GetAttribute("data-commits"));
+    }
+
+    [Fact]
+    public void Calendar_ShouldShowTodaysMonthAgain_WhenTheAppTakesTheDateAway()
+    {
+        var months = new List<DateOnly?>();
+        var cut = RenderPicker(new DateTime(2019, 6, 3, 14, 0, 0), parameters => parameters
+            .Add(picker => picker.MonthChanged, (DateOnly? month) => months.Add(month)));
+
+        cut.Render(parameters => parameters.Add(picker => picker.Value, null));
+
+        Assert.Equal([new DateOnly(2019, 6, 1), new DateOnly(2026, 6, 1)], months);
     }
 
     private IRenderedComponent<TbDateTimePicker<DateTime>> RenderPicker(DateTime? value,

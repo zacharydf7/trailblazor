@@ -199,7 +199,7 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
     private DateOnly? ChosenDate => Chosen is { } chosen ? DateOnly.FromDateTime(chosen) : null;
 
     private protected override Task ValueDeliveredAsync(TDateTime? value) =>
-        ChosenDate is { } date && _calendar is not null ? _calendar.ShowDateAsync(date) : Task.CompletedTask;
+        _calendar?.ShowDateAsync(ChosenDate, DefaultMonth) ?? Task.CompletedTask;
 
     private string? DateText => _dateText ?? ChosenDate?.ToString(DateFormat, DateCulture);
 

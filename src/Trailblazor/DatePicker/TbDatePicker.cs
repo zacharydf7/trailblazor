@@ -125,7 +125,7 @@ public partial class TbDatePicker<[DynamicallyAccessedMembers(DynamicallyAccesse
     private DateOnly? Chosen => Value is { } value ? ToDate(value) : null;
 
     private protected override Task ValueDeliveredAsync(TDate? value) =>
-        Chosen is { } date && _calendar is not null ? _calendar.ShowDateAsync(date) : Task.CompletedTask;
+        _calendar?.ShowDateAsync(Chosen, DefaultMonth) ?? Task.CompletedTask;
 
     private static readonly IReadOnlyDictionary<string, object> GridAttributes =
         new Dictionary<string, object> { ["data-tb-popover-focus"] = "" };
