@@ -1,0 +1,16 @@
+<TbStack Gap="2" Style="max-inline-size: 24rem">
+    <TbCascader TValue="string" @bind-Value="_lot" Label="Usual parking lot" Items="Regions" Clearable
+                UnmatchedText="@(lot => $"Closed lot ({lot})")" />
+    <output>Lot value: @(_lot ?? "null")</output>
+</TbStack>
+
+@code {
+    private static readonly CascaderItem<string>[] Regions =
+    [
+        new("North ridge", "north") { Children = [new("Upper lot", "north-upper"), new("Lower lot", "north-lower")] },
+        new("River valley", "river") { Children = [new("Mill lot", "river-mill")] },
+    ];
+
+    // Saved before the bridge lot closed, so no choice has it.
+    private string? _lot = "river-bridge";
+}

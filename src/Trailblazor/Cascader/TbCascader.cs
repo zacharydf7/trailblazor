@@ -54,6 +54,11 @@ public partial class TbCascader<[DynamicallyAccessedMembers(DynamicallyAccessedM
     [Parameter]
     public IEqualityComparer<TValue>? Comparer { get; set; }
 
+    /// <summary>The text shown for a value that none of the choices has, such as one that has left the tree. Defaults
+    /// to the value's text, which a static page always shows, since its form posts the text.</summary>
+    [Parameter]
+    public Func<TValue, string>? UnmatchedText { get; set; }
+
     /// <summary>The most paths a search shows. Defaults to 50; set it to null to show them all.</summary>
     [Parameter]
     public int? MaxItems { get; set; } = 50;
@@ -114,19 +119,18 @@ public partial class TbCascader<[DynamicallyAccessedMembers(DynamicallyAccessedM
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
-        // New items, such as a reloaded tree, reopen the value's lists and drop the old choices' handlers; if the field
-        // showed the value's path, it shows that path in the new items.
+        // While the field shows the value, it follows a change to the value's path or to what UnmatchedText returns.
+        if (_text == _shownPathText)
+        {
+            _text = PathText(Value);
+        }
+
+        // New items, such as a reloaded tree, reopen the value's lists and drop the old choices' handlers.
         if (!ReferenceEquals(Items, _shownItems))
         {
-            var shownPath = _text == _shownPathText;
             _shownItems = Items;
             _pick.KeepOnly(Paths(Items, []).Select(path => path[^1]));
             OpenTrailTo(Value);
-            if (shownPath)
-            {
-                _text = PathText(Value);
-            }
-
             // A search typed before the items arrived, or before they changed, looks again among the new ones.
             Search();
         }
@@ -201,7 +205,12 @@ public partial class TbCascader<[DynamicallyAccessedMembers(DynamicallyAccessedM
     private string PathText(IEnumerable<CascaderItem<TValue>> path) =>
         string.Join(Separator, path.Select(item => item.Text));
 
-    private string PathText(TValue? value) => value is null || PathTo(value) is not { } path ? "" : PathText(path);
+    // A value type's default, such as 0, is no choice unless an item has it, as in a select. A static form posts the
+    // text, so there an unmatched value shows its own text rather than UnmatchedText's.
+    private string PathText(TValue? value) => value is null ? ""
+        : PathTo(value) is { } path ? PathText(path)
+        : SameValue(value, default) ? ""
+        : (PostsInvariant ? null : UnmatchedText?.Invoke(value)) ?? FormatValue(value) ?? "";
 
     // The choices from the first level down to the one holding this value, or null when no choice holds it.
     private List<CascaderItem<TValue>>? PathTo(TValue value)

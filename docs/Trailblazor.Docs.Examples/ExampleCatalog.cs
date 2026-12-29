@@ -13929,13 +13929,15 @@ public static class ExampleCatalog
                     + "box, except on a text box there, which takes focus.\n\n"
                     + "Here the footer's button adds a shelter, chooses it and closes the list through `@bind-Open`.",
                     typeof(SelectHeaderFooterExample)),
-                new("options-that-load-late", "Options that load late", "In a single select, a value no option has "
-                    + "still shows: as its own text, or as whatever `UnmatchedText` returns. That lets a chosen key "
-                    + "show its name before the options arrive. A multi-select shows only the chosen values whose "
-                    + "options are there. `OpenChanged` tells you when the list opens, so you can load the options "
+                new("options-that-load-late", "Options that load late", "A value that no option has still shows, as "
+                    + "its own text or as whatever `UnmatchedText` returns. That lets a chosen key show its name "
+                    + "before the options arrive. `OpenChanged` tells you when the list opens, so you can load the options "
                     + "then. The demo shows a disabled option while they load and sets `Error` if they don't. To see "
                     + "the failure, check the box before opening the list.",
                     typeof(SelectLateExample)),
+                new("unmatched", "A value that has left the list", "A saved value whose option is gone still shows. "
+                    + "A multi-select puts such values after the others and, since the list doesn't have them, people "
+                    + "take them out with `Chips` or `Clearable`. Here `UnmatchedText` says that the shelter closed.", typeof(SelectUnmatchedExample)),
                 new("empty-list", "Empty list", "A select with no options says so in its list, in text as readable as "
                     + "the options. Set `Labels.Empty` to say why.", typeof(SelectEmptyExample)),
                 new("many-options", "Many options", "A long list scrolls, and `Filterable` lets people search it. A "
@@ -14167,7 +14169,9 @@ public static class ExampleCatalog
                 "A disabled option's reason describes it through `aria-describedby` and isn't part of its name.",
                 "At `MaxSelected`, the options not chosen are marked `aria-disabled`, so the arrows and typing skip "
                     + "them and screen readers hear them as unavailable.",
-                "With `Chips`, the remove buttons are for the pointer, and options can still be deselected in the list.",
+                "With `Chips`, the remove buttons are for the pointer, and options can still be deselected in the list. "
+                    + "A value that no option has isn't in the list, so Backspace takes out its chip, which comes "
+                    + "after the others.",
                 "With `Search`, the results are the `listbox`'s options, and a chosen value they leave out stays in "
                     + "the field; with `Chips`, Backspace or its chip's button removes it, and without them, search "
                     + "for it again to take it out.",
@@ -14184,8 +14188,9 @@ public static class ExampleCatalog
             ],
             AppDuties =
             [
-                "If a single select's options load as the list opens, give it an `UnmatchedText`, such as a lookup of "
-                    + "the value's name, so the chosen value doesn't show as a key such as a `Guid` before they arrive.",
+                "If a select's options load as the list opens, give it an `UnmatchedText`, such as a lookup of "
+                    + "the value's name, so the chosen value doesn't show as a key such as a `Guid` before they arrive. "
+                    + "A multi-select with `Search` or `NewItem` uses `ItemText` instead.",
                 "When a control in `Header` or `Footer` finishes a task, such as adding an option, close the list "
                     + "through `@bind-Open` if it should close; focus then goes back to the select.",
                 "With `Search`, give `ItemText` the words people search by, so the results read as they typed them.",
@@ -14195,7 +14200,7 @@ public static class ExampleCatalog
             BeforeInteractive =
             [
                 "It renders as the browser's own `<select>`, so it still works and posts with its form.",
-                "In a single select, a value no option has stays chosen in the native select.",
+                "A value that no option has stays chosen in the native select, so it posts back unchanged.",
                 "`ChosenText` applies once the page is interactive; until then the native select shows each chosen "
                     + "option's full text.",
                 "A `ReadOnly` native select puts its choice back whenever the user changes it, and posts. A `Disabled` "
@@ -14334,8 +14339,8 @@ public static class ExampleCatalog
                 "With `Search` or `NewItem`, `SearchAsync(\"ridge\")` opens the list, types in its box and waits for "
                     + "the results, which `ChooseAsync` then picks from; `AddAsync(\"Bear Creek\")` types the text and "
                     + "chooses the \"Add\" option. Both kits have them.",
-                "With `Search`, `Selected` lists only the chosen results in the list, so read `Text` for every chosen "
-                    + "value; in Playwright, `SelectedAsync()` and `TextAsync()`.",
+                "`Selected` lists only chosen options in the list, so with `Search`, or for a value that no option "
+                    + "has, read `Text`; in Playwright, `SelectedAsync()` and `TextAsync()`.",
                 "In both packages, `SearchAsync(text)` on a select without `Search` narrows the options as the "
                     + "browser's filter does, ignoring case and accents, so `Options` (`OptionsAsync()` in Playwright) "
                     + "and `ChooseAsync` see only those until the list closes.",
@@ -14929,6 +14934,10 @@ public static class ExampleCatalog
                     + "under it also opens its list. `Separator` joins the path, here with ›, and `Placeholder` shows "
                     + "while the field is empty. `MaxItems` caps the paths a search lists, here at 5; type \"site\" "
                     + "to see it.", typeof(CascaderParentsExample)),
+                new("unmatched", "A value that has left the tree", "A value that none of the choices has, such as one "
+                    + "that was retired or hasn't loaded yet, shows as its own text, or as whatever `UnmatchedText` "
+                    + "returns. People clear it by emptying the field, or with the button that `Clearable` adds. A "
+                    + "value type's default, such as 0, leaves the field empty.", typeof(CascaderUnmatchedExample)),
             ],
             Api = [typeof(TbCascader<>), typeof(CascaderItem<>), typeof(CascaderLabels), typeof(FieldClasses)],
             Keyboard =
@@ -14966,7 +14975,8 @@ public static class ExampleCatalog
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
             [
-                "It is a plain text input, so a static form still posts what was typed.",
+                "It is a plain text input, so a static form posts the text it shows: a path, what was typed, or the "
+                    + "own text of a value that no choice has, whatever `UnmatchedText` returns.",
             ],
             Ready = new("[role=combobox]", "the input"),
             Notes =
@@ -14999,7 +15009,7 @@ public static class ExampleCatalog
                 "`ChooseAsync(\"North ridge\", \"Pine Hollow\", \"Lower lot\")` clicks through the lists.",
                 "`ChooseResultAsync(\"lower\", \"North ridge / Pine Hollow / Lower lot\")` searches and chooses a "
                     + "path.",
-                "`TextAsync()` or `Text` reads the path the field shows.",
+                "`TextAsync()` or `Text` reads the path the field shows, or the text of a value that no choice has.",
             ],
         },
         new("tag-input", "Tag input", ExampleCategory.Inputs,

@@ -1,0 +1,13 @@
+<TbStack Gap="2">
+    <TbMultiSelect Label="Shelters to restock" @bind-Value="_shelters" Chips UnmatchedText="@(id => $"Closed ({id})")">
+        <TbOption Value="@("cedar")">Cedar Flats</TbOption>
+        <TbOption Value="@("ridge")">Ridge Top</TbOption>
+        <TbOption Value="@("creek")">Creek Side</TbOption>
+    </TbMultiSelect>
+    <output>Shelters value: @string.Join(", ", _shelters)</output>
+</TbStack>
+
+@code {
+    // Saved before the mill shelter closed, so no option has it.
+    private IReadOnlyList<string> _shelters = ["cedar", "mill"];
+}

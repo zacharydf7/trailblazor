@@ -32,7 +32,7 @@ public sealed class TbSelectDriver : TbFieldDriver
         get
         {
             var control = _find();
-            var shown = control.TagName == "SELECT" ? control.QuerySelectorAll("option[selected]:not([value=''])")
+            var shown = control.TagName == "SELECT" ? control.QuerySelectorAll("option[selected]:not([value='']):not([hidden])")
                 : control.QuerySelectorAll("[data-part=value], [data-part=chip], [data-part=more]");
             var texts = shown.Select(Choices.NameOf).ToList();
             return texts.Count > 0 ? string.Join(", ", texts) : null;
@@ -48,8 +48,8 @@ public sealed class TbSelectDriver : TbFieldDriver
     public async Task ChooseAsync(params string[] options) => await SetChosenAsync(options, choose: true);
 
     /// <summary>The names of the selected options, in order. A list of more than 100 options shows only those in
-    /// view, so for one that long this throws; read <see cref="Text"/> instead. With a <c>Search</c>, it lists
-    /// only the chosen values in the current results.</summary>
+    /// view, so for one that long this throws; read <see cref="Text"/> instead. It leaves out a chosen value that no
+    /// option has and, with a <c>Search</c>, those not in the current results; <see cref="Text"/> names them.</summary>
     public IReadOnlyList<string> Selected
     {
         get

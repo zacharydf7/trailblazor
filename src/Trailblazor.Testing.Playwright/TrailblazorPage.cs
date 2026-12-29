@@ -1161,8 +1161,9 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
     }
 
     /// <summary>The names of the selected options, in order. A list of more than 100 options shows only those in
-    /// view, so for one that long this throws; read <see cref="TextAsync"/> instead. With a <c>Search</c>, it lists
-    /// only the chosen values in the current results.</summary>
+    /// view, so for one that long this throws; read <see cref="TextAsync"/> instead. It leaves out a chosen value that
+    /// no option has and, with a <c>Search</c>, those not in the current results; <see cref="TextAsync"/> names
+    /// them.</summary>
     public async Task<IReadOnlyList<string>> SelectedAsync()
     {
         var list = await ListAsync();
@@ -3973,7 +3974,8 @@ internal static class Choices
     // A native select shows its chosen options other than the placeholder, including one that keeps a value no option
     // has.
     public const string ShownNames = "control => control.localName === 'select' "
-        + "? [...control.selectedOptions].filter(option => option.value !== '').map(option => option.text.trim()) "
+        + "? [...control.selectedOptions].filter(option => option.value !== '' && !option.hidden)"
+        + ".map(option => option.text.trim()) "
         + ": [...control.querySelectorAll('[data-part=value], [data-part=chip], [data-part=more]')]"
         + ".map(" + Lookup.Name + ")";
 
@@ -4105,9 +4107,10 @@ internal static class NativeSelect
             throw Choices.NoOption(missing, names);
         }
 
-        // Choosing in a native multiple select replaces the selection, so the options already chosen are kept.
+        // Choosing in a native multiple select replaces the selection, so the options already chosen are kept, by value
+        // because two values no option has can share a label.
         var chosen = await field.EvaluateAsync<string[]>(
-            "select => select.multiple ? [...select.selectedOptions].map(option => option.label) : []");
+            "select => select.multiple ? [...select.selectedOptions].map(option => option.value) : []");
         // The native call would wait for a disabled option to be enabled until the action timed out.
         var disabled = await field.EvaluateAsync<string[]>(
             "select => [...select.options].filter(option => option.disabled && !option.selected)"

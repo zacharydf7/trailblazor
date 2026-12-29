@@ -445,6 +445,32 @@ public class TbSelectTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldPostBackAValueNoOptionHas_WhenItsUnmatchedTextIsEmptyOnAStaticPage()
+    {
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+        var cut = RenderSelect("Huge");
+
+        cut.Render(parameters => parameters.Add(select => select.UnmatchedText, _ => ""));
+
+        var posted = cut.Find("option[selected]");
+        Assert.Equal(("Huge", "Pick a size"), (posted.GetAttribute("value"), posted.TextContent.Trim()));
+        Assert.True(posted.HasAttribute("hidden"));
+    }
+
+    [Fact]
+    public void Render_ShouldShowTheUnmatchedTextOfAnEmptyString_WhenRenderedStatically()
+    {
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+        var cut = RenderSelect("");
+
+        cut.Render(parameters => parameters.Add(select => select.UnmatchedText, _ => "Not set"));
+
+        var posted = cut.Find("option[selected]");
+        Assert.Equal(("", "Not set"), (posted.GetAttribute("value"), posted.TextContent.Trim()));
+        Assert.False(posted.HasAttribute("hidden"));
+    }
+
+    [Fact]
     public void Render_ShouldMarkOnlyTheChosenOptionSelected_WhenOptionsHaveNoContent()
     {
         var chosen = 1;

@@ -14,7 +14,8 @@ public sealed class TbCascaderDriver : TbFieldDriver
     internal TbCascaderDriver(Func<IElement> find, Func<string, IReadOnlyList<IElement>> findAll) : base(find) =>
         (_find, _findAll) = (find, findAll);
 
-    /// <summary>The text the field shows: the chosen path, or what was typed.</summary>
+    /// <summary>The text the field shows: the chosen path, what was typed, or the text of a value that no choice
+    /// has.</summary>
     public string? Text => _find().GetAttribute("value");
 
     /// <summary>The paths that match what was typed, as the field shows them.</summary>

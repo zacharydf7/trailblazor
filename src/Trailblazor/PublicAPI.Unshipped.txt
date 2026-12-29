@@ -1,1 +1,5 @@
 #nullable enable
+Trailblazor.TbCascader<TValue>.UnmatchedText.get -> System.Func<TValue, string!>?
+Trailblazor.TbCascader<TValue>.UnmatchedText.set -> void
+Trailblazor.TbMultiSelect<TItem>.UnmatchedText.get -> System.Func<TItem, string!>?
+Trailblazor.TbMultiSelect<TItem>.UnmatchedText.set -> void

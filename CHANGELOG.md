@@ -191,6 +191,9 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 #### 2027-01-01
 
+- `TbMultiSelect` shows a chosen value that none of its options has, after the others. Before, it left such a value out, so users couldn't see a retired option that was still saved, or take it out with `Chips` or `Clearable`, and a static form dropped it. `UnmatchedText` words it, as on `TbSelect`; the default is the value's own text. If your options load after the value, return the names you know from `UnmatchedText`, or empty text to show nothing until they arrive. A `TbDataGrid` filter with several `FilterChoices` shows a saved value that isn't among them this way too (#1154).
+- A static form with a `TbSelect` posts back a value that no option has even when `UnmatchedText` returns empty text for it. It used to post nothing (#1154).
+- `TbCascader` shows a value that none of its choices has, as `UnmatchedText` or the value's own text, and lets the user clear it. It used to look empty. If your choices load after the value, return its name from `UnmatchedText`, or empty text to keep the field empty until they arrive (#1154).
 - `TbSlider`, `TbRangeSlider` and `TbMultiSlider` center their thumbs on the track in Chrome, Edge and Safari. They sat 5px too high on a small slider, 3px on a medium one and 1px on a large one, so take out any CSS of yours that moved them down. A small slider's thumb is 15px instead of 14px, so it can center exactly (#1148).
 - `TbRecurrenceEditor` keeps the last end date in the rule while the end date's field is empty, and the field asks for a date. Emptying it used to take the end out, so the event repeated forever. The field is now marked as required (#1153).
 - `TbLightbox` keeps the image and zoom the user chose when the page renders again. Without `@bind-ActiveIndex`, any render used to put it back on the image it opened with. It goes to `ActiveIndex` when that changes or the lightbox opens again (#1159).

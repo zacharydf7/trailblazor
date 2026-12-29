@@ -167,11 +167,17 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
     // The shorter text a chosen option's value shows in the field and its chip, or null to show the option's content.
     private protected virtual string? ChosenTextOf(object? value) => null;
 
+    private string? ChosenTextOf(ISelectOption option) =>
+        option is ItemOption { IsUnmatched: true } ? null : ChosenTextOf(option.Value);
+
     // The field's value once nothing is chosen.
     private protected abstract TValue? Cleared { get; }
 
     private protected IReadOnlyList<ISelectOption> SelectedOptions =>
         ChosenOptions(_options) ?? _options.Where(option => IsChosen(option.Value)).ToList();
+
+    // A chosen value that no option has and whose text is empty doesn't show, but a static form still posts it.
+    private static bool Unnamed(ISelectOption option) => option is ItemOption { IsUnmatched: true, Text: "" };
 
     // The options the field shows as chosen when it also names values no option has, or null for the chosen options.
     private protected virtual IReadOnlyList<ISelectOption>? ChosenOptions(IReadOnlyList<ISelectOption> options) => null;
@@ -230,7 +236,7 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
     {
         builder.OpenComponent<SelectDisplay>(0);
         builder.AddComponentParameter(1, nameof(SelectDisplay.Selected),
-            (Func<IReadOnlyList<ISelectOption>>)(() => SelectedOptions));
+            (Func<IReadOnlyList<ISelectOption>>)(() => [.. SelectedOptions.Where(option => !Unnamed(option))]));
         builder.AddComponentParameter(2, nameof(SelectDisplay.Placeholder), Placeholder);
         builder.AddComponentParameter(3, nameof(SelectDisplay.Chips), ShowChips);
         builder.AddComponentParameter(4, nameof(SelectDisplay.Disabled), Disabled || ReadOnly);
@@ -239,7 +245,7 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
         builder.AddComponentParameter(8, nameof(SelectDisplay.MoreFormat),
             Labels.More ?? Localizer[TbStrings.MultiSelectMore]);
         builder.AddComponentParameter(9, nameof(SelectDisplay.ChosenText),
-            (Func<ISelectOption, string?>)(option => ChosenTextOf(option.Value)));
+            (Func<ISelectOption, string?>)ChosenTextOf);
         builder.AddComponentReferenceCapture(6, display => _display = (SelectDisplay)display);
         builder.CloseComponent();
     };
@@ -565,7 +571,7 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
         await SetValueAsync(Choose(option.Value), edit: ValueEdit.Uncounted);
         StateHasChanged();
         Announcer.Polite(string.Format(CultureInfo.CurrentCulture, RemovedFormat,
-            ChosenTextOf(option.Value) ?? option.Name ?? text));
+            ChosenTextOf(option) ?? option.Name ?? text));
         if (!_disposed)
         {
             await _combobox.FocusAsync();

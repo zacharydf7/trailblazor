@@ -7,7 +7,8 @@ public sealed class TbCascaderLocator(ILocator scope, ILocator field) : TbFieldL
 {
     private protected override ILocator Control => @field.And(scope.Locator("input"));
 
-    /// <summary>The text the field shows: the chosen path, or what was typed.</summary>
+    /// <summary>The text the field shows: the chosen path, what was typed, or the text of a value that no choice
+    /// has.</summary>
     public Task<string> TextAsync() => OnceFoundAsync(() => Control.InputValueAsync());
 
     /// <summary>The paths that match what was typed, as the field shows them.</summary>

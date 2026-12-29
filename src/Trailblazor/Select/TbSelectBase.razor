@@ -66,10 +66,12 @@
                 class="@ClassNames.Join("tb-field__input", "tb-select__native", Classes?.Input)">
             @if (!Multiple && SelectedOptions.Count == 0)
             {
-                @* A value no option has posts back unchanged. *@
-                @if (UnmatchedValueText is { } unmatched)
+                @* A value no option has posts back unchanged, even while the placeholder shows for its empty text. *@
+                @if (UnmatchedValueText is not null || (HasChoice && FormatItem(Value) is { Length: > 0 }))
                 {
-                    <option value="@FormatItem(Value)" selected data-unmatched>@unmatched</option>
+                    <option value="@FormatItem(Value)" selected hidden="@(UnmatchedValueText is null)" data-unmatched>
+                        @(UnmatchedValueText ?? Placeholder)
+                    </option>
                 }
                 else
                 {
@@ -94,9 +96,12 @@
             @* Chosen values no option has, such as a search result or an added value, post back with the form. *@
             @foreach (var chosen in SelectedOptions.Except(_options))
             {
-                <option value="@FormatItem(chosen.Value)" selected>@(chosen.PlainText ?? chosen.Name)</option>
+                <option value="@FormatItem(chosen.Value)" selected hidden="@Unnamed(chosen)"
+                        data-unmatched="@(chosen is ItemOption { IsUnmatched: true } ? "" : null)">
+                    @(chosen.PlainText ?? chosen.Name)
+                </option>
             }
-            @if (_options.Count == 0 && SelectedOptions.Count == 0)
+            @if (_options.Count == 0 && SelectedOptions.All(Unnamed))
             {
                 <option disabled data-part="status">@(Labels.Empty ?? Localizer[TbStrings.SelectEmpty])</option>
             }

@@ -109,6 +109,24 @@ public class SelectExtrasTests : BunitContext
     }
 
     [Fact]
+    public async Task Chips_ShouldRemoveAValueNoOptionHas_WhenTheScriptReportsItsChip()
+    {
+        var host = Render<AnnouncerHost>();
+        var retired = new Trail(9, "Old Mill");
+        IReadOnlyList<Trail> chosen = [retired, Trails[0], retired];
+        var cut = RenderChips(() => chosen, value => chosen = value);
+        cut.Render(parameters => parameters.Add(select => select.UnmatchedText, trail => $"{trail.Name} (retired)"));
+        Assert.Equal(["Pine Hollow", "Old Mill (retired)"],
+            cut.FindAll("[data-part=chip]").Select(chip => chip.TextContent));
+
+        await cut.InvokeAsync(() => Toggle().OnRemoveChip(
+            cut.FindAll("[data-part=chip]")[1].GetAttribute("data-option")!, "Old Mill (retired)"));
+
+        Assert.Equal([Trails[0]], chosen);
+        host.WaitForAssertion(() => Assert.Contains("Old Mill (retired) removed", host.Markup));
+    }
+
+    [Fact]
     public async Task Chips_ShouldShowEachChoiceAndRemoveTheOneTheScriptReports_WhenOn()
     {
         var host = Render<AnnouncerHost>();

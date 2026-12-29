@@ -270,6 +270,18 @@ public class SelectTests(BrowserFixture fixture) : SelectKeysTests(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MultiSelect_ShouldPostValuesNoOptionHas_WhenTheHelperChoosesOnAStaticPage(string browser)
+    {
+        var page = await OpenStaticAsync(browser, "/static-select");
+
+        await page.Tb().Select("Sides").ChooseAsync("Salad");
+
+        Assert.Equal("Salad", await page.Tb().Select("Sides").TextAsync());
+        await page.GetByRole(AriaRole.Button, new() { Name = "Send" }).ClickAsync();
+        await Expect(page.GetByTestId("posted-sides")).ToHaveTextAsync("Coleslaw, Salad, Soup");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task MultiSelect_ShouldToggleOptionsAndStayOpen_WhenOptionsAreClicked(string browser)
     {
         var page = await OpenSelectAsync(browser);

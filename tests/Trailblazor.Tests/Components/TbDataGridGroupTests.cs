@@ -154,6 +154,14 @@ public class TbDataGridGroupTests : BunitContext
     }
 
     [Fact]
+    public void GroupBy_ShouldNameOnlyTheGroupsThatApply_WhenASavedGroupsColumnIsGone()
+    {
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.Groups, ["Loop", "Region"]));
+
+        Assert.Equal("Loop", cut.Tb().Select("Group by").Text);
+    }
+
+    [Fact]
     public async Task GroupBy_ShouldLeaveThePagesFormUnmodified_WhenTheGridIsInsideIt()
     {
         var form = new EditContext(new object());

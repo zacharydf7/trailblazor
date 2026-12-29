@@ -87,6 +87,13 @@ public class TbMultiSelect<[DynamicallyAccessedMembers(DynamicallyAccessedMember
     [Parameter]
     public int? MaxShown { get; set; }
 
+    /// <summary>The text shown for a chosen value that none of the options has, such as one that has left the list.
+    /// Defaults to the value's text. Return empty text to leave the value out of the field; it stays chosen. Since the
+    /// list doesn't have it, the user takes it out with <see cref="Chips"/> or <c>Clearable</c>. With
+    /// <see cref="Search"/> or <see cref="NewItem"/>, <see cref="ItemText"/> names such a value instead.</summary>
+    [Parameter]
+    public Func<TItem, string>? UnmatchedText { get; set; }
+
     /// <summary>The values to offer, such as a long list or one loaded from a database, in place of
     /// <see cref="TbOption{TValue}"/> children. They render without a component each. Past 100, only those in view
     /// are in the page, though the keys, type-ahead and the filter still reach them all. Ignored when
@@ -188,21 +195,20 @@ public class TbMultiSelect<[DynamicallyAccessedMembers(DynamicallyAccessedMember
             ? text : null;
 
     // With a search, the field names the chosen values in the order they were chosen, as its results come and go.
-    // Otherwise it names the chosen options in the list's order, then any added value no option has.
-    private protected override IReadOnlyList<ISelectOption>? ChosenOptions(IReadOnlyList<ISelectOption> options)
+    // Otherwise it names the chosen options in the list's order, then any value no option has.
+    private protected override IReadOnlyList<ISelectOption> ChosenOptions(IReadOnlyList<ISelectOption> options)
     {
-        if (!TakesText)
-        {
-            return null;
-        }
-
         var chosen = Value ?? [];
         var matched = Search is null ? options.Where(option => IsChosen(option.Value)).ToList() : [];
         _chipIds.RemoveAll(each => !chosen.Any(item => OptionValues.Same(Comparer, item, each.Item)));
         return [.. matched, .. chosen
             .Where(item => !matched.Any(option => OptionValues.Same(Comparer, item, option.Value)))
-            .Select(item => ItemOption.For(ChipId(item), item, ItemGroup?.Invoke(item), Source, FormatItem))];
+            .DistinctBy(ChipId).Select(OptionFor)];
     }
+
+    private ItemOption OptionFor(TItem item) => TakesText
+        ? ItemOption.For(ChipId(item), item, ItemGroup?.Invoke(item), Source, FormatItem)
+        : ItemOption.Unmatched(ChipId(item), item, UnmatchedText?.Invoke(item) ?? FormatItem(item) ?? "");
 
     private string ChipId(TItem item)
     {

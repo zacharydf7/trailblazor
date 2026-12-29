@@ -55,9 +55,10 @@
                 <div data-part="group-by" class="tb-data-grid__group-by-bar">
                     <CascadingValue TValue="EditContext" Value="null">
                         <CascadingValue TValue="TbForm" Value="null">
+                            @* A group on a column that isn't there groups nothing, so the field doesn't name it. *@
                             <TbMultiSelect TItem="string" Label="@Text(Labels.GroupBy, TbStrings.DataGridGroupBy)"
                                            Size="Size.Small" Clearable Value="_groups" ValueChanged="GroupByAsync"
-                                           class="tb-data-grid__group-by">
+                                           UnmatchedText="_ => string.Empty" class="tb-data-grid__group-by">
                                 @foreach (var column in _arrangedColumns.Where(column => column.CanGroup))
                                 {
                                     <TbOption Value="column.Key">@column.Heading</TbOption>

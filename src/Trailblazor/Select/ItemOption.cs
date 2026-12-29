@@ -40,6 +40,9 @@ internal sealed class ItemOption(string id, object? value, string text, bool dis
 
     public string? PlainText => text;
 
+    // Whether it stands for a chosen value that no option has.
+    public bool IsUnmatched { get; private init; }
+
     // The group ItemGroup puts it in, or null.
     public string? Group => group;
 
@@ -65,6 +68,13 @@ internal sealed class ItemOption(string id, object? value, string text, bool dis
             source.Template?.Invoke(item) ?? (builder => builder.AddContent(0, text)),
             source.Template is null ? null : text, group, attributes);
     }
+
+    // Known by its text alone, since the app's own functions may know only the items it offers.
+    public static ItemOption Unmatched(string id, object? value, string text) =>
+        new(id, value, text, false, null, builder => builder.AddContent(0, text), null, null, null)
+        {
+            IsUnmatched = true,
+        };
 
     public static string ReasonIdOf(string optionId) => $"{optionId}-reason";
 

@@ -271,6 +271,81 @@ public class TbCascaderTests : BunitContext
         Assert.Single(cut.FindAll("[data-part=column]"));
     }
 
+    [Fact]
+    public async Task Render_ShouldShowAValueNoChoiceHasAndOfferToClearIt_WhenItLeftTheTree()
+    {
+        _value = "par";
+        var cut = RenderPlaces(parameters => parameters.Add(field => field.Clearable, true));
+        Assert.Equal("par", cut.Find("input").GetAttribute("value"));
+
+        cut.Render(parameters => parameters.Add(field => field.UnmatchedText, code => $"Closed ({code})"));
+        Assert.Equal("Closed (par)", cut.Find("input").GetAttribute("value"));
+        Assert.Empty(cut.FindAll("[data-searching]"));
+
+        await cut.Find("[data-part=clear]").ClickAsync(new());
+        Assert.Null(_value);
+    }
+
+    [Fact]
+    public void Render_ShouldShowTheNewTextOfAValueNoChoiceHas_WhenItsNameArrivesLater()
+    {
+        _value = "par";
+        var names = new Dictionary<string, string>();
+        var cut = RenderPlaces(parameters => parameters.Add(field => field.Clearable, true)
+            .Add(field => field.UnmatchedText, code => names.GetValueOrDefault(code, "")));
+        Assert.Equal("", cut.Find("input").GetAttribute("value"));
+
+        names["par"] = "Paris (closed)";
+        cut.Render();
+
+        Assert.Equal("Paris (closed)", cut.Find("input").GetAttribute("value"));
+        Assert.Single(cut.FindAll("[data-part=clear]"));
+    }
+
+    [Fact]
+    public void Render_ShouldShowTheValuesOwnText_WhenNoChoiceHasItOnAStaticPage()
+    {
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+        _value = "par";
+
+        var cut = RenderPlaces(parameters => parameters.Add(field => field.UnmatchedText, code => $"Closed ({code})"));
+
+        Assert.Equal("par", cut.Find("input").GetAttribute("value"));
+    }
+
+    [Fact]
+    public void Render_ShouldShowTheValuesPath_WhenItsChoicesArriveLater()
+    {
+        _value = "kyo";
+        var cut = RenderPlaces();
+        cut.Render(parameters => parameters.Add(field => field.Items, []));
+        Assert.Equal("kyo", cut.Find("input").GetAttribute("value"));
+
+        cut.Render(parameters => parameters.Add(field => field.Items, Places));
+
+        Assert.Equal("Japan / Kyoto", cut.Find("input").GetAttribute("value"));
+    }
+
+    [Fact]
+    public async Task Change_ShouldKeepAValueNoChoiceHas_WhenTheFieldIsLeftUnchanged()
+    {
+        _value = "par";
+        var cut = RenderPlaces();
+
+        await cut.Find("input").ChangeAsync(new ChangeEventArgs { Value = "par" });
+
+        Assert.Equal(("par", "par"), (_value, cut.Find("input").GetAttribute("value")));
+    }
+
+    [Fact]
+    public void Render_ShouldLookEmpty_WhenNoChoiceHasAValueTypesDefault()
+    {
+        var cut = Render<TbCascader<int>>(parameters => parameters.Add(field => field.Label, "Place")
+            .Add(field => field.Items, [new("Canada", 1)]).Add(field => field.UnmatchedText, id => $"Closed ({id})"));
+
+        Assert.Equal("", cut.Find("input").GetAttribute("value"));
+    }
+
     private static AngleSharp.Dom.IElement Option(IRenderedComponent<TbCascader<string>> cut, int level, string text) =>
         cut.FindAll($"[data-part=column][data-level='{level}'] [role=option]")
             .Single(option => option.QuerySelector(".tb-cascader__text")!.TextContent == text);

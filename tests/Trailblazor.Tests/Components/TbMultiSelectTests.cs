@@ -3,6 +3,7 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.Extensions.DependencyInjection;
+using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
 
@@ -269,6 +270,73 @@ public class TbMultiSelectTests : BunitContext
         Assert.Equal("Ham", cut.Find("[data-part=value]").TextContent.Trim());
         cut.Render(parameters => parameters.Add(select => select.Value, ["Ham", "Olives", "Cheese"]));
         Assert.Equal("Cheese, Ham, +1", cut.Find("[data-part=value]").TextContent.Trim());
+    }
+
+    [Fact]
+    public void Render_ShouldShowAValueNoOptionHasAfterTheOthers_WhenOneIsChosen()
+    {
+        var cut = RenderMultiSelect(["Anchovies", "Olives", "Cheese"]);
+
+        Assert.Equal("Cheese, Olives, Anchovies", cut.Find("[data-part=value]").TextContent.Trim());
+
+        cut.Find("[data-part=clear]").Click();
+        Assert.Empty(Toppings);
+    }
+
+    [Theory]
+    [InlineData("Gone", "Two, Gone")]
+    [InlineData("", "Two")]
+    public void Render_ShouldNameAValueNoOptionHasByUnmatchedText_WhenItsOtherFunctionsKnowOnlyTheItems(string text,
+        string shown)
+    {
+        var names = new Dictionary<int, string> { [1] = "One", [2] = "Two" };
+
+        var cut = Render<TbMultiSelect<int>>(parameters => parameters.Add(select => select.Value, [7, 2])
+            .Add(select => select.Items, names.Keys).Add(select => select.ItemText, id => names[id])
+            .Add(select => select.ChosenText, id => names[id]).Add(select => select.ItemGroup, id => names[id][..1])
+            .Add(select => select.ItemDisabled, id => names[id] == "One")
+            .Add(select => select.UnmatchedText, _ => text));
+
+        Assert.Equal(shown, cut.Find("[data-part=value]").TextContent.Trim());
+    }
+
+    [Fact]
+    public void Render_ShouldPostBackAValueNoOptionHas_WhenRenderedStatically()
+    {
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+
+        var cut = RenderMultiSelect(["Anchovies", "Cheese"]);
+
+        Assert.Equal(["Cheese", "Anchovies"],
+            cut.FindAll("option[selected]").Select(option => option.GetAttribute("value")));
+        Assert.Equal(["Cheese", "Ham", "Olives"], cut.Tb().Select("Toppings").Options);
+
+        cut.Render(parameters => parameters.Add(select => select.UnmatchedText, _ => ""));
+        Assert.Equal("Anchovies", cut.Find("option[selected][hidden]").GetAttribute("value"));
+        Assert.Equal("Cheese", cut.Tb().Select("Toppings").Text);
+    }
+
+    [Fact]
+    public void Render_ShouldSayThereAreNoOptions_WhenAStaticPageHasOnlyValuesWithEmptyText()
+    {
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+
+        var cut = Render<TbMultiSelect<string>>(parameters => parameters.Add(select => select.Label, "Route")
+            .Add(select => select.Value, ["North loop"]).Add(select => select.UnmatchedText, _ => ""));
+
+        Assert.Equal("Nothing to choose from", cut.Find("option[data-part=status]").TextContent.Trim());
+        Assert.Equal("North loop", cut.Find("option[selected][hidden]").GetAttribute("value"));
+    }
+
+    [Fact]
+    public void Render_ShouldNameAnAddedValueByItsItemText_WhenTheSelectAlsoHasUnmatchedText()
+    {
+        var cut = RenderMultiSelect(["Anchovies"]);
+
+        cut.Render(parameters => parameters.Add(select => select.NewItem, text => text)
+            .Add(select => select.UnmatchedText, topping => $"{topping} (retired)"));
+
+        Assert.Equal("Anchovies", cut.Find("[data-part=value]").TextContent.Trim());
     }
 
     private IRenderedComponent<TbMultiSelect<string>> RenderMultiSelect(IReadOnlyList<string> value,
