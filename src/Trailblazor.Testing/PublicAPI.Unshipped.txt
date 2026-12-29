@@ -1,3 +1,1 @@
 #nullable enable
-Trailblazor.Testing.TbDockDriver.OpensInWindow.get -> System.Collections.Generic.IReadOnlyList<string!>!
-Trailblazor.Testing.TbDockDriver.ReopenAsync(string! panel) -> System.Threading.Tasks.Task<AngleSharp.Dom.IElement!>!

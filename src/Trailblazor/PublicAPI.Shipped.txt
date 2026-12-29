@@ -1405,6 +1405,8 @@ Trailblazor.DockLabels.Group.get -> string?
 Trailblazor.DockLabels.Group.init -> void
 Trailblazor.DockLabels.GroupItem.get -> string?
 Trailblazor.DockLabels.GroupItem.init -> void
+Trailblazor.DockLabels.KeepDocked.get -> string?
+Trailblazor.DockLabels.KeepDocked.init -> void
 Trailblazor.DockLabels.Larger.get -> string?
 Trailblazor.DockLabels.Larger.init -> void
 Trailblazor.DockLabels.Left.get -> string?
@@ -1437,6 +1439,8 @@ Trailblazor.DockLabels.NewGroup.get -> string?
 Trailblazor.DockLabels.NewGroup.init -> void
 Trailblazor.DockLabels.NewGroupAtEdge.get -> string?
 Trailblazor.DockLabels.NewGroupAtEdge.init -> void
+Trailblazor.DockLabels.OpensInWindow.get -> string?
+Trailblazor.DockLabels.OpensInWindow.init -> void
 Trailblazor.DockLabels.PopOut.get -> string?
 Trailblazor.DockLabels.PopOut.init -> void
 Trailblazor.DockLabels.PopOutBlocked.get -> string?
@@ -1504,6 +1508,8 @@ Trailblazor.DockLayout.MoveToEdge(string! panel, Trailblazor.DockPosition edge) 
 Trailblazor.DockLayout.MoveToEdge(string! panel, Trailblazor.DockPosition edge, double size) -> Trailblazor.DockLayout!
 Trailblazor.DockLayout.MoveWindow(string! panel, double x, double y, double width, double height) -> Trailblazor.DockLayout!
 Trailblazor.DockLayout.Open(string! panel) -> Trailblazor.DockLayout!
+Trailblazor.DockLayout.OpensInWindow.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Trailblazor.DockLayout.OpensInWindow.init -> void
 Trailblazor.DockLayout.ResizeAutoHidden(string! panel, double size) -> Trailblazor.DockLayout!
 Trailblazor.DockLayout.Restore() -> Trailblazor.DockLayout!
 Trailblazor.DockLayout.Retain(System.Collections.Generic.IEnumerable<string!>! panels) -> Trailblazor.DockLayout!
@@ -5430,6 +5436,8 @@ Trailblazor.TbDockManager.PersistenceKey.set -> void
 Trailblazor.TbDockManager.PoppedOut.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.TbDockManager.PoppedOutChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.Collections.Generic.IReadOnlyList<string!>!>
 Trailblazor.TbDockManager.PoppedOutChanged.set -> void
+Trailblazor.TbDockManager.ReopenWindows.get -> bool
+Trailblazor.TbDockManager.ReopenWindows.set -> void
 Trailblazor.TbDockManager.RestoreLayout.get -> System.Func<Trailblazor.DockLayout!, Trailblazor.DockLayout!>?
 Trailblazor.TbDockManager.RestoreLayout.set -> void
 Trailblazor.TbDockManager.ReturnAsync(string! panel) -> System.Threading.Tasks.Task!
@@ -8381,6 +8389,7 @@ Trailblazor.TbTreeView<TItem, TKey>.StartRenameAsync(TKey key) -> System.Threadi
 Trailblazor.TbTreeView<TItem, TKey>.TbTreeView() -> void
 Trailblazor.TbTreeView<TItem, TKey>.TelemetryName.get -> string?
 Trailblazor.TbTreeView<TItem, TKey>.TelemetryName.set -> void
+Trailblazor.TbTreeView<TItem, TKey>.TryGetItem(string? contextKey, out TItem item) -> bool
 Trailblazor.TbTreeView<TItem, TKey>.TypeAhead.get -> bool
 Trailblazor.TbTreeView<TItem, TKey>.TypeAhead.set -> void
 Trailblazor.TbTreeView<TItem, TKey>.Virtualize.get -> bool
@@ -9392,6 +9401,7 @@ const Trailblazor.TbStrings.DockFloatingGroup = "Dock.FloatingGroup" -> string!
 const Trailblazor.TbStrings.DockGoToTab = "Dock.GoToTab" -> string!
 const Trailblazor.TbStrings.DockGroup = "Dock.Group" -> string!
 const Trailblazor.TbStrings.DockGroupItem = "Dock.GroupItem" -> string!
+const Trailblazor.TbStrings.DockKeepDocked = "Dock.KeepDocked" -> string!
 const Trailblazor.TbStrings.DockLarger = "Dock.Larger" -> string!
 const Trailblazor.TbStrings.DockLeft = "Dock.Left" -> string!
 const Trailblazor.TbStrings.DockMaximize = "Dock.Maximize" -> string!
@@ -9408,6 +9418,7 @@ const Trailblazor.TbStrings.DockMovedWindow = "Dock.MovedWindow" -> string!
 const Trailblazor.TbStrings.DockNarrower = "Dock.Narrower" -> string!
 const Trailblazor.TbStrings.DockNewGroup = "Dock.NewGroup" -> string!
 const Trailblazor.TbStrings.DockNewGroupAtEdge = "Dock.NewGroupAtEdge" -> string!
+const Trailblazor.TbStrings.DockOpensInWindow = "Dock.OpensInWindow" -> string!
 const Trailblazor.TbStrings.DockPopOut = "Dock.PopOut" -> string!
 const Trailblazor.TbStrings.DockPopOutBlocked = "Dock.PopOutBlocked" -> string!
 const Trailblazor.TbStrings.DockPopOutLapsed = "Dock.PopOutLapsed" -> string!

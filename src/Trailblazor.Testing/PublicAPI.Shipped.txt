@@ -379,11 +379,13 @@ Trailblazor.Testing.TbDockDriver.MoveToGroupAsync(string! panel, int group) -> S
 Trailblazor.Testing.TbDockDriver.MoveToNewGroupAsync(string! panel, Trailblazor.DockPosition side) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbDockDriver.MoveWindowAsync(string! panel, int right, int down) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbDockDriver.NarrowAsync(bool narrow = true) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbDockDriver.OpensInWindow.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.Testing.TbDockDriver.Panel(string! panel) -> Trailblazor.Testing.TrailblazorMarkup!
 Trailblazor.Testing.TbDockDriver.PanelElement(string! panel) -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbDockDriver.Panels.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.Testing.TbDockDriver.PopOutAsync(string! panel) -> System.Threading.Tasks.Task<AngleSharp.Dom.IElement!>!
 Trailblazor.Testing.TbDockDriver.PoppedOut.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Trailblazor.Testing.TbDockDriver.ReopenAsync(string! panel) -> System.Threading.Tasks.Task<AngleSharp.Dom.IElement!>!
 Trailblazor.Testing.TbDockDriver.ResizeAsync(string! separator, int percent) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbDockDriver.ResizeWindowAsync(string! panel, int wider, int taller) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbDockDriver.RestoreAsync() -> System.Threading.Tasks.Task!

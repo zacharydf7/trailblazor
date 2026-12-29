@@ -303,11 +303,13 @@ Trailblazor.Testing.Playwright.TbDockLocator.MoveToEdgeAsync(string! panel, Trai
 Trailblazor.Testing.Playwright.TbDockLocator.MoveToGroupAsync(string! panel, int group) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbDockLocator.MoveToNewGroupAsync(string! panel, Trailblazor.DockPosition side) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbDockLocator.MoveWindowAsync(string! panel, int right, int down) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbDockLocator.OpensInWindowAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
 Trailblazor.Testing.Playwright.TbDockLocator.Panel(string! panel) -> Trailblazor.Testing.Playwright.TrailblazorPage!
 Trailblazor.Testing.Playwright.TbDockLocator.PanelElement(string! panel) -> Microsoft.Playwright.ILocator!
 Trailblazor.Testing.Playwright.TbDockLocator.PanelsAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
 Trailblazor.Testing.Playwright.TbDockLocator.PopOutAsync(string! panel) -> System.Threading.Tasks.Task<Microsoft.Playwright.ILocator!>!
 Trailblazor.Testing.Playwright.TbDockLocator.PoppedOutAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+Trailblazor.Testing.Playwright.TbDockLocator.ReopenAsync(string! panel) -> System.Threading.Tasks.Task<Microsoft.Playwright.ILocator!>!
 Trailblazor.Testing.Playwright.TbDockLocator.ResizeAsync(string! separator, int percent) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbDockLocator.ResizeWindowAsync(string! panel, int wider, int taller) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbDockLocator.RestoreAsync() -> System.Threading.Tasks.Task!
