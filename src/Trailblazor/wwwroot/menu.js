@@ -330,6 +330,8 @@ function attachLists(menu, events, hooks) {
     const shown = new Set();
     // Whether the server last knew the menu as open, from its own setOpen or from a toggle reported to it.
     let reported = false;
+    // Set from the menu's close until its toggle event, which reports it.
+    let closing = false;
     let hovered = null;
     let hoverTimer = 0;
     let lastPoint = null;
@@ -352,6 +354,10 @@ function attachLists(menu, events, hooks) {
         const list = event.target;
         if (!list.matches('[role="menu"]')) {
             return;
+        }
+
+        if (list === menu) {
+            closing = event.newState === 'closed';
         }
 
         if (event.newState === 'closed') {
@@ -379,6 +385,14 @@ function attachLists(menu, events, hooks) {
             }
         });
     };
+    const report = open => {
+        if (open !== reported) {
+            reported = open;
+            if (events) {
+                callDotNet(events, 'OnToggle', open);
+            }
+        }
+    };
     const onToggle = event => {
         const list = event.target;
         if (!list.matches('[role="menu"]')) {
@@ -388,11 +402,9 @@ function attachLists(menu, events, hooks) {
         const open = event.newState === 'open';
         // The server hears the menu, not its submenus, whenever it differs from what the server last knew: if code
         // opens the menu and it closes before the toggle event runs, the browser fires one toggle that stays closed.
-        if (list === menu && open !== reported) {
-            reported = open;
-            if (events) {
-                callDotNet(events, 'OnToggle', open);
-            }
+        if (list === menu) {
+            closing = false;
+            report(open);
         }
 
         // A list that closed and opened again before the browser reported either gets one toggle, from open to open.
@@ -645,6 +657,11 @@ function attachLists(menu, events, hooks) {
             }
         },
         dispose() {
+            // In WebAssembly, a menu that the chosen item removes is gone before its toggle event.
+            if (closing) {
+                report(false);
+            }
+
             // Closing the menu closes any submenu open inside it.
             if (menu.matches(':popover-open')) {
                 menu.hidePopover();

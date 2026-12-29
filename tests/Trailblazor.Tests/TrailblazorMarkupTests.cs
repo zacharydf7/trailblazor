@@ -1774,7 +1774,7 @@ public class TrailblazorMarkupTests : BunitContext
     }
 
     [Fact]
-    public async Task Menu_ShouldReportNoClose_WhenTheItemsHandlerRemovesTheMenu()
+    public async Task Menu_ShouldReportItsClose_WhenTheItemsHandlerRemovesTheMenu()
     {
         var heard = new List<bool>();
         var cut = Render<RemovableMenu>(parameters => parameters.Add(row => row.OpenChanged, heard.Add));
@@ -1784,7 +1784,19 @@ public class TrailblazorMarkupTests : BunitContext
         await menu.ChooseAsync("Delete");
 
         Assert.Empty(cut.FindComponents<TbMenu>());
-        Assert.Equal([true], heard);
+        Assert.Equal([true, false], heard);
+    }
+
+    [Fact]
+    public async Task Select_ShouldReportItsClose_WhenTheChoiceRemovesTheSelect()
+    {
+        var heard = new List<bool>();
+        var cut = Render<RemovableSelect>(parameters => parameters.Add(row => row.OpenChanged, heard.Add));
+
+        await cut.Tb().Select("Size").ChooseAsync("Small");
+
+        Assert.Empty(cut.FindComponents<TbSelect<string>>());
+        Assert.Equal([true, false], heard);
     }
 
     [Fact]
@@ -2002,6 +2014,31 @@ public class TrailblazorMarkupTests : BunitContext
 
         Assert.Equal(expected, heard);
         Assert.Equal(keepOpen, cut.Find("[role=menu]").HasAttribute("data-open"));
+    }
+
+    // A select whose first choice removes it.
+    private sealed class RemovableSelect : ComponentBase
+    {
+        private bool _removed;
+
+        [Parameter]
+        public EventCallback<bool> OpenChanged { get; set; }
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            if (_removed)
+            {
+                return;
+            }
+
+            builder.OpenComponent<TbSelect<string>>(0);
+            builder.AddAttribute(1, nameof(TbSelect<>.Label), "Size");
+            builder.AddAttribute(2, nameof(TbSelect<>.Items), new[] { "Small", "Large" });
+            builder.AddAttribute(3, nameof(TbSelect<>.OpenChanged), OpenChanged);
+            builder.AddAttribute(4, nameof(TbSelect<>.ValueChanged),
+                EventCallback.Factory.Create<string?>(this, () => _removed = true));
+            builder.CloseComponent();
+        }
     }
 
     // A menu whose Delete item removes it.

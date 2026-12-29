@@ -190,6 +190,8 @@ page is built from both.
 
 #### 2026-12-29
 
+- A `TbMenu`, `TbContextMenu` or `TbSelect` that its own item or choice removes, such as a row's menu whose Delete removes the row, raises `OpenChanged` with false in WebAssembly too, as it did on a server. The bUnit helpers do the same, so a test that counts `OpenChanged` calls around such a choice needs to expect one more (#1132).
+- A key held as a dialog, a drawer, a popover or a popconfirm opens or closes does nothing where the focus goes until it's let go. Before, an Enter held on a button or a menu item that opened a confirmation answered it too, and one held on a dialog's button opened the dialog again (#1131).
 - `TbDatePicker`, `TbDateTimePicker` and `TbDateRangePicker` take `DefaultMonth`, the month an empty field's calendar opens on in place of today's (#1130).
 - `TbMenuItem` takes a `Tone`, such as `Tone.Danger` for an item that deletes something, in menus, context menus and menubars. An action a grid's row folds into its menu shows its own `Tone` there now, unless that's `Primary`, the default. `Tone(path)` on the menu driver (`ToneAsync(path)` in Playwright) reads it (#1129).
 - `TbDataGrid.ReplaceItem(item)` shows a new item in place of the loaded one with the same key, such as after a dialog changes one row of a `DataProvider`, without loading the rows again (#1128).

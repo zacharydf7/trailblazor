@@ -1,0 +1,40 @@
+@page "/popup-removed"
+
+@* Each popup is removed by the choice that closes it. *@
+<div style="display: grid; gap: 2rem; inline-size: 20rem">
+    @if (_shown.Contains("menu"))
+    {
+        <TbMenu Label="Trail" OpenChanged="Toggled">
+            <TbMenuItem OnClick="@(() => Remove("menu"))">Delete</TbMenuItem>
+        </TbMenu>
+    }
+    @if (_shown.Contains("context menu"))
+    {
+        <TbContextMenu AriaLabel="Hut actions" OpenChanged="Toggled">
+            <ChildContent><p tabindex="0">Ridge hut</p></ChildContent>
+            <Items>
+                <TbMenuItem OnClick="@(() => Remove("context menu"))">Remove hut</TbMenuItem>
+            </Items>
+        </TbContextMenu>
+    }
+    @if (_shown.Contains("select"))
+    {
+        <TbSelect TValue="string" Label="Region" Items="@(["Cascades", "Olympics"])" OpenChanged="Toggled"
+                  ValueChanged="@(_ => Remove("select"))" />
+    }
+</div>
+<output>@_log</output>
+
+@code {
+    private readonly HashSet<string> _shown = ["menu", "context menu", "select"];
+
+    private string _log = "";
+
+    private void Toggled(bool open) => _log += open ? "opened " : "closed ";
+
+    private void Remove(string popup)
+    {
+        _shown.Remove(popup);
+        _log += "removed ";
+    }
+}

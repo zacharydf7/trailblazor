@@ -1,0 +1,40 @@
+@page "/dialog-held-enter"
+@inject IDialogService Dialogs
+
+<div style="display: flex; gap: 2rem">
+    <TbButton OnClick="ConfirmAsync">Close trail</TbButton>
+    <TbMenu Label="Trail">
+        <TbMenuItem OnClick="ConfirmAsync">Delete</TbMenuItem>
+        <TbMenuItem OnClick="Edit">Edit</TbMenuItem>
+    </TbMenu>
+    <TbButton OnClick="Edit">Rename</TbButton>
+    <TbPopconfirm Label="Clear notes" Title="Clear them all?" OnConfirm="@(() => _log += "cleared ")"
+                  OnCancel="@(() => _log += "kept ")" />
+</div>
+<TbDialog @bind-Open="_open" Title="Rename trail">
+    <TbButton OnClick="Save">Save</TbButton>
+</TbDialog>
+<output>@_log</output>
+
+@code {
+    private bool _open;
+    private string _log = "";
+
+    private async Task ConfirmAsync()
+    {
+        _log += "asked ";
+        _log += await Dialogs.ConfirmAsync("Are you sure?", "Hikers will be told.") ? "yes " : "no ";
+    }
+
+    private void Edit()
+    {
+        _log += "opened ";
+        _open = true;
+    }
+
+    private void Save()
+    {
+        _log += "saved ";
+        _open = false;
+    }
+}

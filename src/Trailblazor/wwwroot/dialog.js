@@ -1,6 +1,7 @@
 import { autofocusTarget, firstTabbable, giveFocusBack, pathOf } from './focus-scope.js';
 import { focusForLastInput, focusOrigin } from './pointer-origin.js';
 import { alwaysUsable, hold, release } from './inert.js';
+import { ignoreHeldKey } from './held-key.js';
 import { isComposing } from './composing.js';
 import { callDotNet } from './dotnet-call.js';
 import { watchDrawerSwipe } from './drawer.js';
@@ -340,6 +341,7 @@ export function openDialog(dialog, dotNet, options, outsidePopups, modal, window
         layOutTray();
     }
 
+    ignoreHeldKey(page);
     // A minimized dialog shows only its header, so focus goes to its Restore button, as when an open one is
     // minimized.
     focusForLastInput(windowState === 'minimized' ? dialog.querySelector('[data-part="minimize"]')
@@ -818,6 +820,7 @@ export function openDialog(dialog, dotNet, options, outsidePopups, modal, window
             // the opener has gone, such as with the row a confirmation deleted, focus goes to what took its place,
             // unless the app went to another page, which places focus itself.
             if (giveBack && opener?.ownerDocument === page) {
+                ignoreHeldKey(page);
                 giveFocusBack(opener, openerPath, openedAt);
             }
 

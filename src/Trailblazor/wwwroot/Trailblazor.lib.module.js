@@ -39,6 +39,7 @@ import './composing.js';
 import './dotnet-call.js';
 import './focus-scope.js';
 import './grip-drag.js';
+import './held-key.js';
 import './pages.js';
 import './pointer-drag.js';
 import './press.js';

@@ -7,6 +7,7 @@ Familiar apps: Windows and macOS message boxes and tool windows, Google Docs' di
 ## Keyboard
 
 - [x] Tab never reaches the page behind a modal. `DialogTests.Dialog_ShouldFocusTheFirstFieldAndKeepFocusOffThePage_WhenModal`
+- [x] An Enter held on the button or menu item that opens a dialog, `ConfirmAsync`'s included, doesn't press anything in it; one held on the button that closes it doesn't open it again. `DialogHeldEnterTests.Confirm_ShouldWaitForAnAnswer_WhenEnterIsHeldOnTheButtonThatOpensIt`, `DialogHeldEnterTests.Confirm_ShouldWaitForAnAnswer_WhenEnterIsHeldOnTheMenuItemThatOpensIt`, `DialogHeldEnterTests.Dialog_ShouldStayOpen_WhenEnterIsHeldOnTheButtonThatOpensIt`, `DialogHeldEnterTests.Dialog_ShouldStayOpen_WhenEnterIsHeldOnTheMenuItemThatOpensIt`, `DialogHeldEnterTests.Dialog_ShouldStayClosed_WhenEnterIsHeldOnTheButtonThatClosesIt`
 - [x] Escape cancels the dialog. `DialogTests.Dialog_ShouldCancelAndRefocusTheOpener_WhenEscapeIsPressed`
 - [x] With `DismissOnEscape` off, Escape does nothing however often it's pressed. `DialogTests.Dialog_ShouldStayOpen_WhenEscapeIsPressedTwiceOrTheBackdropIsClickedWhileLocked`
 - [x] Escape closes only the newest of nested dialogs. `DialogTests.Dialog_ShouldCloseOnlyTheInnerDialog_WhenEscapeIsPressedInANestedOne`

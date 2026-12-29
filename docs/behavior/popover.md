@@ -8,6 +8,7 @@ Familiar apps: filter panels in Google Sheets and GitHub, Slack's profile cards
 
 - [x] Enter on the trigger opens the panel and moves focus to its first control. `PopoverTests.Popover_ShouldTakeFocusAndGiveItBack_WhenOpenedAndClosedWithTheKeyboard`
 - [x] Space on the trigger does the same. `TbPopover.razor`
+- [x] An Enter held on the trigger opens the panel without pressing anything in it, and one held on a button that closes the panel doesn't open it again. `DialogHeldEnterTests.Popconfirm_ShouldWaitForAnAnswer_WhenEnterIsHeldOnItsButton`, `DialogHeldEnterTests.Popconfirm_ShouldStayClosed_WhenEnterIsHeldOnItsConfirmButton`
 - [x] Escape closes the panel and focus goes back to the trigger. `PopoverTests.Popover_ShouldTakeFocusAndGiveItBack_WhenOpenedAndClosedWithTheKeyboard`
 - [x] Escape closes a panel the pointer opened. `PopoverTests.Popover_ShouldOpenWithoutTakingFocusAndCloseOnEscape_WhenHovered`
 - [x] Tab past the last control closes the panel. `PopoverTests.Popover_ShouldClose_WhenTabMovesFocusOutOfThePanel`

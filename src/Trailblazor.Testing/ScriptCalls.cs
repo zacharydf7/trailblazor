@@ -73,11 +73,12 @@ internal sealed class ScriptCalls(IServiceProvider services, Func<Func<Task>, Ta
         "The menu's script hasn't attached, as it does once the menu renders interactively.");
 
     // Clicks an item of the open menu with this list id. As in a browser, the menu closes once the item's handler has
-    // started, without waiting for it. A menu the handler removed reports nothing, as in WebAssembly.
+    // started, without waiting for it, and reports it even when the handler removed the menu.
     public async Task CloseMenuAfterAsync(string? listId, Func<Task> click)
     {
+        var events = Menu(listId);
         var choosing = click();
-        await InvokeAsync(() => AttachedMenu(listId)?.OnToggle(false) ?? Task.CompletedTask);
+        await InvokeAsync(() => events.OnToggle(false));
         await choosing;
     }
 

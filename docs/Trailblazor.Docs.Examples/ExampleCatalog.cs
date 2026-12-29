@@ -18839,6 +18839,8 @@ public static class ExampleCatalog
                 new(["Escape"], "Cancels the topmost dialog, or a non-modal one that has focus, unless "
                     + "`DismissOnEscape` is false or the dialog is `Busy`. A menu, select, autocomplete list, tooltip "
                     + "or closable overlay open inside it, or a drag, takes the key first."),
+                new(["Enter", "Space"], "Presses the focused button. A key still held from opening the dialog does "
+                    + "nothing in it until it's let go, so one long press can't answer it too."),
                 new(["Left", "Right", "Up", "Down"], "Moves the dialog instead of opening the menu, as the button's "
                     + "description says.")
                 {
@@ -19590,7 +19592,8 @@ public static class ExampleCatalog
             Api = [typeof(TbPopover), typeof(PopoverTrigger), typeof(ViewportPoint)],
             Keyboard =
             [
-                new(["Enter", "Space"], "Opens the panel and moves focus into it.") { When = "On the trigger" },
+                new(["Enter", "Space"], "Opens the panel and moves focus into it. A key still held does nothing in "
+                    + "the panel until it's let go.") { When = "On the trigger" },
                 new(["Escape"], "Closes the panel. Focus in the panel goes back to the trigger, or, without one, to "
                     + "what had it before the panel opened.")
                 {
@@ -19735,7 +19738,8 @@ public static class ExampleCatalog
             ],
             Accessibility =
             [
-                "Focus lands on Cancel as it opens, so a stray Enter doesn't confirm. The confirm button stays "
+                "Focus lands on Cancel as it opens, so a stray Enter doesn't confirm, and an Enter still held from "
+                    + "opening it doesn't answer it. The confirm button stays "
                     + "focusable while it's busy, so focus isn't lost.",
                 "The panel fades in, and in Chrome and Edge fades out too; reduced motion makes both immediate.",
             ],

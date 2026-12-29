@@ -1,6 +1,7 @@
 import { createAnchoredPosition } from './anchored-position.js';
 import { firstTabbable, markedTarget } from './focus-scope.js';
 import { callDotNet } from './dotnet-call.js';
+import { ignoreHeldKey } from './held-key.js';
 import { viewOf } from './pages.js';
 
 const showDelay = 300;
@@ -65,6 +66,7 @@ export function createPopover(root, panel, options, hover, dotNetReference, take
             // a click. Focus that has left the panel stays put. Without a trigger, the browser's own return, to what
             // had focus at opening, is the right one.
             if (panel.contains(panel.ownerDocument.activeElement)) {
+                ignoreHeldKey(panel.ownerDocument);
                 trigger?.focus();
             }
 
@@ -100,6 +102,7 @@ export function createPopover(root, panel, options, hover, dotNetReference, take
         trigger?.setAttribute('aria-expanded', String(open));
         if (open) {
             if (!openedByHover && takesFocus) {
+                ignoreHeldKey(panel.ownerDocument);
                 takeFocus();
             }
         } else {

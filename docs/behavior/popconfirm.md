@@ -9,6 +9,7 @@ beside a button
 ## Keyboard
 
 - [x] Enter on the trigger opens the confirmation with focus on Cancel, Tab moves to the confirm button, and Enter there confirms and gives focus back to the trigger. `PopconfirmTests.Popconfirm_ShouldStartOnCancelAndConfirmWithTheKeyboard_WhenOpenedWithEnter`
+- [x] An Enter held on the trigger opens the confirmation without answering it, and one held on an answer doesn't open it again. `DialogHeldEnterTests.Popconfirm_ShouldWaitForAnAnswer_WhenEnterIsHeldOnItsButton`, `DialogHeldEnterTests.Popconfirm_ShouldStayClosed_WhenEnterIsHeldOnItsConfirmButton`
 - [x] Escape cancels and gives focus back to the trigger. `PopconfirmTests.Popconfirm_ShouldCancelAndGiveFocusBack_WhenEscapeIsPressed`
 - [x] Tab past the confirm button closes the confirmation, which counts as canceling. `PopconfirmTests.Popconfirm_ShouldCancel_WhenTabLeavesThePanel`
 - [x] Space on the trigger opens it, as on a popover. `TbPopover.razor`

@@ -260,8 +260,11 @@ export function createSelect(combobox, listbox, toggle) {
         }
     };
 
+    // Set from the list's close until its toggle event, which reports it.
+    let closing = false;
     const onBeforeToggle = event => {
-        if (event.newState !== 'open') {
+        closing = event.newState !== 'open';
+        if (closing) {
             // A search still waiting on the server ends with the list, however it closed.
             reaching++;
             // Cleared here, since a quick close and reopen merges into one toggle event that only says open. Text
@@ -293,6 +296,7 @@ export function createSelect(combobox, listbox, toggle) {
     };
     const onToggle = event => {
         const opened = event.newState === 'open';
+        closing = false;
         combobox.setAttribute('aria-expanded', String(opened));
         callDotNet(toggle, 'OnToggle', opened);
         if (!opened) {
@@ -565,6 +569,11 @@ export function createSelect(combobox, listbox, toggle) {
         dispose() {
             // Cleared so tests can wait for a script attached in its place to mark it ready again.
             delete combobox.dataset.ready;
+            // In WebAssembly, a select that its choice removes is gone before its toggle event.
+            if (closing) {
+                callDotNet(toggle, 'OnToggle', false);
+            }
+
             close();
             position?.dispose();
             observer?.disconnect();

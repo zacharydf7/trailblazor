@@ -165,22 +165,35 @@ public sealed class TbSelectDriver : TbFieldDriver
     {
         Choices.ThrowIfStaticOrDisabled(_find());
         var keepOpen = IsOpen && Choosable().Multiple;
-        await Choices.SetChosenAsync(Choosable, options, choose, OpenAsync);
+        SelectToggle? closing = null;
+        await Choices.SetChosenAsync(Choosable, options, choose, async () =>
+        {
+            await OpenAsync();
+            // A single select closes with the choice, and reports it even when the choice removes the select.
+            closing = Choosable().Multiple ? null : _scripts.Select(_find().Id);
+        });
         if (!keepOpen && StillOpen())
         {
             await CloseAsync();
         }
+        else if (closing is not null && !IsShown())
+        {
+            await _scripts.InvokeAsync(() => closing.OnToggle(false));
+        }
     }
 
-    private bool StillOpen()
+    private bool StillOpen() => IsShown() && IsOpen;
+
+    // The app can take the select away once it has the choice, as a grid's cell editor does.
+    private bool IsShown()
     {
         try
         {
-            return IsOpen;
+            _find();
+            return true;
         }
         catch (InvalidOperationException)
         {
-            // The app can take the select away once it has the choice, as a grid's cell editor does.
             return false;
         }
     }
