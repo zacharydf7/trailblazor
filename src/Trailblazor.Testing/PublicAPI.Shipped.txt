@@ -192,6 +192,7 @@ Trailblazor.Testing.TbAlertDriver
 Trailblazor.Testing.TbAlertDriver.CloseAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbAlertDriver.Element.get -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbAlertDriver.Text.get -> string!
+Trailblazor.Testing.TbAlertDriver.Tone.get -> Trailblazor.Tone
 Trailblazor.Testing.TbAsyncContentDriver
 Trailblazor.Testing.TbAsyncContentDriver.Element.get -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbAsyncContentDriver.IsBusy.get -> bool
@@ -215,10 +216,12 @@ Trailblazor.Testing.TbBadgeDriver.Element.get -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbBadgeDriver.IsShown.get -> bool
 Trailblazor.Testing.TbBadgeDriver.Label.get -> string?
 Trailblazor.Testing.TbBadgeDriver.Text.get -> string!
+Trailblazor.Testing.TbBadgeDriver.Tone.get -> Trailblazor.Tone?
 Trailblazor.Testing.TbBannerDriver
 Trailblazor.Testing.TbBannerDriver.CloseAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbBannerDriver.Element.get -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbBannerDriver.Text.get -> string!
+Trailblazor.Testing.TbBannerDriver.Tone.get -> Trailblazor.Tone
 Trailblazor.Testing.TbBreadcrumbsDriver
 Trailblazor.Testing.TbBreadcrumbsDriver.Current.get -> string?
 Trailblazor.Testing.TbBreadcrumbsDriver.Element.get -> AngleSharp.Dom.IElement!
@@ -232,6 +235,7 @@ Trailblazor.Testing.TbButtonDriver.IsBusy.get -> bool
 Trailblazor.Testing.TbButtonDriver.IsDisabled.get -> bool
 Trailblazor.Testing.TbButtonDriver.IsMixed.get -> bool
 Trailblazor.Testing.TbButtonDriver.IsPressed.get -> bool
+Trailblazor.Testing.TbButtonDriver.Tone.get -> Trailblazor.Tone
 Trailblazor.Testing.TbCalendarDriver
 Trailblazor.Testing.TbCalendarDriver.ChooseAsync(System.DateOnly date) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbCalendarDriver.ChooseAsync(System.DateOnly start, System.DateOnly end) -> System.Threading.Tasks.Task!
@@ -293,6 +297,7 @@ Trailblazor.Testing.TbChipDriver.ClickAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbChipDriver.Element.get -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbChipDriver.IsSelected.get -> bool
 Trailblazor.Testing.TbChipDriver.RemoveAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbChipDriver.Tone.get -> Trailblazor.Tone
 Trailblazor.Testing.TbChipGroupDriver
 Trailblazor.Testing.TbChipGroupDriver.Chip(string! text) -> Trailblazor.Testing.TbChipDriver!
 Trailblazor.Testing.TbChipGroupDriver.Chips.get -> System.Collections.Generic.IReadOnlyList<string!>!
@@ -588,6 +593,7 @@ Trailblazor.Testing.TbMenuDriver.IsChecked(params string![]! path) -> bool
 Trailblazor.Testing.TbMenuDriver.IsDisabled(params string![]! path) -> bool
 Trailblazor.Testing.TbMenuDriver.IsOpen.get -> bool
 Trailblazor.Testing.TbMenuDriver.OpenAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbMenuDriver.Tone(params string![]! path) -> Trailblazor.Tone?
 Trailblazor.Testing.TbMenubarDriver
 Trailblazor.Testing.TbMenubarDriver.Element.get -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbMenubarDriver.Menu(string! name) -> Trailblazor.Testing.TbMenuDriver!
@@ -802,8 +808,10 @@ Trailblazor.Testing.TbTextDriver
 Trailblazor.Testing.TbTextDriver.Element.get -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbTextDriver.FullText.get -> string!
 Trailblazor.Testing.TbTextDriver.IsCut.get -> bool
+Trailblazor.Testing.TbTextDriver.IsMuted.get -> bool
 Trailblazor.Testing.TbTextDriver.SetCutAsync(bool cut) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTextDriver.ShownText.get -> string!
+Trailblazor.Testing.TbTextDriver.Tone.get -> Trailblazor.Tone?
 Trailblazor.Testing.TbTextFieldDriver
 Trailblazor.Testing.TbTextFieldDriver.EnterAsync(string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTextFieldDriver.ExpectTextAsync(string! text) -> System.Threading.Tasks.Task!
@@ -819,6 +827,7 @@ Trailblazor.Testing.TbToastsDriver
 Trailblazor.Testing.TbToastsDriver.ChooseAsync(string! text, string! action) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbToastsDriver.DismissAsync(string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbToastsDriver.Element.get -> AngleSharp.Dom.IElement!
+Trailblazor.Testing.TbToastsDriver.ToneAsync(string! text) -> System.Threading.Tasks.Task<Trailblazor.Tone>!
 Trailblazor.Testing.TbToastsDriver.WaitForAsync(string! text) -> System.Threading.Tasks.Task<AngleSharp.Dom.IElement!>!
 Trailblazor.Testing.TbToggleGroupDriver
 Trailblazor.Testing.TbToggleGroupDriver.ChooseAsync(params string![]! items) -> System.Threading.Tasks.Task!

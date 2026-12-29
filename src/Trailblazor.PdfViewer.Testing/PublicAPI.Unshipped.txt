@@ -1,5 +1,1 @@
 #nullable enable
-Trailblazor.PdfViewer.Testing.FakePdfViewer.PageColors.get -> Trailblazor.PdfViewer.PdfPageColors
-Trailblazor.PdfViewer.Testing.FakePdfViewer.PagesAreDark.get -> bool
-Trailblazor.PdfViewer.Testing.FakePdfViewer.RegionStyle.get -> Trailblazor.PdfViewer.PdfRegionStyle?
-Trailblazor.PdfViewer.Testing.FakePdfViewer.SetDarkThemeAsync(bool dark) -> System.Threading.Tasks.Task!

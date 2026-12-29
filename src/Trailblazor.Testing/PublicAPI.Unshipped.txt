@@ -1,10 +1,1 @@
 #nullable enable
-Trailblazor.Testing.TbAlertDriver.Tone.get -> Trailblazor.Tone
-Trailblazor.Testing.TbBadgeDriver.Tone.get -> Trailblazor.Tone?
-Trailblazor.Testing.TbBannerDriver.Tone.get -> Trailblazor.Tone
-Trailblazor.Testing.TbButtonDriver.Tone.get -> Trailblazor.Tone
-Trailblazor.Testing.TbChipDriver.Tone.get -> Trailblazor.Tone
-Trailblazor.Testing.TbMenuDriver.Tone(params string![]! path) -> Trailblazor.Tone?
-Trailblazor.Testing.TbTextDriver.IsMuted.get -> bool
-Trailblazor.Testing.TbTextDriver.Tone.get -> Trailblazor.Tone?
-Trailblazor.Testing.TbToastsDriver.ToneAsync(string! text) -> System.Threading.Tasks.Task<Trailblazor.Tone>!

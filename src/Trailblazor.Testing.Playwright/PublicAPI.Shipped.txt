@@ -83,6 +83,7 @@ Trailblazor.Testing.Playwright.TbAlertLocator.CloseAsync() -> System.Threading.T
 Trailblazor.Testing.Playwright.TbAlertLocator.Element.get -> Microsoft.Playwright.ILocator!
 Trailblazor.Testing.Playwright.TbAlertLocator.TbAlertLocator(Microsoft.Playwright.ILocator! scope, string! text) -> void
 Trailblazor.Testing.Playwright.TbAlertLocator.TextAsync() -> System.Threading.Tasks.Task<string!>!
+Trailblazor.Testing.Playwright.TbAlertLocator.ToneAsync() -> System.Threading.Tasks.Task<Trailblazor.Tone>!
 Trailblazor.Testing.Playwright.TbAnnouncementsLocator
 Trailblazor.Testing.Playwright.TbAnnouncementsLocator.Assertive.get -> Microsoft.Playwright.ILocator!
 Trailblazor.Testing.Playwright.TbAnnouncementsLocator.ExpectAnnouncedAsync(string! text) -> System.Threading.Tasks.Task!
@@ -118,11 +119,13 @@ Trailblazor.Testing.Playwright.TbBadgeLocator.IsShownAsync() -> System.Threading
 Trailblazor.Testing.Playwright.TbBadgeLocator.LabelAsync() -> System.Threading.Tasks.Task<string?>!
 Trailblazor.Testing.Playwright.TbBadgeLocator.TbBadgeLocator(Microsoft.Playwright.ILocator! scope, string? name) -> void
 Trailblazor.Testing.Playwright.TbBadgeLocator.TextAsync() -> System.Threading.Tasks.Task<string!>!
+Trailblazor.Testing.Playwright.TbBadgeLocator.ToneAsync() -> System.Threading.Tasks.Task<Trailblazor.Tone?>!
 Trailblazor.Testing.Playwright.TbBannerLocator
 Trailblazor.Testing.Playwright.TbBannerLocator.CloseAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbBannerLocator.Element.get -> Microsoft.Playwright.ILocator!
 Trailblazor.Testing.Playwright.TbBannerLocator.TbBannerLocator(Microsoft.Playwright.ILocator! scope, string? name) -> void
 Trailblazor.Testing.Playwright.TbBannerLocator.TextAsync() -> System.Threading.Tasks.Task<string!>!
+Trailblazor.Testing.Playwright.TbBannerLocator.ToneAsync() -> System.Threading.Tasks.Task<Trailblazor.Tone>!
 Trailblazor.Testing.Playwright.TbBreadcrumbsLocator
 Trailblazor.Testing.Playwright.TbBreadcrumbsLocator.CurrentAsync() -> System.Threading.Tasks.Task<string?>!
 Trailblazor.Testing.Playwright.TbBreadcrumbsLocator.Element.get -> Microsoft.Playwright.ILocator!
@@ -146,6 +149,7 @@ Trailblazor.Testing.Playwright.TbButtonLocator.IsDisabledAsync() -> System.Threa
 Trailblazor.Testing.Playwright.TbButtonLocator.IsMixedAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbButtonLocator.IsPressedAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbButtonLocator.TbButtonLocator(Microsoft.Playwright.ILocator! scope, string! name) -> void
+Trailblazor.Testing.Playwright.TbButtonLocator.ToneAsync() -> System.Threading.Tasks.Task<Trailblazor.Tone>!
 Trailblazor.Testing.Playwright.TbCalendarLocator
 Trailblazor.Testing.Playwright.TbCalendarLocator.ChooseAsync(System.DateOnly date) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbCalendarLocator.ChooseAsync(System.DateOnly start, System.DateOnly end) -> System.Threading.Tasks.Task!
@@ -218,6 +222,7 @@ Trailblazor.Testing.Playwright.TbChipLocator.ClickAsync() -> System.Threading.Ta
 Trailblazor.Testing.Playwright.TbChipLocator.Element.get -> Microsoft.Playwright.ILocator!
 Trailblazor.Testing.Playwright.TbChipLocator.IsSelectedAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbChipLocator.RemoveAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbChipLocator.ToneAsync() -> System.Threading.Tasks.Task<Trailblazor.Tone>!
 Trailblazor.Testing.Playwright.TbColorPickerLocator
 Trailblazor.Testing.Playwright.TbColorPickerLocator.ChooseAsync(string! color) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbColorPickerLocator.TbColorPickerLocator(Microsoft.Playwright.ILocator! scope, Microsoft.Playwright.ILocator! field) -> void
@@ -537,6 +542,7 @@ Trailblazor.Testing.Playwright.TbMenuLocator.IsDisabledAsync(params string![]! p
 Trailblazor.Testing.Playwright.TbMenuLocator.IsOpenAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbMenuLocator.OpenAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbMenuLocator.TbMenuLocator(Microsoft.Playwright.ILocator! scope, Microsoft.Playwright.ILocator! trigger) -> void
+Trailblazor.Testing.Playwright.TbMenuLocator.ToneAsync(params string![]! path) -> System.Threading.Tasks.Task<Trailblazor.Tone?>!
 Trailblazor.Testing.Playwright.TbMenubarLocator
 Trailblazor.Testing.Playwright.TbMenubarLocator.Element.get -> Microsoft.Playwright.ILocator!
 Trailblazor.Testing.Playwright.TbMenubarLocator.Menu(string! name) -> Trailblazor.Testing.Playwright.TbMenuLocator!
@@ -802,8 +808,10 @@ Trailblazor.Testing.Playwright.TbTextLocator
 Trailblazor.Testing.Playwright.TbTextLocator.Element.get -> Microsoft.Playwright.ILocator!
 Trailblazor.Testing.Playwright.TbTextLocator.FullTextAsync() -> System.Threading.Tasks.Task<string!>!
 Trailblazor.Testing.Playwright.TbTextLocator.IsCutAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbTextLocator.IsMutedAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbTextLocator.ShownTextAsync() -> System.Threading.Tasks.Task<string!>!
 Trailblazor.Testing.Playwright.TbTextLocator.TbTextLocator(Microsoft.Playwright.ILocator! scope, string! text) -> void
+Trailblazor.Testing.Playwright.TbTextLocator.ToneAsync() -> System.Threading.Tasks.Task<Trailblazor.Tone?>!
 Trailblazor.Testing.Playwright.TbTimePickerLocator
 Trailblazor.Testing.Playwright.TbTimePickerLocator.ChooseAsync(System.TimeOnly? time) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbTimePickerLocator.Input.get -> Microsoft.Playwright.ILocator!
@@ -814,6 +822,7 @@ Trailblazor.Testing.Playwright.TbToastsLocator.ChooseAsync(string! text, string!
 Trailblazor.Testing.Playwright.TbToastsLocator.DismissAsync(string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbToastsLocator.Element.get -> Microsoft.Playwright.ILocator!
 Trailblazor.Testing.Playwright.TbToastsLocator.TbToastsLocator(Microsoft.Playwright.ILocator! scope) -> void
+Trailblazor.Testing.Playwright.TbToastsLocator.ToneAsync(string! text) -> System.Threading.Tasks.Task<Trailblazor.Tone>!
 Trailblazor.Testing.Playwright.TbToastsLocator.WaitForAsync(string! text) -> System.Threading.Tasks.Task<Microsoft.Playwright.ILocator!>!
 Trailblazor.Testing.Playwright.TbToggleGroupLocator
 Trailblazor.Testing.Playwright.TbToggleGroupLocator.ChooseAsync(params string![]! items) -> System.Threading.Tasks.Task!

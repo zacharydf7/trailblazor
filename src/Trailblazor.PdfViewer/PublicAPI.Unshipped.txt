@@ -1,15 +1,1 @@
 #nullable enable
-Trailblazor.PdfViewer.PdfPageColors
-Trailblazor.PdfViewer.PdfPageColors.Dark = 1 -> Trailblazor.PdfViewer.PdfPageColors
-Trailblazor.PdfViewer.PdfPageColors.Original = 0 -> Trailblazor.PdfViewer.PdfPageColors
-Trailblazor.PdfViewer.PdfPageColors.Theme = 2 -> Trailblazor.PdfViewer.PdfPageColors
-Trailblazor.PdfViewer.PdfViewerLabels.DarkPages.get -> string?
-Trailblazor.PdfViewer.PdfViewerLabels.DarkPages.init -> void
-Trailblazor.PdfViewer.TbPdfViewer.PageColors.get -> Trailblazor.PdfViewer.PdfPageColors
-Trailblazor.PdfViewer.TbPdfViewer.PageColors.set -> void
-Trailblazor.PdfViewer.TbPdfViewer.PageColorsChanged.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.PdfViewer.PdfPageColors>
-Trailblazor.PdfViewer.TbPdfViewer.PageColorsChanged.set -> void
-Trailblazor.PdfViewer.TbPdfViewer.RegionStyle.get -> Trailblazor.PdfViewer.PdfRegionStyle?
-Trailblazor.PdfViewer.TbPdfViewer.RegionStyle.set -> void
-Trailblazor.PdfViewer.TbPdfViewer.ShowPageColors.get -> bool
-Trailblazor.PdfViewer.TbPdfViewer.ShowPageColors.set -> void

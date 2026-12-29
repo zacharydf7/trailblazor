@@ -4135,6 +4135,8 @@ Trailblazor.TbAutocomplete<TValue>.ItemDisabledReason.get -> System.Func<TValue,
 Trailblazor.TbAutocomplete<TValue>.ItemDisabledReason.set -> void
 Trailblazor.TbAutocomplete<TValue>.ItemGroup.get -> System.Func<TValue, string?>?
 Trailblazor.TbAutocomplete<TValue>.ItemGroup.set -> void
+Trailblazor.TbAutocomplete<TValue>.ItemKeywords.get -> System.Func<TValue, System.Collections.Generic.IEnumerable<string!>!>?
+Trailblazor.TbAutocomplete<TValue>.ItemKeywords.set -> void
 Trailblazor.TbAutocomplete<TValue>.ItemTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TValue>?
 Trailblazor.TbAutocomplete<TValue>.ItemTemplate.set -> void
 Trailblazor.TbAutocomplete<TValue>.ItemText.get -> System.Func<TValue, string!>?
@@ -5086,6 +5088,7 @@ Trailblazor.TbDataGrid<TItem>.RefreshAsync(int page) -> System.Threading.Tasks.T
 Trailblazor.TbDataGrid<TItem>.RenderRows() -> void
 Trailblazor.TbDataGrid<TItem>.ReorderableColumns.get -> bool
 Trailblazor.TbDataGrid<TItem>.ReorderableColumns.set -> void
+Trailblazor.TbDataGrid<TItem>.ReplaceItem(TItem item) -> bool
 Trailblazor.TbDataGrid<TItem>.ResizableColumns.get -> bool
 Trailblazor.TbDataGrid<TItem>.ResizableColumns.set -> void
 Trailblazor.TbDataGrid<TItem>.RowAttributes.get -> System.Func<TItem, System.Collections.Generic.IReadOnlyDictionary<string!, object!>?>?
@@ -5164,6 +5167,8 @@ Trailblazor.TbDatePicker<TDate>.Culture.get -> System.Globalization.CultureInfo?
 Trailblazor.TbDatePicker<TDate>.Culture.set -> void
 Trailblazor.TbDatePicker<TDate>.DayTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TDate>?
 Trailblazor.TbDatePicker<TDate>.DayTemplate.set -> void
+Trailblazor.TbDatePicker<TDate>.DefaultMonth.get -> TDate?
+Trailblazor.TbDatePicker<TDate>.DefaultMonth.set -> void
 Trailblazor.TbDatePicker<TDate>.End.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbDatePicker<TDate>.End.set -> void
 Trailblazor.TbDatePicker<TDate>.FirstDayOfWeek.get -> System.DayOfWeek?
@@ -5202,6 +5207,8 @@ Trailblazor.TbDateRangePicker<TDate>.Culture.get -> System.Globalization.Culture
 Trailblazor.TbDateRangePicker<TDate>.Culture.set -> void
 Trailblazor.TbDateRangePicker<TDate>.DayTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TDate>?
 Trailblazor.TbDateRangePicker<TDate>.DayTemplate.set -> void
+Trailblazor.TbDateRangePicker<TDate>.DefaultMonth.get -> TDate?
+Trailblazor.TbDateRangePicker<TDate>.DefaultMonth.set -> void
 Trailblazor.TbDateRangePicker<TDate>.DisposeAsync() -> System.Threading.Tasks.ValueTask
 Trailblazor.TbDateRangePicker<TDate>.End.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbDateRangePicker<TDate>.End.set -> void
@@ -5247,6 +5254,8 @@ Trailblazor.TbDateTimePicker<TDateTime>.Culture.get -> System.Globalization.Cult
 Trailblazor.TbDateTimePicker<TDateTime>.Culture.set -> void
 Trailblazor.TbDateTimePicker<TDateTime>.DayTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<System.DateOnly>?
 Trailblazor.TbDateTimePicker<TDateTime>.DayTemplate.set -> void
+Trailblazor.TbDateTimePicker<TDateTime>.DefaultMonth.get -> System.DateOnly?
+Trailblazor.TbDateTimePicker<TDateTime>.DefaultMonth.set -> void
 Trailblazor.TbDateTimePicker<TDateTime>.DisposeAsync() -> System.Threading.Tasks.ValueTask
 Trailblazor.TbDateTimePicker<TDateTime>.End.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbDateTimePicker<TDateTime>.End.set -> void
@@ -6391,6 +6400,8 @@ Trailblazor.TbMenuItem.Shortcut.set -> void
 Trailblazor.TbMenuItem.TbMenuItem() -> void
 Trailblazor.TbMenuItem.TelemetryName.get -> string?
 Trailblazor.TbMenuItem.TelemetryName.set -> void
+Trailblazor.TbMenuItem.Tone.get -> Trailblazor.Tone?
+Trailblazor.TbMenuItem.Tone.set -> void
 Trailblazor.TbMenuRadioGroup<TValue>
 Trailblazor.TbMenuRadioGroup<TValue>.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbMenuRadioGroup<TValue>.ChildContent.set -> void
@@ -9546,6 +9557,7 @@ const Trailblazor.TbStrings.PaginationOf = "Pagination.Of" -> string!
 const Trailblazor.TbStrings.PaginationPage = "Pagination.Page" -> string!
 const Trailblazor.TbStrings.PaginationPageBox = "Pagination.PageBox" -> string!
 const Trailblazor.TbStrings.PaginationPrevious = "Pagination.Previous" -> string!
+const Trailblazor.TbStrings.PdfViewerDarkPages = "PdfViewer.DarkPages" -> string!
 const Trailblazor.TbStrings.PdfViewerDownload = "PdfViewer.Download" -> string!
 const Trailblazor.TbStrings.PdfViewerDraw = "PdfViewer.Draw" -> string!
 const Trailblazor.TbStrings.PdfViewerFitPage = "PdfViewer.FitPage" -> string!
@@ -10495,6 +10507,7 @@ override Trailblazor.TbCountdown.OnParametersSet() -> void
 override Trailblazor.TbDataGrid<TItem>.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 override Trailblazor.TbDataGrid<TItem>.OnParametersSetAsync() -> System.Threading.Tasks.Task!
 override Trailblazor.TbDatePicker<TDate>.FocusAsync(bool preventScroll = false) -> System.Threading.Tasks.ValueTask
+override Trailblazor.TbDatePicker<TDate>.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 override Trailblazor.TbDatePicker<TDate>.OnInitialized() -> void
 override Trailblazor.TbDatePicker<TDate>.OnParametersSet() -> void
 override Trailblazor.TbDateRangePicker<TDate>.FocusAsync(bool preventScroll = false) -> System.Threading.Tasks.ValueTask

@@ -146,6 +146,10 @@ Trailblazor.PdfViewer.PdfOutlineItem.Page.init -> void
 Trailblazor.PdfViewer.PdfOutlineItem.PdfOutlineItem(string! Title, int? Page, System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.PdfOutlineItem!>! Items) -> void
 Trailblazor.PdfViewer.PdfOutlineItem.Title.get -> string!
 Trailblazor.PdfViewer.PdfOutlineItem.Title.init -> void
+Trailblazor.PdfViewer.PdfPageColors
+Trailblazor.PdfViewer.PdfPageColors.Dark = 1 -> Trailblazor.PdfViewer.PdfPageColors
+Trailblazor.PdfViewer.PdfPageColors.Original = 0 -> Trailblazor.PdfViewer.PdfPageColors
+Trailblazor.PdfViewer.PdfPageColors.Theme = 2 -> Trailblazor.PdfViewer.PdfPageColors
 Trailblazor.PdfViewer.PdfRegion
 Trailblazor.PdfViewer.PdfRegion.<Clone>$() -> Trailblazor.PdfViewer.PdfRegion!
 Trailblazor.PdfViewer.PdfRegion.AppData.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
@@ -266,6 +270,8 @@ Trailblazor.PdfViewer.PdfViewerController.Zoom.get -> double?
 Trailblazor.PdfViewer.PdfViewerController.ZoomMode.get -> Trailblazor.PdfViewer.PdfZoomMode?
 Trailblazor.PdfViewer.PdfViewerLabels
 Trailblazor.PdfViewer.PdfViewerLabels.<Clone>$() -> Trailblazor.PdfViewer.PdfViewerLabels!
+Trailblazor.PdfViewer.PdfViewerLabels.DarkPages.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.DarkPages.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.Download.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.Download.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.Draw.get -> string?
@@ -505,8 +511,14 @@ Trailblazor.PdfViewer.TbPdfViewer.OnZoomChanged.get -> Microsoft.AspNetCore.Comp
 Trailblazor.PdfViewer.TbPdfViewer.OnZoomChanged.set -> void
 Trailblazor.PdfViewer.TbPdfViewer.Options.get -> Trailblazor.PdfViewer.PdfViewerOptions?
 Trailblazor.PdfViewer.TbPdfViewer.Options.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.PageColors.get -> Trailblazor.PdfViewer.PdfPageColors
+Trailblazor.PdfViewer.TbPdfViewer.PageColors.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.PageColorsChanged.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.PdfViewer.PdfPageColors>
+Trailblazor.PdfViewer.TbPdfViewer.PageColorsChanged.set -> void
 Trailblazor.PdfViewer.TbPdfViewer.ReadOnly.get -> bool
 Trailblazor.PdfViewer.TbPdfViewer.ReadOnly.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.RegionStyle.get -> Trailblazor.PdfViewer.PdfRegionStyle?
+Trailblazor.PdfViewer.TbPdfViewer.RegionStyle.set -> void
 Trailblazor.PdfViewer.TbPdfViewer.Regions.get -> System.Collections.Generic.IReadOnlyCollection<Trailblazor.PdfViewer.PdfRegion!>?
 Trailblazor.PdfViewer.TbPdfViewer.Regions.set -> void
 Trailblazor.PdfViewer.TbPdfViewer.SelectedRegionId.get -> string?
@@ -519,6 +531,8 @@ Trailblazor.PdfViewer.TbPdfViewer.ShowDownload.get -> bool
 Trailblazor.PdfViewer.TbPdfViewer.ShowDownload.set -> void
 Trailblazor.PdfViewer.TbPdfViewer.ShowOpen.get -> bool
 Trailblazor.PdfViewer.TbPdfViewer.ShowOpen.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.ShowPageColors.get -> bool
+Trailblazor.PdfViewer.TbPdfViewer.ShowPageColors.set -> void
 Trailblazor.PdfViewer.TbPdfViewer.ShowPasswordPrompt.get -> bool
 Trailblazor.PdfViewer.TbPdfViewer.ShowPasswordPrompt.set -> void
 Trailblazor.PdfViewer.TbPdfViewer.ShowPrint.get -> bool
