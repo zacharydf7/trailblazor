@@ -20,15 +20,15 @@ public sealed class TbTextLocator(ILocator scope, string text)
     /// <summary>The text's <c>Tone</c>, the color of what it means, or null without one.</summary>
     public Task<Tone?> ToneAsync() => Tones.OrNoneAsync(Element, "tb-text");
 
-    /// <summary>Whether the text shows in the quieter color of <c>Muted</c>, which a <c>Tone</c> takes the place of.
-    /// </summary>
+    /// <summary>Whether the text shows in the quieter color <c>Muted</c> gives it. False when it has a <c>Tone</c>,
+    /// which takes the place of <c>Muted</c>.</summary>
     public Task<bool> IsMutedAsync() => Element.EvaluateAsync<bool>(
         "text => text.classList.contains('tb-text--muted')");
 
-    /// <summary>Whether the text is cut off, by <c>MaxLength</c> as it renders, or by <c>MaxLines</c> with
-    /// <c>ShowFullText</c> or a middle cut once its script has measured its box. On an interactive page this waits for
-    /// the first measurement; after the box or the text changes, wait for <c>data-cut</c> with <c>Expect</c>
-    /// instead.</summary>
+    /// <summary>Whether the text is cut off, by <c>MaxLength</c>, <c>MaxLines</c> or a middle cut. Text with
+    /// <c>ShowFullText</c> or a middle cut measures its own box: on an interactive page this waits for the first
+    /// measurement, and after the box or the text changes, wait for <c>data-cut</c> with <c>Expect</c> instead.
+    /// </summary>
     public async Task<bool> IsCutAsync()
     {
         if (await Element.GetAttributeAsync("data-measures") is not null)
@@ -36,7 +36,11 @@ public sealed class TbTextLocator(ILocator scope, string text)
             await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
         }
 
-        return await Element.GetAttributeAsync("data-cut") is not null;
+        return await Element.EvaluateAsync<bool>("""
+            text => text.hasAttribute('data-cut') || !text.hasAttribute('data-measures')
+                && text.matches('.tb-text--truncate, .tb-text--clamp')
+                && (text.scrollHeight > text.clientHeight || text.scrollWidth > text.clientWidth)
+            """);
     }
 
     /// <summary>The text as it shows: cut to <c>MaxLength</c>, cut in the middle to fit its box once its script has

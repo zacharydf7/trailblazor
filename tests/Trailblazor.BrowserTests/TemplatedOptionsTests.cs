@@ -29,7 +29,7 @@ public class TemplatedOptionsTests(BrowserFixture fixture) : BrowserTest(fixture
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task ChooseAsync_ShouldNameTheOptions_WhenTwoShareAText(string browser)
+    public async Task ChooseAsync_ShouldNameTheOptions_WhenTwoShareATextOrAName(string browser)
     {
         var page = await OpenAsync(browser, "/templated-options");
         var same = page.Tb().Autocomplete("Same text");
@@ -38,10 +38,12 @@ public class TemplatedOptionsTests(BrowserFixture fixture) : BrowserTest(fixture
         await picks.OpenAsync();
 
         var command = await Assert.ThrowsAsync<InvalidOperationException>(() => picks.ChooseAsync("Cedar"));
+        var named = await Assert.ThrowsAsync<InvalidOperationException>(() => picks.ChooseAsync("Elk new"));
         var suggestion = await Assert.ThrowsAsync<InvalidOperationException>(() => same.SuggestionAsync("Ridge"));
 
         Assert.Equal("2 options have the text \"Cedar\"; give the whole name of one: \"Cedar falls new\", "
             + "\"Cedar gate new\".", command.Message);
+        Assert.Equal("2 options read \"Elk new\"; give each option a name of its own.", named.Message);
         Assert.Equal("2 options have the text \"Ridge\"; give the whole name of one: \"Ridge north\", \"Ridge south\".",
             suggestion.Message);
     }

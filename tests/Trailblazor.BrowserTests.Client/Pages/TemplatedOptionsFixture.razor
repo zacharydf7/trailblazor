@@ -21,9 +21,9 @@
 <TbRichTextEditor Label="Notes" MentionTriggers="@("@")" MentionItems="People" @bind-Value="_notes">
     <MentionItemTemplate Context="person">@person.Text, @person.Description</MentionItemTemplate>
 </TbRichTextEditor>
-<TbCommandPalette TItem="string" Items="@(["Pine loop", "Cedar falls", "Cedar gate"])" Label="Picks"
-                  ItemText="@(pick => pick == "Pine loop" ? pick : "Cedar")" OnChoose="pick => _pick = pick">
-    <ItemTemplate>@context <small>new</small></ItemTemplate>
+<TbCommandPalette TItem="string" Items="@(["Pine loop", "Cedar falls", "Cedar gate", "Elk 1", "Elk 2"])" Label="Picks"
+                  ItemText="@(pick => pick.StartsWith("Cedar") ? "Cedar" : pick)" OnChoose="pick => _pick = pick">
+    <ItemTemplate>@context.TrimEnd('1', '2', ' ') <small>new</small></ItemTemplate>
 </TbCommandPalette>
 <output data-testid="chosen">@_permission; @_trail; @_comment; @_pick</output>
 <output data-testid="notes">@_notes</output>

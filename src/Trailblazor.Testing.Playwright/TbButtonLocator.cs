@@ -15,7 +15,7 @@ public sealed class TbButtonLocator(ILocator scope, string name)
     public ILocator Element => _listed ?? scope.GetByRole(AriaRole.Button, new() { Name = name, Exact = true })
         .Or(scope.GetByRole(AriaRole.Link, new() { Name = name, Exact = true })).And(scope.Locator(".tb-button"));
 
-    /// <summary>The button's <c>Tone</c>, the color of what it means, or the one its <c>TbButtonGroup</c> gives it.</summary>
+    /// <summary>The button's <c>Tone</c>, its own or the one its <c>TbButtonGroup</c> gives it.</summary>
     public async Task<Tone> ToneAsync()
     {
         await FoundAsync();

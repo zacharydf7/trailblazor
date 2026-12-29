@@ -507,6 +507,8 @@ public static class ExampleCatalog
                 "Only a browser measures whether `MaxLines` cuts text off. In bUnit, "
                     + "`Tb().Text(\"...\").SetCutAsync(true)` tells the text it is cut off, as its script would. In "
                     + "Playwright, `IsCutAsync()` waits for the first measurement once the page is interactive.",
+                "With `MaxLines` alone, `IsCutAsync()` measures the text itself, and `IsCut` throws in bUnit, which "
+                    + "can't tell.",
                 "`ShownText` (`ShownTextAsync()` in Playwright) reads what the text shows, such as "
                     + "\"cedar-fl…-v3.pdf\". Only a browser fits a middle cut to its box, so in bUnit it reads the "
                     + "`MaxLength` cut or the whole text.",
@@ -4864,8 +4866,6 @@ public static class ExampleCatalog
                 + "sent and that the field says why, then names the trail and sends it."),
             TestingTips =
             [
-                "`page.Tb().Button(\"Delete\").ToneAsync()`, or `cut.Tb().Button(\"Delete\").Tone` in bUnit, reads a "
-                    + "button's tone, such as `Tone.Danger`, including one its `TbButtonGroup` gives it.",
                 "`await page.Tb().Button(\"Save\").ClickAsync()` from `Trailblazor.Testing.Playwright` clicks a "
                     + "button once the page is interactive and the button is no longer busy.",
                 "The Playwright `ClickAsync()` returns once the app has run the button's `OnClick`, or once a dialog "
@@ -4884,6 +4884,8 @@ public static class ExampleCatalog
                     + "takes longer to appear.",
                 "`IsBusyAsync()` reads whether the button is busy, and `IsPressedAsync()` and `IsMixedAsync()` whether "
                     + "a toggle is pressed or mixed.",
+                "`page.Tb().Button(\"Delete\").ToneAsync()`, or `cut.Tb().Button(\"Delete\").Tone` in bUnit, reads a "
+                    + "button's tone, such as `Tone.Danger`, including one its `TbButtonGroup` gives it.",
                 "A button stays busy up to `options.Busy.Minimum` after its `OnClick` ends. The Playwright "
                     + "`ClickAsync()` waits for it to end before it clicks; an `IsBusyAsync()` read straight after a "
                     + "click can still be true.",
@@ -14407,8 +14409,8 @@ public static class ExampleCatalog
             [
                 "Use it when the options come from a search as someone types, or when they may type a value that isn't "
                     + "in the list.",
-                "Use it for a list you already have when people may look for an item by words it isn't named by, such "
-                    + "as a code or an old name, with [ItemKeywords](components/autocomplete#keywords).",
+                "Use it for a list you already have when people may look for an item by something other than its "
+                    + "name, such as a code or an old name, with [ItemKeywords](components/autocomplete#keywords).",
                 "[Choosing a list field](guides/forms#choosing-a-list-field) compares it with the other fields that "
                     + "pick from a list.",
             ],
@@ -14694,9 +14696,8 @@ public static class ExampleCatalog
                 "With an `ItemTemplate`, a suggestion's name is everything the template shows, such as \"Pine Hollow "
                     + "North ridge\". With `Columns`, it's each column's title and value, such as \"Trail: Pine Hollow, "
                     + "Region: North ridge\".",
-                "The helpers also find a suggestion drawn by an `ItemTemplate` or `Columns` by its `ItemText` alone, "
-                    + "such as \"Pine Hollow\", so a test needn't change with them. If two share a text, give the whole "
-                    + "name.",
+                "The helpers also find such a suggestion by its `ItemText` alone, \"Pine Hollow\", so a test needn't "
+                    + "change when the template or columns do. If two suggestions share a text, give the whole name.",
                 "`SuggestionsAsync()`, or `Suggestions` in bUnit, reads the suggestions in the list, which stay "
                     + "after a choice closes it.",
                 "With `FreeText`, the typed text's option is named \"Use\" and the text, as in \"Use “Bear Creek”\", "

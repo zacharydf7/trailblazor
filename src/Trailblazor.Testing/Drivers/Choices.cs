@@ -89,7 +89,8 @@ internal static class Choices
             _ when named.Count > 0 => throw new InvalidOperationException(
                 $"{found.Count} options read \"{text}\"; give each option a name of its own."),
             _ => throw new InvalidOperationException(
-                $"{found.Count} options have the text \"{text}\"; give the whole name of one: {Retry.Quoted(found.Select(nameOf))}."),
+                $"{found.Count} options have the text \"{text}\"; give the whole name of one: "
+                + $"{Retry.Quoted(found.Select(nameOf))}."),
         };
     }
 

@@ -33,6 +33,8 @@ public class ToneTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal((false, Tone.Danger), (await closed.IsMutedAsync(), await closed.ToneAsync()));
         Assert.Equal((true, true), (await cut.IsMutedAsync(), await cut.IsCutAsync()));
         Assert.False(await updated.IsCutAsync());
+        Assert.True(await page.Tb().Text("Pine Hollow by the old mill").IsCutAsync());
+        Assert.False(await page.Tb().Text("Creek").IsCutAsync());
         Assert.Equal("Updated today", await updated.FullTextAsync());
         Assert.Equal("Updated today", await updated.ShownTextAsync());
     }

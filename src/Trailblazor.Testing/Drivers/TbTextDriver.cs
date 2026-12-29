@@ -17,14 +17,29 @@ public sealed class TbTextDriver
     /// <summary>The text's <c>Tone</c>, the color of what it means, or null without one.</summary>
     public Tone? Tone => Tones.OrNone(_find(), "tb-text");
 
-    /// <summary>Whether the text shows in the quieter color of <c>Muted</c>, which a <c>Tone</c> takes the place of.
-    /// </summary>
+    /// <summary>Whether the text shows in the quieter color <c>Muted</c> gives it. False when it has a <c>Tone</c>,
+    /// which takes the place of <c>Muted</c>.</summary>
     public bool IsMuted => _find().ClassList.Contains("tb-text--muted");
 
-    /// <summary>Whether <c>MaxLength</c>, or <c>MaxLines</c> with <c>ShowFullText</c>, cuts the text off.
-    /// <c>MaxLength</c> cuts it as it renders. Only a browser can measure whether <c>MaxLines</c> does, so in bUnit it is
-    /// cut once <see cref="SetCutAsync"/> says so.</summary>
-    public bool IsCut => _find().HasAttribute("data-cut");
+    /// <summary>Whether the text is cut off, by <c>MaxLength</c> as it renders, or by <c>MaxLines</c> with
+    /// <c>ShowFullText</c> or a middle cut. Only a browser can measure whether <c>MaxLines</c> cuts it, so in bUnit it
+    /// is cut once <see cref="SetCutAsync"/> says so. With <c>MaxLines</c> alone the text never learns whether it is
+    /// cut, so this throws.</summary>
+    public bool IsCut
+    {
+        get
+        {
+            var text = _find();
+            if (text.HasAttribute("data-cut"))
+            {
+                return true;
+            }
+
+            return !text.Matches(".tb-text--truncate, .tb-text--clamp") || text.HasAttribute("data-measures") ? false
+                : throw new InvalidOperationException("Only a browser can tell whether MaxLines cuts this text off. "
+                    + "Give it ShowFullText and call SetCutAsync, or read IsCutAsync() in a Playwright test.");
+        }
+    }
 
     /// <summary>The whole text, which screen readers read and which the tooltip shows when the text is cut off.
     /// </summary>

@@ -548,8 +548,8 @@
                         <th scope="row"><code>Chip(text).ClickAsync()</code></th>
                         <td>
                             Clicks the chip, which toggles it, runs its <code>OnClick</code> or follows its link.
-                            <code>RemoveAsync</code> presses its remove button, and <code>IsSelected</code> and
-                            <code>Tone</code> read whether it's selected and its tone. <code>ChipGroup(name)</code> finds a group by its
+                            <code>RemoveAsync</code> presses its remove button. <code>IsSelected</code> reads whether it's
+                            selected, and <code>Tone</code> its tone. <code>ChipGroup(name)</code> finds a group by its
                             <code>AriaLabel</code>, or the only one when no name is given, and its <code>Chips</code>
                             reads the chips' texts.
                         </td>
@@ -682,10 +682,10 @@
                         <th scope="row"><code>Badge(name).Count</code></th>
                         <td>
                             The badge's count, even past its <code>Max</code>, or null for a dot or a badge that
-                            doesn't show. <code>Text</code>
-                            reads the count as it shows, such as "99+", <code>Label</code> its <code>Label</code>,
-                            <code>Tone</code> its tone, and <code>IsShown</code> whether it shows. The name is its <code>Label</code> or the name of the
-                            button or link it marks; with none, <code>Badge()</code> finds the only one.
+                            doesn't show. <code>Text</code> reads the count as it shows, such as "99+",
+                            <code>Label</code> its <code>Label</code>, <code>Tone</code> its tone, and
+                            <code>IsShown</code> whether it shows. The name is its <code>Label</code> or the name of
+                            the button or link it marks; with none, <code>Badge()</code> finds the only one.
                         </td>
                     </tr>
                     <tr>
@@ -873,10 +873,10 @@
                             Waits for the newest toast with this text, at whichever position it shows, and hands it
                             back. <code>DismissAsync(text)</code> closes it with its dismiss button, and
                             <code>ChooseAsync(text, action)</code> clicks its action, such as <code>Undo</code>.
-                            <code>ToneAsync(text)</code> reads its tone. Call them on the markup of the <code>TbRoot</code> that shows the toasts. Until its
-                            announcement clears, after a few seconds, a toast's text is in the markup twice, in the
-                            toast and in the live region that announces it, so find toasts with these helpers rather
-                            than by their text.
+                            <code>ToneAsync(text)</code> reads its tone. Call them on the markup of the
+                            <code>TbRoot</code> that shows the toasts. Until its announcement clears, after a few
+                            seconds, a toast's text is in the markup twice, in the toast and in the live region that
+                            announces it, so find toasts with these helpers rather than by their text.
                         </td>
                     </tr>
                     <tr>
@@ -2941,9 +2941,10 @@
             + "`OnSliceClick` has run; `SlicesAsync()` lists the items' labels, and `ValueAsync(slice)` and "
             + "`ShareAsync(slice)` read an item's value and its share as the chart's data table writes them."),
         new("Chip", "Its text", "`Chip(text).ClickAsync()` clicks it once the page is interactive and waits until "
-            + "the app's handlers have run; `RemoveAsync()` presses its remove button and waits for `OnRemove`, and "
-            + "`IsSelectedAsync()` and `ToneAsync()` read whether it's selected and its tone. `ChipGroup(name)` finds a group by its `AriaLabel`, "
-            + "or the only one when no name is given, and `ChipsAsync()` reads its chips' texts."),
+            + "the app's handlers have run; `RemoveAsync()` presses its remove button and waits for `OnRemove`. "
+            + "`IsSelectedAsync()` reads whether it's selected, and `ToneAsync()` its tone. `ChipGroup(name)` finds a "
+            + "group by its `AriaLabel`, or the only one when no name is given, and `ChipsAsync()` reads its chips' "
+            + "texts."),
         new("Popover", "Its trigger, or its panel's name without one", "`Popover(trigger).OpenAsync()` opens it and "
             + "hands back its panel, and `CloseAsync()` closes it; with an `OpenChanged`, each waits until the app's "
             + "handler has finished. `Panel` reads the panel without opening the popover. One without a trigger opens "
@@ -3009,8 +3010,8 @@
             + "reset button until the form's `OnReset` has run. "
             + "`IsBusyAsync()` reads whether it's busy, and `IsPressedAsync()` and `IsMixedAsync()` whether a toggle "
             + "is pressed or mixed. `IsDisabledAsync()` and `DisabledReasonAsync()` read whether it's disabled and "
-            + "why, and `ToneAsync()` its tone. With no button of that name after five seconds, each throws, listing the buttons there, and "
-            + "says when the name is a popover's custom trigger that isn't a `TbButton`, which `Popover(trigger)` "
+            + "why, and `ToneAsync()` its tone. With no button of that name after five seconds, each throws, listing "
+            + "the buttons there, and says when the name is a popover's custom trigger that isn't a `TbButton`, which `Popover(trigger)` "
             + "opens."),
         new("Link", "Its name", "`Link(name).ClickAsync()` clicks it once the page is interactive, then waits until "
             + "the app has run its `OnClick`, the page it goes to has replaced this one, or a dialog opens. On a static "

@@ -60,4 +60,15 @@ public class ToneTests : BunitContext
         Assert.Equal((isMuted, tone, false), (text.IsMuted, text.Tone, text.IsCut));
         Assert.Equal(("Updated today", "Updated today"), (text.FullText, text.ShownText));
     }
+
+    [Fact]
+    public void IsCut_ShouldThrow_WhenOnlyABrowserCanTell()
+    {
+        var text = Render<TbText>(text => text.Add(each => each.Text, "Pine Hollow").Add(each => each.MaxLines, 1))
+            .Tb().Text("Pine Hollow");
+
+        var error = Assert.Throws<InvalidOperationException>(() => text.IsCut);
+
+        Assert.Contains("Give it ShowFullText", error.Message);
+    }
 }

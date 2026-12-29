@@ -68,33 +68,37 @@ public sealed class TbCommandPaletteLocator(ILocator scope, string? name)
 
     /// <summary>The names of the commands the open palette shows, in order: each one's text, or with an
     /// <c>ItemTemplate</c>, all it shows.</summary>
-    public async Task<IReadOnlyList<string>> ResultsAsync() => await Listbox.EvaluateAsync<string[]>($$"""
+    public async Task<IReadOnlyList<string>> ResultsAsync() => [.. (await OptionsAsync()).Select(option => option[0]!)];
+
+    // Each command's name and its item's text, which only a templated one has.
+    private Task<string?[][]> OptionsAsync() => Listbox.EvaluateAsync<string?[][]>($$"""
         listbox => [...listbox.querySelectorAll('[data-part=option]')]
-            .map(option => ({{Lookup.Name}})(
-                option.querySelector(':scope > .tb-command-palette__text > [data-part=label]') ?? option))
+            .map(option => [({{Lookup.Name}})(
+                option.querySelector(':scope > .tb-command-palette__text > [data-part=label]') ?? option),
+                option.dataset.text ?? null])
         """);
 
     /// <summary>Clicks the command with this name in the open palette and waits until the app's <c>OnChoose</c> has
     /// run. A command drawn by an <c>ItemTemplate</c> can also be found by its <c>ItemText</c>. Throws for a command it
-    /// doesn't show or that is disabled.</summary>
+    /// doesn't show, that shares its name with another or that is disabled.</summary>
     public async Task ChooseAsync(string command)
     {
-        var names = (await ResultsAsync()).ToList();
-        var place = names.IndexOf(command);
-        if (place < 0)
+        var options = await OptionsAsync();
+        var named = Places(0);
+        var places = named.Count > 0 ? named : Places(1);
+        var option = Listbox.Locator("[data-part=option]").Nth(places switch
         {
-            var texts = await Listbox.EvaluateAsync<string?[]>("listbox => "
-                + "[...listbox.querySelectorAll('[data-part=option]')].map(option => option.dataset.text ?? null)");
-            var places = Enumerable.Range(0, names.Count).Where(at => texts[at] == command).ToList();
-            place = places.Count switch
-            {
-                0 => throw Choices.NoOption(command, names),
-                1 => places[0],
-                _ => throw Choices.SameText(command, [.. places.Select(at => names[at])]),
-            };
-        }
+            [var only] => only,
+            [] => throw Choices.NoOption(command, NamesAt(Enumerable.Range(0, options.Length))),
+            _ when named.Count > 0 => throw new InvalidOperationException(
+                $"{places.Count} options read \"{command}\"; give each option a name of its own."),
+            _ => throw Choices.SameText(command, NamesAt(places)),
+        });
 
-        var option = Listbox.Locator("[data-part=option]").Nth(place);
+        List<int> Places(int part) =>
+            [.. Enumerable.Range(0, options.Length).Where(at => options[at][part] == command)];
+        List<string> NamesAt(IEnumerable<int> chosen) => [.. chosen.Select(at => options[at][0]!)];
+
         if (await option.GetAttributeAsync("aria-disabled") == "true")
         {
             throw new InvalidOperationException($"The command \"{command}\" is disabled.");

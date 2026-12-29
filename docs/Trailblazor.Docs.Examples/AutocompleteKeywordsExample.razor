@@ -1,7 +1,7 @@
 <TbStack Gap="2" Style="max-inline-size: 24rem">
     <TbAutocomplete TValue="Trail" Label="Find a trail" Items="Trails" ItemText="trail => trail.Name"
                     ItemKeywords="trail => [trail.Number, trail.OldName]" @bind-Value="_trail"
-                    HelperText="Find a trail by its name, number or old name.">
+                    HelperText="Search by name, number or old name.">
         <ItemTemplate>
             <TbStack Gap="0">
                 <span>@context.Name</span>

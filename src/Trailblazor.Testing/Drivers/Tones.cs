@@ -9,5 +9,5 @@ internal static class Tones
         OrNone(element, block) ?? throw new InvalidOperationException($"The element has no {block} tone class.");
 
     internal static Tone? OrNone(IElement element, string block) => Enum.GetValues<Tone>().Select(tone => (Tone?)tone)
-        .FirstOrDefault(tone => element.ClassList.Contains($"{block}--{tone.ToString()!.ToLowerInvariant()}"));
+        .FirstOrDefault(tone => element.ClassList.Contains(ClassNames.Modifier(block, tone!.Value)));
 }

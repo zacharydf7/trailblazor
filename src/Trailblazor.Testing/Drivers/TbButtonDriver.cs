@@ -15,7 +15,7 @@ public sealed class TbButtonDriver
     /// <summary>The button.</summary>
     public IElement Element => _find();
 
-    /// <summary>The button's <c>Tone</c>, the color of what it means, or the one its <c>TbButtonGroup</c> gives it.</summary>
+    /// <summary>The button's <c>Tone</c>, its own or the one its <c>TbButtonGroup</c> gives it.</summary>
     public Tone Tone => Tones.Of(_find(), "tb-button");
 
     /// <summary>Whether the button is busy, as <c>Loading</c> or a click still running makes it; a busy button ignores
