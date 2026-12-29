@@ -58,6 +58,19 @@ public class TbDataGridDetailTests : BunitContext
     }
 
     [Fact]
+    public void ExpandedItemsChanged_ShouldGiveTheNewItems_WhenTheItemsAreReplacedWhileRowsAreOpen()
+    {
+        var cut = RenderHikes();
+        Toggle(cut, "Pine Hollow").Click();
+        Hike[] reloaded = [.. Hikes.Select(hike => hike with { Notes = "Closed" })];
+        cut.Render(parameters => parameters.Add(grid => grid.Items, reloaded));
+
+        Toggle(cut, "Eagle Ridge").Click();
+
+        Assert.Equal(reloaded[..2], Reported[^1]);
+    }
+
+    [Fact]
     public void GridDriver_ShouldReadOnlyTheGridsOwnRows_WhenAnOpenDetailHoldsAGrid()
     {
         var cut = RenderHikes(detail: hike => builder =>

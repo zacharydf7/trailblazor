@@ -34,8 +34,6 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private List<TItem> _rows = [];
     // The lines the grid draws, its rows and its groups' headings, each with its place among all the lines.
     private List<GridLine> _lines = [];
-    // The lines Virtualize holds of a provider's rows, and draws from this list whenever the grid renders.
-    private List<GridLine> _windowLines = [];
     // The index, among all rows, of the first row a virtualized grid's provider last loaded.
     private int _rowsStart;
     private Virtualize<GridLine>? _virtualize;
@@ -1317,11 +1315,12 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     /// <summary>Shows a new item in place of the loaded one with the same <see cref="KeySelector"/> key, without
     /// loading the rows again, such as after a dialog changes one row of a <see cref="DataProvider"/>. Returns false when no
-    /// loaded row has the key, as when the user has gone to another page. The row keeps its place, its selection and
-    /// its open details, even when its new values would sort or filter it elsewhere, and totals and counts stay as they
-    /// were, until the rows next load. A change not yet saved stays, and is saved with the new item. It replaces rows
-    /// from the <see cref="DataProvider"/> or <see cref="LoadChildren"/>; for a row in <see cref="Items"/>, replace it
-    /// there. After changing the same item in place, call <see cref="RenderRows"/> instead.</summary>
+    /// loaded row has the key, as when the user has gone to another page. The row keeps its selection, its open details
+    /// and any change not yet saved. It also keeps its place, even when its new values would sort it elsewhere or filter
+    /// it out, and totals and counts stay as they were, until the rows next load. A child row from
+    /// <see cref="LoadChildren"/> is the exception: it sorts among its siblings again at once and, in a grid with
+    /// <see cref="Items"/>, the filters, totals and counts are worked out again too. For a row in <see cref="Items"/>,
+    /// replace it there. After changing the same item in place, call <see cref="RenderRows"/> instead.</summary>
     /// <exception cref="InvalidOperationException">The grid has no <see cref="KeySelector"/>, or the row comes from
     /// <see cref="Items"/>.</exception>
     public bool ReplaceItem(TItem item)
@@ -1335,7 +1334,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         var key = KeyOf(item);
         if (!ReplaceLoaded(key, item))
         {
-            // Only a tree grid's loaded children can be missing from Items.
+            // With LoadChildren, a key that isn't in Items may be that of a child that isn't loaded.
             if (Items is not null && (LoadChildren is null || _treeItems.ContainsKey(key)))
             {
                 throw new InvalidOperationException($"{nameof(ReplaceItem)} replaces rows the grid loaded, and this " +
@@ -1348,19 +1347,13 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
         // A closed group's or parent's rows aren't shown, but can be selected or changed.
         TakeReloadedItems([item]);
-        if (_expanded.ContainsKey(key))
-        {
-            _expanded[key] = item;
-        }
-
-        if (_openParents.ContainsKey(key))
-        {
-            _openParents[key] = item;
-        }
-
         if (_edit is { } edit && Equals(edit.Key, key))
         {
             edit.Item = item;
+            foreach (var cell in edit.Cells.Where(cell => cell.Untouched))
+            {
+                cell.Start(ValueToEdit(key, item, cell.Column));
+            }
         }
 
         StateHasChanged();
@@ -1373,25 +1366,17 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     {
         if (!IsTree && !ProvidesGroups)
         {
-            if (DataProvider is null || !Replace(_lines))
+            // The headings of groups the user just cleared stay until the rows load without them.
+            var line = DataProvider is null ? -1 : _lines.FindIndex(line => line.IsRow && Equals(KeyOf(line.Item), key));
+            if (line < 0)
             {
                 return false;
             }
 
-            Replace(_windowLines);
+            // Virtualize draws from this same list, so the line changes in place.
+            _lines[line] = _lines[line] with { Item = item };
             ShowLines(_lines);
             return true;
-
-            bool Replace(List<GridLine> lines)
-            {
-                var at = lines.FindIndex(line => Equals(KeyOf(line.Item), key));
-                if (at >= 0)
-                {
-                    lines[at] = lines[at] with { Item = item };
-                }
-
-                return at >= 0;
-            }
         }
 
         foreach (var rows in (IEnumerable<List<TItem>>)
@@ -1655,7 +1640,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         _loading = false;
         try
         {
-            ShowRows(rows);
+            ShowLines([.. rows.Select((row, index) => new GridLine(row, request.StartIndex + index))]);
         }
         catch (RepeatedKeyException clash)
         {
@@ -1685,10 +1670,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         }
 
         StateHasChanged();
-        _windowLines = [.. rows.Select((row, index) => new GridLine(row, request.StartIndex + index))];
         // Virtualize sizes its scroll by the count, so while more rows follow, the count runs a page past those loaded.
-        return new(_windowLines,
-            CountUnknown ? _reach.VirtualizeCount(request.Count) : _total);
+        return new(_lines, CountUnknown ? _reach.VirtualizeCount(request.Count) : _total);
     }
 
     // A render already under way when a wait starts can finish without the change, so a wait counts only a render
@@ -3819,14 +3802,14 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     private object KeyOf(TItem item) => KeySelector?.Invoke(item) ?? item!;
 
-    // The selection, a batch's changes and its undo steps hold the item they were made on, so swap in the reloaded
+    // The selection, open rows, a batch's changes and its undo steps hold the item they had, so swap in the reloaded
     // item with the same key. A change on its way to the save handler keeps its item: once the handler returns, the
     // save matches it by reference.
     private void TakeReloadedItems(List<TItem> rows)
     {
-        // Only rows the grid holds on to are looked up: the selection, the range's start, edits, deletes and history.
+        // Only rows the grid holds on to are looked up: the selection, open rows, edits and so on.
         HashSet<object> held = [.. _rangeBase.Select(KeyOf), .. _selection.Keys, .. _changes.Keys.Select(key => key.Key),
-            .. _deleted.Keys, .. _history.Keys];
+            .. _deleted.Keys, .. _history.Keys, .. _expanded.Keys, .. _openParents.Keys];
         if (held.Count == 0)
         {
             return;
@@ -3849,14 +3832,6 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         }
 
         _rangeBase = [.. _rangeBase.Select(item => loaded.GetValueOrDefault(KeyOf(item), item))];
-        foreach (var key in _selection.Keys.ToList())
-        {
-            if (loaded.TryGetValue(key, out var row))
-            {
-                _selection[key] = row;
-            }
-        }
-
         foreach (var (key, change) in _changes.ToList())
         {
             if (loaded.TryGetValue(key.Key, out var row) && !ReferenceEquals(row, change.Item)
@@ -3866,11 +3841,11 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             }
         }
 
-        foreach (var key in _deleted.Keys.ToList())
+        foreach (var kept in (IEnumerable<IDictionary<object, TItem>>)[_selection, _deleted, _expanded, _openParents])
         {
-            if (loaded.TryGetValue(key, out var row))
+            foreach (var key in kept.Keys.Where(loaded.ContainsKey).ToList())
             {
-                _deleted[key] = row;
+                kept[key] = loaded[key];
             }
         }
 

@@ -72,10 +72,13 @@ public partial class TbDataGrid<TItem>
 
         var item = at >= 0 ? _rows[at] : _added[key];
         var columns = EditsRows ? _shownColumns.Where(CanEdit) : [column];
-        _edit = new(item, key, column, [.. columns.Select(editable => new CellEdit(editable,
-            ChangeOf(key, editable) is { } change ? change.Value : editable.ValueOf(item)))]);
+        _edit = new(item, key, column, [.. columns.Select(editable =>
+            new CellEdit(editable, ValueToEdit(key, item, editable)))]);
         _editVersion++;
     }
+
+    private object? ValueToEdit(object key, TItem item, TbColumnBase<TItem> column) =>
+        ChangeOf(key, column) is { } change ? change.Value : column.ValueOf(item);
 
     // A new row opens at the top, editing every cell with an editor, once an edit already open is saved.
     private async Task AddRowAsync()
@@ -603,7 +606,7 @@ public partial class TbDataGrid<TItem>
 
         public CellEdit? CellOf(TbColumnBase<TItem> column) => Cells.FirstOrDefault(cell => cell.Column == column);
 
-        public bool Untouched => Cells.All(cell => Equals(cell.Value, cell.Initial));
+        public bool Untouched => Cells.All(cell => cell.Untouched);
     }
 
     // A cell being edited, and the value its field holds so far.
@@ -613,12 +616,16 @@ public partial class TbDataGrid<TItem>
 
         public object? Value { get; set; } = value;
 
-        public object? Initial { get; } = value;
+        private object? Initial { get; set; } = value;
+
+        public bool Untouched => Equals(Value, Initial);
 
         public string? Error { get; set; }
 
         // The field a date or time cell edits in, which says whether it holds text it couldn't read.
         public IFormField? Field { get; set; }
+
+        public void Start(object? value) => Value = Initial = value;
     }
 
     // A deleted row's own changes aren't saved, and an added row counts once, however many of its cells changed.

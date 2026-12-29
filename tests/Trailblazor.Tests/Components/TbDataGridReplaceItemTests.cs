@@ -13,6 +13,7 @@ public class TbDataGridReplaceItemTests : BunitContext
         [new(1, "Pine Hollow", "Easy", 6), new(2, "Eagle Ridge", "Hard", 14), new(3, "Cedar Flats", "Easy", 4)];
 
     private int _loads;
+    private Task _loadWithoutGroups = Task.CompletedTask;
 
     public TbDataGridReplaceItemTests()
     {
@@ -21,20 +22,20 @@ public class TbDataGridReplaceItemTests : BunitContext
 
     public sealed record Hike(int Id, string Trail, string Difficulty, int Km);
 
-    private Task<GridResult<Hike>> LoadAsync(GridRequest request, CancellationToken cancel)
+    private async Task<GridResult<Hike>> LoadAsync(GridRequest request, CancellationToken cancel)
     {
         _loads++;
+        await (request.Groups.Count == 0 ? _loadWithoutGroups : Task.CompletedTask);
         if (request.Groups.Count > 0 && request.Group.Count == 0)
         {
-            return Task.FromResult(new GridResult<Hike>([], _hikes.Count)
+            return new([], _hikes.Count)
             {
                 Groups = [.. _hikes.GroupBy(hike => hike.Difficulty).Select(hikes => new GridGroup(hikes.Key, hikes.Count()))],
-            });
+            };
         }
 
         var rows = _hikes.Where(hike => request.Group.Count == 0 || Equals(request.Group[0], hike.Difficulty)).ToList();
-        return Task.FromResult(new GridResult<Hike>(
-            [.. rows.Skip(request.StartIndex).Take(request.Count ?? rows.Count)], rows.Count));
+        return new([.. rows.Skip(request.StartIndex).Take(request.Count ?? rows.Count)], rows.Count);
     }
 
     private IRenderedComponent<TbDataGrid<Hike>> RenderHikes(
@@ -208,6 +209,58 @@ public class TbDataGridReplaceItemTests : BunitContext
         });
 
         Assert.Equal(("Zenith Ridge", 20), (saved?.Item.Trail, saved?.Value));
+    }
+
+    [Fact]
+    public async Task ReplaceItem_ShouldSaveTheNewValuesOfUntouchedCells_WhenTheRowIsBeingEditedWhole()
+    {
+        GridRowEdit<Hike>? saved = null;
+        var grid = RenderHikes(parameters => parameters.Add(component => component.EditMode, GridEditMode.Row)
+            .Add(component => component.OnRowEdit, (GridRowEdit<Hike> edit) => saved = edit));
+        var row = await grid.Tb().Grid("Hikes").EditRowAsync("Eagle Ridge");
+        await row.Tb().NumberField("Km").EnterAsync("20");
+
+        await ReplaceAsync(grid, _hikes[1] with { Trail = "Zenith Ridge", Km = 15 });
+        await row.SaveAsync();
+
+        Assert.Equal(("Zenith Ridge", 20), (saved?.Values["Trail"], saved?.Values["Km"]));
+    }
+
+    [Fact]
+    public async Task ReplaceItem_ShouldReplaceTheRow_WhenItsGroupIsClearedAndTheRowsAreStillLoading()
+    {
+        var loading = new TaskCompletionSource();
+        var grid = RenderHikes(parameters => parameters.Add(component => component.Groups, ["Difficulty"]));
+        await grid.Tb().Grid("Hikes").ExpandGroupAsync("Difficulty: Hard");
+        _loadWithoutGroups = loading.Task;
+        grid.Render(parameters => parameters.Add(component => component.Groups, []));
+
+        var replaced = await ReplaceAsync(grid, _hikes[1] with { Trail = "Zenith Ridge" });
+
+        Assert.True(replaced);
+        Assert.Equal(["Zenith Ridge"], Trails(grid));
+        loading.SetResult();
+    }
+
+    [Fact]
+    public async Task ReplaceItem_ShouldTellAChildFromATopRow_WhenATreeGridHoldsItemsAndLoadsTheirChildren()
+    {
+        var child = new Hike(20, "Ridge spur", "Hard", 2);
+        var grid = Render<TbDataGrid<Hike>>(parameters => parameters.Add(component => component.Items, _hikes)
+            .Add(component => component.KeySelector, hike => hike.Id).Add(component => component.AriaLabel, "Hikes")
+            .Add(component => component.Sorts, [new GridSort("Trail", SortDirection.Ascending)])
+            .Add(component => component.LoadChildren, (hike, _) => Task.FromResult<IEnumerable<Hike>>(
+                hike.Id == 2 ? [child, new(21, "Saddle", "Hard", 1)] : []))
+            .AddChildContent(Columns));
+        await grid.Tb().Grid("Hikes").ExpandAsync("Eagle Ridge");
+
+        var replaced = await ReplaceAsync(grid, child with { Trail = "Zenith spur" });
+        var missing = await ReplaceAsync(grid, child with { Id = 30 });
+
+        Assert.Equal((true, false), (replaced, missing));
+        // The child sorts among its siblings again.
+        Assert.Equal(["Cedar Flats", "Eagle Ridge", "Saddle", "Zenith spur", "Pine Hollow"], Trails(grid));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => ReplaceAsync(grid, _hikes[1]));
     }
 
     [Fact]
