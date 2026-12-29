@@ -32,7 +32,8 @@
                             <TbCalendar @ref="_calendar" TDate="DateOnly" Value="ChosenDate"
                                         ValueChanged="KeepCalendarValue" OnDayPicked="PickAsync" Min="MinDate"
                                         Max="MaxDate" IsDateDisabled="IsDateDisabled" ShowWeekNumbers="ShowWeekNumbers"
-                                        DayTemplate="DayTemplate" MonthChanged="MonthChanged" Culture="DateCulture"
+                                        DayTemplate="DayTemplate" Month="@(ChosenDate is null ? DefaultMonth : null)"
+                                        MonthChanged="MonthChanged" Culture="DateCulture"
                                         Labels="@(Labels.Calendar ?? new())" Disabled="Disabled" ReadOnly="ReadOnly"
                                         InputAttributes="GridAttributes" />
                         </CascadingValue>

@@ -199,7 +199,7 @@
                             var disabled = action.IsDisabledFor(item);
                             var loading = action.IsLoadingFor(item);
                             var label = action.LabelFor(item);
-                            <TbMenuItem Icon="action.Icon" Disabled="disabled || loading"
+                            <TbMenuItem Icon="action.Icon" Tone="action.MenuTone" Disabled="disabled || loading"
                                         TelemetryName="@action.TelemetryName" aria-busy="@(loading ? "true" : null)"
                                         data-disabled="@(disabled ? "" : null)"
                                         data-loading="@(loading ? action.Label : null)"

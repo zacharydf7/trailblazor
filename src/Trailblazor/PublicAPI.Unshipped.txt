@@ -3,3 +3,11 @@ const Trailblazor.TbStrings.PdfViewerDarkPages = "PdfViewer.DarkPages" -> string
 Trailblazor.TbAutocomplete<TValue>.ItemKeywords.get -> System.Func<TValue, System.Collections.Generic.IEnumerable<string!>!>?
 Trailblazor.TbAutocomplete<TValue>.ItemKeywords.set -> void
 Trailblazor.TbDataGrid<TItem>.ReplaceItem(TItem item) -> bool
+Trailblazor.TbDatePicker<TDate>.DefaultMonth.get -> TDate?
+Trailblazor.TbDatePicker<TDate>.DefaultMonth.set -> void
+Trailblazor.TbDateRangePicker<TDate>.DefaultMonth.get -> TDate?
+Trailblazor.TbDateRangePicker<TDate>.DefaultMonth.set -> void
+Trailblazor.TbDateTimePicker<TDateTime>.DefaultMonth.get -> System.DateOnly?
+Trailblazor.TbDateTimePicker<TDateTime>.DefaultMonth.set -> void
+Trailblazor.TbMenuItem.Tone.get -> Trailblazor.Tone?
+Trailblazor.TbMenuItem.Tone.set -> void

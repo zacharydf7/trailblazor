@@ -614,6 +614,22 @@ public class TbDateTimePickerTests : BunitContext
         Assert.Equal([new DateOnly(2026, 6, 1), new DateOnly(2026, 7, 1), new DateOnly(2026, 6, 1)], months);
     }
 
+    [Fact]
+    public async Task DefaultMonth_ShouldShowAgainOnlyWhileTheFieldIsEmpty_WhenTheCalendarClosesOrTheTimeIsSet()
+    {
+        var months = new List<DateOnly?>();
+        var cut = RenderPicker(null, parameters => parameters.Add(picker => picker.Open, true)
+            .Add(picker => picker.DefaultMonth, new DateOnly(2027, 9, 20))
+            .Add(picker => picker.MonthChanged, (DateOnly? month) => months.Add(month)));
+
+        await cut.Find("[data-part=popover] [data-part=next]").ClickAsync(new MouseEventArgs());
+        await cut.InvokeAsync(() => cut.FindComponent<TbPopover>().Instance.OpenChanged.InvokeAsync(false));
+        cut.Render(parameters => parameters.Add(picker => picker.Value, June3At2));
+
+        Assert.Equal([new DateOnly(2027, 9, 1), new DateOnly(2027, 10, 1), new DateOnly(2027, 9, 1),
+            new DateOnly(2026, 6, 1)], months);
+    }
+
     private IRenderedComponent<TbDateTimePicker<DateTime>> RenderPicker(DateTime? value,
         Action<ComponentParameterCollectionBuilder<TbDateTimePicker<DateTime>>>? configure = null,
         CultureInfo? culture = null) =>

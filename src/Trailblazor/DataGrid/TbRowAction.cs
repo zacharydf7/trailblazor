@@ -19,9 +19,12 @@ public sealed class TbRowAction<TItem> : ComponentBase, IDisposable
     [Parameter]
     public Icon? Icon { get; set; }
 
-    /// <summary>The button's tone, such as <see cref="Tone.Danger"/> for a delete.</summary>
+    /// <summary>The action's tone, such as <see cref="Tone.Danger"/> for a delete. It colors the action's button, and
+    /// its item in the row's menu unless it's <see cref="Tone.Primary"/>, the default.</summary>
     [Parameter]
     public Tone Tone { get; set; }
+
+    internal Tone? MenuTone => Tone == Tone.Primary ? null : Tone;
 
     /// <summary>Runs when the action is chosen, with the row's item.</summary>
     [Parameter]

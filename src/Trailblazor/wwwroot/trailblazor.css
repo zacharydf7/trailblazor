@@ -6260,6 +6260,34 @@
         background: var(--tb-color-hover);
     }
 
+    .tb-menu__item--primary {
+        color: var(--tb-color-primary-text);
+    }
+
+    .tb-menu__item--secondary {
+        color: var(--tb-color-secondary-text);
+    }
+
+    .tb-menu__item--neutral {
+        color: var(--tb-color-neutral-text);
+    }
+
+    .tb-menu__item--success {
+        color: var(--tb-color-success-text);
+    }
+
+    .tb-menu__item--warning {
+        color: var(--tb-color-warning-text);
+    }
+
+    .tb-menu__item--danger {
+        color: var(--tb-color-danger-text);
+    }
+
+    .tb-menu__item--info {
+        color: var(--tb-color-info-text);
+    }
+
     .tb-menu__item[aria-disabled="true"] {
         color: var(--tb-color-text-disabled);
         cursor: default;

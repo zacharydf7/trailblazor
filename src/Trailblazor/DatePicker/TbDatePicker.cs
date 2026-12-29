@@ -57,6 +57,12 @@ public partial class TbDatePicker<[DynamicallyAccessedMembers(DynamicallyAccesse
     [Parameter]
     public RenderFragment<TDate>? DayTemplate { get; set; }
 
+    /// <summary>The month the calendar opens on while the field is empty, as any date in it, such as a season's first
+    /// month. Defaults to today's month. When <see cref="Min"/> and <see cref="Max"/> rule the month out, the calendar
+    /// opens on the nearest month they allow.</summary>
+    [Parameter]
+    public TDate? DefaultMonth { get; set; }
+
     /// <summary>Raised with the first day of the month once the calendar first renders interactively and whenever it
     /// shows another month, so the app can load what <see cref="DayTemplate"/> shows. It isn't raised with
     /// <see cref="Pick"/>.</summary>

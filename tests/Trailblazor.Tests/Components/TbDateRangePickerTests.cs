@@ -553,6 +553,19 @@ public class TbDateRangePickerTests : BunitContext
     }
 
     [Fact]
+    public void DefaultMonth_ShouldShowOnlyWhileTheFieldIsEmpty_WhenTheRangeIsCleared()
+    {
+        var months = new List<DateOnly?>();
+        var cut = RenderPicker(September1To4, parameters => parameters.Add(picker => picker.Clearable, true)
+            .Add(picker => picker.DefaultMonth, new DateOnly(2027, 5, 31))
+            .Add(picker => picker.MonthChanged, (DateOnly? month) => months.Add(month)));
+
+        cut.Find("[data-part=clear]").Click();
+
+        Assert.Equal([new DateOnly(2026, 9, 1), new DateOnly(2027, 5, 1)], months);
+    }
+
+    [Fact]
     public void MonthChanged_ShouldNotBeRaised_WhenStatic()
     {
         SetRendererInfo(new RendererInfo("Static", false));

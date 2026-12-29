@@ -190,7 +190,10 @@ page is built from both.
 
 #### 2026-12-29
 
+- `TbDatePicker`, `TbDateTimePicker` and `TbDateRangePicker` take `DefaultMonth`, the month an empty field's calendar opens on in place of today's (#1130).
+- `TbMenuItem` takes a `Tone`, such as `Tone.Danger` for an item that deletes something, in menus, context menus and menubars. An action a grid's row folds into its menu shows its own `Tone` there now, unless that's `Primary`, the default. `Tone(path)` on the menu driver (`ToneAsync(path)` in Playwright) reads it (#1129).
 - `TbDataGrid.ReplaceItem(item)` shows a new item in place of the loaded one with the same key, such as after a dialog changes one row of a `DataProvider`, without loading the rows again (#1128).
+- After `TbDataGrid`'s rows load again, `ExpandedItemsChanged` and `ExpandedParentsChanged` give the new items, not the ones that were there when each row opened, as `SelectedItemsChanged` already did (#1128).
 - `TbPdfViewer`'s toolbar has a new button by default, "Dark pages", between Rotate and the open, download and print buttons. It shows the pages as light text on dark paper, and pressed again, in the document's own colors. `ShowPageColors="false"` takes it away. A test that counts the toolbar's buttons, or finds a button by `aria-pressed` alone, finds one more (#1134).
 - `TbPdfViewer` takes `PageColors`, which starts the pages dark or has them follow the app's theme. The default keeps the document's own colors, as before, and `@bind-PageColors` keeps the user's choice. The `--tb-pdf-dark-paper` and `--tb-pdf-dark-text` custom properties set the dark pages' colors. The viewer element has a `data-page-colors` attribute, `dark` or `original`, and `FakePdfViewer` has `PageColors`, `PagesAreDark` and `SetDarkThemeAsync` for bUnit tests (#1134).
 - `TbPdfViewer` takes `RegionStyle`, the border color, fill, border width and border style of every region whose own `Style` leaves them out. Changing it redraws the regions, so an app can match them to its theme. `--tb-pdf-handle-color` and `--tb-pdf-handle-fill` color the selected region's handles, and `FakePdfViewer.RegionStyle` has the style in bUnit tests (#1135).

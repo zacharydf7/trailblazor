@@ -74,14 +74,21 @@ public sealed class TbMenuLocator(ILocator scope, ILocator trigger)
     /// <summary>Whether the item with this name, through the submenus named before it, is disabled. Reads it
     /// without opening the menu. If a menu with <c>AttachOnFirstUse</c> hasn't been used yet, this points at its trigger
     /// first, which draws the items.</summary>
-    public async Task<bool> IsDisabledAsync(params string[] path)
+    public async Task<bool> IsDisabledAsync(params string[] path) =>
+        await (await ItemAtAsync(path)).GetAttributeAsync("aria-disabled") == "true";
+
+    /// <summary>The <c>Tone</c> of the item with this name, through the submenus named before it, or null for an item
+    /// in the menu's own text color. Finds the item as <see cref="IsDisabledAsync"/> does.</summary>
+    public async Task<Tone?> ToneAsync(params string[] path) =>
+        await Tones.OrNoneAsync(await ItemAtAsync(path), "tb-menu__item");
+
+    private async Task<ILocator> ItemAtAsync(string[] path)
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
         var list = await ListAtAsync(path[..^1]);
-        var item = await OwnAsync(list, Hidden(list, AriaRole.Menuitem, path[^1])
+        return await OwnAsync(list, Hidden(list, AriaRole.Menuitem, path[^1])
             .Or(Hidden(list, AriaRole.Menuitemcheckbox, path[^1])).Or(Hidden(list, AriaRole.Menuitemradio, path[^1])),
             path[^1], "item");
-        return await item.GetAttributeAsync("aria-disabled") == "true";
     }
 
     // The menu's list, or the one reached through these submenus.

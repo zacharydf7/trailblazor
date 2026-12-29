@@ -108,27 +108,31 @@ public class TokensTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await OpenAsync(browser, "/tokens");
         await page.EvaluateAsync("palette => document.documentElement.dataset.tbPalette = palette", palette);
         await SetThemeAsync(page, theme);
-        var pairs = new List<(string Foreground, string Background)>();
+        var pairs = new List<(string Foreground, string Background, string? Under)>();
         foreach (var background in new[] { "background", "surface", "surface-raised", "surface-sunken" })
         {
-            pairs.Add(("--tb-color-text", $"--tb-color-{background}"));
-            pairs.Add(("--tb-color-text-muted", $"--tb-color-{background}"));
+            pairs.Add(("--tb-color-text", $"--tb-color-{background}", null));
+            pairs.Add(("--tb-color-text-muted", $"--tb-color-{background}", null));
         }
 
         foreach (var tone in Tones)
         {
-            pairs.Add(($"--tb-color-on-{tone}", $"--tb-color-{tone}"));
-            pairs.Add(($"--tb-color-on-{tone}", $"--tb-color-{tone}-hover"));
-            pairs.Add(($"--tb-color-on-{tone}", $"--tb-color-{tone}-active"));
-            pairs.Add(($"--tb-color-{tone}-text", "--tb-color-surface"));
-            pairs.Add(($"--tb-color-{tone}-text", $"--tb-color-{tone}-subtle"));
+            pairs.Add(($"--tb-color-on-{tone}", $"--tb-color-{tone}", null));
+            pairs.Add(($"--tb-color-on-{tone}", $"--tb-color-{tone}-hover", null));
+            pairs.Add(($"--tb-color-on-{tone}", $"--tb-color-{tone}-active", null));
+            pairs.Add(($"--tb-color-{tone}-text", "--tb-color-surface", null));
+            pairs.Add(($"--tb-color-{tone}-text", $"--tb-color-{tone}-subtle", null));
+            // A menu item with a tone, at rest, under the pointer and pressed.
+            pairs.Add(($"--tb-color-{tone}-text", "--tb-color-surface-raised", null));
+            pairs.Add(($"--tb-color-{tone}-text", "--tb-color-hover", "--tb-color-surface-raised"));
+            pairs.Add(($"--tb-color-{tone}-text", "--tb-color-pressed", "--tb-color-surface-raised"));
         }
 
         var failures = new List<string>();
-        foreach (var (foreground, background) in pairs)
+        foreach (var (foreground, background, under) in pairs)
         {
             var ratio = ContrastRatio(await GetLuminanceAsync(page, foreground),
-                await GetLuminanceAsync(page, background));
+                await GetLuminanceAsync(page, background, under: under));
             if (ratio < 4.5)
             {
                 failures.Add($"{foreground} on {background}: {ratio:F2}");

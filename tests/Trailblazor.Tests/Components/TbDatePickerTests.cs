@@ -344,6 +344,44 @@ public class TbDatePickerTests : BunitContext
         Assert.Equal([new DateOnly(2026, 6, 1), new DateOnly(2026, 7, 1), new DateOnly(2026, 6, 1)], months);
     }
 
+    [Theory]
+    [InlineData(null, null, null, "2026-06-01")]
+    [InlineData("2027-03-10", null, null, "2027-03-01")]
+    [InlineData(null, "2001-03-10", null, "2001-03-01")]
+    [InlineData(null, null, "2027-09-20", "2027-09-01")]
+    [InlineData("2027-10-05", null, "2027-09-20", "2027-10-01")]
+    public void Calendar_ShouldOpenOnTheNearestAllowedOrDefaultMonth_WhenTheFieldIsEmpty(string? min, string? max,
+        string? month, string shown)
+    {
+        var months = new List<DateOnly?>();
+
+        RenderPicker(null, parameters => parameters.Add(picker => picker.Open, true)
+            .Add(picker => picker.Min, Date(min)).Add(picker => picker.Max, Date(max))
+            .Add(picker => picker.DefaultMonth, Date(month))
+            .Add(picker => picker.MonthChanged, (DateOnly? changed) => months.Add(changed)));
+
+        Assert.Equal([Date(shown)], months);
+
+        static DateOnly? Date(string? text) => text is null ? null : DateOnly.Parse(text, CultureInfo.InvariantCulture);
+    }
+
+    [Fact]
+    public async Task DefaultMonth_ShouldShowAgainOnlyWhileTheFieldIsEmpty_WhenTheCalendarClosesOrTheDateIsCleared()
+    {
+        var months = new List<DateOnly?>();
+        var cut = RenderPicker(null, parameters => parameters.Add(picker => picker.Open, true)
+            .Add(picker => picker.DefaultMonth, new DateOnly(2027, 9, 20))
+            .Add(picker => picker.MonthChanged, (DateOnly? changed) => months.Add(changed)));
+
+        await cut.Find("[data-part=popover] [data-part=next]").ClickAsync(new MouseEventArgs());
+        await cut.InvokeAsync(() => cut.FindComponent<TbPopover>().Instance.OpenChanged.InvokeAsync(false));
+        cut.Render(parameters => parameters.Add(picker => picker.Value, June3));
+        cut.Render(parameters => parameters.Add(picker => picker.Value, null));
+
+        Assert.Equal([new DateOnly(2027, 9, 1), new DateOnly(2027, 10, 1), new DateOnly(2027, 9, 1),
+            new DateOnly(2026, 6, 1), new DateOnly(2027, 9, 1)], months);
+    }
+
     private IRenderedComponent<TbDatePicker<DateOnly>> RenderPicker(DateOnly? value,
         Action<ComponentParameterCollectionBuilder<TbDatePicker<DateOnly>>>? configure = null) =>
         Render<TbDatePicker<DateOnly>>(parameters =>

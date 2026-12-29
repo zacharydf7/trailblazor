@@ -104,6 +104,13 @@ internal static partial class CalendarDates
 
     public static DateOnly FirstOfMonth(DateOnly date) => new(date.Year, date.Month, 1);
 
+    public static DateOnly SameDayIn(DateOnly month, int day) =>
+        new(month.Year, month.Month, Math.Min(day, DateTime.DaysInMonth(month.Year, month.Month)));
+
+    // The day an empty calendar starts on: today's day of the month to show, or today.
+    public static DateOnly OpeningDate<TDate>(TDate? month, DateOnly today) where TDate : struct =>
+        month is { } shown ? SameDayIn(ToDate(shown), today.Day) : today;
+
     // The date a pick holds: a month's first day, or January 1 for a year, moved up to min when min falls inside it.
     public static DateOnly Picked(CalendarPick pick, DateOnly date, DateOnly min)
     {

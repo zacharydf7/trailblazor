@@ -39,9 +39,9 @@ public abstract partial class TbCalendarBase<[DynamicallyAccessedMembers(Dynamic
     /// <summary>Creates the calendar.</summary>
     protected TbCalendarBase() => _pick = new(date => () => PickAsync(date));
 
-    /// <summary>The month shown, as any date in it. It defaults to the value's month, or else today's, and follows the
-    /// user as they move to other months; bind it with <c>@bind-Month</c> to load what <see cref="DayTemplate"/> shows.
-    /// </summary>
+    /// <summary>The month shown, as any date in it. It defaults to the value's month, or else today's or the
+    /// nearest that <see cref="Min"/> and <see cref="Max"/> allow, and follows the user as they move to other months;
+    /// bind it with <c>@bind-Month</c> to load what <see cref="DayTemplate"/> shows.</summary>
     [Parameter]
     public TDate? Month { get; set; }
 
@@ -339,11 +339,11 @@ public abstract partial class TbCalendarBase<[DynamicallyAccessedMembers(Dynamic
         await ReportMonthAsync();
     }
 
-    // Shows the chosen date's month again, or today's, such as each time a date picker's popup closes.
+    // Shows the chosen date's month again, or the given one, or today's, each time a date picker's popup closes.
     internal void ShowChosen()
     {
         _view = Deepest;
-        _focus = Clamp(ShownDate ?? Today);
+        _focus = Clamp(ShownDate ?? OpeningDate(Month, Today));
         _shown++;
         StateHasChanged();
     }
@@ -407,9 +407,6 @@ public abstract partial class TbCalendarBase<[DynamicallyAccessedMembers(Dynamic
     private bool IsUnavailableYear(int year) => CalendarDates.IsUnavailableYear(year, MinDate, MaxDate);
 
     private DateOnly Clamp(DateOnly date) => date < MinDate ? MinDate : date > MaxDate ? MaxDate : date;
-
-    private static DateOnly SameDayIn(DateOnly month, int day) =>
-        new(month.Year, month.Month, Math.Min(day, DateTime.DaysInMonth(month.Year, month.Month)));
 
     private protected bool IsToday(DateOnly cell, Func<DateOnly, DateOnly> unit) => unit(Today) == cell;
 

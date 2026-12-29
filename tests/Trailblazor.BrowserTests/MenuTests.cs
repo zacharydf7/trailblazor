@@ -623,6 +623,24 @@ public class MenuTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Item_ShouldShowItsToneUnlessItIsDisabled_WhenItHasOne(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/menu");
+        var actions = page.Tb().Menu("Actions");
+        var delete = page.GetByRole(AriaRole.Menuitem, new() { Name = "Delete" });
+        await actions.OpenAsync();
+
+        Assert.Equal((Tone.Danger, null), (await actions.ToneAsync("Delete 3"), await actions.ToneAsync("Rename")));
+        var danger = await delete.EvaluateAsync<string>("item => getComputedStyle(item).color");
+        await delete.EvaluateAsync("item => item.setAttribute('aria-disabled', 'true')");
+        var archive = await page.GetByRole(AriaRole.Menuitem, new() { Name = "Archive" })
+            .EvaluateAsync<string>("item => getComputedStyle(item).color");
+
+        await Assertions.Expect(delete).ToHaveCSSAsync("color", archive);
+        Assert.NotEqual(archive, danger);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Helper_ShouldReadOnlyTheItemOnItsPath_WhenASubmenuRepeatsAName(string browser)
     {
         var page = await OpenAsync(browser, "/menu");

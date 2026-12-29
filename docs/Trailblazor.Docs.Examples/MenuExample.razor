@@ -3,7 +3,7 @@
         <TbMenuItem Icon="ExampleIcons.Plus" OnClick="@(() => _last = "Duplicate")">Duplicate</TbMenuItem>
         <TbMenuItem OnClick="@(() => _last = "Rename")">Rename</TbMenuItem>
         <TbMenuItem Disabled OnClick="@(() => _last = "Archive")">Archive</TbMenuItem>
-        <TbMenuItem Icon="ExampleIcons.Trash" OnClick="@(() => _last = "Delete")">
+        <TbMenuItem Icon="ExampleIcons.Trash" Tone="Tone.Danger" OnClick="@(() => _last = "Delete")">
             <ChildContent>Delete</ChildContent>
             <End>3</End>
         </TbMenuItem>

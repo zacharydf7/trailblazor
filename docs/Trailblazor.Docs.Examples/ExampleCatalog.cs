@@ -15488,7 +15488,9 @@ public static class ExampleCatalog
                     + "isn't held to it, so check the limit on the server too.", typeof(CalendarMultipleExample)),
                 new("min-and-max", "Dates that can't be chosen", "`Min` and `Max` set the earliest and latest dates, "
                     + "and `IsDateDisabled` returns true for a date that can't be chosen, such as a weekend. Focus can "
-                    + "still reach those days, so a screen reader can say they're unavailable.",
+                    + "still reach those days, so a screen reader can say they're unavailable. With no value, the "
+                    + "calendar starts on today's month, or the nearest month `Min` and `Max` allow; `Month` shows "
+                    + "another.",
                     typeof(CalendarLimitsExample)),
                 new("day-content", "Content in the days", "`DayTemplate` adds content under a day's number, such as a "
                     + "dot for a day with events. Give it words for screen readers, which hear them after the date. "
@@ -15692,6 +15694,11 @@ public static class ExampleCatalog
                     + "field's `ValidationStatusChanged` or its form's `IsValid`, not the value alone. The calendar "
                     + "marks those days as unavailable. `Clearable` shows a button that clears the date.",
                     typeof(DatePickerLimitsExample)),
+                new("default-month", "The month it opens on", "While the field is empty, its calendar opens on "
+                    + "today's month, or the nearest month `Min` and `Max` allow. `DefaultMonth` opens it on another, "
+                    + "such as a season's first month, without ruling any date out. The date range and date-time "
+                    + "pickers take it too. For a birth date, leave it out: the calendar's title leads to the years.",
+                    typeof(DatePickerDefaultMonthExample)),
                 new("day-content", "Content in the days", "`DayTemplate` adds content under a day's number in the "
                     + "calendar, such as a dot for a day with a guided walk, as it does on the "
                     + "[calendar](components/calendar#day-content). Give it words for screen readers, which hear them "
@@ -16290,7 +16297,10 @@ public static class ExampleCatalog
                     + "value outside them shows a message, and the calendar marks the days outside them as "
                     + "unavailable. `IsDateDisabled` rules out whole days. `Step` sets how far apart the listed times "
                     + "are, such as 15 minutes; without a step, or with one under five minutes, the list is every half "
-                    + "hour. `Clearable` shows a button that clears both boxes.",
+                    + "hour. `Clearable` shows a button that clears both boxes.\n\n"
+                    + "While the field is empty, its calendar opens on today's month, or the nearest month `Min` and "
+                    + "`Max` allow. `DefaultMonth` opens it on another; see "
+                    + "[the date picker](components/date-picker#default-month).",
                     typeof(DateTimePickerLimitsExample)),
                 new("day-content", "Content in the days", "`DayTemplate` adds content under a day's number in the "
                     + "calendar, such as a dot for a day with few seats left, as it does on the "
@@ -16472,7 +16482,10 @@ public static class ExampleCatalog
                 new("presets", "Presets", "`Presets` adds ready-made ranges beside the calendar.",
                     typeof(DateRangePickerPresetsExample)),
                 new("min-and-max", "Earliest and latest dates", "`Min` and `Max` set the earliest and latest dates that "
-                    + "can be chosen.", typeof(DateRangePickerLimitsExample)),
+                    + "can be chosen. While the field is empty, its calendar opens on today's month, or the nearest "
+                    + "month they allow. `DefaultMonth` opens it on another; see "
+                    + "[the date picker](components/date-picker#default-month).",
+                    typeof(DateRangePickerLimitsExample)),
                 new("disabled-dates", "Dates that can't be chosen", "`IsDateDisabled` returns true for a date that "
                     + "can't be chosen, such as a weekend. Focus can still reach it, so a screen reader can say it's "
                     + "unavailable.",
@@ -17869,7 +17882,11 @@ public static class ExampleCatalog
                 new("items", "Items", "A menu's items run `OnClick` when chosen, which closes the menu. `Icon` adds an "
                     + "icon, and `End` puts a count at the item's end, which screen readers read as part of "
                     + "the item's name. `Disabled` turns an item off but keeps it focusable, marked `aria-disabled`, "
-                    + "so people can still find it.", typeof(MenuExample)),
+                    + "so people can still find it.\n\n"
+                    + "`Tone` colors an item's text and icon, such as `Tone.Danger` for an item that deletes "
+                    + "something. Not everyone sees the color, so name the action in the item's text, and ask before "
+                    + "doing what can't be undone. An item without one keeps the menu's text color, and a disabled "
+                    + "item is gray whatever its tone.", typeof(MenuExample)),
                 new("descriptions-and-shortcuts", "Descriptions and shortcuts", "`Description` adds a line of muted "
                     + "text under an item's text, and `Shortcut` shows the keys that do the same thing, such as "
                     + "`\"Alt+Shift+R\"`. Neither becomes part of the item's name; screen readers hear both after "
@@ -18063,7 +18080,7 @@ public static class ExampleCatalog
                 "`IsChecked(path)` (`IsCheckedAsync(path)` in Playwright) reads whether a checkbox or radio item is "
                     + "checked, through the submenus named before it, without opening the menu.",
                 "`IsDisabled(path)` (`IsDisabledAsync(path)` in Playwright) reads whether an item is disabled, the "
-                    + "same way.",
+                    + "same way, and `Tone(path)` (`ToneAsync(path)`) reads its `Tone`.",
                 "In bUnit, check `IsOpen` rather than the items, which can be in the markup while the menu is closed.",
             ],
             Telemetry =
@@ -21799,11 +21816,12 @@ public static class ExampleCatalog
                 new("replace-item", "One changed row", "After a dialog changes one row of a `DataProvider`, "
                     + "`ReplaceItem` shows the new item in place of the one with the same `KeySelector` key, and the "
                     + "grid doesn't ask for its rows again.\n\n"
-                    + "- The row keeps its place, its selection and its open details. Its new values may sort or "
-                    + "filter it elsewhere, and totals may change; call `RefreshAsync` instead when that matters.\n"
-                    + "- It returns false when the row isn't loaded, as when the user has gone to another page.\n"
-                    + "- It replaces a loaded child row of a tree grid with `LoadChildren` too. For a grid with "
-                    + "`Items`, replace the item in the collection and set a new one, or call `RefreshAsync`.\n"
+                    + "- The row keeps its place, its selection and its open details. Its new values may belong "
+                    + "elsewhere in the sort, no longer match the filters or change the totals; call `RefreshAsync` "
+                    + "instead when that matters.\n"
+                    + "- `ReplaceItem` returns false when the row isn't loaded, as when the user has gone to another page.\n"
+                    + "- It replaces a loaded child row of a tree grid with `LoadChildren` too, which sorts among its "
+                    + "siblings again at once. For a row in `Items`, replace the item in the collection and set a new one, or call `RefreshAsync`.\n"
                     + "- An item changed in place, such as an entity the page edits, draws again with a `RowVersion` "
                     + "or `RenderRows()`; see [Cells that read page state](components/data-grid#page-state).",
                     typeof(DataGridReplaceItemExample)),

@@ -81,6 +81,12 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
     [Parameter]
     public RenderFragment<TDate>? DayTemplate { get; set; }
 
+    /// <summary>The first of the two months the calendar opens on while the field is empty, as any date in it, such as
+    /// a season's first month. Defaults to today's month. When <see cref="Min"/> and <see cref="Max"/> rule the
+    /// month out, the calendar opens on the nearest month they allow.</summary>
+    [Parameter]
+    public TDate? DefaultMonth { get; set; }
+
     /// <summary>Raised with the first day of the first of the calendar's two months once the calendar first renders
     /// interactively and whenever it shows others, so the app can load what <see cref="DayTemplate"/> shows.</summary>
     [Parameter]
@@ -272,11 +278,11 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
         StateHasChanged();
     }
 
-    // While closed, the calendar waits on the range's start, or today, so it opens there with no round trip.
+    // While closed, the calendar waits on the range's start, DefaultMonth or today, so it opens with no round trip.
     private void ShowValue()
     {
         _anchor = null;
-        _focus = Clamp(StartDate ?? EndDate ?? Today);
+        _focus = Clamp(StartDate ?? EndDate ?? OpeningDate(DefaultMonth, Today));
         _firstMonth = FirstOfMonth(_focus);
     }
 

@@ -9,7 +9,7 @@
     <a @attributes="AdditionalAttributes" href="@(Disabled ? null : Href)" target="@TargetAttribute"
        rel="@RelAttribute" role="menuitem" tabindex="-1" style="@Style"
        aria-disabled="@(Disabled ? "true" : null)" aria-describedby="@DescribedBy" aria-keyshortcuts="@KeyShortcuts"
-       class="@ClassNames.Join("tb-menu__item", Classes?.Item, Class)"
+       class="@ItemClass"
        data-tb-telemetry="@TimedName" @onclick="OnClickAsync">
         @Content
         @if (NewTab)
@@ -22,7 +22,7 @@ else
 {
     <button @attributes="AdditionalAttributes" type="button" role="menuitem" tabindex="-1" style="@Style"
             aria-disabled="@(Disabled ? "true" : null)" aria-describedby="@DescribedBy"
-            aria-keyshortcuts="@KeyShortcuts" class="@ClassNames.Join("tb-menu__item", Classes?.Item, Class)"
+            aria-keyshortcuts="@KeyShortcuts" class="@ItemClass"
             data-tb-telemetry="@TimedName" @onclick="OnClickAsync">
         @Content
     </button>
@@ -43,6 +43,11 @@ else
     /// <summary>An icon before the text.</summary>
     [Parameter]
     public Icon? Icon { get; set; }
+
+    /// <summary>Colors the item's text and icon, such as <see cref="Tone.Danger"/> for a delete. By default they have
+    /// the menu's own text color. Not everyone sees the color, so say what the item does in its text.</summary>
+    [Parameter]
+    public Tone? Tone { get; set; }
 
     /// <summary>Content at the item's end, such as a badge or a count. It's part of the item's name, so keep it
     /// short; put a hint in <see cref="Description"/> and a key combination in <see cref="Shortcut"/>, which describe
@@ -70,6 +75,9 @@ else
     /// on.</summary>
     [Parameter]
     public string? DisabledReason { get; set; }
+
+    private string ItemClass => ClassNames.Join("tb-menu__item",
+        Tone is { } tone ? ClassNames.Modifier("tb-menu__item", tone) : null, Classes?.Item, Class);
 
     private string? ShownDescription => Disabled && !string.IsNullOrWhiteSpace(DisabledReason) ? DisabledReason
         : Description;

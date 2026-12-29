@@ -59,12 +59,17 @@ public sealed class TbMenuDriver
     /// <summary>Whether the item with this name, through the submenus named before it, is disabled. Reads it
     /// whether the menu is open or not. If a menu with <c>AttachOnFirstUse</c> hasn't been used yet, this points at its
     /// trigger first, which draws the items. Throws for a name the menu doesn't have.</summary>
-    public bool IsDisabled(params string[] path)
+    public bool IsDisabled(params string[] path) => ItemAt(path).GetAttribute("aria-disabled") == "true";
+
+    /// <summary>The <c>Tone</c> of the item with this name, through the submenus named before it, or null for an item
+    /// in the menu's own text color. Finds the item as <see cref="IsDisabled"/> does.</summary>
+    public Tone? Tone(params string[] path) => Tones.OrNone(ItemAt(path), "tb-menu__item");
+
+    private IElement ItemAt(string[] path)
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
         return Find(ListAt(DrawnTrigger(), path[..^1]), path[^1],
-            "[role=menuitem], [role=menuitemcheckbox], [role=menuitemradio]", "item").GetAttribute("aria-disabled")
-            == "true";
+            "[role=menuitem], [role=menuitemcheckbox], [role=menuitemradio]", "item");
     }
 
     // The list the trigger opens, or the one reached through these submenus.

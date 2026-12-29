@@ -94,6 +94,17 @@ public class TbActionColumnTests : BunitContext
     }
 
     [Fact]
+    public async Task Fit_ShouldKeepAnActionsToneInTheMenu_WhenItIsntPrimary()
+    {
+        var cut = RenderGrid(Hikes, Action("Edit"), Action("Copy"), Action("Delete", tone: Tone.Danger));
+
+        await FitAsync(cut, 1);
+
+        var menu = cut.Tb().Menu("More actions for Cedar Flats");
+        Assert.Equal((null, Tone.Danger), (menu.Tone("Copy Cedar Flats"), menu.Tone("Delete Cedar Flats")));
+    }
+
+    [Fact]
     public async Task Fit_ShouldGiveAHiddenActionsRoomToTheNextOnes_WhenTheRowHidesItsFirstAction()
     {
         var cut = RenderGrid(Hikes, Action("Cancel", visible: hike => !hike.Archived), Action("Outputs"),
@@ -409,7 +420,7 @@ public class TbActionColumnTests : BunitContext
 
     private static RenderFragment Action(string label, Func<Hike, bool>? disabled = null,
         Func<Hike, bool>? visible = null, Action<Hike>? onClick = null, Func<Hike, bool>? loading = null,
-        string? loadingLabel = null) => builder =>
+        string? loadingLabel = null, Tone tone = Tone.Primary) => builder =>
     {
         builder.OpenComponent<TbRowAction<Hike>>(0);
         builder.AddComponentParameter(1, nameof(TbRowAction<Hike>.Label), label);
@@ -419,6 +430,7 @@ public class TbActionColumnTests : BunitContext
             EventCallback.Factory.Create<Hike>(new object(), hike => onClick?.Invoke(hike)));
         builder.AddComponentParameter(5, nameof(TbRowAction<Hike>.Loading), loading);
         builder.AddComponentParameter(6, nameof(TbRowAction<Hike>.LoadingLabel), loadingLabel);
+        builder.AddComponentParameter(7, nameof(TbRowAction<Hike>.Tone), tone);
         builder.CloseComponent();
     };
 

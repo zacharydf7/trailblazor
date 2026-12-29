@@ -104,6 +104,18 @@ public class TbMenuTests : BunitContext
         Assert.Throws<InvalidOperationException>(() => trip.IsDisabled("PDF"));
     }
 
+    [Fact]
+    public void Driver_ShouldReadAnItemsTone_WhenItHasOneOrNone()
+    {
+        var cut = Render<TbMenu>(parameters => parameters.Add(menu => menu.Label, "Trip")
+            .AddChildContent<TbMenuItem>(item => item.AddChildContent("Rename"))
+            .AddChildContent<TbSubMenu>(submenu => submenu.Add(s => s.Label, "Remove")
+                .AddChildContent<TbMenuItem>(item => item.Add(i => i.Tone, Tone.Danger).AddChildContent("Delete"))));
+        var trip = cut.Tb().Menu("Trip");
+
+        Assert.Equal((null, Tone.Danger), (trip.Tone("Rename"), trip.Tone("Remove", "Delete")));
+    }
+
     [Theory]
     [InlineData("ctrl+shift+K", "Control+Shift+K")]
     [InlineData("alt+META+Delete", "Alt+Meta+Delete")]
