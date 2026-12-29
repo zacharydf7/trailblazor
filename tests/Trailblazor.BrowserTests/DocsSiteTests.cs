@@ -308,6 +308,24 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Home_ShouldKeepEachSentenceOfItsTitleOnOneLine_WhenTheWindowIsAnyWidth(string browser)
+    {
+        var page = await OpenDocsAsync(browser, "", everyDemo: false);
+        var title = page.GetByRole(AriaRole.Heading, new() { Level = 1 });
+        await page.EvaluateAsync("() => document.fonts.ready.then(() => null)");
+
+        // The hero has one column up to 1024px and two above it.
+        foreach (var width in new[] { 320, 390, 1024, 1025, 1280, 1920 })
+        {
+            await page.SetViewportSizeAsync(width, 800);
+
+            var lines = await title.EvaluateAsync<double>(
+                "title => title.clientHeight / parseFloat(getComputedStyle(title).lineHeight)");
+            Assert.True(Math.Round(lines) == 2, $"The title takes {lines} lines at {width}px.");
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Home_ShouldFitEachCardsCode_WhenTheScreenIsANarrowPhone(string browser)
     {
         var page = await OpenDocsAsync(browser, "", new() { ViewportSize = new() { Width = 360, Height = 800 } });

@@ -10,14 +10,15 @@
         <div class="docs-hero__text">
             <TbText TextStyle="TextStyle.Caption" class="docs-eyebrow">Blazor components for .NET 10 and .NET 11</TbText>
             <TbText TextStyle="TextStyle.Display" As="TextElement.H1" id="docs-hero-title" class="docs-hero__title">
-                Accessible components, <span>built on the platform</span>
+                <span class="docs-hero__line">Accessible by default.</span>
+                <span class="docs-hero__fade">Testable by design.</span>
             </TbText>
             <TbText TextStyle="TextStyle.Subtitle" Muted class="docs-hero__lede">
-                Trailblazor gives Blazor apps the inputs, overlays, navigation and feedback they need, built on the
-                browser's own dialogs and popovers, themed with design tokens, and tested in Chromium, Firefox and
-                WebKit. Pages built with it are <a href="guides/testing">easy to test</a>, and its components
-                <a href="guides/telemetry">count which features people use</a>.
-                Every example on this site runs in your browser.
+                Trailblazor's <a href="guides/accessibility">accessible components</a>, from text fields to data grids,
+                come with keyboard support, focus handling and the roles and names screen readers rely on.
+                <a href="guides/testing">Testing kits</a> for bUnit and Playwright keep your tests short and readable,
+                and <a href="guides/telemetry">built-in telemetry</a> shows which features people use. Every example on
+                this site runs in your browser.
             </TbText>
             <div class="docs-hero__actions">
                 <TbButton Href="guides/getting-started" Size="Size.Large">Get started</TbButton>
@@ -60,12 +61,11 @@
     <div class="docs-wrap">
         <div class="docs-band__head">
             <TbText TextStyle="TextStyle.Headline" As="TextElement.H2" id="docs-pillars">
-                Built to be tested and measured
+                Build&nbsp;it. Test&nbsp;it. <span class="docs-band__fade">Measure&nbsp;it.</span>
             </TbText>
             <TbText TextStyle="TextStyle.Subtitle" Muted>
-                A complete component library, with nothing given up: everything an app needs, plus two things most
-                libraries leave to you, tests that find components the way people do and counts of which features
-                people actually use.
+                Most component libraries stop at building. Trailblazor also gives you the tools to test what you
+                built, and to see whether people use it.
             </TbText>
         </div>
         <ul class="docs-pillars">
