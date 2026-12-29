@@ -167,7 +167,12 @@ test.describe("page colors", () => {
 
   test("page_ShouldHaveTheThemesColors_WhenTheThemeChangedWhileTheViewerWasHidden", async ({ page }) => {
     const viewer = await openImages(page, "theme");
-    await viewer.host.evaluate((host) => { host.style.display = "none"; });
+    // The viewer learns that it's hidden once a frame has been drawn without it.
+    await viewer.host.evaluate(async (host) => {
+      host.style.display = "none";
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
+    });
     await page.evaluate(() => { document.documentElement.style.colorScheme = "dark"; });
 
     await viewer.host.evaluate((host) => { host.style.display = ""; });
