@@ -530,7 +530,7 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
                 throw new JSException($"There's no page {page}: pages run from 1 to {PageCount}.");
             }
         });
-        return $"fake-thumbnail:{page}:{width}";
+        return $"fake-thumbnail:{page}:{width}{(asShown && PagesAreDark ? ":dark" : "")}";
     }
 
     async Task<PageInfo> IViewerBackend.GetPageInfoAsync(int page, CancellationToken cancellationToken)

@@ -10,7 +10,10 @@ namespace Trailblazor.PdfViewer;
 /// </summary>
 public readonly record struct PageRect(double X, double Y, double Width, double Height);
 
-/// <summary>How a region is drawn: its border and fill. Each value left null keeps the viewer's default.</summary>
+/// <summary>
+/// How a region is drawn: its border and fill. A value left null in a region's own style comes from
+/// <see cref="TbPdfViewer.RegionStyle"/>, and one null there too keeps the viewer's default.
+/// </summary>
 public sealed record PdfRegionStyle
 {
     /// <summary>
@@ -88,8 +91,8 @@ public enum PdfGuideAxis
 /// A line a region draws inside its rectangle, such as a table's column or row separator. It's part of the region's
 /// element, so it moves and scales with the region during a drag, nudge or resize. It takes no pointer input and is
 /// hidden from assistive technology, and it's drawn in the region's color and border width: those of its
-/// <see cref="PdfRegion.Style"/>, or the <c>--tb-pdf-region-color</c> and <c>--tb-pdf-region-border-width</c>
-/// properties.
+/// <see cref="PdfRegion.Style"/>, then <see cref="TbPdfViewer.RegionStyle"/>, or the
+/// <c>--tb-pdf-region-color</c> and <c>--tb-pdf-region-border-width</c> properties.
 /// </summary>
 /// <param name="Axis">Which way the line runs, in the unrotated coordinates regions use.</param>
 /// <param name="Fraction">
@@ -270,7 +273,7 @@ public sealed record PdfRegion(string Id, int? Page, PageRect Rect)
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyDictionary<string, string>? AppData { get; init; }
 
-    /// <summary>How the region is drawn: its border and fill. Null keeps the viewer's default.</summary>
+    /// <summary>How the region is drawn: its border and fill. Null takes <see cref="TbPdfViewer.RegionStyle"/>.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PdfRegionStyle? Style { get; init; }
 
@@ -346,7 +349,8 @@ public enum PdfPageColors
     /// <summary>
     /// Light text on dark paper. Other colors keep their hue, and photos keep their own colors. An image that's mostly
     /// white, such as a scan or a pasted chart, goes dark with the page. The <c>--tb-pdf-dark-paper</c> and
-    /// <c>--tb-pdf-dark-text</c> custom properties set the two colors.
+    /// <c>--tb-pdf-dark-text</c> custom properties set the two colors, and paper lighter than the text, such as sepia,
+    /// tints the page instead.
     /// </summary>
     [JsonStringEnumMemberName("dark")] Dark,
 

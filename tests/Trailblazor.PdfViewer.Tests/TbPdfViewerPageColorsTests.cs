@@ -112,16 +112,19 @@ public sealed class TbPdfViewerPageColorsTests : BunitContext
     }
 
     [Fact]
-    public async Task Thumbnails_ShouldBeDrawnAgain_WhenThePagesTurnDark()
+    public async Task Thumbnails_ShouldMatchThePagesWhileTheAppsOwnKeepTheDocumentsColors_WhenThePagesTurnDark()
     {
-        var viewer = await OpenAsync(parameters => parameters.Add(component => component.SidePanelOpen, true));
-        int Drawn() => Viewer.Commands.Count(command =>
-            command.Name == nameof(PdfViewerController.GetThumbnailUrlAsync) && Equals(command.Arguments[0], 1));
-        viewer.WaitForAssertion(() => Assert.Equal(1, Drawn()));
+        var controller = new PdfViewerController();
+        var viewer = await OpenAsync(parameters => parameters.Add(component => component.SidePanelOpen, true)
+            .Add(component => component.Controller, controller));
+        string? Thumbnail() => viewer.Find("[data-part=thumbnail][data-page-number='1'] img").GetAttribute("src");
+        viewer.WaitForAssertion(() => Assert.Equal("fake-thumbnail:1:120", Thumbnail()));
 
         await Button(viewer)!.ClickAsync(new MouseEventArgs());
 
-        viewer.WaitForAssertion(() => Assert.Equal(2, Drawn()));
+        viewer.WaitForAssertion(() => Assert.Equal("fake-thumbnail:1:120:dark", Thumbnail()));
+        var own = await controller.GetThumbnailUrlAsync(1, 120, Xunit.TestContext.Current.CancellationToken);
+        Assert.Equal("fake-thumbnail:1:120", own);
     }
 
     [Fact]

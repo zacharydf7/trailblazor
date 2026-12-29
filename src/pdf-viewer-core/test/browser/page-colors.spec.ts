@@ -34,6 +34,27 @@ async function expectColor(viewer: Viewer, x: number, y: number, color: Color, p
   { message: `the color at ${x}, ${y} to be ${color.join(" ")}` }).toBe(true);
 }
 
+/** Scrolls the first page to a point, in CSS pixels of the page. */
+async function scrollPageTo(viewer: Viewer, x: number, y: number): Promise<void> {
+  await viewer.host.evaluate((host, [left, top]) => {
+    const pageElement = host.querySelector(".tb-pdf-page") as HTMLElement;
+    host.querySelector(".tb-pdf-viewport")!.scrollTo(pageElement.offsetLeft + left!, pageElement.offsetTop + top!);
+  }, [x, y]);
+}
+
+/** The colors of the sharper canvas over the part in view at points of the page, or null without the canvas. */
+function detailColorsAt(viewer: Viewer, points: [x: number, y: number][]): Promise<number[][] | null> {
+  return viewer.pageElement().evaluate((element, at) => {
+    const canvas = element.querySelector<HTMLCanvasElement>(".tb-pdf-detail");
+    if (canvas === null) {
+      return null;
+    }
+    const ratio = canvas.width / canvas.clientWidth;
+    return at.map(([x, y]) => [...canvas.getContext("2d")!.getImageData(
+      (x - canvas.offsetLeft) * ratio, (y - canvas.offsetTop) * ratio, 1, 1).data].slice(0, 3));
+  }, points);
+}
+
 async function openImages(page: Page, mode: PageColorsMode = "dark"): Promise<Viewer> {
   const viewer = new Viewer(page);
   await viewer.goto();
@@ -61,6 +82,8 @@ test.describe("page colors", () => {
     }
     await expectColor(viewer, 370, 430, paper);
     await expectColor(viewer, 312, 430, [212, 212, 212]);
+    // So does the end of a scan that's mostly off the page.
+    await expectColor(viewer, 20, 530, paper);
   });
 
   test("photo_ShouldKeepItsColors_WhenThePageIsRotatedOrZoomed", async ({ page }) => {
@@ -80,22 +103,21 @@ test.describe("page colors", () => {
   test("detail_ShouldHaveTheSameColors_WhenThePageIsTooBigForOneCanvas", async ({ page }) => {
     const viewer = await openImages(page);
     await viewer.setZoom(10);
-    await viewer.host.evaluate((host) => {
-      const viewport = host.querySelector(".tb-pdf-viewport")!;
-      const pageElement = host.querySelector(".tb-pdf-page") as HTMLElement;
-      viewport.scrollTo(pageElement.offsetLeft + 900, pageElement.offsetTop + 3900);
-    });
+    await scrollPageTo(viewer, 900, 3900);
 
     // The photo is 1000 to 2000 across and 4000 to 4600 down.
-    await expect.poll(() => viewer.pageElement().evaluate((element) => {
-      const canvas = element.querySelector<HTMLCanvasElement>(".tb-pdf-detail");
-      if (canvas === null) {
-        return null;
-      }
-      const ratio = canvas.width / canvas.clientWidth;
-      return [[1200, 4100], [950, 3950]].map(([x, y]) => [...canvas.getContext("2d")!.getImageData(
-        (x! - canvas.offsetLeft) * ratio, (y! - canvas.offsetTop) * ratio, 1, 1).data].slice(0, 3));
-    })).toEqual([photo, paper]);
+    await expect.poll(() => detailColorsAt(viewer, [[1200, 4100], [950, 3950]])).toEqual([photo, paper]);
+  });
+
+  test("detail_ShouldTurnAScanOver_WhenItHoldsOnlyItsDarkEdge", async ({ page }) => {
+    await page.setViewportSize({ width: 200, height: 200 });
+    const viewer = await openImages(page);
+    await viewer.setZoom(10);
+
+    // The scan is 3000 to 4000 across and 4000 to 4600 down, with its black band up to 3250.
+    await scrollPageTo(viewer, 2900, 4200);
+
+    await expect.poll(() => detailColorsAt(viewer, [[2950, 4300], [3050, 4300]])).toEqual([paper, [212, 212, 212]]);
   });
 
   test("page_ShouldBeDrawnAgain_WhenTheModeChanges", async ({ page }) => {
@@ -143,6 +165,29 @@ test.describe("page colors", () => {
     await expectColor(viewer, 20, 20, paper);
   });
 
+  test("page_ShouldHaveTheThemesColors_WhenTheThemeChangedWhileTheViewerWasHidden", async ({ page }) => {
+    const viewer = await openImages(page, "theme");
+    await viewer.host.evaluate((host) => { host.style.display = "none"; });
+    await page.evaluate(() => { document.documentElement.style.colorScheme = "dark"; });
+
+    await viewer.host.evaluate((host) => { host.style.display = ""; });
+
+    await expectColor(viewer, 20, 20, paper);
+  });
+
+  test("page_ShouldHaveTheColorsAroundIt_WhenTheViewerMovesIntoADarkPartOfTheApp", async ({ page }) => {
+    const viewer = await openImages(page, "theme");
+
+    await viewer.host.evaluate((host) => {
+      const dark = document.createElement("div");
+      dark.style.cssText = "color-scheme: dark; height: 100%";
+      host.replaceWith(dark);
+      dark.append(host);
+    });
+
+    await expectColor(viewer, 20, 20, paper);
+  });
+
   test("page_ShouldTakeTheAppsColors_WhenTheyChange", async ({ page }) => {
     const viewer = await openImages(page);
 
@@ -156,8 +201,9 @@ test.describe("page colors", () => {
     await expectColor(viewer, 150, 430, photo);
   });
 
-  test("page_ShouldNotTurnOver_WhenItsPaperIsLighterThanItsText", async ({ page }) => {
+  test("page_ShouldKeepLightAndDarkInPlace_WhenItsPaperIsLighterThanItsText", async ({ page }) => {
     const viewer = await openImages(page);
+    await viewer.addRegion({ id: "plain", page: 1, rect: { x: 80, y: 20, width: 40, height: 40 } });
 
     await page.evaluate(() => {
       document.documentElement.style.setProperty("--tb-pdf-dark-paper", "rgb(244 236 216)");
@@ -166,6 +212,9 @@ test.describe("page colors", () => {
 
     await expectColor(viewer, 20, 20, [244, 236, 216]);
     await expectColor(viewer, 312, 430, [60, 47, 30]);
+    await expectColor(viewer, 150, 430, photo);
+    // The color for light paper.
+    await expect(viewer.region("plain")).toHaveCSS("border-top-color", "rgb(21, 101, 192)");
   });
 
   test("region_ShouldTakeTheColorForItsPaper_WhenTheColorHasOneForEach", async ({ page }) => {

@@ -145,8 +145,9 @@ public partial class TbPdfViewer
     /// <summary>
     /// Which colors the pages show in. <see cref="PdfPageColors.Original"/>, the default, keeps the document's own,
     /// <see cref="PdfPageColors.Dark"/> shows light text on dark paper, and <see cref="PdfPageColors.Theme"/> does so
-    /// while the app's theme is dark. The toolbar's button changes it too; bind it with <c>@bind-PageColors</c> to keep
-    /// the user's choice.
+    /// while the app's theme is dark. The toolbar's button changes it too, to <see cref="PdfPageColors.Dark"/> or
+    /// <see cref="PdfPageColors.Original"/>, so after a press the pages no longer follow the theme until this gets a new
+    /// value. Bind it with <c>@bind-PageColors</c> to keep the user's choice.
     /// </summary>
     [Parameter] public PdfPageColors PageColors { get; set; }
 
@@ -162,7 +163,7 @@ public partial class TbPdfViewer
 
     /// <summary>
     /// Whether the viewer shows its toolbar: page buttons and field, zoom and rotation, and the buttons
-    /// <see cref="ShowDownload"/> and <see cref="ShowOpen"/> add. With it off, the controller's methods and the keyboard
+    /// the other <c>Show</c> parameters add. With it off, the controller's methods and the keyboard
     /// shortcuts still work, so an app can build its own.
     /// </summary>
     [Parameter] public bool ShowToolbar { get; set; } = true;

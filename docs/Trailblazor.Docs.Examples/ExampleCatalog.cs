@@ -3662,7 +3662,7 @@ public static class ExampleCatalog
                     + "property, as in `style=\"--tb-pdf-viewer-min-height: 480px\"`. Most examples here are "
                     + "`min(85vh, 60rem)` tall, so most of a page shows at Fit "
                     + "width; the printing example is 480 pixels, as a viewer in a card might be.\n"
-                    + "- `PageColors=\"PdfPageColors.Theme\"` has the pages go dark with the app's theme, as in the "
+                    + "- `PageColors=\"PdfPageColors.Theme\"` has the pages go dark with the app's theme, as in most "
                     + "examples here; see [Dark pages](components/pdf-viewer#dark-pages).\n"
                     + "- A relative URL resolves against the page's base address, as a link's does.\n"
                     + "- The browser fetches the file itself, in ranges when the server offers them, so showing it "
@@ -3736,18 +3736,21 @@ public static class ExampleCatalog
                     + "them.",
                     typeof(PdfViewerRegionsExample)),
                 new("region-colors", "Region colors", "Regions have a blue border that's lighter on dark pages. "
-                    + "`RegionStyle` changes the color, fill, width and line of them all, and setting it again, such "
-                    + "as when the app's theme changes, redraws them at once.\n\n"
+                    + "`RegionStyle` changes the border color, fill, border width and border style of them all, and "
+                    + "setting it again, such as when the app's theme changes, redraws them at once.\n\n"
                     + "- A region's own `Style` wins, value by value: the dashed red region here keeps its color with "
                     + "each choice, and takes the amber fill.\n"
                     + "- `light-dark(#b45309, #fbbf24)` gives one color for white pages and one for dark ones. It "
                     + "follows the page a region is on, so a white page in a dark theme gets the first.\n"
                     + "- `var(--tb-color-primary)` and the [other theme colors](guides/theming) follow the page the "
                     + "same way, and change with the app's palette.\n"
-                    + "- `PdfDrawDefaults.Style` colors the regions the user draws, and the viewer's custom "
-                    + "properties, such as `--tb-pdf-region-color` and `--tb-pdf-selection-color`, do the same from "
-                    + "CSS. `RegionStyle` wins over the properties.\n"
-                    + "- Don't tell regions apart by color alone: a label, or a dashed or dotted border, says it too.",
+                    + "- `PdfDrawDefaults.Style` styles the regions the user draws.\n"
+                    + "- From CSS, the `--tb-pdf-region-*` properties on the viewer style every region too, and "
+                    + "`RegionStyle` wins over them. `--tb-pdf-selection-color` and `--tb-pdf-handle-color` color the "
+                    + "selected region's outline and handles; without them, the outline takes the region's color and "
+                    + "the handles stay blue.\n"
+                    + "- Don't tell regions apart by color alone. A dashed or dotted border shows the difference, and "
+                    + "`Label` gives it to screen readers.",
                     typeof(PdfViewerRegionColorsExample)),
                 new("approving", "Approving drawn regions", "With an `OnRegionDrawn` handler, a region the user draws "
                     + "stays a dashed draft while the handler runs. Add it to `Regions` to keep it; finish without "
@@ -3856,13 +3859,15 @@ public static class ExampleCatalog
                 new("dark-pages", "Dark pages", "A white page is bright in a dark app. `PageColors` shows pages as light "
                     + "text on dark paper instead: `Dark` always does, `Theme` does while the app's theme is dark, and "
                     + "`Original`, the default, keeps the document's own colors.\n\n"
-                    + "- The toolbar's Dark pages button lets the user choose for themselves, and "
-                    + "`@bind-PageColors` keeps their choice. `ShowPageColors=\"false\"` takes the button away.\n"
+                    + "- The toolbar's Dark pages button lets the user choose for themselves. A press sets `Dark` or "
+                    + "`Original`, so the pages stop following the theme until `PageColors` gets a new value. "
+                    + "`@bind-PageColors` keeps the choice, and `ShowPageColors=\"false\"` takes the button away.\n"
                     + "- `Theme` follows the CSS `color-scheme` around the viewer, which Trailblazor's themes set, so "
                     + "it changes as soon as they do.\n"
                     + "- To choose your own colors, set `--tb-pdf-dark-paper` and `--tb-pdf-dark-text` on the viewer or "
                     + "around it, as in `style=\"--tb-pdf-dark-paper: #14213d; --tb-pdf-dark-text: #e5e5e5\"`. "
-                    + "Both take any CSS color.\n"
+                    + "Both take any CSS color. Paper lighter than the text, such as sepia, tints the page without "
+                    + "turning light and dark over.\n"
                     + "- Other colors keep their hue: dark blue text turns light blue. Photos keep their own colors. "
                     + "An image that's mostly white, such as a scan or a chart, goes dark with the page.\n"
                     + "- Regions, notes and search highlights take colors that show on dark paper; see [Region "
@@ -3871,9 +3876,9 @@ public static class ExampleCatalog
                     + "`GetThumbnailUrlAsync` keep the document's own colors.\n"
                     + "- Dark pages change how a document looks, so keep the original colors, or a way back to them, "
                     + "where color carries meaning, such as a color proof or a map.\n"
-                    + "- A pale highlight, such as yellow marker, gets faint. A photo that the document "
-                    + "blends as part of a see-through group can have its colors turned over, and a photo cropped to a "
-                    + "circle keeps white corners.",
+                    + "- A pale highlight, such as yellow marker, gets faint. A photo inside a "
+                    + "transparency group, or one repeated three or more times in a row, can come out with inverted "
+                    + "colors, and a photo cropped to a circle keeps white corners.",
                     typeof(PdfViewerDarkPagesExample)),
                 new("shortcuts", "Keyboard shortcuts", "The shortcuts act while focus is anywhere in the viewer, its "
                     + "toolbar included, and all but Open wait for a document to open. A letter alone doesn't fire "
@@ -4229,16 +4234,17 @@ public static class ExampleCatalog
                 new("At high zoom, a page too big for one sharp canvas shows slightly soft while it scrolls; the part in "
                     + "view sharpens once scrolling stops."),
                 new("The area around the pages and the toolbar follow the app's theme, dark mode included. The pages "
-                    + "keep the document's own colors unless `PageColors` changes them. In a right-to-left page, the toolbar follows the page's direction and "
-                    + "the document area stays left to right, since a PDF's pages are fixed shapes."),
+                    + "keep the document's own colors unless `PageColors` or the Dark pages button changes them. In a "
+                    + "right-to-left page, the toolbar follows the page's direction and the document area stays left "
+                    + "to right, since a PDF's pages are fixed shapes."),
                 new("To restyle one viewer, give it a `class` or `style`. Its own custom properties are "
                     + "`--tb-pdf-viewer-background`, `--tb-pdf-viewer-min-height` for the pages' height when the "
                     + "viewer has no height of its own (300px), set on the viewer or a container, "
                     + "`--tb-pdf-viewer-padding` for the "
                     + "space around the pages, `--tb-pdf-page-shadow`, `--tb-pdf-dark-paper` and "
                     + "`--tb-pdf-dark-text` for dark pages, the `--tb-pdf-region-*` and `--tb-pdf-selection-*` sets, "
-                    + "`--tb-pdf-handle-color` and `--tb-pdf-handle-fill` for the selected region's handles, `--tb-pdf-note-color` and `--tb-pdf-note-border` for a note's "
-                    + "icon, and the `--tb-pdf-match-color` and "
+                    + "`--tb-pdf-handle-color` and `--tb-pdf-handle-fill` for the selected region's handles, "
+                    + "`--tb-pdf-note-color` and `--tb-pdf-note-border` for a note's icon, and the `--tb-pdf-match-color` and "
                     + "`--tb-pdf-current-match-*` highlights. `RegionStyle` styles every region, a region takes "
                     + "`CssClass` and `Style` of its own, and drawn regions take `PdfDrawDefaults.Style`."),
             ],
@@ -4304,10 +4310,11 @@ public static class ExampleCatalog
                 "In bUnit, `FakePdfViewer.PagesAreDark` says whether the pages show dark, and `SetDarkThemeAsync(true)` "
                     + "stands in for the app's dark theme with `PdfPageColors.Theme`. In a browser test, expect "
                     + "`data-page-colors` on `TbPdfViewerLocator.Host` to be `dark` or `original`.",
-                "`FakePdfViewer.RegionStyle` is the style the viewer gives every region. In a browser test, read a "
+                "`FakePdfViewer.RegionStyle` is the `RegionStyle` the viewer has, which a region's own `Style` "
+                    + "overrides. In a browser test, read a "
                     + "region's border with `ToHaveCSSAsync(\"border-top-color\", ...)`.",
                 "`FakePdfViewer.Outline` sets the outline the side panel shows in bUnit, and a thumbnail's address "
-                    + "there is `fake-thumbnail:{page}:{width}`.",
+                    + "there is `fake-thumbnail:{page}:{width}`, with `:dark` after it while the pages are dark.",
                 "`Tb().Tabs(\"Pages and outline\")` and `Tb().Tree(\"Outline\")` reach the side panel in both kits. "
                     + "Only thumbnails near the panel's view are drawn, so scroll the list to reach a far page's.",
                 "When your handler throws, such as an `OnDocumentLoaded` that fails, the fake's call throws that "

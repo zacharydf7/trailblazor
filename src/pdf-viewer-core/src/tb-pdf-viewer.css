@@ -95,8 +95,11 @@
   }
 
   /* The scheme gives everything drawn over the page, such as its regions, the color that shows on dark paper. */
-  .tb-pdf-viewer[data-page-colors="dark"] .tb-pdf-page {
+  .tb-pdf-viewer[data-page-colors="dark"]:not([data-light-paper]) .tb-pdf-page {
     color-scheme: dark;
+  }
+
+  .tb-pdf-viewer[data-page-colors="dark"] .tb-pdf-page {
     background: var(--tb-pdf-dark-paper, #1c1c1e);
   }
 

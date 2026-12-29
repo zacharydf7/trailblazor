@@ -417,8 +417,10 @@ function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promi
     page.getViewport({ scale, rotation: normalizeRotation(page.rotate + viewRotation) });
   // The layer is laid out unrotated, and tb-pdf-viewer.css rotates it from the attribute pdf.js sets.
   const textViewport = (scale: number, viewRotation: Rotation) => viewport(scale, viewRotation).clone({ dontFlip: true });
+  // Which of the page's images are photos, as the widest canvas of the whole page told.
+  let photos: { of: readonly boolean[]; width: number } | undefined;
   const renderArea = (canvas: HTMLCanvasElement, scale: number, viewRotation: Rotation, area: Rect,
-    { maximumPixels, hideFormFields, colors }: CanvasOptions) => {
+    { maximumPixels, hideFormFields, colors }: CanvasOptions, wholePage = false) => {
     const size = canvasSize(area, windowOf(canvas).devicePixelRatio || 1, maximumPixels);
     canvas.width = size.width;
     canvas.height = size.height;
@@ -437,7 +439,10 @@ function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promi
     });
     return handle(task, () => {
       if (colors !== undefined) {
-        recolor(canvas, colors, task.imageCoordinates ?? []);
+        const found = recolor(canvas, colors, task.imageCoordinates ?? [], wholePage ? undefined : photos?.of);
+        if (wholePage && canvas.width >= (photos?.width ?? 0)) {
+          photos = { of: found, width: canvas.width };
+        }
       }
     });
   };
@@ -455,7 +460,7 @@ function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promi
     renderArea,
     renderCanvas(canvas, scale, viewRotation, options) {
       const { width, height } = viewport(scale, viewRotation);
-      return renderArea(canvas, scale, viewRotation, { x: 0, y: 0, width, height }, options);
+      return renderArea(canvas, scale, viewRotation, { x: 0, y: 0, width, height }, options, true);
     },
     renderPrint(canvas, scale, viewRotation) {
       const target = viewport(scale, viewRotation);

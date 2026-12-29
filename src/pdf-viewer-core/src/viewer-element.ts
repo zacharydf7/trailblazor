@@ -16,7 +16,7 @@ import type { ViewerLabels } from "./labels.js";
 import { defaultLabels, formatLabel } from "./labels.js";
 import { createPageElement, namePage, PageColumn } from "./page-column.js";
 import type { PageColors } from "./page-colors.js";
-import { samePageColors } from "./page-colors.js";
+import { isPaperDark, samePageColors } from "./page-colors.js";
 import { printPages } from "./print.js";
 import type { PageDisplay } from "./page-view.js";
 import { canvasBytesAt, PageView, releaseCanvas } from "./page-view.js";
@@ -186,6 +186,7 @@ export class PdfViewerElement extends HTMLElement {
       this.#controller!.keyboardScope = this.#keyboardScope;
       this.#listenForOutsidePresses();
       this.#followWindow();
+      this.#updateColors();
       return;
     }
     this.classList.add("tb-pdf-viewer");
@@ -1096,8 +1097,8 @@ export class PdfViewerElement extends HTMLElement {
   #listenForDeviceScheme(): void {
     this.#deviceSchemeListener?.abort();
     this.#deviceSchemeListener = new AbortController();
-    windowOf(this).matchMedia("(prefers-color-scheme: dark)")
-      .addEventListener("change", () => this.#updateColors(), { signal: this.#deviceSchemeListener.signal });
+    const darkScheme = windowOf(this).matchMedia("(prefers-color-scheme: dark)");
+    darkScheme.addEventListener("change", () => this.#updateColors(), { signal: this.#deviceSchemeListener.signal });
   }
 
   /** Works out the colors to draw pages in, and draws the pages again if they've changed. */
@@ -1117,6 +1118,7 @@ export class PdfViewerElement extends HTMLElement {
     }
     this.#colors = colors;
     this.dataset.pageColors = dark ? "dark" : "original";
+    this.toggleAttribute("data-light-paper", colors !== undefined && !isPaperDark(colors, this.ownerDocument));
     void this.#relayout();
     this.#emit("tb-pdf-page-colors-change", { dark });
   }
@@ -1547,6 +1549,8 @@ export class PdfViewerElement extends HTMLElement {
   }
 
   #onResize(): void {
+    // While the viewer was hidden, the color probe ran no transition.
+    this.#updateColors();
     // Hiding the viewer resets its scrolling, so the column notes it's out of place, to go back once it's shown.
     this.#column?.place();
     if (typeof this.#zoom !== "number") {

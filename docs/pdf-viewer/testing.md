@@ -164,12 +164,16 @@ Assert.Single(page.Instance.Regions);
   `OnSearchChanged` events. Moving to a match on a page that isn't mounted makes that page current.
 - **Stream sources.** A `PdfSource.FromStream` source opens as if the server's endpoint were set up, and the fake
   never calls its function.
-- **State.** `Regions`, `Drafts`, `SelectedRegionIds`, `Tool`, `ReadOnly`, `Layout`, `CurrentPage` and `SearchResult`
-  show what the viewer has, and `Commands` lists what your code sent through the controller, such as zoom changes,
+- **State.** `Regions`, `Drafts`, `SelectedRegionIds`, `Tool`, `ReadOnly`, `Layout`, `CurrentPage`, `PageColors`,
+  `RegionStyle` and `SearchResult` show what the viewer has, and `Commands` lists what your code sent through the controller, such as zoom changes,
   and what the toolbar asked for, such as `DownloadAsync`, `PrintAsync`, `StartKeyboardDrawAsync` and `ChooseFile`.
   `Regions` includes decorative regions, which the Playwright locator's `Regions` leaves out.
 - **Outline and thumbnails.** `Outline`, empty unless a test sets one, is what `GetOutlineAsync` and the side panel
-  show. `GetThumbnailUrlAsync` gives `fake-thumbnail:{page}:{width}`, which the panel's thumbnails show.
+  show. `GetThumbnailUrlAsync` gives `fake-thumbnail:{page}:{width}`, which the panel's thumbnails show, with `:dark`
+  after it while the pages are dark.
+- **Dark pages.** `PagesAreDark` tells whether the pages show dark, and `SetDarkThemeAsync(true)` stands in for the
+  app's dark theme when `PageColors` is `Theme`. In a browser test, read `data-page-colors` on the Playwright locator's
+  `Host`.
 - **Zoom.** The controller's zoom methods change the fake's zoom, between 10% and 1000%, and report it through
   `OnZoomChanged` and `PdfViewerController.Zoom`. A fit mode works out to `FitZoom`, 1 unless a test sets another.
 - **Passwords.** `SimulatePasswordRequiredAsync` asks for the opening document's password, as a protected file does,

@@ -11,15 +11,22 @@ const samples = 24;
 /** The darkest a channel of white paper gets in a scan. */
 const lightest = 190;
 
+/** Whether the paper is darker than the text, so light and dark change places. */
+export function isPaperDark({ paper, text }: PageColors, owner: Document): boolean {
+  return brightness(channelsOf(paper, owner)) < brightness(channelsOf(text, owner));
+}
+
 /**
  * Redraws a page's canvas so its white becomes the paper color and its black the text color, with each other color
  * between them keeping its hue. On paper darker than the text, light and dark change places. A photo keeps its own
  * colors, while an image that's mostly white, such as a scan, a chart or a signature, changes with the page.
  *
  * `images` holds six numbers for each image pdf.js drew: its top-left, bottom-left and top-right corners, as fractions
- * of the canvas's width and height.
+ * of the canvas's width and height. `photos` tells which of them are photos, for a canvas that shows only part of the
+ * page and so perhaps too little of an image to tell. Returns which are, as given or as worked out.
  */
-export function recolor(canvas: HTMLCanvasElement, colors: PageColors, images: ArrayLike<number>): void {
+export function recolor(canvas: HTMLCanvasElement, colors: PageColors, images: ArrayLike<number>,
+  photos?: readonly boolean[]): readonly boolean[] {
   const { width, height } = canvas;
   const original = canvas.ownerDocument.createElement("canvas");
   original.width = width;
@@ -36,7 +43,7 @@ export function recolor(canvas: HTMLCanvasElement, colors: PageColors, images: A
   context.resetTransform();
   const paper = channelsOf(colors.paper, canvas.ownerDocument);
   const text = channelsOf(colors.text, canvas.ownerDocument);
-  const dark = brightness(paper) < brightness(text);
+  const dark = isPaperDark(colors, canvas.ownerDocument);
   if (dark) {
     fill("difference", "#fff");
     // Gives each color its hue back, at its new lightness.
@@ -48,7 +55,8 @@ export function recolor(canvas: HTMLCanvasElement, colors: PageColors, images: A
   fill("multiply", to.map((channel, index) => Math.max(channel - from[index]!, 0)) as Channels);
   fill("lighter", from);
 
-  for (let index = 0; dark && index + 5 < images.length; index += 6) {
+  const found: boolean[] = [];
+  for (let index = 0; index + 5 < images.length; index += 6) {
     const corner = (at: number): DOMPoint =>
       new DOMPoint(images[index + at]! * width, images[index + at + 1]! * height);
     const [topLeft, bottomLeft, topRight] = [corner(0), corner(2), corner(4)];
@@ -56,7 +64,9 @@ export function recolor(canvas: HTMLCanvasElement, colors: PageColors, images: A
     const place = new DOMMatrix([topRight.x - topLeft.x, topRight.y - topLeft.y, bottomLeft.x - topLeft.x,
       bottomLeft.y - topLeft.y, topLeft.x, topLeft.y]);
     const [across, down] = [Math.hypot(place.a, place.b), Math.hypot(place.c, place.d)];
-    if (Math.min(across, down) >= 4 && !isMostlyWhite(original, place)) {
+    const photo = photos?.[found.length] ?? (Math.min(across, down) >= 4 && !isMostlyWhite(original, place));
+    found.push(photo);
+    if (photo) {
       // The pixels along the photo's edges are blended with the white around it, so there the darker of the photo and
       // the page shows, or a light line would.
       for (const [operation, margin] of [["darken", 1], ["source-over", -1]] as const) {
@@ -75,6 +85,7 @@ export function recolor(canvas: HTMLCanvasElement, colors: PageColors, images: A
   context.restore();
   // WebKit holds on to a canvas's memory until it shrinks.
   original.width = original.height = 0;
+  return found;
 }
 
 function isMostlyWhite(page: HTMLCanvasElement, place: DOMMatrix): boolean {
@@ -85,12 +96,18 @@ function isMostlyWhite(page: HTMLCanvasElement, place: DOMMatrix): boolean {
   context.drawImage(page, 0, 0);
   const { data } = context.getImageData(0, 0, samples, samples);
   let white = 0;
+  let shown = 0;
   for (let index = 0; index < data.length; index += 4) {
+    // The parts of the image off the page are transparent.
+    if (data[index + 3] === 0) {
+      continue;
+    }
+    shown++;
     if (Math.min(data[index]!, data[index + 1]!, data[index + 2]!) >= lightest) {
       white++;
     }
   }
-  return white > samples * samples / 2;
+  return white > shown / 2;
 }
 
 /** Reads any CSS color as red, green and blue, by painting it. */

@@ -60,7 +60,7 @@ document. A file input, stream or other URL source, such as a `data:` URL, shows
 | `data-pages-ahead` | In the single-page layout, the pages painted off screen ahead of a turn, in page order, such as `1 3`. Absent when there are none |
 | `data-zoom` | The zoom being displayed or rendered, with 1 meaning 100%. Absent until a page has been sized. The element's `zoom` property gives the same number |
 | `data-busy` | Present while a document is loading, a page turn is under way, a page is being fetched to mount, a mounted page is rendering, drawing its part in view sharper or extracting its text, or a search is reading the pages, and absent once the viewer is idle. Style `tb-pdf-viewer[data-busy]` to show a loading indicator |
-| `data-page-colors` | `dark` while the pages show as light text on dark paper, otherwise `original`. With the theme's colors asked for, it follows the CSS `color-scheme` around the viewer. A page being repainted keeps `data-page-state` at `rendering` until it shows the new colors |
+| `data-page-colors` | `dark` while the pages show as light text on dark paper, otherwise `original`. When the pages follow the theme, it changes with the CSS `color-scheme` around the viewer. The element's `pageColors` property sets which colors the pages show in: `original`, `dark` or `theme`. A page being repainted keeps `data-page-state` at `rendering` until it shows the new colors |
 | `data-tool` | `select`, `draw-rect`, `none`. Unless the `drawOverRegions` option is on, `draw-rect` treats regions as `select` does: a press on a region selects it and a drag moves it. Only a press elsewhere on the page draws. `draw-rect` shows no resize handles |
 | `data-tool-kind` | The kind the draw tool gives its regions. Present only while the draw tool is chosen with a kind |
 | `data-readonly` | `true` while the user is kept from selecting, drawing and editing regions, otherwise `false`. `data-tool` keeps showing the chosen tool meanwhile |
@@ -308,6 +308,7 @@ These are bubbling `CustomEvent`s on `<tb-pdf-viewer>`.
 | `tb-pdf-search-change` | `{ query, index, total, page }`, when a search has counted its matches, after each move to the next or previous match, even when there's one match or none, and when the search ends, with an empty `query`, `0` for `index` and `total`, and a `null` `page` |
 | `tb-pdf-wheel-zoom` | `{ zoom }`, once a zoom with Ctrl and the wheel has rested for 300 ms, or a two-finger pinch that zoomed has ended, with the zoom it ended at |
 | `tb-pdf-zoom-change` | `{ zoom, mode }`, when the zoom shown changes, whether set as a number, by a fit mode, or by the viewer's size changing under a fit mode. `mode` is `fit-width`, `fit-page` or `null` |
+| `tb-pdf-page-colors-change` | `{ dark }`, when the pages turn dark or back to the document's own colors, or the dark colors change |
 | `tb-pdf-error` | `{ code, message, documentFailed }`, where `code` is one of the `data-error-code` values when `documentFailed` is true. Otherwise it's `page` or `render` for a page that failed, or `command` for a rejected command from .NET. For a URL source, `network` also covers any other error from pdf.js, because it reports a refused connection as a generic error |
 
 Region changes fire when a gesture finishes, never during a drag. `sequence` counts every change to regions and
@@ -331,7 +332,10 @@ selection, so it tells which of two events is newer.
   at once can begin with the old tool. Wait for `data-tool` to show the new value first, and `data-tool-kind` when draw
   tools differ only in kind. The same goes for `ReadOnly` and `data-readonly`.
 - **Read the outline and thumbnails.** `getOutline()` gives the document's outline, and `thumbnail(page, width)` an
-  object URL of a page's image, which stays valid until the document closes.
+  object URL of a page's image, which stays valid until the document closes. `thumbnail(page, width, true)` draws it in
+  the colors the page shows in, dark ones included.
+- **Style every region.** The element's `regionStyle` property takes `{ color, fill, borderWidth, borderStyle }` for the
+  regions whose own style leaves them out.
 - **Wait for the password.** A document waiting for its password stays `data-document-state="loading"` until the
   provider set with `setPasswordProvider(incorrect => Promise<string | null>)` answers. `null` gives up, with
   `password-required`, and with no provider the document fails at once. The viewer itself never reports
