@@ -12,6 +12,7 @@ Familiar apps: Windows and macOS menus, VS Code's and Google Docs' menus
 - [x] Up and Down move through the items and wrap at the ends. `MenuTests.SubMenu_ShouldKeepTheKeysWithinEachList_WhenOpenedAndClosedWithTheArrowKeys`
 - [x] Home and End jump to the first and last item, and a letter to the next item that starts with it. `MenuTests.Menu_ShouldMoveFocusWithTheKeyboard_WhenOpen`
 - [x] Enter chooses the item, closes the menu and refocuses the trigger. `MenuTests.Menu_ShouldRunTheItemCloseAndRefocusTheTrigger_WhenAnItemIsChosenWithEnter`
+- [x] Holding Enter on an item chooses it once and leaves the menu closed; on the trigger or a submenu's item it only opens the list, and on a `KeepOpen` item it changes the item once. `MenuHeldEnterTests.Item_ShouldRunOnceAndLeaveTheMenuClosed_WhenEnterIsHeldOnIt`, `MenuHeldEnterTests.Menu_ShouldOpenAndRunNothing_WhenEnterIsHeldOnItsTrigger`, `MenuHeldEnterTests.SubMenu_ShouldOpenAndRunNothing_WhenEnterIsHeldOnItsItem`, `MenuHeldEnterTests.KeepOpenItem_ShouldChangeOnce_WhenEnterIsHeldOnIt`
 - [x] Space chooses the item too. `MenuTests.Menu_ShouldChooseTheItem_WhenSpaceIsPressed`
 - [x] Enter and Space follow a link item. `MenuTests.LinkItem_ShouldFollowItsAddress_WhenChosenWithEnterOrSpace`
 - [x] A disabled item can be reached, and Enter or Space on it does nothing. `MenuTests.Menu_ShouldFocusADisabledItemButNotChooseIt_WhenEnterOrSpaceIsPressed`

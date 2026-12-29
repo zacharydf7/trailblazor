@@ -54,6 +54,12 @@ export function createMenu(root, menu, options, events) {
     });
     // A trigger that's off, including one that stays focusable or is loading, opens nothing.
     const onTriggerKeyDown = event => {
+        // A held Enter acts once: it would close the menu it opened, or open it again after choosing an item.
+        if (event.key === 'Enter' && event.repeat) {
+            event.preventDefault();
+            return;
+        }
+
         if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
             || trigger.matches(':disabled, [aria-disabled="true"]')) {
             return;
@@ -109,6 +115,7 @@ export function createContextMenu(target, menu, events) {
     let openedAt = '';
     let press = null;
     let keyOpened = false;
+    let enterFromMenu = false;
     const lists = attachLists(menu, events, {
         place: () => keepAtPoint(menu, point),
         toggled: () => {},
@@ -183,6 +190,21 @@ export function createContextMenu(target, menu, events) {
 
         cancelPress();
         open(event.target, { x: event.clientX, y: event.clientY });
+    };
+    // An Enter still held from choosing an item would act on what the focus went back to, such as a button or a tree's
+    // row, so it's stopped on the way down.
+    const onHeldEnter = event => {
+        if (event.key !== 'Enter') {
+            return;
+        }
+
+        const inMenu = menu.contains(event.target);
+        if (!event.repeat) {
+            enterFromMenu = inMenu;
+        } else if (enterFromMenu && !inMenu) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
     };
     const onKeyDown = event => {
         if (!ownArea(event) || !(event.key === 'ContextMenu' || event.key === 'F10' && event.shiftKey)) {
@@ -263,6 +285,7 @@ export function createContextMenu(target, menu, events) {
     };
 
     target.addEventListener('contextmenu', onContextMenu);
+    target.addEventListener('keydown', onHeldEnter, true);
     target.addEventListener('keydown', onKeyDown);
     target.addEventListener('keyup', onKeyUp);
     target.addEventListener('pointerdown', onPointerDown);
@@ -283,6 +306,7 @@ export function createContextMenu(target, menu, events) {
             requestObserver.disconnect();
             lists.dispose();
             target.removeEventListener('contextmenu', onContextMenu);
+            target.removeEventListener('keydown', onHeldEnter, true);
             target.removeEventListener('keydown', onKeyDown);
             target.removeEventListener('keyup', onKeyUp);
             target.removeEventListener('pointerdown', onPointerDown);
@@ -411,6 +435,12 @@ function attachLists(menu, events, hooks) {
         }
     };
     const onMenuKeyDown = event => {
+        // A held Enter acts once, so it neither chooses an item over and over nor the first item of a list it opened.
+        if (event.key === 'Enter' && event.repeat) {
+            event.preventDefault();
+            return;
+        }
+
         // A key acts on what has focus now, so a pointer timer still running mustn't undo it.
         clearTimeout(hoverTimer);
         clearTimeout(grace?.timer);

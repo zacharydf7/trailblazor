@@ -188,6 +188,10 @@ page is built from both.
 
 ### Markup and behavior
 
+#### 2026-12-28
+
+- Holding Enter on an item of a `TbMenu` or a `TbContextMenu` chooses it once, and holding it on a menu's trigger only opens the menu. Before, a held Enter opened the menu again and chose its first item over and over, changed a `KeepOpen` item back and forth, and pressed the button a context menu was opened on (#1118).
+
 #### 2026-12-24
 
 - The packages work in an app on .NET 11 as well as .NET 10. Before, a `TbForm` there threw a `MissingMethodException` as it rendered, and a `double` such as 0.15 became 0.1499999999999999944 in a `TbSlider`'s value or a `[Range]` limit in `TbModelFields`, and matched no `decimal` 0.15 in `QueryGroup.ToExpression` (#1111).

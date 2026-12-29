@@ -10,6 +10,7 @@ Familiar apps: Windows and macOS context menus, VS Code's editor and explorer, G
 - [x] The contextmenu event some browsers fire for those keys, as the key is pressed or let go, doesn't move the menu. `ContextMenuTests.Key_ShouldOpenTheMenuBelowTheFocusedElementAndEscapeReturnFocus_WhenPressed`
 - [x] With `Disabled`, those keys are left to the browser, which opens its own menu. `ContextMenuTests.Key_ShouldBeLeftToTheBrowser_WhenTheContextMenuIsDisabled`
 - [x] Enter chooses the item, closes the menu and returns focus to where it was when the menu opened. `ContextMenuTests.Item_ShouldRunCloseAndReturnFocus_WhenChosenWithEnter`
+- [x] Holding Enter on an item chooses it once, and does nothing to the element focus goes back to, such as a button or a tree's row. `MenuHeldEnterTests.ContextMenu_ShouldRunTheItemOnceAndPressNothingElse_WhenEnterIsHeldOnIt`, `MenuHeldEnterTests.ContextMenu_ShouldLeaveTheTreeRowAsItWas_WhenEnterIsHeldOnAnItem`
 - [x] Escape closes a submenu first, then the menu, returning focus each time. `ContextMenuTests.Escape_ShouldCloseASubmenuFirstThenTheMenu_WhenPressedTwice`
 - [x] The arrows, Home, End, letters, Space, Tab, submenus and right-to-left keys work as in a menu. `menu.js`
 

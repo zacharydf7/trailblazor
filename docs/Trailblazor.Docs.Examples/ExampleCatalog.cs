@@ -17834,7 +17834,8 @@ public static class ExampleCatalog
                     + "pointer onto an item focuses it.") { When = "In the menu" },
                 new(["Home", "End"], "Jumps to the first or last item.") { When = "In the menu" },
                 new(["A letter"], "Jumps to the next item that starts with it.") { When = "In the menu" },
-                new(["Enter", "Space"], "Chooses the focused item, follows a link, or goes into a submenu.")
+                new(["Enter", "Space"], "Chooses the focused item, follows a link, or goes into a submenu. "
+                    + "Holding Enter chooses it once.")
                 {
                     When = "In the menu",
                 },
@@ -18104,7 +18105,8 @@ public static class ExampleCatalog
                     + "pointer onto an item focuses it.") { When = "In the menu" },
                 new(["Home", "End"], "Jumps to the first or last item.") { When = "In the menu" },
                 new(["A letter"], "Jumps to the next item that starts with it.") { When = "In the menu" },
-                new(["Enter", "Space"], "Chooses the focused item, follows a link, or goes into a submenu.")
+                new(["Enter", "Space"], "Chooses the focused item, follows a link, or goes into a submenu. "
+                    + "Holding Enter chooses it once.")
                 {
                     When = "In the menu",
                 },

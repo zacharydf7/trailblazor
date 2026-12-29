@@ -9,6 +9,7 @@ Familiar apps: the File, Edit and View menus of desktop apps, Google Docs' menus
 - [x] Tab reaches the bar once, at the menu it was last on, and Tab again leaves it. `MenubarTests.Menubar_ShouldMoveAlongTheBarWithTheArrowKeys_WhenTheBarHasFocus`
 - [x] Right and Left move along the bar and wrap around; Home and End go to its ends. `MenubarTests.Menubar_ShouldMoveAlongTheBarWithTheArrowKeys_WhenTheBarHasFocus`
 - [x] Down, Enter or Space opens a menu on its first item. `MenubarTests.Menubar_ShouldMoveToTheMenuBeside_WhenRightOrLeftIsPressedInAnOpenMenu`
+- [x] Holding Enter on a menu's name only opens the menu. `MenuHeldEnterTests.Menubar_ShouldOpenItsMenuAndRunNothing_WhenEnterIsHeldOnIt`
 - [x] Right and Left in an open menu close it and open the menu beside it, on its first item. `MenubarTests.Menubar_ShouldMoveToTheMenuBeside_WhenRightOrLeftIsPressedInAnOpenMenu`
 - [x] Escape closes the menu and goes back to its trigger on the bar. `MenubarTests.Menubar_ShouldMoveToTheMenuBeside_WhenRightOrLeftIsPressedInAnOpenMenu`
 - [x] In right-to-left text, Left moves to the next menu. `MenubarTests.Menubar_ShouldSwapTheArrows_WhenThePageIsRightToLeft`

@@ -1,0 +1,52 @@
+@page "/menu-held-enter"
+
+<div style="display: flex; gap: 2rem; align-items: flex-start; padding: 2rem">
+    <TbMenu Label="Trip">
+        <TbMenuItem OnClick="@(() => Log("sent"))">Send</TbMenuItem>
+        <TbMenuCheckboxItem KeepOpen Checked="_wrap" CheckedChanged="Wrap">Wrap lines</TbMenuCheckboxItem>
+        <TbSubMenu Label="Share">
+            <TbMenuItem OnClick="@(() => Log("emailed"))">Email</TbMenuItem>
+        </TbSubMenu>
+    </TbMenu>
+    <TbMenubar AriaLabel="Trail editor">
+        <TbMenu Label="Edit">
+            <TbMenuItem OnClick="@(() => Log("undone"))">Undo</TbMenuItem>
+        </TbMenu>
+    </TbMenubar>
+    <TbContextMenu AriaLabel="Trail actions">
+        <ChildContent>
+            <button type="button" @onclick="@(() => Log("pressed"))">Ridge loop</button>
+        </ChildContent>
+        <Items>
+            <TbMenuItem OnClick="@(() => Log("deleted"))">Delete</TbMenuItem>
+        </Items>
+    </TbContextMenu>
+    <TbContextMenu AriaLabel="Region actions">
+        <ChildContent>
+            <TbTreeView AriaLabel="Regions" Items="@_regions" ChildrenSelector="@(region => region.Trails)"
+                        KeySelector="@(region => region.Name)" ItemText="@(region => region.Name)"
+                        OnActivate="@((Region _) => Log("activated"))" />
+        </ChildContent>
+        <Items>
+            <TbMenuItem OnClick="@(() => Log("copied"))">Copy</TbMenuItem>
+        </Items>
+    </TbContextMenu>
+</div>
+<output>@_log</output>
+
+@code {
+    private readonly Region[] _regions = [new("Cascades", [new("Ridge loop", [])])];
+
+    private bool _wrap;
+    private string _log = "";
+
+    private void Log(string what) => _log += $"{what} ";
+
+    private void Wrap(bool wrap)
+    {
+        _wrap = wrap;
+        Log(wrap ? "wrapped" : "unwrapped");
+    }
+
+    private sealed record Region(string Name, Region[] Trails);
+}
