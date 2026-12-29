@@ -20,6 +20,7 @@ Trailblazor.PdfViewer.Testing.FakePdfPage.Name.init -> void
 Trailblazor.PdfViewer.Testing.FakePdfPage.Number.get -> int
 Trailblazor.PdfViewer.Testing.FakePdfPage.Number.init -> void
 Trailblazor.PdfViewer.Testing.FakePdfViewer
+Trailblazor.PdfViewer.Testing.FakePdfViewer.ChangeDarkColorsAsync() -> System.Threading.Tasks.Task!
 Trailblazor.PdfViewer.Testing.FakePdfViewer.Commands.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.Testing.FakePdfCommand!>!
 Trailblazor.PdfViewer.Testing.FakePdfViewer.CurrentPage.get -> int
 Trailblazor.PdfViewer.Testing.FakePdfViewer.DocumentBytes.get -> byte[]!

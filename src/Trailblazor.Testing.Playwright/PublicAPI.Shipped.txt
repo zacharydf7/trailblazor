@@ -929,6 +929,7 @@ Trailblazor.Testing.Playwright.TrailblazorPage.Badge(string? name = null) -> Tra
 Trailblazor.Testing.Playwright.TrailblazorPage.Banner(string? name = null) -> Trailblazor.Testing.Playwright.TbBannerLocator!
 Trailblazor.Testing.Playwright.TrailblazorPage.Breadcrumbs(string? name = null) -> Trailblazor.Testing.Playwright.TbBreadcrumbsLocator!
 Trailblazor.Testing.Playwright.TrailblazorPage.Browser.get -> Trailblazor.Testing.Playwright.TbBrowserLocator!
+Trailblazor.Testing.Playwright.TrailblazorPage.Button(Microsoft.Playwright.ILocator! button) -> Trailblazor.Testing.Playwright.TbButtonLocator!
 Trailblazor.Testing.Playwright.TrailblazorPage.Button(string! name) -> Trailblazor.Testing.Playwright.TbButtonLocator!
 Trailblazor.Testing.Playwright.TrailblazorPage.Calendar(Microsoft.Playwright.ILocator! calendar) -> Trailblazor.Testing.Playwright.TbCalendarLocator!
 Trailblazor.Testing.Playwright.TrailblazorPage.Calendar(string! label) -> Trailblazor.Testing.Playwright.TbCalendarLocator!
@@ -973,6 +974,7 @@ Trailblazor.Testing.Playwright.TrailblazorPage.InsertDivider(string! label) -> T
 Trailblazor.Testing.Playwright.TrailblazorPage.InteractiveAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TrailblazorPage.Kanban(string? name = null) -> Trailblazor.Testing.Playwright.TbKanbanLocator!
 Trailblazor.Testing.Playwright.TrailblazorPage.Lightbox(string? title = null) -> Trailblazor.Testing.Playwright.TbLightboxLocator!
+Trailblazor.Testing.Playwright.TrailblazorPage.Link(Microsoft.Playwright.ILocator! link) -> Trailblazor.Testing.Playwright.TbLinkLocator!
 Trailblazor.Testing.Playwright.TrailblazorPage.Link(string! name) -> Trailblazor.Testing.Playwright.TbLinkLocator!
 Trailblazor.Testing.Playwright.TrailblazorPage.List(string? name = null) -> Trailblazor.Testing.Playwright.TbListLocator!
 Trailblazor.Testing.Playwright.TrailblazorPage.ListBox(Microsoft.Playwright.ILocator! list) -> Trailblazor.Testing.Playwright.TbListBoxLocator!

@@ -947,6 +947,7 @@ Trailblazor.Testing.TrailblazorMarkup.BackToTop() -> Trailblazor.Testing.TbBackT
 Trailblazor.Testing.TrailblazorMarkup.Badge(string? name = null) -> Trailblazor.Testing.TbBadgeDriver!
 Trailblazor.Testing.TrailblazorMarkup.Banner(string? name = null) -> Trailblazor.Testing.TbBannerDriver!
 Trailblazor.Testing.TrailblazorMarkup.Breadcrumbs(string? name = null) -> Trailblazor.Testing.TbBreadcrumbsDriver!
+Trailblazor.Testing.TrailblazorMarkup.Button(System.Func<AngleSharp.Dom.IElement!>! button) -> Trailblazor.Testing.TbButtonDriver!
 Trailblazor.Testing.TrailblazorMarkup.Button(string! name) -> Trailblazor.Testing.TbButtonDriver!
 Trailblazor.Testing.TrailblazorMarkup.Calendar(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbCalendarDriver!
 Trailblazor.Testing.TrailblazorMarkup.Calendar(string! label) -> Trailblazor.Testing.TbCalendarDriver!
@@ -983,6 +984,7 @@ Trailblazor.Testing.TrailblazorMarkup.ErrorBoundary() -> Trailblazor.Testing.TbE
 Trailblazor.Testing.TrailblazorMarkup.FileUpload(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbFileUploadDriver!
 Trailblazor.Testing.TrailblazorMarkup.FileUpload(string! label) -> Trailblazor.Testing.TbFileUploadDriver!
 Trailblazor.Testing.TrailblazorMarkup.Form(string? name = null) -> Trailblazor.Testing.TbFormDriver!
+Trailblazor.Testing.TrailblazorMarkup.Grid(System.Func<AngleSharp.Dom.IElement!>! grid) -> Trailblazor.Testing.TbGridDriver!
 Trailblazor.Testing.TrailblazorMarkup.Grid(string? name = null) -> Trailblazor.Testing.TbGridDriver!
 Trailblazor.Testing.TrailblazorMarkup.Hotkey(string! keys) -> Trailblazor.Testing.TbHotkeyDriver!
 Trailblazor.Testing.TrailblazorMarkup.HotkeysHelp() -> Trailblazor.Testing.TbHotkeysHelpDriver!
@@ -990,6 +992,7 @@ Trailblazor.Testing.TrailblazorMarkup.InPlaceEditor(string! label) -> Trailblazo
 Trailblazor.Testing.TrailblazorMarkup.InsertDivider(string! label) -> Trailblazor.Testing.TbInsertDividerDriver!
 Trailblazor.Testing.TrailblazorMarkup.Kanban(string? name = null) -> Trailblazor.Testing.TbKanbanDriver!
 Trailblazor.Testing.TrailblazorMarkup.Lightbox(string? title = null) -> Trailblazor.Testing.TbLightboxDriver!
+Trailblazor.Testing.TrailblazorMarkup.Link(System.Func<AngleSharp.Dom.IElement!>! link) -> Trailblazor.Testing.TbLinkDriver!
 Trailblazor.Testing.TrailblazorMarkup.Link(string! name) -> Trailblazor.Testing.TbLinkDriver!
 Trailblazor.Testing.TrailblazorMarkup.List(string? name = null) -> Trailblazor.Testing.TbListDriver!
 Trailblazor.Testing.TrailblazorMarkup.ListBox(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbListBoxDriver!
@@ -998,6 +1001,7 @@ Trailblazor.Testing.TrailblazorMarkup.MarkdownEditor(System.Func<AngleSharp.Dom.
 Trailblazor.Testing.TrailblazorMarkup.MarkdownEditor(string! label) -> Trailblazor.Testing.TbMarkdownEditorDriver!
 Trailblazor.Testing.TrailblazorMarkup.MentionInput(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbMentionInputDriver!
 Trailblazor.Testing.TrailblazorMarkup.MentionInput(string! label) -> Trailblazor.Testing.TbMentionInputDriver!
+Trailblazor.Testing.TrailblazorMarkup.Menu(System.Func<AngleSharp.Dom.IElement!>! trigger) -> Trailblazor.Testing.TbMenuDriver!
 Trailblazor.Testing.TrailblazorMarkup.Menu(string! trigger) -> Trailblazor.Testing.TbMenuDriver!
 Trailblazor.Testing.TrailblazorMarkup.Menubar(string? name = null) -> Trailblazor.Testing.TbMenubarDriver!
 Trailblazor.Testing.TrailblazorMarkup.MultiSlider(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbMultiSliderDriver!
@@ -1039,6 +1043,7 @@ Trailblazor.Testing.TrailblazorMarkup.Statistic(string! label) -> Trailblazor.Te
 Trailblazor.Testing.TrailblazorMarkup.Stepper(string? name = null) -> Trailblazor.Testing.TbStepperDriver!
 Trailblazor.Testing.TrailblazorMarkup.Switch(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbCheckboxDriver!
 Trailblazor.Testing.TrailblazorMarkup.Switch(string! label) -> Trailblazor.Testing.TbCheckboxDriver!
+Trailblazor.Testing.TrailblazorMarkup.Tabs(System.Func<AngleSharp.Dom.IElement!>! tabs) -> Trailblazor.Testing.TbTabsDriver!
 Trailblazor.Testing.TrailblazorMarkup.Tabs(string? name = null) -> Trailblazor.Testing.TbTabsDriver!
 Trailblazor.Testing.TrailblazorMarkup.TagInput(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbTagInputDriver!
 Trailblazor.Testing.TrailblazorMarkup.TagInput(string! label) -> Trailblazor.Testing.TbTagInputDriver!
@@ -1056,6 +1061,7 @@ Trailblazor.Testing.TrailblazorMarkup.Tooltip(string! trigger) -> Trailblazor.Te
 Trailblazor.Testing.TrailblazorMarkup.Tour() -> Trailblazor.Testing.TbTourDriver!
 Trailblazor.Testing.TrailblazorMarkup.TransferList(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbTransferListDriver!
 Trailblazor.Testing.TrailblazorMarkup.TransferList(string! label) -> Trailblazor.Testing.TbTransferListDriver!
+Trailblazor.Testing.TrailblazorMarkup.Tree(System.Func<AngleSharp.Dom.IElement!>! tree) -> Trailblazor.Testing.TbTreeDriver!
 Trailblazor.Testing.TrailblazorMarkup.Tree(string? name = null) -> Trailblazor.Testing.TbTreeDriver!
 Trailblazor.Testing.TrailblazorMarkup.TreeSelect(System.Func<AngleSharp.Dom.IElement!>! field) -> Trailblazor.Testing.TbTreeSelectDriver!
 Trailblazor.Testing.TrailblazorMarkup.TreeSelect(string! label) -> Trailblazor.Testing.TbTreeSelectDriver!

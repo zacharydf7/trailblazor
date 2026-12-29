@@ -1,7 +1,1 @@
 #nullable enable
-Trailblazor.Testing.TrailblazorMarkup.Button(System.Func<AngleSharp.Dom.IElement!>! button) -> Trailblazor.Testing.TbButtonDriver!
-Trailblazor.Testing.TrailblazorMarkup.Grid(System.Func<AngleSharp.Dom.IElement!>! grid) -> Trailblazor.Testing.TbGridDriver!
-Trailblazor.Testing.TrailblazorMarkup.Link(System.Func<AngleSharp.Dom.IElement!>! link) -> Trailblazor.Testing.TbLinkDriver!
-Trailblazor.Testing.TrailblazorMarkup.Menu(System.Func<AngleSharp.Dom.IElement!>! trigger) -> Trailblazor.Testing.TbMenuDriver!
-Trailblazor.Testing.TrailblazorMarkup.Tabs(System.Func<AngleSharp.Dom.IElement!>! tabs) -> Trailblazor.Testing.TbTabsDriver!
-Trailblazor.Testing.TrailblazorMarkup.Tree(System.Func<AngleSharp.Dom.IElement!>! tree) -> Trailblazor.Testing.TbTreeDriver!

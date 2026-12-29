@@ -4461,6 +4461,8 @@ Trailblazor.TbCard.Title.get -> string?
 Trailblazor.TbCard.Title.set -> void
 Trailblazor.TbCard.TitleContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbCard.TitleContent.set -> void
+Trailblazor.TbCard.TitleId.get -> string?
+Trailblazor.TbCard.TitleId.set -> void
 Trailblazor.TbCarousel
 Trailblazor.TbCarousel.ActiveIndex.get -> int
 Trailblazor.TbCarousel.ActiveIndex.set -> void

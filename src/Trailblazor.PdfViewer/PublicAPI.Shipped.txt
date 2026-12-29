@@ -244,12 +244,15 @@ Trailblazor.PdfViewer.PdfViewerController.DownloadAsync(string? fileName = null)
 Trailblazor.PdfViewer.PdfViewerController.GetOutlineAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.PdfOutlineItem!>!>!
 Trailblazor.PdfViewer.PdfViewerController.GetPageInfoAsync(int page, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Trailblazor.PdfViewer.PageInfo!>!
 Trailblazor.PdfViewer.PdfViewerController.GetSelectedRegionIdsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+Trailblazor.PdfViewer.PdfViewerController.GetShownThumbnailUrlAsync(int page, int width, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
 Trailblazor.PdfViewer.PdfViewerController.GetThumbnailUrlAsync(int page, int width, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
 Trailblazor.PdfViewer.PdfViewerController.GoToPageAsync(int page, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Trailblazor.PdfViewer.PdfViewerController.IsDocumentOpen.get -> bool
 Trailblazor.PdfViewer.PdfViewerController.MoveRegionByAsync(string! id, double deltaX, double deltaY) -> System.Threading.Tasks.Task!
 Trailblazor.PdfViewer.PdfViewerController.NextMatchAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Trailblazor.PdfViewer.PdfSearchResult!>!
 Trailblazor.PdfViewer.PdfViewerController.PageCount.get -> int
+Trailblazor.PdfViewer.PdfViewerController.PagesAreDark.get -> bool
+Trailblazor.PdfViewer.PdfViewerController.PagesRecolored -> System.Action?
 Trailblazor.PdfViewer.PdfViewerController.PdfViewerController() -> void
 Trailblazor.PdfViewer.PdfViewerController.PreviousMatchAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Trailblazor.PdfViewer.PdfSearchResult!>!
 Trailblazor.PdfViewer.PdfViewerController.PrintAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
@@ -404,6 +407,8 @@ Trailblazor.PdfViewer.PdfViewerOptions.WheelZoom.get -> bool
 Trailblazor.PdfViewer.PdfViewerOptions.WheelZoom.init -> void
 Trailblazor.PdfViewer.PdfViewerShortcuts
 Trailblazor.PdfViewer.PdfViewerShortcuts.<Clone>$() -> Trailblazor.PdfViewer.PdfViewerShortcuts!
+Trailblazor.PdfViewer.PdfViewerShortcuts.DarkPages.get -> string?
+Trailblazor.PdfViewer.PdfViewerShortcuts.DarkPages.init -> void
 Trailblazor.PdfViewer.PdfViewerShortcuts.Download.get -> string?
 Trailblazor.PdfViewer.PdfViewerShortcuts.Download.init -> void
 Trailblazor.PdfViewer.PdfViewerShortcuts.Draw.get -> string?
