@@ -89,8 +89,13 @@ internal sealed class WrittenType
 
     private static byte[]? Flags(IEnumerable<CustomAttributeData> attributes, string name) => attributes
         .Where(attribute => attribute.AttributeType.Name == name)
-        .Select(attribute => attribute.ConstructorArguments[0].Value is byte every ? [every]
-            : ((IEnumerable<CustomAttributeTypedArgument>)attribute.ConstructorArguments[0].Value!)
-                .Select(flag => (byte)flag.Value!).ToArray())
+        .Select(attribute => attribute.ConstructorArguments[0].Value switch
+        {
+            byte every => [every],
+            // What WebAssembly's runtime gives for an array, where the desktop's gives an argument for each byte.
+            byte[] flags => flags,
+            IEnumerable<CustomAttributeTypedArgument> flags => flags.Select(flag => (byte)flag.Value!).ToArray(),
+            var other => throw new InvalidOperationException($"{name} holds a {other?.GetType()}."),
+        })
         .FirstOrDefault();
 }
