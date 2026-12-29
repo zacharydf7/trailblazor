@@ -68,12 +68,24 @@ internal sealed class ScriptCalls(IServiceProvider services, Func<Func<Task>, Ta
         .FirstOrDefault(frame => frame.TitleId == dialog.GetAttribute("aria-labelledby")),
         "The dialog's script hasn't attached, as it does once the dialog renders interactively.");
 
-    // The events the menu script calls back for the menu that opens the list with this id.
-    public MenuEvents Menu(string? listId) => Attached(() => Js.Invocations["createMenu"]
-        .Select(call => call.Arguments.ElementAtOrDefault(3) as DotNetObjectReference<MenuEvents>)
-        .Where(handed => handed is not null && IsLive(handed)).Select(handed => handed!.Value)
-        .LastOrDefault(events => events.ListId == listId),
+    // The events the menu script calls back for the menu or context menu with this list id.
+    public MenuEvents Menu(string? listId) => Attached(() => AttachedMenu(listId),
         "The menu's script hasn't attached, as it does once the menu renders interactively.");
+
+    // Clicks an item of the open menu with this list id. As in a browser, the menu closes once the item's handler has
+    // started, without waiting for it. A menu the handler removed reports nothing, as in WebAssembly.
+    public async Task CloseMenuAfterAsync(string? listId, Func<Task> click)
+    {
+        var choosing = click();
+        await InvokeAsync(() => AttachedMenu(listId)?.OnToggle(false) ?? Task.CompletedTask);
+        await choosing;
+    }
+
+    private MenuEvents? AttachedMenu(string? listId) => Js.Invocations["createMenu"]
+        .Concat(Js.Invocations["createContextMenu"])
+        .Select(call => call.Arguments.OfType<DotNetObjectReference<MenuEvents>>().SingleOrDefault())
+        .Where(handed => handed is not null && IsLive(handed)).Select(handed => handed!.Value)
+        .LastOrDefault(events => events.ListId == listId);
 
     // What the chart script tells the chart whose plot has this id, as a point is activated.
     public ChartEvents Chart(string? plotId) => Attached(() => Js.Invocations["attachChart"]

@@ -54,6 +54,7 @@ Familiar apps: Windows and macOS context menus, VS Code's editor and explorer, G
 ## Testing helpers
 
 - [x] The menu counts each open and close in `data-open-commits` on its list once the app's `OpenChanged` has finished, and Playwright's `ChooseAsync` waits for it as the menu opens and as the choice closes it, unless the item has `KeepOpen`. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenAPopupsOpenChangedIsSlow`
+- [x] In bUnit, `ChooseAsync` raises `OpenChanged` as the menu opens and as the choice closes it; a `KeepOpen` item leaves it open until the next right-click. `TrailblazorMarkupTests.ContextMenu_ShouldTellTheAppItOpenedAndClosed_WhenItemsAreChosen`
 
 ## Not applicable
 

@@ -17946,6 +17946,9 @@ public static class ExampleCatalog
                 "In Playwright, `OpenAsync()`, `CloseAsync()` and `ChooseAsync` also return once your `OpenChanged` "
                     + "has finished, which the menu counts in `data-open-commits`; a `KeepOpen` item leaves the menu "
                     + "open, so there's no close to wait for.",
+                "In bUnit, `ChooseAsync` clicks an item whether the menu is open or not. An open menu then closes, "
+                    + "unless the item has `KeepOpen`. As in the browser, `OpenChanged` is raised once the item's "
+                    + "handler has started, without waiting for it to finish.",
                 "With `AttachOnFirstUse`, the items are on the page, and the trigger gets `data-ready`, only once the "
                     + "trigger is first focused, pointed at or clicked. The helpers in both packages see to that "
                     + "themselves; a test that finds the items another way focuses the trigger first.",
@@ -18182,8 +18185,9 @@ public static class ExampleCatalog
                     + "counts in `data-commits`.",
                 "It also waits for your `OpenChanged` as the menu opens and as the choice closes it, which the menu "
                     + "counts in `data-open-commits`.",
-                "In bUnit, `await cut.Tb().ContextMenu().On(\"Ridge loop\").ChooseAsync(\"Remove\")` draws the items "
-                    + "for that key and clicks one.",
+                "In bUnit, `await cut.Tb().ContextMenu().On(\"Ridge loop\").ChooseAsync(\"Remove\")` opens the "
+                    + "menu for that key, clicks the item and closes the menu, raising `OpenChanged` both times. An "
+                    + "item with `KeepOpen` leaves it open.",
                 "By hand, right-click with `ClickAsync(new() { Button = MouseButton.Right })`, then find the menu "
                     + "with `GetByRole(AriaRole.Menu, new() { Name = \"Map actions\" })` and its items by role, as in "
                     + "a [menu](components/menu).",

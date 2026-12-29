@@ -1,0 +1,12 @@
+@page "/menu-close"
+
+<TbMenu Label="Message" OpenChanged="@(open => Log(open ? "opened" : "closed"))">
+    <TbMenuItem OnClick="@(() => Log("resent"))">Resend</TbMenuItem>
+</TbMenu>
+<output>@_log</output>
+
+@code {
+    private string _log = "";
+
+    private void Log(string what) => _log += $"{what} ";
+}

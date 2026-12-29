@@ -23,9 +23,10 @@ public sealed class TbContextMenuDriver
 
     /// <summary>Opens the menu as a right-click would and clicks the item with this name, through the submenus named
     /// before it, as in <c>ChooseAsync("Move to", "Archive")</c>. A link item also takes the test's
-    /// <c>NavigationManager</c> to its address, unless it opens in a new tab. Throws for a disabled context menu or
-    /// item, a key or name it doesn't have, a <c>KeyedOnly</c> one opened without a key, or a static page, where the
-    /// browser's own menu opens instead.</summary>
+    /// <c>NavigationManager</c> to its address, unless it opens in a new tab. The menu closes once the
+    /// item's handler has started, unless the item has <c>KeepOpen</c>. Throws for a disabled context menu or item, a
+    /// key or name it doesn't have, a <c>KeyedOnly</c> one opened without a key, or a static page, where the browser's
+    /// own menu opens instead.</summary>
     public async Task ChooseAsync(params string[] path)
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
@@ -53,13 +54,21 @@ public sealed class TbContextMenuDriver
             throw new InvalidOperationException($"The context menu has no element with the key \"{_key}\".");
         }
 
+        // If an item kept the menu open, a right-click closes it, then opens it again.
+        var events = _scripts.Menu(Menu(target).Id);
+        if (Menu(target).HasAttribute("data-open"))
+        {
+            await _scripts.InvokeAsync(() => events.OnToggle(false));
+        }
+
         // The menu's script asks for another key's items the same way before it shows them.
         if (Menu(target).GetAttribute("data-key") != _key)
         {
             await target.TriggerEventAsync("ontbcontextmenuopen", new ContextMenuOpenEventArgs { Key = _key });
-            target = _find();
         }
 
+        await _scripts.InvokeAsync(() => events.OnToggle(true));
+        target = _find();
         var list = Menu(target);
         foreach (var name in path[..^1])
         {
@@ -68,7 +77,7 @@ public sealed class TbContextMenuDriver
         }
 
         var item = TbMenuDriver.Find(list, path[^1], TbMenuDriver.Items, "item");
-        await TbMenuDriver.ClickAsync(target, item);
+        await TbMenuDriver.ChooseItemAsync(_scripts, target, Menu(target), item);
         _scripts.Follow(item);
     }
 

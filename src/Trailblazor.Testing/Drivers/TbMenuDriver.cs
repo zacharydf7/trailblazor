@@ -34,14 +34,15 @@ public sealed class TbMenuDriver
 
     /// <summary>Clicks the item with this name, through the submenus named before it, as in
     /// <c>ChooseAsync("Export", "PDF")</c>. A checkbox or radio item is clicked the same way, and a link item also
-    /// takes the test's <c>NavigationManager</c> to its address, unless it opens in a new tab. Throws for a disabled
-    /// menu or item, a name the menu doesn't have, or a button item on a static page, where only links work.</summary>
+    /// takes the test's <c>NavigationManager</c> to its address, unless it opens in a new tab. An open menu closes once
+    /// the item's handler has started, unless the item has <c>KeepOpen</c>. Throws for a disabled menu or item, a name
+    /// the menu doesn't have, or a button item on a static page, where only links work.</summary>
     public async Task ChooseAsync(params string[] path)
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
         var trigger = await DrawnAsync(EnabledTrigger);
         var item = Find(ListAt(trigger, path[..^1]), path[^1], Items, "item");
-        await ClickAsync(trigger, item);
+        await ChooseItemAsync(_scripts, trigger, ListOf(trigger), item);
         _scripts.Follow(item);
     }
 
@@ -77,6 +78,11 @@ public sealed class TbMenuDriver
 
         return list;
     }
+
+    // The script closes an open menu when an item is chosen, except one that keeps it open.
+    internal static Task ChooseItemAsync(ScriptCalls scripts, IElement trigger, IElement menu, IElement item) =>
+        menu.HasAttribute("data-open") && !item.HasAttribute("data-keep-open")
+            ? scripts.CloseMenuAfterAsync(menu.Id, () => ClickAsync(trigger, item)) : ClickAsync(trigger, item);
 
     internal static Task ClickAsync(IElement trigger, IElement item)
     {

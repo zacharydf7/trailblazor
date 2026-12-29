@@ -16,7 +16,7 @@
     @ChildContent
     @* data-open is set in the render that draws the items as the menu opens, and data-key and data-request name the key
        and request those items were drawn for. *@
-    <div @ref="_menu" popover="manual" role="menu" aria-label="@AriaLabel" data-part="menu"
+    <div @ref="_menu" id="@MenuId" popover="manual" role="menu" aria-label="@AriaLabel" data-part="menu"
          data-key="@(_context.Key ?? "")" data-request="@_request" data-open="@(_open ? "" : null)"
          data-commits="@(RendererInfo.IsInteractive ? Commits.Count : null)"
          data-open-commits="@(RendererInfo.IsInteractive ? _openCommits : null)"
@@ -91,6 +91,8 @@
     [Inject]
     private IServiceProvider Services { get; set; } = default!;
 
+    private string MenuId => field ??= $"tb-context-menu-{ElementIds.For(Services).Next()}-list";
+
     private ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
 
     private MenuCommits Commits => _commits ??= new(() => _ = InvokeAsync(StateHasChanged));
@@ -112,7 +114,7 @@
                 return;
             }
 
-            _events = DotNetObjectReference.Create(new MenuEvents(DispatchExceptionAsync, OnToggleAsync));
+            _events = DotNetObjectReference.Create(new MenuEvents(DispatchExceptionAsync, OnToggleAsync, MenuId));
             var handle = await module.InvokeAsync<IJSObjectReference?>("createContextMenu", _target, _menu, _events);
             if (handle is not null && _disposed)
             {

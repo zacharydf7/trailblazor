@@ -339,13 +339,14 @@
                     <tr>
                         <th scope="row"><code>Menu(trigger).ChooseAsync(path)</code></th>
                         <td>
-                            Clicks a menu or speed dial item by its name, through the submenus named before it,
-                            and throws for a disabled menu or item. A link item also takes the test's
-                            <code>NavigationManager</code> to its address, unless it opens in a new tab.
-                            <code>OpenAsync()</code> and
-                            <code>CloseAsync()</code> open and close the menu, <code>IsOpen</code> reads whether
-                            it's open, <code>IsChecked(path)</code> reads whether a checkbox or radio item is
-                            checked, and <code>IsDisabled(path)</code> whether an item is disabled.
+                            Clicks a menu or speed dial item by its name, through the submenus named before it, and
+                            throws for a disabled menu or item. An open menu then closes and raises
+                            <code>OpenChanged</code>, unless the item has <code>KeepOpen</code>. A link item also takes
+                            the test's <code>NavigationManager</code> to its address, unless it opens in a new tab.
+                            <code>OpenAsync()</code> and <code>CloseAsync()</code> open and close the menu,
+                            <code>IsOpen</code> reads whether it's open, <code>IsChecked(path)</code> reads whether a
+                            checkbox or radio item is checked, and <code>IsDisabled(path)</code> whether an item is
+                            disabled.
                         </td>
                     </tr>
                     <tr>
@@ -390,9 +391,9 @@
                         <th scope="row"><code>ContextMenu(name).On(key).ChooseAsync(path)</code></th>
                         <td>
                             Opens the menu for the element with this <code>data-context-key</code>, or, without
-                            <code>On</code>, for the rest of the area, and clicks an item as <code>Menu</code> does. The
-                            name is the menu's <code>AriaLabel</code> and can be left out when the markup has only one
-                            context menu.
+                            <code>On</code>, for the rest of the area, and clicks an item as <code>Menu</code> does,
+                            raising <code>OpenChanged</code> as the menu opens and closes. The name is the menu's
+                            <code>AriaLabel</code> and can be left out when the markup has only one context menu.
                         </td>
                     </tr>
                     <tr>

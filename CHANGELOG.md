@@ -190,6 +190,7 @@ page is built from both.
 
 #### 2026-12-28
 
+- In bUnit, choosing an item of an open `TbMenu` with `ChooseAsync` closes the menu, so `IsOpen` is false, and raises `OpenChanged` with false. Choosing an item of a `TbContextMenu` raises `OpenChanged` as the menu opens and again as it closes, and counts the use of a menu with a `TelemetryName`. Both work as in the browser, and an item with `KeepOpen` leaves the menu open. Before, a `TbMenu` stayed open and a `TbContextMenu` never raised `OpenChanged`. A test that closes the menu itself after a choice can drop that line, and one that counts `OpenChanged` calls or a context menu's uses needs to expect the new ones (#1120).
 - Holding Enter on an item of a `TbMenu` or a `TbContextMenu` chooses it once, and holding it on a menu's trigger only opens the menu. Before, a held Enter opened the menu again and chose its first item over and over, changed a `KeepOpen` item back and forth, and pressed the button a context menu was opened on (#1118).
 
 #### 2026-12-24

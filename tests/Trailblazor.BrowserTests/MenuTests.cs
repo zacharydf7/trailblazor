@@ -8,6 +8,16 @@ namespace Trailblazor.BrowserTests;
 public class MenuTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task OpenChanged_ShouldBeRaisedAfterTheItemsHandlerStarts_WhenAnItemIsChosen(string browser)
+    {
+        var page = await OpenAsync(browser, "/menu-close");
+
+        await page.Tb().Menu("Message").ChooseAsync("Resend");
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("opened resent closed");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task CloseAsync_ShouldCloseTheMenu_WhenOneOfItsSubmenusIsOpen(string browser)
     {
         var page = await OpenAsync(browser, "/examples/menu");

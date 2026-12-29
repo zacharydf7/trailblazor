@@ -1727,6 +1727,66 @@ public class TrailblazorMarkupTests : BunitContext
         Assert.Equal([true, false], heard);
     }
 
+    [Theory]
+    [InlineData("Resend", new[] { "opened", "resent", "closed" })]
+    [InlineData("Share/Email", new[] { "opened", "emailed", "closed" })]
+    [InlineData("Wrap lines", new[] { "opened", "closed" })]
+    [InlineData("Show hidden", new[] { "opened" })]
+    public async Task Menu_ShouldCloseUnlessTheItemKeepsItOpen_WhenAnItemOfTheOpenMenuIsChosen(string path,
+        string[] expected)
+    {
+        var heard = new List<string>();
+        var cut = Render<TbMenu>(parameters => parameters.Add(menu => menu.Label, "Actions")
+            .Add(menu => menu.OpenChanged, open => heard.Add(open ? "opened" : "closed"))
+            .AddChildContent<TbMenuItem>(item => item.Add(i => i.OnClick, () => heard.Add("resent"))
+                .AddChildContent("Resend"))
+            .AddChildContent<TbSubMenu>(sub => sub.Add(menu => menu.Label, "Share")
+                .AddChildContent<TbMenuItem>(item => item.Add(i => i.OnClick, () => heard.Add("emailed"))
+                    .AddChildContent("Email")))
+            .AddChildContent<TbMenuCheckboxItem>(item => item.AddChildContent("Wrap lines"))
+            .AddChildContent<TbMenuCheckboxItem>(item => item.Add(i => i.KeepOpen, true)
+                .AddChildContent("Show hidden")));
+        var menu = cut.Tb().Menu("Actions");
+
+        await menu.OpenAsync();
+        await menu.ChooseAsync(path.Split('/'));
+
+        Assert.Equal(expected, heard);
+        Assert.Equal(!expected.Contains("closed"), menu.IsOpen);
+    }
+
+    [Fact]
+    public async Task Menu_ShouldCloseWhileTheItemsHandlerStillRuns_WhenTheHandlerIsSlow()
+    {
+        var sending = new TaskCompletionSource();
+        var cut = Render<TbMenu>(parameters => parameters.Add(menu => menu.Label, "Actions")
+            .AddChildContent<TbMenuItem>(item => item.Add(i => i.OnClick, () => sending.Task)
+                .AddChildContent("Resend")));
+        var menu = cut.Tb().Menu("Actions");
+
+        await menu.OpenAsync();
+        var choosing = menu.ChooseAsync("Resend");
+        cut.WaitForAssertion(() => Assert.False(menu.IsOpen));
+
+        Assert.False(choosing.IsCompleted);
+        sending.SetResult();
+        await choosing;
+    }
+
+    [Fact]
+    public async Task Menu_ShouldReportNoClose_WhenTheItemsHandlerRemovesTheMenu()
+    {
+        var heard = new List<bool>();
+        var cut = Render<RemovableMenu>(parameters => parameters.Add(row => row.OpenChanged, heard.Add));
+        var menu = cut.Tb().Menu("Actions");
+
+        await menu.OpenAsync();
+        await menu.ChooseAsync("Delete");
+
+        Assert.Empty(cut.FindComponents<TbMenu>());
+        Assert.Equal([true], heard);
+    }
+
     [Fact]
     public async Task Menu_ShouldReadAndChooseItsItems_WhenItAttachesOnFirstUse()
     {
@@ -1916,6 +1976,63 @@ public class TrailblazorMarkupTests : BunitContext
             () => cut.Tb().ContextMenu().ChooseAsync("Rename"));
 
         Assert.Contains("Expected one context menu, found 2", failure.Message);
+    }
+
+    [Theory]
+    [InlineData(false, new[] { "opened", "chosen", "closed", "opened", "chosen", "closed" })]
+    [InlineData(true, new[] { "opened", "chosen", "closed", "opened", "chosen" })]
+    public async Task ContextMenu_ShouldTellTheAppItOpenedAndClosed_WhenItemsAreChosen(bool keepOpen, string[] expected)
+    {
+        var heard = new List<string>();
+        var cut = Render<TbContextMenu>(parameters => parameters
+            .Add(menu => menu.OpenChanged, open => heard.Add(open ? "opened" : "closed"))
+            .AddChildContent("<p data-context-key=\"ridge\">Ridge loop</p>").Add(menu => menu.Items, _ => builder =>
+            {
+                builder.OpenComponent<TbMenuCheckboxItem>(0);
+                builder.AddAttribute(1, nameof(TbMenuCheckboxItem.KeepOpen), keepOpen);
+                builder.AddAttribute(2, nameof(TbMenuCheckboxItem.CheckedChanged),
+                    EventCallback.Factory.Create<bool>(this, () => heard.Add("chosen")));
+                builder.AddAttribute(3, nameof(TbMenuCheckboxItem.ChildContent),
+                    (RenderFragment)(text => text.AddContent(0, "Show distance")));
+                builder.CloseComponent();
+            }));
+
+        await cut.Tb().ContextMenu().ChooseAsync("Show distance");
+        await cut.Tb().ContextMenu().On("ridge").ChooseAsync("Show distance");
+
+        Assert.Equal(expected, heard);
+        Assert.Equal(keepOpen, cut.Find("[role=menu]").HasAttribute("data-open"));
+    }
+
+    // A menu whose Delete item removes it.
+    private sealed class RemovableMenu : ComponentBase
+    {
+        private bool _removed;
+
+        [Parameter]
+        public EventCallback<bool> OpenChanged { get; set; }
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            if (_removed)
+            {
+                return;
+            }
+
+            builder.OpenComponent<TbMenu>(0);
+            builder.AddAttribute(1, nameof(TbMenu.Label), "Actions");
+            builder.AddAttribute(2, nameof(TbMenu.OpenChanged), OpenChanged);
+            builder.AddAttribute(3, nameof(TbMenu.ChildContent), (RenderFragment)(items =>
+            {
+                items.OpenComponent<TbMenuItem>(0);
+                items.AddAttribute(1, nameof(TbMenuItem.OnClick),
+                    EventCallback.Factory.Create<MouseEventArgs>(this, () => _removed = true));
+                items.AddAttribute(2, nameof(TbMenuItem.ChildContent),
+                    (RenderFragment)(text => text.AddContent(0, "Delete")));
+                items.CloseComponent();
+            }));
+            builder.CloseComponent();
+        }
     }
 
     private IRenderedComponent<TbContextMenu> RenderContextMenu(List<string> clicked, bool disabled = false)
