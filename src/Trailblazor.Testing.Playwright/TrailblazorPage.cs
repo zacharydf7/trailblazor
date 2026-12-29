@@ -1300,7 +1300,8 @@ public sealed class TbAutocompleteLocator(ILocator scope, ILocator field) : TbFi
         await (await ListboxAsync()).EvaluateAsync<string[]>(Choices.OptionNames);
 
     /// <summary>The suggestion with this name, whether it's disabled and chosen, and the group it's in. Throws if no
-    /// suggestion or more than one has this name.</summary>
+    /// suggestion or more than one has this name. One drawn by an <c>ItemTemplate</c> or as columns can also be found by
+    /// its <c>ItemText</c>.</summary>
     public async Task<OptionInfo> SuggestionAsync(string name) =>
         await Choices.DescribeAsync(await ListboxAsync(), name, skipsUse: true);
 
@@ -1309,10 +1310,10 @@ public sealed class TbAutocompleteLocator(ILocator scope, ILocator field) : TbFi
     public async Task TypeAsync(string text) => await TypeAndSearchAsync(text);
 
     /// <summary>Types the text, waits for the suggestions, and chooses the option with this name, which in a
-    /// <c>FreeText</c> field can be the one that takes the typed text, such as "Use “Bear Creek”". It waits until the
-    /// field has taken it and the app's <c>ValueChanged</c>, <c>OnTextChanged</c> and <c>OpenChanged</c> have run. A
-    /// statically rendered field is a plain input, which just gets the text. It throws for a disabled
-    /// suggestion.</summary>
+    /// <c>FreeText</c> field can be the one that takes the typed text, such as "Use “Bear Creek”". A suggestion drawn by
+    /// an <c>ItemTemplate</c> or as columns can also be found by its <c>ItemText</c>. It waits until the field has taken
+    /// it and the app's <c>ValueChanged</c>, <c>OnTextChanged</c> and <c>OpenChanged</c> have run. A statically rendered
+    /// field is a plain input, which just gets the text. It throws for a disabled suggestion.</summary>
     public async Task ChooseAsync(string text, string option)
     {
         if (!await TypeAndSearchAsync(text))
@@ -1330,7 +1331,7 @@ public sealed class TbAutocompleteLocator(ILocator scope, ILocator field) : TbFi
         // and its id, which ends the wait too.
         await HandledAsync(listbox, async () =>
         {
-            await listbox.GetByRole(AriaRole.Option, new() { Name = option, Exact = true }).ClickAsync();
+            await (await Choices.NamedAsync(listbox, option)).ClickAsync();
             return true;
         });
     }
@@ -4005,8 +4006,22 @@ internal static class Choices
     // The bUnit drivers' message: the name asked for and the names there are.
     public static InvalidOperationException NoOption(string name, IReadOnlyCollection<string> names) =>
         new(names.Count == 0 ? $"No option reads \"{name}\": there are none."
-            : $"No option reads \"{name}\". The options read: "
-                + string.Join(", ", names.Select(each => $"\"{each}\"")) + ".");
+            : $"No option reads \"{name}\". The options read: {Quoted(names)}.");
+
+    private static string Quoted(IEnumerable<string> names) =>
+        string.Join(", ", names.Select(name => $"\"{name}\""));
+
+    // The option with this name or, failing that, the one a template draws for an item with this text.
+    public static async Task<ILocator> NamedAsync(ILocator list, string name)
+    {
+        var named = list.GetByRole(AriaRole.Option, new() { Name = name, Exact = true });
+        var withText = WithText(list, name);
+        await named.Or(withText).First.WaitForAsync();
+        return await named.CountAsync() > 0 ? named : withText;
+    }
+
+    private static ILocator WithText(ILocator list, string text) =>
+        list.Locator($"[role=option][data-part=option][data-text={HandleMoves.Quote(text)}]");
 
     public static async Task<OptionInfo> DescribeAsync(ILocator list, string name, bool skipsUse = false)
     {
@@ -4016,6 +4031,18 @@ internal static class Choices
             .And(list.Locator(":not([data-part=status]):not([value='']):not([data-unmatched])"
                 + (skipsUse ? ":not([data-part=use])" : "")));
         var count = await option.CountAsync();
+        if (count > 1)
+        {
+            throw new InvalidOperationException(
+                $"{count} options read \"{name}\"; give each option a name of its own.");
+        }
+
+        if (count == 0)
+        {
+            option = WithText(list, name);
+            count = await option.CountAsync();
+        }
+
         if (count == 0)
         {
             throw NoOption(name, await list.EvaluateAsync<string[]>(OptionNames));
@@ -4023,8 +4050,8 @@ internal static class Choices
 
         if (count > 1)
         {
-            throw new InvalidOperationException(
-                $"{count} options read \"{name}\"; give each option a name of its own.");
+            throw new InvalidOperationException($"{count} options have the text \"{name}\"; give the whole name of one: "
+                + Quoted(await option.EvaluateAllAsync<string[]>("options => options.map(" + Lookup.Name + ")")) + ".");
         }
 
         var state = await option.EvaluateAsync<bool[]>(State);

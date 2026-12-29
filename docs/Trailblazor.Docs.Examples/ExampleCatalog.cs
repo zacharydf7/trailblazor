@@ -12238,6 +12238,8 @@ public static class ExampleCatalog
                 "In Playwright, `page.Tb().RichTextEditor(label).MentionAsync(\" Thanks @an\", \"Ana Lopez\")` types "
                     + "the start of a mention at the end of the text, chooses the suggestion and waits until the app "
                     + "has the value.",
+                "With a `MentionItemTemplate`, `MentionAsync` finds a suggestion by its item's `Text` or by "
+                    + "everything the template shows.",
                 "In bUnit, `MentionAsync` replaces the editor's text with the typed text and the mention, and runs "
                     + "the app's `MentionSearch` or filters `MentionItems` as in a browser.",
                 "`TransformPaste` is a plain function, so test it on a `RichTextDocument` without the editor. To "
@@ -12559,6 +12561,8 @@ public static class ExampleCatalog
                 "In Playwright, `page.Tb().MentionInput(label)` does the same, with `SuggestionsAsync()`, and "
                     + "`TypeAsync` and `ChooseAsync` return once your `ValueChanged` and `MentionsChanged` have "
                     + "finished.",
+                "With an `ItemTemplate`, `ChooseAsync` finds a suggestion by its item's `Text` or by everything the "
+                    + "template shows.",
                 "Read the mentions from your `@bind-Mentions` field, or from what your component does with them.",
             ],
             Telemetry =
@@ -14675,6 +14679,9 @@ public static class ExampleCatalog
                 "`ChooseAsync(text, option)` types the text, waits for the search, and clicks the option by its "
                     + "name. `TypeAsync(text)` stops before choosing, and `EnterAsync(text)` types and leaves the "
                     + "field, which commits the text.",
+                "With an `ItemTemplate` or `Columns`, a suggestion's name is everything it shows, such as \"Pine Hollow "
+                    + "North ridge\". The helpers also find it by its `ItemText` alone, \"Pine Hollow\", so a test "
+                    + "needn't change with the template. If two suggestions share a text, give the whole name.",
                 "`SuggestionsAsync()`, or `Suggestions` in bUnit, reads the suggestions in the list, which stay "
                     + "after a choice closes it.",
                 "With `FreeText`, the typed text's option is named \"Use\" and the text, as in \"Use “Bear Creek”\", "
@@ -18336,6 +18343,8 @@ public static class ExampleCatalog
                 "`page.Tb().CommandPalette().OpenAsync()` presses the palette's shortcut to open it, and returns once "
                     + "your `OpenChanged` has finished, which its hotkey counts in `data-commits`.",
                 "`SearchAsync(\"trail\")` and `ChooseAsync(\"New trail\")` wait for the results and for `OnChoose`.",
+                "With an `ItemTemplate`, `ChooseAsync` finds a command by its `ItemText` or by everything the template "
+                    + "shows.",
                 "Once the shortcut works, a script can type and press Enter straight after it: the palette keeps "
                     + "letters, Backspace and Enter until its search box has focus, and Enter waits for the results. "
                     + "Wait for the box's focus, as `OpenAsync` does, before pressing Down or Up.",

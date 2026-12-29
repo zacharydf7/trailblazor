@@ -249,7 +249,8 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
 
     /// <summary>Mentions an item: types this text at the end of the editor's text, chooses the suggestion with this
     /// name, and leaves the editor, which commits it, then waits until the app has it. The text must end with a
-    /// trigger and the start of the mention, such as <c>"Thanks @ad"</c>.</summary>
+    /// trigger and the start of the mention, such as <c>"Thanks @ad"</c>. A suggestion drawn by a
+    /// <c>MentionItemTemplate</c> can also be found by its item's text.</summary>
     public Task MentionAsync(string typed, string suggestion) => ChooseAsync(typed, suggestion);
 
     /// <summary>Runs a slash command, one of the editor's own or of the app's: types this text at the end of the
@@ -283,7 +284,7 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
         await Input.PressSequentiallyAsync(typed);
         // The list may still show the suggestions for less of the text, and a click on one of those is ignored.
         await Assertions.Expect(list).Not.ToHaveAttributeAsync("aria-busy", "true");
-        await list.GetByRole(AriaRole.Option, new() { Name = option, Exact = true }).ClickAsync();
+        await (await Choices.NamedAsync(list, option)).ClickAsync();
         await Assertions.Expect(list).ToBeHiddenAsync();
         // One of the app's commands puts its HTML in and calls back only once .NET has heard of the choice.
         await Assertions.Expect(Input).Not.ToHaveAttributeAsync("data-running-command", "");

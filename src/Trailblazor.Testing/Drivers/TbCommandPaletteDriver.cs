@@ -44,12 +44,14 @@ public sealed class TbCommandPaletteDriver
     /// <summary>Types this text in the search box, as the user does, so the list shows what matches.</summary>
     public async Task SearchAsync(string text) => await Open().InputAsync(new ChangeEventArgs { Value = text });
 
-    /// <summary>Runs the command with this name, as clicking it does, and returns once the app's <c>OnChoose</c> has
-    /// run. Throws for a closed palette, or a command it doesn't show or that is disabled.</summary>
+    /// <summary>Runs the command with this name, or whose <c>ItemText</c> this is when an <c>ItemTemplate</c> draws it,
+    /// as clicking it does, and returns once the app's <c>OnChoose</c> has run. Throws for a closed palette, or a command
+    /// it doesn't show or that is disabled.</summary>
     public async Task ChooseAsync(string name)
     {
-        var option = Listbox().QuerySelectorAll("[data-part=option]")
-            .SingleOrDefault(option => NameOf(option) == name)
+        var options = Listbox().QuerySelectorAll("[data-part=option]");
+        var option = options.SingleOrDefault(option => NameOf(option) == name)
+            ?? options.SingleOrDefault(option => option.GetAttribute("data-text") == name)
             ?? throw new InvalidOperationException($"The command palette shows no command named \"{name}\".");
         if (option.GetAttribute("aria-disabled") == "true")
         {

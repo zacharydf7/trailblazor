@@ -23,7 +23,8 @@ public sealed class TbAutocompleteDriver : TbFieldDriver
     public IReadOnlyList<string> Suggestions => [.. Options().Select(Choices.NameOf)];
 
     /// <summary>The suggestion with this name, whether it's disabled and chosen, and the group it's in. Throws if no
-    /// suggestion or more than one has this name.</summary>
+    /// suggestion or more than one has this name. One drawn by an <c>ItemTemplate</c> or as columns can also be found by
+    /// its <c>ItemText</c>.</summary>
     public OptionInfo Suggestion(string name) => Choices.Describe(Options(), name);
 
     /// <summary>Types the text, as a user does, and waits for the suggestions, without choosing one. It doesn't wait
@@ -32,9 +33,10 @@ public sealed class TbAutocompleteDriver : TbFieldDriver
     public async Task TypeAsync(string text) => await TypeAndSearchAsync(text);
 
     /// <summary>Types the text, as a user does, waits for the suggestions, and chooses the option with this name, which
-    /// in a <c>FreeText</c> field can be the one that takes the typed text, such as "Use “Bear Creek”". On a static
-    /// page the field is a plain input that posts with its form, so this throws, as it does for a disabled or
-    /// read-only field, or a disabled suggestion.</summary>
+    /// in a <c>FreeText</c> field can be the one that takes the typed text, such as "Use “Bear Creek”". A suggestion
+    /// drawn by an <c>ItemTemplate</c> or as columns can also be found by its <c>ItemText</c>. On a static page the field
+    /// is a plain input that posts with its form, so this throws, as it does for a disabled or read-only field, or a
+    /// disabled suggestion.</summary>
     public async Task ChooseAsync(string text, string option)
     {
         var typing = await TypeAndSearchAsync(text);

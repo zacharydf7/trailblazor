@@ -103,7 +103,8 @@ public sealed class TbRichTextEditorDriver : TbFieldDriver
     /// <summary>Mentions an item, as typing this text into an empty editor and choosing the suggestion with this
     /// name does. The text must end with a trigger and the start of the mention, such as <c>"Thanks @ad"</c>. The
     /// app's search runs for it, and the editor's text becomes the text before the trigger, the mention and a
-    /// space. A disabled or read-only editor throws.</summary>
+    /// space. A suggestion drawn by a <c>MentionItemTemplate</c> can also be found by its item's text. A disabled or
+    /// read-only editor throws.</summary>
     public async Task MentionAsync(string typed, string suggestion)
     {
         var editor = Unlocked();

@@ -85,6 +85,7 @@ Familiar apps: a browser's address bar, the search boxes in Google and GitHub
 
 ## Testing helpers
 
+- [x] `ChooseAsync` finds a suggestion that an `ItemTemplate` or `Columns` draws by its item's text, which `data-text` holds, when no option has that whole name. `TemplatedOptionTests.Autocomplete_ShouldChooseASuggestionByItsItemText_WhenATemplateDrawsIt`, `TemplatedOptionsTests.ChooseAsync_ShouldChooseAnOptionByItsItemsText_WhenATemplateOrColumnsDrawIt`
 - [x] Both kits read a suggestion's name as the browser does when its parts have no space between them, such as two chips, and `ChooseAsync` takes that name. `PartLayoutTests.Autocomplete_ShouldReadASpaceBetweenAnOptionsChips_WhenTheMarkupHasNone`, `BoxedNamesTests.Autocomplete_ShouldChooseASuggestionByTheNameItReads_WhenItsChipsHaveNoSpaceBetween`
 - [x] `ChooseAsync` chooses a `FreeText` field's typed text by its option's name, in bUnit and Playwright, and `Suggestions` and `SuggestionsAsync()` leave that option out. `TbAutocompleteTests.ChooseAsync_ShouldTakeTheTypedText_WhenGivenItsOwnOptionsName`, `AutocompleteTests.ChooseAsync_ShouldTakeTheTypedText_WhenGivenItsOwnOptionsName`
 - [x] The list counts each open and close its script reports in `data-open-sent`, and each one whose `OpenChanged` has finished in `data-open-commits`; Playwright's `TypeAsync`, `ChooseAsync`, `EnterAsync` and `ClearAsync` wait until the two match. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenAPopupsOpenChangedIsSlow`

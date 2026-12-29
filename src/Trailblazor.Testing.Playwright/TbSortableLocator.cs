@@ -237,7 +237,7 @@ internal static class HandleMoves
             landing: () => tree.EvaluateAsync<bool>("tree => tree.matches('[data-drop], :has([data-drop])')"));
     }
 
-    private static string Quote(string text) => $"\"{text.Replace("\\", "\\\\").Replace("\"", "\\\"")}\"";
+    internal static string Quote(string text) => $"\"{text.Replace("\\", "\\\\").Replace("\"", "\\\"")}\"";
 
     // Opens the handle's menu, chooses the menu item that pick returns, and waits for the app's answer.
     public static async Task ChooseAsync(ILocator answers, ILocator trigger, string name,

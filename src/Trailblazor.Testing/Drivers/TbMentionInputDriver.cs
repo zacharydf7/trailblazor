@@ -36,7 +36,8 @@ public sealed class TbMentionInputDriver : TbFieldDriver
 
     /// <summary>Chooses the suggestion with this name for the mention being typed, as clicking it does: the trigger and
     /// the text after it become the trigger, the suggestion's text and a space. Type the start of the mention first
-    /// with <see cref="TypeAsync"/>.</summary>
+    /// with <see cref="TypeAsync"/>. A suggestion drawn by an <c>ItemTemplate</c> can also be found by its item's
+    /// text.</summary>
     public async Task ChooseAsync(string suggestion)
     {
         var text = Text ?? "";

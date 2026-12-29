@@ -45,6 +45,7 @@ Familiar apps: VS Code's command palette, GitHub's and Linear's Ctrl+K search, S
 
 ## Testing helpers
 
+- [x] `ChooseAsync` finds a command that an `ItemTemplate` draws by its item's text, which `data-text` holds, when no option has that whole name. `TemplatedOptionTests.CommandPalette_ShouldRunACommandByItsItemText_WhenATemplateDrawsIt`, `TemplatedOptionsTests.ChooseAsync_ShouldChooseAnOptionByItsItemsText_WhenATemplateOrColumnsDrawIt`
 - [x] The shortcut's hotkey counts its press in `data-commits` once the app's `OpenChanged` has finished, and Playwright's `OpenAsync` waits for it. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenAPopupsOpenChangedIsSlow`
 
 ## Not applicable

@@ -70,18 +70,29 @@ internal static class Choices
     internal static bool IsChosen(IElement option) => option.GetAttribute("aria-selected") == "true"
         || option.HasAttribute("selected") || option.GetAttribute("aria-checked") == "true";
 
-    // The one option with this name, or an error that lists the names there are.
-    internal static IElement Named(List<IElement> options, string text) =>
-        options.Where(option => NameOf(option) == text).ToList() switch
+    // The one option with this name or, failing that, the one a template draws for an item with this text. Otherwise an
+    // error that lists the names there are.
+    internal static IElement Named(List<IElement> options, string text)
+    {
+        var named = options.Where(option => NameOf(option) == text).ToList();
+        var found = named.Count > 0 ? named
+            : options.Where(option => option.GetAttribute("data-part") == "option"
+                && option.GetAttribute("data-text") == text).ToList();
+        return found switch
         {
             [var only] => only,
             [] => throw new InvalidOperationException(options.Count == 0
                 ? $"No option reads \"{text}\": there are none."
-                : $"No option reads \"{text}\". The options read: "
-                    + string.Join(", ", options.Select(option => $"\"{NameOf(option)}\"")) + "."),
-            var several => throw new InvalidOperationException(
-                $"{several.Count} options read \"{text}\"; give each option a name of its own."),
+                : $"No option reads \"{text}\". The options read: {Quoted(options)}."),
+            _ when named.Count > 0 => throw new InvalidOperationException(
+                $"{found.Count} options read \"{text}\"; give each option a name of its own."),
+            _ => throw new InvalidOperationException(
+                $"{found.Count} options have the text \"{text}\"; give the whole name of one: {Quoted(found)}."),
         };
+    }
+
+    private static string Quoted(IEnumerable<IElement> options) =>
+        string.Join(", ", options.Select(option => $"\"{NameOf(option)}\""));
 
     // What a screen reader reads, as the Playwright helpers find it: the elements aria-labelledby names, else an
     // aria-label, else the text outside hidden parts.

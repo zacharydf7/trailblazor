@@ -66,11 +66,12 @@ public sealed class TbMentionInputLocator(ILocator scope, ILocator field) : TbFi
 
     /// <summary>Chooses the suggestion with this name in the open list, as clicking it does, and waits until the field
     /// shows the mention and the app's <c>ValueChanged</c> and <c>MentionsChanged</c> have finished. Type the start of
-    /// the mention first with <see cref="TypeAsync"/>.</summary>
+    /// the mention first with <see cref="TypeAsync"/>. A suggestion drawn by an <c>ItemTemplate</c> can also be found by
+    /// its item's text.</summary>
     public async Task ChooseAsync(string suggestion)
     {
         await FoundAsync();
-        var option = Listbox.GetByRole(AriaRole.Option, new() { Name = suggestion, Exact = true });
+        var option = await Choices.NamedAsync(Listbox, suggestion);
         var insert = await option.GetAttributeAsync("data-insert");
         // The input counts each change of text once the app's ValueChanged and MentionsChanged have finished.
         await Commit.CountedAsync(Input, "data-text-commits", async () =>

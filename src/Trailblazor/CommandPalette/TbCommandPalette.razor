@@ -102,6 +102,7 @@
     private RenderFragment Option(Result result, int index) =>
         @<div id="@($"{ListboxId}-{index}")" role="option" aria-selected="false"
               aria-disabled="@(IsDisabled(result.Item) ? "true" : null)" data-part="option"
+              data-text="@(ItemTemplate is null ? null : TextOf(result.Item))"
               class="tb-command-palette__option" @onclick="_choose.For(result.Item)">
             @if (ItemTemplate is not null)
             {

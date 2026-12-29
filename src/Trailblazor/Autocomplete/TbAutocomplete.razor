@@ -88,6 +88,7 @@
     {
         var option = ItemOption.For($"{ListboxId}-{index}", item, null, OptionSource, _ => FormatValue(item));
         return @<div @attributes="option.Attributes" id="@option.Id" role="option" data-part="option"
+                     data-text="@(ItemTemplate is null && !ShowsColumns ? null : option.Text)"
                      class="@ClassNames.Join("tb-select__option", option.Class)"
                      aria-selected="@(IsChosen(item) ? "true" : "false")" @onclick="_choose.For(item)"
                      aria-disabled="@(option.Disabled ? "true" : null)" aria-describedby="@option.DescribedBy"

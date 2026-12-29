@@ -43,6 +43,7 @@ Familiar apps: mentioning someone with @ in GitHub, Slack or Google Docs comment
 
 ## Testing helpers
 
+- [x] `ChooseAsync` finds a suggestion that an `ItemTemplate` draws by its item's text, which `data-text` holds, when no option has that whole name. `TemplatedOptionTests.MentionInput_ShouldChooseASuggestionByItsText_WhenATemplateDrawsIt`, `TemplatedOptionsTests.ChooseAsync_ShouldChooseAnOptionByItsItemsText_WhenATemplateOrColumnsDrawIt`
 - [x] The input counts each change of its text in `data-text-commits` once the app's `ValueChanged` and `MentionsChanged` have finished, and Playwright's `TypeAsync` and `ChooseAsync` wait for it. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenAnEditorBuilderTourLightboxOrMentionIsSlow`
 
 ## Telemetry

@@ -84,26 +84,27 @@ internal sealed class MentionSuggestions : IDisposable
             builder.AddAttribute(4, "data-part", "option");
             builder.AddAttribute(5, "data-insert", Trigger + item.Text);
             builder.AddAttribute(6, "data-mention-id", withIds ? item.Id : null);
-            builder.AddAttribute(7, "class", "tb-select__option");
-            builder.AddAttribute(8, "aria-label", template is null ? item.Text : null);
-            builder.AddAttribute(9, "aria-describedby", described ? $"{id}-description" : null);
+            builder.AddAttribute(7, "data-text", template is null ? null : item.Text);
+            builder.AddAttribute(8, "class", "tb-select__option");
+            builder.AddAttribute(9, "aria-label", template is null ? item.Text : null);
+            builder.AddAttribute(10, "aria-describedby", described ? $"{id}-description" : null);
             if (template is not null)
             {
-                builder.AddContent(10, template(item));
+                builder.AddContent(11, template(item));
             }
             else
             {
-                builder.OpenElement(11, "span");
-                builder.AddAttribute(12, "class", "tb-mention-input__text");
-                builder.AddContent(13, item.Text);
+                builder.OpenElement(12, "span");
+                builder.AddAttribute(13, "class", "tb-mention-input__text");
+                builder.AddContent(14, item.Text);
                 builder.CloseElement();
                 if (item.Description is not null)
                 {
-                    builder.OpenElement(14, "span");
-                    builder.AddAttribute(15, "id", $"{id}-description");
-                    builder.AddAttribute(16, "data-part", "description");
-                    builder.AddAttribute(17, "class", "tb-mention-input__description");
-                    builder.AddContent(18, item.Description);
+                    builder.OpenElement(15, "span");
+                    builder.AddAttribute(16, "id", $"{id}-description");
+                    builder.AddAttribute(17, "data-part", "description");
+                    builder.AddAttribute(18, "class", "tb-mention-input__description");
+                    builder.AddContent(19, item.Description);
                     builder.CloseElement();
                 }
             }
