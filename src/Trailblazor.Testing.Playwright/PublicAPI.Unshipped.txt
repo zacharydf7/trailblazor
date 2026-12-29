@@ -1,1 +1,3 @@
 #nullable enable
+Trailblazor.Testing.Playwright.TbDockLocator.OpensInWindowAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+Trailblazor.Testing.Playwright.TbDockLocator.ReopenAsync(string! panel) -> System.Threading.Tasks.Task<Microsoft.Playwright.ILocator!>!

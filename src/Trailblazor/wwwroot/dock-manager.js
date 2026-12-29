@@ -1,7 +1,7 @@
 import { callDotNet } from './dotnet-call.js';
 import { createGripDrag } from './grip-drag.js';
 import { viewOf, watchSizes } from './pages.js';
-import { createPointerDrag } from './pointer-drag.js';
+import { createPointerDrag, swallowedClicks } from './pointer-drag.js';
 import { markScrollEdges } from './scroll-edges.js';
 import { autofocusTarget, getTabbables } from './focus-scope.js';
 import { hold, release } from './inert.js';
@@ -1088,8 +1088,8 @@ export function attachDock(root, reporter) {
     root.addEventListener('toggle', onMenuToggled, { capture: true });
 
     // The panels that show in browser windows of their own, by their element ids. A browser lets a page open a
-    // window only while it handles what the user did, so the window opens here, in the click on the menu's item, and
-    // the dock then says which panel goes into it.
+    // window only while it handles what the user did, so the window opens here, in the click on the menu's item or on
+    // the tab or button of a panel that the user last had in a window, and the dock then says which panel goes into it.
     const windows = new Map();
     // The windows whose panels are still on their way, waiting for their style sheets, by the same ids as `windows`.
     const arriving = new Map();
@@ -1172,14 +1172,29 @@ export function attachDock(root, reporter) {
     };
     // Only a dock that runs on the server has the notice's text, and stops working with the connection.
     const lostHere = () => connection.lost && 'connectionLost' in root.dataset;
-    // The panels whose windows closed while the connection was lost. The dock can't hear of a return then, so it is
-    // told once the connection is back, and draws those panels as its own again.
-    const unheardReturns = new Set();
+    // The panels whose windows closed while the connection was lost, each with whether the browser was leaving the
+    // page. The dock can't hear of a return then, so it is told once the connection is back, and draws those panels as
+    // its own again.
+    const unheardReturns = new Map();
+    // How long, in milliseconds, the page must outlive a panel's window for the dock to take it that the user closed it.
+    // A browser that quits closes a page's windows just before the page.
+    const quitting = 500;
+    const outliving = new Set();
+    const tellReturn = (panel, leftPage) => {
+        callDotNet(reporter, 'OnReturn', panel, leftPage);
+        if (!leftPage) {
+            const timer = setTimeout(() => {
+                outliving.delete(timer);
+                callDotNet(reporter, 'OnWindowClosed', panel);
+            }, quitting);
+            outliving.add(timer);
+        }
+    };
     const showConnection = () => {
         const lost = lostHere();
         windows.forEach(shown => sayLost(shown, lost));
         if (!lost) {
-            unheardReturns.forEach(panel => callDotNet(reporter, 'OnReturn', panel));
+            unheardReturns.forEach((leftPage, panel) => tellReturn(panel, leftPage));
             unheardReturns.clear();
         }
     };
@@ -1237,9 +1252,15 @@ export function attachDock(root, reporter) {
         }
     };
     const onPopOutClick = event => {
-        // The item of a dock nested in one of this dock's panels is that dock's to answer.
-        const item = event.target.closest?.('[data-move="pop-out"]');
-        if (item?.closest('.tb-dock') !== root) {
+        // The item of a dock nested in one of this dock's panels is that dock's to answer. A click that ended a drag,
+        // or that closes the panel, opens no window. This listens on both the dock and its frame: the dock takes the
+        // clicks inside it, once its drag code has marked those that ended a drag, and the frame takes those on the
+        // strips and the row above.
+        const item = event.target.closest?.('[data-pop]');
+        const frame = root.parentElement;
+        if (item?.closest('.tb-dock-frame') !== frame || swallowedClicks.has(event)
+            || event.target.closest('[data-part="close"]')
+            || event.currentTarget !== (root.contains(item) ? root : frame)) {
             return;
         }
 
@@ -1251,6 +1272,11 @@ export function attachDock(root, reporter) {
         // A second click for the same panel replaces the window the first click opened; another panel's window
         // is left alone.
         const id = item.dataset.pop;
+        // The second click of a double click on a tab leaves the window that the first one opened.
+        if (item.dataset.move !== 'pop-out' && (opened.get(id)?.closed === false || arriving.has(id) || windows.has(id))) {
+            return;
+        }
+
         kept.get(id)?.release();
         kept.delete(id);
         opened.get(id)?.close();
@@ -1280,8 +1306,8 @@ export function attachDock(root, reporter) {
         }, unclaimedLimit);
     };
     // Puts a panel back in the dock and closes its window. With `report`, the dock hears of it too: the window, or
-    // the page, went without the dock asking.
-    const bringBack = (id, report) => {
+    // the page (`leftPage`), went without the dock asking.
+    const bringBack = (id, report, leftPage = false) => {
         const shown = windows.get(id);
         if (!shown) {
             return;
@@ -1310,9 +1336,9 @@ export function attachDock(root, reporter) {
         shown.stop();
         shown.other.close();
         if (report && lostHere()) {
-            unheardReturns.add(shown.panel.dataset.panel);
+            unheardReturns.set(shown.panel.dataset.panel, leftPage);
         } else if (report) {
-            callDotNet(reporter, 'OnReturn', shown.panel.dataset.panel);
+            tellReturn(shown.panel.dataset.panel, leftPage);
         }
     };
     // The windows go with the page, and with the dock. Their panels come back first, so a page that the browser
@@ -1324,7 +1350,7 @@ export function attachDock(root, reporter) {
         opened.clear();
         arriving.forEach(other => other.close());
         for (const id of [...windows.keys()]) {
-            bringBack(id, report);
+            bringBack(id, report, true);
         }
     };
     // A panel's window comes to the front in the click on its menu's item, while the browser still lets the page
@@ -1337,6 +1363,7 @@ export function attachDock(root, reporter) {
     };
     const onPageHide = event => closeWindows(event.persisted);
     root.addEventListener('click', onPopOutClick, { capture: true });
+    root.parentElement.addEventListener('click', onPopOutClick, { capture: true });
     root.parentElement.addEventListener('click', onShowWindowClick, { capture: true });
     document.addEventListener('click', onReturnClick, { capture: true });
     window.addEventListener('pagehide', onPageHide);
@@ -1405,8 +1432,8 @@ export function attachDock(root, reporter) {
             const tab = root.ownerDocument.getElementById(id);
             return Boolean(tab) && holdsFocus(tab);
         },
-        // Moves the panel with this element id into the window its menu item opened. The answer is what went wrong,
-        // and null when nothing did: a browser can refuse to open the window (`blocked`), the window can close
+        // Moves the panel with this element id into the window its menu item, tab or button opened. The answer is what
+        // went wrong, and null when nothing did: a browser can refuse to open the window (`blocked`), the window can close
         // because the dock asked for it too late (`lapsed`), it can close before the panel gets there (`closed`), no
         // click may have opened one for this panel (`unasked`), and a later ask for the panel may have taken over
         // (`replaced`).
@@ -1528,10 +1555,12 @@ export function attachDock(root, reporter) {
         },
         dispose() {
             root.removeEventListener('click', onPopOutClick, { capture: true });
+            root.parentElement.removeEventListener('click', onPopOutClick, { capture: true });
             root.parentElement.removeEventListener('click', onShowWindowClick, { capture: true });
             document.removeEventListener('click', onReturnClick, { capture: true });
             window.removeEventListener('pagehide', onPageHide);
             closeWindows(false);
+            outliving.forEach(clearTimeout);
             connection.heard.delete(showConnection);
             added.disconnect();
             regrouped.disconnect();

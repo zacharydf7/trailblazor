@@ -189,6 +189,10 @@ is built from both.
 
 ### Markup and behavior
 
+#### 2026-12-31
+
+- `TbDockManager` takes `ReopenWindows`, which remembers the panels that were in browser windows of their own, as `OpensInWindow` in the layout, and opens each window again from a press on the panel's tab, strip button or button above the dock (`data-part="away-open"`). Keep in the dock (`data-move="keep-docked"`) in the panel's menus takes it off the list. In a saved layout's JSON the list is `opensInWindow`, left out when it is empty. The testing packages have `ReopenAsync`, and `OpensInWindow` in bUnit or `OpensInWindowAsync` in Playwright (#1146).
+
 #### 2026-12-30
 
 - In bUnit, `IThemeService.LoadAsync()` keeps the mode, palette and density a test has set, as a browser does. Before, it put back the ones in `TrailblazorOptions.Theme`, and so did rendering a `TbThemePicker`. A test that relied on that needs to set them itself (#1137).

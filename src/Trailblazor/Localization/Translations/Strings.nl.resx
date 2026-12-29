@@ -1403,6 +1403,12 @@
   <data name="Dock.ShowWindow" xml:space="preserve">
     <value>Venster weergeven</value>
   </data>
+  <data name="Dock.OpensInWindow" xml:space="preserve">
+    <value>Wordt in een eigen browservenster geopend</value>
+  </data>
+  <data name="Dock.KeepDocked" xml:space="preserve">
+    <value>In het dock houden</value>
+  </data>
   <data name="Dock.AutoHide" xml:space="preserve">
     <value>Automatisch verbergen</value>
   </data>

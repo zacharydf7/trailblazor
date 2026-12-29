@@ -1144,4 +1144,30 @@ public class DockLayoutTests
 
     private static (double X, double Y, double Width, double Height) Box(DockFloat window) =>
         (window.X, window.Y, window.Width, window.Height);
+
+    [Fact]
+    public void ToJson_ShouldListThePanelsThatOpenInWindowsAndReadThemBack_WhenTheLayoutHasSome()
+    {
+        var layout = new DockLayout(new DockGroup("map", "notes")) with { OpensInWindow = ["notes", "notes"] };
+
+        Assert.Equal(["notes"], layout.OpensInWindow);
+        Assert.Contains("\"opensInWindow\":[\"notes\"]", layout.ToJson());
+        Assert.True(DockLayout.TryParse(layout.ToJson(), out var read));
+        Assert.Equal(layout, read);
+        Assert.NotEqual(layout, layout with { OpensInWindow = [] });
+        // A layout with none is written as before.
+        Assert.DoesNotContain("opensInWindow", (layout with { OpensInWindow = [] }).ToJson());
+    }
+
+    [Fact]
+    public void OpensInWindow_ShouldFollowThePanels_WhenTheLayoutChanges()
+    {
+        var layout = new DockLayout(new DockGroup("map", "notes", "log")) with { OpensInWindow = ["notes", "log"] };
+
+        Assert.Equal(["notes", "log"], layout.Close("notes").Float("log").Open("map").OpensInWindow);
+        Assert.Equal(["log"], layout.Retain(["map", "log"]).OpensInWindow);
+        // Only a panel this layout doesn't know brings its place in the list along.
+        var older = new DockLayout(new DockGroup("map", "log"));
+        Assert.Equal(["notes"], older.WithPanelsFrom(layout).OpensInWindow);
+    }
 }

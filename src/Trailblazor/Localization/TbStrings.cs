@@ -1550,6 +1550,13 @@ public static class TbStrings
     /// </summary>
     public const string DockShowWindow = "Dock.ShowWindow";
 
+    /// <summary>"Opens in its own browser window": describes the tab, and the other buttons, of a dock's panel that
+    /// opens in a browser window of its own when it is pressed.</summary>
+    public const string DockOpensInWindow = "Dock.OpensInWindow";
+
+    /// <summary>"Keep in the dock": a dock menu item that has such a panel stay in the dock instead.</summary>
+    public const string DockKeepDocked = "Dock.KeepDocked";
+
     /// <summary>"Auto-hide": a dock submenu that puts a panel away on a strip along an edge of the dock.</summary>
     public const string DockAutoHide = "Dock.AutoHide";
 
@@ -3636,6 +3643,8 @@ public static class TbStrings
         [DockAway] = "Panels in their own windows",
         [DockAwayHint] = "In its own browser window",
         [DockShowWindow] = "Show its window",
+        [DockOpensInWindow] = "Opens in its own browser window",
+        [DockKeepDocked] = "Keep in the dock",
         [DockAutoHide] = "Auto-hide",
         [DockStrip] = "Auto-hidden panels ({0})",
         [DockRevealedGroup] = "Auto-hidden panel",

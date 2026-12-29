@@ -45,12 +45,14 @@ public sealed class TbDockDriver
 
     /// <summary>Selects the panel with this title, as clicking its tab does. Throws for a panel behind the group
     /// that fills the dock, as every helper that clicks does, and for one that would cover a panel with
-    /// <c>KeepInView</c>.</summary>
+    /// <c>KeepInView</c>. Throws too for one whose tab opens a browser window, which <see cref="ReopenAsync"/> presses.
+    /// </summary>
     public async Task SelectAsync(string panel)
     {
         await SlidOutAsync(panel);
         var tab = Reachable(panel);
         ThrowIfKept(tab, panel);
+        ThrowIfReopens(tab, panel);
         await tab.ClickAsync(new MouseEventArgs { Detail = 1 });
     }
 
@@ -61,6 +63,15 @@ public sealed class TbDockDriver
         {
             throw new InvalidOperationException(
                 $"The dock doesn't allow this for \"{panel}\", since it would take a panel with KeepInView out of view.");
+        }
+    }
+
+    private static void ThrowIfReopens(IElement control, string panel)
+    {
+        if (control.HasAttribute("data-pop"))
+        {
+            throw new InvalidOperationException($"The panel \"{panel}\" opens in a browser window of its own when it is "
+                + "pressed: open it with ReopenAsync, or give the dock a layout that doesn't list it in OpensInWindow.");
         }
     }
 
@@ -160,7 +171,8 @@ public sealed class TbDockDriver
             $"The panel \"{panel}\" is on that strip already.");
 
     /// <summary>Slides the auto-hidden panel with this title out over the dock, as its button on its strip does. A
-    /// panel that is out already stays out. Throws for a panel that isn't on a strip.</summary>
+    /// panel that is out already stays out. Throws for a panel that isn't on a strip, and for one whose button opens a
+    /// browser window, which <see cref="ReopenAsync"/> presses.</summary>
     public async Task RevealAsync(string panel)
     {
         var button = StripButtons().SingleOrDefault(each => Title(each) == panel)
@@ -168,6 +180,7 @@ public sealed class TbDockDriver
         if (button.GetAttribute("aria-expanded") != "true")
         {
             ThrowIfKept(button, panel);
+            ThrowIfReopens(button, panel);
             await button.ClickAsync(new MouseEventArgs { Detail = 1 });
         }
     }
@@ -215,6 +228,31 @@ public sealed class TbDockDriver
             ?.QuerySelector("[data-part=return]")
             ?? throw new InvalidOperationException($"The panel \"{panel}\" isn't in a browser window of its own.");
         await button.ClickAsync(new MouseEventArgs { Detail = 1 });
+    }
+
+    /// <summary>The titles of the panels that open in browser windows of their own when they are pressed, as the layout's
+    /// <c>OpensInWindow</c> has them in a dock with <c>ReopenWindows</c>: those with tabs, then those on the strips.
+    /// </summary>
+    public IReadOnlyList<string> OpensInWindow => [.. Tabs().Concat(StripButtons())
+        .Where(each => each.HasAttribute("data-pop")).Select(Title)];
+
+    /// <summary>Opens the panel with this title in its browser window again, as a press on its tab, or on its button on
+    /// a strip, does, and gives the panel, drawn as for <see cref="PopOutAsync"/>. Throws for a panel that isn't in
+    /// <see cref="OpensInWindow"/>.</summary>
+    public async Task<IElement> ReopenAsync(string panel)
+    {
+        // A panel that is slid out opens its window from its tab, as its button slides it back.
+        var pressed = StripButtons().SingleOrDefault(each => Title(each) == panel
+            && each.GetAttribute("aria-expanded") != "true") ?? Reachable(panel);
+        if (!pressed.HasAttribute("data-pop"))
+        {
+            throw new InvalidOperationException($"The panel \"{panel}\" shows in the dock when it is pressed: the dock's "
+                + "ReopenWindows is off, the layout doesn't list the panel in OpensInWindow, the dock is Locked, or the "
+                + "dock's AllowPopOut or the panel's is off.");
+        }
+
+        await pressed.ClickAsync(new MouseEventArgs { Detail = 1 });
+        return PanelElement(panel);
     }
 
     // The panels drawn as they are in browser windows of their own, where they have no tab to be found by.

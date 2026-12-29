@@ -1400,6 +1400,12 @@
   <data name="Dock.ShowWindow" xml:space="preserve">
     <value>显示其窗口</value>
   </data>
+  <data name="Dock.OpensInWindow" xml:space="preserve">
+    <value>在单独的浏览器窗口中打开</value>
+  </data>
+  <data name="Dock.KeepDocked" xml:space="preserve">
+    <value>保留在停靠区</value>
+  </data>
   <data name="Dock.AutoHide" xml:space="preserve">
     <value>自动隐藏</value>
   </data>

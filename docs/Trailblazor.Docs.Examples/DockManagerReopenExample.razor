@@ -1,0 +1,28 @@
+<TbStack Gap="2">
+    <TbStack Row Gap="2" Align="Align.Center" Wrap>
+        <TbButton Size="Size.Small" Variant="Variant.Outlined" OnClick="() => _layout = Default">Reset</TbButton>
+        <TbText>
+            Right-click the Map tab and choose "Open in new window", reload the page, then press the Map tab.
+        </TbText>
+    </TbStack>
+    <TbDockManager @bind-Layout="_layout" PersistenceKey="docs-lookout" AriaLabel="Lookout desk" AllowPopOut
+                   ReopenWindows Style="block-size: 16rem">
+        <TbDockPanel Id="reports" Title="Reports">
+            <TbText class="tb-p-3">Smoke seen north of the ridge at 14:10.</TbText>
+        </TbDockPanel>
+        <TbDockPanel Id="map" Title="Map">
+            <TbText class="tb-p-3">Ridge, creek and the two access roads.</TbText>
+        </TbDockPanel>
+        <TbDockPanel Id="radio" Title="Radio">
+            <TbText class="tb-p-3">Channel 4, last heard from at 14:32.</TbText>
+        </TbDockPanel>
+    </TbDockManager>
+</TbStack>
+
+@code {
+    private static readonly DockLayout Default =
+        new(new DockSplit(new DockGroup("reports", "map"), new DockGroup("radio")));
+
+    // The dock swaps this for the saved layout, when the browser has one.
+    private DockLayout _layout = Default;
+}

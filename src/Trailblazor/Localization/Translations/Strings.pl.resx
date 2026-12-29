@@ -1553,6 +1553,12 @@
   <data name="Dock.ShowWindow" xml:space="preserve">
     <value>Pokaż okno panelu</value>
   </data>
+  <data name="Dock.OpensInWindow" xml:space="preserve">
+    <value>Otwiera się we własnym oknie przeglądarki</value>
+  </data>
+  <data name="Dock.KeepDocked" xml:space="preserve">
+    <value>Zostaw w doku</value>
+  </data>
   <data name="Dock.AutoHide" xml:space="preserve">
     <value>Autoukrywanie</value>
   </data>

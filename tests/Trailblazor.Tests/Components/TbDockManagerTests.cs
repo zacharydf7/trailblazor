@@ -3490,7 +3490,7 @@ public class TbDockManagerTests : BunitContext
 
         // The script brings the panel back itself when its window closes, and only tells the dock.
         await dock.PopOutAsync("Notes");
-        await cut.InvokeAsync(() => Report().OnReturn("notes"));
+        await cut.InvokeAsync(() => Report().OnReturn("notes", false));
 
         Assert.Empty(dock.PoppedOut);
         Assert.Empty(dock.Floating);

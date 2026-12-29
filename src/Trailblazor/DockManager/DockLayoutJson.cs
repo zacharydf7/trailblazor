@@ -7,8 +7,8 @@ namespace Trailblazor;
 // "maximized":true when it fills the dock, and a split is {"split":"row" or "column","size":…,"children":[…]}. A
 // layout with windows adds "floating":[…], each {"panels":[…],"active":…,"x":…,"y":…,"width":…,"height":…}, and one
 // with strips "autoHidden":[…], each {"panel":…,"edge":"start", "end", "top" or "bottom","size":…}. A layout
-// with closed panels adds "left":{…}, the "root", "floating" and "autoHidden" from before they closed. Which panel is
-// slid out isn't written.
+// with closed panels adds "left":{…}, the "root", "floating" and "autoHidden" from before they closed. One with panels
+// that open in browser windows of their own adds "opensInWindow":[…]. Which panel is slid out isn't written.
 internal static class DockLayoutJson
 {
     private const int Version = 1;
@@ -29,14 +29,13 @@ internal static class DockLayoutJson
             writer.WriteStartObject();
             writer.WriteNumber("version", Version);
             WriteRoot(writer, layout);
-            writer.WriteStartArray("closed");
-            foreach (var panel in layout.Closed)
+            WriteStrings(writer, "closed", layout.Closed);
+            WriteWindowsAndStrips(writer, layout);
+            if (layout.OpensInWindow.Count > 0)
             {
-                writer.WriteStringValue(panel);
+                WriteStrings(writer, "opensInWindow", layout.OpensInWindow);
             }
 
-            writer.WriteEndArray();
-            WriteWindowsAndStrips(writer, layout);
             if (layout.Left is { } left)
             {
                 writer.WriteStartObject("left");
@@ -118,6 +117,7 @@ internal static class DockLayoutJson
             {
                 Left = root.TryGetProperty("left", out var left)
                     ? new(ReadRoot(left), null, ReadWindows(left), ReadStrips(left)) : null,
+                OpensInWindow = root.TryGetProperty("opensInWindow", out var opens) ? Strings(opens) : [],
             };
         }
         catch (Exception exception) when (exception is JsonException or InvalidOperationException
@@ -166,14 +166,19 @@ internal static class DockLayoutJson
 
     private static void WritePanels(Utf8JsonWriter writer, DockGroup group)
     {
-        writer.WriteStartArray("panels");
-        foreach (var panel in group.Panels)
+        WriteStrings(writer, "panels", group.Panels);
+        writer.WriteString("active", group.Active);
+    }
+
+    private static void WriteStrings(Utf8JsonWriter writer, string name, IEnumerable<string> values)
+    {
+        writer.WriteStartArray(name);
+        foreach (var value in values)
         {
-            writer.WriteStringValue(panel);
+            writer.WriteStringValue(value);
         }
 
         writer.WriteEndArray();
-        writer.WriteString("active", group.Active);
     }
 
     private static DockFloat ReadWindow(JsonElement window) => new(

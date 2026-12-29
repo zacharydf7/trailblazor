@@ -83,6 +83,13 @@ public sealed record DockLayout
     /// <summary>The id of the auto-hidden panel that is slid out over the dock, or null when none is.</summary>
     public string? Revealed { get; }
 
+    /// <summary>The ids of the panels that open in browser windows of their own when the user presses their tabs or
+    /// buttons, in a dock with <see cref="TbDockManager.ReopenWindows"/>. The dock adds a panel as it goes to its window
+    /// and takes it out when the user brings it back, so a saved layout has the panels that were in windows. An app can
+    /// list panels here itself, as <c>layout with { OpensInWindow = ["map"] }</c>. A panel listed here, open or closed,
+    /// has its place in the layout like any other.</summary>
+    public IReadOnlyList<string> OpensInWindow { get; init => field = [.. value.Distinct()]; } = [];
+
     /// <summary>The docked groups, in reading order.</summary>
     public IEnumerable<DockGroup> Groups => GroupsIn(Root);
 
@@ -284,7 +291,12 @@ public sealed record DockLayout
     // in a browser window of its own. When nothing else has changed since the panel floated, that is the earlier
     // layout itself.
     internal DockLayout Redocked(string panel, DockLayout before, DockLayout floated) =>
-        Same(this, floated) ? before : NearWhereItWas(panel, before);
+        Same(this, floated with { OpensInWindow = OpensInWindow }) ? before with { OpensInWindow = OpensInWindow }
+            : NearWhereItWas(panel, before);
+
+    // The layout with this panel among those that open in windows of their own, or not among them.
+    internal DockLayout OpeningInWindow(string panel, bool opens) => OpensInWindow.Contains(panel) == opens ? this
+        : this with { OpensInWindow = opens ? [.. OpensInWindow, panel] : [.. OpensInWindow.Where(id => id != panel)] };
 
     // This layout with a missing panel put back where another layout has it. When nothing that was around it is left,
     // it goes in a window with the same box if it floated, or else at the end of the largest group.
@@ -408,17 +420,23 @@ public sealed record DockLayout
             layout.Revealed) with
         {
             Left = Left is null ? null : Kept(Left),
+            OpensInWindow = [.. OpensInWindow.Where(kept.Contains)],
         };
     }
 
     /// <summary>The layout with the panels that only the other layout knows: each is docked, floats or is on a strip
     /// as the other layout has it, or as near as what is left around it allows, or is closed when it is closed there.
-    /// The tabs that show here keep showing. Use it on a saved layout to add the panels that a newer version of the
-    /// app starts with, which otherwise join the largest group.</summary>
+    /// Those that the other layout lists in <see cref="OpensInWindow"/> are listed here too. The tabs that show here
+    /// keep showing. Use it on a saved layout to add the panels that a newer version of the app starts with, which
+    /// otherwise join the largest group.</summary>
     /// <param name="other">The layout to take the panels from, which is usually the one the app starts with.</param>
     public DockLayout WithPanelsFrom(DockLayout other)
     {
-        var layout = this;
+        var layout = this with
+        {
+            OpensInWindow = [.. OpensInWindow,
+                .. other.OpensInWindow.Where(panel => !Holds(panel) && !Closed.Contains(panel))],
+        };
         foreach (var panel in other.PanelIds.Where(panel => !Holds(panel) && !Closed.Contains(panel)))
         {
             layout = layout.PutBack(panel, other);
@@ -473,10 +491,12 @@ public sealed record DockLayout
         (layout = DockLayoutJson.Read(json)) is not null;
 
     /// <summary>Whether the other layout has an equal tree, equal windows in the same order, the same closed
-    /// panels in the same order, equal strips and the same panel slid out.</summary>
+    /// panels in the same order, equal strips, the same panel slid out and the same panels in
+    /// <see cref="OpensInWindow"/>.</summary>
     public bool Equals(DockLayout? other) => other is not null && Equals(Root, other.Root)
         && Closed.SequenceEqual(other.Closed) && Floating.SequenceEqual(other.Floating)
-        && AutoHidden.SequenceEqual(other.AutoHidden) && Revealed == other.Revealed;
+        && AutoHidden.SequenceEqual(other.AutoHidden) && Revealed == other.Revealed
+        && OpensInWindow.SequenceEqual(other.OpensInWindow);
 
     // Equal layouts can still differ in where their closed panels were.
     internal static bool Same(DockLayout? one, DockLayout? other) =>
@@ -553,7 +573,7 @@ public sealed record DockLayout
 
     private DockLayout With(DockNode? root, IEnumerable<string> closed, IEnumerable<DockFloat> floating,
         IEnumerable<DockAutoHidden> autoHidden, string? revealed) =>
-        new(root, closed, floating, autoHidden, revealed) { Left = Left };
+        new(root, closed, floating, autoHidden, revealed) { Left = Left, OpensInWindow = OpensInWindow };
 
     private DockLayout Replace(DockNode node, DockNode replacement) => With(Swap(Root!, node, replacement), Floating);
 

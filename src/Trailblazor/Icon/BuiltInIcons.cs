@@ -107,6 +107,9 @@ internal static class BuiltInIcons
 
     public static Icon Maximize { get; } = new("<path d=\"M4 4h16v16H4zm2 2v12h12V6z\" />");
 
+    public static Icon NewWindow { get; } =
+        new("<path d=\"M4 5h8v2H6v11h11v-6h2v8H4zm10-1h6v6h-2V7.4l-6.3 6.3-1.4-1.4L16.6 6H14z\" />");
+
     public static Icon Restore { get; } = new("<path d=\"M8 4h12v12h-2V6H8zM4 8h12v12H4zm2 2v8h8v-8z\" />");
 
     public static Icon Delete { get; } =

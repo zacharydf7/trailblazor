@@ -21,8 +21,10 @@
      class="@ClassNames.Join("tb-dock-frame", Class)">
 @StylesheetLink.For("dock-manager")
 @* A panel in a browser window of its own has no tab here, so each one keeps a button here that brings its window to
-   the front or the panel back. That window can be behind this one, or on another screen. *@
-@if (PoppedOut is { Count: > 0 } away && RendererInfo.IsInteractive)
+   the front or the panel back. That window can be behind this one, or on another screen. A panel whose window is yet
+   to open again has a button here that opens it. *@
+@if ((PoppedOut, Reopening()) is var (away, reopening) && away.Count + reopening.Count > 0
+    && RendererInfo.IsInteractive)
 {
     <div role="group" data-part="away" aria-label="@(Labels.Away ?? Localizer[TbStrings.DockAway])"
          class="tb-dock__away">
@@ -57,6 +59,15 @@
                 </ChildContent>
             </TbMenu>
         }
+        @foreach (var id in reopening)
+        {
+            <TbButton @key="@($"open-{id}")" Size="Size.Small" Variant="Variant.Text" data-part="away-open"
+                      data-panel="@id" data-pop="@PanelId(id)" data-pop-panel="@id"
+                      aria-describedby="@OpensInWindowHintId" OnClick="() => ReopenAsync(id)">
+                <ChildContent>@Panel(id)!.Title</ChildContent>
+                <End><TbIcon Icon="BuiltInIcons.NewWindow" Size="Size.Small" /></End>
+            </TbButton>
+        }
     </div>
 }
 @Strip(DockPosition.Top)
@@ -74,6 +85,7 @@
     @* A tab list holds only tabs, so the hint that describes a closable tab sits outside it. *@
     <span id="@CloseHintId" hidden>@(Labels.CloseHint ?? Localizer[TbStrings.DockCloseHint])</span>
     <span id="@ModifiedHintId" hidden>@(Labels.Modified ?? Localizer[TbStrings.DockModified])</span>
+    <span id="@OpensInWindowHintId" hidden>@(Labels.OpensInWindow ?? Localizer[TbStrings.DockOpensInWindow])</span>
     @* The script shows this over the place where a dragged tab's panel would land. *@
     <div data-part="drop-mark" aria-hidden="true" class="tb-dock__drop"></div>
     @{ _focusRendered = _focusPanel; }
@@ -124,9 +136,12 @@
                             {
                                 var panel = Panel(id)!;
                                 var selected = id == group.Box.Active;
+                                var reopens = Reopens(id);
                                 <button @key="id" @ref="_tabs[id]" type="button" role="tab" id="@TabId(id)"
                                         aria-selected="@(selected ? "true" : "false")"
-                                        aria-disabled="@(Hides(() => _layout.Open(id), id) ? "true" : null)"
+                                        aria-disabled="@(!reopens && Hides(() => _layout.Open(id), id) ? "true" : null)"
+                                        data-pop="@(reopens ? PanelId(id) : null)"
+                                        data-pop-panel="@(reopens ? id : null)"
                                         aria-controls="@(_rendered.Contains(id) ? PanelId(id) : null)"
                                         tabindex="@(selected ? 0 : -1)" data-part="tab" data-panel="@id"
                                         data-context-key="@id"
@@ -144,6 +159,11 @@
                                     @if (panel.TabEnd is { } end)
                                     {
                                         <span data-part="tab-end" class="tb-dock__tab-end">@end</span>
+                                    }
+                                    @if (reopens)
+                                    {
+                                        <TbIcon Icon="BuiltInIcons.NewWindow" Size="Size.Small"
+                                                data-part="opens-in-window" />
                                     }
                                     @if (panel.Modified)
                                     {
@@ -337,10 +357,12 @@
     private const string DockAction = "dock";
     private const string PopOutAction = "pop_out";
     private const string ReturnAction = "return";
+    private const string KeepInDockAction = "keep_in_dock";
 
     private string Id => field ??= $"tb-dock-{ElementIds.For(Services).Next()}";
     private string CloseHintId => $"{Id}-close-hint";
     private string ModifiedHintId => $"{Id}-modified-hint";
+    private string OpensInWindowHintId => $"{Id}-opens-in-window-hint";
 
     // The panels whose CanClose is being answered.
     private readonly HashSet<string> _asked = [];
@@ -376,11 +398,18 @@
     // its turn among those that went. A panel that floated alone already has no entry, and stays floating.
     private readonly Dictionary<string, (DockLayout Before, DockLayout Floated, int Turn)> _homes = [];
     private int _turns;
+    // The panels whose windows have just closed. The dock doesn't yet know whether the user closed them or the browser is
+    // quitting, which closes them before the page, so the layout still lists them.
+    private readonly HashSet<string> _justClosed = [];
     // The panels that stopped showing in a window of their own in the last render, which go back where they were.
     private readonly HashSet<string> _goingHome = [];
     // The panels to move into the browser windows their menu items opened, once they are rendered for them. Two
     // items can be chosen before the dock renders, and each panel is asked for once.
     private readonly HashSet<string> _popOutAfterRender = [];
+    // Whether the script has attached. A bUnit test's script gives no handle.
+    private bool _attached;
+    // Of those, the panels whose tab or button was pressed, which show in the dock if their windows don't open.
+    private readonly HashSet<string> _pressed = [];
     // The popped panels whose windows have them, which a window still waiting for its style sheets doesn't yet.
     private readonly HashSet<string> _landed = [];
     // The popped panels the script was last told of.
@@ -447,7 +476,7 @@
     /// <summary>Creates the dock.</summary>
     public TbDockManager()
     {
-        _select = new(panel => () => SelectAsync(panel));
+        _select = new(panel => () => PressAsync(panel));
         _close = new(panel => () => CloseFromTabAsync(panel));
     }
 
@@ -479,7 +508,8 @@
     /// answering. It isn't asked about the app's own changes, an auto-hidden panel sliding back, a window coming to the
     /// front, or a compact dock bringing a panel to the front without changing the layout. Nor is it asked about a
     /// panel going out to a browser window or coming back from one, since the browser opens the window as the menu
-    /// item is pressed, and the window may already be closed when the panel comes back.</summary>
+    /// item is pressed, and the window may already be closed when the panel comes back; or about Keep in the dock,
+    /// which moves nothing.</summary>
     [Parameter]
     public Func<DockLayoutChange, Task<bool>>? CanChangeLayout { get; set; }
 
@@ -544,6 +574,16 @@
     [Parameter]
     public bool AllowPopOut { get; set; }
 
+    /// <summary>Remembers which panels the user has in browser windows of their own, as part of the
+    /// <see cref="Layout"/> (<see cref="DockLayout.OpensInWindow"/>), and opens those windows again the next time the
+    /// dock shows that layout, such as on the next visit. A browser opens a window only when the user acts, so each
+    /// panel is docked until its tab, its strip button or its button above the dock is pressed. The window then opens
+    /// at its last place and size. Closing the window, or returning the panel, forgets it; leaving or reloading the
+    /// page doesn't. Needs <see cref="AllowPopOut"/>, the panel's own too, and does nothing while the dock is
+    /// <see cref="Locked"/>. Off by default.</summary>
+    [Parameter]
+    public bool ReopenWindows { get; set; }
+
     /// <summary>Keeps the panels where they are: their menus offer no Move, New group, Auto-hide, Open in new window,
     /// Float or Dock, their tabs and strip buttons can't be dragged, and a group whose menu would be empty shows none.
     /// Selecting a tab, the separators, maximizing, closing, moving a floating window and the app's own layout changes
@@ -571,8 +611,9 @@
     public EventCallback<IReadOnlyList<string>> PoppedOutChanged { get; set; }
 
     /// <summary>The ids of the panels that show in browser windows of their own, in the order of their floating
-    /// windows in the <see cref="Layout"/>. It isn't part of the layout, since a page can't open windows as it loads.
-    /// </summary>
+    /// windows in the <see cref="Layout"/>. It isn't part of the layout, since a page can't open windows as it loads;
+    /// with <see cref="ReopenWindows"/>, the layout's <see cref="DockLayout.OpensInWindow"/> lists the panels to open
+    /// again.</summary>
     public IReadOnlyList<string> PoppedOut =>
         [.. Shown().Floats.Select(window => window.Active).Where(_landed.Contains)];
 
@@ -824,7 +865,7 @@
             CloseFromScriptAsync, OnResizeAsync, MoveFromScriptAsync, ToggleMaximizedFromScriptAsync,
             RaiseFromScriptAsync, OnFloatAsync, PullOutFromScriptAsync, ConcealFromScriptAsync, SlideFromScriptAsync,
             AutoHideFromScriptAsync, OnNarrowAsync,
-            panel => ReturnAsync(panel, focus: false),
+            ReturnFromScriptAsync, ForgetWindowAsync,
             panel =>
             {
                 _keptWindows.Remove(panel);
@@ -838,7 +879,7 @@
             return;
         }
 
-        _handle = handle;
+        (_handle, _attached) = (handle, true);
         await RestoreAsync();
     }
 
@@ -951,6 +992,14 @@
     private int PanelStop => FocusablePanels == TabPanelFocus.Never ? -1 : 0;
 
     private bool CanPopOut(string panel) => AllowPopOut && Panel(panel) is { AllowPopOut: true };
+
+    // Whether pressing the panel's tab opens a browser window for it, as the user last had it.
+    private bool Reopens(string panel) => ReopenWindows && !Locked && _layout.OpensInWindow.Contains(panel)
+        && !_justClosed.Contains(panel) && CanPopOut(panel);
+
+    // The panels whose windows are yet to open again, in the order the layout lists them.
+    private List<string> Reopening() => [.. _layout.OpensInWindow
+        .Where(panel => Reopens(panel) && !_landed.Contains(panel) && !_layout.Closed.Contains(panel))];
 
     // DockContent is internal, so Razor can't name it.
     private static RenderFragment Content(int version, RenderFragment? content) => builder =>
@@ -1345,11 +1394,15 @@
         }
     }
 
-    // What describes a tab to screen readers: that its panel has unsaved changes, and how to close it.
+    // What describes a tab to screen readers: that it opens a window, that its panel has unsaved changes, and how to
+    // close it.
     private string? TabHints(TbDockPanel panel)
     {
-        var hints = new[] { panel.Modified ? ModifiedHintId : null, panel.MayClose ? CloseHintId : null }
-            .OfType<string>().ToList();
+        var hints = new[]
+        {
+            Reopens(panel.Name) ? OpensInWindowHintId : null, panel.Modified ? ModifiedHintId : null,
+            panel.MayClose ? CloseHintId : null,
+        }.OfType<string>().ToList();
         return hints.Count == 0 ? null : string.Join(' ', hints);
     }
 
@@ -1554,8 +1607,10 @@
             <TbSubMenu Label="@(Labels.GoToTab ?? Localizer[TbStrings.DockGoToTab])">
                 @foreach (var each in tabs)
                 {
-                    <TbMenuItem @key="each" Disabled="Hides(() => _layout.Open(each), each)" data-go-to="@each"
-                                OnClick="() => SelectAsync(each)">
+                    var reopens = Reopens(each);
+                    <TbMenuItem @key="each" Disabled="!reopens && Hides(() => _layout.Open(each), each)"
+                                data-go-to="@each" data-pop="@(reopens ? PanelId(each) : null)"
+                                data-pop-panel="@(reopens ? each : null)" OnClick="() => PressAsync(each)">
                         @Panel(each)!.Title
                     </TbMenuItem>
                 }
@@ -1671,6 +1726,12 @@
                 @(Labels.PopOut ?? Localizer[TbStrings.DockPopOut])
             </TbMenuItem>
         }
+        @if (Reopens(panel))
+        {
+            <TbMenuItem data-move="keep-docked" OnClick="() => KeepDockedAsync(panel)">
+                @(Labels.KeepDocked ?? Localizer[TbStrings.DockKeepDocked])
+            </TbMenuItem>
+        }
         @* A panel alone in its window has a window to itself already. *@
         @if (group.Layer is null || sibling is not null || group.Edge is not null)
         {
@@ -1714,19 +1775,27 @@
                 @foreach (var each in hidden)
                 {
                     var (id, panel) = (each.Panel, Panel(each.Panel)!);
+                    // The button of a panel that is slid out slides it back, whatever the panel opens in.
+                    var reopens = Reopens(id) && _layout.Revealed != id;
                     <button @key="id" @ref="_stripButtons[id]" type="button" id="@($"{Id}-strip-{id}")"
                             data-part="strip-button" data-panel="@id"
                             aria-expanded="@(_layout.Revealed == id ? "true" : "false")"
-                            aria-disabled="@(Hides(() => Toggled(id)) ? "true" : null)"
+                            aria-disabled="@(!reopens && Hides(() => Toggled(id)) ? "true" : null)"
+                            data-pop="@(reopens ? PanelId(id) : null)" data-pop-panel="@(reopens ? id : null)"
                             aria-controls="@(_rendered.Contains(id) ? PanelId(id) : null)"
-                            aria-describedby="@(panel.Modified ? ModifiedHintId : null)"
+                            aria-describedby="@StripHints(panel, reopens)"
                             data-modified="@(panel.Modified ? "" : null)"
-                            class="tb-dock__strip-button" @onclick="() => ToggleRevealAsync(id)">
+                            class="tb-dock__strip-button"
+                            @onclick="() => reopens ? ReopenAsync(id) : ToggleRevealAsync(id)">
                         @if (panel.Icon is { } icon)
                         {
                             <TbIcon Icon="icon" Size="Size.Small" data-part="icon" />
                         }
                         <span data-part="title" class="tb-dock__title">@panel.Title</span>
+                        @if (reopens)
+                        {
+                            <TbIcon Icon="BuiltInIcons.NewWindow" Size="Size.Small" data-part="opens-in-window" />
+                        }
                         @if (panel.Modified)
                         {
                             <span data-part="modified" aria-hidden="true" class="tb-dock__modified"></span>
@@ -1736,6 +1805,46 @@
             </div>
         }
     };
+
+    private string? StripHints(TbDockPanel panel, bool reopens) => ClassNames.Joined(
+        [reopens ? OpensInWindowHintId : null, panel.Modified ? ModifiedHintId : null], " ");
+
+    // A press on a panel's tab, or on its name in a menu.
+    private Task PressAsync(string panel) => Reopens(panel) ? ReopenAsync(panel) : SelectAsync(panel);
+
+    // Opens a panel's browser window again. The script opens it in the press, as for the menu's item.
+    private async Task ReopenAsync(string panel)
+    {
+        // A second press while the window loads, as in a double click, opens no other.
+        if (_popped.Contains(panel))
+        {
+            _commits++;
+            return;
+        }
+
+        // Before the script attaches, a press opens no window.
+        if (!_attached)
+        {
+            await ShowDockedAsync(panel);
+            return;
+        }
+
+        _pressed.Add(panel);
+        await PopOutAsync(panel);
+    }
+
+    // Has a panel show in the dock from now on, not in a browser window of its own.
+    private async Task KeepDockedAsync(string panel)
+    {
+        try
+        {
+            await ChangeAsync(_layout.OpeningInWindow(panel, false), KeepInDockAction);
+        }
+        finally
+        {
+            _commits++;
+        }
+    }
 
     // Shows a panel in the browser window that the script opened as the menu's item was clicked. The panel first
     // gets a floating window of its own in the layout, which keeps a place for it until it goes back where it was.
@@ -1763,7 +1872,7 @@
 
         _popped.Add(panel);
         _popOutAfterRender.Add(panel);
-        return floated;
+        return ReopenWindows ? floated.OpeningInWindow(panel, true) : floated;
     }
 
     // Tells the script which panels show in browser windows of their own, after the render that draws them so.
@@ -1773,7 +1882,7 @@
         foreach (var gone in _goingHome.OrderByDescending(id => _homes.GetValueOrDefault(id).Turn).ToList())
         {
             _goingHome.Remove(gone);
-            await GoHomeAsync(gone);
+            await GoHomeAsync(gone, forget: false);
         }
 
         if (_layoutOwed)
@@ -1807,6 +1916,7 @@
                     return;
                 }
 
+                var pressed = wrong != "replaced" && _pressed.Remove(panel);
                 if (wrong is null)
                 {
                     Announcer.Polite(Format(Labels.PoppedOut, TbStrings.DockPoppedOut, opened.Title));
@@ -1833,7 +1943,13 @@
                         Announcer.Polite(Format(Labels.PopOutLapsed, TbStrings.DockPopOutLapsed, opened.Title));
                     }
 
-                    await GoHomeAsync(panel);
+                    // A window that was only too late, or never asked for, can still open at the next press.
+                    await GoHomeAsync(panel, forget: wrong is "blocked" or "closed");
+                    if (pressed && !_disposed)
+                    {
+                        await ShowDockedAsync(panel);
+                    }
+
                     // The app can take its time over the layout it is handed, and the dock can go meanwhile.
                     if (_disposed)
                     {
@@ -1879,6 +1995,10 @@
         }
     }
 
+    // Shows a panel in the dock as a press on it does when it opens no window.
+    private Task ShowDockedAsync(string panel) => _layout.StripOf(panel) is null ? SelectAsync(panel)
+        : _layout.Revealed == panel ? Task.CompletedTask : ToggleRevealAsync(panel);
+
     // A return that starts on the page, from the panel's button there or from the app's code. The dock draws the
     // panel as its own before the script moves it, which loses its scroll positions, so the script notes them first.
     private async Task ReturnFromPageAsync(string panel, bool focus)
@@ -1891,9 +2011,30 @@
         await ReturnAsync(panel, focus);
     }
 
+    private async Task ReturnFromScriptAsync(string panel, bool leftPage)
+    {
+        if (!leftPage)
+        {
+            _justClosed.Add(panel);
+        }
+
+        await ReturnAsync(panel, focus: false, forget: false);
+    }
+
+    // The page has outlived the panel's window, so the user closed it, and the panel no longer opens in one. The user
+    // may have opened another for it meanwhile.
+    private async Task ForgetWindowAsync(string panel)
+    {
+        if (_justClosed.Remove(panel) && !_popped.Contains(panel))
+        {
+            await ChangeAfterReturnAsync(_layout.OpeningInWindow(panel, false));
+        }
+    }
+
     // A panel comes back from its browser window to where it was docked, or to the floating window it had to
-    // itself: its Return button was pressed, which leaves the focus on its tab, or its browser window closed.
-    private async Task ReturnAsync(string panel, bool focus)
+    // itself: its Return button was pressed, which leaves the focus on its tab, or its browser window closed. Forget
+    // says that it no longer opens in a window of its own.
+    private async Task ReturnAsync(string panel, bool focus, bool forget = true)
     {
         if (_popped.Remove(panel) && Panel(panel) is { } back)
         {
@@ -1901,7 +2042,7 @@
             Telemetry.Used(TelemetryName, ReturnAction);
             Announcer.Polite(Format(Labels.Returned, TbStrings.DockReturned, back.Title));
             _commits++;
-            await GoHomeAsync(panel);
+            await GoHomeAsync(panel, forget);
             FocusStripIfStowed(panel);
             StateHasChanged();
         }
@@ -1917,11 +2058,14 @@
     }
 
     // Puts a panel that no longer shows in a browser window of its own back where it was before it floated for
-    // that window, as near as the layout still allows, and tells the app.
-    private async Task GoHomeAsync(string panel)
+    // that window, as near as the layout still allows, and tells the app. Forget says that the panel no longer opens
+    // in a window of its own.
+    private async Task GoHomeAsync(string panel, bool forget)
     {
+        var layout = forget ? _layout.OpeningInWindow(panel, false) : _layout;
         if (!_homes.Remove(panel, out var home))
         {
+            await ChangeAfterReturnAsync(layout);
             return;
         }
 
@@ -1932,10 +2076,20 @@
             _homes[other] = (later.Before.Redocked(panel, home.Before, home.Floated), later.Floated, later.Turn);
         }
 
-        if (_layout.FloatOf(panel) is { Group.Panels.Count: 1 }
-            && _layout.Redocked(panel, home.Before, home.Floated) is var docked && !docked.Equals(_layout))
+        if (layout.FloatOf(panel) is { Group.Panels.Count: 1 }
+            && layout.Redocked(panel, home.Before, home.Floated) is var docked && !docked.Equals(layout))
         {
-            await ChangeAsync(Uncover(KeptInView(), docked), null);
+            layout = Uncover(KeptInView(), docked);
+        }
+
+        await ChangeAfterReturnAsync(layout);
+    }
+
+    private async Task ChangeAfterReturnAsync(DockLayout layout)
+    {
+        if (!layout.Equals(_layout))
+        {
+            await ChangeAsync(layout, null);
             StateHasChanged();
         }
     }

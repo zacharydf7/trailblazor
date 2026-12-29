@@ -143,6 +143,15 @@ public sealed record DockLabels
     /// text for <see cref="TbStrings.DockShowWindow"/>.</summary>
     public string? ShowWindow { get; init; }
 
+    /// <summary>Describes the tab, and the other buttons, of a panel that opens in a browser window of its own when
+    /// it is pressed, in a dock with <see cref="TbDockManager.ReopenWindows"/>. Leave it null for the app's text for
+    /// <see cref="TbStrings.DockOpensInWindow"/>.</summary>
+    public string? OpensInWindow { get; init; }
+
+    /// <summary>The menu item that has such a panel stay in the dock instead. Leave it null for the app's text for
+    /// <see cref="TbStrings.DockKeepDocked"/>.</summary>
+    public string? KeepDocked { get; init; }
+
     /// <summary>The submenu that puts a panel away on a strip along an edge of the dock. Leave it null for the app's
     /// text for <see cref="TbStrings.DockAutoHide"/>.</summary>
     public string? AutoHide { get; init; }

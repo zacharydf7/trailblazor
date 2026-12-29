@@ -1481,6 +1481,12 @@
   <data name="Dock.ShowWindow" xml:space="preserve">
     <value>Mostrar su ventana</value>
   </data>
+  <data name="Dock.OpensInWindow" xml:space="preserve">
+    <value>Se abre en su propia ventana del navegador</value>
+  </data>
+  <data name="Dock.KeepDocked" xml:space="preserve">
+    <value>Mantener en el área de acoplamiento</value>
+  </data>
   <data name="Dock.AutoHide" xml:space="preserve">
     <value>Ocultar automáticamente</value>
   </data>

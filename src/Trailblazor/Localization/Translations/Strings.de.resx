@@ -1403,6 +1403,12 @@
   <data name="Dock.ShowWindow" xml:space="preserve">
     <value>Fenster anzeigen</value>
   </data>
+  <data name="Dock.OpensInWindow" xml:space="preserve">
+    <value>Wird in einem eigenen Browserfenster geöffnet</value>
+  </data>
+  <data name="Dock.KeepDocked" xml:space="preserve">
+    <value>Im Andockbereich behalten</value>
+  </data>
   <data name="Dock.AutoHide" xml:space="preserve">
     <value>Automatisch ausblenden</value>
   </data>

@@ -1481,6 +1481,12 @@
   <data name="Dock.ShowWindow" xml:space="preserve">
     <value>Mostra la finestra</value>
   </data>
+  <data name="Dock.OpensInWindow" xml:space="preserve">
+    <value>Si apre in una finestra del browser separata</value>
+  </data>
+  <data name="Dock.KeepDocked" xml:space="preserve">
+    <value>Mantieni nell'area di ancoraggio</value>
+  </data>
   <data name="Dock.AutoHide" xml:space="preserve">
     <value>Nascondi automaticamente</value>
   </data>

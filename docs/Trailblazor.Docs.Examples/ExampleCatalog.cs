@@ -7273,7 +7273,8 @@ public static class ExampleCatalog
                     + "window item does.\n\n"
                     + "Details:\n"
                     + "- Which panels are in windows of their own isn't part of the layout, since a page can't open "
-                    + "windows as it loads.\n"
+                    + "windows as it loads. `ReopenWindows` keeps a list of them to open again (see Windows that open "
+                    + "again).\n"
                     + "- What the dock saves under a `PersistenceKey` has each panel that is away back where it was "
                     + "before it went, docked or in the floating window it had to itself, so a reload shows the "
                     + "arrangement the user had.\n"
@@ -7299,6 +7300,42 @@ public static class ExampleCatalog
                     + "- An app with a `reconnectionHandler` of its own has to tell the dock (see What your app must "
                     + "do).",
                     typeof(DockManagerPopOutExample)),
+                new("reopen-windows", "Windows that open again", "`ReopenWindows` remembers which panels the user has "
+                    + "in windows of their own, as part of the layout, so the next visit can put them back there. A "
+                    + "browser lets a page open a window only when the user acts, so each panel is docked at first, and "
+                    + "a press on it opens its window at its last place and size:\n"
+                    + "- A click, Enter or Space on its tab, which has an icon that says so.\n"
+                    + "- Its button on a strip, when it is auto-hidden.\n"
+                    + "- Its button in the row above the dock, an easy way to send a panel that already shows in the "
+                    + "dock back to its window.\n"
+                    + "- Its name under Go to tab in a menu.\n\n"
+                    + "One press opens one window, since browsers block a second one.\n\n"
+                    + "| When | What happens |\n"
+                    + "| The user closes the window, or returns the panel | The dock forgets the panel's window, and "
+                    + "the panel stays in the dock from then on. |\n"
+                    + "| The user chooses Keep in the dock in the panel's menus | The dock forgets the panel's window "
+                    + "without opening it. An auto-hidden panel's button has no menu, so there the user opens the "
+                    + "window and returns the panel. |\n"
+                    + "| The page reloads or goes away, or the browser quits | The dock remembers which panels were in "
+                    + "windows. |\n"
+                    + "| The browser refuses the window | The panel shows in the dock, and the dock forgets its "
+                    + "window. |\n"
+                    + "| The page takes over ten seconds to answer the press | The window closes and the panel shows in "
+                    + "the dock, and the dock still remembers its window. |\n"
+                    + "| The arrow keys reach the tab, or the app calls `ShowAsync`, `FocusPanelAsync` or `Layout.Open` "
+                    + "| The panel shows in the dock, and the dock still remembers its window. |\n"
+                    + "| The app closes, moves or takes away the panel while it is in its window | The dock still "
+                    + "remembers the window, even when the user then closes one that `KeepWindowFor` kept open. |\n\n"
+                    + "The list is the layout's `OpensInWindow`, so whatever saves the layout saves it:\n"
+                    + "- With a `PersistenceKey`, as here, there is nothing more to do.\n"
+                    + "- An app that saves layouts itself saves the dock's `LayoutToSave`, as for any dock with "
+                    + "`AllowPopOut`. The windows' places and sizes stay in the browser, which keeps them only for the "
+                    + "session when the dock has no `PersistenceKey`.\n"
+                    + "- To start with a panel that opens in a window, give the dock a layout such as "
+                    + "`layout with { OpensInWindow = [\"map\"] }`.\n\n"
+                    + "`ReopenWindows` needs `AllowPopOut`, the dock's and the panel's, and a `Locked` dock opens no "
+                    + "windows.",
+                    typeof(DockManagerReopenExample)),
                 new("short-lived", "Panels that come and go", "`KeepWindowFor` sets how long a panel's browser "
                     + "window stays open after the app takes the panel away while it shows there, as when a task's "
                     + "form is done. Meanwhile the window says that the panel isn't open. When "
@@ -7392,7 +7429,8 @@ public static class ExampleCatalog
                     typeof(DockManagerUnsavedExample)),
                 new("keeping-in-view", "Keeping a panel in view", "`KeepInView` keeps a panel that shows from being "
                     + "covered by what the user does, such as while it holds an edit to finish. The tabs and menu "
-                    + "items that would cover it, close it or put it away on a strip are disabled, while it can "
+                    + "items that would cover it, close it or put it away on a strip are disabled, unless they open a "
+                    + "browser window, while it can "
                     + "still be resized, moved, floated or opened in a window of its own. The app's own changes to "
                     + "`Layout` aren't limited.\n\n"
                     + "Pair it with a [focus scope](components/focus-scope) that blocks but allows the dock's tabs, "
@@ -7403,7 +7441,8 @@ public static class ExampleCatalog
                     + "effect, with the layout the dock has as `From` and the one the change would give as `To`. It "
                     + "covers every change the user makes, such as selecting a tab, closing a panel or dragging a "
                     + "separator, except a window coming to the front, a compact dock bringing a panel to the front, an "
-                    + "auto-hidden panel sliding back, and a panel going to or coming back from a browser window. "
+                    + "auto-hidden panel sliding back, a panel going to or coming back from a browser window, and Keep "
+                    + "in the dock, which moves nothing. "
                     + "Return false to keep the layout; a dragged separator or window goes back. Unlike `Locked` and "
                     + "`KeepInView`, the rule is the app's own, and the app's own changes to `Layout` aren't asked.\n\n"
                     + "Here Weather stays docked and showing. Drag Gear onto it, close it, or double-click Route to "
@@ -7504,7 +7543,12 @@ public static class ExampleCatalog
                     + "tab, or to its button on a strip.")
                     { When = "On the Return button in a panel's own browser window" },
                 new(["Enter", "Space"], "Slides the panel out over the dock and moves focus to its tab, or slides it "
-                    + "back when it is out.") { When = "On a strip's button" },
+                    + "back when it is out.") { When = "On a strip's button, unless the panel opens in a window" },
+                new(["Enter", "Space"], "Opens the panel's browser window.")
+                {
+                    When = "On a tab, a strip's button or a button above the dock, of a panel that `ReopenWindows` "
+                        + "opens in a window",
+                },
                 new(["Escape"], "Slides the panel back to its strip and moves focus to its button there.")
                     { When = "In a panel that is slid out, or on its inner edge" },
                 new(["Left", "Right"], "Moves the edge by 1% of the dock, the way the arrow points, which resizes the "
@@ -7564,6 +7608,9 @@ public static class ExampleCatalog
                     + "their own windows\". Each is named by its panel's title and described as \"In its own "
                     + "browser window\", and its menu has Show its window and Return to the dock. `Labels.Away`, "
                     + "`AwayHint` and `ShowWindow` replace the three texts.",
+                "With `ReopenWindows`, the tab, the strip button and the button above the dock of a panel that opens "
+                    + "in a window are described as \"Opens in its own browser window\". `Labels.OpensInWindow` "
+                    + "replaces that, and `KeepDocked` the menu item Keep in the dock.",
                 "`Labels.CloseHint` replaces the hint that describes a closable tab, and `Labels.Modified` the "
                     + "one that describes a panel with unsaved changes.",
             ],
@@ -7574,7 +7621,9 @@ public static class ExampleCatalog
                     + "A closable tab adds \"Press Delete to close\". A panel with "
                     + "`Modified` adds \"Unsaved changes\", on its tab before that hint, and on its strip button. In "
                     + "a window of its own, it's said on the panel's button in the away row, after \"In its own "
-                    + "browser window\", and on its window's return button.",
+                    + "browser window\", and on its window's return button. A panel that `ReopenWindows` opens in a "
+                    + "window adds \"Opens in its own browser window\" first, on its tab, its strip button and its "
+                    + "button above the dock.",
                 "Screen readers say that a tab or strip button that would take a panel with `KeepInView` out of view is "
                     + "unavailable.",
                 "After a panel moves, from a menu or a dropped tab or strip button, screen readers hear where it went, "
@@ -7751,6 +7800,8 @@ public static class ExampleCatalog
                     + "buttons start working once the page is interactive, as does the panel's inner edge, whose grip "
                     + "appears then. Until then, the separators state no `aria-valuemin` or `aria-valuemax`, and the "
                     + "edge states 10 and 90.",
+                "The tab of a panel in the layout's `OpensInWindow` has its icon and description at once. The row "
+                    + "above the dock appears once the page is interactive.",
             ],
             Notes =
             [
@@ -7931,9 +7982,10 @@ public static class ExampleCatalog
                     + "page's `document.getSelection()` and `document.hidden` give the page's.") { Pitfall = true },
                 new("The window's `resize` and `blur` are sent on to the page's `window`, so a listener there also "
                     + "hears the panel's window change size or lose the focus."),
-                new("The window opens in the click on the menu's item, since a browser only lets a page open one "
-                    + "while it handles what the user did. A popup blocker that still refuses it leaves the panel "
-                    + "where it was. So does closing the window before the panel gets there, and then nothing "
+                new("The window opens in the click on the menu's item, or with `ReopenWindows` on the panel's tab or "
+                    + "button, since a browser only lets a page open one while it handles what the user did. A popup "
+                    + "blocker that still refuses it after the menu's item leaves the panel where it was. So does "
+                    + "closing the window before the panel gets there, and then nothing "
                     + "is said. A window that the dock doesn't fill within ten seconds closes."),
                 new("A theme, a palette, a density, a direction or a language set on an element around the dock, and "
                     + "not on the page's root, goes on the window's `<body>`, which has the class `tb-dock-window`. "
@@ -7955,8 +8007,8 @@ public static class ExampleCatalog
                     + "and the end and bottom ones after it. It has `data-drop` while a dragged tab or strip button "
                     + "would go to it."),
                 new("strip-button", "An auto-hidden panel's button on its strip, with `data-panel` holding the panel's "
-                    + "`Id`, `aria-expanded` saying whether the panel is slid out, and `data-dragging` while it is "
-                    + "dragged."),
+                    + "`Id`, `aria-expanded` saying whether the panel is slid out, `data-dragging` while it is "
+                    + "dragged, and `data-pop` while pressing it opens the panel's browser window."),
                 new("slide-separator", "The inner edge of the panel that is slid out, a focusable `separator` that "
                     + "resizes it. It has the panel's box and layer, `data-group` with the number of the panel's "
                     + "row, `data-floating` and `data-edge`."),
@@ -7986,12 +8038,14 @@ public static class ExampleCatalog
                 new("group-menu", "The menu after a group's tabs, which moves, floats, docks, auto-hides or closes the "
                     + "group's showing panel, maximizes or restores the group and, with `AllowPopOut`, opens the panel "
                     + "in a browser window of its own. Its items carry `data-move` (`back`, `forward`, `pop-out`, "
-                    + "`float`, `dock`, `maximize`, `restore` or `close`), `data-move-group` with a group's "
+                    + "`keep-docked`, `float`, `dock`, `maximize`, `restore` or `close`), `data-move-group` with a group's "
                     + "number, or `data-move-beside`, `data-move-edge` or `data-move-hide` with `start`, `end`, `top` "
                     + "or `bottom`. Go to tab lists the group's tabs, each item with `data-go-to` holding its panel's "
                     + "`Id`. A locked dock leaves out the moves, and the menu itself when nothing is left."),
-                new("tab", "One panel's tab, with `data-panel` holding the panel's `Id`, and `data-dragging` while "
-                    + "it is dragged."),
+                new("tab", "One panel's tab, with `data-panel` holding the panel's `Id`, `data-dragging` while it is "
+                    + "dragged, and `data-pop` while pressing it opens the panel's browser window."),
+                new("opens-in-window", "The icon on the tab or strip button of a panel that opens in a browser window "
+                    + "when it is pressed."),
                 new("icon", "A tab's or a strip button's icon."),
                 new("title", "A tab's or a strip button's title."),
                 new("tab-end", "A tab's `TabEnd` content, after its title and part of the tab's name."),
@@ -8016,14 +8070,17 @@ public static class ExampleCatalog
                     + "class `tb-dock__return-bar`. It is the panel's first child, fixed above the panel's box, so "
                     + "it doesn't scroll with the panel or count toward its height. The panel has `data-popped`, "
                     + "the class `tb-dock__panel--popped`, the role `region` and no `data-dock-group` from the "
-                    + "moment Open in new window is chosen, also while it waits on the page, hidden, for its "
+                    + "moment Open in new window is chosen, or the panel is pressed to open its window again, also "
+                    + "while it waits on the page, hidden, for its "
                     + "window's style sheets."),
                 new("return", "The button in that bar, which brings the panel back to the dock."),
                 new("away", "The row of buttons for the panels that show in browser windows of their own, above "
                     + "the strips and the groups, with the class `tb-dock__away`. It is there only while a panel "
-                    + "is away."),
+                    + "is away or, with `ReopenWindows`, has a window to open again."),
                 new("away-menu", "One panel's button and its menu in that row, with `data-panel` holding the "
                     + "panel's id. Its items have `data-away`: `show` and `return`."),
+                new("away-open", "The button in that row that opens a panel's window again, with `data-panel` holding "
+                    + "the panel's id."),
                 new("window-grip", "A floating window's grip menu, a child of the dock after the window's panels. "
                     + "It has `data-group` with the window's number, `data-floating`, and the window's box and "
                     + "`--tb-dock-z`. Its button drags the corner or opens the items that resize the window, which "
@@ -8199,6 +8256,16 @@ public static class ExampleCatalog
                 "`PoppedOutAsync()` in Playwright, or `PoppedOut` in bUnit, lists the panels in windows of their "
                     + "own, which `Panels`, `Showing` and `Floating` leave out.",
                 "`ReturnAsync(\"Notes\")` presses a panel's Return button.",
+                "With `ReopenWindows`, `ReopenAsync(\"Notes\")` presses the panel's tab, or its button on a strip, and "
+                    + "gives the panel as `PopOutAsync` does. `OpensInWindowAsync()` in Playwright, or `OpensInWindow` "
+                    + "in bUnit, lists the panels it works for.",
+                "For a panel that opens in a window, `SelectAsync`, `RevealAsync` and every helper that selects the "
+                    + "panel or slides it out first throw an `InvalidOperationException`.",
+                "In a browser, the layout still lists a panel for half a second after its window closes, so wait for "
+                    + "the change before reading a saved layout.",
+                "To test that a visit starts with a panel that opens in a window, give the dock a layout with the "
+                    + "panel's id in `OpensInWindow`. In Playwright, reloading the page while the panel is in its "
+                    + "window does it too, when the app saves the layout.",
                 "`PopOutAsync` throws an `InvalidOperationException` when `AllowPopOut` is off, and `ReturnAsync` "
                     + "for a panel that isn't in a window of its own.",
                 "While the page has lost its connection, the `Page` of a panel's window has an `alert` with the "
@@ -8265,7 +8332,9 @@ public static class ExampleCatalog
                     + "| `reveal` | A person slides a panel out. |\n"
                     + "| `resize_auto_hidden` | A person resizes a panel that is out, once per drag, key press or menu "
                     + "step. |\n"
-                    + "| `pop_out` | A person chooses Open in new window, whether or not the browser opens it. |\n"
+                    + "| `pop_out` | A person chooses Open in new window, or presses a panel that opens in one, whether "
+                    + "or not the browser opens it. |\n"
+                    + "| `keep_in_dock` | A person chooses Keep in the dock. |\n"
                     + "| `return` | A panel comes back from its window. |\n\n"
                     + "A window coming to the front isn't counted, and neither is sliding a panel back. Panel ids, "
                     + "titles and sizes are never recorded.",

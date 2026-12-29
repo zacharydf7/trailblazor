@@ -1,1 +1,11 @@
 #nullable enable
+Trailblazor.DockLabels.KeepDocked.get -> string?
+Trailblazor.DockLabels.KeepDocked.init -> void
+Trailblazor.DockLabels.OpensInWindow.get -> string?
+Trailblazor.DockLabels.OpensInWindow.init -> void
+Trailblazor.DockLayout.OpensInWindow.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Trailblazor.DockLayout.OpensInWindow.init -> void
+Trailblazor.TbDockManager.ReopenWindows.get -> bool
+Trailblazor.TbDockManager.ReopenWindows.set -> void
+const Trailblazor.TbStrings.DockKeepDocked = "Dock.KeepDocked" -> string!
+const Trailblazor.TbStrings.DockOpensInWindow = "Dock.OpensInWindow" -> string!

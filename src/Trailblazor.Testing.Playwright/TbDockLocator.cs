@@ -114,11 +114,13 @@ public sealed class TbDockLocator(ILocator scope, string? name)
 
     /// <summary>Clicks the tab of the panel with this title and waits until it shows, or until the dock has dropped
     /// the change because <c>CanChangeLayout</c> refused it. Throws for a panel behind the group that fills the dock,
-    /// as every helper that clicks does, and for one that would cover a panel with <c>KeepInView</c>.</summary>
+    /// as every helper that clicks does, for one that would cover a panel with <c>KeepInView</c>, and for one whose tab
+    /// opens a browser window, which <see cref="ReopenAsync"/> presses.</summary>
     public async Task SelectAsync(string panel)
     {
         var tab = await ReachableAsync(panel);
         await ThrowIfKeptAsync(tab, panel);
+        await ThrowIfReopensAsync(tab, panel);
         if (await ChangedAsync(async () =>
         {
             await tab.ClickAsync();
@@ -145,6 +147,15 @@ public sealed class TbDockLocator(ILocator scope, string? name)
         {
             throw new InvalidOperationException(
                 $"The dock doesn't allow this for \"{panel}\", since it would take a panel with KeepInView out of view.");
+        }
+    }
+
+    private static async Task ThrowIfReopensAsync(ILocator control, string panel)
+    {
+        if (await control.GetAttributeAsync("data-pop") is not null)
+        {
+            throw new InvalidOperationException($"The panel \"{panel}\" opens in a browser window of its own when it is "
+                + "pressed: open it with ReopenAsync, or give the dock a layout that doesn't list it in OpensInWindow.");
         }
     }
 
@@ -308,7 +319,8 @@ public sealed class TbDockLocator(ILocator scope, string? name)
 
     /// <summary>Slides the auto-hidden panel with this title out over the dock, with its button on its strip, and
     /// waits until it is out, or until the dock has dropped the change because <c>CanChangeLayout</c> refused it. A
-    /// panel that is out already stays out. Throws for a panel that isn't on a strip.</summary>
+    /// panel that is out already stays out. Throws for a panel that isn't on a strip, and for one whose button opens a
+    /// browser window, which <see cref="ReopenAsync"/> presses.</summary>
     public async Task RevealAsync(string panel)
     {
         await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
@@ -321,6 +333,7 @@ public sealed class TbDockLocator(ILocator scope, string? name)
         if (await button.GetAttributeAsync("aria-expanded") != "true")
         {
             await ThrowIfKeptAsync(button, panel);
+            await ThrowIfReopensAsync(button, panel);
             if (!await ChangedAsync(async () =>
             {
                 await button.ClickAsync();
@@ -372,9 +385,45 @@ public sealed class TbDockLocator(ILocator scope, string? name)
     /// Throws when the dock's <c>AllowPopOut</c> is off, or the panel's.</summary>
     public async Task<ILocator> PopOutAsync(string panel)
     {
-        var window = await Root.Page.RunAndWaitForPopupAsync(() => ChooseAsync(panel, "[data-move=pop-out]",
+        return await OpenedAsync(() => ChooseAsync(panel, "[data-move=pop-out]",
             $"The panel \"{panel}\" can't open in a window of its own: the dock's AllowPopOut is off, or the "
             + "panel's is."));
+    }
+
+    /// <summary>The titles of the panels that open in browser windows of their own when they are pressed, as the layout's
+    /// <c>OpensInWindow</c> has them in a dock with <c>ReopenWindows</c>: those with tabs, then those on the strips.
+    /// </summary>
+    public async Task<IReadOnlyList<string>> OpensInWindowAsync()
+    {
+        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        const string Reopens = "[data-pop] > [data-part=title]";
+        return [.. await Lookup.NamesAsync(Root.Locator($":scope > .tb-dock__group .tb-dock__tab{Reopens}")),
+            .. await Lookup.NamesAsync(Frame.Locator($":scope > [data-part=strip] > {Reopens}"))];
+    }
+
+    /// <summary>Opens the panel with this title in its browser window again, with a click on its tab, or on its button on
+    /// a strip, and gives the panel in that window, as <see cref="PopOutAsync"/> does. Throws for a panel that isn't in
+    /// what <see cref="OpensInWindowAsync"/> gives.</summary>
+    public async Task<ILocator> ReopenAsync(string panel)
+    {
+        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        // A panel that is slid out opens its window from its tab, as its button slides it back.
+        var stowed = StripButton(panel).And(Root.Page.Locator("[aria-expanded=false]"));
+        var pressed = await stowed.CountAsync() > 0 ? stowed : await ReachableAsync(panel);
+        if (await pressed.GetAttributeAsync("data-pop") is null)
+        {
+            throw new InvalidOperationException($"The panel \"{panel}\" shows in the dock when it is pressed: the dock's "
+                + "ReopenWindows is off, the layout doesn't list the panel in OpensInWindow, the dock is Locked, or the "
+                + "dock's AllowPopOut or the panel's is off.");
+        }
+
+        return await OpenedAsync(() => pressed.ClickAsync());
+    }
+
+    // The panel in the window that the action opens.
+    private async Task<ILocator> OpenedAsync(Func<Task> open)
+    {
+        var window = await Root.Page.RunAndWaitForPopupAsync(open);
         var popped = window.Locator("[data-part=panel][data-popped]");
         await popped.WaitForAsync();
         return popped;

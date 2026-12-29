@@ -1400,6 +1400,12 @@
   <data name="Dock.ShowWindow" xml:space="preserve">
     <value>ウィンドウを表示</value>
   </data>
+  <data name="Dock.OpensInWindow" xml:space="preserve">
+    <value>別のブラウザーウィンドウで開きます</value>
+  </data>
+  <data name="Dock.KeepDocked" xml:space="preserve">
+    <value>ドックに残す</value>
+  </data>
   <data name="Dock.AutoHide" xml:space="preserve">
     <value>自動的に隠す</value>
   </data>
