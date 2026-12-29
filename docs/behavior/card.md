@@ -32,6 +32,7 @@ Familiar apps: the listings on a rental site, and the video tiles on a video sit
 - [x] Screen readers hear an article named by its title, which is a heading at `HeadingLevel`. `TbCardTests.Render_ShouldNameTheArticleByItsHeading_WhenGivenATitle`, `TbCardTests.Render_ShouldUseTheGivenHeadingLevel_WhenOneIsSet`
 - [x] A card's link is named by its title alone. `TbCardTests.Render_ShouldMakeTheTitleTheCardsLink_WhenGivenAnAddress`
 - [x] A `TitleContent`, such as the title with a count badge, is the heading's content and names the card, and with an `Href` it is the link's content. `TbCardTests.Render_ShouldShowTitleContentInTheHeadingAndNameTheCard_WhenGivenTitleContent`
+- [x] An element with an id of the app's own in `TitleContent` keeps it, so `aria-labelledby` can name something in the card by its title. `TbCardTests.Render_ShouldShowTitleContentInTheHeadingAndNameTheCard_WhenGivenTitleContent`
 - [x] A card rendered as a list item isn't given a name, which a list item can't take. `TbCardTests.Render_ShouldLeaveTheCardUnnamed_WhenItIsAListItem`
 - [x] A `Footer` comes after the actions, last in reading and tab order. `TbCardTests.Render_ShouldPutTheFooterLast_WhenItHasActionsAndAFooter`, `CardTests.Footer_ShouldReachTheCardsEdgesAndSquareItsTopElement_WhenGiven`
 

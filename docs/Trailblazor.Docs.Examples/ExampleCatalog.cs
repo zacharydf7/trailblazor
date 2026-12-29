@@ -419,11 +419,12 @@ public static class ExampleCatalog
                 new("full-text", "Showing the whole text", "With `ShowFullText`, text that `MaxLines` cuts off shows "
                     + "its full text in a tooltip on hover, keyboard focus or a tap, and only that text becomes a tab "
                     + "stop: "
-                    + "Cedar Flats fits, so it gets neither. `MaxLength` cuts text to a number of characters as the "
-                    + "page renders, for an ID in a fixed-width column, as the permit shows; a null `Text`, such as "
-                    + "an optional value, renders an empty element. Characters differ in "
-                    + "width, so prefer `MaxLines` where it fits. `FullTextPlacement` sets the side the tooltip shows "
-                    + "on, here under the permit.", typeof(TextFullTextExample)),
+                    + "Cedar Flats fits, so it gets neither. `MaxLength` cuts text to at most that many characters as "
+                    + "the page renders, for an ID in a fixed-width column, as the permit shows. The cut moves back to "
+                    + "the last space when that keeps more than half of those characters, so a sentence can end up "
+                    + "shorter. A null `Text`, such as an optional value, renders an empty element. Characters differ "
+                    + "in width, so prefer `MaxLines` where it fits. `FullTextPlacement` sets the side the tooltip "
+                    + "shows on, here under the permit.", typeof(TextFullTextExample)),
                 new("middle", "Cutting in the middle", "`Truncation=\"TextTruncation.Middle\"` keeps the start and "
                     + "the end of a file name, an ID or a path. With a `MaxLines` of 1, it keeps as much of both as "
                     + "the box holds once the page is interactive, as the long file name shows, while the short one "
@@ -3722,7 +3723,8 @@ public static class ExampleCatalog
                     + "column and row separators: `Guides = [new(PdfGuideAxis.Vertical, 0.25)]` puts one a quarter of "
                     + "the way across. They're part of the region, so they move and resize with it during a drag, "
                     + "before `OnRegionsChanged` reports it, where separate decorative regions would jump only at the "
-                    + "drop. The table on page 2 here has two.\n"
+                    + "drop. The table on page 2 here has two. A fraction outside 0 to 1 throws an "
+                    + "`ArgumentOutOfRangeException` as the guide is created.\n"
                     + "- Guides are drawn in the region's `Color` and `BorderWidth` and their own `LineStyle`, "
                     + "which high contrast modes keep. They take no pointer input, screen readers skip them, and they "
                     + "turn with the page, so give fractions of the unrotated rectangle. A line region doesn't draw "
@@ -4489,7 +4491,12 @@ public static class ExampleCatalog
                 new("title-content", "Title with a badge", "`TitleContent` takes the place of `Title` when the title "
                     + "needs more than text, such as a count [badge](components/badge) after it. It's still the "
                     + "heading and names the card, so keep it short, give the badge a `Label` a screen reader can "
-                    + "say, and leave controls out of it.", typeof(CardTitleContentExample)),
+                    + "say, and leave controls out of it.\n\n"
+                    + "The heading's own id is generated. To name something inside the card by its title, such as a "
+                    + "list that scrolls, put the title's text in an element with an id of your own in "
+                    + "`TitleContent`, as in `<span id=\"alerts\">Alerts</span>`, and point "
+                    + "`aria-labelledby=\"alerts\"` at it.",
+                    typeof(CardTitleContentExample)),
                 new("media", "Picture and header", "`Media` puts a picture across the top, and "
                     + "`MediaAspectRatio` gives that area a shape, here `\"4 / 3\"`; the picture fills it and is "
                     + "cropped to fit, so pictures of any shape take the same space. `Start` and `End` hold "
@@ -11792,7 +11799,10 @@ public static class ExampleCatalog
                     + "page's culture, so large numbers get digit separators, as in \"6 / 1,024\" in English.\n\n"
                     + "`MaxLength` counts the characters people see. A limit on what's stored, such as a database "
                     + "column that holds the value's HTML, belongs in `Validation` instead, since the HTML is longer "
-                    + "than its text and the counter can't show it.",
+                    + "than its text and the counter can't show it. A value stored in another form, such as with `<b>` "
+                    + "where the editor writes `<strong>`, stays as it is until the user's first edit. The whole value "
+                    + "then becomes canonical HTML, so even a small edit can change its length by more than what was "
+                    + "typed.",
                     typeof(RichTextEditorCountExample)),
                 new("html-source", "HTML source", "`ShowSource` adds an HTML source button to the toolbar, which swaps "
                     + "the editing area for a text area of the value's HTML. When focus leaves the text area, its HTML "
@@ -13771,6 +13781,10 @@ public static class ExampleCatalog
                     + "shows. Past 100 items, only the options in view are in "
                     + "the page, so a list of thousands opens quickly; the keys, type-ahead and the filter still reach "
                     + "every one.\n\n"
+                    + "On a `TbSelect` whose items are a class or record and whose bound value can be null, name the "
+                    + "type, as in `TValue=\"Trail\"` for a `Trail?` field, so items are never null in `ItemText` and "
+                    + "`ItemTemplate`. Without it, Razor takes `Trail?` from the field, and the compiler [warns about "
+                    + "null](guides/troubleshooting#build) there.\n\n"
                     + "`ItemAttributes` adds attributes to each item's option, such as a hook for a script, here each "
                     + "trail's length as `data-km`.", typeof(SelectItemsExample)),
                 new("disabled-reason", "Why an option is off", "`DisabledReason` on a disabled `TbOption`, or "
@@ -14139,7 +14153,8 @@ public static class ExampleCatalog
                 "With `MaxShown`, `Selected` still lists every selected option, while `Text` reads what the field "
                     + "shows, such as \"Coast, Desert, 2 more\"; in Playwright, `SelectedAsync()` and `TextAsync()`.",
                 "`ExpectSelectedAsync(\"Express (1 day)\")` waits until that's the selected option, in either kit, "
-                    + "for a value the app sets once a load has finished.",
+                    + "for a value the app sets once a load has finished. The combobox isn't an `input`, so "
+                    + "Playwright's `ToHaveValueAsync` fails on it.",
                 "With `Search` or `NewItem`, `SearchAsync(\"ridge\")` opens the list, types in its box and waits for "
                     + "the results, which `ChooseAsync` then picks from; `AddAsync(\"Bear Creek\")` types the text and "
                     + "chooses the \"Add\" option. Both kits have them.",
@@ -14408,7 +14423,11 @@ public static class ExampleCatalog
                         ExampleControl.Switch(nameof(TbAutocomplete<string>.Disabled))),
                 },
                 new("search", "Search", "`Search` finds the suggestions as someone types, and is canceled when they "
-                    + "type again. `ItemText` turns a suggestion into text, and `ItemTemplate` draws it in the list.",
+                    + "type again. `ItemText` turns a suggestion into text, and `ItemTemplate` draws it in the list.\n\n"
+                    + "When the suggestions are a class or record and the bound value can be null, name the type, as "
+                    + "in `TValue=\"Trail\"` for a `Trail?` field. Suggestions are then never null in `ItemText`, "
+                    + "`ItemTemplate` and `Search`. Without it, Razor takes `Trail?` from the field, and the compiler "
+                    + "[warns about null](guides/troubleshooting#build) there.",
                     typeof(AutocompleteExample)),
                 new("or-select", "Autocomplete or filterable select?", "Both narrow a list as someone types. An "
                     + "autocomplete is a text field first: it shows no arrow, a click on a field that already has "
@@ -20347,6 +20366,8 @@ public static class ExampleCatalog
                     + "`AccordionItem(() => cut.Find(\"#gear\"))` in bUnit.",
                 "In both packages, `Trigger` is the header's button, whose `aria-expanded` says whether the item is "
                     + "open.",
+                "A closed item keeps its panel in the markup, so the text of the item's `Element` includes the "
+                    + "panel's. Read the text of `Trigger` for the header alone.",
                 "`IsExpandedAsync()` in Playwright and `IsExpanded` in bUnit say whether the item is open.",
                 "To test an app's Expand all button, click it, then check each item's `IsExpandedAsync()`.",
                 "The item helper's `Error` in bUnit and `ErrorAsync()` in Playwright return the item's `Error`, "

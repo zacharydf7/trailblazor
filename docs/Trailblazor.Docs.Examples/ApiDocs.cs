@@ -61,6 +61,7 @@ public static partial class ApiDocs
     private static readonly Dictionary<Type, string> Aliases = new()
     {
         [typeof(bool)] = "bool",
+        [typeof(char)] = "char",
         [typeof(int)] = "int",
         [typeof(long)] = "long",
         [typeof(float)] = "float",
@@ -87,16 +88,15 @@ public static partial class ApiDocs
                 $"{field.GetRawConstantValue()}", "", Summary($"F:{DocId(type)}.{field.Name}"), false,
                 Anchor(id, field.Name), [])).ToList();
             var counted = values.Index().All(value => value.Item.Type == $"{value.Index}");
-            return new(TypeName(type), id, Summary($"T:{type.FullName}"),
+            return new(WrittenType.Name(type), id, Summary($"T:{type.FullName}"),
                 Groups(new ApiGroup("Values", values, false, counted ? null : "Number")));
         }
 
         var component = type.IsAssignableTo(typeof(IComponent));
         if (type.IsInterface || (!component && !type.IsValueType && type.GetConstructor(Type.EmptyTypes) is null))
         {
-            var context = new NullabilityInfoContext();
-            return new(TypeName(type), id, Summary($"T:{type.FullName}"), Groups(
-                new("Properties", Properties(type.GetProperties(), context, id), false),
+            return new(WrittenType.Name(type), id, Summary($"T:{type.FullName}"), Groups(
+                new("Properties", Properties(type.GetProperties(), id), false),
                 new("Events", Events(type, id), false), new("Methods", OwnMethods(type, id), false)));
         }
 
@@ -112,32 +112,30 @@ public static partial class ApiDocs
         var members = properties.Select(property => (property, member: Member(property, defaults, id))).ToList();
         if (!component)
         {
-            var context = new NullabilityInfoContext();
-            return new(TypeName(type), id, Summary($"T:{type.FullName}"), Groups(
+            return new(WrittenType.Name(type), id, Summary($"T:{type.FullName}"), Groups(
                 new("Properties", [.. members.Select(pair => pair.member)], true),
                 new("Read-only properties", Properties(type.GetProperties()
-                    .Where(property => property.SetMethod is not { IsPublic: true }), context, id), false),
+                    .Where(property => property.SetMethod is not { IsPublic: true }), id), false),
                 new("Events", Events(type, id), false), new("Methods", OwnMethods(type, id), false)));
         }
 
-        var nullability = new NullabilityInfoContext();
-        return new(TypeName(type), id, Summary($"T:{type.FullName}"), Groups(
+        return new(WrittenType.Name(type), id, Summary($"T:{type.FullName}"), Groups(
             new("Parameters", Kind(members, KindOf.Value), true),
             new("Content", Kind(members, KindOf.Content), false),
             new("Events", Kind(members, KindOf.Event), false),
             new("Properties", Properties(type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
                 .Where(property => !property.IsDefined(typeof(ParameterAttribute))
-                    && property.DeclaringType != typeof(TbComponentBase)), nullability, id), false),
+                    && property.DeclaringType != typeof(TbComponentBase)), id), false),
             new("Methods", Methods(type.GetMethods(BindingFlags.Public | BindingFlags.Instance)
                 .Where(method => (method.DeclaringType!.IsAssignableTo(typeof(TbComponentBase))
                         || BlazorMembers.ContainsKey($"M:{method.DeclaringType.FullName}.{method.Name}"))
                     && !SharedComponentMethods.Contains(method.Name)), id), false),
-            new("For derived classes", type.IsAbstract ? Protected(type, nullability, id) : [], false)));
+            new("For derived classes", type.IsAbstract ? Protected(type, id) : [], false)));
     }
 
     // An abstract base such as TbDialogContent is used through the protected members a derived class reads or
     // overrides; those that ComponentBase declares belong to Blazor, even where the library overrides them.
-    private static IReadOnlyList<ApiMember> Protected(Type type, NullabilityInfoContext nullability, string id)
+    private static IReadOnlyList<ApiMember> Protected(Type type, string id)
     {
         const BindingFlags declared = BindingFlags.NonPublic | BindingFlags.Instance;
         static bool Ours(MemberInfo member) => member.DeclaringType!.Assembly == typeof(TbComponentBase).Assembly;
@@ -146,7 +144,7 @@ public static partial class ApiDocs
         [
             .. type.GetProperties(declared).Where(property => Inherited(property.GetMethod) && Ours(property))
                 .OrderBy(property => property.MetadataToken)
-                .Select(property => InterfaceProperty(property, nullability, id)),
+                .Select(property => InterfaceProperty(property, id)),
             .. Methods(type.GetMethods(declared)
                 .Where(method => Inherited(method) && Ours(method.GetBaseDefinition())), id),
         ];
@@ -176,16 +174,15 @@ public static partial class ApiDocs
     private static string Anchor(string type, string member) => $"{type}-{member.ToLowerInvariant()}";
 
     // Properties every attribute has, such as TypeId, aren't the library's API.
-    private static IReadOnlyList<ApiMember> Properties(IEnumerable<PropertyInfo> properties,
-        NullabilityInfoContext context, string id) =>
+    private static IReadOnlyList<ApiMember> Properties(IEnumerable<PropertyInfo> properties, string id) =>
         [.. properties.Where(property => property.DeclaringType!.Assembly != typeof(object).Assembly)
             .OrderBy(property => Depth(property.DeclaringType!)).ThenBy(property => property.MetadataToken)
-            .Select(property => InterfaceProperty(property, context, id))];
+            .Select(property => InterfaceProperty(property, id))];
 
     private static IReadOnlyList<ApiMember> Events(Type type, string id) =>
         [.. type.GetEvents().OrderBy(eventInfo => eventInfo.MetadataToken)
             .Select(eventInfo => new ApiMember($"event {eventInfo.Name}", eventInfo.Name,
-                TypeName(eventInfo.EventHandlerType!), "",
+                WrittenType.Name(eventInfo.EventHandlerType!), "",
                 Summary($"E:{DocId(Definition(eventInfo.DeclaringType!))}.{eventInfo.Name}"), false,
                 Anchor(id, eventInfo.Name), []))];
 
@@ -217,7 +214,7 @@ public static partial class ApiDocs
 
     private static ApiMember Member(PropertyInfo property, object defaults, string type)
     {
-        var name = TypeName(property.PropertyType, new NullabilityInfoContext().Create(property));
+        var name = WrittenType.Name(property);
         // A generic component's defaults come from its instance made with object, so read through that type.
         var value = FormatDefault(defaults.GetType().GetProperty(property.Name)!.GetValue(defaults));
         return new(property.Name, property.Name, name, value, Summary(property),
@@ -238,10 +235,10 @@ public static partial class ApiDocs
         type.GetFields(BindingFlags.Public | BindingFlags.Static).OrderBy(field => field.MetadataToken);
 
     // An indexer shows as this[...], and its summary is found by its parameter types, as a method's is.
-    private static ApiMember InterfaceProperty(PropertyInfo property, NullabilityInfoContext context, string owner)
+    private static ApiMember InterfaceProperty(PropertyInfo property, string owner)
     {
         var index = property.GetIndexParameters();
-        var type = TypeName(property.PropertyType, context.Create(property));
+        var type = WrittenType.Name(property);
         if (index.Length == 0)
         {
             var accessors = property.SetMethod is { IsPublic: true } ? "get; set;" : "get;";
@@ -249,7 +246,7 @@ public static partial class ApiDocs
                 Anchor(owner, property.Name), []);
         }
 
-        var signature = string.Join(", ", index.Select(parameter => Parameter(parameter, context)));
+        var signature = string.Join(", ", index.Select(Parameter));
         var types = string.Join(',', index.Select(parameter => DocId(parameter.ParameterType)));
         return new($"this[{signature}] {{ get; }}", "this", type, "",
             Summary($"P:{DocId(property.DeclaringType!)}.{property.Name}({types})"), false, Anchor(owner, "this"), []);
@@ -260,9 +257,8 @@ public static partial class ApiDocs
 
     private static ApiMember Method(MethodInfo method, string id)
     {
-        var context = new NullabilityInfoContext();
         var parameters = method.GetParameters();
-        var signature = string.Join(", ", parameters.Select(parameter => Parameter(parameter, context)));
+        var signature = string.Join(", ", parameters.Select(Parameter));
         var types = parameters.Length == 0 ? ""
             : $"({string.Join(',', parameters.Select(parameter => DocId(parameter.ParameterType)))})";
         // The XML documentation counts a generic method's type parameters after two backticks, such as Show``2.
@@ -278,15 +274,12 @@ public static partial class ApiDocs
         }
 
         return new($"{shown}({signature})", method.Name,
-            TypeName(method.ReturnType, context.Create(method.ReturnParameter)), "", summary, false, id, []);
+            WrittenType.Name(method.ReturnParameter), "", summary, false, id, []);
     }
 
-    private static string Parameter(ParameterInfo parameter, NullabilityInfoContext context)
+    private static string Parameter(ParameterInfo parameter)
     {
-        // An out parameter's type is a reference to the type it hands back.
-        var text = parameter.IsOut
-            ? $"out {TypeName(parameter.ParameterType.GetElementType()!, context.Create(parameter))} {parameter.Name}"
-            : $"{TypeName(parameter.ParameterType, context.Create(parameter))} {parameter.Name}";
+        var text = $"{(parameter.IsOut ? "out " : "")}{WrittenType.Name(parameter)} {parameter.Name}";
         if (!parameter.HasDefaultValue)
         {
             return text;
@@ -356,30 +349,9 @@ public static partial class ApiDocs
     private static string FormatList(IReadOnlyList<string> items) =>
         items.Contains("") ? "" : $"[{string.Join(", ", items)}]";
 
-    // With nullability, a reference type marked nullable gets a ?, here or in a type argument.
-    public static string TypeName(Type type, NullabilityInfo? nullability = null)
-    {
-        if (Nullable.GetUnderlyingType(type) is { } underlying)
-        {
-            return $"{TypeName(underlying)}?";
-        }
-
-        var mark = nullability?.ReadState == NullabilityState.Nullable ? "?" : "";
-        if (Aliases.TryGetValue(type, out var alias))
-        {
-            return alias + mark;
-        }
-
-        if (!type.IsGenericType)
-        {
-            return type.Name + mark;
-        }
-
-        var name = type.Name[..type.Name.IndexOf('`')];
-        var arguments = type.GetGenericArguments().Select((argument, index) =>
-            TypeName(argument, nullability?.GenericTypeArguments[index]));
-        return $"{name}<{string.Join(", ", arguments)}>{mark}";
-    }
+    // A type's own name without its type parameters, as C# writes it.
+    internal static string OwnName(Type type) =>
+        Aliases.TryGetValue(type, out var alias) ? alias : type.Name.Split('`')[0];
 
     private static string Summary(PropertyInfo property, bool links = true) =>
         Summary($"P:{Definition(property.DeclaringType!).FullName}.{property.Name}", links);

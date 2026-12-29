@@ -111,13 +111,13 @@ public class TbCardTests : BunitContext
     public void Render_ShouldShowTitleContentInTheHeadingAndNameTheCard_WhenGivenTitleContent(string? href)
     {
         var cut = Render<TbCard>(parameters => parameters
-            .Add(card => card.TitleContent, "Messages <span class=\"count\">3 new</span>").Add(card => card.Href, href));
+            .Add(card => card.TitleContent, "Messages <span id=\"count\">3 new</span>").Add(card => card.Href, href));
 
         var title = cut.Find("[data-part=title]");
         var shown = href is null ? title : cut.Find("[data-part=title] > [data-part=link]");
 
         Assert.Equal("Messages 3 new", shown.TextContent);
-        Assert.NotNull(shown.QuerySelector(":scope > .count"));
+        Assert.NotNull(shown.QuerySelector(":scope > #count"));
         Assert.Equal(title.Id, cut.Find("[data-part=card]").GetAttribute("aria-labelledby"));
     }
 

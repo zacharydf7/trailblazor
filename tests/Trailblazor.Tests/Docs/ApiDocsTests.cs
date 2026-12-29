@@ -38,7 +38,7 @@ public class ApiDocsTests
             "Maximizable { get; set; }", "Draggable { get; set; }", "Resizable { get; set; }", "Busy { get; set; }",
             "ContentType { get; }",
             "Parameters { get; }", "IsClosing { get; }", "Result { get; }", "event WindowStateChanged",
-            "CancelAsync()", "ConfirmAsync()", "CloseAsync(TResult? value)",
+            "CancelAsync()", "ConfirmAsync()", "CloseAsync(TResult value)",
             "Update<TDialog>(Action<DialogParameters<TDialog>> parameters)"],
             reference.Select(member => member.Name));
         Assert.Contains(dialogs, member => member.Name.StartsWith("Show<TDialog, TResult>(string? title = null,",
@@ -91,6 +91,29 @@ public class ApiDocsTests
         Assert.Contains(api.Members, member => member is { Name: "Value", Type: "TValue?" });
         Assert.Contains(api.Members, member => member is { Name: "Label", Type: "string?" });
         Assert.DoesNotContain(api.Members, member => member.Name is "Class" or "Style");
+    }
+
+    // Each as its declaration writes it: NullabilityInfo would put a ? on every TValue.
+    [Theory]
+    [InlineData(typeof(TbAutocomplete<>), "Items", "IEnumerable<TValue>?")]
+    [InlineData(typeof(TbAutocomplete<>), "ItemTemplate", "RenderFragment<TValue>?")]
+    [InlineData(typeof(TbAutocomplete<>), "Validation", "Func<TValue?, IEnumerable<string>>?")]
+    [InlineData(typeof(TbAutocomplete<>), "ValueChanged", "EventCallback<TValue>")]
+    [InlineData(typeof(TbTreeView<,>), "KeySelector", "Func<TItem, TKey>?")]
+    [InlineData(typeof(TbMultiSelect<>), "Value", "IReadOnlyList<TItem>?")]
+    [InlineData(typeof(TbTextField<>), "MaskTokens", "IReadOnlyDictionary<char, MaskToken>?")]
+    [InlineData(typeof(TbNumberField<>), "Min", "decimal?")]
+    public void Describe_ShouldMarkOnlyWhatTheDeclarationMarks_WhenATypeHasATypeParameter(Type type, string name,
+        string expected) =>
+        Assert.Equal(expected, ApiDocs.Describe(type).Members.Single(member => member.Name == name).Type);
+
+    [Fact]
+    public void Describe_ShouldMarkTheRightParts_WhenANullableValueTypeOrAnIndexerComesFirst()
+    {
+        var members = ApiDocs.Describe(typeof(IMarked)).Members;
+
+        Assert.Equal("Func<int?, string, string?>", members.Single(member => member.ShortName == "Read").Type);
+        Assert.Equal("this[string key] { get; }", members.Single(member => member.ShortName == "this").Name);
     }
 
     [Fact]
@@ -347,5 +370,17 @@ public class ApiDocsTests
         var size = ApiDocs.Describe(typeof(DialogOptions)).Members.Single(member => member.Name == "Size");
 
         Assert.Contains("DialogSize.Medium", size.Description);
+    }
+
+    // Most of it is nullable, so the compiler stores that for the type and marks only what differs.
+    private interface IMarked
+    {
+        Func<int?, string, string?> Read { get; }
+
+        string? First { get; }
+
+        string? Second { get; }
+
+        string? this[string key] { get; }
     }
 }

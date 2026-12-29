@@ -146,6 +146,16 @@
             <code>Step="0.5m"</code>. A whole number, such as <code>Step="5"</code>, needs none.
         </TbText>
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
+            Warning CS8602, CS8621 or CS8622 in the ItemText, ItemTemplate or Search of a field bound to a nullable value
+        </TbText>
+        <TbText>
+            When <code>@@bind-Value</code> is given a <code>Trail?</code> and there's no <code>TValue</code>, Razor takes
+            <code>Trail?</code> as the type of the items too, so each one might be null as far as the compiler knows.
+            Set <code>TValue="Trail"</code>: the items are then never null, while the value can still be null. This is
+            for a class or record. A field bound to a nullable value type, such as an <code>int?</code> or a nullable enum,
+            keeps its <code>?</code>, as in <code>TValue="int?"</code>.
+        </TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
             Warning CS8669 on a TValue such as TValue="Trail?"
         </TbText>
         <TbText>

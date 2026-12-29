@@ -6,6 +6,30 @@ namespace Trailblazor.BrowserTests;
 public class RichTextEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Value_ShouldStayAsItWasStoredUntilTheFirstEdit_WhenItIsWrittenAnotherWay(string browser)
+    {
+        var page = await OpenAsync(browser, "/rich-text-editor");
+        var notes = page.GetByRole(AriaRole.Textbox, new() { Name = "Notes" });
+        await Expect(notes).ToHaveAttributeAsync("data-ready", "");
+        var source = page.GetByRole(AriaRole.Textbox, new() { Name = "Source" });
+        await source.FillAsync("<div>Ridge <b>loop</b></div>");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Set notes" }).ClickAsync();
+        await Expect(notes).ToHaveTextAsync("Ridge loop");
+
+        // Moving the caret and leaving the editor change nothing.
+        await notes.ClickAsync();
+        await page.Keyboard.PressAsync("Control+End");
+        await source.FocusAsync();
+        await page.WaitForTimeoutAsync(300);
+        await Expect(page.GetByTestId("notes")).ToHaveTextAsync("<div>Ridge <b>loop</b></div>");
+        await notes.ClickAsync();
+        await page.Keyboard.PressAsync("Control+End");
+        await page.Keyboard.TypeAsync("s");
+
+        await Expect(page.GetByTestId("notes")).ToHaveTextAsync("<p>Ridge <strong>loops</strong></p>");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Count_ShouldFollowTypingAndAnnounceTheCharactersLeft_WhenTheEditorShowsACount(string browser)
     {
         var page = await OpenAsync(browser, "/rich-text-count");
