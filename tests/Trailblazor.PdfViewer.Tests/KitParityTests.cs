@@ -43,6 +43,7 @@ public class KitParityTests
         [nameof(FakePdfViewer.PagesAreDark)] = OnTheHost,
         [nameof(FakePdfViewer.RegionStyle)] = FromTheComponent,
         [nameof(FakePdfViewer.SetDarkThemeAsync)] = "the app's own theme switch, or its color scheme, does it",
+        [nameof(FakePdfViewer.ChangeDarkColorsAsync)] = "the app's own styles do it",
         [nameof(FakePdfViewer.Tool)] = FromTheComponent,
         [nameof(FakePdfViewer.ReadOnly)] = OnTheHost,
         [nameof(FakePdfViewer.DrawDefaults)] = FromTheComponent,

@@ -34,10 +34,23 @@ public sealed class PdfViewerController
     public PdfSearchResult? SearchResult { get; private set; }
 
     /// <summary>
-    /// Raised when <see cref="IsDocumentOpen"/>, <see cref="PageCount"/>, <see cref="CurrentPage"/> or
-    /// <see cref="SearchResult"/> changes.
+    /// Whether the pages show dark now. With <see cref="PdfPageColors.Theme"/>, this follows the theme around the
+    /// viewer, which only the browser knows. False while no viewer has this controller.
+    /// </summary>
+    public bool PagesAreDark { get; private set; }
+
+    /// <summary>
+    /// Raised when <see cref="IsDocumentOpen"/>, <see cref="PageCount"/>, <see cref="CurrentPage"/>,
+    /// <see cref="SearchResult"/>, <see cref="Zoom"/> or <see cref="PagesAreDark"/> changes.
     /// </summary>
     public event Action? StateChanged;
+
+    /// <summary>
+    /// Raised each time the pages change colors: to dark or back, or from one dark color to another, as when the app
+    /// changes <c>--tb-pdf-dark-paper</c>. Images from <see cref="GetShownThumbnailUrlAsync"/> are out of date then, so
+    /// ask for them again.
+    /// </summary>
+    public event Action? PagesRecolored;
 
     // Kept so the side panel can draw a page's thumbnail again at the rotation set for it.
     private readonly Dictionary<int, PageRotation> _pageRotations = [];
@@ -188,14 +201,19 @@ public sealed class PdfViewerController
     /// for an <c>img</c>. The browser draws it and keeps it until the document closes, so no image crosses a Blazor
     /// Server circuit. It shows the page at the rotation <see cref="SetPageRotationAsync"/> set for it, if any, or else as
     /// the document has it, never with the viewing rotation. It waits for a document being opened, and the task fails,
-    /// rather than reporting through <see cref="TbPdfViewer.OnError"/>, for a page the document doesn't have.
+    /// rather than reporting through <see cref="TbPdfViewer.OnError"/>, for a page the document doesn't have. The image
+    /// keeps the document's own colors; <see cref="GetShownThumbnailUrlAsync"/> gives one that matches dark pages.
     /// </summary>
     public Task<string> GetThumbnailUrlAsync(int page, int width, CancellationToken cancellationToken = default) =>
         RunAsync(backend => backend.GetThumbnailUrlAsync(page, width, false, cancellationToken), cancellationToken);
 
-    /// <summary>The side panel's images, in the colors the pages show in now.</summary>
-    internal Task<string> GetShownThumbnailUrlAsync(int page, int width) =>
-        RunAsync(backend => backend.GetThumbnailUrlAsync(page, width, true, CancellationToken.None), CancellationToken.None);
+    /// <summary>
+    /// The address of an image like <see cref="GetThumbnailUrlAsync"/>'s, in the colors the pages show in now, for a
+    /// page panel of your own beside dark pages. The side panel uses it too. Ask again when
+    /// <see cref="PagesRecolored"/> is raised.
+    /// </summary>
+    public Task<string> GetShownThumbnailUrlAsync(int page, int width, CancellationToken cancellationToken = default) =>
+        RunAsync(backend => backend.GetThumbnailUrlAsync(page, width, true, cancellationToken), cancellationToken);
 
     /// <summary>
     /// Chooses what the pointer does: <see cref="PdfTool.Select"/>, <see cref="PdfTool.DrawRectangle"/> or
@@ -326,6 +344,7 @@ public sealed class PdfViewerController
             _zoomSet = null;
             SetState(0, 0);
             SetSearchResult(null);
+            SetPagesAreDark(false);
         }
     }
 
@@ -381,6 +400,24 @@ public sealed class PdfViewerController
         }
         SearchResult = result;
         StateChanged?.Invoke();
+    }
+
+    /// <summary>Records whether the pages show dark, raising <see cref="StateChanged"/> if that changed.</summary>
+    internal void SetPagesAreDark(bool dark)
+    {
+        if (dark == PagesAreDark)
+        {
+            return;
+        }
+        PagesAreDark = dark;
+        StateChanged?.Invoke();
+    }
+
+    /// <summary>Records that the pages changed colors, raising <see cref="PagesRecolored"/> too.</summary>
+    internal void RecolorPages(bool dark)
+    {
+        SetPagesAreDark(dark);
+        PagesRecolored?.Invoke();
     }
 
     private Task SendAsync(Func<IViewerBackend, Task> command) => RunAsync(command, CancellationToken.None);

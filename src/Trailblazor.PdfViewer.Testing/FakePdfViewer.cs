@@ -83,6 +83,11 @@ public sealed class FakePdfViewer
     /// <summary>Makes the page around the viewer dark or light, as the app's theme does in a browser.</summary>
     public Task SetDarkThemeAsync(bool dark) => Backend.SetDarkThemeAsync(dark);
 
+    /// <summary>Gives dark pages other dark colors, as an app does with <c>--tb-pdf-dark-paper</c> or
+    /// <c>--tb-pdf-dark-text</c>, which raises <see cref="PdfViewerController.PagesRecolored"/>. Does nothing while the
+    /// pages show the document's own colors.</summary>
+    public Task ChangeDarkColorsAsync() => Backend.ChangeDarkColorsAsync();
+
     /// <summary>
     /// The pages the viewer has an element for: every page in the continuous layout, and only the current page in the
     /// single-page layout. Empty while no document is open.

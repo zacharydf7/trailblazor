@@ -46,4 +46,9 @@ public sealed record PdfViewerShortcuts
     /// <summary>Starts drawing a region from the keyboard, while the draw tool is chosen and the viewer isn't
     /// read-only, as <see cref="PdfViewerController.StartKeyboardDrawAsync"/> does. <c>"D"</c> by default.</summary>
     public string? Draw { get; init; } = "D";
+
+    /// <summary>Shows the pages dark, or in the document's own colors if they're dark, as the toolbar's button does,
+    /// while <see cref="TbPdfViewer.ShowPageColors"/> is on. Null by default, since browsers' own PDF viewers have no
+    /// key for it.</summary>
+    public string? DarkPages { get; init; }
 }

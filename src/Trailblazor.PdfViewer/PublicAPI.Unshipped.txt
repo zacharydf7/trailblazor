@@ -1,1 +1,6 @@
 #nullable enable
+Trailblazor.PdfViewer.PdfViewerController.GetShownThumbnailUrlAsync(int page, int width, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+Trailblazor.PdfViewer.PdfViewerController.PagesAreDark.get -> bool
+Trailblazor.PdfViewer.PdfViewerController.PagesRecolored -> System.Action?
+Trailblazor.PdfViewer.PdfViewerShortcuts.DarkPages.get -> string?
+Trailblazor.PdfViewer.PdfViewerShortcuts.DarkPages.init -> void

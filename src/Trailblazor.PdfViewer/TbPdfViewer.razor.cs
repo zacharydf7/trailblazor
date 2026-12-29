@@ -145,19 +145,21 @@ public partial class TbPdfViewer
     /// <summary>
     /// Which colors the pages show in. <see cref="PdfPageColors.Original"/>, the default, keeps the document's own,
     /// <see cref="PdfPageColors.Dark"/> shows light text on dark paper, and <see cref="PdfPageColors.Theme"/> does so
-    /// while the app's theme is dark. The toolbar's button changes it too, to <see cref="PdfPageColors.Dark"/> or
-    /// <see cref="PdfPageColors.Original"/>, so after a press the pages no longer follow the theme until this gets a new
-    /// value. Bind it with <c>@bind-PageColors</c> to keep the user's choice.
+    /// while the app's theme is dark. The toolbar's button and <see cref="PdfViewerShortcuts.DarkPages"/> change it too,
+    /// to <see cref="PdfPageColors.Dark"/> or <see cref="PdfPageColors.Original"/>, so after a press the pages no longer
+    /// follow the theme until this gets a new value. Bind it with <c>@bind-PageColors</c> to keep the user's choice.
     /// </summary>
     [Parameter] public PdfPageColors PageColors { get; set; }
 
-    /// <summary>Raised when the toolbar's button changes the pages' colors, with <see cref="PdfPageColors.Dark"/> or
-    /// <see cref="PdfPageColors.Original"/>.</summary>
+    /// <summary>Raised when the user changes the pages' colors with the toolbar's button or
+    /// <see cref="PdfViewerShortcuts.DarkPages"/>, with <see cref="PdfPageColors.Dark"/> or
+    /// <see cref="PdfPageColors.Original"/>. It isn't raised as the theme changes;
+    /// <see cref="PdfViewerController.PagesAreDark"/> follows both.</summary>
     [Parameter] public EventCallback<PdfPageColors> PageColorsChanged { get; set; }
 
     /// <summary>
-    /// Whether the toolbar offers dark pages, with a button that switches between them and the document's own colors. On
-    /// by default.
+    /// Whether the viewer offers dark pages, with a toolbar button that switches between them and the document's own
+    /// colors, and <see cref="PdfViewerShortcuts.DarkPages"/> if it has a key. On by default.
     /// </summary>
     [Parameter] public bool ShowPageColors { get; set; } = true;
 
@@ -446,6 +448,7 @@ public partial class TbPdfViewer
         next.SetState(previous.PageCount, previous.CurrentPage);
         next.SetSearchResult(previous.SearchResult);
         next.SetZoom(previous.Zoom, previous.ZoomMode);
+        next.SetPagesAreDark(previous.PagesAreDark);
         next.TakePageRotations(previous);
         previous.Detach(this);
         await SendChangesAsync(_backend);
@@ -456,6 +459,7 @@ public partial class TbPdfViewer
             next.SetState(0, 0);
             next.SetSearchResult(null);
             next.SetZoom(null, null);
+            next.SetPagesAreDark(false);
             return;
         }
         next.Attach(this, _backend, PageRotationsChanged, ZoomSet);
@@ -491,6 +495,9 @@ public partial class TbPdfViewer
         if (!_disposed)
         {
             _attachedController = ActiveController;
+            // The browser reports the colors only as they change, and may have done so before this controller had the
+            // viewer.
+            _attachedController.SetPagesAreDark(_pagesDark);
             _attachedController.Attach(this, backend, PageRotationsChanged, ZoomSet);
         }
     }
@@ -789,6 +796,7 @@ public partial class TbPdfViewer
     {
         _pagesDark = dark;
         _pageColorsChanges++;
+        _attachedController?.RecolorPages(dark);
         StateHasChanged();
         return Task.CompletedTask;
     }
@@ -959,6 +967,8 @@ public partial class TbPdfViewer
                     PrintAsync, ShowPrint, true),
                 (nameof(PdfViewerShortcuts.Draw), Shortcuts.Draw, Text(Labels.Draw, TbStrings.PdfViewerDraw),
                     () => ActiveController.StartKeyboardDrawAsync(), !ReadOnly, true),
+                (nameof(PdfViewerShortcuts.DarkPages), Shortcuts.DarkPages,
+                    Text(Labels.DarkPages, TbStrings.PdfViewerDarkPages), ToggleDarkPagesAsync, ShowPageColors, true),
             };
             return all.Where(shortcut => shortcut.On && shortcut.Keys is not null).Select(shortcut =>
                 (shortcut.Name, shortcut.Keys!, shortcut.Description, shortcut.Run, shortcut.NeedsDocument));
@@ -1244,6 +1254,8 @@ public partial class TbPdfViewer
         _load?.Finish("canceled");
         _load = null;
         _attachedController?.Detach(this);
+        // A color report already on its way mustn't reach a controller that has let go of this viewer.
+        _attachedController = null;
         if (_backend is not null)
         {
             await _backend.DisposeAsync();

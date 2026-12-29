@@ -414,6 +414,9 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
 
     public Task SetDarkThemeAsync(bool dark) => ChangeColorsAsync(() => _darkTheme = dark);
 
+    public Task ChangeDarkColorsAsync() => DispatchAsync(notifications =>
+        PagesAreDark ? notifications.NotifyPageColorsChanged(new(true)) : Task.CompletedTask);
+
     private Task ChangeColorsAsync(Action change) => DispatchAsync(async notifications =>
     {
         change();
@@ -522,7 +525,9 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
     async Task<string> IViewerBackend.GetThumbnailUrlAsync(int page, int width, bool asShown,
         CancellationToken cancellationToken)
     {
-        await CommandAsync(nameof(PdfViewerController.GetThumbnailUrlAsync), [page, width], async _ =>
+        var name = asShown ? nameof(PdfViewerController.GetShownThumbnailUrlAsync)
+            : nameof(PdfViewerController.GetThumbnailUrlAsync);
+        await CommandAsync(name, [page, width], async _ =>
         {
             await WaitForDocumentAsync(cancellationToken);
             if (page < 1 || page > PageCount)

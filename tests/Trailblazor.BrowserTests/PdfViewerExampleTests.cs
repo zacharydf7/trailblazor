@@ -44,6 +44,39 @@ public class PdfViewerExampleTests(BrowserFixture fixture) : BrowserTest(fixture
         Assert.Equal(["Original"], await choices.PressedAsync());
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task OwnPagesExample_ShouldRedrawItsPanel_WhenThePagesChangeColors(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/pdf-viewer/own-page-panel",
+            new() { ColorScheme = ColorScheme.Light });
+        var viewer = new TbPdfViewerLocator(page);
+        await viewer.WaitForReadyAsync();
+        await ExpectCornerAsync("255 255 255");
+
+        await page.EmulateMediaAsync(new() { ColorScheme = ColorScheme.Dark });
+        await ExpectCornerAsync("28 28 30");
+        await page.AddStyleTagAsync(new() { Content = "tb-pdf-viewer { --tb-pdf-dark-paper: rgb(20, 33, 61) }" });
+        await ExpectCornerAsync("20 33 61");
+        await page.Tb().Checkbox("Dark pages in dark mode").UncheckAsync();
+
+        await ExpectCornerAsync("255 255 255");
+
+        // The top-left pixel of the first page's thumbnail, which is bare paper.
+        Task ExpectCornerAsync(string color) => page.WaitForFunctionAsync("""
+            color => {
+                const image = document.querySelector("[role=group][aria-label=Pages] img");
+                if (!image?.complete || image.naturalWidth === 0) {
+                    return false;
+                }
+                const canvas = document.createElement("canvas");
+                canvas.width = canvas.height = 1;
+                const context = canvas.getContext("2d");
+                context.drawImage(image, 0, 0);
+                return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3).join(" ") === color;
+            }
+            """, color);
+    }
+
     // The fake viewer answers at once, so only a browser shows whether the form renders while the script is asked.
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task CommentsExample_ShouldAskForTheCommentAndKeepThePart_WhenOneIsDrawn(string browser)

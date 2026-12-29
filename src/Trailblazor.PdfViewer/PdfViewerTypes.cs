@@ -339,7 +339,8 @@ public enum PdfZoomMode
 }
 
 /// <summary>Which colors <see cref="TbPdfViewer"/> shows a document's pages in. Printing, downloading and the images
-/// from <see cref="PdfViewerController.GetThumbnailUrlAsync"/> always keep the document's own.</summary>
+/// from <see cref="PdfViewerController.GetThumbnailUrlAsync"/> always keep the document's own; those from
+/// <see cref="PdfViewerController.GetShownThumbnailUrlAsync"/> match the pages.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<PdfPageColors>))]
 public enum PdfPageColors
 {

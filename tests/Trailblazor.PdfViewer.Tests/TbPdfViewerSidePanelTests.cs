@@ -32,7 +32,7 @@ public sealed class TbPdfViewerSidePanelTests : BunitContext
         });
 
     private IEnumerable<FakePdfCommand> ThumbnailsDrawn(int page) => Viewer.Commands.Where(command =>
-        command.Name == nameof(PdfViewerController.GetThumbnailUrlAsync) && Equals(command.Arguments[0], page));
+        command.Name == nameof(PdfViewerController.GetShownThumbnailUrlAsync) && Equals(command.Arguments[0], page));
 
     // Found by its pressed state, since a test can rename it through the labels.
     private static IElement ToggleButton(IRenderedComponent<TbPdfViewer> viewer) =>

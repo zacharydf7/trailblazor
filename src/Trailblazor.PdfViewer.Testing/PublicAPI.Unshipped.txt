@@ -1,1 +1,2 @@
 #nullable enable
+Trailblazor.PdfViewer.Testing.FakePdfViewer.ChangeDarkColorsAsync() -> System.Threading.Tasks.Task!

@@ -1409,6 +1409,7 @@ public class TbPdfViewerTests : BunitContext
         var third = new PdfViewerController();
         var viewer = Render<TbPdfViewer>(parameters => parameters.Add(component => component.Controller, first));
         await viewer.InvokeAsync(() => viewer.Instance.HandleDocumentLoadedAsync(new DocumentLoadedNotification(5, 2)));
+        await viewer.InvokeAsync(() => viewer.Instance.HandlePageColorsChangedAsync(true));
         var answered = new TaskCompletionSource();
         bridge.Held = ("configure", answered.Task);
 
@@ -1420,6 +1421,34 @@ public class TbPdfViewerTests : BunitContext
 
         Assert.Equal((false, 0, 0), (second.IsDocumentOpen, second.PageCount, second.CurrentPage));
         Assert.Equal((5, 2), (third.PageCount, third.CurrentPage));
+        Assert.Equal((false, true), (second.PagesAreDark, third.PagesAreDark));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Controller_ShouldNotKeepDarkPages_WhenItLosesTheViewerBeforeTheFirstDocumentWasSent(bool disposed)
+    {
+        var bridge = new RecordingBridge();
+        Services.AddSingleton<IJSRuntime>(new StubRuntime(Task.FromResult<IJSObjectReference>(bridge)));
+        var (first, second) = (new PdfViewerController(), new PdfViewerController());
+        var answered = new TaskCompletionSource();
+        bridge.Held = ("open", answered.Task);
+        var viewer = Render<TbPdfViewer>(parameters => parameters.Add(component => component.Source, "/a.pdf")
+            .Add(component => component.Controller, first).Add(component => component.PageColors, PdfPageColors.Dark));
+        await viewer.InvokeAsync(() => viewer.Instance.HandlePageColorsChangedAsync(true));
+
+        if (disposed)
+        {
+            await viewer.Instance.DisposeAsync();
+        }
+        else
+        {
+            viewer.Render(parameters => parameters.Add(component => component.Controller, second));
+        }
+        await viewer.InvokeAsync(answered.SetResult);
+
+        Assert.Equal((false, !disposed), (first.PagesAreDark, second.PagesAreDark));
     }
 
     [Fact]

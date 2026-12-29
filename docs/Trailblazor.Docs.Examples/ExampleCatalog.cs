@@ -3833,13 +3833,14 @@ public static class ExampleCatalog
                     + "- The panel is as tall as the pages, and its thumbnails and outline scroll within it.\n"
                     + "- Drag the grip at the panel's bottom corner to widen it. `ShowSidePanel=\"false\"` takes away "
                     + "the button and the panel.\n"
-                    + "- `PdfViewerController.GetOutlineAsync` and `GetThumbnailUrlAsync` give the same outline and "
-                    + "images for a panel of your own. `GetThumbnailUrlAsync` gives an address that the browser keeps "
-                    + "until the document closes, so no image crosses a Blazor Server circuit.",
+                    + "- `PdfViewerController.GetOutlineAsync` and `GetShownThumbnailUrlAsync` give the same outline "
+                    + "and images for a panel of your own; see [Your own page "
+                    + "panel](components/pdf-viewer#own-page-panel).",
                     typeof(PdfViewerPanelExample)),
                 new("features", "Choosing features", "These parameters choose the toolbar's features. `ShowDownload`, "
-                    + "`ShowOpen` and `ShowPrint` also turn their keyboard shortcuts on and off, while hiding the "
-                    + "toolbar leaves every shortcut working. The controller's methods still work with a feature off."
+                    + "`ShowOpen`, `ShowPrint` and `ShowPageColors` also turn their keyboard shortcuts on and off, "
+                    + "while hiding the toolbar leaves every shortcut working. The controller's methods still work "
+                    + "with a feature off."
                     + "\n\n"
                     + "| Parameter | Default | What it offers |\n"
                     + "| `ShowToolbar` | On | The toolbar itself: page buttons and field, zoom and rotation. |\n"
@@ -3861,7 +3862,9 @@ public static class ExampleCatalog
                     + "`Original`, the default, keeps the document's own colors.\n\n"
                     + "- The toolbar's Dark pages button lets the user choose for themselves. A press sets `Dark` or "
                     + "`Original`, so the pages stop following the theme until `PageColors` gets a new value. "
-                    + "`@bind-PageColors` keeps the choice, and `ShowPageColors=\"false\"` takes the button away.\n"
+                    + "`@bind-PageColors` keeps the choice, and `ShowPageColors=\"false\"` takes the button away. "
+                    + "The `DarkPages` shortcut does the same as the button once you give it a key; see [Keyboard "
+                    + "shortcuts](components/pdf-viewer#shortcuts).\n"
                     + "- `Theme` follows the CSS `color-scheme` around the viewer, which Trailblazor's themes set, so "
                     + "it changes as soon as they do.\n"
                     + "- To choose your own colors, set `--tb-pdf-dark-paper` and `--tb-pdf-dark-text` on the viewer or "
@@ -3872,8 +3875,16 @@ public static class ExampleCatalog
                     + "An image that's mostly white, such as a scan or a chart, goes dark with the page.\n"
                     + "- Regions, notes and search highlights take colors that show on dark paper; see [Region "
                     + "colors](components/pdf-viewer#region-colors) to choose your own.\n"
-                    + "- The side panel's thumbnails match the pages. Printing, downloading and "
-                    + "`GetThumbnailUrlAsync` keep the document's own colors.\n"
+                    + "- The side panel's thumbnails match the pages, and so do images from "
+                    + "`GetShownThumbnailUrlAsync`. Printing, downloading and `GetThumbnailUrlAsync` keep the "
+                    + "document's own colors.\n"
+                    + "- `PdfViewerController.PagesAreDark` says whether the pages show dark now, whatever made them "
+                    + "so, and `StateChanged` is raised when it changes. `PageColorsChanged` only reports the user's "
+                    + "choices in the viewer, not a change of theme.\n"
+                    + "- With the toolbar hidden, offer a control of your own. A checkbox that switches `PageColors` "
+                    + "between `Theme` and `Original` is enough, as in [Your own page "
+                    + "panel](components/pdf-viewer#own-page-panel). It does nothing in a light app, so name it to "
+                    + "say so, or disable it while `IThemeService.IsDark` is false.\n"
                     + "- Dark pages change how a document looks, so keep the original colors, or a way back to them, "
                     + "where color carries meaning, such as a color proof or a map.\n"
                     + "- A pale highlight, such as yellow marker, gets faint. A photo inside a "
@@ -3895,7 +3906,8 @@ public static class ExampleCatalog
                     + "| Download, with `ShowDownload` | `Download` | Mod+S |\n"
                     + "| Print, with `ShowPrint` | `Print` | Mod+P |\n"
                     + "| Draw a region from the keyboard, unless `ReadOnly`; it acts only with the draw tool | `Draw` "
-                    + "| D |\n\n"
+                    + "| D |\n"
+                    + "| Switch dark pages on or off, with `ShowPageColors` | `DarkPages` | None |\n\n"
                     + "Change one with `Shortcuts=\"PdfViewerShortcuts.Default with { Download = \\\"Mod+Shift+S\\\" "
                     + "}\"`, or set it to null to turn it off. A key `TbHotkey` can't read, or one key for two "
                     + "actions, throws an `ArgumentException` that names the properties. A `TbHotkeysHelp` lists the "
@@ -3927,6 +3939,18 @@ public static class ExampleCatalog
                     + "and the current page, and `OnZoomChanged` the zoom, which `PdfViewerController.Zoom` and "
                     + "`ZoomMode` also hold.",
                     typeof(PdfViewerToolbarExample)),
+                new("own-page-panel", "Your own page panel", "`PdfViewerController` gives the images for a page panel "
+                    + "of your own, as addresses for an `img`. The browser draws each one and keeps it until the "
+                    + "document closes, so no image crosses a Blazor Server circuit.\n\n"
+                    + "- `GetShownThumbnailUrlAsync` draws a page in the colors the pages show in now, so it matches "
+                    + "dark pages. Ask again when `PagesRecolored` is raised: when the pages go dark or back, or when "
+                    + "your own `--tb-pdf-dark-paper` or `--tb-pdf-dark-text` changes.\n"
+                    + "- `GetThumbnailUrlAsync` always keeps the document's own colors, as printing and downloading "
+                    + "do, for an image such as a preview beside a Download button.\n"
+                    + "- Both draw a page with the rotation `SetPageRotationAsync` set for it, so ask again after "
+                    + "setting one.\n\n"
+                    + "Here, the checkbox chooses whether the pages go dark with the site. Turn on the site's dark mode "
+                    + "to see the panel follow.", typeof(PdfViewerOwnPagesExample)),
                 new("sources", "Sources", "A source can be a URL, a file the user picks, or a stream your server "
                     + "reads.\n\n"
                     + "- `PdfSource.FromUrl` takes request headers and `withCredentials` for a document behind "
@@ -4163,6 +4187,8 @@ public static class ExampleCatalog
                 "With `ClickEditing` off, give another way to draw, move and resize regions with a pointer and no "
                     + "dragging, such as fields for a region's position and size, since dragging and the keys alone "
                     + "don't meet WCAG 2.5.7.",
+                "In a page panel of your own, name each thumbnail's button for its page and mark the current one with "
+                    + "`aria-current`, as Your own page panel does.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -4211,8 +4237,8 @@ public static class ExampleCatalog
                     + "--object-streams=generate in.pdf out.pdf`, lets it open in about three requests. Linearizing "
                     + "it alone doesn't help."),
                 new("A strict Content Security Policy needs `worker-src 'self'` and `'wasm-unsafe-eval'` for the "
-                    + "viewer's worker and image decoders, and `img-src blob:` for printing and the side panel's "
-                    + "thumbnails, which show pages as `blob:` images."),
+                    + "viewer's worker and image decoders, and `img-src blob:` for printing and for thumbnails, "
+                    + "the side panel's or your own, which show pages as `blob:` images."),
                 new("On Blazor Server, `PdfSource.FromStream` opens a document your server reads, through the "
                     + "`Trailblazor.PdfViewer.Server` package's `AddPdfViewerStreams()` and `MapPdfViewerStreams()`. "
                     + "Add authorization to the endpoint as you would for any file."),
@@ -4315,6 +4341,9 @@ public static class ExampleCatalog
                     + "region's border with `ToHaveCSSAsync(\"border-top-color\", ...)`.",
                 "`FakePdfViewer.Outline` sets the outline the side panel shows in bUnit, and a thumbnail's address "
                     + "there is `fake-thumbnail:{page}:{width}`, with `:dark` after it while the pages are dark.",
+                "In bUnit, `GetShownThumbnailUrlAsync` gives a panel of your own the side panel's addresses, and "
+                    + "`GetThumbnailUrlAsync`'s never have `:dark`. `SetDarkThemeAsync` and `ChangeDarkColorsAsync` "
+                    + "raise `PagesRecolored`, so a test can check that the panel asks again.",
                 "`Tb().Tabs(\"Pages and outline\")` and `Tb().Tree(\"Outline\")` reach the side panel in both kits. "
                     + "Only thumbnails near the panel's view are drawn, so scroll the list to reach a far page's.",
                 "When your handler throws, such as an `OnDocumentLoaded` that fails, the fake's call throws that "
@@ -4346,8 +4375,8 @@ public static class ExampleCatalog
                     + "zoom from the toolbar, a shortcut, Ctrl+wheel or a pinch (`zoom`, once a wheel gesture rests, "
                     + "trackpad pinches included, or once one of a touch pinch's fingers lifts), download or print "
                     + "from the toolbar or a shortcut (`download`, `print`), "
-                    + "time the side panel opens from the toolbar (`side_panel`), press of the Dark pages button "
-                    + "(`dark_pages`) and region the user draws (`draw`), "
+                    + "time the side panel opens from the toolbar (`side_panel`), switch of dark pages from the "
+                    + "toolbar or a shortcut (`dark_pages`) and region the user draws (`draw`), "
                     + "moves (`move`), resizes (`resize`) or deletes (`delete`).",
                 "Each document's load is timed in `trailblazor.load.duration`, in a span, and a document that can't "
                     + "open counts in `trailblazor.control.failed`, with the action `load` and its error code. "

@@ -1,0 +1,51 @@
+@using Trailblazor.PdfViewer
+@implements IDisposable
+
+<TbStack Gap="2">
+    <TbCheckbox Label="Dark pages in dark mode" @bind-Value="_followTheme" />
+    <TbStack Row Gap="3" style="block-size: min(85vh, 60rem)">
+        <TbStack Gap="1" role="group" aria-label="Pages" style="flex: none; overflow-y: auto">
+            @for (var index = 0; index < _thumbnails.Length; index++)
+            {
+                var (page, image) = (index + 1, _thumbnails[index]);
+                <TbButton Variant="@(page == _page ? Variant.Soft : Variant.Text)" aria-label="@($"Page {page}")"
+                          aria-current="@(page == _page ? "page" : null)"
+                          style="block-size: auto; flex: none; padding: 0.5rem" OnClick="() => _viewer.GoToPageAsync(page)">
+                    <img src="@image" alt="" width="96" />
+                </TbButton>
+            }
+        </TbStack>
+        <TbPdfViewer Source="ExampleDocuments.TrailGuide" Controller="_viewer" ShowToolbar="false"
+                     PageColors="@(_followTheme ? PdfPageColors.Theme : PdfPageColors.Original)"
+                     OnDocumentLoaded="LoadThumbnailsAsync" OnPageChanged="page => _page = page"
+                     style="flex: 1; min-inline-size: 0" />
+    </TbStack>
+</TbStack>
+
+@code {
+    private readonly PdfViewerController _viewer = new();
+    private string[] _thumbnails = [];
+    private bool _followTheme = true;
+    private int _page = 1;
+    private int _loads;
+
+    protected override void OnInitialized() => _viewer.PagesRecolored += PagesRecolored;
+
+    private void PagesRecolored() => _ = InvokeAsync(LoadThumbnailsAsync);
+
+    // The guide is short, so this draws every page. For a long document, draw those in view.
+    private async Task LoadThumbnailsAsync()
+    {
+        var load = ++_loads;
+        var pages = Enumerable.Range(1, _viewer.PageCount);
+        var images = await Task.WhenAll(pages.Select(page => _viewer.GetShownThumbnailUrlAsync(page, 96)));
+        // The colors may have changed again meanwhile.
+        if (load == _loads)
+        {
+            _thumbnails = images;
+            StateHasChanged();
+        }
+    }
+
+    public void Dispose() => _viewer.PagesRecolored -= PagesRecolored;
+}
