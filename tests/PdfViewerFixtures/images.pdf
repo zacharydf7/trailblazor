@@ -3,31 +3,40 @@
 << /Type /Catalog /Pages 2 0 R >>
 endobj
 2 0 obj
-<< /Type /Pages /Count 2 /Kids [4 0 R 5 0 R] >>
+<< /Type /Pages /Count 2 /Kids [5 0 R 6 0 R] >>
 endobj
 3 0 obj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
 endobj
 4 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 6 0 R >>
+<< /Type /XObject /Subtype /Form /BBox [100 132 200 192] /Group << /S /Transparency /I true >> /Length 77 >>
+stream
+q 100 0 0 60 100 132 cm BI /W 1 /H 1 /CS /RGB /BPC 8 /F /AHx ID 2860a0> EI Q
+
+endstream
 endobj
 5 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Rotate 90 /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> /ExtGState << /Half << /ca 0.5 >> >> /XObject << /Faded 4 0 R >> >> /Contents 7 0 R >>
 endobj
 6 0 obj
-<< /Length 297 >>
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Rotate 90 /Resources << /Font << /F1 3 0 R >> /ExtGState << /Half << /ca 0.5 >> >> /XObject << /Faded 4 0 R >> >> /Contents 8 0 R >>
+endobj
+7 0 obj
+<< /Length 342 >>
 stream
 1 0 0 rg 100 542 200 100 re f
+q 100 132 100 60 re W n /Half gs /Faded Do Q
 q 100 0 0 60 100 332 cm BI /W 1 /H 1 /CS /RGB /BPC 8 /F /AHx ID 2860a0> EI Q
 q 100 0 0 60 300 332 cm BI /W 4 /H 1 /CS /RGB /BPC 8 /F /AHx ID 000000ffffffffffffffffff> EI Q
 q 100 0 0 60 -60 232 cm BI /W 4 /H 1 /CS /RGB /BPC 8 /F /AHx ID 000000ffffffffffffffffff> EI Q
 
 endstream
 endobj
-7 0 obj
-<< /Length 297 >>
+8 0 obj
+<< /Length 342 >>
 stream
 1 0 0 rg 100 542 200 100 re f
+q 100 132 100 60 re W n /Half gs /Faded Do Q
 q 100 0 0 60 100 332 cm BI /W 1 /H 1 /CS /RGB /BPC 8 /F /AHx ID 2860a0> EI Q
 q 100 0 0 60 300 332 cm BI /W 4 /H 1 /CS /RGB /BPC 8 /F /AHx ID 000000ffffffffffffffffff> EI Q
 q 100 0 0 60 -60 232 cm BI /W 4 /H 1 /CS /RGB /BPC 8 /F /AHx ID 000000ffffffffffffffffff> EI Q
@@ -35,17 +44,18 @@ q 100 0 0 60 -60 232 cm BI /W 4 /H 1 /CS /RGB /BPC 8 /F /AHx ID 000000ffffffffff
 endstream
 endobj
 xref
-0 8
+0 9
 0000000000 65535 f 
 0000000009 00000 n 
 0000000058 00000 n 
 0000000121 00000 n 
 0000000191 00000 n 
-0000000317 00000 n 
-0000000454 00000 n 
-0000000802 00000 n 
+0000000410 00000 n 
+0000000601 00000 n 
+0000000803 00000 n 
+0000001196 00000 n 
 trailer
-<< /Size 8 /Root 1 0 R >>
+<< /Size 9 /Root 1 0 R >>
 startxref
-1150
+1589
 %%EOF

@@ -1,7 +1,15 @@
+import type { Rect } from "./geometry.js";
+
 /** The colors a page is drawn in instead of the document's own white paper and black text, as computed CSS colors. */
 export interface PageColors {
   paper: string;
   text: string;
+}
+
+/** An image on a page: its top-left, bottom-left and top-right corners, as fractions of the page's size, and its kind. */
+export interface PageImage {
+  corners: readonly number[];
+  photo: boolean;
 }
 
 type Channels = [red: number, green: number, blue: number];
@@ -22,11 +30,12 @@ export function isPaperDark({ paper, text }: PageColors, owner: Document): boole
  * colors, while an image that's mostly white, such as a scan, a chart or a signature, changes with the page.
  *
  * `images` holds six numbers for each image pdf.js drew: its top-left, bottom-left and top-right corners, as fractions
- * of the canvas's width and height. `photos` tells which of them are photos, for a canvas that shows only part of the
- * page and so perhaps too little of an image to tell. Returns which are, as given or as worked out.
+ * of the canvas's width and height. A canvas of only part of the page, `area` in fractions of its size, may show too
+ * little of an image to tell whether it's a photo, so `known` gives the images found on the whole page. Returns the
+ * images found on this canvas.
  */
 export function recolor(canvas: HTMLCanvasElement, colors: PageColors, images: ArrayLike<number>,
-  photos?: readonly boolean[]): readonly boolean[] {
+  area: Rect, known: readonly PageImage[] = []): PageImage[] {
   const { width, height } = canvas;
   const original = canvas.ownerDocument.createElement("canvas");
   original.width = width;
@@ -55,7 +64,7 @@ export function recolor(canvas: HTMLCanvasElement, colors: PageColors, images: A
   fill("multiply", to.map((channel, index) => Math.max(channel - from[index]!, 0)) as Channels);
   fill("lighter", from);
 
-  const found: boolean[] = [];
+  const found: PageImage[] = [];
   for (let index = 0; index + 5 < images.length; index += 6) {
     const corner = (at: number): DOMPoint =>
       new DOMPoint(images[index + at]! * width, images[index + at + 1]! * height);
@@ -64,8 +73,12 @@ export function recolor(canvas: HTMLCanvasElement, colors: PageColors, images: A
     const place = new DOMMatrix([topRight.x - topLeft.x, topRight.y - topLeft.y, bottomLeft.x - topLeft.x,
       bottomLeft.y - topLeft.y, topLeft.x, topLeft.y]);
     const [across, down] = [Math.hypot(place.a, place.b), Math.hypot(place.c, place.d)];
-    const photo = photos?.[found.length] ?? (Math.min(across, down) >= 4 && !isMostlyWhite(original, place));
-    found.push(photo);
+    const corners = Array.from({ length: 6 }, (_, at) => at % 2 === 0
+      ? area.x + images[index + at]! * area.width : area.y + images[index + at]! * area.height);
+    // Matched by place, since pdf.js can leave an image off one canvas's list and not off another's.
+    const photo = known.find((image) => samePlace(image.corners, corners))?.photo
+      ?? (Math.min(across, down) >= 4 && !isMostlyWhite(original, place));
+    found.push({ corners, photo });
     if (photo) {
       // The pixels along the photo's edges are blended with the white around it, so there the darker of the photo and
       // the page shows, or a light line would.
@@ -86,6 +99,11 @@ export function recolor(canvas: HTMLCanvasElement, colors: PageColors, images: A
   // WebKit holds on to a canvas's memory until it shrinks.
   original.width = original.height = 0;
   return found;
+}
+
+/** Whether two images' corners are the same, within the rounding of pdf.js's 16-bit numbers. */
+function samePlace(first: readonly number[], second: readonly number[]): boolean {
+  return first.every((value, index) => Math.abs(value - second[index]!) < 0.003);
 }
 
 function isMostlyWhite(page: HTMLCanvasElement, place: DOMMatrix): boolean {

@@ -5,7 +5,7 @@ import type { TextContent } from "pdfjs-dist/types/src/display/api.js";
 import { canvasSize, maximumCanvasPixels } from "./canvas-budget.js";
 import type { PageGeometry, Rect, Rotation } from "./geometry.js";
 import { normalizeRotation } from "./geometry.js";
-import type { PageColors } from "./page-colors.js";
+import type { PageColors, PageImage } from "./page-colors.js";
 import { recolor } from "./page-colors.js";
 import { UseCounter } from "./use-counter.js";
 import { windowOf } from "./windows.js";
@@ -417,8 +417,8 @@ function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promi
     page.getViewport({ scale, rotation: normalizeRotation(page.rotate + viewRotation) });
   // The layer is laid out unrotated, and tb-pdf-viewer.css rotates it from the attribute pdf.js sets.
   const textViewport = (scale: number, viewRotation: Rotation) => viewport(scale, viewRotation).clone({ dontFlip: true });
-  // Which of the page's images are photos, as the widest canvas of the whole page told.
-  let photos: { of: readonly boolean[]; width: number } | undefined;
+  // The page's images at each rotation, as the widest canvas of the whole page showed them.
+  const imagesAt = new Map<Rotation, { images: readonly PageImage[]; width: number }>();
   const renderArea = (canvas: HTMLCanvasElement, scale: number, viewRotation: Rotation, area: Rect,
     { maximumPixels, hideFormFields, colors }: CanvasOptions, wholePage = false) => {
     const size = canvasSize(area, windowOf(canvas).devicePixelRatio || 1, maximumPixels);
@@ -439,9 +439,12 @@ function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promi
     });
     return handle(task, () => {
       if (colors !== undefined) {
-        const found = recolor(canvas, colors, task.imageCoordinates ?? [], wholePage ? undefined : photos?.of);
-        if (wholePage && canvas.width >= (photos?.width ?? 0)) {
-          photos = { of: found, width: canvas.width };
+        const known = imagesAt.get(viewRotation);
+        const { width, height } = viewport(scale, viewRotation);
+        const part = { x: area.x / width, y: area.y / height, width: area.width / width, height: area.height / height };
+        const images = recolor(canvas, colors, task.imageCoordinates ?? [], part, wholePage ? [] : known?.images);
+        if (wholePage && canvas.width >= (known?.width ?? 0)) {
+          imagesAt.set(viewRotation, { images, width: canvas.width });
         }
       }
     });
