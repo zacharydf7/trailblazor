@@ -1,1 +1,9 @@
 #nullable enable
+Trailblazor.Testing.Playwright.TbAlertLocator.ToneAsync() -> System.Threading.Tasks.Task<Trailblazor.Tone>!
+Trailblazor.Testing.Playwright.TbBadgeLocator.ToneAsync() -> System.Threading.Tasks.Task<Trailblazor.Tone?>!
+Trailblazor.Testing.Playwright.TbBannerLocator.ToneAsync() -> System.Threading.Tasks.Task<Trailblazor.Tone>!
+Trailblazor.Testing.Playwright.TbButtonLocator.ToneAsync() -> System.Threading.Tasks.Task<Trailblazor.Tone>!
+Trailblazor.Testing.Playwright.TbChipLocator.ToneAsync() -> System.Threading.Tasks.Task<Trailblazor.Tone>!
+Trailblazor.Testing.Playwright.TbTextLocator.IsMutedAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbTextLocator.ToneAsync() -> System.Threading.Tasks.Task<Trailblazor.Tone?>!
+Trailblazor.Testing.Playwright.TbToastsLocator.ToneAsync(string! text) -> System.Threading.Tasks.Task<Trailblazor.Tone>!

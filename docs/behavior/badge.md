@@ -26,6 +26,10 @@ Nothing of its own. A tap passes through the badge as a click does.
 - [x] A badge is never a tab stop. `TbBadge.razor`
 - [x] On a button, screen readers skip the badge and hear the button's name, or its `Label` when it has one. `TbBadgeTests.Render_ShouldHideTheBadgeFromScreenReaders_WhenItSitsOnAChildWithoutALabel`
 
+## Testing helpers
+
+- [x] `Tone` reads a badge's tone, and is null while the badge doesn't show. `ToneTests.Tone_ShouldReadAComponentsTone_WhenItHasOne`, `ToneTests.Tone_ShouldBeNull_WhenTheBadgeDoesNotShow`, `ToneTests.ToneAsync_ShouldReadEachComponentsTone_WhenAskedByItsHelper`
+
 ## Not applicable
 
 - Saying a new count aloud: the count belongs in the button's name, or the app announces it.

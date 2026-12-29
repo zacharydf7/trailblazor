@@ -12,6 +12,9 @@ public sealed class TbBannerDriver
     /// <summary>The banner.</summary>
     public IElement Element => _find();
 
+    /// <summary>The banner's <c>Tone</c>, the color of what it means.</summary>
+    public Tone Tone => Tones.Of(_find(), "tb-banner");
+
     /// <summary>The banner's message, without its title, with runs of whitespace collapsed.</summary>
     public string Text => Notices.Message(_find());
 

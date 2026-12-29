@@ -709,12 +709,12 @@ public sealed class TrailblazorMarkup
             : $"{buttons.Count} dictation buttons are labeled \"{label}\".");
     }, _scripts);
 
-    /// <summary>The <c>TbText</c> with <c>ShowFullText</c> or <c>MaxLength</c> whose whole text is this.</summary>
+    /// <summary>The <c>TbText</c> whose whole text is this.</summary>
     public TbTextDriver Text(string text) => new(() =>
     {
         var texts = _findAll(".tb-text").Where(element => TbTextDriver.FullTextOf(element) == text).ToList();
         return texts.Count == 1 ? texts[0] : throw new InvalidOperationException(texts.Count == 0
-            ? $"No text with ShowFullText or MaxLength reads \"{text}\"."
+            ? $"No TbText reads \"{text}\"."
             : $"{texts.Count} texts read \"{text}\".");
     }, _scripts);
 

@@ -36,6 +36,10 @@ public sealed class TbToastsDriver
         return Newest()!;
     }
 
+    /// <summary>Waits for a toast whose text contains this, as <see cref="WaitForAsync"/> does, and reads its
+    /// <c>Tone</c>, the color of what it means, such as <see cref="Tone.Danger"/> for an error.</summary>
+    public async Task<Tone> ToneAsync(string text) => Tones.Of(await WaitForAsync(text), "tb-toast");
+
     /// <summary>Waits for a toast whose text contains this, as <see cref="WaitForAsync"/> does, and closes it with its
     /// dismiss button.</summary>
     public async Task DismissAsync(string text)

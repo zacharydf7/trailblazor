@@ -15,6 +15,9 @@ public sealed class TbChipDriver
     /// <summary>The chip.</summary>
     public IElement Element => _find();
 
+    /// <summary>The chip's <c>Tone</c>, the color of what it means.</summary>
+    public Tone Tone => Tones.Of(_find(), "tb-chip");
+
     /// <summary>Whether a chip that toggles is selected.</summary>
     public bool IsSelected => _find().QuerySelector("[data-part=action]")!.GetAttribute("aria-pressed") == "true";
 

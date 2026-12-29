@@ -39,3 +39,7 @@ Familiar apps: none; it isn't a control
 - [x] A null `Text` with `MaxLength` or a middle cut renders an empty element, while `ChildContent` with either still throws. `TbTextTests.Render_ShouldRenderAnEmptyElement_WhenTheTextToCutIsNull`, `TbTextTests.Render_ShouldThrow_WhenTheCutOffParametersDontFit`
 - [x] Copying text that `MaxLength` or a middle cut shortens gives its whole text when the selection holds nothing else. `TextTests.Copy_ShouldGiveTheWholeText_WhenTheSelectionHoldsOnlyShortenedText`
 - [x] Turning a middle cut on or off while the page runs starts the script over, so the text never goes blank. `TbTextTests.Truncation_ShouldStartTheScriptAgain_WhenItChanges`, `TextTests.MiddleCut_ShouldShowTheTextAgain_WhenTurnedOff`
+
+## Testing helpers
+
+- [x] `Text` finds text that is never cut too, and `Tone` and `IsMuted` read its color. `ToneTests.Text_ShouldFindPlainTextAndReadItsColor_WhenItIsNeverCut`

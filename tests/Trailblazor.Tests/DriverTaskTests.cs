@@ -14,7 +14,8 @@ public class DriverTaskTests : BunitContext
 
     // These drivers wait for something to show, so they time out as bUnit's own waits do.
     private static readonly HashSet<string> TimeOutWhenGone =
-        ["TbToastsDriver.WaitForAsync", "TbToastsDriver.DismissAsync", "TbToastsDriver.ChooseAsync"];
+        ["TbToastsDriver.ToneAsync", "TbToastsDriver.WaitForAsync", "TbToastsDriver.DismissAsync",
+            "TbToastsDriver.ChooseAsync"];
 
     // Drivers only a task hands out, once their component is there, so no lookup here reaches them; their own tests
     // check that they fault.
@@ -114,7 +115,7 @@ public class DriverTaskTests : BunitContext
         [
             (tags.Tb().TagInput("Features").AddAsync("Wi-Fi"), "disabled or read-only"),
             (accordion.Tb().AccordionItem("Gear").ExpandAsync(), "is disabled"),
-            (palette.Tb().CommandPalette().ChooseAsync("Missing"), "no command named"),
+            (palette.Tb().CommandPalette().ChooseAsync("Missing"), "No option reads"),
             (menu.Tb().Menu("Actions").ChooseAsync("Rename"), "is disabled"),
             (select.Tb().Select("Size").ChooseAsync("Large"), "is disabled"),
             (listBox.Tb().ListBox("Pace").ChooseAsync("Brisk"), "is disabled"),

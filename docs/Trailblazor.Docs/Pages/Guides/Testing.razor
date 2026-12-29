@@ -498,7 +498,8 @@
                     <tr>
                         <th scope="row"><code>Alert(text).CloseAsync()</code></th>
                         <td>
-                            Presses the alert's close button, and <code>Text</code> reads its message.
+                            Presses the alert's close button. <code>Text</code> reads its message, and
+                            <code>Tone</code> its tone.
                             <code>Banner(name)</code> does the same for a banner, found by its title, or the only one
                             when no name is given.
                             <code>Alerts</code> reads every alert's message, in order.
@@ -547,8 +548,8 @@
                         <th scope="row"><code>Chip(text).ClickAsync()</code></th>
                         <td>
                             Clicks the chip, which toggles it, runs its <code>OnClick</code> or follows its link.
-                            <code>RemoveAsync</code> presses its remove button, and <code>IsSelected</code> reads
-                            whether it's selected. <code>ChipGroup(name)</code> finds a group by its
+                            <code>RemoveAsync</code> presses its remove button, and <code>IsSelected</code> and
+                            <code>Tone</code> read whether it's selected and its tone. <code>ChipGroup(name)</code> finds a group by its
                             <code>AriaLabel</code>, or the only one when no name is given, and its <code>Chips</code>
                             reads the chips' texts.
                         </td>
@@ -563,7 +564,8 @@
                             and <code>IsBusy</code> reads whether <code>Loading</code>, its form's submit or a click
                             still running has made it busy.
                             <code>IsPressed</code> and <code>IsMixed</code> read a toggle's state, and
-                            <code>IsDisabled</code> and <code>DisabledReason</code> whether it's disabled and why. A
+                            <code>IsDisabled</code> and <code>DisabledReason</code> whether it's disabled and why.
+                            <code>Tone</code> reads its tone. A
                             popover's custom <code>Trigger</code> can be a plain button rather than a
                             <code>TbButton</code>, so <code>Button(name)</code> doesn't find it; open it with
                             <code>Popover(trigger)</code>, as the error then says.
@@ -681,8 +683,8 @@
                         <td>
                             The badge's count, even past its <code>Max</code>, or null for a dot or a badge that
                             doesn't show. <code>Text</code>
-                            reads the count as it shows, such as "99+", <code>Label</code> its <code>Label</code>, and
-                            <code>IsShown</code> whether it shows. The name is its <code>Label</code> or the name of the
+                            reads the count as it shows, such as "99+", <code>Label</code> its <code>Label</code>,
+                            <code>Tone</code> its tone, and <code>IsShown</code> whether it shows. The name is its <code>Label</code> or the name of the
                             button or link it marks; with none, <code>Badge()</code> finds the only one.
                         </td>
                     </tr>
@@ -747,11 +749,12 @@
                         </td>
                     </tr>
                     <tr>
-                        <th scope="row"><code>Text(text).IsCut</code></th>
+                        <th scope="row"><code>Text(text).Tone</code></th>
                         <td>
-                            Finds text with <code>ShowFullText</code>, <code>MaxLength</code> or a middle cut by its
-                            whole text, and
-                            reads whether it is cut off. <code>FullText</code> reads the whole text. Only a browser
+                            Finds a <code>TbText</code> by its whole text and reads its tone, or null without one.
+                            <code>IsMuted</code> reads whether it's muted. With <code>ShowFullText</code>,
+                            <code>MaxLength</code> or a middle cut, <code>IsCut</code> reads whether it is cut off.
+                            <code>FullText</code> reads the whole text. Only a browser
                             measures whether <code>MaxLines</code> cuts text off, so <code>SetCutAsync(true)</code>
                             tells the text it is cut off, as its script would. <code>ShownText</code> reads what it
                             shows as rendered; only a browser fits a middle cut to its box.
@@ -869,8 +872,8 @@
                         <td>
                             Waits for the newest toast with this text, at whichever position it shows, and hands it
                             back. <code>DismissAsync(text)</code> closes it with its dismiss button, and
-                            <code>ChooseAsync(text, action)</code> clicks its action, such as <code>Undo</code>. Call
-                            them on the markup of the <code>TbRoot</code> that shows the toasts. Until its
+                            <code>ChooseAsync(text, action)</code> clicks its action, such as <code>Undo</code>.
+                            <code>ToneAsync(text)</code> reads its tone. Call them on the markup of the <code>TbRoot</code> that shows the toasts. Until its
                             announcement clears, after a few seconds, a toast's text is in the markup twice, in the
                             toast and in the live region that announces it, so find toasts with these helpers rather
                             than by their text.
@@ -2427,6 +2430,10 @@
             </li>
             <li>A label still names its field when it's <code>aria-hidden</code> itself.</li>
             <li>
+                A suggestion or command that a template or <code>Columns</code> draws is also found by its item's text,
+                when no option has that whole name.
+            </li>
+            <li>
                 A helper that finds a component by an <code>aria-label</code> it writes from your strings, such as
                 <code>Sortable(name)</code>, a board's <code>Cell(column, lane)</code> (labeled "Column, Lane") or
                 <code>ContextMenu(name)</code>, compares the same way. So does the list that
@@ -2905,9 +2912,10 @@
             + "`OnClick`. It chooses a step folded into the \"…\" button from its menu. `ItemsAsync()` reads the "
             + "text of each item that shows, and `CurrentAsync()` reads the item marked as the current page."),
         new("Alert", "Its text", "`Alert(text).CloseAsync()` presses its close button once the page is interactive, "
-            + "and `TextAsync()` reads its message. `AlertsAsync()` reads every alert's message, in order."),
+            + "`TextAsync()` reads its message, and `ToneAsync()` its tone. `AlertsAsync()` reads every alert's "
+            + "message, in order."),
         new("Banner", "Its title, or none for the only one", "`Banner(name).CloseAsync()` presses its close "
-            + "button once the page is interactive, and `TextAsync()` reads its message."),
+            + "button once the page is interactive, `TextAsync()` reads its message, and `ToneAsync()` its tone."),
         new("Form", "Its name, or none for the only one", "`Form(name).SubmitAsync()` submits it once the page is "
             + "interactive and waits until the form has handled it, or until a dialog opens, in case the handler "
             + "awaits the dialog's answer; `ErrorsAsync()` reads the messages its fields show. A reset button's "
@@ -2934,7 +2942,7 @@
             + "`ShareAsync(slice)` read an item's value and its share as the chart's data table writes them."),
         new("Chip", "Its text", "`Chip(text).ClickAsync()` clicks it once the page is interactive and waits until "
             + "the app's handlers have run; `RemoveAsync()` presses its remove button and waits for `OnRemove`, and "
-            + "`IsSelectedAsync()` reads whether it's selected. `ChipGroup(name)` finds a group by its `AriaLabel`, "
+            + "`IsSelectedAsync()` and `ToneAsync()` read whether it's selected and its tone. `ChipGroup(name)` finds a group by its `AriaLabel`, "
             + "or the only one when no name is given, and `ChipsAsync()` reads its chips' texts."),
         new("Popover", "Its trigger, or its panel's name without one", "`Popover(trigger).OpenAsync()` opens it and "
             + "hands back its panel, and `CloseAsync()` closes it; with an `OpenChanged`, each waits until the app's "
@@ -3001,7 +3009,7 @@
             + "reset button until the form's `OnReset` has run. "
             + "`IsBusyAsync()` reads whether it's busy, and `IsPressedAsync()` and `IsMixedAsync()` whether a toggle "
             + "is pressed or mixed. `IsDisabledAsync()` and `DisabledReasonAsync()` read whether it's disabled and "
-            + "why. With no button of that name after five seconds, each throws, listing the buttons there, and "
+            + "why, and `ToneAsync()` its tone. With no button of that name after five seconds, each throws, listing the buttons there, and "
             + "says when the name is a popover's custom trigger that isn't a `TbButton`, which `Popover(trigger)` "
             + "opens."),
         new("Link", "Its name", "`Link(name).ClickAsync()` clicks it once the page is interactive, then waits until "
@@ -3066,8 +3074,8 @@
             + "and `IsBusyAsync()` whether it's loading."),
         new("Badge", "Its Label, or the name of the button or link it marks, or none for the only one",
             "`Badge(name).CountAsync()` reads its count, even past its `Max`, or null for a dot or a badge that "
-            + "doesn't show. `TextAsync()` reads the count as it shows, such as \"99+\", `LabelAsync()` its `Label`, and `IsShownAsync()` whether it "
-            + "shows."),
+            + "doesn't show. `TextAsync()` reads the count as it shows, such as \"99+\", "
+            + "`LabelAsync()` its `Label`, `ToneAsync()` its tone, and `IsShownAsync()` whether it shows."),
         new("Empty state", "Its title, or none for the only one", "`EmptyState(title).TitleAsync()` reads its title, "
             + "and `DescriptionAsync()` the text under it."),
         new("Rating display", "None; scope the page to tell several apart", "`RatingDisplay().ValueAsync()` reads "
@@ -3100,7 +3108,8 @@
             + "recorded, presses it to stop, and waits until the app has handled the text `Recognize` returned. "
             + "`page.RefuseMicrophoneAsync()` makes the fake microphone refuse, so every start fails as not "
             + "allowed until the page reloads."),
-        new("Text", "Its whole text", "`Text(text).IsCutAsync()` reads whether text with `ShowFullText`, "
+        new("Text", "Its whole text", "`Text(text).ToneAsync()` and `IsMutedAsync()` read its color. "
+            + "`IsCutAsync()` reads whether text with `ShowFullText`, "
             + "`MaxLength` or a middle cut is cut off, waiting for its script's first measurement when it has "
             + "`ShowFullText`, or is cut in the middle to fit its box, on an interactive page. `FullTextAsync()` "
             + "reads its whole text, and `ShownTextAsync()`, which waits the same way, what it shows."),
@@ -3159,7 +3168,8 @@
             + "first, to show its commands. `PressKeyTipsAsync(\"H\", \"B\")` presses Alt and then each key tip, "
             + "waiting for its badge first; each call starts over from Alt."),
         new("Toast", "Its text", "`Toasts.WaitForAsync(text)` finds it once it shows, `DismissAsync(text)` closes "
-            + "it, and `ChooseAsync(text, action)` clicks its action and waits until the app has run it. Until its "
+            + "it, `ToneAsync(text)` reads its tone, and `ChooseAsync(text, action)` clicks its action and waits "
+            + "until the app has run it. Until its "
             + "announcement clears, after a few seconds, a toast's text is on the page twice, in the toast and in the "
             + "live region that announces it, so `GetByText` finds two."),
         new("Announcements", "Nothing: it reads TbRoot's live regions and any open modal's",

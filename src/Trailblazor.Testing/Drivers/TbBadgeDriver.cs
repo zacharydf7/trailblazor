@@ -17,6 +17,9 @@ public sealed class TbBadgeDriver
     /// <c>ShowZero</c>.</summary>
     public bool IsShown => Badge() is not null;
 
+    /// <summary>The badge's <c>Tone</c>, the color of what it means, or null for a badge that doesn't show.</summary>
+    public Tone? Tone => Badge() is { } badge ? Tones.Of(badge, "tb-badge") : null;
+
     /// <summary>The badge's <c>Count</c>, even past its <c>Max</c>, or null for a dot or a badge that doesn't show.
     /// </summary>
     public int? Count => Badge()?.GetAttribute("data-count") is { Length: > 0 } count

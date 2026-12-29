@@ -62,9 +62,10 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
     public Func<TValue, string>? ItemText { get; set; }
 
     /// <summary>Other words that find one of the <see cref="Items"/>, such as a trail's number or its old name. They
-    /// match as its text does, and suggestions found only by them come after those found by their text. Leaving the field
-    /// or pressing Enter with no suggestion active still takes only one whose text is what was typed. A
-    /// <see cref="Search"/> decides for itself what matches.</summary>
+    /// match as the item's text does, and suggestions found only by a keyword come after those found by their text, or
+    /// after those in their group with an <see cref="ItemGroup"/>. Leaving the field or pressing Enter with no
+    /// suggestion active still chooses only a suggestion whose own text matches what was typed. Not used with a
+    /// <see cref="Search"/>.</summary>
     [Parameter]
     public Func<TValue, IEnumerable<string>>? ItemKeywords { get; set; }
 

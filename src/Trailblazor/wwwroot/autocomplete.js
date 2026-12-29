@@ -270,7 +270,7 @@ export function createAutocomplete(input, listbox, events) {
     const onListboxClick = event => {
         const option = event.target.closest(choosable);
         if (option) {
-            if (option.dataset.text !== undefined) {
+            if (option.dataset.part === 'use') {
                 input.value = option.dataset.text;
             }
 

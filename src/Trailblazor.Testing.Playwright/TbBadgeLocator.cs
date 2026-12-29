@@ -33,6 +33,9 @@ public sealed class TbBadgeLocator(ILocator scope, string? name)
         return await Badge.CountAsync() > 0;
     }
 
+    /// <summary>The badge's <c>Tone</c>, the color of what it means, or null for a badge that doesn't show.</summary>
+    public async Task<Tone?> ToneAsync() => await IsShownAsync() ? await Tones.OfAsync(Badge, "tb-badge") : null;
+
     /// <summary>The badge's <c>Count</c>, even past its <c>Max</c>, or null for a dot or a badge that doesn't show.
     /// </summary>
     public async Task<int?> CountAsync() => await IsShownAsync()

@@ -500,9 +500,10 @@ public static class ExampleCatalog
                 "Text cut off by `MaxLines` without `ShowFullText` is still all in the markup, so text assertions "
                     + "and `GetByText` match the whole string. With `ShowFullText` or `MaxLength`, read it with "
                     + "`Tb().Text(\"...\")`.",
-                "`Tb().Text(\"...\")` finds text with `ShowFullText`, `MaxLength` or a middle cut by its whole text. `IsCut` "
-                    + "(`IsCutAsync()` in Playwright) reads whether it is cut off, and `FullText` (`FullTextAsync()`) "
-                    + "its whole text.",
+                "`Tb().Text(\"...\")` finds a `TbText` by its whole text. `IsMuted` and `Tone` (`IsMutedAsync()` and "
+                    + "`ToneAsync()` in Playwright) read its color, so a test needs no class name.",
+                "With `ShowFullText`, `MaxLength` or a middle cut, `IsCut` (`IsCutAsync()` in Playwright) reads whether "
+                    + "the text is cut off, and `FullText` (`FullTextAsync()`) its whole text.",
                 "Only a browser measures whether `MaxLines` cuts text off. In bUnit, "
                     + "`Tb().Text(\"...\").SetCutAsync(true)` tells the text it is cut off, as its script would. In "
                     + "Playwright, `IsCutAsync()` waits for the first measurement once the page is interactive.",
@@ -4863,6 +4864,8 @@ public static class ExampleCatalog
                 + "sent and that the field says why, then names the trail and sends it."),
             TestingTips =
             [
+                "`page.Tb().Button(\"Delete\").ToneAsync()`, or `cut.Tb().Button(\"Delete\").Tone` in bUnit, reads a "
+                    + "button's tone, such as `Tone.Danger`, including one its `TbButtonGroup` gives it.",
                 "`await page.Tb().Button(\"Save\").ClickAsync()` from `Trailblazor.Testing.Playwright` clicks a "
                     + "button once the page is interactive and the button is no longer busy.",
                 "The Playwright `ClickAsync()` returns once the app has run the button's `OnClick`, or once a dialog "
@@ -8996,7 +8999,8 @@ public static class ExampleCatalog
             [
                 "`page.Tb().Alert(\"Close this alert\")` in Playwright, or `cut.Tb().Alert(...)` in bUnit, finds an "
                     + "alert by its text.",
-                "`CloseAsync()` presses the alert's close button, and `TextAsync()` or `Text` reads its message.",
+                "`CloseAsync()` presses the alert's close button, `TextAsync()` or `Text` reads its message, and "
+                    + "`ToneAsync()` or `Tone` its tone.",
                 "`AlertsAsync()`, or `Alerts` in bUnit, reads every alert's message, in order.",
                 "A danger or warning alert has the `alert` role, and the other tones have `status`.",
             ],
@@ -9075,8 +9079,8 @@ public static class ExampleCatalog
             TestingTips =
             [
                 "`page.Tb().Banner(\"Maintenance tonight\")` in Playwright, or `cut.Tb().Banner(...)` in bUnit, "
-                    + "finds the banner by its title: `CloseAsync()` presses its close button, and `TextAsync()` or "
-                    + "`Text` reads its message.",
+                    + "finds the banner by its title: `CloseAsync()` presses its close button, `TextAsync()` or "
+                    + "`Text` reads its message, and `ToneAsync()` or `Tone` its tone.",
             ],
             Telemetry =
             [
@@ -9196,7 +9200,8 @@ public static class ExampleCatalog
                     + "by its text.",
                 "`ClickAsync()` toggles the chip or runs its `OnClick`, and `RemoveAsync()` presses its remove "
                     + "button.",
-                "`IsSelectedAsync()` or `IsSelected` reads whether the chip is selected.",
+                "`IsSelectedAsync()` or `IsSelected` reads whether the chip is selected, and `ToneAsync()` or `Tone` "
+                    + "its tone.",
                 "`ChipGroup(name)` finds a group by its `AriaLabel`.",
                 "A group's `ChipsAsync()`, or `Chips` in bUnit, reads the chips' texts in order, and its "
                     + "`Chip(text)` finds a chip inside it.",
@@ -10704,8 +10709,9 @@ public static class ExampleCatalog
                     + "`120`. Its `data-part=\"count\"` child holds the number it shows, such as \"99+\", and its "
                     + "text also holds the `Label` when there is one.",
                 "`page.Tb().Badge(\"Messages, 1 unread\")` in Playwright, or `cut.Tb().Badge(...)` in bUnit, finds a "
-                    + "badge by its `Label` or the name of the button or link it marks. `CountAsync()`, `TextAsync()`, "
-                    + "`LabelAsync()` and `IsShownAsync()` (`Count`, `Text`, `Label` and `IsShown` in bUnit) read it.",
+                    + "badge by its `Label` or the name of the button or link it marks.",
+                "`CountAsync()`, `TextAsync()`, `LabelAsync()`, `ToneAsync()` and `IsShownAsync()` read the badge in "
+                    + "Playwright, and `Count`, `Text`, `Label`, `Tone` and `IsShown` in bUnit.",
             ],
             Telemetry =
             [
@@ -12200,8 +12206,9 @@ public static class ExampleCatalog
                     + "its language's tag in `data-language-command`, empty for Default."),
                 new("mention-list", "The list of mention suggestions, and of slash commands. Each suggestion is an "
                     + "`option` part, with the text it puts in as `data-insert` and its item's `Id` as "
-                    + "`data-mention-id`, and a `description` part when it has one. A slash command is an `option` "
-                    + "part too, to be found by its name."),
+                    + "`data-mention-id`, and a `description` part when it has one. With a `MentionItemTemplate`, "
+                    + "`data-text` holds its item's `Text`. A slash command is an `option` part too, to be found by "
+                    + "its name."),
                 new("mention-caret", "The mark at the trigger being typed, which the list opens under."),
                 new("source-toggle", "The HTML source button, with `ShowSource`."),
                 new("source", "The text area of the value's HTML, while the source shows."),
@@ -12550,7 +12557,8 @@ public static class ExampleCatalog
                 new("input", "The text area, or the input with `Lines=\"1\"`."),
                 new("caret", "The mark the script moves to the trigger being typed; the list opens under it."),
                 new("listbox", "The list of suggestions."),
-                new("option", "A suggestion, with the text it puts in as `data-insert`."),
+                new("option", "A suggestion, with the text it puts in as `data-insert`. With an `ItemTemplate`, "
+                    + "`data-text` holds its item's `Text`."),
                 new("description", "A suggestion's description."),
             ],
             TestingTips =
@@ -14399,6 +14407,8 @@ public static class ExampleCatalog
             [
                 "Use it when the options come from a search as someone types, or when they may type a value that isn't "
                     + "in the list.",
+                "Use it for a list you already have when people may look for an item by words it isn't named by, such "
+                    + "as a code or an old name, with [ItemKeywords](components/autocomplete#keywords).",
                 "[Choosing a list field](guides/forms#choosing-a-list-field) compares it with the other fields that "
                     + "pick from a list.",
             ],
@@ -14447,10 +14457,11 @@ public static class ExampleCatalog
                     + "to each suggestion, such as a hook for a script.",
                     typeof(AutocompleteItemsExample)),
                 new("keywords", "Finding items by other words", "`ItemKeywords` gives each of the `Items` other words "
-                    + "that find it, such as a code, a nickname or an old name, ignoring case and accents as its text "
-                    + "does. Suggestions found only by a keyword come last. Type \"41\" or \"mill\" here: an "
-                    + "`ItemTemplate` shows the number and old name, so it's clear why a trail is listed. Leaving the "
-                    + "field with a keyword typed doesn't choose its trail. A `Search` decides for itself what matches.",
+                    + "that find it, such as a code, a nickname or an old name. They match as the item's text does, "
+                    + "ignoring case and accents, and suggestions found only by a keyword come last, or last in "
+                    + "their group with an `ItemGroup`. With a `Search`, `ItemKeywords` isn't used.\n\n"
+                    + "Type \"41\" or \"mill\" here. The `ItemTemplate` shows each trail's number and old name, so it's "
+                    + "clear why it's listed. Leaving the field with only a keyword typed doesn't choose its trail.",
                     typeof(AutocompleteKeywordsExample)),
                 new("many-items", "Many items", "A long list scrolls. It shows the first 50 matches; type to narrow it "
                     + "down, or set `MaxItems` to `null` to show them all.", typeof(AutocompleteManyExample)),
@@ -14661,7 +14672,8 @@ public static class ExampleCatalog
                 new("listbox", "The list of suggestions."),
                 new("group", "A group of suggestions that `ItemGroup` makes."),
                 new("group-label", "A group's heading."),
-                new("option", "One suggestion. With `Columns`, it's named by each column's title and value."),
+                new("option", "One suggestion. With `Columns`, it's named by each column's title and value. With "
+                    + "`Columns` or an `ItemTemplate`, `data-text` holds its `ItemText`."),
                 new("reason", "Why a disabled suggestion is off, under it."),
                 new("use", "With `FreeText`, the option that takes the typed text, after the suggestions, unless "
                     + "`HideFreeTextOption` or `UpdateOnInput` is set."),
@@ -14679,9 +14691,12 @@ public static class ExampleCatalog
                 "`ChooseAsync(text, option)` types the text, waits for the search, and clicks the option by its "
                     + "name. `TypeAsync(text)` stops before choosing, and `EnterAsync(text)` types and leaves the "
                     + "field, which commits the text.",
-                "With an `ItemTemplate` or `Columns`, a suggestion's name is everything it shows, such as \"Pine Hollow "
-                    + "North ridge\". The helpers also find it by its `ItemText` alone, \"Pine Hollow\", so a test "
-                    + "needn't change with the template. If two suggestions share a text, give the whole name.",
+                "With an `ItemTemplate`, a suggestion's name is everything the template shows, such as \"Pine Hollow "
+                    + "North ridge\". With `Columns`, it's each column's title and value, such as \"Trail: Pine Hollow, "
+                    + "Region: North ridge\".",
+                "The helpers also find a suggestion drawn by an `ItemTemplate` or `Columns` by its `ItemText` alone, "
+                    + "such as \"Pine Hollow\", so a test needn't change with them. If two share a text, give the whole "
+                    + "name.",
                 "`SuggestionsAsync()`, or `Suggestions` in bUnit, reads the suggestions in the list, which stay "
                     + "after a choice closes it.",
                 "With `FreeText`, the typed text's option is named \"Use\" and the text, as in \"Use “Bear Creek”\", "
@@ -18329,7 +18344,7 @@ public static class ExampleCatalog
                 new("listbox", "The results."),
                 new("group", "The commands under one heading."),
                 new("group-heading", "A group's heading."),
-                new("option", "One command."),
+                new("option", "One command. With an `ItemTemplate`, `data-text` holds its `ItemText`."),
                 new("label", "A command's name, with the matched letters in `mark`s."),
                 new("description", "The line under a command's name."),
                 new("shortcut", "The keys shown beside a command."),
@@ -24316,7 +24331,8 @@ public static class ExampleCatalog
                 "`root.Tb().Toasts.WaitForAsync` does the same in bUnit, called on the markup of the `TbRoot` that "
                     + "shows the toasts.",
                 "In both packages, `DismissAsync(\"Report archived\")` closes the newest toast with the text, and "
-                    + "`ChooseAsync(\"Report archived\", \"Undo\")` clicks its action.",
+                    + "`ChooseAsync(\"Report archived\", \"Undo\")` clicks its action. `ToneAsync(\"Report archived\")` reads "
+                    + "its tone, such as `Tone.Success`.",
                 "In Playwright, `ChooseAsync` waits until the app has run the action.",
                 "In bUnit, awaiting `Closed` on the `ToastReference` that `Show` returns says why the toast closed.",
             ],

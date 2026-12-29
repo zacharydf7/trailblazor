@@ -444,7 +444,7 @@ public sealed class TrailblazorPage(ILocator scope)
     /// <summary>The <c>TbSpeechToText</c> whose button has this <c>Label</c>, such as "Dictate".</summary>
     public TbSpeechToTextLocator SpeechToText(string label) => new(scope, label);
 
-    /// <summary>The <c>TbText</c> with <c>ShowFullText</c> or <c>MaxLength</c> whose whole text is this.</summary>
+    /// <summary>The <c>TbText</c> whose whole text is this.</summary>
     public TbTextLocator Text(string text) => new(scope, text);
 
     /// <summary>The <c>TbSmartPaste</c> whose button has this <c>Label</c>, or the only one in the scope when no
@@ -1300,8 +1300,8 @@ public sealed class TbAutocompleteLocator(ILocator scope, ILocator field) : TbFi
         await (await ListboxAsync()).EvaluateAsync<string[]>(Choices.OptionNames);
 
     /// <summary>The suggestion with this name, whether it's disabled and chosen, and the group it's in. Throws if no
-    /// suggestion or more than one has this name. One drawn by an <c>ItemTemplate</c> or as columns can also be found by
-    /// its <c>ItemText</c>.</summary>
+    /// suggestion or more than one has this name. A suggestion drawn by an <c>ItemTemplate</c> or <c>Columns</c> can also
+    /// be found by its <c>ItemText</c>.</summary>
     public async Task<OptionInfo> SuggestionAsync(string name) =>
         await Choices.DescribeAsync(await ListboxAsync(), name, skipsUse: true);
 
@@ -1311,7 +1311,7 @@ public sealed class TbAutocompleteLocator(ILocator scope, ILocator field) : TbFi
 
     /// <summary>Types the text, waits for the suggestions, and chooses the option with this name, which in a
     /// <c>FreeText</c> field can be the one that takes the typed text, such as "Use “Bear Creek”". A suggestion drawn by
-    /// an <c>ItemTemplate</c> or as columns can also be found by its <c>ItemText</c>. It waits until the field has taken
+    /// an <c>ItemTemplate</c> or <c>Columns</c> can also be found by its <c>ItemText</c>. It waits until the field has taken
     /// it and the app's <c>ValueChanged</c>, <c>OnTextChanged</c> and <c>OpenChanged</c> have run. A statically rendered
     /// field is a plain input, which just gets the text. It throws for a disabled suggestion.</summary>
     public async Task ChooseAsync(string text, string option)
@@ -4006,10 +4006,10 @@ internal static class Choices
     // The bUnit drivers' message: the name asked for and the names there are.
     public static InvalidOperationException NoOption(string name, IReadOnlyCollection<string> names) =>
         new(names.Count == 0 ? $"No option reads \"{name}\": there are none."
-            : $"No option reads \"{name}\". The options read: {Quoted(names)}.");
+            : $"No option reads \"{name}\". The options read: {Retry.Quoted(names)}.");
 
-    private static string Quoted(IEnumerable<string> names) =>
-        string.Join(", ", names.Select(name => $"\"{name}\""));
+    public static InvalidOperationException SameText(string text, IReadOnlyCollection<string> names) =>
+        new($"{names.Count} options have the text \"{text}\"; give the whole name of one: {Retry.Quoted(names)}.");
 
     // The option with this name or, failing that, the one a template draws for an item with this text.
     public static async Task<ILocator> NamedAsync(ILocator list, string name)
@@ -4050,8 +4050,7 @@ internal static class Choices
 
         if (count > 1)
         {
-            throw new InvalidOperationException($"{count} options have the text \"{name}\"; give the whole name of one: "
-                + Quoted(await option.EvaluateAllAsync<string[]>("options => options.map(" + Lookup.Name + ")")) + ".");
+            throw SameText(name, await option.EvaluateAllAsync<string[]>("options => options.map(" + Lookup.Name + ")"));
         }
 
         var state = await option.EvaluateAsync<bool[]>(State);

@@ -72,9 +72,11 @@ internal static class Choices
 
     // The one option with this name or, failing that, the one a template draws for an item with this text. Otherwise an
     // error that lists the names there are.
-    internal static IElement Named(List<IElement> options, string text)
+    internal static IElement Named(List<IElement> options, string text) => Named(options, text, NameOf);
+
+    internal static IElement Named(List<IElement> options, string text, Func<IElement, string> nameOf)
     {
-        var named = options.Where(option => NameOf(option) == text).ToList();
+        var named = options.Where(option => nameOf(option) == text).ToList();
         var found = named.Count > 0 ? named
             : options.Where(option => option.GetAttribute("data-part") == "option"
                 && option.GetAttribute("data-text") == text).ToList();
@@ -83,16 +85,13 @@ internal static class Choices
             [var only] => only,
             [] => throw new InvalidOperationException(options.Count == 0
                 ? $"No option reads \"{text}\": there are none."
-                : $"No option reads \"{text}\". The options read: {Quoted(options)}."),
+                : $"No option reads \"{text}\". The options read: {Retry.Quoted(options.Select(nameOf))}."),
             _ when named.Count > 0 => throw new InvalidOperationException(
                 $"{found.Count} options read \"{text}\"; give each option a name of its own."),
             _ => throw new InvalidOperationException(
-                $"{found.Count} options have the text \"{text}\"; give the whole name of one: {Quoted(found)}."),
+                $"{found.Count} options have the text \"{text}\"; give the whole name of one: {Retry.Quoted(found.Select(nameOf))}."),
         };
     }
-
-    private static string Quoted(IEnumerable<IElement> options) =>
-        string.Join(", ", options.Select(option => $"\"{NameOf(option)}\""));
 
     // What a screen reader reads, as the Playwright helpers find it: the elements aria-labelledby names, else an
     // aria-label, else the text outside hidden parts.

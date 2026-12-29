@@ -1,0 +1,14 @@
+@page "/tones"
+@inject IToastService Toasts
+
+@* One of each component whose tone the testing helpers read. *@
+<TbChip Tone="Tone.Success">Open</TbChip>
+<TbButton Tone="Tone.Danger" OnClick="@(() => Toasts.Show("Trail deleted", Tone.Warning))">Delete</TbButton>
+<TbButtonGroup aria-label="Exports" Tone="Tone.Secondary"><TbButton>Export</TbButton></TbButtonGroup>
+<TbAlert Tone="Tone.Danger">Bridge out</TbAlert>
+<TbBanner Title="Maintenance" Tone="Tone.Warning">Tonight</TbBanner>
+<TbBadge Tone="Tone.Info" Count="3"><TbButton>Inbox</TbButton></TbBadge>
+<TbBadge Tone="Tone.Info" Count="0"><TbButton>Drafts</TbButton></TbBadge>
+<TbText Muted>Updated <b>today</b></TbText>
+<TbText Tone="Tone.Danger" Muted>Closed for repairs</TbText>
+<TbText Text="Cedar Flats loop" MaxLength="8" Muted />

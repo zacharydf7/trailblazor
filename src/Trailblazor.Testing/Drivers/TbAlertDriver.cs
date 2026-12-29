@@ -12,6 +12,9 @@ public sealed class TbAlertDriver
     /// <summary>The alert.</summary>
     public IElement Element => _find();
 
+    /// <summary>The alert's <c>Tone</c>, the color of what it means.</summary>
+    public Tone Tone => Tones.Of(_find(), "tb-alert");
+
     /// <summary>The alert's message, without its title, with runs of whitespace collapsed.</summary>
     public string Text => Notices.Message(_find());
 

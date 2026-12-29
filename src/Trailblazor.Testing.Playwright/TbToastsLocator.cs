@@ -27,6 +27,10 @@ public sealed class TbToastsLocator(ILocator scope)
         return toast;
     }
 
+    /// <summary>Waits for a toast whose text contains this, as <see cref="WaitForAsync"/> does, and reads its
+    /// <c>Tone</c>, the color of what it means, such as <see cref="Tone.Danger"/> for an error.</summary>
+    public async Task<Tone> ToneAsync(string text) => await Tones.OfAsync(await WaitForAsync(text), "tb-toast");
+
     /// <summary>Waits for a toast whose text contains this, as <see cref="WaitForAsync"/> does, closes it with its
     /// dismiss button and waits until it has started to fade.</summary>
     public async Task DismissAsync(string text)

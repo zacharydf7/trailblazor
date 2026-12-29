@@ -17,6 +17,9 @@ public sealed class TbChipLocator
         Has = _chips.Page.Locator("[data-part=label]", new() { HasTextRegex = Lookup.Whole(_text) }),
     });
 
+    /// <summary>The chip's <c>Tone</c>, the color of what it means.</summary>
+    public async Task<Tone> ToneAsync() => await Tones.OfAsync(await NamedAsync(), "tb-chip");
+
     /// <summary>Whether a chip that toggles is selected.</summary>
     public async Task<bool> IsSelectedAsync() =>
         await (await NamedAsync()).Locator("[data-part=action]").GetAttributeAsync("aria-pressed") == "true";

@@ -74,22 +74,24 @@ public sealed class TbCommandPaletteLocator(ILocator scope, string? name)
                 option.querySelector(':scope > .tb-command-palette__text > [data-part=label]') ?? option))
         """);
 
-    /// <summary>Clicks the command with this name in the open palette, or whose <c>ItemText</c> this is when an
-    /// <c>ItemTemplate</c> draws it, and waits until the app's <c>OnChoose</c> has run. Throws for a command it doesn't
-    /// show or that is disabled.</summary>
+    /// <summary>Clicks the command with this name in the open palette and waits until the app's <c>OnChoose</c> has
+    /// run. A command drawn by an <c>ItemTemplate</c> can also be found by its <c>ItemText</c>. Throws for a command it
+    /// doesn't show or that is disabled.</summary>
     public async Task ChooseAsync(string command)
     {
-        var place = (await ResultsAsync()).ToList().IndexOf(command);
+        var names = (await ResultsAsync()).ToList();
+        var place = names.IndexOf(command);
         if (place < 0)
         {
-            place = Array.IndexOf(await Listbox.EvaluateAsync<string?[]>("listbox => "
-                + "[...listbox.querySelectorAll('[data-part=option]')].map(option => option.dataset.text ?? null)"),
-                command);
-        }
-
-        if (place < 0)
-        {
-            throw new InvalidOperationException($"The command palette shows no command named \"{command}\".");
+            var texts = await Listbox.EvaluateAsync<string?[]>("listbox => "
+                + "[...listbox.querySelectorAll('[data-part=option]')].map(option => option.dataset.text ?? null)");
+            var places = Enumerable.Range(0, names.Count).Where(at => texts[at] == command).ToList();
+            place = places.Count switch
+            {
+                0 => throw Choices.NoOption(command, names),
+                1 => places[0],
+                _ => throw Choices.SameText(command, [.. places.Select(at => names[at])]),
+            };
         }
 
         var option = Listbox.Locator("[data-part=option]").Nth(place);

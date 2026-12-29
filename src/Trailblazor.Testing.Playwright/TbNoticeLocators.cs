@@ -9,6 +9,9 @@ public sealed class TbAlertLocator(ILocator scope, string text)
     /// <summary>The alert.</summary>
     public ILocator Element => scope.Locator(".tb-alert").Filter(new() { HasText = text });
 
+    /// <summary>The alert's <c>Tone</c>, the color of what it means.</summary>
+    public Task<Tone> ToneAsync() => Tones.OfAsync(Element, "tb-alert");
+
     /// <summary>The alert's message, without its title, with runs of whitespace collapsed.</summary>
     public Task<string> TextAsync() => Notices.MessageAsync(Element);
 
@@ -24,6 +27,9 @@ public sealed class TbBannerLocator(ILocator scope, string? name)
     /// <summary>The banner's region.</summary>
     public ILocator Element => Scope.ByRole(scope, AriaRole.Region, name)
         .And(scope.Locator("section.tb-banner"));
+
+    /// <summary>The banner's <c>Tone</c>, the color of what it means.</summary>
+    public Task<Tone> ToneAsync() => Tones.OfAsync(Element, "tb-banner");
 
     /// <summary>The banner's message, without its title, with runs of whitespace collapsed.</summary>
     public Task<string> TextAsync() => Notices.MessageAsync(Element);

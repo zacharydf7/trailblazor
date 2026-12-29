@@ -23,6 +23,10 @@ Nothing of its own: tapping its buttons and links does what clicking does.
 - [x] The close button is named "Dismiss", or by `CloseLabel`. `TbBannerTests.Close_ShouldRaiseOnClose_WhenItsButtonIsClicked`
 - [x] In forced colors, the banner keeps the border under it, which sets it off from the page once its tint is dropped. `ForcedColorsTests.Example_ShouldKeepEachPartsBorders_WhenColorsAreForced`
 
+## Testing helpers
+
+- [x] `Tone` reads a banner's tone. `ToneTests.Tone_ShouldReadAComponentsTone_WhenItHasOne`, `ToneTests.ToneAsync_ShouldReadEachComponentsTone_WhenAskedByItsHelper`
+
 ## Not applicable
 
 - Announcing itself as it appears: a banner is often on the page from the start, so announcing a new one is the app's job, with the announcer.

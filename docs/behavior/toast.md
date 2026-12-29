@@ -55,6 +55,10 @@ Familiar apps: Gmail's Undo bar, Android snackbars, Windows and macOS notificati
 - [x] Focus anywhere in the toaster pauses every toast, as the pointer does, so none runs out while a keyboard user reads the others (WCAG 2.2.1). `ToastTests.Toasts_ShouldAllStayOpen_WhenFocusIsOnOne`, `ToastTests.Toasts_ShouldTimeOutAgain_WhenTheFocusedToastIsDismissed`
 - [x] With `NewestFirst`, the newest toast is first in the markup too, so Tab and screen readers meet the toasts in the order they show. `ToastServiceTests.NewestFirst_ShouldOrderTheToasts_WhenSetOrNot`
 
+## Testing helpers
+
+- [x] `ToneAsync` reads a toast's tone. `ToneTests.ToneAsync_ShouldReadAToastsTone_WhenItShows`, `ToneTests.ToneAsync_ShouldReadEachComponentsTone_WhenAskedByItsHelper`
+
 ## Not applicable
 
 - Escape dismissing a toast: it only sends focus back, so it can't close a message by accident.

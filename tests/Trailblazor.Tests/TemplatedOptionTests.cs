@@ -81,6 +81,18 @@ public class TemplatedOptionTests : BunitContext
     }
 
     [Fact]
+    public async Task RichTextEditor_ShouldMentionAnItemByItsText_WhenATemplateDrawsIt()
+    {
+        var cut = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Notes")
+            .Add(editor => editor.MentionTriggers, "@").Add(editor => editor.MentionItems, People)
+            .Add(editor => editor.MentionItemTemplate, Person));
+
+        await cut.Tb().RichTextEditor("Notes").MentionAsync("Ask @an", "Andy Moss");
+
+        Assert.Contains("@Andy Moss", cut.Instance.Value);
+    }
+
+    [Fact]
     public async Task CommandPalette_ShouldRunACommandByItsItemText_WhenATemplateDrawsIt()
     {
         string? chosen = null;
@@ -92,5 +104,20 @@ public class TemplatedOptionTests : BunitContext
         await cut.Tb().CommandPalette("Picks").ChooseAsync("Elm");
 
         Assert.Equal("Elm", chosen);
+    }
+
+    [Fact]
+    public async Task CommandPalette_ShouldNameTheCommands_WhenTwoShareAnItemText()
+    {
+        var cut = Render<TbCommandPalette<string>>(parameters => parameters.Add(palette => palette.Items, ["file", "map"])
+            .Add(palette => palette.ItemText, _ => "Open").Add(palette => palette.Label, "Picks")
+            .Add(palette => palette.Open, true)
+            .Add(palette => palette.ItemTemplate, pick => builder => builder.AddContent(0, $"Open {pick}")));
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            cut.Tb().CommandPalette("Picks").ChooseAsync("Open"));
+
+        Assert.Equal("2 options have the text \"Open\"; give the whole name of one: \"Open file\", \"Open map\".",
+            error.Message);
     }
 }

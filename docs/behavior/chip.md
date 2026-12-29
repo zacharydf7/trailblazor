@@ -37,6 +37,10 @@ Familiar apps: a mail app's recipient chips, the filter chips on a shopping or s
 - [x] Delete and Backspace on a chip that can be removed have their default prevented, so a shortcut of the app's that skips prevented keys doesn't also run. `ChipTests.Chip_ShouldKeepDeleteFromThePagesOwnShortcuts_WhenItCanBeRemoved`, `ChipTests.Chip_ShouldKeepBackspaceFromGoingBack_WhenItCanBeRemoved`
 - [x] The chip's text has no spaces or line breaks around it, so a test can compare its `TextContent`. `TbChipTests.Render_ShouldPutNoSpaceAroundItsText_WhenItHasTextOrContent`
 
+## Testing helpers
+
+- [x] `Tone` reads a chip's tone. `ToneTests.Tone_ShouldReadAComponentsTone_WhenItHasOne`, `ToneTests.ToneAsync_ShouldReadEachComponentsTone_WhenAskedByItsHelper`
+
 ## Not applicable
 
 - Arrow keys between chips, as in a tag input: a group is a list of buttons, each its own tab stop, not one composite widget.

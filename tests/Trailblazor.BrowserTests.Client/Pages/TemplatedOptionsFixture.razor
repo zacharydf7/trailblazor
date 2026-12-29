@@ -7,13 +7,22 @@
 </TbAutocomplete>
 <TbAutocomplete TValue="string" Label="Trail" Items="@(["Pine \"Old\" Loop", "Pine Ridge"])" @bind-Value="_trail"
                 Columns="@([new("Name", trail => trail), new("Letters", trail => trail.Length.ToString())])" />
+<TbAutocomplete TValue="string" Label="Same text" Items="@(["north", "south"])" ItemText="@(_ => "Ridge")">
+    <ItemTemplate Context="side">Ridge @side</ItemTemplate>
+</TbAutocomplete>
+@* It turns read-only as its text is typed, with its list still open. *@
+<TbAutocomplete TValue="string" Label="Locked trail" Items="@(["Pine Loop"])" ReadOnly="_locked"
+                OnTextChanged="_ => _locked = true">
+    <ItemTemplate Context="trail">@trail, open</ItemTemplate>
+</TbAutocomplete>
 <TbMentionInput Label="Comment" Items="People" @bind-Value="_comment">
     <ItemTemplate Context="person">@person.Text, @person.Description</ItemTemplate>
 </TbMentionInput>
 <TbRichTextEditor Label="Notes" MentionTriggers="@("@")" MentionItems="People" @bind-Value="_notes">
     <MentionItemTemplate Context="person">@person.Text, @person.Description</MentionItemTemplate>
 </TbRichTextEditor>
-<TbCommandPalette TItem="string" Items="@(["Pine loop", "Cedar falls"])" Label="Picks" OnChoose="pick => _pick = pick">
+<TbCommandPalette TItem="string" Items="@(["Pine loop", "Cedar falls", "Cedar gate"])" Label="Picks"
+                  ItemText="@(pick => pick == "Pine loop" ? pick : "Cedar")" OnChoose="pick => _pick = pick">
     <ItemTemplate>@context <small>new</small></ItemTemplate>
 </TbCommandPalette>
 <output data-testid="chosen">@_permission; @_trail; @_comment; @_pick</output>
@@ -23,6 +32,7 @@
     private static readonly MentionItem[] People =
         [new("Ana Lopez") { Description = "Ranger" }, new("Andy Moss") { Description = "Guide" }];
 
+    private bool _locked;
     private string? _permission;
     private string? _trail;
     private string? _comment;
