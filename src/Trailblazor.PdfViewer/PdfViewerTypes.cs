@@ -91,16 +91,27 @@ public enum PdfGuideAxis
 /// <param name="Axis">Which way the line runs, in the unrotated coordinates regions use.</param>
 /// <param name="Fraction">
 /// Where the line is, from 0 to 1: a fraction of the rectangle's width from its left edge for a vertical line, or of
-/// its height from its top edge for a horizontal one. The viewer rejects a region with a fraction outside that range.
+/// its height from its top edge for a horizontal one.
 /// </param>
+/// <exception cref="ArgumentOutOfRangeException">The fraction isn't from 0 to 1.</exception>
 public sealed record PdfGuide(PdfGuideAxis Axis, double Fraction)
 {
+    /// <summary>
+    /// Where the line is, from 0 to 1: a fraction of the rectangle's width from its left edge for a vertical line, or
+    /// of its height from its top edge for a horizontal one.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">The fraction isn't from 0 to 1.</exception>
+    public double Fraction { get; init => field = Checked(value); } = Checked(Fraction);
+
     /// <summary>
     /// How the line is drawn. Null draws a solid line. Like a region's border style, it survives high contrast modes,
     /// so it can tell kinds of line apart there.
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PdfBorderStyle? LineStyle { get; init; }
+
+    private static double Checked(double fraction) => fraction is >= 0 and <= 1 ? fraction
+        : throw new ArgumentOutOfRangeException(nameof(Fraction), fraction, "A guide's fraction must be from 0 to 1.");
 }
 
 /// <summary>
