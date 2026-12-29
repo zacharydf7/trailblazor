@@ -464,8 +464,9 @@ public class AxeTests(BrowserFixture fixture) : BrowserTest(fixture)
         await opening.OpenAsync(page);
         var shown = ExampleTargetTests.Find(page, opening.Shown);
         await Expect(shown).ToBeVisibleAsync();
-        // Hovering the shown component keeps a toast from timing out while axe runs.
-        if (!opening.ByHover)
+        // Hovering the shown component keeps a toast from timing out while axe runs. Over a menu it could open a submenu,
+        // which axe would then measure mid-fade.
+        if (!opening.ByHover && opening.Shown.Role != "menu")
         {
             await shown.HoverAsync();
         }
