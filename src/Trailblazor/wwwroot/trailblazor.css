@@ -9212,8 +9212,9 @@
         font-weight: var(--tb-font-weight-medium);
     }
 
+    /* An odd-sized thumb, since an even one can't share its middle with a 3px track. */
     .tb-slider--small {
-        --_tb-slider-thumb: 0.875rem;
+        --_tb-slider-thumb: 0.9375rem;
         --_tb-slider-track: 0.1875rem;
     }
 
@@ -9280,10 +9281,12 @@
         background: transparent;
     }
 
+    /* Chromium and WebKit put the thumb at the start of the input's 24px rather than in the middle. */
     .tb-slider__input::-webkit-slider-thumb {
         box-sizing: border-box;
         inline-size: var(--_tb-slider-thumb);
         block-size: var(--_tb-slider-thumb);
+        margin-block-start: calc((max(24px, var(--_tb-slider-thumb)) - var(--_tb-slider-thumb)) / 2);
         border: 2px solid var(--tb-color-primary);
         border-radius: var(--tb-radius-full);
         appearance: none;
@@ -9493,11 +9496,6 @@
     .tb-slider--vertical .tb-slider__input {
         writing-mode: vertical-lr;
         direction: rtl;
-    }
-
-    /* Chromium and WebKit put a vertical thumb at the start of the input's width rather than in the middle. */
-    .tb-slider--vertical .tb-slider__input::-webkit-slider-thumb {
-        margin-block-start: calc((max(24px, var(--_tb-slider-thumb)) - var(--_tb-slider-thumb)) / 2);
     }
 
     .tb-slider--vertical.tb-slider--range .tb-slider__control {

@@ -189,6 +189,10 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 ### Markup and behavior
 
+#### 2027-01-01
+
+- `TbSlider`, `TbRangeSlider` and `TbMultiSlider` center their thumbs on the track in Chrome, Edge and Safari. They sat 5px too high on a small slider, 3px on a medium one and 1px on a large one, so take out any CSS of yours that moved them down. A small slider's thumb is 15px instead of 14px, so it can center exactly (#1148).
+
 #### 2026-12-31
 
 - `TbDockManager` takes `ReopenWindows`, which remembers the panels that were in browser windows of their own, as `OpensInWindow` in the layout, and opens each window again from a press on the panel's tab, strip button or button above the dock (`data-part="away-open"`). Keep in the dock (`data-move="keep-docked"`) in the panel's menus takes it off the list. In a saved layout's JSON the list is `opensInWindow`, left out when it is empty. The testing packages have `ReopenAsync`, and `OpensInWindow` in bUnit or `OpensInWindowAsync` in Playwright (#1146).
