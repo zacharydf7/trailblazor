@@ -10,10 +10,10 @@ public class DatePickerScenarioTests : BunitContext
     public DatePickerScenarioTests() => this.AddTrailblazor();
 
     [Fact]
-    public async Task StartDate_ShouldGiveTheAppTheDate_WhenADateIsChosenAndCleared()
+    public async Task TripStart_ShouldGiveTheAppTheDate_WhenADateIsChosenAndCleared()
     {
         var cut = Render<DatePickerExample>();
-        var start = cut.Tb().DatePicker("Start date");
+        var start = cut.Tb().DatePicker("Trip start");
         var shown = cut.Find("output");
         var date = new DateOnly(2027, 5, 14);
 

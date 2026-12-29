@@ -371,6 +371,8 @@ public class ChartTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal(await lines.EvaluateAllAsync<string[]>(Dashes), await keys.EvaluateAllAsync<string[]>(Dashes));
 
         await page.GotoAsync(new Uri(new Uri(page.Url), "/examples/chart/stacking").ToString());
+        await Expect(Chart(page, "Passes sold by season").Locator("[data-part=plot]"))
+            .ToHaveAttributeAsync("data-ready", "");
         var bars = await Chart(page, "Passes sold by season").Locator("g[data-series]")
             .EvaluateAllAsync<string[]>(FillsAndDashes);
 

@@ -15781,7 +15781,7 @@ public static class ExampleCatalog
                 "`DayTemplate`, `DefaultMonth` and `MonthChanged` wait for the interactive calendar.",
             ],
             Ready = new("[data-part=trigger]", "the button that opens the calendar"),
-            Target = new("textbox", "Start date"),
+            Target = new("textbox", "Trip start"),
             Blocks = ["tb-field"],
             DataParts =
             [
@@ -15794,12 +15794,12 @@ public static class ExampleCatalog
                 + "each."),
             TestingTips =
             [
-                "`await page.Tb().DatePicker(\"Start date\").ChooseAsync(date)` from "
+                "`await page.Tb().DatePicker(\"Trip start\").ChooseAsync(date)` from "
                     + "`Trailblazor.Testing.Playwright` types the date in the field's own format and waits until the "
                     + "field has taken it.",
                 "In Playwright, when the date is in another month, `ChooseAsync` and `EnterAsync` also wait until "
                     + "your `MonthChanged` has run.",
-                "In bUnit, `cut.Tb().DatePicker(\"Start date\")` from `Trailblazor.Testing` has the same "
+                "In bUnit, `cut.Tb().DatePicker(\"Trip start\")` from `Trailblazor.Testing` has the same "
                     + "`ChooseAsync(date)`.",
                 "With `Pick`, `ChooseAsync` types the month or the year in the field's format, and the field holds "
                     + "its first day, or the first day `Min` allows.",

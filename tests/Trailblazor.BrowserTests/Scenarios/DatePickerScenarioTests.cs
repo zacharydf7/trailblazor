@@ -6,10 +6,10 @@ namespace Trailblazor.BrowserTests.Scenarios;
 public class DatePickerScenarioTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
     [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task StartDate_ShouldGiveTheAppTheDate_WhenADateIsChosenAndCleared(string browser)
+    public async Task TripStart_ShouldGiveTheAppTheDate_WhenADateIsChosenAndCleared(string browser)
     {
         var page = await OpenAsync(browser, "/examples/date-picker/value");
-        var start = page.Tb().DatePicker("Start date");
+        var start = page.Tb().DatePicker("Trip start");
         var shown = page.Locator("output");
         var date = new DateOnly(2027, 5, 14);
 

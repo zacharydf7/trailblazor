@@ -12,6 +12,7 @@ public class ReducedMotionTests(BrowserFixture fixture) : BrowserTest(fixture)
     // An element's own transitions and animations, and those of its ::before and ::after, are read as written, so a
     // duration written without the motion tokens shows up even on a part that only moves on hover. An animation that
     // only fades, as an indeterminate progress bar's pulse does, isn't motion.
+    // The PDF viewer's color probe is never seen: its transitions only tell the script that a color changed.
     [Theory, MemberData(nameof(BrowsersAndExamples))]
     public async Task Example_ShouldHaveNoMotion_WhenMotionIsReduced(string browser, string example)
     {
@@ -44,7 +45,8 @@ public class ReducedMotionTests(BrowserFixture fixture) : BrowserTest(fixture)
                 const moves = style => (style.transitionProperty !== 'none' && longest(style.transitionDuration) > 0)
                     || (animates(style) && longest(style.animationDuration) > 0);
                 const found = [];
-                for (const element of document.querySelectorAll('body *')) {
+                const shown = 'body *:not(.tb-pdf-color-probe, .tb-pdf-color-probe *)';
+                for (const element of document.querySelectorAll(shown)) {
                     for (const pseudo of [null, '::before', '::after']) {
                         if (moves(getComputedStyle(element, pseudo))) {
                             found.push(`${element.localName}.${[...element.classList].join('.')}${pseudo ?? ''}`);
