@@ -5,6 +5,8 @@ import type { TextContent } from "pdfjs-dist/types/src/display/api.js";
 import { canvasSize, maximumCanvasPixels } from "./canvas-budget.js";
 import type { PageGeometry, Rect, Rotation } from "./geometry.js";
 import { normalizeRotation } from "./geometry.js";
+import type { PageColors } from "./page-colors.js";
+import { recolor } from "./page-colors.js";
 import { UseCounter } from "./use-counter.js";
 import { windowOf } from "./windows.js";
 
@@ -110,6 +112,8 @@ export interface CanvasOptions {
   maximumPixels: number;
   /** Leaves form fields unpainted, while other annotations still appear. */
   hideFormFields: boolean;
+  /** The colors to draw the page in, or undefined for the document's own. */
+  colors?: PageColors | undefined;
 }
 
 export interface EnginePage {
@@ -403,8 +407,8 @@ export async function pageLinks(annotations: LinkAnnotation[], view: [number, nu
 function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promise<TextContent>>,
   release: () => void, resolveDestination: (destination: unknown) => Promise<number | null>, pageCount: number,
 ): EnginePage {
-  const handle = (task: ReturnType<PDFPageProxy["render"]>): RenderHandle => ({
-    done: task.promise.catch((error: unknown) => {
+  const handle = (task: ReturnType<PDFPageProxy["render"]>, finish?: () => void): RenderHandle => ({
+    done: task.promise.then(finish, (error: unknown) => {
       throw error instanceof pdfJs.RenderingCancelledException ? new RenderCanceled() : error;
     }),
     cancel: () => task.cancel(),
@@ -414,20 +418,28 @@ function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promi
   // The layer is laid out unrotated, and tb-pdf-viewer.css rotates it from the attribute pdf.js sets.
   const textViewport = (scale: number, viewRotation: Rotation) => viewport(scale, viewRotation).clone({ dontFlip: true });
   const renderArea = (canvas: HTMLCanvasElement, scale: number, viewRotation: Rotation, area: Rect,
-    { maximumPixels, hideFormFields }: CanvasOptions) => {
+    { maximumPixels, hideFormFields, colors }: CanvasOptions) => {
     const size = canvasSize(area, windowOf(canvas).devicePixelRatio || 1, maximumPixels);
     canvas.width = size.width;
     canvas.height = size.height;
     const ratioX = canvas.width / area.width;
     const ratioY = canvas.height / area.height;
-    return handle(page.render({
+    // pdf.js records where a page's images are only once, but they lie elsewhere on each canvas.
+    page.imageCoordinates = null;
+    const task = page.render({
       canvas,
       viewport: viewport(scale, viewRotation),
       // Moves the area to the canvas's corner; pdf.js draws the rest of the page off the canvas.
       transform: [ratioX, 0, 0, ratioY, -area.x * ratioX, -area.y * ratioY],
       // This mode expects form fields to be drawn by a separate layer, and without one they simply don't appear.
       annotationMode: hideFormFields ? pdfJs.AnnotationMode.ENABLE_FORMS : pdfJs.AnnotationMode.ENABLE,
-    }));
+      recordImages: colors !== undefined,
+    });
+    return handle(task, () => {
+      if (colors !== undefined) {
+        recolor(canvas, colors, task.imageCoordinates ?? []);
+      }
+    });
   };
 
   return {

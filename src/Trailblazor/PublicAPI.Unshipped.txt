@@ -1,3 +1,4 @@
 #nullable enable
+const Trailblazor.TbStrings.PdfViewerDarkPages = "PdfViewer.DarkPages" -> string!
 Trailblazor.TbAutocomplete<TValue>.ItemKeywords.get -> System.Func<TValue, System.Collections.Generic.IEnumerable<string!>!>?
 Trailblazor.TbAutocomplete<TValue>.ItemKeywords.set -> void

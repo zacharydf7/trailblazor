@@ -57,6 +57,12 @@
             <TbToolbarSeparator />
             <TbToolbarButton AriaLabel="@Text(Labels.Rotate, TbStrings.PdfViewerRotate)" Icon="PdfViewerIcons.Rotate"
                              Size="Size.Small" Disabled="@noDocument" OnClick="RotateAsync" />
+            @if (ShowPageColors)
+            {
+                <TbToolbarButton AriaLabel="@Text(Labels.DarkPages, TbStrings.PdfViewerDarkPages)"
+                                 Icon="PdfViewerIcons.DarkPages" Size="Size.Small" Disabled="@noDocument"
+                                 aria-pressed="@(_pagesDark ? "true" : "false")" OnClick="ToggleDarkPagesAsync" />
+            }
             @if (ShowOpen || ShowDownload || ShowPrint)
             {
                 <TbToolbarSeparator />

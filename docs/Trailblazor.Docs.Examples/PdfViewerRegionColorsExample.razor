@@ -1,0 +1,40 @@
+@using Trailblazor.PdfViewer
+
+<TbStack Gap="2">
+    <TbToggleGroup TValue="string" @bind-Value="_choice" AriaLabel="Region colors">
+        @foreach (var name in Styles.Keys)
+        {
+            <TbToggleItem Value="name" Text="@name" />
+        }
+    </TbToggleGroup>
+    <TbPdfViewer Source="ExampleDocuments.TrailGuide" PageColors="PdfPageColors.Theme" Regions="Regions"
+                 RegionStyle="Styles[_choice!]" Labels="GuideLabels" style="height: min(85vh, 60rem)" />
+</TbStack>
+
+@code {
+    private static readonly PdfViewerLabels GuideLabels = new() { Viewer = "Guide with region colors" };
+
+    private static readonly Dictionary<string, PdfRegionStyle?> Styles = new()
+    {
+        ["Amber"] = new()
+        {
+            // The first color is for white pages, the second for dark ones.
+            Color = "light-dark(#b45309, #fbbf24)", Fill = "rgb(245 158 11 / 0.15)",
+        },
+        ["The theme's primary color"] = new() { Color = "var(--tb-color-primary)" },
+        ["The viewer's own"] = null,
+    };
+
+    private static readonly PdfRegion[] Regions =
+    [
+        new("water", 1, new PageRect(66, 202, 470, 24)) { Label = "Water warning" },
+        // Its own color wins over RegionStyle, which still gives it a fill.
+        new("next", 1, new PageRect(66, 250, 470, 24))
+        {
+            Label = "To check",
+            Style = new() { Color = "light-dark(#b91c1c, #fca5a5)", BorderStyle = PdfBorderStyle.Dashed },
+        },
+    ];
+
+    private string? _choice = "Amber";
+}

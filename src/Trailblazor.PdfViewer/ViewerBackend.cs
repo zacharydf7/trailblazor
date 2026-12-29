@@ -19,6 +19,11 @@ internal interface IViewerBackend : IAsyncDisposable
 
     Task SetLayoutAsync(PdfLayout layout);
 
+    Task SetPageColorsAsync(PdfPageColors colors);
+
+    /// <summary>Sets how regions are drawn where their own style leaves something out, or null for the defaults.</summary>
+    Task SetRegionStyleAsync(PdfRegionStyle? style);
+
     /// <summary>An element outside the viewer where the keys that move regions also work, or null for none.</summary>
     Task SetKeyboardScopeAsync(ElementReference? scope);
 
@@ -54,7 +59,9 @@ internal interface IViewerBackend : IAsyncDisposable
 
     Task<PageInfo> GetPageInfoAsync(int page, CancellationToken cancellationToken);
     Task<IReadOnlyList<PdfOutlineItem>> GetOutlineAsync(CancellationToken cancellationToken);
-    Task<string> GetThumbnailUrlAsync(int page, int width, CancellationToken cancellationToken);
+
+    /// <summary>An image of a page, in the document's own colors, or in those the pages show in now.</summary>
+    Task<string> GetThumbnailUrlAsync(int page, int width, bool asShown, CancellationToken cancellationToken);
 
     Task SetToolAsync(PdfTool tool, PdfDrawDefaults? drawDefaults);
 
@@ -155,6 +162,10 @@ internal sealed class JsViewerBackend(IJSObjectReference module, IJSObjectRefere
 
     public Task SetLayoutAsync(PdfLayout layout) => SendAsync("setLayout", layout);
 
+    public Task SetPageColorsAsync(PdfPageColors colors) => SendAsync("setPageColors", colors);
+
+    public Task SetRegionStyleAsync(PdfRegionStyle? style) => SendAsync("setRegionStyle", style);
+
     public Task SetKeyboardScopeAsync(ElementReference? scope) => SendAsync("setKeyboardScope", scope);
 
     public Task OpenAsync(PdfSource source, int initialPage) => SendAsync("open", source.ToInterop(), initialPage);
@@ -204,8 +215,8 @@ internal sealed class JsViewerBackend(IJSObjectReference module, IJSObjectRefere
     public Task<IReadOnlyList<PdfOutlineItem>> GetOutlineAsync(CancellationToken cancellationToken) =>
         Answered(bridge.InvokeAsync<IReadOnlyList<PdfOutlineItem>?>("getOutline", cancellationToken));
 
-    public Task<string> GetThumbnailUrlAsync(int page, int width, CancellationToken cancellationToken) =>
-        Answered(bridge.InvokeAsync<string?>("thumbnail", cancellationToken, page, width));
+    public Task<string> GetThumbnailUrlAsync(int page, int width, bool asShown, CancellationToken cancellationToken) =>
+        Answered(bridge.InvokeAsync<string?>("thumbnail", cancellationToken, page, width, asShown));
 
     public Task SetToolAsync(PdfTool tool, PdfDrawDefaults? drawDefaults) =>
         SendAsync("setTool", tool, drawDefaults);

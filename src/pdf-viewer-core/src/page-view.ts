@@ -8,6 +8,8 @@ import { displaySize, pageRectToPercent } from "./geometry.js";
 import type { RegionStore } from "./region-store.js";
 import { RegionView } from "./region-view.js";
 import { windowOf } from "./windows.js";
+import type { PageColors } from "./page-colors.js";
+import { samePageColors } from "./page-colors.js";
 import type { PageMatch } from "./search.js";
 import type { ToolPresentation } from "./tool.js";
 
@@ -47,6 +49,8 @@ export interface PageDisplay {
   /** The space the page's regions are measured in. */
   geometry: PageGeometry;
   hideFormFields: boolean;
+  /** The colors the page is drawn in, or undefined for the document's own. */
+  colors?: PageColors | undefined;
 }
 
 export interface PageViewListener {
@@ -305,7 +309,7 @@ export class PageView {
     // The page's size as displayed, which may be fractional, as the part in view is.
     const area = around(visible, Math.ceil(size.width), Math.ceil(size.height));
     const handle = this.page.renderArea(detail, display.scale, display.viewRotation, area,
-      { maximumPixels, hideFormFields: display.hideFormFields });
+      { maximumPixels, hideFormFields: display.hideFormFields, colors: display.colors });
     const render = this.#detailRender = { canvas: detail, area, handle };
     this.#listener.onCanvasesChanged();
     this.#listener.onBusyChanged();
@@ -803,7 +807,8 @@ function sameGeometry(first: PageGeometry, second: PageGeometry): boolean {
 /** Whether a canvas painted for one display shows the page as the other displays it. */
 export function sameDisplay(first: PageDisplay, second: PageDisplay): boolean {
   return first.scale === second.scale && first.viewRotation === second.viewRotation
-    && first.hideFormFields === second.hideFormFields && sameGeometry(first.geometry, second.geometry);
+    && first.hideFormFields === second.hideFormFields && samePageColors(first.colors, second.colors)
+    && sameGeometry(first.geometry, second.geometry);
 }
 
 /**
@@ -815,8 +820,8 @@ export function renderPageCanvas(page: EnginePage, ownerDocument: Document, disp
   const canvas = ownerDocument.createElement("canvas");
   canvas.className = "tb-pdf-canvas";
   canvas.setAttribute("role", "presentation");
-  const { scale, viewRotation, hideFormFields } = display;
-  return { canvas, handle: page.renderCanvas(canvas, scale, viewRotation, { maximumPixels, hideFormFields }) };
+  const { scale, viewRotation, hideFormFields, colors } = display;
+  return { canvas, handle: page.renderCanvas(canvas, scale, viewRotation, { maximumPixels, hideFormFields, colors }) };
 }
 
 /** Shrinks a canvas that's no longer needed, since WebKit holds on to its memory until then, even once it's gone. */

@@ -3,6 +3,12 @@ import type { KeyModifier } from "./keyboard-editing.js";
 export type ZoomSetting = number | "fit-width" | "fit-page";
 
 /**
+ * Which colors pages are drawn in. "original" is the document's own. "dark" is light text on dark paper, in the colors
+ * of --tb-pdf-dark-paper and --tb-pdf-dark-text. "theme" is dark while the color scheme around the viewer is dark.
+ */
+export type PageColorsMode = "original" | "dark" | "theme";
+
+/**
  * How pages are laid out. "continuous" scrolls through every page in one column. "single-page" shows one page at a
  * time, and the viewer turns pages only when asked to.
  */

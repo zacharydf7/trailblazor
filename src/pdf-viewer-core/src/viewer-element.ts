@@ -9,12 +9,14 @@ import type { PageGeometry, Point, Rect, Rotation, Size } from "./geometry.js";
 import { displayRectToPage, displaySize, displayToPage, fitScale, moveRect, normalizeRotation, pageToDisplay }
   from "./geometry.js";
 import { InteractionController } from "./interaction-controller.js";
-import type { NewPageRegion, RegionBatch, RegionPatch, RegionsChanged, PageRegion, SelectionChanged }
-  from "./region-store.js";
+import type { NewPageRegion, RegionBatch, RegionPatch, RegionsChanged, RegionStyle, PageRegion,
+  SelectionChanged } from "./region-store.js";
 import { checkAppDataKeys, RegionStore } from "./region-store.js";
 import type { ViewerLabels } from "./labels.js";
 import { defaultLabels, formatLabel } from "./labels.js";
 import { createPageElement, namePage, PageColumn } from "./page-column.js";
+import type { PageColors } from "./page-colors.js";
+import { samePageColors } from "./page-colors.js";
 import { printPages } from "./print.js";
 import type { PageDisplay } from "./page-view.js";
 import { canvasBytesAt, PageView, releaseCanvas } from "./page-view.js";
@@ -25,7 +27,8 @@ import type { SearchOptions, SearchResult } from "./search.js";
 import { createMatcher, describeResult, DocumentSearch, findInPages, noSearch } from "./search.js";
 import type { DrawDefaults, ToolOptions, ViewerTool } from "./tool.js";
 import { commitRect } from "./tool.js";
-import type { ResolvedOptions, ViewerOptions, ZoomSetting } from "./viewer-options.js";
+import { applyRegionStyle } from "./region-view.js";
+import type { PageColorsMode, ResolvedOptions, ViewerOptions, ZoomSetting } from "./viewer-options.js";
 import { windowOf } from "./windows.js";
 import { defaultOptions, mergeOptions, needsRepaint, normalizeZoom } from "./viewer-options.js";
 
@@ -147,6 +150,12 @@ export class PdfViewerElement extends HTMLElement {
   #tool: ViewerTool = "select";
   #drawDefaults: DrawDefaults = {};
   #readOnly = false;
+  #pageColors: PageColorsMode = "original";
+  /** The dark colors pages are drawn in now, or undefined while they show the document's own. */
+  #colors: PageColors | undefined;
+  /** Takes the color scheme around the viewer, and holds an element with the dark pages' colors. */
+  #colorProbe: HTMLElement | undefined;
+  #regionStyle: Readonly<RegionStyle> | null = null;
   #keyboardScope: Element | null = null;
   /** How many page turns are under way, from fetching or scrolling to the page until it has rendered. */
   #turns = 0;
@@ -156,6 +165,8 @@ export class PdfViewerElement extends HTMLElement {
   #pendingAnnouncement: number | undefined;
   /** What removes the document's listener for presses outside the viewer. */
   #outsidePressListener: AbortController | undefined;
+  /** What removes the window's listener for the device turning dark or light. */
+  #deviceSchemeListener: AbortController | undefined;
   /** The latest search, once it has found its matches. */
   #search: DocumentSearch | undefined;
   /** Stops the latest search from reading further pages. */
@@ -169,6 +180,7 @@ export class PdfViewerElement extends HTMLElement {
   #searchChanges = 0;
 
   connectedCallback(): void {
+    this.#listenForDeviceScheme();
     if (this.#viewport !== undefined) {
       // Coming back after a teardown, which let go of the keyboard scope and stopped listening for outside presses.
       this.#controller!.keyboardScope = this.#keyboardScope;
@@ -201,7 +213,13 @@ export class PdfViewerElement extends HTMLElement {
     this.#announcer = document.createElement("div");
     this.#announcer.className = "tb-pdf-announcer";
     this.#announcer.setAttribute("aria-live", "polite");
-    this.append(this.#viewport, this.#announcer);
+    this.#colorProbe = document.createElement("div");
+    this.#colorProbe.className = "tb-pdf-color-probe";
+    this.#colorProbe.append(document.createElement("div"));
+    // The stylesheet gives the probe's colors a transition, whose end is the sign of a theme or a color changing.
+    this.#colorProbe.addEventListener("transitionend", () => this.#updateColors());
+    this.append(this.#viewport, this.#announcer, this.#colorProbe);
+    this.dataset.pageColors = "original";
     this.#followWindow();
     // Not passive, because it has to stop the browser from zooming the whole page.
     this.#viewport.addEventListener("wheel", (event) => this.#onWheel(event), { passive: false });
@@ -262,6 +280,7 @@ export class PdfViewerElement extends HTMLElement {
       if (!this.isConnected) {
         this.#controller?.dispose();
         this.#outsidePressListener?.abort();
+        this.#deviceSchemeListener?.abort();
         void this.close();
       }
     });
@@ -317,6 +336,28 @@ export class PdfViewerElement extends HTMLElement {
     this.#applyTool();
   }
 
+  /** Which colors pages are drawn in. Printing, downloading and thumbnails for the application never change. */
+  get pageColors(): PageColorsMode {
+    return this.#pageColors;
+  }
+
+  set pageColors(mode: PageColorsMode) {
+    this.#pageColors = mode;
+    this.#updateColors();
+  }
+
+  /** How regions are drawn where their own style leaves something out, or null for the stylesheet's defaults. */
+  get regionStyle(): Readonly<RegionStyle> | null {
+    return this.#regionStyle;
+  }
+
+  set regionStyle(style: Readonly<RegionStyle> | null) {
+    this.#regionStyle = style;
+    for (const view of this.#views.values()) {
+      applyRegionStyle(view.element, style ?? undefined);
+    }
+  }
+
   /** The region selected last, or null when nothing is selected. */
   get selectedRegionId(): string | null {
     return this.#store.primarySelectedId;
@@ -368,6 +409,8 @@ export class PdfViewerElement extends HTMLElement {
       await opened.destroy();
       return;
     }
+    // Until its stylesheet has loaded, the viewer can't tell what its colors are.
+    this.#updateColors();
     const session = this.#session = new DocumentSession(opened);
     // The viewer may have moved to another window while the document opened.
     session.useDocument(this.ownerDocument);
@@ -588,10 +631,11 @@ export class PdfViewerElement extends HTMLElement {
 
   /**
    * An image of a page, `width` CSS pixels wide, as an object URL that stays valid until the document closes. It shows
-   * the page at the rotation set for it, if any, or else as the document has it, never with the viewing rotation. Each
-   * page is drawn once at each width and rotation.
+   * the page at the rotation set for it, if any, or else as the document has it, never with the viewing rotation. It
+   * keeps the document's own colors unless `asShown` gives it those the viewer draws pages in now. Each page is drawn
+   * once at each width and rotation in each of its colors.
    */
-  async thumbnail(pageNumber: number, width: number): Promise<string> {
+  async thumbnail(pageNumber: number, width: number, asShown = false): Promise<string> {
     const session = await this.#requireSession();
     if (!Number.isInteger(pageNumber) || pageNumber < 1 || pageNumber > session.pageCount) {
       throw new RangeError(`There's no page ${pageNumber}: pages run from 1 to ${session.pageCount}.`);
@@ -600,11 +644,12 @@ export class PdfViewerElement extends HTMLElement {
       throw new RangeError(`A thumbnail's width must be more than 0, not ${width}.`);
     }
     const rotation = session.rotationSetFor(pageNumber);
-    const key = `${pageNumber} ${width} ${rotation ?? "own"}`;
+    const colors = asShown ? this.#colors : undefined;
+    const key = [pageNumber, width, rotation ?? "own", colors?.paper, colors?.text].join(" ");
     let thumbnail = this.#thumbnails.get(key);
     if (thumbnail === undefined) {
       thumbnail = drawThumbnail(this.ownerDocument, session, pageNumber, width, rotation,
-        this.#options.hideFormFields);
+        this.#options.hideFormFields, colors);
       this.#thumbnails.set(key, thumbnail);
       // A failure isn't kept, so asking again tries again.
       thumbnail.catch(() => {
@@ -1047,6 +1092,35 @@ export class PdfViewerElement extends HTMLElement {
     }
   }
 
+  /** Firefox can skip the color probe's transition when the device turns dark or light, so its window tells too. */
+  #listenForDeviceScheme(): void {
+    this.#deviceSchemeListener?.abort();
+    this.#deviceSchemeListener = new AbortController();
+    windowOf(this).matchMedia("(prefers-color-scheme: dark)")
+      .addEventListener("change", () => this.#updateColors(), { signal: this.#deviceSchemeListener.signal });
+  }
+
+  /** Works out the colors to draw pages in, and draws the pages again if they've changed. */
+  #updateColors(): void {
+    const probe = this.#colorProbe;
+    if (probe === undefined) {
+      return;
+    }
+    const { getComputedStyle } = windowOf(this);
+    // The stylesheet makes the probe's own text white in a dark color scheme.
+    const dark = this.#pageColors === "dark"
+      || (this.#pageColors === "theme" && getComputedStyle(probe).color === "rgb(255, 255, 255)");
+    const shown = getComputedStyle(probe.firstElementChild!);
+    const colors = dark ? { paper: shown.backgroundColor, text: shown.color } : undefined;
+    if (samePageColors(colors, this.#colors)) {
+      return;
+    }
+    this.#colors = colors;
+    this.dataset.pageColors = dark ? "dark" : "original";
+    void this.#relayout();
+    this.#emit("tb-pdf-page-colors-change", { dark });
+  }
+
   /** Mounts a fetched page in its element. The caller shows and paints it once the layout has a zoom for it. */
   #mountView(element: HTMLElement, page: EnginePage): PageView {
     const session = this.#session!;
@@ -1065,6 +1139,7 @@ export class PdfViewerElement extends HTMLElement {
         onLinkToPage: (target) => void this.#followLink(target),
       });
     this.#views.set(pageNumber, view);
+    applyRegionStyle(element, this.#regionStyle ?? undefined);
     this.#controller!.attach(view);
     view.showMatches(this.#search?.matchesOn(pageNumber) ?? []);
     return view;
@@ -1295,7 +1370,7 @@ export class PdfViewerElement extends HTMLElement {
   #displayOf(page: EnginePage, pageNumber: number, scale: number): PageDisplay {
     const viewRotation = this.#session!.viewRotation(page, pageNumber, this.#rotation);
     const geometry = this.#regionGeometry(page, viewRotation);
-    return { scale, viewRotation, geometry, hideFormFields: this.#options.hideFormFields };
+    return { scale, viewRotation, geometry, hideFormFields: this.#options.hideFormFields, colors: this.#colors };
   }
 
   /** The space regions on a page are measured in, whether or not the page is mounted. */
@@ -1929,13 +2004,14 @@ function nameOf(source: DocumentSource, baseUri: string): string {
  * viewer's window.
  */
 async function drawThumbnail(owner: Document, session: DocumentSession, pageNumber: number, width: number,
-  setRotation: Rotation | null, hideFormFields: boolean): Promise<string> {
+  setRotation: Rotation | null, hideFormFields: boolean, colors: PageColors | undefined): Promise<string> {
   const page = await session.getPage(pageNumber);
   const canvas = owner.createElement("canvas");
   try {
     const rotation = setRotation === null ? 0 : normalizeRotation(setRotation - page.geometry(0).rotation);
     const scale = width / page.cssSize(1, rotation).width;
-    await page.renderCanvas(canvas, scale, rotation, { maximumPixels: maximumCanvasPixels(), hideFormFields }).done;
+    await page.renderCanvas(canvas, scale, rotation, { maximumPixels: maximumCanvasPixels(), hideFormFields, colors })
+      .done;
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve));
     if (blob === null) {
       throw new Error(`The browser couldn't make an image of page ${pageNumber}.`);

@@ -1,8 +1,8 @@
 @using Trailblazor.PdfViewer
 
 @* The guide's first page lists its sections, each a link to its page. *@
-<TbPdfViewer Source="ExampleDocuments.TrailGuide" Layout="PdfLayout.SinglePage" Labels="GuideLabels"
-             style="height: min(85vh, 60rem)" />
+<TbPdfViewer Source="ExampleDocuments.TrailGuide" PageColors="PdfPageColors.Theme" Layout="PdfLayout.SinglePage"
+             Labels="GuideLabels" style="height: min(85vh, 60rem)" />
 
 @code {
     private static readonly PdfViewerLabels GuideLabels = new() { Viewer = "Guide with links" };

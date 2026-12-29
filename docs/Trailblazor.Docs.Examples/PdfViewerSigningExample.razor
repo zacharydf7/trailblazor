@@ -32,9 +32,9 @@
             @:Everyone has a place to sign.
         }
     </TbText>
-    <TbPdfViewer Source="ExampleDocuments.RentalAgreement" Controller="_viewer" Options="WholePage"
-                 ReadOnly="_sent" Regions="Regions" @bind-SelectedRegionId="_selected" OnRegionsChanged="Apply"
-                 OnDocumentLoaded="() => _open = true" style="height: min(85vh, 60rem)" />
+    <TbPdfViewer Source="ExampleDocuments.RentalAgreement" PageColors="PdfPageColors.Theme" Controller="_viewer"
+                 Options="WholePage" ReadOnly="_sent" Regions="Regions" @bind-SelectedRegionId="_selected"
+                 OnRegionsChanged="Apply" OnDocumentLoaded="() => _open = true" style="height: min(85vh, 60rem)" />
 </TbStack>
 
 @code {
@@ -72,7 +72,9 @@
         new(signer, new(Guid.NewGuid().ToString(), page, rect)
         {
             Label = $"{signer} {kind}", Kind = kind,
-            Style = signer == "Owner" ? null : new() { Color = "#b3541e", BorderStyle = PdfBorderStyle.Dashed },
+            // The first color is for white pages, the second for dark ones.
+            Style = signer == "Owner" ? null
+                : new() { Color = "light-dark(#b3541e, #f0a070)", BorderStyle = PdfBorderStyle.Dashed },
         });
 
     private void Apply(RegionsChangedArgs change)

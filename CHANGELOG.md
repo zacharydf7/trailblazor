@@ -188,6 +188,12 @@ page is built from both.
 
 ### Markup and behavior
 
+#### 2026-12-29
+
+- `TbPdfViewer`'s toolbar has a new button by default, "Dark pages", between Rotate and the open, download and print buttons. It shows the pages as light text on dark paper, and pressed again, in the document's own colors. `ShowPageColors="false"` takes it away. A test that counts the toolbar's buttons, or finds a button by `aria-pressed` alone, finds one more (#1134).
+- `TbPdfViewer` takes `PageColors`, which starts the pages dark or has them follow the app's theme. The default keeps the document's own colors, as before, and `@bind-PageColors` keeps the user's choice. The viewer element has a `data-page-colors` attribute, `dark` or `original` (#1134).
+- `TbPdfViewer` takes `RegionStyle`, the color, fill, width and line of every region whose own `Style` leaves them out. Changing it redraws the regions, so an app can match them to its theme (#1135).
+
 #### 2026-12-28
 
 - `Tb().Text(text)` in both testing packages finds any `TbText` by its whole text, not only one with `ShowFullText`, `MaxLength` or a middle cut. A test that looks for such text throws if a plain `TbText` in the same scope reads the same; narrow the scope, with `Within` in bUnit or by calling `Tb()` on a locator in Playwright. `Tone` (`ToneAsync()` in Playwright) reads the tone of a chip, text, button, alert, banner or badge, `Toasts.ToneAsync(text)` reads a toast's, and `IsMuted` (`IsMutedAsync()`) reads whether text is `Muted` (#1127).

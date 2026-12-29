@@ -18,7 +18,7 @@
             </TbStack>
         </TbGridItem>
         <TbGridItem SpanMd="8">
-            <TbPdfViewer Source="ExampleDocuments.Invoice" Regions="_regions"
+            <TbPdfViewer Source="ExampleDocuments.Invoice" PageColors="PdfPageColors.Theme" Regions="_regions"
                          @bind-SelectedRegionId="_selected" OnSelectionChanged="GoToFieldAsync"
                          style="height: min(85vh, 60rem)" />
         </TbGridItem>

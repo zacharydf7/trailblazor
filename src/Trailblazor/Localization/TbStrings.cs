@@ -1178,6 +1178,9 @@ public static class TbStrings
     /// <summary>"Rotate clockwise": names a PDF viewer's button that turns the pages clockwise.</summary>
     public const string PdfViewerRotate = "PdfViewer.Rotate";
 
+    /// <summary>"Dark pages": names a PDF viewer's button that shows the pages as light text on dark paper.</summary>
+    public const string PdfViewerDarkPages = "PdfViewer.DarkPages";
+
     /// <summary>"Open the PDF": the link a PDF viewer shows on a static or prerendering page, to its document.</summary>
     public const string PdfViewerOpenDocument = "PdfViewer.OpenDocument";
 
@@ -3536,6 +3539,7 @@ public static class TbStrings
         [PdfViewerFitWidth] = "Fit width",
         [PdfViewerFitPage] = "Fit page",
         [PdfViewerRotate] = "Rotate clockwise",
+        [PdfViewerDarkPages] = "Dark pages",
         [PdfViewerOpenDocument] = "Open the PDF",
         [PdfViewerRegions] = "Regions on page {0}",
         [PdfViewerRegion] = "Region {0} on page {1}",

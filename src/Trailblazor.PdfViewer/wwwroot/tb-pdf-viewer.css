@@ -3,9 +3,9 @@
 
 @layer tb.components {
   /*
-    The area around the pages follows the app's theme through Trailblazor's tokens, and the pages stay white paper in
-    either theme, as in a printed document. A PDF's pages are fixed shapes, so the document area stays left to right in
-    a right-to-left page; only the toolbar follows the page's direction.
+    The area around the pages follows the app's theme through Trailblazor's tokens. The pages stay white paper, as in a
+    printed document, unless the app or the reader asks for dark ones. A PDF's pages are fixed shapes, so the document
+    area stays left to right in a right-to-left page; only the toolbar follows the page's direction.
   */
   .tb-pdf-viewer {
     display: block;
@@ -27,6 +27,31 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+
+  /*
+    Tells the script when the color scheme or the dark pages' colors change: each change runs a transition, which needs
+    an element that's rendered. Its text is white in a dark scheme and black in a light one. !important, which in a
+    layer wins over an app's own, keeps the transitions where a reduced-motion rule turns every one off.
+  */
+  .tb-pdf-color-probe,
+  .tb-pdf-color-probe > div {
+    position: absolute;
+    width: 0;
+    height: 0;
+    visibility: hidden;
+    forced-color-adjust: none;
+    transition: color 1ms step-end, background-color 1ms step-end !important;
+  }
+
+  .tb-pdf-color-probe {
+    color: light-dark(#000, #fff);
+  }
+
+  .tb-pdf-color-probe > div {
+    color-scheme: dark;
+    color: var(--tb-pdf-dark-text, #d4d4d4);
+    background-color: var(--tb-pdf-dark-paper, #1c1c1e);
   }
 
   /* The stable gutter stops a scrollbar from changing the available width, which would refit the page in a loop. */
@@ -67,6 +92,12 @@
     color-scheme: light;
     background: #fff;
     box-shadow: var(--tb-pdf-page-shadow, 0 1px 3px rgb(0 0 0 / 0.3));
+  }
+
+  /* The scheme gives everything drawn over the page, such as its regions, the color that shows on dark paper. */
+  .tb-pdf-viewer[data-page-colors="dark"] .tb-pdf-page {
+    color-scheme: dark;
+    background: var(--tb-pdf-dark-paper, #1c1c1e);
   }
 
   .tb-pdf-pages > .tb-pdf-page {
@@ -149,7 +180,7 @@
   }
 
   .tb-pdf-page .textLayer ::selection {
-    background: rgb(0 0 255 / 0.25);
+    background: light-dark(rgb(0 0 255 / 0.25), rgb(110 160 255 / 0.4));
     color: transparent;
   }
 
@@ -157,13 +188,13 @@
   /* The page's own glyphs show through, so a reset's styles for mark, such as Bootstrap's, mustn't draw text. */
   .tb-pdf-page .textLayer .tb-pdf-match {
     padding: 0;
-    background: var(--tb-pdf-match-color, rgb(255 204 0 / 0.45));
+    background: var(--tb-pdf-match-color, light-dark(rgb(255 204 0 / 0.45), rgb(255 204 0 / 0.3)));
     color: transparent !important;
   }
 
   .tb-pdf-page .textLayer .tb-pdf-match[data-current] {
-    background: var(--tb-pdf-current-match-color, rgb(255 128 0 / 0.55));
-    outline: 2px solid var(--tb-pdf-current-match-outline, #b34700);
+    background: var(--tb-pdf-current-match-color, light-dark(rgb(255 128 0 / 0.55), rgb(255 128 0 / 0.4)));
+    outline: 2px solid var(--tb-pdf-current-match-outline, light-dark(#b34700, #ffb066));
   }
 
   @media (forced-colors: active) {
@@ -328,7 +359,7 @@
   /* The border is drawn inside the rectangle, so its outer edge is the rectangle's edge. */
   .tb-pdf-region {
     border: var(--tb-pdf-region-border-width, 2px) var(--tb-pdf-region-border-style, solid)
-      var(--tb-pdf-region-color, #1565c0);
+      var(--tb-pdf-region-color, light-dark(#1565c0, #90caf9));
     background: var(--tb-pdf-region-fill, transparent);
     pointer-events: auto;
     cursor: move;
@@ -366,7 +397,7 @@
 
   .tb-pdf-region[data-region-shape="line"]::after {
     border-top: var(--tb-pdf-region-border-width, 2px) var(--tb-pdf-region-border-style, solid)
-      var(--tb-pdf-region-color, #1565c0);
+      var(--tb-pdf-region-color, light-dark(#1565c0, #90caf9));
     translate: 0 calc(var(--tb-pdf-region-border-width, 2px) / -2);
   }
 
@@ -392,7 +423,7 @@
     --tb-pdf-guide-offset: calc(var(--tb-pdf-guide-at) * (100% + 2 * var(--tb-pdf-region-border-width, 2px))
       - var(--tb-pdf-region-border-width, 2px));
     position: absolute;
-    border: 0 var(--tb-pdf-guide-style, solid) var(--tb-pdf-region-color, #1565c0);
+    border: 0 var(--tb-pdf-guide-style, solid) var(--tb-pdf-region-color, light-dark(#1565c0, #90caf9));
     pointer-events: none;
   }
 
@@ -430,7 +461,7 @@
   /* An application can restyle the selection with these variables alone, on the viewer or any element around it. */
   .tb-pdf-region[aria-selected="true"] {
     outline: var(--tb-pdf-selection-width, 2px) var(--tb-pdf-selection-style, dashed)
-      var(--tb-pdf-selection-color, var(--tb-pdf-region-color, #1565c0));
+      var(--tb-pdf-selection-color, var(--tb-pdf-region-color, light-dark(#1565c0, #90caf9)));
     outline-offset: var(--tb-pdf-selection-offset, 2px);
   }
 
@@ -531,7 +562,7 @@
   /* A draft is dashed, in the color and width its region will have. It ignores the pointer, which reaches what's under
      it. */
   .tb-pdf-draft {
-    border: var(--tb-pdf-region-border-width, 2px) dashed var(--tb-pdf-region-color, #1565c0);
+    border: var(--tb-pdf-region-border-width, 2px) dashed var(--tb-pdf-region-color, light-dark(#1565c0, #90caf9));
     pointer-events: none;
   }
 
@@ -574,8 +605,8 @@
     box-sizing: border-box;
     width: 10px;
     height: 10px;
-    border: 2px solid #1565c0;
-    background: #fff;
+    border: 2px solid var(--tb-pdf-handle-color, #1565c0);
+    background: var(--tb-pdf-handle-fill, #fff);
     /* Half of it lies inside the region, where a press moves the region rather than resizing it. */
     pointer-events: none;
   }
@@ -678,6 +709,10 @@
     aspect-ratio: 120 / 156;
     background: #fff;
     box-shadow: var(--tb-pdf-page-shadow, 0 1px 3px rgb(0 0 0 / 30%));
+  }
+
+  .tb-pdf-body:has(> .tb-pdf-viewer[data-page-colors="dark"]) .tb-pdf-thumbnail__image {
+    background: var(--tb-pdf-dark-paper, #1c1c1e);
   }
 
   .tb-pdf-thumbnail__image img {

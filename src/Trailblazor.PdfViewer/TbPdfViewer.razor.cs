@@ -49,6 +49,18 @@ public partial class TbPdfViewer
     private ViewerSubscriptions _sentSubscriptions;
     /// <summary>The layout the browser has, which starts as the continuous one.</summary>
     private PdfLayout _sentLayout = PdfLayout.Continuous;
+    /// <summary>The colors asked for last, by <see cref="PageColors"/> or the toolbar's button.</summary>
+    private PdfPageColors _pageColors;
+    /// <summary>The value of <see cref="PageColors"/> last acted on, so only a new one replaces the user's choice.
+    /// </summary>
+    private PdfPageColors _givenPageColors;
+    private PdfPageColors _sentPageColors;
+    /// <summary>Whether the browser shows the pages dark, which with <see cref="PdfPageColors.Theme"/> only it knows.
+    /// </summary>
+    private bool _pagesDark;
+    /// <summary>How many times the pages' colors have changed, which has the thumbnails drawn again.</summary>
+    private int _pageColorsChanges;
+    private PdfRegionStyle? _sentRegionStyle;
     private bool _sentReadOnly;
     /// <summary>The ID of the keyboard scope element last sent, or null when none was.</summary>
     private string? _sentKeyboardScopeId;
@@ -131,6 +143,24 @@ public partial class TbPdfViewer
     [Parameter] public PdfLayout Layout { get; set; } = PdfLayout.Continuous;
 
     /// <summary>
+    /// Which colors the pages show in. <see cref="PdfPageColors.Original"/>, the default, keeps the document's own,
+    /// <see cref="PdfPageColors.Dark"/> shows light text on dark paper, and <see cref="PdfPageColors.Theme"/> does so
+    /// while the app's theme is dark. The toolbar's button changes it too; bind it with <c>@bind-PageColors</c> to keep
+    /// the user's choice.
+    /// </summary>
+    [Parameter] public PdfPageColors PageColors { get; set; }
+
+    /// <summary>Raised when the toolbar's button changes the pages' colors, with <see cref="PdfPageColors.Dark"/> or
+    /// <see cref="PdfPageColors.Original"/>.</summary>
+    [Parameter] public EventCallback<PdfPageColors> PageColorsChanged { get; set; }
+
+    /// <summary>
+    /// Whether the toolbar offers dark pages, with a button that switches between them and the document's own colors. On
+    /// by default.
+    /// </summary>
+    [Parameter] public bool ShowPageColors { get; set; } = true;
+
+    /// <summary>
     /// Whether the viewer shows its toolbar: page buttons and field, zoom and rotation, and the buttons
     /// <see cref="ShowDownload"/> and <see cref="ShowOpen"/> add. With it off, the controller's methods and the keyboard
     /// shortcuts still work, so an app can build its own.
@@ -191,6 +221,13 @@ public partial class TbPdfViewer
     /// share a key.
     /// </summary>
     [Parameter] public PdfViewerShortcuts Shortcuts { get; set; } = PdfViewerShortcuts.Default;
+
+    /// <summary>
+    /// How every region is drawn where its own <see cref="PdfRegion.Style"/> leaves a value null, so one setting colors
+    /// them all. Changing it redraws the regions at once. Null keeps the viewer's default, a solid blue border 2 pixels
+    /// wide, which the <c>--tb-pdf-region-*</c> custom properties can change too.
+    /// </summary>
+    [Parameter] public PdfRegionStyle? RegionStyle { get; set; }
 
     /// <summary>
     /// How the viewer behaves. Changing it takes effect at once, without ending a gesture in progress.
@@ -382,6 +419,10 @@ public partial class TbPdfViewer
                 $"it {nameof(PdfSource)}.{nameof(PdfSource.FromUrl)} instead.");
         }
         CheckShortcuts();
+        if (PageColors != _givenPageColors)
+        {
+            _givenPageColors = _pageColors = PageColors;
+        }
         if (!Equals(Source, _lastSource))
         {
             _lastSource = Source;
@@ -486,6 +527,16 @@ public partial class TbPdfViewer
         {
             _sentLayout = Layout;
             await backend.SetLayoutAsync(_sentLayout);
+        }
+        if (!_disposed && _pageColors != _sentPageColors)
+        {
+            _sentPageColors = _pageColors;
+            await backend.SetPageColorsAsync(_sentPageColors);
+        }
+        if (!_disposed && RegionStyle != _sentRegionStyle)
+        {
+            _sentRegionStyle = RegionStyle;
+            await backend.SetRegionStyleAsync(_sentRegionStyle);
         }
         if (!_disposed && ReadOnly != _sentReadOnly)
         {
@@ -722,6 +773,25 @@ public partial class TbPdfViewer
 
     private Task RotateAsync() => ActiveController.RotateByAsync(90);
 
+    private async Task ToggleDarkPagesAsync()
+    {
+        Telemetry.Used(TelemetryName, "dark_pages");
+        _pageColors = _pagesDark ? PdfPageColors.Original : PdfPageColors.Dark;
+        if (_backend is not null)
+        {
+            await SendChangesAsync(_backend);
+        }
+        await PageColorsChanged.InvokeAsync(_pageColors);
+    }
+
+    internal Task HandlePageColorsChangedAsync(bool dark)
+    {
+        _pagesDark = dark;
+        _pageColorsChanges++;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
     private async Task DownloadAsync()
     {
         Telemetry.Used(TelemetryName, "download");
@@ -748,6 +818,7 @@ public partial class TbPdfViewer
         builder.AddComponentParameter(5, nameof(PdfViewerThumbnail.OnChoose),
             EventCallback.Factory.Create(this, () => GoToPageAsync(page)));
         builder.AddComponentParameter(6, nameof(PdfViewerThumbnail.Rotation), ActiveController.PageRotationOf(page));
+        builder.AddComponentParameter(7, nameof(PdfViewerThumbnail.Colors), _pageColorsChanges);
         builder.CloseComponent();
     };
 
@@ -831,7 +902,7 @@ public partial class TbPdfViewer
     {
         try
         {
-            return await ActiveController.GetThumbnailUrlAsync(page, ThumbnailWidth);
+            return await ActiveController.GetShownThumbnailUrlAsync(page, ThumbnailWidth);
         }
         catch (JSException)
         {

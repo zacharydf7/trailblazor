@@ -45,7 +45,8 @@ public class AccessibilityStatusTests : DocsTest
         var unstilled = Regex.Matches(css, @"([^{}]+)\{([^{}]*)\}")
             .Where(rule => MovesForAWhile(rule.Groups[2].Value))
             .SelectMany(rule => Selectors(rule.Groups[1].Value))
-            .Where(selector => !overridden.Contains(selector));
+            // The PDF viewer's color probe is never shown; its transitions tell the script that a color changed.
+            .Where(selector => !overridden.Contains(selector) && !selector.StartsWith(".tb-pdf-color-probe"));
 
         Assert.Empty(unstilled);
     }

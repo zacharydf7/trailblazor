@@ -1064,6 +1064,9 @@
   <data name="PdfViewer.Rotate" xml:space="preserve">
     <value>Rechtsom draaien</value>
   </data>
+  <data name="PdfViewer.DarkPages" xml:space="preserve">
+    <value>Donkere pagina's</value>
+  </data>
   <data name="PdfViewer.OpenDocument" xml:space="preserve">
     <value>PDF openen</value>
   </data>

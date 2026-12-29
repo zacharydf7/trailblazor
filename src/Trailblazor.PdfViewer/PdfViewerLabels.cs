@@ -52,6 +52,10 @@ public sealed record PdfViewerLabels
     /// <see cref="TbStrings.PdfViewerRotate"/>.</summary>
     public string? Rotate { get; init; }
 
+    /// <summary>Names the button that shows the pages as light text on dark paper. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerDarkPages"/>.</summary>
+    public string? DarkPages { get; init; }
+
     /// <summary>The link to the document on a static or prerendering page. Leave it null for the app's text for
     /// <see cref="TbStrings.PdfViewerOpenDocument"/>.</summary>
     public string? OpenDocument { get; init; }

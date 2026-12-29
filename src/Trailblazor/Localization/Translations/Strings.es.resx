@@ -1139,6 +1139,9 @@
   <data name="PdfViewer.Rotate" xml:space="preserve">
     <value>Girar en el sentido de las agujas del reloj</value>
   </data>
+  <data name="PdfViewer.DarkPages" xml:space="preserve">
+    <value>Páginas oscuras</value>
+  </data>
   <data name="PdfViewer.OpenDocument" xml:space="preserve">
     <value>Abrir el PDF</value>
   </data>

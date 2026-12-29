@@ -1208,6 +1208,9 @@
   <data name="PdfViewer.Rotate" xml:space="preserve">
     <value>Obróć w prawo</value>
   </data>
+  <data name="PdfViewer.DarkPages" xml:space="preserve">
+    <value>Ciemne strony</value>
+  </data>
   <data name="PdfViewer.OpenDocument" xml:space="preserve">
     <value>Otwórz plik PDF</value>
   </data>

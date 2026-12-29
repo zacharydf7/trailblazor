@@ -66,6 +66,11 @@ const fixtures = {
       page(letter, { fontName: "F2" }),
     ],
   },
+  // Pages to recolor, the second turned a quarter. Below the red ink, each has inline images 100 units wide and 60 high,
+  // at 100 and 300 across and 400 down: a blue "photo", and a "scan", white with a black band down its left quarter.
+  // At 500 down is the photo again, drawn with half its opacity in a transparency group, which pdf.js draws on a canvas
+  // of its own.
+  images: [page(letter, { images: true }), page(letter, { images: true, rotate: 90 })],
   // A tagged page: the heading "Trail guide"; a paragraph; a list of two items; a table with a header row, two rows
   // that one cell, Ridge, heads across both, and a row of one cell across both columns; the figure "Trail map", which
   // is the page's red ink; and the formula "x squared plus one", which is text. Each tagged part is its own marked
@@ -183,6 +188,9 @@ function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageL
   const fontId = add("");
   // The graphics states that pages pick with `graphicsState`, if any page does.
   const graphicsStatesId = pages.some(({ graphicsState }) => graphicsState) ? add("") : undefined;
+  // The images fixture's photo at 500 down, in a transparency group of its own.
+  const fadedId = pages.some(({ images }) => images) ? add.stream("/Type /XObject /Subtype /Form /BBox [100 232 200 292] "
+    + "/Group << /S /Transparency /I true >>", inlineImage(100, 232, "2860a0")) : undefined;
   // Page dictionaries sit together, ahead of the content. pdf.js visits every page in the tree when opening a document,
   // so scattering them would make it fetch the whole file, however few pages are displayed.
   const firstPageId = objects.length + 1;
@@ -204,7 +212,8 @@ function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageL
     ].filter(Boolean);
     return add(`<< /Type /Page /Parent ${pagesId} 0 R ${attributes.join(" ")} ` +
       `/Resources << /Font ${fonts[font].resources ? `${fontId} 0 R` : `<< /F1 ${fontId} 0 R >>`} ` +
-      `${graphicsStatesId ? `/ExtGState ${graphicsStatesId} 0 R ` : ""}>> ` +
+      `${graphicsStatesId ? `/ExtGState ${graphicsStatesId} 0 R ` : ""}` +
+      `${fadedId ? `/ExtGState << /Half << /ca 0.5 >> >> /XObject << /Faded ${fadedId} 0 R >> ` : ""}>> ` +
       `/Contents ${contentId} 0 R >>`);
   });
   pages.forEach((definition, index) => add.stream("", pageContent(definition, index + 1, fonts[font])));
@@ -356,6 +365,11 @@ function addAnnotation(add, subtype, [left, bottom, right, top], color) {
     `/AP << /N ${appearanceId} 0 R >> >>`);
 }
 
+/** An image 100 units wide and 60 high, one row of the pixels given as hexadecimal colors. */
+function inlineImage(left, bottom, pixels) {
+  return `q 100 0 0 60 ${left} ${bottom} cm BI /W ${pixels.length / 6} /H 1 /CS /RGB /BPC 8 /F /AHx ID ${pixels}> EI Q\n`;
+}
+
 function pageContent(definition, pageNumber, font) {
   const [left, , , top] = definition.crop ?? definition.media;
   const { x, y, width, height } = definition.ink;
@@ -375,6 +389,10 @@ function pageContent(definition, pageNumber, font) {
   if (definition.lines !== undefined) {
     return `1 0 0 rg ${left + x} ${bottom} ${width} ${height} re f\n0 0 0 rg` + definition.lines
       .map(([lineX, baseline, text]) => `\nBT /F1 20 Tf ${left + lineX} ${top - baseline} Td (${text}) Tj ET`).join("");
+  }
+  if (definition.images) {
+    return `1 0 0 rg ${left + x} ${bottom} ${width} ${height} re f\n` + inlineImage(100, 332, "2860a0")
+      + inlineImage(300, 332, `000000${"ffffff".repeat(3)}`) + "q /Half gs /Faded Do Q";
   }
   const textBaseline = top - y - height - 40;
   const filler = definition.filler ? `% ${"x".repeat(definition.filler)}\n` : "";

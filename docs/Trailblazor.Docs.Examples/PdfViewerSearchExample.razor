@@ -10,7 +10,7 @@
                   OnClick="() => _viewer.NextMatchAsync()">Next</TbButton>
         <TbText>@Describe(_result)</TbText>
     </TbStack>
-    <TbPdfViewer Source="ExampleDocuments.TrailGuide" Controller="_viewer"
+    <TbPdfViewer Source="ExampleDocuments.TrailGuide" PageColors="PdfPageColors.Theme" Controller="_viewer"
                  OnSearchChanged="result => _result = result" style="height: min(85vh, 60rem)" />
 </TbStack>
 

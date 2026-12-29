@@ -1,0 +1,18 @@
+@using Trailblazor.PdfViewer
+
+<TbStack Gap="2">
+    <TbToggleGroup TValue="PdfPageColors" @bind-Value="_colors" AriaLabel="Page colors">
+        <TbToggleItem Value="PdfPageColors.Original" Text="Original" />
+        <TbToggleItem Value="PdfPageColors.Dark" Text="Dark" />
+        <TbToggleItem Value="PdfPageColors.Theme" Text="Follow the theme" />
+    </TbToggleGroup>
+    <TbPdfViewer Source="ExampleDocuments.TrailGuide" @bind-PageColors="_colors" Labels="GuideLabels"
+                 style="height: min(85vh, 60rem)" />
+</TbStack>
+
+@code {
+    private static readonly PdfViewerLabels GuideLabels = new() { Viewer = "Guide with dark pages" };
+
+    // An app would keep this with the user's other settings. The toolbar's button changes it too.
+    private PdfPageColors _colors = PdfPageColors.Dark;
+}

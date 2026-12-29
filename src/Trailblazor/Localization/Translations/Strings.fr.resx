@@ -1211,6 +1211,9 @@
   <data name="PdfViewer.Rotate" xml:space="preserve">
     <value>Faire pivoter dans le sens horaire</value>
   </data>
+  <data name="PdfViewer.DarkPages" xml:space="preserve">
+    <value>Pages sombres</value>
+  </data>
   <data name="PdfViewer.OpenDocument" xml:space="preserve">
     <value>Ouvrir le PDF</value>
   </data>

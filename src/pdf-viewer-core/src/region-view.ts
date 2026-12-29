@@ -364,10 +364,7 @@ export class RegionView {
     this.#applyRole(element, region);
     element.setAttribute("aria-selected", String(selected));
     element.tabIndex = focusable && region.id === this.#tabStop ? 0 : -1;
-    element.style.setProperty("--tb-pdf-region-color", region.style?.color ?? "");
-    element.style.setProperty("--tb-pdf-region-fill", region.style?.fill ?? "");
-    element.style.setProperty("--tb-pdf-region-border-width", borderWidthCss(region.style?.borderWidth));
-    element.style.setProperty("--tb-pdf-region-border-style", region.style?.borderStyle ?? "");
+    applyRegionStyle(element, region.style);
   }
 
   /**
@@ -568,6 +565,14 @@ export class RegionView {
       }
     }
   }
+}
+
+/** Sets how a region is drawn, or on a page, how its regions are drawn unless they say otherwise. */
+export function applyRegionStyle(element: HTMLElement, style: Readonly<RegionStyle> | undefined): void {
+  element.style.setProperty("--tb-pdf-region-color", style?.color ?? "");
+  element.style.setProperty("--tb-pdf-region-fill", style?.fill ?? "");
+  element.style.setProperty("--tb-pdf-region-border-width", borderWidthCss(style?.borderWidth));
+  element.style.setProperty("--tb-pdf-region-border-style", style?.borderStyle ?? "");
 }
 
 /** Gives a draft the kind, classes, color and border width its region will have, so it looks like that region. */

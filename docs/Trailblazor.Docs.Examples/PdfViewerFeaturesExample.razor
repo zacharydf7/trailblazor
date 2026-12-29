@@ -7,8 +7,9 @@
         <TbSwitch Label="Print" @bind-Value="_print" />
         <TbSwitch Label="Pages and outline" @bind-Value="_sidePanel" />
     </TbStack>
-    <TbPdfViewer Source="ExampleDocuments.TrailGuide" ShowOpen="_open" ShowDownload="_download" ShowPrint="_print"
-                 ShowSidePanel="_sidePanel" style="height: min(85vh, 60rem)" />
+    <TbPdfViewer Source="ExampleDocuments.TrailGuide" PageColors="PdfPageColors.Theme" ShowOpen="_open"
+                 ShowDownload="_download" ShowPrint="_print" ShowSidePanel="_sidePanel"
+                 style="height: min(85vh, 60rem)" />
 </TbStack>
 
 @code {

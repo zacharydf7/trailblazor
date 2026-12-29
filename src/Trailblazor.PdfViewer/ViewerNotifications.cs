@@ -44,6 +44,10 @@ internal sealed class ViewerNotifications(TbPdfViewer viewer, Func<Exception, Ta
     public Task NotifyZoomChanged(ZoomChangedArgs args) => Run(() => viewer.HandleZoomChangedAsync(args));
 
     [JSInvokable]
+    public Task NotifyPageColorsChanged(PageColorsChangedNotification notification) =>
+        Run(() => viewer.HandlePageColorsChangedAsync(notification.Dark));
+
+    [JSInvokable]
     public Task NotifyPasswordRequired(PasswordRequiredArgs args) =>
         Run(() => viewer.HandlePasswordRequiredAsync(args));
 
@@ -87,6 +91,9 @@ internal sealed record SelectionState(ChangeOrigin Origin, string? PrimaryId, in
 
 /// <summary>The user finished drawing <paramref name="Region"/>, which the browser holds as a draft.</summary>
 internal sealed record RegionDrawnNotification(PdfRegion Region);
+
+/// <summary>The colors pages are drawn in changed. <paramref name="Dark"/> is whether they're dark now.</summary>
+internal sealed record PageColorsChangedNotification(bool Dark);
 
 /// <summary>
 /// Regions to add or replace and IDs to remove, applied as one change. <paramref name="BasedOn"/> is the sequence of

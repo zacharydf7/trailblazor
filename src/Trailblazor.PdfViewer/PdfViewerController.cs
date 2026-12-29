@@ -191,7 +191,11 @@ public sealed class PdfViewerController
     /// rather than reporting through <see cref="TbPdfViewer.OnError"/>, for a page the document doesn't have.
     /// </summary>
     public Task<string> GetThumbnailUrlAsync(int page, int width, CancellationToken cancellationToken = default) =>
-        RunAsync(backend => backend.GetThumbnailUrlAsync(page, width, cancellationToken), cancellationToken);
+        RunAsync(backend => backend.GetThumbnailUrlAsync(page, width, false, cancellationToken), cancellationToken);
+
+    /// <summary>The side panel's images, in the colors the pages show in now.</summary>
+    internal Task<string> GetShownThumbnailUrlAsync(int page, int width) =>
+        RunAsync(backend => backend.GetThumbnailUrlAsync(page, width, true, CancellationToken.None), CancellationToken.None);
 
     /// <summary>
     /// Chooses what the pointer does: <see cref="PdfTool.Select"/>, <see cref="PdfTool.DrawRectangle"/> or

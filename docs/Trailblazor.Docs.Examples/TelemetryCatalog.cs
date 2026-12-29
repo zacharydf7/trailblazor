@@ -172,6 +172,7 @@ public static class TelemetryCatalog
         new("confirm", "Confirm a popconfirm."),
         new("copy", "Copy: a copy button's text, a data grid's cells or an AI prompt's response. A copy the browser "
             + "refuses counts in trailblazor.control.failed."),
+        new("dark_pages", "Press a PDF viewer's Dark pages button, which shows dark pages or the original colors."),
         new("delete", "Delete a data grid's row, or mark it deleted in a grid that edits in batches, or delete a PDF "
             + "viewer's region."),
         new("direction", "Set or take off a rich text editor's paragraph direction with one of its direction buttons."),

@@ -13,11 +13,14 @@ public readonly record struct PageRect(double X, double Y, double Width, double 
 /// <summary>How a region is drawn: its border and fill. Each value left null keeps the viewer's default.</summary>
 public sealed record PdfRegionStyle
 {
-    /// <summary>Border color, as any CSS color.</summary>
+    /// <summary>
+    /// Border color, as any CSS color. For a color that suits both white and dark pages, give one for each, as in
+    /// <c>light-dark(#1565c0, #90caf9)</c>: it follows the page's own color, not the app's theme.
+    /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Color { get; init; }
 
-    /// <summary>Fill color, as any CSS color.</summary>
+    /// <summary>Fill color, as any CSS color, with <c>light-dark()</c> as for <see cref="Color"/>.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Fill { get; init; }
 
@@ -330,6 +333,27 @@ public enum PdfZoomMode
 
     /// <summary>The whole page fits in the viewer.</summary>
     [JsonStringEnumMemberName("fit-page")] FitPage,
+}
+
+/// <summary>Which colors <see cref="TbPdfViewer"/> shows a document's pages in. Printing, downloading and the images
+/// from <see cref="PdfViewerController.GetThumbnailUrlAsync"/> always keep the document's own.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<PdfPageColors>))]
+public enum PdfPageColors
+{
+    /// <summary>The document's own colors, whatever the app's theme.</summary>
+    [JsonStringEnumMemberName("original")] Original,
+
+    /// <summary>
+    /// Light text on dark paper. Other colors keep their hue, and photos keep their own colors. An image that's mostly
+    /// white, such as a scan or a pasted chart, goes dark with the page. The <c>--tb-pdf-dark-paper</c> and
+    /// <c>--tb-pdf-dark-text</c> custom properties set the two colors.
+    /// </summary>
+    [JsonStringEnumMemberName("dark")] Dark,
+
+    /// <summary>Like <see cref="Dark"/> while the page around the viewer shows a dark theme, and
+    /// <see cref="Original"/> otherwise. It follows the CSS <c>color-scheme</c> there, which Trailblazor's themes
+    /// set.</summary>
+    [JsonStringEnumMemberName("theme")] Theme,
 }
 
 /// <summary>How <see cref="TbPdfViewer"/> lays out a document's pages.</summary>

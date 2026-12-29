@@ -1,12 +1,12 @@
 import type { DocumentSource, OutlineItem } from "./engine.js";
 import type { RegionDrawn, PageInfo, TbPdfEventMap } from "./events.js";
 import { errorMessage } from "./events.js";
-import type { ChangeOrigin, RegionBatch, RegionUpdate, PageRegion } from "./region-store.js";
+import type { ChangeOrigin, RegionBatch, RegionStyle, RegionUpdate, PageRegion } from "./region-store.js";
 import type { SearchOptions, SearchResult } from "./search.js";
 import type { DrawDefaults, ViewerTool } from "./tool.js";
 import type { PdfViewerElement } from "./viewer-element.js";
 import type { ViewerLabels } from "./labels.js";
-import type { PageLayout, ViewerOptions, ZoomSetting } from "./viewer-options.js";
+import type { PageColorsMode, PageLayout, ViewerOptions, ZoomSetting } from "./viewer-options.js";
 
 /** The part of Blazor's DotNetObjectReference this module needs. */
 interface DotNetReference {
@@ -87,6 +87,7 @@ export class ViewerBridge {
     forward("tb-pdf-error", "NotifyError");
     forward("tb-pdf-search-change", "NotifySearchChanged");
     forward("tb-pdf-zoom-change", "NotifyZoomChanged");
+    forward("tb-pdf-page-colors-change", "NotifyPageColorsChanged");
     host.addEventListener("tb-pdf-wheel-zoom", () => {
       if (this.#subscriptions.wheelZoom) {
         void this.#notify("NotifyWheelZoom");
@@ -144,6 +145,13 @@ export class ViewerBridge {
   };
   /** Rebuilds the pages in another layout, keeping the current page. */
   setLayout = (layout: PageLayout): void => this.#host.configure({ layout });
+  setPageColors = (mode: PageColorsMode): void => {
+    this.#host.pageColors = mode;
+  };
+  /** Sets how regions are drawn where their own style leaves something out, or null for the stylesheet's defaults. */
+  setRegionStyle = (style: RegionStyle | null): void => {
+    this.#host.regionStyle = style;
+  };
 
   /**
    * Most commands return as soon as they are accepted, because a large document can outlast the interop call timeout.
@@ -177,7 +185,8 @@ export class ViewerBridge {
   /** Returned to .NET as a stream, which arrives in chunks and so isn't limited by the hub's message size. */
   getDocumentData = (): Promise<Uint8Array> => this.#host.getDocumentData();
   getOutline = (): Promise<OutlineItem[]> => this.#host.getOutline();
-  thumbnail = (page: number, width: number): Promise<string> => this.#host.thumbnail(page, width);
+  thumbnail = (page: number, width: number, asShown: boolean): Promise<string> =>
+    this.#host.thumbnail(page, width, asShown);
 
   close = (): void => this.#run(this.#host.close());
   /** Resolves once the page is shown, or the turn has failed or been replaced by another, so .NET can await it. */

@@ -40,8 +40,8 @@
             </TbStack>
         </TbGridItem>
         <TbGridItem SpanMd="8">
-            <TbPdfViewer Source="ExampleDocuments.TrailGuide" Controller="_viewer" Regions="Regions"
-                         @bind-SelectedRegionId="_selected" OnRegionDrawn="AskAsync"
+            <TbPdfViewer Source="ExampleDocuments.TrailGuide" PageColors="PdfPageColors.Theme" Controller="_viewer"
+                         Regions="Regions" @bind-SelectedRegionId="_selected" OnRegionDrawn="AskAsync"
                          style="height: min(85vh, 60rem)" />
         </TbGridItem>
     </TbGrid>

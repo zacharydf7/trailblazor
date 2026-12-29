@@ -3662,6 +3662,8 @@ public static class ExampleCatalog
                     + "property, as in `style=\"--tb-pdf-viewer-min-height: 480px\"`. Most examples here are "
                     + "`min(85vh, 60rem)` tall, so most of a page shows at Fit "
                     + "width; the printing example is 480 pixels, as a viewer in a card might be.\n"
+                    + "- `PageColors=\"PdfPageColors.Theme\"` has the pages go dark with the app's theme, as in the "
+                    + "examples here; see [Dark pages](components/pdf-viewer#dark-pages).\n"
                     + "- A relative URL resolves against the page's base address, as a link's does.\n"
                     + "- The browser fetches the file itself, in ranges when the server offers them, so showing it "
                     + "sends no PDF bytes across a Blazor Server circuit. When the server needs the bytes, "
@@ -3733,6 +3735,20 @@ public static class ExampleCatalog
                     + "turn with the page, so give fractions of the unrotated rectangle. A line region doesn't draw "
                     + "them.",
                     typeof(PdfViewerRegionsExample)),
+                new("region-colors", "Region colors", "Regions have a blue border that's lighter on dark pages. "
+                    + "`RegionStyle` changes the color, fill, width and line of them all, and setting it again, such "
+                    + "as when the app's theme changes, redraws them at once.\n\n"
+                    + "- A region's own `Style` wins, value by value: the dashed red region here keeps its color with "
+                    + "each choice, and takes the amber fill.\n"
+                    + "- `light-dark(#b45309, #fbbf24)` gives one color for white pages and one for dark ones. It "
+                    + "follows the page a region is on, so a white page in a dark theme gets the first.\n"
+                    + "- `var(--tb-color-primary)` and the [other theme colors](guides/theming) follow the page the "
+                    + "same way, and change with the app's palette.\n"
+                    + "- `PdfDrawDefaults.Style` colors the regions the user draws, and the viewer's custom "
+                    + "properties, such as `--tb-pdf-region-color` and `--tb-pdf-selection-color`, do the same from "
+                    + "CSS. `RegionStyle` wins over the properties.\n"
+                    + "- Don't tell regions apart by color alone: a label, or a dashed or dotted border, says it too.",
+                    typeof(PdfViewerRegionColorsExample)),
                 new("approving", "Approving drawn regions", "With an `OnRegionDrawn` handler, a region the user draws "
                     + "stays a dashed draft while the handler runs. Add it to `Regions` to keep it; finish without "
                     + "adding it and it's discarded. `PdfViewerController.CommitDraftAsync` and `DiscardDraftAsync` "
@@ -3830,11 +3846,35 @@ public static class ExampleCatalog
                     + "changes. The browser reads the file, so its bytes never cross the circuit. |\n"
                     + "| `ShowPrint` | On | A button that prints the document; see Printing. |\n"
                     + "| `ShowSidePanel` | On | A button that opens a side panel of page thumbnails and the document's "
-                    + "outline; see Pages and outline. |\n\n"
+                    + "outline; see Pages and outline. |\n"
+                    + "| `ShowPageColors` | On | A button that shows the pages as light text on dark paper; see Dark "
+                    + "pages. |\n\n"
                     + "The zoom menu offers fit width, fit page and preset levels from 50% to 400%, and shows any other "
                     + "zoom, such as one from Ctrl and the wheel, as it is. A fitted page keeps 8px of space from the "
                     + "viewer's edges; set `--tb-pdf-viewer-padding` to change it.",
                     typeof(PdfViewerFeaturesExample)),
+                new("dark-pages", "Dark pages", "A white page is bright in a dark app. `PageColors` shows pages as light "
+                    + "text on dark paper instead: `Dark` always does, `Theme` does while the app's theme is dark, and "
+                    + "`Original`, the default, keeps the document's own colors.\n\n"
+                    + "- The toolbar's Dark pages button lets the user choose for themselves, and "
+                    + "`@bind-PageColors` keeps their choice. `ShowPageColors=\"false\"` takes the button away.\n"
+                    + "- `Theme` follows the CSS `color-scheme` around the viewer, which Trailblazor's themes set, so "
+                    + "it changes as soon as they do.\n"
+                    + "- To choose your own colors, set `--tb-pdf-dark-paper` and `--tb-pdf-dark-text` on the viewer or "
+                    + "around it, as in `style=\"--tb-pdf-dark-paper: #14213d; --tb-pdf-dark-text: #e5e5e5\"`. "
+                    + "Both take any CSS color.\n"
+                    + "- Other colors keep their hue: dark blue text turns light blue. Photos keep their own colors. "
+                    + "An image that's mostly white, such as a scan or a chart, goes dark with the page.\n"
+                    + "- Regions, notes and search highlights take colors that show on dark paper; see [Region "
+                    + "colors](components/pdf-viewer#region-colors) to choose your own.\n"
+                    + "- The side panel's thumbnails match the pages. Printing, downloading and "
+                    + "`GetThumbnailUrlAsync` keep the document's own colors.\n"
+                    + "- Dark pages change how a document looks, so keep the original colors, or a way back to them, "
+                    + "where color carries meaning, such as a color proof or a map.\n"
+                    + "- A pale highlight, such as yellow marker, gets faint. A photo that the document "
+                    + "blends as part of a see-through group can have its colors turned over, and a photo cropped to a "
+                    + "circle keeps white corners.",
+                    typeof(PdfViewerDarkPagesExample)),
                 new("shortcuts", "Keyboard shortcuts", "The shortcuts act while focus is anywhere in the viewer, its "
                     + "toolbar included, and all but Open wait for a document to open. A letter alone doesn't fire "
                     + "while the user types in a field, such as the page field. Mod is Ctrl, or ⌘ on Apple devices, and "
@@ -3861,7 +3901,8 @@ public static class ExampleCatalog
                 new("printing", "Printing", "The toolbar's Print button, Mod+P, or `PdfViewerController.PrintAsync` "
                     + "prints the document through the browser's print dialog, with nothing else on the page. "
                     + "`PrintAsync` completes once the dialog closes.\n\n"
-                    + "- Each page prints as it's displayed, rotation included, scaled to the paper. The first page's "
+                    + "- Each page prints as it's displayed, rotation included, scaled to the paper, but always in the "
+                    + "document's own colors. The first page's "
                     + "size and orientation set the paper's.\n"
                     + "- The viewer draws every page first, as an image at up to 150 pixels per inch, and holds those "
                     + "images until the dialog closes. While it does, the Print button shows that it's busy, by "
@@ -3920,7 +3961,8 @@ public static class ExampleCatalog
                     typeof(PdfViewerOwnPasswordExample)),
             ],
             Api = [typeof(TbPdfViewer), typeof(PdfViewerController), typeof(PdfSource), typeof(PdfViewerOptions),
-                typeof(PdfViewerShortcuts), typeof(PdfViewerLabels), typeof(PdfRegion), typeof(PdfRegionStyle),
+                typeof(PdfViewerShortcuts), typeof(PdfViewerLabels), typeof(PdfPageColors), typeof(PdfRegion),
+                typeof(PdfRegionStyle),
                 typeof(PdfGuide), typeof(PdfGuideAxis),
                 typeof(PdfDrawDefaults), typeof(PdfSearchOptions), typeof(PdfSearchResult), typeof(RegionsChangedArgs),
                 typeof(ZoomChangedArgs), typeof(PasswordRequiredArgs), typeof(PdfOutlineItem), typeof(PdfError),
@@ -3930,8 +3972,8 @@ public static class ExampleCatalog
             Anatomy = """
                 <div class="tb-pdf-root">                         the component's element, which takes class and style
                     <div class="tb-pdf-toolbar" role="toolbar">   unless ShowToolbar is false
-                        the side panel button, page buttons, the page field, zoom buttons and menu, rotate, open,
-                        download and print
+                        the side panel button, page buttons, the page field, zoom buttons and menu, rotate, dark
+                        pages, open, download and print
                     <input type="file" data-part="open-input" hidden>   with ShowOpen
                     <dialog data-part="dialog"> "Password needed"  while a document waits for its password
                         <form data-part="password">                the field, Cancel and Open
@@ -4037,7 +4079,7 @@ public static class ExampleCatalog
                     + "are the thumbnail feed and the outline's tree; the tab list takes the panel's name. "
                     + "`Labels.Pages`, `Outline` and `SidePanel` rename them.",
                 "In the toolbar, the page field is named \"Page\" and the zoom menu \"Zoom\", and each button by "
-                    + "what it does, such as \"Next page\".",
+                    + "what it does, such as \"Next page\". The Dark pages button says whether it's pressed.",
                 "`Labels` changes every word the viewer shows and says. Any it leaves null come from the app's text "
                     + "for the `TbStrings.PdfViewer*` keys, which [Trailblazor's translations](guides/localization) cover.",
             ],
@@ -4079,6 +4121,8 @@ public static class ExampleCatalog
                 "Each handle is a 24 by 24 pixel target with a mouse, and 44 by 44 on a device whose main pointer is "
                     + "coarse, such as a phone or tablet. It reaches at most 12 pixels into the region, less on one under "
                     + "48 pixels and not at all on one under 24, so any region can be dragged by its middle.",
+                "Dark pages show black text at 11.5:1 against the paper with the default colors. Check a "
+                    + "document's colored text, and any colors of your own.",
                 "A pinch over the pages zooms the document, not the browser page; with `WheelZoom` off, "
                     + "the pinch is left to the browser, for users who rely on zooming the whole page.",
                 "The regions on a page follow the listbox pattern: one tab stop, arrow keys between them, and the "
@@ -4184,18 +4228,19 @@ public static class ExampleCatalog
                 new("Touch and pen are tested with browser emulation, not on real phones and tablets."),
                 new("At high zoom, a page too big for one sharp canvas shows slightly soft while it scrolls; the part in "
                     + "view sharpens once scrolling stops."),
-                new("The area around the pages and the toolbar follow the app's theme, dark mode included, while the "
-                    + "pages stay white paper. In a right-to-left page, the toolbar follows the page's direction and "
+                new("The area around the pages and the toolbar follow the app's theme, dark mode included. The pages "
+                    + "keep the document's own colors unless `PageColors` changes them. In a right-to-left page, the toolbar follows the page's direction and "
                     + "the document area stays left to right, since a PDF's pages are fixed shapes."),
                 new("To restyle one viewer, give it a `class` or `style`. Its own custom properties are "
                     + "`--tb-pdf-viewer-background`, `--tb-pdf-viewer-min-height` for the pages' height when the "
                     + "viewer has no height of its own (300px), set on the viewer or a container, "
                     + "`--tb-pdf-viewer-padding` for the "
-                    + "space around the pages, `--tb-pdf-page-shadow`, the `--tb-pdf-region-*` and "
-                    + "`--tb-pdf-selection-*` sets, `--tb-pdf-note-color` and `--tb-pdf-note-border` for a note's "
+                    + "space around the pages, `--tb-pdf-page-shadow`, `--tb-pdf-dark-paper` and "
+                    + "`--tb-pdf-dark-text` for dark pages, the `--tb-pdf-region-*` and `--tb-pdf-selection-*` sets, "
+                    + "`--tb-pdf-handle-color` and `--tb-pdf-handle-fill` for the selected region's handles, `--tb-pdf-note-color` and `--tb-pdf-note-border` for a note's "
                     + "icon, and the `--tb-pdf-match-color` and "
-                    + "`--tb-pdf-current-match-*` highlights. A region takes `CssClass` and `Style`, and drawn regions "
-                    + "take `PdfDrawDefaults.Style`."),
+                    + "`--tb-pdf-current-match-*` highlights. `RegionStyle` styles every region, a region takes "
+                    + "`CssClass` and `Style` of its own, and drawn regions take `PdfDrawDefaults.Style`."),
             ],
             Target = new("region", "Trail guide"),
             Blocks = ["tb-pdf-viewer", "tb-pdf-toolbar"],
@@ -4256,6 +4301,11 @@ public static class ExampleCatalog
                     + "print dialog, so replace `print` on the viewer's window (a dock panel's window when popped "
                     + "out) with a function that records what's in `.tb-pdf-print`, which holds the page images that "
                     + "get printed.",
+                "In bUnit, `FakePdfViewer.PagesAreDark` says whether the pages show dark, and `SetDarkThemeAsync(true)` "
+                    + "stands in for the app's dark theme with `PdfPageColors.Theme`. In a browser test, expect "
+                    + "`data-page-colors` on `TbPdfViewerLocator.Host` to be `dark` or `original`.",
+                "`FakePdfViewer.RegionStyle` is the style the viewer gives every region. In a browser test, read a "
+                    + "region's border with `ToHaveCSSAsync(\"border-top-color\", ...)`.",
                 "`FakePdfViewer.Outline` sets the outline the side panel shows in bUnit, and a thumbnail's address "
                     + "there is `fake-thumbnail:{page}:{width}`.",
                 "`Tb().Tabs(\"Pages and outline\")` and `Tb().Tree(\"Outline\")` reach the side panel in both kits. "
@@ -4289,7 +4339,8 @@ public static class ExampleCatalog
                     + "zoom from the toolbar, a shortcut, Ctrl+wheel or a pinch (`zoom`, once a wheel gesture rests, "
                     + "trackpad pinches included, or once one of a touch pinch's fingers lifts), download or print "
                     + "from the toolbar or a shortcut (`download`, `print`), "
-                    + "time the side panel opens from the toolbar (`side_panel`) and region the user draws (`draw`), "
+                    + "time the side panel opens from the toolbar (`side_panel`), press of the Dark pages button "
+                    + "(`dark_pages`) and region the user draws (`draw`), "
                     + "moves (`move`), resizes (`resize`) or deletes (`delete`).",
                 "Each document's load is timed in `trailblazor.load.duration`, in a span, and a document that can't "
                     + "open counts in `trailblazor.control.failed`, with the action `load` and its error code. "

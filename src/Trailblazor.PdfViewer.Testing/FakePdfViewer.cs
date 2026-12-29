@@ -70,6 +70,19 @@ public sealed class FakePdfViewer
     /// <summary>The layout the component asked for.</summary>
     public PdfLayout Layout => Backend.Layout;
 
+    /// <summary>The colors asked for, by <see cref="TbPdfViewer.PageColors"/> or the toolbar's button.</summary>
+    public PdfPageColors PageColors => Backend.PageColors;
+
+    /// <summary>Whether the pages show as light text on dark paper. With <see cref="PdfPageColors.Theme"/>, that's
+    /// once <see cref="SetDarkThemeAsync"/> has made the theme dark.</summary>
+    public bool PagesAreDark => Backend.PagesAreDark;
+
+    /// <summary>How regions are drawn where their own style leaves something out.</summary>
+    public PdfRegionStyle? RegionStyle => Backend.RegionStyle;
+
+    /// <summary>Makes the page around the viewer dark or light, as the app's theme does in a browser.</summary>
+    public Task SetDarkThemeAsync(bool dark) => Backend.SetDarkThemeAsync(dark);
+
     /// <summary>
     /// The pages the viewer has an element for: every page in the continuous layout, and only the current page in the
     /// single-page layout. Empty while no document is open.

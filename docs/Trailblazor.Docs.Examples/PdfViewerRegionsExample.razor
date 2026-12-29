@@ -8,8 +8,9 @@
         </TbToggleGroup>
         <TbText>@_regions.Count(region => !region.Decorative) boxes. Selected: @(_regions.Find(box => box.Id == _selected)?.Label ?? "none")</TbText>
     </TbStack>
-    <TbPdfViewer Source="ExampleDocuments.TrailGuide" Controller="_viewer" Regions="_regions"
-                 @bind-SelectedRegionId="_selected" OnRegionsChanged="Apply" style="height: min(85vh, 60rem)" />
+    <TbPdfViewer Source="ExampleDocuments.TrailGuide" PageColors="PdfPageColors.Theme" Controller="_viewer"
+                 Regions="_regions" @bind-SelectedRegionId="_selected" OnRegionsChanged="Apply"
+                 style="height: min(85vh, 60rem)" />
 </TbStack>
 
 @code {

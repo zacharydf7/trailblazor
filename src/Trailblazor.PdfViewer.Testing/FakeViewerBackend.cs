@@ -23,6 +23,7 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
     private readonly List<FakePdfCommand> _commands = [];
     private List<string> _selected = [];
     private ViewerSubscriptions _subscriptions;
+    private bool _darkTheme;
     private long _sequence;
     private long _selectionSequence;
     /// <summary>Change reports held back by <see cref="HoldChangeReports"/>, in order, or null while they go at once.
@@ -75,6 +76,12 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
     public int CurrentPage => IsDocumentOpen ? _pageNumber : 0;
 
     public PdfLayout Layout { get; private set; } = PdfLayout.Continuous;
+
+    public PdfPageColors PageColors { get; private set; }
+
+    public bool PagesAreDark { get; private set; }
+
+    public PdfRegionStyle? RegionStyle { get; private set; }
 
     // Names each page as the browser does, with the viewer's label for pages.
     private string _pageLabel = TbStrings.English(TbStrings.PdfViewerPageOf);
@@ -401,6 +408,23 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
 
     Task IViewerBackend.SetLayoutAsync(PdfLayout layout) => Change(() => Layout = layout);
 
+    Task IViewerBackend.SetPageColorsAsync(PdfPageColors colors) => ChangeColorsAsync(() => PageColors = colors);
+
+    Task IViewerBackend.SetRegionStyleAsync(PdfRegionStyle? style) => Change(() => RegionStyle = style);
+
+    public Task SetDarkThemeAsync(bool dark) => ChangeColorsAsync(() => _darkTheme = dark);
+
+    private Task ChangeColorsAsync(Action change) => DispatchAsync(async notifications =>
+    {
+        change();
+        var dark = PageColors == PdfPageColors.Dark || PageColors == PdfPageColors.Theme && _darkTheme;
+        if (dark != PagesAreDark)
+        {
+            PagesAreDark = dark;
+            await notifications.NotifyPageColorsChanged(new(dark));
+        }
+    });
+
     Task IViewerBackend.SetKeyboardScopeAsync(ElementReference? scope) => Change(() => KeyboardScope = scope);
 
     Task IViewerBackend.OpenAsync(PdfSource source, int initialPage) => Change(() =>
@@ -495,7 +519,8 @@ internal sealed partial class FakeViewerBackend : IViewerBackend
         return Outline;
     }
 
-    async Task<string> IViewerBackend.GetThumbnailUrlAsync(int page, int width, CancellationToken cancellationToken)
+    async Task<string> IViewerBackend.GetThumbnailUrlAsync(int page, int width, bool asShown,
+        CancellationToken cancellationToken)
     {
         await CommandAsync(nameof(PdfViewerController.GetThumbnailUrlAsync), [page, width], async _ =>
         {

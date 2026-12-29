@@ -60,6 +60,7 @@ document. A file input, stream or other URL source, such as a `data:` URL, shows
 | `data-pages-ahead` | In the single-page layout, the pages painted off screen ahead of a turn, in page order, such as `1 3`. Absent when there are none |
 | `data-zoom` | The zoom being displayed or rendered, with 1 meaning 100%. Absent until a page has been sized. The element's `zoom` property gives the same number |
 | `data-busy` | Present while a document is loading, a page turn is under way, a page is being fetched to mount, a mounted page is rendering, drawing its part in view sharper or extracting its text, or a search is reading the pages, and absent once the viewer is idle. Style `tb-pdf-viewer[data-busy]` to show a loading indicator |
+| `data-page-colors` | `dark` while the pages show as light text on dark paper, otherwise `original`. With the theme's colors asked for, it follows the CSS `color-scheme` around the viewer. A page being repainted keeps `data-page-state` at `rendering` until it shows the new colors |
 | `data-tool` | `select`, `draw-rect`, `none`. Unless the `drawOverRegions` option is on, `draw-rect` treats regions as `select` does: a press on a region selects it and a drag moves it. Only a press elsewhere on the page draws. `draw-rect` shows no resize handles |
 | `data-tool-kind` | The kind the draw tool gives its regions. Present only while the draw tool is chosen with a kind |
 | `data-readonly` | `true` while the user is kept from selecting, drawing and editing regions, otherwise `false`. `data-tool` keeps showing the chosen tool meanwhile |

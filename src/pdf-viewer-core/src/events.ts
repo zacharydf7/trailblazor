@@ -75,6 +75,8 @@ export interface TbPdfEventMap {
   "tb-pdf-search-change": SearchResult;
   "tb-pdf-wheel-zoom": { zoom: number };
   "tb-pdf-zoom-change": { zoom: number; mode: "fit-width" | "fit-page" | null };
+  /** The colors pages are drawn in changed. `dark` is whether they're the dark ones now. */
+  "tb-pdf-page-colors-change": { dark: boolean };
   "tb-pdf-error": ViewerErrorDetail;
 }
 

@@ -1061,6 +1061,9 @@
   <data name="PdfViewer.Rotate" xml:space="preserve">
     <value>時計回りに回転</value>
   </data>
+  <data name="PdfViewer.DarkPages" xml:space="preserve">
+    <value>ダークページ</value>
+  </data>
   <data name="PdfViewer.OpenDocument" xml:space="preserve">
     <value>PDF を開く</value>
   </data>
