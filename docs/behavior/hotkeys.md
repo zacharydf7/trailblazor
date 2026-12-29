@@ -28,6 +28,7 @@ Familiar apps: Gmail's and GitHub's shortcuts with their "?" list, VS Code's key
 
 ## Pointer
 
+- [x] The help keeps its close button when the app turns off `Dialogs.CloseButton`, since it has no other button to close it. `TbHotkeyTests.Help_ShouldKeepItsCloseButton_WhenTheAppTurnsItOffForItsDialogs`
 Nothing of its own: hotkeys are keys, and their actions need a button or menu item of their own.
 
 ## Touch

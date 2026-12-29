@@ -192,6 +192,10 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 #### 2027-01-01
 
 - `TbSlider`, `TbRangeSlider` and `TbMultiSlider` center their thumbs on the track in Chrome, Edge and Safari. They sat 5px too high on a small slider, 3px on a medium one and 1px on a large one, so take out any CSS of yours that moved them down. A small slider's thumb is 15px instead of 14px, so it can center exactly (#1148).
+- `TbRecurrenceEditor` keeps the last end date in the rule while the end date's field is empty, and the field asks for a date. Emptying it used to take the end out, so the event repeated forever. The field is now marked as required (#1153).
+- `TbLightbox` keeps the image and zoom the user chose when the page renders again. Without `@bind-ActiveIndex`, any render used to put it back on the image it opened with. It goes to `ActiveIndex` when that changes or the lightbox opens again (#1159).
+- `TbCommandPalette` closes on Escape and a press outside even when the app turns off `Dialogs.DismissOnEscape` or `Dialogs.DismissOnBackdrop`. It has no close button, so with the backdrop turned off, touch users couldn't close it. `TbHotkeysHelp` and the drawers of `TbAppShell` keep their close button when the app turns off `Dialogs.CloseButton` (#1160).
+- A `DialogSize.Full` dialog takes only the height a phone browser's toolbars leave (`100dvh` instead of `100vh`), so they no longer cover its bottom buttons. Other dialogs' maximum height follows it too (#1161).
 
 #### 2026-12-31
 

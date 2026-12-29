@@ -81,6 +81,16 @@ public class TbAppShellTests : BunitContext
     }
 
     [Fact]
+    public void Drawer_ShouldKeepItsCloseButton_WhenTheAppTurnsItOffForItsDialogs()
+    {
+        Services.Configure<TrailblazorOptions>(options => options.Dialogs.CloseButton = false);
+
+        var cut = RenderShell(parameters => parameters.Add(shell => shell.NavigationOpen, true));
+
+        Assert.Single(cut.FindAll("dialog [data-part=close]"));
+    }
+
+    [Fact]
     public void Navigation_ShouldCloseTheDrawer_WhenTheAddressChanges()
     {
         var cut = RenderShell(parameters => parameters.Add(shell => shell.NavigationOpen, true));

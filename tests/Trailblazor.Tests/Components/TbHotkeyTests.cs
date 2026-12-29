@@ -165,6 +165,16 @@ public class TbHotkeyTests : BunitContext
     }
 
     [Fact]
+    public void Help_ShouldKeepItsCloseButton_WhenTheAppTurnsItOffForItsDialogs()
+    {
+        Services.Configure<TrailblazorOptions>(options => options.Dialogs.CloseButton = false);
+
+        var cut = Render<TbHotkeysHelp>(parameters => parameters.Add(help => help.Open, true));
+
+        Assert.Single(cut.FindAll("dialog [data-part=close]"));
+    }
+
+    [Fact]
     public async Task Help_ShouldListAlternatesInOneRowAndEntriesThatNeverFire_WhenOpen()
     {
         var cut = Render(builder =>

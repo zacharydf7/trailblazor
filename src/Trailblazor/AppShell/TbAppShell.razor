@@ -52,7 +52,7 @@
         @if (Navigation is not null)
         {
             <TbDrawer Side="DrawerSide.Start" Title="@MenuName" Open="_open" OpenChanged="SetOpenAsync"
-                      class="tb-app-shell__drawer">
+                      Options="DrawerSettings" class="tb-app-shell__drawer">
                 <nav aria-label="@NavigationName">@Navigation</nav>
             </TbDrawer>
         }
@@ -60,7 +60,7 @@
         @if (Aside is not null)
         {
             <TbDrawer Side="DrawerSide.End" Title="@AsideName" Open="_asideOpen && IsNarrow"
-                      OpenChanged="CloseAsideAsync" class="tb-app-shell__drawer">
+                      OpenChanged="CloseAsideAsync" Options="DrawerSettings" class="tb-app-shell__drawer">
                 <aside aria-label="@AsideName">@Aside</aside>
             </TbDrawer>
         }
@@ -82,6 +82,9 @@
 
     /// <inheritdoc />
     protected override void OnAfterRender(bool firstRender) => Telemetry.Rendered(TelemetryName);
+
+    // The drawers hold nothing of the app's that would close them, so they keep the close button if it's off for dialogs.
+    private static readonly DialogOptions DrawerSettings = new() { CloseButton = true };
 
     private string Id => field ??= $"tb-app-shell-{ElementIds.For(Services).Next()}";
     private ElementReference _main;

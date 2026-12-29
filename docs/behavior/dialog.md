@@ -103,6 +103,7 @@ Familiar apps: Windows and macOS message boxes and tool windows, Google Docs' di
 - [x] A tap on the backdrop cancels a modal, as a click does. `dialog.js`
 - [ ] A back gesture on a phone cancels the dialog as Escape does, asking first if the dialog asks on Escape. UNCONFIRMED
 - [ ] The page behind a modal doesn't scroll under a finger. UNCONFIRMED
+- [ ] A full-size dialog's bottom, such as its action buttons, stays above a phone browser's toolbars while they show. UNCONFIRMED
 
 ## Focus
 

@@ -16,6 +16,8 @@ Familiar apps: Google Calendar's "Custom recurrence" dialog, Outlook's "Make rec
 - [x] A rule with parts the editor can't show keeps them, with a note, until a change writes the rule without them. `TbRecurrenceEditorTests.Editor_ShouldNoteAndThenDropThePartsItCantShow_WhenTheRuleHasThemAndIsChanged`
 - [x] A read-only editor keeps its rule whatever is pressed, its weekday buttons marked `aria-disabled` but still focusable. `TbRecurrenceEditorTests.Editor_ShouldKeepItsRule_WhenItIsReadOnly`
 - [x] An end read from the rule is written back unchanged until the user changes the end, even without a `TimeZone`. `TbRecurrenceEditorTests.Editor_ShouldKeepTheEndItRead_WhenNoZoneIsGivenAndAChangeIsUndone`
+- [x] Emptying the end date keeps the last end in the rule, and the field says "End date is required." `TbRecurrenceEditorTests.Editor_ShouldKeepTheLastEndAndAskForADate_WhenTheEndDateIsEmptied`
+- [x] An emptied end date comes back when the form resets, and when the event is set to not repeat and then to repeat again. `TbRecurrenceEditorTests.Reset_ShouldBringBackTheEndDate_WhenItWasEmptied`, `TbRecurrenceEditorTests.SetFrequencyAsync_ShouldBringBackTheEndDate_WhenItWasEmptiedAndTheEventRepeatsAgain`
 - [x] A rule set to null, or to one it can't read, starts the fields afresh, so nothing of the rule before is kept. `TbRecurrenceEditorTests.SetFrequencyAsync_ShouldStartAfresh_WhenTheAppGaveAnotherEventsEmptyOrUnreadableRule`
 
 ## Pointer

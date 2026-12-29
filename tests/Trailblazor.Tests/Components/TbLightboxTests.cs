@@ -145,6 +145,42 @@ public class TbLightboxTests : BunitContext
     }
 
     [Fact]
+    public async Task Render_ShouldKeepTheUsersImageAndZoom_WhenTheParentRendersWithTheIndexItGaveBefore()
+    {
+        var cut = RenderLightbox(index: 0);
+        await cut.Tb().Lightbox().NextAsync();
+        await cut.Tb().Lightbox().ZoomInAsync();
+
+        cut.Render(parameters => parameters.Add(lightbox => lightbox.Title, "Trail photos, June"));
+
+        Assert.Equal((1, 1.5), (cut.Tb().Lightbox().ActiveIndex, cut.Tb().Lightbox().Zoom));
+    }
+
+    [Fact]
+    public async Task Render_ShouldKeepTheZoom_WhenTheParentGivesBackTheIndexTheUserMovedTo()
+    {
+        var cut = RenderLightbox(index: 0);
+        await cut.Tb().Lightbox().NextAsync();
+        await cut.Tb().Lightbox().ZoomInAsync();
+
+        cut.Render(parameters => parameters.Add(lightbox => lightbox.ActiveIndex, 1));
+
+        Assert.Equal((1, 1.5), (cut.Tb().Lightbox().ActiveIndex, cut.Tb().Lightbox().Zoom));
+    }
+
+    [Fact]
+    public async Task Render_ShouldStartOnTheParentsImage_WhenOpenedAgainWithTheSameIndex()
+    {
+        var cut = RenderLightbox(index: 0);
+        await cut.Tb().Lightbox().NextAsync();
+
+        cut.Render(parameters => parameters.Add(lightbox => lightbox.Open, false));
+        cut.Render(parameters => parameters.Add(lightbox => lightbox.Open, true));
+
+        Assert.Equal(0, cut.Tb().Lightbox().ActiveIndex);
+    }
+
+    [Fact]
     public async Task DoubleClick_ShouldZoomToTwiceTheFittedSizeAndBack_WhenOnTheStage()
     {
         var cut = RenderLightbox(index: 0);

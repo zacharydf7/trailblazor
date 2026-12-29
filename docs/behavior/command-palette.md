@@ -27,7 +27,7 @@ Familiar apps: VS Code's command palette, GitHub's and Linear's Ctrl+K search, S
 - [x] The pointer's place is kept for each window and each kind of pointer, so a pointer that rests over the list is still known to rest after a move elsewhere: by a finger while the mouse rests, or in another of the app's windows where each window has a pointer of its own, as in a test browser. The lists share the script that keeps it. `resting-pointer.js`, `RestingPointerTests.Autocomplete_ShouldLeaveTheActiveOptionToTheKeys_WhenAnotherPointerMovedInAnotherWindowSince`
 - [x] Clicking a command runs it and closes the palette. `CommandPaletteTests.Click_ShouldRunTheCommandAndKeepFocusInTheSearchUntilThen_WhenAnOptionIsPressed`
 - [x] Clicking a disabled command, or the message shown when nothing matches, does nothing. `TbCommandPaletteTests.Click_ShouldDoNothing_WhenTheCommandIsDisabled`
-- [x] Clicking the backdrop closes the palette, as for any dialog. `dialog.js`
+- [x] Clicking the backdrop closes the palette, as does Escape, even when the app turns off `DismissOnBackdrop` and `DismissOnEscape` for its dialogs, since the palette has no close button. `dialog.js`, `TbCommandPaletteTests.Open_ShouldCloseOnEscapeAndTheBackdrop_WhenTheAppTurnsBothOffForItsDialogs`
 
 ## Touch
 

@@ -16305,6 +16305,9 @@ public static class ExampleCatalog
                 new("The editor writes each rule in one form, as `Recurrence.ToString` does: weekdays from Monday, "
                     + "and an end date at 23:59:59. A rule bound in another order reads the same and is written in "
                     + "that form at the first change."),
+                new("While the end date is empty, the rule keeps the last one and the field asks for a date, so an "
+                    + "event never repeats forever by accident. The empty field doesn't stop a form from being "
+                    + "submitted; the rule it submits has the last end date."),
                 new("A rule with parts the editor can't show, such as `BYMONTH` or `BYSETPOS`, keeps them until "
                     + "the user changes something, which writes the rule without them; a note says so.")
                     { Pitfall = true },
@@ -18486,7 +18489,9 @@ public static class ExampleCatalog
                     + "ones; focus stays in the search box.") { When = "In the search box" },
                 new(["Enter"], "Runs the active command. While the results are still for an earlier search, it "
                     + "waits for them, then runs the best match for everything typed.") { When = "In the search box" },
-                new(["Escape"], "Closes the palette and returns focus to where it was.") { When = "In the palette" },
+                new(["Escape"], "Closes the palette and returns focus to where it was, as a press outside does. Both "
+                    + "work even when the app turns them off for its dialogs, since the palette has no close button.")
+                    { When = "In the palette" },
             ],
             Labeling =
             [

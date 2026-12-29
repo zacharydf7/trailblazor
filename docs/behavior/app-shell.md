@@ -17,6 +17,7 @@ Familiar apps: the sidebar and top bar of a mail app, and of a cloud provider's 
 
 ## Pointer
 
+- [x] The drawers keep their close button when the app turns off `Dialogs.CloseButton`, since nothing else in them closes them. `TbAppShellTests.Drawer_ShouldKeepItsCloseButton_WhenTheAppTurnsItOffForItsDialogs`
 - [x] Following a link marks it as the current page and unmarks the one before. `AppShellTests.AppShell_ShouldMarkTheLinkToThePageItIsOn_WhenALinkIsFollowed`, `TbNavMenuTests.Render_ShouldMoveTheCurrentMark_WhenTheAddressChanges`
 - [x] A disabled link or group can't be followed or opened and is never current; a disabled group stays closed even when it holds the current page, and opens once it's enabled again. `TbNavMenuTests.Disabled_ShouldKeepTheLinkFocusableButNeverFollowedOrCurrent_WhenSet`, `TbNavMenuTests.Group_ShouldStayClosedAndRefuseToOpen_WhenDisabled`, `TbNavMenuTests.Group_ShouldOpen_WhenItIsEnabledAgainWhileItHoldsTheCurrentPage`
 - [x] A `NewTab` link opens a new tab and tells screen readers so, `ForceLoad` loads a whole new page, and `OnClick` runs as it's followed. `TbNavMenuTests.NewTab_ShouldOpenANewTabAndSaySo_WhenSet`, `TbNavMenuTests.OnClick_ShouldRun_WhenTheLinkIsFollowed`, `TbNavMenuTests.ForceLoad_ShouldMarkTheLink_WhenSet`, `LinkTests.Link_ShouldLoadAWholeNewPageOnlyWithForceLoad_WhenFollowed`

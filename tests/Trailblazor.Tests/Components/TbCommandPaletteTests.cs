@@ -37,6 +37,18 @@ public class TbCommandPaletteTests : BunitContext
     }
 
     [Fact]
+    public void Open_ShouldCloseOnEscapeAndTheBackdrop_WhenTheAppTurnsBothOffForItsDialogs()
+    {
+        Services.Configure<TrailblazorOptions>(options =>
+            (options.Dialogs.DismissOnEscape, options.Dialogs.DismissOnBackdrop) = (false, false));
+
+        RenderPalette();
+
+        var options = Assert.Single(Services.GetRequiredService<IDialogService>().OpenDialogs).Options;
+        Assert.Equal((true, true), (options.DismissOnEscape, options.DismissOnBackdrop));
+    }
+
+    [Fact]
     public void Open_ShouldRenderNothingButItsMarker_WhenClosed()
     {
         var cut = RenderPalette(open: false);

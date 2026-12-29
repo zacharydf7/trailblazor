@@ -30,9 +30,9 @@ public partial class TbRecurrenceEditor
     private RecurrenceEnd _end;
     private int _count = 10;
     private DateOnly? _until;
-    // The end as the rule read gave it, written back until the user changes the end, since the date shown may not
-    // hold its exact time.
-    private DateTime? _readUntil;
+    // The end to write instead of the date shown, which may be empty or miss the exact time: the one read from the rule
+    // until the user changes it, or the last one while the date is empty, so the series doesn't repeat forever.
+    private DateTime? _keptUntil;
     private DayOfWeek _weekStart = DayOfWeek.Monday;
     private bool _unsupported;
 
@@ -154,6 +154,14 @@ public partial class TbRecurrenceEditor
         }
     }
 
+    // An emptied end date leaves the value as it was, so a reset reads the value into the form again.
+    private protected override Task OnResetAsync()
+    {
+        Read(Value);
+        _written = Value;
+        return Task.CompletedTask;
+    }
+
     private protected override string? ValueError(string? value) =>
         TryParse(value, out _) ? null : Word(Labels.Unreadable, TbStrings.RecurrenceEditorUnreadable);
 
@@ -180,7 +188,7 @@ public partial class TbRecurrenceEditor
     // the form has no place for, such as BYMONTH, leave a note that a change drops them.
     private void Read(string? value)
     {
-        (_frequency, _interval, _weekdays, _end, _count, _until, _readUntil, _weekStart, _unsupported) =
+        (_frequency, _interval, _weekdays, _end, _count, _until, _keptUntil, _weekStart, _unsupported) =
             (-1, 1, [], RecurrenceEnd.Never, 10, null, null, DayOfWeek.Monday, false);
         StartMonthly();
         if (!TryParse(value, out var rule) || rule is null)
@@ -197,7 +205,7 @@ public partial class TbRecurrenceEditor
         }
         else if (rule.Until is { } until)
         {
-            (_end, _until, _readUntil) = (RecurrenceEnd.Until, UntilDate(until), until);
+            (_end, _until, _keptUntil) = (RecurrenceEnd.Until, UntilDate(until), until);
         }
 
         var weekly = rule.Frequency == RecurrenceFrequency.Weekly;
@@ -253,7 +261,7 @@ public partial class TbRecurrenceEditor
         int[]? byMonthDay = monthly && _monthlyBy == MonthlyBy.DayOfMonth ? [_monthDay] : null;
         var count = _end == RecurrenceEnd.Count ? Math.Max(1, _count) : (int?)null;
         var until = _end != RecurrenceEnd.Until ? null
-            : _readUntil ?? (_until is { } date ? UntilOf(date) : (DateTime?)null);
+            : _keptUntil ?? (_until is { } date ? UntilOf(date) : (DateTime?)null);
         return new Recurrence(frequency, Math.Clamp(_interval, 1, MaxInterval), count, until, byDay, byMonthDay,
             weekStart: _weekStart).ToString();
     }
@@ -283,6 +291,11 @@ public partial class TbRecurrenceEditor
         {
             StartMonthly();
         }
+        else if (frequency < 0 && _keptUntil is { } kept)
+        {
+            // An end date left empty would come back without its message.
+            _until = UntilDate(kept);
+        }
     });
 
     private Task SetIntervalAsync(int interval) => ChangeAsync(() => _interval = interval);
@@ -299,11 +312,23 @@ public partial class TbRecurrenceEditor
 
     private Task SetCountAsync(int count) => ChangeAsync(() => _count = count);
 
-    private Task SetUntilAsync(DateOnly? until) => ChangeAsync(() => (_until, _readUntil) = (until, null));
+    private Task SetUntilAsync(DateOnly? until) => ChangeAsync(() =>
+    {
+        if (until is not null)
+        {
+            _keptUntil = null;
+        }
+        else if (_until is { } last)
+        {
+            _keptUntil ??= UntilOf(last);
+        }
+
+        _until = until;
+    });
 
     private Task SetEndAsync(RecurrenceEnd end) => ChangeAsync(() =>
     {
-        (_end, _readUntil) = (end, null);
+        (_end, _keptUntil) = (end, null);
         _until ??= Start.AddMonths(3);
     });
 }

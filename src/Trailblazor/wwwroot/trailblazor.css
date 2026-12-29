@@ -6539,7 +6539,7 @@
     .tb-dialog {
         box-sizing: border-box;
         width: min(calc(100vw - 2 * var(--tb-space-4)), var(--_tb-dialog-width));
-        max-height: calc(100vh - 2 * var(--tb-space-8));
+        max-height: calc(100dvh - 2 * var(--tb-space-8));
         /* The browser's own auto margins lose to any reset in an app's layer; the position rules below override this. */
         margin: auto;
         padding: 0;
@@ -6682,7 +6682,7 @@
     /* A dialog given a height is that tall within the window, unless it fills the window, is minimized or is a drawer,
        which spans the window's edge. */
     .tb-dialog--height:not(.tb-dialog--full, .tb-drawer, [data-window-state="minimized"]) {
-        height: min(calc(100vh - 2 * var(--tb-space-8)), var(--_tb-dialog-height));
+        height: min(calc(100dvh - 2 * var(--tb-space-8)), var(--_tb-dialog-height));
     }
 
     .tb-dialog--full {
@@ -6690,8 +6690,8 @@
         width: min(100%, var(--_tb-dialog-width));
         max-width: 100vw;
         margin: 0;
-        height: 100vh;
-        max-height: 100vh;
+        height: 100dvh;
+        max-height: 100dvh;
         border-radius: 0;
     }
 
@@ -6742,7 +6742,7 @@
     /* The script keeps a dragged dialog inside the window; one the Move menu placed needs the usual limits for that. */
     .tb-dialog[data-sized]:not([data-placed], [data-window-state="minimized"], [data-window-state="maximized"]) {
         max-width: calc(100% - 2 * var(--tb-space-4));
-        max-height: calc(100vh - 2 * var(--tb-space-8));
+        max-height: calc(100dvh - 2 * var(--tb-space-8));
     }
 
     .tb-dialog--draggable:not([data-window-state="minimized"], [data-window-state="maximized"]) .tb-dialog__header {

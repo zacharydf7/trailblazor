@@ -15,6 +15,7 @@ public partial class TbLightbox
     private static readonly Icon NextIcon = BuiltInIcons.ChevronEnd with { MirrorsInRightToLeft = true };
 
     private int _current;
+    private int _indexGiven;
     private int _zoom;
     // Quarter turns clockwise, from 0 to 3.
     private int _turns;
@@ -118,18 +119,14 @@ public partial class TbLightbox
                 + $"{nameof(LightboxImage.Alt)} text.");
         }
 
-        // A new ActiveIndex from the parent, or opening again, shows the image as it first fits the window.
-        if (ActiveIndex != _current)
+        // A new ActiveIndex from the parent, or opening again, shows that image as it first fits the window.
+        if ((Open && !_wasOpen) || (ActiveIndex != _indexGiven && ActiveIndex != _current))
         {
             _current = ActiveIndex;
             ResetView();
         }
 
-        if (Open && !_wasOpen)
-        {
-            ResetView();
-        }
-
+        _indexGiven = ActiveIndex;
         _wasOpen = Open;
     }
 

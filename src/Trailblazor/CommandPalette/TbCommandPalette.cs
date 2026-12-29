@@ -138,8 +138,15 @@ public sealed partial class TbCommandPalette<TItem> : TbComponentBase
 
     private string ListboxId => $"{Id}-listbox";
 
-    private static readonly DialogOptions DialogSettings =
-        new() { Position = DialogPosition.Top, ShowHeader = false, Size = DialogSize.Medium };
+    // Without a header there's no close button, so Escape and a press outside are the only ways to cancel it.
+    private static readonly DialogOptions DialogSettings = new()
+    {
+        Position = DialogPosition.Top,
+        ShowHeader = false,
+        Size = DialogSize.Medium,
+        DismissOnEscape = true,
+        DismissOnBackdrop = true,
+    };
 
     /// <inheritdoc />
     protected override void OnParametersSet()

@@ -150,6 +150,58 @@ public class TbRecurrenceEditorTests : BunitContext
     }
 
     [Theory]
+    [InlineData("FREQ=DAILY;UNTIL=20270630T120000", "FREQ=DAILY;UNTIL=20270630T120000")]
+    [InlineData("FREQ=DAILY", "FREQ=DAILY;UNTIL=20270602T235959")]
+    public async Task Editor_ShouldKeepTheLastEndAndAskForADate_WhenTheEndDateIsEmptied(string rule, string kept)
+    {
+        var cut = RenderEditor(rule);
+        await cut.Tb().RadioGroup("Ends").ChooseAsync("On a date");
+
+        await cut.Tb().DatePicker("End date").EnterAsync("");
+
+        Assert.Equal(kept, _rule);
+        Assert.Equal((null, "End date is required."),
+            (cut.Tb().DatePicker("End date").Value, cut.Tb().DatePicker("End date").Error));
+
+        await cut.Tb().DatePicker("End date").ChooseAsync(new DateOnly(2027, 7, 15));
+        Assert.Equal("FREQ=DAILY;UNTIL=20270715T235959", _rule);
+        Assert.Null(cut.Tb().DatePicker("End date").Error);
+
+        await cut.Tb().DatePicker("End date").EnterAsync("");
+        await Editor(cut).EndNeverAsync();
+        Assert.Equal("FREQ=DAILY", _rule);
+    }
+
+    [Fact]
+    public async Task Reset_ShouldBringBackTheEndDate_WhenItWasEmptied()
+    {
+        var walk = new Walk { Rule = "FREQ=DAILY;UNTIL=20270630T120000" };
+        var cut = Render<TbForm>(parameters => parameters.Add(form => form.Model, walk)
+            .AddChildContent<TbRecurrenceEditor>(editor => editor.Add(e => e.Label, "Repeat")
+                .Bind(e => e.Value, walk.Rule, value => walk.Rule = value, () => walk.Rule)));
+        await cut.Tb().DatePicker("End date").EnterAsync("");
+        Assert.NotNull(cut.Tb().DatePicker("End date").Error);
+
+        await cut.InvokeAsync(() => cut.Instance.ResetAsync());
+
+        Assert.Equal((new DateOnly(2027, 6, 30), null),
+            (cut.Tb().DatePicker("End date").Value, cut.Tb().DatePicker("End date").Error));
+    }
+
+    [Fact]
+    public async Task SetFrequencyAsync_ShouldBringBackTheEndDate_WhenItWasEmptiedAndTheEventRepeatsAgain()
+    {
+        var cut = RenderEditor("FREQ=DAILY;UNTIL=20270630T235959");
+        await cut.Tb().DatePicker("End date").EnterAsync("");
+
+        await cut.Tb().Select("Repeats").ChooseAsync("Doesn't repeat");
+        await Editor(cut).SetFrequencyAsync(RecurrenceFrequency.Daily);
+
+        Assert.Equal(new DateOnly(2027, 6, 30), cut.Tb().DatePicker("End date").Value);
+        Assert.Equal("FREQ=DAILY;UNTIL=20270630T235959", _rule);
+    }
+
+    [Theory]
     [InlineData(null)]
     [InlineData("FREQ=HOURLY")]
     public async Task SetFrequencyAsync_ShouldStartAfresh_WhenTheAppGaveAnotherEventsEmptyOrUnreadableRule(
