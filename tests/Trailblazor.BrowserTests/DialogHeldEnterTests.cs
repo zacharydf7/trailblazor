@@ -96,22 +96,20 @@ public class DialogHeldEnterTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(Button(page, "Cancel")).ToBeHiddenAsync();
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DateRangePicker_ShouldOpenAndPickNothing_WhenEnterIsHeldOnItsCalendarButton(string browser)
+    {
+        var page = await OpenAsync(browser, "/dialog-held-enter");
+        var calendar = Button(page, "Choose dates");
+        await Expect(calendar).ToHaveAttributeAsync("data-ready", "");
+        await calendar.FocusAsync();
+
+        await HoldEnterAsync(page);
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("");
+        await Expect(page.Locator("[data-part=day]:focus")).ToBeVisibleAsync();
+    }
+
     private static ILocator Button(IPage page, string name) =>
         page.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
-
-    // Each down of a key that's still down is a repeat, sent here after the shortest delay Windows has and then as often
-    // as Windows sends them. The wait lets anything the last repeats started reach the page.
-    private static async Task HoldEnterAsync(IPage page)
-    {
-        await page.Keyboard.DownAsync("Enter");
-        await page.WaitForTimeoutAsync(250);
-        for (var repeat = 0; repeat < 15; repeat++)
-        {
-            await page.Keyboard.DownAsync("Enter");
-            await page.WaitForTimeoutAsync(33);
-        }
-
-        await page.Keyboard.UpAsync("Enter");
-        await page.WaitForTimeoutAsync(300);
-    }
 }

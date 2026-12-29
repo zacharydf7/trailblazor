@@ -615,7 +615,7 @@ public class TbDateTimePickerTests : BunitContext
     }
 
     [Fact]
-    public async Task DefaultMonth_ShouldShowAgainOnlyWhileTheFieldIsEmpty_WhenTheCalendarClosesOrTheTimeIsSet()
+    public async Task DefaultMonth_ShouldShowAgainOnlyWhileTheFieldIsEmpty_WhenTheCalendarClosesOrTheTimeIsCleared()
     {
         var months = new List<DateOnly?>();
         var cut = RenderPicker(null, parameters => parameters.Add(picker => picker.Open, true)
@@ -625,9 +625,26 @@ public class TbDateTimePickerTests : BunitContext
         await cut.Find("[data-part=popover] [data-part=next]").ClickAsync(new MouseEventArgs());
         await cut.InvokeAsync(() => cut.FindComponent<TbPopover>().Instance.OpenChanged.InvokeAsync(false));
         cut.Render(parameters => parameters.Add(picker => picker.Value, June3At2));
+        cut.Render(parameters => parameters.Add(picker => picker.Value, null));
 
         Assert.Equal([new DateOnly(2027, 9, 1), new DateOnly(2027, 10, 1), new DateOnly(2027, 9, 1),
-            new DateOnly(2026, 6, 1)], months);
+            new DateOnly(2026, 6, 1), new DateOnly(2027, 9, 1)], months);
+    }
+
+    [Theory]
+    [InlineData(null, "2026-06-01")]
+    [InlineData("2027-09-20", "2027-09-01")]
+    public void Clear_ShouldShowTheDefaultMonthOrTodays_WhenTheFieldStartedWithADate(string? month, string shown)
+    {
+        var months = new List<DateOnly?>();
+        var cut = RenderPicker(new DateTime(2019, 6, 3, 14, 0, 0), parameters => parameters.Add(picker => picker.Clearable, true)
+            .Add(picker => picker.DefaultMonth,
+                month is null ? null : DateOnly.Parse(month, CultureInfo.InvariantCulture))
+            .Add(picker => picker.MonthChanged, (DateOnly? changed) => months.Add(changed)));
+
+        cut.Find("[data-part=clear]").Click();
+
+        Assert.Equal([new DateOnly(2019, 6, 1), DateOnly.Parse(shown, CultureInfo.InvariantCulture)], months);
     }
 
     private IRenderedComponent<TbDateTimePicker<DateTime>> RenderPicker(DateTime? value,

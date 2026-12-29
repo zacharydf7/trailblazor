@@ -1787,15 +1787,18 @@ public class TrailblazorMarkupTests : BunitContext
         Assert.Equal([true, false], heard);
     }
 
-    [Fact]
-    public async Task Select_ShouldReportItsClose_WhenTheChoiceRemovesTheSelect()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Select_ShouldReportItsClose_WhenTheChoiceRemovesOrReplacesTheSelect(bool replaced)
     {
         var heard = new List<bool>();
-        var cut = Render<RemovableSelect>(parameters => parameters.Add(row => row.OpenChanged, heard.Add));
+        var cut = Render<RemovableSelect>(parameters => parameters.Add(row => row.OpenChanged, heard.Add)
+            .Add(row => row.Replaced, replaced));
 
         await cut.Tb().Select("Size").ChooseAsync("Small");
 
-        Assert.Empty(cut.FindComponents<TbSelect<string>>());
+        Assert.Equal(replaced ? 1 : 0, cut.FindComponents<TbSelect<string>>().Count);
         Assert.Equal([true, false], heard);
     }
 
@@ -2016,22 +2019,26 @@ public class TrailblazorMarkupTests : BunitContext
         Assert.Equal(keepOpen, cut.Find("[role=menu]").HasAttribute("data-open"));
     }
 
-    // A select whose first choice removes it.
+    // A select that its first choice removes, or replaces with another of the same name.
     private sealed class RemovableSelect : ComponentBase
     {
         private bool _removed;
+
+        [Parameter]
+        public bool Replaced { get; set; }
 
         [Parameter]
         public EventCallback<bool> OpenChanged { get; set; }
 
         protected override void BuildRenderTree(RenderTreeBuilder builder)
         {
-            if (_removed)
+            if (_removed && !Replaced)
             {
                 return;
             }
 
             builder.OpenComponent<TbSelect<string>>(0);
+            builder.SetKey(_removed);
             builder.AddAttribute(1, nameof(TbSelect<>.Label), "Size");
             builder.AddAttribute(2, nameof(TbSelect<>.Items), new[] { "Small", "Large" });
             builder.AddAttribute(3, nameof(TbSelect<>.OpenChanged), OpenChanged);

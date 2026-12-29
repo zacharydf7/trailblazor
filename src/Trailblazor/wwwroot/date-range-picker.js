@@ -1,6 +1,7 @@
 import { createAnchoredPosition } from './anchored-position.js';
 import { browserToday, createRangePreview, dayTarget, toDate, toIso } from './date-grid.js';
 import { callDotNet } from './dotnet-call.js';
+import { ignoreHeldKey } from './held-key.js';
 
 // The calendar's focus moves here among the days on show; the server is told, and shows another month when needed.
 export function createDateRangePicker(panel, events) {
@@ -37,6 +38,7 @@ export function createDateRangePicker(panel, events) {
     const onBeforeToggle = event => {
         if (event.newState === 'closed' && panel.contains(panel.ownerDocument.activeElement)) {
             givingFocusBack = true;
+            ignoreHeldKey(panel.ownerDocument);
             trigger.focus();
             givingFocusBack = false;
         }
@@ -56,6 +58,7 @@ export function createDateRangePicker(panel, events) {
         if (open) {
             position ??= createAnchoredPosition(panel, control, { side: 'Bottom', align: 'Start', offset: 4 });
             const current = panel.querySelector('[data-part="day"][tabindex="0"]');
+            ignoreHeldKey(panel.ownerDocument);
             current?.focus();
         } else {
             position?.dispose();

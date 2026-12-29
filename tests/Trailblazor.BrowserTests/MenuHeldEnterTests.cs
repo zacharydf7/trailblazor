@@ -125,18 +125,4 @@ public class MenuHeldEnterTests(BrowserFixture fixture) : BrowserTest(fixture)
 
     private static ILocator Item(IPage page, string name) =>
         page.GetByRole(AriaRole.Menuitem, new() { Name = name, Exact = true });
-
-    // Each down of a key that's still down is a repeat, sent here as often as Windows sends them. The wait lets
-    // anything the last repeats started reach the page.
-    private static async Task HoldEnterAsync(IPage page)
-    {
-        for (var down = 0; down < 12; down++)
-        {
-            await page.Keyboard.DownAsync("Enter");
-            await page.WaitForTimeoutAsync(33);
-        }
-
-        await page.Keyboard.UpAsync("Enter");
-        await page.WaitForTimeoutAsync(300);
-    }
 }

@@ -15697,7 +15697,7 @@ public static class ExampleCatalog
                 new("default-month", "The month it opens on", "While the field is empty, its calendar opens on "
                     + "today's month, or the nearest month `Min` and `Max` allow. `DefaultMonth` opens it on another, "
                     + "such as a season's first month, without ruling any date out. The date range and date-time "
-                    + "pickers take it too. For a birth date, leave it out: the calendar's title leads to the years.",
+                    + "pickers take it too.",
                     typeof(DatePickerDefaultMonthExample)),
                 new("day-content", "Content in the days", "`DayTemplate` adds content under a day's number in the "
                     + "calendar, such as a dot for a day with a guided walk, as it does on the "
@@ -15725,7 +15725,8 @@ public static class ExampleCatalog
             Api = [typeof(TbDatePicker<>), typeof(DatePickerLabels), typeof(FieldClasses)],
             Keyboard =
             [
-                new(["Enter", "Space"], "Opens the calendar with focus on the chosen date, or today.")
+                new(["Enter", "Space"], "Opens the calendar with focus on the chosen date or, while the field is "
+                    + "empty, on today or the same day of `DefaultMonth`.")
                     { When = "On the calendar button" },
                 new(["Left", "Right", "Up", "Down"], "Moves by a day or a week, or with `Pick` by a month or year "
                     + "or a row of them, as in a [calendar](components/calendar#accessibility).")
@@ -15777,7 +15778,7 @@ public static class ExampleCatalog
             [
                 "It shows the browser's own date box, so a static form still posts the date. That box always takes "
                     + "a day, even with `Pick`, and the day it posts is kept.",
-                "`DayTemplate` and `MonthChanged` wait for the interactive calendar.",
+                "`DayTemplate`, `DefaultMonth` and `MonthChanged` wait for the interactive calendar.",
             ],
             Ready = new("[data-part=trigger]", "the button that opens the calendar"),
             Target = new("textbox", "Start date"),
@@ -16331,7 +16332,8 @@ public static class ExampleCatalog
             [
                 new(["Tab"], "Moves from the date box to the calendar button, then to the time box.")
                     { When = "In the field" },
-                new(["Enter", "Space"], "Opens the calendar with focus on the chosen date, or today.")
+                new(["Enter", "Space"], "Opens the calendar with focus on the chosen date or, while the field is "
+                    + "empty, on today or the same day of `DefaultMonth`.")
                     { When = "On the calendar button" },
                 new(["Left", "Right", "Up", "Down"], "Moves by a day or a week, as in a "
                     + "[calendar](components/calendar#accessibility).") { When = "In the calendar" },
@@ -16409,7 +16411,7 @@ public static class ExampleCatalog
             [
                 "It shows the browser's own date and time box, so a static form still posts the value, with no "
                     + "offset.",
-                "`DayTemplate` and `MonthChanged` wait for the interactive calendar.",
+                "`DayTemplate`, `DefaultMonth` and `MonthChanged` wait for the interactive calendar.",
             ],
             Ready = new("[data-part=trigger]", "the button that opens the calendar"),
             Target = new("group", "Guided hike starts"),
@@ -16615,7 +16617,7 @@ public static class ExampleCatalog
             BeforeInteractive =
             [
                 "It shows the browser's own date boxes, so a static form still posts both dates.",
-                "`DayTemplate` and `MonthChanged` wait for the interactive calendar.",
+                "`DayTemplate`, `DefaultMonth` and `MonthChanged` wait for the interactive calendar.",
             ],
             Ready = new("[data-part=trigger]", "the button that opens the calendar"),
             Target = new("group", "Trip dates"),
@@ -18840,7 +18842,7 @@ public static class ExampleCatalog
                     + "`DismissOnEscape` is false or the dialog is `Busy`. A menu, select, autocomplete list, tooltip "
                     + "or closable overlay open inside it, or a drag, takes the key first."),
                 new(["Enter", "Space"], "Presses the focused button. A key still held from opening the dialog does "
-                    + "nothing in it until it's let go, so one long press can't answer it too."),
+                    + "nothing until it's let go, so one long press can't both open the dialog and answer it."),
                 new(["Left", "Right", "Up", "Down"], "Moves the dialog instead of opening the menu, as the button's "
                     + "description says.")
                 {
@@ -19172,6 +19174,8 @@ public static class ExampleCatalog
             [
                 new(["Tab", "Shift+Tab"], "Moves between the drawer's controls, and never reaches the page behind "
                     + "a modal drawer."),
+                new(["Enter", "Space"], "Presses the focused button. A key still held from opening the drawer does "
+                    + "nothing until it's let go."),
                 new(["Escape"], "Closes the drawer, unless it's `Busy` or `CanDismiss` refuses."),
             ],
             Labeling =
@@ -19738,8 +19742,8 @@ public static class ExampleCatalog
             ],
             Accessibility =
             [
-                "Focus lands on Cancel as it opens, so a stray Enter doesn't confirm, and an Enter still held from "
-                    + "opening it doesn't answer it. The confirm button stays "
+                "Focus lands on Cancel as the confirmation opens, so a stray Enter doesn't confirm. An Enter still "
+                    + "held from opening it does nothing until it's let go. The confirm button stays "
                     + "focusable while it's busy, so focus isn't lost.",
                 "The panel fades in, and in Chrome and Edge fades out too; reduced motion makes both immediate.",
             ],
@@ -21304,6 +21308,8 @@ public static class ExampleCatalog
                     + "- The column measures its actions once for all its rows, and each row fits the actions it shows.\n"
                     + "- `Visible` hides an action in some rows, as Close and Reopen do, and a hidden action takes no "
                     + "room there. `Disabled` turns an action off, as Report is on a closed trail.\n"
+                    + "- `Tone` colors an action's button, such as `Tone.Danger` for Delete, and its item in the menu "
+                    + "unless it's `Primary`, the default.\n"
                     + "- `Loading` shows an action as working in the rows it returns true for, from state on the item, "
                     + "with `LoadingLabel` in place of its label. Press Report on an open trail to see it.\n"
                     + "- `Size` is `Small` by default, so the buttons fit a row at any of the grid's sizes, and "
@@ -21820,12 +21826,15 @@ public static class ExampleCatalog
                 new("replace-item", "One changed row", "After a dialog changes one row of a `DataProvider`, "
                     + "`ReplaceItem` shows the new item in place of the one with the same `KeySelector` key, and the "
                     + "grid doesn't ask for its rows again.\n\n"
-                    + "- The row keeps its place, its selection and its open details. Its new values may belong "
-                    + "elsewhere in the sort, no longer match the filters or change the totals; call `RefreshAsync` "
+                    + "- The row keeps its place, its selection and its open details. Its new values may change "
+                    + "the totals, belong elsewhere in the sort, or no longer match the filters; call `RefreshAsync` "
                     + "instead when that matters.\n"
-                    + "- `ReplaceItem` returns false when the row isn't loaded, as when the user has gone to another page.\n"
-                    + "- It replaces a loaded child row of a tree grid with `LoadChildren` too, which sorts among its "
-                    + "siblings again at once. For a row in `Items`, replace the item in the collection and set a new one, or call `RefreshAsync`.\n"
+                    + "- `ReplaceItem` returns false when the row isn't loaded, as when the user has gone to another "
+                    + "page.\n"
+                    + "- It replaces a loaded child row of a tree grid with `LoadChildren` too. Unlike other rows, the "
+                    + "child sorts among its siblings again at once.\n"
+                    + "- For a row in `Items`, replace the item in the collection and set a new collection, or call "
+                    + "`RefreshAsync`.\n"
                     + "- An item changed in place, such as an entity the page edits, draws again with a `RowVersion` "
                     + "or `RenderRows()`; see [Cells that read page state](components/data-grid#page-state).",
                     typeof(DataGridReplaceItemExample)),

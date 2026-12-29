@@ -23,6 +23,7 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
     private bool _open;
     private bool _lastOpen;
     private TbCalendar<DateOnly>? _calendar;
+    private bool _hadDate;
     private string? _dateText;
     private string? _timeText;
     private bool _dateBad;
@@ -461,6 +462,13 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         await base.OnAfterRenderAsync(firstRender);
+        var emptied = _hadDate && ChosenDate is null;
+        _hadDate = ChosenDate is not null;
+        if (emptied && _calendar is not null)
+        {
+            await _calendar.ShowEmptyAsync();
+        }
+
         if (!firstRender || !RendererInfo.IsInteractive)
         {
             return;

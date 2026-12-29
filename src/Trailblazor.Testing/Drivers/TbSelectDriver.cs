@@ -169,32 +169,31 @@ public sealed class TbSelectDriver : TbFieldDriver
         await Choices.SetChosenAsync(Choosable, options, choose, async () =>
         {
             await OpenAsync();
-            // A single select closes with the choice, and reports it even when the choice removes the select.
+            // A single select closes with the choice, and reports the close even when the choice removes the select.
             closing = Choosable().Multiple ? null : _scripts.Select(_find().Id);
         });
-        if (!keepOpen && StillOpen())
-        {
-            await CloseAsync();
-        }
-        else if (closing is not null && !IsShown())
+        if (closing is not null && ShownId() != closing.ComboboxId)
         {
             await _scripts.InvokeAsync(() => closing.OnToggle(false));
         }
+        else if (!keepOpen && StillOpen())
+        {
+            await CloseAsync();
+        }
     }
 
-    private bool StillOpen() => IsShown() && IsOpen;
+    private bool StillOpen() => ShownId() is not null && IsOpen;
 
-    // The app can take the select away once it has the choice, as a grid's cell editor does.
-    private bool IsShown()
+    // The app can take the select away once it has the choice, as a grid's cell editor does, or show another instead.
+    private string? ShownId()
     {
         try
         {
-            _find();
-            return true;
+            return _find().Id;
         }
         catch (InvalidOperationException)
         {
-            return false;
+            return null;
         }
     }
 

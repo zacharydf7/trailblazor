@@ -1,7 +1,7 @@
 @* Each field starts empty, and its calendar opens on the season's first month. *@
 <TbStack>
     <TbDatePicker TDate="DateOnly" Label="Trail pass day" @bind-Value="_day" DefaultMonth="_opening" Clearable
-                  HelperText="The season opens in June." />
+                  HelperText="Next year's season opens in June." />
     <TbDateRangePicker TDate="DateOnly" Label="Hut stay" @bind-Value="_stay" DefaultMonth="_opening" Clearable />
     <TbDateTimePicker TDateTime="DateTime" Label="Guided hike" @bind-Value="_hike" DefaultMonth="_opening" Clearable />
 </TbStack>

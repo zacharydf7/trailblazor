@@ -39,9 +39,9 @@ public abstract partial class TbCalendarBase<[DynamicallyAccessedMembers(Dynamic
     /// <summary>Creates the calendar.</summary>
     protected TbCalendarBase() => _pick = new(date => () => PickAsync(date));
 
-    /// <summary>The month shown, as any date in it. It defaults to the value's month, or else today's or the
-    /// nearest that <see cref="Min"/> and <see cref="Max"/> allow, and follows the user as they move to other months;
-    /// bind it with <c>@bind-Month</c> to load what <see cref="DayTemplate"/> shows.</summary>
+    /// <summary>The month shown, as any date in it. It defaults to the value's month, or without a value to
+    /// today's, or the nearest month <see cref="Min"/> and <see cref="Max"/> allow. It follows the user as they move to
+    /// other months; bind it with <c>@bind-Month</c> to load what <see cref="DayTemplate"/> shows.</summary>
     [Parameter]
     public TDate? Month { get; set; }
 
@@ -346,6 +346,13 @@ public abstract partial class TbCalendarBase<[DynamicallyAccessedMembers(Dynamic
         _focus = Clamp(ShownDate ?? OpeningDate(Month, Today));
         _shown++;
         StateHasChanged();
+    }
+
+    // Once a date picker has lost its date, its calendar goes back to the month an empty one opens on.
+    internal Task ShowEmptyAsync()
+    {
+        ShowChosen();
+        return ReportMonthAsync();
     }
 
     private void ZoomOut()

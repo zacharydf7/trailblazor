@@ -565,6 +565,20 @@ public class TbDateRangePickerTests : BunitContext
         Assert.Equal([new DateOnly(2026, 9, 1), new DateOnly(2027, 5, 1)], months);
     }
 
+    [Theory]
+    [InlineData("2028-02-10", "2028-02-01")]
+    [InlineData("2026-01-10", "2027-05-01")]
+    public void DefaultMonth_ShouldGiveWayToTheNearestAllowedMonth_WhenMinRulesItOut(string min, string shown)
+    {
+        var months = new List<DateOnly?>();
+
+        RenderPicker(default, parameters => parameters.Add(picker => picker.DefaultMonth, new DateOnly(2027, 5, 31))
+            .Add(picker => picker.Min, DateOnly.Parse(min, CultureInfo.InvariantCulture))
+            .Add(picker => picker.MonthChanged, (DateOnly? month) => months.Add(month)));
+
+        Assert.Equal([DateOnly.Parse(shown, CultureInfo.InvariantCulture)], months);
+    }
+
     [Fact]
     public void MonthChanged_ShouldNotBeRaised_WhenStatic()
     {

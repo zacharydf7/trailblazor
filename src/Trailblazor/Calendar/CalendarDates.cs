@@ -107,7 +107,7 @@ internal static partial class CalendarDates
     public static DateOnly SameDayIn(DateOnly month, int day) =>
         new(month.Year, month.Month, Math.Min(day, DateTime.DaysInMonth(month.Year, month.Month)));
 
-    // The day an empty calendar starts on: today's day of the month to show, or today.
+    // The day an empty calendar starts on: the given month's day with today's number, or today when none is given.
     public static DateOnly OpeningDate<TDate>(TDate? month, DateOnly today) where TDate : struct =>
         month is { } shown ? SameDayIn(ToDate(shown), today.Day) : today;
 

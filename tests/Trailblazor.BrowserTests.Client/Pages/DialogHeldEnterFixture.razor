@@ -10,6 +10,7 @@
     <TbButton OnClick="Edit">Rename</TbButton>
     <TbPopconfirm Label="Clear notes" Title="Clear them all?" OnConfirm="@(() => _log += "cleared ")"
                   OnCancel="@(() => _log += "kept ")" />
+    <TbDateRangePicker TDate="DateOnly" Label="Closure" ValueChanged="@(_ => _log += "picked ")" />
 </div>
 <TbDialog @bind-Open="_open" Title="Rename trail">
     <TbButton OnClick="Save">Save</TbButton>

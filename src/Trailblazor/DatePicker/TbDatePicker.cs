@@ -16,6 +16,7 @@ public partial class TbDatePicker<[DynamicallyAccessedMembers(DynamicallyAccesse
     private bool _open;
     private bool _lastOpen;
     private TbCalendar<TDate>? _calendar;
+    private bool _hadDate;
 
     /// <summary>Whether the calendar is open. Bind it with <c>@bind-Open</c> to open or close it from code; only a new
     /// value from the parent opens or closes it, so a render that passes the same value again leaves the user's
@@ -196,6 +197,18 @@ public partial class TbDatePicker<[DynamicallyAccessedMembers(DynamicallyAccesse
 
     // The picker sets the date when a day is picked, so the calendar's own copy needs no handling.
     private static Task KeepCalendarValue(TDate? date) => Task.CompletedTask;
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        var emptied = _hadDate && Value is null;
+        _hadDate = Value is not null;
+        if (emptied && _calendar is not null)
+        {
+            await _calendar.ShowEmptyAsync();
+        }
+    }
 
     private async Task OnOpenChangedAsync(bool open)
     {

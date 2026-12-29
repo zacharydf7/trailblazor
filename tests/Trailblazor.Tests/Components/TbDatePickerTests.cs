@@ -382,6 +382,22 @@ public class TbDatePickerTests : BunitContext
             new DateOnly(2026, 6, 1), new DateOnly(2027, 9, 1)], months);
     }
 
+    [Theory]
+    [InlineData(null, "2026-06-01")]
+    [InlineData("2027-09-20", "2027-09-01")]
+    public void Clear_ShouldShowTheDefaultMonthOrTodays_WhenTheFieldStartedWithADate(string? month, string shown)
+    {
+        var months = new List<DateOnly?>();
+        var cut = RenderPicker(new DateOnly(2019, 6, 3), parameters => parameters.Add(picker => picker.Clearable, true)
+            .Add(picker => picker.DefaultMonth,
+                month is null ? null : DateOnly.Parse(month, CultureInfo.InvariantCulture))
+            .Add(picker => picker.MonthChanged, (DateOnly? changed) => months.Add(changed)));
+
+        cut.Find("[data-part=clear]").Click();
+
+        Assert.Equal([new DateOnly(2019, 6, 1), DateOnly.Parse(shown, CultureInfo.InvariantCulture)], months);
+    }
+
     private IRenderedComponent<TbDatePicker<DateOnly>> RenderPicker(DateOnly? value,
         Action<ComponentParameterCollectionBuilder<TbDatePicker<DateOnly>>>? configure = null) =>
         Render<TbDatePicker<DateOnly>>(parameters =>

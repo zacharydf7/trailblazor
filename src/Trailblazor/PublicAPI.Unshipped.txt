@@ -1,5 +1,6 @@
 #nullable enable
 const Trailblazor.TbStrings.PdfViewerDarkPages = "PdfViewer.DarkPages" -> string!
+override Trailblazor.TbDatePicker<TDate>.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 Trailblazor.TbAutocomplete<TValue>.ItemKeywords.get -> System.Func<TValue, System.Collections.Generic.IEnumerable<string!>!>?
 Trailblazor.TbAutocomplete<TValue>.ItemKeywords.set -> void
 Trailblazor.TbDataGrid<TItem>.ReplaceItem(TItem item) -> bool

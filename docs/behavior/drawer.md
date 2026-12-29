@@ -7,6 +7,7 @@ Familiar apps: the filter panel on a shop's search results, and the share sheet 
 ## Keyboard
 
 - [x] Opening a drawer moves focus to its first field. `DrawerTests.Drawer_ShouldCloseAndGiveFocusBack_WhenEscapeIsPressed`
+- [x] An Enter held on the button that opens a drawer doesn't press anything in it, as in a dialog. `DialogHeldEnterTests.Dialog_ShouldStayOpen_WhenEnterIsHeldOnTheButtonThatOpensIt`
 - [x] Escape closes the drawer and gives focus back to the button that opened it. `DrawerTests.Drawer_ShouldCloseAndGiveFocusBack_WhenEscapeIsPressed`
 - [x] A `Busy` drawer turns off its close button, and Escape and the backdrop leave it open, as a dialog does; setting `Open` to false still closes it. `TrailblazorMarkupTests.Dialog_ShouldReadBusyAndRefuseToDismiss_WhenTheDrawerIsBusy`, `OverlayExampleTests.DrawerCanDismissExample_ShouldStayBusyUntilTheNoteIsSaved_WhenSaveIsClicked`, `TbDialogTests.Busy_ShouldStillLetTheParentCloseTheDialog_WhenOpenTurnsFalse`
 - [x] Tab never reaches the page behind a modal drawer, which is a modal dialog. `DialogTests.Dialog_ShouldFocusTheFirstFieldAndKeepFocusOffThePage_WhenModal`

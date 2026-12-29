@@ -476,6 +476,22 @@ public abstract partial class BrowserTest(BrowserFixture fixture) : IAsyncDispos
         }
     }
 
+    // Each down of a key that's still down is a repeat, sent here after the shortest delay Windows has and then as often
+    // as Windows sends them. The wait lets anything the last repeats started reach the page.
+    protected static async Task HoldEnterAsync(IPage page)
+    {
+        await page.Keyboard.DownAsync("Enter");
+        await page.WaitForTimeoutAsync(250);
+        for (var repeat = 0; repeat < 15; repeat++)
+        {
+            await page.Keyboard.DownAsync("Enter");
+            await page.WaitForTimeoutAsync(33);
+        }
+
+        await page.Keyboard.UpAsync("Enter");
+        await page.WaitForTimeoutAsync(300);
+    }
+
     // Every policy issue the test's pages and windows reported so far in Chromium, whatever caused it.
     protected string[] PolicyIssues()
     {
