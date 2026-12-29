@@ -587,7 +587,7 @@ public partial class TbDataGrid<TItem>
     // What is being edited: one cell, or in row mode every editable cell of a row, starting in one.
     private sealed class GridEdit(TItem item, object key, TbColumnBase<TItem> start, IReadOnlyList<CellEdit> cells)
     {
-        public TItem Item { get; } = item;
+        public TItem Item { get; set; } = item;
 
         public object Key { get; } = key;
 

@@ -21796,6 +21796,17 @@ public static class ExampleCatalog
                     + "WebAssembly page sends it. The [data grid from a database](recipes/grid-from-database) recipe "
                     + "runs it over EF Core.",
                     typeof(DataGridServerExample)),
+                new("replace-item", "One changed row", "After a dialog changes one row of a `DataProvider`, "
+                    + "`ReplaceItem` shows the new item in place of the one with the same `KeySelector` key, and the "
+                    + "grid doesn't ask for its rows again.\n\n"
+                    + "- The row keeps its place, its selection and its open details. Its new values may sort or "
+                    + "filter it elsewhere, and totals may change; call `RefreshAsync` instead when that matters.\n"
+                    + "- It returns false when the row isn't loaded, as when the user has gone to another page.\n"
+                    + "- It replaces a loaded child row of a tree grid with `LoadChildren` too. For a grid with "
+                    + "`Items`, replace the item in the collection and set a new one, or call `RefreshAsync`.\n"
+                    + "- An item changed in place, such as an entity the page edits, draws again with a `RowVersion` "
+                    + "or `RenderRows()`; see [Cells that read page state](components/data-grid#page-state).",
+                    typeof(DataGridReplaceItemExample)),
                 new("select-matching", "Select every matching row", "With a `DataProvider` and `Multiple` "
                     + "selection, bind `AllMatching` and the header's checkbox selects every row that matches the "
                     + "filters, search and `Query`, on every page, not just the rows loaded. A virtualized grid gets "

@@ -1,0 +1,53 @@
+@* A dialog changes one row of a server's page, and the grid shows the change without asking for the page again. *@
+<TbDataGrid @ref="_grid" TItem="Trail" DataProvider="LoadTrailsAsync" AriaLabel="Trail conditions"
+            KeySelector="trail => trail.Id" PageSize="3">
+    <TbColumn Field="trail => trail.Name" Sortable />
+    <TbColumn Field="trail => trail.Condition" Sortable />
+    <TbActionColumn TItem="Trail" Title="Actions">
+        <TbRowAction TItem="Trail" Label="Report" OnClick="Report" />
+    </TbActionColumn>
+</TbDataGrid>
+
+<TbDialog @bind-Open="_reporting" Title="@($"Report on {_trail?.Name}")" Size="DialogSize.Small">
+    <TbTextField Label="Condition" @bind-Value="_condition" />
+    <TbDialogActions>
+        <TbButton Variant="Variant.Text" OnClick="() => _reporting = false">Cancel</TbButton>
+        <TbButton OnClick="Save">Save</TbButton>
+    </TbDialogActions>
+</TbDialog>
+
+@code {
+    // Stands in for the server's rows.
+    private readonly List<Trail> _trails =
+    [
+        new(1, "Pine Hollow loop", "Dry"), new(2, "Eagle Ridge traverse", "Icy above the pass"),
+        new(3, "Cedar Flats", "Muddy"), new(4, "Fern Gully", "Dry"),
+    ];
+
+    private TbDataGrid<Trail>? _grid;
+    private Trail? _trail;
+    private string? _condition;
+    private bool _reporting;
+
+    private async Task<GridResult<Trail>> LoadTrailsAsync(GridRequest request, CancellationToken cancel)
+    {
+        await Task.Delay(800, cancel);
+        return await request.ToResultAsync(_trails.AsQueryable(), trail => trail.Id,
+            rows => Task.FromResult(rows.Count()), rows => Task.FromResult(rows.ToList()));
+    }
+
+    private void Report(Trail trail)
+    {
+        (_trail, _condition, _reporting) = (trail, trail.Condition, true);
+    }
+
+    private void Save()
+    {
+        var changed = _trail! with { Condition = _condition ?? "" };
+        _trails[_trails.FindIndex(trail => trail.Id == changed.Id)] = changed;
+        _grid!.ReplaceItem(changed);
+        _reporting = false;
+    }
+
+    private sealed record Trail(int Id, string Name, string Condition);
+}

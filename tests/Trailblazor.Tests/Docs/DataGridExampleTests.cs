@@ -339,6 +339,21 @@ public class DataGridExampleTests : DocsTest
     }
 
     [Fact]
+    public async Task ReplaceItemExample_ShouldShowTheReportWithoutALoad_WhenItIsSaved()
+    {
+        var cut = Render<DataGridReplaceItemExample>();
+        var trails = cut.Tb().Grid("Trail conditions");
+        await trails.WaitForRowsAsync();
+        await trails.ChooseRowActionAsync("Eagle Ridge traverse", "Report");
+
+        await cut.Tb().TextField("Condition").EnterAsync("Clear");
+        await cut.Tb().Button("Save").ClickAsync();
+
+        Assert.False(trails.IsBusy);
+        Assert.Equal("Clear", trails.Cell("Eagle Ridge traverse", "Condition").TextContent.Trim());
+    }
+
+    [Fact]
     public void ComponentPage_ShouldGroupTheKeysAndKeepFeaturesOutOfAccessibility_WhenShowingTheDataGrid()
     {
         var cut = ComponentPage("data-grid");

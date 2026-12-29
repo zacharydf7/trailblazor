@@ -34,6 +34,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private List<TItem> _rows = [];
     // The lines the grid draws, its rows and its groups' headings, each with its place among all the lines.
     private List<GridLine> _lines = [];
+    // The lines Virtualize holds of a provider's rows, and draws from this list whenever the grid renders.
+    private List<GridLine> _windowLines = [];
     // The index, among all rows, of the first row a virtualized grid's provider last loaded.
     private int _rowsStart;
     private Virtualize<GridLine>? _virtualize;
@@ -1313,6 +1315,107 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         StateHasChanged();
     }
 
+    /// <summary>Shows a new item in place of the loaded one with the same <see cref="KeySelector"/> key, without
+    /// loading the rows again, such as after a dialog changes one row of a <see cref="DataProvider"/>. Returns false when no
+    /// loaded row has the key, as when the user has gone to another page. The row keeps its place, its selection and
+    /// its open details, even when its new values would sort or filter it elsewhere, and totals and counts stay as they
+    /// were, until the rows next load. A change not yet saved stays, and is saved with the new item. It replaces rows
+    /// from the <see cref="DataProvider"/> or <see cref="LoadChildren"/>; for a row in <see cref="Items"/>, replace it
+    /// there. After changing the same item in place, call <see cref="RenderRows"/> instead.</summary>
+    /// <exception cref="InvalidOperationException">The grid has no <see cref="KeySelector"/>, or the row comes from
+    /// <see cref="Items"/>.</exception>
+    public bool ReplaceItem(TItem item)
+    {
+        if (KeySelector is null)
+        {
+            throw new InvalidOperationException($"{nameof(ReplaceItem)} finds the row by its key, so give the " +
+                $"{nameof(TbDataGrid<TItem>)} a {nameof(KeySelector)}, such as item => item.Id.");
+        }
+
+        var key = KeyOf(item);
+        if (!ReplaceLoaded(key, item))
+        {
+            // Only a tree grid's loaded children can be missing from Items.
+            if (Items is not null && (LoadChildren is null || _treeItems.ContainsKey(key)))
+            {
+                throw new InvalidOperationException($"{nameof(ReplaceItem)} replaces rows the grid loaded, and this " +
+                    $"grid's are in {nameof(Items)}; replace the item there, and set a new collection or call " +
+                    $"{nameof(RefreshAsync)}.");
+            }
+
+            return false;
+        }
+
+        // A closed group's or parent's rows aren't shown, but can be selected or changed.
+        TakeReloadedItems([item]);
+        if (_expanded.ContainsKey(key))
+        {
+            _expanded[key] = item;
+        }
+
+        if (_openParents.ContainsKey(key))
+        {
+            _openParents[key] = item;
+        }
+
+        if (_edit is { } edit && Equals(edit.Key, key))
+        {
+            edit.Item = item;
+        }
+
+        StateHasChanged();
+        return true;
+    }
+
+    // The loaded rows are in the lines shown or, in a grouped grid or a tree, in the lists those lines come from, which
+    // hold the rows of closed groups and parents too.
+    private bool ReplaceLoaded(object key, TItem item)
+    {
+        if (!IsTree && !ProvidesGroups)
+        {
+            if (DataProvider is null || !Replace(_lines))
+            {
+                return false;
+            }
+
+            Replace(_windowLines);
+            ShowLines(_lines);
+            return true;
+
+            bool Replace(List<GridLine> lines)
+            {
+                var at = lines.FindIndex(line => Equals(KeyOf(line.Item), key));
+                if (at >= 0)
+                {
+                    lines[at] = lines[at] with { Item = item };
+                }
+
+                return at >= 0;
+            }
+        }
+
+        foreach (var rows in (IEnumerable<List<TItem>>)
+            [_providerRows, .. _loadedChildren.Values, .. _groupContents.Values.Select(contents => contents.Rows)])
+        {
+            if (rows.FindIndex(row => Equals(KeyOf(row), key)) is var at and >= 0)
+            {
+                rows[at] = item;
+                if (IsTree)
+                {
+                    ArrangeTree();
+                }
+                else
+                {
+                    ShowProviderGroups();
+                }
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Goes to the page that holds this item's row, found by its <see cref="KeySelector"/> key, and scrolls
     /// the row into view. With a <see cref="DataProvider"/>, only a row on the current page can be found or, when
     /// <see cref="Virtualize"/> is set, only a loaded row. With <see cref="LoadChildren"/>, only a row whose parents
@@ -1582,8 +1685,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         }
 
         StateHasChanged();
+        _windowLines = [.. rows.Select((row, index) => new GridLine(row, request.StartIndex + index))];
         // Virtualize sizes its scroll by the count, so while more rows follow, the count runs a page past those loaded.
-        return new(rows.Select((row, index) => new GridLine(row, request.StartIndex + index)),
+        return new(_windowLines,
             CountUnknown ? _reach.VirtualizeCount(request.Count) : _total);
     }
 
