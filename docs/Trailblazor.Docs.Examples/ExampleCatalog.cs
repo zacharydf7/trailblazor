@@ -10685,6 +10685,9 @@ public static class ExampleCatalog
                     + "- `RecurrenceSeries` makes each change in one line: `Exclude` takes the occurrence out of the "
                     + "series so it can be saved on its own; `SplitAt` ends the series before it and starts a new "
                     + "one; and `MoveAll` moves the whole series, as `OnMove` does here.\n"
+                    + "- A `RecurrenceSeries` [goes to JSON and back](guides/recurring-events#json), so an API can "
+                    + "send an event with its series, and a `PrerenderKey` "
+                    + "[keeps it](components/scheduler#prerendered-events).\n"
                     + "- A `DataProvider` that expands its own series marks its occurrences with `ItemRecurring` "
                     + "instead, as the walks in Loading events are.", typeof(SchedulerRecurringExample)),
                 new("timeline", "Timeline", "The timeline view shows a row for each of the `Resources`, such as the "
@@ -11026,10 +11029,9 @@ public static class ExampleCatalog
                     + "With WebAssembly or Auto rendering, anyone can read them there, so give the scheduler events "
                     + "of a type made for showing, with nothing a user shouldn't see.") { Pitfall = true },
                 new("Events that don't come back from JSON as they went in aren't kept under a `PrerenderKey`: the "
-                    + "scheduler logs a warning as it prerenders and asks the provider again. An event that holds a "
-                    + "`RecurrenceSeries` is one of them, since a series can't be read back. Give the event the "
-                    + "rule's text, the zone's id and any removed and moved occurrences instead, and make the series "
-                    + "in `ItemRecurrence`.")
+                    + "scheduler logs a warning as it prerenders and asks the provider again. A property with a private "
+                    + "setter is lost that way, and so is one with no setter that no constructor takes, unless it is "
+                    + "computed from the others.")
                     { Pitfall = true },
                 new("While a `DataProvider` loads, or after it fails, the grid shows no events for the new period. In "
                     + "the timeline, the same goes for rows a scroll brings into view."),
@@ -16943,7 +16945,9 @@ public static class ExampleCatalog
                     + "`StartDate` is the series' first day, which a new rule starts from: its weekday for a weekly "
                     + "rule, its day of the month for a monthly one, and an end three months later. `TimeZone` is the "
                     + "series' zone, so an end date is written as the last moment of that day there, in UTC, as RFC "
-                    + "5545 asks. The text under this one reads the next walks back with `Recurrence`.",
+                    + "5545 asks. The text under this one reads the next walks back with `Recurrence`.\n\n"
+                    + "In JSON, a `Recurrence` is [the same RRULE string](guides/recurring-events#json) the editor "
+                    + "binds.",
                     typeof(RecurrenceEditorExample)),
                 new("in-a-form", "In a form", "In a [form](components/form) or an `EditForm`, the editor's value is "
                     + "validated with the form's other fields, and its own fields stay out of the form. `Required` "

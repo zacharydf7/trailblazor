@@ -10,6 +10,7 @@
         <TbTableOfContentsItem TargetId="scheduler" Text="In a scheduler" />
         <TbTableOfContentsItem TargetId="data-provider" Text="In a scheduler's data provider" />
         <TbTableOfContentsItem TargetId="exceptions" Text="Removed and moved occurrences" />
+        <TbTableOfContentsItem TargetId="json" Text="Sending a series as JSON" />
         <TbTableOfContentsItem TargetId="this-and-following" Text="This and following" />
         <TbTableOfContentsItem TargetId="clock-changes" Text="Clock changes" />
         <TbTableOfContentsItem TargetId="supported" Text="What's supported" />
@@ -143,6 +144,35 @@
         </ul>
         <CodeBlock Label="One occurrence removed and one moved" Code="@Exceptions" />
 
+        <DocsHeading Id="json" Text="Sending a series as JSON" Class="docs-section" />
+        <TbText>
+            <code>System.Text.Json</code> writes and reads a <code>Recurrence</code> and a
+            <code>RecurrenceSeries</code> with nothing to register, so an API can send an event with its series, and a
+            scheduler with a <a href="components/scheduler#prerendered-events"><code>PrerenderKey</code></a> can keep
+            it. The metadata a <code>JsonSerializerContext</code> generates works too, which is what a trimmed app
+            needs.
+        </TbText>
+        <ul>
+            <li>A <code>Recurrence</code> is its RRULE text, as <code>ToString</code> writes it.</li>
+            <li>
+                A <code>RecurrenceSeries</code> is an object with its <code>Rule</code>, <code>Start</code>,
+                <code>Length</code>, <code>TimeZone</code> and <code>Exceptions</code>, named by the serializer's
+                naming policy. ASP.NET Core's default gives <code>rule</code> and <code>timeZone</code>, as below. JSON
+                without <code>Exceptions</code> gives a series that has none.
+            </li>
+            <li>
+                The zone is its IANA ID. One with a Windows ID, such as <code>Eastern Standard Time</code>, is written
+                as <code>America/New_York</code>. A custom zone with no IANA ID is written as its own ID, which can't
+                be read back unless the system knows it. For a zone in a type of your own, put
+                <code>[JsonConverter(typeof(TimeZoneJsonConverter))]</code> on the property.
+            </li>
+            <li>
+                A rule that can't be read, a zone the system doesn't know or a missing part throws a
+                <code>JsonException</code> that names it.
+            </li>
+        </ul>
+        <CodeBlock Label="A series in JSON" Code="@Json" Language="CodeLanguage.Json" />
+
         <DocsHeading Id="this-and-following" Text="This and following" Class="docs-section" />
         <TbText>
             To change an occurrence and every one after it, split the series there. <code>Split</code> returns the
@@ -275,6 +305,19 @@
         var march = weekly.Occurrences(start, newYork, from, to);
         // Every Monday and Wednesday at 9:00 New York time: 14:00 UTC until the clocks
         // go forward on March 14, and 13:00 UTC after.
+        """;
+
+    private const string Json = """
+        {
+          "rule": "FREQ=WEEKLY;BYDAY=MO,WE",
+          "start": "2027-03-01T09:00:00-05:00",
+          "length": "01:00:00",
+          "timeZone": "America/New_York",
+          "exceptions": {
+            "excluded": ["2027-03-03T09:00:00-05:00"],
+            "changed": { "2027-03-08T09:00:00-05:00": "2027-03-08T14:00:00-05:00" }
+          }
+        }
         """;
 
     private const string Move = """

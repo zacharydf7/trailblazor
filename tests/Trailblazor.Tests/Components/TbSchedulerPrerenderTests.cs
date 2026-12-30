@@ -124,9 +124,41 @@ public class TbSchedulerPrerenderTests : BunitContext
         Assert.Contains("private setter", WarningFor(Closed.From(At(9)), closed => closed.Start));
 
     [Fact]
-    public void PrerenderKey_ShouldKeepNothingAndWarn_WhenAnEventHoldsARecurrenceSeries() =>
-        Assert.Contains("can't be written to JSON and read back", WarningFor(new Repeating(At(9),
-            new(Recurrence.Parse("FREQ=DAILY"), At(9), TimeSpan.FromHours(1), TimeZoneInfo.Utc)), walk => walk.Start));
+    public void PrerenderKey_ShouldKeepNothingAndWarn_WhenAnEventCannotBeReadFromJson() =>
+        Assert.Contains("can't be written to JSON and read back", WarningFor(new Unreadable(At(9)), day => day.Start));
+
+    [Fact]
+    public void PrerenderKey_ShouldShowTheKeptSeriesAndNotAskAgain_WhenAnEventHoldsARecurrenceSeries()
+    {
+        _ = State;
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+        RenderSeries();
+        State.TriggerOnPersisting();
+        SetRendererInfo(new RendererInfo("Server", isInteractive: true));
+
+        var cut = RenderSeries();
+
+        Assert.Single(_asked);
+        Assert.Equal(["Rounds"], cut.Tb().Scheduler("Rounds").Events);
+    }
+
+    // Rounds every day from June 1, shown on June 9.
+    private IRenderedComponent<TbScheduler<Repeating>> RenderSeries() =>
+        Render<TbScheduler<Repeating>>(parameters => parameters.Add(scheduler => scheduler.AriaLabel, "Rounds")
+            .Add(scheduler => scheduler.View, SchedulerView.Day).Add(scheduler => scheduler.Date, June9)
+            .Add(scheduler => scheduler.TimeZone, TimeZoneInfo.Utc)
+            .Add(scheduler => scheduler.ItemStart, rounds => rounds.Start)
+            .Add(scheduler => scheduler.ItemEnd, rounds => rounds.Start.AddHours(1))
+            .Add(scheduler => scheduler.ItemText, _ => "Rounds")
+            .Add(scheduler => scheduler.ItemRecurrence, rounds => rounds.Series)
+            .Add(scheduler => scheduler.ItemOccurrence, (_, start, _) => new(start, null))
+            .Add(scheduler => scheduler.PrerenderKey, "rounds")
+            .Add(scheduler => scheduler.DataProvider, (request, _) =>
+            {
+                _asked.Add(request);
+                return Task.FromResult<IEnumerable<Repeating>>([new(At(9).AddDays(-8), new(
+                    Recurrence.Parse("FREQ=DAILY"), At(9).AddDays(-8), TimeSpan.FromHours(1), TimeZoneInfo.Utc))]);
+            }));
 
     [Fact]
     public void PrerenderJson_ShouldKeepTheEventsThroughTheAppsMetadata_WhenItIsSet()
@@ -210,5 +242,11 @@ public class TbSchedulerPrerenderTests : BunitContext
         public static Closed From(DateTimeOffset start) => new() { Start = start };
     }
 
-    private sealed record Repeating(DateTimeOffset Start, RecurrenceSeries Series);
+    // Its constructor's parameter matches no property, so JSON can't read it back.
+    private sealed class Unreadable(DateTimeOffset opens)
+    {
+        public DateTimeOffset Start => opens;
+    }
+
+    private sealed record Repeating(DateTimeOffset Start, RecurrenceSeries? Series);
 }

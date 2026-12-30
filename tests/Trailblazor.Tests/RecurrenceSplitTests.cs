@@ -20,6 +20,18 @@ public class RecurrenceSplitTests
     }
 
     [Fact]
+    public void Split_ShouldKeepTheLastOccurrenceBeforeOnceTheRuleIsWritten_WhenTheStartHasPartOfASecond()
+    {
+        var start = Start.AddMilliseconds(250);
+
+        var split = Recurrence.Parse("FREQ=DAILY").Split(start, NewYork, start.AddDays(3));
+
+        Assert.Equal("FREQ=DAILY;UNTIL=20270303T140001Z", split.Before!.ToString());
+        var read = Recurrence.Parse(split.Before.ToString());
+        Assert.Equal(3, read.Occurrences(start, NewYork, start, start.AddDays(9)).Count);
+    }
+
+    [Fact]
     public void Split_ShouldShareTheCountOut_WhenTheRuleHasOne()
     {
         var recurrence = Recurrence.Parse("FREQ=DAILY;COUNT=10");

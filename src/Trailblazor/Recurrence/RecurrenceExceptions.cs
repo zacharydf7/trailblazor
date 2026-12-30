@@ -7,10 +7,14 @@ public sealed class RecurrenceExceptions
     internal static readonly RecurrenceExceptions None = new();
 
     /// <summary>The starts the rule gives the occurrences that were removed, as <c>EXDATE</c> lists them.</summary>
-    public IReadOnlyCollection<DateTimeOffset> Excluded { get; init; } = [];
+    // Source-generated JSON code sets a property to null when the JSON leaves it out.
+    public IReadOnlyCollection<DateTimeOffset> Excluded { get; init => field = value ?? []; } = [];
 
     /// <summary>The occurrences that were moved: the start the rule gives each, its <c>RECURRENCE-ID</c>, with the
     /// start it has now.</summary>
-    public IReadOnlyDictionary<DateTimeOffset, DateTimeOffset> Changed { get; init; } =
-        new Dictionary<DateTimeOffset, DateTimeOffset>();
+    public IReadOnlyDictionary<DateTimeOffset, DateTimeOffset> Changed
+    {
+        get;
+        init => field = value ?? new Dictionary<DateTimeOffset, DateTimeOffset>();
+    } = new Dictionary<DateTimeOffset, DateTimeOffset>();
 }

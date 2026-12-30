@@ -1,19 +1,37 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
 namespace Trailblazor;
 
 /// <summary>A recurring event: its <see cref="Recurrence"/> rule, when its first occurrence starts, how long each
 /// occurrence lasts, the zone it repeats in and its removed and moved occurrences. <see cref="Occurrences"/> lists when
 /// it happens, and <see cref="Exclude"/>, <see cref="SplitAt"/> and <see cref="MoveAll"/> make the change each
 /// <see cref="RecurrenceScope"/> asks for, so an app saves a user's move in a few lines. A scheduler's
-/// <c>ItemRecurrence</c> returns one for each series it shows.</summary>
+/// <c>ItemRecurrence</c> returns one for each series it shows. <c>System.Text.Json</c> writes a series and reads it back,
+/// with the rule as its RRULE text and the zone as its IANA ID.</summary>
 /// <param name="Rule">How the event repeats.</param>
 /// <param name="Start">When the first occurrence starts. Each occurrence keeps its wall time in
 /// <paramref name="TimeZone"/>.</param>
 /// <param name="Length">How long each occurrence lasts.</param>
 /// <param name="TimeZone">The zone the series repeats in, such as the one it was created in.</param>
-public sealed record RecurrenceSeries(Recurrence Rule, DateTimeOffset Start, TimeSpan Length, TimeZoneInfo TimeZone)
+public sealed record RecurrenceSeries([property: JsonRequired] Recurrence Rule,
+    [property: JsonRequired] DateTimeOffset Start,
+    [property: JsonRequired, JsonIgnore(Condition = JsonIgnoreCondition.Never)] TimeSpan Length,
+    [property: JsonRequired, JsonConverter(typeof(TimeZoneJsonConverter))] TimeZoneInfo TimeZone) : IJsonOnDeserialized
 {
     /// <summary>The occurrences removed or moved; none unless set.</summary>
-    public RecurrenceExceptions Exceptions { get; init; } = RecurrenceExceptions.None;
+    // Source-generated JSON code sets a property to null when the JSON leaves it out.
+    public RecurrenceExceptions Exceptions { get; init => field = value ?? RecurrenceExceptions.None; } =
+        RecurrenceExceptions.None;
+
+    // A required part must be there, but the serializer takes null for it.
+    void IJsonOnDeserialized.OnDeserialized()
+    {
+        if (Rule is null || TimeZone is null)
+        {
+            throw new JsonException($"A series in JSON must have a {(Rule is null ? nameof(Rule) : nameof(TimeZone))}.");
+        }
+    }
 
     /// <summary>Lists the occurrences that overlap a range, in order of their starts: those that start in it, and
     /// those that start before it and run into it.</summary>

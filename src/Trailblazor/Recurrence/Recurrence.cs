@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
 
 namespace Trailblazor;
 
@@ -6,7 +7,8 @@ namespace Trailblazor;
 /// weekly, monthly or yearly, <c>INTERVAL</c>, <c>COUNT</c> or <c>UNTIL</c>, <c>BYDAY</c>, <c>BYMONTHDAY</c>,
 /// <c>BYMONTH</c>, <c>BYSETPOS</c> and <c>WKST</c>. <see cref="Parse"/> reads an RRULE, <see cref="ToString"/>
 /// writes one, and <see cref="Occurrences"/> lists when the event happens. It needs no component, so it works in a
-/// data provider or on a server.</summary>
+/// data provider or on a server. <c>System.Text.Json</c> writes it as its RRULE text and reads it back.</summary>
+[JsonConverter(typeof(RecurrenceJsonConverter))]
 public sealed class Recurrence
 {
     /// <summary>The most occurrences <see cref="Occurrences"/> returns at once: 10,000. A range that holds more
@@ -201,7 +203,7 @@ public sealed class Recurrence
             else
             {
                 var before = last is null ? null
-                    : WithEnd(Count is null ? null : earlier, Count is null ? last.Value.UtcDateTime : null);
+                    : WithEnd(Count is null ? null : earlier, Count is null ? WholeSecond(last.Value.UtcDateTime) : null);
                 // The same instant at the rule's wall time, so a split where a gap moved an occurrence keeps the time.
                 var followingStart = new DateTimeOffset(wall, wall - occurrence.UtcDateTime);
                 return new(before, Share(exceptions, original => original < at), WithEnd(Count - earlier, Until),
@@ -211,6 +213,10 @@ public sealed class Recurrence
 
         throw new ArgumentException("The series has no occurrence that starts then.", nameof(at));
     }
+
+    // Rounds up, since an UNTIL is written in whole seconds and would otherwise leave out an occurrence a fraction later.
+    private static DateTime WholeSecond(DateTime time) =>
+        time.AddTicks((TimeSpan.TicksPerSecond - time.Ticks % TimeSpan.TicksPerSecond) % TimeSpan.TicksPerSecond);
 
     /// <summary>Writes the rule as an RRULE value, such as <c>FREQ=MONTHLY;BYDAY=-1FR</c>, which
     /// <see cref="Parse"/> reads back. Parts that are at their defaults, such as <c>INTERVAL=1</c>, are left

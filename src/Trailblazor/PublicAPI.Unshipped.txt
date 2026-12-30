@@ -1,6 +1,8 @@
 #nullable enable
 Trailblazor.MarkdownEditorLabels.Image.get -> string?
 Trailblazor.MarkdownEditorLabels.Image.init -> void
+Trailblazor.RecurrenceJsonConverter
+Trailblazor.RecurrenceJsonConverter.RecurrenceJsonConverter() -> void
 Trailblazor.TbButton.LoadingLabel.get -> string?
 Trailblazor.TbButton.LoadingLabel.set -> void
 Trailblazor.DatePickerLabels.Presets.get -> string?
@@ -50,6 +52,8 @@ Trailblazor.TbTransferList<TItem>.ItemKeywords.get -> System.Func<TItem, System.
 Trailblazor.TbTransferList<TItem>.ItemKeywords.set -> void
 Trailblazor.TbTransferList<TItem>.Reorderable.get -> bool
 Trailblazor.TbTransferList<TItem>.Reorderable.set -> void
+Trailblazor.TimeZoneJsonConverter
+Trailblazor.TimeZoneJsonConverter.TimeZoneJsonConverter() -> void
 Trailblazor.TransferListLabels.MoveDown.get -> string?
 Trailblazor.TransferListLabels.MoveDown.init -> void
 Trailblazor.TransferListLabels.MoveUp.get -> string?
@@ -62,6 +66,8 @@ const Trailblazor.TbStrings.PaginationRange = "Pagination.Range" -> string!
 override Trailblazor.DatePreset<TDate>.Equals(object? obj) -> bool
 override Trailblazor.DatePreset<TDate>.GetHashCode() -> int
 override Trailblazor.DatePreset<TDate>.ToString() -> string!
+override Trailblazor.RecurrenceJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> Trailblazor.Recurrence!
+override Trailblazor.RecurrenceJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, Trailblazor.Recurrence! value, System.Text.Json.JsonSerializerOptions! options) -> void
 override Trailblazor.TbInPlaceEditor<TValue>.OnParametersSetAsync() -> System.Threading.Tasks.Task!
 override Trailblazor.TbMarkdownEditor.OnParametersSet() -> void
 Trailblazor.MarkdownEditorLabels.CharactersLeft.get -> string?
@@ -170,5 +176,7 @@ Trailblazor.TbSubMenu.DisabledReason.get -> string?
 Trailblazor.TbSubMenu.DisabledReason.set -> void
 Trailblazor.TbTab.DisabledReason.get -> string?
 Trailblazor.TbTab.DisabledReason.set -> void
+override Trailblazor.TimeZoneJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> System.TimeZoneInfo!
+override Trailblazor.TimeZoneJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, System.TimeZoneInfo! value, System.Text.Json.JsonSerializerOptions! options) -> void
 static Trailblazor.DatePreset<TDate>.operator !=(Trailblazor.DatePreset<TDate>? left, Trailblazor.DatePreset<TDate>? right) -> bool
 static Trailblazor.DatePreset<TDate>.operator ==(Trailblazor.DatePreset<TDate>? left, Trailblazor.DatePreset<TDate>? right) -> bool

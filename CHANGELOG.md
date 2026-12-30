@@ -196,6 +196,7 @@ from both.
 
 #### 2027-01-02
 
+- `System.Text.Json` now reads a `Recurrence` and a `RecurrenceSeries` back, through the new `RecurrenceJsonConverter` and `TimeZoneJsonConverter`, with nothing to register. In JSON, a `Recurrence` is now its RRULE text, such as `"FREQ=DAILY"`, where it used to be an object with each part, and a series' zone is its IANA ID. A scheduler with a `PrerenderKey` now keeps events that hold a series. When a series starts at a fraction of a second, splitting it ends the old one at the next whole second, so its last occurrence isn't lost once the rule is written (#1227).
 - Holding Enter or Space on a `TbSelect` or `TbMultiSelect` opens its list or chooses, once. Before, the key's repeats opened a select's list, chose the first option and opened it again, over and over, and changed a multi-select's option back and forth. In `TbCascader`, `TbAutocomplete`, `TbTagInput`, `TbMentionInput` and a rich text editor's mentions and slash commands, an Enter still held after it opens a list, chooses or adds a tag no longer goes on to choose in the next list, submit the form or start new lines (#1136).
 - A held step button of `TbNumberField` pauses while the pointer is off it, where it used to keep stepping. When the field turns off during the hold, as in a form that's disabled while it saves, the steps no longer start again once it's back on (#1114).
 - In `TbCommandPalette`, a search for an emoji no longer matches two other emojis that each share one of its two UTF-16 code units (#1115).
