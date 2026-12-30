@@ -1,0 +1,47 @@
+<TbStack Gap="3">
+    <TbScheduler TEvent="Rental" AriaLabel="Canoe rentals" Items="_rentals" Date="Week" TimeZone="LakeTime"
+                 ItemStart="rental => rental.Start" ItemEnd="rental => rental.End" ItemText="rental => rental.Party"
+                 ItemMovable="rental => !rental.Paid" OnMove="Move">
+        <ItemMenuTemplate Context="rental">
+            <TbMenuItem OnClick="() => Repeat(rental)">Repeat the next day</TbMenuItem>
+            <TbMenuItem Tone="Tone.Danger" OnClick="() => Delete(rental)">Delete</TbMenuItem>
+        </ItemMenuTemplate>
+    </TbScheduler>
+    <output aria-label="Last rental change">@_last</output>
+</TbStack>
+
+@code {
+    private static readonly TimeZoneInfo LakeTime = TimeZoneInfo.FindSystemTimeZoneById("America/Denver");
+    private static readonly DateOnly Week = new(2026, 6, 15);
+    private int _lastId = 3;
+    private string _last = "";
+
+    private readonly List<Rental> _rentals =
+    [
+        new(1, "Okafor party", At(15, 9), At(15, 11), Paid: true),
+        new(2, "Lindqvist party", At(16, 13), At(16, 15)),
+        new(3, "Scout troop", At(18, 10), At(18, 14)),
+    ];
+
+    private void Move(SchedulerMove<Rental> move)
+    {
+        _rentals[_rentals.IndexOf(move.Item)] = move.Item with { Start = move.Start, End = move.End };
+        _last = $"Moved {move.Item.Party}.";
+    }
+
+    private void Repeat(Rental rental)
+    {
+        _rentals.Add(new(++_lastId, rental.Party, rental.Start.AddDays(1), rental.End.AddDays(1)));
+        _last = $"Repeated {rental.Party}.";
+    }
+
+    private void Delete(Rental rental)
+    {
+        _rentals.Remove(rental);
+        _last = $"Deleted {rental.Party}.";
+    }
+
+    private static DateTimeOffset At(int day, int hour) => new(2026, 6, day, hour, 0, 0, TimeSpan.FromHours(-6));
+
+    private sealed record Rental(int Id, string Party, DateTimeOffset Start, DateTimeOffset End, bool Paid = false);
+}

@@ -1,0 +1,31 @@
+@page "/scheduler-menu"
+
+@* A context menu around a scheduler whose events can't move, so they have only the app's own items. *@
+<TbContextMenu AriaLabel="Calendar actions">
+    <ChildContent>
+        <TbScheduler TEvent="Booking" AriaLabel="Hall bookings" Items="_bookings" Date="Monday"
+                     View="@(Agenda ? SchedulerView.Agenda : SchedulerView.Day)" TimeZone="TimeZoneInfo.Utc" ItemStart="booking => booking.Start"
+                     ItemEnd="booking => booking.End" ItemText="booking => booking.Title">
+            <ItemMenuTemplate Context="booking">
+                <TbMenuItem OnClick="() => _bookings.Remove(booking)">Delete @booking.Title</TbMenuItem>
+            </ItemMenuTemplate>
+        </TbScheduler>
+    </ChildContent>
+    <Items>
+        <TbMenuItem>Print</TbMenuItem>
+    </Items>
+</TbContextMenu>
+
+@code {
+    private static readonly DateOnly Monday = new(2026, 6, 15);
+
+    [SupplyParameterFromQuery]
+    private bool Agenda { get; set; }
+
+    private readonly List<Booking> _bookings =
+    [
+        new("Choir", new(2026, 6, 15, 9, 0, 0, TimeSpan.Zero), new(2026, 6, 15, 10, 0, 0, TimeSpan.Zero)),
+    ];
+
+    private sealed record Booking(string Title, DateTimeOffset Start, DateTimeOffset End);
+}

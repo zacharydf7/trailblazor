@@ -243,7 +243,8 @@ export function pathOf(element) {
 }
 
 // In the nearest part of a gone element's path still in the page, the first stop in the child now in its place, or
-// in the one before it, or else in that part. Never the page as a whole, which the app's own focus handling owns.
+// in the one before it, or else in that part, or the part itself when it can take focus from code, as a scheduler's
+// empty agenda can. Never the page as a whole, which the app's own focus handling owns.
 export function nearestStop(path) {
     for (let level = 1; level < path.length; level++) {
         const container = path[level].element;
@@ -264,7 +265,8 @@ export function nearestStop(path) {
             }
         }
 
-        return isTabbable(container) ? container : firstTabbable(container);
+        return (isTabbable(container) ? container : firstTabbable(container))
+            ?? (container.hasAttribute('tabindex') ? container : null);
     }
 
     return null;

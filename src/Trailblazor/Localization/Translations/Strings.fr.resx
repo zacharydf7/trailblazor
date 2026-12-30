@@ -2915,6 +2915,9 @@
   <data name="Scheduler.MoveHint" xml:space="preserve">
     <value>Espace le saisit pour le déplacer et Maj+F10 ouvre son menu.</value>
   </data>
+  <data name="Scheduler.MenuHint" xml:space="preserve">
+    <value>Maj+F10 ouvre son menu.</value>
+  </data>
   <data name="Scheduler.CantMove" xml:space="preserve">
     <value>L'événement ne peut pas être déplacé à cette heure.</value>
   </data>

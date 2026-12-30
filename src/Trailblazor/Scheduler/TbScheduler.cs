@@ -114,6 +114,31 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     [Parameter]
     public RenderFragment<TEvent>? ItemTemplate { get; set; }
 
+    /// <summary>A tone for an event's border and background, wherever it's drawn, such as one for each category. Color
+    /// alone doesn't reach everyone, so say the same thing in <see cref="ItemText"/> or <see cref="ItemTemplate"/>, in
+    /// words or an icon. Null keeps the primary color.</summary>
+    [Parameter]
+    public Func<TEvent, Tone?>? ItemTone { get; set; }
+
+    /// <summary>CSS classes for an event, wherever it's drawn, such as one that gives a room a color of its own by
+    /// setting <c>--tb-scheduler-event-border</c> and <c>--tb-scheduler-event-background</c>, which win over
+    /// <see cref="ItemTone"/>.</summary>
+    [Parameter]
+    public Func<TEvent, string?>? ItemClass { get; set; }
+
+    /// <summary>Extra attributes for an event's button, such as a <c>data-*</c> hook for a test. Any attribute the
+    /// scheduler sets itself wins, such as its ARIA attributes, <c>data-*</c> hooks, <c>style</c> and <c>class</c>;
+    /// use <see cref="ItemClass"/> to add classes. An event over several days or in a "+N more" list has more than one
+    /// button, so don't give it an <c>id</c>.</summary>
+    [Parameter]
+    public Func<TEvent, IReadOnlyDictionary<string, object>?>? ItemAttributes { get; set; }
+
+    /// <summary>More items for an event's menu, such as a <see cref="TbMenuItem"/> for Duplicate and one for Delete,
+    /// after "Change time…". When it's set, every event has the menu, on a right-click, a long press, Shift+F10 or the
+    /// context menu key, so draw at least one item for every event.</summary>
+    [Parameter]
+    public RenderFragment<TEvent>? ItemMenuTemplate { get; set; }
+
     /// <summary>The zone the events show in, such as the user's. Without it, a zone cascaded around the scheduler, then
     /// the app's from <c>TrailblazorOptions.Times.TimeZone</c>, then the local zone of the app's
     /// <see cref="TimeProvider"/>.</summary>
@@ -461,25 +486,40 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
 
     private string HintId => field ??= $"tb-scheduler-{ElementIds.For(Services).Next()}-hint";
 
-    // The key the event menu opens for, on every piece of an event that can move.
-    private string? MenuKey(TEvent item) => IsMovable(item) ? IdOf(item) : null;
+    private string MenuHintId => $"{HintId}-menu";
 
-    // What the move script reads from a piece of an event in the grid that can move: its key, where it starts, and
-    // whether its end can be dragged.
-    private Dictionary<string, object>? MoveAttributes(TEvent item)
+    // The key the event menu opens for, on every piece of an event that has a menu: one that can move, or any event when
+    // the app adds items. Null also drops a data-context-key from ItemAttributes, which would open an empty menu.
+    private string? MenuKey(TEvent item) => IsMovable(item) || ItemMenuTemplate is not null ? IdOf(item) : null;
+
+    private string EventClass(TEvent item) => ClassNames.Join(
+        ItemTone?.Invoke(item) is { } tone ? ClassNames.Modifier("tb-scheduler__event", tone) : null,
+        ItemClass?.Invoke(item));
+
+    // An event's own attributes from the app, with the description of its keys and, for a piece that moves in the grid,
+    // what the move script reads: its key, where it starts, and whether its end can be dragged.
+    private IReadOnlyDictionary<string, object>? EventAttributes(TEvent item, bool moves)
     {
-        if (!IsMovable(item))
+        var own = ItemAttributes?.Invoke(item);
+        if (MenuKey(item) is null)
         {
-            return null;
+            return own;
+        }
+
+        var attributes = own is null ? [] : new Dictionary<string, object>(own);
+        if (!moves || !IsMovable(item))
+        {
+            attributes["aria-describedby"] = MenuHintId;
+            return attributes;
         }
 
         var (date, slot, length) = StartOf(item);
-        var attributes = new Dictionary<string, object>
-        {
-            ["data-key"] = IdOf(item), ["data-context-key"] = IdOf(item), ["data-movable"] = "",
-            ["data-start"] = CalendarDates.Iso(date), ["data-start-slot"] = slot, ["data-length"] = length,
-            ["aria-describedby"] = HintId,
-        };
+        attributes["aria-describedby"] = HintId;
+        attributes["data-key"] = IdOf(item);
+        attributes["data-movable"] = "";
+        attributes["data-start"] = CalendarDates.Iso(date);
+        attributes["data-start-slot"] = slot;
+        attributes["data-length"] = length;
         if (IsResizable(item))
         {
             attributes["data-resizable"] = "";
@@ -724,9 +764,9 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     // "Change time…": a dialog with the event's start and end, or its first and last day when it lasts all day, and its
     // resource when the scheduler has resources, which asks the app's CanMove before it closes. For a recurring event,
     // it first asks which events to change, as Outlook does.
-    private async Task ChangeTimeAsync(string? id, MouseEventArgs args)
+    private async Task ChangeTimeAsync(string id, MouseEventArgs args)
     {
-        if (id is null || !TryFind(id, out var item) || !IsMovable(item))
+        if (!TryFind(id, out var item) || !IsMovable(item))
         {
             return;
         }

@@ -1,0 +1,41 @@
+<style>
+    .school-trip {
+        --tb-scheduler-event-border: light-dark(#6d28d9, #c4b5fd);
+        --tb-scheduler-event-background: light-dark(#ede9fe, #3b2a66);
+    }
+</style>
+
+<TbScheduler TEvent="Program" AriaLabel="Park programs" Items="Programs" Date="Week" TimeZone="ParkTime"
+             ItemStart="program => program.Start" ItemEnd="program => program.End"
+             ItemText="@(program => $"{program.Kind}: {program.Title}")" ItemTone="ToneOf"
+             ItemClass="@(program => program.Kind == "School trip" ? "school-trip" : null)"
+             ItemAttributes="Hooks" />
+
+@code {
+    private static readonly TimeZoneInfo ParkTime = TimeZoneInfo.FindSystemTimeZoneById("America/Denver");
+    private static readonly DateOnly Week = new(2026, 6, 15);
+
+    private static readonly IReadOnlyList<Program> Programs =
+    [
+        new("Walk", "Bird walk", At(15, 9), At(15, 11)),
+        new("Closure", "Lower bridge", At(16, 8), At(16, 13)),
+        new("School trip", "Pine Street School", At(17, 10), At(17, 13)),
+        new("Repair", "Boardwalk", At(18, 13), At(18, 16)),
+        new("Meeting", "Volunteers", At(19, 10), At(19, 12)),
+    ];
+
+    private static Tone? ToneOf(Program program) => program.Kind switch
+    {
+        "Walk" => Tone.Success,
+        "Closure" => Tone.Danger,
+        "Repair" => Tone.Warning,
+        _ => null,
+    };
+
+    // A hook of your own on each event's button, for a test or a style to find it by.
+    private static Dictionary<string, object> Hooks(Program program) => new() { ["data-kind"] = program.Kind };
+
+    private static DateTimeOffset At(int day, int hour) => new(2026, 6, day, hour, 0, 0, TimeSpan.FromHours(-6));
+
+    private sealed record Program(string Kind, string Title, DateTimeOffset Start, DateTimeOffset End);
+}

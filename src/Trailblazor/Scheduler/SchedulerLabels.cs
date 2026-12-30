@@ -154,6 +154,10 @@ public sealed record SchedulerLabels
     /// <see cref="TbStrings.SchedulerMoveHint"/>.</summary>
     public string? MoveHint { get; init; }
 
+    /// <summary>Describes the keys of an event that has a menu but can't be picked up, for
+    /// <see cref="TbStrings.SchedulerMenuHint"/>.</summary>
+    public string? MenuHint { get; init; }
+
     /// <summary>The change time dialog's error when the app's <c>CanMove</c> refuses the time without a reason, for
     /// <see cref="TbStrings.SchedulerCantMove"/>.</summary>
     public string? CantMove { get; init; }

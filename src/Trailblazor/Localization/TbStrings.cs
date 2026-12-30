@@ -2244,6 +2244,10 @@ public static class TbStrings
     /// that can be moved.</summary>
     public const string SchedulerMoveHint = "Scheduler.MoveHint";
 
+    /// <summary>"Shift+F10 opens its menu.": describes the keys of a scheduler event that has a menu but can't be
+    /// picked up, such as one in the agenda.</summary>
+    public const string SchedulerMenuHint = "Scheduler.MenuHint";
+
     /// <summary>"The event can't move to that time.": the error a scheduler event's change time dialog shows when the
     /// app's CanMove refuses the time without a reason.</summary>
     public const string SchedulerCantMove = "Scheduler.CantMove";
@@ -3895,6 +3899,7 @@ public static class TbStrings
         [SchedulerEndBeforeStart] = "The end must come after the start.",
         [SchedulerEventActions] = "Event actions",
         [SchedulerMoveHint] = "Space picks it up to move it, and Shift+F10 opens its menu.",
+        [SchedulerMenuHint] = "Shift+F10 opens its menu.",
         [SchedulerCantMove] = "The event can't move to that time.",
         [SchedulerTimeline] = "Timeline",
         [SchedulerResource] = "Resource",

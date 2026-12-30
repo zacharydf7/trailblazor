@@ -402,12 +402,16 @@ export function attachScheduler(grid, events) {
 
     const onFocusIn = event => {
         const cell = cellOf(event.target);
-        if (cell && cell === event.target) {
-            current = cell;
-            setStop(cell);
-            if (selection && (!sameColumn(cell, selection.date, selection.resource) || slotOf(cell) !== selection.to)) {
-                drop();
-            }
+        if (!cell) {
+            return;
+        }
+
+        // Focus on an event makes its cell the tab stop too, so focus goes there if the event is removed.
+        current = cell;
+        setStop(cell);
+        if (cell === event.target && selection
+            && (!sameColumn(cell, selection.date, selection.resource) || slotOf(cell) !== selection.to)) {
+            drop();
         }
     };
 

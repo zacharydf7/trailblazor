@@ -1034,4 +1034,38 @@ public sealed class TbSchedulerTests : BunitContext
         Assert.Equal([.. Enumerable.Range(0, 13), .. Enumerable.Range(38, 10)], Enumerable.Range(0, rows.Count)
             .Where(slot => rows[slot].ClassList.Contains("tb-scheduler__row--unprinted")));
     }
+
+    [Theory]
+    [InlineData(SchedulerView.Week, 3)]
+    [InlineData(SchedulerView.Month, 5)]
+    [InlineData(SchedulerView.Agenda, 3)]
+    [InlineData(SchedulerView.Timeline, 8)]
+    public void Render_ShouldGiveEveryButtonOfAnEventItsToneClassAndAttributes_WhenGivenThem(SchedulerView view,
+        int buttons)
+    {
+        var cut = RenderScheduler([new("Ranger day", At(10, 0), At(11, 0), AllDay: true),
+            new("Walk", At(10, 9), At(10, 10)), new("Talk", At(10, 9), At(10, 10))], parameters => parameters
+                .Add(scheduler => scheduler.View, view).Add(scheduler => scheduler.MonthEventRows, 2)
+                .Add(scheduler => scheduler.Resources, [new("hall", "Hall")])
+                .Add(scheduler => scheduler.ItemResource, _ => "hall").Add(scheduler => scheduler.TimelineDays, 1)
+                .Add(scheduler => scheduler.ItemTone, _ => Tone.Success)
+                .Add(scheduler => scheduler.ItemClass, _ => "public-event")
+                .Add(scheduler => scheduler.ItemAttributes, _ => new Dictionary<string, object>
+                {
+                    ["data-kind"] = "public", ["data-context-key"] = "mine", ["class"] = "lost",
+                }));
+
+        var events = cut.FindAll("[data-part=event]");
+
+        Assert.Equal(buttons, events.Count);
+        Assert.All(events, item =>
+        {
+            Assert.Contains("tb-scheduler__event--success", item.ClassList);
+            Assert.Contains("public-event", item.ClassList);
+            Assert.DoesNotContain("lost", item.ClassList);
+            Assert.Equal("public", item.GetAttribute("data-kind"));
+            // The scheduler's own menu would open for it, with nothing in it.
+            Assert.False(item.HasAttribute("data-context-key"));
+        });
+    }
 }

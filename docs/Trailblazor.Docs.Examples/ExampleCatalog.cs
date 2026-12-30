@@ -10384,6 +10384,15 @@ public static class ExampleCatalog
                     + "view, only move.\n"
                     + "- In the agenda view and a \"+N more\" list, an event moves only through \"Change time…\".",
                     typeof(SchedulerMoveExample)),
+                new("event-menu", "Your own items in an event's menu", "`ItemMenuTemplate` adds items to an event's "
+                    + "menu, after \"Change time…\". It gets the event, and every event then has the menu, on a "
+                    + "right-click, a long press, Shift+F10 or the context menu key. Here the Okafor party has "
+                    + "paid, so its rental can't move, and its menu has only the app's two items.\n\n"
+                    + "- Nothing on screen shows that the menu is there, so offer its actions elsewhere too, such as "
+                    + "in what `OnItemClick` opens.\n"
+                    + "- For a menu on the rest of the calendar, put a [context menu](components/context-menu) around "
+                    + "the scheduler. It opens everywhere but on an event that has a menu of its own.",
+                    typeof(SchedulerMenuExample)),
                 new("recurring", "Recurring events", "`ItemRecurrence` gives the `RecurrenceSeries` an event repeats "
                     + "by: its rule, first start, length and zone, with its removed and moved occurrences. In place of "
                     + "the event, the scheduler shows each of its occurrences in the period, which `ItemOccurrence` "
@@ -10436,6 +10445,17 @@ public static class ExampleCatalog
                 new("templates", "Event templates", "`ItemTemplate` draws each event's content, here the party and "
                     + "its site. The event's name is then what the template shows, followed by its times, so the "
                     + "template should show what tells the events apart.", typeof(SchedulerTemplateExample)),
+                new("colors", "Event colors", "`ItemTone` colors an event's border and background by its meaning, "
+                    + "here a walk, a closure or a repair, in every view. Null keeps the primary color. Color alone "
+                    + "doesn't reach everyone, so say the same thing in words or an icon, as each event's text does "
+                    + "here.\n\n"
+                    + "- `ItemClass` gives an event a class of your own. Set `--tb-scheduler-event-border` and "
+                    + "`--tb-scheduler-event-background` in it for a color no tone has, as the school trip's does. "
+                    + "Set on the scheduler instead, they color every event without a tone. Give the border 3:1 "
+                    + "contrast against the page, and the background 4.5:1 against the text, in light and dark.\n"
+                    + "- `ItemAttributes` adds other attributes to the event's button, such as the `data-kind` here. "
+                    + "Attributes the scheduler sets itself win. An event over several days or in a \"+N more\" "
+                    + "list can have more than one button, so don't give it an `id`.", typeof(SchedulerToneExample)),
                 new("culture", "Culture and labels", "`Culture` writes the dates and times, here British English, "
                     + "with its 24-hour clock and the day before the month. `Labels` rewords the scheduler's own "
                     + "text. Here it calls the row above the times \"Whole day\" and counts a slot's events, which "
@@ -10449,6 +10469,7 @@ public static class ExampleCatalog
             Anatomy = """
                 <TbScheduler AriaLabel="…" Items="…" ItemStart="…" ItemEnd="…" ItemText="…" @bind-View="…">
                     <ItemTemplate>…</ItemTemplate>
+                    <ItemMenuTemplate>…</ItemMenuTemplate>
                 </TbScheduler>
                 """,
             Keyboard =
@@ -10504,8 +10525,8 @@ public static class ExampleCatalog
                     + "list.") { When = "On an event" },
                 new(["Space"], "Picks the event up to move it, when it can move; otherwise opens it as Enter does.")
                     { When = "On an event" },
-                new(["Shift+F10", "Menu"], "Opens the event's menu, with \"Change time…\", when it can move.")
-                    { When = "On an event" },
+                new(["Shift+F10", "Menu"], "Opens the event's menu, with \"Change time…\" when it can move, then "
+                    + "your `ItemMenuTemplate`'s items.") { When = "On an event" },
                 new(["Up", "Down"], "Moves the event a slot earlier or later, or in the month view a week. In the "
                     + "all-day row, they do nothing.") { When = "On a picked-up event" },
                 new(["Left", "Right"], "Moves the event to the day before or after, within the days shown.")
@@ -10543,8 +10564,8 @@ public static class ExampleCatalog
                 new(["Tab", "Shift+Tab"], "Moves to the next or previous event, each a button in its day's list.")
                     { When = "In the agenda view" },
                 new(["Enter", "Space"], "Opens the event, raising `OnItemClick`.") { When = "In the agenda view" },
-                new(["Shift+F10", "Menu"], "Opens the event's menu, with \"Change time…\", when it can move.")
-                    { When = "In the agenda view" },
+                new(["Shift+F10", "Menu"], "Opens the event's menu, with \"Change time…\" when it can move, then "
+                    + "your `ItemMenuTemplate`'s items.") { When = "In the agenda view" },
             ],
             Labeling =
             [
@@ -10583,9 +10604,11 @@ public static class ExampleCatalog
                     + "`ItemTemplate`, it's named by what the template shows, followed by hidden text with its times, "
                     + "or \"All day\", so its name always holds the text it shows.",
                 "An event that can move in the grid is described by \"Space picks it up to move it, and Shift+F10 "
-                    + "opens its menu.\" Its menu is named \"Event actions\", and the \"Change time…\" dialog is "
-                    + "titled with the event's text, such as \"Change the time of Youth team\", with labeled start "
-                    + "and end fields, or first and last day fields for an all-day event.",
+                    + "opens its menu.\" One that has a menu but can't be picked up, such as one in the agenda, is "
+                    + "described by \"Shift+F10 opens its menu.\"",
+                "An event's menu is named \"Event actions\". The \"Change time…\" dialog is titled with the event's "
+                    + "text, such as \"Change the time of Youth team\", with labeled start and end fields, or first "
+                    + "and last day fields for an all-day event.",
                 "A recurring event's name ends with \"repeats\", such as \"Morning yoga, 7:00 AM to 8:00 AM, "
                     + "repeats\", and its repeat mark is hidden from screen readers, since the name says it.",
                 "The question of which events a move changes is a dialog titled with the event's text, such as "
@@ -10621,8 +10644,11 @@ public static class ExampleCatalog
             Accessibility =
             [
                 "The grid is one tab stop: the first slot of the working day on the date shown, or in the month "
-                    + "view the date itself, then the last cell that had focus. The arrow keys reach every slot and "
-                    + "event, and in the month view Enter on a day reaches its \"+N more\" list too.",
+                    + "view the date itself, then the last cell that had focus, itself or on an event in it. The "
+                    + "arrow keys reach every slot and event, and in the month view Enter on a day reaches its "
+                    + "\"+N more\" list too.",
+                "When an item in an event's menu removes the event, focus moves to the slot it started in, or in the "
+                    + "agenda to an event beside it, or to the agenda itself once it has none.",
                 "The agenda view suits screen readers best, with a heading for each day with events and a list of "
                     + "its events. When `Views` includes it, a week, work week or month too narrow for its days "
                     + "offers it, so a user at 320 pixels or 400% zoom can switch to a view that doesn't scroll "
@@ -10648,8 +10674,8 @@ public static class ExampleCatalog
                     + "and its name always holds its times, however short its box. In the month view, an event over "
                     + "several weeks has a button in each week, and a day's \"+N more\" list repeats its events.",
                 "An hour the clocks skip is striped, or outlined with dashes in forced colors, as well as named. In "
-                    + "forced colors, events have a border in the system's text color, the selection's outline "
-                    + "and the line for now use the highlight color, and the dates of the month view's shaded days "
+                    + "forced colors, events have a border in the system's text color, so a tone or a color of your own "
+                    + "doesn't show there, the selection's outline and the line for now use the highlight color, and the dates of the month view's shaded days "
                     + "use the gray text color. A picked-up event's outline uses the highlight color, and the time "
                     + "beside a moving event has a border in the text color.",
             ],
@@ -10661,6 +10687,9 @@ public static class ExampleCatalog
                 "Give it the user's `TimeZone`, or cascade one, since the server's zone is rarely the user's.",
                 "Keep the agenda among `Views` for screen reader users and narrow screens, and set "
                     + "`AgendaHeadingLevel` so the day headings fit the page's outline.",
+                "With `ItemTone` or `ItemClass`, say what the color means in the event's text or with an icon too.",
+                "With `ItemMenuTemplate`, give every event at least one item, and offer the same actions elsewhere, "
+                    + "such as in what `OnItemClick` opens, since nothing on screen shows the menu.",
                 "Open your own form, such as a [dialog](components/dialog), from `OnSlotSelect` and `OnItemClick`, "
                     + "and keep links, buttons and fields out of `ItemTemplate`, since each event is a button.",
                 "Show an event's whole text in what `OnItemClick` opens, since the grid can cut off a title too long "
@@ -10759,7 +10788,7 @@ public static class ExampleCatalog
                     + "narrow for its days and `Views` includes the agenda; it switches to the agenda."),
                 new("scroll", "The box the grid scrolls in, as high as `--tb-scheduler-height`; in the month view "
                     + "as tall as its weeks. It sits in a [context menu](components/context-menu)'s `target`, whose "
-                    + "`menu`, named \"Event actions\", holds `change-time`."),
+                    + "`menu`, named \"Event actions\", holds `change-time` and your `ItemMenuTemplate`'s items."),
                 new("grid", "The grid of times, or in the month view of days, with `data-month`, and with "
                     + "`data-ready` once its script has attached, and in the timeline once the rows and slots in view "
                     + "are drawn too. In the timeline it has `data-timeline`, and `data-row-window` and "
@@ -10781,7 +10810,7 @@ public static class ExampleCatalog
                     + "events over the slot. Each is marked `data-copy` except a hidden event's entry on its first "
                     + "day, or first drawn slot, so each event has one button without it."),
                 new("event", "An event's button, with `data-text` for its `ItemText`, and `data-context-key` when it "
-                    + "can move. One that can move in the grid has `data-movable` and `data-key`, and "
+                    + "has a menu. One that can move in the grid has `data-movable` and `data-key`, and "
                     + "`data-resizable` when its end can be dragged; while it moves it has `data-picked` (picked up "
                     + "from the keyboard), `data-moving`, `data-resizing` while its end is dragged, `data-drop-time` "
                     + "and, on a refused place, `data-drop-refused`. A recurring event has `data-recurring`."),
@@ -10852,6 +10881,8 @@ public static class ExampleCatalog
                     + "\"data-context-key\")`, then fill its Start and End fields with `DateTimePicker(label)`.",
                 "In bUnit, render a `TbRoot` and find the dialog and its fields in its markup, and start the menu "
                     + "choice without awaiting it, since it waits for the dialog's answer.",
+                "Choose an `ItemMenuTemplate`'s item by the event's key too, as in `ContextMenu(\"Event actions\")"
+                    + ".On(key).ChooseAsync(\"Delete\")`.",
                 "`ResourcesAsync()`, or `Resources` in bUnit, reads the names of the resources drawn. In the timeline, "
                     + "`DaysAsync()` returns all its days, drawn or not.",
                 "In the timeline, `EventsAsync()` and `Events` list only the events drawn, near the view. Without "
@@ -18583,9 +18614,10 @@ public static class ExampleCatalog
                     + "they are, so it never shows another row's items.\n\nThe rows of a "
                     + "[data grid](components/data-grid#context-menu) and a "
                     + "[tree view](components/tree-view#context-menu) already carry theirs. With "
-                    + "`KeyedOnly`, the menu opens only on the keyed elements, and the rest of the area keeps the "
-                    + "browser's own menu, as a "
-                    + "[scheduler](components/scheduler#moving)'s empty slots do.", typeof(ContextMenuKeysExample)),
+                    + "`KeyedOnly`, the menu opens only on the keyed elements, and the rest of the area is left to a "
+                    + "context menu around this one, or else to the browser's own menu, as a "
+                    + "[scheduler](components/scheduler#event-menu)'s empty slots are.",
+                    typeof(ContextMenuKeysExample)),
                 new("sizes", "Item sizes", "`ItemSize` sizes the menu's items and those of its submenus: `Small`, "
                     + "`Medium` by default, or `Large`, as on a [menu](components/menu#sizes).",
                     typeof(ContextMenuSizeExample)),
@@ -18634,7 +18666,8 @@ public static class ExampleCatalog
                 "The highlight marks the focused item, which is what Enter chooses. A mouse moves it, and opening the "
                     + "menu puts it on the first item.",
                 "With `Disabled`, a right-click, Shift+F10 or the context menu key opens the browser's own menu, and "
-                    + "with `KeyedOnly` it does outside the elements with a `data-context-key`.",
+                    + "with `KeyedOnly` it does outside the elements with a `data-context-key`, unless a context menu "
+                    + "around this one opens there.",
                 "Choosing an item gives focus back to what the menu was opened on. If the item's handler removes it, "
                     + "focus moves to the control that took its place, or the one before it, instead of falling to the "
                     + "page.",

@@ -260,6 +260,8 @@
 
     /* An event lies over the cells after the one it starts in, so it stacks above them. */
     .tb-scheduler__event {
+        --_tb-scheduler-event-fill: var(--tb-scheduler-event-background, var(--tb-color-primary-subtle));
+
         position: absolute;
         z-index: 1;
         inset-block-start: calc(var(--_tb-offset) * 100%);
@@ -272,10 +274,10 @@
         inline-size: calc(var(--_tb-width) * 1% - 2px);
         block-size: calc(var(--_tb-span) * 100% - 2px + var(--_tb-grow, 0px));
         padding: 0.125rem var(--tb-space-1);
-        border: 1px solid var(--tb-color-primary);
+        border: 1px solid var(--tb-scheduler-event-border, var(--tb-color-primary));
         border-inline-start-width: 3px;
         border-radius: var(--tb-radius-sm);
-        background: var(--tb-color-primary-subtle);
+        background: var(--_tb-scheduler-event-fill);
         color: var(--tb-color-text);
         font: inherit;
         font-size: var(--tb-font-size-xs);
@@ -284,7 +286,42 @@
     }
 
     .tb-scheduler__event:hover {
-        background: var(--tb-color-hover);
+        background: color-mix(in srgb, var(--_tb-scheduler-event-fill), var(--tb-color-text) 6%);
+    }
+
+    .tb-scheduler__event--primary {
+        --tb-scheduler-event-border: var(--tb-color-primary);
+        --tb-scheduler-event-background: var(--tb-color-primary-subtle);
+    }
+
+    .tb-scheduler__event--secondary {
+        --tb-scheduler-event-border: var(--tb-color-secondary-text);
+        --tb-scheduler-event-background: var(--tb-color-secondary-subtle);
+    }
+
+    .tb-scheduler__event--neutral {
+        --tb-scheduler-event-border: var(--tb-color-neutral-text);
+        --tb-scheduler-event-background: var(--tb-color-neutral-subtle);
+    }
+
+    .tb-scheduler__event--success {
+        --tb-scheduler-event-border: var(--tb-color-success-text);
+        --tb-scheduler-event-background: var(--tb-color-success-subtle);
+    }
+
+    .tb-scheduler__event--warning {
+        --tb-scheduler-event-border: var(--tb-color-warning-text);
+        --tb-scheduler-event-background: var(--tb-color-warning-subtle);
+    }
+
+    .tb-scheduler__event--danger {
+        --tb-scheduler-event-border: var(--tb-color-danger-text);
+        --tb-scheduler-event-background: var(--tb-color-danger-subtle);
+    }
+
+    .tb-scheduler__event--info {
+        --tb-scheduler-event-border: var(--tb-color-info-text);
+        --tb-scheduler-event-background: var(--tb-color-info-subtle);
     }
 
     .tb-scheduler__event:focus-visible {

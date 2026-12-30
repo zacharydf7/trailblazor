@@ -150,12 +150,14 @@
                                 <span class="tb-visually-hidden">@SlotName(column, -1)</span>
                                 @foreach (var bar in _bars[column])
                                 {
-                                    <button type="button" data-part="event" data-text="@ItemText(bar.Item)"
+                                    <button @attributes="EventAttributes(bar.Item, moves: true)" type="button"
+                                            data-part="event" data-text="@ItemText(bar.Item)"
                                             tabindex="-1" style="@BarStyle(bar.Days, bar.Lane)"
                                             aria-label="@EventLabel(bar.Item, allDay: true)"
+                                            data-context-key="@MenuKey(bar.Item)"
                                             data-recurring="@Recurring(bar.Item)"
-                                            @attributes="MoveAttributes(bar.Item)"
-                                            class="tb-scheduler__event tb-scheduler__event--all-day"
+                                            class="@ClassNames.Join("tb-scheduler__event",
+                                                       "tb-scheduler__event--all-day", EventClass(bar.Item))"
                                             @onclick="_open.For(bar.Item)">
                                         @if (ItemTemplate is not null)
                                         {
@@ -196,16 +198,18 @@
                                     <span class="tb-visually-hidden">@SlotName(column, row)</span>
                                     @foreach (var piece in _cells[(column, row)])
                                     {
-                                        <button type="button" data-part="event" data-text="@ItemText(piece.Item)"
+                                        <button @attributes="EventAttributes(piece.Item, moves: true)" type="button"
+                                                data-part="event" data-text="@ItemText(piece.Item)"
                                                 tabindex="-1"
                                                 style="@EventStyle(piece)"
                                                 aria-label="@EventLabel(piece.Item, allDay: false)"
+                                                data-context-key="@MenuKey(piece.Item)"
                                                 data-recurring="@Recurring(piece.Item)"
-                                                @attributes="MoveAttributes(piece.Item)"
                                                 class="@ClassNames.Join("tb-scheduler__event",
                                                            piece.Span < 1 ? "tb-scheduler__event--short" : null,
                                                            piece.Continues ? "tb-scheduler__event--continues" : null,
-                                                           piece.GoesOn ? "tb-scheduler__event--goes-on" : null)"
+                                                           piece.GoesOn ? "tb-scheduler__event--goes-on" : null,
+                                                           EventClass(piece.Item))"
                                                 @onclick="_open.For(piece.Item)">
                                             @if (ItemTemplate is not null)
                                             {
@@ -245,6 +249,10 @@
         <span id="@HintId" hidden>@(Labels.MoveHint ?? Localizer[TbStrings.SchedulerMoveHint])</span>
         <div data-part="drop-reason" class="tb-scheduler__reason" aria-hidden="true" popover="manual"></div>
     }
+    @if (OnMove.HasDelegate || ItemMenuTemplate is not null)
+    {
+        <span id="@MenuHintId" hidden>@(Labels.MenuHint ?? Localizer[TbStrings.SchedulerMenuHint])</span>
+    }
 </div>
 
 @code {
@@ -271,10 +279,12 @@
                     @foreach (var entry in _agenda[day])
                     {
                         <li>
-                            <button type="button" data-part="event" data-text="@ItemText(entry.Item)"
+                            <button @attributes="EventAttributes(entry.Item, moves: false)" type="button"
+                                    data-part="event" data-text="@ItemText(entry.Item)"
                                     data-copy="@(entry.Repeat ? "" : null)" aria-label="@ListedEventLabel(entry.Item)"
                                     data-context-key="@MenuKey(entry.Item)" data-recurring="@Recurring(entry.Item)"
-                                    class="tb-scheduler__event tb-scheduler__event--agenda"
+                                    class="@ClassNames.Join("tb-scheduler__event", "tb-scheduler__event--agenda",
+                                               EventClass(entry.Item))"
                                     @onclick="_open.For(entry.Item)">
                                 @EventContent(entry.Item, AgendaTimeText(entry.Item))
                             </button>
@@ -327,12 +337,14 @@
                         <span aria-hidden="true" class="tb-scheduler__cell-date">@date.Day.ToString(DateCulture)</span>
                         @foreach (var bar in _monthBars[column])
                         {
-                            <button type="button" data-part="event" data-text="@ItemText(bar.Item)" tabindex="-1"
+                            <button @attributes="EventAttributes(bar.Item, moves: true)" type="button"
+                                    data-part="event" data-text="@ItemText(bar.Item)" tabindex="-1"
                                     style="@BarStyle(bar.Days, bar.Lane)" aria-label="@ListedEventLabel(bar.Item)"
-                                    data-recurring="@Recurring(bar.Item)" @attributes="MoveAttributes(bar.Item)"
+                                    data-context-key="@MenuKey(bar.Item)" data-recurring="@Recurring(bar.Item)"
                                     class="@ClassNames.Join("tb-scheduler__event", "tb-scheduler__event--bar",
                                                bar.Continues ? "tb-scheduler__event--continues" : null,
-                                               bar.GoesOn ? "tb-scheduler__event--goes-on" : null)"
+                                               bar.GoesOn ? "tb-scheduler__event--goes-on" : null,
+                                               EventClass(bar.Item))"
                                     @onclick="_open.For(bar.Item)">
                                 @EventContent(bar.Item, MonthTimeText(bar.Item))
                             </button>
@@ -353,13 +365,15 @@
                                         @foreach (var entry in _month.Days[column])
                                         {
                                             <li>
-                                                <button type="button" data-part="event"
+                                                <button @attributes="EventAttributes(entry.Item, moves: false)"
+                                                        type="button" data-part="event"
                                                         data-text="@ItemText(entry.Item)"
                                                         data-copy="@(entry.Starts ? null : "")"
                                                         aria-label="@ListedEventLabel(entry.Item)"
                                                         data-context-key="@MenuKey(entry.Item)"
                                                         data-recurring="@Recurring(entry.Item)"
-                                                        class="tb-scheduler__event tb-scheduler__event--listed"
+                                                        class="@ClassNames.Join("tb-scheduler__event",
+                                                                   "tb-scheduler__event--listed", EventClass(entry.Item))"
                                                         @onclick="_open.For(entry.Item)">
                                                     @EventContent(entry.Item, MonthTimeText(entry.Item))
                                                 </button>
@@ -443,14 +457,16 @@
                         }
                         @foreach (var bar in bars[column])
                         {
-                            <button type="button" data-part="event" data-text="@ItemText(bar.Item)" tabindex="-1"
+                            <button @attributes="EventAttributes(bar.Item, moves: true)" type="button"
+                                    data-part="event" data-text="@ItemText(bar.Item)" tabindex="-1"
                                     data-held="@(IsHeldEvent(bar.Item) ? "" : null)"
                                     style="@TimelineEventStyle(bar, column)"
                                     aria-label="@EventLabel(bar.Item, IsAllDay(bar.Item))"
-                                    data-recurring="@Recurring(bar.Item)" @attributes="MoveAttributes(bar.Item)"
+                                    data-context-key="@MenuKey(bar.Item)" data-recurring="@Recurring(bar.Item)"
                                     class="@ClassNames.Join("tb-scheduler__event", "tb-scheduler__event--timeline",
                                                bar.Continues ? "tb-scheduler__event--continues" : null,
-                                               bar.GoesOn ? "tb-scheduler__event--goes-on" : null)"
+                                               bar.GoesOn ? "tb-scheduler__event--goes-on" : null,
+                                               EventClass(bar.Item))"
                                     @onclick="_open.For(bar.Item)">
                                 @EventContent(bar.Item, null)
                                 @if (!bar.GoesOn && IsResizable(bar.Item))
@@ -480,13 +496,15 @@
                                             var first = listed.Lane >= TimelineEventRows
                                                 && Math.Max((int)Math.Floor(listed.From), _columns.First) == column;
                                             <li>
-                                                <button type="button" data-part="event"
+                                                <button @attributes="EventAttributes(listed.Item, moves: false)"
+                                                        type="button" data-part="event"
                                                         data-text="@ItemText(listed.Item)"
                                                         data-copy="@(first ? null : "")"
                                                         aria-label="@ListedEventLabel(listed.Item)"
                                                         data-context-key="@MenuKey(listed.Item)"
                                                         data-recurring="@Recurring(listed.Item)"
-                                                        class="tb-scheduler__event tb-scheduler__event--listed"
+                                                        class="@ClassNames.Join("tb-scheduler__event",
+                                                                   "tb-scheduler__event--listed", EventClass(listed.Item))"
                                                         @onclick="_open.For(listed.Item)">
                                                     @EventContent(listed.Item, MonthTimeText(listed.Item))
                                                 </button>
@@ -507,10 +525,18 @@
         }
     </text>;
 
-    private RenderFragment EventMenu(ContextMenuContext menu) =>
-        @<TbMenuItem data-part="change-time" OnClick="args => ChangeTimeAsync(menu.Key, args)">
-            @(Labels.ChangeTime ?? Localizer[TbStrings.SchedulerChangeTime])
-        </TbMenuItem>;
+    private RenderFragment EventMenu(ContextMenuContext menu) => @<text>
+        @if (menu.Key is { } key && TryFind(key, out var item))
+        {
+            @if (IsMovable(item))
+            {
+                <TbMenuItem data-part="change-time" OnClick="args => ChangeTimeAsync(key, args)">
+                    @(Labels.ChangeTime ?? Localizer[TbStrings.SchedulerChangeTime])
+                </TbMenuItem>
+            }
+            @ItemMenuTemplate?.Invoke(item)
+        }
+    </text>;
 
     // A month or agenda event shows its text, then the time given, if any, or its template followed by hidden times.
     private RenderFragment EventContent(TEvent item, string? time) => @<text>

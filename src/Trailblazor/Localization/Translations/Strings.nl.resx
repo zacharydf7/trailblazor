@@ -2717,6 +2717,9 @@
   <data name="Scheduler.MoveHint" xml:space="preserve">
     <value>Spatie pakt het op om het te verplaatsen en Shift+F10 opent het menu.</value>
   </data>
+  <data name="Scheduler.MenuHint" xml:space="preserve">
+    <value>Shift+F10 opent het menu.</value>
+  </data>
   <data name="Scheduler.CantMove" xml:space="preserve">
     <value>De afspraak kan niet naar die tijd worden verplaatst.</value>
   </data>

@@ -255,6 +255,12 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 - Without an `OnError`, `TbSpeechToText` shows why it stopped in a tooltip, as well as saying it to screen readers (#1163).
 - While a document opens, `TbPdfViewer`'s toolbar says "Loading…" and, if it takes a moment, a progress indicator (`data-part="loading"`) shows over the pages. After a document fails to open, the toolbar says "Couldn't open the document". It used to say "No document" both times. `PdfViewerLabels` takes `Loading` and `OpenFailed`, and `TbStrings` has `PdfViewerLoading` and `PdfViewerOpenFailed` (#1163).
 - `TbDatePicker`, `TbDateRangePicker`, `TbCalendar` and `TbRangeCalendar` refuse a value that can't be chosen when the form validates, however it arrived: a date outside `Min` and `Max` or ruled out by `IsDateDisabled`, and a range that ends before it starts or breaks `MinDays` or `MaxDays`. `TbDateTimePicker` checks `IsDateDisabled` too. Before, a static form's post, a preset or a date set by the app went through. A form that opens with a saved date that can no longer be chosen now shows a message on submit; to let it through, widen `Min` or `Max` to include that date, or have `IsDateDisabled` allow it. `CalendarLabels` takes `Unavailable` and `EndBeforeStart`, which reword the calendars' messages (#1219).
+- `TbScheduler` takes `ItemMenuTemplate`, which adds your own items to an event's menu, after "Change time…", and gives every event the menu (#1164).
+- `TbScheduler` takes `ItemTone`, `ItemClass` and `ItemAttributes`, which color and mark an event wherever it's drawn. `--tb-scheduler-event-border` and `--tb-scheduler-event-background` set an event's colors. An event under the pointer now shades its own color slightly, where it used to turn see-through (#1165).
+- An event in a `TbScheduler` that has a menu but can't be picked up, such as one in the agenda, is described by "Shift+F10 opens its menu.", from `Labels.MenuHint`. It had no description (#1164).
+- Where a `KeyedOnly` `TbContextMenu` doesn't open, such as on a scheduler's empty slots, a context menu around it now does. The browser's own menu used to open there (#1164).
+- Focus on an event in a `TbScheduler` makes its slot the grid's tab stop, so when a menu item removes the event, focus goes to the slot (#1164).
+- When what had focus is removed and nothing near it can be reached with Tab, focus goes to the part of the page that held it, if code can focus that part, as it can a scheduler's agenda. It used to be lost (#1164).
 
 #### 2026-12-31
 

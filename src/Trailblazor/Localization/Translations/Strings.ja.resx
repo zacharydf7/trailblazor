@@ -2711,6 +2711,9 @@
   <data name="Scheduler.MoveHint" xml:space="preserve">
     <value>Space キーでつかんで移動、Shift+F10 でメニューを開きます。</value>
   </data>
+  <data name="Scheduler.MenuHint" xml:space="preserve">
+    <value>Shift+F10 でメニューを開きます。</value>
+  </data>
   <data name="Scheduler.CantMove" xml:space="preserve">
     <value>予定をその時間に移動できません。</value>
   </data>

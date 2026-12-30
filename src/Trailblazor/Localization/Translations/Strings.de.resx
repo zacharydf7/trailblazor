@@ -2717,6 +2717,9 @@
   <data name="Scheduler.MoveHint" xml:space="preserve">
     <value>Die Leertaste nimmt den Termin zum Verschieben auf, Umschalt+F10 öffnet sein Menü.</value>
   </data>
+  <data name="Scheduler.MenuHint" xml:space="preserve">
+    <value>Umschalt+F10 öffnet sein Menü.</value>
+  </data>
   <data name="Scheduler.CantMove" xml:space="preserve">
     <value>Der Termin kann nicht auf diese Zeit verschoben werden.</value>
   </data>

@@ -3,10 +3,6 @@
 *REMOVED*Trailblazor.TbSortable<TItem>.Group.set -> void
 *REMOVED*Trailblazor.TbSortable<TItem>.ListId.get -> string?
 *REMOVED*Trailblazor.TbSortable<TItem>.ListId.set -> void
-Trailblazor.TbSortable<TItem>.MoveGroup.get -> string?
-Trailblazor.TbSortable<TItem>.MoveGroup.set -> void
-Trailblazor.TbSortable<TItem>.MoveListId.get -> string?
-Trailblazor.TbSortable<TItem>.MoveListId.set -> void
 const Trailblazor.TbStrings.CascaderEmpty = "Cascader.Empty" -> string!
 const Trailblazor.TbStrings.DataGridRowAddedHidden = "DataGrid.RowAddedHidden" -> string!
 const Trailblazor.TbStrings.DurationFieldClear = "DurationField.Clear" -> string!
@@ -14,6 +10,7 @@ const Trailblazor.TbStrings.PdfViewerLoading = "PdfViewer.Loading" -> string!
 const Trailblazor.TbStrings.PdfViewerOpenFailed = "PdfViewer.OpenFailed" -> string!
 const Trailblazor.TbStrings.QueryBuilderMissingField = "QueryBuilder.MissingField" -> string!
 const Trailblazor.TbStrings.SchedulerLoadFailed = "Scheduler.LoadFailed" -> string!
+const Trailblazor.TbStrings.SchedulerMenuHint = "Scheduler.MenuHint" -> string!
 const Trailblazor.TbStrings.SchedulerRetry = "Scheduler.Retry" -> string!
 const Trailblazor.TbStrings.TagInputClear = "TagInput.Clear" -> string!
 const Trailblazor.TbStrings.TimePickerClear = "TimePicker.Clear" -> string!
@@ -56,6 +53,8 @@ Trailblazor.QueryValueContext.Disabled.get -> bool
 Trailblazor.QueryValueContext.ReadOnly.get -> bool
 Trailblazor.SchedulerLabels.LoadFailed.get -> string?
 Trailblazor.SchedulerLabels.LoadFailed.init -> void
+Trailblazor.SchedulerLabels.MenuHint.get -> string?
+Trailblazor.SchedulerLabels.MenuHint.init -> void
 Trailblazor.SchedulerLabels.Retry.get -> string?
 Trailblazor.SchedulerLabels.Retry.init -> void
 Trailblazor.SchedulerLoadFailure
@@ -112,8 +111,20 @@ Trailblazor.TbQueryBuilder.ReadOnly.get -> bool
 Trailblazor.TbQueryBuilder.ReadOnly.set -> void
 Trailblazor.TbScheduler<TEvent>.FailedContent.get -> Microsoft.AspNetCore.Components.RenderFragment<Trailblazor.SchedulerLoadFailure!>?
 Trailblazor.TbScheduler<TEvent>.FailedContent.set -> void
+Trailblazor.TbScheduler<TEvent>.ItemAttributes.get -> System.Func<TEvent, System.Collections.Generic.IReadOnlyDictionary<string!, object!>?>?
+Trailblazor.TbScheduler<TEvent>.ItemAttributes.set -> void
+Trailblazor.TbScheduler<TEvent>.ItemClass.get -> System.Func<TEvent, string?>?
+Trailblazor.TbScheduler<TEvent>.ItemClass.set -> void
+Trailblazor.TbScheduler<TEvent>.ItemMenuTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TEvent>?
+Trailblazor.TbScheduler<TEvent>.ItemMenuTemplate.set -> void
+Trailblazor.TbScheduler<TEvent>.ItemTone.get -> System.Func<TEvent, Trailblazor.Tone?>?
+Trailblazor.TbScheduler<TEvent>.ItemTone.set -> void
 Trailblazor.TbScheduler<TEvent>.OnLoadFailed.get -> Microsoft.AspNetCore.Components.EventCallback<System.Exception!>
 Trailblazor.TbScheduler<TEvent>.OnLoadFailed.set -> void
+Trailblazor.TbSortable<TItem>.MoveGroup.get -> string?
+Trailblazor.TbSortable<TItem>.MoveGroup.set -> void
+Trailblazor.TbSortable<TItem>.MoveListId.get -> string?
+Trailblazor.TbSortable<TItem>.MoveListId.set -> void
 Trailblazor.TbStepper.KeepAlive.get -> bool
 Trailblazor.TbStepper.KeepAlive.set -> void
 Trailblazor.TbTagInput.Clearable.get -> bool

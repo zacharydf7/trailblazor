@@ -2921,6 +2921,9 @@
   <data name="Scheduler.MoveHint" xml:space="preserve">
     <value>Spacja podnosi wydarzenie, aby je przenieść, a Shift+F10 otwiera jego menu.</value>
   </data>
+  <data name="Scheduler.MenuHint" xml:space="preserve">
+    <value>Shift+F10 otwiera jego menu.</value>
+  </data>
   <data name="Scheduler.CantMove" xml:space="preserve">
     <value>Nie można przenieść wydarzenia na ten czas.</value>
   </data>

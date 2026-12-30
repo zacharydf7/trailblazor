@@ -2915,6 +2915,9 @@
   <data name="Scheduler.MoveHint" xml:space="preserve">
     <value>Espaço pega o evento para movê-lo e Shift+F10 abre o menu.</value>
   </data>
+  <data name="Scheduler.MenuHint" xml:space="preserve">
+    <value>Shift+F10 abre o menu.</value>
+  </data>
   <data name="Scheduler.CantMove" xml:space="preserve">
     <value>O evento não pode ser movido para esse horário.</value>
   </data>

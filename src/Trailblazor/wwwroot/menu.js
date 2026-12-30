@@ -131,9 +131,9 @@ export function createContextMenu(target, menu, events) {
         },
     });
 
-    const keyOf = element => {
+    const keyOf = (element, area = target) => {
         const keyed = element.closest('[data-context-key]');
-        return keyed && target.contains(keyed) ? keyed.dataset.contextKey : '';
+        return keyed && area.contains(keyed) ? keyed.dataset.contextKey : '';
     };
     // Placed at once, as the list's own placement waits a frame, which would show it at the window's corner first.
     const show = at => {
@@ -171,12 +171,21 @@ export function createContextMenu(target, menu, events) {
     });
     requestObserver.observe(menu, { attributes: true, attributeFilter: ['data-request'] });
 
+    // The area whose menu opens on the element: the nearest one around it, skipping a keyed-only area unless the element
+    // is in one of its keyed elements or in its own menu.
+    const areaOf = element => {
+        let area = element.closest('.tb-context-menu');
+        while (area?.hasAttribute('data-keyed-only') && keyOf(element, area) === ''
+            && !area.querySelector(':scope > [data-part="menu"]')?.contains(element)) {
+            area = area.parentElement.closest('.tb-context-menu');
+        }
+
+        return area;
+    };
     // A context menu inside the target handles its own area. This menu sits inside the target too, so its events
-    // bubble here, and a right-click on it opens nothing else. A disabled one leaves every way in to the browser, and
-    // a keyed-only one every way in outside its keyed elements.
+    // bubble here, and a right-click on it opens nothing else. A disabled one leaves every way in to the browser.
     const ownArea = event => !target.hasAttribute('data-disabled')
-        && event.target.closest('.tb-context-menu') === target && !menu.contains(event.target)
-        && (!target.hasAttribute('data-keyed-only') || keyOf(event.target) !== '');
+        && areaOf(event.target) === target && !menu.contains(event.target);
     const onContextMenu = event => {
         if (menu.contains(event.target)) {
             event.preventDefault();

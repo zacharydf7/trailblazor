@@ -1,5 +1,8 @@
 using System.Globalization;
+using AngleSharp.Dom;
 using Bunit;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Microsoft.JSInterop;
@@ -48,6 +51,9 @@ public sealed class TbSchedulerMoveTests : BunitContext
     // What the scheduler handed its script, which calls it back as the keys and the pointer move events.
     private SchedulerEvents Script() => JSInterop.Invocations["attachScheduler"].Select(call => call.Arguments[1])
         .OfType<DotNetObjectReference<SchedulerEvents>>().Last().Value;
+
+    private static string DescriptionOf(IRenderedComponent<TbScheduler<Booking>> cut, IElement item) =>
+        cut.Find($"[id='{item.GetAttribute("aria-describedby")}']").TextContent;
 
     private static string KeyOf(IRenderedComponent<TbScheduler<Booking>> cut, string text) =>
         cut.Find($"[data-part=event][data-text='{text}']").GetAttribute("data-key")!;
@@ -235,9 +241,8 @@ public sealed class TbSchedulerMoveTests : BunitContext
     {
         var cut = RenderScheduler([new Booking("Planning", At(10, 9), At(10, 10))]);
 
-        var hint = cut.Find($"[id='{cut.Find("[data-part=event]").GetAttribute("aria-describedby")}']");
-
-        Assert.Equal("Space picks it up to move it, and Shift+F10 opens its menu.", hint.TextContent);
+        Assert.Equal("Space picks it up to move it, and Shift+F10 opens its menu.",
+            DescriptionOf(cut, cut.Find("[data-part=event]")));
     }
 
     [Fact]
@@ -347,7 +352,7 @@ public sealed class TbSchedulerMoveTests : BunitContext
     }
 
     [Fact]
-    public void Render_ShouldGiveAnAgendaEventOnlyItsMenuKey_WhenItCanMove()
+    public void Render_ShouldGiveAnAgendaEventItsMenuAndNoPickUp_WhenItCanMove()
     {
         var cut = RenderScheduler([new Booking("Planning", At(10, 9), At(10, 10))],
             parameters => parameters.Add(scheduler => scheduler.View, SchedulerView.Agenda));
@@ -356,7 +361,45 @@ public sealed class TbSchedulerMoveTests : BunitContext
 
         Assert.NotNull(planning.GetAttribute("data-context-key"));
         Assert.Null(planning.GetAttribute("data-movable"));
-        Assert.Null(planning.GetAttribute("aria-describedby"));
+        Assert.Equal("Shift+F10 opens its menu.", DescriptionOf(cut, planning));
+    }
+
+    [Fact]
+    public async Task ItemMenuTemplate_ShouldAddItsItemsToEveryEventsMenu_WhenGiven()
+    {
+        List<string> copied = [];
+        var cut = RenderScheduler([new Booking("Planning", At(10, 9), At(10, 10)),
+            new Booking("Locked", At(11, 9), At(11, 10))], parameters => parameters
+                .Add(scheduler => scheduler.ItemMovable, booking => booking.Title != "Locked")
+                .Add(scheduler => scheduler.ItemAttributes, booking => new Dictionary<string, object>
+                {
+                    ["data-kind"] = booking.Title, ["aria-describedby"] = "mine", ["data-key"] = "mine",
+                })
+                .Add(scheduler => scheduler.ItemMenuTemplate, booking => builder =>
+                {
+                    builder.OpenComponent<TbMenuItem>(0);
+                    builder.AddComponentParameter(1, nameof(TbMenuItem.OnClick),
+                        EventCallback.Factory.Create<MouseEventArgs>(this, () => copied.Add(booking.Title)));
+                    builder.AddComponentParameter(2, nameof(TbMenuItem.ChildContent),
+                        (RenderFragment)(content => content.AddContent(0, "Copy")));
+                    builder.CloseComponent();
+                }));
+        var locked = cut.Find("[data-part=event][data-text=Locked]");
+        var menu = cut.Tb().ContextMenu("Event actions");
+
+        var movableItems = await menu.On(KeyOf(cut, "Planning")).ItemsAsync();
+        var lockedItems = await menu.On(locked.GetAttribute("data-context-key")!).ItemsAsync();
+        await menu.On(locked.GetAttribute("data-context-key")!).ChooseAsync("Copy");
+
+        Assert.Equal(["Change time…", "Copy"], movableItems);
+        Assert.Equal(["Copy"], lockedItems);
+        Assert.Equal(["Locked"], copied);
+        Assert.Equal("Shift+F10 opens its menu.", DescriptionOf(cut, locked));
+        Assert.Equal("Locked", locked.GetAttribute("data-kind"));
+        var planning = cut.Find("[data-part=event][data-text=Planning]");
+        Assert.Equal("Space picks it up to move it, and Shift+F10 opens its menu.", DescriptionOf(cut, planning));
+        Assert.Equal("Planning", planning.GetAttribute("data-kind"));
+        Assert.Equal(planning.GetAttribute("data-context-key"), planning.GetAttribute("data-key"));
     }
 
     [Fact]

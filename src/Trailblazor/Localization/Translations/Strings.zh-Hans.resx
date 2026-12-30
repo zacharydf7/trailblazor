@@ -2711,6 +2711,9 @@
   <data name="Scheduler.MoveHint" xml:space="preserve">
     <value>按空格键拿起以移动，Shift+F10 打开菜单。</value>
   </data>
+  <data name="Scheduler.MenuHint" xml:space="preserve">
+    <value>Shift+F10 打开菜单。</value>
+  </data>
   <data name="Scheduler.CantMove" xml:space="preserve">
     <value>无法将日程移到该时间。</value>
   </data>

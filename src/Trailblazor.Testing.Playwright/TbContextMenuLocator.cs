@@ -33,10 +33,18 @@ public sealed class TbContextMenuLocator
         new(_scope, _target, _target.Locator($"[data-context-key=\"{Css(key)}\"]").First, _named);
 
     /// <summary>The same context menu, opened on this element inside it, such as
-    /// <c>page.GetByText("Ridge loop")</c>. With no name given, it's the context menu around the element.</summary>
+    /// <c>page.GetByText("Ridge loop")</c>. With no name given, it's the context menu that opens on the element: the
+    /// nearest one around it, skipping a <c>KeyedOnly</c> one unless the element is in one of its keyed elements.
+    /// </summary>
     public TbContextMenuLocator On(ILocator element) => _named ? new(_scope, _target, element, _named)
-        : new(_scope, element.Locator("xpath=ancestor-or-self::*[contains(concat(' ', normalize-space(@class), ' '), "
-            + "' tb-context-menu ')][1]"), element, _named);
+        : new(_scope, element.Locator($"xpath=({AreasAround})[last()]"), element, _named);
+
+    private const string Area = "*[contains(concat(' ', normalize-space(@class), ' '), ' tb-context-menu ')]";
+
+    // The areas whose menus could open on an element, outermost first: those that open anywhere, and the nearest one
+    // around each keyed element it's in. The outermost of all is there too, so an area that can't open can say why.
+    private const string AreasAround = $"ancestor-or-self::{Area}[not(@data-keyed-only)]"
+        + $" | ancestor-or-self::*[@data-context-key]/ancestor::{Area}[1] | ancestor-or-self::{Area}[last()]";
 
     /// <summary>The names of the menu's items in order, including those that open a submenu. Give the names that lead to
     /// a submenu, as in <c>ItemsAsync("Move to")</c>, to read its items instead. Right-clicks the element
