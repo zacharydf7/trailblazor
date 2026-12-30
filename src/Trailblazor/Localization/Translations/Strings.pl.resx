@@ -1841,6 +1841,12 @@
   <data name="RichTextEditor.Toolbar" xml:space="preserve">
     <value>Formatowanie</value>
   </data>
+  <data name="RichTextEditor.Undo" xml:space="preserve">
+    <value>Cofnij</value>
+  </data>
+  <data name="RichTextEditor.Redo" xml:space="preserve">
+    <value>Ponów</value>
+  </data>
   <data name="RichTextEditor.Bold" xml:space="preserve">
     <value>Pogrubienie</value>
   </data>
@@ -2041,6 +2047,12 @@
   </data>
   <data name="RichTextEditor.InsertImage" xml:space="preserve">
     <value>Wstaw obraz</value>
+  </data>
+  <data name="RichTextEditor.EditImage" xml:space="preserve">
+    <value>Edytuj obraz</value>
+  </data>
+  <data name="RichTextEditor.ReplaceImageHelp" xml:space="preserve">
+    <value>Wybierz plik tylko wtedy, gdy chcesz zastąpić obraz.</value>
   </data>
   <data name="RichTextEditor.ImageFile" xml:space="preserve">
     <value>Plik obrazu</value>

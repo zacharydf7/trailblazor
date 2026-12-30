@@ -12079,6 +12079,7 @@ public static class ExampleCatalog
                         ExampleControl.Text(nameof(TbRichTextEditor.Placeholder)),
                         ExampleControl.Text(nameof(TbRichTextEditor.HelperText)),
                         ExampleControl.Switch(nameof(TbRichTextEditor.ShowToolbar), true),
+                        ExampleControl.Switch(nameof(TbRichTextEditor.ShowUndo), true),
                         ExampleControl.Switch(nameof(TbRichTextEditor.Disabled)),
                         ExampleControl.Switch(nameof(TbRichTextEditor.ReadOnly)),
                         ExampleControl.Switch(nameof(TbRichTextEditor.Required))),
@@ -12126,8 +12127,13 @@ public static class ExampleCatalog
                     + "Image button opens a dialog to choose a file and give its alt text, or mark it decorative so "
                     + "screen readers skip it. Insert calls `UploadImage`, which stores the file and returns its "
                     + "address, and the image goes in at the caret. The address must be one `ImageSchemes` allows. "
+                    + "`MaxImageSize` caps the file's size.\n\n"
+                    + "- Paste an image file, such as a screenshot, or drop one on the text, and the same dialog "
+                    + "opens with that file chosen.\n"
+                    + "- To change an image's alt text or replace its file, select it, by clicking it or with Shift "
+                    + "and the arrow keys, then press the Image button.\n\n"
                     + "This example allows `data:` and keeps each image in the text itself, where a real app would "
-                    + "store the file and return an `https` address. `MaxImageSize` caps the file's size.",
+                    + "store the file and return an `https` address.",
                     typeof(RichTextEditorImagesExample)),
                 new("tables", "Tables", "With `RichTextBlocks.Tables` in `Blocks`, the Table button puts in a "
                     + "table of three columns with a header row, and the table menu beside it adds and deletes rows "
@@ -12266,6 +12272,17 @@ public static class ExampleCatalog
                     + "`RichTextDocument` without rendering the editor, or in the editor with bUnit's "
                     + "`PasteAsync(html)`.",
                     typeof(RichTextEditorPasteExample)),
+                new("insert-html", "Insert at the caret, and your own toolbar controls", "`InsertHtmlAsync` puts HTML "
+                    + "in where the caret is, or was before the focus moved to your button, as one step that Undo "
+                    + "takes back. `ToolbarContent` adds your own controls to the end of the toolbar, here a Signature "
+                    + "button. To try it, put the caret before the comma, then press Insert name.\n\n"
+                    + "- Before the user has been in the editor, the HTML goes at the end.\n"
+                    + "- Only what the editor allows is kept, as with pasted HTML, but `TransformPaste` doesn't run. "
+                    + "Text joins the line the caret is in. A heading, list or quote starts under it, and what was "
+                    + "after the caret goes on under that.\n"
+                    + "- As anywhere in HTML, spaces at the start or end are dropped; write `&nbsp;` to keep one.\n"
+                    + "- It returns false when nothing went in, such as when the editor is read-only.",
+                    typeof(RichTextEditorInsertExample)),
                 new("without-a-toolbar", "Without a toolbar", "`ShowToolbar=\"false\"` hides the toolbar for a small "
                     + "field. The shortcuts and paste still apply the formats it allows.",
                     typeof(RichTextEditorToolbarExample)),
@@ -12352,8 +12369,9 @@ public static class ExampleCatalog
                     + "toolbar's buttons that change the text.",
                     typeof(RichTextEditorStatesExample)),
                 new("updating-while-typing", "Updating while typing", "The value updates when focus leaves the "
-                    + "editor. `UpdateOnInput` updates it on every change, and `UpdateDelay` waits for a pause. On a "
-                    + "server, each update of a long document sends the whole value, so an `UpdateDelay` helps there.",
+                    + "editor, or moves to your own controls in `ToolbarContent`. `UpdateOnInput` updates it on every "
+                    + "change, and `UpdateDelay` waits for a pause. On a server, each update of a long document sends "
+                    + "the whole value, so an `UpdateDelay` helps there.",
                     typeof(RichTextEditorUpdateExample)),
                 new("height", "Height", "`Lines` sets the starting height, and the editor grows with its text. "
                     + "`MaxLines` caps it, after which it scrolls.", typeof(RichTextEditorHeightExample)),
@@ -12479,9 +12497,9 @@ public static class ExampleCatalog
                     + "on its own. `Labels.Leave` changes the words.",
                 "The toolbar is named \"Formatting\" and each button by what it does, such as \"Bold\" or "
                     + "\"Bulleted list\"; `Labels` changes these words and the link dialog's.",
-                "The Image button is named \"Image\" and opens a dialog titled \"Insert image\", with a file picker "
-                    + "labeled \"Image file\", an \"Alt text\" field and a \"Decorative\" checkbox; `Labels` changes "
-                    + "these words too.",
+                "The Image button is named \"Image\" and opens a dialog titled \"Insert image\", or \"Edit image\" "
+                    + "when an image is selected, with a file picker labeled \"Image file\", an \"Alt text\" field and "
+                    + "a \"Decorative\" checkbox; `Labels` changes these words too.",
                 "The Table button is named \"Table\", and the table menu's button \"Table options\"; `Labels` "
                     + "changes these and the menu's commands.",
                 "The Text color menu's button is named \"Text color\", and its items \"Default\" and each "
@@ -12544,8 +12562,11 @@ public static class ExampleCatalog
                     + "shortcuts with `aria-keyshortcuts`. An alignment button is pressed when every selected "
                     + "paragraph that can be aligned has its alignment; it's never mixed, and a direction button is "
                     + "pressed the same way. The Link button has `aria-haspopup=\"dialog\"`.",
-                "The link dialog is a modal [dialog](components/dialog) with labeled fields, and focus returns to the "
-                    + "editor, with the selection it had, when it closes.",
+                "The Undo and Redo buttons are `aria-disabled` while they have nothing to do. The arrow keys still "
+                    + "reach them, so the toolbar's order never changes.",
+                "The link and image dialogs are modal [dialogs](components/dialog) with labeled fields. Focus returns "
+                    + "to the editor, with the selection it had, when the link dialog closes, and when the image dialog "
+                    + "does after a paste or a drop.",
                 "Formats are real `<strong>`, `<em>`, `<u>`, `<s>`, `<sub>`, `<sup>`, `<code>`, `<mark>` and `<a>` "
                     + "elements, and blocks are real headings, block quotes, lists and `<hr>` rules, which screen "
                     + "readers can report and move between. In forced colors, highlighted text keeps the "
@@ -12599,7 +12620,8 @@ public static class ExampleCatalog
             ],
             AppDuties =
             [
-                "Put a `TbRoot` in the layout, which hosts the link dialog.",
+                "Put a `TbRoot` in the layout, which hosts the link and image dialogs.",
+                "Name each control in `ToolbarContent`, and turn it off when the editor is disabled or read-only.",
                 "Give each of your own marks a `Label`, and don't let a mark's look be the only sign of what it "
                     + "means: a screen reader says nothing for a `span`, and little for most of the elements a "
                     + "mark can be, such as `kbd`.",
@@ -12648,7 +12670,8 @@ public static class ExampleCatalog
                     + "`RichTextBlocks.Images` in `Blocks`, each image shows on its own between paragraphs, the caret "
                     + "steps over it, and Backspace or Delete next to it removes it. A click selects an image whole, "
                     + "so Delete or typing replaces it; an image can't be dragged on its own. `ImageSchemes` sets which "
-                    + "sources an image may use, and with `UploadImage` the Image button puts new ones in."),
+                    + "sources an image may use, and with `UploadImage` the Image button puts new ones in and "
+                    + "changes a selected one."),
                 new("Tables are off by default too. With `RichTextBlocks.Tables` in `Blocks`, cells never merge: "
                     + "Backspace and Delete at a cell's edge do nothing, deleting inside a table empties cells, and a "
                     + "selection reaching outside a table takes the whole table. A selection that starts or ends in a "
@@ -12670,6 +12693,9 @@ public static class ExampleCatalog
                 .. FieldParts.Where(part => part.Name is not ("start" or "end")),
                 new("editor", "The toolbar and editing area together."),
                 new("toolbar", "The formatting toolbar."),
+                new("undo", "The Undo button, unless `ShowUndo` is off."),
+                new("redo", "The Redo button, unless `ShowUndo` is off."),
+                new("toolbar-content", "The `ToolbarContent` at the toolbar's end."),
                 new("input", "The editing area."),
                 new("leave", "The hidden description of the editing area that says how to leave it by keyboard."),
                 new("count", "The counter under the editor, with `ShowCount`."),
@@ -12715,6 +12741,13 @@ public static class ExampleCatalog
                     + "give `EnterAsync` the HTML it would make instead.",
                 "To add a link in Playwright, select the text and press `ControlOrMeta+k`, then fill the dialog's "
                     + "\"Link\" field and press Enter.",
+                "In Playwright, `page.Tb().RichTextEditor(label).UndoAsync()` and `RedoAsync()` press the toolbar's "
+                    + "buttons and wait until the app has the value, and `IsUndoAvailableAsync()` and "
+                    + "`IsRedoAvailableAsync()` read whether each has something to do.",
+                "In bUnit, `InsertHtmlAsync` puts nothing in and returns false, since the editor's script does the "
+                    + "work. Test it in Playwright: click your button, then read the text with `HtmlAsync()`.",
+                "To add an image in Playwright, click the \"Image\" button, then in the dialog use "
+                    + "`page.Tb().FileUpload(\"Image file\")` and the \"Alt text\" field, and click \"Insert\".",
                 "To color text in Playwright, select it, click the \"Text color\" button and then the "
                     + "`menuitemradio` named by the color, such as \"Red\".",
                 "To color text in bUnit, give the colored HTML to `EnterAsync`, such as `<p><span "

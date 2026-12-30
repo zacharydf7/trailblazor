@@ -23,6 +23,7 @@ public class TbRichTextEditorTests : BunitContext
         _handle.SetupVoid("setValue", _ => true).SetVoidResult();
         _handle.SetupVoid("setOptions", _ => true).SetVoidResult();
         _handle.SetupVoid("dispose", _ => true).SetVoidResult();
+        _handle.Setup<RichTextSelectedImage?>("imageState").SetResult(null);
     }
 
     [Fact]
@@ -191,7 +192,7 @@ public class TbRichTextEditorTests : BunitContext
         Assert.All(blocks, button => Assert.Equal("false", button.GetAttribute("aria-pressed")));
         Assert.Equal(["Control+Alt+1 Meta+Alt+1", "Control+Alt+2 Meta+Alt+2", "Control+Alt+3 Meta+Alt+3",
             "Control+Shift+7 Meta+Shift+7"], blocks.Select(button => button.GetAttribute("aria-keyshortcuts")));
-        Assert.Equal(["outdent", "indent"], commands.Select(button => button.GetAttribute("data-command")));
+        Assert.Equal(["undo", "redo", "outdent", "indent"], commands.Select(button => button.GetAttribute("data-command")));
         Assert.All(commands, button => Assert.Null(button.GetAttribute("aria-pressed")));
     }
 
@@ -286,7 +287,7 @@ public class TbRichTextEditorTests : BunitContext
             + """Meta\u002BShift\u002BK","blocks":"quote bullet","links":null,"images":null,"""
             + "\"mentions\":null,\"align\":false,\"direction\":false,\"language\":false,\"languages\":null,"
             + "\"pageBreak\":\"Page break\","
-            + "\"print\":null,\"counts\":false,\"slash\":false,\"transformsPaste\":false,"
+            + "\"print\":null,\"counts\":false,\"slash\":false,\"uploads\":false,\"transformsPaste\":false,"
             + "\"readOnly\":false,\"updateOnInput\":true,\"updateDelay\":250,\"splitsValue\":true}",
             JsonSerializer.Serialize(arguments[2]));
     }
@@ -1539,6 +1540,106 @@ public class TbRichTextEditorTests : BunitContext
         Assert.Contains("\"images\":\"https\"", JsonSerializer.Serialize(arguments[2]));
     }
 
+    [Fact]
+    public void Toolbar_ShouldStartWithUndoAndRedo_WhenShowUndoIsntOff()
+    {
+        var cut = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Trail report"));
+        var without = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Notes")
+            .Add(editor => editor.ShowUndo, false));
+
+        Assert.Equal(["Undo", "Redo", "Bold"], cut.FindAll("[data-part=toolbar] button").Take(3)
+            .Select(button => button.GetAttribute("aria-label")));
+        Assert.Empty(without.FindAll("button[data-part=undo], button[data-part=redo]"));
+    }
+
+    [Fact]
+    public void Toolbar_ShouldShowOnlyForMoreThanUndo_WhenTheEditorAllowsNoFormats()
+    {
+        var plain = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Notes")
+            .Add(editor => editor.Formats, RichTextFormats.None).Add(editor => editor.Blocks, RichTextBlocks.None));
+        var withContent = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Notes")
+            .Add(editor => editor.Formats, RichTextFormats.None).Add(editor => editor.Blocks, RichTextBlocks.None)
+            .Add(editor => editor.ToolbarContent, "<button id=\"sign\">Sign</button>"));
+
+        Assert.Empty(plain.FindAll("[data-part=toolbar]"));
+        Assert.Equal(["Undo", "Redo", "Sign"], withContent.FindAll("[data-part=toolbar] button").Take(3)
+            .Select(button => button.GetAttribute("aria-label") ?? button.TextContent));
+    }
+
+    [Fact]
+    public async Task InsertHtmlAsync_ShouldGiveTheScriptOnlyWhatTheEditorAllows_WhenCalled()
+    {
+        _handle.Setup<bool>("insertHtml", _ => true).SetResult(true);
+        var cut = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Reply")
+            .Add(editor => editor.Formats, RichTextFormats.Bold));
+
+        var inserted = await cut.InvokeAsync(() =>
+            cut.Instance.InsertHtmlAsync("<p onclick=\"x()\"><b>Ada</b> <i>Brooks</i></p><script>x()</script>"));
+
+        Assert.True(inserted);
+        Assert.Equal(["<p><strong>Ada</strong> Brooks</p>"], _handle.Invocations["insertHtml"].Single().Arguments);
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task InsertHtmlAsync_ShouldPutNothingIn_WhenTheEditorCantBeEdited(bool disabled, bool readOnly)
+    {
+        var cut = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Reply")
+            .Add(editor => editor.Disabled, disabled).Add(editor => editor.ReadOnly, readOnly));
+
+        Assert.False(await cut.InvokeAsync(() => cut.Instance.InsertHtmlAsync("<p>Ada</p>")));
+        Assert.Empty(_handle.Invocations["insertHtml"]);
+    }
+
+    [Fact]
+    public async Task InsertHtmlAsync_ShouldPutNothingIn_WhenTheHtmlSourceShows()
+    {
+        _handle.SetupVoid("flush", _ => true).SetVoidResult();
+        var cut = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Reply")
+            .Add(editor => editor.ShowSource, true));
+        await cut.Find("button[data-part=source-toggle]").ClickAsync(new());
+
+        Assert.False(await cut.InvokeAsync(() => cut.Instance.InsertHtmlAsync("<p>Ada</p>")));
+        Assert.Empty(_handle.Invocations["insertHtml"]);
+    }
+
+    [Fact]
+    public async Task InsertHtmlAsync_ShouldReturn_WhenValueChangedCallsIt()
+    {
+        var script = _handle.Setup<bool>("insertHtml", _ => true);
+        IRenderedComponent<TbRichTextEditor> cut = null!;
+        var inserted = false;
+        cut = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Reply")
+            .Add(editor => editor.ValueChanged, async (string _) =>
+                inserted = await cut.Instance.InsertHtmlAsync("<p>Ada</p>")));
+
+        var sent = cut.Find("[data-part=input]").TriggerEventAsync("ontbrichtextchange",
+            new RichTextChangeEventArgs { Html = "<p>Dear</p>" });
+        script.SetResult(true);
+        await sent.WaitAsync(TimeSpan.FromSeconds(5), Xunit.TestContext.Current.CancellationToken);
+
+        Assert.True(inserted);
+    }
+
+    [Fact]
+    public async Task InsertHtmlAsync_ShouldWaitForTheValue_WhenValueChangedIsStillRunning()
+    {
+        _handle.Setup<bool>("insertHtml", _ => true).SetResult(true);
+        var saved = new TaskCompletionSource();
+        var cut = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Reply")
+            .Add(editor => editor.ValueChanged, (string _) => saved.Task));
+        var sent = cut.Find("[data-part=input]").TriggerEventAsync("ontbrichtextchange",
+            new RichTextChangeEventArgs { Html = "<p>Dear</p>" });
+
+        var insert = cut.InvokeAsync(() => cut.Instance.InsertHtmlAsync("<p>Ada</p>"));
+
+        Assert.False(insert.IsCompleted);
+        saved.SetResult();
+        await sent;
+        Assert.True(await insert);
+    }
+
     private static InputFileContent Photo =>
         InputFileContent.CreateFromBinary([1, 2, 3], "trail.png", contentType: "image/png");
 
@@ -1659,6 +1760,62 @@ public class TbRichTextEditorTests : BunitContext
         Assert.Equal("trail.png", stored);
         Assert.Equal(["https://example.com/trail.png", "Pine trail at dawn"],
             _handle.Invocations["insertImage"].Single().Arguments);
+    }
+
+    [Fact]
+    public async Task ImageButton_ShouldChangeTheSelectedImageWithoutAFile_WhenAnImageIsSelected()
+    {
+        _handle.Setup<RichTextSelectedImage?>("imageState").SetResult(new("Pine trial"));
+        _handle.SetupVoid("setImage", _ => true).SetVoidResult();
+        var host = Render<DialogHost>();
+        var uploads = 0;
+        var cut = RenderWithImages((_, _) => Stored($"https://example.com/{++uploads}.png"));
+
+        var editing = cut.Find("button[data-part=image]").ClickAsync(new() { Detail = 1 });
+        host.WaitForElement("dialog");
+        Assert.Equal("Edit image", host.Find("h2").TextContent);
+        Assert.Equal("Pine trial", host.Tb().TextField("Alt text").Text);
+        await host.Tb().TextField("Alt text").EnterAsync("Pine trail");
+        await host.Find("form").SubmitAsync();
+        await editing;
+
+        Assert.Equal(0, uploads);
+        Assert.Equal([null, "Pine trail"], _handle.Invocations["setImage"].Single().Arguments);
+    }
+
+    [Fact]
+    public async Task ImageButton_ShouldStoreANewFileForTheSelectedImage_WhenOneIsChosen()
+    {
+        _handle.Setup<RichTextSelectedImage?>("imageState").SetResult(new(""));
+        _handle.SetupVoid("setImage", _ => true).SetVoidResult();
+        var host = Render<DialogHost>();
+        var cut = RenderWithImages((_, _) => Stored("https://example.com/new.png"));
+
+        var editing = cut.Find("button[data-part=image]").ClickAsync(new() { Detail = 1 });
+        host.WaitForElement("dialog");
+        Assert.True(host.Tb().Checkbox("Decorative").IsChecked);
+        host.FindComponent<InputFile>().UploadFiles(Photo);
+        await host.Find("form").SubmitAsync();
+        await editing;
+
+        Assert.Equal(["https://example.com/new.png", ""], _handle.Invocations["setImage"].Single().Arguments);
+    }
+
+    [Fact]
+    public async Task ImageFile_ShouldOpenOneDialogAndHandItTheFile_WhenFilesArePastedInARow()
+    {
+        _handle.SetupVoid("chooseImage", _ => true).SetVoidResult();
+        var host = Render<DialogHost>();
+        var cut = RenderWithImages((_, _) => Stored("https://example.com/trail.png"));
+
+        _ = cut.Find("[data-part=input]").TriggerEventAsync("ontbrichtextimage", EventArgs.Empty);
+        host.WaitForElement("dialog");
+        var input = host.FindComponent<TbFileUpload>().Instance.InputElement;
+        await cut.Find("[data-part=input]").TriggerEventAsync("ontbrichtextimage", EventArgs.Empty);
+
+        Assert.Equal("Insert image", host.Find("h2").TextContent);
+        Assert.Single(host.FindAll("dialog"));
+        Assert.Equal([input], _handle.Invocations["chooseImage"].Single().Arguments);
     }
 
     [Fact]

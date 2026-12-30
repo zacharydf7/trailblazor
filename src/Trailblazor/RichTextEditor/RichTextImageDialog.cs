@@ -4,9 +4,15 @@ using Microsoft.AspNetCore.Components.Rendering;
 
 namespace Trailblazor;
 
-// TbRichTextEditor's image dialog: a file, its alt text or Decorative, and the app's upload on Insert. It returns the
-// image to put in. C#, so it can stay internal.
-internal sealed class RichTextImageDialog : TbDialogContent<RichTextImage>, IDisposable
+// The selected image, as the editor's script describes it.
+internal sealed record RichTextSelectedImage(string? Alt);
+
+// What the image dialog returns. An image already in the text keeps its file while Source is null.
+internal sealed record RichTextImageEdit(string? Source, string Alt);
+
+// TbRichTextEditor's image dialog: a file, its alt text or Decorative, and the app's upload on Insert. C#, so it can
+// stay internal.
+internal sealed class RichTextImageDialog : TbDialogContent<RichTextImageEdit>, IDisposable
 {
     private readonly CancellationTokenSource _closed = new();
     private IReadOnlyList<IBrowserFile>? _files;
@@ -14,9 +20,18 @@ internal sealed class RichTextImageDialog : TbDialogContent<RichTextImage>, IDis
     private bool _decorative;
     private bool _uploading;
     private string? _error;
+    private TbFileUpload? _upload;
 
     [Inject]
     private ITbLocalizer Localizer { get; set; } = default!;
+
+    // The image to change, or null for a new one.
+    [Parameter]
+    public RichTextSelectedImage? Current { get; set; }
+
+    // Puts a pasted or dropped file in the file input.
+    [Parameter]
+    public Func<ElementReference, ValueTask>? GiveFile { get; set; }
 
     [Parameter]
     public Func<IBrowserFile, CancellationToken, Task<string>> Upload { get; set; } = default!;
@@ -30,11 +45,21 @@ internal sealed class RichTextImageDialog : TbDialogContent<RichTextImage>, IDis
     [Parameter]
     public RichTextEditorLabels Labels { get; set; } = new();
 
+    protected override void OnInitialized() => (_alt, _decorative) = (Current?.Alt, Current?.Alt == "");
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && GiveFile is not null && _upload?.InputElement is { } input)
+        {
+            await GiveFile(input);
+        }
+    }
+
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
         builder.OpenComponent<TbForm>(0);
         builder.AddComponentParameter(1, nameof(TbForm.OnValidSubmit),
-            EventCallback.Factory.Create<EditContext>(this, InsertAsync));
+            EventCallback.Factory.Create<EditContext>(this, ApplyAsync));
         builder.AddComponentParameter(2, nameof(TbForm.Disabled), _uploading);
         builder.AddComponentParameter(3, nameof(TbForm.ChildContent), (RenderFragment)BuildForm);
         builder.CloseComponent();
@@ -55,10 +80,13 @@ internal sealed class RichTextImageDialog : TbDialogContent<RichTextImage>, IDis
             Labels.ImageFile ?? Localizer[TbStrings.RichTextEditorImageFile]);
         builder.AddComponentParameter(12, nameof(TbFileUpload.Accept), "image/*");
         builder.AddComponentParameter(13, nameof(TbFileUpload.MaxFileSize), MaxFileSize);
-        builder.AddComponentParameter(14, nameof(TbFileUpload.Required), true);
-        builder.AddComponentParameter(15, nameof(TbFileUpload.Value), _files);
-        builder.AddComponentParameter(16, nameof(TbFileUpload.ValueChanged),
+        builder.AddComponentParameter(14, nameof(TbFileUpload.Required), Current is null);
+        builder.AddComponentParameter(15, nameof(TbFileUpload.HelperText), Current is null ? null
+            : Labels.ReplaceImageHelp ?? Localizer[TbStrings.RichTextEditorReplaceImageHelp]);
+        builder.AddComponentParameter(16, nameof(TbFileUpload.Value), _files);
+        builder.AddComponentParameter(17, nameof(TbFileUpload.ValueChanged),
             EventCallback.Factory.Create<IReadOnlyList<IBrowserFile>?>(this, files => _files = files));
+        builder.AddComponentReferenceCapture(18, upload => _upload = (TbFileUpload)upload);
         builder.CloseComponent();
 
         builder.OpenComponent<TbTextField<string>>(20);
@@ -94,15 +122,23 @@ internal sealed class RichTextImageDialog : TbDialogContent<RichTextImage>, IDis
             actions.AddComponentParameter(11, nameof(TbButton.Type), ButtonType.Submit);
             actions.AddComponentParameter(12, nameof(TbButton.Loading), _uploading);
             actions.AddComponentParameter(13, nameof(TbButton.ChildContent),
-                Text(Labels.ApplyImage ?? Localizer[TbStrings.RichTextEditorApplyImage]));
+                Text(Current is null ? Labels.ApplyImage ?? Localizer[TbStrings.RichTextEditorApplyImage]
+                    : Labels.SaveImage ?? Localizer[TbStrings.RichTextEditorApplyLink]));
             actions.CloseComponent();
         }));
         builder.CloseComponent();
     }
 
     // The app stores the file and returns its URL, which the editor must allow before the image goes in.
-    private async Task InsertAsync()
+    private async Task ApplyAsync()
     {
+        var alt = _decorative ? "" : _alt?.Trim() ?? "";
+        if (Current is not null && _files is not { Count: > 0 })
+        {
+            await Dialog.CloseAsync(new RichTextImageEdit(null, alt));
+            return;
+        }
+
         (_uploading, _error) = (true, null);
         try
         {
@@ -113,7 +149,7 @@ internal sealed class RichTextImageDialog : TbDialogContent<RichTextImage>, IDis
                 return;
             }
 
-            await Dialog.CloseAsync(new RichTextImage(url, _decorative ? "" : _alt?.Trim() ?? ""));
+            await Dialog.CloseAsync(new RichTextImageEdit(url, alt));
         }
         // Cut short only when the dialog goes away, with nothing left to show.
         catch (Exception) when (_closed.IsCancellationRequested)

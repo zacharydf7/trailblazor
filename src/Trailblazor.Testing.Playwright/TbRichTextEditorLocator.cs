@@ -171,6 +171,42 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
         await BlurAndWaitAsync();
     }
 
+    /// <summary>Takes back the last change with the toolbar's Undo button, then leaves the editor, which commits it,
+    /// and waits until the app has it. Throws when there is nothing to undo, or no Undo button.</summary>
+    public Task UndoAsync() => StepAsync("undo");
+
+    /// <summary>Redoes the last undone change with the toolbar's Redo button, then leaves the editor, which commits it,
+    /// and waits until the app has it. Throws when there is nothing to redo, or no Redo button.</summary>
+    public Task RedoAsync() => StepAsync("redo");
+
+    /// <summary>Whether the toolbar's Undo button is on, so there is a change to undo.</summary>
+    public async Task<bool> IsUndoAvailableAsync() => await (await StepButtonAsync("undo")).IsEnabledAsync();
+
+    /// <summary>Whether the toolbar's Redo button is on, so there is an undone change to redo.</summary>
+    public async Task<bool> IsRedoAvailableAsync() => await (await StepButtonAsync("redo")).IsEnabledAsync();
+
+    private async Task StepAsync(string step)
+    {
+        var button = await StepButtonAsync(step);
+        if (!await button.IsEnabledAsync())
+        {
+            throw new InvalidOperationException($"The editor has nothing to {step}.");
+        }
+
+        await button.ClickAsync();
+        await BlurAndWaitAsync();
+    }
+
+    private async Task<ILocator> StepButtonAsync(string step)
+    {
+        await FoundAsync();
+        await Assertions.Expect(Input).ToHaveAttributeAsync("data-ready", "");
+        var button = Input.Locator("xpath=ancestor::*[@data-part='editor']")
+            .Locator($"[data-part=toolbar] button[data-part={step}]");
+        return await button.CountAsync() > 0 ? button : throw new InvalidOperationException(
+            $"The editor has no button to {step}: it needs its toolbar and ShowUndo.");
+    }
+
     // Keeps every kind of block, the alignment, the direction and the language; the HTML already holds only what the
     // editor allows.
     private static readonly RichTextSchema Readable = new()

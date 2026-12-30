@@ -1658,6 +1658,12 @@
   <data name="RichTextEditor.Toolbar" xml:space="preserve">
     <value>格式</value>
   </data>
+  <data name="RichTextEditor.Undo" xml:space="preserve">
+    <value>撤消</value>
+  </data>
+  <data name="RichTextEditor.Redo" xml:space="preserve">
+    <value>恢复</value>
+  </data>
   <data name="RichTextEditor.Bold" xml:space="preserve">
     <value>加粗</value>
   </data>
@@ -1858,6 +1864,12 @@
   </data>
   <data name="RichTextEditor.InsertImage" xml:space="preserve">
     <value>插入图像</value>
+  </data>
+  <data name="RichTextEditor.EditImage" xml:space="preserve">
+    <value>编辑图像</value>
+  </data>
+  <data name="RichTextEditor.ReplaceImageHelp" xml:space="preserve">
+    <value>仅在需要替换图像时选择文件。</value>
   </data>
   <data name="RichTextEditor.ImageFile" xml:space="preserve">
     <value>图像文件</value>

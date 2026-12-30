@@ -1661,6 +1661,12 @@
   <data name="RichTextEditor.Toolbar" xml:space="preserve">
     <value>Opmaak</value>
   </data>
+  <data name="RichTextEditor.Undo" xml:space="preserve">
+    <value>Ongedaan maken</value>
+  </data>
+  <data name="RichTextEditor.Redo" xml:space="preserve">
+    <value>Opnieuw</value>
+  </data>
   <data name="RichTextEditor.Bold" xml:space="preserve">
     <value>Vet</value>
   </data>
@@ -1861,6 +1867,12 @@
   </data>
   <data name="RichTextEditor.InsertImage" xml:space="preserve">
     <value>Afbeelding invoegen</value>
+  </data>
+  <data name="RichTextEditor.EditImage" xml:space="preserve">
+    <value>Afbeelding bewerken</value>
+  </data>
+  <data name="RichTextEditor.ReplaceImageHelp" xml:space="preserve">
+    <value>Kies alleen een bestand als je de afbeelding wilt vervangen.</value>
   </data>
   <data name="RichTextEditor.ImageFile" xml:space="preserve">
     <value>Afbeeldingsbestand</value>

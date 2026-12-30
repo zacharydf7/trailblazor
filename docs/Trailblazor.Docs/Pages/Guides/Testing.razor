@@ -1662,12 +1662,13 @@
                         <th scope="row">Rich text editor</th>
                         <td>
                             The toolbar buttons' <code>aria-pressed</code> (always rendered <code>"false"</code>), the
-                            find bar's <code>hidden</code>, the editor's <code>data-empty</code>, and focus going back
-                            to the text after a command.
+                            Undo and Redo buttons' <code>aria-disabled</code>, the find bar's <code>hidden</code>, the
+                            editor's <code>data-empty</code>, and focus going back to the text after a command.
                         </td>
                         <td>Nothing for these attributes.</td>
                         <td>
                             <code>ToHaveAttributeAsync("aria-pressed", "true")</code> on a button,
+                            <code>IsUndoAvailableAsync()</code> and <code>IsRedoAvailableAsync()</code>, and
                             <code>ToBeVisibleAsync()</code> on the find bar.
                         </td>
                     </tr>
@@ -2859,7 +2860,9 @@
             + "editor's text as canonical HTML, typed or committed. `AlignAsync(text, alignment)` and "
             + "`SetDirectionAsync(text, direction)` click a toolbar button with the caret in the paragraph with that "
             + "text, `InsertPageBreakAsync(text)` presses Ctrl+Enter at its end, and each waits until the app has the "
-            + "value; `AlignmentOfAsync(text)`, `DirectionOfAsync(text)` and `LanguageOfAsync(text)` read the "
+            + "value. `UndoAsync()` and `RedoAsync()` press the toolbar's buttons and wait the same way, and "
+            + "`IsUndoAvailableAsync()` and `IsRedoAvailableAsync()` read whether there is something to undo or redo. "
+            + "`AlignmentOfAsync(text)`, `DirectionOfAsync(text)` and `LanguageOfAsync(text)` read the "
             + "paragraph's alignment, direction and language, and `LanguageOfAsync(text, run)` the language of the "
             + "run whose text is `run` in that paragraph, its own or else the paragraph's."),
         new("Transfer list", "Its label", "`TransferList(label).MoveAsync(items)` moves items to the chosen list, "

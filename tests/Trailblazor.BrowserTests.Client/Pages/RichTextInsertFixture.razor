@@ -1,0 +1,31 @@
+@page "/rich-text-insert"
+
+@* The value changes only as the focus leaves, so a button of the app's own sees whether it was sent in time. *@
+<TbRichTextEditor @ref="_editor" Label="Reply" @bind-Value="_reply" Blocks="RichTextBlocks.Images | RichTextBlocks.Headings"
+                  ImageSchemes="@(["http", "https", "data"])" ShowUndo="_undo" Disabled="_disabled"
+                  UploadImage="@((file, _) => Task.FromResult($"/avatar-photo.svg?{file.Name}"))">
+    <ToolbarContent>
+        <TbButton Size="Size.Small" OnClick="SignAsync">Sign</TbButton>
+    </ToolbarContent>
+</TbRichTextEditor>
+<output data-testid="reply">@_reply</output>
+<TbButton OnClick="AddFieldAsync">Add field</TbButton>
+<output data-testid="seen">@_seen</output>
+<TbSwitch Label="Show undo" @bind-Value="_undo" />
+<TbSwitch Label="Disabled" @bind-Value="_disabled" />
+
+@code {
+    private TbRichTextEditor _editor = default!;
+    private string? _reply = "<p>Dear hiker</p>";
+    private string? _seen;
+    private bool _undo = true;
+    private bool _disabled;
+
+    private async Task SignAsync()
+    {
+        _seen = _reply;
+        await _editor.InsertHtmlAsync("<h2>Ada</h2>");
+    }
+
+    private Task AddFieldAsync() => _editor.InsertHtmlAsync("&nbsp;<strong>name</strong>");
+}

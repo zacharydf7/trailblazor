@@ -1,0 +1,24 @@
+@* The buttons put HTML in where the caret last was: one is in the editor's toolbar, and two are outside the editor. *@
+<TbStack Gap="4" Style="max-inline-size: 36rem">
+    <TbRichTextEditor @ref="_editor" Label="Booking email" @bind-Value="_email">
+        <ToolbarContent>
+            <TbButton Size="Size.Small" Variant="Variant.Text" Tone="Tone.Neutral"
+                      OnClick="() => InsertAsync(Signature)">
+                Signature
+            </TbButton>
+        </ToolbarContent>
+    </TbRichTextEditor>
+    <TbStack Row Gap="2">
+        <TbButton Variant="Variant.Outlined" OnClick="@(() => InsertAsync("{{name}}"))">Insert name</TbButton>
+        <TbButton Variant="Variant.Outlined" OnClick="@(() => InsertAsync("{{date}}"))">Insert date</TbButton>
+    </TbStack>
+</TbStack>
+
+@code {
+    private const string Signature = "<p>See you on the trail,</p><p><strong>Pine Ridge Rangers</strong></p>";
+
+    private TbRichTextEditor _editor = default!;
+    private string? _email = "<p>Hello ,</p><p>Your campsite is booked for .</p><p><br></p>";
+
+    private Task InsertAsync(string html) => _editor.InsertHtmlAsync(html);
+}

@@ -3,37 +3,6 @@
 *REMOVED*Trailblazor.TbSortable<TItem>.Group.set -> void
 *REMOVED*Trailblazor.TbSortable<TItem>.ListId.get -> string?
 *REMOVED*Trailblazor.TbSortable<TItem>.ListId.set -> void
-Trailblazor.ChatLabels.Code.get -> string?
-Trailblazor.ChatLabels.Code.init -> void
-Trailblazor.ChatLabels.Table.get -> string?
-Trailblazor.ChatLabels.Table.init -> void
-Trailblazor.CommandPaletteLabels.SearchFailed.get -> string?
-Trailblazor.CommandPaletteLabels.SearchFailed.init -> void
-Trailblazor.CommandPaletteLabels.Searching.get -> string?
-Trailblazor.CommandPaletteLabels.Searching.init -> void
-Trailblazor.MarkdownEditorLabels.Table.get -> string?
-Trailblazor.MarkdownEditorLabels.Table.init -> void
-Trailblazor.RichTextBlocks.CodeBlocks = 256 -> Trailblazor.RichTextBlocks
-Trailblazor.RichTextParagraphKind.CodeBlock = 12 -> Trailblazor.RichTextParagraphKind
-Trailblazor.TbAiPrompt.FocusAsync(bool preventScroll = false) -> System.Threading.Tasks.ValueTask
-Trailblazor.TbChat.ComposerEnd.get -> Microsoft.AspNetCore.Components.RenderFragment?
-Trailblazor.TbChat.ComposerEnd.set -> void
-Trailblazor.TbChat.Draft.get -> string?
-Trailblazor.TbChat.Draft.set -> void
-Trailblazor.TbChat.DraftChanged.get -> Microsoft.AspNetCore.Components.EventCallback<string!>
-Trailblazor.TbChat.DraftChanged.set -> void
-Trailblazor.TbChat.EmptyContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
-Trailblazor.TbChat.EmptyContent.set -> void
-Trailblazor.TbChat.FocusAsync(bool preventScroll = false) -> System.Threading.Tasks.ValueTask
-Trailblazor.TbChat.MessageEndTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<Trailblazor.ChatMessage!>?
-Trailblazor.TbChat.MessageEndTemplate.set -> void
-Trailblazor.TbCommandPalette<TItem>.DebounceDelay.get -> System.TimeSpan
-Trailblazor.TbCommandPalette<TItem>.DebounceDelay.set -> void
-Trailblazor.TbCommandPalette<TItem>.Dispose() -> void
-Trailblazor.TbCommandPalette<TItem>.OnSearchFailed.get -> Microsoft.AspNetCore.Components.EventCallback<System.Exception!>
-Trailblazor.TbCommandPalette<TItem>.OnSearchFailed.set -> void
-Trailblazor.TbCommandPalette<TItem>.Search.get -> System.Func<string!, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IEnumerable<TItem>!>!>?
-Trailblazor.TbCommandPalette<TItem>.Search.set -> void
 const Trailblazor.TbStrings.CascaderEmpty = "Cascader.Empty" -> string!
 const Trailblazor.TbStrings.CommandPaletteSearchFailed = "CommandPalette.SearchFailed" -> string!
 const Trailblazor.TbStrings.DataGridFilterBlank = "DataGrid.FilterBlank" -> string!
@@ -48,6 +17,10 @@ const Trailblazor.TbStrings.PdfViewerPreviousMatch = "PdfViewer.PreviousMatch" -
 const Trailblazor.TbStrings.PdfViewerSearch = "PdfViewer.Search" -> string!
 const Trailblazor.TbStrings.PdfViewerWholeWord = "PdfViewer.WholeWord" -> string!
 const Trailblazor.TbStrings.QueryBuilderMissingField = "QueryBuilder.MissingField" -> string!
+const Trailblazor.TbStrings.RichTextEditorEditImage = "RichTextEditor.EditImage" -> string!
+const Trailblazor.TbStrings.RichTextEditorRedo = "RichTextEditor.Redo" -> string!
+const Trailblazor.TbStrings.RichTextEditorReplaceImageHelp = "RichTextEditor.ReplaceImageHelp" -> string!
+const Trailblazor.TbStrings.RichTextEditorUndo = "RichTextEditor.Undo" -> string!
 const Trailblazor.TbStrings.SchedulerLoadFailed = "Scheduler.LoadFailed" -> string!
 const Trailblazor.TbStrings.SchedulerMenuHint = "Scheduler.MenuHint" -> string!
 const Trailblazor.TbStrings.SchedulerRetry = "Scheduler.Retry" -> string!
@@ -74,6 +47,14 @@ Trailblazor.CalendarLabels.Unavailable.get -> string?
 Trailblazor.CalendarLabels.Unavailable.init -> void
 Trailblazor.CascaderLabels.Empty.get -> string?
 Trailblazor.CascaderLabels.Empty.init -> void
+Trailblazor.ChatLabels.Code.get -> string?
+Trailblazor.ChatLabels.Code.init -> void
+Trailblazor.ChatLabels.Table.get -> string?
+Trailblazor.ChatLabels.Table.init -> void
+Trailblazor.CommandPaletteLabels.SearchFailed.get -> string?
+Trailblazor.CommandPaletteLabels.SearchFailed.init -> void
+Trailblazor.CommandPaletteLabels.Searching.get -> string?
+Trailblazor.CommandPaletteLabels.Searching.init -> void
 Trailblazor.DataGridLabels.FilterBlank.get -> string?
 Trailblazor.DataGridLabels.FilterBlank.init -> void
 Trailblazor.DataGridLabels.RowAddedHidden.get -> string?
@@ -88,12 +69,26 @@ Trailblazor.IDialogService.AskAsync(string! title, Microsoft.AspNetCore.Componen
 Trailblazor.IDialogService.PromptAsync(string! title, string! label, string? initial, System.Func<string!, System.Threading.CancellationToken, System.Threading.Tasks.Task<string?>!>! validateAsync, string? confirmText = null, string? cancelText = null, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<string?>!
 Trailblazor.ListBoxLabels.Results.get -> string?
 Trailblazor.ListBoxLabels.Results.init -> void
+Trailblazor.MarkdownEditorLabels.Table.get -> string?
+Trailblazor.MarkdownEditorLabels.Table.init -> void
 Trailblazor.QueryBuilderLabels.MissingField.get -> string?
 Trailblazor.QueryBuilderLabels.MissingField.init -> void
 Trailblazor.QueryField.CanBeEmpty.get -> bool
 Trailblazor.QueryField.CanBeEmpty.init -> void
 Trailblazor.QueryValueContext.Disabled.get -> bool
 Trailblazor.QueryValueContext.ReadOnly.get -> bool
+Trailblazor.RichTextBlocks.CodeBlocks = 256 -> Trailblazor.RichTextBlocks
+Trailblazor.RichTextEditorLabels.EditImage.get -> string?
+Trailblazor.RichTextEditorLabels.EditImage.init -> void
+Trailblazor.RichTextEditorLabels.Redo.get -> string?
+Trailblazor.RichTextEditorLabels.Redo.init -> void
+Trailblazor.RichTextEditorLabels.ReplaceImageHelp.get -> string?
+Trailblazor.RichTextEditorLabels.ReplaceImageHelp.init -> void
+Trailblazor.RichTextEditorLabels.SaveImage.get -> string?
+Trailblazor.RichTextEditorLabels.SaveImage.init -> void
+Trailblazor.RichTextEditorLabels.Undo.get -> string?
+Trailblazor.RichTextEditorLabels.Undo.init -> void
+Trailblazor.RichTextParagraphKind.CodeBlock = 12 -> Trailblazor.RichTextParagraphKind
 Trailblazor.SchedulerLabels.LoadFailed.get -> string?
 Trailblazor.SchedulerLabels.LoadFailed.init -> void
 Trailblazor.SchedulerLabels.MenuHint.get -> string?
@@ -111,6 +106,7 @@ Trailblazor.SchedulerLoadFailure.RetryAsync.init -> void
 Trailblazor.SchedulerLoadFailure.SchedulerLoadFailure(System.Exception! Exception, System.Func<System.Threading.Tasks.Task!>! RetryAsync) -> void
 Trailblazor.TagInputLabels.Clear.get -> string?
 Trailblazor.TagInputLabels.Clear.init -> void
+Trailblazor.TbAiPrompt.FocusAsync(bool preventScroll = false) -> System.Threading.Tasks.ValueTask
 Trailblazor.TbAvatarGroup.Shape.get -> Trailblazor.AvatarShape
 Trailblazor.TbAvatarGroup.Shape.set -> void
 Trailblazor.TbCard.Fill.get -> bool
@@ -121,10 +117,28 @@ Trailblazor.TbCascader<TValue>.OpenChanged.get -> Microsoft.AspNetCore.Component
 Trailblazor.TbCascader<TValue>.OpenChanged.set -> void
 Trailblazor.TbCascader<TValue>.UnmatchedText.get -> System.Func<TValue, string!>?
 Trailblazor.TbCascader<TValue>.UnmatchedText.set -> void
+Trailblazor.TbChat.ComposerEnd.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbChat.ComposerEnd.set -> void
+Trailblazor.TbChat.Draft.get -> string?
+Trailblazor.TbChat.Draft.set -> void
+Trailblazor.TbChat.DraftChanged.get -> Microsoft.AspNetCore.Components.EventCallback<string!>
+Trailblazor.TbChat.DraftChanged.set -> void
+Trailblazor.TbChat.EmptyContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbChat.EmptyContent.set -> void
+Trailblazor.TbChat.FocusAsync(bool preventScroll = false) -> System.Threading.Tasks.ValueTask
+Trailblazor.TbChat.MessageEndTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<Trailblazor.ChatMessage!>?
+Trailblazor.TbChat.MessageEndTemplate.set -> void
 Trailblazor.TbChip.EndIcon.get -> Trailblazor.Icon?
 Trailblazor.TbChip.EndIcon.set -> void
 Trailblazor.TbColumn<TItem, TValue>.MaxLines.get -> int?
 Trailblazor.TbColumn<TItem, TValue>.MaxLines.set -> void
+Trailblazor.TbCommandPalette<TItem>.DebounceDelay.get -> System.TimeSpan
+Trailblazor.TbCommandPalette<TItem>.DebounceDelay.set -> void
+Trailblazor.TbCommandPalette<TItem>.Dispose() -> void
+Trailblazor.TbCommandPalette<TItem>.OnSearchFailed.get -> Microsoft.AspNetCore.Components.EventCallback<System.Exception!>
+Trailblazor.TbCommandPalette<TItem>.OnSearchFailed.set -> void
+Trailblazor.TbCommandPalette<TItem>.Search.get -> System.Func<string!, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IEnumerable<TItem>!>!>?
+Trailblazor.TbCommandPalette<TItem>.Search.set -> void
 Trailblazor.TbDataGrid<TItem>.CollapseAllGroupsAsync() -> System.Threading.Tasks.Task!
 Trailblazor.TbDataGrid<TItem>.ExpandAllGroupsAsync() -> System.Threading.Tasks.Task!
 Trailblazor.TbDataGrid<TItem>.ExpandedGroupLevels.get -> int?
@@ -167,6 +181,11 @@ Trailblazor.TbQueryBuilder.Disabled.get -> bool
 Trailblazor.TbQueryBuilder.Disabled.set -> void
 Trailblazor.TbQueryBuilder.ReadOnly.get -> bool
 Trailblazor.TbQueryBuilder.ReadOnly.set -> void
+Trailblazor.TbRichTextEditor.InsertHtmlAsync(string! html) -> System.Threading.Tasks.Task<bool>!
+Trailblazor.TbRichTextEditor.ShowUndo.get -> bool
+Trailblazor.TbRichTextEditor.ShowUndo.set -> void
+Trailblazor.TbRichTextEditor.ToolbarContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbRichTextEditor.ToolbarContent.set -> void
 Trailblazor.TbScheduler<TEvent>.DayEnd.get -> System.TimeOnly
 Trailblazor.TbScheduler<TEvent>.DayEnd.set -> void
 Trailblazor.TbScheduler<TEvent>.DayStart.get -> System.TimeOnly

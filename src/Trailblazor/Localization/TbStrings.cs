@@ -1847,6 +1847,12 @@ public static class TbStrings
     /// <summary>"Formatting": names a rich text editor's toolbar.</summary>
     public const string RichTextEditorToolbar = "RichTextEditor.Toolbar";
 
+    /// <summary>"Undo": names a rich text editor's Undo button.</summary>
+    public const string RichTextEditorUndo = "RichTextEditor.Undo";
+
+    /// <summary>"Redo": names a rich text editor's Redo button.</summary>
+    public const string RichTextEditorRedo = "RichTextEditor.Redo";
+
     /// <summary>"Bold": names a rich text editor's bold button.</summary>
     public const string RichTextEditorBold = "RichTextEditor.Bold";
 
@@ -2044,7 +2050,8 @@ public static class TbStrings
     /// </summary>
     public const string RichTextEditorRelativeLinkOnly = "RichTextEditor.RelativeLinkOnly";
 
-    /// <summary>"Apply": the link dialog's button that sets the link.</summary>
+    /// <summary>"Apply": the link dialog's button that sets the link, and the image dialog's for an image already in
+    /// the text.</summary>
     public const string RichTextEditorApplyLink = "RichTextEditor.ApplyLink";
 
     /// <summary>"Remove link": the link dialog's button that takes the link off the text.</summary>
@@ -2058,6 +2065,13 @@ public static class TbStrings
 
     /// <summary>"Insert image": the title of the dialog that inserts an image.</summary>
     public const string RichTextEditorInsertImage = "RichTextEditor.InsertImage";
+
+    /// <summary>"Edit image": the image dialog's title for an image already in the text.</summary>
+    public const string RichTextEditorEditImage = "RichTextEditor.EditImage";
+
+    /// <summary>"Choose a file only if you want to replace the image.": the help under the image dialog's file picker
+    /// for an image already in the text.</summary>
+    public const string RichTextEditorReplaceImageHelp = "RichTextEditor.ReplaceImageHelp";
 
     /// <summary>"Image file": labels the image dialog's file picker.</summary>
     public const string RichTextEditorImageFile = "RichTextEditor.ImageFile";
@@ -3804,6 +3818,8 @@ public static class TbStrings
         [TextFieldMaskFormat] = "Enter it as {0}.",
         [TextFieldMaskOr] = "{0} or {1}",
         [RichTextEditorToolbar] = "Formatting",
+        [RichTextEditorUndo] = "Undo",
+        [RichTextEditorRedo] = "Redo",
         [RichTextEditorBold] = "Bold",
         [RichTextEditorItalic] = "Italic",
         [RichTextEditorUnderline] = "Underline",
@@ -3871,6 +3887,8 @@ public static class TbStrings
         [RichTextEditorOpenLink] = "Open link",
         [RichTextEditorImage] = "Image",
         [RichTextEditorInsertImage] = "Insert image",
+        [RichTextEditorEditImage] = "Edit image",
+        [RichTextEditorReplaceImageHelp] = "Choose a file only if you want to replace the image.",
         [RichTextEditorImageFile] = "Image file",
         [RichTextEditorImageAlt] = "Alt text",
         [RichTextEditorImageAltHelp] = "Describes the image for people who can't see it.",

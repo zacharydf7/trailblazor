@@ -28,6 +28,11 @@
         border-block-end: 1px solid var(--tb-border-subtle);
     }
 
+    /* The app's own controls wrap with the buttons. */
+    .tb-rich-text-editor__toolbar-content {
+        display: contents;
+    }
+
     /* The toolbar over a selection is a popover, so nothing clips it, and the script places it in the window. */
     .tb-rich-text-editor__floating {
         position: fixed;

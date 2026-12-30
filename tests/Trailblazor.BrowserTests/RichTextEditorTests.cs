@@ -246,8 +246,9 @@ public class RichTextEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
         await PasteAsync(formula, "<b>O</b>", "O");
 
         await Expect(page.GetByTestId("formula")).ToHaveTextAsync("<p>H<sub>2</sub>O</p>");
+        // Undo, Redo, Subscript, Superscript and Clear formatting.
         await Expect(formula.Locator("xpath=ancestor::*[@data-part='editor']").GetByRole(AriaRole.Button))
-            .ToHaveCountAsync(3);
+            .ToHaveCountAsync(5);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -376,9 +377,9 @@ public class RichTextEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Keyboard.PressAsync("Shift+Tab");
         await Expect(notes).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("Shift+Tab");
-        await Expect(Tool(notes, "Bold")).ToBeFocusedAsync();
+        await Expect(Tool(notes, "Undo")).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("ArrowRight");
-        await Expect(Tool(notes, "Italic")).ToBeFocusedAsync();
+        await Expect(Tool(notes, "Redo")).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("End");
 
         await Expect(Tool(notes, "Clear formatting")).ToBeFocusedAsync();

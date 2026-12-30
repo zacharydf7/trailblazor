@@ -16,6 +16,8 @@ public class DriverParityTests
     private const string OwnClock = "it moves the server clock of an app in its own process; a bUnit test moves the "
         + "FakeTimeProvider it registers";
 
+    private const string HistoryInScript = "the editor's script keeps the changes to undo, which only a browser runs";
+
     // The helper in both packages that finds each component.
     internal static readonly Dictionary<string, string> Helpers = new()
     {
@@ -165,6 +167,10 @@ public class DriverParityTests
             + "language, which only a browser runs; bUnit enters the HTML with lang with EnterAsync",
         ["TbRichTextEditorLocator.InsertPageBreak(String)"] = "the editor's script puts in the page break on "
             + "Ctrl+Enter, which only a browser runs; bUnit enters the HTML with EnterAsync",
+        ["TbRichTextEditorLocator.Undo()"] = HistoryInScript,
+        ["TbRichTextEditorLocator.Redo()"] = HistoryInScript,
+        ["TbRichTextEditorLocator.IsUndoAvailable()"] = HistoryInScript,
+        ["TbRichTextEditorLocator.IsRedoAvailable()"] = HistoryInScript,
         ["TbRichTextEditorDriver.Paste(String)"] = "it hands back what TransformPaste makes of a paste, since bUnit "
             + "runs no script to put it in; a browser test pastes into the real editor",
         ["TbBackToTopLocator.IsShown()"] = "it shows once the page scrolls, which only a browser does",

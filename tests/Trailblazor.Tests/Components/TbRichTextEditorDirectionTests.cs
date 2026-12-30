@@ -33,7 +33,8 @@ public class TbRichTextEditorDirectionTests : BunitContext
         var cut = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Notes")
             .Add(editor => editor.Formats, RichTextFormats.None)
             .Add(editor => editor.Blocks, RichTextBlocks.Quotes | RichTextBlocks.Rules)
-            .Add(editor => editor.AllowAlignment, true).Add(editor => editor.AllowDirection, true));
+            .Add(editor => editor.AllowAlignment, true).Add(editor => editor.AllowDirection, true)
+            .Add(editor => editor.ShowUndo, false));
 
         var tools = cut.FindAll("[data-part=toolbar] button:is([data-block], [data-alignment], [data-direction], "
                 + "[data-command])")

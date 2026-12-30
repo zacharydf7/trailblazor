@@ -7,6 +7,14 @@ public sealed record RichTextEditorLabels
     /// cref="TbStrings.RichTextEditorToolbar"/>.</summary>
     public string? Toolbar { get; init; }
 
+    /// <summary>Names the Undo button. Leave it null for the app's text for <see
+    /// cref="TbStrings.RichTextEditorUndo"/>.</summary>
+    public string? Undo { get; init; }
+
+    /// <summary>Names the Redo button. Leave it null for the app's text for <see
+    /// cref="TbStrings.RichTextEditorRedo"/>.</summary>
+    public string? Redo { get; init; }
+
     /// <summary>Names the bold button. Leave it null for the app's text for <see
     /// cref="TbStrings.RichTextEditorBold"/>.</summary>
     public string? Bold { get; init; }
@@ -337,9 +345,17 @@ public sealed record RichTextEditorLabels
     /// cref="TbStrings.RichTextEditorHeaderRow"/>.</summary>
     public string? HeaderRow { get; init; }
 
-    /// <summary>The image dialog's title. Leave it null for the app's text for <see
+    /// <summary>The image dialog's title for a new image. Leave it null for the app's text for <see
     /// cref="TbStrings.RichTextEditorInsertImage"/>.</summary>
     public string? InsertImage { get; init; }
+
+    /// <summary>The image dialog's title for an image already in the text. Leave it null for the app's text for <see
+    /// cref="TbStrings.RichTextEditorEditImage"/>.</summary>
+    public string? EditImage { get; init; }
+
+    /// <summary>The help under the image dialog's file picker for an image already in the text. Leave it null for the
+    /// app's text for <see cref="TbStrings.RichTextEditorReplaceImageHelp"/>.</summary>
+    public string? ReplaceImageHelp { get; init; }
 
     /// <summary>Labels the image dialog's file picker. Leave it null for the app's text for <see
     /// cref="TbStrings.RichTextEditorImageFile"/>.</summary>
@@ -364,6 +380,10 @@ public sealed record RichTextEditorLabels
     /// <summary>The image dialog's button that stores the image and puts it in. Leave it null for the app's text for
     /// <see cref="TbStrings.RichTextEditorApplyImage"/>.</summary>
     public string? ApplyImage { get; init; }
+
+    /// <summary>The image dialog's button that saves the changes to an image already in the text. Leave it null for
+    /// the app's text for <see cref="TbStrings.RichTextEditorApplyLink"/>.</summary>
+    public string? SaveImage { get; init; }
 
     /// <summary>Names the image dialog's cancel button. Leave it null for the app's text for <see
     /// cref="TbStrings.DialogCancel"/>.</summary>

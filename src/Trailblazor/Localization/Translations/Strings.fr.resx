@@ -1844,6 +1844,12 @@
   <data name="RichTextEditor.Toolbar" xml:space="preserve">
     <value>Mise en forme</value>
   </data>
+  <data name="RichTextEditor.Undo" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="RichTextEditor.Redo" xml:space="preserve">
+    <value>Rétablir</value>
+  </data>
   <data name="RichTextEditor.Bold" xml:space="preserve">
     <value>Gras</value>
   </data>
@@ -2044,6 +2050,12 @@
   </data>
   <data name="RichTextEditor.InsertImage" xml:space="preserve">
     <value>Insérer une image</value>
+  </data>
+  <data name="RichTextEditor.EditImage" xml:space="preserve">
+    <value>Modifier l'image</value>
+  </data>
+  <data name="RichTextEditor.ReplaceImageHelp" xml:space="preserve">
+    <value>Choisissez un fichier uniquement pour remplacer l'image.</value>
   </data>
   <data name="RichTextEditor.ImageFile" xml:space="preserve">
     <value>Fichier image</value>

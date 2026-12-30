@@ -32,7 +32,7 @@ public class TbRichTextEditorLayoutTests : BunitContext
         var cut = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Notes")
             .Add(editor => editor.Formats, RichTextFormats.None)
             .Add(editor => editor.Blocks, RichTextBlocks.Quotes | RichTextBlocks.Rules | RichTextBlocks.PageBreaks)
-            .Add(editor => editor.AllowAlignment, true));
+            .Add(editor => editor.AllowAlignment, true).Add(editor => editor.ShowUndo, false));
 
         var tools = cut.FindAll("[data-part=toolbar] button:is([data-block], [data-alignment], [data-command])")
             .Select(button => (button.GetAttribute("aria-label"), button.GetAttribute("data-alignment")));

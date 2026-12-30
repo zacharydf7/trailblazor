@@ -295,6 +295,11 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 - A `TbHotkey` pressed in a text field with `UpdateDelay` runs after the field's value has updated. It used to run first, so its handler saw the old value (#1172).
 - `TbCommandPalette` takes a `Search`, with `DebounceDelay` and `OnSearchFailed`, which finds customers, orders or anything else on a server as the user types. Its results show after the matching `Items` (#1180).
 - When `Items` changes in an open `TbCommandPalette`, the command the user moved to stays active if the change is below it in the list. The first command used to turn active instead (#1180).
+- `TbRichTextEditor`'s toolbar starts with Undo and Redo buttons. `ShowUndo="false"` leaves them out. A test that expects Bold as the toolbar's first button needs changing. In Playwright, `UndoAsync` and `RedoAsync` press them, and `IsUndoAvailableAsync` and `IsRedoAvailableAsync` read whether they have something to do (#1197).
+- `TbRichTextEditor` takes the app's own toolbar controls in `ToolbarContent`, and `InsertHtmlAsync` puts HTML in where the caret is or last was, as one step to undo (#1197).
+- When focus leaves a `TbRichTextEditor` from its toolbar, such as with Shift+Tab, the editor sends its value. It used to hold what was typed until focus went back to the text and left again (#1197).
+- The HTML of a `TbRichTextEditor` slash command that starts or ends with a heading, list or quote no longer turns the rest of the line after the caret into part of it. That text goes on in a block of its own (#1197).
+- With `UploadImage`, pasting or dropping an image file in a `TbRichTextEditor` opens the image dialog with that file chosen, and the Image button changes a selected image's alt text or file (#1176).
 
 #### 2026-12-31
 

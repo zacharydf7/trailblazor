@@ -14,10 +14,24 @@
                                          PageSetup is null ? null : "tb-rich-text-editor--page")"
          style="@PageSetup?.ViewStyle()">
         @StylesheetLink.For("rich-text-editor")
-        @if (ShowToolbar && (Tools.Count > 0 || ShowsImageButton || ShowSource || ShowFind || ShowPrint))
+        @if (ShowToolbar && (Tools.Count > 0 || ShowsImageButton || ShowSource || ShowFind || ShowPrint
+            || ToolbarContent is not null))
         {
             <TbToolbar AriaLabel="@(Labels.Toolbar ?? Localizer[TbStrings.RichTextEditorToolbar])" data-part="toolbar"
                        aria-controls="@InputId" Class="tb-rich-text-editor__toolbar">
+                @if (ShowUndo)
+                {
+                    @* The script sets aria-disabled while there is nothing to undo or redo. *@
+                    <TbIconButton Icon="RichTextEditorIcons.Undo" ShowTooltip Size="Size.Small"
+                                  Disabled="@(Disabled || ReadOnly || _source)"
+                                  AriaLabel="@Word(Labels.Undo, TbStrings.RichTextEditorUndo)" data-command="undo"
+                                  data-part="undo" aria-keyshortcuts="Control+Z Meta+Z" />
+                    <TbIconButton Icon="RichTextEditorIcons.Redo" ShowTooltip Size="Size.Small"
+                                  Disabled="@(Disabled || ReadOnly || _source)"
+                                  AriaLabel="@Word(Labels.Redo, TbStrings.RichTextEditorRedo)" data-command="redo"
+                                  data-part="redo"
+                                  aria-keyshortcuts="Control+Y Control+Shift+Z Meta+Shift+Z" />
+                }
                 @foreach (var tool in Tools)
                 {
                     @if (tool.Command == "language")
@@ -117,7 +131,7 @@
                     <TbIconButton Icon="RichTextEditorIcons.Image" ShowTooltip Size="Size.Small"
                                   Disabled="@(Disabled || ReadOnly || _source)" aria-haspopup="dialog"
                                   AriaLabel="@(Labels.Image ?? Localizer[TbStrings.RichTextEditorImage])"
-                                  OnClick="InsertImageAsync" data-part="image" />
+                                  OnClick="OnImageButtonAsync" data-part="image" />
                 }
                 @if (ShowFind)
                 {
@@ -142,6 +156,10 @@
                     <TbIconButton Icon="RichTextEditorIcons.Source" ShowTooltip Size="Size.Small" Disabled="Disabled"
                                   AriaLabel="@(Labels.Source ?? Localizer[TbStrings.RichTextEditorSource])"
                                   Pressed="_source" PressedChanged="ShowSourceAsync" data-part="source-toggle" />
+                }
+                @if (ToolbarContent is not null)
+                {
+                    <div data-part="toolbar-content" class="tb-rich-text-editor__toolbar-content">@ToolbarContent</div>
                 }
             </TbToolbar>
         }
@@ -211,7 +229,7 @@
            wait for. *@
         <div @attributes="ControlAttributes" @ref="_content" @ontbrichtextchange="OnChangedAsync"
              @ontbrichtextlink="OnLinkAsync" @ontbrichtextpaste="OnPasteAsync" @ontbrichtextused="OnUsed"
-             data-part="input"
+             @ontbrichtextimage="OnImageFileAsync" data-part="input"
              id="@InputId" role="textbox" aria-autocomplete="@(Suggests ? "list" : null)"
              aria-controls="@(Suggests ? MentionListId : null)"
              data-slash-commands="@(SlashCommands && RendererInfo.IsInteractive ? string.Empty : null)"
@@ -295,8 +313,11 @@
     // Values given to the parent while its handler runs. A parent that stores each one late passes older ones back
     // while typing goes on, and those must not replace what the script now holds.
     private readonly List<string> _echoes = [];
-    // The ValueChanged now running; the parent gets one at a time, so it can't store an older value after a newer one.
-    private Task? _delivering;
+    // Whether a ValueChanged is running. The parent gets one at a time, so it can't store an older value after a newer
+    // one.
+    private bool _delivering;
+    // Follows the app's handlers through their awaits, so a call from one can be told from others.
+    private readonly AsyncLocal<bool> _insideDelivery = new();
     // The values taken from the script and not yet delivered, which leaving the editor waits for, since the script
     // sends the last one as focus leaves.
     private readonly List<Task> _takes = [];
@@ -452,14 +473,15 @@
     /// with <c>OpenReadStream(MaxImageSize, token)</c>, since the stream's default limit is only 512 KB, and pass the
     /// token to any other work too: it's canceled if the dialog closes first, as when the user cancels. With this and
     /// <see cref="RichTextBlocks.Images"/> in <see cref="Blocks"/>, the toolbar gets an Image button that opens a
-    /// dialog to choose the file and give its alt text, or mark it decorative. The URL must be one
-    /// <see cref="ImageSchemes"/> allows. A failure is logged as a warning, and counted in
-    /// <c>trailblazor.control.failed</c> when the editor has a <c>TelemetryName</c>.</summary>
+    /// dialog to choose the file and give its alt text, or mark it decorative. Pasting or dropping an image file, such
+    /// as a screenshot, opens the same dialog with that file chosen. With an image selected, the button changes its
+    /// alt text or file instead. The URL must be one <see cref="ImageSchemes"/> allows. A failure is logged as a
+    /// warning, and counted in <c>trailblazor.control.failed</c> when the editor has a <c>TelemetryName</c>.</summary>
     [Parameter]
     public Func<IBrowserFile, CancellationToken, Task<string>>? UploadImage { get; set; }
 
-    /// <summary>The largest image file the Image button takes, in bytes; pass it on to <c>OpenReadStream</c> in
-    /// <see cref="UploadImage"/>. Defaults to 5 MB.</summary>
+    /// <summary>The largest image file the editor's image dialog takes, in bytes; pass it on to <c>OpenReadStream</c>
+    /// in <see cref="UploadImage"/>. Defaults to 5 MB.</summary>
     [Parameter]
     public long MaxImageSize { get; set; } = 5_000_000;
 
@@ -490,6 +512,17 @@
     /// only. Defaults to true.</summary>
     [Parameter]
     public bool ShowToolbar { get; set; } = true;
+
+    /// <summary>Starts the toolbar with Undo and Redo buttons, which are off while there is nothing to undo or redo.
+    /// They alone don't make a toolbar show. Defaults to true; the keys work either way.</summary>
+    [Parameter]
+    public bool ShowUndo { get; set; } = true;
+
+    /// <summary>Your own controls at the end of the toolbar, such as a button that inserts a signature with
+    /// <see cref="InsertHtmlAsync"/>. The toolbar's arrow keys reach them. The value is up to date by the time they
+    /// have the focus. Turn them off yourself when the editor is disabled or read-only.</summary>
+    [Parameter]
+    public RenderFragment? ToolbarContent { get; set; }
 
     /// <summary>Example text shown while the editor is empty. It is not a label.</summary>
     [Parameter]
@@ -602,6 +635,45 @@
     /// <inheritdoc />
     public override ValueTask FocusAsync(bool preventScroll = false) =>
         (_source ? _sourceArea : _content).FocusAsync(preventScroll);
+
+    /// <summary>Puts HTML in the text as one step that Undo takes back, then moves the focus to the editor and updates
+    /// the value. The HTML goes where the caret is, or was before the focus moved to your button, and replaces any
+    /// selected text. If the user hasn't been in the editor since the app last set the value, it goes at the end. Only
+    /// what the editor allows is kept, as with pasted HTML, but <see cref="TransformPaste"/> doesn't run on it. Text
+    /// joins the line the caret is in. A heading, list or quote starts under it, and what was after the caret goes on
+    /// under that; in a table cell, each becomes a line of the cell's text. Called from one of the editor's own
+    /// callbacks, such as <c>ValueChanged</c>, it returns before the app has the new value.</summary>
+    /// <param name="html">The HTML to put in.</param>
+    /// <returns>Whether anything went in. It's false when the editor is disabled or read-only, shows its HTML source
+    /// or isn't interactive yet, while the user composes text with an input method, and when it allows nothing of the
+    /// HTML.</returns>
+    public async Task<bool> InsertHtmlAsync(string html)
+    {
+        ArgumentNullException.ThrowIfNull(html);
+        if (Disabled || ReadOnly || _source || _handle is null)
+        {
+            return false;
+        }
+
+        // The app may call this from a callback of a value it's still taking, which waiting for here would never end.
+        var delivering = _delivering && _insideDelivery.Value;
+        try
+        {
+            // The script sends the new value before this call returns, so it's taken by the time the edits settle.
+            var inserted = await _handle.InvokeAsync<bool>("insertHtml", RichTextDocument.Parse(html, Schema).ToHtml());
+            if (!delivering)
+            {
+                await EditSettledAsync();
+            }
+
+            return inserted;
+        }
+        catch (JSDisconnectedException)
+        {
+            // The circuit is gone, and the editor went with it.
+            return false;
+        }
+    }
 
     // A button applies a format, sets a kind of block, aligns paragraphs, sets their direction, or runs a command; the
     // script reads which from its data.
@@ -916,6 +988,7 @@
         print = ShowPrint && !Disabled ? PageSetup?.PageRule() ?? "" : null,
         counts = TelemetryName is not null,
         slash = SlashCommands,
+        uploads = ShowsImageButton && !Disabled,
         transformsPaste = TransformPaste is not null,
         readOnly = ReadOnly,
         updateOnInput = UpdateOnInput,
@@ -1200,7 +1273,7 @@
         }
 
         // A value typed while the parent's handler runs waits for it, and only the newest is delivered.
-        if (_delivering is null)
+        if (!_delivering)
         {
             await DeliverAsync();
         }
@@ -1234,12 +1307,38 @@
         }
     }
 
-    // The Image button asks for a file and its alt text, has the app store the file, and puts the image in at the
-    // editor's last selection.
-    private async Task InsertImageAsync()
+    // The Image button changes the image that is selected, or else puts one in.
+    private async Task OnImageButtonAsync()
     {
-        var result = await AskAsync(Dialogs.ShowAsync<RichTextImageDialog, RichTextImage>(
-            Labels.InsertImage ?? Localizer[TbStrings.RichTextEditorInsertImage], parameters => parameters
+        if (_handle is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await EditImageAsync(await _handle.InvokeAsync<RichTextSelectedImage?>("imageState"));
+        }
+        catch (JSDisconnectedException)
+        {
+            // The circuit is gone, and the editor went with it.
+        }
+    }
+
+    // The script keeps a pasted or dropped image file until the dialog can take it. Holding down the paste keys asks
+    // again while the dialog is open.
+    private Task OnImageFileAsync() => _asking || _handle is null ? Task.CompletedTask
+        : EditImageAsync(null, input => _handle.InvokeVoidAsync("chooseImage", input));
+
+    // The dialog asks for a file and its alt text, and has the app store the file. A new image goes in at the editor's
+    // last selection.
+    private async Task EditImageAsync(RichTextSelectedImage? current,
+        Func<ElementReference, ValueTask>? giveFile = null)
+    {
+        var title = current is null ? Word(Labels.InsertImage, TbStrings.RichTextEditorInsertImage)
+            : Word(Labels.EditImage, TbStrings.RichTextEditorEditImage);
+        var result = await AskAsync(Dialogs.ShowAsync<RichTextImageDialog, RichTextImageEdit>(title,
+            parameters => parameters.Set(dialog => dialog.Current, current).Set(dialog => dialog.GiveFile, giveFile)
                 .Set(dialog => dialog.Upload, UploadAsync).Set(dialog => dialog.MaxFileSize, MaxImageSize)
                 .Set(dialog => dialog.Schema, Schema).Set(dialog => dialog.Labels, Labels),
             new DialogOptions { Size = DialogSize.Small }));
@@ -1250,7 +1349,7 @@
 
         try
         {
-            await _handle.InvokeVoidAsync("insertImage", image.Source, image.Alt);
+            await _handle.InvokeVoidAsync(current is null ? "insertImage" : "setImage", image.Source, image.Alt);
         }
         catch (JSDisconnectedException)
         {
@@ -1413,6 +1512,8 @@
 
     private async Task DeliverAsync()
     {
+        _delivering = true;
+        _insideDelivery.Value = true;
         try
         {
             for (string? delivered = null; delivered != _sent;)
@@ -1433,9 +1534,8 @@
                 (_mentionsOf, _mentions) = (delivered, mentions);
                 // With UpdateOnInput, the editing area's changes are counted once, when the user leaves the editor.
                 _reported = delivered;
-                _delivering = SetValueAsync(delivered,
+                await SetValueAsync(delivered,
                     edit: UpdateOnInput && !_source ? ValueEdit.Ongoing : ValueEdit.Committed);
-                await _delivering;
                 // A value the parent already holds raises no ValueChanged, as when an edit is undone back to a value
                 // the parent never replaced, but its mentions can still be news.
                 await ValueDeliveredAsync(delivered);
@@ -1449,7 +1549,7 @@
         finally
         {
             // Once the last handler finishes, renders show the parent's current value, so an older one is a real change.
-            _delivering = null;
+            _delivering = false;
             _echoes.Clear();
             _sendsAnswered = _sendsReceived;
         }

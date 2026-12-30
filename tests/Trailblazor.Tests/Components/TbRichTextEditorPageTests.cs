@@ -36,7 +36,7 @@ public class TbRichTextEditorPageTests : BunitContext
             .Add(editor => editor.Formats, RichTextFormats.None).Add(editor => editor.Blocks, RichTextBlocks.None));
 
         // The Print button comes after Find and replace and before HTML source, and the toolbar shows for it alone.
-        Assert.Equal(["Find and replace", "Print", "HTML source"],
+        Assert.Equal(["Undo", "Redo", "Find and replace", "Print", "HTML source"],
             cut.FindAll("[data-part=toolbar] button:is([data-command], [data-part=source-toggle])")
                 .Select(button => button.GetAttribute("aria-label")));
         var print = cut.Find("button[data-part=print]");

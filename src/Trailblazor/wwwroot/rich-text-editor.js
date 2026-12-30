@@ -107,14 +107,14 @@ function partEnd(html, start) {
 }
 
 // options: { formats, blocks, links, images, mentions, align, direction, language, pageBreak, print, counts, slash,
-// transformsPaste, readOnly, updateOnInput, updateDelay, splitsValue }, with formats as mark names, blocks as kinds,
-// and links and images as URL schemes split by spaces, links null where links aren't allowed, images null where images
-// aren't, mentions as the characters that start a mention, null where mentions aren't kept, align true where
+// uploads, transformsPaste, readOnly, updateOnInput, updateDelay, splitsValue }, with formats as mark names, blocks as
+// kinds, and links and images as URL schemes split by spaces, links null where links aren't allowed, images null where
+// images aren't, mentions as the characters that start a mention, null where mentions aren't kept, align true where
 // paragraphs can be aligned, direction true where they can have a direction, language true where they keep their
 // language, pageBreak the name a page break shows, print the @page rule the text prints under, empty for the browser's
 // default page and null where the editor doesn't print, counts true where telemetry counts the editor's commands,
-// slash true where a typed slash opens commands, updateDelay in milliseconds, and splitsValue false where a value can
-// go to .NET in one event.
+// slash true where a typed slash opens commands, uploads true where .NET can store an image file, updateDelay in
+// milliseconds, and splitsValue false where a value can go to .NET in one event.
 export function attachRichTextEditor(root, value, options) {
     const toolbar = root.closest('.tb-rich-text-editor')?.querySelector('[data-part="toolbar"]') ?? null;
     const label = root.ownerDocument.getElementById(root.getAttribute('aria-labelledby') ?? '');
@@ -126,6 +126,10 @@ export function attachRichTextEditor(root, value, options) {
         setOptions: changed => editor.setOptions(changed),
         setLink: (url, text) => editor.setLink(url, text),
         insertImage: (source, alt) => editor.insertImage(source, alt),
+        imageState: () => editor.imageState(),
+        setImage: (source, alt) => editor.setImage(source, alt),
+        chooseImage: input => editor.chooseImage(input),
+        insertHtml: html => editor.insertHtml(html),
         tableState: () => editor.tableState(),
         colorState: () => editor.colorState(),
         languageState: () => editor.languageState(),
@@ -160,6 +164,9 @@ class Editor {
         this.tabLeaves = false;
         this.caretMove = 0;
         this.linkTarget = null;
+        // Where the image dialog's image is and what it was, and the pasted or dropped file the dialog is opening for.
+        this.imageTarget = null;
+        this.imageFile = null;
         this.restoreSelection = false;
         this.dragged = null;
         this.pendingBlocks = new Map();
@@ -205,20 +212,28 @@ class Editor {
             }
         });
         on(root, 'dragend', () => this.dragged = null);
+        // Without this, some browsers open a dropped file in place of the page.
+        on(root, 'dragover', event => {
+            const types = event.dataTransfer?.types ?? [];
+            if (!this.uploads || this.readOnly || !types.includes('Files') || types.includes('text/html')) return;
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'copy';
+        });
         on(root, 'drop', event => this.onDrop(event));
         on(root, 'compositionstart', () => this.onCompositionStart());
         on(root, 'compositionend', () => {
             this.composing = false;
             this.readBack();
         });
-        on(root, 'focusout', event => {
-            this.tabLeaves = false;
-            // Moving to either toolbar isn't leaving the editor.
+        this.scope = root.closest('.tb-rich-text-editor');
+        on(root, 'focusout', () => this.tabLeaves = false);
+        // Moving to either toolbar isn't leaving the editor, but the app's own content there may read the value.
+        on(this.scope, 'focusout', event => {
             const next = event.relatedTarget;
-            if (!root.contains(next) && !toolbar?.contains(next)
-                && !next?.closest('[data-part="floating-toolbar"]')) this.send();
+            if (!root.contains(next) && !next?.closest('[data-part="floating-toolbar"]')
+                && (!toolbar?.contains(next) || next.closest('[data-part="toolbar-content"]'))) this.send();
         });
-        // Focus coming back from the link dialog brings back the selection it was opened on.
+        // Focus coming back from the link or image dialog brings back the selection it was opened on.
         on(root, 'focus', () => {
             if (!this.restoreSelection) return;
             this.restoreSelection = false;
@@ -280,13 +295,12 @@ class Editor {
         on(toolbar, 'click', event => {
             const button = event.target
                 .closest('[data-format], [data-block], [data-alignment], [data-direction], [data-command]');
-            if (!button || button.disabled) return;
+            if (!button || button.disabled || button.getAttribute('aria-disabled') === 'true') return;
             if (button.dataset.command === 'find') this.find.toggle();
             else if (button.dataset.command === 'print') this.print();
             else this.runTool(button);
         });
 
-        this.scope = root.closest('.tb-rich-text-editor');
         this.floating = createFloatingToolbar(this.scope, {
             selectionBox: () => this.selectionBox(),
             run: button => this.runTool(button),
@@ -304,6 +318,9 @@ class Editor {
         }, this.abort.signal);
         this.load(value);
         this.observer.observe(root, { childList: true, characterData: true, subtree: true });
+        // A button added later, such as Undo when the app turns it on, has no state until this gives it one.
+        this.toolbarObserver = new MutationObserver(() => this.updateToolbar());
+        if (toolbar) this.toolbarObserver.observe(toolbar, { childList: true, subtree: true });
     }
 
     setOptions(options) {
@@ -337,6 +354,7 @@ class Editor {
         this.mentionTriggers = options.mentions ?? '';
         this.slash = options.slash === true;
         this.languages = (options.languages ?? '').split(' ').filter(Boolean);
+        this.uploads = options.uploads === true;
         this.transformsPaste = !!options.transformsPaste;
         this.readOnly = !!options.readOnly;
         this.updateOnInput = !!options.updateOnInput;
@@ -525,6 +543,8 @@ class Editor {
         }
         else if (button.dataset.command === 'table') this.insertTable();
         else if (button.dataset.command === 'clear') this.clearFormatting();
+        else if (button.dataset.command === 'undo') this.undo();
+        else if (button.dataset.command === 'redo') this.redo();
         else this.indent(button.dataset.command === 'indent' ? 1 : -1);
         this.writeSelection();
     }
@@ -647,6 +667,7 @@ class Editor {
         this.mentions?.dispose();
         this.abort.abort();
         this.observer.disconnect();
+        this.toolbarObserver.disconnect();
         clearTimeout(this.sendTimer);
     }
 
@@ -1060,11 +1081,15 @@ class Editor {
         return isAtom(this.doc[position.block]) || (position.offset === 0 && isAtom(this.doc[position.block - 1]));
     }
 
-    // Paste and drop: HTML keeps its formats and blocks, and plain text takes those of where it goes.
+    // Paste and drop: HTML keeps its formats and blocks, and plain text takes those of where it goes. An image file
+    // goes to the image dialog, unless there is HTML to put in.
     insertTransfer(data, plain) {
         const html = plain ? '' : data?.getData('text/html') ?? '';
         const text = data?.getData('text/plain') ?? '';
         const pasted = html ? readBlocks(parseDocument(html), true, this.schema) : null;
+        const file = plain || pasted?.length || !this.uploads ? undefined
+            : [...data?.files ?? []].find(each => each.type.startsWith('image/'));
+        if (file) return this.requestImage(file);
         if (pasted?.length === 0 || (!pasted && !text)) return;
         const { from, to } = this.range();
         const marks = this.storedMarks ?? this.marksForReplacing(from, to);
@@ -1088,9 +1113,7 @@ class Editor {
         this.edit(() => this.insertParagraphs(pasted));
     }
 
-    // Puts in the HTML of one of the app's slash commands. Text joins the line the slash was in, as pasted text
-    // does, but a heading, quote or list starts under what is before the caret, where a paste would make its
-    // first block part of that line.
+    // Puts in the HTML of one of the app's slash commands.
     insertCommand(html) {
         const blocks = readBlocks(parseDocument(html), true, this.schema);
         if (this.readOnly || !blocks.length) return;
@@ -1099,18 +1122,49 @@ class Editor {
             // What was typed since the command was chosen comes out first, and goes back in after what it puts in.
             const typed = this.takeTypedSince(this.commandPlace);
             this.commandPlace = null;
-            const { block, offset } = this.range().from;
-            const target = this.doc[block];
-            if (offset > 0 && !this.hasRange() && holdsText(target) && holdsText(blocks[0])
-                && blocks[0].kind !== 'paragraph') {
-                this.doc.splice(block, 1, { ...target, runs: slice(target.runs, 0, offset) },
-                    paragraph(slice(target.runs, offset)));
+            this.insertBlocks(blocks);
+            if (typed.length) this.insertParagraphs([paragraph(typed)]);
+        });
+    }
+
+    // Puts in the app's HTML where the caret is, or was before the focus left, or at the end if the editor never had
+    // it, and sends the value. Says whether anything went in.
+    insertHtml(html) {
+        const blocks = readBlocks(parseDocument(html), true, this.schema);
+        if (this.readOnly || this.composing || !blocks.length) return false;
+        this.readBack();
+        this.selection ??= this.endSelection();
+        this.restoreSelection = false;
+        this.root.focus();
+        this.edit(() => {
+            // A cell takes only text, so a rule or image alone goes in after the table, as from the toolbar.
+            if (blocks.every(isAtom)) this.leaveTable();
+            this.insertBlocks(blocks);
+        });
+        this.send();
+        return true;
+    }
+
+    // Text joins the line the caret is in, as pasted text does, but a heading, quote or list goes between what is before
+    // the caret and what is after it, where a paste would make its first and last blocks part of that line.
+    insertBlocks(blocks) {
+        const { from, to } = this.range();
+        this.deleteRange(from, to);
+        const { block, offset } = this.selection.anchor;
+        const target = this.doc[block];
+        if (holdsText(target)) {
+            const standsAlone = inserted => holdsText(inserted) && inserted.kind !== 'paragraph';
+            const after = slice(target.runs, offset);
+            const above = standsAlone(blocks.at(-1)) && after.length ? [{ ...target, runs: after }] : [];
+            const under = offset > 0 && standsAlone(blocks[0]) ? [paragraph(above.length ? [] : after)] : [];
+            const line = above.length || under.length ? slice(target.runs, 0, offset) : target.runs;
+            this.doc.splice(block, 1, { ...target, runs: line }, ...under, ...above);
+            if (under.length) {
                 const caret = { block: block + 1, offset: 0 };
                 this.selection = { anchor: caret, head: caret };
             }
-            this.insertParagraphs(blocks);
-            if (typed.length) this.insertParagraphs([paragraph(typed)]);
-        });
+        }
+        this.insertParagraphs(blocks);
     }
 
     // Model edits.
@@ -1762,8 +1816,59 @@ class Editor {
         }));
     }
 
-    // An image from the Image button goes in where the selection was before its dialog took focus, or at the end if
-    // the editor never had a selection, the same way a pasted image goes in.
+    // Images: .NET opens its image dialog from the Image button, or when the editor asks it to for a pasted or dropped
+    // file.
+
+    // The alt text of the image that is all the selection holds, as after a click on it, which the dialog then changes.
+    // Its address stays here, since a data URL can be longer than a message to a server may be.
+    imageState() {
+        this.readBack();
+        const { from, to } = this.range();
+        const held = !this.hasRange() ? [] : this.paragraphsIn(from, endBeforeBlock(this.doc, from, to))
+            .flatMap((target, i) => target.runs.length || isAtom(target) ? [from.block + i] : []);
+        const image = held.length === 1 ? this.doc[held[0]].image : undefined;
+        this.imageTarget = image ? { block: held[0], image } : null;
+        return image ? { alt: image.alt } : null;
+    }
+
+    // Gives the image its new alt text, and a new address unless source is null. The app may have loaded another value
+    // while the dialog was open, so the image is found by its place and address.
+    setImage(source, alt) {
+        const { block, image } = this.imageTarget ?? {};
+        this.imageTarget = null;
+        if (this.readOnly || !image || this.doc[block]?.image?.source !== image.source) return;
+        this.root.focus();
+        const changed = { source: source ?? image.source, alt };
+        if (changed.source !== image.source || alt !== image.alt) {
+            this.edit(() => this.doc[block] = { ...this.doc[block], image: changed });
+        }
+        this.writeSelection();
+    }
+
+    requestImage(file) {
+        this.imageFile = file;
+        this.restoreSelection = true;
+        this.root.dispatchEvent(new CustomEvent('tb-rich-text-image', { bubbles: true }));
+    }
+
+    // Puts the file in the dialog's own file input, as a drop on that field does, once Blazor listens to the input.
+    chooseImage(input) {
+        const choose = () => {
+            if (!('ready' in input.dataset) || !this.imageFile) return;
+            waiting.disconnect();
+            const chosen = new (viewOf(input).DataTransfer)();
+            chosen.items.add(this.imageFile);
+            this.imageFile = null;
+            input.files = chosen.files;
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+        };
+        const waiting = new MutationObserver(choose);
+        waiting.observe(input, { attributeFilter: ['data-ready'] });
+        choose();
+    }
+
+    // An image from the dialog goes in where the selection was before the dialog took focus, or at the end if the
+    // editor never had a selection, the same way a pasted image goes in.
     insertImage(source, alt) {
         if (this.readOnly || this.schema.images === null) return;
         this.selection ??= this.endSelection();
@@ -2052,6 +2157,10 @@ class Editor {
                 : this.blockState(button.dataset.block);
             button.setAttribute('aria-pressed', state === 'mixed' ? 'mixed' : String(state === 'on'));
         }
+        this.toolbar?.querySelector('[data-command="undo"]')
+            ?.setAttribute('aria-disabled', String(!this.undoStack.length));
+        this.toolbar?.querySelector('[data-command="redo"]')
+            ?.setAttribute('aria-disabled', String(!this.redoStack.length));
     }
 
     // The value goes to .NET as the field asks: when focus leaves, or on each change after its delay.

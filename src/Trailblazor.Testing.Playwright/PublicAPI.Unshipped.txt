@@ -21,6 +21,10 @@ Trailblazor.Testing.Playwright.TbLinkLocator.IsDisabledAsync() -> System.Threadi
 Trailblazor.Testing.Playwright.TbListLocator.IsDisabledAsync(string! item) -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbMenuLocator.ItemsAsync(params string![]! submenus) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
 Trailblazor.Testing.Playwright.TbRibbonLocator.IsDisabledAsync(string! button) -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbRichTextEditorLocator.IsRedoAvailableAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbRichTextEditorLocator.IsUndoAvailableAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbRichTextEditorLocator.RedoAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbRichTextEditorLocator.UndoAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbSortableLocator.IsMovableAsync(string! item) -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbTabsLocator.IsDisabledAsync(string! tab) -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbTagInputLocator.ClearAsync() -> System.Threading.Tasks.Task!

@@ -120,6 +120,7 @@ public sealed class CharactersLeftEventArgs : EventArgs
     enablePreventDefault: true)]
 [EventHandler("ontbrichtextlink", typeof(RichTextLinkEventArgs), enableStopPropagation: true,
     enablePreventDefault: true)]
+[EventHandler("ontbrichtextimage", typeof(EventArgs), enableStopPropagation: true, enablePreventDefault: true)]
 [EventHandler("ontbrichtextused", typeof(RichTextUsedEventArgs), enableStopPropagation: true,
     enablePreventDefault: true)]
 [EventHandler("ontbtagadd", typeof(TagAddEventArgs), enableStopPropagation: true, enablePreventDefault: true)]

@@ -9,6 +9,12 @@ internal static class RichTextEditorIcons
 {
     private const string Lines = "fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"";
 
+    public static Icon Undo { get; } =
+        new($"<path {Lines} stroke-width=\"2\" d=\"M8 4.5 3.5 9 8 13.5M4 9h10.5a5 5 0 0 1 0 10H8\" />");
+
+    public static Icon Redo { get; } =
+        new($"<path {Lines} stroke-width=\"2\" d=\"M16 4.5 20.5 9 16 13.5M20 9H9.5a5 5 0 0 0 0 10H16\" />");
+
     public static Icon Bold { get; } =
         new($"<path {Lines} stroke-width=\"2.8\" d=\"M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z\" />");
 
