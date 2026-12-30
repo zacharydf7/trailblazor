@@ -37,6 +37,10 @@ public sealed class TbTabsLocator(ILocator scope, ILocator tabs)
     public Task<string?> ErrorOfAsync(string tab) =>
         ShownError.OfAsync(List.GetByRole(AriaRole.Tab, new() { Name = tab, Exact = true }));
 
+    /// <summary>Whether the tab with this name is disabled.</summary>
+    public Task<bool> IsDisabledAsync(string tab) =>
+        List.GetByRole(AriaRole.Tab, new() { Name = tab, Exact = true }).IsDisabledAsync();
+
     /// <summary>Clicks the tab with this name and waits until it is selected and the app has run its callbacks, such
     /// as <c>ActiveKeyChanged</c> and the tab's <c>OnClick</c>. When the tabs' <c>CanChange</c> opens a dialog to ask,
     /// this returns once the dialog opens, so the test can answer it. Throws when the tab stays unselected, as when
@@ -93,7 +97,7 @@ public sealed class TbTabsLocator(ILocator scope, ILocator tabs)
         var last = await tabs.CountAsync() - 1;
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, last);
-        if (await button.IsDisabledAsync())
+        if (await IsDisabledAsync(tab))
         {
             throw new InvalidOperationException($"The tab \"{tab}\" is disabled, so it can't be moved.");
         }

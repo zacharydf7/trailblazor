@@ -38,6 +38,22 @@ public sealed class TbContextMenuLocator
         : new(_scope, element.Locator("xpath=ancestor-or-self::*[contains(concat(' ', normalize-space(@class), ' '), "
             + "' tb-context-menu ')][1]"), element, _named);
 
+    /// <summary>The names of the menu's items in order, including those that open a submenu. Give the names that lead to
+    /// a submenu, as in <c>ItemsAsync("Move to")</c>, to read its items instead. Right-clicks the element
+    /// as <see cref="ChooseAsync"/> does and closes the menu again, so the app's <c>OpenChanged</c> runs for both. Throws
+    /// as <see cref="ChooseAsync"/> does for a menu that can't open or a submenu it doesn't have.</summary>
+    public Task<IReadOnlyList<string>> ItemsAsync(params string[] submenus) => ReadAsync(async menu =>
+        await TbMenuLocator.NamesAsync(await TbMenuLocator.ListAtAsync(_scope, menu, submenus)));
+
+    /// <summary>Whether the item with this name, through the submenus named before it, is disabled. Opens the menu and
+    /// closes it again, as <see cref="ItemsAsync"/> does.</summary>
+    public Task<bool> IsDisabledAsync(params string[] path)
+    {
+        ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
+        return ReadAsync(async menu => await (await TbMenuLocator.ItemAtAsync(_scope, menu, path))
+            .GetAttributeAsync("aria-disabled") == "true");
+    }
+
     /// <summary>Right-clicks the element and clicks the menu item with this name, through the submenus named before
     /// it, as in <c>ChooseAsync("Move to", "Archive")</c>. Waits until the app has run the item's handler and the
     /// menu's <c>OpenChanged</c> for the open and the close, or until a dialog opens, in case the handler awaits the
@@ -46,6 +62,34 @@ public sealed class TbContextMenuLocator
     public async Task ChooseAsync(params string[] path)
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
+        await TbMenuLocator.ChooseFromAsync(_scope, await OpenAsync(), path);
+    }
+
+    private async Task<T> ReadAsync<T>(Func<ILocator, Task<T>> read)
+    {
+        var menu = await OpenAsync();
+        try
+        {
+            return await read(menu);
+        }
+        finally
+        {
+            await CloseAsync(menu);
+        }
+    }
+
+    private static async Task CloseAsync(ILocator menu)
+    {
+        await Commit.ToggledAsync(menu, async () =>
+        {
+            await menu.PressAsync("Escape");
+            return true;
+        });
+        await Assertions.Expect(menu).ToBeHiddenAsync();
+    }
+
+    private async Task<ILocator> OpenAsync()
+    {
         if (await _target.GetAttributeAsync("data-static") is not null)
         {
             throw new InvalidOperationException(
@@ -80,12 +124,7 @@ public sealed class TbContextMenuLocator
         // A data-open left from the last opening would pass the wait below before this opening's items are drawn.
         if (await Scope.IsOpenAsync(menu))
         {
-            await Commit.ToggledAsync(menu, async () =>
-            {
-                await menu.PressAsync("Escape");
-                return true;
-            });
-            await Assertions.Expect(menu).ToBeHiddenAsync();
+            await CloseAsync(menu);
         }
 
         await Assertions.Expect(menu).Not.ToHaveAttributeAsync("data-open", "");
@@ -97,7 +136,7 @@ public sealed class TbContextMenuLocator
             return true;
         });
         await Assertions.Expect(menu).ToHaveAttributeAsync("data-open", "");
-        await TbMenuLocator.ChooseFromAsync(_scope, menu, path);
+        return menu;
     }
 
     private static string Css(string text) => text.Replace("\\", "\\\\").Replace("\"", "\\\"");

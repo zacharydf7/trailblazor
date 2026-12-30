@@ -210,7 +210,5 @@
 
     private string? NameOf(string part) => InputNameAttribute is null ? null : $"{InputNameAttribute}.{part}";
 
-    private static string? IsoOrNull(DateOnly? date) => date is { } day ? Iso(day) : null;
-
     private static string? IsoOf(TDate? date) => date is { } day ? Iso(ToDate(day)) : null;
 }

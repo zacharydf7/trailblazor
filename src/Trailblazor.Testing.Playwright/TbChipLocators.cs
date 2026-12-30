@@ -24,6 +24,9 @@ public sealed class TbChipLocator
     public async Task<bool> IsSelectedAsync() =>
         await (await NamedAsync()).Locator("[data-part=action]").GetAttributeAsync("aria-pressed") == "true";
 
+    /// <summary>Whether the chip is disabled.</summary>
+    public async Task<bool> IsDisabledAsync() => await IsDisabledAsync(await NamedAsync());
+
     /// <summary>Clicks the chip, as a user does, once the page is interactive. A chip that toggles is selected or
     /// cleared and one with an <c>OnClick</c> runs it; either way the call waits until the app's handlers have run. One
     /// with only an <c>Href</c> follows its link. It throws for a chip that does nothing when clicked, a disabled chip,
@@ -75,10 +78,13 @@ public sealed class TbChipLocator
     private async Task<ILocator> NamedAsync() =>
         await Lookup.NamedAsync(_chips, _text, "[data-part=label]") is [var named, ..] ? named : Element;
 
+    private static Task<bool> IsDisabledAsync(ILocator chip) =>
+        chip.EvaluateAsync<bool>("chip => chip.classList.contains('tb-chip--disabled')");
+
     private async Task<ILocator> UnlockedAsync()
     {
         var chip = await NamedAsync();
-        if (await chip.EvaluateAsync<bool>("chip => chip.classList.contains('tb-chip--disabled')"))
+        if (await IsDisabledAsync(chip))
         {
             throw new InvalidOperationException("This chip is disabled, so a user can't click it.");
         }

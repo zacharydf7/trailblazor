@@ -43,6 +43,9 @@ public sealed class TbTabsDriver
     /// without one, or null when it shows none.</summary>
     public string? ErrorOf(string tab) => ShownError.Of(Find(tab), _findAll);
 
+    /// <summary>Whether the tab with this text is disabled. Throws when no tab has it.</summary>
+    public bool IsDisabled(string tab) => Choices.IsDisabled(Find(tab));
+
     /// <summary>Selects the tab with this text, as clicking it does. Throws when the tab stays unselected, as when the
     /// tabs' <c>CanChange</c> refuses it.</summary>
     public async Task SelectAsync(string tab)
@@ -87,7 +90,7 @@ public sealed class TbTabsDriver
         var count = Headers().Count;
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, count);
-        if (Find(tab).HasAttribute("disabled"))
+        if (IsDisabled(tab))
         {
             throw new InvalidOperationException($"The tab \"{tab}\" is disabled, so it can't be moved.");
         }

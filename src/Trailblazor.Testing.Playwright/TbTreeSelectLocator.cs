@@ -93,6 +93,28 @@ public sealed class TbTreeSelectLocator(ILocator scope, ILocator field) : TbFiel
         }
     }
 
+    /// <summary>Clears the field with its clear button, as a user does, and waits until the app has the empty value. A
+    /// tree select that isn't <c>Clearable</c>, has nothing chosen, or is read-only or disabled has no clear button, so
+    /// this throws, as it does on a static page.</summary>
+    public async Task ClearAsync()
+    {
+        await FoundAsync();
+        await SettleAsync();
+        var clear = Trigger.Locator("xpath=ancestor::*[@data-part='control'][1]").Locator("[data-part=clear]");
+        if (await clear.CountAsync() == 0)
+        {
+            throw new InvalidOperationException("The tree select has no clear button; make it Clearable, choose an item "
+                + "first, and leave it editable.");
+        }
+
+        await Commit.WaitAsync(Trigger, async () =>
+        {
+            await clear.ClickAsync();
+            return true;
+        });
+        await Assertions.Expect(clear).ToHaveCountAsync(0);
+    }
+
     /// <summary>Whether the tree is showing.</summary>
     public async Task<bool> IsOpenAsync() =>
         await OnceFoundAsync(() => Trigger.GetAttributeAsync("aria-expanded")) == "true";

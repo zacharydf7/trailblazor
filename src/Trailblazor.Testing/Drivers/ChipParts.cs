@@ -17,9 +17,11 @@ internal static class ChipParts
             ? $"No chip shows \"{text}\"." : $"{found.Count} chips show \"{text}\".");
     }
 
+    internal static bool IsDisabled(IElement chip) => chip.ClassList.Contains("tb-chip--disabled");
+
     internal static IElement Unlocked(IElement chip)
     {
-        if (chip.ClassList.Contains("tb-chip--disabled"))
+        if (IsDisabled(chip))
         {
             throw new InvalidOperationException("This chip is disabled, so a user can't click it.");
         }

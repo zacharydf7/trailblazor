@@ -1,6 +1,22 @@
 #nullable enable
+Trailblazor.Testing.Playwright.TbCalendarLocator.DatesAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<System.DateOnly>!>!
+Trailblazor.Testing.Playwright.TbCalendarLocator.RangeAsync() -> System.Threading.Tasks.Task<(System.DateOnly? Start, System.DateOnly? End)>!
+Trailblazor.Testing.Playwright.TbCalendarLocator.ValueAsync() -> System.Threading.Tasks.Task<System.DateOnly?>!
 Trailblazor.Testing.Playwright.TbCascaderLocator.ClearAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbCascaderLocator.CloseAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbCascaderLocator.IsOpenAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbCascaderLocator.OpenAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbChipLocator.IsDisabledAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbColorPickerLocator.ClearAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbContextMenuLocator.IsDisabledAsync(params string![]! path) -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbContextMenuLocator.ItemsAsync(params string![]! submenus) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+Trailblazor.Testing.Playwright.TbLinkLocator.IsDisabledAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbListLocator.IsDisabledAsync(string! item) -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbMenuLocator.ItemsAsync(params string![]! submenus) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+Trailblazor.Testing.Playwright.TbRibbonLocator.IsDisabledAsync(string! button) -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbTabsLocator.IsDisabledAsync(string! tab) -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbTagInputLocator.ClearAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbTimePickerLocator.EnterAsync(string! text) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbToggleGroupLocator.IsDisabledAsync(string! item) -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbToolbarLocator.IsDisabledAsync(string! button) -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbTreeSelectLocator.ClearAsync() -> System.Threading.Tasks.Task!

@@ -20,6 +20,10 @@ public sealed class TbToggleGroupDriver
     public IReadOnlyList<string> Pressed => [.. Items().Where(item => item.GetAttribute("aria-pressed") == "true")
         .Select(Choices.NameOf)];
 
+    /// <summary>Whether the item with this name is disabled. The items of a <c>ReadOnly</c> group aren't. Throws for a
+    /// name the group doesn't have.</summary>
+    public bool IsDisabled(string item) => Choices.IsDisabled(Item(item));
+
     /// <summary>Presses the items with these names that aren't pressed yet, as clicking them does. Give a
     /// <c>TbToggleGroup</c> just one, since it keeps one item pressed. A disabled item, or any item of a
     /// <c>ReadOnly</c> group, throws, and so does a group on a static page.</summary>
@@ -53,14 +57,13 @@ public sealed class TbToggleGroupDriver
 
         foreach (var name in names)
         {
-            var item = Items().Where(each => Choices.NameOf(each) == name).ToList() is [var found] ? found
-                : throw new InvalidOperationException($"The toggle group has no item named \"{name}\".");
+            var item = Item(name);
             if (item.HasAttribute("data-readonly"))
             {
                 throw new InvalidOperationException("This toggle group is read-only, so its choices can't be changed.");
             }
 
-            if (item.HasAttribute("disabled") || item.GetAttribute("aria-disabled") == "true")
+            if (Choices.IsDisabled(item))
             {
                 throw new InvalidOperationException($"\"{name}\" is disabled.");
             }
@@ -71,6 +74,9 @@ public sealed class TbToggleGroupDriver
             }
         }
     }
+
+    private IElement Item(string name) => Items().Where(each => Choices.NameOf(each) == name).ToList() is [var found]
+        ? found : throw new InvalidOperationException($"The toggle group has no item named \"{name}\".");
 
     private IEnumerable<IElement> Items() => _find().QuerySelectorAll("[data-part=item]");
 }

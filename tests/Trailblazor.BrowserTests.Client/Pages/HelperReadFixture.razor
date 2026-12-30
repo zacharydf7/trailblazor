@@ -1,0 +1,81 @@
+@page "/fixtures/helper-reads"
+@using Microsoft.AspNetCore.Components.Web
+
+@* What the testing helpers read, clear and type into: values, names of items, and what is disabled. *@
+<TbStack Style="max-inline-size: 30rem">
+    <TbCalendar TDate="DateOnly" Label="Start" @bind-Value="_start" />
+    <TbRangeCalendar TDate="DateOnly" Label="Trip" @bind-Value="_trip" />
+    <TbMultiCalendar TDate="DateOnly" Label="Days" @bind-Value="_days" />
+    <TbTreeSelect TItem="string" TKey="string" Label="Trail" Items="@(["Pine Hollow", "Cedar Flats"])"
+                  ItemText="name => name" @bind-Value="_trail" Clearable />
+    <TbColorPicker Label="Trail color" @bind-Value="_color" Clearable />
+    <TbTimePicker TTime="TimeOnly" Label="Leave at" @bind-Value="_leave" />
+    <TbLink OnClick="() => { }">On</TbLink>
+    <TbLink OnClick="() => { }" Disabled>Off</TbLink>
+    <TbLink Href="/map" Disabled>Off map</TbLink>
+    <TbChip Text="On" />
+    <TbChip Text="Off" Disabled />
+    <TbToggleGroup TValue="string" AriaLabel="Group">
+        <TbToggleItem Value="@("on")">On</TbToggleItem>
+        <TbToggleItem Value="@("off")" Disabled>Off</TbToggleItem>
+    </TbToggleGroup>
+    <TbToolbar AriaLabel="Group">
+        <TbToolbarButton Label="On" />
+        <TbToolbarButton Label="Off" Disabled />
+    </TbToolbar>
+    <div style="inline-size: 7rem">
+        <TbToolbar AriaLabel="Narrow">
+            <TbToolbarButton Label="Measure distance" />
+            <TbToolbarButton Label="On" />
+            <TbToolbarButton Label="Off" Disabled />
+        </TbToolbar>
+    </div>
+    <TbTabs AriaLabel="Group">
+        <TbTab Text="On">On</TbTab>
+        <TbTab Text="Off" Disabled>Off</TbTab>
+    </TbTabs>
+    <TbRibbon AriaLabel="Ribbon">
+        <TbRibbonTab Title="Notes">
+            <TbRibbonGroup Label="Write">
+                <TbRibbonButton Label="On" />
+                <TbRibbonButton Label="Off" Disabled />
+            </TbRibbonGroup>
+        </TbRibbonTab>
+    </TbRibbon>
+    <TbRibbon AriaLabel="Collapsed ribbon" Collapsible @bind-Collapsed="_collapsed">
+        <TbRibbonTab Title="Notes">
+            <TbRibbonGroup Label="Write">
+                <TbRibbonButton Label="On" />
+                <TbRibbonButton Label="Off" Disabled />
+            </TbRibbonGroup>
+        </TbRibbonTab>
+    </TbRibbon>
+    <TbList aria-label="Group">
+        <TbListItem OnClick="() => { }">On</TbListItem>
+        <TbListItem OnClick="() => { }" Disabled>Off</TbListItem>
+        <TbListItem Href="/map" Disabled>Off map</TbListItem>
+    </TbList>
+    <TbMenu Label="Actions">@Items</TbMenu>
+    <TbContextMenu AriaLabel="Trail actions" OpenChanged="open => _log += open ? 1 : 0">
+        <ChildContent><p data-context-key="ridge">Ridge loop</p></ChildContent>
+        <Items>@if (context.Key is not null) { @Items }</Items>
+    </TbContextMenu>
+    <output>@_log</output>
+</TbStack>
+
+@code {
+    private DateOnly? _start = new DateOnly(2027, 8, 21);
+    private DateRange<DateOnly> _trip = new(new(2027, 6, 3), new(2027, 6, 9));
+    private IReadOnlyList<DateOnly>? _days = [new(2027, 8, 21), new(2027, 6, 3)];
+    private string? _trail = "Cedar Flats";
+    private string? _color = "#336699";
+    private TimeOnly? _leave = new TimeOnly(8, 30);
+    private bool _collapsed = true;
+    private string _log = "";
+
+    private static RenderFragment Items => @<text>
+        <TbMenuItem>On</TbMenuItem>
+        <TbMenuItem Disabled>Off</TbMenuItem>
+        <TbSubMenu Label="Move to"><TbMenuItem>Archive</TbMenuItem></TbSubMenu>
+    </text>;
+}

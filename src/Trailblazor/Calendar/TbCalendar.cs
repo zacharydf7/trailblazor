@@ -29,6 +29,8 @@ public class TbCalendar<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTyp
 
     private protected override DateOnly? ShownDate => Chosen;
 
+    private protected override string ReportedValue => Chosen is { } chosen ? Iso(chosen) : "";
+
     private protected override bool Holds(DateOnly cell, Func<DateOnly, DateOnly> unit) =>
         Chosen is { } chosen && unit(chosen) == cell;
 

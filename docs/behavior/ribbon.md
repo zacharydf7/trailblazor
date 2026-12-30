@@ -88,6 +88,7 @@ Familiar apps: the ribbon in Word and Excel, the command bar in File Explorer
 ## Testing helpers
 
 - [x] Playwright's `CollapseAsync` and `ExpandAsync` wait for the collapse button's `data-clicks`, which counts once the app's `CollapsedChanged` has finished. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenACallbackComesApartFromTheChange`
+- [x] `IsDisabled` reads whether a button of the selected tab is disabled. `HelperReadTests.Ribbon_ShouldSayWhatIsDisabled_WhenOneOfTwoButtonsIs`, `HelperReadTests.Helpers_ShouldSayWhatIsDisabled_WhenOneOfTwoIs`
 
 ## Not applicable
 

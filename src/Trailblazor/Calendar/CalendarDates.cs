@@ -144,6 +144,8 @@ internal static partial class CalendarDates
 
     public static string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
+    public static string? IsoOrNull(DateOnly? date) => date is { } day ? Iso(day) : null;
+
     public static DateOnly ToDate<TDate>(TDate value) where TDate : struct =>
         value is DateTime time ? DateOnly.FromDateTime(time) : (DateOnly)(object)value;
 

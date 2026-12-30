@@ -53,6 +53,37 @@ public sealed class TbTimePickerLocator(ILocator scope, ILocator input) : TbFiel
         });
     }
 
+    /// <summary>Types this text in the box as it is and leaves it, which commits it, and waits until the field has
+    /// answered, so a test can enter text the field can't read, such as <c>25:99</c>, and see its error. A static page's
+    /// field is the browser's own time box, which takes only times, so it throws, as a read-only or disabled one does.
+    /// </summary>
+    public async Task EnterAsync(string text)
+    {
+        await FoundAsync();
+        var input = Input;
+        if (await input.GetAttributeAsync("data-static") is not null)
+        {
+            throw new InvalidOperationException("This field renders as the browser's own time box on a static page, "
+                + "which takes only times; render it on an interactive page to type text into it.");
+        }
+
+        if (!await input.IsEditableAsync())
+        {
+            throw new InvalidOperationException(
+                "This field is read-only or disabled, so a time can't be typed into it.");
+        }
+
+        // A prerendered field is replaced once the page is interactive, and would lose the text.
+        await Assertions.Expect(input).ToHaveAttributeAsync("data-ready", "");
+        await Commit.WaitAsync(input, async () =>
+        {
+            var changes = await input.InputValueAsync() != text;
+            await input.FillAsync(text);
+            await FieldCommit.LeaveAsync(input);
+            return changes;
+        });
+    }
+
     /// <summary>The time the field holds, or null when it has none.</summary>
     public async Task<TimeOnly?> ValueAsync()
     {

@@ -40,7 +40,7 @@
         <table @ref="_grid" @attributes="ControlAttributes" id="@InputId" role="grid" data-part="grid"
                data-view="@_view.ToString().ToLowerInvariant()" data-pick="@PickMark(Unit)" data-shown="@_shown"
                data-selection="@Selection" data-anchor="@(Anchor is { } anchor ? Iso(anchor) : null)"
-               data-min-days="@ShortestRange"
+               data-min-days="@ShortestRange" data-value="@ReportedValue"
                aria-multiselectable="@(Selection is null ? null : "true")"
                data-first-day="@((int)DateCulture.DateTimeFormat.FirstDayOfWeek)"
                data-ready="@(_handle is null ? null : "")"
@@ -226,6 +226,7 @@
             }
             <input @attributes="ControlAttributes" name="@((string?)null)" type="text" id="@InputId" data-part="input"
                    readonly data-static="@(AssignedRenderMode is null ? "" : null)" disabled="@Disabled"
+                   data-value="@ReportedValue"
                    value="@string.Join($"{DateCulture.TextInfo.ListSeparator} ", dates.Select(ShortDate))"
                    aria-required="@AriaRequired" aria-invalid="@(ShowsInvalid ? "true" : null)"
                    aria-describedby="@InputDescribedBy"

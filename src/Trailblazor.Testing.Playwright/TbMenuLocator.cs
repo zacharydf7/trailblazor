@@ -59,13 +59,20 @@ public sealed class TbMenuLocator(ILocator scope, ILocator trigger)
         await Assertions.Expect(menu).ToBeHiddenAsync();
     }
 
+    /// <summary>The names of the menu's items in order, including those that open a submenu. Give the names that lead to
+    /// a submenu, as in <c>ItemsAsync("Export")</c>, to read its items instead. Reads them without opening the menu.
+    /// If a menu with <c>AttachOnFirstUse</c> hasn't been used yet, this points at its trigger first, which draws the
+    /// items. Throws for a submenu the menu doesn't have.</summary>
+    public async Task<IReadOnlyList<string>> ItemsAsync(params string[] submenus) =>
+        await NamesAsync(await ListAtAsync(scope, await DrawnMenuAsync(), submenus));
+
     /// <summary>Whether the checkbox or radio item with this name, through the submenus named before it, is checked.
     /// Reads it without opening the menu. If a menu with <c>AttachOnFirstUse</c> hasn't been used yet, this points at its
     /// trigger first, which draws the items.</summary>
     public async Task<bool> IsCheckedAsync(params string[] path)
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
-        var list = await ListAtAsync(path[..^1]);
+        var list = await ListAtAsync(scope, await DrawnMenuAsync(), path[..^1]);
         var item = await OwnAsync(list, Hidden(list, AriaRole.Menuitemcheckbox, path[^1])
             .Or(Hidden(list, AriaRole.Menuitemradio, path[^1])), path[^1], "checkbox or radio item");
         return await item.GetAttributeAsync("aria-checked") == "true";
@@ -85,16 +92,27 @@ public sealed class TbMenuLocator(ILocator scope, ILocator trigger)
     private async Task<ILocator> ItemAtAsync(string[] path)
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
-        var list = await ListAtAsync(path[..^1]);
+        return await ItemAtAsync(scope, await DrawnMenuAsync(), path);
+    }
+
+    // The item at the end of the path, read whether its list is open or not.
+    internal static async Task<ILocator> ItemAtAsync(ILocator scope, ILocator menu, string[] path)
+    {
+        var list = await ListAtAsync(scope, menu, path[..^1]);
         return await OwnAsync(list, Hidden(list, AriaRole.Menuitem, path[^1])
             .Or(Hidden(list, AriaRole.Menuitemcheckbox, path[^1])).Or(Hidden(list, AriaRole.Menuitemradio, path[^1])),
             path[^1], "item");
     }
 
+    // The names of the items whose nearest menu is this list, since a submenu's items sit inside the list that holds it.
+    internal static async Task<IReadOnlyList<string>> NamesAsync(ILocator list) =>
+        await Lookup.NamesAsync(list.Locator("xpath=.//*[starts-with(@role, 'menuitem') and "
+            + $"ancestor::*[@role='menu'][1]/@id='{await list.GetAttributeAsync("id")}']"));
+
     // The menu's list, or the one reached through these submenus.
-    private async Task<ILocator> ListAtAsync(string[] submenus)
+    internal static async Task<ILocator> ListAtAsync(ILocator scope, ILocator menu, string[] submenus)
     {
-        var list = await DrawnMenuAsync();
+        var list = menu;
         foreach (var name in submenus)
         {
             var opener = await OwnAsync(list, Hidden(list, AriaRole.Menuitem, name)

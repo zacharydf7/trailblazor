@@ -95,6 +95,10 @@ Familiar apps: Windows property dialogs, browser developer tools, VS Code's sett
 
 - [x] Its styles are in `tabs.css`, which it links as it renders. On a static or prerendered page, the link is in the HTML the server sends, so it loads before the page is interactive. On an interactive page only one of the sets of tabs links it, however many the page shows. Until the file applies, the set of tabs is invisible, though it keeps its space, so it never shows unstyled. `StylesheetLinkBrowserTests.StylesheetLink_ShouldStyleEachComponentBeforeItShows_WhenAStaticPageLoads`, `StylesheetLinkBrowserTests.StylesheetLink_ShouldKeepEachComponentStyled_WhenThePageBecomesInteractive`, `trailblazor.css`, `tabs.css`
 
+## Testing helpers
+
+- [x] The testing helpers say whether a tab is disabled. `HelperReadTests.Helpers_ShouldSayWhatIsDisabled_WhenOneOfTwoIs`
+
 ## Not applicable
 
 - A built-in way to move a tab with one pointer and no drag, such as a menu on each tab, since a tab can't hold a button; the tabs page asks the app to offer one, such as Move left and Move right in the tab's panel.

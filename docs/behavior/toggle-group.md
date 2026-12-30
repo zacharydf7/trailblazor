@@ -50,6 +50,10 @@ Familiar apps: Word's text alignment and its bold, italic and underline buttons
 - [x] `HelperContent` shows in place of `HelperText`, and describes the group as it does. `TbToggleGroupTests.HelperContent_ShouldShowInPlaceOfTheHelperTextAndDescribeTheGroup_WhenSet`
 - [x] With reduced motion, nothing on it moves: its transitions and animations take no time, apart from an animation that only fades. `ReducedMotionTests.Example_ShouldHaveNoMotion_WhenMotionIsReduced`, `AccessibilityStatusTests.Stylesheet_ShouldOverrideEveryOtherDuration_WhenMotionIsReduced`
 
+## Testing helpers
+
+- [x] The testing helpers say whether one item is disabled. `HelperReadTests.Helpers_ShouldSayWhatIsDisabled_WhenOneOfTwoIs`
+
 ## Not applicable
 
 - Wrapping on a narrow screen: wrapped items would lose their joined look, so a horizontal group stays on one line. The page says to keep labels short or use `Vertical`.

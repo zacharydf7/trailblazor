@@ -41,6 +41,8 @@ public class TbRangeCalendar<[DynamicallyAccessedMembers(DynamicallyAccessedMemb
 
     private protected override string Selection => "range";
 
+    private protected override string ReportedValue => $"{IsoOrNull(StartDate)}/{IsoOrNull(EndDate)}";
+
     private protected override DateOnly? Anchor => _anchor;
 
     private protected override int? ShortestRange => MinDays;

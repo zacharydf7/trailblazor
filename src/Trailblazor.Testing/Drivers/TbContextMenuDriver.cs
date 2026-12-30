@@ -21,6 +21,22 @@ public sealed class TbContextMenuDriver
     /// row's id: <c>cut.Tb().ContextMenu().On("ridge-loop").ChooseAsync("Delete")</c>.</summary>
     public TbContextMenuDriver On(string key) => new(_find, _scripts, key);
 
+    /// <summary>The names of the menu's items in order, including those that open a submenu. Give the names that lead to
+    /// a submenu, as in <c>ItemsAsync("Move to")</c>, to read its items instead. Opens the menu as
+    /// <see cref="ChooseAsync"/> does and closes it again, so the app's <c>OpenChanged</c> runs for both. Throws as
+    /// <see cref="ChooseAsync"/> does for a menu that can't open or a submenu it doesn't have.</summary>
+    public Task<IReadOnlyList<string>> ItemsAsync(params string[] submenus) =>
+        ReadAsync(() => TbMenuDriver.NamesIn(ListAt(submenus)));
+
+    /// <summary>Whether the item with this name, through the submenus named before it, is disabled. Opens the menu and
+    /// closes it again, as <see cref="ItemsAsync"/> does.</summary>
+    public Task<bool> IsDisabledAsync(params string[] path)
+    {
+        ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
+        return ReadAsync(() => Choices.IsDisabled(TbMenuDriver.Find(ListAt(path[..^1]), path[^1], TbMenuDriver.AnyItem,
+            "item")));
+    }
+
     /// <summary>Opens the menu as a right-click would and clicks the item with this name, through the submenus named
     /// before it, as in <c>ChooseAsync("Move to", "Archive")</c>. A link item also takes the test's
     /// <c>NavigationManager</c> to its address, unless it opens in a new tab. The menu closes once the
@@ -30,6 +46,28 @@ public sealed class TbContextMenuDriver
     public async Task ChooseAsync(params string[] path)
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
+        await OpenAsync();
+        var item = TbMenuDriver.Find(ListAt(path[..^1]), path[^1], TbMenuDriver.Choosable, "item");
+        var target = _find();
+        await TbMenuDriver.ChooseItemAsync(_scripts, target, Menu(target), item);
+        _scripts.Follow(item);
+    }
+
+    private async Task<T> ReadAsync<T>(Func<T> read)
+    {
+        await OpenAsync();
+        try
+        {
+            return read();
+        }
+        finally
+        {
+            await ToggleAsync(false);
+        }
+    }
+
+    private async Task OpenAsync()
+    {
         var target = _find();
         if (target.HasAttribute("data-static"))
         {
@@ -55,10 +93,9 @@ public sealed class TbContextMenuDriver
         }
 
         // If an item kept the menu open, a right-click closes it, then opens it again.
-        var events = _scripts.Menu(Menu(target).Id);
         if (Menu(target).HasAttribute("data-open"))
         {
-            await _scripts.InvokeAsync(() => events.OnToggle(false));
+            await ToggleAsync(false);
         }
 
         // The menu's script asks for another key's items the same way before it shows them.
@@ -67,18 +104,27 @@ public sealed class TbContextMenuDriver
             await target.TriggerEventAsync("ontbcontextmenuopen", new ContextMenuOpenEventArgs { Key = _key });
         }
 
-        await _scripts.InvokeAsync(() => events.OnToggle(true));
-        target = _find();
+        await ToggleAsync(true);
+    }
+
+    private async Task ToggleAsync(bool open)
+    {
+        var events = _scripts.Menu(Menu(_find()).Id);
+        await _scripts.InvokeAsync(() => events.OnToggle(open));
+    }
+
+    // The open menu's list, or the one reached through these submenus.
+    private IElement ListAt(string[] submenus)
+    {
+        var target = _find();
         var list = Menu(target);
-        foreach (var name in path[..^1])
+        foreach (var name in submenus)
         {
             var opener = TbMenuDriver.Find(list, name, "[data-part=submenu-trigger]", "submenu");
             list = target.QuerySelector($"[id='{opener.GetAttribute("aria-controls")}']")!;
         }
 
-        var item = TbMenuDriver.Find(list, path[^1], TbMenuDriver.Items, "item");
-        await TbMenuDriver.ChooseItemAsync(_scripts, target, Menu(target), item);
-        _scripts.Follow(item);
+        return list;
     }
 
     internal static IElement Menu(IElement target) =>

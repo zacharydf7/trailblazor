@@ -16,6 +16,13 @@ public sealed class TbLinkLocator(ILocator scope, string name)
     public ILocator Element => _given ?? scope.GetByRole(AriaRole.Link, new() { Name = name, Exact = true })
         .Or(scope.GetByRole(AriaRole.Button, new() { Name = name, Exact = true })).And(scope.Locator(".tb-link"));
 
+    /// <summary>Whether the link is disabled.</summary>
+    public async Task<bool> IsDisabledAsync()
+    {
+        await FoundAsync();
+        return await Element.IsDisabledAsync() || await Element.GetAttributeAsync("aria-disabled") == "true";
+    }
+
     /// <summary>Clicks the link, as a user does, once the page is interactive, and waits until the app has run its
     /// <c>OnClick</c>, until the page the link goes to replaces this one, or until a dialog opens. On a static page, a
     /// link with an address is followed without the wait. Throws for a disabled link, or for a link without an address
@@ -23,13 +30,7 @@ public sealed class TbLinkLocator(ILocator scope, string name)
     /// <see cref="TimeoutException"/> that lists the links there.</summary>
     public async Task ClickAsync()
     {
-        if (_given is null)
-        {
-            await Lookup.FoundAsync(Element, scope.GetByRole(AriaRole.Link).Or(scope.GetByRole(AriaRole.Button))
-                .And(scope.Locator(".tb-link")), "link", name);
-        }
-
-        await Element.WaitForAsync();
+        await FoundAsync();
         if (await Element.GetAttributeAsync("data-static") is not null)
         {
             await ThrowIfDisabledAsync();
@@ -49,9 +50,20 @@ public sealed class TbLinkLocator(ILocator scope, string name)
         await Commit.ClickedAsync(Element);
     }
 
+    private async Task FoundAsync()
+    {
+        if (_given is null)
+        {
+            await Lookup.FoundAsync(Element, scope.GetByRole(AriaRole.Link).Or(scope.GetByRole(AriaRole.Button))
+                .And(scope.Locator(".tb-link")), "link", name);
+        }
+
+        await Element.WaitForAsync();
+    }
+
     private async Task ThrowIfDisabledAsync()
     {
-        if (await Element.IsDisabledAsync() || await Element.GetAttributeAsync("aria-disabled") == "true")
+        if (await IsDisabledAsync())
         {
             throw new InvalidOperationException("The link is disabled, so a user can't click it.");
         }

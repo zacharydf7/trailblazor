@@ -21,6 +21,9 @@ public sealed class TbChipDriver
     /// <summary>Whether a chip that toggles is selected.</summary>
     public bool IsSelected => _find().QuerySelector("[data-part=action]")!.GetAttribute("aria-pressed") == "true";
 
+    /// <summary>Whether the chip is disabled.</summary>
+    public bool IsDisabled => ChipParts.IsDisabled(_find());
+
     /// <summary>Clicks the chip, as a user does: a chip that toggles is selected or cleared, one with an
     /// <c>OnClick</c> runs it, and one with an <c>Href</c> follows its link, taking the test's
     /// <c>NavigationManager</c> to its address. It throws for a chip that does nothing when clicked, a disabled chip,

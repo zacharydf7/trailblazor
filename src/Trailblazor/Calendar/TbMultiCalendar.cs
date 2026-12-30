@@ -25,6 +25,8 @@ public class TbMultiCalendar<[DynamicallyAccessedMembers(DynamicallyAccessedMemb
 
     private protected override string Selection => "multiple";
 
+    private protected override string ReportedValue => string.Join(',', Dates.Select(Iso));
+
     /// <inheritdoc />
     protected override void OnParametersSet()
     {

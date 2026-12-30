@@ -12,6 +12,25 @@ public sealed class TbCalendarDriver : TbFieldDriver
 
     internal TbCalendarDriver(Func<IElement> find) : base(find) => _find = find;
 
+    /// <summary>The date the calendar holds, or null when it has none. A range or multiple calendar throws; read its
+    /// <see cref="Range"/> or <see cref="Dates"/>.</summary>
+    public DateOnly? Value => Testing.Dates.ReadIso(Held(null));
+
+    /// <summary>The range a range calendar holds; either end is null when it has none. A start still waiting for its
+    /// end isn't part of it. Any other calendar throws.</summary>
+    public (DateOnly? Start, DateOnly? End) Range
+    {
+        get
+        {
+            var dates = Held("range").Split('/');
+            return (Testing.Dates.ReadIso(dates[0]), Testing.Dates.ReadIso(dates[1]));
+        }
+    }
+
+    /// <summary>The dates a multiple calendar holds, in the value's order. Any other calendar throws.</summary>
+    public IReadOnlyList<DateOnly> Dates => [.. Held("multiple").Split(',', StringSplitOptions.RemoveEmptyEntries)
+        .Select(date => Testing.Dates.ReadIso(date)!.Value)];
+
     /// <summary>Picks this date as a user would: up to the years, over to its decade, then down through its year and
     /// month to the day. A calendar with <c>Pick</c> stops at the month or the year, which it holds as their first
     /// day, or the first day <c>Min</c> allows. A multiple calendar adds the date, and leaves one already chosen
@@ -75,6 +94,29 @@ public sealed class TbCalendarDriver : TbFieldDriver
         {
             await ClickAsync(cell);
         }
+    }
+
+    // What the calendar holds, from its grid or, on a static page, from its date boxes.
+    private string Held(string? selection)
+    {
+        var root = _find();
+        var grid = root.QuerySelector("[role=grid]");
+        var start = root.QuerySelector("[data-part=start-input]");
+        var box = root.QuerySelector("[data-part=input]");
+        var actual = grid is not null ? grid.GetAttribute("data-selection") : start is not null ? "range"
+            : box!.GetAttribute("type") == "text" ? "multiple" : null;
+        if (actual != selection)
+        {
+            throw new InvalidOperationException(actual switch
+            {
+                "range" => "This calendar chooses a range, so read its Range.",
+                "multiple" => "This calendar chooses several dates, so read its Dates.",
+                _ => "This calendar chooses one date, so read its Value.",
+            });
+        }
+
+        return (grid ?? box)?.GetAttribute("data-value") ?? (start is null ? box!.GetAttribute("value") ?? ""
+            : $"{start.GetAttribute("value")}/{root.QuerySelector("[data-part=end-input]")!.GetAttribute("value")}");
     }
 
     private IElement Unlocked()

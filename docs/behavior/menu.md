@@ -94,6 +94,7 @@ Familiar apps: Windows and macOS menus, VS Code's and Google Docs' menus
 - [x] In bUnit, choosing an item of an open menu closes it and raises `OpenChanged` once the item's handler has started, without waiting for a slow one; a `KeepOpen` item leaves it open, and a menu its item's handler removes still reports its close. `MenuTests.OpenChanged_ShouldBeRaisedAfterTheItemsHandlerStarts_WhenAnItemIsChosen`, `TrailblazorMarkupTests.Menu_ShouldCloseUnlessTheItemKeepsItOpen_WhenAnItemOfTheOpenMenuIsChosen`, `TrailblazorMarkupTests.Menu_ShouldCloseWhileTheItemsHandlerStillRuns_WhenTheHandlerIsSlow`, `TrailblazorMarkupTests.Menu_ShouldReportItsClose_WhenTheItemsHandlerRemovesTheMenu`
 - [x] `IsDisabled(path)` reads whether an item is disabled, in a submenu too, without opening the menu. `TbMenuTests.Driver_ShouldReadWhetherAnItemIsDisabled_WhenItIsInASubmenuOfAClosedMenu`, `MenuTests.Helper_ShouldReadWhetherAnItemIsDisabled_WhenTheMenuIsClosed`
 - [x] `Tone(path)` reads an item's tone the same way, or null for an item without one. `TbMenuTests.Driver_ShouldReadAnItemsTone_WhenItHasOneOrNone`, `MenuTests.Item_ShouldShowItsToneUnlessItIsDisabled_WhenItHasOne`
+- [x] `Items` reads the names of the items, or of a submenu's, without opening the menu. `HelperReadTests.Menu_ShouldListItsItemsAndASubmenus_WhenItIsClosed`, `HelperReadTests.Menus_ShouldListTheirItemsAndASubmenus_WhenTheHelpersAreUsed`
 
 ## Not applicable
 

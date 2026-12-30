@@ -75,6 +75,7 @@ Familiar apps: the folder picker in Google Drive's move dialog, the category pic
 ## Testing helpers
 
 - [x] The tree's popover counts each open and close in `data-open-commits` once the app's `OpenChanged` has finished, and Playwright's `OpenAsync` and `CloseAsync` wait for it, as `ChooseAsync`, `CheckAsync`, `UncheckAsync`, `FilterAsync` and `OptionAsync` do when they open the tree. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenAPopupsOpenChangedIsSlow`
+- [x] The bUnit helper opens and closes the tree as the Playwright one does, raising `OpenChanged`, and both clear a `Clearable` field with its button. `HelperReadTests.TreeSelect_ShouldOpenCloseAndClear_WhenTheHelperIsUsed`, `HelperReadTests.TreeSelect_ShouldOpenTheTree_WhenItsItemsAreReadFilteredOrChecked`, `HelperReadTests.Fields_ShouldClearAndTakeTextTheyCantRead_WhenTheHelpersAreUsed`
 
 ## Telemetry
 

@@ -60,18 +60,16 @@ public sealed class TbRibbonDriver
         }
     }
 
+    /// <summary>Whether the button with this name in the selected tab is disabled. Throws for a name the selected tab
+    /// doesn't have.</summary>
+    public bool IsDisabled(string button) => Choices.IsDisabled(Button(button));
+
     /// <summary>Clicks the button with this name in the selected tab, as a user does. Throws for a disabled button,
     /// a name the selected tab doesn't have, or a static page, where the buttons do nothing. bUnit runs no script, so
     /// a collapsed ribbon's button is clicked directly, without showing its commands first.</summary>
     public async Task ClickAsync(string button)
     {
-        // Leaves out a menu's items, which are <button> elements with a menu item role, and the buttons that groups
-        // collapse into, which only a browser shows.
-        var all = Commands?.QuerySelectorAll("button:not([role], [data-part=group-button]), button[role=button]");
-        var buttons = Own(all).Where(found => Choices.NameOf(found) == button).ToList();
-        var only = buttons.Count == 1 ? buttons[0] : throw new InvalidOperationException(buttons.Count == 0
-            ? $"The ribbon's selected tab has no button named \"{button}\"."
-            : $"The ribbon's selected tab has {buttons.Count} buttons named \"{button}\".");
+        var only = Button(button);
         if (only.HasAttribute("data-static"))
         {
             throw new InvalidOperationException("On a static page the ribbon's buttons do nothing; render the page "
@@ -84,6 +82,17 @@ public sealed class TbRibbonDriver
         }
 
         await only.ClickAsync(new MouseEventArgs { Detail = 1 });
+    }
+
+    private IElement Button(string name)
+    {
+        // Leaves out a menu's items, which are <button> elements with a menu item role, and the buttons that groups
+        // collapse into, which only a browser shows.
+        var all = Commands?.QuerySelectorAll("button:not([role], [data-part=group-button]), button[role=button]");
+        var buttons = Own(all).Where(found => Choices.NameOf(found) == name).ToList();
+        return buttons.Count == 1 ? buttons[0] : throw new InvalidOperationException(buttons.Count == 0
+            ? $"The ribbon's selected tab has no button named \"{name}\"."
+            : $"The ribbon's selected tab has {buttons.Count} buttons named \"{name}\".");
     }
 
     /// <summary>Follows these key tips in turn, as pressing Alt and then each key does: a tab's selects the tab, and

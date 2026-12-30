@@ -30,6 +30,10 @@ Nothing of its own. Items are native links and buttons, so a tap is a click.
 - [x] An item is named by its text and then its description. `ListTests.List_ShouldNameEachItemByItsTextThenItsDescription_WhenItHasOne`
 - [x] Its page says what an item counts with a `TelemetryName`: shown, and each click on an item that is a link or a button. `ExampleCatalogTests.Example_ShouldDocumentTelemetry_WhenAComponentCountsUses`
 
+## Testing helpers
+
+- [x] The testing helpers say whether an item is disabled, whether it's a button, a link or plain. `HelperReadTests.Helpers_ShouldSayWhatIsDisabled_WhenOneOfTwoIs`
+
 ## Not applicable
 
 - Arrow keys and typing to jump: those belong to a listbox, and each item here is its own tab stop.

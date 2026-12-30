@@ -10,7 +10,6 @@ namespace Trailblazor.Tests;
 // bUnit read such as Text matches its Playwright twin TextAsync.
 public class DriverParityTests
 {
-    private const string InMarkup = "bUnit's markup holds the list whether it's open or not";
     private const string NotInteractive = "not interactive";
     private const string InTestFile = "each package takes its own file made in the test: Playwright's FilePayload and "
         + "bUnit's InputFileContent";
@@ -154,8 +153,6 @@ public class DriverParityTests
         ["TbFileUploadDriver.Choose(InputFileContent[])"] = InTestFile,
         ["TbChatLocator.Attach(FilePayload[])"] = InTestFile,
         ["TbChatDriver.Attach(InputFileContent[])"] = InTestFile,
-        ["TbTreeSelectLocator.Open()"] = InMarkup, ["TbTreeSelectLocator.Close()"] = InMarkup,
-        ["TbTreeSelectLocator.IsOpen()"] = InMarkup,
         ["TbMarkdownEditorLocator.Press(String)"] = "the editor's script adds the marks, which only a browser runs; bUnit "
             + "enters the markdown with EnterAsync",
         ["TbRichTextEditorLocator.Align(String, RichTextAlignment)"] = "the editor's script aligns the paragraph, "

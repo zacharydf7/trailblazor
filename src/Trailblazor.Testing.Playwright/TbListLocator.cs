@@ -17,28 +17,25 @@ public sealed class TbListLocator(ILocator scope, string? name)
     public async Task<IReadOnlyList<string>> ItemsAsync() =>
         await Lookup.NamesAsync(Items.Locator("[data-part=text]"));
 
+    /// <summary>Whether the item with this text is disabled. Throws for a text the list doesn't have.</summary>
+    public async Task<bool> IsDisabledAsync(string item) => await IsDisabledAsync(await ItemAsync(item));
+
     /// <summary>Clicks the item with this text once the page is interactive and, if the item has an <c>OnClick</c>,
     /// waits until it has run. The item must be a button or a link, which it is when it has an <c>OnClick</c> or an
     /// <c>Href</c>. A disabled item throws, and so does a button on a static page, where it does nothing.</summary>
     public async Task ClickAsync(string item)
     {
-        // The list renders with its items, so once it's attached, an item that isn't there won't appear later.
-        await Assertions.Expect(List).ToBeAttachedAsync();
-        if (await Lookup.NamedAsync(Items, item, "[data-part=text]") is not [var row])
+        var row = await ItemAsync(item);
+        if (await IsDisabledAsync(row))
         {
-            throw new InvalidOperationException($"No button or link in the list reads \"{item}\".");
+            throw new InvalidOperationException($"\"{item}\" is disabled.");
         }
 
         var action = row.Locator(":scope > [data-part=action]");
         if (await action.CountAsync() != 1)
         {
-            throw new InvalidOperationException(await row.Locator(":scope > [data-part=content][aria-disabled=true]")
-                .CountAsync() > 0 ? $"\"{item}\" is disabled." : $"No button or link in the list reads \"{item}\".");
-        }
-
-        if (await action.IsDisabledAsync())
-        {
-            throw new InvalidOperationException($"\"{item}\" is disabled.");
+            throw new InvalidOperationException(
+                $"\"{item}\" is neither a button nor a link; give it an OnClick or an Href.");
         }
 
         if (await row.GetAttributeAsync("data-static") is not null)
@@ -62,4 +59,16 @@ public sealed class TbListLocator(ILocator scope, string? name)
             return true;
         });
     }
+
+    private async Task<ILocator> ItemAsync(string item)
+    {
+        // The list renders with its items, so once it's attached, an item that isn't there won't appear later.
+        await Assertions.Expect(List).ToBeAttachedAsync();
+        return await Lookup.NamedAsync(Items, item, "[data-part=text]") is [var row] ? row
+            : throw new InvalidOperationException($"The list has no item that reads \"{item}\".");
+    }
+
+    // A disabled button has the disabled attribute; a disabled link or plain item renders as content with aria-disabled.
+    private static async Task<bool> IsDisabledAsync(ILocator row) => await row.Locator(
+        ":scope > [data-part=action][disabled], :scope > [data-part=content][aria-disabled=true]").CountAsync() > 0;
 }

@@ -270,14 +270,15 @@
                     <tr>
                         <th scope="row"><code>ToggleGroup(label).ChooseAsync(items)</code></th>
                         <td>
-                            Presses items by name, <code>UnchooseAsync</code> releases them, and <code>Pressed</code>
-                            reads the pressed ones.
+                            Presses items by name, <code>UnchooseAsync</code> releases them, <code>Pressed</code>
+                            reads the pressed ones, and <code>IsDisabled(item)</code> whether one is disabled.
                         </td>
                     </tr>
                     <tr>
                         <th scope="row"><code>List(name).ClickAsync(item)</code></th>
                         <td>
-                            Clicks an item by its text, and <code>Items</code> reads them. A link item also takes the
+                            Clicks an item by its text, <code>Items</code> reads them, and
+                            <code>IsDisabled(item)</code> reads whether one is disabled. A link item also takes the
                             test's <code>NavigationManager</code> to its address.
                         </td>
                     </tr>
@@ -328,7 +329,8 @@
                             Picks a date as a user would, through the calendar's years, months and days. On a range
                             calendar, <code>ChooseAsync(start, end)</code> picks both ends. On a multiple calendar,
                             <code>ChooseAsync(date)</code> adds a date and <code>UnchooseAsync(date)</code> takes one
-                            out.
+                            out. <code>Value</code> reads the date, <code>Range</code> a range calendar's dates, and
+                            <code>Dates</code> a multiple calendar's.
                         </td>
                     </tr>
                     <tr>
@@ -349,9 +351,10 @@
                             <code>OpenChanged</code>, unless the item has <code>KeepOpen</code>. A link item also takes
                             the test's <code>NavigationManager</code> to its address, unless it opens in a new tab.
                             <code>OpenAsync()</code> and <code>CloseAsync()</code> open and close the menu,
-                            <code>IsOpen</code> reads whether it's open, <code>IsChecked(path)</code> reads whether a
-                            checkbox or radio item is checked, and <code>IsDisabled(path)</code> whether an item is
-                            disabled.
+                            <code>IsOpen</code> reads whether it's open, <code>Items()</code> the items' names,
+                            <code>IsChecked(path)</code> whether a checkbox or radio item is checked, and
+                            <code>IsDisabled(path)</code> whether an item is disabled. <code>Items("Share")</code> reads
+                            a submenu's items.
                         </td>
                     </tr>
                     <tr>
@@ -399,13 +402,16 @@
                             <code>On</code>, for the rest of the area, and clicks an item as <code>Menu</code> does,
                             raising <code>OpenChanged</code> as the menu opens and closes. The name is the menu's
                             <code>AriaLabel</code> and can be left out when the markup has only one context menu.
+                            <code>ItemsAsync()</code> and <code>IsDisabledAsync(path)</code> open the menu, read its
+                            items' names or whether one is disabled, and close it again.
                         </td>
                     </tr>
                     <tr>
                         <th scope="row"><code>Tabs(name).SelectAsync(tab)</code></th>
                         <td>
-                            Selects a tab by its name; <code>Tabs</code> reads the tabs and <code>Selected</code> the
-                            selected one. <code>Panel(tab)</code> scopes the helpers to that tab's panel, and
+                            Selects a tab by its name; <code>Tabs</code> reads the tabs, <code>Selected</code> the
+                            selected one, and <code>IsDisabled(tab)</code> whether one is disabled.
+                            <code>Panel(tab)</code> scopes the helpers to that tab's panel, and
                             <code>PanelElement(tab)</code> hands back the panel itself, to check what it shows.
                             <code>Tabs()</code> with no name ignores tab lists nested in a panel.
                             <code>CloseAsync(tab)</code> clicks a tab's close mark and <code>AddAsync()</code> the add
@@ -448,15 +454,21 @@
                             Chooses an item by the texts along its path with <code>ChooseAsync</code>, checks and
                             unchecks items with <code>CheckAsync</code> and <code>UncheckAsync</code>, types in the
                             field's filter box with <code>FilterAsync</code>, and reads what the field shows with
-                            <code>Text</code> and whether it's disabled with <code>Disabled</code>.
+                            <code>Text</code> and whether it's disabled with <code>IsDisabled</code>.
                             <code>OptionAsync</code> reads an item by its path: its text, and whether it's disabled and
-                            chosen.
+                            chosen. The helpers that choose, check, filter or read an item open the tree when it's
+                            closed, raising <code>OpenChanged</code>; <code>OpenAsync</code>, <code>CloseAsync</code>
+                            and <code>IsOpen</code> open, close and read it. <code>ClearAsync</code> uses the clear
+                            button.
                         </td>
                     </tr>
                     <tr>
                         <th scope="row"><code>TimePicker(label).ChooseAsync(time)</code></th>
-                        <td>Types the time in 24-hour form, which the box reads in every culture, and <code>Value</code> reads
-                            it.</td>
+                        <td>
+                            Types the time in 24-hour form, which the box reads in every culture, and <code>Value</code>
+                            reads it. <code>EnterAsync</code> types text as it is, such as <code>25:99</code>, to test
+                            the field's error.
+                        </td>
                     </tr>
                     <tr>
                         <th scope="row"><code>DatePicker(label).ChooseAsync(date)</code></th>
@@ -554,7 +566,8 @@
                         <td>
                             Clicks the chip, which toggles it, runs its <code>OnClick</code> or follows its link.
                             <code>RemoveAsync</code> presses its remove button. <code>IsSelected</code> reads whether it's
-                            selected, and <code>Tone</code> its tone. <code>ChipGroup(name)</code> finds a group by its
+                            selected, <code>IsDisabled</code> whether it's disabled, and <code>Tone</code> its tone.
+                            <code>ChipGroup(name)</code> finds a group by its
                             <code>AriaLabel</code>, or the only one when no name is given, and its <code>Chips</code>
                             reads the chips' texts.
                         </td>
@@ -582,6 +595,7 @@
                             Clicks the link, which raises its <code>OnClick</code>; a link with an address that opens in
                             the same tab also takes the test's <code>NavigationManager</code> there. Throws for a
                             disabled link, and on a static page for a link without an address.
+                            <code>IsDisabled</code> reads whether it's disabled.
                         </td>
                     </tr>
                     <tr>
@@ -848,8 +862,8 @@
                     <tr>
                         <th scope="row"><code>Toolbar(name).ClickAsync(button)</code></th>
                         <td>
-                            Clicks the toolbar's button with this name. bUnit lays nothing out, so no button moves into
-                            the overflow menu.
+                            Clicks the toolbar's button with this name, and <code>IsDisabled(button)</code> reads
+                            whether one is disabled. bUnit lays nothing out, so no button moves into the overflow menu.
                         </td>
                     </tr>
                     <tr>
@@ -857,8 +871,9 @@
                         <td>
                             Clicks the button with this name in the ribbon's selected tab, which
                             <code>SelectAsync(tab)</code> changes. <code>Tabs</code>, <code>Selected</code> and
-                            <code>Groups</code> read the tabs' titles, the selected one's, and its groups' names.
-                            bUnit lays nothing out, so no group collapses. <code>CollapseAsync()</code> and
+                            <code>Groups</code> read the tabs' titles, the selected one's, and its groups' names, and
+                            <code>IsDisabled(button)</code> whether a button of the selected tab is disabled. bUnit
+                            lays nothing out, so no group collapses. <code>CollapseAsync()</code> and
                             <code>ExpandAsync()</code> press a <code>Collapsible</code> ribbon's collapse button, and
                             <code>IsCollapsed</code> reads whether the ribbon is collapsed to its tabs.
                             <code>PressKeyTipsAsync("H", "B")</code> selects the tab and clicks the button that
@@ -1001,7 +1016,8 @@
                         <th scope="row"><code>ColorPicker(label).ChooseAsync(color)</code></th>
                         <td>
                             Types a color, as <code>#rrggbb</code> or <code>#rrggbbaa</code>, and commits it;
-                            <code>Value</code> reads the color the field holds.
+                            <code>Value</code> reads the color the field holds, and <code>ClearAsync</code> uses the
+                            clear button.
                         </td>
                     </tr>
                     <tr>
@@ -1491,7 +1507,9 @@
                         </td>
                         <td>
                             <code>Popover(trigger).OpenAsync()</code> and <code>CloseAsync()</code> change whether it's
-                            open, not <code>aria-expanded</code>.
+                            open, not <code>aria-expanded</code>. <code>TreeSelect(label).IsOpen</code> reads
+                            <code>data-open</code>, which its <code>OpenAsync()</code> and <code>CloseAsync()</code>
+                            change.
                         </td>
                         <td>
                             <code>Popover(trigger).OpenAsync()</code> and <code>CloseAsync()</code>, which wait on
@@ -1913,7 +1931,8 @@
                             popover's, menu's and tree select's <code>OpenAsync</code> and <code>CloseAsync</code>;
                             every other select or tree select helper that opens the list or tree; every cascader helper
                             that opens or closes its lists; a select's, menu's or
-                            context menu's <code>ChooseAsync</code>; the popconfirm's <code>ConfirmAsync</code> and
+                            context menu's <code>ChooseAsync</code>; a context menu's <code>ItemsAsync</code> and
+                            <code>IsDisabledAsync</code>; the popconfirm's <code>ConfirmAsync</code> and
                             <code>CancelAsync</code>, as they open it; and the autocomplete's <code>TypeAsync</code>,
                             <code>ChooseAsync</code>, <code>EnterAsync</code> and <code>ClearAsync</code>. A command
                             palette's <code>OpenAsync</code> waits for its hotkey's <code>data-commits</code> instead,
@@ -2740,10 +2759,11 @@
             + "chosen."),
         new("Toggle group", "Its label, or its `AriaLabel`",
             "`ToggleGroup(label).ChooseAsync(items)` presses items by name, "
-            + "`UnchooseAsync(items)` releases them, and `PressedAsync()` reads the pressed ones. A theme picker is a "
-            + "toggle group; the helper waits until the picker has read the page's theme."),
+            + "`UnchooseAsync(items)` releases them, `PressedAsync()` reads the pressed ones, and "
+            + "`IsDisabledAsync(item)` whether one is disabled. A theme picker is a toggle group; the helper waits "
+            + "until the picker has read the page's theme."),
         new("List", "Its `aria-label`", "`List(name).ClickAsync(item)` clicks an item by its text and waits for its "
-            + "`OnClick`, and `ItemsAsync()` reads them."),
+            + "`OnClick`, `ItemsAsync()` reads them, and `IsDisabledAsync(item)` reads whether one is disabled."),
         new("Autocomplete", "Its label", "`Autocomplete(label).ChooseAsync(text, option)` types and picks an option, "
             + "and `TypeAsync(text)` types without choosing. `EnterAsync(text)` types and leaves the field, which "
             + "commits the text, and `ClearAsync()` uses the clear button. Each waits until the app's handlers, "
@@ -2756,7 +2776,7 @@
             + "`UnchooseAsync(options)` unchooses some and `ClearAsync()` unchooses all. `OptionAsync(name)` and "
             + "`IsDisabledAsync()` read an option and the list box."),
         new("Color picker", "Its label", "`ColorPicker(label).ChooseAsync(color)` picks a color, and `ValueAsync()` "
-            + "reads the color the field holds."),
+            + "reads the color the field holds. `ClearAsync()` uses the clear button."),
         new("File upload", "Its label", "`FileUpload(label).ChooseAsync(paths)` chooses files by path, or "
             + "`FilePayload`s made in the test, and waits until the app's `ValueChanged` has run; `FilesAsync()` reads "
             + "the names of the files the field lists, also with a `FileTemplate`. With `Upload`, "
@@ -2770,7 +2790,8 @@
             + "such as a date the field can't read, to test its error. Both also wait for the app's `MonthChanged` "
             + "when the date is in another month."),
         new("Time picker", "Its label", "`TimePicker(label).ChooseAsync(time)` fills the time and waits until the app "
-            + "has it, and `ValueAsync()` reads it."),
+            + "has it, and `ValueAsync()` reads it. `EnterAsync(text)` types text as it is, such as `25:99`, to test "
+            + "the field's error."),
         new("Date-time picker", "Its label", "`DateTimePicker(label).ChooseAsync(value)` types the date in the field's "
             + "format and the time in 24-hour form, and `ValueAsync()` reads them. `EnterAsync(text)` types text as it "
             + "is in the date box. Both also wait for the app's `MonthChanged` when the date is in another month."),
@@ -2820,7 +2841,8 @@
         new("Calendar", "Its label", "`Calendar(label).ChooseAsync(date)` picks a date as a user would, through the "
             + "calendar's years, months and days, and waits until the app's `ValueChanged` has run. On a range "
             + "calendar, `ChooseAsync(start, end)` picks both ends; on a multiple calendar, `ChooseAsync(date)` adds a "
-            + "date and `UnchooseAsync(date)` takes one out."),
+            + "date and `UnchooseAsync(date)` takes one out. `ValueAsync()` reads the date, `RangeAsync()` a range "
+            + "calendar's dates, and `DatesAsync()` a multiple calendar's."),
         new("Signature pad", "Its label", "`SignaturePad(label).DrawAsync(points)` drags the mouse through points in "
             + "the space the pad shows, 600 wide and as high as its `SpaceHeight` (200 by default), or as the "
             + "signature it was given, and waits until the pad has the stroke and the app's `ValueChanged` has run; `UndoAsync()`, `ClearAsync()` and `TypeNameAsync(name)` use its buttons and name field and "
@@ -2845,7 +2867,8 @@
             + "`TextAsync()` reads what the field shows. `IsDisabledAsync()` reads whether it's disabled, "
             + "`OpenAsync()` and `CloseAsync()` open and close its tree and wait for the app's `OpenChanged`, as the "
             + "other helpers do when they open it, and `IsOpenAsync()` reads whether it's open. "
-            + "`OptionAsync(path)` reads an item's text, and whether it's disabled and chosen."),
+            + "`OptionAsync(path)` reads an item's text, and whether it's disabled and chosen. `ClearAsync()` uses the "
+            + "clear button."),
         new("Data grid", "Its name, or a locator",
             "`Grid(name)` finds rows and cells by their text, and sorts, filters, selects "
             + "and pages, and `ClickRowAsync(cell)` clicks a row. `MoveRowAsync(row, index)` moves a row through its "
@@ -2962,7 +2985,8 @@
             + "`ShareAsync(slice)` read an item's value and its share as the chart's data table writes them."),
         new("Chip", "Its text", "`Chip(text).ClickAsync()` clicks it once the page is interactive and waits until "
             + "the app's handlers have run; `RemoveAsync()` presses its remove button and waits for `OnRemove`. "
-            + "`IsSelectedAsync()` reads whether it's selected, and `ToneAsync()` its tone. `ChipGroup(name)` finds a "
+            + "`IsSelectedAsync()` reads whether it's selected, `IsDisabledAsync()` whether it's disabled, and "
+            + "`ToneAsync()` its tone. `ChipGroup(name)` finds a "
             + "group by its `AriaLabel`, or the only one when no name is given, and `ChipsAsync()` reads its chips' "
             + "texts."),
         new("Popover", "Its trigger, or its panel's name without one", "`Popover(trigger).OpenAsync()` opens it and "
@@ -2978,9 +3002,10 @@
         new("Menu or speed dial", "Its trigger's name, or a locator",
             "`Menu(trigger).ChooseAsync(path)` chooses an item through its "
             + "submenus and waits until the app has run the item's handler and the menu's `OpenChanged`. `OpenAsync()` "
-            + "and `CloseAsync()` open and close the menu and wait for `OpenChanged` too, `IsOpenAsync()` reads "
-            + "whether it's open, and `IsCheckedAsync(path)` and `IsDisabledAsync(path)` read whether an item is "
-            + "checked or disabled, without opening the menu."),
+            + "and `CloseAsync()` open and close the menu and wait for `OpenChanged` too, and `IsOpenAsync()` reads "
+            + "whether it's open. `ItemsAsync()` reads the items' names, `ItemsAsync(\"Share\")` a submenu's, and "
+            + "`IsCheckedAsync(path)` and `IsDisabledAsync(path)` whether an item is checked or disabled, all without "
+            + "opening the menu."),
         new("Hotkey", "Its keys", "`Hotkey(keys).PressAsync()` presses its keys once the hotkey listens, with Mod as "
             + "`ControlOrMeta`, then waits until the app has run the `OnPress` of the hotkey that fired, or a dialog "
             + "opens. A press where no hotkey fires returns at once. Name one of its alternates to press that one; "
@@ -3000,10 +3025,13 @@
             + "element with that `data-context-key` and chooses an item through its submenus, from the items drawn for "
             + "that key, and waits until the app has run the item's handler and the menu's `OpenChanged` for the open "
             + "and the close. `On(element)` right-clicks a given "
-            + "element instead, and without `On` it right-clicks the whole area."),
+            + "element instead, and without `On` it right-clicks the whole area. `ItemsAsync()` and "
+            + "`IsDisabledAsync(path)` open the menu the same way, read its items' names or whether one is disabled, and "
+            + "close it again."),
         new("Tabs", "Their list's name, or a locator",
             "`Tabs(name).SelectAsync(tab)` selects a tab by its name, `TabsAsync()` "
-            + "reads the tabs and `SelectedAsync()` the selected one. `Panel(tab)` scopes the helpers to that tab's "
+            + "reads the tabs, `SelectedAsync()` the selected one, and `IsDisabledAsync(tab)` whether one is disabled. "
+            + "`Panel(tab)` scopes the helpers to that tab's "
             + "panel, and `PanelElement(tab)` hands back the panel itself; select the tab first, since a hidden "
             + "panel's fields can't be used. With no name, `Tabs()` finds "
             + "the visible tab list, so name the outer list when a shown panel holds another. `CloseAsync(tab)` "
@@ -3039,7 +3067,8 @@
             "`Link(name).ClickAsync()` clicks it once the page is interactive, then waits "
             + "until the app has run its `OnClick`, the page it goes to has replaced this one, or a dialog opens. On a "
             + "static page it follows a link with an address and throws for one without. With no link of that name "
-            + "after five seconds, it throws, listing the links there."),
+            + "after five seconds, it throws, listing the links there. `IsDisabledAsync()` reads whether it's "
+            + "disabled."),
         new("Every field, toggle group, button, link, data grid, tree or tabs of one kind", "Its locator's type",
             "`AllAsync<TbSelectLocator>()` lists each one in the scope, in document order, or none. See "
             + "[Find components](guides/testing#finding)."),
@@ -3183,12 +3212,14 @@
             + "`IsOpenAsync()` read it."),
         new("Toolbar", "Its AriaLabel, or none for the only one", "`Toolbar(name).ClickAsync(button)` clicks a "
             + "button by its name once the toolbar has fitted its buttons, after a resize too, choosing it from the "
-            + "overflow menu when it has moved there."),
+            + "overflow menu when it has moved there, and `IsDisabledAsync(button)` reads whether one is disabled, "
+            + "wherever it is."),
         new("Ribbon", "Its AriaLabel, or none for the only one", "`Ribbon(name).SelectAsync(tab)` selects a tab, and "
             + "`ClickAsync(button)` clicks a button of the selected tab by its name, opening a collapsed group to "
             + "reach it. It waits until that tab's commands are ready and the row has fitted its groups, after a "
             + "resize too. `TabsAsync()`, `SelectedAsync()` and `GroupsAsync()` read the tabs' titles, the selected "
-            + "one's, and its groups' names. `CollapseAsync()` and `ExpandAsync()` press a `Collapsible` ribbon's "
+            + "one's, and its groups' names, and `IsDisabledAsync(button)` whether a button of the selected tab is "
+            + "disabled, without opening its group. `CollapseAsync()` and `ExpandAsync()` press a `Collapsible` ribbon's "
             + "collapse button and wait for the change and the app's `CollapsedChanged`, `IsCollapsedAsync()` reads "
             + "whether the ribbon is collapsed to its tabs, and `ClickAsync` chooses a collapsed ribbon's selected tab "
             + "first, to show its commands. `PressKeyTipsAsync(\"H\", \"B\")` presses Alt and then each key tip, "

@@ -123,7 +123,7 @@ public sealed class TrailblazorMarkup
             [typeof(TbDateRangePickerDriver)] = (".tb-date-range__boxes[role=group]",
                 (_, find) => new TbDateRangePickerDriver(find)),
             [typeof(TbTreeSelectDriver)] = (".tb-tree-select__trigger",
-                (markup, find) => new TbTreeSelectDriver(find, markup._findAll)),
+                (markup, find) => new TbTreeSelectDriver(find, markup._findAll, markup._scripts)),
             [typeof(TbButtonDriver)] = ("button.tb-button, a.tb-button",
                 (markup, find) => new TbButtonDriver(find, markup._scripts)),
             [typeof(TbLinkDriver)] = ("a.tb-link, button.tb-link",
@@ -447,7 +447,9 @@ public sealed class TrailblazorMarkup
     public TbTagInputDriver TagInput(Func<IElement> field) => At<TbTagInputDriver>(field);
 
     /// <summary>The <c>TbCalendar</c> with this label, or with this <c>AriaLabel</c> when it has no label.</summary>
-    public TbCalendarDriver Calendar(string label) => new(() => Field(label, ".tb-calendar"));
+    public TbCalendarDriver Calendar(string label) =>
+        // On a static page the label names the calendar's date box.
+        new(() => Field(label, ".tb-calendar", ".tb-calendar input[data-static]").Closest(".tb-calendar")!);
 
     /// <summary>The <c>TbCalendar</c> that <paramref name="field"/> finds, as for
     /// <see cref="TextField(Func{IElement})"/>.</summary>
@@ -938,7 +940,7 @@ public sealed class TrailblazorMarkup
     /// <summary>The <c>TbTreeSelect</c> or <c>TbMultiTreeSelect</c> with this label, or with this <c>AriaLabel</c>
     /// when it has no label.</summary>
     public TbTreeSelectDriver TreeSelect(string label) =>
-        new(() => Field(label, ".tb-tree-select__trigger"), _findAll);
+        new(() => Field(label, ".tb-tree-select__trigger"), _findAll, _scripts);
 
     /// <summary>The <c>TbTreeSelect</c> or <c>TbMultiTreeSelect</c> that <paramref name="field"/> finds, as for
     /// <see cref="TextField(Func{IElement})"/>.</summary>

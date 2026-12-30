@@ -7,8 +7,10 @@ namespace Trailblazor.Testing;
 /// <summary>A <c>TbMenu</c>, found by its trigger's name or its trigger.</summary>
 public sealed class TbMenuDriver
 {
-    internal const string Items = "[role=menuitem]:not([data-part=submenu-trigger]), [role=menuitemcheckbox], "
+    internal const string Choosable = "[role=menuitem]:not([data-part=submenu-trigger]), [role=menuitemcheckbox], "
         + "[role=menuitemradio]";
+
+    internal const string AnyItem = "[role=menuitem], [role=menuitemcheckbox], [role=menuitemradio]";
 
     internal const string Triggers = "[aria-haspopup=menu][data-part=trigger]";
 
@@ -48,10 +50,16 @@ public sealed class TbMenuDriver
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
         var trigger = await DrawnAsync(EnabledTrigger);
-        var item = Find(ListAt(trigger, path[..^1]), path[^1], Items, "item");
+        var item = Find(ListAt(trigger, path[..^1]), path[^1], Choosable, "item");
         await ChooseItemAsync(_scripts, trigger, ListOf(trigger), item);
         _scripts.Follow(item);
     }
+
+    /// <summary>The names of the menu's items in order, including those that open a submenu. Give the names that lead to
+    /// a submenu, as in <c>Items("Export")</c>, to read its items instead. Reads them whether the menu is open or
+    /// not. If a menu with <c>AttachOnFirstUse</c> hasn't been used yet, this points at its trigger first, which draws the
+    /// items. Throws for a submenu the menu doesn't have.</summary>
+    public IReadOnlyList<string> Items(params string[] submenus) => NamesIn(ListAt(DrawnTrigger(), submenus));
 
     /// <summary>Whether the checkbox or radio item with this name, through the submenus named before it, is checked.
     /// Reads it whether the menu is open or not. If a menu with <c>AttachOnFirstUse</c> hasn't been used yet, this points
@@ -76,7 +84,7 @@ public sealed class TbMenuDriver
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
         return Find(ListAt(DrawnTrigger(), path[..^1]), path[^1],
-            "[role=menuitem], [role=menuitemcheckbox], [role=menuitemradio]", "item");
+            AnyItem, "item");
     }
 
     // The list the trigger opens, or the one reached through these submenus.
@@ -176,11 +184,15 @@ public sealed class TbMenuDriver
         _findAll($"[id='{opener.GetAttribute("aria-controls")}']").SingleOrDefault()
         ?? throw new InvalidOperationException($"The menu that \"{Choices.NameOf(opener)}\" opens isn't in the markup.");
 
+    internal static IReadOnlyList<string> NamesIn(IElement list) => [.. Own(list, AnyItem).Select(Choices.NameOf)];
+
     // A submenu's items sit inside the parent's list, so only the items whose nearest list is this one count.
+    private static IEnumerable<IElement> Own(IElement list, string selector) =>
+        list.QuerySelectorAll(selector).Where(item => item.Closest("[role=menu]") == list);
+
     internal static IElement Find(IElement list, string name, string selector, string kind)
     {
-        var found = list.QuerySelectorAll(selector)
-            .Where(item => item.Closest("[role=menu]") == list && Choices.NameOf(item) == name).ToList();
+        var found = Own(list, selector).Where(item => Choices.NameOf(item) == name).ToList();
         return found.Count switch
         {
             1 => found[0],

@@ -54,6 +54,10 @@ Familiar apps: Google Docs' toolbar and its overflow menu, the editor actions in
 - [x] When the focused button moves into the More menu, or the More button goes away as the toolbar widens, focus moves to a control still in view. `ToolbarTests.Toolbar_ShouldMoveFocusToItsMenu_WhenTheFocusedButtonMovesIntoIt`, `ToolbarTests.Toolbar_ShouldMoveFocusToItsLastControl_WhenItsFocusedMenuGoesAway`
 - [x] In forced colors, each button keeps a border. `ForcedColorsTests.Example_ShouldDrawABorderAroundEachButtonAndSurface_WhenColorsAreForced`
 
+## Testing helpers
+
+- [x] The testing helpers say whether a button is disabled, even one that has moved into the overflow menu. `HelperReadTests.Helpers_ShouldSayWhatIsDisabled_WhenOneOfTwoIs`
+
 ## Not applicable
 
 - Up and Down moving on from a vertical toolbar's menu button: they open the menu, and Escape comes back to the button.

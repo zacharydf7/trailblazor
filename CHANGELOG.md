@@ -223,6 +223,8 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 - A field that takes focus behind a dialog's buttons stops 8px above them instead of right at their edge, so its focus ring shows (#1214).
 - `TbColumn` takes `MaxLines`, which cuts a long name or description off after that many lines and shows all of it in a tooltip on hover and, with cell navigation, on focus. It needs no `CellTemplate`, so the column keeps its `Format`, and copied cells and exports get the whole text (#1217).
 - Pressing cut-off text or a relative time in a grid's cell or row that takes the press, such as to select it, hides its tooltip instead of showing it, and on touch a long press shows it. No tooltip opens under the pointer during a drag. It used to cover the cells a drag was selecting (#1217).
+- The bUnit `TreeSelect(label)` helper opens and closes the tree, as the Playwright one does. It used to work in the closed tree, so a test that chooses, checks, filters or reads an item now also runs your `OpenChanged`. The helper has `OpenAsync`, `CloseAsync` and `IsOpen`, and the tree select's button has `data-open` while the tree is open (#1191).
+- The testing helpers read more, in both packages: the dates a `Calendar` holds, a `Menu`'s and a `ContextMenu`'s items, and whether a link, a chip, a tab, a list item, a context menu item, or a button in a toggle group, toolbar or ribbon is disabled. `TreeSelect` and `ColorPicker` have `ClearAsync`, and `TimePicker` has `EnterAsync` for text that isn't a time. A calendar's grid now has a `data-value` attribute with the dates it holds (#1191).
 
 #### 2026-12-31
 

@@ -1506,6 +1506,29 @@ public sealed partial class TbColorPickerLocator(ILocator scope, ILocator field)
             expected.Length == 9 && expected.EndsWith("ff", StringComparison.Ordinal) ? expected[..7] : expected);
     }
 
+    /// <summary>Clears the field with its clear button, as a user does, and waits until the field is empty. A color
+    /// picker that isn't <c>Clearable</c>, holds no color, or is read-only or disabled has no clear button, so this
+    /// throws, as it does on a static page.</summary>
+    public async Task ClearAsync()
+    {
+        await FoundAsync();
+        // A prerendered field is replaced once the page is interactive, and would lose the click.
+        await Assertions.Expect(Control).Not.ToHaveAttributeAsync("data-prerender", "");
+        var clear = Control.Locator("xpath=ancestor::*[@data-part='control'][1]").Locator("[data-part=clear]");
+        if (await clear.CountAsync() == 0)
+        {
+            throw new InvalidOperationException("The color picker has no clear button; make it Clearable, choose a color "
+                + "first, and leave it editable.");
+        }
+
+        await Commit.WaitAsync(Control, async () =>
+        {
+            await clear.ClickAsync();
+            return true;
+        });
+        await Assertions.Expect(clear).ToHaveCountAsync(0);
+    }
+
     [GeneratedRegex("^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")]
     private static partial Regex HexColor();
 }

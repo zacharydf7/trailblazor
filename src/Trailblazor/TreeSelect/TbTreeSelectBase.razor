@@ -22,7 +22,7 @@
                 @* A combobox, like a select's trigger, so it can carry aria-required. The label and the chosen items
                    name it; the label names the popup, since the combobox would name it by its value. *@
                 <button @ref="_trigger" type="button" @attributes="TriggerAttributes(context)" id="@InputId"
-                        role="combobox" data-part="input" aria-labelledby="@NamedBy"
+                        role="combobox" data-part="input" data-open="@(_open ? "" : null)" aria-labelledby="@NamedBy"
                         aria-required="@AriaRequired"
                         aria-invalid="@(ShowsInvalid ? "true" : null)" aria-describedby="@InputDescribedBy"
                         class="@TriggerClass">

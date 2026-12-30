@@ -60,6 +60,7 @@ Familiar apps: the month view beside a booking form, a phone's calendar app jump
 - [x] A form reset drops a range's waiting start, and brings back the dates a multiple calendar started with. `TbRangeCalendarTests.Reset_ShouldDropAStartWaitingForItsEnd_WhenTheFormResets`, `TbMultiCalendarTests.Reset_ShouldBringBackTheDatesItStartedWith_WhenTheFormResets`
 - [x] Before the page is interactive, a range calendar shows two date boxes that post its start and end, and a multiple calendar lists its dates in a read-only box and posts them unchanged. `TbRangeCalendarTests.Render_ShouldShowTwoDateBoxesThatPostEachEnd_WhenStatic`, `TbMultiCalendarTests.Render_ShouldListTheDatesAndPostThemUnchanged_WhenStatic`, `CalendarTests.ChooseAsync_ShouldPostTheRangeAndKeepTheDates_WhenTheRangeAndMultipleCalendarsAreStatic`
 - [x] The testing helpers pick a range's two ends, and add or take out a multiple calendar's dates. `TbRangeCalendarTests.ChooseAsync_ShouldPickTheStartAndEndThroughTheViews_WhenUsedFromTheTestingDriver`, `TbMultiCalendarTests.ChooseAsync_ShouldAddAndUnchooseAsyncTakeOut_WhenUsedFromTheTestingDriver`, `CalendarTests.ChooseAsync_ShouldPickARangeAndUnchooseADay_WhenUsedFromTheTestingHelpers`
+- [x] The testing helpers read the date, range or dates a calendar holds, on a static page too. Reading the wrong kind throws, and the message names the right one. `HelperReadTests.Calendar_ShouldReadWhatItHolds_WhenItTakesOneDateARangeOrSeveral`, `HelperReadTests.Calendar_ShouldReadWhatItHolds_WhenItIsStatic`
 
 ## Telemetry
 

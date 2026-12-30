@@ -19,24 +19,33 @@ public sealed class TbListDriver
     /// <summary>The items' names, in order.</summary>
     public IReadOnlyList<string> Items => [.. ItemElements().Select(NameOf)];
 
+    /// <summary>Whether the item with this text is disabled. Throws for a text the list doesn't have.</summary>
+    public bool IsDisabled(string item) => IsDisabled(Item(item));
+
     /// <summary>Clicks the item with this text. The item must be a button or a link, which it is when it has an
     /// <c>OnClick</c> or an <c>Href</c>; a link also takes the test's <c>NavigationManager</c> to its address. A
     /// disabled item throws.</summary>
     public async Task ClickAsync(string item)
     {
-        var found = ItemElements().Where(each => NameOf(each) == item).ToList() is [var one] ? one
-            : throw new InvalidOperationException($"The list has no item that reads \"{item}\".");
-        var action = found.QuerySelector(":scope > [data-part=action]");
-        if (action is null || action.HasAttribute("disabled"))
+        var found = Item(item);
+        if (IsDisabled(found))
         {
-            throw new InvalidOperationException(action is not null || found.QuerySelector(
-                ":scope > [data-part=content][aria-disabled=true]") is not null ? $"\"{item}\" is disabled."
-                : $"\"{item}\" is neither a button nor a link; give it an OnClick or an Href.");
+            throw new InvalidOperationException($"\"{item}\" is disabled.");
         }
+
+        var action = found.QuerySelector(":scope > [data-part=action]") ?? throw new InvalidOperationException(
+            $"\"{item}\" is neither a button nor a link; give it an OnClick or an Href.");
 
         await action.ClickAsync(new MouseEventArgs { Detail = 1 });
         _scripts.Follow(action);
     }
+
+    // A disabled button has the disabled attribute; a disabled link or plain item renders as content with aria-disabled.
+    private static bool IsDisabled(IElement item) => item.QuerySelector(
+        ":scope > [data-part=action][disabled], :scope > [data-part=content][aria-disabled=true]") is not null;
+
+    private IElement Item(string name) => ItemElements().Where(each => NameOf(each) == name).ToList() is [var one] ? one
+        : throw new InvalidOperationException($"The list has no item that reads \"{name}\".");
 
     private IEnumerable<IElement> ItemElements() => _find().Children.Where(child => child.LocalName == "li");
 

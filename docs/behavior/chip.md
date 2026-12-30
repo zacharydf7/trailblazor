@@ -42,6 +42,7 @@ Familiar apps: a mail app's recipient chips, the filter chips on a shopping or s
 ## Testing helpers
 
 - [x] `Tone` reads a chip's tone. `ToneTests.Tone_ShouldReadAComponentsTone_WhenItHasOne`, `ToneTests.ToneAsync_ShouldReadEachComponentsTone_WhenAskedByItsHelper`
+- [x] `IsDisabled` reads whether a chip is disabled. `HelperReadTests.Helpers_ShouldSayWhatIsDisabled_WhenOneOfTwoIs`
 
 ## Not applicable
 

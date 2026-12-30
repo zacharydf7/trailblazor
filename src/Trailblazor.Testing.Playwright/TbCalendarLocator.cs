@@ -25,6 +25,25 @@ public sealed class TbCalendarLocator(ILocator scope, ILocator calendar) : TbFie
 
     private ILocator Grid => Root.Locator("[role=grid]");
 
+    /// <summary>The date the calendar holds, or null when it has none. A statically rendered calendar's is read from
+    /// the browser's own date box. A range or multiple calendar throws; read it with <see cref="RangeAsync"/>
+    /// or <see cref="DatesAsync"/>.</summary>
+    public async Task<DateOnly?> ValueAsync() => TbDatePickerLocator.ReadIso(await HeldAsync(null));
+
+    /// <summary>The range a range calendar holds; either end is null when it has none. A start still waiting for its
+    /// end isn't part of it. A statically rendered calendar's is read from the browser's own date boxes. Any other
+    /// calendar throws.</summary>
+    public async Task<(DateOnly? Start, DateOnly? End)> RangeAsync()
+    {
+        var dates = (await HeldAsync("range")).Split('/');
+        return (TbDatePickerLocator.ReadIso(dates[0]), TbDatePickerLocator.ReadIso(dates[1]));
+    }
+
+    /// <summary>The dates a multiple calendar holds, in the value's order. Any other calendar throws.</summary>
+    public async Task<IReadOnlyList<DateOnly>> DatesAsync() =>
+        [.. (await HeldAsync("multiple")).Split(',', StringSplitOptions.RemoveEmptyEntries)
+            .Select(date => TbDatePickerLocator.ReadIso(date)!.Value)];
+
     /// <summary>Picks this date as a user would, up to the years, over to its decade, then down through its year and
     /// month to the day, or with <c>Pick</c> to the month or the year, and waits until the calendar has taken it and
     /// the app's <c>ValueChanged</c> has run. A multiple calendar adds the date, and leaves one already chosen alone.
@@ -139,6 +158,39 @@ public sealed class TbCalendarLocator(ILocator scope, ILocator calendar) : TbFie
             });
             await Assertions.Expect(Selected(iso)).Not.ToHaveAttributeAsync("aria-selected", "true");
         }
+    }
+
+    // What the calendar holds, from its grid once the page is interactive or, on a static page, from its date boxes.
+    private async Task<string> HeldAsync(string? selection)
+    {
+        await FoundAsync();
+        var boxes = Root.Locator("input[data-static]");
+        var isStatic = await boxes.CountAsync() > 0;
+        if (!isStatic)
+        {
+            await Assertions.Expect(Grid).ToBeAttachedAsync();
+        }
+
+        var actual = !isStatic ? await Grid.GetAttributeAsync("data-selection") : await boxes.CountAsync() == 2 ? "range"
+            : await boxes.GetAttributeAsync("type") == "text" ? "multiple" : null;
+        if (actual != selection)
+        {
+            throw new InvalidOperationException(actual switch
+            {
+                "range" => "This calendar chooses a range, so read it with RangeAsync.",
+                "multiple" => "This calendar chooses several dates, so read it with DatesAsync.",
+                _ => "This calendar chooses one date, so read it with ValueAsync.",
+            });
+        }
+
+        if (!isStatic || actual == "multiple")
+        {
+            return await (isStatic ? boxes : Grid).GetAttributeAsync("data-value")
+                ?? throw new InvalidOperationException("This calendar doesn't report its value.");
+        }
+
+        return actual is null ? await boxes.InputValueAsync()
+            : $"{await boxes.Nth(0).InputValueAsync()}/{await boxes.Nth(1).InputValueAsync()}";
     }
 
     // A prerendered calendar is replaced once the page is interactive, so the calendar's script is waited for.

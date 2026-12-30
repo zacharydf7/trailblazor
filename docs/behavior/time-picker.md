@@ -42,6 +42,10 @@ Familiar apps: the start time of a calendar event, a pickup slot in a booking fo
 
 - [x] With a `TelemetryName`, each new value the user commits counts one `change` in `trailblazor.control.used`, never the value; a value the app sets, a form reset or a smart paste counts nothing. A typed time counts when the box is left or Enter is pressed, and each pick counts. `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`, and for the field base's rule `FieldTelemetryTests.TextField_ShouldCountNothing_WhenTheAppSetsTheValue`, `FieldTelemetryTests.TextField_ShouldCountNothingForAFormResetAndCountTypingAfterIt_WhenTheResetCutTypingShort`, `FieldTelemetryTests.TextField_ShouldCountNothing_WhenASmartPasteFillsIt`
 
+## Testing helpers
+
+- [x] The testing helpers type text that isn't a time, to reach the field's error. `HelperReadTests.TimePicker_ShouldShowItsError_WhenTheTextIsNoTime`, `HelperReadTests.Fields_ShouldClearAndTakeTextTheyCantRead_WhenTheHelpersAreUsed`
+
 ## Not applicable
 
 - A date: use a date picker, or a date-time picker for both.

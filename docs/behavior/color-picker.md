@@ -57,6 +57,10 @@ Familiar apps: a browser's color input, the color pickers in design tools and br
 
 - [x] With a `TelemetryName`, a drag on the pad or a slider counts one `change` when it's let go, and a swatch, a typed color, an eyedropper pick or the clear button counts one each. `FieldTelemetryTests.ColorPicker_ShouldCountASliderDragOnceWhenLetGo_WhenTheHueMovesThroughSeveralValues`, `FieldTelemetryTests.ColorPicker_ShouldCountAPadDragOnce_WhenItsScriptReportsTheDragsEnd`, `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`, `FieldTelemetryTests.ColorPicker_ShouldCountOneChange_WhenASwatchIsChosen`
 
+## Testing helpers
+
+- [x] The testing helpers clear a `Clearable` field with its button, and say so when it has none. `HelperReadTests.ColorPicker_ShouldEmptyTheField_WhenCleared`, `HelperReadTests.Fields_ShouldClearAndTakeTextTheyCantRead_WhenTheHelpersAreUsed`
+
 ## Not applicable
 
 - Keys on the pad: it's for the pointer and hidden from screen readers, and the sliders give the keyboard the same control.

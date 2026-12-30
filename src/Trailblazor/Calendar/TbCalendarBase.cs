@@ -125,6 +125,9 @@ public abstract partial class TbCalendarBase<[DynamicallyAccessedMembers(Dynamic
     // What the grid tells the testing helpers it chooses: a range, several dates, or nothing for one date.
     private protected virtual string? Selection => null;
 
+    // What the calendar holds, as the testing helpers read it.
+    private protected abstract string ReportedValue { get; }
+
     // The range's start while its end is still to be picked, which the script previews the range from.
     private protected virtual DateOnly? Anchor => null;
 

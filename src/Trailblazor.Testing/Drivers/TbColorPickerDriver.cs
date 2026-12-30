@@ -1,6 +1,7 @@
 using AngleSharp.Dom;
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 
 namespace Trailblazor.Testing;
 
@@ -47,6 +48,17 @@ public sealed partial class TbColorPickerDriver : TbFieldDriver
         }
 
         await input.ChangeAsync(new ChangeEventArgs { Value = color });
+    }
+
+    /// <summary>Clears the field with its clear button, as a user does. A color picker that isn't <c>Clearable</c>,
+    /// holds no color, or is read-only or disabled has no clear button, so this throws, as it does on a static page.
+    /// </summary>
+    public async Task ClearAsync()
+    {
+        var clear = _find().Closest(".tb-field")?.QuerySelector("[data-part=clear]") ?? throw new
+            InvalidOperationException("The color picker has no clear button; make it Clearable, choose a color first, and "
+                + "leave it editable.");
+        await clear.ClickAsync(new MouseEventArgs { Detail = 1 });
     }
 
     [System.Text.RegularExpressions.GeneratedRegex("^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")]

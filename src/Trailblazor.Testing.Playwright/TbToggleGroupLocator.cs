@@ -26,6 +26,13 @@ public sealed class TbToggleGroupLocator(ILocator scope, ILocator group)
         return await Group.EvaluateAsync<string[]>(Choices.PressedNames);
     }
 
+    /// <summary>Whether the item with this name is disabled. The items of a <c>ReadOnly</c> group aren't.</summary>
+    public async Task<bool> IsDisabledAsync(string item)
+    {
+        await FoundAsync();
+        return await IsDisabledAsync(Item(item));
+    }
+
     /// <summary>Presses the items with these names that aren't pressed yet, and waits until the app has each. Give a
     /// <c>TbToggleGroup</c> just one, since it keeps one item pressed. A disabled item, or any item of a
     /// <c>ReadOnly</c> group, throws, and so does a statically rendered group.</summary>
@@ -64,13 +71,13 @@ public sealed class TbToggleGroupLocator(ILocator scope, ILocator group)
         var state = pressed ? "true" : "false";
         foreach (var name in items)
         {
-            var item = Group.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
+            var item = Item(name);
             if (await item.GetAttributeAsync("data-readonly") is not null)
             {
                 throw new InvalidOperationException("This toggle group is read-only, so its choices can't be changed.");
             }
 
-            if (await item.IsDisabledAsync() || await item.GetAttributeAsync("aria-disabled") == "true")
+            if (await IsDisabledAsync(item))
             {
                 throw new InvalidOperationException($"\"{name}\" is disabled.");
             }
@@ -83,6 +90,11 @@ public sealed class TbToggleGroupLocator(ILocator scope, ILocator group)
             }
         }
     }
+
+    private ILocator Item(string name) => Group.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
+
+    private static async Task<bool> IsDisabledAsync(ILocator item) =>
+        await item.IsDisabledAsync() || await item.GetAttributeAsync("aria-disabled") == "true";
 
     private Task FoundAsync() => FoundBy is { } found ? Lookup.FoundAsync(Group,
         found.Scope.Locator(Kinds.Find(typeof(TbToggleGroupLocator))!.Selector), "toggle group", found.Name)

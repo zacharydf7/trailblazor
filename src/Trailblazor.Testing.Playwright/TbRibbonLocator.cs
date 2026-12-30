@@ -8,6 +8,9 @@ public sealed class TbRibbonLocator(ILocator scope, string? name)
     // What is inside a ribbon that is itself inside this one, as in a dialog written in a group, isn't this ribbon's.
     private const string Own = ":not(:scope .tb-ribbon *)";
 
+    // The button a group collapses into isn't one of the ribbon's commands.
+    private const string OwnCommand = $":not([data-part=group-button]){Own}";
+
     /// <summary>The ribbon.</summary>
     public ILocator Element => name is null ? scope.Locator(".tb-ribbon") : scope.Locator(".tb-ribbon").Filter(new()
     {
@@ -64,6 +67,9 @@ public sealed class TbRibbonLocator(ILocator scope, string? name)
         await Element.WaitForAsync(new() { State = WaitForSelectorState.Attached });
         return await Element.GetAttributeAsync("data-static") is not null;
     }
+
+    private static InvalidOperationException NoButton(string button) =>
+        new($"The ribbon's selected tab has no button named \"{button}\".");
 
     private async Task SetCollapsedAsync(bool collapsed)
     {
@@ -165,6 +171,16 @@ public sealed class TbRibbonLocator(ILocator scope, string? name)
         }
     }
 
+    /// <summary>Whether the button with this name in the selected tab is disabled, whether its group or the ribbon is
+    /// collapsed or not. Throws for a name the selected tab doesn't have.</summary>
+    public async Task<bool> IsDisabledAsync(string button)
+    {
+        await Commands.WaitForAsync(new() { State = WaitForSelectorState.Attached });
+        var found = Commands.GetByRole(AriaRole.Button, new() { Name = button, Exact = true, IncludeHidden = true })
+            .And(Commands.Locator(OwnCommand));
+        return await found.CountAsync() > 0 ? await found.IsDisabledAsync() : throw NoButton(button);
+    }
+
     /// <summary>Clicks the button with this name in the selected tab, as a user does, once the tab's commands are
     /// ready, and waits until the app's handler has run. A button in a group that has collapsed is reached by
     /// opening its group first, and one in a ribbon collapsed to its tabs by choosing the selected tab first. Throws
@@ -180,15 +196,14 @@ public sealed class TbRibbonLocator(ILocator scope, string? name)
             await Assertions.Expect(Element).ToHaveAttributeAsync("data-peek", "");
         }
 
-        // A collapsed group's buttons are hidden until the group is opened, and the button a group collapses into
-        // isn't one of its commands.
+        // A collapsed group's buttons are hidden until the group is opened.
         var found = Commands.GetByRole(AriaRole.Button, new() { Name = button, Exact = true })
             .Or(Commands.Locator("[data-collapsed] > [data-part=items]")
                 .GetByRole(AriaRole.Button, new() { Name = button, Exact = true, IncludeHidden = true }))
-            .And(Commands.Locator($":not([data-part=group-button]){Own}"));
+            .And(Commands.Locator(OwnCommand));
         if (await found.CountAsync() == 0)
         {
-            throw new InvalidOperationException($"The ribbon's selected tab has no button named \"{button}\".");
+            throw NoButton(button);
         }
 
         // A static page's commands never get their script, so this comes before the wait for it.

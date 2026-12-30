@@ -5947,7 +5947,8 @@ public static class ExampleCatalog
                 "In bUnit and Playwright, `Tb().ToggleGroup(\"Map view\").ChooseAsync(\"Satellite\")` presses items "
                     + "by name.",
                 "`UnchooseAsync` releases items in a multiple or `Clearable` group, and `Pressed` (`PressedAsync()` in "
-                    + "Playwright) reads the pressed ones.",
+                    + "Playwright) reads the pressed ones. `IsDisabled(\"Satellite\")` (`IsDisabledAsync`) reads "
+                    + "whether an item is disabled.",
                 "`ChooseAsync` and `UnchooseAsync` throw for a disabled item or any item of a `ReadOnly` group, since "
                     + "a user couldn't press it either. The message says whether the item is disabled or the group is "
                     + "read-only.",
@@ -6542,6 +6543,8 @@ public static class ExampleCatalog
                     + "and `GroupsAsync()` or `Groups` the selected tab's group names.",
                 "`ClickAsync(\"New note\")` clicks a button of the selected tab by its name. In Playwright it waits "
                     + "for the tab's commands to be ready first, and then until the app's handler has run.",
+                "`IsDisabledAsync(\"New note\")` or `IsDisabled` reads whether a button of the selected tab is "
+                    + "disabled, even while its group or the ribbon is collapsed.",
                 "`ClickAsync` throws for a disabled button, for a static page, or for a name the selected tab "
                     + "doesn't have, so select the button's tab first.",
                 "In Playwright, `ClickAsync` reaches a button in a collapsed group by opening the group first, so a "
@@ -6753,6 +6756,8 @@ public static class ExampleCatalog
                     + "`cut.Tb().Toolbar(...)` in bUnit, clicks a toolbar button by its name once the toolbar is "
                     + "ready.",
                 "In Playwright, `ClickAsync` chooses the button from the More menu when it has moved there.",
+                "`IsDisabledAsync(\"Add a note\")`, or `IsDisabled` in bUnit, reads whether a button is disabled, in "
+                    + "the More menu too.",
                 "`cut.Tb().Button(\"Huts\").IsPressed` in bUnit, or `page.Tb().Button(\"Huts\").IsPressedAsync()` "
                     + "in Playwright, reads a toggle. In Playwright, a toggle in the overflow menu is read with "
                     + "`page.Tb().Menu(\"More\").IsCheckedAsync(\"Huts\")`.",
@@ -9391,8 +9396,8 @@ public static class ExampleCatalog
                     + "by its text.",
                 "`ClickAsync()` toggles the chip or runs its `OnClick`, and `RemoveAsync()` presses its remove "
                     + "button.",
-                "`IsSelectedAsync()` or `IsSelected` reads whether the chip is selected, and `ToneAsync()` or `Tone` "
-                    + "its tone.",
+                "`IsSelectedAsync()` or `IsSelected` reads whether the chip is selected, `IsDisabledAsync()` or "
+                    + "`IsDisabled` whether it's disabled, and `ToneAsync()` or `Tone` its tone.",
                 "`ChipGroup(name)` finds a group by its `AriaLabel`.",
                 "A group's `ChipsAsync()`, or `Chips` in bUnit, reads the chips' texts in order, and its "
                     + "`Chip(text)` finds a chip inside it.",
@@ -9504,6 +9509,7 @@ public static class ExampleCatalog
                 "The helpers name items by their text alone: in bUnit and Playwright, "
                     + "`Tb().List(\"Campsites\").ClickAsync(\"Pine Hollow\")` clicks an item, refusing a disabled "
                     + "one, and `Items` (`ItemsAsync()` in Playwright) reads the items.",
+                "`IsDisabled(\"Pine Hollow\")` (`IsDisabledAsync` in Playwright) reads whether an item is disabled.",
                 "By hand, find an item by the start of its name, as `GetByRole(AriaRole.Button, new() { NameRegex = "
                     + "new Regex(\"^Pine Hollow\") })`.",
                 "Check the current item with `ToHaveAttributeAsync(\"aria-current\", \"true\")`.",
@@ -14613,8 +14619,11 @@ public static class ExampleCatalog
                 "In bUnit, `await cut.Tb().TreeSelect(\"Trail\").ChooseAsync(\"River valley\", \"Cedar Flats\")` "
                     + "from `Trailblazor.Testing` does the same, and `Text` reads the field.",
                 "`IsDisabled` reads whether the field is disabled (`IsDisabledAsync()` in Playwright).",
-                "Playwright also has `OpenAsync()`, `CloseAsync()` and `IsOpenAsync()` for the tree. `OpenAsync()`, "
-                    + "`CloseAsync()` and each helper that opens the tree return once your `OpenChanged` has finished.",
+                "In both packages, `OpenAsync()` and `CloseAsync()` open and close the tree, and `IsOpen` "
+                    + "(`IsOpenAsync()` in Playwright) reads whether it's open. The helpers that choose, check, filter "
+                    + "or read an item open it themselves, and all of them return once your `OpenChanged` has "
+                    + "finished.",
+                "`ClearAsync()` uses the clear button of a `Clearable` field, and throws when there's none to click.",
                 "In both packages, `OptionAsync(\"River valley\", \"Cedar Flats\")` opens the rows above the item "
                     + "and reads its text, and whether it's disabled and chosen, which in a `TbMultiTreeSelect` means "
                     + "checked.",
@@ -15406,7 +15415,8 @@ public static class ExampleCatalog
                     + "`ColorPicker(() => cut.Find(\"#color\"))`.",
                 "In bUnit, `cut.Tb().ColorPicker(\"Trail marker\").ChooseAsync(\"#d1242f\")` types and commits the "
                     + "color.",
-                "`ValueAsync()`, or `Value` in bUnit, reads the color the field holds.",
+                "`ValueAsync()`, or `Value` in bUnit, reads the color the field holds, and `ClearAsync()` uses the "
+                    + "clear button of a `Clearable` picker.",
                 "In bUnit, setting `FakeBrowserService.PickedColor` tests the eyedropper. `EyedropperOpenChanged` "
                     + "is raised with `true` before the fake picks and with `false` after, so a test can set "
                     + "`PickedColor` in a handler for `true` to check that the app hears before the eyedropper opens.",
@@ -15860,6 +15870,8 @@ public static class ExampleCatalog
                 "On a `TbRangeCalendar`, `ChooseAsync(start, end)` picks both ends, and the Playwright one waits "
                     + "until the range is taken. On a `TbMultiCalendar`, `ChooseAsync(date)` adds a date and "
                     + "`UnchooseAsync(date)` takes one out.",
+                "`ValueAsync()`, or `Value` in bUnit, reads the date. A `TbRangeCalendar` has `RangeAsync()` or "
+                    + "`Range` instead, and a `TbMultiCalendar` `DatesAsync()` or `Dates`.",
             ],
         },
         new("date-picker", "Date picker", ExampleCategory.Inputs,
@@ -16129,6 +16141,7 @@ public static class ExampleCatalog
                     + "bUnit, finds the time picker by its label.",
                 "`ChooseAsync(new TimeOnly(14, 30))` types the time in 24-hour form, which the box reads in every "
                     + "culture.",
+                "`EnterAsync(\"25:99\")` types text as it is, to test the field's error.",
                 "`ValueAsync()` or `Value` reads the time.",
             ],
         },
@@ -18311,6 +18324,8 @@ public static class ExampleCatalog
                     + "checked, through the submenus named before it, without opening the menu.",
                 "`IsDisabled(path)` (`IsDisabledAsync(path)` in Playwright) reads whether an item is disabled, the "
                     + "same way, and `Tone(path)` (`ToneAsync(path)`) reads its `Tone`.",
+                "`Items()` (`ItemsAsync()` in Playwright) reads the items' names in order without opening the menu, "
+                    + "and `Items(\"Share\")` a submenu's.",
                 "In bUnit, check `IsOpen` rather than the items, which can be in the markup while the menu is closed.",
             ],
             Telemetry =
@@ -18543,6 +18558,9 @@ public static class ExampleCatalog
                 "In bUnit, `await cut.Tb().ContextMenu().On(\"Ridge loop\").ChooseAsync(\"Remove\")` opens the "
                     + "menu for that key, clicks the item and closes the menu, raising `OpenChanged` both times. An "
                     + "item with `KeepOpen` leaves it open.",
+                "In both packages, `ItemsAsync()` reads the names of the items the menu shows for that element, and "
+                    + "`IsDisabledAsync(\"Remove\")` whether one is disabled. Each opens the menu and closes it again, "
+                    + "so your `OpenChanged` runs twice.",
                 "By hand, right-click with `ClickAsync(new() { Button = MouseButton.Right })`, then find the menu "
                     + "with `GetByRole(AriaRole.Menu, new() { Name = \"Map actions\" })` and its items by role, as in "
                     + "a [menu](components/menu).",
@@ -20546,6 +20564,8 @@ public static class ExampleCatalog
                 "With `Reorderable`, both `Tabs` helpers have `MoveAsync(\"Summary\", 0)`, which moves a tab to a "
                     + "place counting from 0, with Alt+Shift and the keys as a user would: Home or End for the first "
                     + "or last place, otherwise the arrow a place at a time, so `OnReorder` sees each step.",
+                "`IsDisabled(\"Leader\")` in bUnit and `IsDisabledAsync(\"Leader\")` in Playwright read whether a tab "
+                    + "is disabled.",
                 "`ErrorOf(\"Leader\")` in bUnit and `ErrorOfAsync(\"Leader\")` in Playwright read a tab's `Error`, "
                     + "\"Has errors\" for an `Invalid` tab, or null.",
                 "`MoveAsync` throws when the tabs can't move or the tab is disabled, and stops when the app doesn't "
@@ -24107,7 +24127,8 @@ public static class ExampleCatalog
                     + "30, with a message that lists the links there; wait with `Expect` first for a link that takes "
                     + "longer to appear.",
                 "To find a link yourself, use the role that matches its kind.",
-                "`ToBeDisabledAsync` checks either kind is disabled.",
+                "`ToBeDisabledAsync` checks either kind is disabled, and the helper's `IsDisabled` "
+                    + "(`IsDisabledAsync()` in Playwright) reads it.",
             ],
             Telemetry =
             [

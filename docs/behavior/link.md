@@ -31,6 +31,10 @@ Familiar apps: any link in a browser
 - [x] A disabled link is out of the tab order, with or without an address. `TbLinkTests.Render_ShouldDropTheAddressAndSayItIsDisabled_WhenADisabledLinkHasAnHref`, `TbLinkTests.Render_ShouldDisableTheButton_WhenADisabledLinkHasNoHref`
 - [x] `FocusAsync` moves focus to the link. `LinkTests.FocusAsync_ShouldFocusTheLink_WhenCalledFromCode`
 
+## Testing helpers
+
+- [x] The testing helpers say whether a link, or a link that runs a click, is disabled. `HelperReadTests.Helpers_ShouldSayWhatIsDisabled_WhenOneOfTwoIs`
+
 ## Not applicable
 
 - Staying focusable while disabled: a disabled link is plain text, unlike a button with `FocusableWhenDisabled`.
