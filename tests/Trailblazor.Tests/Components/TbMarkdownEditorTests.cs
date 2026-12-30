@@ -94,6 +94,18 @@ public class TbMarkdownEditorTests : BunitContext
     }
 
     [Fact]
+    public async Task EnterAsync_ShouldShowFencedCodeAsABlock_WhenTheSchemaIsTheDefault()
+    {
+        var cut = RenderEditor(preview: MarkdownPreview.Beside);
+        var editor = cut.Tb().MarkdownEditor("Trail notes");
+
+        await editor.EnterAsync("```\ncp a b\n```");
+
+        Assert.Equal("<pre><code>cp a b</code></pre>", editor.PreviewHtml);
+        Assert.Equal("Code", cut.Find("[data-part=preview] pre").GetAttribute("data-scroll-name"));
+    }
+
+    [Fact]
     public async Task ShowPreviewAsync_ShouldThrow_WhenTheEditorHasNoPreview()
     {
         var cut = RenderEditor(preview: MarkdownPreview.None, showToolbar: false);

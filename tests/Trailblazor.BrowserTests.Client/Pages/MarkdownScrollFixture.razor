@@ -1,0 +1,27 @@
+@page "/markdown-scroll"
+
+@* The first message's table and code fit; the second's, and the preview's code, are too wide. *@
+<TbChat AriaLabel="Trip planning" Messages="_messages" CurrentAuthorId="you" Style="inline-size: 28rem" />
+<TbButton OnClick="WriteMore">Write more</TbButton>
+<TbMarkdownEditor Label="Notes" @bind-Value="_notes" Preview="MarkdownPreview.Beside" />
+
+@code {
+    private static readonly ChatAuthor Robin = new("robin", "Robin");
+    private static readonly DateTimeOffset Morning = new(2026, 11, 16, 9, 0, 0, TimeSpan.Zero);
+    private static readonly string LongCode = $"```\ncp {string.Join(' ', Enumerable.Repeat("trail-map.txt", 20))}\n```";
+    private ChatMessage[] _messages =
+    [
+        new("1", Robin, "| A | B |\n| - | - |\n| 1 | 2 |\n\n```\ncp a b\n```", Morning) { IsMarkdown = true },
+        new("2", Robin, $"{Row(at => $"Checkpoint{at}")}\n{Row(_ => "---")}\n{Row(at => $"{at}")}\n\n{LongCode}", Morning)
+        {
+            IsMarkdown = true, IsStreaming = true,
+        },
+    ];
+    private string? _notes = LongCode;
+
+    private void WriteMore() =>
+        _messages = [_messages[0], _messages[1] with { Text = $"{_messages[1].Text}\n\nThat's all." }];
+
+    private static string Row(Func<int, string> cell) =>
+        $"| {string.Join(" | ", Enumerable.Range(1, 12).Select(cell))} |";
+}

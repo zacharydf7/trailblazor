@@ -41,6 +41,22 @@ public class RichTextMarkdownTests
     }
 
     [Theory]
+    [InlineData("```cs\nif (a < b)\n{\n\tGo();\n}\n```", "<pre><code>if (a &lt; b)\n{\n    Go();\n}</code></pre>")]
+    [InlineData("1. Install it:\n   ```sh\n   npm ci\n     --quiet\n   ```", "<ol><li>Install it:</li></ol>"
+        + "<pre><code>npm ci\n  --quiet</code></pre>")]
+    [InlineData("```\none line\n```", "<pre><code>one line</code></pre>")]
+    [InlineData("```\n**not bold** <b>\n", "<pre><code>**not bold** &lt;b&gt;\n\n</code></pre>")]
+    public void FromMarkdown_ShouldReadFencedCodeAsABlock_WhenTheSchemaAllowsCodeBlocks(string markdown, string html)
+    {
+        var schema = new RichTextSchema { Blocks = RichTextBlocks.NumberedLists | RichTextBlocks.CodeBlocks };
+
+        var document = RichTextDocument.FromMarkdown(markdown, schema);
+
+        Assert.Equal(html, document.ToHtml());
+        Assert.Equal(html, RichTextDocument.FromMarkdown(document.ToMarkdown(), schema).ToHtml());
+    }
+
+    [Theory]
     [InlineData("![A ridge](/ridge.png)", "<img src=\"/ridge.png\" alt=\"A ridge\">")]
     [InlineData("![A ridge](ftp://x/r.png)", "")]
     [InlineData("**[ftp](ftp://x)** [site](https://x.test)",

@@ -4,8 +4,8 @@ using System.Text.RegularExpressions;
 namespace Trailblazor;
 
 // Reads and writes the markdown a RichTextDocument can hold: headings, paragraphs, quotes, bulleted and numbered lists
-// nested by indentation, rules, images on a line of their own, fenced code as code text, pipe tables, and bold, italic,
-// strikethrough, code and links inside a paragraph. Anything else, such as raw HTML, stays as text.
+// nested by indentation, rules, images on a line of their own, fenced code, pipe tables, and bold, italic, strikethrough,
+// code and links inside a paragraph. Anything else, such as raw HTML, stays as text.
 internal static partial class RichTextMarkdown
 {
     private const int ListIndent = 4;
@@ -23,6 +23,7 @@ internal static partial class RichTextMarkdown
         // The indentation of each open list's markers, outermost first.
         var lists = new List<int>();
         string? fence = null;
+        var fenceIndent = 0;
         var code = new List<string>();
         // The rows of the table being read, the first being its header row, and its count of columns.
         List<List<string>>? table = null;
@@ -41,7 +42,8 @@ internal static partial class RichTextMarkdown
                 }
                 else
                 {
-                    code.Add(raw);
+                    // Code under a list item is indented as far as its fence, and that isn't part of the code.
+                    code.Add(line[Math.Min(indent, fenceIndent)..]);
                 }
 
                 continue;
@@ -68,7 +70,7 @@ internal static partial class RichTextMarkdown
             if (Fence().Match(content) is { Success: true } opening)
             {
                 Flush();
-                fence = opening.Value;
+                (fence, fenceIndent) = (opening.Value, indent);
                 continue;
             }
 
@@ -221,7 +223,8 @@ internal static partial class RichTextMarkdown
         {
             if (code.Count > 0)
             {
-                paragraphs.Add(new RichTextParagraph([new RichTextRun(string.Join('\n', code), RichTextFormats.Code)]));
+                paragraphs.Add(new RichTextParagraph([new RichTextRun(string.Join('\n', code))],
+                    RichTextParagraphKind.CodeBlock));
             }
 
             code.Clear();
@@ -292,12 +295,14 @@ internal static partial class RichTextMarkdown
                     markdown.Append(indent).Append(marker);
                     WriteRuns(markdown, paragraph.Runs, lineBreak: indent + new string(' ', marker.Length));
                     break;
+                case RichTextParagraphKind.CodeBlock:
+                    WriteFenced(markdown, paragraph.Text);
+                    break;
                 default:
                     if (paragraph.Runs is [{ Text: var text } code] && text.Contains('\n')
                         && (code.Formats & ~Unwritten) == RichTextFormats.Code)
                     {
-                        var ticks = new string('`', Math.Max(3, LongestRun(text, '`') + 1));
-                        markdown.Append(ticks).Append('\n').Append(text).Append('\n').Append(ticks);
+                        WriteFenced(markdown, text);
                     }
                     else
                     {
@@ -309,6 +314,12 @@ internal static partial class RichTextMarkdown
         }
 
         return markdown.ToString();
+    }
+
+    private static void WriteFenced(StringBuilder markdown, string code)
+    {
+        var ticks = new string('`', Math.Max(3, LongestRun(code, '`') + 1));
+        markdown.Append(ticks).Append('\n').Append(code).Append('\n').Append(ticks);
     }
 
     // A markdown table needs a header row, so a table without one gets a row of empty cells, which reads back as none.

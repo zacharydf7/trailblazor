@@ -17,7 +17,8 @@ public sealed record MarkdownEditorLabels
     /// <see cref="TbStrings.RichTextEditorStrikethrough"/>.</summary>
     public string? Strikethrough { get; init; }
 
-    /// <summary>Names the code button, for the app's text for <see cref="TbStrings.RichTextEditorCode"/>.</summary>
+    /// <summary>Names the code button and a block of code that scrolls in the preview, for the app's text for
+    /// <see cref="TbStrings.RichTextEditorCode"/>.</summary>
     public string? Code { get; init; }
 
     /// <summary>Names the link button, for the app's text for <see cref="TbStrings.RichTextEditorLink"/>.</summary>
@@ -49,6 +50,10 @@ public sealed record MarkdownEditorLabels
     /// <summary>Names the horizontal line button, for the app's text for
     /// <see cref="TbStrings.RichTextEditorHorizontalRule"/>.</summary>
     public string? HorizontalRule { get; init; }
+
+    /// <summary>Names a table that scrolls in the preview, for the app's text for
+    /// <see cref="TbStrings.RichTextEditorTable"/>.</summary>
+    public string? Table { get; init; }
 
     /// <summary>Names the Preview button and the preview, for the app's text for
     /// <see cref="TbStrings.MarkdownEditorPreview"/>.</summary>

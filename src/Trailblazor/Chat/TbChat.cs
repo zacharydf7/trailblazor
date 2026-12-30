@@ -174,15 +174,23 @@ public partial class TbChat
     // Screen readers hear a Markdown message's words, not its marks.
     private string Spoken(ChatMessage message) => message.IsMarkdown ? Markdown(message).Plain : message.Text;
 
+    // Images stay out: showing one would tell its host that the message was read.
+    private static readonly RichTextSchema MarkdownSchema = RichTextSchema.Default with
+    {
+        Blocks = RichTextSchema.Default.Blocks | RichTextBlocks.Tables | RichTextBlocks.CodeBlocks,
+    };
+
     // A streaming reply renders again with each update, so each message's HTML and plain text are kept until its text
     // changes. A link opens in a new tab, as an attachment does, so following it doesn't lose the conversation.
     private (string Text, string Html, string Plain) Markdown(ChatMessage message)
     {
         if (!_markdown.TryGetValue(message.Id, out var kept) || kept.Text != message.Text)
         {
-            var document = RichTextDocument.FromMarkdown(message.Text);
-            var html = document.ToHtml().Replace("<a href=\"", "<a target=\"_blank\" rel=\"noopener noreferrer\" href=\"",
-                StringComparison.Ordinal);
+            var document = RichTextDocument.FromMarkdown(message.Text, MarkdownSchema);
+            var html = document
+                .ToShownHtml(Text(Labels.Code, TbStrings.RichTextEditorCode), Text(Labels.Table, TbStrings.RichTextEditorTable))
+                .Replace("<a href=\"", "<a target=\"_blank\" rel=\"noopener noreferrer\" href=\"",
+                    StringComparison.Ordinal);
             kept = (message.Text, html, document.ToPlainText());
             _markdown[message.Id] = kept;
         }

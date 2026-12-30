@@ -44,6 +44,81 @@ public class ChatTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Markdown_ShouldScrollOnlyWideTablesAndCodeWithTheArrowKeys_WhenTheyDoNotFit(string browser)
+    {
+        var page = await OpenAsync(browser, "/markdown-scroll");
+        var chat = page.GetByRole(AriaRole.Region, new() { Name = "Trip planning" });
+        var preview = page.Tb().MarkdownEditor("Notes").Preview;
+
+        foreach (var (before, box) in new[]
+        {
+            (Message(page, 2), chat.GetByRole(AriaRole.Group, new() { Name = "Table", Exact = true })),
+            (Message(page, 2).GetByRole(AriaRole.Group).First,
+                chat.GetByRole(AriaRole.Group, new() { Name = "Code", Exact = true })),
+            (page.GetByRole(AriaRole.Textbox, new() { Name = "Notes" }),
+                preview.GetByRole(AriaRole.Group, new() { Name = "Code", Exact = true })),
+        })
+        {
+            await Expect(box).ToHaveCountAsync(1);
+            await before.FocusAsync();
+            await before.PressAsync("Tab");
+            await Expect(box).ToBeFocusedAsync();
+            await box.PressAsync("ArrowRight");
+            await page.WaitForFunctionAsync("box => box.scrollLeft > 0", await box.ElementHandleAsync());
+        }
+
+        await Expect(Message(page, 1).Locator("[data-scroll-name]")).ToHaveCountAsync(2);
+        await Expect(Message(page, 1).Locator("[tabindex]")).ToHaveCountAsync(0);
+        Assert.False(await page.EvaluateAsync<bool>(
+            "() => document.documentElement.scrollWidth > document.documentElement.clientWidth"));
+        Assert.False(await chat.Locator("[data-part=messages]").EvaluateAsync<bool>(
+            "feed => feed.scrollWidth > feed.clientWidth"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Markdown_ShouldKeepAScrolledBoxsPlaceAndFocus_WhenItsTextIsWrittenAnew(string browser)
+    {
+        var page = await OpenAsync(browser, "/markdown-scroll");
+        var table = page.GetByRole(AriaRole.Group, new() { Name = "Table", Exact = true });
+        var code = page.Tb().MarkdownEditor("Notes").Preview.GetByRole(AriaRole.Group);
+        await table.FocusAsync();
+        foreach (var box in new[] { table, code })
+        {
+            await box.EvaluateAsync("box => { box.scrollLeft = 30; }");
+            await box.EvaluateAsync("box => new Promise(done => requestAnimationFrame(() => setTimeout(done)))");
+        }
+
+        // As its window loses focus, an element hears focusout but stays the active element.
+        await table.EvaluateAsync("box => box.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))");
+
+        // A click from script leaves the focus on the table.
+        await page.GetByRole(AriaRole.Button, new() { Name = "Write more" }).EvaluateAsync("button => button.click()");
+
+        await Expect(Message(page, 2)).ToContainTextAsync("That's all.");
+        await Expect(table).ToBeFocusedAsync();
+        Assert.Equal(30, await table.EvaluateAsync<int>("box => Math.round(box.scrollLeft)"));
+
+        await page.Tb().MarkdownEditor("Notes").EnterAsync($"```\n{new string('m', 300)}\n```");
+
+        await Expect(code).ToContainTextAsync("mmm");
+        Assert.Equal(30, await code.EvaluateAsync<int>("box => Math.round(box.scrollLeft)"));
+
+        // Two more changes before the browser draws a frame, as when a reply's words come fast.
+        await code.EvaluateAsync("""
+            async box => {
+                for (let changes = 0; changes < 2; changes++) {
+                    const next = box.cloneNode(true);
+                    box.replaceWith(next);
+                    box = next;
+                    await new Promise(done => queueMicrotask(done));
+                }
+            }
+            """);
+
+        Assert.Equal(30, await code.EvaluateAsync<int>("box => Math.round(box.scrollLeft)"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Composer_ShouldSendOnEnterAndStartALineOnShiftEnter_WhenTyping(string browser)
     {
         var page = await OpenChatAsync(browser);

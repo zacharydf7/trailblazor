@@ -895,6 +895,39 @@ public class RichTextDocumentTests
         Assert.Null(new RichTextImage("/a.png", null).Alt);
     }
 
+    [Theory]
+    [InlineData("<pre>\n  a &lt; b\n\n b</pre>", "<pre><code>  a &lt; b\n\n b</code></pre>")]
+    [InlineData("<pre><code class=\"cs\"><span style=\"color: red\">var</span> <b>x</b>;</code></pre>",
+        "<pre><code>var x;</code></pre>")]
+    [InlineData("<pre>See <a href=\"https://x.test\">x</a></pre>", "<pre><code>See x</code></pre>")]
+    [InlineData("<pre>a\n\n</pre><pre></pre>", "<pre><code>a\n\n</code></pre><pre><code></code></pre>")]
+    [InlineData("<ul><li>a<pre>b</pre></li></ul><p><code>c</code></p>",
+        "<ul><li>a</li></ul><pre><code>b</code></pre><p><code>c</code></p>")]
+    [InlineData("<table><tr><td><pre>a\nb</pre></td></tr></table>",
+        "<table><tbody><tr><td>a<br>b</td></tr></tbody></table>")]
+    public void Parse_ShouldKeepABlockOfCodesLinesAndNoFormats_WhenTheSchemaAllowsCodeBlocks(string html,
+        string expected)
+    {
+        var schema = WithTables with { Blocks = WithTables.Blocks | RichTextBlocks.CodeBlocks };
+
+        var read = RichTextDocument.Parse(html, schema).ToHtml();
+
+        Assert.Equal(expected, read);
+        Assert.Equal(expected, RichTextDocument.Parse(read, schema).ToHtml());
+    }
+
+    [Fact]
+    public void WithRuns_ShouldKeepABlockOfCodePlain_WhenGivenFormattedRuns()
+    {
+        var code = new RichTextParagraph([new("a", RichTextFormats.Bold), new("b")], RichTextParagraphKind.CodeBlock);
+
+        var other = code.WithRuns([new("c", RichTextFormats.Italic)]);
+
+        Assert.Equal([new RichTextRun("ab")], code.Runs);
+        Assert.Equal((RichTextParagraphKind.CodeBlock, "c", RichTextFormats.None),
+            (other.Kind, other.Text, other.Runs[0].Formats));
+    }
+
     private static readonly RichTextSchema WithTables =
         new() { Blocks = RichTextSchema.Default.Blocks | RichTextBlocks.Tables | RichTextBlocks.Images };
 

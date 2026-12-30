@@ -55,6 +55,14 @@ public sealed record ChatLabels
     /// last. Leave it null for the app's text for <see cref="TbStrings.ChatTypingMany"/>.</summary>
     public string? TypingMany { get; init; }
 
+    /// <summary>Names a table that scrolls in a Markdown message. Leave it null for the app's text for
+    /// <see cref="TbStrings.RichTextEditorTable"/>.</summary>
+    public string? Table { get; init; }
+
+    /// <summary>Names a block of code that scrolls in a Markdown message. Leave it null for the app's text for
+    /// <see cref="TbStrings.RichTextEditorCode"/>.</summary>
+    public string? Code { get; init; }
+
     /// <summary>The button that goes back to the newest message after scrolling up. Leave it null for the app's text
     /// for <see cref="TbStrings.ChatNewest"/>.</summary>
     public string? Newest { get; init; }

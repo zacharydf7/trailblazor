@@ -5211,6 +5211,38 @@
         font-weight: var(--tb-font-weight-semibold);
     }
 
+    /* A wide table or a long line of code scrolls in a box of its own, and a table's words stay whole. */
+    :is(.tb-markdown-editor__preview, .tb-chat__body--markdown) [data-scroll-name] {
+        position: relative;
+        margin-block: 0.75em;
+        overflow-x: auto;
+        overflow-wrap: normal;
+    }
+
+    :is(.tb-markdown-editor__preview, .tb-chat__body--markdown) [data-scroll-name]:focus-visible {
+        outline: var(--tb-focus-ring-width) solid var(--tb-focus-ring-color);
+        outline-offset: var(--tb-focus-ring-offset);
+    }
+
+    :is(.tb-markdown-editor__preview, .tb-chat__body--markdown) [data-scroll-name] > table {
+        margin-block: 0;
+    }
+
+    /* Code runs left to right in any language. */
+    :is(.tb-markdown-editor__preview, .tb-chat__body--markdown) pre {
+        padding: 0.5em 0.75em;
+        border-radius: var(--tb-radius-md);
+        background: color-mix(in srgb, var(--tb-color-text) 8%, transparent);
+        direction: ltr;
+        text-align: left;
+        white-space: pre;
+    }
+
+    :is(.tb-markdown-editor__preview, .tb-chat__body--markdown) pre > code {
+        padding: 0;
+        background: none;
+    }
+
     :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview, .tb-chat__body--markdown) a {
         color: var(--tb-color-primary-text);
         text-decoration: underline;

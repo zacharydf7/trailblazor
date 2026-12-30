@@ -219,6 +219,17 @@ public class TbRichTextEditorTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldHandTheScriptCodeAsAParagraph_WhenBlocksHasCodeBlocks()
+    {
+        Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Notes")
+            .Add(editor => editor.Blocks, RichTextBlocks.CodeBlocks)
+            .Add(editor => editor.Value, "<pre><code>a\nb</code></pre>"));
+
+        Assert.Equal("<p><code>a<br>b</code></p>",
+            _module.Invocations["attachRichTextEditor"].Single().Arguments[1]);
+    }
+
+    [Fact]
     public void Render_ShouldNameTheToolbarAndButtonsFromTheLabels_WhenLabelsAreGiven()
     {
         var cut = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Notas")

@@ -15,8 +15,33 @@ public sealed class TbMarkdownEditorDriver : TbFieldDriver
     /// <summary>The markdown the editor holds.</summary>
     public string? Text => _find().GetAttribute("value");
 
-    /// <summary>The HTML the preview shows, or null while it isn't shown.</summary>
-    public string? PreviewHtml => Editor().QuerySelector("[data-part=preview]:not([hidden])")?.InnerHtml;
+    /// <summary>The HTML the preview shows, as <see cref="RichTextDocument.ToHtml"/> writes it, or null while it isn't
+    /// shown.</summary>
+    public string? PreviewHtml
+    {
+        get
+        {
+            if (Editor().QuerySelector("[data-part=preview]:not([hidden])")?.Clone() is not IElement preview)
+            {
+                return null;
+            }
+
+            // Tables and blocks of code scroll in boxes that aren't part of the document.
+            foreach (var box in preview.QuerySelectorAll("[data-scroll-name]"))
+            {
+                if (box.LocalName == "div")
+                {
+                    box.Replace([.. box.ChildNodes]);
+                }
+                else
+                {
+                    box.RemoveAttribute("data-scroll-name");
+                }
+            }
+
+            return preview.InnerHtml;
+        }
+    }
 
     /// <summary>Replaces the editor's markdown with this text, as typing it does, and leaves the editor. A read-only
     /// or disabled editor throws, since a user can't type into it.</summary>

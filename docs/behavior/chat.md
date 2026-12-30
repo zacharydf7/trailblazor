@@ -13,6 +13,7 @@ Familiar apps: a team chat such as Slack or Teams, a support chat on a store's s
 - [x] Enter sends, Shift+Enter starts a new line, and the box clears once the message is sent. `ChatTests.Composer_ShouldSendOnEnterAndStartALineOnShiftEnter_WhenTyping`, `TbChatTests.Send_ShouldRaiseOnSendWithTheTrimmedTextAndClearTheBox_WhenSubmitted`
 - [x] The Enter that ends an input method's composition doesn't send. `ChatTests.Composer_ShouldNotSend_WhenEnterEndsAnInputMethodsComposition`
 - [x] While Stop shows, Enter doesn't send and the text stays in the box. `TbChatTests.Stop_ShouldTakeTheSendButtonsPlaceAndRaiseOnStop_WhenAReplyStreams`
+- [x] A table or code too wide for its message scrolls sideways in a box of its own, which Tab reaches, the arrow keys scroll and screen readers hear as "Table" or "Code"; one that fits is no stop. `ChatTests.Markdown_ShouldScrollOnlyWideTablesAndCodeWithTheArrowKeys_WhenTheyDoNotFit`
 - [x] Typing fast keeps every character. `ChatTests.Composer_ShouldSendOnEnterAndStartALineOnShiftEnter_WhenTyping`
 
 ## Pointer
@@ -40,6 +41,8 @@ Familiar apps: a team chat such as Slack or Teams, a support chat on a store's s
 - [x] When a retry works and its Retry button goes away, focus moves to the message. `ChatTests.ChatLocator_ShouldRetryAFailedMessage_WhenAskedTo`
 - [x] A message's `Status` shows under it, and a change to failed, or a new message that arrives failed, is read out once; a failed message in history, there when the chat first shows or loaded later, isn't. `TbChatTests.Status_ShouldShowUnderEachMessageAndReadOutAFailure_WhenItChanges`, `TbChatTests.Status_ShouldNotReadOutAFailedMessage_WhenItComesInHistoryLoadedLater`
 - [x] A message with `IsMarkdown` shows its text formatted and is read out as its words, without its marks. `TbChatTests.Render_ShouldFormatAMarkdownMessageAndReadOutItsWords_WhenItIsMarkdown`
+- [x] A Markdown message shows tables and blocks of code, while it streams in too. `TbChatTests.Render_ShouldShowATableAndABlockOfCode_WhenAMarkdownMessageHasThem`
+- [x] A table or code scrolled sideways in a reply keeps its place and its focus as the reply streams in. `ChatTests.Markdown_ShouldKeepAScrolledBoxsPlaceAndFocus_WhenItsTextIsWrittenAnew`
 - [x] HTML in a Markdown message never becomes markup: images, scripts, event handlers and `javascript:` links are left out. `TbChatTests.Render_ShouldKeepHtmlInAMarkdownMessageFromBecomingMarkup_WhenItIsMarkdown`
 - [x] Screen readers hear a region named by the label and a feed named "Messages", so the chat's name isn't heard twice, and each message as an article named by its author and time, with its place and the total. `TbChatTests.Render_ShouldShowEachMessageAsAnArticleNamedByItsAuthorAndTime_WhenGivenMessages`
 - [x] The first message of each day shows the day in the chat's `TimeZone`, and is named by the day too, so screen readers hear it once. `TbChatTests.Render_ShouldLabelEachDayInTheChatsTimeZone_WhenMessagesSpanTwoDays`

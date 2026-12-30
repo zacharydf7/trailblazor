@@ -1,0 +1,32 @@
+<TbChat AriaLabel="Trail assistant" Messages="Messages" CurrentAuthorId="you" ShowComposer="false"
+        Style="max-inline-size: 32rem" />
+
+@code {
+    private static readonly ChatAuthor You = new("you", "You");
+    private static readonly ChatAuthor Assistant = new("assistant", "Assistant");
+
+    private static readonly ChatMessage[] Messages =
+    [
+        new("1", You, "Which trails are open, and how do I get their maps?", Today(9, 0)),
+        new("2", Assistant, Answer, Today(9, 1)) { IsMarkdown = true },
+    ];
+
+    private const string Answer = """
+        Three are open today:
+
+        | Trail | Distance | Climb | Surface | Water |
+        | --- | --- | --- | --- | --- |
+        | Eagle Ridge | 14 km | 850 m | Rock and scree | None |
+        | Cedar Flats | 6 km | 90 m | Packed gravel | At the start |
+        | Lake loop | 12 km | 140 m | Boardwalk | Halfway |
+
+        Download **all three maps** at once:
+
+        ```sh
+        curl --remote-name-all https://example.com/maps/{eagle-ridge,cedar-flats,lake-loop}.pdf
+        ```
+        """;
+
+    private static DateTimeOffset Today(int hour, int minute) =>
+        new(DateTime.Today.AddHours(hour).AddMinutes(minute));
+}

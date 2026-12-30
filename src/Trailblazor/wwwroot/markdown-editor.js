@@ -1,5 +1,6 @@
 import { isComposing } from './composing.js';
 import { isApple } from './platform.js';
+import { keepScrollStops } from './scroll-stops.js';
 
 // A markdown editor's toolbar and shortcuts. Each edit replaces the text area's selection through insertText, so the
 // browser's undo history keeps it and the text area raises input as it does for typing.
@@ -50,9 +51,11 @@ export function createMarkdownEditor(editor) {
 
     editor.addEventListener('click', onClick);
     editor.addEventListener('keydown', onKeyDown);
+    const dropScrollStops = keepScrollStops(editor);
 
     return {
         dispose() {
+            dropScrollStops();
             editor.removeEventListener('click', onClick);
             editor.removeEventListener('keydown', onKeyDown);
         },

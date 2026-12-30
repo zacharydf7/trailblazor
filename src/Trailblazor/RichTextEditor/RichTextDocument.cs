@@ -132,7 +132,8 @@ public sealed class RichTextDocument
 
     /// <summary>Reads HTML into a document, keeping only what the schema allows.</summary>
     /// <remarks>Any HTML is accepted, and only text, blocks, line breaks, formats and links survive. Headings, block
-    /// quotes, list items, rules, images, table cells and page breaks keep their kind; other blocks become paragraphs.
+    /// quotes, list items, rules, images, table cells, page breaks and code in a <c>&lt;pre&gt;</c> keep their kind; other
+    /// blocks become paragraphs.
     /// A page break is an <c>&lt;hr&gt;</c> with <c>data-tb-break="page"</c>, or an <c>&lt;hr&gt;</c> or
     /// <c>&lt;br&gt;</c> styled to break the page, as Google Docs and Word write them. Where the schema allows
     /// alignment, a paragraph, heading, quote paragraph or block of the app's own takes its alignment from
@@ -175,7 +176,7 @@ public sealed class RichTextDocument
     /// neighboring quote paragraphs in one <c>&lt;blockquote&gt;</c>, list items in <c>&lt;ul&gt;</c> and
     /// <c>&lt;ol&gt;</c> with each nested list inside the item before it, <c>&lt;hr&gt;</c> for a rule,
     /// <c>&lt;hr data-tb-break="page"&gt;</c> for a page break, <c>&lt;img&gt;</c> with its <c>src</c> and
-    /// <c>alt</c> for an image, and a <c>&lt;table&gt;</c> for each table,
+    /// <c>alt</c> for an image, <c>&lt;pre&gt;&lt;code&gt;</c> for a block of code, and a <c>&lt;table&gt;</c> for each table,
     /// with its first row in a <c>&lt;thead&gt;</c> of <c>&lt;th scope="col"&gt;</c> cells when they're all header
     /// cells and the other rows in a <c>&lt;tbody&gt;</c>. An aligned paragraph has its alignment's name in
     /// <c>data-tb-align</c>, such as <c>center</c>, and a paragraph with a direction has <c>dir="ltr"</c> or
@@ -189,7 +190,13 @@ public sealed class RichTextDocument
     /// would otherwise collapse. An empty document is <c>""</c>. Parsing the result with a schema that allows its
     /// formats, blocks, link schemes, image schemes, mentions, marks, blocks of the app's own, alignment, direction and
     /// language gives back the same document.</summary>
-    public string ToHtml()
+    public string ToHtml() => Write(scrollNames: null);
+
+    // The HTML to show rather than keep. Each table goes in a box of its own, and that box and each block of code carry
+    // a name for scroll-stops.js, which makes any whose content is too wide a stop for Tab.
+    internal string ToShownHtml(string codeName, string tableName) => Write((codeName, tableName));
+
+    private string Write((string Code, string Table)? scrollNames)
     {
         if (IsEmpty)
         {
@@ -257,8 +264,24 @@ public sealed class RichTextDocument
             if (paragraph.Cell is not null)
             {
                 var rows = TableRows(Paragraphs, i);
-                WriteTable(html, rows);
+                if (scrollNames is { Table: var tableName })
+                {
+                    html.Append("<div data-scroll-name=\"").Append(Attribute(tableName)).Append("\">");
+                    WriteTable(html, rows);
+                    html.Append("</div>");
+                }
+                else
+                {
+                    WriteTable(html, rows);
+                }
+
                 i += rows.Sum(row => row.Count) - 1;
+                continue;
+            }
+
+            if (paragraph.Kind == RichTextParagraphKind.CodeBlock)
+            {
+                WriteCode(html, paragraph, scrollNames?.Code);
                 continue;
             }
 
@@ -311,6 +334,21 @@ public sealed class RichTextDocument
         }
 
         return html.ToString();
+    }
+
+    // A line break at the end of a <pre> shows nothing, so one the code ends with needs another.
+    private static void WriteCode(StringBuilder html, RichTextParagraph paragraph, string? scrollName)
+    {
+        html.Append("<pre");
+        AppendLanguage(html, paragraph.Language);
+        if (scrollName is not null)
+        {
+            html.Append(" data-scroll-name=\"").Append(Attribute(scrollName)).Append('"');
+        }
+
+        html.Append("><code>")
+            .Append(paragraph.Text.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;"))
+            .Append(paragraph.Text.EndsWith('\n') ? "\n" : "").Append("</code></pre>");
     }
 
     // The rows of the table whose first cell is at the index given, which run to the next table or another block.
@@ -387,8 +425,8 @@ public sealed class RichTextDocument
     /// RichTextSchema)"/> does for HTML.</summary>
     /// <remarks>It reads headings (<c>#</c> to <c>###</c>, deeper ones as <c>###</c>, or text underlined with
     /// <c>=</c> or <c>-</c>), paragraphs, <c>&gt;</c> quotes, <c>-</c>, <c>*</c>, <c>+</c> and <c>1.</c> list items
-    /// nested by indentation, rules, an image alone on its line, fenced code as code text, pipe tables (whose first row
-    /// is the header row unless its cells are all empty), and <c>**bold**</c>,
+    /// nested by indentation, rules, an image alone on its line, fenced code (with each tab as four spaces), pipe tables
+    /// (whose first row is the header row unless its cells are all empty), and <c>**bold**</c>,
     /// <c>*italic*</c>, <c>~~strikethrough~~</c>, <c>`code`</c>, <c>[links](url)</c> and <c>&lt;url&gt;</c> inside a
     /// paragraph. Anything else, such as HTML, stays as text. A link or image the schema doesn't allow becomes text or
     /// is dropped, as in HTML.</remarks>

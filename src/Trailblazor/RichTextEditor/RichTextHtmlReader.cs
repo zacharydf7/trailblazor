@@ -827,6 +827,7 @@ internal sealed partial class RichTextHtmlReader
             "h2" => (RichTextParagraphKind.Heading2, 0, false),
             "h3" or "h4" or "h5" or "h6" => (RichTextParagraphKind.Heading3, 0, false),
             "blockquote" => (RichTextParagraphKind.Quote, 0, false),
+            "pre" or "listing" or "xmp" or "plaintext" => (RichTextParagraphKind.CodeBlock, 0, false),
             "td" or "th" when _tables.Count > 0 => (RichTextParagraphKind.TableCell, 0, false),
             "li" => (parent.Ordered ? RichTextParagraphKind.NumberedItem : RichTextParagraphKind.BulletedItem,
                 Math.Max(parent.Lists - 1, 0), false),
@@ -999,6 +1000,7 @@ internal sealed partial class RichTextHtmlReader
         RichTextParagraphKind.NumberedItem => RichTextBlocks.NumberedLists,
         RichTextParagraphKind.TableCell => RichTextBlocks.Tables,
         RichTextParagraphKind.PageBreak => RichTextBlocks.PageBreaks,
+        RichTextParagraphKind.CodeBlock => RichTextBlocks.CodeBlocks,
         _ => RichTextBlocks.Rules,
     });
 

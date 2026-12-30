@@ -125,6 +125,21 @@ public class TbChatTests : BunitContext
         Assert.Equal(["Sam: Plan\nBring  water:\na map\na jacket"], cut.Tb().Chat().Messages);
     }
 
+    [Theory]
+    [InlineData(false, "\n```")]
+    [InlineData(true, "")]
+    public void Render_ShouldShowATableAndABlockOfCode_WhenAMarkdownMessageHasThem(bool streaming, string end)
+    {
+        var cut = RenderChat([From(Sam, "1", $"| Trail | Miles |\n| --- | --- |\n| Pine | 3 |\n\n```sh\ncp a b\nls{end}")
+            with { IsMarkdown = true, IsStreaming = streaming }]);
+
+        var body = cut.Find("[data-part=body]");
+        Assert.Equal(["Trail", "Miles"], body.QuerySelectorAll("div[data-scroll-name=Table] > table th")
+            .Select(cell => cell.TextContent));
+        Assert.Equal("cp a b\nls", body.QuerySelector("pre[data-scroll-name=Code] > code")?.TextContent);
+        Assert.Equal(["Sam: Trail\nMiles\nPine\n3\ncp a b\nls"], cut.Tb().Chat().Messages);
+    }
+
     [Fact]
     public void Render_ShouldOpenAMarkdownMessagesLinksInANewTab_WhenItIsMarkdown()
     {

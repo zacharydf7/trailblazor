@@ -1,5 +1,6 @@
 import { callDotNet } from './dotnet-call.js';
 import { getTabbables } from './focus-scope.js';
+import { keepScrollStops } from './scroll-stops.js';
 
 // A chat's feed keys (WAI-ARIA feed pattern), Enter to send, the view that stays on the newest message while the user
 // is there and on the message they were on otherwise, and older messages loaded as the user nears the top.
@@ -182,6 +183,7 @@ export function createChat(root, events) {
     feed.addEventListener('scroll', onScroll, { passive: true });
     newest.addEventListener('click', onNewest);
     renders.observe(feed, { childList: true, subtree: true, characterData: true, attributeFilter: ['data-older'] });
+    const dropScrollStops = keepScrollStops(feed);
     holdTabStop();
     toBottom();
     showNewest();
@@ -199,6 +201,7 @@ export function createChat(root, events) {
         dispose() {
             disposed = true;
             renders.disconnect();
+            dropScrollStops();
             root.removeEventListener('keydown', onKeyDown);
             feed.removeEventListener('focusin', onFocusIn);
             feed.removeEventListener('scroll', onScroll);

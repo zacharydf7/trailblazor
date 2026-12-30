@@ -98,11 +98,15 @@
     public int Lines { get; set; } = 6;
 
     /// <summary>What the preview keeps, as for <see cref="RichTextDocument.FromMarkdown(string?, RichTextSchema)"/>:
-    /// its formats, blocks, and link and image schemes. Defaults to <see cref="RichTextSchema.Default"/>, which
-    /// leaves out images and tables; allow <see cref="RichTextBlocks.Images"/> or <see cref="RichTextBlocks.Tables"/>
-    /// to show them. The toolbar and shortcuts offer only the formats and blocks it keeps.</summary>
+    /// its formats, blocks, and link and image schemes. Defaults to <see cref="RichTextSchema.Default"/> with
+    /// <see cref="RichTextBlocks.CodeBlocks"/>, which leaves out images and tables; allow
+    /// <see cref="RichTextBlocks.Images"/> or <see cref="RichTextBlocks.Tables"/> to show them. The toolbar and shortcuts
+    /// offer only the formats and blocks it keeps.</summary>
     [Parameter]
-    public RichTextSchema Schema { get; set; } = RichTextSchema.Default;
+    public RichTextSchema Schema { get; set; } = RichTextSchema.Default with
+    {
+        Blocks = RichTextSchema.Default.Blocks | RichTextBlocks.CodeBlocks,
+    };
 
     /// <summary>The words the toolbar and preview show and say to screen readers.</summary>
     [Parameter]
@@ -154,7 +158,9 @@
     private string PreviewId => $"{FieldId}-preview";
 
     // The rich text editor's canonical HTML, which escapes all text and keeps only what the schema allows.
-    private string PreviewHtml => RichTextDocument.FromMarkdown(Text, Schema).ToHtml();
+    private string PreviewHtml => RichTextDocument.FromMarkdown(Text, Schema)
+        .ToShownHtml(Labels.Code ?? Localizer[TbStrings.RichTextEditorCode],
+            Labels.Table ?? Localizer[TbStrings.RichTextEditorTable]);
 
     private bool Editable => !Disabled && !ReadOnly;
 

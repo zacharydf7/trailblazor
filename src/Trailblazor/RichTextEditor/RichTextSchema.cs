@@ -8,8 +8,9 @@ namespace Trailblazor;
 /// it doesn't allow leaves the paragraph following the element it's shown in.</summary>
 public sealed record RichTextSchema
 {
-    /// <summary>Every format and every block but images, tables and page breaks, links that use <c>http</c>,
-    /// <c>https</c>, <c>mailto</c> or <c>tel</c>, no mentions, no alignment, no direction and no language.</summary>
+    /// <summary>Every format and every block but images, tables, page breaks and blocks of code, links that use
+    /// <c>http</c>, <c>https</c>, <c>mailto</c> or <c>tel</c>, no mentions, no alignment, no direction and no language.
+    /// </summary>
     public static RichTextSchema Default { get; } = new();
 
     /// <summary>The formats to keep. Without <see cref="RichTextFormats.Link"/>, every link becomes plain text.
@@ -17,7 +18,8 @@ public sealed record RichTextSchema
     public RichTextFormats Formats { get; init; } = RichTextHtmlReader.AllFormats;
 
     /// <summary>The kinds of block to keep. Defaults to all of them but <see cref="RichTextBlocks.Images"/>,
-    /// <see cref="RichTextBlocks.Tables"/> and <see cref="RichTextBlocks.PageBreaks"/>.</summary>
+    /// <see cref="RichTextBlocks.Tables"/>, <see cref="RichTextBlocks.PageBreaks"/> and
+    /// <see cref="RichTextBlocks.CodeBlocks"/>.</summary>
     public RichTextBlocks Blocks { get; init; } = RichTextHtmlReader.AllBlocks;
 
     /// <summary>The URL schemes a link may use, such as <c>https</c>. A relative URL, which has no scheme, is always

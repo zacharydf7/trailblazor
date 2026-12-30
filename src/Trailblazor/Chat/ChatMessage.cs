@@ -16,9 +16,10 @@ public sealed record ChatMessage(string Id, ChatAuthor Author, string Text, Date
     public bool IsStreaming { get; init; }
 
     /// <summary>Whether <see cref="Text"/> is Markdown, such as a model's reply. The chat then shows it formatted, as
-    /// <see cref="RichTextDocument.FromMarkdown(string?)"/> reads it: only what <see cref="RichTextSchema.Default"/>
-    /// keeps reaches the page, so HTML in the text never becomes markup, and
-    /// a link opens in a new tab. A <see cref="TbChat.MessageTemplate"/>, when set, draws the body instead.</summary>
+    /// <see cref="RichTextDocument.FromMarkdown(string?, RichTextSchema)"/> reads it. Only tables, blocks of code and
+    /// what <see cref="RichTextSchema.Default"/> keeps reach the page, so HTML in the text never becomes markup. A wide
+    /// table or a long line of code scrolls sideways, and a link opens in a new tab. A
+    /// <see cref="TbChat.MessageTemplate"/>, when set, draws the body instead.</summary>
     public bool IsMarkdown { get; init; }
 
     /// <summary>Where a message the user sent stands: sending, sent or failed, shown under it. A change to

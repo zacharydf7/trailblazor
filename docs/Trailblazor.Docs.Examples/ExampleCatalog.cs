@@ -3219,15 +3219,25 @@ public static class ExampleCatalog
                     + "[shared time zone](guides/time-zones).\n"
                     + "- `TypingAuthors` names who is typing.\n"
                     + "- A message with `IsStreaming` grows as its text arrives, as Robin's reply does here.\n"
-                    + "- A message with `IsMarkdown`, such as a model's reply, shows its text formatted, as Robin's "
-                    + "reply does.\n"
-                    + "- Only what a rich text document allows is kept, so HTML in the text never becomes markup, and a "
-                    + "link opens in a new tab.\n"
+                    + "- A message with `IsMarkdown` shows its text formatted, as Robin's reply does; see Markdown "
+                    + "replies.\n"
                     + "- With `OnStop`, the send button turns into Stop while a reply streams, as here, and Enter "
                     + "doesn't send meanwhile.\n"
                     + "- `Suggestions` shows quick replies as buttons above the box, as here. Picking one sends its "
                     + "text as a message, which waits, as Enter does, while a message is being sent or Stop shows.",
                     typeof(ChatExample)),
+                new("markdown", "Markdown replies", "`IsMarkdown` shows a message's Markdown formatted, such as a "
+                    + "model's reply: headings, lists, quotes, links, tables and blocks of code.\n\n"
+                    + "- A table or a line of code too wide for the message scrolls sideways in a box of its own.\n"
+                    + "- Only what a [rich text document](guides/rich-text) allows is kept, so HTML in the text never "
+                    + "becomes markup. Images don't load, since that would tell their host that the message was "
+                    + "read: one inside a paragraph shows as its alt text, and one on a line of its own is left out.\n"
+                    + "- Code under a list item shows after the list, and the next item starts a new list, numbered "
+                    + "from 1 again.\n"
+                    + "- A link opens in a new tab.\n"
+                    + "- A reply that's still streaming in is formatted as it grows, and a block of code shows as one "
+                    + "before its closing fence arrives.",
+                    typeof(ChatMarkdownExample)),
                 new("composer", "Quick replies and an offline box", "`OnSuggestion` gets a quick reply's text in place "
                     + "of sending it, for a reply that does something else, such as sharing a location here. "
                     + "`Disabled` turns the box and its buttons off, such as while the app is offline; turn on Offline "
@@ -3276,8 +3286,9 @@ public static class ExampleCatalog
             Keyboard =
             [
                 new(["Tab"], "Moves into the messages, to the one that last had focus or else the newest, then "
-                    + "through any Retry button or file link in the messages, then to the suggestions, the box and "
-                    + "its buttons."),
+                    + "through the messages' links and Retry buttons, and any table or code that scrolls, then to the "
+                    + "suggestions, the box and its buttons."),
+                new(["Left", "Right"], "Scrolls it.") { When = "On a table or code too wide for its message" },
                 new(["Page Down", "Page Up"], "Moves to the next or previous message. On the first message, Page Up "
                     + "loads older messages while `HasOlder` is set; focus stays on that message, so the next Page Up "
                     + "moves into them.") { When = "In the messages" },
@@ -3299,6 +3310,8 @@ public static class ExampleCatalog
                 "The box is named \"Message\", the buttons \"Attach files\" and \"Send\", or, with `OnStop` while a "
                     + "reply streams, \"Stop\", the chosen files' list \"Attachments\", and the suggestions' group "
                     + "\"Suggestions\", all changeable with `Labels`. Each suggestion is named by its text.",
+                "In a Markdown message, a table or a block of code that scrolls is a group named \"Table\" or \"Code\", "
+                    + "both changeable with `Labels`.",
                 "A message's status reads \"Sending…\", \"Sent\" or \"Not sent\", and its Retry button is named "
                     + "\"Retry\", all changeable with `Labels`; the button is described by the message's text.",
             ],
@@ -3341,7 +3354,8 @@ public static class ExampleCatalog
             BeforeInteractive =
             [
                 "The messages, their days, avatars and status show; sending, the suggestions, Retry and loading older "
-                    + "messages work once the page is interactive.",
+                    + "messages work once the page is interactive. A wide table or code scrolls by pointer or touch at "
+                    + "once, and gets its Tab stop and name once the page is interactive.",
             ],
             Ready = new(".tb-chat", "the chat"),
             Target = new("region", "Trip planning"),
@@ -3396,7 +3410,8 @@ public static class ExampleCatalog
                     + "`OnLoadOlder` has run; it throws when `HasOlder` is off or the chat has no `OnLoadOlder`.",
                 "The chosen files are a list named \"Attachments\": `GetByRole(AriaRole.List, new() { Name = "
                     + "\"Attachments\" })`, and each file's remove button is named \"Remove\" and the file's name.",
-                "`MessagesAsync()` or `Messages` reads each message as \"Author: text\", and `TypingAsync()` or "
+                "`MessagesAsync()` or `Messages` reads each message as \"Author: text\", with each paragraph, list "
+                    + "item and table cell of a Markdown message on a line of its own, and `TypingAsync()` or "
                     + "`Typing` reads who is typing.",
                 "The first message of each day has the day in its name, before the author, so match a message's name "
                     + "in part rather than exactly, such as `GetByRole(AriaRole.Article, new() { Name = \"Robin\" })`.",
@@ -12597,6 +12612,8 @@ public static class ExampleCatalog
                     + "Backspace and Delete at a cell's edge do nothing, deleting inside a table empties cells, and a "
                     + "selection reaching outside a table takes the whole table. A selection that starts or ends in a "
                     + "table can't be dragged; cut and paste moves it."),
+                new("The editor can't edit blocks of code. A block of code in the value shows as a paragraph, and the "
+                    + "first edit anywhere saves it as that paragraph."),
                 new("Long documents stay fast. An edit draws again only the paragraphs, lists, quotes and tables it "
                     + "changes, so typing in a 200-page document shows about as quickly as in a short one. In .NET, "
                     + "only the part of the value between the nearest places around the change where one paragraph or "
@@ -12801,14 +12818,18 @@ public static class ExampleCatalog
                     + "lines again."),
                 new(["Ctrl+Shift+9"], "Makes the selected lines a quote, or plain lines again."),
                 new(["Ctrl+Z"], "Undoes the last change, a mark at a time."),
-                new(["Tab"], "Leaves the editor, as from any field."),
+                new(["Tab"], "Leaves the text, as in any field, to a table or code too wide for the preview, if one "
+                    + "shows, or out of the editor."),
                 new(["Left", "Right"], "Moves between the buttons.") { When = "In the toolbar" },
                 new(["Home", "End"], "Goes to the first or last button.") { When = "In the toolbar" },
+                new(["Left", "Right"], "Scrolls it.") { When = "On a table or code too wide for the preview" },
             ],
             RightToLeftKeys = "In the toolbar, Left moves to the next button and Right to the previous one.",
             Labeling =
             [
                 "The `Label` names the text area, a plain `<textarea>`.",
+                "In the preview, a table or a block of code that scrolls is a group named \"Table\" or \"Code\", which "
+                    + "`Labels` changes too.",
                 "The toolbar is named \"Formatting\" and each button by what it does, as in the rich text editor; the "
                     + "Preview button is a toggle named \"Preview\", and the preview is a region with the same name. "
                     + "`Labels` changes "
@@ -12820,7 +12841,7 @@ public static class ExampleCatalog
                     + "the arrow keys moving between its buttons, each naming its shortcuts with `aria-keyshortcuts`.",
                 "The Preview button reports whether the preview shows with `aria-pressed`, and points at it with "
                     + "`aria-controls`. While it shows, the text area is hidden and the format buttons are off.",
-                "The preview is real headings, lists, quotes and links, which screen readers can report and move "
+                "The preview is real headings, lists, quotes, links and tables, which screen readers can report and move "
                     + "between.",
                 "Each mark goes in through the browser's own editing, so undo, redo and screen readers' typing echo "
                     + "work as for typing.",
@@ -12828,7 +12849,9 @@ public static class ExampleCatalog
             AppDuties =
             [
                 "To show the markdown elsewhere, read it with `RichTextDocument.FromMarkdown` first, which keeps only "
-                    + "safe links, as the preview does.",
+                    + "safe links, as the preview does. Pass it the editor's `Schema`, or by default "
+                    + "`RichTextSchema.Default` with `RichTextBlocks.CodeBlocks` added, or fenced code reads as a "
+                    + "paragraph.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -12839,8 +12862,11 @@ public static class ExampleCatalog
             Notes =
             [
                 new("`Schema` sets what the preview keeps, as for `RichTextDocument.FromMarkdown`, and the toolbar "
-                    + "and shortcuts offer only what it keeps. The default leaves out images, and `RichTextBlocks.Images` "
-                    + "shows them."),
+                    + "and shortcuts offer only what it keeps. The default is `RichTextSchema.Default` with "
+                    + "`RichTextBlocks.CodeBlocks` added, so it leaves out images and tables. A `Schema` of your own "
+                    + "replaces it: include `CodeBlocks`, and `Images` or `Tables` to show those."),
+                new("Fenced code shows as a block that keeps its lines and spaces. One too wide for the preview scrolls "
+                    + "sideways, and so does a wide table: Tab stops on it, and Left and Right scroll it."),
                 new("[Rich text](guides/rich-text) covers reading markdown in C# with `FromMarkdown`, and writing it "
                     + "with `ToMarkdown`, such as to turn a rich text editor's value into markdown."),
                 new("`@ref` the editor and call `FocusAsync()` to move focus to it."),
@@ -12867,7 +12893,8 @@ public static class ExampleCatalog
             TestingTips =
             [
                 "In bUnit, `cut.Tb().MarkdownEditor(label)` finds the editor: `EnterAsync(markdown)` sets its text, "
-                    + "`ShowPreviewAsync()` presses Preview, and `PreviewHtml` reads what the preview shows.",
+                    + "`ShowPreviewAsync()` presses Preview, and `PreviewHtml` reads what the preview shows, as "
+                    + "`RichTextDocument.ToHtml` writes it.",
                 "In Playwright, `page.Tb().MarkdownEditor(label)` does the same, with `PreviewHtmlAsync()`, and "
                     + "`PressAsync(\"Bold\")` presses a toolbar button for the text selected in `Input`.",
                 "`FromMarkdown` is a plain method, so test how markdown reads on a `RichTextDocument` without the "

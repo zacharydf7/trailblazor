@@ -42,7 +42,7 @@ public sealed class TbChatDriver
             }
             else if (node is IText piece)
             {
-                var at = piece.ParentElement?.Closest("p, h1, h2, h3, li, pre, blockquote");
+                var at = piece.ParentElement?.Closest("p, h1, h2, h3, li, pre, th, td, blockquote");
                 text.Append(text.Length > 0 && at != block ? "\n" : "").Append(piece.Data);
                 block = at;
             }

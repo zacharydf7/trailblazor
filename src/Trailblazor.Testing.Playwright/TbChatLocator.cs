@@ -29,7 +29,7 @@ public sealed class TbChatLocator(ILocator scope, string? name)
                         if (node.nodeName === 'BR') {
                             lines += '\n';
                         } else if (node.nodeType === Node.TEXT_NODE) {
-                            const at = node.parentElement.closest('p, h1, h2, h3, li, pre, blockquote');
+                            const at = node.parentElement.closest('p, h1, h2, h3, li, pre, th, td, blockquote');
                             lines += (lines && at !== block ? '\n' : '') + node.data;
                             block = at;
                         }

@@ -3,6 +3,14 @@
 *REMOVED*Trailblazor.TbSortable<TItem>.Group.set -> void
 *REMOVED*Trailblazor.TbSortable<TItem>.ListId.get -> string?
 *REMOVED*Trailblazor.TbSortable<TItem>.ListId.set -> void
+Trailblazor.ChatLabels.Code.get -> string?
+Trailblazor.ChatLabels.Code.init -> void
+Trailblazor.ChatLabels.Table.get -> string?
+Trailblazor.ChatLabels.Table.init -> void
+Trailblazor.MarkdownEditorLabels.Table.get -> string?
+Trailblazor.MarkdownEditorLabels.Table.init -> void
+Trailblazor.RichTextBlocks.CodeBlocks = 256 -> Trailblazor.RichTextBlocks
+Trailblazor.RichTextParagraphKind.CodeBlock = 12 -> Trailblazor.RichTextParagraphKind
 const Trailblazor.TbStrings.CascaderEmpty = "Cascader.Empty" -> string!
 const Trailblazor.TbStrings.DataGridFilterBlank = "DataGrid.FilterBlank" -> string!
 const Trailblazor.TbStrings.DataGridRowAddedHidden = "DataGrid.RowAddedHidden" -> string!

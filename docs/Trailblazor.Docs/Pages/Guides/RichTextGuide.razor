@@ -102,7 +102,7 @@
                 A list item is numbered inside an <code>&lt;ol&gt;</code>, and nested one level for each list around its
                 own. Where blocks nest, the innermost heading, quote or list item gives the paragraph its kind, since a
                 paragraph has only one: a heading inside a list item reads as a heading, and a list inside a quote reads
-                as a list.
+                as a list. Where the schema keeps blocks of code, one inside a list item or quote is a block of its own.
             </li>
             <li>
                 Formats come from tags such as <code>&lt;b&gt;</code>, <code>&lt;i&gt;</code> and
@@ -121,7 +121,8 @@
             </li>
             <li>
                 Tabs and no-break spaces read as plain spaces. Where HTML would collapse one, <code>ToHtml</code> writes
-                <code>&amp;nbsp;</code>, so the spaces still show, including the indentation in a <code>&lt;pre&gt;</code>.
+                <code>&amp;nbsp;</code>, so the spaces still show, including the indentation in a <code>&lt;pre&gt;</code>
+                that reads as a paragraph.
             </li>
         </ul>
         <TbText>
@@ -130,12 +131,13 @@
             <code>LinkSchemes</code> and <code>ImageSchemes</code> that links and images may use. A format or a mark it
             doesn't allow is dropped while its text stays, a block it doesn't allow gives way to an allowed block
             around it or a plain paragraph, a block of the app's own it doesn't name becomes a plain paragraph, and a
-            rule or image it doesn't allow is dropped. Images, tables and page breaks are each kept only when
-            <code>Blocks</code> includes their flag (<code>RichTextBlocks.Images</code>, <code>Tables</code> or
-            <code>PageBreaks</code>), and the default includes none of them. A paragraph's alignment, from
-            <code>data-tb-align</code>, a <code>text-align</code> style, an <code>align</code> attribute or a
-            <code>&lt;center&gt;</code>, is kept only when the schema's <code>Alignment</code> is on, which it isn't
-            by default. Left and right are read as start or end by the <code>dir</code> or <code>direction</code>
+            rule or image it doesn't allow is dropped. Images, tables, page breaks and blocks of code are each kept only
+            when <code>Blocks</code> includes their flag (<code>RichTextBlocks.Images</code>, <code>Tables</code>,
+            <code>PageBreaks</code> or <code>CodeBlocks</code>), and the default includes none of them. Without
+            <code>CodeBlocks</code>, a <code>&lt;pre&gt;</code> or fenced code in Markdown reads as a paragraph. A
+            paragraph's alignment, from <code>data-tb-align</code>, a <code>text-align</code> style, an
+            <code>align</code> attribute or a <code>&lt;center&gt;</code>, is kept only when the schema's
+            <code>Alignment</code> is on, which it isn't by default. Left and right are read as start or end by the <code>dir</code> or <code>direction</code>
             style of the paragraph or a block around it, not <code>&lt;html&gt;</code> or <code>&lt;body&gt;</code>.
             That direction is kept only when the schema's <code>Direction</code> is on, which it isn't by default
             either, and languages only when the schema's <code>Language</code> is on. A paragraph, list item or cell
@@ -184,7 +186,9 @@
             cell is a paragraph of kind <code>TableCell</code>; its <code>Cell</code> gives its row, its column and
             whether it's a header cell. Neighboring cells make one table. A block of the app's own, such as a callout,
             is a paragraph of kind <code>Block</code>; its <code>Block</code> gives the kind's name. A page break is a
-            paragraph of kind <code>PageBreak</code>, with no runs. A paragraph's <code>Alignment</code> is
+            paragraph of kind <code>PageBreak</code>, with no runs. A block of code, of kind <code>CodeBlock</code>,
+            holds its text as one run without formats, and is written as <code>&lt;pre&gt;&lt;code&gt;</code>. A
+            paragraph's <code>Alignment</code> is
             <code>Start</code> unless it's set to <code>Center</code>, <code>End</code> or <code>Justify</code>, and
             only a paragraph, heading, quote or block of the app's own can be aligned. Those kinds can also have a
             <code>Direction</code>: <code>LeftToRight</code> or <code>RightToLeft</code>, written as
@@ -243,9 +247,9 @@
         <ul>
             <li>
                 <code>FromMarkdown</code> reads headings, paragraphs, quotes, bulleted and numbered lists nested by
-                indentation, rules, an
-                image alone on its line, fenced code as code text, pipe tables (whose first row is the header row
-                unless its cells are all empty), and bold, italic, strikethrough, code, links and
+                indentation, rules, an image alone on its line, fenced code (as a block of code when the schema's
+                <code>Blocks</code> includes <code>CodeBlocks</code>, else as a paragraph of code text), pipe tables
+                (whose first row is the header row unless its cells are all empty), and bold, italic, strikethrough, code, links and
                 <code>&lt;url&gt;</code> inside a paragraph. Anything else, such as HTML, stays as text.
             </li>
             <li>
@@ -340,7 +344,11 @@
 
     private const string MarkdownBothWays = """
         // A markdown editor's value, shown as HTML
-        var html = RichTextDocument.FromMarkdown(trail.Description).ToHtml();
+        var schema = RichTextSchema.Default with
+        {
+            Blocks = RichTextSchema.Default.Blocks | RichTextBlocks.CodeBlocks,
+        };
+        var html = RichTextDocument.FromMarkdown(trail.Description, schema).ToHtml();
 
         // A rich text editor's value, stored as markdown
         var markdown = RichTextDocument.Parse(notesHtml).ToMarkdown();

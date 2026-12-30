@@ -18,13 +18,27 @@ public sealed class TbMarkdownEditorLocator(ILocator scope, ILocator input) : Tb
     /// <summary>The markdown the editor holds.</summary>
     public Task<string> TextAsync() => OnceFoundAsync(() => Input.InputValueAsync());
 
-    /// <summary>The HTML the preview shows, or null while it isn't shown.</summary>
+    /// <summary>The HTML the preview shows, as <c>RichTextDocument.ToHtml</c> writes it, or null while it isn't shown.
+    /// </summary>
     public async Task<string?> PreviewHtmlAsync()
     {
         await FoundAsync();
         return await Preview.CountAsync() == 0 ? null
-            // Blazor marks where it renders with comments, which aren't part of the preview.
-            : await Preview.EvaluateAsync<string>(@"preview => preview.innerHTML.replace(/<!--[\s\S]*?-->/g, '')");
+            // The boxes that tables and blocks of code scroll in, and the comments that mark where Blazor renders,
+            // aren't part of the document.
+            : await Preview.EvaluateAsync<string>("""
+                preview => {
+                    const copy = preview.cloneNode(true);
+                    for (const box of copy.querySelectorAll('[data-scroll-name]')) {
+                        if (box.localName === 'div') {
+                            box.replaceWith(...box.childNodes);
+                        } else {
+                            ['data-scroll-name', 'tabindex', 'role', 'aria-label'].forEach(name => box.removeAttribute(name));
+                        }
+                    }
+                    return copy.innerHTML.replace(/<!--[\s\S]*?-->/g, '');
+                }
+                """);
     }
 
     /// <summary>Replaces the editor's markdown with this text and leaves the editor, then waits until the app has it.

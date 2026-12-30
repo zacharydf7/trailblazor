@@ -1862,7 +1862,8 @@ public static class TbStrings
     /// <summary>"Superscript": names a rich text editor's superscript button.</summary>
     public const string RichTextEditorSuperscript = "RichTextEditor.Superscript";
 
-    /// <summary>"Code": names a rich text editor's inline code button.</summary>
+    /// <summary>"Code": names a rich text editor's inline code button, and a block of code that scrolls in a chat's
+    /// Markdown message or a Markdown editor's preview.</summary>
     public const string RichTextEditorCode = "RichTextEditor.Code";
 
     /// <summary>"Text color": names a rich text editor's text color menu.</summary>
@@ -2083,7 +2084,8 @@ public static class TbStrings
     /// returns an address the editor's ImageSchemes don't allow.</summary>
     public const string RichTextEditorImageNotAllowed = "RichTextEditor.ImageNotAllowed";
 
-    /// <summary>"Table": the button that puts a table in.</summary>
+    /// <summary>"Table": the button that puts a table in, and the box of a table that scrolls in a chat's Markdown
+    /// message or a Markdown editor's preview.</summary>
     public const string RichTextEditorTable = "RichTextEditor.Table";
 
     /// <summary>"Table options": the menu button with commands for the table the caret is in.</summary>

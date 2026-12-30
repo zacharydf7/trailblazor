@@ -1,7 +1,7 @@
 namespace Trailblazor;
 
 /// <summary>What a <see cref="RichTextParagraph"/> is: a plain paragraph, a heading, a quote, a list item, a rule, an
-/// image, a table cell, a block of the app's own or a page break.</summary>
+/// image, a table cell, a block of the app's own, a page break or a block of code.</summary>
 public enum RichTextParagraphKind
 {
     /// <summary>A plain paragraph, written as <c>&lt;p&gt;</c>.</summary>
@@ -45,4 +45,8 @@ public enum RichTextParagraphKind
     /// <summary>A break to a new page when the text is printed or exported, written as
     /// <c>&lt;hr data-tb-break="page"&gt;</c>. It has no text.</summary>
     PageBreak,
+
+    /// <summary>A block of code, written as <c>&lt;pre&gt;&lt;code&gt;</c>. It holds text with its lines and spaces,
+    /// and no formats, links or mentions.</summary>
+    CodeBlock,
 }

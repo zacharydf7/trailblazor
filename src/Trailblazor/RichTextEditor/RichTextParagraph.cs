@@ -8,7 +8,7 @@ public sealed class RichTextParagraph
 {
     /// <summary>Creates a paragraph from its runs. Empty runs are dropped, and neighbors with the same formats, link,
     /// color, marks and language are joined, so the paragraph keeps the fewest runs that say the same thing. A mention
-    /// stays a run of its own.</summary>
+    /// stays a run of its own. A block of code keeps only its runs' text, as one run.</summary>
     /// <param name="runs">The runs, in order. A rule has none.</param>
     /// <param name="kind">What kind of block the paragraph is. An image needs
     /// <see cref="RichTextParagraph(RichTextImage)"/> instead, a table cell
@@ -46,7 +46,8 @@ public sealed class RichTextParagraph
             throw new ArgumentOutOfRangeException(nameof(level), level, "Only a list item can be nested.");
         }
 
-        var joined = Join(runs, language: null);
+        var joined = Join(kind == RichTextParagraphKind.CodeBlock
+            ? [new RichTextRun(string.Concat(runs.Select(run => run.Text)))] : runs, language: null);
         if (kind is RichTextParagraphKind.Rule or RichTextParagraphKind.PageBreak && joined.Count > 0)
         {
             throw new ArgumentException("A rule or a page break has no text.", nameof(runs));
