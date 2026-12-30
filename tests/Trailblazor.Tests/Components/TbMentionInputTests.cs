@@ -219,8 +219,8 @@ public class TbMentionInputTests : BunitContext
         Assert.Contains("Searching…", Services.GetRequiredService<FakeAnnouncer>().Polite);
         // The words stay while more is typed.
         var typing = cut.InvokeAsync(() => Events().OnQuery("@", "an", 2));
-        Assert.Equal(("Searching…", "2"), (cut.Find("[data-part=status]").TextContent,
-            cut.Find("[role=listbox]").GetAttribute("data-searching-for")));
+        cut.WaitForAssertion(() => Assert.Equal(("Searching…", "2"), (cut.Find("[data-part=status]").TextContent,
+            cut.Find("[role=listbox]").GetAttribute("data-searching-for"))));
         second.SetResult([Ana]);
         await typing;
         Assert.Equal(["Ana Lopez"], field.Suggestions);
