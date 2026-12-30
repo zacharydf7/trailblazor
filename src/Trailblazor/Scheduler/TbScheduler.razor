@@ -74,12 +74,16 @@
                  aria-multiselectable="@(IsAgenda ? null : "true")" aria-label="@(IsAgenda ? null : PeriodText)"
                  aria-busy="@(_busy ? "true" : null)"
                  aria-rowcount="@(IsAgenda ? null : IsMonth ? _days.Count / 7 + 1 : IsTimeline ? ResourceList.Count + 2
-                                 : Slots + 1 + HeadRows)"
+                                 : _shownSlots.Last - _shownSlots.First + 2 + HeadRows)"
                  aria-colcount="@(IsAgenda ? null : IsMonth ? 7 : IsTimeline ? _axis.Slots + 1
                                  : _days.Count * ColumnsPerDay + 1)" style="@GridStyle" data-step="@Step"
                  data-month="@(IsMonth ? "" : null)" data-first-day="@((int)DateCulture.DateTimeFormat.FirstDayOfWeek)"
-                 data-workweek="@(_view == SchedulerView.WorkWeek ? "" : null)"
-                 data-work-first="@WorkFirst" data-work-last="@WorkLast" data-slots="@Slots"
+                 data-work-days="@(_view == SchedulerView.WorkWeek
+                                     ? string.Join(' ', WorkDays.Select(day => (int)day)) : null)"
+                 data-work-first="@NearestShown(WorkFirst)" data-work-last="@NearestShown(WorkLast)"
+                 data-slots="@Slots" data-first-slot="@(IsTimeGrid ? _shownSlots.First : null)"
+                 data-last-slot="@(IsTimeGrid ? _shownSlots.Last : null)"
+                 data-end-time="@(IsTimeGrid ? TimeText(SlotStart(0, _shownSlots.Last + 1)) : null)"
                  data-ready="@(IsReady ? "" : null)" data-checks="@(CanMove is null ? null : "")"
                  data-timeline="@(IsTimeline ? "" : null)"
                  data-first-date="@(IsTimeline ? CalendarDates.Iso(_days[0]) : null)"
@@ -175,11 +179,13 @@
                         }
                     </div>
                     var now = NowAt;
-                    @for (var slot = 0; slot < Slots; slot++)
+                    @for (var slot = _shownSlots.First; slot <= _shownSlots.Last; slot++)
                     {
                         var row = slot;
                         var onHour = _axis.IsOnHour(row);
-                        <div role="row" aria-rowindex="@(row + HeadRows + 2)" data-row-slot="@row"
+                        @* Keyed, so focus stays at its time when an event earlier in the day adds rows above it. *@
+                        <div @key="row" role="row" aria-rowindex="@(row - _shownSlots.First + HeadRows + 2)"
+                             data-row-slot="@row"
                              class="@ClassNames.Join("tb-scheduler__row", onHour ? "tb-scheduler__row--hour" : null,
                                         IsPrinted(row) ? null : "tb-scheduler__row--unprinted")">
                             <div role="rowheader"

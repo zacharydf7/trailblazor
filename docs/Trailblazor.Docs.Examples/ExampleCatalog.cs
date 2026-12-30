@@ -10357,8 +10357,9 @@ public static class ExampleCatalog
                     + "- A line marks the time now on today's column, and the grid opens scrolled to the working "
                     + "day.", typeof(SchedulerExample)),
                 new("views", "Views and dates", "`View` is `Day`, `Week` (the default), `WorkWeek` (Monday to "
-                    + "Friday), `Month`, `Agenda` or `Timeline`. `Views` sets which the toolbar offers, all but "
-                    + "`Timeline` unless set, here the day and the week; with one, the toolbar shows no view buttons. "
+                    + "Friday unless [`WorkDays`](components/scheduler#hours) is set), `Month`, `Agenda` or "
+                    + "`Timeline`. `Views` sets which the toolbar offers, all but `Timeline` unless set, here the day "
+                    + "and the week; with one, the toolbar shows no view buttons. "
                     + "`@bind-View` and `@bind-Date` keep the view and the date shown, so an app can keep them in the "
                     + "address or the user's settings. "
                     + "`FirstDayOfWeek` sets the week's first day, here Monday, in place of the culture's.",
@@ -10503,6 +10504,20 @@ public static class ExampleCatalog
                     + "minutes unless set, here 15; it must divide a day and be 5 minutes or more. `WorkDayStart` and "
                     + "`WorkDayEnd`, 8:00 and 17:00 unless set, shade the hours outside the working day, here 7:00 "
                     + "to 20:00, and the grid opens scrolled to its start.", typeof(SchedulerSlotsExample)),
+                new("hours", "Work days and hours shown", "`WorkDays` sets the days of the work week view, here Sunday "
+                    + "to Thursday. They show in week order, from `FirstDayOfWeek` or else the culture's first day, "
+                    + "and events on other days show in the other views.\n\n"
+                    + "`DayStart` and `DayEnd` leave out the hours before and after them in the day, week and work "
+                    + "week views, here before 8:00 and after 18:00. To shade hours instead, set the working day, as "
+                    + "in [Slots and working hours](components/scheduler#slots).\n\n"
+                    + "- An event that starts earlier or ends later is never hidden: every day in the period then "
+                    + "shows from the slot it starts in, or to the slot it ends in, as the next week does for its "
+                    + "sunrise ride.\n"
+                    + "- Moving an event with the keys or a drag keeps its start within the hours shown. Its end can "
+                    + "run past them, and the views then show those hours too.\n"
+                    + "- \"Change time…\" in an event's menu moves it to any time.\n"
+                    + "- The timeline shows all 24 hours.",
+                    typeof(SchedulerHoursExample)),
                 new("templates", "Event templates", "`ItemTemplate` draws each event's content, here the party and "
                     + "its site. The event's name is then what the template shows, followed by its times, so the "
                     + "template should show what tells the events apart.", typeof(SchedulerTemplateExample)),
@@ -10539,11 +10554,11 @@ public static class ExampleCatalog
                     + "all-day cell.") { When = "On a slot" },
                 new(["Left", "Right"], "Moves to the same slot on the day before or after, and past the first or "
                     + "last day shown, into the period before or after.") { When = "On a slot" },
-                new(["Home", "End"], "Moves to the day's first or last slot.") { When = "On a slot" },
-                new(["Ctrl+Home", "Ctrl+End"], "Moves to the first or last slot of the working day.")
-                    { When = "On a slot" },
-                new(["Page Up", "Page Down"], "Moves to the same slot a period before or after: a day in the day "
-                    + "view, a week in the others.") { When = "On a slot" },
+                new(["Home", "End"], "Moves to the first or last slot shown in the day.") { When = "On a slot" },
+                new(["Ctrl+Home", "Ctrl+End"], "Moves to the first or last slot of the working day, or the nearest "
+                    + "slot shown.") { When = "On a slot" },
+                new(["Page Up", "Page Down"], "Moves to the same slot, or the nearest one shown, a period before or "
+                    + "after: a day in the day view, a week in the others.") { When = "On a slot" },
                 new(["Shift+Up", "Shift+Down"], "Widens or narrows the selection by a slot, within the day.")
                     { When = "On a slot" },
                 new(["Space"], "Selects the slot, or the slots Shift chose, raising `OnSlotSelect`.")
@@ -10588,8 +10603,9 @@ public static class ExampleCatalog
                     { When = "On an event" },
                 new(["Shift+F10", "Menu"], "Opens the event's menu, with \"Change time…\" when it can move, then "
                     + "your `ItemMenuTemplate`'s items.") { When = "On an event" },
-                new(["Up", "Down"], "Moves the event a slot earlier or later, or in the month view a week. In the "
-                    + "all-day row, they do nothing.") { When = "On a picked-up event" },
+                new(["Up", "Down"], "Moves the event a slot earlier or later, keeping its start within the hours "
+                    + "shown, or a week in the month view. In the all-day row, they do nothing.")
+                    { When = "On a picked-up event" },
                 new(["Left", "Right"], "Moves the event to the day before or after, within the days shown.")
                     { When = "On a picked-up event" },
                 new(["Shift+Up", "Shift+Down"], "Moves the event's end a slot earlier or later, in the day, week "
@@ -10704,10 +10720,10 @@ public static class ExampleCatalog
             ],
             Accessibility =
             [
-                "The grid is one tab stop: the first slot of the working day on the date shown, or in the month "
-                    + "view the date itself, then the last cell that had focus, itself or on an event in it. The "
-                    + "arrow keys reach every slot and event, and in the month view Enter on a day reaches its "
-                    + "\"+N more\" list too.",
+                "The grid is one tab stop: the first slot of the working day on the date shown, or the nearest "
+                    + "slot shown, or in the month view the date itself, then the last cell that had focus, itself or "
+                    + "on an event in it. The arrow keys reach every slot and event, and in the month view Enter on a "
+                    + "day reaches its \"+N more\" list too.",
                 "When an item in an event's menu removes the event, focus moves to the slot it started in, or in the "
                     + "agenda to an event beside it, or to the agenda itself once it has none.",
                 "The agenda view suits screen readers best, with a heading for each day with events and a list of "
@@ -10775,9 +10791,10 @@ public static class ExampleCatalog
                     + "carries on. In the month view it's a bar across those days, showing its text without its "
                     + "start."),
                 new("`SlotDuration` that doesn't divide a day, or is under 5 minutes, throws an `ArgumentException`, "
-                    + "and so do a `WorkDayEnd` that doesn't come after `WorkDayStart` and a `MonthEventRows` under "
-                    + "1. An `AgendaHeadingLevel` outside 1 to 6, or a `TimelineDays` or `TimelineEventRows` under 1, "
-                    + "throws an `ArgumentOutOfRangeException`.") { Pitfall = true },
+                    + "and so do a `WorkDayEnd` that doesn't come after `WorkDayStart`, a `DayEnd` that is neither "
+                    + "after `DayStart` nor midnight, an empty `WorkDays` and a `MonthEventRows` under 1. An "
+                    + "`AgendaHeadingLevel` outside 1 to 6, or a `TimelineDays` or `TimelineEventRows` under 1, throws "
+                    + "an `ArgumentOutOfRangeException`.") { Pitfall = true },
                 new("With no `Resources`, the timeline shows only its rows of dates and times, with no rows below "
                     + "them."),
                 new("With a `DataProvider`, the timeline asks only for the resources it draws, in "
@@ -10799,8 +10816,8 @@ public static class ExampleCatalog
                 new("\"Change time…\" steps its times by `SlotDuration`. An end not after the start shows \"The end "
                     + "must come after the start.\", and a time `CanMove` refuses shows its reason, or \"The event "
                     + "can't move to that time.\", under the end; either way the dialog stays open."),
-                new("Keys and drags move an event within the days shown. \"Change time…\" moves it to any date, as "
-                    + "does the app's own form."),
+                new("Keys and drags move an event within the days shown and keep its start within the hours shown. "
+                    + "\"Change time…\" moves it to any date and time, as does the app's own form."),
                 new("A drop that keeps the event where it was raises nothing. With a `DataProvider`, the scheduler "
                     + "loads the period again after `OnMove`, so the event shows where the app saved it; with "
                     + "`Items`, the app updates its list in `OnMove`.") { Pitfall = true },
@@ -10861,9 +10878,9 @@ public static class ExampleCatalog
                     + "place among `Resources` from 0, as its row, cells and columns do."),
                 new("all-day", "A day's cell in the row of all-day events, with `data-date`, and `data-resource` in "
                     + "a resource's column."),
-                new("slot", "One slot of one day, with `data-date` and `data-slot`: its row from 0, or in the "
-                    + "timeline its column within the day. In the timeline or a resource's column it also has "
-                    + "`data-resource`."),
+                new("slot", "One slot of one day, with `data-date` and `data-slot`, its place in the day counted from "
+                    + "0 at midnight, even when `DayStart` leaves out the first hours. In the timeline or a "
+                    + "resource's column it also has `data-resource`."),
                 new("day", "A day's cell in the month view, with `data-date`."),
                 new("more", "The \"+N more\" button in a month day's cell, or in a timeline slot. Its popover's "
                     + "`panel` lists events as `event` buttons: in the month, titled with the date, the day's events, "
@@ -10937,6 +10954,8 @@ public static class ExampleCatalog
                 "The moving helpers throw in the agenda view, for a day not shown, and for an event that can't move "
                     + "or is already there; given a time, they throw in the month view and for an all-day event. "
                     + "`ResizeAsync` also throws for an event that can't be resized.",
+                "`SelectAsync`, and `MoveAsync` and `DragAsync` given a time, throw when `DayStart` or `DayEnd` "
+                    + "leaves that time out. `ResizeAsync` doesn't, since an event's end can run past the hours shown.",
                 "Open \"Change time…\" with `ContextMenu(\"Event actions\").On(key)`, where the key is the event's "
                     + "`data-context-key`, such as `cut.Find(\"[data-text='Youth team']\").GetAttribute("
                     + "\"data-context-key\")`, then fill its Start and End fields with `DateTimePicker(label)`.",

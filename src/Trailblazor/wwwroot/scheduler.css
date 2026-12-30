@@ -343,7 +343,7 @@
         outline-offset: 1px;
     }
 
-    .tb-scheduler__event[data-drop-time]::after {
+    .tb-scheduler__event[data-drop-time]:where(:not([data-drop-time=""]))::after {
         content: attr(data-drop-time);
         position: absolute;
         inset-block-start: 0;

@@ -1,0 +1,38 @@
+<TbStack Gap="3">
+    <TbScheduler TEvent="Lesson" AriaLabel="Riding lessons" Items="_lessons" Date="new(2026, 6, 15)"
+                 TimeZone="RanchTime" View="SchedulerView.WorkWeek" Views="[SchedulerView.Day, SchedulerView.WorkWeek]"
+                 WorkDays="OpenDays" FirstDayOfWeek="DayOfWeek.Sunday" DayStart="new(8, 0)" DayEnd="new(18, 0)"
+                 WorkDayStart="new(9, 0)"
+                 ItemStart="lesson => lesson.Start" ItemEnd="lesson => lesson.End" ItemText="lesson => lesson.Title"
+                 OnMove="Move" />
+    <output>@_last</output>
+</TbStack>
+
+@code {
+    private static readonly TimeZoneInfo RanchTime = TimeZoneInfo.FindSystemTimeZoneById("America/Denver");
+
+    private static readonly DayOfWeek[] OpenDays =
+        [DayOfWeek.Sunday, DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday];
+
+    private readonly List<Lesson> _lessons =
+    [
+        new("Beginners", At(14, 9), At(14, 10)),
+        new("Trotting", At(15, 13), At(15, 14)),
+        new("Trail ride", At(17, 10), At(17, 12)),
+        // Starts before the ranch opens, so its week shows from 6:00.
+        new("Sunrise ride", At(23, 6), At(23, 8)),
+        new("Jumping", At(24, 15), At(24, 16)),
+    ];
+
+    private string _last = "";
+
+    private void Move(SchedulerMove<Lesson> move)
+    {
+        _lessons[_lessons.IndexOf(move.Item)] = move.Item with { Start = move.Start, End = move.End };
+        _last = $"{move.Item.Title} is on {TimeZoneInfo.ConvertTime(move.Start, RanchTime):ddd MMM d, h:mm tt}";
+    }
+
+    private static DateTimeOffset At(int day, int hour) => new(2026, 6, day, hour, 0, 0, TimeSpan.FromHours(-6));
+
+    private sealed record Lesson(string Title, DateTimeOffset Start, DateTimeOffset End);
+}

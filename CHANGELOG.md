@@ -264,6 +264,8 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 - `TbSortable` items and `TbKanban` cards carry `data-context-key`, and so do `TbVirtualList` items with the new `KeySelector`. A `TbContextMenu` around one then knows which item it opened on, and the component's new `TryGetItem` finds that item (#1167).
 - A `TbContextMenu` around a sortable list that sits inside a grid's row, a tree's row or your own keyed element now gets the list item's key there, not the outer one's. Give the list a context menu of its own (#1167).
 - `TbSortable` and `TbKanban` take `ItemMovable`, which says which items the user can move. An item it returns false for, such as a locked one, has no handle, and the others can still move past it. `IsMovable` on the sortable and Kanban testing helpers, `IsMovableAsync` in Playwright, reads whether the user can move an item (#1201).
+- `TbScheduler` takes `WorkDays`, the days of its work week view, and `DayStart` and `DayEnd`, the hours its day, week and work week views show. When an event in the period starts earlier or ends later, the views show its hours too (#1166).
+- The scheduler's grid no longer carries `data-workweek`. In the work week view it carries `data-work-days`, the days' numbers from 0 for Sunday (#1166).
 
 #### 2026-12-31
 

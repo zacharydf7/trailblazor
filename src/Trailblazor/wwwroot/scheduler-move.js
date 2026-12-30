@@ -7,6 +7,10 @@ const toDate = iso => new Date(`${iso}T00:00:00Z`);
 const addDays = (iso, days) => new Date(+toDate(iso) + days * dayMs).toISOString().slice(0, 10);
 const daysBetween = (from, to) => Math.round((toDate(to).getTime() - toDate(from).getTime()) / dayMs);
 
+// The first and last slot the grid shows in a day: the day's own, unless DayStart or DayEnd leaves hours out.
+export const shownSlots = grid => ({ first: Number(grid.dataset.firstSlot ?? 0),
+    last: Number(grid.dataset.lastSlot ?? grid.dataset.slots - 1) });
+
 // Moves and resizes a scheduler's events by pointer and with the keyboard pick-up. The server writes each movable
 // event's key, the date and slot it starts in and how many slots it covers, and each slot's time; this works only in
 // dates, slot numbers and resources' places. .NET turns them into times, asks the app's CanMove and raises OnMove, so
@@ -26,8 +30,12 @@ export function attachMoves(grid, events, timeline) {
     const piecesOf = key => [...grid.querySelectorAll(`[data-part="event"][data-key="${CSS.escape(key)}"]`)];
     const cellOf = button => /** @type {HTMLElement} */ (button.closest('[role="gridcell"]'));
     const timed = button => Number(button.dataset.startSlot) >= 0 && !isMonth();
-    // The slot rows share one height, so slot 0's box places every slot.
-    const firstSlot = () => /** @type {HTMLElement | null} */ (grid.querySelector('[data-part="slot"][data-slot="0"]'));
+    // The slot rows share one height, so the first one's box places every slot.
+    const firstSlot = () => /** @type {HTMLElement | null} */ (grid.querySelector('[data-part="slot"]'));
+    const withinShown = slot => {
+        const { first, last } = shownSlots(grid);
+        return Math.min(Math.max(slot, first), last);
+    };
 
     // The lane a point is over: a day's column, or in the month view a day, the nearest one when it's past them all.
     const laneAt = point => {
@@ -48,7 +56,8 @@ export function attachMoves(grid, events, timeline) {
             ? 0 : boxes.length - 1;
     };
 
-    // Where a point is on the track: its lane and, for a timed event, the slot along the day, kept within the day.
+    // Where a point is on the track: its lane and, for a timed event, the slot along the day, kept within the hours
+    // shown.
     const at = (point, button) => {
         const lane = laneAt(point);
         if (lane === null) {
@@ -61,45 +70,54 @@ export function attachMoves(grid, events, timeline) {
         }
 
         const box = first.getBoundingClientRect();
-        return { lane, slot: Math.min(Math.max(slotAlong(point, box.top, box.height), 0), slots() - 1) };
+        return { lane, slot: withinShown(shownSlots(grid).first + slotAlong(point, box.top, box.height)) };
     };
 
     const laneDate = lane => (isMonth() ? days()[lane] : columns()[lane])?.dataset.date;
     // The place among the resources of a resource's column, or -1 to keep the event's resource.
     const laneResource = lane => Number(isMonth() ? -1 : columns()[lane]?.dataset.resource ?? -1);
 
+    // How many slots a move goes along the day. When the first hours are left out, the event's start stops at the first
+    // slot shown, even when the pointer holds the event further down.
+    const stepsOf = (piece, grab, here) => {
+        const steps = here.slot - grab.slot;
+        const { first } = shownSlots(grid);
+        return first > 0 && timed(piece) ? Math.max(steps, first - Number(piece.dataset.startSlot)) : steps;
+    };
+
     // Where the event would go: the date and slot it starts in, how many slots its end moves, and its resource.
     const targetOf = (button, mode, grab, here) => {
-        const steps = here.slot - grab.slot;
         if (mode === 'resize') {
             const length = Number(button.dataset.length);
             return { date: button.dataset.start, slot: Number(button.dataset.startSlot),
-                grow: Math.max(steps, 1 - length), resource: -1 };
+                grow: Math.max(here.slot - grab.slot, 1 - length), resource: -1 };
         }
 
         const start = Number(button.dataset.startSlot);
         return {
             date: addDays(button.dataset.start, daysBetween(laneDate(grab.lane), laneDate(here.lane))),
-            slot: start < 0 || isMonth() ? start : start + steps,
+            slot: start < 0 || isMonth() ? start : start + stepsOf(button, grab, here),
             grow: 0,
             resource: laneResource(here.lane),
         };
     };
 
     // How far the event's pieces shift on screen to show where it would go.
-    const shiftOf = (grab, here) => {
+    const shiftOf = (grab, here, piece) => {
         const lanes = isMonth() ? days() : columns();
         const [from, to] = [lanes[grab.lane]?.getBoundingClientRect(), lanes[here.lane]?.getBoundingClientRect()];
         const height = firstSlot()?.getBoundingClientRect().height ?? 0;
         return {
             x: from && to ? to.left - from.left : 0,
-            y: (from && to && isMonth() ? to.top - from.top : 0) + (isMonth() ? 0 : (here.slot - grab.slot) * height),
+            y: isMonth() ? (from && to ? to.top - from.top : 0) : stepsOf(piece, grab, here) * height,
         };
     };
 
-    // The time a slot starts at, as its row's header writes it, for the label beside the event as it moves.
+    // The time a slot starts at, as its row's header writes it, for the label beside the event as it moves. The slot
+    // after the last one shown has no row, so the grid carries its time. Any other slot left out has no label.
     const slotTime = slot => grid.querySelector(`[role="row"][data-row-slot="${(slot % slots() + slots()) % slots()}"]`
-        + ' [role="rowheader"]')?.textContent?.trim() ?? '';
+        + ' [role="rowheader"]')?.textContent?.trim()
+        ?? (slot === shownSlots(grid).last + 1 ? grid.dataset.endTime : '');
 
     const laneOf = button => {
         const cell = cellOf(button);
@@ -121,7 +139,7 @@ export function attachMoves(grid, events, timeline) {
             if (isMonth()) {
                 here.lane = Math.min(Math.max(here.lane + 7 * sign, 0), lanes - 1);
             } else if (timed(picked.button)) {
-                here.slot = Math.min(Math.max(here.slot + sign, 0), slots() - 1);
+                here.slot = withinShown(here.slot + sign);
             }
         } else if (key === 'ArrowLeft' || key === 'ArrowRight') {
             here.lane = Math.min(Math.max(here.lane + (key === 'ArrowLeft' ? -1 : 1), 0), lanes - 1);

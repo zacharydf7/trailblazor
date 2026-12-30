@@ -1,6 +1,6 @@
 import { callDotNet } from './dotnet-call.js';
 import { dayTarget } from './date-grid.js';
-import { attachMoves } from './scheduler-move.js';
+import { attachMoves, shownSlots } from './scheduler-move.js';
 import { timelineOf, watchTimeline } from './scheduler-timeline.js';
 
 const dayMs = 24 * 60 * 60 * 1000;
@@ -26,8 +26,13 @@ export function attachScheduler(grid, events) {
     // there once it renders.
     /** @type {{ date: string, slot: number, resource?: string } | { row: number, at: number } | null} */
     let intended = null;
+    // The nearest slot shown, focused while the period's events load, since they can bring back the hour asked for.
+    /** @type {HTMLElement | null} */
+    let standIn = null;
     /** @type {HTMLElement | null} */
     let current = null;
+    // Whether focus is in the grid, or was until a render took away the slot that had it.
+    let inGrid = false;
     /** @type {{ date: string, resource: string | undefined, from: number, to: number } | null} */
     let selection = null;
     /** @type {{ date: string, resource: string | undefined, slot: number, dragged: boolean } | null} */
@@ -105,14 +110,24 @@ export function attachScheduler(grid, events) {
         mark();
     };
 
-    // The date a step lands on past the shown days; a work week skips the weekend.
+    // The date a step lands on past the shown days; a work week skips the days off.
     const stepped = (iso, days) => {
+        const workDays = grid.dataset.workDays?.split(' ').map(Number);
         let date = new Date(+toDate(iso) + days * dayMs);
-        while (grid.dataset.workweek !== undefined && (date.getUTCDay() === 0 || date.getUTCDay() === 6)) {
+        while (workDays && !workDays.includes(date.getUTCDay())) {
             date = new Date(+date + Math.sign(days) * dayMs);
         }
 
         return toIso(date);
+    };
+    const showDate = (date, slot, resource = undefined) => {
+        const asked = { date, slot, resource };
+        [intended, standIn] = [asked, null];
+        callDotNet(events, 'OnShowDate', date).then(() => {
+            if (standIn && intended === asked) {
+                [intended, standIn] = [null, null];
+            }
+        });
     };
     const goTo = (date, slot, resource = undefined) => {
         const shown = cellAt(date, slot, resource);
@@ -121,8 +136,7 @@ export function attachScheduler(grid, events) {
             return;
         }
 
-        intended = { date, slot, resource };
-        callDotNet(events, 'OnShowDate', date);
+        showDate(date, slot, resource);
     };
 
     // A timeline cell by its row and its slot from the first day's midnight, scrolled into view and focused once drawn.
@@ -204,8 +218,7 @@ export function attachScheduler(grid, events) {
         drop();
         // Page Up and Page Down show the other month even when the date already shows at the edge of this one.
         if (key === 'PageUp' || key === 'PageDown') {
-            intended = { date: toIso(target), slot: -1 };
-            callDotNet(events, 'OnShowDate', toIso(target));
+            showDate(toIso(target), -1);
         } else {
             goTo(toIso(target), -1);
         }
@@ -214,7 +227,7 @@ export function attachScheduler(grid, events) {
     const onCellKey = (event, cell) => {
         const date = cell.dataset.date;
         const slot = slotOf(cell);
-        const last = Number(grid.dataset.slots) - 1;
+        const { first: firstSlot, last } = shownSlots(grid);
         // Left and right follow the reading direction, so in right-to-left text left is the next day.
         const swapped = getComputedStyle(grid).direction === 'rtl'
             && ({ ArrowLeft: 'ArrowRight', ArrowRight: 'ArrowLeft' })[event.key];
@@ -236,7 +249,7 @@ export function attachScheduler(grid, events) {
         if (event.shiftKey && widen && slot >= 0) {
             event.preventDefault();
             const next = slot + widen;
-            if (next >= 0 && next <= last) {
+            if (next >= firstSlot && next <= last) {
                 const from = selection && sameColumn(cell, selection.date, selection.resource) ? selection.from : slot;
                 selection = { date, resource, from, to: next };
                 mark();
@@ -313,11 +326,11 @@ export function attachScheduler(grid, events) {
         const beside = shown[shown.findIndex(column => column.date === date && column.resource === resource) + step]
             ?? { date: stepped(date, step), resource: sameDay[step > 0 ? 0 : sameDay.length - 1]?.resource };
         const target = {
-            ArrowUp: slot > -1 ? { date, slot: slot - 1, resource } : null,
-            ArrowDown: slot < last ? { date, slot: slot + 1, resource } : null,
+            ArrowUp: slot > -1 ? { date, slot: slot === firstSlot ? -1 : slot - 1, resource } : null,
+            ArrowDown: slot < last ? { date, slot: slot < 0 ? firstSlot : slot + 1, resource } : null,
             ArrowLeft: { ...beside, slot },
             ArrowRight: { ...beside, slot },
-            Home: { date, slot: event.ctrlKey ? Number(grid.dataset.workFirst) : 0, resource },
+            Home: { date, slot: event.ctrlKey ? Number(grid.dataset.workFirst) : firstSlot, resource },
             End: { date, slot: event.ctrlKey ? Number(grid.dataset.workLast) : last, resource },
             PageUp: { date: stepped(date, -Number(grid.dataset.step)), slot, resource },
             PageDown: { date: stepped(date, Number(grid.dataset.step)), slot, resource },
@@ -408,6 +421,7 @@ export function attachScheduler(grid, events) {
 
         // Focus on an event makes its cell the tab stop too, so focus goes there if the event is removed.
         current = cell;
+        inGrid = true;
         setStop(cell);
         if (cell === event.target && selection
             && (!sameColumn(cell, selection.date, selection.resource) || slotOf(cell) !== selection.to)) {
@@ -415,16 +429,46 @@ export function attachScheduler(grid, events) {
         }
     };
 
+    const onFocusOut = event => {
+        if (event.relatedTarget && !grid.contains(event.relatedTarget)) {
+            inGrid = false;
+        }
+    };
+    // A press outside the grid moves the user on, so a render that follows leaves focus alone.
+    const onPagePointerDown = event => {
+        if (!grid.contains(event.target)) {
+            inGrid = false;
+        }
+    };
+    // A cell of a day, or the nearest one shown when DayStart or DayEnd leaves its slot out.
+    const nearestAt = (date, slot, resource) => {
+        const { first, last } = shownSlots(grid);
+        return cellAt(date, slot < 0 ? -1 : Math.min(Math.max(slot, first), last), resource);
+    };
+
     // A render can show another period in the same cells, or other timeline rows and columns, so focus moves to the
     // cell the keys asked for, the tab stop stays on one drawn cell, and a selection shows only on its own day.
     const renders = new MutationObserver(() => {
+        const focused = page.activeElement;
+        if (standIn && focused !== standIn) {
+            [intended, standIn] = [null, null];
+        }
+
         if (intended) {
             const cell = 'row' in intended ? timeline.cellAt(intended.row, intended.at)
-                : cellAt(intended.date, intended.slot, intended.resource);
+                : nearestAt(intended.date, intended.slot, intended.resource);
             if (cell) {
-                intended = null;
-                focusCell(cell);
+                standIn = 'row' in intended || slotOf(cell) === intended.slot ? null : cell;
+                intended = standIn && intended;
+                // Moving the tab stop runs this again, so a slot that already stands in is left alone.
+                if (cell !== focused || !standIn) {
+                    focusCell(cell);
+                }
             }
+        } else if (inGrid && focused === page.body && current && !current.isConnected
+            && grid.dataset.firstSlot !== undefined) {
+            // The hours can narrow under the slot that had focus, as when the event that showed them is removed.
+            nearestAt(current.dataset.date, slotOf(current), current.dataset.resource)?.focus();
         }
 
         const keep = current?.isConnected && grid.contains(current) ? current
@@ -452,6 +496,8 @@ export function attachScheduler(grid, events) {
     grid.addEventListener('pointerdown', onPointerDown);
     grid.addEventListener('click', onClick);
     grid.addEventListener('focusin', onFocusIn);
+    grid.addEventListener('focusout', onFocusOut);
+    page.addEventListener('pointerdown', onPagePointerDown);
 
     // The grid opens scrolled to the working day under the sticky row of day headers, with the label that sits on its
     // first line shown in full.
@@ -475,6 +521,8 @@ export function attachScheduler(grid, events) {
             grid.removeEventListener('pointerdown', onPointerDown);
             grid.removeEventListener('click', onClick);
             grid.removeEventListener('focusin', onFocusIn);
+            grid.removeEventListener('focusout', onFocusOut);
+            page.removeEventListener('pointerdown', onPagePointerDown);
             page.removeEventListener('pointermove', onPointerMove);
             page.removeEventListener('pointerup', onPointerUp);
         },

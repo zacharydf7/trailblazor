@@ -56,13 +56,21 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
 
     /// <summary>Shows the period that holds <paramref name="date"/>, pressing Previous or Next as a user would until
     /// it shows, and waits for the app's <c>DateChanged</c> and data to load. A date already in the period changes
-    /// nothing; in the month view, a shaded day of the month before or after shows that month.</summary>
+    /// nothing; in the month view, a shaded day of the month before or after shows that month. A day <c>WorkDays</c>
+    /// leaves out of the work week view throws.</summary>
     public async Task GoToAsync(DateOnly date)
     {
         await ReadyAsync();
+        string? pressed = null;
         while (await PeriodAsync() is var days && !days.Contains(date))
         {
             var part = date < days[0] ? "previous" : "next";
+            if (pressed is not null && part != pressed)
+            {
+                throw new InvalidOperationException(SchedulerMarks.NeverShown(date));
+            }
+
+            pressed = part;
             await Commit.WaitAsync(Element, async () =>
             {
                 await Element.Locator($"[data-part=toolbar] [data-part={part}]").ClickAsync();
@@ -137,9 +145,9 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
     /// <summary>Selects the time from <paramref name="start"/> to <paramref name="end"/>, wall times in the scheduler's
     /// zone on one day, after going to that day: it focuses the first slot, widens the selection with Shift+Down Arrow
     /// and presses Space, as a keyboard user would, then waits for the app's <c>OnSlotSelect</c>.
-    /// <paramref name="end"/> may be the next midnight. Both must fall on slot boundaries. The month view has no times
-    /// and throws, as do the agenda view and a view that shows resources, where the overload that takes a resource
-    /// names one.</summary>
+    /// <paramref name="end"/> may be the next midnight. Both must fall on slot boundaries, within the hours the
+    /// scheduler shows. The month view has no times and throws, as do the agenda view and a view that shows resources,
+    /// where the overload that takes a resource names one.</summary>
     public Task SelectAsync(DateTime start, DateTime end) => SelectInAsync(start, end, null);
 
     /// <summary>Selects the time from <paramref name="start"/> to <paramref name="end"/> in the row or column of the
@@ -169,6 +177,7 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
             throw new InvalidOperationException(SchedulerMarks.ResourceNeeded);
         }
 
+        await ThrowOutsideHoursAsync(first, last);
         await PressAsync(date, first, last - first, resource is null ? null : await ResourcePlaceAsync(resource));
     }
 
@@ -206,8 +215,9 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
     /// wall time in the scheduler's zone, keeping how far into its slot it starts: it focuses the event, picks it up
     /// with Space, moves it with the arrow keys and drops it with Enter, as a keyboard user would, then waits for the
     /// app's answer. The day must be shown with the event. The month and agenda views throw, as do an all-day event,
-    /// which moves by days, and an event that can't move. In the timeline, it first scrolls the event's row and start
-    /// into view, wherever they are, as <see cref="OpenEventAsync(string)"/> does.</summary>
+    /// which moves by days, an event that can't move, and a time <c>DayStart</c> or <c>DayEnd</c> leaves out. In the
+    /// timeline, it first scrolls the event's row and start into view, wherever they are, as
+    /// <see cref="OpenEventAsync(string)"/> does.</summary>
     public Task MoveAsync(string text, DateTime start) => MoveAsync(text, start, (RecurrenceScope?)null);
 
     /// <summary>Moves the event as <see cref="MoveAsync(string, DateTime)"/> does, for an occurrence of a recurring
@@ -227,7 +237,17 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
         }
 
         var slot = SchedulerMarks.Slot(start, await SlotsAsync());
+        await ThrowOutsideHoursAsync(slot, slot);
         await PressMoveAsync(text, item, DateOnly.FromDateTime(start), slot, 0, scope);
+    }
+
+    private async Task ThrowOutsideHoursAsync(int first, int last)
+    {
+        if (SchedulerMarks.OutsideHours(first, last, await Grid.GetAttributeAsync("data-first-slot"),
+            await Grid.GetAttributeAsync("data-last-slot")) is { } error)
+        {
+            throw new InvalidOperationException(error);
+        }
     }
 
     /// <summary>Moves the first event shown with this text to <paramref name="date"/>, keeping its time of day: it
@@ -309,8 +329,9 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
             throw new InvalidOperationException(SchedulerMarks.AllDayByDays);
         }
 
-        await DragToAsync(text, item, DateOnly.FromDateTime(start), SchedulerMarks.Slot(start, await SlotsAsync()),
-            scope);
+        var slot = SchedulerMarks.Slot(start, await SlotsAsync());
+        await ThrowOutsideHoursAsync(slot, slot);
+        await DragToAsync(text, item, DateOnly.FromDateTime(start), slot, scope);
     }
 
     /// <summary>Drags the first event shown with this text with the mouse to <paramref name="date"/>, as

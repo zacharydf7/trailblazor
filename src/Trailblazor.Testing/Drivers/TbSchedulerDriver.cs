@@ -56,12 +56,19 @@ public sealed class TbSchedulerDriver
 
     /// <summary>Shows the period that holds <paramref name="date"/>, pressing Previous or Next as a user would until
     /// it shows. A date already in the period changes nothing; in the month view, a shaded day of the month before or
-    /// after shows that month.</summary>
+    /// after shows that month. A day <c>WorkDays</c> leaves out of the work week view throws.</summary>
     public async Task GoToAsync(DateOnly date)
     {
+        string? pressed = null;
         while (Period is var days && !days.Contains(date))
         {
             var part = date < days[0] ? "previous" : "next";
+            if (pressed is not null && part != pressed)
+            {
+                throw new InvalidOperationException(SchedulerMarks.NeverShown(date));
+            }
+
+            pressed = part;
             await _find().QuerySelector($"[data-part=toolbar] [data-part={part}]")!
                 .ClickAsync(new MouseEventArgs { Detail = 1 });
             if (Period.SequenceEqual(days))
@@ -132,9 +139,9 @@ public sealed class TbSchedulerDriver
 
     /// <summary>Selects the time from <paramref name="start"/> to <paramref name="end"/>, wall times in the scheduler's
     /// zone on one day, as a user dragging over its slots would, after going to that day; it raises
-    /// <c>OnSlotSelect</c>. <paramref name="end"/> may be the next midnight. Both must fall on slot boundaries. The
-    /// month view has no times and throws, as do the agenda view and a view that shows resources, where the overload
-    /// that takes a resource names one.</summary>
+    /// <c>OnSlotSelect</c>. <paramref name="end"/> may be the next midnight. Both must fall on slot boundaries,
+    /// within the hours the scheduler shows. The month view has no times and throws, as do the agenda view and a view
+    /// that shows resources, where the overload that takes a resource names one.</summary>
     public Task SelectAsync(DateTime start, DateTime end) => SelectInAsync(start, end, null);
 
     /// <summary>Selects the time from <paramref name="start"/> to <paramref name="end"/> in the row or column of the
@@ -160,6 +167,7 @@ public sealed class TbSchedulerDriver
             throw new InvalidOperationException(SchedulerMarks.ResourceNeeded);
         }
 
+        ThrowOutsideHours(first, last);
         var place = resource is null ? -1 : ResourcePlace(resource);
         var scheduler = _scripts.Scheduler(_find().GetAttribute("aria-label"));
         await _scripts.InvokeAsync(() => scheduler.OnSelect(date, first, last, place));
@@ -199,8 +207,8 @@ public sealed class TbSchedulerDriver
     /// wall time in the scheduler's zone, keeping how far into its slot it starts, as a keyboard user picking it up
     /// with Space, moving it with the arrow keys and dropping it with Enter would; it asks <c>CanMove</c> and raises
     /// <c>OnMove</c>. The day must be shown with the event. The month and agenda views throw, as do an all-day event,
-    /// which moves by days, and an event that can't move. In the timeline, an event that isn't drawn is drawn first, as
-    /// <see cref="OpenEventAsync(string)"/> draws it.</summary>
+    /// which moves by days, an event that can't move, and a time <c>DayStart</c> or <c>DayEnd</c> leaves out. In the
+    /// timeline, an event that isn't drawn is drawn first, as <see cref="OpenEventAsync(string)"/> draws it.</summary>
     public Task MoveAsync(string text, DateTime start) => MoveAsync(text, start, "keyboard", null);
 
     /// <summary>Moves the event as <see cref="MoveAsync(string, DateTime)"/> does, for an occurrence of a recurring
@@ -342,8 +350,19 @@ public sealed class TbSchedulerDriver
             throw new InvalidOperationException(SchedulerMarks.AllDayByDays);
         }
 
-        await ReportAsync(text, item, DateOnly.FromDateTime(start), SchedulerMarks.Slot(start, Slots), 0, input,
-            scope);
+        var slot = SchedulerMarks.Slot(start, Slots);
+        ThrowOutsideHours(slot, slot);
+        await ReportAsync(text, item, DateOnly.FromDateTime(start), slot, 0, input, scope);
+    }
+
+    private void ThrowOutsideHours(int first, int last)
+    {
+        var grid = _find().QuerySelector("[role=grid]")!;
+        if (SchedulerMarks.OutsideHours(first, last, grid.GetAttribute("data-first-slot"),
+            grid.GetAttribute("data-last-slot")) is { } error)
+        {
+            throw new InvalidOperationException(error);
+        }
     }
 
     // A move by days keeps the slot the event starts in, as the Left and Right Arrow keys do.

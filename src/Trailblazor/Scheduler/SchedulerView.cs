@@ -9,7 +9,7 @@ public enum SchedulerView
     /// <summary>The seven days of the week that holds the date, from the culture's first day of the week.</summary>
     Week,
 
-    /// <summary>Monday to Friday of the week that holds the date.</summary>
+    /// <summary>The <c>WorkDays</c> of the week that holds the date, Monday to Friday unless set.</summary>
     WorkWeek,
 
     /// <summary>The month that holds the date, as weeks of days from the culture's first day of the week, with each

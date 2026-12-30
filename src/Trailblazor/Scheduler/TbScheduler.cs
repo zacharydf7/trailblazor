@@ -45,6 +45,8 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     private bool _focusAgenda;
     // The slots a printed day or week keeps: the working day, widened to the period's events.
     private (int First, int Last) _printed;
+    // The slots the day, week and work week views draw each day.
+    private (int First, int Last) _shownSlots;
     // The month day whose "+N more" list is open, so opening an event from it closes it.
     private int? _moreDay;
     // Counts the selections, openings and moves the app has answered, so a test can wait for its own.
@@ -179,6 +181,23 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     [Parameter]
     public TimeOnly WorkDayEnd { get; set; } = new(17, 0);
 
+    /// <summary>The days the work week view shows, always in the order of the week. It must hold at least one. Defaults
+    /// to Monday to Friday.</summary>
+    [Parameter]
+    public IReadOnlyCollection<DayOfWeek> WorkDays { get; set; } = [DayOfWeek.Monday, DayOfWeek.Tuesday,
+        DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday];
+
+    /// <summary>The time the day, week and work week views start at, such as 7:00 for a clinic that opens at 8:00. When
+    /// an event in the period starts earlier, they show from the slot it starts in. Defaults to midnight.</summary>
+    [Parameter]
+    public TimeOnly DayStart { get; set; }
+
+    /// <summary>The time the day, week and work week views end at. Midnight is the end of the day, and any other time
+    /// must come after <see cref="DayStart"/>. When an event in the period ends later, they show to the slot it ends in.
+    /// Defaults to midnight.</summary>
+    [Parameter]
+    public TimeOnly DayEnd { get; set; }
+
     /// <summary>Raised when the user selects slots, by a click, a drag across a day's slots or the keys, such as to
     /// open a form for a new event. In the month view, a day selected is an all-day slot. The agenda view selects
     /// nothing.</summary>
@@ -272,6 +291,17 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
 
     private int WorkLast => Math.Max(WorkFirst, (int)Math.Ceiling(WorkDayEnd.ToTimeSpan() / SlotDuration) - 1);
 
+    private int DayFirst => (int)(DayStart.ToTimeSpan() / SlotDuration);
+
+    private int DayLast => DayEnd == TimeOnly.MinValue ? Slots - 1
+        : (int)Math.Ceiling(DayEnd.ToTimeSpan() / SlotDuration) - 1;
+
+    // Only the day, week and work week views leave out the hours before DayStart and after DayEnd.
+    private bool IsTimeGrid => !IsTimeline && _view is not (SchedulerView.Month or SchedulerView.Agenda);
+
+    // The working day's first or last slot, or the nearest one shown.
+    private int NearestShown(int slot) => IsTimeGrid ? Math.Clamp(slot, _shownSlots.First, _shownSlots.Last) : slot;
+
     private IEnumerable<TEvent> Given => DataProvider is null ? Items ?? [] : _loaded;
 
     private IReadOnlyList<TEvent> Shown => _shown;
@@ -297,6 +327,16 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
         if (WorkDayEnd <= WorkDayStart)
         {
             throw new ArgumentException($"{nameof(WorkDayEnd)} must come after {nameof(WorkDayStart)}.");
+        }
+
+        if (DayEnd != TimeOnly.MinValue && DayEnd <= DayStart)
+        {
+            throw new ArgumentException($"{nameof(DayEnd)} must come after {nameof(DayStart)}, or be midnight.");
+        }
+
+        if (WorkDays.Count == 0)
+        {
+            throw new ArgumentException($"{nameof(WorkDays)} must have at least one day.");
         }
 
         if (MonthEventRows < 1)
@@ -417,7 +457,7 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
         var first = WeekStart(date);
         var week = Enumerable.Range(0, 7).Select(first.AddDays);
         return view == SchedulerView.WorkWeek
-            ? [.. week.Where(day => day.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday))]
+            ? [.. week.Where(day => WorkDays.Contains(day.DayOfWeek))]
             : [.. week];
     }
 
@@ -469,10 +509,14 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
             _starts[(bar.First, -1)] = _starts.GetValueOrDefault((bar.First, -1)) + 1;
         }
 
-        _printed = _placement.Timed.Aggregate((First: WorkFirst, Last: WorkLast), (printed, piece) =>
-            (Math.Min(printed.First, piece.Slot),
-                Math.Max(printed.Last, piece.Slot + (int)Math.Ceiling(piece.Offset + piece.Span) - 1)));
+        _shownSlots = WithEvents(DayFirst, DayLast);
+        _printed = WithEvents(WorkFirst, WorkLast);
     }
+
+    // The slots from first to last, widened to the period's events.
+    private (int First, int Last) WithEvents(int first, int last) =>
+        _placement.Timed.Aggregate((First: first, Last: last), (slots, piece) => (Math.Min(slots.First, piece.Slot),
+            Math.Max(slots.Last, piece.Slot + (int)Math.Ceiling(piece.Offset + piece.Span) - 1)));
 
     private bool IsMovable(TEvent item) => OnMove.HasDelegate && ItemMovable?.Invoke(item) != false;
 
@@ -1086,7 +1130,7 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     // The cell that takes the tab stop before focus has been in the grid: the working day's first slot, or in the month
     // view the day itself, on the date shown, in its first resource's column when the days have resource columns.
     private bool IsHome(int column, int slot) =>
-        slot == (_view == SchedulerView.Month ? -1 : WorkFirst)
+        slot == (_view == SchedulerView.Month ? -1 : NearestShown(WorkFirst))
         && column == Math.Max(0, IndexOf(_date)) * ColumnsPerDay;
 
     private int IndexOf(DateOnly date)

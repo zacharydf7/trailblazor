@@ -89,6 +89,94 @@ public sealed class TbSchedulerTests : BunitContext
     }
 
     [Fact]
+    public void WorkDays_ShouldBeTheDaysOfTheWorkWeek_WhenGiven()
+    {
+        var cut = RenderScheduler(configure: parameters => parameters.Add(scheduler => scheduler.View,
+            SchedulerView.WorkWeek).Add(scheduler => scheduler.WorkDays, [DayOfWeek.Thursday, DayOfWeek.Sunday]));
+
+        Assert.Equal(["2026-03-08", "2026-03-12"], Days(cut));
+        Assert.Equal("4 0", cut.Find("[role=grid]").GetAttribute("data-work-days"));
+    }
+
+    // The slots a day shows, by their row's time of day in half hours.
+    private static IEnumerable<int> ShownSlots(IRenderedComponent<IComponent> cut) =>
+        cut.FindAll("[role=row][data-row-slot]").Select(row => int.Parse(row.GetAttribute("data-row-slot")!,
+            CultureInfo.InvariantCulture));
+
+    [Theory]
+    [InlineData(9, 16, 16, 35)]
+    [InlineData(6, 16, 12, 35)]
+    [InlineData(9, 19, 16, 37)]
+    public void DayStartAndDayEnd_ShouldLeaveOutTheOtherHoursUnlessAnEventNeedsThem_WhenGiven(int start, int end,
+        int first, int last)
+    {
+        var cut = RenderScheduler([new("Talk", At(10, start), At(10, end))], ShortDay);
+
+        Assert.Equal(Enumerable.Range(first, last - first + 1), ShownSlots(cut));
+        Assert.Equal((last - first + 3).ToString(CultureInfo.InvariantCulture),
+            cut.Find("[role=grid]").GetAttribute("aria-rowcount"));
+        Assert.Equal("3", cut.Find("[data-row-slot]").GetAttribute("aria-rowindex"));
+    }
+
+    private static void ShortDay(ComponentParameterCollectionBuilder<TbScheduler<Booking>> parameters) => parameters
+        .Add(scheduler => scheduler.DayStart, new TimeOnly(8, 0)).Add(scheduler => scheduler.DayEnd, new TimeOnly(18, 0));
+
+    [Fact]
+    public void Render_ShouldGiveTheTabStopToTheFirstSlotShown_WhenTheWorkingDayStartsBeforeIt()
+    {
+        var cut = RenderScheduler(configure: parameters => parameters
+            .Add(scheduler => scheduler.DayStart, new TimeOnly(10, 0)));
+
+        Assert.Equal("20", Assert.Single(cut.FindAll("[role=gridcell][tabindex='0']")).GetAttribute("data-slot"));
+        Assert.Equal(47, ShownSlots(cut).Last());
+    }
+
+    [Fact]
+    public void Render_ShouldThrow_WhenTheDayEndsBeforeItStartsOrTheWorkWeekHasNoDays()
+    {
+        Assert.Throws<ArgumentException>(() => RenderScheduler(configure: parameters => parameters
+            .Add(scheduler => scheduler.DayStart, new TimeOnly(9, 0))
+            .Add(scheduler => scheduler.DayEnd, new TimeOnly(9, 0))));
+        Assert.Throws<ArgumentException>(() => RenderScheduler(configure: parameters => parameters
+            .Add(scheduler => scheduler.WorkDays, [])));
+    }
+
+    [Fact]
+    public async Task Driver_ShouldSayTheTimeIsNotShown_WhenAskedToSelectOrMoveToAnHourLeftOut()
+    {
+        var slots = new List<SchedulerSlot>();
+        var scheduler = RenderScheduler([new("Talk", At(10, 9), At(10, 10))], parameters =>
+        {
+            ShortDay(parameters);
+            parameters.Add(scheduler => scheduler.OnSlotSelect, (SchedulerSlot slot) => slots.Add(slot))
+                .Add(scheduler => scheduler.OnMove, (SchedulerMove<Booking> _) => { });
+        }).Tb().Scheduler();
+
+        await scheduler.SelectAsync(new DateTime(2026, 3, 10, 17, 30, 0), new DateTime(2026, 3, 10, 18, 0, 0));
+        var selecting = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            scheduler.SelectAsync(new DateTime(2026, 3, 10, 17, 30, 0), new DateTime(2026, 3, 10, 18, 30, 0)));
+        var moving = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            scheduler.MoveAsync("Talk", new DateTime(2026, 3, 10, 7, 30, 0)));
+
+        Assert.Equal(At(10, 17, 30), Assert.Single(slots).Start);
+        Assert.StartsWith("That time isn't shown", selecting.Message);
+        Assert.StartsWith("That time isn't shown", moving.Message);
+    }
+
+    [Fact]
+    public async Task Driver_ShouldSayTheDayNeverShows_WhenAskedToGoToADayOff()
+    {
+        var scheduler = RenderScheduler([], parameters => parameters
+            .Add(scheduler => scheduler.View, SchedulerView.WorkWeek)
+            .Add(scheduler => scheduler.WorkDays, [DayOfWeek.Monday, DayOfWeek.Tuesday])).Tb().Scheduler();
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            scheduler.GoToAsync(new DateOnly(2026, 3, 27)));
+
+        Assert.StartsWith("2026-03-27 never shows in this view", exception.Message);
+    }
+
+    [Fact]
     public void Render_ShouldShowTheDateAlone_WhenTheViewIsDay()
     {
         var cut = RenderScheduler(configure: parameters => parameters.Add(scheduler => scheduler.View,

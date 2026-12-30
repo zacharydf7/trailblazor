@@ -1,0 +1,31 @@
+@page "/scheduler-hours"
+
+@* Days from 8:00 that show from 6:00 on June 15 and 16, for an early walk that loads a quarter second later. *@
+<button type="button" @onclick="CancelEarlyAsync">Cancel early walks</button>
+<TbScheduler @ref="_scheduler" TEvent="Walk" AriaLabel="Walks" DataProvider="LoadAsync" Date="new(2026, 6, 15)"
+             View="SchedulerView.Day" TimeZone="TimeZoneInfo.Utc" DayStart="new(8, 0)" DayEnd="new(12, 0)"
+             ItemStart="walk => walk.Start" ItemEnd="walk => walk.Start.AddHours(1)" ItemText="walk => walk.Title" />
+
+@code {
+    private List<Walk> _walks =
+    [
+        new("Sunrise walk", new(2026, 6, 15, 6, 0, 0, TimeSpan.Zero)),
+        new("Birding walk", new(2026, 6, 16, 6, 0, 0, TimeSpan.Zero)),
+    ];
+
+    private TbScheduler<Walk>? _scheduler;
+
+    private async Task<IEnumerable<Walk>> LoadAsync(SchedulerRequest request, CancellationToken cancel)
+    {
+        await Task.Delay(250, cancel);
+        return _walks.Where(walk => walk.Start < request.End && walk.Start >= request.Start);
+    }
+
+    private async Task CancelEarlyAsync()
+    {
+        _walks = [];
+        await _scheduler!.RefreshAsync();
+    }
+
+    private sealed record Walk(string Title, DateTimeOffset Start);
+}

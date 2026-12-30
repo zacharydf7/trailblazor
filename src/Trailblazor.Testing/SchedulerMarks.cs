@@ -62,8 +62,18 @@ internal static class SchedulerMarks
     public static string CantResize(string text) =>
         $"\"{text}\" can't be resized: it lasts all day, or the scheduler's Resizable is off.";
 
+    public static string NeverShown(DateOnly date) => $"{date:yyyy-MM-dd} never shows in this view: the scheduler's "
+        + "WorkDays leaves it out of the work week.";
+
     public static string NotShown(DateOnly date) => $"{date:yyyy-MM-dd} isn't shown. Keys and drags move an event only "
         + "within the days shown; \"Change time…\" in its menu moves it to any date.";
+
+    // The error for slots outside the hours shown, or null when they're shown or the view leaves none out.
+    public static string? OutsideHours(int first, int last, string? firstShown, string? lastShown) =>
+        firstShown is null || lastShown is null || (first >= int.Parse(firstShown, CultureInfo.InvariantCulture)
+            && last <= int.Parse(lastShown, CultureInfo.InvariantCulture)) ? null
+            : "That time isn't shown: the scheduler's DayStart and DayEnd leave it out. Keys and drags start an event "
+                + "only within the hours shown; \"Change time…\" in its menu moves it to any time.";
 
     public static string Unchanged(string text) => $"\"{text}\" is already there.";
 
