@@ -23,12 +23,11 @@
             @Header
         </div>
     }
-    @if (Stepper!.Vertical && IsCurrent && !Stepper.ShowsCompleted
-         && (ChildContent is not null || Stepper.ShowsNavigation))
+    @if (Stepper!.Vertical && (IsContentRendered || IsOpen && Stepper.ShowsNavigation))
     {
-        <div data-part="content" class="tb-stepper__content">
+        <div @key="Stepper.Run" hidden="@(!IsOpen)" data-part="content" class="tb-stepper__content">
             <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
-            @if (Stepper.ShowsNavigation)
+            @if (IsOpen && Stepper.ShowsNavigation)
             {
                 @Stepper.Navigation
             }
@@ -44,6 +43,7 @@
     private bool _hasContent;
     private string? _key;
     private bool _wasCurrent;
+    private bool _shown;
     private bool _rendered;
 
     /// <summary>The step's name, such as "Payment".</summary>
@@ -79,7 +79,8 @@
     public bool Disabled { get; set; }
 
     /// <summary>The step's content, shown while it is the current step: under the step in a
-    /// <see cref="TbStepper.Vertical"/> stepper, and under the row of steps in a horizontal one. A
+    /// <see cref="TbStepper.Vertical"/> stepper, and under the row of steps in a horizontal one. It's removed when
+    /// people go to another step, unless the stepper has <see cref="TbStepper.KeepAlive"/>. A
     /// <see cref="TbForm"/> in it is checked before the stepper's Next or Finish button moves on.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
@@ -102,6 +103,10 @@
     };
 
     private bool IsCurrent => Stepper!.Current == StepKey;
+
+    internal bool IsOpen => IsCurrent && !Stepper!.ShowsCompleted;
+
+    internal bool IsContentRendered => ChildContent is not null && (IsOpen || Stepper!.KeepAlive && _shown);
 
     private bool Done => Completed || Stepper!.HasPassed(StepKey);
 
@@ -174,6 +179,7 @@
         }
 
         _wasCurrent = IsCurrent;
+        _shown |= IsCurrent;
 
         // The stepper draws the buttons and a horizontal panel from its steps before they take new parameters.
         if (ChildContent != _content)
@@ -199,6 +205,8 @@
             await _header.FocusAsync();
         }
     }
+
+    internal void Forget() => _shown = false;
 
     internal void Attach(TbForm form) => _forms.Add(form);
 

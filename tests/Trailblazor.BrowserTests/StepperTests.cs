@@ -56,6 +56,23 @@ public class StepperTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task KeepAlive_ShouldLeaveAChosenFileReadable_WhenItsStepIsLeft(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/stepper/keep-alive");
+        var request = page.Tb().Stepper("Route permit");
+        await page.Tb().FileUpload("Route file").ChooseAsync(new FilePayload
+        {
+            Name = "route.gpx", MimeType = "application/gpx+xml", Buffer = "Pine Hollow loop"u8.ToArray(),
+        });
+        await request.NextAsync();
+        Assert.Equal("Review", await request.CurrentAsync());
+
+        await request.FinishAsync();
+
+        await Expect(page.GetByText("Sent route.gpx, 16 bytes.")).ToBeVisibleAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Helper_ShouldGoToTheStepOnceInteractive_WhenThePageIsStillPrerendered(string browser)
     {
         var page = await OpenStaticAsync(browser, "/examples/stepper");

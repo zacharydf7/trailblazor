@@ -23536,6 +23536,14 @@ public static class ExampleCatalog
                     + "and stay on a step whose form is invalid, with focus on its first invalid field. A step people "
                     + "leave with Next counts as completed. After Finish, `OnFinish` runs and `CompletedContent` takes "
                     + "the place of the content and buttons.", typeof(StepperWizardExample)),
+                new("keep-alive", "Keeping what's in a step", "Only the current step's content is rendered, so going "
+                    + "to another step loses whatever the app hasn't bound, such as an open accordion or text typed in "
+                    + "an unbound field. A file is lost even when its field is bound: its name still shows, but "
+                    + "reading it throws, since the browser's file input left the page with the step.\n\n"
+                    + "`KeepAlive` keeps a step's content rendered, but hidden, once it has been shown, so a file "
+                    + "chosen in the first step can be sent at the end, as here. When the app changes `ActiveKey` while "
+                    + "`CompletedContent` shows, the stepper starts over and the kept content is removed.",
+                    typeof(StepperKeepAliveExample)),
                 new("can-change", "Checking a move", "`CanChange` is asked before every move people make, with a "
                     + "`StepChange` that names both steps by position and `Key`; return false to stay. It can take its "
                     + "time, such as to ask with a dialog as here when going back would clear the payment step. It "
@@ -23600,6 +23608,8 @@ public static class ExampleCatalog
                     + "Finish moves focus to `CompletedContent`.",
                 "Next or Finish on a step whose form is invalid shows the form's messages and moves focus to the "
                     + "first invalid field.",
+                "With `KeepAlive`, the content of steps people have left has the `hidden` attribute, so Tab skips it "
+                    + "and screen readers don't read it.",
                 "A step header's hover and press fills fade in briefly; with reduced motion they change at once.",
             ],
             AppDuties =
@@ -23620,6 +23630,13 @@ public static class ExampleCatalog
                 "It renders as plain HTML. Its step buttons, and the Back, Next and Finish buttons, start working "
                     + "once the page is interactive; until then no step's form is checked.",
             ],
+            Notes =
+            [
+                new("Bind what people enter in each step, or set `KeepAlive`. Files chosen in a step need `KeepAlive` "
+                    + "even when they're bound, unless you read them before people leave the step.") { Pitfall = true },
+                new("With `KeepAlive`, give each step a `TbForm` of its own. A form around the whole stepper with "
+                    + "`ValidateRenderedFieldsOnly` also checks the fields of the hidden steps people have been to."),
+            ],
             Target = new("list", "Trip booking"),
             Blocks = ["tb-stepper"],
             DataParts =
@@ -23634,7 +23651,8 @@ public static class ExampleCatalog
                 new("optional", "The note that a step can be skipped."),
                 new("error", "A step's error message."),
                 new("content", "The current step's content: in its step in a vertical stepper, and after the list "
-                    + "in a horizontal one."),
+                    + "in a horizontal one. With `KeepAlive`, each step people have been to has one, `hidden` unless "
+                    + "its step is current."),
                 new("navigation", "The Back, Next and Finish buttons."),
                 new("back", "The Back button."),
                 new("next", "The Next button."),
@@ -23660,6 +23678,8 @@ public static class ExampleCatalog
                 "`NextAsync()`, `BackAsync()` and `FinishAsync()` press the navigation's buttons and, in Playwright, "
                     + "wait until the stepper has answered. A form or `CanChange` can keep the step, so read the "
                     + "current step afterward.",
+                "With `KeepAlive`, `[data-part=content]` matches the content of each step people have been to, so find "
+                    + "the current step's with `[data-part=content]:not([hidden])`.",
             ],
             Telemetry =
             [

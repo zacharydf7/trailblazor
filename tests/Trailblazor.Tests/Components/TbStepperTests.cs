@@ -269,6 +269,83 @@ public class TbStepperTests : BunitContext
         Assert.Equal(["next"], Buttons(cut));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task KeepAlive_ShouldKeepWhatWasTypedUnbound_WhenPeopleLeaveAStepAndComeBack(bool vertical)
+    {
+        var cut = RenderKeptSteps(vertical);
+        var stepper = cut.Tb().Stepper("Sign-up");
+        await cut.Tb().TextField("Account note").EnterAsync("Ada");
+        Assert.Single(cut.FindAll("[data-part=content]"));
+
+        await stepper.NextAsync();
+
+        Assert.Equal([true, false], Hidden(cut));
+        Assert.Single(cut.FindAll("[data-part=navigation]"));
+
+        await stepper.BackAsync();
+
+        Assert.Equal([false, true], Hidden(cut));
+        Assert.Equal("Ada", cut.Tb().TextField("Account note").Text);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task KeepAlive_ShouldKeepTheContentUntilTheStepperStartsOver_WhenPeopleFinish(bool vertical)
+    {
+        var cut = RenderKeptSteps(vertical);
+        cut.Render(parameters => parameters.Add(wizard => wizard.CompletedContent, "You're signed up."));
+        var stepper = await FillInAndFinishAsync(cut);
+        Assert.Equal("You're signed up.", cut.Find("[data-part=completed]").TextContent);
+        Assert.Equal([true, true], Hidden(cut));
+
+        cut.Render(parameters => parameters.Add(wizard => wizard.ActiveKey, "Plan"));
+
+        Assert.Equal([false], Hidden(cut));
+        Assert.True(string.IsNullOrEmpty(cut.Tb().TextField("Plan note").Text));
+        await stepper.BackAsync();
+        Assert.True(string.IsNullOrEmpty(cut.Tb().TextField("Account note").Text));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task KeepAlive_ShouldKeepTheContentAfterFinish_WhenThereIsNoCompletedContent(bool vertical)
+    {
+        var cut = RenderKeptSteps(vertical);
+        var stepper = await FillInAndFinishAsync(cut);
+
+        cut.Render(parameters => parameters.Add(wizard => wizard.ActiveKey, "Plan"));
+
+        Assert.Equal("Yearly", cut.Tb().TextField("Plan note").Text);
+        await stepper.BackAsync();
+        Assert.Equal("Ada", cut.Tb().TextField("Account note").Text);
+    }
+
+    private static async Task<TbStepperDriver> FillInAndFinishAsync(IRenderedComponent<TbStepper> cut)
+    {
+        var stepper = cut.Tb().Stepper("Sign-up");
+        await cut.Tb().TextField("Account note").EnterAsync("Ada");
+        await stepper.NextAsync();
+        await cut.Tb().TextField("Plan note").EnterAsync("Yearly");
+        await stepper.FinishAsync();
+        return stepper;
+    }
+
+    private IRenderedComponent<TbStepper> RenderKeptSteps(bool vertical) => Render<TbStepper>(parameters => parameters
+        .Add(stepper => stepper.AriaLabel, "Sign-up").Add(stepper => stepper.ShowNavigation, true)
+        .Add(stepper => stepper.KeepAlive, true).Add(stepper => stepper.Vertical, vertical)
+        .Add(stepper => stepper.ActiveKey, "Account")
+        .AddChildContent<TbStep>(step => step.Add(s => s.Title, "Account")
+            .AddChildContent<TbTextField<string>>(field => field.Add(f => f.Label, "Account note")))
+        .AddChildContent<TbStep>(step => step.Add(s => s.Title, "Plan")
+            .AddChildContent<TbTextField<string>>(field => field.Add(f => f.Label, "Plan note"))));
+
+    private static IEnumerable<bool> Hidden(IRenderedComponent<TbStepper> cut) =>
+        cut.FindAll("[data-part=content]").Select(content => content.HasAttribute("hidden"));
+
     [Fact]
     public async Task Back_ShouldKeepTheStepsLeftWithNext_WhenPressedAfterFinishWithABoundActiveKey()
     {

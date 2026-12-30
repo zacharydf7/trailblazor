@@ -14,20 +14,20 @@
     <CascadingValue Value="this">@ChildContent</CascadingValue>
 </ol>
 @* A list holds only its steps, so a horizontal stepper's content, its buttons and the completed content follow it. *@
+@if (!Vertical)
+{
+    @foreach (var step in _steps.Where(step => step.IsContentRendered))
+    {
+        <div @key="(step, Run)" hidden="@(!step.IsOpen)" data-part="content" class="tb-stepper__panel">@step.Panel</div>
+    }
+}
 @if (ShowsCompleted)
 {
     <div @ref="_completed" tabindex="-1" data-part="completed" class="tb-stepper__completed">@CompletedContent</div>
 }
-else if (!Vertical)
+else if (!Vertical && ShowsNavigation)
 {
-    @if (CurrentStep is { ChildContent: not null } step)
-    {
-        <div @key="step" data-part="content" class="tb-stepper__panel">@step.Panel</div>
-    }
-    @if (ShowsNavigation)
-    {
-        @Navigation
-    }
+    @Navigation
 }
 
 @code {
@@ -95,6 +95,14 @@ else if (!Vertical)
     [Parameter]
     public bool ReadOnly { get; set; }
 
+    /// <summary>Keeps a step's content rendered, but hidden, once it has been shown, so what people entered in it
+    /// survives going to another step, and the files chosen in a <see cref="TbFileUpload"/> can still be read. Without
+    /// it, only the current step's content is rendered: going to another step loses what the app hasn't bound, and
+    /// chosen files can no longer be read, even when they're bound. Content that hasn't been shown yet isn't rendered
+    /// either way.</summary>
+    [Parameter]
+    public bool KeepAlive { get; set; }
+
     /// <summary>Asked before people move to another step, with the step they're on and the one they're going to:
     /// when they choose a step or press Back, Next or Finish. Return false to stay on the step. A click that comes
     /// before the answer is ignored, so the app can take its time to answer, such as by asking in a dialog. It isn't
@@ -105,8 +113,8 @@ else if (!Vertical)
     /// <summary>Content such as a thank-you message, shown in place of the steps' content and buttons once people
     /// press Finish; the steps can't be chosen then. It takes focus, so screen readers read it. When the app changes
     /// <see cref="ActiveKey"/> after that, the stepper starts over, with no step counted as completed for having been
-    /// left with Next. Without it, the stepper stays as it is after Finish, for an app that moves on in
-    /// <see cref="OnFinish"/>.</summary>
+    /// left with Next, and no content kept by <see cref="KeepAlive"/>. Without it, the stepper stays as it is after
+    /// Finish, for an app that moves on in <see cref="OnFinish"/>.</summary>
     [Parameter]
     public RenderFragment? CompletedContent { get; set; }
 
@@ -127,6 +135,9 @@ else if (!Vertical)
     public StepperLabels Labels { get; set; } = new();
 
     internal string? Current { get; private set; }
+
+    // Counts the times the stepper started over, so content kept from before isn't shown again.
+    internal int Run { get; private set; }
 
     internal bool ShowsCompleted => _finished && CompletedContent is not null;
 
@@ -168,6 +179,12 @@ else if (!Vertical)
         {
             _lastActive = ActiveKey;
             Current = ActiveKey;
+            if (ShowsCompleted)
+            {
+                _steps.ForEach(step => step.Forget());
+                Run++;
+            }
+
             if (_finished)
             {
                 _finished = false;

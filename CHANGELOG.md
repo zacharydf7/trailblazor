@@ -202,6 +202,7 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 - When its `ItemsProvider` or `PageProvider` throws, `TbVirtualList` shows "Couldn't load the items." with a Retry button (`data-part="failed"`), keeps the items already loaded, and has the role `group` until a load succeeds. The exception used to go to the renderer, which on Blazor Server ended the user's connection to the page, or to an `ErrorBoundary` around the list. `OnLoadFailed` gets the exception, and `Labels` changes the message and the button. The failure is now logged as a warning, and a press on Retry counts as `retry` (#1150).
 - `TbTreeSelect` and `TbMultiTreeSelect` take `OnLoadFailed` for a `LoadChildren` that throws (#1150).
 - A `DialogSize.Full` dialog takes only the height a phone browser's toolbars leave (`100dvh` instead of `100vh`), so they no longer cover its bottom buttons. Other dialogs' maximum height follows it too (#1161).
+- `TbStepper` takes `KeepAlive`, which keeps a step's content rendered but hidden once it has been shown, so text typed in fields that aren't bound, and the files the user chose, survive going to another step. With it, the page can hold several `data-part="content"` elements, all but the current step's with `hidden` (#1152).
 
 #### 2026-12-31
 

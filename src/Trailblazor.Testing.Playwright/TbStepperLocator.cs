@@ -103,7 +103,7 @@ public sealed class TbStepperLocator(ILocator scope, string? name)
     // content.
     private ILocator Navigation => Element.Locator(
         ":scope > [data-part=step] > [data-part=content] > [data-part=navigation]").Or(Element.Locator(
-        "xpath=following-sibling::*[position() <= 2][@data-part='navigation']"));
+        "xpath=following-sibling::*[not(@data-part='content')][1][@data-part='navigation']"));
 
     private async Task PressAsync(string part, string name)
     {

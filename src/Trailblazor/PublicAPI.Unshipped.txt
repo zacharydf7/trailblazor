@@ -34,6 +34,8 @@ Trailblazor.TbScheduler<TEvent>.FailedContent.get -> Microsoft.AspNetCore.Compon
 Trailblazor.TbScheduler<TEvent>.FailedContent.set -> void
 Trailblazor.TbScheduler<TEvent>.OnLoadFailed.get -> Microsoft.AspNetCore.Components.EventCallback<System.Exception!>
 Trailblazor.TbScheduler<TEvent>.OnLoadFailed.set -> void
+Trailblazor.TbStepper.KeepAlive.get -> bool
+Trailblazor.TbStepper.KeepAlive.set -> void
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.OnLoadFailed.get -> Microsoft.AspNetCore.Components.EventCallback<System.Exception!>
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.OnLoadFailed.set -> void
 Trailblazor.TbVirtualList<TItem>.Labels.get -> Trailblazor.VirtualListLabels!

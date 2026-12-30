@@ -1,0 +1,38 @@
+@using Microsoft.AspNetCore.Components.Forms
+
+<TbStepper @bind-ActiveKey="_step" ShowNavigation KeepAlive CanChange="CanMoveAsync" AriaLabel="Route permit">
+    <ChildContent>
+        <TbStep Title="Route">
+            <TbForm>
+                <TbFileUpload Label="Route file" Required RequiredMessage="Choose your route's file."
+                              @bind-Value="_route" />
+            </TbForm>
+        </TbStep>
+        <TbStep Title="Review">
+            <TbText>Finish sends @_route?[0].Name to the ranger station.</TbText>
+        </TbStep>
+    </ChildContent>
+    <CompletedContent>
+        <TbAlert Tone="Tone.Success" Title="Permit requested">Sent @_route?[0].Name, @_sent bytes.</TbAlert>
+    </CompletedContent>
+</TbStepper>
+
+@code {
+    private string? _step = "Route";
+    private IReadOnlyList<IBrowserFile>? _route;
+    private long _sent;
+
+    // Finish sends the file, long after its step was left. Reading it stands in for an upload.
+    private async Task<bool> CanMoveAsync(StepChange change)
+    {
+        if (change.ToKey is null)
+        {
+            await using var stream = _route![0].OpenReadStream();
+            using var content = new MemoryStream();
+            await stream.CopyToAsync(content);
+            _sent = content.Length;
+        }
+
+        return true;
+    }
+}

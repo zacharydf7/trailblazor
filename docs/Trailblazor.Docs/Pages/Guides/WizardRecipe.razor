@@ -37,6 +37,11 @@
                 chosen again to change its answers. The Review step says so.
             </li>
             <li>
+                Every answer here is bound, so it's still there when people go back. A step that takes files, or has
+                fields the app doesn't bind, needs <code>KeepAlive</code>. See
+                <a href="components/stepper#keep-alive">keeping what's in a step</a>.
+            </li>
+            <li>
                 <code>CanChange</code> is asked before each move people make, once the step's form passes. A change
                 whose <code>ToKey</code> is null is Finish, so that's where the booking is sent. Returning false keeps
                 people on Review, and clicks that come while the server answers are ignored, so the booking isn't sent
