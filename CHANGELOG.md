@@ -306,6 +306,10 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 - When a `[Range]` sets its own message, the number field in a `TbModelFields` shows it for a number out of range. It used to show the app's text (#1181).
 - An emptied text cell in a `TbDataGrid` is checked by `[Required]` alone, so an optional one can be emptied when its property has an attribute that refuses empty text, such as `[EmailAddress]`. If `[MinLength(1)]` or a `MinimumLength` kept a cell from being emptied, add `[Required]` (#1181).
 - A field's `Error` with the same words as one of the field's own messages shows once. It used to show twice (#1181).
+- A `TbStepper` whose `ActiveKey` was never set or bound starts on its first step that isn't disabled and shows that step's content, with the buttons of `ShowNavigation` if it's on. It used to start with no current step. A `ReadOnly` one still does (#1187).
+- With `ShowNavigation`, Enter in a single-line field of a step's `TbForm` does what Next or Finish does, unless the form has a submit button inside it. In a form with one field, Enter used to submit it and raise `OnValidSubmit`; with more, it did nothing. An app that saved in that `OnValidSubmit` can save in `CanChange` or `OnFinish`, or put a submit button in the form. The form has a visually hidden `data-part="enter"` button for this (#1187).
+- A `TbStepper`'s Next no longer checks a `TbForm` in a dialog, drawer or popover declared inside the step (#1187).
+- `TbStep` takes an `Icon`, shown in place of its number until it is completed or has an error (#1187).
 
 #### 2026-12-31
 

@@ -97,7 +97,7 @@ internal sealed class DialogFrame : ComponentBase, IAsyncDisposable
         builder.OpenComponent<CascadingValue<DialogReference>>(33);
         builder.AddComponentParameter(34, "Value", Dialog);
         builder.AddComponentParameter(35, "IsFixed", true);
-        builder.AddComponentParameter(36, "ChildContent", Dialog.ContentType is null ? ChildContent : (RenderFragment)(
+        builder.AddComponentParameter(36, "ChildContent", Dialog.ContentType is null ? OutsideSteps : (RenderFragment)(
             content =>
             {
                 content.OpenComponent<DialogContent>(0);
@@ -123,6 +123,17 @@ internal sealed class DialogFrame : ComponentBase, IAsyncDisposable
         }
 
         builder.CloseElement();
+    }
+
+    // A form in a dialog isn't part of the step the dialog is declared in, so Next doesn't check it and Enter in it
+    // doesn't press Next.
+    private void OutsideSteps(RenderTreeBuilder builder)
+    {
+        builder.OpenComponent<CascadingValue<TbStep?>>(0);
+        builder.AddComponentParameter(1, "Value", null);
+        builder.AddComponentParameter(2, "IsFixed", true);
+        builder.AddComponentParameter(3, "ChildContent", ChildContent);
+        builder.CloseComponent();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

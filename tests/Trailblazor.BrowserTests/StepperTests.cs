@@ -198,6 +198,32 @@ public class StepperTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Wizard_ShouldFinish_WhenOnlyTheKeyboardIsUsed(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/stepper");
+        var checkout = page.Tb().Stepper("Gear checkout").Element;
+        var town = page.GetByRole(AriaRole.Textbox, new() { Name = "Town" });
+        await checkout.GetByRole(AriaRole.Button, new() { Name = "Cart" }).FocusAsync();
+
+        await page.Keyboard.PressAsync("Tab");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(checkout.GetByRole(AriaRole.Button, new() { Name = "Delivery" })).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Tab");
+        await page.Keyboard.TypeAsync("12 Mill Lane");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(town).ToBeFocusedAsync();
+        await page.Keyboard.TypeAsync("Pine Hollow");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(checkout.GetByRole(AriaRole.Button, new() { Name = "Payment" })).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Tab");
+        await page.Keyboard.TypeAsync("Ada");
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(page.Locator("[data-part=completed]")).ToContainTextAsync("to 12 Mill Lane, Pine Hollow.");
+        await Expect(page.Locator("[data-part=completed]")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Wizard_ShouldGoToAStepTheAppAddedInTheMiddle_WhenNextIsPressed(string browser)
     {
         var page = await OpenAsync(browser, "/stepper-changes");

@@ -30,6 +30,14 @@
             </CascadingValue>
         </CascadingValue>
     </CascadingValue>
+    @* Enter in a field presses the form's first submit button. This one comes last, so in a stepper's step Enter
+       presses it, and so Next or Finish, only when the form has none inside it. It's visually hidden rather than
+       display: none, since Safari ignores a button that isn't rendered. *@
+    @if (Step is { TakesEnter: true } step && RendererInfo.IsInteractive)
+    {
+        <button type="submit" tabindex="-1" aria-hidden="true" data-part="enter" class="tb-visually-hidden"
+                @onclick="step.GoOnAsync" @onclick:preventDefault></button>
+    }
 </EditForm>
 @if (ConfirmLeave)
 {

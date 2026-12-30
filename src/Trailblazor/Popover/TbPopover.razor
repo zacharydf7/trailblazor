@@ -51,10 +51,12 @@
         {
             <p id="@TitleId" data-part="title" class="tb-popover__title">@Title</p>
         }
-        @* A button group or description around the popover belongs to this popover, so neither cascades into what
-           the panel holds. *@
+        @* A button group or description around the popover belongs to this popover, and a form in the panel isn't part
+           of a stepper's step around it, so none of them cascades into what the panel holds. *@
         <CascadingValue TValue="TbButtonGroup" Value="null">
-            <CascadingValue TValue="PopoverDescription" Value="null">@ChildContent</CascadingValue>
+            <CascadingValue TValue="PopoverDescription" Value="null">
+                <CascadingValue TValue="TbStep" Value="null">@ChildContent</CascadingValue>
+            </CascadingValue>
         </CascadingValue>
     </text>;
 

@@ -7,6 +7,7 @@ Familiar apps: sign-in and checkout forms on the web, the settings forms in clou
 ## Keyboard
 
 - [x] Enter in a single-line field commits its text and submits the form. `FormTests.Form_ShouldSubmit_WhenEnterIsPressedInASingleLineField`
+- [x] In a step of a stepper with `ShowNavigation`, Enter in a form with no submit button inside it does what Next or Finish does instead of submitting. `StepperTests.Wizard_ShouldFinish_WhenOnlyTheKeyboardIsUsed`, `TbStepperTests.Enter_ShouldDoWhatNextAndFinishDo_WhenAStepHasAForm`
 - [x] Enter in a text area adds a line instead of submitting. `TbTextField.razor`
 - [x] Enter doesn't submit again while the submit button is `Loading`. `ButtonTests.Button_ShouldNotSubmitTheForm_WhenLoadingOrDisabledButFocusable`
 - [x] Pressing a Trailblazor button that isn't a submit button doesn't submit, since buttons default to `type="button"`. `TbButtonBase.cs`

@@ -48,6 +48,8 @@ else if (!Vertical && ShowsNavigation)
     private ElementReference _completed;
     private int _commits;
     private string? _lastActive;
+    // Whether the app has ever set or bound ActiveKey, even to null, and so says which step is current.
+    private bool _givenKey;
     // A move is being checked, so another one is ignored until it settles.
     private bool _moving;
     private bool _finished;
@@ -62,7 +64,10 @@ else if (!Vertical && ShowsNavigation)
     public RenderFragment? ChildContent { get; set; }
 
     /// <summary>The <see cref="TbStep.Key"/> of the step people are on. Bind it with <c>@bind-ActiveKey</c>: it
-    /// changes when people choose a step or press Back or Next, and the app can change it to move on itself.</summary>
+    /// changes when people choose a step or press Back or Next, and the app can change it to move on itself. Without
+    /// it, the stepper keeps the step itself and starts on the first one that isn't disabled; a
+    /// <see cref="ReadOnly"/> one has no current step. When the key is set or bound to null, or to a key no step has,
+    /// no step is current, so no content shows and there are no Back, Next or Finish buttons.</summary>
     [Parameter]
     public string? ActiveKey { get; set; }
 
@@ -82,8 +87,9 @@ else if (!Vertical && ShowsNavigation)
 
     /// <summary>Adds Back, Next and Finish buttons under the current step's content. Back is left out on the first
     /// step, and Finish takes Next's place on the last. Next and Finish first check the step's <see cref="TbForm"/>,
-    /// if it has one, then ask <see cref="CanChange"/>. A step people leave with Next counts as completed, so a
-    /// <see cref="Linear"/> stepper lets them go back to it.</summary>
+    /// if it has one, then ask <see cref="CanChange"/>. Enter in a single-line field of that form does the same as Next
+    /// or Finish, unless the form has a submit button inside it, which Enter presses. A step people leave with Next
+    /// counts as completed, so a <see cref="Linear"/> stepper lets them go back to it.</summary>
     [Parameter]
     public bool ShowNavigation { get; set; }
 
@@ -173,6 +179,13 @@ else if (!Vertical && ShowsNavigation)
     </text>;
 
     /// <inheritdoc />
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        _givenKey |= parameters.TryGetValue<string?>(nameof(ActiveKey), out _);
+        return base.SetParametersAsync(parameters);
+    }
+
+    /// <inheritdoc />
     protected override void OnParametersSet()
     {
         if (ActiveKey != _lastActive)
@@ -191,6 +204,8 @@ else if (!Vertical && ShowsNavigation)
                 _passed.Clear();
             }
         }
+
+        ChooseStart();
     }
 
     /// <inheritdoc />
@@ -214,11 +229,24 @@ else if (!Vertical && ShowsNavigation)
     internal void Add(TbStep step)
     {
         _steps.Add(step);
+        ChooseStart();
         _reorder |= _rendered;
         StateHasChanged();
     }
 
-    internal void Refresh() => StateHasChanged();
+    internal void Refresh()
+    {
+        ChooseStart();
+        StateHasChanged();
+    }
+
+    private void ChooseStart()
+    {
+        if (!_givenKey && !ReadOnly)
+        {
+            Current ??= _steps.FirstOrDefault(step => !step.Disabled)?.StepKey;
+        }
+    }
 
     internal void Remove(TbStep step)
     {
@@ -253,7 +281,7 @@ else if (!Vertical && ShowsNavigation)
         }
     });
 
-    private Task NextAsync() => MoveAsync(async () =>
+    internal Task NextAsync() => MoveAsync(async () =>
     {
         if (CurrentStep is not { } current || !await current.ValidateFormsAsync())
         {

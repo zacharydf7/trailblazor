@@ -7,7 +7,7 @@
 
 <li @ref="Item" @attributes="AdditionalAttributes" data-part="step" style="@Style"
     class="@ClassNames.Join("tb-stepper__step", IsCurrent ? "tb-stepper__step--current" : null,
-               IsCompleted ? "tb-stepper__step--completed" : null,
+               IsCompleted ? "tb-stepper__step--completed" : null, Icon is null ? null : "tb-stepper__step--icon",
                Error is null ? null : "tb-stepper__step--error", Disabled ? "tb-stepper__step--disabled" : null,
                Class)">
     @* The current step stays a button, so focus stays on a step people just chose. Its content names it, not
@@ -50,14 +50,20 @@
     [Parameter, EditorRequired]
     public string Title { get; set; } = "";
 
-    /// <summary>What identifies the step in <see cref="TbStepper.ActiveKey"/>. Defaults to <see cref="Title"/>. Keys,
-    /// or titles when no key is given, must be unique within the stepper.</summary>
+    /// <summary>What identifies the step in <see cref="TbStepper.ActiveKey"/>. Defaults to <see cref="Title"/>, so give
+    /// one when the title can change, such as with the language. Keys, or titles when no key is given, must be unique
+    /// within the stepper.</summary>
     [Parameter]
     public string? Key { get; set; }
 
     /// <summary>A line under the title, such as what the step asks for.</summary>
     [Parameter]
     public string? Description { get; set; }
+
+    /// <summary>An icon in place of the step's number, such as a cart, a truck and a card for a checkout. Screen readers
+    /// skip it. A completed step shows its check instead, and one with an <see cref="Error"/> its warning.</summary>
+    [Parameter]
+    public Icon? Icon { get; set; }
 
     /// <summary>Marks the step as done, with a check in place of its number. In a <see cref="TbStepper.Linear"/>
     /// stepper, people can go back to a completed step. A step people leave with the stepper's Next button counts as
@@ -81,7 +87,8 @@
     /// <summary>The step's content, shown while it is the current step: under the step in a
     /// <see cref="TbStepper.Vertical"/> stepper, and under the row of steps in a horizontal one. It's removed when
     /// people go to another step, unless the stepper has <see cref="TbStepper.KeepAlive"/>. A
-    /// <see cref="TbForm"/> in it is checked before the stepper's Next or Finish button moves on.</summary>
+    /// <see cref="TbForm"/> in it, other than one in a dialog, drawer or popover, is checked before the stepper's Next
+    /// or Finish button moves on.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
@@ -101,6 +108,11 @@
         builder.AddComponentParameter(1, nameof(StepPanel.Step), this);
         builder.CloseComponent();
     };
+
+    // Whether Enter in a form of this step presses the stepper's Next or Finish button.
+    internal bool TakesEnter => Stepper!.ShowsNavigation;
+
+    internal Task GoOnAsync() => Stepper!.NextAsync();
 
     private bool IsCurrent => Stepper!.Current == StepKey;
 
@@ -128,6 +140,10 @@
             else if (Done)
             {
                 <TbIcon Icon="BuiltInIcons.Check" Size="Size.Small" />
+            }
+            else if (Icon is { } icon)
+            {
+                <TbIcon Icon="icon" Size="Size.Small" />
             }
         </span>
         <span class="tb-stepper__text">

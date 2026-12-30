@@ -8072,8 +8072,9 @@
         font-weight: var(--tb-font-weight-semibold);
     }
 
-    /* A step shows its number until it is done or has an error, which show an icon instead. */
-    .tb-stepper__step:not(.tb-stepper__step--completed, .tb-stepper__step--error) .tb-stepper__indicator::before {
+    /* A step without an icon of its own shows its number until it is done or has an error, which show one instead. */
+    .tb-stepper__step:not(.tb-stepper__step--completed, .tb-stepper__step--error, .tb-stepper__step--icon)
+        .tb-stepper__indicator::before {
         content: counter(tb-step);
     }
 

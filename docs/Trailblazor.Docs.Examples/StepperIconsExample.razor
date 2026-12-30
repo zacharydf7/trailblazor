@@ -1,0 +1,28 @@
+@* With no ActiveKey, the stepper keeps the step itself and starts on the first one. *@
+<TbStepper ShowNavigation AriaLabel="Gear checkout">
+    <ChildContent>
+        <TbStep Title="Cart" Icon="ExampleIcons.Cart">
+            <TbText>One tent and two sleeping pads.</TbText>
+        </TbStep>
+        <TbStep Title="Delivery" Icon="ExampleIcons.Truck">
+            <TbForm>
+                <TbTextField Label="Street" Required @bind-Value="_street" />
+                <TbTextField Label="Town" Required @bind-Value="_town" />
+            </TbForm>
+        </TbStep>
+        <TbStep Title="Payment" Icon="ExampleIcons.Card">
+            <TbForm>
+                <TbTextField Label="Name on the card" Required @bind-Value="_payer" />
+            </TbForm>
+        </TbStep>
+    </ChildContent>
+    <CompletedContent>
+        <TbAlert Tone="Tone.Success" Title="Gear ordered">It's on its way to @_street, @_town.</TbAlert>
+    </CompletedContent>
+</TbStepper>
+
+@code {
+    private string? _street;
+    private string? _town;
+    private string? _payer;
+}

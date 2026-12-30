@@ -58,8 +58,10 @@
             <li>
                 Pressing Enter in a single-line field submits the form, as in any HTML form, so a one-field prompt such
                 as a search needs no key handling. A form with no submit button submits this way only when it has a
-                single such field. A text field's <code>OnEnter</code> runs on Enter too, in a form or outside one,
-                after the value updates.
+                single such field. In a step of a <a href="components/stepper#wizard">stepper</a> with
+                <code>ShowNavigation</code>, Enter in a form with no submit button inside it does what Next or Finish
+                does instead. A text field's <code>OnEnter</code> runs on Enter too, in a form or outside one, after the
+                value updates.
             </li>
             <li>
                 <code>AutoFocus</code> moves focus to a field as it appears, on a static page too. Use it on one field at

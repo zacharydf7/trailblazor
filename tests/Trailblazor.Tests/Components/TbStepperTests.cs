@@ -393,6 +393,166 @@ public class TbStepperTests : BunitContext
     }
 
     [Fact]
+    public async Task Render_ShouldStartOnTheFirstStepThatIsntDisabled_WhenNoActiveKeyIsGiven()
+    {
+        List<string?> moves = [];
+        var announcer = Render<AnnouncerHost>();
+        var cut = Render<TbStepper>(parameters => parameters.Add(stepper => stepper.AriaLabel, "Sign-up")
+            .Add(stepper => stepper.ShowNavigation, true).Add(stepper => stepper.ActiveKeyChanged, moves.Add)
+            .AddChildContent<TbStep>(step => step.Add(s => s.Title, "Account").Add(s => s.Disabled, true))
+            .AddChildContent<TbStep>(step => step.Add(s => s.Title, "Profile").AddChildContent("Add a photo"))
+            .AddChildContent<TbStep>(step => step.Add(s => s.Title, "Plan").AddChildContent("Pick a plan")));
+        var stepper = cut.Tb().Stepper("Sign-up");
+        Assert.Equal(("Profile", "Add a photo"),
+            (stepper.Current, cut.Find("ol + [data-part=content]").TextContent.Trim()));
+        Assert.Empty(announcer.FindAll("[role=status] p"));
+
+        await stepper.NextAsync();
+        cut.Render(parameters => parameters.Add(shown => shown.AriaLabel, "Sign-up"));
+
+        Assert.Equal(("Plan", "Pick a plan"),
+            (stepper.Current, cut.Find("ol + [data-part=content]").TextContent.Trim()));
+        Assert.Equal(["Plan"], moves);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Render_ShouldStartOnceItCan_WhenEveryStepWasDisabledOrTheStepperWasReadOnly(bool readOnly)
+    {
+        void Show(ComponentParameterCollectionBuilder<TbStepper> parameters, bool loading) => parameters
+            .Add(stepper => stepper.ShowNavigation, true).Add(stepper => stepper.ReadOnly, loading && readOnly)
+            .Add(stepper => stepper.ChildContent, builder =>
+            {
+                foreach (var title in new[] { "Account", "Plan" })
+                {
+                    builder.OpenComponent<TbStep>(0);
+                    builder.AddComponentParameter(1, nameof(TbStep.Title), title);
+                    builder.AddComponentParameter(2, nameof(TbStep.Disabled), loading && !readOnly);
+                    builder.AddComponentParameter(3, nameof(TbStep.ChildContent),
+                        (RenderFragment)(content => content.AddContent(0, $"Fill in {title}")));
+                    builder.CloseComponent();
+                }
+            });
+        var cut = Render<TbStepper>(parameters => Show(parameters, loading: true));
+        Assert.Empty(cut.FindAll("[aria-current], [data-part=content], [data-part=next]"));
+
+        cut.Render(parameters => Show(parameters, loading: false));
+
+        Assert.Equal("Fill in Account", cut.Find("ol + [data-part=content]").TextContent.Trim());
+        Assert.Single(cut.FindAll("[aria-current]"));
+        Assert.Single(cut.FindAll("[data-part=next]"));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Render_ShouldHaveNoCurrentStep_WhenActiveKeyIsNullOrTheStepperIsReadOnly(bool bound)
+    {
+        var cut = Render<TbStepper>(parameters =>
+        {
+            parameters.AddChildContent<TbStep>(step => step.Add(s => s.Title, "Sent").AddChildContent("On its way"));
+            if (bound)
+            {
+                parameters.Add(stepper => stepper.ActiveKey, null);
+            }
+            else
+            {
+                parameters.Add(stepper => stepper.ReadOnly, true);
+            }
+        });
+
+        Assert.Empty(cut.FindAll("[aria-current], [data-part=content]"));
+    }
+
+    [Fact]
+    public void Render_ShouldShowTheIconUntilTheStepIsDoneOrHasAnError_WhenAStepHasOne()
+    {
+        var cart = new Icon("<path d=\"M3 3h18v18H3z\" />");
+        var cut = Render<TbStepper>(parameters => parameters
+            .AddChildContent<TbStep>(step => step.Add(s => s.Title, "Cart").Add(s => s.Icon, cart))
+            .AddChildContent<TbStep>(step => step.Add(s => s.Title, "Delivery").Add(s => s.Icon, cart)
+                .Add(s => s.Completed, true))
+            .AddChildContent<TbStep>(step => step.Add(s => s.Title, "Payment").Add(s => s.Icon, cart)
+                .Add(s => s.Error, "Card declined"))
+            .AddChildContent<TbStep>(step => step.Add(s => s.Title, "Review")));
+
+        var steps = cut.FindAll("[data-part=step]");
+        Assert.Equal([true, false, false], steps.Take(3).Select(step =>
+            step.QuerySelector("[data-part=indicator]")!.InnerHtml.Contains("M3 3h18v18H3z")));
+        Assert.All(steps.Take(3), step => Assert.Single(step.QuerySelectorAll("[data-part=indicator] svg")));
+        // The stylesheet numbers the steps without this class.
+        Assert.Equal([true, true, true, false], steps.Select(step => step.ClassList.Contains("tb-stepper__step--icon")));
+    }
+
+    [Fact]
+    public async Task Enter_ShouldDoWhatNextAndFinishDo_WhenAStepHasAForm()
+    {
+        var finished = 0;
+        var submitted = 0;
+        var cut = Render<TbStepper>(parameters => parameters.Add(stepper => stepper.AriaLabel, "Sign-up")
+            .Add(stepper => stepper.ShowNavigation, true).Add(stepper => stepper.OnFinish, () => finished++)
+            .AddChildContent<TbStep>(step => step.Add(s => s.Title, "Account").AddChildContent<TbForm>(form => form
+                .Add(f => f.OnValidSubmit, () => submitted++)
+                .AddChildContent<TbTextField<string>>(field => field.Add(f => f.Label, "Name")
+                    .Add(f => f.Required, true))))
+            .AddChildContent<TbStep>(step => step.Add(s => s.Title, "Plan").AddChildContent<TbForm>()));
+        var stepper = cut.Tb().Stepper("Sign-up");
+
+        await cut.Find("form [data-part=enter]").ClickAsync();
+        Assert.Equal(("Account", "Name is required."),
+            (stepper.Current, cut.Find("[data-part=error]").TextContent.Trim()));
+        await cut.Tb().TextField("Name").EnterAsync("Ada");
+        await cut.Find("form [data-part=enter]").ClickAsync();
+        Assert.Equal(("Plan", 0), (stepper.Current, finished));
+        await cut.Find("form [data-part=enter]").ClickAsync();
+
+        Assert.Equal((1, 0), (finished, submitted));
+    }
+
+    [Fact]
+    public void Enter_ShouldPressTheFormsOwnButton_WhenItHasOne()
+    {
+        var cut = Render<TbStepper>(parameters => parameters.Add(stepper => stepper.ShowNavigation, true)
+            .AddChildContent<TbStep>(step => step.Add(s => s.Title, "Account").AddChildContent<TbForm>(form => form
+                .AddChildContent<TbButton>(button => button.Add(b => b.Type, ButtonType.Submit)
+                    .AddChildContent("Check the name")))));
+
+        // Browsers press a form's first submit button for Enter.
+        Assert.Equal("Check the name", cut.Find("form [type=submit]").TextContent.Trim());
+    }
+
+    [Theory]
+    [InlineData("no buttons")]
+    [InlineData("dialog")]
+    [InlineData("popover")]
+    public void Enter_ShouldBeLeftToTheForm_WhenItIsntPartOfAStepWithButtons(string place)
+    {
+        var cut = Render<TbStepper>(parameters => parameters.Add(stepper => stepper.ShowNavigation, place != "no buttons")
+            .AddChildContent<TbStep>(step =>
+            {
+                step.Add(s => s.Title, "Account");
+                switch (place)
+                {
+                    case "dialog":
+                        step.AddChildContent<TbDialog>(dialog => dialog.Add(d => d.Title, "Add a guest")
+                            .Add(d => d.Open, true).AddChildContent<TbForm>());
+                        break;
+                    case "popover":
+                        step.AddChildContent<TbPopover>(popover => popover.Add(p => p.Open, true)
+                            .Add(p => p.Label, "Add a guest").AddChildContent<TbForm>());
+                        break;
+                    default:
+                        step.AddChildContent<TbForm>();
+                        break;
+                }
+            }));
+
+        Assert.Single(cut.FindAll("form"));
+        Assert.Empty(cut.FindAll("[data-part=enter]"));
+    }
+
+    [Fact]
     public void Navigation_ShouldFollowTheSteps_WhenTheAppDisablesTheLastOne()
     {
         var cut = RenderSteps("Profile");

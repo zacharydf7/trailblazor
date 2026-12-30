@@ -8,7 +8,8 @@ Familiar apps: the checkout steps of a shop, and the setup of a new phone
 
 - [x] Tab moves between the steps people can go to, and skips the ones they can't, which aren't buttons. `StepperTests.Stepper_ShouldSkipTheStepsAheadWithTab_WhenItIsLinear`
 - [x] Enter or Space on a finished step goes back to it, and focus stays on it. `StepperTests.Stepper_ShouldGoBackToAFinishedStepAndKeepFocusOnIt_WhenEnterIsPressed`
-
+- [x] With `ShowNavigation`, Enter in a single-line field of a step's `TbForm` does what Next or Finish does, including its check of the form, so people needn't Tab to the button. `StepperTests.Wizard_ShouldFinish_WhenOnlyTheKeyboardIsUsed`, `TbStepperTests.Enter_ShouldDoWhatNextAndFinishDo_WhenAStepHasAForm`
+- [x] A form with a submit button inside it keeps Enter for it. Enter is also left to a form in a stepper without `ShowNavigation`, or in a dialog, drawer or popover declared in a step. `TbStepperTests.Enter_ShouldPressTheFormsOwnButton_WhenItHasOne`, `TbStepperTests.Enter_ShouldBeLeftToTheForm_WhenItIsntPartOfAStepWithButtons`
 - [x] In a `ReadOnly` stepper, Tab skips every step, since none is a button, and the Playwright helper reads the current step but refuses a move. `StepperTests.Helper_ShouldReadTheCurrentStepButRefuseAMove_WhenTheStepperIsReadOnly`
 
 ## Pointer
@@ -23,6 +24,9 @@ Familiar apps: the checkout steps of a shop, and the setup of a new phone
 - [x] On a phone, or wherever a horizontal stepper's steps get narrow, each title goes under its number, so it can use the step's whole width. `StepperTests.Stepper_ShouldPutEachTitleUnderItsNumber_WhenTheScreenIsAPhone`, `StepperTests.Stepper_ShouldPutEachTitleUnderItsNumber_WhenSixStepsShareAMidWidth`
 - [x] Each step's number lines up with its title's first line, and the line to the next step runs through the number, so a step with a longer note doesn't sit lower than the rest. `StepperTests.Stepper_ShouldLineUpEveryNumberWithItsTitle_WhenOneStepsNoteWraps`
 - [x] A vertical stepper squeezed beside other content in a row breaks its titles only between words. `StepperTests.Stepper_ShouldBreakTitlesOnlyBetweenWords_WhenVerticalInARow`
+- [x] Without an `ActiveKey`, the stepper starts on the first step that isn't disabled, once there is one, and keeps the step itself. `TbStepperTests.Render_ShouldStartOnTheFirstStepThatIsntDisabled_WhenNoActiveKeyIsGiven`, `TbStepperTests.Render_ShouldStartOnceItCan_WhenEveryStepWasDisabledOrTheStepperWasReadOnly`
+- [x] With `ActiveKey` bound to null, or in a `ReadOnly` stepper without one, no step is current. `TbStepperTests.Render_ShouldHaveNoCurrentStep_WhenActiveKeyIsNullOrTheStepperIsReadOnly`
+- [x] A step's `Icon` takes its number's place until the step is completed or has an error. `TbStepperTests.Render_ShouldShowTheIconUntilTheStepIsDoneOrHasAnError_WhenAStepHasOne`
 - [x] Clicking the current step does nothing. `TbStepperTests.StepButton_ShouldDoNothing_WhenItIsTheCurrentStep`
 - [x] With `ShowNavigation`, Back, Next and Finish move through the steps, a step left with Next counts as completed, and Finish raises `OnFinish` and shows `CompletedContent` in place of the content and buttons. `TbStepperTests.Navigation_ShouldMoveThroughTheStepsAndShowTheCompletedContent_WhenItsButtonsArePressed`
 - [x] A vertical stepper puts the buttons in the current step's content. `TbStepperTests.Navigation_ShouldSitInTheCurrentStepsContent_WhenTheStepperIsVertical`

@@ -34,6 +34,14 @@ public static class ExampleIcons
 
     public static Icon Pencil { get; } = new("<path d=\"M4 17 15 6l3 3L7 20H4zM16 5l2-2 3 3-2 2z\" />");
 
+    public static Icon Cart { get; } = new("<path d=\"M2 4h3l.8 3H21l-2 8H7.6L4 6H2zM9 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"
+        + "m8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z\" />");
+
+    public static Icon Truck { get; } = new("<path d=\"M2 6h12v9H2zm13 3h4l3 3v3h-7zM7 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"
+        + "m10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z\" />");
+
+    public static Icon Card { get; } = new("<path fill-rule=\"evenodd\" d=\"M3 5h18v14H3zm2 6v6h14v-6z\" />");
+
     public static Icon Trail { get; } = new("<path d=\"M12 3 4 21h3l5-11 5 11h3z\" />");
 
     public static Icon Minus { get; } = new("<path d=\"M5 11h14v2H5z\" />");

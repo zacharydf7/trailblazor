@@ -11534,7 +11534,9 @@ public static class ExampleCatalog
             Api = [typeof(TbForm), typeof(TbLeaveGuard), typeof(LeaveGuardLabels)],
             Keyboard =
             [
-                new(["Enter"], "In a single-line field, submits the form through its submit button."),
+                new(["Enter"], "In a single-line field, submits the form through its submit button. In a step of a "
+                    + "[stepper](components/stepper#wizard) with `ShowNavigation`, a form with no submit button inside "
+                    + "it does what Next or Finish does instead."),
             ],
             Labeling =
             [
@@ -11649,6 +11651,12 @@ public static class ExampleCatalog
             ],
             Target = new("form", "Trip sign-up"),
             Blocks = ["tb-form"],
+            DataParts =
+            [
+                new("enter", "Only in a step of a stepper with `ShowNavigation`: a visually hidden submit button after "
+                    + "the form's content. Enter presses it, to do what Next or Finish does, when the form has no "
+                    + "submit button inside it."),
+            ],
             Scenario = new("complete-form", "it signs up with nothing filled in and reads each field's error, fills "
                 + "in the fields and signs up again, and checks the line the app shows each time."),
             TestingTips =
@@ -24239,12 +24247,23 @@ public static class ExampleCatalog
                 new("basic", "Steps", "`@bind-ActiveKey` holds the `Key` of the step people are on, which defaults to "
                     + "the step's `Title`. Here the app shows each step's text under the stepper, and its own Back and "
                     + "Next buttons change `ActiveKey`. `Completed` puts a check in place of a step's number, and "
-                    + "people can go back to a completed step.", typeof(StepperExample)),
+                    + "people can go back to a completed step.\n\n"
+                    + "Without `ActiveKey`, the stepper keeps the step itself and starts on the first one that isn't "
+                    + "disabled, as the one under [Icons](components/stepper#icons) does; a `ReadOnly` one has no "
+                    + "current step. With `ActiveKey` set or bound to null, or to a key no step has, no step is "
+                    + "current, so no content or buttons show.", typeof(StepperExample)),
                 new("wizard", "Wizard", "`ShowNavigation` adds Back, Next and Finish buttons under the current step's "
-                    + "content, which is the step's `ChildContent`. Next and Finish first check a `TbForm` in the step "
-                    + "and stay on a step whose form is invalid, with focus on its first invalid field. A step people "
-                    + "leave with Next counts as completed. After Finish, `OnFinish` runs and `CompletedContent` takes "
-                    + "the place of the content and buttons.", typeof(StepperWizardExample)),
+                    + "content, which is the step's `ChildContent`.\n\n"
+                    + "- Next and Finish first check a `TbForm` in the step and stay on a step whose form is invalid, "
+                    + "with focus on its first invalid field. A form in a dialog, drawer or popover inside the step isn't "
+                    + "checked.\n"
+                    + "- Enter in a single-line field of that form does what Next or Finish does, unless the form has "
+                    + "a submit button inside it.\n"
+                    + "- A step people leave with Next counts as completed.\n"
+                    + "- After Finish, `OnFinish` runs and `CompletedContent` takes the place of the content and "
+                    + "buttons.", typeof(StepperWizardExample)),
+                new("icons", "Icons", "`Icon` shows an icon in place of a step's number, until the step is completed "
+                    + "or has an error.", typeof(StepperIconsExample)),
                 new("keep-alive", "Keeping what's in a step", "Only the current step's content is rendered, so going "
                     + "to another step loses whatever the app hasn't bound, such as an open accordion or text typed in "
                     + "an unbound field. A file is lost even when its field is bound: its name still shows, but "
@@ -24284,7 +24303,9 @@ public static class ExampleCatalog
             Keyboard =
             [
                 new(["Tab"], "Moves between the steps people can go to, each its own tab stop."),
-                new(["Enter", "Space"], "Goes to the focused step."),
+                new(["Enter", "Space"], "Goes to the focused step.") { When = "On a step" },
+                new(["Enter"], "Does what Next or Finish does, unless the form has a submit button inside it.")
+                    { When = "In a single-line field of a step's `TbForm`, with `ShowNavigation`" },
             ],
             Labeling =
             [
@@ -24293,7 +24314,7 @@ public static class ExampleCatalog
                 "Each step's button is named by what it shows: its title, its \"Optional\" note, description and "
                     + "error, then \"Completed\" for a finished step. `Labels.Optional` and `Labels.Completed` "
                     + "replace those words. A step that isn't a button, such as every step of a `ReadOnly` stepper, "
-                    + "reads the same words as text.",
+                    + "reads the same words as text. Screen readers skip a step's `Icon`.",
                 "With `ShowNavigation`, the buttons say \"Back\", \"Next\" and \"Finish\", or `Labels.Back`, "
                     + "`Labels.Next` and `Labels.Finish`.",
             ],
@@ -24336,8 +24357,8 @@ public static class ExampleCatalog
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
             [
-                "It renders as plain HTML. Its step buttons, and the Back, Next and Finish buttons, start working "
-                    + "once the page is interactive; until then no step's form is checked.",
+                "It renders as plain HTML. Its step buttons, the Back, Next and Finish buttons, and Enter in place of "
+                    + "Next or Finish start working once the page is interactive; until then no step's form is checked.",
             ],
             Notes =
             [
@@ -24354,7 +24375,7 @@ public static class ExampleCatalog
                 new("step", "One step."),
                 new("step-button", "The button that goes to a step."),
                 new("step-header", "A step people can't go to, which is every step of a `ReadOnly` stepper."),
-                new("indicator", "A step's number, or its check or warning."),
+                new("indicator", "A step's number or `Icon`, or its check or warning."),
                 new("title", "A step's title."),
                 new("description", "The line under a step's title."),
                 new("optional", "The note that a step can be skipped."),
@@ -24387,6 +24408,9 @@ public static class ExampleCatalog
                 "`NextAsync()`, `BackAsync()` and `FinishAsync()` press the navigation's buttons and, in Playwright, "
                     + "wait until the stepper has answered. A form or `CanChange` can keep the step, so read the "
                     + "current step afterward.",
+                "To test Enter in a step's field, press it in Playwright with `page.Keyboard.PressAsync(\"Enter\")`; "
+                    + "in bUnit, call `NextAsync()` or `FinishAsync()`. A form's `SubmitAsync()` submits the form and "
+                    + "doesn't move the stepper on.",
                 "With `KeepAlive`, `[data-part=content]` matches the content of each step people have been to, so find "
                     + "the current step's with `[data-part=content]:not([hidden])`.",
             ],
@@ -24394,8 +24418,9 @@ public static class ExampleCatalog
             [
                 "With a `TelemetryName`, such as `\"checkout-steps\"`, it counts `trailblazor.control.shown` as it "
                     + "first renders and `trailblazor.control.used` with the action `go_to_step` each time a person "
-                    + "chooses another step, `go_back`, `go_forward` or `finish` for the navigation's buttons, and "
-                    + "`refuse` when `CanChange` keeps the step. Step titles and keys are never recorded.",
+                    + "chooses another step, `go_back`, `go_forward` or `finish` for the navigation's buttons, or for "
+                    + "Enter in place of Next or Finish, and `refuse` when `CanChange` keeps the step. Step titles and "
+                    + "keys are never recorded.",
             ],
         },
         new("pagination", "Pagination", ExampleCategory.Navigation,

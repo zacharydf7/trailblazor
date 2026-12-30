@@ -3,6 +3,8 @@
 *REMOVED*Trailblazor.TbSortable<TItem>.Group.set -> void
 *REMOVED*Trailblazor.TbSortable<TItem>.ListId.get -> string?
 *REMOVED*Trailblazor.TbSortable<TItem>.ListId.set -> void
+Trailblazor.TbStep.Icon.get -> Trailblazor.Icon?
+Trailblazor.TbStep.Icon.set -> void
 const Trailblazor.TbStrings.CascaderEmpty = "Cascader.Empty" -> string!
 const Trailblazor.TbStrings.CommandPaletteSearchFailed = "CommandPalette.SearchFailed" -> string!
 const Trailblazor.TbStrings.DataGridFilterBlank = "DataGrid.FilterBlank" -> string!
@@ -39,6 +41,7 @@ override Trailblazor.SchedulerLoadFailure.GetHashCode() -> int
 override Trailblazor.SchedulerLoadFailure.ToString() -> string!
 override Trailblazor.TbCopyButton.SetParametersAsync(Microsoft.AspNetCore.Components.ParameterView parameters) -> System.Threading.Tasks.Task!
 override Trailblazor.TbDialogActions.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
+override Trailblazor.TbStepper.SetParametersAsync(Microsoft.AspNetCore.Components.ParameterView parameters) -> System.Threading.Tasks.Task!
 override Trailblazor.VirtualListLabels.Equals(object? obj) -> bool
 override Trailblazor.VirtualListLabels.GetHashCode() -> int
 override Trailblazor.VirtualListLabels.ToString() -> string!
