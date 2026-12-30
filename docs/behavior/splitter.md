@@ -28,6 +28,7 @@ Familiar apps: VS Code's sidebar and panel, the navigation pane in File Explorer
 - [x] A click on the grip opens its menu without resizing, even if it wanders a few pixels. `SplitterDragTests.Splitter_ShouldOpenTheMenuWithoutResizing_WhenAClickOnTheGripWandersAFewPixels`
 - [x] The grip's menu makes the pane larger, smaller, collapsed or restored. `SplitterTests.Splitter_ShouldResizeAndCollapseThePane_WhenTheGripsMenuIsClicked`, `TbSplitterTests.Grip_ShouldRestoreTheLastPane_WhenThePaneBeforeItCanCollapseToo`
 - [x] The menu's steps turn off at a limit or while a neighbor is collapsed. `TbSplitterTests.Render_ShouldDisableTheGripsSteps_WhenAPaneIsAtItsLimitOrCollapsed`
+- [x] `MinPixels` and `MaxPixels` stop a drag and the keys at those pixels at any width with room for them, and turn off the grip menu's steps there. `SplitterDragTests.Splitter_ShouldStopAtThePixelLimits_WhenDraggedAndKeyedAtTwoWidths`, `TbSplitterTests.MinPixels_ShouldTurnOffTheGripsSmallerStep_WhenThePaneIsAtIt`, `TbSplitter.razor`
 - [x] Hover highlights the line and shows a resize cursor. `trailblazor.css`
 - [x] With a `PersistenceKey`, the layout comes back after a reload. `SplitterTests.Splitter_ShouldKeepTheLayout_WhenThePageIsReloadedWithAPersistenceKey`
 - [x] When the key arrives or changes after the splitter first shows, the splitter reads and saves the layout under the new key from then on. `TbSplitterTests.PersistenceKey_ShouldReadAndSaveUnderTheNewKey_WhenTheKeyArrivesOrChangesLater`
@@ -42,6 +43,8 @@ Familiar apps: VS Code's sidebar and panel, the navigation pane in File Explorer
 ## Narrow widths
 
 - [x] With `StackBelow`, a splitter narrower than that breakpoint's width shows its panes one under the other, with a line where each separator was and nothing to drag, and side by side again, at the sizes it had, once it is wide. `SplitterTests.Splitter_ShouldStackItsPanesWithNothingToDrag_WhenItIsNarrowerThanStackBelow`, `TbSplitterTests.Render_ShouldGiveTheScriptTheBreakpointsWidth_WhenGivenStackBelow`
+- [x] Limits in pixels hold as the window changes, from the first paint on, with the other panes giving up or filling the room, even one dragged down to nothing. Where the panes' `MinPixels` don't all fit, they share the room in proportion, and every pane still fits. The sizes the user chose come back when there is room again, also after other panes were resized. `SplitterTests.Splitter_ShouldFillTheRestWithThePaneDraggedToNothing_WhenTheWindowGetsWider`, `TbSplitterTests.MinPixels_ShouldLeaveRoomForEveryPane_WhenAPaneHasAMinSizeToo`, `TbSplitterTests.Resize_ShouldKeepTheSizeOfAPaneHeldAtItsMaxPixels_WhenOtherPanesAreResized`, `SplitterTests.Splitter_ShouldShareTheRoomThenGoBackToItsSizes_WhenItIsTooNarrowForThePixelLimits`, `TbSplitterTests.MinPixelsAndMaxPixels_ShouldLimitThePanes_WhenTheBrowserReportsTheirLength`, `TbSplitterTests.MinPixelsAndMaxPixels_ShouldLimitThePanesInCss_WhenNoLengthIsKnownYet`
+- [x] A stacked splitter's panes have no limits in pixels. `SplitterTests.Splitter_ShouldLiftThePixelLimits_WhenItStacks`
 - [x] A stacked splitter keeps the height it has: its panes are at least as tall as what they hold, and it scrolls when they need more. `SplitterTests.Splitter_ShouldStackItsPanesWithNothingToDrag_WhenItIsNarrowerThanStackBelow`
 - [x] Visually hidden text in a pane doesn't make the page scroll past the splitter, stacked or not. `ScrollingPartsTests.Stylesheets_ShouldPositionEachPart_WhenItScrollsOrClips`
 - [x] A `Vertical` splitter that is a stacked pane's own child stacks with it, and a collapsed pane takes no room while stacked. `SplitterTests.Splitter_ShouldStackAVerticalSplitterInsideAndHideACollapsedPane_WhenItsOuterSplitterStacks`
@@ -51,6 +54,7 @@ Familiar apps: VS Code's sidebar and panel, the navigation pane in File Explorer
 ## Focus
 
 - [x] Each separator is one tab stop. `TbSplitterPane.razor`
+- [x] A separator's `aria-valuenow`, `aria-valuemin` and `aria-valuemax` count limits in pixels, turned into percent of the splitter as it is now, though `aria-valuemin` stays 0 for a pane that can collapse. A splitter that turns vertical counts them from its height. `SplitterTests.Splitter_ShouldMeasureItsHeight_WhenItTurnsVertical`, `TbSplitterTests.MinPixelsAndMaxPixels_ShouldLimitThePanes_WhenTheBrowserReportsTheirLength`
 - [x] The grip stays out of the tab order, since the separator's keys do the same. `TbSplitterTests.Render_ShouldGiveEachSeparatorAGripMenuOutOfTheTabOrder_WhenGivenPanes`
 - [x] `Labels` replaces the separator's and grip's names, the grip menu's items and the name of a pane with no `Label`. `TbSplitterTests.Labels_ShouldWordTheSeparatorsAndTheirMenus_WhenGiven`
 - [x] Pressing a separator focuses it, and only keyboard focus highlights it. `SplitterDragTests.Separator_ShouldShowAHighlightOnlyForKeyboardFocus_WhenPressedThenGivenAKeyOrTabbedBackTo`

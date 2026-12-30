@@ -8584,6 +8584,19 @@ public static class ExampleCatalog
                     + "and `MaxSize`. A pane with no `Size` shares what's left. `Collapsible` lets a pane close, and "
                     + "`@bind-Collapsed` closes it from code. A splitter can sit inside a pane. Drag a separator or "
                     + "its grip to resize, in right-to-left layouts too.", typeof(SplitterExample)),
+                new("pixels", "Limits in pixels", "A pane sized in percent can get too narrow to read in a small window, "
+                    + "and wider than it needs to be in a large one. `MinPixels` and `MaxPixels` limit a pane's width, "
+                    + "or its height when `Vertical`, in pixels. They work beside `MinSize` and `MaxSize`, and the "
+                    + "stricter limit counts. They hold as the window changes too: here, the list of huts stays "
+                    + "between 180 and 300 pixels wide. Drag the frame's corner to see it happen.\n\n"
+                    + "- `Size`, `SizeChanged` and a saved layout stay in percent. A pane goes back to its `Size` "
+                    + "once that is within its limits again.\n"
+                    + "- When there isn't room for every pane's `MinPixels`, those panes share what there is in "
+                    + "proportion to their `MinPixels`.\n"
+                    + "- Leave one pane without `MaxPixels` to fill the rest. If every open pane has one, none of them "
+                    + "counts.\n"
+                    + "- While `StackBelow` has the panes stacked, limits in pixels don't apply.",
+                    typeof(SplitterPixelsExample)),
                 new("vertical", "Vertical", "`Vertical` puts the panes one above the other, still resizable. Its "
                     + "parent needs a set height.", typeof(SplitterVerticalExample)),
                 new("stacking", "Stacking when narrow", "`StackBelow` names a breakpoint, such as `Breakpoint.Sm` for "
@@ -8626,8 +8639,10 @@ public static class ExampleCatalog
             ],
             Announcements =
             [
-                "On each separator, `aria-valuenow` gives the size of the pane before it in percent, and "
-                    + "`aria-controls` points to that pane.",
+                "On each separator, `aria-valuenow` gives the size of the pane before it in percent, "
+                    + "`aria-valuemin` and `aria-valuemax` its limits, and `aria-controls` points to that pane. "
+                    + "For a `Collapsible` pane, `aria-valuemin` is 0. Limits in pixels show as percent, worked out "
+                    + "again each time the splitter's size changes.",
             ],
             Accessibility =
             [
@@ -8651,7 +8666,9 @@ public static class ExampleCatalog
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
             [
-                "The panes render at their sizes. Resizing starts working once the page is interactive.",
+                "The panes render at their sizes, within their limits, including those in pixels. Resizing starts "
+                    + "working once the page is interactive, and only then do a separator's ARIA values include limits "
+                    + "in pixels.",
                 "Panes stay side by side until the page is interactive. `StackBelow` stacks them only then, so on a "
                     + "static page they never stack.",
             ],
@@ -8687,7 +8704,11 @@ public static class ExampleCatalog
                     + ".ChooseAsync(\"Make Trails larger\")`, returns once your `SizeChanged` has run.",
                 "A stacked splitter has no separators, so resize it in a test at a width above `StackBelow`.",
                 "After changing the viewport, wait for `data-stacked` on `[data-part=splitter]` to be set or gone.",
+                "With limits in pixels, also wait for the separator's `aria-valuemin` or `aria-valuemax` to show them "
+                    + "at the new width before resizing.",
                 "bUnit runs no script, so there a splitter never stacks.",
+                "bUnit has no pixels, so there `ResizeAsync()` ignores `MinPixels` and `MaxPixels`. Check those in "
+                    + "Playwright.",
             ],
             Telemetry =
             [

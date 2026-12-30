@@ -15,8 +15,8 @@
              data-toggles="@Splitter.ToggleTarget(before)?.Id"
              aria-label="@Format(Splitter.Labels.Resize, TbStrings.SplitterResize, before)"
              aria-valuenow="@Whole(Splitter.Percent(before))"
-             aria-valuemin="@(before.Collapsible ? "0" : Whole(Splitter.InOpenSpace(before.MinSize)))"
-             aria-valuemax="@Whole(Splitter.InOpenSpace(before.MaxSize))">
+             aria-valuemin="@(before.Collapsible ? "0" : Whole(Splitter.Least(before)))"
+             aria-valuemax="@Whole(Splitter.Most(before))">
         </div>
         <TbMenu Class="tb-splitter__grip" data-part="grip">
             <Trigger>
@@ -45,9 +45,9 @@
     </div>
 }
 @* A collapsed pane is inert, so nothing in it can be reached, even what its own styles make visible. *@
-<div @attributes="AdditionalAttributes" id="@Id" data-part="pane" data-min="@Round(Splitter.InOpenSpace(MinSize))"
-     data-max="@Round(Splitter.InOpenSpace(MaxSize))" inert="@IsCollapsed"
-     data-collapsed="@(IsCollapsed ? "" : null)" style="@($"flex-grow: {Round(Splitter.Share(this))}; {Style}")"
+<div @attributes="AdditionalAttributes" id="@Id" data-part="pane" data-min="@Round(Splitter.Least(this))"
+     data-max="@Round(Splitter.Most(this))" inert="@IsCollapsed" data-collapsed="@(IsCollapsed ? "" : null)"
+     style="@($"flex-grow: {Round(Splitter.Grow(this))};{Splitter.LimitStyle(this)} {Style}")"
      class="@ClassNames.Join("tb-splitter__pane", IsCollapsed ? "tb-splitter__pane--collapsed" : null, Class)">
     @ChildContent
 </div>
@@ -58,6 +58,7 @@
     private double? _sizeFromParent;
     private bool _collapsed;
     private bool _collapsedFromParent;
+    private (double? Least, double? Most) _pixelLimits;
 
     /// <summary>The pane's content, which can be another <see cref="TbSplitter"/>.</summary>
     [Parameter]
@@ -79,6 +80,23 @@
     /// <summary>The largest the user can make the pane, in percent. Defaults to 100.</summary>
     [Parameter]
     public double MaxSize { get; set; } = 100;
+
+    /// <summary>The smallest the pane gets, in pixels, such as the width a sidebar needs to be readable, or its height
+    /// in a <see cref="TbSplitter.Vertical"/> splitter. More than 0, or null for no limit. The larger of this and
+    /// <see cref="MinSize"/> counts. It holds as the window narrows too, when the other panes give up the room. In a
+    /// splitter too small for every pane's <see cref="MinPixels"/>, those panes share what there is in proportion to
+    /// their <see cref="MinPixels"/>. It doesn't apply while <see cref="TbSplitter.StackBelow"/> has the panes
+    /// stacked.</summary>
+    [Parameter]
+    public double? MinPixels { get; set; }
+
+    /// <summary>The largest the pane gets, in pixels, so a sidebar doesn't grow with a wide window. It's a height in a
+    /// <see cref="TbSplitter.Vertical"/> splitter. More than 0, or null for no limit. The smaller of this and
+    /// <see cref="MaxSize"/> counts, but never less than the pane's smallest size. It's ignored while every open pane
+    /// has one, since some pane has to fill the rest, and while <see cref="TbSplitter.StackBelow"/> has the panes
+    /// stacked.</summary>
+    [Parameter]
+    public double? MaxPixels { get; set; }
 
     /// <summary>Lets the pane collapse and restore with Enter on the separator after it, or with that separator's grip
     /// menu. A last pane uses the separator before it, which collapses it only if the pane before that can't collapse,
@@ -147,10 +165,23 @@
             Splitter.Refresh();
         }
 
+        // The splitter rendered before its panes got these, so it renders again to tell the script about them.
+        if ((MinPixels, MaxPixels) != _pixelLimits)
+        {
+            _pixelLimits = (MinPixels, MaxPixels);
+            Splitter!.Refresh();
+        }
+
         if (MinSize < 0 || MaxSize > 100 || MinSize > MaxSize)
         {
             throw new InvalidOperationException(
                 "A pane needs a MinSize from 0 to its MaxSize, and a MaxSize up to 100.");
+        }
+
+        if (MinPixels <= 0 || MaxPixels <= 0 || MinPixels > MaxPixels)
+        {
+            throw new InvalidOperationException(
+                "A pane's MinPixels and MaxPixels have to be more than 0, with MinPixels no larger than MaxPixels.");
         }
     }
 

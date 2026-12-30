@@ -54,11 +54,15 @@ export function attachSplitter(root, reporter) {
             }
         }
     };
-    const stackFrame = frames(root, stack);
-    const widths = watchSizes(() => stackFrame.request());
-    widths.observe(root);
-    const stackBelow = new MutationObserver(stack);
-    stackBelow.observe(root, { attributes: true, attributeFilter: ['data-stack-below'] });
+    const fit = () => {
+        stack();
+        measure();
+    };
+    const fitFrame = frames(root, fit);
+    const ownSize = watchSizes(() => fitFrame.request());
+    ownSize.observe(root);
+    const settings = new MutationObserver(fit);
+    settings.observe(root, { attributes: true, attributeFilter: ['class', 'data-stack-below', 'data-pixel-limits'] });
     stack();
     const vertical = () => root.classList.contains('tb-splitter--vertical');
     const panes = () => [...root.children].filter(child => child.dataset.part === 'pane');
@@ -66,12 +70,34 @@ export function attachSplitter(root, reporter) {
         const box = element.getBoundingClientRect();
         return vertical() ? box.height : box.width;
     };
+    const totalOf = lengths => lengths.reduce((sum, value) => sum + value, 0);
     const shares = () => {
         const lengths = panes().map(length);
-        const total = lengths.reduce((sum, value) => sum + value, 0);
+        const total = totalOf(lengths);
         return lengths.map(value => total > 0 ? value / total * 100 : 0);
     };
+    // The server turns limits in pixels into percent of the panes' combined length, so it's told each time that length
+    // changes. One report is on its way at a time, so a slow connection isn't flooded while the window is resized. A
+    // stacked splitter has nothing to limit, and one that isn't drawn has no length.
+    let measured = 0;
+    let measuring = false;
+    const measure = async () => {
+        const total = 'pixelLimits' in root.dataset && !('stacked' in root.dataset) ? totalOf(panes().map(length)) : 0;
+        if (measuring || total === 0 || Math.abs(total - measured) < 1) {
+            return;
+        }
+
+        measured = total;
+        measuring = true;
+        await callDotNet(reporter, 'OnMeasure', total).finally(() => {
+            measuring = false;
+        });
+        measure();
+    };
     const limit = (pane, name) => Number(pane.dataset[name]);
+    // A pane's flex-grow for its share, as the server's Grow gives it.
+    const grow = (pane, share) => 'pixelLimits' in root.dataset && !pane.hasAttribute('data-collapsed')
+        ? Math.max(share * 100, 1) : share;
     // Moves the separator's two panes by delta percent from the given shares, within both panes' limits.
     const move = (separator, from, delta) => {
         const list = panes();
@@ -89,7 +115,7 @@ export function attachSplitter(root, reporter) {
         next[before] = Math.max(first, 0);
         next[after] = pair - next[before];
         list.forEach((pane, index) => {
-            pane.style.flexGrow = String(next[index]);
+            pane.style.flexGrow = String(grow(pane, next[index]));
         });
         separator.setAttribute('aria-valuenow', String(Math.round(next[before])));
         return next;
@@ -252,8 +278,10 @@ export function attachSplitter(root, reporter) {
     });
     collapses.observe(root, { subtree: true, attributes: true, attributeFilter: ['data-collapsed'] });
 
-    // Marks that dragging and the keys work, which tests wait for.
-    root.dataset.ready = '';
+    // Marks that dragging and the keys work, within any limits in pixels, which tests wait for.
+    measure().then(() => {
+        root.dataset.ready = '';
+    });
     return {
         // The layout saved under the key, for the server to apply. Anything else under the key, such as a layout
         // from an older version or another splitter, is ignored.
@@ -282,9 +310,9 @@ export function attachSplitter(root, reporter) {
             }
         },
         dispose() {
-            stackFrame.cancel();
-            widths.disconnect();
-            stackBelow.disconnect();
+            fitFrame.cancel();
+            ownSize.disconnect();
+            settings.disconnect();
             root.removeAttribute('data-stacked');
             observer.disconnect();
             collapses.disconnect();

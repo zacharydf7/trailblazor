@@ -1,4 +1,5 @@
 @namespace Trailblazor
+@using System.Globalization
 @using Microsoft.JSInterop
 @using Trailblazor.Primitives
 @inherits TbComponentBase
@@ -8,6 +9,7 @@
 @* The script sets data-stacked while the splitter is narrower than data-stack-below, in pixels. *@
 <div @attributes="AdditionalAttributes" @ref="_root" data-part="splitter" data-report="@_reported" style="@Style"
      data-commits="@(RendererInfo.IsInteractive ? _commits : null)" data-stack-below="@StackWidth"
+     data-pixel-limits="@(HasPixelLimits ? "" : null)"
      class="@ClassNames.Join("tb-splitter", Vertical ? "tb-splitter--vertical" : null, Class)">
     <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
 </div>
@@ -35,6 +37,8 @@
     // The number of the browser's last resize report this render shows.
     private int _reported;
     private int _commits;
+    // The open panes' combined length in pixels, which the browser reports while a pane has a limit in pixels.
+    private double? _length;
     private bool _disposed;
 
     /// <summary>The <see cref="TbSplitterPane"/>s, two or more, with a separator between each pair.</summary>
@@ -101,7 +105,7 @@
         }
 
         _report = DotNetObjectReference.Create(new SplitterReport(DispatchExceptionAsync, OnResizeAsync, OnToggleAsync,
-            OnOrder, pane => _panes.Exists(each => each.Id == pane)));
+            OnOrder, OnMeasure, pane => _panes.Exists(each => each.Id == pane)));
         var handle = await module.InvokeAsync<IJSObjectReference?>("attachSplitter", _root, _report);
         if (handle is null)
         {
@@ -164,6 +168,11 @@
         return Math.Clamp(pane.CurrentSize ?? (unsized == 0 ? 0 : left / unsized), pane.MinSize, pane.MaxSize);
     }
 
+    // A pane's part as its flex-grow gives it. Beside a pane at its MaxPixels, an open pane dragged down to nothing has
+    // to fill the rest, and the browser hands out all the room only to parts that add up to 1 or more.
+    internal double Grow(TbSplitterPane pane) =>
+        HasPixelLimits && !pane.IsCollapsed ? Math.Max(Share(pane) * 100, 1) : Share(pane);
+
     // What the collapsed panes leave, in percent of the whole splitter.
     internal double OpenSpace =>
         Math.Max(100 - _panes.Where(pane => pane.IsCollapsed).Sum(pane => pane.CurrentSize ?? 0), 0);
@@ -174,9 +183,101 @@
     // A pane's part of the open space, which is what its separator reports and what the user sees.
     internal double Percent(TbSplitterPane pane)
     {
+        if (Length is not null)
+        {
+            return PartsWithinPixels().GetValueOrDefault(pane);
+        }
+
         var total = _panes.Sum(Share);
         return total > 0 ? Share(pane) / total * 100 : 0;
     }
+
+    private bool HasPixelLimits => _panes.Exists(pane => pane.MinPixels is not null || pane.MaxPixels is not null);
+
+    private double? Length => HasPixelLimits ? _length : null;
+
+    // A pane's limits in percent of the open space, those in pixels included once the browser has reported a length.
+    internal double Least(TbSplitterPane pane) => Math.Max(InOpenSpace(pane.MinSize),
+        pane.MinPixels is { } pixels && Length is { } length ? Math.Min(pixels / length * 100, Room(pane)) : 0);
+
+    // A pane that fills what others at their MaxPixels leave can be past its own MaxSize, and counts as at its largest.
+    internal double Most(TbSplitterPane pane) =>
+        Math.Max(Math.Min(InOpenSpace(pane.MaxSize), MostByPixels(pane)), Length is null ? Least(pane) : Percent(pane));
+
+    private double MostByPixels(TbSplitterPane pane) =>
+        MaxPixelsOf(pane) is { } pixels && Length is { } length ? pixels / length * 100 : 100;
+
+    // Some pane has to fill the splitter, so MaxPixels counts only while another open pane has none.
+    private double? MaxPixelsOf(TbSplitterPane pane) =>
+        _panes.Exists(each => !each.IsCollapsed && each.MaxPixels is null) ? pane.MaxPixels : null;
+
+    // The most of the open space a pane's MinPixels can take, so every pane still fits in a splitter too small for them
+    // all. The panes that have a MinPixels divide what the others' MinSize leaves, in proportion to it. One whose own
+    // MinSize is more than its part keeps that instead, and leaves less to divide.
+    private double Room(TbSplitterPane pane)
+    {
+        var open = _panes.Where(each => each == pane || !each.IsCollapsed).ToList();
+        var dividing = open.Where(each => each.MinPixels is not null).ToList();
+        while (dividing.Contains(pane))
+        {
+            var left = Math.Max(100 - open.Except(dividing).Sum(each => InOpenSpace(each.MinSize)), 0);
+            var perPixel = left / dividing.Sum(each => each.MinPixels!.Value);
+            if (dividing.RemoveAll(each => InOpenSpace(each.MinSize) > each.MinPixels!.Value * perPixel) == 0)
+            {
+                return pane.MinPixels!.Value * perPixel;
+            }
+        }
+
+        return InOpenSpace(pane.MinSize);
+    }
+
+    // The open panes' parts of the open space, worked out as the browser's flex layout does from the same limits: panes
+    // past a limit stay at it, and the others share the rest by their sizes, until none is past one.
+    private Dictionary<TbSplitterPane, double> PartsWithinPixels()
+    {
+        var parts = new Dictionary<TbSplitterPane, double>();
+        var sharing = _panes.Where(pane => !pane.IsCollapsed).ToList();
+        while (sharing.Count > 0)
+        {
+            var left = 100 - parts.Values.Sum();
+            var total = sharing.Sum(Grow);
+            var asked = sharing.ToDictionary(pane => pane, pane => Grow(pane) / total * left);
+            var kept = sharing.ToDictionary(pane => pane,
+                pane => Math.Max(Math.Min(asked[pane], MostByPixels(pane)), Least(pane)));
+            var over = kept.Values.Sum() > left;
+            var held = sharing.Where(pane => over ? kept[pane] > asked[pane] : kept[pane] < asked[pane]).ToList();
+            foreach (var pane in held.Count > 0 ? held : sharing.ToList())
+            {
+                parts[pane] = kept[pane];
+                sharing.Remove(pane);
+            }
+        }
+
+        return parts;
+    }
+
+    // Keeps a pane within the limits in pixels as the page first shows and as the window changes, without waiting for a
+    // reported length. The lines between the panes take a pixel each.
+    internal string? LimitStyle(TbSplitterPane pane)
+    {
+        if (!HasPixelLimits || pane.IsCollapsed)
+        {
+            return null;
+        }
+
+        var side = Vertical ? "block-size" : "inline-size";
+        var least = PartOfPanes(InOpenSpace(pane.MinSize));
+        if (pane.MinPixels is { } pixels)
+        {
+            least = $"max({least}, min({Css(pixels)}px, {PartOfPanes(Room(pane))}))";
+        }
+
+        return $" min-{side}: {least};" + (MaxPixelsOf(pane) is { } most ? $" max-{side}: {Css(most)}px;" : null);
+    }
+
+    private string PartOfPanes(double percent) => $"calc((100% - {_panes.Count - 1}px) * {Css(percent / 100)})";
+
+    private static string Css(double value) => Math.Round(value, 4).ToString(CultureInfo.InvariantCulture);
 
     internal void Refresh() => StateHasChanged();
 
@@ -195,6 +296,12 @@
         }
     }
 
+    private void OnMeasure(double length)
+    {
+        _length = length;
+        StateHasChanged();
+    }
+
     // The browser measures the open panes as shares of the open space, which are scaled back to percent of the whole
     // around what the collapsed panes keep, so a restored pane comes back at its own size.
     private async Task OnResizeAsync(string[] ids, double[] shares, int report)
@@ -203,7 +310,10 @@
         var open = OpenSpace;
         for (var index = 0; index < ids.Length && index < shares.Length; index++)
         {
-            if (_panes.Find(pane => pane.Id == ids[index]) is { IsCollapsed: false } pane)
+            // With limits in pixels, a pane this didn't move keeps its own size to go back to, since the one it shows
+            // can come from its limits.
+            if (_panes.Find(pane => pane.Id == ids[index]) is { IsCollapsed: false } pane
+                && (Length is not { } length || Math.Abs(shares[index] - Percent(pane)) / 100 * length >= 1))
             {
                 await pane.SetSizeAsync(Clamp(pane, shares[index] * open / 100));
             }
@@ -220,8 +330,8 @@
     {
         var (growing, shrinking) = delta > 0 ? (before, after) : (after, before);
         return !before.IsCollapsed && !after.IsCollapsed
-            && Math.Round(Percent(growing), 2) < Math.Round(InOpenSpace(growing.MaxSize), 2)
-            && Math.Round(Percent(shrinking), 2) > Math.Round(InOpenSpace(shrinking.MinSize), 2);
+            && Math.Round(Percent(growing), 2) < Math.Round(Most(growing), 2)
+            && Math.Round(Percent(shrinking), 2) > Math.Round(Least(shrinking), 2);
     }
 
     // The script moves the separator as its keys do, so the panes' limits are kept the same way.

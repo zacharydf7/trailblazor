@@ -983,7 +983,8 @@
                             Resizes the pane as the separator's keys do, within both panes' limits, and
                             <code>Size</code> reads it. <code>CollapseAsync()</code> and <code>RestoreAsync()</code>
                             collapse and restore the pane that Enter on the separator toggles, and
-                            <code>IsCollapsed</code> reads whether it's collapsed.
+                            <code>IsCollapsed</code> reads whether it's collapsed. bUnit has no pixels, so
+                            <code>ResizeAsync()</code> ignores <code>MinPixels</code> and <code>MaxPixels</code>.
                         </td>
                     </tr>
                     <tr>
@@ -1628,11 +1629,12 @@
                         <th scope="row">Splitter, dock manager</th>
                         <td>
                             A separator's <code>aria-valuenow</code> while it's dragged; a splitter's
-                            <code>data-stacked</code>.
+                            <code>data-stacked</code>, and the length that turns <code>MinPixels</code> and
+                            <code>MaxPixels</code> into its separators' ARIA values.
                         </td>
                         <td>
                             <code>Splitter(...).Size</code> reads the server's <code>aria-valuenow</code> after
-                            <code>ResizeAsync()</code>; nothing for stacking.
+                            <code>ResizeAsync()</code>; nothing for stacking, and limits in pixels don't count.
                         </td>
                         <td>
                             Their helpers, which read <code>aria-valuenow</code>;

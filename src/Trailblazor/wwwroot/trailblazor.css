@@ -9787,6 +9787,18 @@
         overflow: visible;
     }
 
+    /* Limits in pixels don't hold in a stacked splitter. They are inline, so only !important lifts them. */
+    .tb-splitter[data-stacked][data-pixel-limits]:not(.tb-splitter--vertical) > .tb-splitter__pane {
+        min-inline-size: 0 !important;
+        max-inline-size: none !important;
+    }
+
+    .tb-splitter--vertical[data-pixel-limits]:is([data-stacked], .tb-splitter[data-stacked] > .tb-splitter__pane > *)
+        > .tb-splitter__pane {
+        min-block-size: 0 !important;
+        max-block-size: none !important;
+    }
+
     /* A line stands where each separator was. */
     :is(.tb-splitter[data-stacked], .tb-splitter[data-stacked] > .tb-splitter__pane > .tb-splitter--vertical)
         > .tb-splitter__pane ~ .tb-splitter__pane {
@@ -9799,6 +9811,7 @@
     }
 
     .tb-splitter__pane {
+        box-sizing: border-box;
         flex-shrink: 1;
         flex-basis: 0;
         min-inline-size: 0;

@@ -1,4 +1,5 @@
 using System.Diagnostics.Metrics;
+using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Bunit;
@@ -218,6 +219,139 @@ public class TbSplitterTests : BunitContext
         Assert.Equal("20", map().GetAttribute("aria-valuenow"));
     }
 
+    // The panes' sizes in percent, then their smallest and largest pixels, the length the browser reports, and what the
+    // separators then say: the sizes, smallest and largest of the panes before them.
+    [Theory]
+    [InlineData("20|80", "240|", "|", 1000, "24", "24", "100")]
+    [InlineData("20|80", "240|", "|", 2400, "20", "10", "100")]
+    [InlineData("30|70", "|", "300|", 2000, "15", "0", "15")]
+    // Every pane has a MaxPixels, so none of them counts.
+    [InlineData("30|70", "|", "300|300", 2000, "30", "0", "100")]
+    // Too small for both, which share the room in proportion.
+    [InlineData("50|50", "300|500", "|", 400, "38", "38", "100")]
+    // The first pane takes room from the others, which pushes the second below its own limit too.
+    [InlineData("10|20|70", "400|180|", "|", 1000, "40|18", "40|18", "100|100")]
+    [InlineData("60|20|20", "|200|", "300|", 1000, "30|35", "0|20", "30|100")]
+    // The second pane was dragged down to nothing, and fills what the first one's MaxPixels leaves.
+    [InlineData("100|0", "|", "400|", 1000, "40", "0", "40")]
+    public async Task MinPixelsAndMaxPixels_ShouldLimitThePanes_WhenTheBrowserReportsTheirLength(string sizes,
+        string least, string most, double length, string now, string smallest, string largest)
+    {
+        var module = SetUpScript();
+        var (min, max) = (least.Split('|'), most.Split('|'));
+        var cut = RenderSplitter([.. sizes.Split('|').Select((size, index) => new Pane($"Pane {index}", Number(size),
+            MinPixels: Number(min.ElementAtOrDefault(index)), MaxPixels: Number(max.ElementAtOrDefault(index))))]);
+        var report = (DotNetObjectReference<SplitterReport>)module.Invocations["attachSplitter"].Single().Arguments[1]!;
+
+        await cut.InvokeAsync(() => report.Value.OnMeasure(length));
+
+        string Read(string attribute) => string.Join('|', cut.FindAll("[role=separator]")
+            .Select(separator => separator.GetAttribute(attribute)));
+        Assert.Equal((now, smallest, largest), (Read("aria-valuenow"), Read("aria-valuemin"), Read("aria-valuemax")));
+
+        static double? Number(string? text) =>
+            string.IsNullOrEmpty(text) ? null : double.Parse(text, CultureInfo.InvariantCulture);
+    }
+
+    [Theory]
+    // Both limits fit, so the larger of the first pane's counts.
+    [InlineData(1000, "40", "30", "60")]
+    // They don't, so the first pane keeps its MinSize and the second gets what that leaves.
+    [InlineData(700, "30", "30", "70")]
+    // The first pane's MinPixels asks for more than its MinSize, but its part of the room is less.
+    [InlineData(300, "30", "30", "70")]
+    public async Task MinPixels_ShouldLeaveRoomForEveryPane_WhenAPaneHasAMinSizeToo(double length, string now,
+        string smallest, string smallestOfTheSecond)
+    {
+        var module = SetUpScript();
+        var cut = RenderSplitter(new Pane("Left", 50, MinSize: 30, MinPixels: 150),
+            new Pane("Right", 50, MinPixels: 600));
+        var report = (DotNetObjectReference<SplitterReport>)module.Invocations["attachSplitter"].Single().Arguments[1]!;
+
+        await cut.InvokeAsync(() => report.Value.OnMeasure(length));
+
+        var separator = cut.Find("[role=separator]");
+        Assert.Equal((now, smallest, smallestOfTheSecond), (separator.GetAttribute("aria-valuenow"),
+            separator.GetAttribute("aria-valuemin"), cut.FindAll("[data-part=pane]")[1].GetAttribute("data-min")));
+    }
+
+    [Fact]
+    public async Task MaxPixels_ShouldLeaveTheNextPaneAtItsLargest_WhenThatPaneFillsPastItsMaxSize()
+    {
+        var module = SetUpScript();
+        var cut = RenderSplitter(new Pane("Main", MaxSize: 80), new Pane("Notes", 20, MaxPixels: 300));
+        var report = (DotNetObjectReference<SplitterReport>)module.Invocations["attachSplitter"].Single().Arguments[1]!;
+
+        await cut.InvokeAsync(() => report.Value.OnMeasure(2000));
+
+        var separator = cut.Find("[role=separator]");
+        Assert.Equal(("85", "85"), (separator.GetAttribute("aria-valuenow"), separator.GetAttribute("aria-valuemax")));
+    }
+
+    [Fact]
+    public async Task Resize_ShouldKeepTheSizeOfAPaneHeldAtItsMaxPixels_WhenOtherPanesAreResized()
+    {
+        var module = SetUpScript();
+        var held = new List<double?>();
+        var cut = RenderSplitter(new Pane("Left", 20, MaxPixels: 300, OnSize: held.Add), new Pane("Map", 40),
+            new Pane("Details", 40));
+        var report = (DotNetObjectReference<SplitterReport>)module.Invocations["attachSplitter"].Single().Arguments[1]!;
+        await cut.InvokeAsync(() => report.Value.OnMeasure(2500));
+
+        await cut.InvokeAsync(() => report.Value.OnResize(PaneIds(cut), [12, 50, 38], 1));
+        Assert.Equal(["12", "50"], cut.FindAll("[role=separator]").Select(each => each.GetAttribute("aria-valuenow")));
+
+        await cut.InvokeAsync(() => report.Value.OnMeasure(1000));
+        Assert.Empty(held);
+        Assert.Equal("19", cut.Find("[role=separator]").GetAttribute("aria-valuenow"));
+    }
+
+    [Fact]
+    public void MinPixels_ShouldTellTheScript_WhenSetAfterTheFirstRender()
+    {
+        SetUpScript();
+        double? least = null;
+        var cut = Render<TbSplitter>(parameters => parameters.Add(splitter => splitter.ChildContent, builder =>
+        {
+            AddPane(builder, new Pane("Left", MinPixels: least));
+            AddPane(builder, new Pane("Right"));
+        }));
+
+        least = 240;
+        cut.Render();
+
+        Assert.Equal("", cut.Find("[data-part=splitter]").GetAttribute("data-pixel-limits"));
+    }
+
+    [Fact]
+    public async Task MinPixels_ShouldTurnOffTheGripsSmallerStep_WhenThePaneIsAtIt()
+    {
+        var module = SetUpScript();
+        var cut = RenderSplitter(new Pane("Left", 20, MinPixels: 240), new Pane("Right"));
+        var report = (DotNetObjectReference<SplitterReport>)module.Invocations["attachSplitter"].Single().Arguments[1]!;
+
+        await cut.InvokeAsync(() => report.Value.OnMeasure(1000));
+
+        Assert.Equal([false, true], cut.FindAll("[data-part=grip] [role=menuitem]")
+            .Select(item => item.GetAttribute("aria-disabled") == "true"));
+    }
+
+    [Fact]
+    public void MinPixelsAndMaxPixels_ShouldLimitThePanesInCss_WhenNoLengthIsKnownYet()
+    {
+        var cut = RenderSplitter(new Pane("Left", 20, MinPixels: 240, MaxPixels: 400), new Pane("Right", MinSize: 25));
+        var plain = RenderSplitter(new Pane("Left", 20, MinSize: 10), new Pane("Right"));
+
+        Assert.Equal(["flex-grow: 2000; min-inline-size: max(calc((100% - 1px) * 0), min(240px, calc((100% - 1px) * 0.75)));"
+                + " max-inline-size: 400px; ",
+            "flex-grow: 8000; min-inline-size: calc((100% - 1px) * 0.25); "],
+            cut.FindAll("[data-part=pane]").Select(pane => pane.GetAttribute("style")));
+        Assert.Equal("flex-grow: 20; ", plain.Find("[data-part=pane]").GetAttribute("style"));
+
+        cut.Render(parameters => parameters.Add(splitter => splitter.Vertical, true));
+        Assert.Contains("max-block-size: 400px", cut.Find("[data-part=pane]").GetAttribute("style"));
+    }
+
     [Fact]
     public async Task Order_ShouldPutAPaneAddedLaterInItsPlace_WhenTheBrowserReportsTheMarkupOrder()
     {
@@ -386,6 +520,8 @@ public class TbSplitterTests : BunitContext
     public void Render_ShouldThrow_WhenAPanesLimitsAreOutOfRange()
     {
         Assert.Throws<InvalidOperationException>(() => RenderSplitter(new Pane("Left", MinSize: 60, MaxSize: 40)));
+        Assert.Throws<InvalidOperationException>(() => RenderSplitter(new Pane("Left", MinPixels: 0)));
+        Assert.Throws<InvalidOperationException>(() => RenderSplitter(new Pane("Left", MinPixels: 300, MaxPixels: 200)));
     }
 
     [Fact]
@@ -459,9 +595,11 @@ public class TbSplitterTests : BunitContext
         builder.AddAttribute(4, nameof(TbSplitterPane.Collapsed), pane.Collapsed);
         builder.AddAttribute(5, nameof(TbSplitterPane.MinSize), pane.MinSize);
         builder.AddAttribute(6, nameof(TbSplitterPane.MaxSize), pane.MaxSize);
-        builder.AddAttribute(7, nameof(TbSplitterPane.SizeChanged),
+        builder.AddAttribute(7, nameof(TbSplitterPane.MinPixels), pane.MinPixels);
+        builder.AddAttribute(8, nameof(TbSplitterPane.MaxPixels), pane.MaxPixels);
+        builder.AddAttribute(9, nameof(TbSplitterPane.SizeChanged),
             EventCallback.Factory.Create<double?>(this, size => pane.OnSize?.Invoke(size)));
-        builder.AddAttribute(8, nameof(TbSplitterPane.CollapsedChanged),
+        builder.AddAttribute(10, nameof(TbSplitterPane.CollapsedChanged),
             EventCallback.Factory.Create<bool>(this, collapsed => pane.OnCollapsed?.Invoke(collapsed)));
         builder.CloseComponent();
     }
@@ -502,5 +640,6 @@ public class TbSplitterTests : BunitContext
     }
 
     private sealed record Pane(string? Label, double? Size = null, bool Collapsible = false, bool Collapsed = false,
-        double MinSize = 0, double MaxSize = 100, Action<double?>? OnSize = null, Action<bool>? OnCollapsed = null);
+        double MinSize = 0, double MaxSize = 100, Action<double?>? OnSize = null, Action<bool>? OnCollapsed = null,
+        double? MinPixels = null, double? MaxPixels = null);
 }

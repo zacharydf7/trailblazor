@@ -143,6 +143,83 @@ public class SplitterTests(BrowserFixture fixture) : SplitterKeysTests(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Splitter_ShouldShareTheRoomThenGoBackToItsSizes_WhenItIsTooNarrowForThePixelLimits(string browser)
+    {
+        var page = await OpenAsync(browser, "/splitter-pixels",
+            new() { ViewportSize = new() { Width = 900, Height = 600 } });
+        var splitter = page.Tb().Splitter("Resize Files");
+        var panes = splitter.Element.Locator("[data-part=pane]");
+        await splitter.ResizeAsync(35);
+        var before = (await panes.First.BoundingBoxAsync())!.Width;
+
+        // 180 and 200 pixels don't fit, so the panes take 180 and 200 parts of what there is.
+        await page.SetViewportSizeAsync(340, 600);
+        await Expect(splitter.Separator).ToHaveAttributeAsync("aria-valuemin", "47");
+        await Expect(splitter.Separator).ToHaveAttributeAsync("aria-valuenow", "47");
+        var (first, second) = ((await panes.First.BoundingBoxAsync())!, (await panes.Last.BoundingBoxAsync())!);
+        Assert.Equal(180 / 200.0, first.Width / second.Width, 0.02);
+        var root = (await splitter.Element.BoundingBoxAsync())!;
+        Assert.Equal(root.X + root.Width, second.X + second.Width, 1.0);
+
+        await page.SetViewportSizeAsync(900, 600);
+        await Expect(splitter.Separator).ToHaveAttributeAsync("aria-valuenow", "35");
+        Assert.Equal(before, (await panes.First.BoundingBoxAsync())!.Width, 1.0);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Splitter_ShouldFillTheRestWithThePaneDraggedToNothing_WhenTheWindowGetsWider(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/splitter/pixels",
+            new() { ViewportSize = new() { Width = 300, Height = 600 } });
+        var splitter = page.Tb().Splitter("Resize Huts");
+        var panes = splitter.Element.Locator("[data-part=pane]");
+        await splitter.ResizeAsync(100);
+
+        await page.SetViewportSizeAsync(900, 600);
+
+        // Until the separator has heard of the new width, the browser alone keeps the panes to their limits.
+        var root = (await splitter.Element.BoundingBoxAsync())!;
+        var last = (await panes.Last.BoundingBoxAsync())!;
+        Assert.Equal(300, (await panes.First.BoundingBoxAsync())!.Width, 1.0);
+        Assert.Equal(root.X + root.Width, last.X + last.Width, 1.0);
+        var percent = $"{Math.Round(300 / (root.Width - 1) * 100)}";
+        await Expect(splitter.Separator).ToHaveAttributeAsync("aria-valuemax", percent);
+        await Expect(splitter.Separator).ToHaveAttributeAsync("aria-valuenow", percent);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Splitter_ShouldMeasureItsHeight_WhenItTurnsVertical(string browser)
+    {
+        var page = await OpenAsync(browser, "/splitter-pixels",
+            new() { ViewportSize = new() { Width = 900, Height = 700 } });
+        var separator = page.Tb().Splitter("Resize Files").Separator;
+        await Expect(separator).ToHaveAttributeAsync("aria-valuemin", "21");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Turn" }).ClickAsync();
+
+        // 180 and 200 don't fit in 299 pixels, so the panes share them.
+        await Expect(separator).ToHaveAttributeAsync("aria-valuemin", "47");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Splitter_ShouldLiftThePixelLimits_WhenItStacks(string browser)
+    {
+        var page = await OpenAsync(browser, "/splitter-pixels",
+            new() { ViewportSize = new() { Width = 900, Height = 700 } });
+        var root = page.Locator("[data-stack-below]");
+        ILocator Pane(string text) => page.Locator("[data-part=pane]").Filter(new() { HasText = text }).Last;
+        await Expect(root).ToHaveAttributeAsync("data-ready", "");
+        Assert.Equal(240, (await Pane("Saddle loop").BoundingBoxAsync())!.Width, 1.0);
+        Assert.Equal(200, (await Pane("Map of the ridge").BoundingBoxAsync())!.Height, 1.0);
+
+        await page.SetViewportSizeAsync(500, 700);
+        await Expect(root).ToHaveAttributeAsync("data-stacked", "");
+
+        Assert.Equal((await root.BoundingBoxAsync())!.Width, (await Pane("Saddle loop").BoundingBoxAsync())!.Width, 1.0);
+        await Expect(Pane("Map of the ridge")).ToHaveCSSAsync("min-height", "0px");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Splitter_ShouldResizeAndCollapseThePane_WhenTheGripsMenuIsClicked(string browser)
     {
         var page = await OpenSplitterAsync(browser);
@@ -232,6 +309,51 @@ public class SplitterDragTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Mouse.UpAsync();
 
         await Expect(trails).ToHaveAttributeAsync("aria-valuenow", "40");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Splitter_ShouldStopAtThePixelLimits_WhenDraggedAndKeyedAtTwoWidths(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/splitter/pixels");
+        var (splitter, separator) = (page.Locator(".tb-splitter"), page.Tb().Splitter("Resize Huts").Separator);
+        var huts = page.Locator("[data-part=pane]").First;
+        await Expect(splitter).ToHaveAttributeAsync("data-ready", "");
+
+        var reports = 0;
+        async Task ShouldBeAsync(double pixels, string limit)
+        {
+            // Until the app has rendered this move, an earlier move's render can still put its own sizes back.
+            await Expect(splitter).ToHaveAttributeAsync("data-report", $"{++reports}");
+            await Expect(separator).ToHaveAttributeAsync("aria-valuenow", (await separator.GetAttributeAsync(limit))!);
+            Assert.Equal(pixels, (await huts.BoundingBoxAsync())!.Width, 1.0);
+        }
+
+        foreach (var width in new[] { 900, 600 })
+        {
+            await page.SetViewportSizeAsync(width, 600);
+            var length = (await splitter.BoundingBoxAsync())!.Width - 1;
+            await Expect(separator).ToHaveAttributeAsync("aria-valuemin", $"{Math.Round(180 / length * 100)}");
+
+            await DragAsync(-150);
+            await ShouldBeAsync(180, "aria-valuemin");
+            await DragAsync(150);
+            await ShouldBeAsync(300, "aria-valuemax");
+            await separator.PressAsync("Home");
+            await ShouldBeAsync(180, "aria-valuemin");
+            await separator.PressAsync("End");
+            await ShouldBeAsync(300, "aria-valuemax");
+        }
+
+        async Task DragAsync(float by)
+        {
+            var box = (await separator.BoundingBoxAsync())!;
+            // Away from the grip in the line's middle.
+            var (x, y) = (box.X + box.Width / 2, box.Y + box.Height / 4);
+            await page.Mouse.MoveAsync(x, y);
+            await page.Mouse.DownAsync();
+            await page.Mouse.MoveAsync(x + by, y, new() { Steps = 5 });
+            await page.Mouse.UpAsync();
+        }
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

@@ -1,0 +1,31 @@
+@page "/splitter-pixels"
+
+<TbButton OnClick="() => _vertical = !_vertical">Turn</TbButton>
+<TbSplitter Vertical="_vertical" Style="block-size: 300px">
+    <TbSplitterPane Label="Files" Size="30" MinPixels="180">
+        <div>gate.txt</div>
+    </TbSplitterPane>
+    <TbSplitterPane Label="Preview" MinPixels="200">
+        <div>The gate is open</div>
+    </TbSplitterPane>
+</TbSplitter>
+@* Limits in pixels in a splitter that stacks, and in a vertical one inside it that stacks with it. *@
+<TbSplitter StackBelow="Breakpoint.Sm" Style="block-size: 500px">
+    <TbSplitterPane Label="List" Size="20" MinPixels="240" MaxPixels="300">
+        <div>Saddle loop</div>
+    </TbSplitterPane>
+    <TbSplitterPane Label="Work area">
+        <TbSplitter Vertical>
+            <TbSplitterPane Label="Map" Size="20" MinPixels="200">
+                <div>Map of the ridge</div>
+            </TbSplitterPane>
+            <TbSplitterPane Label="Notes">
+                <div>Muddy after rain</div>
+            </TbSplitterPane>
+        </TbSplitter>
+    </TbSplitterPane>
+</TbSplitter>
+
+@code {
+    private bool _vertical;
+}

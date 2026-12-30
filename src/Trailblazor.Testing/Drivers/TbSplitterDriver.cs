@@ -21,7 +21,8 @@ public sealed class TbSplitterDriver
 
     /// <summary>Resizes the pane to this percent, as the separator's keys do: the pane after it gives or takes the
     /// difference, within both panes' limits. A size the limits don't allow throws, and so does a collapsed pane on
-    /// either side, since the keys can't resize those.</summary>
+    /// either side, since the keys can't resize those. bUnit has no pixels, so this ignores <c>MinPixels</c> and
+    /// <c>MaxPixels</c>.</summary>
     public async Task ResizeAsync(int percent)
     {
         // The keys aren't pressed for a pane already at this size, so nothing is reported.
