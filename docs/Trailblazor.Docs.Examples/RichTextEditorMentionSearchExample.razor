@@ -1,7 +1,8 @@
 <TbStack Gap="2" Style="max-inline-size: 32rem">
     <TbCheckbox Label="Make the next search fail" @bind-Value="_failNext" />
     <TbRichTextEditor Label="Shift notes" @bind-Value="_notes" MentionTriggers="@("@")" MentionSearch="FindAsync"
-                      MaxMentionItems="4" OnMentionSearchFailed="() => _failures++"
+                      MentionDebounceDelay="TimeSpan.FromMilliseconds(300)" MaxMentionItems="4"
+                      OnMentionSearchFailed="() => _failures++"
                       HelperText="Type @@ and part of a name.">
         <MentionItemTemplate>
             <TbStack Row Gap="2" Align="Align.Center">
@@ -33,7 +34,7 @@
     // A slow stand-in for a staff directory on a server, which throws when the box is checked.
     private async Task<IEnumerable<MentionItem>> FindAsync(MentionQuery query, CancellationToken token)
     {
-        await Task.Delay(600, token);
+        await Task.Delay(1500, token);
         if (_failNext)
         {
             _failNext = false;

@@ -259,7 +259,7 @@ public class RichTextEditorSuggestionTests(BrowserFixture fixture) : BrowserTest
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task Suggestions_ShouldCloseAndTellTheApp_WhenTheSearchFails(string browser)
+    public async Task Suggestions_ShouldSayTheSearchFailedAndTellTheApp_WhenItFails(string browser)
     {
         var page = await OpenAsync(browser, "/rich-text-mentions");
         await StartAsync(page);
@@ -270,7 +270,8 @@ public class RichTextEditorSuggestionTests(BrowserFixture fixture) : BrowserTest
         await page.Keyboard.TypeAsync("om");
 
         await Expect(page.GetByTestId("failed")).ToHaveTextAsync("1");
-        await Expect(list).ToBeHiddenAsync();
+        await Expect(list.Locator("[data-part=status]")).ToHaveTextAsync("Couldn't load suggestions.");
+        await Expect(list.GetByRole(AriaRole.Option)).ToHaveCountAsync(0);
         await page.Tb().Announcements.ExpectAnnouncedAsync("Couldn't load suggestions.");
     }
 

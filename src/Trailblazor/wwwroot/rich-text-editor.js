@@ -434,7 +434,8 @@ class Editor {
             if (/\s/.test(text[start])) return null;
             if (triggers.includes(text[start]) && (start === 0 || /[\s([{"']/.test(text[start - 1]))) {
                 return { trigger: text[start], place: `${block}:${start}`, block, start, end: offset,
-                    text: text.slice(start + 1, offset), kind: this.doc[block].kind };
+                    text: text.slice(start + 1, offset), kind: this.doc[block].kind,
+                    now: this.slash && text[start] === '/' };
             }
         }
         return null;

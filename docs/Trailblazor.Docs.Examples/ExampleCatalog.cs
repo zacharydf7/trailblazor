@@ -12263,11 +12263,13 @@ public static class ExampleCatalog
                     + "- Without `MentionTriggers` the editor keeps no mentions, and one pasted in is plain text.",
                     typeof(RichTextEditorMentionsExample)),
                 new("mention-search", "Searching for mentions", "`MentionSearch` finds the suggestions on a server, "
-                    + "such as staff in a directory, and typing more cancels the previous search through its token. "
+                    + "such as staff in a directory. It runs once typing has paused for `MentionDebounceDelay` (200 "
+                    + "milliseconds unless set, 300 here), and each search cancels the one before through its token. "
                     + "`MaxMentionItems` (8 unless set, 4 here) caps the list, and `MentionItemTemplate` draws each "
-                    + "suggestion, here with the person's avatar. If the search fails, the list closes, screen "
-                    + "readers hear that suggestions couldn't load, and `OnMentionSearchFailed` gets the exception. To "
-                    + "see a failure, check the box and type @ in the editor.",
+                    + "suggestion, here with the person's avatar.\n\nWhen a search takes longer than half a second, "
+                    + "the list opens to say so. If it fails, the list says that suggestions couldn't load, and "
+                    + "`OnMentionSearchFailed` gets the exception. To see a failure, check the box and type @ in the "
+                    + "editor.",
                     typeof(RichTextEditorMentionSearchExample)),
                 new("slash-commands", "Slash commands", "With `SlashCommands`, typing `/` at the start of a "
                     + "word opens a list of commands. `SlashCommands` is off by default, since it changes what a typed "
@@ -12474,8 +12476,8 @@ public static class ExampleCatalog
                     + "while newer suggestions are on their way, it puts the first of those in once they arrive, "
                     + "before anything typed in the meantime.")
                     { When = "While mention suggestions show" },
-                new(["Escape"], "Closes the suggestions until the text changes.")
-                    { When = "While mention suggestions show" },
+                new(["Escape"], "Closes the list until the text changes.")
+                    { When = "While mention suggestions, or a search's message, show" },
                 new(["/"], "Opens the list of commands, which the next letters narrow.")
                     { When = "At the start of a word, with `SlashCommands`" },
                 new(["Down", "Up"], "Moves to the next or previous command, wrapping around.")
@@ -12569,8 +12571,10 @@ public static class ExampleCatalog
                 "The Text color menu's button doesn't say the selection's color; as the menu opens, that color "
                     + "is its checked item, with none checked when the selection has more than one.",
                 "As mention suggestions come in, their count is read out when it changes, such as \"Suggestions: "
-                    + "3\". When `MentionSearch` fails, \"Couldn't load suggestions.\" is read out. `Labels` changes "
-                    + "these words.",
+                    + "3\". When `MentionSearch` is still running after half a second, \"Searching…\" is read out, "
+                    + "and when it fails, \"Couldn't load suggestions.\". The list shows the same words and is "
+                    + "described by them, except that suggestions already showing stay while a slow search runs. "
+                    + "`Labels` changes the words.",
                 "As slash commands are narrowed, their count is read out in the same words when it changes.",
                 "The find bar's count is a `status`, so it is read out as it changes: which match is current and "
                     + "how many there are, such as \"2 of 5\", \"No results\" when there are none, or \"Replaced 3\" "
@@ -12742,7 +12746,8 @@ public static class ExampleCatalog
                     + "`option` part, with the text it puts in as `data-insert` and its item's `Id` as "
                     + "`data-mention-id`, and a `description` part when it has one. With a `MentionItemTemplate`, "
                     + "`data-text` holds its item's `Text`. A slash command is an `option` part too, to be found by "
-                    + "its name."),
+                    + "its name. A `status` part in place of the suggestions says that `MentionSearch` is slow or has "
+                    + "failed."),
                 new("mention-caret", "The mark at the trigger being typed, which the list opens under."),
                 new("source-toggle", "The HTML source button, with `ShowSource`."),
                 new("source", "The text area of the value's HTML, while the source shows."),
@@ -12789,7 +12794,8 @@ public static class ExampleCatalog
                 "With a `MentionItemTemplate`, `MentionAsync` finds a suggestion by its item's `Text` or by "
                     + "everything the template shows.",
                 "In bUnit, `MentionAsync` replaces the editor's text with the typed text and the mention, and runs "
-                    + "the app's `MentionSearch` or filters `MentionItems` as in a browser.",
+                    + "the app's `MentionSearch` or filters `MentionItems` as in a browser, but without "
+                    + "`MentionDebounceDelay`, which the browser waits out.",
                 "`TransformPaste` is a plain function, so test it on a `RichTextDocument` without the editor. To "
                     + "test it in the editor in bUnit, `PasteAsync(html)` hands back what the editor would put in.",
                 "To find and replace in Playwright, press `ControlOrMeta+f` in `RichTextEditor(label).Input`, then "
@@ -12905,6 +12911,11 @@ public static class ExampleCatalog
                     + "shows beside the text as it's typed when the editor is at least 40rem wide, and under it when "
                     + "it's narrower, as on a phone. Where nothing stretches the editor, give it a width, as this one "
                     + "has. `MarkdownPreview.None` leaves the preview out.", typeof(MarkdownEditorBesideExample)),
+                new("limit-and-height", "Character limit, count and growing height", "`MaxLength` and `ShowCount` "
+                    + "limit and count the characters, as on a [text field](components/text-field#character-limit), "
+                    + "with the markdown's marks included. `MaxLines` lets the text area grow with its text up to that "
+                    + "many lines and then scroll. A format that would go past the limit isn't applied, so it never "
+                    + "cuts off the end of the text.", typeof(MarkdownEditorLimitExample)),
             ],
             Api =
             [
@@ -12950,6 +12961,9 @@ public static class ExampleCatalog
                     + "between.",
                 "Each mark goes in through the browser's own editing, so undo, redo and screen readers' typing echo "
                     + "work as for typing.",
+                "With a `MaxLength`, screen readers hear how many characters are left when a format doesn't fit. With "
+                    + "`ShowCount`, the count describes the text area, and with both, the characters left are read out "
+                    + "as they reach 20 and 0.",
             ],
             AppDuties =
             [
@@ -12963,6 +12977,7 @@ public static class ExampleCatalog
             [
                 "The text area works and posts with a static form. The toolbar and shortcuts start working once the "
                     + "page is interactive, and so does the preview.",
+                "`MaxLength` already limits typing, and the counter shows the length the page was sent with.",
             ],
             Notes =
             [
@@ -12992,6 +13007,9 @@ public static class ExampleCatalog
                 new("input", "The text area."),
                 new("preview-toggle", "The Preview button."),
                 new("preview", "The preview, while it shows."),
+                new("count", "The counter under the editor, with `ShowCount`."),
+                new("count-shown", "The counter's text, such as 12 / 200, which screen readers skip."),
+                new("count-said", "The counter's words for screen readers, such as 12 of 200 characters."),
             ],
             Scenario = new("basic", "it enters markdown, checks the app's bound value, and shows the preview to check "
                 + "what it draws."),
@@ -13004,6 +13022,8 @@ public static class ExampleCatalog
                     + "`PressAsync(\"Bold\")` presses a toolbar button for the text selected in `Input`.",
                 "`FromMarkdown` is a plain method, so test how markdown reads on a `RichTextDocument` without the "
                     + "editor.",
+                "With `ShowCount`, read the counter from its `[data-part=count-shown]` part. In bUnit it holds the "
+                    + "count the editor was rendered with.",
             ],
         },
         new("mention-input", "Mention input", ExampleCategory.Inputs,
@@ -13038,10 +13058,18 @@ public static class ExampleCatalog
                     + "length. Keep the suggestion's text first, since "
                     + "screen readers read the template's text as the suggestion's name.",
                     typeof(MentionInputItemsExample)),
-                new("search-failed", "When the search fails", "If `Search` fails, the list closes, screen readers "
-                    + "hear that suggestions couldn't load, and `OnSearchFailed` gets the exception. Typing again "
-                    + "searches again. To see a failure, check the box and type @ in the field.",
-                    typeof(MentionInputFailureExample)),
+                new("search-failed", "Slow and failed searches", "`Search` runs once typing has paused for "
+                    + "`DebounceDelay` (200 milliseconds unless set, 300 here), so typing a name quickly searches "
+                    + "once. `MinCharacters`, 1 here, waits for that many characters after the trigger.\n\nWhen a "
+                    + "search takes longer "
+                    + "than half a second, the list opens to say so. If it fails, the list says that suggestions "
+                    + "couldn't load, and `OnSearchFailed` gets the exception. Typing again searches again. To see a "
+                    + "failure, check the box and type @a in the field.", typeof(MentionInputFailureExample)),
+                new("limit-and-height", "Character limit, count and growing height", "`MaxLength` and `ShowCount` "
+                    + "limit and count the characters, as on a [text field](components/text-field#character-limit). "
+                    + "`MaxLines` lets the field grow with its text up to that many lines and then scroll. A mention "
+                    + "that would go past the limit isn't put in, since part of a name mentions nobody.",
+                    typeof(MentionInputLimitExample)),
             ],
             Api =
             [
@@ -13057,7 +13085,8 @@ public static class ExampleCatalog
                 new(["Enter", "Tab"], "Puts the active suggestion in. Pressed while newer suggestions are on their "
                     + "way, it puts the first of those in once they arrive, before anything typed in the meantime.")
                     { When = "While suggestions show" },
-                new(["Escape"], "Closes the suggestions until the text changes.") { When = "While suggestions show" },
+                new(["Escape"], "Closes the list until the text changes.")
+                    { When = "While suggestions, or a search's message, show" },
             ],
             Labeling =
             [
@@ -13067,7 +13096,11 @@ public static class ExampleCatalog
             Announcements =
             [
                 "As suggestions come in, the count is read out, such as \"Suggestions: 3\", once for each new count.",
-                "When `Search` fails, \"Couldn't load suggestions.\" is read out.",
+                "When `Search` is still running after half a second, \"Searching…\" is read out, and when it fails, "
+                    + "\"Couldn't load suggestions.\". The list shows the same words, except that suggestions already "
+                    + "showing stay while a slow search runs. `Labels` changes the words.",
+                "With a `MaxLength`, the characters left are read out when a chosen mention doesn't fit, and with "
+                    + "`ShowCount` too as they reach 20 and 0.",
             ],
             Accessibility =
             [
@@ -13075,6 +13108,10 @@ public static class ExampleCatalog
                     + "`aria-activedescendant` and points at the list with `aria-controls`, and "
                     + "`aria-autocomplete=\"list\"` tells screen readers it offers suggestions. The list has "
                     + "`aria-busy` while a search is on its way.",
+                "\"Searching…\" and the failure message aren't options, so the list is described by them instead. While "
+                    + "only a message shows, every key but Escape works in the text as usual.",
+                "With `ShowCount`, the count describes the field, so screen readers hear \"42 of 120 characters\" with "
+                    + "its name.",
                 "With `Lines=\"1\"` the input is a `combobox` whose `aria-expanded` says whether the list is open. A "
                     + "text area can't be a combobox, so it stays a text box, and screen readers hear the count of "
                     + "suggestions instead.",
@@ -13090,6 +13127,7 @@ public static class ExampleCatalog
             [
                 "The field works and posts with a static form as plain text. Suggestions start once the page is "
                     + "interactive.",
+                "`MaxLength` already limits typing, and the counter shows the length the page was sent with.",
             ],
             Notes =
             [
@@ -13108,9 +13146,13 @@ public static class ExampleCatalog
                 new("input", "The text area, or the input with `Lines=\"1\"`."),
                 new("caret", "The mark the script moves to the trigger being typed; the list opens under it."),
                 new("listbox", "The list of suggestions."),
+                new("status", "The message in the list, in place of suggestions, that `Search` is slow or has failed."),
                 new("option", "A suggestion, with the text it puts in as `data-insert`. With an `ItemTemplate`, "
                     + "`data-text` holds its item's `Text`."),
                 new("description", "A suggestion's description."),
+                new("count", "The counter under the field, with `ShowCount`."),
+                new("count-shown", "The counter's text, such as 12 / 200, which screen readers skip."),
+                new("count-said", "The counter's words for screen readers, such as 12 of 200 characters."),
             ],
             TestingTips =
             [
@@ -13123,6 +13165,16 @@ public static class ExampleCatalog
                 "With an `ItemTemplate`, `ChooseAsync` finds a suggestion by its item's `Text` or by everything the "
                     + "template shows.",
                 "Read the mentions from your `@bind-Mentions` field, or from what your component does with them.",
+                "With a `Search`, the browser waits out `DebounceDelay`, so in bUnit, which has no browser, "
+                    + "`TypeAsync` searches at once.",
+                "Read the message of a slow or failed search from the list's `[data-part=status]` part. To see "
+                    + "\"Searching…\" in bUnit, call `TypeAsync` without awaiting it, since it waits for the search, "
+                    + "and advance your `FakeTimeProvider` by half a second.",
+                "With `ShowCount`, read the counter from its `[data-part=count-shown]` part. In bUnit it holds the "
+                    + "count the field was rendered with.",
+                "Only the browser checks a mention against `MaxLength`, so in bUnit `ChooseAsync` puts in one that "
+                    + "doesn't fit. To test one in Playwright, click the option itself, since `ChooseAsync` waits for "
+                    + "the mention to go in.",
             ],
             Telemetry =
             [

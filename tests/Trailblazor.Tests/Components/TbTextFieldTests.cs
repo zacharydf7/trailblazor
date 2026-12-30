@@ -667,6 +667,18 @@ public class TbTextFieldTests : BunitContext
     }
 
     [Theory]
+    [InlineData(null, "min-height: 8rem")]
+    [InlineData(8, "--_tb-field-lines: 3; --_tb-field-max-lines: 8; min-height: 8rem")]
+    public void Render_ShouldKeepTheTextAreasOwnStyle_WhenItIsGivenOne(int? maxLines, string style)
+    {
+        var cut = Render<TbTextField<string>>(parameters => parameters.Add(field => field.Lines, 3)
+            .Add(field => field.MaxLines, maxLines)
+            .Add(field => field.InputAttributes, new Dictionary<string, object> { ["style"] = "min-height: 8rem" }));
+
+        Assert.Equal(style, cut.Find("textarea").GetAttribute("style"));
+    }
+
+    [Theory]
     [InlineData(3, 8, "8")]
     [InlineData(3, null, null)]
     [InlineData(3, 3, null)]
@@ -679,7 +691,7 @@ public class TbTextFieldTests : BunitContext
 
         var input = cut.Find("[data-part=input]");
         Assert.Equal(grows, input.GetAttribute("data-max-lines"));
-        Assert.Equal(grows is null ? null : "--_tb-text-field-lines: 3; --_tb-text-field-max-lines: 8",
+        Assert.Equal(grows is null ? null : "--_tb-field-lines: 3; --_tb-field-max-lines: 8",
             input.GetAttribute("style"));
     }
 

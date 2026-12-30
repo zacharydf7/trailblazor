@@ -8,6 +8,7 @@
 @implements IAiPromptTarget
 @inject JsModuleLoader Modules
 @inject IDialogService Dialogs
+@inject TimeProvider Time
 
 @Layout(Classes, @<text>
     <div data-part="editor" class="@ClassNames.Join("tb-rich-text-editor",
@@ -261,8 +262,11 @@
             <span data-part="mention-caret" class="tb-mention-input__caret" aria-hidden="true"></span>
             <div @ref="_mentionList" id="@MentionListId" popover="manual" role="listbox" data-part="mention-list"
                  aria-labelledby="@(ShownLabel is null ? null : LabelId)"
-                 data-results-for="@_suggestions.ResultsFor" class="tb-select__listbox tb-mention-input__listbox">
-                @_suggestions.Options(MentionListId, ListsCommands ? null : MentionItemTemplate, withIds: true)
+                 aria-describedby="@(Suggestions.Status is null ? null : $"{MentionListId}-status")"
+                 data-results-for="@Suggestions.ResultsFor" data-searching-for="@Suggestions.SearchingFor"
+                 data-search-delay="@(MentionSearch is null ? null : MentionSuggestions.Delay(MentionDebounceDelay))"
+                 class="tb-select__listbox tb-mention-input__listbox">
+                @Suggestions.Options(MentionListId, ListsCommands ? null : MentionItemTemplate, withIds: true)
             </div>
         }
         @if (_source)
@@ -283,12 +287,11 @@
     private ElementReference _content;
     private ElementReference _mentionList;
     private IJSObjectReference? _handle;
-    private readonly MentionSuggestions _suggestions = new();
+    private MentionSuggestions? _suggestions;
     private DotNetObjectReference<MentionInputEvents>? _mentionEvents;
     // Whether the script has the list of suggestions, so it hears when the editor starts or stops suggesting.
     private bool _suggesting;
     private IReadOnlyList<(string Id, RichTextCommand Command)> _listedCommands = [];
-    private int? _announcedSuggestions;
     // The mentions in the value the app last had, so it hears only of changes the user makes. The value the parent
     // last passed in is kept too, since a parent that doesn't store the value passes the same old one with every
     // render.
@@ -422,8 +425,9 @@
     public string? MentionTriggers { get; set; }
 
     /// <summary>Finds the suggestions for a trigger and the text typed after it, such as people whose names start
-    /// with it. Typing more cancels the previous search. Without it, <see cref="MentionItems"/> are filtered by the
-    /// text.</summary>
+    /// with it. It runs once the user stops typing for <see cref="MentionDebounceDelay"/>, and the next search cancels
+    /// it. A search that takes longer than half a second opens the list to say so. Without it,
+    /// <see cref="MentionItems"/> are filtered by the text.</summary>
     [Parameter]
     public Func<MentionQuery, CancellationToken, Task<IEnumerable<MentionItem>>>? MentionSearch { get; set; }
 
@@ -431,6 +435,12 @@
     /// <see cref="MentionSearch"/>.</summary>
     [Parameter]
     public IEnumerable<MentionItem>? MentionItems { get; set; }
+
+    /// <summary>How long the user must stop typing before <see cref="MentionSearch"/> runs. Defaults to 200
+    /// milliseconds; zero searches at once. The browser does the waiting. <see cref="MentionItems"/> and slash commands
+    /// are filtered without a wait.</summary>
+    [Parameter]
+    public TimeSpan MentionDebounceDelay { get; set; } = TimeSpan.FromMilliseconds(200);
 
     /// <summary>The most suggestions the list shows. Defaults to 8.</summary>
     [Parameter]
@@ -463,7 +473,7 @@
     [Parameter]
     public IEnumerable<RichTextCommand>? Commands { get; set; }
 
-    /// <summary>Raised when <see cref="MentionSearch"/> fails. The list closes, screen readers hear that
+    /// <summary>Raised when <see cref="MentionSearch"/> fails. The list shows, and screen readers hear, that
     /// suggestions couldn't load, and typing again searches again. The failure is also logged as a warning, and
     /// counted in <c>trailblazor.control.failed</c> when the editor has a <c>TelemetryName</c>.</summary>
     [Parameter]
@@ -844,7 +854,13 @@
     // The list serves mention suggestions and slash commands alike.
     private bool Suggests => SuggestsMentions || (SlashCommands && RendererInfo.IsInteractive);
 
-    private bool ListsCommands => SlashCommands && _suggestions.Trigger == "/";
+    private bool ListsCommands => SlashCommands && Suggestions.Trigger == "/";
+
+    private MentionSuggestions Suggestions => _suggestions ??= new(Time, text => Announcer.Polite(text),
+        () => Labels.MentionSearching ?? Localizer[TbStrings.AutocompleteSearching],
+        count => string.Format(System.Globalization.CultureInfo.CurrentCulture,
+            Labels.MentionSuggestions ?? Localizer[TbStrings.MentionInputSuggestions], count),
+        () => Labels.MentionSearchFailed ?? Localizer[TbStrings.MentionInputSearchFailed], StateHasChanged);
 
     // What a slash offers in a block of this kind, each under the id the script hands back when it is chosen:
     // Paragraph in a heading, quote or list item; each kind of block the toolbar has a button for, under the
@@ -1157,41 +1173,21 @@
         }
     }
 
-    private async Task OnMentionQueryAsync(string? trigger, string text, int number, string? kind)
+    private Task OnMentionQueryAsync(string? trigger, string text, int number, string? kind)
     {
         var commands = SlashCommands && trigger == "/";
         // With slash commands, the script asks at a mention trigger even when the editor has no mentions to suggest.
         var query = trigger is null || ReadOnly || Disabled || !(commands || SuggestsMentions) ? null
             : new MentionQuery(trigger, text);
-        try
-        {
-            if (!await _suggestions.FindAsync(query, number,
-                commands ? (found, _) => FindCommandsAsync(found, kind) : MentionSearch,
-                commands ? null : MentionItems, commands ? int.MaxValue : MaxMentionItems, commands ? null : Telemetry,
-                TelemetryName))
+        var remote = !commands && MentionSearch is not null;
+        return Suggestions.FindAsync(query, number, commands ? (found, _) => FindCommandsAsync(found, kind)
+                : MentionSearch ?? ((asked, _) => Task.FromResult(MentionSuggestions.Matching(MentionItems, asked))),
+            commands ? int.MaxValue : MaxMentionItems, remote,
+            () => remote ? Telemetry.StartCall(TelemetryName, "search") : null, exception =>
             {
-                return;
-            }
-
-            var count = query is null ? (int?)null : _suggestions.Results.Count;
-            // Only a new count is spoken, so typing doesn't bring an announcement with every key.
-            if (count is not null && count != _announcedSuggestions)
-            {
-                Announcer.Polite(string.Format(System.Globalization.CultureInfo.CurrentCulture,
-                    Labels.MentionSuggestions ?? Localizer[TbStrings.MentionInputSuggestions], count));
-            }
-
-            _announcedSuggestions = count;
-            StateHasChanged();
-        }
-        catch (Exception exception)
-        {
-            _announcedSuggestions = null;
-            StateHasChanged();
-            Announcer.Polite(Labels.MentionSearchFailed ?? Localizer[TbStrings.MentionInputSearchFailed]);
-            Telemetry.Failed(TelemetryName, Label ?? AriaLabel, "search", exception);
-            await OnMentionSearchFailed.InvokeAsync(exception);
-        }
+                Telemetry.Failed(TelemetryName, Label ?? AriaLabel, "search", exception);
+                return OnMentionSearchFailed.InvokeAsync(exception);
+            });
     }
 
     private Task<IEnumerable<MentionItem>> FindCommandsAsync(MentionQuery query, string? kind)
@@ -1207,9 +1203,7 @@
     // The script has the chosen item's id and text from its option, so the list only needs emptying.
     private Task OnMentionChosenAsync(int index, int resultsFor)
     {
-        _suggestions.Stop();
-        _suggestions.Clear(_suggestions.ResultsFor);
-        StateHasChanged();
+        Suggestions.Clear(Suggestions.ResultsFor);
         return Task.CompletedTask;
     }
 
@@ -1572,7 +1566,7 @@
         // Blazor calls only DisposeAsync when both exist, so the field's own cleanup has to run from here.
         Dispose();
         _disposed = true;
-        _suggestions.Dispose();
+        _suggestions?.Dispose();
         if (_handle is not null)
         {
             await _handle.DisposeHandleAsync();

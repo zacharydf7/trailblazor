@@ -1,4 +1,40 @@
 #nullable enable
+Trailblazor.MarkdownEditorLabels.CharactersLeft.get -> string?
+Trailblazor.MarkdownEditorLabels.CharactersLeft.init -> void
+Trailblazor.MarkdownEditorLabels.Count.get -> string?
+Trailblazor.MarkdownEditorLabels.Count.init -> void
+Trailblazor.MarkdownEditorLabels.CountOfLimit.get -> string?
+Trailblazor.MarkdownEditorLabels.CountOfLimit.init -> void
+Trailblazor.MarkdownEditorLabels.TooLong.get -> string?
+Trailblazor.MarkdownEditorLabels.TooLong.init -> void
+Trailblazor.MentionInputLabels.CharactersLeft.get -> string?
+Trailblazor.MentionInputLabels.CharactersLeft.init -> void
+Trailblazor.MentionInputLabels.Count.get -> string?
+Trailblazor.MentionInputLabels.Count.init -> void
+Trailblazor.MentionInputLabels.CountOfLimit.get -> string?
+Trailblazor.MentionInputLabels.CountOfLimit.init -> void
+Trailblazor.MentionInputLabels.Searching.get -> string?
+Trailblazor.MentionInputLabels.Searching.init -> void
+Trailblazor.MentionInputLabels.TooLong.get -> string?
+Trailblazor.MentionInputLabels.TooLong.init -> void
+Trailblazor.RichTextEditorLabels.MentionSearching.get -> string?
+Trailblazor.RichTextEditorLabels.MentionSearching.init -> void
+Trailblazor.TbMarkdownEditor.MaxLength.get -> int?
+Trailblazor.TbMarkdownEditor.MaxLength.set -> void
+Trailblazor.TbMarkdownEditor.MaxLines.get -> int?
+Trailblazor.TbMarkdownEditor.MaxLines.set -> void
+Trailblazor.TbMarkdownEditor.ShowCount.get -> bool
+Trailblazor.TbMarkdownEditor.ShowCount.set -> void
+Trailblazor.TbMentionInput.DebounceDelay.get -> System.TimeSpan
+Trailblazor.TbMentionInput.DebounceDelay.set -> void
+Trailblazor.TbMentionInput.MaxLength.get -> int?
+Trailblazor.TbMentionInput.MaxLength.set -> void
+Trailblazor.TbMentionInput.MaxLines.get -> int?
+Trailblazor.TbMentionInput.MaxLines.set -> void
+Trailblazor.TbMentionInput.MinCharacters.get -> int
+Trailblazor.TbMentionInput.MinCharacters.set -> void
+Trailblazor.TbMentionInput.ShowCount.get -> bool
+Trailblazor.TbMentionInput.ShowCount.set -> void
 Trailblazor.TbMenuItem.KeepOpen.get -> bool
 Trailblazor.TbMenuItem.KeepOpen.set -> void
 Trailblazor.TbMenuRadioItem<TValue>.Description.get -> string?
@@ -19,6 +55,8 @@ Trailblazor.TbPopconfirm.DisabledReason.get -> string?
 Trailblazor.TbPopconfirm.DisabledReason.set -> void
 Trailblazor.TbPopover.DisabledReason.get -> string?
 Trailblazor.TbPopover.DisabledReason.set -> void
+Trailblazor.TbRichTextEditor.MentionDebounceDelay.get -> System.TimeSpan
+Trailblazor.TbRichTextEditor.MentionDebounceDelay.set -> void
 Trailblazor.TbRowAction<TItem>.DisabledReason.get -> System.Func<TItem, string?>?
 Trailblazor.TbRowAction<TItem>.DisabledReason.set -> void
 Trailblazor.TbSubMenu.Description.get -> string?
@@ -29,3 +67,4 @@ Trailblazor.TbSubMenu.DisabledReason.get -> string?
 Trailblazor.TbSubMenu.DisabledReason.set -> void
 Trailblazor.TbTab.DisabledReason.get -> string?
 Trailblazor.TbTab.DisabledReason.set -> void
+override Trailblazor.TbMarkdownEditor.OnParametersSet() -> void

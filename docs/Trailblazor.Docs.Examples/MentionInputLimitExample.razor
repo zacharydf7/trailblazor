@@ -1,0 +1,15 @@
+<TbMentionInput Label="Reply to the crew" @bind-Value="_reply" @bind-Mentions="_mentions" Items="Crew"
+                MaxLength="120" ShowCount Lines="2" MaxLines="6" HelperText="A few lines at most."
+                Style="max-inline-size: 32rem" />
+
+@code {
+    private static readonly MentionItem[] Crew =
+    [
+        new("Ana Lopez") { Id = "u1", Description = "Trail crew" },
+        new("Dan Ng") { Id = "u2", Description = "Ranger" },
+        new("Priya Shah") { Id = "u3", Description = "Volunteer" },
+    ];
+
+    private string? _reply = "Thanks @Ana Lopez, the bridge looks great.";
+    private IReadOnlyList<Mention>? _mentions = [new("@", Crew[0])];
+}

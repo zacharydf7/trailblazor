@@ -159,8 +159,6 @@
 
     private string BindEvent => UpdateOnInput ? "oninput" : "onchange";
 
-    private bool Grows => Lines > 1 && MaxLines > Lines;
-
     // A mask of digits brings up a number keyboard, unless the page asked for another.
     private object? InputMode =>
         ControlAttributes?.GetValueOrDefault("inputmode") ?? (_mask?.DigitsOnly == true ? "numeric" : null);
@@ -182,9 +180,8 @@
         if (area)
         {
             builder.AddAttribute(5, "rows", Lines);
-            builder.AddAttribute(6, "data-max-lines", Grows ? MaxLines : null);
-            builder.AddAttribute(7, "style",
-                Grows ? $"--_tb-text-field-lines: {Lines}; --_tb-text-field-max-lines: {MaxLines}" : null);
+            builder.AddAttribute(6, "data-max-lines", TextAreaLines.Most(Lines, MaxLines));
+            builder.AddAttribute(7, "style", TextAreaLines.Style(Lines, MaxLines, ControlAttributes));
         }
         else
         {
@@ -236,8 +233,7 @@
             builder.AddAttribute(27, "autocapitalize", "off");
         }
 
-        builder.AddAttribute(28, "maxlength", MaxLength ?? ControlAttributes?.FirstOrDefault(attribute =>
-            string.Equals(attribute.Key, "maxlength", StringComparison.OrdinalIgnoreCase)).Value);
+        builder.AddAttribute(28, "maxlength", FieldCount.Limit(MaxLength, ControlAttributes));
         builder.AddAttribute(29, "data-count", ShowCount ? CountId : null);
         if (ShowCount && MaxLength is not null)
         {

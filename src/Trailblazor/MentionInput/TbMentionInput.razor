@@ -5,6 +5,7 @@
 @inherits TbBoxedFieldBase<string>
 @implements IAsyncDisposable
 @inject JsModuleLoader Modules
+@inject TimeProvider Time
 
 @Layout(Classes, @<text>
     @Input
@@ -13,9 +14,12 @@
     @if (RendererInfo.IsInteractive)
     {
         <div @ref="_listbox" id="@ListboxId" popover="manual" role="listbox" data-part="listbox"
-             aria-labelledby="@(ShownLabel is null ? null : LabelId)" data-results-for="@_suggestions.ResultsFor"
+             aria-labelledby="@(ShownLabel is null ? null : LabelId)"
+             aria-describedby="@(Suggestions.Status is null ? null : $"{ListboxId}-status")"
+             data-results-for="@Suggestions.ResultsFor" data-searching-for="@Suggestions.SearchingFor"
+             data-search-delay="@(Search is null ? null : MentionSuggestions.Delay(DebounceDelay))"
              class="tb-select__listbox tb-mention-input__listbox">
-            @_suggestions.Options(ListboxId, ItemTemplate, withIds: false)
+            @Suggestions.Options(ListboxId, ItemTemplate, withIds: false)
         </div>
     }
 </text>, Start, End)
@@ -30,28 +34,42 @@
         builder.AddAttribute(2, "data-part", "input");
         builder.AddAttribute(3, "id", InputId);
         builder.AddAttribute(4, "name", InputNameAttribute);
-        builder.AddAttribute(5, "type", Lines > 1 ? null : "text");
-        builder.AddAttribute(6, "rows", Lines > 1 ? Lines : null);
-        builder.AddAttribute(7, "value", Text);
-        builder.AddAttribute(8, "oninput", EventCallback.Factory.Create<ChangeEventArgs>(this, OnTextAsync));
+        if (Lines > 1)
+        {
+            builder.AddAttribute(5, "rows", Lines);
+            builder.AddAttribute(6, "data-max-lines", TextAreaLines.Most(Lines, MaxLines));
+            builder.AddAttribute(7, "style", TextAreaLines.Style(Lines, MaxLines, ControlAttributes));
+        }
+        else
+        {
+            builder.AddAttribute(8, "type", "text");
+        }
+
+        builder.AddAttribute(9, "value", Text);
+        builder.AddAttribute(10, "oninput", EventCallback.Factory.Create<ChangeEventArgs>(this, OnTextAsync));
         builder.SetUpdatesAttributeName("value");
-        builder.AddAttribute(9, "placeholder", Placeholder);
-        builder.AddAttribute(10, "disabled", Disabled);
-        builder.AddAttribute(11, "readonly", ReadOnly);
-        builder.AddAttribute(12, "autocomplete", "off");
-        builder.AddAttribute(13, "aria-autocomplete", interactive ? "list" : null);
+        builder.AddAttribute(11, "placeholder", Placeholder);
+        builder.AddAttribute(12, "disabled", Disabled);
+        builder.AddAttribute(13, "readonly", ReadOnly);
+        builder.AddAttribute(14, "autocomplete", "off");
+        builder.AddAttribute(15, "aria-autocomplete", interactive ? "list" : null);
         // An input can be a combobox, with an expanded state; a text area stays a text box.
-        builder.AddAttribute(14, "role", interactive && Lines <= 1 ? "combobox" : null);
-        builder.AddAttribute(15, "aria-expanded", interactive && Lines <= 1 ? "false" : null);
-        builder.AddAttribute(16, "aria-controls", interactive ? ListboxId : null);
-        builder.AddAttribute(17, "aria-required", AriaRequired);
-        builder.AddAttribute(18, "aria-invalid", ShowsInvalid ? "true" : null);
-        builder.AddAttribute(19, "aria-describedby", InputDescribedBy);
-        builder.AddAttribute(20, "data-triggers", Triggers);
-        builder.AddAttribute(21, "data-text-commits", interactive ? _textCommits : null);
-        builder.AddAttribute(22, "class",
+        builder.AddAttribute(16, "role", interactive && Lines <= 1 ? "combobox" : null);
+        builder.AddAttribute(17, "aria-expanded", interactive && Lines <= 1 ? "false" : null);
+        builder.AddAttribute(18, "aria-controls", interactive ? ListboxId : null);
+        builder.AddAttribute(19, "aria-required", AriaRequired);
+        builder.AddAttribute(20, "aria-invalid", ShowsInvalid ? "true" : null);
+        builder.AddAttribute(21, "aria-describedby", ClassNames.Joined([InputDescribedBy, ShowCount ? CountId : null], " "));
+        builder.AddAttribute(22, "data-triggers", Triggers);
+        builder.AddAttribute(23, "data-text-commits", interactive ? _textCommits : null);
+        builder.AddAttribute(24, "class",
             ClassNames.Join("tb-field__input", "tb-mention-input__input", Classes?.Input));
-        builder.AddElementReferenceCapture(23, input => _input = input);
+        builder.AddAttribute(25, "maxlength", FieldCount.Limit(MaxLength, ControlAttributes));
+        builder.AddAttribute(26, "data-count", ShowCount ? CountId : null);
+        // Without a count too, since a mention that doesn't fit raises it.
+        builder.AddAttribute(27, "ontbcharactersleft",
+            EventCallback.Factory.Create<CharactersLeftEventArgs>(this, OnCharactersLeft));
+        builder.AddElementReferenceCapture(28, input => _input = input);
         builder.CloseElement();
     };
 
@@ -59,12 +77,11 @@
     private ElementReference _listbox;
     private IJSObjectReference? _handle;
     private DotNetObjectReference<MentionInputEvents>? _events;
-    private readonly MentionSuggestions _suggestions = new();
+    private MentionSuggestions? _suggestions;
     private bool _disposed;
     // Whether the script is attached to a text area, so it attaches again when Lines swaps the input for a text area or
     // back.
     private bool _attachedToTextArea;
-    private int? _announcedCount;
     // The mentions chosen, and those last reported to the app: the chosen ones still in the text.
     private List<Mention> _chosen = [];
     private IReadOnlyList<Mention> _reported = [];
@@ -78,7 +95,9 @@
     public string Triggers { get; set; } = "@";
 
     /// <summary>Finds the suggestions for a trigger and the text typed after it, such as people whose names start with
-    /// it. Typing more cancels the previous search. Without it, <see cref="Items"/> are filtered by the text.</summary>
+    /// it. It runs once the user stops typing for <see cref="DebounceDelay"/>, and the next search cancels it. A search
+    /// that takes longer than half a second opens the list to say so. Without it, <see cref="Items"/> are filtered by
+    /// the text.</summary>
     [Parameter]
     public Func<MentionQuery, CancellationToken, Task<IEnumerable<MentionItem>>>? Search { get; set; }
 
@@ -86,6 +105,16 @@
     /// </summary>
     [Parameter]
     public IEnumerable<MentionItem>? Items { get; set; }
+
+    /// <summary>How long the user must stop typing before <see cref="Search"/> runs. Defaults to 200 milliseconds;
+    /// zero searches at once. The browser does the waiting. <see cref="Items"/> are filtered without a wait.</summary>
+    [Parameter]
+    public TimeSpan DebounceDelay { get; set; } = TimeSpan.FromMilliseconds(200);
+
+    /// <summary>How many characters the user must type after a trigger before suggestions show. Defaults to 0, so the
+    /// trigger alone brings them.</summary>
+    [Parameter]
+    public int MinCharacters { get; set; }
 
     /// <summary>The most suggestions the list shows. Defaults to 8.</summary>
     [Parameter]
@@ -101,8 +130,8 @@
     [Parameter]
     public EventCallback<IReadOnlyList<Mention>> MentionsChanged { get; set; }
 
-    /// <summary>Raised when <see cref="Search"/> fails. The list closes, screen readers hear that suggestions couldn't
-    /// load, and typing again searches again. The failure is also logged as a warning, and counted in
+    /// <summary>Raised when <see cref="Search"/> fails. The list shows, and screen readers hear, that suggestions
+    /// couldn't load, and typing again searches again. The failure is also logged as a warning, and counted in
     /// <c>trailblazor.control.failed</c> when the field has a <c>TelemetryName</c>.</summary>
     [Parameter]
     public EventCallback<Exception> OnSearchFailed { get; set; }
@@ -119,6 +148,24 @@
     [Parameter]
     public int Lines { get; set; } = 3;
 
+    /// <summary>Lets a text area grow with its text, from <see cref="Lines"/> up to this many lines, and then scroll. A
+    /// one-line input ignores it. A browser without CSS <c>field-sizing</c> shows a resizable text area of
+    /// <see cref="Lines"/> instead.</summary>
+    [Parameter]
+    public int? MaxLines { get; set; }
+
+    /// <summary>The most characters the field takes, counted as the browser counts them (UTF-16 code units), so typing
+    /// and pasting stop there. A mention that doesn't fit with the space after it isn't put in, and screen readers hear
+    /// how many characters are left. A longer value set from code shows an error.</summary>
+    [Parameter]
+    public int? MaxLength { get; set; }
+
+    /// <summary>Shows a count of the field's characters under the field, as "12 / 200" with a <see cref="MaxLength"/>
+    /// or "12" without one. It follows typing in the browser, and screen readers hear it as the field's description.
+    /// With a limit, the field announces the characters left as they reach 20 and 0.</summary>
+    [Parameter]
+    public bool ShowCount { get; set; }
+
     /// <summary>Content before the input, usually an icon.</summary>
     [Parameter]
     public RenderFragment? Start { get; set; }
@@ -127,7 +174,7 @@
     [Parameter]
     public RenderFragment? End { get; set; }
 
-    /// <summary>The words the field says to screen readers.</summary>
+    /// <summary>The words the field shows and says to screen readers.</summary>
     [Parameter]
     public MentionInputLabels Labels { get; set; } = new();
 
@@ -136,6 +183,14 @@
     public FieldClasses? Classes { get; set; }
 
     private string ListboxId => $"{FieldId}-listbox";
+
+    private string CountId => $"{FieldId}-count";
+
+    private MentionSuggestions Suggestions => _suggestions ??= new(Time, text => Announcer.Polite(text),
+        () => Labels.Searching ?? Localizer[TbStrings.AutocompleteSearching],
+        count => string.Format(CultureInfo.CurrentCulture,
+            Labels.Suggestions ?? Localizer[TbStrings.MentionInputSuggestions], count),
+        () => Labels.SearchFailed ?? Localizer[TbStrings.MentionInputSearchFailed], StateHasChanged);
 
     private protected override string FieldModifiers => $"{base.FieldModifiers} tb-mention-input";
 
@@ -149,6 +204,11 @@
         {
             throw new InvalidOperationException(
                 $"{nameof(TbMentionInput)} needs at least one character in {nameof(Triggers)}, and no whitespace.");
+        }
+
+        if (MaxLength < 1)
+        {
+            throw new InvalidOperationException("A mention input's MaxLength has to be at least 1.");
         }
 
         // Mentions the app gives, such as for text being edited again, are kept as chosen.
@@ -179,51 +239,46 @@
         }
     }
 
-    private async Task OnQueryAsync(string? trigger, string text, int number)
+    private Task OnQueryAsync(string? trigger, string text, int number)
     {
-        var query = trigger is null || ReadOnly || Disabled ? null : new MentionQuery(trigger, text);
-        try
-        {
-            if (!await _suggestions.FindAsync(query, number, Search, Items, MaxItems, Telemetry, TelemetryName))
+        var query = trigger is null || ReadOnly || Disabled || text.Length < MinCharacters ? null
+            : new MentionQuery(trigger, text);
+        return Suggestions.FindAsync(query, number, Search ?? ((asked, _) =>
+                Task.FromResult(MentionSuggestions.Matching(Items, asked))), MaxItems, remote: Search is not null,
+            () => Search is null ? null : Telemetry.StartCall(TelemetryName, "search"), exception =>
             {
-                return;
-            }
-
-            var count = query is null ? (int?)null : _suggestions.Results.Count;
-            // Only a new count is spoken, so typing doesn't bring an announcement with every key.
-            if (count is not null && count != _announcedCount)
-            {
-                Announcer.Polite(string.Format(CultureInfo.CurrentCulture,
-                    Labels.Suggestions ?? Localizer[TbStrings.MentionInputSuggestions], count));
-            }
-
-            _announcedCount = count;
-            StateHasChanged();
-        }
-        catch (Exception exception)
-        {
-            _announcedCount = null;
-            StateHasChanged();
-            Announcer.Polite(Labels.SearchFailed ?? Localizer[TbStrings.MentionInputSearchFailed]);
-            Telemetry.Failed(TelemetryName, Label ?? AriaLabel, "search", exception);
-            await OnSearchFailed.InvokeAsync(exception);
-        }
+                Telemetry.Failed(TelemetryName, Label ?? AriaLabel, "search", exception);
+                return OnSearchFailed.InvokeAsync(exception);
+            });
     }
 
     // The script calls this before it puts the mention's text in, so the input event that follows reports it. A choice
     // from suggestions a later search has replaced isn't counted.
-    private async Task OnChosenAsync(int index, int resultsFor)
+    private Task OnChosenAsync(int index, int resultsFor)
     {
-        _suggestions.Stop();
-        if (_suggestions.At(index, resultsFor) is { } item)
+        if (Suggestions.At(index, resultsFor) is { } item)
         {
-            _chosen.Add(new Mention(_suggestions.Trigger, item));
+            _chosen.Add(new Mention(Suggestions.Trigger, item));
         }
 
-        _suggestions.Clear(_suggestions.ResultsFor);
-        StateHasChanged();
-        await ReportMentionsAsync();
+        Suggestions.Clear(Suggestions.ResultsFor);
+        return ReportMentionsAsync();
     }
+
+    private protected override RenderFragment? AfterMessages => ShowCount
+        ? FieldCount.Render(CountId, Text?.Length ?? 0, MaxLength, (Commits, Text),
+            count => FieldCount.Said(Localizer, MaxLength, count, Labels.Count, Labels.CountOfLimit))
+        : null;
+
+    private void OnCharactersLeft(CharactersLeftEventArgs args) =>
+        Announcer.Polite(FieldCount.CharactersLeft(Localizer, args.Left, Labels.CharactersLeft));
+
+    // A value set from code can be longer than the browser lets anyone type.
+    private protected override string? ValueError(string? value) =>
+        MaxLength is { } max && value?.Length > max
+            ? Labels.TooLong is { } template ? FormatMessage(template, max)
+                : CountedMessage(TbStrings.TextFieldTooLong, max)
+            : null;
 
     private List<Mention> Present() =>
         [.. _chosen.Where(mention => Mentioned(Text ?? "", mention.Trigger + mention.Item.Text)).Distinct()];
@@ -303,7 +358,7 @@
         // Blazor calls only DisposeAsync when both exist, so the field's own cleanup has to run from here.
         Dispose();
         _disposed = true;
-        _suggestions.Dispose();
+        _suggestions?.Dispose();
         if (_handle is not null)
         {
             await _handle.DisposeHandleAsync();

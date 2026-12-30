@@ -316,7 +316,8 @@ public static class TbStrings
     /// <summary>"Suggestions: {0}": read out as a mention input's suggestions come in; {0} is how many.</summary>
     public const string MentionInputSuggestions = "MentionInput.Suggestions";
 
-    /// <summary>"Couldn't load suggestions.": read out when a mention input's search fails.</summary>
+    /// <summary>"Couldn't load suggestions.": shown in the list and read out when a mention input's search fails.
+    /// </summary>
     public const string MentionInputSearchFailed = "MentionInput.SearchFailed";
 
     /// <summary>"Previous image": names a lightbox's previous button.</summary>

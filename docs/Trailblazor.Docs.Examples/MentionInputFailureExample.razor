@@ -1,6 +1,7 @@
 <TbStack Gap="2" Style="max-inline-size: 32rem">
     <TbCheckbox Label="Make the next search fail" @bind-Value="_failNext" />
     <TbMentionInput Label="Message to the crew" @bind-Value="_message" Search="FindAsync"
+                    DebounceDelay="TimeSpan.FromMilliseconds(300)" MinCharacters="1"
                     OnSearchFailed="() => _failures++" HelperText="Type @@ and part of a name." />
     <TbText>Failed searches: @_failures</TbText>
 </TbStack>
@@ -20,7 +21,7 @@
     // A slow stand-in for a directory on a server, which throws when the box is checked.
     private async Task<IEnumerable<MentionItem>> FindAsync(MentionQuery query, CancellationToken token)
     {
-        await Task.Delay(600, token);
+        await Task.Delay(1500, token);
         if (_failNext)
         {
             _failNext = false;

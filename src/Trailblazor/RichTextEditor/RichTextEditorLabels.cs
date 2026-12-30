@@ -191,8 +191,12 @@ public sealed record RichTextEditorLabels
     /// text for <see cref="TbStrings.MentionInputSuggestions"/>.</summary>
     public string? MentionSuggestions { get; init; }
 
-    /// <summary>Read out when the search for mention suggestions fails. Leave it null for the app's text for
-    /// <see cref="TbStrings.MentionInputSearchFailed"/>.</summary>
+    /// <summary>Shown in the list of mention suggestions, and read out, when a search is still running after half a
+    /// second. Leave it null for the app's text for <see cref="TbStrings.AutocompleteSearching"/>.</summary>
+    public string? MentionSearching { get; init; }
+
+    /// <summary>Shown in the list of mention suggestions, and read out, when the search fails. Leave it null for the
+    /// app's text for <see cref="TbStrings.MentionInputSearchFailed"/>.</summary>
     public string? MentionSearchFailed { get; init; }
 
     /// <summary>The message for a URL whose scheme isn't allowed, with <c>{0}</c> for the allowed schemes. Leave it

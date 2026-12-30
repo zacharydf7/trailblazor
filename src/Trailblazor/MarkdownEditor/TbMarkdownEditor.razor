@@ -55,20 +55,27 @@
         builder.AddAttribute(3, "id", InputId);
         builder.AddAttribute(4, "name", InputNameAttribute);
         builder.AddAttribute(5, "rows", Lines);
-        builder.AddAttribute(6, "value", Text);
-        builder.AddAttribute(7, "oninput", EventCallback.Factory.Create<ChangeEventArgs>(this, OnTextAsync));
+        builder.AddAttribute(6, "data-max-lines", TextAreaLines.Most(Lines, MaxLines));
+        builder.AddAttribute(7, "style", TextAreaLines.Style(Lines, MaxLines, ControlAttributes));
+        builder.AddAttribute(8, "value", Text);
+        builder.AddAttribute(9, "oninput", EventCallback.Factory.Create<ChangeEventArgs>(this, OnTextAsync));
         builder.SetUpdatesAttributeName("value");
-        builder.AddAttribute(8, "placeholder", Placeholder);
-        builder.AddAttribute(9, "disabled", Disabled);
-        builder.AddAttribute(10, "readonly", ReadOnly);
-        builder.AddAttribute(11, "aria-required", AriaRequired);
-        builder.AddAttribute(12, "aria-invalid", ShowsInvalid ? "true" : null);
-        builder.AddAttribute(13, "aria-describedby", InputDescribedBy);
-        builder.AddAttribute(14, "hidden", _previewing);
-        builder.AddAttribute(15, "spellcheck", "true");
-        builder.AddAttribute(16, "class",
+        builder.AddAttribute(10, "placeholder", Placeholder);
+        builder.AddAttribute(11, "disabled", Disabled);
+        builder.AddAttribute(12, "readonly", ReadOnly);
+        builder.AddAttribute(13, "aria-required", AriaRequired);
+        builder.AddAttribute(14, "aria-invalid", ShowsInvalid ? "true" : null);
+        builder.AddAttribute(15, "aria-describedby", ClassNames.Joined([InputDescribedBy, ShowCount ? CountId : null], " "));
+        builder.AddAttribute(16, "hidden", _previewing);
+        builder.AddAttribute(17, "spellcheck", "true");
+        builder.AddAttribute(18, "class",
             ClassNames.Join("tb-field__input", "tb-markdown-editor__input", Classes?.Input));
-        builder.AddElementReferenceCapture(17, input => _input = input);
+        builder.AddAttribute(19, "maxlength", FieldCount.Limit(MaxLength, ControlAttributes));
+        builder.AddAttribute(20, "data-count", ShowCount ? CountId : null);
+        // Without a count too, since a format that doesn't fit raises it.
+        builder.AddAttribute(21, "ontbcharactersleft",
+            EventCallback.Factory.Create<CharactersLeftEventArgs>(this, OnCharactersLeft));
+        builder.AddElementReferenceCapture(22, input => _input = input);
         builder.CloseElement();
     };
 
@@ -97,6 +104,26 @@
     [Parameter]
     public int Lines { get; set; } = 6;
 
+    /// <summary>Lets the text area grow with its text, from <see cref="Lines"/> up to this many lines, and then scroll.
+    /// The user can't drag it taller then. A browser without CSS <c>field-sizing</c> shows a resizable text area of
+    /// <see cref="Lines"/> instead.</summary>
+    [Parameter]
+    public int? MaxLines { get; set; }
+
+    /// <summary>The most characters the markdown takes, marks included, counted as the browser counts them (UTF-16 code
+    /// units), so typing and pasting stop there. A format from the toolbar or a shortcut that doesn't fit isn't
+    /// applied, and screen readers hear how many characters are left. A longer value set from code shows an error.
+    /// </summary>
+    [Parameter]
+    public int? MaxLength { get; set; }
+
+    /// <summary>Shows a count of the markdown's characters under the editor, as "12 / 200" with a
+    /// <see cref="MaxLength"/> or "12" without one. It follows typing in the browser, and screen readers hear it as the
+    /// text area's description. With a limit, the editor announces the characters left as they reach 20 and 0.
+    /// </summary>
+    [Parameter]
+    public bool ShowCount { get; set; }
+
     /// <summary>What the preview keeps, as for <see cref="RichTextDocument.FromMarkdown(string?, RichTextSchema)"/>:
     /// its formats, blocks, and link and image schemes. Defaults to <see cref="RichTextSchema.Default"/> with
     /// <see cref="RichTextBlocks.CodeBlocks"/>, which leaves out images and tables; allow
@@ -108,7 +135,7 @@
         Blocks = RichTextSchema.Default.Blocks | RichTextBlocks.CodeBlocks,
     };
 
-    /// <summary>The words the toolbar and preview show and say to screen readers.</summary>
+    /// <summary>The words the toolbar, preview and counter show and say to screen readers.</summary>
     [Parameter]
     public MarkdownEditorLabels Labels { get; set; } = new();
 
@@ -157,6 +184,23 @@
 
     private string PreviewId => $"{FieldId}-preview";
 
+    private string CountId => $"{FieldId}-count";
+
+    private protected override RenderFragment? AfterMessages => ShowCount
+        ? FieldCount.Render(CountId, Text?.Length ?? 0, MaxLength, (Commits, Text),
+            count => FieldCount.Said(Localizer, MaxLength, count, Labels.Count, Labels.CountOfLimit))
+        : null;
+
+    private void OnCharactersLeft(CharactersLeftEventArgs args) =>
+        Announcer.Polite(FieldCount.CharactersLeft(Localizer, args.Left, Labels.CharactersLeft));
+
+    // A value set from code can be longer than the browser lets anyone type.
+    private protected override string? ValueError(string? value) =>
+        MaxLength is { } max && value?.Length > max
+            ? Labels.TooLong is { } template ? FormatMessage(template, max)
+                : CountedMessage(TbStrings.TextFieldTooLong, max)
+            : null;
+
     // The rich text editor's canonical HTML, which escapes all text and keeps only what the schema allows.
     private string PreviewHtml => RichTextDocument.FromMarkdown(Text, Schema)
         .ToShownHtml(Labels.Code ?? Localizer[TbStrings.RichTextEditorCode],
@@ -172,6 +216,17 @@
     private Task OnTextAsync(ChangeEventArgs change) => SetTextAsync(change.Value as string, ValueEdit.Ongoing);
 
     private protected override bool CommitsOnLeaving => true;
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        if (MaxLength < 1)
+        {
+            throw new InvalidOperationException("A markdown editor's MaxLength has to be at least 1.");
+        }
+
+        base.OnParametersSet();
+    }
 
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)

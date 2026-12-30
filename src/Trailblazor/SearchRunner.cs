@@ -3,9 +3,11 @@ namespace Trailblazor;
 // Runs the searches of a field that finds its options as the user types, as the autocomplete and the multi select do:
 // each search cancels the one before, and the runner keeps the results and whether a search runs, ended or failed.
 // The field gives the words it says and does the rest with the results. A field that searches on every key can have
-// its no-results words, which may include the typed text, said only once until something matches.
+// its no-results words, which may include the typed text, said only once until something matches. slowed is
+// called when a search becomes slow, for a field whose list stays closed until it has something to show.
 internal sealed class SearchRunner<TItem>(TimeProvider time, Action<string> announce, Func<string> searchingText,
-    Func<int, string> countText, Func<string> failedText, Func<bool>? saysNoneOnce = null) : IDisposable
+    Func<int, string> countText, Func<string> failedText, Func<bool>? saysNoneOnce = null,
+    Action? slowed = null) : IDisposable
 {
     private static readonly TimeSpan SearchingAnnouncementDelay = TimeSpan.FromMilliseconds(500);
 
@@ -20,6 +22,13 @@ internal sealed class SearchRunner<TItem>(TimeProvider time, Action<string> anno
     public bool Searched { get; private set; }
 
     public bool Failed { get; private set; }
+
+    // Whether the running search has gone on for half a second, or follows one that had or that failed, so the words
+    // stay while the user types instead of going and coming back.
+    public bool Slow { get; private set; }
+
+    // What a list without results shows once a search is slow or has failed, for a list with nothing else to say.
+    public string? Status => Failed ? failedText() : Slow ? searchingText() : null;
 
     // The text the shown results answer, so a test or script can tell they're for what was typed.
     public string? ResultsFor { get; private set; }
@@ -37,11 +46,12 @@ internal sealed class SearchRunner<TItem>(TimeProvider time, Action<string> anno
         _search?.Dispose();
         _search = new CancellationTokenSource();
         var token = _search.Token;
+        Slow = remote && (Slow || Failed);
         Failed = false;
         if (text.Length < minCharacters)
         {
             Results = [];
-            Searched = Searching = false;
+            Searched = Searching = Slow = false;
             ResultsFor = text;
             return;
         }
@@ -53,13 +63,18 @@ internal sealed class SearchRunner<TItem>(TimeProvider time, Action<string> anno
             _ = AnnounceSearchingAsync(token);
         }
 
+        if (Slow)
+        {
+            slowed?.Invoke();
+        }
+
         try
         {
             var found = await find(token);
             token.ThrowIfCancellationRequested();
             Results = keep(found);
             call?.Finish("succeeded", Results.Count);
-            Searching = false;
+            Searching = Slow = false;
             Searched = true;
             ResultsFor = text;
             shown?.Invoke();
@@ -81,7 +96,7 @@ internal sealed class SearchRunner<TItem>(TimeProvider time, Action<string> anno
         {
             call?.Finish("failed", failure: exception);
             Results = [];
-            Searching = Searched = false;
+            Searching = Searched = Slow = false;
             Failed = true;
             ResultsFor = text;
             _lastSaid = null;
@@ -94,7 +109,7 @@ internal sealed class SearchRunner<TItem>(TimeProvider time, Action<string> anno
     public void Stop()
     {
         _search?.Cancel();
-        Searching = Failed = false;
+        Searching = Failed = Slow = false;
         ResultsFor = null;
     }
 
@@ -123,7 +138,9 @@ internal sealed class SearchRunner<TItem>(TimeProvider time, Action<string> anno
         if (Searching)
         {
             _lastSaid = null;
+            Slow = true;
             announce(searchingText());
+            slowed?.Invoke();
         }
     }
 
@@ -131,5 +148,6 @@ internal sealed class SearchRunner<TItem>(TimeProvider time, Action<string> anno
     {
         _search?.Cancel();
         _search?.Dispose();
+        _search = null;
     }
 }

@@ -45,6 +45,11 @@ internal static class FieldCount
             : string.Format(culture, countLabel ?? localizer.Plural(TbStrings.TextFieldCount, count), "{0}");
     }
 
+    // The input's maxlength: the field's own limit, or the one the app wrote on it.
+    public static object? Limit(int? maxLength, IReadOnlyDictionary<string, object>? attributes) =>
+        maxLength ?? attributes?.FirstOrDefault(attribute =>
+            string.Equals(attribute.Key, "maxlength", StringComparison.OrdinalIgnoreCase)).Value;
+
     // What's announced as the text nears the limit; the label is the field's own words, or null for the app's text.
     public static string CharactersLeft(ITbLocalizer localizer, int left, string? label) =>
         string.Format(CultureInfo.CurrentCulture, label ?? localizer.Plural(TbStrings.TextFieldCharactersLeft, left), left);

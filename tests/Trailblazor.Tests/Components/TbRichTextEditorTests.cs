@@ -916,7 +916,7 @@ public class TbRichTextEditorTests : BunitContext
             .Add(editor => editor.MentionTriggers, "@/")));
 
     [Fact]
-    public async Task Query_ShouldEmptyTheListAndTellTheApp_WhenTheSearchFails()
+    public async Task Query_ShouldShowTheFailureAndTellTheApp_WhenTheSearchFails()
     {
         var announcer = Render<AnnouncerHost>();
         Exception? failure = null;
@@ -928,7 +928,10 @@ public class TbRichTextEditorTests : BunitContext
         await cut.InvokeAsync(() => MentionEvents().OnQuery("@", "a", 3));
 
         Assert.IsType<IOException>(failure);
-        Assert.Equal("3", cut.Find("[data-part=mention-list]").GetAttribute("data-results-for"));
+        var list = cut.Find("[data-part=mention-list]");
+        Assert.Equal(("3", "200"), (list.GetAttribute("data-results-for"), list.GetAttribute("data-search-delay")));
+        Assert.Equal("No people today.", list.QuerySelector("[data-part=status]")!.TextContent);
+        Assert.Empty(list.QuerySelectorAll("[role=option]"));
         Assert.Contains("No people today.", Spoken(announcer));
     }
 

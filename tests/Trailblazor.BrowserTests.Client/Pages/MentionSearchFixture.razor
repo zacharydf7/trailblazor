@@ -1,0 +1,41 @@
+@page "/mention-search"
+
+<TbMentionInput Label="Comment" @bind-Value="_comment" Search="FindAsync"
+                DebounceDelay="TimeSpan.FromMilliseconds(600)" MaxLength="20" ShowCount Lines="2" MaxLines="5" />
+<TbMentionInput Label="Reply" @bind-Value="_reply" Items="[Ana]" MaxLength="20" />
+<output data-testid="queries">@string.Join(", ", _queries)</output>
+<TbMentionInput Label="Held note" @bind-Value="_note" Search="HoldAsync" DebounceDelay="TimeSpan.Zero" />
+<button type="button" @onclick="() => _held?.TrySetResult([Ana])">Answer</button>
+<button type="button" @onclick="@(() => _held?.TrySetException(new IOException("The directory didn't answer.")))">
+    Fail
+</button>
+<TbRichTextEditor Label="Shift notes" @bind-Value="_notes" MentionTriggers="@("@")" MentionSearch="FindAsync"
+                  MentionDebounceDelay="TimeSpan.FromMinutes(1)" SlashCommands />
+<TbMarkdownEditor Label="Trail notes" @bind-Value="_markdown" MaxLength="20" ShowCount Lines="2" MaxLines="5" />
+<button type="button" @onclick="@(() => _markdown = "Go **past the wide old ford**")">Load a long note</button>
+
+@code {
+    private static readonly MentionItem Ana = new("Ana Lopez");
+
+    private readonly List<string> _queries = [];
+    private string? _comment;
+    private string? _reply;
+    private string? _note;
+    private string? _notes;
+    private string? _markdown;
+    private TaskCompletionSource<IEnumerable<MentionItem>>? _held;
+
+    private Task<IEnumerable<MentionItem>> FindAsync(MentionQuery query, CancellationToken token)
+    {
+        _queries.Add(query.Text);
+        // A search isn't an event of this page, so the page doesn't render again for one on its own.
+        StateHasChanged();
+        return Task.FromResult<IEnumerable<MentionItem>>([Ana]);
+    }
+
+    private Task<IEnumerable<MentionItem>> HoldAsync(MentionQuery query, CancellationToken token)
+    {
+        _held = new();
+        return _held.Task;
+    }
+}

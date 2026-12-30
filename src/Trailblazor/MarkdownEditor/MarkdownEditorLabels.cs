@@ -1,7 +1,7 @@
 namespace Trailblazor;
 
-/// <summary>The words a markdown editor's toolbar and preview show and say to screen readers. Each one left null uses
-/// the app's text, the same as the rich text editor's for its buttons.</summary>
+/// <summary>The words a markdown editor's toolbar, preview and counter show and say to screen readers. Each one left
+/// null uses the app's text, the same as the rich text editor's for its buttons.</summary>
 public sealed record MarkdownEditorLabels
 {
     /// <summary>Names the toolbar, for the app's text for <see cref="TbStrings.RichTextEditorToolbar"/>.</summary>
@@ -58,4 +58,21 @@ public sealed record MarkdownEditorLabels
     /// <summary>Names the Preview button and the preview, for the app's text for
     /// <see cref="TbStrings.MarkdownEditorPreview"/>.</summary>
     public string? Preview { get; init; }
+
+    /// <summary>The message for a value longer than <c>MaxLength</c>, with <c>{0}</c> for the field's label and
+    /// <c>{1}</c> for the limit. Leave it null for the app's text for <see cref="TbStrings.TextFieldTooLong"/>.
+    /// </summary>
+    public string? TooLong { get; init; }
+
+    /// <summary>What screen readers hear for the counter without a limit, with <c>{0}</c> for the count. Leave it null
+    /// for the app's text for <see cref="TbStrings.TextFieldCount"/>.</summary>
+    public string? Count { get; init; }
+
+    /// <summary>What screen readers hear for the counter with a limit, with <c>{0}</c> for the count and <c>{1}</c> for
+    /// the limit. Leave it null for the app's text for <see cref="TbStrings.TextFieldCountOfLimit"/>.</summary>
+    public string? CountOfLimit { get; init; }
+
+    /// <summary>What's announced as the text nears the limit, with <c>{0}</c> for the characters left. Leave it null
+    /// for the app's text for <see cref="TbStrings.TextFieldCharactersLeft"/>.</summary>
+    public string? CharactersLeft { get; init; }
 }

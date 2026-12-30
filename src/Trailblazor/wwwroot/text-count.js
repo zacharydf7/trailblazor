@@ -24,6 +24,19 @@ document.addEventListener('input', event => {
     }
 }, true);
 
+// Whether this many more characters fit in the field. Typing and pasting stop at its maxlength on their own, but text a
+// script puts in would be cut short there, so the script asks first. When they don't fit, the field says how many are
+// left. A value set from code may be over the limit already, and an edit that leaves it there doesn't fit either.
+export function fits(field, more) {
+    const left = field.maxLength < 0 ? Infinity : field.maxLength - field.value.length;
+    if (more > left) {
+        field.dispatchEvent(new CustomEvent('tb-characters-left', { bubbles: true, detail: Math.max(left, 0) }));
+        return false;
+    }
+
+    return true;
+}
+
 function update(field) {
     const counter = field.ownerDocument.getElementById(field.dataset.count);
     if (!counter) {

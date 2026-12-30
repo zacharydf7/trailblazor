@@ -13,6 +13,7 @@ Familiar apps: GitHub's comment box, with its Write and Preview tabs; Reddit's a
 - [x] Line commands keep each line's indentation, and code fences go on lines of their own. `MarkdownEditorTests.Shortcuts_ShouldKeepIndentationAndPutFencesOnTheirOwnLines_WhenPressed`
 - [x] AltGr, which Windows reports as Ctrl+Alt, still types its characters, and on macOS, where the shortcuts use Cmd, Ctrl keeps its own text-editing keys. `MarkdownEditorTests.Shortcuts_ShouldLeaveAltGrAlone_WhenItTypesACharacter`
 - [x] Ctrl+Z undoes a mark as it undoes typing. `MarkdownEditorTests.Undo_ShouldTakeAMarkOff_WhenPressedAfterIt`
+- [x] Typing and pasting stop at `MaxLength`, and a format that would go past it isn't applied, so the end of the text is never cut off; screen readers hear how many characters are left. `MentionSearchTests.MarkdownEditor_ShouldLeaveTheTextAlone_WhenAFormatWouldPassItsMaxLength`
 - [x] Tab leaves the editor, from its plain `textarea`. `TbMarkdownEditor.razor`
 - [x] The toolbar is one tab stop whose arrow keys move between its buttons, as a `TbToolbar`. `TbMarkdownEditor.razor`
 - [x] A line of code too wide for the preview scrolls sideways in a box of its own, which Tab reaches and the arrow keys scroll, and a wide table does the same. `ChatTests.Markdown_ShouldScrollOnlyWideTablesAndCodeWithTheArrowKeys_WhenTheyDoNotFit`
@@ -35,6 +36,9 @@ Familiar apps: GitHub's comment box, with its Write and Preview tabs; Reddit's a
 
 - [x] Screen readers hear the text area named by the field's label. `TbMarkdownEditorTests.Render_ShouldShowALabeledTextAreaAndAToolbarOfMarks_WhenCalled`
 - [x] The preview is a region named "Preview", which the Preview button controls. `TbMarkdownEditorTests.ShowPreviewAsync_ShouldShowTheMarkdownAsHtmlInPlaceOfTheText_WhenPressed`
+- [x] With `ShowCount`, the count under the editor follows each keystroke and describes the text area, with the limit when it has a `MaxLength`. Screen readers hear the characters left as they reach 20 and 0. `TbMarkdownEditorTests.Render_ShouldLimitCountAndGrowTheTextArea_WhenGivenMaxLengthShowCountAndMaxLines`, `TbMarkdownEditorTests.CharactersLeft_ShouldBeSaidInTheLabelsWords_WhenTheScriptReportsThem`, `MentionSearchTests.TextArea_ShouldCountTypingAndGrowUpToMaxLinesThenScroll_WhenGivenShowCountAndMaxLines`
+- [x] A value set from code that is longer than `MaxLength` shows an error and blocks the form. `TbMarkdownEditorTests.Submit_ShouldBlockTheFormAndExplain_WhenAValueSetFromCodeIsLongerThanMaxLength`
+- [x] With `MaxLines`, the text area grows with its text up to that many lines, then scrolls. `MentionSearchTests.TextArea_ShouldCountTypingAndGrowUpToMaxLinesThenScroll_WhenGivenShowCountAndMaxLines`
 - [x] A link or HTML that would run script shows as text in the preview. `TbMarkdownEditorTests.ShowPreviewAsync_ShouldShowLinksAndHtmlThatRunScriptAsText_WhenTheMarkdownHasThem`
 - [x] In forced colors, the editor keeps its border. `ForcedColorsTests.Example_ShouldBoxEachField_WhenColorsAreForced`
 

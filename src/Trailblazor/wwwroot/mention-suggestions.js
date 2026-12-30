@@ -8,11 +8,12 @@ export const longestMention = 50;
 
 // The suggestions for a mention being typed, which the mention input and the rich text editor both show: a trigger
 // before the caret asks the server to search, the list opens under the trigger once suggestions land, and the keys
-// move an active one and choose it. Focus never leaves the owner, which carries aria-activedescendant.
+// move an active one and choose it. A search that is slow or fails opens the list too, with only a line that says so.
+// Focus never leaves the owner, which carries aria-activedescendant.
 // The host gives find(), which returns the mention being typed as { trigger, text, place } or null, where place is
-// the host's own mark for where the trigger is, which this code only compares, and may add kind, the kind of block
-// the trigger is in, which goes to the server with the search; placeCaret(found), which moves the
-// caret mark to the trigger; insert(found, option), which puts the chosen suggestion in; holds(found), which is true
+// the host's own mark for where the trigger is, which this code only compares. It may add kind, the kind of block the
+// trigger is in, which goes to the server with the search, and a now flag, for a search that needn't wait for typing
+// to pause. The host also gives placeCaret(found), which moves the caret mark to the trigger; insert(found, option), which puts the chosen suggestion in; holds(found), which is true
 // while the trigger and text of found are still in place with the caret after them; and onToggle(open), if it
 // has a state to keep. It calls update(textChanged) when its text or caret changes, and onKeyDown(event) for each
 // key.
@@ -24,6 +25,8 @@ export function createMentionSuggestions(owner, listbox, caret, events, host) {
     let asked = Number(listbox.dataset.resultsFor) || 0;
     let askedQuery = false;
     let waiting = false;
+    // The timer that asks the server once typing has paused for the list's data-search-delay milliseconds.
+    let pause = null;
     // Enter or Tab pressed before the latest suggestions land chooses the first once they do. Keys count in the order
     // pressed, so text typed in the meantime comes after what is chosen. A change to the query's text, the caret
     // moving back into it, the focus leaving or an empty list drops the choice.
@@ -43,6 +46,7 @@ export function createMentionSuggestions(owner, listbox, caret, events, host) {
     };
     const isOpen = () => listbox.matches(':popover-open');
     const options = () => [...listbox.querySelectorAll('[role="option"]')];
+    const hasStatus = () => listbox.querySelector('[data-part="status"]') !== null;
     const same = (a, b) => a?.place === b?.place && a?.text === b?.text && a?.trigger === b?.trigger
         && a?.kind === b?.kind;
 
@@ -82,6 +86,28 @@ export function createMentionSuggestions(owner, listbox, caret, events, host) {
         setActive(list[(index + step + list.length) % list.length]);
     };
 
+    const stopPause = () => {
+        clearTimeout(pause);
+        pause = null;
+    };
+    const ask = () => {
+        stopPause();
+        askedQuery = true;
+        callDotNet(events, 'OnQuery', query.trigger, query.text, asked, query.kind ?? null);
+    };
+
+    // Closes the list and has the server drop its suggestions, so a later search can't open with them.
+    const endQuery = () => {
+        stopPause();
+        close();
+        if (askedQuery) {
+            askedQuery = false;
+            callDotNet(events, 'OnQuery', null, '', ++asked, null);
+        } else {
+            setWaiting(false);
+        }
+    };
+
     // A change to the text lets a dismissed trigger suggest again; a move of the caret alone doesn't.
     const update = textChanged => {
         if (textChanged) {
@@ -106,17 +132,19 @@ export function createMentionSuggestions(owner, listbox, caret, events, host) {
         query = next && next.place !== dismissed ? next : null;
         chooseOnArrival = false;
         if (query) {
+            stopPause();
             // The mark sits where the trigger is, so the list opens under it, as it would under a word being typed.
             host.placeCaret(query);
-            askedQuery = true;
+            asked++;
             setWaiting(true);
-            callDotNet(events, 'OnQuery', query.trigger, query.text, ++asked, query.kind ?? null);
-        } else {
-            close();
-            if (askedQuery) {
-                askedQuery = false;
-                callDotNet(events, 'OnQuery', null, '', ++asked, null);
+            const delay = query.now ? 0 : Number(listbox.dataset.searchDelay) || 0;
+            if (delay > 0) {
+                pause = setTimeout(ask, delay);
+            } else {
+                ask();
             }
+        } else {
+            endQuery();
         }
     };
 
@@ -141,6 +169,11 @@ export function createMentionSuggestions(owner, listbox, caret, events, host) {
             return false;
         }
 
+        // With only its status to show, the list takes just Escape, so the other keys still work in the text.
+        if (event.key !== 'Escape' && options().length === 0) {
+            return false;
+        }
+
         switch (event.key) {
             case 'ArrowDown':
                 move(1);
@@ -152,6 +185,9 @@ export function createMentionSuggestions(owner, listbox, caret, events, host) {
             case 'Tab':
                 if (waiting) {
                     chooseOnArrival = true;
+                    if (pause !== null) {
+                        ask();
+                    }
                 } else {
                     choose(active);
                 }
@@ -161,7 +197,7 @@ export function createMentionSuggestions(owner, listbox, caret, events, host) {
                 // Escape closes the list until the text changes, without leaving a dialog the owner is in.
                 dismissed = query?.place ?? null;
                 query = null;
-                close();
+                endQuery();
                 break;
             default:
                 return false;
@@ -192,30 +228,40 @@ export function createMentionSuggestions(owner, listbox, caret, events, host) {
         }
     };
     // The latest suggestions have landed when the server marks them with the latest query's number: the list opens
-    // with some, and closes without.
+    // if there are any, or to say that the search failed, and closes otherwise. Until then, it opens to say that the
+    // latest search is slow, once the server marks it so.
     const results = new MutationObserver(() => {
+        const wanted = query && owner.ownerDocument.activeElement === owner;
         if (Number(listbox.dataset.resultsFor) !== asked) {
+            if (wanted && !isOpen() && hasStatus() && Number(listbox.dataset.searchingFor) === asked) {
+                open();
+            } else if (options().length === 0 && !hasStatus()) {
+                // An earlier search found nothing while typing went on, and an open list would be an empty box.
+                close();
+            }
+
             return;
         }
 
         setWaiting(false);
         const choosing = chooseOnArrival;
         chooseOnArrival = false;
-        if (query && options().length > 0 && owner.ownerDocument.activeElement === owner) {
+        const found = options().length > 0;
+        if (wanted && (found || hasStatus())) {
             open();
-            if (choosing) {
-                choose(active);
-            }
         } else {
             close();
+        }
+
+        if (choosing && wanted && found) {
+            choose(active);
+        } else if (choosing) {
             // Nothing was chosen, so what was typed while the choice waited is looked at as text typed now.
-            if (choosing) {
-                update(false);
-            }
+            update(false);
         }
     });
 
-    results.observe(listbox, { attributes: true, attributeFilter: ['data-results-for'] });
+    results.observe(listbox, { attributes: true, attributeFilter: ['data-results-for', 'data-searching-for'] });
     owner.addEventListener('focusout', onFocusOut);
     listbox.addEventListener('pointerdown', onListboxPointerDown);
     listbox.addEventListener('click', onListboxClick);
@@ -225,6 +271,7 @@ export function createMentionSuggestions(owner, listbox, caret, events, host) {
         update,
         onKeyDown,
         dispose() {
+            stopPause();
             close();
             setWaiting(false);
             results.disconnect();

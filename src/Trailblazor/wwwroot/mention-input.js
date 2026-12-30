@@ -1,4 +1,5 @@
 import { createMentionSuggestions, longestMention } from './mention-suggestions.js';
+import { fits } from './text-count.js';
 
 // A mention input's suggestions, which mention-suggestions.js runs: this finds the trigger before the caret, places
 // the mark the list opens under, and puts a chosen suggestion into the text. Focus never leaves the field, as with a
@@ -44,12 +45,17 @@ export function createMentionInput(input, listbox, events) {
         && input.value.slice(found.place, endOf(found)) === found.trigger + found.text;
     // The suggestion's text goes in as typing does, in place of the trigger and what was typed after it. Text typed
     // since Enter or Tab was pressed stays after it, with the caret still after that text; the space that follows the
-    // suggestion stands in for a space typed first.
+    // suggestion stands in for a space typed first. Cut short at the field's limit, a mention would name nobody, so one
+    // that doesn't fit with its space stays out.
     const insert = (found, option) => {
         const typed = input.value.slice(endOf(found), input.selectionStart);
         const kept = typed.replace(/^ /, '');
         const end = endOf(found) + typed.length - kept.length;
         const text = `${option.dataset.insert} `;
+        if (!fits(input, text.length - (end - found.place))) {
+            return;
+        }
+
         input.focus();
         input.setSelectionRange(found.place, end);
         if (!input.ownerDocument.execCommand('insertText', false, text)) {

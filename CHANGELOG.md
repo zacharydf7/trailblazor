@@ -196,6 +196,9 @@ from both.
 
 #### 2027-01-02
 
+- `TbMentionInput` runs `Search` once typing has paused for the new `DebounceDelay`, and `TbRichTextEditor` runs `MentionSearch` after the new `MentionDebounceDelay`, 200 milliseconds each unless set. They used to search on every keystroke, so a browser test that counts searches or answers each one can see fewer. `TimeSpan.Zero` searches at once. `Items`, `MentionItems` and slash commands don't wait. The new `MinCharacters` on `TbMentionInput` waits for that many characters after the trigger (#1177).
+- When a mention search is still running after half a second and no suggestions show, its list opens with a `status` part saying "Searching…". When a search fails, the list opens or stays open to say "Couldn't load suggestions.", where it used to close. Neither is an option, and Enter works in the text meanwhile (#1177).
+- `TbMentionInput` and `TbMarkdownEditor` take `MaxLength`, `ShowCount` and `MaxLines`, as `TbTextField` does. A mention or a format that would go past the limit isn't put in (#1178).
 - `DisabledReason` says why a disabled control is off, in a tooltip and as its description. It now works on `TbPopover` and `TbPopconfirm` (for their built-in trigger), `TbTab`, `TbNavLink`, `TbNavGroup`, `TbSubMenu`, `TbMenuRadioItem` and `TbRowAction`, where it's a function of the row. In a menu, it takes the description's place instead of showing in a tooltip. A tab, a row action's button, or a popover's or popconfirm's trigger that's off with a reason is marked `aria-disabled` rather than natively `disabled`, so it takes focus: the arrow keys stop on such a tab without selecting it, and on such a row action (#1184, #1185, #1186).
 - `TbPopconfirm` takes an `Icon` beside its `Label`, where it used to throw, and `AttachOnFirstUse`, for a long list with a popconfirm on every row (#1184).
 - The trigger of a disabled `TbPopover` or `TbPopconfirm` no longer has `popovertarget`, like a disabled `TbMenu`'s (#1184).

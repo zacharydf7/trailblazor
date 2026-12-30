@@ -1,4 +1,5 @@
 using Bunit;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
 using Trailblazor.Testing;
 
@@ -46,6 +47,59 @@ public class TbMarkdownEditorTests : BunitContext
         var tools = cut.FindAll("button[data-command]");
         Assert.Equal(["bold", "link", "bullet", "rule"], tools.Select(tool => tool.GetAttribute("data-command")));
         Assert.Null(tools[^1].GetAttribute("aria-keyshortcuts"));
+    }
+
+    [Fact]
+    public void Render_ShouldLimitCountAndGrowTheTextArea_WhenGivenMaxLengthShowCountAndMaxLines()
+    {
+        var cut = Render<TbMarkdownEditor>(parameters => parameters.Add(editor => editor.Label, "Trail notes")
+            .Add(editor => editor.Lines, 4).Add(editor => editor.MaxLines, 12).Add(editor => editor.MaxLength, 200)
+            .Add(editor => editor.ShowCount, true).Add(editor => editor.Value, "**Bold**"));
+
+        var area = cut.Find("textarea[data-part=input]");
+        var count = cut.Find("[data-part=count]");
+        Assert.Equal(("200", count.Id, "12"), (area.GetAttribute("maxlength"), area.GetAttribute("data-count"),
+            area.GetAttribute("data-max-lines")));
+        Assert.Contains(count.Id, area.GetAttribute("aria-describedby")!.Split(' '));
+        Assert.Equal(("8 / 200", "8 of 200 characters"), (count.QuerySelector("[data-part=count-shown]")!.TextContent,
+            count.QuerySelector("[data-part=count-said]")!.TextContent));
+        Assert.False(RenderEditor().Find("textarea").HasAttribute("data-max-lines"));
+    }
+
+    [Fact]
+    public async Task CharactersLeft_ShouldBeSaidInTheLabelsWords_WhenTheScriptReportsThem()
+    {
+        var cut = Render<TbMarkdownEditor>(parameters => parameters.Add(editor => editor.Label, "Trail notes")
+            .Add(editor => editor.MaxLength, 200)
+            .Add(editor => editor.Labels, new MarkdownEditorLabels { CharactersLeft = "{0} letters to go" }));
+
+        await cut.Find("textarea").TriggerEventAsync("ontbcharactersleft", new CharactersLeftEventArgs { Left = 3 });
+
+        Assert.Contains("3 letters to go", Services.GetRequiredService<FakeAnnouncer>().Polite);
+    }
+
+    [Fact]
+    public void Submit_ShouldBlockTheFormAndExplain_WhenAValueSetFromCodeIsLongerThanMaxLength()
+    {
+        var submitted = false;
+        var cut = Render<TbForm>(parameters => parameters.Add(form => form.Model, new object())
+            .Add(form => form.OnValidSubmit, () => submitted = true)
+            .AddChildContent<TbMarkdownEditor>(field => field.Add(editor => editor.Label, "Trail notes")
+                .Add(editor => editor.Value, "**Bold** and plain").Add(editor => editor.MaxLength, 10)));
+
+        cut.Find("form").Submit();
+
+        Assert.False(submitted);
+        Assert.Equal("Trail notes can be at most 10 characters.", cut.Find("[data-part=error]").TextContent.Trim());
+    }
+
+    [Fact]
+    public void Render_ShouldThrow_WhenMaxLengthIsBelowOne()
+    {
+        var thrown = Assert.Throws<InvalidOperationException>(() => Render<TbMarkdownEditor>(parameters =>
+            parameters.Add(editor => editor.Label, "Trail notes").Add(editor => editor.MaxLength, 0)));
+
+        Assert.Equal("A markdown editor's MaxLength has to be at least 1.", thrown.Message);
     }
 
     [Fact]

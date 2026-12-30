@@ -5106,8 +5106,8 @@
         textarea.tb-field__input[data-max-lines] {
             box-sizing: border-box;
             field-sizing: content;
-            min-block-size: calc(var(--_tb-text-field-lines) * 1lh + 2 * var(--_tb-field-padding-block));
-            max-block-size: calc(var(--_tb-text-field-max-lines) * 1lh + 2 * var(--_tb-field-padding-block));
+            min-block-size: calc(var(--_tb-field-lines) * 1lh + 2 * var(--_tb-field-padding-block));
+            max-block-size: calc(var(--_tb-field-max-lines) * 1lh + 2 * var(--_tb-field-padding-block));
             resize: none;
         }
     }

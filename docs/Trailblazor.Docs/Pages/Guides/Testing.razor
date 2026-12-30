@@ -2212,6 +2212,24 @@
                         </td>
                     </tr>
                     <tr>
+                        <th scope="row">
+                            Mention input with <code>Search</code>, or rich text editor with <code>MentionSearch</code>
+                        </th>
+                        <td>
+                            The browser waits out <code>DebounceDelay</code> or <code>MentionDebounceDelay</code>, 200
+                            milliseconds by default. A search still running after half a second is announced, and the
+                            list says so if it has no suggestions.
+                        </td>
+                        <td>
+                            Nothing to wait for: the search runs at once. Advance the clock half a second to hear
+                            "Searching…" from a search that's still running.
+                        </td>
+                        <td>
+                            <code>TypeAsync</code> and <code>MentionAsync</code> wait for the suggestions. To type
+                            yourself, set the delay to zero, or with <code>page.Clock</code> paused, run it by the delay.
+                        </td>
+                    </tr>
+                    <tr>
                         <th scope="row">Command palette with <code>Search</code></th>
                         <td>
                             The search runs once typing stops for its <code>DebounceDelay</code>, 200 milliseconds by
@@ -2333,7 +2351,8 @@
                         <th scope="row">Typing</th>
                         <td>
                             A text field's or rich text editor's <code>UpdateDelay</code>, an autocomplete's,
-                            multi-select's or tag input's <code>DebounceDelay</code> with <code>Search</code>, the data
+                            multi-select's, tag input's or mention input's <code>DebounceDelay</code> with
+                            <code>Search</code>, a rich text editor's <code>MentionDebounceDelay</code>, the data
                             grid's filter and search fields (300 milliseconds) and the tree select's filter (200
                             milliseconds) wait in the browser.
                         </td>

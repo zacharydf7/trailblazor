@@ -1,6 +1,7 @@
 import { isComposing } from './composing.js';
 import { isApple } from './platform.js';
 import { keepScrollStops } from './scroll-stops.js';
+import { fits } from './text-count.js';
 
 // A markdown editor's toolbar and shortcuts. Each edit replaces the text area's selection through insertText, so the
 // browser's undo history keeps it and the text area raises input as it does for typing.
@@ -21,6 +22,11 @@ export function createMarkdownEditor(editor) {
         }
 
         const { from, to, text, select } = edits[command](input.value, input.selectionStart, input.selectionEnd);
+        // Cut short at the limit, an edit would lose the end of the user's own text.
+        if (!fits(input, text.length - (to - from))) {
+            return;
+        }
+
         input.focus();
         input.setSelectionRange(from, to);
         if (!input.ownerDocument.execCommand('insertText', false, text)) {
