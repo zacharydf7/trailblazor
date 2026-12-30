@@ -32,6 +32,11 @@ public partial class TbTimePicker<[DynamicallyAccessedMembers(DynamicallyAccesse
     [Parameter]
     public TTime? Max { get; set; }
 
+    /// <summary>Returns true for a time that can't be chosen, such as one during a lunch break. The list leaves those
+    /// times out, and a typed one shows a message.</summary>
+    [Parameter]
+    public Func<TTime, bool>? IsTimeDisabled { get; set; }
+
     /// <summary>How far apart the times in the list are, such as 15 minutes. Without a step, or with one under five
     /// minutes, the list is every half hour; a step that isn't a whole number of minutes adds seconds to the box.
     /// </summary>
@@ -80,7 +85,7 @@ public partial class TbTimePicker<[DynamicallyAccessedMembers(DynamicallyAccesse
 
     private string OpenLabel => Labels.Open ?? Localizer[TbStrings.TimePickerOpen];
 
-    // The list runs from Min, or midnight, and keeps the times within Min and Max.
+    // The list runs from Min, or midnight, and keeps the times that can be chosen.
     private List<TimeOnly> ListTimes => TimeList.From(Min is { } min ? ToTime(min) : TimeOnly.MinValue, Step,
         time => ValueError(FromTime(time)) is null);
 
@@ -158,7 +163,7 @@ public partial class TbTimePicker<[DynamicallyAccessedMembers(DynamicallyAccesse
         return true;
     }
 
-    // A time outside Min and Max shows a message, however it arrived, since the browser lets one be typed. A Min after
+    // A time that can't be chosen shows a message, however it arrived, since the browser lets one be typed. A Min after
     // Max is a range across midnight, as the browser's time box reads it.
     private protected override string? ValueError(TTime? value)
     {
@@ -172,16 +177,22 @@ public partial class TbTimePicker<[DynamicallyAccessedMembers(DynamicallyAccesse
         {
             var (first, last) = (ToTime(min), ToTime(max));
             var inside = first <= last ? time >= first && time <= last : time >= first || time <= last;
-            return inside ? null : string.Format(CultureInfo.CurrentCulture, OutOfRangeLabel, Shown(min), Shown(max));
+            if (!inside)
+            {
+                return string.Format(CultureInfo.CurrentCulture, OutOfRangeLabel, Shown(min), Shown(max));
+            }
         }
-
-        if (Min is { } earliest && time < ToTime(earliest))
+        else if (Min is { } earliest && time < ToTime(earliest))
         {
             return string.Format(CultureInfo.CurrentCulture, AtLeastLabel, Shown(earliest));
         }
+        else if (Max is { } latest && time > ToTime(latest))
+        {
+            return string.Format(CultureInfo.CurrentCulture, AtMostLabel, Shown(latest));
+        }
 
-        return Max is { } latest && time > ToTime(latest)
-            ? string.Format(CultureInfo.CurrentCulture, AtMostLabel, Shown(latest))
+        return IsTimeDisabled?.Invoke(chosen) ?? false
+            ? string.Format(CultureInfo.CurrentCulture, UnavailableLabel, Shown(time))
             : null;
     }
 
@@ -214,6 +225,8 @@ public partial class TbTimePicker<[DynamicallyAccessedMembers(DynamicallyAccesse
     private string OutOfRangeLabel => Labels.OutOfRange ?? Localizer[TbStrings.TimePickerOutOfRange];
     private string AtLeastLabel => Labels.AtLeast ?? Localizer[TbStrings.TimePickerAtLeast];
     private string AtMostLabel => Labels.AtMost ?? Localizer[TbStrings.TimePickerAtMost];
+    private string EmptyLabel => Labels.Empty ?? Localizer[TbStrings.SelectEmpty];
+    private string UnavailableLabel => Labels.Unavailable ?? Localizer[TbStrings.TimePickerUnavailable];
 
     /// <inheritdoc />
     public async ValueTask DisposeAsync()

@@ -623,6 +623,9 @@
   <data name="TimePicker.AtMost" xml:space="preserve">
     <value>Wählen Sie {0} oder früher.</value>
   </data>
+  <data name="TimePicker.Unavailable" xml:space="preserve">
+    <value>{0} kann nicht ausgewählt werden.</value>
+  </data>
   <data name="TimePicker.Open" xml:space="preserve">
     <value>Uhrzeit auswählen</value>
   </data>

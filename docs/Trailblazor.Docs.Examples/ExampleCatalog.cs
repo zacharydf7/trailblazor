@@ -16057,12 +16057,13 @@ public static class ExampleCatalog
                     + "it back that way, or as a 24-hour time such as 20:30 in any culture. The clock button, or Down "
                     + "in the box, opens a list of times. `Clearable` shows a button that empties the box.",
                     typeof(TimePickerExample)),
-                new("limits", "Earliest, latest and steps", "`Min` and `Max` set the earliest and latest times. The "
-                    + "list holds only those, and a typed time outside them shows a message. A `Min` after `Max` is a "
-                    + "range across midnight, and the list runs from `Min` past midnight to `Max`. `Step` sets how "
-                    + "far apart the listed times are, such as 15 minutes. Without a step, or with one under five "
-                    + "minutes, the list is every half hour, and a step that isn't a whole number of minutes adds "
-                    + "seconds to the box.", typeof(TimePickerLimitsExample)),
+                new("limits", "Earliest, latest and steps", "`Min` and `Max` set the earliest and latest times, and "
+                    + "`IsTimeDisabled` rules out times between them, here a lunch hour. The list leaves out the times "
+                    + "that can't be chosen, and typing one shows a message. A `Min` after `Max` is a range across "
+                    + "midnight, and the list runs from `Min` past midnight to `Max`.\n\n"
+                    + "`Step` sets how far apart the listed times are, such as 15 minutes. Without a step, or with one "
+                    + "under five minutes, the list is every half hour, and a step that isn't a whole number of "
+                    + "minutes adds seconds to the box.", typeof(TimePickerLimitsExample)),
                 new("culture", "Culture", "`Culture` sets the form the box shows and reads times in, here German's "
                     + "24-hour form. Without it, the picker follows the current culture.",
                     typeof(TimePickerCultureExample)),
@@ -16096,8 +16097,10 @@ public static class ExampleCatalog
             ],
             Announcements =
             [
-                "A time outside `Min` and `Max` shows a message that is read out once, as on a "
-                    + "[text field](components/text-field).",
+                "When no time can be chosen, the list says \"Nothing to choose from\", or `Labels.Empty`, as its "
+                    + "description.",
+                "A time outside `Min` and `Max`, or one `IsTimeDisabled` rules out, shows a message that is read out "
+                    + "once, as on a [text field](components/text-field).",
                 "The time in focus in the list is read out as the arrows move, as in an "
                     + "[autocomplete](components/autocomplete).",
             ],
@@ -16113,6 +16116,8 @@ public static class ExampleCatalog
             ],
             Notes =
             [
+                new("Each time the picker renders, `IsTimeDisabled` runs for every time the list could hold, so look "
+                    + "times up in a `HashSet` rather than a list or a database.") { Pitfall = true },
                 new("`Start` and `End` hold content before and after the input, such as an icon or a unit, as on a "
                     + "[text field](components/text-field#start-and-end)."),
                 new("`@ref` the picker and call `FocusAsync()` to move focus to the box."),
@@ -16121,7 +16126,10 @@ public static class ExampleCatalog
             BeforeInteractive =
             [
                 "Before the page is interactive it is the browser's own time box, shown in the browser's language, so "
-                    + "the time can still be chosen and a static form posts it.",
+                    + "the time can still be chosen and a static form posts it. That box takes `Min`, `Max` and "
+                    + "`Step` but not `IsTimeDisabled`.",
+                "A static form's post is checked against `Min`, `Max` and `IsTimeDisabled` on the server, as a typed "
+                    + "time is, unless the field is read-only.",
             ],
             Target = new("combobox", "Start time"),
             Blocks = ["tb-field", "tb-select"],
@@ -16132,6 +16140,7 @@ public static class ExampleCatalog
                     + "interactive."),
                 new("listbox", "The list of times."),
                 new("option", "A time in the list."),
+                new("status", "What the list says when no time can be chosen."),
                 new("clear", "The button that empties the box, with `Clearable`."),
                 new("toggle", "The clock button that opens and closes the list."),
             ],
@@ -16141,7 +16150,8 @@ public static class ExampleCatalog
                 "`page.Tb().TimePicker(\"Start time\")` in Playwright, or `cut.Tb().TimePicker(\"Start time\")` in "
                     + "bUnit, finds the time picker by its label.",
                 "`ChooseAsync(new TimeOnly(14, 30))` types the time in 24-hour form, which the box reads in every "
-                    + "culture.",
+                    + "culture. It types the time rather than picking it, so it also takes one the list leaves out, "
+                    + "and a test can check the message.",
                 "`EnterAsync(\"25:99\")` types text as it is, to test the field's error.",
                 "`ValueAsync()` or `Value` reads the time.",
             ],
@@ -16525,7 +16535,8 @@ public static class ExampleCatalog
                     + "format but may leave out leading zeros or give the year in two digits.\n"
                     + "- The time is typed in the `Culture`'s form, such as 2:30 PM, or in 24-hour form, or picked "
                     + "from the time box's list. The clock button, or Down in the box, opens the list.\n"
-                    + "- A date chosen with no time is midnight.\n"
+                    + "- A date chosen with no time is midnight, or that day's first listed time when midnight can't "
+                    + "be chosen.\n"
                     + "- A time set first waits for a date.\n"
                     + "- `TDateTime` can be `DateTime`, shown as written, or `DateTimeOffset`, shown in the app's "
                     + "[time zone](guides/time-zones); a date and time the user chooses takes that zone's offset.\n"
@@ -16534,9 +16545,13 @@ public static class ExampleCatalog
                     typeof(DateTimePickerExample)),
                 new("limits", "Earliest, latest and steps", "`Min` and `Max` set the earliest and latest moments; a "
                     + "value outside them shows a message, and the calendar marks the days outside them as "
-                    + "unavailable. `IsDateDisabled` rules out whole days. `Step` sets how far apart the listed times "
-                    + "are, such as 15 minutes; without a step, or with one under five minutes, the list is every half "
-                    + "hour. `Clearable` shows a button that clears both boxes.\n\n"
+                    + "unavailable. `IsDateDisabled` rules out whole days. `IsTimeDisabled` gets a date and time and "
+                    + "rules out single ones, such as a booked slot, or here the hours before 8 AM and after 5 PM. "
+                    + "Once a day is chosen, the list leaves out the times that can't be chosen on it, and typing one "
+                    + "shows a message.\n\n"
+                    + "`Step` sets how far apart the listed times are, such as 15 minutes; without a step, or with one "
+                    + "under five minutes, the list is every half hour. `Clearable` shows a button that clears both "
+                    + "boxes.\n\n"
                     + "While the field is empty, its calendar opens on today's month, or the nearest month `Min` and "
                     + "`Max` allow. `DefaultMonth` opens it on another; see "
                     + "[the date picker](components/date-picker#default-month).",
@@ -16607,8 +16622,10 @@ public static class ExampleCatalog
             ],
             Announcements =
             [
-                "A date that can't be read or chosen, and a value outside `Min` and `Max`, show a message that is read "
-                    + "out once, as on a [text field](components/text-field).",
+                "A date that can't be read or chosen, a time `IsTimeDisabled` rules out, and a value outside `Min` and "
+                    + "`Max` show a message that is read out once, as on a [text field](components/text-field).",
+                "On a day with no time that can be chosen, the list of times says \"Nothing to choose from\", or "
+                    + "`Labels.EmptyTimes`, as its description.",
                 "The time in focus in the list of times is read out as the arrows move, as in an "
                     + "[autocomplete](components/autocomplete).",
             ],
@@ -16640,6 +16657,12 @@ public static class ExampleCatalog
                 new("`Start` and `End` hold content before the date box and after the time box, such as an icon or "
                     + "a unit, as on a [text field](components/text-field#start-and-end). `End` comes after the "
                     + "field's own buttons."),
+                new("Each time the picker renders, `IsTimeDisabled` runs for every time the list could hold, so look "
+                    + "slots up in a `HashSet` rather than a list or a database.") { Pitfall = true },
+                new("Choosing another day keeps the time, and the field shows a message when that time can't be chosen "
+                    + "on the new day."),
+                new("On a day with no time left to choose, the list says so, and a date chosen with no time is "
+                    + "midnight, with a message. Rule such a day out with `IsDateDisabled`."),
                 new("`@ref` the picker and call `FocusAsync()` to move focus to the date box."),
                 new("An `id` goes on the field's root, and once the page is interactive its boxes get that id with "
                     + "`-date` and `-time` after it."),
@@ -16648,7 +16671,9 @@ public static class ExampleCatalog
             BeforeInteractive =
             [
                 "It shows the browser's own date and time box, so a static form still posts the value, with no "
-                    + "offset.",
+                    + "offset. That box takes `Min`, `Max` and `Step` but not `IsDateDisabled` or `IsTimeDisabled`.",
+                "On the server, a static form's post is checked against `Min`, `Max` and `IsTimeDisabled`, unless the "
+                    + "field is read-only, but not against `IsDateDisabled`, so check the day yourself.",
                 "`DayTemplate`, `DefaultMonth` and `MonthChanged` wait for the interactive calendar.",
             ],
             Ready = new("[data-part=trigger]", "the button that opens the calendar"),
@@ -16661,6 +16686,7 @@ public static class ExampleCatalog
                 new("time-input", "The box the time is typed in."),
                 new("listbox", "The time box's list of times."),
                 new("option", "A time in the list."),
+                new("status", "What the list of times says when none can be chosen on the day."),
                 new("toggle", "The clock button that opens and closes the list of times."),
                 new("clear", "The button that clears the date and time."),
                 new("popover", "The calendar button and the calendar it opens."),
@@ -16682,6 +16708,8 @@ public static class ExampleCatalog
                     + "`ChooseAsync(start)`, and `Value` reads it.",
                 "`EnterAsync(text)` types text as it is in the date box, in either package, to test the field's "
                     + "error.",
+                "`ChooseAsync` types the time rather than picking it, so it also takes one the list leaves out, and a "
+                    + "test can check the message.",
                 "`@bind-Open` opens the calendar from code.",
             ],
         },

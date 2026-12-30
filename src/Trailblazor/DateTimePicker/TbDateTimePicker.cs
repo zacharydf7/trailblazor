@@ -10,7 +10,8 @@ namespace Trailblazor;
 /// <summary>Chooses a date and a time of day: the date typed into a box or picked in a calendar beside it, and the time
 /// typed in the <see cref="Culture"/>'s form or picked from a list of times. Bind it with <c>@bind-Value</c> to a <see cref="DateTime"/> or
 /// <see cref="DateTimeOffset"/>. It shows a <see cref="DateTime"/> as written, and a <see cref="DateTimeOffset"/> in
-/// the app's time zone, which <see cref="TimeZone"/> explains; a date chosen with no time is midnight.</summary>
+/// the app's time zone, which <see cref="TimeZone"/> explains. A date chosen with no time is midnight, or the first
+/// listed time when midnight can't be chosen on that day.</summary>
 public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TDateTime>
     : IAsyncDisposable where TDateTime : struct
 {
@@ -54,6 +55,12 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
     /// </summary>
     [Parameter]
     public Func<DateOnly, bool>? IsDateDisabled { get; set; }
+
+    /// <summary>Returns true for a date and time that can't be chosen, such as a slot that is already booked. On the
+    /// chosen day, the time box's list leaves those times out, and a typed one shows a message. A
+    /// <see cref="DateTimeOffset"/> is given in the zone the picker shows.</summary>
+    [Parameter]
+    public Func<TDateTime, bool>? IsTimeDisabled { get; set; }
 
     /// <summary>Shows each week's number before its days, by the culture's rule, such as ISO 8601 weeks for de-DE.
     /// </summary>
@@ -181,8 +188,16 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
 
     private string TimeListId => $"{InputId}-times";
 
-    // Min and Max are moments, not times of day, so the list holds the whole day.
-    private List<TimeOnly> ListTimes => TimeList.From(TimeOnly.MinValue, Step, _ => true);
+    // Min and Max are moments, so what the list leaves out depends on the day; without one it holds every time. A typed
+    // date can still wait in its box for a time that can be read.
+    private List<TimeOnly> ListTimes =>
+        TimesOn(_dateText is not null && TryReadDate(_dateText, out var typed, out _) ? typed : ChosenDate);
+
+    private List<TimeOnly> TimesOn(DateOnly? day) => TimeList.From(TimeOnly.MinValue, Step,
+        time => day is not { } date || (IsMoment(date, time) && ValueError(Combine(date, time)) is null));
+
+    private bool IsMoment(DateOnly date, TimeOnly time) =>
+        typeof(TDateTime) == typeof(DateTime) || WallTime.IsInRange(date.ToDateTime(time), Zone);
 
     private TimeOnly? ChosenTime => Chosen is { } chosen ? TimeOnly.FromDateTime(chosen) : null;
 
@@ -259,7 +274,8 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
         return Task.CompletedTask;
     }
 
-    // A value outside Min and Max shows a message, however it arrived, since a typed date or time isn't held back.
+    // A value outside Min and Max, or one IsTimeDisabled rules out, shows a message however it arrived, since a typed
+    // date or time isn't held back.
     private protected override string? ValueError(TDateTime? value)
     {
         if (value is not { } chosen)
@@ -271,7 +287,9 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
         var late = Max is { } max && Comparer<TDateTime>.Default.Compare(chosen, max) > 0;
         return (early || late, Min, Max) switch
         {
-            (false, _, _) => null,
+            (false, _, _) => IsTimeDisabled?.Invoke(InZone(chosen)) ?? false
+                ? string.Format(DateCulture, UnavailableTimeLabel,
+                    WallClock(chosen).ToString(ShowsSeconds ? "G" : "g", DateCulture)) : null,
             (_, { } first, { } last) => string.Format(DateCulture, OutOfRangeLabel, Shown(first), Shown(last)),
             (_, { } first, null) => string.Format(DateCulture, AtLeastLabel, Shown(first)),
             (_, null, { } last) => string.Format(DateCulture, AtMostLabel, Shown(last)),
@@ -292,7 +310,8 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
     }
 
     // The boxes commit together once both can be read. A time with no date waits in its box for one, and a date with no
-    // time is midnight. A picked day is taken as it is, since not every format writes and reads back the same day.
+    // time takes the first listed, or midnight when the list is empty. A picked day is taken as it is, since not every
+    // format writes and reads back the same day.
     private async Task CommitTextsAsync(DateOnly? picked = null)
     {
         if (picked is not null)
@@ -321,7 +340,7 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
         }
 
         ClearTexts();
-        await CommitAsync(Combine(day, time ?? TimeOnly.MinValue));
+        await CommitAsync(Combine(day, time ?? TimesOn(day).FirstOrDefault()));
     }
 
     private Task CommitAsync(TDateTime? value)
@@ -432,8 +451,11 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
     private string Shown(TDateTime value) => WallClock(value).ToString("g", DateCulture);
 
     // A DateTime as written, and a DateTimeOffset in the zone it shows in.
-    private DateTime WallClock(TDateTime value) => value is DateTimeOffset offset
-        ? TimeZoneInfo.ConvertTime(offset, Zone).DateTime : (DateTime)(object)value;
+    private DateTime WallClock(TDateTime value) =>
+        InZone(value) is DateTimeOffset offset ? offset.DateTime : (DateTime)(object)value;
+
+    private TDateTime InZone(TDateTime value) =>
+        value is DateTimeOffset offset ? (TDateTime)(object)TimeZoneInfo.ConvertTime(offset, Zone) : value;
 
     // A DateTime keeps its kind. A DateTimeOffset is the moment that wall time names in the zone.
     private TDateTime Combine(DateOnly date, TimeOnly time)
@@ -456,6 +478,8 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
     private string OutOfRangeLabel => Labels.OutOfRange ?? Localizer[TbStrings.DateTimePickerOutOfRange];
     private string AtLeastLabel => Labels.AtLeast ?? Localizer[TbStrings.TimePickerAtLeast];
     private string AtMostLabel => Labels.AtMost ?? Localizer[TbStrings.TimePickerAtMost];
+    private string EmptyTimesLabel => Labels.EmptyTimes ?? Localizer[TbStrings.SelectEmpty];
+    private string UnavailableTimeLabel => Labels.UnavailableTime ?? Localizer[TbStrings.TimePickerUnavailable];
     private string OpenTimesLabel => Labels.OpenTimes ?? Localizer[TbStrings.TimePickerOpen];
 
     /// <inheritdoc />

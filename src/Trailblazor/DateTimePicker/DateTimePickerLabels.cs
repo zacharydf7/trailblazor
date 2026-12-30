@@ -19,6 +19,10 @@ public sealed record DateTimePickerLabels
     /// <see cref="TbStrings.TimePickerOpen"/>.</summary>
     public string? OpenTimes { get; init; }
 
+    /// <summary>Shown in the time box's list on a day with no time that can be chosen. Leave it null for the app's text
+    /// for <see cref="TbStrings.SelectEmpty"/>.</summary>
+    public string? EmptyTimes { get; init; }
+
     /// <summary>The words of the calendar that opens, such as its previous and next buttons. Leave it null for the
     /// app's text.</summary>
     public CalendarLabels? Calendar { get; init; }
@@ -47,4 +51,8 @@ public sealed record DateTimePickerLabels
     /// <summary>The message for a value after <c>Max</c> when there is no <c>Min</c>, with <c>{0}</c> for the latest.
     /// Leave it null for the app's text for <see cref="TbStrings.TimePickerAtMost"/>.</summary>
     public string? AtMost { get; init; }
+
+    /// <summary>The message for a date and time that <c>IsTimeDisabled</c> rules out, with <c>{0}</c> for both. Leave
+    /// it null for the app's text for <see cref="TbStrings.TimePickerUnavailable"/>.</summary>
+    public string? UnavailableTime { get; init; }
 }

@@ -7,11 +7,16 @@
     {
         var times = ListTimes;
         var start = StartTime(times);
+        var statusId = times.Count == 0 ? $"{ListboxId}-status" : null;
         @* The box shows and reads times in the culture's form, and the list offers one for each step. *@
         @Input
         <div @ref="_listbox" id="@ListboxId" popover="manual" role="listbox" data-part="listbox"
-             aria-labelledby="@(ShownLabel is null ? null : LabelId)"
+             aria-labelledby="@(ShownLabel is null ? null : LabelId)" aria-describedby="@statusId"
              class="tb-select__listbox">
+            @if (statusId is not null)
+            {
+                <div id="@statusId" aria-hidden="true" data-part="status" class="tb-select__status">@EmptyLabel</div>
+            }
             @for (var index = 0; index < times.Count; index++)
             {
                 var time = times[index];

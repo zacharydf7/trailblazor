@@ -685,6 +685,10 @@ public static class TbStrings
     /// no Min; {0} is the latest.</summary>
     public const string TimePickerAtMost = "TimePicker.AtMost";
 
+    /// <summary>"{0} can't be chosen.": shown when a picker's <c>IsTimeDisabled</c> rules out a time, or a date and
+    /// time; {0} is what was chosen.</summary>
+    public const string TimePickerUnavailable = "TimePicker.Unavailable";
+
     /// <summary>"Choose a time": names the button that opens a time picker's or date-time picker's list of
     /// times.</summary>
     public const string TimePickerOpen = "TimePicker.Open";
@@ -3429,6 +3433,7 @@ public static class TbStrings
         [TimePickerOutOfRange] = "Choose a time from {0} to {1}.",
         [TimePickerAtLeast] = "Choose {0} or later.",
         [TimePickerAtMost] = "Choose {0} or earlier.",
+        [TimePickerUnavailable] = "{0} can't be chosen.",
         [TimePickerOpen] = "Choose a time",
         [TimePickerClear] = "Clear",
         [DateTimePickerDate] = "Date",

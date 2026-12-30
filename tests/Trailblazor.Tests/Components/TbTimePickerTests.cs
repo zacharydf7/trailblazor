@@ -251,6 +251,27 @@ public class TbTimePickerTests : BunitContext
         Assert.Equal(message, ErrorText(cut));
     }
 
+    [Theory]
+    [InlineData(null, "12:15 PM can't be chosen.")]
+    [InlineData("Closed at {0}", "Closed at 12:15 PM")]
+    public async Task IsTimeDisabled_ShouldLeaveTheTimesOutOfTheListAndRefuseThemTyped_WhenItRulesThemOut(string? label,
+        string message)
+    {
+        var cut = RenderPicker(null, parameters => NineToFive(parameters)
+            .Add(picker => picker.Step, TimeSpan.FromHours(1))
+            .Add(picker => picker.IsTimeDisabled, time => time.Hour is 12 or 13)
+            .Add(picker => picker.Labels, new TimePickerLabels { Unavailable = label }));
+
+        Assert.Equal(["09:00", "10:00", "11:00", "14:00", "15:00", "16:00", "17:00"],
+            cut.FindAll("[data-part=option]").Select(option => option.GetAttribute("data-time")));
+        await cut.Find("input").ChangeAsync(new ChangeEventArgs { Value = "12:15" });
+        Assert.Equal(message, ErrorText(cut));
+
+        cut.Render(parameters => parameters.Add(picker => picker.IsTimeDisabled, _ => true));
+        Assert.Equal("Nothing to choose from",
+            cut.Find($"#{cut.Find("[role=listbox]").GetAttribute("aria-describedby")}").TextContent.Trim());
+    }
+
     [Fact]
     public async Task Change_ShouldUseTheAppsMessage_WhenLabelsGiveOne()
     {

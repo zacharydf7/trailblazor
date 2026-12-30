@@ -23,6 +23,13 @@ internal static class WallTime
         return TimeZoneInfo.ConvertTime(new DateTimeOffset(local, before), zone);
     }
 
+    // Whether a DateTimeOffset can hold the wall time: on the first and last days, some fall outside its range in UTC.
+    public static bool IsInRange(DateTime wall, TimeZoneInfo zone)
+    {
+        var utc = wall.Ticks - zone.GetUtcOffset(DateTime.SpecifyKind(wall, DateTimeKind.Unspecified)).Ticks;
+        return utc >= DateTime.MinValue.Ticks && utc <= DateTime.MaxValue.Ticks;
+    }
+
     // Held inside DateTime's range, so the first and last days still work.
     private static DateTime DayAway(DateTime local, int days) =>
         new(Math.Clamp(local.Ticks + days * TimeSpan.TicksPerDay, DateTime.MinValue.Ticks, DateTime.MaxValue.Ticks),

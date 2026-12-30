@@ -1,6 +1,10 @@
 #nullable enable
 Trailblazor.CascaderLabels.Empty.get -> string?
 Trailblazor.CascaderLabels.Empty.init -> void
+Trailblazor.DateTimePickerLabels.EmptyTimes.get -> string?
+Trailblazor.DateTimePickerLabels.EmptyTimes.init -> void
+Trailblazor.DateTimePickerLabels.UnavailableTime.get -> string?
+Trailblazor.DateTimePickerLabels.UnavailableTime.init -> void
 Trailblazor.DurationFieldLabels.Clear.get -> string?
 Trailblazor.DurationFieldLabels.Clear.init -> void
 Trailblazor.IDialogService.AskAsync(string! title, Microsoft.AspNetCore.Components.RenderFragment! message, string! confirmText, string! denyText, string? cancelText = null, Trailblazor.Tone tone = Trailblazor.Tone.Primary, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<bool?>!
@@ -17,6 +21,8 @@ Trailblazor.TbCascader<TValue>.OpenChanged.get -> Microsoft.AspNetCore.Component
 Trailblazor.TbCascader<TValue>.OpenChanged.set -> void
 Trailblazor.TbChip.EndIcon.get -> Trailblazor.Icon?
 Trailblazor.TbChip.EndIcon.set -> void
+Trailblazor.TbDateTimePicker<TDateTime>.IsTimeDisabled.get -> System.Func<TDateTime, bool>?
+Trailblazor.TbDateTimePicker<TDateTime>.IsTimeDisabled.set -> void
 Trailblazor.TbDurationField<TValue>.Clearable.get -> bool
 Trailblazor.TbDurationField<TValue>.Clearable.set -> void
 Trailblazor.TbDurationField<TValue>.Placeholder.get -> string?
@@ -31,8 +37,14 @@ Trailblazor.TbTagInput.Clearable.get -> bool
 Trailblazor.TbTagInput.Clearable.set -> void
 Trailblazor.TbTimePicker<TTime>.Clearable.get -> bool
 Trailblazor.TbTimePicker<TTime>.Clearable.set -> void
+Trailblazor.TbTimePicker<TTime>.IsTimeDisabled.get -> System.Func<TTime, bool>?
+Trailblazor.TbTimePicker<TTime>.IsTimeDisabled.set -> void
 Trailblazor.TimePickerLabels.Clear.get -> string?
 Trailblazor.TimePickerLabels.Clear.init -> void
+Trailblazor.TimePickerLabels.Empty.get -> string?
+Trailblazor.TimePickerLabels.Empty.init -> void
+Trailblazor.TimePickerLabels.Unavailable.get -> string?
+Trailblazor.TimePickerLabels.Unavailable.init -> void
 const Trailblazor.TbStrings.CascaderEmpty = "Cascader.Empty" -> string!
 const Trailblazor.TbStrings.DurationFieldClear = "DurationField.Clear" -> string!
 const Trailblazor.TbStrings.QueryBuilderMissingField = "QueryBuilder.MissingField" -> string!
@@ -40,6 +52,7 @@ const Trailblazor.TbStrings.SchedulerLoadFailed = "Scheduler.LoadFailed" -> stri
 const Trailblazor.TbStrings.SchedulerRetry = "Scheduler.Retry" -> string!
 const Trailblazor.TbStrings.TagInputClear = "TagInput.Clear" -> string!
 const Trailblazor.TbStrings.TimePickerClear = "TimePicker.Clear" -> string!
+const Trailblazor.TbStrings.TimePickerUnavailable = "TimePicker.Unavailable" -> string!
 const Trailblazor.TbStrings.VirtualListLoadFailed = "VirtualList.LoadFailed" -> string!
 const Trailblazor.TbStrings.VirtualListRetry = "VirtualList.Retry" -> string!
 override Trailblazor.SchedulerLoadFailure.Equals(object? obj) -> bool

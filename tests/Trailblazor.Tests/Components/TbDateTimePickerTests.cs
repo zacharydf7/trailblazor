@@ -213,8 +213,8 @@ public class TbDateTimePickerTests : BunitContext
     }
 
     [Theory]
-    [InlineData(true, true, "6/3/2026", "Choose a date and time from 6/3/2026 3:00 PM to 6/5/2026 9:00 AM.")]
-    [InlineData(true, false, "6/3/2026", "Choose 6/3/2026 3:00 PM or later.")]
+    [InlineData(true, true, "6/2/2026", "Choose a date and time from 6/3/2026 3:00 PM to 6/5/2026 9:00 AM.")]
+    [InlineData(true, false, "6/2/2026", "Choose 6/3/2026 3:00 PM or later.")]
     [InlineData(false, true, "6/6/2026", "Choose 6/5/2026 9:00 AM or earlier.")]
     public async Task Change_ShouldShowAMessage_WhenTheValueIsOutsideTheLimits(bool min, bool max, string date,
         string message)
@@ -235,6 +235,140 @@ public class TbDateTimePickerTests : BunitContext
         await DateBox(cut).ChangeAsync(new ChangeEventArgs { Value = date });
 
         Assert.Equal(message, ErrorText(cut));
+    }
+
+    [Theory]
+    [InlineData(null, "00:00 03:00 06:00 09:00 12:00 15:00 18:00 21:00")]
+    [InlineData("2026-06-03T18:00", "15:00 18:00 21:00")]
+    [InlineData("2026-06-04T18:00", "00:00 03:00 06:00 09:00 12:00 15:00 18:00 21:00")]
+    [InlineData("2026-06-05T06:00", "00:00 03:00 06:00 09:00")]
+    public void Render_ShouldListOnlyTheTimesThatFitTheChosenDay_WhenGivenMinAndMax(string? value, string times)
+    {
+        var cut = RenderPicker(value is null ? null : DateTime.Parse(value, CultureInfo.InvariantCulture),
+            parameters => parameters.Add(picker => picker.Min, new DateTime(2026, 6, 3, 15, 0, 0))
+                .Add(picker => picker.Max, new DateTime(2026, 6, 5, 9, 0, 0))
+                .Add(picker => picker.Step, TimeSpan.FromHours(3)));
+
+        Assert.Equal(times, ListedTimes(cut));
+    }
+
+    [Fact]
+    public void Render_ShouldListTheTimesThatFitInTheShownZone_WhenGivenADateTimeOffset()
+    {
+        var cut = RenderOffsetPicker(new DateTimeOffset(2026, 6, 4, 1, 0, 0, TimeSpan.Zero), [], parameters =>
+            parameters.Add(picker => picker.TimeZone, SevenBehind).Add(picker => picker.Step, TimeSpan.FromHours(3))
+                .Add(picker => picker.Min, new DateTimeOffset(2026, 6, 3, 22, 0, 0, TimeSpan.Zero)));
+
+        Assert.Equal("15:00 18:00 21:00", ListedTimes(cut));
+    }
+
+    [Fact]
+    public async Task IsTimeDisabled_ShouldLeaveTheTimeOutOfTheListAndRefuseItTyped_WhenItRulesOneOut()
+    {
+        var cut = RenderPicker(June3At2, parameters => parameters.Add(picker => picker.Step, TimeSpan.FromHours(6))
+            .Add(picker => picker.IsTimeDisabled, time => time == new DateTime(2026, 6, 3, 12, 0, 0)));
+
+        Assert.Equal("00:00 06:00 18:00", ListedTimes(cut));
+        await TimeBox(cut).ChangeAsync(new ChangeEventArgs { Value = "12:00" });
+        Assert.Equal("6/3/2026 12:00 PM can't be chosen.", ErrorText(cut));
+
+        await DateBox(cut).ChangeAsync(new ChangeEventArgs { Value = "6/4/2026" });
+        Assert.Empty(cut.FindAll("[data-part=error]"));
+        Assert.Equal("00:00 06:00 12:00 18:00", ListedTimes(cut));
+    }
+
+    // 8 PM in UTC is 1 PM in the zone the picker shows.
+    [Theory]
+    [InlineData(13, true)]
+    [InlineData(20, false)]
+    public async Task IsTimeDisabled_ShouldGetTheTimeInTheShownZone_WhenGivenADateTimeOffset(int hour, bool refused)
+    {
+        var cut = Render<TbForm>(parameters => parameters.Add(form => form.Model, new object())
+            .AddChildContent<TbDateTimePicker<DateTimeOffset>>(field => field.Add(picker => picker.Label, "Starts")
+                .Add(picker => picker.Value, new DateTimeOffset(2026, 6, 3, 20, 0, 0, TimeSpan.Zero))
+                .Add(picker => picker.TimeZone, SevenBehind)
+                .Add(picker => picker.IsTimeDisabled, time => time.Hour == hour)));
+
+        await cut.Find("form").SubmitAsync();
+
+        Assert.Equal(refused, cut.FindAll("[data-part=error]").Count == 1);
+    }
+
+    [Theory]
+    [InlineData(15, 0, "2026-06-03T15:00")]
+    [InlineData(23, 45, "2026-06-03T00:00")]
+    public async Task Change_ShouldTakeTheFirstListedTimeOrMidnight_WhenADateWithNoTimeStartsBeforeMin(int hour,
+        int minute, string expected)
+    {
+        var cut = RenderPicker(null, parameters => parameters
+            .Add(picker => picker.Min, new DateTime(2026, 6, 3, hour, minute, 0)));
+
+        await DateBox(cut).ChangeAsync(new ChangeEventArgs { Value = "6/3/2026" });
+
+        Assert.Equal([DateTime.Parse(expected, CultureInfo.InvariantCulture)], _changes);
+        Assert.Equal(hour == 23, cut.FindAll("[data-part=error]").Count == 1);
+    }
+
+    [Fact]
+    public async Task Render_ShouldListTheTypedDaysTimes_WhenTheTimeCantBeRead()
+    {
+        var cut = RenderPicker(null, parameters => parameters.Add(picker => picker.Step, TimeSpan.FromHours(6))
+            .Add(picker => picker.Min, new DateTime(2026, 6, 3, 15, 0, 0)));
+        await TimeBox(cut).ChangeAsync(new ChangeEventArgs { Value = "3ish" });
+
+        await DateBox(cut).ChangeAsync(new ChangeEventArgs { Value = "6/3/2026" });
+
+        Assert.Equal("18:00", ListedTimes(cut));
+    }
+
+    [Theory]
+    [InlineData(null, "Nothing to choose from")]
+    [InlineData("Fully booked", "Fully booked")]
+    public void Render_ShouldSayThereIsNothingToChoose_WhenNoTimeFitsTheDay(string? label, string message)
+    {
+        var cut = RenderPicker(June3At2, parameters => parameters.Add(picker => picker.IsTimeDisabled, _ => true)
+            .Add(picker => picker.Labels, new DateTimePickerLabels { EmptyTimes = label }));
+
+        Assert.Equal("", ListedTimes(cut));
+        var status = cut.Find($"#{cut.Find("[role=listbox]").GetAttribute("aria-describedby")}");
+        Assert.Equal(message, status.TextContent.Trim());
+    }
+
+    // The first and last moments there are, in a zone ahead of UTC and one behind.
+    [Theory]
+    [InlineData(false, 9, "09:00 12:00 15:00 18:00 21:00")]
+    [InlineData(true, -5, "00:00 03:00 06:00 09:00 12:00 15:00 18:00")]
+    public void Render_ShouldListTheTimesADateTimeOffsetCanHold_WhenTheDayIsItsFirstOrLast(bool last, int offset,
+        string times)
+    {
+        var cut = RenderOffsetPicker(last ? DateTimeOffset.MaxValue : DateTimeOffset.MinValue, [], parameters =>
+            parameters.Add(picker => picker.Step, TimeSpan.FromHours(3)).Add(picker => picker.TimeZone,
+                TimeZoneInfo.CreateCustomTimeZone("Trail", TimeSpan.FromHours(offset), "Trail", "Trail")));
+
+        Assert.Equal(times, ListedTimes(cut));
+    }
+
+    [Fact]
+    public async Task IsTimeDisabled_ShouldNameTheSeconds_WhenTheStepHasThem()
+    {
+        var cut = RenderPicker(June3At2, parameters => parameters.Add(picker => picker.Step, TimeSpan.FromSeconds(30))
+            .Add(picker => picker.IsTimeDisabled, time => time.Second == 30));
+
+        await TimeBox(cut).ChangeAsync(new ChangeEventArgs { Value = "12:00:30" });
+
+        Assert.Equal("6/3/2026 12:00:30 PM can't be chosen.", ErrorText(cut));
+    }
+
+    [Fact]
+    public async Task Change_ShouldKeepTheTimeWithAMessage_WhenItCantBeChosenOnTheNewDay()
+    {
+        var cut = RenderPicker(new DateTime(2026, 6, 4, 14, 0, 0), parameters => parameters
+            .Add(picker => picker.Min, new DateTime(2026, 6, 3, 15, 0, 0)));
+
+        await DateBox(cut).ChangeAsync(new ChangeEventArgs { Value = "6/3/2026" });
+
+        Assert.Equal([new DateTime(2026, 6, 3, 14, 0, 0)], _changes);
+        Assert.Equal("Choose 6/3/2026 3:00 PM or later.", ErrorText(cut));
     }
 
     [Fact]
@@ -456,7 +590,7 @@ public class TbDateTimePickerTests : BunitContext
     [Fact]
     public async Task Change_ShouldTakeTheOffsetOfTheAppsTimeZone_WhenTheFirstValueIsChosen()
     {
-        _time.SetLocalTimeZone(TimeZoneInfo.CreateCustomTimeZone("Trail", TimeSpan.FromHours(-7), "Trail", "Trail"));
+        _time.SetLocalTimeZone(SevenBehind);
         var changes = new List<DateTimeOffset?>();
         var cut = RenderOffsetPicker(null, changes);
 
@@ -678,6 +812,12 @@ public class TbDateTimePickerTests : BunitContext
 
         Assert.Equal([new DateOnly(2019, 6, 1), new DateOnly(2026, 6, 1)], months);
     }
+
+    private static readonly TimeZoneInfo SevenBehind =
+        TimeZoneInfo.CreateCustomTimeZone("Trail", TimeSpan.FromHours(-7), "Trail", "Trail");
+
+    private static string ListedTimes(IRenderedComponent<IComponent> cut) =>
+        string.Join(' ', cut.FindAll("[data-part=option]").Select(option => option.GetAttribute("data-time")));
 
     private IRenderedComponent<TbDateTimePicker<DateTime>> RenderPicker(DateTime? value,
         Action<ComponentParameterCollectionBuilder<TbDateTimePicker<DateTime>>>? configure = null,

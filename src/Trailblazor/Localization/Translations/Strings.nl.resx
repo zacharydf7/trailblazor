@@ -623,6 +623,9 @@
   <data name="TimePicker.AtMost" xml:space="preserve">
     <value>Kies {0} of eerder.</value>
   </data>
+  <data name="TimePicker.Unavailable" xml:space="preserve">
+    <value>{0} kan niet worden gekozen.</value>
+  </data>
   <data name="TimePicker.Open" xml:space="preserve">
     <value>Kies een tijd</value>
   </data>

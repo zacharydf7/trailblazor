@@ -1,7 +1,9 @@
 <TbTimePicker TTime="TimeOnly" Label="Pickup time" @bind-Value="_pickup" Min="new TimeOnly(9, 0)"
-              Max="new TimeOnly(17, 0)" Step="TimeSpan.FromMinutes(15)"
-              HelperText="Every quarter hour, 9 AM to 5 PM." />
+              Max="new TimeOnly(17, 0)" Step="TimeSpan.FromMinutes(15)" IsTimeDisabled="IsLunch"
+              HelperText="Every quarter hour from 9 AM to 5 PM, with a lunch break from noon to 1 PM." />
 
 @code {
     private TimeOnly? _pickup;
+
+    private static bool IsLunch(TimeOnly time) => time.Hour == 12;
 }
