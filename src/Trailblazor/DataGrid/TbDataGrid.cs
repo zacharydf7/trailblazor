@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.Web.Virtualization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Microsoft.JSInterop;
 using Trailblazor.Internal.Events;
 using Trailblazor.Primitives;
@@ -967,6 +968,10 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private int DrawnCount => _drawnColumns.Count + LeadCount;
 
     private bool HasTotals => _shownColumns.Any(column => column.HasTotal);
+
+    // The delays of the tooltips on text that a column cuts off, or null when no column does.
+    private TooltipSettings? CutTextTooltips => _shownColumns.Any(column => column.LinesShown is not null)
+        ? Services.GetRequiredService<IOptions<TrailblazorOptions>>().Value.Tooltips : null;
 
 
     private Dictionary<string, object?> TotalsOf(IReadOnlyList<TItem> rows) =>

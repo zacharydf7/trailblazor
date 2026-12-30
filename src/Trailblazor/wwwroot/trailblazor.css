@@ -1195,6 +1195,7 @@
        error mark inside its tab or accordion header, so it takes back what its trigger's style hands down, such as
        keeping to one line, and breaks a long ID to fit. */
     .tb-text > .tb-tooltip,
+    .tb-data-grid__text > .tb-tooltip,
     .tb-button--reason > .tb-tooltip,
     .tb-error-mark > .tb-tooltip {
         font-family: var(--tb-font-family);

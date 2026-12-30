@@ -6,6 +6,7 @@ const Trailblazor.TbStrings.VirtualListRetry = "VirtualList.Retry" -> string!
 override Trailblazor.SchedulerLoadFailure.Equals(object? obj) -> bool
 override Trailblazor.SchedulerLoadFailure.GetHashCode() -> int
 override Trailblazor.SchedulerLoadFailure.ToString() -> string!
+override Trailblazor.TbDialogActions.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 override Trailblazor.VirtualListLabels.Equals(object? obj) -> bool
 override Trailblazor.VirtualListLabels.GetHashCode() -> int
 override Trailblazor.VirtualListLabels.ToString() -> string!
@@ -26,8 +27,19 @@ Trailblazor.SchedulerLoadFailure.Exception.init -> void
 Trailblazor.SchedulerLoadFailure.RetryAsync.get -> System.Func<System.Threading.Tasks.Task!>!
 Trailblazor.SchedulerLoadFailure.RetryAsync.init -> void
 Trailblazor.SchedulerLoadFailure.SchedulerLoadFailure(System.Exception! Exception, System.Func<System.Threading.Tasks.Task!>! RetryAsync) -> void
+Trailblazor.TbCard.Fill.get -> bool
+Trailblazor.TbCard.Fill.set -> void
 Trailblazor.TbCascader<TValue>.UnmatchedText.get -> System.Func<TValue, string!>?
 Trailblazor.TbCascader<TValue>.UnmatchedText.set -> void
+Trailblazor.TbColumn<TItem, TValue>.MaxLines.get -> int?
+Trailblazor.TbColumn<TItem, TValue>.MaxLines.set -> void
+Trailblazor.TbDialogActions.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Trailblazor.TbDialogActions.Message.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbDialogActions.Message.set -> void
+Trailblazor.TbDialogContentHost<TDialog, TResult>.Fill.get -> bool
+Trailblazor.TbDialogContentHost<TDialog, TResult>.Fill.set -> void
+Trailblazor.TbEmptyState.Fill.get -> bool
+Trailblazor.TbEmptyState.Fill.set -> void
 Trailblazor.TbFileUpload.DropTarget.get -> string?
 Trailblazor.TbFileUpload.DropTarget.set -> void
 Trailblazor.TbFileUpload.MaxListHeight.get -> string?
@@ -56,13 +68,3 @@ Trailblazor.VirtualListLabels.LoadFailed.init -> void
 Trailblazor.VirtualListLabels.Retry.get -> string?
 Trailblazor.VirtualListLabels.Retry.init -> void
 Trailblazor.VirtualListLabels.VirtualListLabels() -> void
-override Trailblazor.TbDialogActions.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
-Trailblazor.TbCard.Fill.get -> bool
-Trailblazor.TbCard.Fill.set -> void
-Trailblazor.TbDialogActions.DisposeAsync() -> System.Threading.Tasks.ValueTask
-Trailblazor.TbDialogActions.Message.get -> Microsoft.AspNetCore.Components.RenderFragment?
-Trailblazor.TbDialogActions.Message.set -> void
-Trailblazor.TbDialogContentHost<TDialog, TResult>.Fill.get -> bool
-Trailblazor.TbDialogContentHost<TDialog, TResult>.Fill.set -> void
-Trailblazor.TbEmptyState.Fill.get -> bool
-Trailblazor.TbEmptyState.Fill.set -> void

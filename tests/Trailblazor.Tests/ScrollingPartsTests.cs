@@ -30,7 +30,7 @@ public partial class ScrollingPartsTests
         ["It holds only text, or what the user writes."] =
         [
             "[data-part=\"text\"]", "span", ".tb-chart__y-sizer", ".tb-chip__label",
-            ".tb-dock__title", ".tb-in-place-editor__label", ".tb-rich-text-editor__content--limited",
+            ".tb-data-grid__text", ".tb-dock__title", ".tb-in-place-editor__label", ".tb-rich-text-editor__content--limited",
             ".tb-select__placeholder",
         ],
         ["Its base class is positioned."] = [".tb-splitter__pane--collapsed", ".tb-tree--virtual"],

@@ -32,6 +32,7 @@ Familiar apps: Windows and macOS toolbar tips, VS Code's toolbar, a browser's `t
 - [x] Long text wraps to fit beside the trigger when it can, and holds still there. `NarrowPlacementTests.Tooltip_ShouldWrapBesideItsTriggerAndHoldStill_WhenItsTextCanWrap`
 - [x] A tooltip forced over its trigger lets a press through to the trigger, so it's the one case where moving onto the bubble doesn't keep it open. `NarrowPlacementTests.Trigger_ShouldTakeTheClick_WhenItsTooltipCoversIt`
 - [x] A tooltip goes back to its natural width once the window has room for it. `NarrowPlacementTests.Tooltip_ShouldGoBackToItsNaturalWidth_WhenTheWindowWidens`
+- [x] No tooltip opens while a mouse button is held, as during a drag. `GridCutTextTests.Tooltip_ShouldStayAway_WhenAPressSelectsCells`
 - [x] Placed at the start, a long tooltip wraps to fit there too. `NarrowPlacementTests.Tooltip_ShouldWrapBeforeItsTrigger_WhenPlacedAtTheStart`
 
 ## Touch
@@ -41,7 +42,7 @@ Familiar apps: Windows and macOS toolbar tips, VS Code's toolbar, a browser's `t
 - [x] A press that lifts or moves sooner is a tap or a scroll, and a click more than a second after a long press lifted is the trigger's own. `TooltipTests.Tooltip_ShouldStayHiddenAndLetTheClickThrough_WhenATouchTaps`, `TooltipTests.Tooltip_ShouldStayHidden_WhenATouchMovesBeforeTheLongPress`, `TooltipTests.Trigger_ShouldTakeAClick_WhenItComesLongAfterALongPressLifted`
 - [x] A text field keeps the platform's long press, and inside a context menu area or a sortable item their own long press wins. `TooltipTests.Tooltip_ShouldLeaveTheLongPressAlone_WhenItsTriggerIsATextFieldOrInAContextMenu`
 - [x] A tap into a text field shows it, since a text field's focus counts as keyboard focus. `tooltip.js`
-- [x] A tap on a trigger that isn't a control and sits in none, such as a relative timestamp or cut-off text, shows its tooltip too; inside a button the tap is the button's. `TimestampTests.Relative_ShouldShowTheExactTime_WhenTapped`, `TextTests.FullText_ShouldShowItsTooltip_WhenTapped`, `TimestampTests.Relative_ShouldLeaveTheTapToTheButton_WhenInsideOne`
+- [x] A tap on a trigger that isn't a control and sits in none, such as a relative timestamp or cut-off text, shows its tooltip too; inside a button, or a grid's cell or row that takes the tap, the tap is theirs. `TimestampTests.Relative_ShouldShowTheExactTime_WhenTapped`, `TextTests.FullText_ShouldShowItsTooltip_WhenTapped`, `TimestampTests.Relative_ShouldLeaveTheTapToTheButton_WhenInsideOne`
 - [x] A tap on a button marked `aria-disabled` shows its tooltip, since the tap does nothing else, and a tap elsewhere hides it. `ButtonTests.Button_ShouldSayWhyItIsOff_WhenHoveredFocusedOrTapped`
 
 ## Focus

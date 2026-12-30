@@ -228,6 +228,9 @@ public abstract class TbColumnBase<TItem> : ComponentBase, IDisposable
 
     internal virtual bool SpansRows => false;
 
+    // How many lines its text is cut off after, or null when it isn't.
+    internal virtual int? LinesShown => null;
+
     internal bool CanSet => _setter is not null;
 
     internal bool AcceptsNull =>

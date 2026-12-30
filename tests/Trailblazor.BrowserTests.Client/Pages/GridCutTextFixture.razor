@@ -1,0 +1,38 @@
+@page "/grid-cut-text"
+
+@* Grids whose columns cut off long text: names on one line and notes on two, with cell selection, without it,
+   and in a tree. *@
+<TbStack Gap="4" Style="max-inline-size: 30rem">
+    <TbDataGrid TItem="Trail" Items="_trails" AriaLabel="Trails" KeySelector="trail => trail.Id" CellSelection>
+        <TbColumn Field="trail => trail.Id" Title="No." Width="4rem" />
+        <TbColumn Field="trail => trail.Name" Title="Trail" MaxLines="1" Width="10rem" />
+        <TbColumn Field="trail => trail.Note" Title="Note" MaxLines="2" />
+    </TbDataGrid>
+    <TbButton OnClick="Rename">Rename the first trail</TbButton>
+    <TbDataGrid TItem="Trail" Items="_trails" AriaLabel="Trails to hike" KeySelector="trail => trail.Id">
+        <TbColumn Field="trail => trail.Name" Title="Trail" MaxLines="1" Width="10rem" />
+        <TbColumn Field="trail => trail.Id" Title="No." />
+    </TbDataGrid>
+    <TbDataGrid TItem="Trail" Items="_trails" AriaLabel="Trails and spurs" KeySelector="trail => trail.Id"
+                ChildrenSelector="trail => trail.Id < 3 ? [trail with { Id = trail.Id + 10 }] : []">
+        <TbColumn Field="trail => trail.Name" Title="Trail" MaxLines="1" Width="10rem" />
+        <TbColumn Field="trail => trail.Id" Title="No." />
+    </TbDataGrid>
+    <TbDataGrid TItem="Trail" Items="_trails" AriaLabel="Notes and spurs" KeySelector="trail => trail.Id"
+                ChildrenSelector="trail => trail.Id < 3 ? [trail with { Id = trail.Id + 10 }] : []">
+        <TbColumn Field="trail => trail.Note" Title="Note" MaxLines="2" Width="10rem" />
+        <TbColumn Field="trail => trail.Id" Title="No." />
+    </TbDataGrid>
+</TbStack>
+
+@code {
+    private IReadOnlyList<Trail> _trails =
+    [
+        new(1, "Pine Hollow by way of the old mill and the lake", string.Join(' ', Enumerable.Repeat("Bring water.", 20))),
+        new(2, "Fern Loop", "Open"),
+    ];
+
+    private void Rename() => _trails = [_trails[0] with { Name = "Pine Hollow by way of the new bridge and the lake" }, _trails[1]];
+
+    private sealed record Trail(int Id, string Name, string Note);
+}

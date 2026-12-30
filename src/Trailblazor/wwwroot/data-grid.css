@@ -517,6 +517,30 @@
         vertical-align: middle;
     }
 
+    /* Firefox keeps a press inside a box that hides its overflow, so a drag from it would select no cells. */
+    td > .tb-data-grid__text {
+        overflow: clip;
+    }
+
+    /* Cut-off text is a block, so the toggle floats beside it, centered on its first line. */
+    .tb-data-grid__tree:has(+ .tb-data-grid__text) {
+        float: inline-start;
+        margin-block: calc((1lh - 24px) / 2);
+        min-block-size: 24px;
+    }
+
+    .tb-data-grid__tree + .tb-text--truncate {
+        display: flow-root;
+        contain: inline-size;
+        inline-size: auto;
+        min-inline-size: 0;
+    }
+
+    /* Firefox would copy the tooltip along with the text it repeats. */
+    .tb-data-grid__text > .tb-tooltip {
+        user-select: none;
+    }
+
     /* A merged cell spans several rows, so it takes no one row's stripe, hover or selection. */
     .tb-data-grid__cell--merged {
         --_tb-data-grid-row-shade: transparent;

@@ -92,6 +92,7 @@ Familiar apps: Excel, Google Sheets, Outlook's message list, File Explorer's det
 - [x] In a right-to-left grid, Left widens a column resized with the keys and Right narrows it. `GridResizeTests.Header_ShouldWidenTheColumnWithLeft_WhenThePageIsRightToLeft`, `TbDataGridResizeTests.KeyResize_ShouldWidenWithLeftAndNarrowWithRight_WhenTheGridReadsRightToLeft`
 - [x] In forced colors, the edge of a column resized with the keys shows in the system's highlight color. `GridResizeTests.Header_ShouldDrawItsEdgeInTheHighlightColor_WhenResizingWithTheKeysInForcedColors`
 - [x] With `StackBelow`, a stacked grid keeps its cell navigation: the arrow keys move between cells as they do when the grid isn't stacked, whatever line of the card a cell sits on, so Down goes to the same column in the next card, and Enter edits an editable cell. `GridStackTests.Grid_ShouldSortSelectMoveByKeysEditAndOpenMenus_WhenItsRowsAreStacked`
+- [x] With cell navigation, focus on a cut-off cell shows its tooltip too, also when a tree row's button takes the focus, and Escape hides it. `GridCutTextTests.Cell_ShouldShowItsWholeTextInATooltip_WhenFocusedWithTheArrows`, `GridCutTextTests.TreeCell_ShouldKeepItsTextBesideItsButton_WhenCutOff`
 
 ## Pointer
 
@@ -176,6 +177,9 @@ Familiar apps: Excel, Google Sheets, Outlook's message list, File Explorer's det
 - [x] In the filter row, the text, number and choice filters show "Any" while they filter nothing. `TbDataGridFilterTests.FilterRow_ShouldShowAnyInTheTextNumberAndChoiceFields_WhenTheyFilterNothing`
 - [x] While a field in a row's edit shows a message under it, the row's cells line up at the top, so the other fields don't drop to the middle of the taller row. `GridEditKeysTests.RowEdit_ShouldLineTheFieldsUpAtTheTop_WhenAFieldShowsAMessageUnderIt`
 - [x] Under the pointer, a cell that can start an edit (`data-editable`) shows a text cursor unless its editor is open, and an outline in `--tb-data-grid-editable-outline-color`, `CanvasText` when colors are forced; a cell that can't start an edit shows neither, and the outline is left off a cell showing the focus ring, marked in range or changed, or with its editor open. `GridCellsTests.EditableCell_ShouldShowATextCursorAndAnOutlineUnderThePointer_WhenItCanStartAnEdit`, `GridCellsTests.EditableCell_ShouldKeepTheTextCursorAndItsOwnOutline_WhenItIsFocusedInARangeOrChanged`, `GridCellsTests.EditableCell_ShouldKeepItsOutlineInASystemColor_WhenColorsAreForced`
+- [x] A column's `MaxLines` cuts its text off with an ellipsis, in its own `Format`, and copied cells, exports and the search still use the whole text. A tree's first column keeps the text beside its button. `TbDataGridMaxLinesTests.Cell_ShouldHoldItsWholeFormattedTextInACutOffPart_WhenTheColumnHasMaxLines`, `TbDataGridMaxLinesTests.ExportCsvAsync_ShouldWriteTheWholeText_WhenTheColumnHasMaxLines`, `GridCutTextTests.Cell_ShouldCopyAndReadItsTextOnce_WhenItsTooltipShows`, `GridCutTextTests.TreeCell_ShouldKeepItsTextBesideItsButton_WhenCutOff`
+- [x] Hovering a cut-off cell shows its whole text in a tooltip, which follows the text if it changes. Text that fits shows none. A cell's text is measured only when the pointer or focus reaches it, not as the grid draws or scrolls. `GridCutTextTests.Cell_ShouldShowItsWholeTextInATooltipAndTakeItAway_WhenHoveredAndLeft`, `GridCutTextTests.Tooltip_ShouldShowTheNewText_WhenTheTextChangesUnderIt`
+- [x] A press on a cell of a grid with cell navigation hides the tooltip, and dragging to select cells opens none. `GridCutTextTests.Tooltip_ShouldStayAway_WhenAPressSelectsCells`
 
 ## Touch
 
@@ -199,6 +203,7 @@ Familiar apps: Excel, Google Sheets, Outlook's message list, File Explorer's det
 - [ ] A double tap opens a cell's edit, which touch has no other way to do. UNCONFIRMED
 - [ ] A finger drags a column's edge too, since the edge takes pointer events and turns off touch scrolling. #332
 - [x] A touch screen, which has no hover, shows no hint on a cell that can start an edit. `data-grid.css`
+- [x] A tap on cut-off text shows its tooltip, or a finger held for half a second where a tap selects the cell or belongs to the row. `GridCutTextTests.Cell_ShouldShowItsTooltipForAHeldFinger_WhenTheTapIsTheCells`, `tooltip.js`
 
 ## Focus
 
@@ -250,6 +255,7 @@ Familiar apps: Excel, Google Sheets, Outlook's message list, File Explorer's det
 - [x] In forced colors, a filtered column's filter button has a border in the system's highlight, since the color that marks it is repainted there. `DataGridKeysTests.FilteredColumn_ShouldOutlineItsFilterButtonInTheHighlight_WhenColorsAreForced`
 - [x] With reduced motion, nothing on it moves: its transitions and animations take no time, apart from an animation that only fades. `ReducedMotionTests.Example_ShouldHaveNoMotion_WhenMotionIsReduced`, `AccessibilityStatusTests.Stylesheet_ShouldOverrideEveryOtherDuration_WhenMotionIsReduced`
 - [x] With `SelectionFollowsFocus` and `Single` selection, each row focus comes into is selected, by a click on a field, button or link in it, by Tab, or by the arrows of cell navigation; a press on a control counts too, since Safari and Firefox on macOS don't focus a pressed button or link. A `Multiple` grid ignores the setting, and a nested grid's rows leave the outer grid's selection alone. `TbDataGridTests.SelectionFollowsFocus_ShouldSelectTheRowFocusComesInto_WhenSetOnASingleSelectionGrid`, `TbDataGridTests.SelectionFollowsFocus_ShouldLeaveTheScriptOff_WhenNotSetOrTheGridSelectsSeveralRows`, `DataGridTests.SelectionFollowsFocus_ShouldSelectTheRowFocusComesInto_WhenAFieldIsClickedOrTabbedInto`, `data-grid.js`
+- [x] Screen readers hear cut-off text once, whole, in its cell: the tooltip only repeats it, so it's hidden from them. `TbDataGridMaxLinesTests.Cell_ShouldHoldItsWholeFormattedTextInACutOffPart_WhenTheColumnHasMaxLines`, `tooltip.js`
 
 ## Search
 

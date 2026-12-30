@@ -10,12 +10,15 @@ const focusableSelector = 'a[href], button, input, select, textarea, [tabindex]'
 // What takes focus itself, rather than through a field or an active option.
 const focusTakers = 'a[href], button, summary, [role=button], [role=link], [role=menuitem], [role=menuitemcheckbox], '
     + '[role=menuitemradio], [role=tab], [role=treeitem], [role=row], [role=gridcell]';
-// A trigger that a press does nothing else to: no role of its own, and neither a control nor inside one.
+// A trigger that a press does nothing else to: no role of its own, and neither a control nor inside one, nor in a cell
+// or a row that takes the press.
 const controls = `${focusTakers}, input, select, textarea, label, [contenteditable], [role=option], [role=checkbox], `
-    + '[role=radio], [role=switch]';
+    + '[role=radio], [role=switch], :is([role=grid], [role=treegrid], [data-row-clicks]) > tbody > tr[data-part=row] > td';
 const isPlain = trigger => !trigger.matches('[role]') && !trigger.closest(controls);
-const anchorSelector = '.tb-tooltip-anchor, .tb-text--full-text, .tb-button--reason';
-const bubbleSelector = ':is(.tb-tooltip-anchor, .tb-text--full-text, .tb-button--reason) > [data-part="tooltip"]';
+// Text a grid's column cuts off, which gets its bubble from addBubble.
+const cellText = '.tb-data-grid__text';
+const anchorSelector = `.tb-tooltip-anchor, .tb-text--full-text, .tb-button--reason, ${cellText}`;
+const bubbleSelector = `:is(${anchorSelector}) > [data-part="tooltip"]`;
 
 // The trigger each bubble describes, so its description can be taken back when the bubble goes.
 const described = new WeakMap();
@@ -48,7 +51,54 @@ const heldTextOf = target => {
             .filter(anchor => bubbleOf(anchor) && anchor.parentElement.closest(textHolders) === target);
         return anchors.length === 1 ? anchors[0] : null;
     };
-    return lone('.tb-text--full-text') ?? lone('[data-holder-focus]');
+    return lone(`.tb-text--full-text, ${cellText}`) ?? lone('[data-holder-focus]');
+};
+
+// The button that opens a tree row takes focus for its cell.
+const holderOf = target => target.matches?.('.tb-data-grid__tree-toggle') ? target.closest('td') : target;
+
+// Blazor writes a cell's new text into the text node it has, and the bubble beside it follows.
+const cellTexts = new MutationObserver(records => {
+    for (const { target } of records) {
+        const bubble = bubbleOf(target.parentElement);
+        if (bubble) {
+            bubble.textContent = target.textContent;
+        }
+    }
+});
+
+// A grid may cut off thousands of texts, so one is measured, and gets a bubble, only while the pointer or focus is on
+// it.
+const addBubble = text => {
+    const old = bubbleOf(text);
+    if (old) {
+        delete old.dataset.leaving;
+    } else if (text && (text.scrollWidth > text.clientWidth || text.scrollHeight > text.clientHeight)) {
+        const bubble = text.ownerDocument.createElement('span');
+        const { showDelay, hideDelay } = text.closest('table').dataset;
+        Object.assign(bubble.dataset,
+            { part: 'tooltip', placement: 'Top', align: 'Center', offset: 6, showDelay, hideDelay });
+        // It only repeats the text, which screen readers read in the cell.
+        for (const [name, value] of [['popover', 'manual'], ['role', 'tooltip'], ['aria-hidden', 'true']]) {
+            bubble.setAttribute(name, value);
+        }
+
+        bubble.className = 'tb-tooltip';
+        bubble.textContent = text.textContent;
+        cellTexts.observe(text, { characterData: true, subtree: true });
+        text.append(bubble);
+    }
+};
+
+// Takes away a bubble that addBubble made, once it has faded out, unless the pointer or focus is back on its text.
+const removeBubble = async bubble => {
+    if (bubble?.parentElement?.matches(cellText)) {
+        bubble.dataset.leaving = '';
+        await Promise.allSettled(bubble.getAnimations().map(animation => animation.finished));
+        if ('leaving' in bubble.dataset) {
+            bubble.remove();
+        }
+    }
 };
 
 // When something else, such as Escape or another tooltip, hides a tooltip the app holds open, it tells the app so Open
@@ -65,6 +115,8 @@ const hideShown = () => {
         if (tooltip.matches(':popover-open')) {
             tooltip.hidePopover();
         }
+
+        removeBubble(tooltip);
     }
 };
 
@@ -90,6 +142,8 @@ const hide = anchor => {
     cancel(anchor);
     if (shown?.anchor === anchor) {
         hideShown();
+    } else {
+        removeBubble(bubbleOf(anchor));
     }
 };
 
@@ -131,6 +185,13 @@ const showSoon = anchor => {
 // A touch has no hover: its user gets a tooltip by focusing a text field, by pressing a trigger that does nothing else
 // or by a long press, so a touch neither starts a tooltip's show delay nor hides one when it leaves the trigger.
 document.addEventListener('pointerover', event => {
+    // A tooltip shown during a drag, such as one that selects cells, would cover what the pointer goes to. A pen that
+    // can't hover has its button down as it first arrives, so this leaves it alone.
+    if (event.pointerType === 'mouse' && event.buttons !== 0) {
+        return;
+    }
+
+    addBubble(/** @type {Element} */ (event.target).closest(cellText));
     const anchor = anchorOf(event.target);
     if (anchor && heldOf(anchor) === undefined && event.pointerType !== 'touch'
         && !anchor.contains(event.relatedTarget)) {
@@ -155,14 +216,20 @@ document.addEventListener('pointerout', event => {
 // Focus a click or tap leaves, or that a dialog closed by one hands back, isn't :focus-visible: its user wants the
 // control, not its description. A text field is, since its user is about to type.
 document.addEventListener('focusin', event => {
-    const anchor = anchorOf(event.target) ?? heldTextOf(event.target);
-    if (anchor && heldOf(anchor) === undefined && /** @type {Element} */ (event.target).matches(':focus-visible')) {
+    const target = /** @type {Element} */ (event.target);
+    const isVisible = target.matches(':focus-visible');
+    if (isVisible) {
+        addBubble(holderOf(target).querySelector(`:scope > ${cellText}`));
+    }
+
+    const anchor = anchorOf(target) ?? heldTextOf(holderOf(target));
+    if (anchor && heldOf(anchor) === undefined && isVisible) {
         // Focus a closing popup hands back arrives mid-hide, when showPopover() throws, so the show waits a task.
         later(anchor, show, 0);
     }
 });
 document.addEventListener('focusout', event => {
-    const anchor = anchorOf(event.target) ?? heldTextOf(event.target);
+    const anchor = anchorOf(event.target) ?? heldTextOf(holderOf(event.target));
     if (heldOf(anchor) === undefined) {
         hide(anchor);
     }
@@ -183,6 +250,7 @@ const showPressed = () => {
     if (pressing && !pressing.shown) {
         clearTimeout(pressing.timer);
         pressing.shown = true;
+        addBubble(pressing.anchor.closest(cellText));
         show(pressing.anchor, true);
     }
 };

@@ -218,6 +218,8 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 - `TbDialogActions` takes a `Message`, shown above the buttons across the whole dialog, such as an alert that a save failed. A linear progress bar in `Start` takes the room beside the buttons; it used to be 0px wide without a label (#1214).
 - `TbDialogContentHost` takes `Fill`, for a dock panel or a splitter pane: it is as tall as its container, has a dialog's padding and keeps the content's buttons in view at the bottom, so take out any padding you put around it (#1214).
 - A field that takes focus behind a dialog's buttons stops 8px above them instead of right at their edge, so its focus ring shows (#1214).
+- `TbColumn` takes `MaxLines`, which cuts a long name or description off after that many lines and shows all of it in a tooltip on hover and, with cell navigation, on focus. It needs no `CellTemplate`, so the column keeps its `Format`, and copied cells and exports get the whole text (#1217).
+- Pressing cut-off text or a relative time in a grid's cell or row that takes the press, such as to select it, hides its tooltip instead of showing it, and on touch a long press shows it. No tooltip opens under the pointer during a drag. It used to cover the cells a drag was selecting (#1217).
 
 #### 2026-12-31
 

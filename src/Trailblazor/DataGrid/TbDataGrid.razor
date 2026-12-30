@@ -148,6 +148,8 @@
                @ontbcellrange="OnCellRange" @ontbcellrange:stopPropagation
                aria-colcount="@(VirtualizeColumns ? ColumnCount : null)" data-virtual-columns="@(VirtualizeColumns ? "" : null)"
                data-virtual-rows="@(Virtualize ? "" : null)"
+               data-show-delay="@((int?)CutTextTooltips?.ShowDelay.TotalMilliseconds)"
+               data-hide-delay="@((int?)CutTextTooltips?.HideDelay.TotalMilliseconds)"
                data-selection-follows-focus="@(FollowsFocus ? "" : null)"
                data-column-keys="@UnpinnedKeys" data-column-widths="@UnpinnedWidths"
                data-column-window="@(VirtualizeColumns ? $"{_columnWindow.First},{_columnWindow.Last}" : null)"
@@ -161,6 +163,7 @@
                @ontbcellsfill="OnFillDownAsync" @ontbcellsfill:stopPropagation
                data-selection="@(SelectionMode == SelectionMode.Multiple ? "multiple" : null)"
                data-select-all="@(SelectionMode == SelectionMode.Multiple && CanSelectAll ? "" : null)"
+               data-row-clicks="@(OnRowClick.HasDelegate || RowClickSelects && SelectionMode != SelectionMode.None ? "" : null)"
                data-row-click-selects="@(SelectionMode == SelectionMode.Multiple && RowClickSelects ? "" : null)"
                @ontbselectall="SelectAllAsync" @ontbselectall:stopPropagation
                @ontbcolumnwidths="OnColumnWidthsAsync" @ontbcolumnwidths:stopPropagation
@@ -627,18 +630,22 @@
                     {
                         @Editor(edit, cell)
                     }
-                    else if (change is not null)
-                    {
-                        @* A change shows as its column's text, since a cell template draws from the item. *@
-                        @column.TextOf(change.Value)
-                    }
-                    else if (column.CellTemplate is not null)
+                    else if (change is null && column.CellTemplate is not null)
                     {
                         @column.CellTemplate(item)
                     }
                     else
                     {
-                        @column.TextOf(item)
+                        @* A change shows as its column's text, since a cell template draws from the item. *@
+                        var text = change is null ? column.TextOf(item) : column.TextOf(change.Value);
+                        @if (column.LinesShown is { } lines)
+                        {
+                            @CutText(text, lines)
+                        }
+                        else
+                        {
+                            @text
+                        }
                     }
                     @if (EditMode == GridEditMode.Row && column == _shownColumns[^1] && RowEditOf(key) is { } rowEdit)
                     {
@@ -1098,6 +1105,10 @@
                     {
                         @column.CellTemplate(item)
                     }
+                    else if (column.LinesShown is { } lines)
+                    {
+                        @CutText(column.TextOf(item), lines)
+                    }
                     else
                     {
                         @column.TextOf(item)
@@ -1105,6 +1116,11 @@
                 </td>
             }
         </tr>;
+
+    // When the text is cut off, tooltip.js shows all of it in a tooltip.
+    private static RenderFragment CutText(string? text, int lines) =>
+        @<span data-part="cell-text" style="@(lines > 1 ? $"--_tb-text-lines: {lines}" : null)"
+               class="tb-data-grid__text @(lines > 1 ? "tb-text--clamp" : "tb-text--truncate")">@text</span>;
 
     private RenderFragment TotalCell(TbColumnBase<TItem> column, object? total)
     {

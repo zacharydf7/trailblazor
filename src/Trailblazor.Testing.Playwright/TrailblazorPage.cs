@@ -2506,9 +2506,15 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     // of its items yet.
     private const string OwnRows = ":scope > tbody > tr[data-part=row]:not([data-new])";
 
+    // Cut-off text holds a tooltip that repeats it while the pointer or focus is on it.
+    private const string TextOf = """
+        cell => (cell.querySelector(':scope > [data-part=cell-text]')?.firstChild ?? cell).textContent
+        """;
+
     // A merged cell reads in each row it spans, so the rows read as they would unmerged.
-    private const string Texts = """
+    private const string Texts = $$"""
         rows => rows.map(row => {
+            const textOf = {{TextOf}};
             const keys = [...row.closest('table').tHead.querySelectorAll(':scope > tr > th[data-column]')]
                 .map(header => header.dataset.column);
             const cellIn = key => {
@@ -2523,7 +2529,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
 
                 return null;
             };
-            return keys.map(cellIn).filter(cell => cell).map(cell => cell.textContent.trim());
+            return keys.map(cellIn).filter(cell => cell).map(cell => textOf(cell).trim());
         })
         """;
 
@@ -2571,14 +2577,19 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
 
     /// <summary>The row with a cell whose text is exactly this.</summary>
     public ILocator Row(string cell) => Table.Locator("tbody tr[data-part=row] > td")
-        .Filter(new() { HasTextRegex = new Regex($"^{Regex.Escape(cell)}$") }).Locator("xpath=parent::tr");
+        .Filter(new() { HasTextRegex = new Regex($"^{Regex.Escape(cell)}$") })
+        .Or(Table.Locator($"xpath=./tbody/tr[@data-part='row']/td[{CutText(cell)}]")).Locator("xpath=parent::tr");
+
+    // Matches cut-off text without the tooltip it may hold.
+    private static string CutText(string text) =>
+        $"span[@data-part='cell-text'][normalize-space(text())={TbTreeLocator.XPathText(text)}]";
 
     /// <summary>The row whose cell under the column with this title has exactly this text, such as
     /// <c>Row("City", "Oslo")</c> for one of two rows that share a value in another column. It finds only a row the
     /// grid has drawn.</summary>
     public ILocator Row(string column, string text) => Table.Locator("xpath=./tbody/tr[@data-part='row']"
         + $"[td[@data-column=string(ancestor::table[1]/thead//th[@data-title={TbTreeLocator.XPathText(column)}]"
-        + $"/@data-column)][normalize-space(.)={TbTreeLocator.XPathText(text)}]]");
+        + $"/@data-column)][normalize-space(.)={TbTreeLocator.XPathText(text)} or {CutText(text)}]]");
 
     /// <summary>The row whose <c>data-key</c> is this, the text of its <c>KeySelector</c> key, such as
     /// <c>"1042"</c>. It finds only a row the grid has drawn.</summary>
@@ -2590,14 +2601,15 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         text.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal);
 
     // The keys of the drawn rows the match finds: by key, or by a cell's text in any column or in the one titled.
-    private const string MatchingKeys = """
+    private const string MatchingKeys = $$"""
         (table, [column, text, key]) => {
+            const textOf = {{TextOf}};
             const id = column === null ? null : [...table.tHead.querySelectorAll('th[data-title]')]
                 .find(header => header.dataset.title === column)?.dataset.column;
             return [...table.tBodies].flatMap(body => [...body.rows]).filter(row => row.dataset.part === 'row'
                 && (key !== null ? row.dataset.key === key
                 : [...row.cells].some(cell => (column === null || cell.dataset.column === id)
-                    && cell.textContent.replace(/\s+/g, ' ').trim() === text))).map(row => row.dataset.key);
+                    && textOf(cell).replace(/\s+/g, ' ').trim() === text))).map(row => row.dataset.key);
         }
         """;
 
@@ -3322,6 +3334,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         var found = await FindRowAsync(row);
         var cells = row.Text is { } text
             ? found.Locator(":scope > td").Filter(new() { HasTextRegex = new($"^\\s*{Regex.Escape(text)}\\s*$") })
+                .Or(found.Locator($"xpath=./td[{CutText(text)}]"))
             : found.Locator(":scope > td[data-column]");
         await AnsweredAsync(() => cells.First.ClickAsync());
     }

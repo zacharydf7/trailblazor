@@ -453,9 +453,9 @@ public static class ExampleCatalog
             AppDuties =
             [
                 "Don't cut off text sighted people need unless `ShowFullText` shows it or the page shows it somewhere "
-                    + "else. A touch user sees the tooltip by tapping the text, or, inside a link or button, where a "
-                    + "tap follows the control, only by holding a finger on it, so show text they need somewhere else "
-                    + "there.",
+                    + "else. A touch user sees the tooltip by tapping the text, or, inside a link, a button, or a "
+                    + "grid's cell or row that takes the tap, only by holding a finger on it, so show text they need "
+                    + "somewhere else there.",
             ],
             Modes = new(ModeSupport.Full, ModeSupport.Full),
             BeforeInteractive =
@@ -477,7 +477,8 @@ public static class ExampleCatalog
                     { Pitfall = true },
                 new("Directly in a table's cell, text with a `MaxLines` of 1 takes the column's width rather than "
                     + "widening the column to fit, so give the column a width, such as a data grid column's `Width`, "
-                    + "where its text should be cut."),
+                    + "where its text should be cut. A [data grid](components/data-grid#long-text) column has a "
+                    + "`MaxLines` of its own, which needs no template."),
                 new("Copying text that `MaxLength` or a middle cut shortens gives the whole text when the selection "
                     + "holds nothing else; a selection that runs on past it copies what shows."),
             ],
@@ -17994,8 +17995,9 @@ public static class ExampleCatalog
                     + "handed back by a dialog closed with the mouse shows it, so it doesn't cover what someone is "
                     + "working on. A text field shows its tooltip on any focus, since its user is about to type.",
                 "A click or tap on a button marked `aria-disabled`, or on a trigger that isn't a control and sits "
-                    + "in none, such as a relative timestamp, cut-off text or an icon, shows its tooltip instead, so "
-                    + "someone on a touch screen can read it; the press does nothing else anyway.",
+                    + "in none, nor in a grid's cell or row that takes the press, such as a relative timestamp, "
+                    + "cut-off text or an icon, shows its tooltip instead, so someone on a touch screen can read it; "
+                    + "the press does nothing else anyway.",
                 "A finger held still on a trigger for half a second shows its tooltip, as on Android, so someone on a "
                     + "touch screen can read an icon-only button's name. That press doesn't click the button or open "
                     + "the browser's own menu, and the next press, on the trigger or anywhere else, hides the tooltip. "
@@ -21598,6 +21600,15 @@ public static class ExampleCatalog
                     + "- True and false read \"Yes\" and \"No\".\n\n"
                     + "`SortBy` sorts by something other than what the column shows, such as a rank, and `Sorts` sets "
                     + "the sort the grid starts with.", typeof(DataGridColumnsExample)),
+                new("long-text", "Cutting off long text", "A column's `MaxLines` cuts its text off with an ellipsis "
+                    + "after that many lines, so a long file name or note keeps its row short. The whole text shows in "
+                    + "a tooltip while the pointer is on it and, with cell navigation, while its cell has focus. "
+                    + "Only text that is cut off gets a tooltip.\n\n"
+                    + "Screen readers, copied cells, exports and the search still get all of the text, and the "
+                    + "column keeps its `Format`. With a `MaxLines` of 1, the text takes the column's width instead "
+                    + "of widening the column. On a narrow screen the column can shrink below its `Width`, so a "
+                    + "`MinWidth` keeps enough of the text in view. A `CellTemplate` draws its own text, so cut it off "
+                    + "there with a [`TbText`](components/text#full-text).", typeof(DataGridMaxLinesExample)),
                 new("row-classes", "Row classes", "`RowClass` gives a row a class of your own, from its item. Say the "
                     + "same thing in words too, as Status does here, since color and strikethrough don't reach "
                     + "everyone. `RowAttributes` gives a row other attributes of your own, such as the `id` here, "
@@ -22311,6 +22322,7 @@ public static class ExampleCatalog
                 new(["Ctrl+C", "Cmd+C"], "Copies the range, or the cell in focus without one, as text and as a "
                     + "table.") { When = "With `CellSelection`" },
                 new(["Escape"], "Clears the range.") { When = "With `CellSelection` and a range" },
+                new(["Escape"], "Hides the tooltip of cut-off text.") { When = "While the tooltip shows" },
                 new(["Delete"], "Deletes the row, as its Delete button does.")
                     { When = "On a cell, with cell navigation and `OnRowDelete`, unless the grid edits in batches" },
                 new(["Delete"], "Marks the row deleted, restores a row already marked, or removes a row added and "
@@ -22520,6 +22532,10 @@ public static class ExampleCatalog
                     + "has its place among them as its `aria-rowindex`, so opening a group renumbers the rows below.",
                 "When a group from a `DataProvider` fails to load its rows, the grid reads out that the rows "
                     + "failed to load.",
+                "Screen readers hear text that `MaxLines` cuts off once: the tooltip only repeats it, so it's hidden "
+                    + "from them. The tooltip stays while the pointer moves onto it, and Escape hides it (WCAG "
+                    + "1.4.13). On a touch screen a tap on the text shows it, or a finger held on it where a tap "
+                    + "selects the cell or belongs to the row.",
                 "With `CellNavigation`, `CellSelection`, an `Editable` column or `CanAdd`, the table takes the ARIA "
                     + "grid role and follows the grid pattern in place of the table pattern; with child rows it takes "
                     + "the treegrid role and follows the treegrid pattern. Either way, rows say whether they are "
@@ -22583,6 +22599,9 @@ public static class ExampleCatalog
                 "On a touch screen, which shows no hover hint, say near the grid how to edit a cell, or give each "
                     + "row an Edit button that calls `StartEditAsync`, as "
                     + "[Edit from a button](components/data-grid#edit-button) shows.",
+                "Without cell navigation, sighted keyboard users can't open the tooltip of text that `MaxLines` cuts "
+                    + "off. Turn on `CellNavigation`, or show the whole text somewhere else too, such as in the row's "
+                    + "details.",
                 "With `GroupTemplate`, keep the group's name in what it draws, since that names the toggle button, and "
                     + "keep buttons and links out of it; put actions beside the grid.",
                 "A title in `ToolbarContent` doesn't name the table, so keep `AriaLabel`, and pick the title's heading "
@@ -22616,6 +22635,8 @@ public static class ExampleCatalog
                     + "interactive too.",
                 "`StackBelow` stacks the rows before the page is interactive too, since only the stylesheet does "
                     + "it.",
+                "`MaxLines` cuts text off as the page renders, and hovering shows its tooltip once Blazor's script "
+                    + "has loaded.",
                 "With `Items` and no `Virtualize`, it renders its first page of rows as a plain table, so they can be "
                     + "read at once. Sorting, filtering, searching, paging, selecting, editing, deleting and adding "
                     + "start working once the page is interactive. With a `StateHref`, sorting and paging work before that, as links; the page size "
@@ -22733,6 +22754,9 @@ public static class ExampleCatalog
                 new("totals", "The totals row, under the rows."),
                 new("pinned-row", "A row `PinnedTopItems` or `PinnedBottomItems` pins: in the table's header under "
                     + "the column headers, or in its footer above the totals."),
+                new("cell-text", "The text of a cell in a column with `MaxLines`."),
+                new("tooltip", "The tooltip with a cut-off cell's whole text, added when the pointer or focus reaches "
+                    + "the text and removed once it hides."),
                 new("merged-cell", "A cell `SpanRows` merges across rows, in the first row it spans, with the "
                     + "`tb-data-grid__cell--merged` class."),
                 new("group-totals", "A group's totals row, under its rows."),
@@ -23007,6 +23031,10 @@ public static class ExampleCatalog
                     + "row marked deleted carries `data-deleted`, and a filtered column's header carries "
                     + "`data-filtered`.",
                 "Cells carry `data-column`, the field's path such as `Shipping.City` unless the column has an `Id`.",
+                "`MaxLines` cuts text off with styles alone, so the markup, in bUnit too, holds the whole text. In "
+                    + "Playwright, hover the cell's `[data-part=cell-text]` and expect the `[data-part=tooltip]` inside "
+                    + "it to be visible. The cell holds the text twice while the tooltip shows; the helpers read it "
+                    + "once.",
                 "A pinned column's header and cells also carry `data-pinned`, `start` or `end`.",
                 "A filter cell's `data-value` holds its applied values as invariant text, with a range's two dates "
                     + "separated by a space.",

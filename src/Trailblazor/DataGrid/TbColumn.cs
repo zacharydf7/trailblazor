@@ -58,14 +58,36 @@ public sealed class TbColumn<TItem, TValue> : TbColumnBase<TItem>
     [Parameter]
     public bool SpanRows { get; set; }
 
+    /// <summary>Cuts the column's text off with an ellipsis after this many lines, 1 or more, so a long name or
+    /// description keeps its row short. The whole text shows in a tooltip while the pointer is on it and, with cell
+    /// navigation, while its cell has focus. Screen readers, copied cells, exports and the search still get all of it.
+    /// With 1, the text takes the column's width instead of widening the column, so give the column a
+    /// <see cref="TbColumnBase{TItem}.Width"/>. A <see cref="TbColumnBase{TItem}.CellTemplate"/> draws its own text, so
+    /// cut it off there with a <see cref="TbText"/>. When null, nothing is cut off.</summary>
+    [Parameter]
+    public int? MaxLines { get; set; }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        if (MaxLines < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(MaxLines), MaxLines, $"{nameof(MaxLines)} must be at least 1.");
+        }
+    }
+
     private protected override string MissingKey =>
         $"A {nameof(TbColumn<,>)} needs a {nameof(Field)}, an {nameof(Id)} or a {nameof(Title)}.";
 
     private protected override LambdaExpression? FieldExpression => Field;
 
-    private protected override object? FieldParameters => (Editable, EditTemplate is null, Validate?.Method, SpanRows);
+    private protected override object? FieldParameters => (Editable, EditTemplate is null, Validate?.Method, SpanRows,
+        MaxLines);
 
     internal override bool SpansRows => SpanRows;
+
+    internal override int? LinesShown => MaxLines;
 
     internal override ColumnEditor Editor => !Editable ? ColumnEditor.None : EditTemplate is not null
         ? ColumnEditor.Custom : ValueType switch

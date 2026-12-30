@@ -1015,8 +1015,9 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, reach, keepInVi
         || ![...headerRowOf(table).cells].some(cell => cell.dataset.column === anchor.column)
         || !linesOf(table).some(row => row.dataset.key === anchor.row)
             && (!isVirtual() || !table.hasAttribute('data-cell-range'));
-    // A cell drawn by a template copies its field's text, as a range does.
-    const copyTextOf = cell => cell.dataset.copy ?? cell.textContent.trim();
+    // A cell drawn by a template copies its field's text, as a range does, and cut-off text goes without its tooltip.
+    const copyTextOf = cell => cell.dataset.copy
+        ?? (cell.querySelector(':scope > [data-part=cell-text]')?.firstChild ?? cell).textContent.trim();
     const reportRange = to => {
         end = to;
         ranged = to.row !== anchor.row || to.column !== anchor.column;
@@ -1268,7 +1269,7 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, reach, keepInVi
     const counts = record => {
         const target = /** @type {Element} */ (record.target);
         const cell = target.parentElement?.closest('td, th');
-        return !target.closest?.('[popover]') && (record.attributeName !== 'tabindex'
+        return !target.closest?.('[popover], [data-part=cell-text]') && (record.attributeName !== 'tabindex'
             || isGrid() && cell?.closest('table') === table && !isDetail(cell));
     };
     const keepPageTabIndexes = records => records
