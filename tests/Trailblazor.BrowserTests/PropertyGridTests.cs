@@ -9,14 +9,18 @@ public class PropertyGridTests(BrowserFixture fixture) : BrowserTest(fixture)
     {
         var page = await OpenAsync(browser, "/property-grid");
         var heading = page.Locator("summary", new() { HasText = "Route" });
+        var chevron = heading.Locator(".tb-icon");
         var length = page.GetByRole(AriaRole.Spinbutton, new() { Name = "Length (km)" });
         await heading.FocusAsync();
 
         await page.Keyboard.PressAsync("Enter");
         await Expect(length).ToBeHiddenAsync();
+        await Expect(chevron).ToHaveCSSAsync("transform", "none");
         await page.Keyboard.PressAsync("Space");
 
         await Expect(length).ToBeVisibleAsync();
+        // A quarter turn, so it points down.
+        await Expect(chevron).ToHaveCSSAsync("transform", "matrix(0, 1, -1, 0, 0, 0)");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

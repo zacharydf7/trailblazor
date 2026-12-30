@@ -32,6 +32,18 @@ public class AccordionTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Chevron_ShouldGrayWithTheTitle_WhenTheItemIsDisabled(string browser)
+    {
+        var page = await OpenAsync(browser, "/accordion");
+        var header = page.GetByRole(AriaRole.Button, new() { Name = "Warranty" });
+        await Expect(header).ToBeDisabledAsync();
+
+        var title = await header.EvaluateAsync<string>("header => getComputedStyle(header).color");
+
+        await Expect(header.Locator(".tb-accordion__chevron")).ToHaveCSSAsync("color", title);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Error_ShouldDescribeTheHeaderAndTakeTheDangerTone_WhenAnItemHasOne(string browser)
     {
         var page = await OpenAsync(browser, "/examples/accordion/errors");

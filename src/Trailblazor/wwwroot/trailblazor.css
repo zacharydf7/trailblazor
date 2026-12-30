@@ -4939,6 +4939,7 @@
 
     .tb-field {
         --_tb-field-padding-block: var(--tb-control-padding-block);
+        --_tb-field-padding-inline: var(--tb-control-padding-inline);
         /* The height of a small chip, and the padding that keeps a box of chips at the field's usual height while
            they fit one row. That row can hold a small button too, such as the clear button, which is taller. */
         --_tb-field-chip-row: max(1.5rem, calc(var(--tb-control-height) - 1rem));
@@ -4977,7 +4978,7 @@
         gap: var(--tb-space-2);
         box-sizing: border-box;
         min-height: var(--tb-field-height, var(--tb-control-height));
-        padding-inline: var(--tb-control-padding-inline);
+        padding-inline: var(--_tb-field-padding-inline, var(--tb-control-padding-inline));
         /* The width takes one to four values, so a field can keep only some of its edges, such as just the bottom. */
         border-width: var(--tb-field-border-width, 1px);
         border-style: solid;
@@ -5066,13 +5067,13 @@
     .tb-field--small {
         --_tb-field-font-size: var(--tb-font-size-sm);
         --_tb-field-padding-block: var(--tb-space-0);
+        --_tb-field-padding-inline: var(--tb-space-2);
         --_tb-field-chip-padding: 0;
     }
 
     /* A small box keeps room for its own 24px buttons, the smallest pointer target allowed, inside its borders. */
     .tb-field--small .tb-field__control {
         min-height: var(--tb-control-height-sm);
-        padding-inline: var(--tb-space-2);
     }
 
     .tb-field--small :is(.tb-field__control > .tb-icon-button, .tb-field__start .tb-icon-button,
@@ -5087,16 +5088,26 @@
 
     .tb-field--large {
         --_tb-field-font-size: var(--tb-font-size-lg);
+        --_tb-field-padding-inline: var(--tb-space-4);
         --_tb-field-chip-padding: calc((var(--tb-control-height-lg) - var(--tb-control-height-sm)) / 2 - 1px);
     }
 
     .tb-field--large .tb-field__control {
         min-height: var(--tb-control-height-lg);
-        padding-inline: var(--tb-space-4);
     }
 
     textarea.tb-field__input {
         resize: vertical;
+    }
+
+    /* A text area with nothing after it holds the box's end padding itself, so its scrollbar and resize handle are at
+       the box's edge. */
+    .tb-field__control:has(> textarea.tb-field__input):not(:has(> .tb-field__end)) {
+        padding-inline-end: 0;
+    }
+
+    .tb-field__control:not(:has(> .tb-field__end)) > textarea.tb-field__input {
+        padding-inline-end: var(--_tb-field-padding-inline);
     }
 
     /* A clearable search box has its own clear button, so the browser's would be a second one. */
@@ -5540,6 +5551,7 @@
     .tb-radio-group--small,
     .tb-checkbox-group--small {
         --_tb-choice-box: 1rem;
+        --_tb-choice-dot: 0.5rem;
         --_tb-switch-width: 1.75rem;
         --_tb-switch-height: 1rem;
         --_tb-switch-thumb: 0.625rem;
@@ -5552,6 +5564,7 @@
     .tb-radio-group--large,
     .tb-checkbox-group--large {
         --_tb-choice-box: 1.375rem;
+        --_tb-choice-dot: 0.75rem;
         --_tb-switch-width: 2.75rem;
         --_tb-switch-height: 1.5rem;
         --_tb-switch-thumb: 1.125rem;
@@ -5666,10 +5679,11 @@
         border-color: var(--_tb-choice-fill, var(--tb-color-primary));
     }
 
+    /* Each size's dot is an even number of pixels, as the room inside the box is, so it's centered at 100% scaling. */
     .tb-radio__input:checked::before {
         content: "";
-        width: calc(var(--_tb-choice-box, 1.125rem) / 2);
-        height: calc(var(--_tb-choice-box, 1.125rem) / 2);
+        width: var(--_tb-choice-dot, 0.625rem);
+        height: var(--_tb-choice-dot, 0.625rem);
         border-radius: var(--tb-radius-full);
         background: var(--_tb-choice-fill, var(--tb-color-primary));
     }
@@ -10099,6 +10113,10 @@
         transform: rotate(180deg);
     }
 
+    .tb-accordion__trigger:disabled .tb-accordion__chevron {
+        color: inherit;
+    }
+
     /* A closed panel's row shrinks to nothing, so opening and closing can animate; it hides once it has closed. */
     .tb-accordion__panel,
     .tb-collapse {
@@ -11016,6 +11034,12 @@
 
     .tb-tree__check {
         cursor: pointer;
+    }
+
+    .tb-tree__item[aria-disabled="true"] > .tb-tree__check,
+    .tb-tree--disabled > .tb-tree__item > .tb-tree__check {
+        opacity: var(--tb-disabled-opacity);
+        cursor: default;
     }
 
     /* A deep row's content keeps a few characters, so the row overflows sideways instead of shrinking to nothing. */
@@ -12137,10 +12161,18 @@
     }
 
     .tb-property-grid__group-label {
+        display: flex;
+        align-items: center;
+        gap: var(--tb-space-1);
         padding-block: var(--tb-space-1);
         border-radius: var(--tb-radius-sm);
         font-weight: var(--tb-font-weight-semibold);
         cursor: pointer;
+    }
+
+    /* Safari draws its own triangle in a flex summary too. */
+    .tb-property-grid__group-label::-webkit-details-marker {
+        display: none;
     }
 
     .tb-property-grid__group[open] > .tb-property-grid__group-label {
@@ -12152,13 +12184,15 @@
         outline-offset: var(--tb-focus-ring-offset);
     }
 
-    /* A nested object's chevron points toward the reading direction's end while closed, and down while open; its
-       properties are set in under it, along a line. */
+    /* A group's or nested object's chevron points toward the reading direction's end while closed, and down while open;
+       a nested object's properties are set in under it, along a line. */
+    .tb-property-grid__group[open] > .tb-property-grid__group-label > .tb-icon,
     .tb-property-grid__object-toggle[aria-expanded="true"] > .tb-button__start {
         transform: rotate(90deg);
     }
 
     /* The icon mirrors itself before the turn, so right to left it turns the other way to point down. */
+    .tb-property-grid__group[open] > .tb-property-grid__group-label > .tb-icon:dir(rtl),
     .tb-property-grid__object-toggle[aria-expanded="true"] > .tb-button__start:dir(rtl) {
         transform: rotate(-90deg);
     }
@@ -13147,10 +13181,11 @@
         stroke: var(--tb-border-subtle);
     }
 
-    /* The indicator is the whole arc, 100 long, dashed once up to the value. */
+    /* The indicator is the whole arc, 100 long, dashed once up to the value. The gap after the dash is longer than the
+       arc, since at 0 a gap of 100 would start the next dash at the arc's end, where Chromium can show its round cap. */
     .tb-gauge__indicator {
         stroke: var(--_tb-gauge-fill);
-        stroke-dasharray: var(--_tb-gauge-percent) 100;
+        stroke-dasharray: var(--_tb-gauge-percent) 200;
         transition: stroke-dasharray var(--tb-motion-duration-normal) var(--tb-motion-easing-standard),
             stroke var(--tb-motion-duration-normal) var(--tb-motion-easing-standard);
     }

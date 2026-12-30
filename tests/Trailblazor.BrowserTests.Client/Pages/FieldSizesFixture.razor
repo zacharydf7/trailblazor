@@ -1,7 +1,7 @@
 @page "/field-sizes"
 
-@* A text field and a select at each size, beside the fields that hold chips or draw their own trigger, and the fields
-   with a root of their own. ?density=compact sets the page's density. *@
+@* A text field and a select at each size, beside the fields that hold chips or draw their own trigger, a text area
+   and a radio group, and the fields with a root of their own. ?density=compact sets the page's density. *@
 <div data-tb-density="@Density">
     @foreach (var size in Enum.GetValues<Size>())
     {
@@ -18,6 +18,10 @@
             </TbSelect>
             <TbTreeSelect TItem="string" TKey="string" Label="@($"Tree {size}")" Size="size" Items="Towns"
                           KeySelector="town => town" ItemText="town => town" @bind-Value="_town" />
+            <TbTextField TValue="string" Label="@($"Area {size}")" Size="size" Lines="3" />
+            <TbRadioGroup Label="@($"Radios {size}")" Size="size" @bind-Value="_town">
+                <TbRadio Value="@("Pine Hollow")" Text="Pine Hollow" />
+            </TbRadioGroup>
         </TbStack>
     }
 </div>

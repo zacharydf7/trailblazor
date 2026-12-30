@@ -196,6 +196,10 @@ from both.
 
 #### 2027-01-02
 
+- In a `TbTextField` or `TbMentionInput` with several lines, the scrollbar and the resize handle are at the box's edge, where they were 13px inside it, unless something is in the `End` slot. The `textarea` now holds the box's end padding (#1210).
+- The group headings of a `TbPropertyGrid` show the chevron its nested objects do, instead of the browser's triangle (#1210).
+- The chevron of a disabled `TbAccordionItem` and the checkbox of a disabled `TbTreeView` row fade with their text, so they no longer look clickable (#1210).
+- A `TbGauge` at its lowest value no longer shows a second dot at its high end in Chromium browsers on dense screens. The dot of a medium or large `TbRadio` is centered in its circle at 100% scaling, and in a tree grid the text beside a toggle is level with the rest of its row (#1210).
 - An empty `TbTagInput`, or one with a single row of tags, is as tall as a `TbTextField` of its size, where a medium one was 6px taller. A `TbMultiSelect` with `Chips` also keeps that height until its chips need a second row. A medium one used to grow by 10px with its first chip (#1208).
 - The helper and error text of `TbRating`, the sliders, `TbRecurrenceEditor`, `TbTransferList` and `TbSignaturePad` is 14px, as in other fields, where it was 16px. So are the labels of the rating, recurrence editor and transfer list. On a small or large slider, that text is the size of the label: 12px or 16px. The signature pad's label is lighter and closer to the pad (#1208).
 - `TbDatePicker` and `TbDateTimePicker` open their calendar 4px below the field and level with its start, as a select opens its list. It used to open from the calendar button, where it could cover the next column of a form (#1207).

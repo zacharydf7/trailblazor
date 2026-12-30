@@ -7,6 +7,19 @@ namespace Trailblazor.BrowserTests;
 public class TreeViewTests(BrowserFixture fixture) : TreeViewKeysTests(fixture)
 {
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Check_ShouldFadeWithItsText_WhenItsRowIsDisabled(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/tree-view/checkboxes");
+        var faded = await page.EvaluateAsync<string>(
+            "() => getComputedStyle(document.documentElement).getPropertyValue('--tb-disabled-opacity').trim()");
+
+        await Expect(Check("Trail closures")).ToHaveCSSAsync("opacity", faded);
+        await Expect(Check("Weather alerts")).ToHaveCSSAsync("opacity", "1");
+
+        ILocator Check(string row) => page.Locator($"[data-part=item][data-text='{row}'] > .tb-tree__check");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task TreeLocator_ShouldFindTheTreeAndReturn_WhenItHasNoRowsToExpand(string browser)
     {
         var page = await OpenAsync(browser, "/examples/tree-view");

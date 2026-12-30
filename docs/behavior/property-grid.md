@@ -66,6 +66,7 @@ Familiar apps: Visual Studio's and Figma's properties panels, a game engine's in
 - [x] Each editor is labeled by its property's display name, or its name split into words, with its description as help text. `TbPropertyGridTests.Render_ShouldListEachVisiblePropertyWithAnEditorForItsTypeUnderItsGroup_WhenGivenAModel`
 - [x] `[Required]`, `[DataType]` and a `[Display]` prompt mark an editor as required, pick its kind and give it a placeholder. `TbPropertyGridTests.Render_ShouldFollowTheAnnotations_WhenTheyHintAtOrLimitAValue`
 - [x] A nested object's properties are in a `group` named by the object, so screen readers say which object each field belongs to, and its button says whether they're shown. `TbPropertyGridTests.Toggle_ShouldShowAndHideTheObjectsProperties_WhenItsButtonIsClicked`
+- [x] A group's heading has a chevron, as a nested object's button does, that points down while the group is open and toward its name while it's closed. `PropertyGridTests.Group_ShouldFoldAwayAndOpenAgain_WhenItsHeadingIsPressedWithTheKeyboard`
 - [x] Screen readers hear why a value was refused, once. `TbPropertyGridTests.Change_ShouldReadOutEachMessageOnce_WhenValuesAreRefusedAndFixed`
 - [x] The search box is named "Search properties", or by `Labels.Search`. `TbPropertyGridTests.Search_ShouldUseTheGivenWordsAndCountEachSearch_WhenLabelsAndATelemetryNameAreGiven`
 - [x] After a search, the number of matches is announced politely, as "Results: 2". `TbPropertyGridTests.Search_ShouldOpenTheObjectsAMatchIsInAndShowOnlyTheMatch_WhenANestedPropertyMatches`

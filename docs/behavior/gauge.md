@@ -22,6 +22,7 @@ Nothing of its own, for the same reason.
 - [x] It is a meter with its lowest, highest and current values, named by its `Label` or its `AriaLabel`, and it throws without either. `TbGaugeTests.Render_ShouldBeAMeterFilledUpToItsValue_WhenGivenAValue`, `TbGaugeTests.Render_ShouldBeNamedByItsAriaLabel_WhenItHasALabelToo`, `TbGaugeTests.Render_ShouldThrow_WhenItHasNoName`
 - [x] Screen readers hear the text in its middle for its value, in its `Format` or else as the current culture writes the number. `TbGaugeTests.Render_ShouldWriteItsValueAndEndsInItsFormat_WhenGivenOne`, `TbGaugeTests.Render_ShouldWriteTextAsTheCultureDoesAndNumbersWithAPeriod_WhenTheCultureUsesACommaForDecimals`
 - [x] The arc is filled up to the value, around the value's text, with the label under the dial. `GaugeTests.Gauge_ShouldFillItsArcUpToItsValueAroundItsText_WhenDrawn`
+- [x] At its lowest value, only a dot at the low end is filled, on a dense screen too. `GaugeTests.Gauge_ShouldDrawNothingAtItsHighEnd_WhenItsValueIsTheLowestOnADenseScreen`
 - [x] A value beyond an end is drawn at that end, and its text still says the value. `TbGaugeTests.Render_ShouldDrawWithinItsEndsAndSayTheValueItself_WhenGivenAnyValue`
 - [x] Without a value, or with one that isn't finite, nothing is filled and it shows and says "No value". `TbGaugeTests.Render_ShouldSayThereIsNoValueAndFillNothing_WhenItHasNoValue`
 - [x] `Labels` rewords "No value" and how a value is said with its range. `TbGaugeTests.Labels_ShouldRewordWhatTheGaugeShowsAndSays_WhenGiven`

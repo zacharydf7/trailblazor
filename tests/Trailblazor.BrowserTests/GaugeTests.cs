@@ -60,11 +60,36 @@ public class GaugeTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(gauge.Locator("[data-part=value]")).ToHaveTextAsync("40");
         await Expect(gauge.Locator("[data-part=range]")).ToHaveTextAsync("Nearly full");
         await Expect(indicator).ToHaveCSSAsync("stroke", danger);
-        await Expect(indicator).ToHaveCSSAsync("stroke-dasharray", new Regex("^100(px)?, 100(px)?$"));
+        await Expect(indicator).ToHaveCSSAsync("stroke-dasharray", new Regex("^100(px)?, 200(px)?$"));
         // Each band keeps its own tone wherever the value is.
         await Expect(bands.Nth(0)).ToHaveCSSAsync("stroke", success);
         await Expect(bands.Nth(1)).ToHaveCSSAsync("stroke", warning);
         await Expect(bands.Nth(2)).ToHaveCSSAsync("stroke", danger);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Gauge_ShouldDrawNothingAtItsHighEnd_WhenItsValueIsTheLowestOnADenseScreen(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/gauge/ranges",
+            new() { DeviceScaleFactor = 2, ReducedMotion = ReducedMotion.Reduce });
+        await page.GetByRole(AriaRole.Slider, new() { Name = "Beds booked" }).PressAsync("Home");
+        var gauge = page.GetByRole(AriaRole.Meter, new() { Name = "Hut beds booked tonight" });
+        await Expect(gauge).ToHaveAttributeAsync("aria-valuenow", "0");
+        var end = await gauge.Locator(".tb-gauge__track").EvaluateAsync<float[]>("""
+            path => {
+                const end = path.getPointAtLength(path.getTotalLength()).matrixTransform(path.getScreenCTM());
+                return [end.x + scrollX, end.y + scrollY];
+            }
+            """);
+        var highEnd = new PageScreenshotOptions
+        {
+            FullPage = true, Clip = new() { X = end[0] - 10, Y = end[1] - 10, Width = 20, Height = 20 },
+        };
+        var drawn = await page.ScreenshotAsync(highEnd);
+
+        await gauge.Locator("[data-part=indicator]").EvaluateAsync("indicator => { indicator.style.display = 'none'; }");
+
+        Assert.Equal(await page.ScreenshotAsync(highEnd), drawn);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

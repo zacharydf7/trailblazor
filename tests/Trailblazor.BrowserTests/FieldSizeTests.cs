@@ -87,6 +87,46 @@ public class FieldSizeTests(BrowserFixture fixture) : BrowserTest(fixture)
         }
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TextArea_ShouldReachItsBoxsEndWithItsTextStillInset_WhenNothingIsAfterIt(string browser)
+    {
+        foreach (var direction in new[] { "ltr", "rtl" })
+        {
+            var page = await OpenAsync(browser, $"/field-sizes?dir={direction}");
+            foreach (var (size, inset) in new[] { ("Small", 8), ("Medium", 12), ("Large", 16) })
+            {
+                // From the text area's end to the box's, and the end padding the text area holds instead of the box.
+                var ends = await Control(page, $"Area {size}").EvaluateAsync<double[]>("""
+                    box => {
+                        const area = box.querySelector('textarea');
+                        const [outer, inner] = [box, area].map(element => element.getBoundingClientRect());
+                        const apart = getComputedStyle(box).direction === 'rtl' ? inner.left - outer.left
+                            : outer.right - inner.right;
+                        return [apart, parseFloat(getComputedStyle(area).paddingInlineEnd)];
+                    }
+                    """);
+
+                // The box's border is all that is left between them.
+                Assert.True(Math.Abs(ends[0] - 1) < 0.5, $"{size}, {direction}: {ends[0]}px from the box's end");
+                Assert.Equal(inset, ends[1]);
+            }
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RadioDot_ShouldBeWholePixelsFromEachSideOfItsCircle_WhenAnySize(string browser)
+    {
+        var page = await OpenAsync(browser, "/field-sizes");
+
+        foreach (var size in Sizes)
+        {
+            var side = await page.GetByRole(AriaRole.Radiogroup, new() { Name = $"Radios {size}" }).GetByRole(AriaRole.Radio)
+                .EvaluateAsync<double>(
+                    "radio => (radio.clientWidth - parseFloat(getComputedStyle(radio, '::before').width)) / 2");
+            Assert.True(side > 0 && side == Math.Floor(side), $"{size}: {side}px on each side");
+        }
+    }
+
     // The root's own label part, since a nested field, such as a transfer list's search, has a label too.
     private static ILocator Field(IPage page, string label) => page.Locator(":has(> [data-part=label])")
         .Filter(new() { Has = page.Locator("[data-part=label]").GetByText(label, new() { Exact = true }) }).Last;

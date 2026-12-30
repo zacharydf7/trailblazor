@@ -522,6 +522,9 @@
         display: inline-flex;
         align-items: center;
         min-inline-size: 24px;
+        min-block-size: 24px;
+        /* Its margins cancel its height, so the text beside it stays level with the row's other cells. */
+        margin-block: -12px;
         margin-inline-start: calc(var(--_tb-data-grid-tree-level, 0) * var(--tb-space-5));
         margin-inline-end: var(--tb-space-1);
         vertical-align: middle;
@@ -536,7 +539,6 @@
     .tb-data-grid__tree:has(+ .tb-data-grid__text) {
         float: inline-start;
         margin-block: calc((1lh - 24px) / 2);
-        min-block-size: 24px;
     }
 
     .tb-data-grid__tree + .tb-text--truncate {

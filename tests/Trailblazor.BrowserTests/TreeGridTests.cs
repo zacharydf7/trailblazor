@@ -29,6 +29,27 @@ public class TreeGridTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Text_ShouldBeLevelAcrossARow_WhenTheRowHasAToggleOrNone(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+
+        foreach (var row in new[] { "Docs", "Music" })
+        {
+            var tops = await page.Locator($"[aria-label='Folders'] tr[data-key='{row}']").EvaluateAsync<double[]>("""
+                row => [...row.cells].map(cell => {
+                    const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT,
+                        node => node.data.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP);
+                    const range = document.createRange();
+                    range.selectNodeContents(walker.nextNode());
+                    return range.getBoundingClientRect().top;
+                })
+                """);
+            Assert.Equal(2, tops.Length);
+            Assert.Equal(tops[1], tops[0], tolerance: 0.25);
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Keys_ShouldGoIntoTheLoadedChildren_WhenDownIsPressedWhileTheyLoad(string browser)
     {
         var page = await OpenAsync(browser, "/grid-lazy-tree");

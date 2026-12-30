@@ -40,6 +40,7 @@ Familiar apps: the browser's own radio buttons, the shipping choice at a checkou
 - [x] A read-only group's radios stay focusable and can't be changed, on a static page too, so a group with nothing chosen can still be reached and read. `TbRadioGroupTests.Render_ShouldKeepEveryRadioFocusable_WhenReadOnly`, `ReadOnlyTests.ReadOnlyRadioGroup_ShouldKeepItsChoice_WhenTheUserTriesAnother`
 - [x] Each radio shows a focus ring for keyboard focus. `trailblazor.css`
 - [x] A click on another option's label doesn't raise `OnFocus` or `OnBlur`, in a dialog or tab panel too. `GroupFocusEventsTests.RadioGroup_ShouldRaiseNoBlurOrFocus_WhenAnotherOptionsLabelIsClicked`
+- [x] The dot is centered in its circle at every size. `FieldSizeTests.RadioDot_ShouldBeWholePixelsFromEachSideOfItsCircle_WhenAnySize`
 
 ## Telemetry
 
