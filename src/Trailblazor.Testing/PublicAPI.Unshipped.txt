@@ -12,6 +12,9 @@ Trailblazor.Testing.TbChipDriver.IsDisabled.get -> bool
 Trailblazor.Testing.TbColorPickerDriver.ClearAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbContextMenuDriver.IsDisabledAsync(params string![]! path) -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.TbContextMenuDriver.ItemsAsync(params string![]! submenus) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+Trailblazor.Testing.TbGridDriver.IsDeletable(Trailblazor.Testing.GridRowMatch! row) -> bool
+Trailblazor.Testing.TbGridDriver.IsEditable(Trailblazor.Testing.GridRowMatch! row, string! column) -> bool
+Trailblazor.Testing.TbGridDriver.IsSelectable(Trailblazor.Testing.GridRowMatch! row) -> bool
 Trailblazor.Testing.TbKanbanDriver.IsMovable(string! card) -> bool
 Trailblazor.Testing.TbLinkDriver.IsDisabled.get -> bool
 Trailblazor.Testing.TbListDriver.IsDisabled(string! item) -> bool

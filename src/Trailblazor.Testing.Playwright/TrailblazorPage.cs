@@ -2794,18 +2794,44 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// the grid has run <c>OnRowDelete</c> and shown the rows again or, in a grid that edits in batches, until it has
     /// marked the row deleted, restored a row already marked, or removed a row added and not yet saved. Throws when the
     /// grid offers no Delete button, which takes an <c>OnRowDelete</c> or, in a grid that edits in batches,
-    /// <c>Deletable</c> and an <c>OnBatchSave</c>.</summary>
+    /// <c>Deletable</c> and an <c>OnBatchSave</c>, or when <c>RowDeletable</c> returns false for the row.</summary>
     public async Task DeleteRowAsync(GridRowMatch row)
     {
         await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
         var button = (await FindRowAsync(row)).Locator(":scope > td > [data-part=delete]");
         if (await button.CountAsync() == 0)
         {
-            throw new InvalidOperationException("The grid offers no Delete button; give it an OnRowDelete or, in a "
-                + "batch grid, Deletable and an OnBatchSave.");
+            throw new InvalidOperationException($"The row with {row} has no Delete button. The grid needs an "
+                + "OnRowDelete or, in a batch grid, Deletable and an OnBatchSave, and its RowDeletable, if it has one, "
+                + "must return true for the row.");
         }
 
         await AnsweredAsync(() => button.ClickAsync());
+    }
+
+    /// <summary>Whether the row <paramref name="row"/> matches has a Delete button. False when the grid's
+    /// <c>RowDeletable</c> returns false for it, or the grid deletes no rows.</summary>
+    public async Task<bool> IsDeletableAsync(GridRowMatch row)
+    {
+        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        return await (await FindRowAsync(row)).Locator(":scope > td > [data-part=delete]").CountAsync() > 0;
+    }
+
+    /// <summary>Whether the user can edit the cell under <paramref name="column"/> in the row <paramref name="row"/>
+    /// matches. False when the grid's <c>RowEditable</c> returns false for the row, or the column isn't
+    /// <c>Editable</c>.</summary>
+    public async Task<bool> IsEditableAsync(GridRowMatch row, string column)
+    {
+        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        return await (await CellAsync(row, column)).GetAttributeAsync("data-editable") is not null;
+    }
+
+    /// <summary>Whether the user can select the row <paramref name="row"/> matches. False when the grid's
+    /// <c>RowSelectable</c> returns false for it, or the grid's rows can't be selected.</summary>
+    public async Task<bool> IsSelectableAsync(GridRowMatch row)
+    {
+        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        return await (await FindRowAsync(row)).Locator("[data-part=select] input:enabled").CountAsync() > 0;
     }
 
     /// <summary>Chooses the action labeled <paramref name="label"/> in the row <paramref name="row"/> matches, as a
@@ -3101,7 +3127,8 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         if (await cell.GetAttributeAsync("data-editable") is null)
         {
             throw new InvalidOperationException(
-                $"The \"{column}\" cell of the row with {row} can't be edited; make the column Editable.");
+                $"The \"{column}\" cell of the row with {row} can't be edited. Its column must be Editable, and the "
+                    + "grid's RowEditable, if it has one, must return true for the row.");
         }
 
         var rowKey = (await cell.Locator("xpath=parent::tr").GetAttributeAsync("data-key"))!;
@@ -3178,7 +3205,8 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         var cell = keyed.Locator(":scope > td[data-editable]").First;
         if (await cell.CountAsync() == 0)
         {
-            throw new InvalidOperationException($"The row with {row} has no editable cell; make a column Editable.");
+            throw new InvalidOperationException($"The row with {row} has no editable cell. At least one column "
+                + "must be Editable, and the grid's RowEditable, if it has one, must return true for the row.");
         }
 
         var rowSave = keyed.Locator(":scope > td > [data-part=row-actions] > [data-part=row-save]");
@@ -3522,7 +3550,8 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         await WaitForRowsAsync();
     }
 
-    /// <summary>Selects the row this matches, with its checkbox or radio button.</summary>
+    /// <summary>Selects the row this matches, with its checkbox or radio button. Throws when <c>RowSelectable</c>
+    /// returns false for the row.</summary>
     public async Task SelectAsync(GridRowMatch row)
     {
         await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
@@ -3530,6 +3559,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         var box = found.Locator("[data-part=select] input");
         // A row already selected raises no change for the app to answer.
         var changes = !await box.IsCheckedAsync();
+        await ThrowIfFixedAsync(box, row, changes);
         await Commit.CountedAsync(Root, "data-commits", async () =>
         {
             await box.CheckAsync();
@@ -3538,7 +3568,17 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         await Assertions.Expect(found).ToHaveAttributeAsync("data-selected", "");
     }
 
-    /// <summary>Unselects the row this matches, with its checkbox, if it's selected.</summary>
+    private static async Task ThrowIfFixedAsync(ILocator box, GridRowMatch row, bool changes)
+    {
+        if (changes && await box.IsDisabledAsync())
+        {
+            throw new InvalidOperationException($"The row with {row} can't be selected or unselected: the grid's "
+                + "RowSelectable returns false for it.");
+        }
+    }
+
+    /// <summary>Unselects the row this matches, with its checkbox, if it's selected. Throws when
+    /// <c>RowSelectable</c> returns false for the row.</summary>
     public async Task UnselectAsync(GridRowMatch row)
     {
         await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
@@ -3546,6 +3586,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         var box = found.Locator("[data-part=select] input[type=checkbox]");
         // A row already unselected raises no change for the app to answer.
         var changes = await box.IsCheckedAsync();
+        await ThrowIfFixedAsync(box, row, changes);
         await Commit.CountedAsync(Root, "data-commits", async () =>
         {
             await box.UncheckAsync();
@@ -3555,13 +3596,24 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     }
 
     /// <summary>Checks the header's checkbox, unless it's checked already, as a user does: it selects every row on the
-    /// page, or every row that matches when the grid binds <c>AllMatching</c>. The grid needs
-    /// <c>SelectionMode.Multiple</c> and, with a <c>DataProvider</c> and <c>Virtualize</c>, <c>AllMatching</c>.
-    /// </summary>
+    /// page, or every row that matches when the grid binds <c>AllMatching</c> or sets <c>SelectAllPages</c>. The grid
+    /// needs <c>SelectionMode.Multiple</c> and, with a <c>DataProvider</c> and <c>Virtualize</c>, <c>AllMatching</c>.
+    /// Throws when no row can be selected.</summary>
     public async Task SelectAllAsync()
     {
         await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
         var box = Table.Locator(":scope > thead [data-part=select-all]");
+        try
+        {
+            // A DataProvider's rows may still be loading.
+            await Assertions.Expect(box).ToBeEnabledAsync();
+        }
+        catch (PlaywrightException exception)
+        {
+            throw new InvalidOperationException("The header's checkbox is disabled: the grid shows no rows, or "
+                + "RowSelectable returns false for all of them.", exception);
+        }
+
         var changes = !await box.IsCheckedAsync();
         await Commit.CountedAsync(Root, "data-commits", async () =>
         {

@@ -1602,6 +1602,12 @@ public class ComponentAnalyzerTests
     [InlineData(GridItems + GridVirtualize + """
         __builder.AddMultipleAttributes(7, new Dictionary<string, object> { ["Height"] = "20rem" });
         """, "")]
+    [InlineData(GridItems + """
+        __builder.AddComponentParameter(7, "AllMatching", new GridSelection(new GridRequest(0, null, []), []));
+        """, "with Items can't use AllMatching; set SelectAllPages to select every matching row into SelectedItems")]
+    [InlineData(GridProvider + """__builder.AddComponentParameter(7, "SelectAllPages", true);""",
+        "with a DataProvider can't use SelectAllPages, since its rows aren't all loaded; bind AllMatching")]
+    [InlineData(GridItems + """__builder.AddComponentParameter(7, "SelectAllPages", true);""", "")]
     [InlineData(GridItems + GridVirtualColumns + """
         __builder.AddComponentParameter(7, "StackBelow", (Breakpoint?)Breakpoint.Md);
         """, "that virtualizes its rows or columns can't stack its rows")]

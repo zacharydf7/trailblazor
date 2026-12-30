@@ -15,6 +15,6 @@ public sealed record GridSelection(GridRequest Request, IReadOnlyCollection<obje
 {
     /// <summary>How many rows were selected when the selection last changed: the rows the provider had counted as
     /// matching, less <see cref="Except"/>, or null while a provider that doesn't count its rows had more to give.
-    /// </summary>
+    /// Rows that <see cref="TbDataGrid{TItem}.RowSelectable"/> returns false for are counted too.</summary>
     public int? Count { get; init; }
 }

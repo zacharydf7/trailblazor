@@ -1,0 +1,13 @@
+@page "/grid-row-rules"
+
+@* A plain table whose second row can't be deleted. *@
+<TbDataGrid TItem="Trail" Items="_trails" AriaLabel="Trails" RowDeletable="@(trail => trail.Name != "Eagle Ridge")"
+            OnRowDelete="delete => _trails.Remove(delete.Item)">
+    <TbColumn Field="trail => trail.Name" />
+</TbDataGrid>
+
+@code {
+    private readonly List<Trail> _trails = [new("Pine Hollow"), new("Eagle Ridge")];
+
+    private sealed record Trail(string Name);
+}

@@ -1,0 +1,48 @@
+@* A posted invoice can't be selected, edited or deleted. *@
+<TbStack Gap="3">
+    <TbDataGrid TItem="Invoice" Items="_invoices" AriaLabel="Campsite invoices" KeySelector="invoice => invoice.Id"
+                SelectionMode="SelectionMode.Multiple" @bind-SelectedItems="_picked" RowSelectable="IsDraft"
+                RowEditable="IsDraft" RowDeletable="IsDraft" OnRowDelete="delete => _invoices.Remove(delete.Item)">
+        <TbColumn Field="invoice => invoice.Site" />
+        <TbColumn Field="invoice => invoice.Nights" Editable />
+        <TbColumn Field="invoice => invoice.Status" />
+    </TbDataGrid>
+    <TbStack Row Gap="2">
+        <TbButton Variant="Variant.Outlined" Disabled="@(_picked.Count == 0)" OnClick="Post">Post selected</TbButton>
+    </TbStack>
+</TbStack>
+
+@code {
+    private readonly List<Invoice> _invoices =
+    [
+        new(1, "Pine Hollow", 2, "Draft"),
+        new(2, "Eagle Ridge", 4, "Posted"),
+        new(3, "Cedar Flats", 1, "Draft"),
+        new(4, "Fern Gully", 3, "Draft"),
+    ];
+
+    private IReadOnlyCollection<Invoice> _picked = [];
+
+    private static bool IsDraft(Invoice invoice) => invoice.Status == "Draft";
+
+    private void Post()
+    {
+        foreach (var invoice in _picked)
+        {
+            invoice.Status = "Posted";
+        }
+
+        _picked = [];
+    }
+
+    private sealed class Invoice(int id, string site, int nights, string status)
+    {
+        public int Id { get; } = id;
+
+        public string Site { get; } = site;
+
+        public int Nights { get; set; } = nights;
+
+        public string Status { get; set; } = status;
+    }
+}

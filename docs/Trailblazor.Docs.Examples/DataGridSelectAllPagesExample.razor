@@ -1,0 +1,21 @@
+<TbStack Gap="3">
+    <TbDataGrid TItem="Booking" Items="_bookings" AriaLabel="Unpaid bookings" KeySelector="booking => booking.Id"
+                SelectionMode="SelectionMode.Multiple" SelectAllPages @bind-SelectedItems="_picked" PageSize="5"
+                Size="Size.Small">
+        <TbColumn Field="booking => booking.Trail" Filterable />
+        <TbColumn Field="booking => booking.Date" Format="d" />
+        <TbColumn Field="booking => booking.People" />
+    </TbDataGrid>
+    <output>@_picked.Count of @_bookings.Count bookings selected</output>
+</TbStack>
+
+@code {
+    private static readonly string[] Trails = ["Pine Hollow loop", "Eagle Ridge traverse", "Cedar Flats", "Fern Gully"];
+
+    private readonly List<Booking> _bookings = [.. Enumerable.Range(1, 24).Select(day => new Booking(day,
+        Trails[day % Trails.Length], new DateOnly(2026, 6, 1).AddDays(day), day % 5 + 1))];
+
+    private IReadOnlyCollection<Booking> _picked = [];
+
+    private sealed record Booking(int Id, string Trail, DateOnly Date, int People);
+}

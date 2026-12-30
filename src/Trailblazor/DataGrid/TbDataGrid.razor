@@ -247,7 +247,7 @@
                             <input type="checkbox" data-part="select-all" class="tb-checkbox__input tb-data-grid__check"
                                    aria-label="@(Labels.SelectAll ?? Localizer[TbStrings.DataGridSelectAll])"
                                    checked="@AllSelected" data-mixed="@(SomeSelected ? "" : null)"
-                                   disabled="@(_rows.Count == 0)" @onchange="ToggleAllAsync" />
+                                   disabled="@NoneToSelect" @onchange="ToggleAllAsync" />
                         </th>
                     }
                     else if (SelectionMode != SelectionMode.None)
@@ -557,7 +557,7 @@
              data-new="@(IsNew(key) || IsAdded(key) ? "" : null)"
              data-index="@(CanReorder && !IsNew(key) && !IsAdded(key) ? at : null)"
              data-deleted="@(IsDeleted(key) ? "" : null)"
-             aria-rowindex="@RowIndexOf(at)" aria-selected="@AriaSelected(selected)"
+             aria-rowindex="@RowIndexOf(at)" aria-selected="@AriaSelected(item, selected)"
              aria-level="@tree?.Level" aria-posinset="@tree?.Position" aria-setsize="@tree?.SetSize"
              aria-expanded="@(tree?.Open is { } open ? open ? "true" : "false" : null)"
              aria-busy="@(tree?.Loading == true ? "true" : null)"
@@ -601,7 +601,7 @@
                     continue;
                 }
 
-                var editable = CanEdit(column) && !IsDeleted(key);
+                var editable = CanEdit(column) && !IsDeleted(key) && (IsAdded(key) || CanEditRow(item));
                 var treeCell = tree is not null && column == _shownColumns[0];
                 var change = ChangeOf(key, column);
                 var inRange = merged?.Any(row => InRange(row, column)) ?? InRange(key, column);
@@ -734,9 +734,13 @@
                     </button>
                 </td>
             }
-            @if (CanDelete)
+            @if (CanDelete && CanDeleteRow(item))
             {
                 @DeleteCell(key, label ?? LabelOf(item))
+            }
+            else if (CanDelete)
+            {
+                <td data-pinned="@LeadPin" style="@LeadStyle(DeleteSlot)" class="tb-data-grid__delete"></td>
             }
             @if (SelectionMode != SelectionMode.None)
             {
@@ -745,6 +749,7 @@
                     <input type="@(SelectionMode == SelectionMode.Single ? "radio" : "checkbox")"
                            class="@(SelectionMode == SelectionMode.Single ? "tb-radio__input tb-data-grid__check"
                                       : "tb-checkbox__input tb-data-grid__check")" checked="@selected"
+                           disabled="@(!CanSelect(item))"
                            name="@(SelectionMode == SelectionMode.Single ? RadioName : null)"
                            aria-label="@Format(Labels.SelectRow, TbStrings.DataGridSelectRow, label ?? LabelOf(item))"
                            @onchange="_choose.For(key)" />
@@ -1320,9 +1325,10 @@
         </TbPopover>;
     }
 
-    // Only a grid's rows say whether they are selected; a table's rows can't.
-    private string? AriaSelected(bool selected) =>
-        IsGrid && SelectionMode != SelectionMode.None ? (selected ? "true" : "false") : null;
+    // Only a grid's rows say whether they are selected; a table's rows can't. A row that can't be selected leaves
+    // the attribute out, unless the app selected it.
+    private string? AriaSelected(TItem item, bool selected) => !IsGrid || SelectionMode == SelectionMode.None ? null
+        : selected ? "true" : CanSelect(item) ? "false" : null;
 
     // Single selection's radio buttons need a group of their own on the page.
     private string RadioName => field ??= $"tb-data-grid-{ElementIds.For(Services).Next()}";

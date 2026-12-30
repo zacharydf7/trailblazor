@@ -10,6 +10,9 @@ Trailblazor.Testing.Playwright.TbChipLocator.IsDisabledAsync() -> System.Threadi
 Trailblazor.Testing.Playwright.TbColorPickerLocator.ClearAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbContextMenuLocator.IsDisabledAsync(params string![]! path) -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbContextMenuLocator.ItemsAsync(params string![]! submenus) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+Trailblazor.Testing.Playwright.TbGridLocator.IsDeletableAsync(Trailblazor.Testing.Playwright.GridRowMatch! row) -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbGridLocator.IsEditableAsync(Trailblazor.Testing.Playwright.GridRowMatch! row, string! column) -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbGridLocator.IsSelectableAsync(Trailblazor.Testing.Playwright.GridRowMatch! row) -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbKanbanLocator.IsMovableAsync(string! card) -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbLinkLocator.IsDisabledAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbListLocator.IsDisabledAsync(string! item) -> System.Threading.Tasks.Task<bool>!

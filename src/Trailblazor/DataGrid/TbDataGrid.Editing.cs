@@ -31,7 +31,8 @@ public partial class TbDataGrid<TItem>
     /// <summary>Starts an edit in this item's row from code, such as an app's own Edit button, as a double-click on one
     /// of its cells does. <paramref name="columnId"/> names the cell to start in by its column's <c>Id</c> or field
     /// path, and without one the first editable column is used. An edit already open is saved first, and stays open
-    /// when it can't be. An item the grid isn't showing, such as one filtered out, isn't edited.</summary>
+    /// when it can't be. An item the grid isn't showing, such as one filtered out, isn't edited, and neither is one
+    /// <see cref="RowEditable"/> returns false for.</summary>
     /// <exception cref="ArgumentException">No shown, editable column has this id.</exception>
     /// <exception cref="InvalidOperationException">No shown column is editable.</exception>
     public async Task StartEditAsync(TItem item, string? columnId = null)
@@ -66,6 +67,11 @@ public partial class TbDataGrid<TItem>
         // The save just made may have replaced the row's item, or filtered or sorted the row out of view.
         var at = _rows.FindIndex(row => Equals(KeyOf(row), key));
         if (at < 0 && !_added.ContainsKey(key))
+        {
+            return;
+        }
+
+        if (at >= 0 && !CanEditRow(_rows[at]))
         {
             return;
         }
@@ -584,6 +590,11 @@ public partial class TbDataGrid<TItem>
         : OnRowDelete.HasDelegate;
 
     private bool IsDeleted(object key) => _deleted.ContainsKey(key);
+
+    private bool CanEditRow(TItem item) => RowEditable?.Invoke(item) != false;
+
+    // A row a batch grid holds as deleted keeps its button, which restores it.
+    private bool CanDeleteRow(TItem item) => RowDeletable?.Invoke(item) != false || IsDeleted(KeyOf(item));
 
     private bool CanAdd => NewItem is not null
         && _shownColumns.Any(column => column.Editor != ColumnEditor.None)

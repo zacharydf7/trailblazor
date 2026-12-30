@@ -825,16 +825,17 @@ export function createDataGrid(table, waitForReorder) {
     return {
         setReady,
         // After a delete in a plain table, which has no cells to focus, focus goes to the Delete button of the row in
-        // the deleted one's place, or to the table's empty row when none is left.
+        // the deleted one's place, or to the table's empty row when none is left, or the table when no row left can be
+        // deleted.
         focusDelete(id) {
             const row = id === null ? null : bodyRowsOf(table).find(line => line.dataset.key === id);
             const target = row?.querySelector(':scope > td > [data-part=delete]')
-                ?? table.querySelector('[data-part=empty]');
-            if (target && !target.matches('button')) {
+                ?? table.querySelector(':scope > tbody > [data-part=empty]') ?? table;
+            if (!target.matches('button')) {
                 target.tabIndex = -1;
             }
 
-            target?.focus();
+            target.focus();
         },
         // A cell whose edit ended takes focus back once its field is gone, or its place does when the edit moved
         // its row away, such as by its sort.

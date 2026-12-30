@@ -24,7 +24,7 @@ public sealed record DataGridLabels
     /// </summary>
     public string? Empty { get; init; }
 
-    /// <summary>Names the header checkbox that selects every row on the page. Leave it null for the app's text for
+    /// <summary>Names the header's checkbox that selects every row. Leave it null for the app's text for
     /// <see cref="TbStrings.DataGridSelectAll"/>.</summary>
     public string? SelectAll { get; init; }
 

@@ -21831,12 +21831,11 @@ public static class ExampleCatalog
                     + "first and last page buttons to it, and `PageSizes` adds a list of page sizes; "
                     + "`@bind-PageSize` keeps the size the user picks, and `@bind-Page` the page.\n\n`Multiple` "
                     + "selection gives each row a checkbox and adds one to the header that selects every row on the "
-                    + "page, or every matching row, as "
-                    + "[Select every matching row](components/data-grid#select-matching) shows. `Single` uses radio "
-                    + "buttons.\n\nEach `TbColumn` shows a `Field` and takes its value type from it, so a "
-                    + "column of `trail => trail.LengthKm` holds a `double`. A `TbTemplateColumn`, such as Plan here, "
-                    + "has no field: it draws each cell with its `CellTemplate`, which can hold buttons, and needs a "
-                    + "`Title` or an `Id`. Give the buttons and fields in a cell `Size.Small`: they fit a medium or "
+                    + "page, or on every page, as [Select rows on every page](components/data-grid#select-all-pages) "
+                    + "shows. `Single` uses radio buttons.\n\nEach `TbColumn` shows a `Field` and takes its value type "
+                    + "from it, so a column of `trail => trail.LengthKm` holds a `double`. A `TbTemplateColumn`, such "
+                    + "as Plan here, has no field: it draws each cell with its `CellTemplate`, which can hold buttons, "
+                    + "and needs a `Title` or an `Id`. Give the buttons and fields in a cell `Size.Small`: they fit a medium or "
                     + "large row at the comfortable density, and in a small grid they shrink to fit at either density, "
                     + "with a gap above and below. For several actions on each row, use a "
                     + "[`TbActionColumn`](components/data-grid#action-column).",
@@ -21848,6 +21847,27 @@ public static class ExampleCatalog
                     + "`Multiple` grid, Shift with a click on a row or its checkbox selects the range from the row last "
                     + "chosen. In a virtualized grid with a `DataProvider`, the range covers only the rows it has loaded.",
                     typeof(DataGridRowClickExample)),
+                new("select-all-pages", "Select rows on every page", "With `SelectAllPages`, the header's checkbox, and "
+                    + "with cell navigation Ctrl+A, selects every row of `Items` that matches the filters, search and "
+                    + "`Query`, on every page and in closed groups, and unchecking the box unselects them all. Filter the trails here, check "
+                    + "the box, and go to another page to see its rows selected.\n\n"
+                    + "`SelectedItems` gets every one, and rows selected before the filter stay selected. Without "
+                    + "`SelectAllPages`, the box selects only the page. For the rows of a `DataProvider`, which "
+                    + "aren't all loaded, see [Select every matching row](components/data-grid#select-matching).",
+                    typeof(DataGridSelectAllPagesExample)),
+                new("row-rules", "Rows that can't be changed", "Three rules say what the user can do with each row, "
+                    + "each a `Func<TItem, bool>`. Here a posted invoice can't be selected, edited or deleted.\n\n"
+                    + "| Rule | A row it returns false for |\n"
+                    + "| `RowSelectable` | Has a disabled checkbox, a click or Space doesn't select it, and the header's "
+                    + "checkbox, Ctrl+A and a range pass over it. |\n"
+                    + "| `RowEditable` | Opens no edit, Tab passes over its cells as it moves from one edit to the "
+                    + "next, and a paste or a fill leaves it as it is. |\n"
+                    + "| `RowDeletable` | Has no Delete button, and Delete on its cells does nothing. |\n\n"
+                    + "The rules hold for the user only: the app can still put such a row in `SelectedItems`, change "
+                    + "it or remove it, though `StartEditAsync` doesn't open an edit on a row `RowEditable` returns "
+                    + "false for. Check them again where the change is saved, since a page can be out of date. "
+                    + "To refuse a delete with a reason, set the delete's `Error`, as "
+                    + "[Delete rows](components/data-grid#delete-rows) shows.", typeof(DataGridRowRulesExample)),
                 new("focus-select", "Selection that follows focus", "A click on a field in a row doesn't select the "
                     + "row, so editing one row can leave another selected. `SelectionFollowsFocus` selects each row "
                     + "that focus comes into, by a click on a field, button or link in it, by Tab, or by the arrows "
@@ -22204,7 +22224,9 @@ public static class ExampleCatalog
                     + "narrower than the editor cuts its text off.\n"
                     + "- A `DateTimeOffset` is edited in the time zone the cell shows it in, and text the date box "
                     + "can't read keeps the edit open.\n"
-                    + "- The Reopens column under Edit in batches edits with a date picker.\n\n"
+                    + "- The Reopens column under Edit in batches edits with a date picker.\n"
+                    + "- `RowEditable` says which rows can be edited, as "
+                    + "[Rows that can't be changed](components/data-grid#row-rules) shows.\n\n"
                     + "`EditTemplate` gives a column a field of its own, as "
                     + "[A custom cell editor](components/data-grid#custom-editor) shows. Ctrl+V on a cell pastes one "
                     + "value and saves it, as [Paste from a spreadsheet](components/data-grid#paste) describes.",
@@ -22267,7 +22289,10 @@ public static class ExampleCatalog
                     + "took the deleted one's place. A handler that sets the delete's `Error` keeps the row, and the "
                     + "grid shows why above the rows until the next delete or refresh, and reads it out. A grid that "
                     + "edits in batches deletes with `Deletable` instead, as "
-                    + "[Edit in batches](components/data-grid#batch-editing) shows.", typeof(DataGridDeleteExample)),
+                    + "[Edit in batches](components/data-grid#batch-editing) shows.\n\n"
+                    + "`RowDeletable` leaves the button off rows the user can't delete, as "
+                    + "[Rows that can't be changed](components/data-grid#row-rules) shows.",
+                    typeof(DataGridDeleteExample)),
                 new("add-rows", "Add rows", "In a grid that edits by row or in a form, `NewItem` and `OnRowAdd` give "
                     + "the grid an Add row button above the rows. In a form, it opens the new row in the form, as "
                     + "[Edit in a form](components/data-grid#edit-forms) shows.\n\n"
@@ -22317,7 +22342,8 @@ public static class ExampleCatalog
                     + "- With `CellSelection`, a paste starts at a selected range's first cell, and one value fills "
                     + "the range.\n"
                     + "- Cells past the last row or column shown are left out.\n"
-                    + "- Columns that can't be edited, or that edit with an `EditTemplate`, keep their values.\n"
+                    + "- Columns that can't be edited, or that edit with an `EditTemplate`, keep their values, and so "
+                    + "do rows `RowEditable` returns false for.\n"
                     + "- If any cell can't hold its value, nothing is pasted and the grid says why.\n\n"
                     + "In a grid whose `EditMode` is `Cell`, Ctrl+V pastes one value into the cell in focus and saves "
                     + "it through `OnCellEdit`, as a typed value is saved.\n\n"
@@ -22425,6 +22451,8 @@ public static class ExampleCatalog
                     + "- The box is checked only while every matching row is selected, so rows checked by hand leave "
                     + "it mixed.\n"
                     + "- Unchecking it clears the selection.\n"
+                    + "- `Request` and `Count` ignore `RowSelectable`, so leave the rows it returns false for out of "
+                    + "the query yourself. An export of the selected rows already does.\n"
                     + "- A new filter, search or query clears `AllMatching`, since it no longer says which rows are "
                     + "shown.\n"
                     + "- Without `AllMatching`, the box selects only the page's rows, and a virtualized grid with a "
@@ -22552,8 +22580,8 @@ public static class ExampleCatalog
                     + "and moves there. Cmd does the same.")
                     { When = "With cell navigation and `SelectionMode.Multiple`" },
                 new(["Ctrl+A", "Cmd+A"], "Selects the same rows as the header's checkbox: every row on the page, or "
-                    + "with `AllMatching`, every matching row. A virtualized grid with a `DataProvider` and no "
-                    + "`AllMatching`, except a tree grid's, leaves these keys to the browser.")
+                    + "with `SelectAllPages` or `AllMatching`, every matching row. A virtualized grid with a "
+                    + "`DataProvider` and no `AllMatching`, except a tree grid's, leaves these keys to the browser.")
                     { When = "With cell navigation and `SelectionMode.Multiple`" },
                 new(["Tab"], "Reaches the grid once, and then the controls in any open details.")
                     { When = "With cell navigation" },
@@ -22622,7 +22650,7 @@ public static class ExampleCatalog
                     + "table.") { When = "With `CellSelection`" },
                 new(["Escape"], "Clears the range.") { When = "With `CellSelection` and a range" },
                 new(["Escape"], "Hides the tooltip of cut-off text.") { When = "While the tooltip shows" },
-                new(["Delete"], "Deletes the row, as its Delete button does.")
+                new(["Delete"], "Deletes the row, as its Delete button does. Does nothing on a row without one.")
                     { When = "On a cell, with cell navigation and `OnRowDelete`, unless the grid edits in batches" },
                 new(["Delete"], "Marks the row deleted, restores a row already marked, or removes a row added and "
                     + "not yet saved, as its Delete button does.")
@@ -22798,8 +22826,11 @@ public static class ExampleCatalog
                     + "Chromium's accessibility tree; check other browsers with their screen readers.",
                 "The first sort sets `aria-sort` on its header. With several sorts, each sorted header's button also "
                     + "says its place, such as \"sort 2 of 3, ascending\".",
-                "The header checkbox shows \"mixed\" when only some rows are selected. With `AllMatching`, it's "
-                    + "checked only while every matching row is.",
+                "The header checkbox shows \"mixed\" when only some rows are selected. With `SelectAllPages` or "
+                    + "`AllMatching`, it's checked only while every matching row is.",
+                "The checkbox of a row that can't be selected is `disabled`, and in a grid with cell navigation the row "
+                    + "has no `aria-selected` unless the app selected it. The header's checkbox goes by the other "
+                    + "rows, and without `AllMatching` it's `disabled` when there are none.",
                 "A group's button reports its state with `aria-expanded`.",
                 "A `TbColumnGroup`'s heading is a column header that spans its columns (`colspan`), so screen "
                     + "readers read it with the cells under it.",
@@ -22850,8 +22881,9 @@ public static class ExampleCatalog
                     + "as it does for any cell. Deleting an added row moves focus to the row in its place: the next "
                     + "added row, or the one before at the end, then the first row, then Add row.",
                 "After a delete, focus moves to the row that took the deleted one's place, or the new last row: to "
-                    + "its first cell with cell navigation, or else to its Delete button; with no row left, it moves "
-                    + "to the empty row. While the app's reason for keeping a row shows, that row's Delete button "
+                    + "its first cell with cell navigation, or else to its Delete button. Without cell navigation, it "
+                    + "passes over rows that can't be deleted to the nearest one that can, or to the table when none "
+                    + "can. With no row left, it moves to the empty row. While the app's reason for keeping a row shows, that row's Delete button "
                     + "names it as its description.",
                 "Add row puts focus in the new row's first field. Once Enter or Save saves the row, focus moves to its "
                     + "first editable cell, found by the new item's `KeySelector` key, on whichever page it is. When "
@@ -22914,13 +22946,15 @@ public static class ExampleCatalog
                     + "Delete button and actions can.",
                 "Give each list of a `MoveGroup` its own label, since the other lists' menus and the testing "
                     + "helpers name a list by it.",
+                "With `RowSelectable`, `RowEditable` or `RowDeletable`, show in the row why it can't be changed, as the "
+                    + "Status column in [Rows that can't be changed](components/data-grid#row-rules) does.",
                 "Ask before a delete that can't be undone, or offer Undo after it, as "
                     + "[Confirm and delete](recipes/confirm-and-delete) shows; Delete on a cell deletes at once.",
                 "Give a new row's item its `KeySelector` key in `NewItem` or `OnRowAdd`, so focus can follow the row "
                     + "once it's saved.",
                 "Give each pinned row text that says what it is, such as \"Weekly target\" in its first column, since "
                     + "screen readers can't otherwise tell it from the rows around it.",
-                "With `AllMatching`, say how many rows are selected, as the `output` in "
+                "With `SelectAllPages` or `AllMatching`, say how many rows are selected, as the `output` in "
                     + "[Select every matching row](components/data-grid#select-matching) does, since the header's box "
                     + "doesn't say.",
                 "In a virtualized grid, open a row's details from a button named for the row with "
@@ -22962,12 +22996,11 @@ public static class ExampleCatalog
                     + "one on a long grid. With WebAssembly or Auto that text is in the page for anyone to "
                     + "read. Give the grid rows of a type made for showing, with nothing a user shouldn't see.")
                     { Pitfall = true },
-                new("Some setups throw as the grid renders: `Items` with a `DataProvider`; a `ChildrenSelector` "
-                    + "with a `LoadChildren` or a `DataProvider`; a "
-                    + "`ChildrenSelector` or `LoadChildren` with `Groups` or `OnMove`, or with `Items` and a "
-                    + "`PageSize`; `Virtualize` with a `DetailTemplate`, with a "
-                    + "`PageSize`, or with no `Height` or `Fill`; and `Virtualize` or `VirtualizeColumns` with a "
-                    + "`StackBelow` above `Xs`. Build warning [TB013](guides/analyzers#rules) reports them in markup. "
+                new("Some setups throw as the grid renders: `Items` with a `DataProvider` or with `AllMatching`; a "
+                    + "`DataProvider` with `SelectAllPages`; a `ChildrenSelector` with a `LoadChildren` or a "
+                    + "`DataProvider`; a `ChildrenSelector` or `LoadChildren` with `Groups` or `OnMove`, or with "
+                    + "`Items` and a `PageSize`; `Virtualize` with a `DetailTemplate`, with a `PageSize`, or with no "
+                    + "`Height` or `Fill`; and `Virtualize` or `VirtualizeColumns` with a `StackBelow` above `Xs`. Build warning [TB013](guides/analyzers#rules) reports them in markup. "
                     + "A `MoveGroup` throws too without a `MoveListId` or an `AriaLabel`, on a tree grid, or with a "
                     + "`MoveListId` that another list of the group already uses. For a virtualized grid's details, see "
                     + "[Details of virtual rows](components/data-grid#virtual-details).")
@@ -23052,7 +23085,7 @@ public static class ExampleCatalog
                 new("group-toggle", "The button that opens and closes a group."),
                 new("group-content", "What `GroupTemplate` draws inside a group's toggle button."),
                 new("select-all", "The checkbox that selects every row on the page, or every matching row with "
-                    + "`AllMatching`."),
+                    + "`SelectAllPages` or `AllMatching`."),
                 new("totals", "The totals row, under the rows."),
                 new("pinned-row", "A row `PinnedTopItems` or `PinnedBottomItems` pins: in the table's header under "
                     + "the column headers, or in its footer above the totals."),
@@ -23181,6 +23214,9 @@ public static class ExampleCatalog
                     + "their nested objects.",
                 "In bUnit, `cut.Tb().Grid(\"Trails\")` from `Trailblazor.Testing` has the same `Row`, `SelectAsync`, "
                     + "`SortAsync` and `FilterAsync`, and `Cell(row, column)` finds a cell.",
+                "`IsSelectable(row)`, `IsEditable(row, column)` and `IsDeletable(row)`, or `IsSelectableAsync` and so "
+                    + "on in Playwright, say what the user can do with a row. The helpers that select, edit or delete a row "
+                    + "throw when its rule returns false.",
                 "With `OnRowDelete`, `DeleteRowAsync(row)` presses a row's Delete button and waits for the app, in "
                     + "bUnit and in Playwright. A refusal's text is in `[data-part=delete-error]`.",
                 "In a grid that edits in batches with `Deletable`, `DeleteRowAsync(row)` marks the row deleted, "

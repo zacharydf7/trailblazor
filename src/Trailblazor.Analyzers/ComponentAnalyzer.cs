@@ -470,6 +470,12 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         var tree = Set("ChildrenSelector") ? "ChildrenSelector" : Set("LoadChildren") ? "LoadChildren" : null;
         var (parameter, problem) =
             Set("Items") && Set("DataProvider") ? ("DataProvider", "takes Items or a DataProvider, not both")
+            : Set("Items") && Set("AllMatching")
+                ? ("AllMatching", "with Items can't use AllMatching; set SelectAllPages to select every matching row " +
+                    "into SelectedItems")
+            : Set("DataProvider") && IsOn(usage, "SelectAllPages")
+                ? ("SelectAllPages", "with a DataProvider can't use SelectAllPages, since its rows aren't all " +
+                    "loaded; bind AllMatching")
             : Set("ChildrenSelector") && Set("LoadChildren")
                 ? ("LoadChildren", "takes a ChildrenSelector or LoadChildren, not both")
             : tree is not null && (Set("Groups") || Set("OnMove"))

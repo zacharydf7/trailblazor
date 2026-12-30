@@ -67,6 +67,19 @@ public class TbDataGridTreeTests : BunitContext
     }
 
     [Fact]
+    public async Task SelectAll_ShouldSelectTheRowsUnderClosedParents_WhenTheGridSelectsEveryPage()
+    {
+        IReadOnlyCollection<Folder> selected = [];
+        var cut = RenderFolders(parameters => parameters.Add(grid => grid.SelectionMode, SelectionMode.Multiple)
+            .Add(grid => grid.SelectAllPages, true)
+            .Add(grid => grid.SelectedItemsChanged, (IReadOnlyCollection<Folder> items) => selected = items));
+
+        await cut.Tb().Grid("Folders").SelectAllAsync();
+
+        Assert.Equal([1, 2, 3, 4, 5, 6, 7], Ids(selected));
+    }
+
+    [Fact]
     public void Render_ShouldShowTheTopRowsOfATreeGrid_WhenGivenAChildrenSelector()
     {
         var cut = RenderFolders();

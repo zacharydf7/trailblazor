@@ -33,6 +33,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private readonly Dictionary<object, ElementReference> _rowRefs = [];
     private readonly KeyIds _ids = new();
     private List<TItem> _rows = [];
+    // Every row of Items that matches the filters, search and query, on any page.
+    private List<TItem> _matchedItems = [];
     // The lines the grid draws, its rows and its groups' headings, each with its place among all the lines.
     private List<GridLine> _lines = [];
     // The index, among all rows, of the first row a virtualized grid's provider last loaded.
@@ -169,7 +171,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         _choose = new(key => () => AnsweredAsync(() => OnRowAsync(key, ChooseAsync)), byValue: true);
         _toggleDetail = new(key => () => AnsweredAsync(() => OnRowAsync(key, ToggleDetailAsync)), byValue: true);
         _deleteRow = new(key => () => AnsweredAsync(() => IsAdded(key) ? RemoveAddedAsync(key) : OnRowAsync(key,
-            item => EditMode == GridEditMode.Batch ? ToggleDeletedAsync(item) : DeleteRowAsync(item))), byValue: true);
+            item => !CanDeleteRow(item) ? Task.CompletedTask
+                : EditMode == GridEditMode.Batch ? ToggleDeletedAsync(item) : DeleteRowAsync(item))), byValue: true);
         _toggleChildren = new(key => () => AnsweredAsync(() => OnRowAsync(key, ToggleChildrenAsync)), byValue: true);
         _startEdit = new(cell => () => StartEditAsync(cell.Item1, cell.Item2));
         _toggleGroup = new(key => () => AnsweredAsync(() => ToggleGroupAsync(key)), byValue: true);
@@ -241,7 +244,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// gave. Setting
     /// it replaces <see cref="SelectedItems"/>, and setting a <see cref="SelectedItems"/> that isn't empty replaces it;
     /// either way the grid raises the replaced one's callback, <see cref="SelectedItemsChanged"/> with no items or
-    /// <see cref="AllMatchingChanged"/> with null. A tree grid doesn't use it.</summary>
+    /// <see cref="AllMatchingChanged"/> with null. A tree grid doesn't use it. With <see cref="Items"/>, set
+    /// <see cref="SelectAllPages"/> instead.</summary>
     [Parameter]
     public GridSelection? AllMatching { get; set; }
 
@@ -249,6 +253,23 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// clears them, and with null when a new filter, search or query clears them.</summary>
     [Parameter]
     public EventCallback<GridSelection?> AllMatchingChanged { get; set; }
+
+    /// <summary>In a <see cref="SelectionMode.Multiple"/> grid with <see cref="Items"/>, makes the header's checkbox and
+    /// Ctrl+A select every row that matches the filters, search and <see cref="Query"/> into
+    /// <see cref="SelectedItems"/>, on every page, in closed groups and under a tree grid's closed rows, except children
+    /// <see cref="LoadChildren"/> hasn't loaded yet. Without it, they select the rows on the page. With a <see cref="DataProvider"/>, whose rows aren't all loaded, bind
+    /// <see cref="AllMatching"/> instead.</summary>
+    [Parameter]
+    public bool SelectAllPages { get; set; }
+
+    /// <summary>Which rows the user can select; without it, all of them. The checkbox of a row that can't be selected
+    /// is disabled, and the header's checkbox, Ctrl+A and a range pass over it. The app can still put it in
+    /// <see cref="SelectedItems"/>, where the user can't take it out. With <see cref="AllMatching"/>, the request says
+    /// nothing of this rule and <see cref="GridSelection.Count"/> counts such rows too, so apply it to the query that
+    /// runs the request. It runs as each row renders and over every row the header's checkbox selects, so keep it
+    /// fast.</summary>
+    [Parameter]
+    public Func<TItem, bool>? RowSelectable { get; set; }
 
     /// <summary>Lets a click on a row select it, or in a <see cref="SelectionMode.Multiple"/> grid select or
     /// unselect it. Defaults to true.</summary>
@@ -633,6 +654,13 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     [Parameter]
     public GridEditMode EditMode { get; set; }
 
+    /// <summary>Which rows the user can edit; without it, all of them. The cells of a row it returns false for, such as
+    /// a posted invoice's, open no edit, Tab passes over them as it moves from one edit to the next, and a paste or a
+    /// fill leaves them as they are. A row the user has added and not yet saved can always be edited. It runs as each row renders,
+    /// so keep it fast.</summary>
+    [Parameter]
+    public Func<TItem, bool>? RowEditable { get; set; }
+
     /// <summary>Raised with each row the user saves when <see cref="EditMode"/> is <see cref="GridEditMode.Row"/> or
     /// <see cref="GridEditMode.Form"/>, once every cell's checks pass; apply it to the item, or save it, and the grid
     /// shows the rows again. Without it, each value is set on the item when its column's field is a property or field
@@ -656,6 +684,13 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// so the grid needs one. Other grids delete rows at once with <see cref="OnRowDelete"/>.</summary>
     [Parameter]
     public bool Deletable { get; set; }
+
+    /// <summary>Which rows the user can delete with <see cref="OnRowDelete"/> or <see cref="Deletable"/>; without it,
+    /// all of them. A row it returns false for has no Delete button, and the Delete key does nothing there. In a
+    /// grid that edits in batches, a row already marked deleted keeps its button, which restores it, and so does a row
+    /// added and not yet saved, whose button removes it. It runs as each row renders, so keep it fast.</summary>
+    [Parameter]
+    public Func<TItem, bool>? RowDeletable { get; set; }
 
     /// <summary>Makes the item for a row the user adds, such as one with its defaults set. With <see cref="OnRowAdd"/>,
     /// a grid whose <see cref="EditMode"/> is <see cref="GridEditMode.Row"/> or <see cref="GridEditMode.Form"/> offers
@@ -1042,6 +1077,19 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
                 $"{nameof(TbDataGrid<TItem>)} takes {nameof(Items)} or a {nameof(DataProvider)}, not both.");
         }
 
+        if (Items is not null && (AllMatching is not null || AllMatchingChanged.HasDelegate))
+        {
+            throw new InvalidOperationException($"A {nameof(TbDataGrid<TItem>)} with {nameof(Items)} can't use " +
+                $"{nameof(AllMatching)}; set {nameof(SelectAllPages)} to select every matching row into " +
+                $"{nameof(SelectedItems)}.");
+        }
+
+        if (DataProvider is not null && SelectAllPages)
+        {
+            throw new InvalidOperationException($"A {nameof(TbDataGrid<TItem>)} with a {nameof(DataProvider)} can't " +
+                $"use {nameof(SelectAllPages)}, since its rows aren't all loaded; bind {nameof(AllMatching)}.");
+        }
+
         if (ChildrenSelector is not null && LoadChildren is not null)
         {
             throw new InvalidOperationException($"A {nameof(TbDataGrid<TItem>)} takes a {nameof(ChildrenSelector)} " +
@@ -1310,7 +1358,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     }
 
     /// <summary>Draws every row again. A row draws again by itself only when its item, its selection, its
-    /// <see cref="RowClass"/>, its <see cref="RowLabel"/> or the columns change, so call this when a
+    /// <see cref="RowClass"/>, its <see cref="RowLabel"/>, whether it can be selected, edited or deleted, or the columns
+    /// change, so call this when a
     /// <see cref="TbColumnBase{TItem}.CellTemplate"/> shows something else that changed, such as which row is being
     /// edited. A <see cref="RowsVersion"/> does the same whenever its value changes.</summary>
     public void RenderRows()
@@ -1548,7 +1597,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         builder.AddComponentParameter(4, nameof(GridRow<TItem>.Label), label);
         // A numbered row draws again when its place changes, as when a provider sorts the page it shows.
         builder.AddComponentParameter(5, nameof(GridRow<TItem>.Version),
-            (LinesVersion, RowVersion?.Invoke(item), RowIndexOf(at), _spanShapes.GetValueOrDefault(key)));
+            (LinesVersion, RowVersion?.Invoke(item), RowIndexOf(at), _spanShapes.GetValueOrDefault(key),
+                (CanSelect(item), CanEditRow(item), CanDeleteRow(item))));
         builder.AddComponentParameter(6, nameof(GridRow<TItem>.Editing),
             _edit is { } edit && Equals(edit.Key, key) ? (edit, _editVersion) : null);
         var expanded = HasDetails && IsExpanded(item);
@@ -2530,6 +2580,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         }
 
         _totals = TotalsOf(arranged);
+        _matchedItems = arranged;
         _matched = arranged.Count;
         _total = lines?.Count ?? arranged.Count;
         // A virtualized row shows its place among the lines, which may have moved, so the rows draw again.
@@ -3513,8 +3564,13 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         }
     }
 
-    private bool IsSelected(TItem item) =>
-        _allMatching is null ? _selection.ContainsKey(KeyOf(item)) : !_except.Contains(KeyOf(item));
+    private bool IsSelected(TItem item) => _allMatching is null ? _selection.ContainsKey(KeyOf(item))
+        : CanSelect(item) && !_except.Contains(KeyOf(item));
+
+    private bool CanSelect(TItem item) => RowSelectable?.Invoke(item) != false;
+
+    // The rows the header's box and Ctrl+A select, unless they select every matching row of a provider.
+    private IEnumerable<TItem> RowsToSelect => (SelectAllPages ? _matchedItems : _rows).Where(CanSelect);
 
     private bool HasSelection => _selection.Count > 0 || _allMatching is not null;
 
@@ -3641,14 +3697,14 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         : SetSelectionAsync(IsSelected(item) ? _selection.Values.Where(other => !Equals(KeyOf(other), KeyOf(item)))
             : [.. _selection.Values, item]);
 
-    // The header box selects every row on the page, or with AllMatching every matching row, or unselects them when
-    // all already are.
+    // The header box selects every row on the page, or with AllMatching or SelectAllPages every matching row, or
+    // unselects them when all already are.
     private Task ToggleAllAsync() => AnsweredAsync(() =>
     {
         _rangeAnchor = null;
         return !AllSelected ? SelectAllAsync()
             : SelectsAllMatching ? SetAllMatchingAsync(null, [])
-            : SetSelectionAsync(_selection.Values.Where(item => !_rows.Any(row => Equals(KeyOf(row), KeyOf(item)))));
+            : SetSelectionAsync(_selection.Values.ExceptBy(RowsToSelect.Select(KeyOf), KeyOf));
     });
 
     private async Task SelectAllAsync()
@@ -3656,7 +3712,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         _rangeAnchor = null;
         if (!SelectsAllMatching)
         {
-            await SetSelectionAsync([.. _selection.Values, .. _rows.Where(row => !IsSelected(row))]);
+            await SetSelectionAsync([.. _selection.Values, .. RowsToSelect.Where(row => !IsSelected(row))]);
             return;
         }
 
@@ -3740,7 +3796,12 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             }
             else
             {
-                await _handle.InvokeVoidAsync("focusDelete", IdOf(next));
+                // A row that can't be deleted has no button to focus, so the nearest that has one takes it, the one
+                // below when two are as near.
+                var nearest = Enumerable.Range(0, _rows.Count).Where(place => CanDeleteRow(_rows[place]))
+                    .OrderBy(place => place < at ? at - place : place - at + 1).ThenByDescending(place => place);
+                await _handle.InvokeVoidAsync("focusDelete",
+                    nearest.Select(place => IdOf(_rows[place])).FirstOrDefault());
             }
         }
         finally
@@ -3751,6 +3812,11 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     private async Task ChooseAsync(TItem item)
     {
+        if (!CanSelect(item))
+        {
+            return;
+        }
+
         await ToggleAsync(item);
         StartRange(KeyOf(item));
     }
@@ -3773,7 +3839,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             from = to;
         }
 
-        var range = _rows.GetRange(Math.Min(from, to), Math.Abs(to - from) + 1);
+        var range = _rows.GetRange(Math.Min(from, to), Math.Abs(to - from) + 1).Where(CanSelect);
         return _allMatching is { } all ? SetAllMatchingAsync(all.Request, _rangeBaseExcept.Except(range.Select(KeyOf)))
             : SetSelectionAsync([.. _rangeBase, .. range]);
     }
@@ -3791,9 +3857,13 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     }
 
     private bool AllSelected => SelectsAllMatching ? _allMatching is not null && _except.Count == 0
-        : _rows.Count > 0 && _rows.All(IsSelected);
+        : _selection.Count > 0 && RowsToSelect.Any() && RowsToSelect.All(IsSelected);
 
-    private bool SomeSelected => !AllSelected && (_allMatching is not null || _rows.Any(IsSelected));
+    private bool SomeSelected => !AllSelected
+        && (_allMatching is not null || _selection.Count > 0 && RowsToSelect.Any(IsSelected));
+
+    // Nothing for the header's box to select. A provider's grid may have rows it can select that aren't loaded.
+    private bool NoneToSelect => SelectsAllMatching ? _rows.Count == 0 : !RowsToSelect.Any();
 
     private bool FollowsFocus => SelectionFollowsFocus && SelectionMode == SelectionMode.Single;
 

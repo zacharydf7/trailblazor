@@ -266,6 +266,9 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 - `TbSortable` and `TbKanban` take `ItemMovable`, which says which items the user can move. An item it returns false for, such as a locked one, has no handle, and the others can still move past it. `IsMovable` on the sortable and Kanban testing helpers, `IsMovableAsync` in Playwright, reads whether the user can move an item (#1201).
 - `TbScheduler` takes `WorkDays`, the days of its work week view, and `DayStart` and `DayEnd`, the hours its day, week and work week views show. When an event in the period starts earlier or ends later, the views show its hours too (#1166).
 - The scheduler's grid no longer carries `data-workweek`. In the work week view it carries `data-work-days`, the days' numbers from 0 for Sunday (#1166).
+- `TbDataGrid` takes `RowSelectable`, `RowEditable` and `RowDeletable`, which say which rows the user can select, edit and delete, such as only the invoices not yet posted. The grid's testing helpers have `IsSelectable`, `IsEditable` and `IsDeletable` (`IsSelectableAsync` and so on in Playwright), which say whether the user can do each to a row (#1168).
+- With `SelectAllPages`, the header's checkbox and Ctrl+A of a `TbDataGrid` select every row of `Items` that matches the filters, on every page, not only the rows of the page shown (#1170).
+- A `TbDataGrid` with `Items` throws when it's given `AllMatching`, which did nothing there, and TB013 reports it. Set `SelectAllPages` instead (#1170).
 
 #### 2026-12-31
 

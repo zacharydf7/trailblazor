@@ -3,6 +3,14 @@
 *REMOVED*Trailblazor.TbSortable<TItem>.Group.set -> void
 *REMOVED*Trailblazor.TbSortable<TItem>.ListId.get -> string?
 *REMOVED*Trailblazor.TbSortable<TItem>.ListId.set -> void
+Trailblazor.TbDataGrid<TItem>.RowDeletable.get -> System.Func<TItem, bool>?
+Trailblazor.TbDataGrid<TItem>.RowDeletable.set -> void
+Trailblazor.TbDataGrid<TItem>.RowEditable.get -> System.Func<TItem, bool>?
+Trailblazor.TbDataGrid<TItem>.RowEditable.set -> void
+Trailblazor.TbDataGrid<TItem>.RowSelectable.get -> System.Func<TItem, bool>?
+Trailblazor.TbDataGrid<TItem>.RowSelectable.set -> void
+Trailblazor.TbDataGrid<TItem>.SelectAllPages.get -> bool
+Trailblazor.TbDataGrid<TItem>.SelectAllPages.set -> void
 const Trailblazor.TbStrings.CascaderEmpty = "Cascader.Empty" -> string!
 const Trailblazor.TbStrings.DataGridRowAddedHidden = "DataGrid.RowAddedHidden" -> string!
 const Trailblazor.TbStrings.DurationFieldClear = "DurationField.Clear" -> string!

@@ -209,14 +209,31 @@ public sealed class TbGridDriver
     /// the grid has run <c>OnRowDelete</c> or, in a grid that edits in batches, once it has marked the row deleted,
     /// restored a row already marked, or removed a row added and not yet saved. Throws when the grid offers no Delete
     /// button, which takes an <c>OnRowDelete</c> or, in a grid that edits in batches, <c>Deletable</c> and an
-    /// <c>OnBatchSave</c>.</summary>
+    /// <c>OnBatchSave</c>, or when <c>RowDeletable</c> returns false for the row.</summary>
     public async Task DeleteRowAsync(GridRowMatch row)
     {
         await ShowRowAsync(row);
-        await (RowOf(row).QuerySelector(":scope > td > [data-part=delete]")
-            ?? throw new InvalidOperationException("The grid offers no Delete button; give it an OnRowDelete or, in a "
-                + "batch grid, Deletable and an OnBatchSave.")).ClickAsync(new MouseEventArgs { Detail = 1 });
+        await (RowOf(row).QuerySelector(DeleteButton)
+            ?? throw new InvalidOperationException($"The row with {row} has no Delete button. The grid needs an "
+                + "OnRowDelete or, in a batch grid, Deletable and an OnBatchSave, and its RowDeletable, if it has one, "
+                + "must return true for the row.")).ClickAsync(new MouseEventArgs { Detail = 1 });
     }
+
+    private const string DeleteButton = ":scope > td > [data-part=delete]";
+
+    /// <summary>Whether the row <paramref name="row"/> matches has a Delete button. False when the grid's
+    /// <c>RowDeletable</c> returns false for it, or the grid deletes no rows.</summary>
+    public bool IsDeletable(GridRowMatch row) => RowOf(row).QuerySelector(DeleteButton) is not null;
+
+    /// <summary>Whether the user can edit the cell under <paramref name="column"/> in the row <paramref name="row"/>
+    /// matches. False when the grid's <c>RowEditable</c> returns false for the row, or the column isn't
+    /// <c>Editable</c>.</summary>
+    public bool IsEditable(GridRowMatch row, string column) => Cell(row, column).HasAttribute("data-editable");
+
+    /// <summary>Whether the user can select the row <paramref name="row"/> matches. False when the grid's
+    /// <c>RowSelectable</c> returns false for it, or the grid's rows can't be selected.</summary>
+    public bool IsSelectable(GridRowMatch row) =>
+        RowOf(row).QuerySelector("[data-part=select] input") is { } box && !box.HasAttribute("disabled");
 
     /// <summary>Chooses the action labeled <paramref name="label"/> in the row <paramref name="row"/> matches, as a
     /// user does, wherever its <c>TbActionColumn</c> shows it: it clicks the action's button or, when the action is in
@@ -523,7 +540,8 @@ public sealed class TbGridDriver
         if (!cell.HasAttribute("data-editable"))
         {
             throw new InvalidOperationException(
-                $"The \"{column}\" cell of the row with {row} can't be edited; make the column Editable.");
+                $"The \"{column}\" cell of the row with {row} can't be edited. Its column must be Editable, and the "
+                    + "grid's RowEditable, if it has one, must return true for the row.");
         }
 
         var (rowKey, id) = (cell.ParentElement!.GetAttribute("data-key")!, cell.GetAttribute("data-column")!);
@@ -562,7 +580,8 @@ public sealed class TbGridDriver
         await ShowRowAsync(row);
         var rowKey = RowOf(row).GetAttribute("data-key")!;
         var cell = KeyedRow(rowKey)!.QuerySelector(":scope > td[data-editable]")
-            ?? throw new InvalidOperationException($"The row with {row} has no editable cell; make a column Editable.");
+            ?? throw new InvalidOperationException($"The row with {row} has no editable cell. At least one column "
+                + "must be Editable, and the grid's RowEditable, if it has one, must return true for the row.");
         if (RowEdit(rowKey) is null && Form() is null)
         {
             await cell.DoubleClickAsync(new MouseEventArgs { Detail = 2 });
@@ -805,8 +824,8 @@ public sealed class TbGridDriver
     }
 
 
-    /// <summary>Selects the row this matches, with its checkbox or radio button, unless it is selected already.
-    /// </summary>
+    /// <summary>Selects the row this matches, with its checkbox or radio button, unless it is selected already. Throws
+    /// when <c>RowSelectable</c> returns false for the row.</summary>
     public async Task SelectAsync(GridRowMatch row)
     {
         await ShowRowAsync(row);
@@ -815,11 +834,22 @@ public sealed class TbGridDriver
             ?? throw new InvalidOperationException("The grid's rows can't be selected; set its SelectionMode.");
         if (!found.HasAttribute("data-selected"))
         {
+            ThrowIfFixed(box, row);
             await box.ChangeAsync(new ChangeEventArgs());
         }
     }
 
-    /// <summary>Unselects the row this matches, with its checkbox, if it's selected.</summary>
+    private static void ThrowIfFixed(IElement box, GridRowMatch row)
+    {
+        if (box.HasAttribute("disabled"))
+        {
+            throw new InvalidOperationException($"The row with {row} can't be selected or unselected: the grid's "
+                + "RowSelectable returns false for it.");
+        }
+    }
+
+    /// <summary>Unselects the row this matches, with its checkbox, if it's selected. Throws when
+    /// <c>RowSelectable</c> returns false for the row.</summary>
     public async Task UnselectAsync(GridRowMatch row)
     {
         await ShowRowAsync(row);
@@ -829,19 +859,26 @@ public sealed class TbGridDriver
                 + "Multiple.");
         if (found.HasAttribute("data-selected"))
         {
+            ThrowIfFixed(box, row);
             await box.ChangeAsync(new ChangeEventArgs());
         }
     }
 
     /// <summary>Checks the header's checkbox, unless it's checked already, as a user does: it selects every row on the
-    /// page, or every row that matches when the grid binds <c>AllMatching</c>. Throws when the grid has no such
-    /// checkbox, which takes <c>SelectionMode.Multiple</c> and, with a <c>DataProvider</c> and <c>Virtualize</c>,
-    /// <c>AllMatching</c>.</summary>
+    /// page, or every row that matches when the grid binds <c>AllMatching</c> or sets <c>SelectAllPages</c>. Throws
+    /// when no row can be selected, or when the grid has no such checkbox, which takes <c>SelectionMode.Multiple</c>
+    /// and, with a <c>DataProvider</c> and <c>Virtualize</c>, <c>AllMatching</c>.</summary>
     public async Task SelectAllAsync()
     {
         var box = _find().QuerySelector(":scope > thead [data-part=select-all]")
             ?? throw new InvalidOperationException("The grid has no checkbox that selects every row; set its "
                 + "SelectionMode to Multiple, and with a DataProvider and Virtualize, bind AllMatching.");
+        if (box.HasAttribute("disabled"))
+        {
+            throw new InvalidOperationException("The header's checkbox is disabled: the grid shows no rows, or "
+                + "RowSelectable returns false for all of them.");
+        }
+
         if (!box.HasAttribute("checked"))
         {
             await box.ChangeAsync(new ChangeEventArgs { Value = true });

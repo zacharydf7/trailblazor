@@ -177,8 +177,9 @@
                     <tr id="tb013">
                         <th scope="row">TB013</th>
                         <td>
-                            A <code>TbDataGrid</code> is given <code>Items</code> and a <code>DataProvider</code>; a
-                            <code>ChildrenSelector</code> with
+                            A <code>TbDataGrid</code> is given <code>Items</code> and a <code>DataProvider</code>;
+                            <code>Items</code> and <code>AllMatching</code>, or a <code>DataProvider</code> and
+                            <code>SelectAllPages</code>; a <code>ChildrenSelector</code> with
                             a <code>LoadChildren</code> or a <code>DataProvider</code>; a
                             <code>ChildrenSelector</code> or <code>LoadChildren</code> with <code>Groups</code> or
                             <code>OnMove</code>, or with <code>Items</code> and a <code>PageSize</code>;
@@ -189,9 +190,11 @@
                         </td>
                         <td>
                             Keep one of the setups the warning names and remove the other, or give a virtualized grid a
-                            <code>Height</code> or <code>Fill</code>. For a tree grid's top rows from a
-                            <code>DataProvider</code>, use <code>LoadChildren</code>. For
-                            a virtualized grid that needs row details, open each row's details in a drawer, as
+                            <code>Height</code> or <code>Fill</code>. To select every matching row, use
+                            <code>SelectAllPages</code> with <code>Items</code>, or <code>AllMatching</code> with a
+                            <code>DataProvider</code>. For a tree grid's top rows from a <code>DataProvider</code>, use
+                            <code>LoadChildren</code>. For a virtualized grid that needs row details, open each row's
+                            details in a drawer, as
                             <a href="components/data-grid#virtual-details">Details of virtual rows</a> shows.
                         </td>
                     </tr>

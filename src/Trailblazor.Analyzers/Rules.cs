@@ -90,8 +90,8 @@ internal static class Rules
 
     public static readonly DiagnosticDescriptor GridSetup = new("TB013", "A data grid's parameters don't go together",
         "TbDataGrid {0}", Usage, DiagnosticSeverity.Warning, isEnabledByDefault: true, "A data grid takes its rows " +
-        "from Items or from a DataProvider. A tree " +
-        "grid, one with a ChildrenSelector, takes its rows from Items and can't be grouped, split into pages or " +
+        "from Items or from a DataProvider. SelectAllPages selects every matching row of Items, and AllMatching every " +
+        "matching row of a DataProvider. A tree grid, one with a ChildrenSelector, takes its rows from Items and can't be grouped, split into pages or " +
         "given OnMove. A " +
         "virtualized grid needs a Height or Fill, and can't have a PageSize or a DetailTemplate. A grid that " +
         "virtualizes its rows or columns can't stack its rows with StackBelow. Each of these " +

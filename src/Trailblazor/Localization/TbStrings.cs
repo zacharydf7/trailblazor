@@ -2580,7 +2580,7 @@ public static class TbStrings
     /// <summary>"Nothing to show.": shown by a data grid with no rows.</summary>
     public const string DataGridEmpty = "DataGrid.Empty";
 
-    /// <summary>"Select all rows": names the header checkbox that selects every row on a data grid's page.</summary>
+    /// <summary>"Select all rows": names the header's checkbox that selects a data grid's rows.</summary>
     public const string DataGridSelectAll = "DataGrid.SelectAll";
 
     /// <summary>"Select": names the column of a data grid's selection buttons.</summary>

@@ -11,6 +11,8 @@ public partial class TbDataGrid<TItem>
 
     private bool CanPasteInto(TbColumnBase<TItem> column) => CanEdit(column) && column.Editor != ColumnEditor.Custom;
 
+    private bool CanPasteInto(TItem row) => CanEditRow(row) && !IsDeleted(KeyOf(row));
+
     private Task OnCellsPastedAsync(CellsPasteEventArgs args) => AnsweredAsync(() =>
     {
         if (EditMode == GridEditMode.Cell)
@@ -116,7 +118,7 @@ public partial class TbDataGrid<TItem>
             .Select(column => (column, ChangeOf(KeyOf(first), column) is { } change ? change.Value
                 : column.ValueOf(first)))];
         List<(TItem Row, TbColumnBase<TItem> Column, object? Value)> filled = [];
-        foreach (var row in rows.Skip(1).Where(row => !IsDeleted(KeyOf(row))))
+        foreach (var row in rows.Skip(1).Where(CanPasteInto))
         {
             foreach (var (column, source) in sources)
             {
@@ -144,13 +146,13 @@ public partial class TbDataGrid<TItem>
 
     // Each pasted value with the cell it lands in. One value pasted over a range fills it; otherwise the values run from
     // the range's first cell, or the cell in focus, and stop at the last row and column shown. A cell that can't be
-    // edited, that edits with a template, or whose row is marked deleted keeps its value.
+    // edited, that edits with a template, or whose row can't be edited or is marked deleted keeps its value.
     private List<(TItem Row, TbColumnBase<TItem> Column, string Text)> PasteTargets(List<List<string>> values,
         (object Row, string Column) focused)
     {
         if (HasRange && values is [[var only]])
         {
-            return [.. _rows.Where(row => _rangeRows.Contains(KeyOf(row)) && !IsDeleted(KeyOf(row)))
+            return [.. _rows.Where(row => _rangeRows.Contains(KeyOf(row)) && CanPasteInto(row))
                 .SelectMany(row => _shownColumns
                 .Where(column => _rangeColumns.Contains(column.Key) && CanPasteInto(column))
                 .Select(column => (row, column, only)))];
@@ -167,7 +169,7 @@ public partial class TbDataGrid<TItem>
                 across++)
             {
                 if (_shownColumns[left + across] is var column && CanPasteInto(column)
-                    && !IsDeleted(KeyOf(_rows[top + down])))
+                    && CanPasteInto(_rows[top + down]))
                 {
                     targets.Add((_rows[top + down], column, values[down][across]));
                 }
