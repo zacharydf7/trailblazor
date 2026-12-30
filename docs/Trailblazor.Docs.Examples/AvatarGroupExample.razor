@@ -1,9 +1,16 @@
-<TbAvatarGroup AriaLabel="Trip members" More="@(_members.Length - Shown)">
-    @foreach (var member in _members.Take(Shown))
-    {
-        <TbAvatar Name="@member" />
-    }
-</TbAvatarGroup>
+<TbStack Gap="4">
+    <TbAvatarGroup AriaLabel="Trip members" More="@(_members.Length - Shown)">
+        @foreach (var member in _members.Take(Shown))
+        {
+            <TbAvatar Name="@member" />
+        }
+    </TbAvatarGroup>
+    <TbAvatarGroup AriaLabel="Partner clubs" Shape="AvatarShape.Rounded" More="2">
+        <TbAvatar Name="Ridge Runners" />
+        <TbAvatar Name="Lakeshore Walkers" />
+        <TbAvatar Name="Cedar Scouts" />
+    </TbAvatarGroup>
+</TbStack>
 
 @code {
     private const int Shown = 4;

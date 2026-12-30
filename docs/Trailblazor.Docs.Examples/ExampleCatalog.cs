@@ -913,7 +913,8 @@ public static class ExampleCatalog
                     typeof(AvatarToneExample)),
                 new("group", "Group", "A `TbAvatarGroup` overlaps its avatars. Render only the ones that fit and set "
                     + "`More` to how many others there are; the group shows it as \"+3\". Its `Size` and `Shape` apply "
-                    + "to the count and to every avatar that doesn't set its own.", typeof(AvatarGroupExample)),
+                    + "to the count and to every avatar that doesn't set its own, as the clubs' rounded corners do "
+                    + "here.", typeof(AvatarGroupExample)),
                 new("beside-a-name", "Beside a name", "Next to the person's name, `Decorative` keeps screen readers "
                     + "from hearing the name twice. A [badge](components/badge) with `Overlap=\"BadgeOverlap.Circular\"` "
                     + "marks their status.", typeof(AvatarNameExample)),
