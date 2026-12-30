@@ -2235,6 +2235,7 @@ public class ComponentAnalyzerTests
     [Theory]
     [InlineData("TbDataGrid<string>", "TbDataGrid")]
     [InlineData("TbTreeView<string, string>", "TbTreeView")]
+    [InlineData("TbScheduler<string>", "TbScheduler")]
     public async Task ComponentAnalyzer_ShouldReportPrerenderByReflection_WhenATrimmedAppSetsPrerenderKeyAlone(
         string component, string name)
     {

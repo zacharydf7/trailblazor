@@ -152,7 +152,8 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
                 [.. KeyedTrees.Select(compilation.GetTypeByMetadataName).OfType<INamedTypeSymbol>()],
                 compilation.GetTypeByMetadataName("Trailblazor.TbDataGrid`1"),
                 compilation.GetTypeByMetadataName("Trailblazor.TbHotkey"),
-                compilation.GetTypeByMetadataName("Trailblazor.TbForm"), Renamed(compilation));
+                compilation.GetTypeByMetadataName("Trailblazor.TbForm"),
+                compilation.GetTypeByMetadataName("Trailblazor.TbScheduler`1"), Renamed(compilation));
             // Razor passes each .razor file to analyzers too, which is where a component's tag is found.
             var razorFiles = start.Options.AdditionalFiles
                 .Where(file => file.Path.EndsWith(".razor", StringComparison.OrdinalIgnoreCase))
@@ -515,7 +516,8 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
             && Unwrap(parameter.Value)?.ConstantValue is not { HasValue: true, Value: null };
         var component = usage.Component.OriginalDefinition;
         if ((SymbolEqualityComparer.Default.Equals(component, types.DataGrid)
-                || SymbolEqualityComparer.Default.Equals(component, types.TreeView))
+                || SymbolEqualityComparer.Default.Equals(component, types.TreeView)
+                || SymbolEqualityComparer.Default.Equals(component, types.Scheduler))
             && Written("PrerenderKey") && !Written("PrerenderJson") && !usage.HasSplattedAttributes)
         {
             context.ReportDiagnostic(Diagnostic.Create(Rules.PrerenderByReflection,
@@ -1023,7 +1025,7 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         (INamedTypeSymbol Item, INamedTypeSymbol List)[] listed, INamedTypeSymbol[] sliders,
         INamedTypeSymbol? treeView, INamedTypeSymbol[] labeled, INamedTypeSymbol? autocomplete,
         INamedTypeSymbol[] keyedTrees, INamedTypeSymbol? dataGrid, INamedTypeSymbol? hotkey, INamedTypeSymbol? form,
-        (INamedTypeSymbol Type, string Old, string New)[] renamed)
+        INamedTypeSymbol? scheduler, (INamedTypeSymbol Type, string Old, string New)[] renamed)
     {
         public (INamedTypeSymbol Type, string[] Names)[] Named { get; } = named;
 
@@ -1054,6 +1056,8 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         public INamedTypeSymbol? Hotkey { get; } = hotkey;
 
         public INamedTypeSymbol? Form { get; } = form;
+
+        public INamedTypeSymbol? Scheduler { get; } = scheduler;
 
         public (INamedTypeSymbol Type, string Old, string New)[] Renamed { get; } = renamed;
     }

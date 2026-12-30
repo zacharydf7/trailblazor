@@ -138,6 +138,7 @@ public partial class ExampleParameterTests
             + "and Drop onto a row sections show.",
         ["TbDataGrid.PrerenderJson"] = PrerenderJson,
         ["TbTreeView.PrerenderJson"] = PrerenderJson,
+        ["TbScheduler.PrerenderJson"] = PrerenderJson,
         ["TbVirtualList.OverscanCount"] = "Only draws more items past each end for fast scrolling, which a demo "
             + "can't show.",
         ["TbLineSeries.ShowValues"] = "Works as on the bar and area series, which the Values on marks and Areas "

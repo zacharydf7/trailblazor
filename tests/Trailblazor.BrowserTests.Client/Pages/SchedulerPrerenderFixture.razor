@@ -1,0 +1,34 @@
+@page "/scheduler-prerender"
+@using System.Collections.Concurrent
+
+@* A scheduler that loads its events from a provider, on a page that prerenders. The provider counts its calls for the
+   run named in the address, in the process that runs it: both passes on the server, only the browser's in
+   WebAssembly. With persist in the address, the scheduler keeps its prerendered events. The Count button draws the
+   page again and shows how many times it was clicked. *@
+<TbScheduler TEvent="Talk" AriaLabel="Talks" DataProvider="LoadAsync" View="SchedulerView.Day" Date="June9"
+             TimeZone="TimeZoneInfo.Utc" ItemStart="talk => talk.Start" ItemEnd="talk => talk.Start.AddHours(1)"
+             ItemText="talk => talk.Title" PrerenderKey="@(Persist is null ? null : "talks")" />
+<TbButton OnClick="() => _counted++">Count</TbButton>
+<p data-testid="counted">@_counted</p>
+<p data-testid="calls">@Calls.GetValueOrDefault(Run ?? "")</p>
+
+@code {
+    private static readonly ConcurrentDictionary<string, int> Calls = new();
+    private static readonly DateOnly June9 = new(2026, 6, 9);
+    private int _counted;
+
+    [SupplyParameterFromQuery]
+    private string? Run { get; set; }
+
+    [SupplyParameterFromQuery]
+    private string? Persist { get; set; }
+
+    private async Task<IEnumerable<Talk>> LoadAsync(SchedulerRequest request, CancellationToken cancel)
+    {
+        Calls.AddOrUpdate(Run ?? "", 1, (_, count) => count + 1);
+        await Task.Delay(300, cancel);
+        return [new($"Talk on day {request.Start.Day}", request.Start.AddHours(9))];
+    }
+
+    public sealed record Talk(string Title, DateTimeOffset Start);
+}

@@ -1233,6 +1233,7 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     {
         _disposed = true;
         _loading?.Cancel();
+        _keepsPrerendered?.Dispose();
         _ticker?.Dispose();
         if (_script is not null)
         {

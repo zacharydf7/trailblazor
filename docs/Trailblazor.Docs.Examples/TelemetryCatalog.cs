@@ -335,6 +335,10 @@ public static class TelemetryCatalog
         new(47700, "SpeechNotRecognized", "Warning", "A speech to text couldn't recognize a recording."),
         new(47800, "UnknownAttribute", "Warning", "A component was given an attribute that starts with a capital "
             + "letter, as a parameter does, but is neither one of its parameters nor HTML."),
+        new(47900, "SchedulerEventsNotKept", "Warning", "A prerendered scheduler couldn't keep its events under its "
+            + "PrerenderKey, so it loads them again once interactive."),
+        new(47901, "SchedulerKeptEventsUnreadable", "Warning", "A scheduler couldn't read the events kept under its "
+            + "PrerenderKey."),
         new(49900, "UrlLoadedWhole", "Warning", "A PDF viewer loaded a large document from a URL whole, because the "
             + "server didn't offer range requests."),
         new(49901, "StreamLoadedWhole", "Warning", "A PDF viewer loaded a large stream source whole, because its "

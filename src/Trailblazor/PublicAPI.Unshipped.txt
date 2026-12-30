@@ -24,6 +24,10 @@ Trailblazor.TbInPlaceEditor<TValue>.Editing.get -> bool
 Trailblazor.TbInPlaceEditor<TValue>.Editing.set -> void
 Trailblazor.TbInPlaceEditor<TValue>.EditingChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
 Trailblazor.TbInPlaceEditor<TValue>.EditingChanged.set -> void
+Trailblazor.TbScheduler<TEvent>.PrerenderJson.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<TEvent>?
+Trailblazor.TbScheduler<TEvent>.PrerenderJson.set -> void
+Trailblazor.TbScheduler<TEvent>.PrerenderKey.get -> string?
+Trailblazor.TbScheduler<TEvent>.PrerenderKey.set -> void
 Trailblazor.TbSplitterPane.MaxPixels.get -> double?
 Trailblazor.TbSplitterPane.MaxPixels.set -> void
 Trailblazor.TbSplitterPane.MinPixels.get -> double?

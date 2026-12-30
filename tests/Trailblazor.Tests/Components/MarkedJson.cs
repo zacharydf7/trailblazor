@@ -8,6 +8,7 @@ namespace Trailblazor.Tests.Components;
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web, Converters = [typeof(MarkedStringConverter)])]
 [JsonSerializable(typeof(TbDataGridPrerenderTests.Hike))]
 [JsonSerializable(typeof(TbTreeViewPrerenderTests.Place))]
+[JsonSerializable(typeof(TbSchedulerPrerenderTests.Talk))]
 internal sealed partial class MarkedJson : JsonSerializerContext;
 
 internal sealed class MarkedStringConverter : JsonConverter<string>

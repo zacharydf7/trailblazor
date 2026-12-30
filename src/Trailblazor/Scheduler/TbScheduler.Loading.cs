@@ -78,6 +78,11 @@ public partial class TbScheduler<TEvent>
 
         _requested = request;
         _provider = DataProvider;
+        if (TryTakePrerenderedEvents(request))
+        {
+            return true;
+        }
+
         _loading?.Cancel();
         var loading = _loading = new CancellationTokenSource();
         _busy = true;

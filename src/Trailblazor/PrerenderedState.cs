@@ -34,12 +34,16 @@ internal static class PrerenderedState
 
             return true;
         }
-        catch (Exception exception) when (exception is JsonException or NotSupportedException)
+        catch (Exception exception) when (IsJsonFailure(exception))
         {
             failure = exception;
             return false;
         }
     }
+
+    // System.Text.Json throws an InvalidOperationException for a type whose constructor it can't match to properties.
+    public static bool IsJsonFailure(Exception exception) =>
+        exception is JsonException or NotSupportedException or InvalidOperationException;
 
     public static T Read<T>(JsonElement json, JsonTypeInfo<T>? metadata) =>
         (metadata is null ? ReadByReflection<T>(json) : json.Deserialize(metadata))!;
@@ -95,7 +99,11 @@ internal sealed record PrerenderedRows(string? Asked, List<JsonElement> Items, i
 // A tree's loaded children, kept with their parent item, since the parent's key may be any object.
 internal sealed record PrerenderedChildren(JsonElement Parent, List<JsonElement> Children);
 
+// The events a scheduler kept, with the request they answer.
+internal sealed record PrerenderedEvents(string Asked, List<JsonElement> Events);
+
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
 [JsonSerializable(typeof(PrerenderedRows))]
 [JsonSerializable(typeof(List<PrerenderedChildren>))]
+[JsonSerializable(typeof(PrerenderedEvents))]
 internal sealed partial class PrerenderedJson : JsonSerializerContext;

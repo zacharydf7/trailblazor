@@ -1,0 +1,24 @@
+@* A provider's events, kept from the prerendered pass for the interactive one. *@
+<TbScheduler TEvent="Talk" AriaLabel="Evening talks" DataProvider="LoadTalksAsync" PrerenderKey="evening-talks"
+             Date="new(2026, 6, 9)" DayStart="new(16, 0)" DayEnd="new(22, 0)" TimeZone="ParkTime"
+             ItemStart="talk => talk.Start" ItemEnd="talk => talk.End" ItemText="talk => talk.Title" />
+
+@code {
+    private static readonly TimeZoneInfo ParkTime = TimeZoneInfo.FindSystemTimeZoneById("America/Denver");
+
+    // Stands in for a server that takes a moment to list the week's talks.
+    private static async Task<IEnumerable<Talk>> LoadTalksAsync(SchedulerRequest request, CancellationToken cancel)
+    {
+        await Task.Delay(800, cancel);
+        return [At("Bats of the canyon", 1), At("Reading the night sky", 3), At("Owls after dark", 5)];
+
+        Talk At(string title, int day)
+        {
+            var start = request.Start.AddDays(day).AddHours(19);
+            return new(title, start, start.AddHours(1));
+        }
+    }
+
+    // A record's public properties write to JSON and read back through its constructor.
+    private sealed record Talk(string Title, DateTimeOffset Start, DateTimeOffset End);
+}

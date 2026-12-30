@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
@@ -82,7 +81,7 @@ public partial class TbTreeView<TItem, TKey>
 
             _tookPrerendered = true;
         }
-        catch (Exception exception) when (exception is JsonException or NotSupportedException)
+        catch (Exception exception) when (PrerenderedState.IsJsonFailure(exception))
         {
             Logger?.TreeKeptChildrenUnreadable(exception, Name, PrerenderKey);
         }

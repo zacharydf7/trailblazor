@@ -464,11 +464,11 @@
                 one, <code>trailblazor.action</code>, so the span names the feature.
             </li>
             <li>
-                Unlike the counts, spans don't wait for the page to be interactive. A grid, a tree view's open rows or
-                a static page's async content region that loads on the server is traced there, so a prerendered grid
-                or tree gives two spans, one for each load, unless a <code>PrerenderKey</code> keeps what it loaded.
-                A prerendered scheduler, which has no <code>PrerenderKey</code>, always gives two.
-                Load times are recorded in the same places, so such a grid also records two.
+                Unlike the counts, spans don't wait for the page to be interactive. A grid, a scheduler, a tree
+                view's open rows or a static page's async content region that loads on the server is traced there, so a
+                prerendered grid, tree or scheduler gives two spans, one for each load, unless a
+                <code>PrerenderKey</code> keeps what it loaded. Load times are recorded in the same places, so each of
+                them also records two.
             </li>
             <li>
                 A WebAssembly client exports its spans only if it sets up tracing as it does the meter below, with

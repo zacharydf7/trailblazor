@@ -78,4 +78,14 @@ internal static partial class TrailblazorLog
     [LoggerMessage(47800, LogLevel.Warning, "{Component} has no parameter {Name}, and HTML has no such attribute, so it "
         + "does nothing. Correct the name.")]
     public static partial void UnknownAttribute(this ILogger logger, string component, string name);
+
+    [LoggerMessage(47900, LogLevel.Warning, "The scheduler {Scheduler} didn't keep its events under PrerenderKey {Key}, "
+        + "so it asks its DataProvider again once the page is interactive: events of type {EventType} {Why}")]
+    public static partial void SchedulerEventsNotKept(this ILogger logger, Exception? exception, string scheduler,
+        string? key, Type eventType, string why);
+
+    [LoggerMessage(47901, LogLevel.Warning, "The scheduler {Scheduler} couldn't read the events kept under "
+        + "PrerenderKey {Key}, so it asks its DataProvider again. The event type must serialize to JSON and back.")]
+    public static partial void SchedulerKeptEventsUnreadable(this ILogger logger, Exception exception,
+        string scheduler, string? key);
 }

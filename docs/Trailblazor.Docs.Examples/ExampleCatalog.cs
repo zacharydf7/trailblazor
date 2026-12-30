@@ -10621,6 +10621,25 @@ public static class ExampleCatalog
                     + "message and its Retry button. It gets the exception and `RetryAsync`, which loads the period "
                     + "again. The failure is still announced with the message, so set `Labels.LoadFailed` to the "
                     + "same words, as here.", typeof(SchedulerFailedContentExample)),
+                new("prerendered-events", "Events from a prerendered page", "On a prerendered page, a scheduler "
+                    + "with a `DataProvider` asks it twice: once while the page prerenders and again when it turns "
+                    + "interactive, and the events go away in between. With a `PrerenderKey`, the "
+                    + "scheduler keeps the prerendered events with the page and shows them as it turns interactive, "
+                    + "so the provider is asked once.\n\n"
+                    + "- Give each scheduler on a page its own key.\n"
+                    + "- The events must write to JSON and read back, as a record with public properties does.\n"
+                    + "- Give the scheduler the same `Date`, `View` and `Resources` from its first interactive "
+                    + "render. If the page loads its resources, keep them too, such as with `[PersistentState]`.\n"
+                    + "- Set the scheduler's time zone, and its `FirstDayOfWeek` if the server and the browser may "
+                    + "use different cultures. If either differs, their periods do too, and the provider is asked "
+                    + "again.\n"
+                    + "- The timeline prerenders only its first few resources' events, so it asks again when more "
+                    + "rows are in view.\n"
+                    + "- In a [trimmed app](guides/getting-started#trimming), also set `PrerenderJson` to the "
+                    + "metadata your `JsonSerializerContext` generates for the event type, so they go to JSON "
+                    + "without reflection.\n\n"
+                    + "This site doesn't prerender, so here the scheduler just loads.",
+                    typeof(SchedulerPrerenderedExample)),
                 new("adding", "Adding and changing events", "The scheduler doesn't add or delete events, so an app "
                     + "opens its own form: here selecting a time asks who books the shelter, and opening a booking "
                     + "offers to cancel it. The new booking takes the `SchedulerSlot`'s `Start`, `End` and `AllDay`; "
@@ -11000,6 +11019,15 @@ public static class ExampleCatalog
                 new("An event shorter than a slot puts its time beside its text, on one line, and text too long for "
                     + "its box is cut off with an ellipsis, though its name still holds all of it. Events that "
                     + "overlap share the day's width, so many at once get narrow lanes."),
+                new("With a `PrerenderKey`, the page carries every public property of each event the provider gave. "
+                    + "With WebAssembly or Auto rendering, anyone can read them there, so give the scheduler events "
+                    + "of a type made for showing, with nothing a user shouldn't see.") { Pitfall = true },
+                new("Events that don't come back from JSON as they went in aren't kept under a `PrerenderKey`: the "
+                    + "scheduler logs a warning as it prerenders and asks the provider again. An event that holds a "
+                    + "`RecurrenceSeries` is one of them, since a series can't be read back. Give the event the "
+                    + "rule's text, the zone's id and any removed and moved occurrences instead, and make the series "
+                    + "in `ItemRecurrence`.")
+                    { Pitfall = true },
                 new("While a `DataProvider` loads, or after it fails, the grid shows no events for the new period. In "
                     + "the timeline, the same goes for rows a scroll brings into view."),
                 new("On a touch screen a drag scrolls the grid, and a tap selects one slot. A finger held on an event "
@@ -11027,10 +11055,12 @@ public static class ExampleCatalog
             BeforeInteractive =
             [
                 "The toolbar and the grid render with the events of the period shown, and a `DataProvider` loads "
-                    + "them as the page prerenders. The buttons, the keys, selecting a time, opening or moving an "
-                    + "event, its menu and the scroll to the working day start working once the page is "
-                    + "interactive; in the month "
-                    + "view, a \"+N more\" button opens its list before then. It posts nothing in a static form.",
+                    + "them as the page prerenders. It loads them again once the page is interactive, and the grid "
+                    + "is empty meanwhile, unless a `PrerenderKey` [keeps the prerendered events]"
+                    + "(components/scheduler#prerendered-events). The buttons, the keys, selecting a time, opening "
+                    + "or moving an event, its menu and the scroll to the working day start working once the page "
+                    + "is interactive; in the month view, a \"+N more\" button opens its list before then. It "
+                    + "posts nothing in a static form.",
                 "A load that fails before then shows its message without Retry. A button in your `FailedContent` "
                     + "works once the page is interactive.",
                 "The timeline renders only its first rows and the slots around the working day's start, and "
