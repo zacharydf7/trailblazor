@@ -2,8 +2,8 @@
 <TbStack Row Gap="4" Wrap Align="Align.Start">
     <TbStack Gap="2" Style="inline-size: 14rem">
         <TbText TextStyle="TextStyle.Label">Backlog</TbText>
-        <TbSortable TItem="string" Items="_backlog" Label="Backlog" Group="trail-jobs" ListId="backlog" OnMove="Move"
-                    CanMove="CheckAsync">
+        <TbSortable TItem="string" Items="_backlog" Label="Backlog" MoveGroup="trail-jobs" MoveListId="backlog"
+                    OnMove="Move" CanMove="CheckAsync">
             <ItemTemplate>@context</ItemTemplate>
             <EmptyContent>Nothing waiting</EmptyContent>
         </TbSortable>

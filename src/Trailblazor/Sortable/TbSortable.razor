@@ -10,7 +10,7 @@
          Wrap ? "tb-sortable--wrap" : null, Class)">
     @* Safari drops a list's semantics when its markers are hidden, so the role is set as well. *@
     <ul @ref="_list" role="list" aria-label="@Label" data-part="list" data-sortable
-        data-commits="@_answered" data-group="@Group" data-list-id="@ListId" data-item-size="@ItemSizeText"
+        data-commits="@_answered" data-group="@MoveGroup" data-list-id="@MoveListId" data-item-size="@ItemSizeText"
         data-row="@Row" data-wrap="@Wrap"
         class="@ClassNames.Join("tb-sortable__list", Items.Count == 0 ? "tb-sortable__list--empty" : null)">
         @{
@@ -42,8 +42,8 @@
                 @((RenderFragment)(handle => MoveHandle.Add(handle, 0, HandleLabel(item), at, Items.Count, Disabled,
                     Labels, Localizer, (to, args) => UserMoveAsync(id, to, args.Detail > 0 ? "pointer" : "keyboard"),
                     _menuChecks, keys[at],
-                    CanMove is null ? null : to => Mover.CheckAsync(Items, at, to, CanMove, ListId),
-                    Group is null ? null : () => MoveTargets(id), HandleHint)))
+                    CanMove is null ? null : to => Mover.CheckAsync(Items, at, to, CanMove, MoveListId),
+                    MoveGroup is null ? null : () => MoveTargets(id), HandleHint)))
                 <div class="tb-sortable__content">@ItemTemplate(item)</div>
             </li>
         }

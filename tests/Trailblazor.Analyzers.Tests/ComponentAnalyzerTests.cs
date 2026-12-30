@@ -1869,6 +1869,10 @@ public class ComponentAnalyzerTests
         "TbTreeView has no IsSelectable parameter, which was renamed. Write ItemSelectable.")]
     [InlineData("TbAppShell", "MenuLabel",
         "TbAppShell has no MenuLabel parameter, which was renamed. Write Labels.Menu.")]
+    [InlineData("TbSortable<string>", "Group",
+        "TbSortable has no Group parameter, which was renamed. Write MoveGroup.")]
+    [InlineData("TbSortable<string>", "ListId",
+        "TbSortable has no ListId parameter, which was renamed. Write MoveListId.")]
     public async Task ComponentAnalyzer_ShouldReportRenamedParameter_WhenAnAttributeHasAParametersOldName(
         string component, string attribute, string expected)
     {

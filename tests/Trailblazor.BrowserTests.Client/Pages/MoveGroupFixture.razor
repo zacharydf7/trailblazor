@@ -4,7 +4,7 @@
    Fill water. Below them, a list and an empty virtualized grid share a group of their own. *@
 <div style="display: flex; gap: 1rem; align-items: flex-start; padding: 1rem">
     <section style="inline-size: 14rem">
-        <TbSortable TItem="Chore" Items="_unassigned" Label="Unassigned" Group="crew" ListId="unassigned"
+        <TbSortable TItem="Chore" Items="_unassigned" Label="Unassigned" MoveGroup="crew" MoveListId="unassigned"
                     ItemLabel="chore => chore.Name" KeySelector="chore => chore.Name" OnMove="Move"
                     CanMove="CheckAsync">
             <ItemTemplate>@context.Name</ItemTemplate>
@@ -22,7 +22,7 @@
 </div>
 <div style="display: flex; gap: 1rem; align-items: flex-start; padding: 1rem">
     <section style="inline-size: 14rem">
-        <TbSortable TItem="Chore" Items="_spare" Label="Spare" Group="spare" ListId="spare"
+        <TbSortable TItem="Chore" Items="_spare" Label="Spare" MoveGroup="spare" MoveListId="spare"
                     ItemLabel="chore => chore.Name" KeySelector="chore => chore.Name" OnMove="Move">
             <ItemTemplate>@context.Name</ItemTemplate>
         </TbSortable>

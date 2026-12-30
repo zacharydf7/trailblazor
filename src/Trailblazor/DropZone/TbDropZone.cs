@@ -37,10 +37,9 @@ public sealed partial class TbDropZone<TItem> : TbComponentBase, IDropZone<TItem
     [Parameter, EditorRequired]
     public string Label { get; set; } = "";
 
-    /// <summary>The group whose lists' items can move into the zone: the <c>Group</c> of
-    /// <see cref="TbSortable{TItem}"/> lists, or the <c>MoveGroup</c> of data grids, Kanban boards and tree views.
-    /// Left and Right on a sortable list's handle pass over the zone, which the handle's menu reaches
-    /// instead.</summary>
+    /// <summary>The group whose lists' items can move into the zone: the <c>MoveGroup</c> of
+    /// <see cref="TbSortable{TItem}"/> lists, data grids, Kanban boards and tree views. Left and Right on a sortable
+    /// list's handle pass over the zone, which the handle's menu reaches instead.</summary>
     [Parameter, EditorRequired]
     public string? MoveGroup { get; set; }
 

@@ -22,10 +22,10 @@ public class TbSortableGroupTests : BunitContext
     public void Render_ShouldNameWhatIsMissing_WhenAGroupHasNoListId()
     {
         var error = Assert.Throws<InvalidOperationException>(() => Render<TbSortable<string>>(parameters => parameters
-            .Add(list => list.Items, _todo).Add(list => list.Label, "To do").Add(list => list.Group, "board")
+            .Add(list => list.Items, _todo).Add(list => list.Label, "To do").Add(list => list.MoveGroup, "board")
             .Add(list => list.ItemTemplate, task => builder => builder.AddContent(0, task))));
 
-        Assert.Contains("needs a ListId", error.Message);
+        Assert.Contains("needs a MoveListId", error.Message);
     }
 
     [Fact]
@@ -36,7 +36,7 @@ public class TbSortableGroupTests : BunitContext
         var error = Assert.Throws<InvalidOperationException>(() =>
             Render<TbSortable<string>>(parameters => Column(parameters, "todo", "Also to do", _done)));
 
-        Assert.Contains("shares its ListId", error.Message);
+        Assert.Contains("shares its MoveListId", error.Message);
     }
 
     [Fact]
@@ -200,7 +200,7 @@ public class TbSortableGroupTests : BunitContext
     {
         var cut = RenderBoard();
 
-        cut.FindComponents<TbSortable<string>>()[1].Render(parameters => parameters.Add(list => list.Group, null));
+        cut.FindComponents<TbSortable<string>>()[1].Render(parameters => parameters.Add(list => list.MoveGroup, null));
 
         Assert.DoesNotContain(cut.DrawMenus().FindAll(".tb-sortable")[0].QuerySelectorAll("[role=menuitem]"),
             choice => choice.TextContent.Trim() == "Move to Done");
@@ -246,7 +246,7 @@ public class TbSortableGroupTests : BunitContext
 
     private static void Column(ComponentParameterCollectionBuilder<TbSortable<string>> parameters, string id,
         string label, List<string> tasks) => parameters.Add(list => list.Items, tasks).Add(list => list.Label, label)
-        .Add(list => list.Group, "board").Add(list => list.ListId, id)
+        .Add(list => list.MoveGroup, "board").Add(list => list.MoveListId, id)
         .Add(list => list.ItemTemplate, task => content => content.AddContent(0, task));
 
     private void Column(RenderTreeBuilder builder, int sequence, string id, string label, List<string> tasks,
@@ -255,8 +255,8 @@ public class TbSortableGroupTests : BunitContext
         builder.OpenComponent<TbSortable<string>>(sequence);
         builder.AddComponentParameter(sequence + 1, nameof(TbSortable<string>.Items), tasks);
         builder.AddComponentParameter(sequence + 2, nameof(TbSortable<string>.Label), label);
-        builder.AddComponentParameter(sequence + 3, nameof(TbSortable<string>.Group), "board");
-        builder.AddComponentParameter(sequence + 4, nameof(TbSortable<string>.ListId), id);
+        builder.AddComponentParameter(sequence + 3, nameof(TbSortable<string>.MoveGroup), "board");
+        builder.AddComponentParameter(sequence + 4, nameof(TbSortable<string>.MoveListId), id);
         builder.AddComponentParameter(sequence + 5, nameof(TbSortable<string>.ItemTemplate),
             (RenderFragment<string>)(task => content => content.AddContent(0, task)));
         builder.AddComponentParameter(sequence + 6, nameof(TbSortable<string>.CanMove), canMove);

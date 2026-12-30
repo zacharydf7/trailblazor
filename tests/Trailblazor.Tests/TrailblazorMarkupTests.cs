@@ -2749,8 +2749,8 @@ public class TrailblazorMarkupTests : BunitContext
             builder.OpenComponent<TbSortable<string>>(sequence);
             builder.AddComponentParameter(sequence + 1, nameof(TbSortable<string>.Items), tasks);
             builder.AddComponentParameter(sequence + 2, nameof(TbSortable<string>.Label), label);
-            builder.AddComponentParameter(sequence + 3, nameof(TbSortable<string>.Group), "board");
-            builder.AddComponentParameter(sequence + 4, nameof(TbSortable<string>.ListId), label);
+            builder.AddComponentParameter(sequence + 3, nameof(TbSortable<string>.MoveGroup), "board");
+            builder.AddComponentParameter(sequence + 4, nameof(TbSortable<string>.MoveListId), label);
             builder.AddComponentParameter(sequence + 5, nameof(TbSortable<string>.ItemTemplate),
                 (RenderFragment<string>)(task => content => content.AddContent(0, task)));
             builder.AddComponentParameter(sequence + 6, nameof(TbSortable<string>.OnMove),
@@ -2859,8 +2859,8 @@ public class TrailblazorMarkupTests : BunitContext
             builder.OpenComponent<TbSortable<string>>(sequence);
             builder.AddComponentParameter(sequence + 1, nameof(TbSortable<string>.Items), tasks);
             builder.AddComponentParameter(sequence + 2, nameof(TbSortable<string>.Label), label);
-            builder.AddComponentParameter(sequence + 3, nameof(TbSortable<string>.Group), "board");
-            builder.AddComponentParameter(sequence + 4, nameof(TbSortable<string>.ListId), label);
+            builder.AddComponentParameter(sequence + 3, nameof(TbSortable<string>.MoveGroup), "board");
+            builder.AddComponentParameter(sequence + 4, nameof(TbSortable<string>.MoveListId), label);
             builder.AddComponentParameter(sequence + 5, nameof(TbSortable<string>.ItemTemplate),
                 (RenderFragment<string>)(task => content => content.AddContent(0, task)));
             builder.AddComponentParameter(sequence + 6, nameof(TbSortable<string>.OnMove),

@@ -3,11 +3,10 @@ using Microsoft.AspNetCore.Components;
 namespace Trailblazor;
 
 // The sortable lists, data grids, tree views and drop zones on a page that share a group, so an item can move from one
-// to another. Each has a ListId, which TbSortable requires in a group, as the grid, the tree and the zone do their
-// MoveListId. Lists are offered in their handles' menus in the order a board gives with Own, such as a Kanban's
-// columns, or else in the order they first joined, and the others redraw when one joins or leaves, so their menus stay
-// current. A board owns some lists of the group, which it sizes and counts, and gives them again before they draw,
-// since the group forgets them once its last list leaves.
+// to another. Each has a ListId, the MoveListId a component in a group must have. Lists are offered in their handles'
+// menus in the order a board gives with Own, such as a Kanban's columns, or else in the order they first joined, and
+// the others redraw when one joins or leaves, so their menus stay current. A board owns some lists of the group, which
+// it sizes and counts, and gives them again before they draw, since the group forgets them once its last list leaves.
 internal sealed class SortableGroups
 {
     private readonly Dictionary<string, List<ISortableGroupMember>> _groups = [];

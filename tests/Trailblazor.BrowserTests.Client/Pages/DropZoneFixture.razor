@@ -4,7 +4,7 @@
    the zones, so Right on a photo's handle passes over them to reach it. *@
 <div style="display: flex; gap: 1rem; align-items: flex-start; padding: 1rem">
     <section style="inline-size: 14rem">
-        <TbSortable TItem="string" Items="_photos" Label="Photos" Group="desk" ListId="photos" OnMove="Move">
+        <TbSortable TItem="string" Items="_photos" Label="Photos" MoveGroup="desk" MoveListId="photos" OnMove="Move">
             <ItemTemplate>@context</ItemTemplate>
         </TbSortable>
         <output data-testid="photos">@string.Join(", ", _photos)</output>
@@ -23,7 +23,7 @@
         <output data-testid="trash">@string.Join(", ", _trash)</output>
     </section>
     <section style="inline-size: 14rem">
-        <TbSortable TItem="string" Items="_archive" Label="Archive" Group="desk" ListId="archive" OnMove="Move">
+        <TbSortable TItem="string" Items="_archive" Label="Archive" MoveGroup="desk" MoveListId="archive" OnMove="Move">
             <ItemTemplate>@context</ItemTemplate>
             <EmptyContent>Nothing archived</EmptyContent>
         </TbSortable>

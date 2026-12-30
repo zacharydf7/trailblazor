@@ -5,7 +5,7 @@ namespace Trailblazor;
 
 // Hears drags and move keys from sortable.js, so the public components needn't expose [JSInvokable] methods. Items are
 // named by their key's id, not their place, since a key pressed before the last move shows would name a stale place.
-// Only a sortable list in a group hears moves to another list, named by its ListId, and only one that draws just the
+// Only a sortable list in a group hears moves to another list, named by its id, and only one that draws just the
 // items near the view hears the view and the item the browser holds, and only a tree grid hears rows dropped before,
 // inside or after another.
 internal sealed class SortableEvents(Func<Exception, Task> onException,

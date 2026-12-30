@@ -3,8 +3,8 @@
     {
         <TbStack Gap="2" Style="inline-size: 14rem">
             <TbText TextStyle="TextStyle.Label">@column.Name</TbText>
-            <TbSortable TItem="string" Items="column.Trails" Label="@column.Name" Group="trip" ListId="@column.Id"
-                        OnMove="Move" CanMove="CheckAsync">
+            <TbSortable TItem="string" Items="column.Trails" Label="@column.Name" MoveGroup="trip"
+                        MoveListId="@column.Id" OnMove="Move" CanMove="CheckAsync">
                 <ItemTemplate>@context</ItemTemplate>
                 <EmptyContent>No trails yet</EmptyContent>
             </TbSortable>
@@ -20,7 +20,7 @@
         new("hiked", "Hiked", []),
     ];
 
-    // One handler serves every column: FromList and ToList are the columns' ListIds.
+    // One handler serves every column: FromList and ToList are the columns' MoveListIds.
     private void Move(SortableMove<string> move) => move.ApplyBetween(Trails(move.FromList), Trails(move.ToList));
 
     private List<string> Trails(string? id) => _columns.Single(column => column.Id == id).Trails;

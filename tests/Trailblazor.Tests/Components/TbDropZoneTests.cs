@@ -293,8 +293,8 @@ public class TbDropZoneTests : BunitContext
             builder.OpenComponent<TbSortable<string>>(0);
             builder.AddComponentParameter(1, nameof(TbSortable<string>.Items), Photos);
             builder.AddComponentParameter(2, nameof(TbSortable<string>.Label), "Photos");
-            builder.AddComponentParameter(3, nameof(TbSortable<string>.Group), "desk");
-            builder.AddComponentParameter(4, nameof(TbSortable<string>.ListId), "photos");
+            builder.AddComponentParameter(3, nameof(TbSortable<string>.MoveGroup), "desk");
+            builder.AddComponentParameter(4, nameof(TbSortable<string>.MoveListId), "photos");
             builder.AddComponentParameter(5, nameof(TbSortable<string>.ItemTemplate),
                 (RenderFragment<string>)(photo => content => content.AddContent(0, photo)));
             builder.AddComponentParameter(6, nameof(TbSortable<string>.OnMove),

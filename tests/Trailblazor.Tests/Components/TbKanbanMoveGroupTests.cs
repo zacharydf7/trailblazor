@@ -401,8 +401,8 @@ public class TbKanbanMoveGroupTests : BunitContext
         builder.OpenComponent<TbSortable<string>>(sequence);
         builder.AddComponentParameter(sequence + 1, nameof(TbSortable<string>.Items), _backlog);
         builder.AddComponentParameter(sequence + 2, nameof(TbSortable<string>.Label), "Backlog");
-        builder.AddComponentParameter(sequence + 3, nameof(TbSortable<string>.Group), "work");
-        builder.AddComponentParameter(sequence + 4, nameof(TbSortable<string>.ListId), listId);
+        builder.AddComponentParameter(sequence + 3, nameof(TbSortable<string>.MoveGroup), "work");
+        builder.AddComponentParameter(sequence + 4, nameof(TbSortable<string>.MoveListId), listId);
         builder.AddComponentParameter(sequence + 5, nameof(TbSortable<string>.ItemTemplate),
             (RenderFragment<string>)(task => content => content.AddContent(0, task)));
         builder.AddComponentParameter(sequence + 6, nameof(TbSortable<string>.OnMove), onMove ?? OnMove);

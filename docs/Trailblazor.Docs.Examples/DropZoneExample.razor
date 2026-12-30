@@ -1,7 +1,8 @@
 <TbStack Row Gap="4" Wrap Align="Align.Start">
     <TbStack Gap="2" Style="inline-size: 16rem">
         <TbText TextStyle="TextStyle.Label">Photos</TbText>
-        <TbSortable TItem="string" Items="_photos" Label="Photos" Group="cover-photo" ListId="photos" OnMove="Move">
+        <TbSortable TItem="string" Items="_photos" Label="Photos" MoveGroup="cover-photo" MoveListId="photos"
+                    OnMove="Move">
             <ItemTemplate>@context</ItemTemplate>
             <EmptyContent>Every photo is in use</EmptyContent>
         </TbSortable>

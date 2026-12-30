@@ -2,8 +2,8 @@
     <TbStack Gap="4">
         <TbStack Gap="2">
             <TbText TextStyle="TextStyle.Label">Volunteers</TbText>
-            <TbSortable TItem="string" Items="_volunteers" Label="Volunteers" Row Wrap Group="patrol"
-                        ListId="volunteers" OnMove="Move">
+            <TbSortable TItem="string" Items="_volunteers" Label="Volunteers" Row Wrap MoveGroup="patrol"
+                        MoveListId="volunteers" OnMove="Move">
                 <ItemTemplate>@context</ItemTemplate>
                 <EmptyContent>Everyone has a shift</EmptyContent>
             </TbSortable>

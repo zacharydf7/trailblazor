@@ -13,9 +13,8 @@ namespace Trailblazor;
 public sealed record TreeMove<TItem>(IReadOnlyList<TItem> Items, TItem? Target, TreeMovePosition Position)
 {
     /// <summary>The <see cref="TbTreeView{TItem, TKey}.MoveListId"/> of the tree the items leave, or the
-    /// <c>ListId</c> or <c>MoveListId</c> of the other list they leave, or a Kanban column's
-    /// <c>{MoveListId}/{column id}</c>, or null for a tree without one. It differs from
-    /// <see cref="ToList"/> when an item comes from another list of the tree's
+    /// <c>MoveListId</c> of the other list they leave, or a Kanban column's <c>{MoveListId}/{column id}</c>, or null
+    /// for a tree without one. It differs from <see cref="ToList"/> when an item comes from another list of the tree's
     /// <see cref="TbTreeView{TItem, TKey}.MoveGroup"/>: remove it from that list as you put it in the tree.</summary>
     public string? FromList { get; init; }
 

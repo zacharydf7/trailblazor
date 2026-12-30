@@ -311,8 +311,8 @@ public class TbTreeViewMoveGroupTests : BunitContext
             builder.OpenComponent<TbSortable<Stop>>(0);
             builder.AddComponentParameter(1, nameof(TbSortable<Stop>.Items), new Stop[] { new("Creek") });
             builder.AddComponentParameter(2, nameof(TbSortable<Stop>.Label), "Planned");
-            builder.AddComponentParameter(3, nameof(TbSortable<Stop>.Group), "stops");
-            builder.AddComponentParameter(4, nameof(TbSortable<Stop>.ListId), "planned");
+            builder.AddComponentParameter(3, nameof(TbSortable<Stop>.MoveGroup), "stops");
+            builder.AddComponentParameter(4, nameof(TbSortable<Stop>.MoveListId), "planned");
             builder.AddComponentParameter(5, nameof(TbSortable<Stop>.ItemLabel), (Func<Stop, string>)(stop => stop.Id));
             builder.AddComponentParameter(6, nameof(TbSortable<Stop>.ItemTemplate),
                 (RenderFragment<Stop>)(stop => content => content.AddContent(0, stop.Id)));
@@ -625,8 +625,8 @@ public class TbTreeViewMoveGroupTests : BunitContext
         builder.OpenComponent<TbSortable<Trail>>(sequence);
         builder.AddComponentParameter(sequence + 1, nameof(TbSortable<Trail>.Items), _wishlist);
         builder.AddComponentParameter(sequence + 2, nameof(TbSortable<Trail>.Label), "Wishlist");
-        builder.AddComponentParameter(sequence + 3, nameof(TbSortable<Trail>.Group), "hikes");
-        builder.AddComponentParameter(sequence + 4, nameof(TbSortable<Trail>.ListId), "wishlist");
+        builder.AddComponentParameter(sequence + 3, nameof(TbSortable<Trail>.MoveGroup), "hikes");
+        builder.AddComponentParameter(sequence + 4, nameof(TbSortable<Trail>.MoveListId), "wishlist");
         builder.AddComponentParameter(sequence + 5, nameof(TbSortable<Trail>.ItemLabel),
             (Func<Trail, string>)(trail => trail.Name));
         builder.AddComponentParameter(sequence + 6, nameof(TbSortable<Trail>.ItemTemplate),

@@ -12,6 +12,10 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 
 ### Renamed and removed
 
+#### 2027-01-01
+
+- TbSortable.Group and ListId → TbSortable.MoveGroup and MoveListId, as on TbDataGrid, TbTreeView, TbKanban and TbDropZone (#1190)
+
 #### 2026-12-10
 
 - The packages with Microsoft.AspNetCore.Components.Web 10.0.14 or later → 10.0.16 or later, since earlier 10.0 versions bring in Microsoft.Extensions.Validation with a denial-of-service vulnerability (CVE-2026-136568), which restore reports as an error under warnings-as-errors; an app updates its own ASP.NET Core package references, such as those the dotnet new template wrote, to 10.0.16, and the template now writes 10.0.16

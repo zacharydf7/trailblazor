@@ -36,6 +36,8 @@ internal static class Renames
         ("Trailblazor.TbTour", "StepChanged", "ActiveIndexChanged"),
         ("Trailblazor.TbSortable`1", "ItemKey", "KeySelector"),
         ("Trailblazor.TbSortable`1", "ItemText", "ItemLabel"),
+        ("Trailblazor.TbSortable`1", "Group", "MoveGroup"),
+        ("Trailblazor.TbSortable`1", "ListId", "MoveListId"),
         ("Trailblazor.TbColumn`2", "Cell", "CellTemplate"),
         ("Trailblazor.TbTemplateColumn`1", "Cell", "CellTemplate"),
         ("Trailblazor.TbCalendar`1", "DayContent", "DayTemplate"),

@@ -5,8 +5,8 @@
     @foreach (var column in _columns)
     {
         <section style="inline-size: 14rem">
-            <TbSortable TItem="string" Items="column.Tasks" Label="@column.Name" Group="board" ListId="@column.Id"
-                        OnMove="Move" CanMove="CheckAsync">
+            <TbSortable TItem="string" Items="column.Tasks" Label="@column.Name" MoveGroup="board"
+                        MoveListId="@column.Id" OnMove="Move" CanMove="CheckAsync">
                 <ItemTemplate>@context</ItemTemplate>
             </TbSortable>
             <output data-testid="@column.Id">@string.Join(", ", column.Tasks)</output>

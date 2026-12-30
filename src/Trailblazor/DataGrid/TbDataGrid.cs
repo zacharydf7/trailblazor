@@ -756,24 +756,23 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     public Func<SortableMove<TItem>, Task<MoveCheck>>? CanMove { get; set; }
 
     /// <summary>A name shared with the <see cref="TbSortable{TItem}"/> lists and other grids that rows move between,
-    /// as a sortable's <see cref="TbSortable{TItem}.Group"/> is, such as an unassigned list beside an assigned grid,
-    /// and each open column of a <see cref="TbKanban{TItem}"/> and each <see cref="TbTreeView{TItem, TKey}"/> with
-    /// that <c>MoveGroup</c>, which checks and raises a row moved into it as a <see cref="TreeMove{TItem}"/>. A row
-    /// moves to another list of the group by a drag or from its handle's menu, which lists the others. A move is
-    /// checked with <see cref="CanMove"/> and raised on <see cref="OnMove"/> of the list it goes to, not the one it
-    /// leaves, with <see cref="SortableMove{TItem}.FromList"/> and <see cref="SortableMove{TItem}.ToList"/> naming the
-    /// two; apply it to both with <see cref="SortableMove{TItem}.ApplyBetween"/>. The lists must have the same item
-    /// type. Needs a <see cref="MoveListId"/> and an <see cref="AriaLabel"/>, which names the grid in the other lists'
-    /// menus and in what is read out. Rows move to and from the grid only while they can move within it: with an
+    /// such as an unassigned list beside an assigned grid, and with each open column of a <see cref="TbKanban{TItem}"/>
+    /// and each <see cref="TbTreeView{TItem, TKey}"/> with that <c>MoveGroup</c>, which checks and raises a row moved
+    /// into it as a <see cref="TreeMove{TItem}"/>. A row moves to another list of the group by a drag or from its
+    /// handle's menu, which lists the others. A move is checked with <see cref="CanMove"/> and raised on
+    /// <see cref="OnMove"/> of the list it goes to, not the one it leaves, with
+    /// <see cref="SortableMove{TItem}.FromList"/> and <see cref="SortableMove{TItem}.ToList"/> naming the two; apply it
+    /// to both with <see cref="SortableMove{TItem}.ApplyBetween"/>. The lists must have the same item type. Needs a
+    /// <see cref="MoveListId"/> and an <see cref="AriaLabel"/>, which names the grid in the other lists' menus and in
+    /// what is read out. Rows move to and from the grid only while they can move within it: with an
     /// <see cref="OnMove"/> and <see cref="Items"/>, unsorted, unfiltered and ungrouped. A tree grid can't join one.
     /// </summary>
     [Parameter]
     public string? MoveGroup { get; set; }
 
     /// <summary>Names this grid in a move's <see cref="SortableMove{TItem}.FromList"/> and
-    /// <see cref="SortableMove{TItem}.ToList"/>, such as <c>"assigned"</c>, as a sortable's
-    /// <see cref="TbSortable{TItem}.ListId"/> does. Required with a <see cref="MoveGroup"/>, and unique within it. A
-    /// move within the grid names it as both ends.</summary>
+    /// <see cref="SortableMove{TItem}.ToList"/>, such as <c>"assigned"</c>. Required with a <see cref="MoveGroup"/>,
+    /// and unique within it. A move within the grid names it as both ends.</summary>
     [Parameter]
     public string? MoveListId { get; set; }
 

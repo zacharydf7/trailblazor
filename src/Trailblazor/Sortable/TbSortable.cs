@@ -63,8 +63,8 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
     public Func<TItem, object>? KeySelector { get; set; }
 
     /// <summary>Raised when the user moves an item; apply it to <see cref="Items"/>, as
-    /// <see cref="SortableMove{TItem}.ApplyTo"/> does. A move from another list of the <see cref="Group"/> is raised
-    /// here, on the list it goes to, and not on the list it leaves; apply it to both with
+    /// <see cref="SortableMove{TItem}.ApplyTo"/> does. A move from another list of the <see cref="MoveGroup"/> is
+    /// raised here, on the list it goes to, and not on the list it leaves; apply it to both with
     /// <see cref="SortableMove{TItem}.ApplyBetween"/>.</summary>
     [Parameter]
     public EventCallback<SortableMove<TItem>> OnMove { get; set; }
@@ -72,34 +72,32 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
     /// <summary>Asked while an item is dragged over a place, before a move is made, and as an item's handle menu
     /// opens, about the place each of Move up, Move down, Move to start and Move to end goes; the menu turns off a
     /// refused move without saying why. A refusal's reason shows beside the drop and is read out when a move is tried.
-    /// A move from another list of the <see cref="Group"/> is checked here, on the list it goes to, and not on the list
-    /// it leaves.</summary>
+    /// A move from another list of the <see cref="MoveGroup"/> is checked here, on the list it goes to, and not on the
+    /// list it leaves.</summary>
     [Parameter]
     public Func<SortableMove<TItem>, Task<MoveCheck>>? CanMove { get; set; }
 
-    /// <summary>A name shared by the lists an item can move between, such as a board's columns. An item moves to another
-    /// list in its group by a drag, by Left or Right on its handle, or from its handle's menu, and
-    /// <see cref="ListId"/> tells the lists apart in <see cref="OnMove"/>. A <see cref="TbDataGrid{TItem}"/> with the
-    /// same <see cref="TbDataGrid{TItem}.MoveGroup"/> is one of the lists too, and so is each open column of a
-    /// <see cref="TbKanban{TItem}"/> with that <see cref="TbKanban{TItem}.MoveGroup"/>. A
-    /// <see cref="TbTreeView{TItem, TKey}"/> with that <c>MoveGroup</c> is one list too, which Left and Right pass
-    /// over; it checks and raises an item moved into it as a <see cref="TreeMove{TItem}"/>. A
+    /// <summary>A name shared by the lists an item can move between, such as a board's columns. An item moves to
+    /// another list in its group by a drag, by Left or Right on its handle, or from its handle's menu, and
+    /// <see cref="MoveListId"/> tells the lists apart in <see cref="OnMove"/>. A <see cref="TbDataGrid{TItem}"/> with
+    /// the same <c>MoveGroup</c> is one of the lists too, and so is each open column of a <see cref="TbKanban{TItem}"/>
+    /// with it. A <see cref="TbTreeView{TItem, TKey}"/> with that <c>MoveGroup</c> is one list too, which Left and
+    /// Right pass over; it checks and raises an item moved into it as a <see cref="TreeMove{TItem}"/>. A
     /// <see cref="TbDropZone{TItem}"/> with that <c>MoveGroup</c> takes one item at a time, which Left and Right pass
     /// over too; its <c>Accepts</c> and <c>OnMove</c> answer for an item moved into it. The lists must have the same
-    /// item type.
-    /// </summary>
+    /// item type.</summary>
     [Parameter]
-    public string? Group { get; set; }
+    public string? MoveGroup { get; set; }
 
     /// <summary>Names this list in a move's <see cref="SortableMove{TItem}.FromList"/> and
-    /// <see cref="SortableMove{TItem}.ToList"/>, such as a column's id. Required with a <see cref="Group"/>, and unique
-    /// within it.</summary>
+    /// <see cref="SortableMove{TItem}.ToList"/>, such as a column's id. Required with a <see cref="MoveGroup"/>, and
+    /// unique within it.</summary>
     [Parameter]
-    public string? ListId { get; set; }
+    public string? MoveListId { get; set; }
 
     /// <summary>Lays the items out in a row instead of a column, such as tags or thumbnails. A drag points to the
-    /// nearest item, Left and Right move an item one place in reading order, and in a <see cref="Group"/> Up and Down
-    /// move it to the previous or next list.</summary>
+    /// nearest item, Left and Right move an item one place in reading order, and in a <see cref="MoveGroup"/> Up and
+    /// Down move it to the previous or next list.</summary>
     [Parameter]
     public bool Row { get; set; }
 
@@ -140,7 +138,7 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
     [Inject]
     private SortableGroups Groups { get; set; } = default!;
 
-    // The group this list last joined, so a new Group leaves the old one.
+    // The group this list last joined, so a new MoveGroup leaves the old one.
     private string? _joined;
 
     private ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
@@ -152,7 +150,7 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
     /// Returns whether the item moved.</summary>
     public async Task<bool> MoveAsync(int from, int to)
     {
-        var moved = await Mover.MoveAsync(() => Items, from, to, CanMove, OnMove, TextOf, Labels.Moved, ListId);
+        var moved = await Mover.MoveAsync(() => Items, from, to, CanMove, OnMove, TextOf, Labels.Moved, MoveListId);
         if (moved)
         {
             StateHasChanged();
@@ -169,15 +167,15 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
             throw new InvalidOperationException($"{nameof(TbSortable<TItem>)} needs an {nameof(ItemTemplate)}.");
         }
 
-        if (Group is not null && string.IsNullOrEmpty(ListId))
+        if (MoveGroup is not null && string.IsNullOrEmpty(MoveListId))
         {
-            throw new InvalidOperationException($"{nameof(TbSortable<TItem>)} in a {nameof(Group)} needs a "
-                + $"{nameof(ListId)}, which names it in moves between the group's lists.");
+            throw new InvalidOperationException($"{nameof(TbSortable<TItem>)} in a {nameof(MoveGroup)} needs a "
+                + $"{nameof(MoveListId)}, which names it in moves between the group's lists.");
         }
 
-        _joined = Groups.Rejoin(_joined, Group, this, () => new InvalidOperationException(
-            $"{nameof(TbSortable<TItem>)} \"{ListId}\" shares its {nameof(ListId)} with another list of the group "
-            + $"\"{Group}\"; give each list its own."));
+        _joined = Groups.Rejoin(_joined, MoveGroup, this, () => new InvalidOperationException(
+            $"{nameof(TbSortable<TItem>)} \"{MoveListId}\" shares its {nameof(MoveListId)} with another list of the "
+            + $"group \"{MoveGroup}\"; give each list its own."));
     }
 
     /// <inheritdoc />
@@ -224,7 +222,7 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
     }
 
     // The board that owns this list, such as a Kanban whose column it is.
-    private ISortableBoard? Board => Groups.BoardOf(Group, ListId);
+    private ISortableBoard? Board => Groups.BoardOf(MoveGroup, MoveListId);
 
     // A board sets the height of every item in its lists, which then draw only the items near the view.
     private float? ItemSize => Board?.ItemSize;
@@ -301,9 +299,11 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
     private string TextOf(TItem item) => ItemLabel?.Invoke(item) ?? item?.ToString() ?? "";
 
     // The other lists of this list's group that take its items, data grids and tree views included.
-    private IEnumerable<IMoveList<TItem>> Peers => Groups.Peers(Group, this);
+    private IEnumerable<IMoveList<TItem>> Peers => Groups.Peers(MoveGroup, this);
 
     private IMoveList<TItem>? Peer(string listId) => Peers.FirstOrDefault(list => list.ListId == listId);
+
+    string? ISortableGroupMember.ListId => MoveListId;
 
     string IMoveList<TItem>.MoveLabel => Label;
 
@@ -333,7 +333,7 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
             args.Detail > 0 ? "pointer" : "keyboard", follow: true));
 
     // A plain column's handle takes the hint MoveHandle gives every handle.
-    private string? HandleHint => Group is not null ? Labels.GroupHint ?? Labels.Hint
+    private string? HandleHint => MoveGroup is not null ? Labels.GroupHint ?? Labels.Hint
             ?? Localizer[Row ? TbStrings.SortableRowGroupHint : TbStrings.SortableGroupHint]
         : Row ? Labels.Hint ?? Localizer[TbStrings.SortableRowHint] : null;
 
@@ -342,7 +342,7 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
 
     private Task<MoveCheck> OnDragOverAsync(string id, string targetId, bool before) =>
         !Disabled && ItemMover<TItem>.DropIndex(IndexOf(id), IndexOf(targetId), before) is { } to
-            ? Mover.CheckAsync(Items, IndexOf(id), to, CanMove, ListId) : Task.FromResult(new MoveCheck(false));
+            ? Mover.CheckAsync(Items, IndexOf(id), to, CanMove, MoveListId) : Task.FromResult(new MoveCheck(false));
 
     private Task OnDropAsync(string id, string targetId, bool before) =>
         ItemMover<TItem>.DropIndex(IndexOf(id), IndexOf(targetId), before) is { } to
@@ -354,15 +354,15 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
 
     private Task<MoveCheck> OnDragOverListAsync(string id, string listId, string? targetId,
         TreeMovePosition position) => !Disabled && Peer(listId) is { } peer
-        ? ItemMover<TItem>.CheckAsync(Items, IndexOf(id), ListId, peer, new(targetId, position), Keeps(peer))
+        ? ItemMover<TItem>.CheckAsync(Items, IndexOf(id), MoveListId, peer, new(targetId, position), Keeps(peer))
         : Task.FromResult(new MoveCheck(false));
 
     // Whether a move to peer takes the item off this list's board.
     private bool LeavesBoard(IMoveList<TItem> peer) =>
-        Board is { } board && Groups.BoardOf(Group, peer.ListId) != board;
+        Board is { } board && Groups.BoardOf(MoveGroup, peer.ListId) != board;
 
     // Why this list's board holds an item back from peer by its own limits, before peer is asked, or null.
-    private string? Keeps(IMoveList<TItem> peer) => LeavesBoard(peer) ? Board!.Keeps(ListId!, peer.ListId) : null;
+    private string? Keeps(IMoveList<TItem> peer) => LeavesBoard(peer) ? Board!.Keeps(MoveListId!, peer.ListId) : null;
 
     private Task OnDropListAsync(string id, string listId, string? targetId, TreeMovePosition position) =>
         Peer(listId) is { } peer
@@ -382,8 +382,8 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
         try
         {
             _refused = false;
-            IReadOnlyList<string> broken = LeavesBoard(peer) ? Board!.Breaks(ListId!, peer.ListId) : [];
-            if (Disabled || !await Mover.TransferAsync(() => Items, from, ListId, peer, spot, Keeps(peer), follow,
+            IReadOnlyList<string> broken = LeavesBoard(peer) ? Board!.Breaks(MoveListId!, peer.ListId) : [];
+            if (Disabled || !await Mover.TransferAsync(() => Items, from, MoveListId, peer, spot, Keeps(peer), follow,
                 TextOf, Labels.MovedToList, input))
             {
                 CountRefusal();

@@ -84,7 +84,7 @@ public partial class TbKanban<TItem> : ISortableBoard
     public Func<SortableMove<TItem>, Task<MoveCheck>>? CanMove { get; set; }
 
     /// <summary>A name shared with the <see cref="TbSortable{TItem}"/> lists, data grids and other boards that cards
-    /// move between, as a sortable's <see cref="TbSortable{TItem}.Group"/> is, such as a backlog beside the board.
+    /// move between, such as a backlog beside the board.
     /// Each open column, or with <see cref="Lanes"/> each cell, is then a list of the group, named in the other lists'
     /// menus by its title, or a cell by its column and lane. A card moves to another list by a drag or from its
     /// handle's menu, and without lanes by Left in the first column or Right in the last to the list of the group

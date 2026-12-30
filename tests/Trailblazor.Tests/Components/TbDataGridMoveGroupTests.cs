@@ -57,7 +57,7 @@ public class TbDataGridMoveGroupTests : BunitContext
     public void Render_ShouldThrow_WhenTheGridSharesItsMoveListIdWithASortableListOfTheGroup()
     {
         Render<TbSortable<string>>(parameters => parameters.Add(list => list.Items, _todo)
-            .Add(list => list.Label, "To do").Add(list => list.Group, "work").Add(list => list.ListId, "todo")
+            .Add(list => list.Label, "To do").Add(list => list.MoveGroup, "work").Add(list => list.MoveListId, "todo")
             .Add(list => list.ItemTemplate, task => content => content.AddContent(0, task)));
 
         var error = Assert.Throws<InvalidOperationException>(() => Render<TbDataGrid<string>>(parameters => parameters
@@ -166,8 +166,8 @@ public class TbDataGridMoveGroupTests : BunitContext
             builder.OpenComponent<TbSortable<string>>(0);
             builder.AddComponentParameter(1, nameof(TbSortable<string>.Items), _todo);
             builder.AddComponentParameter(2, nameof(TbSortable<string>.Label), "To do");
-            builder.AddComponentParameter(3, nameof(TbSortable<string>.Group), "work");
-            builder.AddComponentParameter(4, nameof(TbSortable<string>.ListId), "todo");
+            builder.AddComponentParameter(3, nameof(TbSortable<string>.MoveGroup), "work");
+            builder.AddComponentParameter(4, nameof(TbSortable<string>.MoveListId), "todo");
             builder.AddComponentParameter(5, nameof(TbSortable<string>.ItemTemplate),
                 (RenderFragment<string>)(task => content => content.AddContent(0, task)));
             builder.AddComponentParameter(6, nameof(TbSortable<string>.OnMove), OnMoveOf("todo"));
@@ -248,7 +248,7 @@ public class TbDataGridMoveGroupTests : BunitContext
     {
         // Two roots, as two parts of a page that render at different times.
         var todo = Render<TbSortable<string>>(parameters => parameters.Add(list => list.Items, _todo)
-            .Add(list => list.Label, "To do").Add(list => list.Group, "work").Add(list => list.ListId, "todo")
+            .Add(list => list.Label, "To do").Add(list => list.MoveGroup, "work").Add(list => list.MoveListId, "todo")
             .Add(list => list.ItemTemplate, task => content => content.AddContent(0, task)));
         todo.DrawMenus();
 
@@ -278,8 +278,8 @@ public class TbDataGridMoveGroupTests : BunitContext
         builder.OpenComponent<TbSortable<string>>(0);
         builder.AddComponentParameter(1, nameof(TbSortable<string>.Items), _todo);
         builder.AddComponentParameter(2, nameof(TbSortable<string>.Label), "To do");
-        builder.AddComponentParameter(3, nameof(TbSortable<string>.Group), "work");
-        builder.AddComponentParameter(4, nameof(TbSortable<string>.ListId), "todo");
+        builder.AddComponentParameter(3, nameof(TbSortable<string>.MoveGroup), "work");
+        builder.AddComponentParameter(4, nameof(TbSortable<string>.MoveListId), "todo");
         builder.AddComponentParameter(5, nameof(TbSortable<string>.ItemTemplate),
             (RenderFragment<string>)(task => content => content.AddContent(0, task)));
         builder.AddComponentParameter(6, nameof(TbSortable<string>.OnMove), OnMove);

@@ -2,8 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace Trailblazor;
 
-// A grid with a MoveGroup exchanges rows with the sortable lists, other grids and tree views of that group, as a
-// sortable list exchanges items with the others of its Group.
+// A grid with a MoveGroup exchanges rows with the sortable lists, other grids and tree views of that group.
 public partial class TbDataGrid<TItem> : IFlatMoveList<TItem>
 {
     // The group this grid last joined, so a new MoveGroup leaves the old one.

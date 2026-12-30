@@ -24,8 +24,8 @@
 
     @foreach (var shelf in _shelves)
     {
-        <TbSortable TItem="string" Items="shelf.Books" Label="@shelf.Name" Row Group="shelves" ListId="@shelf.Id"
-                    OnMove="Move" Style="inline-size: max-content">
+        <TbSortable TItem="string" Items="shelf.Books" Label="@shelf.Name" Row MoveGroup="shelves"
+                    MoveListId="@shelf.Id" OnMove="Move" Style="inline-size: max-content">
             <ItemTemplate>@context</ItemTemplate>
         </TbSortable>
         <output data-testid="@shelf.Id">@string.Join(", ", shelf.Books)</output>

@@ -9571,7 +9571,7 @@ public static class ExampleCatalog
                 "To reorder rows with columns, use a [data grid](components/data-grid) with `OnMove`.",
                 "To reorder nested items, use a [tree view](components/tree-view) with `OnMove`.",
                 "For a place that takes one item, such as a slot or a trash target, add a "
-                    + "[drop zone](components/drop-zone) to the list's `Group`.",
+                    + "[drop zone](components/drop-zone) to the list's `MoveGroup`.",
             ],
             Related = ["data-grid", "tree-view", "drop-zone", "list"],
             RightToLeftKeys = "In a column, Left moves an item to the next list of its group, and Right to the one "
@@ -9583,9 +9583,9 @@ public static class ExampleCatalog
                     + "and turns off the moves within the list it refuses. `MoveAsync(from, to)` moves an item from "
                     + "the app's own buttons, such as Raise, with the same check and announcement.",
                     typeof(SortableExample)),
-                new("between-lists", "Between lists", "Lists with the same `Group` trade items, such as a board's "
-                    + "columns. `ListId` names each list, and a move's `FromList` and `ToList` say which lists it left "
-                    + "and joined, so one `OnMove` can serve them all, with `ApplyBetween(from, to)`. A move between "
+                new("between-lists", "Between lists", "Lists with the same `MoveGroup` trade items, such as a board's "
+                    + "columns. `MoveListId` names each list, and a move's `FromList` and `ToList` say which lists it "
+                    + "left and joined, so one `OnMove` can serve them all, with `ApplyBetween(from, to)`. A move between "
                     + "lists goes only to the `OnMove` and `CanMove` of the list the item goes to; here, Hiked refuses "
                     + "a trail that hasn't been planned.\n\n"
                     + "To move an item to another list:\n"
@@ -9596,7 +9596,7 @@ public static class ExampleCatalog
                     + "list.\n\n"
                     + "An empty list that shares a group keeps room for one item and has a dashed outline, so it "
                     + "shows where an item can be dropped.\n\n"
-                    + "Other components whose `MoveGroup` is the group take part too:\n"
+                    + "Other components with the same `MoveGroup` take part too:\n"
                     + "- A [Kanban board](components/kanban#move-group): each of its open columns is a list named by "
                     + "its title, or with `Lanes` each cell is, named by its column and lane.\n"
                     + "- A [tree view](components/tree-view#move-group): it is one list whose items land before, after "
@@ -9606,8 +9606,8 @@ public static class ExampleCatalog
                     + "it's dropped on it, offered in the handles' menus by its `Label`. Its own `Accepts` and "
                     + "`OnMove` answer for a move into it.",
                     typeof(SortableGroupExample)),
-                new("with-grid", "With a data grid", "A [data grid](components/data-grid#move-group) whose `MoveGroup` "
-                    + "is the list's `Group` takes part like another list, so a job moves between the open list and "
+                new("with-grid", "With a data grid", "A [data grid](components/data-grid#move-group) with the "
+                    + "list's `MoveGroup` takes part like another list, so a job moves between the open list and "
                     + "the crew's grid here. Drag it across, press Left or Right on a list item's handle, or choose "
                     + "the other list from a handle's menu. The grid's `MoveListId` names it in `FromList` and "
                     + "`ToList`, so the same `OnMove` applies every move, and the grid's `CanMove` keeps the crew to "
@@ -9616,7 +9616,7 @@ public static class ExampleCatalog
                     + "strip of photos. A row doesn't wrap, so put a long one in a box that scrolls sideways, as each "
                     + "day is here; a drag held near the box's start or end scrolls it.\n\n"
                     + "- Left and Right move an item one place in reading order, mirrored in right-to-left text.\n"
-                    + "- In a `Group`, Up and Down move it to the previous or next list.\n"
+                    + "- In a `MoveGroup`, Up and Down move it to the previous or next list.\n"
                     + "- In a `Row`, the menu's Move up and Move down move the item one place back or on in reading "
                     + "order; `Labels` can reword them.\n"
                     + "- A drag points to the nearest item, and a line at its start or end edge marks where the item "
@@ -9648,20 +9648,21 @@ public static class ExampleCatalog
             [
                 new(["Home", "End"], "Moves the item to the start or end.") { When = "On a handle" },
                 new(["Enter", "Space"], "Opens its menu: Move up, Move down, Move to the start and Move to the end, "
-                    + "then Move to each other list of its `Group`.") { When = "On a handle" },
+                    + "then Move to each other list of its `MoveGroup`.") { When = "On a handle" },
                 new(["Up", "Down"], "Moves the item one place, and focus stays on the handle.")
                     { When = "On a handle in a column" },
                 new(["Left", "Right"], "Moves the item to the same place in the previous or next list of its "
-                    + "`Group`, or to the end of a shorter one, and focus follows it. A data grid with that "
+                    + "`MoveGroup`, or to the end of a shorter one, and focus follows it. A data grid with that "
                     + "`MoveGroup` is one of the lists, and so is each open column of a Kanban board with it and no "
                     + "`Lanes`. A tree view or drop zone of the group is passed over, and the handle's menu reaches "
                     + "it instead.")
                     { When = "On a handle in a column" },
                 new(["Left", "Right"], "Moves the item one place back or on in reading order, and focus stays on the "
                     + "handle.") { When = "On a handle in a `Row`" },
-                new(["Up", "Down"], "Moves the item to the same place in the previous or next list of its `Group`, "
+                new(["Up", "Down"], "Moves the item to the same place in the previous or next list of its `MoveGroup`, "
                     + "or to the end of a shorter one, and focus follows it. A tree view or drop zone of the group is "
-                    + "passed over, and the handle's menu reaches it instead. Without a `Group`, they open the menu.")
+                    + "passed over, and the handle's menu reaches it instead. Without a `MoveGroup`, they open the "
+                    + "menu.")
                     { When = "On a handle in a `Row`" },
                 new(["Escape"], "Cancels a drag.") { When = "While dragging" },
             ],
@@ -9670,7 +9671,7 @@ public static class ExampleCatalog
                 "A `list` named by its `Label`.",
                 "Each item's handle is a menu `button` named \"Move\" followed by the item's text, and described by how "
                     + "its keys work. In a `Row`, the description says Left and Right move the item, and with a "
-                    + "`Group` that Up and Down move it to the other lists.",
+                    + "`MoveGroup` that Up and Down move it to the other lists.",
                 "`Labels` replaces the handle's name (with `{0}` for the item's text), its description, its menu's "
                     + "items and the announcement after a move (with `{0}` for the item's text, `{1}` for its new "
                     + "position and `{2}` for the number of items). `MoveToList` words the menu item for each other "
@@ -9790,7 +9791,7 @@ public static class ExampleCatalog
             Related = ["sortable", "kanban", "data-grid", "tree-view", "file-upload"],
             Sections =
             [
-                new("slot", "A slot", "A drop zone takes items from the lists whose group is its `MoveGroup`. "
+                new("slot", "A slot", "A drop zone takes items from the lists with the same `MoveGroup`. "
                     + "`MoveListId` names it in each move's `FromList` and `ToList`, and `Label` names it, as in the "
                     + "menu item Move to Cover. The zone doesn't keep the item: `OnMove` asks the app to, and the app "
                     + "passes it back as `Item`, which `ItemTemplate` draws.\n\n"
@@ -10004,8 +10005,8 @@ public static class ExampleCatalog
                     + "card at a time in Doing, and Doing as a whole takes three.",
                     typeof(KanbanLimitsExample)),
                 new("move-group", "Moving cards to and from other lists", "`MoveGroup` puts the board's open columns "
-                    + "in a group with the [sortable lists](components/sortable#between-lists) whose `Group` matches "
-                    + "it and any [data grid](components/data-grid#move-group), "
+                    + "in a group with any [sortable list](components/sortable#between-lists), "
+                    + "[data grid](components/data-grid#move-group), "
                     + "[tree view](components/tree-view#move-group) or other board with the same `MoveGroup`, so a "
                     + "card can leave the board and an item, such as one from a backlog, can join it.\n\n"
                     + "To move a card or an item across:\n"
@@ -21188,9 +21189,10 @@ public static class ExampleCatalog
                     + "is moving.",
                     typeof(TreeViewRowPositionsExample)),
                 new("move-group", "Moving rows to and from other lists", "`MoveGroup` puts the whole tree in a group "
-                    + "with the [sortable lists](components/sortable#between-lists) whose `Group` matches it, and with "
-                    + "the [data grids](components/data-grid#move-group), [Kanban "
-                    + "boards](components/kanban#move-group) and other trees that have the same `MoveGroup`, so a row "
+                    + "with the [sortable lists](components/sortable#between-lists), "
+                    + "[data grids](components/data-grid#move-group), "
+                    + "[Kanban boards](components/kanban#move-group) and other trees that have the same `MoveGroup`, "
+                    + "so a row "
                     + "can leave the tree and an item can join it.\n\n"
                     + "- Drag a row onto another list, or an item onto a row: the row's top or bottom edge puts it "
                     + "before or after that row and its middle into it, as `MovePositions` and `ItemMovePositions` "
@@ -22374,11 +22376,11 @@ public static class ExampleCatalog
                     + "`OnTreeMove` instead, as [Move rows](components/tree-grid#move-rows) shows.",
                     typeof(DataGridReorderExample)),
                 new("move-group", "Move rows between grids", "Grids with the same `MoveGroup` trade rows, as "
-                    + "[sortable lists](components/sortable#with-grid) with that `Group` do. Drag a row's handle onto "
-                    + "the other grid, or choose Move to and the grid's name from the handle's menu, which moves the "
-                    + "row to the end of that grid.\n\n"
+                    + "[sortable lists](components/sortable#with-grid) do. Drag a row's handle onto the other grid, "
+                    + "or choose Move to and the grid's name from the handle's menu, which moves the row to the end of "
+                    + "that grid.\n\n"
                     + "Others can join them:\n"
-                    + "- A sortable list whose `Group` is that `MoveGroup`.\n"
+                    + "- A sortable list with that `MoveGroup`.\n"
                     + "- Each open column of a [Kanban board](components/kanban#move-group) with that `MoveGroup`.\n"
                     + "- A [tree view](components/tree-view#move-group) with that `MoveGroup`, which asks and raises a "
                     + "move into it with its own `CanMove` and `OnMove`, as a `TreeMove`, and gives a row that leaves "
