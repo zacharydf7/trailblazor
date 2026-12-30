@@ -39,6 +39,26 @@ public class SignaturePadTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task UndoAndClear_ShouldKeepFocus_WhenPressingThemLeavesNothingDrawn(string browser)
+    {
+        var page = await OpenAsync(browser, "/signature-pad");
+        var pad = page.Tb().SignaturePad("Signature");
+        foreach (var name in new[] { "Undo", "Clear" })
+        {
+            await pad.DrawAsync((50, 50), (150, 120));
+            await Expect(Output(page, "Signed")).ToHaveTextAsync("1 strokes");
+            var button = page.GetByRole(AriaRole.Button, new() { Name = name });
+            await button.FocusAsync();
+
+            await page.Keyboard.PressAsync("Enter");
+
+            await Expect(Output(page, "Signed")).ToHaveTextAsync("nothing");
+            await Expect(button).ToBeDisabledAsync();
+            await Expect(button).ToBeFocusedAsync();
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Draw_ShouldUseThePadsPen_WhenGivenAColorAndWidth(string browser)
     {
         var page = await OpenAsync(browser, "/examples/signature-pad/pen");
@@ -116,6 +136,24 @@ public class SignaturePadTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(dialog).ToBeHiddenAsync();
         await Expect(page.Locator("[data-part=surface] > svg:not([data-part=draft]) > path")).ToHaveCountAsync(1);
         await Expect(button).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task FullScreen_ShouldOpenOnAButtonThatWorks_WhenSomethingIsDrawnAndWhenNothingIs(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/signature-pad/full-screen");
+        var pad = page.Tb().SignaturePad("Sign for the parcel");
+        var dialog = page.GetByRole(AriaRole.Dialog);
+        var fullScreen = page.GetByRole(AriaRole.Button, new() { Name = "Full screen" });
+
+        await fullScreen.ClickAsync();
+        await Expect(dialog.GetByRole(AriaRole.Button, new() { Name = "Done" })).ToBeFocusedAsync();
+        await pad.DrawAsync((50, 50), (300, 150));
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(dialog).ToBeHiddenAsync();
+        await fullScreen.ClickAsync();
+
+        await Expect(dialog.GetByRole(AriaRole.Button, new() { Name = "Undo" })).ToBeFocusedAsync();
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

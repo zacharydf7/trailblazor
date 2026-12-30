@@ -40,9 +40,29 @@ public class TbSignaturePadTests : BunitContext
 
         Assert.Equal("Signature, nothing drawn", SurfaceLabel(cut));
         Assert.Equal("img", cut.Find("[data-part=surface]").GetAttribute("role"));
+        Assert.Equal("true", cut.Find("[data-part=undo]").GetAttribute("aria-disabled"));
+        Assert.Equal("true", cut.Find("[data-part=clear]").GetAttribute("aria-disabled"));
+        Assert.False(cut.Tb().SignaturePad("Signature").IsSigned);
+    }
+
+    [Fact]
+    public async Task UndoAndClear_ShouldBeRefused_WhenNothingIsDrawn()
+    {
+        var pad = RenderPad().Tb().SignaturePad("Signature");
+
+        await Assert.ThrowsAsync<InvalidOperationException>(pad.UndoAsync);
+        await Assert.ThrowsAsync<InvalidOperationException>(pad.ClearAsync);
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void UndoAndClear_ShouldLeaveTheTabOrder_WhenThePadIsDisabledOrReadOnly(bool disabled, bool readOnly)
+    {
+        var cut = RenderPad(disabled, readOnly);
+
         Assert.True(cut.Find("[data-part=undo]").HasAttribute("disabled"));
         Assert.True(cut.Find("[data-part=clear]").HasAttribute("disabled"));
-        Assert.False(cut.Tb().SignaturePad("Signature").IsSigned);
     }
 
     [Theory]

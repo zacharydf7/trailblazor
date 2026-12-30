@@ -17,6 +17,29 @@ public class HotkeysTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Hotkey_ShouldFireOnceAndKeepItsRepeatsFromTheBrowser_WhenItsKeyIsHeld(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        await page.EvaluateAsync("""
+            () => {
+                window.heard = [];
+                document.addEventListener('keydown', event =>
+                    window.heard.push(`${event.key} ${event.repeat ? 'again' : 'down'} ${event.defaultPrevented}`));
+            }
+            """);
+
+        // "x" is no hotkey, so its repeats are the browser's.
+        foreach (var key in (string[])["F2", "F2", "F2", "x", "x"])
+        {
+            await page.Keyboard.DownAsync(key);
+        }
+
+        await Expect(page.GetByTestId("pressed")).ToHaveTextAsync("rename");
+        Assert.Equal(["F2 down true", "F2 again true", "F2 again true", "x down false", "x again false"],
+            await page.EvaluateAsync<string[]>("() => window.heard"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Hotkey_ShouldFire_WhenItsKeyIsSpace(string browser)
     {
         var page = await OpenReadyAsync(browser);

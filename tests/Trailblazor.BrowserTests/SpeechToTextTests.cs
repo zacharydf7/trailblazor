@@ -234,14 +234,19 @@ public class SpeechToTextTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.ReloadAsync();
         await page.RefuseMicrophoneAsync();
         var (memo, notes) = (page.Tb().SpeechToText("Dictate memo"), page.Tb().SpeechToText("Dictate notes"));
+        var reason = page.GetByRole(AriaRole.Tooltip, new() { Name = "The microphone isn't allowed." });
 
         await memo.Button.ClickAsync();
         await Expect(page.Tb().Announcements.Polite.Filter(new() { HasText = "The microphone isn't allowed." }))
             .ToHaveCountAsync(1);
+        await Expect(reason).ToBeVisibleAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(reason).ToHaveCountAsync(0);
         await notes.Button.ClickAsync();
 
         await Expect(page.Tb().Announcements.Polite.Filter(new() { HasText = "The microphone isn't allowed." }))
             .ToHaveCountAsync(2);
+        await Expect(reason).ToBeVisibleAsync();
         await Expect(memo.Button).ToHaveAttributeAsync("aria-pressed", "false");
         await Expect(notes.Button).ToHaveAttributeAsync("aria-pressed", "false");
     }

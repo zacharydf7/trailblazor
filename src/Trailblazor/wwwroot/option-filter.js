@@ -44,3 +44,11 @@ export function filterOptions(listbox, query, status, ruleFor = option => null, 
         status.textContent = text;
     }
 }
+
+// Reads out how many options a filter shows, but only a changed count, so typing doesn't announce on every key.
+export function announceMatches(listbox, status, count) {
+    const text = count > 0 ? status.dataset.text.replace('{0}', count.toLocaleString(localeOf(listbox))) : '';
+    if (status.textContent !== text) {
+        status.textContent = text;
+    }
+}

@@ -1,7 +1,15 @@
 #nullable enable
+Trailblazor.ListBoxLabels.Results.get -> string?
+Trailblazor.ListBoxLabels.Results.init -> void
+Trailblazor.TbAvatarGroup.Shape.get -> Trailblazor.AvatarShape
+Trailblazor.TbAvatarGroup.Shape.set -> void
+Trailblazor.TreeSelectLabels.Results.get -> string?
+Trailblazor.TreeSelectLabels.Results.init -> void
 const Trailblazor.TbStrings.CascaderEmpty = "Cascader.Empty" -> string!
 const Trailblazor.TbStrings.DataGridRowAddedHidden = "DataGrid.RowAddedHidden" -> string!
 const Trailblazor.TbStrings.DurationFieldClear = "DurationField.Clear" -> string!
+const Trailblazor.TbStrings.PdfViewerLoading = "PdfViewer.Loading" -> string!
+const Trailblazor.TbStrings.PdfViewerOpenFailed = "PdfViewer.OpenFailed" -> string!
 const Trailblazor.TbStrings.QueryBuilderMissingField = "QueryBuilder.MissingField" -> string!
 const Trailblazor.TbStrings.SchedulerLoadFailed = "Scheduler.LoadFailed" -> string!
 const Trailblazor.TbStrings.SchedulerRetry = "Scheduler.Retry" -> string!
@@ -13,6 +21,7 @@ const Trailblazor.TbStrings.VirtualListRetry = "VirtualList.Retry" -> string!
 override Trailblazor.SchedulerLoadFailure.Equals(object? obj) -> bool
 override Trailblazor.SchedulerLoadFailure.GetHashCode() -> int
 override Trailblazor.SchedulerLoadFailure.ToString() -> string!
+override Trailblazor.TbCopyButton.SetParametersAsync(Microsoft.AspNetCore.Components.ParameterView parameters) -> System.Threading.Tasks.Task!
 override Trailblazor.TbDialogActions.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 override Trailblazor.VirtualListLabels.Equals(object? obj) -> bool
 override Trailblazor.VirtualListLabels.GetHashCode() -> int

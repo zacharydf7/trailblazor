@@ -24,7 +24,8 @@ Familiar apps: Gmail's and GitHub's shortcuts with their "?" list, VS Code's key
 - [x] While a blocking focus scope is in force, the hotkeys in what it holds don't fire, those in the app's other windows included, and the scope's own do. `BlockingScopeTests.Scope_ShouldStopTheHotkeysOutsideIt_WhenItBlocks`, `BlockingScopeTests.Scope_ShouldStopTheHotkeysOfTheAppsOtherWindows_WhenItBlocks`
 - [x] With a dock panel in a browser window of its own, a hotkey pressed in another window than the one a modal is in doesn't fire: the key only brings the modal there. `DockManagerPopOutDialogTests.Hotkey_ShouldNotFire_WhenItIsPressedInAnotherWindowThanTheOneAModalIsIn`
 - [x] The help's keys open the list of hotkeys, and the same keys close it from inside. Mod shows as ⌘ on Apple devices and Ctrl elsewhere. `HotkeysTests.Help_ShouldListTheHotkeysByGroupAndClose_WhenItsKeyIsPressedTwice`
-- [x] Keys held down fire a hotkey once, and keys pressed while composing text in an input method fire nothing. `shortcuts.js`
+- [x] Keys held down fire a hotkey once, and their repeats don't reach the browser either, so a held arrow doesn't scroll the page. `HotkeysTests.Hotkey_ShouldFireOnceAndKeepItsRepeatsFromTheBrowser_WhenItsKeyIsHeld`
+- [x] Keys pressed while composing text in an input method fire nothing. `shortcuts.js`
 
 ## Pointer
 

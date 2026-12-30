@@ -87,6 +87,16 @@ public class FieldInfoTests : BunitContext
     }
 
     [Fact]
+    public void TransferList_ShouldBeNamedByItsLabelAlone_WhenGivenInfo()
+    {
+        var cut = Render<TbTransferList<string>>(parameters => parameters.Add(field => field.Label, "Gear")
+            .Add(field => field.Items, ["Tent", "Stove"]).Add(field => field.Info, "What each hiker carries."));
+
+        Assert.Equal("Gear", cut.Find($"#{cut.Find("fieldset").GetAttribute("aria-labelledby")}").TextContent);
+        Assert.NotNull(cut.Find("legend [data-part=info]"));
+    }
+
+    [Fact]
     public void RadioGroup_ShouldKeepItsOwnLabelledBy_WhenGivenOneWithoutInfo()
     {
         var cut = Render<TbRadioGroup<string>>(parameters => parameters.Add(group => group.AriaLabel, "Difficulty")

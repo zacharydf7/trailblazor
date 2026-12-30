@@ -238,6 +238,18 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 - In `TbMarkdownEditor`, pressing Italic on text that's bold and italic takes the italic off and keeps the bold. Each press used to add another pair of asterisks (#1158).
 - In Playwright, the `Grid` helpers that find a row wait for it in a paged grid too, such as while the grid turns to an added row's page. They used to look once. A helper for a row that isn't there now throws after Playwright's timeout, as in a grid without pages (#1157).
 - The F2 or Enter that starts editing a `TbDataGrid` cell no longer also fires a `TbHotkey` on that key. Keys that other controls act on already worked this way. Enter on a link or button in an `Editable` cell only presses it, where it also started an edit, and F2 edits the cell. Ctrl or Cmd with Enter or F2 on a cell is left for your hotkeys (#1193).
+- A read-only `TbTreeSelect` or `TbMultiTreeSelect` stays a `combobox`, with `aria-readonly`, as a read-only `TbSelect` does. It used to be a plain button, so a test that finds it by role looks for the combobox now. Down Arrow on it scrolls the page, which it used to stop (#1162).
+- The filter of a `TbListBox`, `TbMultiListBox`, `TbTreeSelect` or `TbMultiTreeSelect` reads out how many options match, such as "Results: 3", in the words of `Labels.Results` or `TbStrings.SelectResults`. A filterable list box has a new `data-part="result-count"`, a visually hidden status (#1162).
+- `TbColorPicker`'s eyedropper and palette buttons are described by the field's label (#1162).
+- With `Info`, a `TbTransferList` is named by its label alone. Its name used to take in the info button's too (#1162).
+- Undo and Clear in a `TbSignaturePad`, and Upload in a `TbFileUpload` with `AutoUpload="false"`, keep focus when pressing them turns them off. While there's nothing to undo, clear or send they have `aria-disabled` instead of `disabled` (#1162).
+- `TbSlider`, `TbRangeSlider` and `TbMultiSlider` show and speak their values in the user's culture, such as "2,5" in German, unless `ValueFormatter` words them. They always used a period before (#1163).
+- Holding down a `TbHotkey`'s keys no longer lets the browser act on the repeats, such as scrolling the page with a held arrow (#1163).
+- `TbCopyButton` takes the `Variant` and `Size` of the `TbButtonGroup` it's in, unless it's given its own (#1163).
+- `TbAvatarGroup` takes `Shape`, for its avatars and the count after them (#1163).
+- In a `TbDataGrid` with `CellSelection`, a column without a `Field`, such as a `TbTemplateColumn`, copies what its `ExportBy` gives. It used to copy as blank (#1163).
+- Without an `OnError`, `TbSpeechToText` shows why it stopped in a tooltip, as well as saying it to screen readers (#1163).
+- While a document opens, `TbPdfViewer`'s toolbar says "Loading…" and, if it takes a moment, a progress indicator (`data-part="loading"`) shows over the pages. After a document fails to open, the toolbar says "Couldn't open the document". It used to say "No document" both times. `PdfViewerLabels` takes `Loading` and `OpenFailed`, and `TbStrings` has `PdfViewerLoading` and `PdfViewerOpenFailed` (#1163).
 
 #### 2026-12-31
 

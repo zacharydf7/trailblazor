@@ -40,11 +40,12 @@ document.addEventListener('click', event => {
 }, { capture: true });
 
 // An opening key pressed before the script attaches, as just after focus starts a waiting select's script, marks the
-// select to open when it attaches.
+// select to open when it attaches. A read-only one doesn't open.
 const openingKeys = ['ArrowDown', 'ArrowUp', 'Enter', ' '];
 document.addEventListener('keydown', event => {
     /** @type {HTMLElement} */
-    const combobox = /** @type {Element} */ (event.target).closest?.('.tb-select__trigger');
+    const combobox = /** @type {Element} */ (event.target)
+        .closest?.('.tb-select__trigger:not([aria-readonly="true"])');
     if (combobox && !('ready' in combobox.dataset) && openingKeys.includes(event.key) && !event.ctrlKey
         && !event.metaKey) {
         event.preventDefault();

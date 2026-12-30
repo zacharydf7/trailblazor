@@ -15,11 +15,11 @@ document.addEventListener('keydown', event => {
 });
 
 // Down Arrow, with or without Alt, opens a closed tree select, as it opens any combobox; Enter and Space open it as the
-// button it is. A read-only one has no popup, and so no aria-expanded.
+// button it is. A read-only one stays closed.
 document.addEventListener('keydown', event => {
     const target = /** @type {HTMLButtonElement} */ (event.target);
     if (event.key === 'ArrowDown' && !event.ctrlKey && !event.metaKey && !event.shiftKey && !isComposing(event)
-        && target.matches?.('.tb-tree-select__trigger[aria-expanded="false"]') && !target.disabled) {
+        && target.matches?.('.tb-tree-select__trigger[aria-expanded="false"]:not([aria-readonly="true"], :disabled)')) {
         event.preventDefault();
         target.click();
     }

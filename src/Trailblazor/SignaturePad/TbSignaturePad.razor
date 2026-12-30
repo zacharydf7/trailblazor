@@ -59,7 +59,9 @@
             <div data-part="stage" class="tb-signature-pad__stage">@Surface(_fullScreenSurface)</div>
             <TbDialogActions>
                 @UndoAndClear
-                <TbButton data-part="done" OnClick="() => SetFullScreen(false)">
+                @* With nothing drawn, Undo and Clear are off, so the dialog opens on Done. *@
+                <TbButton data-part="done" data-tb-autofocus="@(Strokes.Count == 0 ? "" : null)"
+                          OnClick="() => SetFullScreen(false)">
                     @(Labels.Done ?? Localizer[TbStrings.SignaturePadDone])
                 </TbButton>
             </TbDialogActions>
@@ -100,13 +102,16 @@
             <svg data-part="draft" viewBox="@ViewBox" class="tb-signature-pad__ink" aria-hidden="true"></svg>
         </div>;
 
+    // Pressing either can leave nothing to undo or clear, which turns it off, so both stay tab stops and keep focus.
     private RenderFragment UndoAndClear => @<text>
         <TbButton Variant="Variant.Text" Size="Size.Small" data-part="undo" BusyWhileRunning="false" OnClick="UndoAsync"
-                  Disabled="@(CantChange || ReadOnly || Strokes.Count == 0)">
+                  Disabled="@(CantChange || ReadOnly || Strokes.Count == 0)"
+                  FocusableWhenDisabled="@(!CantChange && !ReadOnly)">
             @(Labels.Undo ?? Localizer[TbStrings.SignaturePadUndo])
         </TbButton>
         <TbButton Variant="Variant.Text" Size="Size.Small" data-part="clear" OnClick="ClearAsync"
-                  Disabled="@(CantChange || ReadOnly || Value is null or { IsEmpty: true })">
+                  Disabled="@(CantChange || ReadOnly || Value is null or { IsEmpty: true })"
+                  FocusableWhenDisabled="@(!CantChange && !ReadOnly)">
             @(Labels.Clear ?? Localizer[TbStrings.SignaturePadClear])
         </TbButton>
     </text>;

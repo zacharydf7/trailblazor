@@ -1,1 +1,5 @@
 #nullable enable
+Trailblazor.PdfViewer.PdfViewerLabels.Loading.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.Loading.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.OpenFailed.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.OpenFailed.init -> void

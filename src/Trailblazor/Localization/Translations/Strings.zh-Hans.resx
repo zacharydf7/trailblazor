@@ -1058,6 +1058,12 @@
   <data name="PdfViewer.NoDocument" xml:space="preserve">
     <value>没有文档</value>
   </data>
+  <data name="PdfViewer.Loading" xml:space="preserve">
+    <value>正在加载…</value>
+  </data>
+  <data name="PdfViewer.OpenFailed" xml:space="preserve">
+    <value>无法打开文档</value>
+  </data>
   <data name="PdfViewer.ZoomOut" xml:space="preserve">
     <value>缩小</value>
   </data>

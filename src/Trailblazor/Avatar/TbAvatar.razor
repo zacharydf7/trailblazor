@@ -6,7 +6,7 @@
 <span @attributes="AdditionalAttributes" role="@(Decorative ? null : "img")" aria-label="@(Decorative ? null : Name)"
       aria-hidden="@(Decorative ? "true" : null)" data-part="avatar" style="@Style"
       class="@ClassNames.Join("tb-avatar", ClassNames.Modifier("tb-avatar", ShownSize),
-                 ClassNames.Modifier("tb-avatar", Shape), ClassNames.Modifier("tb-avatar", Tone), Class)">
+                 ClassNames.Modifier("tb-avatar", ShownShape), ClassNames.Modifier("tb-avatar", Tone), Class)">
     @* Once the picture has loaded, the initials go, so they don't show through a picture with transparent parts. *@
     @if (!_loaded && ShownInitials.Length > 0)
     {
@@ -46,6 +46,7 @@
     private bool _loaded;
     private bool _failed;
     private bool _givenSize;
+    private bool _givenShape;
 
     /// <summary>Whose avatar it is, such as "Ada Lovelace": screen readers hear it, and the initials come from it.
     /// Required unless <see cref="Decorative"/> is set.</summary>
@@ -71,7 +72,8 @@
     [Parameter]
     public Size Size { get; set; } = Size.Medium;
 
-    /// <summary>The avatar's outline. Defaults to <see cref="AvatarShape.Circle"/>.</summary>
+    /// <summary>The avatar's outline. Defaults to <see cref="AvatarShape.Circle"/>, or the shape of the
+    /// <see cref="TbAvatarGroup"/> it's in.</summary>
     [Parameter]
     public AvatarShape Shape { get; set; }
 
@@ -91,13 +93,16 @@
 
     private Size ShownSize => TbButtonGroup.Choose(_givenSize, Size, Group?.Size);
 
+    private AvatarShape ShownShape => TbButtonGroup.Choose(_givenShape, Shape, Group?.Shape);
+
     private string ShownInitials => Initials ?? InitialsOf(Name);
 
     /// <inheritdoc />
     public override Task SetParametersAsync(ParameterView parameters)
     {
-        // In a group, the avatar takes the group's size unless it was given its own.
+        // In a group, the avatar takes the group's size and shape unless it was given its own.
         _givenSize = parameters.TryGetValue<Size>(nameof(Size), out _);
+        _givenShape = parameters.TryGetValue<AvatarShape>(nameof(Shape), out _);
         return base.SetParametersAsync(parameters);
     }
 

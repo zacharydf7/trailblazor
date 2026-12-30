@@ -30,7 +30,7 @@
             <div class="tb-pdf-toolbar__page" data-part="page">
                 @if (noDocument)
                 {
-                    <span class="tb-pdf-page-status">@Text(Labels.NoDocument, TbStrings.PdfViewerNoDocument)</span>
+                    <span class="tb-pdf-page-status">@DocumentStatus</span>
                 }
                 else
                 {
@@ -153,5 +153,10 @@
         }
         @* Blazor renders only this empty element. Everything inside it belongs to the viewer's JavaScript. *@
         <tb-pdf-viewer @ref="_host"></tb-pdf-viewer>
+        @if (IsOpening && RendererInfo.IsInteractive)
+        {
+            <TbProgress Circular AriaLabel="@Text(Labels.Loading, TbStrings.PdfViewerLoading)" data-part="loading"
+                        Class="tb-pdf-loading" />
+        }
     </div>
 </div>

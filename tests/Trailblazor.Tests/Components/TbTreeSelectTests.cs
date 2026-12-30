@@ -313,14 +313,16 @@ public class TbTreeSelectTests : BunitContext
     }
 
     [Fact]
-    public void Labels_ShouldWordTheFilterNoMatchesAndClear_WhenGiven()
+    public void Labels_ShouldWordTheFilterItsResultsAndClear_WhenGiven()
     {
         var host = Render<AnnouncerHost>();
         var cut = RenderInMemory(parameters => parameters.Add(select => select.Filterable, true)
             .Add(select => select.Clearable, true).Add(select => select.Value, "cedar")
             .Add(select => select.Labels, new() { Filter = "Find a trail", NoResults = "No trail by that name",
-                Clear = "Clear the trail" }));
+                Results = "Trails: {0}", Clear = "Clear the trail" }));
 
+        cut.Find("[data-part=filter]").Input("eagle");
+        host.WaitForAssertion(() => Assert.Contains("Trails: 1", host.Find("[role=status]").TextContent));
         cut.Find("[data-part=filter]").Input("summit");
 
         Assert.Equal("Find a trail", cut.Find("[data-part=filter]").GetAttribute("aria-label"));
@@ -467,30 +469,39 @@ public class TbTreeSelectTests : BunitContext
     }
 
     [Fact]
-    public void Filter_ShouldStaySilent_WhenSomethingMatches()
+    public void Filter_ShouldAnnounceHowManyItemsMatch_WhenTheNumberChanges()
     {
         var host = Render<AnnouncerHost>();
         var cut = RenderInMemory(parameters => parameters.Add(select => select.Filterable, true));
 
-        cut.Find("[data-part=filter]").Input("eagle");
+        foreach (var text in new[] { "rid", "ridge", "eagle", "" })
+        {
+            cut.Find("[data-part=filter]").Input(text);
+        }
 
         Assert.Empty(cut.FindAll("[data-part=no-results]"));
-        Assert.DoesNotContain("No matches", host.Markup);
+        host.WaitForAssertion(() => Assert.Equal(["Results: 2", "Results: 1"],
+            host.FindAll("[role=status] p").Select(message => message.TextContent)));
     }
 
     [Fact]
-    public void Filter_ShouldStaySilent_WhenOnlyALoadedChildMatches()
+    public void Filter_ShouldCountALoadedItemOnce_WhenItsParentHoldsItToo()
     {
         var host = Render<AnnouncerHost>();
+        IReadOnlyList<Place>? loaded = null;
         var cut = RenderPlaces(parameters => parameters.Add(select => select.Filterable, true)
-            .Add(select => select.LoadChildren, (place, _) => Task.FromResult<IEnumerable<Place>>(place.Children ?? []))
+            .Add(select => select.ChildrenSelector, place => place.Id == "north" ? loaded : null)
+            .Add(select => select.LoadChildren, (place, _) =>
+                Task.FromResult<IEnumerable<Place>>(loaded = place.Children!.ToList()))
             .Add(select => select.HasChildren, place => place.Children is not null));
         Item(cut, "North ridge").QuerySelector("[data-part=toggle]")!.Click();
         cut.WaitForAssertion(() => Item(cut, "Pine Hollow"));
 
         cut.Find("[data-part=filter]").Input("pine");
 
-        Assert.DoesNotContain("No matches", host.Markup);
+        // The tree says how many items loaded too.
+        host.WaitForAssertion(() => Assert.Equal("Results: 1", host.FindAll("[role=status] p")
+            .Select(message => message.TextContent).Single(message => message.StartsWith("Results"))));
     }
 
     [Fact]
@@ -531,9 +542,24 @@ public class TbTreeSelectTests : BunitContext
 
         var trigger = cut.Find("[data-part=input]");
         Assert.False(trigger.HasAttribute("disabled"));
-        Assert.False(trigger.HasAttribute("aria-haspopup"));
+        Assert.False(trigger.HasAttribute("popovertarget"));
         Assert.Equal("Pine Hollow", cut.Find("[data-part=value]").TextContent.Trim());
         Assert.Empty(cut.FindComponents<TbPopover>());
+    }
+
+    [Fact]
+    public void Render_ShouldStayAComboboxThatSaysItIsReadOnly_WhenReadOnly()
+    {
+        var cut = RenderInMemory(parameters => parameters.Add(select => select.ReadOnly, true)
+            .Add(select => select.Required, true).Add(select => select.Error, "Choose a trail that's open."));
+
+        var trigger = cut.Find("[data-part=input]");
+        Assert.Equal("combobox", trigger.GetAttribute("role"));
+        Assert.Equal("dialog", trigger.GetAttribute("aria-haspopup"));
+        Assert.Equal("false", trigger.GetAttribute("aria-expanded"));
+        Assert.Equal("true", trigger.GetAttribute("aria-readonly"));
+        Assert.Equal("true", trigger.GetAttribute("aria-required"));
+        Assert.Equal("true", trigger.GetAttribute("aria-invalid"));
     }
 
     [Fact]

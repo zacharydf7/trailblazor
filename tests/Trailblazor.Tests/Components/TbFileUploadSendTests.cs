@@ -114,7 +114,8 @@ public class TbFileUploadSendTests : BunitContext
 
         Assert.Equal((0, FileUploadStatus.Chosen), before);
         Assert.Equal(["trail.pdf"], _started);
-        Assert.True(cut.Find("[data-part=upload]").HasAttribute("disabled"));
+        Assert.Equal("true", cut.Find("[data-part=upload]").GetAttribute("aria-disabled"));
+        await Assert.ThrowsAsync<InvalidOperationException>(field.UploadAsync);
     }
 
     [Fact]

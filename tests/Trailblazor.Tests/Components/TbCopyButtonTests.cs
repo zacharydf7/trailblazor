@@ -31,6 +31,28 @@ public class TbCopyButtonTests : BunitContext
             more?.Invoke(parameters);
         });
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Render_ShouldTakeTheGroupsLook_WhenInAButtonGroupAndGivenNoneOfItsOwn(bool iconOnly)
+    {
+        var cut = Render<TbButtonGroup>(parameters => parameters.Add(group => group.Variant, Variant.Outlined)
+            .Add(group => group.Size, Size.Small)
+            .AddChildContent<TbCopyButton>(copy => copy.Add(button => button.Text, Command)
+                .Add(button => button.IconOnly, iconOnly))
+            .AddChildContent<TbCopyButton>(copy => copy.Add(button => button.Text, Command)
+                .Add(button => button.IconOnly, iconOnly).Add(button => button.Variant, Variant.Filled)
+                .Add(button => button.Size, Size.Large)));
+
+        var buttons = cut.FindAll("button");
+        Assert.Equal(["tb-button--outlined", "tb-button--small"], LookOf(buttons[0]));
+        Assert.Equal(["tb-button--filled", "tb-button--large"], LookOf(buttons[1]));
+
+        static IEnumerable<string> LookOf(AngleSharp.Dom.IElement button) => button.ClassList.Intersect(
+            ["tb-button--text", "tb-button--outlined", "tb-button--filled", "tb-button--small", "tb-button--medium",
+                "tb-button--large"]).Order();
+    }
+
     [Fact]
     public async Task TbCopyButton_ShouldCopyTheTextAndSayItCopied_WhenPressed()
     {

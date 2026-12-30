@@ -47,13 +47,15 @@ else
         }
         @if (_canPickColor)
         {
-            <TbIconButton Icon="BuiltInIcons.Eyedropper" AriaLabel="@EyedropperLabel" Size="Size.Small"
-                          Disabled="@(Disabled || ReadOnly)" OnClick="PickFromScreenAsync" data-part="eyedropper" />
+            <TbIconButton Icon="BuiltInIcons.Eyedropper" AriaLabel="@EyedropperLabel"
+                          aria-describedby="@ClearDescribedBy" Size="Size.Small" Disabled="@(Disabled || ReadOnly)"
+                          OnClick="PickFromScreenAsync" data-part="eyedropper" />
         }
         <TbPopover Title="@OpenLabel" Align="PlacementAlign.End" Open="_open" OpenChanged="OnOpenChangedAsync"
                    class="tb-color-picker__popover">
             <Trigger>
-                <TbIconButton Icon="BuiltInIcons.Palette" AriaLabel="@OpenLabel" Size="Size.Small"
+                <TbIconButton Icon="BuiltInIcons.Palette" AriaLabel="@OpenLabel"
+                              aria-describedby="@ClearDescribedBy" Size="Size.Small"
                               Disabled="@(Disabled || ReadOnly)" @attributes="context.Attributes" />
             </Trigger>
             <ChildContent>

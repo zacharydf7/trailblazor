@@ -125,6 +125,20 @@ public class TbAvatarTests : BunitContext
     }
 
     [Fact]
+    public void Group_ShouldShapeItsAvatarsAndTheCount_WhenGivenAShape()
+    {
+        var cut = Render<TbAvatarGroup>(parameters => parameters.Add(group => group.Shape, AvatarShape.Rounded)
+            .Add(group => group.More, 3)
+            .AddChildContent<TbAvatar>(avatar => avatar.Add(a => a.Name, "Joan Clarke"))
+            .AddChildContent<TbAvatar>(avatar => avatar.Add(a => a.Name, "Hedy Lamarr")
+                .Add(a => a.Shape, AvatarShape.Circle)));
+
+        Assert.Equal([true, false], cut.FindAll("[data-part=avatar]")
+            .Select(avatar => avatar.ClassList.Contains("tb-avatar--rounded")));
+        Assert.Contains("tb-avatar--rounded", cut.Find("[data-part=more]").ClassList);
+    }
+
+    [Fact]
     public void Group_ShouldResizeItsAvatars_WhenItsSizeChanges()
     {
         var cut = Render<TbAvatarGroup>(parameters => parameters.Add(group => group.Size, Size.Small)

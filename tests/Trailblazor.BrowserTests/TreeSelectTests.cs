@@ -93,6 +93,24 @@ public class TreeSelectTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TreeSelect_ShouldLeaveDownArrowToThePage_WhenReadOnly(string browser)
+    {
+        var page = await OpenAsync(browser, "/tree-select-states");
+        var field = page.GetByRole(AriaRole.Combobox, new() { NameRegex = new Regex("^Fixed trail") });
+        await field.EvaluateAsync("""
+            field => {
+                field.addEventListener('click', () => field.dataset.clicked = '');
+                document.addEventListener('keydown', event => field.dataset.prevented = event.defaultPrevented);
+            }
+            """);
+
+        await field.PressAsync("ArrowDown");
+
+        await Expect(field).ToHaveAttributeAsync("data-prevented", "false");
+        await Expect(field).Not.ToHaveAttributeAsync("data-clicked", "");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task TreeSelectLocator_ShouldCheckAndUncheckItems_WhenUsedByLabel(string browser)
     {
         var page = await OpenAsync(browser, "/examples/tree-select");

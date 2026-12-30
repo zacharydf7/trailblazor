@@ -16,6 +16,8 @@ public partial class TbCopyButton : IDisposable
     // How many copies have finished, so a test waits for its own press rather than an earlier result.
     private int _copies;
     private bool _disposed;
+    private bool _givenVariant;
+    private bool _givenSize;
 
     /// <summary>The text it copies. Required.</summary>
     [Parameter, EditorRequired]
@@ -26,11 +28,13 @@ public partial class TbCopyButton : IDisposable
     [Parameter]
     public bool IconOnly { get; set; }
 
-    /// <summary>How the button looks. Defaults to <see cref="Variant.Text"/>.</summary>
+    /// <summary>How the button looks. Defaults to <see cref="Variant.Text"/>, or the look of the
+    /// <see cref="TbButtonGroup"/> it's in.</summary>
     [Parameter]
     public Variant Variant { get; set; } = Variant.Text;
 
-    /// <summary>The button's size. Defaults to <see cref="Size.Medium"/>.</summary>
+    /// <summary>The button's size. Defaults to <see cref="Size.Medium"/>, or the size of the
+    /// <see cref="TbButtonGroup"/> it's in.</summary>
     [Parameter]
     public Size Size { get; set; } = Size.Medium;
 
@@ -64,6 +68,13 @@ public partial class TbCopyButton : IDisposable
 
     private ControlTelemetry Telemetry => field ??= new(Services, GetType());
 
+    [CascadingParameter]
+    private TbButtonGroup? Group { get; set; }
+
+    private Variant ShownVariant => TbButtonGroup.Choose(_givenVariant, Variant, Group?.Variant);
+
+    private Size ShownSize => TbButtonGroup.Choose(_givenSize, Size, Group?.Size);
+
     private TimeProvider Time => Services.GetService<TimeProvider>() ?? TimeProvider.System;
 
     // Copying runs in the browser, so before the page is interactive the button does nothing and is off.
@@ -85,6 +96,15 @@ public partial class TbCopyButton : IDisposable
     };
 
     private string StateName => _copied switch { true => "copied", false => "failed", null => "idle" };
+
+    /// <inheritdoc />
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        // In a button group, the button takes the group's look unless it was given its own.
+        _givenVariant = parameters.TryGetValue<Variant>(nameof(Variant), out _);
+        _givenSize = parameters.TryGetValue<Size>(nameof(Size), out _);
+        return base.SetParametersAsync(parameters);
+    }
 
     /// <inheritdoc />
     protected override void OnAfterRender(bool firstRender) => Telemetry.Rendered(TelemetryName);

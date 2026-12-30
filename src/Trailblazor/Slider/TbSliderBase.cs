@@ -99,6 +99,9 @@ public abstract partial class TbSliderBase<[DynamicallyAccessedMembers(Dynamical
     // A range input always holds its value with a period, whatever the user's culture.
     private protected static string Invariant(decimal number) => number.ToString(CultureInfo.InvariantCulture);
 
+    // What people see and hear, written as in their culture.
+    private protected static string Shown(decimal number) => number.ToString(CultureInfo.CurrentCulture);
+
     // Tests wait for data-ready before moving a thumb, since a prerendered slider is replaced and loses the move;
     // data-static tells them not to wait.
     private protected string? StaticMark => AssignedRenderMode is null && !RendererInfo.IsInteractive ? "" : null;

@@ -15,10 +15,14 @@
    a test waits for. *@
 <span @ref="_root" @attributes="AdditionalAttributes" style="@Style" hidden="@(!_available)" data-heard="@_heard"
       data-interims="@_interims" class="@ClassNames.Join("tb-speech-to-text", Class)">
-    <TbIconButton id="@ButtonId" Icon="BuiltInIcons.Microphone"
-                  AriaLabel="@(Label ?? Localizer[TbStrings.SpeechToTextLabel])" Pressed="_listening"
-                  PressedChanged="SetListeningAsync" Disabled="Disabled" Loading="@(_recognitions > 0 && !_listening)"
-                  data-part="button" />
+    @* The reason it stopped goes in a tooltip, since beside the button it would squeeze the field the button sits in.
+       Escape, another tooltip, starting again or ten seconds takes it away. *@
+    <TbTooltip Text="@_failure" Open="true" OpenChanged="ClearFailure">
+        <TbIconButton id="@ButtonId" Icon="BuiltInIcons.Microphone"
+                      AriaLabel="@(Label ?? Localizer[TbStrings.SpeechToTextLabel])" Pressed="_listening"
+                      PressedChanged="SetListeningAsync" Disabled="Disabled"
+                      Loading="@(_recognitions > 0 && !_listening)" data-part="button" />
+    </TbTooltip>
 </span>
 
 @code {
@@ -43,6 +47,9 @@
     // The sessions started as recordings whose audio hasn't come yet; each is handed over once.
     private readonly HashSet<int> _recordings = [];
     private int _recognitions;
+    // Why it last stopped, shown until it's dismissed, when the app doesn't handle OnError.
+    private string? _failure;
+    private ITimer? _failureTimer;
     private bool _disposed;
 
     /// <summary>Raised with each phrase the browser recognizes, or the text <see cref="Recognize"/> returns, trimmed,
@@ -83,8 +90,9 @@
     [Parameter]
     public long MaxRecordingSize { get; set; } = 10 * 1024 * 1024;
 
-    /// <summary>Raised when recognition fails, such as when the microphone isn't allowed. Without it, the button says
-    /// why itself, in words <see cref="Labels"/> can change; with it, saying so is up to the app.</summary>
+    /// <summary>Raised when recognition fails, such as when the microphone isn't allowed. Without it, the button shows
+    /// why in a tooltip and says it to screen readers, in words <see cref="Labels"/> can change; with it, saying so is up
+    /// to the app.</summary>
     [Parameter]
     public EventCallback<SpeechToTextError> OnError { get; set; }
 
@@ -106,8 +114,9 @@
     [Parameter]
     public bool Disabled { get; set; }
 
-    /// <summary>The words it says to screen readers as it starts and stops listening, as <see cref="Recognize"/>
-    /// starts, and why it stopped when the app doesn't handle <see cref="OnError"/>.</summary>
+    /// <summary>The words it says to screen readers as it starts and stops listening and as <see cref="Recognize"/>
+    /// starts. When the app doesn't handle <see cref="OnError"/>, they include why it stopped, which a tooltip shows
+    /// too.</summary>
     [Parameter]
     public SpeechToTextLabels Labels { get; set; } = new();
 
@@ -122,6 +131,8 @@
     public string? TelemetryName { get; set; }
 
     private ControlTelemetry Telemetry => field ??= new(Services, GetType());
+
+    private TimeProvider Time => Services.GetService<TimeProvider>() ?? TimeProvider.System;
 
     /// <inheritdoc />
     protected override async Task OnParametersSetAsync()
@@ -201,6 +212,7 @@
         if (listen)
         {
             _listening = true;
+            _failure = null;
             _stopsAfterPhrase = !Continuous;
             Telemetry.Used(TelemetryName, "start");
             Announcer.Polite(Labels.Listening ?? Localizer[TbStrings.SpeechToTextListening]);
@@ -267,8 +279,18 @@
         }
     }
 
-    // Without an OnError, the reason is said, so a refused microphone isn't silent; a stop that cut recognition short
-    // ("aborted") says nothing more than "Stopped listening".
+    private void ClearFailure()
+    {
+        // A timer that ends as the button goes away can run after it.
+        if (!_disposed)
+        {
+            _failure = null;
+            StateHasChanged();
+        }
+    }
+
+    // Without an OnError, the reason is shown and said, so a refused microphone isn't silent; a stop that cut
+    // recognition short ("aborted") says nothing more than "Stopped listening".
     private Task ErrorAsync(string error) => FailedAsync(error switch
     {
         "not-allowed" or "service-not-allowed" => SpeechToTextError.NotAllowed,
@@ -287,14 +309,19 @@
 
         if (said)
         {
-            Announcer.Polite(reason switch
+            _failure = reason switch
             {
                 SpeechToTextError.NotAllowed => Labels.NotAllowed ?? Localizer[TbStrings.SpeechToTextNotAllowed],
                 SpeechToTextError.NoSpeech => Labels.NoSpeech ?? Localizer[TbStrings.SpeechToTextNoSpeech],
                 SpeechToTextError.NoMicrophone => Labels.NoMicrophone ?? Localizer[TbStrings.SpeechToTextNoMicrophone],
                 SpeechToTextError.Network => Labels.Network ?? Localizer[TbStrings.SpeechToTextNetwork],
                 _ => Labels.Other ?? Localizer[TbStrings.SpeechToTextOther],
-            });
+            };
+            _failureTimer?.Dispose();
+            _failureTimer = Time.CreateTimer(_ => _ = InvokeAsync(ClearFailure), null, TimeSpan.FromSeconds(10),
+                Timeout.InfiniteTimeSpan);
+            Announcer.Polite(_failure);
+            StateHasChanged();
         }
 
         return Task.CompletedTask;
@@ -399,6 +426,7 @@
     public async ValueTask DisposeAsync()
     {
         _disposed = true;
+        _failureTimer?.Dispose();
         _gone.Cancel();
         if (_handle is not null)
         {

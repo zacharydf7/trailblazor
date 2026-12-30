@@ -112,6 +112,18 @@ public class TbColorPickerTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldDescribeTheEyedropperAndPaletteButtonsByTheFieldsLabel_WhenLabeled()
+    {
+        var cut = RenderPicker("#336699");
+
+        foreach (var name in new[] { "Pick a color from the screen", "Choose a color" })
+        {
+            var button = cut.Find($"button[aria-label='{name}']");
+            Assert.Equal("Accent", cut.Find($"[id='{button.GetAttribute("aria-describedby")}']").TextContent.Trim());
+        }
+    }
+
+    [Fact]
     public void Eyedropper_ShouldTakeTheColorThePickerReturns_WhenClicked()
     {
         Browser.PickedColor = "#123456";

@@ -1,7 +1,7 @@
 import { createAnchoredPosition } from './anchored-position.js';
 import { createTypeahead } from './typeahead.js';
 import { watchForUnnamedOptions } from './unnamed-options.js';
-import { filterOptions, localeOf } from './option-filter.js';
+import { announceMatches, filterOptions } from './option-filter.js';
 import { isComposing } from './composing.js';
 import { callDotNet } from './dotnet-call.js';
 import { viewOf } from './pages.js';
@@ -137,18 +137,9 @@ export function createSelect(combobox, listbox, toggle) {
         // With NewItem the server hears the text, and says "No matches" itself along with the offer to add it.
         const hears = 'resultsFor' in listbox.dataset;
         filterOptions(listbox, filter.value.trim(), hears ? null : status, ruleFor, () => virtual() && count() > 0);
-        announceCount();
-    };
-    // Only a changed count is read out, so typing doesn't announce on every key, and nothing is read while
-    // "No matches" is. A virtualized list's count comes from the server a moment later, so it isn't read.
-    const announceCount = () => {
-        const shown = filter.value.trim() && !virtual()
-            ? listbox.querySelectorAll('[data-part="option"]:not([hidden])').length : 0;
-        const number = shown.toLocaleString(localeOf(listbox));
-        const text = shown > 0 ? results.dataset.text.replace('{0}', number) : '';
-        if (results.textContent !== text) {
-            results.textContent = text;
-        }
+        // A virtualized list's count comes from the server a moment later, so it isn't read.
+        announceMatches(listbox, results, filter.value.trim() && !virtual()
+            ? listbox.querySelectorAll('[data-part="option"]:not([hidden])').length : 0);
     };
     // Opening from code leaves focus where it is; the user opening it moves focus to the filter.
     const open = (target, focus = true) => {

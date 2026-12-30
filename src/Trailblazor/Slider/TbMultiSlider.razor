@@ -74,7 +74,7 @@
     public bool AllowCrossing { get; set; }
 
     /// <summary>Turns a thumb's value into the text shown above it and read by screen readers, such as "40%".
-    /// Defaults to the number itself.</summary>
+    /// Defaults to the number, written in the user's culture.</summary>
     [Parameter]
     public Func<TValue, string>? ValueFormatter { get; set; }
 
@@ -115,7 +115,7 @@
     private string NameOf(int index) => ThumbLabel?.Invoke(index)
         ?? string.Format(CultureInfo.CurrentCulture, Localizer[TbStrings.MultiSliderThumb], index + 1);
 
-    private string Format(decimal number) => ValueFormatter?.Invoke((TValue)ToValue(number)) ?? Invariant(number);
+    private string Format(decimal number) => ValueFormatter?.Invoke((TValue)ToValue(number)) ?? Shown(number);
 
     // Without AllowCrossing a thumb stops at its neighbors, so the values never change order.
     // Assistive technology sets a range input's value without keys or the pointer, so read-only holds here too.

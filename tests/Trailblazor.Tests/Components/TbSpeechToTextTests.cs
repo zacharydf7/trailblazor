@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
+using Microsoft.Extensions.Time.Testing;
 using Microsoft.JSInterop;
 using Trailblazor.Testing;
 
@@ -273,6 +274,43 @@ public class TbSpeechToTextTests : BunitContext
         Assert.Equal(["The microphone isn't allowed.", "Nothing was heard.", "No microphone was found.",
             "Speech recognition couldn't be reached.", "Dictation failed."],
             Services.GetRequiredService<FakeAnnouncer>().Polite);
+    }
+
+    [Theory]
+    [InlineData("start again")]
+    [InlineData("wait ten seconds")]
+    [InlineData("press Escape")]
+    public async Task Errors_ShouldShowInATooltipUntilDismissed_WhenTheAppDoesntHandleThem(string dismissal)
+    {
+        var time = new FakeTimeProvider();
+        Services.AddSingleton<TimeProvider>(time);
+        Recognizes();
+        var cut = Render<TbSpeechToText>(parameters => parameters.Add(button => button.Label, "Dictate notes")
+            .Add(button => button.OnText, text => _said.Add(text)));
+        var dictate = cut.Tb().SpeechToText("Dictate notes");
+        await dictate.StartAsync();
+        Assert.Empty(cut.FindAll("[role=tooltip]"));
+
+        await cut.InvokeAsync(() => ((DotNetObjectReference<SpeechToTextEvents>)JSInterop
+            .Invocations["attachSpeechToText"].Single().Arguments[1]!).Value.OnError("not-allowed"));
+
+        Assert.Equal(("The microphone isn't allowed.", "true"),
+            (cut.Find("[role=tooltip]").TextContent.Trim(), cut.Find("[role=tooltip]").GetAttribute("data-open")));
+
+        await (dismissal switch
+        {
+            "start again" => RestartAsync(),
+            "wait ten seconds" => cut.InvokeAsync(() => time.Advance(TimeSpan.FromSeconds(10))),
+            _ => cut.Find(".tb-tooltip-anchor").TriggerEventAsync("ontbtooltipdismiss", EventArgs.Empty),
+        });
+
+        Assert.Empty(cut.FindAll("[role=tooltip]"));
+
+        async Task RestartAsync()
+        {
+            await dictate.StopAsync();
+            await dictate.StartAsync();
+        }
     }
 
     [Fact]

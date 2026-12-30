@@ -81,6 +81,33 @@ public class TbSliderTests : BunitContext
         Assert.All(thumbs, thumb => Assert.False(thumb.HasAttribute("disabled")));
     }
 
+    [Fact]
+    public void Value_ShouldBeShownAndSpokenInTheUsersCulture_WhenGivenNoFormatter()
+    {
+        var culture = System.Globalization.CultureInfo.CurrentCulture;
+        System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("de-DE");
+        try
+        {
+            var slider = Render<TbSlider<double>>(parameters => parameters.Add(field => field.Value, 2.5)
+                .Add(field => field.Step, 0.5m).Add(field => field.ShowValue, true));
+            var range = Render<TbRangeSlider<double>>(parameters => parameters.Add(field => field.Value, new(3.5, 7))
+                .Add(field => field.Step, 0.5m).Add(field => field.ShowValue, true));
+            var several = Render<TbMultiSlider<double>>(parameters => parameters.Add(field => field.Value, [1.5])
+                .Add(field => field.Step, 0.5m).Add(field => field.ShowValue, true));
+            IRenderedComponent<IComponent>[] sliders = [slider, range, several];
+
+            var thumbs = sliders.SelectMany(cut => cut.FindAll("input")).ToList();
+            Assert.Equal(["2,5", "3,5", "7", "1,5"], thumbs.Select(thumb => thumb.GetAttribute("aria-valuetext")));
+            Assert.Equal(["2,5", "3,5", "7", "1,5"],
+                sliders.SelectMany(cut => cut.FindAll("[data-part=value]")).Select(value => value.TextContent.Trim()));
+            Assert.Equal(["2.5", "3.5", "7", "1.5"], thumbs.Select(thumb => thumb.GetAttribute("value")));
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = culture;
+        }
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

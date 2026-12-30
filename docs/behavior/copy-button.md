@@ -30,6 +30,7 @@ Nothing of its own: a tap presses it, as any button.
 
 ## Rendering
 
+- [x] In a button group, it takes the group's variant and size unless it's given its own. `TbCopyButtonTests.Render_ShouldTakeTheGroupsLook_WhenInAButtonGroupAndGivenNoneOfItsOwn`
 - [x] Before the page is interactive it's turned off, since copying runs in the browser. `TbCopyButtonTests.Render_ShouldBeOff_WhenThePageIsStatic`
 - [x] With a `TelemetryName` it counts copies, never what was copied. `TbCopyButtonTests.Telemetry_ShouldCountCopies_WhenNamed`
 - [x] A copy the browser refuses counts as a failure with the action `copy`, not as a use. `TbCopyButtonTests.Telemetry_ShouldCountAFailureAndNoUse_WhenTheBrowserRefusesTheCopy`

@@ -912,7 +912,8 @@ public static class ExampleCatalog
                     + "pick it from something that stays the same for each, such as their id.",
                     typeof(AvatarToneExample)),
                 new("group", "Group", "A `TbAvatarGroup` overlaps its avatars. Render only the ones that fit and set "
-                    + "`More` to how many others there are; the group shows it as \"+3\".", typeof(AvatarGroupExample)),
+                    + "`More` to how many others there are; the group shows it as \"+3\". Its `Size` and `Shape` apply "
+                    + "to the count and to every avatar that doesn't set its own.", typeof(AvatarGroupExample)),
                 new("beside-a-name", "Beside a name", "Next to the person's name, `Decorative` keeps screen readers "
                     + "from hearing the name twice. A [badge](components/badge) with `Overlap=\"BadgeOverlap.Circular\"` "
                     + "marks their status.", typeof(AvatarNameExample)),
@@ -3997,8 +3998,9 @@ public static class ExampleCatalog
                     + "HTTP.",
                     typeof(PdfViewerSourcesExample)),
                 new("errors", "When a document can't open", "`OnError` reports a document that can't open, with a "
-                    + "`PdfErrorCode` such as `Network` or `InvalidPdf`. The viewer then shows no page and announces "
-                    + "nothing itself, so say what happened, as this example does for a file that isn't there.",
+                    + "`PdfErrorCode` such as `Network` or `InvalidPdf`. The viewer then shows no page, its toolbar says "
+                    + "only \"Couldn't open the document\", and nothing is announced, so say what happened, as this "
+                    + "example does for a file that isn't there.",
                     typeof(PdfViewerErrorExample)),
                 new("password", "Password-protected documents", "A document that needs a password opens a prompt "
                     + "that asks for it. The button opens a copy of the trail guide whose password is \"ridge\".\n\n"
@@ -4039,6 +4041,7 @@ public static class ExampleCatalog
                         <aside data-part="side-panel">              while the side panel is open on a document
                             tabs: Pages, a feed of <button data-part="thumbnail">, aria-current on the current page;
                             Outline, a tree
+                        <div role="progressbar" data-part="loading">   while a document opens
                         <tb-pdf-viewer role="region" data-document-state="ready" data-current-page="3">
                             <div class="tb-pdf-viewport">              the scrolling area, a tab stop
                                 <div class="tb-pdf-page" role="group" data-page-number="3" data-mounted="true">
@@ -4154,6 +4157,8 @@ public static class ExampleCatalog
                     + "move it ...\", then where each key moved or resized the \"New region\", and at the end "
                     + "\"Region drawn\" or \"Drawing canceled\". `Labels.KeyboardDraw`, `NewRegion`, "
                     + "`KeyboardDrawKept` and `KeyboardDrawCanceled` reword them.",
+                "Nothing is announced while a document opens; the `progressbar` over the pages is named \"Loading…\" "
+                    + "(`Labels.Loading`).",
                 "Nothing is announced when a document can't open; the app says so, from `OnError`.",
                 "On a note, screen readers read its name, such as \"Note by Trail crew\", then its text.",
                 "When a document needs a password, the prompt opens as a dialog, and its title and description are "
@@ -4208,8 +4213,8 @@ public static class ExampleCatalog
             [
                 "Name the viewer for its document through `Labels` when a page has more than one, and give regions "
                     + "labels.",
-                "Handle `OnError` and show a message when the document can't open; the viewer shows and announces "
-                    + "nothing itself.",
+                "Handle `OnError` and show a message when the document can't open; the viewer announces nothing, and "
+                    + "only its toolbar says that it couldn't open the document.",
                 "For an untagged or scanned PDF, offer the content another way too when it matters.",
                 "With `ShowPasswordPrompt` off, your own prompt must label its field, move focus to it, and say when "
                     + "`PasswordRequiredArgs.Incorrect` is set.",
@@ -4310,8 +4315,10 @@ public static class ExampleCatalog
             DataParts =
             [
                 new("fallback", "The link to the document on a static or prerendering page."),
-                new("page", "The toolbar's page field with the page count after it, or \"No document\" while none is "
-                    + "open."),
+                new("page", "The toolbar's page field with the page count after it or, with no document open, "
+                    + "\"Loading…\", \"Couldn't open the document\" or \"No document\"."),
+                new("loading", "The progress indicator over the pages while a document opens. It stays hidden for the "
+                    + "first 0.4 seconds."),
                 new("zoom", "The toolbar's zoom menu."),
                 new("open-input", "The hidden file input the Open button clicks, with `ShowOpen`."),
                 new("side-panel", "The side panel, while it's open and a document is showing."),
@@ -5229,6 +5236,8 @@ public static class ExampleCatalog
             [
                 new("Its strings are `CopyButton.Copy`, `CopyButton.Copied` and `CopyButton.Failed`, which `Labels` "
                     + "replaces for one button."),
+                new("In a [button group](components/button-group), it takes the group's `Variant` and `Size` unless "
+                    + "it has its own."),
                 new("Its parts are a [button](components/button)'s, or an [icon button](components/icon-button)'s "
                     + "with `IconOnly`."),
             ],
@@ -5561,7 +5570,8 @@ public static class ExampleCatalog
                 new("basic", "Speech to text", "Pressing the button starts listening, and `OnText` is raised with "
                     + "each phrase heard, which the app adds to its field. It stops after one phrase or, with "
                     + "`Continuous`, when pressed again. `OnError` hands the app why it stopped without hearing "
-                    + "anything, such as a microphone that isn't allowed; without one, the button says why itself. "
+                    + "anything, such as a microphone that isn't allowed; without one, the button shows why in a "
+                    + "tooltip for ten seconds, or until the user starts again or presses Escape. "
                     + "`Language` sets the language spoken, here American English.",
                     typeof(SpeechToTextExample)),
                 new("interim", "Words so far", "`OnInterimText` hands the app the words of a phrase heard so far, which "
@@ -5585,6 +5595,7 @@ public static class ExampleCatalog
             [
                 new(["Enter", "Space"], "Starts listening, or recording with `Recognize`, or stops it. Does nothing "
                     + "while `Recognize` runs."),
+                new(["Escape"], "Hides the tooltip that says why it stopped."),
             ],
             Labeling =
             [
@@ -5606,6 +5617,7 @@ public static class ExampleCatalog
                     + "meets a button that can't work.",
                 "While `Recognize` runs, the button is busy (`aria-busy`) and shows a spinner; it stays focusable but "
                     + "takes no press.",
+                "Without an `OnError`, the tooltip that says why it stopped describes the button while it shows.",
             ],
             AppDuties =
             [
@@ -5663,6 +5675,8 @@ public static class ExampleCatalog
                     + "the app has handled the text. Pass bytes your fake recognizer understands, such as UTF-8 text.",
                 "In Playwright, `page.RefuseMicrophoneAsync()` makes the fake microphone refuse, so every start fails "
                     + "as not allowed until the page reloads, with or without `Recognize`.",
+                "Without an `OnError`, `Tb().Tooltip(\"Dictate notes\")` reads why it stopped: `Text` in bUnit, "
+                    + "`TextAsync()` in Playwright.",
             ],
             Telemetry =
             [
@@ -13384,9 +13398,10 @@ public static class ExampleCatalog
                         ExampleControl.Switch(nameof(TbSlider<int>.Vertical)),
                         ExampleControl.Switch(nameof(TbSlider<int>.Disabled))),
                 },
-                new("value", "Value", "`ShowValue` shows the value above the thumb, and `ValueFormatter` sets its "
-                    + "text. `@bind-Value` follows the thumb as it moves, and `OnValueCommitted` reports where it "
-                    + "settled, once someone lets go or finishes with the keys.", typeof(SliderExample)),
+                new("value", "Value", "`ShowValue` shows the value above the thumb, written as in the user's culture "
+                    + "unless `ValueFormatter` sets its text. `@bind-Value` follows the thumb as it moves, and "
+                    + "`OnValueCommitted` reports where it settled, once someone lets go or finishes with the keys.",
+                    typeof(SliderExample)),
                 new("label-and-help", "Label and help text", "`Label` names the slider and `HelperText` adds a hint. A "
                     + "long label wraps above the track.", typeof(SliderHelpExample)),
                 new("steps-and-marks", "Steps and marks", "`Min`, `Max` and `Step` set where the thumb can stop, and "
@@ -13448,7 +13463,8 @@ public static class ExampleCatalog
             ],
             Announcements =
             [
-                "`ValueFormatter` sets the text screen readers hear for the value (`aria-valuetext`).",
+                "Screen readers hear the value in the user's culture, such as \"2,5\" in German, or the text "
+                    + "`ValueFormatter` gives (`aria-valuetext`).",
                 "Screen readers read a `ReadOnly` thumb as read only.",
                 "Mark labels aren't read out, so use `ValueFormatter` when the words matter.",
                 "On a `Vertical` slider, screen readers hear that it runs vertically (`aria-orientation`).",
@@ -13850,11 +13866,13 @@ public static class ExampleCatalog
             Announcements =
             [
                 "Type your name is a toggle button, so screen readers say whether it's pressed.",
-                "Opening the full-screen dialog reads its title and moves focus to its first button that isn't "
-                    + "disabled: Undo once something is drawn, Done before. Closing it puts focus back on Full screen.",
+                "Opening the full-screen dialog reads its title and moves focus to Undo once something is drawn, and "
+                    + "to Done before. Closing it puts focus back on Full screen.",
             ],
             Accessibility =
             [
+                "Undo and Clear stay in the tab order when nothing is drawn, so focus stays on the one pressed. They "
+                    + "leave it while the pad is disabled or read-only.",
                 "Drawing needs a pointer, so typing a name is offered as an equal way to sign, as WCAG 2.5.7 asks of "
                     + "dragging. The drawing area is an image with a label rather than a control, since keys can't "
                     + "draw.",
@@ -14482,8 +14500,8 @@ public static class ExampleCatalog
                     + "- `Clearable` adds a button that clears the choice.\n"
                     + "- `@bind-Open` opens or closes the tree from code, though a disabled or read-only field stays "
                     + "closed.\n"
-                    + "- `Labels` words the filter box, its no-match message, the clear button, the limit message and "
-                    + "the tree's own text.",
+                    + "- `Labels` words the filter box, the count of matches, the no-match message, the clear button, "
+                    + "the limit message and the tree's own text.",
                     typeof(TreeSelectExample)),
                 new("load-on-open", "Branches that load when opened", "`LoadChildren` loads a branch's items when it "
                     + "first opens, and `HasChildren` says which items have some, so they show as openable before "
@@ -14578,14 +14596,17 @@ public static class ExampleCatalog
                 "With `MaxSelected`, reaching the limit is announced, such as \"You can choose up to 3.\" "
                     + "(`Labels.LimitReached`).",
                 "A failed `LoadChildren` is announced with `Labels.Tree.LoadFailed`.",
+                "As the filter's text changes how many items match, the number is read out, such as \"Results: 3\" "
+                    + "(`Labels.Results`), or `Labels.NoResults` when nothing matches. Items that haven't loaded "
+                    + "aren't counted.",
             ],
             Accessibility =
             [
                 "Focus moves into the tree as it opens and back to the field as it closes, by a choice, Escape or a "
                     + "click outside.",
                 "The clear button sends focus back to the field.",
-                "A read-only field can still be focused and read, but opens nothing; a disabled one can't be focused.",
-                "A filter that matches nothing shows \"No matches\" and announces it.",
+                "A read-only field can still be focused, and is heard as read only, but opens nothing; a disabled one "
+                    + "can't be focused.",
                 "With `MaxSelected`, the items whose check would pass the limit are marked `aria-disabled`, so screen "
                     + "readers hear them as unavailable.",
                 "A required field with nothing chosen is invalid, and says so once the form validates, as any field "
@@ -15364,8 +15385,8 @@ public static class ExampleCatalog
                 "The text box is named by the `Label`.",
                 "The picker is a `dialog`, and its swatches are native radios in a `radiogroup`, each named by "
                     + "`SwatchName`.",
-                "The clear button is named \"Clear\" and described by the field's label, so a screen reader says which "
-                    + "field it clears.",
+                "The clear button is named \"Clear\". Like the eyedropper and picker buttons, it's described by the "
+                    + "field's label, so a screen reader says which field each belongs to.",
                 "The dialog and the picker button are named by `Labels.Open`, the radio group by `Labels.Swatches`, and "
                     + "the eyedropper button, sliders and Red, Green and Blue boxes by the rest of `Labels`.",
             ],
@@ -15598,7 +15619,8 @@ public static class ExampleCatalog
                 "`DropTarget` only makes a larger area for the mouse. The keyboard and a touch screen still choose "
                     + "files with the zone or the button.",
                 "A file's cancel button becomes its retry button when the upload stops, and the reverse, so focus "
-                    + "stays on it.",
+                    + "stays on it. With `AutoUpload=\"false\"`, the Upload button stays in the tab order with "
+                    + "nothing left to send, so it keeps focus too.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -17095,7 +17117,8 @@ public static class ExampleCatalog
                 "A validation message that appears as someone changes the choice is read out once, and a failed submit "
                     + "reads none out, as on a [text field](components/text-field). An `Error` your app sets is read "
                     + "out once when it appears.",
-                "When the filter matches nothing, `Labels.NoResults`, \"No matches\" by default, is read out.",
+                "As the filter's text changes how many options match, the number is read out, such as \"Results: 3\" "
+                    + "(`Labels.Results`), or `Labels.NoResults`, \"No matches\" by default, when nothing matches.",
                 "When one change chooses several options, such as Ctrl+A or a Shift+click, the number chosen is read "
                     + "out, such as \"3 selected\" (`Labels.SelectedCount`). Choosing one option isn't, since the "
                     + "option says so itself.",
@@ -17144,6 +17167,7 @@ public static class ExampleCatalog
                     + "as a disabled option."),
                 new("filter", "The filter box above the options, in a `Filterable` list box."),
                 new("no-results", "The message shown when the filter matches nothing."),
+                new("result-count", "The hidden status that reads out how many options match the filter."),
             ],
             Anatomy = """
                 <TbListBox Label="…" @bind-Value="_value">
@@ -18889,8 +18913,9 @@ public static class ExampleCatalog
                     + "fires while someone types in a field. A named key such as Escape or F2 isn't one. Keys written "
                     + "as text in markup get build warning [TB014](guides/analyzers#rules) when they need "
                     + "`AllowCharacterKey` or can't be read.",
-                "A hotkey stops the browser's own action for its keys, so a shortcut such as Mod+S no longer saves "
-                    + "the page.",
+                "A hotkey stops the browser's own action for its keys, so a shortcut such as Mod+S no longer saves the "
+                    + "page. Holding the keys runs it once, and the browser doesn't act on the repeats, so a held "
+                    + "arrow key doesn't scroll the page.",
                 "The help shows Mod as ⌘ on Apple devices and Ctrl elsewhere, as a [kbd](components/kbd) does.",
             ],
             AppDuties =
@@ -22187,7 +22212,9 @@ public static class ExampleCatalog
                     + "Shift and click a cell or press an arrow key, Home or End, to select a range. Ctrl+C (Cmd+C on "
                     + "a Mac) copies it as tab-separated text and as a table, so it pastes into a spreadsheet's "
                     + "cells; without a range it copies the cell in focus. Escape, a click or a move without Shift "
-                    + "clears the range.", typeof(DataGridCellSelectionExample)),
+                    + "clears the range.\n\nA cell copies its `Field`'s text. A column without a `Field`, such as a "
+                    + "`TbTemplateColumn`, copies what its `ExportBy` gives, or a blank without one.",
+                    typeof(DataGridCellSelectionExample)),
                 new("save-state", "Save the view", "`State` holds the rows' sorts, filters, groups, page and page size, "
                     + "and the columns' widths, order, hidden columns and pins, in one `GridState`. Bind it to save "
                     + "how the user arranged the grid, such as to local storage as JSON, and set it to restore it; "

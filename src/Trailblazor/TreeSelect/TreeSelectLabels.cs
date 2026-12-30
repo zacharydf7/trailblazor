@@ -11,6 +11,10 @@ public sealed record TreeSelectLabels
     /// cref="TbStrings.SelectNoResults"/>.</summary>
     public string? NoResults { get; init; }
 
+    /// <summary>Read out with the number of items that contain the filter's text, with <c>{0}</c> for the number.
+    /// Leave it null for the app's text for <see cref="TbStrings.SelectResults"/>.</summary>
+    public string? Results { get; init; }
+
     /// <summary>Counts the checked items a multi tree select's field doesn't name, with <c>{0}</c> for how many.
     /// Leave it null for the app's text for <see cref="TbStrings.TreeSelectMore"/>.</summary>
     public string? More { get; init; }

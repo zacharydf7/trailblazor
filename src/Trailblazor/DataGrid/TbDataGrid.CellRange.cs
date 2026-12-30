@@ -17,9 +17,10 @@ public partial class TbDataGrid<TItem>
     /// cells. Without a range, Ctrl+C copies the cell in focus. Escape, a click or a move without Shift clears the
     /// range. With it on, Shift with an arrow key or a click selects cells rather than rows, even when
     /// <see cref="SelectionMode"/> is <see cref="SelectionMode.Multiple"/>. A cell copies the text of its column's
-    /// <see cref="TbColumn{TItem, TValue}.Field"/>, as the CSV export does, so a <see cref="TbTemplateColumn{TItem}"/>
-    /// copies as blank; a change not yet saved in a grid that edits in batches copies as the cell shows it. A
-    /// virtualized grid with a <see cref="DataProvider"/> selects among the rows it has loaded.</summary>
+    /// <see cref="TbColumn{TItem, TValue}.Field"/>. On a column without one, such as a
+    /// <see cref="TbTemplateColumn{TItem}"/>, it copies what <see cref="TbColumnBase{TItem}.ExportBy"/> gives, or a
+    /// blank when that isn't set. A change not yet saved in a grid that edits in batches copies as the cell shows it.
+    /// A virtualized grid with a <see cref="DataProvider"/> selects among the rows it has loaded.</summary>
     [Parameter]
     public bool CellSelection { get; set; }
 
@@ -42,7 +43,7 @@ public partial class TbDataGrid<TItem>
 
     // A batch grid's change not yet saved copies as the cell shows it, rather than as the item holds it.
     private string CopyTextOf(object key, TbColumnBase<TItem> column, TItem item) =>
-        (ChangeOf(key, column) is { } change ? column.TextOf(change.Value) : column.TextOf(item)) ?? "";
+        (ChangeOf(key, column) is { } change ? column.TextOf(change.Value) : column.CopyTextOf(item)) ?? "";
 
     private void OnCellRange(CellRangeEventArgs args)
     {

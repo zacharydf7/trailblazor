@@ -1,6 +1,6 @@
 import { createTypeahead } from './typeahead.js';
 import { watchForUnnamedOptions } from './unnamed-options.js';
-import { filterOptions } from './option-filter.js';
+import { announceMatches, filterOptions } from './option-filter.js';
 import { callDotNet } from './dotnet-call.js';
 import { isComposing } from './composing.js';
 import { movableOptions } from './option-reasons.js';
@@ -110,7 +110,10 @@ export function attachListBox(listbox, events) {
 
         filtered = !!filterBox();
         filterOptions(listbox, query(), body.querySelector(':scope > [data-part="no-results"]'));
-        if (!filtered) {
+        if (filtered) {
+            announceMatches(listbox, body.querySelector(':scope > [data-part="result-count"]'),
+                query() ? listbox.querySelectorAll('[role="option"]:not([hidden])').length : 0);
+        } else {
             for (const group of listbox.querySelectorAll('[role="group"][hidden]')) {
                 group.hidden = false;
             }

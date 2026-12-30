@@ -73,8 +73,10 @@
         </ul>
         @if (Upload is not null && !AutoUpload)
         {
-            <TbButton Size="Size.Small" Disabled="@(Disabled || ReadOnly || !HasWaiting)" OnClick="UploadAsync"
-                      data-part="upload" class="tb-file-upload__upload">@UploadButtonLabel</TbButton>
+            @* Pressing it turns it off, so it stays a tab stop. *@
+            <TbButton Size="Size.Small" Disabled="@(Disabled || ReadOnly || !HasWaiting)"
+                      FocusableWhenDisabled="@(!Disabled && !ReadOnly)" OnClick="UploadAsync" data-part="upload"
+                      class="tb-file-upload__upload">@UploadButtonLabel</TbButton>
         }
         <TbButton Variant="Variant.Text" Size="Size.Small" Disabled="@(Disabled || ReadOnly)"
                   OnClick="OnClearClickedAsync" data-part="clear"

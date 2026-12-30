@@ -44,7 +44,7 @@
     private Task OnSlideAsync(ChangeEventArgs args) => SetAsync(args.Value as string);
 
     /// <summary>Turns a value into the text shown above the thumb and read by screen readers, such as "40%".
-    /// Defaults to the number itself.</summary>
+    /// Defaults to the number, written in the user's culture.</summary>
     [Parameter]
     public Func<TValue?, string>? ValueFormatter { get; set; }
 
@@ -56,7 +56,7 @@
     // A slider always has a value, so an empty one sits at the start.
     private decimal Number => Math.Clamp(ToNumber(Value) ?? Min, Min, Max);
 
-    private string ValueText => ValueFormatter?.Invoke((TValue)ToValue(Number)) ?? Invariant(Number);
+    private string ValueText => ValueFormatter?.Invoke((TValue)ToValue(Number)) ?? Shown(Number);
 
     // Assistive technology sets a range input's value without keys or the pointer, so read-only holds here too.
     private Task SetAsync(string? text) =>

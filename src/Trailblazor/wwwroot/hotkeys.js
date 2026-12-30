@@ -6,6 +6,8 @@ import { matchesShortcut, parseShortcut } from './shortcuts.js';
 // Every hotkey on the page, heard through one listener so that only one of those with the same keys fires.
 const hotkeys = new Set();
 let listening = false;
+// The code of the key that last fired a hotkey. The next keydown that isn't a repeat clears it.
+let fired = null;
 // The hotkey each marker's data-ready belongs to. A replaced hotkey can be disposed after its replacement attached, and
 // must leave the replacement's mark alone.
 const owners = new WeakMap();
@@ -60,7 +62,18 @@ const applies = (hotkey, shortcut, focus, modal, event) => hotkey.marker.isConne
         : !!focus && hotkey.marker.parentElement.contains(focus));
 
 const onKeyDown = event => {
+    if (!event.repeat) {
+        fired = null;
+    }
+
     if (event.defaultPrevented) {
+        return;
+    }
+
+    // Held down, a key fires its hotkey once, and its repeats stay the hotkey's: they don't scroll the page or type in
+    // a field the hotkey moved focus to.
+    if (event.repeat && event.code && event.code === fired) {
+        event.preventDefault();
         return;
     }
 
@@ -87,6 +100,7 @@ const onKeyDown = event => {
         return scope > bestScope || (scope === bestScope && deep > bestDeep) ? hotkey : best;
     });
     event.preventDefault();
+    fired = event.code;
     innermost.marker.dispatchEvent(new CustomEvent('tb-hotkey', { bubbles: true }));
 };
 

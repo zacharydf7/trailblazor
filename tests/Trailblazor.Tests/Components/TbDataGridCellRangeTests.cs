@@ -193,6 +193,50 @@ public class TbDataGridCellRangeTests : BunitContext
     }
 
     [Fact]
+    public async Task SelectedCells_ShouldHoldTheFieldsTextOrElseWhatExportsWrite_WhenColumnsHaveTemplates()
+    {
+        var cut = Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.Items, _hikes)
+            .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.KeySelector, hike => hike.Id)
+            .Add(grid => grid.CellSelection, true)
+            .AddChildContent<TbColumn<Hike, object?>>(column => column.Add(name => name.Field, hike => hike.Name)
+                .Add(name => name.CellTemplate, hike => $"{hike.Name}!").Add(name => name.ExportBy, hike => hike.Id))
+            .AddChildContent<TbTemplateColumn<Hike>>(column => column.Add(length => length.Title, "Length")
+                .Add(length => length.CellTemplate, hike => $"{hike.LengthKm} km")
+                .Add(length => length.ExportBy, hike => hike.LengthKm).Add(length => length.Format, "0.00"))
+            .AddChildContent<TbTemplateColumn<Hike>>(column => column.Add(map => map.Title, "Map")
+                .Add(map => map.CellTemplate, _ => "Open the map")));
+
+        await cut.Tb().Grid("Hikes").SelectCellsAsync("Pine Hollow!", "Name", "Eagle Ridge!", "Map");
+
+        string[][] copied = [["Pine Hollow", $"{6.5:0.00}", ""], ["Eagle Ridge", $"{14.0:0.00}", ""]];
+        Assert.Equal(copied, cut.Tb().Grid("Hikes").SelectedCells);
+        Assert.Equal(copied[0], cut.FindAll("tr[data-key='1'] td").Select(cell => cell.GetAttribute("data-copy")));
+    }
+
+    [Fact]
+    public void Render_ShouldCopyWhatTheNewExportByGives_WhenItChanges()
+    {
+        Func<Hike, object?> inKilometers = hike => $"{hike.LengthKm} km";
+        Func<Hike, object?> inMeters = hike => $"{hike.LengthKm * 1000} m";
+        RenderFragment Column(Func<Hike, object?> exported) => builder =>
+        {
+            builder.OpenComponent<TbTemplateColumn<Hike>>(0);
+            builder.AddComponentParameter(1, "Title", "Length");
+            builder.AddComponentParameter(2, "CellTemplate", (RenderFragment<Hike>)(hike => cell =>
+                cell.AddContent(0, hike.LengthKm)));
+            builder.AddComponentParameter(3, "ExportBy", exported);
+            builder.CloseComponent();
+        };
+        var cut = Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.Items, _hikes)
+            .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.KeySelector, hike => hike.Id)
+            .Add(grid => grid.CellSelection, true).Add(grid => grid.ChildContent, Column(inKilometers)));
+
+        cut.Render(parameters => parameters.Add(grid => grid.ChildContent, Column(inMeters)));
+
+        Assert.Equal("6500 m", cut.Find("tr[data-key='1'] td").GetAttribute("data-copy"));
+    }
+
+    [Fact]
     public async Task SelectCellsAsync_ShouldThrow_WhenCellSelectionIsOff()
     {
         var cut = RenderHikes(cellSelection: false);

@@ -13,6 +13,7 @@ Nothing of its own. An avatar takes no focus; one inside a button or a menu's tr
 - [x] A picture that fails to load is taken away, and the initials show in its place. `AvatarTests.Avatar_ShouldShowItsPictureOrItsInitials_WhenThePictureLoadsOrFails`, `TbAvatarTests.Render_ShouldDropThePicture_WhenItFailsToLoad`
 - [x] Before the page is interactive, an avatar whose picture fails looks just like one with no picture. `AvatarTests.Avatar_ShouldLookAsIfItHadNoPicture_WhenItsPictureFailsBeforeThePageIsInteractive`
 - [x] Once a picture loads, the initials go, so none show through its transparent parts. `TbAvatarTests.Render_ShouldDropTheInitials_WhenThePictureLoads`
+- [x] A group's size and shape apply to its avatars, unless one is given its own, and to its count of the rest. `TbAvatarTests.Group_ShouldShowAndNameTheCountOfTheRest_WhenMoreIsSet`, `TbAvatarTests.Group_ShouldShapeItsAvatarsAndTheCount_WhenGivenAShape`
 - [x] In forced-colors mode, each avatar keeps an outline. `AvatarTests.Avatar_ShouldKeepAnOutline_WhenColorsAreForced`
 
 ## Touch

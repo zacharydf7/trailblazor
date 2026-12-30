@@ -1173,8 +1173,15 @@ public static class TbStrings
     /// <summary>"Page {0} of {1}": names a PDF viewer's page, shows the current page in its toolbar and announces a change of page; {0} is the page's number and {1} the number of pages.</summary>
     public const string PdfViewerPageOf = "PdfViewer.PageOf";
 
-    /// <summary>"No document": shown in a PDF viewer's toolbar while no document is open.</summary>
+    /// <summary>"No document": shown in a PDF viewer's toolbar while it hasn't been given a document.</summary>
     public const string PdfViewerNoDocument = "PdfViewer.NoDocument";
+
+    /// <summary>"Loading…": shown in a PDF viewer's toolbar while a document opens, and names the progress indicator
+    /// over the pages.</summary>
+    public const string PdfViewerLoading = "PdfViewer.Loading";
+
+    /// <summary>"Couldn't open the document": shown in a PDF viewer's toolbar after a document failed to open.</summary>
+    public const string PdfViewerOpenFailed = "PdfViewer.OpenFailed";
 
     /// <summary>"Zoom out": names a PDF viewer's zoom-out button.</summary>
     public const string PdfViewerZoomOut = "PdfViewer.ZoomOut";
@@ -1406,8 +1413,8 @@ public static class TbStrings
     /// </summary>
     public const string SelectNoResults = "Select.NoResults";
 
-    /// <summary>"Results: {0}": read out with the number of options that contain what was typed in a select's filter
-    /// box, or of properties in a property grid's search; {0} is the number.</summary>
+    /// <summary>"Results: {0}": read out with the number of options that contain what was typed in the filter box of a
+    /// select, a list box or a tree select, or of properties in a property grid's search; {0} is the number.</summary>
     public const string SelectResults = "Select.Results";
 
     /// <summary>"Nothing to choose from": shown in a select's list when it has no options.</summary>
@@ -2428,19 +2435,19 @@ public static class TbStrings
     /// <summary>"Recognizing speech": said while the app's own recognizer turns a dictation button's recording into text.</summary>
     public const string SpeechToTextRecognizing = "SpeechToText.Recognizing";
 
-    /// <summary>"The microphone isn't allowed.": said when the person or the browser doesn't allow the microphone and the app doesn't handle a dictation button's errors.</summary>
+    /// <summary>"The microphone isn't allowed.": shown and said when the person or the browser doesn't allow the microphone and the app doesn't handle a dictation button's errors.</summary>
     public const string SpeechToTextNotAllowed = "SpeechToText.NotAllowed";
 
-    /// <summary>"Nothing was heard.": said when nothing was said before the browser gave up waiting, or the app's own recognizer found no words, and the app doesn't handle a dictation button's errors.</summary>
+    /// <summary>"Nothing was heard.": shown and said when nothing was said before the browser gave up waiting, or the app's own recognizer found no words, and the app doesn't handle a dictation button's errors.</summary>
     public const string SpeechToTextNoSpeech = "SpeechToText.NoSpeech";
 
-    /// <summary>"No microphone was found.": said when no microphone was found or it couldn't be used, and the app doesn't handle a dictation button's errors.</summary>
+    /// <summary>"No microphone was found.": shown and said when no microphone was found or it couldn't be used, and the app doesn't handle a dictation button's errors.</summary>
     public const string SpeechToTextNoMicrophone = "SpeechToText.NoMicrophone";
 
-    /// <summary>"Speech recognition couldn't be reached.": said when the browser's recognition service couldn't be reached and the app doesn't handle a dictation button's errors.</summary>
+    /// <summary>"Speech recognition couldn't be reached.": shown and said when the browser's recognition service couldn't be reached and the app doesn't handle a dictation button's errors.</summary>
     public const string SpeechToTextNetwork = "SpeechToText.Network";
 
-    /// <summary>"Speech recognition failed.": said when recognition failed for another reason and the app doesn't handle a dictation button's errors.</summary>
+    /// <summary>"Speech recognition failed.": shown and said when recognition failed for another reason and the app doesn't handle a dictation button's errors.</summary>
     public const string SpeechToTextOther = "SpeechToText.Other";
 
     /// <summary>"Smart paste": the button that fills a form from text on the clipboard.</summary>
@@ -3582,6 +3589,8 @@ public static class TbStrings
         [PdfViewerNextPage] = "Next page",
         [PdfViewerPageOf] = "Page {0} of {1}",
         [PdfViewerNoDocument] = "No document",
+        [PdfViewerLoading] = "Loading…",
+        [PdfViewerOpenFailed] = "Couldn't open the document",
         [PdfViewerZoomOut] = "Zoom out",
         [PdfViewerZoomIn] = "Zoom in",
         [PdfViewerFitWidth] = "Fit width",

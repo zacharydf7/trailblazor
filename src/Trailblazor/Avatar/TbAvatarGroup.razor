@@ -9,7 +9,8 @@
     @if (More > 0)
     {
         <span role="img" aria-label="@MoreName" data-part="more"
-              class="@ClassNames.Join("tb-avatar", ClassNames.Modifier("tb-avatar", Size), "tb-avatar--more")">
+              class="@ClassNames.Join("tb-avatar", ClassNames.Modifier("tb-avatar", Size),
+                         ClassNames.Modifier("tb-avatar", Shape), "tb-avatar--more")">
             <span aria-hidden="true" class="tb-avatar__initials">+@More.ToString(CultureInfo.CurrentCulture)</span>
         </span>
     }
@@ -43,6 +44,11 @@
     /// <see cref="Trailblazor.Size.Medium"/>.</summary>
     [Parameter]
     public Size Size { get; set; } = Size.Medium;
+
+    /// <summary>The outline of the avatars in the group, unless one is given its own, and of the count after them.
+    /// Defaults to <see cref="AvatarShape.Circle"/>.</summary>
+    [Parameter]
+    public AvatarShape Shape { get; set; }
 
     /// <summary>Names the group for screen readers, such as "Trip members".</summary>
     [Parameter]

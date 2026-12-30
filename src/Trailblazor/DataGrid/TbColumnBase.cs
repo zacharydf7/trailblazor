@@ -90,7 +90,8 @@ public abstract class TbColumnBase<TItem> : ComponentBase, IDisposable
 
     /// <summary>The value the grid's exports write for this column, such as the text a template column shows, in place
     /// of the <see cref="TbColumn{TItem, TValue}.Field"/>'s. A column with neither stays out of exports. The value is
-    /// written as <see cref="Format"/> shows it, and a number or date stays one in Excel.</summary>
+    /// written as <see cref="Format"/> shows it, and a number or date stays one in Excel. With
+    /// <see cref="TbDataGrid{TItem}.CellSelection"/>, a column without a <c>Field</c> copies this value too.</summary>
     [Parameter]
     public Func<TItem, object?>? ExportBy { get; set; }
 
@@ -291,7 +292,7 @@ public abstract class TbColumnBase<TItem> : ComponentBase, IDisposable
         object shown = (_compiled, Title, Id, Format, Sortable, SortBy?.Method, Filterable, FilterBy?.Method,
             FilterChoices is null, FilterTemplate is null, Groupable, GroupBy?.Method, Width, Pinned, Align, Class,
             CellTemplate is null, Header is null, Aggregate, AggregateBy?.Method, FooterTemplate is null,
-            FieldParameters);
+            ExportBy?.Method, FieldParameters);
         if (!shown.Equals(_shown))
         {
             _shown = shown;
@@ -309,6 +310,9 @@ public abstract class TbColumnBase<TItem> : ComponentBase, IDisposable
     internal string ExportHeading => ExportTitle ?? Heading;
 
     internal object? ExportValueOf(TItem item) => ExportBy is not null ? ExportBy(item) : ValueOf(item);
+
+    // A copied cell holds its field's text, as the cell shows it, or else what the exports write.
+    internal string? CopyTextOf(TItem item) => TextOf(_value is not null ? ValueOf(item) : ExportValueOf(item));
 
     internal bool HasTotal =>
         Aggregate != ColumnAggregate.None || AggregateBy is not null || FooterTemplate is not null;

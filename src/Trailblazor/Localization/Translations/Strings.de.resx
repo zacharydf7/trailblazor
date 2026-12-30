@@ -1061,6 +1061,12 @@
   <data name="PdfViewer.NoDocument" xml:space="preserve">
     <value>Kein Dokument</value>
   </data>
+  <data name="PdfViewer.Loading" xml:space="preserve">
+    <value>Wird geladen…</value>
+  </data>
+  <data name="PdfViewer.OpenFailed" xml:space="preserve">
+    <value>Das Dokument konnte nicht geöffnet werden</value>
+  </data>
   <data name="PdfViewer.ZoomOut" xml:space="preserve">
     <value>Verkleinern</value>
   </data>

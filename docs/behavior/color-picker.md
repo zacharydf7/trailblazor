@@ -48,6 +48,7 @@ Familiar apps: a browser's color input, the color pickers in design tools and br
 - [x] The checked swatch is marked inside its edge, so a focus ring on it stays visible. `ColorPickerTests.Swatch_ShouldMarkItsCheckWithoutTheFocusRing_WhenItIsChecked`
 - [x] Opening with no palette puts focus on the first control. `popover.js`
 - [x] Clearing moves focus to the text box. `ColorPickerTests.Clear_ShouldEmptyTheColorAndFocusTheBox_WhenClicked`
+- [x] The eyedropper and picker buttons are described by the field's label, as the clear button is, so several fields' buttons can be told apart. `TbColorPickerTests.Render_ShouldDescribeTheEyedropperAndPaletteButtonsByTheFieldsLabel_WhenLabeled`
 - [x] A read-only field turns off the picker's controls and its buttons. `TbColorPickerTests.Render_ShouldTurnOffEveryControlInThePanel_WhenReadOnly`
 - [x] `Start` and `End` content sit in the box before and after the input, with `End` before the field's own buttons, on a static page too. `FieldAdornmentTests.Render_ShouldPutTheAppsStartAndEndFirstInTheBoxsSlots_WhenGivenStartAndEnd`
 - [x] In forced colors, the checked swatch has a border in the system's highlight color. `ColorPickerTests.Swatch_ShouldTakeTheHighlightBorder_WhenCheckedWithColorsForced`

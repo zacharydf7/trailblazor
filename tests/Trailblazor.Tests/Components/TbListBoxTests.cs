@@ -19,7 +19,8 @@ public class TbListBoxTests : BunitContext
     {
         var cut = Render<TbListBox<string>>(parameters => parameters.Add(list => list.Label, "Trail")
             .Add(list => list.Filterable, true)
-            .Add(list => list.Labels, new ListBoxLabels { Filter = "Find a trail", NoResults = "No such trail" })
+            .Add(list => list.Labels, new ListBoxLabels { Filter = "Find a trail", NoResults = "No such trail",
+                Results = "Trails: {0}" })
             .AddChildContent<TbOption<string>>(option => option.Add(item => item.Value, "Ridge loop")
                 .AddChildContent("Ridge loop")));
 
@@ -28,6 +29,7 @@ public class TbListBoxTests : BunitContext
         Assert.Equal(cut.Find("[role=listbox]").Id, filter.GetAttribute("aria-controls"));
         Assert.Equal("Find a trail", filter.GetAttribute("aria-label"));
         Assert.Equal("No such trail", cut.Find("[data-part=no-results]").GetAttribute("data-text"));
+        Assert.Equal("Trails: {0}", cut.Find("[role=status][data-part=result-count]").GetAttribute("data-text"));
     }
 
     [Fact]

@@ -5,13 +5,13 @@
 @if (IconOnly)
 {
     <TbIconButton @attributes="AdditionalAttributes" Icon="@ShownIcon" AriaLabel="@CopyText" ShowTooltip
-                  Variant="Variant" Size="Size" Disabled="@Unusable" Class="@ClassNames.Join("tb-copy-button", Class)"
-                  Style="@Style" data-state="@StateName" data-label="@CopyText" data-copies="@_copies"
-                  OnClick="CopyAsync" />
+                  Variant="ShownVariant" Size="ShownSize" Disabled="@Unusable"
+                  Class="@ClassNames.Join("tb-copy-button", Class)" Style="@Style" data-state="@StateName"
+                  data-label="@CopyText" data-copies="@_copies" OnClick="CopyAsync" />
 }
 else
 {
-    <TbButton @attributes="AdditionalAttributes" StartIcon="@ShownIcon" Variant="Variant" Size="Size"
+    <TbButton @attributes="AdditionalAttributes" StartIcon="@ShownIcon" Variant="ShownVariant" Size="ShownSize"
               Disabled="@Unusable" Class="@ClassNames.Join("tb-copy-button", Class)" Style="@Style"
               data-state="@StateName" data-label="@CopyText" data-copies="@_copies"
               OnClick="CopyAsync">@ShownLabel</TbButton>

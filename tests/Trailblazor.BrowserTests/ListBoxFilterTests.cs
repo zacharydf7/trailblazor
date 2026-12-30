@@ -20,6 +20,24 @@ public class ListBoxFilterTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Filter_ShouldReadOutHowManyOptionsMatch_WhenTheNumberChanges(string browser)
+    {
+        var page = await OpenFilterAsync(browser);
+        var trail = page.GetByRole(AriaRole.Listbox, new() { Name = "Trail", Exact = true });
+        var results = trail.Locator("xpath=..").Locator("[data-part=result-count]");
+        await Expect(results).ToBeEmptyAsync();
+
+        await FilterOf(trail).FillAsync("lo");
+        await Expect(results).ToHaveTextAsync("Results: 2");
+        await FilterOf(trail).FillAsync("zzz");
+        await Expect(results).ToBeEmptyAsync();
+        await FilterOf(trail).FillAsync("eagle");
+        await Expect(results).ToHaveTextAsync("Results: 1");
+        await FilterOf(trail).FillAsync("");
+        await Expect(results).ToBeEmptyAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Filter_ShouldMoveIntoTheListAndChooseOnlyShownOptions_WhenDownIsPressed(string browser)
     {
         var page = await OpenFilterAsync(browser);

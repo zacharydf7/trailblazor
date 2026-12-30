@@ -8,6 +8,7 @@ Familiar apps: the signature box of a parcel delivery app, and of an e-signing s
 
 - [x] Tab reaches Undo, Clear and Type your name, and Type your name is a toggle that switches the pad to a field for the name. `SignaturePadTests.TypeName_ShouldSignFromTheKeyboard_WhenTheToggleIsPressed`, `TbSignaturePadTests.TypeNameAsync_ShouldSignWithTheTypedName_WhenTheNameIsTyped`
 - [x] Switching between drawing and typing starts the signature over. `TbSignaturePadTests.TypeName_ShouldStartTheSignatureOver_WhenTheToggleSwitchesBackToDrawing`
+- [x] The full-screen dialog opens on Undo, or on Done when nothing is drawn, since Undo is off then. `SignaturePadTests.FullScreen_ShouldOpenOnAButtonThatWorks_WhenSomethingIsDrawnAndWhenNothingIs`
 - [x] Escape closes the full-screen dialog, keeping what's drawn, and focus goes back to Full screen. `SignaturePadTests.FullScreen_ShouldDrawInADialogAsBigAsTheWindow_WhenPressed`
 
 ## Pointer
@@ -29,6 +30,8 @@ Familiar apps: the signature box of a parcel delivery app, and of an e-signing s
 
 ## Focus
 
+- [x] Undo and Clear keep focus when pressing one leaves nothing drawn, though the button is then turned off. `SignaturePadTests.UndoAndClear_ShouldKeepFocus_WhenPressingThemLeavesNothingDrawn`
+- [x] Undo and Clear leave the tab order while the pad is disabled or read-only. `TbSignaturePadTests.UndoAndClear_ShouldLeaveTheTabOrder_WhenThePadIsDisabledOrReadOnly`
 - [x] Screen readers hear the pad's label, and whether anything is drawn. `TbSignaturePadTests.Pad_ShouldSayNothingIsDrawn_WhenItStartsEmpty`, `TbSignaturePadTests.DrawAsync_ShouldAddTheStrokeToTheValue_WhenAStrokeIsDrawn`
 - [x] In forced colors, the drawing surface keeps its border, and the typed name sits in a field box. `ForcedColorsTests.Example_ShouldBoxEachField_WhenColorsAreForced`, `SignaturePadTests.TypedName_ShouldSitInAFieldBox_WhenShown`
 - [x] Its page says what it counts with a `TelemetryName`, including each `draw`, `undo`, `clear`, `type`, `draw_instead` and `enter_full_screen`. `ExampleCatalogTests.Example_ShouldDocumentTelemetry_WhenAComponentCountsUses`, `TbSignaturePadTests.FullScreen_ShouldOpenADialogThatDrawsOnTheSameSignature_WhenPressed`

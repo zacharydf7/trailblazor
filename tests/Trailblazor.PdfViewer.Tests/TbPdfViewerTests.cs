@@ -987,7 +987,37 @@ public class TbPdfViewerTests : BunitContext
         var error = new PdfError(PdfErrorCode.InvalidPdf, "Bad file", DocumentClosed: true);
         await viewer.InvokeAsync(() => Notifications.NotifyError(error));
 
-        Assert.Equal("No document", viewer.Find(".tb-pdf-page-status").TextContent);
+        Assert.Equal("Couldn't open the document", viewer.Find(".tb-pdf-page-status").TextContent);
+    }
+
+    [Fact]
+    public async Task Viewer_ShouldSayWhereTheDocumentStands_WhenOneLoadsFailsAndIsTakenAway()
+    {
+        var viewer = Render<TbPdfViewer>(parameters => parameters.Add(component => component.Source, "/a.pdf"));
+        AssertStands("Loading…", loading: true);
+
+        await viewer.InvokeAsync(() => Notifications.NotifyDocumentLoaded(new DocumentLoadedNotification(5, 1)));
+        AssertStands("of 5", loading: false);
+
+        viewer.Render(parameters => parameters.Add(component => component.Source, "/b.pdf"));
+        AssertStands("Loading…", loading: true);
+
+        await viewer.InvokeAsync(() => Notifications.NotifyError(
+            new PdfError(PdfErrorCode.Network, "Missing", DocumentClosed: true)));
+        AssertStands("Couldn't open the document", loading: false);
+
+        viewer.Render(parameters => parameters.Add(component => component.Source, "/c.pdf"));
+        AssertStands("Loading…", loading: true);
+
+        viewer.Render(parameters => parameters.Add(component => component.Source, (string?)null));
+        AssertStands("No document", loading: false);
+
+        void AssertStands(string status, bool loading)
+        {
+            Assert.Equal(status, viewer.Find(".tb-pdf-page-status").TextContent);
+            Assert.Equal(loading ? ["Loading…"] : [],
+                viewer.FindAll("[data-part=loading]").Select(progress => progress.GetAttribute("aria-label")));
+        }
     }
 
     [Fact]

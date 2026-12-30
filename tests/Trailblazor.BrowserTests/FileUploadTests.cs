@@ -126,6 +126,23 @@ public class FileUploadTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task UploadButton_ShouldKeepFocus_WhenPressingItLeavesNothingToSend(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/file-upload/sending-on-request");
+        var field = page.Tb().FileUpload("Route files");
+        await field.ChooseAsync(File("day-one.pdf"));
+        var upload = page.Locator("[data-part=upload]");
+        await upload.FocusAsync();
+
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(upload).ToBeDisabledAsync();
+        await field.WaitForUploadsAsync();
+
+        Assert.Equal(FileUploadStatus.Uploaded, await field.StatusAsync("day-one.pdf"));
+        await Expect(upload).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task DropZone_ShouldWriteItsPromptInThePrimaryText_WhenHovered(string browser)
     {
         var page = await OpenAsync(browser, "/file-upload");

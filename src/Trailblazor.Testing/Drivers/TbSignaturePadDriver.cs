@@ -48,6 +48,6 @@ public sealed class TbSignaturePadDriver : TbFieldDriver
     }
 
     private IElement Button(string part) =>
-        _find().QuerySelector($"[data-part={part}]") is { } button && !button.HasAttribute("disabled")
+        _find().QuerySelector($"[data-part={part}]") is { } button && !Choices.IsDisabled(button)
             ? button : throw new InvalidOperationException($"The signature pad's {part} button is disabled.");
 }

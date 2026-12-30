@@ -369,6 +369,43 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Viewer_ShouldShowProgressOverThePages_WhenADocumentIsSlowToOpen(string browser)
+    {
+        await StartAsync(browser);
+        var document = new TaskCompletionSource();
+        await _page.RouteAsync("**/documents/letter.pdf", async route =>
+        {
+            await document.Task;
+            await route.ContinueAsync();
+        });
+        var progress = _page.GetByRole(AriaRole.Progressbar, new() { Name = "Loading…" });
+
+        try
+        {
+            await _page.GotoAsync("/?doc=documents/letter.pdf");
+
+            await Expect(progress).ToBeVisibleAsync();
+            await Expect(_page.Locator(".tb-pdf-page-status")).ToHaveTextAsync("Loading…");
+            // Centered over the pages, whose area is the viewer without its toolbar.
+            Assert.True(await progress.EvaluateAsync<bool>("""
+                loading => {
+                    const [ring, pages] = [loading.querySelector('[data-part=ring]'), loading.parentElement]
+                        .map(element => element.getBoundingClientRect());
+                    return Math.abs(ring.x + ring.width / 2 - pages.x - pages.width / 2) < 1
+                        && Math.abs(ring.y + ring.height / 2 - pages.y - pages.height / 2) < 1;
+                }
+                """));
+        }
+        finally
+        {
+            document.SetResult();
+        }
+
+        await _viewer.WaitForReadyAsync(1);
+        await Expect(progress).ToHaveCountAsync(0);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ProtectedDocument_ShouldOpen_WhenItsPasswordIsTypedAndEnterPressed(string browser)
     {
         await StartAsync(browser);

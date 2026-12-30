@@ -107,6 +107,8 @@ public partial class TbPdfViewer
     /// document before it, which has gone.
     /// </summary>
     private bool _awaitingDocument;
+    /// <summary>Whether the last document asked for failed to open, or closed on an error.</summary>
+    private bool _openFailed;
     /// <summary>
     /// Canceled when the document changes or the viewer is disposed, which is when the browser discards its drafts,
     /// so a handler still deciding on one finds out.
@@ -578,6 +580,7 @@ public partial class TbPdfViewer
             _knownSelectedId = null;
             NoteSelectionRequest();
             _awaitingDocument = true;
+            _openFailed = false;
             _draftsDiscarded.Cancel();
             _draftsDiscarded = new();
             StopServingStream();
@@ -840,6 +843,15 @@ public partial class TbPdfViewer
         }
         await SidePanelOpenChanged.InvokeAsync(SidePanelOpen);
     }
+
+    /// <summary>Whether a document is on its way, from before the viewer's script has loaded until it opens or fails.
+    /// A source the browser hasn't been told of yet has nothing to do with the last one's failure.</summary>
+    private bool IsOpening => !ActiveController.IsDocumentOpen && (_chosenSource ?? Source) is { } shown
+        && !(_openFailed && shown.Equals(_openedSource));
+
+    private string DocumentStatus => IsOpening ? Text(Labels.Loading, TbStrings.PdfViewerLoading)
+        : _openFailed ? Text(Labels.OpenFailed, TbStrings.PdfViewerOpenFailed)
+        : Text(Labels.NoDocument, TbStrings.PdfViewerNoDocument);
 
     // Whether the side panel shows and its outline has yet to be read, however the panel came to show.
     private bool OutlineWanted => ShowSidePanel && SidePanelOpen && ActiveController.IsDocumentOpen && _outline is null
@@ -1220,6 +1232,7 @@ public partial class TbPdfViewer
         if (error.DocumentClosed)
         {
             _passwordPrompt = null;
+            _openFailed = true;
             ActiveController.SetState(0, 0);
             var code = JsonSerializer.Serialize(error.Code).Trim('"');
             _load?.FailedWithCode(code);

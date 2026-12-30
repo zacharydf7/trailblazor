@@ -28,9 +28,17 @@ public sealed record PdfViewerLabels
     /// <see cref="TbStrings.PdfViewerPageOf"/>.</summary>
     public string? PageOf { get; init; }
 
-    /// <summary>Shown in the toolbar while no document is open. Leave it null for the app's text for
+    /// <summary>Shown in the toolbar while the viewer hasn't been given a document. Leave it null for the app's text for
     /// <see cref="TbStrings.PdfViewerNoDocument"/>.</summary>
     public string? NoDocument { get; init; }
+
+    /// <summary>Shown in the toolbar while a document opens, and names the progress indicator over the pages. Leave it
+    /// null for the app's text for <see cref="TbStrings.PdfViewerLoading"/>.</summary>
+    public string? Loading { get; init; }
+
+    /// <summary>Shown in the toolbar after a document failed to open. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerOpenFailed"/>.</summary>
+    public string? OpenFailed { get; init; }
 
     /// <summary>Names the zoom-out button. Leave it null for the app's text for
     /// <see cref="TbStrings.PdfViewerZoomOut"/>.</summary>

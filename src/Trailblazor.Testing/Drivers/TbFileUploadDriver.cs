@@ -100,7 +100,7 @@ public sealed class TbFileUploadDriver : TbFieldDriver
 
     private static async Task PressAsync(IElement? button, string missing)
     {
-        if (button is null || button.HasAttribute("disabled"))
+        if (button is null || Choices.IsDisabled(button))
         {
             throw new InvalidOperationException(missing);
         }
