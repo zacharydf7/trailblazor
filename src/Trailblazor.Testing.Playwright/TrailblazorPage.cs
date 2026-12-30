@@ -3970,6 +3970,16 @@ public sealed class TbPaginationLocator(ILocator scope, string? name)
     public async Task<int> PageAsync() =>
         int.Parse((await Navigation.GetAttributeAsync("data-page"))!, CultureInfo.InvariantCulture);
 
+    /// <summary>The items the page holds, such as "21–40 of 340", or null for a pagination without a
+    /// <c>TotalCount</c>.</summary>
+    public async Task<string?> RangeTextAsync()
+    {
+        // Waiting for the current page it renders also waits for the pagination to be on the page.
+        await Assertions.Expect(Navigation).ToHaveAttributeAsync("data-page", new Regex(@"^\d+$"));
+        var summary = Navigation.Locator("[data-part=summary]");
+        return await summary.CountAsync() == 0 ? null : (await summary.TextContentAsync())!.Trim();
+    }
+
     /// <summary>Goes to this page and waits until it is current. A pagination showing its page box, with
     /// <c>Compact</c> or for lack of room, gets the number typed into the box; otherwise the page's button is clicked,
     /// after stepping toward it through the shown pages when it isn't among them. Buttons wait for the page to be

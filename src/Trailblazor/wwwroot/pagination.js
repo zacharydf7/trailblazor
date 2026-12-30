@@ -16,8 +16,10 @@ document.addEventListener('keydown', event => {
 const unbounded = 100000;
 
 // Tells the pager how many buttons fit on one row, so it shows fewer pages before its list would wrap. The room is
-// measured with a gap between the buttons that no container holds: the pager then takes all the width it may have,
-// whether it fills a block, shares a row with other content or shrinks to fit what it holds.
+// measured with a gap between the buttons that no container holds: the list then takes all the width it may have,
+// whether the pager fills a block, shares a row with other content or shrinks to fit what it holds. In a pager that also
+// shows the count or the page sizes, the list wraps to a row of its own while it's measured, as it does when they don't
+// all fit, so the room is always a whole row.
 export function fitPagination(pager, list, fit) {
     // Blazor passes null for an element that was removed before this call arrived.
     if (!pager || !list) {
@@ -44,14 +46,12 @@ export function fitPagination(pager, list, fit) {
         const second = list.children.length < 2 ? list.appendChild(list.ownerDocument.createElement('li')) : null;
         const own = list.style.columnGap;
         list.style.columnGap = `${unbounded}px`;
-        const style = getComputedStyle(pager);
-        // Measured in fractions of a pixel, as the buttons are, so a pager half a pixel short isn't rounded up.
-        const room = pager.getBoundingClientRect().width - parseFloat(style.paddingLeft)
-            - parseFloat(style.paddingRight) - parseFloat(style.borderLeftWidth) - parseFloat(style.borderRightWidth);
+        // Measured in fractions of a pixel, as the buttons are, so a list half a pixel short isn't rounded up.
+        const room = list.getBoundingClientRect().width;
         list.style.columnGap = own;
         second?.remove();
 
-        // A pager that grew to hold the gap is in nothing that limits its width.
+        // A list that grew to hold the gap is in nothing that limits its width.
         return room >= unbounded ? null : Math.floor((room + gap) / (button + gap));
     };
     slots = read();

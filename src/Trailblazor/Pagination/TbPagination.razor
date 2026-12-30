@@ -7,6 +7,7 @@
 @inject NavigationManager Navigation
 @inject ITbLocalizer Localizer
 @inject JsModuleLoader Modules
+@inject IAnnouncer Announcer
 
 @* The testing helper reads data-page and data-page-count, waits for data-ready before a click that needs the page to
    be interactive, and after the click for data-commits, which counts the user's page changes the app has handled.
@@ -17,7 +18,17 @@
      aria-label="@(AriaLabel ?? Localizer[TbStrings.PaginationNavigation])"
      data-page-count="@Count" data-ready="@(RendererInfo.IsInteractive && _fitted ? "" : null)" style="@Style"
      class="@ClassNames.Join("tb-pagination", ClassNames.Modifier("tb-pagination", Size),
-                pages is null ? "tb-pagination--compact" : null, Class)">
+                pages is null ? "tb-pagination--compact" : null,
+                TotalCount is null && PageSizes is not { Count: > 0 } ? null : "tb-pagination--bar", Class)">
+    @if (TotalCount is not null)
+    {
+        @Summary(RangeText)
+    }
+    @if (PageSizes is { Count: > 0 } sizes)
+    {
+        @SizeList(PageSizeLabel, PageSize, sizes, Size, Disabled,
+            EventCallback.Factory.Create<int>(this, size => CountedAsync(() => ChangePageSizeAsync(size))))
+    }
     @* Safari drops the list role from a list without bullets, so it is set again. *@
     <ul @ref="_list" role="list" class="tb-pagination__list">
         @if (ShowFirstLast)
@@ -85,8 +96,9 @@
 
 @code {
     /// <summary>A label this pagination's use is counted under, such as <c>"trail-pages"</c>, so the app can count how
-    /// often people see it and change pages through the <c>Trailblazor</c> meter. Controls that share a label count
-    /// together; a control without one isn't counted. It names what the control does, never the user.</summary>
+    /// often people see it, change pages and choose a page size through the <c>Trailblazor</c> meter. Controls that
+    /// share a label count together; a control without one isn't counted. It names what the control does, never the
+    /// user.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
 
@@ -96,6 +108,7 @@
     private ControlTelemetry Telemetry => field ??= new(Services, GetType());
 
     private int _commits;
+    private int _moves;
 
     /// <summary>The current page, from 1. Bind it with <c>@bind-Page</c>.</summary>
     [Parameter]
@@ -105,9 +118,30 @@
     [Parameter]
     public EventCallback<int> PageChanged { get; set; }
 
-    /// <summary>How many pages there are. Required.</summary>
-    [Parameter, EditorRequired]
+    /// <summary>How many pages there are. Leave it out with a <see cref="TotalCount"/>, since the pagination then works
+    /// it out.</summary>
+    [Parameter]
     public int PageCount { get; set; }
+
+    /// <summary>How many items there are on all pages. With it, the pagination works out how many pages there are from
+    /// the <see cref="PageSize"/>, and shows which items the page holds, such as "21–40 of 340".</summary>
+    [Parameter]
+    public int? TotalCount { get; set; }
+
+    /// <summary>How many items a page holds. Required with a <see cref="TotalCount"/> or <see cref="PageSizes"/>. Bind
+    /// it with <c>@bind-PageSize</c>.</summary>
+    [Parameter]
+    public int PageSize { get; set; }
+
+    /// <summary>Raised, and awaited, when the user picks another page size. The user then goes back to the first page,
+    /// and <see cref="PageChanged"/> follows unless <see cref="Page"/> is 1 by then. With <see cref="PageHref"/>, the
+    /// pagination then goes to the first page's address.</summary>
+    [Parameter]
+    public EventCallback<int> PageSizeChanged { get; set; }
+
+    /// <summary>The page sizes the user can pick from, in a list beside the pages.</summary>
+    [Parameter]
+    public IReadOnlyList<int>? PageSizes { get; set; }
 
     /// <summary>How many pages show on each side of the current one, when there is room for them. Defaults to 1.
     /// </summary>
@@ -138,11 +172,12 @@
     [Parameter]
     public Func<int, string>? PageHref { get; set; }
 
-    /// <summary>The buttons' size. Defaults to <see cref="Trailblazor.Size.Medium"/>.</summary>
+    /// <summary>The size of the buttons and the list of page sizes. Defaults to
+    /// <see cref="Trailblazor.Size.Medium"/>.</summary>
     [Parameter]
     public Size Size { get; set; } = Size.Medium;
 
-    /// <summary>Turns every button off.</summary>
+    /// <summary>Turns every control off, the list of page sizes included.</summary>
     [Parameter]
     public bool Disabled { get; set; }
 
@@ -151,12 +186,18 @@
     [Parameter]
     public string? AriaLabel { get; set; }
 
-    /// <summary>The words read to screen readers and shown in compact mode.</summary>
+    /// <summary>The words shown, and read to screen readers.</summary>
     [Parameter]
     public PaginationLabels Labels { get; set; } = new();
 
+    // Cascaded by the data grid, which reads out its rows itself once they have loaded.
+    [CascadingParameter(Name = ReadsOutPages)]
+    private bool OwnerReadsOutPages { get; set; }
+
+    internal const string ReadsOutPages = "TbReadsOutPages";
+
     // A list with no pages still has one, so the pagination always has a current page.
-    private int Count => Math.Max(PageCount, 1);
+    private int Count => Math.Max(TotalCount is { } total ? (total - 1) / PageSize + 1 : PageCount, 1);
 
     private int CurrentPage => Math.Clamp(Page, 1, Count);
 
@@ -171,6 +212,29 @@
         ["aria-describedby"] = CountId,
     };
 
+    // The items shown and the list of page sizes, which the data grid's pager draws too.
+    internal static RenderFragment Summary(string text) =>
+        @<span data-part="summary" class="tb-pagination__summary">@text</span>;
+
+    // The list belongs to the pager, not to any form around it, so even a disabled form leaves it alone. The callback
+    // goes in through @attributes, since Razor compiles a ValueChanged written in markup to a call on this, which a
+    // static method doesn't have.
+    internal static RenderFragment SizeList(string label, int shown, IReadOnlyList<int> sizes, Size size, bool disabled,
+        EventCallback<int> changed) =>
+        @<CascadingValue TValue="EditContext" Value="null">
+            <CascadingValue TValue="TbForm" Value="null">
+                <TbSelect TValue="int" Label="@label" Size="size" Value="shown" Disabled="disabled"
+                          Class="tb-pagination__page-size"
+                          @attributes="@(new Dictionary<string, object>
+                              { [nameof(TbSelect<int>.ValueChanged)] = changed })">
+                    @foreach (var option in sizes)
+                    {
+                        <TbOption Value="option">@option</TbOption>
+                    }
+                </TbSelect>
+            </CascadingValue>
+        </CascadingValue>;
+
     private RenderFragment Step(Icon icon, string label, int page, string part) =>
         @<TbIconButton Icon="icon" AriaLabel="@label" Href="@PageHref?.Invoke(Math.Clamp(page, 1, Count))" Size="Size"
                        Disabled="@(Disabled || page < 1 || page > Count || page == Page)"
@@ -181,10 +245,22 @@
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
-        if (PageCount < 0 || SiblingCount < 0 || BoundaryCount < 1)
+        if (PageCount < 0 || TotalCount < 0 || SiblingCount < 0 || BoundaryCount < 1)
+        {
+            throw new InvalidOperationException("A pagination needs a PageCount, TotalCount and SiblingCount of 0 or "
+                + "more, and a BoundaryCount of 1 or more.");
+        }
+
+        if (PageSize < 1 && (TotalCount is not null || PageSizes is { Count: > 0 }))
         {
             throw new InvalidOperationException(
-                "A pagination needs a PageCount and SiblingCount of 0 or more, and a BoundaryCount of 1 or more.");
+                "A pagination with a TotalCount or PageSizes needs a PageSize of 1 or more.");
+        }
+
+        if (TotalCount is not null && PageCount > 0)
+        {
+            throw new InvalidOperationException(
+                "A pagination works out its page count from a TotalCount, so leave out its PageCount.");
         }
     }
 
@@ -216,13 +292,67 @@
             return;
         }
 
+        var move = ++_moves;
         Page = page;
         Telemetry.Used(TelemetryName, "page");
         await PageChanged.InvokeAsync(page);
+        ReadOut(move);
     }
 
-    // Typed pages past either end go to that end, and a cleared box goes back to the current page. With links, the
-    // typed page is navigated to as a click on its link would be.
+    private async Task ChangePageSizeAsync(int size)
+    {
+        var move = ++_moves;
+        PageSize = size;
+        Telemetry.Used(TelemetryName, "set_page_size");
+        await PageSizeChanged.InvokeAsync(size);
+        // The app's page and page count reach the pagination when the app renders, after its handler returns.
+        await Task.Yield();
+        // The app may have gone back to the first page itself, or the user to another one meanwhile.
+        if (move == _moves && Page != 1)
+        {
+            Page = 1;
+            await PageChanged.InvokeAsync(1);
+        }
+
+        ReadOut(move);
+        Follow(move, 1);
+    }
+
+    // The page box and the list of page sizes aren't links, so this goes to the page's address as a link would, unless
+    // the user has gone on to another page, of this list or of the app.
+    private void Follow(int move, int page)
+    {
+        if (PageHref is not null && move == _moves && !_disposed)
+        {
+            Navigation.NavigateTo(PageHref(page));
+        }
+    }
+
+    // Focus stays on the control used, so this reads out where the user is. A move that a newer one overtook leaves
+    // that to the newer one.
+    private void ReadOut(int move)
+    {
+        if (move == _moves && !_disposed && !OwnerReadsOutPages)
+        {
+            Announcer.Polite(TotalCount is null
+                ? string.Format(CultureInfo.CurrentCulture, PageOfLabel, CurrentPage, Count) : RangeText);
+        }
+    }
+
+    private string RangeText
+    {
+        get
+        {
+            var (first, last) = ItemsOn(CurrentPage, PageSize, TotalCount ?? 0);
+            return string.Format(CultureInfo.CurrentCulture, RangeLabel, first, last, TotalCount);
+        }
+    }
+
+    // The first and last item a page holds, counted from 1, or 0 and 0 in an empty list.
+    internal static (int First, int Last) ItemsOn(int page, int size, int total) =>
+        (total == 0 ? 0 : (page - 1) * size + 1, (int)Math.Min((long)page * size, total));
+
+    // Typed pages past either end go to that end, and a cleared box goes back to the current page.
     private async Task GoToTypedPageAsync(int? page)
     {
         var target = Math.Clamp(page ?? Page, 1, Count);
@@ -231,14 +361,16 @@
             return;
         }
 
-        await GoToAsync(target);
-        if (PageHref is not null)
-        {
-            Navigation.NavigateTo(PageHref(target));
-        }
+        var going = GoToAsync(target);
+        var move = _moves;
+        await going;
+        Follow(move, target);
     }
 
     private string PageLabel => Labels.Page ?? Localizer[TbStrings.PaginationPage];
+    private string RangeLabel => Labels.Range ?? Localizer[TbStrings.PaginationRange];
+    private string PageSizeLabel => Labels.PageSize ?? Localizer[TbStrings.PaginationPageSize];
+    private string PageOfLabel => Labels.PageOf ?? Localizer[TbStrings.PaginationPageOf];
     private string PageBoxLabel => Labels.PageBox ?? Localizer[TbStrings.PaginationPageBox];
     private string OfLabel => Labels.Of ?? Localizer[TbStrings.PaginationOf];
     private string PreviousLabel => Labels.Previous ?? Localizer[TbStrings.PaginationPrevious];

@@ -1,0 +1,17 @@
+<TbStack Gap="3">
+    <ul aria-label="Trail photos">
+        @for (var photo = (_page - 1) * _size + 1; photo <= Math.Min(_page * _size, Total); photo++)
+        {
+            <li>Trail photo @photo</li>
+        }
+    </ul>
+    <TbPagination TotalCount="Total" @bind-PageSize="_size" PageSizes="[5, 10, 25]" @bind-Page="_page"
+                  AriaLabel="Photo pages" />
+</TbStack>
+
+@code {
+    private const int Total = 83;
+
+    private int _page = 2;
+    private int _size = 5;
+}

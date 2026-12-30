@@ -89,7 +89,7 @@ public class TbFormStateTests : BunitContext
                 builder.CloseComponent();
             })));
 
-        Assert.Null(cut.Find(".tb-data-grid__page-size [role=combobox]").GetAttribute("aria-disabled"));
+        Assert.Null(cut.Find(".tb-pagination__page-size [role=combobox]").GetAttribute("aria-disabled"));
     }
 
     [Fact]

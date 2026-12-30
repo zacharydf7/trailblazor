@@ -18,6 +18,10 @@ public sealed class TbPaginationDriver
     /// <summary>The page shown.</summary>
     public int Page => int.Parse(_find().GetAttribute("data-page")!, CultureInfo.InvariantCulture);
 
+    /// <summary>The items the page holds, such as "21–40 of 340", or null for a pagination without a
+    /// <c>TotalCount</c>.</summary>
+    public string? RangeText => _find().QuerySelector("[data-part=summary]")?.TextContent.Trim();
+
     private int PageCount => int.Parse(_find().GetAttribute("data-page-count")!, CultureInfo.InvariantCulture);
 
     /// <summary>Goes to this page as a user would: types it into a compact pagination's page box, or else clicks the

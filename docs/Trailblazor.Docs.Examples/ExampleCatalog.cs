@@ -24556,7 +24556,7 @@ public static class ExampleCatalog
         },
         new("pagination", "Pagination", ExampleCategory.Navigation,
             "Moves between the pages of a long list, with numbered page buttons or, in compact mode, a box for the "
-                + "page number.")
+                + "page number. It can show which items the page holds and let people choose how many.")
         {
             FullWidth = true,
             WhenToUse =
@@ -24574,10 +24574,16 @@ public static class ExampleCatalog
                 new("pages", "Pages", "`@bind-Page` is a pagination's current page, and `PageCount` is how many pages "
                     + "there are. The Previous and Next buttons show unless `ShowPreviousNext` is false.",
                     typeof(PaginationExample)),
+                new("total", "Item count and page sizes", "Give a pagination a `TotalCount` and a `PageSize` in place "
+                    + "of the `PageCount`, and it works out how many pages there are and shows which items the page "
+                    + "holds. `PageSizes` adds a list to choose the size from. Choosing one raises `PageSizeChanged`, "
+                    + "then goes back to the first page. When they don't all fit on one row, the pages take a row of "
+                    + "their own. With no items, the count reads \"0–0 of 0\".", typeof(PaginationTotalExample)),
                 new("long-lists", "First, last and neighbors", "`ShowFirstLast` adds First and Last buttons to a "
                     + "pagination. `SiblingCount` sets how many pages show either side of the current "
                     + "one, when there is room for them.", typeof(PaginationLongExample)),
-                new("size", "Size", "`Size` sets the size of a pagination's buttons.", typeof(PaginationSizeExample)),
+                new("size", "Size", "`Size` sets the size of a pagination's buttons and its list of page sizes.",
+                    typeof(PaginationSizeExample)),
                 new("boundary", "Pages at the ends", "`BoundaryCount` sets how many pages a pagination shows at each "
                     + "end when there is room for them, 1 unless set.", typeof(PaginationBoundaryExample)),
                 new("little-room", "Little room", "A pagination with too little room for its pages on one row shows "
@@ -24589,13 +24595,17 @@ public static class ExampleCatalog
                     + "number. Typing a page and pressing Enter, or leaving the box, goes there. A pagination with "
                     + "too little room for its pages turns to this form by itself.",
                     typeof(PaginationCompactExample)),
-                new("links", "Links", "With `PageHref`, every item of a pagination is a link, so they work before the "
-                    + "page is interactive and can open in a new tab while this one stays on its page.",
+                new("links", "Links", "With `PageHref`, every page and step button of a pagination is a link, so they "
+                    + "work before the page is interactive and can open in a new tab while this one stays on its page. "
+                    + "Choosing a page size goes to the first page's link, so if your app keeps the size in the "
+                    + "address, include it in `PageHref`.",
                     typeof(PaginationLinksExample)),
-                new("disabled", "Disabled", "`Disabled` turns off every button of a pagination.",
+                new("disabled", "Disabled", "`Disabled` turns off every control of a pagination, its list of page sizes "
+                    + "included.",
                     typeof(PaginationDisabledExample)),
                 new("labels", "Other languages", "`AriaLabel` names a pagination, and the rest of its words come "
-                    + "from `Labels`, such as `Previous`, `Next` and `Page`, whose `{0}` stands for the number.",
+                    + "from `Labels`, such as `Previous`, `Next`, `Page`, whose `{0}` stands for the number, and "
+                    + "`PageOf`, which is read out after a move, with `{0}` for the page and `{1}` for the page count.",
                     typeof(PaginationLabelsExample)),
             ],
             Api = [typeof(TbPagination), typeof(PaginationLabels)],
@@ -24607,17 +24617,23 @@ public static class ExampleCatalog
                 new(["Enter"], "Goes to the page typed in the box, without submitting a form around it.")
                     { When = "In the page box" },
                 new(["Up", "Down"], "Goes to the next or previous page.") { When = "In the page box" },
+                new(["Down", "Enter"], "Opens the list, then chooses the highlighted option, as in a "
+                    + "[select](components/select).") { When = "In the list of page sizes" },
             ],
             Labeling =
             [
                 "A `navigation` landmark named by `AriaLabel` (\"Pagination\" by default); name each one when a page "
                     + "has several.",
                 "Each page is a button named \"Page 3\". The Previous, Next, First and Last buttons are named, and "
-                    + "the page box, shown with `Compact` or for lack of room, is named \"Page\".",
+                    + "the page box, shown with `Compact` or for lack of room, is named \"Page\". The list of "
+                    + "`PageSizes` is labeled \"Items per page\".",
             ],
             Announcements =
             [
                 "The current page has `aria-current=\"page\"`. The ellipses are hidden from screen readers.",
+                "After a move or a new page size, once the app has handled it, the pagination reads out where the user "
+                    + "is: the items the page holds, such as \"21–40 of 340\" (`Labels.Range`), or \"Page 4 of 20\" "
+                    + "(`Labels.PageOf`) without a `TotalCount`.",
             ],
             Accessibility =
             [
@@ -24634,8 +24650,8 @@ public static class ExampleCatalog
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
             [
-                "With `PageHref`, every item is already a link. Without it, the buttons do nothing until the page is "
-                    + "interactive.",
+                "With `PageHref`, every page and step button is already a link. Without it, the buttons do nothing "
+                    + "until the page is interactive. The list of page sizes waits for that either way.",
                 "Buttons too wide for their row wrap. Once the page is interactive, the pagination shows fewer pages "
                     + "to keep to one row.",
             ],
@@ -24644,6 +24660,8 @@ public static class ExampleCatalog
             Blocks = ["tb-pagination"],
             DataParts =
             [
+                new("summary", "The text that says which items the page holds, such as \"21–40 of 340\". It shows with "
+                    + "a `TotalCount`."),
                 new("first", "The button that goes to the first page."),
                 new("previous", "The button that goes to the page before."),
                 new("page", "A page button."),
@@ -24667,14 +24685,17 @@ public static class ExampleCatalog
                     + "fit, and `data-fitting` marks a later one that is still to show.",
                 "In bUnit, `cut.Tb().Pagination(\"Photos\").GoToPageAsync(42)` from `Trailblazor.Testing` does the "
                     + "same.",
-                "`Page` in bUnit, or `PageAsync()` in Playwright, reads the current page.",
+                "`Page` in bUnit, or `PageAsync()` in Playwright, reads the current page, and `RangeText` or "
+                    + "`RangeTextAsync()` the items it holds.",
+                "The page sizes are a select: `Tb().Select(\"Items per page\").ChooseAsync(\"50\")` in either kit.",
                 "In bUnit, which lays nothing out, a pagination always shows the pages it was asked for.",
             ],
             Telemetry =
             [
                 "With a `TelemetryName`, such as `\"trail-pages\"`, it counts `trailblazor.control.shown` as it "
                     + "first renders and `trailblazor.control.used` with the action `page` each time a person "
-                    + "changes the page. Page numbers are never recorded.",
+                    + "changes the page, or `set_page_size` when they choose a page size. Page numbers and sizes are "
+                    + "never recorded.",
             ],
         },
         new("table-of-contents", "Table of contents", ExampleCategory.Navigation,

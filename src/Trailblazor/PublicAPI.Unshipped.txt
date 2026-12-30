@@ -1,4 +1,8 @@
 #nullable enable
+const Trailblazor.TbStrings.PaginationPageOf = "Pagination.PageOf" -> string!
+const Trailblazor.TbStrings.PaginationPageSize = "Pagination.PageSize" -> string!
+const Trailblazor.TbStrings.PaginationRange = "Pagination.Range" -> string!
+override Trailblazor.TbMarkdownEditor.OnParametersSet() -> void
 Trailblazor.MarkdownEditorLabels.CharactersLeft.get -> string?
 Trailblazor.MarkdownEditorLabels.CharactersLeft.init -> void
 Trailblazor.MarkdownEditorLabels.Count.get -> string?
@@ -17,6 +21,12 @@ Trailblazor.MentionInputLabels.Searching.get -> string?
 Trailblazor.MentionInputLabels.Searching.init -> void
 Trailblazor.MentionInputLabels.TooLong.get -> string?
 Trailblazor.MentionInputLabels.TooLong.init -> void
+Trailblazor.PaginationLabels.PageOf.get -> string?
+Trailblazor.PaginationLabels.PageOf.init -> void
+Trailblazor.PaginationLabels.PageSize.get -> string?
+Trailblazor.PaginationLabels.PageSize.init -> void
+Trailblazor.PaginationLabels.Range.get -> string?
+Trailblazor.PaginationLabels.Range.init -> void
 Trailblazor.RichTextEditorLabels.MentionSearching.get -> string?
 Trailblazor.RichTextEditorLabels.MentionSearching.init -> void
 Trailblazor.TbMarkdownEditor.MaxLength.get -> int?
@@ -49,6 +59,14 @@ Trailblazor.TbNavGroup.DisabledReason.get -> string?
 Trailblazor.TbNavGroup.DisabledReason.set -> void
 Trailblazor.TbNavLink.DisabledReason.get -> string?
 Trailblazor.TbNavLink.DisabledReason.set -> void
+Trailblazor.TbPagination.PageSize.get -> int
+Trailblazor.TbPagination.PageSize.set -> void
+Trailblazor.TbPagination.PageSizeChanged.get -> Microsoft.AspNetCore.Components.EventCallback<int>
+Trailblazor.TbPagination.PageSizeChanged.set -> void
+Trailblazor.TbPagination.PageSizes.get -> System.Collections.Generic.IReadOnlyList<int>?
+Trailblazor.TbPagination.PageSizes.set -> void
+Trailblazor.TbPagination.TotalCount.get -> int?
+Trailblazor.TbPagination.TotalCount.set -> void
 Trailblazor.TbPopconfirm.AttachOnFirstUse.get -> bool
 Trailblazor.TbPopconfirm.AttachOnFirstUse.set -> void
 Trailblazor.TbPopconfirm.DisabledReason.get -> string?
@@ -67,4 +85,3 @@ Trailblazor.TbSubMenu.DisabledReason.get -> string?
 Trailblazor.TbSubMenu.DisabledReason.set -> void
 Trailblazor.TbTab.DisabledReason.get -> string?
 Trailblazor.TbTab.DisabledReason.set -> void
-override Trailblazor.TbMarkdownEditor.OnParametersSet() -> void

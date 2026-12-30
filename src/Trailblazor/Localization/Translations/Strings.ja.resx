@@ -1049,6 +1049,15 @@
   <data name="Pagination.Last" xml:space="preserve">
     <value>最後のページ</value>
   </data>
+  <data name="Pagination.Range" xml:space="preserve">
+    <value>{0}～{1}/{2}件</value>
+  </data>
+  <data name="Pagination.PageSize" xml:space="preserve">
+    <value>1ページあたりの件数</value>
+  </data>
+  <data name="Pagination.PageOf" xml:space="preserve">
+    <value>全{1}ページ中{0}ページ目</value>
+  </data>
   <data name="PdfViewer.Label" xml:space="preserve">
     <value>PDF ビューアー</value>
   </data>

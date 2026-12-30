@@ -1169,6 +1169,17 @@ public static class TbStrings
     /// <summary>"Last page": names the last-page button.</summary>
     public const string PaginationLast = "Pagination.Last";
 
+    /// <summary>"{0}–{1} of {2}": the items a pagination's page holds, shown and read out; {0} and {1} are the first and
+    /// last, {2} the count of all.</summary>
+    public const string PaginationRange = "Pagination.Range";
+
+    /// <summary>"Items per page": names a pagination's list of page sizes.</summary>
+    public const string PaginationPageSize = "Pagination.PageSize";
+
+    /// <summary>"Page {0} of {1}": read out when the user goes to another page; {0} is the page and {1} the page
+    /// count.</summary>
+    public const string PaginationPageOf = "Pagination.PageOf";
+
     /// <summary>"PDF viewer": names a PDF viewer for screen readers, unless the app names it.</summary>
     public const string PdfViewerLabel = "PdfViewer.Label";
 
@@ -3643,6 +3654,9 @@ public static class TbStrings
         [PaginationNext] = "Next page",
         [PaginationFirst] = "First page",
         [PaginationLast] = "Last page",
+        [PaginationRange] = "{0}–{1} of {2}",
+        [PaginationPageSize] = "Items per page",
+        [PaginationPageOf] = "Page {0} of {1}",
         [PdfViewerLabel] = "PDF viewer",
         [PdfViewerToolbar] = "PDF viewer controls",
         [PdfViewerPreviousPage] = "Previous page",

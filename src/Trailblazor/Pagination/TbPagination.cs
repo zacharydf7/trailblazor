@@ -5,7 +5,8 @@ using Trailblazor.Primitives;
 namespace Trailblazor;
 
 /// <summary>Moves between the pages of a long list, with numbered page buttons or, in compact mode, a box for the
-/// page number.</summary>
+/// page number. With a <c>TotalCount</c> it shows which items the page holds, and <c>PageSizes</c> lets the user choose
+/// how many.</summary>
 public partial class TbPagination
 {
     private ElementReference _pager;

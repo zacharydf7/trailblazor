@@ -9301,6 +9301,26 @@
         border-block-start: 1px solid var(--tb-border-subtle);
     }
 
+    .tb-pagination--bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: var(--tb-space-2) var(--tb-space-4);
+    }
+
+    .tb-pagination__summary {
+        margin-inline-end: auto;
+        color: var(--tb-color-text-muted);
+        font-size: var(--tb-font-size-sm);
+    }
+
+    .tb-pagination__page-size.tb-field {
+        flex-direction: row;
+        align-items: center;
+        gap: var(--tb-space-2);
+    }
+
     .tb-pagination__list {
         display: flex;
         flex-wrap: wrap;

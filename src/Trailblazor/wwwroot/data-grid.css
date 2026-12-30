@@ -860,18 +860,6 @@
         padding-block: var(--tb-space-2);
     }
 
-    .tb-data-grid__summary {
-        margin-inline-end: auto;
-        color: var(--tb-color-text-muted);
-        font-size: var(--tb-font-size-sm);
-    }
-
-    .tb-data-grid__page-size.tb-field {
-        flex-direction: row;
-        align-items: center;
-        gap: var(--tb-space-2);
-    }
-
     @media (forced-colors: active) {
         .tb-data-grid__row--selected {
             outline: 2px solid Highlight;

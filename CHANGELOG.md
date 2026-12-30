@@ -203,6 +203,9 @@ from both.
 - `TbPopconfirm` takes an `Icon` beside its `Label`, where it used to throw, and `AttachOnFirstUse`, for a long list with a popconfirm on every row (#1184).
 - The trigger of a disabled `TbPopover` or `TbPopconfirm` no longer has `popovertarget`, like a disabled `TbMenu`'s (#1184).
 - `TbMenuItem` takes `KeepOpen`, `TbMenuRadioItem` takes `Icon`, `Description` and `Shortcut`, and `TbSubMenu` takes `Description` and `Disabled`. In bUnit, `ChooseAsync` throws for an item inside a disabled submenu. With `TimeInteractions` on, a `TbMenuRadioItem` with a `TelemetryName` is now timed, as the other menu items are (#1185).
+- `TbPagination` can take a `TotalCount` and a `PageSize` instead of a `PageCount`. It then works out how many pages there are and shows which items the page holds, such as "21–40 of 340". `PageSizes` adds a list to choose the size from. `PageCount` is no longer marked as required (#1182).
+- When the user changes the page, `TbPagination` reads out where they are now, such as "Page 4 of 20", so an app that announced this itself should stop (#1182).
+- In the data grid's pager, the class `tb-data-grid__summary` is now `tb-pagination__summary`, and `tb-data-grid__page-size` is now `tb-pagination__page-size`. The `data-part="summary"` is unchanged (#1182).
 - `RowActionInfo`, which both kits' `RowActionsAsync` return, has the action's `DisabledReason` (#1186).
 
 #### 2027-01-01

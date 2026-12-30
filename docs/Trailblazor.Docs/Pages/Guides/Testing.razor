@@ -483,7 +483,10 @@
                     </tr>
                     <tr>
                         <th scope="row"><code>Pagination(name).GoToPageAsync(number)</code></th>
-                        <td>Goes to a page, and <code>Page</code> reads the current one.</td>
+                        <td>
+                            Goes to a page. <code>Page</code> reads the current one, and <code>RangeText</code> the
+                            items it holds, such as "21–40 of 340".
+                        </td>
                     </tr>
                     <tr>
                         <th scope="row"><code>AccordionItem(header).ExpandAsync()</code></th>
@@ -2692,7 +2695,7 @@
             <code>NotSupportedException</code> for other helpers, which find their component by its name. Fields,
             buttons and other components a component renders for itself aren't listed: the list boxes and filters of a
             transfer list, the calendar inside a date or date-time picker, the tree inside a tree select, a data grid's
-            search, page-size and filter fields, a pager's page box, a query builder's own fields, the tabs of a
+            search, page-size and filter fields, a pager's page box and page sizes, a query builder's own fields, the tabs of a
             ribbon, and an AI prompt's own box and buttons. That includes fields an app puts in a grid's
             <code>EditTemplate</code> or <code>FilterTemplate</code>, which the grid's row edit and filter helpers reach. Each item finds its
             component by its place in the list, so a component added or removed before it shifts which one it finds.
@@ -2898,7 +2901,8 @@
             + "signature it was given, and waits until the pad has the stroke and the app's `ValueChanged` has run; `UndoAsync()`, `ClearAsync()` and `TypeNameAsync(name)` use its buttons and name field and "
             + "wait the same way, and `IsSignedAsync()` says whether anything is drawn or typed."),
         new("Pagination", "Its name", "`Pagination(name).GoToPageAsync(number)` goes to a page and waits until the "
-            + "app has run its `PageChanged`, and `PageAsync()` reads the current one."),
+            + "app has run its `PageChanged`. `PageAsync()` reads the current one, and `RangeTextAsync()` the items it "
+            + "holds, such as \"21–40 of 340\"."),
         new("Tree", "Its name, or a locator",
             "`Tree(name)` expands, collapses, selects, checks, activates and drags rows by the "
             + "texts along their path, waiting each time until the app has run its callback; a drag that lands "

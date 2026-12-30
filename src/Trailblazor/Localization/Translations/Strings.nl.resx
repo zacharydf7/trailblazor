@@ -1052,6 +1052,15 @@
   <data name="Pagination.Last" xml:space="preserve">
     <value>Laatste pagina</value>
   </data>
+  <data name="Pagination.Range" xml:space="preserve">
+    <value>{0}–{1} van {2}</value>
+  </data>
+  <data name="Pagination.PageSize" xml:space="preserve">
+    <value>Items per pagina</value>
+  </data>
+  <data name="Pagination.PageOf" xml:space="preserve">
+    <value>Pagina {0} van {1}</value>
+  </data>
   <data name="PdfViewer.Label" xml:space="preserve">
     <value>PDF-viewer</value>
   </data>

@@ -1,9 +1,23 @@
 namespace Trailblazor;
 
-/// <summary>The words a <see cref="TbPagination"/> says to screen readers and shows in its compact mode. The
-/// pagination's own <c>AriaLabel</c> names its landmark.</summary>
+/// <summary>The words a <see cref="TbPagination"/> shows and says to screen readers. The pagination's own
+/// <c>AriaLabel</c> names its landmark.</summary>
 public sealed record PaginationLabels
 {
+    /// <summary>The items the page holds, shown with a <c>TotalCount</c> and read out as the user moves, with
+    /// <c>{0}</c> and <c>{1}</c> for the first and last item and <c>{2}</c> for the count of all. Leave it null for the
+    /// app's text for <see cref="TbStrings.PaginationRange"/>.</summary>
+    public string? Range { get; init; }
+
+    /// <summary>Names the list of page sizes. Leave it null for the app's text for <see
+    /// cref="TbStrings.PaginationPageSize"/>.</summary>
+    public string? PageSize { get; init; }
+
+    /// <summary>Where the user is, read out as they move in a pagination that has no <c>TotalCount</c>, with <c>{0}</c>
+    /// for the page and <c>{1}</c> for the page count. Leave it null for the app's text for
+    /// <see cref="TbStrings.PaginationPageOf"/>.</summary>
+    public string? PageOf { get; init; }
+
     /// <summary>Names a page button, with <c>{0}</c> for its number. Leave it null for the app's text for <see
     /// cref="TbStrings.PaginationPage"/>.</summary>
     public string? Page { get; init; }

@@ -314,6 +314,7 @@ public partial class ExampleCatalogTests
         ["Checkbox"] = ["switch"],
         ["Dialog"] = ["drawer"],
         ["NavMenu"] = ["app-shell"],
+        ["Pagination"] = ["data-grid"],
         ["Popover"] = ["popconfirm"],
         ["Primitives"] = ["tabs", "accordion"],
         ["Tooltip"] = ["tabs", "accordion", "data-grid"],

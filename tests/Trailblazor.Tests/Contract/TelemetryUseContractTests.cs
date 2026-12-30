@@ -79,6 +79,7 @@ public class TelemetryUseContractTests : BunitContext
             ["Items"] = new[] { "Pine" }, ["X"] = (Func<string, object?>)(trail => trail),
             ["ChildContent"] = Children(Series("Hikes"), Series("Rides")),
         },
+        [typeof(TbPagination)] = new() { ["PageCount"] = 5 },
         [typeof(TbPieChart<string>)] = new()
         {
             ["Items"] = new[] { "Pine", "Cedar" }, ["Label"] = (Func<string, object?>)(trail => trail),

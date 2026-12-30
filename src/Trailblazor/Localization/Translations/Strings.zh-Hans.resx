@@ -1049,6 +1049,15 @@
   <data name="Pagination.Last" xml:space="preserve">
     <value>最后一页</value>
   </data>
+  <data name="Pagination.Range" xml:space="preserve">
+    <value>第 {0}–{1} 条，共 {2} 条</value>
+  </data>
+  <data name="Pagination.PageSize" xml:space="preserve">
+    <value>每页条数</value>
+  </data>
+  <data name="Pagination.PageOf" xml:space="preserve">
+    <value>第 {0} 页，共 {1} 页</value>
+  </data>
   <data name="PdfViewer.Label" xml:space="preserve">
     <value>PDF 查看器</value>
   </data>

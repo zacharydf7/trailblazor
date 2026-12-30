@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Components.Web;
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.Extensions.DependencyInjection;
+using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
 
@@ -282,6 +284,167 @@ public class TbPaginationTests : BunitContext
 
         Assert.EndsWith("photos?page=42", Services.GetRequiredService<NavigationManager>().Uri);
     }
+
+    [Theory]
+    [InlineData(2, 20, 340, "21–40 of 340", 17)]
+    [InlineData(3, 20, 41, "41–41 of 41", 3)]
+    [InlineData(9, 20, 41, "41–41 of 41", 3)]
+    [InlineData(1, 20, 40, "1–20 of 40", 2)]
+    [InlineData(1, 20, 0, "0–0 of 0", 1)]
+    [InlineData(1, int.MaxValue, 340, "1–340 of 340", 1)]
+    public void Render_ShouldShowThePagesItemsAndWorkOutTheLastPage_WhenGivenATotalCount(int page, int size, int total,
+        string range, int pages)
+    {
+        var cut = RenderTotal(page, size, total);
+
+        Assert.Equal((range, pages), (cut.Tb().Pagination().RangeText,
+            int.Parse(cut.Find("nav").GetAttribute("data-page-count")!)));
+    }
+
+    [Fact]
+    public async Task PageSize_ShouldGoBackToTheFirstPageAndTellTheApp_WhenTheUserPicksAnother()
+    {
+        var changes = new List<string>();
+        var cut = RenderTotal(page: 17, size: 20, total: 340, size => changes.Add($"size {size}"),
+            page => changes.Add($"page {page}"));
+
+        await cut.Tb().Select("Items per page").ChooseAsync("50");
+
+        Assert.Equal(["size 50", "page 1"], changes);
+        Assert.Equal("1–50 of 340", cut.Tb().Pagination().RangeText);
+        Assert.Equal("7", cut.Find("nav").GetAttribute("data-page-count"));
+        Assert.Equal(["1–50 of 340"], Polite);
+    }
+
+    [Fact]
+    public async Task PageSize_ShouldRaiseNoPageChangeAndReadOutTheNewCount_WhenTheAppGoesBackToTheFirstPageItself()
+    {
+        var cut = Render<ReportList>();
+
+        await cut.Tb().Select("Items per page").ChooseAsync("50");
+
+        Assert.Empty(cut.Instance.Pages);
+        Assert.Equal(["Page 1 of 8"], Polite);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Navigation_ShouldLeaveTheUserOnTheirLatestPage_WhenTheyMoveOnBeforeTheAppHasAnswered(bool typed)
+    {
+        var answer = new TaskCompletionSource();
+        var navigation = Services.GetRequiredService<NavigationManager>();
+        var cut = Render<TbPagination>(parameters => parameters.Add(pagination => pagination.Page, 5)
+            .Add(pagination => pagination.TotalCount, 340).Add(pagination => pagination.PageSize, 20)
+            .Add(pagination => pagination.PageSizes, [20, 50]).Add(pagination => pagination.Compact, typed)
+            .Add(pagination => pagination.PageHref, page => $"photos?page={page}")
+            .Add(pagination => pagination.PageSizeChanged, (int _) => answer.Task)
+            .Add(pagination => pagination.PageChanged, (int page) => page == 7 ? answer.Task : Task.CompletedTask));
+
+        var slow = typed ? cut.Find("[data-part=page-box] input").TriggerEventAsync("ontbnumberchange",
+            new NumberChangeEventArgs { Value = "7" }) : cut.Tb().Select("Items per page").ChooseAsync("50");
+        await cut.Find("[data-part=previous]").ClickAsync(new());
+        var latest = navigation.Uri;
+        answer.SetResult();
+        await slow;
+
+        Assert.Equal(latest, navigation.Uri);
+    }
+
+    [Fact]
+    public async Task PageSize_ShouldNavigateToTheFirstPagesLink_WhenGivenPageHref()
+    {
+        var cut = RenderTotal(page: 5, size: 20, total: 340);
+        cut.Render(parameters => parameters.Add(pagination => pagination.PageHref, page => $"photos?page={page}"));
+
+        await cut.Tb().Select("Items per page").ChooseAsync("50");
+
+        Assert.EndsWith("photos?page=1", Services.GetRequiredService<NavigationManager>().Uri);
+    }
+
+    [Fact]
+    public void PageSizes_ShouldTurnOff_WhenThePaginationIsDisabled()
+    {
+        var cut = RenderTotal(page: 5, size: 20, total: 340);
+
+        cut.Render(parameters => parameters.Add(pagination => pagination.Disabled, true));
+
+        Assert.Equal("true", cut.Find("[role=combobox]").GetAttribute("aria-disabled"));
+    }
+
+    [Theory]
+    [InlineData(null, "Page 6 of 10")]
+    [InlineData(95, "51–60 of 95")]
+    public void Click_ShouldReadOutWhereTheUserIs_WhenThePageChanges(int? total, string said)
+    {
+        var cut = total is null ? RenderPagination(page: 5, count: 10) : RenderTotal(page: 5, size: 10, total.Value);
+
+        cut.Find("[data-part=next]").Click();
+
+        Assert.Equal([said], Polite);
+    }
+
+    [Fact]
+    public async Task Click_ShouldReadOutOnlyTheLatestPage_WhenTheUserMovesOnBeforeTheAppHasAnswered()
+    {
+        var first = new TaskCompletionSource();
+        var cut = Render<TbPagination>(parameters => parameters.Add(pagination => pagination.Page, 5)
+            .Add(pagination => pagination.PageCount, 10)
+            .Add(pagination => pagination.PageChanged, (int page) => page == 6 ? first.Task : Task.CompletedTask));
+
+        var slow = cut.Find("[data-part=next]").ClickAsync(new());
+        Assert.Empty(Polite);
+        await cut.Find("[data-part=next]").ClickAsync(new());
+        first.SetResult();
+        await slow;
+
+        Assert.Equal(["Page 7 of 10"], Polite);
+    }
+
+    [Theory]
+    [InlineData(0, -1, 20, false)]
+    [InlineData(0, 340, 0, false)]
+    [InlineData(0, null, 0, true)]
+    [InlineData(17, 340, 20, false)]
+    public void Render_ShouldThrow_WhenTheTotalOrPageSizeDoesNotFit(int count, int? total, int size, bool sizes)
+    {
+        Assert.Throws<InvalidOperationException>(() => Render<TbPagination>(parameters => parameters
+            .Add(pagination => pagination.PageCount, count).Add(pagination => pagination.TotalCount, total)
+            .Add(pagination => pagination.PageSize, size)
+            .Add(pagination => pagination.PageSizes, sizes ? [20, 50] : null)));
+    }
+
+    // An app that works out its own page count and goes back to the first page as the size changes.
+    private sealed class ReportList : ComponentBase
+    {
+        private int _page = 5;
+        private int _size = 20;
+
+        public List<int> Pages { get; } = [];
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            builder.OpenComponent<TbPagination>(0);
+            builder.AddAttribute(1, nameof(TbPagination.Page), _page);
+            builder.AddAttribute(2, nameof(TbPagination.PageCount), (400 + _size - 1) / _size);
+            builder.AddAttribute(3, nameof(TbPagination.PageSize), _size);
+            builder.AddAttribute(4, nameof(TbPagination.PageSizes), new[] { 20, 50 });
+            builder.AddAttribute(5, nameof(TbPagination.PageChanged), EventCallback.Factory.Create<int>(this, Pages.Add));
+            builder.AddAttribute(6, nameof(TbPagination.PageSizeChanged),
+                EventCallback.Factory.Create<int>(this, size => (_page, _size) = (1, size)));
+            builder.CloseComponent();
+        }
+    }
+
+    private IEnumerable<string> Polite => Services.GetRequiredService<FakeAnnouncer>().Polite;
+
+    private IRenderedComponent<TbPagination> RenderTotal(int page, int size, int total, Action<int>? onSize = null,
+        Action<int>? onPage = null) =>
+        Render<TbPagination>(parameters => parameters.Add(pagination => pagination.Page, page)
+            .Add(pagination => pagination.PageSize, size).Add(pagination => pagination.TotalCount, total)
+            .Add(pagination => pagination.PageSizes, [20, 50])
+            .Add(pagination => pagination.PageSizeChanged, (int next) => onSize?.Invoke(next))
+            .Add(pagination => pagination.PageChanged, (int next) => onPage?.Invoke(next)));
 
     private IRenderedComponent<TbPagination> RenderPagination(int page, int count, bool showFirstLast = false,
         bool compact = false, Action<int>? onChange = null, Func<int, string>? pageHref = null,

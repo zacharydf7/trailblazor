@@ -4066,8 +4066,11 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         string.Format(CultureInfo.CurrentCulture, Text(label, key), args);
 
     // The rows the page shows, as the pager's summary words them.
-    private string PageRangeText(int size) =>
-        RangeText(_total == 0 ? 0 : (_page - 1) * size + 1, Math.Min(_page * size, _total));
+    private string PageRangeText(int size)
+    {
+        var (first, last) = TbPagination.ItemsOn(_page, size, _total);
+        return RangeText(first, last);
+    }
 
     private string RangeText(int first, int last) => CountUnknown
         ? Format(Labels.RangeOfMany, TbStrings.DataGridRangeOfMany, first, last)

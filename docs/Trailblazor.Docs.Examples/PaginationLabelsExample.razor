@@ -1,5 +1,6 @@
 <TbPagination @bind-Page="_page" PageCount="5" AriaLabel="Pages de sentiers"
-              Labels="@(new() { Page = "Page {0}", Previous = "Page précédente", Next = "Page suivante" })" />
+              Labels="@(new() { Page = "Page {0}", Previous = "Page précédente", Next = "Page suivante",
+                  PageOf = "Page {0} sur {1}" })" />
 
 @code {
     private int _page = 2;

@@ -101,6 +101,34 @@ public class PaginationTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Pagination_ShouldGiveItsPagesARowOfTheirOwn_WhenTheyDoNotFitBesideTheCount(string browser)
+    {
+        var page = await OpenAsync(browser, "/pagination-fit");
+        var pager = Navigation(page, "Counted");
+        var list = pager.Locator(".tb-pagination__list");
+        var summary = pager.Locator("[data-part=summary]");
+        await Expect(summary).ToHaveTextAsync("181–200 of 400");
+
+        await WidenAsync(page, "counted", "60rem");
+        await Expect(Pages(page, "Counted")).ToHaveCountAsync(5);
+        await page.WaitForFunctionAsync(SameRow, await list.ElementHandleAsync());
+
+        // Too narrow for the count, the sizes and the pages side by side, and wide enough for the pages alone.
+        await WidenAsync(page, "counted", "28rem");
+
+        await page.WaitForFunctionAsync($"list => !({SameRow})(list)", await list.ElementHandleAsync());
+        await Expect(Pages(page, "Counted")).ToHaveCountAsync(5);
+
+        await page.Tb().Select("Items per page").ChooseAsync("50");
+        Assert.Equal("1–50 of 400", await page.Tb().Pagination("Counted").RangeTextAsync());
+        await page.Tb().Pagination("Counted").GoToPageAsync(2);
+        await Expect(page.Locator("[data-part=announcer]")).ToContainTextAsync("51–100 of 400");
+    }
+
+    private const string SameRow = "list => list.getBoundingClientRect().top "
+        + "< list.parentElement.querySelector('[data-part=summary]').getBoundingClientRect().bottom";
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Pagination_ShouldKeepItsPages_WhenItIsHidden(string browser)
     {
         var page = await OpenAsync(browser, "/pagination-fit");

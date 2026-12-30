@@ -453,33 +453,21 @@
     @if (_pageSize is { } size && (_total > 0 || PageSizes is not null))
     {
         <div data-part="pager" class="@ClassNames.Join("tb-data-grid__pager", Classes?.Pager)">
-            <span data-part="summary" class="tb-data-grid__summary">
-                @PageRangeText(size)
-            </span>
+            @TbPagination.Summary(PageRangeText(size))
             @if (PageSizes is { Count: > 0 } sizes)
             {
-                @* The page-size select belongs to the grid, not to any form around it, so even a disabled form leaves it
-                   alone. *@
-                <CascadingValue TValue="EditContext" Value="null">
-                    <CascadingValue TValue="TbForm" Value="null">
-                        <TbSelect TValue="int" Label="@(Labels.PageSize ?? Localizer[TbStrings.DataGridPageSize])"
-                                  Size="Size.Small" Value="size" class="tb-data-grid__page-size"
-                                  ValueChanged="ChangePageSizeAsync">
-                            @foreach (var option in sizes)
-                            {
-                                <TbOption Value="option">@option</TbOption>
-                            }
-                        </TbSelect>
-                    </CascadingValue>
-                </CascadingValue>
+                @TbPagination.SizeList(Labels.PageSize ?? Localizer[TbStrings.DataGridPageSize], size, sizes, Size.Small,
+                    disabled: false, EventCallback.Factory.Create<int>(this, ChangePageSizeAsync))
             }
             @if (PageCount > 1)
             {
-                <TbPagination Page="_page" PageChanged="PageFromPagerAsync" PageCount="PageCount" Size="Size.Small"
-                              ShowFirstLast="ShowFirstLast && !CountUnknown"
-                              PageHref="@(StateHref is null ? null : PageLink)"
-                              AriaLabel="@(AriaLabel is null ? null
-                                  : Format(Labels.Pages, TbStrings.DataGridPages, AriaLabel))" />
+                <CascadingValue Name="@TbPagination.ReadsOutPages" Value="true" IsFixed>
+                    <TbPagination Page="_page" PageChanged="PageFromPagerAsync" PageCount="PageCount" Size="Size.Small"
+                                  ShowFirstLast="ShowFirstLast && !CountUnknown"
+                                  PageHref="@(StateHref is null ? null : PageLink)"
+                                  AriaLabel="@(AriaLabel is null ? null
+                                      : Format(Labels.Pages, TbStrings.DataGridPages, AriaLabel))" />
+                </CascadingValue>
             }
         </div>
     }
