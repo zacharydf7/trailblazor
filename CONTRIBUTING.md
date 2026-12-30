@@ -413,7 +413,8 @@ When the stylesheet was split (#799), `trailblazor.css` came to about 67,900 byt
 about 440 bytes, taking the five from about 23,900 to about 24,300 and their budget from 24,000 to 25,500. Moving the
 scheduler's styles to `scheduler.css` (#1005) took `trailblazor.css` from about 76,800 to about 73,200 and its budget from
 80,300 to 76,900, and the components' own stylesheets together from about 24,400 to about 29,000 and their budget from
-25,500 to 30,500.
+25,500 to 30,500. Small additions to several of them, most lately the data grid's cut text (#1217), took them to about
+30,500 and their budget to 32,000.
 
 A component whose styles grow past a few kilobytes gzipped and that most pages don't show can move to a stylesheet of its
 own the same way:

@@ -7,7 +7,7 @@ set -euo pipefail
 # Budgets in bytes.
 trailblazor_wasm_budget=1577000
 css_gzip_budget=76900
-component_css_gzip_budget=30500
+component_css_gzip_budget=32000
 js_gzip_budget=354000
 
 # The components that link a stylesheet of their own, which only the pages that show one of them load.
