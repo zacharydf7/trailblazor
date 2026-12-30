@@ -2093,6 +2093,9 @@
   <data name="DataGrid.RowAdded" xml:space="preserve">
     <value>行を追加しました。</value>
   </data>
+  <data name="DataGrid.RowAddedHidden" xml:space="preserve">
+    <value>行を追加しました。現在のフィルターにより表示されていません。</value>
+  </data>
   <data name="DataGrid.NewRowRemoved" xml:space="preserve">
     <value>新しい行を削除しました。</value>
   </data>

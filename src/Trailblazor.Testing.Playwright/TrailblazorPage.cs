@@ -2734,7 +2734,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         var match = new[] { row.Column, row.Text, row.KeyText };
         await using var table = await Table.ElementHandleAsync();
         string[] keys;
-        if (await table.GetAttributeAsync("aria-rowcount") is not null)
+        if (await table.GetAttributeAsync("data-virtual-rows") is not null)
         {
             keys = await table.EvaluateAsync<string[]>(MatchingKeys, match);
             if (keys.Length == 0)

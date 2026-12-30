@@ -2096,6 +2096,9 @@
   <data name="DataGrid.RowAdded" xml:space="preserve">
     <value>Rij toegevoegd.</value>
   </data>
+  <data name="DataGrid.RowAddedHidden" xml:space="preserve">
+    <value>Rij toegevoegd. De huidige filters verbergen deze.</value>
+  </data>
   <data name="DataGrid.NewRowRemoved" xml:space="preserve">
     <value>Nieuwe rij verwijderd.</value>
   </data>

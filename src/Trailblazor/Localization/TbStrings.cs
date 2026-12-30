@@ -2620,6 +2620,10 @@ public static class TbStrings
     /// <summary>"Row added.": said once a row the user added to a data grid is saved.</summary>
     public const string DataGridRowAdded = "DataGrid.RowAdded";
 
+    /// <summary>"Row added. The current filters hide it.": said instead of <see cref="DataGridRowAdded"/> when the
+    /// grid's filters, search or query hide the saved row.</summary>
+    public const string DataGridRowAddedHidden = "DataGrid.RowAddedHidden";
+
     /// <summary>"New row removed.": said once a row added to a data grid that edits in batches is deleted before it's
     /// saved.</summary>
     public const string DataGridNewRowRemoved = "DataGrid.NewRowRemoved";
@@ -3996,6 +4000,7 @@ public static class TbStrings
         [DataGridEditRow] = "Edit {0}",
         [DataGridNewRow] = "new row",
         [DataGridRowAdded] = "Row added.",
+        [DataGridRowAddedHidden] = "Row added. The current filters hide it.",
         [DataGridNewRowRemoved] = "New row removed.",
         [DataGridChanged] = "Changed",
         [DataGridUnsavedChanges] = "Unsaved changes: {0}",

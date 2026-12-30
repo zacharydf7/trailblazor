@@ -42,6 +42,7 @@ Familiar apps: the date ranges on flight and hotel booking sites, Google Analyti
 - [x] A tap picks a day through the same click handler. `date-range-picker.js`
 - [x] A press that turns into a scroll leaves no range preview drawn. `DateRangePickerTests.Calendar_ShouldDropThePreview_WhenAPressBecomesAScroll`
 - [x] On a narrow screen the months wrap, and the panel stays within the screen and scrolls. `trailblazor.css`
+- [x] When only one month fits across, the months stack in the middle of the panel, with the previous and next buttons on either side of the first month's title. `DateRangePickerTests.Calendar_ShouldCenterItsMonthsBetweenTheirButtons_WhenOneOrTwoFitAcross`
 
 ## Focus
 

@@ -82,6 +82,54 @@ public class ButtonTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal("2", await page.GetByLabel("Sent").TextContentAsync());
     }
 
+    public static TheoryData<string, bool> WithAndWithoutReset => new(
+        from browser in AllBrowsers.Names from reset in new[] { false, true } select (browser, reset));
+
+    [Theory, MemberData(nameof(WithAndWithoutReset))]
+    public async Task Button_ShouldCenterItsIconsAndKeepItsWidth_WhenItTurnsBusy(string browser, bool reset)
+    {
+        var page = await OpenAsync(browser, "/button-layout");
+        if (reset)
+        {
+            await page.AddStyleTagAsync(new() { Content = "*, *::before, *::after { box-sizing: border-box; }" });
+        }
+
+        var buttons = page.GetByTestId("buttons").GetByRole(AriaRole.Button);
+        const string widths = "buttons => buttons.map(button => button.getBoundingClientRect().width)";
+        var offCenter = await buttons.EvaluateAllAsync<string[]>("""
+            buttons => {
+                const middle = element => {
+                    const box = element.getBoundingClientRect();
+                    return box.top + box.height / 2;
+                };
+                return buttons.flatMap(button => [...button.querySelectorAll('.tb-icon')]
+                    .map(icon => middle(icon) - middle(button)).filter(off => Math.abs(off) > 0.5)
+                    .map(off => `${button.textContent.trim()}: ${off}`));
+            }
+            """);
+        var before = await buttons.EvaluateAllAsync<double[]>(widths);
+
+        await page.Tb().Button("Work").ClickAsync();
+        await Expect(buttons.Locator("[data-part=spinner]")).ToHaveCountAsync(15);
+        var after = await buttons.EvaluateAllAsync<double[]>(widths);
+        // What the spinner covers, and whether the spinner sits within the button.
+        var covered = await buttons.EvaluateAllAsync<string[]>("""
+            buttons => buttons.slice(0, 5).map(button => {
+                const [box, spinner] = [button, button.querySelector('[data-part=spinner]')]
+                    .map(element => element.getBoundingClientRect());
+                const inside = spinner.left >= box.left && spinner.right <= box.right
+                    && Math.abs(spinner.top + spinner.height / 2 - box.top - box.height / 2) < 1;
+                return [inside, ...[...button.children].filter(part => getComputedStyle(part).opacity === '0')
+                    .map(part => part.dataset.part)].join(' ');
+            })
+            """);
+
+        Assert.Empty(offCenter);
+        Assert.Equal(before, after);
+        Assert.Equal(["true label", "true start", "true label end", "true start", "true start"], covered);
+        await Expect(buttons.First).ToHaveAccessibleNameAsync("Plain");
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Button_ShouldSayWhyItIsOff_WhenHoveredFocusedOrTapped(string browser)
     {

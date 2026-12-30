@@ -15,11 +15,11 @@ public class ButtonExampleTests : DocsTest
     }
 
     [Fact]
-    public void LoadingExample_ShouldShowItsSpinnerThenStop_WhenPressed()
+    public void LoadingExample_ShouldShowItsSpinnerThenStop_WhenTheNameChanges()
     {
         var cut = Render<ButtonLoadingExample>();
 
-        cut.Find("button").Click();
+        cut.Find("input").Change("Lake weekend");
 
         Assert.Equal("true", cut.Find("button").GetAttribute("aria-busy"));
         Assert.NotNull(cut.Find("[data-part=spinner]"));

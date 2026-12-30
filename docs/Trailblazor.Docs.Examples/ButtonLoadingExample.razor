@@ -1,6 +1,14 @@
-<TbButton Loading="_saving" OnClick="SaveAsync">@(_saving ? "Saving" : "Save the trip")</TbButton>
+<TbStack Gap="3">
+    <TbTextField Label="Trip name" @bind-Value="_name" @bind-Value:after="SaveAsync"
+                 HelperText="Saves by itself when you change it and leave the box." />
+    <div>
+        <TbButton Loading="_saving" OnClick="SaveAsync">Save the trip</TbButton>
+    </div>
+</TbStack>
 
 @code {
+    private string? _name = "Ridge weekend";
+
     private bool _saving;
 
     // Stands in for saving somewhere slow.

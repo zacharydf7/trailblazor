@@ -7,6 +7,7 @@ Familiar apps: GitHub's comment box, with its Write and Preview tabs; Reddit's a
 ## Keyboard
 
 - [x] Ctrl+B, Ctrl+I, Ctrl+Shift+X and Ctrl+E put marks around the selection and take them off again, and the selection stays on the text. `MarkdownEditorTests.Shortcuts_ShouldPutMarksAroundTheSelectionAndTakeThemOff_WhenPressed`
+- [x] Italic comes off bold text, and bold off italic text, leaving the other's marks, with text selected or not. `MarkdownEditorTests.Shortcuts_ShouldTakeOffOnlyTheirOwnMarks_WhenTextIsBoldAndItalic`
 - [x] Ctrl+Alt+1 to 3, Ctrl+Shift+7, 8 and 9 make the selected lines headings, lists or a quote, and plain lines again. `MarkdownEditorTests.Shortcuts_ShouldPrefixTheSelectedLines_WhenPressed`
 - [x] Ctrl+K makes the selection a link, with the address selected to type over; with nothing selected, the caret waits for the label. `MarkdownEditorTests.Link_ShouldSelectTheAddress_WhenPressed`, `MarkdownEditorTests.Link_ShouldKeepBracketsAndWaitForALabel_WhenPressed`
 - [x] Line commands keep each line's indentation, and code fences go on lines of their own. `MarkdownEditorTests.Shortcuts_ShouldKeepIndentationAndPutFencesOnTheirOwnLines_WhenPressed`

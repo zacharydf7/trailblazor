@@ -33,6 +33,11 @@ export function createChat(root, events) {
         return !last || last.getBoundingClientRect().bottom <= feed.getBoundingClientRect().bottom + 1;
     };
     const showNewest = () => {
+        // The button hides once the user is there, so its focus moves on instead of falling to the page.
+        if (!away && newest.matches(':focus')) {
+            messages().at(-1)?.focus({ preventScroll: true });
+        }
+
         root.toggleAttribute('data-away', away);
     };
     const toBottom = () => {
@@ -84,19 +89,28 @@ export function createChat(root, events) {
         });
     };
 
-    // A new message or a streamed reply growing keeps the newest message in view while the user is there. A feed too
-    // short to scroll fires no scroll event, so older messages also load when it gains data-older or shows another
-    // first message near its top.
+    // A new message or a streamed reply growing keeps the newest message in view while the user is there, and a message
+    // of the user's own brings them there. A feed too short to scroll fires no scroll event, so older messages also
+    // load when it gains data-older or shows another first message near its top.
     let first = null;
+    let last = null;
     const renders = new MutationObserver(records => {
         holdTabStop();
+        const all = messages();
+        // A message that replaces the last one, as when the server gives it another key, isn't a new one.
+        if (last?.isConnected && all.slice(all.indexOf(last) + 1).some(message => 'own' in message.dataset)) {
+            away = false;
+            showNewest();
+        }
+
+        last = all.at(-1) ?? null;
         if (away) {
             toAnchor();
         } else {
             toBottom();
         }
 
-        const shown = messages()[0];
+        const shown = all[0];
         if ((shown !== first || records.some(record => record.attributeName === 'data-older')) && nearTop()) {
             loadOlder();
         }
@@ -172,6 +186,7 @@ export function createChat(root, events) {
     toBottom();
     showNewest();
     first = messages()[0];
+    last = messages().at(-1) ?? null;
     if (nearTop()) {
         loadOlder();
     }

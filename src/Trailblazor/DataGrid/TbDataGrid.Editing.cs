@@ -243,12 +243,20 @@ public partial class TbDataGrid<TItem>
         _edit = null;
         _editVersion++;
         Telemetry.Used(TelemetryName, adding ? "add" : "edit");
+        await RefreshAsync();
         if (adding)
         {
-            Announcer.Polite(Text(Labels.RowAdded, TbStrings.DataGridRowAdded));
+            // An app that adds the row to a new list passes it with its next render, which a removed grid never gets.
+            if (!_disposed)
+            {
+                await NextRenderAsync();
+            }
+
+            Announcer.Polite(IsFilteredOut(edit.Item)
+                ? Text(Labels.RowAddedHidden, TbStrings.DataGridRowAddedHidden)
+                : Text(Labels.RowAdded, TbStrings.DataGridRowAdded));
         }
 
-        await RefreshAsync();
         if (refocus)
         {
             await FocusCellAsync(edit);
@@ -490,18 +498,39 @@ public partial class TbDataGrid<TItem>
         }
     }
 
+    // Whether the grid holds this item and its filters, search or query leave it out. A provider's grid can't know.
+    private bool IsFilteredOut(TItem item)
+    {
+        if (Items is null || !Filtering)
+        {
+            return false;
+        }
+
+        var (key, matches) = (KeyOf(item), Matcher(filtered: true));
+        return Items.Any(held => Equals(KeyOf(held), key) && !matches(held));
+    }
+
     // Focus goes back to the cell once its field is gone, unless another edit has opened since.
     private async Task FocusCellAsync(GridEdit edit)
     {
         await NextRenderAsync();
-        if (_handle is not null && _edit is null)
+        if (_edit is null && IsNew(edit.Key))
         {
-            // A virtualized grid may not have drawn the saved new row, so it scrolls there first.
-            if (IsNew(edit.Key) && Virtualize)
+            if (IsFilteredOut(edit.Item) && _addButton is not null)
+            {
+                await _addButton.FocusAsync();
+                return;
+            }
+
+            // The saved row can be on another page, in a closed group or, in a virtualized grid, not drawn yet.
+            if (Virtualize || (Items is not null && PlaceOf(_lines, KeyOf(edit.Item)) < 0))
             {
                 await ScrollToAsync(edit.Item);
             }
+        }
 
+        if (_handle is not null && _edit is null)
+        {
             // A new row from a row edit is found by its item's key once saved; any other row keeps its own key.
             await _handle.InvokeVoidAsync("focusCell", IsNew(edit.Key) ? IdOf(edit.Item) : _ids.IdOf(edit.Key),
                 edit.Start.Key, true);

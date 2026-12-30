@@ -31,14 +31,55 @@ public class DateRangePickerTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     private async Task<IPage> OpenWithCalendarAsync(string browser, string label = "Trip dates",
-        BrowserNewContextOptions? options = null)
+        BrowserNewContextOptions? options = null, string query = "", string? style = null)
     {
-        var page = await OpenAsync(browser, "/date-range", options);
+        var page = await OpenAsync(browser, "/date-range" + query, options);
+        if (style is not null)
+        {
+            await page.AddStyleTagAsync(new() { Content = style });
+        }
+
         var trigger = Picker(page, label).GetByRole(AriaRole.Button, new() { Name = "Choose dates" });
         await Expect(trigger).ToHaveAttributeAsync("data-ready", "");
         await trigger.ClickAsync();
         await Expect(Calendar(page).Locator("[data-part=day][tabindex='0']")).ToBeFocusedAsync();
         return page;
+    }
+
+    // Week numbers make a month wider, and a compact density or a box-sizing reset can make it narrower. A larger root
+    // font gives fractional columns, and 200% text the most room two months can take up.
+    private static readonly (int Width, string Query, string? Style, int Across)[] Layouts =
+    [
+        (390, "", null, 1), (590, "", null, 1), (606, "", null, 2), (606, "", "* { box-sizing: border-box; }", 2),
+        (660, "?weeks=true", null, 1), (684, "?weeks=true", null, 2), (500, "", ":root { --tb-control-height: 2rem; }", 2),
+        (669, "", ":root { font-size: 18px; }", 2), (1184, "", ":root { font-size: 32px; }", 2),
+    ];
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Calendar_ShouldCenterItsMonthsBetweenTheirButtons_WhenOneOrTwoFitAcross(string browser)
+    {
+        foreach (var layout in Layouts)
+        {
+            var page = await OpenWithCalendarAsync(browser, "Next trip",
+                new() { ViewportSize = new() { Width = layout.Width, Height = 844 } }, layout.Query, layout.Style);
+
+            // How many months are in the first row, then how far the row is off center, and each button off its end.
+            var places = await Calendar(page).EvaluateAsync<double[]>("""
+                panel => {
+                    const box = part => panel.querySelector(part).getBoundingClientRect();
+                    const [whole, first, last, previous, next] = [panel.getBoundingClientRect(), box('[data-part=month]'),
+                        box('[data-part=month]:last-child'), box('[data-part=previous-month]'), box('[data-part=next-month]')];
+                    const across = first.top === last.top ? 2 : 1;
+                    const right = across === 2 ? last.right : first.right;
+                    return [across, first.left - whole.left - (whole.right - right), previous.left - first.left,
+                        right - next.right];
+                }
+                """);
+
+            Assert.True(places[0] == layout.Across && places[1..].All(off => Math.Abs(off) <= 1),
+                $"{layout}: {string.Join(", ", places)}");
+            await page.CloseAsync();
+        }
     }
 
     public static TheoryData<string, bool> PickedBy => new(

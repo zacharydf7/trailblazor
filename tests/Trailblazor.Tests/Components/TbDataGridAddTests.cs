@@ -33,7 +33,7 @@ public class TbDataGridAddTests : BunitContext
     private readonly List<GridRowEdit<Hike>> _edited = [];
 
     private IRenderedComponent<TbDataGrid<Hike>> RenderHikes(Func<GridRowEdit<Hike>, Task>? add = null,
-        GridEditMode mode = GridEditMode.Row, string? telemetryName = null) =>
+        GridEditMode mode = GridEditMode.Row, string? telemetryName = null, bool groupable = false) =>
         Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.Items, _hikes)
             .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.KeySelector, hike => hike.Id)
             .Add(grid => grid.EditMode, mode).Add(grid => grid.TelemetryName, telemetryName)
@@ -57,10 +57,11 @@ public class TbDataGridAddTests : BunitContext
                 builder.AddComponentParameter(5, nameof(TbColumn<Hike, object?>.Validate),
                     (Func<Hike, object?, string?>)(
                     (_, value) => string.IsNullOrWhiteSpace(value as string) ? "Give the hike a name." : null));
+                builder.AddComponentParameter(6, nameof(TbColumn<Hike, object?>.Groupable), groupable);
                 builder.CloseComponent();
-                builder.OpenComponent<TbColumn<Hike, object?>>(6);
-                builder.AddComponentParameter(7, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.LengthKm));
-                builder.AddComponentParameter(8, nameof(TbColumn<Hike, object?>.Editable), true);
+                builder.OpenComponent<TbColumn<Hike, object?>>(7);
+                builder.AddComponentParameter(8, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.LengthKm));
+                builder.AddComponentParameter(9, nameof(TbColumn<Hike, object?>.Editable), true);
                 builder.CloseComponent();
             })));
 
@@ -126,6 +127,60 @@ public class TbDataGridAddTests : BunitContext
         Assert.Equal(["add"], used.GetMeasurementSnapshot()
             .Where(measurement => Equals(measurement.Tags["trailblazor.telemetry_name"], "hikes"))
             .Select(measurement => measurement.Tags["trailblazor.action"]));
+    }
+
+    [Fact]
+    public async Task AddRow_ShouldGoToTheSavedRowsPage_WhenItIsNotTheOneShown()
+    {
+        var pages = new List<int>();
+        var cut = RenderHikes();
+        cut.Render(parameters => parameters.Add(grid => grid.PageSize, 1)
+            .Add(grid => grid.PageChanged, page => pages.Add(page)));
+        var grid = cut.Tb().Grid("Hikes");
+        await grid.AddRowAsync();
+
+        await NameAsync(cut, "Fern Gully");
+        await EditorKeyAsync(cut, "Enter");
+
+        cut.WaitForAssertion(() => Assert.Equal([["2", "Fern Gully", "5"]], grid.Rows));
+        Assert.Equal([2], pages);
+    }
+
+    [Fact]
+    public async Task AddRow_ShouldOpenTheSavedRowsGroup_WhenItIsClosed()
+    {
+        var cut = RenderHikes(groupable: true);
+        cut.Render(parameters => parameters.Add(grid => grid.Groups, ["Name"]));
+        var grid = cut.Tb().Grid("Hikes");
+        await cut.Find("[data-part=group-toggle]").ClickAsync();
+        Assert.Empty(cut.FindAll("td[data-column=Id]"));
+        await grid.AddRowAsync();
+
+        await NameAsync(cut, "Pine Hollow");
+        await EditorKeyAsync(cut, "Enter");
+
+        cut.WaitForAssertion(() => Assert.Equal(["1", "2"],
+            cut.FindAll("td[data-column=Id]").Select(cell => cell.TextContent.Trim())));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AddRow_ShouldSayTheFiltersHideTheRow_WhenItDoesNotMatchTheSearch(bool newList)
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = Render<PineHikesPage>(parameters => parameters.Add(page => page.NewList, newList))
+            .FindComponent<TbDataGrid<Hike>>();
+        var grid = cut.Tb().Grid("Hikes");
+        await grid.AddRowAsync();
+
+        await NameAsync(cut, "Fern Gully");
+        await EditorKeyAsync(cut, "Enter");
+
+        Assert.Equal([["Pine Hollow"]], grid.Rows);
+        host.WaitForAssertion(() =>
+            Assert.Contains("Row added. The current filters hide it.", host.Find("[role=status]").TextContent));
+        cut.WaitForAssertion(() => JSInterop.VerifyFocusAsyncInvoke());
     }
 
     [Fact]
@@ -273,6 +328,83 @@ public class TbDataGridAddTests : BunitContext
                 parameters.Add(grid => grid.OnRowAdd, add ?? (_ => { }));
             }
         });
+
+    [Fact]
+    public async Task AddRow_ShouldStillSayTheRowIsAdded_WhenTheAppTakesTheGridAwayAsItSaves()
+    {
+        var host = Render<AnnouncerHost>();
+        var page = Render<PineHikesPage>(parameters => parameters.Add(page => page.HideAsItSaves, true));
+        var cut = page.FindComponent<TbDataGrid<Hike>>();
+        await cut.Tb().Grid("Hikes").AddRowAsync();
+
+        await NameAsync(cut, "Pine Bluff");
+        _ = cut.Find("tr[data-new]").TriggerEventAsync("ontbfocusleave",
+            new FieldFocusEventArgs { CrossesField = true, CrossesEdit = true });
+
+        host.WaitForAssertion(() => Assert.Contains("Row added.", host.Find("[role=status]").TextContent));
+        Assert.Empty(page.FindAll("table"));
+    }
+
+    // Searches its hikes for "Pine", and keeps an added one in the same list or in a new one.
+    private sealed class PineHikesPage : ComponentBase
+    {
+        private List<Hike> _hikes = [new() { Id = 1, Name = "Pine Hollow", LengthKm = 6 }];
+
+        private bool _hidden;
+
+        [Parameter]
+        public bool NewList { get; set; }
+
+        [Parameter]
+        public bool HideAsItSaves { get; set; }
+
+        protected override void BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder builder)
+        {
+            if (_hidden)
+            {
+                return;
+            }
+
+            builder.OpenComponent<TbDataGrid<Hike>>(0);
+            builder.AddComponentParameter(1, nameof(TbDataGrid<Hike>.Items), _hikes);
+            builder.AddComponentParameter(2, nameof(TbDataGrid<Hike>.AriaLabel), "Hikes");
+            builder.AddComponentParameter(3, nameof(TbDataGrid<Hike>.KeySelector),
+                (Func<Hike, object>)(hike => hike.Id));
+            builder.AddComponentParameter(4, nameof(TbDataGrid<Hike>.EditMode), GridEditMode.Row);
+            builder.AddComponentParameter(5, nameof(TbDataGrid<Hike>.SearchText), "Pine");
+            builder.AddComponentParameter(6, nameof(TbDataGrid<Hike>.NewItem), (Func<Hike>)(() => new Hike { Id = 2 }));
+            builder.AddComponentParameter(7, nameof(TbDataGrid<Hike>.OnRowAdd),
+                EventCallback.Factory.Create<GridRowEdit<Hike>>(this, AddAsync));
+            builder.AddComponentParameter(8, nameof(TbDataGrid<Hike>.ChildContent), (RenderFragment)(columns =>
+            {
+                columns.OpenComponent<TbColumn<Hike, object?>>(0);
+                columns.AddComponentParameter(1, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.Name));
+                columns.AddComponentParameter(2, nameof(TbColumn<Hike, object?>.Editable), true);
+                columns.AddComponentParameter(3, nameof(TbColumn<Hike, object?>.Filterable), true);
+                columns.CloseComponent();
+            }));
+            builder.CloseComponent();
+        }
+
+        private async Task AddAsync(GridRowEdit<Hike> row)
+        {
+            if (HideAsItSaves)
+            {
+                await Task.Yield();
+                _hidden = true;
+                StateHasChanged();
+            }
+
+            if (NewList)
+            {
+                _hikes = [.. _hikes, row.Item];
+            }
+            else
+            {
+                _hikes.Add(row.Item);
+            }
+        }
+    }
 
     [Fact]
     public async Task AddRow_ShouldPassTheValuesAndLeaveTheItem_WhenTheItemsFieldsCantBeSet()

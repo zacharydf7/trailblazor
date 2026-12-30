@@ -183,6 +183,11 @@ public sealed record DataGridLabels
     /// <see cref="TbStrings.DataGridRowAdded"/>.</summary>
     public string? RowAdded { get; init; }
 
+    /// <summary>Said instead of <see cref="RowAdded"/> when the filters, the search or the query hide the saved row:
+    /// "Row added. The current filters hide it." in English. Leave it null for the app's text for
+    /// <see cref="TbStrings.DataGridRowAddedHidden"/>.</summary>
+    public string? RowAddedHidden { get; init; }
+
     /// <summary>Said once a row added to a grid that edits in batches is deleted before it's saved: "New row removed."
     /// in English. Leave it null for the app's text for <see cref="TbStrings.DataGridNewRowRemoved"/>.</summary>
     public string? NewRowRemoved { get; init; }

@@ -3296,8 +3296,11 @@ public static class ExampleCatalog
                 "As older messages load above, the view stays on the message the reader was on, and focus and the "
                     + "feed's tab stop stay where they were.",
                 "Avatars are hidden from screen readers, since each message's name already holds its author.",
-                "The view stays on the newest message while the user is there. Once they scroll up, it stays put and "
-                    + "a \"Newest messages\" button takes them back.",
+                "The view stays on the newest message while the user is there. Once they scroll up, it stays put for "
+                    + "other people's messages, and a \"Newest messages\" button takes them back. A message of their "
+                    + "own always takes them to it.",
+                "The \"Newest messages\" button hides once pressed, and keyboard focus on it moves to the newest "
+                    + "message.",
                 "Removing a chosen file moves focus to the file in its place, or the one before it, and removing the "
                     + "only one left moves it to the message box.",
                 "The Enter that ends an input method's composition doesn't send.",
@@ -4864,9 +4867,13 @@ public static class ExampleCatalog
                     + "user's, so add the server's wait, such as its `Retry-After`, to the current time. On a static "
                     + "page, which can't count down, `AvailableAt` does nothing.", typeof(ButtonAvailableAtExample)),
                 new("loading", "Loading", "`Loading` shows the same spinner and ignores clicks for as long as the "
-                    + "app sets it, such as when the button's text changes while it saves. The button stays focusable, "
-                    + "so "
-                    + "focus isn't lost while it waits. A `TbForm`'s submit "
+                    + "app sets it, such as while work started elsewhere runs: here, a save that changing the name "
+                    + "starts. The button stays focusable, so focus isn't lost while it waits.\n\n"
+                    + "A busy button keeps its width. The spinner sits over the start icon or, without one, in place of "
+                    + "the label and anything after it. Screen readers still read the label. Keep the text the same "
+                    + "while the button is busy: new text can change its width and, without a start icon, doesn't "
+                    + "show.\n\n"
+                    + "A `TbForm`'s submit "
                     + "button, in the form or naming it with `form`, shows the same by itself while the form handles "
                     + "a submit. On a static page, where "
                     + "there's no handler to wait for, it does the same while its post is on its way, for up to "
@@ -15818,6 +15825,8 @@ public static class ExampleCatalog
             [
                 new("`DayTemplate` renders inside the day's button, so keep it to text and images, with no links or "
                     + "buttons.") { Pitfall = true },
+                new("The calendar is as wide as its days, and its helper text wraps to fit. To stretch it, set a "
+                    + "width, as in `Style=\"inline-size: 100%\"`; its days then fill their columns."),
                 new("`@ref` the calendar and call `FocusAsync()` to move focus to its grid."),
                 new("A range calendar's value keeps the last whole range while a start waits for its end. Escape, a "
                     + "form reset or a new value from your app drops that start."),
@@ -22091,8 +22100,12 @@ public static class ExampleCatalog
                     + "- The row saves and cancels as a row's edit does, and focus leaving it before anything is typed "
                     + "drops it.\n"
                     + "- Once every cell passes its checks, `OnRowAdd` gets the new item, with each value set on it "
-                    + "that its column can set, and the edit's `Values`, which hold them all. Add it and the grid "
-                    + "shows the rows again.\n"
+                    + "that its column can set, and the edit's `Values`, which hold them all. Add it to `Items` and "
+                    + "the grid shows the rows again.\n"
+                    + "- After Enter or Save, the grid goes to the new row's page and opens its group. If the filters, "
+                    + "the search or `Query` hide the row, screen readers hear that and focus moves to Add row. When "
+                    + "focus leaving the row saves it, the grid stays on its page.\n"
+                    + "- A grid with a `DataProvider` stays on its page, since it can't tell which page has the row.\n"
                     + "- A handler that sets the edit's `Error` keeps the new row open and shows why: add a second "
                     + "Pine Hollow to see it.\n\n"
                     + "A grid that shows no editable column offers no Add row button, and one that virtualizes its "
@@ -22544,8 +22557,10 @@ public static class ExampleCatalog
                     + "for deletion.\", and so is restoring it, such as \"Eagle Ridge restored.\" "
                     + "(`Labels.RowMarkedDeleted` and `Labels.RowRestored`). Deleting a row added and not yet saved "
                     + "is read out as \"New row removed.\" (`Labels.NewRowRemoved`).",
-                "A saved new row is read out as \"Row added.\" (`Labels.RowAdded`), or why the app turned it down, "
-                    + "such as \"There is already a trail called Pine Hollow.\"",
+                "A saved new row is read out as \"Row added.\" (`Labels.RowAdded`), or, when the filters, the search or "
+                    + "`Query` hide it, \"Row added. The current filters hide it.\" (`Labels.RowAddedHidden`). When the "
+                    + "app turns it down, the reason is read out, such as \"There is already a trail called Pine "
+                    + "Hollow.\"",
                 "Why the app turned down a row's edit, in a row or in a form, is read out too.",
                 "A paste is read out, such as \"Cells pasted: 4\", or why nothing was pasted, such as \"Nothing was "
                     + "pasted: Length (km) can't hold that value.\" In a grid that edits a cell at a time, text that "
@@ -22648,7 +22663,8 @@ public static class ExampleCatalog
                     + "selected with `aria-selected`.",
                 "A grid's form takes focus in the field of the cell it was opened from, or a new row's first field. "
                     + "When it closes, focus goes back to that cell; after a new row is saved, to the saved row's "
-                    + "first editable cell, and after a new row is canceled, to the Add row button.",
+                    + "first editable cell, or to the Add row button when the filters hide the row; and after a new "
+                    + "row is canceled, to the Add row button.",
                 "In a grid that edits in batches, marking or restoring a row leaves focus where it is. Add row puts "
                     + "focus in the new row's first editable cell, and when that cell's edit ends, focus stays on it, "
                     + "as it does for any cell. Deleting an added row moves focus to the row in its place: the next "
@@ -22657,11 +22673,11 @@ public static class ExampleCatalog
                     + "its first cell with cell navigation, or else to its Delete button; with no row left, it moves "
                     + "to the empty row. While the app's reason for keeping a row shows, that row's Delete button "
                     + "names it as its description.",
-                "Add row puts focus in the new row's first field. Once the row is saved, focus moves to its first "
-                    + "editable cell, found by the new item's `KeySelector` key. When the saved row isn't on the page "
-                    + "shown, such as when sorting puts it on another page, focus moves to the first row. A virtualized "
-                    + "grid scrolls to the saved row first, which with a `DataProvider` it finds only among the rows "
-                    + "loaded. Canceling the new row puts focus back on the Add row button.",
+                "Add row puts focus in the new row's first field. Once Enter or Save saves the row, focus moves to its "
+                    + "first editable cell, found by the new item's `KeySelector` key, on whichever page it is. When "
+                    + "the filters hide the row, or the new row is canceled, focus moves to the Add row button. With a "
+                    + "`DataProvider`, the grid finds only a row on its page or, when virtualized, among those loaded; "
+                    + "otherwise focus moves to the first row.",
                 "With cell navigation, when the row holding focus is removed, focus moves to the row that takes its "
                     + "place, or to the new last row if it was the last. With `Virtualize`, removing the last row leaves "
                     + "focus on the page, and so does scrolling the focused row out of view.",

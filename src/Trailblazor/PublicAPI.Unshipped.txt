@@ -1,51 +1,6 @@
 #nullable enable
-Trailblazor.CascaderLabels.Empty.get -> string?
-Trailblazor.CascaderLabels.Empty.init -> void
-Trailblazor.DateTimePickerLabels.EmptyTimes.get -> string?
-Trailblazor.DateTimePickerLabels.EmptyTimes.init -> void
-Trailblazor.DateTimePickerLabels.UnavailableTime.get -> string?
-Trailblazor.DateTimePickerLabels.UnavailableTime.init -> void
-Trailblazor.DurationFieldLabels.Clear.get -> string?
-Trailblazor.DurationFieldLabels.Clear.init -> void
-Trailblazor.IDialogService.AskAsync(string! title, Microsoft.AspNetCore.Components.RenderFragment! message, string! confirmText, string! denyText, string? cancelText = null, Trailblazor.Tone tone = Trailblazor.Tone.Primary, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<bool?>!
-Trailblazor.IDialogService.PromptAsync(string! title, string! label, string? initial, System.Func<string!, System.Threading.CancellationToken, System.Threading.Tasks.Task<string?>!>! validateAsync, string? confirmText = null, string? cancelText = null, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<string?>!
-Trailblazor.QueryBuilderLabels.MissingField.get -> string?
-Trailblazor.QueryBuilderLabels.MissingField.init -> void
-Trailblazor.QueryValueContext.Disabled.get -> bool
-Trailblazor.QueryValueContext.ReadOnly.get -> bool
-Trailblazor.TagInputLabels.Clear.get -> string?
-Trailblazor.TagInputLabels.Clear.init -> void
-Trailblazor.TbCascader<TValue>.Open.get -> bool
-Trailblazor.TbCascader<TValue>.Open.set -> void
-Trailblazor.TbCascader<TValue>.OpenChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
-Trailblazor.TbCascader<TValue>.OpenChanged.set -> void
-Trailblazor.TbChip.EndIcon.get -> Trailblazor.Icon?
-Trailblazor.TbChip.EndIcon.set -> void
-Trailblazor.TbDateTimePicker<TDateTime>.IsTimeDisabled.get -> System.Func<TDateTime, bool>?
-Trailblazor.TbDateTimePicker<TDateTime>.IsTimeDisabled.set -> void
-Trailblazor.TbDurationField<TValue>.Clearable.get -> bool
-Trailblazor.TbDurationField<TValue>.Clearable.set -> void
-Trailblazor.TbDurationField<TValue>.Placeholder.get -> string?
-Trailblazor.TbDurationField<TValue>.Placeholder.set -> void
-Trailblazor.TbNavGroup.End.get -> Microsoft.AspNetCore.Components.RenderFragment?
-Trailblazor.TbNavGroup.End.set -> void
-Trailblazor.TbQueryBuilder.Disabled.get -> bool
-Trailblazor.TbQueryBuilder.Disabled.set -> void
-Trailblazor.TbQueryBuilder.ReadOnly.get -> bool
-Trailblazor.TbQueryBuilder.ReadOnly.set -> void
-Trailblazor.TbTagInput.Clearable.get -> bool
-Trailblazor.TbTagInput.Clearable.set -> void
-Trailblazor.TbTimePicker<TTime>.Clearable.get -> bool
-Trailblazor.TbTimePicker<TTime>.Clearable.set -> void
-Trailblazor.TbTimePicker<TTime>.IsTimeDisabled.get -> System.Func<TTime, bool>?
-Trailblazor.TbTimePicker<TTime>.IsTimeDisabled.set -> void
-Trailblazor.TimePickerLabels.Clear.get -> string?
-Trailblazor.TimePickerLabels.Clear.init -> void
-Trailblazor.TimePickerLabels.Empty.get -> string?
-Trailblazor.TimePickerLabels.Empty.init -> void
-Trailblazor.TimePickerLabels.Unavailable.get -> string?
-Trailblazor.TimePickerLabels.Unavailable.init -> void
 const Trailblazor.TbStrings.CascaderEmpty = "Cascader.Empty" -> string!
+const Trailblazor.TbStrings.DataGridRowAddedHidden = "DataGrid.RowAddedHidden" -> string!
 const Trailblazor.TbStrings.DurationFieldClear = "DurationField.Clear" -> string!
 const Trailblazor.TbStrings.QueryBuilderMissingField = "QueryBuilder.MissingField" -> string!
 const Trailblazor.TbStrings.SchedulerLoadFailed = "Scheduler.LoadFailed" -> string!
@@ -66,6 +21,22 @@ static Trailblazor.SchedulerLoadFailure.operator !=(Trailblazor.SchedulerLoadFai
 static Trailblazor.SchedulerLoadFailure.operator ==(Trailblazor.SchedulerLoadFailure? left, Trailblazor.SchedulerLoadFailure? right) -> bool
 static Trailblazor.VirtualListLabels.operator !=(Trailblazor.VirtualListLabels? left, Trailblazor.VirtualListLabels? right) -> bool
 static Trailblazor.VirtualListLabels.operator ==(Trailblazor.VirtualListLabels? left, Trailblazor.VirtualListLabels? right) -> bool
+Trailblazor.CascaderLabels.Empty.get -> string?
+Trailblazor.CascaderLabels.Empty.init -> void
+Trailblazor.DataGridLabels.RowAddedHidden.get -> string?
+Trailblazor.DataGridLabels.RowAddedHidden.init -> void
+Trailblazor.DateTimePickerLabels.EmptyTimes.get -> string?
+Trailblazor.DateTimePickerLabels.EmptyTimes.init -> void
+Trailblazor.DateTimePickerLabels.UnavailableTime.get -> string?
+Trailblazor.DateTimePickerLabels.UnavailableTime.init -> void
+Trailblazor.DurationFieldLabels.Clear.get -> string?
+Trailblazor.DurationFieldLabels.Clear.init -> void
+Trailblazor.IDialogService.AskAsync(string! title, Microsoft.AspNetCore.Components.RenderFragment! message, string! confirmText, string! denyText, string? cancelText = null, Trailblazor.Tone tone = Trailblazor.Tone.Primary, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<bool?>!
+Trailblazor.IDialogService.PromptAsync(string! title, string! label, string? initial, System.Func<string!, System.Threading.CancellationToken, System.Threading.Tasks.Task<string?>!>! validateAsync, string? confirmText = null, string? cancelText = null, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<string?>!
+Trailblazor.QueryBuilderLabels.MissingField.get -> string?
+Trailblazor.QueryBuilderLabels.MissingField.init -> void
+Trailblazor.QueryValueContext.Disabled.get -> bool
+Trailblazor.QueryValueContext.ReadOnly.get -> bool
 Trailblazor.SchedulerLabels.LoadFailed.get -> string?
 Trailblazor.SchedulerLabels.LoadFailed.init -> void
 Trailblazor.SchedulerLabels.Retry.get -> string?
@@ -79,17 +50,31 @@ Trailblazor.SchedulerLoadFailure.Exception.init -> void
 Trailblazor.SchedulerLoadFailure.RetryAsync.get -> System.Func<System.Threading.Tasks.Task!>!
 Trailblazor.SchedulerLoadFailure.RetryAsync.init -> void
 Trailblazor.SchedulerLoadFailure.SchedulerLoadFailure(System.Exception! Exception, System.Func<System.Threading.Tasks.Task!>! RetryAsync) -> void
+Trailblazor.TagInputLabels.Clear.get -> string?
+Trailblazor.TagInputLabels.Clear.init -> void
 Trailblazor.TbCard.Fill.get -> bool
 Trailblazor.TbCard.Fill.set -> void
+Trailblazor.TbCascader<TValue>.Open.get -> bool
+Trailblazor.TbCascader<TValue>.Open.set -> void
+Trailblazor.TbCascader<TValue>.OpenChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
+Trailblazor.TbCascader<TValue>.OpenChanged.set -> void
 Trailblazor.TbCascader<TValue>.UnmatchedText.get -> System.Func<TValue, string!>?
 Trailblazor.TbCascader<TValue>.UnmatchedText.set -> void
+Trailblazor.TbChip.EndIcon.get -> Trailblazor.Icon?
+Trailblazor.TbChip.EndIcon.set -> void
 Trailblazor.TbColumn<TItem, TValue>.MaxLines.get -> int?
 Trailblazor.TbColumn<TItem, TValue>.MaxLines.set -> void
+Trailblazor.TbDateTimePicker<TDateTime>.IsTimeDisabled.get -> System.Func<TDateTime, bool>?
+Trailblazor.TbDateTimePicker<TDateTime>.IsTimeDisabled.set -> void
 Trailblazor.TbDialogActions.DisposeAsync() -> System.Threading.Tasks.ValueTask
 Trailblazor.TbDialogActions.Message.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbDialogActions.Message.set -> void
 Trailblazor.TbDialogContentHost<TDialog, TResult>.Fill.get -> bool
 Trailblazor.TbDialogContentHost<TDialog, TResult>.Fill.set -> void
+Trailblazor.TbDurationField<TValue>.Clearable.get -> bool
+Trailblazor.TbDurationField<TValue>.Clearable.set -> void
+Trailblazor.TbDurationField<TValue>.Placeholder.get -> string?
+Trailblazor.TbDurationField<TValue>.Placeholder.set -> void
 Trailblazor.TbEmptyState.Fill.get -> bool
 Trailblazor.TbEmptyState.Fill.set -> void
 Trailblazor.TbFileUpload.DropTarget.get -> string?
@@ -100,18 +85,36 @@ Trailblazor.TbFileUpload.Size.get -> Trailblazor.Size
 Trailblazor.TbFileUpload.Size.set -> void
 Trailblazor.TbMultiSelect<TItem>.UnmatchedText.get -> System.Func<TItem, string!>?
 Trailblazor.TbMultiSelect<TItem>.UnmatchedText.set -> void
+Trailblazor.TbNavGroup.End.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbNavGroup.End.set -> void
+Trailblazor.TbQueryBuilder.Disabled.get -> bool
+Trailblazor.TbQueryBuilder.Disabled.set -> void
+Trailblazor.TbQueryBuilder.ReadOnly.get -> bool
+Trailblazor.TbQueryBuilder.ReadOnly.set -> void
 Trailblazor.TbScheduler<TEvent>.FailedContent.get -> Microsoft.AspNetCore.Components.RenderFragment<Trailblazor.SchedulerLoadFailure!>?
 Trailblazor.TbScheduler<TEvent>.FailedContent.set -> void
 Trailblazor.TbScheduler<TEvent>.OnLoadFailed.get -> Microsoft.AspNetCore.Components.EventCallback<System.Exception!>
 Trailblazor.TbScheduler<TEvent>.OnLoadFailed.set -> void
 Trailblazor.TbStepper.KeepAlive.get -> bool
 Trailblazor.TbStepper.KeepAlive.set -> void
+Trailblazor.TbTagInput.Clearable.get -> bool
+Trailblazor.TbTagInput.Clearable.set -> void
+Trailblazor.TbTimePicker<TTime>.Clearable.get -> bool
+Trailblazor.TbTimePicker<TTime>.Clearable.set -> void
+Trailblazor.TbTimePicker<TTime>.IsTimeDisabled.get -> System.Func<TTime, bool>?
+Trailblazor.TbTimePicker<TTime>.IsTimeDisabled.set -> void
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.OnLoadFailed.get -> Microsoft.AspNetCore.Components.EventCallback<System.Exception!>
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.OnLoadFailed.set -> void
 Trailblazor.TbVirtualList<TItem>.Labels.get -> Trailblazor.VirtualListLabels!
 Trailblazor.TbVirtualList<TItem>.Labels.set -> void
 Trailblazor.TbVirtualList<TItem>.OnLoadFailed.get -> Microsoft.AspNetCore.Components.EventCallback<System.Exception!>
 Trailblazor.TbVirtualList<TItem>.OnLoadFailed.set -> void
+Trailblazor.TimePickerLabels.Clear.get -> string?
+Trailblazor.TimePickerLabels.Clear.init -> void
+Trailblazor.TimePickerLabels.Empty.get -> string?
+Trailblazor.TimePickerLabels.Empty.init -> void
+Trailblazor.TimePickerLabels.Unavailable.get -> string?
+Trailblazor.TimePickerLabels.Unavailable.init -> void
 Trailblazor.VirtualListLabels
 Trailblazor.VirtualListLabels.<Clone>$() -> Trailblazor.VirtualListLabels!
 Trailblazor.VirtualListLabels.Equals(Trailblazor.VirtualListLabels? other) -> bool

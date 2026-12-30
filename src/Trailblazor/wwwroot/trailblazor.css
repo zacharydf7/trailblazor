@@ -2848,6 +2848,13 @@
         width: 100%;
     }
 
+    .tb-button__start,
+    .tb-button__end {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--tb-space-1);
+    }
+
     .tb-button:focus-visible {
         outline: var(--tb-focus-ring-width) solid var(--tb-focus-ring-color);
         outline-offset: var(--tb-focus-ring-offset);
@@ -3306,8 +3313,9 @@
     .tb-tree__spinner,
     .tb-data-grid__tree-spinner,
     .tb-field__spinner {
-        width: 1em;
-        height: 1em;
+        box-sizing: border-box;
+        width: calc(1em + 4px);
+        height: calc(1em + 4px);
         border: 2px solid currentColor;
         border-block-start-color: transparent;
         border-radius: var(--tb-radius-full);
@@ -3331,6 +3339,28 @@
         .tb-field__spinner {
             forced-color-adjust: none;
         }
+    }
+
+    /* A busy button keeps its width: the spinner sits over the start content or, without any, over the label and what
+       follows it, and what it covers is still read out. A row action's own loading label shows beside the spinner. */
+    .tb-button__spinner + .tb-button__start,
+    .tb-button:not([data-loading-label]) > .tb-button__spinner + .tb-button__label,
+    .tb-button:not([data-loading-label]) > .tb-button__spinner + .tb-button__label
+        ~ :is(.tb-button__cooldown, .tb-button__end) {
+        opacity: 0;
+    }
+
+    /* The negative margin cancels the spinner's width and the gap after it, so it takes no room. */
+    .tb-button__spinner:has(+ .tb-button__start) {
+        margin-inline-end: calc(-1em - 4px - var(--tb-space-2));
+    }
+
+    .tb-button:not([data-loading-label]) > .tb-button__spinner:has(+ .tb-button__label) {
+        position: absolute;
+    }
+
+    :where(.tb-button:has(> .tb-button__spinner + .tb-button__label)) {
+        position: relative;
     }
 
     /* While a static post is on its way, an icon button shows the spinner in place of its icon, as Loading does. */
@@ -11292,16 +11322,27 @@
     }
 
     .tb-date-range__calendar {
+        --_tb-date-range-column: calc(var(--tb-control-height) - 0.25rem + 2px);
+        --_tb-date-range-month: calc(7 * var(--_tb-date-range-column));
         position: relative;
     }
 
-    /* The month buttons sit level with the month titles, at either end. */
+    .tb-date-range__calendar:has([data-part="week-heading"]) {
+        --_tb-date-range-month: calc(8 * var(--_tb-date-range-column));
+    }
+
+    /* The month buttons sit level with the month titles, at either end of both months or, when only one fits across, of
+       the first. The room left beside two months is multiplied so that any at all gives the full width, and too little
+       gives one month's. */
     .tb-date-range__nav {
         position: absolute;
         inset-inline: 0;
         top: 0;
         display: flex;
         justify-content: space-between;
+        inline-size: max(var(--_tb-date-range-month),
+            min(100%, (100% - 2 * var(--_tb-date-range-month) - var(--tb-space-4) + 1px) * 9999));
+        margin-inline: auto;
         pointer-events: none;
     }
 
@@ -11316,6 +11357,7 @@
     .tb-date-range__months {
         display: flex;
         flex-wrap: wrap;
+        justify-content: center;
         gap: var(--tb-space-4);
     }
 
@@ -11332,8 +11374,9 @@
     }
 
     .tb-date-range__grid th {
-        width: calc(var(--tb-control-height) - 0.25rem);
-        padding-block: var(--tb-space-1);
+        box-sizing: border-box;
+        width: var(--_tb-date-range-column);
+        padding: var(--tb-space-1) 1px;
         color: var(--tb-color-text-muted);
         font-weight: var(--tb-font-weight-regular);
     }
@@ -11399,6 +11442,12 @@
         font-size: var(--tb-font-size-xs);
     }
 
+    /* As wide as its grid, so a long message wraps and a stretching container doesn't pull the days apart. A static
+       page's calendar has none, only the browser's own date box. */
+    :where(.tb-calendar:has(> .tb-calendar__grid)) {
+        inline-size: min-content;
+    }
+
     .tb-calendar {
         display: inline-flex;
         flex-direction: column;
@@ -11453,11 +11502,14 @@
     }
 
     .tb-calendar__grid {
+        min-inline-size: max-content;
         border-collapse: collapse;
     }
 
     .tb-calendar__grid th {
         width: calc(var(--tb-control-height) - 0.25rem);
+        /* Safari leaves a cell's width out of the grid's smallest width, which the calendar takes. */
+        min-width: calc(var(--tb-control-height) - 0.25rem);
         padding-block: var(--tb-space-1);
         color: var(--tb-color-text-muted);
         font-weight: var(--tb-font-weight-regular);
@@ -11472,6 +11524,8 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
+        /* Fills its column when an app makes the calendar wider, so days stay under their weekdays. */
+        width: 100%;
         min-width: calc(var(--tb-control-height) - 0.25rem);
         min-height: calc(var(--tb-control-height) - 0.25rem);
         padding: 0;
@@ -11488,13 +11542,13 @@
     /* Months and years share the width of a week, with its number when shown, four to a row. */
     .tb-calendar__grid--months .tb-calendar__cell,
     .tb-calendar__grid--years .tb-calendar__cell {
-        width: calc(7 * (var(--tb-control-height) - 0.25rem) / 4);
+        min-width: calc(7 * (var(--tb-control-height) - 0.25rem) / 4);
         min-height: calc(1.5 * var(--tb-control-height));
     }
 
     .tb-calendar__grid--week-numbers.tb-calendar__grid--months .tb-calendar__cell,
     .tb-calendar__grid--week-numbers.tb-calendar__grid--years .tb-calendar__cell {
-        width: calc(8 * (var(--tb-control-height) - 0.25rem) / 4);
+        min-width: calc(8 * (var(--tb-control-height) - 0.25rem) / 4);
     }
 
     /* Days in or previewing a range keep their own colors under the pointer. */

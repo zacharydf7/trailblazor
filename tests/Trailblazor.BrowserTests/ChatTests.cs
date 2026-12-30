@@ -100,6 +100,40 @@ public class ChatTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Feed_ShouldGoToTheUsersOwnMessageAndFollowFromThere_WhenItIsSentWhileScrolledUp(string browser)
+    {
+        var page = await OpenChatAsync(browser);
+        var feed = page.Locator("[data-part=messages]");
+        var newest = page.GetByRole(AriaRole.Button, new() { Name = "Newest messages" });
+        const string bottom = "feed => feed.scrollHeight - feed.scrollTop - feed.clientHeight < 4";
+        await feed.EvaluateAsync("feed => feed.scrollTop = 0");
+        await Expect(newest).ToBeVisibleAsync();
+
+        await page.Tb().Chat("Trip planning").SendAsync("See you at the hut");
+        await Expect(Message(page, 13)).ToBeInViewportAsync();
+        await Expect(newest).ToBeHiddenAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Robin replies" }).ClickAsync();
+        await Expect(Message(page, 14)).ToBeInViewportAsync();
+
+        Assert.True(await feed.EvaluateAsync<bool>(bottom));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Newest_ShouldMoveFocusToTheNewestMessage_WhenPressedFromTheKeyboard(string browser)
+    {
+        var page = await OpenChatAsync(browser);
+        var newest = page.GetByRole(AriaRole.Button, new() { Name = "Newest messages" });
+        await page.Locator("[data-part=messages]").EvaluateAsync("feed => feed.scrollTop = 0");
+        await Expect(newest).ToBeVisibleAsync();
+
+        await newest.FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(newest).ToBeHiddenAsync();
+        await Expect(Message(page, 12)).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Attach_ShouldSendOnlyTheLastChoiceReadably_WhenFilesAreChosenTwice(string browser)
     {
         var page = await OpenChatAsync(browser);

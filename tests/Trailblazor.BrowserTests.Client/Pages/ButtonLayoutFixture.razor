@@ -1,0 +1,23 @@
+@page "/button-layout"
+
+@* Buttons with content before and after their label, which a click on Work makes busy. *@
+<TbStack Row Wrap data-testid="buttons">
+    @foreach (var size in Enum.GetValues<Size>())
+    {
+        <TbButton Size="size" Loading="_busy">Plain</TbButton>
+        <TbButton Size="size" Loading="_busy" StartIcon="BuiltInIcons.Plus">Start</TbButton>
+        <TbButton Size="size" Loading="_busy" EndIcon="BuiltInIcons.ChevronDown">End</TbButton>
+        <TbButton Size="size" Loading="_busy" StartIcon="BuiltInIcons.Plus" EndIcon="BuiltInIcons.ChevronDown">
+            Both
+        </TbButton>
+        <TbButton Size="size" Loading="_busy">
+            <Start><TbIcon Icon="BuiltInIcons.Plus" Size="size" /></Start>
+            <ChildContent>Content</ChildContent>
+        </TbButton>
+    }
+</TbStack>
+<TbButton OnClick="() => _busy = !_busy">Work</TbButton>
+
+@code {
+    private bool _busy;
+}

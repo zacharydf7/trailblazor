@@ -10,10 +10,14 @@
     <TbDateRangePicker TDate="DateTime" Label="Created" @bind-Value="_created" Culture="_culture"
                        Format="MM/dd/yyyy" />
     <output data-testid="created">@_created.Start?.ToString("O") to @_created.End?.ToString("O")</output>
-    <TbDateRangePicker TDate="DateOnly" Label="Next trip" @bind-Value="_next" Culture="_culture" />
+    <TbDateRangePicker TDate="DateOnly" Label="Next trip" @bind-Value="_next" Culture="_culture"
+                       ShowWeekNumbers="Weeks" />
 </TbStack>
 
 @code {
+    [SupplyParameterFromQuery]
+    public bool Weeks { get; set; }
+
     private readonly CultureInfo _culture = CultureInfo.GetCultureInfo("en-US");
     private DateRange<DateOnly> _trip = new(new DateOnly(2026, 6, 3), new DateOnly(2026, 6, 10));
     private DateRange<DateTime> _created = new(new DateTime(2026, 3, 1, 8, 30, 0), new DateTime(2026, 3, 31, 17, 0, 0));

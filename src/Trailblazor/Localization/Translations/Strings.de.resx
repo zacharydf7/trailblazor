@@ -2096,6 +2096,9 @@
   <data name="DataGrid.RowAdded" xml:space="preserve">
     <value>Zeile hinzugefügt.</value>
   </data>
+  <data name="DataGrid.RowAddedHidden" xml:space="preserve">
+    <value>Zeile hinzugefügt. Die aktuellen Filter blenden sie aus.</value>
+  </data>
   <data name="DataGrid.NewRowRemoved" xml:space="preserve">
     <value>Neue Zeile entfernt.</value>
   </data>

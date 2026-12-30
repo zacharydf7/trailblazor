@@ -31,6 +31,20 @@ public class GridAddTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldGoToTheAddedRowsPageAndFocusItsCell_WhenTheRowLandsOnAnotherPage(string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-add?pageSize=2");
+        var grid = page.Tb().Grid("Hikes");
+        await grid.AddRowAsync();
+        await Expect(grid.NewRow.Locator("td[data-column=Name] input")).ToBeFocusedAsync();
+
+        await page.Keyboard.TypeAsync("Fern Gully");
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(await grid.CellAsync("Fern Gully", "Name")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Keys_ShouldDiscardTheNewRowAndFocusAddRow_WhenEscapeIsPressedInIt(string browser)
     {
         var page = await OpenAsync(browser, "/grid-add");

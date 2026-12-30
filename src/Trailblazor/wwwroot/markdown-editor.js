@@ -110,12 +110,14 @@ const edits = {
 function wrap(value, start, end, mark) {
     const selected = value.slice(start, end);
     const width = mark.length;
-    if (selected.length >= 2 * width && marked(selected, 0, mark) && marked(selected, selected.length - width, mark)) {
+    if (selected.length >= 2 * width && marked(value, start, mark) && marked(value, end - width, mark)) {
         const inner = selected.slice(width, -width);
         return { from: start, to: end, text: inner, select: [start, start + inner.length] };
     }
 
-    if (marked(value, start - width, mark) && marked(value, end, mark)) {
+    // With nothing selected, the marks before and after the caret are apart, not one run.
+    const [before, after] = start === end ? [value.slice(0, start), value.slice(end)] : [value, value];
+    if (marked(before, start - width, mark) && marked(after, start === end ? 0 : end, mark)) {
         return { from: start - width, to: end + width, text: selected, select: [start - width, end - width] };
     }
 
@@ -132,14 +134,26 @@ function edges(selected) {
     return { lead, core, trail: selected.slice(lead.length + core.length) };
 }
 
-// Whether the mark is at this place on its own: a single * that's part of ** is bold's, not italic's.
+// Whether the mark is at this place. Two * together are bold's, and three are bold's and italic's.
 function marked(text, at, mark) {
     if (at < 0 || text.slice(at, at + mark.length) !== mark) {
         return false;
     }
 
-    const character = mark[0];
-    return mark.length > 1 || (text[at - 1] !== character && text[at + 1] !== character);
+    if (mark.length > 1) {
+        return true;
+    }
+
+    let [from, to] = [at, at + 1];
+    while (text[from - 1] === mark) {
+        from--;
+    }
+
+    while (text[to] === mark) {
+        to++;
+    }
+
+    return to - from === 1 || (mark === '*' && to - from === 3);
 }
 
 // The fences go on lines of their own, or the closing one would open a fence that runs to the end.

@@ -2195,6 +2195,9 @@
   <data name="DataGrid.RowAdded" xml:space="preserve">
     <value>Riga aggiunta.</value>
   </data>
+  <data name="DataGrid.RowAddedHidden" xml:space="preserve">
+    <value>Riga aggiunta. I filtri attuali la nascondono.</value>
+  </data>
   <data name="DataGrid.NewRowRemoved" xml:space="preserve">
     <value>Nuova riga rimossa.</value>
   </data>

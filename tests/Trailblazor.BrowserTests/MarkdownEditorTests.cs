@@ -40,6 +40,38 @@ public class MarkdownEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Shortcuts_ShouldTakeOffOnlyTheirOwnMarks_WhenTextIsBoldAndItalic(string browser)
+    {
+        var (page, input) = await OpenSelectedAsync(browser, "steep");
+
+        foreach (var (key, value) in new[]
+        {
+            ("b", "**steep**"), ("i", "***steep***"), ("i", "**steep**"), ("b", "steep"),
+            ("i", "*steep*"), ("b", "***steep***"), ("b", "*steep*"), ("i", "steep"),
+        })
+        {
+            await page.Keyboard.PressAsync($"ControlOrMeta+{key}");
+            await Expect(input).ToHaveValueAsync(value);
+        }
+
+        // With the marks selected too.
+        await input.FillAsync("***steep***");
+        await input.SelectTextAsync();
+        await page.Keyboard.PressAsync("ControlOrMeta+i");
+        await Expect(input).ToHaveValueAsync("**steep**");
+        await page.Keyboard.PressAsync("ControlOrMeta+i");
+        await Expect(input).ToHaveValueAsync("***steep***");
+
+        // With nothing selected, the marks on either side of the caret touch.
+        await input.FillAsync("");
+        foreach (var (key, value) in new[] { ("i", "**"), ("i", ""), ("b", "****"), ("i", "******"), ("i", "****") })
+        {
+            await page.Keyboard.PressAsync($"ControlOrMeta+{key}");
+            await Expect(input).ToHaveValueAsync(value);
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Shortcuts_ShouldPrefixTheSelectedLines_WhenPressed(string browser)
     {
         var (page, input) = await OpenSelectedAsync(browser, "Water\nMap");

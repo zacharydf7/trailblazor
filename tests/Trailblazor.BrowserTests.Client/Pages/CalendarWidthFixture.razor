@@ -1,0 +1,17 @@
+@page "/calendar-width"
+@using System.Globalization
+
+@* Calendars something else makes wide: a stack that stretches them, a long message, and a width of their own. *@
+<TbStack Style="inline-size: 600px">
+    <TbCalendar TDate="DateOnly" Label="In a stack" @bind-Value="_day" Culture="English" />
+    <TbCalendar TDate="DateOnly" Label="With a message" @bind-Value="_day" Culture="English" ShowWeekNumbers
+                HelperText="The hut takes bookings until the end of the season, in the middle of October." />
+    <TbRangeCalendar TDate="DateOnly" Label="As wide as the page" Culture="English" Style="inline-size: 100%"
+                     @bind-Value="_days" />
+</TbStack>
+
+@code {
+    private DateOnly? _day = new DateOnly(2027, 6, 8);
+    private DateRange<DateOnly> _days = new(new(2027, 6, 8), new(2027, 6, 10));
+    private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-US");
+}

@@ -175,7 +175,13 @@ public class GridActionColumnTests(BrowserFixture fixture) : BrowserTest(fixture
             Assert.Equal([new("Edit", false, false), new("Copying the hike", false, true), new("Share", false, false),
                 new("Archive", false, false), new RowActionInfo("Delete", false, false)], actions);
             // At 20rem the loading action is in the menu.
-            Assert.Equal(query == "", await Button(page, "Copying the hike Hike 4").IsVisibleAsync());
+            var copying = Button(page, "Copying the hike Hike 4");
+            Assert.Equal(query == "", await copying.IsVisibleAsync());
+            if (query == "")
+            {
+                await Expect(copying.Locator("[data-part=label]")).ToHaveCSSAsync("opacity", "1");
+            }
+
             foreach (var label in new[] { "Copying the hike", "Copy" })
             {
                 var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>

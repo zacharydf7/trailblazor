@@ -252,6 +252,38 @@ public class CalendarTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Calendar_ShouldKeepItsDaysUnderTheirWeekdaysAndARangeInOneBand_WhenItIsStretched(string browser)
+    {
+        var page = await OpenAsync(browser, "/calendar-width");
+        await page.Tb().InteractiveAsync();
+
+        var calendars = await page.GetByRole(AriaRole.Grid).EvaluateAllAsync<double[][]>("""
+            grids => grids.map(grid => {
+                const center = element => {
+                    const box = element.getBoundingClientRect();
+                    return box.left + box.width / 2;
+                };
+                const heads = [...grid.tHead.rows[0].cells];
+                const off = [...grid.querySelectorAll('[data-part=day]')].map(day =>
+                    Math.abs(center(day) - center(heads[day.closest('td').cellIndex])));
+                const days = ['2027-06-08', '2027-06-09', '2027-06-10'].map(date =>
+                    grid.querySelector(`[data-date='${date}']`).getBoundingClientRect());
+                const [own, all] = [grid, grid.closest('.tb-calendar')].map(part => part.getBoundingClientRect().width);
+                return [Math.max(...off), days[1].left - days[0].right, days[2].left - days[1].right, all, own];
+            })
+            """);
+
+        Assert.All(calendars, calendar => Assert.InRange(calendar[0], 0, 0.5));
+        // The days of a range touch, but for a table cell's own rounding.
+        Assert.All(calendars, calendar => Assert.All(calendar[1..3], gap => Assert.InRange(gap, -1, 1)));
+        // Each is as wide as its days, and only the one given a width is wider than its days need.
+        Assert.All(calendars, calendar => Assert.Equal(calendar[4], calendar[3], 1d));
+        Assert.InRange(calendars[0][3], 250, 280);
+        Assert.InRange(calendars[1][3], 285, 320);
+        Assert.Equal(600, calendars[2][3], 1d);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ChooseAsync_ShouldPostTheDate_WhenTheCalendarIsStatic(string browser)
     {
         var page = await OpenStaticAsync(browser, "/static-calendar");

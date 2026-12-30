@@ -2288,6 +2288,9 @@
   <data name="DataGrid.RowAdded" xml:space="preserve">
     <value>Dodano wiersz.</value>
   </data>
+  <data name="DataGrid.RowAddedHidden" xml:space="preserve">
+    <value>Dodano wiersz. Bieżące filtry go ukrywają.</value>
+  </data>
   <data name="DataGrid.NewRowRemoved" xml:space="preserve">
     <value>Usunięto nowy wiersz.</value>
   </data>
