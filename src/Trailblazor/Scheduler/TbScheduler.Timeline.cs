@@ -12,6 +12,11 @@ public partial class TbScheduler<TEvent>
     private const int ColumnOverscan = 6;
 
     private TimeAxis _axis = new(DateOnly.MinValue, 1, TimeZoneInfo.Utc, TimeSpan.FromHours(1));
+    // The timeline's axis when it was last placed, null while another view shows, and the hours the app set then.
+    private TimeAxis? _timelineAxis;
+    private (int First, int Last) _hoursSet;
+    // Whether the timeline should show other hours once the event held is let go.
+    private bool _hoursWait;
     private TimelinePlacement<TEvent> _timeline =
         new(Array.Empty<TimelineEvent<TEvent>>().ToLookup(bar => bar.Row), new Dictionary<(int, int), int>());
     private Dictionary<(int Row, int Slot), int> _timelineStarts = [];
@@ -43,8 +48,29 @@ public partial class TbScheduler<TEvent>
     // The timeline is ready once the rows and slots in view are drawn, not just once the script attaches.
     private bool IsReady => _script is not null && (!IsTimeline || _windowShown || ResourceList.Count == 0);
 
-    private void PlaceTimeline()
+    private void PlaceTimeline(TimeAxis period)
     {
+        var hours = SchedulerTimelineLayout.Hours(Shown, period, (DayFirst, DayLast), ResourceOf, ItemStart, ItemEnd,
+            ItemAllDay);
+        _hoursWait = false;
+        if (_timelineAxis is { } last && last.Slot == period.Slot && _hoursSet == (DayFirst, DayLast))
+        {
+            // A data provider's events load as their rows come into view, so the period keeps the hours it has shown.
+            if (DataProvider is not null && last.First == period.First && last.Days == period.Days)
+            {
+                hours = (Math.Min(hours.First, last.FirstSlot), Math.Max(hours.Last, last.LastSlot));
+            }
+
+            // The script counts the slots of an event being moved, so they stay until it's let go.
+            if (_held is not null && hours != (last.FirstSlot, last.LastSlot))
+            {
+                (hours, _hoursWait) = ((last.FirstSlot, last.LastSlot), true);
+            }
+        }
+
+        _axis = new TimeAxis(period.First, period.Days, Zone, SlotDuration, hours);
+        FollowHours(_timelineAxis);
+        (_timelineAxis, _hoursSet, _shownSlots) = (_axis, (DayFirst, DayLast), hours);
         _timelineDays = _axis.DayCells();
         if (_rows.Count == 0 || _rows.Last >= ResourceList.Count)
         {
@@ -52,7 +78,7 @@ public partial class TbScheduler<TEvent>
         }
 
         _columns = _columns.Count == 0 || _columns.Last >= _axis.Slots
-            ? AxisWindow.Empty.Follow(WorkFirst, WorkFirst + ColumnOverscan, _axis.Slots, ColumnOverscan) : _columns;
+            ? AxisWindow.Empty.Follow(HomeColumn, HomeColumn + ColumnOverscan, _axis.Slots, ColumnOverscan) : _columns;
         _timeline = SchedulerTimelineLayout.Place(Shown, _axis, TimelineEventRows, ResourceOf, ItemStart, ItemEnd,
             ItemAllDay);
         _timelineStarts = _timeline.Rows.SelectMany(row => row).Where(bar => !bar.Continues)
@@ -60,7 +86,33 @@ public partial class TbScheduler<TEvent>
             .ToDictionary(group => group.Key, group => group.Count());
         if (_held is { } held && !_timeline.Rows[held.Row].Any(bar => IdOf(bar.Item) == held.Id))
         {
-            _held = null;
+            Release();
+        }
+    }
+
+    // When the hours change, the columns drawn and the open list keep their days and times.
+    private void FollowHours(TimeAxis? old)
+    {
+        if (old is null || old.Slot != _axis.Slot)
+        {
+            return;
+        }
+
+        _columns = new(_axis.SlotLike(old, _columns.First), _axis.SlotLike(old, _columns.Last));
+        if (_moreCell is { } more)
+        {
+            _moreCell = (more.Row, _axis.SlotLike(old, more.Slot));
+        }
+    }
+
+    // Lets go of the held event, and shows the hours that waited for it.
+    private void Release()
+    {
+        _held = null;
+        if (_hoursWait)
+        {
+            Place();
+            StateHasChanged();
         }
     }
 
@@ -73,17 +125,20 @@ public partial class TbScheduler<TEvent>
             return;
         }
 
-        var rows = _rows.Follow(firstRow, lastRow, ResourceList.Count, RowOverscan);
-        var columns = _columns.Follow(firstColumn, lastColumn, _axis.Slots, ColumnOverscan);
         var first = !_windowShown;
         _windowShown = true;
         var reached = _held is { LetGo: true } held && held.Row >= firstRow && held.Row <= lastRow
             && held.Column >= firstColumn && held.Column <= lastColumn;
+        // Letting go can show other hours than those the columns reported count.
+        var seen = _axis;
         if (reached)
         {
-            _held = null;
+            Release();
         }
 
+        var rows = _rows.Follow(firstRow, lastRow, ResourceList.Count, RowOverscan);
+        var columns = _columns.Follow(_axis.SlotLike(seen, firstColumn), _axis.SlotLike(seen, lastColumn), _axis.Slots,
+            ColumnOverscan);
         if (rows == _rows && columns == _columns)
         {
             if (first || reached)
@@ -155,7 +210,7 @@ public partial class TbScheduler<TEvent>
         {
             if (_held?.Id == id)
             {
-                _held = null;
+                Release();
             }
 
             return;
@@ -204,8 +259,8 @@ public partial class TbScheduler<TEvent>
         {
             var (date, start, skipped) = (_axis.DateOf(slot), _axis.WallAt(slot), _axis.IsSkipped(slot));
             var text = Join(date.ToString("D", DateCulture), Range(TimeText(start), TimeText(start + SlotDuration)));
-            columns.Add(new(slot, (slot + 2).ToString(CultureInfo.InvariantCulture), CalendarDates.Iso(date),
-                _axis.SlotInDay(slot).ToString(CultureInfo.InvariantCulture),
+            columns.Add(new(slot, KeyOf(slot), (slot + 2).ToString(CultureInfo.InvariantCulture),
+                CalendarDates.Iso(date), _axis.SlotInDay(slot).ToString(CultureInfo.InvariantCulture),
                 skipped ? Join(text, Labels.NoSuchTime ?? Localizer[TbStrings.SchedulerNoSuchTime]) : text,
                 skipped ? "tb-scheduler__slot tb-scheduler__slot--skipped" : "tb-scheduler__slot",
                 ColumnStyle(slot)));
@@ -213,6 +268,10 @@ public partial class TbScheduler<TEvent>
 
         return columns;
     }
+
+    // A column's key: its place counted over all 24 hours of each day, so a cell stays the same element when the hours
+    // shown change.
+    private int KeyOf(int slot) => slot / _axis.SlotsPerDay * Slots + _axis.SlotInDay(slot);
 
     // A slot's time as its header shows it, with a plain space before AM or PM, where the header breaks the line.
     private string SlotHeadText(int slot) => TimeText(_axis.WallAt(slot)).Replace('\u202F', ' ');
@@ -223,7 +282,9 @@ public partial class TbScheduler<TEvent>
             _timelineStarts.GetValueOrDefault((row, slot)));
 
     // The timeline's tab stop before focus has been in the grid: the first resource at the start of the working day.
-    private bool IsTimelineHome(int row, int slot) => row == 0 && slot == WorkFirst;
+    private bool IsTimelineHome(int row, int slot) => row == 0 && slot == HomeColumn;
+
+    private int HomeColumn => NearestShown(WorkFirst) - _shownSlots.First;
 
     private string? TimelineEventStyle(TimelineEvent<TEvent> bar, int cell) =>
         $"--_tb-offset: {Css(bar.From - cell)}; --_tb-span: {Css(bar.To - bar.From)}; "
@@ -239,20 +300,14 @@ public partial class TbScheduler<TEvent>
             var (from, to) = _axis.WorkingSlots(WorkDayStart, WorkDayEnd);
             return $"{CssVar("--_tb-timeline-rows", ResourceList.Count)}; "
                 + $"{CssVar("--_tb-timeline-slots", _axis.Slots)}; "
-                + $"{CssVar("--_tb-day-slots", Slots)}; {CssVar("--_tb-scheduler-rows", TimelineEventRows)}; "
+                + $"{CssVar("--_tb-day-slots", _axis.SlotsPerDay)}; "
+                + $"{CssVar("--_tb-scheduler-rows", TimelineEventRows)}; "
                 + $"--_tb-work-from: {Css(from)}; --_tb-work-to: {Css(to)}";
         }
     }
 
-    // Where the "now" line crosses the timeline, in slots from its start, while now is in the period.
-    private double? TimelineNow
-    {
-        get
-        {
-            var at = _axis.SlotOf(Now);
-            return at >= 0 && at < _axis.Slots ? at : null;
-        }
-    }
+    // Where the "now" line crosses the timeline, in slots from its start, while the timeline shows this hour.
+    private double? TimelineNow => _axis.Shows(Now) ? _axis.SlotOf(Now) : null;
 
     private static string ColumnStyle(int slot) => CssVar("--_tb-column", slot);
 
@@ -273,8 +328,8 @@ public partial class TbScheduler<TEvent>
         }
     }
 
-    private readonly record struct TimelineColumn(int Column, string Index, string Date, string Slot, string Text,
-        string Class, string Style);
+    private readonly record struct TimelineColumn(int Column, int Key, string Index, string Date, string Slot,
+        string Text, string Class, string Style);
 
     private string Window(AxisWindow window) => $"{window.First.ToString(CultureInfo.InvariantCulture)},"
         + window.Last.ToString(CultureInfo.InvariantCulture);

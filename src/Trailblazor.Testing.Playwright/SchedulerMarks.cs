@@ -72,8 +72,9 @@ internal static class SchedulerMarks
     public static string? OutsideHours(int first, int last, string? firstShown, string? lastShown) =>
         firstShown is null || lastShown is null || (first >= int.Parse(firstShown, CultureInfo.InvariantCulture)
             && last <= int.Parse(lastShown, CultureInfo.InvariantCulture)) ? null
-            : "That time isn't shown: the scheduler's DayStart and DayEnd leave it out. Keys and drags start an event "
-                + "only within the hours shown; \"Change time…\" in its menu moves it to any time.";
+            : "That time isn't shown: the scheduler's DayStart and DayEnd leave it out. Keys and drags only start "
+                + "an event within the hours shown, and in the timeline only resize it to end within them; \"Change "
+                + "time…\" in its menu moves it to any time.";
 
     public static string Unchanged(string text) => $"\"{text}\" is already there.";
 
@@ -136,6 +137,11 @@ internal static class SchedulerMarks
     // The slot that holds a wall time, in a day of this many slots.
     public static int Slot(DateTime time, int slots) =>
         (int)((time - time.Date).Ticks / (TimeSpan.TicksPerDay / slots));
+
+    // The last slot an event covers when its end moves to the slot that holds end: that slot when it ends inside one,
+    // or the one before when it ends as a slot starts. An end at midnight covers the last slot of the day before.
+    public static int LastSlot(DateTime end, int slots, bool endsInside) =>
+        endsInside ? Slot(end, slots) : (Slot(end, slots) + slots - 1) % slots;
 
     // How many slots an event's end moves to reach the slot that holds end, from the slot that holds its end now, both
     // counted from the start of the day it starts on.

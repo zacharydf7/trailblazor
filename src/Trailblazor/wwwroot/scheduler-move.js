@@ -152,6 +152,7 @@ export function attachMoves(grid, events, timeline) {
 
     const inColumns = {
         at,
+        grown: (button, target, steps) => ({ ...target, grow: steps }),
         grabOf: button => ({ lane: laneOf(button), slot: timed(button) ? Number(cellOf(button).dataset.slot) : 0 }),
         targetOf,
         shiftOf,
@@ -169,7 +170,7 @@ export function attachMoves(grid, events, timeline) {
         piecesOf(key).forEach(piece => {
             piece.dataset.moving = '';
             piece.style.translate = `${shift.x}px ${shift.y}px`;
-            piece.style.setProperty('--_tb-grow', `${target.grow * size}px`);
+            piece.style.setProperty('--_tb-grow', `${(target.columns ?? target.grow) * size}px`);
             delete piece.dataset.dropRefused;
         });
         const first = piecesOf(key)[0];
@@ -359,8 +360,8 @@ export function attachMoves(grid, events, timeline) {
     // month view, a slot or a resource in the timeline), Shift with an arrow moves its end, Enter drops it with one
     // move, and Escape puts it back.
     /** @type {{ button: HTMLElement, key: string, grab: { lane: number, slot: number }, here: { lane: number,
-     *   slot: number }, grow: number, target: { date: string, slot: number, grow: number, resource: number } | null }
-     *   | null} */
+     *   slot: number }, grow: number, target: { date: string, slot: number, grow: number, resource: number,
+     *   columns?: number } | null } | null} */
     let picked = null;
     let swallowSpace = false;
 
@@ -381,7 +382,8 @@ export function attachMoves(grid, events, timeline) {
 
     const step = () => {
         const moved = geometry().targetOf(picked.button, 'move', picked.grab, picked.here);
-        const target = picked.target = { ...moved, grow: picked.grow };
+        const target = picked.target = geometry().grown(picked.button, moved, picked.grow);
+        picked.grow = target.columns ?? target.grow;
         show(picked.key, 'move', picked.grab, picked.here, target);
         check(picked.key, target, 'OnMoveStep');
     };

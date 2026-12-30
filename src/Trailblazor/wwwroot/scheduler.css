@@ -580,6 +580,11 @@
         font-weight: 600;
     }
 
+    .tb-scheduler__timeline-day,
+    .tb-scheduler__timeline-time--first {
+        border-inline-start-color: var(--tb-border-strong);
+    }
+
     /* A day's date stays in view while its hours scroll under it. */
     .tb-scheduler__timeline-date {
         position: sticky;
@@ -617,18 +622,22 @@
         box-sizing: border-box;
         block-size: var(--_tb-row-height);
         border-block-end: 1px solid var(--tb-border-subtle);
-        /* Small tiles, a slot and a day wide: one gradient as wide as the row is slow to paint. */
-        background-image: linear-gradient(to right, var(--tb-border-subtle) 0 1px, transparent 1px),
+        /* Small tiles, a day and a slot wide: one gradient as wide as the row is slow to paint. The first is the line
+           each day starts with, stronger than a slot's, since DayStart and DayEnd can leave out the night between. */
+        background-image: linear-gradient(to right, var(--tb-border-strong) 0 1px, transparent 1px),
+            linear-gradient(to right, var(--tb-border-subtle) 0 1px, transparent 1px),
             linear-gradient(to right, var(--tb-color-surface-sunken) calc(var(--_tb-work-from) * var(--_tb-slot-width)),
                 transparent calc(var(--_tb-work-from) * var(--_tb-slot-width))
                 calc(var(--_tb-work-to) * var(--_tb-slot-width)),
                 var(--tb-color-surface-sunken) calc(var(--_tb-work-to) * var(--_tb-slot-width)));
         background-position: var(--_tb-resource-width) 0;
-        background-size: var(--_tb-slot-width) 100%, calc(var(--_tb-day-slots) * var(--_tb-slot-width)) 100%;
+        background-size: calc(var(--_tb-day-slots) * var(--_tb-slot-width)) 100%, var(--_tb-slot-width) 100%,
+            calc(var(--_tb-day-slots) * var(--_tb-slot-width)) 100%;
     }
 
     .tb-scheduler__timeline-row:dir(rtl) {
-        background-image: linear-gradient(to left, var(--tb-border-subtle) 0 1px, transparent 1px),
+        background-image: linear-gradient(to left, var(--tb-border-strong) 0 1px, transparent 1px),
+            linear-gradient(to left, var(--tb-border-subtle) 0 1px, transparent 1px),
             linear-gradient(to left, var(--tb-color-surface-sunken) calc(var(--_tb-work-from) * var(--_tb-slot-width)),
                 transparent calc(var(--_tb-work-from) * var(--_tb-slot-width))
                 calc(var(--_tb-work-to) * var(--_tb-slot-width)),

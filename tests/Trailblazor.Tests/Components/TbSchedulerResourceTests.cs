@@ -224,6 +224,126 @@ public sealed class TbSchedulerResourceTests : BunitContext
             cells[0].GetAttribute("data-slot")));
     }
 
+    // Shows the timeline's days from 8:00 to 18:00.
+    private static void ShortDay(ComponentParameterCollectionBuilder<TbScheduler<Booking>> parameters) =>
+        parameters.Add(scheduler => scheduler.DayStart, new TimeOnly(8, 0))
+            .Add(scheduler => scheduler.DayEnd, new TimeOnly(18, 0));
+
+    private static string? FirstSlot(IRenderedComponent<TbScheduler<Booking>> cut) =>
+        Attribute(cut, "[role=grid]", "data-first-slot");
+
+    [Fact]
+    public void DayStartAndDayEnd_ShouldLeaveOutTheOtherHoursUnlessAnEventNeedsThem_WhenTheViewIsTimeline()
+    {
+        Booking planning = new("Planning", "a", At(10, 10), At(10, 11));
+        var cut = RenderScheduler([planning], ShortDay);
+
+        Assert.Equal("21", Attribute(cut, "[role=grid]", "aria-colcount"));
+        Assert.Equal("10", Attribute(cut, "[role=columnheader][data-day]", "aria-colspan"));
+        Assert.StartsWith("8:00", cut.Find("[data-slot-head]").TextContent.Trim());
+        Assert.Equal(("3", "9"), (Attribute(cut, "[data-home]", "aria-colindex"), Attribute(cut, "[data-home]",
+            "data-slot")));
+
+        cut.Render(parameters => parameters.Add(scheduler => scheduler.Items,
+            [planning, new("Cleaning", "b", At(11, 6), At(11, 7))]));
+
+        Assert.Equal(("25", "6"), (Attribute(cut, "[role=grid]", "aria-colcount"), FirstSlot(cut)));
+    }
+
+    [Fact]
+    public async Task Hours_ShouldStayTheWidestShown_WhenTheDataProviderLoadsOtherRowsUntilThePeriodChanges()
+    {
+        Booking early = new("Cleaning", "r50", At(10, 6), At(10, 7));
+        var cut = RenderScheduler(configure: parameters =>
+        {
+            ShortDay(parameters);
+            parameters.Add(scheduler => scheduler.DataProvider, (request, _) => Task.FromResult<IEnumerable<Booking>>(
+                request.ResourceKeys.Contains("r50") ? [early] : []));
+        }, rooms: NamedRooms(100));
+        Assert.Equal("8", FirstSlot(cut));
+
+        await cut.InvokeAsync(() => Script().OnWindow(50, 60, 0, 10));
+        Assert.Equal("6", FirstSlot(cut));
+        await cut.InvokeAsync(() => Script().OnWindow(0, 5, 0, 10));
+        Assert.Equal("6", FirstSlot(cut));
+
+        cut.Render(parameters => parameters.Add(scheduler => scheduler.Date, Tuesday.AddDays(2)));
+        Assert.Equal("8", FirstSlot(cut));
+    }
+
+    [Fact]
+    public async Task Hours_ShouldWaitUntilTheEventIsLetGo_WhenAnotherNeedsMoreOfThemMeanwhile()
+    {
+        Booking planning = new("Planning", "a", At(10, 10), At(10, 11));
+        var cut = RenderScheduler([planning], ShortDay);
+        var key = KeyOf(cut, "Planning");
+
+        await cut.InvokeAsync(() => Script().OnPickUp(key));
+        cut.Render(parameters => parameters.Add(scheduler => scheduler.Items,
+            [planning, new("Cleaning", "b", At(10, 6), At(10, 7))]));
+        Assert.Equal("8", FirstSlot(cut));
+        await cut.InvokeAsync(() => Script().OnPutBack(key));
+
+        Assert.Equal("6", FirstSlot(cut));
+        Assert.Equal("10", cut.Find("[data-text='Planning']").Closest("[role=gridcell]")!.GetAttribute("data-slot"));
+    }
+
+    [Fact]
+    public async Task Hours_ShouldChangeWithTheEventStillDrawn_WhenTheViewReachesOneLetGoOutsideIt()
+    {
+        Booking planning = new("Planning", "a", At(11, 12), At(11, 13));
+        var cut = RenderScheduler([planning], ShortDay);
+        await cut.InvokeAsync(() => Script().OnWindow(0, 2, 12, 16));
+        var key = KeyOf(cut, "Planning");
+        await cut.InvokeAsync(() => Script().OnPickUp(key));
+        await cut.InvokeAsync(() => Script().OnWindow(0, 2, 0, 3));
+        cut.Render(parameters => parameters.Add(scheduler => scheduler.Items,
+            [planning, new("Cleaning", "b", At(10, 1), At(10, 2))]));
+        await cut.InvokeAsync(() => Script().OnPutBack(key));
+        Assert.Equal("8", FirstSlot(cut));
+
+        // The script counts these in the hours it still sees: Wednesday from 10:00 to 15:00.
+        await cut.InvokeAsync(() => Script().OnWindow(0, 2, 12, 16));
+
+        Assert.Equal("1", FirstSlot(cut));
+        Assert.Single(cut.FindAll("[data-text='Planning']"));
+    }
+
+    [Fact]
+    public async Task Driver_ShouldSayTheTimeIsNotShown_WhenAskedForAnHourTheTimelineLeavesOut()
+    {
+        var scheduler = RenderScheduler([new("Planning", "a", At(10, 10), At(10, 11))], ShortDay).Tb().Scheduler();
+
+        var evening = new DateTime(2026, 3, 10, 19, 0, 0);
+
+        foreach (var asked in new Func<Task>[]
+        {
+            () => scheduler.SelectAsync(evening.AddHours(-2), evening, "Room A"),
+            () => scheduler.MoveAsync("Planning", new DateTime(2026, 3, 11, 7, 0, 0)),
+            () => scheduler.ResizeAsync("Planning", evening),
+        })
+        {
+            var exception = await Assert.ThrowsAsync<InvalidOperationException>(asked);
+            Assert.StartsWith("That time isn't shown", exception.Message);
+        }
+
+        await scheduler.ResizeAsync("Planning", evening.AddHours(-1));
+        Assert.Equal(At(10, 18), Assert.Single(_moves).End);
+    }
+
+    [Fact]
+    public async Task ResizeAsync_ShouldMoveTheEndToASlotShown_WhenTheEventEndsInsideOne()
+    {
+        var scheduler = RenderScheduler([new("Planning", "a", At(10, 10), At(10, 10, 50))], ShortDay).Tb().Scheduler();
+
+        await scheduler.ResizeAsync("Planning", new DateTime(2026, 3, 11, 8, 50, 0));
+        Assert.Equal(At(11, 8, 50), Assert.Single(_moves).End);
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            scheduler.ResizeAsync("Planning", new DateTime(2026, 3, 10, 18, 0, 0)));
+        Assert.StartsWith("That time isn't shown", error.Message);
+    }
+
     [Fact]
     public async Task Render_ShouldKeepAPickedUpEventsRowAndCellDrawn_WhenTheViewScrollsAwayUntilItIsPutBack()
     {

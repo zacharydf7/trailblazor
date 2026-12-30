@@ -234,8 +234,9 @@ public sealed class TbSchedulerDriver
     /// wall time in the scheduler's zone, keeping how far into its slot it ends, as a keyboard user picking it up with
     /// Space, moving its end with Shift and Up or Down Arrow, or Left or Right Arrow in the timeline, and dropping it
     /// with Enter would; it asks <c>CanMove</c> and raises <c>OnMove</c>. The month and agenda views throw, as does an
-    /// event that can't be resized. In the timeline, an event that isn't drawn is drawn first, as
-    /// <see cref="OpenEventAsync(string)"/> draws it.</summary>
+    /// event that can't be resized, and so does the timeline for a time <c>DayStart</c> or <c>DayEnd</c> leaves out. In
+    /// the timeline, an event that isn't drawn is drawn first, as <see cref="OpenEventAsync(string)"/> draws
+    /// it.</summary>
     public Task ResizeAsync(string text, DateTime end) => ResizeAsync(text, end, null);
 
     /// <summary>Moves the event's end as <see cref="ResizeAsync(string, DateTime)"/> does, for an occurrence of a
@@ -252,6 +253,12 @@ public sealed class TbSchedulerDriver
         if (!item.HasAttribute("data-resizable"))
         {
             throw new InvalidOperationException(SchedulerMarks.CantResize(text));
+        }
+
+        if (View == SchedulerView.Timeline)
+        {
+            var last = SchedulerMarks.LastSlot(end, Slots, item.HasAttribute("data-end-inside"));
+            ThrowOutsideHours(last, last);
         }
 
         var date = SchedulerMarks.Date(item.GetAttribute("data-start"));

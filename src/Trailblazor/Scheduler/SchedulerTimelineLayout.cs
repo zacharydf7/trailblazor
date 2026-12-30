@@ -6,6 +6,33 @@ namespace Trailblazor;
 // covers for that slot's "+N more".
 internal static class SchedulerTimelineLayout
 {
+    // The slots each day shows: those given, widened to every time in the period that a timed event starts or ends at.
+    // An event over whole days, from midnight to midnight, fills whatever hours show, so it widens nothing.
+    public static (int First, int Last) Hours<TEvent>(IEnumerable<TEvent> items, TimeAxis period,
+        (int First, int Last) hours, Func<TEvent, int> resourceOf, Func<TEvent, DateTimeOffset> start,
+        Func<TEvent, DateTimeOffset> end, Func<TEvent, bool>? allDay)
+    {
+        foreach (var item in items.Where(item => resourceOf(item) >= 0 && allDay?.Invoke(item) != true))
+        {
+            var (from, to) = (period.WallOf(start(item)), period.WallOf(end(item)));
+            if (to > from && from.TimeOfDay == TimeSpan.Zero && to.TimeOfDay == TimeSpan.Zero)
+            {
+                continue;
+            }
+
+            // An end counts as the moment just before it, so an event that ends at midnight ends on its own day.
+            foreach (var time in to > from ? [from, to.AddTicks(-1)] : new[] { from })
+            {
+                if (period.Shows(time))
+                {
+                    hours = (Math.Min(hours.First, period.SlotAt(time)), Math.Max(hours.Last, period.SlotAt(time)));
+                }
+            }
+        }
+
+        return hours;
+    }
+
     public static TimelinePlacement<TEvent> Place<TEvent>(IEnumerable<TEvent> items, TimeAxis axis, int rows,
         Func<TEvent, int> resourceOf, Func<TEvent, DateTimeOffset> start, Func<TEvent, DateTimeOffset> end,
         Func<TEvent, bool>? allDay)
@@ -19,8 +46,8 @@ internal static class SchedulerTimelineLayout
                 continue;
             }
 
-            double from;
-            double to;
+            DateTime begins;
+            DateTime ends;
             if (allDay?.Invoke(item) == true)
             {
                 var (first, last) = SchedulerLayout.Dates(start(item).DateTime, end(item).DateTime);
@@ -29,22 +56,30 @@ internal static class SchedulerTimelineLayout
                     continue;
                 }
 
-                (from, to) = (axis.SlotOf(first.ToDateTime(TimeOnly.MinValue)),
-                    axis.SlotOf(last.AddDays(1).ToDateTime(TimeOnly.MinValue)));
+                (begins, ends) = (first.ToDateTime(TimeOnly.MinValue), last.AddDays(1).ToDateTime(TimeOnly.MinValue));
             }
             else
             {
-                (from, to) = (axis.SlotOf(start(item)), axis.SlotOf(end(item)));
+                (begins, ends) = (axis.WallOf(start(item)), axis.WallOf(end(item)));
             }
 
-            // A bar shorter than half a slot, or none at all, still shows at half a slot so it can be read.
-            to = Math.Max(to, from + 0.5);
-            if (to <= 0 || from >= axis.Slots)
+            if (!axis.Overlaps(begins, ends))
             {
                 continue;
             }
 
-            bars.Add(new(item, resource, Math.Max(from, 0), Math.Min(to, axis.Slots), 0, from < 0, to > axis.Slots));
+            var (from, to) = (axis.SlotOf(begins), axis.SlotOf(ends));
+            if (to - from < 0.5)
+            {
+                // A bar shorter than half a slot, or none at all, still shows at half a slot, within the last day shown
+                // that the event reaches.
+                var last = ends > begins ? ends.AddTicks(-1) : begins;
+                var dayEnd = Math.Min(axis.SlotOf(last.Date) + axis.SlotsPerDay, axis.Slots);
+                (from, to) = (Math.Min(from, dayEnd - 0.5), Math.Min(from + 0.5, dayEnd));
+            }
+
+            bars.Add(new(item, resource, Math.Max(from, 0), Math.Min(to, axis.Slots), 0, axis.IsBefore(begins),
+                axis.IsAfter(ends)));
         }
 
         var laned = new List<TimelineEvent<TEvent>>(bars.Count);

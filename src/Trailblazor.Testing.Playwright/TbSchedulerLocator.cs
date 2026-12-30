@@ -280,8 +280,9 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
     /// wall time in the scheduler's zone, keeping how far into its slot it ends: it focuses the event, picks it up with
     /// Space, moves its end with Shift and Up or Down Arrow, or Left or Right Arrow in the timeline, and drops it with
     /// Enter, as a keyboard user would, then waits for the app's answer. The month and agenda views throw, as does an
-    /// event that can't be resized. In the timeline, it first scrolls the event's row and start into view, wherever
-    /// they are, as <see cref="OpenEventAsync(string)"/> does.</summary>
+    /// event that can't be resized, and so does the timeline for a time <c>DayStart</c> or <c>DayEnd</c> leaves out. In
+    /// the timeline, it first scrolls the event's row and start into view, wherever they are, as
+    /// <see cref="OpenEventAsync(string)"/> does.</summary>
     public Task ResizeAsync(string text, DateTime end) => ResizeAsync(text, end, (RecurrenceScope?)null);
 
     /// <summary>Moves the event's end as <see cref="ResizeAsync(string, DateTime)"/> does, for an occurrence of a
@@ -299,6 +300,13 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
         if (await item.GetAttributeAsync("data-resizable") is null)
         {
             throw new InvalidOperationException(SchedulerMarks.CantResize(text));
+        }
+
+        if (await ViewAsync() == SchedulerView.Timeline)
+        {
+            var last = SchedulerMarks.LastSlot(end, await SlotsAsync(),
+                await item.GetAttributeAsync("data-end-inside") is not null);
+            await ThrowOutsideHoursAsync(last, last);
         }
 
         var (date, slot) = (SchedulerMarks.Date(await item.GetAttributeAsync("data-start")),
@@ -444,6 +452,10 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
     private async Task<int> SlotsAsync() =>
         int.Parse((await Grid.GetAttributeAsync("data-slots"))!, CultureInfo.InvariantCulture);
 
+    // The first and last slot each day shows, counted from midnight.
+    private async Task<(int First, int Last)> HoursAsync() =>
+        (await NumberAsync(Grid, "data-first-slot"), await NumberAsync(Grid, "data-last-slot"));
+
     private static async Task<int> NumberAsync(ILocator item, string attribute) =>
         int.Parse((await item.GetAttributeAsync(attribute))!, CultureInfo.InvariantCulture);
 
@@ -518,11 +530,21 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
         await keyboard.PressAsync(" ");
         if (view == SchedulerView.Timeline)
         {
-            // Time runs across the timeline: Left and Right Arrow move a slot, or a day for an all-day event.
-            var perDay = slot < 0 ? 1 : await SlotsAsync();
-            var along = days * perDay + slots;
+            // Time runs across the timeline: Left and Right Arrow move a slot, or a day for an all-day event. They skip
+            // the hours left out between two days.
+            var (first, last) = await HoursAsync();
+            var (perDay, whole) = (last - first + 1, await SlotsAsync());
+            int Column(int end) => end / whole * perDay + Math.Clamp(end % whole - first, 0, perDay);
+            var along = slot < 0 ? days : days * perDay + Column(slot) - Column(slot - slots);
             await PressTimesAsync(keyboard, (along > 0) != rtl ? "ArrowRight" : "ArrowLeft", Math.Abs(along));
-            await PressTimesAsync(keyboard, (grow > 0) != rtl ? "Shift+ArrowRight" : "Shift+ArrowLeft", Math.Abs(grow));
+            if (grow != 0)
+            {
+                var end = await NumberAsync(item, "data-end-slot");
+                var wider = Column(end + grow) - Column(end);
+                await PressTimesAsync(keyboard, (wider > 0) != rtl ? "Shift+ArrowRight" : "Shift+ArrowLeft",
+                    Math.Abs(wider));
+            }
+
             await DropAsync(() => keyboard.PressAsync("Enter"), scope);
             return;
         }
@@ -654,8 +676,9 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
         var timeline = await ViewAsync() == SchedulerView.Timeline;
         if (timeline)
         {
-            await ScrollToAsync((date.DayNumber - (await TimelineDaysAsync())[0].DayNumber) * await SlotsAsync() + slot,
-                centered: false);
+            var (first, last) = await HoursAsync();
+            await ScrollToAsync((date.DayNumber - (await TimelineDaysAsync())[0].DayNumber) * (last - first + 1)
+                + slot - first, centered: false);
             await Assertions.Expect(cell).ToHaveCountAsync(1);
         }
 
@@ -675,9 +698,9 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
         });
     }
 
-    // Unless it already shows, scrolls the column this many slots after the first day's midnight to the start of the
-    // view, or when centered, unless it already shows in the middle half of the view, to its middle; then waits until
-    // the columns at both edges of the view are drawn, once the script reports the scroll.
+    // Scrolls to a column, which counts the slots shown from the first day's first one: to the start of the view unless
+    // it already shows, or when centered, to the middle unless it already shows in the middle half. Then waits until the
+    // columns at both edges of the view are drawn, once the script reports the scroll.
     private async Task ScrollToAsync(int column, bool centered)
     {
         var edges = await Grid.EvaluateAsync<int[]>("""
@@ -695,7 +718,7 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
                 }
 
                 const scrolled = Math.abs(scroller.scrollLeft);
-                const last = Number(grid.dataset.days) * Number(grid.dataset.slots) - 1;
+                const last = Number(grid.getAttribute('aria-colcount')) - 2;
                 return [Math.floor(scrolled / width), Math.min(last, Math.ceil((scrolled + view) / width) - 1)];
             }
             """, new object[] { column, centered });
@@ -791,9 +814,7 @@ public sealed class TbSchedulerLocator(ILocator scope, string? name)
         (grid, text) => {
             const cell = [...grid.querySelectorAll('[data-part=event]')].find(item => item.dataset.text === text)
                 ?.closest('[role=gridcell]');
-            return cell ? [Number(cell.dataset.resource),
-                Math.round((Date.parse(cell.dataset.date) - Date.parse(grid.dataset.firstDate)) / 86400000)
-                    * Number(grid.dataset.slots) + Number(cell.dataset.slot)]
+            return cell ? [Number(cell.dataset.resource), Number(cell.getAttribute('aria-colindex')) - 2]
                 : new Promise(found => grid.dispatchEvent(
                     new CustomEvent('tb-find-event', { detail: { text, found } })));
         }

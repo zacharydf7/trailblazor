@@ -1,0 +1,52 @@
+@page "/scheduler-timeline-hours"
+@using System.Globalization
+
+@* Three days of rooms from 8:00 to 18:00. With ?provider=true, each load takes a quarter second, and the early booking
+   in Room 30, which has the days show from 5:00, loads once its row scrolls into view. *@
+<button type="button" @onclick="BookEarly">Book Room 2 at 5:00</button>
+<button type="button" @onclick="CancelEarly">Cancel Room 2</button>
+<TbScheduler TEvent="Booking" AriaLabel="Room bookings" Items="@(Provider ? null : _bookings)"
+             DataProvider="@(Provider ? LoadAsync : null)" Date="new(2026, 6, 15)" TimeZone="TimeZoneInfo.Utc"
+             View="SchedulerView.Timeline" Views="[SchedulerView.Timeline]" TimelineDays="3" DayStart="new(8, 0)"
+             DayEnd="new(18, 0)" SlotDuration="TimeSpan.FromHours(1)" Resources="Rooms"
+             ItemResource="booking => booking.Room" ItemStart="booking => booking.Start"
+             ItemEnd="booking => booking.End" ItemText="booking => booking.Title" OnMove="Move" />
+<output>@_said</output>
+
+@code {
+    private static readonly IReadOnlyList<SchedulerResource> Rooms =
+        [.. Enumerable.Range(0, 40).Select(room => new SchedulerResource(room, $"Room {room}"))];
+
+    // New lists, since the scheduler lays the bookings out again when it gets another one.
+    private List<Booking> _bookings =
+        [new("Setup", 0, At(15, 16), At(15, 17)), new("Exhibit", 1, At(15, 10), At(17, 12)),
+            new("Closed", 4, At(15, 0), At(16, 0)), new("Tour", 5, At(15, 16), At(15, 16, 50))];
+    private string _said = "";
+
+    [SupplyParameterFromQuery]
+    public bool Provider { get; set; }
+
+    private void BookEarly() => _bookings = [.. _bookings, new("Cleaning", 2, At(16, 5), At(16, 6))];
+
+    private void CancelEarly() => _bookings = [.. _bookings.Where(booking => booking.Room != 2)];
+
+    private async Task<IEnumerable<Booking>> LoadAsync(SchedulerRequest request, CancellationToken cancel)
+    {
+        await Task.Delay(250, cancel);
+        return request.ResourceKeys.Contains(30) ? [.. _bookings, new("Delivery", 30, At(16, 5), At(16, 6))] : _bookings;
+    }
+
+    private void Move(SchedulerMove<Booking> move)
+    {
+        _bookings = [.. _bookings.Select(booking => booking == move.Item
+            ? booking with { Room = (int)move.ResourceKey!, Start = move.Start, End = move.End } : booking)];
+        _said = $"{move.Item.Title} in Room {move.ResourceKey}, {Time(move.Start)} to {Time(move.End)}";
+    }
+
+    private static string Time(DateTimeOffset time) => time.ToString("ddd HH:mm", CultureInfo.InvariantCulture);
+
+    private static DateTimeOffset At(int day, int hour, int minute = 0) =>
+        new(2026, 6, day, hour, minute, 0, TimeSpan.Zero);
+
+    private sealed record Booking(string Title, int Room, DateTimeOffset Start, DateTimeOffset End);
+}

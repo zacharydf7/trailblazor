@@ -81,9 +81,9 @@
                  data-work-days="@(_view == SchedulerView.WorkWeek
                                      ? string.Join(' ', WorkDays.Select(day => (int)day)) : null)"
                  data-work-first="@NearestShown(WorkFirst)" data-work-last="@NearestShown(WorkLast)"
-                 data-slots="@Slots" data-first-slot="@(IsTimeGrid ? _shownSlots.First : null)"
-                 data-last-slot="@(IsTimeGrid ? _shownSlots.Last : null)"
-                 data-end-time="@(IsTimeGrid ? TimeText(SlotStart(0, _shownSlots.Last + 1)) : null)"
+                 data-slots="@Slots" data-first-slot="@(HasSlots ? _shownSlots.First : null)"
+                 data-last-slot="@(HasSlots ? _shownSlots.Last : null)"
+                 data-end-time="@(HasSlots ? TimeText(SlotStart(0, _shownSlots.Last + 1)) : null)"
                  data-ready="@(IsReady ? "" : null)" data-checks="@(CanMove is null ? null : "")"
                  data-timeline="@(IsTimeline ? "" : null)"
                  data-first-date="@(IsTimeline ? CalendarDates.Iso(_days[0]) : null)"
@@ -421,12 +421,13 @@
             <div role="columnheader" aria-colindex="1" class="tb-scheduler__corner">
                 @(Labels.Resource ?? Localizer[TbStrings.SchedulerResource])
             </div>
-            @foreach (var slot in columns.Select(column => column.Column))
+            @foreach (var (slot, key) in columns.Select(column => (column.Column, column.Key)))
             {
-                <div @key="slot" role="columnheader" aria-colindex="@(slot + 2)" data-slot-head="@slot"
+                <div @key="key" role="columnheader" aria-colindex="@(slot + 2)" data-slot-head="@slot"
                      style="@ColumnStyle(slot)"
                      class="@ClassNames.Join("tb-scheduler__timeline-time",
-                                _axis.IsOnHour(slot) ? null : "tb-scheduler__time--minor")">
+                                _axis.IsOnHour(slot) ? null : "tb-scheduler__time--minor",
+                                _axis.SlotInDay(slot) == _axis.FirstSlot ? "tb-scheduler__timeline-time--first" : null)">
                     <span class="tb-scheduler__timeline-time-text">@SlotHeadText(slot)</span>
                 </div>
             }
@@ -453,7 +454,7 @@
                        An empty cell is named by aria-label, since one more element in every cell is slow to draw while
                        scrolling; one that shows events is named by its content, as in the other views, so its name
                        holds the text it shows (WCAG 2.5.3). *@
-                    <div @key="column" role="gridcell" aria-colindex="@shared.Index" data-part="slot"
+                    <div @key="shared.Key" role="gridcell" aria-colindex="@shared.Index" data-part="slot"
                          data-date="@shared.Date" data-slot="@shared.Slot" data-resource="@resource"
                          aria-label="@(shows ? null : label)" data-home="@(home ? "" : null)"
                          tabindex="@(home ? "0" : "-1")" style="@shared.Style" class="@shared.Class">

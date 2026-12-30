@@ -24,7 +24,7 @@ export function attachScheduler(grid, events) {
     const timeline = timelineOf(grid);
     // The cell the keys moved to in a period, or a timeline row or column, the server hasn't drawn yet; focus lands
     // there once it renders.
-    /** @type {{ date: string, slot: number, resource?: string } | { row: number, at: number } | null} */
+    /** @type {{ date: string, slot: number, resource?: string } | { row: number, day: number, slot: number } | null} */
     let intended = null;
     // The nearest slot shown, focused while the period's events load, since they can bring back the hour asked for.
     /** @type {HTMLElement | null} */
@@ -120,8 +120,7 @@ export function attachScheduler(grid, events) {
 
         return toIso(date);
     };
-    const showDate = (date, slot, resource = undefined) => {
-        const asked = { date, slot, resource };
+    const showDate = (date, asked) => {
         [intended, standIn] = [asked, null];
         callDotNet(events, 'OnShowDate', date).then(() => {
             if (standIn && intended === asked) {
@@ -136,32 +135,32 @@ export function attachScheduler(grid, events) {
             return;
         }
 
-        showDate(date, slot, resource);
+        showDate(date, { date, slot, resource });
     };
 
-    // A timeline cell by its row and its slot from the first day's midnight, scrolled into view and focused once drawn.
+    // A timeline cell by its row and column, scrolled into view and focused once drawn.
     const goToPlace = (row, at) => {
         timeline.reveal(row, at);
         const drawn = timeline.cellAt(row, at);
         if (drawn) {
             focusCell(drawn);
         } else {
-            intended = { row, at };
+            intended = { row, ...timeline.timeOf(at) };
         }
     };
 
-    // The timeline's moves, by row and by slot from the first day's midnight: Up and Down between resources, Left and
-    // Right between slots across the days shown, and Home and End to the day's first and last slot. Null where a key
-    // goes nowhere.
-    const timelineTarget = (event, row, at, slot, key) => {
-        const dayStart = at - slot;
+    // The timeline's moves, by row and column: Up and Down between resources, Left and Right between slots across the
+    // days shown, and Home and End to the day's first and last slot. Null where a key goes nowhere.
+    const timelineTarget = (event, row, at, key) => {
+        const { first, last } = shownSlots(grid);
+        const { day } = timeline.timeOf(at);
         return {
             ArrowUp: row > 0 ? { row: row - 1, at } : null,
             ArrowDown: row < timeline.rows() - 1 ? { row: row + 1, at } : null,
             ArrowLeft: at > 0 ? { row, at: at - 1 } : null,
             ArrowRight: at < timeline.total() - 1 ? { row, at: at + 1 } : null,
-            Home: { row, at: dayStart + (event.ctrlKey ? Number(grid.dataset.workFirst) : 0) },
-            End: { row, at: dayStart + (event.ctrlKey ? Number(grid.dataset.workLast) : timeline.slots() - 1) },
+            Home: { row, at: timeline.columnAt({ day, slot: event.ctrlKey ? Number(grid.dataset.workFirst) : first }) },
+            End: { row, at: timeline.columnAt({ day, slot: event.ctrlKey ? Number(grid.dataset.workLast) : last }) },
         }[key];
     };
 
@@ -218,7 +217,7 @@ export function attachScheduler(grid, events) {
         drop();
         // Page Up and Page Down show the other month even when the date already shows at the edge of this one.
         if (key === 'PageUp' || key === 'PageDown') {
-            showDate(toIso(target), -1);
+            showDate(toIso(target), { date: toIso(target), slot: -1 });
         } else {
             goTo(toIso(target), -1);
         }
@@ -298,13 +297,12 @@ export function attachScheduler(grid, events) {
             if (key === 'PageUp' || key === 'PageDown') {
                 event.preventDefault();
                 drop();
-                intended = { row, at };
                 const days = (key === 'PageUp' ? -1 : 1) * Number(grid.dataset.step);
-                callDotNet(events, 'OnShowDate', stepped(grid.dataset.firstDate, days));
+                showDate(stepped(grid.dataset.firstDate, days), { row, ...timeline.timeOf(at) });
                 return;
             }
 
-            const place = timelineTarget(event, row, at, slot, key);
+            const place = timelineTarget(event, row, at, key);
             if (place === undefined) {
                 return;
             }
@@ -440,11 +438,17 @@ export function attachScheduler(grid, events) {
             inGrid = false;
         }
     };
+    const isLeftOut = slot => slot < shownSlots(grid).first || slot > shownSlots(grid).last;
     // A cell of a day, or the nearest one shown when DayStart or DayEnd leaves its slot out.
     const nearestAt = (date, slot, resource) => {
         const { first, last } = shownSlots(grid);
         return cellAt(date, slot < 0 ? -1 : Math.min(Math.max(slot, first), last), resource);
     };
+
+    // Before the observer below, so the view keeps its time before focus scrolls it.
+    const windows = watchTimeline(grid, timeline,
+        (firstRow, lastRow, firstColumn, lastColumn) => callDotNet(events, 'OnWindow', firstRow, lastRow, firstColumn,
+            lastColumn));
 
     // A render can show another period in the same cells, or other timeline rows and columns, so focus moves to the
     // cell the keys asked for, the tab stop stays on one drawn cell, and a selection shows only on its own day.
@@ -455,10 +459,10 @@ export function attachScheduler(grid, events) {
         }
 
         if (intended) {
-            const cell = 'row' in intended ? timeline.cellAt(intended.row, intended.at)
+            const cell = 'row' in intended ? timeline.cellAt(intended.row, timeline.columnAt(intended))
                 : nearestAt(intended.date, intended.slot, intended.resource);
             if (cell) {
-                standIn = 'row' in intended || slotOf(cell) === intended.slot ? null : cell;
+                standIn = slotOf(cell) === intended.slot ? null : cell;
                 intended = standIn && intended;
                 // Moving the tab stop runs this again, so a slot that already stands in is left alone.
                 if (cell !== focused || !standIn) {
@@ -466,7 +470,7 @@ export function attachScheduler(grid, events) {
                 }
             }
         } else if (inGrid && focused === page.body && current && !current.isConnected
-            && grid.dataset.firstSlot !== undefined) {
+            && grid.dataset.firstSlot !== undefined && (!timeline.isOn() || isLeftOut(slotOf(current)))) {
             // The hours can narrow under the slot that had focus, as when the event that showed them is removed.
             nearestAt(current.dataset.date, slotOf(current), current.dataset.resource)?.focus();
         }
@@ -485,9 +489,6 @@ export function attachScheduler(grid, events) {
         attributeFilter: ['data-date', 'data-slot', 'data-home', 'tabindex'] });
 
     const moves = attachMoves(grid, events, timeline);
-    const windows = watchTimeline(grid, timeline,
-        (firstRow, lastRow, firstColumn, lastColumn) => callDotNet(events, 'OnWindow', firstRow, lastRow, firstColumn,
-            lastColumn));
     // Only .NET holds this script's handle, so the Playwright driver dispatches a DOM event to ask where a timeline
     // event is.
     const onFindEvent = event => event.detail.found(callDotNet(events, 'FindEvent', event.detail.text));

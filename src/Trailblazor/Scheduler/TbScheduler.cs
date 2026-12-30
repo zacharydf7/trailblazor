@@ -190,14 +190,15 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     public IReadOnlyCollection<DayOfWeek> WorkDays { get; set; } = [DayOfWeek.Monday, DayOfWeek.Tuesday,
         DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday];
 
-    /// <summary>The time the day, week and work week views start at, such as 7:00 for a clinic that opens at 8:00. When
-    /// an event in the period starts earlier, they show from the slot it starts in. Defaults to midnight.</summary>
+    /// <summary>The time each day starts at in the day, week, work week and timeline views, such as 7:00 for a clinic
+    /// that opens at 8:00. When an event in the period needs an earlier slot, every day shows from that slot,
+    /// so no event is hidden. Defaults to midnight.</summary>
     [Parameter]
     public TimeOnly DayStart { get; set; }
 
-    /// <summary>The time the day, week and work week views end at. Midnight is the end of the day, and any other time
-    /// must come after <see cref="DayStart"/>. When an event in the period ends later, they show to the slot it ends in.
-    /// Defaults to midnight.</summary>
+    /// <summary>The time each day ends at in the day, week, work week and timeline views. Midnight is the end of the
+    /// day, and any other time must come after <see cref="DayStart"/>. When an event in the period needs a later slot,
+    /// every day shows to that slot, so no event is hidden. Defaults to midnight.</summary>
     [Parameter]
     public TimeOnly DayEnd { get; set; }
 
@@ -231,8 +232,9 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     [Parameter]
     public EventCallback<SchedulerMove<TEvent>> OnMove { get; set; }
 
-    /// <summary>Whether a timed event that can move can also be resized in the day, week and work week views, by
-    /// dragging its bottom edge or with Shift and the Up and Down Arrow keys once picked up. Defaults to true.</summary>
+    /// <summary>Whether a timed event that can move can also be resized in the day, week, work week and timeline views,
+    /// by dragging its end or, once picked up, with Shift and the Up and Down Arrow keys, or Left and Right in the
+    /// timeline. Defaults to true.</summary>
     [Parameter]
     public bool Resizable { get; set; } = true;
 
@@ -299,11 +301,11 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     private int DayLast => DayEnd == TimeOnly.MinValue ? Slots - 1
         : (int)Math.Ceiling(DayEnd.ToTimeSpan() / SlotDuration) - 1;
 
-    // Only the day, week and work week views leave out the hours before DayStart and after DayEnd.
-    private bool IsTimeGrid => !IsTimeline && _view is not (SchedulerView.Month or SchedulerView.Agenda);
+    // Whether the view has slots of time, so it leaves out the hours before DayStart and after DayEnd.
+    private bool HasSlots => _view is not (SchedulerView.Month or SchedulerView.Agenda);
 
     // The working day's first or last slot, or the nearest one shown.
-    private int NearestShown(int slot) => IsTimeGrid ? Math.Clamp(slot, _shownSlots.First, _shownSlots.Last) : slot;
+    private int NearestShown(int slot) => HasSlots ? Math.Clamp(slot, _shownSlots.First, _shownSlots.Last) : slot;
 
     private IEnumerable<TEvent> Given => DataProvider is null ? Items ?? [] : _loaded;
 
@@ -476,6 +478,7 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
         {
             _windowShown = false;
             _held = null;
+            _timelineAxis = null;
         }
 
         _shown = Expand(Given);
@@ -494,13 +497,14 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
             return;
         }
 
-        _axis = new TimeAxis(_days[0], _days.Count, Zone, SlotDuration);
+        var period = new TimeAxis(_days[0], _days.Count, Zone, SlotDuration);
         if (IsTimeline)
         {
-            PlaceTimeline();
+            PlaceTimeline(period);
             return;
         }
 
+        _axis = period;
         _placement = SchedulerLayout.Place(Shown, _days, Zone, SlotDuration, ItemStart, ItemEnd, ItemAllDay,
             HasResourceColumns ? ResourceOf : null, ColumnsPerDay);
         _cells = _placement.Timed.ToLookup(piece => (piece.Day, piece.Slot));
@@ -527,7 +531,7 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
 
     // Only a timed event in a grid of times has an end to drag.
     private bool IsResizable(TEvent item) =>
-        Resizable && IsMovable(item) && !IsAllDay(item) && _view is not (SchedulerView.Month or SchedulerView.Agenda);
+        Resizable && IsMovable(item) && !IsAllDay(item) && HasSlots;
 
     private string IdOf(TEvent item) => _ids.IdOf(item!);
 
@@ -569,8 +573,13 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
         attributes["data-length"] = length;
         if (IsResizable(item))
         {
+            var end = TimeZoneInfo.ConvertTime(ItemEnd(item), Zone).DateTime;
             attributes["data-resizable"] = "";
-            attributes["data-end-slot"] = EndSlot(item, date);
+            attributes["data-end-slot"] = EndSlot(end, date);
+            if (end.TimeOfDay.Ticks % SlotDuration.Ticks != 0)
+            {
+                attributes["data-end-inside"] = "";
+            }
         }
 
         return attributes;
@@ -607,12 +616,9 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     }
 
     // The slot that holds a timed event's wall end, counted from the start of the day it starts on.
-    private int EndSlot(TEvent item, DateOnly startDate)
-    {
-        var wall = TimeZoneInfo.ConvertTime(ItemEnd(item), Zone).DateTime;
-        return (DateOnly.FromDateTime(wall).DayNumber - startDate.DayNumber) * Slots
-            + (int)(wall.TimeOfDay.Ticks / SlotDuration.Ticks);
-    }
+    private int EndSlot(DateTime end, DateOnly startDate) =>
+        (DateOnly.FromDateTime(end).DayNumber - startDate.DayNumber) * Slots
+            + (int)(end.TimeOfDay.Ticks / SlotDuration.Ticks);
 
     // The move to the slot of a date, keeping how far into its slot the event starts, with its end moved grow slots
     // more; a slot of -1 keeps its time of day. A wall time the clocks skip lands after the gap, and the event keeps its
