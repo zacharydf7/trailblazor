@@ -28,6 +28,11 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
     private DateOnly _focus;
     private DateOnly? _anchor;
     private DateOnly? _browserToday;
+    // Takes the two months' place while the user picks another month from the year.
+    private TbCalendar<DateOnly>? _months;
+    // Which of the two months the pick replaces, 0 or 1; null while the days show.
+    private int? _replacing;
+    private bool _moveFocus;
     // The first month last reported, so MonthChanged is raised once for each.
     private DateOnly? _reportedMonth;
     private bool _disposed;
@@ -240,6 +245,12 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
                 _open = Open;
                 await _handle.InvokeVoidAsync("setOpen", Open);
             }
+
+            if (_moveFocus)
+            {
+                _moveFocus = false;
+                await MoveFocusAsync();
+            }
         }
         catch (JSDisconnectedException)
         {
@@ -284,6 +295,7 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
     private void ShowValue()
     {
         _anchor = null;
+        _replacing = null;
         _focus = Clamp(StartDate ?? EndDate ?? OpeningDate(DefaultMonth, Today));
         _firstMonth = FirstOfMonth(_focus);
     }
@@ -331,6 +343,37 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
         _firstMonth = _firstMonth.AddMonths(months);
         _focus = _focus.AddMonths(months);
         return ReportMonthAsync();
+    }
+
+    private void ShowYear(int offset)
+    {
+        _replacing = offset;
+        _moveFocus = true;
+    }
+
+    // The picked month goes where the one it replaces was.
+    private Task ReplaceMonthAsync(DateOnly month)
+    {
+        var first = FirstOfMonth(month);
+        _firstMonth = first.AddMonths(-_replacing!.Value);
+        _focus = Clamp(SameDayIn(first, _focus.Day));
+        _replacing = null;
+        _moveFocus = true;
+        return ReportMonthAsync();
+    }
+
+    // The button that was clicked goes with the view it was in, so focus moves into the one that replaced it. The year's
+    // calendar moves it itself, once its script can take the keys.
+    private async Task MoveFocusAsync()
+    {
+        if (_replacing is not null && _months is not null)
+        {
+            await _months.FocusAsync();
+        }
+        else if (_handle is not null)
+        {
+            await _handle.InvokeVoidAsync("focusCurrent");
+        }
     }
 
     // A closed picker shows the new range's months and reports the first before the commit counts, so a test that
@@ -546,6 +589,10 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
     private string WeekName(int number) =>
         string.Format(DateCulture, Labels.WeekNumber ?? Localizer[TbStrings.CalendarWeekNumber], number);
     private string NextMonthLabel => Labels.NextMonth ?? Localizer[TbStrings.DateRangePickerNextMonth];
+
+    private string ChooseMonthName(int offset) => string.Format(DateCulture,
+        Labels.Calendar?.ChooseMonth ?? Localizer[TbStrings.CalendarChooseMonth], MonthTitle(offset));
+
     private string PresetsLabel => Labels.Presets ?? Localizer[TbStrings.DateRangePickerPresets];
     private string ClearLabel => Labels.Clear ?? Localizer[TbStrings.DateRangePickerClear];
     private string ChooseEndLabel => Labels.ChooseEnd ?? Localizer[TbStrings.DateRangePickerChooseEnd];

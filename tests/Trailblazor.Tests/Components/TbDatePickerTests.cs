@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
+using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
 
@@ -462,6 +463,83 @@ public class TbDatePickerTests : BunitContext
 
         Assert.Equal([new DateOnly(2019, 6, 1), new DateOnly(2026, 6, 1)], months);
     }
+
+    [Fact]
+    public async Task ChoosePreset_ShouldTakeItsDateAndCloseTheCalendar_WhenThePresetIsChosen()
+    {
+        var opens = new List<bool>();
+        var cut = RenderPicker(June3, parameters => parameters.Add(picker => picker.Presets, Presets)
+            .Add(picker => picker.OpenChanged, (bool open) => opens.Add(open)));
+        cut.Render(parameters => parameters.Add(picker => picker.Open, true));
+
+        await cut.Tb().DatePicker("Start date").ChoosePresetAsync("Next week");
+
+        Assert.Equal([new DateOnly(2026, 6, 22)], _changes);
+        Assert.Equal([false], opens);
+        Assert.Equal("Presets", cut.Find("[data-part=presets]").GetAttribute("aria-label"));
+    }
+
+    [Theory]
+    [InlineData("Today")]
+    [InlineData("Next week")]
+    public async Task ChoosePreset_ShouldShowTheChosenMonthNextTime_WhenTheCalendarWasMovedOrShowsMonths(string preset)
+    {
+        var cut = RenderPicker(new DateOnly(2026, 6, 15), parameters => parameters.Add(picker => picker.Presets, Presets));
+
+        await cut.Find("[data-part=next]").ClickAsync(new());
+        await cut.Find("[data-part=title]").ClickAsync(new());
+        Assert.NotEmpty(cut.FindAll("[data-part=month]"));
+
+        await cut.Tb().DatePicker("Start date").ChoosePresetAsync(preset);
+
+        Assert.Empty(cut.FindAll("[data-part=month]"));
+        Assert.Equal("June 2026", cut.Find("[data-part=title]").TextContent.Trim());
+    }
+
+    [Fact]
+    public async Task ChoosePreset_ShouldTurnOffAPreset_WhenItsDateCantBeChosen()
+    {
+        var cut = RenderPicker(June3, parameters => parameters.Add(picker => picker.Presets, Presets)
+            .Add(picker => picker.Max, new DateOnly(2026, 6, 20))
+            .Add(picker => picker.Labels, new() { Presets = "Shortcuts" }));
+
+        Assert.Equal([("Today", false), ("Next week", true)], cut.FindAll("[data-part=preset]")
+            .Select(preset => (preset.TextContent.Trim(), preset.HasAttribute("disabled"))));
+        Assert.Equal("Shortcuts", cut.Find("[data-part=presets]").GetAttribute("aria-label"));
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            cut.Tb().DatePicker("Start date").ChoosePresetAsync("Next week"));
+        Assert.Contains("is turned off", error.Message);
+        Assert.Empty(_changes);
+    }
+
+    [Fact]
+    public async Task ChoosePreset_ShouldTakeTheMonthItsDateIsIn_WhenThePickerPicksMonths()
+    {
+        var cut = RenderPicker(null, parameters => parameters.Add(picker => picker.Presets, Presets)
+            .Add(picker => picker.Pick, CalendarPick.Month));
+
+        await cut.Tb().DatePicker("Start date").ChoosePresetAsync("Next week");
+
+        Assert.Equal([new DateOnly(2026, 6, 1)], _changes);
+    }
+
+    [Theory]
+    [InlineData("Tomorrow", false, "no preset named")]
+    [InlineData("Today", true, "read-only or disabled")]
+    public async Task ChoosePreset_ShouldThrow_WhenThePresetIsMissingOrTheFieldIsReadOnly(string preset, bool readOnly,
+        string message)
+    {
+        var cut = RenderPicker(June3, parameters => parameters.Add(picker => picker.Presets, Presets)
+            .Add(picker => picker.ReadOnly, readOnly));
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            cut.Tb().DatePicker("Start date").ChoosePresetAsync(preset));
+
+        Assert.Contains(message, error.Message);
+    }
+
+    private static DatePreset<DateOnly>[] Presets =>
+        [new("Today", new DateOnly(2026, 6, 15)), new("Next week", new DateOnly(2026, 6, 22))];
 
     private IRenderedComponent<TbDatePicker<DateOnly>> RenderPicker(DateOnly? value,
         Action<ComponentParameterCollectionBuilder<TbDatePicker<DateOnly>>>? configure = null) =>

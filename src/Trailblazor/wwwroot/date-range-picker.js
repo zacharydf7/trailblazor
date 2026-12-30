@@ -30,6 +30,7 @@ export function createDateRangePicker(panel, events) {
         button.tabIndex = 0;
         button.focus();
     };
+    const currentDay = () => panel.querySelector('[data-part="day"][tabindex="0"]');
     const rtl = () => getComputedStyle(panel).direction === 'rtl';
 
     // Focus inside the calendar goes back to its button before the calendar hides: the browser would return it to
@@ -57,9 +58,8 @@ export function createDateRangePicker(panel, events) {
         trigger.setAttribute('aria-expanded', String(open));
         if (open) {
             position ??= createAnchoredPosition(panel, control, { side: 'Bottom', align: 'Start', offset: 4 });
-            const current = panel.querySelector('[data-part="day"][tabindex="0"]');
             ignoreHeldKey(panel.ownerDocument);
-            current?.focus();
+            currentDay()?.focus();
         } else {
             position?.dispose();
             position = null;
@@ -123,7 +123,7 @@ export function createDateRangePicker(panel, events) {
         } else if (!shown && lost) {
             // Until the day's month shows, another day holds focus so the keys still reach the calendar.
             standingIn = true;
-            panel.querySelector('[data-part="day"][tabindex="0"]')?.focus();
+            currentDay()?.focus();
             standingIn = false;
         }
 
@@ -180,6 +180,11 @@ export function createDateRangePicker(panel, events) {
             if (open !== panel.matches(':popover-open')) {
                 panel.togglePopover(open);
             }
+        },
+        // Focuses the calendar's day in the tab order, once the days show again in place of a year's months.
+        focusCurrent() {
+            ignoreHeldKey(panel.ownerDocument);
+            currentDay()?.focus();
         },
         dispose() {
             position?.dispose();

@@ -2,11 +2,14 @@
 @using System.Globalization
 
 <TbStack Gap="4">
-    <TbDateTimePicker TDateTime="DateTime" Label="Starts" @bind-Value="_start" Culture="_culture" Clearable />
+    <TbDateTimePicker TDateTime="DateTime" Label="Starts" @bind-Value="_start" Culture="_culture" Clearable
+                      Presets="_presets" />
     <output data-testid="start">@(_start?.ToString("yyyy-MM-dd HH:mm") ?? "none")</output>
 </TbStack>
 
 @code {
     private readonly CultureInfo _culture = CultureInfo.GetCultureInfo("en-US");
     private DateTime? _start = new DateTime(2026, 6, 3, 14, 30, 0);
+    private readonly IReadOnlyList<DatePreset<DateTime>> _presets =
+        [new("First of July at 9", new(2026, 7, 1, 9, 0, 0))];
 }

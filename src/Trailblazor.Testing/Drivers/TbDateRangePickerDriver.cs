@@ -32,6 +32,11 @@ public sealed class TbDateRangePickerDriver : TbFieldDriver
         await EnterAsync(start?.ToString(format, culture) ?? "", end?.ToString(format, culture) ?? "");
     }
 
+    /// <summary>Chooses the preset with this text, as clicking it in the calendar does. Throws for a preset the field
+    /// doesn't have, on a static page, and when the field is read-only or disabled.</summary>
+    public Task ChoosePresetAsync(string label) =>
+        Dates.ChoosePresetAsync(_find().QuerySelector("[data-part=start-input]")!, label);
+
     /// <summary>Types this text in each box as it is and commits it, as typing in the box and leaving it does, so a
     /// test can enter text the field can't read and see its error; null leaves that box unchanged. On a static page,
     /// or when the field is read-only or disabled, this throws.</summary>

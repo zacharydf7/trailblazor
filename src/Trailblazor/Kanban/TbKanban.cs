@@ -22,6 +22,9 @@ public partial class TbKanban<TItem> : ISortableBoard
     private ElementReference _board;
     private IJSObjectReference? _script;
     private bool _disposed;
+    private static readonly Icon CollapseIcon = BuiltInIcons.ChevronStart with { MirrorsInRightToLeft = true };
+    private static readonly Icon ExpandIcon = BuiltInIcons.ChevronEnd with { MirrorsInRightToLeft = true };
+
     private HashSet<string> _collapsed = [];
     // The collapsed columns last given, so a parent's render that passes the same collection leaves the user's
     // toggles alone.

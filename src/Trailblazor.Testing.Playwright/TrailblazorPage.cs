@@ -1773,6 +1773,12 @@ public sealed class TbDateRangePickerLocator(ILocator scope, ILocator field) : T
         await Assertions.Expect(group).ToHaveAttributeAsync("data-value", $"{Iso(start)}/{Iso(end)}");
     }
 
+    /// <summary>Opens the calendar, clicks the preset with this text and waits until the field has taken it, the app's
+    /// <c>ValueChanged</c> has run and the calendar has closed. Throws for a statically rendered field, and for a
+    /// read-only or disabled one.</summary>
+    public Task ChoosePresetAsync(string label) =>
+        OnceFoundAsync(() => Dates.ChoosePresetAsync(Control.Locator("input").First, label));
+
     /// <summary>Types this text in each box as it is, leaving the box, and waits until the field has taken it, so a
     /// test can enter text the field can't read and see its error; null leaves that box unchanged. For a range that
     /// starts in another month, it also waits until the app's <c>MonthChanged</c> has run. A statically rendered field

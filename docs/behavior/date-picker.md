@@ -17,6 +17,7 @@ Familiar apps: the date field of a booking or travel form, a due-date field in a
 
 - [x] Clicking a day in the calendar sets it; picking the chosen day again takes back a message about typed text. `TbDatePickerTests.Pick_ShouldSetTheDate_WhenADayIsClicked`, `TbDatePickerTests.Pick_ShouldTakeBackTheMessageAboutTypedText_WhenTheChosenDayIsPickedAgain`
 - [x] The clear button clears the date and moves focus to the box. `TbDatePickerTests.Clear_ShouldClearTheDateAndFocusTheBox_WhenPressed`
+- [x] A preset sets its date, closes the calendar and returns focus to the calendar button. With `Pick`, it sets the month or the year its date is in. One that can't be chosen is off. The next opening shows the chosen date, also when the calendar was on another month or showed a year's months. `TbDatePickerTests.ChoosePreset_ShouldShowTheChosenMonthNextTime_WhenTheCalendarWasMovedOrShowsMonths`, `DatePickerTests.ChoosePresetAsync_ShouldChooseItsDateAndClose_WhenThePresetIsOn`, `TbDatePickerTests.ChoosePreset_ShouldTakeItsDateAndCloseTheCalendar_WhenThePresetIsChosen`, `TbDatePickerTests.ChoosePreset_ShouldTurnOffAPreset_WhenItsDateCantBeChosen`, `TbDatePickerTests.ChoosePreset_ShouldTakeTheMonthItsDateIsIn_WhenThePickerPicksMonths`
 
 ## Touch
 

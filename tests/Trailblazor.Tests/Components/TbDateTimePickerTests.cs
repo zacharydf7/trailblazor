@@ -840,6 +840,74 @@ public class TbDateTimePickerTests : BunitContext
         Assert.Equal([new DateOnly(2019, 6, 1), new DateOnly(2026, 6, 1)], months);
     }
 
+    [Fact]
+    public async Task ChoosePreset_ShouldTakeItsDateAndTimeInPlaceOfTypedText_WhenThePresetIsChosen()
+    {
+        var opens = new List<bool>();
+        var cut = RenderPicker(June3At2, parameters => parameters
+            .Add(picker => picker.Presets, [new("Tomorrow at 9", new DateTime(2026, 6, 16, 9, 0, 0))])
+            .Add(picker => picker.OpenChanged, (bool open) => opens.Add(open)));
+        await DateBox(cut).ChangeAsync(new ChangeEventArgs { Value = "not a date" });
+        cut.Render(parameters => parameters.Add(picker => picker.Open, true));
+
+        await cut.Tb().DateTimePicker("Starts").ChoosePresetAsync("Tomorrow at 9");
+
+        Assert.Equal([new DateTime(2026, 6, 16, 9, 0, 0)], _changes);
+        Assert.Equal([false], opens);
+        cut.Render(parameters => parameters.Add(picker => picker.Value, _changes[0]));
+        Assert.Equal("6/16/2026", DateBox(cut).GetAttribute("value"));
+        Assert.Empty(cut.FindAll("[data-part=error]"));
+    }
+
+    [Theory]
+    [InlineData("As it is")]
+    [InlineData("Tomorrow at 9")]
+    public async Task ChoosePreset_ShouldShowTheChosenMonthNextTime_WhenTheCalendarWasMovedOrShowsMonths(string preset)
+    {
+        var cut = RenderPicker(June3At2, parameters => parameters.Add(picker => picker.Presets,
+            [new("As it is", June3At2), new("Tomorrow at 9", new DateTime(2026, 6, 16, 9, 0, 0))]));
+
+        await cut.Find("[data-part=next]").ClickAsync(new());
+        await cut.Find("[data-part=title]").ClickAsync(new());
+        Assert.NotEmpty(cut.FindAll("[data-part=month]"));
+
+        await cut.Tb().DateTimePicker("Starts").ChoosePresetAsync(preset);
+
+        Assert.Empty(cut.FindAll("[data-part=month]"));
+        Assert.Equal("June 2026", cut.Find("[data-part=title]").TextContent.Trim());
+    }
+
+    [Fact]
+    public void Presets_ShouldTurnOffThoseThatCantBeChosen_WhenTheDayTheTimeOrTheMomentIsRuledOut()
+    {
+        var cut = RenderPicker(June3At2, parameters => parameters
+            .Add(picker => picker.Presets,
+            [
+                new("Free", new DateTime(2026, 6, 16, 9, 0, 0)), new("At noon", new DateTime(2026, 6, 16, 12, 0, 0)),
+                new("On the 17th", new DateTime(2026, 6, 17, 9, 0, 0)), new("Too late", new DateTime(2026, 6, 18, 17, 0, 0)),
+            ])
+            .Add(picker => picker.IsTimeDisabled, time => time.Hour == 12)
+            .Add(picker => picker.IsDateDisabled, date => date.Day == 17)
+            .Add(picker => picker.Max, new DateTime(2026, 6, 18, 16, 0, 0)));
+
+        Assert.Equal([("Free", false), ("At noon", true), ("On the 17th", true), ("Too late", true)],
+            cut.FindAll("[data-part=preset]")
+                .Select(preset => (preset.TextContent.Trim(), preset.HasAttribute("disabled"))));
+    }
+
+    [Fact]
+    public async Task ChoosePreset_ShouldGiveTheMomentInThePickersZone_WhenThePresetHasAnotherOffset()
+    {
+        var changes = new List<DateTimeOffset?>();
+        var nineInUtc = new DateTimeOffset(2026, 6, 16, 9, 0, 0, TimeSpan.Zero);
+        var cut = RenderOffsetPicker(null, changes, parameters => parameters.Add(picker => picker.TimeZone, SevenBehind)
+            .Add(picker => picker.Presets, [new("Launch", nineInUtc)]));
+
+        await cut.Tb().DateTimePicker("Starts").ChoosePresetAsync("Launch");
+
+        Assert.Equal((nineInUtc, TimeSpan.FromHours(-7)), (changes.Single(), changes.Single()!.Value.Offset));
+    }
+
     private static readonly TimeZoneInfo SevenBehind =
         TimeZoneInfo.CreateCustomTimeZone("Trail", TimeSpan.FromHours(-7), "Trail", "Trail");
 

@@ -2,6 +2,7 @@
 @typeparam TDate where TDate : struct
 @inherits TbBoxedFieldBase<DateRange<TDate>>
 @using static Trailblazor.CalendarDates
+@using Microsoft.AspNetCore.Components.Forms
 
 @Layout(Classes, @<text>
     <span id="@($"{StartId}-name")" hidden>@StartLabel</span>
@@ -63,27 +64,34 @@
              data-first-day="@((int)DateCulture.DateTimeFormat.FirstDayOfWeek)" class="tb-date-range__panel">
             @if (Presets is { Count: > 0 })
             {
-                <div role="group" aria-label="@PresetsLabel" data-part="presets" class="tb-date-range__presets">
-                    @foreach (var preset in Presets)
-                    {
-                        <TbButton Variant="Trailblazor.Variant.Text" Size="Size.Small" data-part="preset"
-                                  OnClick="() => ChoosePresetAsync(preset)">@preset.Label</TbButton>
-                    }
-                </div>
+                @CalendarPopup.Presets(this, PresetsLabel, Presets, preset => preset.Label, _ => false,
+                    ChoosePresetAsync)
             }
-            <div class="tb-date-range__calendar">
-                <div class="tb-date-range__nav">
-                    <TbIconButton Icon="BuiltInIcons.ChevronStart" AriaLabel="@PreviousMonthLabel" Size="Size.Small"
-                                  Variant="Trailblazor.Variant.Text" data-part="previous-month" BusyWhileRunning="false"
-                                  OnClick="() => ShowMonthsAsync(-1)" class="tb-date-range__flip" />
-                    <TbIconButton Icon="BuiltInIcons.ChevronEnd" AriaLabel="@NextMonthLabel" Size="Size.Small"
-                                  Variant="Trailblazor.Variant.Text" data-part="next-month" BusyWhileRunning="false"
-                                  OnClick="() => ShowMonthsAsync(1)" class="tb-date-range__flip" />
-                </div>
-                <div class="tb-date-range__months">
-                    @Month(0)
-                    @Month(1)
-                </div>
+            <div class="@ClassNames.Join("tb-date-range__calendar",
+                            ShowWeekNumbers ? "tb-date-range__calendar--weeks" : null)">
+                @* Only the first month is read out, so paging through months reads each once. *@
+                <span class="tb-visually-hidden" aria-live="polite">@MonthTitle(0)</span>
+                @if (_replacing is { } offset)
+                {
+                    @Year(_firstMonth.AddMonths(offset))
+                }
+                else
+                {
+                    <div class="tb-date-range__nav">
+                        <TbIconButton Icon="BuiltInIcons.ChevronStart" AriaLabel="@PreviousMonthLabel" Size="Size.Small"
+                                      Variant="Trailblazor.Variant.Text" data-part="previous-month"
+                                      BusyWhileRunning="false" OnClick="() => ShowMonthsAsync(-1)"
+                                      class="tb-date-range__flip" />
+                        <TbIconButton Icon="BuiltInIcons.ChevronEnd" AriaLabel="@NextMonthLabel" Size="Size.Small"
+                                      Variant="Trailblazor.Variant.Text" data-part="next-month"
+                                      BusyWhileRunning="false" OnClick="() => ShowMonthsAsync(1)"
+                                      class="tb-date-range__flip" />
+                    </div>
+                    <div class="tb-date-range__months">
+                        @Month(0)
+                        @Month(1)
+                    </div>
+                }
             </div>
         </div>
     }
@@ -129,14 +137,31 @@
 
     private Task OnEndChangedAsync(ChangeEventArgs args) => SetEndTextAsync(args.Value as string);
 
-    // Only the first month's title speaks, so paging through months reads each once.
+    // The months to choose from in place of the one given. The calendar here isn't a field, so the form's cascades stop.
+    private RenderFragment Year(DateOnly shown) =>
+        @<CascadingValue TValue="EditContext" Value="null">
+            <CascadingValue TValue="TbForm" Value="null">
+                <CascadingValue Name="@InPickerCascade" Value="true" IsFixed>
+                    <TbCalendar @ref="_months" TDate="DateOnly" AriaLabel="@OpenLabel" Pick="CalendarPick.Month"
+                                Month="shown" OnDayPicked="ReplaceMonthAsync" Min="MinDate" Max="MaxDate"
+                                Culture="DateCulture" Labels="@(Labels.Calendar ?? new())" />
+                </CascadingValue>
+            </CascadingValue>
+        </CascadingValue>;
+
+    private string MonthTitle(int offset) => _firstMonth.AddMonths(offset).ToString("Y", DateCulture);
+
     private RenderFragment Month(int offset)
     {
         var month = _firstMonth.AddMonths(offset);
         var titleId = $"{PanelId}-month-{offset}";
         return @<div data-part="month" class="tb-date-range__month">
-            <div id="@titleId" aria-live="@(offset == 0 ? "polite" : null)" class="tb-date-range__title">
-                @month.ToString("Y", DateCulture)
+            <div class="tb-date-range__title">
+                <button type="button" data-part="title" aria-label="@ChooseMonthName(offset)" class="tb-calendar__title"
+                        @onclick="() => ShowYear(offset)">
+                    <span id="@titleId">@MonthTitle(offset)</span>
+                    <TbIcon Icon="BuiltInIcons.ChevronDown" class="tb-calendar__title-icon" />
+                </button>
             </div>
             <table role="grid" aria-labelledby="@titleId" class="tb-date-range__grid">
                 <thead>

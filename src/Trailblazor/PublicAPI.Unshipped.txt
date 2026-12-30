@@ -1,6 +1,25 @@
 #nullable enable
 Trailblazor.TbButton.LoadingLabel.get -> string?
 Trailblazor.TbButton.LoadingLabel.set -> void
+Trailblazor.DatePickerLabels.Presets.get -> string?
+Trailblazor.DatePickerLabels.Presets.init -> void
+Trailblazor.DatePreset<TDate>
+Trailblazor.DatePreset<TDate>.<Clone>$() -> Trailblazor.DatePreset<TDate>!
+Trailblazor.DatePreset<TDate>.DatePreset(string! Label, TDate Value) -> void
+Trailblazor.DatePreset<TDate>.Deconstruct(out string! Label, out TDate Value) -> void
+Trailblazor.DatePreset<TDate>.Equals(Trailblazor.DatePreset<TDate>? other) -> bool
+Trailblazor.DatePreset<TDate>.Label.get -> string!
+Trailblazor.DatePreset<TDate>.Label.init -> void
+Trailblazor.DatePreset<TDate>.Value.get -> TDate
+Trailblazor.DatePreset<TDate>.Value.init -> void
+Trailblazor.DateRangePickerLabels.Calendar.get -> Trailblazor.CalendarLabels?
+Trailblazor.DateRangePickerLabels.Calendar.init -> void
+Trailblazor.DateTimePickerLabels.Presets.get -> string?
+Trailblazor.DateTimePickerLabels.Presets.init -> void
+Trailblazor.TbDatePicker<TDate>.Presets.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.DatePreset<TDate>!>?
+Trailblazor.TbDatePicker<TDate>.Presets.set -> void
+Trailblazor.TbDateTimePicker<TDateTime>.Presets.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.DatePreset<TDateTime>!>?
+Trailblazor.TbDateTimePicker<TDateTime>.Presets.set -> void
 Trailblazor.TbInPlaceEditor<TValue>.Editing.get -> bool
 Trailblazor.TbInPlaceEditor<TValue>.Editing.set -> void
 Trailblazor.TbInPlaceEditor<TValue>.EditingChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
@@ -12,6 +31,9 @@ Trailblazor.TbSplitterPane.MinPixels.set -> void
 const Trailblazor.TbStrings.PaginationPageOf = "Pagination.PageOf" -> string!
 const Trailblazor.TbStrings.PaginationPageSize = "Pagination.PageSize" -> string!
 const Trailblazor.TbStrings.PaginationRange = "Pagination.Range" -> string!
+override Trailblazor.DatePreset<TDate>.Equals(object? obj) -> bool
+override Trailblazor.DatePreset<TDate>.GetHashCode() -> int
+override Trailblazor.DatePreset<TDate>.ToString() -> string!
 override Trailblazor.TbInPlaceEditor<TValue>.OnParametersSetAsync() -> System.Threading.Tasks.Task!
 override Trailblazor.TbMarkdownEditor.OnParametersSet() -> void
 Trailblazor.MarkdownEditorLabels.CharactersLeft.get -> string?
@@ -120,3 +142,5 @@ Trailblazor.TbSubMenu.DisabledReason.get -> string?
 Trailblazor.TbSubMenu.DisabledReason.set -> void
 Trailblazor.TbTab.DisabledReason.get -> string?
 Trailblazor.TbTab.DisabledReason.set -> void
+static Trailblazor.DatePreset<TDate>.operator !=(Trailblazor.DatePreset<TDate>? left, Trailblazor.DatePreset<TDate>? right) -> bool
+static Trailblazor.DatePreset<TDate>.operator ==(Trailblazor.DatePreset<TDate>? left, Trailblazor.DatePreset<TDate>? right) -> bool

@@ -637,11 +637,65 @@ public class DateRangePickerTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task Preset_ShouldCommitItsRangeAndClose_WhenChosen(string browser)
+    public async Task Title_ShouldReachAMonthTwoYearsBackInFourTaps_WhenTheScreenIsAPhone(string browser)
+    {
+        var page = await OpenWithCalendarAsync(browser, "Created",
+            new() { HasTouch = true, ViewportSize = new() { Width = 390, Height = 844 } });
+        ILocator Button(string name) => Calendar(page).GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
+
+        await Button("March 2026, choose a month").TapAsync();
+        await Button("2026, choose a year").TapAsync();
+        await Button("2024").TapAsync();
+        await Button("May 2024").TapAsync();
+
+        await Expect(Button("May 2024, choose a month")).ToBeVisibleAsync();
+        await Expect(Button("June 2024, choose a month")).ToBeAttachedAsync();
+        await Expect(Day(page, "Wednesday, May 1, 2024")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Title_ShouldKeepFocusInTheCalendar_WhenTheKeysPickAMonthOrEscape(string browser)
     {
         var page = await OpenWithCalendarAsync(browser);
+        var july = Calendar(page).GetByRole(AriaRole.Button, new() { Name = "July 2026, choose a month" });
+        var months = Calendar(page).Locator("[data-part=month]:focus");
 
-        await Calendar(page).GetByRole(AriaRole.Button, new() { Name = "All of August" }).ClickAsync();
+        await july.PressAsync("Enter");
+        await Expect(months).ToHaveAttributeAsync("data-date", "2026-07-01");
+        await page.Keyboard.PressAsync("ArrowRight");
+        await Expect(months).ToHaveAttributeAsync("data-date", "2026-08-01");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(Day(page, "Monday, August 3, 2026")).ToBeFocusedAsync();
+
+        await july.PressAsync("Enter");
+        await Expect(months).ToHaveAttributeAsync("data-date", "2026-07-01");
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(Calendar(page)).ToBeHiddenAsync();
+        await Expect(Picker(page).GetByRole(AriaRole.Button, new() { Name = "Choose dates" })).ToBeFocusedAsync();
+        await Expect(page.GetByTestId("trip")).ToHaveTextAsync("2026-06-03 to 2026-06-10");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Title_ShouldChangeTheViewOnceAndPickNothing_WhenEnterIsHeld(string browser)
+    {
+        var page = await OpenWithCalendarAsync(browser);
+        await Calendar(page).GetByRole(AriaRole.Button, new() { Name = "July 2026, choose a month" }).FocusAsync();
+
+        await HoldEnterAsync(page);
+        await Expect(Calendar(page).Locator("[data-part=month]:focus")).ToHaveAttributeAsync("data-date", "2026-07-01");
+        await HoldEnterAsync(page);
+
+        await Expect(Calendar(page).Locator("[data-part=day]:focus")).ToBeVisibleAsync();
+        await Expect(Calendar(page)).Not.ToHaveAttributeAsync("data-anchor", new Regex(".+"));
+        await Expect(page.GetByTestId("trip")).ToHaveTextAsync("2026-06-03 to 2026-06-10");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Preset_ShouldCommitItsRangeAndClose_WhenChosen(string browser)
+    {
+        var page = await OpenAsync(browser, "/date-range");
+
+        await page.Tb().DateRangePicker("Trip dates").ChoosePresetAsync("All of August");
 
         await Expect(Calendar(page)).ToBeHiddenAsync();
         await Expect(page.GetByTestId("trip")).ToHaveTextAsync("2026-08-01 to 2026-08-31");

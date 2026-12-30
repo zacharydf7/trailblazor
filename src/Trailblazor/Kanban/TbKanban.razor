@@ -64,7 +64,7 @@
                 }
                 @if (Collapsible)
                 {
-                    <TbIconButton Icon="@(collapsed ? BuiltInIcons.ChevronEnd : BuiltInIcons.ChevronStart)"
+                    <TbIconButton Icon="@(collapsed ? ExpandIcon : CollapseIcon)"
                                   Size="Size.Small" Variant="Variant.Text" AriaLabel="@ToggleLabel(column)"
                                   aria-expanded="@(collapsed ? "false" : "true")"
                                   aria-controls="@(collapsed ? null : cardsId)" data-part="collapse"

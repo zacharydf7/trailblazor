@@ -312,6 +312,7 @@ public partial class ExampleCatalogTests
         ["Avatar"] = ["chat"],
         ["Button"] = ["icon-button", "tabs", "app-shell"],
         ["Checkbox"] = ["switch"],
+        ["DateRangePicker"] = ["date-picker", "date-time-picker"],
         ["Dialog"] = ["drawer"],
         ["NavMenu"] = ["app-shell"],
         ["Pagination"] = ["data-grid"],

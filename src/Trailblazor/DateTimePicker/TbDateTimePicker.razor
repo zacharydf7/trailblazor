@@ -24,6 +24,11 @@
                                   @attributes="context.Attributes" aria-describedby="@ClearDescribedBy" />
                 </Trigger>
                 <ChildContent>
+                    @if (Presets is { Count: > 0 })
+                    {
+                        @CalendarPopup.Presets(this, PresetsLabel, Presets, preset => preset.Label, IsOff,
+                            ChoosePresetAsync)
+                    }
                     @* The calendar here only shows and picks; the picker is the form's field, so the form's cascades
                        stop and the picker checks the date. The popover's dialog names it, its grid takes focus as it
                        opens, and each closing shows the chosen date again for the next opening. *@

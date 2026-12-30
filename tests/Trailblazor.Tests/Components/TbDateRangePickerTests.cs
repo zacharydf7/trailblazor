@@ -426,15 +426,91 @@ public class TbDateRangePickerTests : BunitContext
     }
 
     [Fact]
-    public void Preset_ShouldRaiseItsRange_WhenChosen()
+    public async Task Preset_ShouldRaiseItsRange_WhenChosen()
     {
         var july = new DateRange<DateOnly>(new DateOnly(2026, 7, 1), new DateOnly(2026, 7, 7));
         var cut = RenderPicker(June3To10, parameters => parameters
             .Add(picker => picker.Presets, [new DateRangePreset<DateOnly>("First week of July", july)]));
 
-        cut.Find("[data-part=preset]").Click();
+        await cut.Tb().DateRangePicker("Trip dates").ChoosePresetAsync("First week of July");
 
         Assert.Equal([july], _changes);
+    }
+
+    [Theory]
+    [InlineData(0, "2024-02-01", "2024-02-03")]
+    [InlineData(1, "2024-01-01", "2024-02-03")]
+    public async Task Title_ShouldPutThePickedMonthInItsPlace_WhenTheMonthIsYearsAway(int place, string first,
+        string focused)
+    {
+        var months = new List<DateOnly?>();
+        var cut = RenderPicker(June3To10, parameters => parameters
+            .Add(picker => picker.MonthChanged, (DateOnly? month) => months.Add(month)));
+        months.Clear();
+
+        await cut.FindAll("[data-part=title]")[place].ClickAsync(new());
+        Assert.Empty(cut.FindAll(".tb-date-range__month"));
+        await cut.Find(".tb-calendar [data-part=title]").ClickAsync(new());
+        await cut.Find("[data-part=year][data-date='2024-01-01']").ClickAsync(new());
+        await cut.Find("[data-part=month][data-date='2024-02-01']").ClickAsync(new());
+
+        Assert.Equal([DateOnly.Parse(first, CultureInfo.InvariantCulture)], months);
+        Assert.Equal(2, cut.FindAll(".tb-date-range__month").Count);
+        Assert.Equal(focused, cut.Find("[data-part=day][tabindex='0']").GetAttribute("data-date"));
+        Assert.Empty(_changes);
+    }
+
+    [Fact]
+    public async Task Title_ShouldKeepTheFirstDayPicked_WhenTheLastDaysMonthIsPickedFromTheYear()
+    {
+        var cut = RenderPicker(June3To10);
+        await cut.Find("[data-date='2026-06-20']").ClickAsync(new());
+
+        await cut.FindAll("[data-part=title]")[1].ClickAsync(new());
+        await cut.Find("[data-part=month][data-date='2026-12-01']").ClickAsync(new());
+        await cut.Find("[data-date='2026-12-05']").ClickAsync(new());
+
+        Assert.Equal([new DateRange<DateOnly>(new DateOnly(2026, 6, 20), new DateOnly(2026, 12, 5))], _changes);
+    }
+
+    [Fact]
+    public async Task Title_ShouldOfferOnlyTheMonthsThatCanBeChosen_WhenMinAndMaxAreSet()
+    {
+        var cut = RenderPicker(June3To10, parameters => parameters.Add(picker => picker.Min, new DateOnly(2026, 3, 15))
+            .Add(picker => picker.Max, new DateOnly(2026, 8, 2)));
+
+        await cut.Find("[data-part=title]").ClickAsync(new());
+
+        Assert.Equal(["2026-03-01", "2026-04-01", "2026-05-01", "2026-06-01", "2026-07-01", "2026-08-01"],
+            cut.FindAll("[data-part=month]:not([aria-disabled=true])").Select(month => month.GetAttribute("data-date")));
+        Assert.Equal("2026-06-01", cut.Find("[data-part=month][tabindex='0']").GetAttribute("data-date"));
+        Assert.Empty(cut.FindAll("[aria-selected=true]"));
+    }
+
+    [Fact]
+    public async Task Title_ShouldShowTheTwoMonthsAgain_WhenThePickerClosesOnTheYear()
+    {
+        var (_, events) = SetUpScript();
+        var cut = RenderPicker(June3To10);
+        await cut.InvokeAsync(() => events().OnToggle(true));
+        await cut.Find("[data-part=title]").ClickAsync(new());
+
+        await cut.InvokeAsync(() => events().OnToggle(false));
+
+        Assert.Equal(["June 2026", "July 2026"], cut.FindAll("[data-part=month] [data-part=title]")
+            .Select(title => title.TextContent.Trim()));
+    }
+
+    [Fact]
+    public void Title_ShouldBeAButtonNamedForWhatItDoes_WhenShown()
+    {
+        var cut = RenderPicker(June3To10, parameters => parameters
+            .Add(picker => picker.Labels, new() { Calendar = new() { ChooseMonth = "{0}, pick another" } }));
+
+        Assert.Equal(["June 2026, pick another", "July 2026, pick another"],
+            cut.FindAll("[data-part=title]").Select(title => title.GetAttribute("aria-label")));
+        Assert.Equal("June 2026", cut.Find($"#{cut.Find("table").GetAttribute("aria-labelledby")}").TextContent);
+        Assert.Equal("June 2026", cut.Find("[data-part=panel] [aria-live=polite]").TextContent);
     }
 
     [Fact]
@@ -758,6 +834,7 @@ public class TbDateRangePickerTests : BunitContext
         var handle = module.SetupModule("createDateRangePicker", _ => true);
         handle.Setup<DateOnly?>("today").SetResult(null);
         handle.SetupVoid("setOpen", _ => true).SetVoidResult();
+        handle.SetupVoid("focusCurrent").SetVoidResult();
         return (handle, () => ((DotNetObjectReference<DateRangePickerEvents>)module
             .Invocations["createDateRangePicker"].Single().Arguments[1]!).Value);
     }

@@ -16,6 +16,9 @@ namespace Trailblazor;
 /// <typeparam name="TEvent">The type of the events.</typeparam>
 public partial class TbScheduler<TEvent> : IAsyncDisposable
 {
+    private static readonly Icon PreviousIcon = BuiltInIcons.ChevronStart with { MirrorsInRightToLeft = true };
+    private static readonly Icon NextIcon = BuiltInIcons.ChevronEnd with { MirrorsInRightToLeft = true };
+
     private static readonly IReadOnlyList<SchedulerView> AllViews =
         [SchedulerView.Day, SchedulerView.Week, SchedulerView.WorkWeek, SchedulerView.Month, SchedulerView.Agenda];
 

@@ -133,6 +133,7 @@ Familiar apps: Excel and Google Sheets charts, Grafana panels, Highcharts' acces
 - [x] A chart that isn't zoomable has no zoom buttons, and on a static page a zoomable chart has none either and shows the app's `View`. `TbChartZoomTests.Buttons_ShouldBeLeftOut_WhenTheChartIsNotZoomable`, `TbChartZoomTests.Buttons_ShouldBeLeftOutAndTheAppsViewShown_WhenThePageIsStatic`
 - [x] A zoomable axis on a scale that isn't continuous, a backward `View` and a `View` of the wrong kind throw. `TbChartZoomTests.Axis_ShouldThrow_WhenZoomableOnAnEvenScaleOrGivenABackwardView`, `TbChartZoomTests.Chart_ShouldThrow_WhenTheViewIsOfDatesAndTheItemsAreNumbers`
 - [x] With a `TelemetryName`, each change of the view counts `zoom`, with the input `keyboard` for a key or a button pressed with Enter or Space, and `pointer` otherwise. `TelemetryNameTests.Chart_ShouldCountZoomsWithTheirInput_WhenItIsZoomableAndHasATelemetryName`
+- [x] In right-to-left text, the chevrons that move a zoomed chart back and forward are mirrored. `TbChartZoomTests.Buttons_ShouldMirrorTheChevronsThatMove_WhenShown`
 
 ## Touch
 

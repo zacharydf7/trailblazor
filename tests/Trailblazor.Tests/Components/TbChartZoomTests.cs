@@ -36,6 +36,15 @@ public class TbChartZoomTests : BunitContext
     }
 
     [Fact]
+    public void Buttons_ShouldMirrorTheChevronsThatMove_WhenShown()
+    {
+        var cut = RenderChart();
+
+        Assert.All((string[])["move-back", "move-forward"],
+            part => Assert.Contains("tb-icon--mirrored", cut.Find($"[data-part={part}] .tb-icon").ClassList));
+    }
+
+    [Fact]
     public void ZoomIn_ShouldShowHalfTheScaleAroundItsMiddleAndOnlyItsItems_WhenClicked()
     {
         ChartView? bound = null;

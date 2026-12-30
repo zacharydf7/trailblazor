@@ -93,6 +93,11 @@ public partial class TbDatePicker<[DynamicallyAccessedMembers(DynamicallyAccesse
     [Parameter]
     public string? Placeholder { get; set; }
 
+    /// <summary>Ready-made dates shown beside the calendar, such as "Today" and "Next week". One that can't be chosen is
+    /// turned off. With <see cref="Pick"/>, a preset chooses the month or the year its date is in.</summary>
+    [Parameter]
+    public IReadOnlyList<DatePreset<TDate>>? Presets { get; set; }
+
     /// <summary>Shows a button that clears the date.</summary>
     [Parameter]
     public bool Clearable { get; set; }
@@ -120,8 +125,9 @@ public partial class TbDatePicker<[DynamicallyAccessedMembers(DynamicallyAccesse
 
     private DateOnly? Chosen => Value is { } value ? ToDate(value) : null;
 
-    private protected override Task ValueDeliveredAsync(TDate? value) =>
-        _calendar?.ShowDateAsync(Chosen, DefaultMonth) ?? Task.CompletedTask;
+    private protected override Task ValueDeliveredAsync(TDate? value) => ShowChosenAsync();
+
+    private Task ShowChosenAsync() => _calendar?.ShowDateAsync(Chosen, DefaultMonth) ?? Task.CompletedTask;
 
     private static readonly IReadOnlyDictionary<string, object> GridAttributes =
         new Dictionary<string, object> { ["data-tb-popover-focus"] = "" };
@@ -173,6 +179,15 @@ public partial class TbDatePicker<[DynamicallyAccessedMembers(DynamicallyAccesse
     {
         await SetValueAsync(Keep(ToDate(date), Value));
         await SetOpenAsync(false);
+    }
+
+    private bool IsOff(DatePreset<TDate> preset) => Disabled || ReadOnly || IsUnavailable(ToDate(preset.Value));
+
+    private async Task ChoosePresetAsync(DatePreset<TDate> preset)
+    {
+        await PickAsync(FromDate<TDate>(Picked(Pick, ToDate(preset.Value), MinDate)));
+        // A preset for the date already chosen changes nothing, but the user may have moved the calendar elsewhere.
+        await ShowChosenAsync();
     }
 
     /// <inheritdoc />
@@ -232,6 +247,7 @@ public partial class TbDatePicker<[DynamicallyAccessedMembers(DynamicallyAccesse
     private DateOnly MinDate => Min is { } min ? ToDate(min) : DateOnly.MinValue;
 
     private string OpenLabel => Labels.Open ?? Localizer[TbStrings.DatePickerOpen];
+    private string PresetsLabel => Labels.Presets ?? Localizer[TbStrings.DateRangePickerPresets];
     private string ClearLabel => Labels.Clear ?? Localizer[TbStrings.DatePickerClear];
     private string BadDateLabel => Labels.BadDate ?? Localizer[TbStrings.DatePickerBadDate];
     private string UnavailableLabel => Labels.Unavailable ?? Localizer[TbStrings.DatePickerUnavailable];

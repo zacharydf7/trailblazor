@@ -2,7 +2,8 @@
 @using System.Globalization
 
 <TbStack Gap="4">
-    <TbDatePicker TDate="DateOnly" Label="Start date" @bind-Value="_start" Culture="ShownCulture" />
+    <TbDatePicker TDate="DateOnly" Label="Start date" @bind-Value="_start" Culture="ShownCulture"
+                  Presets="_presets" Min="new DateOnly(2026, 1, 1)" />
     <output data-testid="start">@(_start?.ToString("yyyy-MM-dd") ?? "none")</output>
     @* Its calendar button is named for a month, so it doesn't share the other's name. *@
     <TbDatePicker TDate="DateOnly" Label="Start month" @bind-Value="_month" Culture="ShownCulture"
@@ -13,6 +14,9 @@
 @code {
     private DateOnly? _start = new DateOnly(2026, 6, 3);
     private DateOnly? _month;
+
+    private readonly IReadOnlyList<DatePreset<DateOnly>> _presets =
+        [new("First of July", new(2026, 7, 1)), new("Last winter", new(2025, 12, 21))];
 
     // A test can show the dates in another culture, such as ?dates=th-TH.
     [SupplyParameterFromQuery(Name = "dates")]

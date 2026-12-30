@@ -89,6 +89,19 @@ public class DatePickerTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ChoosePresetAsync_ShouldChooseItsDateAndClose_WhenThePresetIsOn(string browser)
+    {
+        var page = await OpenAsync(browser, "/date-picker");
+        var picker = page.Tb().DatePicker("Start date");
+
+        await picker.ChoosePresetAsync("First of July");
+
+        await Expect(page.GetByTestId("start")).ToHaveTextAsync("2026-07-01");
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Choose a date" })).ToBeFocusedAsync();
+        await Assert.ThrowsAsync<InvalidOperationException>(() => picker.ChoosePresetAsync("Last winter"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ChooseAsync_ShouldTypeTheMonth_WhenThePickerPicksMonths(string browser)
     {
         var page = await OpenAsync(browser, "/date-picker");

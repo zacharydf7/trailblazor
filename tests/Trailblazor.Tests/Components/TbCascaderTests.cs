@@ -55,6 +55,16 @@ public class TbCascaderTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldMirrorTheChevronOfAChoiceThatOpensAList_WhenCalled()
+    {
+        var cut = RenderPlaces();
+
+        var icons = cut.FindAll("[role=option] .tb-cascader__more");
+        Assert.Equal(3, icons.Count);
+        Assert.All(icons, icon => Assert.Contains("tb-icon--mirrored", icon.ClassList));
+    }
+
+    [Fact]
     public void Render_ShouldShowNoChevron_WhenRenderedStatically()
     {
         SetRendererInfo(new RendererInfo("Static", isInteractive: false));

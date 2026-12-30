@@ -27,6 +27,10 @@ public sealed record DateTimePickerLabels
     /// app's text.</summary>
     public CalendarLabels? Calendar { get; init; }
 
+    /// <summary>Names the group of presets. Leave it null for the app's text for
+    /// <see cref="TbStrings.DateRangePickerPresets"/>.</summary>
+    public string? Presets { get; init; }
+
     /// <summary>Names the button that clears the date and time. Leave it null for the app's text for
     /// <see cref="TbStrings.DatePickerClear"/>.</summary>
     public string? Clear { get; init; }

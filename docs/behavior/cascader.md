@@ -22,6 +22,7 @@ Familiar apps: the country, region and city pickers on shipping forms, Ant Desig
 - [x] A disabled choice can't be opened or chosen. `TbCascaderTests.Pick_ShouldDoNothing_WhenTheChoiceIsDisabled`
 - [x] Moving the pointer over a choice makes it the active one, and a pointer that rests over a list leaves the active choice to the keys when the list scrolls under it: a move that the browser sends for the scroll, with the pointer where it was, is left alone, such as the one WebKit sends a moment after a scroll. A move straight across to the next list is the pointer's own. `RestingPointerTests.Cascader_ShouldLeaveTheActiveOptionToTheKeys_WhenItsListScrollsUnderARestingPointer`, `RestingPointerTests.Cascader_ShouldFollowThePointer_WhenItMovesStraightAcrossToTheNextList`
 - [x] The pointer's place is kept for each window and each kind of pointer, so a pointer that rests over the list is still known to rest after a move elsewhere: by a finger while the mouse rests, or in another of the app's windows where each window has a pointer of its own, as in a test browser. The lists share the script that keeps it. `resting-pointer.js`, `RestingPointerTests.Autocomplete_ShouldLeaveTheActiveOptionToTheKeys_WhenAnotherPointerMovedInAnotherWindowSince`
+- [x] In right-to-left text, the chevron on a choice that opens a list mirrors, so it points at that list. `TbCascaderTests.Render_ShouldMirrorTheChevronOfAChoiceThatOpensAList_WhenCalled`
 
 ## Touch
 

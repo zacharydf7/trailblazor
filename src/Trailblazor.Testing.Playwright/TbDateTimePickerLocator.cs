@@ -80,6 +80,16 @@ public sealed class TbDateTimePickerLocator(ILocator scope, ILocator field) : Tb
             new Regex($"^{chosen.ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture)}"));
     }
 
+    /// <summary>Opens the calendar, clicks the preset with this text and waits until the field has taken it, the app's
+    /// <c>ValueChanged</c> has run and the calendar has closed. Throws for a preset that is turned off, for a statically
+    /// rendered field, and for a read-only or disabled one.</summary>
+    public async Task ChoosePresetAsync(string label)
+    {
+        await FoundAsync();
+        var staticBox = StaticBox;
+        await Dates.ChoosePresetAsync(await staticBox.CountAsync() > 0 ? staticBox : DateInput, label);
+    }
+
     /// <summary>Types this text in the date box as it is, leaves the box and waits until the field has taken it, so a
     /// test can enter text the field can't read and see its error; the time is left unchanged. For a date in another
     /// month, it also waits until the app's <c>MonthChanged</c> has run. A statically rendered field throws, and so

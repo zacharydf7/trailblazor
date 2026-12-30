@@ -1,0 +1,14 @@
+<TbDatePicker TDate="DateOnly" Label="Gear due back" @bind-Value="_due" Min="Today" Presets="_presets" />
+
+@code {
+    private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
+
+    private readonly IReadOnlyList<DatePreset<DateOnly>> _presets =
+    [
+        new("Today", Today),
+        new("Tomorrow", Today.AddDays(1)),
+        new("In a week", Today.AddDays(7)),
+    ];
+
+    private DateOnly? _due;
+}

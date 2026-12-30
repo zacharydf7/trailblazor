@@ -40,14 +40,21 @@ public sealed class TbDateTimePickerDriver : TbFieldDriver
         }
     }
 
+    /// <summary>Chooses the preset with this text, as clicking it in the calendar does. Throws for a preset the field
+    /// doesn't have or has turned off, on a static page, and when the field is read-only or disabled.</summary>
+    public Task ChoosePresetAsync(string label) => Dates.ChoosePresetAsync(DateBox(), label);
+
     /// <summary>Types this text in the date box as it is and commits it, as leaving the box does, so a test can enter
     /// text the field can't read and see its error; the time is left unchanged. On a static page, or when the field
     /// is read-only or disabled, this throws.</summary>
     public async Task EnterAsync(string text)
     {
-        var group = _find();
-        var dateInput = group.QuerySelector("[data-part=date-input]")!;
-        Dates.ThrowIfStaticOrLocked(group.HasAttribute("data-static") ? group : dateInput);
+        var dateInput = DateBox();
+        Dates.ThrowIfStaticOrLocked(dateInput);
         await dateInput.ChangeAsync(new ChangeEventArgs { Value = text });
     }
+
+    // On a static page, the browser's own date and time box stands in for it.
+    private IElement DateBox() => _find() is var picker && picker.HasAttribute("data-static") ? picker
+        : picker.QuerySelector("[data-part=date-input]")!;
 }

@@ -38,6 +38,17 @@ public class TbKanbanTests : BunitContext
     }
 
     [Fact]
+    public void Collapse_ShouldMirrorItsChevron_WhenTheColumnIsOpenOrCollapsed()
+    {
+        var cut = RenderBoard(parameters => parameters.Add(board => board.Collapsible, true)
+            .Add(board => board.CollapsedColumns, ["done"]));
+
+        var icons = cut.FindAll("[data-part=collapse] .tb-icon");
+        Assert.Equal(3, icons.Count);
+        Assert.All(icons, icon => Assert.Contains("tb-icon--mirrored", icon.ClassList));
+    }
+
+    [Fact]
     public async Task MoveToColumn_ShouldRaiseOnMoveBetweenTheColumns_WhenACardMovesToAnother()
     {
         var cut = RenderBoard();

@@ -16408,6 +16408,10 @@ public static class ExampleCatalog
                     + "[calendar](components/calendar#week-numbers), and `FirstDayOfWeek` starts them on a day other "
                     + "than the culture's.",
                     typeof(DatePickerExample)),
+                new("presets", "Presets", "`Presets` adds ready-made dates beside the calendar, each a `DatePreset` "
+                    + "with its text and its date. Choosing one sets the date and closes the calendar. One that `Min`, "
+                    + "`Max` or `IsDateDisabled` rules out is off. With `Pick`, a preset chooses the month or the year "
+                    + "its date is in.", typeof(DatePickerPresetsExample)),
                 new("limits", "Dates that can't be chosen", "`Min`, `Max` and `IsDateDisabled` set which dates can be "
                     + "chosen. Typing any other date shows a message and leaves `Value` as it was, so the box can show "
                     + "a date the value doesn't hold. Before acting on the date, such as on a submit, check the "
@@ -16443,7 +16447,7 @@ public static class ExampleCatalog
                     + "box can't be edited and the calendar button turns off. `Disabled` takes the field out of the tab "
                     + "order and the post.", typeof(DatePickerStatesExample)),
             ],
-            Api = [typeof(TbDatePicker<>), typeof(DatePickerLabels), typeof(FieldClasses)],
+            Api = [typeof(TbDatePicker<>), typeof(DatePreset<>), typeof(DatePickerLabels), typeof(FieldClasses)],
             Keyboard =
             [
                 new(["Enter", "Space"], "Opens the calendar with focus on the chosen date or, while the field is "
@@ -16455,8 +16459,8 @@ public static class ExampleCatalog
                 new(["Enter", "Space"], "Picks the day, or the month or year with `Pick`, closes the calendar and "
                     + "returns focus to the button.") { When = "In the calendar" },
                 new(["Escape"], "Closes the calendar without changing the date.") { When = "In the calendar" },
-                new(["Tab"], "Moves through the calendar's controls, and closes it as focus leaves.")
-                    { When = "In the calendar" },
+                new(["Tab"], "Moves through the calendar's controls, and closes it as focus leaves. With `Presets`, "
+                    + "Shift+Tab goes back to them.") { When = "In the calendar" },
             ],
             Labeling =
             [
@@ -16466,6 +16470,7 @@ public static class ExampleCatalog
                     + "say \"Choose a month\" for a field with `Pick`. The button is described by the field's label, "
                     + "so a form with several pickers has buttons a screen reader can tell apart.",
                 "The clear button is named \"Clear\", or `Labels.Clear`, and is also described by the field's label.",
+                "The presets are a group named \"Presets\", or by `Labels.Presets`.",
             ],
             Announcements =
             [
@@ -16481,6 +16486,8 @@ public static class ExampleCatalog
             ],
             AppDuties =
             [
+                "Work out presets such as \"Today\" in the user's time zone. On a server, `DateTime.Today` is the "
+                    + "server's day; see [time zones](guides/time-zones).",
                 "A `Placeholder` replaces the format shown in the empty box, but the box still reads dates only in that "
                     + "format, so give the format in `HelperText`.",
                 "Purely visual content in `DayTemplate`, such as a dot, needs words for screen readers too, for "
@@ -16501,17 +16508,19 @@ public static class ExampleCatalog
                     + "a day, even with `Pick`, and the day it posts is kept.",
                 "On the server, a static form's post is checked against `Min`, `Max` and `IsDateDisabled`, unless the "
                     + "field is read-only. With `Pick`, only its month or year is checked, against `Min` and `Max`.",
-                "`DayTemplate`, `DefaultMonth` and `MonthChanged` wait for the interactive calendar.",
+                "`Presets`, `DayTemplate`, `DefaultMonth` and `MonthChanged` wait for the interactive calendar.",
             ],
             Ready = new("[data-part=trigger]", "the button that opens the calendar"),
             Target = new("textbox", "Trip start"),
-            Blocks = ["tb-field"],
+            Blocks = ["tb-field", "tb-date-range"],
             DataParts =
             [
                 .. FieldParts,
                 new("input", "The box the date is typed in."),
                 new("clear", "The button that clears the date."),
                 new("popover", "The calendar button and the calendar it opens."),
+                new("presets", "The list of presets."),
+                new("preset", "One preset."),
             ],
             Scenario = new("value", "it chooses a date and clears the field, and checks the value the app has after "
                 + "each."),
@@ -16527,6 +16536,8 @@ public static class ExampleCatalog
                 "With `Pick`, `ChooseAsync` types the month or the year in the field's format, and the field holds "
                     + "its first day, or the first day `Min` allows.",
                 "`ValueAsync()`, or `Value` in bUnit, reads the date, and `ChooseAsync(null)` clears it.",
+                "`ChoosePresetAsync(\"Tomorrow\")` chooses a preset by its text, in both packages. It throws for a "
+                    + "preset that is off.",
                 "`EnterAsync(\"31/31/2026\")` types text as it is in either package, so a test can see the field's "
                     + "error for a date it can't read.",
                 "`@bind-Open` opens the calendar from code, so a test can check it without pressing its button.",
@@ -17040,6 +17051,10 @@ public static class ExampleCatalog
                     + "- `ShowWeekNumbers` numbers the calendar's weeks, as on the "
                     + "[calendar](components/calendar#week-numbers).",
                     typeof(DateTimePickerExample)),
+                new("presets", "Presets", "`Presets` adds ready-made dates and times beside the calendar, each a "
+                    + "`DatePreset` with its text and its value. Choosing one sets both boxes and closes the calendar. "
+                    + "One that `Min`, `Max`, `IsDateDisabled` or `IsTimeDisabled` rules out is off.",
+                    typeof(DateTimePickerPresetsExample)),
                 new("limits", "Earliest, latest and steps", "`Min` and `Max` set the earliest and latest moments; a "
                     + "value outside them shows a message, and the calendar marks the days outside them as "
                     + "unavailable. `IsDateDisabled` rules out whole days; a value your app sets on one shows a "
@@ -17078,7 +17093,7 @@ public static class ExampleCatalog
                     + "boxes can't be edited and the calendar button turns off. `Disabled` takes the field out of the "
                     + "tab order and the post.", typeof(DateTimePickerStatesExample)),
             ],
-            Api = [typeof(TbDateTimePicker<>), typeof(DateTimePickerLabels), typeof(FieldClasses)],
+            Api = [typeof(TbDateTimePicker<>), typeof(DatePreset<>), typeof(DateTimePickerLabels), typeof(FieldClasses)],
             Keyboard =
             [
                 new(["Tab"], "Moves from the date box to the calendar button, then to the time box.")
@@ -17091,6 +17106,8 @@ public static class ExampleCatalog
                 new(["Enter", "Space"], "Picks the day, keeps the time, closes the calendar and returns focus to the "
                     + "button.") { When = "In the calendar" },
                 new(["Escape"], "Closes the calendar without changing the date.") { When = "In the calendar" },
+                new(["Tab"], "Moves through the calendar's controls, and closes it as focus leaves. With `Presets`, "
+                    + "Shift+Tab goes back to them.") { When = "In the calendar" },
                 new(["Down"], "Opens the list of times on the chosen time, or the first listed time after it; with "
                     + "none chosen, on the first time.") { When = "In the time box, list closed" },
                 new(["Alt+Down"], "Opens the list without moving into it.") { When = "In the time box, list closed" },
@@ -17113,6 +17130,7 @@ public static class ExampleCatalog
                 "The calendar button and the calendar are named \"Choose a date\", or by `Labels.Open`, and the "
                     + "button is described by the field's label.",
                 "The clear button is named \"Clear\", or `Labels.Clear`, and is also described by the field's label.",
+                "The presets are a group named \"Presets\", or by `Labels.Presets`.",
                 "The time box is a combobox that controls its list of times, which is named like the box. The time "
                     + "in focus in the list is its active descendant, so focus never leaves the box.",
                 "The clock button is named \"Choose a time\", or by `Labels.OpenTimes`, is described by the field's "
@@ -17137,6 +17155,8 @@ public static class ExampleCatalog
             ],
             AppDuties =
             [
+                "Work out presets such as \"Today\" in the user's time zone. On a server, `DateTime.Today` is the "
+                    + "server's day; see [time zones](guides/time-zones).",
                 "For a `DateTimeOffset`, give the app the user's time zone, as the [time zones "
                     + "guide](guides/time-zones) shows, or set the picker's own `TimeZone`. Without either, it uses the "
                     + "local zone of the app's `TimeProvider`, which on a server is the server's.",
@@ -17172,11 +17192,11 @@ public static class ExampleCatalog
                     + "offset. That box takes `Min`, `Max` and `Step` but not `IsDateDisabled` or `IsTimeDisabled`.",
                 "On the server, a static form's post is checked against `Min`, `Max`, `IsDateDisabled` and "
                     + "`IsTimeDisabled`, unless the field is read-only.",
-                "`DayTemplate`, `DefaultMonth` and `MonthChanged` wait for the interactive calendar.",
+                "`Presets`, `DayTemplate`, `DefaultMonth` and `MonthChanged` wait for the interactive calendar.",
             ],
             Ready = new("[data-part=trigger]", "the button that opens the calendar"),
             Target = new("group", "Guided hike starts"),
-            Blocks = ["tb-field", "tb-select"],
+            Blocks = ["tb-field", "tb-select", "tb-date-range"],
             DataParts =
             [
                 .. FieldParts,
@@ -17188,6 +17208,8 @@ public static class ExampleCatalog
                 new("toggle", "The clock button that opens and closes the list of times."),
                 new("clear", "The button that clears the date and time."),
                 new("popover", "The calendar button and the calendar it opens."),
+                new("presets", "The list of presets."),
+                new("preset", "One preset."),
                 new("input", "The browser's own date and time box, shown before the page is interactive."),
             ],
             Scenario = new("value", "it chooses a date and a time and checks the value and what the app shows."),
@@ -17208,6 +17230,8 @@ public static class ExampleCatalog
                     + "error.",
                 "`ChooseAsync` types the time rather than picking it, so it also takes one the list leaves out, and a "
                     + "test can check the message.",
+                "`ChoosePresetAsync(\"In a week\")` chooses a preset by its text, in both packages. It throws for a "
+                    + "preset that is off.",
                 "`@bind-Open` opens the calendar from code.",
             ],
         },
@@ -17227,7 +17251,7 @@ public static class ExampleCatalog
             Related = ["text-field", "form"],
             Pattern = new("date picker dialog",
                 "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/"),
-            RightToLeftKeys = "Left moves to the next day and Right to the previous one.",
+            RightToLeftKeys = "Left moves to the next day, month or year, and Right to the previous one.",
             Sections =
             [
                 new("try-it", "Try it", "Use the controls to see what each parameter does.",
@@ -17243,7 +17267,10 @@ public static class ExampleCatalog
                         ExampleControl.Switch(nameof(TbDateRangePicker<DateOnly>.ReadOnly))),
                 },
                 new("range-and-value", "Range and value", "`@bind-Value` holds a `DateRange`, with a `Start` and an "
-                    + "`End`. Dates can be typed in the boxes or picked in the calendar.",
+                    + "`End`. Dates can be typed in the boxes or picked in the calendar.\n\n"
+                    + "To reach a date far away, press a month's title to choose from its year's months, and press the "
+                    + "year there to choose from the decade's years. The month picked takes the place of the one whose "
+                    + "title was pressed.",
                     typeof(DateRangePickerExample)),
                 new("presets", "Presets", "`Presets` adds ready-made ranges beside the calendar.",
                     typeof(DateRangePickerPresetsExample)),
@@ -17314,9 +17341,11 @@ public static class ExampleCatalog
                 new(["Page Up", "Page Down"], "Changes the month.") { When = "In the calendar" },
                 new(["Shift+Page Up", "Shift+Page Down"], "Changes the year.") { When = "In the calendar" },
                 new(["Enter", "Space"], "Picks the day.") { When = "In the calendar" },
+                new(["Enter", "Space"], "Shows the months of its year and moves focus to them. The keys there work as "
+                    + "in a [calendar](components/calendar#accessibility).") { When = "On a month's title" },
                 new(["Escape"], "Closes the calendar and returns focus to the button.") { When = "In the calendar" },
-                new(["Tab"], "Moves through the calendar's controls, and closes it as focus leaves.")
-                    { When = "In the calendar" },
+                new(["Tab"], "Moves through the calendar's controls, and closes it as focus leaves. With `Presets`, "
+                    + "Shift+Tab goes back to them.") { When = "In the calendar" },
             ],
             Labeling =
             [
@@ -17326,6 +17355,9 @@ public static class ExampleCatalog
                     + "as a select's placeholder does.",
                 "The calendar is a `dialog` with a `grid` for each month. Each day is named by its full date and "
                     + "described by what `DayTemplate` adds to it, which screen readers hear after the date.",
+                "A month's title is a button named by the month and what it shows next, such as \"June 2026, choose a "
+                    + "month\", or by `Labels.Calendar.ChooseMonth`.",
+                "The presets are a group named \"Presets\", or by `Labels.Presets`.",
                 "The clear button is named \"Clear\" and the calendar button \"Choose dates\", or `Labels.Open`, and "
                     + "both are described by the field's label, so a screen reader says which field they belong to.",
             ],
@@ -17338,6 +17370,7 @@ public static class ExampleCatalog
                     + "`MaxDays` is set, such as \"The range must be at least 3 days long.\", and picking the end "
                     + "announces the range, such as \"Friday, June 12, 2026 to Monday, June 15, 2026\". Once the start "
                     + "is picked, the ends outside the length are `aria-disabled` like other days that can't be chosen.",
+                "Showing other months reads out the first one's title, such as \"June 2026\".",
                 "A validation message that appears as someone changes the dates is read out once, and a failed submit "
                     + "reads none out, as on a [text field](components/text-field).",
                 "An `Error` your app sets is read out once when it appears, even after a submit.",
@@ -17357,6 +17390,8 @@ public static class ExampleCatalog
             ],
             AppDuties =
             [
+                "Work out presets such as \"Today\" in the user's time zone. On a server, `DateTime.Today` is the "
+                    + "server's day; see [time zones](guides/time-zones).",
                 "A `StartPlaceholder` or `EndPlaceholder` replaces the format the box shows, and the box reads dates "
                     + "only in that format, so give it in `HelperText`.",
                 "With `MinDays` or `MaxDays`, the calendar only reads the rule out, so give it in `HelperText` too.",
@@ -17384,11 +17419,11 @@ public static class ExampleCatalog
                 "It shows the browser's own date boxes, so a static form still posts both dates. On the server they're "
                     + "checked as typed dates are, against `Min`, `Max`, `IsDateDisabled`, `MinDays` and `MaxDays`, "
                     + "unless the field is read-only.",
-                "`DayTemplate`, `DefaultMonth` and `MonthChanged` wait for the interactive calendar.",
+                "`Presets`, `DayTemplate`, `DefaultMonth` and `MonthChanged` wait for the interactive calendar.",
             ],
             Ready = new("[data-part=trigger]", "the button that opens the calendar"),
             Target = new("group", "Trip dates"),
-            Blocks = ["tb-field", "tb-date-range"],
+            Blocks = ["tb-field", "tb-date-range", "tb-calendar"],
             DataParts =
             [
                 .. FieldParts,
@@ -17401,7 +17436,8 @@ public static class ExampleCatalog
                 new("preset", "One preset range."),
                 new("previous-month", "The button that shows the month before."),
                 new("next-month", "The button that shows the month after."),
-                new("month", "One month of days."),
+                new("month", "One month of days, or one month in the months view."),
+                new("title", "The title button, which shows the year's months and then the decade's years."),
                 new("day", "One day."),
                 new("day-content", "The content `DayTemplate` adds to a day."),
                 new("week-heading", "The heading of a month's week numbers, with `ShowWeekNumbers`."),
@@ -17419,6 +17455,7 @@ public static class ExampleCatalog
                 "In bUnit, `cut.Tb().DateRangePicker(\"Trip dates\")` from `Trailblazor.Testing` has the same "
                     + "`ChooseAsync(start, end)`.",
                 "`RangeAsync()`, or `Range` in bUnit, reads both dates.",
+                "`ChoosePresetAsync(\"Next month\")` chooses a preset by its text, in both packages.",
                 "The field's boxes have `data-part=\"start-input\"` and `data-part=\"end-input\"`.",
                 "`EnterAsync(start, end)` types text as it is in each box, in either package, to test the field's "
                     + "errors; null leaves a box unchanged. `ErrorsAsync()`, or `Errors` in bUnit, then lists each "

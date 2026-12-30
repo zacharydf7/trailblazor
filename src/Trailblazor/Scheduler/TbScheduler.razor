@@ -18,10 +18,10 @@
     <div class="tb-scheduler__toolbar" data-part="toolbar">
         <TbButton Variant="Trailblazor.Variant.Outlined" Size="Size.Small" BusyWhileRunning="false" data-part="today"
                   OnClick="TodayAsync">@TodayLabel</TbButton>
-        <TbIconButton Icon="BuiltInIcons.ChevronStart" AriaLabel="@PreviousLabel" Size="Size.Small"
+        <TbIconButton Icon="PreviousIcon" AriaLabel="@PreviousLabel" Size="Size.Small"
                       Variant="Trailblazor.Variant.Text" BusyWhileRunning="false" data-part="previous"
                       OnClick="() => PageAsync(-1)" />
-        <TbIconButton Icon="BuiltInIcons.ChevronEnd" AriaLabel="@NextLabel" Size="Size.Small"
+        <TbIconButton Icon="NextIcon" AriaLabel="@NextLabel" Size="Size.Small"
                       Variant="Trailblazor.Variant.Text" BusyWhileRunning="false" data-part="next"
                       OnClick="() => PageAsync(1)" />
         <span class="tb-scheduler__title" data-part="title">@Title</span>

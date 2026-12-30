@@ -1,5 +1,7 @@
 using System.Globalization;
 using AngleSharp.Dom;
+using Bunit;
+using Microsoft.AspNetCore.Components.Web;
 
 namespace Trailblazor.Testing;
 
@@ -21,5 +23,18 @@ internal static class Dates
         }
 
         Typing.ThrowIfLocked(input, "a date");
+    }
+
+    // Clicks the preset with this text in the calendar of the field the box is in.
+    internal static Task ChoosePresetAsync(IElement box, string label)
+    {
+        ThrowIfStaticOrLocked(box);
+        var preset = box.Closest("[data-part=control]")!.QuerySelectorAll("[data-part=preset]")
+            .FirstOrDefault(each => each.TextContent.Trim() == label)
+            ?? throw new InvalidOperationException($"The field has no preset named \"{label}\".");
+        return Locks.IsLocked(preset)
+            ? throw new InvalidOperationException($"The preset \"{label}\" is turned off, since the field's limits, "
+                + "such as Min and Max, rule it out.")
+            : preset.ClickAsync(new MouseEventArgs());
     }
 }

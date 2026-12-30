@@ -124,6 +124,11 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
     [Parameter]
     public TimeZoneInfo? TimeZone { get; set; }
 
+    /// <summary>Ready-made dates and times shown beside the calendar, such as "Tomorrow at 9". One that can't be chosen
+    /// is turned off.</summary>
+    [Parameter]
+    public IReadOnlyList<DatePreset<TDateTime>>? Presets { get; set; }
+
     /// <summary>Shows a button that clears the date and time.</summary>
     [Parameter]
     public bool Clearable { get; set; }
@@ -214,8 +219,9 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
 
     private DateOnly? ChosenDate => Chosen is { } chosen ? DateOnly.FromDateTime(chosen) : null;
 
-    private protected override Task ValueDeliveredAsync(TDateTime? value) =>
-        _calendar?.ShowDateAsync(ChosenDate, DefaultMonth) ?? Task.CompletedTask;
+    private protected override Task ValueDeliveredAsync(TDateTime? value) => ShowChosenAsync();
+
+    private Task ShowChosenAsync() => _calendar?.ShowDateAsync(ChosenDate, DefaultMonth) ?? Task.CompletedTask;
 
     private string? DateText => _dateText ?? ChosenDate?.ToString(DateFormat, DateCulture);
 
@@ -414,6 +420,17 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
         await SetOpenAsync(false);
     }
 
+    private bool IsOff(DatePreset<TDateTime> preset) => Disabled || ReadOnly || ValueError(preset.Value) is not null;
+
+    private async Task ChoosePresetAsync(DatePreset<TDateTime> preset)
+    {
+        ClearTexts();
+        await CommitAsync(InZone(preset.Value));
+        await SetOpenAsync(false);
+        // A preset for the value already chosen changes nothing, but the user may have moved the calendar elsewhere.
+        await ShowChosenAsync();
+    }
+
     private async Task SetOpenAsync(bool open)
     {
         if (open != _open)
@@ -482,6 +499,7 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
     private string DateLabel => Labels.Date ?? Localizer[TbStrings.DateTimePickerDate];
     private string TimeLabel => Labels.Time ?? Localizer[TbStrings.DateTimePickerTime];
     private string OpenLabel => Labels.Open ?? Localizer[TbStrings.DatePickerOpen];
+    private string PresetsLabel => Labels.Presets ?? Localizer[TbStrings.DateRangePickerPresets];
     private string ClearLabel => Labels.Clear ?? Localizer[TbStrings.DatePickerClear];
     private string BadDateLabel => Labels.BadDate ?? Localizer[TbStrings.DatePickerBadDate];
     private string UnavailableLabel => Labels.Unavailable ?? Localizer[TbStrings.DatePickerUnavailable];

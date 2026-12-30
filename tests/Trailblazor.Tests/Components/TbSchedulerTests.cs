@@ -80,6 +80,15 @@ public sealed class TbSchedulerTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldMirrorThePreviousAndNextChevrons_WhenCalled()
+    {
+        var cut = RenderScheduler();
+
+        Assert.All((string[])["previous", "next"],
+            part => Assert.Contains("tb-icon--mirrored", cut.Find($"[data-part={part}] .tb-icon").ClassList));
+    }
+
+    [Fact]
     public void Render_ShouldShowMondayToFriday_WhenTheViewIsWorkWeek()
     {
         var cut = RenderScheduler(configure: parameters => parameters.Add(scheduler => scheduler.View,

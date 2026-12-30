@@ -205,6 +205,16 @@ public class DateTimePickerTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ChoosePresetAsync_ShouldChooseItsDateAndTime_WhenUsedFromTheTestingHelpers(string browser)
+    {
+        var page = await OpenAsync(browser, "/date-time-picker");
+
+        await page.Tb().DateTimePicker("Starts").ChoosePresetAsync("First of July at 9");
+
+        await Expect(page.GetByTestId("start")).ToHaveTextAsync("2026-07-01 09:00");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ValueAsync_ShouldWaitForTheInteractiveField_WhenThePageIsStillPrerendered(string browser)
     {
         var page = await OpenStaticAsync(browser, "/date-time-picker");

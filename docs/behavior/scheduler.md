@@ -66,6 +66,7 @@ Familiar apps: Google Calendar's day, week, month and schedule views, Outlook's 
 - [x] Dropping a dragged recurring event asks which events change before `CanMove`, and `OnMove` gets the choice with the series' event and the occurrence's `OriginalStart`. `TbSchedulerRecurrenceTests.DragAsync_ShouldAskTheScopeBeforeCanMoveAndPassItOn_WhenTheEventRepeats`, `SchedulerRecurrenceTests.DragAsync_ShouldAnswerTheQuestionAndSplitTheSeries_WhenGivenThisAndFollowing`
 - [x] `ItemMovable` keeps an event in place, `Resizable="false"` keeps every end, and a scheduler without `OnMove` marks nothing movable. `TbSchedulerMoveTests.MoveAsync_ShouldThrowAndMarkNothing_WhenItemMovableLeavesTheEventOut`, `TbSchedulerMoveTests.ResizeAsync_ShouldThrowAndDrawNoHandle_WhenResizableIsOff`, `TbSchedulerMoveTests.Render_ShouldMarkNothingMovable_WhenTheSchedulerHasNoOnMove`
 - [x] The toolbar's Today, Previous and Next buttons show the period with today, the one before and the one after, and its view buttons switch between the views in `Views`. `TbSchedulerTests.Today_ShouldShowThePeriodWithToday_WhenPressed`, `TbSchedulerTests.Next_ShouldShowTheNextWeekAndReadItOut_WhenPressed`, `TbSchedulerTests.Driver_ShouldPressPreviousUntilTheDateShowsAndSwitchViews_WhenAskedTo`, `TbSchedulerTests.Views_ShouldSwitchTheView_WhenAViewButtonIsPressed`
+- [x] In right-to-left text, the previous and next chevrons mirror. `TbSchedulerTests.Render_ShouldMirrorThePreviousAndNextChevrons_WhenCalled`
 
 ## Touch
 

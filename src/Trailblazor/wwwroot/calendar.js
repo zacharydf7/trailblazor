@@ -1,5 +1,6 @@
 import { addMonths, browserToday, createRangePreview, dayTarget, toDate, toIso } from './date-grid.js';
 import { callDotNet } from './dotnet-call.js';
+import { ignoreHeldKey } from './held-key.js';
 
 // Months and years sit in rows of four.
 const columns = 4;
@@ -30,7 +31,10 @@ function cellTarget(key, date, view) {
 
 // Moves focus to the grid's tab stop, which is rendered from the start, so it works before the script attaches.
 export function focusGrid(grid, preventScroll) {
-    grid?.querySelector('[data-date][tabindex="0"]')?.focus({ preventScroll });
+    if (grid) {
+        ignoreHeldKey(grid.ownerDocument);
+        grid.querySelector('[data-date][tabindex="0"]')?.focus({ preventScroll });
+    }
 }
 
 // Focus moves here among the cells on show (days, months or years); the server is told, and shows another month, year

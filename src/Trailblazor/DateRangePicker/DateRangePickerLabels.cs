@@ -27,6 +27,10 @@ public sealed record DateRangePickerLabels
     /// cref="TbStrings.DateRangePickerNextMonth"/>.</summary>
     public string? NextMonth { get; init; }
 
+    /// <summary>The words of a month's title, and of the months and years it opens. Leave it null for the app's
+    /// text.</summary>
+    public CalendarLabels? Calendar { get; init; }
+
     /// <summary>Names the group of presets. Leave it null for the app's text for <see
     /// cref="TbStrings.DateRangePickerPresets"/>.</summary>
     public string? Presets { get; init; }

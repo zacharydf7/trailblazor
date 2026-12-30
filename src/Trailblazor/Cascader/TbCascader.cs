@@ -12,6 +12,9 @@ namespace Trailblazor;
 public partial class TbCascader<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue>
     : IAsyncDisposable
 {
+    // Points at the list a choice opens, which is toward the end of the line in either direction.
+    private static readonly Icon MoreIcon = BuiltInIcons.ChevronEnd with { MirrorsInRightToLeft = true };
+
     private ElementReference _input;
     private ElementReference _popup;
     private string _text = "";

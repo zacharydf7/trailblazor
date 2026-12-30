@@ -19,6 +19,9 @@ public partial class TbChart<TItem>
     // The series colors the theme has; a ninth series starts over at the first, drawn differently.
     private const int Slots = 8;
 
+    private static readonly Icon MoveBackIcon = BuiltInIcons.ChevronStart with { MirrorsInRightToLeft = true };
+    private static readonly Icon MoveForwardIcon = BuiltInIcons.ChevronEnd with { MirrorsInRightToLeft = true };
+
     // The lines' drawing has this box however large the plot is, and is stretched to fit it.
     private static readonly string LinesBox = $"0 0 {ChartPath.Grid} {ChartPath.Grid}";
 

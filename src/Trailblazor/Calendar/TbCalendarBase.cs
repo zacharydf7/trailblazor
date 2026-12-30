@@ -395,6 +395,7 @@ public abstract partial class TbCalendarBase<[DynamicallyAccessedMembers(Dynamic
     // the commit waits for the app's MonthChanged too.
     internal Task ShowDateAsync(DateOnly? date, TDate? defaultMonth)
     {
+        _view = Deepest;
         _focus = Clamp(date ?? OpeningDate(defaultMonth, Today));
         return ReportMonthAsync();
     }

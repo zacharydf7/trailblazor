@@ -7,7 +7,7 @@ Familiar apps: the date ranges on flight and hotel booking sites, Google Analyti
 ## Keyboard
 
 - [x] Enter or Space on the calendar button opens the calendar, since it's a native popover button. `TbDateRangePicker.razor`
-- [x] An Enter held on the calendar button opens the calendar without picking a day. `DialogHeldEnterTests.DateRangePicker_ShouldOpenAndPickNothing_WhenEnterIsHeldOnItsCalendarButton`
+- [x] An Enter held on the calendar button opens the calendar without picking a day, and one held on a month's title, or on a month of the year it shows, changes the view once. `DialogHeldEnterTests.DateRangePicker_ShouldOpenAndPickNothing_WhenEnterIsHeldOnItsCalendarButton`, `DateRangePickerTests.Title_ShouldChangeTheViewOnceAndPickNothing_WhenEnterIsHeld`
 - [x] Left and Right move by a day, and Up and Down by a week. `DateRangePickerTests.Calendar_ShouldMoveByDayWeekAndMonthAndShowNewMonths_WhenKeysArePressed`
 - [x] Left and Right follow the reading direction. `DateRangePickerTests.Calendar_ShouldMoveToTheNextDayWithTheLeftArrow_WhenThePageIsRightToLeft`
 - [x] Home and End go to the start and end of the week. `DateRangePickerTests.Calendar_ShouldMoveByDayWeekAndMonthAndShowNewMonths_WhenKeysArePressed`
@@ -32,6 +32,7 @@ Familiar apps: the date ranges on flight and hotel booking sites, Google Analyti
 - [x] Hovering a later day previews the range. `DateRangePickerTests.Calendar_ShouldPreviewTheRange_WhenThePointerRestsOnALaterDay`
 - [x] Closing mid-range drops the start and the preview. `DateRangePickerTests.Calendar_ShouldDropThePreview_WhenClosedAndOpenedAgain`
 - [x] The month buttons page the calendar and leave a day in the tab order. `TbDateRangePickerTests.PreviousMonth_ShouldKeepADayInTheTabOrder_WhenPagingPastTheEarliestDate`
+- [x] A month's title is a button that shows its year's months in place of the two months, and then the decade's years. The month picked takes the place of the one whose title was pressed, a start already picked is kept, and only months `Min` and `Max` allow can be picked. Closing goes back to the days. `DateRangePickerTests.Title_ShouldReachAMonthTwoYearsBackInFourTaps_WhenTheScreenIsAPhone`, `TbDateRangePickerTests.Title_ShouldPutThePickedMonthInItsPlace_WhenTheMonthIsYearsAway`, `TbDateRangePickerTests.Title_ShouldKeepTheFirstDayPicked_WhenTheLastDaysMonthIsPickedFromTheYear`, `TbDateRangePickerTests.Title_ShouldOfferOnlyTheMonthsThatCanBeChosen_WhenMinAndMaxAreSet`, `TbDateRangePickerTests.Title_ShouldShowTheTwoMonthsAgain_WhenThePickerClosesOnTheYear`
 - [x] A preset commits its range and closes. One that can't be chosen, such as one that ends after `Max`, shows a message too. `DateRangePickerTests.Preset_ShouldCommitItsRangeAndClose_WhenChosen`, `TbDateRangePickerTests.Preset_ShouldShowAMessage_WhenItsRangeCantBeChosen`
 - [x] A range the user couldn't choose shows a message and stops the form when the app sets it or a static form posts it, unless the field is disabled or read-only: an end that can't be chosen, an end before the start, or a length outside `MinDays` and `MaxDays`. `TbDateRangePickerTests.Submit_ShouldRefuseARangeThatCantBeChosen_WhenTheAppSetIt`, `DateRangePickerTests.Post_ShouldBeRefusedWithAMessage_WhenAStaticFormPostsARangeThatIsTooLong`, `TbFormTests.Submit_ShouldAllowANumberPastItsLimit_WhenTheFieldIsDisabledOrReadOnly`
 - [x] Clicking elsewhere or the calendar button again closes without changing the range, rather than reopening. `DateRangePickerTests.Calendar_ShouldCloseAndKeepTheRange_WhenItsButtonIsClickedAgain`, `DateRangePickerTests.Calendar_ShouldCloseAndKeepTheRange_WhenClickedOutside`, `DateRangePickerTests.Calendar_ShouldCloseAndKeepTheRange_WhenItsButtonIsTappedAgain`
@@ -43,12 +44,14 @@ Familiar apps: the date ranges on flight and hotel booking sites, Google Analyti
 - [x] A tap picks a day through the same click handler. `date-range-picker.js`
 - [x] A press that turns into a scroll leaves no range preview drawn. `DateRangePickerTests.Calendar_ShouldDropThePreview_WhenAPressBecomesAScroll`
 - [x] On a narrow screen the months wrap, and the panel stays within the screen and scrolls. `trailblazor.css`
+- [x] In a window under 760px wide, the presets sit in a row above the calendar and wrap. `trailblazor.css`
 - [x] When only one month fits across, the months stack in the middle of the panel, with the previous and next buttons on either side of the first month's title. `DateRangePickerTests.Calendar_ShouldCenterItsMonthsBetweenTheirButtons_WhenOneOrTwoFitAcross`
 
 ## Focus
 
 - [x] `@bind-Open` opens and closes the calendar from code and reports the user closing it. Only a new value from the parent opens or closes it. `PickersOpenTests.Picker_ShouldOpenFromCodeAndReportAClose_WhenItsOpenIsBound`
 - [x] Opening puts focus on the range's start, or today, or the nearest allowed day. `DateRangePickerTests.Calendar_ShouldOpenOnTheStartAndCommitTheRange_WhenTwoDaysArePicked`
+- [x] Focus moves to the year's months as a title shows them, and back to a day once one is picked. Escape there closes the calendar and returns focus to its button. `DateRangePickerTests.Title_ShouldKeepFocusInTheCalendar_WhenTheKeysPickAMonthOrEscape`
 - [x] A calendar clicked open before its script has loaded is placed and takes focus once it has, and an opening reported twice doesn't move focus a second time. `DateRangePickerTests.Calendar_ShouldPlaceItselfAndTakeFocus_WhenOpenedBeforeItsScriptHasLoaded`, `DateRangePickerTests.Calendar_ShouldLeaveFocusWhereItIs_WhenAnOpeningIsReportedTwice`
 - [x] Only one day is in the tab order, across both months. `TbDateRangePickerTests.Render_ShouldPutOneDayInTheTabOrder_WhenTwoMonthsShow`
 - [x] A day that can't be chosen can still take focus. `TbDateRangePicker.razor`
@@ -59,7 +62,7 @@ Familiar apps: the date ranges on flight and hotel booking sites, Google Analyti
 - [x] Tabbing out of the calendar closes it, including Shift+Tab back to the calendar button. `DateRangePickerTests.Calendar_ShouldClose_WhenShiftTabMovesFocusBackToItsButton`
 - [x] Clearing moves focus to the start box. `DateRangePickerTests.Clear_ShouldEmptyBothDatesAndFocusTheStart_WhenClicked`
 - [x] A read-only field keeps its boxes read only and turns off its buttons. `TbDateRangePickerTests.Render_ShouldTurnOffItsButtonsAndLeaveOutClear_WhenReadOnlyAndClearable`
-- [x] A click on a blank part of the calendar, such as a month's title, leaves focus where it was, so the keys still work and Escape returns focus to the calendar button. `DateRangePickerTests.Calendar_ShouldKeepItsKeys_WhenABlankPartIsPressed`
+- [x] A click on a blank part of the calendar, such as beside a month's title, leaves focus where it was, so the keys still work and Escape returns focus to the calendar button. `DateRangePickerTests.Calendar_ShouldKeepItsKeys_WhenABlankPartIsPressed`
 - [x] `Start` and `End` content sit in the box before the start box and after the end box, with `End` before the field's own buttons, on a static page too. `FieldAdornmentTests.Render_ShouldPutTheAppsStartAndEndFirstInTheBoxsSlots_WhenGivenStartAndEnd`
 - [x] With `MinDays` and `MaxDays`, once the start is picked the ends outside the length are unavailable and the rule is read out with the prompt for the end, and a typed range outside it gets a message saying which limit it breaks. `TbDateRangePickerTests.Pick_ShouldOfferOnlyEndsThatFitTheLength_WhenMinDaysAndMaxDaysAreSet`, `TbDateRangePickerTests.Change_ShouldSayTheRangeIsTooShortOrLong_WhenTypedOutsideTheLength`, `TbDateRangePickerTests.MinDays_ShouldSayOneDay_WhenTheLimitIsOne`, `TbDateRangePickerTests.Render_ShouldThrow_WhenTheLengthLimitsCantBeMet`
 - [x] `FirstDayOfWeek` starts each month's weeks on that day in place of the culture's. `TbDateRangePickerTests.FirstDayOfWeek_ShouldStartEachWeekOnIt_WhenSet`

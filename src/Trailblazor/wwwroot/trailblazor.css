@@ -11447,10 +11447,16 @@
         box-shadow: var(--tb-shadow-md);
     }
 
-    .tb-date-range__panel:popover-open {
+    .tb-date-range__panel:popover-open,
+    .tb-popover__panel:popover-open:has(> .tb-date-range__presets) {
         display: flex;
         flex-wrap: wrap;
+        justify-content: center;
         gap: var(--tb-space-3);
+    }
+
+    .tb-popover__panel:has(> .tb-date-range__presets) {
+        max-inline-size: calc(100vw - 2 * var(--tb-space-4));
     }
 
     .tb-date-range__presets {
@@ -11462,14 +11468,32 @@
         border-inline-end: 1px solid var(--tb-border-subtle);
     }
 
+    /* Where two months don't fit beside the presets, the presets go above the calendar, side by side. */
+    @media (width < 760px) {
+        .tb-date-range__presets {
+            flex: 1 1 100%;
+            flex-flow: row wrap;
+            padding-inline-end: 0;
+            border-inline-end: 0;
+        }
+    }
+
     .tb-date-range__calendar {
         --_tb-date-range-column: calc(var(--tb-control-height) - 0.25rem + 2px);
         --_tb-date-range-month: calc(7 * var(--_tb-date-range-column));
         position: relative;
     }
 
-    .tb-date-range__calendar:has([data-part="week-heading"]) {
+    .tb-date-range__calendar--weeks {
         --_tb-date-range-month: calc(8 * var(--_tb-date-range-column));
+    }
+
+    /* A year's months take the two months' room, so the panel keeps its width. */
+    .tb-date-range__calendar:has(> .tb-calendar) {
+        display: flex;
+        justify-content: center;
+        inline-size: calc(2 * var(--_tb-date-range-month) + var(--tb-space-4));
+        max-inline-size: 100%;
     }
 
     /* The month buttons sit level with the month titles, at either end of both months or, when only one fits across, of

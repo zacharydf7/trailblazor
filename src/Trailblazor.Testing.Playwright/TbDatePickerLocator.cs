@@ -48,6 +48,11 @@ public sealed class TbDatePickerLocator(ILocator scope, ILocator input) : TbFiel
             held is null ? new Regex("^$") : new Regex($"^{held}"));
     }
 
+    /// <summary>Opens the calendar, clicks the preset with this text and waits until the field has taken it, the app's
+    /// <c>ValueChanged</c> has run and the calendar has closed. Throws for a preset that is turned off, for a statically
+    /// rendered field, and for a read-only or disabled one.</summary>
+    public Task ChoosePresetAsync(string label) => OnceFoundAsync(() => Dates.ChoosePresetAsync(Input, label));
+
     /// <summary>Types this text in the field as it is, leaves the field and waits until the field has taken it, so a
     /// test can enter text the field can't read and see its error. For a date in another month, it also waits until
     /// the app's <c>MonthChanged</c> has run. A statically rendered field, whose date box is the browser's own, throws,
@@ -77,6 +82,47 @@ public sealed class TbDatePickerLocator(ILocator scope, ILocator input) : TbFiel
 
 internal static class Dates
 {
+    // The preset is clicked in the calendar of the field the box is in.
+    public static async Task ChoosePresetAsync(ILocator box, string label)
+    {
+        if (await box.GetAttributeAsync("data-static") is not null)
+        {
+            throw new InvalidOperationException("This field renders as the browser's own date box on a static page, "
+                + "which has no presets; render it on an interactive page to choose one.");
+        }
+
+        if (!await box.IsEditableAsync())
+        {
+            throw new InvalidOperationException(
+                "This field is read-only or disabled, so a preset can't be chosen.");
+        }
+
+        var control = box.Locator("xpath=ancestor::*[@data-part='control'][1]");
+        var preset = control.Locator("[data-part=preset]").Filter(new() { HasTextRegex = Lookup.Whole(label) });
+        // A prerendered field has no presets until the page is interactive.
+        await Assertions.Expect(preset).ToHaveCountAsync(1);
+        if (await preset.IsDisabledAsync())
+        {
+            throw new InvalidOperationException($"The preset \"{label}\" is turned off, since the field's limits, "
+                + "such as Min and Max, rule it out.");
+        }
+
+        if (!await preset.IsVisibleAsync())
+        {
+            // A calendar opened before its script is ready wouldn't close once the preset is chosen.
+            var trigger = control.Locator("[data-part=trigger]");
+            await Assertions.Expect(trigger).ToHaveAttributeAsync("data-ready", "");
+            await trigger.ClickAsync();
+        }
+
+        await Commit.WaitAsync(box, async () =>
+        {
+            await preset.ClickAsync();
+            return true;
+        });
+        await Assertions.Expect(preset).ToBeHiddenAsync();
+    }
+
     // The field is ready once it reads typed text, which each field shows its own way.
     public static async Task EnterAsync(ILocator box, string text, Func<Task> ready)
     {

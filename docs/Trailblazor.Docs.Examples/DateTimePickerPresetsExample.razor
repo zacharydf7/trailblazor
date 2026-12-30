@@ -1,0 +1,12 @@
+<TbDateTimePicker TDateTime="DateTime" Label="Remind me" @bind-Value="_reminder" Presets="_presets" />
+
+@code {
+    private readonly IReadOnlyList<DatePreset<DateTime>> _presets =
+    [
+        new("Tomorrow morning", DateTime.Today.AddDays(1).AddHours(8)),
+        new("Tomorrow evening", DateTime.Today.AddDays(1).AddHours(18)),
+        new("In a week", DateTime.Today.AddDays(7).AddHours(8)),
+    ];
+
+    private DateTime? _reminder;
+}
