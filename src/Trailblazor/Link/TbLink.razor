@@ -1,6 +1,5 @@
 @namespace Trailblazor
 @inherits TbComponentBase
-@inject ITbLocalizer Localizer
 
 @* Without an address it runs an action, and an anchor with no href can't be focused or reached as a link. *@
 @if (Href is null)
@@ -14,18 +13,16 @@
 else
 {
     @* An anchor without an address isn't a link to assistive technology, so a disabled one gets role="link". *@
-    <a @ref="_element" @attributes="AdditionalAttributes" href="@(Disabled ? null : Href)" target="@TargetAttribute"
-       rel="@RelAttribute" role="@(Disabled ? "link" : AdditionalAttributes?.GetValueOrDefault("role"))"
+    <a @ref="_element" @attributes="AdditionalAttributes" href="@(Disabled ? null : Href)"
+       target="@NewTabLink.Target(NewTab, AdditionalAttributes)" rel="@NewTabLink.Rel(NewTab, AdditionalAttributes)"
+       role="@(Disabled ? "link" : AdditionalAttributes?.GetValueOrDefault("role"))"
        tabindex="@(Disabled ? null : AdditionalAttributes?.GetValueOrDefault("tabindex"))"
        aria-disabled="@(Disabled ? "true" : null)" data-tb-force-load="@(ForceLoad ? "" : null)"
        data-enhance-nav="@(ForceLoad ? "false" : AdditionalAttributes?.GetValueOrDefault("data-enhance-nav"))"
        class="@ClassNames.Join("tb-link", Class)" style="@Style" data-clicks="@Clicks" data-static="@StaticMark"
        @onclick="OnClickAsync">
-        @ChildContent
-        @if (NewTab)
-        {
-            <span class="tb-visually-hidden"> (@(NewTabHint ?? Localizer[TbStrings.NewTabHint]))</span>
-        }
+        @* On one line, since a line break between them would show as a gap after the link. *@
+        @ChildContent@NewTabLink.Hint(NewTab, NewTabHint, Services)
     </a>
 }
 
@@ -109,11 +106,4 @@ else
             _clicks++;
         }
     }
-
-    // These come after the consumer's attributes, so they carry the consumer's own target and rel along.
-    private object? TargetAttribute => NewTab ? "_blank" : AdditionalAttributes?.GetValueOrDefault("target");
-
-    private object? RelAttribute => NewTab
-        ? $"{AdditionalAttributes?.GetValueOrDefault("rel")} noopener noreferrer".TrimStart()
-        : AdditionalAttributes?.GetValueOrDefault("rel");
 }

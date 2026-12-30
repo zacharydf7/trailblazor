@@ -3,7 +3,7 @@
 
 <TbSurface @attributes="AdditionalAttributes" As="As" Elevation="Elevation" Outlined="Outlined" Style="@Style"
            aria-labelledby="@(Named ? HeadingId : GivenName)" data-part="card"
-           Class="@ClassNames.Join("tb-card", Href is null ? null : "tb-card--link", Fill ? "tb-card--fill" : null, Class)">
+           Class="@ClassNames.Join("tb-card", Acts ? "tb-card--link" : null, Fill ? "tb-card--fill" : null, Class)">
     @if (HasTitle || Subtitle is not null || Start is not null || End is not null)
     {
         <div data-part="header" class="tb-card__header">
@@ -51,6 +51,7 @@
 
 @code {
     private ControlTelemetry? _telemetry;
+    private int _clicks;
 
     /// <summary>The card's title, shown as a heading at <see cref="HeadingLevel"/>. It names the card for screen
     /// readers, and with a <see cref="TitleId"/> something in the card too. <see cref="TitleContent"/> replaces it when
@@ -60,8 +61,8 @@
 
     /// <summary>Content for the card's title in place of <see cref="Title"/>, such as the title with a count badge.
     /// It is the heading's content and names the card, so keep it short, give any badge a label a screen reader can
-    /// say, and leave controls out of it; with <see cref="Href"/> it is the link's content. <see cref="TitleId"/> gives
-    /// the heading an id.</summary>
+    /// say, and leave controls out of it; with <see cref="Href"/> or <see cref="OnClick"/> it is the link's or button's
+    /// content. <see cref="TitleId"/> gives the heading an id.</summary>
     [Parameter]
     public RenderFragment? TitleContent { get; set; }
 
@@ -114,8 +115,8 @@
     /// <summary>Makes the card as tall as its container, which needs a height of its own, as a splitter pane or a
     /// filling tab's panel has. The content takes the height the rest of the card leaves, and scrolls. A
     /// <see cref="TbDataGrid{TItem}"/> with <c>Fill</c> in it scrolls its own rows instead. Content that fits suits a
-    /// card with an <see cref="Href"/> better, since the link covers the content and takes a touch meant to scroll it.
-    /// </summary>
+    /// card with an <see cref="Href"/> or <see cref="OnClick"/> better, since its link or button covers the content and
+    /// takes a touch meant to scroll it.</summary>
     [Parameter]
     public bool Fill { get; set; }
 
@@ -124,6 +125,30 @@
     /// card still work on their own. Needs a <see cref="Title"/> or <see cref="TitleContent"/>.</summary>
     [Parameter]
     public string? Href { get; set; }
+
+    /// <summary>With an <see cref="Href"/>, opens the address in a new tab, and tells screen reader users that it does.
+    /// </summary>
+    [Parameter]
+    public bool NewTab { get; set; }
+
+    /// <summary>What screen readers hear after the title of a card that opens a new tab. Defaults to the app's text for
+    /// <see cref="TbStrings.NewTabHint"/>, "opens in a new tab" in English.</summary>
+    [Parameter]
+    public string? NewTabHint { get; set; }
+
+    /// <summary>When <see cref="Href"/> is set, loads the address as a whole new page rather than letting Blazor swap in
+    /// its content, as <see cref="TbLink.ForceLoad"/> does. Use it for a page outside the app or one that must start
+    /// afresh, such as signing in or out. The new page starts loading as the card is clicked, so on an interactive page
+    /// its <see cref="OnClick"/> and its use under <see cref="TelemetryName"/> may not finish before the old page goes
+    /// away.</summary>
+    [Parameter]
+    public bool ForceLoad { get; set; }
+
+    /// <summary>Raised when the card is clicked, or chosen with the keyboard. Without an <see cref="Href"/>, it makes the
+    /// title a button that covers the card, for a card that opens a dialog or a drawer. Buttons and links inside the
+    /// card still work on their own. Needs a <see cref="Title"/> or <see cref="TitleContent"/>.</summary>
+    [Parameter]
+    public EventCallback<MouseEventArgs> OnClick { get; set; }
 
     /// <summary>The shadow under the card. Defaults to <see cref="Trailblazor.Elevation.Low"/>.</summary>
     [Parameter]
@@ -140,9 +165,9 @@
     public LayoutElement As { get; set; } = LayoutElement.Article;
 
     /// <summary>A label this card's use is counted under, such as <c>"trail-card"</c>, so the app can count how often
-    /// people see it and follow its <see cref="Href"/> through the <c>Trailblazor</c> meter. Controls that share a
-    /// label count together; a control without one isn't counted. It names what the control does, never the user,
-    /// and must never hold a credential.</summary>
+    /// people see it, and follow its <see cref="Href"/> or press it, through the <c>Trailblazor</c> meter. Controls that
+    /// share a label count together; a control without one isn't counted. It names what the control does, never the
+    /// user, and must never hold a credential.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
 
@@ -160,6 +185,14 @@
 
     private bool HasTitle => Title is not null || TitleContent is not null;
 
+    // Whether the title is a link or button that covers the card.
+    private bool Acts => Href is not null || OnClick.HasDelegate;
+
+    // Counts the clicks whose OnClick has finished, so a test can wait for the app's answer.
+    private int? Clicks => RendererInfo.IsInteractive ? _clicks : null;
+
+    private string? StaticMark => AssignedRenderMode is null && !RendererInfo.IsInteractive ? "" : null;
+
     // Only these elements can take a name; a div or li named by aria-labelledby is an error.
     private bool Named => HasTitle
         && As is LayoutElement.Article or LayoutElement.Section or LayoutElement.Aside;
@@ -176,11 +209,28 @@
 
     private RenderFragment ShownTitle => TitleContent ?? (builder => builder.AddContent(0, Title));
 
-    private RenderFragment TitleText => Href is null
-        ? ShownTitle
-        : @<a href="@Href" data-part="link" class="tb-card__link" @onclick="Followed">@ShownTitle</a>;
+    private RenderFragment TitleText => Href is not null
+        ? @<a href="@Href" target="@NewTabLink.Target(NewTab, null)" rel="@NewTabLink.Rel(NewTab, null)"
+              data-tb-force-load="@(ForceLoad ? "" : null)" data-enhance-nav="@(ForceLoad ? "false" : null)"
+              data-part="link" class="tb-card__link" data-clicks="@Clicks" data-static="@StaticMark"
+              @onclick="OnClickAsync">@ShownTitle@NewTabLink.Hint(NewTab, NewTabHint, Services)</a>
+        : OnClick.HasDelegate
+        ? @<button type="button" data-part="button" class="tb-card__link tb-card__link--button" data-clicks="@Clicks"
+                   data-static="@StaticMark" @onclick="OnClickAsync">@ShownTitle</button>
+        : ShownTitle;
 
-    private void Followed() => Telemetry.Used(TelemetryName);
+    private async Task OnClickAsync(MouseEventArgs args)
+    {
+        Telemetry.Used(TelemetryName);
+        try
+        {
+            await OnClick.InvokeAsync(args);
+        }
+        finally
+        {
+            _clicks++;
+        }
+    }
 
     /// <inheritdoc />
     protected override void OnAfterRender(bool firstRender) => Telemetry.Rendered(TelemetryName);
@@ -190,10 +240,10 @@
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(HeadingLevel, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(HeadingLevel, 6);
-        if (Href is not null && !HasTitle)
+        if (Acts && !HasTitle)
         {
-            throw new InvalidOperationException(
-                $"{nameof(TbCard)} needs a {nameof(Title)} or {nameof(TitleContent)} to be a link.");
+            throw new InvalidOperationException($"{nameof(TbCard)} needs a {nameof(Title)} or {nameof(TitleContent)} to "
+                + $"be a {(Href is null ? "button" : "link")}.");
         }
     }
 }

@@ -1,4 +1,9 @@
 #nullable enable
 Trailblazor.Testing.Playwright.RowActionInfo.DisabledReason.get -> string?
 Trailblazor.Testing.Playwright.RowActionInfo.DisabledReason.init -> void
+Trailblazor.Testing.Playwright.TbCardLocator
+Trailblazor.Testing.Playwright.TbCardLocator.ClickAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbCardLocator.Element.get -> Microsoft.Playwright.ILocator!
+Trailblazor.Testing.Playwright.TbCardLocator.TbCardLocator(Microsoft.Playwright.ILocator! scope, string! title) -> void
 Trailblazor.Testing.Playwright.TbPaginationLocator.RangeTextAsync() -> System.Threading.Tasks.Task<string?>!
+Trailblazor.Testing.Playwright.TrailblazorPage.Card(string! title) -> Trailblazor.Testing.Playwright.TbCardLocator!

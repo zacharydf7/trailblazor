@@ -32,6 +32,7 @@ Familiar apps: the icon bars in Gmail and Google Docs, GitHub's issue actions
 
 - [x] Keyboard focus shows a ring. `trailblazor.css`
 - [x] Keyboard focus shows the tooltip, and its name isn't read twice. `ButtonTests.IconButton_ShouldShowItsNameWithoutDescribingItself_WhenFocusedWithShowTooltip`
+- [x] With an `Href` and `NewTab`, it opens a new tab, and "opens in a new tab" follows its name for screen readers and in its `ShowTooltip` tooltip. `NewTabLinkTests.NewTab_ShouldOpenANewTabAndSaySo_WhenSet`, `NewTabLinkTests.NewTab_ShouldShowTheHintInTheTooltip_WhenAnIconButtonShowsItsName`
 - [x] Focus left by a click doesn't bring the tooltip back. `TooltipTests.Tooltip_ShouldStayClosed_WhenFocusReturnsToTheTriggerAfterAClickElsewhere`
 - [x] A focusable disabled one stays in the tab order, and a loading one keeps focus. `TbButtonBase.razor`
 - [x] A disabled one with a `DisabledReason` stays in the tab order, is described by the reason, and with `ShowTooltip` shows its name and the reason in one tooltip. `DisabledReasonTests.Render_ShouldShowTheNameAndTheReasonInOneTooltip_WhenAnIconButtonIsDisabledWithAReason`

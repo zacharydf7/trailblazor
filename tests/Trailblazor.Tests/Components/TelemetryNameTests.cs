@@ -129,13 +129,15 @@ public class TelemetryNameTests : BunitContext
         Assert.Equal([("main-menu", "TbNavMenu", "expand"), ("main-menu", "TbNavMenu", null)], Uses());
     }
 
-    [Fact]
-    public void Card_ShouldCountItsLinkFollowed_WhenItHasATelemetryName()
+    [Theory]
+    [InlineData("trails/ridge-loop")]
+    [InlineData(null)]
+    public void Card_ShouldCountItsLinkFollowedOrItsButtonPressed_WhenItHasATelemetryName(string? href)
     {
         var cut = Render<TbCard>(parameters => parameters.Add(card => card.TelemetryName, "trail-card")
-            .Add(card => card.Title, "Ridge loop").Add(card => card.Href, "trails/ridge-loop"));
+            .Add(card => card.Title, "Ridge loop").Add(card => card.Href, href).Add(card => card.OnClick, () => { }));
 
-        cut.Find("a").Click();
+        cut.Find("[data-part=title] > :first-child").Click();
 
         Assert.Equal(["trail-card"], Names(_shown));
         Assert.Equal([("trail-card", "TbCard", null)], Uses());

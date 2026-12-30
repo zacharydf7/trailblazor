@@ -33,8 +33,8 @@ public class CollectionExampleTests : DocsTest
 
         var links = cut.FindAll("a");
 
-        Assert.Equal(["components/list#links", "components/list#links", "components/list#links"],
-            links.Select(link => link.GetAttribute("href")));
+        Assert.Equal(4, links.Count);
+        Assert.All(links, link => Assert.Equal("components/list#links", link.GetAttribute("href")));
         Assert.Equal("page", links[0].GetAttribute("aria-current"));
         Assert.Null(links[1].GetAttribute("aria-current"));
     }

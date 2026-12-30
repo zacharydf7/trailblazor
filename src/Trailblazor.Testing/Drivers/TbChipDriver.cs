@@ -26,8 +26,8 @@ public sealed class TbChipDriver
 
     /// <summary>Clicks the chip, as a user does: a chip that toggles is selected or cleared, one with an
     /// <c>OnClick</c> runs it, and one with an <c>Href</c> follows its link, taking the test's
-    /// <c>NavigationManager</c> to its address. It throws for a chip that does nothing when clicked, a disabled chip,
-    /// or one on a static page.</summary>
+    /// <c>NavigationManager</c> to its address unless it opens in a new tab. It throws for a chip that does nothing when
+    /// clicked, a disabled chip, or one on a static page.</summary>
     public async Task ClickAsync()
     {
         var action = ChipParts.Unlocked(_find()).QuerySelector("[data-part=action]")!;

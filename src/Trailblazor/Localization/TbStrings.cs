@@ -1016,7 +1016,8 @@ public static class TbStrings
     /// <summary>"{0} item": the one-form of <see cref="PropertyGridItemCount"/>.</summary>
     public const string PropertyGridItemCountOne = "PropertyGrid.ItemCountOne";
 
-    /// <summary>"opens in a new tab": read after the text of a link or menu item that opens a new tab.</summary>
+    /// <summary>"opens in a new tab": read after the name of a link, button, card, chip, list item or menu item that
+    /// opens a new tab, and shown with an icon button's name in its tooltip.</summary>
     public const string NewTabHint = "NewTabHint";
 
     /// <summary>"Has errors": describes a tab or accordion item marked invalid without a message of its own.</summary>

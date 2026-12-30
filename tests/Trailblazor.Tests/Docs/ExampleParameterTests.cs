@@ -24,6 +24,10 @@ public partial class ExampleParameterTests
             + "field's Start and end content section shows.",
         ["End"] = "A slot after the main content, which works alike on every component that has one, as the text "
             + "field's Start and end content section shows.",
+        ["ForceLoad"] = "Loads a whole new page, which works alike on every component that draws a link, as the link "
+            + "page's A whole new page section shows.",
+        ["NewTabHint"] = "Rewords what screen readers hear after a link that opens a new tab, which works alike on "
+            + "every component with `NewTab`.",
         ["Open"] = "Opens the popup from code with `@bind-Open`, which works alike on every popup, as the menu and "
             + "popover pages show.",
         ["OpenChanged"] = "Reports the popup opening or closing, the other half of `@bind-Open`.",
@@ -112,8 +116,6 @@ public partial class ExampleParameterTests
         ["TbBackToTop.Label"] = Wording,
         ["TbBanner.CloseLabel"] = Wording,
         ["TbBreadcrumbs.MoreLabel"] = Wording,
-        ["TbLink.NewTabHint"] = Wording,
-        ["TbNavLink.NewTabHint"] = Wording,
         ["TbSmartPaste.Label"] = Wording,
         ["TbCalendar.OnDayPicked"] = "Lets a popup that holds a calendar close on any pick, as the date pickers do; "
             + "a calendar on a page has nothing to close.",

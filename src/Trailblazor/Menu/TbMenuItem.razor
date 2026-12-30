@@ -1,21 +1,17 @@
 @namespace Trailblazor
 @inherits TbComponentBase
-@inject ITbLocalizer Localizer
 
 @* A disabled item stays focusable, as the menu pattern asks, but does nothing when chosen. *@
 @if (Href is not null)
 {
     @* A disabled link loses its address, so it can't be followed. *@
-    <a @attributes="AdditionalAttributes" href="@(Disabled ? null : Href)" target="@TargetAttribute"
-       rel="@RelAttribute" role="menuitem" tabindex="-1" style="@Style"
+    <a @attributes="AdditionalAttributes" href="@(Disabled ? null : Href)"
+       target="@NewTabLink.Target(NewTab, AdditionalAttributes)" rel="@NewTabLink.Rel(NewTab, AdditionalAttributes)"
+       role="menuitem" tabindex="-1" style="@Style"
        aria-disabled="@(Disabled ? "true" : null)" aria-describedby="@DescribedBy" aria-keyshortcuts="@KeyShortcuts"
        class="@ItemClass"
        data-tb-telemetry="@TimedName" @onclick="OnClickAsync">
-        @Content
-        @if (NewTab)
-        {
-            <span class="tb-visually-hidden"> (@(NewTabHint ?? Localizer[TbStrings.NewTabHint]))</span>
-        }
+        @Content@NewTabLink.Hint(NewTab, NewTabHint, Services)
     </a>
 }
 else
@@ -184,13 +180,6 @@ else
     // aria-keyshortcuts tells screen readers the keys, so the keycaps stay out of the item's name.
     internal static RenderFragment Keycaps(string shortcut) =>
         @<span data-part="shortcut" class="tb-menu__shortcut" aria-hidden="true"><TbKbd Keys="@shortcut" /></span>;
-
-    // These come after the consumer's attributes, so they carry the consumer's own target and rel along.
-    private object? TargetAttribute => NewTab ? "_blank" : AdditionalAttributes?.GetValueOrDefault("target");
-
-    private object? RelAttribute => NewTab
-        ? $"{AdditionalAttributes?.GetValueOrDefault("rel")} noopener noreferrer".TrimStart()
-        : AdditionalAttributes?.GetValueOrDefault("rel");
 
     private Task OnClickAsync(MouseEventArgs args)
     {

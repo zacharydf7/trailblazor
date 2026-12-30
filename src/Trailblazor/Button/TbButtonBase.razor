@@ -49,10 +49,12 @@
                 @* An anchor without an address isn't a link to assistive technology, so a disabled one gets
                    role="link". *@
                 <a @ref="_element" @attributes="AdditionalAttributes" href="@(Off ? null : Href)"
+                   target="@NewTabLink.Target(NewTab, AdditionalAttributes)"
+                   rel="@NewTabLink.Rel(NewTab, AdditionalAttributes)"
                    role="@(Off ? "link" : Theirs("role"))"
                    tabindex="@(Off ? (KeepsFocus ? "0" : null) : Theirs("tabindex"))"
                    data-kept-focusable="@(Off && KeepsFocus ? "" : null)"
-                   aria-label="@(ariaLabel ?? Theirs("aria-label"))"
+                   aria-label="@((ariaLabel ?? Theirs("aria-label")) is { } label ? WithNewTabHint($"{label}") : null)"
                    aria-disabled="@(Off || Busy ? "true" : null)" aria-busy="@(Busy ? "true" : null)"
                    aria-describedby="@DescribedBy"
                    data-clicks="@Clicks" data-static="@StaticMark" data-disabled="@(Off ? "" : null)"
@@ -61,7 +63,7 @@
                    data-enhance-nav="@(ForceLoad ? "false" : Theirs("data-enhance-nav"))"
                    class="@RootClass(extraClass)" style="@Style" @onclick="OnClickAsync"
                    @onclick:preventDefault="Ignores">
-                    @content
+                    @content@NewTabLink.Hint(NewTab, NewTabHint, Services)
                     @Reason
                 </a>
             }

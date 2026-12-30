@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Trailblazor.Testing.Playwright;
 
 namespace Trailblazor.BrowserTests;
 
@@ -16,6 +17,46 @@ public class CardTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Card(page, "Old mill").GetByRole(AriaRole.Article).ClickAsync(new() { Position = new() { X = 6, Y = 6 } });
 
         await Expect(page).ToHaveURLAsync(new Regex("/examples/card#old-mill$"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Card_ShouldRunItsAction_WhenEnterOrSpaceIsPressedOnItsButton(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/card");
+        var button = page.GetByRole(AriaRole.Button, new() { Name = "Beacon hill", Exact = true });
+        var panel = page.GetByRole(AriaRole.Dialog, new() { Name = "Beacon hill today" });
+
+        foreach (var key in new[] { "Enter", "Space" })
+        {
+            await button.PressAsync(key);
+            await Expect(panel).ToBeVisibleAsync();
+            await page.Keyboard.PressAsync("Escape");
+            await Expect(panel).ToBeHiddenAsync();
+            await Expect(button).ToBeFocusedAsync();
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Card_ShouldRunItsActionAndShowAHand_WhenClickedAwayFromTheTitle(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/card");
+        var panel = page.GetByRole(AriaRole.Dialog, new() { Name = "Beacon hill today" });
+        var card = page.Tb().Card("Beacon hill");
+
+        await card.ClickAsync();
+        await Expect(panel).ToBeVisibleAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(panel).ToBeHiddenAsync();
+        var cursor = await card.Element.EvaluateAsync<string>("""
+            card => {
+                const box = card.getBoundingClientRect();
+                return getComputedStyle(document.elementFromPoint(box.x + 6, box.y + 6)).cursor;
+            }
+            """);
+        await card.Element.ClickAsync(new() { Position = new() { X = 6, Y = 6 } });
+
+        await Expect(panel).ToBeVisibleAsync();
+        Assert.Equal("pointer", cursor);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -85,6 +126,18 @@ public class CardTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal(media.Width * 3 / 4, media.Height, tolerance: 0.5);
         Assert.Equal(media.Height, (await picture.BoundingBoxAsync())!.Height, tolerance: 0.5);
         await Expect(picture).ToHaveCSSAsync("object-fit", "cover");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Card_ShouldOpenANewTab_WhenItHasNewTabAndIsClicked(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/card/new-tab");
+
+        var tab = await page.RunAndWaitForPopupAsync(
+            () => page.Tb().Card("Park map (opens in a new tab)").ClickAsync());
+
+        await Expect(tab).ToHaveURLAsync(new Regex("components/card#new-tab$"));
+        await Expect(page).ToHaveURLAsync(new Regex("/examples/card/new-tab$"));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

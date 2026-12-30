@@ -36,6 +36,7 @@ Familiar apps: Gmail's compose button, Google Calendar's create button and the n
 ## Screen readers
 
 - [x] A floating button is named by its `Label`, shown as text only when `Extended`. `TbFabTests.Render_ShouldNameTheButtonByItsLabelAndShowOnlyTheIcon_WhenNotExtended`, `TbFabTests.Render_ShouldShowTheLabelAsTheButtonsText_WhenExtended`
+- [x] With an `Href` and `NewTab`, it opens a new tab, and "opens in a new tab" follows its name. `NewTabLinkTests.NewTab_ShouldOpenANewTabAndSaySo_WhenSet`
 - [x] A speed dial's trigger is a menu button named by its `Label`, and its actions are menu items named by their text. `TbSpeedDialTests.Render_ShouldMakeTheTriggerAFloatingMenuButtonNamedByItsLabel_WhenShown`
 - [x] In forced colors, the button keeps a border, though its shadow is dropped. `ForcedColorsTests.Example_ShouldDrawABorderAroundEachButtonAndSurface_WhenColorsAreForced`
 - [x] In forced colors, each speed dial action's icon and label keep their borders, since the list around them has none. `ForcedColorsTests.SpeedDial_ShouldBorderEachAction_WhenColorsAreForced`

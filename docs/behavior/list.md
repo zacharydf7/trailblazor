@@ -15,6 +15,7 @@ Familiar apps: a settings page's list, a mail app's folder list
 - [x] A click anywhere on an item runs it. `ListTests.List_ShouldMarkTheChosenItemCurrent_WhenItIsClicked`
 - [x] A button in an item's end runs alone, without choosing the item. `ListTests.List_ShouldRunTheItemsOwnButtonAlone_WhenItIsPressed`
 - [x] A link item is a real link, so Ctrl+click and a middle click open a new tab. `TbListTests.Render_ShouldKeepTheEndOutsideTheAction_WhenTheItemIsALink`
+- [x] On a link item, `NewTab` opens a new tab and tells screen readers so, and `ForceLoad` loads a whole new page. `NewTabLinkTests.NewTab_ShouldOpenANewTabAndSaySo_WhenSet`, `NewTabLinkTests.ForceLoad_ShouldMarkTheLink_WhenSet`
 - [x] A disabled link stops being a link. `TbListTests.Render_ShouldDropTheLink_WhenDisabled`
 - [x] Items show hover and press states. `trailblazor.css`
 

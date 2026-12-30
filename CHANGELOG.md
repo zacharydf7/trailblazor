@@ -207,6 +207,8 @@ from both.
 - When the user changes the page, `TbPagination` reads out where they are now, such as "Page 4 of 20", so an app that announced this itself should stop (#1182).
 - In the data grid's pager, the class `tb-data-grid__summary` is now `tb-pagination__summary`, and `tb-data-grid__page-size` is now `tb-pagination__page-size`. The `data-part="summary"` is unchanged (#1182).
 - `RowActionInfo`, which both kits' `RowActionsAsync` return, has the action's `DisabledReason` (#1186).
+- `TbCard` takes `OnClick`. Without an `Href` it makes the title a button that covers the card, for a card that opens a dialog or a drawer. Both kits have a `Card(title)` helper (#1183).
+- `TbButton`, `TbIconButton`, `TbFab`, `TbCard`, `TbChip` and `TbListItem` take `NewTab` and `NewTabHint`, as `TbLink` does. Use `NewTab` in place of a `target="_blank"` of your own on a button, so screen readers hear that a new tab opens. `TbCard`, `TbChip` and `TbListItem` also take `ForceLoad` (#1183).
 
 #### 2027-01-01
 

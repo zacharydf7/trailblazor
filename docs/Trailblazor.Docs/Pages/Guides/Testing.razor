@@ -279,7 +279,7 @@
                         <td>
                             Clicks an item by its text, <code>Items</code> reads them, and
                             <code>IsDisabled(item)</code> reads whether one is disabled. A link item also takes the
-                            test's <code>NavigationManager</code> to its address.
+                            test's <code>NavigationManager</code> to its address, unless it opens in a new tab.
                         </td>
                     </tr>
                     <tr>
@@ -563,6 +563,15 @@
                             Activates a slice as a click on it does. <code>Slices</code> lists the items' labels,
                             and <code>Value(slice)</code> and <code>Share(slice)</code> read an item's value and its
                             share as the chart's data table writes them.
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Card(title).ClickAsync()</code></th>
+                        <td>
+                            Clicks the card, which raises its <code>OnClick</code>; a card with an
+                            <code>Href</code> also takes the test's <code>NavigationManager</code> there, unless it
+                            opens in a new tab. Throws for a card with neither, and on a static page for one with only
+                            an <code>OnClick</code>.
                         </td>
                     </tr>
                     <tr>
@@ -1868,7 +1877,8 @@
                         <th scope="row">A button's handler</th>
                         <td>
                             <code>data-clicks</code> to change on the <code>TbButton</code>, <code>TbIconButton</code>,
-                            <code>TbLink</code> or <code>TbNavLink</code>; it counts the clicks whose
+                            <code>TbLink</code> or <code>TbNavLink</code>, or on a <code>TbCard</code>'s link or
+                            button; it counts the clicks whose
                             <code>OnClick</code> has finished. A
                             tab's header counts its clicks and close-mark clicks the same way, once the tabs' callbacks
                             and its <code>OnClick</code> or <code>OnClose</code> have finished. A handler that awaits a
@@ -3039,6 +3049,8 @@
             + "ClickSliceAsync(slice)` clicks a slice once the page is interactive and waits until the app's "
             + "`OnSliceClick` has run; `SlicesAsync()` lists the items' labels, and `ValueAsync(slice)` and "
             + "`ShareAsync(slice)` read an item's value and its share as the chart's data table writes them."),
+        new("Card", "Its title", "`Card(title).ClickAsync()` clicks it once the page is interactive and waits until its "
+            + "`OnClick` has run, or follows its link. It throws for a card with neither."),
         new("Chip", "Its text", "`Chip(text).ClickAsync()` clicks it once the page is interactive and waits until "
             + "the app's handlers have run; `RemoveAsync()` presses its remove button and waits for `OnRemove`. "
             + "`IsSelectedAsync()` reads whether it's selected, `IsDisabledAsync()` whether it's disabled, and "

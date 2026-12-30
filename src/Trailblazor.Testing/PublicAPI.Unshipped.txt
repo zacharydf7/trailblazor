@@ -1,4 +1,8 @@
 #nullable enable
 Trailblazor.Testing.RowActionInfo.DisabledReason.get -> string?
 Trailblazor.Testing.RowActionInfo.DisabledReason.init -> void
+Trailblazor.Testing.TbCardDriver
+Trailblazor.Testing.TbCardDriver.ClickAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbCardDriver.Element.get -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbPaginationDriver.RangeText.get -> string?
+Trailblazor.Testing.TrailblazorMarkup.Card(string! title) -> Trailblazor.Testing.TbCardDriver!

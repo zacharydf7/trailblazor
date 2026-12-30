@@ -26,4 +26,4 @@ Nothing of its own. It only holds content.
 
 ## Not applicable
 
-- A clickable card: it has no click of its own, so a link or button inside gets a real name and a real tab stop.
+- A clickable card: that's a `TbCard` with an `Href` or `OnClick`. A surface has no click of its own, so a link or button inside gets a real name and a real tab stop.

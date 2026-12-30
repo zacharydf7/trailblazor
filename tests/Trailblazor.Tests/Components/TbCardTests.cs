@@ -140,13 +140,42 @@ public class TbCardTests : BunitContext
         Assert.Equal("Messages", cut.Find("[data-part=title]").TextContent);
     }
 
-    [Fact]
-    public void Render_ShouldThrow_WhenItHasAnAddressButNoTitle()
+    [Theory]
+    [InlineData("trails/ridge-loop", "link")]
+    [InlineData(null, "button")]
+    public void Render_ShouldThrow_WhenItActsButHasNoTitle(string? href, string kind)
     {
         var thrown = Assert.Throws<InvalidOperationException>(() => Render<TbCard>(parameters => parameters
-            .Add(card => card.Href, "trails/ridge-loop")));
+            .Add(card => card.Href, href).Add(card => card.OnClick, () => { })));
 
-        Assert.Contains(nameof(TbCard.Title), thrown.Message);
+        Assert.Equal($"TbCard needs a Title or TitleContent to be a {kind}.", thrown.Message);
+    }
+
+    [Fact]
+    public void Click_ShouldRunOnClickFromAButtonNamedByTheTitle_WhenItHasNoAddress()
+    {
+        var opened = 0;
+        var cut = Render<TbCard>(parameters => parameters.Add(card => card.Title, "Ridge loop")
+            .Add(card => card.OnClick, () => opened++));
+
+        var button = cut.Find("[data-part=title] > button");
+        button.Click();
+
+        Assert.Equal((1, "button", "button", "Ridge loop"),
+            (opened, button.GetAttribute("type"), button.GetAttribute("data-part"), button.TextContent));
+        Assert.Contains("tb-card--link", cut.Find("[data-part=card]").ClassList);
+    }
+
+    [Fact]
+    public void Click_ShouldRunOnClickFromTheLink_WhenItHasAnAddressToo()
+    {
+        var opened = 0;
+        var cut = Render<TbCard>(parameters => parameters.Add(card => card.Title, "Ridge loop")
+            .Add(card => card.Href, "trails/ridge-loop").Add(card => card.OnClick, () => opened++));
+
+        cut.Find("[data-part=title] > a").Click();
+
+        Assert.Equal(1, opened);
     }
 
     [Fact]

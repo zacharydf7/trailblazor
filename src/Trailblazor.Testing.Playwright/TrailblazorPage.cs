@@ -385,6 +385,9 @@ public sealed class TrailblazorPage(ILocator scope)
     /// given.</summary>
     public TbVirtualListLocator VirtualList(string? name = null) => new(scope, name);
 
+    /// <summary>The <c>TbCard</c> with this title.</summary>
+    public TbCardLocator Card(string title) => new(scope, title);
+
     /// <summary>The <c>TbChip</c> whose text is this.</summary>
     public TbChipLocator Chip(string text) => new(scope.Locator(".tb-chip"), text);
 

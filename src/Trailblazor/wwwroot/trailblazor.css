@@ -1277,7 +1277,8 @@
     }
 
     /* It sits in running text, so unlike other controls it keeps the text's line height. */
-    .tb-link--button {
+    .tb-link--button,
+    .tb-card__link--button {
         padding: 0;
         border: 0;
         background: none;
@@ -2661,10 +2662,11 @@
     .tb-card__link {
         color: inherit;
         text-decoration: none;
+        cursor: pointer;
     }
 
-    /* The title's link covers the whole card, content that is positioned included, and the card's own controls sit
-       above it. Those layers stay in the card, so what lies over the card keeps its presses. */
+    /* The title's link or button covers the whole card, content that is positioned included, and the card's own
+       controls sit above it. Those layers stay in the card, so what lies over the card keeps its presses. */
     .tb-card--link {
         isolation: isolate;
     }

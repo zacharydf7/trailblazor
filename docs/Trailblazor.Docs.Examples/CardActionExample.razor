@@ -1,0 +1,12 @@
+<TbCard Title="Beacon hill" Subtitle="6 km, about 2 hours" OnClick="() => _open = true" Outlined
+        Style="max-inline-size: 22rem">
+    <TbText>Click anywhere on the card for today's conditions.</TbText>
+</TbCard>
+
+<TbDrawer @bind-Open="_open" Title="Beacon hill today">
+    <TbText>Dry to the lookout, with mud past the second bridge.</TbText>
+</TbDrawer>
+
+@code {
+    private bool _open;
+}

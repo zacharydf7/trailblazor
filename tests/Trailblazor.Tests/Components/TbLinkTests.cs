@@ -17,7 +17,7 @@ public class TbLinkTests : BunitContext
         Assert.Equal("guides/theming", anchor.GetAttribute("href"));
         Assert.Equal(["tb-link", "my-link"], anchor.ClassList);
         Assert.Null(anchor.GetAttribute("target"));
-        Assert.Equal("Theming", anchor.TextContent.Trim());
+        Assert.Equal("Theming", anchor.TextContent);
     }
 
     [Theory]

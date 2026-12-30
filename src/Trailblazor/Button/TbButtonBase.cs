@@ -76,6 +76,16 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
     [Parameter]
     public string? Href { get; set; }
 
+    /// <summary>With an <see cref="Href"/>, opens the address in a new tab, and tells screen reader users that it does.
+    /// </summary>
+    [Parameter]
+    public bool NewTab { get; set; }
+
+    /// <summary>What screen readers hear after the name of a button that opens a new tab. Defaults to the app's text for
+    /// <see cref="TbStrings.NewTabHint"/>, "opens in a new tab" in English.</summary>
+    [Parameter]
+    public string? NewTabHint { get; set; }
+
     /// <summary>When <see cref="Href"/> is set, loads the address as a whole new page rather than letting Blazor swap in
     /// its content, as <see cref="TbLink.ForceLoad"/> does. Use it for a page outside the app or one that must start
     /// afresh, such as signing in or out. The new page starts loading as the button is clicked, so on an interactive
@@ -241,6 +251,10 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
         ClassNames.Modifier("tb-button", ShownVariant), ClassNames.Modifier("tb-button", ShownTone),
         ClassNames.Modifier("tb-button", ShownSize), PressedLook == PressedLook.Quiet ? "tb-button--quiet" : null,
         TipsReason ? "tb-button--reason" : null, extra, Class);
+
+    // An aria-label takes the place of the button's text, hidden text included, so the new-tab hint goes in it too.
+    private protected string WithNewTabHint(string label) =>
+        label + NewTabLink.HintText(NewTab && Href is not null, NewTabHint, Services);
 
     private object? Theirs(string attribute) => AdditionalAttributes?.GetValueOrDefault(attribute);
 

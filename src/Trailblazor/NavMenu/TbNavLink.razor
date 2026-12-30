@@ -4,13 +4,13 @@
 @using Microsoft.Extensions.Options
 @implements IDisposable
 @inject NavigationManager Navigation
-@inject ITbLocalizer Localizer
 @inject IOptions<TrailblazorOptions> Options
 
 <li data-part="nav-item" style="@Style" class="@ClassNames.Join("tb-nav-menu__item", Class)">
     @* A disabled link loses its address but stays focusable, so it can be found and read as unavailable. *@
-    <a @attributes="AdditionalAttributes" href="@(Disabled ? null : Href)" target="@TargetAttribute"
-       rel="@RelAttribute" role="@(Disabled ? "link" : AdditionalAttributes?.GetValueOrDefault("role"))"
+    <a @attributes="AdditionalAttributes" href="@(Disabled ? null : Href)"
+       target="@NewTabLink.Target(NewTab, AdditionalAttributes)" rel="@NewTabLink.Rel(NewTab, AdditionalAttributes)"
+       role="@(Disabled ? "link" : AdditionalAttributes?.GetValueOrDefault("role"))"
        tabindex="@(Disabled ? "0" : AdditionalAttributes?.GetValueOrDefault("tabindex"))"
        aria-disabled="@(Disabled ? "true" : null)" aria-describedby="@DescribedBy"
        aria-current="@(_current ? "page" : null)" data-part="link"
@@ -23,11 +23,8 @@
         {
             <TbIcon Icon="icon" data-part="icon" class="tb-nav-menu__icon" />
         }
-        <span data-part="label" class="tb-nav-menu__label">@ChildContent</span>
-        @if (NewTab)
-        {
-            <span class="tb-visually-hidden"> (@(NewTabHint ?? Localizer[TbStrings.NewTabHint]))</span>
-        }
+        <span data-part="label" class="tb-nav-menu__label">@ChildContent</span>@NewTabLink.Hint(NewTab,
+            NewTabHint, Services)
         @if (End is not null)
         {
             <span data-part="end" class="tb-nav-menu__end">@End</span>
@@ -185,12 +182,6 @@
     // These come after the app's attributes, so they carry the app's own values along.
     private string? DescribedBy => ClassNames.Joined([AdditionalAttributes?.GetValueOrDefault("aria-describedby")
         as string, ShowsReason ? ReasonId : null], " ");
-
-    private object? TargetAttribute => NewTab ? "_blank" : AdditionalAttributes?.GetValueOrDefault("target");
-
-    private object? RelAttribute => NewTab
-        ? $"{AdditionalAttributes?.GetValueOrDefault("rel")} noopener noreferrer".TrimStart()
-        : AdditionalAttributes?.GetValueOrDefault("rel");
 
     /// <inheritdoc />
     public void Dispose()

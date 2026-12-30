@@ -11,9 +11,10 @@
                Disabled ? "tb-list__item--disabled" : null, Class)">
     @if (Href is not null && !Disabled)
     {
-        <a id="@GivenId" href="@Href" data-part="action" class="tb-list__action"
-           aria-current="@(Selected ? "page" : null)"
-           @onclick="OnClickAsync">@Body</a>
+        <a id="@GivenId" href="@Href" target="@NewTabLink.Target(NewTab, null)" rel="@NewTabLink.Rel(NewTab, null)"
+           data-tb-force-load="@(ForceLoad ? "" : null)" data-enhance-nav="@(ForceLoad ? "false" : null)"
+           data-part="action" class="tb-list__action" aria-current="@(Selected ? "page" : null)"
+           @onclick="OnClickAsync">@Body@NewTabLink.Hint(NewTab, NewTabHint, Services)</a>
     }
     else if (OnClick.HasDelegate)
     {
@@ -55,6 +56,24 @@
     /// <summary>The address the item goes to, which makes the item a link.</summary>
     [Parameter]
     public string? Href { get; set; }
+
+    /// <summary>With an <see cref="Href"/>, opens the address in a new tab, and tells screen reader users that it does.
+    /// </summary>
+    [Parameter]
+    public bool NewTab { get; set; }
+
+    /// <summary>What screen readers hear after the text of an item that opens a new tab. Defaults to the app's text for
+    /// <see cref="TbStrings.NewTabHint"/>, "opens in a new tab" in English.</summary>
+    [Parameter]
+    public string? NewTabHint { get; set; }
+
+    /// <summary>When <see cref="Href"/> is set, loads the address as a whole new page rather than letting Blazor swap in
+    /// its content, as <see cref="TbLink.ForceLoad"/> does. Use it for a page outside the app or one that must start
+    /// afresh, such as signing in or out. The new page starts loading as the item is clicked, so on an interactive page
+    /// its <see cref="OnClick"/> and its use under <see cref="TelemetryName"/> may not finish before the old page goes
+    /// away.</summary>
+    [Parameter]
+    public bool ForceLoad { get; set; }
 
     /// <summary>Raised when the item is clicked, or chosen with the keyboard. Without an <see cref="Href"/>, it makes
     /// the item a button.</summary>

@@ -38,7 +38,8 @@ internal static class Commit
         }
         """;
 
-    // A TbButton, TbIconButton or TbLink counts its finished OnClick, and a toggle's PressedChanged, in data-clicks.
+    // A TbButton, TbIconButton, TbLink or TbCard counts its finished OnClick, and a toggle's PressedChanged, in
+    // data-clicks.
     public static Task ClickedAsync(ILocator button) => CountedAsync(button, "data-clicks", async () =>
     {
         await button.ClickAsync();

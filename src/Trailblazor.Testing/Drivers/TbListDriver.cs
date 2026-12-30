@@ -23,8 +23,8 @@ public sealed class TbListDriver
     public bool IsDisabled(string item) => IsDisabled(Item(item));
 
     /// <summary>Clicks the item with this text. The item must be a button or a link, which it is when it has an
-    /// <c>OnClick</c> or an <c>Href</c>; a link also takes the test's <c>NavigationManager</c> to its address. A
-    /// disabled item throws.</summary>
+    /// <c>OnClick</c> or an <c>Href</c>; a link also takes the test's <c>NavigationManager</c> to its address, unless it
+    /// opens in a new tab. A disabled item throws.</summary>
     public async Task ClickAsync(string item)
     {
         var found = Item(item);

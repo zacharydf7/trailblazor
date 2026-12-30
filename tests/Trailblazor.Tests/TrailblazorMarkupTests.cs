@@ -4356,6 +4356,58 @@ public class TrailblazorMarkupTests : BunitContext
     }
 
     [Fact]
+    public async Task Card_ShouldRunOnClickAndFollowTheAddress_WhenClicked()
+    {
+        var opened = new List<string>();
+        var cut = Render<TbStack>(parameters => parameters
+            .AddChildContent<TbCard>(card => card.Add(each => each.Title, "Outer")
+                .Add(each => each.OnClick, () => opened.Add("Outer"))
+                .AddChildContent<TbCard>(inner => inner.Add(each => each.Title, "Inner")
+                    .Add(each => each.OnClick, () => opened.Add("Inner"))))
+            .AddChildContent<TbCard>(card => card.Add(each => each.Title, "Old mill")
+                .Add(each => each.Href, "trails/old-mill").Add(each => each.OnClick, () => opened.Add("Old mill")))
+            .AddChildContent<TbCard>(card => card.Add(each => each.Title, "Plain")));
+
+        await cut.Tb().Card("Outer").ClickAsync();
+        await cut.Tb().Card("Inner").ClickAsync();
+        await cut.Tb().Card("Old mill").ClickAsync();
+        var plain = await Assert.ThrowsAsync<InvalidOperationException>(() => cut.Tb().Card("Plain").ClickAsync());
+        var missing = Assert.Throws<InvalidOperationException>(() => cut.Tb().Card("Mill").Element);
+
+        Assert.Equal(["Outer", "Inner", "Old mill"], opened);
+        Assert.EndsWith("/trails/old-mill", Services.GetRequiredService<NavigationManager>().Uri);
+        Assert.Contains("does nothing when clicked", plain.Message);
+        Assert.Equal("No card is titled \"Mill\". The cards are titled: \"Outer\", \"Inner\", \"Old mill\", "
+            + "\"Plain\".", missing.Message);
+    }
+
+    [Fact]
+    public async Task Card_ShouldBeFoundByItsTitleAndHintAndStayOnThePage_WhenItOpensANewTab()
+    {
+        var opened = 0;
+        var cut = Render<TbCard>(parameters => parameters.Add(card => card.Title, "Park map")
+            .Add(card => card.Href, "park-map").Add(card => card.NewTab, true).Add(card => card.OnClick, () => opened++));
+        var address = Services.GetRequiredService<NavigationManager>().Uri;
+
+        await cut.Tb().Card("Park map (opens in a new tab)").ClickAsync();
+
+        Assert.Equal((1, address), (opened, Services.GetRequiredService<NavigationManager>().Uri));
+    }
+
+    [Fact]
+    public async Task Card_ShouldThrow_WhenItHasNoAddressOnAStaticPage()
+    {
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+        var cut = Render<TbCard>(parameters => parameters.Add(card => card.Title, "Ridge loop")
+            .Add(card => card.OnClick, () => { }));
+
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => cut.Tb().Card("Ridge loop").ClickAsync());
+
+        Assert.Contains("static page", failure.Message);
+    }
+
+    [Fact]
     public async Task Link_ShouldRunOnClickAndFollowTheAddress_WhenClicked()
     {
         var (copied, followed) = (0, 0);

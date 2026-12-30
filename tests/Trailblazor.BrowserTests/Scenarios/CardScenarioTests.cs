@@ -19,8 +19,8 @@ public class CardScenarioTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.False(await page.Tb().Button("Save Old mill").IsPressedAsync());
         Assert.True(await page.Tb().Button("Save Lake shore").IsPressedAsync());
 
-        // A card is an article named by its title, and a click anywhere on it follows its link.
-        await page.GetByRole(AriaRole.Article, new() { Name = "Pine hollow" }).ClickAsync();
+        // A click on a card follows its link.
+        await page.Tb().Card("Pine hollow").ClickAsync();
         await Expect(page).ToHaveURLAsync(new Regex("#pine-hollow$"));
     }
 }

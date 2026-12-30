@@ -647,6 +647,18 @@ public sealed class TrailblazorMarkup
                 : $"Expected one virtual list, found {lists.Count}; name the one to use.");
     });
 
+    /// <summary>The <c>TbCard</c> with this title. The title of one with <c>NewTab</c> includes the hint, as in
+    /// <c>Card("Park map (opens in a new tab)")</c>.</summary>
+    public TbCardDriver Card(string title) => new(() =>
+    {
+        var all = _findAll(".tb-card").Select(card => (Card: card, Title: TbCardDriver.TitleOf(card)))
+            .Where(card => card.Title is not null).ToList();
+        var cards = all.Where(card => Choices.NameOf(card.Title!) == title).ToList();
+        return cards.Count == 1 ? cards[0].Card : throw new InvalidOperationException(cards.Count == 0
+            ? $"No card is titled \"{title}\".{Choices.Present("cards", "titled", all.Select(card => Choices.NameOf(card.Title!)))}"
+            : $"{cards.Count} cards are titled \"{title}\"; look inside one part of the page with Within.");
+    }, _scripts);
+
     /// <summary>The <c>TbChip</c> whose text is this.</summary>
     public TbChipDriver Chip(string text) => new(() => ChipParts.Find(_findAll(".tb-chip"), text), _scripts);
 

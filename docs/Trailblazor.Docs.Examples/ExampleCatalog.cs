@@ -4715,7 +4715,7 @@ public static class ExampleCatalog
         },
         new("card", "Card", ExampleCategory.Layout,
             "A panel about one thing, such as a trail or a person: a title, a picture, some content and actions, and "
-                + "optionally a link to more.")
+                + "optionally a link to more or an action of its own.")
         {
             FullWidth = true,
             WhenToUse =
@@ -4762,6 +4762,15 @@ public static class ExampleCatalog
                     + "a click anywhere on it follows the link, and the card is one tab stop. Buttons inside the card "
                     + "still work on their own. In a list of cards, put them in a [grid](components/grid) rendered as "
                     + "a list, with `As=\"LayoutElement.Li\"` on each grid item.", typeof(CardLinkExample)),
+                new("new-tab", "Opening a new tab", "With `Href`, `NewTab` opens the link in a new tab, and screen "
+                    + "readers hear \"opens in a new tab\" after the title. `NewTabHint` changes those words. "
+                    + "`ForceLoad` loads the address as a whole new page rather than swapping in its content, as it "
+                    + "does on a [link](components/link#force-load).", typeof(CardNewTabExample)),
+                new("action", "Cards that act", "With `OnClick` and no `Href`, the title becomes a button that covers "
+                    + "the card, for a card that opens a [drawer](components/drawer) or a "
+                    + "[dialog](components/dialog). Enter and Space press it. With both, the card is a link, and "
+                    + "`OnClick` runs as it's followed.",
+                    typeof(CardActionExample)),
                 new("elevation", "Elevation and border", "`Elevation` sets the shadow, which is `Low` unless set, and "
                     + "`Outlined` adds a border. In the dark theme, where a shadow barely shows, a `Low` card with no "
                     + "border has a hairline edge, as a [surface](components/surface) does. In the light theme it has "
@@ -4776,8 +4785,8 @@ public static class ExampleCatalog
                     + "height of its own, as a [splitter](components/splitter) pane or a filling tab's panel has. The "
                     + "content takes the height the title, actions and footer leave, and scrolls. A "
                     + "[data grid](components/data-grid) with `Fill` in it scrolls its own rows instead, so its "
-                    + "header stays in view. In a card with an `Href`, keep the content short enough to fit, since "
-                    + "the link covers it.", typeof(CardFillExample)),
+                    + "header stays in view. In a card with an `Href` or `OnClick`, keep the content short enough "
+                    + "to fit, since the link or button covers it.", typeof(CardFillExample)),
                 new("fields", "Fields in a card", "A [form](components/form) spaces out the fields directly in it, "
                     + "but not the fields in a card inside it, since a card lays out its content as written. Put "
                     + "them in a [stack](components/stack) with `Gap=\"4\"`, the same spacing the form uses.",
@@ -4797,22 +4806,24 @@ public static class ExampleCatalog
                 """,
             Keyboard =
             [
-                new(["Tab"], "Moves to the card's link, then to each control inside the card.")
-                    { When = "With an `Href`" },
+                new(["Tab"], "Moves to the card's link or button, then to each control inside the card.")
+                    { When = "With an `Href` or `OnClick`" },
                 new(["Enter"], "Follows the link.") { When = "With an `Href`" },
+                new(["Enter", "Space"], "Presses the button.") { When = "With `OnClick` and no `Href`" },
             ],
             Labeling =
             [
                 "An `article` named by its title, which is a heading at `HeadingLevel` (3 unless set). Pick the "
                     + "level that fits the headings around the card.",
-                "With `Href`, the link is named by the title alone, so screen readers don't read the whole card as "
-                    + "its name.",
-                "With `TitleContent`, everything in it names the card, and the link too with an `Href`. That "
-                    + "includes a badge's `Label`, so the name reads \"Trail reports 3 new\".",
+                "With `Href` or `OnClick`, the link or button is named by the title alone, so screen readers don't "
+                    + "read the whole card as its name. `NewTab` adds \"(opens in a new tab)\", or its `NewTabHint`, "
+                    + "to the name of the link and of the card.",
+                "With `TitleContent`, everything in it names the card, and its link or button. That includes a "
+                    + "badge's `Label`, so the name reads \"Trail reports 3 new\".",
             ],
             Accessibility =
             [
-                "With `Href`, the focus ring goes around the whole card.",
+                "With `Href` or `OnClick`, the focus ring goes around the whole card.",
                 "In forced-colors mode, such as Windows high contrast, each card keeps a border.",
             ],
             AppDuties =
@@ -4821,16 +4832,20 @@ public static class ExampleCatalog
                     + "decorates.",
                 "Name each button inside a card for the card it belongs to, such as \"Save Old mill\", so it makes "
                     + "sense on its own.",
+                "With `OnClick`, the title is the button's whole name, so let the title or the content say what "
+                    + "pressing it does. Open a [dialog](components/dialog) or [drawer](components/drawer) from it "
+                    + "where you can, since both return focus to the card when they close.",
                 "Keep a `TitleContent` short and free of buttons, links and fields, and give a badge in it a "
                     + "`Label`, since it all becomes the card's name.",
                 "With `Fill`, the content can scroll, and some browsers give keyboard users no way to scroll content "
                     + "that has no controls. Put such content in an element with `tabindex=\"0\"`, a role and a name, "
                     + "or give the card more height.",
             ],
-            Modes = new(ModeSupport.Full, ModeSupport.Full),
+            Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
             [
-                "It renders as plain HTML, and a card with an `Href` already works as a link.",
+                "It renders as plain HTML, and a card with an `Href` already works as a link. `OnClick` starts "
+                    + "working once the page is interactive.",
             ],
             Target = new("article", "Ridge loop"),
             Blocks = ["tb-card"],
@@ -4841,6 +4856,7 @@ public static class ExampleCatalog
                 new("start", "The content before the title."),
                 new("title", "The title's heading."),
                 new("link", "The title's link, which covers the card."),
+                new("button", "The title's button, which covers the card, with `OnClick` and no `Href`."),
                 new("subtitle", "The line under the title."),
                 new("end", "The content after the title."),
                 new("media", "The picture across the top."),
@@ -4849,19 +4865,26 @@ public static class ExampleCatalog
                 new("footer", "The content across the bottom that reaches the card's edges."),
             ],
             Scenario = new("link", "it toggles the Save buttons of two cards and checks which trails are saved, then "
-                + "checks a card's link and, in a browser, follows it by clicking the card."),
+                + "clicks a card and checks that its link is followed."),
             TestingTips =
             [
-                "Find a card by its role and title, with `GetByRole(AriaRole.Article, new() { Name = \"Ridge loop\" "
-                    + "})` in Playwright. A card with an `Href` is also found by its link, with "
-                    + "`GetByRole(AriaRole.Link, new() { Name = \"Old mill\" })`.",
-                "With a `TitleContent`, the name includes a badge's `Label`, such as \"Trail reports 3 new\". "
-                    + "`Name = \"Trail reports\"` still finds the card, but with `Exact = true` give the whole name.",
+                "`page.Tb().Card(\"Ridge loop\")` in Playwright, or `cut.Tb().Card(\"Ridge loop\")` in bUnit, finds a "
+                    + "card by its title. Its `ClickAsync()` follows the card's link or presses its button, and waits "
+                    + "until its `OnClick` has run. It throws for a card with neither.",
+                "`Card(title)` takes the title's whole name. With `NewTab` that includes the hint, as in "
+                    + "`Card(\"Park map (opens in a new tab)\")`, and with a `TitleContent` a badge's `Label`, such as "
+                    + "\"Trail reports 3 new\".",
+                "By hand in Playwright, find a card by its role and title, with "
+                    + "`GetByRole(AriaRole.Article, new() { Name = \"Ridge loop\" })`. Part of the name is enough, "
+                    + "unless you set `Exact = true`.",
+                "The link of a card with an `Href` and the button of one with only an `OnClick` have the same name, as "
+                    + "in `GetByRole(AriaRole.Link, new() { Name = \"Old mill\" })` and "
+                    + "`GetByRole(AriaRole.Button, new() { Name = \"Beacon hill\" })`.",
             ],
             Telemetry =
             [
                 "With a `TelemetryName`, such as `\"trail-card\"`, it counts `trailblazor.control.shown` as it first "
-                    + "renders and `trailblazor.control.used` each time its `Href` is followed.",
+                    + "renders and `trailblazor.control.used` each time its `Href` is followed or its button pressed.",
             ],
         },
         new("icon", "Icon", ExampleCategory.Content,
@@ -5035,11 +5058,12 @@ public static class ExampleCatalog
                     + "while the button is on. "
                     + "`FocusableWhenDisabled` keeps a disabled button a tab stop without a reason, as Sold out is "
                     + "here.", typeof(ButtonDisabledExample)),
-                new("links", "Links", "`Href` renders a link drawn as a button, so it can open in a new tab. A "
-                    + "disabled one has no `href`, so it can't be followed. `ForceLoad` loads the address as a whole "
-                    + "new page, as it does on a [link](components/link#force-load); here it reloads this page. Use it "
-                    + "for a page outside the app or one that must start afresh, such as signing out. A busy button "
-                    + "doesn't load it.",
+                new("links", "Links", "`Href` renders a link drawn as a button. A disabled one has no `href`, so it "
+                    + "can't be followed. `ForceLoad` loads the address as a whole new page, as it does on a "
+                    + "[link](components/link#force-load); here it reloads this page. Use it for a page outside the "
+                    + "app or one that must start afresh, such as signing out. A busy button doesn't load it. `NewTab` "
+                    + "opens the address in a new tab and tells screen readers so, and `NewTabHint` changes what "
+                    + "they hear.",
                     typeof(ButtonLinkExample)),
                 new("toggle", "Toggle", "`@bind-Pressed` makes the button a toggle that stays pressed. Keep its text "
                     + "the same when it is pressed, so the state isn't announced twice. If the text has to change, use "
@@ -5216,7 +5240,9 @@ public static class ExampleCatalog
                     + "announce it as mixed. A press turns it on, and the app then works out `Pressed` and `Mixed` "
                     + "again.",
                     typeof(IconButtonMixedExample)),
-                new("links", "Links", "`Href` renders a link drawn as an icon button.", typeof(IconButtonLinkExample)),
+                new("links", "Links", "`Href` renders a link drawn as an icon button. `NewTab` opens it in a new tab "
+                    + "and adds \"(opens in a new tab)\" to its name, which a `ShowTooltip` tooltip shows too. "
+                    + "`NewTabHint` changes those words.", typeof(IconButtonLinkExample)),
                 new("loading", "Loading", "`Loading` shows a spinner in place of the icon and ignores clicks. An "
                     + "icon button is busy the same way by itself while its `OnClick` runs, as a "
                     + "[button](components/button#busy) is.",
@@ -5502,7 +5528,7 @@ public static class ExampleCatalog
                     + "`Inline`, which leaves the button where the layout puts it, such as in an app bar. A "
                     + "`Disabled` one with a `DisabledReason` says why it's off, as a "
                     + "[button](components/button#disabled) does, with the tooltip next to the button wherever it "
-                    + "sits.",
+                    + "sits. `Href`, `NewTab` and `ForceLoad` also work as on a [button](components/button#links).",
                     typeof(FabExtendedExample)),
                 new("speed-dial", "Speed dial", "`TbSpeedDial` opens its `TbMenuItem`s as round actions above the "
                     + "trigger, or below it at the top of the window, each with its text beside it. It is a menu "
@@ -5514,6 +5540,7 @@ public static class ExampleCatalog
             Keyboard =
             [
                 new(["Enter", "Space"], "Runs a floating button's action."),
+                new(["Enter"], "Follows the link.") { When = "On a floating button with an `Href`" },
                 new(["Enter", "Space", "Down"], "Opens a speed dial on its first action.") { When = "On a speed dial" },
                 new(["Up"], "Opens a speed dial on its last action.") { When = "On a speed dial" },
                 new(["Up", "Down"], "Moves through the actions, wrapping at the ends.") { When = "In a speed dial" },
@@ -5530,8 +5557,8 @@ public static class ExampleCatalog
             ],
             Announcements =
             [
-                "A floating button is a `button`. A speed dial's trigger is a button with `aria-haspopup=\"menu\"` "
-                    + "and `aria-expanded`, and its actions are `menuitem`s in a `menu`.",
+                "A floating button is a `button`, or a `link` with an `Href`. A speed dial's trigger is a button with "
+                    + "`aria-haspopup=\"menu\"` and `aria-expanded`, and its actions are `menuitem`s in a `menu`.",
                 "While its `OnClick` is still running, a floating button ignores clicks, and after a moment shows a "
                     + "spinner and is marked `aria-busy`, as a [button](components/button#busy) does.",
             ],
@@ -5552,9 +5579,9 @@ public static class ExampleCatalog
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
             [
-                "A floating button shows in place; its `OnClick` starts working once the page is interactive. A speed "
-                    + "dial opens on click before then, as a menu does, with its actions at the window's corner "
-                    + "rather than beside the trigger.",
+                "A floating button shows in place. One with an `Href` already works, and `OnClick` starts working once "
+                    + "the page is interactive. A speed dial opens on click before then, as a menu does, with its "
+                    + "actions at the window's corner rather than beside the trigger.",
             ],
             Ready = new("[aria-haspopup=menu]", "a speed dial's button"),
             Target = new("button", "New message"),
@@ -9492,7 +9519,9 @@ public static class ExampleCatalog
                     + "`Icon` adds an icon before its text and `EndIcon` one after it. `IconTone` gives `Icon` a tone "
                     + "of its own, such as a red bell on a neutral chip.", typeof(ChipStyleExample)),
                 new("actions", "Links and buttons", "`Href` makes the chip a link and `OnClick` a button, and either "
-                    + "can also have `OnRemove`.", typeof(ChipActionExample)),
+                    + "can also have `OnRemove`. `NewTab` opens the link in a new tab and tells screen readers so. "
+                    + "`NewTabHint` changes what they hear. `ForceLoad` loads a whole new page, as on a "
+                    + "[link](components/link#force-load).", typeof(ChipActionExample)),
                 new("disabled", "Disabled", "`Disabled` turns off the chip and its remove button.",
                     typeof(ChipDisabledExample)),
                 new("remove-label", "Naming the remove button", "`RemoveLabel` replaces the remove button's name, "
@@ -9605,7 +9634,9 @@ public static class ExampleCatalog
                 new("buttons", "Buttons", "An item with `OnClick` is a button. `Selected` marks the current "
                     + "one, `Disabled` turns one off, and `Description` adds a second line. `End` holds what sits after "
                     + "the text, and a button there works on its own.", typeof(ListExample)),
-                new("links", "Links", "An item with `Href` is a link. On a link, `Selected` marks the page you're on.",
+                new("links", "Links", "An item with `Href` is a link. On a link, `Selected` marks the page you're on. "
+                    + "`NewTab` opens the link in a new tab and tells screen readers so. `NewTabHint` changes what "
+                    + "they hear. `ForceLoad` loads a whole new page, as on a [link](components/link#force-load).",
                     typeof(ListLinksExample)),
                 new("start", "Leading content", "`Start` holds what comes before the text, such as an icon or an "
                     + "avatar.", typeof(ListStartExample)),
