@@ -37,7 +37,7 @@ public class TbFormSubmittingTests : BunitContext
 
         var submit = cut.Find("form").SubmitAsync();
 
-        Assert.Equal(["Save", "Send"], Busy(cut));
+        Assert.Equal(["Saving", "Send"], Busy(cut));
         Assert.All(cut.FindAll("button[aria-busy=true]"), button =>
         {
             Assert.Equal("true", button.GetAttribute("aria-disabled"));
@@ -108,7 +108,7 @@ public class TbFormSubmittingTests : BunitContext
         Assert.Equal(0, cut.Instance.Clicks);
         await cut.InvokeAsync(dialogs.CloseAllAsync);
 
-        Assert.Equal(["Save", "Send"], Busy(cut));
+        Assert.Equal(["Saving", "Send"], Busy(cut));
         cut.Instance.Hold.SetResult();
         await submit;
         Assert.Empty(Busy(cut));
@@ -205,7 +205,8 @@ public class TbFormSubmittingTests : BunitContext
             builder.AddComponentParameter(0, nameof(TbButton.Type), type);
             builder.AddComponentParameter(1, nameof(TbButton.OnClick),
                 EventCallback.Factory.Create<Microsoft.AspNetCore.Components.Web.MouseEventArgs>(this, () => Clicks++));
-            builder.AddComponentParameter(2, nameof(TbButton.ChildContent),
+            builder.AddComponentParameter(2, nameof(TbButton.LoadingLabel), "Saving");
+            builder.AddComponentParameter(3, nameof(TbButton.ChildContent),
                 (RenderFragment)(text => text.AddContent(0, label)));
             builder.CloseComponent();
         }

@@ -164,7 +164,7 @@
               <TbButton Variant="Variant" Tone="action.Tone" Size="Size" StartIcon="action.Icon"
                         tabindex="-1">@action.Label</TbButton>
               <TbButton Variant="Variant" Tone="action.Tone" Size="Size" StartIcon="action.Icon" Loading
-                        data-loading-label="@(action.LoadingLabel is null ? null : "")" tabindex="-1">@(action.LoadingLabel ?? action.Label)</TbButton>
+                        LoadingLabel="@action.LoadingLabel" tabindex="-1">@action.Label</TbButton>
           </span>;
 
     private RenderFragment Cell(TItem item)
@@ -179,12 +179,11 @@
                 var loading = action.IsLoadingFor(item);
                 <TbButton Variant="Variant" Tone="action.Tone" Size="Size" StartIcon="action.Icon"
                           Disabled="action.IsDisabledFor(item)" DisabledReason="@action.ReasonFor(item)"
-                          Loading="loading"
+                          Loading="loading" LoadingLabel="@(loading ? action.LoadingLabel : null)"
                           data-loading="@(loading ? action.Label : null)" TelemetryName="@action.TelemetryName"
-                          data-loading-label="@(loading && action.LoadingLabel is not null ? "" : null)"
                           aria-label="@Grid.RowActionName(action.LabelFor(item), item)"
                           tabindex="@(action == stop ? 0 : -1)"
-                          OnClick="() => action.OnClick.InvokeAsync(item)">@action.LabelFor(item)</TbButton>
+                          OnClick="() => action.OnClick.InvokeAsync(item)">@action.Label</TbButton>
             }
             @if (folded.Count > 0)
             {

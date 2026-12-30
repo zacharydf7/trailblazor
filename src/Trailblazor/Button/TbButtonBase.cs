@@ -68,7 +68,8 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
     /// <summary>Shows a busy spinner and ignores clicks, but keeps the button focusable so focus isn't lost while
     /// the work runs. A submit button shows the same while the <see cref="TbForm"/> it submits handles a submit: the
     /// one its <c>form</c> attribute names, or else the one around it, unless the form's <c>ShowSubmitting</c> is
-    /// off.</summary>
+    /// off. On a <see cref="TbButton"/> without a start icon the spinner covers the label, so a label the app changes
+    /// to "Saving" doesn't show; set <see cref="TbButton.LoadingLabel"/> instead.</summary>
     [Parameter]
     public bool Loading { get; set; }
 
@@ -129,8 +130,9 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
     /// <summary>Whether the button counts as busy while the task its <see cref="OnClick"/> returned is still running:
     /// it ignores clicks, stays focusable, and after a moment shows its spinner, as with <see cref="Loading"/>. While a
     /// dialog that <see cref="OnClick"/> opened with <see cref="IDialogService"/> is open, no spinner shows. Toggle
-    /// buttons and links are never busy this way. Defaults to the app's
-    /// <see cref="ButtonSettings.BusyWhileRunning"/>, which defaults to true.</summary>
+    /// buttons and links are never busy this way. On a <see cref="TbButton"/>, <see cref="TbButton.LoadingLabel"/> sets
+    /// what it says while it's busy. Defaults to the app's <see cref="ButtonSettings.BusyWhileRunning"/>, which
+    /// defaults to true.</summary>
     [Parameter]
     public bool? BusyWhileRunning { get; set; }
 
@@ -245,7 +247,9 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
 
     private int? Clicks => RendererInfo.IsInteractive ? _clicks : null;
 
-    private string? StaticMark => AssignedRenderMode is null && !RendererInfo.IsInteractive ? "" : null;
+    private protected bool IsStatic => AssignedRenderMode is null && !RendererInfo.IsInteractive;
+
+    private string? StaticMark => IsStatic ? "" : null;
 
     private string RootClass(string? extra) => ClassNames.Join("tb-button",
         ClassNames.Modifier("tb-button", ShownVariant), ClassNames.Modifier("tb-button", ShownTone),

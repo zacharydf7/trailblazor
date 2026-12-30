@@ -82,6 +82,19 @@ public class FillTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Host_ShouldKeepASpaceAboveItsActions_WhenItsContentScrolls(string browser)
+    {
+        var page = await OpenAsync(browser, "/fill");
+        var panel = page.GetByRole(AriaRole.Tabpanel, new() { Name = "Long" });
+        await panel.Locator(".tb-dialog-content--fill").EvaluateAsync("host => host.scrollTop = host.scrollHeight");
+
+        var last = await BoxAsync(panel.GetByLabel("Field 12", new() { Exact = true }));
+        var actions = await BoxAsync(panel.Locator("[data-part=actions]"));
+
+        Assert.InRange(actions.Y - last.Y - last.Height, 18, 24);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Host_ShouldScrollAFocusedFieldClearOfTheActions_WhenAMessageMakesThemTaller(string browser)
     {
         var page = await OpenAsync(browser, "/fill");

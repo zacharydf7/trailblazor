@@ -3347,10 +3347,10 @@
     }
 
     /* A busy button keeps its width: the spinner sits over the start content or, without any, over the label and what
-       follows it, and what it covers is still read out. A row action's own loading label shows beside the spinner. */
+       follows it, and what it covers is still read out. A loading label shows beside the spinner instead. */
     .tb-button__spinner + .tb-button__start,
-    .tb-button:not([data-loading-label]) > .tb-button__spinner + .tb-button__label,
-    .tb-button:not([data-loading-label]) > .tb-button__spinner + .tb-button__label
+    .tb-button:not(.tb-button--loading-label) > .tb-button__spinner + .tb-button__label,
+    .tb-button:not(.tb-button--loading-label) > .tb-button__spinner + .tb-button__label
         ~ :is(.tb-button__cooldown, .tb-button__end) {
         opacity: 0;
     }
@@ -3360,7 +3360,7 @@
         margin-inline-end: calc(-1em - 4px - var(--tb-space-2));
     }
 
-    .tb-button:not([data-loading-label]) > .tb-button__spinner:has(+ .tb-button__label) {
+    .tb-button:not(.tb-button--loading-label) > .tb-button__spinner:has(+ .tb-button__label) {
         position: absolute;
     }
 
@@ -7393,8 +7393,8 @@
         column-gap: var(--tb-space-8);
     }
 
-    /* Each group of hotkeys is a table: the keys in one column, and what they do beside them. Every group gives its
-       keys the same share of the width, so the descriptions line up from group to group. */
+    /* Each group of hotkeys is a table: the keys in one column, and what they do beside them. The two are equally wide,
+       so the descriptions line up from group to group. */
     .tb-hotkeys-help__group {
         inline-size: 100%;
         table-layout: fixed;
@@ -7415,7 +7415,6 @@
     }
 
     .tb-hotkeys-help__keys {
-        inline-size: 42%;
         padding-inline-end: var(--tb-space-4);
     }
 
@@ -7549,15 +7548,34 @@
         background: var(--tb-color-surface-raised);
     }
 
+    /* In a body that stacks its content, or a form that does, the bar goes to the bottom. */
     :is(.tb-drawer, .tb-dialog--full, .tb-dialog--height, .tb-dialog[data-window-state="maximized"])
-        > .tb-dialog__body .tb-dialog__actions {
+        > .tb-dialog__body > .tb-dialog__actions,
+    :is(.tb-drawer, .tb-dialog--full, .tb-dialog--height, .tb-dialog[data-window-state="maximized"])
+        > .tb-dialog__body > .tb-form > .tb-dialog__actions,
+    .tb-dialog-content--fill > .tb-dialog__actions,
+    .tb-dialog-content--fill > .tb-form > .tb-dialog__actions {
         margin-block-start: auto;
+    }
+
+    /* That margin is 0 once the content is as tall as the body, so a spacer just before the bar keeps the end of the
+       content clear of it. A form has its own gap there. */
+    :is(.tb-drawer, .tb-dialog--full, .tb-dialog--height, .tb-dialog[data-window-state="maximized"])
+        > .tb-dialog__body:has(> .tb-dialog__actions)::before,
+    .tb-dialog-content--fill:has(> .tb-dialog__actions)::before {
+        content: "";
+        flex: none;
+        order: 1;
+        block-size: var(--tb-space-5);
+    }
+
+    :is(.tb-dialog__body, .tb-dialog-content--fill) > .tb-dialog__actions {
+        order: 1;
     }
 
     /* A dock panel's color, since the host isn't on a dialog's raised surface. A dialog the content opens in place
        keeps its own. */
     .tb-dialog-content--fill .tb-dialog__actions:not(:where(.tb-dialog-content--fill .tb-dialog__body *)) {
-        margin-block-start: auto;
         background: var(--tb-color-surface);
     }
 
@@ -10279,6 +10297,7 @@
         align-items: center;
         justify-content: center;
         gap: var(--tb-space-2);
+        box-sizing: border-box;
         border: 1px dashed var(--tb-border-strong);
         border-radius: var(--tb-radius-md);
         color: var(--tb-color-text-muted);
@@ -10290,7 +10309,7 @@
     }
 
     .tb-file-upload__zone {
-        min-block-size: 6rem;
+        min-block-size: 8rem;
         padding: var(--tb-space-4);
     }
 
@@ -10301,13 +10320,19 @@
     }
 
     .tb-file-upload--large > .tb-file-upload__zone {
-        min-block-size: 9rem;
+        min-block-size: 12rem;
         padding: var(--tb-space-6);
     }
 
-    /* Level with the words beside it, in the field's own prompt and in an app's. */
+    /* Level with the words beside it, in the field's own prompt and in an app's: middle centers it on a lowercase
+       letter, and the shift on a capital. */
     .tb-file-upload__prompt .tb-icon {
         vertical-align: middle;
+        translate: 0 calc((1ex - 1cap) / 2);
+    }
+
+    .tb-file-upload__prompt > .tb-icon:first-child {
+        margin-inline-end: var(--tb-space-1);
     }
 
     .tb-file-upload__button {

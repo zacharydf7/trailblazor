@@ -143,6 +143,53 @@ public class FileUploadTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Size_ShouldSetTheHeightOfTheZoneAndTheButton_WhenGiven(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/file-upload/size");
+        Task<double> HeightAsync(string label) => Field(page, label).Locator("[data-part=zone]")
+            .EvaluateAsync<double>("zone => zone.getBoundingClientRect().height");
+
+        // The button is as tall as any other small control.
+        Assert.Equal((48, 192, 32), (await HeightAsync("Receipts"), await HeightAsync("Panorama"),
+            await HeightAsync("Map settings")));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Prompt_ShouldKeepItsIconLevelWithItsTextAndApartFromIt_WhenItIsTheFieldsOrTheApps(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/file-upload/size");
+        var prompt = Field(page, "Receipts").Locator("[data-part=prompt]");
+        // How far the icon's middle is below the text's, and the space between the two.
+        const string Measure = """
+            prompt => {
+                const icon = prompt.querySelector('.tb-icon').getBoundingClientRect();
+                const words = document.createRange();
+                const last = prompt.lastChild.firstChild ?? prompt.lastChild;
+                words.setStart(last, last.textContent.search(/\S/));
+                words.setEnd(last, last.textContent.trimEnd().length);
+                const text = words.getBoundingClientRect();
+                return [(icon.top + icon.bottom - text.top - text.bottom) / 2, text.left - icon.right];
+            }
+            """;
+
+        var own = await prompt.EvaluateAsync<double[]>(Measure);
+        // What a ZoneContent of an icon and a span renders.
+        await prompt.EvaluateAsync("""
+            prompt => {
+                const hint = Object.assign(document.createElement('span'), { textContent: 'Drop a map here' });
+                prompt.replaceChildren(prompt.querySelector('.tb-icon'), hint);
+            }
+            """);
+        var apps = await prompt.EvaluateAsync<double[]>(Measure);
+
+        Assert.All([own, apps], measured =>
+        {
+            Assert.Equal(0, measured[0], 1.0);
+            Assert.InRange(measured[1], 4, 10);
+        });
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task DropZone_ShouldWriteItsPromptInThePrimaryText_WhenHovered(string browser)
     {
         var page = await OpenAsync(browser, "/file-upload");

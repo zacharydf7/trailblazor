@@ -72,6 +72,24 @@ public class TbButtonBusyTests : BunitContext
     }
 
     [Fact]
+    public async Task Click_ShouldShowTheLoadingLabelWithTheSpinner_WhenTheHandlerIsStillRunning()
+    {
+        var cut = RenderSave(parameters => parameters.Add(button => button.LoadingLabel, "Saving"));
+        string Label() => cut.Find("[data-part=label]").TextContent;
+
+        var click = ClickAsync(cut);
+        _time.Advance(TimeSpan.FromMilliseconds(199));
+        Assert.Equal("Save", Label());
+        _time.Advance(TimeSpan.FromMilliseconds(1));
+        cut.WaitForAssertion(() => Assert.Equal("Saving", Label()));
+        await cut.InvokeAsync(_work.SetResult);
+        await click;
+        _time.Advance(TimeSpan.FromMilliseconds(400));
+
+        cut.WaitForAssertion(() => Assert.Equal("Save", Label()));
+    }
+
+    [Fact]
     public async Task BusyTimer_ShouldNotRenderTheButtonAgain_WhenItsCallbackRunsAfterTheHandlerFinished()
     {
         var time = new KeptTimers();

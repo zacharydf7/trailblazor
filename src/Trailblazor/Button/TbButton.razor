@@ -2,7 +2,8 @@
 @inherits TbButtonBase
 @using Microsoft.Extensions.DependencyInjection
 
-@Root(FullWidth ? "tb-button--full-width" : null, null, @<text>
+@Root(ClassNames.Join(FullWidth ? "tb-button--full-width" : null, ShowsLoadingLabel ? "tb-button--loading-label" : null),
+    null, @<text>
     @if (Busy)
     {
         <span data-part="spinner" class="@ClassNames.Join("tb-button__spinner", Classes?.Spinner)"></span>
@@ -17,7 +18,9 @@
             @Start
         </span>
     }
-    <span data-part="label" class="@ClassNames.Join("tb-button__label", Classes?.Label)">@ChildContent</span>
+    @* On a static page, static-form.js shows the loading label while a post is on its way. *@
+    <span data-part="label" data-loading-label="@(IsStatic ? BusyLabel : null)"
+          class="@ClassNames.Join("tb-button__label", Classes?.Label)">@ShownLabel</span>
     @if (CooldownLeft is { } left)
     {
         @* Hidden from screen readers so the countdown isn't read every second; the description says it once. *@
@@ -39,6 +42,14 @@
     /// <summary>The button's label.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>The text shown in place of the label, beside the spinner, while the button is busy, such as "Saving":
+    /// with <see cref="TbButtonBase.Loading"/> set, while its click still runs, or while its form submits. The button
+    /// is then as wide as this text needs, and screen readers read it as the button's name unless the button has an
+    /// <c>aria-label</c>. Without it, the button keeps its width, and its spinner covers the start icon or, without
+    /// one, the label.</summary>
+    [Parameter]
+    public string? LoadingLabel { get; set; }
 
     /// <summary>Makes the button as wide as its container, which suits the main action on a narrow form.</summary>
     [Parameter]
@@ -83,6 +94,12 @@
     /// <summary>The words the button shows and says while it cools down.</summary>
     [Parameter]
     public ButtonLabels Labels { get; set; } = new();
+
+    private string? BusyLabel => string.IsNullOrEmpty(LoadingLabel) ? null : LoadingLabel;
+
+    private bool ShowsLoadingLabel => Busy && BusyLabel is not null;
+
+    private RenderFragment? ShownLabel => ShowsLoadingLabel ? @<text>@BusyLabel</text> : ChildContent;
 
     // Asked for only once a cooldown runs, so a button works without AddTrailblazor.
     private ITbLocalizer Localizer => Services.GetRequiredService<ITbLocalizer>();

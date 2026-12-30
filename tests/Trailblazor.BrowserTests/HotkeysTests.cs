@@ -392,6 +392,21 @@ public class HotkeysTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Help_ShouldKeepThreeKeysOnOneLine_WhenTheListIsLong(string browser)
+    {
+        var page = await OpenAsync(browser, "/hotkeys-help");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Shortcuts" }).ClickAsync();
+        var help = page.GetByRole(AriaRole.Dialog, new() { Name = "Keyboard shortcuts" });
+        await Expect(help).ToBeVisibleAsync();
+
+        var tops = await help.Locator("[data-keys='Alt+Shift+Enter'] [data-part=key]")
+            .EvaluateAllAsync<double[]>("keys => keys.map(key => Math.round(key.getBoundingClientRect().top))");
+
+        Assert.Equal(3, tops.Length);
+        Assert.Single(tops.Distinct());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Help_ShouldLineItsGroupsUpInAsManyColumnsAsFit_WhenTheListIsLong(string browser)
     {
         var page = await OpenAsync(browser, "/hotkeys-help");

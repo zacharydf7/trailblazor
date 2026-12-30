@@ -92,7 +92,8 @@
 
     // The app's own size for dialogs stays when it's as large already.
     private DialogSize? LongSize =>
-        Settings.Value.Dialogs is { Width: null, Size: DialogSize.Small or DialogSize.Medium } ? DialogSize.Large : null;
+        Settings.Value.Dialogs is { Width: null, Size: DialogSize.Small or DialogSize.Medium or DialogSize.Large }
+            ? DialogSize.ExtraLarge : null;
 
     private string Or => Labels.Or ?? Localizer[TbStrings.HotkeysHelpOr];
 

@@ -4786,7 +4786,11 @@ public static class ExampleCatalog
                     + "content takes the height the title, actions and footer leave, and scrolls. A "
                     + "[data grid](components/data-grid) with `Fill` in it scrolls its own rows instead, so its "
                     + "header stays in view. In a card with an `Href` or `OnClick`, keep the content short enough "
-                    + "to fit, since the link or button covers it.", typeof(CardFillExample)),
+                    + "to fit, since the link or button covers it.\n\n"
+                    + "A card that shares its container, such as one under a card of filters in a filling tab, can get "
+                    + "too short to use in a short window. Give it a `min-block-size`, such as the 16rem here. A "
+                    + "container that scrolls, as that tab's panel does, then scrolls instead.",
+                    typeof(CardFillExample)),
                 new("fields", "Fields in a card", "A [form](components/form) spaces out the fields directly in it, "
                     + "but not the fields in a card inside it, since a card lays out its content as written. Put "
                     + "them in a [stack](components/stack) with `Gap=\"4\"`, the same spacing the form uses.",
@@ -5041,9 +5045,10 @@ public static class ExampleCatalog
                     + "app sets it, such as while work started elsewhere runs: here, a save that changing the name "
                     + "starts. The button stays focusable, so focus isn't lost while it waits.\n\n"
                     + "A busy button keeps its width. The spinner sits over the start icon or, without one, in place of "
-                    + "the label and anything after it. Screen readers still read the label. Keep the text the same "
-                    + "while the button is busy: new text can change its width and, without a start icon, doesn't "
-                    + "show.\n\n"
+                    + "the label and anything after it. Screen readers still read the label.\n\n"
+                    + "Set `LoadingLabel`, here \"Saving\", to show words beside the spinner instead, whatever makes "
+                    + "the button busy. The button is then as wide as those words need. Don't change the button's own "
+                    + "text while it's busy: without a start icon, it doesn't show.\n\n"
                     + "A `TbForm`'s submit "
                     + "button, in the form or naming it with `form`, shows the same by itself while the form handles "
                     + "a submit. On a static page, where "
@@ -5093,6 +5098,7 @@ public static class ExampleCatalog
                     + "and `End` slots, adds nothing to the name, so a button with only an icon has no name. Use an "
                     + "[icon button](components/icon-button) for that.",
                 "With `Href` it is a `link`, and is announced as one.",
+                "While it's busy, its `LoadingLabel` is its name. An `aria-label` stays its name, busy or not.",
             ],
             Announcements =
             [
@@ -5143,7 +5149,7 @@ public static class ExampleCatalog
             [
                 new("start", "The start icon or content, before the label."),
                 new("icon", "An icon button's icon."),
-                new("label", "The button's text."),
+                new("label", "The button's text, or its `LoadingLabel` while it's busy."),
                 new("cooldown", "The seconds left of a cooldown, after the text, hidden from screen readers."),
                 new("reason", "The hidden text of a `DisabledReason`, which describes the button while it's off."),
                 new("tooltip", "The tooltip of a `DisabledReason`, inside the button while it's off, hidden from "
@@ -5178,6 +5184,9 @@ public static class ExampleCatalog
                     + "takes longer to appear.",
                 "`IsBusyAsync()` reads whether the button is busy, and `IsPressedAsync()` and `IsMixedAsync()` whether "
                     + "a toggle is pressed or mixed.",
+                "While a button shows its `LoadingLabel`, both packages find it only by that name, as in "
+                    + "`page.Tb().Button(\"Saving\").IsBusyAsync()`. `Button(\"Save\")` doesn't find it until the "
+                    + "work is done.",
                 "`page.Tb().Button(\"Delete\").ToneAsync()`, or `cut.Tb().Button(\"Delete\").Tone` in bUnit, reads a "
                     + "button's tone, such as `Tone.Danger`, including one its `TbButtonGroup` gives it.",
                 "A button stays busy up to `options.Busy.Minimum` after its `OnClick` ends. The Playwright "
@@ -19378,8 +19387,8 @@ public static class ExampleCatalog
                     + "nothing.\n\n"
                     + "`TbHotkeysHelp` lists every enabled hotkey that has a `Description`, under its `Group`, in a "
                     + "dialog. Its own `Keys`, here `\"?\"`, open it, and so does `@bind-Open`, such as from a "
-                    + "button. With more than 14 hotkeys and entries, in two or more groups, the dialog is large and "
-                    + "shows the groups in two columns where they fit.\n\n"
+                    + "button. With more than 14 hotkeys and entries, in two or more groups, the dialog is extra large "
+                    + "and shows the groups in two columns where they fit.\n\n"
                     + "While a modal dialog is open, whether in the browser's top layer or kept on the page with "
                     + "`TopLayer = false`, only the hotkeys inside it fire.\n"
                     + "- With one modal over another, only the front one's hotkeys fire.\n"

@@ -2607,6 +2607,12 @@
             <code>GetByRole(AriaRole.Option)</code>.
         </TbText>
         <TbText>
+            Many components use the same part names, and a release can add more. In a tree,
+            <code>[data-part=content]</code> alone finds the rows' content and also that of an accordion inside a row.
+            Start from the part's own component, by its helper or its role, as in
+            <code>[role=treeitem] &gt; [data-part=content]</code>.
+        </TbText>
+        <TbText>
             Announcements go into <code>TbRoot</code>'s <code>[data-part=announcer]</code>, or a modal dialog's own, as
             a <code>p</code> in <code>[data-part=polite]</code> or <code>[data-part=assertive]</code>. Several can be
             there at once, so find the one with your text. While a dock panel is in a browser window of its own, that

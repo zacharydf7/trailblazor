@@ -377,7 +377,8 @@
             While the form's handler runs, each submit button in the form shows a spinner, is marked busy for screen
             readers and ignores more clicks, as a button with <code>Loading</code> does. So does one outside it, such as
             in a dialog's footer, whose <code>form</code> attribute names the form's <code>id</code>. It stays
-            focusable, so focus isn't lost. The form drops a second submit meanwhile, so the handler needs no flag of
+            focusable, so focus isn't lost. Give it a <code>LoadingLabel</code> to show a word such as "Saving" beside
+            the spinner. The form drops a second submit meanwhile, so the handler needs no flag of
             its own. While a dialog the handler opened is open, no spinner shows behind it.
             <code>@@bind-IsSubmitting</code> lets the page follow it, such as to turn off a cancel button, and
             <code>ShowSubmitting="false"</code> leaves the buttons as they are. Any other button, such as a dialog's
@@ -401,9 +402,10 @@
                 couldn't convert stays in its field.
             </li>
             <li>
-                While a post is on its way, for up to 10 seconds, the submit button shows a spinner and is marked busy,
-                as it is with <code>Loading</code>, and a second press doesn't send the form again. A form posted with
-                <code>data-enhance</code> is marked the same way, until the answer updates the page.
+                While a post is on its way, for up to 10 seconds, the submit button shows a spinner, with its
+                <code>LoadingLabel</code> if it has one, and is marked busy, as it is with <code>Loading</code>. A
+                second press doesn't send the form again. A form posted with <code>data-enhance</code> is marked the
+                same way, until the answer updates the page.
             </li>
             <li>
                 When the post comes back with errors, focus moves to the first one as the page loads, as it does on an

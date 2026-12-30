@@ -379,6 +379,38 @@ public class DialogExtrasTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.InRange(gap, 16, 28);
     }
 
+    // The space each body leaves above its actions: 20px, or the form's own 16px gap where a form holds them.
+    public static TheoryData<string, string, string, double> StackedBodies => new(
+        from browser in AllBrowsers.Names
+        from body in new[]
+        {
+            ("/dialogs", "Full notes", 20.0), ("/dialogs", "Full form name", 16.0), ("/examples/drawer", "Filters", 20.0),
+        }
+        select (browser, body.Item1, body.Item2, body.Item3));
+
+    [Theory, MemberData(nameof(StackedBodies))]
+    public async Task Actions_ShouldStayClearOfTheEndOfTheContent_WhenItScrolls(string browser, string path,
+        string button, double space)
+    {
+        var page = await OpenAsync(browser, path);
+        await page.GetByRole(AriaRole.Button, new() { Name = button, Exact = true }).ClickAsync();
+        var actions = page.Locator("dialog[open] [data-part=actions]");
+        await Expect(actions).ToBeVisibleAsync();
+
+        var above = await actions.EvaluateAsync<double>("""
+            actions => {
+                const tall = document.createElement('div');
+                tall.style.cssText = 'block-size: 3000px; flex: none';
+                actions.before(tall);
+                const body = actions.closest('[data-part=body]');
+                body.scrollTop = body.scrollHeight;
+                return actions.getBoundingClientRect().top - tall.getBoundingClientRect().bottom;
+            }
+            """);
+
+        Assert.Equal(space, above, 1.0);
+    }
+
     // How far the bottom of the actions is below the bottom of the body they sit in.
     private static Task<double> ActionsBelowBodyAsync(ILocator dialog) => dialog.Locator("[data-part=body]")
         .EvaluateAsync<double>("body => body.querySelector('[data-part=actions]').getBoundingClientRect().bottom "

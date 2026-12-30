@@ -8,7 +8,7 @@
     @* Fields named id and target, which the form's own id and target properties would hand back instead. *@
     <input type="hidden" name="id" value="12" />
     <input type="hidden" name="target" value="field-notes" />
-    <TbButton Type="ButtonType.Submit">Save</TbButton>
+    <TbButton Type="ButtonType.Submit" LoadingLabel="Saving">Save</TbButton>
 </TbForm>
 <output data-testid="saved">@(_saved ? "saved" : "")</output>
 

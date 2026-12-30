@@ -114,7 +114,8 @@
 
     /// <summary>Makes the card as tall as its container, which needs a height of its own, as a splitter pane or a
     /// filling tab's panel has. The content takes the height the rest of the card leaves, and scrolls. A
-    /// <see cref="TbDataGrid{TItem}"/> with <c>Fill</c> in it scrolls its own rows instead. Content that fits suits a
+    /// <see cref="TbDataGrid{TItem}"/> with <c>Fill</c> in it scrolls its own rows instead. In a short window the card
+    /// can get too short to use, so give it a <c>min-block-size</c> where that can happen. Content that fits suits a
     /// card with an <see cref="Href"/> or <see cref="OnClick"/> better, since its link or button covers the content and
     /// takes a touch meant to scroll it.</summary>
     [Parameter]

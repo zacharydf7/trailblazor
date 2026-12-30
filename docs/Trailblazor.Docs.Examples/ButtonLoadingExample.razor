@@ -2,7 +2,7 @@
     <TbTextField Label="Trip name" @bind-Value="_name" @bind-Value:after="SaveAsync"
                  HelperText="Saves by itself when you change it and leave the box." />
     <div>
-        <TbButton Loading="_saving" OnClick="SaveAsync">Save the trip</TbButton>
+        <TbButton Loading="_saving" LoadingLabel="Saving" OnClick="SaveAsync">Save the trip</TbButton>
     </div>
 </TbStack>
 

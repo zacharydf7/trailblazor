@@ -114,8 +114,9 @@ public partial class TbFileUpload
     [Parameter]
     public string? DropTarget { get; set; }
 
-    /// <summary>The height of the drop zone, or of the button when there's no drop zone. Defaults to
-    /// <see cref="Trailblazor.Size.Medium"/>; a small drop zone fits a dialog or a side panel.</summary>
+    /// <summary>The height of the drop zone: 3rem, 8rem or 12rem, or more when its content needs it. Without a drop
+    /// zone, the button is as tall as other controls of its size. Defaults to <see cref="Trailblazor.Size.Medium"/>; a
+    /// small drop zone fits a dialog or a side panel.</summary>
     [Parameter]
     public Size Size { get; set; } = Size.Medium;
 

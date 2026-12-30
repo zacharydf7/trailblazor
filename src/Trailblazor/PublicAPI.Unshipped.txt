@@ -1,4 +1,6 @@
 #nullable enable
+Trailblazor.TbButton.LoadingLabel.get -> string?
+Trailblazor.TbButton.LoadingLabel.set -> void
 Trailblazor.TbInPlaceEditor<TValue>.Editing.get -> bool
 Trailblazor.TbInPlaceEditor<TValue>.Editing.set -> void
 Trailblazor.TbInPlaceEditor<TValue>.EditingChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>

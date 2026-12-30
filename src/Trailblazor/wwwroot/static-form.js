@@ -2,18 +2,35 @@ import { focusFirstError } from './form.js';
 
 // On a static page there's no circuit to set the submit button's Loading, so a post marks it busy here, and a second
 // submit is dropped while the first is on its way. An enhanced post's answer updates the page in place to what the
-// server rendered, which takes the marks off.
-const marked = new Set();
+// server rendered, which takes off the marks' attributes. On a page with an interactive part, Blazor updates only the
+// nodes the server rendered: the content added here stays, and the label's own text is updated while it's off the page.
+
+// The marked forms and buttons, each button with the nodes its loading label replaced.
+const marked = new Map();
 let clearing = null;
 
 function clearMarks() {
-    clearTimeout(clearing);
-    for (const element of marked) {
+    for (const element of marked.keys()) {
         delete element.dataset.tbSubmitting;
         if (element.matches('button')) {
             element.removeAttribute('aria-busy');
             element.removeAttribute('aria-disabled');
-            element.querySelector(':scope > [data-part="spinner"][data-tb-added]')?.remove();
+            element.classList.remove('tb-button--loading-label');
+        }
+    }
+
+    forgetMarks();
+}
+
+// An enhanced post's answer has set the attributes, so clearing those too would strip a busy or disabled state the
+// answer rendered. Once Blazor has taken the spinner off itself, the label is the answer's too.
+export function forgetMarks() {
+    clearTimeout(clearing);
+    for (const [element, words] of marked) {
+        const spinner = element.querySelector(':scope > [data-part="spinner"][data-tb-added]');
+        spinner?.remove();
+        if (spinner && words) {
+            element.querySelector(':scope > [data-part="label"]')?.replaceChildren(...words);
         }
     }
 
@@ -22,7 +39,7 @@ function clearMarks() {
 
 function mark(form, button) {
     form.dataset.tbSubmitting = '';
-    marked.add(form);
+    marked.set(form, null);
     if (button?.matches('.tb-button') && button.getAttribute('aria-busy') !== 'true'
         && button.getAttribute('aria-disabled') !== 'true') {
         button.dataset.tbSubmitting = '';
@@ -33,7 +50,12 @@ function mark(form, button) {
         spinner.dataset.tbAdded = '';
         spinner.className = 'tb-button__spinner';
         button.prepend(spinner);
-        marked.add(button);
+        const label = /** @type {HTMLElement} */ (button.querySelector(':scope > [data-loading-label]'));
+        marked.set(button, label && [...label.childNodes]);
+        if (label) {
+            button.classList.add('tb-button--loading-label');
+            label.textContent = label.dataset.loadingLabel;
+        }
     }
 
     // A post that leaves the page in place, such as one the user stops or one answered with a download, clears its
@@ -81,13 +103,6 @@ document.addEventListener('submit', event => {
         }
     });
 }, { capture: true });
-
-// An enhanced post's answer takes the marks off as it updates the page, so they're only forgotten here; clearing them
-// would strip a busy or disabled state the answer rendered.
-export function forgetMarks() {
-    clearTimeout(clearing);
-    marked.clear();
-}
 
 // A page the browser brings back from its cache keeps the marks of the post that left it.
 window.addEventListener('pageshow', event => {

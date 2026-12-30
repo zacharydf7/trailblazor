@@ -219,24 +219,24 @@ public class TbHotkeyTests : BunitContext
     [InlineData(14, 2, false)]
     [InlineData(15, 2, true)]
     [InlineData(15, 1, false)]
-    public void Help_ShouldOpenLarge_WhenItListsManyHotkeysInSeveralGroups(int hotkeys, int groups, bool large)
+    public void Help_ShouldOpenExtraLarge_WhenItListsManyHotkeysInSeveralGroups(int hotkeys, int groups, bool large)
     {
         RenderEntries(hotkeys, groups);
 
         var help = Render<TbHotkeysHelp>(parameters => parameters.Add(help => help.Open, true));
 
-        Assert.Equal(large, help.Find("dialog").ClassList.Contains("tb-dialog--large"));
+        Assert.Equal(large, help.Find("dialog").ClassList.Contains("tb-dialog--extralarge"));
     }
 
     [Fact]
     public void Help_ShouldKeepTheAppsDialogSize_WhenItIsAsLargeAlready()
     {
-        Services.Configure<TrailblazorOptions>(options => options.Dialogs.Size = DialogSize.ExtraLarge);
+        Services.Configure<TrailblazorOptions>(options => options.Dialogs.Size = DialogSize.Full);
         RenderEntries(count: 15, groups: 2);
 
         var help = Render<TbHotkeysHelp>(parameters => parameters.Add(help => help.Open, true));
 
-        Assert.False(help.Find("dialog").ClassList.Contains("tb-dialog--large"));
+        Assert.False(help.Find("dialog").ClassList.Contains("tb-dialog--extralarge"));
     }
 
     private void RenderEntries(int count, int groups)

@@ -1,7 +1,10 @@
+using AngleSharp.Dom;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 using Microsoft.JSInterop;
 using Trailblazor.Testing;
 
@@ -342,6 +345,25 @@ public class TbActionColumnTests : BunitContext
         Assert.Equal([null, "Outputs Cedar Flats"], [idle.GetAttribute("aria-busy"), idle.GetAttribute("aria-label")]);
     }
 
+    [Fact]
+    public async Task Click_ShouldKeepTheActionsLabel_WhenItRunsForALongTimeButLoadingIsNotSet()
+    {
+        var time = new FakeTimeProvider();
+        Services.AddSingleton<TimeProvider>(time);
+        var work = new TaskCompletionSource();
+        var cut = RenderGrid(Hikes, Action("Outputs", loadingLabel: "Zipping outputs", work: _ => work.Task));
+        IElement Outputs() => Actions(cut, "1").QuerySelector("button")!;
+
+        var click = Outputs().ClickAsync(new MouseEventArgs());
+        time.Advance(TimeSpan.FromSeconds(1));
+
+        cut.WaitForAssertion(() => Assert.Equal("true", Outputs().GetAttribute("aria-busy")));
+        Assert.Equal(["Outputs Cedar Flats", "Outputs"],
+            [Outputs().GetAttribute("aria-label"), Outputs().TextContent.Trim()]);
+        await cut.InvokeAsync(work.SetResult);
+        await click;
+    }
+
     [Theory]
     [InlineData(3)]
     [InlineData(1)]
@@ -447,14 +469,16 @@ public class TbActionColumnTests : BunitContext
 
     private static RenderFragment Action(string label, Func<Hike, bool>? disabled = null,
         Func<Hike, bool>? visible = null, Action<Hike>? onClick = null, Func<Hike, bool>? loading = null,
-        string? loadingLabel = null, Tone tone = Tone.Primary, Func<Hike, string?>? reason = null) => builder =>
+        string? loadingLabel = null, Tone tone = Tone.Primary, Func<Hike, string?>? reason = null,
+        Func<Hike, Task>? work = null) => builder =>
     {
         builder.OpenComponent<TbRowAction<Hike>>(0);
         builder.AddComponentParameter(1, nameof(TbRowAction<Hike>.Label), label);
         builder.AddComponentParameter(2, nameof(TbRowAction<Hike>.Disabled), disabled);
         builder.AddComponentParameter(3, nameof(TbRowAction<Hike>.Visible), visible);
         builder.AddComponentParameter(4, nameof(TbRowAction<Hike>.OnClick),
-            EventCallback.Factory.Create<Hike>(new object(), hike => onClick?.Invoke(hike)));
+            work is null ? EventCallback.Factory.Create<Hike>(new object(), hike => onClick?.Invoke(hike))
+                : EventCallback.Factory.Create(new object(), work));
         builder.AddComponentParameter(5, nameof(TbRowAction<Hike>.Loading), loading);
         builder.AddComponentParameter(6, nameof(TbRowAction<Hike>.LoadingLabel), loadingLabel);
         builder.AddComponentParameter(7, nameof(TbRowAction<Hike>.Tone), tone);

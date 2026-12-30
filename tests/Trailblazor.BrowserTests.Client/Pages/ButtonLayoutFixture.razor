@@ -17,6 +17,7 @@
     }
 </TbStack>
 <TbButton OnClick="() => _busy = !_busy">Work</TbButton>
+<TbButton Loading="_busy" LoadingLabel="Saving the report" EndIcon="BuiltInIcons.ChevronDown">Save</TbButton>
 
 @code {
     private bool _busy;

@@ -131,6 +131,31 @@ public class ButtonTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task LoadingLabel_ShouldShowBesideTheSpinner_WhenTheButtonIsBusy(string browser)
+    {
+        var page = await OpenAsync(browser, "/button-layout");
+
+        await page.Tb().Button("Work").ClickAsync();
+
+        var button = page.GetByRole(AriaRole.Button, new() { Name = "Saving the report", Exact = true });
+        await Expect(button).ToHaveAttributeAsync("aria-busy", "true");
+        // The parts from left to right, with whether each shows and stays clear of the one before it.
+        Assert.Equal(["spinner true", "label true", "end true"], await button.EvaluateAsync<string[]>("""
+            button => {
+                let end = button.getBoundingClientRect().left;
+                return [...button.children].map(part => {
+                    const box = part.getBoundingClientRect();
+                    const clear = box.left > end && getComputedStyle(part).opacity === '1';
+                    end = box.right;
+                    return `${part.dataset.part} ${clear}`;
+                });
+            }
+            """));
+        await page.Tb().Button("Work").ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true })).ToBeVisibleAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Button_ShouldSayWhyItIsOff_WhenHoveredFocusedOrTapped(string browser)
     {
         var page = await OpenAsync(browser, "/button-reason", new() { HasTouch = true });

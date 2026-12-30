@@ -1,6 +1,7 @@
 @page "/hotkeys-help"
 
-@* A help with four groups of shortcuts, enough for two columns, whose keys are of very different widths. *@
+@* A help with four groups of shortcuts, enough for two columns, whose keys are of very different widths. One is an
+   ordinary combination of three wide keys. *@
 @for (var group = 1; group <= 4; group++)
 {
     @for (var row = 1; row <= 5; row++)
@@ -18,6 +19,7 @@
     {
         1 => $"F{row}",
         2 => $"Ctrl+Alt+Shift+F{row} Meta+Alt+Shift+F{row}",
+        3 when row == 5 => "Alt+Shift+Enter",
         _ => $"Mod+{row}",
     };
 }

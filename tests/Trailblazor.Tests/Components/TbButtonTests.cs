@@ -76,6 +76,35 @@ public class TbButtonTests : BunitContext
         Assert.NotNull(cut.Find("[data-part=spinner]"));
     }
 
+    [Theory]
+    [InlineData(false, "Saving", "Save")]
+    [InlineData(true, "Saving", "Saving")]
+    [InlineData(true, null, "Save")]
+    [InlineData(true, "", "Save")]
+    public void Label_ShouldBeTheLoadingLabelOnlyWhileLoading_WhenGivenOne(bool loading, string? loadingLabel,
+        string expected)
+    {
+        var cut = Render<TbButton>(parameters => parameters.Add(button => button.Loading, loading)
+            .Add(button => button.LoadingLabel, loadingLabel).AddChildContent("Save"));
+
+        Assert.Equal(expected, cut.Find("[data-part=label]").TextContent);
+        Assert.Equal(expected == "Saving", cut.Find("button").ClassList.Contains("tb-button--loading-label"));
+    }
+
+    [Theory]
+    [InlineData("Saving")]
+    [InlineData("")]
+    public void Render_ShouldGiveTheStaticScriptTheLoadingLabelUnlessEmpty_WhenThePageIsStatic(string loadingLabel)
+    {
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+
+        var cut = Render<TbButton>(parameters => parameters.Add(button => button.LoadingLabel, loadingLabel)
+            .AddChildContent("Save"));
+
+        Assert.Equal(loadingLabel == "" ? null : loadingLabel,
+            cut.Find("[data-part=label]").GetAttribute("data-loading-label"));
+    }
+
     [Fact]
     public void Render_ShouldRenderSlotsAndPartClasses_WhenTheyAreSet()
     {

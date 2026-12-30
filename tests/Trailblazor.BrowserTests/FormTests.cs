@@ -245,12 +245,12 @@ public class FormTests(BrowserFixture fixture) : BrowserTest(fixture)
         });
         var save = page.GetByRole(AriaRole.Button, new() { Name = "Save" });
 
-        // The page records the button's aria-busy at the second submit, while the first post is on its way.
+        // The page records the button's aria-busy and text at the second submit, while the first post is on its way.
         await page.EvaluateAsync("""
             async () => {
                 await import(new URL('_content/Trailblazor/static-form.js', document.baseURI));
                 window.addEventListener('submit', event => sessionStorage.setItem('busy',
-                    event.submitter.getAttribute('aria-busy')));
+                    `${event.submitter.getAttribute('aria-busy')} ${event.submitter.textContent.trim()}`));
                 const form = document.querySelector('form');
                 const button = form.querySelector('button[type=submit]');
                 form.requestSubmit(button);
@@ -261,8 +261,40 @@ public class FormTests(BrowserFixture fixture) : BrowserTest(fixture)
         // The answer lands in place, with no page load to take the mark away.
         await Expect(page.GetByLabel("Ranger")).ToHaveAttributeAsync("aria-invalid", "true");
         await Expect(save).Not.ToHaveAttributeAsync("aria-busy", "true");
-        Assert.Equal("true", await page.EvaluateAsync<string>("() => sessionStorage.getItem('busy')"));
+        await Expect(save).Not.ToHaveClassAsync(new Regex("loading-label"));
+        await Expect(save.Locator("[data-part=spinner]")).ToHaveCountAsync(0);
+        Assert.Equal("true Saving", await page.EvaluateAsync<string>("() => sessionStorage.getItem('busy')"));
         Assert.Equal(1, posts);
+    }
+
+    public static TheoryData<string, bool> WithAndWithoutAnInteractivePart => new(
+        from browser in AllBrowsers.Names from interactive in new[] { true, false } select (browser, interactive));
+
+    [Theory, MemberData(nameof(WithAndWithoutAnInteractivePart))]
+    public async Task Form_ShouldShowTheLabelTheAnswerRendered_WhenAnEnhancedPostChangesTheSubmitButton(string browser,
+        bool interactive)
+    {
+        var page = await OpenStaticAsync(browser, "/static-form-enhanced");
+        // Blazor updates a page with an interactive part, such as this layout's TbRoot, in another way than one with
+        // none, so the other run takes the marks of the interactive parts out of the page.
+        await page.RouteAsync("**/static-form-enhanced*", async route =>
+        {
+            var answer = await route.FetchAsync();
+            var html = await answer.TextAsync();
+            html = interactive ? html : Regex.Replace(html, "<!--Blazor:.*?-->", "", RegexOptions.Singleline);
+            await route.FulfillAsync(new()
+            {
+                Response = answer,
+                Body = route.Request.Method == "POST" ? html.Replace(">Save</span>", ">Try again</span>") : html,
+            });
+        });
+        await page.ReloadAsync();
+        await page.EvaluateAsync("() => import(new URL('_content/Trailblazor/static-form.js', document.baseURI))");
+
+        await Button(page, "Save").ClickAsync();
+
+        await Expect(Button(page, "Try again")).ToBeVisibleAsync();
+        await Expect(page.Locator("button[type=submit] [data-part=spinner]")).ToHaveCountAsync(0);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -275,7 +307,8 @@ public class FormTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.RouteAsync("**/static-form-submit*", route => route.Request.Method == "POST"
             ? route.FulfillAsync(new() { Status = 204 }) : route.ContinueAsync());
         const string Busy = "() => [document.querySelector('button[type=submit]').getAttribute('aria-busy'), "
-            + "'tbSubmitting' in document.querySelector('form').dataset].join(' ')";
+            + "'tbSubmitting' in document.querySelector('form').dataset, "
+            + "document.querySelector('button[type=submit]').textContent.trim()].join(' ')";
         await page.EvaluateAsync("""
             async () => {
                 await import(new URL('_content/Trailblazor/static-form.js', document.baseURI));
@@ -283,12 +316,12 @@ public class FormTests(BrowserFixture fixture) : BrowserTest(fixture)
             }
             """);
         await page.EvaluateAsync("() => new Promise(resolve => setTimeout(resolve, 50))");
-        Assert.Equal("true true", await page.EvaluateAsync<string>(Busy));
+        Assert.Equal("true true Saving", await page.EvaluateAsync<string>(Busy));
 
         // Waited out for real: after an answer like this, Chromium no longer runs Playwright's fake timers.
         await page.EvaluateAsync("() => new Promise(resolve => setTimeout(resolve, 10500))");
 
-        Assert.Equal(" false", await page.EvaluateAsync<string>(Busy));
+        Assert.Equal(" false Save", await page.EvaluateAsync<string>(Busy));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
