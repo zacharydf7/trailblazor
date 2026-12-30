@@ -446,7 +446,9 @@ toolbar toggles (#1051), the dialog changes (#1052) and error tooltips (#1053) t
 1,577,000. The warning about misspelled tokens (#1063), whose list of token names is about 2,100 bytes gzipped, took the
 gzipped scripts to 337,105 bytes, past their budget of 336,700, and the budget went to 354,000. The changes since,
 most lately the failed-load states (#1150), the query builder's read-only and missing-field states (#1151) and the
-stepper's `KeepAlive` (#1152), took `Trailblazor.wasm` to 1,586,965 bytes, and the budget to 1,603,000.
+stepper's `KeepAlive` (#1152), took `Trailblazor.wasm` to 1,586,965 bytes, and the budget to 1,603,000. The property
+grid's checks and its editors for more types (#1181) took it from 1,599,765 to 1,654,037 bytes, since an app with a
+property grid now keeps `TbDurationField` too, and the budget to 1,671,000.
 
 ## Scrolling a large grid
 
