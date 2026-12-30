@@ -11712,6 +11712,19 @@
         color: var(--tb-color-text-muted);
     }
 
+    /* Stays at the bottom of the view, since the items that failed can be anywhere in the list. */
+    .tb-virtual-list__failed {
+        position: sticky;
+        inset-block-end: 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--tb-space-2) var(--tb-space-3);
+        padding: var(--tb-space-2) var(--tb-space-4);
+        border-block-start: 1px solid var(--tb-border-subtle);
+        background: var(--tb-color-surface);
+    }
+
     /* Each property is a field with its label above it; groups fold away under their headings. */
     .tb-property-grid > * + *,
     .tb-property-grid__property + .tb-property-grid__property {

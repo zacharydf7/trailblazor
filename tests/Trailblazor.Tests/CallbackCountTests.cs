@@ -18,6 +18,7 @@ public partial class CallbackCountTests
     private const string Closes = "its close button is a TbIconButton, whose data-clicks counts after OnClose; an "
         + "OnClose that hides it before finishing ends the wait early, as the button leaves the page";
 
+    private const string Load = "OnLoadFailed comes from the app's load, not from a user's action";
     private const string Typed = "its helpers type the value and leave the panel shut; a click on its button opens a "
         + "TbPopover, whose data-open-commits counts OpenChanged";
     private const string Dialog = "it opens and closes as a dialog, whose host's data-tb-answered-dialogs counts "
@@ -34,7 +35,7 @@ public partial class CallbackCountTests
         ["TbAreaSeries"] = Series, ["TbBarSeries"] = Series, ["TbLineSeries"] = Series, ["TbScatterSeries"] = Series,
         ["TbXAxis"] = "its chart's data-commits counts ViewChanged, which ZoomInAsync and the other view helpers "
             + "wait on",
-        ["TbAsyncContent"] = "OnLoadFailed comes from the app's load, not from a user's action",
+        ["TbAsyncContent"] = Load, ["TbVirtualList"] = Load,
         ["TbBreadcrumb"] = "part of TbBreadcrumbs: its TbLink, or its TbMenuItem in the overflow menu, counts OnClick",
         ["TbCountdown"] = "OnExtend is a TbButton's click, which counts, and OnElapsed comes from the clock",
         ["TbDialog"] = "the dialog host's data-tb-answered-dialogs counts OpenChanged, which Dialog().CancelAsync and "

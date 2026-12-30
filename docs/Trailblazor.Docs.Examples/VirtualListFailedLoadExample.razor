@@ -1,0 +1,35 @@
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+
+<TbStack Gap="3">
+    <TbCheckbox Label="Trail counter online" @bind-Value="_online" />
+    <TbVirtualList TItem="string" AriaLabel="Trail counter" ItemsProvider="LoadAsync" Height="16rem" ItemSize="40"
+                   ItemLabel="@(reading => reading)" OnLoadFailed="() => _failures++"
+                   Labels="@(new() { LoadFailed = "Couldn't load the readings." })">
+        <ChildContent>
+            <div class="tb-p-2">@context</div>
+        </ChildContent>
+        <Placeholder>
+            <div class="tb-p-2"><TbSkeleton Width="60%" /></div>
+        </Placeholder>
+    </TbVirtualList>
+    <output aria-label="Failed loads">Failed loads: @_failures</output>
+</TbStack>
+
+@code {
+    private bool _online = true;
+    private int _failures;
+
+    // Stands in for a server, which fails while the counter is offline.
+    private async ValueTask<ItemsProviderResult<string>> LoadAsync(ItemsProviderRequest request)
+    {
+        await Task.Delay(300, request.CancellationToken);
+        if (!_online)
+        {
+            throw new InvalidOperationException("The trail counter is offline.");
+        }
+
+        var readings = Enumerable.Range(request.StartIndex, Math.Min(request.Count, 500 - request.StartIndex))
+            .Select(index => $"Reading {index + 1}: {(index * 37 % 90) + 10} hikers");
+        return new(readings, 500);
+    }
+}

@@ -344,7 +344,13 @@
                 <strong>Virtual lists:</strong> shown as they render, with how long each load of an
                 <code>ItemsProvider</code> or <code>PageProvider</code> took in <code>trailblazor.load.duration</code>,
                 with the action <code>load</code>. One that throws counts in <code>trailblazor.control.failed</code>,
-                and isn't logged again, since the exception still goes on to the renderer.
+                and each retry is a use with the action <code>retry</code>.
+            </li>
+            <li>
+                <strong>Schedulers:</strong> shown as they render, and used with an action for each thing people do,
+                such as <code>page</code>, <code>change_view</code>, <code>select</code>, <code>activate</code> and
+                <code>move</code>; the <a href="components/scheduler#telemetry">scheduler's page</a> lists them all.
+                Each <code>DataProvider</code> load is timed, and counted when it fails, as a virtual list's is.
             </li>
             <li>
                 <strong>Speech to text:</strong> shown once it appears, and used with <code>start</code> and
@@ -535,7 +541,7 @@
             input's or a mention input's <code>Search</code>, a rich text editor's <code>MentionSearch</code> and
             <code>UploadImage</code>, a file upload's <code>Upload</code>, an AI prompt's <code>Generate</code>, a smart paste's
             <code>Extract</code>, an in-place editor's <code>OnSave</code>, a virtual list's
-            <code>ItemsProvider</code> or <code>PageProvider</code>, a speech to text's <code>Recognize</code>, and an
+            <code>ItemsProvider</code> or <code>PageProvider</code>, a scheduler's <code>DataProvider</code>, a speech to text's <code>Recognize</code>, and an
             async content region's <code>Load</code>. Each call is a span named for the
             component and what it does, such as <code>TbDataGrid load</code>, so your own database or HTTP spans nest
             under it and a slow grid leads to its query. Listen to the <code>Trailblazor</code> source beside the meter:
@@ -550,7 +556,7 @@
                 outcome, so an app that collects metrics without traces still sees which calls are slow.
             </li>
             <li>
-                A grid's, tree view's, virtual list's or search's call that returned has
+                A grid's, tree view's, virtual list's, scheduler's or search's call that returned has
                 <code>trailblazor.items</code>: the rows, children or items that came back, or the results kept, at
                 most the field's limit.
             </li>
@@ -570,6 +576,7 @@
                 Unlike the counts, spans don't wait for the page to be interactive. A grid, a tree view's open rows or
                 a static page's async content region that loads on the server is traced there, so a prerendered grid
                 or tree gives two spans, one for each load, unless a <code>PrerenderKey</code> keeps what it loaded.
+                A prerendered scheduler, which has no <code>PrerenderKey</code>, always gives two.
                 Load times are recorded in the same places, so such a grid also records two.
             </li>
             <li>
@@ -966,17 +973,16 @@
             "`trailblazor.control.used` by `trailblazor.action`: sorts and page sizes to set better defaults, "
             + "expands and moves to see how a tree is used."),
         new("Failing data", "Which lists and searches fail, and how often?",
-            "Data grids, tree views, tree selects, virtual lists, async content, autocompletes, multi-selects, tag "
-            + "inputs, mention inputs, rich text editors, file uploads, AI prompts, smart paste, speech to text and "
+            "Data grids, tree views, tree selects, virtual lists, schedulers, async content, autocompletes, "
+            + "multi-selects, tag inputs, mention inputs, rich text editors, file uploads, AI prompts, smart paste, speech to text and "
             + "in-place editors.",
             "`trailblazor.control.failed` by name and `trailblazor.action` (`load`, `search`, `upload`, "
             + "`generate`, `extract`, `recognize`, a grid's `export` or an in-place editor's `save`), split by "
             + "`error.type` to tell timeouts from other errors. Each failure is also a warning in the app's log, "
-            + "with the exception, except an in-place editor's `OnSave` that returns false, which has none, and a "
-            + "virtual list's load, whose exception goes on to the renderer."),
+            + "with the exception, except an in-place editor's `OnSave` that returns false, which has none."),
         new("Slow data", "Which sections keep people waiting?",
-            "Async content regions, data grids, tree views, tree selects, virtual lists, autocompletes, "
-            + "multi-selects, tag inputs, mention inputs, rich text editors, file uploads, AI prompts, smart paste, "
+            "Async content regions, data grids, tree views, tree selects, virtual lists, schedulers, "
+            + "autocompletes, multi-selects, tag inputs, mention inputs, rich text editors, file uploads, AI prompts, smart paste, "
             + "speech to text and in-place editors.",
             "`trailblazor.load.duration` by name and `trailblazor.action` (`load`, `search`, `upload`, `generate`, "
             + "`extract`, `recognize` or `save`): the loads to speed up or cache first, the searches that make a "

@@ -19,6 +19,7 @@
     }
 
     .tb-scheduler__toolbar {
+        position: relative;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -28,6 +29,27 @@
     .tb-scheduler__title {
         flex: 1 1 auto;
         font-weight: 600;
+    }
+
+    /* A thin bar in the gap above the grid while events load, once its delay has passed. */
+    .tb-scheduler__progress {
+        position: absolute;
+        inset-block-start: 100%;
+        inset-inline: 0;
+        animation: tb-scheduler-progress 0s backwards;
+    }
+
+    @keyframes tb-scheduler-progress {
+        from {
+            visibility: hidden;
+        }
+    }
+
+    .tb-scheduler__failed {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--tb-space-2) var(--tb-space-3);
     }
 
     .tb-scheduler__scroll {

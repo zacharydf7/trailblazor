@@ -51,8 +51,8 @@ public static class TelemetryCatalog
             "Loads, searches, exports, uploads, generated responses, extractions, copies, click handlers and error "
             + "boundaries' content that failed in controls with a TelemetryName.",
             [.. CommonTags, ActionTag, ErrorTypeTag],
-            "A data grid's DataProvider throws for its rows, a tree view's or tree select's LoadChildren throws, or "
-            + "a virtual list's ItemsProvider or PageProvider throws, with the action load. A data grid's export "
+            "A data grid's DataProvider throws for its rows, a tree view's or tree select's LoadChildren throws, "
+            + "or a virtual list's ItemsProvider or PageProvider or a scheduler's DataProvider throws, with the action load. A data grid's export "
             + "fails, in its DataProvider or while the file is built, such as when a column's field throws, with the "
             + "action export. An autocomplete's or a mention input's Search, or a rich text editor's MentionSearch, "
             + "throws, with the action search. An async content region's Load throws, with the action load. A PDF viewer's document can't open, with the "
@@ -68,7 +68,7 @@ public static class TelemetryCatalog
             + "such as network; a refused copy and an in-place "
             + "editor's OnSave that returns false have none. A load, a search or a click handler that was canceled "
             + "or replaced isn't counted. Each failure but a refused copy, an OnSave that returned false, a thrown "
-            + "click handler, a virtual list's load or an error boundary's catch (Blazor's error boundary logger logs "
+            + "click handler or an error boundary's catch (Blazor's error boundary logger logs "
             + "that one) is also logged as a warning, whether or not the control has a "
             + "TelemetryName. A field's failed validation, and a change that a CanMove, CanChange, CanClose or "
             + "CanDismiss refuses, aren't failures."),
@@ -80,7 +80,7 @@ public static class TelemetryCatalog
             + "succeeded or failed, and for a call that threw, error.type, the exception's full type name, or for a PDF viewer's document "
             + "that can't open, its error code. The "
             + "action is load for a data grid's DataProvider, a data grid's, tree view's or tree select's "
-            + "LoadChildren, a virtual list's ItemsProvider or PageProvider, an async content region's Load, and a PDF viewer's document, from opening it until it's ready; "
+            + "LoadChildren, a virtual list's ItemsProvider or PageProvider, a scheduler's DataProvider, an async content region's Load, and a PDF viewer's document, from opening it until it's ready; "
             + "search for an autocomplete's or a mention input's Search and a rich text editor's MentionSearch; "
             + "upload for a file upload's Upload and a rich text editor's UploadImage; generate for an AI prompt's "
             + "Generate, timed until its response has streamed; extract for a smart paste's Extract; and recognize "
@@ -210,7 +210,7 @@ public static class TelemetryCatalog
             + "of its own."),
         new("language", "Set or take off the language of a rich text editor's text or paragraphs with its Language "
             + "menu."),
-        new("load", "A data grid's, tree view's, tree select's, virtual list's, async content's or PDF viewer's load: "
+        new("load", "A data grid's, tree view's, tree select's, virtual list's, scheduler's, async content's or PDF viewer's load: "
             + "timed, traced, and counted when it fails."),
         new("maximize", "Maximize a dialog or a dock manager's panel group."),
         new("minimize", "Minimize a dialog."),
@@ -246,7 +246,8 @@ public static class TelemetryCatalog
         new("resize_auto_hidden", "Resize a dock manager's auto-hidden panel."),
         new("resize_window", "Resize a dock manager's floating window."),
         new("restore", "Restore a dialog, or a dock manager's panel groups after one filled the dock."),
-        new("retry", "Ask again: an async content's or an error boundary's Retry, or an AI prompt's or a chat's."),
+        new("retry", "Ask again: an async content's, a scheduler's, a virtual list's or an error boundary's Retry, or "
+            + "an AI prompt's or a chat's."),
         new("return", "Return a dock manager's popped-out panel to the dock."),
         new("reveal", "Show a text field's password, or slide out a dock manager's auto-hidden panel."),
         new("rotate", "Turn a lightbox's image a quarter turn."),

@@ -76,8 +76,9 @@ export function createVirtualList(feed) {
     // by its estimated distance, until Virtualize draws it.
     async function scrollToIndex(index, focus, atTop = false) {
         // A provider's list has no count until the provider first answers, so a list opening at an item waits for it.
-        // An answer with no items draws the empty content instead.
-        const answered = () => room() > 0 || feed.querySelector(':scope > [data-part="empty"]');
+        // An answer with no items draws the empty content instead, and a failed load its message.
+        const answered = () => room() > 0
+            || feed.querySelector(':scope > :is([data-part="empty"], [data-part="failed"])');
         if (atTop && !answered()) {
             await rendered(5000, answered);
         }

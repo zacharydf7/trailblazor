@@ -3068,8 +3068,13 @@ public static class ExampleCatalog
                     + "as that page.", typeof(VirtualListPagesExample)),
                 new("empty", "No items", "`EmptyContent` shows when there are no items.",
                     typeof(VirtualListEmptyExample)),
+                new("failed-load", "A failed load", "When `ItemsProvider` or `PageProvider` throws, the list says so "
+                    + "at the bottom of the view and offers to try again, and `OnLoadFailed` gets the exception. The "
+                    + "items already loaded stay, the rest show their `Placeholder`, and scrolling on tries again "
+                    + "too. `Labels` words the message and the button. Clear the box and scroll down, then check it and press Retry.",
+                    typeof(VirtualListFailedLoadExample)),
             ],
-            Api = [typeof(TbVirtualList<>), typeof(VirtualListPage<>)],
+            Api = [typeof(TbVirtualList<>), typeof(VirtualListPage<>), typeof(VirtualListLabels)],
             Keyboard =
             [
                 new(["Tab"], "Moves into the list, to the item that last had focus, and on through that item's "
@@ -3089,17 +3094,20 @@ public static class ExampleCatalog
                 "With a `PageProvider`, an item's total is -1, which means not known, until a page says no more "
                     + "follow.",
                 "A list with no items is a `group` with the same name, holding `EmptyContent`, since a feed holds only "
-                    + "articles.",
+                    + "articles. So is a list that shows a failed load, while it holds the Retry button.",
             ],
             Announcements =
             [
                 "The feed is `aria-busy` while a provider loads and until the items are drawn, so screen readers "
                     + "wait for them.",
+                "A failed load is read out with `Labels.LoadFailed`, \"Couldn't load the items.\" by default.",
             ],
             Accessibility =
             [
                 "When the focused item scrolls out and is no longer drawn, focus moves to the list, and Page Down and "
                     + "Page Up go on from that item.",
+                "Retry keeps focus while the items load again, and once they do, focus moves to the list, since the "
+                    + "button is gone.",
             ],
             AppDuties =
             [
@@ -3122,8 +3130,10 @@ public static class ExampleCatalog
             [
                 new("feed", "The list."),
                 new("item", "One item, with `data-index` for its place from 0."),
-                new("placeholder", "An item's place while it loads."),
+                new("placeholder", "An item's place while it loads, or after it failed to."),
                 new("empty", "The content shown when there are no items."),
+                new("failed", "The message and Retry button shown when items fail to load."),
+                new("retry", "The Retry button."),
             ],
             Scenario = new("items", "it reads how many reports the list holds, and reads a report: the first in "
                 + "bUnit, which draws only the first view, and the last in a browser, after scrolling to it."),
@@ -3135,6 +3145,9 @@ public static class ExampleCatalog
                 "`CountAsync()` reads how many items there are, once a provider has answered; with a `PageProvider` "
                     + "that hasn't said where they end, it reads those loaded so far, and `ItemAsync` reaches a page "
                     + "past them.",
+                "After a failed load, find the message in `[data-part=\"failed\"]` and press its Retry button by its "
+                    + "name inside the list. The list is a `group` until a load succeeds, which "
+                    + "`VirtualList(name)` allows for. When the first load fails, the count is 0.",
                 "In bUnit, `cut.Tb().VirtualList(\"Trail reports\")` reads `Count`, and `Item(index)` returns a "
                     + "drawn item.",
                 "bUnit runs no script, so only the first items are drawn and a far one throws; test far items in "
@@ -3145,12 +3158,13 @@ public static class ExampleCatalog
             Telemetry =
             [
                 "With a `TelemetryName`, such as `\"trail-list\"`, it counts `trailblazor.control.shown` as it "
-                    + "first renders. Scrolling through it isn't counted. What it shows is never recorded.",
+                    + "first renders, and `trailblazor.control.used` with the action `retry` each time the user "
+                    + "retries a failed load. Scrolling through it isn't counted. What it shows is never recorded.",
                 "With a `TelemetryName`, each call to `ItemsProvider` or `PageProvider` runs in a `TbVirtualList load` "
                     + "span (see [tracing](guides/telemetry#tracing)), and how long it took is recorded in "
                     + "`trailblazor.load.duration` with the action `load`. One that throws counts in "
-                    + "`trailblazor.control.failed` with the action `load` and its `error.type`, and the exception "
-                    + "still goes on to the renderer, so it isn't logged again.",
+                    + "`trailblazor.control.failed` with the action `load` and its `error.type`. A failure is logged as "
+                    + "a warning whether or not the list has a `TelemetryName`.",
             ],
         },
         new("chat", "Chat", ExampleCategory.Content,
@@ -10277,17 +10291,27 @@ public static class ExampleCatalog
                     + "place of `Items`. It gets a `SchedulerRequest`, whose `Start` and `End` are the moments the "
                     + "period starts and ends in the scheduler's zone, and a `CancellationToken` that's canceled "
                     + "when the user moves on before it returns. It runs again for each new period or view, and "
-                    + "`RefreshAsync` runs it again after the events change, as Load again does here. While it "
-                    + "loads, the grid has `aria-busy`. In the month view, the request runs from the first to the "
-                    + "last day of the weeks shown, the shaded days included. In the agenda view, it covers the "
-                    + "seven days listed.\n\nWith `Resources`, its `ResourceKeys` name the resources to load events "
-                    + "for: all of them, or in the timeline only those drawn.\n\n"
+                    + "`RefreshAsync` runs it again after the events change, as Load again does here.\n\nIn the "
+                    + "month view, the request runs from the first to the last day of the weeks shown, the shaded "
+                    + "days included. In the agenda view, it covers the seven days listed. With `Resources`, its "
+                    + "`ResourceKeys` name the resources to load events for: all of them, or in the timeline only "
+                    + "those drawn.\n\nWhile the events load, the grid has `aria-busy`, and once the load has taken "
+                    + "`options.Busy.ShowDelay`, 200 milliseconds by default, a progress bar shows above the grid. It "
+                    + "goes as soon as they're there, so `Busy.Minimum` doesn't apply.\n\n"
                     + "To show recurring events, return each series and let `ItemRecurrence` expand it, as in "
                     + "[Recurring events](components/scheduler#recurring). Or expand each series here with "
                     + "`Recurrence`, as the [recurring events guide](guides/recurring-events) shows, and mark the "
                     + "occurrences with `ItemRecurring`, as this example does with the walks. Either way, each "
                     + "occurrence is named with \"repeats\" and shows a repeat mark, and moving one asks which events "
                     + "change.", typeof(SchedulerProviderExample)),
+                new("failed-load", "A failed load", "When `DataProvider` throws, the scheduler says so above the grid "
+                    + "and offers to try again, and `OnLoadFailed` gets the exception. The buttons above the grid keep "
+                    + "working, and moving to another period loads that one. Check the box, then go to the next week.",
+                    typeof(SchedulerFailedLoadExample)),
+                new("failed-content", "Your own failed-load content", "`FailedContent` takes the place of the "
+                    + "message and its Retry button. It gets the exception and `RetryAsync`, which loads the period "
+                    + "again. The failure is still announced with the message, so set `Labels.LoadFailed` to the "
+                    + "same words, as here.", typeof(SchedulerFailedContentExample)),
                 new("adding", "Adding and changing events", "The scheduler doesn't add or delete events, so an app "
                     + "opens its own form: here selecting a time asks who books the shelter, and opening a booking "
                     + "offers to cancel it. The new booking takes the `SchedulerSlot`'s `Start`, `End` and `AllDay`; "
@@ -10364,8 +10388,9 @@ public static class ExampleCatalog
                     typeof(SchedulerCultureExample)),
             ],
             Api = [typeof(TbScheduler<>), typeof(SchedulerView), typeof(SchedulerSlot), typeof(SchedulerRequest),
-                typeof(SchedulerMove<>), typeof(MoveCheck), typeof(SchedulerResource), typeof(SchedulerLabels),
-                typeof(RecurrenceScope), typeof(RecurrenceSeries), typeof(RecurrenceSeriesSplit)],
+                typeof(SchedulerLoadFailure), typeof(SchedulerMove<>), typeof(MoveCheck), typeof(SchedulerResource),
+                typeof(SchedulerLabels), typeof(RecurrenceScope), typeof(RecurrenceSeries),
+                typeof(RecurrenceSeriesSplit)],
             Anatomy = """
                 <TbScheduler AriaLabel="…" Items="…" ItemStart="…" ItemEnd="…" ItemText="…" @bind-View="…">
                     <ItemTemplate>…</ItemTemplate>
@@ -10513,12 +10538,15 @@ public static class ExampleCatalog
                     + "chosen and focused, and Cancel and OK buttons.",
                 "`Labels` rewords each of these, from `Today` to `Zone`, the name of a zone that has no "
                     + "abbreviation, such as \"UTC−6\", with `{0}` for its offset, the moving words from "
-                    + "`PickedUp` to `ResizeAlongKeys`, and the recurring words from `Repeats` to `ScopeCancel`.",
+                    + "`PickedUp` to `ResizeAlongKeys`, the recurring words from `Repeats` to `ScopeCancel`, and "
+                    + "`LoadFailed` and `Retry` for a failed load.",
             ],
             Announcements =
             [
                 "Moving to another period or view reads out the dates now shown, such as \"Sunday, June 21, 2026 to "
                     + "Saturday, June 27, 2026\", or the month, such as \"July 2026\".",
+                "A failed load is read out with `Labels.LoadFailed`, \"Couldn't load the events.\" by default, even "
+                    + "when `FailedContent` takes the message's place on screen, so set it to match.",
                 "A selection is read out by the cells as they're selected; what follows, such as a dialog, is the "
                     + "app's to announce.",
                 "Picking an event up reads out the keys, such as \"Youth team picked up. The arrow keys move it, "
@@ -10544,6 +10572,8 @@ public static class ExampleCatalog
                     + "its events. When `Views` includes it, a week, work week or month too narrow for its days "
                     + "offers it, so a user at 320 pixels or 400% zoom can switch to a view that doesn't scroll "
                     + "sideways (WCAG 1.4.10).",
+                "Retry keeps focus while the events load again, and once they do, focus moves to the scheduler, since "
+                    + "the button is gone.",
                 "The timeline draws only the rows and slots near the view, but its `aria-rowcount`, "
                     + "`aria-colcount` and indexes count them all, and the arrow keys scroll to rows and slots not yet "
                     + "drawn, so every resource can be reached from the keyboard.",
@@ -10616,11 +10646,8 @@ public static class ExampleCatalog
                 new("An event shorter than a slot puts its time beside its text, on one line, and text too long for "
                     + "its box is cut off with an ellipsis, though its name still holds all of it. Events that "
                     + "overlap share the day's width, so many at once get narrow lanes."),
-                new("While a `DataProvider` loads, the grid has `aria-busy` and shows no events for the new period, "
-                    + "or, in the timeline, for the rows a scroll brings into view, so show the app's own progress "
-                    + "beside it if a load can be slow. One that throws, other than for its canceled token, fails "
-                    + "the render as any exception would, so catch failures in it and show the app's own message.")
-                    { Pitfall = true },
+                new("While a `DataProvider` loads, or after it fails, the grid shows no events for the new period. In "
+                    + "the timeline, the same goes for rows a scroll brings into view."),
                 new("On a touch screen a drag scrolls the grid, and a tap selects one slot. A finger held on an event "
                     + "that can move picks it up to drag it, and held longer opens its menu. The strip that drags an "
                     + "event's end is twice as tall for a finger, or twice as wide in the timeline."),
@@ -10650,6 +10677,8 @@ public static class ExampleCatalog
                     + "event, its menu and the scroll to the working day start working once the page is "
                     + "interactive; in the month "
                     + "view, a \"+N more\" button opens its list before then. It posts nothing in a static form.",
+                "A load that fails before then shows its message without Retry. A button in your `FailedContent` "
+                    + "works once the page is interactive.",
                 "The timeline renders only its first rows and the slots around the working day's start, and "
                     + "scrolling draws no more until the page is interactive.",
             ],
@@ -10659,6 +10688,11 @@ public static class ExampleCatalog
             DataParts =
             [
                 new("toolbar", "The row above the grid, with its buttons, title and views."),
+                new("progress", "The progress bar above the grid while a `DataProvider` loads, hidden until the load has "
+                    + "taken `Busy.ShowDelay`."),
+                new("failed", "The message and Retry button shown when a `DataProvider` fails, or the "
+                    + "`FailedContent`."),
+                new("retry", "The Retry button, unless `FailedContent` is set."),
                 new("today", "The button that shows the period with today."),
                 new("previous", "The button that shows the period before."),
                 new("next", "The button that shows the period after."),
@@ -10715,8 +10749,14 @@ public static class ExampleCatalog
                     + "renders, and `trailblazor.control.used` with an action: `page` each time the user moves to "
                     + "another period, `change_view` each time they switch views, `select` each time they select a "
                     + "time, `activate` each time they open an event, `move` or `resize` with the input `pointer` or "
-                    + "`keyboard` each time they move an event or its end, and `refuse` each time `CanMove` refuses "
-                    + "a drop or a time chosen in \"Change time…\". Which event, time or date is never recorded.",
+                    + "`keyboard` each time they move an event or its end, `refuse` each time `CanMove` refuses "
+                    + "a drop or a time chosen in \"Change time…\", and `retry` each time they retry a failed load. "
+                    + "Which event, time or date is never recorded.",
+                "With a `TelemetryName`, each `DataProvider` call runs in a `TbScheduler load` span (see "
+                    + "[tracing](guides/telemetry#tracing)), and how long it took is recorded in "
+                    + "`trailblazor.load.duration` with the action `load`. One that throws counts in "
+                    + "`trailblazor.control.failed` with the action `load` and its `error.type`. A failure is logged "
+                    + "as a warning whether or not the scheduler has a `TelemetryName`.",
             ],
             Scenario = new("basic", "it selects an hour on Tuesday and opens a booking, checking the text under the "
                 + "scheduler each time, then goes to the next week, which has no bookings."),
@@ -10763,6 +10803,8 @@ public static class ExampleCatalog
                     + "the helpers, wait for the grid's `data-ready`; in the timeline it's set once the rows and slots "
                     + "in view are drawn. With a `DataProvider`, after a scroll also wait until the grid's `aria-busy` "
                     + "clears.",
+                "After a failed load, find the message in `[data-part=\"failed\"]` and press its Retry button, or "
+                    + "the button of your own `FailedContent`, by its name inside the scheduler.",
                 "In the timeline, `OpenEventAsync`, `MoveAsync`, `DragAsync`, `ResizeAsync`, `MoveToResourceAsync` "
                     + "and `DragToResourceAsync` take a drawn event first, otherwise the earliest in the top row that "
                     + "has one, and scroll its row and day into view; bUnit reports the scroll as the script would.",
@@ -14408,7 +14450,8 @@ public static class ExampleCatalog
                     + "then. A branch that loads no items becomes a plain item. With `ChildrenSelector`, `HasChildren` "
                     + "makes a heading with no items openable. The filter covers only the branches loaded so far. "
                     + "`UnmatchedText` names a value whose item hasn't loaded, such as the saved Cedar Flats here, in "
-                    + "a region not yet opened.",
+                    + "a region not yet opened.\n\nIf a load fails, a row in the tree offers to try again, and "
+                    + "`OnLoadFailed` gets the exception. Check the box, then open a region.",
                     typeof(TreeSelectLoadExample)),
                 new("choose-several", "Choosing several items", "`TbMultiTreeSelect` binds a list of keys. Its tree "
                     + "has a checkbox on each row, and stays open while items are checked by click, Enter or Space; "
@@ -14494,6 +14537,7 @@ public static class ExampleCatalog
                     + "`aria-checked`, which is `mixed` for a parent with only some of its items checked.",
                 "With `MaxSelected`, reaching the limit is announced, such as \"You can choose up to 3.\" "
                     + "(`Labels.LimitReached`).",
+                "A failed `LoadChildren` is announced with `Labels.Tree.LoadFailed`.",
             ],
             Accessibility =
             [

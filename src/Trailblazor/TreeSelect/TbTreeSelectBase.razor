@@ -40,6 +40,7 @@
                     <TbTreeView @ref="_tree" TItem="TItem" TKey="TKey" Items="Items" KeySelector="KeySelector"
                                 ChildrenSelector="ChildrenSelector"
                                 LoadChildren="@(LoadChildren is null ? null : LoadAndKeepAsync)"
+                                OnLoadFailed="OnLoadFailed"
                                 HasChildren="HasChildren" ItemText="ItemText" ItemIcon="ItemIcon"
                                 ItemSelectable="ItemSelectable" ItemDisabled="TreeItemDisabled"
                                 ItemAttributes="ItemAttributes"
@@ -96,6 +97,11 @@
     /// <summary>Loads an item's children when it first opens, in place of <see cref="ChildrenSelector"/>.</summary>
     [Parameter]
     public Func<TItem, CancellationToken, Task<IEnumerable<TItem>>>? LoadChildren { get; set; }
+
+    /// <summary>Raised when <see cref="LoadChildren"/> fails; the row offers to try again. The failure is also logged
+    /// as a warning.</summary>
+    [Parameter]
+    public EventCallback<Exception> OnLoadFailed { get; set; }
 
     /// <summary>Whether an item is a parent, so it shows as openable while it has no children: before
     /// <see cref="LoadChildren"/> loads them, or when <see cref="ChildrenSelector"/> gives it none. A row whose

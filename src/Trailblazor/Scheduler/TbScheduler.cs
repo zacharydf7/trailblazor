@@ -25,11 +25,6 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     private ITimer? _ticker;
     private bool _disposed;
     private bool _started;
-    private CancellationTokenSource? _loading;
-    private bool _busy;
-    private IEnumerable<TEvent> _loaded = [];
-    private SchedulerRequest? _requested;
-    private Func<SchedulerRequest, CancellationToken, Task<IEnumerable<TEvent>>>? _provider;
     // The date and view on show, and the ones last given, so a parent's render that passes the same ones keeps what
     // the user moved to.
     private DateOnly _date;
@@ -93,12 +88,6 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     /// <summary>The events, held in memory. Give these or <see cref="DataProvider"/>.</summary>
     [Parameter]
     public IEnumerable<TEvent>? Items { get; set; }
-
-    /// <summary>Loads the events of the period on show, in place of <see cref="Items"/>, each time the period changes,
-    /// and in the timeline as other rows scroll into view. A new request cancels the last one. Call
-    /// <see cref="RefreshAsync"/> to load again, such as after the app saves an event.</summary>
-    [Parameter]
-    public Func<SchedulerRequest, CancellationToken, Task<IEnumerable<TEvent>>>? DataProvider { get; set; }
 
     /// <summary>When an event starts. An app that stores a UTC <see cref="DateTime"/> wraps it:
     /// <c>e =&gt; new DateTimeOffset(e.StartUtc, TimeSpan.Zero)</c>. Required.</summary>
@@ -203,6 +192,7 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     /// <summary>Counts the scheduler's use under this name: in <c>trailblazor.control.shown</c> once as it first
     /// renders, and in <c>trailblazor.control.used</c> with an action: <c>change_view</c> each time the user switches
     /// views, <c>page</c> each time they move to another period, <c>select</c> each time they select a time,
+    /// <c>retry</c> each time they load again after a failure,
     /// <c>activate</c> each time they open an event, and <c>move</c> or <c>resize</c> each time they move an event or
     /// change its end, with the input <c>pointer</c> or <c>keyboard</c>, or <c>refuse</c> when <see cref="CanMove"/>
     /// refuses a drop or a time chosen in "Change time…". Which event, slot or date is never recorded.
@@ -315,7 +305,7 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
         _started = true;
         _days = DaysOf(_date, _view);
         Place();
-        await LoadAsync(force: DataProvider != _provider);
+        await LoadAsync(force: false);
         Place();
     }
 
@@ -411,45 +401,6 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
 
     private SchedulerRequest Request => new(WallTime.ToInstant(_days[0].ToDateTime(TimeOnly.MinValue), Zone),
         WallTime.ToInstant(_days[^1].AddDays(1).ToDateTime(TimeOnly.MinValue), Zone)) { ResourceKeys = RequestedKeys };
-
-    private async Task LoadAsync(bool force)
-    {
-        if (DataProvider is null)
-        {
-            return;
-        }
-
-        var request = Request;
-        if (!force && request == _requested && DataProvider == _provider)
-        {
-            return;
-        }
-
-        _requested = request;
-        _provider = DataProvider;
-        _loading?.Cancel();
-        var loading = _loading = new CancellationTokenSource();
-        _busy = true;
-        try
-        {
-            var loaded = await DataProvider(request, loading.Token);
-            if (!loading.IsCancellationRequested)
-            {
-                _loaded = [.. loaded];
-            }
-        }
-        catch (OperationCanceledException) when (loading.IsCancellationRequested)
-        {
-            // A newer request took over.
-        }
-        finally
-        {
-            if (_loading == loading)
-            {
-                _busy = false;
-            }
-        }
-    }
 
     private void Place()
     {

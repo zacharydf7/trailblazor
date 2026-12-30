@@ -23,6 +23,15 @@
             </Placeholder>
             <EmptyContent>@Empty</EmptyContent>
         </Virtualize>
+        @if (_failure is not null)
+        {
+            <div data-part="failed" class="tb-virtual-list__failed">
+                <span>@LoadFailedText</span>
+                <TbButton Variant="Variant.Text" Size="Size.Small" data-part="retry" OnClick="RetryAsync">
+                    @(Labels.Retry ?? Localizer[TbStrings.VirtualListRetry])
+                </TbButton>
+            </div>
+        }
     }
     else if (Items is { Count: > 0 } items)
     {

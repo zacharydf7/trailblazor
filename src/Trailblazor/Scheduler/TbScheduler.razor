@@ -9,7 +9,8 @@
    display: contents, so every cell sits in one CSS grid, and each event is a button inside the cell where it starts,
    stretched over its length. The timeline turns that on its side, a row per resource, and draws only the rows and
    columns in view. The agenda view is a list of days instead. *@
-<div @attributes="AdditionalAttributes" role="group" aria-label="@AriaLabel" style="@Style" data-commits="@_handled"
+<div @ref="_root" @attributes="AdditionalAttributes" role="group" aria-label="@AriaLabel" tabindex="-1" style="@Style"
+     data-commits="@_handled"
      data-view="@ViewMark(_view)" data-static="@(AssignedRenderMode is null && !RendererInfo.IsInteractive ? "" : null)"
      class="@ClassNames.Join("tb-scheduler", ClassNames.Modifier("tb-scheduler", _view),
                              HasResourceColumns ? "tb-scheduler--resource-columns" : null, Class)">
@@ -40,7 +41,31 @@
                       class="tb-scheduler__show-agenda" data-part="show-agenda"
                       OnClick="ShowAgendaAsync">@ShowAgendaLabel</TbButton>
         }
+        @if (_busy && _failure is null)
+        {
+            @* Hidden from screen readers, since the grid's aria-busy already tells them it's loading. *@
+            <TbProgress AriaLabel="@PeriodText" Size="Size.Small" Style="@ProgressStyle" data-part="progress"
+                        aria-hidden="true" class="tb-scheduler__progress" />
+        }
     </div>
+    @if (_failure is { } failure)
+    {
+        <div data-part="failed" class="tb-scheduler__failed">
+            @if (FailedContent is null)
+            {
+                <span>@LoadFailedText</span>
+                @if (RendererInfo.IsInteractive)
+                {
+                    <TbButton Variant="Trailblazor.Variant.Text" Size="Size.Small" data-part="retry"
+                              OnClick="RetryAsync">@RetryText</TbButton>
+                }
+            }
+            else
+            {
+                @FailedContent(new(failure, RetryAsync))
+            }
+        </div>
+    }
     <TbContextMenu KeyedOnly AriaLabel="@(Labels.EventActions ?? Localizer[TbStrings.SchedulerEventActions])"
                    class="tb-scheduler__body" Items="EventMenu">
         <div class="tb-scheduler__scroll" data-part="scroll">
@@ -234,7 +259,7 @@
     private RenderFragment Agenda => @<div @ref="_agendaList" role="group" aria-label="@PeriodText" tabindex="-1"
                                           data-part="agenda"
                                           data-dates="@string.Join(' ', _days.Select(CalendarDates.Iso))">
-        @if (!_busy && (DataProvider is null || Request == _requested) && _agenda.All(day => day.Count == 0))
+        @if (!_busy && _failure is null && (DataProvider is null || Request == _requested) && _agenda.All(day => day.Count == 0))
         {
             <p class="tb-scheduler__empty" data-part="empty">@NoEventsLabel</p>
         }

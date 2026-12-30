@@ -1,10 +1,12 @@
 @* The saved trail sits in a region that hasn't loaded, so UnmatchedText names it until the region opens. *@
 <TbStack Gap="3">
+    <TbCheckbox Label="Make the next load fail" @bind-Value="_failNext" />
     <TbTreeSelect TItem="Place" TKey="string" Label="Saved trail" Items="Regions" KeySelector="place => place.Id"
                   ItemText="place => place.Name" LoadChildren="LoadTrailsAsync" HasChildren="place => place.IsRegion"
                   ItemSelectable="place => !place.IsRegion" UnmatchedText="key => SavedNames[key]"
-                  @bind-Value="_trail" />
+                  OnLoadFailed="() => _failures++" @bind-Value="_trail" />
     <output aria-label="Saved trail">@(_trail is null ? "No trail saved." : $"Saved: {_trail}.")</output>
+    <output aria-label="Failed loads">Failed loads: @_failures</output>
 </TbStack>
 
 @code {
@@ -13,11 +15,19 @@
     private static readonly Dictionary<string, string> SavedNames = new() { ["cedar"] = "Cedar Flats" };
 
     private string? _trail = "cedar";
+    private bool _failNext;
+    private int _failures;
 
-    // Stands in for a call to the server for a region's trails.
-    private static async Task<IEnumerable<Place>> LoadTrailsAsync(Place region, CancellationToken token)
+    // Stands in for a call to the server for a region's trails, which fails when asked to.
+    private async Task<IEnumerable<Place>> LoadTrailsAsync(Place region, CancellationToken token)
     {
         await Task.Delay(400, token);
+        if (_failNext)
+        {
+            _failNext = false;
+            throw new InvalidOperationException("The trail list is offline.");
+        }
+
         return region.Id == "north" ? [new("pine", "Pine Hollow loop"), new("eagle", "Eagle Ridge traverse")]
             : [new("cedar", "Cedar Flats"), new("fern", "Fern Gully")];
     }

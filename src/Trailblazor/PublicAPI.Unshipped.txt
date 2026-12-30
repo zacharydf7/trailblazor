@@ -1,5 +1,50 @@
 #nullable enable
+const Trailblazor.TbStrings.SchedulerLoadFailed = "Scheduler.LoadFailed" -> string!
+const Trailblazor.TbStrings.SchedulerRetry = "Scheduler.Retry" -> string!
+const Trailblazor.TbStrings.VirtualListLoadFailed = "VirtualList.LoadFailed" -> string!
+const Trailblazor.TbStrings.VirtualListRetry = "VirtualList.Retry" -> string!
+override Trailblazor.SchedulerLoadFailure.Equals(object? obj) -> bool
+override Trailblazor.SchedulerLoadFailure.GetHashCode() -> int
+override Trailblazor.SchedulerLoadFailure.ToString() -> string!
+override Trailblazor.VirtualListLabels.Equals(object? obj) -> bool
+override Trailblazor.VirtualListLabels.GetHashCode() -> int
+override Trailblazor.VirtualListLabels.ToString() -> string!
+static Trailblazor.SchedulerLoadFailure.operator !=(Trailblazor.SchedulerLoadFailure? left, Trailblazor.SchedulerLoadFailure? right) -> bool
+static Trailblazor.SchedulerLoadFailure.operator ==(Trailblazor.SchedulerLoadFailure? left, Trailblazor.SchedulerLoadFailure? right) -> bool
+static Trailblazor.VirtualListLabels.operator !=(Trailblazor.VirtualListLabels? left, Trailblazor.VirtualListLabels? right) -> bool
+static Trailblazor.VirtualListLabels.operator ==(Trailblazor.VirtualListLabels? left, Trailblazor.VirtualListLabels? right) -> bool
+Trailblazor.SchedulerLabels.LoadFailed.get -> string?
+Trailblazor.SchedulerLabels.LoadFailed.init -> void
+Trailblazor.SchedulerLabels.Retry.get -> string?
+Trailblazor.SchedulerLabels.Retry.init -> void
+Trailblazor.SchedulerLoadFailure
+Trailblazor.SchedulerLoadFailure.<Clone>$() -> Trailblazor.SchedulerLoadFailure!
+Trailblazor.SchedulerLoadFailure.Deconstruct(out System.Exception! Exception, out System.Func<System.Threading.Tasks.Task!>! RetryAsync) -> void
+Trailblazor.SchedulerLoadFailure.Equals(Trailblazor.SchedulerLoadFailure? other) -> bool
+Trailblazor.SchedulerLoadFailure.Exception.get -> System.Exception!
+Trailblazor.SchedulerLoadFailure.Exception.init -> void
+Trailblazor.SchedulerLoadFailure.RetryAsync.get -> System.Func<System.Threading.Tasks.Task!>!
+Trailblazor.SchedulerLoadFailure.RetryAsync.init -> void
+Trailblazor.SchedulerLoadFailure.SchedulerLoadFailure(System.Exception! Exception, System.Func<System.Threading.Tasks.Task!>! RetryAsync) -> void
 Trailblazor.TbCascader<TValue>.UnmatchedText.get -> System.Func<TValue, string!>?
 Trailblazor.TbCascader<TValue>.UnmatchedText.set -> void
 Trailblazor.TbMultiSelect<TItem>.UnmatchedText.get -> System.Func<TItem, string!>?
 Trailblazor.TbMultiSelect<TItem>.UnmatchedText.set -> void
+Trailblazor.TbScheduler<TEvent>.FailedContent.get -> Microsoft.AspNetCore.Components.RenderFragment<Trailblazor.SchedulerLoadFailure!>?
+Trailblazor.TbScheduler<TEvent>.FailedContent.set -> void
+Trailblazor.TbScheduler<TEvent>.OnLoadFailed.get -> Microsoft.AspNetCore.Components.EventCallback<System.Exception!>
+Trailblazor.TbScheduler<TEvent>.OnLoadFailed.set -> void
+Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.OnLoadFailed.get -> Microsoft.AspNetCore.Components.EventCallback<System.Exception!>
+Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.OnLoadFailed.set -> void
+Trailblazor.TbVirtualList<TItem>.Labels.get -> Trailblazor.VirtualListLabels!
+Trailblazor.TbVirtualList<TItem>.Labels.set -> void
+Trailblazor.TbVirtualList<TItem>.OnLoadFailed.get -> Microsoft.AspNetCore.Components.EventCallback<System.Exception!>
+Trailblazor.TbVirtualList<TItem>.OnLoadFailed.set -> void
+Trailblazor.VirtualListLabels
+Trailblazor.VirtualListLabels.<Clone>$() -> Trailblazor.VirtualListLabels!
+Trailblazor.VirtualListLabels.Equals(Trailblazor.VirtualListLabels? other) -> bool
+Trailblazor.VirtualListLabels.LoadFailed.get -> string?
+Trailblazor.VirtualListLabels.LoadFailed.init -> void
+Trailblazor.VirtualListLabels.Retry.get -> string?
+Trailblazor.VirtualListLabels.Retry.init -> void
+Trailblazor.VirtualListLabels.VirtualListLabels() -> void

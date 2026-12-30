@@ -263,6 +263,134 @@ public sealed class TbSchedulerTests : BunitContext
     }
 
     [Fact]
+    public async Task DataProvider_ShouldOfferToTryAgainAndLoadThePeriodThen_WhenTheNextPeriodFailsToLoad()
+    {
+        using var telemetry = this.CollectTelemetry();
+        var failures = new List<Exception>();
+        var fails = false;
+        var cut = RenderScheduler(configure: parameters => parameters.Add(scheduler => scheduler.TelemetryName, "hikes")
+            .Add(scheduler => scheduler.OnLoadFailed, (Exception failure) => failures.Add(failure))
+            .Add(scheduler => scheduler.DataProvider, (_, _) => fails ? throw new HttpRequestException("Offline.")
+                : Task.FromResult<IEnumerable<Booking>>([new("Hike", At(17, 9), At(17, 10))])));
+
+        fails = true;
+        await cut.Find("[data-part=next]").ClickAsync(new());
+
+        Assert.Equal("Offline.", Assert.Single(failures).Message);
+        Assert.Equal("Couldn't load the events.", cut.Find("[data-part=failed] > span").TextContent);
+        Assert.Contains("Couldn't load the events.", Announcer.Polite);
+        Assert.Null(cut.Find("[role=grid]").GetAttribute("aria-busy"));
+        Assert.Single(telemetry.Failed("hikes", "load"));
+
+        fails = false;
+        await cut.Find("[data-part=retry]").ClickAsync(new());
+
+        Assert.Empty(cut.FindAll("[data-part=failed]"));
+        Assert.Single(cut.FindAll("[data-part=event]"));
+        Assert.Equal(["succeeded", "failed", "succeeded"],
+            telemetry.Loads("hikes", "load").Select(load => load.Outcome));
+        Assert.Single(telemetry.Used("hikes", "retry"));
+        JSInterop.VerifyFocusAsyncInvoke();
+    }
+
+    [Fact]
+    public async Task DataProvider_ShouldDropTheFailureAndShowItsLoading_WhenAKeyGoesToAnotherPeriod()
+    {
+        var answer = new TaskCompletionSource<IEnumerable<Booking>>();
+        var loads = 0;
+        var cut = RenderScheduler(configure: parameters => parameters.Add(scheduler => scheduler.DataProvider,
+            (_, _) => ++loads == 1 ? throw new HttpRequestException("Offline.") : answer.Task));
+        Assert.Single(cut.FindAll("[data-part=failed]"));
+        Assert.Empty(cut.FindAll("[data-part=progress]"));
+
+        var next = cut.InvokeAsync(() => Script().OnShowDate(new DateOnly(2026, 3, 17)));
+
+        Assert.Empty(cut.FindAll("[data-part=failed]"));
+        Assert.Equal("true", cut.Find("[role=grid]").GetAttribute("aria-busy"));
+        Assert.Equal("animation-delay: 200ms", cut.Find("[data-part=progress]").GetAttribute("style"));
+        await cut.InvokeAsync(() => answer.SetResult([]));
+        await next;
+        Assert.Empty(cut.FindAll("[data-part=progress]"));
+    }
+
+    [Fact]
+    public async Task Retry_ShouldLeaveFocusAlone_WhenTheUserGoesToAnotherPeriodMeanwhile()
+    {
+        var answers = new List<TaskCompletionSource<IEnumerable<Booking>>>();
+        var cut = RenderScheduler(configure: parameters => parameters.Add(scheduler => scheduler.DataProvider, (_, _) =>
+        {
+            answers.Add(new());
+            return answers[^1].Task;
+        }));
+        await cut.InvokeAsync(() => answers[0].SetException(new HttpRequestException("Offline.")));
+
+        var retry = cut.Find("[data-part=retry]").ClickAsync(new());
+        var next = cut.Find("[data-part=next]").ClickAsync(new());
+        await cut.InvokeAsync(() => answers[1].SetResult([]));
+        await retry;
+
+        JSInterop.VerifyNotInvoke("Blazor._internal.domWrapper.focus");
+        await cut.InvokeAsync(() => answers[2].SetResult([]));
+        await next;
+    }
+
+    [Fact]
+    public void DataProvider_ShouldNotLoadAgainByItself_WhenTheAppPassesANewLambdaAfterAFailure()
+    {
+        var rooms = new List<string>();
+        Func<SchedulerRequest, CancellationToken, Task<IEnumerable<Booking>>> Load(string room) => (_, _) =>
+        {
+            rooms.Add(room);
+            throw new HttpRequestException("Offline.");
+        };
+        var cut = RenderScheduler(configure: parameters => parameters.Add(scheduler => scheduler.DataProvider, Load("A")));
+
+        cut.Render(parameters => parameters.Add(scheduler => scheduler.DataProvider, Load("B")));
+
+        Assert.Equal(["A"], rooms);
+        cut.Render(parameters => parameters.Add(scheduler => scheduler.DataProvider,
+            (_, _) => Task.FromResult<IEnumerable<Booking>>([new("Saved copy", At(10, 9), At(10, 10))])));
+        Assert.Empty(cut.FindAll("[data-part=failed]"));
+        Assert.Single(cut.FindAll("[data-part=event]"));
+    }
+
+    [Fact]
+    public void Items_ShouldDropTheFailure_WhenTheAppStopsUsingItsProvider()
+    {
+        var cut = RenderScheduler(configure: parameters => parameters.Add(scheduler => scheduler.DataProvider,
+            (_, _) => throw new HttpRequestException("Offline.")));
+
+        cut.Render(parameters => parameters.Add(scheduler => scheduler.DataProvider, null)
+            .Add(scheduler => scheduler.Items, [new("Saved copy", At(10, 9), At(10, 10))]));
+
+        Assert.Empty(cut.FindAll("[data-part=failed]"));
+        Assert.Single(cut.FindAll("[data-part=event]"));
+    }
+
+    [Fact]
+    public async Task FailedContent_ShouldTakeThePlaceOfTheMessageAndRetry_WhenGiven()
+    {
+        var fails = true;
+        var cut = RenderScheduler(configure: parameters => parameters
+            .Add(scheduler => scheduler.FailedContent, failure => builder =>
+            {
+                builder.OpenElement(0, "button");
+                builder.AddAttribute(1, "id", "again");
+                builder.AddAttribute(2, "onclick", EventCallback.Factory.Create(this, failure.RetryAsync));
+                builder.AddContent(3, failure.Exception.Message);
+                builder.CloseElement();
+            })
+            .Add(scheduler => scheduler.DataProvider, (_, _) => fails ? throw new HttpRequestException("Offline.")
+                : Task.FromResult<IEnumerable<Booking>>([])));
+        Assert.Equal("Offline.", cut.Find("[data-part=failed]").TextContent);
+
+        fails = false;
+        await cut.Find("#again").ClickAsync(new());
+
+        Assert.Empty(cut.FindAll("[data-part=failed]"));
+    }
+
+    [Fact]
     public async Task Select_ShouldRaiseOnSlotSelectWithTheSlotsInstants_WhenTheScriptSelectsSlots()
     {
         var slots = new List<SchedulerSlot>();

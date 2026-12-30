@@ -96,21 +96,14 @@ public partial class TbScheduler<TEvent>
 
         var newRows = rows != _rows;
         (_rows, _columns) = (rows, columns);
-        var load = newRows && DataProvider is not null && Request != _requested;
-        _busy |= load;
-        StateHasChanged();
-        if (load)
+        if (newRows && DataProvider is not null && Request != _requested)
         {
-            try
-            {
-                await LoadAsync(force: false);
-                Place();
-            }
-            finally
-            {
-                StateHasChanged();
-            }
+            // This renders the new rows as busy before it asks for their events.
+            await LoadAsync(force: false);
+            Place();
         }
+
+        StateHasChanged();
     }
 
     // The first event with this text, the earliest in the top row that has one, as its row and the column it starts in,

@@ -204,4 +204,12 @@ public sealed record SchedulerLabels
 
     /// <summary>The button that cancels the move, for <see cref="TbStrings.DialogCancel"/>.</summary>
     public string? ScopeCancel { get; init; }
+
+    /// <summary>Shown and announced when the events couldn't load, for <see cref="TbStrings.SchedulerLoadFailed"/>.
+    /// </summary>
+    public string? LoadFailed { get; init; }
+
+    /// <summary>The button that loads the events again after a failure, for <see cref="TbStrings.SchedulerRetry"/>.
+    /// </summary>
+    public string? Retry { get; init; }
 }

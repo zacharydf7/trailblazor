@@ -2453,6 +2453,12 @@
   <data name="TreeView.Empty" xml:space="preserve">
     <value>Nichts anzuzeigen.</value>
   </data>
+  <data name="VirtualList.LoadFailed" xml:space="preserve">
+    <value>Die Elemente konnten nicht geladen werden.</value>
+  </data>
+  <data name="VirtualList.Retry" xml:space="preserve">
+    <value>Erneut versuchen</value>
+  </data>
   <data name="TreeView.MoveHint" xml:space="preserve">
     <value>Mit Alt+Umschalt und den Pfeiltasten verschieben Sie dieses Element.</value>
   </data>
@@ -2725,6 +2731,12 @@
   </data>
   <data name="Scheduler.AllEvents" xml:space="preserve">
     <value>Alle Termine</value>
+  </data>
+  <data name="Scheduler.LoadFailed" xml:space="preserve">
+    <value>Die Termine konnten nicht geladen werden.</value>
+  </data>
+  <data name="Scheduler.Retry" xml:space="preserve">
+    <value>Erneut versuchen</value>
   </data>
   <data name="RecurrenceEditor.Frequency" xml:space="preserve">
     <value>Wiederholung</value>

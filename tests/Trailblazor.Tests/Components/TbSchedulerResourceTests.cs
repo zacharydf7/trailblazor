@@ -608,7 +608,7 @@ public sealed class TbSchedulerResourceTests : BunitContext
     }
 
     [Fact]
-    public async Task Window_ShouldClearTheBusyMarkAndReportTheFailure_WhenTheNewRowsFailToLoad()
+    public async Task Window_ShouldClearTheBusyMarkAndOfferToTryAgain_WhenTheNewRowsFailToLoad()
     {
         var answers = new List<TaskCompletionSource<IEnumerable<Booking>>>();
         var cut = RenderScheduler(configure: parameters => parameters.Add(scheduler => scheduler.DataProvider,
@@ -624,8 +624,10 @@ public sealed class TbSchedulerResourceTests : BunitContext
         await window;
 
         Assert.Null(Attribute(cut, "[role=grid]", "aria-busy"));
-        Assert.Equal("Offline.", (await Renderer.UnhandledException.WaitAsync(TimeSpan.FromSeconds(5),
-            Xunit.TestContext.Current.CancellationToken)).Message);
+        var retry = cut.Find("[data-part=failed] [data-part=retry]").ClickAsync(new());
+        await cut.InvokeAsync(() => answers[^1].SetResult([new("Planning", "r50", At(10, 9), At(10, 10))]));
+        await retry;
+        Assert.Single(cut.FindAll("[data-text='Planning']"));
     }
 
     [Fact]

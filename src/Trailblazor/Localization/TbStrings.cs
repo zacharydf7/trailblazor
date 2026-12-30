@@ -2259,6 +2259,12 @@ public static class TbStrings
     /// <summary>"All events": the choice that changes every event of the series.</summary>
     public const string SchedulerAllEvents = "Scheduler.AllEvents";
 
+    /// <summary>"Couldn't load the events.": shown and announced when a scheduler's <c>DataProvider</c> fails.</summary>
+    public const string SchedulerLoadFailed = "Scheduler.LoadFailed";
+
+    /// <summary>"Retry": names the button that loads a scheduler's events again after a failure.</summary>
+    public const string SchedulerRetry = "Scheduler.Retry";
+
     /// <summary>"Repeats": labels a recurrence editor's choice of how often the event repeats.</summary>
     public const string RecurrenceEditorFrequency = "RecurrenceEditor.Frequency";
 
@@ -3021,6 +3027,12 @@ public static class TbStrings
 
     /// <summary>"Nothing to show.": shown by a tree with no rows.</summary>
     public const string TreeViewEmpty = "TreeView.Empty";
+
+    /// <summary>"Couldn't load the items.": shown and announced when a virtual list's provider fails.</summary>
+    public const string VirtualListLoadFailed = "VirtualList.LoadFailed";
+
+    /// <summary>"Retry": names the button that loads a virtual list's items again after a failure.</summary>
+    public const string VirtualListRetry = "VirtualList.Retry";
 
     /// <summary>"Alt+Shift and the arrow keys move this item.": describes a tree row that can be moved.</summary>
     public const string TreeViewMoveHint = "TreeView.MoveHint";
@@ -3856,6 +3868,8 @@ public static class TbStrings
         [SchedulerThisEvent] = "This event",
         [SchedulerThisAndFollowing] = "This and following events",
         [SchedulerAllEvents] = "All events",
+        [SchedulerLoadFailed] = "Couldn't load the events.",
+        [SchedulerRetry] = "Retry",
         [RecurrenceEditorFrequency] = "Repeats",
         [RecurrenceEditorNone] = "Doesn't repeat",
         [RecurrenceEditorDaily] = "Daily",
@@ -4083,6 +4097,8 @@ public static class TbStrings
         [TreeViewSelectedCount] = "{0} selected",
         [TreeViewRetry] = "Retry",
         [TreeViewEmpty] = "Nothing to show.",
+        [VirtualListLoadFailed] = "Couldn't load the items.",
+        [VirtualListRetry] = "Retry",
         [TreeViewMoveHint] = "Alt+Shift and the arrow keys move this item.",
         [TreeViewMovedBefore] = "{0} moved before {1}.",
         [TreeViewMovedAfter] = "{0} moved after {1}.",

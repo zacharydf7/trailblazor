@@ -2230,7 +2230,11 @@
                     </tr>
                     <tr>
                         <th scope="row">Scheduler</th>
-                        <td>Today and the line for now follow the app's <code>TimeProvider</code>.</td>
+                        <td>
+                            Today and the line for now follow the app's <code>TimeProvider</code>. The progress bar's
+                            delay, <code>Busy.ShowDelay</code>, is a CSS animation, which no fake clock moves; in bUnit
+                            the bar is there as soon as a load starts.
+                        </td>
                         <td>Set the fake clock's time with <code>SetUtcNow</code>.</td>
                         <td>
                             <code>page.Clock</code> doesn't move them on Blazor Server: set <code>Date</code>, or register

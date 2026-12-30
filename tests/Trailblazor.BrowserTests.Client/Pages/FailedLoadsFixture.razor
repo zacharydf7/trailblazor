@@ -1,0 +1,60 @@
+@page "/failed-loads"
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+
+@* Loads that fail while the service is off, beside a counter that shows the page still answers. *@
+<TbCheckbox Label="Service on" @bind-Value="_on" />
+<TbButton OnClick="() => _presses++">Count</TbButton>
+<output data-testid="presses">@_presses</output>
+
+<TbScheduler TEvent="Booking" AriaLabel="Bookings" DataProvider="LoadBookingsAsync" @bind-Date="_date"
+             TimeZone="TimeZoneInfo.Utc" ItemStart="booking => booking.Start" ItemEnd="booking => booking.End"
+             ItemText="booking => booking.Title" />
+
+<TbVirtualList TItem="string" AriaLabel="Readings" ItemsProvider="LoadReadingsAsync" Height="20rem" ItemSize="40"
+               ItemLabel="@(reading => reading)">
+    <div class="tb-p-2">@context</div>
+</TbVirtualList>
+
+<TbVirtualList TItem="string" AriaLabel="Log" PageProvider="LoadLogAsync" Height="20rem" ItemSize="40"
+               ItemLabel="@(entry => entry)">
+    <div class="tb-p-2">@context</div>
+</TbVirtualList>
+
+<TbVirtualList TItem="string" AriaLabel="Archive" ItemsProvider="@(_ => throw new InvalidOperationException("Gone."))"
+               InitialIndex="50" Height="10rem" ItemSize="40" />
+
+@code {
+    private bool _on = true;
+    private int _presses;
+    private DateOnly? _date = new DateOnly(2026, 6, 15);
+
+    private async Task<IEnumerable<Booking>> LoadBookingsAsync(SchedulerRequest request, CancellationToken token)
+    {
+        await AnswerAsync(token);
+        return [new($"Booking {request.Start:MMMM d}", request.Start.AddHours(9), request.Start.AddHours(11))];
+    }
+
+    private async ValueTask<ItemsProviderResult<string>> LoadReadingsAsync(ItemsProviderRequest request)
+    {
+        await AnswerAsync(request.CancellationToken);
+        return new(Enumerable.Range(1, 500).Skip(request.StartIndex).Take(request.Count)
+            .Select(number => $"Reading {number}"), 500);
+    }
+
+    private async ValueTask<VirtualListPage<string>> LoadLogAsync(ItemsProviderRequest request)
+    {
+        await AnswerAsync(request.CancellationToken);
+        return new([.. Enumerable.Range(request.StartIndex + 1, request.Count).Select(number => $"Entry {number}")], true);
+    }
+
+    private async Task AnswerAsync(CancellationToken token)
+    {
+        await Task.Delay(50, token);
+        if (!_on)
+        {
+            throw new InvalidOperationException("The service is off.");
+        }
+    }
+
+    private sealed record Booking(string Title, DateTimeOffset Start, DateTimeOffset End);
+}

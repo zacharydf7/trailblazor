@@ -1,0 +1,33 @@
+<TbStack Gap="3">
+    <TbCheckbox Label="Hut bookings online" @bind-Value="_online" />
+    <TbScheduler TEvent="Booking" AriaLabel="Hut bookings" DataProvider="LoadAsync" View="SchedulerView.Agenda"
+                 TimeZone="TimeZoneInfo.Utc" ItemStart="booking => booking.Start" ItemEnd="booking => booking.End"
+                 ItemText="booking => booking.Title" Labels="@(new() { LoadFailed = Offline })">
+        <FailedContent>
+            <TbAlert Tone="Tone.Warning">
+                <ChildContent>@Offline</ChildContent>
+                <Actions>
+                    <TbButton Variant="Variant.Outlined" Size="Size.Small" OnClick="context.RetryAsync">
+                        Try again
+                    </TbButton>
+                </Actions>
+            </TbAlert>
+        </FailedContent>
+    </TbScheduler>
+</TbStack>
+
+@code {
+    private const string Offline = "The hut bookings are offline. Check the radio link, then try again.";
+
+    private bool _online;
+
+    // Stands in for a server, which fails until the bookings are back online.
+    private async Task<IEnumerable<Booking>> LoadAsync(SchedulerRequest request, CancellationToken token)
+    {
+        await Task.Delay(300, token);
+        return _online ? [new("Valley hut: scout group", request.Start.AddHours(15), request.Start.AddHours(33))]
+            : throw new InvalidOperationException("The hut bookings are offline.");
+    }
+
+    private sealed record Booking(string Title, DateTimeOffset Start, DateTimeOffset End);
+}

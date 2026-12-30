@@ -24,6 +24,8 @@ public partial class TbVirtualList<TItem>
     private int _loads;
     private bool _drawn;
     private bool _disposed;
+    // The items Virtualize was last given, some of which can stay in view when the next ones fail to load.
+    private Exception? _failure;
     // A ScrollToAsync call made before the script attached, run once it has, and the task its callers wait on.
     private (int Index, bool Focus)? _waitingScroll;
     private TaskCompletionSource? _scrolled;
@@ -57,8 +59,8 @@ public partial class TbVirtualList<TItem>
     [Parameter]
     public RenderFragment<TItem>? ChildContent { get; set; }
 
-    /// <summary>Drawn in place of an item while <see cref="ItemsProvider"/> or <see cref="PageProvider"/> loads it.
-    /// </summary>
+    /// <summary>Drawn in place of an item while <see cref="ItemsProvider"/> or <see cref="PageProvider"/> loads it, and
+    /// after a load that failed, until one succeeds.</summary>
     [Parameter]
     public RenderFragment<PlaceholderContext>? Placeholder { get; set; }
 
@@ -101,10 +103,27 @@ public partial class TbVirtualList<TItem>
     /// <summary>A label this list's use is counted under, such as <c>"trail-list"</c>, so the app can count how
     /// often people see it through the <c>Trailblazor</c> meter. Each call to <see cref="ItemsProvider"/> or
     /// <see cref="PageProvider"/> runs in a span and is timed in <c>trailblazor.load.duration</c> with the action
-    /// <c>load</c>, and one that throws counts in <c>trailblazor.control.failed</c>. Controls that share a label count
+    /// <c>load</c>, one that throws counts in <c>trailblazor.control.failed</c>, and each retry counts in
+    /// <c>trailblazor.control.used</c>. Controls that share a label count
     /// together; a control without one isn't counted. It names what the control shows, never the user.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
+
+    /// <summary>Raised when <see cref="ItemsProvider"/> or <see cref="PageProvider"/> fails. The list says so and
+    /// offers to try again, and scrolling to other items tries again too. The failure is also logged as a
+    /// warning.</summary>
+    [Parameter]
+    public EventCallback<Exception> OnLoadFailed { get; set; }
+
+    /// <summary>The words it shows, in place of the app's text for the <see cref="TbStrings"/> keys.</summary>
+    [Parameter]
+    public VirtualListLabels Labels { get; set; } = new();
+
+    [Inject]
+    private ITbLocalizer Localizer { get; set; } = default!;
+
+    [Inject]
+    private IAnnouncer Announcer { get; set; } = default!;
 
     [Inject]
     private IServiceProvider Services { get; set; } = default!;
@@ -116,8 +135,10 @@ public partial class TbVirtualList<TItem>
     private bool Loading => _loads > 0 || (RendererInfo.IsInteractive && Total > 0 && !_drawn);
 
     // A feed holds only articles, so a list with nothing to show, not even items on their way, is a group holding its
-    // empty content.
-    private string Role => Total > 0 || Loading ? "feed" : "group";
+    // empty content, and one whose items failed to load is a group while it holds the Retry button.
+    private string Role => _failure is null && (Total > 0 || Loading) ? "feed" : "group";
+
+    private string LoadFailedText => Labels.LoadFailed ?? Localizer[TbStrings.VirtualListLoadFailed];
 
     // In-memory items are counted before Virtualize asks for them, so a static page has the total too.
     private int Total => Items?.Count ?? _total;
@@ -183,6 +204,11 @@ public partial class TbVirtualList<TItem>
         {
             throw new InvalidOperationException($"{nameof(TbVirtualList<TItem>)} needs {nameof(Items)}, an "
                 + $"{nameof(ItemsProvider)} or a {nameof(PageProvider)}, and only one of them.");
+        }
+
+        if (Items is not null)
+        {
+            _failure = null;
         }
     }
 
@@ -292,20 +318,27 @@ public partial class TbVirtualList<TItem>
 
             var loaded = found.Select((item, at) => new VirtualItem<TItem>(request.StartIndex + at, item)).ToList();
             drawsNothing = loaded.Count == 0;
+            if (!request.CancellationToken.IsCancellationRequested)
+            {
+                _failure = null;
+            }
+
             call?.Finish(request.CancellationToken.IsCancellationRequested ? "canceled" : "succeeded", loaded.Count);
             return new(loaded, total);
         }
         catch (Exception) when (request.CancellationToken.IsCancellationRequested)
         {
             call?.Finish("canceled");
-            throw;
+            // Virtualize ignores a cancellation only when it carries its own token, and throws anything else on its next
+            // render.
+            throw new OperationCanceledException(request.CancellationToken);
         }
-        // Counted without a warning of its own, since the exception goes on to Virtualize as before.
         catch (Exception exception)
         {
             call?.Finish("failed", failure: exception);
-            Telemetry.Failed(TelemetryName, "load", exception);
-            throw;
+            await ShowLoadFailedAsync(exception);
+            // Virtualize keeps the items it has when a load ends as canceled.
+            throw new OperationCanceledException(request.CancellationToken);
         }
         finally
         {
@@ -319,6 +352,23 @@ public partial class TbVirtualList<TItem>
 
             StateHasChanged();
         }
+    }
+
+    private async Task ShowLoadFailedAsync(Exception exception)
+    {
+        _failure = exception;
+        Telemetry.Failed(TelemetryName, AriaLabel, "load", exception);
+        Announcer.Polite(LoadFailedText);
+        StateHasChanged();
+        await OnLoadFailed.InvokeAsync(exception);
+    }
+
+    // The message stays while the items load again, so its button keeps focus and shows that it's busy. Once they load,
+    // the script moves focus to the list, since the button is gone.
+    private async Task RetryAsync()
+    {
+        Telemetry.Used(TelemetryName, "retry");
+        await _virtualize!.RefreshDataAsync();
     }
 
     // Called as Virtualize draws an item, so the list stops being busy in the render that shows the items it

@@ -30,6 +30,8 @@ Familiar apps: a social feed or news reader that scrolls on and on, a chat histo
 - [x] The feed is busy while a provider loads, and the total comes from the provider. `TbVirtualListTests.Render_ShouldBeBusyWhileItLoadsAndThenShowTheTotal_WhenGivenAProvider`
 - [x] Once the page is interactive, the feed stays busy until its first items are drawn, so it's never empty without being busy. `VirtualListTests.Feed_ShouldBeBusyUntilItsFirstItemsAreDrawn_WhenThePageTurnsInteractive`
 - [x] After each provider load, such as a jump to a far item, the feed stays busy until the loaded items replace the placeholders. A load that gives no items ends the wait itself. `VirtualListTests.Feed_ShouldBeBusyUntilTheItemsItJumpedToAreDrawn_WhenAProviderLoadsThem`, `TbVirtualListTests.Render_ShouldStopBeingBusy_WhenAProviderLoadGivesNoItems`
+- [x] A provider that throws shows a message with Retry at the bottom of the view, reads it out and raises `OnLoadFailed`, and the rest of the page keeps working. The items already loaded stay, `EmptyContent` isn't shown, and the list is a `group` while it holds the button. Retry loads the items in view and moves focus to the list. `TbVirtualListTests.ItemsProvider_ShouldKeepItsItemsAndOfferToTryAgain_WhenALaterLoadFails`, `TbVirtualListTests.ItemsProvider_ShouldShowTheFailureAndNoEmptyContent_WhenTheFirstLoadFails`, `FailedLoadTests.VirtualList_ShouldLeaveThePageAnsweringAndLoadOnRetry_WhenItsItemsFailToLoad`, `FailedLoadTests.VirtualList_ShouldLeaveThePageAnsweringAndLoadOnRetry_WhenAPageFailsToLoad`
+- [x] A list with an `InitialIndex` shows the message right away when its first load fails, and going from a provider to `Items` drops it. `FailedLoadTests.VirtualList_ShouldShowTheFailureWithoutWaiting_WhenItOpensAtAnItem`, `TbVirtualListTests.Items_ShouldDropTheFailure_WhenTheAppStopsUsingItsProvider`
 - [x] Items changed in place show again on the next render. `TbVirtualListTests.Render_ShouldShowTheItemsAgain_WhenTheListChangesInPlace`
 - [x] With no items, the empty content shows, in a group named like the list, since a feed holds only articles. `TbVirtualListTests.Render_ShouldShowTheEmptyContent_WhenThereAreNoItems`
 - [x] Before the page is interactive, every item in `Items` shows. `VirtualListTests.VirtualList_ShouldShowEveryItem_WhenThePageIsStatic`
@@ -37,7 +39,7 @@ Familiar apps: a social feed or news reader that scrolls on and on, a chat histo
 
 ## Telemetry
 
-- [x] With a `TelemetryName`, each `ItemsProvider` or `PageProvider` call is traced, with the number of items that came back, and timed with the action `load`, and one that throws counts in `trailblazor.control.failed`, while the exception still reaches the renderer. `TbVirtualListTests.PageProvider_ShouldCountTraceAndTimeTheFailedLoad_WhenItThrows`, `TbVirtualListTests.Load_ShouldBeTracedAndTimedWithTheItemsThatCameBack_WhenTheListHasATelemetryName`
+- [x] With a `TelemetryName`, each `ItemsProvider` or `PageProvider` call is traced, with the number of items that came back, and timed with the action `load`, one that throws counts in `trailblazor.control.failed` and is logged as a warning, and a press on Retry counts as `retry`. `LoadFailureTests.VirtualList_ShouldLogAWarningAndCountTheFailure_WhenItsProviderThrows`, `TbVirtualListTests.PageProvider_ShouldCountTraceAndTimeTheFailedLoad_WhenItThrows`, `TbVirtualListTests.Load_ShouldBeTracedAndTimedWithTheItemsThatCameBack_WhenTheListHasATelemetryName`
 
 ## Not applicable
 

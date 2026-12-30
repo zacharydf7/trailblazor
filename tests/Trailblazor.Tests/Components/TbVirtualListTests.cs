@@ -71,14 +71,71 @@ public class TbVirtualListTests : BunitContext
     {
         using var telemetry = this.CollectTelemetry();
 
-        var thrown = Record.Exception(() => RenderList(parameters => parameters.Add(list => list.TelemetryName,
-            "trail-reports").Add(list => list.PageProvider,
-            _ => ValueTask.FromException<VirtualListPage<string>>(new IOException("Down")))));
+        var cut = RenderList(parameters => parameters.Add(list => list.TelemetryName, "trail-reports")
+            .Add(list => list.PageProvider,
+                _ => ValueTask.FromException<VirtualListPage<string>>(new IOException("Down"))));
 
-        Assert.IsType<IOException>(thrown);
+        cut.WaitForElement("[data-part=failed]");
         Assert.Equal("System.IO.IOException", Assert.Single(telemetry.Failed("trail-reports", "load")).ErrorType);
         Assert.Equal("failed", Assert.Single(telemetry.Loads("trail-reports", "load")).Outcome);
         Assert.Equal("failed", Assert.Single(telemetry.Spans("trail-reports")).GetTagItem("trailblazor.outcome"));
+    }
+
+    [Fact]
+    public async Task ItemsProvider_ShouldKeepItsItemsAndOfferToTryAgain_WhenALaterLoadFails()
+    {
+        var failures = new List<Exception>();
+        var fails = false;
+        var cut = RenderList(parameters => parameters.Add(list => list.OnLoadFailed, failures.Add)
+            .Add(list => list.ItemsProvider, (ItemsProviderDelegate<string>)(request => fails
+                ? throw new IOException("Down")
+                : ValueTask.FromResult(new ItemsProviderResult<string>(
+                    Trails.Skip(request.StartIndex).Take(request.Count), Trails.Length)))));
+        cut.WaitForAssertion(() => Assert.Equal(3, cut.FindAll("[data-part=item]").Count));
+
+        fails = true;
+        await cut.InvokeAsync(cut.Instance.RefreshDataAsync);
+        cut.Render();
+
+        Assert.Equal("Down", Assert.Single(failures).Message);
+        Assert.Equal("Couldn't load the items.", cut.Find("[data-part=failed] > span").TextContent);
+        Assert.Equal(3, cut.FindAll("[data-part=item]").Count);
+        Assert.Equal(("group", "false"),
+            (cut.Find("[data-part=feed]").GetAttribute("role"), cut.Find("[data-part=feed]").GetAttribute("aria-busy")));
+
+        fails = false;
+        await cut.Find("[data-part=retry]").ClickAsync(new());
+
+        Assert.Empty(cut.FindAll("[data-part=failed]"));
+        Assert.Equal("feed", cut.Find("[data-part=feed]").GetAttribute("role"));
+    }
+
+    [Fact]
+    public void Items_ShouldDropTheFailure_WhenTheAppStopsUsingItsProvider()
+    {
+        var cut = RenderList(parameters => parameters.Add(list => list.PageProvider,
+            _ => ValueTask.FromException<VirtualListPage<string>>(new IOException("Down"))));
+        cut.WaitForElement("[data-part=failed]");
+
+        cut.Render(parameters => parameters.Add(list => list.PageProvider, null).Add(list => list.Items, Trails));
+
+        Assert.Empty(cut.FindAll("[data-part=failed]"));
+    }
+
+    [Fact]
+    public async Task ItemsProvider_ShouldShowTheFailureAndNoEmptyContent_WhenTheFirstLoadFails()
+    {
+        var fails = true;
+        var cut = RenderList(parameters => parameters.Add(list => list.EmptyContent, "No reports yet")
+            .Add(list => list.ItemsProvider, (ItemsProviderDelegate<string>)(_ => fails
+                ? throw new IOException("Down") : ValueTask.FromResult(new ItemsProviderResult<string>(Trails, 3)))));
+        cut.WaitForElement("[data-part=failed]");
+        Assert.DoesNotContain("No reports yet", cut.Markup);
+
+        fails = false;
+        await cut.Find("[data-part=retry]").ClickAsync(new());
+
+        cut.WaitForAssertion(() => Assert.Equal(3, cut.FindAll("[data-part=item]").Count));
     }
 
     [Fact]

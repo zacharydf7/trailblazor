@@ -6,12 +6,12 @@ namespace Trailblazor.Testing.Playwright;
 /// <summary>A <c>TbVirtualList</c>, found by its <c>AriaLabel</c>, or the only one in the scope.</summary>
 public sealed class TbVirtualListLocator(ILocator scope, string? name)
 {
-    /// <summary>The list: a feed, or a group while it has no items.</summary>
+    /// <summary>The list: a feed, or a group while it has no items or shows a failed load.</summary>
     public ILocator Element => Scope.ByRole(scope, AriaRole.Feed, name).Or(Scope.ByRole(scope, AriaRole.Group, name))
         .And(scope.Locator(".tb-virtual-list"));
 
-    /// <summary>How many items the list has, drawn or not, once it has drawn its first items or its empty content.
-    /// With a <c>PageProvider</c> that hasn't said where its items end, it's the items loaded so far.</summary>
+    /// <summary>How many items the list has, drawn or not, once it has drawn its first items or its empty content,
+    /// or shows a failed load. With a <c>PageProvider</c> that hasn't said where its items end, it's the items loaded so far.</summary>
     public async Task<int> CountAsync()
     {
         await Element.WaitForAsync();
@@ -19,7 +19,8 @@ public sealed class TbVirtualListLocator(ILocator scope, string? name)
         // came back, the count is still 0.
         if (await Element.GetAttributeAsync("data-static") is null)
         {
-            await Element.Locator(":scope > :is([data-part=item], [data-part=empty])").First.WaitForAsync();
+            await Element.Locator(":scope > :is([data-part=item], [data-part=empty], [data-part=failed])").First
+                .WaitForAsync();
             await Assertions.Expect(Element).ToHaveAttributeAsync("aria-busy", "false");
         }
 

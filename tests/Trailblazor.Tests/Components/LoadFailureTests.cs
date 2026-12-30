@@ -81,6 +81,31 @@ public class LoadFailureTests : BunitContext
     }
 
     [Fact]
+    public void Scheduler_ShouldLogAWarningAndCountTheFailure_WhenItsProviderThrows()
+    {
+        var cut = Render<TbScheduler<Trip>>(parameters => parameters.Add(scheduler => scheduler.AriaLabel, "Bookings")
+            .Add(scheduler => scheduler.TelemetryName, "bookings").Add(scheduler => scheduler.ItemText, trip => "Trip")
+            .Add(scheduler => scheduler.ItemStart, _ => DateTimeOffset.UtcNow)
+            .Add(scheduler => scheduler.ItemEnd, _ => DateTimeOffset.UtcNow)
+            .Add(scheduler => scheduler.DataProvider, (_, _) => throw new IOException("Down")));
+
+        cut.WaitForElement("[data-part=failed]");
+        AssertFailed("Trailblazor.TbScheduler", "TbScheduler bookings failed to load.", "bookings", "load");
+    }
+
+    [Fact]
+    public void VirtualList_ShouldLogAWarningAndCountTheFailure_WhenItsProviderThrows()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var cut = Render<TbVirtualList<string>>(parameters => parameters.Add(list => list.AriaLabel, "Trails")
+            .Add(list => list.TelemetryName, "trail-list")
+            .Add(list => list.PageProvider, _ => throw new IOException("Down")));
+
+        cut.WaitForElement("[data-part=failed]");
+        AssertFailed("Trailblazor.TbVirtualList", "TbVirtualList trail-list failed to load.", "trail-list", "load");
+    }
+
+    [Fact]
     public void Tree_ShouldLogAWarningAndCountTheFailure_WhenLoadingChildrenThrows()
     {
         var cut = Render<TbTreeView<string, string>>(parameters => parameters.Add(tree => tree.AriaLabel, "Places")
@@ -111,6 +136,21 @@ public class LoadFailureTests : BunitContext
         var span = Assert.Single(telemetry.Spans("place-picker"));
         Assert.Equal(("TbTreeSelect load", "failed"),
             (span.OperationName, (string?)span.GetTagItem("trailblazor.outcome")));
+    }
+
+    [Fact]
+    public void TreeSelect_ShouldTellTheApp_WhenLoadingChildrenThrows()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var failures = new List<Exception>();
+        var cut = Render<TbTreeSelect<string, string>>(parameters => parameters.Add(field => field.Label, "Place")
+            .Add(field => field.Items, ["North"]).Add(field => field.ItemText, item => item)
+            .Add(field => field.HasChildren, _ => true).Add(field => field.OnLoadFailed, failures.Add)
+            .Add(field => field.LoadChildren, (_, _) => Task.FromException<IEnumerable<string>>(new IOException("Down"))));
+
+        cut.Find("[role=treeitem] [data-part=toggle]").Click();
+
+        cut.WaitForAssertion(() => Assert.Equal("Down", Assert.Single(failures).Message));
     }
 
     [Fact]

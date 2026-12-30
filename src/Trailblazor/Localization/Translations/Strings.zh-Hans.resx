@@ -2450,6 +2450,12 @@
   <data name="TreeView.Empty" xml:space="preserve">
     <value>没有可显示的内容。</value>
   </data>
+  <data name="VirtualList.LoadFailed" xml:space="preserve">
+    <value>无法加载项。</value>
+  </data>
+  <data name="VirtualList.Retry" xml:space="preserve">
+    <value>重试</value>
+  </data>
   <data name="TreeView.MoveHint" xml:space="preserve">
     <value>按 Alt+Shift 和箭头键可移动此项。</value>
   </data>
@@ -2719,6 +2725,12 @@
   </data>
   <data name="Scheduler.AllEvents" xml:space="preserve">
     <value>所有日程</value>
+  </data>
+  <data name="Scheduler.LoadFailed" xml:space="preserve">
+    <value>无法加载日程。</value>
+  </data>
+  <data name="Scheduler.Retry" xml:space="preserve">
+    <value>重试</value>
   </data>
   <data name="RecurrenceEditor.Frequency" xml:space="preserve">
     <value>重复</value>
