@@ -50,6 +50,13 @@ public sealed class TbDialogContentHost<
     [Parameter]
     public Action<DialogParameters<TDialog>>? Parameters { get; set; }
 
+    /// <summary>Makes the host as tall as its container, which needs a height of its own, as a dock panel or a
+    /// splitter pane has. It then lays the content out as a dialog does, with the same padding, its
+    /// <see cref="TbDialogActions"/> in view at the bottom and the rest scrolling above them. Leave it off in a dialog
+    /// or a drawer, which already do that.</summary>
+    [Parameter]
+    public bool Fill { get; set; }
+
     /// <summary>Raised when the content closes, with its value or as canceled.</summary>
     [Parameter]
     public EventCallback<DialogResult<TResult>> OnClosed { get; set; }
@@ -105,7 +112,8 @@ public sealed class TbDialogContentHost<
         builder.OpenElement(0, "div");
         builder.AddMultipleAttributes(1, AdditionalAttributes);
         builder.AddAttribute(2, "data-part", "dialog-content");
-        builder.AddAttribute(3, "class", ClassNames.Join("tb-dialog-content", Class));
+        builder.AddAttribute(3, "class", ClassNames.Join("tb-dialog-content", Fill ? "tb-dialog-content--fill" : null,
+            Class));
         builder.AddAttribute(4, "style", Style);
         builder.OpenComponent<CascadingValue<DialogReference>>(5);
         builder.AddComponentParameter(6, "Value", _dialog);

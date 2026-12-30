@@ -39,6 +39,7 @@ Nothing of its own: hotkeys are keys, and their actions need a button or menu it
 
 - [x] The help lists a hotkey's alternates in one row, and a `TbHotkeyEntry`'s keys under its group, though the entry never fires. Both testing packages read the rows. `TbHotkeyTests.Help_ShouldListAlternatesInOneRowAndEntriesThatNeverFire_WhenOpen`, `HotkeysTests.Help_ShouldListTheHotkeysByGroupAndClose_WhenItsKeyIsPressedTwice`
 - [x] The help lists each described hotkey that isn't disabled under its group, with the ones that have no group first. `TbHotkeyTests.Help_ShouldListTheDescribedHotkeysThatFireByGroup_WhenOpen`
+- [x] A help with more than 14 hotkeys and entries, in two or more groups, opens in a large dialog, unless the app's own size for dialogs is as large, and shows the groups in two columns, in order and each in one piece, or in one column where the window is narrow. The descriptions line up from group to group, and long keys wrap inside their column. `HotkeysTests.Help_ShouldLineItsGroupsUpInAsManyColumnsAsFit_WhenTheListIsLong`, `TbHotkeyTests.Help_ShouldOpenLarge_WhenItListsManyHotkeysInSeveralGroups`, `TbHotkeyTests.Help_ShouldKeepTheAppsDialogSize_WhenItIsAsLargeAlready`
 
 ## Not applicable
 

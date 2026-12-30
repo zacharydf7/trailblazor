@@ -1,0 +1,23 @@
+@page "/hotkeys-help"
+
+@* A help with four groups of shortcuts, enough for two columns, whose keys are of very different widths. *@
+@for (var group = 1; group <= 4; group++)
+{
+    @for (var row = 1; row <= 5; row++)
+    {
+        <TbHotkeyEntry Keys="@Keys(group, row)" Description="@($"Shortcut {group}.{row}")" Group="@($"Group {group}")" />
+    }
+}
+<TbHotkeysHelp @bind-Open="_open" />
+<TbButton OnClick="() => _open = true">Shortcuts</TbButton>
+
+@code {
+    private bool _open;
+
+    private static string Keys(int group, int row) => group switch
+    {
+        1 => $"F{row}",
+        2 => $"Ctrl+Alt+Shift+F{row} Meta+Alt+Shift+F{row}",
+        _ => $"Mod+{row}",
+    };
+}

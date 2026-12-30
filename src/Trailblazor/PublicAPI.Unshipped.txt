@@ -56,3 +56,13 @@ Trailblazor.VirtualListLabels.LoadFailed.init -> void
 Trailblazor.VirtualListLabels.Retry.get -> string?
 Trailblazor.VirtualListLabels.Retry.init -> void
 Trailblazor.VirtualListLabels.VirtualListLabels() -> void
+override Trailblazor.TbDialogActions.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
+Trailblazor.TbCard.Fill.get -> bool
+Trailblazor.TbCard.Fill.set -> void
+Trailblazor.TbDialogActions.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Trailblazor.TbDialogActions.Message.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbDialogActions.Message.set -> void
+Trailblazor.TbDialogContentHost<TDialog, TResult>.Fill.get -> bool
+Trailblazor.TbDialogContentHost<TDialog, TResult>.Fill.set -> void
+Trailblazor.TbEmptyState.Fill.get -> bool
+Trailblazor.TbEmptyState.Fill.set -> void

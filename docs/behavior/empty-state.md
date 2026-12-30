@@ -10,7 +10,7 @@ Nothing of its own: it handles no keys, and its actions are native buttons and l
 
 ## Pointer
 
-Nothing of its own: its actions are ordinary buttons and links.
+- [x] With `Fill`, it is as tall as its container and centered there, from top to bottom as well as from side to side. `FillTests.EmptyState_ShouldCenterItselfInItsPane_WhenItFills`
 
 ## Touch
 

@@ -1,8 +1,16 @@
 @namespace Trailblazor
+@using Microsoft.JSInterop
+@using Trailblazor.Primitives
 @inherits TbComponentBase
+@implements IAsyncDisposable
+@inject JsModuleLoader Modules
 
-<div @attributes="AdditionalAttributes" data-part="actions" class="@ClassNames.Join("tb-dialog__actions", Class)"
-     style="@Style">
+<div @ref="_root" @attributes="AdditionalAttributes" data-part="actions"
+     class="@ClassNames.Join("tb-dialog__actions", Class)" style="@Style">
+    @if (Message is not null)
+    {
+        <div data-part="actions-message" class="tb-dialog__actions-message">@Message</div>
+    }
     @if (Start is not null)
     {
         <div data-part="actions-start" class="tb-dialog__actions-start">@Start</div>
@@ -11,13 +19,64 @@
 </div>
 
 @code {
+    private ElementReference _root;
+    private IJSObjectReference? _handle;
+    private bool _attached;
+    private bool _disposed;
+
     /// <summary>The dialog's buttons, laid out at its end.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
-    /// <summary>Content at the start of the row, before the buttons, such as a status like "Saved 2 minutes ago" or
-    /// a "Don't ask again" checkbox. With it, put the buttons in <c>ChildContent</c>. A status that changes while the
-    /// dialog is open needs <c>role="status"</c> to be read out.</summary>
+    /// <summary>Content above the buttons, as wide as the dialog, such as a <see cref="TbAlert"/> that says why a save
+    /// failed. It stays in view with the buttons while the content scrolls, so keep it short. With it, put the buttons
+    /// in <c>ChildContent</c>. Content that appears here while the dialog is open is read out only if it has a live
+    /// role, as a danger or warning <see cref="TbAlert"/> does.</summary>
+    [Parameter]
+    public RenderFragment? Message { get; set; }
+
+    /// <summary>Content at the start of the row, before the buttons, such as a status like "Saved 2 minutes ago", a
+    /// "Don't ask again" checkbox, or a <see cref="TbProgress"/>, whose bar takes the room the buttons leave. With it, put
+    /// the buttons in <c>ChildContent</c>. A status that changes while the dialog is open needs <c>role="status"</c>
+    /// to be read out.</summary>
     [Parameter]
     public RenderFragment? Start { get; set; }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // The styles know the height of a row of buttons, so only a message needs the bar measured.
+        if (_attached || Message is null)
+        {
+            return;
+        }
+
+        _attached = true;
+        try
+        {
+            var module = await Modules.ImportAsync("./_content/Trailblazor/dialog-actions.js");
+            var handle = _disposed ? null : await module.InvokeAsync<IJSObjectReference?>("attachDialogActions", _root);
+            if (_disposed && handle is not null)
+            {
+                await handle.DisposeHandleAsync();
+                return;
+            }
+
+            _handle = handle;
+        }
+        catch (JSDisconnectedException)
+        {
+            // The circuit is gone, and the dialog went with it.
+        }
+    }
+
+    /// <inheritdoc />
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        if (_handle is not null)
+        {
+            await _handle.DisposeHandleAsync();
+        }
+    }
 }

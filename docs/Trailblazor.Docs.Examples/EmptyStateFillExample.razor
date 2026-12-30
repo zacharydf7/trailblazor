@@ -1,0 +1,24 @@
+<div style="block-size: 18rem">
+    <TbSplitter>
+        <TbSplitterPane Size="35">
+            <TbListBox AriaLabel="Trails" Items="Trails" @bind-Value="_trail" Fill />
+        </TbSplitterPane>
+        <TbSplitterPane>
+            @if (_trail is null)
+            {
+                <TbEmptyState Fill Icon="ExampleIcons.Search" Title="No trail chosen"
+                              Description="Choose a trail to see its details." />
+            }
+            else
+            {
+                <TbText class="tb-p-3">@_trail is open today.</TbText>
+            }
+        </TbSplitterPane>
+    </TbSplitter>
+</div>
+
+@code {
+    private static readonly string[] Trails = ["Pine Hollow loop", "Cedar Flats", "Eagle Ridge traverse"];
+
+    private string? _trail;
+}

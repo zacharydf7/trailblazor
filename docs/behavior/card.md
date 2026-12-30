@@ -22,6 +22,7 @@ Familiar apps: the listings on a rental site, and the video tiles on a video sit
 - [x] In the dark theme, where its shadow barely shows, a card at the `Low` elevation with no border has a hairline edge. `StatesTests.Surface_ShouldDrawAnEdgeAroundItsLowElevation_WhenThePageIsDark`, `TbCard.razor`
 - [x] On a `Medium` or `High` surface, in a dialog or in a popover's panel, a `Low` card with no border has the hairline edge in the light theme too, since both are white. `DarkSurfaceTests.Card_ShouldStandApartFromTheRaisedSurfaceUnderIt_WhenItIsLow`
 - [x] In forced-colors mode, each card keeps a border. `CardTests.Card_ShouldKeepABorder_WhenColorsAreForced`
+- [x] With `Fill`, a card is as tall as its container, and its content takes the height its other parts leave and scrolls. A filling grid in it, in a tab or in a dialog, scrolls only its own rows. `FillTests.Card_ShouldFillItsContainerAndScrollOnlyItsGridsRows_WhenItHoldsAFillingGrid`
 
 ## Touch
 
@@ -42,3 +43,4 @@ Familiar apps: the listings on a rental site, and the video tiles on a video sit
 
 - Selecting text on a card with an `Href`: the link covers the card, so dragging starts a link drag, as on most sites' cards.
 - Selectable cards, chosen like radio buttons or checkboxes: a card is content, not a form control.
+- Making a filling card's scrolling content a tab stop: the app does it for content that has no controls.

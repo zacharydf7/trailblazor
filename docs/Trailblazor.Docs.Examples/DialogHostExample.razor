@@ -12,10 +12,8 @@
     @if (_renaming)
     {
         <TbDockPanel Id="rename" Title="@(_renameTitle ?? "Rename")" Closable="false">
-            <div class="tb-p-3">
-                <TbDialogContentHost TDialog="RenameDialog" TResult="string" OnClosed="Renamed"
-                                     Parameters="p => p.Set(d => d.Name, _name)" @bind-Title="_renameTitle" />
-            </div>
+            <TbDialogContentHost TDialog="RenameDialog" TResult="string" OnClosed="Renamed" Fill
+                                 Parameters="p => p.Set(d => d.Name, _name)" @bind-Title="_renameTitle" />
         </TbDockPanel>
     }
 </TbDockManager>

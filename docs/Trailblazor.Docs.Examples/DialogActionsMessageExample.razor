@@ -1,0 +1,53 @@
+<TbButton Variant="Variant.Outlined" OnClick="Open">Send trail photos</TbButton>
+
+<TbDialog @bind-Open="_open" Title="Send trail photos" Size="DialogSize.Small" Busy="_sending">
+    <TbText>The ranger station gets the 12 photos you picked.</TbText>
+    <TbDialogActions>
+        <Message>
+            @if (_failed)
+            {
+                <TbAlert Tone="Tone.Danger">The photos weren't sent, because the connection dropped. Try again.</TbAlert>
+            }
+        </Message>
+        <Start>
+            @if (_sending)
+            {
+                <TbProgress Value="_sent" Max="12" AriaLabel="Photos sent" />
+            }
+        </Start>
+        <ChildContent>
+            <TbButton Variant="Variant.Outlined" Disabled="_sending" OnClick="() => _open = false">Cancel</TbButton>
+            <TbButton OnClick="SendAsync">Send</TbButton>
+        </ChildContent>
+    </TbDialogActions>
+</TbDialog>
+
+@code {
+    private bool _open;
+    private bool _sending;
+    private bool _failed;
+    private int _sent;
+
+    private void Open()
+    {
+        _failed = false;
+        _open = true;
+    }
+
+    // The first try fails halfway, and the second sends them all.
+    private async Task SendAsync()
+    {
+        var last = _failed ? 12 : 6;
+        _failed = false;
+        _sending = true;
+        for (_sent = 0; _sent < last; _sent++)
+        {
+            StateHasChanged();
+            await Task.Delay(150);
+        }
+
+        _sending = false;
+        _failed = last < 12;
+        _open = _failed;
+    }
+}

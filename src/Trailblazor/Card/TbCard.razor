@@ -3,7 +3,7 @@
 
 <TbSurface @attributes="AdditionalAttributes" As="As" Elevation="Elevation" Outlined="Outlined" Style="@Style"
            aria-labelledby="@(Named ? HeadingId : GivenName)" data-part="card"
-           Class="@ClassNames.Join("tb-card", Href is null ? null : "tb-card--link", Class)">
+           Class="@ClassNames.Join("tb-card", Href is null ? null : "tb-card--link", Fill ? "tb-card--fill" : null, Class)">
     @if (HasTitle || Subtitle is not null || Start is not null || End is not null)
     {
         <div data-part="header" class="tb-card__header">
@@ -110,6 +110,14 @@
     /// without the padding the rest of the card has, and comes after <see cref="Actions"/>.</summary>
     [Parameter]
     public RenderFragment? Footer { get; set; }
+
+    /// <summary>Makes the card as tall as its container, which needs a height of its own, as a splitter pane or a
+    /// filling tab's panel has. The content takes the height the rest of the card leaves, and scrolls. A
+    /// <see cref="TbDataGrid{TItem}"/> with <c>Fill</c> in it scrolls its own rows instead. Content that fits suits a
+    /// card with an <see cref="Href"/> better, since the link covers the content and takes a touch meant to scroll it.
+    /// </summary>
+    [Parameter]
+    public bool Fill { get; set; }
 
     /// <summary>Makes the whole card a link to this address. The title is the link, so the link is named by the title
     /// alone rather than the whole card, and a click anywhere on the card follows it; buttons and links inside the

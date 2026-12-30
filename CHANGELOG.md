@@ -213,6 +213,11 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 - When the app empties a `TbFileUpload` after a choice, with `Value="[]"` or by setting its bound value to null, the user can choose or drop the same file again. The browser used to ignore it. The files the app was given can still be read. A file that was left out, such as one that was too large, can also be dropped again (#1212).
 - A `DialogSize.Full` dialog takes only the height a phone browser's toolbars leave (`100dvh` instead of `100vh`), so they no longer cover its bottom buttons. Other dialogs' maximum height follows it too (#1161).
 - `TbStepper` takes `KeepAlive`, which keeps a step's content rendered but hidden once it has been shown, so text typed in fields that aren't bound, and the files the user chose, survive going to another step. With it, the page can hold several `data-part="content"` elements, all but the current step's with `hidden` (#1152).
+- `TbCard` and `TbEmptyState` take `Fill`, which makes them as tall as their container. The card's content then scrolls, or lets a filling grid in it scroll its rows, and the empty state centers itself. An empty state's root has `data-part="empty-state"` (#1216).
+- `TbHotkeysHelp` opens in a large dialog when it lists more than 14 hotkeys and entries in two or more groups, with the groups in two columns where they fit. The key column is the same width in every group, so the descriptions line up, and long keys wrap. The groups are inside a new `data-part="groups"` element, and the caption and key cells have the parts `caption` and `keys` (#1215).
+- `TbDialogActions` takes a `Message`, shown above the buttons across the whole dialog, such as an alert that a save failed. A linear progress bar in `Start` takes the room beside the buttons; it used to be 0px wide without a label (#1214).
+- `TbDialogContentHost` takes `Fill`, for a dock panel or a splitter pane: it is as tall as its container, has a dialog's padding and keeps the content's buttons in view at the bottom, so take out any padding you put around it (#1214).
+- A field that takes focus behind a dialog's buttons stops 8px above them instead of right at their edge, so its focus ring shows (#1214).
 
 #### 2026-12-31
 

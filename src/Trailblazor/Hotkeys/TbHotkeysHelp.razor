@@ -1,43 +1,50 @@
 @namespace Trailblazor
+@using Microsoft.Extensions.Options
 @inherits TbComponentBase
 @implements IDisposable
 @inject HotkeyRegistry Registry
 @inject ITbLocalizer Localizer
+@inject IOptions<TrailblazorOptions> Settings
 
 <TbDialog @attributes="AdditionalAttributes" Title="@(Labels.Title ?? Localizer[TbStrings.HotkeysHelpTitle])"
           Open="_open" OpenChanged="SetOpenAsync"
-          Options="@(new DialogOptions { CloseButton = true, TelemetryName = TelemetryName })"
-          Class="@ClassNames.Join("tb-hotkeys-help", Class)" Style="@Style">
-    @foreach (var group in Groups)
-    {
-        <table class="tb-hotkeys-help__group" data-part="group">
-            <caption class="tb-hotkeys-help__caption">@group.Key</caption>
-            <thead class="tb-visually-hidden">
-                <tr>
-                    <th scope="col">@(Labels.Keys ?? Localizer[TbStrings.HotkeysHelpKeys])</th>
-                    <th scope="col">@(Labels.Action ?? Localizer[TbStrings.HotkeysHelpAction])</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var hotkey in group)
-                {
-                    <tr data-part="row">
-                        <td class="tb-hotkeys-help__keys">
-                            @for (var index = 0; index < hotkey.Chords.Count; index++)
-                            {
-                                @if (index > 0)
-                                {
-                                    <span class="tb-hotkeys-help__or">@($" {Or} ")</span>
-                                }
-                                <TbKbd Keys="@hotkey.Chords[index]" data-keys="@hotkey.Chords[index]" />
-                            }
-                        </td>
-                        <td>@hotkey.Description</td>
+          Options="@(new DialogOptions
+              {
+                  CloseButton = true, TelemetryName = TelemetryName, Size = IsLong ? LongSize : null,
+              })"
+          Class="@ClassNames.Join("tb-hotkeys-help", IsLong ? "tb-hotkeys-help--long" : null, Class)" Style="@Style">
+    <div data-part="groups" class="tb-hotkeys-help__groups">
+        @foreach (var group in Groups)
+        {
+            <table class="tb-hotkeys-help__group" data-part="group">
+                <caption data-part="caption" class="tb-hotkeys-help__caption">@group.Key</caption>
+                <thead class="tb-visually-hidden">
+                    <tr>
+                        <th scope="col">@(Labels.Keys ?? Localizer[TbStrings.HotkeysHelpKeys])</th>
+                        <th scope="col">@(Labels.Action ?? Localizer[TbStrings.HotkeysHelpAction])</th>
                     </tr>
-                }
-            </tbody>
-        </table>
-    }
+                </thead>
+                <tbody>
+                    @foreach (var hotkey in group)
+                    {
+                        <tr data-part="row">
+                            <td data-part="keys" class="tb-hotkeys-help__keys">
+                                @for (var index = 0; index < hotkey.Chords.Count; index++)
+                                {
+                                    @if (index > 0)
+                                    {
+                                        <span class="tb-hotkeys-help__or">@($" {Or} ")</span>
+                                    }
+                                    <TbKbd Keys="@hotkey.Chords[index]" data-keys="@hotkey.Chords[index]" />
+                                }
+                            </td>
+                            <td>@hotkey.Description</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
     @if (Keys is not null)
     {
         @* The page's hotkeys don't fire under the open dialog, so the same keys close it from inside. *@
@@ -77,6 +84,15 @@
     /// <summary>The words the help shows and says to screen readers. Each one left null uses the app's text.</summary>
     [Parameter]
     public HotkeysHelpLabels Labels { get; set; } = new();
+
+    // About as many as a medium dialog shows without scrolling in a small laptop's window.
+    private const int MostInOneColumn = 14;
+
+    private bool IsLong => Registry.Hotkeys.Count(hotkey => hotkey.Listed) > MostInOneColumn && Groups.Skip(1).Any();
+
+    // The app's own size for dialogs stays when it's as large already.
+    private DialogSize? LongSize =>
+        Settings.Value.Dialogs is { Width: null, Size: DialogSize.Small or DialogSize.Medium } ? DialogSize.Large : null;
 
     private string Or => Labels.Or ?? Localizer[TbStrings.HotkeysHelpOr];
 

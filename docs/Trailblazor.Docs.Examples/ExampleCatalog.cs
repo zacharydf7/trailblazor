@@ -4620,6 +4620,12 @@ public static class ExampleCatalog
                     + "the card. It reaches the card's edges, without the padding the rest of the card has. It comes "
                     + "after `Actions`, and the elements directly in it lose their rounded corners, so they sit flush.",
                     typeof(CardFooterExample)),
+                new("fill", "Filling its container", "`Fill` makes the card as tall as its container, which needs a "
+                    + "height of its own, as a [splitter](components/splitter) pane or a filling tab's panel has. The "
+                    + "content takes the height the title, actions and footer leave, and scrolls. A "
+                    + "[data grid](components/data-grid) with `Fill` in it scrolls its own rows instead, so its "
+                    + "header stays in view. In a card with an `Href`, keep the content short enough to fit, since "
+                    + "the link covers it.", typeof(CardFillExample)),
                 new("fields", "Fields in a card", "A [form](components/form) spaces out the fields directly in it, "
                     + "but not the fields in a card inside it, since a card lays out its content as written. Put "
                     + "them in a [stack](components/stack) with `Gap=\"4\"`, the same spacing the form uses.",
@@ -4665,6 +4671,9 @@ public static class ExampleCatalog
                     + "sense on its own.",
                 "Keep a `TitleContent` short and free of buttons, links and fields, and give a badge in it a "
                     + "`Label`, since it all becomes the card's name.",
+                "With `Fill`, the content can scroll, and some browsers give keyboard users no way to scroll content "
+                    + "that has no controls. Put such content in an element with `tabindex=\"0\"`, a role and a name, "
+                    + "or give the card more height.",
             ],
             Modes = new(ModeSupport.Full, ModeSupport.Full),
             BeforeInteractive =
@@ -18676,7 +18685,8 @@ public static class ExampleCatalog
                     + "nothing.\n\n"
                     + "`TbHotkeysHelp` lists every enabled hotkey that has a `Description`, under its `Group`, in a "
                     + "dialog. Its own `Keys`, here `\"?\"`, open it, and so does `@bind-Open`, such as from a "
-                    + "button.\n\n"
+                    + "button. With more than 14 hotkeys and entries, in two or more groups, the dialog is large and "
+                    + "shows the groups in two columns where they fit.\n\n"
                     + "While a modal dialog is open, whether in the browser's top layer or kept on the page with "
                     + "`TopLayer = false`, only the hotkeys inside it fire.\n"
                     + "- With one modal over another, only the front one's hotkeys fire.\n"
@@ -18782,9 +18792,12 @@ public static class ExampleCatalog
             DataParts =
             [
                 new("hotkey", "A hotkey's hidden marker, with its keys in `data-keys`, alternates one space apart."),
+                new("groups", "The groups in the help, in one column or two."),
                 new("group", "A group's table in the help."),
+                new("caption", "A group's name, which is its table's caption."),
                 new("row", "One hotkey's or entry's row in the help, with each alternate in its own `kbd` whose "
                     + "`data-keys` holds that alternate."),
+                new("keys", "The cell with a row's keys."),
             ],
             Scenario = new("page", "it presses the save shortcut, checks that the app saved, and opens the help to "
                 + "check the shortcuts it lists."),
@@ -18898,6 +18911,12 @@ public static class ExampleCatalog
                     + "go in `ChildContent`, and they stay at the end. A status that changes while the dialog is "
                     + "open needs `role=\"status\"`, as here, so screen readers read it.",
                     typeof(DialogActionsStartExample)),
+                new("actions-message", "Progress and messages", "A [progress bar](components/progress) in `Start` "
+                    + "takes the room beside the buttons. `Message` puts content above them, as wide as the dialog, "
+                    + "such as an [alert](components/alert) that says why a save failed. It stays in view with the "
+                    + "buttons while the content scrolls, so keep it short. A `Message` that renders nothing takes no "
+                    + "room. Here the first try fails halfway, and the second works.",
+                    typeof(DialogActionsMessageExample)),
                 new("commands", "Opening before the page is interactive", "Until the page is interactive, a "
                     + "`TbDialog` with an `id` renders closed, so a button with `commandfor` set to that id and "
                     + "`command=\"show-modal\"` opens it in browsers that support invoker commands, and the close "
@@ -18918,7 +18937,13 @@ public static class ExampleCatalog
                     + "- `Parameters` sets the content's parameters as `Show` does.\n"
                     + "- `DismissAsync` asks the content to close as Escape would, for whatever stands in for Escape "
                     + "there.\n"
-                    + "- Once the content closes the host renders nothing.\n\n"
+                    + "- Once the content closes the host renders nothing.\n"
+                    + "- `Fill` makes the host as tall as its container, such as a dock panel or a splitter pane, "
+                    + "with a dialog's padding and the content's `TbDialogActions` in view at the bottom while the "
+                    + "rest scrolls. Put it straight in the container, with no padding of your own around it.\n"
+                    + "- Without `Fill`, the host is as tall as its content and adds no padding. Leave `Fill` off on a "
+                    + "page, and in a dialog or a drawer, which already pad the content and keep its buttons in "
+                    + "view.\n\n"
                     + "The host has no window:\n"
                     + "- A size, a position or a header the content sets does nothing, but its "
                     + "`TbDialogHeaderActions` show above the content.\n"
@@ -18996,7 +19021,9 @@ public static class ExampleCatalog
                     + "the close button, and Escape and the backdrop no longer close it. Closing it from code still "
                     + "works. A `TbForm`'s `@bind-IsSubmitting` can drive `Busy`, and `DialogReference.Busy` does the "
                     + "same for a dialog from `IDialogService`. Show a failure in the dialog with an alert, so "
-                    + "the user keeps what they typed and can try again.", typeof(DialogSavingExample)),
+                    + "the user keeps what they typed and can try again. In a long dialog, put it in `Message`, as "
+                    + "under Progress and messages, so it stays in view with the buttons.",
+                    typeof(DialogSavingExample)),
                 new("non-modal", "Non-modal dialogs", "`Modal = false` leaves the page usable and undimmed. Such a "
                     + "dialog can be `Draggable` by its header and `Resizable` by its bottom-end grip. Neither needs "
                     + "dragging: the header gains a Move button whose menu picks a place, and the grip is a Resize "
@@ -19114,14 +19141,17 @@ public static class ExampleCatalog
                     + "so the user can close it.",
                 "Give a status in `TbDialogActions.Start` that changes while the dialog is open `role=\"status\"`, "
                     + "so screen readers read the change.",
+                "Give content that appears in `TbDialogActions.Message` while the dialog is open a live role, as a "
+                    + "danger or warning `TbAlert` has, or it isn't read out.",
             ],
             Notes =
             [
                 new("A dialog's body lays out its content as written, so fields directly in it touch. Put them in a "
                     + "[stack](components/stack) with `Gap=\"4\"`, the spacing a [form](components/form) gives "
                     + "its fields, or in a `TbForm`."),
-                new("A field that takes focus behind the buttons in `TbDialogActions` scrolls clear of them as long as "
-                    + "they fit on one row; a second row of buttons can cover part of it."),
+                new("A field that takes focus behind the buttons in `TbDialogActions` scrolls clear of them, and of a "
+                    + "`Message` above them, as long as the buttons fit on one row; a second row of buttons can cover "
+                    + "part of it."),
                 new("A modal stops the page from scrolling behind it and makes up for the width of the scrollbar it "
                     + "takes away, so the page doesn't shift sideways. An element of your own with `position: fixed` "
                     + "against the window's right edge holds still too if it adds `var(--tb-scroll-lock-offset, 0px)` "
@@ -19198,6 +19228,7 @@ public static class ExampleCatalog
                 new("body", "The dialog's content."),
                 new("actions", "The buttons at the bottom of the dialog."),
                 new("actions-start", "The content before the buttons, from `TbDialogActions.Start`."),
+                new("actions-message", "The content above the buttons, from `TbDialogActions.Message`."),
                 new("dialog-content", "The element a `TbDialogContentHost` puts around content it shows outside a "
                     + "dialog, with the class `tb-dialog-content`."),
                 new("resize",
@@ -19212,6 +19243,7 @@ public static class ExampleCatalog
                 <TbDialogDescription>…</TbDialogDescription>
                 …
                 <TbDialogActions>
+                    <Message>…</Message>
                     <Start>…</Start>
                     <ChildContent>
                         <TbButton OnClick="() => Dialog.CloseAsync(…)">…</TbButton>
@@ -24429,6 +24461,10 @@ public static class ExampleCatalog
                     + "`Title` or `Tone` to replace them.", typeof(EmptyStateStatusExample)),
                 new("tone", "Tone", "`Tone` colors the icon of any empty state, here in the info tone, with or "
                     + "without a `Status`.", typeof(EmptyStateToneExample)),
+                new("fill", "Filling its container", "`Fill` makes the empty state as tall as its container and "
+                    + "centers it there. The container needs a height of its own, as a "
+                    + "[splitter](components/splitter) pane or a filling tab's panel has.",
+                    typeof(EmptyStateFillExample)),
             ],
             Api = [typeof(TbEmptyState), typeof(EmptyStateStatus)],
             Accessibility =
@@ -24458,6 +24494,7 @@ public static class ExampleCatalog
             Blocks = ["tb-empty-state"],
             DataParts =
             [
+                new("empty-state", "The empty state itself."),
                 new("icon", "The picture above the title."),
                 new("title", "The heading that says what's missing or what happened."),
                 new("description", "The sentence or content under the title."),

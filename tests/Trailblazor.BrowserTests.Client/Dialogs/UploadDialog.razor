@@ -1,0 +1,35 @@
+@inherits TbDialogContent<bool>
+
+@* As many fields as `Fields` says, then actions with a progress bar beside the buttons and, once Save fails, an alert
+   above them. *@
+<TbStack Gap="4">
+    @for (var field = 1; field <= Fields; field++)
+    {
+        <TbTextField TValue="string" Label="@($"Field {field}")" />
+    }
+</TbStack>
+<TbDialogActions>
+    <Message>
+        @if (_failed)
+        {
+            <TbAlert Tone="Tone.Danger">The report wasn't saved, because the server took too long to answer. Your
+                changes are still here, so try again, or copy them somewhere safe before you leave the page.</TbAlert>
+        }
+    </Message>
+    <Start>
+        <TbProgress Value="40" AriaLabel="Uploading" />
+    </Start>
+    <ChildContent>
+        <TbButton Variant="Variant.Outlined" OnClick="() => Dialog.CancelAsync()">Cancel</TbButton>
+        <TbButton OnClick="() => _failed = true">Save</TbButton>
+    </ChildContent>
+</TbDialogActions>
+
+@code {
+    private bool _failed;
+
+    [Parameter]
+    public int Fields { get; set; } = 2;
+
+    protected override string DefaultTitle => "Upload";
+}

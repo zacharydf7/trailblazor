@@ -446,10 +446,22 @@ public class TbDialogTests : BunitContext
     }
 
     [Fact]
-    public void Actions_ShouldRenderNoStart_WhenNotGivenStart()
+    public void Actions_ShouldRenderNoStartOrMessage_WhenGivenNeither()
     {
         var cut = Render<TbDialogActions>(parameters => parameters.AddChildContent("<button>Close</button>"));
 
-        Assert.Empty(cut.FindAll("[data-part=actions-start]"));
+        Assert.Empty(cut.FindAll("[data-part=actions-start], [data-part=actions-message]"));
+    }
+
+    [Fact]
+    public void Actions_ShouldPutTheMessageBeforeTheRest_WhenGivenAMessage()
+    {
+        var cut = Render<TbDialogActions>(parameters => parameters
+            .Add(actions => actions.Message, "<p role=\"alert\">Not saved</p>")
+            .Add(actions => actions.Start, "<span role=\"status\">Offline</span>")
+            .AddChildContent("<button>Close</button>"));
+
+        Assert.Equal("Not saved", cut.Find("[data-part=actions-message]:first-child").TextContent);
+        Assert.NotNull(cut.Find("[data-part=actions-message] + [data-part=actions-start] + button"));
     }
 }

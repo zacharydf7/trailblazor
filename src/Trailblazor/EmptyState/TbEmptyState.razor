@@ -2,8 +2,9 @@
 @inherits TbComponentBase
 @inject ITbLocalizer Localizer
 
-<div @attributes="AdditionalAttributes" style="@Style"
-     class="@ClassNames.Join("tb-empty-state", Compact ? "tb-empty-state--compact" : null, Class)">
+<div @attributes="AdditionalAttributes" style="@Style" data-part="empty-state"
+     class="@ClassNames.Join("tb-empty-state", Compact ? "tb-empty-state--compact" : null,
+                Fill ? "tb-empty-state--fill" : null, Class)">
     @if (ShownIcon is { } icon)
     {
         <span data-part="icon" class="tb-empty-state__icon"><TbIcon Icon="icon" Tone="ShownTone" /></span>
@@ -74,6 +75,11 @@
     /// <summary>Less space and a smaller icon, for an empty list, table or panel rather than a whole page.</summary>
     [Parameter]
     public bool Compact { get; set; }
+
+    /// <summary>Makes the empty state as tall as its container, which needs a height of its own, as a splitter pane or
+    /// a filling tab's panel has, and centers it there.</summary>
+    [Parameter]
+    public bool Fill { get; set; }
 
     /// <summary>A label this empty state is counted under on the <c>Trailblazor</c> meter, such as
     /// <c>"no-saved-trails"</c>, so the app can see how often people meet it. It names the situation, never the user.

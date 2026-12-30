@@ -1,0 +1,21 @@
+<div style="block-size: 22rem; max-inline-size: 28rem">
+    <TbCard Title="Rest stops" Subtitle="Ridge loop" Fill>
+        <ChildContent>
+            <TbDataGrid TItem="Stop" Items="Stops" AriaLabel="Rest stops" KeySelector="stop => stop.Mile" Fill
+                        Size="Size.Small">
+                <TbColumn Field="stop => stop.Mile" />
+                <TbColumn Field="stop => stop.Name" Title="Stop" />
+            </TbDataGrid>
+        </ChildContent>
+        <Actions>
+            <TbButton Variant="Variant.Text">Print the list</TbButton>
+        </Actions>
+    </TbCard>
+</div>
+
+@code {
+    private static readonly Stop[] Stops =
+        [.. Enumerable.Range(1, 40).Select(mile => new Stop(mile, mile % 5 == 0 ? "Water and shade" : "Bench"))];
+
+    private sealed record Stop(int Mile, string Name);
+}

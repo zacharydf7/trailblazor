@@ -2495,6 +2495,13 @@
         text-align: center;
     }
 
+    /* Safe, so in a container too short for it the top still shows and the rest scrolls. */
+    .tb-empty-state--fill {
+        box-sizing: border-box;
+        justify-content: safe center;
+        block-size: 100%;
+    }
+
     .tb-empty-state--compact {
         --_tb-empty-state-icon-size: 2rem;
         padding: var(--tb-space-4) var(--tb-space-3);
@@ -2628,6 +2635,26 @@
 
     .tb-card__actions + .tb-card__footer {
         margin-block-start: 0;
+    }
+
+    /* A filling card is as tall as its container, and its content takes what the other parts leave and scrolls, with
+       room at its end for the focus ring of a control there. */
+    .tb-card--fill {
+        box-sizing: border-box;
+        block-size: 100%;
+        min-block-size: 0;
+    }
+
+    .tb-card--fill > :not(.tb-card__content) {
+        flex-shrink: 0;
+    }
+
+    .tb-card--fill > .tb-card__content {
+        position: relative;
+        flex: 1;
+        min-block-size: 0;
+        overflow: auto;
+        padding-block-end: var(--tb-space-1);
     }
 
     .tb-card__link {
@@ -6870,9 +6897,24 @@
         font-size: var(--tb-font-size-sm);
     }
 
-    /* In a dialog the bar reaches the dialog's edges, through its body's padding. Content hosted outside a dialog has
-       no such padding around it, and the bar stays within its container. */
-    .tb-dialog__body .tb-dialog__actions {
+    .tb-dialog__actions-start > .tb-progress--linear {
+        flex: 1;
+        min-inline-size: min(6rem, 100%);
+    }
+
+    .tb-dialog__actions-message {
+        flex: 1 0 100%;
+        min-inline-size: 0;
+    }
+
+    /* A message that comes and goes takes no row until it has something to say. */
+    .tb-dialog__actions-message:empty {
+        display: none;
+    }
+
+    /* The bar reaches the edges of its dialog, or of a filling host, through the padding both have there. Any other
+       hosted content has no such padding around it, and the bar stays within its container. */
+    :is(.tb-dialog__body, .tb-dialog-content--fill) .tb-dialog__actions {
         margin: var(--tb-space-5) calc(-1 * var(--tb-space-5)) calc(-1 * var(--tb-space-5));
         padding: var(--tb-space-3) var(--tb-space-5);
     }
@@ -6984,9 +7026,23 @@
     /* A form that holds the actions takes the rest of the body, so the actions still reach the bottom, and can shrink
        to fit the body around a filling grid. */
     :is(.tb-drawer, .tb-dialog--full, .tb-dialog--height, .tb-dialog[data-window-state="maximized"])
-        > .tb-dialog__body > .tb-form:has(> .tb-dialog__actions) {
+        > .tb-dialog__body > .tb-form:has(> .tb-dialog__actions),
+    .tb-dialog-content--fill > .tb-form:has(> .tb-dialog__actions) {
         flex-grow: 1;
         min-block-size: 0;
+    }
+
+    /* A filling host is such a body without the dialog. It is a stacking context of its own, so its actions don't
+       cover the divider of a dock or a splitter around it. */
+    .tb-dialog-content--fill {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        block-size: 100%;
+        overflow: auto;
+        padding: var(--tb-space-5);
     }
 
     /* A lightbox's body is the stage its image sits on, with the previous and next buttons over it. */
@@ -7212,11 +7268,21 @@
         font-variant-numeric: tabular-nums;
     }
 
-    /* Each group of hotkeys is a table: the keys in a narrow column, and what they do beside them. */
+    /* A long list goes in two columns where they fit, each group whole and in order. The columns are on an element
+       inside the body, since the body's limited height would add columns to its side instead of scrolling. */
+    .tb-hotkeys-help--long .tb-hotkeys-help__groups {
+        columns: 2 20rem;
+        column-gap: var(--tb-space-8);
+    }
+
+    /* Each group of hotkeys is a table: the keys in one column, and what they do beside them. Every group gives its
+       keys the same share of the width, so the descriptions line up from group to group. */
     .tb-hotkeys-help__group {
         inline-size: 100%;
+        table-layout: fixed;
         border-collapse: collapse;
         margin-block-end: var(--tb-space-4);
+        break-inside: avoid;
     }
 
     .tb-hotkeys-help__caption {
@@ -7231,9 +7297,13 @@
     }
 
     .tb-hotkeys-help__keys {
-        inline-size: 1%;
+        inline-size: 42%;
         padding-inline-end: var(--tb-space-4);
-        white-space: nowrap;
+    }
+
+    /* A long combination wraps between its keys rather than run into its description. */
+    .tb-hotkeys-help__keys > .tb-kbd {
+        white-space: normal;
     }
 
     .tb-hotkeys-help__or {
@@ -7346,14 +7416,15 @@
     }
 
     /* The sticky actions cover the bottom of the body, so a field that Tab reaches scrolls to rest above them (WCAG
-       2.4.11). The padding fits one row of actions; a second row covers part of the field. */
-    .tb-dialog__body:has(.tb-dialog__actions) {
-        scroll-padding-block-end: calc(var(--tb-control-height) + 2 * var(--tb-space-3) + 1px);
+       2.4.11), with room for its focus ring. The padding fits one row of actions, and a second row covers part of
+       the field; the script measures a bar with a message. */
+    :is(.tb-dialog__body, .tb-dialog-content--fill):has(.tb-dialog__actions) {
+        scroll-padding-block-end: calc(var(--tb-control-height) + 2 * var(--tb-space-3) + 1px + var(--tb-space-2));
     }
 
     /* Above any layer the body's content sets up, such as a grid's pinned cells, so that content scrolls under the
        actions. */
-    .tb-dialog__body .tb-dialog__actions {
+    :is(.tb-dialog__body, .tb-dialog-content--fill) .tb-dialog__actions {
         position: sticky;
         inset-block-end: calc(-1 * var(--tb-space-5));
         z-index: 4;
@@ -7363,6 +7434,13 @@
     :is(.tb-drawer, .tb-dialog--full, .tb-dialog--height, .tb-dialog[data-window-state="maximized"])
         > .tb-dialog__body .tb-dialog__actions {
         margin-block-start: auto;
+    }
+
+    /* A dock panel's color, since the host isn't on a dialog's raised surface. A dialog the content opens in place
+       keeps its own. */
+    .tb-dialog-content--fill .tb-dialog__actions:not(:where(.tb-dialog-content--fill .tb-dialog__body *)) {
+        margin-block-start: auto;
+        background: var(--tb-color-surface);
     }
 
     /* The bar runs across the top, the navigation and the aside sit beside the page, and the page and its footer

@@ -369,6 +369,35 @@ public class HotkeysTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Help_ShouldLineItsGroupsUpInAsManyColumnsAsFit_WhenTheListIsLong(string browser)
+    {
+        var page = await OpenAsync(browser, "/hotkeys-help");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Shortcuts" }).ClickAsync();
+        var help = page.GetByRole(AriaRole.Dialog, new() { Name = "Keyboard shortcuts" });
+        await Expect(help).ToBeVisibleAsync();
+
+        // Each group's left edge, top and bottom, and where its descriptions start, from the group's edge.
+        var wide = await GroupsAsync(help);
+        await page.SetViewportSizeAsync(320, 640);
+        var narrow = await GroupsAsync(help);
+
+        Assert.Equal(2, wide.Select(group => group[0]).Distinct().Count());
+        Assert.Equal([.. wide.OrderBy(group => group[0]).ThenBy(group => group[1])], wide);
+        Assert.Single(wide.Select(group => group[3]).Distinct());
+        Assert.All(wide.Zip(wide.Skip(1)), pair =>
+            Assert.True(pair.Second[0] > pair.First[0] || pair.Second[1] >= pair.First[2]));
+        Assert.Single(narrow.Select(group => group[0]).Distinct());
+        Assert.Single(narrow.Select(group => group[3]).Distinct());
+        Assert.False(await help.EvaluateAsync<bool>("""
+            dialog => {
+                const body = dialog.querySelector('[data-part=body]');
+                return body.scrollWidth > body.clientWidth || [...dialog.querySelectorAll('[data-part=keys]')]
+                    .some(cell => cell.scrollWidth > cell.clientWidth);
+            }
+            """), "The keys run past their column.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task DialogHelper_ShouldFindAndCloseTheHotkeysHelp_WhenCanceled(string browser)
     {
         var page = await OpenReadyAsync(browser);
@@ -430,6 +459,15 @@ public class HotkeysTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         Assert.Equal(["Alt+W", null], marks);
     }
+
+    private static Task<int[][]> GroupsAsync(ILocator help) => help.Locator("[data-part=group]").EvaluateAllAsync<int[][]>(
+        """
+        groups => groups.map(group => {
+            const box = group.getBoundingClientRect();
+            const description = group.querySelector('[data-part=row] td:last-child').getBoundingClientRect();
+            return [box.left, box.top, box.bottom, description.left - box.left].map(Math.round);
+        })
+        """);
 
     private async Task<IPage> OpenReadyAsync(string browser)
     {

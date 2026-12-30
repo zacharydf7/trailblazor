@@ -1,0 +1,59 @@
+@page "/fill"
+@using Trailblazor.BrowserTests.Host.Dialogs
+@inject IDialogService Dialogs
+
+@* Parts that fill the height they're given: a card with a filling grid in a tab and in a dialog, an empty state in a
+   splitter pane, a dialog's content in a dock panel, and a card that links. The last host doesn't fill. *@
+<div style="display: grid; gap: 1rem; padding: 1rem">
+    <div style="block-size: 28rem">
+        <TbTabs AriaLabel="Trip" Fill>
+            <TbTab Text="Stops">@Stops("Stops")</TbTab>
+        </TbTabs>
+    </div>
+    <TbButton OnClick="() => _open = true">Open stops</TbButton>
+    <TbDialog @bind-Open="_open" Title="Trip stops" Height="32rem">
+        <TbTextField TValue="string" Label="Filter" />
+        @Stops("Dialog stops")
+    </TbDialog>
+    <div style="block-size: 24rem">
+        <TbSplitter>
+            <TbSplitterPane data-testid="pane">
+                <TbEmptyState Fill Title="No trail chosen" Description="Pick one from the list." />
+            </TbSplitterPane>
+            <TbSplitterPane>Trails</TbSplitterPane>
+        </TbSplitter>
+    </div>
+    <TbDockManager Layout="Layout" AriaLabel="Uploads" Style="block-size: 24rem">
+        <TbDockPanel Id="short" Title="Short">
+            <TbDialogContentHost TDialog="UploadDialog" TResult="bool" Fill Parameters="p => p.Set(d => d.Fields, 1)" />
+        </TbDockPanel>
+        <TbDockPanel Id="long" Title="Long">
+            <TbDialogContentHost TDialog="UploadDialog" TResult="bool" Fill Parameters="p => p.Set(d => d.Fields, 12)" />
+        </TbDockPanel>
+    </TbDockManager>
+    <div style="block-size: 12rem">
+        <TbCard Title="Creek path" Href="fill#creek" Fill>The path follows the creek.</TbCard>
+    </div>
+    <div data-testid="plain">
+        <TbDialogContentHost TDialog="UploadDialog" TResult="bool" />
+    </div>
+    <TbButton OnClick="@(() => Dialogs.ShowAsync<UploadDialog, bool>("Upload"))">Open upload</TbButton>
+</div>
+
+@code {
+    private static readonly string[] Miles = [.. Enumerable.Range(1, 80).Select(mile => $"Mile {mile}")];
+    private static readonly DockLayout Layout = new(new DockSplit(new DockGroup("short"), new DockGroup("long")));
+
+    private bool _open;
+
+    private static RenderFragment Stops(string label) => @<TbCard Title="@label" Fill>
+        <ChildContent>
+            <TbDataGrid TItem="string" Items="Miles" AriaLabel="@label" KeySelector="stop => stop" Fill>
+                <TbColumn Field="stop => stop" Title="Stop" />
+            </TbDataGrid>
+        </ChildContent>
+        <Actions>
+            <TbButton>Add a stop</TbButton>
+        </Actions>
+    </TbCard>;
+}
