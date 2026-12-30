@@ -1,0 +1,17 @@
+@page "/kanban-headers"
+
+@* Columns whose headers hold different parts: a note about too few cards, or only the count and the collapse button. *@
+<TbKanban TItem="string" AriaLabel="Season plan" Columns="Columns" Collapsible @bind-SelectedCards="_chosen">
+    <CardTemplate>@context</CardTemplate>
+</TbKanban>
+
+@code {
+    private static readonly IReadOnlyList<KanbanColumn<string>> Columns =
+    [
+        new("planned", "Planned", ["Lantern walk"]) { MinLimit = 3 },
+        new("open", "Open", ["Bird count"]) { Limit = 1 },
+        new("past", "Past", ["Trail day"]),
+    ];
+
+    private IReadOnlyCollection<string> _chosen = [];
+}

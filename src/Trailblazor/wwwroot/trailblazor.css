@@ -4939,6 +4939,11 @@
 
     .tb-field {
         --_tb-field-padding-block: var(--tb-control-padding-block);
+        /* The height of a small chip, and the padding that keeps a box of chips at the field's usual height while
+           they fit one row. That row can hold a small button too, such as the clear button, which is taller. */
+        --_tb-field-chip-row: max(1.5rem, calc(var(--tb-control-height) - 1rem));
+        --_tb-field-chip-padding: calc((var(--tb-field-height, var(--tb-control-height))
+            - var(--tb-control-height-sm)) / 2 - 1px);
         display: flex;
         flex-direction: column;
         gap: var(--tb-space-1);
@@ -5061,6 +5066,7 @@
     .tb-field--small {
         --_tb-field-font-size: var(--tb-font-size-sm);
         --_tb-field-padding-block: var(--tb-space-0);
+        --_tb-field-chip-padding: 0;
     }
 
     /* A small box keeps room for its own 24px buttons, the smallest pointer target allowed, inside its borders. */
@@ -5081,6 +5087,7 @@
 
     .tb-field--large {
         --_tb-field-font-size: var(--tb-font-size-lg);
+        --_tb-field-chip-padding: calc((var(--tb-control-height-lg) - var(--tb-control-height-sm)) / 2 - 1px);
     }
 
     .tb-field--large .tb-field__control {
@@ -5377,6 +5384,19 @@
         display: inline-flex;
         align-items: center;
         color: var(--tb-color-text-muted);
+    }
+
+    /* Several fields have a root of their own in place of .tb-field, so these set the size too. */
+    .tb-field__helper,
+    .tb-field__error,
+    .tb-field__status {
+        font-size: var(--tb-font-size-sm);
+    }
+
+    /* Where the label grows with the field's Size, the text under it does too. */
+    :is(.tb-checkbox, .tb-switch, .tb-radio-group, .tb-checkbox-group) > :is(.tb-field__helper, .tb-field__error,
+        .tb-field__status) {
+        font-size: inherit;
     }
 
     .tb-field__helper {
@@ -5897,7 +5917,7 @@
         width: auto;
         margin: 0;
         padding: 0;
-        font-size: inherit;
+        font-size: var(--tb-font-size-sm);
         font-weight: var(--tb-font-weight-medium);
         line-height: inherit;
     }
@@ -5964,7 +5984,7 @@
         width: auto;
         margin: 0;
         padding: 0;
-        font-size: inherit;
+        font-size: var(--tb-font-size-sm);
         font-weight: var(--tb-font-weight-medium);
         line-height: inherit;
     }
@@ -8454,7 +8474,7 @@
     .tb-signature-pad {
         display: flex;
         flex-direction: column;
-        gap: var(--tb-space-2);
+        gap: var(--tb-space-1);
         color: var(--tb-color-text);
         font-family: inherit;
     }
@@ -8462,7 +8482,7 @@
     .tb-signature-pad__label,
     .tb-signature-pad__typed-label {
         font-size: var(--tb-font-size-sm);
-        font-weight: 600;
+        font-weight: var(--tb-font-weight-medium);
     }
 
     /* The pad keeps the signature's shape at any width, 3:1 by default, and a press on it draws rather than scrolls. */
@@ -8598,7 +8618,7 @@
         width: auto;
         margin: 0 0 var(--tb-space-1);
         padding: 0;
-        font-size: inherit;
+        font-size: var(--tb-font-size-sm);
         font-weight: var(--tb-font-weight-medium);
         line-height: inherit;
     }
@@ -8783,12 +8803,15 @@
         white-space: nowrap;
     }
 
+    .tb-select__trigger:has(> .tb-select__chips) {
+        padding-block: var(--_tb-field-chip-padding);
+    }
+
     .tb-select__chips {
         display: flex;
         flex-wrap: wrap;
         min-inline-size: 0;
         gap: var(--tb-space-1);
-        padding-block: var(--tb-space-1);
     }
 
     .tb-select__chip {
@@ -8812,7 +8835,7 @@
     .tb-tag-input .tb-field__control {
         flex-wrap: wrap;
         row-gap: var(--tb-space-1);
-        padding-block: var(--tb-space-1);
+        padding-block: var(--_tb-field-chip-padding);
     }
 
     .tb-tag-input__tags {
@@ -8848,6 +8871,8 @@
     .tb-tag-input__input {
         flex: 1 1 8ch;
         min-inline-size: 8ch;
+        min-block-size: var(--_tb-field-chip-row);
+        padding-block: 0;
     }
 
     .tb-select__group-label {
@@ -8913,12 +8938,12 @@
     .tb-tree-select__trigger {
         flex: 1;
         gap: var(--tb-space-2);
-        min-inline-size: 0;
-        border: none;
-        background: transparent;
-        color: inherit;
-        font: inherit;
+        padding-inline: 0;
         text-align: start;
+    }
+
+    .tb-tree-select__trigger > .tb-icon {
+        color: var(--tb-color-text-muted);
     }
 
     .tb-tree-select__trigger > .tb-select__value,
@@ -9473,7 +9498,7 @@
         --_tb-slider-track: 0.1875rem;
     }
 
-    .tb-slider--small .tb-slider__label {
+    .tb-slider--small :is(.tb-slider__label, .tb-field__helper, .tb-field__error, .tb-field__status) {
         font-size: var(--tb-font-size-xs);
     }
 
@@ -9482,7 +9507,7 @@
         --_tb-slider-track: 0.375rem;
     }
 
-    .tb-slider--large .tb-slider__label {
+    .tb-slider--large :is(.tb-slider__label, .tb-field__helper, .tb-field__error, .tb-field__status) {
         font-size: var(--tb-font-size-md);
     }
 
@@ -12339,13 +12364,14 @@
 
     .tb-kanban__header {
         display: flex;
-        align-items: baseline;
-        justify-content: space-between;
+        align-items: center;
         gap: var(--tb-space-2);
         padding-inline: var(--tb-space-1);
     }
 
+    /* Takes the free space, so every column's count is at the same place at the end. */
     .tb-kanban__title {
+        flex: auto;
         font-weight: 600;
     }
 
@@ -12472,10 +12498,7 @@
     }
 
     .tb-kanban__select {
-        flex: none;
-        margin: 0;
         margin-block-start: 0.2em;
-        accent-color: var(--tb-color-primary);
     }
 
     .tb-kanban__body {

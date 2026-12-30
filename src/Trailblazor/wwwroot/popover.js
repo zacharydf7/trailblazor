@@ -33,7 +33,9 @@ export function createPopover(root, panel, options, hover, dotNetReference, take
             return createAnchoredPosition(panel, root, { ...options, box: () => box });
         }
 
-        return createAnchoredPosition(panel, anchor?.element ?? trigger ?? root, options);
+        // A field's popup, such as a date picker's calendar, opens beside the field's box wherever its button is.
+        const box = 'tbFieldAnchor' in root.dataset ? root.closest('[data-part="control"]') : null;
+        return createAnchoredPosition(panel, anchor?.element ?? box ?? trigger ?? root, options);
     };
 
     let position = null;

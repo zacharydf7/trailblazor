@@ -20,7 +20,8 @@
     else
     {
         <TbPopover @bind-Open="_open" @bind-Open:after="ToggledAsync" id="@InputId" Disabled="Disabled"
-                   PanelLabelledBy="@(ShownLabel is null ? null : LabelId)" Class="tb-tree-select__popover">
+                   PanelLabelledBy="@(ShownLabel is null ? null : LabelId)" Offset="4" data-tb-field-anchor
+                   Class="tb-tree-select__popover">
             <Trigger>
                 @* A combobox, like a select's trigger, so it can carry aria-required. The label and the chosen items
                    name it; the label names the popup, since the combobox would name it by its value. *@

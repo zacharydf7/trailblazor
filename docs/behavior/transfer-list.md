@@ -17,6 +17,7 @@ Familiar apps: the "Customize toolbar" and "Choose columns" dialogs in desktop a
 - [x] Moving every item moves only the ones a filter shows. `TransferListTests.TransferList_ShouldMoveOnlyTheItemsShown_WhenTheListIsFilteredAndAllAreMoved`, `TbTransferListTests.MoveAll_ShouldMoveOnlyTheItemsTheFilterShows_WhenTheListIsFiltered`
 - [x] A filter keeps the items whose text contains what's typed, ignoring case and accents. `TbTransferListTests.Filter_ShouldIgnoreAccents_WhenTyped`
 - [x] Double-clicking an item moves it to the other list, unless the transfer list is read-only; like any move, it clears the marks, and the moved item doesn't stay the active option in the list it left. `TbTransferListTests.Option_ShouldMoveToTheOtherList_WhenDoubleClicked`, `TransferListTests.Option_ShouldMoveToTheOtherList_WhenDoubleClicked`, `TbTransferListTests.Option_ShouldStayInItsList_WhenDoubleClickedInAReadOnlyList`, `TransferListTests.List_ShouldHaveNoActiveOption_WhenItsLastItemIsDoubleClickedAway`
+- [x] Its label and helper text are the size of a text field's. `FieldSizeTests.HelperText_ShouldMatchATextFields_WhenTheFieldHasARootOfItsOwn`
 
 ## Touch
 

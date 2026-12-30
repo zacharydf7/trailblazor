@@ -42,6 +42,7 @@ Familiar apps: the volume slider in an OS or video player, the price range filte
 - [x] A vertical slider's mark labels are centered on their ticks, the end ones too, at every size. `VerticalSliderTests.Slider_ShouldCenterEachMarkLabelOnItsValue_WhenVertical`
 - [x] The shown value, and the one screen readers hear, are written in the user's culture, such as "2,5" in German, on a range or multi slider too, unless `ValueFormatter` words them. `TbSliderTests.Value_ShouldBeShownAndSpokenInTheUsersCulture_WhenGivenNoFormatter`
 - [x] A `double` shows as it is written: 0.15 reads 0.15, on .NET 11 too, where converting it to a `decimal` gives 0.1499999999999999944. `TbSliderTests.Render_ShouldShowTheValueAsItIsWritten_WhenBoundToADouble`
+- [x] A medium slider's label and helper text are the size of a text field's; a small one's are smaller and a large one's larger. `FieldSizeTests.HelperText_ShouldMatchATextFields_WhenTheFieldHasARootOfItsOwn`, `FieldSizeTests.Slider_ShouldSizeItsHelperTextAsItsLabel_WhenSmallOrLargeWithInfo`
 
 ## Touch
 

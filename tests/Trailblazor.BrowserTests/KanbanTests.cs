@@ -104,6 +104,39 @@ public class KanbanTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Count_ShouldSitAtTheSamePlaceInEachColumn_WhenTheHeadersHoldDifferentParts(string browser)
+    {
+        var page = await OpenAsync(browser, "/kanban-headers");
+
+        var ends = await page.Locator(".tb-kanban__column").EvaluateAllAsync<string[]>("""
+            columns => columns.map(column => {
+                const { right } = column.getBoundingClientRect();
+                const middle = part => {
+                    const { top, height } = column.querySelector(`[data-part=${part}]`).getBoundingClientRect();
+                    return top + height / 2;
+                };
+                return `${Math.round(right - column.querySelector('[data-part=count]').getBoundingClientRect().right)} `
+                    + `${['title', 'count'].every(part => Math.abs(middle(part) - middle('collapse')) < 1)}`;
+            })
+            """);
+
+        Assert.Equal(3, ends.Length);
+        Assert.Single(ends.Distinct());
+        Assert.EndsWith("true", ends[0]);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Select_ShouldLookLikeTheLibrarysCheckbox_WhenCardsCanBeSelected(string browser)
+    {
+        var page = await OpenAsync(browser, "/kanban-headers");
+
+        var box = page.Locator("[data-part=select]").First;
+
+        await Expect(box).ToHaveCSSAsync("appearance", "none");
+        await Expect(box).ToHaveCSSAsync("width", "18px");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Collapse_ShouldKeepFocusOnTheButtonAndOpenAgain_WhenPressed(string browser)
     {
         var page = await OpenAsync(browser, "/examples/kanban/collapsing");

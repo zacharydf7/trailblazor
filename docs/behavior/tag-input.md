@@ -32,6 +32,7 @@ Familiar apps: the topics field of a GitHub repository, the recipient field of a
 - [x] Leaving the field adds what was typed, but switching to another window doesn't. `TagInputTests.TagInput_ShouldAddTheTypedText_WhenFocusLeavesTheField`, `TagInputTests.TagInput_ShouldKeepTheTypedText_WhenTheWholeWindowLosesFocus`
 - [x] Clicking a suggestion adds it as a tag, whole even when it holds a separator, and clears the typed text and the list. `TbTagInputSuggestionsTests.ChooseAsync_ShouldAddTheSuggestionAndDropTheList_WhenASuggestionIsChosen`, `TbTagInputSuggestionsTests.ChooseAsync_ShouldAddTheWholeSuggestion_WhenItHoldsASeparator`
 - [x] `Clearable` shows a button that removes every tag, says which were removed and moves focus to the input, where text not yet added stays. `TbTagInputTests.Clear_ShouldRemoveEveryTagSayWhichAndFocusTheInput_WhenTheClearButtonIsClicked`, `TagInputTests.TagInput_ShouldRemoveEveryTagAndKeepTheTypedText_WhenTheClearButtonIsClicked`
+- [x] Empty or with one row of tags, the box is as tall as a text field of its `Size`, at either density; more rows make it taller. `FieldSizeTests.Box_ShouldKeepATextFieldsHeight_WhenItHoldsNoChipsOrOneRow`
 
 ## Touch
 

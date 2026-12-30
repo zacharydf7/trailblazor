@@ -45,6 +45,8 @@ Familiar apps: the folder picker in Google Drive's move dialog, the category pic
 - [x] Closing the tree without a choice clears the filter. `TbTreeSelectTests.Filter_ShouldStartAfresh_WhenTheTreeClosesWithoutAChoice`
 - [x] With `Clearable`, a button beside the field clears the choice and goes away with it; a disabled or read-only field has none. `TbTreeSelectTests.Clear_ShouldEmptyTheValueAndRemoveTheButton_WhenClearableAndClicked`, `TbTreeSelectTests.Render_ShouldOfferNoClearButton_WhenThereIsNothingToClearOrItCantChange`, `TbMultiTreeSelectTests.Clear_ShouldUncheckEveryRow_WhenClearableAndClicked`, `TbMultiTreeSelectTests.Clear_ShouldUncheckAHeadingWhoseItemsHaventLoaded_WhenTheValueWasEmptyBefore`
 - [x] `@bind-Open` opens and closes the tree from code and reports each open and close by the user, including a choice that closes it; a disabled or read-only field stays closed and reports `false` back to the parent. `TbTreeSelectTests.Open_ShouldOpenTheTree_WhenTheParentSetsIt`, `TbTreeSelectTests.Open_ShouldCloseTheTreeAndItsFilter_WhenTheParentClearsIt`, `TbTreeSelectTests.Open_ShouldStayClosedAndSaySo_WhenTheFieldCantChange`, `TbTreeSelectTests.OpenChanged_ShouldReportEachToggle_WhenTheUserOpensAndChooses`
+- [x] The tree opens 4px from the field's box, level with its start in either text direction, as a select's list does. `FieldSizeTests.Popup_ShouldOpenUnderTheFieldsBoxLevelWithItsStart_WhenOpened`
+- [x] At every `Size`, the field's height, text, chevron and padding match a select's. `FieldSizeTests.TreeSelect_ShouldLookLikeASelect_WhenTheyHaveTheSameSize`, `FieldSizeTests.Box_ShouldKeepATextFieldsHeight_WhenItHoldsNoChipsOrOneRow`
 
 ## Touch
 

@@ -23,6 +23,7 @@ Familiar apps: the signature box of a parcel delivery app, and of an e-signing s
 - [x] `ShowFullScreen` adds a Full screen button that opens a dialog as big as the window, which draws on the same signature in the same shape, larger, and Done closes it. `SignaturePadTests.FullScreen_ShouldDrawInADialogAsBigAsTheWindow_WhenPressed`, `TbSignaturePadTests.FullScreen_ShouldOpenADialogThatDrawsOnTheSameSignature_WhenPressed`, `TbSignaturePadTests.FullScreen_ShouldAttachTheScriptToTheDialogsSurface_WhenEachDialogOpens`, `TbSignaturePadTests.Render_ShouldShowNoFullScreenButton_WhenShowFullScreenIsOff`
 - [x] Opening the full-screen dialog again while the last one fades out gives the new one a working drawing area, and turning `ShowFullScreen` off closes the dialog for good. `TbSignaturePadTests.FullScreen_ShouldAttachTheScriptToTheNewDialog_WhenOpenedAgainWhileTheLastOneFadesOut`, `TbSignaturePadTests.FullScreen_ShouldCloseAndStayClosed_WhenShowFullScreenIsTurnedOffAndOnAgain`
 - [x] Full screen is disabled while the pad is disabled or read-only, or a name is typed. `TbSignaturePadTests.FullScreen_ShouldBeDisabled_WhenThePadIsDisabledOrReadOnly`, `TbSignaturePadTests.FullScreen_ShouldBeDisabled_WhenTheNameIsTyped`
+- [x] Its label and helper text are the size of a text field's. `FieldSizeTests.HelperText_ShouldMatchATextFields_WhenTheFieldHasARootOfItsOwn`
 
 ## Touch
 

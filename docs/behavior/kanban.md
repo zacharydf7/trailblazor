@@ -30,6 +30,8 @@ Familiar apps: Trello, GitHub Projects' board view, Jira's board
 - [x] Each card carries its key as `data-context-key`, unique on the whole board when the cards' keys are, so a context menu around the board opens for the card that was right-clicked, or whose handle or body has focus when Shift+F10 is pressed, and `TryGetItem` turns the key back into the card. `ListContextMenuTests.Menu_ShouldActOnTheCard_WhenOpenedOnItsBodyOrItsHandle`, `TbKanbanTests.TryGetItem_ShouldFindTheCardOfAContextKey_WhenTheCardsOfTwoColumnsHaveNoKeySelector`
 - [x] A card `ItemMovable` returns false for has no handle, with and without `Lanes`, so the user can't move it. `TbKanbanTests.ItemMovable_ShouldKeepOnlyThoseCardsWithoutAHandle_WhenItLeavesThemOut`
 - [x] In right-to-left text, the chevron that collapses a column or opens it again mirrors. `TbKanbanTests.Collapse_ShouldMirrorItsChevron_WhenTheColumnIsOpenOrCollapsed`
+- [x] Each column's count is at the end of its header, before the collapse button, whatever else the header shows, and level with the title. `KanbanTests.Count_ShouldSitAtTheSamePlaceInEachColumn_WhenTheHeadersHoldDifferentParts`
+- [x] A card's checkbox looks like a `TbCheckbox`'s and a data grid row's. `KanbanTests.Select_ShouldLookLikeTheLibrarysCheckbox_WhenCardsCanBeSelected`
 
 ## Touch
 

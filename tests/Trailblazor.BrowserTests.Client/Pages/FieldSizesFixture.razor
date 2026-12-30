@@ -1,0 +1,49 @@
+@page "/field-sizes"
+
+@* A text field and a select at each size, beside the fields that hold chips or draw their own trigger, and the fields
+   with a root of their own. ?density=compact sets the page's density. *@
+<div data-tb-density="@Density">
+    @foreach (var size in Enum.GetValues<Size>())
+    {
+        <TbStack Gap="2" Style="max-inline-size: 20rem">
+            <TbTextField TValue="string" Label="@($"Text {size}")" Size="size" HelperText="Helper" />
+            <TbTagInput Label="@($"No tags {size}")" Size="size" />
+            <TbTagInput Label="@($"One tag {size}")" Size="size" Clearable @bind-Value="_tags" />
+            <TbMultiSelect TItem="string" Label="@($"No chips {size}")" Size="size" Items="Towns" Chips
+                           @bind-Value="_none" />
+            <TbMultiSelect TItem="string" Label="@($"One chip {size}")" Size="size" Items="Towns" Chips
+                           @bind-Value="_towns" />
+            <TbSelect TValue="string" Label="@($"Select {size}")" Size="size" @bind-Value="_town">
+                <TbOption Value="@("Pine Hollow")">Pine Hollow</TbOption>
+            </TbSelect>
+            <TbTreeSelect TItem="string" TKey="string" Label="@($"Tree {size}")" Size="size" Items="Towns"
+                          KeySelector="town => town" ItemText="town => town" @bind-Value="_town" />
+        </TbStack>
+    }
+</div>
+<TbMultiTreeSelect TItem="string" TKey="string" Label="Trees" Items="Towns" KeySelector="town => town"
+                   ItemText="town => town" Style="max-inline-size: 20rem" />
+<TbDatePicker TDate="DateOnly" Label="Day" Style="max-inline-size: 20rem" />
+<TbDateTimePicker TDateTime="DateTime" Label="Moment" Style="max-inline-size: 20rem" />
+<TbRating Label="Rating" HelperText="Helper" @bind-Value="_rating" />
+<TbSlider TValue="int" Label="Slider" HelperText="Helper" @bind-Value="_rating" />
+<TbSlider TValue="int" Label="Small slider" Size="Size.Small" HelperText="Helper" Info="About it"
+          @bind-Value="_rating" />
+<TbSlider TValue="int" Label="Large slider" Size="Size.Large" HelperText="Helper" Info="About it"
+          @bind-Value="_rating" />
+<TbRecurrenceEditor Label="Recurrence" HelperText="Helper" />
+<TbTransferList TItem="string" Label="Transfer list" HelperText="Helper" Items="Towns" ItemText="town => town" />
+<TbSignaturePad Label="Signature" HelperText="Helper" />
+
+@code {
+    private static readonly string[] Towns = ["Pine Hollow", "Fern Creek"];
+
+    private IReadOnlyList<string> _tags = ["Fern Creek"];
+    private IReadOnlyList<string> _none = [];
+    private IReadOnlyList<string> _towns = ["Fern Creek"];
+    private string? _town = "Pine Hollow";
+    private int _rating;
+
+    [SupplyParameterFromQuery(Name = "density")]
+    public string? Density { get; set; }
+}

@@ -21,6 +21,7 @@ Familiar apps: the star rating of a shop's review form, and of an app store
 - [x] Chosen stars are filled and the rest are outlines, so the rating doesn't rely on color. `RatingTests.Rating_ShouldFillTheChosenStarsAndOutlineTheRest_WhenRendered`
 - [x] The stars follow their radios, so they show a choice made before the page is interactive. `RatingTests.Rating_ShouldShowTheChosenStarsFromItsRadios_WhenThePageHasNotRenderedTheChoice`
 - [x] In forced-colors mode, the chosen stars take the system's highlight. `RatingTests.Rating_ShouldHighlightTheChosenStars_WhenColorsAreForced`
+- [x] Its label and helper text are the size of a text field's. `FieldSizeTests.HelperText_ShouldMatchATextFields_WhenTheFieldHasARootOfItsOwn`
 
 ## Touch
 

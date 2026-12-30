@@ -59,7 +59,8 @@
             <TbIconButton Icon="BuiltInIcons.Close" AriaLabel="@ClearLabel" aria-describedby="@ClearDescribedBy"
                           Size="Size.Small" OnClick="ClearAsync" data-part="clear" />
         }
-        <TbPopover Disabled="@(Disabled || ReadOnly)" Open="_open" OpenChanged="OnOpenChangedAsync" data-part="popover">
+        <TbPopover Disabled="@(Disabled || ReadOnly)" Open="_open" OpenChanged="OnOpenChangedAsync" Offset="4"
+                   data-part="popover" data-tb-field-anchor>
             <Trigger>
                 <TbIconButton Icon="BuiltInIcons.Calendar" AriaLabel="@OpenLabel" Size="Size.Small"
                               Variant="Trailblazor.Variant.Text" Disabled="@(Disabled || ReadOnly)"

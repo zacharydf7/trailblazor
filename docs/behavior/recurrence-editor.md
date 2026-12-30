@@ -24,6 +24,7 @@ Familiar apps: Google Calendar's "Custom recurrence" dialog, Outlook's "Make rec
 
 - [x] Clicking a weekday presses or releases it. `TbToggleItem.razor`
 - [x] Clicking a field's label focuses the field. `TbFieldBase.razor`
+- [x] Its label and helper text are the size of a text field's. `FieldSizeTests.HelperText_ShouldMatchATextFields_WhenTheFieldHasARootOfItsOwn`
 
 ## Touch
 

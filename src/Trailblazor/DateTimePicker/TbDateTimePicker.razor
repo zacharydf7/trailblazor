@@ -16,8 +16,8 @@
              class="tb-date-time__boxes"
              style="--_tb-date-time-date-chars: @DateChars">
             <span class="tb-date-time__date-box" data-placeholder="@DatePlaceholder">@DateInput</span>
-            <TbPopover Disabled="@(Disabled || ReadOnly)" Open="_open" OpenChanged="OnOpenChangedAsync"
-                       data-part="popover">
+            <TbPopover Disabled="@(Disabled || ReadOnly)" Open="_open" OpenChanged="OnOpenChangedAsync" Offset="4"
+                       data-part="popover" data-tb-field-anchor>
                 <Trigger>
                     <TbIconButton Icon="BuiltInIcons.Calendar" AriaLabel="@OpenLabel" Size="Size.Small"
                                   Variant="Trailblazor.Variant.Text" Disabled="@(Disabled || ReadOnly)"

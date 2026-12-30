@@ -10425,8 +10425,8 @@ public static class ExampleCatalog
                     + "more, "
                     + "`data-under` while it holds fewer than its `MinLimit`, and `data-collapsed` while it's "
                     + "collapsed."),
-                new("header", "The column's title, count, the words under its `MinLimit` when it holds fewer, "
-                    + "and, with `Collapsible`, its collapse button."),
+                new("header", "The column's title, the words shown while it's under its `MinLimit`, its count and, "
+                    + "with `Collapsible`, its collapse button."),
                 new("title", "The column's title."),
                 new("count", "How many cards it holds, against its `Limit` when it has one, or in a lane's cell "
                     + "with its own `Limits`, against that cell's `Max`."),
@@ -10438,7 +10438,8 @@ public static class ExampleCatalog
                 new("lane", "One lane's title, with `data-key` for its `Id`."),
                 new("cell", "With `Lanes`, one lane's cell of a column, around its list, with `data-lane` for the "
                     + "lane's `Id`, and with its lane's own `Limits`, `data-full` and `data-under` as a column has."),
-                new("cell-header", "In a lane's cell with its own `Limits`, its count and the words under its `Min`."),
+                new("cell-header", "In a lane's cell with its own `Limits`, its count, after the words shown while "
+                    + "it's under its `Min`."),
                 new("item", "One card, with `data-context-key` for a context menu around the board."),
                 new("body", "With `OnCardActivate`, a card's body beside its handle: a button that opens the card."),
                 new("select", "With `SelectedCards`, a card's checkbox, checked while the card is selected."),
@@ -11987,8 +11988,8 @@ public static class ExampleCatalog
                 new("read-only-and-disabled", "Read-only and disabled", "`ReadOnly` keeps the field focusable and posted "
                     + "with its form. `Disabled` takes it out of the tab order and the post.",
                     typeof(TextFieldStatesExample)),
-                new("size-and-variant", "Size and variant", "`Size` and `Variant` work the same on every boxed field: "
-                    + "text, number, select, autocomplete, color and date range.", typeof(TextFieldSizeExample)),
+                new("size-and-variant", "Size and variant", "`Size` and `Variant` work the same on every boxed field, "
+                    + "such as a number field, a select, a tree select or a date picker.", typeof(TextFieldSizeExample)),
                 new("text-alignment", "Text alignment", "`TextAlign`, on this and every other boxed field, puts the text "
                     + "at the `Start`, `Center` or `End` of the box, such as `Center` for a page number or `End` for "
                     + "an amount. `End` is on the left in a right-to-left page. Left alone, each field keeps its own "
@@ -13834,8 +13835,8 @@ public static class ExampleCatalog
                     + "right-to-left text doesn't flip the direction. Marks sit beside the track, and the shown value "
                     + "sits before it. `--tb-slider-length` sets how tall it is, 12rem by default.",
                     typeof(SliderVerticalExample)),
-                new("sizes", "Sizes", "`Size` is `Small`, `Medium` or `Large`, and scales the thumb, the track and the "
-                    + "label. The slider stays at least 24 pixels across its track (high, or wide when vertical), so "
+                new("sizes", "Sizes", "`Size` is `Small`, `Medium` or `Large`, and scales the thumb, the track, the "
+                    + "label and the helper and error text. The slider stays at least 24 pixels across its track (high, or wide when vertical), so "
                     + "it is still easy to press. Unlike other components' sizes, a slider's don't change with "
                     + "density.",
                     typeof(SliderSizeExample)),
