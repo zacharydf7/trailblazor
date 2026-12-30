@@ -543,6 +543,10 @@ public sealed record DataGridLabels
     /// it null for the app's text for <see cref="TbStrings.DataGridFilterNo"/>.</summary>
     public string? FilterNo { get; init; }
 
+    /// <summary>The choice in a data grid's filters for the rows without a value: "Blank" in English. Leave it null for
+    /// the app's text for <see cref="TbStrings.DataGridFilterBlank"/>.</summary>
+    public string? FilterBlank { get; init; }
+
     /// <summary>The button that clears a data grid column's filter: "Clear" in English. Leave it null for the app's
     /// text for <see cref="TbStrings.DataGridFilterClear"/>.</summary>
     public string? FilterClear { get; init; }

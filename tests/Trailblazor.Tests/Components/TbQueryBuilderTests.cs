@@ -102,6 +102,30 @@ public class TbQueryBuilderTests : BunitContext
     }
 
     [Fact]
+    public async Task Condition_ShouldOfferIsEmpty_WhenAChoiceOrYesNoFieldCanBeEmpty()
+    {
+        QueryField level = new("Level", "Level", QueryFieldKind.Choice)
+        {
+            Choices = [new(Difficulty.Easy, "Easy")], CanBeEmpty = true,
+        };
+        var cut = RenderSearch(fields: [level, new("Paid", "Paid", QueryFieldKind.YesNo) { CanBeEmpty = true },
+            new("Loop", "Loop", QueryFieldKind.YesNo)]);
+        await Search(cut).AddConditionAsync();
+        await Search(cut).AddConditionAsync();
+        await Search(cut).Condition(2).Select("Field").ChooseAsync("Paid");
+
+        Assert.Equal(["Is", "Isn't", "Is any of", "Is none of", "Is empty", "Isn't empty"],
+            Search(cut).Condition(1).Select("Comparison").Options);
+        Assert.Equal(["Is", "Is empty", "Isn't empty"], Search(cut).Condition(2).Select("Comparison").Options);
+        await Search(cut).Condition(1).Select("Comparison").ChooseAsync("Is empty");
+        await Search(cut).Condition(2).Select("Field").ChooseAsync("Loop");
+
+        Assert.Equal(new GridFilter("Level", FilterOperator.IsEmpty), Last.Conditions[0]);
+        Assert.Single(cut.FindAll("[data-part=condition-value]"));
+        Assert.Equal(["Is"], Search(cut).Condition(2).Select("Comparison").Options);
+    }
+
+    [Fact]
     public async Task Condition_ShouldTakeARangeInTwoEditors_WhenItsComparisonIsBetween()
     {
         var cut = RenderSearch(parameters => parameters.Add(builder => builder.Labels, new QueryBuilderLabels { To = "Up to" }));
@@ -157,6 +181,21 @@ public class TbQueryBuilderTests : BunitContext
             Search(cut).Condition(1).NumberField("To").Text));
         Assert.Equal(("5", "10.5"), (Search(cut).Condition(2).NumberField("Value").Text,
             Search(cut).Condition(2).NumberField("To").Text));
+    }
+
+    private sealed record Rescue(DateTimeOffset Called);
+
+    [Fact]
+    public void Value_ShouldShowTheUtcDay_WhenTheParentSetsADateTimeOffsetInCode()
+    {
+        var lateInDenver = new DateTimeOffset(2026, 5, 3, 22, 0, 0, TimeSpan.FromHours(-6));
+
+        var cut = RenderSearch(parameters => parameters.Add(builder => builder.Value, new QueryGroup
+        {
+            Conditions = [new("Called", FilterOperator.EqualTo, lateInDenver)],
+        }), QueryField.For<Rescue>());
+
+        Assert.Equal(new(2026, 5, 4), Search(cut).Condition(1).DatePicker("Value").Value);
     }
 
     private static readonly string[] Rangers = ["Ana Ortiz", "Ben Okafor", "Cleo Park"];

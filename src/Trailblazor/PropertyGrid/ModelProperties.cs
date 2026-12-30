@@ -6,8 +6,8 @@ using System.Runtime.CompilerServices;
 
 namespace Trailblazor;
 
-// How TbPropertyGrid and TbModelFields read a model's properties: which show, in what order, under what name, group
-// and description, and which can be changed.
+// How TbPropertyGrid, TbModelFields and QueryField read a model's properties: which show, in what order, under what
+// name, group and description, and which can be changed.
 internal static class ModelProperties
 {
     // ASP.NET Core's default Order for a property without one, so a small Order puts a property before the rest.

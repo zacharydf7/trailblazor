@@ -1,0 +1,39 @@
+@* A condition on a property inside another, and one on a priority an order may not have. *@
+<TbStack Gap="4">
+    <TbQueryBuilder Label="Order search" Fields="Fields" @bind-Value="_query" />
+    <output aria-label="Matching orders">Matches: @(Matches.Length == 0 ? "none" : string.Join(", ", Matches)).</output>
+</TbStack>
+
+@code {
+    private QueryGroup _query = new()
+    {
+        Conditions =
+        [
+            new("Shipping.City", FilterOperator.EqualTo, "Boulder"), new("Priority", FilterOperator.IsEmpty),
+        ],
+    };
+
+    private string[] Matches =>
+        [.. Orders.AsQueryable().Where(_query.ToExpression<Order>()).Select(order => order.Name)];
+
+    public enum Priority
+    {
+        Low,
+        High,
+    }
+
+    public sealed record Address(string City);
+
+    public sealed record Order(string Name, DateTimeOffset Placed, Priority? Priority, Address? Shipping);
+
+    private static readonly QueryField[] Fields =
+        [.. QueryField.For<Order>(), new("Shipping.City", "City", QueryFieldKind.Text)];
+
+    private static readonly Order[] Orders =
+    [
+        new("Ropes", new(2026, 5, 2, 9, 0, 0, TimeSpan.Zero), null, new("Boulder")),
+        new("Stoves", new(2026, 5, 3, 9, 0, 0, TimeSpan.Zero), Priority.High, new("Boulder")),
+        new("Boots", new(2026, 5, 4, 9, 0, 0, TimeSpan.Zero), null, new("Leadville")),
+        new("Gift card", new(2026, 5, 5, 9, 0, 0, TimeSpan.Zero), Priority.Low, null),
+    ];
+}

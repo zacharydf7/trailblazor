@@ -7,15 +7,16 @@ namespace Trailblazor;
 public sealed partial record QueryGroup
 {
     /// <summary>The query as an OData <c>$filter</c>, such as <c>tolower(Region) eq 'north ridge' and LengthKm ge 8</c>,
-    /// for an API that takes one. It compares as <see cref="ToExpression{T}"/> does: each condition's column names one
-    /// of <typeparamref name="T"/>'s public properties, text compares in lower case, missing text meets only the
-    /// negative comparisons, and a day matches a <see cref="DateTime"/> anywhere on that day through <c>date()</c>,
-    /// which reads a <see cref="DateTimeOffset"/> in its own offset, not in UTC as <see cref="ToExpression{T}"/>
-    /// does. A quote in text is doubled, and an enum value is written as its name in quotes, as OData 4.01 allows. A
+    /// for an API that takes one. Each condition's column names one of <typeparamref name="T"/>'s public properties, or
+    /// a path to one inside another: <c>Shipping.City</c> is written <c>Shipping/City</c>. It compares as
+    /// <see cref="ToExpression{T}"/> does: text compares in lower case, missing text meets only the negative
+    /// comparisons, and a day matches a <see cref="DateTime"/> anywhere on that day through <c>date()</c>, which reads
+    /// a <see cref="DateTimeOffset"/> in its own offset, not in UTC as <see cref="ToExpression{T}"/> does. A quote in text is doubled, and an enum value is written as its name in quotes, as OData 4.01 allows. A
     /// value other than text, a number, a day, yes or no, or an enum value throws. A condition still waiting for its
     /// value is left out, and a query with nothing to check gives an empty string; leave <c>$filter</c> out of the
-    /// request then. Escape the text, such as with <see cref="Uri.EscapeDataString(string)"/>, to put it in an address.
-    /// </summary>
+    /// request then. A trimmed app must keep the properties of the classes inside <typeparamref name="T"/>, as for
+    /// <see cref="ToExpression{T}"/>. Escape the text, such as with <see cref="Uri.EscapeDataString(string)"/>, to put
+    /// it in an address.</summary>
     public string ToODataFilter<
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>() =>
         ODataOf(this, typeof(T), inner: false) ?? "";
@@ -38,12 +39,14 @@ public sealed partial record QueryGroup
     private static string? ODataConditionOf(GridFilter condition,
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] Type type)
     {
-        var property = type.GetProperty(condition.Column, BindingFlags.Public | BindingFlags.Instance)
-            ?? throw new InvalidOperationException(
-                $"{type.Name} has no public property \"{condition.Column}\" for a query's condition.");
-        var name = property.Name;
-        var plain = Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType;
-        var canBeNull = !property.PropertyType.IsValueType || plain != property.PropertyType;
+        var path = PathOf(type, condition.Column);
+        // The API's model has no Value inside a nullable struct.
+        var name = string.Join('/', path.Select(property => property.Name).Where((name, index) =>
+            name != "Value" || Nullable.GetUnderlyingType(path[index].DeclaringType!) is null));
+        var held = path[^1].PropertyType;
+        var plain = Nullable.GetUnderlyingType(held) ?? held;
+        // A null object on the path leaves the value missing, whatever its own type.
+        var canBeNull = path.Count > 1 || !held.IsValueType || plain != held;
         condition = FilterJson.Typed(condition, plain);
         switch (condition.Operator)
         {

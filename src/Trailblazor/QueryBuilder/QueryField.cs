@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
@@ -8,13 +9,19 @@ namespace Trailblazor;
 /// <summary>A field a <see cref="TbQueryBuilder"/> lets the user write conditions on. <see cref="For{T}"/> builds them
 /// from a type's properties.</summary>
 /// <param name="Key">What a condition's <see cref="GridFilter.Column"/> holds: the name of the property
-/// <see cref="QueryGroup.ToExpression{T}"/> compares.</param>
+/// <see cref="QueryGroup.ToExpression{T}"/> compares, or a path to one inside another, such as <c>Shipping.City</c>.
+/// </param>
 /// <param name="Label">The field's name in the list of fields.</param>
 /// <param name="Kind">What the field holds.</param>
 public sealed record QueryField(string Key, string Label, QueryFieldKind Kind)
 {
     /// <summary>The values a <see cref="QueryFieldKind.Choice"/> field offers, in order.</summary>
     public IReadOnlyList<QueryChoice> Choices { get; init; } = [];
+
+    /// <summary>Whether an item can have no value for the field, so a <see cref="QueryFieldKind.Choice"/> or
+    /// <see cref="QueryFieldKind.YesNo"/> field offers "Is empty" and "Isn't empty", as the other kinds always do.
+    /// </summary>
+    public bool CanBeEmpty { get; init; }
 
     /// <summary>Draws the condition's value editor, such as a lookup or a control of your own, in place of the
     /// built-in one for <see cref="Kind"/>. It gets a <see cref="QueryValueContext"/> with the value, the comparison,
@@ -24,21 +31,25 @@ public sealed record QueryField(string Key, string Label, QueryFieldKind Kind)
     public RenderFragment<QueryValueContext>? ValueTemplate { get; init; }
 
     /// <summary>A field for each of <typeparamref name="T"/>'s public properties that holds text, a number, a date,
-    /// yes or no, or an enum's values, named by its <see cref="DisplayAttribute.Name"/> or else its name split into
-    /// words. An enum's choices are its values, named the same way.</summary>
+    /// yes or no, or an enum's values. As in a <see cref="TbPropertyGrid{TModel}"/>, <see cref="DisplayAttribute"/>
+    /// sets a field's name and order, <see cref="DisplayNameAttribute"/> can name it too, and
+    /// <see cref="BrowsableAttribute"/> or <see cref="DisplayAttribute.AutoGenerateField"/> set to false leaves it out.
+    /// A field without a name takes its property's, split into words, and an enum's choices are its values, named the
+    /// same way. <see cref="CanBeEmpty"/> is true for text and for a nullable type.</summary>
     public static IReadOnlyList<QueryField> For<
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>() =>
-        [.. typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance)
-            .Where(property => property.CanRead && property.GetIndexParameters().Length == 0)
+        [.. ModelProperties.Of(typeof(T))
             .Select(property => (Property: property, Kind: KindOf(property.PropertyType)))
             .Where(field => field.Kind is not null)
             .Select(field => new QueryField(field.Property.Name, LabelOf(field.Property), field.Kind!.Value)
             {
                 Choices = field.Kind == QueryFieldKind.Choice ? ChoicesOf(field.Property.PropertyType) : [],
+                CanBeEmpty = Nullable.GetUnderlyingType(field.Property.PropertyType) is not null
+                    || !field.Property.PropertyType.IsValueType,
             })];
 
     private static string LabelOf(PropertyInfo property) =>
-        property.GetCustomAttribute<DisplayAttribute>()?.GetName() ?? NameWords.Of(property.Name);
+        ModelProperties.LabelOf(property) ?? NameWords.Of(property.Name);
 
     private static QueryFieldKind? KindOf(Type type)
     {
@@ -46,7 +57,8 @@ public sealed record QueryField(string Key, string Label, QueryFieldKind Kind)
         return type == typeof(string) ? QueryFieldKind.Text
             : type == typeof(bool) ? QueryFieldKind.YesNo
             : type.IsEnum ? QueryFieldKind.Choice
-            : type == typeof(DateOnly) || type == typeof(DateTime) ? QueryFieldKind.Date
+            : type == typeof(DateOnly) || type == typeof(DateTime) || type == typeof(DateTimeOffset)
+                ? QueryFieldKind.Date
             : NumberTypes.IsNumber(type) ? QueryFieldKind.Number
             : null;
     }

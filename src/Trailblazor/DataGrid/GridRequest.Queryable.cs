@@ -27,8 +27,11 @@ public sealed partial record GridRequest
     /// a column of another type, such as a time or a <see cref="Guid"/>, is read as that type; a text comparison on
     /// such a column, or on one whose type can't be read from text, throws a <see cref="NotSupportedException"/>. A
     /// date matches a <see cref="DateTime"/> anywhere on that day, or a <see cref="DateTimeOffset"/> anywhere on that
-    /// day in UTC. The search looks in the <see cref="SearchColumns"/> that hold text. Paging and groups are left to
-    /// the caller, or to <see cref="ToResultAsync{T, TKey}"/>.</summary>
+    /// day in UTC. A database reads a path through a missing object, such as <c>Shipping.City</c> without a
+    /// <c>Shipping</c>, as null, but rows in memory throw there, unlike with <see cref="QueryGroup.ToExpression{T}"/>.
+    /// Only a member that can itself be null is ever empty, so <c>IsEmpty</c> on an <c>int</c> there finds no rows.
+    /// The search looks in the <see cref="SearchColumns"/> that hold text. Paging and groups are left to the caller, or
+    /// to <see cref="ToResultAsync{T, TKey}"/>.</summary>
     /// <param name="rows">The rows to filter and sort, such as an EF Core <c>DbSet</c>.</param>
     /// <param name="key">The rows' key, such as <c>hike => hike.Id</c>, which is the last sort.</param>
     /// <param name="columns">The member each column key reads, by key. When given, it lists the only keys the

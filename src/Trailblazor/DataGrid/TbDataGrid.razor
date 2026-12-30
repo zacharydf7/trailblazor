@@ -951,8 +951,21 @@
                             Placeholder="@Text(Labels.FilterAny, TbStrings.DataGridFilterAny)"
                             Value="NumberFilter(column)" ValueChanged="number => FilterNumberAsync(column, number)" />,
         ColumnFilterKind.Date =>
-            @<TbDateRangePicker TDate="DateOnly" AriaLabel="@FilterLabel(column)" Size="Size.Small"
-                                Value="DateFilter(column)" ValueChanged="range => FilterDatesAsync(column, range)" />,
+            @<text>
+                <TbDateRangePicker TDate="DateOnly" AriaLabel="@FilterLabel(column)" Size="Size.Small"
+                                   Value="DateFilter(column)"
+                                   ValueChanged="range => FilterDatesAsync(column, range, HasBlankFilter(column))" />
+                @if (column.IsNullable)
+                {
+                    @* Its name says its column too. *@
+                    <TbCheckbox Label="@BlankLabel" Size="Size.Small" Value="HasBlankFilter(column)"
+                                ValueChanged="(bool blank) => FilterDatesAsync(column, DateFilter(column), blank)"
+                                InputAttributes="@(new Dictionary<string, object>
+                                {
+                                    ["aria-label"] = $"{BlankLabel}, {FilterLabel(column)}",
+                                })" data-part="filter-blank" />
+                }
+            </text>,
         ColumnFilterKind.Choice or ColumnFilterKind.YesNo =>
             @<TbSelect TValue="string" AriaLabel="@FilterLabel(column)" Size="Size.Small" Clearable
                        Placeholder="@Text(Labels.FilterAny, TbStrings.DataGridFilterAny)" Value="ChoiceFilter(column)"
@@ -1272,6 +1285,11 @@
                             {
                                 <TbDateRangePicker TDate="DateOnly" Label="@FilterValueLabel"
                                                    Size="Size.Small" @bind-Value="draft.Range" />
+                                @if (column.IsNullable)
+                                {
+                                    <TbCheckbox Label="@BlankLabel" Size="Size.Small" @bind-Value="draft.Blank"
+                                                data-part="filter-blank" />
+                                }
                             }
                             else
                             {

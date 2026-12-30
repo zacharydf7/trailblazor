@@ -3,15 +3,8 @@
 *REMOVED*Trailblazor.TbSortable<TItem>.Group.set -> void
 *REMOVED*Trailblazor.TbSortable<TItem>.ListId.get -> string?
 *REMOVED*Trailblazor.TbSortable<TItem>.ListId.set -> void
-Trailblazor.TbDataGrid<TItem>.RowDeletable.get -> System.Func<TItem, bool>?
-Trailblazor.TbDataGrid<TItem>.RowDeletable.set -> void
-Trailblazor.TbDataGrid<TItem>.RowEditable.get -> System.Func<TItem, bool>?
-Trailblazor.TbDataGrid<TItem>.RowEditable.set -> void
-Trailblazor.TbDataGrid<TItem>.RowSelectable.get -> System.Func<TItem, bool>?
-Trailblazor.TbDataGrid<TItem>.RowSelectable.set -> void
-Trailblazor.TbDataGrid<TItem>.SelectAllPages.get -> bool
-Trailblazor.TbDataGrid<TItem>.SelectAllPages.set -> void
 const Trailblazor.TbStrings.CascaderEmpty = "Cascader.Empty" -> string!
+const Trailblazor.TbStrings.DataGridFilterBlank = "DataGrid.FilterBlank" -> string!
 const Trailblazor.TbStrings.DataGridRowAddedHidden = "DataGrid.RowAddedHidden" -> string!
 const Trailblazor.TbStrings.DurationFieldClear = "DurationField.Clear" -> string!
 const Trailblazor.TbStrings.PdfViewerLoading = "PdfViewer.Loading" -> string!
@@ -43,6 +36,8 @@ Trailblazor.CalendarLabels.Unavailable.get -> string?
 Trailblazor.CalendarLabels.Unavailable.init -> void
 Trailblazor.CascaderLabels.Empty.get -> string?
 Trailblazor.CascaderLabels.Empty.init -> void
+Trailblazor.DataGridLabels.FilterBlank.get -> string?
+Trailblazor.DataGridLabels.FilterBlank.init -> void
 Trailblazor.DataGridLabels.RowAddedHidden.get -> string?
 Trailblazor.DataGridLabels.RowAddedHidden.init -> void
 Trailblazor.DateTimePickerLabels.EmptyTimes.get -> string?
@@ -57,6 +52,8 @@ Trailblazor.ListBoxLabels.Results.get -> string?
 Trailblazor.ListBoxLabels.Results.init -> void
 Trailblazor.QueryBuilderLabels.MissingField.get -> string?
 Trailblazor.QueryBuilderLabels.MissingField.init -> void
+Trailblazor.QueryField.CanBeEmpty.get -> bool
+Trailblazor.QueryField.CanBeEmpty.init -> void
 Trailblazor.QueryValueContext.Disabled.get -> bool
 Trailblazor.QueryValueContext.ReadOnly.get -> bool
 Trailblazor.SchedulerLabels.LoadFailed.get -> string?
@@ -90,6 +87,14 @@ Trailblazor.TbChip.EndIcon.get -> Trailblazor.Icon?
 Trailblazor.TbChip.EndIcon.set -> void
 Trailblazor.TbColumn<TItem, TValue>.MaxLines.get -> int?
 Trailblazor.TbColumn<TItem, TValue>.MaxLines.set -> void
+Trailblazor.TbDataGrid<TItem>.RowDeletable.get -> System.Func<TItem, bool>?
+Trailblazor.TbDataGrid<TItem>.RowDeletable.set -> void
+Trailblazor.TbDataGrid<TItem>.RowEditable.get -> System.Func<TItem, bool>?
+Trailblazor.TbDataGrid<TItem>.RowEditable.set -> void
+Trailblazor.TbDataGrid<TItem>.RowSelectable.get -> System.Func<TItem, bool>?
+Trailblazor.TbDataGrid<TItem>.RowSelectable.set -> void
+Trailblazor.TbDataGrid<TItem>.SelectAllPages.get -> bool
+Trailblazor.TbDataGrid<TItem>.SelectAllPages.set -> void
 Trailblazor.TbDateTimePicker<TDateTime>.IsTimeDisabled.get -> System.Func<TDateTime, bool>?
 Trailblazor.TbDateTimePicker<TDateTime>.IsTimeDisabled.set -> void
 Trailblazor.TbDialogActions.DisposeAsync() -> System.Threading.Tasks.ValueTask

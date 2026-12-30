@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 
@@ -22,6 +23,36 @@ public class QueryGroupTests
     }
 
     public sealed record Permit(decimal Fee);
+
+    public sealed record Address(string? City, int Floor);
+
+    public sealed record Office(Address? Post);
+
+    public sealed record Order(string Name, Office? Shipping);
+
+    public readonly record struct Money(decimal Amount);
+
+    public sealed record Sale(string Name, Money? Discount);
+
+    // A model whose attributes say how its fields read, as a property grid's does.
+    public sealed class Hike
+    {
+        [Browsable(false)]
+        public string TenantId { get; set; } = "";
+
+        public string Title { get; set; } = "";
+
+        [Display(AutoGenerateField = false)]
+        public string Notes { get; set; } = "";
+
+        [DisplayName("Start time")]
+        public DateTimeOffset Starts { get; set; }
+
+        public bool? Paid { get; set; }
+
+        [Display(Name = "Level", Order = 1)]
+        public Difficulty Difficulty { get; set; }
+    }
 
     private static readonly Trail[] Trails =
     [
@@ -447,6 +478,84 @@ public class QueryGroupTests
             Guid.Empty)).ToODataFilter<Trail>());
 
         Assert.Contains("Guid", error.Message);
+    }
+
+    [Theory]
+    [InlineData("Shipping.Post.City", FilterOperator.EqualTo, "york", "Tents")]
+    [InlineData("Shipping.Post.City", FilterOperator.NotEqualTo, "york", "Maps,Ropes,Stoves,Boots")]
+    [InlineData("Shipping.Post.City", FilterOperator.DoesNotContain, "yo", "Maps,Ropes,Stoves,Boots")]
+    [InlineData("Shipping.Post.City", FilterOperator.IsEmpty, null, "Ropes,Stoves,Boots")]
+    [InlineData("Shipping.Post.City", FilterOperator.IsNotEmpty, null, "Tents,Maps")]
+    [InlineData("Shipping.Post.Floor", FilterOperator.LessThan, 5, "Tents,Ropes")]
+    [InlineData("Shipping.Post.Floor", FilterOperator.IsEmpty, null, "Stoves,Boots")]
+    [InlineData("Shipping.Post.Floor", FilterOperator.IsNotEmpty, null, "Tents,Maps,Ropes")]
+    public void ToExpression_ShouldFollowAPathAndTakeANullOnItAsAMissingValue_WhenAColumnIsNested(string column,
+        FilterOperator op, object? value, string expected)
+    {
+        Order[] orders =
+        [
+            new("Tents", new(new("York", 2))), new("Maps", new(new("Leeds", 9))), new("Ropes", new(new(null, 1))),
+            new("Stoves", new(null)), new("Boots", null),
+        ];
+
+        var matches = orders.AsQueryable().Where(Where(new GridFilter(column, op, value)).ToExpression<Order>());
+
+        Assert.Equal(expected.Split(','), matches.Select(order => order.Name));
+    }
+
+    [Theory]
+    [InlineData(FilterOperator.LessThan, "Tents")]
+    [InlineData(FilterOperator.NotEqualTo, "Tents,Maps")]
+    [InlineData(FilterOperator.IsEmpty, "Maps")]
+    public void ToExpression_ShouldTakeANullAsAMissingValue_WhenAStructOnThePathIsNullable(FilterOperator op,
+        string expected)
+    {
+        Sale[] sales = [new("Tents", new(5)), new("Maps", null)];
+        var query = Where(new GridFilter("Discount.Value.Amount", op, op == FilterOperator.IsEmpty ? null : 8m));
+
+        var matches = sales.AsQueryable().Where(query.ToExpression<Sale>());
+
+        Assert.Equal(expected.Split(','), matches.Select(sale => sale.Name));
+        Assert.StartsWith("Discount/Amount ", query.ToODataFilter<Sale>());
+    }
+
+    [Fact]
+    public void ToExpression_ShouldFindTheItemsWithoutTheStruct_WhenAskedWhetherItHasAValue()
+    {
+        Sale[] sales = [new("Tents", new(5)), new("Maps", null)];
+        var query = Where(new GridFilter("Discount.HasValue", FilterOperator.EqualTo, false));
+
+        Assert.Equal(["Maps"], sales.AsQueryable().Where(query.ToExpression<Sale>()).Select(sale => sale.Name));
+    }
+
+    [Fact]
+    public void ToExpression_ShouldNameTheWholePath_WhenAPartOfItIsNotThere()
+    {
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            Where(new GridFilter("Shipping.Town", FilterOperator.IsEmpty)).ToExpression<Order>());
+
+        Assert.Contains("Order has no public property \"Shipping.Town\"", exception.Message);
+    }
+
+    [Fact]
+    public void ToODataFilter_ShouldWriteAPathWithSlashes_WhenAColumnIsNested()
+    {
+        var query = Where(new GridFilter("Shipping.Post.City", FilterOperator.EqualTo, "York"),
+            new GridFilter("Shipping.Post.Floor", FilterOperator.IsEmpty));
+
+        Assert.Equal("tolower(Shipping/Post/City) eq 'york' and Shipping/Post/Floor eq null",
+            query.ToODataFilter<Order>());
+    }
+
+    [Fact]
+    public void For_ShouldReadTheModelAsAPropertyGridDoes_WhenItsPropertiesHaveAttributes()
+    {
+        var fields = QueryField.For<Hike>();
+
+        Assert.Equal([("Difficulty", "Level"), ("Title", "Title"), ("Starts", "Start time"), ("Paid", "Paid")],
+            fields.Select(field => (field.Key, field.Label)));
+        Assert.Equal(QueryFieldKind.Date, fields[2].Kind);
+        Assert.Equal([false, true, false, true], fields.Select(field => field.CanBeEmpty));
     }
 
     [Fact]

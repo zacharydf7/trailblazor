@@ -17850,7 +17850,9 @@ public static class ExampleCatalog
             [
                 new("conditions", "Conditions and groups", "`Fields` lists what conditions can be written on, and "
                     + "`QueryField.For<T>()` builds them from a type's properties that hold text, a number, a date, yes "
-                    + "or no, or an enum's values.\n\n"
+                    + "or no, or an enum's values. `[Display]` sets a field's name and order, "
+                    + "`[DisplayName]` names it too, and `[Browsable(false)]` or `[Display(AutoGenerateField = false)]` "
+                    + "leaves a property out, as in a [property grid](components/property-grid).\n\n"
                     + "Each condition picks a field, then a comparison that suits it, such as Contains for text or "
                     + "Before for a date, then a value in an editor made for that kind of field. A group matches when "
                     + "all of its conditions do, or any of them, and Add group nests another group with its own "
@@ -17870,6 +17872,17 @@ public static class ExampleCatalog
                     + "and switching between the two keeps the chosen values. A Between condition's value is a list "
                     + "of its two ends. A [data grid's filter menu](components/data-grid#filter-menu) offers Between "
                     + "for a number too.", typeof(QueryBuilderRangeExample)),
+                new("nested", "Nested and missing values", "A field's key can be a path to a property inside another, "
+                    + "such as `Shipping.City`, as a data grid's columns are named. `QueryField.For<T>()` makes no "
+                    + "fields for those, so add the ones people need. An item with a null on the path, such as an "
+                    + "order with no `Shipping`, counts as having no city.\n\n"
+                    + "Text, numbers and dates always offer Is empty and Isn't empty. A choice or yes/no field offers "
+                    + "them when its `CanBeEmpty` is true, which `QueryField.For<T>()` sets for a nullable property, "
+                    + "such as Priority here.\n\n"
+                    + "A `DateTimeOffset` property, such as Placed here, is a date field. `ToExpression<T>()` compares "
+                    + "its day in UTC, and [`ToODataFilter<T>()`](components/query-builder#odata) in the value's own "
+                    + "offset.",
+                    typeof(QueryBuilderNestedExample)),
                 new("value-template", "Your own value editor", "A field's `ValueTemplate` draws its value editor, "
                     + "such as a lookup or a control of your own, in place of the built-in one; its `Kind` still picks "
                     + "the comparisons. The template gets a `QueryValueContext` with the `Value`, the `Operator`, the "
@@ -17995,6 +18008,12 @@ public static class ExampleCatalog
             [
                 new("A group with nothing to check matches every item, with Not or without it."),
                 new("Is none of, like Isn't, matches an item with no value."),
+                new("A path such as `Shipping.City` is followed by reflection. A [trimmed app]"
+                    + "(guides/getting-started#trimming) keeps the public properties of `T` itself, but not those of "
+                    + "the classes inside it, and `ToExpression<T>()` and `ToODataFilter<T>()` throw for one the "
+                    + "trimmer removed. Keep them, for example with `[DynamicDependency("
+                    + "DynamicallyAccessedMemberTypes.PublicProperties, typeof(Address))]` on the constructor of `T`.")
+                    { Pitfall = true },
             ],
             TestingTips =
             [
@@ -21946,6 +21965,18 @@ public static class ExampleCatalog
                     + "(`Labels.FilterAny`), so it doesn't read as a cell to edit. A date filter shows the format its "
                     + "dates are typed in.",
                     typeof(DataGridFilterExample)),
+                new("filter-blank", "Filter for a missing value", "Many lists have rows with nothing in a column yet, "
+                    + "such as repairs not finished. Text and number columns find them with Is empty in the "
+                    + "[filter menu](components/data-grid#filter-menu). The others offer Blank, in the filter row and "
+                    + "in the menu:\n"
+                    + "- A nullable enum or bool column, such as a `Priority?`, has it among its choices.\n"
+                    + "- A nullable date column has a Blank checkbox under its range. With both set, the filter "
+                    + "shows the rows in the range and the rows without a date.\n"
+                    + "- A column with `FilterChoices` has it in place of a null or an empty string in the list, as "
+                    + "Crew does here.\n\n"
+                    + "It reaches `Filters` as a filter with the operator `IsEmpty`, joined by `Or` to the column's "
+                    + "other choices or its date range. `Labels.FilterBlank` words it.",
+                    typeof(DataGridFilterBlankExample)),
                 new("filter-by", "Filter by another value", "`FilterBy` gives a column's filter a value other than "
                     + "the one its cells show. Here the Name filter reads each peak's local name too, so "
                     + "\"cervino\" finds Matterhorn.", typeof(DataGridFilterByExample)),
@@ -22731,6 +22762,8 @@ public static class ExampleCatalog
                     + "scroll it. With an `AriaLabel`, it's also a `region` with that name.",
                 "A row's checkbox is named \"Select\" followed by the row's label, which is its `RowLabel` or else the "
                     + "text of the first column that has any.",
+                "A nullable date column's Blank checkbox is named with its column in the filter row, such as \"Blank, "
+                    + "Filter Finished\", and just \"Blank\" in the filter menu.",
                 "Each filter is a labeled field named \"Filter\" followed by the column's title; its placeholder isn't "
                     + "part of the name. In `Menu` mode, its icon button has that name, with \", on\" added while the "
                     + "column is filtered, and the menu "
@@ -23065,6 +23098,7 @@ public static class ExampleCatalog
                 new("filter-apply", "The filter menu's Apply button."),
                 new("filter-clear", "The filter menu's Clear button."),
                 new("filter-condition", "A condition and its value in the filter menu."),
+                new("filter-blank", "A nullable date column's Blank checkbox, in the filter row or the filter menu."),
                 new("filter-add-condition", "The filter menu's button that adds a second condition."),
                 new("filter-join", "The filter menu's choice of And or Or for its second condition."),
                 new("filter-remove-condition", "The filter menu's button that removes its second condition."),
@@ -23271,6 +23305,9 @@ public static class ExampleCatalog
                     + "checkboxes or the filter row's multiple select.",
                 "In the filter row, a choice filter is a select named for its column: `page.Tb().Select(\"Filter "
                     + "Difficulty\").ChooseAsync(\"Easy\")`.",
+                "Choose Blank like any other choice. For a date column, `FilterChoicesAsync(\"Finished\", \"Blank\")` "
+                    + "checks it in a filter menu, and `Checkbox(\"Blank, Filter Finished\").CheckAsync()` in the "
+                    + "filter row, in bUnit and in Playwright.",
                 "An empty filter shows a placeholder, \"Any\" or a date format, so find it by its name, such as "
                     + "`GetByLabel(\"Filter Name\")`, not by its placeholder.",
                 "`page.Tb().Select(\"Group by\").ChooseAsync(\"Region\")` groups the rows. Each group's heading is a "
@@ -23375,7 +23412,7 @@ public static class ExampleCatalog
                     + "once.",
                 "A pinned column's header and cells also carry `data-pinned`, `start` or `end`.",
                 "A filter cell's `data-value` holds its applied values as invariant text, with a range's two dates "
-                    + "separated by a space.",
+                    + "separated by a space. Blank has no text of its own, so alone it leaves `data-value` empty.",
                 "Without the helpers, wait for the table's `aria-busy` to clear before clicking a row.",
                 "A row's move handle gets `data-ready` only once it's focused, pointed at or clicked: wait for "
                     + "`[data-ready], [data-attach-on-use]`, focus it, then wait for `data-ready` before pressing its "

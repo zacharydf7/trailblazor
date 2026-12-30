@@ -72,7 +72,8 @@ public abstract class TbColumnBase<TItem> : ComponentBase, IDisposable
     /// <summary>Lets the user filter the rows by this column, from the grid's filter row or filter menu (see
     /// <see cref="TbDataGrid{TItem}.FilterMode"/>). The filter suits the
     /// <see cref="TbColumn{TItem, TValue}.Field"/>'s type: text the cell contains, a number it equals, a range of
-    /// dates, one of an enum's values, or yes or no for a bool.</summary>
+    /// dates, one of an enum's values, or yes or no for a bool. For a nullable date, enum or bool, such as a
+    /// <c>DateOnly?</c>, it also offers "Blank", for the rows without a value.</summary>
     [Parameter]
     public bool Filterable { get; set; }
 
@@ -83,8 +84,10 @@ public abstract class TbColumnBase<TItem> : ComponentBase, IDisposable
     public Func<TItem, object?>? FilterBy { get; set; }
 
     /// <summary>The values the filter offers, such as a column's regions, shown as the cells show them. The filter
-    /// becomes a list the user picks any of: a multiple select in the filter row, or checkboxes in the filter menu. In
-    /// the menu, an enum or bool column gets checkboxes of its values without this.</summary>
+    /// becomes a list the user picks any of: a multiple select in the filter row, or checkboxes in the filter menu. A
+    /// null, or an empty string, shows as "Blank" and finds the rows without a value; a nullable number, date, enum or
+    /// bool column offers "Blank" even when the list has neither. In the menu, an enum or bool column gets checkboxes
+    /// of its values without this.</summary>
     [Parameter]
     public IEnumerable<object?>? FilterChoices { get; set; }
 
@@ -236,6 +239,9 @@ public abstract class TbColumnBase<TItem> : ComponentBase, IDisposable
 
     internal bool AcceptsNull =>
         FieldType is not { IsValueType: true } || Nullable.GetUnderlyingType(FieldType) is not null;
+
+    // A nullable value type, such as DateOnly?, whose filter also offers the rows without a value.
+    internal bool IsNullable => FieldType is not null && Nullable.GetUnderlyingType(FieldType) is not null;
 
     internal bool HoldsText => ValueType == typeof(string);
 

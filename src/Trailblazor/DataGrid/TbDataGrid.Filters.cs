@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Globalization;
 using Microsoft.AspNetCore.Components.Web;
 
@@ -8,6 +7,9 @@ namespace Trailblazor;
 // filters and replacing them.
 public partial class TbDataGrid<TItem>
 {
+    // Names the Blank choice among the values' own keys.
+    private const string BlankKey = "tb-blank";
+
     private readonly Dictionary<string, FilterDraft> _drafts = [];
 
     private bool HasFilterRow => FilterMode == GridFilterMode.Row && _columns.Any(column => column.CanFilter);
@@ -25,7 +27,8 @@ public partial class TbDataGrid<TItem>
 
     // The filter values in invariant text, the form a number input holds, so tests can see a filter has applied.
     private string? FilterText(TbColumnBase<TItem> column) => IsFiltered(column)
-        ? string.Join(" ", FiltersOf(column).SelectMany(filter => filter.Values).Select(ChoiceKey))
+        ? string.Join(" ", FiltersOf(column).SelectMany(filter => filter.Values).Select(ChoiceKey)
+            .Where(text => text.Length > 0))
         : null;
 
     // The current filters, search and query as text for the request key, with each filter's values as invariant text.
@@ -50,13 +53,22 @@ public partial class TbDataGrid<TItem>
         FilterValue(column, FilterOperator.GreaterThanOrEqualTo) as DateOnly?,
         FilterValue(column, FilterOperator.LessThanOrEqualTo) as DateOnly?);
 
-    // A choice is named by its value's invariant text, as an enum value or bool writes itself.
-    private string? ChoiceFilter(TbColumnBase<TItem> column) =>
-        FilterValue(column, FilterOperator.EqualTo) is { } value ? ChoiceKey(value) : null;
+    private bool HasBlankFilter(TbColumnBase<TItem> column) =>
+        FiltersOf(column).Any(filter => filter.Operator == FilterOperator.IsEmpty);
 
+    // A choice is named by its value's invariant text, as an enum value or bool writes itself.
     private IReadOnlyList<string> ChoicesFilter(TbColumnBase<TItem> column) =>
-        FilterValue(column, FilterOperator.IsAnyOf) is IEnumerable values and not string
-            ? [.. values.Cast<object?>().Select(ChoiceKey)] : [];
+        [.. FiltersOf(column).SelectMany(filter => filter.Operator switch
+        {
+            FilterOperator.EqualTo or FilterOperator.IsAnyOf => filter.Values.Select(value =>
+                value is null or "" ? BlankKey : ChoiceKey(value)),
+            FilterOperator.IsEmpty => [BlankKey],
+            _ => [],
+        })];
+
+    // The filter row's single select shows a choice only when that choice is the whole filter.
+    private string? ChoiceFilter(TbColumnBase<TItem> column) =>
+        ChoicesFilter(column) is [var choice] ? choice : null;
 
     private static string ChoiceKey(object? value) => Convert.ToString(value, CultureInfo.InvariantCulture) ?? "";
 
@@ -64,12 +76,19 @@ public partial class TbDataGrid<TItem>
     private static bool HasChoiceList(TbColumnBase<TItem> column) =>
         column.FilterChoices is not null || column.FilterKind is ColumnFilterKind.Choice or ColumnFilterKind.YesNo;
 
-    private IEnumerable<(string Key, string Label, object Value)> ChoicesOf(TbColumnBase<TItem> column) =>
-        column.FilterChoices is { } choices
-            ? choices.OfType<object>().Select(value => (ChoiceKey(value), column.TextOf(value) ?? "", value))
+    private string BlankLabel => Text(Labels.FilterBlank, TbStrings.DataGridFilterBlank);
+
+    // Blank takes the place of a null among the column's FilterChoices, and otherwise comes last.
+    private IEnumerable<(string Key, string Label, object? Value)> ChoicesOf(TbColumnBase<TItem> column)
+    {
+        (string, string, object?) blank = (BlankKey, BlankLabel, null);
+        IEnumerable<(string, string, object?)> choices = column.FilterChoices is { } given
+            ? given.Select(value => value is null or "" ? blank : (ChoiceKey(value), column.TextOf(value) ?? "", value))
             : column.FilterKind == ColumnFilterKind.YesNo
                 ? [(ChoiceKey(true), YesNo(true), true), (ChoiceKey(false), YesNo(false), false)]
-                : column.Choices.Select(choice => (ChoiceKey(choice.Value), choice.Label, choice.Value));
+                : column.Choices.Select(choice => (ChoiceKey(choice.Value), choice.Label, (object?)choice.Value));
+        return (column.IsNullable ? choices.Append(blank) : choices).DistinctBy(choice => choice.Item3);
+    }
 
     private Task FilterTextAsync(TbColumnBase<TItem> column, string? text) => SetFiltersAsync(column,
         string.IsNullOrEmpty(text) ? [] : [new(column.Key, FilterOperator.Contains, text)]);
@@ -77,11 +96,11 @@ public partial class TbDataGrid<TItem>
     private Task FilterNumberAsync(TbColumnBase<TItem> column, decimal? number) => SetFiltersAsync(column,
         number is { } value ? [new(column.Key, FilterOperator.EqualTo, value)] : []);
 
-    private Task FilterDatesAsync(TbColumnBase<TItem> column, DateRange<DateOnly> range) =>
-        SetFiltersAsync(column, RangeFilters(column, range));
+    private Task FilterDatesAsync(TbColumnBase<TItem> column, DateRange<DateOnly> range, bool blank) =>
+        SetFiltersAsync(column, DateFilters(column, range, blank));
 
-    // A range is a filter for each end it has.
-    private static List<GridFilter> RangeFilters(TbColumnBase<TItem> column, DateRange<DateOnly> range)
+    // A range is a filter for each end it has, and the rows without a date join it by Or.
+    private static List<GridFilter> DateFilters(TbColumnBase<TItem> column, DateRange<DateOnly> range, bool blank)
     {
         List<GridFilter> filters = [];
         if (range.Start is { } start)
@@ -94,19 +113,29 @@ public partial class TbDataGrid<TItem>
             filters.Add(new(column.Key, FilterOperator.LessThanOrEqualTo, end));
         }
 
-        return filters;
+        return blank ? OrBlank(column, filters) : filters;
     }
 
+    private static List<GridFilter> OrBlank(TbColumnBase<TItem> column, List<GridFilter> filters) =>
+    [
+        .. filters,
+        new(column.Key, FilterOperator.IsEmpty) { Join = filters.Count == 0 ? FilterJoin.And : FilterJoin.Or },
+    ];
+
     private Task FilterChoiceAsync(TbColumnBase<TItem> column, string? choice) => SetFiltersAsync(column,
-        ChoicesOf(column).Where(option => option.Key == choice)
+        choice == BlankKey ? OrBlank(column, []) : ChoicesOf(column).Where(option => option.Key == choice)
             .Select(option => new GridFilter(column.Key, FilterOperator.EqualTo, option.Value)).Take(1).ToList());
 
     private Task FilterChoicesAsync(TbColumnBase<TItem> column, IReadOnlyList<string>? chosen) =>
         SetFiltersAsync(column, AnyOf(column, chosen ?? []));
 
-    private List<GridFilter> AnyOf(TbColumnBase<TItem> column, IReadOnlyList<string> chosen) => chosen.Count == 0 ? []
-        : [new(column.Key, FilterOperator.IsAnyOf,
-            ChoicesOf(column).Where(option => chosen.Contains(option.Key)).Select(option => option.Value).ToList())];
+    private List<GridFilter> AnyOf(TbColumnBase<TItem> column, IReadOnlyList<string> chosen)
+    {
+        var values = ChoicesOf(column).Where(option => option.Key != BlankKey && chosen.Contains(option.Key))
+            .Select(option => option.Value).ToList();
+        List<GridFilter> filters = values.Count == 0 ? [] : [new(column.Key, FilterOperator.IsAnyOf, values)];
+        return chosen.Contains(BlankKey) ? OrBlank(column, filters) : filters;
+    }
 
     // A template's handlers may belong to the page, so the grid renders itself again after applying their filters.
     private GridFilterContext FilterContext(TbColumnBase<TItem> column) => new(column.Key, FiltersOf(column),
@@ -164,14 +193,14 @@ public partial class TbDataGrid<TItem>
         draft.FocusSecond = false;
         draft.Join = filters.Skip(1).FirstOrDefault()?.Join ?? FilterJoin.And;
         draft.Range = DateFilter(column);
-        draft.Chosen = ChoiceFilter(column) is { } choice ? [choice] : ChoicesFilter(column);
+        draft.Blank = HasBlankFilter(column);
+        draft.Chosen = ChoicesFilter(column);
     }
 
     private static IReadOnlyList<FilterOperator> FilterOperators(TbColumnBase<TItem> column) =>
         column.FilterKind == ColumnFilterKind.Number ? Comparisons.ForNumbers : Comparisons.ForText;
 
     private string OperatorLabel(FilterOperator op) => Comparisons.NameOf(op, Labels.Comparisons, Localizer);
-
 
     // Enter in the value applies the menu, as Apply does, unless it confirms an IME composition. The value field
     // updates as the user types, so the draft already holds the text.
@@ -186,7 +215,7 @@ public partial class TbDataGrid<TItem>
         if (HasChoiceList(column) || column.FilterKind == ColumnFilterKind.Date)
         {
             return SetFiltersAsync(column, HasChoiceList(column) ? AnyOf(column, draft.Chosen)
-                : RangeFilters(column, draft.Range));
+                : DateFilters(column, draft.Range, draft.Blank));
         }
 
         List<GridFilter> filters = [];
@@ -342,6 +371,8 @@ public partial class TbDataGrid<TItem>
         public ConditionDraft Second { get; } = new();
 
         public DateRange<DateOnly> Range { get; set; }
+
+        public bool Blank { get; set; }
 
         public IReadOnlyList<string> Chosen { get; set; } = [];
     }

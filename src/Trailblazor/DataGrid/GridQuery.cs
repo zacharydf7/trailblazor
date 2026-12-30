@@ -44,7 +44,9 @@ internal sealed class GridQuery<T>(IReadOnlyDictionary<string, Expression<Func<T
             parts.Add(SearchOf(request.SearchColumns, search));
         }
 
-        if (request.Query is { } query && QueryGroup.BodyOf(query, MemberOf) is { } matched)
+        // No null tests on the way to a value, as ToExpression has: EF Core can't translate one on a projected object.
+        if (request.Query is { } query && QueryGroup.BodyOf(query, condition =>
+                QueryGroup.ConditionOf(condition, MemberOf(condition.Column))) is { } matched)
         {
             parts.Add(matched);
         }

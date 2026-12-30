@@ -3741,7 +3741,8 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
 
     /// <summary>Leaves exactly these choices picked in the list filter of the column with this title, naming each as
     /// the filter shows it; pass none to clear the filter. Works with the filter row's multiple select and with a
-    /// filter menu's checkboxes, which it then applies. Then it waits for a <c>DataProvider</c>'s rows.</summary>
+    /// filter menu's checkboxes, such as a date column's Blank, and then applies the menu. A date column's range stays
+    /// as it is. Then it waits for a <c>DataProvider</c>'s rows.</summary>
     public async Task FilterChoicesAsync(string column, params string[] choices)
     {
         await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
@@ -3802,7 +3803,8 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
 
     private static async Task<ILocator> OpenAsync(ILocator menu)
     {
-        var panel = menu.Locator("[data-part=panel]");
+        // A date column's menu holds its range picker's panel too.
+        var panel = menu.Locator("[data-part=panel]").First;
         await menu.Locator("button").First.ClickAsync();
         await Assertions.Expect(panel).ToBeVisibleAsync();
         return panel;

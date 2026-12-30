@@ -1,0 +1,34 @@
+@* Repairs with no crew, date or priority yet, found with Blank in each column's filter. *@
+<TbStack Gap="3">
+    <TbSwitch Label="Filter in menus" @bind-Value="_menus" />
+    <TbDataGrid TItem="Repair" Items="Repairs" AriaLabel="Trail repairs" KeySelector="repair => repair.Id"
+                FilterMode="@(_menus ? GridFilterMode.Menu : GridFilterMode.Row)">
+        <TbColumn Field="repair => repair.Trail" />
+        <TbColumn Field="repair => repair.Crew" Filterable FilterChoices="Crews" />
+        <TbColumn Field="repair => repair.Priority" Filterable />
+        <TbColumn Field="repair => repair.Finished" Format="d" Filterable />
+    </TbDataGrid>
+</TbStack>
+
+@code {
+    private static readonly Repair[] Repairs =
+    [
+        new(1, "Pine Hollow loop", "Ash crew", Priority.High, new(2026, 5, 2)),
+        new(2, "Eagle Ridge traverse", "Fern crew", Priority.High, null),
+        new(3, "Cedar Flats", null, null, null),
+        new(4, "Fern Gully", "Fern crew", Priority.Low, new(2026, 7, 4)),
+        new(5, "Summit Gate", null, Priority.Low, null),
+    ];
+
+    private static readonly object?[] Crews = ["Ash crew", "Fern crew", null];
+
+    private bool _menus;
+
+    private enum Priority
+    {
+        Low,
+        High,
+    }
+
+    private sealed record Repair(int Id, string Trail, string? Crew, Priority? Priority, DateOnly? Finished);
+}

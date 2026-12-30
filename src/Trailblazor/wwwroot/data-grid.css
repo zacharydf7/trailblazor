@@ -114,6 +114,11 @@
         background: var(--tb-color-surface);
     }
 
+    /* The filters line up when one has a second line, such as a date column's Blank checkbox. */
+    .tb-data-grid__filters td {
+        vertical-align: top;
+    }
+
     /* Rows that scroll in a set height keep the totals in view below them, as the header stays above. */
     .tb-data-grid--scrolls tfoot {
         position: sticky;
@@ -225,6 +230,10 @@
     .tb-data-grid__filter > .tb-field {
         inline-size: 100%;
         min-inline-size: 8rem;
+    }
+
+    .tb-data-grid__filter > .tb-checkbox {
+        margin-block-start: var(--tb-space-1);
     }
 
     /* The menu sits in a header, so it starts its text afresh rather than taking the column's alignment. */
@@ -371,11 +380,12 @@
     /* A range shows two dates side by side. Each box would ask for a text box's default width, far more than a date
        needs, so the boxes share the field's width, and the field's minimum fits two dates. The browser's own date
        boxes, which stand in until the page is interactive, keep the width they need. */
-    .tb-data-grid__filter--date > .tb-field {
+    .tb-data-grid__filter--date > .tb-field,
+    .tb-data-grid__filter-form > .tb-field:has(.tb-date-range__boxes) {
         min-inline-size: 17rem;
     }
 
-    .tb-data-grid__filter--date .tb-date-range__input[type="text"] {
+    :is(.tb-data-grid__filter--date, .tb-data-grid__filter-form) .tb-date-range__input[type="text"] {
         inline-size: 0;
     }
 

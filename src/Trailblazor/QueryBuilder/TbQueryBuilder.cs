@@ -184,6 +184,7 @@ public sealed partial class TbQueryBuilder : TbComponentBase
     {
         (QueryFieldKind.Number, _) when NumberTypes.TryToDecimal(value, out var number) => number,
         (QueryFieldKind.Date, DateTime time) => DateOnly.FromDateTime(time),
+        (QueryFieldKind.Date, DateTimeOffset time) => DateOnly.FromDateTime(time.UtcDateTime),
         _ => value,
     };
 
@@ -325,9 +326,13 @@ public sealed partial class TbQueryBuilder : TbComponentBase
     {
         QueryFieldKind.Text => Comparisons.ForText,
         QueryFieldKind.Number or QueryFieldKind.Date => Comparisons.ForNumbers,
-        QueryFieldKind.YesNo => [FilterOperator.EqualTo],
-        _ => [FilterOperator.EqualTo, FilterOperator.NotEqualTo, FilterOperator.IsAnyOf, FilterOperator.IsNoneOf],
+        QueryFieldKind.YesNo => [FilterOperator.EqualTo, .. EmptyTests(field)],
+        _ => [FilterOperator.EqualTo, FilterOperator.NotEqualTo, FilterOperator.IsAnyOf, FilterOperator.IsNoneOf,
+            .. EmptyTests(field)],
     };
+
+    private static FilterOperator[] EmptyTests(QueryField field) =>
+        field.CanBeEmpty ? [FilterOperator.IsEmpty, FilterOperator.IsNotEmpty] : [];
 
     // A date's comparisons read as before and after.
     private string OperatorLabel(QueryField field, FilterOperator op) => (field.Kind, op) switch

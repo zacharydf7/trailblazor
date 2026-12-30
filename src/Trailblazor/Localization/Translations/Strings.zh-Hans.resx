@@ -2174,6 +2174,9 @@
   <data name="DataGrid.FilterNo" xml:space="preserve">
     <value>否</value>
   </data>
+  <data name="DataGrid.FilterBlank" xml:space="preserve">
+    <value>空白</value>
+  </data>
   <data name="DataGrid.FilterApply" xml:space="preserve">
     <value>应用</value>
   </data>

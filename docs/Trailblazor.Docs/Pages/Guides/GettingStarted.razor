@@ -461,6 +461,11 @@
                 the model's constructor, or the object shows nothing under it.
             </li>
             <li>
+                A query builder's condition on a path such as <code>Shipping.City</code> finds the nested property by
+                reflection too, so keep the nested class's public properties in the same way, or
+                <code>QueryGroup.ToExpression</code> and <code>ToODataFilter</code> throw.
+            </li>
+            <li>
                 A data grid column's annotations are kept with the property it shows, but an annotation that reads other
                 properties of the row, such as <code>[Compare]</code>, needs those kept too.
             </li>

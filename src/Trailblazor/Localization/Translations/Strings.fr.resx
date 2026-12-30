@@ -2372,6 +2372,9 @@
   <data name="DataGrid.FilterNo" xml:space="preserve">
     <value>Non</value>
   </data>
+  <data name="DataGrid.FilterBlank" xml:space="preserve">
+    <value>Vide</value>
+  </data>
   <data name="DataGrid.FilterApply" xml:space="preserve">
     <value>Appliquer</value>
   </data>

@@ -14,6 +14,13 @@ public sealed class GridRequestSqliteTests : IDisposable
         public required string Town { get; set; }
     }
 
+    public sealed class Club
+    {
+        public int Id { get; set; }
+
+        public required string City { get; set; }
+    }
+
     public sealed class Trail
     {
         public int Id { get; set; }
@@ -39,6 +46,8 @@ public sealed class GridRequestSqliteTests : IDisposable
         public DateTimeOffset? Inspected { get; set; }
 
         public required Place Start { get; set; }
+
+        public Club? Keeper { get; set; }
     }
 
     public sealed class TrailContext(DbContextOptions<TrailContext> options) : DbContext(options)
@@ -74,6 +83,7 @@ public sealed class GridRequestSqliteTests : IDisposable
             Loop = trail.Id is 1 or 4,
             Inspected = trail.Rating is null ? null : new DateTimeOffset(trail.LastVisit, TimeSpan.Zero),
             Start = new() { Town = trail.Start.Town },
+            Keeper = trail.Id is 1 or 2 ? new() { City = trail.Id == 1 ? "Ashford" : "Brook" } : null,
         }));
         _context.SaveChanges();
         _context.ChangeTracker.Clear();
@@ -136,6 +146,23 @@ public sealed class GridRequestSqliteTests : IDisposable
 
         Assert.Contains("WHERE", rows.ToQueryString());
         Assert.Equal(expected.Split(','), Names(await rows.ToListAsync(_cancel)));
+    }
+
+    [Theory]
+    [InlineData("Keeper.City", FilterOperator.EqualTo, "ashford", "Pine Hollow")]
+    [InlineData("Keeper.City", FilterOperator.IsNotEmpty, null, "Pine Hollow,Eagle Ridge")]
+    [InlineData("Keeper.City", FilterOperator.NotEqualTo, "ashford", "Eagle Ridge,Cedar Flats,Ridge Loop,Fern Gully")]
+    [InlineData("Keeper.City", FilterOperator.IsEmpty, null, "Cedar Flats,Ridge Loop,Fern Gully")]
+    [InlineData("Start.Town", FilterOperator.IsEmpty, null, "")]
+    public async Task ToExpression_ShouldFilterInSql_WhenAConditionNamesAMemberOfAnother(string column,
+        FilterOperator op, string? value, string expected)
+    {
+        var query = new QueryGroup { Conditions = [new(column, op, value)] };
+
+        var rows = _context.Trails.Where(query.ToExpression<Trail>()).OrderBy(trail => trail.Id);
+
+        Assert.Contains("WHERE", rows.ToQueryString());
+        Assert.Equal(expected.Split(',', StringSplitOptions.RemoveEmptyEntries), Names(await rows.ToListAsync(_cancel)));
     }
 
     [Fact]

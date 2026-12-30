@@ -259,6 +259,23 @@ public class DataGridTests(BrowserFixture fixture) : DataGridKeysTests(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task FilterMenu_ShouldFitItsDateRangeAndButtons_WhenTheScreenIsNarrow(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/data-grid/filter-blank",
+            new() { ViewportSize = new() { Width = 390, Height = 900 } });
+        await page.Tb().Switch("Filter in menus").CheckAsync();
+        var grid = page.Tb().Grid("Trail repairs");
+        await grid.FilterChoicesAsync("Finished", "Blank");
+        Assert.Equal(3, (await grid.RowsAsync()).Count);
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Filter Finished" }).ClickAsync();
+        var panel = page.Locator("[data-column=Finished] [data-part=filter-menu] [data-part=panel]").First;
+        await Expect(panel.Locator("[data-part=filter-apply]")).ToBeVisibleAsync();
+
+        Assert.Equal(0, await panel.EvaluateAsync<int>("panel => panel.scrollWidth - panel.clientWidth"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Grid_ShouldScrollSidewaysBeforeItsTextWrapsAWordToALine_WhenItHasLittleRoom(string browser)
     {
         var page = await OpenAsync(browser, "/examples/data-grid",

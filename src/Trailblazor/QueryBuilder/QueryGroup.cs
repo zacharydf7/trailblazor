@@ -36,32 +36,74 @@ public sealed partial record QueryGroup
     public IReadOnlyList<QueryGroup> Groups { get; init; } = [];
 
     /// <summary>A filter that's true for the items that match, for <c>Where</c> on a list or on an EF Core query. Each
-    /// condition's column names one of <typeparamref name="T"/>'s public properties. Text compares in lower case, so
-    /// it ignores case in memory and wherever the database lowers text, and a date matches a
-    /// <see cref="DateTime"/> anywhere on that day, or a <see cref="DateTimeOffset"/> anywhere on that day in UTC. A
-    /// condition still waiting for its value is left out, and a query with nothing to check matches every item.
-    /// </summary>
+    /// condition's column names one of <typeparamref name="T"/>'s public properties, or a path to one inside another,
+    /// such as <c>Shipping.City</c>; an item whose <c>Shipping</c> is null then compares as one with no city. EF Core
+    /// can't check for that null on an object a <c>Select</c> built, so filter by such a path before the
+    /// <c>Select</c>. Text compares in lower case, so it ignores case in memory and wherever the database lowers text,
+    /// and a date matches a <see cref="DateTime"/> anywhere on that day, or a <see cref="DateTimeOffset"/> anywhere on
+    /// that day in UTC. A condition still waiting for its value is left out, and a query with nothing to check matches
+    /// every item. In a trimmed app, <typeparamref name="T"/>'s own properties are kept for you, but those of the
+    /// classes inside it aren't; keep them yourself, such as with <see cref="DynamicDependencyAttribute"/>.</summary>
     public Expression<Func<T, bool>> ToExpression<
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>()
     {
         var item = Expression.Parameter(typeof(T), "item");
-        return Expression.Lambda<Func<T, bool>>(
-            BodyOf(this, column => PropertyOf(item, typeof(T), column)) ?? Expression.Constant(true), item);
+        return Expression.Lambda<Func<T, bool>>(BodyOf(this, condition =>
+        {
+            var member = PathOf(typeof(T), condition.Column).Aggregate((Expression)item, Expression.Property);
+            return ConditionOf(condition, member) is { } met ? WithParents(condition.Operator, member, met) : null;
+        }) ?? Expression.Constant(true), item);
     }
 
-    private static MemberExpression PropertyOf(ParameterExpression item,
-        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] Type type, string column) =>
-        Expression.Property(item, type.GetProperty(column, BindingFlags.Public | BindingFlags.Instance)
-            ?? throw new InvalidOperationException(
-                $"{type.Name} has no public property \"{column}\" for a query's condition."));
+    // The properties a condition's column names: one of the type's own, or for Shipping.City, Shipping and then City.
+    [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "The type's own properties are kept by its "
+        + "annotation; the query builder's page and the trimming guide tell a trimmed app to keep the ones inside them.")]
+    private static List<PropertyInfo> PathOf(
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] Type type, string column)
+    {
+        List<PropertyInfo> path = [];
+        foreach (var name in column.Split('.'))
+        {
+            const BindingFlags flags = BindingFlags.Public | BindingFlags.Instance;
+            path.Add((path.Count == 0 ? type.GetProperty(name, flags) : path[^1].PropertyType.GetProperty(name, flags))
+                ?? throw new InvalidOperationException(
+                    $"{type.Name} has no public property \"{column}\" for a query's condition."));
+        }
 
-    internal static Expression? BodyOf(QueryGroup group, Func<string, Expression> memberOf)
+        return path;
+    }
+
+    // When an object on the path is null, the value is missing, so only the comparisons a missing value meets match.
+    private static Expression WithParents(FilterOperator op, Expression member, Expression met)
+    {
+        var missingMeets = op is FilterOperator.IsEmpty or FilterOperator.NotEqualTo or FilterOperator.DoesNotContain
+            or FilterOperator.IsNoneOf;
+        while (member is MemberExpression { Expression: MemberExpression parent })
+        {
+            // HasValue can be read on a null.
+            var nullable = Nullable.GetUnderlyingType(parent.Type) is not null
+                && member is not MemberExpression { Member.Name: "HasValue" };
+            if (!parent.Type.IsValueType || nullable)
+            {
+                var none = Expression.Constant(null, parent.Type);
+                var isNull = parent.Type.IsValueType ? Expression.Equal(parent, none)
+                    : Expression.ReferenceEqual(parent, none);
+                met = missingMeets ? Expression.OrElse(isNull, met) : Expression.AndAlso(Expression.Not(isNull), met);
+            }
+
+            member = parent;
+        }
+
+        return met;
+    }
+
+    // The group's conditions and groups, joined; null when none has anything to check.
+    internal static Expression? BodyOf(QueryGroup group, Func<GridFilter, Expression?> conditionOf)
     {
         List<Expression> parts =
         [
-            .. group.Conditions.Select(condition => ConditionOf(condition, memberOf(condition.Column)))
-                .OfType<Expression>(),
-            .. group.Groups.Select(inner => BodyOf(inner, memberOf)).OfType<Expression>(),
+            .. group.Conditions.Select(conditionOf).OfType<Expression>(),
+            .. group.Groups.Select(inner => BodyOf(inner, conditionOf)).OfType<Expression>(),
         ];
         if (parts.Count == 0)
         {
