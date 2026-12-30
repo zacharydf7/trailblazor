@@ -20071,7 +20071,11 @@ public static class ExampleCatalog
                     + "scrolling behind it, without the page shifting sideways when its scrollbar disappears.",
                     typeof(OverlayExample)),
                 new("contained", "Over one region", "`Contained` covers only the overlay's nearest positioned parent, "
-                    + "here a card with `position: relative`, and `Blur` blurs what's behind it.",
+                    + "here a card with `position: relative`, and `Blur` blurs what's behind it. A part of the "
+                    + "library that scrolls, such as a splitter's pane, is positioned too, so an overlay directly in one "
+                    + "covers that part and scrolls with its content. To cover all of the content, put the content and "
+                    + "the overlay in an element with `position: relative`. An overlay in a dialog's body covers the "
+                    + "whole dialog.",
                     typeof(OverlayContainedExample)),
                 new("catching-clicks", "Catching clicks", "`Transparent` hides an overlay's scrim, so the overlay only "
                     + "catches clicks, and `OnClick` reports them. It has no `Blocking` here, so while the map is "
@@ -20621,7 +20625,8 @@ public static class ExampleCatalog
                 new("error", "The hidden message that describes a section's trigger when it has an `Error` or "
                     + "`Invalid`."),
                 new("actions", "The buttons beside a section's trigger."),
-                new("panel", "A section's content."),
+                new("panel", "The region that holds a section's content."),
+                new("content", "The box around a section's content, which clips what goes past its edges."),
             ],
             Anatomy = """
                 <TbAccordion>

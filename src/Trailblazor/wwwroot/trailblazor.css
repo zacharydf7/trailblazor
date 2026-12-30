@@ -1058,6 +1058,23 @@
             color var(--tb-motion-duration-fast) var(--tb-motion-easing-standard);
     }
 
+    /* These parts scroll or clip what an app puts in them. Being positioned, they also hold absolutely positioned
+       content, such as visually hidden text, which would otherwise make the page or dialog around them scroll into
+       empty space. */
+    :where(.tb-accordion__clip, .tb-app-bar__navigation, .tb-app-bar__title, .tb-cascader__list, .tb-collapse__clip,
+        .tb-command-palette__listbox, .tb-dialog__body, .tb-dock__strip, .tb-dock__tabs, .tb-kanban,
+        .tb-lightbox__stage, .tb-listbox, .tb-popover__body, .tb-ribbon__commands, .tb-scheduler__scroll,
+        .tb-select__value, .tb-splitter, .tb-splitter__pane, .tb-tabs__list, .tb-tabs--fill > .tb-tabs__panel,
+        .tb-text--clamp, .tb-text--truncate, .tb-timeline--row, .tb-tree__text, .tb-viewport__surface,
+        .tb-virtual-list--scrolls) {
+        position: relative;
+    }
+
+    /* A contained overlay in a dialog's body covers the dialog, however far the body has scrolled. */
+    :where(.tb-dialog__body:has(.tb-overlay--contained)) {
+        position: static;
+    }
+
     :where(.tb-menu__list, .tb-popover__panel, .tb-select__popup, .tb-select__listbox[popover], .tb-date-range__panel,
         .tb-tooltip) {
         transition: opacity var(--tb-motion-duration-fast) var(--tb-motion-easing-emphasized);
@@ -1886,6 +1903,10 @@
         outline-offset: var(--tb-focus-ring-offset);
     }
 
+    .tb-chip__label .tb-icon {
+        vertical-align: middle;
+    }
+
     .tb-chip:has(.tb-chip__remove) > .tb-chip__action {
         padding-inline-end: var(--tb-space-1);
     }
@@ -2614,17 +2635,19 @@
         text-decoration: none;
     }
 
-    /* The title's link covers the whole card, and the card's own controls sit above it. */
+    /* The title's link covers the whole card, content that is positioned included, and the card's own controls sit
+       above it. */
     .tb-card__link::after {
         content: "";
         position: absolute;
         inset: 0;
+        z-index: 1;
     }
 
     .tb-card--link :is(a[href], button, input, select, textarea, label, summary, [contenteditable],
         [tabindex]):not(.tb-card__link) {
         position: relative;
-        z-index: 1;
+        z-index: 2;
     }
 
     .tb-card--link:hover .tb-card__link {
@@ -8979,6 +9002,7 @@
     /* A filling list box takes its container's height: the label and messages keep theirs, and the options scroll in
        the rest. */
     .tb-field--fill {
+        box-sizing: border-box;
         block-size: 100%;
         min-block-size: 0;
     }
@@ -10202,12 +10226,14 @@
         font-weight: var(--tb-font-weight-medium);
     }
 
-    /* A grid's own cells only, so a grid inside a row's details keeps its own size. */
+    /* A grid's own cells only, so a grid inside a row's details keeps its own size. With the cell's 1px bottom border,
+       the padding leaves 26px in the smallest row, 30px, which is enough for a small field with its own buttons. Only
+       taller content makes a row grow. */
     .tb-table--small :is(th, td),
     .tb-data-grid--small > .tb-data-grid__scroll > .tb-data-grid__table > * > tr > :is(th, td) {
         --_tb-small-cell-height: max(1.875rem, calc(var(--tb-table-row-height, var(--tb-row-height)) - 0.75rem));
         height: var(--_tb-small-cell-height);
-        padding-block: 0;
+        padding-block: 2px 1px;
     }
 
     /* A small control is as tall as a small row, so in one it shrinks to leave a gap above and below, but no lower
@@ -12148,6 +12174,10 @@
         flex-direction: row;
     }
 
+    .tb-sortable--row > .tb-sortable__list > .tb-sortable__empty {
+        flex-grow: 1;
+    }
+
     .tb-sortable--row > .tb-sortable__list:dir(rtl) {
         --_tb-sortable-edge: -2px;
     }
@@ -12268,8 +12298,7 @@
     }
 
     .tb-sortable__empty {
-        display: flex;
-        align-items: center;
+        align-content: center;
         min-block-size: var(--tb-item-height);
         padding: var(--tb-space-1) var(--tb-space-2);
         color: var(--tb-color-text-muted);
@@ -13006,6 +13035,8 @@
         position: absolute;
         width: 1px;
         height: 1px;
+        min-width: 0;
+        min-height: 0;
         margin: -1px;
         padding: 0;
         overflow: hidden;

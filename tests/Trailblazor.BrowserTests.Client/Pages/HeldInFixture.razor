@@ -1,0 +1,60 @@
+@page "/held-in"
+
+@* Parts that scroll or clip, each ending in visually hidden text, which is absolutely positioned: only the part itself
+   may scroll to it. Then parts that fill a pane with a padding of their own, and content that has to sit in the middle
+   of its part. The page is shorter than the window, so it doesn't scroll by itself. *@
+<TbAccordion>
+    <TbAccordionItem Title="Packing list">
+        <div style="block-size: 120rem"></div>
+        <span class="tb-visually-hidden">End of the list</span>
+    </TbAccordionItem>
+</TbAccordion>
+<TbButton OnClick="() => _permit = true">Permit</TbButton>
+<TbButton OnClick="() => _photo = true">Photo</TbButton>
+
+<TbDialog @bind-Open="_permit" Title="Permit">
+    <div style="block-size: 120rem"></div>
+    <span class="tb-visually-hidden">End of the permit</span>
+</TbDialog>
+<TbDialog @bind-Open="_photo" Title="Photo">
+    <TbText>Choose a photo of the trail.</TbText>
+    <TbFileUpload Label="Trail photo" Hidden />
+</TbDialog>
+
+<TbCard Title="Creek path" Href="held-in#creek">
+    <TbText MaxLines="1">
+        @string.Join(' ', Enumerable.Repeat("The path follows the creek.", 30))
+        <span class="tb-visually-hidden">End of the path</span>
+    </TbText>
+</TbCard>
+
+<div style="display: grid; grid-template: 14rem / repeat(3, 1fr)">
+    <div data-testid="Pane">
+        <TbDataGrid TItem="string" Items="Trails" AriaLabel="Trails" KeySelector="trail => trail" Fill Class="tb-p-3">
+            <TbColumn Field="trail => trail" Title="Name" />
+        </TbDataGrid>
+    </div>
+    <div data-testid="Pane">
+        <TbTabs AriaLabel="Trip" Fill Class="tb-p-3"><TbTab Text="Trails">Pine Hollow</TbTab></TbTabs>
+    </div>
+    <div data-testid="Pane">
+        <TbListBox AriaLabel="Trail" Items="Trails" @bind-Value="_trail" Fill Class="tb-p-3" />
+    </div>
+</div>
+@foreach (var row in new[] { false, true })
+{
+    <TbSortable TItem="string" Items="_noStops" Label="Stops" Row="row">
+        <ItemTemplate>@context</ItemTemplate>
+        <EmptyContent><TbEmptyState Compact Title="No stops yet" /></EmptyContent>
+    </TbSortable>
+}
+<TbChip>Pine Hollow <TbIcon Icon="Square" Size="Size.Small" /></TbChip>
+
+@code {
+    private static readonly string[] Trails = [.. Enumerable.Range(1, 40).Select(number => $"Trail {number}")];
+    private static readonly Icon Square = new("<path d=\"M5 5h14v14H5z\" />");
+    private readonly List<string> _noStops = [];
+    private string? _trail;
+    private bool _permit;
+    private bool _photo;
+}

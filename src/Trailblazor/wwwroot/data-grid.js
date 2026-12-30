@@ -231,8 +231,9 @@ export function createDataGrid(table, waitForReorder) {
         if (grid.classList.contains('tb-data-grid--fill')) {
             const parts = [...grid.children].filter(child => ['static', 'relative', 'sticky']
                 .includes(getComputedStyle(child).position) && child.getClientRects().length > 0);
+            const { paddingBlockEnd, borderBlockEndWidth } = getComputedStyle(grid);
             const extent = Math.max(...parts.map(part => part.getBoundingClientRect().bottom))
-                - grid.getBoundingClientRect().top;
+                - grid.getBoundingClientRect().top + parseFloat(paddingBlockEnd) + parseFloat(borderBlockEndWidth);
             const least = `${extent - scroll.getBoundingClientRect().height
                 + parseFloat(getComputedStyle(scroll).minBlockSize)}px`;
             if (grid.style.getPropertyValue('--_tb-data-grid-fill-size') !== least) {

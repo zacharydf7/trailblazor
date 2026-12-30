@@ -30,7 +30,7 @@
     <div id="@PanelId" role="region" aria-labelledby="@TriggerId" inert="@(!_expanded && !FindsPanel)"
          hidden="@(FindsPanel ? "until-found" : null)" data-part="panel"
          class="tb-accordion__panel">
-        <div class="tb-accordion__clip">
+        <div data-part="content" class="tb-accordion__clip">
             @* An item in the panel belongs to an accordion of its own, or to none, never to this one. *@
             <div class="tb-accordion__body">
                 <CascadingValue TValue="TbAccordion" Value="null" IsFixed="true">@ChildContent</CascadingValue>

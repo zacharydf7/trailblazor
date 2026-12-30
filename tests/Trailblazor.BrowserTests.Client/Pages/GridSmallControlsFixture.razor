@@ -1,7 +1,7 @@
 @page "/grid-small-controls"
 
 @* A small grid and a small table whose cells hold a filled small button and small fields, the controls closest to a
-   small row's height. The first row's details and the second row's popover hold small buttons that keep the page's
+   small row's height, and in each one's second row, two lines of text. The first row's details and the second row's popover hold small buttons that keep the page's
    size, as the one outside both does. *@
 <TbButton Size="Size.Small" data-testid="reference">Reference</TbButton>
 
@@ -22,6 +22,14 @@
         <TbTemplateColumn Title="Hikers" Id="hikers">
             <CellTemplate>
                 <TbNumberField TValue="int?" Size="Size.Small" AriaLabel="@($"Hikers on {context.Name}")" />
+            </CellTemplate>
+        </TbTemplateColumn>
+        <TbTemplateColumn Title="Status" Id="status">
+            <CellTemplate>
+                @if (context.Id == 2)
+                {
+                    <div data-lines>Closed<br />until May</div>
+                }
             </CellTemplate>
         </TbTemplateColumn>
         <TbTemplateColumn Title="Gear" Id="gear">
@@ -46,6 +54,10 @@
         <tr>
             <td>Alder Hut</td>
             <td data-column="actions"><TbButton Size="Size.Small">Book Alder Hut</TbButton></td>
+        </tr>
+        <tr>
+            <td>Birch Hut</td>
+            <td data-column="status"><div data-lines>Closed<br />until May</div></td>
         </tr>
     </tbody>
 </TbTable>

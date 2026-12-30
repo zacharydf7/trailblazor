@@ -28,7 +28,8 @@ Nothing of its own. It is a native table with no keys, and links or buttons writ
 - [x] A link or button in a row scrolls clear of a sticky header when it takes focus, at any `Size` and wherever `--tb-table-sticky-top` puts it. `TableTests.Table_ShouldScrollAFocusedLinkClearOfTheHeader_WhenItLandsBehindIt`
 - [x] Items in a row's menu get no room for the header, since the menu scrolls on its own. `TableTests.Table_ShouldLeaveAMenusItemsOutOfTheHeadersRoom_WhenARowHoldsAMenu`
 - [x] In forced colors, each cell keeps the border under it, so the rows stay apart. `ForcedColorsTests.Example_ShouldKeepEachPartsBorders_WhenColorsAreForced`
-- [x] A small button in a small table's cell leaves a gap above and below it, at the comfortable and the compact density, as in a small data grid. `GridCellsTests.SmallGrid_ShouldLeaveAGapAboveAndBelowASmallControl_WhenComfortableOrCompact`, `DensityTests.Density_ShouldResizeEachPart_WhenThePageTurnsCompact`
+- [x] Two lines of text in a small table's cell don't touch the row's borders, and a row of plain text or small controls keeps the small row height. `GridCellsTests.SmallGrid_ShouldLeaveAGapAboveAndBelowItsContent_WhenComfortableOrCompact`, `DensityTests.Density_ShouldResizeEachPart_WhenThePageTurnsCompact`
+- [x] A small button in a small table's cell leaves a gap above and below it, at the comfortable and the compact density, as in a small data grid. `GridCellsTests.SmallGrid_ShouldLeaveAGapAboveAndBelowItsContent_WhenComfortableOrCompact`, `DensityTests.Density_ShouldResizeEachPart_WhenThePageTurnsCompact`
 
 ## Not applicable
 

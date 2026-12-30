@@ -128,8 +128,9 @@
                 text on screen but leaves it for screen readers. Use it for the words that explain a count or a row of
                 icons, or for the header of a column of row buttons. To hide a field's or an in-place editor's label
                 where the page already shows what it is for, set its <code>Classes</code> to
-                <code>new FieldClasses { Label = "tb-visually-hidden" }</code>. The class name is public and won't
-                change.
+                <code>new FieldClasses { Label = "tb-visually-hidden" }</code>. Give a box of your own that scrolls
+                <code>position: relative</code> if it holds such text, or the page may scroll into empty space. The
+                class name is public and won't change.
             </li>
         </ul>
         <CodeBlock Label="A question as the page's heading" Code="@QuestionHeading" />

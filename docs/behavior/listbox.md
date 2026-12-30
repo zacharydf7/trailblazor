@@ -40,6 +40,7 @@ Familiar apps: a native `<select size>`, the list panes in Windows dialogs and m
 - [x] A disabled list's options can't be chosen. `TbListBoxTests.Click_ShouldLeaveTheValue_WhenTheListboxIsDisabled`
 - [x] A read-only list keeps its value. `TbListBoxTests.Click_ShouldKeepTheValue_WhenReadOnly`
 - [x] With `Fill`, the list is as tall as its container, and the options past it scroll with the wheel or the scroll bar. `ListBoxTests.Fill_ShouldMakeTheListAsTallAsItsContainerAndScrollTheRest_WhenSet`
+- [x] With `Fill` and a padding of its own, the list still fits its container. `HeldInTests.Part_ShouldFitItsPane_WhenItFillsAndHasAPadding`
 
 ## Touch
 

@@ -43,6 +43,7 @@
     .tb-data-grid--fill {
         display: flex;
         flex-direction: column;
+        box-sizing: border-box;
         block-size: 100%;
         min-block-size: var(--_tb-data-grid-fill-size, 0);
     }

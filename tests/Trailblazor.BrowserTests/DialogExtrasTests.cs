@@ -340,21 +340,25 @@ public class DialogExtrasTests(BrowserFixture fixture) : BrowserTest(fixture)
         var dialog = page.GetByRole(AriaRole.Dialog, new() { Name = "Trail rules" });
         var done = dialog.GetByRole(AriaRole.Button, new() { Name = "Done" });
         await Expect(done).ToBeInViewportAsync();
-        // The markup of a contained TbOverlay, as an app puts over a dialog while it saves. With no positioned
-        // parent in the body, it covers the dialog.
+        // The markup of a contained TbOverlay, as an app puts over a dialog while it saves, once the user has scrolled
+        // to the end of it.
         await dialog.Locator("[data-part=body]").EvaluateAsync("""
-            body => body.append(Object.assign(document.createElement('div'),
-                { className: 'tb-overlay tb-overlay--contained', id: 'saving' }))
-            """);
-
-        var covered = await done.EvaluateAsync<bool>("""
-            done => {
-                const box = done.getBoundingClientRect();
-                return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2).id === 'saving';
+            body => {
+                body.scrollTop = body.scrollHeight;
+                body.append(Object.assign(document.createElement('div'),
+                    { className: 'tb-overlay tb-overlay--contained', id: 'saving' }));
             }
             """);
 
-        Assert.True(covered, "The Done button shows through the overlay.");
+        foreach (var button in new[] { done, dialog.Locator("[data-part=close]") })
+        {
+            Assert.True(await button.EvaluateAsync<bool>("""
+                button => {
+                    const box = button.getBoundingClientRect();
+                    return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2).id === 'saving';
+                }
+                """), "A button shows through the overlay.");
+        }
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

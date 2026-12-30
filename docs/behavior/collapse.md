@@ -28,6 +28,7 @@ Nothing of its own: the app's button handles taps.
 - [x] When it closes with focus outside it, focus stays where it is. `CollapseTests.Collapse_ShouldLeaveFocusAlone_WhenItClosesWithFocusOutsideIt`
 - [x] An open collapse inside hidden content, such as a loading [skeleton](skeleton.md) or a collapsed [splitter](splitter.md) pane, stays hidden with it. `HiddenContentTests.HiddenContent_ShouldHideAnOpenCollapse_WhenLoadingOrInACollapsedPane`
 - [x] Once open and still, it no longer clips its content, so a focus ring at its edge shows whole. `CollapseTests.Collapse_ShouldStopClippingItsContent_WhenItHasOpened`
+- [x] Visually hidden text in it doesn't make the page scroll past its content while it's closed. `ScrollingPartsTests.Stylesheets_ShouldPositionEachPart_WhenItScrollsOrClips`
 - [x] Screen readers hear the app's button as expanded or collapsed through its `aria-expanded`, which the app sets. `CollapseScenarioTests.AdvancedFilters_ShouldNarrowTheTrails_WhenOpenedAndADifficultyIsChosen`
 
 ## Not applicable

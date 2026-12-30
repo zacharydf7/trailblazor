@@ -246,6 +246,7 @@
 
     /* Filling tabs keep the list in place and give the shown panel the rest of the height, scrolling inside it. */
     .tb-tabs--fill {
+        box-sizing: border-box;
         block-size: 100%;
         min-block-size: 0;
     }

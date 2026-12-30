@@ -2,7 +2,7 @@
 
 @* Filling grids with more rows than fit: one with a pager in a fixed-height box, one in filling tabs inside a flex
    column, and some with a pager in a box too short for their rows: at each size, under a filter row, keeping five
-   rows, and above actions. *@
+   rows inside a padding and a border, and above actions. *@
 <div data-testid="Box" style="block-size: 16rem">
     <TbDataGrid TItem="string" Items="Trails" AriaLabel="Paged trails" KeySelector="trail => trail" Fill PageSize="30">
         <TbColumn Field="trail => trail" Title="Name" />
@@ -37,7 +37,7 @@
 </div>
 <div style="block-size: 6rem; overflow: auto; --tb-data-grid-fill-min-rows: 5">
     <TbDataGrid TItem="string" Items="Trails" AriaLabel="Five short trails" KeySelector="trail => trail" Fill
-                PageSize="30">
+                PageSize="30" Style="padding: 1rem; border: 2px solid">
         <TbColumn Field="trail => trail" Title="Name" />
     </TbDataGrid>
 </div>

@@ -322,7 +322,7 @@ public class GridCellsTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task SmallGrid_ShouldLeaveAGapAboveAndBelowASmallControl_WhenComfortableOrCompact(string browser)
+    public async Task SmallGrid_ShouldLeaveAGapAboveAndBelowItsContent_WhenComfortableOrCompact(string browser)
     {
         var page = await OpenAsync(browser, "/grid-small-controls");
 
@@ -336,6 +336,8 @@ public class GridCellsTests(BrowserFixture fixture) : BrowserTest(fixture)
                 ("tr[data-key='1'] td[data-column=note]", "[data-part=control]"),
                 ("tr[data-key='1'] td[data-column=hikers]", "[data-part=control]"),
                 ("[aria-label=Huts] td[data-column=actions]", "button"),
+                ("tr[data-key='2'] td[data-column=status]", "[data-lines]"),
+                ("[aria-label=Huts] td[data-column=status]", "[data-lines]"),
             })
             {
                 var gaps = await page.Locator(cell).EvaluateAsync<double[]>(

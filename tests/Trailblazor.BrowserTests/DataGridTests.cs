@@ -551,7 +551,7 @@ public class DataGridTests(BrowserFixture fixture) : DataGridKeysTests(fixture)
         var page = await OpenAsync(browser, "/data-grid-fill");
 
         // At each size, and under a filter row, the rows' box keeps its header and three rows, or the rows the app
-        // asks for, the pager sits below them, and the container scrolls to it.
+        // asks for, the pager sits below them, inside the grid's own padding and border, and the container scrolls to it.
         foreach (var (grid, rows) in new[] { ("Small short trails", 3), ("Medium short trails", 3),
             ("Large short trails", 3), ("Filtered short trails", 3), ("Five short trails", 5),
             ("Short trails above actions", 3) })
@@ -569,7 +569,10 @@ public class DataGridTests(BrowserFixture fixture) : DataGridKeysTests(fixture)
 
                     holder.scrollTop = holder.scrollHeight;
                     const pager = grid.querySelector('[data-part=pager]').getBoundingClientRect();
+                    const { paddingBottom, borderBottomWidth } = getComputedStyle(grid);
+                    const edge = parseFloat(paddingBottom) + parseFloat(borderBottomWidth);
                     return [Math.abs(box.getBoundingClientRect().height - head - rows * row) < 1,
+                        pager.bottom <= grid.getBoundingClientRect().bottom - edge + 1,
                         pager.top >= box.getBoundingClientRect().bottom - 1,
                         holder.scrollHeight > holder.clientHeight,
                         pager.bottom <= holder.getBoundingClientRect().bottom + 1].join(' ')
@@ -577,7 +580,7 @@ public class DataGridTests(BrowserFixture fixture) : DataGridKeysTests(fixture)
                 }
                 """, rows);
 
-            Assert.True(layout.StartsWith("true true true true ", StringComparison.Ordinal), $"{grid}: {layout}");
+            Assert.True(layout.StartsWith("true true true true true ", StringComparison.Ordinal), $"{grid}: {layout}");
         }
 
         // A grid that is a flex item, as in a full dialog's body, stops shrinking there, so its pager stays inside it

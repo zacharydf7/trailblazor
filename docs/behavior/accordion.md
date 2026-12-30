@@ -37,6 +37,7 @@ Familiar apps: FAQ pages, settings pages with collapsible sections, the sections
 - [x] Focus stays on the header when its item opens or closes. `TbAccordionItem.razor`
 - [x] Tab reaches every enabled header, and an item's actions after its header. `AccordionTests.AccordionItem_ShouldReachItsActionsAfterItsHeaderButLeaveThemToTab_WhenItHasHeaderActions`
 - [x] A closed panel's content can't be reached. `TbAccordionTests.Render_ShouldLinkEachHeaderButtonToItsHiddenRegion_WhenCollapsed`
+- [x] Visually hidden text in a closed panel doesn't make the page scroll past its content. `HeldInTests.Accordion_ShouldLeaveThePageItsHeight_WhenAClosedPanelEndsInHiddenText`
 - [x] An open panel inside hidden content, such as a loading [skeleton](skeleton.md) or a collapsed [splitter](splitter.md) pane, stays hidden with it. `HiddenContentTests.HiddenContent_ShouldHideAnOpenAccordionsPanel_WhenLoadingOrInACollapsedPane`
 - [x] A focused header shows a focus ring. `trailblazor.css`
 - [x] An item with an `Error`, or with `Invalid` set, describes its header by that message, or by "Has errors", while the header's name stays its title, so a closed item still says it needs attention. The header takes the danger color and a warning mark before the chevron, and both go when the error is cleared. `TbAccordionTests.Error_ShouldDescribeTheItemWithoutRenamingIt_WhenAnItemHasOne`, `TbAccordionTests.Error_ShouldFollowTheItem_WhenItIsSetInvalidOrCleared`, `AccordionTests.Error_ShouldDescribeTheHeaderAndTakeTheDangerTone_WhenAnItemHasOne`
