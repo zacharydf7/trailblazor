@@ -1091,7 +1091,8 @@
                             or from the row's More actions menu, and refuses one that's off or loading for the row;
                             bUnit has no layout, so there every action shows as a button.
                             <code>RowActionsAsync(row)</code> lists the row's actions with the labels they show, a
-                            <code>LoadingLabel</code> while an action loads, and whether each is off or loading.
+                            <code>LoadingLabel</code> while an action loads, whether each is off or loading, and its
+                            <code>DisabledReason</code>.
                             With <code>NewItem</code>
                             and <code>OnRowAdd</code>, or <code>NewItem</code> and <code>OnBatchSave</code> in a grid
                             that edits in batches, <code>AddRowAsync</code> presses Add row, and <code>NewRow</code> is

@@ -301,7 +301,7 @@
             box-shadow var(--tb-motion-duration-fast) var(--tb-motion-easing-standard);
     }
 
-    .tb-tabs__tab:hover:not(:disabled) {
+    .tb-tabs__tab:hover:not(:disabled, [aria-disabled="true"]) {
         color: var(--tb-color-text);
     }
 
@@ -310,7 +310,7 @@
     }
 
     /* Outranks hover; a selected soft or filled pill keeps its fill's text color for contrast, beside the mark. */
-    .tb-tabs__tab.tb-tabs__tab--error:not(:disabled) {
+    .tb-tabs__tab.tb-tabs__tab--error:not(:disabled, [aria-disabled="true"]) {
         color: var(--tb-color-danger-text);
     }
 
@@ -344,8 +344,8 @@
         border-radius: var(--tb-radius-full);
     }
 
-    .tb-tabs--soft > .tb-tabs__list > .tb-tabs__tab:hover:not(:disabled, [aria-selected="true"]),
-    .tb-tabs--filled > .tb-tabs__list > .tb-tabs__tab:hover:not(:disabled, [aria-selected="true"]) {
+    :is(.tb-tabs--soft, .tb-tabs--filled) > .tb-tabs__list
+        > .tb-tabs__tab:hover:not(:disabled, [aria-disabled="true"], [aria-selected="true"]) {
         background: var(--tb-color-hover);
     }
 
@@ -535,7 +535,7 @@
         }
     }
 
-    .tb-tabs__tab:disabled {
+    .tb-tabs__tab:is(:disabled, [aria-disabled="true"]) {
         color: var(--tb-color-text-disabled);
         cursor: default;
     }

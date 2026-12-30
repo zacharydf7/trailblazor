@@ -93,8 +93,7 @@
     private string? TimedName => !RendererInfo.IsInteractive || Disabled || Commits is null ? null
         : Telemetry.Timed(TelemetryName);
 
-    private string? ShownDescription => Disabled && !string.IsNullOrWhiteSpace(DisabledReason) ? DisabledReason
-        : Description;
+    private string? ShownDescription => TbMenuItem.DescriptionOf(Disabled, DisabledReason, Description);
 
     private string DescriptionId => field ??= $"tb-menu-item-{ElementIds.For(Services).Next()}-description";
 

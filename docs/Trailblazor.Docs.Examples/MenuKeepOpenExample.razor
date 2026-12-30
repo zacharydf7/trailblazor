@@ -8,6 +8,8 @@
             <TbMenuRadioItem Value="@("distance")" KeepOpen>Distance</TbMenuRadioItem>
             <TbMenuRadioItem Value="@("rating")" KeepOpen>Rating</TbMenuRadioItem>
         </TbMenuRadioGroup>
+        <TbMenuSeparator />
+        <TbMenuItem KeepOpen OnClick="() => _openNow = _dogs = false">Clear filters</TbMenuItem>
     </TbMenu>
     <output aria-label="Filter state">@(_openNow ? "open now " : "")@(_dogs ? "dogs " : "")by @_sort</output>
 </TbStack>

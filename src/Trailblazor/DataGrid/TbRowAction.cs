@@ -36,6 +36,13 @@ public sealed class TbRowAction<TItem> : ComponentBase, IDisposable
     [Parameter]
     public Func<TItem, bool>? Disabled { get; set; }
 
+    /// <summary>Why the action is off in a row, such as <c>hike => $"{hike.Name} is archived."</c>, read only for the
+    /// rows <see cref="Disabled"/> turns it off in; null gives no reason. The row's button shows it in a tooltip and is
+    /// described by it, as with a button's <c>DisabledReason</c>, and the arrow keys then reach that button. In the
+    /// row's menu it shows under the action's text.</summary>
+    [Parameter]
+    public Func<TItem, string?>? DisabledReason { get; set; }
+
     /// <summary>Shows the action only in the rows it returns true for. Like <see cref="Disabled"/>, it is read when a
     /// row draws.</summary>
     [Parameter]
@@ -63,6 +70,9 @@ public sealed class TbRowAction<TItem> : ComponentBase, IDisposable
 
     internal bool IsDisabledFor(TItem item) => Disabled?.Invoke(item) ?? false;
 
+    internal string? ReasonFor(TItem item) => IsDisabledFor(item)
+        && DisabledReason?.Invoke(item) is { } reason && !string.IsNullOrWhiteSpace(reason) ? reason : null;
+
     internal bool IsLoadingFor(TItem item) => Loading?.Invoke(item) ?? false;
 
     internal string LabelFor(TItem item) => IsLoadingFor(item) ? LoadingLabel ?? Label : Label;
@@ -87,8 +97,8 @@ public sealed class TbRowAction<TItem> : ComponentBase, IDisposable
             throw new InvalidOperationException($"{nameof(TbRowAction<>)} needs a {nameof(Label)}.");
         }
 
-        object shown = (Label, Icon, Tone, Disabled?.Method, Visible?.Method, Loading?.Method, LoadingLabel,
-            TelemetryName);
+        object shown = (Label, Icon, Tone, Disabled?.Method, DisabledReason?.Method, Visible?.Method, Loading?.Method,
+            LoadingLabel, TelemetryName);
         if (!shown.Equals(_shown))
         {
             _shown = shown;

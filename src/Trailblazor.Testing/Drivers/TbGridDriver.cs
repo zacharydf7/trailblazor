@@ -284,8 +284,8 @@ public sealed class TbGridDriver
     }
 
     /// <summary>The actions of the row <paramref name="row"/> matches, in the order its <c>TbActionColumn</c> shows
-    /// them, its buttons and then its More actions menu, each with the label it shows and whether it is off or loading.
-    /// bUnit has no layout, so there every action shows as a button.</summary>
+    /// them, its buttons and then its More actions menu, each with the label it shows, whether it is off or loading, and
+    /// its <c>DisabledReason</c>. bUnit has no layout, so there every action shows as a button.</summary>
     public async Task<IReadOnlyList<RowActionInfo>> RowActionsAsync(GridRowMatch row)
     {
         await ShowRowAsync(row);
@@ -302,7 +302,11 @@ public sealed class TbGridDriver
         return found;
 
         static RowActionInfo Info(IElement action) => new(LabelOf(action) ?? "", action.HasAttribute("data-disabled"),
-            action.HasAttribute("data-loading"));
+            action.HasAttribute("data-loading"))
+        {
+            // A button holds the reason beside its label, and a menu's item shows it as its description.
+            DisabledReason = action.QuerySelector("[data-part=reason], [data-part=description]")?.TextContent,
+        };
     }
 
     private IEnumerable<IElement> Actions(GridRowMatch row) =>

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.Options;
 
 namespace Trailblazor;
 
@@ -9,6 +10,9 @@ internal sealed class TabHeader : ComponentBase
 {
     [Parameter, EditorRequired]
     public TbTab Tab { get; set; } = null!;
+
+    [Inject]
+    private IOptions<TrailblazorOptions> Options { get; set; } = null!;
 
     internal void Refresh() => StateHasChanged();
 
@@ -41,6 +45,11 @@ internal sealed class TabHeader : ComponentBase
         if (Tab.HasError)
         {
             builder.AddContent(7, ErrorMark.For(Tab.ErrorText));
+        }
+
+        if (Tab.ShowsReason)
+        {
+            builder.AddContent(8, TbButtonBase.ReasonOf(Tab.ReasonId, Tab.DisabledReason, Options.Value.Tooltips));
         }
 
         // A tab can't hold a button, so the mark serves the pointer, and the keys in aria-keyshortcuts the keyboard.

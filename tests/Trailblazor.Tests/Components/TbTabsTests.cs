@@ -1,6 +1,7 @@
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
 
@@ -278,6 +279,64 @@ public class TbTabsTests : BunitContext
         Assert.True(tabs[0].HasAttribute("disabled"));
         Assert.Equal(["-1", "0", "-1"], tabs.Select(tab => tab.GetAttribute("tabindex")));
     }
+
+    [Fact]
+    public async Task DisabledReason_ShouldDescribeTheTabAndLetItTakeFocusButNotBeSelected_WhenDisabled()
+    {
+        var raised = new List<string>();
+        var cut = RenderReasoned([true, false], raised);
+        var tabs = cut.Tb().Tabs();
+
+        var history = cut.FindAll("[role=tab]")[0];
+        Assert.Equal((false, "true", "-1"), (history.HasAttribute("disabled"), history.GetAttribute("aria-disabled"),
+            history.GetAttribute("tabindex")));
+        Assert.Equal("Publish the trail first.",
+            cut.Find($"[id='{history.GetAttribute("aria-describedby")}']").TextContent);
+        Assert.Equal(["History", "Photos"], tabs.Tabs);
+        Assert.True(tabs.IsDisabled("History"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => tabs.SelectAsync("History"));
+        Assert.Empty(raised);
+        Assert.Equal("Photos", tabs.Selected);
+    }
+
+    [Fact]
+    public async Task DisabledReason_ShouldNotShow_WhenTheTabTurnsOn()
+    {
+        var raised = new List<string>();
+        var cut = RenderReasoned([true, false], raised);
+
+        cut.Render(parameters => parameters.Add(tabs => tabs.ChildContent, Reasoned([false, false], raised)));
+
+        Assert.Empty(cut.FindAll("[data-part=reason]"));
+        await cut.Tb().Tabs().SelectAsync("History");
+        Assert.Equal(["selected 0", "clicked"], raised);
+    }
+
+    [Fact]
+    public void Render_ShouldMakeATabWithAReasonReachable_WhenEveryTabIsDisabled()
+    {
+        var cut = RenderReasoned([true, true], []);
+
+        Assert.Equal(["0", "-1"], cut.FindAll("[role=tab]").Select(tab => tab.GetAttribute("tabindex")));
+    }
+
+    // The first tab gives a reason, and the second, which starts out selected, doesn't.
+    private IRenderedComponent<TbTabs> RenderReasoned(bool[] disabled, List<string> raised) =>
+        Render<TbTabs>(parameters => parameters.Add(tabs => tabs.ActiveIndex, 1)
+            .Add(tabs => tabs.ActiveIndexChanged, (int index) => raised.Add($"selected {index}"))
+            .Add(tabs => tabs.ChildContent, Reasoned(disabled, raised)));
+
+    private static RenderFragment Reasoned(bool[] disabled, List<string> raised) => builder =>
+    {
+        builder.OpenComponent<TbTab>(0);
+        builder.AddAttribute(1, nameof(TbTab.Text), "History");
+        builder.AddAttribute(2, nameof(TbTab.Disabled), disabled[0]);
+        builder.AddAttribute(3, nameof(TbTab.DisabledReason), "Publish the trail first.");
+        builder.AddAttribute(4, nameof(TbTab.OnClick),
+            EventCallback.Factory.Create<MouseEventArgs>(raised, () => raised.Add("clicked")));
+        builder.CloseComponent();
+        AddTab(builder, 10, "Photos", "Photos panel", disabled[1]);
+    };
 
     [Fact]
     public void Render_ShouldRenderNoPanel_WhenATabHasNoContent()

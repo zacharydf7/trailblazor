@@ -2,21 +2,24 @@
 @inherits TbComponentBase
 
 @code {
-    // The reason's span is hidden so it stays out of the button's name; aria-describedby still reads hidden text. The
-    // tooltip goes inside the button, which is its anchor, so the button is never wrapped and keeps its focus and its
-    // place in the layout. Screen readers hear the reason as the description, so the tooltip is hidden from them.
-    private RenderFragment Reason => @<text>
-        @if (ShowsReason)
+    private RenderFragment? Reason =>
+        ShowsReason ? ReasonOf(ReasonId, DisabledReason, TipsReason ? Tooltips : null, TipName) : null;
+
+    // Why a control is off, inside the control. The reason's span is hidden so it stays out of the control's name;
+    // aria-describedby still reads hidden text. With tooltip settings, a tooltip goes inside the control too, so the
+    // control is never wrapped and keeps its focus and its place in the layout; tooltip.js finds it by the control's
+    // class, which must be in its list. Screen readers hear the reason as the description, so the tooltip is hidden
+    // from them.
+    internal static RenderFragment ReasonOf(string id, string? reason, TooltipSettings? tooltips,
+        string? name = null) => @<text>
+        <span id="@id" hidden data-part="reason">@reason</span>
+        @if (tooltips is not null)
         {
-            <span id="@ReasonId" hidden data-part="reason">@DisabledReason</span>
-        }
-        @if (TipsReason)
-        {
-            <span id="@ReasonTipId" popover="manual" role="tooltip" data-part="tooltip" aria-hidden="true"
+            <span id="@(id + "-tip")" popover="manual" role="tooltip" data-part="tooltip" aria-hidden="true"
                   data-placement="@Anchors.Side(Placement.Top)" data-align="@Anchors.Align(PlacementAlign.Center)"
-                  data-offset="6" data-show-delay="@Milliseconds(Tooltips.ShowDelay)"
-                  data-hide-delay="@Milliseconds(Tooltips.HideDelay)" class="tb-tooltip">
-                @TipLines(TipName, DisabledReason)
+                  data-offset="6" data-show-delay="@Milliseconds(tooltips.ShowDelay)"
+                  data-hide-delay="@Milliseconds(tooltips.HideDelay)" class="tb-tooltip">
+                @TipLines(name, reason)
             </span>
         }
     </text>;

@@ -44,8 +44,8 @@ public sealed class TbMenuDriver
     /// <summary>Clicks the item with this name, through the submenus named before it, as in
     /// <c>ChooseAsync("Export", "PDF")</c>. A checkbox or radio item is clicked the same way, and a link item also
     /// takes the test's <c>NavigationManager</c> to its address, unless it opens in a new tab. An open menu closes once
-    /// the item's handler has started, unless the item has <c>KeepOpen</c>. Throws for a disabled menu or item, a name
-    /// the menu doesn't have, or a button item on a static page, where only links work.</summary>
+    /// the item's handler has started, unless the item has <c>KeepOpen</c>. Throws for a disabled menu, submenu or
+    /// item, a name the menu doesn't have, or a button item on a static page, where only links work.</summary>
     public async Task ChooseAsync(params string[] path)
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
@@ -106,9 +106,9 @@ public sealed class TbMenuDriver
 
     internal static Task ClickAsync(IElement trigger, IElement item)
     {
-        if (item.GetAttribute("aria-disabled") == "true")
+        if (WayTo(item).FirstOrDefault(step => step.GetAttribute("aria-disabled") == "true") is { } off)
         {
-            throw new InvalidOperationException($"The menu item \"{Choices.NameOf(item)}\" is disabled.");
+            throw new InvalidOperationException($"The menu item \"{Choices.NameOf(off)}\" is disabled.");
         }
 
         if (trigger.HasAttribute("data-static") && item.TagName != "A")
@@ -118,6 +118,17 @@ public sealed class TbMenuDriver
         }
 
         return item.ClickAsync(new MouseEventArgs { Detail = 1 });
+    }
+
+    // The item, and those that open the submenus it's in, since what a disabled one holds can't be chosen.
+    private static IEnumerable<IElement> WayTo(IElement item)
+    {
+        yield return item;
+        for (var submenu = item.Closest(".tb-submenu"); submenu is not null;
+            submenu = submenu.ParentElement?.Closest(".tb-submenu"))
+        {
+            yield return submenu.QuerySelector("[data-part=submenu-trigger]")!;
+        }
     }
 
     // The script tells the menu it opened or closed.

@@ -1,1 +1,3 @@
 #nullable enable
+Trailblazor.Testing.Playwright.RowActionInfo.DisabledReason.get -> string?
+Trailblazor.Testing.Playwright.RowActionInfo.DisabledReason.init -> void

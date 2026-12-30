@@ -51,8 +51,9 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
     internal static readonly string[] Labeled =
         ["Trailblazor.TbToolbarButton", "Trailblazor.TbMenu", "Trailblazor.TbPopover", "Trailblazor.TbPopconfirm"];
 
-    // A menu's or popover's trigger shows its Icon beside a Label, so the label still names it.
-    private static readonly string[] IconBesideLabel = ["Trailblazor.TbMenu", "Trailblazor.TbPopover"];
+    // A menu's, popover's or popconfirm's trigger shows its Icon beside a Label, so the label still names it.
+    private static readonly string[] IconBesideLabel =
+        ["Trailblazor.TbMenu", "Trailblazor.TbPopover", "Trailblazor.TbPopconfirm"];
 
     // An id lets a TbLabel elsewhere name the field's native input. Other attributes written on a field go on its
     // wrapper, not its input, so they don't name it.

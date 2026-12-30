@@ -16,12 +16,13 @@
     else if (Icon is { } icon && string.IsNullOrWhiteSpace(Label))
     {
         <TbIconButton Icon="icon" AriaLabel="@(AriaLabel ?? "")" Variant="TriggerVariant" Size="TriggerSize"
-                      Disabled="Disabled" @attributes="TriggerAttributes" />
+                      Disabled="Disabled" DisabledReason="@(Disabled ? DisabledReason : null)"
+                      @attributes="TriggerAttributes" />
     }
     else if (!string.IsNullOrWhiteSpace(Label))
     {
         <TbButton Variant="TriggerVariant" Size="TriggerSize" Disabled="Disabled" StartIcon="Icon"
-                  @attributes="TriggerAttributes">
+                  DisabledReason="@(Disabled ? DisabledReason : null)" @attributes="TriggerAttributes">
             @Label
         </TbButton>
     }
@@ -180,6 +181,12 @@
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>Why the trigger is off, shown in a tooltip and read as its description, as a button's
+    /// <c>DisabledReason</c> is. It applies only while the popover is <see cref="Disabled"/>, and only to the built-in
+    /// trigger, not a <see cref="Trigger"/> of your own; while it applies, the trigger stays a tab stop.</summary>
+    [Parameter]
+    public string? DisabledReason { get; set; }
+
     /// <summary>Whether the panel is open. Bind it with <c>@bind-Open</c> to open or close it from code.</summary>
     [Parameter]
     public bool Open { get; set; }
@@ -256,12 +263,17 @@
             var attributes = new Dictionary<string, object>
             {
                 ["id"] = TriggerId,
-                ["popovertarget"] = PanelId,
                 ["aria-haspopup"] = "dialog",
                 ["aria-controls"] = PanelId,
                 ["aria-expanded"] = "false",
                 ["data-part"] = "trigger",
             };
+            // A trigger off with a reason isn't natively disabled, so popovertarget would still open the panel.
+            if (!Disabled)
+            {
+                attributes["popovertarget"] = PanelId;
+            }
+
             // A static page never runs the script, so tests know not to wait for it; popovertarget still opens it.
             if (AssignedRenderMode is null && !RendererInfo.IsInteractive)
             {

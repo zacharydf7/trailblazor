@@ -4,7 +4,8 @@ namespace Trailblazor;
 public sealed record PopoverTrigger
 {
     /// <summary>The attributes for the button that opens the popover: its id (the id given to the
-    /// <see cref="TbPopover"/>, if any), popovertarget and ARIA state. Put them on it as
+    /// <see cref="TbPopover"/>, if any), ARIA state, and popovertarget, or <c>disabled</c> when the
+    /// popover is disabled. Put them on it as
     /// <c>@attributes="context.Attributes"</c>.</summary>
     public required IReadOnlyDictionary<string, object> Attributes { get; init; }
 }

@@ -305,6 +305,29 @@ public class TbNavMenuTests : BunitContext
         await Assert.ThrowsAsync<InvalidOperationException>(() => cut.Tb().NavMenu().FollowAsync("Reports"));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void DisabledReason_ShouldDescribeALinkAndAGroup_WhenTheyAreDisabled(bool disabled)
+    {
+        const string reason = "Ask an admin for access.";
+        var cut = Render<TbNavMenu>(parameters => parameters
+            .AddChildContent<TbNavLink>(link => link.Add(l => l.Href, "reports").Add(l => l.Disabled, disabled)
+                .Add(l => l.DisabledReason, reason).AddUnmatched("aria-describedby", "note").AddChildContent("Reports"))
+            .AddChildContent<TbNavGroup>(group => group.Add(g => g.Text, "Admin").Add(g => g.Disabled, disabled)
+                .Add(g => g.DisabledReason, reason)));
+
+        var link = cut.Find("[data-part=link]");
+        var toggle = cut.Find("[data-part=group-toggle]");
+        var reasons = cut.FindAll("[data-part=reason]");
+        Assert.Equal(disabled ? [reason, reason] : [], reasons.Select(each => each.TextContent));
+        Assert.Equal((disabled ? $"note {reasons[0].Id}" : "note", disabled ? reasons[1].Id : null),
+            (link.GetAttribute("aria-describedby"), toggle.GetAttribute("aria-describedby")));
+        Assert.Equal(disabled ? 2 : 0, cut.FindAll("[role=tooltip]").Count);
+        // The reason isn't part of either name.
+        Assert.Equal(["Reports", "Admin"], [Choices.NameOf(link), Choices.NameOf(toggle)]);
+    }
+
     [Fact]
     public async Task OnClick_ShouldRun_WhenTheLinkIsFollowed()
     {

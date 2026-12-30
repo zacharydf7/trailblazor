@@ -4,10 +4,19 @@
 
 <button @attributes="AdditionalAttributes" type="button" role="menuitemradio" tabindex="-1" style="@Style"
         aria-checked="@(Chosen ? "true" : "false")" aria-disabled="@(Disabled ? "true" : null)"
-        data-keep-open="@(KeepOpen ? "" : null)"
-        class="@ClassNames.Join("tb-menu__item", Classes?.Item, Class)" @onclick="ChooseAsync">
+        aria-describedby="@DescribedBy" aria-keyshortcuts="@KeyShortcuts" data-keep-open="@(KeepOpen ? "" : null)"
+        class="@ClassNames.Join("tb-menu__item", Classes?.Item, Class)"
+        data-tb-telemetry="@TimedName" @onclick="ChooseAsync">
     <span data-part="indicator" class="@ClassNames.Join("tb-menu__indicator", Classes?.Indicator)"></span>
-    <span data-part="label" class="@Classes?.Label">@ChildContent</span>
+    @if (Icon is { } icon)
+    {
+        <TbIcon Icon="icon" Size="Size.Small" Class="@Classes?.Icon" data-part="icon" />
+    }
+    @TbMenuItem.Text(ChildContent, Classes, ShownDescription, ShownDescription is null ? null : DescriptionId)
+    @if (Shortcut is not null)
+    {
+        @TbMenuItem.Keycaps(Shortcut)
+    }
 </button>
 
 @code {
@@ -27,9 +36,30 @@
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>An icon before the text.</summary>
+    [Parameter]
+    public Icon? Icon { get; set; }
+
+    /// <summary>A line of muted text under the item's text, such as what the choice does. Screen readers hear it as
+    /// the item's description, after its name, so the item is still found by its text alone.</summary>
+    [Parameter]
+    public string? Description { get; set; }
+
+    /// <summary>The keys that choose the item, written as <see cref="TbKbd.Keys"/> are, such as
+    /// <c>"Mod+1"</c>. The item shows them at its end and tells screen readers through <c>aria-keyshortcuts</c>; it
+    /// doesn't listen for them, so pair it with a <see cref="TbHotkey"/> that does.</summary>
+    [Parameter]
+    public string? Shortcut { get; set; }
+
     /// <summary>Keeps the item in the menu but stops it from being chosen.</summary>
     [Parameter]
     public bool Disabled { get; set; }
+
+    /// <summary>Why the item is off, shown in place of its <see cref="Description"/> line and read as its
+    /// description. It applies only while the item is <see cref="Disabled"/>, so it can stay set after the item is
+    /// enabled again.</summary>
+    [Parameter]
+    public string? DisabledReason { get; set; }
 
     /// <summary>Keeps the menu open when the item is chosen, by a click, Enter or Space, so other items can be set
     /// next, as in a filter menu. Escape, Tab or a click outside closes it.</summary>
@@ -47,6 +77,20 @@
 
     private ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
 
+    // As in TbMenuItem: an item outside a menu or disabled isn't timed.
+    private string? TimedName => !RendererInfo.IsInteractive || Disabled || Commits is null ? null
+        : Telemetry.Timed(TelemetryName);
+
+    private string? ShownDescription => TbMenuItem.DescriptionOf(Disabled, DisabledReason, Description);
+
+    private string DescriptionId => field ??= $"tb-menu-item-{ElementIds.For(Services).Next()}-description";
+
+    private string? DescribedBy => ClassNames.Joined([AdditionalAttributes?.GetValueOrDefault("aria-describedby")
+        as string, ShownDescription is null ? null : DescriptionId], " ");
+
+    private string? KeyShortcuts => ClassNames.Joined([AdditionalAttributes?.GetValueOrDefault("aria-keyshortcuts")
+        as string, Shortcut is null ? null : KeyShortcut.Aria(Shortcut)], " ");
+
     [CascadingParameter]
     private IMenuRadioGroup? Group { get; set; }
 
@@ -60,6 +104,8 @@
             throw new InvalidOperationException($"{nameof(TbMenuRadioItem<TValue>)} must be inside a "
                 + $"{nameof(TbMenuRadioGroup<TValue>)} its value fits.");
         }
+
+        KeyShortcut.Check(Shortcut, nameof(TbMenuRadioItem<TValue>));
     }
 
     private Task ChooseAsync()

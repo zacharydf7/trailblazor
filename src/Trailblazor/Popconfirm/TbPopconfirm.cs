@@ -20,11 +20,12 @@ public partial class TbPopconfirm
     public string? Label { get; set; }
 
     /// <summary>The icon trigger's accessible name, which screen readers read and which is never shown. Required
-    /// with an <see cref="Icon"/>.</summary>
+    /// with an <see cref="Icon"/> and no <see cref="Label"/>.</summary>
     [Parameter]
     public string? AriaLabel { get; set; }
 
-    /// <summary>Shows an icon button as the trigger instead of a text button.</summary>
+    /// <summary>The trigger's icon. It shows before the <see cref="Label"/>, or, without a label, makes the trigger
+    /// an icon button named by <see cref="AriaLabel"/>.</summary>
     [Parameter]
     public Icon? Icon { get; set; }
 
@@ -83,6 +84,13 @@ public partial class TbPopconfirm
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>Why the trigger is off, shown in a tooltip and read as its description, as a button's
+    /// <c>DisabledReason</c> is. It applies only while the popconfirm is <see cref="Disabled"/>, and only to the
+    /// built-in trigger, not a <see cref="Trigger"/> of your own; while it applies, the trigger stays a tab stop.
+    /// </summary>
+    [Parameter]
+    public string? DisabledReason { get; set; }
+
     /// <summary>Whether the confirmation is open. Bind it with <c>@bind-Open</c> to open it from code.</summary>
     [Parameter]
     public bool Open { get; set; }
@@ -99,6 +107,12 @@ public partial class TbPopconfirm
     /// <summary>Runs when the user cancels: with the cancel button, Escape, or by clicking or tabbing away.</summary>
     [Parameter]
     public EventCallback OnCancel { get; set; }
+
+    /// <summary>Sets up the popconfirm's script when its trigger is first focused, pointed at or clicked, or it is
+    /// opened from code, not when it first renders. That saves a call to the browser for each popconfirm in a long
+    /// list, such as a delete button on every row.</summary>
+    [Parameter]
+    public bool AttachOnFirstUse { get; set; }
 
     /// <summary>A label this confirmation's use is counted under, such as <c>"delete-trail"</c>, so the app can see
     /// how often people confirm and cancel through the <c>Trailblazor</c> meter. It names what the confirmation asks,
@@ -139,10 +153,11 @@ public partial class TbPopconfirm
             throw new InvalidOperationException($"{nameof(TbPopconfirm)} needs a {nameof(Title)}.");
         }
 
-        if (Trigger is null && Icon is not null && string.IsNullOrWhiteSpace(AriaLabel))
+        if (Trigger is null && Icon is not null && string.IsNullOrWhiteSpace(Label)
+            && string.IsNullOrWhiteSpace(AriaLabel))
         {
-            throw new InvalidOperationException($"{nameof(TbPopconfirm)} with an {nameof(Icon)} needs an "
-                + $"{nameof(AriaLabel)}, which names the icon button; {nameof(Label)} is for a text trigger.");
+            throw new InvalidOperationException($"{nameof(TbPopconfirm)} with an {nameof(Icon)} needs a "
+                + $"{nameof(Label)} to show beside it, or an {nameof(AriaLabel)} to name the icon button.");
         }
 
         if (Trigger is null && Icon is null && string.IsNullOrWhiteSpace(Label))

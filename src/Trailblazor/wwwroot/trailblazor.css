@@ -1196,7 +1196,7 @@
        keeping to one line, and breaks a long ID to fit. */
     .tb-text > .tb-tooltip,
     .tb-data-grid__text > .tb-tooltip,
-    .tb-button--reason > .tb-tooltip,
+    :is(.tb-button--reason, .tb-nav-menu__link--reason, .tb-tabs__tab--reason) > .tb-tooltip,
     .tb-error-mark > .tb-tooltip {
         font-family: var(--tb-font-family);
         font-style: normal;
@@ -6152,8 +6152,8 @@
         color: inherit;
     }
 
-    /* The tooltip of a button's reason sits inside the button, so it doesn't show the button's cursor. */
-    .tb-button--reason > .tb-tooltip,
+    /* The tooltip of a control's reason sits inside the control, so it doesn't show the control's cursor. */
+    :is(.tb-button--reason, .tb-nav-menu__link--reason, .tb-tabs__tab--reason) > .tb-tooltip,
     .tb-error-mark > .tb-tooltip {
         cursor: default;
     }

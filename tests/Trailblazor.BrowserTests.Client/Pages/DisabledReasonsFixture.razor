@@ -1,0 +1,47 @@
+@page "/disabled-reasons"
+
+@* Each control here that's off says why, beside others of its kind that are on. *@
+<TbMenubar AriaLabel="Trail editor">
+    <TbMenu Label="File">
+        <TbSubMenu Label="Export" Disabled DisabledReason="Save the trail first.">
+            <TbMenuItem OnClick='() => _done = "exported"'>GPX</TbMenuItem>
+        </TbSubMenu>
+        <TbSubMenu Label="Share">
+            <TbMenuItem>Email</TbMenuItem>
+        </TbSubMenu>
+    </TbMenu>
+    <TbMenu Label="Edit">
+        <TbMenuItem>Undo</TbMenuItem>
+    </TbMenu>
+</TbMenubar>
+
+<TbTabs AriaLabel="Trail" Reorderable OnReorder='_ => _done = "moved"'>
+    <TbTab Text="Overview">An easy loop.</TbTab>
+    <TbTab Text="History" Disabled DisabledReason="Publish the trail first."
+           OnClick='() => _done = "clicked"'>No changes yet.</TbTab>
+    <TbTab Text="Photos">Three photos.</TbTab>
+</TbTabs>
+
+<TbNavMenu>
+    <TbNavLink Href="reports" Disabled DisabledReason="Ask an admin for access.">Reports</TbNavLink>
+    <TbNavGroup Text="Admin" Disabled DisabledReason="Only admins can open this.">
+        <TbNavLink Href="users">Users</TbNavLink>
+    </TbNavGroup>
+</TbNavMenu>
+
+<TbDataGrid TItem="string" Items="_hikes" AriaLabel="Hikes" KeySelector="hike => hike">
+    <TbColumn Field="hike => hike" Title="Name" />
+    <TbActionColumn TItem="string" Title="Actions">
+        <TbRowAction TItem="string" Label="Restore" Disabled="_ => true" DisabledReason="WhyNot"
+                     OnClick='_ => _done = "restored"' />
+        <TbRowAction TItem="string" Label="Copy" OnClick="_ => { }" />
+    </TbActionColumn>
+</TbDataGrid>
+<output>@_done</output>
+
+@code {
+    private readonly string[] _hikes = ["Cedar Flats"];
+    private string _done = "";
+
+    private static string WhyNot(string hike) => $"{hike} isn't archived.";
+}

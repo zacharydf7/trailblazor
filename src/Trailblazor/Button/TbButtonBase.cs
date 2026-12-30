@@ -35,7 +35,6 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
     private DateTimeOffset? _availableTime;
     private string CooldownId => field ??= $"tb-button-cooldown-{ElementIds.For(Services).Next()}";
     private string ReasonId => field ??= $"tb-button-reason-{ElementIds.For(Services).Next()}";
-    private string ReasonTipId => field ??= $"tb-button-reason-tip-{ElementIds.For(Services).Next()}";
 
     /// <summary>How strongly the button is drawn.</summary>
     [Parameter]

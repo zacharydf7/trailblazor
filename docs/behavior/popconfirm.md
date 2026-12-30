@@ -13,6 +13,7 @@ beside a button
 - [x] Escape cancels and gives focus back to the trigger. `PopconfirmTests.Popconfirm_ShouldCancelAndGiveFocusBack_WhenEscapeIsPressed`
 - [x] Tab past the confirm button closes the confirmation, which counts as canceling. `PopconfirmTests.Popconfirm_ShouldCancel_WhenTabLeavesThePanel`
 - [x] Space on the trigger opens it, as on a popover. `TbPopover.razor`
+- [x] A disabled popconfirm's built-in trigger with a `DisabledReason` stays a tab stop, marked `aria-disabled` and described by the reason, and opens nothing. `TbPopconfirmTests.Render_ShouldSayWhyTheTriggerIsOff_WhenDisabledWithAReason`
 
 ## Pointer
 
@@ -28,6 +29,8 @@ beside a button
 
 - [x] A control outside the confirmation that takes focus after the confirmation starts to close keeps it, as with a popover. `popover.js`
 - [x] The confirmation is a dialog named by its question and described by its description, and its Cancel button comes first. `TbPopconfirmTests.Render_ShouldDescribeThePanelByItsDescription_WhenItHasOne`, `TbPopconfirmTests.Render_ShouldNameThePanelByItsQuestionAndPutCancelFirst_WhenCalled`
+- [x] The trigger is named by its `Label`, with an `Icon` shown before it, or by `AriaLabel` when it shows only an `Icon`. `TbPopconfirmTests.Render_ShouldShowTheIconBesideTheLabel_WhenGivenBoth`, `TbPopconfirmTests.Render_ShouldNameItselfInTheError_WhenAnIconTriggerHasNoLabelOrAriaLabel`
+- [x] With `AttachOnFirstUse`, the script starts when the trigger is first focused, pointed at or clicked, or the app opens the confirmation. `TbPopconfirmTests.AttachOnFirstUse_ShouldStartTheScriptOnlyOnceTheTriggerTakesFocus_WhenSet`
 - [x] Closing the confirmation by any answer gives focus back to the trigger. `PopconfirmTests.Popconfirm_ShouldStayOpenAndBusyUntilASlowConfirmFinishes_WhenConfirmed`, `PopconfirmTests.Popconfirm_ShouldCancelAndGiveFocusBack_WhenEscapeIsPressed`
 - [x] In forced colors, the confirmation has a border on every side, which sets it off from the page. `ForcedColorsTests.Popup_ShouldHaveABorderOnEverySide_WhenColorsAreForced`
 - [x] The panel fades in, and in Chrome and Edge fades out, inert and hidden from screen readers, once closed; with reduced motion it opens and closes at once. `trailblazor.css`

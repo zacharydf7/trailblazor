@@ -155,14 +155,48 @@ public class TbPopconfirmTests : BunitContext
     }
 
     [Fact]
-    public void Render_ShouldNameItselfInTheError_WhenAnIconTriggerHasNoAriaLabel()
+    public void Render_ShouldNameItselfInTheError_WhenAnIconTriggerHasNoLabelOrAriaLabel()
     {
         var error = Assert.Throws<InvalidOperationException>(() => Render<TbPopconfirm>(parameters => parameters
-            .Add(confirm => confirm.Label, "Delete")
             .Add(confirm => confirm.Icon, new Icon("<path d=\"M4 4h16v16H4z\" />"))
             .Add(confirm => confirm.Title, "Delete Pine Hollow loop?")));
 
-        Assert.StartsWith("TbPopconfirm with an Icon needs an AriaLabel", error.Message);
+        Assert.StartsWith("TbPopconfirm with an Icon needs a Label to show beside it, or an AriaLabel", error.Message);
+    }
+
+    [Fact]
+    public void Render_ShouldShowTheIconBesideTheLabel_WhenGivenBoth()
+    {
+        var cut = RenderConfirm(configure: parameters => parameters
+            .Add(confirm => confirm.Icon, new Icon("<path d=\"M4 4h16v16H4z\" />")));
+
+        var trigger = cut.Find("[data-part=trigger]");
+        Assert.Equal("Delete", trigger.TextContent.Trim());
+        Assert.NotNull(trigger.QuerySelector("svg"));
+    }
+
+    [Fact]
+    public async Task Render_ShouldSayWhyTheTriggerIsOff_WhenDisabledWithAReason()
+    {
+        var cut = RenderConfirm(configure: parameters => parameters.Add(confirm => confirm.Disabled, true)
+            .Add(confirm => confirm.DisabledReason, "Only its owner can delete it."));
+
+        var trigger = cut.Find("[data-part=trigger]");
+        Assert.Equal((false, "true"), (trigger.HasAttribute("disabled"), trigger.GetAttribute("aria-disabled")));
+        Assert.False(trigger.HasAttribute("popovertarget"));
+        Assert.Equal("Only its owner can delete it.", cut.Tb().Button("Delete").DisabledReason);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => cut.Tb().Popconfirm("Delete").ConfirmAsync());
+    }
+
+    [Fact]
+    public void AttachOnFirstUse_ShouldStartTheScriptOnlyOnceTheTriggerTakesFocus_WhenSet()
+    {
+        var cut = RenderConfirm(configure: parameters => parameters.Add(confirm => confirm.AttachOnFirstUse, true));
+        Assert.Empty(JSInterop.Invocations["createPopover"]);
+
+        cut.Find("[data-part=trigger]").Focus();
+
+        Assert.Single(JSInterop.Invocations["createPopover"]);
     }
 
     [Fact]

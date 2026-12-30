@@ -1,18 +1,22 @@
 @namespace Trailblazor
 @inherits TbComponentBase
 @implements IAsyncDisposable
+@using Microsoft.Extensions.Options
 @using Microsoft.JSInterop
 @using Trailblazor.Primitives
 @inject JsModuleLoader Modules
+@inject IOptions<TrailblazorOptions> Options
 
 <li @ref="_root" @attributes="AdditionalAttributes" data-part="nav-group" style="@Style"
     class="@ClassNames.Join("tb-nav-menu__item", Class)">
     @* A disabled group stays closed but focusable, so it can be found and read as unavailable. *@
     <button type="button" aria-expanded="@(Open ? "true" : "false")" aria-controls="@ItemsId"
-            aria-disabled="@(Disabled ? "true" : null)" data-part="group-toggle"
+            aria-disabled="@(Disabled ? "true" : null)" aria-describedby="@(ShowsReason ? ReasonId : null)"
+            data-part="group-toggle"
             data-current="@(_currentLinks.Count > 0 && !Open ? "" : null)"
             popovertarget="@(IsPopup && !Disabled && RendererInfo.IsInteractive ? ItemsId : null)"
-            class="tb-nav-menu__link tb-nav-menu__toggle" @onclick="ToggleAsync"
+            class="@ClassNames.Join("tb-nav-menu__link", "tb-nav-menu__toggle",
+                       ShowsReason ? "tb-nav-menu__link--reason" : null)" @onclick="ToggleAsync"
             data-commits="@(RendererInfo.IsInteractive ? _commits : null)">
         @if (Icon is { } icon)
         {
@@ -24,6 +28,10 @@
             <span data-part="end" class="tb-nav-menu__end">@End</span>
         }
         <TbIcon Icon="BuiltInIcons.ChevronDown" Size="Size.Small" class="tb-nav-menu__chevron" />
+        @if (ShowsReason)
+        {
+            @TbButtonBase.ReasonOf(ReasonId, DisabledReason, Options.Value.Tooltips)
+        }
     </button>
     @* The links stay rendered while the group is closed, so a link to the current page can open it. *@
     <ul @ref="_items" role="list" id="@ItemsId" hidden="@(!Open)" popover="@(IsPopup ? "auto" : null)"
@@ -80,6 +88,12 @@
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>Why the group is off, shown in a tooltip on hover, keyboard focus and a press of its button, and read
+    /// as the button's description. It applies only while the group is <see cref="Disabled"/>, so it can stay set when
+    /// the group turns on.</summary>
+    [Parameter]
+    public string? DisabledReason { get; set; }
+
     /// <summary>Raised when the group opens or closes.</summary>
     [Parameter]
     public EventCallback<bool> ExpandedChanged { get; set; }
@@ -95,6 +109,10 @@
     private TbNavGroup? Parent { get; set; }
 
     private string ItemsId => $"{Id}-items";
+
+    private string ReasonId => $"{Id}-reason";
+
+    private bool ShowsReason => Disabled && !string.IsNullOrWhiteSpace(DisabledReason);
 
     private bool Open => _expanded && !Disabled;
 

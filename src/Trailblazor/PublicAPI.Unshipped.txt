@@ -1,1 +1,31 @@
 #nullable enable
+Trailblazor.TbMenuItem.KeepOpen.get -> bool
+Trailblazor.TbMenuItem.KeepOpen.set -> void
+Trailblazor.TbMenuRadioItem<TValue>.Description.get -> string?
+Trailblazor.TbMenuRadioItem<TValue>.Description.set -> void
+Trailblazor.TbMenuRadioItem<TValue>.DisabledReason.get -> string?
+Trailblazor.TbMenuRadioItem<TValue>.DisabledReason.set -> void
+Trailblazor.TbMenuRadioItem<TValue>.Icon.get -> Trailblazor.Icon?
+Trailblazor.TbMenuRadioItem<TValue>.Icon.set -> void
+Trailblazor.TbMenuRadioItem<TValue>.Shortcut.get -> string?
+Trailblazor.TbMenuRadioItem<TValue>.Shortcut.set -> void
+Trailblazor.TbNavGroup.DisabledReason.get -> string?
+Trailblazor.TbNavGroup.DisabledReason.set -> void
+Trailblazor.TbNavLink.DisabledReason.get -> string?
+Trailblazor.TbNavLink.DisabledReason.set -> void
+Trailblazor.TbPopconfirm.AttachOnFirstUse.get -> bool
+Trailblazor.TbPopconfirm.AttachOnFirstUse.set -> void
+Trailblazor.TbPopconfirm.DisabledReason.get -> string?
+Trailblazor.TbPopconfirm.DisabledReason.set -> void
+Trailblazor.TbPopover.DisabledReason.get -> string?
+Trailblazor.TbPopover.DisabledReason.set -> void
+Trailblazor.TbRowAction<TItem>.DisabledReason.get -> System.Func<TItem, string?>?
+Trailblazor.TbRowAction<TItem>.DisabledReason.set -> void
+Trailblazor.TbSubMenu.Description.get -> string?
+Trailblazor.TbSubMenu.Description.set -> void
+Trailblazor.TbSubMenu.Disabled.get -> bool
+Trailblazor.TbSubMenu.Disabled.set -> void
+Trailblazor.TbSubMenu.DisabledReason.get -> string?
+Trailblazor.TbSubMenu.DisabledReason.set -> void
+Trailblazor.TbTab.DisabledReason.get -> string?
+Trailblazor.TbTab.DisabledReason.set -> void

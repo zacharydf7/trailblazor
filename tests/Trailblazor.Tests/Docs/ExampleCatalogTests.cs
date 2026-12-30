@@ -310,7 +310,7 @@ public partial class ExampleCatalogTests
     private static readonly Dictionary<string, string[]> SharedFolders = new()
     {
         ["Avatar"] = ["chat"],
-        ["Button"] = ["icon-button"],
+        ["Button"] = ["icon-button", "tabs", "app-shell"],
         ["Checkbox"] = ["switch"],
         ["Dialog"] = ["drawer"],
         ["NavMenu"] = ["app-shell"],

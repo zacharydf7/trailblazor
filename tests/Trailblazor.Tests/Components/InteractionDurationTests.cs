@@ -122,6 +122,22 @@ public sealed class InteractionDurationTests : BunitContext
         Assert.Null(menu.Find("[role=menuitem]").GetAttribute("data-tb-telemetry"));
     }
 
+    [Theory]
+    [InlineData(false, "terrain-map")]
+    [InlineData(true, null)]
+    public void Mark_ShouldBeOnARadioItemOnlyWhileItIsOn_WhenItHasATelemetryName(bool disabled, string? mark)
+    {
+        Start();
+
+        var menu = Render<TbMenu>(parameters => parameters.Add(menu => menu.Label, "Map style")
+            .AddChildContent<TbMenuRadioGroup<string>>(group => group.Add(styles => styles.Label, "Style")
+                .AddChildContent<TbMenuRadioItem<string>>(item => item.Add(radio => radio.Value, "terrain")
+                    .Add(radio => radio.TelemetryName, "terrain-map").Add(radio => radio.Disabled, disabled)
+                    .AddChildContent("Terrain"))));
+
+        Assert.Equal(mark, menu.Find("[role=menuitemradio]").GetAttribute("data-tb-telemetry"));
+    }
+
     [Fact]
     public void Mark_ShouldBeLeftOff_WhenTheControlsRenderStatically()
     {

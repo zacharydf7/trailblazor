@@ -49,6 +49,33 @@ public class TbActionColumnTests : BunitContext
             .GetAttribute("disabled"));
     }
 
+    [Theory]
+    [InlineData(2)]
+    [InlineData(1)]
+    public async Task DisabledReason_ShouldBeReadForTheRowsTheActionIsOffIn_WhenItIsAButtonOrInTheMenu(int fit)
+    {
+        var cut = RenderGrid(Hikes, Action("Edit"), Action("Restore", disabled: hike => !hike.Archived,
+            reason: hike => $"{hike.Name} isn't archived."));
+        await FitAsync(cut, fit);
+        var grid = cut.Tb().Grid("Hikes");
+
+        Assert.Equal([null, "Cedar Flats isn't archived."],
+            (await grid.RowActionsAsync("Cedar Flats")).Select(action => action.DisabledReason));
+        Assert.Equal([null, null], (await grid.RowActionsAsync("Fern Gully")).Select(action => action.DisabledReason));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => grid.ChooseRowActionAsync("Cedar Flats", "Restore"));
+    }
+
+    [Fact]
+    public void Render_ShouldMakeAnActionWithAReasonTheRowsTabStop_WhenItIsTheFirst()
+    {
+        var cut = RenderGrid(Hikes, Action("Restore", disabled: hike => !hike.Archived, reason: _ => "Not archived."),
+            Action("Edit"));
+
+        Assert.Equal(["0", "-1"], TabIndexes(cut, "1"));
+        var restore = Actions(cut, "1").QuerySelector("button")!;
+        Assert.Equal((false, "true"), (restore.HasAttribute("disabled"), restore.GetAttribute("aria-disabled")));
+    }
+
     [Fact]
     public async Task Fit_ShouldMoveTheActionsThatDontFitIntoAMenuNamedForTheRow_WhenTheScriptReportsIt()
     {
@@ -420,7 +447,7 @@ public class TbActionColumnTests : BunitContext
 
     private static RenderFragment Action(string label, Func<Hike, bool>? disabled = null,
         Func<Hike, bool>? visible = null, Action<Hike>? onClick = null, Func<Hike, bool>? loading = null,
-        string? loadingLabel = null, Tone tone = Tone.Primary) => builder =>
+        string? loadingLabel = null, Tone tone = Tone.Primary, Func<Hike, string?>? reason = null) => builder =>
     {
         builder.OpenComponent<TbRowAction<Hike>>(0);
         builder.AddComponentParameter(1, nameof(TbRowAction<Hike>.Label), label);
@@ -431,6 +458,7 @@ public class TbActionColumnTests : BunitContext
         builder.AddComponentParameter(5, nameof(TbRowAction<Hike>.Loading), loading);
         builder.AddComponentParameter(6, nameof(TbRowAction<Hike>.LoadingLabel), loadingLabel);
         builder.AddComponentParameter(7, nameof(TbRowAction<Hike>.Tone), tone);
+        builder.AddComponentParameter(8, nameof(TbRowAction<Hike>.DisabledReason), reason);
         builder.CloseComponent();
     };
 

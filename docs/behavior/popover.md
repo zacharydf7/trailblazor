@@ -13,6 +13,7 @@ Familiar apps: filter panels in Google Sheets and GitHub, Slack's profile cards
 - [x] Escape closes a panel the pointer opened. `PopoverTests.Popover_ShouldOpenWithoutTakingFocusAndCloseOnEscape_WhenHovered`
 - [x] Tab past the last control closes the panel. `PopoverTests.Popover_ShouldClose_WhenTabMovesFocusOutOfThePanel`
 - [x] Shift+Tab from the first control goes to the trigger and leaves the panel open. `popover.js`
+- [x] A disabled popover's built-in trigger with a `DisabledReason` stays a tab stop, marked `aria-disabled` and described by the reason, and opens nothing. `TbPopoverTests.Render_ShouldKeepTheTriggerATabStopAndSayWhy_WhenDisabledWithAReason`
 - [x] A natively disabled trigger opens nothing. `PopoverTests.Popover_ShouldOpenNeitherOnAClickNorOnHover_WhenDisabled`
 - [x] Tab past the last control closes the panel when nothing on the page follows it. `PopoverTests.Popover_ShouldClose_WhenTabLeavesItsLastControlAndNothingFollowsOnThePage`
 - [x] With `ShowArrow`, a panel with nothing to tab to gives focus to the body that scrolls its content, so the keys scroll it while the arrow stays put. `PopoverTests.Arrow_ShouldStayVisibleAndInPlace_WhenThePanelsContentScrollsWithTheKeyboard`

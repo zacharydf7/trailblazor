@@ -170,15 +170,16 @@
     private RenderFragment Cell(TItem item)
     {
         var (shown, folded) = Split(item);
-        // The row's one Tab stop: its first action that isn't off, or else its menu.
-        var stop = shown.FirstOrDefault(action => !action.IsDisabledFor(item));
+        // The row's one Tab stop: its first action that takes focus, as one off with a reason does, or else its menu.
+        var stop = shown.FirstOrDefault(action => !action.IsDisabledFor(item) || action.ReasonFor(item) is not null);
         return @<div role="toolbar" aria-label="@Grid.RowActionsName(item)" data-part="actions"
               class="tb-data-grid__actions">
             @foreach (var action in shown)
             {
                 var loading = action.IsLoadingFor(item);
                 <TbButton Variant="Variant" Tone="action.Tone" Size="Size" StartIcon="action.Icon"
-                          Disabled="action.IsDisabledFor(item)" Loading="loading"
+                          Disabled="action.IsDisabledFor(item)" DisabledReason="@action.ReasonFor(item)"
+                          Loading="loading"
                           data-loading="@(loading ? action.Label : null)" TelemetryName="@action.TelemetryName"
                           data-loading-label="@(loading && action.LoadingLabel is not null ? "" : null)"
                           aria-label="@Grid.RowActionName(action.LabelFor(item), item)"
@@ -201,6 +202,7 @@
                             var loading = action.IsLoadingFor(item);
                             var label = action.LabelFor(item);
                             <TbMenuItem Icon="action.Icon" Tone="action.MenuTone" Disabled="disabled || loading"
+                                        DisabledReason="@action.ReasonFor(item)"
                                         TelemetryName="@action.TelemetryName" aria-busy="@(loading ? "true" : null)"
                                         data-disabled="@(disabled ? "" : null)"
                                         data-loading="@(loading ? action.Label : null)"

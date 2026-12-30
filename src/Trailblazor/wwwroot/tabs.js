@@ -3,11 +3,16 @@ import { isTabbable } from './focus-scope.js';
 import { watchSizes } from './pages.js';
 import { createPointerDrag } from './pointer-drag.js';
 import { markScrollEdges } from './scroll-edges.js';
-// The arrow keys, Home and End move focus between enabled tabs; with automatic activation they also select it, through
-// `order` rather than a click, so the tab's OnClick hears only clicks. The headers follow the order in which tabs
-// register, so the tabs' order in the markup is reported to `order` too. Delete or Backspace on a closable tab closes
-// it, as on a chip. In a list with data-reorderable, a drag along the list or Alt+Shift with an arrow along it, Home or
-// End moves a tab as it does a tree's row: the move is reported to `order`, and the app makes it.
+
+// A tab that's off with a reason to show is only aria-disabled: arrow keys stop on it, but nothing selects or moves it.
+const isOff = tab => tab.matches(':disabled, [aria-disabled="true"]');
+const enabledTab = '[role="tab"]:not(:disabled, [aria-disabled="true"])';
+
+// The arrow keys, Home and End move focus between the tabs that take it; with automatic activation they also select an
+// enabled one, through `order` rather than a click, so the tab's OnClick hears only clicks. The headers follow the order
+// in which tabs register, so the tabs' order in the markup is reported to `order` too. Delete or Backspace on a closable
+// tab closes it, as on a chip. In a list with data-reorderable, a drag along the list or Alt+Shift with an arrow along
+// it, Home or End moves a tab as it does a tree's row: the move is reported to `order`, and the app makes it.
 export function attachTabs(list, order, followsSelection) {
     // Blazor passes null for an element that was removed before this call arrived.
     if (!list) {
@@ -53,7 +58,7 @@ export function attachTabs(list, order, followsSelection) {
             event.preventDefault();
             const [at, last] = [[...list.children].indexOf(tab), list.children.length - 1];
             // A key that can't move the tab, such as Home on the first one, asks the server nothing.
-            const stays = at === 0 && ['ArrowUp', 'Home'].includes(key)
+            const stays = isOff(tab) || at === 0 && ['ArrowUp', 'Home'].includes(key)
                 || at === last && ['ArrowDown', 'End'].includes(key);
             if (!stays) {
                 move(tab, 'OnMove', tab.id, key, nameOf(tab));
@@ -81,7 +86,7 @@ export function attachTabs(list, order, followsSelection) {
 
         event.preventDefault();
         next.focus();
-        if (list.dataset.activation === 'automatic') {
+        if (list.dataset.activation === 'automatic' && !isOff(next)) {
             callDotNet(order, 'OnSelect', next.id);
         }
     };
@@ -235,7 +240,7 @@ export function attachTabs(list, order, followsSelection) {
         const selected = follows
             ? list.querySelector(':scope > [role="tab"][aria-selected="true"]:not(:disabled)') : null;
         // A neighbor removed in the same render is passed over by continuing from the siblings its removal recorded.
-        const enabled = node => node.isConnected && node.matches?.('[role="tab"]:not(:disabled)');
+        const enabled = node => node.isConnected && node.matches?.(enabledTab);
         const nearest = (node, side) => {
             while (node && !enabled(node)) {
                 node = node.isConnected ? node[side] : removals.get(node)?.[side];
@@ -354,7 +359,7 @@ export function attachTabs(list, order, followsSelection) {
         clearDrop();
     };
     const pointerDrag = createPointerDrag(list, {
-        itemSelector: '[role="tab"]:not(:disabled)',
+        itemSelector: enabledTab,
         ignoreSelector: '[data-part="close"]',
         ownsPress: target => reorderable() && target.closest('[role="tab"]')?.parentElement === list,
         scrollsSideways: () => !inColumn(),
@@ -449,7 +454,7 @@ function scrollTabIntoColumn(list, tab) {
     list.scrollBy({ top: above < 0 || own.height > column.height ? above : Math.max(below, 0), behavior: 'instant' });
 }
 
-// The enabled tab that an arrow key, Home or End moves to from the focused one, if the key moves at all.
+// The tab that an arrow key, Home or End moves to from the focused one, if the key moves at all.
 export function nextTab(list, event) {
     const tabs = [...list.querySelectorAll(':scope > [role="tab"]:not(:disabled)')];
     const index = tabs.indexOf(event.target);
@@ -616,7 +621,7 @@ settleStaticPanelStops();
 
 // A tab with no panel switches a view rendered elsewhere, which only Blazor can do.
 function select(tab) {
-    if (!tab.hasAttribute('aria-controls')) {
+    if (!tab.hasAttribute('aria-controls') || isOff(tab)) {
         return;
     }
 
@@ -631,7 +636,7 @@ function select(tab) {
             settlePanelStop(tab.parentElement, panel);
         } else if (panel) {
             // Like the server's markup, a disabled tab's panel is plain hidden, so find skips it.
-            panel.setAttribute('hidden', other.disabled ? '' : 'until-found');
+            panel.setAttribute('hidden', isOff(other) ? '' : 'until-found');
             panel.removeAttribute('tabindex');
         }
     }

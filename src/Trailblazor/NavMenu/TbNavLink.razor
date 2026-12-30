@@ -1,21 +1,24 @@
 @namespace Trailblazor
 @inherits TbComponentBase
 @using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.Extensions.Options
 @implements IDisposable
 @inject NavigationManager Navigation
 @inject ITbLocalizer Localizer
+@inject IOptions<TrailblazorOptions> Options
 
 <li data-part="nav-item" style="@Style" class="@ClassNames.Join("tb-nav-menu__item", Class)">
     @* A disabled link loses its address but stays focusable, so it can be found and read as unavailable. *@
     <a @attributes="AdditionalAttributes" href="@(Disabled ? null : Href)" target="@TargetAttribute"
        rel="@RelAttribute" role="@(Disabled ? "link" : AdditionalAttributes?.GetValueOrDefault("role"))"
        tabindex="@(Disabled ? "0" : AdditionalAttributes?.GetValueOrDefault("tabindex"))"
-       aria-disabled="@(Disabled ? "true" : null)" aria-current="@(_current ? "page" : null)" data-part="link"
+       aria-disabled="@(Disabled ? "true" : null)" aria-describedby="@DescribedBy"
+       aria-current="@(_current ? "page" : null)" data-part="link"
        data-tb-force-load="@(ForceLoad ? "" : null)" data-clicks="@(RendererInfo.IsInteractive ? _clicks : null)"
        data-enhance-nav="@(ForceLoad ? "false" : AdditionalAttributes?.GetValueOrDefault("data-enhance-nav"))"
        @onclick="ClickAsync"
        class="@ClassNames.Join("tb-nav-menu__link", _current ? "tb-nav-menu__link--current" : null,
-                  Disabled ? "tb-nav-menu__link--disabled" : null)">
+                  Disabled ? "tb-nav-menu__link--disabled" : null, ShowsReason ? "tb-nav-menu__link--reason" : null)">
         @if (Icon is { } icon)
         {
             <TbIcon Icon="icon" data-part="icon" class="tb-nav-menu__icon" />
@@ -28,6 +31,10 @@
         @if (End is not null)
         {
             <span data-part="end" class="tb-nav-menu__end">@End</span>
+        }
+        @if (ShowsReason)
+        {
+            @TbButtonBase.ReasonOf(ReasonId, DisabledReason, Options.Value.Tooltips)
         }
     </a>
 </li>
@@ -84,6 +91,19 @@
     /// it is unavailable, is never the current page and runs no <see cref="OnClick"/>.</summary>
     [Parameter]
     public bool Disabled { get; set; }
+
+    /// <summary>Why the link is off, shown in a tooltip on hover, keyboard focus and a press, and read as its
+    /// description. It applies only while the link is <see cref="Disabled"/>, so it can stay set when the link turns
+    /// on.</summary>
+    [Parameter]
+    public string? DisabledReason { get; set; }
+
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
+
+    private bool ShowsReason => Disabled && !string.IsNullOrWhiteSpace(DisabledReason);
+
+    private string ReasonId => field ??= $"tb-nav-link-reason-{ElementIds.For(Services).Next()}";
 
     /// <summary>Raised when the link is clicked, or chosen with the keyboard. With <see cref="ForceLoad"/>, the new
     /// page starts loading as the link is clicked, so on an interactive page the handler may not finish before the old
@@ -162,7 +182,10 @@
         }
     }
 
-    // These come after the app's attributes, so they carry its own target and rel along.
+    // These come after the app's attributes, so they carry the app's own values along.
+    private string? DescribedBy => ClassNames.Joined([AdditionalAttributes?.GetValueOrDefault("aria-describedby")
+        as string, ShowsReason ? ReasonId : null], " ");
+
     private object? TargetAttribute => NewTab ? "_blank" : AdditionalAttributes?.GetValueOrDefault("target");
 
     private object? RelAttribute => NewTab

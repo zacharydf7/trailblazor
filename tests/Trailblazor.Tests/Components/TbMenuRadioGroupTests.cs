@@ -42,6 +42,34 @@ public class TbMenuRadioGroupTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldShowTheItemsIconDescriptionAndKeys_WhenGivenThem()
+    {
+        var cut = RenderKilometers(item => item.Add(radio => radio.Icon, new Icon("<path />"))
+            .Add(radio => radio.Description, "Used on most maps").Add(radio => radio.Shortcut, "Mod+K"));
+
+        var item = cut.Find("[role=menuitemradio]");
+        Assert.NotNull(item.QuerySelector("[data-part=icon]"));
+        Assert.Equal("Kilometers", item.QuerySelector("[data-part=label]")!.TextContent);
+        Assert.Equal("Used on most maps",
+            cut.Find($"[id='{item.GetAttribute("aria-describedby")}']").TextContent);
+        Assert.Equal("Control+K Meta+K", item.GetAttribute("aria-keyshortcuts"));
+        Assert.NotNull(item.QuerySelector(".tb-kbd"));
+    }
+
+    [Theory]
+    [InlineData(true, "Download the metric map first.")]
+    [InlineData(false, "Used on most maps")]
+    public void Render_ShouldShowTheReasonInPlaceOfTheDescription_WhenTheItemIsDisabled(bool disabled, string expected)
+    {
+        var cut = RenderKilometers(item => item.Add(radio => radio.Description, "Used on most maps")
+            .Add(radio => radio.Disabled, disabled)
+            .Add(radio => radio.DisabledReason, "Download the metric map first."));
+
+        Assert.Equal(expected, cut.Find(
+            $"[id='{cut.Find("[role=menuitemradio]").GetAttribute("aria-describedby")}']").TextContent);
+    }
+
+    [Fact]
     public void Render_ShouldThrow_WhenAnItemIsOutsideAGroup()
     {
         var failure = Assert.Throws<InvalidOperationException>(() => Render<TbMenuRadioItem<string>>(parameters =>
@@ -78,6 +106,12 @@ public class TbMenuRadioGroupTests : BunitContext
         Assert.Equal([true, false],
             cut.FindAll("[role=menuitemradio]").Select(item => item.HasAttribute("data-keep-open")));
     }
+
+    private IRenderedComponent<TbMenuRadioGroup<string>> RenderKilometers(
+        Action<ComponentParameterCollectionBuilder<TbMenuRadioItem<string>>> configure) =>
+        Render<TbMenuRadioGroup<string>>(parameters => parameters.Add(group => group.Label, "Units")
+            .AddChildContent<TbMenuRadioItem<string>>(item => configure(item.Add(radio => radio.Value, "Kilometers")
+                .AddChildContent("Kilometers"))));
 
     private IRenderedComponent<TbMenuRadioGroup<string>> RenderUnits(bool kilometersDisabled = false) =>
         Render<TbMenuRadioGroup<string>>(parameters => parameters.Add(group => group.Label, "Units")

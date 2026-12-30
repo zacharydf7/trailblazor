@@ -1,0 +1,23 @@
+<TbStack Row Gap="4" Align="Align.Center">
+    <TbHotkey Keys="Alt+Shift+T" Description="Show the terrain map" OnPress="@(() => _style = "Terrain")" />
+    <TbMenu Label="Map style">
+        <TbMenuRadioGroup Label="Style" @bind-Value="_style">
+            <TbMenuRadioItem Value="@("Terrain")" Icon="ExampleIcons.Trail" Shortcut="Alt+Shift+T"
+                             Description="Shows slopes and ridges">
+                Terrain
+            </TbMenuRadioItem>
+            <TbMenuRadioItem Value="@("Streets")" Icon="ExampleIcons.Truck" Description="Shows roads and parking">
+                Streets
+            </TbMenuRadioItem>
+            <TbMenuRadioItem Value="@("Winter")" Icon="ExampleIcons.Star" Disabled
+                             DisabledReason="Opens in December">
+                Winter
+            </TbMenuRadioItem>
+        </TbMenuRadioGroup>
+    </TbMenu>
+    <output aria-label="Chosen map style">@_style</output>
+</TbStack>
+
+@code {
+    private string? _style = "Terrain";
+}

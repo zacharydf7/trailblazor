@@ -367,6 +367,8 @@ function attachLists(menu, events, hooks) {
     const submenuOf = item => item?.getAttribute('aria-haspopup') === 'menu'
         ? item.ownerDocument.getElementById(item.getAttribute('aria-controls'))
         : null;
+    // An item that's off stays focusable, but its submenu opens for neither the pointer nor a key.
+    const isOff = item => item.getAttribute('aria-disabled') === 'true';
 
     const onBeforeToggle = event => {
         const list = event.target;
@@ -512,6 +514,8 @@ function attachLists(menu, events, hooks) {
 
                 if (submenu.matches(':popover-open')) {
                     focusItem(submenu, 0);
+                } else if (isOff(all[current])) {
+                    return;
                 } else {
                     submenu.showPopover();
                 }
@@ -564,7 +568,7 @@ function attachLists(menu, events, hooks) {
         }
 
         // An item that opens a submenu toggles it through popovertarget instead; a KeepOpen item leaves it open.
-        if (item && item.getAttribute('aria-disabled') !== 'true' && !submenu && !item.hasAttribute('data-keep-open')) {
+        if (item && !isOff(item) && !submenu && !item.hasAttribute('data-keep-open')) {
             menu.hidePopover();
         }
     };
@@ -589,7 +593,7 @@ function attachLists(menu, events, hooks) {
         const hoveredItem = target.closest(itemSelector);
         closeOtherSubmenus(list, hoveredItem);
         const submenu = submenuOf(hoveredItem);
-        if (submenu && !submenu.matches(':popover-open')) {
+        if (submenu && !isOff(hoveredItem) && !submenu.matches(':popover-open')) {
             openedByHover.add(submenu);
             submenu.showPopover();
         }

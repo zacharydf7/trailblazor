@@ -5,6 +5,7 @@
         <TbActionColumn TItem="Trail" Title="Actions" Width="14rem">
             <TbRowAction TItem="Trail" Label="View" OnClick="@(trail => _done = $"Viewed {trail.Name}")" />
             <TbRowAction TItem="Trail" Label="Report" Disabled="trail => trail.Status == Closed"
+                         DisabledReason="@(trail => $"{trail.Name} is closed.")"
                          Loading="trail => trail.Reporting" LoadingLabel="Reporting" OnClick="Report" />
             <TbRowAction TItem="Trail" Label="Close" Visible="trail => trail.Status == Open"
                          OnClick="@(trail => SetStatus(trail, Closed))" />

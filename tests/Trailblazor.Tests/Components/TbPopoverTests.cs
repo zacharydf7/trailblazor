@@ -226,6 +226,26 @@ public class TbPopoverTests : BunitContext
         Assert.True(custom.Find("button").HasAttribute("disabled"));
     }
 
+    [Theory]
+    [InlineData("Help", null)]
+    [InlineData(null, "Help")]
+    public void Render_ShouldKeepTheTriggerATabStopAndSayWhy_WhenDisabledWithAReason(string? label, string? ariaLabel)
+    {
+        var cut = Render<TbPopover>(parameters => parameters.Add(popover => popover.Label, label)
+            .Add(popover => popover.AriaLabel, ariaLabel).Add(popover => popover.Icon, new Icon("<path />"))
+            .Add(popover => popover.Disabled, true).Add(popover => popover.DisabledReason, "Sign in first."));
+
+        var trigger = cut.Find("[data-part=trigger]");
+        Assert.Equal((false, "true"), (trigger.HasAttribute("disabled"), trigger.GetAttribute("aria-disabled")));
+        Assert.False(trigger.HasAttribute("popovertarget"));
+        Assert.Equal("Sign in first.", cut.Tb().Button("Help").DisabledReason);
+
+        cut.Render(parameters => parameters.Add(popover => popover.Disabled, false));
+
+        Assert.Equal(cut.Find("[data-part=panel]").Id, cut.Find("[data-part=trigger]").GetAttribute("popovertarget"));
+        Assert.Null(cut.Tb().Button("Help").DisabledReason);
+    }
+
     [Fact]
     public void Render_ShouldDisableATbButtonTrigger_WhenItTakesOnlyTheTriggerAttributes()
     {

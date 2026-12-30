@@ -3,14 +3,16 @@
 
 @* The list sits inside the parent menu, so the browser treats it as a nested popover and keeps the parent open. *@
 <div @attributes="AdditionalAttributes" role="none" class="@ClassNames.Join("tb-submenu", Class)" style="@Style">
-    <button type="button" role="menuitem" tabindex="-1" id="@TriggerId" popovertarget="@MenuId" aria-haspopup="menu"
-            aria-expanded="false" aria-controls="@MenuId" data-part="submenu-trigger"
+    @* A disabled item stays focusable, as the menu pattern asks, so without a popovertarget nothing opens its menu. *@
+    <button type="button" role="menuitem" tabindex="-1" id="@TriggerId" popovertarget="@(Disabled ? null : MenuId)"
+            aria-haspopup="menu" aria-expanded="false" aria-controls="@MenuId"
+            aria-disabled="@(Disabled ? "true" : null)" aria-describedby="@DescriptionId" data-part="submenu-trigger"
             class="@ClassNames.Join("tb-menu__item", Classes?.Item)">
         @if (Icon is { } icon)
         {
             <TbIcon Icon="icon" Size="Size.Small" Class="@Classes?.Icon" data-part="icon" />
         }
-        <span data-part="label" class="@Classes?.Label">@Label</span>
+        @TbMenuItem.Text(@<text>@Label</text>, Classes, ShownDescription, DescriptionId)
         <TbIcon Icon="BuiltInIcons.ChevronEnd" Size="Size.Small" Class="@Classes?.Chevron" data-part="chevron" />
     </button>
     <div id="@MenuId" popover="auto" role="menu" aria-labelledby="@TriggerId" data-part="menu"
@@ -35,6 +37,22 @@
     [Parameter]
     public Icon? Icon { get; set; }
 
+    /// <summary>A line of muted text under the item's text, such as what the submenu holds. Screen readers hear it as
+    /// the item's description, after its name, so the submenu is still found by its <see cref="Label"/> alone.</summary>
+    [Parameter]
+    public string? Description { get; set; }
+
+    /// <summary>Keeps the item in the menu but stops its submenu from opening, by a click, a key or the pointer
+    /// resting on it.</summary>
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    /// <summary>Why the submenu is off, shown in place of its <see cref="Description"/> line and read as its
+    /// description. It applies only while the submenu is <see cref="Disabled"/>, so it can stay set after the submenu
+    /// is enabled again.</summary>
+    [Parameter]
+    public string? DisabledReason { get; set; }
+
     /// <summary>The submenu's <see cref="TbMenuItem"/>s, and any further <see cref="TbSubMenu"/>s.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
@@ -42,4 +60,8 @@
     private string TriggerId => $"{Id}-trigger";
 
     private string MenuId => $"{Id}-list";
+
+    private string? ShownDescription => TbMenuItem.DescriptionOf(Disabled, DisabledReason, Description);
+
+    private string? DescriptionId => ShownDescription is null ? null : $"{Id}-description";
 }

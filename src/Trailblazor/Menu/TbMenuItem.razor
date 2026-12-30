@@ -22,7 +22,7 @@ else
 {
     <button @attributes="AdditionalAttributes" type="button" role="menuitem" tabindex="-1" style="@Style"
             aria-disabled="@(Disabled ? "true" : null)" aria-describedby="@DescribedBy"
-            aria-keyshortcuts="@KeyShortcuts" class="@ItemClass"
+            aria-keyshortcuts="@KeyShortcuts" class="@ItemClass" data-keep-open="@(KeepOpen ? "" : null)"
             data-tb-telemetry="@TimedName" @onclick="OnClickAsync">
         @Content
     </button>
@@ -66,6 +66,12 @@ else
     [Parameter]
     public string? Shortcut { get; set; }
 
+    /// <summary>Keeps the menu open when the item is chosen, by a click, Enter or Space, so it can be chosen again, as
+    /// with "Zoom in". Escape, Tab or a click outside closes it. An item with an <see cref="Href"/> closes the menu
+    /// either way.</summary>
+    [Parameter]
+    public bool KeepOpen { get; set; }
+
     /// <summary>Keeps the item in the menu but stops it from being chosen.</summary>
     [Parameter]
     public bool Disabled { get; set; }
@@ -79,8 +85,11 @@ else
     private string ItemClass => ClassNames.Join("tb-menu__item",
         Tone is { } tone ? ClassNames.Modifier("tb-menu__item", tone) : null, Classes?.Item, Class);
 
-    private string? ShownDescription => Disabled && !string.IsNullOrWhiteSpace(DisabledReason) ? DisabledReason
-        : Description;
+    private string? ShownDescription => DescriptionOf(Disabled, DisabledReason, Description);
+
+    // The line under an item's text: why it's off, while it is, or else its description. Every kind of item shows it.
+    internal static string? DescriptionOf(bool disabled, string? reason, string? description) =>
+        disabled && !string.IsNullOrWhiteSpace(reason) ? reason : description;
 
     /// <summary>Makes the item a link to this address, followed when the item is chosen.</summary>
     [Parameter]
@@ -95,7 +104,8 @@ else
     [Parameter]
     public string? NewTabHint { get; set; }
 
-    /// <summary>Raised when the item is chosen, by click, Enter or Space; the menu then closes.</summary>
+    /// <summary>Raised when the item is chosen, by click, Enter or Space; the menu then closes, unless the item has
+    /// <see cref="KeepOpen"/>.</summary>
     [Parameter]
     public EventCallback<MouseEventArgs> OnClick { get; set; }
 
@@ -153,7 +163,7 @@ else
         }
     </text>;
 
-    // An item's text, over its description when it has one. A checkbox item's is the same.
+    // An item's text, over its description when it has one. Every kind of item draws it.
     internal static RenderFragment Text(RenderFragment? label, MenuClasses? classes, string? description,
         string? descriptionId) => @<text>
         @if (description is null)

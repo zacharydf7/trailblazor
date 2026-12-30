@@ -1,0 +1,18 @@
+<TbStack Gap="2" Align="Align.Start">
+    @foreach (var hut in _huts)
+    {
+        <TbStack Row Gap="4" Align="Align.Center" @key="hut">
+            <TbText>@hut.Name</TbText>
+            <TbPopconfirm Label="@($"Remove {hut.Name}")" Icon="ExampleIcons.Trash" Variant="Variant.Text"
+                          Title="@($"Remove {hut.Name}?")" ConfirmText="Remove" Tone="Tone.Danger" AttachOnFirstUse
+                          Disabled="hut.Booked" DisabledReason="Someone has booked it."
+                          OnConfirm="() => _huts.Remove(hut)" />
+        </TbStack>
+    }
+</TbStack>
+
+@code {
+    private readonly List<Hut> _huts = [new("Lake hut", false), new("Ridge hut", true), new("Valley hut", false)];
+
+    private sealed record Hut(string Name, bool Booked);
+}

@@ -105,6 +105,51 @@ public class TbMenuTests : BunitContext
     }
 
     [Fact]
+    public async Task SubMenu_ShouldStayClosedAndSayWhy_WhenDisabledWithAReason()
+    {
+        var exported = false;
+        var cut = Render<TbMenu>(parameters => parameters.Add(menu => menu.Label, "Trip")
+            .AddChildContent<TbSubMenu>(submenu => submenu.Add(s => s.Label, "Export").Add(s => s.Disabled, true)
+                .Add(s => s.Description, "As PDF or CSV").Add(s => s.DisabledReason, "Save the trip first.")
+                .AddChildContent<TbMenuItem>(item => item.Add(i => i.OnClick, () => exported = true)
+                    .AddChildContent("CSV"))));
+        var trip = cut.Tb().Menu("Trip");
+
+        var item = cut.Find("[data-part=submenu-trigger]");
+        Assert.Equal("true", item.GetAttribute("aria-disabled"));
+        Assert.False(item.HasAttribute("popovertarget"));
+        Assert.Equal("Save the trip first.", cut.Find($"[id='{item.GetAttribute("aria-describedby")}']").TextContent);
+        Assert.True(trip.IsDisabled("Export"));
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => trip.ChooseAsync("Export", "CSV"));
+        Assert.Equal("The menu item \"Export\" is disabled.", error.Message);
+        Assert.False(exported);
+    }
+
+    [Fact]
+    public void SubMenu_ShouldShowItsDescriptionAndOpen_WhenItIsOn()
+    {
+        var cut = Render<TbMenu>(parameters => parameters.Add(menu => menu.Label, "Trip")
+            .AddChildContent<TbSubMenu>(submenu => submenu.Add(s => s.Label, "Export")
+                .Add(s => s.Description, "As PDF or CSV").Add(s => s.DisabledReason, "Save the trip first.")));
+
+        var item = cut.Find("[data-part=submenu-trigger]");
+        Assert.Equal("As PDF or CSV", cut.Find($"[id='{item.GetAttribute("aria-describedby")}']").TextContent);
+        Assert.Equal(item.GetAttribute("aria-controls"), item.GetAttribute("popovertarget"));
+        Assert.False(item.HasAttribute("aria-disabled"));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Render_ShouldTellTheScriptToKeepTheMenuOpen_WhenTheItemHasKeepOpen(bool keepOpen)
+    {
+        var cut = Render<TbMenuItem>(parameters => parameters.Add(item => item.KeepOpen, keepOpen)
+            .AddChildContent("Zoom in"));
+
+        Assert.Equal(keepOpen, cut.Find("button").HasAttribute("data-keep-open"));
+    }
+
+    [Fact]
     public void Driver_ShouldReadAnItemsTone_WhenItHasOneOrNone()
     {
         var cut = Render<TbMenu>(parameters => parameters.Add(menu => menu.Label, "Trip")

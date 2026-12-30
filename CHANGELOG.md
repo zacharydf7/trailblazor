@@ -194,6 +194,14 @@ from both.
 
 ### Markup and behavior
 
+#### 2027-01-02
+
+- `DisabledReason` says why a disabled control is off, in a tooltip and as its description. It now works on `TbPopover` and `TbPopconfirm` (for their built-in trigger), `TbTab`, `TbNavLink`, `TbNavGroup`, `TbSubMenu`, `TbMenuRadioItem` and `TbRowAction`, where it's a function of the row. In a menu, it takes the description's place instead of showing in a tooltip. A tab, a row action's button, or a popover's or popconfirm's trigger that's off with a reason is marked `aria-disabled` rather than natively `disabled`, so it takes focus: the arrow keys stop on such a tab without selecting it, and on such a row action (#1184, #1185, #1186).
+- `TbPopconfirm` takes an `Icon` beside its `Label`, where it used to throw, and `AttachOnFirstUse`, for a long list with a popconfirm on every row (#1184).
+- The trigger of a disabled `TbPopover` or `TbPopconfirm` no longer has `popovertarget`, like a disabled `TbMenu`'s (#1184).
+- `TbMenuItem` takes `KeepOpen`, `TbMenuRadioItem` takes `Icon`, `Description` and `Shortcut`, and `TbSubMenu` takes `Description` and `Disabled`. In bUnit, `ChooseAsync` throws for an item inside a disabled submenu. With `TimeInteractions` on, a `TbMenuRadioItem` with a `TelemetryName` is now timed, as the other menu items are (#1185).
+- `RowActionInfo`, which both kits' `RowActionsAsync` return, has the action's `DisabledReason` (#1186).
+
 #### 2027-01-01
 
 - `TbMultiSelect` shows a chosen value that none of its options has, after the others. Before, it left such a value out, so users couldn't see a retired option that was still saved, or take it out with `Chips` or `Clearable`, and a static form dropped it. `UnmatchedText` words it, as on `TbSelect`; the default is the value's own text. If your options load after the value, return the names you know from `UnmatchedText`, or empty text to show nothing until they arrive. A `TbDataGrid` filter with several `FilterChoices` shows a saved value that isn't among them this way too (#1154).

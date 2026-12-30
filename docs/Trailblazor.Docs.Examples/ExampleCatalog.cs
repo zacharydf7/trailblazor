@@ -9043,7 +9043,9 @@ public static class ExampleCatalog
                     typeof(AppShellNavLinkOptionsExample)),
                 new("disabled-links", "Disabled links and groups", "`Disabled` keeps a link, or a whole `TbNavGroup`, "
                     + "in its place for a page the user may not open: it stays focusable, says it's unavailable and is "
-                    + "never the current page, and a disabled group stays closed.", typeof(AppShellNavDisabledExample)),
+                    + "never the current page, and a disabled group stays closed. `DisabledReason` says why, in a "
+                    + "tooltip on hover, keyboard focus or a tap, and as the link's or button's description.",
+                    typeof(AppShellNavDisabledExample)),
             ],
             Api =
             [
@@ -9132,7 +9134,8 @@ public static class ExampleCatalog
                     + "without an animation.",
                 "A disabled link or group has `aria-disabled=\"true\"` and stays a tab stop, so people can find it "
                     + "and hear that it's unavailable; a disabled link has no `href`, and takes the role `link` so it's "
-                    + "still read as one. In forced-colors mode it takes the system's gray.",
+                    + "still read as one. Its `DisabledReason` is its description, so it's heard after the name. In "
+                    + "forced-colors mode, a disabled link or group takes the system's gray.",
                 "A nav link's hover and press fills fade in briefly; with reduced motion they change at once.",
             ],
             AppDuties =
@@ -9203,6 +9206,10 @@ public static class ExampleCatalog
                 new("group-toggle", "The button that opens and closes a group, with `data-current` while it's closed "
                     + "and holds the current page."),
                 new("group-items", "A group's links, in a popup below its button in a row."),
+                new("reason", "The hidden text of a `DisabledReason`, which describes the link or group while it's "
+                    + "off."),
+                new("tooltip", "The tooltip of a `DisabledReason`, inside the link or group's button while it's off, "
+                    + "hidden from screen readers."),
             ],
             Scenario = new("nav-menu", "it follows the Profile link inside the closed Settings group and checks where "
                 + "the user is taken."),
@@ -9224,7 +9231,7 @@ public static class ExampleCatalog
                 "In bUnit, open a row's group with `ExpandAsync`, not a click on its button: the browser opens the "
                     + "popup, and the driver stands in for it.",
                 "`FollowAsync` throws for a disabled link, and `ExpandAsync` for a disabled group, as a click there "
-                    + "does nothing.",
+                    + "does nothing. Check a `DisabledReason` with `ToHaveAccessibleDescriptionAsync`.",
                 "By hand, find the navigation with `GetByRole(AriaRole.Navigation, new() { Name = \"Main\" })`, and "
                     + "the current page's link with `Locator(\"[aria-current=page]\")`.",
                 "Playwright's window is wide unless you set `ViewportSize`; set it narrower than the shell's "
@@ -18614,20 +18621,27 @@ public static class ExampleCatalog
                     + "text under an item's text, and `Shortcut` shows the keys that do the same thing, such as "
                     + "`\"Alt+Shift+R\"`. Neither becomes part of the item's name; screen readers hear both after "
                     + "it. The item only shows its shortcut; a `TbHotkey` listens for the keys. While an item is "
-                    + "`Disabled`, its `DisabledReason` takes the description's place to say why. A "
-                    + "`TbMenuCheckboxItem` takes all three too.", typeof(MenuShortcutExample)),
+                    + "`Disabled`, its `DisabledReason` takes the description's place to say why. "
+                    + "Checkbox and radio items take all three too.", typeof(MenuShortcutExample)),
                 new("submenus", "Submenus", "`TbSubMenu` opens a second list beside an item. Resting the pointer on "
                     + "the item opens the list without moving focus into it, and on the way there the pointer can "
-                    + "cross other items without the submenu closing. This menu also sets `Icon`, which makes its "
-                    + "trigger an icon button named by `AriaLabel`.", typeof(MenuSubmenuExample)),
+                    + "cross other items without the submenu closing. `Description` adds a line under the item's "
+                    + "text. With `Disabled`, the item stays in the menu but its list doesn't open, and "
+                    + "`DisabledReason` says why in the description's place. This menu also sets `Icon`, which makes "
+                    + "its trigger an icon button named by `AriaLabel`.", typeof(MenuSubmenuExample)),
                 new("checks-and-radios", "Checkbox and radio items", "`TbMenuCheckboxItem` and `TbMenuRadioItem` keep "
                     + "a value in a menu. `TbMenuGroup` and `TbMenuRadioGroup` group items under a `Label`, and "
                     + "`TbMenuSeparator` draws a line between them. A radio group's `Comparer` decides whether two "
                     + "values are the same, such as entities matched by id, so a value loaded again still checks its "
                     + "item. A checkbox item's `OnClick` runs after `CheckedChanged`.", typeof(MenuCheckExample)),
-                new("keep-open", "Keeping the menu open", "`KeepOpen` on a checkbox or radio item keeps the menu open "
-                    + "when the item is set, with focus still on it, so several can be set in a row.",
-                    typeof(MenuKeepOpenExample)),
+                new("radio-details", "Icons and descriptions on radio items", "A `TbMenuRadioItem` takes an `Icon`, a "
+                    + "`Description`, a `Shortcut` and a `DisabledReason`, as a menu item does. Here Alt+Shift+T, "
+                    + "which a `TbHotkey` listens for, picks Terrain without opening the menu.",
+                    typeof(MenuRadioExample)),
+                new("keep-open", "Keeping the menu open", "`KeepOpen` keeps the menu open when an item is chosen, "
+                    + "with focus still on it, so several checkbox or radio items can be set in a row. On a "
+                    + "`TbMenuItem` it suits an action people may repeat or follow with another, such as Clear "
+                    + "filters here. A link closes the menu either way.", typeof(MenuKeepOpenExample)),
                 new("links", "Links", "A menu item with `Href` is a link. `NewTab` opens it in a new tab and tells "
                     + "screen readers so. `NewTabHint` changes what they hear.", typeof(MenuLinkExample)),
                 new("custom-trigger", "A custom trigger", "Put `@attributes=\"context.Attributes\"` on your own "
@@ -18685,7 +18699,7 @@ public static class ExampleCatalog
                 {
                     When = "In the menu",
                 },
-                new(["Right"], "Opens a submenu.") { When = "In the menu" },
+                new(["Right"], "Opens a submenu, unless it's disabled.") { When = "In the menu" },
                 new(["Left"], "Closes a submenu.") { When = "In the menu" },
                 new(["Escape"], "Closes one level at a time: a submenu first, then the menu, which returns focus to "
                     + "the trigger.") { When = "In the menu" },
@@ -18970,7 +18984,7 @@ public static class ExampleCatalog
                 {
                     When = "In the menu",
                 },
-                new(["Right"], "Opens a submenu.") { When = "In the menu" },
+                new(["Right"], "Opens a submenu, unless it's disabled.") { When = "In the menu" },
                 new(["Left"], "Closes a submenu.") { When = "In the menu" },
                 new(["Escape"], "Closes one level at a time: a submenu first, then the menu, which returns focus to "
                     + "where it was when the menu opened.") { When = "In the menu" },
@@ -20388,7 +20402,9 @@ public static class ExampleCatalog
                     + "trigger's text would make a poor name, such as a current setting, `PanelLabelledBy` takes the "
                     + "id of an element that names it better, here Distance units.", typeof(PopoverPanelNameExample)),
                 new("disabled", "Disabled", "`Disabled` turns off a popover's trigger, built in or custom, so neither "
-                    + "a click, the keyboard nor the pointer resting on it opens the panel.",
+                    + "a click, the keyboard nor the pointer resting on it opens the panel. `DisabledReason` says why "
+                    + "the built-in trigger is off, in a tooltip and as its description, and keeps it a tab stop so "
+                    + "the reason can be found, as a button's does.",
                     typeof(PopoverDisabledExample)),
             ],
             Api = [typeof(TbPopover), typeof(PopoverTrigger), typeof(ViewportPoint)],
@@ -20412,6 +20428,8 @@ public static class ExampleCatalog
             [
                 "The panel is a non-modal `dialog`, named by its `Title`, or by the trigger without one.",
                 "A popover without a trigger is named by its `Title` or `PanelLabelledBy`, and throws without either.",
+                "A disabled popover's `DisabledReason` describes its built-in trigger, which stays focusable, marked "
+                    + "`aria-disabled`.",
             ],
             Announcements =
             [
@@ -20470,6 +20488,8 @@ public static class ExampleCatalog
                     + "`OpenChanged`, until yours has finished, which the popover counts in `data-open-commits`.",
                 "With `AttachOnFirstUse`, the trigger gets `data-ready` only when it's first focused, pointed at or "
                     + "clicked, so the Playwright `OpenAsync` and `CloseAsync` focus it first.",
+                "`Button(\"Locked settings\").DisabledReason` (`DisabledReasonAsync()` in Playwright) reads why a "
+                    + "disabled built-in trigger is off.",
                 "In bUnit, `cut.Tb().Popover(\"Filters\").OpenAsync()` tells a bound `Open` that it opened and "
                     + "returns the panel.",
                 "A custom `Trigger` that isn't a `TbButton` isn't found by `Button(name)`; open the popover with "
@@ -20513,7 +20533,8 @@ public static class ExampleCatalog
                     + "away. `ConfirmText` and `Tone` set the confirm button, such as Delete in the danger tone.",
                     typeof(PopconfirmExample)),
                 new("slow", "A slow action", "The confirm button shows it's busy until `OnConfirm` finishes, and then "
-                    + "the confirmation closes. `Icon` makes the trigger an icon button, named by `AriaLabel`. "
+                    + "the confirmation closes. `Icon` without a `Label` makes the trigger an icon button, named by "
+                    + "`AriaLabel`. "
                     + "`Trigger` takes a button of your own, as "
                     + "[Your own trigger and content](components/popconfirm#trigger-and-content) shows.",
                     typeof(PopconfirmSlowExample)),
@@ -20521,6 +20542,12 @@ public static class ExampleCatalog
                     + "of the built-in one; put `@attributes=\"context.Attributes\"` on it. Content inside the "
                     + "popconfirm shows under the title in place of `Description`, and `CancelText` words the cancel "
                     + "button.", typeof(PopconfirmTriggerExample)),
+                new("list", "One on every row", "`AttachOnFirstUse` suits a long list with a popconfirm on every "
+                    + "row: it waits to set up each one's script until its trigger is first focused, pointed at or "
+                    + "clicked, or it's opened from code. `Disabled` turns a row's trigger off, as for the booked "
+                    + "Ridge hut here. `DisabledReason` says why, in a tooltip and as the trigger's description, and "
+                    + "keeps it a tab stop so the reason can be found, as a button's does. An `Icon` beside a `Label` "
+                    + "shows before the text.", typeof(PopconfirmListExample)),
             ],
             Api = [typeof(TbPopconfirm)],
             Keyboard =
@@ -20537,6 +20564,9 @@ public static class ExampleCatalog
             [
                 "The confirmation is a non-modal `dialog` named by its `Title` and described by its `Description` or "
                     + "content.",
+                "The trigger is named by `Label`, or, with an `Icon` and no `Label`, by `AriaLabel`.",
+                "A disabled popconfirm's `DisabledReason` describes its built-in trigger, which stays focusable, "
+                    + "marked `aria-disabled`.",
             ],
             Accessibility =
             [
@@ -20581,6 +20611,10 @@ public static class ExampleCatalog
                     + "waiting, so click `[data-part=confirm]` instead.",
                 "In bUnit, `cut.Tb().Popconfirm(\"Delete trail\")` from `Trailblazor.Testing` has `ConfirmAsync` and "
                     + "`CancelAsync`, which press the buttons without opening the popconfirm first.",
+                "`Button(\"Remove Ridge hut\").DisabledReason` (`DisabledReasonAsync()` in Playwright) reads why a "
+                    + "disabled built-in trigger is off.",
+                "With `AttachOnFirstUse`, the trigger gets `data-ready` only when it's first focused, pointed at or "
+                    + "clicked. Both Playwright helpers focus it first, so they work the same.",
             ],
             Telemetry =
             [
@@ -20813,6 +20847,10 @@ public static class ExampleCatalog
                     + "`aria-describedby` or `aria-keyshortcuts` in `HeaderAttributes` is kept, with the tab's own "
                     + "error, hints and keys after it.",
                     typeof(TabsExample)),
+                new("disabled", "Disabled tabs", "A `Disabled` tab can't be selected, and the arrow keys skip it. "
+                    + "`DisabledReason` says why it's off, in a tooltip and as the tab's description. The arrow keys "
+                    + "then stop on the tab so the reason can be found, but people can't select it.",
+                    typeof(TabsDisabledExample)),
                 new("sizes", "Sizes", "`Size` is `Small`, `Medium` or `Large`, and sets the tabs' height and text "
                     + "size, the same steps as a button's.", typeof(TabsSizeExample)),
                 new("variants", "Variants", "`Variant` marks the selected tab: `Text` and `Outlined` mark it with a "
@@ -20920,16 +20958,19 @@ public static class ExampleCatalog
             Keyboard =
             [
                 new(["Left", "Right"], "Moves between tabs and selects the one reached, unless activation is manual. "
-                    + "Skips disabled tabs and wraps at the ends.")
+                    + "Skips disabled tabs, but stops on one with a `DisabledReason` without selecting it. Wraps at "
+                    + "the ends.")
                 {
                     When = "In a row, with `Placement` `Top` or `Bottom`",
                 },
                 new(["Up", "Down"], "Moves between tabs and selects the one reached, unless activation is manual. "
-                    + "Skips disabled tabs and wraps at the ends.")
+                    + "Skips disabled tabs, but stops on one with a `DisabledReason` without selecting it. Wraps at "
+                    + "the ends.")
                 {
                     When = "In a column, with `Placement` `Start` or `End`, or `Vertical`",
                 },
-                new(["Home", "End"], "Jumps to the first or last tab and selects it, unless activation is manual."),
+                new(["Home", "End"], "Jumps to the first or last tab and selects it, unless activation is manual or "
+                    + "the tab is off with a `DisabledReason`."),
                 new(["Enter", "Space"], "Selects the focused tab.") { When = "With manual activation" },
                 new(["Tab"], "Moves from the tab list, which is one tab stop, into the panel, or, by default, to the "
                     + "panel's first control when the panel starts with one. Any `Start` content comes before the "
@@ -20970,6 +21011,8 @@ public static class ExampleCatalog
                     + "`Labels.HasErrors` rewords, before its close and move hints. It isn't part of the tab's name, "
                     + "and it's heard when the tab gets focus, not when the error appears. The warning mark and its "
                     + "tooltip are hidden from screen readers, so the message is heard once.",
+                "A disabled tab with a `DisabledReason` is marked `aria-disabled` rather than natively `disabled`, "
+                    + "and is described by the reason, after any error.",
             ],
             Accessibility =
             [
@@ -21041,8 +21084,10 @@ public static class ExampleCatalog
                 new("close", "The close mark of a tab with an `OnClose`."),
                 new("error-icon", "The warning mark of a tab with an `Error` or `Invalid`."),
                 new("tooltip", "The tooltip that shows a tab's message when its warning mark is hovered or the tab "
-                    + "gets keyboard focus, hidden from screen readers."),
+                    + "gets keyboard focus, or that shows a disabled tab's `DisabledReason`. It's hidden from screen "
+                    + "readers."),
                 new("error", "The hidden message that describes a tab with an `Error` or `Invalid`."),
+                new("reason", "The hidden text of a `DisabledReason`, which describes the tab while it's off."),
                 new("add", "The add button that `OnAdd` shows."),
                 new("scroll-start", "The button that scrolls the row toward its start, or a column up, with "
                     + "`ScrollButtons`."),
@@ -21085,7 +21130,8 @@ public static class ExampleCatalog
                     + "place counting from 0, with Alt+Shift and the keys as a user would: Home or End for the first "
                     + "or last place, otherwise the arrow a place at a time, so `OnReorder` sees each step.",
                 "`IsDisabled(\"Leader\")` in bUnit and `IsDisabledAsync(\"Leader\")` in Playwright read whether a tab "
-                    + "is disabled.",
+                    + "is disabled, with a `DisabledReason` or without. Check the reason with "
+                    + "`ToHaveAccessibleDescriptionAsync`.",
                 "`ErrorOf(\"Leader\")` in bUnit and `ErrorOfAsync(\"Leader\")` in Playwright read a tab's `Error`, "
                     + "\"Has errors\" for an `Invalid` tab, or null.",
                 "`MoveAsync` throws when the tabs can't move or the tab is disabled, and stops when the app doesn't "
@@ -22162,6 +22208,8 @@ public static class ExampleCatalog
                     + "- The column measures its actions once for all its rows, and each row fits the actions it shows.\n"
                     + "- `Visible` hides an action in some rows, as Close and Reopen do, and a hidden action takes no "
                     + "room there. `Disabled` turns an action off, as Report is on a closed trail.\n"
+                    + "- `DisabledReason` says why an action is off in a row: in a tooltip on its button, which the "
+                    + "arrow keys then reach, or under its text in the menu.\n"
                     + "- `Tone` colors an action's button, such as `Tone.Danger` for Delete, and its item in the menu "
                     + "unless it's `Primary`, the default.\n"
                     + "- `Loading` shows an action as working in the rows it returns true for, from state on the item, "
@@ -22984,11 +23032,12 @@ public static class ExampleCatalog
                 new(["Up", "Down"], "Moves the row up or down, and focus stays on the handle.")
                     { When = "On a row's move handle" },
                 new(["Home", "End"], "Moves the row to the start or end.") { When = "On a row's move handle" },
-                new(["Tab"], "Reaches a row's actions once, on the first action that isn't turned off, or else on the "
-                    + "More button. Leaving the row's actions puts the stop back there.")
+                new(["Tab"], "Reaches a row's actions once, on the first action that's on or gives a "
+                    + "`DisabledReason`, or else on the More button. Leaving the row's actions puts the stop back "
+                    + "there.")
                     { When = "On a row's actions, without cell navigation" },
-                new(["Left", "Right"], "Moves to the previous or next action, skipping those that are off, and wraps "
-                    + "at the ends.") { When = "On a row's actions" },
+                new(["Left", "Right"], "Moves to the previous or next action, skipping those that are off without a "
+                    + "`DisabledReason`, and wraps at the ends.") { When = "On a row's actions" },
                 new(["Home", "End"], "Moves to the first or last action.") { When = "On a row's actions" },
                 new(["Enter", "Space"], "Opens its menu of moves, which with a `MoveGroup` ends with Move to each "
                     + "other list of the group.") { When = "On a row's move handle" },
@@ -23015,6 +23064,8 @@ public static class ExampleCatalog
                 "While an action loads, it's named with its `LoadingLabel` and the row, such as \"Reporting Pine "
                     + "Hollow loop\". Its button is busy (`aria-busy`) and keeps focus, and its item in the menu is "
                     + "off.",
+                "A row action's `DisabledReason` is its description, on its button and on its item in the menu. The "
+                    + "button is then marked `aria-disabled` rather than natively `disabled`, so it takes focus.",
                 "In a grid that edits in batches, a row's Delete button is a toggle: `aria-pressed` says whether the "
                     + "row is marked deleted. A cell with an unsaved change is described as \"Changed\" "
                     + "(`Labels.Changed`), and each cell of a marked row as \"Marked for deletion\" "
@@ -23203,8 +23254,8 @@ public static class ExampleCatalog
                 "A cell holding just a menu's button, a row's move handle or a toolbar, such as a row's actions in a "
                     + "`TbActionColumn`, keeps focus until Enter, since those controls use the arrow keys.",
                 "A row's actions follow the WAI-ARIA toolbar pattern: they are one Tab stop, on the first action "
-                    + "that isn't turned off, or else the More button, and the stop goes back there when focus leaves "
-                    + "the row's actions.",
+                    + "that's on or gives a `DisabledReason`, or else the More button, and the stop goes back there "
+                    + "when focus leaves the row's actions.",
                 "A control that's disabled or has its own `tabindex=\"-1\"` is skipped, and the grid follows that "
                     + "value as the app changes it, as when a select is enabled or disabled. A cell holding just such "
                     + "a button keeps focus, and Enter on a cell whose only control is skipped clicks the row, as on a "
@@ -23489,8 +23540,8 @@ public static class ExampleCatalog
                     + "More actions menu, in either kit, and throws when it's off or loading for the row. With your own "
                     + "locators in a browser, first wait until the ruler's `data-measured` equals its `data-shown`.",
                 "`RowActionsAsync(row)` lists a row's actions in order, each with the label it shows (its "
-                    + "`LoadingLabel` while it loads) and whether it's off or loading, from its buttons and its More "
-                    + "actions menu, in either kit.",
+                    + "`LoadingLabel` while it loads), whether it's off or loading, and its `DisabledReason`, from "
+                    + "its buttons and its More actions menu, in either kit.",
                 "A failed load's row is `[data-part=\"failed\"]`; press its Retry button, or the button of your "
                     + "own `FailedContent`, by its name inside the grid.",
                 "`SearchAsync(\"ridge\")` types into the search field and commits it, in either kit; in Playwright it "

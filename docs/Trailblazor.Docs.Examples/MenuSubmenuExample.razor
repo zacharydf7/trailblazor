@@ -2,9 +2,12 @@
     <TbMenu AriaLabel="More options" Icon="ExampleIcons.More">
         <TbMenuItem OnClick="@(() => _last = "Export")">Export</TbMenuItem>
         <TbMenuItem OnClick="@(() => _last = "Print")">Print</TbMenuItem>
-        <TbSubMenu Label="Share">
+        <TbSubMenu Label="Share" Description="With anyone you like">
             <TbMenuItem OnClick="@(() => _last = "Email")">Email</TbMenuItem>
             <TbMenuItem OnClick="@(() => _last = "Copy link")">Copy link</TbMenuItem>
+        </TbSubMenu>
+        <TbSubMenu Label="Move to" Disabled DisabledReason="This is your only map">
+            <TbMenuItem OnClick="@(() => _last = "Move to Archive")">Archive</TbMenuItem>
         </TbSubMenu>
     </TbMenu>
     <output aria-label="Last option">@_last</output>

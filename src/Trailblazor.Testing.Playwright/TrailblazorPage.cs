@@ -2886,8 +2886,8 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     }
 
     /// <summary>The actions of the row <paramref name="row"/> matches, in the order its <c>TbActionColumn</c> shows
-    /// them, its buttons and then its More actions menu, each with the label it shows and whether it is off or loading.
-    /// It first waits until the rows show the column's latest measure.</summary>
+    /// them, its buttons and then its More actions menu, each with the label it shows, whether it is off or loading, and
+    /// its <c>DisabledReason</c>. It first waits until the rows show the column's latest measure.</summary>
     public async Task<IReadOnlyList<RowActionInfo>> RowActionsAsync(GridRowMatch row)
     {
         var actions = await RowActionsOfAsync(row);
@@ -2910,7 +2910,13 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
 
         static async Task<RowActionInfo> InfoAsync(ILocator action) => new(await ActionLabelAsync(action),
             await action.GetAttributeAsync("data-disabled") is not null,
-            await action.GetAttributeAsync("data-loading") is not null);
+            await action.GetAttributeAsync("data-loading") is not null)
+        {
+            // A button holds the reason beside its label, and a menu's item shows it as its description.
+            DisabledReason = await action.EvaluateAsync<string?>("""
+                action => action.querySelector('[data-part=reason], [data-part=description]')?.textContent ?? null
+                """),
+        };
     }
 
     // An action is found by the label it shows or, while it loads, by its Label, which data-loading holds.

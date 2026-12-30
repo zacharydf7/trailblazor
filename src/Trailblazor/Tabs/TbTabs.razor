@@ -46,13 +46,14 @@
                     id="@tab.TabId"
                     aria-selected="@(selected ? "true" : "false")"
                     aria-controls="@(tab.IsPanelRendered ? tab.PanelId : null)"
-                    tabindex="@(tab == FocusableTab ? 0 : -1)" disabled="@tab.Disabled" data-part="tab"
+                    tabindex="@(tab == FocusableTab ? 0 : -1)" disabled="@(!tab.TakesFocus)"
+                    aria-disabled="@(tab.ShowsReason ? "true" : null)" data-part="tab"
                     aria-keyshortcuts="@WithTheirs(tab, "aria-keyshortcuts", ShortcutsOf(tab))"
                     aria-describedby="@WithTheirs(tab, "aria-describedby", HintsOf(tab))"
                     data-ready="@(RendererInfo.IsInteractive ? "" : null)"
                     data-clicks="@(RendererInfo.IsInteractive ? tab.Clicks : null)" data-tb-telemetry="@tab.TimedName"
-                    class="@ClassNames.Join("tb-tabs__tab", tab.HasError ? "tb-tabs__tab--error" : null, Classes?.Tab,
-                               tab.HeaderClass)"
+                    class="@ClassNames.Join("tb-tabs__tab", tab.HasError ? "tb-tabs__tab--error" : null,
+                               tab.ShowsReason ? "tb-tabs__tab--reason" : null, Classes?.Tab, tab.HeaderClass)"
                     @onclick="_click.For(tab)">@tab.HeaderContent</button>
         }
     </div>
@@ -318,7 +319,8 @@
 
     // The error comes first because it matters most to hear.
     private string? HintsOf(TbTab tab) => ClassNames.Joined([tab.HasError ? tab.ErrorId : null,
-        tab.CanClose ? CloseHintId : null, CanReorder && !tab.Disabled ? MoveHintId : null], " ");
+        tab.ShowsReason ? tab.ReasonId : null, tab.CanClose ? CloseHintId : null,
+        CanReorder && !tab.Disabled ? MoveHintId : null], " ");
 
     private const string RowMoveKeys = "Alt+Shift+ArrowLeft Alt+Shift+ArrowRight Alt+Shift+Home Alt+Shift+End";
 
@@ -361,8 +363,10 @@
     // Whether the parent's new index is still to be applied.
     private bool Settling => _indexFromParent || _keepIndexOnReorder && _reportsOrder;
 
-    // The tab that Tab reaches: the selected one, or the first enabled one when none is selected.
-    private TbTab? FocusableTab => ActiveTab is { Disabled: false } active ? active : _tabs.Find(tab => !tab.Disabled);
+    // The tab that Tab reaches: the selected one, or the first enabled one when none is selected. When every tab is
+    // off, it's the first with a reason to read.
+    private TbTab? FocusableTab => ActiveTab is { TakesFocus: true } active ? active
+        : _tabs.Find(tab => !tab.Disabled) ?? _tabs.Find(tab => tab.TakesFocus);
 
     /// <inheritdoc />
     protected override void OnParametersSet()
@@ -720,9 +724,15 @@
         }
     }
 
-    // Whether the tab is selected now: false when CanChange refused it, or is still deciding on another change.
+    // Whether the tab is selected now: false when CanChange refused it, or is still deciding on another change, and for
+    // a tab that's off, which a click still reaches when it has a reason to show.
     private async Task<bool> ActivateAsync(TbTab tab)
     {
+        if (tab.Disabled)
+        {
+            return false;
+        }
+
         if (tab == ActiveTab)
         {
             return true;

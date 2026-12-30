@@ -6,8 +6,10 @@
 <nav aria-label="Workspace" style="max-inline-size: 18rem">
     <TbNavMenu>
         <TbNavLink Href="components/app-shell" Match="NavLinkMatch.All" Icon="ExampleIcons.Trail">Home</TbNavLink>
-        <TbNavLink Href="components/app-shell#disabled-links" Disabled>Reports</TbNavLink>
-        <TbNavGroup Text="Admin" Icon="ExampleIcons.Gear" Disabled>
+        <TbNavLink Href="components/app-shell#disabled-links" Disabled DisabledReason="Reports come with the Pro plan.">
+            Reports
+        </TbNavLink>
+        <TbNavGroup Text="Admin" Icon="ExampleIcons.Gear" Disabled DisabledReason="Only admins can open this.">
             <TbNavLink Href="components/app-shell#disabled-links" Current="false">Users</TbNavLink>
         </TbNavGroup>
     </TbNavMenu>

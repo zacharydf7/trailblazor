@@ -1,0 +1,9 @@
+@page "/static-disabled-tab"
+@attribute [ExcludeFromInteractiveRouting]
+
+@* Rendered as static SSR, where the startup script selects tabs. *@
+<TbTabs AriaLabel="Trail">
+    <TbTab Text="Overview">An easy loop.</TbTab>
+    <TbTab Text="History" Disabled DisabledReason="Publish the trail first.">No changes yet.</TbTab>
+    <TbTab Text="Photos">Three photos.</TbTab>
+</TbTabs>

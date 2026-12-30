@@ -17,7 +17,9 @@ const controls = `${focusTakers}, input, select, textarea, label, [contenteditab
 const isPlain = trigger => !trigger.matches('[role]') && !trigger.closest(controls);
 // Text a grid's column cuts off, which gets its bubble from addBubble.
 const cellText = '.tb-data-grid__text';
-const anchorSelector = `.tb-tooltip-anchor, .tb-text--full-text, .tb-button--reason, ${cellText}`;
+// Controls that are off and hold the reason in a bubble of their own.
+const reasons = '.tb-button--reason, .tb-nav-menu__link--reason, .tb-tabs__tab--reason';
+const anchorSelector = `.tb-tooltip-anchor, .tb-text--full-text, ${reasons}, ${cellText}`;
 const bubbleSelector = `:is(${anchorSelector}) > [data-part="tooltip"]`;
 
 // The trigger each bubble describes, so its description can be taken back when the bubble goes.
