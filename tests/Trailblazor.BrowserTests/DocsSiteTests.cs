@@ -1210,7 +1210,7 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
         from screen in new[] { (Path: "components/button", Width: 320), (Path: "components/button", Width: 360),
             (Path: "components/button", Width: 390),
             (Path: "components/button", Width: 1000), (Path: "components/button", Width: 1160),
-            (Path: "", Width: 1160), (Path: "", Width: 1440) }
+            (Path: "", Width: 320), (Path: "", Width: 1160), (Path: "", Width: 1280), (Path: "", Width: 1440) }
         select (browser, screen.Path, screen.Width));
 
     [Theory, MemberData(nameof(HeaderWidths))]
@@ -1225,8 +1225,8 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(header).ToBeInViewportAsync();
         var box = (await header.BoundingBoxAsync())!;
         Assert.Equal(0, box.Y, 1);
-        // The brand row is 4rem; a second row would be at least as tall again.
-        Assert.InRange(box.Height, 60, 70);
+        // The brand row is 4rem, or 4.5rem from 1,280px; a second row would be at least as tall again.
+        Assert.InRange(box.Height, 60, 75);
         // A row too wide for the window would spill sideways rather than wrap.
         Assert.True(await page.EvaluateAsync<bool>("""
             () => document.querySelector('.docs-header__inner').scrollWidth
@@ -1234,6 +1234,31 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
                 && document.documentElement.scrollWidth <= document.documentElement.clientWidth
             """), "The header's row should fit the window.");
     }
+
+    [Theory, MemberData(nameof(BrowsersInBothDirections))]
+    public async Task Header_ShouldLineUpWithTheHomePagesSections_WhenTheWindowIsWide(string browser, string direction)
+    {
+        var page = await OpenDocsAsync(browser, "", new() { ViewportSize = new() { Width = 1440, Height = 900 } });
+        await page.EvaluateAsync("direction => document.documentElement.dir = direction", direction);
+
+        foreach (var width in new[] { 1440, 2560 })
+        {
+            await page.SetViewportSizeAsync(width, 900);
+            var header = (await page.Locator(".docs-header__inner").EvaluateAsync<double[]>(Edges))!;
+            var section = (await page.Locator(".docs-hero__grid").EvaluateAsync<double[]>(Edges))!;
+            Assert.Equal(section[0], header[0], 1);
+            Assert.Equal(section[1], header[1], 1);
+        }
+    }
+
+    // The left edge of an element's leftmost visible child and the right edge of its rightmost one.
+    private const string Edges = """
+        element => {
+            const boxes = [...element.children].filter(child => child.offsetWidth > 0)
+                .map(child => child.getBoundingClientRect());
+            return [Math.min(...boxes.map(box => box.left)), Math.max(...boxes.map(box => box.right))];
+        }
+        """;
 
     public static TheoryData<string, string> BrowsersInBothDirections => new(
         from browser in AllBrowsers.Names from direction in new[] { "ltr", "rtl" } select (browser, direction));

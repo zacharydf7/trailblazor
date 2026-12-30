@@ -5,9 +5,9 @@
 
 @* The palette and density keep their labels for screen readers; the header has no room to show them. *@
 <TbStack Row Gap="2" Align="Align.Center" Wrap id="docs-look" class="docs-look">
-    <TbThemePicker Size="Size.Small" />
-    <TbIconButton Icon="RightToLeft" AriaLabel="Right to left" Variant="Variant.Outlined" Size="Size.Small"
-                  Pressed="_rightToLeft" PressedChanged="SetDirectionAsync" />
+    <TbThemePicker />
+    <TbIconButton Icon="RightToLeft" AriaLabel="Right to left" Variant="Variant.Outlined" Pressed="_rightToLeft"
+                  PressedChanged="SetDirectionAsync" />
     <TbSelect Label="Palette" Value="Theme.Palette" ValueChanged="(Palette palette) => Theme.SetPaletteAsync(palette)"
               Classes="HiddenLabel">
         @foreach (var palette in PaletteCatalog.All)
