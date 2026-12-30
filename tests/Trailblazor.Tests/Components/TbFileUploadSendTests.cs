@@ -114,8 +114,8 @@ public class TbFileUploadSendTests : BunitContext
 
         Assert.Equal(("a.pdf,b.pdf", FileUploadStatus.Chosen), (first, third));
         // The finished upload resumes on its own, so the third file starts a moment later.
-        cut.WaitForAssertion(() => Assert.Equal(FileUploadStatus.Uploading, field.Status("c.pdf")));
-        Assert.Equal(["a.pdf", "b.pdf", "c.pdf"], _started);
+        cut.WaitForAssertion(() => Assert.Equal(["a.pdf", "b.pdf", "c.pdf"], _started));
+        Assert.Equal(FileUploadStatus.Uploading, field.Status("c.pdf"));
     }
 
     [Fact]
