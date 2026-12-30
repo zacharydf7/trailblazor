@@ -9,6 +9,8 @@ public class GridCutTextTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
     private const string LongName = "Pine Hollow by way of the old mill and the lake";
 
+    protected override bool HoldsTheMouse => true;
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Cell_ShouldShowItsWholeTextInATooltipAndTakeItAway_WhenHoveredAndLeft(string browser)
     {

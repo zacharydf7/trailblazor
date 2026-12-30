@@ -538,6 +538,7 @@
 
     /* Firefox would copy the tooltip along with the text it repeats. */
     .tb-data-grid__text > .tb-tooltip {
+        -webkit-user-select: none;
         user-select: none;
     }
 
