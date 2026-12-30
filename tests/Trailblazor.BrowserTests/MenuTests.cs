@@ -382,6 +382,8 @@ public class MenuTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(trigger).ToHaveAttributeAsync("aria-expanded", "false");
         await trigger.FocusAsync();
         await page.Keyboard.PressAsync("ArrowUp");
+        await Expect(Item(page, "Move to")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ArrowUp");
         await Expect(Item(page, "Share")).ToBeFocusedAsync();
 
         await page.Keyboard.PressAsync("ArrowRight");
@@ -397,6 +399,8 @@ public class MenuTests(BrowserFixture fixture) : BrowserTest(fixture)
         var trigger = page.GetByRole(AriaRole.Button, new() { Name = "More options" });
         await Expect(trigger).ToHaveAttributeAsync("aria-expanded", "false");
         await trigger.FocusAsync();
+        await page.Keyboard.PressAsync("ArrowUp");
+        await Expect(Item(page, "Move to")).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("ArrowUp");
         await Expect(Item(page, "Share")).ToBeFocusedAsync();
 
@@ -423,6 +427,8 @@ public class MenuTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(trigger).ToHaveAttributeAsync("aria-expanded", "false");
         await page.EvaluateAsync("() => document.documentElement.dir = 'rtl'");
         await trigger.FocusAsync();
+        await page.Keyboard.PressAsync("ArrowUp");
+        await Expect(Item(page, "Move to")).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("ArrowUp");
         await Expect(Item(page, "Share")).ToBeFocusedAsync();
 
