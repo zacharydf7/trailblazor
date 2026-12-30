@@ -244,6 +244,8 @@ from both.
 - `TbTransferList` takes `Reorderable`, which lets the user put the chosen items in order with Move up and Move down buttons, or Alt+Up and Alt+Down. The chosen list then shows the order of `Value`, and an item moved to it goes to its end (#1199).
 - Both kits' `TransferList(label)` have `MoveUpAsync` and `MoveDownAsync`. `MoveAsync` and `MoveBackAsync` now move only the items they're given, where they used to take along any others already marked, and in bUnit they throw on a read-only list, where they used to do nothing (#1199).
 - `TbTreeSelect` binds a nullable key, such as a category's `int? ParentId`. Clearing it gives null, and a key of 0 can be chosen (#1198).
+- `page.Tb().SettleAsync()` and `ScreenshotAsync` no longer time out when Firefox keeps an element hovered after the pointer has left the page. They move the pointer over the page and off it again (#1117).
+- A PDF viewer with `PdfPageColors.Theme` takes the new theme's colors when an app hides it, changes the theme and shows it again within one frame (#1145).
 
 #### 2027-01-01
 

@@ -180,6 +180,20 @@ test.describe("page colors", () => {
     await expectColor(viewer, 20, 20, paper);
   });
 
+  test("page_ShouldHaveTheThemesColors_WhenHiddenAndShownAroundAThemeChangeInOneFrame", async ({ page }) => {
+    const viewer = await openImages(page, "theme");
+
+    // The viewer's size is the same in the frames before and after.
+    await viewer.host.evaluate((host) => {
+      host.style.display = "none";
+      getComputedStyle(host).display;
+      document.documentElement.style.colorScheme = "dark";
+      host.style.display = "";
+    });
+
+    await expectColor(viewer, 20, 20, paper);
+  });
+
   test("page_ShouldHaveTheColorsAroundIt_WhenTheViewerMovesIntoADarkPartOfTheApp", async ({ page }) => {
     const viewer = await openImages(page, "theme");
 

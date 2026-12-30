@@ -83,6 +83,11 @@ internal static class Settle
         }
         """;
 
+    private const string OnlyHovered = """
+        () => window.tbSettle.holding.length > 0
+            && window.tbSettle.holding.every(reason => reason.endsWith('still shows as hovered'))
+        """;
+
     // What failed the last check, unless the page has stopped drawing frames, and so stopped being checked.
     private const string Holding = """
         () => {
@@ -101,7 +106,25 @@ internal static class Settle
         await frame.EvaluateAsync(Watch);
         try
         {
-            await frame.WaitForFunctionAsync(Settled);
+            var settled = frame.WaitForFunctionAsync(Settled);
+            var moved = false;
+            // Firefox can keep an element hovered after the pointer has left, until the pointer moves over the page again.
+            while (await Task.WhenAny(settled, Task.Delay(500)) != settled)
+            {
+                if (await frame.EvaluateAsync<bool>(OnlyHovered))
+                {
+                    await scope.Page.Mouse.MoveAsync(0, 0);
+                    await scope.Page.Mouse.MoveAsync(-1, -1);
+                    moved = true;
+                }
+            }
+
+            await settled;
+            if (moved)
+            {
+                // The page may have settled just before the last move, which can change it again.
+                await frame.WaitForFunctionAsync(Settled);
+            }
         }
         catch (TimeoutException error)
         {

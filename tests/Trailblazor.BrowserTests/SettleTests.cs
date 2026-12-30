@@ -174,6 +174,22 @@ public class SettleTests(BrowserFixture fixture) : BrowserTest(fixture)
             + "<input id=\"name\"> still shows as hovered.", error.Message);
     }
 
+    // Stands in for a hover that Firefox keeps: only moving the pointer again ends it.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Settle_ShouldMoveThePointerAwayAgain_WhenAnElementStaysHovered(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/dialog");
+        await page.EvaluateAsync("() => { document.querySelector('main').dataset.leaving = ''; }");
+
+        var settle = page.Tb().SettleAsync();
+        await page.WaitForFunctionAsync("() => window.tbSettle?.holding.length > 0");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Delete report" }).HoverAsync();
+        await page.EvaluateAsync("() => { delete document.querySelector('main').dataset.leaving; }");
+        await settle;
+
+        Assert.Equal(0, await page.Locator(":hover").CountAsync());
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Settle_ShouldNameEachAnimationAndItsElement_WhenTheyOutlastTheTimeout(string browser)
     {

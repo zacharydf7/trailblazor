@@ -71,13 +71,13 @@ public class BaseStylesheetTests(BrowserFixture fixture) : BrowserTest(fixture)
     {
         var page = await OpenAsync(browser, "/base-stylesheet");
 
-        // 8px is the base stylesheet's 0.5rem; some labels keep a margin of their own.
+        // 8px is the base stylesheet's 0.5rem margin, and 24px its 1.5rem legend; some labels and legends have a margin
+        // or a size of their own.
         var changed = await page.Locator("#parts").EvaluateAsync<string[]>("""
             parts => [...parts.querySelectorAll('label, legend')]
                 .filter(element => {
                     const style = getComputedStyle(element);
-                    return style.marginBottom === '8px' || (element.localName === 'legend'
-                        && style.fontSize !== getComputedStyle(element.parentElement).fontSize);
+                    return style.marginBottom === '8px' || style.fontSize === '24px';
                 })
                 .map(element => `${element.localName}.${element.className}`)
             """);

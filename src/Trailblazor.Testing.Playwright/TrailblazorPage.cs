@@ -529,7 +529,8 @@ public sealed class TrailblazorPage(ILocator scope)
         .Locator("xpath=.//*[@data-tb-interactive][not(@data-tb-session) or not(ancestor::html[@data-tb-navigated])]")
         .First.WaitForAsync(new() { State = WaitForSelectorState.Attached });
 
-    /// <summary>Waits until the page looks as it will stay, for a screenshot. It moves the pointer off the page, then
+    /// <summary>Waits until the page looks as it will stay, for a screenshot. It moves the pointer off the page (by way of
+    /// its top left corner when something still shows as hovered half a second later, as can happen in Firefox), then
     /// waits until nothing shows as hovered, the page's web fonts have loaded, nothing is fading out
     /// (<c>data-leaving</c>), no tooltip or hover popover is waiting out its hide delay (<c>data-hiding</c>), no
     /// animation or transition that ends is running, and the page has gone two animation frames without a change (a

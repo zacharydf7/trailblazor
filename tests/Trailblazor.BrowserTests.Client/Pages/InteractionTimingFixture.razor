@@ -10,13 +10,18 @@
    tab that answers after a second, a link menu item and a ribbon button with a key tip, each labeled with a 300 ms
    handler, and each click time this app's
    Trailblazor meter records, as an app's own OpenTelemetry setup would hear it. With ?hold=true the slow menu item
-   answers only once the quick one has been chosen, however slow the browser is to choose it. *@
+   answers only once the quick one has been chosen, and "Save once" only once "Finish saving" is pressed, however slow
+   the browser is to get there. *@
 <TbButton TelemetryName="save-draft" OnClick="() => _saves++">Save</TbButton>
 <TbButton OnClick="() => _saves++">Publish</TbButton>
 <TbButton TelemetryName="slow-save" OnClick="SaveSlowlyAsync">Save slowly</TbButton>
 <TbButton TelemetryName="save-once" Disabled="_savingOnce" DisabledReason="Saving…" OnClick="SaveOnceAsync">
     Save once
 </TbButton>
+@if (Hold)
+{
+    <button type="button" @onclick="() => _finished.TrySetResult()">Finish saving</button>
+}
 <TbMenu Label="Actions">
     <TbMenuItem TelemetryName="slow-archive" OnClick="ArchiveAsync">Archive</TbMenuItem>
     <TbMenuItem TelemetryName="quick-note" OnClick="Note">Note</TbMenuItem>
@@ -69,6 +74,7 @@
     private string? _trail;
     private string? _region;
     private readonly TaskCompletionSource _noted = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly TaskCompletionSource _finished = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     [SupplyParameterFromQuery] public bool Hold { get; set; }
 
@@ -125,6 +131,11 @@
     {
         _savingOnce = true;
         await Task.Delay(300);
+        if (Hold)
+        {
+            await Task.WhenAny(_finished.Task, Task.Delay(8000));
+        }
+
         _savingOnce = false;
         _saves++;
     }

@@ -81,9 +81,13 @@ public class GridActionColumnTests(BrowserFixture fixture) : BrowserTest(fixture
             await page.WaitForFunctionAsync(Measured);
             await page.WaitForFunctionAsync(NoneCrowded);
 
-            // Rows that show the same actions fit them the same way, so the last row's buttons match the first's.
-            Assert.Equal(await page.Locator("tr[data-key='2'] [data-part=actions] > button").CountAsync(),
-                await page.Locator("tr[data-key='100'] [data-part=actions] > button").CountAsync());
+            // Rows that show the same actions fit them the same way, so the last row's buttons match the first's. Both
+            // counts are read at once, since the rows can still be changing.
+            var shown = await page.EvaluateAsync<int[]>("""
+                () => ['2', '100'].map(key =>
+                    document.querySelectorAll(`tr[data-key='${key}'] [data-part=actions] > button`).length)
+                """);
+            Assert.Equal(shown[0], shown[1]);
         }
     }
 
@@ -230,12 +234,12 @@ public class GridActionColumnTests(BrowserFixture fixture) : BrowserTest(fixture
     private const string NoneCrowded =
         $"() => ({CountCrowded})(document.querySelectorAll('[data-part=actions]')) === 0";
 
-    // Waits two frames for the script to measure the new width, then until the rows show that measure.
+    // Waits three frames for the script to hear of the new width and measure it, then until the rows show that measure.
     private const string Measured = """
         () => new Promise(done => {
             const check = () => [...document.querySelectorAll('[data-part=actions-ruler]')]
                 .every(ruler => ruler.dataset.measured === ruler.dataset.shown) ? done(true) : requestAnimationFrame(check);
-            requestAnimationFrame(() => requestAnimationFrame(check));
+            requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(check)));
         })
         """;
 

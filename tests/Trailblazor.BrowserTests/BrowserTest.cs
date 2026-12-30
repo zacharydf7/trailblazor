@@ -198,7 +198,8 @@ public abstract partial class BrowserTest(BrowserFixture fixture) : IAsyncDispos
         bool everyDemo = true)
     {
         var page = await OpenAtAsync(browser, new Uri(Fixture.DocsAddress, path), options);
-        await page.Locator(".docs-main h1").First.WaitForAsync();
+        // WebAssembly has taken over 30 seconds to start in WebKit on CI's macOS runner.
+        await page.Locator(".docs-main h1").First.WaitForAsync(new() { Timeout = 60_000 });
         // Demos mount as they near the view, and most tests use demos anywhere on the page, so by default this mounts
         // them all.
         if (everyDemo)

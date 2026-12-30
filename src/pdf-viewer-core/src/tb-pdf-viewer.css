@@ -31,8 +31,9 @@
 
   /*
     Tells the script when the color scheme or the dark pages' colors change: each change runs a transition, which needs
-    an element that's rendered. Its text is white in a dark scheme and black in a light one. !important, which in a
-    layer wins over an app's own, keeps the transitions where a reduced-motion rule turns every one off.
+    an element that's rendered, and showing the viewer again after a while hidden starts the animation. Its text is
+    white in a dark scheme and black in a light one. !important, which in a layer wins over an app's own, keeps both
+    where a reduced-motion rule turns every one off.
   */
   .tb-pdf-color-probe,
   .tb-pdf-color-probe > div {
@@ -46,6 +47,13 @@
 
   .tb-pdf-color-probe {
     color: light-dark(#000, #fff);
+    animation: tb-pdf-shown 1ms !important;
+  }
+
+  @keyframes tb-pdf-shown {
+    to {
+      visibility: hidden;
+    }
   }
 
   .tb-pdf-color-probe > div {

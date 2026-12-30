@@ -219,6 +219,8 @@ export class PdfViewerElement extends HTMLElement {
     this.#colorProbe.append(document.createElement("div"));
     // The stylesheet gives the probe's colors a transition, whose end is the sign of a theme or a color changing.
     this.#colorProbe.addEventListener("transitionend", () => this.#updateColors());
+    // No transition runs while the viewer has display: none, but the probe's animation starts once it's shown again.
+    this.#colorProbe.addEventListener("animationstart", () => this.#updateColors());
     this.append(this.#viewport, this.#announcer, this.#colorProbe);
     this.dataset.pageColors = "original";
     this.#followWindow();

@@ -112,12 +112,13 @@ public sealed class InteractionTimingTests(BrowserFixture fixture, InteractionTi
     public async Task Button_ShouldTimeTheFirstClickToItsAnswer_WhenClickedAgainWhileItsOffWithAReason(string browser)
     {
         await using var context = await Fixture.NewContextAsync(browser);
-        var page = await OpenTimedAsync(context);
+        var page = await OpenTimedAsync(context, "?hold=true");
         var button = page.Tb().Button("Save once").Element;
 
         await button.ClickAsync();
         await Expect(button).ToHaveAttributeAsync("aria-disabled", "true");
         await button.ClickAsync(new() { Force = true });
+        await page.GetByRole(AriaRole.Button, new() { Name = "Finish saving" }).ClickAsync();
         await Expect(page.GetByLabel("Saves")).ToHaveTextAsync("1");
         await Expect(button).ToHaveAttributeAsync("data-clicks", "2");
         await FlushAsync(page);
