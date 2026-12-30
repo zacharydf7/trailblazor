@@ -104,6 +104,40 @@ public class TbDatePickerTests : BunitContext
         Assert.Equal("7/1/2026 can't be chosen.", cut.Find("[data-part=error]").TextContent.Trim());
     }
 
+    [Theory]
+    [InlineData(3, null)]
+    [InlineData(6, "6/6/2026 can't be chosen.")]
+    [InlineData(30, "6/30/2026 can't be chosen.")]
+    public async Task Submit_ShouldRefuseADateThatCantBeChosen_WhenTheAppSetIt(int day, string? message)
+    {
+        var valid = false;
+        var cut = Render<TbForm>(parameters => parameters.Add(form => form.Model, new object())
+            .Add(form => form.OnValidSubmit, () => valid = true)
+            .AddChildContent<TbDatePicker<DateOnly>>(field => field.Add(picker => picker.Label, "Start date")
+                .Add(picker => picker.Culture, CultureInfo.GetCultureInfo("en-US"))
+                .Add(picker => picker.Value, new DateOnly(2026, 6, day))
+                .Add(picker => picker.Max, new DateOnly(2026, 6, 20))
+                .Add(picker => picker.IsDateDisabled, date => date.DayOfWeek == DayOfWeek.Saturday)));
+        Assert.Empty(cut.FindAll("[data-part=error]"));
+
+        await cut.Find("form").SubmitAsync();
+
+        Assert.Equal(message, cut.FindAll("[data-part=error]").SingleOrDefault()?.TextContent.Trim());
+        Assert.Equal(message is null, valid);
+    }
+
+    [Fact]
+    public async Task Leave_ShouldLeaveTheMessageToThePicker_WhenItsCalendarIsLeft()
+    {
+        Services.Configure<TrailblazorOptions>(options => options.Fields.ValidateOn = ValidateOn.Blur);
+        var cut = RenderPicker(June3, parameters => parameters.Add(picker => picker.IsDateDisabled, _ => true));
+
+        await cut.Find(".tb-calendar").TriggerEventAsync("ontbleave", EventArgs.Empty);
+
+        Assert.Single(cut.FindAll("[data-part=error]"));
+        Assert.Empty(cut.FindAll(".tb-calendar [data-part=error]"));
+    }
+
     [Fact]
     public async Task Pick_ShouldSetTheDate_WhenADayIsClicked()
     {

@@ -27,6 +27,26 @@ public class TbRangeCalendarTests : BunitContext
         _module.SetupModule("createCalendar", _ => true).Mode = JSRuntimeMode.Loose;
     }
 
+    [Theory]
+    [InlineData(3, 5, null)]
+    [InlineData(1, 5, "6/1/2026 can't be chosen.")]
+    [InlineData(3, 30, "6/30/2026 can't be chosen.")]
+    [InlineData(3, 3, "The range must be at least 2 days long.")]
+    [InlineData(5, 3, "The end date is before the start date.")]
+    public async Task Submit_ShouldRefuseARangeThatCantBeChosen_WhenTheAppSetIt(int start, int end, string? message)
+    {
+        var cut = Render<TbForm>(parameters => parameters.Add(form => form.Model, new object())
+            .AddChildContent<TbRangeCalendar<DateOnly>>(field => field.Add(calendar => calendar.Label, "Hike dates")
+                .Add(calendar => calendar.Culture, English).Add(calendar => calendar.MinDays, 2)
+                .Add(calendar => calendar.Value, new(new DateOnly(2026, 6, start), new DateOnly(2026, 6, end)))
+                .Add(calendar => calendar.Min, new DateOnly(2026, 6, 2))
+                .Add(calendar => calendar.Max, new DateOnly(2026, 6, 20))));
+
+        await cut.Find("form").SubmitAsync();
+
+        Assert.Equal(message, cut.FindAll("[data-part=error]").SingleOrDefault()?.TextContent.Trim());
+    }
+
     [Fact]
     public void Render_ShouldMarkTheEndsAndTheDaysBetween_WhenGivenARange()
     {

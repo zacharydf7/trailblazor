@@ -2,7 +2,7 @@
 @attribute [ExcludeFromInteractiveRouting]
 
 <EditForm Model="Model" FormName="static-date-range" OnValidSubmit="Post">
-    <TbDateRangePicker TDate="DateOnly" Label="Trip dates" @bind-Value="Model!.Dates" />
+    <TbDateRangePicker TDate="DateOnly" Label="Trip dates" @bind-Value="Model!.Dates" MaxDays="14" />
     <TbButton Type="ButtonType.Submit">Send</TbButton>
 </EditForm>
 <output data-testid="posted">@_posted</output>

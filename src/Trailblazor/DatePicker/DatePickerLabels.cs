@@ -19,7 +19,7 @@ public sealed record DatePickerLabels
     /// null for the app's text for <see cref="TbStrings.DatePickerBadDate"/>.</summary>
     public string? BadDate { get; init; }
 
-    /// <summary>The message for a typed date that can't be chosen, with <c>{0}</c> for the date. Leave it null for the
+    /// <summary>The message for a date that can't be chosen, with <c>{0}</c> for the date. Leave it null for the
     /// app's text for <see cref="TbStrings.DatePickerUnavailable"/>.</summary>
     public string? Unavailable { get; init; }
 }

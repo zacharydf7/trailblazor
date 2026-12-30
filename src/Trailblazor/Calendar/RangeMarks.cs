@@ -44,6 +44,17 @@ internal readonly record struct RangeMarks(DateOnly? Anchor, DateOnly? Start, Da
     public bool Fits(DateOnly start, DateOnly end) =>
         Days(start, end) >= (MinDays ?? 1) && Days(start, end) <= (MaxDays ?? int.MaxValue);
 
+    // What's wrong with the range between two dates that can each be chosen, in the field's words.
+    public string? Error(DateOnly? start, DateOnly? end, string endBeforeStart, string tooShort, string tooLong)
+    {
+        if (start is not { } from || end is not { } to)
+        {
+            return null;
+        }
+
+        return from > to ? endBeforeStart : Fits(from, to) ? null : Days(from, to) < MinDays ? tooShort : tooLong;
+    }
+
     public static int Days(DateOnly start, DateOnly end) => end.DayNumber - start.DayNumber + 1;
 
     // The ends name which end they are, and the days between say they're in it, since focus is on the button and

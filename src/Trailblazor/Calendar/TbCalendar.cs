@@ -23,6 +23,9 @@ public class TbCalendar<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTyp
     [Parameter]
     public EventCallback<TDate> OnDayPicked { get; set; }
 
+    [CascadingParameter(Name = InPickerCascade)]
+    private bool InPicker { get; set; }
+
     private DateOnly? Chosen => Value is { } value ? ToDate(value) : null;
 
     private protected override CalendarPick Unit => Pick;
@@ -40,6 +43,9 @@ public class TbCalendar<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTyp
         await CommitAsync(value);
         await OnDayPicked.InvokeAsync(value!.Value);
     }
+
+    // A picker checks its date itself, so the calendar in its popup says nothing more.
+    private protected override string? ValueError(TDate? value) => InPicker ? null : UnavailableError(Chosen);
 
     private protected override RenderFragment StaticControl => DateBox(InputId, InputName, Chosen, "input");
 }

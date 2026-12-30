@@ -657,6 +657,40 @@ public class TbDateRangePickerTests : BunitContext
         Assert.Equal(new DateRange<DateOnly>(new DateOnly(2026, 6, 1), new DateOnly(2026, 6, 12)), _changes[^1]);
     }
 
+    [Theory]
+    [InlineData(3, 10, null)]
+    [InlineData(6, 10, "6/6/2026 can't be chosen.")]
+    [InlineData(3, 30, "6/30/2026 can't be chosen.")]
+    [InlineData(3, 19, "The range must be at most 10 days long.")]
+    [InlineData(10, 3, "The end date is before the start date.")]
+    public async Task Submit_ShouldRefuseARangeThatCantBeChosen_WhenTheAppSetIt(int start, int end, string? message)
+    {
+        var valid = false;
+        var cut = Render<TbForm>(parameters => parameters.Add(form => form.Model, new object())
+            .Add(form => form.OnValidSubmit, () => valid = true)
+            .AddChildContent<TbDateRangePicker<DateOnly>>(field => field.Add(picker => picker.Label, "Trip dates")
+                .Add(picker => picker.Culture, English).Add(picker => picker.MaxDays, 10)
+                .Add(picker => picker.Value, new(new DateOnly(2026, 6, start), new DateOnly(2026, 6, end)))
+                .Add(picker => picker.Max, new DateOnly(2026, 6, 20))
+                .Add(picker => picker.IsDateDisabled, date => date.DayOfWeek == DayOfWeek.Saturday)));
+
+        await cut.Find("form").SubmitAsync();
+
+        Assert.Equal(message, cut.FindAll("[data-part=error]").SingleOrDefault()?.TextContent.Trim());
+        Assert.Equal(message is null, valid);
+    }
+
+    [Fact]
+    public async Task Preset_ShouldShowAMessage_WhenItsRangeCantBeChosen()
+    {
+        var cut = RenderPicker(June3To10, parameters => parameters.Add(picker => picker.Max, new DateOnly(2026, 6, 20))
+            .Add(picker => picker.Presets, [new("This month", new(new DateOnly(2026, 6, 1), new DateOnly(2026, 6, 30)))]));
+
+        await cut.Find("[data-part=preset]").ClickAsync(new());
+
+        Assert.Equal("6/30/2026 can't be chosen.", cut.Find("[data-part=error]").TextContent.Trim());
+    }
+
     private IRenderedComponent<TbDateRangePicker<DateOnly>> RenderPicker(DateRange<DateOnly> value,
         Action<ComponentParameterCollectionBuilder<TbDateRangePicker<DateOnly>>>? configure = null,
         CultureInfo? culture = null) =>

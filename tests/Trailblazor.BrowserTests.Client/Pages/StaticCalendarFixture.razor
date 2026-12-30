@@ -2,9 +2,10 @@
 @attribute [ExcludeFromInteractiveRouting]
 
 <EditForm Model="Model" FormName="static-calendar" OnValidSubmit="Post">
-    <TbCalendar TDate="DateOnly" Label="Hike date" @bind-Value="Model!.Date" />
+    @* A fixed culture, so the dates written out read the same on any machine. *@
+    <TbCalendar TDate="DateOnly" Label="Hike date" @bind-Value="Model!.Date" Culture="UsEnglish"
+                IsDateDisabled="date => date.DayOfWeek == DayOfWeek.Saturday" />
     <TbRangeCalendar TDate="DateOnly" Label="Stay" @bind-Value="Model!.Stay" />
-    @* A fixed culture, so the dates it lists read the same on any machine. *@
     <TbMultiCalendar TDate="DateOnly" Label="Volunteer days" @bind-Value="Model!.Days" Culture="UsEnglish" />
     <TbButton Type="ButtonType.Submit">Send</TbButton>
 </EditForm>

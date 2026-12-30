@@ -51,7 +51,7 @@ public sealed record DateRangePickerLabels
     /// app's text for <see cref="TbStrings.DateRangePickerBadEnd"/>.</summary>
     public string? BadEnd { get; init; }
 
-    /// <summary>The message for a typed date that can't be chosen, with <c>{0}</c> for the date. Leave it null for the
+    /// <summary>The message for a date that can't be chosen, with <c>{0}</c> for the date. Leave it null for the
     /// app's text for <see cref="TbStrings.DateRangePickerUnavailable"/>.</summary>
     public string? Unavailable { get; init; }
 
@@ -59,11 +59,11 @@ public sealed record DateRangePickerLabels
     /// cref="TbStrings.DateRangePickerEndBeforeStart"/>. </summary>
     public string? EndBeforeStart { get; init; }
 
-    /// <summary>Said once the start is picked, and shown for a typed range that's too short, with <c>{0}</c> for
+    /// <summary>Said once the start is picked, and shown for a range that's too short, with <c>{0}</c> for
     /// <c>MinDays</c>. Leave it null for the app's text for <see cref="TbStrings.DateRangePickerTooShort"/>.</summary>
     public string? TooShort { get; init; }
 
-    /// <summary>Said once the start is picked, and shown for a typed range that's too long, with <c>{0}</c> for
+    /// <summary>Said once the start is picked, and shown for a range that's too long, with <c>{0}</c> for
     /// <c>MaxDays</c>. Leave it null for the app's text for <see cref="TbStrings.DateRangePickerTooLong"/>.</summary>
     public string? TooLong { get; init; }
 

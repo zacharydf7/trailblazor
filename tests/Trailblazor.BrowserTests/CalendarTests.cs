@@ -296,6 +296,18 @@ public class CalendarTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Post_ShouldBeRefusedWithAMessage_WhenAStaticFormPostsADateThatCantBeChosen(string browser)
+    {
+        var page = await OpenStaticAsync(browser, "/static-calendar");
+
+        await page.Tb().Calendar("Hike date").ChooseAsync(new DateOnly(2026, 9, 12));
+        await page.GetByRole(AriaRole.Button, new() { Name = "Send" }).ClickAsync();
+
+        await Expect(page.Locator("[data-part=error]")).ToHaveTextAsync("9/12/2026 can't be chosen.");
+        await Expect(page.GetByTestId("posted")).ToHaveTextAsync("");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ChooseAsync_ShouldThrowRatherThanWait_WhenAStaticCalendarIsGivenTheWrongNumberOfDates(
         string browser)
     {

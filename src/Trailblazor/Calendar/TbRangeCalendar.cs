@@ -17,12 +17,14 @@ public class TbRangeCalendar<[DynamicallyAccessedMembers(DynamicallyAccessedMemb
 
     /// <summary>The fewest days a range can span, counting its start and end, so June 3 to June 5 is 3 days: at least
     /// 1, and no more than <see cref="MaxDays"/>. Once the start is picked, the ends too close to it show as
-    /// unavailable and the rule is read out.</summary>
+    /// unavailable and the rule is read out. A shorter range that your app sets or a static form posts shows a message
+    /// when the form validates.</summary>
     [Parameter]
     public int? MinDays { get; set; }
 
     /// <summary>The most days a range can span, counting its start and end: at least 1. Once the start is picked, the
-    /// ends too far from it show as unavailable and the rule is read out.</summary>
+    /// ends too far from it show as unavailable and the rule is read out. A longer range that your app sets or a static
+    /// form posts shows a message when the form validates.</summary>
     [Parameter]
     public int? MaxDays { get; set; }
 
@@ -112,6 +114,10 @@ public class TbRangeCalendar<[DynamicallyAccessedMembers(DynamicallyAccessedMemb
 
     // A required range needs both of its dates.
     private protected override bool IsMissing(DateRange<TDate> value) => value.Start is null || value.End is null;
+
+    private protected override string? ValueError(DateRange<TDate> value) =>
+        UnavailableError(StartDate) ?? UnavailableError(EndDate) ?? Marks.Error(StartDate, EndDate,
+            Labels.EndBeforeStart ?? Localizer[TbStrings.DateRangePickerEndBeforeStart], TooShort, TooLong);
 
     private protected override RenderFragment StaticControl => DateBoxes(StartDate, EndDate, StartLabel, EndLabel);
 

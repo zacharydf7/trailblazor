@@ -767,6 +767,18 @@ public class DateRangePickerTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Post_ShouldBeRefusedWithAMessage_WhenAStaticFormPostsARangeThatIsTooLong(string browser)
+    {
+        var page = await OpenStaticAsync(browser, "/static-date-range");
+
+        await page.Tb().DateRangePicker("Trip dates").ChooseAsync(new DateOnly(2026, 8, 1), new DateOnly(2026, 8, 31));
+        await page.GetByRole(AriaRole.Button, new() { Name = "Send" }).ClickAsync();
+
+        await Expect(page.Locator("[data-part=error]")).ToHaveTextAsync("The range must be at most 14 days long.");
+        await Expect(page.GetByTestId("posted")).ToHaveTextAsync("");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Calendar_ShouldHaveNoAccessibilityViolations_WhenOpen(string browser)
     {
         var page = await OpenWithCalendarAsync(browser);

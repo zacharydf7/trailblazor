@@ -2,12 +2,17 @@
 @attribute [ExcludeFromInteractiveRouting]
 
 <EditForm Model="Model" FormName="static-date-picker" OnValidSubmit="Post">
-    <TbDatePicker TDate="DateOnly" Label="Start date" @bind-Value="Model!.Start" />
+    <TbDatePicker TDate="DateOnly" Label="Start date" @bind-Value="Model!.Start"
+                  IsDateDisabled="date => date.DayOfWeek == DayOfWeek.Saturday" Culture="UsEnglish" />
     <TbButton Type="ButtonType.Submit">Send</TbButton>
 </EditForm>
 <output data-testid="posted">@_posted</output>
 
 @code {
+    // A fixed culture, so the message writes the date the same on any machine.
+    private static readonly System.Globalization.CultureInfo UsEnglish =
+        System.Globalization.CultureInfo.GetCultureInfo("en-US");
+
     private string? _posted;
 
     [SupplyParameterFromForm]

@@ -52,6 +52,7 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
     public TDateTime? Max { get; set; }
 
     /// <summary>Returns true for a day that can't be chosen, such as a weekend. The calendar still lets focus reach it.
+    /// A value on such a day that your app sets or a static form posts shows a message when the form validates.
     /// </summary>
     [Parameter]
     public Func<DateOnly, bool>? IsDateDisabled { get; set; }
@@ -194,7 +195,7 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
         TimesOn(_dateText is not null && TryReadDate(_dateText, out var typed, out _) ? typed : ChosenDate);
 
     private List<TimeOnly> TimesOn(DateOnly? day) => TimeList.From(TimeOnly.MinValue, Step,
-        time => day is not { } date || (IsMoment(date, time) && ValueError(Combine(date, time)) is null));
+        time => day is not { } date || (IsMoment(date, time) && MomentError(Combine(date, time)) is null));
 
     private bool IsMoment(DateOnly date, TimeOnly time) =>
         typeof(TDateTime) == typeof(DateTime) || WallTime.IsInRange(date.ToDateTime(time), Zone);
@@ -274,8 +275,8 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
         return Task.CompletedTask;
     }
 
-    // A value outside Min and Max, or one IsTimeDisabled rules out, shows a message however it arrived, since a typed
-    // date or time isn't held back.
+    // A value that can't be chosen shows a message however it arrived. Typing holds back only a date IsDateDisabled
+    // rules out.
     private protected override string? ValueError(TDateTime? value)
     {
         if (value is not { } chosen)
@@ -283,6 +284,15 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
             return null;
         }
 
+        var day = DateOnly.FromDateTime(WallClock(chosen));
+        return IsDateDisabled?.Invoke(day) ?? false
+            ? string.Format(DateCulture, UnavailableLabel, day.ToString(DateFormat, DateCulture)) : MomentError(chosen);
+    }
+
+    // The message for a moment Min, Max or IsTimeDisabled rules out. It skips IsDateDisabled, so the time box still
+    // lists a disabled day's times.
+    private string? MomentError(TDateTime chosen)
+    {
         var early = Min is { } min && Comparer<TDateTime>.Default.Compare(chosen, min) < 0;
         var late = Max is { } max && Comparer<TDateTime>.Default.Compare(chosen, max) > 0;
         return (early || late, Min, Max) switch

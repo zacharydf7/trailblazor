@@ -1,10 +1,4 @@
 #nullable enable
-Trailblazor.ListBoxLabels.Results.get -> string?
-Trailblazor.ListBoxLabels.Results.init -> void
-Trailblazor.TbAvatarGroup.Shape.get -> Trailblazor.AvatarShape
-Trailblazor.TbAvatarGroup.Shape.set -> void
-Trailblazor.TreeSelectLabels.Results.get -> string?
-Trailblazor.TreeSelectLabels.Results.init -> void
 const Trailblazor.TbStrings.CascaderEmpty = "Cascader.Empty" -> string!
 const Trailblazor.TbStrings.DataGridRowAddedHidden = "DataGrid.RowAddedHidden" -> string!
 const Trailblazor.TbStrings.DurationFieldClear = "DurationField.Clear" -> string!
@@ -30,6 +24,10 @@ static Trailblazor.SchedulerLoadFailure.operator !=(Trailblazor.SchedulerLoadFai
 static Trailblazor.SchedulerLoadFailure.operator ==(Trailblazor.SchedulerLoadFailure? left, Trailblazor.SchedulerLoadFailure? right) -> bool
 static Trailblazor.VirtualListLabels.operator !=(Trailblazor.VirtualListLabels? left, Trailblazor.VirtualListLabels? right) -> bool
 static Trailblazor.VirtualListLabels.operator ==(Trailblazor.VirtualListLabels? left, Trailblazor.VirtualListLabels? right) -> bool
+Trailblazor.CalendarLabels.EndBeforeStart.get -> string?
+Trailblazor.CalendarLabels.EndBeforeStart.init -> void
+Trailblazor.CalendarLabels.Unavailable.get -> string?
+Trailblazor.CalendarLabels.Unavailable.init -> void
 Trailblazor.CascaderLabels.Empty.get -> string?
 Trailblazor.CascaderLabels.Empty.init -> void
 Trailblazor.DataGridLabels.RowAddedHidden.get -> string?
@@ -42,6 +40,8 @@ Trailblazor.DurationFieldLabels.Clear.get -> string?
 Trailblazor.DurationFieldLabels.Clear.init -> void
 Trailblazor.IDialogService.AskAsync(string! title, Microsoft.AspNetCore.Components.RenderFragment! message, string! confirmText, string! denyText, string? cancelText = null, Trailblazor.Tone tone = Trailblazor.Tone.Primary, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<bool?>!
 Trailblazor.IDialogService.PromptAsync(string! title, string! label, string? initial, System.Func<string!, System.Threading.CancellationToken, System.Threading.Tasks.Task<string?>!>! validateAsync, string? confirmText = null, string? cancelText = null, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<string?>!
+Trailblazor.ListBoxLabels.Results.get -> string?
+Trailblazor.ListBoxLabels.Results.init -> void
 Trailblazor.QueryBuilderLabels.MissingField.get -> string?
 Trailblazor.QueryBuilderLabels.MissingField.init -> void
 Trailblazor.QueryValueContext.Disabled.get -> bool
@@ -61,6 +61,8 @@ Trailblazor.SchedulerLoadFailure.RetryAsync.init -> void
 Trailblazor.SchedulerLoadFailure.SchedulerLoadFailure(System.Exception! Exception, System.Func<System.Threading.Tasks.Task!>! RetryAsync) -> void
 Trailblazor.TagInputLabels.Clear.get -> string?
 Trailblazor.TagInputLabels.Clear.init -> void
+Trailblazor.TbAvatarGroup.Shape.get -> Trailblazor.AvatarShape
+Trailblazor.TbAvatarGroup.Shape.set -> void
 Trailblazor.TbCard.Fill.get -> bool
 Trailblazor.TbCard.Fill.set -> void
 Trailblazor.TbCascader<TValue>.Open.get -> bool
@@ -124,6 +126,8 @@ Trailblazor.TimePickerLabels.Empty.get -> string?
 Trailblazor.TimePickerLabels.Empty.init -> void
 Trailblazor.TimePickerLabels.Unavailable.get -> string?
 Trailblazor.TimePickerLabels.Unavailable.init -> void
+Trailblazor.TreeSelectLabels.Results.get -> string?
+Trailblazor.TreeSelectLabels.Results.init -> void
 Trailblazor.VirtualListLabels
 Trailblazor.VirtualListLabels.<Clone>$() -> Trailblazor.VirtualListLabels!
 Trailblazor.VirtualListLabels.Equals(Trailblazor.VirtualListLabels? other) -> bool

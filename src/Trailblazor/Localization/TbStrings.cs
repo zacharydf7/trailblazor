@@ -669,8 +669,8 @@ public static class TbStrings
     /// </summary>
     public const string CopyButtonFailed = "CopyButton.Failed";
 
-    /// <summary>"{0} can't be chosen.": shown when a typed date is outside Min and Max, or IsDateDisabled rules it
-    /// out; {0} is the date as typed.</summary>
+    /// <summary>"{0} can't be chosen.": shown when a date is outside Min and Max, or IsDateDisabled rules it out; {0} is
+    /// the date.</summary>
     public const string DatePickerUnavailable = "DatePicker.Unavailable";
 
     /// <summary>"Choose a time from {0} to {1}.": shown when a time is outside a time picker's Min and Max; {0} and
@@ -751,7 +751,7 @@ public static class TbStrings
     /// <summary>"The end date is before the start date.": shown for a range that runs backwards.</summary>
     public const string DateRangePickerEndBeforeStart = "DateRangePicker.EndBeforeStart";
 
-    /// <summary>"The range must be at least {0} days long.": said once the start is chosen, and shown for a typed range
+    /// <summary>"The range must be at least {0} days long.": said once the start is chosen, and shown for a range
     /// that's too short; {0} is the fewest days. Asked for through <see cref="ITbLocalizer.Plural"/>, with
     /// <see cref="DateRangePickerTooShortOne"/> as its one-form.</summary>
     public const string DateRangePickerTooShort = "DateRangePicker.TooShort";
@@ -760,7 +760,7 @@ public static class TbStrings
     /// </summary>
     public const string DateRangePickerTooShortOne = "DateRangePicker.TooShortOne";
 
-    /// <summary>"The range must be at most {0} days long.": said once the start is chosen, and shown for a typed range
+    /// <summary>"The range must be at most {0} days long.": said once the start is chosen, and shown for a range
     /// that's too long; {0} is the most days. Asked for through <see cref="ITbLocalizer.Plural"/>, with
     /// <see cref="DateRangePickerTooLongOne"/> as its one-form.</summary>
     public const string DateRangePickerTooLong = "DateRangePicker.TooLong";

@@ -26,6 +26,28 @@ public class TbCalendarTests : BunitContext
         _module.SetupModule("createCalendar", _ => true).Mode = JSRuntimeMode.Loose;
     }
 
+    [Theory]
+    [InlineData(CalendarPick.Day, 3, 3, null)]
+    [InlineData(CalendarPick.Day, 6, 6, "6/6/2026 can't be chosen.")]
+    [InlineData(CalendarPick.Day, 6, 30, "6/30/2026 can't be chosen.")]
+    [InlineData(CalendarPick.Month, 6, 30, null)]
+    [InlineData(CalendarPick.Month, 7, 1, "7/2026 can't be chosen.")]
+    [InlineData(CalendarPick.Year, 6, 30, null)]
+    public async Task Submit_ShouldRefuseADateThatCantBeChosen_WhenTheAppSetIt(CalendarPick pick, int month, int day,
+        string? message)
+    {
+        var cut = Render<TbForm>(parameters => parameters.Add(form => form.Model, new object())
+            .AddChildContent<TbCalendar<DateOnly>>(field => field.Add(calendar => calendar.Label, "Hike date")
+                .Add(calendar => calendar.Culture, English).Add(calendar => calendar.Pick, pick)
+                .Add(calendar => calendar.Value, new DateOnly(2026, month, day))
+                .Add(calendar => calendar.Max, new DateOnly(2026, 6, 20))
+                .Add(calendar => calendar.IsDateDisabled, date => date.DayOfWeek == DayOfWeek.Saturday)));
+
+        await cut.Find("form").SubmitAsync();
+
+        Assert.Equal(message, cut.FindAll("[data-part=error]").SingleOrDefault()?.TextContent.Trim());
+    }
+
     [Fact]
     public void Render_ShouldShowTheValuesMonthAndMarkItsDayAndToday_WhenGivenAValue()
     {

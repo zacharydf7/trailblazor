@@ -13,7 +13,7 @@ public class TbMultiCalendar<[DynamicallyAccessedMembers(DynamicallyAccessedMemb
 {
     /// <summary>The most dates that can be chosen: at least 1. At the limit, the days not chosen are unavailable until
     /// one is taken out, and screen readers hear that the limit is reached. A value the app sets, or a static form
-    /// posts, isn't held to it.</summary>
+    /// posts, isn't held to it, nor to <c>Min</c>, <c>Max</c> and <c>IsDateDisabled</c>.</summary>
     [Parameter]
     public int? MaxSelected { get; set; }
 

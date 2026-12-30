@@ -7,6 +7,9 @@ namespace Trailblazor;
 // The date arithmetic and names shared by the calendar and the date range picker's calendar.
 internal static partial class CalendarDates
 {
+    // Tells a calendar that it's the one in a picker's popup.
+    public const string InPickerCascade = "TbCalendar.InPicker";
+
     private static readonly ConditionalWeakTable<CultureInfo, CultureInfo> GregorianCultures = [];
     private static readonly ConditionalWeakTable<CultureInfo, CultureInfo?[]> FirstDayCultures = [];
 
@@ -136,11 +139,33 @@ internal static partial class CalendarDates
     // A culture's short date without its day, such as M/yyyy from M/d/yyyy or MM.yyyy from dd.MM.yyyy.
     public static string MonthPattern(string datePattern) => DayAndSeparator().Replace(datePattern, "", 1);
 
+    // How a picked day, month or year is written: the culture's short date, that date without its day, or the year.
+    public static string PickPattern(CalendarPick pick, CultureInfo culture) => pick switch
+    {
+        CalendarPick.Month => MonthPattern(culture.DateTimeFormat.ShortDatePattern),
+        CalendarPick.Year => "yyyy",
+        _ => culture.DateTimeFormat.ShortDatePattern,
+    };
+
     // A date before min, after max, or one isDisabled rules out can't be chosen.
     public static bool IsUnavailable<TDate>(DateOnly date, TDate? min, TDate? max, Func<TDate, bool>? isDisabled)
         where TDate : struct =>
         (min is { } first && date < ToDate(first)) || (max is { } last && date > ToDate(last))
         || (isDisabled?.Invoke(FromDate<TDate>(date)) ?? false);
+
+    // Whether the day, month or year that holds a date can't be picked.
+    public static bool IsUnavailable<TDate>(CalendarPick pick, DateOnly date, TDate? min, TDate? max,
+        Func<TDate, bool>? isDisabled) where TDate : struct
+    {
+        var (first, last) = (min is { } from ? ToDate(from) : DateOnly.MinValue,
+            max is { } to ? ToDate(to) : DateOnly.MaxValue);
+        return pick switch
+        {
+            CalendarPick.Month => IsUnavailableMonth(FirstOfMonth(date), first, last),
+            CalendarPick.Year => IsUnavailableYear(date.Year, first, last),
+            _ => IsUnavailable(date, min, max, isDisabled),
+        };
+    }
 
     public static string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 

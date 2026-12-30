@@ -250,6 +250,7 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 - In a `TbDataGrid` with `CellSelection`, a column without a `Field`, such as a `TbTemplateColumn`, copies what its `ExportBy` gives. It used to copy as blank (#1163).
 - Without an `OnError`, `TbSpeechToText` shows why it stopped in a tooltip, as well as saying it to screen readers (#1163).
 - While a document opens, `TbPdfViewer`'s toolbar says "Loading…" and, if it takes a moment, a progress indicator (`data-part="loading"`) shows over the pages. After a document fails to open, the toolbar says "Couldn't open the document". It used to say "No document" both times. `PdfViewerLabels` takes `Loading` and `OpenFailed`, and `TbStrings` has `PdfViewerLoading` and `PdfViewerOpenFailed` (#1163).
+- `TbDatePicker`, `TbDateRangePicker`, `TbCalendar` and `TbRangeCalendar` refuse a value that can't be chosen when the form validates, however it arrived: a date outside `Min` and `Max` or ruled out by `IsDateDisabled`, and a range that ends before it starts or breaks `MinDays` or `MaxDays`. `TbDateTimePicker` checks `IsDateDisabled` too. Before, a static form's post, a preset or a date set by the app went through. A form that opens with a saved date that can no longer be chosen now shows a message on submit; to let it through, widen `Min` or `Max` to include that date, or have `IsDateDisabled` allow it. `CalendarLabels` takes `Unavailable` and `EndBeforeStart`, which reword the calendars' messages (#1219).
 
 #### 2026-12-31
 

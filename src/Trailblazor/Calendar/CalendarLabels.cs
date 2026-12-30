@@ -1,7 +1,7 @@
 namespace Trailblazor;
 
 /// <summary>The words a <see cref="TbCalendar{TDate}"/>, <see cref="TbRangeCalendar{TDate}"/> or
-/// <see cref="TbMultiCalendar{TDate}"/> says to screen readers.</summary>
+/// <see cref="TbMultiCalendar{TDate}"/> shows and says to screen readers.</summary>
 public sealed record CalendarLabels
 {
     /// <summary>Names the button that shows the month before. Leave it null for the app's text for
@@ -72,13 +72,23 @@ public sealed record CalendarLabels
     /// null for the app's text for <see cref="TbStrings.DateRangePickerChosen"/>.</summary>
     public string? Chosen { get; init; }
 
-    /// <summary>Said once a range calendar's start is picked, with <c>{0}</c> for <c>MinDays</c>. Leave it null for
-    /// the app's text for <see cref="TbStrings.DateRangePickerTooShort"/>.</summary>
+    /// <summary>Said once a range calendar's start is picked, and shown for a range that is too short, with <c>{0}</c>
+    /// for <c>MinDays</c>. Leave it null for the app's text for <see cref="TbStrings.DateRangePickerTooShort"/>.
+    /// </summary>
     public string? TooShort { get; init; }
 
-    /// <summary>Said once a range calendar's start is picked, with <c>{0}</c> for <c>MaxDays</c>. Leave it null for
-    /// the app's text for <see cref="TbStrings.DateRangePickerTooLong"/>.</summary>
+    /// <summary>Said once a range calendar's start is picked, and shown for a range that is too long, with <c>{0}</c>
+    /// for <c>MaxDays</c>. Leave it null for the app's text for <see cref="TbStrings.DateRangePickerTooLong"/>.
+    /// </summary>
     public string? TooLong { get; init; }
+
+    /// <summary>Shown when the end of a range calendar's value comes before its start. Leave it null for the app's text
+    /// for <see cref="TbStrings.DateRangePickerEndBeforeStart"/>.</summary>
+    public string? EndBeforeStart { get; init; }
+
+    /// <summary>Shown when the calendar's value holds a date that can't be chosen, with <c>{0}</c> for the date. Leave
+    /// it null for the app's text for <see cref="TbStrings.DatePickerUnavailable"/>.</summary>
+    public string? Unavailable { get; init; }
 
     /// <summary>Said when Escape drops a range calendar's start before its end is picked. Leave it null for the app's
     /// text for <see cref="TbStrings.CalendarRangeCanceled"/>.</summary>

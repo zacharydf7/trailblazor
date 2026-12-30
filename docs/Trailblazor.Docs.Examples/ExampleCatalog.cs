@@ -15756,12 +15756,13 @@ public static class ExampleCatalog
                     + "days were picked. Picking a day adds it, and picking it again takes it out. `MaxSelected` caps "
                     + "how many it takes: at the limit, the other days are unavailable until one is taken out, and "
                     + "screen readers hear that the limit is reached. A value your app sets, or a static form posts, "
-                    + "isn't held to it, so check the limit on the server too.", typeof(CalendarMultipleExample)),
+                    + "isn't held to it, or to `Min`, `Max` and `IsDateDisabled`, so check the dates on the server "
+                    + "too.", typeof(CalendarMultipleExample)),
                 new("min-and-max", "Dates that can't be chosen", "`Min` and `Max` set the earliest and latest dates, "
                     + "and `IsDateDisabled` returns true for a date that can't be chosen, such as a weekend. Focus can "
                     + "still reach those days, so a screen reader can say they're unavailable. With no value, the "
                     + "calendar starts on today's month, or the nearest month `Min` and `Max` allow; `Month` shows "
-                    + "another.",
+                    + "another. If your app sets a date that can't be chosen, a message shows once the form validates.",
                     typeof(CalendarLimitsExample)),
                 new("day-content", "Content in the days", "`DayTemplate` adds content under a day's number, such as a "
                     + "dot for a day with events. Give it words for screen readers, which hear them after the date. "
@@ -15879,6 +15880,9 @@ public static class ExampleCatalog
                 "A `TbRangeCalendar` shows two date boxes, for its start and end, which post as `<name>.Start` and "
                     + "`<name>.End`, so a `DateRange` in the form's model binds them. They post only when the field "
                     + "has a name, from `@bind-Value` or `InputAttributes`.",
+                "On the server, a static form's post is checked against `Min`, `Max` and `IsDateDisabled`, and a range "
+                    + "against `MinDays` and `MaxDays` too, unless the field is read-only. With `Pick`, only its month "
+                    + "or year is checked, against `Min` and `Max`. A `TbMultiCalendar`'s dates aren't checked.",
                 "A `TbMultiCalendar` lists its dates in a read-only box and posts them unchanged, since they can't "
                     + "be picked until the page is interactive.",
             ],
@@ -15966,7 +15970,8 @@ public static class ExampleCatalog
                 new("limits", "Dates that can't be chosen", "`Min`, `Max` and `IsDateDisabled` set which dates can be "
                     + "chosen. Typing any other date shows a message and leaves `Value` as it was, so the box can show "
                     + "a date the value doesn't hold. Before acting on the date, such as on a submit, check the "
-                    + "field's `ValidationStatusChanged` or its form's `IsValid`, not the value alone. The calendar "
+                    + "field's `ValidationStatusChanged` or its form's `IsValid`, not the value alone. If your app "
+                    + "sets a date that can't be chosen, the message shows once the form validates. The calendar "
                     + "marks those days as unavailable. `Clearable` shows a button that clears the date.",
                     typeof(DatePickerLimitsExample)),
                 new("default-month", "The month it opens on", "While the field is empty, its calendar opens on "
@@ -16053,6 +16058,8 @@ public static class ExampleCatalog
             [
                 "It shows the browser's own date box, so a static form still posts the date. That box always takes "
                     + "a day, even with `Pick`, and the day it posts is kept.",
+                "On the server, a static form's post is checked against `Min`, `Max` and `IsDateDisabled`, unless the "
+                    + "field is read-only. With `Pick`, only its month or year is checked, against `Min` and `Max`.",
                 "`DayTemplate`, `DefaultMonth` and `MonthChanged` wait for the interactive calendar.",
             ],
             Ready = new("[data-part=trigger]", "the button that opens the calendar"),
@@ -16594,7 +16601,8 @@ public static class ExampleCatalog
                     typeof(DateTimePickerExample)),
                 new("limits", "Earliest, latest and steps", "`Min` and `Max` set the earliest and latest moments; a "
                     + "value outside them shows a message, and the calendar marks the days outside them as "
-                    + "unavailable. `IsDateDisabled` rules out whole days. `IsTimeDisabled` gets a date and time and "
+                    + "unavailable. `IsDateDisabled` rules out whole days; a value your app sets on one shows a "
+                    + "message once the form validates. `IsTimeDisabled` gets a date and time and "
                     + "rules out single ones, such as a booked slot, or here the hours before 8 AM and after 5 PM. "
                     + "Once a day is chosen, the list leaves out the times that can't be chosen on it, and typing one "
                     + "shows a message.\n\n"
@@ -16721,8 +16729,8 @@ public static class ExampleCatalog
             [
                 "It shows the browser's own date and time box, so a static form still posts the value, with no "
                     + "offset. That box takes `Min`, `Max` and `Step` but not `IsDateDisabled` or `IsTimeDisabled`.",
-                "On the server, a static form's post is checked against `Min`, `Max` and `IsTimeDisabled`, unless the "
-                    + "field is read-only, but not against `IsDateDisabled`, so check the day yourself.",
+                "On the server, a static form's post is checked against `Min`, `Max`, `IsDateDisabled` and "
+                    + "`IsTimeDisabled`, unless the field is read-only.",
                 "`DayTemplate`, `DefaultMonth` and `MonthChanged` wait for the interactive calendar.",
             ],
             Ready = new("[data-part=trigger]", "the button that opens the calendar"),
@@ -16805,7 +16813,7 @@ public static class ExampleCatalog
                     typeof(DateRangePickerLimitsExample)),
                 new("disabled-dates", "Dates that can't be chosen", "`IsDateDisabled` returns true for a date that "
                     + "can't be chosen, such as a weekend. Focus can still reach it, so a screen reader can say it's "
-                    + "unavailable.",
+                    + "unavailable. Only a range's start and end are checked, not the days between them.",
                     typeof(DateRangePickerDisabledDaysExample)),
                 new("length", "Range length", "`MinDays` and `MaxDays` set how many days a range can span, counting "
                     + "its start and end. Once the start is picked, the ends that would make it too short or too long "
@@ -16898,8 +16906,9 @@ public static class ExampleCatalog
                 "A panel too long for the window opens on the side with more room and scrolls, so every date stays "
                     + "reachable.",
                 "A typed date that can't be read or chosen gets a message of its own, which describes only its box, "
-                    + "and an end before the start or a range outside `MinDays` and `MaxDays` describes only the end "
-                    + "box. Any other message, such as from `Required`, `Validation` or an `Error`, describes both.",
+                    + "and a typed end before the start or typed range outside `MinDays` and `MaxDays` describes only "
+                    + "the end box. Any other message, such as one about a preset or a range your app sets, or from "
+                    + "`Required`, `Validation` or an `Error`, describes both.",
                 "In forced-colors mode, such as Windows high contrast, the range's days take the system's highlight, "
                     + "its first and last days add an outline, and the range previewed up to the pointer or focus has "
                     + "only a dashed outline, so it can't be taken for a chosen range. Today is underlined.",
@@ -16917,9 +16926,9 @@ public static class ExampleCatalog
             [
                 new("`DayTemplate` renders inside the day's button, so keep it to text and images, with no links or "
                     + "buttons.") { Pitfall = true },
-                new("`MinDays` and `MaxDays` apply to ranges picked or typed once the page is interactive. A preset or "
-                    + "a value your app sets isn't checked, and a static form posts any length, so check it on the "
-                    + "server too."),
+                new("A preset or a value your app sets can hold a range the user couldn't choose, such as one that ends "
+                    + "after `Max` or is longer than `MaxDays`. The field then shows a message: at once for a preset, and "
+                    + "once the form validates for a value your app sets."),
                 new("`Start` and `End` hold content before the start box and after the end box, such as an icon or "
                     + "a unit, as on a [text field](components/text-field#start-and-end). `End` comes before the "
                     + "field's own buttons."),
@@ -16931,7 +16940,9 @@ public static class ExampleCatalog
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
             [
-                "It shows the browser's own date boxes, so a static form still posts both dates.",
+                "It shows the browser's own date boxes, so a static form still posts both dates. On the server they're "
+                    + "checked as typed dates are, against `Min`, `Max`, `IsDateDisabled`, `MinDays` and `MaxDays`, "
+                    + "unless the field is read-only.",
                 "`DayTemplate`, `DefaultMonth` and `MonthChanged` wait for the interactive calendar.",
             ],
             Ready = new("[data-part=trigger]", "the button that opens the calendar"),

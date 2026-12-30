@@ -37,7 +37,8 @@ public partial class TbDatePicker<[DynamicallyAccessedMembers(DynamicallyAccesse
     public TDate? Max { get; set; }
 
     /// <summary>Returns true for a date that can't be chosen, such as a weekend. The calendar still lets focus reach
-    /// it.</summary>
+    /// it. Such a date, or one outside <see cref="Min"/> and <see cref="Max"/>, shows a message when the form validates
+    /// if your app sets it or a static form posts it.</summary>
     [Parameter]
     public Func<TDate, bool>? IsDateDisabled { get; set; }
 
@@ -115,12 +116,7 @@ public partial class TbDatePicker<[DynamicallyAccessedMembers(DynamicallyAccesse
 
     private CultureInfo DateCulture => CalendarDates.Gregorian(Culture ?? CultureInfo.CurrentCulture, FirstDayOfWeek);
 
-    private string DateFormat => Format ?? Pick switch
-    {
-        CalendarPick.Month => MonthPattern(DateCulture.DateTimeFormat.ShortDatePattern),
-        CalendarPick.Year => "yyyy",
-        _ => DateCulture.DateTimeFormat.ShortDatePattern,
-    };
+    private string DateFormat => Format ?? PickPattern(Pick, DateCulture);
 
     private DateOnly? Chosen => Value is { } value ? ToDate(value) : null;
 
@@ -166,6 +162,10 @@ public partial class TbDatePicker<[DynamicallyAccessedMembers(DynamicallyAccesse
         value = Keep(Picked(Pick, date, MinDate), Value);
         return true;
     }
+
+    // A date that can't be chosen shows a message however it arrived, such as from a static form's post.
+    private protected override string? ValueError(TDate? value) => value is { } date && IsUnavailable(ToDate(date))
+        ? string.Format(DateCulture, UnavailableLabel, FormatValue(value)) : null;
 
     // Any pick sets the date, which also takes back a message about typed text, and closes the calendar, so focus goes
     // back to its button.
@@ -227,16 +227,9 @@ public partial class TbDatePicker<[DynamicallyAccessedMembers(DynamicallyAccesse
         await _input.FocusAsync();
     }
 
-    private bool IsUnavailable(DateOnly date) => Pick switch
-    {
-        CalendarPick.Month => IsUnavailableMonth(FirstOfMonth(date), MinDate, MaxDate),
-        CalendarPick.Year => IsUnavailableYear(date.Year, MinDate, MaxDate),
-        _ => CalendarDates.IsUnavailable(date, Min, Max, IsDateDisabled),
-    };
+    private bool IsUnavailable(DateOnly date) => CalendarDates.IsUnavailable(Pick, date, Min, Max, IsDateDisabled);
 
     private DateOnly MinDate => Min is { } min ? ToDate(min) : DateOnly.MinValue;
-
-    private DateOnly MaxDate => Max is { } max ? ToDate(max) : DateOnly.MaxValue;
 
     private string OpenLabel => Labels.Open ?? Localizer[TbStrings.DatePickerOpen];
     private string ClearLabel => Labels.Clear ?? Localizer[TbStrings.DatePickerClear];

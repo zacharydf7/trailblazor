@@ -139,4 +139,16 @@ public class DatePickerTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await Expect(page.GetByTestId("posted")).ToHaveTextAsync("2026-09-14");
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Post_ShouldBeRefusedWithAMessage_WhenAStaticFormPostsADateThatCantBeChosen(string browser)
+    {
+        var page = await OpenStaticAsync(browser, "/static-date-picker");
+
+        await page.Tb().DatePicker("Start date").ChooseAsync(new DateOnly(2026, 9, 12));
+        await page.GetByRole(AriaRole.Button, new() { Name = "Send" }).ClickAsync();
+
+        await Expect(page.Locator("[data-part=error]")).ToHaveTextAsync("9/12/2026 can't be chosen.");
+        await Expect(page.GetByTestId("posted")).ToHaveTextAsync("");
+    }
 }

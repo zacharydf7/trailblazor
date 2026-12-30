@@ -277,6 +277,33 @@ public class TbDateTimePickerTests : BunitContext
         Assert.Equal("00:00 06:00 12:00 18:00", ListedTimes(cut));
     }
 
+    // June 3 at 2 AM in UTC is still June 2 in the zone the picker shows.
+    [Theory]
+    [InlineData(2, "6/2/2026 can't be chosen.")]
+    [InlineData(3, null)]
+    public async Task Submit_ShouldRefuseADayThatCantBeChosen_WhenTheAppSetIt(int disabledDay, string? message)
+    {
+        var cut = Render<TbForm>(parameters => parameters.Add(form => form.Model, new object())
+            .AddChildContent<TbDateTimePicker<DateTimeOffset>>(field => field.Add(picker => picker.Label, "Starts")
+                .Add(picker => picker.Culture, English)
+                .Add(picker => picker.Value, new DateTimeOffset(2026, 6, 3, 2, 0, 0, TimeSpan.Zero))
+                .Add(picker => picker.TimeZone, SevenBehind)
+                .Add(picker => picker.IsDateDisabled, day => day.Day == disabledDay)));
+
+        await cut.Find("form").SubmitAsync();
+
+        Assert.Equal(message, cut.FindAll("[data-part=error]").SingleOrDefault()?.TextContent.Trim());
+    }
+
+    [Fact]
+    public void Render_ShouldStillListTheDaysTimes_WhenTheAppSetADayThatCantBeChosen()
+    {
+        var cut = RenderPicker(June3At2, parameters => parameters.Add(picker => picker.Step, TimeSpan.FromHours(6))
+            .Add(picker => picker.IsDateDisabled, _ => true));
+
+        Assert.Equal("00:00 06:00 12:00 18:00", ListedTimes(cut));
+    }
+
     // 8 PM in UTC is 1 PM in the zone the picker shows.
     [Theory]
     [InlineData(13, true)]

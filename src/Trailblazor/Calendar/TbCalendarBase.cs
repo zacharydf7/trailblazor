@@ -58,7 +58,9 @@ public abstract partial class TbCalendarBase<[DynamicallyAccessedMembers(Dynamic
     public TDate? Max { get; set; }
 
     /// <summary>Returns true for a date that can't be chosen, such as a weekend. The calendar still lets focus reach
-    /// it.</summary>
+    /// it. Such a date, or one outside <see cref="Min"/> and <see cref="Max"/>, shows a message when the form validates
+    /// if your app sets it or a static form posts it, except in a <see cref="TbMultiCalendar{TDate}"/>, whose list can
+    /// keep dates that can no longer be chosen.</summary>
     [Parameter]
     public Func<TDate, bool>? IsDateDisabled { get; set; }
 
@@ -409,6 +411,12 @@ public abstract partial class TbCalendarBase<[DynamicallyAccessedMembers(Dynamic
         _reportedMonth = month;
         await MonthChanged.InvokeAsync(FromDate<TDate>(month));
     }
+
+    // The message when the value holds a date that can't be chosen, which the app or a static form's post can set.
+    private protected string? UnavailableError(DateOnly? date) =>
+        date is { } day && CalendarDates.IsUnavailable(Unit, day, Min, Max, IsDateDisabled)
+            ? string.Format(DateCulture, Labels.Unavailable ?? Localizer[TbStrings.DatePickerUnavailable],
+                day.ToString(PickPattern(Unit, DateCulture), DateCulture)) : null;
 
     private protected bool IsUnavailable(DateOnly date) => CalendarDates.IsUnavailable(date, Min, Max, IsDateDisabled);
 

@@ -235,6 +235,18 @@ public class DateTimePickerTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Post_ShouldBeRefusedWithAMessage_WhenAStaticFormPostsADayThatCantBeChosen(string browser)
+    {
+        var page = await OpenStaticAsync(browser, "/static-date-time-picker");
+
+        await page.Tb().DateTimePicker("Starts").ChooseAsync(new DateTime(2026, 9, 12, 16, 45, 0));
+        await page.GetByRole(AriaRole.Button, new() { Name = "Send" }).ClickAsync();
+
+        await Expect(page.Locator("[data-part=error]")).ToHaveTextAsync("9/12/2026 can't be chosen.");
+        await Expect(page.GetByTestId("posted")).ToHaveTextAsync("");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ChooseAsync_ShouldFillTheInput_WhenAStaticPickerIsFoundByALocator(string browser)
     {
         var page = await OpenStaticAsync(browser, "/static-date-time-picker");

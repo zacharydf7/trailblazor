@@ -66,18 +66,19 @@
                               @attributes="context.Attributes" aria-describedby="@ClearDescribedBy" />
             </Trigger>
             <ChildContent>
-                @* The calendar here only shows and picks; the picker is the form's field, so the form's cascades stop.
-                   The popover's dialog names it, its grid takes focus as it opens, and each closing shows the chosen
-                   date again for the next opening. *@
+                @* The calendar here only shows and picks; the picker is the form's field, so the form's cascades stop
+                   and the picker checks the date. The popover's dialog names it, its grid takes focus as it opens, and
+                   each closing shows the chosen date again for the next opening. *@
                 <CascadingValue TValue="EditContext" Value="null">
                     <CascadingValue TValue="TbForm" Value="null">
-                        <TbCalendar @ref="_calendar" TDate="TDate" Value="Value" ValueChanged="KeepCalendarValue"
-                                    OnDayPicked="PickAsync" Min="Min" Max="Max" IsDateDisabled="IsDateDisabled"
-                                    ShowWeekNumbers="ShowWeekNumbers" Pick="Pick" DayTemplate="DayTemplate"
-                                    Month="@(Value is null ? DefaultMonth : null)" MonthChanged="MonthChanged"
-                                    Culture="DateCulture"
-                                    Labels="@(Labels.Calendar ?? new())" Disabled="Disabled" ReadOnly="ReadOnly"
-                                    InputAttributes="GridAttributes" />
+                        <CascadingValue Name="@InPickerCascade" Value="true" IsFixed>
+                            <TbCalendar @ref="_calendar" TDate="TDate" Value="Value" ValueChanged="KeepCalendarValue"
+                                        OnDayPicked="PickAsync" Min="Min" Max="Max" IsDateDisabled="IsDateDisabled"
+                                        ShowWeekNumbers="ShowWeekNumbers" Pick="Pick" DayTemplate="DayTemplate"
+                                        Month="@(Value is null ? DefaultMonth : null)" MonthChanged="MonthChanged"
+                                        Culture="DateCulture" Labels="@(Labels.Calendar ?? new())" Disabled="Disabled"
+                                        ReadOnly="ReadOnly" InputAttributes="GridAttributes" />
+                        </CascadingValue>
                     </CascadingValue>
                 </CascadingValue>
             </ChildContent>

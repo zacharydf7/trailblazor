@@ -55,19 +55,21 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
     public TDate? Max { get; set; }
 
     /// <summary>Returns true for a date that can't be chosen, such as a weekend. The calendar still lets focus reach
-    /// it.</summary>
+    /// it. Such a date, or one outside <see cref="Min"/> and <see cref="Max"/>, shows a message when the form validates
+    /// if your app sets it or a static form posts it.</summary>
     [Parameter]
     public Func<TDate, bool>? IsDateDisabled { get; set; }
 
     /// <summary>The fewest days a range can span, counting its start and end, so June 3 to June 5 is 3 days: at least
     /// 1, and no more than <see cref="MaxDays"/>. Once the start is picked, the ends too close to it show as
-    /// unavailable, the rule is read out, and a typed range shorter than this gets a message.</summary>
+    /// unavailable and the rule is read out. A shorter range gets a message, whether it's typed, a preset, set by your
+    /// app or posted by a static form.</summary>
     [Parameter]
     public int? MinDays { get; set; }
 
     /// <summary>The most days a range can span, counting its start and end: at least 1. Once the start is picked, the
-    /// ends too far from it show as unavailable, the rule is read out, and a typed range longer than this gets a
-    /// message.</summary>
+    /// ends too far from it show as unavailable and the rule is read out. A longer range gets a message, whether it's
+    /// typed, a preset, set by your app or posted by a static form.</summary>
     [Parameter]
     public int? MaxDays { get; set; }
 
@@ -409,14 +411,9 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
         DateOnly? end = EndDate;
         _startError = _startText is null ? null : ReadError(_startText, BadStartLabel, out start);
         _endError = _endText is null ? null : ReadError(_endText, BadEndLabel, out end);
-        if (_startError is null && _endError is null && start > end)
+        if (_startError is null && _endError is null)
         {
-            _endError = EndBeforeStartLabel;
-        }
-        else if (_startError is null && _endError is null && start is { } from && end is { } to
-            && !Marks.Fits(from, to))
-        {
-            _endError = RangeMarks.Days(from, to) < MinDays ? TooShort : TooLong;
+            _endError = Marks.Error(start, end, EndBeforeStartLabel, TooShort, TooLong);
         }
 
         if (_startError is not null || _endError is not null)
@@ -429,6 +426,13 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
         ShowValue();
         await ReportMonthAsync();
     }
+
+    // A range that can't be chosen shows a message however it arrived, such as from a preset or a static form's post.
+    private protected override string? ValueError(DateRange<TDate> value) => UnavailableError(StartDate)
+        ?? UnavailableError(EndDate) ?? Marks.Error(StartDate, EndDate, EndBeforeStartLabel, TooShort, TooLong);
+
+    private string? UnavailableError(DateOnly? date) => date is { } day && IsUnavailable(day)
+        ? string.Format(DateCulture, UnavailableLabel, FormatDate(day)) : null;
 
     private string? ReadError(string text, string badFormat, out DateOnly? date)
     {
