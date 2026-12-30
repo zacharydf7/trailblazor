@@ -17,14 +17,15 @@ export function createMarkdownEditor(editor) {
     const offers = command => (editor.dataset.commands ?? '').split(' ').includes(command);
     const apply = command => {
         const input = area();
-        if (!input || input.disabled || input.readOnly || !edits[command]) {
-            return;
+        if (input && !input.disabled && !input.readOnly && edits[command]) {
+            replace(input, edits[command](input.value, input.selectionStart, input.selectionEnd));
         }
+    };
 
-        const { from, to, text, select } = edits[command](input.value, input.selectionStart, input.selectionEnd);
+    const replace = (input, { from, to, text, select }) => {
         // Cut short at the limit, an edit would lose the end of the user's own text.
         if (!fits(input, text.length - (to - from))) {
-            return;
+            return false;
         }
 
         input.focus();
@@ -35,6 +36,7 @@ export function createMarkdownEditor(editor) {
         }
 
         input.setSelectionRange(select[0], select[1]);
+        return true;
     };
 
     const onClick = event => {
@@ -44,7 +46,24 @@ export function createMarkdownEditor(editor) {
         }
     };
     const onKeyDown = event => {
-        if (event.target !== area() || isComposing(event) || !(isApple() ? event.metaKey : event.ctrlKey)) {
+        const input = area();
+        if (event.target !== input || isComposing(event)) {
+            return;
+        }
+
+        // Shift+Enter always breaks the line plainly.
+        if (event.key === 'Enter' && !input.readOnly
+            && !(event.shiftKey || event.ctrlKey || event.metaKey || event.altKey)) {
+            const edit = nextItem(input.value, input.selectionStart, input.selectionEnd, offers);
+            // Without room for the next item's mark, the browser still breaks the line.
+            if (edit && replace(input, edit)) {
+                event.preventDefault();
+            }
+
+            return;
+        }
+
+        if (!(isApple() ? event.metaKey : event.ctrlKey)) {
             return;
         }
 
@@ -91,14 +110,14 @@ const edits = {
     strikethrough: (value, start, end) => wrap(value, start, end, '~~'),
     code: (value, start, end) => value.slice(start, end).includes('\n')
         ? fence(value, start, end) : wrap(value, start, end, '`'),
-    link: (value, start, end) => {
-        const { lead, core, trail } = edges(value.slice(start, end));
-        const label = core.replace(/[\\[\]]/g, '\\$&');
-        const text = `${lead}[${label}](https://)${trail}`;
-        // With a label, its address is selected, ready to be typed over; without one, the caret waits for the label.
-        const open = start + lead.length + 1;
-        const address = open + label.length + 2;
-        return { from: start, to: end, text, select: label ? [address, address + 'https://'.length] : [open, open] };
+    link: (value, start, end) => address(value, start, end, '['),
+    // The selected text describes the image. It goes in a block of its own, since the preview shows only the
+    // description of one with text beside it.
+    image: (value, start, end) => {
+        const { text, select, ...range } = address(value, start, end, '![');
+        const gap = gapBefore(value, start);
+        const after = end === value.length || value[end] === '\n' ? '' : '\n\n';
+        return { ...range, text: gap + text + after, select: select.map(at => at + gap.length) };
     },
     heading1: (value, start, end) => prefixLines(value, start, end, /^# /, () => '# '),
     heading2: (value, start, end) => prefixLines(value, start, end, /^## /, () => '## '),
@@ -107,12 +126,97 @@ const edits = {
     bullet: (value, start, end) => prefixLines(value, start, end, /^[-*+] /, () => '- '),
     number: (value, start, end) => prefixLines(value, start, end, /^\d+[.)] /, index => `${index + 1}. `),
     rule: (value, start, end) => {
-        const before = value.slice(0, start);
-        const gap = before === '' || before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n';
-        const text = `${gap}---\n\n`;
+        const text = `${gapBefore(value, start)}---\n\n`;
         return { from: start, to: end, text, select: [start + text.length, start + text.length] };
     },
+    // An empty table goes under any selected text, with the caret in its first header cell.
+    table: (value, start, end) => {
+        const gap = gapBefore(value, end);
+        const after = value[end] === '\n' ? '\n' : '\n\n';
+        const caret = end + gap.length + 2;
+        return { from: end, to: end, text: `${gap}|  |  |\n| --- | --- |\n|  |  |${after}`, select: [caret, caret] };
+    },
 };
+
+// The line breaks that put a block apart from the text before it.
+function gapBefore(value, at) {
+    const before = value.slice(0, at);
+    return before === '' || before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n';
+}
+
+// Makes the selected text a link's or an image's label. With a label, the address is selected, ready to be typed over;
+// without one, the caret waits for the label.
+function address(value, start, end, mark) {
+    const { lead, core, trail } = edges(value.slice(start, end));
+    const label = core.replace(/[\\[\]]/g, '\\$&');
+    const text = `${lead}${mark}${label}](https://)${trail}`;
+    const open = start + lead.length + mark.length;
+    const at = open + label.length + 2;
+    return { from: start, to: end, text, select: label ? [at, at + 'https://'.length] : [open, open] };
+}
+
+// The marks at the start of a quote's or a list item's line, or null on any other line. `next` is what the next line
+// starts with. A list in a quote counts as the quote's text, as the preview reads it.
+function lineMarks(line) {
+    const quote = line.match(/^(?: {0,3}> ?)+/)?.[0];
+    if (quote) {
+        return { command: 'quote', length: quote.length, next: quote };
+    }
+
+    const rule = /^\s*([-*_])(?: *\1){2,} *$/.test(line);
+    const item = rule ? null : line.match(/^([ \t]*)(?:([-*+])|(\d{1,9})([.)]))([ \t]+)/);
+    if (!item) {
+        return null;
+    }
+
+    const [whole, indent, bullet, number, dot, space] = item;
+    const marker = bullet ?? `${Number(number) + 1}${dot}`;
+    return {
+        command: bullet ? 'bullet' : 'number', length: whole.length, indent: indent.length,
+        next: indent + marker + space,
+    };
+}
+
+// What Enter does in a list item or a quote: it starts the next one, or ends an empty one. Null where Enter only breaks
+// the line: on other lines, before the item's text, in fenced code, and for marks the preview doesn't keep.
+function nextItem(value, start, end, offers) {
+    const from = value.lastIndexOf('\n', start - 1) + 1;
+    const lineEnd = value.indexOf('\n', start);
+    const to = lineEnd < 0 ? value.length : lineEnd;
+    const line = value.slice(from, to);
+    const marks = lineMarks(line);
+    // Three backticks with another after them on their line are code in the text, not a fence.
+    const fences = value.slice(0, from).match(/^[ \t]*(?:`{3,}(?![^`\n]*`)|~{3})/gm) ?? [];
+    if (!marks || !offers(marks.command) || start < from + marks.length || fences.length % 2 === 1) {
+        return null;
+    }
+
+    if (start !== end || line.slice(marks.length).trim() !== '') {
+        const text = `\n${marks.next}`;
+        return { from: start, to: end, text, select: [start + text.length, start + text.length] };
+    }
+
+    // An empty nested item becomes the next item of the list around it. Any other leaves a blank line, without which
+    // the next text would still belong to the item above.
+    const text = (marks.indent > 0 && outerItem(value.slice(0, from), marks.indent)) || '\n';
+    return { from, to, text, select: [from + text.length, from + text.length] };
+}
+
+// The next item's marks in the list that holds an item indented this far, or null when nothing above holds it.
+function outerItem(above, indent) {
+    for (const line of above.split('\n').reverse()) {
+        const marks = lineMarks(line);
+        if (marks?.indent < indent) {
+            return marks.next;
+        }
+
+        if (marks?.indent === undefined && line.trim() !== '' && line.match(/^\s*/)[0].length < indent) {
+            return null;
+        }
+    }
+
+    return null;
+}
 
 // Puts marks around the selection, or takes them off when they're already there, inside or just around it. Spaces at
 // the selection's ends stay outside the marks, since markdown doesn't read a mark with a space on its inner side.

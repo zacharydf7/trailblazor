@@ -19,7 +19,9 @@ public class PropertyGridTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Keyboard.PressAsync("Space");
 
         await Expect(length).ToBeVisibleAsync();
-        // A quarter turn, so it points down.
+        // A quarter turn, so it points down, right to left too.
+        await Expect(chevron).ToHaveCSSAsync("transform", "matrix(0, 1, -1, 0, 0, 0)");
+        await page.EvaluateAsync("document.documentElement.dir = 'rtl'");
         await Expect(chevron).ToHaveCSSAsync("transform", "matrix(0, 1, -1, 0, 0, 0)");
     }
 

@@ -3,6 +3,7 @@
 @using Trailblazor.Primitives
 @inherits TbBoxedFieldBase<string>
 @implements IAsyncDisposable
+@implements IAiPromptTarget
 @inject JsModuleLoader Modules
 
 @Layout(Classes, @<text>
@@ -43,7 +44,7 @@
             }
         </div>
     </div>
-</text>, null, null)
+</text>, null, EndForPrompt)
 
 @code {
     // Method groups keep their handler ids between renders, unlike @bind's closures; value syncs as with @bind.
@@ -127,13 +128,19 @@
     /// <summary>What the preview keeps, as for <see cref="RichTextDocument.FromMarkdown(string?, RichTextSchema)"/>:
     /// its formats, blocks, and link and image schemes. Defaults to <see cref="RichTextSchema.Default"/> with
     /// <see cref="RichTextBlocks.CodeBlocks"/>, which leaves out images and tables; allow
-    /// <see cref="RichTextBlocks.Images"/> or <see cref="RichTextBlocks.Tables"/> to show them. The toolbar and shortcuts
-    /// offer only the formats and blocks it keeps.</summary>
+    /// <see cref="RichTextBlocks.Images"/> or <see cref="RichTextBlocks.Tables"/> to show them. The toolbar and
+    /// shortcuts offer only the formats and blocks it keeps, and Enter continues only the lists and quotes it keeps.
+    /// </summary>
     [Parameter]
     public RichTextSchema Schema { get; set; } = RichTextSchema.Default with
     {
         Blocks = RichTextSchema.Default.Blocks | RichTextBlocks.CodeBlocks,
     };
+
+    /// <summary>Content at the editor's end, beside the toolbar and the text, such as a button. An inline
+    /// <see cref="TbAiPrompt"/> here works on all of the editor's markdown.</summary>
+    [Parameter]
+    public RenderFragment? End { get; set; }
 
     /// <summary>The words the toolbar, preview and counter show and say to screen readers.</summary>
     [Parameter]
@@ -173,6 +180,10 @@
             TbStrings.RichTextEditorNumberedList, "Control+Shift+7 Meta+Shift+7"),
         (Keeps(RichTextBlocks.Rules), "rule", RichTextEditorIcons.HorizontalRule, Labels.HorizontalRule,
             TbStrings.RichTextEditorHorizontalRule, null),
+        (Keeps(RichTextBlocks.Tables), "table", RichTextEditorIcons.Table, Labels.Table, TbStrings.RichTextEditorTable,
+            null),
+        (Keeps(RichTextBlocks.Images), "image", RichTextEditorIcons.Image, Labels.Image, TbStrings.RichTextEditorImage,
+            null),
     }.Where(tool => tool.Kept)
         .Select(tool => new Tool(tool.Command, tool.Icon, tool.Label ?? Localizer[tool.Key], tool.Shortcuts));
 
@@ -207,6 +218,21 @@
             Labels.Table ?? Localizer[TbStrings.RichTextEditorTable]);
 
     private bool Editable => !Disabled && !ReadOnly;
+
+    // An inline AI prompt in End works on the whole markdown.
+    private RenderFragment? EndForPrompt => End is null ? null :
+        @<CascadingValue TValue="IAiPromptTarget" Value="this" IsFixed>@End</CascadingValue>;
+
+    bool IAiPromptTarget.Revisable => Editable && !_previewing;
+
+    Task<(string Text, IJSObjectReference? Editor)> IAiPromptTarget.BeginRevisionAsync() =>
+        Task.FromResult<(string, IJSObjectReference?)>((Text ?? "", null));
+
+    async Task IAiPromptTarget.AcceptRevisionAsync(string text)
+    {
+        await SetTextAsync(text);
+        await _input.FocusAsync();
+    }
 
     private protected override string FieldModifiers => $"{base.FieldModifiers} tb-markdown-editor-field";
 

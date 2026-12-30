@@ -150,7 +150,6 @@ public partial class ExampleParameterTests
         ["TbToolbarButton.BusyWhileRunning"] = "Works as the button's, which its Busy while it runs section shows.",
         ["TbSpeechToText.MaxRecordingSize"] = "A limit on recordings sent to the app's own recognizer, which a demo "
             + "can't show.",
-        ["TbMarkdownEditor.Schema"] = "Takes a `RichTextSchema`, which the rich text guide shows.",
         ["TbStep.Key"] = "Defaults to the step's title, which the stepper examples key their steps by.",
         ["TbTab.HeaderAttributes"] = "Adds attributes for a tour or a script to find a tab by, which has no visible "
             + "effect.",

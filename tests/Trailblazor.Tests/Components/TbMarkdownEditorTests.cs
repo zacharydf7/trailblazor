@@ -50,6 +50,20 @@ public class TbMarkdownEditorTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldOfferTableAndImageButtons_WhenTheSchemaAllowsThem()
+    {
+        var cut = Render<TbMarkdownEditor>(parameters => parameters.Add(editor => editor.Label, "Trail notes")
+            .Add(editor => editor.Schema, new RichTextSchema
+            {
+                Formats = RichTextFormats.None, Blocks = RichTextBlocks.Tables | RichTextBlocks.Images,
+            })
+            .Add(editor => editor.Labels, new() { Image = "Picture" }));
+
+        Assert.Equal([("table", "Table"), ("image", "Picture")], cut.FindAll("button[data-command]")
+            .Select(tool => (tool.GetAttribute("data-command"), tool.GetAttribute("aria-label"))));
+    }
+
+    [Fact]
     public void Render_ShouldLimitCountAndGrowTheTextArea_WhenGivenMaxLengthShowCountAndMaxLines()
     {
         var cut = Render<TbMarkdownEditor>(parameters => parameters.Add(editor => editor.Label, "Trail notes")

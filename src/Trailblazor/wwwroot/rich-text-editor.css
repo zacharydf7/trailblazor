@@ -7,12 +7,6 @@
         opacity: 1;
     }
 
-    /* A rich text editor's end sits beside its toolbar. */
-    .tb-field__control:has(> .tb-rich-text-editor) > .tb-field__end {
-        align-items: flex-start;
-        padding: var(--tb-space-1);
-    }
-
     /* The mention caret, which the suggestions open under, is placed relative to this box. */
     .tb-rich-text-editor {
         position: relative;

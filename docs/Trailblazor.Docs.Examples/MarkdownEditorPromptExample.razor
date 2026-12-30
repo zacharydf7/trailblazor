@@ -1,0 +1,25 @@
+@using System.Runtime.CompilerServices
+
+<TbMarkdownEditor Label="Trip report" @bind-Value="_report" Lines="4" Style="inline-size: 40rem; max-inline-size: 100%">
+    <End>
+        <TbAiPrompt Inline Label="Rewrite the report with AI" Revise="Shorten" Suggestions="QuickActions" />
+    </End>
+</TbMarkdownEditor>
+
+@code {
+    private static readonly string[] QuickActions = ["Make it shorter"];
+    private string? _report = "We finally reached the **lake**, and the view was really *worth it*.";
+
+    // Stands in for a model, streaming a word at a time. An app sends the prompt and the markdown to its model's client
+    // here, with an instruction to return only markdown.
+    private static async IAsyncEnumerable<string> Shorten(AiPromptRequest request,
+        [EnumeratorCancellation] CancellationToken token)
+    {
+        var words = request.Text.Split(' ').Where(word => word is not ("finally" or "really")).ToArray();
+        for (var at = 0; at < words.Length; at++)
+        {
+            await Task.Delay(60, token);
+            yield return at == 0 ? words[at] : $" {words[at]}";
+        }
+    }
+}

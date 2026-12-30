@@ -51,9 +51,12 @@ public sealed record MarkdownEditorLabels
     /// <see cref="TbStrings.RichTextEditorHorizontalRule"/>.</summary>
     public string? HorizontalRule { get; init; }
 
-    /// <summary>Names a table that scrolls in the preview, for the app's text for
+    /// <summary>Names the table button and a table that scrolls in the preview, for the app's text for
     /// <see cref="TbStrings.RichTextEditorTable"/>.</summary>
     public string? Table { get; init; }
+
+    /// <summary>Names the image button, for the app's text for <see cref="TbStrings.RichTextEditorImage"/>.</summary>
+    public string? Image { get; init; }
 
     /// <summary>Names the Preview button and the preview, for the app's text for
     /// <see cref="TbStrings.MarkdownEditorPreview"/>.</summary>

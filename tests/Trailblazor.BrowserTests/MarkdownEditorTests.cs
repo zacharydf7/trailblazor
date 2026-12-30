@@ -149,6 +149,121 @@ public class MarkdownEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Keyboard.PressAsync("ControlOrMeta+b");
 
         await Expect(input).ToHaveValueAsync("**steep**");
+        await input.FillAsync("- steep");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(input).ToHaveValueAsync("- steep\n");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Enter_ShouldStartTheNextItem_WhenTheCaretIsInAListOrQuote(string browser)
+    {
+        var (page, input) = await OpenSelectedAsync(browser, "");
+
+        foreach (var (text, caret, value) in new[]
+        {
+            ("- steep", 7, "- steep\n- "), ("9. steep", 8, "9. steep\n10. "), ("- a\n  * steep", 13, "- a\n  * steep\n  * "),
+            // A list in a quote is the quote's text to the preview.
+            ("> steep", 7, "> steep\n> "), ("> - steep", 9, "> - steep\n> "),
+            // Code between backticks on one line opens no fence.
+            ("```a```\n- steep", 15, "```a```\n- steep\n- "),
+            // From the middle of an item, the rest of it goes along.
+            ("+ steep\ndry", 4, "+ st\n+ eep\ndry"),
+        })
+        {
+            await EnterAtAsync(page, input, text, caret);
+            await Expect(input).ToHaveValueAsync(value);
+        }
+
+        await page.Keyboard.TypeAsync("r");
+        await Expect(input).ToHaveValueAsync("+ st\n+ reep\ndry");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Enter_ShouldEndTheListOrMoveOut_WhenTheItemIsEmpty(string browser)
+    {
+        var (page, input) = await OpenSelectedAsync(browser, "");
+
+        foreach (var (text, value) in new[]
+        {
+            ("- steep\n- ", "- steep\n\n"), ("> steep\n> ", "> steep\n\n"),
+            ("2. a\n   - b\n   - ", "2. a\n   - b\n3. "), ("text\n  - ", "text\n\n"),
+        })
+        {
+            await EnterAtAsync(page, input, text, text.Length);
+            await Expect(input).ToHaveValueAsync(value);
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Enter_ShouldBreakTheLinePlainly_WhenTheLineIsNoItemOrShiftIsHeld(string browser)
+    {
+        var (page, input) = await OpenSelectedAsync(browser, "");
+
+        foreach (var (text, caret, key, value) in new[]
+        {
+            ("steep", 5, "Enter", "steep\n"), ("**steep**", 9, "Enter", "**steep**\n"), ("- steep", 0, "Enter", "\n- steep"),
+            ("```\n- steep", 11, "Enter", "```\n- steep\n"), ("- steep", 7, "Shift+Enter", "- steep\n"),
+            // A rule, not an item.
+            ("* * *", 5, "Enter", "* * *\n"),
+        })
+        {
+            await EnterAtAsync(page, input, text, caret, key);
+            await Expect(input).ToHaveValueAsync(value);
+        }
+
+        // There is room for the line break, but not for the next item's mark.
+        await input.EvaluateAsync("input => input.maxLength = 9");
+        await EnterAtAsync(page, input, "- steep", 7);
+        await Expect(input).ToHaveValueAsync("- steep\n");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Undo_ShouldTakeANewItemOff_WhenPressedAfterEnter(string browser)
+    {
+        Assert.SkipWhen(UndoesEverythingAtOnce(browser), "This browser undoes the whole text at once.");
+        var (page, input) = await OpenSelectedAsync(browser, "- steep");
+        await page.Keyboard.PressAsync("End");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(input).ToHaveValueAsync("- steep\n- ");
+
+        await page.Keyboard.PressAsync("ControlOrMeta+z");
+
+        await Expect(input).ToHaveValueAsync("- steep");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Buttons_ShouldPutInATableOrAnImage_WhenTheSchemaAllowsThem(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/markdown-editor/tables-and-images");
+        var editor = page.Tb().MarkdownEditor("Gear guide");
+        await editor.Input.FillAsync("the map");
+        await editor.Input.SelectTextAsync();
+
+        await editor.PressAsync("Image");
+        await page.Keyboard.TypeAsync("https://example.com/map.png");
+        await Expect(editor.Input).ToHaveValueAsync("![the map](https://example.com/map.png)");
+
+        // With text beside the selection, the image goes in a block of its own, where the preview shows it.
+        await editor.Input.FillAsync("See the map here");
+        await editor.Input.EvaluateAsync("input => input.setSelectionRange(8, 11)");
+        await editor.PressAsync("Image");
+        await page.Keyboard.TypeAsync("https://example.com/map.png");
+        await Expect(editor.Input).ToHaveValueAsync("See the \n\n![map](https://example.com/map.png)\n\n here");
+        await Expect(editor.Preview.Locator("img")).ToHaveAttributeAsync("alt", "map");
+
+        await editor.Input.FillAsync("Pack:");
+        await editor.Input.SelectTextAsync();
+        await editor.PressAsync("Table");
+        await page.Keyboard.TypeAsync("Item");
+        await Expect(editor.Input).ToHaveValueAsync("Pack:\n\n| Item |  |\n| --- | --- |\n|  |  |\n\n");
+        await Expect(editor.Preview.Locator("th").First).ToHaveTextAsync("Item");
+    }
+
+    private static async Task EnterAtAsync(IPage page, ILocator input, string text, int caret, string key = "Enter")
+    {
+        await input.FillAsync(text);
+        await input.EvaluateAsync("(input, caret) => input.setSelectionRange(caret, caret)", caret);
+        await page.Keyboard.PressAsync(key);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

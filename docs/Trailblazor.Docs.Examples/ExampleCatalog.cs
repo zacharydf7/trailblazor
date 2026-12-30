@@ -3490,7 +3490,8 @@ public static class ExampleCatalog
             [
                 "Use it where people ask a model for something they'll use, such as a summary, a draft or an answer "
                     + "they insert into their work.",
-                "Use `Inline` where people rewrite text they're writing in a text field or rich text editor.",
+                "Use `Inline` where people rewrite text they're writing in a text field, rich text editor or "
+                    + "markdown editor.",
             ],
             WhenNotToUse =
             [
@@ -3498,7 +3499,7 @@ public static class ExampleCatalog
                 "For search over the app's own content, use a [command palette](components/command-palette) or an "
                     + "[autocomplete](components/autocomplete).",
             ],
-            Related = ["chat", "text-field", "rich-text-editor", "command-palette"],
+            Related = ["chat", "text-field", "rich-text-editor", "markdown-editor", "command-palette"],
             Sections =
             [
                 new("basic", "AI prompt", "`Generate` connects any model: it takes the prompt and a "
@@ -3510,16 +3511,16 @@ public static class ExampleCatalog
                     + "`RichTextDocument.FromMarkdown`.",
                     typeof(AiPromptExample)),
                 new("inline", "Inline", "`Inline` makes the prompt a button in the `End` of a "
-                    + "[text field](components/text-field) or a [rich text editor](components/rich-text-editor), "
-                    + "which opens the prompt in a popover under the field's box, or under the text selected in "
-                    + "the editor. `Revise` gets the prompt and the text, the field's or the selection's, as an "
+                    + "[text field](components/text-field), a [rich text editor](components/rich-text-editor) or a "
+                    + "[markdown editor](components/markdown-editor#end), which opens the prompt in a popover under "
+                    + "the field's box, or under the text selected in a rich text editor. `Revise` gets the prompt and the text, the field's or the selection's, as an "
                     + "`AiPromptRequest`, and streams the new text back as `Generate` does. `Suggestions` are the "
                     + "app's quick actions.\n\n"
                     + "- The suggestion shows beside the original, with the words it removes struck through and the "
                     + "words it adds underlined.\n"
-                    + "- Accept puts it in place of the text, as one step to undo in the editor, and Reject leaves the "
-                    + "text as it was.\n"
-                    + "- With nothing selected in the editor, the suggestion goes in at the caret.",
+                    + "- Accept puts it in place of the text, as one step to undo in a rich text editor, and Reject "
+                    + "leaves the text as it was.\n"
+                    + "- With nothing selected in a rich text editor, the suggestion goes in at the caret.",
                     typeof(AiPromptInlineExample)),
             ],
             Api =
@@ -3591,9 +3592,10 @@ public static class ExampleCatalog
             ],
             Notes =
             [
-                new("An inline prompt goes in the `End` of a `TbTextField` or a `TbRichTextEditor`, and throws "
-                    + "anywhere else. Its button is off while the field is disabled or read-only, or while a rich "
-                    + "text editor shows its HTML source."),
+                new("An inline prompt goes in the `End` of a `TbTextField`, a `TbRichTextEditor` or a "
+                    + "`TbMarkdownEditor`, and throws anywhere else. Its button is off while the field is disabled "
+                    + "or read-only, and while a rich text editor shows its HTML source, or a markdown editor "
+                    + "shows its preview in place of the text."),
                 new("In a rich text editor, the suggestion replaces the selection as plain text, a paragraph for each "
                     + "line, in the style of the selection's first character. Ctrl+Z undoes it in one step."),
                 new("`@ref` the prompt and call `FocusAsync()` to move focus to its box. An inline prompt opens "
@@ -12998,12 +13000,13 @@ public static class ExampleCatalog
                 "For formatting without seeing any marks, use a [rich text editor](components/rich-text-editor).",
                 "For plain text, use a [text field](components/text-field) with `Lines`.",
             ],
-            Related = ["rich-text-editor", "text-field", "toolbar"],
+            Related = ["rich-text-editor", "text-field", "toolbar", "ai-prompt"],
             Sections =
             [
                 new("basic", "Markdown editor", "The value is the markdown text. The toolbar's buttons and their "
                     + "shortcuts put marks around the selected text, such as `**bold**`, or at the start of its "
                     + "lines, such as `## ` or `- `, and take them off again; Ctrl+Z undoes each one, as for typing. "
+                    + "Enter continues a list or a quote on the next line, and on an empty item or line it ends it. "
                     + "The Preview button shows the markdown as it will look, in place of the text, and hides it "
                     + "again.", typeof(MarkdownEditorExample)),
                 new("beside", "Preview beside the text", "With `Preview=\"MarkdownPreview.Beside\"`, the preview "
@@ -13015,6 +13018,18 @@ public static class ExampleCatalog
                     + "with the markdown's marks included. `MaxLines` lets the text area grow with its text up to that "
                     + "many lines and then scroll. A format that would go past the limit isn't applied, so it never "
                     + "cuts off the end of the text.", typeof(MarkdownEditorLimitExample)),
+                new("tables-and-images", "Tables and images", "`Schema` sets what the preview keeps, and the toolbar "
+                    + "offers what it allows. With `RichTextBlocks.Tables`, a Table button puts in an empty table "
+                    + "with the caret in its first header. With `RichTextBlocks.Images`, an Image button makes the "
+                    + "selected text an image's description, its alt text, in a block of its own with the address "
+                    + "selected to type over. It doesn't upload files, and the preview shows only addresses the "
+                    + "schema's `ImageSchemes` allow.",
+                    typeof(MarkdownEditorTablesExample)),
+                new("end", "An AI prompt in the editor", "`End` holds content of your own beside the toolbar and the "
+                    + "text. An [inline AI prompt](components/ai-prompt#inline) there works on all of the editor's "
+                    + "markdown, whatever is selected, so have `Revise` return markdown. Ctrl+Z doesn't undo an "
+                    + "accepted suggestion. The prompt's button is off while the preview shows in place of the text.",
+                    typeof(MarkdownEditorPromptExample)),
             ],
             Api =
             [
@@ -13032,6 +13047,10 @@ public static class ExampleCatalog
                 new(["Ctrl+Shift+7", "Ctrl+Shift+8"], "Makes the selected lines a numbered or bulleted list, or plain "
                     + "lines again."),
                 new(["Ctrl+Shift+9"], "Makes the selected lines a quote, or plain lines again."),
+                new(["Enter"], "Starts the next item, with the next number in a numbered list, or the quote's next "
+                    + "line. On an empty one, it ends the list or quote, or moves a nested item out one level.")
+                    { When = "In a list or a quote" },
+                new(["Shift+Enter"], "Starts a new line without a mark.") { When = "In a list or a quote" },
                 new(["Ctrl+Z"], "Undoes the last change, a mark at a time."),
                 new(["Tab"], "Leaves the text, as in any field, to a table or code too wide for the preview, if one "
                     + "shows, or out of the editor."),
@@ -13074,15 +13093,15 @@ public static class ExampleCatalog
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
             [
-                "The text area works and posts with a static form. The toolbar and shortcuts start working once the "
-                    + "page is interactive, and so does the preview.",
+                "The text area works and posts with a static form. The toolbar, the shortcuts and Enter's list "
+                    + "and quote marks start working once the page is interactive, and so does the preview.",
                 "`MaxLength` already limits typing, and the counter shows the length the page was sent with.",
             ],
             Notes =
             [
                 new("`Schema` sets what the preview keeps, as for `RichTextDocument.FromMarkdown`, and the toolbar "
-                    + "and shortcuts offer only what it keeps. The default is `RichTextSchema.Default` with "
-                    + "`RichTextBlocks.CodeBlocks` added, so it leaves out images and tables. A `Schema` of your own "
+                    + "and shortcuts offer only what it keeps. Enter continues only the lists and quotes it keeps. The "
+                    + "default is `RichTextSchema.Default` with `RichTextBlocks.CodeBlocks` added, so it leaves out images and tables. A `Schema` of your own "
                     + "replaces it: include `CodeBlocks`, and `Images` or `Tables` to show those."),
                 new("Fenced code shows as a block that keeps its lines and spaces. One too wide for the preview scrolls "
                     + "sideways, and so does a wide table: Tab stops on it, and Left and Right scroll it."),
@@ -13101,6 +13120,7 @@ public static class ExampleCatalog
             DataParts =
             [
                 .. FieldParts.Where(part => part.Name is not ("start" or "end")),
+                new("end", "The `End` content, beside the toolbar and the text."),
                 new("editor", "The toolbar, text area and preview together, with `data-ready` once the toolbar works."),
                 new("toolbar", "The formatting toolbar."),
                 new("input", "The text area."),

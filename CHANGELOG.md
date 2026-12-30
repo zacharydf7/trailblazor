@@ -196,8 +196,10 @@ from both.
 
 #### 2027-01-02
 
-- In a `TbTextField` or `TbMentionInput` with several lines, the scrollbar and the resize handle are at the box's edge, where they were 13px inside it, unless something is in the `End` slot. The `textarea` now holds the box's end padding (#1210).
-- The group headings of a `TbPropertyGrid` show the chevron its nested objects do, instead of the browser's triangle (#1210).
+- In `TbMarkdownEditor`, Enter in a list starts the next item, and in a quote the next line. On an empty item or line it ends the list or quote, or moves a nested item out a level. Shift+Enter still starts a plain line. A `Schema` that allows tables or images adds a Table or an Image button, named by `Labels.Table` and the new `Labels.Image` (#1179).
+- `TbMarkdownEditor` takes `End`, for content beside its toolbar. An inline `TbAiPrompt` there works on all of the markdown (#1179).
+- In a `TbTextField` or `TbMentionInput` with several lines, the scrollbar and the resize handle are at the box's edge, unless `End` content or a clear or copy button follows the text. On a medium one they were 13px inside it. The `textarea` now holds the box's end padding (#1210).
+- The group headings of a `TbPropertyGrid` show the same chevron as its nested objects, instead of the browser's triangle (#1210).
 - The chevron of a disabled `TbAccordionItem` and the checkbox of a disabled `TbTreeView` row fade with their text, so they no longer look clickable (#1210).
 - A `TbGauge` at its lowest value no longer shows a second dot at its high end in Chromium browsers on dense screens. The dot of a medium or large `TbRadio` is centered in its circle at 100% scaling, and in a tree grid the text beside a toggle is level with the rest of its row (#1210).
 - An empty `TbTagInput`, or one with a single row of tags, is as tall as a `TbTextField` of its size, where a medium one was 6px taller. A `TbMultiSelect` with `Chips` also keeps that height until its chips need a second row. A medium one used to grow by 10px with its first chip (#1208).

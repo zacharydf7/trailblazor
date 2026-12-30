@@ -1,0 +1,13 @@
+<TbMarkdownEditor Label="Gear guide" @bind-Value="_guide" Schema="WithTablesAndImages"
+                  Preview="MarkdownPreview.Beside" Style="inline-size: 48rem; max-inline-size: 100%" />
+
+@code {
+    private static readonly RichTextSchema WithTablesAndImages = RichTextSchema.Default with
+    {
+        Blocks = RichTextSchema.Default.Blocks | RichTextBlocks.CodeBlocks | RichTextBlocks.Tables
+            | RichTextBlocks.Images,
+    };
+
+    private string? _guide = "![The ridge trail](_content/Trailblazor.Docs.Examples/ridge-trail.svg)\n\n"
+        + "| Item | Weight |\n| --- | --- |\n| Tent | 1.4 kg |\n| Stove | 90 g |";
+}

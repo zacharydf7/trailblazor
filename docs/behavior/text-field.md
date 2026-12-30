@@ -64,7 +64,7 @@ Familiar apps: any web form, Windows and macOS text boxes, the search box in a m
 ## Focus
 
 - [x] The whole box shows the focus ring while focus is inside it. `trailblazor.css`
-- [x] A text area's scrollbar and resize handle are at the box's edge, unless something is in the `End` slot. `FieldSizeTests.TextArea_ShouldReachItsBoxsEndWithItsTextStillInset_WhenNothingIsAfterIt`
+- [x] A text area's scrollbar and resize handle are at the box's edge, unless `End` content or a clear or copy button follows the text. `FieldSizeTests.TextArea_ShouldReachItsBoxsEndWithItsTextStillInset_WhenNothingIsAfterIt`
 - [x] A disabled field can't take focus. `TbTextField.razor`
 - [x] A read-only field takes focus, and its text can be selected. `ReadOnlyTests.ReadOnlyField_ShouldKeepItsValueButTakeFocus_WhenTheUserTriesToEditIt`
 - [x] `FocusAsync` moves focus to the input. `FieldFocusTests.FocusAsync_ShouldMoveFocusToTheFieldsInput_WhenCalled`

@@ -283,7 +283,7 @@ public class TbAiPromptInlineTests : BunitContext
                 .Add(inline => inline.Revise, Answer("Done."))));
 
         Assert.Equal(("An inline TbAiPrompt needs a Revise function.",
-            "An inline TbAiPrompt goes in the End of a TbTextField or a TbRichTextEditor."),
+            "An inline TbAiPrompt goes in the End of a TbTextField, a TbRichTextEditor or a TbMarkdownEditor."),
             (noRevise.Message, noField.Message));
     }
 
@@ -311,6 +311,26 @@ public class TbAiPromptInlineTests : BunitContext
         // The script opens it against the editor's selection.
         Assert.IsAssignableFrom<IJSObjectReference>(_prompt.Invocations["setOpen"][0].Arguments[1]);
         Assert.False(cut.Tb().AiPrompt().IsOpen);
+    }
+
+    [Fact]
+    public async Task Accept_ShouldReplaceTheWholeMarkdown_WhenThePromptIsInAMarkdownEditor()
+    {
+        JSInterop.SetupModule("./_content/Trailblazor/markdown-editor.js").SetupModule("createMarkdownEditor", _ => true);
+        var cut = Render<TbMarkdownEditor>(parameters => parameters.Add(text => text.Label, "Trail notes")
+            .Add(text => text.Value, Summary).Add(text => text.ValueChanged, value => _value = value)
+            .Add<TbAiPrompt>(text => text.End, inline => inline.Add(rewrite => rewrite.Label, "Rewrite with AI")
+                .Add(rewrite => rewrite.Inline, true).Add(rewrite => rewrite.Revise, Answer("**Short** and shady."))));
+
+        await cut.Tb().AiPrompt().OpenAsync();
+        await cut.Tb().AiPrompt().PromptAsync("Shorten it");
+        var original = cut.Tb().AiPrompt().Original;
+        await cut.Tb().AiPrompt().AcceptAsync();
+        await cut.Tb().MarkdownEditor("Trail notes").ShowPreviewAsync();
+
+        Assert.Equal((Summary, "**Short** and shady."), (original, _value));
+        // The text is hidden behind the preview, so there is nothing to rewrite.
+        Assert.True(cut.Find(".tb-ai-prompt__trigger").HasAttribute("disabled"));
     }
 
     [Fact]

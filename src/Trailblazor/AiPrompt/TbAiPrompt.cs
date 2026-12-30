@@ -8,8 +8,8 @@ namespace Trailblazor;
 /// <summary>A box to write a prompt for a model, with suggestions, and the responses it streams back, newest first,
 /// each with Copy, Retry and Insert. Enter generates, Shift+Enter starts a new line, and Escape stops a response while
 /// it streams. Screen readers hear when a response starts, is ready, stops or fails. <see cref="Inline"/> makes it a
-/// button in a text field or rich text editor that opens the prompt over the field's text, with the suggestion shown
-/// beside the original to accept or reject.</summary>
+/// button in a text field, rich text editor or markdown editor that opens the prompt over the field's text, with the
+/// suggestion shown beside the original to accept or reject.</summary>
 public partial class TbAiPrompt
 {
     private string Id => field ??= $"tb-ai-prompt-{ElementIds.For(Services).Next()}";
@@ -45,12 +45,13 @@ public partial class TbAiPrompt
     [Parameter]
     public Func<string, CancellationToken, IAsyncEnumerable<string>>? Generate { get; set; }
 
-    /// <summary>Makes the prompt a button at the end of the <see cref="TbTextField{TValue}"/> or
-    /// <see cref="TbRichTextEditor"/> whose <c>End</c> it's in, which opens the prompt in a popover anchored under the
-    /// field: under the editor's selection, or under the text field's box. <see cref="Revise"/> streams a suggestion
-    /// for the field's text, or the selected text, shown beside it with the changed words marked. Accept puts it in
-    /// place of that text, in the editor as one step to undo, and Reject leaves the text as it was. Escape stops the
-    /// suggestion while it streams, and closes the prompt otherwise.</summary>
+    /// <summary>Makes the prompt a button at the end of the <see cref="TbTextField{TValue}"/>,
+    /// <see cref="TbRichTextEditor"/> or <see cref="TbMarkdownEditor"/> whose <c>End</c> it's in, which opens the
+    /// prompt in a popover anchored under the field: under the selection in a rich text editor, or else under the
+    /// field's box. <see cref="Revise"/> streams a suggestion for the field's text, or for a rich text editor's
+    /// selection, shown beside it with the changed words marked. Accept puts it in place of that text, in a rich text
+    /// editor as one step to undo, and Reject leaves the text as it was. Escape stops the suggestion while it streams,
+    /// and closes the prompt otherwise.</summary>
     [Parameter]
     public bool Inline { get; set; }
 
@@ -143,8 +144,8 @@ public partial class TbAiPrompt
 
         if (Inline && Target is null)
         {
-            throw new InvalidOperationException($"An inline {nameof(TbAiPrompt)} goes in the End of a TbTextField or a "
-                + $"{nameof(TbRichTextEditor)}.");
+            throw new InvalidOperationException($"An inline {nameof(TbAiPrompt)} goes in the End of a TbTextField, a "
+                + $"{nameof(TbRichTextEditor)} or a {nameof(TbMarkdownEditor)}.");
         }
     }
 
