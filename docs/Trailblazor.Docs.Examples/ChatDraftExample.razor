@@ -1,0 +1,51 @@
+<TbStack Gap="3" Style="max-inline-size: 32rem">
+    <TbToggleGroup @bind-Value="_name" AriaLabel="Conversation">
+        <TbToggleItem Value="@("Robin")" Text="Robin" />
+        <TbToggleItem Value="@("Ana")" Text="Ana" />
+    </TbToggleGroup>
+    <TbChat @key="_name" AriaLabel="@($"Conversation with {_name}")" Messages="Open.Messages"
+            CurrentAuthorId="@You.Id" OnSend="Send" @bind-Draft="Open.Draft" @bind-Draft:after="SignalTyping"
+            Placeholder="@($"Write to {_name}")">
+        <ComposerEnd><TbSpeechToText Label="Dictate" OnText="Dictate" /></ComposerEnd>
+    </TbChat>
+    <output>Typing signals sent to @_name: @Open.Signals</output>
+</TbStack>
+
+@code {
+    private static readonly ChatAuthor You = new("you", "You");
+    private readonly Dictionary<string, Conversation> _conversations = new()
+    {
+        ["Robin"] = new("Robin", "Shall we take the ridge trail on Saturday?") { Draft = "Yes, if the weather" },
+        ["Ana"] = new("Ana", "Do you still have my map?"),
+    };
+    private string _name = "Robin";
+
+    private Conversation Open => _conversations[_name];
+
+    private void Send(ChatSend send) =>
+        Open.Messages = [.. Open.Messages, new($"{Open.Messages.Length + 1}", You, send.Text, DateTimeOffset.Now)];
+
+    private void Dictate(string text) => Open.Draft = $"{Open.Draft} {text}".TrimStart();
+
+    // Stands in for a call to the other person's app, made at most every three seconds.
+    private void SignalTyping()
+    {
+        if (Open.Draft.Length > 0 && DateTime.UtcNow - Open.Signaled > TimeSpan.FromSeconds(3))
+        {
+            Open.Signaled = DateTime.UtcNow;
+            Open.Signals++;
+        }
+    }
+
+    private sealed class Conversation(string name, string opening)
+    {
+        public ChatMessage[] Messages { get; set; } =
+            [new("1", new(name, name), opening, DateTimeOffset.Now.AddMinutes(-5))];
+
+        public string Draft { get; set; } = "";
+
+        public DateTime Signaled { get; set; }
+
+        public int Signals { get; set; }
+    }
+}

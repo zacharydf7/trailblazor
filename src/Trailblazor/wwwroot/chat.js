@@ -1,5 +1,5 @@
 import { callDotNet } from './dotnet-call.js';
-import { getTabbables } from './focus-scope.js';
+import { followFocus, getTabbables } from './focus-scope.js';
 import { keepScrollStops } from './scroll-stops.js';
 
 // A chat's feed keys (WAI-ARIA feed pattern), Enter to send, the view that stays on the newest message while the user
@@ -126,7 +126,7 @@ export function createChat(root, events) {
 
         // Enter sends and Shift+Enter starts a new line; the Enter that ends an input method's composition does
         // neither.
-        if (event.target === root.querySelector(':scope > [data-part=composer] [data-part=input]')) {
+        if (event.target === root.querySelector(':scope > [data-part=composer] > [data-part=input]')) {
             if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
                 event.preventDefault();
                 event.target.form?.requestSubmit();
@@ -172,6 +172,19 @@ export function createChat(root, events) {
             holdTabStop();
         }
     };
+    // A button in the empty content or among the suggestions often goes once it's pressed, so its focus moves to the
+    // newest message instead of falling to the page. It can go before the first message comes.
+    const focus = followFocus(root);
+    let starter = null;
+    const onRootFocusIn = event => {
+        starter = event.target.closest('[data-part=empty], [data-part=suggestion]') && event.target;
+    };
+    const parts = new MutationObserver(() => {
+        const message = messages().at(-1);
+        if (message && starter && focus.lost() === starter) {
+            focus.move(message);
+        }
+    });
     const onNewest = () => {
         away = false;
         toBottom();
@@ -179,10 +192,12 @@ export function createChat(root, events) {
     };
 
     root.addEventListener('keydown', onKeyDown);
+    root.addEventListener('focusin', onRootFocusIn);
     feed.addEventListener('focusin', onFocusIn);
     feed.addEventListener('scroll', onScroll, { passive: true });
     newest.addEventListener('click', onNewest);
     renders.observe(feed, { childList: true, subtree: true, characterData: true, attributeFilter: ['data-older'] });
+    parts.observe(root, { childList: true, subtree: true });
     const dropScrollStops = keepScrollStops(feed);
     holdTabStop();
     toBottom();
@@ -201,8 +216,11 @@ export function createChat(root, events) {
         dispose() {
             disposed = true;
             renders.disconnect();
+            parts.disconnect();
+            focus.dispose();
             dropScrollStops();
             root.removeEventListener('keydown', onKeyDown);
+            root.removeEventListener('focusin', onRootFocusIn);
             feed.removeEventListener('focusin', onFocusIn);
             feed.removeEventListener('scroll', onScroll);
             newest.removeEventListener('click', onNewest);

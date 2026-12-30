@@ -1,0 +1,41 @@
+@page "/chat-starter"
+
+@* An empty chat whose starters, two in the empty content and one a suggestion, go once one is pressed: "Ask later"
+   goes before the first message comes. A checkbox beside the box has an input part of its own. *@
+<TbChat AriaLabel="Trip planning" Messages="_messages" CurrentAuthorId="you" OnSend="Send" @bind-Draft="_draft"
+        Suggestions="@(_messages.Length == 0 ? ["Plan a hike"] : [])">
+    <EmptyContent>
+        <TbButton OnClick="@(() => Add("Hello"))">Say hello</TbButton>
+        @if (!_waiting)
+        {
+            <TbButton OnClick="AskLaterAsync">Ask later</TbButton>
+        }
+    </EmptyContent>
+    <ComposerEnd>
+        <TbCheckbox Label="Notify" @bind-Value="_notify" />
+    </ComposerEnd>
+    <MessageEndTemplate Context="message">
+        <TbCopyButton Text="@message.Text" />
+    </MessageEndTemplate>
+</TbChat>
+<output data-testid="draft">@_draft</output>
+
+@code {
+    private static readonly ChatAuthor You = new("you", "You");
+    private static readonly DateTimeOffset Morning = new(2026, 11, 16, 9, 0, 0, TimeSpan.Zero);
+    private ChatMessage[] _messages = [];
+    private string? _draft;
+    private bool _waiting;
+    private bool _notify;
+
+    private void Send(ChatSend send) => Add(send.Text);
+
+    private async Task AskLaterAsync()
+    {
+        _waiting = true;
+        await Task.Delay(200);
+        Add("When?");
+    }
+
+    private void Add(string text) => _messages = [.. _messages, new($"{_messages.Length + 1}", You, text, Morning)];
+}

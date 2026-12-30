@@ -1,0 +1,48 @@
+<TbChat AriaLabel="Packing assistant" Messages="_messages" CurrentAuthorId="@You.Id" OnSend="Answer"
+        Suggestions="_starters" Placeholder="Ask about your trip" Style="max-inline-size: 32rem">
+    <EmptyContent>
+        <TbEmptyState Compact HeadingLevel="4" Title="How can I help?"
+                      Description="Ask what to pack, or pick a question below." />
+    </EmptyContent>
+    <MessageEndTemplate Context="message">
+        @if (message.Author == Assistant)
+        {
+            <TbCopyButton Text="@message.Text" IconOnly Size="Size.Small" />
+            <TbButton Variant="Variant.Text" Size="Size.Small" Pressed="_helpful.Contains(message.Id)"
+                      PressedChanged="helpful => Rate(message, helpful)">Helpful</TbButton>
+        }
+    </MessageEndTemplate>
+</TbChat>
+
+@code {
+    private static readonly ChatAuthor You = new("you", "You");
+    private static readonly ChatAuthor Assistant = new("assistant", "Assistant");
+    private readonly HashSet<string> _helpful = [];
+    private string[] _starters = ["What should I pack for a day hike?"];
+    private ChatMessage[] _messages = [];
+
+    // Stands in for a model's reply.
+    private void Answer(ChatSend send)
+    {
+        _starters = [];
+        _messages =
+        [
+            .. _messages,
+            new($"{_messages.Length + 1}", You, send.Text, DateTimeOffset.Now),
+            new($"{_messages.Length + 2}", Assistant, "For a **day hike**, bring:\n\n- two liters of water\n- a map\n"
+                + "- a warm layer", DateTimeOffset.Now) { IsMarkdown = true },
+        ];
+    }
+
+    private void Rate(ChatMessage message, bool helpful)
+    {
+        if (helpful)
+        {
+            _helpful.Add(message.Id);
+        }
+        else
+        {
+            _helpful.Remove(message.Id);
+        }
+    }
+}

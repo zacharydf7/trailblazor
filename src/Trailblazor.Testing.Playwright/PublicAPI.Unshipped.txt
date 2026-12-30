@@ -6,6 +6,9 @@ Trailblazor.Testing.Playwright.TbCascaderLocator.ClearAsync() -> System.Threadin
 Trailblazor.Testing.Playwright.TbCascaderLocator.CloseAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbCascaderLocator.IsOpenAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbCascaderLocator.OpenAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbChatLocator.DraftAsync() -> System.Threading.Tasks.Task<string!>!
+Trailblazor.Testing.Playwright.TbChatLocator.MessageAsync(string! text) -> System.Threading.Tasks.Task<Microsoft.Playwright.ILocator!>!
+Trailblazor.Testing.Playwright.TbChatLocator.TypeAsync(string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbChipLocator.IsDisabledAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbColorPickerLocator.ClearAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbContextMenuLocator.IsDisabledAsync(params string![]! path) -> System.Threading.Tasks.Task<bool>!

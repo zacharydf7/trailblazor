@@ -354,6 +354,80 @@ public class ChatTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Feed_ShouldShowASpinnerWithoutMovingTheMessages_WhenOlderOnesLoad(string browser)
+    {
+        const string Tops = """
+            chat => [...chat.querySelectorAll('[data-part=message], [data-part=input]')]
+                .map(part => Math.round(part.getBoundingClientRect().top))
+            """;
+        var page = await OpenAsync(browser, "/chat-older?hold=true");
+        var chat = page.GetByRole(AriaRole.Region, new() { Name = "Trip planning" });
+        var spinner = chat.Locator("[data-part=loading]");
+        await Expect(chat).ToHaveAttributeAsync("data-ready", "");
+        await chat.Locator("[data-part=messages]").EvaluateAsync("feed => feed.scrollTop = 0");
+        var before = await chat.EvaluateAsync<int[]>(Tops);
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "More history" }).ClickAsync();
+
+        await Expect(spinner).ToBeVisibleAsync();
+        Assert.Equal(before, await chat.EvaluateAsync<int[]>(Tops));
+        await page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.Reduce });
+        await Expect(spinner.Locator("span")).ToHaveCSSAsync("animation-name", "none");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Let it load" }).ClickAsync();
+
+        await Expect(spinner).ToHaveCountAsync(0);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Feed_ShouldKeepItsSpinnerOffTheComposer_WhenTheFirstMessagesLoad(string browser)
+    {
+        var page = await OpenAsync(browser, "/chat-older?empty=true&hold=true");
+        var chat = page.GetByRole(AriaRole.Region, new() { Name = "Trip planning" });
+
+        await Expect(chat.Locator("[data-part=loading]")).ToBeVisibleAsync();
+
+        var spinner = await chat.Locator("[data-part=loading]").BoundingBoxAsync();
+        var composer = await chat.Locator("[data-part=composer]").BoundingBoxAsync();
+        Assert.True(spinner!.Y + spinner.Height <= composer!.Y);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Starter_ShouldGiveItsFocusToTheNewestMessage_WhenItGoesOnceItIsPressed(string browser)
+    {
+        foreach (var starter in new[] { "Say hello", "Ask later", "Plan a hike" })
+        {
+            var page = await OpenAsync(browser, "/chat-starter");
+            await Expect(page.GetByRole(AriaRole.Region, new() { Name = "Trip planning" }))
+                .ToHaveAttributeAsync("data-ready", "");
+
+            await page.GetByRole(AriaRole.Button, new() { Name = starter }).PressAsync("Enter");
+
+            await Expect(Message(page, 1)).ToBeFocusedAsync();
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ChatLocator_ShouldReadTheDraftAndFindAMessage_WhenAskedTo(string browser)
+    {
+        var page = await OpenAsync(browser, "/chat-starter");
+        var chat = page.Tb().Chat("Trip planning");
+
+        await chat.TypeAsync("Bring water");
+
+        Assert.Equal("Bring water", await chat.DraftAsync());
+        await Expect(page.GetByTestId("draft")).ToHaveTextAsync("Bring water", new() { Timeout = 1 });
+
+        await chat.SendAsync("Bring maps");
+
+        Assert.Equal("", await chat.DraftAsync());
+        await Expect(page.GetByTestId("draft")).ToHaveTextAsync("");
+        await Expect((await chat.MessageAsync("Bring maps")).GetByRole(AriaRole.Button)).ToHaveCountAsync(1);
+        var thrown = await Assert.ThrowsAsync<InvalidOperationException>(() => chat.MessageAsync("Bring boots"));
+        Assert.Equal("This chat has no message \"Bring boots\".", thrown.Message);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Feed_ShouldLoadAgain_WhenALoadLeavesTheReaderNearTheTop(string browser)
     {
         var page = await OpenAsync(browser, "/chat-older?size=1");

@@ -211,6 +211,39 @@ export function firstFocusable(container, selector = focusableSelector) {
     return [...container.querySelectorAll(selector)].find(canFocus) ?? null;
 }
 
+// Follows the focus in root: lost() is the element whose removal dropped the focus to the page, or null, and move()
+// focuses another without scrolling to it.
+export function followFocus(root) {
+    let held = null;
+    const onFocusIn = event => {
+        held = event.target;
+    };
+    // An element also hears this as it's removed, or as its window loses focus, neither of which is the user leaving it.
+    const onFocusOut = event => queueMicrotask(() => {
+        if (held === event.target && held.isConnected && held.ownerDocument.activeElement !== held) {
+            held = null;
+        }
+    });
+    root.addEventListener('focusin', onFocusIn);
+    root.addEventListener('focusout', onFocusOut);
+    return {
+        lost() {
+            const page = root.ownerDocument;
+            const fell = !!held && !held.isConnected && (!page.activeElement || page.activeElement === page.body);
+            return fell ? held : null;
+        },
+        move(element) {
+            // A window that isn't active sends no focusin.
+            held = element;
+            element.focus({ preventScroll: true });
+        },
+        dispose() {
+            root.removeEventListener('focusin', onFocusIn);
+            root.removeEventListener('focusout', onFocusOut);
+        },
+    };
+}
+
 // The controls Tab reaches in the container, in order. A radio group is one stop: its checked radio, or its first when
 // none is checked.
 export function getTabbables(container) {

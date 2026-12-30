@@ -3312,6 +3312,7 @@
     .tb-button__spinner,
     .tb-tree__spinner,
     .tb-data-grid__tree-spinner,
+    .tb-chat__spinner,
     .tb-field__spinner {
         box-sizing: border-box;
         width: calc(1em + 4px);
@@ -3326,6 +3327,7 @@
         .tb-button__spinner,
         .tb-tree__spinner,
         .tb-data-grid__tree-spinner,
+        .tb-chat__spinner,
         .tb-field__spinner {
             animation: none;
         }
@@ -3336,6 +3338,7 @@
         .tb-button__spinner,
         .tb-tree__spinner,
         .tb-data-grid__tree-spinner,
+        .tb-chat__spinner,
         .tb-field__spinner {
             forced-color-adjust: none;
         }
@@ -4078,6 +4081,42 @@
         list-style: none;
     }
 
+    .tb-chat__message-end {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--tb-space-1);
+    }
+
+    /* A template can draw nothing for some messages, such as the user's own. */
+    .tb-chat__message-end:empty {
+        display: none;
+    }
+
+    /* The spinner has room of its own in a chat with no messages yet. */
+    .tb-chat__messages:not(:has(> *)):has(+ .tb-chat__loading) {
+        min-block-size: var(--tb-space-12);
+    }
+
+    /* Over the messages, so it moves none of them, and at the side, clear of the day in the middle. */
+    .tb-chat__loading {
+        position: absolute;
+        inset-block-start: var(--tb-space-2);
+        inset-inline-end: var(--tb-space-4);
+        display: flex;
+        padding: var(--tb-space-1);
+        border: 1px solid var(--tb-border-subtle);
+        border-radius: var(--tb-radius-full);
+        background: var(--tb-color-surface-raised);
+        pointer-events: none;
+    }
+
+    .tb-chat__empty {
+        padding: var(--tb-space-4);
+        color: var(--tb-color-text-muted);
+        text-align: center;
+    }
+
     .tb-chat__typing {
         font-size: var(--tb-font-size-sm);
         color: var(--tb-color-text-muted);
@@ -4101,17 +4140,26 @@
     }
 
     .tb-chat__composer {
-        display: grid;
-        grid-template-columns: 1fr auto auto;
+        display: flex;
+        flex-wrap: wrap;
         align-items: end;
         gap: var(--tb-space-2);
     }
 
     .tb-chat__chosen {
-        grid-column: 1 / -1;
+        flex: 1 0 100%;
     }
 
+    .tb-chat__composer-end {
+        display: flex;
+        align-items: center;
+        gap: var(--tb-space-1);
+    }
+
+    /* The box keeps at least this width, so in a narrow chat the buttons wrap under it. */
     .tb-chat__input {
+        flex: 1 1 0;
+        min-inline-size: 8rem;
         min-block-size: var(--tb-control-height);
         max-block-size: 8rem;
         padding: var(--tb-space-2);

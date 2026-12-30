@@ -14,6 +14,7 @@ Familiar apps: a team chat such as Slack or Teams, a support chat on a store's s
 - [x] The Enter that ends an input method's composition doesn't send. `ChatTests.Composer_ShouldNotSend_WhenEnterEndsAnInputMethodsComposition`
 - [x] While Stop shows, Enter doesn't send and the text stays in the box. `TbChatTests.Stop_ShouldTakeTheSendButtonsPlaceAndRaiseOnStop_WhenAReplyStreams`
 - [x] A table or code too wide for its message scrolls sideways in a box of its own, which Tab reaches, the arrow keys scroll and screen readers hear as "Table" or "Code"; one that fits is no stop. `ChatTests.Markdown_ShouldScrollOnlyWideTablesAndCodeWithTheArrowKeys_WhenTheyDoNotFit`
+- [x] `Draft` follows the box and the app both ways: typing raises `DraftChanged`, a draft the app sets shows in the box, and sending clears it. An app that doesn't bind it keeps what was typed as the chat renders again. `TbChatTests.Draft_ShouldFollowBothTheBoxAndTheApp_WhenBound`, `TbChatTests.Draft_ShouldStayAsTyped_WhenAnAppThatDoesNotBindItRendersAgain`, `ChatTests.ChatLocator_ShouldReadTheDraftAndFindAMessage_WhenAskedTo`
 - [x] Typing fast keeps every character. `ChatTests.Composer_ShouldSendOnEnterAndStartALineOnShiftEnter_WhenTyping`
 
 ## Pointer
@@ -26,11 +27,15 @@ Familiar apps: a team chat such as Slack or Teams, a support chat on a store's s
 - [x] The user's own new message brings the view to it, and the view follows from there. `ChatTests.Feed_ShouldGoToTheUsersOwnMessageAndFollowFromThere_WhenItIsSentWhileScrolledUp`
 - [x] Pressing "Newest messages" hides it and moves focus from it to the newest message. `ChatTests.Newest_ShouldMoveFocusToTheNewestMessage_WhenPressedFromTheKeyboard`
 - [x] With `HasOlder`, scrolling near the top raises `OnLoadOlder`, and the older messages show above while the view stays on the message the reader was on; both testing kits can load them. `ChatTests.Feed_ShouldLoadOlderMessagesAndKeepTheReaderOnTheSameMessage_WhenScrolledToTheTop`, `ChatTests.ChatLocator_ShouldLoadOlderMessages_WhenAskedTo`, `TbChatTests.LoadOlder_ShouldPrependTheMessagesQuietlyAndKeepTheFeedBusyMeanwhile_WhenHasOlderIsOn`
+- [x] While older messages load, a spinner shows over the top of the messages and moves none of them; with reduced motion it stands still. `ChatTests.Feed_ShouldShowASpinnerWithoutMovingTheMessages_WhenOlderOnesLoad`
 - [x] A load of older messages that leaves the reader near the top is followed by another. `ChatTests.Feed_ShouldLoadAgain_WhenALoadLeavesTheReaderNearTheTop`
 - [x] A feed too short to scroll loads older messages as the chat opens or its first messages arrive. `ChatTests.Feed_ShouldLoadOlderMessages_WhenTheChatOpensWithAFeedTooShortToScroll`, `ChatTests.Feed_ShouldLoadOlderMessages_WhenTheFirstMessagesArriveInAFeedTooShortToScroll`
 - [x] Turning `HasOlder` on near the top loads at once; a load that adds nothing, as when it fails, starts no other, and Page Up on the first message tries again. `ChatTests.Feed_ShouldLoadOlderMessagesAndKeepFocus_WhenPageUpIsPressedOnTheFirstMessageAfterAFailedLoad`
 - [x] One load of older messages runs at a time, and without `HasOlder`, or once it turns off, none is asked for. `TbChatTests.LoadOlder_ShouldRunOneLoadAtATime_WhenAskedAgainWhileOneRuns`, `TbChatTests.LoadOlder_ShouldRequestNothing_WhenHasOlderTurnsOff`
 - [x] With `OnRetry`, a failed message has a Retry button that raises `OnRetry` with the message, and both testing kits can press it; a second press while the app handles the first does nothing. `TbChatTests.Retry_ShouldRaiseOnRetryWithTheMessage_WhenItsButtonIsPressed`, `TbChatTests.Retry_ShouldIgnoreASecondPress_WhenTheAppIsStillHandlingTheFirst`, `ChatTests.ChatLocator_ShouldRetryAFailedMessage_WhenAskedTo`
+- [x] What `MessageEndTemplate` adds shows under each message, isn't read out with a new one, and both testing kits can find it by the message's text. `TbChatTests.MessageEndTemplate_ShouldShowUnderEachMessageAndNotBeReadOut_WhenGiven`, `ChatTests.ChatLocator_ShouldReadTheDraftAndFindAMessage_WhenAskedTo`
+- [x] `EmptyContent` shows while there are no messages, unless `HasOlder` says there are some to come. `TbChatTests.EmptyContent_ShouldShowOnlyWhileThereAreNoMessagesAndNoneToCome_WhenGiven`
+- [x] `ComposerEnd` shows between the box and the attach and send buttons. `TbChatTests.ComposerEnd_ShouldComeBetweenTheBoxAndTheButtons_WhenGiven`
 
 ## Touch
 
@@ -38,13 +43,15 @@ Familiar apps: a team chat such as Slack or Teams, a support chat on a store's s
 
 ## Focus
 
+- [x] When a suggestion, or a button in `EmptyContent`, goes away after it's pressed, focus moves to the newest message, never to the page, even when the button goes before the first message comes. `ChatTests.Starter_ShouldGiveItsFocusToTheNewestMessage_WhenItGoesOnceItIsPressed`
+- [x] `FocusAsync` moves focus to the box, and throws in a chat without one. `TbChatTests.FocusAsync_ShouldFocusTheBoxAndThrowWithoutOne_WhenCalled`
 - [x] When a retry works and its Retry button goes away, focus moves to the message. `ChatTests.ChatLocator_ShouldRetryAFailedMessage_WhenAskedTo`
 - [x] A message's `Status` shows under it, and a change to failed, or a new message that arrives failed, is read out once; a failed message in history, there when the chat first shows or loaded later, isn't. `TbChatTests.Status_ShouldShowUnderEachMessageAndReadOutAFailure_WhenItChanges`, `TbChatTests.Status_ShouldNotReadOutAFailedMessage_WhenItComesInHistoryLoadedLater`
 - [x] A message with `IsMarkdown` shows its text formatted and is read out as its words, without its marks. `TbChatTests.Render_ShouldFormatAMarkdownMessageAndReadOutItsWords_WhenItIsMarkdown`
 - [x] A Markdown message shows tables and blocks of code, while it streams in too. `TbChatTests.Render_ShouldShowATableAndABlockOfCode_WhenAMarkdownMessageHasThem`
 - [x] A table or code scrolled sideways in a reply keeps its place and its focus as the reply streams in. `ChatTests.Markdown_ShouldKeepAScrolledBoxsPlaceAndFocus_WhenItsTextIsWrittenAnew`
 - [x] HTML in a Markdown message never becomes markup: images, scripts, event handlers and `javascript:` links are left out. `TbChatTests.Render_ShouldKeepHtmlInAMarkdownMessageFromBecomingMarkup_WhenItIsMarkdown`
-- [x] Screen readers hear a region named by the label and a feed named "Messages", so the chat's name isn't heard twice, and each message as an article named by its author and time, with its place and the total. `TbChatTests.Render_ShouldShowEachMessageAsAnArticleNamedByItsAuthorAndTime_WhenGivenMessages`
+- [x] Screen readers hear a region named by the label and a feed named "Messages", so the chat's name isn't heard twice, and each message as an article named by its author and time, with its place and the total. A chat without messages has no feed unless some are loading. `TbChatTests.Render_ShouldShowEachMessageAsAnArticleNamedByItsAuthorAndTime_WhenGivenMessages`, `TbChatTests.EmptyContent_ShouldShowOnlyWhileThereAreNoMessagesAndNoneToCome_WhenGiven`, `TbChatTests.Feed_ShouldBeABusyFeed_WhenTheFirstMessagesLoad`
 - [x] The first message of each day shows the day in the chat's `TimeZone`, and is named by the day too, so screen readers hear it once. `TbChatTests.Render_ShouldLabelEachDayInTheChatsTimeZone_WhenMessagesSpanTwoDays`
 - [x] A later message in a run by one author on one day hides the author's name from sight but keeps it in the message's name; a new day starts a new run. `TbChatTests.Render_ShouldHideTheAuthorOfALaterMessageInARunOnlyFromSight_WhenOneAuthorSendsSeveralInADay`
 - [x] With `ShowAvatars`, each run from someone else starts with the author's avatar, or their initials, hidden from screen readers; the user's own messages show none. `TbChatTests.Render_ShouldShowAnAvatarBesideEachRunFromOthersOnly_WhenShowAvatarsIsOn`
@@ -64,4 +71,4 @@ Familiar apps: a team chat such as Slack or Teams, a support chat on a store's s
 ## Not applicable
 
 - Arrow keys between messages: the feed pattern leaves them to scrolling and to the controls inside each message.
-- Editing or deleting a sent message: the app owns its messages, and can offer that in a `MessageTemplate`.
+- Editing or deleting a sent message: the app owns its messages, and can offer that in a `MessageEndTemplate`.

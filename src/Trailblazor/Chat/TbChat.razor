@@ -8,8 +8,10 @@
          data-ready="@(_handle is not null ? "" : null)" data-commits="@(RendererInfo.IsInteractive ? _commits : null)"
          class="@ClassNames.Join("tb-chat", ShowAvatars ? "tb-chat--avatars" : null, Class)">
     @* The messages are a feed of articles; screen readers hear new ones through the announcer, not a live region. *@
-    @* data-older tells the script to ask for older messages as the reader nears the top. *@
-    <div role="feed" id="@FeedId" aria-label="@Text(Labels.Messages, TbStrings.ChatMessages)"
+    @* data-older tells the script to ask for older messages as the reader nears the top. A feed has to hold an article
+       or be busy, so without messages it's one only while some load. *@
+    <div role="@(IsFeed ? "feed" : null)" id="@FeedId"
+         aria-label="@(IsFeed ? Text(Labels.Messages, TbStrings.ChatMessages) : null)"
          aria-busy="@(_loadingOlder || Messages.Any(message => message.IsStreaming) ? "true" : "false")" tabindex="-1"
          data-older="@(CanLoadOlder ? "" : null)" data-part="messages" class="tb-chat__messages">
         @{
@@ -94,10 +96,24 @@
                             }
                         </div>
                     }
+                    @if (MessageEndTemplate is not null)
+                    {
+                        <div data-part="message-end" class="tb-chat__message-end">@MessageEndTemplate(message)</div>
+                    }
                 </div>
             </article>
         }
     </div>
+    @if (_loadingOlder)
+    {
+        @* Over the messages, so it doesn't move them; screen readers have the feed's aria-busy. *@
+        <div data-part="loading" aria-hidden="true" class="tb-chat__loading"><span class="tb-chat__spinner"></span></div>
+    }
+    @* Beside the feed, which can hold only articles. *@
+    @if (EmptyContent is not null && Messages.Count == 0 && !CanLoadOlder)
+    {
+        <div data-part="empty" class="tb-chat__empty">@EmptyContent</div>
+    }
     @if (TypingText is { } typing)
     {
         <div data-part="typing" class="tb-chat__typing">@typing</div>
@@ -132,6 +148,10 @@
                 </TbChipGroup>
             }
             @Box
+            @if (ComposerEnd is not null)
+            {
+                <div data-part="composer-end" class="tb-chat__composer-end">@ComposerEnd</div>
+            }
             @if (AllowAttachments)
             {
                 @* The visually hidden file input takes focus, and the label around it is the button people see. *@

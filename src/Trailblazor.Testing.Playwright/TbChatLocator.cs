@@ -49,6 +49,32 @@ public sealed class TbChatLocator(ILocator scope, string? name)
         return await typing.CountAsync() == 0 ? null : (await typing.TextContentAsync())?.Trim();
     }
 
+    /// <summary>The newest message with this text, such as to find a button of the app's
+    /// <c>MessageEndTemplate</c> in it. Throws when no message has the text.</summary>
+    public async Task<ILocator> MessageAsync(string text)
+    {
+        var at = (await AuthorsAndBodiesAsync()).ToList().FindLastIndex(message => message[1] == text);
+        return at < 0 ? throw new InvalidOperationException($"This chat has no message \"{text}\".")
+            : Element.Locator(":scope > [data-part=messages] > [data-part=message]").Nth(at);
+    }
+
+    /// <summary>The text in the box. A chat without its composer throws.</summary>
+    public async Task<string> DraftAsync() => await (await BoxAsync()).InputValueAsync();
+
+    /// <summary>Types the text in the box in place of what it holds, without sending it, and waits until the app's
+    /// <c>DraftChanged</c> has run. A chat without its composer, or with <c>Disabled</c> set, throws.</summary>
+    public async Task TypeAsync(string text)
+    {
+        var input = await ComposerAsync();
+        // Filling raises an input even with the text the box holds, unless both are empty.
+        await Commit.CountedAsync(input, "data-text-commits", async () =>
+        {
+            var changes = text.Length > 0 || await input.InputValueAsync() != "";
+            await input.FillAsync(text);
+            return changes;
+        });
+    }
+
     /// <summary>Types the text in the box and presses Enter, as a user does, and waits until the app's <c>OnSend</c>
     /// has run. A chat without its composer, or with <c>Disabled</c> set, throws.</summary>
     public async Task SendAsync(string text)
@@ -92,14 +118,7 @@ public sealed class TbChatLocator(ILocator scope, string? name)
     /// <c>Disabled</c> set throws.</summary>
     public async Task RetryAsync(string text)
     {
-        var at = (await AuthorsAndBodiesAsync()).ToList().FindLastIndex(message => message[1] == text);
-        if (at < 0)
-        {
-            throw new InvalidOperationException($"This chat has no message \"{text}\".");
-        }
-
-        var retry = Element.Locator(":scope > [data-part=messages] > [data-part=message]").Nth(at)
-            .Locator("[data-part=retry]");
+        var retry = (await MessageAsync(text)).Locator("[data-part=retry]");
         if (await retry.CountAsync() == 0)
         {
             throw new InvalidOperationException($"The message \"{text}\" shows no Retry button: it hasn't failed, "
@@ -196,15 +215,17 @@ public sealed class TbChatLocator(ILocator scope, string? name)
         }
     }
 
-    private async Task<ILocator> ComposerAsync()
+    private async Task<ILocator> BoxAsync()
     {
         await Element.WaitForAsync();
-        var input = Element.Locator(":scope > [data-part=composer] [data-part=input]");
-        if (await input.CountAsync() == 0)
-        {
-            throw new InvalidOperationException("This chat has no composer; turn ShowComposer on.");
-        }
+        var input = Element.Locator(":scope > [data-part=composer] > [data-part=input]");
+        return await input.CountAsync() > 0 ? input
+            : throw new InvalidOperationException("This chat has no composer; turn ShowComposer on.");
+    }
 
+    private async Task<ILocator> ComposerAsync()
+    {
+        var input = await BoxAsync();
         if (await input.IsDisabledAsync())
         {
             throw new InvalidOperationException("This chat is disabled.");

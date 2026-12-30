@@ -54,13 +54,27 @@ public sealed class TbChatDriver
     /// <summary>Who the chat says is typing, such as <c>"Robin is typing…"</c>, or null when no one is.</summary>
     public string? Typing => _find().QuerySelector(":scope > [data-part=typing]")?.TextContent.Trim();
 
+    /// <summary>The newest message with this text, such as to find a button of the app's
+    /// <c>MessageEndTemplate</c> in it. Throws when no message has the text.</summary>
+    public IElement Message(string text) => _find()
+        .QuerySelectorAll(":scope > [data-part=messages] > [data-part=message]")
+        .LastOrDefault(message => BodyText(message.QuerySelector("[data-part=body]")!) == text)
+        ?? throw new InvalidOperationException($"This chat has no message \"{text}\".");
+
+    /// <summary>The text in the box. A chat without its composer throws.</summary>
+    public string Draft => Box().GetAttribute("value") ?? "";
+
+    /// <summary>Types the text in the box in place of what it holds, without sending it, which raises
+    /// <c>DraftChanged</c>. A chat without its composer, or with <c>Disabled</c> set, throws.</summary>
+    public async Task TypeAsync(string text) =>
+        await Composer().QuerySelector(":scope > [data-part=input]")!.InputAsync(new ChangeEventArgs { Value = text });
+
     /// <summary>Types the text in the box and sends it, as pressing Enter does, which raises <c>OnSend</c>. A chat
     /// without its composer, or with <c>Disabled</c> set, throws.</summary>
     public async Task SendAsync(string text)
     {
-        var composer = Composer();
-        await composer.QuerySelector("[data-part=input]")!.InputAsync(new ChangeEventArgs { Value = text });
-        await composer.SubmitAsync();
+        await TypeAsync(text);
+        await Composer().SubmitAsync();
     }
 
     /// <summary>Picks the suggestion with this text, which raises <c>OnSuggestion</c> or sends it. A chat without that
@@ -84,10 +98,7 @@ public sealed class TbChatDriver
     /// message that hasn't failed, a chat without <c>OnRetry</c>, or one with <c>Disabled</c> set throws.</summary>
     public async Task RetryAsync(string text)
     {
-        var message = _find().QuerySelectorAll(":scope > [data-part=messages] > [data-part=message]")
-            .LastOrDefault(message => BodyText(message.QuerySelector("[data-part=body]")!) == text)
-            ?? throw new InvalidOperationException($"This chat has no message \"{text}\".");
-        var retry = message.QuerySelector("[data-part=retry]")
+        var retry = Message(text).QuerySelector("[data-part=retry]")
             ?? throw new InvalidOperationException($"The message \"{text}\" shows no Retry button: it hasn't failed, or "
                 + "the chat has no OnRetry.");
         if (retry.HasAttribute("disabled"))
@@ -142,14 +153,12 @@ public sealed class TbChatDriver
         await ChosenFiles.ChooseAsync(Files(), files);
     }
 
-    private IElement Composer()
-    {
-        var composer = _find().QuerySelector(":scope > [data-part=composer]")
-            ?? throw new InvalidOperationException("This chat has no composer; turn ShowComposer on.");
-        return composer.QuerySelector("[data-part=input]")!.HasAttribute("disabled")
-            ? throw new InvalidOperationException("This chat is disabled.")
-            : composer;
-    }
+    private IElement Box() => _find().QuerySelector(":scope > [data-part=composer] > [data-part=input]")
+        ?? throw new InvalidOperationException("This chat has no composer; turn ShowComposer on.");
+
+    private IElement Composer() => Box().HasAttribute("disabled")
+        ? throw new InvalidOperationException("This chat is disabled.")
+        : _find().QuerySelector(":scope > [data-part=composer]")!;
 
     private IRenderedComponent<InputFile> Files()
     {

@@ -8,6 +8,9 @@ Trailblazor.Testing.TbCascaderDriver.ClearAsync() -> System.Threading.Tasks.Task
 Trailblazor.Testing.TbCascaderDriver.CloseAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbCascaderDriver.IsOpen.get -> bool
 Trailblazor.Testing.TbCascaderDriver.OpenAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbChatDriver.Draft.get -> string!
+Trailblazor.Testing.TbChatDriver.Message(string! text) -> AngleSharp.Dom.IElement!
+Trailblazor.Testing.TbChatDriver.TypeAsync(string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbChipDriver.IsDisabled.get -> bool
 Trailblazor.Testing.TbColorPickerDriver.ClearAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbContextMenuDriver.IsDisabledAsync(params string![]! path) -> System.Threading.Tasks.Task<bool>!

@@ -46,6 +46,23 @@ public class TbAiPromptInlineTests : BunitContext
     }
 
     [Fact]
+    public async Task FocusAsync_ShouldOpenThePromptThenFocusItsBox_WhenItIsInline()
+    {
+        var cut = RenderField(Answer("Done."));
+        var prompt = cut.FindComponent<TbAiPrompt>();
+
+        await prompt.InvokeAsync(async () => await prompt.Instance.FocusAsync());
+
+        Assert.True(cut.Tb().AiPrompt().IsOpen);
+        Assert.Equal(true, _prompt.Invocations["setOpen"][^1].Arguments[0]);
+
+        await prompt.InvokeAsync(async () => await prompt.Instance.FocusAsync());
+
+        Assert.True(cut.Tb().AiPrompt().IsOpen);
+        JSInterop.VerifyFocusAsyncInvoke();
+    }
+
+    [Fact]
     public async Task Prompt_ShouldStreamTheSuggestionBesideTheOriginalAndMarkTheChangedWords_WhenGenerated()
     {
         var gate = new TaskCompletionSource();

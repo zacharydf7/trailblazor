@@ -278,6 +278,14 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 - `RichTextBlocks.CodeBlocks` keeps blocks of code in a `RichTextDocument`, as paragraphs of the new kind `RichTextParagraphKind.CodeBlock`, written as `<pre><code>`. It's off in `RichTextSchema.Default`, and on in the default `Schema` of a `TbMarkdownEditor`, whose preview now shows fenced code as a block. A `Schema` of the app's own needs the flag too (#1173).
 - A table or a line of code too wide for a `TbChat` message or a `TbMarkdownEditor`'s preview scrolls sideways in a box of its own, which Tab stops on and the arrow keys scroll (#1173).
 - `FromMarkdown` reads a tab in fenced code as four spaces, not one, and leaves out the indentation that code under a list item shares with its fence (#1173).
+- `TbChat` has `MessageEndTemplate` for buttons under a message, `EmptyContent` for a chat with no messages, and `ComposerEnd` for a control beside the box (#1174, #1175).
+- `@bind-Draft` on `TbChat` lets the app read and set the text in the box (#1175).
+- `TbChat` and `TbAiPrompt` have `FocusAsync`, which moves focus to the box. An inline prompt opens first (#1175).
+- In a narrow `TbChat`, the buttons wrap under the box, which keeps at least 8rem (#1175).
+- A `TbChat` shows a spinner over the top of its messages while `OnLoadOlder` runs. An app that shows progress of its own beside the chat can drop it (#1174).
+- A `TbChat` with no messages has no `feed` unless some are loading, since a feed has to hold an article or be busy. A test that looks for the feed in an empty chat can find it by `data-part="messages"` instead (#1174).
+- When a suggestion in a `TbChat` goes away after it's pressed, focus moves to the newest message. It used to drop to the page (#1174).
+- In both testing kits, the chat's `TypeAsync` writes in the box without sending, `Draft` (`DraftAsync` in Playwright) reads what it holds, and `Message` (`MessageAsync` in Playwright) finds the newest message with a text (#1174, #1175).
 - `TbDataGrid` takes `ExpandedGroupLevels`, how many levels of groups start open, and has `ExpandAllGroupsAsync` and `CollapseAllGroupsAsync` (#1171).
 - A `TbDataGrid` with `Items` and `Groups` starts on the `Page` it's given, such as one from a saved `GridState`. It could start on an earlier one, since it counted its pages without the group headings (#1171).
 - A `TbDataGrid` with `Items` whose filters or search leave it past its last page as it first renders raises `PageChanged` and `StateChanged` for the page it goes to. It used to change page without raising either (#1171).

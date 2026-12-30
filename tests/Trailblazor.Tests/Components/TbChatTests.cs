@@ -1,6 +1,7 @@
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
 using Trailblazor.Testing;
@@ -455,6 +456,7 @@ public class TbChatTests : BunitContext
 
         var loading = cut.Tb().Chat().LoadOlderAsync();
         var during = cut.Find("[role=feed]").GetAttribute("aria-busy");
+        Assert.Equal("true", cut.Find("[data-part=loading]").GetAttribute("aria-hidden"));
         cut.Render(parameters => parameters.Add(chat => chat.Messages,
             [From(Robin, "1", "Which trail?"), From(Robin, "2", "The ridge."), From(Robin, "3", "See you there.")]));
         loaded.SetResult();
@@ -462,6 +464,7 @@ public class TbChatTests : BunitContext
 
         Assert.Equal((1, "false", "true", "false"),
             (loads, before, during, cut.Find("[role=feed]").GetAttribute("aria-busy")));
+        Assert.Empty(cut.FindAll("[data-part=loading]"));
         Assert.Equal(["Robin: Which trail?", "Robin: The ridge.", "Robin: See you there."], cut.Tb().Chat().Messages);
         Assert.Empty(Announcer.Polite);
     }
@@ -609,6 +612,135 @@ public class TbChatTests : BunitContext
         Assert.Equal("TbChat needs an AriaLabel.", thrown.Message);
     }
 
+    [Fact]
+    public void MessageEndTemplate_ShouldShowUnderEachMessageAndNotBeReadOut_WhenGiven()
+    {
+        var cut = RenderChat([From(Robin, "1", "The ridge.")], parameters => parameters
+            .Add(chat => chat.MessageEndTemplate, message => $"Rate {message.Id}"));
+
+        cut.Render(parameters => parameters.Add(chat => chat.Messages,
+            [From(Robin, "1", "The ridge."), From(Robin, "2", "At nine.")]));
+
+        Assert.Equal(["Rate 1", "Rate 2"], cut.FindAll("[data-part=message-end]").Select(end => end.TextContent));
+        Assert.Equal("Rate 1", cut.Tb().Chat().Message("The ridge.").QuerySelector("[data-part=message-end]")!
+            .TextContent);
+        Assert.Equal(["Robin: At nine."], Announcer.Polite);
+    }
+
+    [Fact]
+    public void EmptyContent_ShouldShowOnlyWhileThereAreNoMessagesAndNoneToCome_WhenGiven()
+    {
+        var cut = RenderChat([], parameters => parameters.Add(chat => chat.EmptyContent, "How can I help?")
+            .Add(chat => chat.HasOlder, true).Add(chat => chat.OnLoadOlder, () => { }));
+        var toCome = cut.FindAll("[data-part=empty]").Count;
+
+        cut.Render(parameters => parameters.Add(chat => chat.HasOlder, false));
+        var none = cut.Find("section > [data-part=empty]").TextContent;
+        Assert.Empty(cut.FindAll("[role=feed]"));
+        cut.Render(parameters => parameters.Add(chat => chat.Messages, [From(Sam, "1", "Hello.")]));
+
+        Assert.Equal((0, "How can I help?", 0), (toCome, none, cut.FindAll("[data-part=empty]").Count));
+    }
+
+    [Fact]
+    public async Task Draft_ShouldFollowBothTheBoxAndTheApp_WhenBound()
+    {
+        var draft = "Yes, if";
+        var cut = RenderChat([], parameters => parameters.Bind(chat => chat.Draft, draft, text => draft = text!));
+        var chat = cut.Tb().Chat();
+        var given = chat.Draft;
+
+        await chat.TypeAsync("Yes, at nine");
+        var typed = draft;
+        cut.Render(parameters => parameters.Add(each => each.Draft, "See you"));
+        var set = chat.Draft;
+        await chat.SendAsync("See you there");
+
+        Assert.Equal(("Yes, if", "Yes, at nine", "See you", "", ""), (given, typed, set, draft, chat.Draft));
+        Assert.Equal(["See you there"], _sent.Select(send => send.Text));
+    }
+
+    [Fact]
+    public async Task Draft_ShouldShowTheTextAgain_WhenTheAppPutsItBackAsItIsSent()
+    {
+        var cut = Render<OfflineChat>();
+        var chat = cut.Tb().Chat();
+
+        await chat.SendAsync("Yes, at nine");
+
+        Assert.Equal("Yes, at nine", chat.Draft);
+    }
+
+    [Fact]
+    public async Task SendAsync_ShouldSendTheNextMessage_WhenDraftChangedThrewForTheOneBefore()
+    {
+        var fail = true;
+        var cut = RenderChat([], parameters => parameters.Add(chat => chat.DraftChanged, (string text) =>
+        {
+            if (text == "" && fail)
+            {
+                throw new InvalidOperationException("Storage is full.");
+            }
+        }));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => cut.Tb().Chat().SendAsync("Yes"));
+        fail = false;
+
+        await cut.Tb().Chat().SendAsync("Yes, at nine");
+
+        Assert.Equal("Yes, at nine", _sent[^1].Text);
+    }
+
+    [Fact]
+    public async Task Feed_ShouldBeABusyFeed_WhenTheFirstMessagesLoad()
+    {
+        TaskCompletionSource loaded = new();
+        var cut = RenderChat([], parameters => parameters.Add(chat => chat.HasOlder, true)
+            .Add(chat => chat.OnLoadOlder, () => loaded.Task));
+
+        var loading = cut.Tb().Chat().LoadOlderAsync();
+        var feed = cut.Find("[role=feed]");
+        var busy = (feed.GetAttribute("aria-label"), feed.GetAttribute("aria-busy"));
+        loaded.SetResult();
+        await loading;
+
+        Assert.Equal((("Messages", "true"), 0), (busy, cut.FindAll("[role=feed]").Count));
+    }
+
+    [Fact]
+    public async Task Draft_ShouldStayAsTyped_WhenAnAppThatDoesNotBindItRendersAgain()
+    {
+        var cut = RenderChat([]);
+        await cut.Tb().Chat().TypeAsync("Yes, at nine");
+
+        cut.Render(parameters => parameters.Add(chat => chat.Messages, [From(Robin, "1", "When?")]));
+
+        Assert.Equal("Yes, at nine", cut.Tb().Chat().Draft);
+    }
+
+    [Fact]
+    public void ComposerEnd_ShouldComeBetweenTheBoxAndTheButtons_WhenGiven()
+    {
+        var cut = RenderChat([], parameters => parameters.Add(chat => chat.ComposerEnd, "Dictate")
+            .Add(chat => chat.AllowAttachments, true));
+
+        Assert.Equal(["input", "composer-end", "attach", "send"],
+            cut.Find("[data-part=composer]").Children.Select(part => part.GetAttribute("data-part")));
+        Assert.Equal("Dictate", cut.Find("[data-part=composer-end]").TextContent);
+    }
+
+    [Fact]
+    public async Task FocusAsync_ShouldFocusTheBoxAndThrowWithoutOne_WhenCalled()
+    {
+        var cut = RenderChat([]);
+
+        await cut.InvokeAsync(async () => await cut.Instance.FocusAsync());
+
+        JSInterop.VerifyFocusAsyncInvoke();
+        cut.Render(parameters => parameters.Add(chat => chat.ShowComposer, false));
+        var thrown = await Assert.ThrowsAsync<InvalidOperationException>(async () => await cut.Instance.FocusAsync());
+        Assert.Equal("This TbChat has no box to focus: ShowComposer is off.", thrown.Message);
+    }
+
     private IRenderedComponent<TbChat> RenderChat(IReadOnlyList<ChatMessage> messages,
         Action<ComponentParameterCollectionBuilder<TbChat>>? configure = null) => Render<TbChat>(parameters =>
     {
@@ -616,4 +748,24 @@ public class TbChatTests : BunitContext
             .Add(chat => chat.CurrentAuthorId, "sam").Add(chat => chat.OnSend, (ChatSend send) => _sent.Add(send));
         configure?.Invoke(parameters);
     });
+
+    // Binds the draft and refuses to send, putting the text back.
+    private sealed class OfflineChat : ComponentBase
+    {
+        private string? _draft;
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            builder.OpenComponent<TbChat>(0);
+            builder.AddComponentParameter(1, nameof(TbChat.AriaLabel), "Trip planning");
+            builder.AddComponentParameter(2, nameof(TbChat.CurrentAuthorId), "sam");
+            builder.AddComponentParameter(3, nameof(TbChat.Draft), _draft);
+            builder.AddComponentParameter(4, nameof(TbChat.DraftChanged),
+                EventCallback.Factory.Create<string?>(this, text => _draft = text));
+            builder.AddComponentParameter(5, nameof(TbChat.OnSend),
+                EventCallback.Factory.Create<ChatSend>(this, send => _draft = send.Text));
+            builder.AddComponentParameter(6, nameof(TbChat.Messages), new List<ChatMessage>());
+            builder.CloseComponent();
+        }
+    }
 }

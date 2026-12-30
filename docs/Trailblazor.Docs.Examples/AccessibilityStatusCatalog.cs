@@ -42,7 +42,7 @@ public static class AccessibilityStatusCatalog
         new("rating-display", None, Tested, None),
         new("carousel", Tested, Tested, Tested),
         new("virtual-list", Tested, None, None),
-        new("chat", Tested, Tested, None),
+        new("chat", Tested, Tested, Tested),
         new("ai-prompt", Tested, Tested, None),
         new("image", None, None, None),
         new("pdf-viewer", Tested, Tested, None),

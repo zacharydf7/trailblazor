@@ -19,6 +19,7 @@ public partial class TbAiPrompt
     private readonly List<(int Key, AiPromptOutput Output)> _outputs = [];
     private CancellationTokenSource? _generating;
     private ElementReference _root;
+    private ElementReference _input;
     // Set once the script has attached and handles Enter (generate) and Escape (stop); data-ready says so.
     private IJSObjectReference? _handle;
     private string _draft = "";
@@ -190,6 +191,23 @@ public partial class TbAiPrompt
         StateHasChanged();
     }
 
+    /// <summary>Moves focus to the prompt box. An <see cref="Inline"/> prompt that's closed opens first, as its button
+    /// opens it, unless that button is off.</summary>
+    /// <param name="preventScroll">Whether to keep the page from scrolling the box into view. A prompt that opens for
+    /// this doesn't read it.</param>
+    public async ValueTask FocusAsync(bool preventScroll = false)
+    {
+        if (Inline && !_open)
+        {
+            // Opening puts the focus in the box.
+            await ToggleAsync();
+            StateHasChanged();
+            return;
+        }
+
+        await _input.FocusAsync(preventScroll);
+    }
+
     // Built in C# for SetUpdatesAttributeName("value"), so a render for an earlier keystroke can't drop fast-typed
     // characters, and so the handler stays the same across renders.
     private RenderFragment Box => builder =>
@@ -204,6 +222,7 @@ public partial class TbAiPrompt
         builder.AddAttribute(7, "value", _draft);
         builder.AddAttribute(8, "oninput", EventCallback.Factory.Create<ChangeEventArgs>(this, Type));
         builder.SetUpdatesAttributeName("value");
+        builder.AddElementReferenceCapture(9, input => _input = input);
         builder.CloseElement();
     };
 

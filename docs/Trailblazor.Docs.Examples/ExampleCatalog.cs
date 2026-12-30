@@ -3208,7 +3208,7 @@ public static class ExampleCatalog
                     + "[virtual list](components/virtual-list).",
                 "For a single message to the user, use a [toast](components/toast) or an [alert](components/alert).",
             ],
-            Related = ["virtual-list", "text-field", "file-upload", "avatar"],
+            Related = ["virtual-list", "text-field", "file-upload", "avatar", "speech-to-text"],
             Pattern = new("feed", "https://www.w3.org/WAI/ARIA/apg/patterns/feed/"),
             Sections =
             [
@@ -3238,6 +3238,25 @@ public static class ExampleCatalog
                     + "- A reply that's still streaming in is formatted as it grows, and a block of code shows as one "
                     + "before its closing fence arrives.",
                     typeof(ChatMarkdownExample)),
+                new("assistant", "Message actions and an empty chat", "`MessageEndTemplate` adds to the end of each "
+                    + "message, here a [copy button](components/copy-button) and a toggle on the assistant's replies. "
+                    + "`EmptyContent` shows while there are no messages, here an "
+                    + "[empty state](components/empty-state).\n\n"
+                    + "- What the template adds isn't read out with a new message.\n"
+                    + "- While `HasOlder` is set, there are messages to come, so `EmptyContent` doesn't show.",
+                    typeof(ChatAssistantExample)),
+                new("draft", "Drafts, typing and dictation", "`@bind-Draft` gives the app the text in the box, so each "
+                    + "conversation can keep its unsent message: write to Robin, switch to Ana, and come back.\n\n"
+                    + "- `@key` makes each conversation a chat of its own, so files chosen for one can't go to "
+                    + "another.\n"
+                    + "- `DraftChanged`, or `@bind-Draft:after` as here, runs as the user types, so the app can tell "
+                    + "the other person. It also runs with an empty draft as they send, so skip that one, and send "
+                    + "the signal only every few seconds.\n"
+                    + "- Setting the draft puts text in the box, such as a reply for the user to finish. Sending "
+                    + "clears it.\n"
+                    + "- `ComposerEnd` puts something beside the box, here "
+                    + "[speech to text](components/speech-to-text), whose words go into the draft. Its button shows "
+                    + "only where the browser recognizes speech.", typeof(ChatDraftExample)),
                 new("composer", "Quick replies and an offline box", "`OnSuggestion` gets a quick reply's text in place "
                     + "of sending it, for a reply that does something else, such as sharing a location here. "
                     + "`Disabled` turns the box and its buttons off, such as while the app is offline; turn on Offline "
@@ -3274,8 +3293,8 @@ public static class ExampleCatalog
                     + "until the feed fills or `HasOlder` turns off.\n"
                     + "- A load that added none, as when it failed, waits for the reader to scroll or press Page Up "
                     + "again.\n"
-                    + "- Nothing shows while a load runs, so show your own progress beside the chat if loads are "
-                    + "slow, and your own message if one fails.",
+                    + "- A spinner shows over the top of the messages while a load runs. Show your own message if one "
+                    + "fails.",
                     typeof(ChatOlderExample)),
             ],
             Api =
@@ -3286,7 +3305,7 @@ public static class ExampleCatalog
             Keyboard =
             [
                 new(["Tab"], "Moves into the messages, to the one that last had focus or else the newest, then "
-                    + "through the messages' links and Retry buttons, and any table or code that scrolls, then to the "
+                    + "through the messages' links and buttons, and any table or code that scrolls, then to the "
                     + "suggestions, the box and its buttons."),
                 new(["Left", "Right"], "Scrolls it.") { When = "On a table or code too wide for its message" },
                 new(["Page Down", "Page Up"], "Moves to the next or previous message. On the first message, Page Up "
@@ -3303,7 +3322,8 @@ public static class ExampleCatalog
             [
                 "The chat is a region named by `AriaLabel`. Its messages are a `feed` named \"Messages\" "
                     + "(`Labels.Messages`), so the feed doesn't repeat the region's name, and each message is an "
-                    + "`article` named by its author and time, with its place and the total.",
+                    + "`article` named by its author and time, with its place and the total. A chat without messages "
+                    + "has no feed.",
                 "The first message of each day is named by its day too, before its author, so screen readers hear "
                     + "the day once. A later message in a run hides its author's name from sight but keeps it in the "
                     + "message's name.",
@@ -3333,6 +3353,10 @@ public static class ExampleCatalog
                 "When a retry works and its button goes away, focus moves to the message itself.",
                 "As older messages load above, the view stays on the message the reader was on, and focus and the "
                     + "feed's tab stop stay where they were.",
+                "When a suggestion, or a button in `EmptyContent`, goes away after it's pressed, focus moves to the "
+                    + "newest message.",
+                "The spinner shown while older messages load is hidden from screen readers, which have the feed's "
+                    + "`aria-busy`. With reduced motion, it stops turning.",
                 "Avatars are hidden from screen readers, since each message's name already holds its author.",
                 "The view stays on the newest message while the user is there. Once they scroll up, it stays put for "
                     + "other people's messages, and a \"Newest messages\" button takes them back. A message of their "
@@ -3349,6 +3373,12 @@ public static class ExampleCatalog
             [
                 "Give the chat an `AriaLabel` that says what the conversation is, and name each author so their "
                     + "messages can be told apart.",
+            ],
+            Notes =
+            [
+                new("`@ref` the chat and call `FocusAsync()` to move focus to its box, such as when a support chat "
+                    + "opens from a button. A disabled box doesn't take focus, and it throws while `ShowComposer` "
+                    + "is off."),
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
@@ -3368,7 +3398,8 @@ public static class ExampleCatalog
                     + "it, with `datetime` in `yyyy-MM-dd`."),
                 new("avatar", "With `ShowAvatars`, the author's picture or initials beside the first message of each "
                     + "run from someone else."),
-                new("bubble", "The box around a message's author, time, text, files and status."),
+                new("bubble", "The box around a message's author, time, text, files and status, and what "
+                    + "`MessageEndTemplate` adds."),
                 new("author", "The message's author, hidden from sight with `tb-visually-hidden` on a later message "
                     + "in a run."),
                 new("time", "When it was sent."),
@@ -3377,6 +3408,9 @@ public static class ExampleCatalog
                 new("attachment", "One file's link."),
                 new("status", "Where a message stands, with `data-status` `sending`, `sent` or `failed`."),
                 new("retry", "The button that sends a failed message again, with `OnRetry`."),
+                new("message-end", "What `MessageEndTemplate` adds under a message."),
+                new("loading", "The spinner over the top of the messages while older ones load."),
+                new("empty", "What `EmptyContent` shows while there are no messages."),
                 new("typing", "Who is typing."),
                 new("newest", "The button that goes back to the newest message."),
                 new("suggestions", "The group of quick replies above the box."),
@@ -3384,6 +3418,7 @@ public static class ExampleCatalog
                 new("composer", "The box and its buttons."),
                 new("input", "The box the user writes in."),
                 new("chosen", "The files chosen to go with the next message."),
+                new("composer-end", "What `ComposerEnd` puts beside the box."),
                 new("attach", "The button that chooses files."),
                 new("send", "The send button, with `data-stop` while it's Stop."),
             ],
@@ -3397,6 +3432,10 @@ public static class ExampleCatalog
                     + "by its `AriaLabel`.",
                 "`SendAsync(text)` writes and sends a message, and in Playwright waits until `OnSend` has run, which "
                     + "the chat counts in `data-commits`.",
+                "`TypeAsync(text)` writes in the box without sending, and in Playwright waits until `DraftChanged` "
+                    + "has run. `DraftAsync()` or `Draft` reads what the box holds.",
+                "`MessageAsync(text)` or `Message(text)` finds the newest message with that text, such as to press a "
+                    + "button `MessageEndTemplate` adds to it.",
                 "`AttachAsync(paths)` chooses files for the next message.",
                 "`ChooseSuggestionAsync(text)` picks a suggestion, and in Playwright waits until `OnSuggestion`, or "
                     + "`OnSend` when it sends, has run; it throws when no suggestion has that text or the chat is "
@@ -3541,6 +3580,8 @@ public static class ExampleCatalog
                     + "text editor shows its HTML source."),
                 new("In a rich text editor, the suggestion replaces the selection as plain text, a paragraph for each "
                     + "line, in the style of the selection's first character. Ctrl+Z undoes it in one step."),
+                new("`@ref` the prompt and call `FocusAsync()` to move focus to its box. An inline prompt opens "
+                    + "first, unless its button is off."),
                 new("Accept counts as the user's edit: the field validates the new text, raises `ValueChanged` and "
                     + "counts the field's `change`, as when it's typed."),
             ],

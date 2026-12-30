@@ -11,6 +11,18 @@ Trailblazor.MarkdownEditorLabels.Table.get -> string?
 Trailblazor.MarkdownEditorLabels.Table.init -> void
 Trailblazor.RichTextBlocks.CodeBlocks = 256 -> Trailblazor.RichTextBlocks
 Trailblazor.RichTextParagraphKind.CodeBlock = 12 -> Trailblazor.RichTextParagraphKind
+Trailblazor.TbAiPrompt.FocusAsync(bool preventScroll = false) -> System.Threading.Tasks.ValueTask
+Trailblazor.TbChat.ComposerEnd.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbChat.ComposerEnd.set -> void
+Trailblazor.TbChat.Draft.get -> string?
+Trailblazor.TbChat.Draft.set -> void
+Trailblazor.TbChat.DraftChanged.get -> Microsoft.AspNetCore.Components.EventCallback<string!>
+Trailblazor.TbChat.DraftChanged.set -> void
+Trailblazor.TbChat.EmptyContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbChat.EmptyContent.set -> void
+Trailblazor.TbChat.FocusAsync(bool preventScroll = false) -> System.Threading.Tasks.ValueTask
+Trailblazor.TbChat.MessageEndTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<Trailblazor.ChatMessage!>?
+Trailblazor.TbChat.MessageEndTemplate.set -> void
 const Trailblazor.TbStrings.CascaderEmpty = "Cascader.Empty" -> string!
 const Trailblazor.TbStrings.DataGridFilterBlank = "DataGrid.FilterBlank" -> string!
 const Trailblazor.TbStrings.DataGridRowAddedHidden = "DataGrid.RowAddedHidden" -> string!

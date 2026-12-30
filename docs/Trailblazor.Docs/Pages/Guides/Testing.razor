@@ -667,6 +667,8 @@
                             <code>ChooseSuggestionAsync(text)</code> picks a suggestion.
                             <code>RetryAsync(text)</code> presses Retry under a failed message, and
                             <code>LoadOlderAsync()</code> raises <code>OnLoadOlder</code>.
+                            <code>TypeAsync(text)</code> writes in the box without sending, <code>Draft</code> reads
+                            what it holds, and <code>Message(text)</code> finds the newest message with that text.
                         </td>
                     </tr>
                     <tr>
@@ -1904,7 +1906,8 @@
                             <code>ValueChanged</code> have run. A query builder counts each change once
                             <code>ValueChanged</code> has run. A mention input counts each change of its text in
                             <code>data-text-commits</code> on its input, once <code>ValueChanged</code> and
-                            <code>MentionsChanged</code> have run, and a tour counts each step and end in
+                            <code>MentionsChanged</code> have run, as a chat's box does once
+                            <code>DraftChanged</code> has run, and a tour counts each step and end in
                             <code>data-tour-commits</code> on a hidden span beside it, which stays while the tour is
                             closed. Some counts also wait for other callbacks:
                             <ul>
@@ -3117,7 +3120,9 @@
             + "is typing, `StopAsync()` presses Stop while a reply streams and waits until `OnStop` has run, and "
             + "`ChooseSuggestionAsync(text)` picks a suggestion and waits until the app has handled it. "
             + "`RetryAsync(text)` presses Retry under a failed message and waits until `OnRetry` has run, and "
-            + "`LoadOlderAsync()` scrolls to the top of the messages and waits until `OnLoadOlder` has run."),
+            + "`LoadOlderAsync()` scrolls to the top of the messages and waits until `OnLoadOlder` has run. "
+            + "`TypeAsync(text)` writes in the box without sending and waits until `DraftChanged` has run, "
+            + "`DraftAsync()` reads what it holds, and `MessageAsync(text)` finds the newest message with that text."),
         new("AI prompt", "Its Label, or none for the only one", "`AiPrompt(label).PromptAsync(prompt)` writes a "
             + "prompt, generates, and waits until the response is done, stopped or failed. "
             + "`ChooseSuggestionAsync(suggestion)` clicks a suggestion, `ResponsesAsync()` reads each "

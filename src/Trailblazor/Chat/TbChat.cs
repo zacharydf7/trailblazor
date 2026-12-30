@@ -37,7 +37,11 @@ public partial class TbChat
     private DotNetObjectReference<ChatEvents>? _events;
     private bool _loadingOlder;
     private string _draft = "";
+    // The Draft the app gave last, so the box changes only when the app gives another.
+    private string? _givenDraft;
     private int _commits;
+    // The changes of the box's text whose DraftChanged has finished, shown as data-text-commits.
+    private int _textCommits;
     private bool _disposed;
 
     /// <summary>Names the conversation for screen readers, such as "Trip planning". Required.</summary>
@@ -63,6 +67,33 @@ public partial class TbChat
     [Parameter]
     public RenderFragment<ChatMessage>? MessageTemplate { get; set; }
 
+    /// <summary>Shown at the end of each message, under its text, files and status, such as a
+    /// <see cref="TbCopyButton"/> or buttons to rate a reply. It isn't read out with a new message.</summary>
+    [Parameter]
+    public RenderFragment<ChatMessage>? MessageEndTemplate { get; set; }
+
+    /// <summary>Shown in place of the messages while there are none, such as a <see cref="TbEmptyState"/> that says
+    /// what an assistant can help with. While <see cref="HasOlder"/> is set there are messages to come, so it doesn't
+    /// show.</summary>
+    [Parameter]
+    public RenderFragment? EmptyContent { get; set; }
+
+    /// <summary>The text in the box. Bind it with <c>@bind-Draft</c> to keep an unsent message for each conversation,
+    /// put text in the box for the user to finish, or hear that they're typing. Sending clears it. Left out, the chat
+    /// keeps the text itself.</summary>
+    [Parameter]
+    public string? Draft { get; set; }
+
+    /// <summary>Raised with the box's text at each change the user makes to it, and with an empty string as they send
+    /// it.</summary>
+    [Parameter]
+    public EventCallback<string> DraftChanged { get; set; }
+
+    /// <summary>Content beside the box, before the attach and send buttons, such as a <see cref="TbSpeechToText"/>.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ComposerEnd { get; set; }
+
     /// <summary>Raised, and awaited, when the user sends what they wrote, by pressing Enter or the send button. The
     /// box and the chosen files clear as soon as it's raised, and the user can't send or attach again until it has run.
     /// Shift+Enter starts a new line instead.</summary>
@@ -86,10 +117,10 @@ public partial class TbChat
     /// height of its top: as they scroll there, as the chat opens or <see cref="HasOlder"/> turns on with them already
     /// there, or as they press Page Up on the first message. Put the older messages at the start of
     /// <see cref="Messages"/>: they aren't read out, the view stays on the message the reader was on, and focus stays
-    /// where it was. The feed is <c>aria-busy</c> until it has run, and one load runs at a time. A load that added
-    /// messages is followed by another while the reader is still near the top, until the feed fills or
-    /// <see cref="HasOlder"/> turns off; one that added none, as when it failed, waits for the reader to scroll or press
-    /// Page Up again.</summary>
+    /// where it was. Until it has run, a spinner shows over the top of the messages and the feed is <c>aria-busy</c>. One
+    /// load runs at a time. A load that added messages is followed by another while the reader is still near the top,
+    /// until the feed fills or <see cref="HasOlder"/> turns off; one that added none, as when it failed, waits for the
+    /// reader to scroll or press Page Up again.</summary>
     [Parameter]
     public EventCallback OnLoadOlder { get; set; }
 
@@ -188,7 +219,8 @@ public partial class TbChat
         {
             var document = RichTextDocument.FromMarkdown(message.Text, MarkdownSchema);
             var html = document
-                .ToShownHtml(Text(Labels.Code, TbStrings.RichTextEditorCode), Text(Labels.Table, TbStrings.RichTextEditorTable))
+                .ToShownHtml(Text(Labels.Code, TbStrings.RichTextEditorCode),
+                    Text(Labels.Table, TbStrings.RichTextEditorTable))
                 .Replace("<a href=\"", "<a target=\"_blank\" rel=\"noopener noreferrer\" href=\"",
                     StringComparison.Ordinal);
             kept = (message.Text, html, document.ToPlainText());
@@ -225,6 +257,12 @@ public partial class TbChat
         if (string.IsNullOrWhiteSpace(AriaLabel))
         {
             throw new InvalidOperationException($"{nameof(TbChat)} needs an {nameof(AriaLabel)}.");
+        }
+
+        if (Draft != _givenDraft)
+        {
+            _givenDraft = Draft;
+            _draft = Draft ?? "";
         }
 
         // A chat that shows another conversation forgets the messages it no longer has.
@@ -331,6 +369,13 @@ public partial class TbChat
         }
     }
 
+    /// <summary>Moves focus to the box, such as when a support chat opens from a button. A <see cref="Disabled"/> box
+    /// doesn't take it. Throws while <see cref="ShowComposer"/> is off.</summary>
+    /// <param name="preventScroll">Whether to keep the page from scrolling the box into view.</param>
+    public ValueTask FocusAsync(bool preventScroll = false) => ShowComposer ? _input.FocusAsync(preventScroll)
+        : throw new InvalidOperationException(
+            $"This {nameof(TbChat)} has no box to focus: {nameof(ShowComposer)} is off.");
+
     // Built in C# for SetUpdatesAttributeName("value"), so a render for an earlier keystroke can't drop fast-typed
     // characters, and so the handler stays the same across renders.
     private RenderFragment Box => builder =>
@@ -342,10 +387,11 @@ public partial class TbChat
         builder.AddAttribute(4, "placeholder", Placeholder);
         builder.AddAttribute(5, "disabled", Disabled);
         builder.AddAttribute(6, "class", "tb-chat__input");
-        builder.AddAttribute(7, "value", _draft);
-        builder.AddAttribute(8, "oninput", EventCallback.Factory.Create<ChangeEventArgs>(this, Type));
+        builder.AddAttribute(7, "data-text-commits", RendererInfo.IsInteractive ? _textCommits : null);
+        builder.AddAttribute(8, "value", _draft);
+        builder.AddAttribute(9, "oninput", EventCallback.Factory.Create<ChangeEventArgs>(this, TypeAsync));
         builder.SetUpdatesAttributeName("value");
-        builder.AddElementReferenceCapture(9, input => _input = input);
+        builder.AddElementReferenceCapture(10, input => _input = input);
         builder.CloseElement();
     };
 
@@ -370,7 +416,18 @@ public partial class TbChat
         builder.CloseComponent();
     };
 
-    private void Type(ChangeEventArgs args) => _draft = args.Value as string ?? "";
+    private async Task TypeAsync(ChangeEventArgs args)
+    {
+        _draft = args.Value as string ?? "";
+        try
+        {
+            await DraftChanged.InvokeAsync(_draft);
+        }
+        finally
+        {
+            _textCommits++;
+        }
+    }
 
     // A new choice replaces the last, since the browser forgets a choice's files once another is made.
     private void Choose(InputFileChangeEventArgs args)
@@ -382,6 +439,8 @@ public partial class TbChat
     private string FeedId => $"{Id}-messages";
 
     private bool CanLoadOlder => HasOlder && OnLoadOlder.HasDelegate;
+
+    private bool IsFeed => Messages.Count > 0 || _loadingOlder;
 
     // The script asks as the reader nears the top; one load runs at a time, counted once it has run so a test can wait
     // for the app's answer.
@@ -508,6 +567,11 @@ public partial class TbChat
             {
                 _draft = "";
                 _files.Clear();
+                if (DraftChanged.HasDelegate)
+                {
+                    // An OnSend that puts the text back, such as while offline, gives the same Draft as before.
+                    _givenDraft = "";
+                }
             }
             else
             {
@@ -517,7 +581,8 @@ public partial class TbChat
             Telemetry.Used(TelemetryName, "send");
             try
             {
-                await OnSend.InvokeAsync(send);
+                await Task.WhenAll(fromBox ? DraftChanged.InvokeAsync("") : Task.CompletedTask,
+                    OnSend.InvokeAsync(send));
             }
             finally
             {
