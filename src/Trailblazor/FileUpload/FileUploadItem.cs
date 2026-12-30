@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components.Forms;
 
 namespace Trailblazor;
 
-/// <summary>A file a <see cref="TbFileUpload"/> lists, with its upload's status and progress, for
+/// <summary>A chosen file a <see cref="TbFileUpload"/> lists, with its upload's status and progress, for
 /// <see cref="TbFileUpload.FileTemplate"/> to show.</summary>
 public sealed class FileUploadItem
 {

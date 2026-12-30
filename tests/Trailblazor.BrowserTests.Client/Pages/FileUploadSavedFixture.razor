@@ -1,0 +1,22 @@
+@page "/file-upload-saved"
+
+<TbStack Gap="4" Style="max-inline-size: 28rem">
+    <TbFileUpload Label="Attachments" Multiple SavedFiles="_saved" OnSavedFileRemove="DeleteAsync" />
+    <input aria-label="Finish deleting" @oninput="() => _deleted.TrySetResult()" />
+</TbStack>
+
+@code {
+    private IReadOnlyList<SavedFile> _saved =
+        [new() { Name = "kept.pdf" }, new() { Name = "slow.pdf" }, new() { Name = "quick.pdf" }];
+    private readonly TaskCompletionSource _deleted = new();
+
+    private async Task DeleteAsync(SavedFileRemove remove)
+    {
+        if (remove.File.Name == "slow.pdf")
+        {
+            await _deleted.Task;
+        }
+
+        _saved = [.. _saved.Where(other => other != remove.File || other.Name == "kept.pdf")];
+    }
+}

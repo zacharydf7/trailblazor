@@ -50,13 +50,13 @@ public sealed class TbFileUploadDriver : TbFieldDriver
         await ChosenFiles.ChooseAsync(Upload(), files);
     }
 
-    /// <summary>The names of the files the field lists as chosen, in order. A field with <c>Hidden</c> set lists none.
-    /// </summary>
+    /// <summary>The names of the files the field lists, in order: its <c>SavedFiles</c>, then the chosen ones. A field
+    /// with <c>Hidden</c> set lists none.</summary>
     public IReadOnlyList<string> Files =>
         [.. FieldRoot().QuerySelectorAll("[data-part=file]").Select(file => file.GetAttribute("data-name")!)];
 
-    /// <summary>Where the listed file with this name stands: <c>Chosen</c> for a field without <c>Upload</c>. Throws for
-    /// a name the field doesn't list.</summary>
+    /// <summary>Where the listed file with this name stands: <c>Uploaded</c> for one of the field's <c>SavedFiles</c>,
+    /// and <c>Chosen</c> for any other in a field without <c>Upload</c>. Throws for a name the field doesn't list.</summary>
     public FileUploadStatus Status(string file) => Listed(file).GetAttribute("data-status") is { } status
         ? Enum.Parse<FileUploadStatus>(status, ignoreCase: true) : FileUploadStatus.Chosen;
 
@@ -84,15 +84,18 @@ public sealed class TbFileUploadDriver : TbFieldDriver
     public async Task RetryAsync(string file) => await PressAsync(Listed(file).QuerySelector("[data-part=retry]"),
         $"\"{file}\" hasn't failed or been canceled.");
 
-    /// <summary>Takes the listed file with this name off the field, as its remove button does. Throws while that file
-    /// is being sent, when its button cancels instead, and for a disabled or read-only field.</summary>
+    /// <summary>Takes the listed file with this name off the field, as its remove button does; for one of the
+    /// field's <c>SavedFiles</c>, the app's <c>OnSavedFileRemove</c> decides whether it goes. Throws while that file is being
+    /// sent, when its button cancels instead, for a saved file without <c>OnSavedFileRemove</c>, and for a disabled or
+    /// read-only field.</summary>
     public async Task RemoveAsync(string file) => await PressAsync(Listed(file).QuerySelector("[data-part=remove]"),
-        $"\"{file}\" can't be removed: it's being sent, or the field is disabled or read-only.");
+        $"\"{file}\" can't be removed: it's being sent, it's a saved file in a field without OnSavedFileRemove, or the "
+            + "field is disabled or read-only.");
 
-    /// <summary>Takes every file off the field, as its Clear button does. Throws when the field lists no files, or is
-    /// disabled or read-only.</summary>
+    /// <summary>Takes every chosen file off the field, as its Clear button does. Throws when no file is chosen, or the
+    /// field is disabled or read-only.</summary>
     public async Task ClearAsync() => await PressAsync(FieldRoot().QuerySelector("[data-part=clear]"),
-        "The field has no enabled Clear button: it lists no files, or is disabled or read-only.");
+        "The field has no enabled Clear button: no file is chosen, or it is disabled or read-only.");
 
     private IElement Listed(string file) =>
         FieldRoot().QuerySelectorAll("[data-part=file]").FirstOrDefault(item => item.GetAttribute("data-name") == file)

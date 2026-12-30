@@ -1650,13 +1650,15 @@ public sealed class TbFileUploadLocator(ILocator scope, ILocator field) : TbFiel
     /// until the field has taken the choice and the app's <c>ValueChanged</c> has run.</summary>
     public Task ChooseAsync(params FilePayload[] files) => ChooseAsync(input => input.SetInputFilesAsync(files));
 
-    /// <summary>The names of the files the field lists as chosen, in order. A field with <c>Hidden</c> set lists none,
-    /// and neither does one on a static page, whose files post with the form.</summary>
+    /// <summary>The names of the files the field lists, in order: its <c>SavedFiles</c>, then the chosen ones. A field
+    /// with <c>Hidden</c> set lists none, and one on a static page only its saved files, since the chosen ones post with
+    /// the form.</summary>
     public async Task<IReadOnlyList<string>> FilesAsync() => await OnceFoundAsync(() => Root.Locator("[data-part=file]")
         .EvaluateAllAsync<string[]>("files => files.map(file => file.dataset.name)"));
 
-    /// <summary>Where the listed file with this name stands: <c>Chosen</c> for a field without <c>Upload</c>. It reads
-    /// the field as it is; to wait for uploads to end, call <see cref="WaitForUploadsAsync"/> first.</summary>
+    /// <summary>Where the listed file with this name stands: <c>Uploaded</c> for one of the field's <c>SavedFiles</c>,
+    /// and <c>Chosen</c> for any other in a field without <c>Upload</c>. It reads the field as it is; to wait for
+    /// uploads to end, call <see cref="WaitForUploadsAsync"/> first.</summary>
     public async Task<FileUploadStatus> StatusAsync(string file) =>
         await OnceFoundAsync(() => Listed(file).GetAttributeAsync("data-status")) is { } status
             ? Enum.Parse<FileUploadStatus>(status, ignoreCase: true) : FileUploadStatus.Chosen;
@@ -1679,12 +1681,13 @@ public sealed class TbFileUploadLocator(ILocator scope, ILocator field) : TbFiel
         OnceFoundAsync(() => Commit.ClickedAsync(Listed(file).Locator("[data-part=retry]")));
 
     /// <summary>Takes the listed file with this name off the field, as its remove button does, and waits until the app
-    /// has the files left.</summary>
+    /// has the files left. For one of the field's <c>SavedFiles</c>, it waits until the app's
+    /// <c>OnSavedFileRemove</c>, which decides whether the file goes, has run.</summary>
     public Task RemoveAsync(string file) =>
         OnceFoundAsync(() => TakeOffAsync(Listed(file).Locator("[data-part=remove]")));
 
-    /// <summary>Takes every file off the field, as its Clear button does, and waits until the app has the empty value.
-    /// </summary>
+    /// <summary>Takes every chosen file off the field, as its Clear button does, and waits until the app has the empty
+    /// value.</summary>
     public Task ClearAsync() => OnceFoundAsync(() => TakeOffAsync(Root.Locator("[data-part=clear]")));
 
     // The button leaves with the files it takes off, so the wait is on the field's own count of what the app has.

@@ -562,7 +562,9 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     /// <summary>Whether the field is required, through <see cref="Required"/> or a <see cref="RequiredAttribute"/> on
     /// its bound property, as <see cref="Required"/> describes. Set <c>aria-required="true"</c> on the input, where its
     /// role allows, while this is true.</summary>
-    protected bool IsRequired => Required || _modelRequired is not null;
+    protected bool IsRequired => Required || ModelRequires;
+
+    private protected bool ModelRequires => _modelRequired is not null;
 
     // A list field clears to an empty list, which [Required] accepts; one that clears to null overrides this.
     private protected virtual bool ClearsToEmptyList =>
@@ -571,9 +573,11 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     private protected object? AriaRequired => IsRequired ? "true" : InputAttributes?.GetValueOrDefault("aria-required");
 
     // A field the user can't change isn't asked of them, as the browser's own validation skips one.
-    // The model's [Required] judges a value as the model does, so it never fails a false or a zero.
+    // The model's [Required] judges a value as the model does, so it never fails a false or a zero. It accepts an empty
+    // list, but a field that clears to null can start with one, and it's still missing its value then.
     private bool MissesRequired => !CantChange && !ReadOnly && _parseErrors is null
-        && ((Required && IsMissing(Value)) || _modelRequired?.IsValid(Value) == false);
+        && ((Required && IsMissing(Value)) || _modelRequired?.IsValid(Value) == false
+            || (ModelRequires && Value is System.Collections.ICollection && IsMissing(Value)));
 
     // A [Required] that sets its own message keeps it; the default one gives way to the app's text.
     private protected string RequiredText => RequiredMessage
@@ -1088,6 +1092,23 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         _unparsedText = null;
         Validate();
         _editContext?.NotifyValidationStateChanged();
+    }
+
+    // Checks the field again when something besides its value changes whether it's valid, such as a file upload's saved
+    // files. After the user's own change, pass the errors from before it: a message then shows even in a field that
+    // wasn't checked yet, and a new one is read out.
+    private protected void CheckAgain(List<string>? before = null)
+    {
+        if (before is not null || _validated)
+        {
+            Validate();
+        }
+
+        _editContext?.NotifyValidationStateChanged();
+        if (before is not null)
+        {
+            AnnounceNewErrors(before);
+        }
     }
 
     // Only edits speak, and only new messages, so a submit with several errors doesn't read them all out at once. The

@@ -1036,8 +1036,9 @@
                             <code>WaitForUploadsAsync()</code> waits until no file is being sent or waiting its turn,
                             <code>Status(name)</code> reads where a file stands, and <code>UploadAsync()</code>,
                             <code>CancelAsync(name)</code> and <code>RetryAsync(name)</code> press the Upload, cancel and
-                            retry buttons. <code>RemoveAsync(name)</code> and <code>ClearAsync()</code> press a file's
-                            remove button and the button that clears them all.
+                            retry buttons. <code>RemoveAsync(name)</code> presses the remove button of a chosen file
+                            or one of the field's <code>SavedFiles</code>, and <code>ClearAsync()</code> presses the
+                            button that clears the chosen files.
                         </td>
                     </tr>
                     <tr>
@@ -2809,9 +2810,9 @@
             + "the names of the files the field lists, also with a `FileTemplate`. With `Upload`, "
             + "`WaitForUploadsAsync()` waits until no file is being sent or waiting its turn, `StatusAsync(name)` "
             + "reads where a file stands, and `UploadAsync()`, `CancelAsync(name)` and `RetryAsync(name)` press the "
-            + "Upload, cancel and retry buttons and wait until the app has handled the press. `RemoveAsync(name)` and "
-            + "`ClearAsync()` press a file's remove button and the button that clears them all, and wait the same "
-            + "way."),
+            + "Upload, cancel and retry buttons and wait until the app has handled the press. `RemoveAsync(name)` "
+            + "presses the remove button of a chosen file or one of the field's `SavedFiles`, and `ClearAsync()` "
+            + "presses the button that clears the chosen files, and both wait the same way."),
         new("Date picker", "Its label", "`DatePicker(label).ChooseAsync(date)` types the date in the field's format "
             + "and waits until the field has it, and `ValueAsync()` reads it. `EnterAsync(text)` types text as it is, "
             + "such as a date the field can't read, to test its error. Both also wait for the app's `MonthChanged` "

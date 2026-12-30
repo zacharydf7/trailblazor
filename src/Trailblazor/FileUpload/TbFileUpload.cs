@@ -21,6 +21,7 @@ public partial class TbFileUpload
     private bool _ready;
     private bool _dragging;
     private bool _holdsChoice;
+    private bool? _hadSaved;
     // What the script that keeps earlier files, or names files by their paths, was last asked for; _tracked is set once
     // it's attached, so data-ready waits for it.
     private (bool Appends, bool Folder)? _trackedFor;
@@ -44,15 +45,16 @@ public partial class TbFileUpload
     public bool Multiple { get; set; }
 
     /// <summary>The most files a choice keeps or, with <see cref="Append"/>, the most the field holds in all; the rest
-    /// are left out with a message. With <see cref="RejectAllWhenTooMany"/>, the whole choice is left out instead.
-    /// </summary>
+    /// are left out with a message. <see cref="SavedFiles"/> count too. With <see cref="RejectAllWhenTooMany"/>, the
+    /// whole choice is left out instead.</summary>
     [Parameter]
     public int? MaxFiles { get; set; }
 
     /// <summary>Takes none of a choice or drop that would go past <see cref="MaxFiles"/> (or past one file, for a field
     /// that takes one) and says how many are allowed, instead of keeping the first files that fit. Files left out for
-    /// another reason, such as their type, don't count. With <see cref="Append"/>, the files already listed count
-    /// toward the limit and stay; without it, the field is left empty, as any new choice replaces the last.</summary>
+    /// another reason, such as their type, don't count. With <see cref="Append"/>, the files already chosen count
+    /// toward the limit and stay; without it, none stay chosen, as any new choice replaces the last.
+    /// <see cref="SavedFiles"/> stay either way.</summary>
     [Parameter]
     public bool RejectAllWhenTooMany { get; set; }
 
@@ -70,6 +72,23 @@ public partial class TbFileUpload
     /// </summary>
     [Parameter]
     public bool Folder { get; set; }
+
+    /// <summary>The files already on the server, such as on a page that edits a report saved with its attachments. They
+    /// are listed before the chosen files, marked as uploaded, and are never in <c>Value</c> or sent by
+    /// <see cref="Upload"/>.
+    /// They count toward <see cref="MaxFiles"/>, and one is enough for <c>Required</c>. A model's <c>[Required]</c>
+    /// checks only the chosen files, so with saved files start its property as an empty list, which it accepts. In a
+    /// field that takes one file, a chosen file is listed in place of the saved one. Replace the saved file when your
+    /// app saves.</summary>
+    [Parameter]
+    public IReadOnlyList<SavedFile>? SavedFiles { get; set; }
+
+    /// <summary>Raised when someone removes one of the <see cref="SavedFiles"/>. Delete the file and take it off that
+    /// list. To refuse, leave it on the list and set the argument's <see cref="SavedFileRemove.Error"/>, which the field
+    /// shows and reads out. The file's button shows as busy until the handler finishes. Without this, saved files have
+    /// no remove button.</summary>
+    [Parameter]
+    public EventCallback<SavedFileRemove> OnSavedFileRemove { get; set; }
 
     /// <summary>The largest file, in bytes, the field takes; a larger one is left out with a message. Defaults to
     /// 512,000 (512 KB), the size <c>OpenReadStream</c> reads by default, so for larger files raise both this and the
@@ -100,7 +119,7 @@ public partial class TbFileUpload
     [Parameter]
     public Size Size { get; set; } = Size.Medium;
 
-    /// <summary>The tallest the list of chosen files grows before it scrolls, as a CSS length such as <c>12rem</c>.
+    /// <summary>The tallest the list of saved and chosen files grows before it scrolls, as a CSS length such as <c>12rem</c>.
     /// Without it, the list shows every file.</summary>
     [Parameter]
     public string? MaxListHeight { get; set; }
@@ -126,10 +145,24 @@ public partial class TbFileUpload
 
     private IReadOnlyList<IBrowserFile> Files => Value ?? [];
 
+    private bool HasSaved => SavedFiles is { Count: > 0 };
+
+    // In a field that takes one file, a chosen one replaces the saved one.
+    private IReadOnlyList<SavedFile> ListedSaved => !TakesSeveral && Files.Count > 0 ? [] : SavedFiles ?? [];
+
+    // What the field empties to. The model's [Required] rejects null and accepts an empty list, so with saved files
+    // that's a list. A field with nothing chosen keeps its value, so emptying it again isn't a change.
+    private IReadOnlyList<IBrowserFile>? NoFiles => Files.Count == 0 ? Value : HasSaved && ModelRequires ? [] : null;
+
+    // An app may make each file's link again as it loads its list, so a file with an Id is known by that alone.
+    private static object KeyOf(SavedFile file) => file.Id ?? (object)file;
+
     private bool ListScrolls => !string.IsNullOrWhiteSpace(MaxListHeight);
 
-    // The files' buttons let the keyboard scroll the list, and while they're disabled the list is a stop of its own.
-    private bool ListIsStop => ListScrolls && (Disabled || ReadOnly);
+    // The files' buttons let the keyboard scroll the list. While they're disabled or there are none, the list is a stop
+    // of its own.
+    private bool ListIsStop =>
+        ListScrolls && (Disabled || ReadOnly || Files.Count == 0 && !OnSavedFileRemove.HasDelegate);
 
     private string? AccessibleName => ShownLabel is null ? ChooseLabel : null;
 
@@ -152,21 +185,23 @@ public partial class TbFileUpload
         await module.InvokeVoidAsync("openPicker", input);
     }
 
-    /// <summary>Empties the field and raises <c>ValueChanged</c>, as its clear button does, without moving focus.
-    /// </summary>
+    /// <summary>Takes every chosen file off the field and raises <c>ValueChanged</c>, as its clear button does, without
+    /// moving focus. <see cref="SavedFiles"/> stay.</summary>
     public Task ClearAsync() => ClearAsync(ValueEdit.Uncounted);
 
     private async Task ClearAsync(ValueEdit edit)
     {
         _rejected.Clear();
         Forget([]);
-        await SetValueAsync(null, edit: edit);
+        await SetValueAsync(NoFiles, edit: edit);
         StateHasChanged();
         await ClearPickerAsync(forgetEarlier: true);
     }
 
     // Removing the last file sets the value to null, which [Required] rejects.
     private protected override bool ClearsToEmptyList => false;
+
+    private protected override bool IsMissing(IReadOnlyList<IBrowserFile>? value) => !HasSaved && base.IsMissing(value);
 
     private protected override async Task OnResetAsync()
     {
@@ -181,6 +216,12 @@ public partial class TbFileUpload
         base.OnParametersSet();
         // A value the app sets stops the uploads of the files it leaves out.
         Forget(Files);
+        var hadSaved = _hadSaved;
+        _hadSaved = HasSaved;
+        if (hadSaved is not null && hadSaved != HasSaved)
+        {
+            CheckAgain();
+        }
     }
 
     // Emptying the whole field also lets go of the earlier files an appending field keeps.
@@ -504,11 +545,12 @@ public partial class TbFileUpload
         _dragging = false;
         _rejected.Clear();
         var kept = Appends ? Files.ToList() : [];
+        var listed = kept.Count + (TakesSeveral ? SavedFiles?.Count ?? 0 : 0);
         var chosen = new List<IBrowserFile>();
         var leftOut = 0;
         foreach (var file in args.GetMultipleFiles(args.FileCount))
         {
-            if (Appends && kept.Concat(chosen).Any(listed => SameFile(listed, file)))
+            if (Appends && kept.Concat(chosen).Any(other => SameFile(other, file)))
             {
                 _rejected.Add(string.Format(CultureInfo.CurrentCulture, AlreadyListedLabel, file.Name));
             }
@@ -521,7 +563,7 @@ public partial class TbFileUpload
                 _rejected.Add(
                     string.Format(CultureInfo.CurrentCulture, TooLargeLabel, file.Name, FormatSize(MaxFileSize)));
             }
-            else if (kept.Count + chosen.Count >= (TakesSeveral ? MaxFiles ?? int.MaxValue : 1))
+            else if (listed + chosen.Count >= (TakesSeveral ? MaxFiles ?? int.MaxValue : 1))
             {
                 leftOut++;
             }
@@ -533,7 +575,7 @@ public partial class TbFileUpload
 
         if (leftOut > 0)
         {
-            var total = kept.Count + chosen.Count + leftOut;
+            var total = listed + chosen.Count + leftOut;
             if (RejectAllWhenTooMany)
             {
                 chosen.Clear();
@@ -549,7 +591,7 @@ public partial class TbFileUpload
         Forget(files);
         _holdsChoice = chosen.Count > 0;
         // Files that were all refused leave an appending field's list as it was, which isn't a change.
-        await SetValueAsync(files.Count == 0 ? null : files,
+        await SetValueAsync(files.Count == 0 ? NoFiles : files,
             edit: chosen.Count == 0 && Appends ? ValueEdit.Uncounted : ValueEdit.Committed);
         if (AutoUpload)
         {
@@ -568,10 +610,47 @@ public partial class TbFileUpload
     {
         var left = Files.Where(other => other != file).ToList();
         Forget(left);
-        await SetValueAsync(left.Count == 0 ? null : left);
+        await SetValueAsync(left.Count == 0 ? NoFiles : left);
         // Emptying the input lets the file be dropped again, and Blazor keeps the others by id, so none are lost.
         await ClearPickerAsync();
         await FocusAsync();
+    }
+
+    private async Task RemoveSavedAsync(SavedFile file)
+    {
+        var count = Copies();
+        var errors = Errors.ToList();
+        _rejected.Clear();
+        var remove = new SavedFileRemove(file);
+        await OnSavedFileRemove.InvokeAsync(remove);
+        // The app's list reaches the field when the app renders, after its handler returns.
+        await Task.Yield();
+        if (IsDisposed)
+        {
+            return;
+        }
+
+        if (remove.Error is { } refused)
+        {
+            _rejected.Add(refused);
+            Announcer.Polite(refused);
+        }
+        // A file still on the list is one the app didn't remove.
+        else if (Copies() < count)
+        {
+            Telemetry.Used(TelemetryName, "change");
+            CheckAgain(errors);
+            // The app may have taken a while, so focus moves to the input only if it went with the button.
+            if (_input?.Element is { } input)
+            {
+                var module = await Modules.ImportAsync(Script);
+                await module.InvokeVoidAsync("focusIfLost", input);
+            }
+        }
+
+        CountCommit();
+
+        int Copies() => SavedFiles?.Count(saved => KeyOf(saved).Equals(KeyOf(file))) ?? 0;
     }
 
     private async Task OnClearClickedAsync()

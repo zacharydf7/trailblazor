@@ -370,6 +370,28 @@ public class FieldTelemetryTests : BunitContext
     }
 
     [Fact]
+    public async Task FileUpload_ShouldCountRemovingASavedFile_WhenTheAppTakesItOff()
+    {
+        IReadOnlyList<SavedFile> saved = [new() { Name = "pine.pdf" }, new() { Name = "cedar.pdf" }];
+        IRenderedComponent<TbFileUpload>? cut = null;
+        cut = Render<TbFileUpload>(upload => upload.Add(each => each.Label, "Maps")
+            .Add(each => each.SavedFiles, saved).Add(each => each.TelemetryName, "trail-maps")
+            .Add(each => each.OnSavedFileRemove, remove =>
+            {
+                if (remove.File.Name == "pine.pdf")
+                {
+                    cut!.Render(upload => upload.Add(each => each.SavedFiles, [saved[1]]));
+                }
+            }));
+
+        await cut.Tb().FileUpload("Maps").RemoveAsync("cedar.pdf");
+        Assert.Empty(_telemetry.Used("trail-maps", "change"));
+
+        await cut.Tb().FileUpload("Maps").RemoveAsync("pine.pdf");
+        Assert.Single(_telemetry.Used("trail-maps", "change"));
+    }
+
+    [Fact]
     public async Task Autocomplete_ShouldCountAChoiceButNotTheTyping_WhenTheUserTypesAndChooses()
     {
         var cut = Render<TbAutocomplete<string>>(field => field.Add(each => each.Label, "Trail")

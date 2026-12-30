@@ -35,6 +35,23 @@ public class FileUploadExampleTests : DocsTest
     }
 
     [Fact]
+    public async Task SavedExample_ShouldDeleteAddAndKeepFiles_WhenTheReportIsEdited()
+    {
+        var cut = Render<FileUploadSavedExample>();
+        var attachments = cut.Tb().FileUpload("Attachments");
+
+        await attachments.RemoveAsync("trail-guide.pdf");
+        await attachments.RemoveAsync("repair-invoice.pdf");
+        Assert.Equal(["trail-guide.pdf"], attachments.Files);
+
+        await attachments.ChooseAsync(Pdf("sign.pdf"));
+        await cut.Tb().Form("Trail report").SubmitAsync();
+
+        Assert.Equal(["trail-guide.pdf", "sign.pdf"], attachments.Files);
+        Assert.Equal("Saved with 2 files.", cut.Find("output").TextContent);
+    }
+
+    [Fact]
     public async Task SendExample_ShouldOfferRetry_WhenTheUploadsFail()
     {
         var cut = Render<FileUploadSendExample>();

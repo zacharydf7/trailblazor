@@ -310,6 +310,8 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 - With `ShowNavigation`, Enter in a single-line field of a step's `TbForm` does what Next or Finish does, unless the form has a submit button inside it. In a form with one field, Enter used to submit it and raise `OnValidSubmit`; with more, it did nothing. An app that saved in that `OnValidSubmit` can save in `CanChange` or `OnFinish`, or put a submit button in the form. The form has a visually hidden `data-part="enter"` button for this (#1187).
 - A `TbStepper`'s Next no longer checks a `TbForm` in a dialog, drawer or popover declared inside the step (#1187).
 - `TbStep` takes an `Icon`, shown in place of its number until it is completed or has an error (#1187).
+- `TbFileUpload` takes `SavedFiles`, the files already on the server. It lists them before the chosen ones, marked as uploaded, and counts them toward `MaxFiles` and `Required`. `OnSavedFileRemove` lets people remove them, and the app can refuse and say why (#1200).
+- A `TbFileUpload` bound to a model property with `[Required]` now asks for a file when its value is an empty list, which the attribute itself accepts (#1200).
 
 #### 2026-12-31
 

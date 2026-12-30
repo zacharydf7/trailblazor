@@ -15826,12 +15826,27 @@ public static class ExampleCatalog
                     + "drop to the listed files instead of replacing them, and the earlier files can still be read. A "
                     + "file with the same name, size and last-changed time as one already listed is left out with a "
                     + "message, and `MaxFiles` counts every listed file.", typeof(FileUploadAppendExample)),
+                new("saved-files", "Files already on the server", "On a page that edits something saved with files, "
+                    + "`SavedFiles` lists them before the chosen ones, marked as uploaded, each with its size and a "
+                    + "link if you give them.\n\n"
+                    + "- `OnSavedFileRemove` adds a remove button to each. Delete the file and take it off your list. "
+                    + "To refuse, leave it there and set the `Error`, as the trail guide's does here.\n"
+                    + "- They count toward `MaxFiles`, and are never in the value or sent by `Upload`. The message "
+                    + "names the whole limit, so word `Labels.TooMany` to say what it counts.\n"
+                    + "- One is enough for `Required`. A model's `[Required]` checks only the chosen files, so start "
+                    + "the property as an empty list, `[]`, which it accepts. Without a saved file, the field still "
+                    + "asks for one.\n"
+                    + "- In a field that takes one file, a chosen file shows in place of the saved one, and removing "
+                    + "it brings the saved one back. Replace the saved file when you save.\n\n"
+                    + "Once chosen files are saved, add them to `SavedFiles` and set the value to `[]`, so none is "
+                    + "listed twice.", typeof(FileUploadSavedExample)),
                 new("all-or-none", "All or none", "`MaxFiles` keeps the first files that fit. With "
                     + "`RejectAllWhenTooMany`, a choice or drop that would go past it adds none of its files and says "
                     + "how many are allowed, for a rule such as \"at most three photos, or none are taken\". Files "
-                    + "left out for another reason, such as their type, don't count. With `Append`, the listed files "
-                    + "count toward the limit and stay; without it, the field is left empty, as any new choice "
-                    + "replaces the last.",
+                    + "left out for another reason, such as their type, don't count. With `Append`, the files already "
+                    + "chosen count toward the limit and stay; without it, none stay chosen, as any new choice "
+                    + "replaces the last. In a field that takes several files, `SavedFiles` count too, and they stay "
+                    + "either way.",
                     typeof(FileUploadAllOrNoneExample)),
                 new("folder", "Choosing a folder", "`Folder` makes the picker choose a folder in desktop browsers, and "
                     + "the field takes every file in it and in the folders inside it. Each file's `Name` is its path, "
@@ -15848,28 +15863,29 @@ public static class ExampleCatalog
                 new("sending-on-request", "Sending on request", "The field sends files as soon as they're chosen, "
                     + "three at a time unless `MaxConcurrent` changes that. With `AutoUpload=\"false\"`, an Upload "
                     + "button sends them, and `UploadAsync()` does from code.", typeof(FileUploadOnRequestExample)),
-                new("file-template", "File template", "`FileTemplate` shows a file in place of its name and size, such "
-                    + "as how much of it has been sent, or a thumbnail from `RequestImageFileAsync`. The progress bar and "
-                    + "buttons still follow it.", typeof(FileUploadTemplateExample)),
+                new("file-template", "File template", "`FileTemplate` shows a chosen file in place of its name and "
+                    + "size, such as how much of it has been sent, or a thumbnail from `RequestImageFileAsync`. The "
+                    + "progress bar and buttons still follow it. Saved files keep their name, link and size.", typeof(FileUploadTemplateExample)),
                 new("required", "Required", "`Required` shows a marker. Once the field is changed or its form "
-                    + "validates, a message shows while no file is chosen. `RequiredMessage` replaces the default, "
-                    + "which uses the label.", typeof(FileUploadRequiredExample)),
+                    + "validates, a message shows while the field has no file, chosen or "
+                    + "[saved](components/file-upload#saved-files). `RequiredMessage` replaces the default, which "
+                    + "uses the label.", typeof(FileUploadRequiredExample)),
                 new("validation", "Validation", "`Validation` checks the files once they change or the form validates.",
                     typeof(FileUploadValidationExample)),
                 new("error", "Errors from your app", "`Error` shows a message your app sets, such as one from a server. "
                     + "Until your app clears it, the form won't submit, so clear it when the files change.",
                     typeof(FileUploadErrorExample)),
                 new("read-only-and-disabled", "Read-only and disabled", "`ReadOnly` turns off the picker and the "
-                    + "remove, clear, cancel, retry and Upload buttons, and leaves the chosen files listed. A file "
-                    + "input has no read-only state, so the field disables it: the picker can't be focused, its files "
+                    + "remove, clear, cancel, retry and Upload buttons, and leaves the files listed, with saved files' "
+                    + "links still working. A file input has no read-only state, so the field disables it: the picker can't be focused, its files "
                     + "don't post, and a dropped file is refused. `Disabled` behaves and looks the same on this field.",
                     typeof(FileUploadStatesExample)),
                 new("labels", "Built-in text", "`Labels` replaces the words the field shows and reads out, such as the "
                     + "zone's text and the number of files chosen. In `TooMany`, `{0}` is the most allowed and `{1}` "
                     + "how many there would be.", typeof(FileUploadLabelsExample)),
             ],
-            Api = [typeof(TbFileUpload), typeof(FileUploadItem), typeof(FileUploadStatus), typeof(FileUploadLabels),
-                typeof(FieldClasses)],
+            Api = [typeof(TbFileUpload), typeof(SavedFile), typeof(SavedFileRemove), typeof(FileUploadItem),
+                typeof(FileUploadStatus), typeof(FileUploadLabels), typeof(FieldClasses)],
             Keyboard =
             [
                 new(["Enter", "Space"], "Opens the file dialog."),
@@ -15877,7 +15893,9 @@ public static class ExampleCatalog
             Labeling =
             [
                 "It is the browser's own file input, named by the `Label`, laid over the drop zone.",
-                "The chosen files are a `list`, and each has a \"Remove\" button named with its file.",
+                "The listed files are a `list`, and each has a \"Remove\" button named with its file. A saved file has "
+                    + "one only with `OnSavedFileRemove`, and its link, when it has an `Href`, is named by the file "
+                    + "and says that it opens in a new tab.",
                 "While a file is sent, its progress bar is named \"Uploading\" with the file's name, and its cancel "
                     + "button \"Cancel uploading\" with it. After a failure or cancel, its retry button is named "
                     + "\"Retry\" with the file.",
@@ -15888,6 +15906,8 @@ public static class ExampleCatalog
                 "The reasons any files were left out are linked to the input and announced with the number of files "
                     + "chosen. With `Append`, that number counts only the files added, and a file already listed is one "
                     + "of those reasons.",
+                "The `Error` you set when you refuse to remove a saved file is read out once and linked to the input. "
+                    + "Without one, nothing says why the file stays.",
                 "A validation message that appears as someone changes the files is read out once, and a failed submit "
                     + "reads none out, as on a [text field](components/text-field).",
                 "An `Error` your app sets is read out once when it appears, even after a submit.",
@@ -15896,10 +15916,12 @@ public static class ExampleCatalog
             ],
             Accessibility =
             [
-                "Focus moves back to the input when a file is removed.",
-                "With `MaxListHeight`, tabbing through the files' buttons scrolls the list. While the field is "
-                    + "disabled or read-only, those buttons are off, so the list itself is a stop for Tab, named as "
-                    + "the field is.",
+                "Focus moves back to the input when a file is removed. While your app deletes a saved file, focus stays "
+                    + "on its button, and it stays there if you refuse. If people have moved on by the time the file "
+                    + "is gone, focus stays where they are.",
+                "With `MaxListHeight`, tabbing through the files' buttons scrolls the list. When there are no "
+                    + "such buttons, or they're off because the field is disabled or read-only, the list itself is a "
+                    + "stop for Tab, named as the field is.",
                 "`DropTarget` only makes a larger area for the mouse. The keyboard and a touch screen still choose "
                     + "files with the zone or the button.",
                 "A file's cancel button becomes its retry button when the upload stops, and the reverse, so focus "
@@ -15910,9 +15932,11 @@ public static class ExampleCatalog
             BeforeInteractive =
             [
                 "It is the same file input, with a `name` for its form, so a static form posts the chosen files. The "
-                    + "list of files and the reasons for any left out show once it is interactive.",
+                    + "list of chosen files and the reasons for any left out show once it is interactive.",
                 "With `Folder`, the picker chooses a folder there too.",
                 "`DropTarget` hands its drops to the input, and a file dropped elsewhere is refused.",
+                "`SavedFiles` are listed from the start, and their links work. Their remove buttons start working once "
+                    + "the page is interactive, so leave out `OnSavedFileRemove` on a page that stays static.",
             ],
             Notes =
             [
@@ -15929,8 +15953,8 @@ public static class ExampleCatalog
             ],
             Telemetry =
             [
-                "Choosing or dropping files, removing one, and the Clear button each count one `change`. `ClearAsync` "
-                    + "from code counts nothing.",
+                "Choosing or dropping files, removing one, and the Clear button each count one `change`. A saved file "
+                    + "your app refuses to remove counts nothing, and neither does `ClearAsync` from code.",
                 "A failed `Upload` is counted in `trailblazor.control.failed`, with the action `upload`, and logged as "
                     + "a warning whether or not the field has a `TelemetryName`.",
                 "With a `TelemetryName`, each file's `Upload` call runs in a `TbFileUpload upload` span from the "
@@ -15949,20 +15973,22 @@ public static class ExampleCatalog
                 new("zone", "The drop zone, which also opens the file picker."),
                 new("prompt", "What the drop zone or the button shows: its text and icon, or your `ZoneContent`."),
                 new("input", "The file input."),
-                new("files", "The list of chosen files."),
-                new("file", "One chosen file, with `data-name` holding its name and, with `Upload`, `data-status` "
-                    + "holding where it stands: `chosen`, `uploading`, `uploaded`, `failed` or `canceled`."),
-                new("file-name", "A file's name."),
+                new("files", "The list of saved and chosen files."),
+                new("file", "One listed file, with `data-name` holding its name and, with `Upload`, `data-status` "
+                    + "holding where it stands: `chosen`, `uploading`, `uploaded`, `failed` or `canceled`. A saved "
+                    + "file is always `uploaded`."),
+                new("file-name", "A file's name, which holds a saved file's link."),
                 new("file-size", "A file's size."),
                 new("remove", "The button that removes a file. While the file is sent, the same button is its cancel "
                     + "button, and after a failure or cancel its retry button, with a second remove button beside it."),
                 new("progress", "A file's progress bar while it is sent."),
                 new("cancel", "The button that stops a file's upload."),
-                new("status", "What a file shows once its upload is over: Uploaded, Couldn't upload or Canceled."),
+                new("status", "What a file shows once its upload is over: Uploaded, Couldn't upload or Canceled. A "
+                    + "saved file shows Uploaded."),
                 new("retry", "The button that sends a failed or canceled file again."),
                 new("upload", "The button that sends the chosen files when `AutoUpload` is off."),
-                new("rejected", "The message that lists dropped files the field didn't take."),
-                new("clear", "The button that removes every file."),
+                new("rejected", "The reasons files were left out, or why a saved file couldn't be removed."),
+                new("clear", "The button that removes every chosen file."),
             ],
             Scenario = new("validation", "it chooses a file whose name has spaces and checks the app's error, then "
                 + "chooses one without and checks the file listed and that the error is gone."),
@@ -15983,7 +16009,8 @@ public static class ExampleCatalog
                 "With `Folder`, the Playwright `ChooseAsync` takes the folder's path: `await page.Tb()"
                     + ".FileUpload(\"Survey folder\").ChooseAsync(folder)`. In bUnit the field's script doesn't run, so "
                     + "name each `InputFileContent` with its path, such as \"survey/day-1/track.gpx\".",
-                "`FilesAsync()`, or `Files` in bUnit, reads the names of the files the field lists.",
+                "`FilesAsync()`, or `Files` in bUnit, reads the names of the files the field lists, saved ones first. "
+                    + "A saved file's status is `Uploaded`.",
                 "With `Upload`, `WaitForUploadsAsync()` waits until no file is being sent or waiting its turn, which "
                     + "`data-uploading` on the field's root marks, and `StatusAsync(name)`, or `Status(name)` in bUnit, "
                     + "reads where a file stands.",
@@ -15992,8 +16019,9 @@ public static class ExampleCatalog
                     + "finish, fail or cancel each file.",
                 "The field is ready as soon as `Render` returns, with nothing left to run, so a test can raise "
                     + "events at once.",
-                "`RemoveAsync(name)` and `ClearAsync()` press a file's remove button and the button that clears them "
-                    + "all, in either kit.",
+                "`RemoveAsync(name)` presses a file's remove button, in either kit. For a saved file it returns once "
+                    + "your `OnSavedFileRemove` has run, so read the files afterward to see whether it went. "
+                    + "`ClearAsync()` presses the button that clears the chosen files.",
             ],
         },
         new("calendar", "Calendar", ExampleCategory.Inputs,

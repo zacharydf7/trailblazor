@@ -39,6 +39,14 @@ Familiar apps: a native file input, the drop zones in GitHub and Google Drive
 - [x] A click handler can open the picker from code. `FileUploadTests.Open_ShouldOpenThePickerFromCodeAndLetItBeCleared_WhenButtonsAsk`
 - [ ] A disabled or read-only zone shows no ready highlight while a file is dragged over it. UNCONFIRMED
 
+## Saved files
+
+- [x] `SavedFiles` are listed before the chosen files, marked as uploaded, each with its size and a link that opens in a new tab if given. A static page lists them too. Without `OnSavedFileRemove` they have no remove button. `TbFileUploadSavedFilesTests.Render_ShouldListTheSavedFilesFirst_WhenGiven`, `TbFileUpload.razor`
+- [x] Removing a saved file asks the app, which can refuse by leaving it listed. Its `Error` is shown and read out until files are next chosen or cleared or a saved one is removed. `TbFileUploadSavedFilesTests.Remove_ShouldTakeTheFileOffOrLeaveIt_WhenTheAppDeletesItOrRefuses`
+- [x] Saved files count toward `MaxFiles` and are never sent by `Upload`. In a field that takes one file, a chosen file shows in place of the saved one. `TbFileUploadSavedFilesTests.Choose_ShouldCountTheSavedFilesTowardMaxFiles_WhenMoreAreChosen`, `TbFileUploadSavedFilesTests.Choose_ShouldShowInPlaceOfTheSavedFile_WhenTheFieldTakesOne`
+- [x] A saved file is enough for `Required`, and for a model's `[Required]` when its property starts as an empty list. Removing the last one asks for a file and reads that out. Choosing a file and removing it again leaves an unchanged form unchanged. `TbFileUploadSavedFilesTests.Required_ShouldPassUntilTheLastSavedFileIsRemoved_WhenNoFileIsChosen`
+- [x] The clear button and `ClearAsync` take off only the chosen files. `TbFileUploadSavedFilesTests.Clear_ShouldKeepTheSavedFiles_WhenFilesAreChosen`
+
 ## Touch
 
 - [x] A tap on the native input opens the device's own picker, which honors `accept`. `TbFileUpload.razor`
@@ -46,10 +54,11 @@ Familiar apps: a native file input, the drop zones in GitHub and Google Drive
 ## Focus
 
 - [x] Removing a file moves focus to the input, since its button goes with it. `FileUploadTests.Remove_ShouldDropTheFileAndFocusTheInput_WhenClicked`
+- [x] Removing a saved file keeps focus on its button until the app has answered, then moves it to the input, unless focus has moved elsewhere. If the app refuses, focus stays on the button. `FileUploadTests.RemoveSaved_ShouldMoveFocusOnlyWithTheFile_WhenTheAppTakesAWhile`
 - [x] The clear button moves focus to the input. `TbFileUpload.cs`
 - [x] With `AutoUpload="false"`, the Upload button keeps focus when pressing it leaves nothing to send, though it is then turned off. `FileUploadTests.UploadButton_ShouldKeepFocus_WhenPressingItLeavesNothingToSend`
 - [x] A disabled or read-only field turns off the picker and every button. `TbFileUploadTests.Render_ShouldTurnOffThePickerAndEveryButton_WhenReadOnly`, `TbFileUploadSendTests.Cancel_ShouldBeOff_WhenTheFieldIsReadOnly`
-- [x] With `MaxListHeight`, the list is a stop for Tab, named as the field is, while the field is disabled or read-only and the files' buttons are off. `TbFileUploadTests.MaxListHeight_ShouldMakeTheListAStop_WhenTheFieldIsReadOnly`
+- [x] With `MaxListHeight`, the list is a stop for Tab, named as the field is, while the field is disabled or read-only and the files' buttons are off, or while it lists only saved files without buttons. `TbFileUploadTests.MaxListHeight_ShouldMakeTheListAStop_WhenTheFieldIsReadOnly`, `TbFileUploadSavedFilesTests.Render_ShouldListTheSavedFilesFirst_WhenGiven`
 - [x] `Hidden` keeps the field out of sight and out of the tab order. `TbFileUploadTests.Render_ShouldKeepTheFieldOutOfSightAndReachButShowWhyFilesWereLeftOut_WhenHidden`
 - [x] A `Hidden` field takes no room, so it doesn't make a short dialog scroll. `HeldInTests.Dialog_ShouldNotScroll_WhenItHoldsAHiddenFileUpload`
 - [x] A file's cancel button becomes its retry button when the upload stops, and the reverse, so focus stays on it. `FileUploadTests.CancelAndRetry_ShouldKeepTheFocusOnTheFilesButton_WhenPressed`
@@ -70,7 +79,7 @@ Familiar apps: a native file input, the drop zones in GitHub and Google Drive
 
 ## Telemetry
 
-- [x] With a `TelemetryName`, choosing files, removing one and the clear button each count one `change`; `ClearAsync` from the app's code counts nothing. `FieldTelemetryTests.FileUpload_ShouldCountTheClearButtonButNotClearAsync_WhenTheFieldIsEmptied`, `FieldTelemetryTests.FileUpload_ShouldCountRemovingAFile_WhenTheUserRemovesOne`
+- [x] With a `TelemetryName`, choosing files, removing one and the clear button each count one `change`; a saved file the app refuses to remove counts nothing, and neither does `ClearAsync` from the app's code. `FieldTelemetryTests.FileUpload_ShouldCountTheClearButtonButNotClearAsync_WhenTheFieldIsEmptied`, `FieldTelemetryTests.FileUpload_ShouldCountRemovingAFile_WhenTheUserRemovesOne`, `FieldTelemetryTests.FileUpload_ShouldCountRemovingASavedFile_WhenTheAppTakesItOff`
 
 ## Not applicable
 

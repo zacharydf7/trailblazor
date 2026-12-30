@@ -874,7 +874,7 @@ public static class TbStrings
     /// <summary>"Choose a folder": names the choose button of a file upload with <c>Folder</c>.</summary>
     public const string FileUploadChooseFolder = "FileUpload.ChooseFolder";
 
-    /// <summary>"Remove {0}": names a chosen file's remove button; {0} is the file's name.</summary>
+    /// <summary>"Remove {0}": names a listed file's remove button; {0} is the file's name.</summary>
     public const string FileUploadRemove = "FileUpload.Remove";
 
     /// <summary>"Clear": names the button that removes every chosen file.</summary>
@@ -933,7 +933,7 @@ public static class TbStrings
     /// <summary>"Retry {0}": the button that sends a failed or canceled file again; {0} is its name.</summary>
     public const string FileUploadRetry = "FileUpload.Retry";
 
-    /// <summary>"Uploaded": what a sent file shows.</summary>
+    /// <summary>"Uploaded": what a sent or saved file shows.</summary>
     public const string FileUploadUploaded = "FileUpload.Uploaded";
 
     /// <summary>"Couldn't upload": what a file shows when its upload failed.</summary>

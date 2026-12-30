@@ -16,8 +16,8 @@ public sealed record FileUploadLabels
     /// <see cref="TbStrings.FileUploadRemove"/>.</summary>
     public string? Remove { get; init; }
 
-    /// <summary>Names the button that removes every file. Leave it null for the app's text for <see
-    /// cref="TbStrings.FileUploadClear"/>.</summary>
+    /// <summary>Names the button that removes every chosen file. Leave it null for the app's text for
+    /// <see cref="TbStrings.FileUploadClear"/>.</summary>
     public string? Clear { get; init; }
 
     /// <summary>Said after a choice, with <c>{0}</c> for the number of files. Leave it null for the app's text for <see
@@ -42,9 +42,9 @@ public sealed record FileUploadLabels
     public string? AlreadyListed { get; init; }
 
     /// <summary>The message when more files are chosen than allowed, with <c>{0}</c> for the most allowed and
-    /// <c>{1}</c> for how many there would be, counting the files an <see cref="TbFileUpload.Append"/> field already
-    /// lists but not those left out for another reason, such as their type. Leave it null for the app's text for
-    /// <see cref="TbStrings.FileUploadTooMany"/>.</summary>
+    /// <c>{1}</c> for how many there would be, counting the field's <see cref="TbFileUpload.SavedFiles"/> and the files
+    /// an <see cref="TbFileUpload.Append"/> field already holds, but not those left out for another reason, such as
+    /// their type. Leave it null for the app's text for <see cref="TbStrings.FileUploadTooMany"/>.</summary>
     public string? TooMany { get; init; }
 
     /// <summary>The message when more than one file is chosen where one is allowed, with <c>{0}</c>, if used, for the
@@ -84,8 +84,8 @@ public sealed record FileUploadLabels
     /// for the app's text for <see cref="TbStrings.FileUploadRetry"/>.</summary>
     public string? Retry { get; init; }
 
-    /// <summary>What a sent file shows. Leave it null for the app's text for <see cref="TbStrings.FileUploadUploaded"/>.
-    /// </summary>
+    /// <summary>What a sent or saved file shows. Leave it null for the app's text for
+    /// <see cref="TbStrings.FileUploadUploaded"/>.</summary>
     public string? Uploaded { get; init; }
 
     /// <summary>What a file shows when its upload failed. Leave it null for the app's text for

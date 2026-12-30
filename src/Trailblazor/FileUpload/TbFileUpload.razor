@@ -33,11 +33,41 @@
         </span>
         @Input
     </div>
-    @if (Files.Count > 0 && !Hidden)
+    @if ((Files.Count > 0 || ListedSaved.Count > 0) && !Hidden)
     {
         <ul data-part="files" style="@(ListScrolls ? $"max-block-size: {MaxListHeight}" : null)"
             tabindex="@(ListIsStop ? "0" : null)" aria-label="@(ListIsStop ? ShownLabel : null)"
             class="@ClassNames.Join("tb-file-upload__files", ListScrolls ? "tb-file-upload__files--scrolls" : null)">
+            @* The same file can be on the list twice, so the key counts the ones before. *@
+            @foreach (var (index, saved) in ListedSaved.Index())
+            {
+                var key = KeyOf(saved);
+                <li @key="(key, ListedSaved.Take(index).Count(other => KeyOf(other).Equals(key)))" data-part="file"
+                    data-name="@saved.Name" data-status="uploaded" class="tb-file-upload__file">
+                    <span data-part="file-name" class="tb-file-upload__name">
+                        @if (string.IsNullOrWhiteSpace(saved.Href))
+                        {
+                            @saved.Name
+                        }
+                        else
+                        {
+                            <TbLink Href="@saved.Href" NewTab>@saved.Name</TbLink>
+                        }
+                    </span>
+                    @if (saved.Size is { } size)
+                    {
+                        <span data-part="file-size" class="tb-file-upload__size">@FormatSize(size)</span>
+                    }
+                    @UploadedStatus
+                    @if (OnSavedFileRemove.HasDelegate)
+                    {
+                        <TbIconButton Icon="BuiltInIcons.Close" Size="Size.Small" Variant="Variant.Text"
+                                      AriaLabel="@string.Format(CultureInfo.CurrentCulture, RemoveLabel, saved.Name)"
+                                      Disabled="@(Disabled || ReadOnly)" OnClick="() => RemoveSavedAsync(saved)"
+                                      data-part="remove" />
+                    }
+                </li>
+            }
             @foreach (var file in Files)
             {
                 var item = Item(file);
@@ -71,7 +101,10 @@
                 </li>
             }
         </ul>
-        @if (Upload is not null && !AutoUpload)
+    }
+    @if (Files.Count > 0 && !Hidden)
+    {
+        if (Upload is not null && !AutoUpload)
         {
             @* Pressing it turns it off, so it stays a tab stop. *@
             <TbButton Size="Size.Small" Disabled="@(Disabled || ReadOnly || !HasWaiting)"
@@ -100,10 +133,7 @@
         FileUploadStatus.Uploading =>
             @<TbProgress Value="Percent(item)" Size="Size.Small" data-part="progress" class="tb-file-upload__progress"
                          AriaLabel="@Named(Labels.Uploading, TbStrings.FileUploadUploading, item.File.Name)" />,
-        FileUploadStatus.Uploaded =>
-            @<span data-part="status" class="tb-file-upload__status">
-                @(Labels.Uploaded ?? Localizer[TbStrings.FileUploadUploaded])
-            </span>,
+        FileUploadStatus.Uploaded => UploadedStatus,
         FileUploadStatus.Failed or FileUploadStatus.Canceled =>
             @<span data-part="status" class="tb-file-upload__status">
                 @(item.Status == FileUploadStatus.Failed ? Labels.Failed ?? Localizer[TbStrings.FileUploadFailed]
@@ -111,6 +141,11 @@
             </span>,
         _ => @<text></text>,
     };
+
+    private RenderFragment UploadedStatus =>
+        @<span data-part="status" class="tb-file-upload__status">
+            @(Labels.Uploaded ?? Localizer[TbStrings.FileUploadUploaded])
+        </span>;
 
     private RenderFragment UploadLabel =>
         @<label data-part="label" id="@LabelId" for="@InputId" aria-hidden="@(Hidden ? "true" : null)"

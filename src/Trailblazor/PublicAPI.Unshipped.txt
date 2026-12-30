@@ -3,8 +3,6 @@
 *REMOVED*Trailblazor.TbSortable<TItem>.Group.set -> void
 *REMOVED*Trailblazor.TbSortable<TItem>.ListId.get -> string?
 *REMOVED*Trailblazor.TbSortable<TItem>.ListId.set -> void
-Trailblazor.TbStep.Icon.get -> Trailblazor.Icon?
-Trailblazor.TbStep.Icon.set -> void
 const Trailblazor.TbStrings.CascaderEmpty = "Cascader.Empty" -> string!
 const Trailblazor.TbStrings.CommandPaletteSearchFailed = "CommandPalette.SearchFailed" -> string!
 const Trailblazor.TbStrings.DataGridFilterBlank = "DataGrid.FilterBlank" -> string!
@@ -36,6 +34,12 @@ const Trailblazor.TbStrings.VirtualListRetry = "VirtualList.Retry" -> string!
 override Trailblazor.ModelFieldsLabels.Equals(object? obj) -> bool
 override Trailblazor.ModelFieldsLabels.GetHashCode() -> int
 override Trailblazor.ModelFieldsLabels.ToString() -> string!
+override Trailblazor.SavedFile.Equals(object? obj) -> bool
+override Trailblazor.SavedFile.GetHashCode() -> int
+override Trailblazor.SavedFile.ToString() -> string!
+override Trailblazor.SavedFileRemove.Equals(object? obj) -> bool
+override Trailblazor.SavedFileRemove.GetHashCode() -> int
+override Trailblazor.SavedFileRemove.ToString() -> string!
 override Trailblazor.SchedulerLoadFailure.Equals(object? obj) -> bool
 override Trailblazor.SchedulerLoadFailure.GetHashCode() -> int
 override Trailblazor.SchedulerLoadFailure.ToString() -> string!
@@ -47,6 +51,10 @@ override Trailblazor.VirtualListLabels.GetHashCode() -> int
 override Trailblazor.VirtualListLabels.ToString() -> string!
 static Trailblazor.ModelFieldsLabels.operator !=(Trailblazor.ModelFieldsLabels? left, Trailblazor.ModelFieldsLabels? right) -> bool
 static Trailblazor.ModelFieldsLabels.operator ==(Trailblazor.ModelFieldsLabels? left, Trailblazor.ModelFieldsLabels? right) -> bool
+static Trailblazor.SavedFile.operator !=(Trailblazor.SavedFile? left, Trailblazor.SavedFile? right) -> bool
+static Trailblazor.SavedFile.operator ==(Trailblazor.SavedFile? left, Trailblazor.SavedFile? right) -> bool
+static Trailblazor.SavedFileRemove.operator !=(Trailblazor.SavedFileRemove? left, Trailblazor.SavedFileRemove? right) -> bool
+static Trailblazor.SavedFileRemove.operator ==(Trailblazor.SavedFileRemove? left, Trailblazor.SavedFileRemove? right) -> bool
 static Trailblazor.SchedulerLoadFailure.operator !=(Trailblazor.SchedulerLoadFailure? left, Trailblazor.SchedulerLoadFailure? right) -> bool
 static Trailblazor.SchedulerLoadFailure.operator ==(Trailblazor.SchedulerLoadFailure? left, Trailblazor.SchedulerLoadFailure? right) -> bool
 static Trailblazor.VirtualListLabels.operator !=(Trailblazor.VirtualListLabels? left, Trailblazor.VirtualListLabels? right) -> bool
@@ -132,6 +140,27 @@ Trailblazor.RichTextEditorLabels.SaveImage.init -> void
 Trailblazor.RichTextEditorLabels.Undo.get -> string?
 Trailblazor.RichTextEditorLabels.Undo.init -> void
 Trailblazor.RichTextParagraphKind.CodeBlock = 12 -> Trailblazor.RichTextParagraphKind
+Trailblazor.SavedFile
+Trailblazor.SavedFile.<Clone>$() -> Trailblazor.SavedFile!
+Trailblazor.SavedFile.Equals(Trailblazor.SavedFile? other) -> bool
+Trailblazor.SavedFile.Href.get -> string?
+Trailblazor.SavedFile.Href.init -> void
+Trailblazor.SavedFile.Id.get -> string?
+Trailblazor.SavedFile.Id.init -> void
+Trailblazor.SavedFile.Name.get -> string!
+Trailblazor.SavedFile.Name.init -> void
+Trailblazor.SavedFile.SavedFile() -> void
+Trailblazor.SavedFile.Size.get -> long?
+Trailblazor.SavedFile.Size.init -> void
+Trailblazor.SavedFileRemove
+Trailblazor.SavedFileRemove.<Clone>$() -> Trailblazor.SavedFileRemove!
+Trailblazor.SavedFileRemove.Deconstruct(out Trailblazor.SavedFile! File) -> void
+Trailblazor.SavedFileRemove.Equals(Trailblazor.SavedFileRemove? other) -> bool
+Trailblazor.SavedFileRemove.Error.get -> string?
+Trailblazor.SavedFileRemove.Error.set -> void
+Trailblazor.SavedFileRemove.File.get -> Trailblazor.SavedFile!
+Trailblazor.SavedFileRemove.File.init -> void
+Trailblazor.SavedFileRemove.SavedFileRemove(Trailblazor.SavedFile! File) -> void
 Trailblazor.SchedulerLabels.LoadFailed.get -> string?
 Trailblazor.SchedulerLabels.LoadFailed.init -> void
 Trailblazor.SchedulerLabels.MenuHint.get -> string?
@@ -211,6 +240,10 @@ Trailblazor.TbFileUpload.DropTarget.get -> string?
 Trailblazor.TbFileUpload.DropTarget.set -> void
 Trailblazor.TbFileUpload.MaxListHeight.get -> string?
 Trailblazor.TbFileUpload.MaxListHeight.set -> void
+Trailblazor.TbFileUpload.OnSavedFileRemove.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.SavedFileRemove!>
+Trailblazor.TbFileUpload.OnSavedFileRemove.set -> void
+Trailblazor.TbFileUpload.SavedFiles.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.SavedFile!>?
+Trailblazor.TbFileUpload.SavedFiles.set -> void
 Trailblazor.TbFileUpload.Size.get -> Trailblazor.Size
 Trailblazor.TbFileUpload.Size.set -> void
 Trailblazor.TbKanban<TItem>.ItemMovable.get -> System.Func<TItem, bool>?
@@ -256,6 +289,8 @@ Trailblazor.TbSortable<TItem>.MoveGroup.set -> void
 Trailblazor.TbSortable<TItem>.MoveListId.get -> string?
 Trailblazor.TbSortable<TItem>.MoveListId.set -> void
 Trailblazor.TbSortable<TItem>.TryGetItem(string? contextKey, out TItem item) -> bool
+Trailblazor.TbStep.Icon.get -> Trailblazor.Icon?
+Trailblazor.TbStep.Icon.set -> void
 Trailblazor.TbStepper.KeepAlive.get -> bool
 Trailblazor.TbStepper.KeepAlive.set -> void
 Trailblazor.TbTagInput.Clearable.get -> bool

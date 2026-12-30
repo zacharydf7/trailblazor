@@ -246,6 +246,38 @@ public class FileUploadTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RemoveSaved_ShouldMoveFocusOnlyWithTheFile_WhenTheAppTakesAWhile(string browser)
+    {
+        var page = await OpenAsync(browser, "/file-upload-saved");
+        var field = Field(page, "Attachments");
+        var input = page.GetByLabel("Attachments", new() { Exact = true });
+        await Expect(input).ToHaveAttributeAsync("data-ready", "");
+        ILocator Button(string file) => page.GetByRole(AriaRole.Button, new() { Name = $"Remove {file}" });
+
+        // The app refuses, so the file and focus stay.
+        await Button("kept.pdf").FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(field).ToHaveAttributeAsync("data-commits", "1");
+        await Expect(Button("kept.pdf")).ToBeFocusedAsync();
+
+        // The user goes to another box before the app has deleted the file.
+        await Button("slow.pdf").FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(Button("slow.pdf")).ToHaveAttributeAsync("aria-busy", "true");
+        await Expect(Button("slow.pdf")).ToBeFocusedAsync();
+        await page.GetByLabel("Finish deleting").FillAsync("done");
+        await Expect(field).ToHaveAttributeAsync("data-commits", "2");
+        await Expect(Button("slow.pdf")).ToHaveCountAsync(0);
+        await Expect(page.GetByLabel("Finish deleting")).ToBeFocusedAsync();
+
+        await Button("quick.pdf").FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(Button("quick.pdf")).ToHaveCountAsync(0);
+        await Expect(input).ToBeFocusedAsync();
+        Assert.Equal(["kept.pdf"], await page.Tb().FileUpload("Attachments").FilesAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Remove_ShouldEmptyTheInputAndKeepTheOtherFilesReadable_WhenOneOfSeveralIsRemoved(string browser)
     {
         var page = await OpenAsync(browser, "/file-upload");

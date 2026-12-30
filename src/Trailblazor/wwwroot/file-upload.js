@@ -113,6 +113,14 @@ export function openPicker(input) {
     input.click();
 }
 
+// A removed file's button takes focus with it, unless the user has moved on by the time the file is gone.
+export function focusIfLost(input) {
+    const page = input.ownerDocument;
+    if (!page.activeElement || page.activeElement === page.body) {
+        input.focus();
+    }
+}
+
 // Blazor's InputFile gives the input a new file map for each choice and adds each file to it before .NET hears of the
 // choice. A field that adds to its list copies the earlier files into each new map, and one that takes a folder names
 // each file by its path in the folder, which .NET then reads as the file's name. File ids never repeat.

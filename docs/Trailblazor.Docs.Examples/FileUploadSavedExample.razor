@@ -1,0 +1,47 @@
+@using Microsoft.AspNetCore.Components.Forms
+
+<TbForm aria-label="Trail report" OnValidSubmit="SaveAsync" Style="max-inline-size: 28rem">
+    <TbTextField Label="Title" @bind-Value="_title" Required />
+    <TbFileUpload Label="Attachments" @bind-Value="_added" Multiple Append Accept=".pdf" MaxFiles="4" Required
+                  SavedFiles="_saved" OnSavedFileRemove="DeleteAsync" HelperText="One to four PDFs." Labels="_labels" />
+    <TbButton Type="ButtonType.Submit">Save report</TbButton>
+    <output>@_status</output>
+</TbForm>
+
+@code {
+    private string? _title = "Bridge out on the ridge trail";
+    private IReadOnlyList<IBrowserFile>? _added;
+    private string _status = "";
+    // The limit counts the saved files too, so the message says so.
+    private readonly FileUploadLabels _labels = new() { TooMany = "A report holds at most {0} files." };
+
+    // Stands in for the files your server has for this report.
+    private IReadOnlyList<SavedFile> _saved =
+    [
+        new() { Id = "guide", Name = "trail-guide.pdf", Size = 8_024, Href = ExampleDocuments.TrailGuide },
+        new() { Id = "repairs", Name = "repair-invoice.pdf", Size = 7_063, Href = ExampleDocuments.Invoice },
+    ];
+
+    private async Task DeleteAsync(SavedFileRemove remove)
+    {
+        // Stands in for asking your server to delete the file.
+        await Task.Delay(400);
+        if (remove.File.Id == "guide")
+        {
+            remove.Error = $"{remove.File.Name} is on the trail's public page, so it can't be deleted.";
+            return;
+        }
+
+        _saved = [.. _saved.Where(other => other != remove.File)];
+        _status = $"{remove.File.Name} is deleted.";
+    }
+
+    // Stands in for sending the added files to your server, which then has them all.
+    private async Task SaveAsync()
+    {
+        await Task.Delay(400);
+        _saved = [.. _saved, .. (_added ?? []).Select(file => new SavedFile { Name = file.Name, Size = file.Size })];
+        _added = [];
+        _status = _saved.Count == 1 ? "Saved with 1 file." : $"Saved with {_saved.Count} files.";
+    }
+}
