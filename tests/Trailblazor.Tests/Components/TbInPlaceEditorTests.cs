@@ -1,6 +1,7 @@
 using System.Diagnostics.Metrics;
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.JSInterop;
@@ -19,6 +20,7 @@ public class TbInPlaceEditorTests : BunitContext
         _handle = JSInterop.SetupModule("./_content/Trailblazor/in-place-editor.js")
             .SetupModule("attachInPlaceEditor", _ => true);
         _handle.SetupVoid("focusEditor").SetVoidResult();
+        _handle.SetupVoid("focusDisplayIfLost").SetVoidResult();
         _handle.SetupVoid("dispose").SetVoidResult();
     }
 
@@ -201,6 +203,159 @@ public class TbInPlaceEditorTests : BunitContext
     }
 
     [Fact]
+    public async Task Editing_ShouldOpenAndCloseTheEditor_WhenTheAppChangesIt()
+    {
+        var cut = Render<RenamePage>();
+        var editor = cut.Tb().InPlaceEditor("Trail name");
+
+        await cut.InvokeAsync(() => cut.Instance.SetEditing(true));
+        Assert.True(editor.IsEditing);
+        Assert.Single(_handle.Invocations["focusEditor"]);
+        await cut.Find("input").ChangeAsync(new() { Value = "Ridge loop" });
+        await cut.InvokeAsync(() => cut.Instance.SetEditing(false));
+
+        Assert.Equal(("Pine Hollow", false), (editor.Text, editor.IsEditing));
+        Assert.Single(_handle.Invocations["focusDisplayIfLost"]);
+        Assert.Empty(cut.Instance.Heard);
+    }
+
+    [Fact]
+    public async Task Editing_ShouldFollowTheUser_WhenTheyEditSaveAndCancel()
+    {
+        var cut = Render<RenamePage>();
+        var editor = cut.Tb().InPlaceEditor("Trail name");
+
+        await editor.EditAsync();
+        await cut.Find("input").ChangeAsync(new() { Value = "Ridge loop" });
+        await editor.SaveAsync();
+        await editor.EditAsync();
+        await editor.CancelAsync();
+        // Canceling set the app's Editing back to false, so setting it to true again is a change.
+        await cut.InvokeAsync(() => cut.Instance.SetEditing(true));
+
+        Assert.Equal(["editing True", "value Ridge loop", "editing False", "editing True", "editing False"],
+            cut.Instance.Heard);
+        Assert.True(editor.IsEditing);
+    }
+
+    [Fact]
+    public async Task Editing_ShouldStartOpenWithFocusAndStayClosedOnceCanceled_WhenSetFromTheStart()
+    {
+        var cut = RenderEditor(value: null, parameters => parameters.Add(editor => editor.Editing, true));
+        var editor = cut.Tb().InPlaceEditor("Trail name");
+        Assert.True(editor.IsEditing);
+        Assert.Single(_handle.Invocations["focusEditor"]);
+
+        await editor.CancelAsync();
+        cut.Render(parameters => parameters.Add(each => each.Label, "Trail name"));
+
+        Assert.Equal(("Add a name", false), (editor.Text, editor.IsEditing));
+    }
+
+    [Fact]
+    public async Task Editing_ShouldBeSetBack_WhenTheEditorIsDisabled()
+    {
+        var cut = Render<RenamePage>(parameters => parameters.Add(page => page.Disabled, true));
+
+        await cut.InvokeAsync(() => cut.Instance.SetEditing(true));
+
+        Assert.False(cut.Tb().InPlaceEditor("Trail name").IsEditing);
+        Assert.Equal((false, "editing False"), (cut.Instance.Editing, Assert.Single(cut.Instance.Heard)));
+    }
+
+    [Fact]
+    public async Task Editing_ShouldBeSetBackUntilTheSaveFinishes_WhenTheAppClosesTheEditorDuringOnSave()
+    {
+        var answer = new TaskCompletionSource<bool>();
+        var cut = Render<RenamePage>(parameters => parameters.Add(page => page.OnSave, _ => answer.Task));
+        var editor = cut.Tb().InPlaceEditor("Trail name");
+        await editor.EditAsync();
+
+        var save = editor.SaveAsync();
+        await cut.InvokeAsync(() => cut.Instance.SetEditing(false));
+        Assert.Equal((true, true), (editor.IsEditing, cut.Instance.Editing));
+        await cut.InvokeAsync(() => answer.SetResult(true));
+        await save;
+
+        Assert.Equal((false, false), (editor.IsEditing, cut.Instance.Editing));
+    }
+
+    [Fact]
+    public async Task Editing_ShouldKeepASecondEditOpen_WhenItStartsWhileTheFirstOnesValueChangedStillRuns()
+    {
+        var handled = new TaskCompletionSource();
+        var cut = Render<RenamePage>(parameters => parameters.Add(page => page.Handled, handled.Task));
+        var editor = cut.Tb().InPlaceEditor("Trail name");
+        await editor.EditAsync();
+
+        var save = editor.SaveAsync();
+        await editor.EditAsync();
+        await cut.InvokeAsync(handled.SetResult);
+        await save;
+
+        Assert.Equal((true, true), (editor.IsEditing, cut.Instance.Editing));
+        Assert.DoesNotContain("editing False", cut.Instance.Heard);
+    }
+
+    // An app's page that binds Editing as @bind-Editing does, and notes what it hears.
+    private sealed class RenamePage : ComponentBase
+    {
+        private string? _name = "Pine Hollow";
+
+        [Parameter]
+        public bool Disabled { get; set; }
+
+        [Parameter]
+        public Func<string?, Task<bool>>? OnSave { get; set; }
+
+        // What the page's ValueChanged waits for.
+        [Parameter]
+        public Task Handled { get; set; } = Task.CompletedTask;
+
+        public bool Editing { get; private set; }
+
+        public List<string> Heard { get; } = [];
+
+        public void SetEditing(bool editing)
+        {
+            Editing = editing;
+            StateHasChanged();
+        }
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            RenderFragment<InPlaceEditorContext<string>> input = context => field =>
+            {
+                field.OpenElement(0, "input");
+                field.AddAttribute(1, "onchange",
+                    EventCallback.Factory.CreateBinder<string?>(this, value => context.Draft = value, context.Draft));
+                field.CloseElement();
+            };
+            builder.OpenComponent<TbInPlaceEditor<string>>(0);
+            builder.AddComponentParameter(1, nameof(TbInPlaceEditor<string>.Label), "Trail name");
+            builder.AddComponentParameter(2, nameof(TbInPlaceEditor<string>.Value), _name);
+            builder.AddComponentParameter(3, nameof(TbInPlaceEditor<string>.ValueChanged),
+                EventCallback.Factory.Create<string?>(this, value =>
+                {
+                    _name = value;
+                    Heard.Add($"value {value}");
+                    return Handled;
+                }));
+            builder.AddComponentParameter(4, nameof(TbInPlaceEditor<string>.Editing), Editing);
+            builder.AddComponentParameter(5, nameof(TbInPlaceEditor<string>.EditingChanged),
+                EventCallback.Factory.Create<bool>(this, editing =>
+                {
+                    Editing = editing;
+                    Heard.Add($"editing {editing}");
+                }));
+            builder.AddComponentParameter(6, nameof(TbInPlaceEditor<string>.Disabled), Disabled);
+            builder.AddComponentParameter(7, nameof(TbInPlaceEditor<string>.OnSave), OnSave);
+            builder.AddComponentParameter(8, nameof(TbInPlaceEditor<string>.Editor), input);
+            builder.CloseComponent();
+        }
+    }
+
+    [Fact]
     public async Task TelemetryName_ShouldCountEditingSavingAndCanceling_WhenGiven()
     {
         using var used = new MetricCollector<long>(Services.GetRequiredService<IMeterFactory>(), "Trailblazor",
@@ -212,6 +367,9 @@ public class TbInPlaceEditorTests : BunitContext
         await editor.SaveAsync();
         await editor.EditAsync();
         await editor.CancelAsync();
+        // What the app opens and closes from code isn't the user's doing.
+        cut.Render(parameters => parameters.Add(each => each.Editing, true));
+        cut.Render(parameters => parameters.Add(each => each.Editing, false));
 
         Assert.Equal(["edit", "save", "edit", "cancel"],
             used.GetMeasurementSnapshot().Select(measurement => measurement.Tags["trailblazor.action"]));

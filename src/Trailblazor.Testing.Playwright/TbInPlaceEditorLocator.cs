@@ -26,22 +26,23 @@ public sealed class TbInPlaceEditorLocator(ILocator scope, string label)
         return await error.CountAsync() == 0 ? null : (await error.TextContentAsync())!.Trim();
     }
 
-    /// <summary>Presses the value once the page is interactive, and waits until the editor shows with focus in it, so
-    /// the test can type straight away.</summary>
+    /// <summary>Presses the value once the page is interactive, and waits until the app's <c>EditingChanged</c> has
+    /// finished and the editor shows with focus in it, so the test can type straight away.</summary>
     public async Task EditAsync()
     {
         await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
-        await Element.Locator("[data-part=display]").ClickAsync();
+        await PressAsync("display");
         await Assertions.Expect(Element.Locator("[data-part=editor]:focus-within")).ToHaveCountAsync(1);
     }
 
-    /// <summary>Presses the save button and waits until the save has finished, the app's <c>OnSave</c> and
-    /// <c>ValueChanged</c> included. The value then shows again. If a field rejects the draft, the editor stays open
-    /// with the field's message; if <c>OnSave</c> fails, it stays open and <see cref="ErrorAsync"/> reads the message.
-    /// </summary>
+    /// <summary>Presses the save button and waits until the save has finished, the app's <c>OnSave</c>,
+    /// <c>ValueChanged</c> and <c>EditingChanged</c> included. The value then shows again. If a field rejects the draft,
+    /// the editor stays open with the field's message; if <c>OnSave</c> fails, it stays open and
+    /// <see cref="ErrorAsync"/> reads the message.</summary>
     public Task SaveAsync() => PressAsync("save");
 
-    /// <summary>Presses the cancel button, and waits until the value shows again.</summary>
+    /// <summary>Presses the cancel button, and waits until the value shows again and the app's <c>EditingChanged</c> has
+    /// finished.</summary>
     public Task CancelAsync() => PressAsync("cancel");
 
     private Task PressAsync(string part) => Commit.WaitAsync(Element, async () =>

@@ -1,0 +1,35 @@
+<TbStack Gap="4" Style="max-inline-size: 24rem">
+    @foreach (var hut in _huts)
+    {
+        <TbStack @key="hut" Row Align="Align.Start" Justify="Justify.SpaceBetween">
+            <TbInPlaceEditor Label="@($"Hut {hut.Number}")" @bind-Value="hut.Name" @bind-Editing="hut.IsNaming"
+                             Placeholder="No name yet">
+                <Editor>
+                    <TbTextField TValue="string" @bind-Value="context.Draft" AriaLabel="@($"Name of hut {hut.Number}")" />
+                </Editor>
+            </TbInPlaceEditor>
+            <TbMenu AriaLabel="@($"More for hut {hut.Number}")" Icon="ExampleIcons.More" Align="PlacementAlign.End">
+                <TbMenuItem OnClick="() => hut.IsNaming = true">Rename</TbMenuItem>
+                <TbMenuItem OnClick="() => _huts.Remove(hut)">Remove</TbMenuItem>
+            </TbMenu>
+        </TbStack>
+    }
+    <TbButton OnClick="Add">Add a hut</TbButton>
+</TbStack>
+
+@code {
+    private readonly List<Hut> _huts = [new(1) { Name = "Ridge hut" }, new(2) { Name = "Lakeside hut" }];
+    private int _last = 2;
+
+    // A new hut starts with its editor open, ready for a name.
+    private void Add() => _huts.Add(new(++_last) { IsNaming = true });
+
+    private sealed class Hut(int number)
+    {
+        public int Number { get; } = number;
+
+        public string? Name { get; set; }
+
+        public bool IsNaming { get; set; }
+    }
+}

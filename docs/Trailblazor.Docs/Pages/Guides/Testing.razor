@@ -1709,7 +1709,8 @@
         </div>
         <TbText>
             Focus that a script moves can't be seen in bUnit at all: in a tag input after a tag is removed, a chip group
-            after a chip is removed, an in-place editor's first control, a form's first invalid field, a field with
+            after a chip is removed, an in-place editor's first control, or its value when the app closes it, a form's
+            first invalid field, a field with
             <code>AutoFocus</code>, the toasts that F8 reaches, a sortable list's handle after a move, a blocking overlay's
             content, the control a collapse's <code>aria-controls</code> names when the collapse closes with focus
             inside it, and the control a dialog or menu moves focus to when its opener goes. bUnit's
@@ -1917,9 +1918,9 @@
                             <code>CanChange</code>,
                             and <code>ActiveKeyChanged</code> or <code>OnFinish</code> have run. A carousel's picker counts the picks that move the
                             slides once <code>ActiveIndexChanged</code> has run, a hotkey's marker counts its
-                            presses once <code>OnPress</code> has run, and an in-place editor counts each save and
-                            cancel it handles, refused and failed ones too, once <code>OnSave</code> and
-                            <code>ValueChanged</code> have run. A query builder counts each change once
+                            presses once <code>OnPress</code> has run, and an in-place editor counts each edit,
+                            save and cancel it handles, refused and failed saves too, once <code>OnSave</code>,
+                            <code>ValueChanged</code> and <code>EditingChanged</code> have run. A query builder counts each change once
                             <code>ValueChanged</code> has run. A mention input counts each change of its text in
                             <code>data-text-commits</code> on its input, once <code>ValueChanged</code> and
                             <code>MentionsChanged</code> have run, as a chat's box does once
@@ -3168,10 +3169,10 @@
             + "`ShowPreviewAsync()` and `HidePreviewAsync()` press Preview, and `PreviewHtmlAsync()` reads what "
             + "the preview shows."),
         new("In-place editor", "Its Label", "`InPlaceEditor(label).EditAsync()` starts editing once the page is "
-            + "interactive and waits until the editor has focus. `SaveAsync()` and `CancelAsync()` press its "
-            + "buttons and wait until the app's `OnSave` and `ValueChanged` have finished, whether the editor closed "
-            + "or stayed open, and `TextAsync()`, `IsEditingAsync()` and `ErrorAsync()` read it. Change the draft "
-            + "through the field's own helper."),
+            + "interactive and waits until `EditingChanged` has finished and the editor has focus. `SaveAsync()` and `CancelAsync()` press its "
+            + "buttons and wait until the app's `OnSave`, `ValueChanged` and `EditingChanged` have finished, whether "
+            + "the editor closed or stayed open, and `TextAsync()`, `IsEditingAsync()` and `ErrorAsync()` read it. "
+            + "Change the draft through the field's own helper."),
         new("Chat", "Its AriaLabel, or none for the only one", "`Chat(name).SendAsync(text)` writes and sends a "
             + "message and waits until `OnSend` has run. `AttachAsync(paths)` chooses files for the next "
             + "message, `MessagesAsync()` reads each message as \"Author: text\", `TypingAsync()` reads who "

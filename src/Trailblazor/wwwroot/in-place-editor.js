@@ -1,6 +1,6 @@
 import { isComposing } from './composing.js';
 import { callDotNet } from './dotnet-call.js';
-import { firstFocusable, firstTabbable } from './focus-scope.js';
+import { firstFocusable, firstTabbable, followFocus } from './focus-scope.js';
 
 const textEntry = 'input:not([type="hidden"]), textarea, select, [contenteditable]:not([contenteditable="false"])';
 
@@ -33,6 +33,7 @@ export function attachInPlaceEditor(root, events) {
         }
     };
     root.addEventListener('keydown', onKeyDown);
+    const focus = followFocus(root);
     root.dataset.ready = '';
 
     return {
@@ -45,7 +46,15 @@ export function attachInPlaceEditor(root, events) {
             first?.focus();
             first?.select?.();
         },
+        // When the app closes the editor, focus inside it is lost, so the value takes it. Focus elsewhere stays there.
+        focusDisplayIfLost() {
+            const display = root.querySelector('[data-part="display"]');
+            if (display && focus.lost()) {
+                focus.move(display);
+            }
+        },
         dispose() {
+            focus.dispose();
             root.removeEventListener('keydown', onKeyDown);
         },
     };

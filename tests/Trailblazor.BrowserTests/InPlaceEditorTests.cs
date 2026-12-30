@@ -35,6 +35,67 @@ public class InPlaceEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task InPlaceEditor_ShouldTakeFocusThenGiveItToTheValue_WhenRenamedFromAMenu(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/in-place-editor/editing");
+        var hut = page.Tb().InPlaceEditor("Hut 1");
+        var input = hut.Element.GetByRole(AriaRole.Textbox, new() { Name = "Name of hut 1" });
+
+        // The menu gives focus back to its button as it closes, so the editor takes it after that.
+        await page.Tb().Menu("More for hut 1").ChooseAsync("Rename");
+        await Expect(input).ToBeFocusedAsync();
+        await page.Keyboard.TypeAsync("Eagle hut");
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(hut.Element.Locator("[data-part=display]")).ToBeFocusedAsync();
+        Assert.Equal("Eagle hut", await hut.TextAsync());
+        // The save set the app's Editing back to false, so the menu opens the editor again.
+        await page.Tb().Menu("More for hut 1").ChooseAsync("Rename");
+        await Expect(input).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task InPlaceEditor_ShouldStartOpenWithFocus_WhenItsItemIsAdded(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/in-place-editor/editing");
+        var hut = page.Tb().InPlaceEditor("Hut 3");
+
+        await page.Tb().Button("Add a hut").ClickAsync();
+        await Expect(hut.Element.GetByRole(AriaRole.Textbox, new() { Name = "Name of hut 3" })).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Escape");
+
+        await Expect(hut.Element.Locator("[data-part=display]")).ToBeFocusedAsync();
+        Assert.Equal("No name yet", await hut.TextAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task InPlaceEditor_ShouldMoveOnlyTheFocusItHeld_WhenTheAppClosesIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/in-place-editor-closed");
+        var name = page.Tb().InPlaceEditor("Trail name");
+        var display = name.Element.Locator("[data-part=display]");
+
+        await name.EditAsync();
+        await page.Keyboard.PressAsync("F9");
+        await Expect(display).ToBeFocusedAsync();
+
+        await name.EditAsync();
+        var elsewhere = page.GetByRole(AriaRole.Textbox, new() { Name = "Search trails" });
+        await elsewhere.FocusAsync();
+        await page.Keyboard.PressAsync("F9");
+        await Expect(display).ToBeVisibleAsync();
+        await Expect(elsewhere).ToBeFocusedAsync();
+
+        // A click on an empty part of the page takes focus off everything.
+        await name.EditAsync();
+        await page.GetByText("Nothing to focus").ClickAsync();
+        await page.Keyboard.PressAsync("F9");
+        await Expect(display).ToBeVisibleAsync();
+        await page.WaitForTimeoutAsync(300);
+        await Expect(display).Not.ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task InPlaceEditor_ShouldKeepEnterFromTheFormAroundIt_WhenSaving(string browser)
     {
         var page = await OpenAsync(browser, "/in-place-editor-form");

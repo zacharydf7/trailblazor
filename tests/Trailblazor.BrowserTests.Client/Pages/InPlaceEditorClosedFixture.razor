@@ -1,0 +1,16 @@
+@page "/in-place-editor-closed"
+
+@* F9 closes the editor from code, wherever focus is. *@
+<TbHotkey Keys="F9" Description="Close the editor" OnPress="() => _editing = false" />
+<TbInPlaceEditor Label="Trail name" @bind-Value="_name" @bind-Editing="_editing">
+    <Editor>
+        <TbTextField TValue="string" @bind-Value="context.Draft" AriaLabel="Trail name" />
+    </Editor>
+</TbInPlaceEditor>
+<input aria-label="Search trails" />
+<p>Nothing to focus</p>
+
+@code {
+    private string? _name = "Pine Hollow loop";
+    private bool _editing;
+}

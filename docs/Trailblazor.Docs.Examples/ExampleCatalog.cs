@@ -18400,6 +18400,14 @@ public static class ExampleCatalog
                     + "the user tabs or clicks away, with the same checks as the save button, and leaves focus where "
                     + "the user moved it. Moving between the field and the editor's own buttons doesn't save.",
                     typeof(InPlaceEditorBlurExample)),
+                new("editing", "Editing from code", "`@bind-Editing` opens and closes the editor from code. Here, "
+                    + "Rename in each hut's menu sets it to true, and a new hut has it set from the start, so its name "
+                    + "can be typed at once. Setting it to false throws the draft away, as Cancel does.\n\n"
+                    + "- The bound value follows the user: true when they press the value, and false when they save or "
+                    + "cancel. After a save, `ValueChanged` runs before `EditingChanged`.\n"
+                    + "- A `Disabled` editor doesn't open, and one whose `OnSave` is running doesn't close. The bound "
+                    + "value is then set back.",
+                    typeof(InPlaceEditorEditingExample)),
             ],
             Api = [typeof(TbInPlaceEditor<>), typeof(InPlaceEditorContext<>), typeof(InPlaceEditorLabels),
                 typeof(FieldClasses)],
@@ -18436,6 +18444,8 @@ public static class ExampleCatalog
                 "Pressing the value moves focus to the editor's first control, and saving or canceling moves it back "
                     + "to the value. A save on blur leaves focus where the user moved it, and so does one a field "
                     + "refuses; a failed save leaves focus where it was.",
+                "Opening it with `Editing` moves focus the same way, from a menu too. When your app closes the editor, "
+                    + "the value takes focus only if focus was in the editor.",
                 "Focus goes into the editor even where a tree row or grid cell keeps its controls out of the tab "
                     + "order.",
                 "While `OnSave` runs, the save button is marked busy and stays focusable.",
@@ -18447,11 +18457,15 @@ public static class ExampleCatalog
             [
                 "Give the editor's field an `AriaLabel`, such as the editor's `Label`, since the field shows no label "
                     + "of its own.",
+                "Set `Editing` to true only in answer to something the user did, such as adding an item, and not on "
+                    + "several editors at once, since each takes focus as it opens.",
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
             [
                 "The value and its label show, and editing starts once the page is interactive.",
+                "With `Editing` set from the start, the editor shows instead of the value, but saving, canceling and "
+                    + "moving focus into it work only once the page is interactive.",
             ],
             Notes =
             [
@@ -18482,10 +18496,11 @@ public static class ExampleCatalog
                 "`InPlaceEditor(label)` finds the editor in both packages, even when its label is hidden from sight, "
                     + "and the draft changes through the helper of the field the editor holds. `IsEditing` "
                     + "(`IsEditingAsync()` in Playwright) reads whether the editor is open.",
-                "In Playwright, `EditAsync()` waits until the editor has focus. `SaveAsync()` and `CancelAsync()` "
-                    + "wait until the save or cancel has finished, the app's `OnSave` and `ValueChanged` included, "
-                    + "whether the editor closed or stayed open, which the editor counts in `data-commits` on its "
-                    + "root.",
+                "In Playwright, `EditAsync()` waits until the editor has focus, and `SaveAsync()` and `CancelAsync()` "
+                    + "until the save or cancel has finished, whether the editor closed or stayed open. Each waits "
+                    + "for your handlers too, which the editor counts in `data-commits` on its root.",
+                "An editor your app opens through `Editing` needs no `EditAsync()`, which fails while the editor is "
+                    + "open. In Playwright, wait with `ToBeFocusedAsync()` before typing with `page.Keyboard`.",
                 "A save that `OnSave` failed leaves the editor open: `Error` (`ErrorAsync()` in Playwright) reads its "
                     + "message. A draft a field rejects shows the field's message, which the field's own helper reads.",
                 "Inside an editor with `SaveOnBlur`, a field helper's `LeaveAsync()` commits the text without leaving "
@@ -18498,7 +18513,8 @@ public static class ExampleCatalog
             [
                 "With a `TelemetryName`, such as `\"trail-name\"`, it counts `trailblazor.control.shown` as it first "
                     + "renders and `trailblazor.control.used` with the action `edit`, `save` or `cancel`, or `refuse` "
-                    + "when a field rejects the draft. A save that `OnSave` fails counts in "
+                    + "when a field rejects the draft. Opening or closing it through `Editing` isn't counted. A save "
+                    + "that `OnSave` fails counts in "
                     + "`trailblazor.control.failed` with the action `save` instead, and one that throws is also "
                     + "logged. Each `OnSave` is timed in `trailblazor.load.duration` and traced, with the action "
                     + "`save`. The value is never recorded.",

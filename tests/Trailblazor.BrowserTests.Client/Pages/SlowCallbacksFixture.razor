@@ -3,7 +3,8 @@
 @* An in-place editor, a query builder, a tour, a lightbox and a mention input whose callbacks are slow, so each shows
    the user's change well before the app's handler has finished. *@
 <TbStack Gap="3" Style="max-inline-size: 40rem">
-    <TbInPlaceEditor Label="Slow name" Value="@_name" ValueChanged="@((string? name) => NameAsync(name))">
+    <TbInPlaceEditor Label="Slow name" Value="@_name" ValueChanged="@((string? name) => NameAsync(name))"
+                     EditingChanged="EditingAsync">
         <Editor>
             <TbTextField TValue="string" @bind-Value="context.Draft" AriaLabel="Slow name" />
         </Editor>
@@ -49,6 +50,8 @@
     public sealed record Trail(string Name, double LengthKm);
 
     private Task NameAsync(string? name) => SlowlyAsync($"name {name}", () => _name = name);
+
+    private Task EditingAsync(bool editing) => SlowlyAsync($"editing {editing}", () => { });
 
     private Task QueryAsync(QueryGroup query) =>
         SlowlyAsync($"query {query.Conditions.Count}", () => _query = query);

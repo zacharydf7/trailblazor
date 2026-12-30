@@ -653,7 +653,6 @@ public class HelperWaitTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         async Task SaveNameAsync()
         {
-            await tb.InPlaceEditor("Slow name").EditAsync();
             await page.Keyboard.TypeAsync("Ridge");
             await tb.InPlaceEditor("Slow name").SaveAsync();
         }
@@ -667,6 +666,7 @@ public class HelperWaitTests(BrowserFixture fixture) : BrowserTest(fixture)
         // Each read follows its helper at once, with no wait of the test's own.
         foreach (var act in new Func<Task>[]
         {
+            () => tb.InPlaceEditor("Slow name").EditAsync(),
             SaveNameAsync,
             () => tb.QueryBuilder("Slow search").AddConditionAsync(),
             () => tb.QueryBuilder("Slow search").RemoveConditionAsync(1),
@@ -697,8 +697,9 @@ public class HelperWaitTests(BrowserFixture fixture) : BrowserTest(fixture)
             seen.Add(await slow.TextContentAsync());
         }
 
-        Assert.Equal(["name Ridge", "query 1", "query 0", "step 1", "step 0", "tour Completed", "photo 1",
-            "mentions 1"], seen);
+        // A save raises ValueChanged, then EditingChanged.
+        Assert.Equal(["editing True", "editing False", "query 1", "query 0", "step 1", "step 0", "tour Completed",
+            "photo 1", "mentions 1"], seen);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

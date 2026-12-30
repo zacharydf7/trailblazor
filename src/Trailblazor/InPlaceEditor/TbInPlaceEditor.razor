@@ -43,7 +43,7 @@
         @* Its name is Edit, the label and the value it shows, so speech control users can say what's on screen. *@
         <span id="@EditId" hidden>@(Labels.Edit ?? Localizer[TbStrings.InPlaceEditorEdit])</span>
         <button @ref="_display" type="button" data-part="display" class="tb-in-place-editor__display"
-                disabled="@Disabled" aria-labelledby="@($"{EditId} {LabelId} {ValueId}")" @onclick="Edit">
+                disabled="@Disabled" aria-labelledby="@($"{EditId} {LabelId} {ValueId}")" @onclick="EditAsync">
             <span id="@ValueId" data-part="value"
                   class="@ClassNames.Join("tb-in-place-editor__value",
                                           IsEmpty ? "tb-in-place-editor__value--empty" : null)">
@@ -73,14 +73,16 @@
     // The draft while editing, null while the value shows.
     private InPlaceEditorContext<TValue>? _draft;
     private readonly InPlaceEditorFields _fields = new();
+    private bool _lastEditing;
     // Where focus goes once the next render lands: into the editor, back to the value, or to a field to fix.
     private bool _focusEditor;
     private bool _focusDisplay;
+    private bool _focusDisplayIfLost;
     private bool _focusError;
     private bool _saving;
     // Whether OnSave failed, which shows its error until the next save or the editor closes.
     private bool _failed;
-    // How many saves and cancels have finished, the app's handlers included; the Playwright helpers wait for it.
+    // How many edits, saves and cancels have finished, the app's handlers included; the Playwright helpers wait for it.
     private int _commits;
     private bool _disposed;
 
@@ -111,6 +113,20 @@
     [Parameter]
     public bool SaveOnBlur { get; set; }
 
+    /// <summary>Whether the value is being edited. Bind it with <c>@bind-Editing</c> to start an edit from code, such as
+    /// from a menu's Rename item, or set it from the start for an item whose value is still to be typed. Setting it to
+    /// true opens the editor and moves focus into it, as pressing the value does; setting it to false throws the draft
+    /// away, as Cancel does. The editor doesn't open while <see cref="Disabled"/> is set, or close while
+    /// <see cref="OnSave"/> runs; a bound value is then set back.</summary>
+    [Parameter]
+    public bool Editing { get; set; }
+
+    /// <summary>Raised with true when the user starts an edit, and with false when an edit is saved, after
+    /// <see cref="ValueChanged"/>, or canceled. Also raised with the editor's actual state when it can't open or close as
+    /// <see cref="Editing"/> asked.</summary>
+    [Parameter]
+    public EventCallback<bool> EditingChanged { get; set; }
+
     /// <summary>The field that edits the value, given the draft to bind to, such as
     /// <c>&lt;TbTextField @bind-Value="context.Draft" AriaLabel="Trail name" /&gt;</c>.</summary>
     [Parameter, EditorRequired]
@@ -124,7 +140,8 @@
     [Parameter]
     public string? Placeholder { get; set; }
 
-    /// <summary>Shows the value without letting it be edited.</summary>
+    /// <summary>Shows the value without letting it be edited. An edit already under way can still be saved or canceled.
+    /// </summary>
     [Parameter]
     public bool Disabled { get; set; }
 
@@ -165,11 +182,67 @@
 
     private bool IsEmpty => Value is null || Value is string { Length: 0 };
 
-    private void Edit()
+    /// <inheritdoc />
+    protected override async Task OnParametersSetAsync()
+    {
+        // Only a new value from the parent opens or closes the editor, as with a select's Open.
+        if (Editing == _lastEditing)
+        {
+            return;
+        }
+
+        _lastEditing = Editing;
+        if (Editing == (_draft is not null))
+        {
+            return;
+        }
+
+        if (Editing ? Disabled : _saving)
+        {
+            await EditingChanged.InvokeAsync(!Editing);
+        }
+        else if (Editing)
+        {
+            Open();
+        }
+        else
+        {
+            Close();
+            _focusDisplayIfLost = true;
+        }
+    }
+
+    private void Open()
     {
         _draft = new(Value, SaveAsync, CancelAsync);
         _focusEditor = true;
+    }
+
+    private void Close()
+    {
+        _draft = null;
+        _failed = false;
+    }
+
+    private async Task EditAsync()
+    {
+        Open();
         Telemetry.Used(TelemetryName, "edit");
+        await ReportAsync(true);
+    }
+
+    // Counts the change once the app has heard of it.
+    private async Task ReportAsync(bool editing)
+    {
+        try
+        {
+            await EditingChanged.InvokeAsync(editing);
+        }
+        finally
+        {
+            _commits++;
+            StateHasChanged();
+        }
     }
 
     private Task SaveAsync() => SaveAsync(refocus: true);
@@ -208,6 +281,11 @@
             _focusDisplay = refocus;
             Telemetry.Used(TelemetryName, "save");
             await ValueChanged.InvokeAsync(Value);
+            // The user may have started another edit while the app handled the value.
+            if (_draft is null)
+            {
+                await EditingChanged.InvokeAsync(false);
+            }
         }
         finally
         {
@@ -266,19 +344,16 @@
         return false;
     }
 
-    private Task CancelAsync()
+    private async Task CancelAsync()
     {
         if (_draft is not null && !_saving)
         {
-            _draft = null;
-            _failed = false;
+            Close();
             _focusDisplay = true;
-            _commits++;
             Telemetry.Used(TelemetryName, "cancel");
             StateHasChanged();
+            await ReportAsync(false);
         }
-
-        return Task.CompletedTask;
     }
 
     /// <inheritdoc />
@@ -316,6 +391,11 @@
             {
                 _focusDisplay = false;
                 await _display.FocusAsync();
+            }
+            else if (_focusDisplayIfLost && _draft is null && _handle is not null)
+            {
+                _focusDisplayIfLost = false;
+                await _handle.InvokeVoidAsync("focusDisplayIfLost");
             }
             else if (_focusError && _draft is not null)
             {
