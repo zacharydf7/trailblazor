@@ -54,6 +54,24 @@ public sealed class TbPdfViewerTelemetryTests : BunitContext
         used.GetMeasurementSnapshot().Select(use => (string?)use.Tags["trailblazor.action"]);
 
     [Fact]
+    public async Task Telemetry_ShouldCountEachSearchFromTheBarAndNotOnesForANewDocument_WhenNamed()
+    {
+        using var used = Collect<long>("trailblazor.control.used");
+        Viewer.PageText = ["Ridge"];
+        var viewer = RenderViewer("guide-viewer", new(), parameters => parameters.Add(component => component.SearchOpen, true));
+        await Viewer.LoadDocumentAsync(pageCount: 1);
+
+        await viewer.Tb().TextField("Find in document").EnterAsync("ridge");
+        await ClickAsync(viewer, "Match case");
+        await ClickAsync(viewer, "Next match");
+        await viewer.Tb().TextField("Find in document").EnterAsync("Ridge");
+        viewer.Render(parameters => parameters.Add(component => component.Source, "/b.pdf"));
+        await Viewer.LoadDocumentAsync(pageCount: 1);
+
+        Assert.Equal(["open", "search", "search", "search", "open"], Actions(used));
+    }
+
+    [Fact]
     public async Task Telemetry_ShouldCountShownOnceAndEachUse_WhenNamed()
     {
         using var shown = Collect<long>("trailblazor.control.shown");

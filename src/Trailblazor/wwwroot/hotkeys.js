@@ -1,3 +1,4 @@
+import { flush } from './debounced-input.js';
 import { typedInSelector } from './pointer-origin.js';
 import { frontModal, isWindowHeld } from './dialog.js';
 import { isApple } from './platform.js';
@@ -101,6 +102,11 @@ const onKeyDown = event => {
     });
     event.preventDefault();
     fired = event.code;
+    // Text a field still holds back for a pause in typing goes first, so the hotkey acts on what was typed.
+    if (focus) {
+        flush(focus);
+    }
+
     innermost.marker.dispatchEvent(new CustomEvent('tb-hotkey', { bubbles: true }));
 };
 

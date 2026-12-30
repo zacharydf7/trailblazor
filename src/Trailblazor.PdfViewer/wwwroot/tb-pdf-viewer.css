@@ -664,12 +664,16 @@
     min-height: 0;
   }
 
-  /* Hidden at first, so a document that opens at once doesn't flash it. */
   .tb-pdf-loading {
     position: absolute;
     inset: 0;
     justify-content: center;
     pointer-events: none;
+  }
+
+  /* Hidden at first, so a document that opens at once, or a search that ends at once, doesn't flash it. */
+  .tb-pdf-loading,
+  .tb-pdf-searching {
     animation: tb-pdf-loading-in 0s backwards;
     animation-delay: 400ms;
   }
@@ -782,6 +786,30 @@
 
   .tb-pdf-toolbar__zoom {
     inline-size: 8.5em;
+  }
+
+  /* The find bar, between the toolbar and the pages, so it never covers a match. */
+  .tb-pdf-search {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-bottom: 1px solid var(--tb-border-subtle, transparent);
+    background: var(--tb-color-surface, transparent);
+    color: var(--tb-color-text, inherit);
+  }
+
+  .tb-pdf-search__field {
+    flex: 0 1 16rem;
+    min-inline-size: 8rem;
+  }
+
+  .tb-pdf-search__count {
+    min-inline-size: 5em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
   /* While a viewer prints, the printout has only its page images, one to a sheet; the screen never shows them. */

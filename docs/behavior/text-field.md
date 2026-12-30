@@ -11,6 +11,7 @@ Familiar apps: any web form, Windows and macOS text boxes, the search box in a m
 - [x] Enter in a text area adds a line. `TbTextField.razor`
 - [x] Tab out of the field commits the text. `TextFieldTests.TextField_ShouldUpdateAtOnce_WhenEnterOrLeavingTheFieldEndsTheDelay`
 - [x] With `UpdateDelay`, quick typing sends the server only the text typed before the pause. `TextFieldTests.TextField_ShouldSendOnlyTheTextTypedBeforeAPause_WhenGivenAnUpdateDelay`
+- [x] A hotkey pressed in the field during its `UpdateDelay` runs after the value has updated. `TextFieldTests.TextField_ShouldUpdateBeforeTheHotkeysPress_WhenOneIsPressedDuringTheDelay`
 - [x] Keystrokes aren't lost while updates are slow to come back. `TextFieldTests.TextField_ShouldKeepEveryKeystroke_WhenEachUpdateIsSlowToComeBack`
 - [x] Tab reaches the clear button, and Enter or Space presses it. `TbTextField.razor`
 - [x] Tab reaches the show-password button, and Enter or Space shows or hides the password. `TbTextField.razor`

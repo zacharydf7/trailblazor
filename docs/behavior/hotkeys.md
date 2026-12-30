@@ -25,6 +25,7 @@ Familiar apps: Gmail's and GitHub's shortcuts with their "?" list, VS Code's key
 - [x] With a dock panel in a browser window of its own, a hotkey pressed in another window than the one a modal is in doesn't fire: the key only brings the modal there. `DockManagerPopOutDialogTests.Hotkey_ShouldNotFire_WhenItIsPressedInAnotherWindowThanTheOneAModalIsIn`
 - [x] The help's keys open the list of hotkeys, and the same keys close it from inside. Mod shows as ⌘ on Apple devices and Ctrl elsewhere. `HotkeysTests.Help_ShouldListTheHotkeysByGroupAndClose_WhenItsKeyIsPressedTwice`
 - [x] Keys held down fire a hotkey once, and their repeats don't reach the browser either, so a held arrow doesn't scroll the page. `HotkeysTests.Hotkey_ShouldFireOnceAndKeepItsRepeatsFromTheBrowser_WhenItsKeyIsHeld`
+- [x] A hotkey pressed in a field that's waiting for typing to pause runs after the field has sent its text. `TextFieldTests.TextField_ShouldUpdateBeforeTheHotkeysPress_WhenOneIsPressedDuringTheDelay`
 - [x] Keys pressed while composing text in an input method fire nothing. `shortcuts.js`
 
 ## Pointer

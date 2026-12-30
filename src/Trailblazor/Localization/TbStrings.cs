@@ -1176,8 +1176,8 @@ public static class TbStrings
     /// <summary>"No document": shown in a PDF viewer's toolbar while it hasn't been given a document.</summary>
     public const string PdfViewerNoDocument = "PdfViewer.NoDocument";
 
-    /// <summary>"Loading…": shown in a PDF viewer's toolbar while a document opens, and names the progress indicator
-    /// over the pages.</summary>
+    /// <summary>"Loading…": shown in a PDF viewer's toolbar while a document opens, and names the progress indicators
+    /// over the pages and in the find bar.</summary>
     public const string PdfViewerLoading = "PdfViewer.Loading";
 
     /// <summary>"Couldn't open the document": shown in a PDF viewer's toolbar after a document failed to open.</summary>
@@ -1216,11 +1216,31 @@ public static class TbStrings
     /// <summary>"{0} resized to {1} by {2}": announces what size a key resized a PDF viewer's region to; {0} is its name, and {1} and {2} its new width and height.</summary>
     public const string PdfViewerRegionResized = "PdfViewer.RegionResized";
 
-    /// <summary>"{0} of {1}": announces a PDF viewer's search result; {0} is the current match's position and {1} the number of matches.</summary>
+    /// <summary>"{0} of {1}": announces a PDF viewer's search result, and shows it in the find bar; {0} is the current
+    /// match's position and {1} the number of matches.</summary>
     public const string PdfViewerSearchResult = "PdfViewer.SearchResult";
 
-    /// <summary>"No matches": announces a PDF viewer's search that found nothing.</summary>
+    /// <summary>"No matches": announces a PDF viewer's search that found nothing, and shows it in the find bar.</summary>
     public const string PdfViewerNoMatches = "PdfViewer.NoMatches";
+
+    /// <summary>"Find in document": names a PDF viewer's button that opens its find bar, the bar and its field.</summary>
+    public const string PdfViewerSearch = "PdfViewer.Search";
+
+    /// <summary>"Previous match": names the button in a PDF viewer's find bar that goes to the previous match.</summary>
+    public const string PdfViewerPreviousMatch = "PdfViewer.PreviousMatch";
+
+    /// <summary>"Next match": names the button in a PDF viewer's find bar that goes to the next match.</summary>
+    public const string PdfViewerNextMatch = "PdfViewer.NextMatch";
+
+    /// <summary>"Match case": names the button in a PDF viewer's find bar that makes the search tell capital letters from
+    /// small ones.</summary>
+    public const string PdfViewerMatchCase = "PdfViewer.MatchCase";
+
+    /// <summary>"Whole word": names the button in a PDF viewer's find bar that finds whole words only.</summary>
+    public const string PdfViewerWholeWord = "PdfViewer.WholeWord";
+
+    /// <summary>"Close": names the button that closes a PDF viewer's find bar.</summary>
+    public const string PdfViewerCloseSearch = "PdfViewer.CloseSearch";
 
     /// <summary>"Page": names a PDF viewer's page field in its toolbar.</summary>
     public const string PdfViewerPage = "PdfViewer.Page";
@@ -3611,6 +3631,12 @@ public static class TbStrings
         [PdfViewerRegionResized] = "{0} resized to {1} by {2}",
         [PdfViewerSearchResult] = "{0} of {1}",
         [PdfViewerNoMatches] = "No matches",
+        [PdfViewerSearch] = "Find in document",
+        [PdfViewerPreviousMatch] = "Previous match",
+        [PdfViewerNextMatch] = "Next match",
+        [PdfViewerMatchCase] = "Match case",
+        [PdfViewerWholeWord] = "Whole word",
+        [PdfViewerCloseSearch] = "Close",
         [PdfViewerPage] = "Page",
         [PdfViewerPageCount] = "of {0}",
         [PdfViewerZoom] = "Zoom",

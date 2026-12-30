@@ -213,6 +213,24 @@ public partial class TbPdfViewer
     [Parameter] public EventCallback<bool> SidePanelOpenChanged { get; set; }
 
     /// <summary>
+    /// Whether the viewer offers to find text in the document, with a toolbar button,
+    /// <see cref="PdfViewerShortcuts.Search"/> and the find bar they open. On by default, as in browsers' own PDF
+    /// viewers. Turn it off in an app that builds its own search from <see cref="PdfViewerController.SearchAsync"/>,
+    /// which still works.
+    /// </summary>
+    [Parameter] public bool ShowSearch { get; set; } = true;
+
+    /// <summary>
+    /// Whether the find bar is open. Bind it with <c>@bind-SearchOpen</c> to open or close it from code, such as from
+    /// the app's own toolbar, and to know when the user does. Opening it after the first render moves focus to its
+    /// field, and closing it ends the search. It shows only while <see cref="ShowSearch"/> is on.
+    /// </summary>
+    [Parameter] public bool SearchOpen { get; set; }
+
+    /// <summary>Raised when the user opens or closes the find bar.</summary>
+    [Parameter] public EventCallback<bool> SearchOpenChanged { get; set; }
+
+    /// <summary>
     /// Whether the viewer offers to open a PDF from the user's device, with a toolbar button and its shortcut. The file
     /// replaces the document on display until <see cref="Source"/> changes. Off by default, since most apps choose the
     /// document.
@@ -337,9 +355,9 @@ public partial class TbPdfViewer
     [Parameter] public EventCallback<SelectionChangedArgs> OnSelectionChanged { get; set; }
 
     /// <summary>
-    /// Raised when a search started with <see cref="PdfViewerController.SearchAsync"/> has found its matches, after each
-    /// move to the next or previous match, even when there's one match or none, and when the search ends, which a new
-    /// document also does. An ended search's result has an empty <see cref="PdfSearchResult.Query"/>.
+    /// Raised when a search from the find bar or <see cref="PdfViewerController.SearchAsync"/> has found its matches,
+    /// after each move to the next or previous match, even when there's one match or none, and when the search ends,
+    /// which a new document also does. An ended search's result has an empty <see cref="PdfSearchResult.Query"/>.
     /// </summary>
     [Parameter] public EventCallback<PdfSearchResult> OnSearchChanged { get; set; }
 
@@ -361,11 +379,11 @@ public partial class TbPdfViewer
     /// A label this viewer is counted under, such as <c>"statement-viewer"</c>, through the <c>Trailblazor</c> meter:
     /// in <c>trailblazor.control.shown</c> when it first renders, and in <c>trailblazor.control.used</c> for each
     /// document it opens (<c>open</c>), each page change (<c>page</c>), each zoom from its toolbar, with Ctrl and the
-    /// wheel or by a pinch (<c>zoom</c>), and each region the user draws (<c>draw</c>), moves (<c>move</c>), resizes
-    /// (<c>resize</c>) or deletes (<c>delete</c>). Each document's load is timed in <c>trailblazor.load.duration</c> and runs in a
+    /// wheel or by a pinch (<c>zoom</c>), each search from its find bar (<c>search</c>), and each region the user draws
+    /// (<c>draw</c>), moves (<c>move</c>), resizes (<c>resize</c>) or deletes (<c>delete</c>). Each document's load is timed in <c>trailblazor.load.duration</c> and runs in a
     /// <c>TbPdfViewer load</c> span from the <c>Trailblazor</c> source, and a document that can't open is counted in
     /// <c>trailblazor.control.failed</c>, with its <see cref="PdfErrorCode"/> as <c>error.type</c>, such as
-    /// <c>network</c>. Nothing in a document, and no URL, is recorded.
+    /// <c>network</c>. Nothing in a document, no text searched for and no URL is recorded.
     /// </summary>
     [Parameter] public string? TelemetryName { get; set; }
 
@@ -471,6 +489,15 @@ public partial class TbPdfViewer
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         Telemetry.Rendered(TelemetryName);
+        if (_focusSearch && _searchField is not null)
+        {
+            _focusSearch = false;
+            await _searchField.SelectTextAsync();
+            if (!HasSearch)
+            {
+                await SearchAgainAsync();
+            }
+        }
         if (!firstRender)
         {
             // The one place the outline is read, so it's read however the side panel came to show.
@@ -542,6 +569,10 @@ public partial class TbPdfViewer
         {
             _sentPageColors = _pageColors;
             await backend.SetPageColorsAsync(_sentPageColors);
+        }
+        if (!_disposed)
+        {
+            await FollowSearchOpenAsync(backend);
         }
         if (!_disposed && RegionStyle != _sentRegionStyle)
         {
@@ -974,6 +1005,8 @@ public partial class TbPdfViewer
                     Text(Labels.FitWidth, TbStrings.PdfViewerFitWidth), () => ZoomToAsync("fit-width"), true, true),
                 (nameof(PdfViewerShortcuts.Rotate), Shortcuts.Rotate, Text(Labels.Rotate, TbStrings.PdfViewerRotate),
                     RotateAsync, true, true),
+                (nameof(PdfViewerShortcuts.Search), Shortcuts.Search, Text(Labels.Search, TbStrings.PdfViewerSearch),
+                    OpenSearchAsync, ShowSearch, true),
                 (nameof(PdfViewerShortcuts.Open), Shortcuts.Open, Text(Labels.Open, TbStrings.PdfViewerOpen),
                     ChooseFileAsync, ShowOpen, false),
                 (nameof(PdfViewerShortcuts.Download), Shortcuts.Download,
@@ -1202,6 +1235,7 @@ public partial class TbPdfViewer
         ActiveController.SetState(notification.PageCount, notification.Page);
         await OnDocumentLoaded.InvokeAsync(new DocumentLoadedArgs(notification.PageCount));
         StateHasChanged();
+        await SearchAgainAsync();
     }
 
     internal async Task HandlePageChangedAsync(PageChangedArgs args)

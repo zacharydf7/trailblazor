@@ -1253,6 +1253,24 @@
   <data name="PdfViewer.NoMatches" xml:space="preserve">
     <value>Aucun résultat</value>
   </data>
+  <data name="PdfViewer.Search" xml:space="preserve">
+    <value>Rechercher dans le document</value>
+  </data>
+  <data name="PdfViewer.PreviousMatch" xml:space="preserve">
+    <value>Résultat précédent</value>
+  </data>
+  <data name="PdfViewer.NextMatch" xml:space="preserve">
+    <value>Résultat suivant</value>
+  </data>
+  <data name="PdfViewer.MatchCase" xml:space="preserve">
+    <value>Respecter la casse</value>
+  </data>
+  <data name="PdfViewer.WholeWord" xml:space="preserve">
+    <value>Mot entier</value>
+  </data>
+  <data name="PdfViewer.CloseSearch" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
   <data name="PdfViewer.Page" xml:space="preserve">
     <value>Page</value>
   </data>

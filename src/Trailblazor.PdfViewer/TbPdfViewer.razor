@@ -21,6 +21,15 @@
                 <TbToolbarButton AriaLabel="@Text(Labels.SidePanel, TbStrings.PdfViewerSidePanel)"
                                  Icon="PdfViewerIcons.SidePanel" Size="Size.Small" Disabled="@noDocument"
                                  aria-pressed="@(SidePanelOpen ? "true" : "false")" OnClick="ToggleSidePanelAsync" />
+            }
+            @if (ShowSearch)
+            {
+                <TbToolbarButton AriaLabel="@Text(Labels.Search, TbStrings.PdfViewerSearch)"
+                                 Icon="PdfViewerIcons.Search" Size="Size.Small" Disabled="@noDocument"
+                                 aria-pressed="@(SearchOpen ? "true" : "false")" OnClick="ToggleSearchAsync" />
+            }
+            @if (ShowSidePanel || ShowSearch)
+            {
                 <TbToolbarSeparator />
             }
             <TbToolbarButton AriaLabel="@Text(Labels.PreviousPage, TbStrings.PdfViewerPreviousPage)"
@@ -84,6 +93,52 @@
                                  Size="Size.Small" Disabled="@noDocument" OnClick="PrintAsync" />
             }
         </TbToolbar>
+    }
+    @if (ShowSearch && SearchOpen && RendererInfo.IsInteractive)
+    {
+        var searchName = Text(Labels.Search, TbStrings.PdfViewerSearch);
+        var noMatch = BarResult is not { Total: > 0 };
+        <div class="tb-pdf-search" data-part="search" role="group" aria-label="@searchName">
+            <TbHotkey Keys="Escape" Scope="HotkeyScope.Parent" OnPress="LeaveSearchAsync" />
+            <div class="tb-pdf-search__field" data-part="search-field">
+                <TbHotkey Keys="Enter" Scope="HotkeyScope.Parent" OnPress="() => GoToMatchAsync(next: true)" />
+                <TbHotkey Keys="Shift+Enter" Scope="HotkeyScope.Parent" OnPress="() => GoToMatchAsync(next: false)" />
+                @* A page's form around the viewer doesn't own the search. *@
+                <CascadingValue TValue="EditContext" Value="null">
+                    <CascadingValue TValue="TbForm" Value="null">
+                        <TbTextField TValue="string" @ref="_searchField" AriaLabel="@searchName" Size="Size.Small"
+                                     Type="TextFieldType.Search" UpdateOnInput UpdateDelay="SearchDelay"
+                                     Value="_searchText" ValueChanged="SearchTextAsync" />
+                    </CascadingValue>
+                </CascadingValue>
+            </div>
+            @* Not a live region: the viewer itself announces each result. *@
+            <span class="tb-pdf-search__count" data-part="search-count">
+                @if (_searching > 0)
+                {
+                    <TbProgress Circular Size="Size.Small" data-part="searching" Class="tb-pdf-searching"
+                                AriaLabel="@Text(Labels.Loading, TbStrings.PdfViewerLoading)" />
+                }
+                else
+                {
+                    @SearchCount
+                }
+            </span>
+            <TbIconButton AriaLabel="@Text(Labels.PreviousMatch, TbStrings.PdfViewerPreviousMatch)" ShowTooltip
+                          Icon="PdfViewerIcons.PreviousMatch" Size="Size.Small" Disabled="@noMatch"
+                          OnClick="() => GoToMatchAsync(next: false)" />
+            <TbIconButton AriaLabel="@Text(Labels.NextMatch, TbStrings.PdfViewerNextMatch)" ShowTooltip
+                          Icon="PdfViewerIcons.NextMatch" Size="Size.Small" Disabled="@noMatch"
+                          OnClick="() => GoToMatchAsync(next: true)" />
+            <TbIconButton AriaLabel="@Text(Labels.MatchCase, TbStrings.PdfViewerMatchCase)" ShowTooltip
+                          Icon="PdfViewerIcons.MatchCase" Size="Size.Small"
+                          aria-pressed="@(_matchCase ? "true" : "false")" OnClick="ToggleMatchCaseAsync" />
+            <TbIconButton AriaLabel="@Text(Labels.WholeWord, TbStrings.PdfViewerWholeWord)" ShowTooltip
+                          Icon="PdfViewerIcons.WholeWord" Size="Size.Small"
+                          aria-pressed="@(_wholeWord ? "true" : "false")" OnClick="ToggleWholeWordAsync" />
+            <TbIconButton AriaLabel="@Text(Labels.CloseSearch, TbStrings.PdfViewerCloseSearch)" ShowTooltip
+                          Icon="PdfViewerIcons.Close" Size="Size.Small" OnClick="LeaveSearchAsync" />
+        </div>
     }
     @if (ShowOpen && RendererInfo.IsInteractive)
     {

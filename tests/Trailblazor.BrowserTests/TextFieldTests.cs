@@ -332,6 +332,17 @@ public class TextFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TextField_ShouldUpdateBeforeTheHotkeysPress_WhenOneIsPressedDuringTheDelay(string browser)
+    {
+        var page = await OpenAsync(browser, "/delayed-search");
+        await page.GetByLabel("Search").PressSequentiallyAsync("tea");
+
+        await page.Tb().Hotkey("Mod+S").PressAsync();
+
+        await Expect(page.GetByTestId("saved-echo")).ToHaveTextAsync("tea");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task TextField_ShouldUpdateAtOnce_WhenEnterOrLeavingTheFieldEndsTheDelay(string browser)
     {
         var page = await OpenAsync(browser, "/delayed-search");

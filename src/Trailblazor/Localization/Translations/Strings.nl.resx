@@ -1106,6 +1106,24 @@
   <data name="PdfViewer.NoMatches" xml:space="preserve">
     <value>Geen overeenkomsten</value>
   </data>
+  <data name="PdfViewer.Search" xml:space="preserve">
+    <value>Zoeken in document</value>
+  </data>
+  <data name="PdfViewer.PreviousMatch" xml:space="preserve">
+    <value>Vorige overeenkomst</value>
+  </data>
+  <data name="PdfViewer.NextMatch" xml:space="preserve">
+    <value>Volgende overeenkomst</value>
+  </data>
+  <data name="PdfViewer.MatchCase" xml:space="preserve">
+    <value>Hoofdlettergevoelig</value>
+  </data>
+  <data name="PdfViewer.WholeWord" xml:space="preserve">
+    <value>Heel woord</value>
+  </data>
+  <data name="PdfViewer.CloseSearch" xml:space="preserve">
+    <value>Sluiten</value>
+  </data>
   <data name="PdfViewer.Page" xml:space="preserve">
     <value>Pagina</value>
   </data>

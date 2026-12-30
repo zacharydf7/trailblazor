@@ -1,6 +1,6 @@
 namespace Trailblazor.PdfViewer;
 
-// The toolbar's icons, drawn on a 24-unit grid as lines in the text color.
+// The icons of the toolbar and the find bar, drawn on a 24-unit grid as lines in the text color.
 internal static class PdfViewerIcons
 {
     private const string Lines = "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" "
@@ -25,6 +25,24 @@ internal static class PdfViewerIcons
     public static Icon Download { get; } = new($"<path {Lines} d=\"M12 4v11M7 10l5 5 5-5M5 20h14\" />");
 
     public static Icon SidePanel { get; } = new($"<path {Lines} d=\"M4 5h16v14H4zM9 5v14\" />");
+
+    // A magnifying glass.
+    public static Icon Search { get; } = new($"<path {Lines} d=\"M16 10.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 "
+        + "0M15 15l5 5\" />");
+
+    public static Icon PreviousMatch { get; } = new($"<path {Lines} d=\"M6 15l6-6 6 6\" />");
+
+    public static Icon NextMatch { get; } = new($"<path {Lines} d=\"M6 9l6 6 6-6\" />");
+
+    // A large and a small letter a.
+    public static Icon MatchCase { get; } = new($"<path {Lines} d=\"M3 18 7.5 6 12 18M4.9 14h5.2M20 11v7M20 14.5a3 3 0 1 "
+        + "1-6 0 3 3 0 0 1 6 0\" />");
+
+    // A small a and b over a line with turned-up ends, which marks off one word.
+    public static Icon WholeWord { get; } = new($"<path {Lines} d=\"M10 8v6M10 11a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M14 "
+        + "5v9M14 11.5a2.5 2.5 0 1 0 5 0 2.5 2.5 0 0 0-5 0M3 17v2.5h18V17\" />");
+
+    public static Icon Close { get; } = new($"<path {Lines} d=\"M6 6l12 12M18 6 6 18\" />");
 
     public static Icon Print { get; } = new($"<path {Lines} d=\"M7 9V4h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 "
         + "0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v6H7z\" />");

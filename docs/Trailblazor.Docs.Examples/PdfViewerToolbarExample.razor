@@ -12,10 +12,11 @@
         </TbButton>
         <TbButton Variant="Variant.Outlined" OnClick="() => _viewer.SetZoomAsync(PdfZoomMode.FitPage)">Whole page</TbButton>
         <TbText>Zoom @_zoom.ToString("P0")</TbText>
+        <TbButton Variant="Variant.Outlined" OnClick="() => _finding = true">Find</TbButton>
         <TbButton Variant="Variant.Outlined" OnClick="() => _viewer.DownloadAsync()">Save a copy</TbButton>
     </TbStack>
     <TbPdfViewer Source="ExampleDocuments.TrailGuide" PageColors="PdfPageColors.Theme" Controller="_viewer"
-                 ShowToolbar="false" Layout="PdfLayout.SinglePage"
+                 ShowToolbar="false" Layout="PdfLayout.SinglePage" @bind-SearchOpen="_finding"
                  OnDocumentLoaded="loaded => _pageCount = loaded.PageCount" OnPageChanged="page => _page = page"
                  OnZoomChanged="args => _zoom = args.Zoom" style="height: min(85vh, 60rem)" />
 </TbStack>
@@ -26,4 +27,5 @@
     private int _pageCount;
     // 1 is 100%.
     private double _zoom = 1;
+    private bool _finding;
 }

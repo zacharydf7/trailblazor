@@ -1181,6 +1181,24 @@
   <data name="PdfViewer.NoMatches" xml:space="preserve">
     <value>Nessuna corrispondenza</value>
   </data>
+  <data name="PdfViewer.Search" xml:space="preserve">
+    <value>Trova nel documento</value>
+  </data>
+  <data name="PdfViewer.PreviousMatch" xml:space="preserve">
+    <value>Corrispondenza precedente</value>
+  </data>
+  <data name="PdfViewer.NextMatch" xml:space="preserve">
+    <value>Corrispondenza successiva</value>
+  </data>
+  <data name="PdfViewer.MatchCase" xml:space="preserve">
+    <value>Maiuscole/minuscole</value>
+  </data>
+  <data name="PdfViewer.WholeWord" xml:space="preserve">
+    <value>Parola intera</value>
+  </data>
+  <data name="PdfViewer.CloseSearch" xml:space="preserve">
+    <value>Chiudi</value>
+  </data>
   <data name="PdfViewer.Page" xml:space="preserve">
     <value>Pagina</value>
   </data>

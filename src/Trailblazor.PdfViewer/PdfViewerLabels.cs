@@ -32,8 +32,8 @@ public sealed record PdfViewerLabels
     /// <see cref="TbStrings.PdfViewerNoDocument"/>.</summary>
     public string? NoDocument { get; init; }
 
-    /// <summary>Shown in the toolbar while a document opens, and names the progress indicator over the pages. Leave it
-    /// null for the app's text for <see cref="TbStrings.PdfViewerLoading"/>.</summary>
+    /// <summary>Shown in the toolbar while a document opens, and names the progress indicators over the pages
+    /// and in the find bar. Leave it null for the app's text for <see cref="TbStrings.PdfViewerLoading"/>.</summary>
     public string? Loading { get; init; }
 
     /// <summary>Shown in the toolbar after a document failed to open. Leave it null for the app's text for
@@ -87,14 +87,38 @@ public sealed record PdfViewerLabels
     /// <see cref="TbStrings.PdfViewerRegionResized"/>.</summary>
     public string? RegionResized { get; init; }
 
-    /// <summary>Announces a search's result, such as "{0} of {1}": {0} is the current match's position and {1} the
-    /// number of matches. Leave it null for the app's text for <see cref="TbStrings.PdfViewerSearchResult"/>.
-    /// </summary>
+    /// <summary>Announces a search's result and shows it in the find bar, such as "{0} of {1}": {0} is the current
+    /// match's position and {1} the number of matches. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerSearchResult"/>.</summary>
     public string? SearchResult { get; init; }
 
-    /// <summary>Announces a search that found nothing. Leave it null for the app's text for
-    /// <see cref="TbStrings.PdfViewerNoMatches"/>.</summary>
+    /// <summary>Announces a search that found nothing, and shows that in the find bar. Leave it null for the
+    /// app's text for <see cref="TbStrings.PdfViewerNoMatches"/>.</summary>
     public string? NoMatches { get; init; }
+
+    /// <summary>Names the toolbar's button that opens the find bar, the bar itself and its field. Leave it null
+    /// for the app's text for <see cref="TbStrings.PdfViewerSearch"/>.</summary>
+    public string? Search { get; init; }
+
+    /// <summary>Names the find bar's button that goes to the previous match. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerPreviousMatch"/>.</summary>
+    public string? PreviousMatch { get; init; }
+
+    /// <summary>Names the find bar's button that goes to the next match. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerNextMatch"/>.</summary>
+    public string? NextMatch { get; init; }
+
+    /// <summary>Names the find bar's button that makes the search tell capital letters from small ones. Leave it null
+    /// for the app's text for <see cref="TbStrings.PdfViewerMatchCase"/>.</summary>
+    public string? MatchCase { get; init; }
+
+    /// <summary>Names the find bar's button that finds whole words only. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerWholeWord"/>.</summary>
+    public string? WholeWord { get; init; }
+
+    /// <summary>Names the find bar's button that closes it. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerCloseSearch"/>.</summary>
+    public string? CloseSearch { get; init; }
 
     /// <summary>Names the toolbar's page field. Leave it null for the app's text for
     /// <see cref="TbStrings.PdfViewerPage"/>.</summary>

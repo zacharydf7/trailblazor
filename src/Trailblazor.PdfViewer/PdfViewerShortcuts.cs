@@ -7,9 +7,9 @@ namespace Trailblazor.PdfViewer;
 /// </summary>
 public sealed record PdfViewerShortcuts
 {
-    /// <summary>The defaults: N and P for pages, Mod with plus, minus and backslash for zoom, Mod+] to rotate, Mod+O
-    /// to open, Mod+S to download, Mod+P to print and D to draw a region. They act only while a document is open, except
-    /// Open.</summary>
+    /// <summary>The defaults: N and P for pages, Mod with plus, minus and backslash for zoom, Mod+] to rotate, Mod+F
+    /// to find text, Mod+O to open, Mod+S to download, Mod+P to print and D to draw a region. They act only while a
+    /// document is open, except Open.</summary>
     public static PdfViewerShortcuts Default { get; } = new();
 
     /// <summary>Goes to the next page. <c>"N"</c> by default.</summary>
@@ -30,6 +30,11 @@ public sealed record PdfViewerShortcuts
 
     /// <summary>Turns the pages clockwise. <c>"Mod+]"</c> by default.</summary>
     public string? Rotate { get; init; } = "Mod+]";
+
+    /// <summary>Opens the find bar, or selects its text if it's open, while <see cref="TbPdfViewer.ShowSearch"/> is on.
+    /// <c>"Mod+F"</c> by default, in place of the browser's own find, which sees only the text of the pages near the view.
+    /// </summary>
+    public string? Search { get; init; } = "Mod+F";
 
     /// <summary>Opens a PDF from the user's device, while <see cref="TbPdfViewer.ShowOpen"/> is on. <c>"Mod+O"</c> by
     /// default.</summary>

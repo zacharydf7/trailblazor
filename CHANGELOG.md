@@ -278,6 +278,9 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 - A `TbDataGrid` with `Items` and `Groups` starts on the `Page` it's given, such as one from a saved `GridState`. It could start on an earlier one, since it counted its pages without the group headings (#1171).
 - A `TbDataGrid` with `Items` whose filters or search leave it past its last page as it first renders raises `PageChanged` and `StateChanged` for the page it goes to. It used to change page without raising either (#1171).
 - A `TbDataGrid` whose `DataProvider` loads its groups keeps the `Page` it's given if the app renders again while the first groups load. It used to go to page 1 (#1171).
+- `TbPdfViewer` has a find bar, opened from its toolbar's new Find in document button, with Ctrl+F (Cmd+F) while focus is in the viewer, or by your code with `SearchOpen`. `ShowSearch="false"` leaves out the button, the bar and the shortcut, for an app with a search of its own. `PdfViewerShortcuts.Search` changes the key, so an app that gave Mod+F to another of the viewer's shortcuts must change one of the two. With a `TelemetryName`, each search from the bar counts as `search` (#1172).
+- `focus()` on a `<tb-pdf-viewer>` element moves focus to its scrolling area, where it used to do nothing (#1172).
+- A `TbHotkey` pressed in a text field with `UpdateDelay` runs after the field's value has updated. It used to run first, so its handler saw the old value (#1172).
 
 #### 2026-12-31
 

@@ -73,6 +73,8 @@ document. A file input, stream or other URL source, such as a `data:` URL, shows
 | `data-search-total` | How many matches the whole document has. Present only while `data-search-state` is `ready` |
 | `data-search-changes` | How many `tb-pdf-search-change` events the viewer has raised, starting at `0` |
 
+`focus()` on the element moves focus to its scrolling area, `.tb-pdf-viewport`, since the element itself takes no focus.
+
 ## Page: `.tb-pdf-page`
 
 | Attribute | Values |

@@ -1103,6 +1103,24 @@
   <data name="PdfViewer.NoMatches" xml:space="preserve">
     <value>无匹配项</value>
   </data>
+  <data name="PdfViewer.Search" xml:space="preserve">
+    <value>在文档中查找</value>
+  </data>
+  <data name="PdfViewer.PreviousMatch" xml:space="preserve">
+    <value>上一个匹配项</value>
+  </data>
+  <data name="PdfViewer.NextMatch" xml:space="preserve">
+    <value>下一个匹配项</value>
+  </data>
+  <data name="PdfViewer.MatchCase" xml:space="preserve">
+    <value>区分大小写</value>
+  </data>
+  <data name="PdfViewer.WholeWord" xml:space="preserve">
+    <value>全字匹配</value>
+  </data>
+  <data name="PdfViewer.CloseSearch" xml:space="preserve">
+    <value>关闭</value>
+  </data>
   <data name="PdfViewer.Page" xml:space="preserve">
     <value>页</value>
   </data>

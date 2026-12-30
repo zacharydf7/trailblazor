@@ -358,6 +358,19 @@ test.describe("search", () => {
     await expect(viewer.host.locator("[data-match-index]")).toHaveCount(0);
   });
 
+  test("search_ShouldResolveWithNoMatch_WhenDocumentClosesBeforeItsTurn", async ({ page }) => {
+    const viewer = await openViewer(page, { initialZoom: 1 }, "search");
+
+    const results = await viewer.host.evaluate(async (host: PdfViewerElement) => {
+      const searches = [host.search("gamma"), host.search("last")];
+      await host.close();
+      return Promise.all(searches);
+    });
+
+    const ended = { query: "", index: 0, total: 0, page: null };
+    expect(results).toEqual([ended, ended]);
+  });
+
   test("search_ShouldFindMatchOnPageFarFromView_WhenDocumentIsLong", async ({ page }) => {
     const viewer = await openViewer(page, {}, "thousand-pages");
 

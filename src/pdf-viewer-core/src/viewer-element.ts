@@ -559,6 +559,11 @@ export class PdfViewerElement extends HTMLElement {
     return this.#queueSearch(() => this.#step(-1));
   }
 
+  /** Focuses the scrolling area, since the element itself takes no focus. */
+  override focus(options?: FocusOptions): void {
+    this.#viewport?.focus(options);
+  }
+
   /** Ends the search at once, removing its highlights. */
   clearSearch(): void {
     this.#searchAbort?.abort();
@@ -1769,9 +1774,13 @@ export class PdfViewerElement extends HTMLElement {
       this.#endSearch();
       return noSearch;
     }
-    const session = await this.#requireSession();
+    const session = await this.#openedSession();
+    // The document may have closed while this waited, which also ended the search.
     if (signal.aborted) {
       return undefined;
+    }
+    if (session === undefined) {
+      throw new Error("No document is open.");
     }
     this.#resetSearch();
     this.dataset.searchState = "pending";

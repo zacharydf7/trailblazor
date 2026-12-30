@@ -266,6 +266,52 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task FindBar_ShouldShowTextOnAPageNotDrawnYet_WhenItsShortcutIsPressedAndEnterFollowsTheText(
+        string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync("documents/tagged-pages.pdf");
+        await Expect(_viewer.Page(9).Locator("canvas")).ToHaveCountAsync(0);
+        var pages = _page.Locator(".tb-pdf-viewport");
+        await pages.FocusAsync();
+
+        await _page.Keyboard.PressAsync("ControlOrMeta+f");
+        await Expect(_page.GetByRole(AriaRole.Searchbox, new() { Name = "Find in document" })).ToBeFocusedAsync();
+        await _page.Keyboard.TypeAsync("section 9");
+        await _page.Keyboard.PressAsync("Enter");
+
+        var count = _page.Locator("[data-part=search-count]");
+        await Expect(count).ToHaveTextAsync("1 of 1");
+        await _viewer.WaitForReadyAsync(9);
+        await Expect(_viewer.CurrentMatch).ToBeInViewportAsync();
+
+        await _page.Keyboard.PressAsync("Escape");
+        await Expect(count).ToHaveCountAsync(0);
+        await Expect(_viewer.Matches).ToHaveCountAsync(0);
+        await Expect(pages).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task FindBar_ShouldGoThroughTheMatches_WhenEnterAndShiftEnterArePressed(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync("documents/tagged-pages.pdf");
+        var count = _page.Locator("[data-part=search-count]");
+
+        await _page.GetByRole(AriaRole.Button, new() { Name = "Find in document" }).ClickAsync();
+        await _page.GetByRole(AriaRole.Searchbox, new() { Name = "Find in document" }).PressSequentiallyAsync("guide");
+        await Expect(count).ToHaveTextAsync("1 of 12");
+        await _page.Keyboard.PressAsync("Enter");
+        await Expect(count).ToHaveTextAsync("2 of 12");
+        await _page.Keyboard.PressAsync("Shift+Enter");
+        await Expect(count).ToHaveTextAsync("1 of 12");
+        await _page.Keyboard.PressAsync("Shift+Enter");
+
+        await Expect(count).ToHaveTextAsync("12 of 12");
+        await _viewer.WaitForReadyAsync(12);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ToolbarPageField_ShouldGoToThePage_WhenANumberIsTyped(string browser)
     {
         await StartAsync(browser);

@@ -1103,6 +1103,24 @@
   <data name="PdfViewer.NoMatches" xml:space="preserve">
     <value>一致する項目はありません</value>
   </data>
+  <data name="PdfViewer.Search" xml:space="preserve">
+    <value>文書内を検索</value>
+  </data>
+  <data name="PdfViewer.PreviousMatch" xml:space="preserve">
+    <value>前を検索</value>
+  </data>
+  <data name="PdfViewer.NextMatch" xml:space="preserve">
+    <value>次を検索</value>
+  </data>
+  <data name="PdfViewer.MatchCase" xml:space="preserve">
+    <value>大文字と小文字を区別</value>
+  </data>
+  <data name="PdfViewer.WholeWord" xml:space="preserve">
+    <value>単語単位</value>
+  </data>
+  <data name="PdfViewer.CloseSearch" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
   <data name="PdfViewer.Page" xml:space="preserve">
     <value>ページ</value>
   </data>

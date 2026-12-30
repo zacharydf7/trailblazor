@@ -1,9 +1,11 @@
 @page "/delayed-search"
 
-@* The search's delay outlasts any test, so a value that arrives came from Enter or leaving the field. The filter's
-   delay outlasts the gap between quick keystrokes, so it updates once. *@
+@* The search's delay outlasts any test, so a value that arrives came from Enter, the hotkey or leaving the field.
+   The filter's delay outlasts the gap between quick keystrokes, so it updates once. *@
 <TbTextField Label="Search" @bind-Value="_search" UpdateOnInput UpdateDelay="TimeSpan.FromMinutes(1)" />
 <output data-testid="search-echo">@_search</output>
+<TbHotkey Keys="Mod+S" OnPress="() => _saved = _search" />
+<output data-testid="saved-echo">@_saved</output>
 <TbTextField Label="Filter" @bind-Value="_filter" @bind-Value:after="() => _filterChanges++" UpdateOnInput
              UpdateDelay="TimeSpan.FromSeconds(1)" />
 <output data-testid="filter-echo">@_filter</output>
@@ -12,6 +14,7 @@
 
 @code {
     private string? _search;
+    private string? _saved;
     private string? _filter;
     private int _filterChanges;
 }

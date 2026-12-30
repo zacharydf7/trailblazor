@@ -1250,6 +1250,24 @@
   <data name="PdfViewer.NoMatches" xml:space="preserve">
     <value>Brak dopasowań</value>
   </data>
+  <data name="PdfViewer.Search" xml:space="preserve">
+    <value>Znajdź w dokumencie</value>
+  </data>
+  <data name="PdfViewer.PreviousMatch" xml:space="preserve">
+    <value>Poprzednie wystąpienie</value>
+  </data>
+  <data name="PdfViewer.NextMatch" xml:space="preserve">
+    <value>Następne wystąpienie</value>
+  </data>
+  <data name="PdfViewer.MatchCase" xml:space="preserve">
+    <value>Uwzględniaj wielkość liter</value>
+  </data>
+  <data name="PdfViewer.WholeWord" xml:space="preserve">
+    <value>Całe wyrazy</value>
+  </data>
+  <data name="PdfViewer.CloseSearch" xml:space="preserve">
+    <value>Zamknij</value>
+  </data>
   <data name="PdfViewer.Page" xml:space="preserve">
     <value>Strona</value>
   </data>

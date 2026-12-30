@@ -94,8 +94,8 @@
     public int? MaxLines { get; set; }
 
     /// <summary>With <see cref="UpdateOnInput"/>, waits until typing has paused this long before updating the value.
-    /// Enter in a single-line field, or leaving the field, updates it at once. The browser does the waiting, so the
-    /// server hears nothing until then.</summary>
+    /// Enter in a single-line field, leaving the field, or a <see cref="TbHotkey"/> pressed in it, updates it at once.
+    /// The browser does the waiting, so the server hears nothing until then.</summary>
     [Parameter]
     public TimeSpan? UpdateDelay { get; set; }
 

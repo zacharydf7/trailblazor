@@ -1181,6 +1181,24 @@
   <data name="PdfViewer.NoMatches" xml:space="preserve">
     <value>No hay coincidencias</value>
   </data>
+  <data name="PdfViewer.Search" xml:space="preserve">
+    <value>Buscar en el documento</value>
+  </data>
+  <data name="PdfViewer.PreviousMatch" xml:space="preserve">
+    <value>Coincidencia anterior</value>
+  </data>
+  <data name="PdfViewer.NextMatch" xml:space="preserve">
+    <value>Coincidencia siguiente</value>
+  </data>
+  <data name="PdfViewer.MatchCase" xml:space="preserve">
+    <value>Coincidir mayúsculas y minúsculas</value>
+  </data>
+  <data name="PdfViewer.WholeWord" xml:space="preserve">
+    <value>Palabra completa</value>
+  </data>
+  <data name="PdfViewer.CloseSearch" xml:space="preserve">
+    <value>Cerrar</value>
+  </data>
   <data name="PdfViewer.Page" xml:space="preserve">
     <value>Página</value>
   </data>

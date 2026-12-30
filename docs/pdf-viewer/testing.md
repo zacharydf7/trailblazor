@@ -108,8 +108,8 @@ await Expect(page.GetByText("Invoice total").OutsideViewers()).ToBeVisibleAsync(
   `var window = (await page.Tb().Dock("Documents").PopOutAsync("Viewer")).Page;`. Then make a
   `new TbPdfViewerLocator(window)` and call its `WaitForReadyAsync`. Press keys, resize the viewport and replace `print`
   in that window, not in the page that opened it.
-- **Search.** Start it as your application does, through its own controls and `PdfViewerController.SearchAsync`,
-  inside `RunAndWaitForSearchAsync`, which returns the result once the viewer has reported it. Then assert on
+- **Search.** Start it as a user does, from the find bar or your application's own controls, inside
+  `RunAndWaitForSearchAsync`, which returns the result once the viewer has reported it. Then assert on
   `viewer.CurrentMatch` if you need the highlight. The viewer turns or scrolls to the current match even when it's on a
   page far from the view, so its highlight can be found once the result is ready.
 - **Assertions on .NET state.** The DOM is right as soon as a gesture ends, and the change reaches .NET over the circuit

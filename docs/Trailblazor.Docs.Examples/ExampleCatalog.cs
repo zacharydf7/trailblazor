@@ -3696,10 +3696,11 @@ public static class ExampleCatalog
             Sections =
             [
                 new("reading", "Reading a document", "Give `Source` a URL and the viewer shows the document: every "
-                    + "page in one scrolling column, with a toolbar for pages, zoom, rotation, downloading and printing. "
-                    + "Only the pages near the view are drawn, so a long document scrolls smoothly.\n\n"
+                    + "page in one scrolling column, with a toolbar for pages, search, zoom, rotation, downloading and "
+                    + "printing. Only the pages near the view are drawn, so a long document scrolls smoothly.\n\n"
                     + "- The viewer fills its container, so give it or its container a height. That height includes "
-                    + "the toolbar, which wraps onto more rows on a narrow screen, so the pages get what's left. "
+                    + "the toolbar, which wraps onto more rows on a narrow screen, and the find bar while it's open, "
+                    + "so the pages get what's left. "
                     + "Without a height, the pages are `--tb-pdf-viewer-min-height` tall, 300 pixels by default, below "
                     + "the toolbar; to keep the pages one height on any screen, leave the height unset and set that "
                     + "property, as in `style=\"--tb-pdf-viewer-min-height: 480px\"`. Most examples here are "
@@ -3838,11 +3839,18 @@ public static class ExampleCatalog
                     + "or a passage to redact. A region only covers a passage on screen; to redact it, your server has "
                     + "to remove it from the file.",
                     typeof(PdfViewerCommentsExample)),
-                new("search", "Search", "`PdfViewerController.SearchAsync` searches every page, highlights the "
-                    + "matches and moves to the first one on or after the current page. `NextMatchAsync` and "
-                    + "`PreviousMatchAsync` move on, wrapping around, and `OnSearchChanged` reports each result.\n\n"
-                    + "Case is ignored unless `PdfSearchOptions.CaseSensitive` is set, and `WholeWord` skips matches "
-                    + "inside longer words. A page's text is read only once a search needs it.",
+                new("search", "Search", "The toolbar's Find in document button, or Mod+F while focus is in the viewer, "
+                    + "opens a find bar that searches every page's text, drawn or not. This example opens it from the start "
+                    + "with `@bind-SearchOpen`.\n\n"
+                    + "- Typing searches once it pauses, highlights the matches and shows the first one on or after "
+                    + "the current page. Enter goes to the next match and Shift+Enter to the previous one, wrapping "
+                    + "around, as do the bar's buttons.\n"
+                    + "- Case is ignored unless Match case is on, and Whole word skips matches inside longer words.\n"
+                    + "- The bar stays open when another document opens, and searches it for the same text.\n"
+                    + "- Escape or Close ends the search and gives focus to the pages, at the match.\n"
+                    + "- With the toolbar hidden, set `SearchOpen` from a button of your own; Mod+F still works.\n"
+                    + "- `ShowSearch=\"false\"` takes away the button, the bar and the shortcut, for [a search of your "
+                    + "own](components/pdf-viewer#own-search).",
                     typeof(PdfViewerSearchExample)),
                 new("links", "Links and notes", "The document's links are real links over its pages, and its notes "
                     + "show their text. Choose \"Trail sections, page 2\" in this guide to go to its page, where the "
@@ -3881,8 +3889,8 @@ public static class ExampleCatalog
                     + "panel](components/pdf-viewer#own-page-panel).",
                     typeof(PdfViewerPanelExample)),
                 new("features", "Choosing features", "These parameters choose the toolbar's features. `ShowDownload`, "
-                    + "`ShowOpen`, `ShowPrint` and `ShowPageColors` also turn their keyboard shortcuts on and off, "
-                    + "while hiding the toolbar leaves every shortcut working. The controller's methods still work "
+                    + "`ShowOpen`, `ShowPrint`, `ShowSearch` and `ShowPageColors` also turn their keyboard shortcuts on "
+                    + "and off, while hiding the toolbar leaves every shortcut working. The controller's methods still work "
                     + "with a feature off."
                     + "\n\n"
                     + "| Parameter | Default | What it offers |\n"
@@ -3894,6 +3902,7 @@ public static class ExampleCatalog
                     + "| `ShowPrint` | On | A button that prints the document; see Printing. |\n"
                     + "| `ShowSidePanel` | On | A button that opens a side panel of page thumbnails and the document's "
                     + "outline; see Pages and outline. |\n"
+                    + "| `ShowSearch` | On | A button that opens a bar to find text in the document; see Search. |\n"
                     + "| `ShowPageColors` | On | A button that shows the pages as light text on dark paper; see Dark "
                     + "pages. |\n\n"
                     + "The zoom menu offers fit width, fit page and preset levels from 50% to 400%, and shows any other "
@@ -3945,6 +3954,7 @@ public static class ExampleCatalog
                     + "| Zoom out | `ZoomOut` | Mod+- |\n"
                     + "| Fit width | `FitWidth` | Mod+\\ |\n"
                     + "| Rotate clockwise | `Rotate` | Mod+] |\n"
+                    + "| Find in the document, with `ShowSearch` | `Search` | Mod+F |\n"
                     + "| Open a PDF, with `ShowOpen` | `Open` | Mod+O |\n"
                     + "| Download, with `ShowDownload` | `Download` | Mod+S |\n"
                     + "| Print, with `ShowPrint` | `Print` | Mod+P |\n"
@@ -3980,8 +3990,17 @@ public static class ExampleCatalog
                     + "its keyboard shortcuts still work. So do the controller's methods, such as `GoToPageAsync`, "
                     + "`SetZoomAsync` and `DownloadAsync`. `OnDocumentLoaded` and `OnPageChanged` give the page count "
                     + "and the current page, and `OnZoomChanged` the zoom, which `PdfViewerController.Zoom` and "
-                    + "`ZoomMode` also hold.",
+                    + "`ZoomMode` also hold. To open the find bar from a button of your own, set `SearchOpen`, bound "
+                    + "with `@bind-SearchOpen`.",
                     typeof(PdfViewerToolbarExample)),
+                new("own-search", "Your own search", "`PdfViewerController.SearchAsync` searches every page, "
+                    + "highlights the matches and moves to the first one on or after the current page. "
+                    + "`NextMatchAsync` and `PreviousMatchAsync` move on, wrapping around, and `OnSearchChanged` "
+                    + "reports each result. Set `ShowSearch=\"false\"`, so the viewer doesn't offer its find bar "
+                    + "beside yours and Mod+F stays the browser's.\n\n"
+                    + "`PdfSearchOptions.CaseSensitive` and `WholeWord` narrow the matches. A page's text is read only "
+                    + "once a search needs it.",
+                    typeof(PdfViewerOwnSearchExample)),
                 new("own-page-panel", "Your own page panel", "`PdfViewerController` gives the images for a page panel "
                     + "of your own, as addresses for an `img`. The browser draws each one and keeps it until the "
                     + "document closes, so no image crosses a Blazor Server circuit.\n\n"
@@ -4045,8 +4064,12 @@ public static class ExampleCatalog
             Anatomy = """
                 <div class="tb-pdf-root">                         the component's element, which takes class and style
                     <div class="tb-pdf-toolbar" role="toolbar">   unless ShowToolbar is false
-                        the side panel button, page buttons, the page field, zoom buttons and menu, rotate, dark
-                        pages, open, download and print
+                        the side panel and find buttons, page buttons, the page field, zoom buttons and menu, rotate,
+                        dark pages, open, download and print
+                    <div class="tb-pdf-search" data-part="search" role="group">   while the find bar is open
+                        <div data-part="search-field">            a search field
+                        <span data-part="search-count">           "2 of 17" or "No matches"
+                        previous and next match, match case, whole word and close
                     <input type="file" data-part="open-input" hidden>   with ShowOpen
                     <dialog data-part="dialog"> "Password needed"  while a document waits for its password
                         <form data-part="password">                the field, Cancel and Open
@@ -4073,11 +4096,15 @@ public static class ExampleCatalog
                 """,
             Keyboard =
             [
-                new(["Tab"], "Reaches the toolbar, then the side panel while it's open (its tabs, then each "
-                    + "thumbnail shown or the outline tree), then the scrolling area, then each link and note on a page "
-                    + "in turn and its regions as one stop. The toolbar is one stop: Left and Right move between its controls, "
-                    + "and Home and End go to the first or last."),
+                new(["Tab"], "Reaches the toolbar; the find bar's field and buttons, while it's open; the side panel, "
+                    + "while it's open (its tabs, then each thumbnail shown or the outline tree); the scrolling area; "
+                    + "then each link and note on a page in turn, and its regions as one stop. The toolbar is one stop: "
+                    + "Left and Right move between its controls, and Home and End go to the first or last."),
                 new(["Page Down", "Page Up"], "Moves between thumbnails.") { When = "In the side panel's Pages tab" },
+                new(["Enter", "Shift+Enter"], "Goes to the next or previous match. If the text hasn't been searched for "
+                    + "yet, searches for it instead.") { When = "In the find bar's field" },
+                new(["Escape"], "Closes the find bar, ends the search and moves focus to the pages.")
+                    { When = "In the find bar" },
                 new(["Enter"], "Follows the focused link: to its page, or to a web address in a new tab.")
                     { When = "On a link in the document" },
                 new(["Enter", "Space"], "Keeps the note's text open after focus leaves it, or stops keeping it "
@@ -4111,6 +4138,9 @@ public static class ExampleCatalog
                 new(["Ctrl+\\"], "Fits the page's width to the viewer.")
                     { When = "With focus in the viewer; ⌘ on Apple devices" },
                 new(["Ctrl+]"], "Turns the pages clockwise.") { When = "With focus in the viewer; ⌘ on Apple devices" },
+                new(["Ctrl+F"], "Opens the find bar, or selects its text if it's open, in place of the browser's own "
+                    + "find.")
+                    { When = "With `ShowSearch` on, as by default, and focus in the viewer; ⌘ on Apple devices" },
                 new(["Ctrl+O"], "Opens a PDF from the user's device.")
                     { When = "With `ShowOpen` on and focus in the viewer; ⌘ on Apple devices" },
                 new(["Ctrl+S"], "Downloads the document.")
@@ -4154,6 +4184,11 @@ public static class ExampleCatalog
                     + "`Labels.Pages`, `Outline` and `SidePanel` rename them.",
                 "In the toolbar, the page field is named \"Page\" and the zoom menu \"Zoom\", and each button by "
                     + "what it does, such as \"Next page\". The Dark pages button says whether it's pressed.",
+                "The find bar is a group named \"Find in document\", and so are its field and the toolbar button that "
+                    + "opens it. Its buttons are \"Previous match\", \"Next match\", \"Match case\", \"Whole word\" and "
+                    + "\"Close\". The toolbar button, Match case and Whole word say whether they're pressed. "
+                    + "`Labels.Search`, `PreviousMatch`, `NextMatch`, `MatchCase`, `WholeWord` and `CloseSearch` rename "
+                    + "them.",
                 "`Labels` changes every word the viewer shows and says. Any it leaves null come from the app's text "
                     + "for the `TbStrings.PdfViewer*` keys, which [Trailblazor's translations](guides/localization) cover.",
             ],
@@ -4161,8 +4196,8 @@ public static class ExampleCatalog
             [
                 "A polite live region announces each change of page, such as \"Page 3 of 12\", once scrolling rests "
                     + "on it.",
-                "It also announces a search's result, such as \"4 of 17\" or \"No matches\", and where a key moved "
-                    + "or resized a region.",
+                "It also announces a search's result, such as \"4 of 17\" or \"No matches\", from the find bar or "
+                    + "your code, and where a key moved or resized a region.",
                 "A click that picks up a region, a handle or a rectangle's first corner announces \"Click where it "
                     + "goes, or press Escape to cancel.\" Putting it down, and letting it go, announce nothing. "
                     + "`Labels.Placing` rewords it.",
@@ -4241,7 +4276,7 @@ public static class ExampleCatalog
             BeforeInteractive =
             [
                 "On a static page, and while a page prerenders, it shows a link to the document, \"Open the PDF\", "
-                    + "for a relative or http(s) URL source, and no toolbar. A file input or stream source shows "
+                    + "for a relative or http(s) URL source, and no toolbar or find bar. A file input or stream source shows "
                     + "nothing until the page is interactive. Once it is, the viewer replaces the link.",
             ],
             Notes =
@@ -4306,10 +4341,10 @@ public static class ExampleCatalog
                 new("Touch and pen are tested with browser emulation, not on real phones and tablets."),
                 new("At high zoom, a page too big for one sharp canvas shows slightly soft while it scrolls; the part in "
                     + "view sharpens once scrolling stops."),
-                new("The area around the pages and the toolbar follow the app's theme, dark mode included. The pages "
-                    + "keep the document's own colors unless `PageColors` or the Dark pages button changes them. In a "
-                    + "right-to-left page, the toolbar follows the page's direction and the document area stays left "
-                    + "to right, since a PDF's pages are fixed shapes."),
+                new("The area around the pages, the toolbar and the find bar follow the app's theme, dark mode "
+                    + "included. The pages keep the document's own colors unless `PageColors` or the Dark pages button "
+                    + "changes them. In a right-to-left page, the toolbar and the find bar follow the page's direction "
+                    + "and the document area stays left to right, since a PDF's pages are fixed shapes."),
                 new("To restyle one viewer, give it a `class` or `style`. Its own custom properties are "
                     + "`--tb-pdf-viewer-background`, `--tb-pdf-viewer-min-height` for the pages' height when the "
                     + "viewer has no height of its own (300px), set on the viewer or a container, "
@@ -4322,7 +4357,7 @@ public static class ExampleCatalog
                     + "`CssClass` and `Style` of its own, and drawn regions take `PdfDrawDefaults.Style`."),
             ],
             Target = new("region", "Trail guide"),
-            Blocks = ["tb-pdf-viewer", "tb-pdf-toolbar"],
+            Blocks = ["tb-pdf-viewer", "tb-pdf-toolbar", "tb-pdf-search"],
             Scenario = new("regions", "it chooses the draw tool, draws a box on the first page and checks that the "
                 + "app keeps it. Its bUnit test draws through the fake viewer, which stands in for the browser's."),
             DataParts =
@@ -4333,6 +4368,12 @@ public static class ExampleCatalog
                 new("loading", "The progress indicator over the pages while a document opens. It stays hidden for the "
                     + "first 0.4 seconds."),
                 new("zoom", "The toolbar's zoom menu."),
+                new("search", "The find bar, while it's open."),
+                new("search-field", "The box around the find bar's field."),
+                new("search-count", "Which match is current and how many there are, or \"No matches\"; empty until the "
+                    + "text in the field has been searched for."),
+                new("searching", "The progress indicator in the find bar while a search runs. It stays hidden for the "
+                    + "first 0.4 seconds."),
                 new("open-input", "The hidden file input the Open button clicks, with `ShowOpen`."),
                 new("side-panel", "The side panel, while it's open and a document is showing."),
                 new("thumbnail", "A page's thumbnail button in the side panel, with `data-page-number`; only those "
@@ -4368,6 +4409,9 @@ public static class ExampleCatalog
                     + "`data-page-state=\"rendered\"`.",
                 "The toolbar is built from Trailblazor's components, so `Tb()` reaches its parts in both kits: "
                     + "`NumberField(\"Page\")`, `Select(\"Zoom\")`, and buttons by name, such as \"Download\".",
+                "`Tb().TextField(\"Find in document\").EnterAsync(\"water\")` searches from the open find bar in both kits; "
+                    + "in bUnit, it searches the fake's `PageText`. Then click \"Next match\" to move on. In Playwright, "
+                    + "wrap each step in `TbPdfViewerLocator.RunAndWaitForSearchAsync`, which waits for the result.",
                 "In bUnit, a download shows as a `DownloadAsync` entry in `FakePdfViewer.Commands`; in Playwright, "
                     + "wait for the browser's download event. A shortcut acts only while focus is in the viewer, so "
                     + "focus it before pressing keys.",
@@ -4423,14 +4467,15 @@ public static class ExampleCatalog
                     + "and `trailblazor.control.used` for each document it opens (`open`), page change (`page`), "
                     + "zoom from the toolbar, a shortcut, Ctrl+wheel or a pinch (`zoom`, once a wheel gesture rests, "
                     + "trackpad pinches included, or once one of a touch pinch's fingers lifts), download or print "
-                    + "from the toolbar or a shortcut (`download`, `print`), "
-                    + "time the side panel opens from the toolbar (`side_panel`), switch of dark pages from the "
-                    + "toolbar or a shortcut (`dark_pages`) and region the user draws (`draw`), "
-                    + "moves (`move`), resizes (`resize`) or deletes (`delete`).",
+                    + "from the toolbar or a shortcut (`download`, `print`), time the side panel opens from the toolbar "
+                    + "(`side_panel`), search from the find bar (`search`, for new text or a changed option, not for "
+                    + "moving between matches), switch of dark pages from the toolbar or a shortcut (`dark_pages`) and "
+                    + "region the user draws (`draw`), moves (`move`), resizes (`resize`) or deletes (`delete`).",
                 "Each document's load is timed in `trailblazor.load.duration`, in a span, and a document that can't "
                     + "open counts in `trailblazor.control.failed`, with the action `load` and its error code. "
                     + "The load's time includes any wait for a password, and a password that's given up counts as "
-                    + "failed with `password-required`. Nothing in a document, no URL and no password is recorded.",
+                    + "failed with `password-required`. Nothing in a document, no URL, no password and no searched "
+                    + "text is recorded.",
             ],
         },
         new("watermark", "Watermark", ExampleCategory.Content,
@@ -11886,8 +11931,9 @@ public static class ExampleCatalog
                     + "its text so typing replaces it."),
                 new("`Clearable` on a number needs a nullable type, such as `int?`."),
                 new("With `UpdateDelay`, the browser waits for typing to pause, so the server hears nothing while the "
-                    + "user types. Enter in a single-line field, or leaving the field, updates the value at once. A "
-                    + "`Clearable` field's clear button follows the value, so it shows or goes once typing pauses."),
+                    + "user types. Enter in a single-line field, leaving the field, or a hotkey pressed in it, updates "
+                    + "the value at once. A `Clearable` field's clear button follows the value, so it shows or goes once typing "
+                    + "pauses."),
                 new("`MaxLines` needs a browser with CSS `field-sizing`."),
                 new("With a `Mask` or `Masks`, empty slots make the field invalid unless they're optional, the "
                     + "placeholder shows the (first) pattern, and patterns whose slots are all `0`, or a token with "
@@ -11943,7 +11989,7 @@ public static class ExampleCatalog
                     + "`TextField(row.GetByLabel(\"Name\"))`, or a function in bUnit, as "
                     + "`TextField(() => cut.Find(\"#name\"))`.",
                 "A field with `UpdateDelay` takes its value once typing pauses, so assert with Playwright's "
-                    + "`Expect`, which waits, or press Enter to update it at once.",
+                    + "`Expect`, which waits, or press Enter or a hotkey to update it at once.",
                 "In bUnit, which runs no browser, a field with `UpdateDelay` takes its value on each input, so "
                     + "there's nothing to wait for.",
                 "`ShowPasswordAsync()` and `HidePasswordAsync()` press a `Revealable` field's button, and "
