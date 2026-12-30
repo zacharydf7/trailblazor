@@ -237,6 +237,8 @@ Trailblazor.CalendarLabels.Chosen.get -> string?
 Trailblazor.CalendarLabels.Chosen.init -> void
 Trailblazor.CalendarLabels.End.get -> string?
 Trailblazor.CalendarLabels.End.init -> void
+Trailblazor.CalendarLabels.EndBeforeStart.get -> string?
+Trailblazor.CalendarLabels.EndBeforeStart.init -> void
 Trailblazor.CalendarLabels.Equals(Trailblazor.CalendarLabels? other) -> bool
 Trailblazor.CalendarLabels.InRange.get -> string?
 Trailblazor.CalendarLabels.InRange.init -> void
@@ -266,6 +268,8 @@ Trailblazor.CalendarLabels.TooLong.get -> string?
 Trailblazor.CalendarLabels.TooLong.init -> void
 Trailblazor.CalendarLabels.TooShort.get -> string?
 Trailblazor.CalendarLabels.TooShort.init -> void
+Trailblazor.CalendarLabels.Unavailable.get -> string?
+Trailblazor.CalendarLabels.Unavailable.init -> void
 Trailblazor.CalendarLabels.Week.get -> string?
 Trailblazor.CalendarLabels.Week.init -> void
 Trailblazor.CalendarLabels.WeekNumber.get -> string?
@@ -320,6 +324,8 @@ Trailblazor.CascaderLabels.<Clone>$() -> Trailblazor.CascaderLabels!
 Trailblazor.CascaderLabels.CascaderLabels() -> void
 Trailblazor.CascaderLabels.Clear.get -> string?
 Trailblazor.CascaderLabels.Clear.init -> void
+Trailblazor.CascaderLabels.Empty.get -> string?
+Trailblazor.CascaderLabels.Empty.init -> void
 Trailblazor.CascaderLabels.Equals(Trailblazor.CascaderLabels? other) -> bool
 Trailblazor.CascaderLabels.More.get -> string?
 Trailblazor.CascaderLabels.More.init -> void
@@ -460,6 +466,8 @@ Trailblazor.ChatLabels.Attach.init -> void
 Trailblazor.ChatLabels.Attachments.get -> string?
 Trailblazor.ChatLabels.Attachments.init -> void
 Trailblazor.ChatLabels.ChatLabels() -> void
+Trailblazor.ChatLabels.Code.get -> string?
+Trailblazor.ChatLabels.Code.init -> void
 Trailblazor.ChatLabels.Equals(Trailblazor.ChatLabels? other) -> bool
 Trailblazor.ChatLabels.Message.get -> string?
 Trailblazor.ChatLabels.Message.init -> void
@@ -483,6 +491,8 @@ Trailblazor.ChatLabels.Stop.get -> string?
 Trailblazor.ChatLabels.Stop.init -> void
 Trailblazor.ChatLabels.Suggestions.get -> string?
 Trailblazor.ChatLabels.Suggestions.init -> void
+Trailblazor.ChatLabels.Table.get -> string?
+Trailblazor.ChatLabels.Table.init -> void
 Trailblazor.ChatLabels.Typing.get -> string?
 Trailblazor.ChatLabels.Typing.init -> void
 Trailblazor.ChatLabels.TypingMany.get -> string?
@@ -603,6 +613,10 @@ Trailblazor.CommandPaletteLabels.NoResults.get -> string?
 Trailblazor.CommandPaletteLabels.NoResults.init -> void
 Trailblazor.CommandPaletteLabels.Results.get -> string?
 Trailblazor.CommandPaletteLabels.Results.init -> void
+Trailblazor.CommandPaletteLabels.SearchFailed.get -> string?
+Trailblazor.CommandPaletteLabels.SearchFailed.init -> void
+Trailblazor.CommandPaletteLabels.Searching.get -> string?
+Trailblazor.CommandPaletteLabels.Searching.init -> void
 Trailblazor.CommandPaletteLabels.Shortcut.get -> string?
 Trailblazor.CommandPaletteLabels.Shortcut.init -> void
 Trailblazor.ComparisonLabels
@@ -802,6 +816,8 @@ Trailblazor.DataGridLabels.FilterAny.get -> string?
 Trailblazor.DataGridLabels.FilterAny.init -> void
 Trailblazor.DataGridLabels.FilterApply.get -> string?
 Trailblazor.DataGridLabels.FilterApply.init -> void
+Trailblazor.DataGridLabels.FilterBlank.get -> string?
+Trailblazor.DataGridLabels.FilterBlank.init -> void
 Trailblazor.DataGridLabels.FilterClear.get -> string?
 Trailblazor.DataGridLabels.FilterClear.init -> void
 Trailblazor.DataGridLabels.FilterCondition.get -> string?
@@ -928,6 +944,8 @@ Trailblazor.DataGridLabels.RowActions.get -> string?
 Trailblazor.DataGridLabels.RowActions.init -> void
 Trailblazor.DataGridLabels.RowAdded.get -> string?
 Trailblazor.DataGridLabels.RowAdded.init -> void
+Trailblazor.DataGridLabels.RowAddedHidden.get -> string?
+Trailblazor.DataGridLabels.RowAddedHidden.init -> void
 Trailblazor.DataGridLabels.RowDeleted.get -> string?
 Trailblazor.DataGridLabels.RowDeleted.init -> void
 Trailblazor.DataGridLabels.RowHandles.get -> Trailblazor.SortableLabels!
@@ -1081,6 +1099,8 @@ Trailblazor.DateTimePickerLabels.Clear.init -> void
 Trailblazor.DateTimePickerLabels.Date.get -> string?
 Trailblazor.DateTimePickerLabels.Date.init -> void
 Trailblazor.DateTimePickerLabels.DateTimePickerLabels() -> void
+Trailblazor.DateTimePickerLabels.EmptyTimes.get -> string?
+Trailblazor.DateTimePickerLabels.EmptyTimes.init -> void
 Trailblazor.DateTimePickerLabels.Equals(Trailblazor.DateTimePickerLabels? other) -> bool
 Trailblazor.DateTimePickerLabels.Open.get -> string?
 Trailblazor.DateTimePickerLabels.Open.init -> void
@@ -1092,6 +1112,8 @@ Trailblazor.DateTimePickerLabels.Time.get -> string?
 Trailblazor.DateTimePickerLabels.Time.init -> void
 Trailblazor.DateTimePickerLabels.Unavailable.get -> string?
 Trailblazor.DateTimePickerLabels.Unavailable.init -> void
+Trailblazor.DateTimePickerLabels.UnavailableTime.get -> string?
+Trailblazor.DateTimePickerLabels.UnavailableTime.init -> void
 Trailblazor.Density
 Trailblazor.Density.Comfortable = 0 -> Trailblazor.Density
 Trailblazor.Density.Compact = 1 -> Trailblazor.Density
@@ -1568,6 +1590,8 @@ Trailblazor.DurationFieldLabels.AtLeast.get -> string?
 Trailblazor.DurationFieldLabels.AtLeast.init -> void
 Trailblazor.DurationFieldLabels.AtMost.get -> string?
 Trailblazor.DurationFieldLabels.AtMost.init -> void
+Trailblazor.DurationFieldLabels.Clear.get -> string?
+Trailblazor.DurationFieldLabels.Clear.init -> void
 Trailblazor.DurationFieldLabels.DurationFieldLabels() -> void
 Trailblazor.DurationFieldLabels.Equals(Trailblazor.DurationFieldLabels? other) -> bool
 Trailblazor.DurationFieldLabels.NotADuration.get -> string?
@@ -2017,6 +2041,7 @@ Trailblazor.IBrowserService.ScrollToTopAsync(Microsoft.AspNetCore.Components.Ele
 Trailblazor.IDialogService
 Trailblazor.IDialogService.AlertAsync(string! title, Microsoft.AspNetCore.Components.RenderFragment! message, string? okText = null, Trailblazor.Tone tone = Trailblazor.Tone.Info, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task!
 Trailblazor.IDialogService.AlertAsync(string! title, string! message, string? okText = null, Trailblazor.Tone tone = Trailblazor.Tone.Info, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task!
+Trailblazor.IDialogService.AskAsync(string! title, Microsoft.AspNetCore.Components.RenderFragment! message, string! confirmText, string! denyText, string? cancelText = null, Trailblazor.Tone tone = Trailblazor.Tone.Primary, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<bool?>!
 Trailblazor.IDialogService.AskAsync(string! title, string! message, string! confirmText, string! denyText, string? cancelText = null, Trailblazor.Tone tone = Trailblazor.Tone.Primary, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<bool?>!
 Trailblazor.IDialogService.CloseAllAsync() -> System.Threading.Tasks.Task!
 Trailblazor.IDialogService.ConfirmAsync(string! title, Microsoft.AspNetCore.Components.RenderFragment! message, string? confirmText = null, string? cancelText = null, Trailblazor.Tone tone = Trailblazor.Tone.Primary, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<bool>!
@@ -2024,6 +2049,7 @@ Trailblazor.IDialogService.ConfirmAsync(string! title, string! message, string? 
 Trailblazor.IDialogService.HasOpenDialogs.get -> bool
 Trailblazor.IDialogService.OpenDialogs.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.DialogReference!>!
 Trailblazor.IDialogService.PromptAsync(string! title, string! label, string? initial = null, System.Func<string!, string?>? validate = null, string? confirmText = null, string? cancelText = null, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<string?>!
+Trailblazor.IDialogService.PromptAsync(string! title, string! label, string? initial, System.Func<string!, System.Threading.CancellationToken, System.Threading.Tasks.Task<string?>!>! validateAsync, string? confirmText = null, string? cancelText = null, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<string?>!
 Trailblazor.IDialogService.Show<TDialog, TResult>(string? title = null, System.Action<Trailblazor.DialogParameters<TDialog!>!>? parameters = null, Trailblazor.DialogOptions? options = null) -> Trailblazor.DialogReference<TResult>!
 Trailblazor.IDialogService.Show<TDialog>(string? title = null, System.Action<Trailblazor.DialogParameters<TDialog!>!>? parameters = null, Trailblazor.DialogOptions? options = null) -> Trailblazor.DialogReference<bool>!
 Trailblazor.IDialogService.ShowAsync<TDialog, TResult>(string? title = null, System.Action<Trailblazor.DialogParameters<TDialog!>!>? parameters = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<Trailblazor.DialogResult<TResult>!>!
@@ -2374,6 +2400,8 @@ Trailblazor.ListBoxLabels.Filter.init -> void
 Trailblazor.ListBoxLabels.ListBoxLabels() -> void
 Trailblazor.ListBoxLabels.NoResults.get -> string?
 Trailblazor.ListBoxLabels.NoResults.init -> void
+Trailblazor.ListBoxLabels.Results.get -> string?
+Trailblazor.ListBoxLabels.Results.init -> void
 Trailblazor.ListBoxLabels.SelectedCount.get -> string?
 Trailblazor.ListBoxLabels.SelectedCount.init -> void
 Trailblazor.MarkdownEditorLabels
@@ -2406,6 +2434,8 @@ Trailblazor.MarkdownEditorLabels.Quote.get -> string?
 Trailblazor.MarkdownEditorLabels.Quote.init -> void
 Trailblazor.MarkdownEditorLabels.Strikethrough.get -> string?
 Trailblazor.MarkdownEditorLabels.Strikethrough.init -> void
+Trailblazor.MarkdownEditorLabels.Table.get -> string?
+Trailblazor.MarkdownEditorLabels.Table.init -> void
 Trailblazor.MarkdownEditorLabels.Toolbar.get -> string?
 Trailblazor.MarkdownEditorLabels.Toolbar.init -> void
 Trailblazor.MarkdownPreview
@@ -2501,6 +2531,16 @@ Trailblazor.ModelFieldContext.Name.get -> string!
 Trailblazor.ModelFieldContext.Name.init -> void
 Trailblazor.ModelFieldContext.ReadOnly.get -> bool
 Trailblazor.ModelFieldContext.ReadOnly.init -> void
+Trailblazor.ModelFieldsLabels
+Trailblazor.ModelFieldsLabels.<Clone>$() -> Trailblazor.ModelFieldsLabels!
+Trailblazor.ModelFieldsLabels.Equals(Trailblazor.ModelFieldsLabels? other) -> bool
+Trailblazor.ModelFieldsLabels.ItemCount.get -> string?
+Trailblazor.ModelFieldsLabels.ItemCount.init -> void
+Trailblazor.ModelFieldsLabels.ModelFieldsLabels() -> void
+Trailblazor.ModelFieldsLabels.No.get -> string?
+Trailblazor.ModelFieldsLabels.No.init -> void
+Trailblazor.ModelFieldsLabels.Yes.get -> string?
+Trailblazor.ModelFieldsLabels.Yes.init -> void
 Trailblazor.MoveCheck
 Trailblazor.MoveCheck.<Clone>$() -> Trailblazor.MoveCheck!
 Trailblazor.MoveCheck.Allowed.get -> bool
@@ -2641,6 +2681,7 @@ Trailblazor.PressedLook.Default = 0 -> Trailblazor.PressedLook
 Trailblazor.PressedLook.Quiet = 1 -> Trailblazor.PressedLook
 Trailblazor.PropertyEditorContext
 Trailblazor.PropertyEditorContext.Description.get -> string?
+Trailblazor.PropertyEditorContext.Error.get -> string?
 Trailblazor.PropertyEditorContext.Label.get -> string!
 Trailblazor.PropertyEditorContext.Name.get -> string!
 Trailblazor.PropertyEditorContext.ReadOnly.get -> bool
@@ -2663,16 +2704,36 @@ Trailblazor.PropertyGridField.IsColor.get -> bool
 Trailblazor.PropertyGridField.IsColor.init -> void
 Trailblazor.PropertyGridField.Label.get -> string?
 Trailblazor.PropertyGridField.Label.init -> void
+Trailblazor.PropertyGridField.Lines.get -> int
+Trailblazor.PropertyGridField.Lines.init -> void
+Trailblazor.PropertyGridField.Max.get -> decimal?
+Trailblazor.PropertyGridField.Max.init -> void
+Trailblazor.PropertyGridField.Min.get -> decimal?
+Trailblazor.PropertyGridField.Min.init -> void
 Trailblazor.PropertyGridField.Name.get -> string!
 Trailblazor.PropertyGridField.Name.init -> void
+Trailblazor.PropertyGridField.Placeholder.get -> string?
+Trailblazor.PropertyGridField.Placeholder.init -> void
 Trailblazor.PropertyGridField.PropertyGridField() -> void
+Trailblazor.PropertyGridField.Required.get -> bool
+Trailblazor.PropertyGridField.Required.init -> void
+Trailblazor.PropertyGridField.RequiredMessage.get -> string?
+Trailblazor.PropertyGridField.RequiredMessage.init -> void
 Trailblazor.PropertyGridField.Set.get -> System.Action<object?>?
 Trailblazor.PropertyGridField.Set.init -> void
+Trailblazor.PropertyGridField.TextType.get -> Trailblazor.TextFieldType
+Trailblazor.PropertyGridField.TextType.init -> void
 Trailblazor.PropertyGridField.Type.get -> System.Type!
 Trailblazor.PropertyGridField.Type.init -> void
+Trailblazor.PropertyGridField.Validate.get -> System.Func<object?, string?>?
+Trailblazor.PropertyGridField.Validate.init -> void
 Trailblazor.PropertyGridLabels
 Trailblazor.PropertyGridLabels.<Clone>$() -> Trailblazor.PropertyGridLabels!
 Trailblazor.PropertyGridLabels.Equals(Trailblazor.PropertyGridLabels? other) -> bool
+Trailblazor.PropertyGridLabels.ItemCount.get -> string?
+Trailblazor.PropertyGridLabels.ItemCount.init -> void
+Trailblazor.PropertyGridLabels.No.get -> string?
+Trailblazor.PropertyGridLabels.No.init -> void
 Trailblazor.PropertyGridLabels.NoResults.get -> string?
 Trailblazor.PropertyGridLabels.NoResults.init -> void
 Trailblazor.PropertyGridLabels.PropertyGridLabels() -> void
@@ -2680,6 +2741,8 @@ Trailblazor.PropertyGridLabels.Results.get -> string?
 Trailblazor.PropertyGridLabels.Results.init -> void
 Trailblazor.PropertyGridLabels.Search.get -> string?
 Trailblazor.PropertyGridLabels.Search.init -> void
+Trailblazor.PropertyGridLabels.Yes.get -> string?
+Trailblazor.PropertyGridLabels.Yes.init -> void
 Trailblazor.QrErrorCorrection
 Trailblazor.QrErrorCorrection.High = 3 -> Trailblazor.QrErrorCorrection
 Trailblazor.QrErrorCorrection.Low = 0 -> Trailblazor.QrErrorCorrection
@@ -2712,6 +2775,8 @@ Trailblazor.QueryBuilderLabels.Group.get -> string?
 Trailblazor.QueryBuilderLabels.Group.init -> void
 Trailblazor.QueryBuilderLabels.Match.get -> string?
 Trailblazor.QueryBuilderLabels.Match.init -> void
+Trailblazor.QueryBuilderLabels.MissingField.get -> string?
+Trailblazor.QueryBuilderLabels.MissingField.init -> void
 Trailblazor.QueryBuilderLabels.No.get -> string?
 Trailblazor.QueryBuilderLabels.No.init -> void
 Trailblazor.QueryBuilderLabels.Not.get -> string?
@@ -2742,6 +2807,8 @@ Trailblazor.QueryChoice.Value.get -> object!
 Trailblazor.QueryChoice.Value.init -> void
 Trailblazor.QueryField
 Trailblazor.QueryField.<Clone>$() -> Trailblazor.QueryField!
+Trailblazor.QueryField.CanBeEmpty.get -> bool
+Trailblazor.QueryField.CanBeEmpty.init -> void
 Trailblazor.QueryField.Choices.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.QueryChoice!>!
 Trailblazor.QueryField.Choices.init -> void
 Trailblazor.QueryField.Deconstruct(out string! Key, out string! Label, out Trailblazor.QueryFieldKind Kind) -> void
@@ -2779,8 +2846,10 @@ Trailblazor.QueryJoin
 Trailblazor.QueryJoin.And = 0 -> Trailblazor.QueryJoin
 Trailblazor.QueryJoin.Or = 1 -> Trailblazor.QueryJoin
 Trailblazor.QueryValueContext
+Trailblazor.QueryValueContext.Disabled.get -> bool
 Trailblazor.QueryValueContext.Label.get -> string!
 Trailblazor.QueryValueContext.Operator.get -> Trailblazor.FilterOperator
+Trailblazor.QueryValueContext.ReadOnly.get -> bool
 Trailblazor.QueryValueContext.SetValueAsync(object? value) -> System.Threading.Tasks.Task!
 Trailblazor.QueryValueContext.Value.get -> object?
 Trailblazor.RangeSliderLabels
@@ -2981,6 +3050,7 @@ Trailblazor.RichTextBlock.Shortcut.get -> string?
 Trailblazor.RichTextBlock.Shortcut.init -> void
 Trailblazor.RichTextBlocks
 Trailblazor.RichTextBlocks.BulletedLists = 4 -> Trailblazor.RichTextBlocks
+Trailblazor.RichTextBlocks.CodeBlocks = 256 -> Trailblazor.RichTextBlocks
 Trailblazor.RichTextBlocks.Headings = 1 -> Trailblazor.RichTextBlocks
 Trailblazor.RichTextBlocks.Images = 32 -> Trailblazor.RichTextBlocks
 Trailblazor.RichTextBlocks.None = 0 -> Trailblazor.RichTextBlocks
@@ -3082,6 +3152,8 @@ Trailblazor.RichTextEditorLabels.DeleteRow.get -> string?
 Trailblazor.RichTextEditorLabels.DeleteRow.init -> void
 Trailblazor.RichTextEditorLabels.DeleteTable.get -> string?
 Trailblazor.RichTextEditorLabels.DeleteTable.init -> void
+Trailblazor.RichTextEditorLabels.EditImage.get -> string?
+Trailblazor.RichTextEditorLabels.EditImage.init -> void
 Trailblazor.RichTextEditorLabels.EditLink.get -> string?
 Trailblazor.RichTextEditorLabels.EditLink.init -> void
 Trailblazor.RichTextEditorLabels.Equals(Trailblazor.RichTextEditorLabels? other) -> bool
@@ -3167,6 +3239,8 @@ Trailblazor.RichTextEditorLabels.Print.get -> string?
 Trailblazor.RichTextEditorLabels.Print.init -> void
 Trailblazor.RichTextEditorLabels.Quote.get -> string?
 Trailblazor.RichTextEditorLabels.Quote.init -> void
+Trailblazor.RichTextEditorLabels.Redo.get -> string?
+Trailblazor.RichTextEditorLabels.Redo.init -> void
 Trailblazor.RichTextEditorLabels.RelativeLinkOnly.get -> string?
 Trailblazor.RichTextEditorLabels.RelativeLinkOnly.init -> void
 Trailblazor.RichTextEditorLabels.RemoveLink.get -> string?
@@ -3175,6 +3249,8 @@ Trailblazor.RichTextEditorLabels.Replace.get -> string?
 Trailblazor.RichTextEditorLabels.Replace.init -> void
 Trailblazor.RichTextEditorLabels.ReplaceAll.get -> string?
 Trailblazor.RichTextEditorLabels.ReplaceAll.init -> void
+Trailblazor.RichTextEditorLabels.ReplaceImageHelp.get -> string?
+Trailblazor.RichTextEditorLabels.ReplaceImageHelp.init -> void
 Trailblazor.RichTextEditorLabels.ReplaceWith.get -> string?
 Trailblazor.RichTextEditorLabels.ReplaceWith.init -> void
 Trailblazor.RichTextEditorLabels.Replaced.get -> string?
@@ -3182,6 +3258,8 @@ Trailblazor.RichTextEditorLabels.Replaced.init -> void
 Trailblazor.RichTextEditorLabels.RichTextEditorLabels() -> void
 Trailblazor.RichTextEditorLabels.RightToLeft.get -> string?
 Trailblazor.RichTextEditorLabels.RightToLeft.init -> void
+Trailblazor.RichTextEditorLabels.SaveImage.get -> string?
+Trailblazor.RichTextEditorLabels.SaveImage.init -> void
 Trailblazor.RichTextEditorLabels.Source.get -> string?
 Trailblazor.RichTextEditorLabels.Source.init -> void
 Trailblazor.RichTextEditorLabels.Strikethrough.get -> string?
@@ -3202,6 +3280,8 @@ Trailblazor.RichTextEditorLabels.Toolbar.get -> string?
 Trailblazor.RichTextEditorLabels.Toolbar.init -> void
 Trailblazor.RichTextEditorLabels.Underline.get -> string?
 Trailblazor.RichTextEditorLabels.Underline.init -> void
+Trailblazor.RichTextEditorLabels.Undo.get -> string?
+Trailblazor.RichTextEditorLabels.Undo.init -> void
 Trailblazor.RichTextEditorLabels.WholeWord.get -> string?
 Trailblazor.RichTextEditorLabels.WholeWord.init -> void
 Trailblazor.RichTextFormats
@@ -3278,6 +3358,7 @@ Trailblazor.RichTextParagraph.WithRuns(System.Collections.Generic.IEnumerable<Tr
 Trailblazor.RichTextParagraphKind
 Trailblazor.RichTextParagraphKind.Block = 10 -> Trailblazor.RichTextParagraphKind
 Trailblazor.RichTextParagraphKind.BulletedItem = 5 -> Trailblazor.RichTextParagraphKind
+Trailblazor.RichTextParagraphKind.CodeBlock = 12 -> Trailblazor.RichTextParagraphKind
 Trailblazor.RichTextParagraphKind.Heading1 = 1 -> Trailblazor.RichTextParagraphKind
 Trailblazor.RichTextParagraphKind.Heading2 = 2 -> Trailblazor.RichTextParagraphKind
 Trailblazor.RichTextParagraphKind.Heading3 = 3 -> Trailblazor.RichTextParagraphKind
@@ -3354,6 +3435,27 @@ Trailblazor.SaveFileType.Description.get -> string!
 Trailblazor.SaveFileType.Description.init -> void
 Trailblazor.SaveFileType.Equals(Trailblazor.SaveFileType? other) -> bool
 Trailblazor.SaveFileType.SaveFileType(string! Description, System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>! Accept) -> void
+Trailblazor.SavedFile
+Trailblazor.SavedFile.<Clone>$() -> Trailblazor.SavedFile!
+Trailblazor.SavedFile.Equals(Trailblazor.SavedFile? other) -> bool
+Trailblazor.SavedFile.Href.get -> string?
+Trailblazor.SavedFile.Href.init -> void
+Trailblazor.SavedFile.Id.get -> string?
+Trailblazor.SavedFile.Id.init -> void
+Trailblazor.SavedFile.Name.get -> string!
+Trailblazor.SavedFile.Name.init -> void
+Trailblazor.SavedFile.SavedFile() -> void
+Trailblazor.SavedFile.Size.get -> long?
+Trailblazor.SavedFile.Size.init -> void
+Trailblazor.SavedFileRemove
+Trailblazor.SavedFileRemove.<Clone>$() -> Trailblazor.SavedFileRemove!
+Trailblazor.SavedFileRemove.Deconstruct(out Trailblazor.SavedFile! File) -> void
+Trailblazor.SavedFileRemove.Equals(Trailblazor.SavedFileRemove? other) -> bool
+Trailblazor.SavedFileRemove.Error.get -> string?
+Trailblazor.SavedFileRemove.Error.set -> void
+Trailblazor.SavedFileRemove.File.get -> Trailblazor.SavedFile!
+Trailblazor.SavedFileRemove.File.init -> void
+Trailblazor.SavedFileRemove.SavedFileRemove(Trailblazor.SavedFile! File) -> void
 Trailblazor.SchedulerLabels
 Trailblazor.SchedulerLabels.<Clone>$() -> Trailblazor.SchedulerLabels!
 Trailblazor.SchedulerLabels.Agenda.get -> string?
@@ -3393,6 +3495,10 @@ Trailblazor.SchedulerLabels.Join.get -> string?
 Trailblazor.SchedulerLabels.Join.init -> void
 Trailblazor.SchedulerLabels.LastDay.get -> string?
 Trailblazor.SchedulerLabels.LastDay.init -> void
+Trailblazor.SchedulerLabels.LoadFailed.get -> string?
+Trailblazor.SchedulerLabels.LoadFailed.init -> void
+Trailblazor.SchedulerLabels.MenuHint.get -> string?
+Trailblazor.SchedulerLabels.MenuHint.init -> void
 Trailblazor.SchedulerLabels.Month.get -> string?
 Trailblazor.SchedulerLabels.Month.init -> void
 Trailblazor.SchedulerLabels.More.get -> string?
@@ -3437,6 +3543,8 @@ Trailblazor.SchedulerLabels.ResizeKeys.get -> string?
 Trailblazor.SchedulerLabels.ResizeKeys.init -> void
 Trailblazor.SchedulerLabels.Resource.get -> string?
 Trailblazor.SchedulerLabels.Resource.init -> void
+Trailblazor.SchedulerLabels.Retry.get -> string?
+Trailblazor.SchedulerLabels.Retry.init -> void
 Trailblazor.SchedulerLabels.SchedulerLabels() -> void
 Trailblazor.SchedulerLabels.Scope.get -> string?
 Trailblazor.SchedulerLabels.Scope.init -> void
@@ -3466,6 +3574,15 @@ Trailblazor.SchedulerLabels.WorkWeek.get -> string?
 Trailblazor.SchedulerLabels.WorkWeek.init -> void
 Trailblazor.SchedulerLabels.Zone.get -> string?
 Trailblazor.SchedulerLabels.Zone.init -> void
+Trailblazor.SchedulerLoadFailure
+Trailblazor.SchedulerLoadFailure.<Clone>$() -> Trailblazor.SchedulerLoadFailure!
+Trailblazor.SchedulerLoadFailure.Deconstruct(out System.Exception! Exception, out System.Func<System.Threading.Tasks.Task!>! RetryAsync) -> void
+Trailblazor.SchedulerLoadFailure.Equals(Trailblazor.SchedulerLoadFailure? other) -> bool
+Trailblazor.SchedulerLoadFailure.Exception.get -> System.Exception!
+Trailblazor.SchedulerLoadFailure.Exception.init -> void
+Trailblazor.SchedulerLoadFailure.RetryAsync.get -> System.Func<System.Threading.Tasks.Task!>!
+Trailblazor.SchedulerLoadFailure.RetryAsync.init -> void
+Trailblazor.SchedulerLoadFailure.SchedulerLoadFailure(System.Exception! Exception, System.Func<System.Threading.Tasks.Task!>! RetryAsync) -> void
 Trailblazor.SchedulerMove<TEvent>
 Trailblazor.SchedulerMove<TEvent>.<Clone>$() -> Trailblazor.SchedulerMove<TEvent>!
 Trailblazor.SchedulerMove<TEvent>.Deconstruct(out TEvent Item, out System.DateTimeOffset Start, out System.DateTimeOffset End) -> void
@@ -3911,6 +4028,8 @@ Trailblazor.TagInputLabels
 Trailblazor.TagInputLabels.<Clone>$() -> Trailblazor.TagInputLabels!
 Trailblazor.TagInputLabels.Added.get -> string?
 Trailblazor.TagInputLabels.Added.init -> void
+Trailblazor.TagInputLabels.Clear.get -> string?
+Trailblazor.TagInputLabels.Clear.init -> void
 Trailblazor.TagInputLabels.Duplicate.get -> string?
 Trailblazor.TagInputLabels.Duplicate.init -> void
 Trailblazor.TagInputLabels.Equals(Trailblazor.TagInputLabels? other) -> bool
@@ -3983,6 +4102,7 @@ Trailblazor.TbAiPrompt
 Trailblazor.TbAiPrompt.Disabled.get -> bool
 Trailblazor.TbAiPrompt.Disabled.set -> void
 Trailblazor.TbAiPrompt.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Trailblazor.TbAiPrompt.FocusAsync(bool preventScroll = false) -> System.Threading.Tasks.ValueTask
 Trailblazor.TbAiPrompt.Generate.get -> System.Func<string!, System.Threading.CancellationToken, System.Collections.Generic.IAsyncEnumerable<string!>!>?
 Trailblazor.TbAiPrompt.Generate.set -> void
 Trailblazor.TbAiPrompt.Inline.get -> bool
@@ -4207,6 +4327,8 @@ Trailblazor.TbAvatarGroup.More.get -> int
 Trailblazor.TbAvatarGroup.More.set -> void
 Trailblazor.TbAvatarGroup.MoreLabel.get -> string?
 Trailblazor.TbAvatarGroup.MoreLabel.set -> void
+Trailblazor.TbAvatarGroup.Shape.get -> Trailblazor.AvatarShape
+Trailblazor.TbAvatarGroup.Shape.set -> void
 Trailblazor.TbAvatarGroup.Size.get -> Trailblazor.Size
 Trailblazor.TbAvatarGroup.Size.set -> void
 Trailblazor.TbAvatarGroup.TbAvatarGroup() -> void
@@ -4444,6 +4566,8 @@ Trailblazor.TbCard.Elevation.get -> Trailblazor.Elevation
 Trailblazor.TbCard.Elevation.set -> void
 Trailblazor.TbCard.End.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbCard.End.set -> void
+Trailblazor.TbCard.Fill.get -> bool
+Trailblazor.TbCard.Fill.set -> void
 Trailblazor.TbCard.Footer.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbCard.Footer.set -> void
 Trailblazor.TbCard.HeadingLevel.get -> int
@@ -4527,6 +4651,10 @@ Trailblazor.TbCascader<TValue>.Labels.get -> Trailblazor.CascaderLabels!
 Trailblazor.TbCascader<TValue>.Labels.set -> void
 Trailblazor.TbCascader<TValue>.MaxItems.get -> int?
 Trailblazor.TbCascader<TValue>.MaxItems.set -> void
+Trailblazor.TbCascader<TValue>.Open.get -> bool
+Trailblazor.TbCascader<TValue>.Open.set -> void
+Trailblazor.TbCascader<TValue>.OpenChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
+Trailblazor.TbCascader<TValue>.OpenChanged.set -> void
 Trailblazor.TbCascader<TValue>.Placeholder.get -> string?
 Trailblazor.TbCascader<TValue>.Placeholder.set -> void
 Trailblazor.TbCascader<TValue>.Separator.get -> string!
@@ -4534,6 +4662,8 @@ Trailblazor.TbCascader<TValue>.Separator.set -> void
 Trailblazor.TbCascader<TValue>.Start.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbCascader<TValue>.Start.set -> void
 Trailblazor.TbCascader<TValue>.TbCascader() -> void
+Trailblazor.TbCascader<TValue>.UnmatchedText.get -> System.Func<TValue, string!>?
+Trailblazor.TbCascader<TValue>.UnmatchedText.set -> void
 Trailblazor.TbChart<TItem>
 Trailblazor.TbChart<TItem>.AriaLabel.get -> string?
 Trailblazor.TbChart<TItem>.AriaLabel.set -> void
@@ -4604,15 +4734,26 @@ Trailblazor.TbChat.AllowAttachments.get -> bool
 Trailblazor.TbChat.AllowAttachments.set -> void
 Trailblazor.TbChat.AriaLabel.get -> string!
 Trailblazor.TbChat.AriaLabel.set -> void
+Trailblazor.TbChat.ComposerEnd.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbChat.ComposerEnd.set -> void
 Trailblazor.TbChat.CurrentAuthorId.get -> string?
 Trailblazor.TbChat.CurrentAuthorId.set -> void
 Trailblazor.TbChat.Disabled.get -> bool
 Trailblazor.TbChat.Disabled.set -> void
 Trailblazor.TbChat.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Trailblazor.TbChat.Draft.get -> string?
+Trailblazor.TbChat.Draft.set -> void
+Trailblazor.TbChat.DraftChanged.get -> Microsoft.AspNetCore.Components.EventCallback<string!>
+Trailblazor.TbChat.DraftChanged.set -> void
+Trailblazor.TbChat.EmptyContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbChat.EmptyContent.set -> void
+Trailblazor.TbChat.FocusAsync(bool preventScroll = false) -> System.Threading.Tasks.ValueTask
 Trailblazor.TbChat.HasOlder.get -> bool
 Trailblazor.TbChat.HasOlder.set -> void
 Trailblazor.TbChat.Labels.get -> Trailblazor.ChatLabels!
 Trailblazor.TbChat.Labels.set -> void
+Trailblazor.TbChat.MessageEndTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<Trailblazor.ChatMessage!>?
+Trailblazor.TbChat.MessageEndTemplate.set -> void
 Trailblazor.TbChat.MessageTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<Trailblazor.ChatMessage!>?
 Trailblazor.TbChat.MessageTemplate.set -> void
 Trailblazor.TbChat.Messages.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.ChatMessage!>!
@@ -4686,6 +4827,8 @@ Trailblazor.TbChip.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFra
 Trailblazor.TbChip.ChildContent.set -> void
 Trailblazor.TbChip.Disabled.get -> bool
 Trailblazor.TbChip.Disabled.set -> void
+Trailblazor.TbChip.EndIcon.get -> Trailblazor.Icon?
+Trailblazor.TbChip.EndIcon.set -> void
 Trailblazor.TbChip.Href.get -> string?
 Trailblazor.TbChip.Href.set -> void
 Trailblazor.TbChip.Icon.get -> Trailblazor.Icon?
@@ -4778,6 +4921,8 @@ Trailblazor.TbColumn<TItem, TValue>.Editable.get -> bool
 Trailblazor.TbColumn<TItem, TValue>.Editable.set -> void
 Trailblazor.TbColumn<TItem, TValue>.Field.get -> System.Linq.Expressions.Expression<System.Func<TItem, TValue>!>?
 Trailblazor.TbColumn<TItem, TValue>.Field.set -> void
+Trailblazor.TbColumn<TItem, TValue>.MaxLines.get -> int?
+Trailblazor.TbColumn<TItem, TValue>.MaxLines.set -> void
 Trailblazor.TbColumn<TItem, TValue>.SpanRows.get -> bool
 Trailblazor.TbColumn<TItem, TValue>.SpanRows.set -> void
 Trailblazor.TbColumn<TItem, TValue>.TbColumn() -> void
@@ -4843,6 +4988,9 @@ Trailblazor.TbColumnGroup<TItem>.TbColumnGroup() -> void
 Trailblazor.TbColumnGroup<TItem>.Title.get -> string!
 Trailblazor.TbColumnGroup<TItem>.Title.set -> void
 Trailblazor.TbCommandPalette<TItem>
+Trailblazor.TbCommandPalette<TItem>.DebounceDelay.get -> System.TimeSpan
+Trailblazor.TbCommandPalette<TItem>.DebounceDelay.set -> void
+Trailblazor.TbCommandPalette<TItem>.Dispose() -> void
 Trailblazor.TbCommandPalette<TItem>.ItemDescription.get -> System.Func<TItem, string?>?
 Trailblazor.TbCommandPalette<TItem>.ItemDescription.set -> void
 Trailblazor.TbCommandPalette<TItem>.ItemDisabled.get -> System.Func<TItem, bool>?
@@ -4869,12 +5017,16 @@ Trailblazor.TbCommandPalette<TItem>.Labels.get -> Trailblazor.CommandPaletteLabe
 Trailblazor.TbCommandPalette<TItem>.Labels.set -> void
 Trailblazor.TbCommandPalette<TItem>.OnChoose.get -> Microsoft.AspNetCore.Components.EventCallback<TItem>
 Trailblazor.TbCommandPalette<TItem>.OnChoose.set -> void
+Trailblazor.TbCommandPalette<TItem>.OnSearchFailed.get -> Microsoft.AspNetCore.Components.EventCallback<System.Exception!>
+Trailblazor.TbCommandPalette<TItem>.OnSearchFailed.set -> void
 Trailblazor.TbCommandPalette<TItem>.Open.get -> bool
 Trailblazor.TbCommandPalette<TItem>.Open.set -> void
 Trailblazor.TbCommandPalette<TItem>.OpenChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
 Trailblazor.TbCommandPalette<TItem>.OpenChanged.set -> void
 Trailblazor.TbCommandPalette<TItem>.Placeholder.get -> string?
 Trailblazor.TbCommandPalette<TItem>.Placeholder.set -> void
+Trailblazor.TbCommandPalette<TItem>.Search.get -> System.Func<string!, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IEnumerable<TItem>!>!>?
+Trailblazor.TbCommandPalette<TItem>.Search.set -> void
 Trailblazor.TbCommandPalette<TItem>.Shortcut.get -> string?
 Trailblazor.TbCommandPalette<TItem>.Shortcut.set -> void
 Trailblazor.TbCommandPalette<TItem>.TbCommandPalette() -> void
@@ -4977,6 +5129,7 @@ Trailblazor.TbDataGrid<TItem>.ChildrenSelector.get -> System.Func<TItem, System.
 Trailblazor.TbDataGrid<TItem>.ChildrenSelector.set -> void
 Trailblazor.TbDataGrid<TItem>.Classes.get -> Trailblazor.DataGridClasses?
 Trailblazor.TbDataGrid<TItem>.Classes.set -> void
+Trailblazor.TbDataGrid<TItem>.CollapseAllGroupsAsync() -> System.Threading.Tasks.Task!
 Trailblazor.TbDataGrid<TItem>.DataProvider.get -> System.Func<Trailblazor.GridRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Trailblazor.GridResult<TItem>!>!>?
 Trailblazor.TbDataGrid<TItem>.DataProvider.set -> void
 Trailblazor.TbDataGrid<TItem>.Deletable.get -> bool
@@ -4989,6 +5142,9 @@ Trailblazor.TbDataGrid<TItem>.EditMode.get -> Trailblazor.GridEditMode
 Trailblazor.TbDataGrid<TItem>.EditMode.set -> void
 Trailblazor.TbDataGrid<TItem>.EmptyContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbDataGrid<TItem>.EmptyContent.set -> void
+Trailblazor.TbDataGrid<TItem>.ExpandAllGroupsAsync() -> System.Threading.Tasks.Task!
+Trailblazor.TbDataGrid<TItem>.ExpandedGroupLevels.get -> int?
+Trailblazor.TbDataGrid<TItem>.ExpandedGroupLevels.set -> void
 Trailblazor.TbDataGrid<TItem>.ExpandedItems.get -> System.Collections.Generic.IReadOnlyCollection<TItem>?
 Trailblazor.TbDataGrid<TItem>.ExpandedItems.set -> void
 Trailblazor.TbDataGrid<TItem>.ExpandedItemsChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.Collections.Generic.IReadOnlyCollection<TItem>!>
@@ -5105,8 +5261,14 @@ Trailblazor.TbDataGrid<TItem>.RowClass.get -> System.Func<TItem, string?>?
 Trailblazor.TbDataGrid<TItem>.RowClass.set -> void
 Trailblazor.TbDataGrid<TItem>.RowClickSelects.get -> bool
 Trailblazor.TbDataGrid<TItem>.RowClickSelects.set -> void
+Trailblazor.TbDataGrid<TItem>.RowDeletable.get -> System.Func<TItem, bool>?
+Trailblazor.TbDataGrid<TItem>.RowDeletable.set -> void
+Trailblazor.TbDataGrid<TItem>.RowEditable.get -> System.Func<TItem, bool>?
+Trailblazor.TbDataGrid<TItem>.RowEditable.set -> void
 Trailblazor.TbDataGrid<TItem>.RowLabel.get -> System.Func<TItem, string!>?
 Trailblazor.TbDataGrid<TItem>.RowLabel.set -> void
+Trailblazor.TbDataGrid<TItem>.RowSelectable.get -> System.Func<TItem, bool>?
+Trailblazor.TbDataGrid<TItem>.RowSelectable.set -> void
 Trailblazor.TbDataGrid<TItem>.RowVersion.get -> System.Func<TItem, object?>?
 Trailblazor.TbDataGrid<TItem>.RowVersion.set -> void
 Trailblazor.TbDataGrid<TItem>.RowsVersion.get -> object?
@@ -5117,6 +5279,8 @@ Trailblazor.TbDataGrid<TItem>.SearchText.get -> string?
 Trailblazor.TbDataGrid<TItem>.SearchText.set -> void
 Trailblazor.TbDataGrid<TItem>.SearchTextChanged.get -> Microsoft.AspNetCore.Components.EventCallback<string?>
 Trailblazor.TbDataGrid<TItem>.SearchTextChanged.set -> void
+Trailblazor.TbDataGrid<TItem>.SelectAllPages.get -> bool
+Trailblazor.TbDataGrid<TItem>.SelectAllPages.set -> void
 Trailblazor.TbDataGrid<TItem>.SelectedItem.get -> TItem?
 Trailblazor.TbDataGrid<TItem>.SelectedItem.set -> void
 Trailblazor.TbDataGrid<TItem>.SelectedItemChanged.get -> Microsoft.AspNetCore.Components.EventCallback<TItem?>
@@ -5273,6 +5437,8 @@ Trailblazor.TbDateTimePicker<TDateTime>.Format.get -> string?
 Trailblazor.TbDateTimePicker<TDateTime>.Format.set -> void
 Trailblazor.TbDateTimePicker<TDateTime>.IsDateDisabled.get -> System.Func<System.DateOnly, bool>?
 Trailblazor.TbDateTimePicker<TDateTime>.IsDateDisabled.set -> void
+Trailblazor.TbDateTimePicker<TDateTime>.IsTimeDisabled.get -> System.Func<TDateTime, bool>?
+Trailblazor.TbDateTimePicker<TDateTime>.IsTimeDisabled.set -> void
 Trailblazor.TbDateTimePicker<TDateTime>.Labels.get -> Trailblazor.DateTimePickerLabels!
 Trailblazor.TbDateTimePicker<TDateTime>.Labels.set -> void
 Trailblazor.TbDateTimePicker<TDateTime>.Max.get -> TDateTime?
@@ -5346,6 +5512,9 @@ Trailblazor.TbDialog.Width.set -> void
 Trailblazor.TbDialogActions
 Trailblazor.TbDialogActions.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbDialogActions.ChildContent.set -> void
+Trailblazor.TbDialogActions.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Trailblazor.TbDialogActions.Message.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbDialogActions.Message.set -> void
 Trailblazor.TbDialogActions.Start.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbDialogActions.Start.set -> void
 Trailblazor.TbDialogActions.TbDialogActions() -> void
@@ -5358,6 +5527,8 @@ Trailblazor.TbDialogContent<TResult>.TbDialogContent() -> void
 Trailblazor.TbDialogContentHost<TDialog, TResult>
 Trailblazor.TbDialogContentHost<TDialog, TResult>.DismissAsync(Trailblazor.DialogDismissReason reason = Trailblazor.DialogDismissReason.CloseButton) -> System.Threading.Tasks.Task!
 Trailblazor.TbDialogContentHost<TDialog, TResult>.Dispose() -> void
+Trailblazor.TbDialogContentHost<TDialog, TResult>.Fill.get -> bool
+Trailblazor.TbDialogContentHost<TDialog, TResult>.Fill.set -> void
 Trailblazor.TbDialogContentHost<TDialog, TResult>.OnClosed.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.DialogResult<TResult>!>
 Trailblazor.TbDialogContentHost<TDialog, TResult>.OnClosed.set -> void
 Trailblazor.TbDialogContentHost<TDialog, TResult>.Parameters.get -> System.Action<Trailblazor.DialogParameters<TDialog!>!>?
@@ -5532,6 +5703,8 @@ Trailblazor.TbDropZone<TItem>.TelemetryName.set -> void
 Trailblazor.TbDurationField<TValue>
 Trailblazor.TbDurationField<TValue>.Classes.get -> Trailblazor.FieldClasses?
 Trailblazor.TbDurationField<TValue>.Classes.set -> void
+Trailblazor.TbDurationField<TValue>.Clearable.get -> bool
+Trailblazor.TbDurationField<TValue>.Clearable.set -> void
 Trailblazor.TbDurationField<TValue>.Culture.get -> System.Globalization.CultureInfo?
 Trailblazor.TbDurationField<TValue>.Culture.set -> void
 Trailblazor.TbDurationField<TValue>.End.get -> Microsoft.AspNetCore.Components.RenderFragment?
@@ -5544,6 +5717,8 @@ Trailblazor.TbDurationField<TValue>.Max.get -> System.TimeSpan?
 Trailblazor.TbDurationField<TValue>.Max.set -> void
 Trailblazor.TbDurationField<TValue>.Min.get -> System.TimeSpan?
 Trailblazor.TbDurationField<TValue>.Min.set -> void
+Trailblazor.TbDurationField<TValue>.Placeholder.get -> string?
+Trailblazor.TbDurationField<TValue>.Placeholder.set -> void
 Trailblazor.TbDurationField<TValue>.ShowDays.get -> bool
 Trailblazor.TbDurationField<TValue>.ShowDays.set -> void
 Trailblazor.TbDurationField<TValue>.ShowSeconds.get -> bool
@@ -5562,6 +5737,8 @@ Trailblazor.TbEmptyState.Compact.get -> bool
 Trailblazor.TbEmptyState.Compact.set -> void
 Trailblazor.TbEmptyState.Description.get -> string?
 Trailblazor.TbEmptyState.Description.set -> void
+Trailblazor.TbEmptyState.Fill.get -> bool
+Trailblazor.TbEmptyState.Fill.set -> void
 Trailblazor.TbEmptyState.HeadingLevel.get -> int
 Trailblazor.TbEmptyState.HeadingLevel.set -> void
 Trailblazor.TbEmptyState.Icon.get -> Trailblazor.Icon?
@@ -5694,6 +5871,8 @@ Trailblazor.TbFileUpload.AutoUpload.set -> void
 Trailblazor.TbFileUpload.Classes.get -> Trailblazor.FieldClasses?
 Trailblazor.TbFileUpload.Classes.set -> void
 Trailblazor.TbFileUpload.ClearAsync() -> System.Threading.Tasks.Task!
+Trailblazor.TbFileUpload.DropTarget.get -> string?
+Trailblazor.TbFileUpload.DropTarget.set -> void
 Trailblazor.TbFileUpload.DropZone.get -> bool
 Trailblazor.TbFileUpload.DropZone.set -> void
 Trailblazor.TbFileUpload.FileTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<Trailblazor.FileUploadItem!>?
@@ -5711,8 +5890,12 @@ Trailblazor.TbFileUpload.MaxFileSize.get -> long
 Trailblazor.TbFileUpload.MaxFileSize.set -> void
 Trailblazor.TbFileUpload.MaxFiles.get -> int?
 Trailblazor.TbFileUpload.MaxFiles.set -> void
+Trailblazor.TbFileUpload.MaxListHeight.get -> string?
+Trailblazor.TbFileUpload.MaxListHeight.set -> void
 Trailblazor.TbFileUpload.Multiple.get -> bool
 Trailblazor.TbFileUpload.Multiple.set -> void
+Trailblazor.TbFileUpload.OnSavedFileRemove.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.SavedFileRemove!>
+Trailblazor.TbFileUpload.OnSavedFileRemove.set -> void
 Trailblazor.TbFileUpload.OnUploaded.get -> Microsoft.AspNetCore.Components.EventCallback<Microsoft.AspNetCore.Components.Forms.IBrowserFile!>
 Trailblazor.TbFileUpload.OnUploaded.set -> void
 Trailblazor.TbFileUpload.OpenAsync() -> System.Threading.Tasks.Task!
@@ -5720,6 +5903,10 @@ Trailblazor.TbFileUpload.RejectAllWhenTooMany.get -> bool
 Trailblazor.TbFileUpload.RejectAllWhenTooMany.set -> void
 Trailblazor.TbFileUpload.RejectOtherTypes.get -> bool
 Trailblazor.TbFileUpload.RejectOtherTypes.set -> void
+Trailblazor.TbFileUpload.SavedFiles.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.SavedFile!>?
+Trailblazor.TbFileUpload.SavedFiles.set -> void
+Trailblazor.TbFileUpload.Size.get -> Trailblazor.Size
+Trailblazor.TbFileUpload.Size.set -> void
 Trailblazor.TbFileUpload.TbFileUpload() -> void
 Trailblazor.TbFileUpload.Upload.get -> System.Func<Microsoft.AspNetCore.Components.Forms.IBrowserFile!, System.IProgress<long>!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>?
 Trailblazor.TbFileUpload.Upload.set -> void
@@ -6059,6 +6246,8 @@ Trailblazor.TbKanban<TItem>.Columns.set -> void
 Trailblazor.TbKanban<TItem>.Disabled.get -> bool
 Trailblazor.TbKanban<TItem>.Disabled.set -> void
 Trailblazor.TbKanban<TItem>.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Trailblazor.TbKanban<TItem>.ItemMovable.get -> System.Func<TItem, bool>?
+Trailblazor.TbKanban<TItem>.ItemMovable.set -> void
 Trailblazor.TbKanban<TItem>.KeySelector.get -> System.Func<TItem, object!>?
 Trailblazor.TbKanban<TItem>.KeySelector.set -> void
 Trailblazor.TbKanban<TItem>.Labels.get -> Trailblazor.KanbanLabels!
@@ -6082,6 +6271,7 @@ Trailblazor.TbKanban<TItem>.SelectedCardsChanged.set -> void
 Trailblazor.TbKanban<TItem>.TbKanban() -> void
 Trailblazor.TbKanban<TItem>.TelemetryName.get -> string?
 Trailblazor.TbKanban<TItem>.TelemetryName.set -> void
+Trailblazor.TbKanban<TItem>.TryGetItem(string? contextKey, out TItem item) -> bool
 Trailblazor.TbKanban<TItem>.Virtualize.get -> bool
 Trailblazor.TbKanban<TItem>.Virtualize.set -> void
 Trailblazor.TbKbd
@@ -6475,6 +6665,8 @@ Trailblazor.TbModelFields<TModel>.Columns.get -> int
 Trailblazor.TbModelFields<TModel>.Columns.set -> void
 Trailblazor.TbModelFields<TModel>.LabelPosition.get -> Trailblazor.FieldLabelPosition
 Trailblazor.TbModelFields<TModel>.LabelPosition.set -> void
+Trailblazor.TbModelFields<TModel>.Labels.get -> Trailblazor.ModelFieldsLabels!
+Trailblazor.TbModelFields<TModel>.Labels.set -> void
 Trailblazor.TbModelFields<TModel>.Model.get -> TModel?
 Trailblazor.TbModelFields<TModel>.Model.set -> void
 Trailblazor.TbModelFields<TModel>.OnChange.get -> Microsoft.AspNetCore.Components.EventCallback<string!>
@@ -6542,6 +6734,8 @@ Trailblazor.TbMultiSelect<TItem>.Search.set -> void
 Trailblazor.TbMultiSelect<TItem>.SelectAll.get -> bool
 Trailblazor.TbMultiSelect<TItem>.SelectAll.set -> void
 Trailblazor.TbMultiSelect<TItem>.TbMultiSelect() -> void
+Trailblazor.TbMultiSelect<TItem>.UnmatchedText.get -> System.Func<TItem, string!>?
+Trailblazor.TbMultiSelect<TItem>.UnmatchedText.set -> void
 Trailblazor.TbMultiSlider<TValue>
 Trailblazor.TbMultiSlider<TValue>.AllowCrossing.get -> bool
 Trailblazor.TbMultiSlider<TValue>.AllowCrossing.set -> void
@@ -6568,6 +6762,8 @@ Trailblazor.TbNavGroup.ChildContent.set -> void
 Trailblazor.TbNavGroup.Disabled.get -> bool
 Trailblazor.TbNavGroup.Disabled.set -> void
 Trailblazor.TbNavGroup.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Trailblazor.TbNavGroup.End.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbNavGroup.End.set -> void
 Trailblazor.TbNavGroup.Expanded.get -> bool
 Trailblazor.TbNavGroup.Expanded.set -> void
 Trailblazor.TbNavGroup.ExpandedChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
@@ -6916,6 +7112,8 @@ Trailblazor.TbQrCode.Value.set -> void
 Trailblazor.TbQrCode.Width.get -> string?
 Trailblazor.TbQrCode.Width.set -> void
 Trailblazor.TbQueryBuilder
+Trailblazor.TbQueryBuilder.Disabled.get -> bool
+Trailblazor.TbQueryBuilder.Disabled.set -> void
 Trailblazor.TbQueryBuilder.Fields.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.QueryField!>!
 Trailblazor.TbQueryBuilder.Fields.set -> void
 Trailblazor.TbQueryBuilder.Label.get -> string!
@@ -6924,6 +7122,8 @@ Trailblazor.TbQueryBuilder.Labels.get -> Trailblazor.QueryBuilderLabels!
 Trailblazor.TbQueryBuilder.Labels.set -> void
 Trailblazor.TbQueryBuilder.MaxDepth.get -> int
 Trailblazor.TbQueryBuilder.MaxDepth.set -> void
+Trailblazor.TbQueryBuilder.ReadOnly.get -> bool
+Trailblazor.TbQueryBuilder.ReadOnly.set -> void
 Trailblazor.TbQueryBuilder.TbQueryBuilder() -> void
 Trailblazor.TbQueryBuilder.TelemetryName.get -> string?
 Trailblazor.TbQueryBuilder.TelemetryName.set -> void
@@ -7153,6 +7353,7 @@ Trailblazor.TbRichTextEditor.Formats.get -> Trailblazor.RichTextFormats
 Trailblazor.TbRichTextEditor.Formats.set -> void
 Trailblazor.TbRichTextEditor.ImageSchemes.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.TbRichTextEditor.ImageSchemes.set -> void
+Trailblazor.TbRichTextEditor.InsertHtmlAsync(string! html) -> System.Threading.Tasks.Task<bool>!
 Trailblazor.TbRichTextEditor.Labels.get -> Trailblazor.RichTextEditorLabels!
 Trailblazor.TbRichTextEditor.Labels.set -> void
 Trailblazor.TbRichTextEditor.Languages.get -> System.Collections.Generic.IEnumerable<Trailblazor.RichTextLanguage!>?
@@ -7199,9 +7400,13 @@ Trailblazor.TbRichTextEditor.ShowSource.get -> bool
 Trailblazor.TbRichTextEditor.ShowSource.set -> void
 Trailblazor.TbRichTextEditor.ShowToolbar.get -> bool
 Trailblazor.TbRichTextEditor.ShowToolbar.set -> void
+Trailblazor.TbRichTextEditor.ShowUndo.get -> bool
+Trailblazor.TbRichTextEditor.ShowUndo.set -> void
 Trailblazor.TbRichTextEditor.SlashCommands.get -> bool
 Trailblazor.TbRichTextEditor.SlashCommands.set -> void
 Trailblazor.TbRichTextEditor.TbRichTextEditor() -> void
+Trailblazor.TbRichTextEditor.ToolbarContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbRichTextEditor.ToolbarContent.set -> void
 Trailblazor.TbRichTextEditor.TransformPaste.get -> System.Func<Trailblazor.RichTextDocument!, Trailblazor.RichTextDocument!>?
 Trailblazor.TbRichTextEditor.TransformPaste.set -> void
 Trailblazor.TbRichTextEditor.UpdateDelay.get -> System.TimeSpan?
@@ -7252,13 +7457,25 @@ Trailblazor.TbScheduler<TEvent>.Date.get -> System.DateOnly?
 Trailblazor.TbScheduler<TEvent>.Date.set -> void
 Trailblazor.TbScheduler<TEvent>.DateChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.DateOnly?>
 Trailblazor.TbScheduler<TEvent>.DateChanged.set -> void
+Trailblazor.TbScheduler<TEvent>.DayEnd.get -> System.TimeOnly
+Trailblazor.TbScheduler<TEvent>.DayEnd.set -> void
+Trailblazor.TbScheduler<TEvent>.DayStart.get -> System.TimeOnly
+Trailblazor.TbScheduler<TEvent>.DayStart.set -> void
 Trailblazor.TbScheduler<TEvent>.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Trailblazor.TbScheduler<TEvent>.FailedContent.get -> Microsoft.AspNetCore.Components.RenderFragment<Trailblazor.SchedulerLoadFailure!>?
+Trailblazor.TbScheduler<TEvent>.FailedContent.set -> void
 Trailblazor.TbScheduler<TEvent>.FirstDayOfWeek.get -> System.DayOfWeek?
 Trailblazor.TbScheduler<TEvent>.FirstDayOfWeek.set -> void
 Trailblazor.TbScheduler<TEvent>.ItemAllDay.get -> System.Func<TEvent, bool>?
 Trailblazor.TbScheduler<TEvent>.ItemAllDay.set -> void
+Trailblazor.TbScheduler<TEvent>.ItemAttributes.get -> System.Func<TEvent, System.Collections.Generic.IReadOnlyDictionary<string!, object!>?>?
+Trailblazor.TbScheduler<TEvent>.ItemAttributes.set -> void
+Trailblazor.TbScheduler<TEvent>.ItemClass.get -> System.Func<TEvent, string?>?
+Trailblazor.TbScheduler<TEvent>.ItemClass.set -> void
 Trailblazor.TbScheduler<TEvent>.ItemEnd.get -> System.Func<TEvent, System.DateTimeOffset>!
 Trailblazor.TbScheduler<TEvent>.ItemEnd.set -> void
+Trailblazor.TbScheduler<TEvent>.ItemMenuTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TEvent>?
+Trailblazor.TbScheduler<TEvent>.ItemMenuTemplate.set -> void
 Trailblazor.TbScheduler<TEvent>.ItemMovable.get -> System.Func<TEvent, bool>?
 Trailblazor.TbScheduler<TEvent>.ItemMovable.set -> void
 Trailblazor.TbScheduler<TEvent>.ItemOccurrence.get -> System.Func<TEvent, System.DateTimeOffset, System.DateTimeOffset, TEvent>?
@@ -7275,6 +7492,8 @@ Trailblazor.TbScheduler<TEvent>.ItemTemplate.get -> Microsoft.AspNetCore.Compone
 Trailblazor.TbScheduler<TEvent>.ItemTemplate.set -> void
 Trailblazor.TbScheduler<TEvent>.ItemText.get -> System.Func<TEvent, string!>!
 Trailblazor.TbScheduler<TEvent>.ItemText.set -> void
+Trailblazor.TbScheduler<TEvent>.ItemTone.get -> System.Func<TEvent, Trailblazor.Tone?>?
+Trailblazor.TbScheduler<TEvent>.ItemTone.set -> void
 Trailblazor.TbScheduler<TEvent>.Items.get -> System.Collections.Generic.IEnumerable<TEvent>?
 Trailblazor.TbScheduler<TEvent>.Items.set -> void
 Trailblazor.TbScheduler<TEvent>.Labels.get -> Trailblazor.SchedulerLabels!
@@ -7283,6 +7502,8 @@ Trailblazor.TbScheduler<TEvent>.MonthEventRows.get -> int
 Trailblazor.TbScheduler<TEvent>.MonthEventRows.set -> void
 Trailblazor.TbScheduler<TEvent>.OnItemClick.get -> Microsoft.AspNetCore.Components.EventCallback<TEvent>
 Trailblazor.TbScheduler<TEvent>.OnItemClick.set -> void
+Trailblazor.TbScheduler<TEvent>.OnLoadFailed.get -> Microsoft.AspNetCore.Components.EventCallback<System.Exception!>
+Trailblazor.TbScheduler<TEvent>.OnLoadFailed.set -> void
 Trailblazor.TbScheduler<TEvent>.OnMove.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.SchedulerMove<TEvent>!>
 Trailblazor.TbScheduler<TEvent>.OnMove.set -> void
 Trailblazor.TbScheduler<TEvent>.OnSlotSelect.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.SchedulerSlot!>
@@ -7315,6 +7536,8 @@ Trailblazor.TbScheduler<TEvent>.WorkDayEnd.get -> System.TimeOnly
 Trailblazor.TbScheduler<TEvent>.WorkDayEnd.set -> void
 Trailblazor.TbScheduler<TEvent>.WorkDayStart.get -> System.TimeOnly
 Trailblazor.TbScheduler<TEvent>.WorkDayStart.set -> void
+Trailblazor.TbScheduler<TEvent>.WorkDays.get -> System.Collections.Generic.IReadOnlyCollection<System.DayOfWeek>!
+Trailblazor.TbScheduler<TEvent>.WorkDays.set -> void
 Trailblazor.TbSelect<TValue>
 Trailblazor.TbSelect<TValue>.ChosenText.get -> System.Func<TValue, string!>?
 Trailblazor.TbSelect<TValue>.ChosenText.set -> void
@@ -7441,10 +7664,10 @@ Trailblazor.TbSortable<TItem>.Disabled.set -> void
 Trailblazor.TbSortable<TItem>.DisposeAsync() -> System.Threading.Tasks.ValueTask
 Trailblazor.TbSortable<TItem>.EmptyContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbSortable<TItem>.EmptyContent.set -> void
-Trailblazor.TbSortable<TItem>.Group.get -> string?
-Trailblazor.TbSortable<TItem>.Group.set -> void
 Trailblazor.TbSortable<TItem>.ItemLabel.get -> System.Func<TItem, string!>?
 Trailblazor.TbSortable<TItem>.ItemLabel.set -> void
+Trailblazor.TbSortable<TItem>.ItemMovable.get -> System.Func<TItem, bool>?
+Trailblazor.TbSortable<TItem>.ItemMovable.set -> void
 Trailblazor.TbSortable<TItem>.ItemTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TItem>!
 Trailblazor.TbSortable<TItem>.ItemTemplate.set -> void
 Trailblazor.TbSortable<TItem>.Items.get -> System.Collections.Generic.IReadOnlyList<TItem>!
@@ -7455,9 +7678,11 @@ Trailblazor.TbSortable<TItem>.Label.get -> string!
 Trailblazor.TbSortable<TItem>.Label.set -> void
 Trailblazor.TbSortable<TItem>.Labels.get -> Trailblazor.SortableLabels!
 Trailblazor.TbSortable<TItem>.Labels.set -> void
-Trailblazor.TbSortable<TItem>.ListId.get -> string?
-Trailblazor.TbSortable<TItem>.ListId.set -> void
 Trailblazor.TbSortable<TItem>.MoveAsync(int from, int to) -> System.Threading.Tasks.Task<bool>!
+Trailblazor.TbSortable<TItem>.MoveGroup.get -> string?
+Trailblazor.TbSortable<TItem>.MoveGroup.set -> void
+Trailblazor.TbSortable<TItem>.MoveListId.get -> string?
+Trailblazor.TbSortable<TItem>.MoveListId.set -> void
 Trailblazor.TbSortable<TItem>.OnMove.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.SortableMove<TItem>!>
 Trailblazor.TbSortable<TItem>.OnMove.set -> void
 Trailblazor.TbSortable<TItem>.Row.get -> bool
@@ -7465,6 +7690,7 @@ Trailblazor.TbSortable<TItem>.Row.set -> void
 Trailblazor.TbSortable<TItem>.TbSortable() -> void
 Trailblazor.TbSortable<TItem>.TelemetryName.get -> string?
 Trailblazor.TbSortable<TItem>.TelemetryName.set -> void
+Trailblazor.TbSortable<TItem>.TryGetItem(string? contextKey, out TItem item) -> bool
 Trailblazor.TbSortable<TItem>.Wrap.get -> bool
 Trailblazor.TbSortable<TItem>.Wrap.set -> void
 Trailblazor.TbSpacer
@@ -7650,6 +7876,8 @@ Trailblazor.TbStep.Disabled.set -> void
 Trailblazor.TbStep.Dispose() -> void
 Trailblazor.TbStep.Error.get -> string?
 Trailblazor.TbStep.Error.set -> void
+Trailblazor.TbStep.Icon.get -> Trailblazor.Icon?
+Trailblazor.TbStep.Icon.set -> void
 Trailblazor.TbStep.Key.get -> string?
 Trailblazor.TbStep.Key.set -> void
 Trailblazor.TbStep.Optional.get -> bool
@@ -7670,6 +7898,8 @@ Trailblazor.TbStepper.ChildContent.get -> Microsoft.AspNetCore.Components.Render
 Trailblazor.TbStepper.ChildContent.set -> void
 Trailblazor.TbStepper.CompletedContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbStepper.CompletedContent.set -> void
+Trailblazor.TbStepper.KeepAlive.get -> bool
+Trailblazor.TbStepper.KeepAlive.set -> void
 Trailblazor.TbStepper.Labels.get -> Trailblazor.StepperLabels!
 Trailblazor.TbStepper.Labels.set -> void
 Trailblazor.TbStepper.Linear.get -> bool
@@ -7836,6 +8066,8 @@ Trailblazor.TbTabs.Vertical.set -> void
 Trailblazor.TbTagInput
 Trailblazor.TbTagInput.Classes.get -> Trailblazor.FieldClasses?
 Trailblazor.TbTagInput.Classes.set -> void
+Trailblazor.TbTagInput.Clearable.get -> bool
+Trailblazor.TbTagInput.Clearable.set -> void
 Trailblazor.TbTagInput.Comparer.get -> System.Collections.Generic.IEqualityComparer<string!>?
 Trailblazor.TbTagInput.Comparer.set -> void
 Trailblazor.TbTagInput.DebounceDelay.get -> System.TimeSpan
@@ -7965,11 +8197,15 @@ Trailblazor.TbThemePicker.TelemetryName.set -> void
 Trailblazor.TbTimePicker<TTime>
 Trailblazor.TbTimePicker<TTime>.Classes.get -> Trailblazor.FieldClasses?
 Trailblazor.TbTimePicker<TTime>.Classes.set -> void
+Trailblazor.TbTimePicker<TTime>.Clearable.get -> bool
+Trailblazor.TbTimePicker<TTime>.Clearable.set -> void
 Trailblazor.TbTimePicker<TTime>.Culture.get -> System.Globalization.CultureInfo?
 Trailblazor.TbTimePicker<TTime>.Culture.set -> void
 Trailblazor.TbTimePicker<TTime>.DisposeAsync() -> System.Threading.Tasks.ValueTask
 Trailblazor.TbTimePicker<TTime>.End.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbTimePicker<TTime>.End.set -> void
+Trailblazor.TbTimePicker<TTime>.IsTimeDisabled.get -> System.Func<TTime, bool>?
+Trailblazor.TbTimePicker<TTime>.IsTimeDisabled.set -> void
 Trailblazor.TbTimePicker<TTime>.Labels.get -> Trailblazor.TimePickerLabels!
 Trailblazor.TbTimePicker<TTime>.Labels.set -> void
 Trailblazor.TbTimePicker<TTime>.Max.get -> TTime?
@@ -8259,6 +8495,8 @@ Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.Labels.get -> Trailblazor.Tree
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.Labels.set -> void
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.LoadChildren.get -> System.Func<TItem, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IEnumerable<TItem>!>!>?
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.LoadChildren.set -> void
+Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.OnLoadFailed.get -> Microsoft.AspNetCore.Components.EventCallback<System.Exception!>
+Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.OnLoadFailed.set -> void
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.Open.get -> bool
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.Open.set -> void
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.OpenChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
@@ -8452,6 +8690,12 @@ Trailblazor.TbVirtualList<TItem>.Items.get -> System.Collections.Generic.IReadOn
 Trailblazor.TbVirtualList<TItem>.Items.set -> void
 Trailblazor.TbVirtualList<TItem>.ItemsProvider.get -> Microsoft.AspNetCore.Components.Web.Virtualization.ItemsProviderDelegate<TItem>?
 Trailblazor.TbVirtualList<TItem>.ItemsProvider.set -> void
+Trailblazor.TbVirtualList<TItem>.KeySelector.get -> System.Func<TItem, object!>?
+Trailblazor.TbVirtualList<TItem>.KeySelector.set -> void
+Trailblazor.TbVirtualList<TItem>.Labels.get -> Trailblazor.VirtualListLabels!
+Trailblazor.TbVirtualList<TItem>.Labels.set -> void
+Trailblazor.TbVirtualList<TItem>.OnLoadFailed.get -> Microsoft.AspNetCore.Components.EventCallback<System.Exception!>
+Trailblazor.TbVirtualList<TItem>.OnLoadFailed.set -> void
 Trailblazor.TbVirtualList<TItem>.OverscanCount.get -> int
 Trailblazor.TbVirtualList<TItem>.OverscanCount.set -> void
 Trailblazor.TbVirtualList<TItem>.PageProvider.get -> System.Func<Microsoft.AspNetCore.Components.Web.Virtualization.ItemsProviderRequest, System.Threading.Tasks.ValueTask<Trailblazor.VirtualListPage<TItem>!>>?
@@ -8463,6 +8707,7 @@ Trailblazor.TbVirtualList<TItem>.ScrollToAsync(int index, bool focus = false) ->
 Trailblazor.TbVirtualList<TItem>.TbVirtualList() -> void
 Trailblazor.TbVirtualList<TItem>.TelemetryName.get -> string?
 Trailblazor.TbVirtualList<TItem>.TelemetryName.set -> void
+Trailblazor.TbVirtualList<TItem>.TryGetItem(string? contextKey, out TItem item) -> bool
 Trailblazor.TbWatermark
 Trailblazor.TbWatermark.Alt.get -> string?
 Trailblazor.TbWatermark.Alt.set -> void
@@ -8636,12 +8881,18 @@ Trailblazor.TimePickerLabels.AtLeast.get -> string?
 Trailblazor.TimePickerLabels.AtLeast.init -> void
 Trailblazor.TimePickerLabels.AtMost.get -> string?
 Trailblazor.TimePickerLabels.AtMost.init -> void
+Trailblazor.TimePickerLabels.Clear.get -> string?
+Trailblazor.TimePickerLabels.Clear.init -> void
+Trailblazor.TimePickerLabels.Empty.get -> string?
+Trailblazor.TimePickerLabels.Empty.init -> void
 Trailblazor.TimePickerLabels.Equals(Trailblazor.TimePickerLabels? other) -> bool
 Trailblazor.TimePickerLabels.Open.get -> string?
 Trailblazor.TimePickerLabels.Open.init -> void
 Trailblazor.TimePickerLabels.OutOfRange.get -> string?
 Trailblazor.TimePickerLabels.OutOfRange.init -> void
 Trailblazor.TimePickerLabels.TimePickerLabels() -> void
+Trailblazor.TimePickerLabels.Unavailable.get -> string?
+Trailblazor.TimePickerLabels.Unavailable.init -> void
 Trailblazor.TimeSettings
 Trailblazor.TimeSettings.Abbreviations.get -> System.Collections.Generic.IDictionary<string!, Trailblazor.TimeZoneAbbreviation!>!
 Trailblazor.TimeSettings.TimeSettings() -> void
@@ -8905,6 +9156,8 @@ Trailblazor.TreeSelectLabels.More.get -> string?
 Trailblazor.TreeSelectLabels.More.init -> void
 Trailblazor.TreeSelectLabels.NoResults.get -> string?
 Trailblazor.TreeSelectLabels.NoResults.init -> void
+Trailblazor.TreeSelectLabels.Results.get -> string?
+Trailblazor.TreeSelectLabels.Results.init -> void
 Trailblazor.TreeSelectLabels.Tree.get -> Trailblazor.TreeViewLabels?
 Trailblazor.TreeSelectLabels.Tree.init -> void
 Trailblazor.TreeSelectLabels.TreeSelectLabels() -> void
@@ -9029,6 +9282,14 @@ Trailblazor.ViewportPoint.X.get -> double
 Trailblazor.ViewportPoint.X.init -> void
 Trailblazor.ViewportPoint.Y.get -> double
 Trailblazor.ViewportPoint.Y.init -> void
+Trailblazor.VirtualListLabels
+Trailblazor.VirtualListLabels.<Clone>$() -> Trailblazor.VirtualListLabels!
+Trailblazor.VirtualListLabels.Equals(Trailblazor.VirtualListLabels? other) -> bool
+Trailblazor.VirtualListLabels.LoadFailed.get -> string?
+Trailblazor.VirtualListLabels.LoadFailed.init -> void
+Trailblazor.VirtualListLabels.Retry.get -> string?
+Trailblazor.VirtualListLabels.Retry.init -> void
+Trailblazor.VirtualListLabels.VirtualListLabels() -> void
 Trailblazor.VirtualListPage<TItem>
 Trailblazor.VirtualListPage<TItem>.<Clone>$() -> Trailblazor.VirtualListPage<TItem>!
 Trailblazor.VirtualListPage<TItem>.Deconstruct(out System.Collections.Generic.IReadOnlyList<TItem>! Items, out bool HasMore) -> void
@@ -9107,6 +9368,7 @@ const Trailblazor.TbStrings.CarouselSlideOf = "Carousel.SlideOf" -> string!
 const Trailblazor.TbStrings.CarouselStart = "Carousel.Start" -> string!
 const Trailblazor.TbStrings.CarouselStop = "Carousel.Stop" -> string!
 const Trailblazor.TbStrings.CascaderClear = "Cascader.Clear" -> string!
+const Trailblazor.TbStrings.CascaderEmpty = "Cascader.Empty" -> string!
 const Trailblazor.TbStrings.CascaderMore = "Cascader.More" -> string!
 const Trailblazor.TbStrings.CascaderNoResults = "Cascader.NoResults" -> string!
 const Trailblazor.TbStrings.CascaderResults = "Cascader.Results" -> string!
@@ -9177,6 +9439,7 @@ const Trailblazor.TbStrings.CommandPaletteLabel = "CommandPalette.Label" -> stri
 const Trailblazor.TbStrings.CommandPaletteNoResults = "CommandPalette.NoResults" -> string!
 const Trailblazor.TbStrings.CommandPalettePlaceholder = "CommandPalette.Placeholder" -> string!
 const Trailblazor.TbStrings.CommandPaletteResults = "CommandPalette.Results" -> string!
+const Trailblazor.TbStrings.CommandPaletteSearchFailed = "CommandPalette.SearchFailed" -> string!
 const Trailblazor.TbStrings.CommandPaletteShortcut = "CommandPalette.Shortcut" -> string!
 const Trailblazor.TbStrings.CopyButtonCopied = "CopyButton.Copied" -> string!
 const Trailblazor.TbStrings.CopyButtonCopy = "CopyButton.Copy" -> string!
@@ -9229,6 +9492,7 @@ const Trailblazor.TbStrings.DataGridFilterApply = "DataGrid.FilterApply" -> stri
 const Trailblazor.TbStrings.DataGridFilterAtLeast = "DataGrid.FilterAtLeast" -> string!
 const Trailblazor.TbStrings.DataGridFilterAtMost = "DataGrid.FilterAtMost" -> string!
 const Trailblazor.TbStrings.DataGridFilterBetween = "DataGrid.FilterBetween" -> string!
+const Trailblazor.TbStrings.DataGridFilterBlank = "DataGrid.FilterBlank" -> string!
 const Trailblazor.TbStrings.DataGridFilterClear = "DataGrid.FilterClear" -> string!
 const Trailblazor.TbStrings.DataGridFilterCondition = "DataGrid.FilterCondition" -> string!
 const Trailblazor.TbStrings.DataGridFilterContains = "DataGrid.FilterContains" -> string!
@@ -9297,6 +9561,7 @@ const Trailblazor.TbStrings.DataGridRetry = "DataGrid.Retry" -> string!
 const Trailblazor.TbStrings.DataGridRowAction = "DataGrid.RowAction" -> string!
 const Trailblazor.TbStrings.DataGridRowActions = "DataGrid.RowActions" -> string!
 const Trailblazor.TbStrings.DataGridRowAdded = "DataGrid.RowAdded" -> string!
+const Trailblazor.TbStrings.DataGridRowAddedHidden = "DataGrid.RowAddedHidden" -> string!
 const Trailblazor.TbStrings.DataGridRowDeleted = "DataGrid.RowDeleted" -> string!
 const Trailblazor.TbStrings.DataGridRowMarkedDeleted = "DataGrid.RowMarkedDeleted" -> string!
 const Trailblazor.TbStrings.DataGridRowRestored = "DataGrid.RowRestored" -> string!
@@ -9446,6 +9711,7 @@ const Trailblazor.TbStrings.DropZoneHint = "DropZone.Hint" -> string!
 const Trailblazor.TbStrings.DropZoneMoved = "DropZone.Moved" -> string!
 const Trailblazor.TbStrings.DurationFieldAtLeast = "DurationField.AtLeast" -> string!
 const Trailblazor.TbStrings.DurationFieldAtMost = "DurationField.AtMost" -> string!
+const Trailblazor.TbStrings.DurationFieldClear = "DurationField.Clear" -> string!
 const Trailblazor.TbStrings.DurationFieldDayWords = "DurationField.DayWords" -> string!
 const Trailblazor.TbStrings.DurationFieldDays = "DurationField.Days" -> string!
 const Trailblazor.TbStrings.DurationFieldDaysOne = "DurationField.DaysOne" -> string!
@@ -9570,6 +9836,7 @@ const Trailblazor.TbStrings.PaginationOf = "Pagination.Of" -> string!
 const Trailblazor.TbStrings.PaginationPage = "Pagination.Page" -> string!
 const Trailblazor.TbStrings.PaginationPageBox = "Pagination.PageBox" -> string!
 const Trailblazor.TbStrings.PaginationPrevious = "Pagination.Previous" -> string!
+const Trailblazor.TbStrings.PdfViewerCloseSearch = "PdfViewer.CloseSearch" -> string!
 const Trailblazor.TbStrings.PdfViewerDarkPages = "PdfViewer.DarkPages" -> string!
 const Trailblazor.TbStrings.PdfViewerDownload = "PdfViewer.Download" -> string!
 const Trailblazor.TbStrings.PdfViewerDraw = "PdfViewer.Draw" -> string!
@@ -9580,7 +9847,10 @@ const Trailblazor.TbStrings.PdfViewerKeyboardDrawCanceled = "PdfViewer.KeyboardD
 const Trailblazor.TbStrings.PdfViewerKeyboardDrawKept = "PdfViewer.KeyboardDrawKept" -> string!
 const Trailblazor.TbStrings.PdfViewerLabel = "PdfViewer.Label" -> string!
 const Trailblazor.TbStrings.PdfViewerLink = "PdfViewer.Link" -> string!
+const Trailblazor.TbStrings.PdfViewerLoading = "PdfViewer.Loading" -> string!
+const Trailblazor.TbStrings.PdfViewerMatchCase = "PdfViewer.MatchCase" -> string!
 const Trailblazor.TbStrings.PdfViewerNewRegion = "PdfViewer.NewRegion" -> string!
+const Trailblazor.TbStrings.PdfViewerNextMatch = "PdfViewer.NextMatch" -> string!
 const Trailblazor.TbStrings.PdfViewerNextPage = "PdfViewer.NextPage" -> string!
 const Trailblazor.TbStrings.PdfViewerNoDocument = "PdfViewer.NoDocument" -> string!
 const Trailblazor.TbStrings.PdfViewerNoMatches = "PdfViewer.NoMatches" -> string!
@@ -9589,6 +9859,7 @@ const Trailblazor.TbStrings.PdfViewerNote = "PdfViewer.Note" -> string!
 const Trailblazor.TbStrings.PdfViewerNoteBy = "PdfViewer.NoteBy" -> string!
 const Trailblazor.TbStrings.PdfViewerOpen = "PdfViewer.Open" -> string!
 const Trailblazor.TbStrings.PdfViewerOpenDocument = "PdfViewer.OpenDocument" -> string!
+const Trailblazor.TbStrings.PdfViewerOpenFailed = "PdfViewer.OpenFailed" -> string!
 const Trailblazor.TbStrings.PdfViewerOutline = "PdfViewer.Outline" -> string!
 const Trailblazor.TbStrings.PdfViewerPage = "PdfViewer.Page" -> string!
 const Trailblazor.TbStrings.PdfViewerPageCount = "PdfViewer.PageCount" -> string!
@@ -9601,6 +9872,7 @@ const Trailblazor.TbStrings.PdfViewerPasswordIncorrect = "PdfViewer.PasswordInco
 const Trailblazor.TbStrings.PdfViewerPasswordSubmit = "PdfViewer.PasswordSubmit" -> string!
 const Trailblazor.TbStrings.PdfViewerPasswordTitle = "PdfViewer.PasswordTitle" -> string!
 const Trailblazor.TbStrings.PdfViewerPlacing = "PdfViewer.Placing" -> string!
+const Trailblazor.TbStrings.PdfViewerPreviousMatch = "PdfViewer.PreviousMatch" -> string!
 const Trailblazor.TbStrings.PdfViewerPreviousPage = "PdfViewer.PreviousPage" -> string!
 const Trailblazor.TbStrings.PdfViewerPrint = "PdfViewer.Print" -> string!
 const Trailblazor.TbStrings.PdfViewerRegion = "PdfViewer.Region" -> string!
@@ -9608,14 +9880,18 @@ const Trailblazor.TbStrings.PdfViewerRegionMoved = "PdfViewer.RegionMoved" -> st
 const Trailblazor.TbStrings.PdfViewerRegionResized = "PdfViewer.RegionResized" -> string!
 const Trailblazor.TbStrings.PdfViewerRegions = "PdfViewer.Regions" -> string!
 const Trailblazor.TbStrings.PdfViewerRotate = "PdfViewer.Rotate" -> string!
+const Trailblazor.TbStrings.PdfViewerSearch = "PdfViewer.Search" -> string!
 const Trailblazor.TbStrings.PdfViewerSearchResult = "PdfViewer.SearchResult" -> string!
 const Trailblazor.TbStrings.PdfViewerSidePanel = "PdfViewer.SidePanel" -> string!
 const Trailblazor.TbStrings.PdfViewerToolbar = "PdfViewer.Toolbar" -> string!
+const Trailblazor.TbStrings.PdfViewerWholeWord = "PdfViewer.WholeWord" -> string!
 const Trailblazor.TbStrings.PdfViewerZoom = "PdfViewer.Zoom" -> string!
 const Trailblazor.TbStrings.PdfViewerZoomIn = "PdfViewer.ZoomIn" -> string!
 const Trailblazor.TbStrings.PdfViewerZoomOut = "PdfViewer.ZoomOut" -> string!
 const Trailblazor.TbStrings.PopconfirmCancel = "Popconfirm.Cancel" -> string!
 const Trailblazor.TbStrings.PopconfirmConfirm = "Popconfirm.Confirm" -> string!
+const Trailblazor.TbStrings.PropertyGridItemCount = "PropertyGrid.ItemCount" -> string!
+const Trailblazor.TbStrings.PropertyGridItemCountOne = "PropertyGrid.ItemCountOne" -> string!
 const Trailblazor.TbStrings.PropertyGridSearch = "PropertyGrid.Search" -> string!
 const Trailblazor.TbStrings.QueryBuilderAddCondition = "QueryBuilder.AddCondition" -> string!
 const Trailblazor.TbStrings.QueryBuilderAddGroup = "QueryBuilder.AddGroup" -> string!
@@ -9630,6 +9906,7 @@ const Trailblazor.TbStrings.QueryBuilderGroup = "QueryBuilder.Group" -> string!
 const Trailblazor.TbStrings.QueryBuilderIsAnyOf = "QueryBuilder.IsAnyOf" -> string!
 const Trailblazor.TbStrings.QueryBuilderIsNoneOf = "QueryBuilder.IsNoneOf" -> string!
 const Trailblazor.TbStrings.QueryBuilderMatch = "QueryBuilder.Match" -> string!
+const Trailblazor.TbStrings.QueryBuilderMissingField = "QueryBuilder.MissingField" -> string!
 const Trailblazor.TbStrings.QueryBuilderNot = "QueryBuilder.Not" -> string!
 const Trailblazor.TbStrings.QueryBuilderOnOrAfter = "QueryBuilder.OnOrAfter" -> string!
 const Trailblazor.TbStrings.QueryBuilderOnOrBefore = "QueryBuilder.OnOrBefore" -> string!
@@ -9706,6 +9983,7 @@ const Trailblazor.TbStrings.RichTextEditorDefaultLanguage = "RichTextEditor.Defa
 const Trailblazor.TbStrings.RichTextEditorDeleteColumn = "RichTextEditor.DeleteColumn" -> string!
 const Trailblazor.TbStrings.RichTextEditorDeleteRow = "RichTextEditor.DeleteRow" -> string!
 const Trailblazor.TbStrings.RichTextEditorDeleteTable = "RichTextEditor.DeleteTable" -> string!
+const Trailblazor.TbStrings.RichTextEditorEditImage = "RichTextEditor.EditImage" -> string!
 const Trailblazor.TbStrings.RichTextEditorEditLink = "RichTextEditor.EditLink" -> string!
 const Trailblazor.TbStrings.RichTextEditorFind = "RichTextEditor.Find" -> string!
 const Trailblazor.TbStrings.RichTextEditorFindAndReplace = "RichTextEditor.FindAndReplace" -> string!
@@ -9748,10 +10026,12 @@ const Trailblazor.TbStrings.RichTextEditorPageBreak = "RichTextEditor.PageBreak"
 const Trailblazor.TbStrings.RichTextEditorParagraph = "RichTextEditor.Paragraph" -> string!
 const Trailblazor.TbStrings.RichTextEditorPrint = "RichTextEditor.Print" -> string!
 const Trailblazor.TbStrings.RichTextEditorQuote = "RichTextEditor.Quote" -> string!
+const Trailblazor.TbStrings.RichTextEditorRedo = "RichTextEditor.Redo" -> string!
 const Trailblazor.TbStrings.RichTextEditorRelativeLinkOnly = "RichTextEditor.RelativeLinkOnly" -> string!
 const Trailblazor.TbStrings.RichTextEditorRemoveLink = "RichTextEditor.RemoveLink" -> string!
 const Trailblazor.TbStrings.RichTextEditorReplace = "RichTextEditor.Replace" -> string!
 const Trailblazor.TbStrings.RichTextEditorReplaceAll = "RichTextEditor.ReplaceAll" -> string!
+const Trailblazor.TbStrings.RichTextEditorReplaceImageHelp = "RichTextEditor.ReplaceImageHelp" -> string!
 const Trailblazor.TbStrings.RichTextEditorReplaceWith = "RichTextEditor.ReplaceWith" -> string!
 const Trailblazor.TbStrings.RichTextEditorReplaced = "RichTextEditor.Replaced" -> string!
 const Trailblazor.TbStrings.RichTextEditorRightToLeft = "RichTextEditor.RightToLeft" -> string!
@@ -9764,6 +10044,7 @@ const Trailblazor.TbStrings.RichTextEditorTableMenu = "RichTextEditor.TableMenu"
 const Trailblazor.TbStrings.RichTextEditorTextColor = "RichTextEditor.TextColor" -> string!
 const Trailblazor.TbStrings.RichTextEditorToolbar = "RichTextEditor.Toolbar" -> string!
 const Trailblazor.TbStrings.RichTextEditorUnderline = "RichTextEditor.Underline" -> string!
+const Trailblazor.TbStrings.RichTextEditorUndo = "RichTextEditor.Undo" -> string!
 const Trailblazor.TbStrings.RichTextEditorWholeWord = "RichTextEditor.WholeWord" -> string!
 const Trailblazor.TbStrings.SchedulerAgenda = "Scheduler.Agenda" -> string!
 const Trailblazor.TbStrings.SchedulerAllDay = "Scheduler.AllDay" -> string!
@@ -9782,6 +10063,8 @@ const Trailblazor.TbStrings.SchedulerEventsOne = "Scheduler.EventsOne" -> string
 const Trailblazor.TbStrings.SchedulerFirstDay = "Scheduler.FirstDay" -> string!
 const Trailblazor.TbStrings.SchedulerJoin = "Scheduler.Join" -> string!
 const Trailblazor.TbStrings.SchedulerLastDay = "Scheduler.LastDay" -> string!
+const Trailblazor.TbStrings.SchedulerLoadFailed = "Scheduler.LoadFailed" -> string!
+const Trailblazor.TbStrings.SchedulerMenuHint = "Scheduler.MenuHint" -> string!
 const Trailblazor.TbStrings.SchedulerMonth = "Scheduler.Month" -> string!
 const Trailblazor.TbStrings.SchedulerMore = "Scheduler.More" -> string!
 const Trailblazor.TbStrings.SchedulerMoreCount = "Scheduler.MoreCount" -> string!
@@ -9804,6 +10087,7 @@ const Trailblazor.TbStrings.SchedulerRepeats = "Scheduler.Repeats" -> string!
 const Trailblazor.TbStrings.SchedulerResizeAlongKeys = "Scheduler.ResizeAlongKeys" -> string!
 const Trailblazor.TbStrings.SchedulerResizeKeys = "Scheduler.ResizeKeys" -> string!
 const Trailblazor.TbStrings.SchedulerResource = "Scheduler.Resource" -> string!
+const Trailblazor.TbStrings.SchedulerRetry = "Scheduler.Retry" -> string!
 const Trailblazor.TbStrings.SchedulerScope = "Scheduler.Scope" -> string!
 const Trailblazor.TbStrings.SchedulerScopeTitle = "Scheduler.ScopeTitle" -> string!
 const Trailblazor.TbStrings.SchedulerShowAgenda = "Scheduler.ShowAgenda" -> string!
@@ -9885,6 +10169,7 @@ const Trailblazor.TbStrings.TabsMoveHint = "Tabs.MoveHint" -> string!
 const Trailblazor.TbStrings.TabsScrollEnd = "Tabs.ScrollEnd" -> string!
 const Trailblazor.TbStrings.TabsScrollStart = "Tabs.ScrollStart" -> string!
 const Trailblazor.TbStrings.TagInputAdded = "TagInput.Added" -> string!
+const Trailblazor.TbStrings.TagInputClear = "TagInput.Clear" -> string!
 const Trailblazor.TbStrings.TagInputDuplicate = "TagInput.Duplicate" -> string!
 const Trailblazor.TbStrings.TagInputHint = "TagInput.Hint" -> string!
 const Trailblazor.TbStrings.TagInputRemove = "TagInput.Remove" -> string!
@@ -9915,8 +10200,10 @@ const Trailblazor.TbStrings.ThemePicker = "Theme.Picker" -> string!
 const Trailblazor.TbStrings.ThemeSystem = "Theme.System" -> string!
 const Trailblazor.TbStrings.TimePickerAtLeast = "TimePicker.AtLeast" -> string!
 const Trailblazor.TbStrings.TimePickerAtMost = "TimePicker.AtMost" -> string!
+const Trailblazor.TbStrings.TimePickerClear = "TimePicker.Clear" -> string!
 const Trailblazor.TbStrings.TimePickerOpen = "TimePicker.Open" -> string!
 const Trailblazor.TbStrings.TimePickerOutOfRange = "TimePicker.OutOfRange" -> string!
+const Trailblazor.TbStrings.TimePickerUnavailable = "TimePicker.Unavailable" -> string!
 const Trailblazor.TbStrings.TimestampDaysAgo = "Timestamp.DaysAgo" -> string!
 const Trailblazor.TbStrings.TimestampDaysAgoOne = "Timestamp.DaysAgoOne" -> string!
 const Trailblazor.TbStrings.TimestampHoursAgo = "Timestamp.HoursAgo" -> string!
@@ -9983,6 +10270,8 @@ const Trailblazor.TbStrings.ViewportFitWidth = "Viewport.FitWidth" -> string!
 const Trailblazor.TbStrings.ViewportZoom = "Viewport.Zoom" -> string!
 const Trailblazor.TbStrings.ViewportZoomIn = "Viewport.ZoomIn" -> string!
 const Trailblazor.TbStrings.ViewportZoomOut = "Viewport.ZoomOut" -> string!
+const Trailblazor.TbStrings.VirtualListLoadFailed = "VirtualList.LoadFailed" -> string!
+const Trailblazor.TbStrings.VirtualListRetry = "VirtualList.Retry" -> string!
 override Trailblazor.AiPromptLabels.Equals(object? obj) -> bool
 override Trailblazor.AiPromptLabels.GetHashCode() -> int
 override Trailblazor.AiPromptLabels.ToString() -> string!
@@ -10274,6 +10563,9 @@ override Trailblazor.MenuTrigger.ToString() -> string!
 override Trailblazor.ModelFieldContext.Equals(object? obj) -> bool
 override Trailblazor.ModelFieldContext.GetHashCode() -> int
 override Trailblazor.ModelFieldContext.ToString() -> string!
+override Trailblazor.ModelFieldsLabels.Equals(object? obj) -> bool
+override Trailblazor.ModelFieldsLabels.GetHashCode() -> int
+override Trailblazor.ModelFieldsLabels.ToString() -> string!
 override Trailblazor.MoveCheck.Equals(object? obj) -> bool
 override Trailblazor.MoveCheck.GetHashCode() -> int
 override Trailblazor.MoveCheck.ToString() -> string!
@@ -10361,9 +10653,18 @@ override Trailblazor.SaveFileOptions.ToString() -> string!
 override Trailblazor.SaveFileType.Equals(object? obj) -> bool
 override Trailblazor.SaveFileType.GetHashCode() -> int
 override Trailblazor.SaveFileType.ToString() -> string!
+override Trailblazor.SavedFile.Equals(object? obj) -> bool
+override Trailblazor.SavedFile.GetHashCode() -> int
+override Trailblazor.SavedFile.ToString() -> string!
+override Trailblazor.SavedFileRemove.Equals(object? obj) -> bool
+override Trailblazor.SavedFileRemove.GetHashCode() -> int
+override Trailblazor.SavedFileRemove.ToString() -> string!
 override Trailblazor.SchedulerLabels.Equals(object? obj) -> bool
 override Trailblazor.SchedulerLabels.GetHashCode() -> int
 override Trailblazor.SchedulerLabels.ToString() -> string!
+override Trailblazor.SchedulerLoadFailure.Equals(object? obj) -> bool
+override Trailblazor.SchedulerLoadFailure.GetHashCode() -> int
+override Trailblazor.SchedulerLoadFailure.ToString() -> string!
 override Trailblazor.SchedulerMove<TEvent>.Equals(object? obj) -> bool
 override Trailblazor.SchedulerMove<TEvent>.GetHashCode() -> int
 override Trailblazor.SchedulerMove<TEvent>.ToString() -> string!
@@ -10515,6 +10816,7 @@ override Trailblazor.TbColumnGroup<TItem>.OnParametersSet() -> void
 override Trailblazor.TbComponentBase.SetParametersAsync(Microsoft.AspNetCore.Components.ParameterView parameters) -> System.Threading.Tasks.Task!
 override Trailblazor.TbContextMenu.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 override Trailblazor.TbCopyButton.OnAfterRender(bool firstRender) -> void
+override Trailblazor.TbCopyButton.SetParametersAsync(Microsoft.AspNetCore.Components.ParameterView parameters) -> System.Threading.Tasks.Task!
 override Trailblazor.TbCountdown.OnAfterRender(bool firstRender) -> void
 override Trailblazor.TbCountdown.OnParametersSet() -> void
 override Trailblazor.TbDataGrid<TItem>.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
@@ -10533,6 +10835,7 @@ override Trailblazor.TbDateTimePicker<TDateTime>.OnInitialized() -> void
 override Trailblazor.TbDateTimePicker<TDateTime>.OnParametersSet() -> void
 override Trailblazor.TbDescriptionItem.OnParametersSet() -> void
 override Trailblazor.TbDescriptionList.OnParametersSet() -> void
+override Trailblazor.TbDialogActions.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 override Trailblazor.TbDialogDescription.OnInitialized() -> void
 override Trailblazor.TbDockManager.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 override Trailblazor.TbDockManager.OnParametersSet() -> void
@@ -10672,6 +10975,7 @@ override Trailblazor.TbStep.OnInitialized() -> void
 override Trailblazor.TbStep.OnParametersSet() -> void
 override Trailblazor.TbStepper.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 override Trailblazor.TbStepper.OnParametersSet() -> void
+override Trailblazor.TbStepper.SetParametersAsync(Microsoft.AspNetCore.Components.ParameterView parameters) -> System.Threading.Tasks.Task!
 override Trailblazor.TbTab.OnAfterRender(bool firstRender) -> void
 override Trailblazor.TbTab.OnInitialized() -> void
 override Trailblazor.TbTab.OnParametersSet() -> void
@@ -10778,6 +11082,9 @@ override Trailblazor.ViewportLabels.Equals(object? obj) -> bool
 override Trailblazor.ViewportLabels.GetHashCode() -> int
 override Trailblazor.ViewportLabels.ToString() -> string!
 override Trailblazor.ViewportPoint.GetHashCode() -> int
+override Trailblazor.VirtualListLabels.Equals(object? obj) -> bool
+override Trailblazor.VirtualListLabels.GetHashCode() -> int
+override Trailblazor.VirtualListLabels.ToString() -> string!
 override Trailblazor.VirtualListPage<TItem>.Equals(object? obj) -> bool
 override Trailblazor.VirtualListPage<TItem>.GetHashCode() -> int
 override Trailblazor.VirtualListPage<TItem>.ToString() -> string!
@@ -10992,6 +11299,8 @@ static Trailblazor.MenuTrigger.operator !=(Trailblazor.MenuTrigger? left, Trailb
 static Trailblazor.MenuTrigger.operator ==(Trailblazor.MenuTrigger? left, Trailblazor.MenuTrigger? right) -> bool
 static Trailblazor.ModelFieldContext.operator !=(Trailblazor.ModelFieldContext? left, Trailblazor.ModelFieldContext? right) -> bool
 static Trailblazor.ModelFieldContext.operator ==(Trailblazor.ModelFieldContext? left, Trailblazor.ModelFieldContext? right) -> bool
+static Trailblazor.ModelFieldsLabels.operator !=(Trailblazor.ModelFieldsLabels? left, Trailblazor.ModelFieldsLabels? right) -> bool
+static Trailblazor.ModelFieldsLabels.operator ==(Trailblazor.ModelFieldsLabels? left, Trailblazor.ModelFieldsLabels? right) -> bool
 static Trailblazor.MoveCheck.Allow.get -> Trailblazor.MoveCheck!
 static Trailblazor.MoveCheck.Refuse(string! reason) -> Trailblazor.MoveCheck!
 static Trailblazor.MoveCheck.operator !=(Trailblazor.MoveCheck? left, Trailblazor.MoveCheck? right) -> bool
@@ -11075,8 +11384,14 @@ static Trailblazor.SaveFileOptions.operator !=(Trailblazor.SaveFileOptions? left
 static Trailblazor.SaveFileOptions.operator ==(Trailblazor.SaveFileOptions? left, Trailblazor.SaveFileOptions? right) -> bool
 static Trailblazor.SaveFileType.operator !=(Trailblazor.SaveFileType? left, Trailblazor.SaveFileType? right) -> bool
 static Trailblazor.SaveFileType.operator ==(Trailblazor.SaveFileType? left, Trailblazor.SaveFileType? right) -> bool
+static Trailblazor.SavedFile.operator !=(Trailblazor.SavedFile? left, Trailblazor.SavedFile? right) -> bool
+static Trailblazor.SavedFile.operator ==(Trailblazor.SavedFile? left, Trailblazor.SavedFile? right) -> bool
+static Trailblazor.SavedFileRemove.operator !=(Trailblazor.SavedFileRemove? left, Trailblazor.SavedFileRemove? right) -> bool
+static Trailblazor.SavedFileRemove.operator ==(Trailblazor.SavedFileRemove? left, Trailblazor.SavedFileRemove? right) -> bool
 static Trailblazor.SchedulerLabels.operator !=(Trailblazor.SchedulerLabels? left, Trailblazor.SchedulerLabels? right) -> bool
 static Trailblazor.SchedulerLabels.operator ==(Trailblazor.SchedulerLabels? left, Trailblazor.SchedulerLabels? right) -> bool
+static Trailblazor.SchedulerLoadFailure.operator !=(Trailblazor.SchedulerLoadFailure? left, Trailblazor.SchedulerLoadFailure? right) -> bool
+static Trailblazor.SchedulerLoadFailure.operator ==(Trailblazor.SchedulerLoadFailure? left, Trailblazor.SchedulerLoadFailure? right) -> bool
 static Trailblazor.SchedulerMove<TEvent>.operator !=(Trailblazor.SchedulerMove<TEvent>? left, Trailblazor.SchedulerMove<TEvent>? right) -> bool
 static Trailblazor.SchedulerMove<TEvent>.operator ==(Trailblazor.SchedulerMove<TEvent>? left, Trailblazor.SchedulerMove<TEvent>? right) -> bool
 static Trailblazor.SchedulerRequest.operator !=(Trailblazor.SchedulerRequest? left, Trailblazor.SchedulerRequest? right) -> bool
@@ -11179,6 +11494,8 @@ static Trailblazor.ViewportLabels.operator !=(Trailblazor.ViewportLabels? left, 
 static Trailblazor.ViewportLabels.operator ==(Trailblazor.ViewportLabels? left, Trailblazor.ViewportLabels? right) -> bool
 static Trailblazor.ViewportPoint.operator !=(Trailblazor.ViewportPoint left, Trailblazor.ViewportPoint right) -> bool
 static Trailblazor.ViewportPoint.operator ==(Trailblazor.ViewportPoint left, Trailblazor.ViewportPoint right) -> bool
+static Trailblazor.VirtualListLabels.operator !=(Trailblazor.VirtualListLabels? left, Trailblazor.VirtualListLabels? right) -> bool
+static Trailblazor.VirtualListLabels.operator ==(Trailblazor.VirtualListLabels? left, Trailblazor.VirtualListLabels? right) -> bool
 static Trailblazor.VirtualListPage<TItem>.operator !=(Trailblazor.VirtualListPage<TItem>? left, Trailblazor.VirtualListPage<TItem>? right) -> bool
 static Trailblazor.VirtualListPage<TItem>.operator ==(Trailblazor.VirtualListPage<TItem>? left, Trailblazor.VirtualListPage<TItem>? right) -> bool
 virtual Trailblazor.DockNode.EqualityContract.get -> System.Type!

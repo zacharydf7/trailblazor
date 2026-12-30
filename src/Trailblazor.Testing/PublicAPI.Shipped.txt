@@ -78,6 +78,7 @@ Trailblazor.Testing.FakeDialogService.AnswerWith<TDialog, TResult>(TResult resul
 Trailblazor.Testing.FakeDialogService.AnswerWithCancel<TDialog, TResult>() -> void
 Trailblazor.Testing.FakeDialogService.AnswerWithCancel<TDialog>() -> void
 Trailblazor.Testing.FakeDialogService.AnswerWithConfirm<TDialog>() -> void
+Trailblazor.Testing.FakeDialogService.AskAsync(string! title, Microsoft.AspNetCore.Components.RenderFragment! message, string! confirmText, string! denyText, string? cancelText = null, Trailblazor.Tone tone = Trailblazor.Tone.Primary, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<bool?>!
 Trailblazor.Testing.FakeDialogService.AskAsync(string! title, string! message, string! confirmText, string! denyText, string? cancelText = null, Trailblazor.Tone tone = Trailblazor.Tone.Primary, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<bool?>!
 Trailblazor.Testing.FakeDialogService.CloseAllAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.FakeDialogService.ConfirmAsync(string! title, Microsoft.AspNetCore.Components.RenderFragment! message, string? confirmText = null, string? cancelText = null, Trailblazor.Tone tone = Trailblazor.Tone.Primary, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<bool>!
@@ -89,6 +90,7 @@ Trailblazor.Testing.FakeDialogService.LastConfirm() -> Trailblazor.DialogReferen
 Trailblazor.Testing.FakeDialogService.OpenDialogs.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.DialogReference!>!
 Trailblazor.Testing.FakeDialogService.Opened.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.DialogReference!>!
 Trailblazor.Testing.FakeDialogService.PromptAsync(string! title, string! label, string? initial = null, System.Func<string!, string?>? validate = null, string? confirmText = null, string? cancelText = null, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<string?>!
+Trailblazor.Testing.FakeDialogService.PromptAsync(string! title, string! label, string? initial, System.Func<string!, System.Threading.CancellationToken, System.Threading.Tasks.Task<string?>!>! validateAsync, string? confirmText = null, string? cancelText = null, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<string?>!
 Trailblazor.Testing.FakeDialogService.Show<TDialog, TResult>(string? title = null, System.Action<Trailblazor.DialogParameters<TDialog!>!>? parameters = null, Trailblazor.DialogOptions? options = null) -> Trailblazor.DialogReference<TResult>!
 Trailblazor.Testing.FakeDialogService.Show<TDialog>(string? title = null, System.Action<Trailblazor.DialogParameters<TDialog!>!>? parameters = null, Trailblazor.DialogOptions? options = null) -> Trailblazor.DialogReference<bool>!
 Trailblazor.Testing.FakeDialogService.ShowAsync<TDialog, TResult>(string? title = null, System.Action<Trailblazor.DialogParameters<TDialog!>!>? parameters = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<Trailblazor.DialogResult<TResult>!>!
@@ -239,7 +241,10 @@ Trailblazor.Testing.TbButtonDriver.Tone.get -> Trailblazor.Tone
 Trailblazor.Testing.TbCalendarDriver
 Trailblazor.Testing.TbCalendarDriver.ChooseAsync(System.DateOnly date) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbCalendarDriver.ChooseAsync(System.DateOnly start, System.DateOnly end) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbCalendarDriver.Dates.get -> System.Collections.Generic.IReadOnlyList<System.DateOnly>!
+Trailblazor.Testing.TbCalendarDriver.Range.get -> (System.DateOnly? Start, System.DateOnly? End)
 Trailblazor.Testing.TbCalendarDriver.UnchooseAsync(System.DateOnly date) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbCalendarDriver.Value.get -> System.DateOnly?
 Trailblazor.Testing.TbCarouselDriver
 Trailblazor.Testing.TbCarouselDriver.ActiveIndex.get -> int
 Trailblazor.Testing.TbCarouselDriver.Count.get -> int
@@ -250,6 +255,10 @@ Trailblazor.Testing.TbCarouselDriver.PreviousAsync() -> System.Threading.Tasks.T
 Trailblazor.Testing.TbCascaderDriver
 Trailblazor.Testing.TbCascaderDriver.ChooseAsync(params string![]! path) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbCascaderDriver.ChooseResultAsync(string! text, string! result) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbCascaderDriver.ClearAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbCascaderDriver.CloseAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbCascaderDriver.IsOpen.get -> bool
+Trailblazor.Testing.TbCascaderDriver.OpenAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbCascaderDriver.Results.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.Testing.TbCascaderDriver.SearchAsync(string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbCascaderDriver.Text.get -> string?
@@ -276,12 +285,15 @@ Trailblazor.Testing.TbChatDriver
 Trailblazor.Testing.TbChatDriver.AttachAsync(params Bunit.InputFileContent![]! files) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbChatDriver.AttachAsync(params string![]! paths) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbChatDriver.ChooseSuggestionAsync(string! suggestion) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbChatDriver.Draft.get -> string!
 Trailblazor.Testing.TbChatDriver.Element.get -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbChatDriver.LoadOlderAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbChatDriver.Message(string! text) -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbChatDriver.Messages.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.Testing.TbChatDriver.RetryAsync(string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbChatDriver.SendAsync(string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbChatDriver.StopAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbChatDriver.TypeAsync(string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbChatDriver.Typing.get -> string?
 Trailblazor.Testing.TbCheckboxDriver
 Trailblazor.Testing.TbCheckboxDriver.CheckAsync() -> System.Threading.Tasks.Task!
@@ -295,6 +307,7 @@ Trailblazor.Testing.TbCheckboxGroupDriver.UncheckAsync(params string![]! options
 Trailblazor.Testing.TbChipDriver
 Trailblazor.Testing.TbChipDriver.ClickAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbChipDriver.Element.get -> AngleSharp.Dom.IElement!
+Trailblazor.Testing.TbChipDriver.IsDisabled.get -> bool
 Trailblazor.Testing.TbChipDriver.IsSelected.get -> bool
 Trailblazor.Testing.TbChipDriver.RemoveAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbChipDriver.Tone.get -> Trailblazor.Tone
@@ -304,6 +317,7 @@ Trailblazor.Testing.TbChipGroupDriver.Chips.get -> System.Collections.Generic.IR
 Trailblazor.Testing.TbChipGroupDriver.Element.get -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbColorPickerDriver
 Trailblazor.Testing.TbColorPickerDriver.ChooseAsync(string! color) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbColorPickerDriver.ClearAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbColorPickerDriver.Value.get -> string?
 Trailblazor.Testing.TbCommandPaletteDriver
 Trailblazor.Testing.TbCommandPaletteDriver.ChooseAsync(string! name) -> System.Threading.Tasks.Task!
@@ -315,6 +329,8 @@ Trailblazor.Testing.TbCommandPaletteDriver.SearchAsync(string! text) -> System.T
 Trailblazor.Testing.TbContextMenuDriver
 Trailblazor.Testing.TbContextMenuDriver.ChooseAsync(params string![]! path) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbContextMenuDriver.Element.get -> AngleSharp.Dom.IElement!
+Trailblazor.Testing.TbContextMenuDriver.IsDisabledAsync(params string![]! path) -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.TbContextMenuDriver.ItemsAsync(params string![]! submenus) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
 Trailblazor.Testing.TbContextMenuDriver.On(string! key) -> Trailblazor.Testing.TbContextMenuDriver!
 Trailblazor.Testing.TbContract
 Trailblazor.Testing.TbContractException
@@ -469,6 +485,9 @@ Trailblazor.Testing.TbGridDriver.FilterChoicesAsync(string! column, params strin
 Trailblazor.Testing.TbGridDriver.GoToPageAsync(int number) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.GroupTotals(string! column) -> System.Collections.Generic.IReadOnlyList<string?>!
 Trailblazor.Testing.TbGridDriver.IsBusy.get -> bool
+Trailblazor.Testing.TbGridDriver.IsDeletable(Trailblazor.Testing.GridRowMatch! row) -> bool
+Trailblazor.Testing.TbGridDriver.IsEditable(Trailblazor.Testing.GridRowMatch! row, string! column) -> bool
+Trailblazor.Testing.TbGridDriver.IsSelectable(Trailblazor.Testing.GridRowMatch! row) -> bool
 Trailblazor.Testing.TbGridDriver.MoveRowAsync(Trailblazor.Testing.GridRowMatch! row, int index) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.MoveRowDownAsync(Trailblazor.Testing.GridRowMatch! row) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.MoveRowInAsync(Trailblazor.Testing.GridRowMatch! row) -> System.Threading.Tasks.Task!
@@ -539,6 +558,7 @@ Trailblazor.Testing.TbKanbanDriver.ExpandAsync(string! column) -> System.Threadi
 Trailblazor.Testing.TbKanbanDriver.IsCollapsed(string! column) -> bool
 Trailblazor.Testing.TbKanbanDriver.IsFull(string! column) -> bool
 Trailblazor.Testing.TbKanbanDriver.IsFull(string! column, string! lane) -> bool
+Trailblazor.Testing.TbKanbanDriver.IsMovable(string! card) -> bool
 Trailblazor.Testing.TbKanbanDriver.IsUnderMinimum(string! column) -> bool
 Trailblazor.Testing.TbKanbanDriver.IsUnderMinimum(string! column, string! lane) -> bool
 Trailblazor.Testing.TbKanbanDriver.Lanes.get -> System.Collections.Generic.IReadOnlyList<string!>!
@@ -565,6 +585,7 @@ Trailblazor.Testing.TbLightboxDriver.ZoomOutAsync() -> System.Threading.Tasks.Ta
 Trailblazor.Testing.TbLinkDriver
 Trailblazor.Testing.TbLinkDriver.ClickAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbLinkDriver.Element.get -> AngleSharp.Dom.IElement!
+Trailblazor.Testing.TbLinkDriver.IsDisabled.get -> bool
 Trailblazor.Testing.TbListBoxDriver
 Trailblazor.Testing.TbListBoxDriver.ChooseAsync(params string![]! options) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbListBoxDriver.ClearAsync() -> System.Threading.Tasks.Task!
@@ -575,6 +596,7 @@ Trailblazor.Testing.TbListBoxDriver.UnchooseAsync(params string![]! options) -> 
 Trailblazor.Testing.TbListDriver
 Trailblazor.Testing.TbListDriver.ClickAsync(string! item) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbListDriver.Element.get -> AngleSharp.Dom.IElement!
+Trailblazor.Testing.TbListDriver.IsDisabled(string! item) -> bool
 Trailblazor.Testing.TbListDriver.Items.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.Testing.TbMarkdownEditorDriver
 Trailblazor.Testing.TbMarkdownEditorDriver.EnterAsync(string! text) -> System.Threading.Tasks.Task!
@@ -594,6 +616,7 @@ Trailblazor.Testing.TbMenuDriver.Element.get -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbMenuDriver.IsChecked(params string![]! path) -> bool
 Trailblazor.Testing.TbMenuDriver.IsDisabled(params string![]! path) -> bool
 Trailblazor.Testing.TbMenuDriver.IsOpen.get -> bool
+Trailblazor.Testing.TbMenuDriver.Items(params string![]! submenus) -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.Testing.TbMenuDriver.OpenAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbMenuDriver.Tone(params string![]! path) -> Trailblazor.Tone?
 Trailblazor.Testing.TbMenubarDriver
@@ -683,6 +706,7 @@ Trailblazor.Testing.TbRibbonDriver.Element.get -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbRibbonDriver.ExpandAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbRibbonDriver.Groups.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.Testing.TbRibbonDriver.IsCollapsed.get -> bool
+Trailblazor.Testing.TbRibbonDriver.IsDisabled(string! button) -> bool
 Trailblazor.Testing.TbRibbonDriver.PressKeyTipsAsync(params string![]! keyTips) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbRibbonDriver.SelectAsync(string! tab) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbRibbonDriver.Selected.get -> string?
@@ -756,6 +780,7 @@ Trailblazor.Testing.TbSortableDriver.DragAfterAsync(string! item, string! target
 Trailblazor.Testing.TbSortableDriver.DragBeforeAsync(string! item, string! target) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbSortableDriver.DragToListAsync(string! item, string! list, string? before = null) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbSortableDriver.Element.get -> AngleSharp.Dom.IElement!
+Trailblazor.Testing.TbSortableDriver.IsMovable(string! item) -> bool
 Trailblazor.Testing.TbSortableDriver.Items.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.Testing.TbSortableDriver.MoveAsync(string! item, int index) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbSortableDriver.MoveToListAsync(string! item, string! list) -> System.Threading.Tasks.Task!
@@ -793,6 +818,7 @@ Trailblazor.Testing.TbTabsDriver.AddAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTabsDriver.CloseAsync(string! tab) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTabsDriver.Element.get -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbTabsDriver.ErrorOf(string! tab) -> string?
+Trailblazor.Testing.TbTabsDriver.IsDisabled(string! tab) -> bool
 Trailblazor.Testing.TbTabsDriver.MoveAsync(string! tab, int index) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTabsDriver.Panel(string! tab) -> Trailblazor.Testing.TrailblazorMarkup!
 Trailblazor.Testing.TbTabsDriver.PanelElement(string! tab) -> AngleSharp.Dom.IElement!
@@ -802,6 +828,7 @@ Trailblazor.Testing.TbTabsDriver.Tabs.get -> System.Collections.Generic.IReadOnl
 Trailblazor.Testing.TbTagInputDriver
 Trailblazor.Testing.TbTagInputDriver.AddAsync(string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTagInputDriver.ChooseAsync(string! suggestion) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbTagInputDriver.ClearAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTagInputDriver.RemoveAsync(string! tag) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTagInputDriver.SearchAsync(string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTagInputDriver.Suggestions.get -> System.Collections.Generic.IReadOnlyList<string!>!
@@ -824,6 +851,7 @@ Trailblazor.Testing.TbTextFieldDriver.ShowPasswordAsync() -> System.Threading.Ta
 Trailblazor.Testing.TbTextFieldDriver.Text.get -> string?
 Trailblazor.Testing.TbTimePickerDriver
 Trailblazor.Testing.TbTimePickerDriver.ChooseAsync(System.TimeOnly? time) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbTimePickerDriver.EnterAsync(string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTimePickerDriver.Value.get -> System.TimeOnly?
 Trailblazor.Testing.TbToastsDriver
 Trailblazor.Testing.TbToastsDriver.ChooseAsync(string! text, string! action) -> System.Threading.Tasks.Task!
@@ -834,11 +862,13 @@ Trailblazor.Testing.TbToastsDriver.WaitForAsync(string! text) -> System.Threadin
 Trailblazor.Testing.TbToggleGroupDriver
 Trailblazor.Testing.TbToggleGroupDriver.ChooseAsync(params string![]! items) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbToggleGroupDriver.Element.get -> AngleSharp.Dom.IElement!
+Trailblazor.Testing.TbToggleGroupDriver.IsDisabled(string! item) -> bool
 Trailblazor.Testing.TbToggleGroupDriver.Pressed.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.Testing.TbToggleGroupDriver.UnchooseAsync(params string![]! items) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbToolbarDriver
 Trailblazor.Testing.TbToolbarDriver.ClickAsync(string! button) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbToolbarDriver.Element.get -> AngleSharp.Dom.IElement!
+Trailblazor.Testing.TbToolbarDriver.IsDisabled(string! button) -> bool
 Trailblazor.Testing.TbTooltipDriver
 Trailblazor.Testing.TbTooltipDriver.Element.get -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbTooltipDriver.IsOpen.get -> bool?
@@ -883,7 +913,11 @@ Trailblazor.Testing.TbTreeDriver.Texts.get -> System.Collections.Generic.IReadOn
 Trailblazor.Testing.TbTreeSelectDriver
 Trailblazor.Testing.TbTreeSelectDriver.CheckAsync(params string![]! path) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTreeSelectDriver.ChooseAsync(params string![]! path) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbTreeSelectDriver.ClearAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbTreeSelectDriver.CloseAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTreeSelectDriver.FilterAsync(string! text) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbTreeSelectDriver.IsOpen.get -> bool
+Trailblazor.Testing.TbTreeSelectDriver.OpenAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTreeSelectDriver.OptionAsync(params string![]! path) -> System.Threading.Tasks.Task<Trailblazor.Testing.OptionInfo!>!
 Trailblazor.Testing.TbTreeSelectDriver.Text.get -> string?
 Trailblazor.Testing.TbTreeSelectDriver.UncheckAsync(params string![]! path) -> System.Threading.Tasks.Task!

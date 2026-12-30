@@ -273,6 +273,8 @@ Trailblazor.PdfViewer.PdfViewerController.Zoom.get -> double?
 Trailblazor.PdfViewer.PdfViewerController.ZoomMode.get -> Trailblazor.PdfViewer.PdfZoomMode?
 Trailblazor.PdfViewer.PdfViewerLabels
 Trailblazor.PdfViewer.PdfViewerLabels.<Clone>$() -> Trailblazor.PdfViewer.PdfViewerLabels!
+Trailblazor.PdfViewer.PdfViewerLabels.CloseSearch.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.CloseSearch.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.DarkPages.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.DarkPages.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.Download.get -> string?
@@ -292,8 +294,14 @@ Trailblazor.PdfViewer.PdfViewerLabels.KeyboardDrawKept.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.KeyboardDrawKept.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.Link.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.Link.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.Loading.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.Loading.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.MatchCase.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.MatchCase.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.NewRegion.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.NewRegion.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.NextMatch.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.NextMatch.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.NextPage.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.NextPage.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.NoDocument.get -> string?
@@ -310,6 +318,8 @@ Trailblazor.PdfViewer.PdfViewerLabels.Open.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.Open.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.OpenDocument.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.OpenDocument.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.OpenFailed.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.OpenFailed.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.Outline.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.Outline.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.Page.get -> string?
@@ -337,6 +347,8 @@ Trailblazor.PdfViewer.PdfViewerLabels.PasswordTitle.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.PdfViewerLabels() -> void
 Trailblazor.PdfViewer.PdfViewerLabels.Placing.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.Placing.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.PreviousMatch.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.PreviousMatch.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.PreviousPage.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.PreviousPage.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.Print.get -> string?
@@ -351,6 +363,8 @@ Trailblazor.PdfViewer.PdfViewerLabels.Regions.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.Regions.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.Rotate.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.Rotate.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.Search.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.Search.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.SearchResult.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.SearchResult.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.SidePanel.get -> string?
@@ -359,6 +373,8 @@ Trailblazor.PdfViewer.PdfViewerLabels.Toolbar.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.Toolbar.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.Viewer.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.Viewer.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.WholeWord.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.WholeWord.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.Zoom.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.Zoom.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.ZoomIn.get -> string?
@@ -427,6 +443,8 @@ Trailblazor.PdfViewer.PdfViewerShortcuts.Print.get -> string?
 Trailblazor.PdfViewer.PdfViewerShortcuts.Print.init -> void
 Trailblazor.PdfViewer.PdfViewerShortcuts.Rotate.get -> string?
 Trailblazor.PdfViewer.PdfViewerShortcuts.Rotate.init -> void
+Trailblazor.PdfViewer.PdfViewerShortcuts.Search.get -> string?
+Trailblazor.PdfViewer.PdfViewerShortcuts.Search.init -> void
 Trailblazor.PdfViewer.PdfViewerShortcuts.ZoomIn.get -> string?
 Trailblazor.PdfViewer.PdfViewerShortcuts.ZoomIn.init -> void
 Trailblazor.PdfViewer.PdfViewerShortcuts.ZoomOut.get -> string?
@@ -526,6 +544,10 @@ Trailblazor.PdfViewer.TbPdfViewer.RegionStyle.get -> Trailblazor.PdfViewer.PdfRe
 Trailblazor.PdfViewer.TbPdfViewer.RegionStyle.set -> void
 Trailblazor.PdfViewer.TbPdfViewer.Regions.get -> System.Collections.Generic.IReadOnlyCollection<Trailblazor.PdfViewer.PdfRegion!>?
 Trailblazor.PdfViewer.TbPdfViewer.Regions.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.SearchOpen.get -> bool
+Trailblazor.PdfViewer.TbPdfViewer.SearchOpen.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.SearchOpenChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
+Trailblazor.PdfViewer.TbPdfViewer.SearchOpenChanged.set -> void
 Trailblazor.PdfViewer.TbPdfViewer.SelectedRegionId.get -> string?
 Trailblazor.PdfViewer.TbPdfViewer.SelectedRegionId.set -> void
 Trailblazor.PdfViewer.TbPdfViewer.SelectedRegionIdChanged.get -> Microsoft.AspNetCore.Components.EventCallback<string?>
@@ -542,6 +564,8 @@ Trailblazor.PdfViewer.TbPdfViewer.ShowPasswordPrompt.get -> bool
 Trailblazor.PdfViewer.TbPdfViewer.ShowPasswordPrompt.set -> void
 Trailblazor.PdfViewer.TbPdfViewer.ShowPrint.get -> bool
 Trailblazor.PdfViewer.TbPdfViewer.ShowPrint.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.ShowSearch.get -> bool
+Trailblazor.PdfViewer.TbPdfViewer.ShowSearch.set -> void
 Trailblazor.PdfViewer.TbPdfViewer.ShowSidePanel.get -> bool
 Trailblazor.PdfViewer.TbPdfViewer.ShowSidePanel.set -> void
 Trailblazor.PdfViewer.TbPdfViewer.ShowToolbar.get -> bool
