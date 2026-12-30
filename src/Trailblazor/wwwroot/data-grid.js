@@ -1497,10 +1497,16 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, reach, keepInVi
             return;
         }
 
-        // Enter on a tree row's button opens or closes the row, so only F2 edits the cell around it.
+        // Ctrl+Enter and the like are left to the page's hotkeys.
+        if (['Enter', 'F2'].includes(event.key) && (event.ctrlKey || event.metaKey)) {
+            return;
+        }
+
+        // Enter on a link or button in the cell, such as a tree row's, presses it, so only F2 edits the cell around it.
         if (cell.hasAttribute('data-editable') && ['Enter', 'F2'].includes(event.key)
-            && !(event.key === 'Enter' && event.target.closest('[data-part=tree-toggle]'))) {
+            && !(event.key === 'Enter' && event.target.closest('a[href], button'))) {
             if (!editing) {
+                event.preventDefault();
                 startEdit(cell);
             }
 

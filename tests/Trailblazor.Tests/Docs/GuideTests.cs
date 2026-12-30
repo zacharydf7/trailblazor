@@ -449,4 +449,21 @@ public class TelemetryGuideTests : DocsTest
         Assert.Equal(["1", "0"], Counts("archive"));
         Assert.Equal(["1", "0"], Counts("print"));
     }
+
+    [Fact]
+    public void TelemetryGuide_ShouldListEachComponentsActionsWithALinkToThem_WhenRendered()
+    {
+        var cut = PageAt("guides/telemetry");
+
+        var rows = cut.FindAll("[data-testid=telemetry-actions] tbody tr").ToDictionary(
+            row => row.QuerySelector("th a")!.GetAttribute("href")!,
+            row => string.Join(" ", Texts(row.QuerySelectorAll("td code"))));
+
+        Assert.Equal("activate change_view load move page refuse resize retry select",
+            rows["components/scheduler#telemetry"]);
+        Assert.Equal("pick show_next show_previous", rows["components/carousel#telemetry"]);
+        // It counts these in place of a field's change.
+        Assert.Equal("add remove search", rows["components/tag-input#telemetry"]);
+        Assert.DoesNotContain("components/stack#telemetry", rows.Keys);
+    }
 }

@@ -105,6 +105,10 @@ public sealed record Example(string Name, string Title, ExampleCategory Category
     // What the component reports through the Trailblazor meter; text in backticks shows as code.
     public IReadOnlyList<string> Telemetry { get; init; } = [];
 
+    // The actions the page's own telemetry notes name, which the telemetry guide lists for each component.
+    public IReadOnlyList<string> TelemetryActions => [.. TelemetryCatalog.Actions.Select(action => action.Value)
+        .Where(action => Telemetry.Any(note => note.Contains($"`{action}`", StringComparison.Ordinal)))];
+
     // Every field takes a TelemetryName, so a field's page says what that counts before its own notes.
     public IReadOnlyList<string> TelemetryNotes => Api.Any(IsField) ? [FieldTelemetry, .. Telemetry] : Telemetry;
 
@@ -3053,8 +3057,9 @@ public static class ExampleCatalog
                     + "each item for screen readers.", typeof(VirtualListExample)),
                 new("provider", "Loading as it scrolls", "`ItemsProvider` loads only the items in view, such as from "
                     + "a database, and gives their total. `Placeholder` stands in while they load, and `ItemSize` is "
-                    + "the height to expect until items are measured. `ScrollToAsync` scrolls an item into view, and "
-                    + "can focus it.", typeof(VirtualListProviderExample)),
+                    + "the height to expect until items are measured. When a filter changes, as when you type in the "
+                    + "box here, call `RefreshDataAsync` to load the items again. `ScrollToAsync` scrolls an item "
+                    + "into view, and can focus it.", typeof(VirtualListProviderExample)),
                 new("initial-index", "Opening at an item", "`InitialIndex` opens the list with an item at the top of "
                     + "the view, such as the first one not read yet. The list stays hidden until it gets there, so it "
                     + "doesn't show the first items and then jump. A `ScrollToAsync` call made before the list's "
@@ -3123,6 +3128,12 @@ public static class ExampleCatalog
                     + "until the page is interactive. Either way, the keys work only once the page is interactive. On a "
                     + "prerendered page, a list with an `InitialIndex` stays hidden until then; on a static page it "
                     + "shows its first items.",
+            ],
+            Notes =
+            [
+                new("The list doesn't know when something its `ItemsProvider` or `PageProvider` reads changes, such as "
+                    + "a filter or the data itself. Call `RefreshDataAsync` then; without it, the items already loaded "
+                    + "stay, and only scrolling loads new ones.") { Pitfall = true },
             ],
             Ready = new("[data-part=feed]", "the feed"),
             Target = new("feed", "Trail reports"),
@@ -6608,7 +6619,8 @@ public static class ExampleCatalog
                     + "which for a button in a tab shown later is when that tab is first shown, and "
                     + "`trailblazor.control.used` each time it is chosen. Whether a toggle turned on or off is "
                     + "never recorded. A press on a disabled one with a `DisabledReason` counts as "
-                    + "`trailblazor.control.used` with the action `press_off`.",
+                    + "`trailblazor.control.used` with the action `press_off`, and a click it ignores because its "
+                    + "last one is still running, with the action `ignore_busy`.",
                 "With a `TelemetryName`, how long a ribbon button's `OnClick` took is recorded in "
                     + "`trailblazor.handler.duration` with the action `click`. One that throws also counts in "
                     + "`trailblazor.control.failed` with the action `click`, and both carry `error.type`, the "
@@ -6731,7 +6743,8 @@ public static class ExampleCatalog
                     + "overflow menu are tagged `TbMenuItem`, or `TbMenuCheckboxItem` for a toggle. "
                     + "A press in the row on a disabled button with a "
                     + "`DisabledReason` counts as `trailblazor.control.used` with the action `press_off`; its "
-                    + "item in the overflow menu counts nothing.",
+                    + "item in the overflow menu counts nothing. A click in the row that the button ignores because "
+                    + "its last one is still running counts with the action `ignore_busy`.",
                 "With a `TelemetryName`, how long each `OnClick` took is recorded in `trailblazor.handler.duration` "
                     + "with the action `click`, in the row or from the overflow menu. One that throws also counts in "
                     + "`trailblazor.control.failed` with the action `click`, and both carry `error.type`, the "
@@ -8356,7 +8369,7 @@ public static class ExampleCatalog
                     + "| `select` | A person shows another tab. |\n"
                     + "| `move` | A person moves a panel, including by dragging a strip's button into the dock. |\n"
                     + "| `close` | A person closes a panel. |\n"
-                    + "| `refuse` | A panel's `CanClose` keeps it open. |\n"
+                    + "| `refuse` | A panel's `CanClose` keeps it open, or `CanChangeLayout` refuses a change. |\n"
                     + "| `resize` | A person moves a separator. |\n"
                     + "| `maximize` | A person maximizes a group. |\n"
                     + "| `restore` | A person restores the groups. |\n"
@@ -14595,6 +14608,7 @@ public static class ExampleCatalog
             Target = new("combobox", "Trail Choose a trail"),
             Telemetry =
             [
+                "Choosing an item, checking or unchecking one, and clearing the field each count one `change`.",
                 "With a `TelemetryName`, a `LoadChildren` that throws counts in `trailblazor.control.failed` with the "
                     + "action `load`, under the field's name and `trailblazor.component` `TbTreeSelect` or "
                     + "`TbMultiTreeSelect` rather than the tree inside it. Each load runs in a span such as "
@@ -14971,6 +14985,8 @@ public static class ExampleCatalog
             ],
             Telemetry =
             [
+                "Choosing an option or clearing the field counts one `change`, and so does leaving it with new text "
+                    + "when it has `FreeText`. The typing before that counts nothing.",
                 "A `Search` that fails is counted in `trailblazor.control.failed`, with the action `search`, when the "
                     + "field has a `TelemetryName`, and logged as a warning either way. With a `TelemetryName`, each "
                     + "`Search` call, failed or not, runs in a span from the `Trailblazor` source (see "
@@ -15252,8 +15268,8 @@ public static class ExampleCatalog
             Telemetry =
             [
                 "It counts `trailblazor.control.used` with `trailblazor.action` `add` for each addition, a chosen "
-                    + "suggestion included, and `remove` for each removal, in place of `change`; the clear button "
-                    + "counts one `remove` for all of them. The tags themselves are never recorded.",
+                    + "suggestion included, and `remove` for each removal, in place of a field's usual action; the "
+                    + "clear button counts one `remove` for all of them. The tags themselves are never recorded.",
                 "With a `Search`, it records how long each search took in `trailblazor.load.duration`, and counts "
                     + "one that fails in `trailblazor.control.failed`, both with the action `search`.",
             ],
@@ -15607,6 +15623,8 @@ public static class ExampleCatalog
             ],
             Telemetry =
             [
+                "Choosing or dropping files, removing one, and the Clear button each count one `change`. `ClearAsync` "
+                    + "from code counts nothing.",
                 "A failed `Upload` is counted in `trailblazor.control.failed`, with the action `upload`, and logged as "
                     + "a warning whether or not the field has a `TelemetryName`.",
                 "With a `TelemetryName`, each file's `Upload` call runs in a `TbFileUpload upload` span from the "
@@ -17268,7 +17286,7 @@ public static class ExampleCatalog
             Telemetry =
             [
                 "With a `TelemetryName`, it counts `trailblazor.control.used` with `trailblazor.action` `move` for "
-                    + "each move, in place of `change`. Which items moved is never recorded.",
+                    + "each move, in place of a field's usual action. Which items moved is never recorded.",
             ],
         },
         new("code-field", "Code field", ExampleCategory.Inputs,
@@ -18890,10 +18908,12 @@ public static class ExampleCatalog
             Notes =
             [
                 new("Trailblazor's controls prevent the default of the keys they act on, apart from Tab, and a "
-                    + "hotkey doesn't fire for a key whose default is prevented. So Delete on a tab, a letter typed "
-                    + "to jump to an item in a menu or a select, or an arrow key in a list never also runs a "
-                    + "hotkey. Give a key listener of your own the same check, `if (event.defaultPrevented) "
-                    + "return;`, and it needs no list of the controls to skip. Add it to `window`, or once the "
+                    + "hotkey doesn't fire for a key whose default is prevented. So Delete on a tab, F2 where it "
+                    + "renames a tree row or edits a grid cell, a letter typed to jump to an item in a menu or a "
+                    + "select, or an arrow key in a list never also runs a hotkey. Where a control does nothing with "
+                    + "a key, as with F2 on a row that can't be renamed, the hotkey fires.\n\n"
+                    + "Give a key listener of your own the same check, `if (event.defaultPrevented) return;`, and it "
+                    + "needs no list of the controls to skip. Add it to `window`, or once the "
                     + "app has started, so that it runs after the controls' own listeners."),
             ],
             Ready = new("[data-part=hotkey]", "the hotkey's hidden marker"),
@@ -21259,7 +21279,8 @@ public static class ExampleCatalog
                     When = "Moving rows",
                 },
                 new(["Escape"], "Cancels a drag.") { When = "Moving rows" },
-                new(["F2"], "Turns the row's text into a text box holding it, selected, in a tree with `OnRename`.")
+                new(["F2"], "Turns the row's text into a text box holding it, selected, in a tree with `OnRename`. A "
+                    + "[hotkey](components/hotkeys#notes) of yours on F2 doesn't fire then.")
                 {
                     When = "Renaming",
                 },
@@ -22399,7 +22420,9 @@ public static class ExampleCatalog
                 new(["Space"], "Selects or unselects the row of the cell in focus.") { When = "With cell navigation" },
                 new(["Up", "Down", "Page Up", "Page Down", "Ctrl+Home", "Ctrl+End"], "Also selects the row focus "
                     + "moves to.") { When = "With cell navigation and `SelectionFollowsFocus`" },
-                new(["Enter", "F2"], "Moves into the cell's fields, or starts editing an `Editable` cell.")
+                new(["Enter", "F2"], "Moves into the cell's fields, or starts editing an `Editable` cell. A "
+                    + "[hotkey](components/hotkeys#notes) of yours on the same key doesn't fire then. Enter on a "
+                    + "link or button in the cell presses it instead, and F2 still edits.")
                     { When = "With cell navigation" },
                 new(["A character"], "Starts editing an `Editable` cell, with what's typed replacing a text, "
                     + "number, date or time field's value; a select or checkbox just opens.")

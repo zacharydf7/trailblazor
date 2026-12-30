@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Trailblazor.Testing.Playwright;
 
 namespace Trailblazor.BrowserTests;
@@ -44,6 +45,55 @@ public class GridEditKeysTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await Expect(cell).ToBeFocusedAsync();
         await Expect(cell).ToHaveTextAsync("Cedar Flats");
+    }
+
+    // A hotkey doesn't fire for a key whose default is prevented.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task F2_ShouldFireNoHotkey_WhenItStartsAnEdit(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var cell = Cell(page, 3, "Name");
+        await page.EvaluateAsync("() => window.addEventListener('keydown', event => window.used = event.defaultPrevented)");
+
+        await StartEditAsync(cell);
+
+        await Expect(cell.Locator("input")).ToBeFocusedAsync();
+        Assert.True(await page.EvaluateAsync<bool>("window.used"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Enter_ShouldFollowTheLinkInsteadOfEditing_WhenAnEditableCellHoldsOne(string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-edit-keys");
+        var link = page.GetByRole(AriaRole.Link, new() { Name = "Linked text" });
+        var grid = page.GetByRole(AriaRole.Grid, new() { Name = "Note links" });
+        var editor = grid.GetByRole(AriaRole.Textbox);
+        await Expect(page.Locator("[data-part=grid]").Filter(new() { Has = grid })).ToHaveAttributeAsync("data-ready", "");
+        await link.FocusAsync();
+        await page.Keyboard.PressAsync("F2");
+        await Expect(editor).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(editor).ToHaveCountAsync(0);
+        await link.FocusAsync();
+
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(page).ToHaveURLAsync(new Regex("#followed$"));
+        await Expect(editor).ToHaveCountAsync(0);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task CtrlEnter_ShouldBeLeftToThePage_WhenPressedOnAnEditableCell(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var cell = Cell(page, 3, "Name");
+        await page.EvaluateAsync("() => window.addEventListener('keydown', event => window.used = event.defaultPrevented)");
+        await cell.ClickAsync();
+
+        await page.Keyboard.PressAsync("Control+Enter");
+
+        Assert.False(await page.EvaluateAsync<bool>("window.used"));
+        await Expect(cell.Locator("input")).ToHaveCountAsync(0);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

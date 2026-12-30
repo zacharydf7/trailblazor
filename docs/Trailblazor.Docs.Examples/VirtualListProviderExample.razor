@@ -1,7 +1,11 @@
 @using Microsoft.AspNetCore.Components.Web.Virtualization
 
 <TbStack Gap="2">
-    <TbButton OnClick="() => _list!.ScrollToAsync(750, focus: true)">Go to sighting 751</TbButton>
+    <TbTextField Label="Find sightings" UpdateOnInput @bind-Value="_search"
+                 @bind-Value:after="SearchAsync" />
+    <TbButton Disabled="@_filtered" OnClick="() => _list!.ScrollToAsync(750, focus: true)">
+        Go to sighting 751
+    </TbButton>
     <TbVirtualList @ref="_list" TItem="string" AriaLabel="Wildlife sightings" ItemsProvider="LoadAsync" Height="16rem"
                    ItemSize="40">
         <ChildContent>
@@ -16,14 +20,28 @@
 @code {
     private static readonly string[] Animals = ["Elk", "Black bear", "Red fox", "Golden eagle", "Marmot"];
 
+    private static readonly string[] Sightings =
+        [.. Enumerable.Range(0, 2000).Select(index => $"Sighting {index + 1}: {Animals[index % Animals.Length]}")];
+
     private TbVirtualList<string>? _list;
 
-    // Stands in for a database query that reads only the rows asked for.
-    private static async ValueTask<ItemsProviderResult<string>> LoadAsync(ItemsProviderRequest request)
+    private string? _search;
+
+    private bool _filtered;
+
+    private async Task SearchAsync()
+    {
+        _filtered = true;
+        await _list!.RefreshDataAsync();
+        _filtered = !string.IsNullOrEmpty(_search);
+    }
+
+    // Stands in for a database query that filters, and reads only the rows asked for.
+    private async ValueTask<ItemsProviderResult<string>> LoadAsync(ItemsProviderRequest request)
     {
         await Task.Delay(300, request.CancellationToken);
-        var rows = Enumerable.Range(request.StartIndex, Math.Min(request.Count, 2000 - request.StartIndex))
-            .Select(index => $"Sighting {index + 1}: {Animals[index % Animals.Length]}");
-        return new(rows, 2000);
+        var found = Sightings.Where(sighting => sighting.Contains(_search ?? "", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        return new(found.Skip(request.StartIndex).Take(request.Count), found.Count);
     }
 }

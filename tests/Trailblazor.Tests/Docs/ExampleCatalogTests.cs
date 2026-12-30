@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Components;
 using Trailblazor.Docs.Examples;
+using Trailblazor.Tests.Contract;
 
 namespace Trailblazor.Tests.Docs;
 
@@ -199,26 +200,34 @@ public partial class ExampleCatalogTests
     {
         var example = ExampleCatalog.Find(name)!;
         var components = example.Api.Where(type => type.IsAssignableTo(typeof(IComponent))).ToList();
-        var sources = components.ToDictionary(component => component,
-            component => SourcesOf(component).Select(File.ReadAllText).ToList());
 
-        if (sources.Values.SelectMany(files => files).Any(source => Counts().IsMatch(source)))
+        if (components.SelectMany(SourcesOf).Select(File.ReadAllText).Any(source => Counts().IsMatch(source)))
         {
             Assert.NotEmpty(example.TelemetryNotes);
         }
 
         // A component listed on several pages, such as the data grid, needs its actions described on only one of
-        // them. Only actions written as literals are checked.
+        // them. A field with no other actions leaves change to the note every field's page starts with.
         Assert.All(components, component =>
         {
-            var notes = string.Join(" ", ExampleCatalog.All.Where(page => page.Api.Contains(component))
-                .SelectMany(page => page.TelemetryNotes));
-            var actions = sources[component]
-                .SelectMany(source => Regex.Matches(source, @"Telemetry\.(?:Used|Failed)\([^;]*"))
-                .SelectMany(call => Regex.Matches(call.Value, "\"([a-z_]+)\""))
-                .Select(action => action.Groups[1].Value);
-            Assert.All(actions.Distinct(), action => Assert.Contains($"`{action}`", notes, StringComparison.Ordinal));
+            var named = ExampleCatalog.All.Where(page => page.Api.Contains(component))
+                .SelectMany(page => page.TelemetryActions).ToHashSet();
+            var actions = ActionsOf(component).Where(action => action != "change"
+                || named.Count > 0 && !CountedAsOtherActions.Contains(component));
+            Assert.All(actions, action => Assert.Contains(action, named));
         });
+    }
+
+    // Fields that count their changes as add, remove or move instead.
+    private static readonly Type[] CountedAsOtherActions = [typeof(TbTagInput), typeof(TbTransferList<>)];
+
+    // The actions a component counts, fails or times.
+    private static IEnumerable<string> ActionsOf(Type component)
+    {
+        var files = SourcesOf(component).Select(file => Path.GetRelativePath(TelemetryVocabularyTests.Source, file))
+            .ToList();
+        return TelemetryCatalog.Actions.Select(action => action.Value)
+            .Where(action => TelemetryVocabularyTests.Reported.Value[action].Overlaps(files));
     }
 
     [GeneratedRegex(@"\bTelemetry\.(?:Rendered|Used|Failed|Loaded|Invalid|Submitted)\(")]

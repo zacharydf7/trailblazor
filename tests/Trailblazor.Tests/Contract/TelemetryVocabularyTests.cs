@@ -25,7 +25,7 @@ public partial class TelemetryVocabularyTests
         ["invalid"] = "a form submit's outcome is named as OnInvalidSubmit is",
     };
 
-    private static readonly string Source = Path.Combine(Repository.Root, "src");
+    internal static readonly string Source = Path.Combine(Repository.Root, "src");
 
     // The core and side packages; the testing packages read the values rather than report them.
     private static readonly IEnumerable<string> Packages = Directory.EnumerateDirectories(Source)
@@ -37,7 +37,7 @@ public partial class TelemetryVocabularyTests
     {
         var documented = Documented().Select(value => value.Value).ToHashSet();
 
-        var reported = ReportedValues();
+        var reported = Reported.Value;
 
         Assert.Empty(reported.Where(value => !documented.Contains(value.Key))
             .Select(value => $"{value.Key} ({string.Join(", ", value.Value)})").Order());
@@ -80,7 +80,9 @@ public partial class TelemetryVocabularyTests
     private static IEnumerable<TelemetryValue> Documented() =>
         TelemetryCatalog.Actions.Concat(TelemetryCatalog.Inputs).Concat(TelemetryCatalog.Outcomes);
 
-    // Each value, with the files that report it.
+    // Each value, with the files that report it, by their paths under src.
+    internal static readonly Lazy<Dictionary<string, SortedSet<string>>> Reported = new(ReportedValues);
+
     private static Dictionary<string, SortedSet<string>> ReportedValues()
     {
         var found = new Dictionary<string, SortedSet<string>>();

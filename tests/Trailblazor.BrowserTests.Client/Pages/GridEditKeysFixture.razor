@@ -23,11 +23,19 @@
     <TbColumn Field="note => note.Tag" Editable
               Validate="@((note, tag) => tag?.Length > 12 ? "Keep tags to 12 letters." : null)" />
 </TbDataGrid>
+@* An editable column whose cells show their value as a link. *@
+<TbDataGrid TItem="Note" Items="_links" AriaLabel="Note links" KeySelector="note => note.Id">
+    <TbColumn Field="note => note.Text" Editable>
+        <CellTemplate><a href="grid-edit-keys#followed">@context.Text</a></CellTemplate>
+    </TbColumn>
+    <TbColumn Field="note => note.Tag" Editable />
+</TbDataGrid>
 <output data-testid="row-saves">@_rowSaves</output>
 <output data-testid="blurs">@_blurs</output>
 
 @code {
     private readonly List<Note> _notes = [new() { Id = 1, Text = "Old text", Tag = "Trail" }];
+    private readonly List<Note> _links = [new() { Id = 1, Text = "Linked text", Tag = "Creek" }];
     private readonly List<Note> _rows = [new() { Id = 1, Text = "Row text", Tag = "Ridge" }];
     private int _rowSaves;
     private int _blurs;

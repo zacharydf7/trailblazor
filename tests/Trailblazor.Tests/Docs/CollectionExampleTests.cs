@@ -3,7 +3,7 @@ using Trailblazor.Docs.Examples;
 
 namespace Trailblazor.Tests.Docs;
 
-// The table, list and sortable pages' examples, as the docs show them.
+// The table, list, virtual list and sortable pages' examples, as the docs show them.
 public class CollectionExampleTests : DocsTest
 {
     [Fact]
@@ -37,6 +37,23 @@ public class CollectionExampleTests : DocsTest
             links.Select(link => link.GetAttribute("href")));
         Assert.Equal("page", links[0].GetAttribute("aria-current"));
         Assert.Null(links[1].GetAttribute("aria-current"));
+    }
+
+    [Fact]
+    public void VirtualListProviderExample_ShouldListOnlyWhatMatches_WhenSearched()
+    {
+        var cut = Render<VirtualListProviderExample>();
+        cut.WaitForAssertion(() => Assert.Contains("Sighting 1: Elk", cut.Markup), TimeSpan.FromSeconds(5));
+
+        cut.Find("input").Input("fox");
+
+        cut.WaitForAssertion(() =>
+        {
+            var items = cut.FindAll("[data-part=item]");
+            Assert.Equal("400", items[0].GetAttribute("aria-setsize"));
+            Assert.All(items, item => Assert.Contains("Red fox", item.TextContent));
+        }, TimeSpan.FromSeconds(5));
+        Assert.True(Button(cut, "Go to sighting 751").HasAttribute("disabled"));
     }
 
     [Fact]

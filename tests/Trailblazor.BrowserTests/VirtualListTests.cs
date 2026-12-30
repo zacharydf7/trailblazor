@@ -98,7 +98,7 @@ public class VirtualListTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Report(page, 3).FocusAsync();
 
         await page.Keyboard.PressAsync("Control+End");
-        await Expect(goTo).ToBeFocusedAsync();
+        await Expect(page.GetByLabel("Find sightings")).ToBeFocusedAsync();
         await sightings.GetByRole(AriaRole.Article).First.FocusAsync();
         await page.Keyboard.PressAsync("Control+Home");
 

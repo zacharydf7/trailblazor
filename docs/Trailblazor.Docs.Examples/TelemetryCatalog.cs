@@ -140,18 +140,16 @@ public static class TelemetryCatalog
     public static IReadOnlyList<TelemetryValue> Actions { get; } =
     [
         new("accept", "Accept an inline AI prompt's suggestion, which replaces the text it works on."),
-        new("activate", "Open an item: a chart's point, a kanban card, a tree item or a scheduler's event."),
-        new("add", "Add a row to a data grid, or a tag to a tag input."),
+        new("activate", "Open an item with a click or the keyboard, such as a chart's point or a scheduler's event."),
+        new("add", "Add an item, such as a data grid's row or a tag input's tag."),
         new("add_condition", "Add a condition to a query builder."),
         new("add_group", "Add a group to a query builder."),
         new("align", "Align a rich text editor's paragraphs with one of its alignment buttons."),
         new("auto_hide", "Hide a dock manager's panel at the dock's edge."),
-        new("cancel", "Cancel an in-place editor's edit or a popconfirm."),
-        new("change", "Commit a new value in a field, once per change: typed text when the field is left, Enter "
-            + "is pressed in a single-line box, focus leaves an editor or a code field's code is complete; each pick, "
-            + "check or choice; and a slider drag once it's let go. Also change a value in a property grid, model "
-            + "fields or a query builder."),
-        new("change_view", "Show a scheduler's day, week or work week."),
+        new("cancel", "Cancel, such as an in-place editor's edit."),
+        new("change", "Commit a new value, once per change, in a field or in a component that holds several values, "
+            + "such as a property grid. \"When a field's change counts\" above says when."),
+        new("change_view", "Show another of a scheduler's views, such as the month or the agenda."),
         new("check", "Check or uncheck a tree item."),
         new("choose", "Run a command from a command palette."),
         new("choose_comfortable", "Choose the comfortable density in a theme picker."),
@@ -159,32 +157,30 @@ public static class TelemetryCatalog
         new("choose_dark", "Choose the dark theme in a theme picker."),
         new("choose_light", "Choose the light theme in a theme picker."),
         new("choose_palette", "Choose a palette in a theme picker. Which one isn't recorded."),
-        new("choose_suggestion", "Pick a suggestion in an AI prompt or a chat."),
+        new("choose_suggestion", "Pick a suggested prompt or message, such as in a chat."),
         new("choose_system", "Choose the device's theme in a theme picker."),
         new("clear", "Empty a signature pad."),
         new("click", "Run a button's or a menu item's OnClick, in trailblazor.handler.duration and when it throws, or "
             + "click a labeled control, or choose a list box's option, in trailblazor.interaction.duration."),
-        new("close", "Close an alert, a banner, an overlay, a tab, an app shell's drawer or a dock manager's panel."),
+        new("close", "Close something, such as an alert or a tab. How a dialog or toast closed is an outcome instead."),
         new("close_detail", "Close a data grid row's detail."),
-        new("collapse", "Collapse an accordion item, a navigation group, a tree item, a grid's group or row, a kanban "
-            + "column, a splitter's pane or an app shell's side."),
+        new("collapse", "Collapse something, such as an accordion item or a tree item."),
         new("complete", "Finish a tour."),
         new("confirm", "Confirm a popconfirm."),
-        new("copy", "Copy: a copy button's text, a data grid's cells or an AI prompt's response. A copy the browser "
-            + "refuses counts in trailblazor.control.failed."),
+        new("copy", "Copy, such as with a copy button or from a data grid's cells. A copy button's copy that the "
+            + "browser refuses counts in trailblazor.control.failed."),
         new("dark_pages", "Switch a PDF viewer's dark pages on or off, from its toolbar or a shortcut."),
-        new("delete", "Delete a data grid's row, or mark it deleted in a grid that edits in batches, or delete a PDF "
-            + "viewer's region."),
+        new("delete", "Delete something, such as a data grid's row, or mark a row deleted in a grid that edits in "
+            + "batches."),
         new("direction", "Set or take off a rich text editor's paragraph direction with one of its direction buttons."),
         new("discard_changes", "Discard a data grid's batch of edits."),
         new("dock", "Dock a dock manager's floating or auto-hidden panel again."),
         new("download", "Download a PDF viewer's document, from its toolbar or a shortcut."),
-        new("draw", "Draw a stroke on a signature pad, or a region on a PDF viewer's page."),
+        new("draw", "Draw something, such as a stroke on a signature pad."),
         new("draw_instead", "Switch a signature pad from typing back to drawing."),
-        new("edit", "Start editing a data grid's row or an in-place editor."),
+        new("edit", "Edit a cell or row of a data grid, counted once it's saved, or start editing an in-place editor."),
         new("enter_full_screen", "Open a signature pad's full-screen dialog."),
-        new("expand", "Expand an accordion item, a navigation group, a tree item, a grid's group or row, a kanban "
-            + "column, a splitter's pane or an app shell's side."),
+        new("expand", "Expand something, such as an accordion item or a tree item."),
         new("expire", "Let a countdown run out."),
         new("export", "A data grid's export, in trailblazor.control.failed when it fails."),
         new("export_csv", "Export a data grid's rows as CSV."),
@@ -195,7 +191,7 @@ public static class TelemetryCatalog
         new("fill_down", "Fill a data grid's cells down from the first."),
         new("filter", "Filter a data grid's column."),
         new("finish", "Press a stepper's Finish."),
-        new("fit", "Fit a viewport's content to its size, or a lightbox's image to the window."),
+        new("fit", "Fit content to the room it has, such as a lightbox's image to the window."),
         new("float", "Float a dock manager's panel in a window of its own."),
         new("generate", "Send an AI prompt, and its Generate: timed, traced, and counted when it fails."),
         new("go_back", "Press a stepper's Back."),
@@ -203,79 +199,71 @@ public static class TelemetryCatalog
         new("go_now", "Press a countdown's Go now to run its action without waiting."),
         new("go_to_step", "Choose another of a stepper's steps."),
         new("group", "Group a data grid's rows by a column."),
-        new("hide", "Hide a data grid's column or a chart's series."),
+        new("hide", "Hide something, such as a data grid's column or a chart's series."),
         new("ignore_busy", "Press a button that ignores the click because it is busy."),
-        new("insert", "Insert an AI prompt's response, or use an insert divider."),
+        new("insert", "Insert something, such as an AI prompt's response."),
         new("keep_in_dock", "Keep a dock manager's panel docked when it would otherwise open in a browser window "
             + "of its own."),
         new("language", "Set or take off the language of a rich text editor's text or paragraphs with its Language "
             + "menu."),
-        new("load", "A data grid's, tree view's, tree select's, virtual list's, scheduler's, async content's or PDF viewer's load: "
-            + "timed, traced, and counted when it fails."),
-        new("maximize", "Maximize a dialog or a dock manager's panel group."),
+        new("load", "Load data, such as a data grid's rows: timed, traced, and counted when it fails."),
+        new("maximize", "Maximize a window, such as a dialog."),
         new("minimize", "Minimize a dialog."),
-        new("move", "Move an item: a sortable's item, a kanban card, a tree item, a data grid's row, a transfer list's "
-            + "item, a dock manager's panel or a PDF viewer's region."),
+        new("move", "Move an item, such as a data grid's row, a scheduler's event or a transfer list's item."),
         new("move_window", "Move a dock manager's floating window."),
-        new("open", "Open an app shell's drawer, an inline AI prompt or a PDF viewer's document."),
+        new("open", "Open something, such as an app shell's drawer or a PDF viewer's document."),
         new("open_detail", "Open a data grid row's detail."),
-        new("page", "Go to another page of a data grid, a pagination or a PDF viewer's document, or another "
-            + "period of a scheduler."),
+        new("page", "Go to another page, such as a data grid's, or to another period in a scheduler."),
         new("page_break", "Put a page break in a rich text editor, with its button, Ctrl+Enter or a slash command."),
-        new("paste", "Paste into a data grid, or press a smart paste."),
+        new("paste", "Paste something, such as cells into a data grid."),
         new("pick", "Choose a carousel's slide from its picker."),
         new("pin", "Pin or unpin a data grid's column."),
         new("pop_out", "Open a dock manager's panel in a browser window of its own."),
         new("press_off", "Press a button that is off and shows a DisabledReason."),
-        new("print", "Print a rich text editor's text, with its Print button or Ctrl+P, or a PDF viewer's document: "
-            + "counted at each press, whether or not the dialog prints."),
+        new("print", "Print something, such as a PDF viewer's document: counted at each press, whether or not the "
+            + "browser's dialog prints."),
         new("recognize", "A speech to text's Recognize: timed, traced, and counted when it fails."),
         new("redo", "Redo a data grid's edit."),
-        new("refuse", "Ask for a change the component refuses, which isn't a failure: a tab or step CanChange "
-            + "keeps, a move a sortable's, kanban board's, tree view's or data grid's CanMove or a kanban's limit "
-            + "refuses, a panel a dock manager's CanClose keeps or a layout change its CanChangeLayout refuses, a "
-            + "dialog or drawer CanDismiss keeps open, or an in-place editor's draft a field rejects."),
+        new("refuse", "Ask for a change that the app's own check, such as CanMove, CanChange or CanDismiss, or the "
+            + "component itself, such as a full kanban column, refuses. It isn't a failure."),
         new("reject", "Reject an inline AI prompt's suggestion, which leaves the text as it was."),
-        new("remove", "Remove a chip, a tag, a chosen option or a query builder's condition or group."),
+        new("remove", "Remove an item, such as a chip, a tag or a query builder's condition."),
         new("render", "Render what an error boundary holds: counted in trailblazor.control.failed when something "
             + "inside it throws, as it renders, in a lifecycle method or in an event handler."),
         new("rename", "Rename a tree item."),
         new("reorder", "Reorder a data grid's columns."),
-        new("resize", "Resize a data grid's column, a splitter's pane, a dock manager's panels or a PDF viewer's "
-            + "region."),
+        new("resize", "Resize something, such as a data grid's column or a scheduler's event."),
         new("resize_auto_hidden", "Resize a dock manager's auto-hidden panel."),
         new("resize_window", "Resize a dock manager's floating window."),
-        new("restore", "Restore a dialog, or a dock manager's panel groups after one filled the dock."),
-        new("retry", "Ask again: an async content's, a scheduler's, a virtual list's or an error boundary's Retry, or "
-            + "an AI prompt's or a chat's."),
+        new("restore", "Put a maximized or minimized window, such as a dialog, back to its usual size."),
+        new("retry", "Ask again, such as with the Retry button after a load failed, or for another response from an "
+            + "AI prompt."),
         new("return", "Return a dock manager's popped-out panel to the dock."),
         new("reveal", "Show a text field's password, or slide out a dock manager's auto-hidden panel."),
         new("rotate", "Turn a lightbox's image a quarter turn."),
         new("save", "Save an in-place editor, and its OnSave: timed, traced, and counted when it fails."),
         new("save_changes", "Save a data grid's batch of edits."),
-        new("search", "Search a data grid, and an autocomplete's, mention input's or rich text editor's search: "
-            + "timed, traced, and counted when it fails."),
-        new("select", "Select a data grid's row, a kanban card, a tree item, a dock manager's tab or a "
-            + "scheduler's time."),
+        new("search", "Search, such as a data grid's rows. A field that asks the app's code for matches, such as an "
+            + "autocomplete, times and traces each search instead, and counts one that fails."),
+        new("select", "Select something, such as a data grid's row or a scheduler's time."),
         new("select_all", "Select every option of a select or a list box."),
         new("select_range", "Select a range of a list box's options."),
         new("send", "Send a chat message."),
         new("set_page_size", "Change a data grid's page size."),
-        new("show", "Show a data grid's hidden column or a chart's hidden series."),
-        new("show_next", "Turn a carousel to the next slide, or a lightbox to the next image."),
-        new("show_previous", "Turn a carousel to the previous slide, or a lightbox to the previous image."),
+        new("show", "Show something hidden, such as a data grid's column or a chart's series."),
+        new("show_next", "Go to the next item, such as a carousel's slide."),
+        new("show_previous", "Go to the previous item, such as a carousel's slide."),
         new("side_panel", "Open a PDF viewer's side panel of pages and outline from its toolbar."),
         new("skip", "Leave a tour before its end."),
         new("sort", "Sort a data grid by a column."),
         new("start", "Start a speech to text's recording."),
         new("stay", "Press a countdown's Stay on this page to stay."),
-        new("stop", "Stop an AI prompt's or a chat's response, or a speech to text's recording."),
+        new("stop", "Stop something under way, such as a chat's reply or a speech to text's recording."),
         new("type", "Switch a signature pad to typing a name."),
-        new("undo", "Undo a data grid's edit or a signature pad's stroke."),
+        new("undo", "Undo the last change, such as a data grid's edit."),
         new("undo_delete", "Restore a data grid's deleted row."),
-        new("upload", "A file upload's Upload or a rich text editor's UploadImage: timed, traced, and counted when "
-            + "it fails."),
-        new("zoom", "Zoom a chart, a viewport, a lightbox's image or a PDF viewer's pages."),
+        new("upload", "Upload a file, such as with a file upload: timed, traced, and counted when it fails."),
+        new("zoom", "Zoom something, such as a chart or a PDF viewer's pages."),
     ];
 
     // Whether a pointer or the keyboard made a choice.

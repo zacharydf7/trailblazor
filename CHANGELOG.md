@@ -237,6 +237,7 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 - When the user saves a new row with Enter or Save in a `TbDataGrid` with `Items`, the grid goes to the row's page and opens its group, so `PageChanged` can run after `OnRowAdd`. When the filters, the search or the query hide the row, screen readers hear that and focus moves to Add row. `Labels.RowAddedHidden` words that for one grid, and `TbStrings.DataGridRowAddedHidden` for the app (#1157).
 - In `TbMarkdownEditor`, pressing Italic on text that's bold and italic takes the italic off and keeps the bold. Each press used to add another pair of asterisks (#1158).
 - In Playwright, the `Grid` helpers that find a row wait for it in a paged grid too, such as while the grid turns to an added row's page. They used to look once. A helper for a row that isn't there now throws after Playwright's timeout, as in a grid without pages (#1157).
+- The F2 or Enter that starts editing a `TbDataGrid` cell no longer also fires a `TbHotkey` on that key. Keys that other controls act on already worked this way. Enter on a link or button in an `Editable` cell only presses it, where it also started an edit, and F2 edits the cell. Ctrl or Cmd with Enter or F2 on a cell is left for your hotkeys (#1193).
 
 #### 2026-12-31
 
