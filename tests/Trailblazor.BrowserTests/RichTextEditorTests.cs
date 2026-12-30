@@ -711,6 +711,9 @@ public class RichTextEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Keyboard.PressAsync("Backspace");
 
         await Expect(page.GetByTestId("notes")).ToHaveTextAsync("<ul><li>a</li></ul><p>b</p><p>c</p>");
+        await CaretAsync(notes, 0, 0);
+        await page.Keyboard.PressAsync("Backspace");
+        await Expect(page.GetByTestId("notes")).ToHaveTextAsync("<p>a</p><p>b</p><p>c</p>");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -2179,7 +2182,7 @@ public class RichTextEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
     internal static ILocator Editor(IPage page, string label) =>
         page.GetByRole(AriaRole.Textbox, new() { Name = label, Exact = true });
 
-    private static ILocator Tool(ILocator editor, string name) =>
+    internal static ILocator Tool(ILocator editor, string name) =>
         editor.Locator("xpath=ancestor::*[@data-part='editor']")
             .GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
 
@@ -2251,7 +2254,7 @@ public class RichTextEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
         """, new[] { html, text });
 
     // Drops at the left edge of the first character, with HTML from elsewhere, or none for text dragged inside.
-    private static Task DropAtStartAsync(ILocator editor, string? html) => editor.EvaluateAsync("""
+    internal static Task DropAtStartAsync(ILocator editor, string? html) => editor.EvaluateAsync("""
         (editor, html) => {
             const text = editor.querySelector('p').firstChild;
             const range = document.createRange();

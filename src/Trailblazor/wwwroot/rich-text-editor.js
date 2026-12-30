@@ -64,9 +64,10 @@ const SHIFT_SHORTCUTS = { x: 'strikethrough', h: 'highlight' };
 // Ctrl+Alt with a digit and Ctrl+Shift with 7, 8 or 9, by key position, as in Google Docs; Cmd on a Mac.
 const ALT_BLOCK_KEYS = { Digit0: 'paragraph', Digit1: 'heading1', Digit2: 'heading2', Digit3: 'heading3' };
 const SHIFT_BLOCK_KEYS = { Digit7: 'number', Digit8: 'bullet', Digit9: 'quote' };
-// Typed at the start of a plain paragraph and followed by a space, these start a block, as in Markdown.
+// Typed at the start of a plain paragraph and followed by a space, these start a block, as in Markdown. So does a number
+// with a period, such as "2.".
 const MARKDOWN_STARTS = new Map([['#', 'heading1'], ['##', 'heading2'], ['###', 'heading3'], ['>', 'quote'],
-    ['-', 'bullet'], ['*', 'bullet'], ['1.', 'number']]);
+    ['-', 'bullet'], ['*', 'bullet']]);
 // Which way each key moves the caret, in left-to-right text.
 const CARET_MOVES = { ArrowLeft: -1, ArrowUp: -1, Home: -1, PageUp: -1, ArrowRight: 1, ArrowDown: 1, End: 1, PageDown: 1 };
 const KINDS = ['paragraph', 'heading1', 'heading2', 'heading3', 'quote', 'bullet', 'number', 'rule', 'table',
@@ -918,6 +919,16 @@ class Editor {
             return;
         }
 
+        // WebKit sends no beforeinput for Backspace at the very start of the editor.
+        if (event.key === 'Backspace') {
+            if (!this.caretIn(() => true)) return;
+            const { to } = this.range();
+            if (to.block > 0 || to.offset > 0) return;
+            event.preventDefault();
+            this.backspaceAtStart(0);
+            return;
+        }
+
         if (!mod) return;
         const key = event.key.toLowerCase();
         const mark = (event.shiftKey ? SHIFT_SHORTCUTS : SHORTCUTS)[key];
@@ -1209,6 +1220,7 @@ class Editor {
         const kept = keeps(first) ? first : keeps(last) ? last : paragraph([]);
         const merged = normalize([...spokenIn(slice(first.runs, 0, from.offset), first.lang, kept.lang),
             ...spokenIn(slice(last.runs, to.offset), last.lang, kept.lang)]);
+        joinLists(this.doc, kept, to.block);
         this.doc.splice(from.block, to.block - from.block + 1, { ...kept, runs: merged });
         this.selection = { anchor: from, head: from };
     }
@@ -1264,6 +1276,18 @@ class Editor {
         const before = slice(target.runs, 0, from.offset);
         const after = slice(target.runs, from.offset);
         const last = paragraphs.length - 1;
+        // The first list pasted goes on with the list it's pasted into, or else with the one above when it starts at
+        // that one's next number.
+        const numbered = target.kind === 'number';
+        const isItem = ({ kind, level }) => kind === 'number' && level === (numbered ? target.level : 0);
+        // Items dragged from this document leave their lists, as copied ones do. An item read at a level it doesn't go in
+        // at gets its list from where it lands.
+        const lists = normalizeBlocks(paragraphs.map(pasted => ({ ...pasted, list: undefined })))
+            .map(({ list, level }, i) => level === paragraphs[i].level ? list : undefined);
+        const pastedList = lists[paragraphs.findIndex(isItem)];
+        const above = numbered ? target.list : this.doc.slice(0, from.block).findLast(isItem)?.list;
+        const next = above?.first + this.doc.slice(0, from.block).filter(({ list }) => list === above).length;
+        const goesOn = pastedList && (numbered || next === pastedList.first);
         const blocks = paragraphs.flatMap((pasted, i) => {
             const head = i === 0 ? before : [];
             const tail = i === last ? after : [];
@@ -1281,7 +1305,8 @@ class Editor {
             const lang = joins ? target.lang : pasted.lang ?? target.lang;
             const runs = [...spokenIn(head, target.lang, lang), ...spokenIn(pasted.runs, pasted.lang, lang),
                 ...spokenIn(tail, target.lang, lang)];
-            return [paragraph(normalize(runs), kind.kind, kind.level, align, dir, lang)];
+            return [{ ...paragraph(normalize(runs), kind.kind, kind.level, align, dir, lang), start: kind.start,
+                list: kind === target ? target.list : goesOn && lists[i] === pastedList ? above : lists[i] }];
         });
         const spaced = withRoomBetweenTables(blocks);
         this.doc.splice(from.block, 1, ...spaced);
@@ -1353,6 +1378,7 @@ class Editor {
         const offset = length(this.doc[block].runs);
         const next = this.doc[block + 1];
         const runs = normalize([...this.doc[block].runs, ...spokenIn(next.runs, next.lang, this.doc[block].lang)]);
+        joinLists(this.doc, this.doc[block], block + 1);
         this.doc.splice(block, 2, { ...this.doc[block], runs });
         this.selection = { anchor: { block, offset }, head: { block, offset } };
     }
@@ -1420,7 +1446,9 @@ class Editor {
     // kind the editor doesn't allow.
     markdownStart({ block, offset }) {
         const target = this.doc[block];
-        const kind = target.kind === 'paragraph' ? MARKDOWN_STARTS.get(textOf(target.runs).slice(0, offset)) : null;
+        const text = textOf(target.runs).slice(0, offset);
+        const kind = target.kind !== 'paragraph' ? null
+            : /^[0-9]{1,9}\.$/.test(text) ? 'number' : MARKDOWN_STARTS.get(text);
         return kind && this.schema.blocks.has(kind) ? kind : null;
     }
 
@@ -1429,8 +1457,15 @@ class Editor {
         this.edit(() => this.insertText(' '));
         this.edit(() => {
             const target = this.doc[from.block];
-            this.doc[from.block] = paragraph(slice(target.runs, from.offset + 1), kind, 0, target.align, target.dir,
-                target.lang);
+            let above = from.block - 1;
+            while (this.doc[above]?.level > 0) above--;
+            // "1." right under a numbered list goes on with that list, as in Markdown.
+            const number = Number.parseInt(textOf(target.runs), 10);
+            const goesOn = number === 1 && this.doc[above]?.kind === 'number';
+            this.doc[from.block] = {
+                ...paragraph(slice(target.runs, from.offset + 1), kind, 0, target.align, target.dir, target.lang),
+                start: kind === 'number' && !goesOn ? number : undefined,
+            };
             const caret = { block: from.block, offset: 0 };
             this.selection = { anchor: caret, head: caret };
         });
@@ -1777,14 +1812,17 @@ class Editor {
         this.readBack();
         const { from, to } = this.range();
         const blocks = this.doc.slice(from.block, to.block + 1).map(target => !isListItem(target.kind) ? target
-            : change > 0 ? { ...target, level: target.level + 1 } : outdented(target));
-        if (normalizeBlocks([...this.doc.slice(0, from.block), ...blocks]).slice(from.block)
-            .every((target, i) => target.level === this.doc[from.block + i].level
-                && target.kind === this.doc[from.block + i].kind)) {
-            return;
-        }
+            : change > 0 ? { ...target, level: target.level + 1, start: undefined, list: undefined }
+                : outdented(target));
+        // An item that can't move, such as a list's first, keeps its place and its number.
+        const moves = normalizeBlocks([...this.doc.slice(0, from.block), ...blocks]).slice(from.block)
+            .map((target, i) => target.level !== this.doc[from.block + i].level
+                || target.kind !== this.doc[from.block + i].kind);
+        if (!moves.includes(true)) return;
 
-        this.edit(() => this.doc.splice(from.block, blocks.length, ...blocks));
+        this.edit(() => blocks.forEach((target, i) => {
+            if (moves[i]) this.doc[from.block + i] = target;
+        }));
     }
 
     // Typing over a selection keeps the formatting of its first character.
@@ -2204,7 +2242,8 @@ class Editor {
 
 // An aligned paragraph has its alignment, 'center', 'end' or 'justify', in align; one aligned to the start has none.
 // A paragraph with a direction has it, 'ltr' or 'rtl', in dir; one that follows its text has none. A paragraph with a
-// language has its tag in lang.
+// language has its tag in lang. A numbered item has its list in list, which its list's items share wherever they are, so
+// their numbers follow as items come and go; one whose number doesn't follow from the item before it has it in start.
 const paragraph = (runs, kind = 'paragraph', level = 0, align = undefined, dir = undefined, lang = undefined) =>
     ({ kind, level, runs, ...align ? { align } : {}, ...dir ? { dir } : {}, ...lang ? { lang } : {} });
 const ALIGNMENTS = ['start', 'center', 'end', 'justify'];
@@ -2241,8 +2280,8 @@ function tableAt(doc, block) {
     return { first, end };
 }
 const isListItem = kind => kind === 'bullet' || kind === 'number';
-const outdented = target => isListItem(target.kind) && target.level > 0
-    ? { ...target, level: target.level - 1 } : { ...target, kind: 'paragraph', level: 0 };
+const outdented = target => ({ ...target, start: undefined, list: undefined,
+    ...isListItem(target.kind) && target.level > 0 ? { level: target.level - 1 } : { kind: 'paragraph', level: 0 } });
 const sameMarks = (a, b) => a.length === b.length && a.every((mark, i) => mark === b[i]);
 // A run with a mention, { id, trigger }, is one unit: its text is the trigger and the name, it has no link, and it
 // never joins a neighbor, so no run has the same style as one.
@@ -2258,24 +2297,114 @@ const plainParagraphs = (text, marks, link) => text.split(/\r\n?|\n/)
 const compare = (a, b) => a.block - b.block || a.offset - b.offset;
 
 // As RichTextDocument does: a list item nests at most one level deeper than the list item before it, and other
-// paragraphs have level 0; a block without a language whose letters are all in runs of one language takes it; and only
-// a kind that can be aligned keeps an alignment and a direction. Paragraphs that don't change keep their identity,
-// which history compares.
+// paragraphs have level 0; a block without a language whose letters are all in runs of one language takes it; only a kind
+// that can be aligned keeps an alignment and a direction; and only a start that changes an item's number is kept.
+// Paragraphs that don't change keep their identity, which history compares.
 function normalizeBlocks(doc) {
     let previous = -1;
-    return doc.map(target => {
+    const numbers = new ListNumbers();
+    return doc.map((target, block) => {
         const listItem = isListItem(target.kind);
         const level = listItem ? Math.min(target.level, previous + 1) : 0;
         previous = listItem ? level : -1;
+        const { start, list } = numbers.add(doc, block, level);
         const lang = target.lang ?? lettersLanguage(target.runs);
         // Runs in the language the block takes have none of their own.
         const spoken = lang === target.lang ? {} : { lang, runs: spokenIn(target.runs, undefined, lang) };
         if ((target.align || target.dir) && !canAlign(target)) {
             const { align: _, dir: __, ...rest } = target;
-            return { ...rest, level, ...spoken };
+            return { ...rest, level, start, list, ...spoken };
         }
-        return level === target.level && lang === target.lang ? target : { ...target, level, ...spoken };
+        return level === target.level && lang === target.lang && start === target.start && list === target.list
+            ? target : { ...target, level, start, list, ...spoken };
     });
+}
+
+// Numbers a document's items in order. A list is { first }, the number its first item takes.
+class ListNumbers {
+    // The lists the last item is in, outermost first, with null for a bulleted one.
+    open = [];
+    // The number each list's next item takes.
+    next = new Map();
+    // The list each list that has become part of another now belongs to.
+    joined = new Map();
+    // The list of the last numbered item that isn't nested.
+    above = null;
+
+    // Returns the block's list, and its start when its number isn't the one it would have without it.
+    add(doc, block, level) {
+        const { kind } = doc[block];
+        const current = this.open[level];
+        this.open.length = isListItem(kind) ? level : 0;
+        if (kind === 'bullet') this.open.push(null);
+        if (kind !== 'number') return {};
+        const list = this.listOf(doc, block, level, current);
+        const number = this.next.get(list) ?? list.first;
+        const start = number === (current ? this.next.get(current) : 1) ? undefined : number;
+        this.next.set(list, number + 1);
+        this.open.push(list);
+        if (level === 0) this.above = list;
+        return { start, list };
+    }
+
+    // The list of a numbered item, where current is the list it's right under an item of, if any.
+    listOf(doc, block, level, current) {
+        const target = doc[block];
+        const own = level === target.level ? this.resolve(target.list) : undefined;
+        if (!own) return this.listOfNew(doc, block, level, current);
+        const seen = this.next.has(own);
+        if (current && current !== own) {
+            // Two lists that meet become one, unless the second starts at a number of its own.
+            if (!seen && own.first !== this.next.get(current) && (own.first !== 1 || target.start === 1)) return own;
+            this.joined.set(own, current);
+            return current;
+        }
+        if (!current && this.hasEnded(own, level)) {
+            const rest = { first: 1 };
+            this.joined.set(own, rest);
+            return rest;
+        }
+        return own;
+    }
+
+    // The list of an item that was just read, or just became one. It goes on with the list right above it, with the last
+    // list above when it starts at that one's next number, or with the list right below it, which otherwise follows it.
+    listOfNew(doc, block, level, current) {
+        const { start } = doc[block];
+        if (current) return start === undefined || start === this.next.get(current) ? current : { first: start };
+        const below = this.resolve(listBelow(doc, block, level));
+        const list = level === 0 && this.above && start === this.next.get(this.above) ? this.above
+            : start === undefined && below && !this.hasEnded(below, level) ? below : { first: start ?? 1 };
+        if (below && below !== list) this.joined.set(below, list);
+        return list;
+    }
+
+    // A nested list ends with the item it's in. No list starts past the last number, not even to go on.
+    hasEnded(list, level) {
+        return this.next.has(list) && (level > 0 || this.next.get(list) > MAX_LIST_START);
+    }
+
+    resolve(list) {
+        while (this.joined.has(list)) list = this.joined.get(list);
+        return list;
+    }
+}
+
+// The list of the first item right below a new item, past others that are just as new.
+function listBelow(doc, block, level) {
+    let below = block + 1;
+    while (isListItem(doc[below]?.kind) && (doc[below].level > level || (doc[below].level === level
+        && doc[below].kind === 'number' && !doc[below].list && doc[below].start === undefined))) below++;
+    return doc[below]?.kind === 'number' && doc[below].level === level ? doc[below].list : undefined;
+}
+
+// The text of the item at the block is about to join a kept item's, so the rest of its list goes on with that item's.
+function joinLists(doc, kept, block) {
+    const { list, level } = doc[block];
+    if (!kept.list || !list || kept.list === list || kept.level !== level) return;
+    for (let i = block; i < doc.length; i++) {
+        if (doc[i].list === list) doc[i] = { ...doc[i], list: kept.list };
+    }
 }
 
 // The one language all the runs' letters are in, if it's a run's own, as RichTextDocument reads it.
@@ -2453,11 +2582,13 @@ function documentHtml(doc, forValue, pageBreakLabel = '', autoDirection = false)
         }
         if (listItem) {
             const tag = target.kind === 'number' ? 'ol' : 'ul';
-            if (lists.length === target.level + 1 && lists.at(-1) !== tag) closeLists(target.level);
+            if (lists.length === target.level + 1 && (lists.at(-1) !== tag || target.start !== undefined)) {
+                closeLists(target.level);
+            }
             if (lists.length === target.level + 1) {
                 html += '</li>';
             } else {
-                html += `<${tag}>`;
+                html += target.start === undefined ? `<${tag}>` : `<${tag} start="${target.start}">`;
                 lists.push(tag);
             }
             html += `<li${spokenAttribute(target, parentLanguage(doc, i))}>${paragraphHtml(target.runs, forValue)}`;
@@ -2519,7 +2650,8 @@ function parentLanguage(doc, block) {
 }
 
 // Whether a block goes in the top-level element of the block before it, as documentHtml writes them: a list item in
-// its list (a list item at level 0 in a list of its own kind), a quote paragraph in its quote, or a cell in its table.
+// its list (a list item at level 0 in a list of its own kind, unless it starts another), a quote paragraph in its quote,
+// or a cell in its table.
 function continuesGroup(doc, block) {
     const previous = doc[block - 1];
     const target = doc[block];
@@ -2527,6 +2659,7 @@ function continuesGroup(doc, block) {
     if (target.kind === 'quote') return previous.kind === 'quote';
     if (!isListItem(target.kind) || !isListItem(previous.kind)) return false;
     if (target.level > 0) return true;
+    if (target.start !== undefined) return false;
     let top = block - 1;
     while (doc[top].level > 0) top--;
     return doc[top].kind === target.kind;
@@ -2541,11 +2674,12 @@ function groupsIn(doc, start, end) {
     return groups;
 }
 
-// Whether one block can be written into the element another is drawn in: a block with text of the same kind, level
-// and table cell, so the elements around it stay as they are. A rule, page break or image is drawn whole.
+// Whether one block can be written into the element another is drawn in: a block with text of the same kind, level,
+// list start and table cell, so the elements around it stay as they are. A rule, page break or image is drawn whole.
 // A list item's language changes the lang the items nested in it are written with, so it changes its shape too.
 const sameShape = (shown, target) => shown === target || (!isAtom(target) && shown.kind === target.kind
-    && shown.level === target.level && (!isListItem(target.kind) || shown.lang === target.lang)
+    && shown.level === target.level && shown.start === target.start
+    && (!isListItem(target.kind) || shown.lang === target.lang)
     && (!isCell(target) || (shown.cell.row === target.cell.row && shown.cell.column === target.cell.column
         && shown.cell.header === target.cell.header)));
 
@@ -2731,8 +2865,9 @@ function readBlocks(container, collapse,
     let lineHasText = false;
     // Set by a kept image until text follows it, since a <br> right after one only ends the image's line.
     let afterImage = false;
-    // Whether the last Word list marker was a number or letters, which makes its list numbered.
+    // Whether the last Word list marker was a number or letters, which makes its list numbered, and its number.
     let numbered = false;
+    let markerNumber = undefined;
     // Only a kind that can be aligned keeps its alignment and direction, and only where the schema keeps them.
     const resolve = context => {
         const item = numbered ? 'number' : 'bullet';
@@ -2741,7 +2876,15 @@ function readBlocks(container, collapse,
         const [align, dir] = canAlign({ kind }) ? [aligns ? context.align : 'start', directs ? context.dir : undefined]
             : ['start', undefined];
         const sided = aligns && directs && canAlign({ kind }) && context.sided && context.dir === undefined;
-        return { kind, level, align, dir, sided, rtl: context.rtl, lang: context.blockLang };
+        return { kind, level, align, dir, sided, rtl: context.rtl, lang: context.blockLang,
+            ordered: context.word ? null : context.ordered, number: context.word ? markerNumber : undefined };
+    };
+    // Adds a paragraph. A numbered item starts its list at the number Word's marker or its own <ol> gives it, and goes
+    // on with the <ol>'s count after a block between two of its items.
+    const push = (made, { ordered, number }) => {
+        const start = made.kind !== 'number' ? undefined
+            : number ?? (ordered ? takeNumber(ordered, paragraphs) : undefined);
+        paragraphs.push(start === undefined ? made : { ...made, start });
     };
     // Where languages are kept, the block's own or inherited language, else the one all its letters are in. An empty
     // or malformed lang, held as '', means none.
@@ -2765,7 +2908,7 @@ function readBlocks(container, collapse,
         if (runs) return;
         runs = [];
         block = resolve(context);
-        numbered = false;
+        [numbered, markerNumber] = [false, undefined];
     };
     const add = run => {
         runs.push(run);
@@ -2785,15 +2928,16 @@ function readBlocks(container, collapse,
             const lang = languageOf(runs, block.lang);
             const finished = finishParagraph(spoken(runs, lang), collapse);
             // A line break shows a line even with nothing on it, such as a <br> between two paragraphs.
-            if (!collapse || finished.length || hasBreak) {
-                paragraphs.push(made(finished, block, lang));
-            }
+            if (!collapse || finished.length || hasBreak) push(made(finished, block, lang), block);
         }
         runs = null;
     };
     const contextOf = (element, parent) => {
         const name = element.localName;
-        const listed = LISTS.has(name) ? { ...parent, lists: parent.lists + 1, ordered: name === 'ol' } : parent;
+        const listed = LISTS.has(name) ? { ...parent, lists: parent.lists + 1,
+            ordered: name === 'ol' ? orderedList(leadingNumber(element.getAttribute('start'))) : null } : parent;
+        const value = name === 'li' && parent.ordered ? leadingNumber(element.getAttribute('value')) : undefined;
+        if (value !== undefined) Object.assign(parent.ordered, { next: value, given: true });
         const spoken = languageAttribute(element);
         const languaged = spoken === undefined ? listed
             : { ...listed, lang: spoken, ...BLOCKS.has(name) ? { blockLang: spoken } : {} };
@@ -2822,7 +2966,8 @@ function readBlocks(container, collapse,
                 add({ text, marks: marks.filter(mark => formats.has(formatOf(mark))), link: link.kept, pre, mention,
                     lang: context.lang });
             } else if (child.nodeType === Node.ELEMENT_NODE && isWordListMarker(child)) {
-                numbered = /^\(?([0-9]+|[a-z]+|[A-Z]+)[.)]$/.test(child.textContent.trim());
+                const marker = /^\(?([0-9]+|[a-z]+|[A-Z]+)[.)]$/.exec(child.textContent.trim());
+                [numbered, markerNumber] = [!!marker, leadingNumber(marker?.[1])];
             } else if (child.nodeType === Node.ELEMENT_NODE && !SKIPPED.has(child.localName)) {
                 if (child.localName === 'br') {
                     // A page break kept between two lines leaves them separate paragraphs; one that isn't kept is a
@@ -2904,17 +3049,40 @@ function readBlocks(container, collapse,
                 }
                 if (paragraphs.length === first && !inCell) {
                     const empty = resolve(childContext);
-                    numbered = false;
-                    paragraphs.push(made([], empty, languageOf([], empty.lang)));
+                    [numbered, markerNumber] = [false, undefined];
+                    push(made([], empty, languageOf([], empty.lang)), empty);
                 }
             }
         }
     };
     walk(container, [], false, { target: null, kept: null },
-        { kind: 'paragraph', level: 0, word: false, lists: 0, ordered: false, align: 'start', sided: false,
+        { kind: 'paragraph', level: 0, word: false, lists: 0, ordered: null, align: 'start', sided: false,
             dir: undefined, rtl: false, lang, blockLang: lang }, null);
     finish();
     return paragraphs;
+}
+
+// The most a list can start at, as RichTextParagraph.ListStart says.
+const MAX_LIST_START = 999_999_999;
+
+// An <ol> being read: the number its next item takes, whether the HTML gives that item the number itself, and where its
+// last item went among the paragraphs.
+const orderedList = start => ({ next: start ?? 1, given: start !== undefined, last: undefined });
+
+// Counts an item of an <ol>, and returns the number it starts its list at: one it was given, or its count when another
+// block has come since the item before it. Undefined goes on from that item.
+function takeNumber(list, paragraphs) {
+    const { next, given, last } = list;
+    const afterBlock = last !== undefined && paragraphs.slice(last + 1).some(({ kind }) => !isListItem(kind));
+    Object.assign(list, { next: next + 1, given: false, last: paragraphs.length });
+    return (given || afterBlock) && next <= MAX_LIST_START ? next : undefined;
+}
+
+// The whole number a text starts with, as a browser reads start and value; undefined for none, or one no list can start
+// at.
+function leadingNumber(text) {
+    const digits = /^[ \t\n\f\r]*\+?([0-9]+)/.exec(text ?? '');
+    return digits && Number(digits[1]) <= MAX_LIST_START ? Number(digits[1]) : undefined;
 }
 
 // The text-align values a browser takes, with left and right read by the text's direction.

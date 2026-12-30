@@ -56,9 +56,10 @@
             </li>
             <li>
                 <code>&lt;ul&gt;</code> and <code>&lt;ol&gt;</code> around list items, with each nested list inside the
-                item before it. A list item or cell with a language has <code>lang</code>, except a nested item in its
-                parent item's language, and a nested item without a language inside an item that has one has
-                <code>lang=""</code>
+                item before it. An <code>&lt;ol&gt;</code> has <code>start</code> when it doesn't start at 1 or comes
+                right after another <code>&lt;ol&gt;</code>. A list item or cell with a language has <code>lang</code>,
+                except a nested item in its parent item's language, and a nested item without a language inside an item
+                that has one has <code>lang=""</code>
             </li>
             <li>
                 <code>&lt;strong&gt;</code>, <code>&lt;em&gt;</code>, <code>&lt;u&gt;</code>, <code>&lt;s&gt;</code>,
@@ -100,7 +101,13 @@
             </li>
             <li>
                 A list item is numbered inside an <code>&lt;ol&gt;</code>, and nested one level for each list around its
-                own. Where blocks nest, the innermost heading, quote or list item gives the paragraph its kind, since a
+                own. The list's <code>start</code> and an item's <code>value</code> are read, and each paragraph in an
+                item is an item with a number of its own. When another block, such as a heading, comes between two of a
+                list's items, the items after it become a second list that goes on with the next number, which its first
+                item has in <code>ListStart</code>.
+            </li>
+            <li>
+                Where blocks nest, the innermost heading, quote or list item gives the paragraph its kind, since a
                 paragraph has only one: a heading inside a list item reads as a heading, and a list inside a quote reads
                 as a list. Where the schema keeps blocks of code, one inside a list item or quote is a block of its own.
             </li>
@@ -115,7 +122,8 @@
             </li>
             <li>
                 Word's and Google Docs' quirks are handled: Word's list paragraphs read as lists at their level,
-                numbered when their marker is a number or letter, and the marker itself is dropped. The
+                numbered when their marker is a number or letter. An item whose marker is a number keeps that number; a
+                letter doesn't set one. The marker itself is dropped. The
                 <code>&lt;b style="font-weight: normal"&gt;</code> wrapper Google Docs puts around everything isn't read
                 as bold, and the underline it styles links with isn't read as a format.
             </li>
@@ -160,11 +168,11 @@
             paragraph's <code>data-tb-block</code> (kept only when it names a block in the schema's
             <code>CustomBlocks</code>). A paragraph's alignment is written as <code>data-tb-align</code>, its direction
             as <code>dir</code>, its language as <code>lang</code>, a run's language as a <code>span</code> with
-            <code>lang</code>, and a page break as
-            <code>&lt;hr data-tb-break="page"&gt;</code>. A link keeps its target only when it's relative or its scheme
-            is one the schema allows: <code>http</code>, <code>https</code>, <code>mailto</code> and <code>tel</code>
-            by default. Any other link becomes plain text, and so does one to <code>javascript:</code> or
-            <code>vbscript:</code> even when a schema lists it; a run built in code refuses such a link. An image's
+            <code>lang</code>, the number a list starts at as <code>start</code> on its <code>&lt;ol&gt;</code>, and a
+            page break as <code>&lt;hr data-tb-break="page"&gt;</code>. A link keeps its target only when it's relative
+            or its scheme is one the schema allows: <code>http</code>, <code>https</code>, <code>mailto</code> and
+            <code>tel</code> by default. Any other link becomes plain text, and so does one to <code>javascript:</code>
+            or <code>vbscript:</code> even when a schema lists it; a run built in code refuses such a link. An image's
             <code>src</code> follows the same rule, checked against <code>ImageSchemes</code> (<code>http</code> and
             <code>https</code> by default), except that an image it can't keep is dropped. <code>ToHtml</code> escapes
             all the text and writes no tags but its own, so its result is safe to render as markup, even when the HTML
@@ -182,14 +190,16 @@
             A document is a flat list of paragraphs, and a paragraph is a list of runs: stretches of text that share one
             set of formats, link, color, marks and language. A paragraph's <code>Kind</code> says what block it is,
             such as <code>Heading2</code> or <code>BulletedItem</code>, and a list item's <code>Level</code> how far it
-            is nested. An image paragraph has no runs; its <code>Image</code> gives the source and alt text. A table
-            cell is a paragraph of kind <code>TableCell</code>; its <code>Cell</code> gives its row, its column and
-            whether it's a header cell. Neighboring cells make one table. A block of the app's own, such as a callout,
-            is a paragraph of kind <code>Block</code>; its <code>Block</code> gives the kind's name. A page break is a
-            paragraph of kind <code>PageBreak</code>, with no runs. A block of code, of kind <code>CodeBlock</code>,
-            holds its text as one run without formats, and is written as <code>&lt;pre&gt;&lt;code&gt;</code>. A
-            paragraph's <code>Alignment</code> is
-            <code>Start</code> unless it's set to <code>Center</code>, <code>End</code> or <code>Justify</code>, and
+            is nested. A numbered item's <code>ListStart</code> is the number its list starts at, such as 2 for a step
+            after a block of code, or null to go on from the item before it or start at 1. An image paragraph has no
+            runs; its <code>Image</code> gives the source and alt text. A table cell is a paragraph of kind
+            <code>TableCell</code>; its <code>Cell</code> gives its row, its column and whether it's a header cell.
+            Neighboring cells make one table. A block of the app's own, such as a callout, is a paragraph of kind
+            <code>Block</code>; its <code>Block</code> gives the kind's name. A page break is a paragraph of kind
+            <code>PageBreak</code>, with no runs. A block of code, of kind <code>CodeBlock</code>, holds its text as one
+            run without formats, and is written as <code>&lt;pre&gt;&lt;code&gt;</code>. A paragraph's
+            <code>Alignment</code> is <code>Start</code> unless it's set to <code>Center</code>, <code>End</code> or
+            <code>Justify</code>, and
             only a paragraph, heading, quote or block of the app's own can be aligned. Those kinds can also have a
             <code>Direction</code>: <code>LeftToRight</code> or <code>RightToLeft</code>, written as
             <code>dir="ltr"</code> or <code>dir="rtl"</code>, or <code>Auto</code>, written as nothing, which follows
@@ -251,6 +261,11 @@
                 <code>Blocks</code> includes <code>CodeBlocks</code>, else as a paragraph of code text), pipe tables
                 (whose first row is the header row unless its cells are all empty), and bold, italic, strikethrough, code, links and
                 <code>&lt;url&gt;</code> inside a paragraph. Anything else, such as HTML, stays as text.
+            </li>
+            <li>
+                A numbered list in markdown starts at its first item's number and counts up from there, whatever numbers
+                its other items have. A block indented under an item, such as code, doesn't end the list. One that isn't
+                indented does, and the next item starts a list at its own number.
             </li>
             <li>
                 <code>ToMarkdown</code> writes markdown that reads back the same, apart from what markdown can't hold:

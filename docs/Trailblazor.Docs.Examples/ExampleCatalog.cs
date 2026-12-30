@@ -3248,8 +3248,8 @@ public static class ExampleCatalog
                     + "- Only what a [rich text document](guides/rich-text) allows is kept, so HTML in the text never "
                     + "becomes markup. Images don't load, since that would tell their host that the message was "
                     + "read: one inside a paragraph shows as its alt text, and one on a line of its own is left out.\n"
-                    + "- Code under a list item shows after the list, and the next item starts a new list, numbered "
-                    + "from 1 again.\n"
+                    + "- Code under a list item shows after the list, and the next item goes on with the list's "
+                    + "numbers.\n"
                     + "- A link opens in a new tab.\n"
                     + "- A reply that's still streaming in is formatted as it grows, and a block of code shows as one "
                     + "before its closing fence arrives.",
@@ -12249,6 +12249,7 @@ public static class ExampleCatalog
                     + "bulleted and numbered lists. The toolbar shows a button for each, three for headings, with "
                     + "Outdent and Indent for lists, and pasted text keeps only those. Typing Markdown such as `# `, "
                     + "`> `, `- ` or `1. ` at the start of a plain paragraph turns it into a heading, quote or list. "
+                    + "Another number, such as `5. `, starts a numbered list at that number. "
                     + "With `RichTextBlocks.Rules`, the Horizontal line button or typing `---` then Enter puts in a "
                     + "rule. "
                     + "`RichTextBlocks.None` allows only plain paragraphs.",

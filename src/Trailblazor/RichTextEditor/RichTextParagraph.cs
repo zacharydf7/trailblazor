@@ -135,7 +135,7 @@ public sealed class RichTextParagraph
     }
 
     /// <summary>Creates a paragraph like this one with other runs: the same kind, level, cell, block, alignment,
-    /// direction and language. Use it to change a paragraph's text or formats without knowing each kind's
+    /// direction, language and list start. Use it to change a paragraph's text or formats without knowing each kind's
     /// constructor, as in a <see cref="TbRichTextEditor.TransformPaste"/>. An image, which has no runs, is returned as
     /// it is.</summary>
     /// <param name="runs">The new runs, in order.</param>
@@ -156,7 +156,10 @@ public sealed class RichTextParagraph
     internal RichTextParagraph Copy(IEnumerable<RichTextRun> runs, string? language) =>
         Cell is not null ? new(runs, Cell) { Language = language }
         : Block is not null ? new(runs, Block) { Alignment = Alignment, Direction = Direction, Language = language }
-        : new(runs, Kind, Level) { Alignment = Alignment, Direction = Direction, Language = language };
+        : new(runs, Kind, Level)
+        {
+            Alignment = Alignment, Direction = Direction, Language = language, ListStart = ListStart,
+        };
 
     /// <summary>The runs, in order. An empty paragraph has none.</summary>
     public IReadOnlyList<RichTextRun> Runs { get; private set; }
@@ -254,6 +257,32 @@ public sealed class RichTextParagraph
             }
         }
     }
+
+    /// <summary>The number a numbered list starts at, on the item that starts it, such as 2 for the second step after a
+    /// block of code. Null, the default, goes on from the item before it, or starts a list at 1. On an item right after
+    /// another one in its list, a number starts a new list, unless it's the number the item would have anyway, which a
+    /// <see cref="RichTextDocument"/> leaves out.</summary>
+    /// <exception cref="ArgumentException">A number is given to a paragraph that isn't a
+    /// <see cref="RichTextParagraphKind.NumberedItem"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The number is negative or over 999,999,999, the most Markdown
+    /// can hold.</exception>
+    public int? ListStart
+    {
+        get;
+        init
+        {
+            if (value is < 0 or > MaxListStart)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), value,
+                    "A list starts at a number from 0 to 999,999,999.");
+            }
+
+            field = value is null || Kind == RichTextParagraphKind.NumberedItem ? value
+                : throw new ArgumentException("Only a numbered item can start a list at a number.", nameof(value));
+        }
+    }
+
+    internal const int MaxListStart = 999_999_999;
 
     // A tag shaped as BCP 47 says, without checking its parts against the registry: a language of two to eight letters,
     // or x for a private-use tag, then parts of one to eight letters or digits, joined by hyphens. It comes back in the

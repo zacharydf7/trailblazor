@@ -138,6 +138,8 @@ internal sealed partial class RichTextHtmlReader
     private Element? _mentionElement;
     private StringBuilder? _marker;
     private bool _numberedMarker;
+    // The marker's number, unless it's letters.
+    private int? _markerNumber;
     private int _position;
     private int _opened;
     private bool _dropNewline;
@@ -735,7 +737,8 @@ internal sealed partial class RichTextHtmlReader
         Track(element, open: false);
         if (element == _markerElement)
         {
-            _numberedMarker = NumberedMarker().IsMatch(_marker!.ToString().Trim());
+            var marker = NumberedMarker().Match(_marker!.ToString().Trim());
+            (_numberedMarker, _markerNumber) = (marker.Success, ListNumber(marker.Groups[1].Value));
             (_markerElement, _marker) = (null, null);
         }
 
@@ -774,8 +777,8 @@ internal sealed partial class RichTextHtmlReader
             if (_cell is null && _paragraphs.Count == element.FirstParagraph && !tableRow)
             {
                 var empty = Resolve(element.Context);
-                _numberedMarker = false;
-                _paragraphs.Add(ParagraphOf([], empty, LanguageOf([], empty.Language)));
+                (_numberedMarker, _markerNumber) = (false, null);
+                _paragraphs.Add(Numbered(ParagraphOf([], empty, LanguageOf([], empty.Language)), empty));
             }
 
             if (element.FosteredInto is { } table)
@@ -801,7 +804,7 @@ internal sealed partial class RichTextHtmlReader
         var paragraph = ParagraphOf(Shown(fostered), shape, LanguageOf(fostered, shape.Language));
         if (paragraph.Runs.Count > 0 || fostered.Exists(piece => piece.Text.Contains('\n')))
         {
-            _paragraphs.Insert(table.FirstParagraph++, paragraph);
+            _paragraphs.Insert(table.FirstParagraph++, Numbered(paragraph, shape));
         }
     }
 
@@ -811,8 +814,13 @@ internal sealed partial class RichTextHtmlReader
     {
         var (style, ownBlock) = (attributes.Style, attributes.Block);
         var context = name is "ul" or "ol" or "menu" or "dir"
-            ? parent with { Lists = parent.Lists + 1, Ordered = name == "ol" }
+            ? parent with { Lists = parent.Lists + 1, Ordered = name == "ol" ? new(attributes.Start) : null }
             : parent;
+        if (name == "li" && attributes.Value is { } number)
+        {
+            parent.Ordered?.Give(number);
+        }
+
         if (Blocks.Contains(name))
         {
             context = Aligned(name, attributes, context);
@@ -829,7 +837,7 @@ internal sealed partial class RichTextHtmlReader
             "blockquote" => (RichTextParagraphKind.Quote, 0, false),
             "pre" or "listing" or "xmp" or "plaintext" => (RichTextParagraphKind.CodeBlock, 0, false),
             "td" or "th" when _tables.Count > 0 => (RichTextParagraphKind.TableCell, 0, false),
-            "li" => (parent.Ordered ? RichTextParagraphKind.NumberedItem : RichTextParagraphKind.BulletedItem,
+            "li" => (parent.Ordered is null ? RichTextParagraphKind.BulletedItem : RichTextParagraphKind.NumberedItem,
                 Math.Max(parent.Lists - 1, 0), false),
             _ when style.Contains("mso-list", StringComparison.OrdinalIgnoreCase)
                 && WordListLevel().Match(style) is { Success: true } match => (RichTextParagraphKind.BulletedItem,
@@ -939,8 +947,19 @@ internal sealed partial class RichTextHtmlReader
         return new(kind, level, context.Block, aligns ? context.Alignment : RichTextAlignment.Start,
             directs ? context.Direction : RichTextDirection.Auto,
             aligns && directs && context.Sided && context.Direction == RichTextDirection.Auto, context.RightToLeft,
-            context.Language);
+            context.Language, context.WordList ? null : context.Ordered, context.WordList ? _markerNumber : null);
     }
+
+    // A numbered item starts its list at the number Word's marker or its own <ol> gives it, and goes on with the <ol>'s
+    // count after a block between two of its items.
+    private RichTextParagraph Numbered(RichTextParagraph paragraph, ParagraphShape block) =>
+        paragraph.Kind == RichTextParagraphKind.NumberedItem
+            && (block.Number ?? block.Ordered?.Take(_paragraphs)) is { } start
+                ? new(paragraph.Runs, paragraph.Kind, paragraph.Level)
+                {
+                    Language = paragraph.Language, ListStart = start,
+                }
+                : paragraph;
 
     // A block of the app's own is made by its name, and every other kind by its kind and level. Where the schema keeps
     // directions, a paragraph without one is shown with dir="auto", so its left or right is read by its first letter.
@@ -1108,7 +1127,7 @@ internal sealed partial class RichTextHtmlReader
         if (_runs is null)
         {
             _block = CurrentBlock();
-            _numberedMarker = false;
+            (_numberedMarker, _markerNumber) = (false, null);
             _runs = [];
         }
 
@@ -1146,7 +1165,7 @@ internal sealed partial class RichTextHtmlReader
         // A line break shows a line even with nothing on it, such as a <br> between two paragraphs.
         if (paragraph.Runs.Count > 0 || hasBreak)
         {
-            _paragraphs.Add(paragraph);
+            _paragraphs.Add(Numbered(paragraph, _block));
         }
     }
 
@@ -1360,6 +1379,8 @@ internal sealed partial class RichTextHtmlReader
         string? direction = null;
         string? language = null;
         string? xmlLanguage = null;
+        string? listStart = null;
+        string? itemValue = null;
         string? pageBreak = null;
         string? block = null;
         string? mark = null;
@@ -1466,16 +1487,33 @@ internal sealed partial class RichTextHtmlReader
             {
                 xmlLanguage = HtmlCharacterReferences.DecodeAttribute(value);
             }
+            else if (listStart is null && name.Equals("start", StringComparison.OrdinalIgnoreCase))
+            {
+                listStart = HtmlCharacterReferences.DecodeAttribute(value);
+            }
+            else if (itemValue is null && name.Equals("value", StringComparison.OrdinalIgnoreCase))
+            {
+                itemValue = HtmlCharacterReferences.DecodeAttribute(value);
+            }
         }
 
         // An empty or malformed lang still hides the language around it, as in a browser, so it's kept as "".
         var tag = language ?? xmlLanguage;
         return new(style ?? "", href, source, alt, mention is null ? null : new(mention, trigger ?? ""),
             RichTextRun.ColorOf(color), mark, block, align, ownAlign, direction, pageBreak, selfClosing,
-            tag is null ? null : RichTextParagraph.LanguageTag(tag) ?? "");
+            tag is null ? null : RichTextParagraph.LanguageTag(tag) ?? "", LeadingNumber(listStart),
+            LeadingNumber(itemValue));
 
         static string Keyword(string value) => HtmlCharacterReferences.DecodeAttribute(value).Trim().ToLowerInvariant();
+
+        static int? LeadingNumber(string? value) => value is null ? null
+            : ListNumber(LeadingDigits().Match(value).Groups[1].Value);
     }
+
+    // The number these digits are, or null for anything else or more than a list can start at.
+    private static int? ListNumber(string digits) =>
+        int.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out var number)
+            && number <= RichTextParagraph.MaxListStart ? number : null;
 
     private string ReadAttributeValue()
     {
@@ -1569,6 +1607,10 @@ internal sealed partial class RichTextHtmlReader
     // Word writes a list paragraph's level in its style, as in mso-list:l0 level2 lfo1.
     [GeneratedRegex(@"mso-list:\s*l\d+\s+level(\d{1,2})", RegexOptions.IgnoreCase)]
     private static partial Regex WordListLevel();
+
+    // A browser reads a whole number from the start of an attribute, whatever follows it.
+    [GeneratedRegex(@"^[ \t\n\f\r]*\+?([0-9]+)")]
+    private static partial Regex LeadingDigits();
 
     // A numbered list's marker is a number or letters with a period or parenthesis, as in "1.", "a)" or "iv.".
     [GeneratedRegex(@"^\(?([0-9]+|[a-z]+|[A-Z]+)[.)]$")]
@@ -1682,24 +1724,50 @@ internal sealed partial class RichTextHtmlReader
     // Target is any href (a styled underline under it is the link's look); Kept is Target if the schema allows it.
     private readonly record struct LinkState(string? Target, string? Kept);
 
-    // The kind and level of paragraph an element's text goes in, the count of lists around it, its alignment, whether
-    // that came from left or right, its direction, the direction its left and right were read by, and its language.
+    // An <ol> being read, and the number its next item takes.
+    private sealed class OrderedList(int? start)
+    {
+        private int _next = start ?? 1;
+        private bool _given = start is not null;
+        // Where the last item went among the paragraphs.
+        private int? _last;
+
+        // Gives the next item a number of its own, as an <li>'s value does.
+        public void Give(int number) => (_next, _given) = (number, true);
+
+        // Counts an item, and returns the number it starts its list at: one it was given, or its count when another
+        // block has come since the item before it. Null goes on from that item.
+        public int? Take(List<RichTextParagraph> paragraphs)
+        {
+            var afterBlock = _last is { } last
+                && paragraphs.Skip(last + 1).Any(item => !RichTextParagraph.IsListItem(item.Kind));
+            int? start = (_given || afterBlock) && _next <= RichTextParagraph.MaxListStart ? _next : null;
+            (_next, _given, _last) = (_next + 1, false, paragraphs.Count);
+            return start;
+        }
+    }
+
+    // The kind and level of paragraph an element's text goes in, the count of lists around it, the innermost of them if
+    // it's an <ol>, its alignment, whether that came from left or right, its direction, the direction its left and right
+    // were read by, and its language.
     private readonly record struct BlockContext(RichTextParagraphKind Kind, int Level, bool WordList, int Lists,
-        bool Ordered, string? Block = null, RichTextAlignment Alignment = RichTextAlignment.Start, bool Sided = false,
+        OrderedList? Ordered, string? Block = null, RichTextAlignment Alignment = RichTextAlignment.Start, bool Sided = false,
         RichTextDirection Direction = RichTextDirection.Auto, bool RightToLeft = false, string? Language = null);
 
     // What a paragraph is made as: its kind and level, the name of a block of the app's own, its alignment, its
-    // direction, whether its left or right is read again by its first letter, the direction it was read by, and the
-    // language of its block.
+    // direction, whether its left or right is read again by its first letter, the direction it was read by, the
+    // language of its block, the <ol> it's in and the number of its Word marker.
     private readonly record struct ParagraphShape(RichTextParagraphKind Kind, int Level, string? Block,
-        RichTextAlignment Alignment, RichTextDirection Direction, bool Sided, bool RightToLeft, string? Language);
+        RichTextAlignment Alignment, RichTextDirection Direction, bool Sided, bool RightToLeft, string? Language,
+        OrderedList? Ordered, int? Number);
 
     // A start tag's style, href, src and alt, the id and trigger of a mention, its text color, the mark and the block
-    // it names, its align, data-tb-align, dir and data-tb-break in lowercase, whether it closed itself, and its lang
-    // (or xml:lang) as a tag in its usual case, "" when empty or malformed and null when it has none.
+    // it names, its align, data-tb-align, dir and data-tb-break in lowercase, whether it closed itself, its lang (or
+    // xml:lang) as a tag in its usual case, "" when empty or malformed and null when it has none, and an <ol>'s start
+    // and an <li>'s value.
     private readonly record struct Attributes(string Style, string? Href, string? Source, string? Alt,
         MentionMark? Mention, Tone? Color, string? Mark, string? Block, string? Align, string? OwnAlign,
-        string? Direction, string? Break, bool SelfClosing, string? Language);
+        string? Direction, string? Break, bool SelfClosing, string? Language, int? Start, int? Value);
 
     private enum Scope
     {

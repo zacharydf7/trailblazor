@@ -393,12 +393,14 @@ public class RichTextDocumentTests
         var place = new RichTextTableCell(1, 2, header: true);
         var image = new RichTextParagraph(new RichTextImage("https://example.com/a.png", "A"));
 
-        var item = new RichTextParagraph([new("Old")], RichTextParagraphKind.NumberedItem, 2).WithRuns(runs);
+        var item = new RichTextParagraph([new("Old")], RichTextParagraphKind.NumberedItem, 2) { ListStart = 3 }
+            .WithRuns(runs);
         var cell = new RichTextParagraph([new("Old")], place).WithRuns(runs);
         var block = new RichTextParagraph([new("Old")], "callout").WithRuns(runs);
         var rule = new RichTextParagraph([], RichTextParagraphKind.Rule).WithRuns([]);
 
-        Assert.Equal((RichTextParagraphKind.NumberedItem, 2, "New"), (item.Kind, item.Level, item.Text));
+        Assert.Equal((RichTextParagraphKind.NumberedItem, 2, 3, "New"),
+            (item.Kind, item.Level, item.ListStart, item.Text));
         Assert.Equal((RichTextParagraphKind.TableCell, place, "New"), (cell.Kind, cell.Cell, cell.Text));
         Assert.Equal((RichTextParagraphKind.Block, "callout", "New"), (block.Kind, block.Block, block.Text));
         Assert.Equal(RichTextFormats.Bold, Assert.Single(block.Runs).Formats);
@@ -609,6 +611,33 @@ public class RichTextDocumentTests
     [InlineData("<span style=\"font-family: Consolas, monospace\">a</span>", "<p><code>a</code></p>")]
     public void Parse_ShouldKeepEachBlockAndCode_WhenTheSchemaAllowsThem(string html, string expected) =>
         Assert.Equal(expected, RichTextDocument.Parse(html).ToHtml());
+
+    [Fact]
+    public void Parse_ShouldStartAListAgain_WhenItsNextNumberIsMoreThanAListCanStartAt() =>
+        Assert.Equal("<ol start=\"999999999\"><li>a</li><li>b</li></ol><hr><ol><li>c</li></ol>",
+            RichTextDocument.Parse("<ol start=\"999999999\"><li>a</li><li>b<hr></li><li>c</li></ol>").ToHtml());
+
+    [Fact]
+    public void ListStart_ShouldThrow_WhenTheParagraphIsNotNumberedOrTheNumberIsOutOfRange()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            new RichTextParagraph([], RichTextParagraphKind.BulletedItem) { ListStart = 2 });
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new RichTextParagraph([], RichTextParagraphKind.NumberedItem) { ListStart = -1 });
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new RichTextParagraph([], RichTextParagraphKind.NumberedItem) { ListStart = 1_000_000_000 });
+    }
+
+    [Fact]
+    public void ListStart_ShouldBeNull_WhenItIsTheNumberTheItemHasAnyway()
+    {
+        static RichTextParagraph Item(int? start, int level = 0) =>
+            new([new("a")], RichTextParagraphKind.NumberedItem, level) { ListStart = start };
+
+        var document = new RichTextDocument([Item(1), Item(2), Item(1, level: 1), Item(3), Item(3)]);
+
+        Assert.Equal([null, null, null, null, 3], document.Paragraphs.Select(item => item.ListStart));
+    }
 
     [Theory]
     [InlineData("<a href=\"https://example.com/a?b=1&amp;c=2\">x</a>",

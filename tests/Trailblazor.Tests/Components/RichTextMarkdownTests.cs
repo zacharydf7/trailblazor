@@ -17,6 +17,9 @@ public class RichTextMarkdownTests
     [InlineData("- a\n- b\n    1. c\n    2. d\n- e",
         "<ul><li>a</li><li>b<ol><li>c</li><li>d</li></ol></li><li>e</li></ul>")]
     [InlineData("* a\n  + b\n\n1) one", "<ul><li>a<ul><li>b</li></ul></li></ul><ol><li>one</li></ol>")]
+    [InlineData("5. a\n5. b\n\ntext\n\n7. c", "<ol start=\"5\"><li>a</li><li>b</li></ol><p>text</p><ol start=\"7\"><li>c</li></ol>")]
+    [InlineData("1. a\n1. b\n3) c\n4) d", "<ol><li>a</li><li>b</li><li>c</li><li>d</li></ol>")]
+    [InlineData("1. a\n1) b\n- c\n4. d", "<ol><li>a</li></ol><ol start=\"1\"><li>b</li></ol><ul><li>c</li></ul><ol start=\"4\"><li>d</li></ol>")]
     [InlineData("> one\n> two\n>\n> three", "<blockquote><p>one two</p><p>three</p></blockquote>")]
     [InlineData("a\n\n***\n\nb", "<p>a</p><hr><p>b</p>")]
     [InlineData("See ![a map](/map.png) here", "<p>See a map here</p>")]
@@ -44,11 +47,20 @@ public class RichTextMarkdownTests
     [InlineData("```cs\nif (a < b)\n{\n\tGo();\n}\n```", "<pre><code>if (a &lt; b)\n{\n    Go();\n}</code></pre>")]
     [InlineData("1. Install it:\n   ```sh\n   npm ci\n     --quiet\n   ```", "<ol><li>Install it:</li></ol>"
         + "<pre><code>npm ci\n  --quiet</code></pre>")]
+    [InlineData("1. Run this:\n```\nbuild\n```\n2. Then this:\n```\ntest\n```\n3. Done", "<ol><li>Run this:</li></ol>"
+        + "<pre><code>build</code></pre><ol start=\"2\"><li>Then this:</li></ol><pre><code>test</code></pre>"
+        + "<ol start=\"3\"><li>Done</li></ol>")]
+    [InlineData("1. a\n   - x\n\n     ```\n     code\n     ```\n1. b\n1. c", "<ol><li>a<ul><li>x</li></ul></li></ol>"
+        + "<pre><code>code</code></pre><ol start=\"2\"><li>b</li><li>c</li></ol>")]
+    [InlineData("1. a\n```\ncode\n```\n1. b", "<ol><li>a</li></ol><pre><code>code</code></pre><ol><li>b</li></ol>")]
     [InlineData("```\none line\n```", "<pre><code>one line</code></pre>")]
     [InlineData("```\n**not bold** <b>\n", "<pre><code>**not bold** &lt;b&gt;\n\n</code></pre>")]
     public void FromMarkdown_ShouldReadFencedCodeAsABlock_WhenTheSchemaAllowsCodeBlocks(string markdown, string html)
     {
-        var schema = new RichTextSchema { Blocks = RichTextBlocks.NumberedLists | RichTextBlocks.CodeBlocks };
+        var schema = new RichTextSchema
+        {
+            Blocks = RichTextBlocks.BulletedLists | RichTextBlocks.NumberedLists | RichTextBlocks.CodeBlocks,
+        };
 
         var document = RichTextDocument.FromMarkdown(markdown, schema);
 
@@ -103,6 +115,10 @@ public class RichTextMarkdownTests
     [InlineData("<p><a href=\"https://x.test/a b\">link <strong>bold</strong></a> after</p>")]
     [InlineData("<h2>Title with *stars*, _under_ and [brackets]</h2>")]
     [InlineData("<ul><li>one<ul><li>two</li></ul></li><li>three</li></ul><ol><li>first</li><li>second</li></ol>")]
+    [InlineData("<ol start=\"3\"><li>a<ol start=\"7\"><li>b</li></ol></li><li>c</li></ol><p>x</p><ol start=\"5\"><li>d</li></ol>")]
+    [InlineData("<ol><li>a</li></ol><ol start=\"5\"><li>b</li><li>c</li></ol><ol start=\"1\"><li>d</li></ol>")]
+    [InlineData("<ol><li>a<ol><li>b</li></ol><ol start=\"5\"><li>c</li></ol></li></ol><ol start=\"7\"><li>d</li></ol>")]
+    [InlineData("<ol start=\"999999999\"><li>a</li><li>b</li></ol>")]
     [InlineData("<blockquote><p>quoted</p><p>again</p></blockquote><p>after</p>")]
     [InlineData("<p>1. not a list</p><p># not a heading</p><p>- not an item</p><p>&gt; not a quote</p>")]
     [InlineData("<p>line<br>break</p><ul><li>item<br>more</li></ul><blockquote><p>a<br>b</p></blockquote>")]
@@ -164,6 +180,8 @@ public class RichTextMarkdownTests
     [InlineData("<p>&nbsp; lead and trail &nbsp;</p>", "lead and trail")]
     [InlineData("<p>a</p><p><br></p><p>b</p>", "a\n\nb")]
     [InlineData("<p>a<br><br></p><p><br><br></p><p>b</p>", "a\n\nb")]
+    [InlineData("<ol><li>a</li></ol><p><br></p><ol><li>b</li></ol>", "1. a\n1) b")]
+    [InlineData("<ul><li>a</li></ul><p><br></p><ul><li>b</li></ul><p>x</p><ol><li>c</li></ol>", "- a\n- b\n\nx\n\n1. c")]
     [InlineData("<h2>a<br>b</h2><p>see <code>c<br>d</code></p>", "## a b\n\nsee `c d`")]
     [InlineData("<p><strong>a<br></strong>b</p><p>a<strong><br>b</strong></p>", "**a**\\\nb\n\na\\\n**b**")]
     public void ToMarkdown_ShouldWriteWhatMarkdownCanSay_WhenGivenWhatItCant(string html,

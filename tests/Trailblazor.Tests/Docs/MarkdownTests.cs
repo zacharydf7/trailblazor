@@ -90,7 +90,7 @@ public class MarkdownTests
 
         Assert.Contains("\n- Shared by every field:\n  - `OnFocus` and `OnBlur` report focus moving into the field", markdown);
         Assert.Contains("\n| Key | Action |\n| --- | --- |\n| **While closed** |  |\n"
-            + "| Down Up Enter Space | Opens the list. |", markdown);
+            + "| Down Up Enter Space | Opens the list. Holding Enter or Space only opens it. |", markdown);
         Assert.Contains("[radio group](https://trailblazor.dev/components/radio-group.md)", markdown);
         Assert.Contains("\n**SelectExample.razor**\n\n```razor\n<TbStack Gap=\"2\"", markdown);
     }

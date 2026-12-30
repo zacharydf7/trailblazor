@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -20,8 +21,10 @@ internal static partial class RichTextMarkdown
         var lines = new List<string>();
         var kind = RichTextParagraphKind.Paragraph;
         var level = 0;
-        // The indentation of each open list's markers, outermost first.
-        var lists = new List<int>();
+        // Each open list, outermost first: the indentation of its markers, the "." or ")" after its numbers ('\0' in a
+        // bulleted list), and the number its next item takes.
+        var lists = new List<(int Indent, char Mark, int Next)>();
+        int? start = null;
         string? fence = null;
         var fenceIndent = 0;
         var code = new List<string>();
@@ -82,7 +85,7 @@ internal static partial class RichTextMarkdown
                     Flush();
                 }
 
-                lists.Clear();
+                EndLists(indent);
                 if (quoted.Trim().Length > 0)
                 {
                     kind = RichTextParagraphKind.Quote;
@@ -99,7 +102,7 @@ internal static partial class RichTextMarkdown
                 var header = Cells(lines[^1]);
                 lines.RemoveAt(lines.Count - 1);
                 Flush();
-                lists.Clear();
+                EndLists(indent);
                 table = [header];
                 columns = header.Count;
                 continue;
@@ -116,7 +119,7 @@ internal static partial class RichTextMarkdown
             if (Rule().IsMatch(content))
             {
                 Flush();
-                lists.Clear();
+                EndLists(indent);
                 paragraphs.Add(new RichTextParagraph([], RichTextParagraphKind.Rule));
                 continue;
             }
@@ -124,7 +127,7 @@ internal static partial class RichTextMarkdown
             if (Heading().Match(content) is { Success: true } heading)
             {
                 Flush();
-                lists.Clear();
+                EndLists(indent);
                 kind = heading.Groups[1].Length switch
                 {
                     1 => RichTextParagraphKind.Heading1,
@@ -139,18 +142,22 @@ internal static partial class RichTextMarkdown
             if (Item().Match(content) is { Success: true } item)
             {
                 Flush();
-                while (lists.Count > 0 && lists[^1] > indent)
+                EndLists(indent + 1);
+                var marker = item.Groups[1].Value;
+                var numbered = char.IsAsciiDigit(marker[0]);
+                kind = numbered ? RichTextParagraphKind.NumberedItem : RichTextParagraphKind.BulletedItem;
+                // As in CommonMark, a list's first marker says where it starts, whatever the others say, and another
+                // kind of marker starts another list.
+                (int Indent, char Mark, int Next) list = numbered
+                    ? (indent, marker[^1], int.Parse(marker[..^1], CultureInfo.InvariantCulture)) : (indent, '\0', 1);
+                if (lists.Count > 0 && lists[^1].Indent == indent)
                 {
+                    list = lists[^1].Mark == list.Mark ? lists[^1] : list;
                     lists.RemoveAt(lists.Count - 1);
                 }
 
-                if (lists.Count == 0 || lists[^1] < indent)
-                {
-                    lists.Add(indent);
-                }
-
-                kind = char.IsAsciiDigit(item.Groups[1].Value[0]) ? RichTextParagraphKind.NumberedItem
-                    : RichTextParagraphKind.BulletedItem;
+                lists.Add(list with { Next = list.Next + 1 });
+                start = numbered && list.Next <= RichTextParagraph.MaxListStart ? list.Next : null;
                 level = lists.Count - 1;
                 lines.Add(item.Groups[2].Value);
                 continue;
@@ -159,7 +166,7 @@ internal static partial class RichTextMarkdown
             if (lines.Count == 0 && Image().Match(content) is { Success: true } image
                 && ImageOf(Unescape(image.Groups[1].Value), image.Groups[2].Value.Trim('<', '>')) is { } picture)
             {
-                lists.Clear();
+                EndLists(indent);
                 paragraphs.Add(new RichTextParagraph(picture));
                 continue;
             }
@@ -168,7 +175,7 @@ internal static partial class RichTextMarkdown
             if (lines.Count == 0)
             {
                 kind = RichTextParagraphKind.Paragraph;
-                lists.Clear();
+                EndLists(indent);
             }
 
             lines.Add(content);
@@ -187,12 +194,18 @@ internal static partial class RichTextMarkdown
         Flush();
         return new RichTextDocument(paragraphs);
 
+        // Ends the lists a block at this indentation isn't in. A list it is in goes on counting after it.
+        void EndLists(int indent) => lists.RemoveAll(list => list.Indent >= indent);
+
         void Flush()
         {
             if (lines.Count > 0)
             {
                 paragraphs.Add(new RichTextParagraph(Inline(JoinLines(lines)), kind,
-                    RichTextParagraph.IsListItem(kind) ? level : 0));
+                    RichTextParagraph.IsListItem(kind) ? level : 0)
+                {
+                    ListStart = kind == RichTextParagraphKind.NumberedItem ? start : null,
+                });
             }
 
             lines.Clear();
@@ -229,7 +242,7 @@ internal static partial class RichTextMarkdown
 
             code.Clear();
             fence = null;
-            lists.Clear();
+            EndLists(fenceIndent);
         }
     }
 
@@ -237,8 +250,10 @@ internal static partial class RichTextMarkdown
     {
         var markdown = new StringBuilder();
         RichTextParagraph? previous = null;
-        // Each open list's kind and the number its next item takes, outermost first.
-        var counts = new List<(RichTextParagraphKind Kind, int Next)>();
+        var numbers = new RichTextListNumbers();
+        // The levels whose numbers have ")" after them instead of ".": a list right after another one needs the other mark
+        // to start anew.
+        var parentheses = new HashSet<int>();
         var all = document.Paragraphs;
         for (var index = 0; index < all.Count; index++)
         {
@@ -264,7 +279,7 @@ internal static partial class RichTextMarkdown
 
             if (!listItem)
             {
-                counts.Clear();
+                numbers.End();
             }
 
             previous = paragraph;
@@ -290,7 +305,20 @@ internal static partial class RichTextMarkdown
                     WriteRuns(markdown, paragraph.Runs, lineBreak: "> ");
                     break;
                 case RichTextParagraphKind.BulletedItem or RichTextParagraphKind.NumberedItem:
-                    var marker = ListMarker(counts, paragraph);
+                    // An empty paragraph isn't written, but the list after it starts at 1 all the same.
+                    var start = paragraph.ListStart
+                        ?? (index > 0 && !RichTextParagraph.IsListItem(all[index - 1].Kind) ? 1 : null);
+                    var follows = numbers.IsOpen(paragraph.Kind, paragraph.Level);
+                    var next = numbers.Add(paragraph.Kind, paragraph.Level, start);
+                    if (paragraph.Kind == RichTextParagraphKind.NumberedItem && follows && start is { } own && own != next
+                        && !parentheses.Remove(paragraph.Level))
+                    {
+                        parentheses.Add(paragraph.Level);
+                    }
+
+                    var number = Math.Min(start ?? next, RichTextParagraph.MaxListStart);
+                    var marker = paragraph.Kind == RichTextParagraphKind.NumberedItem
+                        ? $"{number}{(parentheses.Contains(paragraph.Level) ? ')' : '.')} " : "- ";
                     var indent = new string(' ', ListIndent * paragraph.Level);
                     markdown.Append(indent).Append(marker);
                     WriteRuns(markdown, paragraph.Runs, lineBreak: indent + new string(' ', marker.Length));
@@ -342,30 +370,6 @@ internal static partial class RichTextMarkdown
 
         lines.Insert(1, rows[0].Select(_ => "---"));
         markdown.AppendJoin('\n', lines.Select(line => "| " + string.Join(" | ", line) + " |"));
-    }
-
-    // A list's items count up from 1, and a list of another kind at the same level starts again.
-    private static string ListMarker(List<(RichTextParagraphKind Kind, int Next)> counts, RichTextParagraph item)
-    {
-        if (counts.Count > item.Level + 1)
-        {
-            counts.RemoveRange(item.Level + 1, counts.Count - item.Level - 1);
-        }
-
-        while (counts.Count < item.Level)
-        {
-            counts.Add((RichTextParagraphKind.BulletedItem, 1));
-        }
-
-        if (counts.Count == item.Level || counts[item.Level].Kind != item.Kind)
-        {
-            counts.RemoveRange(item.Level, counts.Count - item.Level);
-            counts.Add((item.Kind, 1));
-        }
-
-        var number = counts[item.Level].Next;
-        counts[item.Level] = (item.Kind, number + 1);
-        return item.Kind == RichTextParagraphKind.NumberedItem ? $"{number}. " : "- ";
     }
 
     // Writes the runs with the fewest marks: a format stays open across runs that share it, a mark the next run keeps
@@ -841,7 +845,7 @@ internal static partial class RichTextMarkdown
     [GeneratedRegex(@"(?:^| +)#+ *$")]
     private static partial Regex ClosingHashes();
 
-    [GeneratedRegex(@"^([-*+]|\d{1,9}[.)])(?: +(.*)|$)")]
+    [GeneratedRegex(@"^([-*+]|[0-9]{1,9}[.)])(?: +(.*)|$)")]
     private static partial Regex Item();
 
     [GeneratedRegex(@"^!\[((?:\\.|[^\]\\])*)\]\(\s*(<[^>]*>|[^\s)]+)(?:\s+""[^""]*"")?\s*\)\s*$")]

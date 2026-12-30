@@ -17,9 +17,10 @@ public sealed class RichTextDocument
 
     /// <summary>Creates a document from its paragraphs. With no paragraphs, it has one empty paragraph. A list item
     /// nested more than one level deeper than the list item before it moves up to one level deeper, or to level 0 when
-    /// no list item comes right before it, as a list can only nest one level at a time. A paragraph without a language
-    /// whose letters are all in runs of one language takes that language, so the document matches what Parse reads
-    /// back from its HTML.
+    /// no list item comes right before it, as a list can only nest one level at a time. A
+    /// <see cref="RichTextParagraph.ListStart"/> that is the number its item has anyway is left out. A paragraph without
+    /// a language whose letters are all in runs of one language takes that language, so the document matches what Parse
+    /// reads back from its HTML.
     /// Neighboring table cells make one table, and a cell at row 0, column 0 starts a new table; a cell whose row
     /// differs from the cell before it starts a new row. Each table's rows and columns are renumbered from 0 in order,
     /// and a short row is padded at its end with empty cells (header cells when the rest of the row is), so every
@@ -31,6 +32,7 @@ public sealed class RichTextDocument
         var list = new List<RichTextParagraph>();
         var rows = new List<List<RichTextParagraph>>();
         var previousLevel = -1;
+        var numbers = new RichTextListNumbers();
         foreach (var paragraph in paragraphs)
         {
             if (paragraph.Cell is { } cell)
@@ -49,17 +51,29 @@ public sealed class RichTextDocument
 
                 rows[^1].Add(Spoken(paragraph));
                 previousLevel = -1;
+                numbers.End();
                 continue;
             }
 
             AddTable(list, rows);
             var listItem = RichTextParagraph.IsListItem(paragraph.Kind);
             var level = listItem ? Math.Min(paragraph.Level, previousLevel + 1) : 0;
+            var start = paragraph.ListStart;
+            if (!listItem)
+            {
+                numbers.End();
+            }
+            else if (numbers.Add(paragraph.Kind, level, start) == start)
+            {
+                start = null;
+            }
+
             var spoken = Spoken(paragraph);
-            list.Add(level != spoken.Level
+            list.Add(level != spoken.Level || start != spoken.ListStart
                 ? new RichTextParagraph(spoken.Runs, spoken.Kind, level)
                 {
                     Alignment = spoken.Alignment, Direction = spoken.Direction, Language = spoken.Language,
+                    ListStart = start,
                 }
                 : spoken);
             previousLevel = listItem ? level : -1;
@@ -133,7 +147,8 @@ public sealed class RichTextDocument
     /// <summary>Reads HTML into a document, keeping only what the schema allows.</summary>
     /// <remarks>Any HTML is accepted, and only text, blocks, line breaks, formats and links survive. Headings, block
     /// quotes, list items, rules, images, table cells, page breaks and code in a <c>&lt;pre&gt;</c> keep their kind; other
-    /// blocks become paragraphs.
+    /// blocks become paragraphs. A numbered list keeps the number it starts at, and its numbers go on after another block
+    /// between two of its items.
     /// A page break is an <c>&lt;hr&gt;</c> with <c>data-tb-break="page"</c>, or an <c>&lt;hr&gt;</c> or
     /// <c>&lt;br&gt;</c> styled to break the page, as Google Docs and Word write them. Where the schema allows
     /// alignment, a paragraph, heading, quote paragraph or block of the app's own takes its alignment from
@@ -174,7 +189,8 @@ public sealed class RichTextDocument
     /// (<c>&lt;p&gt;&lt;br&gt;&lt;/p&gt;</c> when it's empty), with its kind's name in <c>data-tb-block</c> for a
     /// block of the app's own, <c>&lt;h1&gt;</c> to <c>&lt;h3&gt;</c> for headings,
     /// neighboring quote paragraphs in one <c>&lt;blockquote&gt;</c>, list items in <c>&lt;ul&gt;</c> and
-    /// <c>&lt;ol&gt;</c> with each nested list inside the item before it, <c>&lt;hr&gt;</c> for a rule,
+    /// <c>&lt;ol&gt;</c> with each nested list inside the item before it, <c>start</c> on an <c>&lt;ol&gt;</c> that
+    /// doesn't start at 1 or comes right after another <c>&lt;ol&gt;</c>, <c>&lt;hr&gt;</c> for a rule,
     /// <c>&lt;hr data-tb-break="page"&gt;</c> for a page break, <c>&lt;img&gt;</c> with its <c>src</c> and
     /// <c>alt</c> for an image, <c>&lt;pre&gt;&lt;code&gt;</c> for a block of code, and a <c>&lt;table&gt;</c> for each table,
     /// with its first row in a <c>&lt;thead&gt;</c> of <c>&lt;th scope="col"&gt;</c> cells when they're all header
@@ -223,7 +239,7 @@ public sealed class RichTextDocument
             if (listItem)
             {
                 var tag = paragraph.Kind == RichTextParagraphKind.NumberedItem ? "ol" : "ul";
-                if (lists.Count == paragraph.Level + 1 && lists[^1] != tag)
+                if (lists.Count == paragraph.Level + 1 && (lists[^1] != tag || paragraph.ListStart is not null))
                 {
                     CloseLists(html, lists, paragraph.Level);
                 }
@@ -234,7 +250,13 @@ public sealed class RichTextDocument
                 }
                 else
                 {
-                    html.Append('<').Append(tag).Append('>');
+                    html.Append('<').Append(tag);
+                    if (paragraph.ListStart is { } start)
+                    {
+                        html.Append(" start=\"").Append(start).Append('"');
+                    }
+
+                    html.Append('>');
                     lists.Add(tag);
                 }
 
@@ -428,7 +450,8 @@ public sealed class RichTextDocument
     /// nested by indentation, rules, an image alone on its line, fenced code (with each tab as four spaces), pipe tables
     /// (whose first row is the header row unless its cells are all empty), and <c>**bold**</c>,
     /// <c>*italic*</c>, <c>~~strikethrough~~</c>, <c>`code`</c>, <c>[links](url)</c> and <c>&lt;url&gt;</c> inside a
-    /// paragraph. Anything else, such as HTML, stays as text. A link or image the schema doesn't allow becomes text or
+    /// paragraph. A numbered list starts at its first item's number and counts up from there, past a block indented under
+    /// an item too. Anything else, such as HTML, stays as text. A link or image the schema doesn't allow becomes text or
     /// is dropped, as in HTML.</remarks>
     /// <param name="markdown">The markdown. Null or empty gives an empty document.</param>
     /// <param name="schema">What to keep: the formats, blocks, and link and image schemes.</param>
