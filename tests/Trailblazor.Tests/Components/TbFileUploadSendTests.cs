@@ -86,6 +86,22 @@ public class TbFileUploadSendTests : BunitContext
     }
 
     [Fact]
+    public async Task CancelAndRetry_ShouldEachBeCounted_WhenTheFieldHasATelemetryName()
+    {
+        using var telemetry = this.CollectTelemetry();
+        var cut = RenderUpload(parameters => parameters.Add(upload => upload.TelemetryName, "documents"));
+        var field = cut.Tb().FileUpload("Documents");
+        await field.ChooseAsync(Pdf("trail.pdf"));
+
+        await field.CancelAsync("trail.pdf");
+        await field.WaitForUploadsAsync();
+        await field.RetryAsync("trail.pdf");
+
+        Assert.Single(telemetry.Used("documents", "cancel"));
+        Assert.Single(telemetry.Used("documents", "retry"));
+    }
+
+    [Fact]
     public async Task Upload_ShouldSendAtMostMaxConcurrentAtOnce_WhenMoreFilesAreChosen()
     {
         var cut = RenderUpload(parameters => parameters.Add(upload => upload.MaxConcurrent, 2));

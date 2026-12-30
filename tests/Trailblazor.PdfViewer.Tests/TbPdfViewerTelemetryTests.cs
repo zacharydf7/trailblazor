@@ -89,12 +89,13 @@ public sealed class TbPdfViewerTelemetryTests : BunitContext
         await ClickAsync(viewer, "Next page");
         await ClickAsync(viewer, "Zoom in");
         await viewer.Tb().Select("Zoom").ChooseAsync("Fit page");
+        await ClickAsync(viewer, "Rotate clockwise");
         viewer.Render();
 
         var shownOnce = Assert.Single(shown.GetMeasurementSnapshot());
         Assert.Equal(("statement-viewer", "TbPdfViewer"), ((string?)shownOnce.Tags["trailblazor.telemetry_name"],
             (string?)shownOnce.Tags["trailblazor.component"]));
-        Assert.Equal(["open", "draw", "move", "resize", "delete", "page", "zoom", "zoom"], Actions(used));
+        Assert.Equal(["open", "draw", "move", "resize", "delete", "page", "zoom", "zoom", "rotate"], Actions(used));
     }
 
     [Fact]

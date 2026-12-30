@@ -622,21 +622,34 @@ public class TelemetryNameTests : BunitContext
     }
 
     [Fact]
-    public async Task CommandPalette_ShouldCountEachChoiceWithItsInput_WhenItHasATelemetryName()
+    public async Task CommandPalette_ShouldCountEachOpeningAndChoiceWithItsInput_WhenItHasATelemetryName()
     {
         var cut = Render<TbCommandPalette<string>>(parameters => parameters.Add(palette => palette.Items, ["New tab"])
-            .Add(palette => palette.TelemetryName, "app-commands").Add(palette => palette.Open, true));
+            .Add(palette => palette.TelemetryName, "app-commands"));
+        Assert.Empty(Uses());
 
+        cut.Render(parameters => parameters.Add(palette => palette.Open, true));
         await cut.Find("[role=option]").ClickAsync(new MouseEventArgs { Detail = 1 });
         cut.Render(parameters => parameters.Add(palette => palette.Open, false));
         cut.Render(parameters => parameters.Add(palette => palette.Open, true));
         await cut.Find("[role=option]").ClickAsync(new MouseEventArgs { Detail = 0 });
 
         Assert.Equal(["app-commands"], Names(_shown).Distinct());
-        Assert.Equal([("app-commands", "TbCommandPalette", "choose"), ("app-commands", "TbCommandPalette", "choose")],
-            Uses());
-        Assert.Equal(["pointer", "keyboard"],
-            _used.GetMeasurementSnapshot().Select(measurement => measurement.Tags["trailblazor.input"]));
+        Assert.Equal(["open", "choose", "open", "choose"], Uses().Select(use => use.Action));
+        Assert.All(Uses(), use => Assert.Equal(("app-commands", "TbCommandPalette"), (use.Name, use.Component)));
+        Assert.Equal([null, "pointer", null, "keyboard"],
+            _used.GetMeasurementSnapshot().Select(measurement => measurement.Tags.GetValueOrDefault("trailblazor.input")));
+    }
+
+    [Fact]
+    public void CommandPalette_ShouldCountNoOpening_WhenThePageIsStillPrerendering()
+    {
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+
+        Render<TbCommandPalette<string>>(parameters => parameters.Add(palette => palette.Items, ["New tab"])
+            .Add(palette => palette.Open, true).Add(palette => palette.TelemetryName, "app-commands"));
+
+        Assert.Empty(Uses());
     }
 
     [Fact]
@@ -791,6 +804,28 @@ public class TelemetryNameTests : BunitContext
         // code closes it, which isn't counted.
         Assert.Equal(["expand", "collapse", "select", "expand", "check", "activate", "move", "rename"],
             Uses().Select(use => use.Action));
+    }
+
+    [Fact]
+    public async Task TreeView_ShouldSayWhatMadeEachMoveAndCountNoActivation_WhenItHasNoOnActivate()
+    {
+        Place[] places = [new(1, "North"), new(4, "South")];
+        var cut = Render<TbTreeView<Place, int>>(parameters => parameters.Add(tree => tree.Items, places)
+            .Add(tree => tree.KeySelector, place => place.Id).Add(tree => tree.ItemText, place => place.Name)
+            .Add(tree => tree.AriaLabel, "Places").Add(tree => tree.TelemetryName, "places")
+            .Add(tree => tree.OnMove, (TreeMove<Place> _) => { }));
+        var events = ((DotNetObjectReference<TreeViewEvents>)JSInterop.Invocations["createTreeView"].Single()
+            .Arguments[1]!).Value;
+
+        TreeRow(cut, "4").DoubleClick();
+        await cut.Find(".tb-tree").TriggerEventAsync("ontbtreedrop",
+            new TreeDropEventArgs { Rows = ["4"], Target = "1", Position = TreeMovePosition.Before });
+        await cut.InvokeAsync(() => events.OnKey("4", "MoveUp", false, false));
+        await cut.Tb().Tree("Places").MoveUpAsync("South");
+
+        Assert.Equal([("move", "pointer"), ("move", "keyboard"), ("move", "pointer")],
+            _used.GetMeasurementSnapshot().Select(measurement =>
+                (measurement.Tags["trailblazor.action"], measurement.Tags.GetValueOrDefault("trailblazor.input"))));
     }
 
     [Fact]

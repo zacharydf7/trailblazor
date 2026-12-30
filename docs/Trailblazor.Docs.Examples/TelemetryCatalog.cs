@@ -142,13 +142,14 @@ public static class TelemetryCatalog
     public static IReadOnlyList<TelemetryValue> Actions { get; } =
     [
         new("accept", "Accept an inline AI prompt's suggestion, which replaces the text it works on."),
-        new("activate", "Open an item with a click or the keyboard, such as a chart's point or a scheduler's event."),
+        new("activate", "Open an item with a click or the keyboard, such as a data grid's row, a chart's point or a "
+            + "scheduler's event, when the app handles it."),
         new("add", "Add an item, such as a data grid's row or a tag input's tag."),
         new("add_condition", "Add a condition to a query builder."),
         new("add_group", "Add a group to a query builder."),
         new("align", "Align a rich text editor's paragraphs with one of its alignment buttons."),
         new("auto_hide", "Hide a dock manager's panel at the dock's edge."),
-        new("cancel", "Cancel, such as an in-place editor's edit."),
+        new("cancel", "Cancel, such as an in-place editor's edit or a file's upload."),
         new("change", "Commit a new value, once per change, in a field or in a component that holds several values, "
             + "such as a property grid. \"When a field's change counts\" above says when."),
         new("change_view", "Show another of a scheduler's views, such as the month or the agenda."),
@@ -196,8 +197,8 @@ public static class TelemetryCatalog
         new("fit", "Fit content to the room it has, such as a lightbox's image to the window."),
         new("float", "Float a dock manager's panel in a window of its own."),
         new("generate", "Send an AI prompt, and its Generate: timed, traced, and counted when it fails."),
-        new("go_back", "Press a stepper's Back."),
-        new("go_forward", "Press a stepper's Next."),
+        new("go_back", "Press a stepper's or a tour's Back."),
+        new("go_forward", "Press a stepper's or a tour's Next."),
         new("go_now", "Press a countdown's Go now to run its action without waiting."),
         new("go_to_step", "Choose another of a stepper's steps."),
         new("group", "Group a data grid's rows by a column."),
@@ -213,7 +214,7 @@ public static class TelemetryCatalog
         new("minimize", "Minimize a dialog."),
         new("move", "Move an item, such as a data grid's row, a scheduler's event or a transfer list's item."),
         new("move_window", "Move a dock manager's floating window."),
-        new("open", "Open something, such as an app shell's drawer or a PDF viewer's document."),
+        new("open", "Open something, such as an app shell's drawer, a command palette or a PDF viewer's document."),
         new("open_detail", "Open a data grid row's detail."),
         new("page", "Go to another page, such as a data grid's, or to another period in a scheduler."),
         new("page_break", "Put a page break in a rich text editor, with its button, Ctrl+Enter or a slash command."),
@@ -238,11 +239,11 @@ public static class TelemetryCatalog
         new("resize_auto_hidden", "Resize a dock manager's auto-hidden panel."),
         new("resize_window", "Resize a dock manager's floating window."),
         new("restore", "Put a maximized or minimized window, such as a dialog, back to its usual size."),
-        new("retry", "Ask again, such as with the Retry button after a load failed, or for another response from an "
-            + "AI prompt."),
+        new("retry", "Ask again, such as with the Retry button after a load or an upload failed, or for another "
+            + "response from an AI prompt."),
         new("return", "Return a dock manager's popped-out panel to the dock."),
         new("reveal", "Show a text field's password, or slide out a dock manager's auto-hidden panel."),
-        new("rotate", "Turn a lightbox's image a quarter turn."),
+        new("rotate", "Turn a lightbox's image, or a PDF viewer's pages, a quarter turn."),
         new("save", "Save an in-place editor, and its OnSave: timed, traced, and counted when it fails."),
         new("save_changes", "Save a data grid's batch of edits."),
         new("search", "Search, such as a data grid's rows. A field that asks the app's code for matches, such as an "

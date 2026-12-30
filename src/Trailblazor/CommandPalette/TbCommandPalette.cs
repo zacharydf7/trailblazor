@@ -132,10 +132,11 @@ public sealed partial class TbCommandPalette<TItem> : TbComponentBase, IDisposab
     public CommandPaletteLabels Labels { get; set; } = new();
 
     /// <summary>A label the palette's use is counted under, such as <c>"app-commands"</c>, through the
-    /// <c>Trailblazor</c> meter: shown when it renders, and used with the action <c>choose</c> and the input
-    /// <c>pointer</c> or <c>keyboard</c> each time the user chooses a command. Each <see cref="Search"/> also records
-    /// how long it took. Which command was chosen and what was typed are never recorded. It names the palette, never
-    /// the user.</summary>
+    /// <c>Trailblazor</c> meter: shown when it renders, open or not, and used with the action <c>open</c> each time it
+    /// opens, and <c>choose</c> with the input <c>pointer</c> or <c>keyboard</c> each time the user chooses a command,
+    /// so <c>choose</c> divided by <c>open</c> is the share of openings that end in a command. Each
+    /// <see cref="Search"/> also records how long it took. Which command was chosen and what was typed are never
+    /// recorded. It names the palette, never the user.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
 
@@ -257,6 +258,11 @@ public sealed partial class TbCommandPalette<TItem> : TbComponentBase, IDisposab
             Runner.ForgetCount();
             Find();
             _announcedCount = _results.Count;
+            // A palette that starts open opens once on the server and again once the page is interactive.
+            if (RendererInfo.IsInteractive)
+            {
+                Telemetry.Used(TelemetryName, "open");
+            }
         }
     }
 

@@ -229,6 +229,28 @@ public class TbDataGridTests : BunitContext
         Assert.DoesNotContain(Trails[0].Name, error.Message);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task RowClick_ShouldCountAnActivation_WhenTheGridHasAnOnRowClick(bool listens)
+    {
+        using var telemetry = this.CollectTelemetry();
+        var cut = RenderTrails(Trails, parameters =>
+        {
+            parameters.Add(grid => grid.TelemetryName, "trails").Add(grid => grid.RowClickSelects, true)
+                .Add(grid => grid.SelectionMode, SelectionMode.Single);
+            if (listens)
+            {
+                parameters.Add(grid => grid.OnRowClick, (Trail _) => { });
+            }
+        });
+
+        await cut.Tb().Grid("Trails").ClickRowAsync(Trails[0].Name);
+
+        Assert.Equal(listens ? 1 : 0, telemetry.Used("trails", "activate").Count);
+        Assert.Single(telemetry.Used("trails", "select"));
+    }
+
     [Fact]
     public async Task RowClick_ShouldFindTheRowClicked_WhenPlainItemsAreTheirOwnKeys()
     {

@@ -529,7 +529,7 @@ public class TbTreeViewMoveGroupTests : BunitContext
         await cut.Tb().Grid("Inbox").MoveRowToListAsync("Creek", "Trails");
         await cut.Tb().Tree("Trails").DragIntoAsync(["Creek"], ["South"]);
 
-        Assert.Equal([("move", "pointer"), ("move", "pointer"), ("move", null)],
+        Assert.Equal([("move", "pointer"), ("move", "pointer"), ("move", "pointer")],
             telemetry.Used("trails").Select(use => (use.Action, use.Input)));
         Assert.Equal([("move", "pointer")], telemetry.Used("inbox").Select(use => (use.Action, use.Input)));
         Assert.Empty(telemetry.Used("archive"));

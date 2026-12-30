@@ -55,6 +55,7 @@ Familiar apps: VS Code's command palette, GitHub's and Linear's Ctrl+K search, S
 
 ## Telemetry
 
+- [x] With a `TelemetryName`, each opening counts `open`, by its shortcut or from code, and each command run counts `choose` with its input. A closed palette counts only `trailblazor.control.shown`, and one that starts open counts once the page is interactive. `TelemetryNameTests.CommandPalette_ShouldCountNoOpening_WhenThePageIsStillPrerendering`, `TelemetryNameTests.CommandPalette_ShouldCountEachOpeningAndChoiceWithItsInput_WhenItHasATelemetryName`
 - [x] With a `TelemetryName`, a search records how long it took, and one that fails is counted and logged, without what was typed. `LoadDurationTests.CommandPalette_ShouldRecordHowLongItsSearchTook_WhenTheUserTypes`, `LoadFailureTests.CommandPalette_ShouldLogAWarningAndCountTheFailure_WhenItsSearchThrows`
 
 ## Testing helpers

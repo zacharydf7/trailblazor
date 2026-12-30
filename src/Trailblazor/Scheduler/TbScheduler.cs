@@ -236,9 +236,9 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     /// <summary>Counts the scheduler's use under this name: in <c>trailblazor.control.shown</c> once as it first
     /// renders, and in <c>trailblazor.control.used</c> with an action: <c>change_view</c> each time the user switches
     /// views, <c>page</c> each time they move to another period, <c>select</c> each time they select a time,
-    /// <c>retry</c> each time they load again after a failure,
-    /// <c>activate</c> each time they open an event, and <c>move</c> or <c>resize</c> each time they move an event or
-    /// change its end, with the input <c>pointer</c> or <c>keyboard</c>, or <c>refuse</c> when <see cref="CanMove"/>
+    /// <c>retry</c> each time they load again after a failure, <c>activate</c> each time they open an event when
+    /// <see cref="OnItemClick"/> is set, and <c>move</c> or <c>resize</c> each time they move an event or change its
+    /// end, with the input <c>pointer</c> or <c>keyboard</c>, or <c>refuse</c> when <see cref="CanMove"/>
     /// refuses a drop or a time chosen in "Change time…". Which event, slot or date is never recorded.
     /// </summary>
     [Parameter]
@@ -942,8 +942,12 @@ public partial class TbScheduler<TEvent> : IAsyncDisposable
     private async Task OpenAsync(TEvent item)
     {
         (_moreDay, _moreCell) = (null, null);
-        Telemetry.Used(TelemetryName, "activate");
-        await OnItemClick.InvokeAsync(item);
+        if (OnItemClick.HasDelegate)
+        {
+            Telemetry.Used(TelemetryName, "activate");
+            await OnItemClick.InvokeAsync(item);
+        }
+
         _handled++;
     }
 

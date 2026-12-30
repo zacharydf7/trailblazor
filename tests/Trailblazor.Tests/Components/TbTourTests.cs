@@ -202,7 +202,7 @@ public class TbTourTests : BunitContext
     }
 
     [Fact]
-    public async Task TelemetryName_ShouldCountTheTourShownAndHowItEnded_WhenGiven()
+    public async Task TelemetryName_ShouldCountTheTourShownEachStepAndHowItEnded_WhenGiven()
     {
         var meters = Services.GetRequiredService<IMeterFactory>();
         using var shown = new MetricCollector<long>(meters, "Trailblazor", "trailblazor.control.shown");
@@ -210,10 +210,14 @@ public class TbTourTests : BunitContext
         var cut = Render<TbTour>(parameters => parameters.Add(tour => tour.Steps, Steps).Add(tour => tour.Open, true)
             .Add(tour => tour.TelemetryName, "first-run"));
 
-        await cut.Tb().Tour().SkipAsync();
+        var tour = cut.Tb().Tour();
+        await tour.NextAsync();
+        await tour.NextAsync();
+        await tour.BackAsync();
+        await tour.SkipAsync();
 
         Assert.Equal(["first-run"], shown.GetMeasurementSnapshot().Select(m => m.Tags["trailblazor.telemetry_name"]));
-        Assert.Equal(["skip"], used.GetMeasurementSnapshot().Select(m => m.Tags["trailblazor.action"]));
+        Assert.Equal(["go_forward", "go_forward", "go_back", "skip"], used.GetMeasurementSnapshot().Select(m => m.Tags["trailblazor.action"]));
     }
 
     private IRenderedComponent<TbTour> RenderTour(int step = 0) =>

@@ -863,7 +863,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// through the <c>Trailblazor</c> meter: shown when it renders, and used with the action <c>sort</c>,
     /// <c>filter</c>, <c>page</c>, <c>set_page_size</c>, <c>select</c>, <c>move</c>, <c>group</c>, <c>expand</c>,
     /// <c>collapse</c>, <c>edit</c>, <c>open_detail</c>, <c>close_detail</c>, <c>export_csv</c>,
-    /// <c>export_excel</c> or <c>export_pdf</c> each time the user does one, and <c>refuse</c> each time
+    /// <c>export_excel</c> or <c>export_pdf</c> each time the user does one, <c>activate</c> each time
+    /// <see cref="OnRowClick"/> is raised, and <c>refuse</c> each time
     /// <see cref="CanMove"/>, <see cref="CanTreeMove"/>, or the <c>CanMove</c> of another list of the
     /// <see cref="MoveGroup"/> that a row goes to refuses a row move. A <see cref="DataProvider"/> that fails
     /// to load the rows is counted in <c>trailblazor.control.failed</c> as <c>load</c>, and a failed export as
@@ -3984,7 +3985,12 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     private async Task OnRowClickedAsync(TItem item, RowClickEventArgs args)
     {
-        await OnRowClick.InvokeAsync(item);
+        if (OnRowClick.HasDelegate)
+        {
+            Telemetry.Used(TelemetryName, "activate");
+            await OnRowClick.InvokeAsync(item);
+        }
+
         if (RowClickSelects && SelectionMode != SelectionMode.None)
         {
             await (args.ShiftKey && SelectionMode == SelectionMode.Multiple ? ExtendRangeAsync(item) : ChooseAsync(item));

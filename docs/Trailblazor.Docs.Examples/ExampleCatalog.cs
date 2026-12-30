@@ -4536,13 +4536,19 @@ public static class ExampleCatalog
             Telemetry =
             [
                 "With a `TelemetryName`, such as `\"statement-viewer\"`, it counts `trailblazor.control.shown` once, "
-                    + "and `trailblazor.control.used` for each document it opens (`open`), page change (`page`), "
-                    + "zoom from the toolbar, a shortcut, Ctrl+wheel or a pinch (`zoom`, once a wheel gesture rests, "
-                    + "trackpad pinches included, or once one of a touch pinch's fingers lifts), download or print "
-                    + "from the toolbar or a shortcut (`download`, `print`), time the side panel opens from the toolbar "
-                    + "(`side_panel`), search from the find bar (`search`, for new text or a changed option, not for "
-                    + "moving between matches), switch of dark pages from the toolbar or a shortcut (`dark_pages`) and "
-                    + "region the user draws (`draw`), moves (`move`), resizes (`resize`) or deletes (`delete`).",
+                    + "and `trailblazor.control.used` with an action:\n"
+                    + "- `open`: each document it opens.\n"
+                    + "- `page`: each page change.\n"
+                    + "- `zoom`: each zoom from the toolbar, a shortcut, Ctrl+wheel or a pinch. A wheel gesture, "
+                    + "trackpad pinches included, counts once it rests, and a touch pinch once one of its fingers "
+                    + "lifts.\n"
+                    + "- `rotate`: each quarter turn from the toolbar or a shortcut.\n"
+                    + "- `download` and `print`: each one from the toolbar or a shortcut.\n"
+                    + "- `side_panel`: each time the side panel opens from the toolbar.\n"
+                    + "- `search`: each search from the find bar, for new text or a changed option, not for moving "
+                    + "between matches.\n"
+                    + "- `dark_pages`: each switch of dark pages from the toolbar or a shortcut.\n"
+                    + "- `draw`, `move`, `resize` and `delete`: each region the user draws, moves, resizes or deletes.",
                 "Each document's load is timed in `trailblazor.load.duration`, in a span, and a document that can't "
                     + "open counts in `trailblazor.control.failed`, with the action `load` and its error code. "
                     + "The load's time includes any wait for a password, and a password that's given up counts as "
@@ -11095,7 +11101,8 @@ public static class ExampleCatalog
                 "With a `TelemetryName`, such as `\"bookings\"`, it counts `trailblazor.control.shown` as it first "
                     + "renders, and `trailblazor.control.used` with an action: `page` each time the user moves to "
                     + "another period, `change_view` each time they switch views, `select` each time they select a "
-                    + "time, `activate` each time they open an event, `move` or `resize` with the input `pointer` or "
+                    + "time, `activate` each time they open an event when `OnItemClick` is set, `move` or `resize` "
+                    + "with the input `pointer` or "
                     + "`keyboard` each time they move an event or its end, `refuse` each time `CanMove` refuses "
                     + "a drop or a time chosen in \"Change time…\", and `retry` each time they retry a failed load. "
                     + "Which event, time or date is never recorded.",
@@ -16074,7 +16081,9 @@ public static class ExampleCatalog
             Telemetry =
             [
                 "Choosing or dropping files, removing one, and the Clear button each count one `change`. A saved file "
-                    + "your app refuses to remove counts nothing, and neither does `ClearAsync` from code.",
+                    + "your app refuses to remove counts nothing, and neither does `ClearAsync` from code. With "
+                    + "`Upload`, each press of a file's Cancel counts `cancel`, and each press of its Retry counts "
+                    + "`retry`.",
                 "A failed `Upload` is counted in `trailblazor.control.failed`, with the action `upload`, and logged as "
                     + "a warning whether or not the field has a `TelemetryName`.",
                 "With a `TelemetryName`, each file's `Upload` call runs in a `TbFileUpload upload` span from the "
@@ -19355,8 +19364,10 @@ public static class ExampleCatalog
             Telemetry =
             [
                 "With a `TelemetryName`, such as `\"app-commands\"`, it counts `trailblazor.control.shown` as it "
-                    + "first renders, and `trailblazor.control.used` with the action `choose` and the input `pointer` "
-                    + "or `keyboard` each time the user runs a command. Which command is never recorded.",
+                    + "first renders, open or not, and `trailblazor.control.used` with the action `open` each time it "
+                    + "opens, by its shortcut or from your code, and `choose` with the input `pointer` or `keyboard` "
+                    + "each time the user runs a command. Divide `choose` by `open` for the share of openings that "
+                    + "end in a command. Which command is never recorded.",
                 "A `Search` that fails is counted in `trailblazor.control.failed`, with the action `search`, when the "
                     + "palette has a `TelemetryName`, and logged as a warning either way. With a `TelemetryName`, "
                     + "each search, failed or not, runs in a span from the `Trailblazor` source (see "
@@ -20838,7 +20849,8 @@ public static class ExampleCatalog
             Telemetry =
             [
                 "With a `TelemetryName`, it counts `trailblazor.control.shown` as it first shows, and "
-                    + "`trailblazor.control.used` with the action `complete` or `skip` as it ends.",
+                    + "`trailblazor.control.used` with the action `go_forward` or `go_back` for each press of Next or "
+                    + "Back, and `complete` or `skip` as it ends. Which step people were on is never recorded.",
             ],
         },
         new("overlay", "Overlay", ExampleCategory.Overlays,
@@ -22226,13 +22238,13 @@ public static class ExampleCatalog
                 "With a `TelemetryName`, such as `\"folders\"`, it counts `trailblazor.control.shown` as it first "
                     + "renders, and `trailblazor.control.used` with `trailblazor.action` `expand`, `collapse`, "
                     + "`select`, `check`, `activate`, `move` or `rename` for each of those the user does, by pointer "
-                    + "or key, and `refuse` for a move that `CanMove` refuses, which isn't a failure. Asking "
+                    + "or key, and `refuse` for a move that `CanMove` refuses, which isn't a failure. Only a tree with "
+                    + "an `OnActivate` counts `activate`, and a `move` has the input `pointer` or `keyboard`. Asking "
                     + "`CanMove` as a move menu opens isn't counted.",
                 "Rows opened, selected or scrolled to from code aren't counted, and which rows were used is never "
                     + "recorded.",
-                "With a `MoveGroup`, a row that moves to another list counts `move` on the tree, with the input "
-                    + "`pointer` or `keyboard`, or `refuse` when that list's `CanMove` refuses it. An item that comes "
-                    + "in counts on the list it left.",
+                "With a `MoveGroup`, a row that moves to another list counts `move` on the tree, or `refuse` when "
+                    + "that list's `CanMove` refuses it. An item that comes in counts on the list it left.",
                 "A `LoadChildren` that fails is counted in `trailblazor.control.failed`, with the action `load`, "
                     + "and logged as a warning whether or not the tree has a `TelemetryName`.",
                 "With a `TelemetryName`, each `LoadChildren` call runs in a `TbTreeView load` span from the "
@@ -23886,6 +23898,8 @@ public static class ExampleCatalog
                     + "`export_excel` or `export_pdf` "
                     + "for each of those the user does.\n\n"
                     + "Details:\n"
+                    + "- A row that raises `OnRowClick`, by a click or, with cell navigation, Enter, counts "
+                    + "`activate`.\n"
                     + "- A `move` also says whether a `pointer` or the `keyboard` made it.\n"
                     + "- An export of the selected rows counts the same, and turning \"Selected rows only\" on or off "
                     + "isn't counted.\n"

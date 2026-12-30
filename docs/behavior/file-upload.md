@@ -80,6 +80,7 @@ Familiar apps: a native file input, the drop zones in GitHub and Google Drive
 
 ## Telemetry
 
+- [x] With a `TelemetryName`, each press of a file's Cancel counts `cancel`, and each press of its Retry counts `retry`. `TbFileUploadSendTests.CancelAndRetry_ShouldEachBeCounted_WhenTheFieldHasATelemetryName`
 - [x] With a `TelemetryName`, choosing files, removing one and the clear button each count one `change`; a saved file the app refuses to remove counts nothing, and neither does `ClearAsync` from the app's code. `FieldTelemetryTests.FileUpload_ShouldCountTheClearButtonButNotClearAsync_WhenTheFieldIsEmptied`, `FieldTelemetryTests.FileUpload_ShouldCountRemovingAFile_WhenTheUserRemovesOne`, `FieldTelemetryTests.FileUpload_ShouldCountRemovingASavedFile_WhenTheAppTakesItOff`
 
 ## Not applicable

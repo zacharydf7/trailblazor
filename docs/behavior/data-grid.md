@@ -329,6 +329,7 @@ Familiar apps: Excel, Google Sheets, Outlook's message list, File Explorer's det
 
 ## Telemetry
 
+- [x] With a `TelemetryName`, a click on a row, or Enter on one with cell navigation, counts `activate` when the grid has an `OnRowClick`. Without one, it counts only what else it does, such as `select`. `TbDataGridTests.RowClick_ShouldCountAnActivation_WhenTheGridHasAnOnRowClick`
 - [x] With a `TelemetryName`, a row move that `CanMove` refuses counts `refuse`, not a failure. `TbDataGridTests.RowMove_ShouldCountARefusalButNoFailure_WhenCanMoveRefusesInAGridWithATelemetryName`
 - [x] Asking `CanMove` as a row's handle menu opens isn't counted. `TbDataGridTests.RowMove_ShouldTurnOffTheMenusMovesCanMoveRefuses_WhenItOpens`
 - [x] A row moved to another list of its `MoveGroup` counts `move` with its input on the grid it left, and a refusal by that list's `CanMove` counts `refuse` on that grid too. `TbDataGridMoveGroupTests.CanMove_ShouldBeAskedOnTheGridTheItemGoesToAndRefuseWithItsReason_WhenThatGridRefuses`, `TbDataGridMoveGroupTests.TransferRow_ShouldCountARefusalOnTheGridItLeft_WhenTheOtherListRefuses`

@@ -524,6 +524,18 @@ public sealed class TbSchedulerTests : BunitContext
     }
 
     [Fact]
+    public async Task Event_ShouldCountNothing_WhenClickedWithoutAnOnItemClick()
+    {
+        using var telemetry = this.CollectTelemetry();
+        var cut = RenderScheduler([new Booking("Standup", At(10, 9), At(10, 9, 30))],
+            parameters => parameters.Add(scheduler => scheduler.TelemetryName, "bookings"));
+
+        await cut.Find("[data-part=event]").ClickAsync(new());
+
+        Assert.Empty(telemetry.Used("bookings", "activate"));
+    }
+
+    [Fact]
     public void Now_ShouldMarkTheTimeInTodaysColumnAndMoveOn_WhenTheClockMoves()
     {
         var cut = RenderScheduler();

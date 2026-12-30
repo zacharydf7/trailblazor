@@ -379,12 +379,13 @@ public partial class TbPdfViewer
     /// A label this viewer is counted under, such as <c>"statement-viewer"</c>, through the <c>Trailblazor</c> meter:
     /// in <c>trailblazor.control.shown</c> when it first renders, and in <c>trailblazor.control.used</c> for each
     /// document it opens (<c>open</c>), each page change (<c>page</c>), each zoom from its toolbar, with Ctrl and the
-    /// wheel or by a pinch (<c>zoom</c>), each search from its find bar (<c>search</c>), and each region the user draws
-    /// (<c>draw</c>), moves (<c>move</c>), resizes (<c>resize</c>) or deletes (<c>delete</c>). Each document's load is timed in <c>trailblazor.load.duration</c> and runs in a
-    /// <c>TbPdfViewer load</c> span from the <c>Trailblazor</c> source, and a document that can't open is counted in
-    /// <c>trailblazor.control.failed</c>, with its <see cref="PdfErrorCode"/> as <c>error.type</c>, such as
-    /// <c>network</c>. Nothing in a document, no text searched for and no URL is recorded.
-    /// </summary>
+    /// wheel or by a pinch (<c>zoom</c>), each quarter turn from its toolbar or a shortcut (<c>rotate</c>), each
+    /// search from its find bar (<c>search</c>), and each region the user draws (<c>draw</c>), moves (<c>move</c>),
+    /// resizes (<c>resize</c>) or deletes (<c>delete</c>). Each document's load is timed in
+    /// <c>trailblazor.load.duration</c> and runs in a <c>TbPdfViewer load</c> span from the <c>Trailblazor</c> source,
+    /// and a document that can't open is counted in <c>trailblazor.control.failed</c>, with its
+    /// <see cref="PdfErrorCode"/> as <c>error.type</c>, such as <c>network</c>. Nothing in a document, no
+    /// text searched for and no URL is recorded.</summary>
     [Parameter] public string? TelemetryName { get; set; }
 
     /// <summary>The words it shows and says, in place of the app's text for the <see cref="TbStrings"/> keys.
@@ -813,7 +814,11 @@ public partial class TbPdfViewer
         _ => CountZoom(ActiveController.SetZoomAsync(double.Parse(choice, CultureInfo.InvariantCulture))),
     };
 
-    private Task RotateAsync() => ActiveController.RotateByAsync(90);
+    private Task RotateAsync()
+    {
+        Telemetry.Used(TelemetryName, "rotate");
+        return ActiveController.RotateByAsync(90);
+    }
 
     private async Task ToggleDarkPagesAsync()
     {

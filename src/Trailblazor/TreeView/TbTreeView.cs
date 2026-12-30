@@ -415,9 +415,11 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     /// <summary>A label the tree's use is counted under, such as <c>"folders"</c>, so the app can see how people use it
     /// through the <c>Trailblazor</c> meter: shown when it renders, and used with the action <c>expand</c>,
     /// <c>collapse</c>, <c>select</c>, <c>check</c>, <c>activate</c>, <c>move</c> or <c>rename</c> each time the user
-    /// does one, and <c>refuse</c> each time <see cref="CanMove"/> refuses a move. With a <see cref="MoveGroup"/>, a
-    /// row that moves to another list counts <c>move</c> here with the input <c>pointer</c> or <c>keyboard</c>, or
-    /// <c>refuse</c> when that list's <c>CanMove</c> refuses it, and an item that comes in counts on the list it left.
+    /// does one, and <c>refuse</c> each time <see cref="CanMove"/> refuses a move. Only a tree with an
+    /// <see cref="OnActivate"/> counts <c>activate</c>, and a <c>move</c> has the input <c>pointer</c> or
+    /// <c>keyboard</c>. With a <see cref="MoveGroup"/>, a row that moves
+    /// to another list counts <c>move</c> here too, or <c>refuse</c> when that list's <c>CanMove</c> refuses it, and
+    /// an item that comes in counts on the list it left.
     /// A <see cref="LoadChildren"/> that fails is counted in <c>trailblazor.control.failed</c>, and each call runs in
     /// a span from the <c>Trailblazor</c> source and is timed in <c>trailblazor.load.duration</c>. Opening rows from
     /// code isn't counted, and which rows is never recorded. It names the tree, never the user.</summary>
@@ -1372,7 +1374,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
                 await SelectAsync(node, shift: false, toggle: false);
                 break;
             case "MoveUp" or "MoveDown" or "Indent" or "Outdent" when CanDragRow(node):
-                await MoveByKeyAsync(node, key);
+                await MoveByKeyAsync(node, key, "keyboard");
                 break;
             case "F2":
                 await BeginRenameAsync(node);
@@ -1413,7 +1415,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
                 var refused = _menuMoves is { } asked && Equals(asked.Key, key)
                     && asked.Refused?.Contains(moveKey) == true;
                 yield return new(text, refused || KeyTargets(node, moveKey).Count == 0,
-                    _ => MoveFromMenuAsync(key, moveKey))
+                    args => MoveFromMenuAsync(key, moveKey, args.Detail > 0 ? "pointer" : "keyboard"))
                 {
                     Step = step,
                 };
@@ -1482,14 +1484,14 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     }
 
     // A menu item's click doesn't draw the tree again, so the tree draws itself once the move is counted.
-    private async Task MoveFromMenuAsync(object key, string moveKey)
+    private async Task MoveFromMenuAsync(object key, string moveKey, string input)
     {
         await CountedAsync(() => OnNodeAsync(key, async node =>
         {
             _focusId = node.Id;
             if (CanDragRow(node))
             {
-                await MoveByKeyAsync(node, moveKey);
+                await MoveByKeyAsync(node, moveKey, input);
             }
         }));
         StateHasChanged();
@@ -1616,13 +1618,13 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     {
         if (_byId.TryGetValue(args.Target, out var target))
         {
-            await DropAsync(NodesOf(args.Rows), target, args.Position, keepFocus: false);
+            await DropAsync(NodesOf(args.Rows), target, args.Position);
         }
     });
 
     // A move key tries each place its targets offer, nearest first, and the nearest refusal is read out when none
     // takes the row.
-    private async Task MoveByKeyAsync(TreeNode<TItem> node, string key)
+    private async Task MoveByKeyAsync(TreeNode<TItem> node, string key, string input)
     {
         string? refusal = null;
         var appRefused = false;
@@ -1631,7 +1633,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
             var (check, byApp) = await CheckDropAsync([node], target, position);
             if (check.Allowed)
             {
-                await ApplyMoveAsync([node], target, position, keepFocus: true);
+                await ApplyMoveAsync([node], target, position, input, keepFocus: true);
                 return;
             }
 
@@ -1693,7 +1695,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
 
     // The app moves the items; the tree opens a target they went into and says what moved, or why it didn't.
     private async Task DropAsync(IReadOnlyList<TreeNode<TItem>> sources, TreeNode<TItem> target,
-        TreeMovePosition position, bool keepFocus)
+        TreeMovePosition position)
     {
         var (check, appRefused) = await CheckDropAsync(sources, target, position);
         if (!check.Allowed)
@@ -1711,11 +1713,11 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
             return;
         }
 
-        await ApplyMoveAsync(sources, target, position, keepFocus);
+        await ApplyMoveAsync(sources, target, position, "pointer", keepFocus: false);
     }
 
     private async Task ApplyMoveAsync(IReadOnlyList<TreeNode<TItem>> sources, TreeNode<TItem> target,
-        TreeMovePosition position, bool keepFocus)
+        TreeMovePosition position, string input, bool keepFocus)
     {
         var moved = sources.Count == 1 ? TextOf(sources[0])
             : string.Format(CultureInfo.CurrentCulture,
@@ -1726,7 +1728,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
             TreeMovePosition.After => Labels.MovedAfter ?? Localizer[TbStrings.TreeViewMovedAfter],
             _ => Labels.MovedInside ?? Localizer[TbStrings.TreeViewMovedInside],
         };
-        Telemetry.Used(TelemetryName, "move");
+        Telemetry.Used(TelemetryName, "move", input);
         await OnMove.InvokeAsync(MoveOf(sources, target, position));
         // The app applies a move to its items, often in place, so the rows are built again from them.
         RebuildChanged();
@@ -1852,7 +1854,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
 
     private Task ActivateAsync(TreeNode<TItem> node)
     {
-        if (!HasValue(node) || IsItemDisabled(node))
+        if (!OnActivate.HasDelegate || !HasValue(node) || IsItemDisabled(node))
         {
             return Task.CompletedTask;
         }

@@ -118,6 +118,7 @@ Familiar apps: File Explorer, VS Code's file tree, Finder's list view
 
 ## Telemetry
 
+- [x] With a `TelemetryName`, a move counts `move` with the input `pointer` or `keyboard`, and Enter or a double-click counts `activate` only when the tree has an `OnActivate`. `TelemetryNameTests.TreeView_ShouldSayWhatMadeEachMoveAndCountNoActivation_WhenItHasNoOnActivate`, `TelemetryNameTests.TreeView_ShouldCountWhatTheUserDoesButNotWhatCodeDoes_WhenItHasATelemetryName`
 - [x] With a `TelemetryName`, a drop or a move key that `CanMove` refuses counts `refuse`, not a failure; a move the tree's own rules refuse, such as a place `MovePositions` leaves out, counts nothing. `TelemetryNameTests.TreeView_ShouldCountARefusedMoveButNoFailure_WhenCanMoveRefusesTheDrop`, `TreeReorderTests.Keys_ShouldCountNoRefusal_WhenTheTreesOwnRulesRefuseTheMove`, `TreeReorderTests.Keys_ShouldCountOneRefusal_WhenCanMoveRefusesEveryPlaceTheKeyOffers`, `TreeReorderTests.Drop_ShouldCountNoRefusal_WhenTheTreesOwnRulesRefuseIt`
 - [x] With a `MoveGroup`, a row that moves to another list counts `move` with its input on the tree, or `refuse` when that list's `CanMove` refuses it, and an item that comes in counts on the list it left. `TbTreeViewMoveGroupTests.Moves_ShouldBeCountedOnTheListTheItemLeft_WhenRowsMoveInAndOut`, `TbTreeViewMoveGroupTests.CanMove_ShouldAskTheGridAndCountARefusalOnTheTree_WhenTheGridRefusesARow`, `TbTreeViewMoveGroupTests.CanMove_ShouldAskTheTreeAndCountARefusalOnTheListTheItemLeft_WhenTheTreeRefuses`
 

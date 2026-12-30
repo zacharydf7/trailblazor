@@ -99,7 +99,8 @@
     public TourLabels Labels { get; set; } = new();
 
     /// <summary>A label the tour's use is counted under, such as <c>"first-run"</c>, through the <c>Trailblazor</c>
-    /// meter: shown as it first shows, and used with how it ended. It names the tour, never the user.</summary>
+    /// meter: shown as it first shows, and used with the action <c>go_forward</c> or <c>go_back</c> for each
+    /// press of Next or Back, and <c>complete</c> or <c>skip</c> as it ends. It names the tour, never the user.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
 
@@ -139,8 +140,10 @@
         _wasOpen = Open;
     }
 
+    // Only the user's Next and Back come here, so each call counts as a press.
     private Task GoToAsync(int index)
     {
+        Telemetry.Used(TelemetryName, index > Current ? "go_forward" : "go_back");
         _current = index;
         return CountedAsync(() => ActiveIndexChanged.InvokeAsync(index));
     }
