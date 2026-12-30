@@ -1,0 +1,55 @@
+@page "/file-upload-areas"
+
+@* A panel whose drops go to the one field of four that can take them, and one whose field is disabled. Then fields
+   whose app takes each file and empties them, and places on the page that aren't a field's: some text, a drop target
+   and an editor of the app's own, and a text field. *@
+<TbStack Gap="4" Style="max-inline-size: 28rem">
+    <section id="route-panel" style="padding: 3rem">
+        <p data-testid="beside-route">Import a route</p>
+        <div hidden><TbFileUpload Label="Unseen" DropTarget="#route-panel" /></div>
+        <TbFileUpload Label="Route" @bind-Value="_route" DropTarget="#route-panel" />
+        <TbFileUpload Label="Closed" Disabled DropTarget="#route-panel" />
+        <TbFileUpload Label="Badge" DropTarget="#3-is-no-selector" />
+        <TbButton OnClick="() => _options = true">Options</TbButton>
+        <TbDialog @bind-Open="_options" Title="Options"><p data-testid="in-dialog">Route options</p></TbDialog>
+    </section>
+    <output data-testid="route">@(_route?[0].Name ?? "none")</output>
+    <section id="locked-panel">
+        <p data-testid="beside-locked">Import is off</p>
+        <TbFileUpload Label="Locked" Disabled DropTarget="#locked-panel" />
+    </section>
+    <TbFileUpload Label="Settings" Value="[]" ValueChanged="Take" />
+    <TbFileUpload Label="Track" @bind-Value="_track" @bind-Value:after="TakeTrack" />
+    <output data-testid="taken">@string.Join(", ", _taken.Select(file => file.Name))</output>
+    <TbButton OnClick="ReadAsync">Read</TbButton>
+    <output data-testid="read">@_read</output>
+    <p data-testid="elsewhere">Nothing to drop on</p>
+    <div data-testid="own-target" @ondragover="() => { }" @ondragover:preventDefault
+         @ondrop="() => { }" @ondrop:preventDefault>The app's own target</div>
+    <div data-testid="editor" contenteditable="true">The app's own editor</div>
+    <TbTextField TValue="string" Label="Note" />
+</TbStack>
+
+@code {
+    private IReadOnlyList<IBrowserFile>? _route;
+    private IReadOnlyList<IBrowserFile>? _track;
+    private readonly List<IBrowserFile> _taken = [];
+    private string? _read;
+    private bool _options;
+
+    private void Take(IReadOnlyList<IBrowserFile>? files) => _taken.AddRange(files ?? []);
+
+    private void TakeTrack()
+    {
+        Take(_track);
+        _track = null;
+    }
+
+    private async Task ReadAsync()
+    {
+        await using var stream = _taken[^1].OpenReadStream();
+        using var content = new MemoryStream();
+        await stream.CopyToAsync(content);
+        _read = $"{content.Length} bytes";
+    }
+}

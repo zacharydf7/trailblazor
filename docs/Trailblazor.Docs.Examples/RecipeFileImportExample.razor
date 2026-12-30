@@ -100,7 +100,8 @@
         }
         catch (IOException)
         {
-            (_read, _failed) = (null, true);
+            // With the field empty, the same file can be chosen again.
+            (_read, _failed, _files) = (null, true, null);
             return;
         }
 

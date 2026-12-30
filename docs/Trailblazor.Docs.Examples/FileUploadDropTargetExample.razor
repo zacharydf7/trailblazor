@@ -1,0 +1,14 @@
+@using Microsoft.AspNetCore.Components.Forms
+
+<TbSurface id="gpx-import" Style="max-inline-size: 32rem">
+    <TbStack Gap="3" Class="tb-p-6">
+        <TbText As="TextElement.H3" TextStyle="TextStyle.Title">Import a route</TbText>
+        <TbText Muted>Drop a GPX file anywhere on this panel.</TbText>
+        <TbFileUpload Label="GPX file" @bind-Value="_route" Accept=".gpx" Size="Size.Small"
+                      DropTarget="#gpx-import" />
+    </TbStack>
+</TbSurface>
+
+@code {
+    private IReadOnlyList<IBrowserFile>? _route;
+}

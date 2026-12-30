@@ -17,7 +17,9 @@ Familiar apps: a native file input, the drop zones in GitHub and Google Drive
 - [x] The zone highlights while a file is dragged over it, and stops when it leaves. `FileUploadTests.Zone_ShouldShowItIsReady_WhenAFileIsDraggedOverIt`
 - [x] Dropping a file chooses it, and one of another type is left out with a reason. `FileUploadTests.Choose_ShouldLeaveOutAndExplainOtherTypes_WhenDroppedFilesDontMatchAccept`
 - [x] Dropping a file on a disabled or read-only zone does nothing, rather than the browser opening the file. `FileUploadTests.Zone_ShouldRefuseADrop_WhenTheFieldIsDisabled`, `FileUploadTests.Zone_ShouldRefuseADrop_WhenTheFieldIsReadOnly`, `FileUploadTests.Zone_ShouldRefuseADrop_WhenADisabledFieldIsOnAStaticPage`, `FileUploadTests.Zone_ShouldRefuseADrop_WhenTheDragTargetsTheTextOfItsPrompt`, `FileUploadTests.Zone_ShouldShowNoDropAndGetNoDrop_WhenAFileIsDraggedOverADisabledField`
-- [ ] In Firefox and Safari, a real file dropped on a disabled or read-only zone leaves the page where it is. UNCONFIRMED
+- [x] With `DropTarget`, a file dropped anywhere on that area goes to the field, and the area shows an outline while a file is over it. Of fields that share an area, the first enabled one that shows takes the file, and a field behind a modal dialog takes none. A blank `DropTarget` or one that isn't a selector names no area. `FileUploadTests.DropTarget_ShouldMarkTheAreaAndGiveTheFieldTheFile_WhenOneIsDroppedBesideTheZone`, `FileUploadTests.DropTarget_ShouldRefuseTheFile_WhenAModalDialogCoversTheField`, `FileUploadTests.DropTarget_ShouldPostTheFile_WhenThePageIsStatic`, `TbFileUploadTests.Render_ShouldNameNoDropArea_WhenDropTargetIsBlankOrAFolderIsChosen`
+- [x] On a page with a drop zone, a file dropped where nothing takes it, or on the area of a disabled field, does nothing. Dragged text, a drop target of the app's own and an editor that only handles the drop are left alone. `FileUploadTests.Page_ShouldRefuseAFile_WhenDroppedWhereNothingTakesIt`, `FileUploadTests.Page_ShouldLeaveTheAppsOwnTargetsAlone_WhenAFileIsDraggedOverThem`
+- [ ] In Firefox and Safari, a real file dropped on a disabled or read-only zone, or where nothing takes it, leaves the page where it is, and one dropped on a `DropTarget` area reaches the field. UNCONFIRMED
 - [x] Canceling the picker keeps the listed files, since only a change event updates them. `TbFileUpload.cs`
 - [x] Without `Append`, choosing again replaces the files. `TbFileUploadTests.Choose_ShouldReplaceTheEarlierFiles_WhenFilesAreChosenAgain`
 - [x] With `Multiple` and `Append`, choosing or dropping again adds to the files, skips one already listed with a message, and counts every file toward `MaxFiles`; a field that takes one file still replaces it. `TbFileUploadTests.Append_ShouldAddTheNewFilesAndSkipOnesAlreadyListed_WhenFilesAreChosenAgain`, `TbFileUploadTests.Append_ShouldRefuseFilesPastMaxFilesCountingTheListedOnes_WhenFilesAreChosenAgain`, `TbFileUploadTests.Append_ShouldStillReplaceTheFile_WhenTheFieldTakesOnlyOne`, `TbFileUploadTests.Choose_ShouldKeepTwoFilesThatLookTheSame_WhenTheFieldDoesntAppend`
@@ -30,6 +32,9 @@ Familiar apps: a native file input, the drop zones in GitHub and Google Drive
 - [x] With `Append`, the earlier files stay readable after a later choice, as soon as `ValueChanged` runs, on the server and in WebAssembly. `FileUploadTests.Append_ShouldKeepTheEarlierFilesReadable_WhenMoreAreChosen`
 - [x] Clearing lets the same file be chosen again. `FileUploadTests.Clear_ShouldLetTheSameFileBeChosenAgain_WhenAFileWasCleared`
 - [x] Dropping a file again after removing it takes it back. `FileUploadTests.Drop_ShouldTakeTheFileAgain_WhenItWasRemoved`, `FileUploadTests.Remove_ShouldEmptyTheInputAndKeepTheOtherFilesReadable_WhenOneOfSeveralIsRemoved`
+- [x] An app that takes each file and empties the field, with `Value="[]"` or by setting its value to null, gets the same file again when it's dropped again, and can still read the file it was given. `FileUploadTests.Drop_ShouldTakeTheSameFileAgainAndStayReadable_WhenTheAppTakesItAndEmptiesTheField`, `TbFileUploadTests.Value_ShouldEmptyTheBrowsersInput_WhenTheAppEmptiesItAfterAChoice`
+- [x] A file that was left out, such as one that was too large, can be dropped again. `TbFileUploadTests.Choose_ShouldEmptyTheBrowsersInput_WhenEveryFileIsLeftOut`
+- [x] `Size` sets the height of the zone or button, and `MaxListHeight` lets a long list scroll. `TbFileUploadTests.Render_ShouldMarkItsSize_WhenGivenASize`, `TbFileUploadTests.MaxListHeight_ShouldLetTheListScroll_WhenGiven`, `trailblazor.css`
 - [x] Without `DropZone` it's a button that takes one file. `FileUploadTests.Button_ShouldTakeOneFile_WhenThereIsNoDropZone`
 - [x] A click handler can open the picker from code. `FileUploadTests.Open_ShouldOpenThePickerFromCodeAndLetItBeCleared_WhenButtonsAsk`
 - [ ] A disabled or read-only zone shows no ready highlight while a file is dragged over it. UNCONFIRMED
@@ -43,6 +48,7 @@ Familiar apps: a native file input, the drop zones in GitHub and Google Drive
 - [x] Removing a file moves focus to the input, since its button goes with it. `FileUploadTests.Remove_ShouldDropTheFileAndFocusTheInput_WhenClicked`
 - [x] The clear button moves focus to the input. `TbFileUpload.cs`
 - [x] A disabled or read-only field turns off the picker and every button. `TbFileUploadTests.Render_ShouldTurnOffThePickerAndEveryButton_WhenReadOnly`, `TbFileUploadSendTests.Cancel_ShouldBeOff_WhenTheFieldIsReadOnly`
+- [x] With `MaxListHeight`, the list is a stop for Tab, named as the field is, while the field is disabled or read-only and the files' buttons are off. `TbFileUploadTests.MaxListHeight_ShouldMakeTheListAStop_WhenTheFieldIsReadOnly`
 - [x] `Hidden` keeps the field out of sight and out of the tab order. `TbFileUploadTests.Render_ShouldKeepTheFieldOutOfSightAndReachButShowWhyFilesWereLeftOut_WhenHidden`
 - [x] A `Hidden` field takes no room, so it doesn't make a short dialog scroll. `HeldInTests.Dialog_ShouldNotScroll_WhenItHoldsAHiddenFileUpload`
 - [x] A file's cancel button becomes its retry button when the upload stops, and the reverse, so focus stays on it. `FileUploadTests.CancelAndRetry_ShouldKeepTheFocusOnTheFilesButton_WhenPressed`
@@ -67,4 +73,4 @@ Familiar apps: a native file input, the drop zones in GitHub and Google Drive
 
 ## Not applicable
 
-- Pasting a file and dropping outside the zone: the zone is the only drop target, as on a native input.
+- Pasting a file: a native file input takes none.

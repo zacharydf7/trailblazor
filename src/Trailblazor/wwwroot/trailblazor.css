@@ -10067,6 +10067,22 @@
         padding: var(--tb-space-4);
     }
 
+    .tb-file-upload--small > .tb-file-upload__zone {
+        min-block-size: 3rem;
+        padding: var(--tb-space-2) var(--tb-space-3);
+        font-size: var(--tb-font-size-sm);
+    }
+
+    .tb-file-upload--large > .tb-file-upload__zone {
+        min-block-size: 9rem;
+        padding: var(--tb-space-6);
+    }
+
+    /* Level with the words beside it, in the field's own prompt and in an app's. */
+    .tb-file-upload__prompt .tb-icon {
+        vertical-align: middle;
+    }
+
     .tb-file-upload__button {
         align-self: flex-start;
         min-block-size: var(--tb-control-height);
@@ -10076,12 +10092,29 @@
         font-weight: var(--tb-font-weight-medium);
     }
 
+    .tb-file-upload--small > .tb-file-upload__button {
+        min-block-size: var(--tb-control-height-sm);
+        padding-inline: var(--tb-space-3);
+        font-size: var(--tb-font-size-sm);
+    }
+
+    .tb-file-upload--large > .tb-file-upload__button {
+        min-block-size: var(--tb-control-height-lg);
+        padding-inline: var(--tb-space-5);
+    }
+
     .tb-field:not(.tb-field--disabled, .tb-field--readonly) > .tb-file-upload__zone:hover,
     .tb-field:not(.tb-field--disabled, .tb-field--readonly) > .tb-file-upload__button:hover,
     .tb-file-upload__zone[data-dragging] {
         border-color: var(--tb-color-primary);
         background: var(--tb-color-primary-subtle);
         color: var(--tb-color-primary-text);
+    }
+
+    /* An area an app named with DropTarget, while a file is over it. */
+    [data-tb-drop-area] {
+        outline: 2px dashed var(--tb-color-primary);
+        outline-offset: -2px;
     }
 
     .tb-file-upload__zone:has(.tb-file-upload__input:focus-visible),
@@ -10146,6 +10179,16 @@
         list-style: none;
     }
 
+    .tb-file-upload__files--scrolls {
+        position: relative;
+        overflow-y: auto;
+    }
+
+    .tb-file-upload__files:focus-visible {
+        outline: var(--tb-focus-ring-width) solid var(--tb-focus-ring-color);
+        outline-offset: var(--tb-focus-ring-offset);
+    }
+
     .tb-file-upload__file {
         display: flex;
         align-items: center;
@@ -10160,6 +10203,7 @@
 
     .tb-file-upload__size {
         color: var(--tb-color-text-muted);
+        white-space: nowrap;
     }
 
     /* A file's progress takes the room between its name and its buttons. */

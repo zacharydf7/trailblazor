@@ -517,6 +517,73 @@ public class TbFileUploadTests : BunitContext
         Assert.Equal(0, _changes);
     }
 
+    [Fact]
+    public void Value_ShouldEmptyTheBrowsersInput_WhenTheAppEmptiesItAfterAChoice()
+    {
+        var cut = RenderUpload();
+        cut.FindComponent<InputFile>().UploadFiles(Pdf("trail.pdf"));
+        cut.Render(parameters => parameters.Add(upload => upload.Value, _files));
+        Assert.Empty(JSInterop.Invocations["clearPicker"]);
+
+        cut.Render(parameters => parameters.Add(upload => upload.Value, null));
+        cut.Render(parameters => parameters.Add(upload => upload.Value, []));
+
+        Assert.Single(JSInterop.Invocations["clearPicker"]);
+    }
+
+    [Fact]
+    public void Choose_ShouldEmptyTheBrowsersInput_WhenEveryFileIsLeftOut()
+    {
+        var cut = RenderUpload(parameters => parameters.Add(upload => upload.MaxFileSize, 10));
+
+        cut.FindComponent<InputFile>().UploadFiles(Pdf("trail.pdf", size: 20));
+
+        Assert.Single(JSInterop.Invocations["clearPicker"]);
+    }
+
+    [Theory]
+    [InlineData("", false)]
+    [InlineData("#panel", true)]
+    public void Render_ShouldNameNoDropArea_WhenDropTargetIsBlankOrAFolderIsChosen(string target, bool folder)
+    {
+        var cut = RenderUpload(parameters => parameters
+            .Add(upload => upload.DropTarget, target).Add(upload => upload.Folder, folder));
+
+        Assert.False(cut.Find("input").HasAttribute("data-drop-target"));
+    }
+
+    [Fact]
+    public void Render_ShouldMarkItsSize_WhenGivenASize()
+    {
+        var cut = RenderUpload(parameters => parameters.Add(upload => upload.Size, Size.Small));
+
+        Assert.Contains("tb-file-upload--small", cut.Find(".tb-file-upload").ClassList);
+    }
+
+    [Fact]
+    public void MaxListHeight_ShouldLetTheListScroll_WhenGiven()
+    {
+        var cut = RenderUpload(parameters => parameters.Add(upload => upload.MaxListHeight, "8rem"));
+
+        cut.FindComponent<InputFile>().UploadFiles(Pdf("trail.pdf"));
+
+        var list = cut.Find("[data-part=files]");
+        Assert.Equal("max-block-size: 8rem", list.GetAttribute("style"));
+        Assert.False(list.HasAttribute("tabindex"));
+    }
+
+    [Fact]
+    public void MaxListHeight_ShouldMakeTheListAStop_WhenTheFieldIsReadOnly()
+    {
+        var cut = RenderUpload(parameters => parameters.Add(upload => upload.MaxListHeight, "8rem"));
+        cut.FindComponent<InputFile>().UploadFiles(Pdf("trail.pdf"));
+
+        cut.Render(parameters => parameters.Add(upload => upload.Value, _files).Add(upload => upload.ReadOnly, true));
+
+        var list = cut.Find("[data-part=files]");
+        Assert.Equal(("0", "Documents"), (list.GetAttribute("tabindex"), list.GetAttribute("aria-label")));
+    }
+
     private IRenderedComponent<TbFileUpload> RenderUpload(
         Action<ComponentParameterCollectionBuilder<TbFileUpload>>? configure = null) =>
         Render<TbFileUpload>(parameters =>

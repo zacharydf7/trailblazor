@@ -1,9 +1,10 @@
 @page "/static-file-upload"
 @attribute [ExcludeFromInteractiveRouting]
 
-<form method="post" enctype="multipart/form-data" @formname="static-file-upload" @onsubmit="Post">
+<form id="report" method="post" enctype="multipart/form-data" @formname="static-file-upload" @onsubmit="Post">
     <AntiforgeryToken />
-    <TbFileUpload Label="Documents" InputAttributes="@(new Dictionary<string, object> { ["name"] = "documents" })" />
+    <TbFileUpload Label="Documents" InputAttributes="@(new Dictionary<string, object> { ["name"] = "documents" })"
+                  DropTarget="#report" />
     <TbFileUpload Label="Archive" Disabled />
     <TbButton Type="ButtonType.Submit">Send</TbButton>
 </form>

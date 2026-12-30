@@ -4,7 +4,8 @@
 @inherits TbFieldBase<IReadOnlyList<IBrowserFile>?>
 
 <div @attributes="RootAttributes" style="@Style" data-commits="@Commits" data-uploading="@(Busy ? "" : null)"
-     class="@ClassNames.Join("tb-field", "tb-file-upload", ShowsInvalid ? "tb-field--invalid" : null,
+     class="@ClassNames.Join("tb-field", "tb-file-upload", ClassNames.Modifier("tb-file-upload", Size),
+                ShowsInvalid ? "tb-field--invalid" : null,
                 Disabled ? "tb-field--disabled" : null, ReadOnly ? "tb-field--readonly" : null, Class)">
     @* A hidden field keeps its input so code can open the picker, out of sight and reach; its errors still show. *@
     @if (ShownLabel is not null)
@@ -15,7 +16,7 @@
     <div data-part="zone" data-dragging="@(_dragging ? "" : null)" aria-hidden="@(Hidden ? "true" : null)"
          class="@ClassNames.Join(DropZone ? "tb-file-upload__zone" : "tb-file-upload__button",
                     Hidden ? "tb-visually-hidden" : null, Classes?.Control)">
-        <span class="tb-file-upload__prompt" aria-hidden="true">
+        <span data-part="prompt" class="tb-file-upload__prompt" aria-hidden="true">
             @if (!DropZone)
             {
                 @ChooseLabel
@@ -34,7 +35,9 @@
     </div>
     @if (Files.Count > 0 && !Hidden)
     {
-        <ul data-part="files" class="tb-file-upload__files">
+        <ul data-part="files" style="@(ListScrolls ? $"max-block-size: {MaxListHeight}" : null)"
+            tabindex="@(ListIsStop ? "0" : null)" aria-label="@(ListIsStop ? ShownLabel : null)"
+            class="@ClassNames.Join("tb-file-upload__files", ListScrolls ? "tb-file-upload__files--scrolls" : null)">
             @foreach (var file in Files)
             {
                 var item = Item(file);
@@ -47,8 +50,8 @@
                     }
                     else
                     {
-                        <span class="tb-file-upload__name">@file.Name</span>
-                        <span class="tb-file-upload__size">@FormatSize(file.Size)</span>
+                        <span data-part="file-name" class="tb-file-upload__name">@file.Name</span>
+                        <span data-part="file-size" class="tb-file-upload__size">@FormatSize(file.Size)</span>
                     }
                     @if (Upload is not null)
                     {

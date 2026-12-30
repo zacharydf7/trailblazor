@@ -15414,6 +15414,20 @@ public static class ExampleCatalog
                     typeof(FileUploadExample)),
                 new("button", "Button", "`DropZone=\"false\"` makes the field a button, for picking a single settings "
                     + "or project file.", typeof(FileUploadButtonExample)),
+                new("drop-target", "A larger drop area", "`DropTarget` is a CSS selector for an area that takes files "
+                    + "for the field too, such as the panel around it or, with `html`, the whole page. While a file is "
+                    + "over the area, the area shows an outline. The files arrive as if they were dropped on the "
+                    + "zone, with the same checks and messages. It works with the button too, but not with `Folder`. "
+                    + "While a file is over the area, the area has `data-tb-drop-area`, for a highlight of your "
+                    + "own.\n\n"
+                    + "A page with a drop zone, or with a `Hidden` field, refuses a file dropped anywhere else, since "
+                    + "the browser would open the file and leave the page. A drop target of your own keeps working as "
+                    + "long as it has `@ondragover:preventDefault` and `@ondrop:preventDefault`. An editor that only "
+                    + "handles the drop keeps working too.",
+                    typeof(FileUploadDropTargetExample)),
+                new("size", "Size and a long list", "`Size` sets how tall the drop zone or the button is; a small zone "
+                    + "fits a dialog or a side panel. `MaxListHeight` is the tallest the list of files grows before it "
+                    + "scrolls. Choose five or more files for Receipts to see it scroll.", typeof(FileUploadSizeExample)),
                 new("limits", "Limits and files left out", "Files of another type, over `MaxFileSize`, or beyond "
                     + "`MaxFiles` are left out with a message. `MaxFileSize` is 512 KB unless set. To take none of a "
                     + "choice that goes past `MaxFiles`, see [All or none](components/file-upload#all-or-none).",
@@ -15434,6 +15448,12 @@ public static class ExampleCatalog
                     + "again, or set `Append` to keep them, as [Adding to the files](components/file-upload#append) "
                     + "shows.",
                     typeof(FileUploadReadExample)),
+                new("taking-files", "Taking the files right away", "An app that uses each file as it comes, such as one "
+                    + "that imports a list, can keep the field empty. Set `Value=\"[]\"` and read the files in "
+                    + "`ValueChanged`, or, with `@bind-Value`, take the files from your value in "
+                    + "`@bind-Value:after` and set it to null. The same file can then be chosen or dropped again, and "
+                    + "the files you were given can still be read until the next choice.",
+                    typeof(FileUploadTakeExample)),
                 new("in-the-browser", "Opening a file without uploading it", "`InputElement` is the field's file "
                     + "input, which holds the chosen files in the browser. The [PDF viewer](components/pdf-viewer) "
                     + "opens a listed file from it with `PdfSource.FromBrowserFile`, so the file shows without being "
@@ -15514,6 +15534,11 @@ public static class ExampleCatalog
             Accessibility =
             [
                 "Focus moves back to the input when a file is removed.",
+                "With `MaxListHeight`, tabbing through the files' buttons scrolls the list. While the field is "
+                    + "disabled or read-only, those buttons are off, so the list itself is a stop for Tab, named as "
+                    + "the field is.",
+                "`DropTarget` only makes a larger area for the mouse. The keyboard and a touch screen still choose "
+                    + "files with the zone or the button.",
                 "A file's cancel button becomes its retry button when the upload stops, and the reverse, so focus "
                     + "stays on it.",
             ],
@@ -15523,6 +15548,7 @@ public static class ExampleCatalog
                 "It is the same file input, with a `name` for its form, so a static form posts the chosen files. The "
                     + "list of files and the reasons for any left out show once it is interactive.",
                 "With `Folder`, the picker chooses a folder there too.",
+                "`DropTarget` hands its drops to the input, and a file dropped elsewhere is refused.",
             ],
             Notes =
             [
@@ -15555,10 +15581,13 @@ public static class ExampleCatalog
                 new("helper", "The help text under the field."),
                 new("error", "The validation message, shown while the value is invalid."),
                 new("zone", "The drop zone, which also opens the file picker."),
+                new("prompt", "What the drop zone or the button shows: its text and icon, or your `ZoneContent`."),
                 new("input", "The file input."),
                 new("files", "The list of chosen files."),
                 new("file", "One chosen file, with `data-name` holding its name and, with `Upload`, `data-status` "
                     + "holding where it stands: `chosen`, `uploading`, `uploaded`, `failed` or `canceled`."),
+                new("file-name", "A file's name."),
+                new("file-size", "A file's size."),
                 new("remove", "The button that removes a file. While the file is sent, the same button is its cancel "
                     + "button, and after a failure or cancel its retry button, with a second remove button beside it."),
                 new("progress", "A file's progress bar while it is sent."),
@@ -15583,6 +15612,8 @@ public static class ExampleCatalog
                 "When `ValueChanged` awaits a dialog, start the bUnit `ChooseAsync` without awaiting it, answer the "
                     + "dialog, then await it.",
                 "With `Append`, call `ChooseAsync` again to add files, in either kit.",
+                "`ChooseAsync` also stands in for a drop on a `DropTarget`, since the files arrive the same way. An "
+                    + "area that takes a file has `data-tb-drop-area` while the file is over it.",
                 "With `Folder`, the Playwright `ChooseAsync` takes the folder's path: `await page.Tb()"
                     + ".FileUpload(\"Survey folder\").ChooseAsync(folder)`. In bUnit the field's script doesn't run, so "
                     + "name each `InputFileContent` with its path, such as \"survey/day-1/track.gpx\".",

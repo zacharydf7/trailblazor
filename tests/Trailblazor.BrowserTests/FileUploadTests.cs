@@ -270,6 +270,143 @@ public class FileUploadTests(BrowserFixture fixture) : BrowserTest(fixture)
         }
     }
 
+    [Theory]
+    [InlineData("Settings", "")]
+    [InlineData("Track", "")]
+    [InlineData("Settings", "?mode=webassembly")]
+    public async Task Drop_ShouldTakeTheSameFileAgainAndStayReadable_WhenTheAppTakesItAndEmptiesTheField(string label,
+        string mode)
+    {
+        var page = await OpenAsync("chromium", "/file-upload-areas" + mode);
+        var input = page.GetByLabel(label, new() { Exact = true });
+        await Expect(input).ToHaveAttributeAsync("data-ready", "");
+        var folder = Directory.CreateTempSubdirectory("trailblazor-drop");
+        try
+        {
+            var path = Path.Combine(folder.FullName, "trail.gpx");
+            await System.IO.File.WriteAllTextAsync(path, "trail", TestContext.Current.CancellationToken);
+
+            await DropAsync(page, input, path);
+            await Expect(page.GetByTestId("taken")).ToHaveTextAsync("trail.gpx");
+            await Expect(input).ToHaveValueAsync("");
+            await page.GetByRole(AriaRole.Button, new() { Name = "Read" }).ClickAsync();
+            await Expect(page.GetByTestId("read")).ToHaveTextAsync("5 bytes");
+            await DropAsync(page, input, path);
+
+            await Expect(page.GetByTestId("taken")).ToHaveTextAsync("trail.gpx, trail.gpx");
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DropTarget_ShouldMarkTheAreaAndGiveTheFieldTheFile_WhenOneIsDroppedBesideTheZone(string browser)
+    {
+        var page = await OpenAsync(browser, "/file-upload-areas");
+        await Expect(page.GetByLabel("Route", new() { Exact = true })).ToHaveAttributeAsync("data-ready", "");
+        var beside = page.GetByTestId("beside-route");
+        var panel = page.Locator("#route-panel");
+
+        Assert.Equal("refused", await SendFileAsync(beside, "dragover"));
+        await Expect(panel).ToHaveAttributeAsync("data-tb-drop-area", "");
+        Assert.Equal("refused", await SendFileAsync(beside, "drop"));
+
+        await Expect(page.GetByTestId("route")).ToHaveTextAsync("route.gpx");
+        await Expect(panel).Not.ToHaveAttributeAsync("data-tb-drop-area", "");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DropTarget_ShouldRefuseTheFile_WhenAModalDialogCoversTheField(string browser)
+    {
+        var page = await OpenAsync(browser, "/file-upload-areas");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Options" }).ClickAsync();
+        var inDialog = page.Locator("#route-panel").GetByTestId("in-dialog");
+        await Expect(inDialog).ToBeVisibleAsync();
+
+        Assert.Equal("refused", await SendFileAsync(inDialog, "dragover"));
+        await Expect(page.Locator("#route-panel")).Not.ToHaveAttributeAsync("data-tb-drop-area", "");
+        Assert.Equal("refused", await SendFileAsync(inDialog, "drop"));
+
+        Assert.Equal(0, await page.GetByLabel("Route", new() { Exact = true })
+            .EvaluateAsync<int>("input => input.files.length"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DropTarget_ShouldPostTheFile_WhenThePageIsStatic(string browser)
+    {
+        var page = await OpenStaticAsync(browser, "/static-file-upload");
+        await Expect(page.Locator("html")).ToHaveAttributeAsync("data-tb-script", "");
+        var send = page.GetByRole(AriaRole.Button, new() { Name = "Send" });
+
+        Assert.Equal("refused", await SendFileAsync(page.GetByTestId("posted"), "drop"));
+        Assert.Equal("refused", await SendFileAsync(send, "drop"));
+        await send.ClickAsync();
+
+        await Expect(page.GetByTestId("posted")).ToHaveTextAsync("route.gpx");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Page_ShouldRefuseAFile_WhenDroppedWhereNothingTakesIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/file-upload-areas");
+
+        foreach (var place in new[] { "elsewhere", "beside-locked" })
+        {
+            Assert.Equal("refused", await SendFileAsync(page.GetByTestId(place), "dragover"));
+            Assert.Equal("refused", await SendFileAsync(page.GetByTestId(place), "drop"));
+        }
+
+        await Expect(page.Locator("#locked-panel")).Not.ToHaveAttributeAsync("data-tb-drop-area", "");
+        Assert.Equal("left alone", await SendTextAsync(page.GetByLabel("Note")));
+    }
+
+    // A constructed DataTransfer ignores a new drop effect, so a trusted drag shows the app's own targets keep theirs.
+    [Fact]
+    public async Task Page_ShouldLeaveTheAppsOwnTargetsAlone_WhenAFileIsDraggedOverThem()
+    {
+        var page = await OpenAsync("chromium", "/file-upload-areas");
+        await page.EvaluateAsync("""
+            () => {
+                window.drops = [];
+                window.addEventListener('drop', event => window.drops.push(event.target.dataset.testid));
+            }
+            """);
+        var path = Path.GetTempFileName();
+
+        try
+        {
+            await DropAsync(page, page.GetByTestId("elsewhere"), path);
+            await DropAsync(page, page.GetByTestId("own-target"), path);
+            await DropAsync(page, page.GetByTestId("editor"), path);
+
+            Assert.Equal(["own-target", "editor"], await page.EvaluateAsync<string[]>("() => window.drops"));
+        }
+        finally
+        {
+            System.IO.File.Delete(path);
+        }
+    }
+
+    private static Task<string> SendFileAsync(ILocator target, string type) => target.EvaluateAsync<string>("""
+        (target, type) => {
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(new File(['trail'], 'route.gpx'));
+            return target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer }))
+                ? 'left alone' : 'refused';
+        }
+        """, type);
+
+    private static Task<string> SendTextAsync(ILocator target) => target.EvaluateAsync<string>("""
+        target => {
+            const dataTransfer = new DataTransfer();
+            dataTransfer.setData('text/plain', 'Pine Hollow');
+            return target.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer }))
+                ? 'left alone' : 'refused';
+        }
+        """);
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Zone_ShouldRefuseADrop_WhenTheFieldIsDisabled(string browser)
     {
@@ -365,6 +502,7 @@ public class FileUploadTests(BrowserFixture fixture) : BrowserTest(fixture)
 
     private static async Task DropAsync(IPage page, ILocator target, string path)
     {
+        await target.ScrollIntoViewIfNeededAsync();
         var box = (await target.BoundingBoxAsync())!;
         var session = await page.Context.NewCDPSessionAsync(page);
         foreach (var type in new[] { "dragEnter", "dragOver", "drop" })

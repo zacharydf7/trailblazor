@@ -20,6 +20,7 @@ public partial class TbFileUpload
     // InputFile hears the browser only after its first interactive render, so tests wait for this before choosing.
     private bool _ready;
     private bool _dragging;
+    private bool _holdsChoice;
     // What the script that keeps earlier files, or names files by their paths, was last asked for; _tracked is set once
     // it's attached, so data-ready waits for it.
     private (bool Appends, bool Folder)? _trackedFor;
@@ -86,6 +87,24 @@ public partial class TbFileUpload
     [Parameter]
     public RenderFragment? ZoneContent { get; set; }
 
+    /// <summary>A CSS selector for a larger area that takes dropped files too, such as <c>"#import-panel"</c> for the
+    /// panel around the field, or <c>"html"</c> for the whole page. While a file is over it, the area shows an outline.
+    /// The area doesn't take a folder's files, so it does nothing with <see cref="Folder"/>. Even without a
+    /// <c>DropTarget</c>, a page with a drop zone refuses a file dropped anywhere else, since the browser would open it
+    /// and leave the page.</summary>
+    [Parameter]
+    public string? DropTarget { get; set; }
+
+    /// <summary>The height of the drop zone, or of the button when there's no drop zone. Defaults to
+    /// <see cref="Trailblazor.Size.Medium"/>; a small drop zone fits a dialog or a side panel.</summary>
+    [Parameter]
+    public Size Size { get; set; } = Size.Medium;
+
+    /// <summary>The tallest the list of chosen files grows before it scrolls, as a CSS length such as <c>12rem</c>.
+    /// Without it, the list shows every file.</summary>
+    [Parameter]
+    public string? MaxListHeight { get; set; }
+
     /// <summary>Shows nothing on the page but the reasons any files were left out and its messages, for a field opened
     /// only from code with <see cref="OpenAsync"/>, such as by an "Open file" menu item. Its files arrive through
     /// <c>ValueChanged</c> as usual.</summary>
@@ -106,6 +125,11 @@ public partial class TbFileUpload
     public FieldClasses? Classes { get; set; }
 
     private IReadOnlyList<IBrowserFile> Files => Value ?? [];
+
+    private bool ListScrolls => !string.IsNullOrWhiteSpace(MaxListHeight);
+
+    // The files' buttons let the keyboard scroll the list, and while they're disabled the list is a stop of its own.
+    private bool ListIsStop => ListScrolls && (Disabled || ReadOnly);
 
     private string? AccessibleName => ShownLabel is null ? ChooseLabel : null;
 
@@ -198,7 +222,8 @@ public partial class TbFileUpload
         builder.AddAttribute(20, "ondragleave", EventCallback.Factory.Create(this, () => _dragging = false));
         builder.AddAttribute(21, "ondrop", EventCallback.Factory.Create(this, () => _dragging = false));
         builder.AddAttribute(22, "class", ClassNames.Join("tb-file-upload__input", Classes?.Input));
-        builder.AddComponentReferenceCapture(23, component => _input = (ListeningInputFile)component);
+        builder.AddAttribute(23, "data-drop-target", Folder || string.IsNullOrWhiteSpace(DropTarget) ? null : DropTarget);
+        builder.AddComponentReferenceCapture(24, component => _input = (ListeningInputFile)component);
         builder.CloseComponent();
     };
 
@@ -442,6 +467,14 @@ public partial class TbFileUpload
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         await base.OnAfterRenderAsync(firstRender);
+        // The app emptied the value. If it takes the files as they're chosen, it may still be reading them, so they stay
+        // readable.
+        if (_holdsChoice && Files.Count == 0)
+        {
+            _holdsChoice = false;
+            await ClearPickerAsync();
+        }
+
         if (firstRender && RendererInfo.IsInteractive)
         {
             // Loaded ahead, so OpenAsync is one call within the click's time limit; a failed load retries on that call.
@@ -514,12 +547,19 @@ public partial class TbFileUpload
         Announcer.Polite(string.Join(" ", [Count(chosen.Count), .. _rejected]));
         List<IBrowserFile> files = [.. kept, .. chosen];
         Forget(files);
+        _holdsChoice = chosen.Count > 0;
         // Files that were all refused leave an appending field's list as it was, which isn't a change.
         await SetValueAsync(files.Count == 0 ? null : files,
             edit: chosen.Count == 0 && Appends ? ValueEdit.Uncounted : ValueEdit.Committed);
         if (AutoUpload)
         {
             StartWaiting();
+        }
+
+        if (chosen.Count == 0)
+        {
+            // A file that was too large can be chosen again once it's smaller.
+            await ClearPickerAsync();
         }
     }
 

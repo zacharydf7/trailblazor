@@ -1,0 +1,23 @@
+@using Microsoft.AspNetCore.Components.Forms
+
+<TbStack Gap="2">
+    @* The value stays empty, so the field lists a file only until ValueChanged is done with it. *@
+    <TbFileUpload Label="Waypoints" Value="[]" ValueChanged="ImportAsync" Accept=".csv" />
+    <TbText Muted role="status">@_imported</TbText>
+</TbStack>
+
+@code {
+    private string _imported = "Nothing imported yet.";
+
+    private async Task ImportAsync(IReadOnlyList<IBrowserFile>? files)
+    {
+        if (files is not [var file, ..])
+        {
+            return;
+        }
+
+        using var reader = new StreamReader(file.OpenReadStream());
+        var lines = (await reader.ReadToEndAsync()).Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        _imported = $"Imported {file.Name} at {DateTime.Now:T}. Waypoints: {lines.Length}.";
+    }
+}

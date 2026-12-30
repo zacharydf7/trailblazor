@@ -28,6 +28,12 @@ Trailblazor.SchedulerLoadFailure.RetryAsync.init -> void
 Trailblazor.SchedulerLoadFailure.SchedulerLoadFailure(System.Exception! Exception, System.Func<System.Threading.Tasks.Task!>! RetryAsync) -> void
 Trailblazor.TbCascader<TValue>.UnmatchedText.get -> System.Func<TValue, string!>?
 Trailblazor.TbCascader<TValue>.UnmatchedText.set -> void
+Trailblazor.TbFileUpload.DropTarget.get -> string?
+Trailblazor.TbFileUpload.DropTarget.set -> void
+Trailblazor.TbFileUpload.MaxListHeight.get -> string?
+Trailblazor.TbFileUpload.MaxListHeight.set -> void
+Trailblazor.TbFileUpload.Size.get -> Trailblazor.Size
+Trailblazor.TbFileUpload.Size.set -> void
 Trailblazor.TbMultiSelect<TItem>.UnmatchedText.get -> System.Func<TItem, string!>?
 Trailblazor.TbMultiSelect<TItem>.UnmatchedText.set -> void
 Trailblazor.TbScheduler<TEvent>.FailedContent.get -> Microsoft.AspNetCore.Components.RenderFragment<Trailblazor.SchedulerLoadFailure!>?
