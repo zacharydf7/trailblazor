@@ -64,6 +64,7 @@ public class GridEditKeysTests(BrowserFixture fixture) : BrowserTest(fixture)
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Enter_ShouldFollowTheLinkInsteadOfEditing_WhenAnEditableCellHoldsOne(string browser)
     {
+        Assert.SkipWhen(Popped, LeavesThePage);
         var page = await OpenAsync(browser, "/grid-edit-keys");
         var link = page.GetByRole(AriaRole.Link, new() { Name = "Linked text" });
         var grid = page.GetByRole(AriaRole.Grid, new() { Name = "Note links" });
