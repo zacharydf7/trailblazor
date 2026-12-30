@@ -15,6 +15,7 @@ Familiar apps: the listings on a rental site, and the video tiles on a video sit
 - [x] Clicking anywhere on a card with an `Href` follows its link. `CardTests.Card_ShouldFollowItsLink_WhenClickedAwayFromTheTitle`
 - [x] Clicking on the card's content follows the link too when the content is positioned, as text cut off by `MaxLines` is. `HeldInTests.Card_ShouldFollowItsLink_WhenItsContentIsPositioned`
 - [x] Clicking a button inside a card with an `Href` presses the button and doesn't follow the link. `CardTests.Card_ShouldPressItsButtonWithoutFollowingTheLink_WhenTheButtonIsClicked`
+- [x] A chart or a signature pad in a card with an `Href` still gets the pointer, and so does something of the app's own that lies over the card. `CardTests.Card_ShouldLeaveThePressToAChartInItAndAButtonOverIt_WhenItLinks`, `trailblazor.css`
 - [x] Ctrl, Cmd, Shift, middle and right clicks on the card do what they do on any link, since the link is what's clicked. `TbCard.razor`
 - [x] Hovering a card with an `Href` underlines its title. `trailblazor.css`
 - [x] The picture shows above the title, though it comes after it in the markup. `CardTests.Card_ShouldShowItsPictureAboveTheTitle_WhenItHasMedia`

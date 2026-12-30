@@ -19,6 +19,23 @@ public class CardTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Card_ShouldLeaveThePressToAChartInItAndAButtonOverIt_WhenItLinks(string browser)
+    {
+        var page = await OpenAsync(browser, "/card-link");
+
+        Assert.True(await page.Locator(".tb-chart__plot").EvaluateAsync<bool>("""
+            plot => {
+                const box = plot.getBoundingClientRect();
+                return plot.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+            }
+            """));
+        await page.GetByRole(AriaRole.Button, new() { Name = "Pin" }).ClickAsync();
+
+        await Expect(page.GetByTestId("pins")).ToHaveTextAsync("1");
+        Assert.EndsWith("/card-link", page.Url);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Card_ShouldPressItsButtonWithoutFollowingTheLink_WhenTheButtonIsClicked(string browser)
     {
         var page = await OpenAsync(browser, "/examples/card");

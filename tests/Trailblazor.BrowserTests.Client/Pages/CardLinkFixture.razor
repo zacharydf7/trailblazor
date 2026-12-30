@@ -1,0 +1,21 @@
+@page "/card-link"
+
+@* A card that links, with a chart in it, and a button of the app's over the card's corner. *@
+<div style="position: relative; max-inline-size: 30rem">
+    <TbCard Title="Hikers" Href="card-link#hikers">
+        <TbText>Hikers by month</TbText>
+        <TbChart Items="Hikers" X="month => month.Key" Title="Hikers by month">
+            <TbBarSeries Name="Hikers" Value="month => month.Value" />
+        </TbChart>
+    </TbCard>
+    <button type="button" style="position: absolute; inset-block-start: 0; inset-inline-end: 0" @onclick="() => _pins++">
+        Pin
+    </button>
+</div>
+<output data-testid="pins">@_pins</output>
+
+@code {
+    private static readonly Dictionary<string, int> Hikers = new() { ["Jan"] = 120, ["Feb"] = 150, ["Mar"] = 310 };
+
+    private int _pins;
+}

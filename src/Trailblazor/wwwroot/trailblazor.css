@@ -2663,7 +2663,11 @@
     }
 
     /* The title's link covers the whole card, content that is positioned included, and the card's own controls sit
-       above it. */
+       above it. Those layers stay in the card, so what lies over the card keeps its presses. */
+    .tb-card--link {
+        isolation: isolate;
+    }
+
     .tb-card__link::after {
         content: "";
         position: absolute;
@@ -2672,7 +2676,7 @@
     }
 
     .tb-card--link :is(a[href], button, input, select, textarea, label, summary, [contenteditable],
-        [tabindex]):not(.tb-card__link) {
+        [tabindex], .tb-chart__plot, .tb-signature-pad__surface):not(.tb-card__link) {
         position: relative;
         z-index: 2;
     }
