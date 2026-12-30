@@ -1324,6 +1324,10 @@ public static class TbStrings
     /// <summary>"Remove group {0}": names a query builder group's remove button; {0} is its number.</summary>
     public const string QueryBuilderRemoveGroup = "QueryBuilder.RemoveGroup";
 
+    /// <summary>"The field “{0}” isn't available.": what a query builder's condition says when its field isn't in the
+    /// builder's list; {0} is the field's key.</summary>
+    public const string QueryBuilderMissingField = "QueryBuilder.MissingField";
+
     /// <summary>"Is any of": the comparison that matches any of several chosen values.</summary>
     public const string QueryBuilderIsAnyOf = "QueryBuilder.IsAnyOf";
 
@@ -4145,6 +4149,7 @@ public static class TbStrings
         [QueryBuilderAddGroup] = "Add group",
         [QueryBuilderRemoveCondition] = "Remove condition {0}",
         [QueryBuilderRemoveGroup] = "Remove group {0}",
+        [QueryBuilderMissingField] = "The field “{0}” isn't available.",
         [QueryBuilderIsAnyOf] = "Is any of",
         [QueryBuilderIsNoneOf] = "Is none of",
         [QueryBuilderBefore] = "Before",

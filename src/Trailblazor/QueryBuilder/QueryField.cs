@@ -18,8 +18,9 @@ public sealed record QueryField(string Key, string Label, QueryFieldKind Kind)
 
     /// <summary>Draws the condition's value editor, such as a lookup or a control of your own, in place of the
     /// built-in one for <see cref="Kind"/>. It gets a <see cref="QueryValueContext"/> with the value, the comparison,
-    /// the name to give the editor and a way to set the value. <see cref="Kind"/> still picks the comparisons. A
-    /// <see cref="FilterOperator.Between"/> condition draws it twice, once for each end of its range.</summary>
+    /// the name to give the editor, whether it's read-only or disabled, and a way to set the value.
+    /// <see cref="Kind"/> still picks the comparisons. A <see cref="FilterOperator.Between"/> condition draws it twice,
+    /// once for each end of its range.</summary>
     public RenderFragment<QueryValueContext>? ValueTemplate { get; init; }
 
     /// <summary>A field for each of <typeparamref name="T"/>'s public properties that holds text, a number, a date,

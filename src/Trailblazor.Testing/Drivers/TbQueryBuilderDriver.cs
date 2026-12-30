@@ -6,7 +6,8 @@ namespace Trailblazor.Testing;
 
 /// <summary>A <c>TbQueryBuilder</c>, found by its <c>Label</c>. A group is named by its path of group numbers from
 /// the outer group, so no numbers is the outer group itself and <c>2, 1</c> is the first group inside the outer
-/// group's second group.</summary>
+/// group's second group. A method that clicks a button throws when the button is disabled or isn't there, as in a
+/// read-only query builder.</summary>
 public sealed class TbQueryBuilderDriver
 {
     private readonly Func<IElement> _find;
@@ -34,8 +35,7 @@ public sealed class TbQueryBuilderDriver
 
     /// <summary>Clicks the remove button of the group's condition with this number.</summary>
     public async Task RemoveConditionAsync(int number, params int[] group) =>
-        await ConditionOf(number, group).QuerySelector("[data-part=remove-condition]")!
-            .ClickAsync(new MouseEventArgs());
+        await Click(ConditionOf(number, group).QuerySelector("[data-part=remove-condition]"), "remove condition");
 
     /// <summary>Clicks the remove button of the group at this path, which can't be the outer group.</summary>
     public async Task RemoveGroupAsync(params int[] group)
@@ -56,16 +56,23 @@ public sealed class TbQueryBuilderDriver
     /// leave out. Changes nothing when the button is already as asked.</summary>
     public async Task NotAsync(bool not, params int[] group)
     {
-        var button = GroupOf(group).QuerySelector(":scope > [data-part=group-header] [data-part=not]")!;
-        if (button.GetAttribute("aria-pressed") != (not ? "true" : "false"))
+        // A read-only group that doesn't use Not has no button.
+        var button = GroupOf(group).QuerySelector(":scope > [data-part=group-header] [data-part=not]");
+        if ((button?.GetAttribute("aria-pressed") == "true") != not)
         {
-            await button.ClickAsync(new MouseEventArgs());
+            await Click(button, "Not");
         }
     }
 
     private static Task Click(IElement group, string part, string button) =>
-        (group.QuerySelector($":scope > [data-part={part}] [data-part={button}]") ?? throw new InvalidOperationException(
-            $"The query builder's group has no {button.Replace('-', ' ')} button here.")).ClickAsync(new MouseEventArgs());
+        Click(group.QuerySelector($":scope > [data-part={part}] [data-part={button}]"), button.Replace('-', ' '));
+
+    private static Task Click(IElement? button, string name) =>
+        button is null ? throw new InvalidOperationException($"There is no {name} button here. A read-only query builder "
+            + "has none, and a group at the deepest level has no add group button.")
+        : Choices.IsDisabled(button) ? throw new InvalidOperationException($"The {name} button is off because the query "
+            + "builder is disabled or read-only, or its Fields is empty.")
+        : button.ClickAsync(new MouseEventArgs());
 
     private IElement ConditionOf(int number, int[] group) =>
         GroupOf(group).QuerySelectorAll(":scope > [data-part=conditions] > li > [data-part=condition]")

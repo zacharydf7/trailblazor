@@ -3438,8 +3438,9 @@
         z-index: 2;
     }
 
-    /* A read-only group's items aren't dimmed as disabled ones are, since they still show a choice to read. */
-    .tb-toggle-group .tb-button[data-readonly] {
+    /* A read-only toggle group's items and a read-only query builder's Not aren't dimmed as disabled ones are, since
+       they still show a choice to read. */
+    :is(.tb-toggle-group, .tb-query-builder) .tb-button[data-readonly] {
         cursor: default;
         opacity: 1;
     }

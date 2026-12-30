@@ -5,6 +5,10 @@ Trailblazor.DurationFieldLabels.Clear.get -> string?
 Trailblazor.DurationFieldLabels.Clear.init -> void
 Trailblazor.IDialogService.AskAsync(string! title, Microsoft.AspNetCore.Components.RenderFragment! message, string! confirmText, string! denyText, string? cancelText = null, Trailblazor.Tone tone = Trailblazor.Tone.Primary, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<bool?>!
 Trailblazor.IDialogService.PromptAsync(string! title, string! label, string? initial, System.Func<string!, System.Threading.CancellationToken, System.Threading.Tasks.Task<string?>!>! validateAsync, string? confirmText = null, string? cancelText = null, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<string?>!
+Trailblazor.QueryBuilderLabels.MissingField.get -> string?
+Trailblazor.QueryBuilderLabels.MissingField.init -> void
+Trailblazor.QueryValueContext.Disabled.get -> bool
+Trailblazor.QueryValueContext.ReadOnly.get -> bool
 Trailblazor.TagInputLabels.Clear.get -> string?
 Trailblazor.TagInputLabels.Clear.init -> void
 Trailblazor.TbCascader<TValue>.Open.get -> bool
@@ -19,6 +23,10 @@ Trailblazor.TbDurationField<TValue>.Placeholder.get -> string?
 Trailblazor.TbDurationField<TValue>.Placeholder.set -> void
 Trailblazor.TbNavGroup.End.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbNavGroup.End.set -> void
+Trailblazor.TbQueryBuilder.Disabled.get -> bool
+Trailblazor.TbQueryBuilder.Disabled.set -> void
+Trailblazor.TbQueryBuilder.ReadOnly.get -> bool
+Trailblazor.TbQueryBuilder.ReadOnly.set -> void
 Trailblazor.TbTagInput.Clearable.get -> bool
 Trailblazor.TbTagInput.Clearable.set -> void
 Trailblazor.TbTimePicker<TTime>.Clearable.get -> bool
@@ -27,6 +35,7 @@ Trailblazor.TimePickerLabels.Clear.get -> string?
 Trailblazor.TimePickerLabels.Clear.init -> void
 const Trailblazor.TbStrings.CascaderEmpty = "Cascader.Empty" -> string!
 const Trailblazor.TbStrings.DurationFieldClear = "DurationField.Clear" -> string!
+const Trailblazor.TbStrings.QueryBuilderMissingField = "QueryBuilder.MissingField" -> string!
 const Trailblazor.TbStrings.SchedulerLoadFailed = "Scheduler.LoadFailed" -> string!
 const Trailblazor.TbStrings.SchedulerRetry = "Scheduler.Retry" -> string!
 const Trailblazor.TbStrings.TagInputClear = "TagInput.Clear" -> string!

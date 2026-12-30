@@ -140,6 +140,22 @@ public class QueryBuilderTests(BrowserFixture fixture) : BrowserTest(fixture)
         }
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Helper_ShouldSayWhyAButtonCantBeClicked_WhenTheBuilderIsReadOnlyOrDisabled(string browser)
+    {
+        var page = await OpenAsync(browser, "/query-builder?readOnly=true");
+        var search = page.Tb().QueryBuilder("Trail search");
+        var missing = await Assert.ThrowsAsync<InvalidOperationException>(() => search.AddConditionAsync());
+        Assert.Contains("There is no add condition button", missing.Message);
+        await search.NotAsync(false);
+        var none = await Assert.ThrowsAsync<InvalidOperationException>(() => search.NotAsync(true));
+        Assert.Contains("There is no Not button", none.Message);
+
+        await page.GotoAsync(new Uri(new Uri(page.Url), "/query-builder?disabled=true").ToString());
+        var off = await Assert.ThrowsAsync<InvalidOperationException>(() => search.AddGroupAsync());
+        Assert.Contains("The add group button is off", off.Message);
+    }
+
     private static ILocator Readout(IPage page) =>
         page.GetByRole(AriaRole.Status, new() { Name = "Matches", Exact = true });
 }

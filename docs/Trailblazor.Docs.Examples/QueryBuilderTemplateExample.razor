@@ -20,6 +20,7 @@
     // The ranger is looked up from a list as it's typed, and named for screen readers as the built-in editors are.
     private RenderFragment<QueryValueContext> RangerPicker => context =>
         @<TbAutocomplete TValue="string" AriaLabel="@context.Label" Items="Rangers" Size="Size.Small"
+                         ReadOnly="context.ReadOnly" Disabled="context.Disabled"
                          Value="@(context.Value as string)" ValueChanged="ranger => context.SetValueAsync(ranger)" />;
 
     public sealed record Patrol(string Trail, string Ranger);

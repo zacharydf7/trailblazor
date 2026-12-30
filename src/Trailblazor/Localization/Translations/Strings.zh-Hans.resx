@@ -1205,6 +1205,9 @@
   <data name="QueryBuilder.RemoveGroup" xml:space="preserve">
     <value>移除组 {0}</value>
   </data>
+  <data name="QueryBuilder.MissingField" xml:space="preserve">
+    <value>字段“{0}”不可用。</value>
+  </data>
   <data name="QueryBuilder.IsAnyOf" xml:space="preserve">
     <value>是以下任一值</value>
   </data>

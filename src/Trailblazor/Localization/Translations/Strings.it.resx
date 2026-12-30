@@ -1283,6 +1283,9 @@
   <data name="QueryBuilder.RemoveGroup" xml:space="preserve">
     <value>Rimuovi gruppo {0}</value>
   </data>
+  <data name="QueryBuilder.MissingField" xml:space="preserve">
+    <value>Il campo “{0}” non è disponibile.</value>
+  </data>
   <data name="QueryBuilder.IsAnyOf" xml:space="preserve">
     <value>È uno tra</value>
   </data>

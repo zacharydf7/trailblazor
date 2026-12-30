@@ -1,10 +1,16 @@
 @page "/query-builder"
 
 @* A query builder over four trails, with the trails its query matches read out. *@
-<TbQueryBuilder Label="Trail search" Fields="Fields" @bind-Value="_query" />
+<TbQueryBuilder Label="Trail search" Fields="Fields" ReadOnly="ReadOnly" Disabled="Disabled" @bind-Value="_query" />
 <output aria-label="Matches">@string.Join(", ", Trails.AsQueryable().Where(_query.ToExpression<Trail>()).Select(trail => trail.Name))</output>
 
 @code {
+    [SupplyParameterFromQuery]
+    private bool ReadOnly { get; set; }
+
+    [SupplyParameterFromQuery]
+    private bool Disabled { get; set; }
+
     private QueryGroup _query = new();
 
     public enum Difficulty

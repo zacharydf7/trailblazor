@@ -11233,8 +11233,9 @@ public static class ExampleCatalog
                     typeof(FormResetExample)),
                 new("locked", "Read-only and disabled forms", "`ReadOnly` on the form makes every field in it read "
                     + "only, as each field's own `ReadOnly` would, and `Disabled` turns them all off, along with the "
-                    + "form's submit and reset buttons. A field's own setting still applies when the form's is off, "
-                    + "and other buttons in the form aren't affected.",
+                    + "form's submit and reset buttons. A field's own setting still applies when the form's is off. A "
+                    + "[query builder](components/query-builder) in the form follows both too, buttons included, and "
+                    + "other buttons in the form aren't affected.",
                     typeof(FormLockedExample)),
                 new("server-errors", "Server errors", "`ShowErrorsAsync` shows what the server said, given its "
                     + "messages by property name. Each field shows its own, and focus moves to the first field that "
@@ -17670,10 +17671,26 @@ public static class ExampleCatalog
                     + "such as a lookup or a control of your own, in place of the built-in one; its `Kind` still picks "
                     + "the comparisons. The template gets a `QueryValueContext` with the `Value`, the `Operator`, the "
                     + "`Label` to give the editor and `SetValueAsync`, and a Between condition draws it once for each "
-                    + "end. Here the ranger is picked from a list as it's typed.", typeof(QueryBuilderTemplateExample)),
+                    + "end. Pass the context's `ReadOnly` and `Disabled` to the editor too. Here the ranger is picked "
+                    + "from a list as it's typed.", typeof(QueryBuilderTemplateExample)),
+                new("read-only-and-disabled", "Read-only and disabled", "`ReadOnly` shows a query without letting it be "
+                    + "changed: its lists and values can still be focused and read, and the buttons that add and remove "
+                    + "are left out, as is the Not button of a group that doesn't use it. Here the switch turns "
+                    + "`ReadOnly` off so the rule can be edited. `Disabled` turns every list, value and button off. A "
+                    + "form's `ReadOnly` and `Disabled` do the same to a query builder inside it.",
+                    typeof(QueryBuilderReadOnlyExample)),
                 new("save", "Save a query", "`@bind-Value` holds the query as a `QueryGroup`, which reads and writes as "
                     + "JSON, so a saved search comes back as it was. `MaxDepth` limits how deep groups nest; here it's 2, "
-                    + "so the groups inside the outer one can't have groups of their own.", typeof(QueryBuilderSaveExample)),
+                    + "so the groups inside the outer one can't have groups of their own.",
+                    typeof(QueryBuilderSaveExample)),
+                new("missing-fields", "Fields that load late or are gone", "`Fields` and a field's `Choices` can load "
+                    + "after the query, and its conditions fill in once they do. Until `Fields` has some, the Add "
+                    + "buttons are off and each condition says its field isn't available. Set `Disabled` while they load "
+                    + "to keep people from removing conditions.\n\n"
+                    + "A condition on a field that isn't in `Fields`, such as one your app has dropped, names the "
+                    + "field's key and can only be removed. The query keeps it until then, and `ToExpression<T>()` and "
+                    + "`ToODataFilter<T>()` throw for it if `T` no longer has that property.",
+                    typeof(QueryBuilderMissingFieldExample)),
                 new("odata", "Send a query to an API", "`QueryGroup.ToODataFilter<T>()` writes the query as an OData "
                     + "`$filter` for an API that takes one, comparing as `ToExpression<T>()` does: text compares in "
                     + "lower case, a quote in text is doubled, and a day matches a date and time through `date()`, "
@@ -17703,10 +17720,13 @@ public static class ExampleCatalog
                     + "field is named To. Each condition's remove button is named \"Remove condition\" "
                     + "and its number, so a screen reader hears which condition it's in as it moves.",
                 "Each group's Not button is named by its text, \"Not\".",
+                "A condition whose field isn't in `Fields` names the field by its key in place of its lists, as in "
+                    + "\"The field “Region” isn't available.\"",
                 "A `ValueTemplate` gets the name the built-in editor would have as `QueryValueContext.Label`, Value "
                     + "or To, to give its own editor.",
                 "`Labels` replaces all of these words, the Match list and its choices, and the Add buttons' text, "
-                    + "with `{0}` for a number, and `To` names a range's end. Its `Comparisons` names the "
+                    + "with `{0}` for a number, or for the field's key in `MissingField`, and `To` names a range's "
+                    + "end. Its `Comparisons` names the "
                     + "comparisons, `Before`, `OnOrBefore`, "
                     + "`After` and `OnOrAfter` name a date's before and after comparisons, and `Yes` and `No` name a "
                     + "yes/no field's choices.",
@@ -17716,12 +17736,15 @@ public static class ExampleCatalog
                 "Adding a condition moves focus to its Field list, and adding a group to its Match list, so screen "
                     + "readers say where the new part is.",
                 "The Not button is a toggle button (`aria-pressed`), so screen readers say whether it's pressed, and "
-                    + "say it again as it changes.",
+                    + "say it again as it changes. In a read-only builder, a pressed one is also announced as "
+                    + "unavailable, through `aria-disabled`, since a button has no read-only state.",
             ],
             Accessibility =
             [
                 "Removing a condition or a group moves focus to its group's Add condition button, so focus isn't "
                     + "lost when the remove button goes away.",
+                "In a read-only builder, the lists, values and pressed Not buttons still take focus, so a keyboard or "
+                    + "screen reader user can read the query. A disabled builder has `aria-disabled` on its group.",
                 "Each field is the same select, number field, date picker or text field used elsewhere, with the same "
                     + "keys.",
             ],
@@ -17731,6 +17754,8 @@ public static class ExampleCatalog
                     + "field list shows and reads out those names.",
                 "Give a `ValueTemplate`'s editor the context's `Label` as its accessible name, such as its "
                     + "`AriaLabel`.",
+                "Pass a `ValueTemplate`'s editor the context's `ReadOnly` and `Disabled` too. A locked builder ignores "
+                    + "a value the editor sets, so an editor left on would seem to lose what people enter.",
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
@@ -17744,7 +17769,8 @@ public static class ExampleCatalog
             [
                 new("query-builder", "The query builder itself, which is the outer group."),
                 new("group-header", "A group's Not button, its Match list and, for an inner group, its remove button."),
-                new("not", "A group's Not button, which makes the group match the items its conditions leave out."),
+                new("not", "A group's Not button, which makes the group match the items its conditions leave out. A "
+                    + "read-only builder shows it only when it's pressed, with `data-readonly`."),
                 new("join", "A group's Match list, which picks all or any of its conditions."),
                 new("remove-group", "An inner group's remove button."),
                 new("conditions", "A group's list of conditions."),
@@ -17756,7 +17782,9 @@ public static class ExampleCatalog
                 new("remove-condition", "A condition's remove button."),
                 new("groups", "The groups inside a group."),
                 new("group", "An inner group."),
-                new("group-actions", "A group's Add condition and Add group buttons."),
+                new("missing-field", "The text a condition shows in place of its lists when its field isn't in "
+                    + "`Fields`."),
+                new("group-actions", "A group's Add condition and Add group buttons. A read-only builder has none."),
                 new("add-condition", "The button that adds a condition to its group."),
                 new("add-group", "The button that adds a group inside its group."),
             ],
@@ -17779,6 +17807,9 @@ public static class ExampleCatalog
                     + "through the field.",
                 "In bUnit, `cut.Tb().QueryBuilder(\"Trail search\")` from `Trailblazor.Testing` has the same methods, "
                     + "and the bound `Value` holds the query to assert on.",
+                "`AddConditionAsync`, `AddGroupAsync`, `RemoveConditionAsync`, `RemoveGroupAsync` and `NotAsync` "
+                    + "throw, saying why, when the button they would click is off or isn't there, as in a read-only "
+                    + "builder. In Playwright, the add methods wait for `Fields` to load.",
                 "To test the filter itself, run `ToExpression<T>()` on a list of your own items, or compare "
                     + "`ToODataFilter<T>()` with the text your API expects; no rendering is needed.",
             ],

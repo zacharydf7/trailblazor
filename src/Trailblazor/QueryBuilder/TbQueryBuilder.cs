@@ -26,8 +26,11 @@ public sealed partial class TbQueryBuilder : TbComponentBase
     public string Label { get; set; } = "";
 
     /// <summary>The fields conditions can be written on, in the order they're listed, such as
-    /// <see cref="QueryField.For{T}"/> gives. Required, with at least one; a new condition starts on the first.
-    /// </summary>
+    /// <see cref="QueryField.For{T}"/> gives. Required; a new condition starts on the first. While it's empty, such as
+    /// before the fields have loaded, nothing can be added. A condition on a field that isn't here shows as a row that
+    /// names the field and can only be removed, and the query keeps it until then;
+    /// <see cref="QueryGroup.ToExpression{T}"/> and <see cref="QueryGroup.ToODataFilter{T}"/> throw for it when
+    /// <c>T</c> has no such property.</summary>
     [Parameter, EditorRequired]
     public IReadOnlyList<QueryField> Fields { get; set; } = [];
 
@@ -45,6 +48,17 @@ public sealed partial class TbQueryBuilder : TbComponentBase
     [Parameter]
     public int MaxDepth { get; set; } = 3;
 
+    /// <summary>Shows the query without letting the user change it: its lists and values can still be focused and
+    /// read, and the buttons that add and remove are left out, as is the Not button of a group that doesn't use it. A
+    /// <see cref="TbForm"/> with <see cref="TbForm.ReadOnly"/> makes it read-only too.</summary>
+    [Parameter]
+    public bool ReadOnly { get; set; }
+
+    /// <summary>Turns off every list, value and button. A <see cref="TbForm"/> with <see cref="TbForm.Disabled"/> turns
+    /// them off too.</summary>
+    [Parameter]
+    public bool Disabled { get; set; }
+
     /// <summary>The words the lists and buttons show and say to screen readers. Each one left null uses the app's
     /// text.</summary>
     [Parameter]
@@ -57,6 +71,12 @@ public sealed partial class TbQueryBuilder : TbComponentBase
     [Parameter]
     public string? TelemetryName { get; set; }
 
+    [CascadingParameter(Name = TbForm.DisabledCascade)]
+    private bool FormDisabled { get; set; }
+
+    [CascadingParameter(Name = TbForm.ReadOnlyCascade)]
+    private bool FormReadOnly { get; set; }
+
     [Inject]
     private ITbLocalizer Localizer { get; set; } = default!;
 
@@ -65,13 +85,24 @@ public sealed partial class TbQueryBuilder : TbComponentBase
 
     private ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
 
+    private bool IsDisabled => Disabled || FormDisabled;
+
+    private bool IsReadOnly => ReadOnly || FormReadOnly;
+
+    private bool IsLocked => IsDisabled || IsReadOnly;
+
+    // A disabled builder's buttons show turned off, and a read-only one has none to press.
+    private bool ShowsButtons => IsDisabled || !IsReadOnly;
+
+    private bool CantAdd => IsDisabled || Fields.Count == 0;
+
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
-        if (string.IsNullOrWhiteSpace(Label) || Fields.Count == 0 || MaxDepth < 1)
+        if (string.IsNullOrWhiteSpace(Label) || MaxDepth < 1)
         {
             throw new InvalidOperationException($"{nameof(TbQueryBuilder)} needs a {nameof(Label)}, which names it for "
-                + $"screen readers, at least one of {nameof(Fields)}, and a {nameof(MaxDepth)} of 1 or more.");
+                + $"screen readers, and a {nameof(MaxDepth)} of 1 or more.");
         }
 
         // A query the parent passes back after hearing it is the one already shown.
@@ -83,6 +114,23 @@ public sealed partial class TbQueryBuilder : TbComponentBase
                 _root = GroupOf(Value ?? new());
             }
         }
+
+        FindFields(_root);
+    }
+
+    // The fields can change while the query stays, as when a field's choices arrive.
+    private void FindFields(Group group)
+    {
+        foreach (var condition in group.Conditions)
+        {
+            condition.Field = Fields.FirstOrDefault(field => field.Key == condition.Key);
+            if (condition.Field is { } field && !condition.IsTyped)
+            {
+                SetType(condition, field);
+            }
+        }
+
+        group.Groups.ForEach(FindFields);
     }
 
     /// <inheritdoc />
@@ -90,9 +138,11 @@ public sealed partial class TbQueryBuilder : TbComponentBase
     {
         Telemetry.Rendered(TelemetryName);
         _added = null;
-        if (_focusAfterRemove is { } group && _addButtons.TryGetValue(group, out var button))
+        var emptied = _focusAfterRemove;
+        _focusAfterRemove = null;
+        // The app can make the builder read-only as it hears of the removal, which takes the button away.
+        if (emptied is not null && ShowsButtons && _addButtons.TryGetValue(emptied, out var button))
         {
-            _focusAfterRemove = null;
             await button.FocusAsync();
         }
     }
@@ -101,17 +151,21 @@ public sealed partial class TbQueryBuilder : TbComponentBase
     {
         Join = query.Join,
         Not = query.Not,
-        Conditions = [.. query.Conditions.Select(ConditionOf)],
+        Conditions = [.. query.Conditions.Select(filter =>
+            new Condition { Key = filter.Column, Operator = filter.Operator, Value = filter.Value })],
         Groups = [.. query.Groups.Select(GroupOf)],
     };
 
-    // A query read back from JSON holds JSON values, which take the types the field's editor works with.
-    private Condition ConditionOf(GridFilter filter)
+    // A query read back from JSON holds JSON values, which take the types the field's editor works with. A built-in
+    // choice's values wait for its choices, which say what type they are.
+    private static void SetType(Condition condition, QueryField field)
     {
-        var field = Fields.FirstOrDefault(field => field.Key == filter.Column) ?? throw new InvalidOperationException(
-            $"The query has a condition on \"{filter.Column}\", which none of the {nameof(TbQueryBuilder)}'s "
-            + $"{nameof(Fields)} has as its key.");
-        var typed = FilterJson.Typed(filter, field.Kind switch
+        if (field is { Kind: QueryFieldKind.Choice, Choices.Count: 0, ValueTemplate: null })
+        {
+            return;
+        }
+
+        var typed = FilterJson.Typed(new(condition.Key, condition.Operator, condition.Value), field.Kind switch
         {
             QueryFieldKind.Number => typeof(decimal),
             QueryFieldKind.Date => typeof(DateOnly),
@@ -119,13 +173,10 @@ public sealed partial class TbQueryBuilder : TbComponentBase
             QueryFieldKind.Choice => field.Choices.FirstOrDefault()?.Value.GetType(),
             _ => typeof(string),
         });
-        return new()
-        {
-            Field = field, Operator = filter.Operator,
-            Value = filter.Operator == FilterOperator.Between
-                ? typed.Values.Select(end => EditableValueOf(field, end)).Take(2).ToArray()
-                : EditableValueOf(field, typed.Value),
-        };
+        condition.Value = condition.Operator == FilterOperator.Between
+            ? typed.Values.Select(end => EditableValueOf(field, end)).Take(2).ToArray()
+            : EditableValueOf(field, typed.Value);
+        condition.IsTyped = true;
     }
 
     // A query built in code can hold any number type or a date and time, which the editors take as a decimal or a day.
@@ -141,7 +192,7 @@ public sealed partial class TbQueryBuilder : TbComponentBase
         Join = group.Join,
         Not = group.Not,
         Conditions = [.. group.Conditions.Select(condition =>
-            new GridFilter(condition.Field.Key, condition.Operator, condition.Value))],
+            new GridFilter(condition.Key, condition.Operator, condition.Value))],
         Groups = [.. group.Groups.Select(QueryOf)],
     };
 
@@ -160,7 +211,10 @@ public sealed partial class TbQueryBuilder : TbComponentBase
         }
     }
 
-    private Condition NewCondition() => new() { Field = Fields[0], Operator = OperatorsOf(Fields[0])[0] };
+    private Condition NewCondition() => new()
+    {
+        Key = Fields[0].Key, Field = Fields[0], Operator = OperatorsOf(Fields[0])[0], IsTyped = true,
+    };
 
     private Task AddConditionAsync(Group group)
     {
@@ -215,9 +269,9 @@ public sealed partial class TbQueryBuilder : TbComponentBase
     // Another field takes its first comparison and an empty value, since the old value may not suit it.
     private Task FieldAsync(Condition condition, string? key)
     {
-        condition.Field = Fields.First(field => field.Key == key);
-        condition.Operator = OperatorsOf(condition.Field)[0];
-        condition.Value = null;
+        var field = Fields.First(field => field.Key == key);
+        (condition.Key, condition.Field, condition.Operator) = (field.Key, field, OperatorsOf(field)[0]);
+        (condition.Value, condition.IsTyped) = (null, true);
         return ChangedAsync("change");
     }
 
@@ -240,12 +294,18 @@ public sealed partial class TbQueryBuilder : TbComponentBase
         return ChangedAsync("change");
     }
 
-    private Task ChoicesAsync(Condition condition, IReadOnlyList<string>? keys) =>
-        ValueAsync(condition, (keys ?? []).Select(key => ChoiceOf(condition.Field, key)).ToList());
+    private Task ChoicesAsync(Condition condition, QueryField field, IReadOnlyList<string>? keys) =>
+        ValueAsync(condition, (keys ?? []).Select(key => ChoiceOf(field, key)).ToList());
 
-    // A template's handlers may belong to the page, so the builder renders itself again after taking their value.
+    // A template's handlers may belong to the page, so the builder renders itself again after taking their value. A
+    // locked builder takes none, since a template might not lock its own editor.
     private Func<object?, Task> TemplateSetter(Func<object?, Task> set) => async value =>
     {
+        if (IsLocked)
+        {
+            return;
+        }
+
         await set(value);
         StateHasChanged();
     };
@@ -295,9 +355,9 @@ public sealed partial class TbQueryBuilder : TbComponentBase
         int.TryParse(key, CultureInfo.InvariantCulture, out var at) && at >= 0 && at < field.Choices.Count
             ? field.Choices[at].Value : null;
 
-    private static IReadOnlyList<string> ChoiceKeysOf(Condition condition) =>
+    private static IReadOnlyList<string> ChoiceKeysOf(Condition condition, QueryField field) =>
         condition.Value is IEnumerable values and not string
-            ? [.. values.Cast<object?>().Select(value => ChoiceKeyOf(condition.Field, value)).OfType<string>()]
+            ? [.. values.Cast<object?>().Select(value => ChoiceKeyOf(field, value)).OfType<string>()]
             : [];
 
     private string Text(string? label, string key) => label ?? Localizer[key];
@@ -319,10 +379,16 @@ public sealed partial class TbQueryBuilder : TbComponentBase
 
     private sealed class Condition
     {
-        public required QueryField Field { get; set; }
+        public required string Key { get; set; }
+
+        // Null while none of the fields has the key.
+        public QueryField? Field { get; set; }
 
         public FilterOperator Operator { get; set; }
 
         public object? Value { get; set; }
+
+        // Whether the value has the type the field's editor works with, rather than what the app gave.
+        public bool IsTyped { get; set; }
     }
 }

@@ -2,6 +2,7 @@
 @inherits TbComponentBase
 
 <div @attributes="AdditionalAttributes" role="group" aria-label="@Label" data-part="query-builder" style="@Style"
+     aria-disabled="@(IsDisabled ? "true" : null)"
      data-commits="@(RendererInfo.IsInteractive ? _commits : null)"
      class="@ClassNames.Join("tb-query-builder", Class)">
     @GroupContent(_root, null, 1, 0)
@@ -11,20 +12,25 @@
     private RenderFragment GroupContent(Group group, Group? parent, int level, int number) =>
         @<text>
             <div data-part="group-header" class="tb-query-builder__header">
-                <TbButton Variant="Variant.Text" Size="Size.Small" PressedLook="PressedLook.Quiet" Pressed="group.Not"
-                          PressedChanged="not => NotAsync(group, not)" data-part="not">
-                    @Text(Labels.Not, TbStrings.QueryBuilderNot)
-                </TbButton>
+                @* Beside a list that can't change, an unpressed Not would read as though it applied. *@
+                @if (ShowsButtons || group.Not)
+                {
+                    <TbButton Variant="Variant.Text" Size="Size.Small" PressedLook="PressedLook.Quiet" Pressed="group.Not"
+                              PressedChanged="not => NotAsync(group, not)" data-part="not" Disabled="IsLocked"
+                              FocusableWhenDisabled="!IsDisabled" data-readonly="@(ShowsButtons ? null : "")">
+                        @Text(Labels.Not, TbStrings.QueryBuilderNot)
+                    </TbButton>
+                }
                 <TbSelect TValue="QueryJoin" AriaLabel="@Text(Labels.Match, TbStrings.QueryBuilderMatch)" Size="Size.Small"
                           Value="group.Join" ValueChanged="join => JoinAsync(group, join)" AutoFocus="group == _added"
-                          data-part="join">
+                          ReadOnly="IsReadOnly" Disabled="IsDisabled" data-part="join">
                     <TbOption Value="QueryJoin.And">@Text(Labels.All, TbStrings.QueryBuilderAll)</TbOption>
                     <TbOption Value="QueryJoin.Or">@Text(Labels.Any, TbStrings.QueryBuilderAny)</TbOption>
                 </TbSelect>
-                @if (parent is not null)
+                @if (parent is not null && ShowsButtons)
                 {
                     <TbIconButton Icon="BuiltInIcons.Close" AriaLabel="@Format(Labels.RemoveGroup, TbStrings.QueryBuilderRemoveGroup, number)"
-                                  Size="Size.Small" Variant="Variant.Text" data-part="remove-group"
+                                  Size="Size.Small" Variant="Variant.Text" data-part="remove-group" Disabled="IsDisabled"
                                   OnClick="() => RemoveGroupAsync(parent, group)" />
                 }
             </div>
@@ -58,87 +64,119 @@
                     }
                 </div>
             }
-            <div data-part="group-actions" class="tb-query-builder__actions">
-                <TbButton @ref="_addButtons[group]" Variant="Variant.Text" Size="Size.Small" StartIcon="BuiltInIcons.Plus"
-                          data-part="add-condition" OnClick="() => AddConditionAsync(group)">
-                    @Text(Labels.AddCondition, TbStrings.QueryBuilderAddCondition)
-                </TbButton>
-                @if (level < MaxDepth)
-                {
-                    <TbButton Variant="Variant.Text" Size="Size.Small" StartIcon="BuiltInIcons.Plus"
-                              data-part="add-group" OnClick="() => AddGroupAsync(group)">
-                        @Text(Labels.AddGroup, TbStrings.QueryBuilderAddGroup)
+            @if (ShowsButtons)
+            {
+                @* With no fields there's nothing to add yet, but the Add buttons stay focusable, so focus isn't lost while
+                   the fields load. *@
+                <div data-part="group-actions" class="tb-query-builder__actions">
+                    <TbButton @ref="_addButtons[group]" Variant="Variant.Text" Size="Size.Small"
+                              StartIcon="BuiltInIcons.Plus" Disabled="CantAdd" FocusableWhenDisabled="!IsDisabled"
+                              data-part="add-condition" OnClick="() => AddConditionAsync(group)">
+                        @Text(Labels.AddCondition, TbStrings.QueryBuilderAddCondition)
                     </TbButton>
-                }
-            </div>
+                    @if (level < MaxDepth)
+                    {
+                        <TbButton Variant="Variant.Text" Size="Size.Small" StartIcon="BuiltInIcons.Plus"
+                                  Disabled="CantAdd" FocusableWhenDisabled="!IsDisabled" data-part="add-group"
+                                  OnClick="() => AddGroupAsync(group)">
+                            @Text(Labels.AddGroup, TbStrings.QueryBuilderAddGroup)
+                        </TbButton>
+                    }
+                </div>
+            }
         </text>;
 
     private RenderFragment ConditionContent(Group group, Condition condition, int number) =>
         @<text>
+            @if (condition.Field is { } known)
+            {
+                @ConditionFields(condition, known)
+            }
+            else
+            {
+                <span data-part="missing-field">
+                    @Format(Labels.MissingField, TbStrings.QueryBuilderMissingField, condition.Key)
+                </span>
+            }
+            @if (ShowsButtons)
+            {
+                <TbIconButton Icon="BuiltInIcons.Close" AriaLabel="@Format(Labels.RemoveCondition, TbStrings.QueryBuilderRemoveCondition, number)"
+                              Size="Size.Small" Variant="Variant.Text" data-part="remove-condition" Disabled="IsDisabled"
+                              OnClick="() => RemoveConditionAsync(group, condition)" />
+            }
+        </text>;
+
+    private RenderFragment ConditionFields(Condition condition, QueryField known) =>
+        @<text>
             <TbSelect TValue="string" AriaLabel="@Text(Labels.Field, TbStrings.QueryBuilderField)" Size="Size.Small"
-                      Value="@condition.Field.Key" ValueChanged="key => FieldAsync(condition, key)"
-                      AutoFocus="condition == _added" data-part="condition-field">
+                      Value="@condition.Key" ValueChanged="key => FieldAsync(condition, key)" ReadOnly="IsReadOnly"
+                      Disabled="IsDisabled" AutoFocus="condition == _added" data-part="condition-field">
                 @foreach (var field in Fields)
                 {
                     <TbOption Value="field.Key">@field.Label</TbOption>
                 }
             </TbSelect>
             <TbSelect TValue="FilterOperator" AriaLabel="@Text(Labels.Comparison, TbStrings.QueryBuilderComparison)" Size="Size.Small"
-                      Value="condition.Operator" ValueChanged="op => OperatorAsync(condition, op)" data-part="comparison">
-                @foreach (var op in OperatorsOf(condition.Field))
+                      Value="condition.Operator" ValueChanged="op => OperatorAsync(condition, op)" ReadOnly="IsReadOnly"
+                      Disabled="IsDisabled" data-part="comparison">
+                @foreach (var op in OperatorsOf(known))
                 {
-                    <TbOption Value="op">@OperatorLabel(condition.Field, op)</TbOption>
+                    <TbOption Value="op">@OperatorLabel(known, op)</TbOption>
                 }
             </TbSelect>
             @if (condition.Operator == FilterOperator.Between)
             {
-                @ValueEditor(condition, EndOf(condition, 0), value => EndAsync(condition, 0, value),
+                @ValueEditor(condition, known, EndOf(condition, 0), value => EndAsync(condition, 0, value),
                     Text(Labels.Value, TbStrings.DataGridFilterValue))
-                @ValueEditor(condition, EndOf(condition, 1), value => EndAsync(condition, 1, value),
+                @ValueEditor(condition, known, EndOf(condition, 1), value => EndAsync(condition, 1, value),
                     Text(Labels.To, TbStrings.DataGridFilterTo))
             }
             else if (Comparisons.NeedsValue(condition.Operator))
             {
-                @ValueEditor(condition, condition.Value, value => ValueAsync(condition, value),
+                @ValueEditor(condition, known, condition.Value, value => ValueAsync(condition, value),
                     Text(Labels.Value, TbStrings.DataGridFilterValue))
             }
-            <TbIconButton Icon="BuiltInIcons.Close" AriaLabel="@Format(Labels.RemoveCondition, TbStrings.QueryBuilderRemoveCondition, number)"
-                          Size="Size.Small" Variant="Variant.Text" data-part="remove-condition"
-                          OnClick="() => RemoveConditionAsync(group, condition)" />
         </text>;
 
     // Each kind of field takes its value in the field that suits it, or in the field's own template; a choice takes
     // several for Is any of and Is none of, and a range takes two, each in an editor of its own.
-    private RenderFragment ValueEditor(Condition condition, object? value, Func<object?, Task> set, string label) =>
-        condition.Field.ValueTemplate is { } template
-        ? @<div data-part="condition-value">@template(new(value, condition.Operator, label, TemplateSetter(set)))</div>
-        : condition.Field.Kind switch
+    private RenderFragment ValueEditor(Condition condition, QueryField field, object? value, Func<object?, Task> set,
+        string label) => field.ValueTemplate is { } template
+        ? @<div data-part="condition-value">
+            @template(new(value, condition.Operator, label, IsReadOnly, IsDisabled, TemplateSetter(set)))
+        </div>
+        : field.Kind switch
     {
         QueryFieldKind.Number =>
             @<TbNumberField TValue="decimal?" AriaLabel="@label" Size="Size.Small" Value="value as decimal?"
+                            ReadOnly="IsReadOnly" Disabled="IsDisabled"
                             ValueChanged="number => set(number)" data-part="condition-value" />,
         QueryFieldKind.Date =>
             @<TbDatePicker TDate="DateOnly" AriaLabel="@label" Size="Size.Small" Value="value as DateOnly?"
+                           ReadOnly="IsReadOnly" Disabled="IsDisabled"
                            ValueChanged="day => set(day)" data-part="condition-value" />,
         QueryFieldKind.YesNo =>
-            @<TbSelect TValue="string" AriaLabel="@label" Size="Size.Small"
+            @<TbSelect TValue="string" AriaLabel="@label" Size="Size.Small" ReadOnly="IsReadOnly" Disabled="IsDisabled"
                        Value="@(value is bool yes ? yes ? "yes" : "no" : null)"
                        ValueChanged="@(text => set(text is null ? null : text == "yes"))" data-part="condition-value">
                 <TbOption Value="@("yes")">@Text(Labels.Yes, TbStrings.DataGridFilterYes)</TbOption>
                 <TbOption Value="@("no")">@Text(Labels.No, TbStrings.DataGridFilterNo)</TbOption>
             </TbSelect>,
         QueryFieldKind.Choice when Comparisons.TakesList(condition.Operator) =>
-            @<TbMultiSelect TItem="string" AriaLabel="@label" Size="Size.Small" Value="ChoiceKeysOf(condition)"
-                            data-part="condition-value" ValueChanged="keys => ChoicesAsync(condition, keys)">
-                @Choices(condition.Field)
+            @<TbMultiSelect TItem="string" AriaLabel="@label" Size="Size.Small" Value="ChoiceKeysOf(condition, field)"
+                            ReadOnly="IsReadOnly" Disabled="IsDisabled" data-part="condition-value"
+                            ValueChanged="keys => ChoicesAsync(condition, field, keys)">
+                @Choices(field)
             </TbMultiSelect>,
         QueryFieldKind.Choice =>
-            @<TbSelect TValue="string" AriaLabel="@label" Size="Size.Small" Value="@ChoiceKeyOf(condition.Field, value)"
-                       ValueChanged="key => set(ChoiceOf(condition.Field, key))" data-part="condition-value">
-                @Choices(condition.Field)
+            @<TbSelect TValue="string" AriaLabel="@label" Size="Size.Small" Value="@ChoiceKeyOf(field, value)"
+                       ReadOnly="IsReadOnly" Disabled="IsDisabled" ValueChanged="key => set(ChoiceOf(field, key))"
+                       data-part="condition-value">
+                @Choices(field)
             </TbSelect>,
         _ =>
             @<TbTextField TValue="string" AriaLabel="@label" Size="Size.Small" Value="@(value as string)"
+                          ReadOnly="IsReadOnly" Disabled="IsDisabled"
                           ValueChanged="text => set(text)" data-part="condition-value" />,
     };
 

@@ -47,6 +47,11 @@ public sealed record QueryBuilderLabels
     /// <summary>Names an inner group's remove button, with <c>{0}</c> for its number. Leave it null for the app's text for <see cref="TbStrings.QueryBuilderRemoveGroup"/>.</summary>
     public string? RemoveGroup { get; init; }
 
+    /// <summary>What a condition says when its field isn't in <see cref="TbQueryBuilder.Fields"/>, with <c>{0}</c> for
+    /// the field's key. Leave it null for the app's text for <see cref="TbStrings.QueryBuilderMissingField"/>.
+    /// </summary>
+    public string? MissingField { get; init; }
+
     /// <summary>The comparisons' names. For a date, <see cref="Before"/>, <see cref="OnOrBefore"/>,
     /// <see cref="After"/> and <see cref="OnOrAfter"/> name the before and after comparisons instead.</summary>
     public ComparisonLabels Comparisons { get; init; } = new();

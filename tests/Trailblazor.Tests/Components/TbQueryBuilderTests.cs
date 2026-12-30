@@ -25,10 +25,12 @@ public class TbQueryBuilderTests : BunitContext
     private QueryGroup Last => Raised[^1];
 
     private IRenderedComponent<TbQueryBuilder> RenderSearch(
-        Action<ComponentParameterCollectionBuilder<TbQueryBuilder>>? configure = null) =>
+        Action<ComponentParameterCollectionBuilder<TbQueryBuilder>>? configure = null,
+        IReadOnlyList<QueryField>? fields = null) =>
         Render<TbQueryBuilder>(parameters =>
         {
-            parameters.Add(builder => builder.Label, "Trail search").Add(builder => builder.Fields, QueryField.For<Trail>())
+            parameters.Add(builder => builder.Label, "Trail search")
+                .Add(builder => builder.Fields, fields ?? QueryField.For<Trail>())
                 .Add(builder => builder.ValueChanged, (QueryGroup query) => Raised.Add(query));
             configure?.Invoke(parameters);
         });
@@ -303,6 +305,21 @@ public class TbQueryBuilderTests : BunitContext
     }
 
     [Fact]
+    public async Task Remove_ShouldFocusNothing_WhenTheAppMakesTheBuilderReadOnlyAsItHears()
+    {
+        IRenderedComponent<TbQueryBuilder> cut = null!;
+        cut = Render<TbQueryBuilder>(parameters => parameters.Add(builder => builder.Label, "Trail search")
+            .Add(builder => builder.Fields, QueryField.For<Trail>()).Add(builder => builder.Value, Saved)
+            .Add(builder => builder.ValueChanged, (QueryGroup _) =>
+                cut.Render(changed => changed.Add(builder => builder.ReadOnly, true))));
+
+        await Search(cut).RemoveConditionAsync(1);
+
+        Assert.Empty(cut.FindAll("[data-part=add-condition]"));
+        Assert.Empty(JSInterop.Invocations["Blazor._internal.domWrapper.focus"]);
+    }
+
+    [Fact]
     public void Value_ShouldShowAQueryReadBackFromJson_WhenTheParentSetsIt()
     {
         var saved = JsonSerializer.Deserialize<QueryGroup>(JsonSerializer.Serialize(new QueryGroup
@@ -431,22 +448,190 @@ public class TbQueryBuilderTests : BunitContext
     }
 
     [Theory]
-    [InlineData("", 1, 3)]
-    [InlineData("Trail search", 0, 3)]
-    [InlineData("Trail search", 1, 0)]
-    public void Render_ShouldThrow_WhenTheLabelFieldsOrDepthAreMissing(string label, int fields, int depth)
+    [InlineData("", 3)]
+    [InlineData("Trail search", 0)]
+    public void Render_ShouldThrow_WhenTheLabelOrDepthIsMissing(string label, int depth)
     {
         Assert.Throws<InvalidOperationException>(() => Render<TbQueryBuilder>(parameters => parameters
-            .Add(builder => builder.Label, label).Add(builder => builder.Fields, QueryField.For<Trail>().Take(fields).ToList())
+            .Add(builder => builder.Label, label).Add(builder => builder.Fields, QueryField.For<Trail>())
             .Add(builder => builder.MaxDepth, depth)));
     }
 
-    [Fact]
-    public void Value_ShouldThrow_WhenAConditionNamesAFieldNotInFields()
+    // One condition of each kind of field, with a group inside.
+    private static QueryGroup Saved => new()
     {
-        var error = Assert.Throws<InvalidOperationException>(() => RenderSearch(parameters => parameters
-            .Add(builder => builder.Value, new QueryGroup { Conditions = [new("Region", FilterOperator.IsEmpty)] })));
+        Conditions =
+        [
+            new("Name", FilterOperator.Contains, "Ridge"), new("LengthKm", FilterOperator.Between, new object?[] { 5m, 10m }),
+            new("Opened", FilterOperator.EqualTo, new DateOnly(2026, 6, 1)), new("Loop", FilterOperator.EqualTo, true),
+            new("Difficulty", FilterOperator.IsAnyOf, new object[] { Difficulty.Easy }),
+            new("Difficulty", FilterOperator.EqualTo, Difficulty.Hard),
+        ],
+        Groups = [new() { Not = true, Conditions = [new("Name", FilterOperator.IsEmpty)] }],
+    };
 
-        Assert.Contains("Region", error.Message);
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ReadOnly_ShouldShowTheQueryWithNothingToAddOrRemove_WhenSetOnTheBuilderOrItsForm(bool onForm)
+    {
+        var cut = RenderLocked(onForm, readOnly: true);
+
+        var builder = Search(cut);
+        Assert.Equal("Ridge", builder.Condition(1).TextField("Value").Text);
+        Assert.Empty(cut.FindAll("[data-part=remove-condition], [data-part=remove-group], [data-part=group-actions]"));
+        Assert.All(cut.FindAll("[role=combobox], input"), field => Assert.True(
+            field.GetAttribute("aria-readonly") == "true" || field.HasAttribute("readonly"), field.OuterHtml));
+        // Only the inner group uses Not.
+        var not = Assert.Single(cut.FindAll("[data-part=not]"));
+        Assert.Equal(("true", "true", "", false), (not.GetAttribute("aria-pressed"), not.GetAttribute("aria-disabled"),
+            not.GetAttribute("data-readonly"), not.HasAttribute("disabled")));
+        Assert.Null(cut.Find("[data-part=query-builder]").GetAttribute("aria-disabled"));
+        await builder.NotAsync(false);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => builder.NotAsync(true));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => builder.NotAsync(false, 1));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => builder.AddConditionAsync());
+        await Assert.ThrowsAsync<InvalidOperationException>(() => builder.RemoveConditionAsync(1));
+        Assert.Empty(Raised);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Disabled_ShouldTurnOffEveryFieldAndButton_WhenSetOnTheBuilderOrItsForm(bool onForm)
+    {
+        var cut = RenderLocked(onForm, disabled: true);
+
+        var builder = Search(cut);
+        Assert.Equal("true", cut.Find("[data-part=query-builder]").GetAttribute("aria-disabled"));
+        Assert.All(cut.FindAll("[role=combobox], input"), field => Assert.True(
+            field.GetAttribute("aria-disabled") == "true" || field.HasAttribute("disabled"), field.OuterHtml));
+        Assert.All(cut.FindAll("[data-part=not], [data-part=remove-condition], [data-part=remove-group], "
+            + "[data-part=group-actions] button"), button => Assert.True(button.HasAttribute("disabled"), button.OuterHtml));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => builder.AddConditionAsync());
+        await Assert.ThrowsAsync<InvalidOperationException>(() => builder.RemoveGroupAsync(1));
+        Assert.Empty(Raised);
+    }
+
+    // The saved query, locked on the builder or on the form around it.
+    private IRenderedComponent<TbQueryBuilder> RenderLocked(bool onForm, bool readOnly = false, bool disabled = false)
+    {
+        return onForm
+            ? Render<TbForm>(parameters => parameters.Add(form => form.Model, new object())
+                .Add(form => form.ReadOnly, readOnly).Add(form => form.Disabled, disabled)
+                .AddChildContent<TbQueryBuilder>(Fill)).FindComponent<TbQueryBuilder>()
+            : Render<TbQueryBuilder>(parameters =>
+            {
+                Fill(parameters);
+                parameters.Add(builder => builder.ReadOnly, readOnly).Add(builder => builder.Disabled, disabled);
+            });
+
+        void Fill(ComponentParameterCollectionBuilder<TbQueryBuilder> parameters) => parameters
+            .Add(search => search.Label, "Trail search").Add(search => search.Fields, QueryField.For<Trail>())
+            .Add(search => search.Value, Saved).Add(search => search.ValueChanged, (QueryGroup query) => Raised.Add(query));
+    }
+
+    [Fact]
+    public void FormReadOnly_ShouldBringBackTheButtons_WhenTheFormTurnsItOff()
+    {
+        var cut = Render<TbForm>(parameters => parameters.Add(form => form.Model, new object())
+            .Add(form => form.ReadOnly, true).AddChildContent<TbQueryBuilder>(builder => builder
+                .Add(search => search.Label, "Trail search").Add(search => search.Fields, QueryField.For<Trail>())));
+        Assert.Empty(cut.FindAll("[data-part=add-condition]"));
+
+        cut.Render(parameters => parameters.Add(form => form.ReadOnly, false));
+
+        Assert.Single(cut.FindAll("[data-part=add-condition]"));
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task ValueTemplate_ShouldHearItsLockedStateAndChangeNothing_WhenTheBuilderIsLocked(bool readOnly,
+        bool disabled)
+    {
+        QueryValueContext? context = null;
+        var ranger = new QueryField("Ranger", "Ranger", QueryFieldKind.Text)
+        {
+            ValueTemplate = given => { context = given; return _ => { }; },
+        };
+        var cut = RenderSearch(parameters => parameters
+            .Add(builder => builder.Value, new QueryGroup { Conditions = [new("Ranger", FilterOperator.EqualTo, "Ana")] })
+            .Add(builder => builder.ReadOnly, readOnly).Add(builder => builder.Disabled, disabled), [ranger]);
+
+        await cut.InvokeAsync(() => context!.SetValueAsync("Ben"));
+
+        Assert.Equal((readOnly, disabled, "Ana"), (context!.ReadOnly, context.Disabled, context.Value));
+        Assert.Empty(Raised);
+    }
+
+    [Fact]
+    public async Task Value_ShouldKeepAConditionOnAMissingFieldThatCanOnlyBeRemoved_WhenTheQueryChanges()
+    {
+        var gone = new GridFilter("Region", FilterOperator.EqualTo, "North");
+        var cut = RenderSearch(parameters => parameters.Add(builder => builder.Value, new QueryGroup
+        {
+            Conditions = [gone, new("Name", FilterOperator.Contains, "Ridge")],
+        }));
+
+        Assert.Equal("The field “Region” isn't available.", cut.Find("[data-part=missing-field]").TextContent.Trim());
+        Assert.Empty(cut.Find("[data-part=condition]").QuerySelectorAll("[role=combobox], input"));
+        await Search(cut).Condition(2).TextField("Value").EnterAsync("Loop");
+        Assert.Equal([gone, new GridFilter("Name", FilterOperator.Contains, "Loop")], Last.Conditions);
+
+        await Search(cut).RemoveConditionAsync(1);
+        Assert.Equal([new GridFilter("Name", FilterOperator.Contains, "Loop")], Last.Conditions);
+    }
+
+    [Fact]
+    public async Task Fields_ShouldFillInTheSavedConditions_WhenTheyArriveAfterTheQuery()
+    {
+        var saved = JsonSerializer.Deserialize<QueryGroup>(JsonSerializer.Serialize(Saved))!;
+        var cut = RenderSearch(parameters => parameters.Add(builder => builder.Value, saved), []);
+        Assert.Equal(7, cut.FindAll("[data-part=missing-field]").Count);
+        Assert.All(cut.FindAll("[data-part=group-actions] button"), button => Assert.Equal(("true", false),
+            (button.GetAttribute("aria-disabled"), button.HasAttribute("disabled"))));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Search(cut).AddConditionAsync());
+
+        cut.Render(parameters => parameters.Add(builder => builder.Fields, QueryField.For<Trail>()));
+
+        Assert.Empty(cut.FindAll("[data-part=missing-field]"));
+        Assert.Equal(5m, Search(cut).Condition(2).NumberField("Value").Value);
+        Assert.Equal("Hard", Search(cut).Condition(6).Select("Value").Text);
+        await Search(cut).AddConditionAsync();
+        Assert.Equal(new GridFilter("Name", FilterOperator.Contains), Last.Conditions[^1]);
+    }
+
+    [Fact]
+    public void Choices_ShouldShowTheSavedChoice_WhenTheyArriveAfterTheQuery()
+    {
+        var saved = JsonSerializer.Deserialize<QueryGroup>("""
+            {"Conditions":[{"Column":"Level","Operator":"EqualTo","Value":1}]}
+            """)!;
+        var level = new QueryField("Level", "Level", QueryFieldKind.Choice);
+        var cut = RenderSearch(parameters => parameters.Add(builder => builder.Value, saved), [level]);
+        Assert.Null(Search(cut).Condition(1).Select("Value").Text);
+
+        cut.Render(parameters => parameters.Add(builder => builder.Fields,
+            [level with { Choices = [new(Difficulty.Easy, "Easy"), new(Difficulty.Hard, "Hard")] }]));
+
+        Assert.Equal("Hard", Search(cut).Condition(1).Select("Value").Text);
+    }
+
+    [Fact]
+    public void ValueTemplate_ShouldGetASavedValueAsText_WhenItsChoiceFieldHasNoChoices()
+    {
+        object? value = null;
+        var saved = JsonSerializer.Deserialize<QueryGroup>("""
+            {"Conditions":[{"Column":"Ranger","Operator":"EqualTo","Value":"Ana"}]}
+            """)!;
+        var ranger = new QueryField("Ranger", "Ranger", QueryFieldKind.Choice)
+        {
+            ValueTemplate = given => { value = given.Value; return _ => { }; },
+        };
+
+        RenderSearch(parameters => parameters.Add(builder => builder.Value, saved), [ranger]);
+
+        Assert.Equal("Ana", value);
     }
 }

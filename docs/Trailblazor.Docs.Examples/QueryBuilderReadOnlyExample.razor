@@ -1,0 +1,31 @@
+<TbStack Gap="3">
+    <TbSwitch Label="Edit the rule" @bind-Value="_editing" />
+    <TbQueryBuilder Label="Closure rule" Fields="Fields" ReadOnly="!_editing" @bind-Value="_rule" />
+    <TbQueryBuilder Label="Last winter's rule" Fields="Fields" Value="_lastWinter" Disabled />
+</TbStack>
+
+@code {
+    private bool _editing;
+
+    private QueryGroup _rule = new()
+    {
+        Join = QueryJoin.Or,
+        Conditions =
+        [
+            new("SnowCm", FilterOperator.GreaterThan, 40m),
+            new("Region", FilterOperator.IsAnyOf, new[] { "North", "Ridge" }),
+        ],
+    };
+
+    private readonly QueryGroup _lastWinter = new() { Conditions = [new("SnowCm", FilterOperator.GreaterThan, 25m)] };
+
+    private static readonly QueryField[] Fields =
+    [
+        new("SnowCm", "Snow (cm)", QueryFieldKind.Number),
+        new("Region", "Region", QueryFieldKind.Choice)
+        {
+            Choices = [new("North", "North"), new("Valley", "Valley"), new("Ridge", "Ridge")],
+        },
+        new("Bridge", "Bridge out", QueryFieldKind.YesNo),
+    ];
+}

@@ -1208,6 +1208,9 @@
   <data name="QueryBuilder.RemoveGroup" xml:space="preserve">
     <value>Groep {0} verwijderen</value>
   </data>
+  <data name="QueryBuilder.MissingField" xml:space="preserve">
+    <value>Het veld “{0}” is niet beschikbaar.</value>
+  </data>
   <data name="QueryBuilder.IsAnyOf" xml:space="preserve">
     <value>Is een van</value>
   </data>

@@ -1,0 +1,26 @@
+<TbStack Gap="3">
+    <div>
+        <TbButton Disabled="_fields.Count > 0" OnClick="LoadFields">Load the fields</TbButton>
+    </div>
+    <TbQueryBuilder Label="Old search" Fields="_fields" @bind-Value="_query" />
+</TbStack>
+
+@code {
+    private IReadOnlyList<QueryField> _fields = [];
+
+    // Saved while the trails still had a grade.
+    private QueryGroup _query = new()
+    {
+        Conditions =
+        [
+            new("Name", FilterOperator.Contains, "Ridge"),
+            new("Grade", FilterOperator.EqualTo, "Moderate"),
+        ],
+    };
+
+    private void LoadFields() => _fields =
+    [
+        new("Name", "Name", QueryFieldKind.Text),
+        new("LengthKm", "Length (km)", QueryFieldKind.Number),
+    ];
+}

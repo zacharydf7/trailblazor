@@ -26,6 +26,11 @@ Familiar apps: Jira's advanced search builder, Notion's and Airtable's filter gr
 - [x] A query writes as an OData `$filter` that compares as its expression does, with quotes in text doubled and missing text meeting only the negative comparisons. `QueryGroupTests.ToODataFilter_ShouldWriteEachTextAndEmptyComparison_WhenGivenOne`, `QueryGroupTests.ToODataFilter_ShouldWrapInnerGroupsAndLeaveOutWaitingConditions_WhenTheQueryNests`, `QueryGroupTests.ToODataFilter_ShouldWrapAGroupInNot_WhenTheGroupHasNot`
 - [x] A day condition on a `DateTimeOffset` property matches its expression's items anywhere on that day in UTC. `QueryGroupTests.ToExpression_ShouldMatchTheDayInUtc_WhenADayMeetsATimeWithAnOffset`
 - [x] `Labels` words the lists, buttons (the Not button among them), comparisons (with a date's before and after), a range's To field and a yes/no field's choices. `TbQueryBuilderTests.Labels_ShouldReplaceTheListsAndButtonsWords_WhenGiven`, `TbQueryBuilderTests.Labels_ShouldReplaceTheComparisonsAndChoicesWords_WhenGiven`, `TbQueryBuilderTests.Value_ShouldPressTheNotButton_WhenTheParentSetsAGroupWithNot`, `TbQueryBuilderTests.Condition_ShouldTakeARangeInTwoEditors_WhenItsComparisonIsBetween`
+- [x] A read-only builder shows the query with its lists and values locked, only the Not buttons that are pressed, and no buttons to add or remove; a disabled one turns everything off. A form's `ReadOnly` and `Disabled` do the same, and the builder follows them as they change. `TbQueryBuilderTests.ReadOnly_ShouldShowTheQueryWithNothingToAddOrRemove_WhenSetOnTheBuilderOrItsForm`, `TbQueryBuilderTests.Disabled_ShouldTurnOffEveryFieldAndButton_WhenSetOnTheBuilderOrItsForm`, `TbQueryBuilderTests.FormReadOnly_ShouldBringBackTheButtons_WhenTheFormTurnsItOff`
+- [x] A `ValueTemplate` hears that the builder is read-only or disabled, and a value it sets then is ignored. `TbQueryBuilderTests.ValueTemplate_ShouldHearItsLockedStateAndChangeNothing_WhenTheBuilderIsLocked`
+- [x] A condition whose field isn't in `Fields` names the field, keeps its place in the query and can only be removed. `TbQueryBuilderTests.Value_ShouldKeepAConditionOnAMissingFieldThatCanOnlyBeRemoved_WhenTheQueryChanges`
+- [x] Fields, or a field's choices, that load after the query fill in its conditions; until there are fields, the Add buttons are off but keep focus. `TbQueryBuilderTests.Fields_ShouldFillInTheSavedConditions_WhenTheyArriveAfterTheQuery`, `TbQueryBuilderTests.Choices_ShouldShowTheSavedChoice_WhenTheyArriveAfterTheQuery`
+- [x] When the app makes the builder read-only as it hears of a removal, nothing takes focus, since the Add condition button is gone. `TbQueryBuilderTests.Remove_ShouldFocusNothing_WhenTheAppMakesTheBuilderReadOnlyAsItHears`
 
 ## Touch
 
@@ -41,6 +46,7 @@ Familiar apps: Jira's advanced search builder, Notion's and Airtable's filter gr
 ## Testing helpers
 
 - [x] The builder counts each change in `data-commits` once the app's `ValueChanged` has finished, and Playwright's helpers that add and remove conditions and groups, and `NotAsync`, wait for it. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenAnEditorBuilderTourLightboxOrMentionIsSlow`
+- [x] The helpers' methods that click a button throw, saying why, when it's disabled or isn't there. `TbQueryBuilderTests.ReadOnly_ShouldShowTheQueryWithNothingToAddOrRemove_WhenSetOnTheBuilderOrItsForm`, `QueryBuilderTests.Helper_ShouldSayWhyAButtonCantBeClicked_WhenTheBuilderIsReadOnlyOrDisabled`
 
 ## Not applicable
 

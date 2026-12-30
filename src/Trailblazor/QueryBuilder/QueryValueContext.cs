@@ -1,16 +1,19 @@
 namespace Trailblazor;
 
 /// <summary>What a <see cref="QueryField.ValueTemplate"/> needs: the condition's value, its comparison, the name to
-/// give the editor, and a way to set the value.</summary>
+/// give the editor, whether it's read-only or disabled, and a way to set the value.</summary>
 public sealed class QueryValueContext
 {
     private readonly Func<object?, Task> _set;
 
-    internal QueryValueContext(object? value, FilterOperator op, string label, Func<object?, Task> set)
+    internal QueryValueContext(object? value, FilterOperator op, string label, bool readOnly, bool disabled,
+        Func<object?, Task> set)
     {
         Value = value;
         Operator = op;
         Label = label;
+        ReadOnly = readOnly;
+        Disabled = disabled;
         _set = set;
     }
 
@@ -27,7 +30,14 @@ public sealed class QueryValueContext
     /// name, such as through its <c>AriaLabel</c>.</summary>
     public string Label { get; }
 
+    /// <summary>Whether the query builder, or its form, is read-only. Pass it to the editor.</summary>
+    public bool ReadOnly { get; }
+
+    /// <summary>Whether the query builder, or its form, is disabled. Pass it to the editor.</summary>
+    public bool Disabled { get; }
+
     /// <summary>Sets the value, or the end of the range this editor is for, and raises the query builder's
-    /// <see cref="TbQueryBuilder.ValueChanged"/>.</summary>
+    /// <see cref="TbQueryBuilder.ValueChanged"/>. Does nothing while the query builder is read-only or disabled.
+    /// </summary>
     public Task SetValueAsync(object? value) => _set(value);
 }
