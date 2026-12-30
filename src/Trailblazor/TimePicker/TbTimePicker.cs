@@ -43,6 +43,10 @@ public partial class TbTimePicker<[DynamicallyAccessedMembers(DynamicallyAccesse
     [Parameter]
     public CultureInfo? Culture { get; set; }
 
+    /// <summary>Shows a button that clears the time.</summary>
+    [Parameter]
+    public bool Clearable { get; set; }
+
     /// <summary>The words the picker shows.</summary>
     [Parameter]
     public TimePickerLabels Labels { get; set; } = new();
@@ -51,7 +55,7 @@ public partial class TbTimePicker<[DynamicallyAccessedMembers(DynamicallyAccesse
     [Parameter]
     public RenderFragment? Start { get; set; }
 
-    /// <summary>Content after the input, such as a unit or a button.</summary>
+    /// <summary>Content after the input, such as a unit or a button. It comes before the field's own buttons.</summary>
     [Parameter]
     public RenderFragment? End { get; set; }
 
@@ -199,6 +203,13 @@ public partial class TbTimePicker<[DynamicallyAccessedMembers(DynamicallyAccesse
 
     private static TTime FromTime(TimeOnly time) =>
         typeof(TTime) == typeof(TimeSpan) ? (TTime)(object)time.ToTimeSpan() : (TTime)(object)time;
+
+    private async Task ClearAsync()
+    {
+        await SetValueAsync(null);
+        // The clear button goes once the time does, so focus moves to the box instead of the page.
+        await _input.FocusAsync();
+    }
 
     private string OutOfRangeLabel => Labels.OutOfRange ?? Localizer[TbStrings.TimePickerOutOfRange];
     private string AtLeastLabel => Labels.AtLeast ?? Localizer[TbStrings.TimePickerAtLeast];

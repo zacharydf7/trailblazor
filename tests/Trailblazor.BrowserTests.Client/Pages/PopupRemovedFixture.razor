@@ -22,11 +22,17 @@
         <TbSelect TValue="string" Label="Region" Items="@(["Cascades", "Olympics"])" OpenChanged="Toggled"
                   ValueChanged="@(_ => Remove("select"))" />
     }
+    @if (_shown.Contains("cascader"))
+    {
+        <TbCascader TValue="string" Label="Trailhead" Items="_trailheads" OpenChanged="Toggled"
+                    ValueChanged="@(_ => Remove("cascader"))" />
+    }
 </div>
 <output>@_log</output>
 
 @code {
-    private readonly HashSet<string> _shown = ["menu", "context menu", "select"];
+    private readonly HashSet<string> _shown = ["menu", "context menu", "select", "cascader"];
+    private readonly CascaderItem<string>[] _trailheads = [new("North ridge", "north"), new("River valley", "river")];
 
     private string _log = "";
 

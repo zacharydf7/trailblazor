@@ -288,7 +288,8 @@
                             answer. <code>RemoveAsync(tag)</code> removes one and waits too, and <code>Tags</code>
                             reads them. With <code>Items</code> or <code>Search</code>, <code>SearchAsync(text)</code>
                             types and waits for the suggestions, <code>Suggestions</code> reads them, and
-                            <code>ChooseAsync(suggestion)</code> adds one.
+                            <code>ChooseAsync(suggestion)</code> adds one. <code>ClearAsync()</code> removes every tag
+                            of a <code>Clearable</code> one.
                         </td>
                     </tr>
                     <tr>
@@ -612,7 +613,9 @@
                             Clicks through the lists along a path's texts. <code>SearchAsync(text)</code> types in the
                             field, <code>Results</code> reads the paths the search finds, and
                             <code>ChooseResultAsync(text, result)</code> searches and chooses one. <code>Text</code>
-                            reads the path the field shows.
+                            reads the path the field shows. <code>OpenAsync()</code> and <code>CloseAsync()</code> open
+                            and close the lists, <code>IsOpen</code> reads whether they're open, and
+                            <code>ClearAsync()</code> clears a <code>Clearable</code> cascader.
                         </td>
                     </tr>
                     <tr>
@@ -1228,7 +1231,8 @@
             </li>
             <li>
                 <code>AnswerPrompt</code> answers each prompt as it opens: the text it returns is submitted, null
-                cancels, and a text the prompt's check refuses throws, naming its message.
+                cancels, and a text the prompt's check refuses throws, naming its message. It waits for a check that
+                returns a task.
             </li>
             <li>
                 <code>AnswerWith&lt;TDialog, TResult&gt;(result)</code> closes each <code>TDialog</code> with
@@ -1458,10 +1462,14 @@
                             it only on one line) and <code>aria-activedescendant</code>, the active suggestion's
                             <code>data-active</code>, and a mention list's <code>aria-busy</code>.
                         </td>
-                        <td>Nothing for these attributes.</td>
+                        <td>
+                            <code>Cascader(label).IsOpen</code> reads <code>data-open</code>, which
+                            <code>OpenAsync()</code> and <code>CloseAsync()</code> change. Nothing for the others.
+                        </td>
                         <td>
                             <code>ToHaveAttributeAsync</code> on the input and on the list.
-                            <code>SuggestionsAsync()</code> or <code>ResultsAsync()</code> read the open list.
+                            <code>SuggestionsAsync()</code> or <code>ResultsAsync()</code> read the open list, and
+                            <code>Cascader(label).IsOpenAsync()</code> whether its lists are open.
                         </td>
                     </tr>
                     <tr>
@@ -1897,13 +1905,14 @@
                         <th scope="row">A popup opening or closing</th>
                         <td>
                             <code>data-open-commits</code> to change on a select's combobox, a popover's root, a menu's
-                            or context menu's list, or an autocomplete's list; it counts the opens and closes whose
+                            or context menu's list, an autocomplete's list or a cascader's popup; it counts the opens and closes whose
                             <code>OpenChanged</code> has finished. A popover renders it only when it has an
                             <code>OpenChanged</code>. An autocomplete's list opens and closes as the user types, so its
                             script also counts each open and close it reports in <code>data-open-sent</code>: wait until
                             <code>data-open-commits</code> has caught up. These helpers wait this way: the select's,
                             popover's, menu's and tree select's <code>OpenAsync</code> and <code>CloseAsync</code>;
-                            every other select or tree select helper that opens the list or tree; a select's, menu's or
+                            every other select or tree select helper that opens the list or tree; every cascader helper
+                            that opens or closes its lists; a select's, menu's or
                             context menu's <code>ChooseAsync</code>; the popconfirm's <code>ConfirmAsync</code> and
                             <code>CancelAsync</code>, as they open it; and the autocomplete's <code>TypeAsync</code>,
                             <code>ChooseAsync</code>, <code>EnterAsync</code> and <code>ClearAsync</code>. A command
@@ -2791,7 +2800,8 @@
             + "`ValueChanged` and `OnValueCommitted` have run; `ValuesAsync()` reads them all, and `Thumbs` is the "
             + "thumbs, for assertions."),
         new("Tag input", "Its label", "`TagInput(label).AddAsync(text)` types a tag and presses Enter, "
-            + "`RemoveAsync(tag)` clicks its remove button, and both wait for the app's answer; `TagsAsync()` reads "
+            + "`RemoveAsync(tag)` clicks its remove button, `ClearAsync()` removes every tag of a `Clearable` one, "
+            + "and each waits for the app's answer; `TagsAsync()` reads "
             + "the tags' text, and `Tags` is the tag elements, for assertions. With `Items` or `Search`, "
             + "`SearchAsync(text)` types and waits for the suggestions, `SuggestionsAsync()` reads them, and "
             + "`ChooseAsync(suggestion)` clicks one and waits for the app's answer."),
@@ -3049,7 +3059,9 @@
         new("Cascader", "Its label", "`Cascader(label).ChooseAsync(path)` clicks through the lists along a path's "
             + "texts, and `ChooseResultAsync(text, result)` searches and chooses a path, each waiting until the "
             + "app has the choice. `SearchAsync(text)` types in the field, `ResultsAsync()` reads the "
-            + "paths the search finds, and `TextAsync()` reads the path the field shows."),
+            + "paths the search finds, and `TextAsync()` reads the path the field shows. `OpenAsync()` and "
+            + "`CloseAsync()` open and close the lists, `IsOpenAsync()` says whether they're open, and `ClearAsync()` "
+            + "clears a `Clearable` cascader."),
         new("Mention input", "Its label, or a locator", "`MentionInput(label).TypeAsync(text)` types and waits "
             + "for the suggestions, `SuggestionsAsync()` reads them, `ChooseAsync(suggestion)` puts one in and "
             + "waits until the field shows it, and `TextAsync()` reads the field."),

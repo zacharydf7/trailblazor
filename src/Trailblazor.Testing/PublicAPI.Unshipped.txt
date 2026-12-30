@@ -1,1 +1,8 @@
 #nullable enable
+Trailblazor.Testing.FakeDialogService.AskAsync(string! title, Microsoft.AspNetCore.Components.RenderFragment! message, string! confirmText, string! denyText, string? cancelText = null, Trailblazor.Tone tone = Trailblazor.Tone.Primary, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<bool?>!
+Trailblazor.Testing.FakeDialogService.PromptAsync(string! title, string! label, string? initial, System.Func<string!, System.Threading.CancellationToken, System.Threading.Tasks.Task<string?>!>! validateAsync, string? confirmText = null, string? cancelText = null, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<string?>!
+Trailblazor.Testing.TbCascaderDriver.ClearAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbCascaderDriver.CloseAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbCascaderDriver.IsOpen.get -> bool
+Trailblazor.Testing.TbCascaderDriver.OpenAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbTagInputDriver.ClearAsync() -> System.Threading.Tasks.Task!

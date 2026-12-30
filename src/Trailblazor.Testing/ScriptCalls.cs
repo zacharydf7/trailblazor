@@ -123,6 +123,13 @@ internal sealed class ScriptCalls(IServiceProvider services, Func<Func<Task>, Ta
         .LastOrDefault(toggle => toggle.ComboboxId == comboboxId),
         "The select's script hasn't attached, as it does once the select renders interactively.");
 
+    // The events the cascader script calls back for the cascader whose text box has this id, as its lists open and close.
+    public CascaderEvents Cascader(string? inputId) => Attached(() => Js.Invocations["createCascader"]
+        .Select(call => call.Arguments.ElementAtOrDefault(2) as DotNetObjectReference<CascaderEvents>)
+        .Where(handed => handed is not null && IsLive(handed)).Select(handed => handed!.Value)
+        .LastOrDefault(events => events.InputId == inputId),
+        "The cascader's script hasn't attached, as it does once the cascader renders interactively.");
+
     // The dismissable layer made for this element, which the layer script calls back when Escape is pressed, or null
     // when the component made none. Read it through Attached, on the renderer's dispatcher.
     public Trailblazor.Primitives.DismissableLayer? Layer(IElement element) => Js.Invocations["createDismissableLayer"]

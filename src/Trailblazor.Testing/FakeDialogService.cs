@@ -172,25 +172,21 @@ public sealed class FakeDialogService : IDialogService, IDisposable
         string? cancelText = null, Tone tone = Tone.Primary, string? telemetryName = null,
         DialogOptions? options = null) =>
         ConfirmCoreAsync(title, DialogService.Message(message), confirmText, cancelText, tone, telemetryName, options);
-#pragma warning restore RS0026
 
     /// <inheritdoc />
-    public async Task<bool?> AskAsync(string title, string message, string confirmText, string denyText,
+    public Task<bool?> AskAsync(string title, string message, string confirmText, string denyText,
         string? cancelText = null, Tone tone = Tone.Primary, string? telemetryName = null,
-        DialogOptions? options = null)
-    {
-        var dialog = Record(_dialogs.OpenAsk(title, message, confirmText, denyText, cancelText, tone, telemetryName,
-            options));
-        if (Answer?.Invoke(dialog) is { } answer)
-        {
-            await dialog.CloseAsync(answer);
-        }
+        DialogOptions? options = null) =>
+        AskCoreAsync(title, DialogService.Message(message), confirmText, denyText, cancelText, tone, telemetryName,
+            options);
 
-        return DialogService.AnswerOf(await dialog.Result);
-    }
+    /// <inheritdoc />
+    public Task<bool?> AskAsync(string title, RenderFragment message, string confirmText, string denyText,
+        string? cancelText = null, Tone tone = Tone.Primary, string? telemetryName = null,
+        DialogOptions? options = null) =>
+        AskCoreAsync(title, DialogService.Message(message), confirmText, denyText, cancelText, tone, telemetryName,
+            options);
 
-    // The overloads differ in the message's type, so no call is ambiguous.
-#pragma warning disable RS0026
     /// <inheritdoc />
     public Task AlertAsync(string title, string message, string? okText = null, Tone tone = Tone.Info,
         string? telemetryName = null, DialogOptions? options = null) =>
@@ -202,12 +198,21 @@ public sealed class FakeDialogService : IDialogService, IDisposable
         AlertCoreAsync(title, DialogService.Message(message), okText, tone, telemetryName, options);
 #pragma warning restore RS0026
 
+    // The overloads differ in the check's parameters, so only a call that passes a bare null for it is ambiguous.
+#pragma warning disable RS0026
     /// <inheritdoc />
-    public async Task<string?> PromptAsync(string title, string label, string? initial = null,
+    public Task<string?> PromptAsync(string title, string label, string? initial = null,
         Func<string, string?>? validate = null, string? confirmText = null, string? cancelText = null,
-        string? telemetryName = null, DialogOptions? options = null)
+        string? telemetryName = null, DialogOptions? options = null) =>
+        PromptAsync(title, label, initial, DialogService.AtOnce(validate), confirmText, cancelText, telemetryName,
+            options);
+
+    /// <inheritdoc />
+    public async Task<string?> PromptAsync(string title, string label, string? initial,
+        Func<string, CancellationToken, Task<string?>> validateAsync, string? confirmText = null,
+        string? cancelText = null, string? telemetryName = null, DialogOptions? options = null)
     {
-        var dialog = Record(_dialogs.OpenPrompt(title, label, initial, validate, confirmText, cancelText,
+        var dialog = Record(_dialogs.OpenPrompt(title, label, initial, validateAsync, confirmText, cancelText,
             telemetryName, options));
         if (AnswerPrompt is { } answer)
         {
@@ -215,7 +220,8 @@ public sealed class FakeDialogService : IDialogService, IDisposable
             {
                 await dialog.CancelAsync();
             }
-            else if (validate?.Invoke(text) is { } refused && !string.IsNullOrWhiteSpace(refused))
+            else if (await validateAsync(text, CancellationToken.None) is { } refused
+                && !string.IsNullOrWhiteSpace(refused))
             {
                 throw new InvalidOperationException($"The prompt \"{title}\" refuses \"{text}\": {refused}");
             }
@@ -227,6 +233,7 @@ public sealed class FakeDialogService : IDialogService, IDisposable
 
         return (await dialog.Result).Value;
     }
+#pragma warning restore RS0026
 
     /// <inheritdoc />
     public Task CloseAllAsync() => _dialogs.CloseAllAsync();
@@ -315,6 +322,19 @@ public sealed class FakeDialogService : IDialogService, IDisposable
             _dialogs.OpenConfirm(title, message, confirmText, cancelText, tone, telemetryName, options));
         await AnswerAsync(dialog);
         return DialogService.IsYes(await dialog.Result);
+    }
+
+    private async Task<bool?> AskCoreAsync(string title, Dictionary<string, object?> message, string confirmText,
+        string denyText, string? cancelText, Tone tone, string? telemetryName, DialogOptions? options)
+    {
+        var dialog = Record(_dialogs.OpenAsk(title, message, confirmText, denyText, cancelText, tone, telemetryName,
+            options));
+        if (Answer?.Invoke(dialog) is { } answer)
+        {
+            await dialog.CloseAsync(answer);
+        }
+
+        return DialogService.AnswerOf(await dialog.Result);
     }
 
     private async Task AlertCoreAsync(string title, Dictionary<string, object?> message, string? okText, Tone tone,

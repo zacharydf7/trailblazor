@@ -10,10 +10,16 @@
             <End><TbBadge Count="3" Tone="Tone.Neutral" Label="3 new" /></End>
         </TbNavLink>
         <TbNavGroup Text="Settings" Icon="ExampleIcons.Gear">
-            <TbNavLink Href="@Navigation.GetUriWithQueryParameter("menu", "profile")"
-                       Current="@(Page == "Profile")">Profile</TbNavLink>
-            <TbNavLink Href="@Navigation.GetUriWithQueryParameter("menu", "notifications")"
-                       Current="@(Page == "Notifications")">Notifications</TbNavLink>
+            <End><TbBadge Count="1" Tone="Tone.Neutral" Label="1 to review" /></End>
+            <ChildContent>
+                <TbNavLink Href="@Navigation.GetUriWithQueryParameter("menu", "profile")"
+                           Current="@(Page == "Profile")">Profile</TbNavLink>
+                <TbNavLink Href="@Navigation.GetUriWithQueryParameter("menu", "notifications")"
+                           Current="@(Page == "Notifications")">
+                    <ChildContent>Notifications</ChildContent>
+                    <End><TbBadge Count="1" Tone="Tone.Neutral" Label="1 to review" /></End>
+                </TbNavLink>
+            </ChildContent>
         </TbNavGroup>
     </TbNavMenu>
 </nav>

@@ -31,6 +31,7 @@ Familiar apps: the topics field of a GitHub repository, the recipient field of a
 - [x] Pasting text with separators or line breaks adds each part as a tag, and refused parts go back into the input, still separate, so adding them again checks each one on its own. If the field's separators are set to none, only the first refused part goes back. `TagInputTests.TagInput_ShouldAddEachPart_WhenAListIsPasted`, `TagInputTests.TagInput_ShouldCheckEachPutBackPartAgain_WhenTheyAreAddedAgain`, `TbTagInputTests.AddEvent_ShouldSplitTheTextAndPutBackTheRefusedParts_WhenItHoldsSeveralTags`
 - [x] Leaving the field adds what was typed, but switching to another window doesn't. `TagInputTests.TagInput_ShouldAddTheTypedText_WhenFocusLeavesTheField`, `TagInputTests.TagInput_ShouldKeepTheTypedText_WhenTheWholeWindowLosesFocus`
 - [x] Clicking a suggestion adds it as a tag, whole even when it holds a separator, and clears the typed text and the list. `TbTagInputSuggestionsTests.ChooseAsync_ShouldAddTheSuggestionAndDropTheList_WhenASuggestionIsChosen`, `TbTagInputSuggestionsTests.ChooseAsync_ShouldAddTheWholeSuggestion_WhenItHoldsASeparator`
+- [x] `Clearable` shows a button that removes every tag, says which were removed and moves focus to the input, where text not yet added stays. `TbTagInputTests.Clear_ShouldRemoveEveryTagSayWhichAndFocusTheInput_WhenTheClearButtonIsClicked`, `TagInputTests.TagInput_ShouldRemoveEveryTagAndKeepTheTypedText_WhenTheClearButtonIsClicked`
 
 ## Touch
 
@@ -62,7 +63,7 @@ Familiar apps: the topics field of a GitHub repository, the recipient field of a
 
 ## Telemetry
 
-- [x] With a `TelemetryName`, adding and removing tags count `add` and `remove`, in place of `change`. `FieldTelemetryTests.TagInput_ShouldCountAddAndRemoveButNotChange_WhenTheUserAddsAndRemovesATag`
+- [x] With a `TelemetryName`, adding and removing tags count `add` and `remove`, in place of `change`, and the clear button counts one `remove`. `FieldTelemetryTests.TagInput_ShouldCountAddAndRemoveButNotChange_WhenTheUserAddsAndRemovesATag`
 
 ## Not applicable
 

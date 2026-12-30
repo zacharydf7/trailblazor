@@ -293,13 +293,15 @@ public class FieldTelemetryTests : BunitContext
     [Fact]
     public async Task TagInput_ShouldCountAddAndRemoveButNotChange_WhenTheUserAddsAndRemovesATag()
     {
-        var cut = Render<TbTagInput>(tags => tags.Add(each => each.Label, "Tags")
+        var cut = Render<TbTagInput>(tags => tags.Add(each => each.Label, "Tags").Add(each => each.Clearable, true)
             .Add(each => each.TelemetryName, "trail-tags"));
 
         await cut.Tb().TagInput("Tags").AddAsync("muddy");
         await cut.Tb().TagInput("Tags").RemoveAsync("muddy");
+        await cut.Tb().TagInput("Tags").AddAsync("steep");
+        await cut.Tb().TagInput("Tags").ClearAsync();
 
-        Assert.Equal(["add", "remove"], _telemetry.Used("trail-tags").Select(use => use.Action));
+        Assert.Equal(["add", "remove", "add", "remove"], _telemetry.Used("trail-tags").Select(use => use.Action));
     }
 
     [Fact]

@@ -449,11 +449,12 @@ public class TbFormTests : BunitContext
         })));
         cut.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromText("notes", "notes.txt"));
         Assert.NotEmpty(cut.FindAll("[data-part=rejected]"));
+        var before = JSInterop.Invocations["clearPicker"].Count;
 
         await cut.InvokeAsync(() => cut.Instance.ResetAsync());
 
         Assert.Empty(cut.FindAll("[data-part=rejected]"));
-        Assert.Single(JSInterop.Invocations["clearPicker"]);
+        Assert.Equal(before + 1, JSInterop.Invocations["clearPicker"].Count);
     }
 
     [Fact]

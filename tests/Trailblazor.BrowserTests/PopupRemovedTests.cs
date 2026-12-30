@@ -41,4 +41,15 @@ public class PopupRemovedTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await Expect(page.Locator("output")).ToHaveTextAsync("opened removed closed");
     }
+
+    [Theory, MemberData(nameof(Modes))]
+    public async Task Cascader_ShouldReportItsClose_WhenItsChoiceRemovesIt(string browser, string mode)
+    {
+        var page = await OpenAsync(browser, $"/popup-removed?mode={mode}");
+        await page.Tb().Cascader("Trailhead").OpenAsync();
+
+        await page.GetByRole(AriaRole.Option, new() { Name = "River valley" }).ClickAsync();
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("opened removed closed");
+    }
 }

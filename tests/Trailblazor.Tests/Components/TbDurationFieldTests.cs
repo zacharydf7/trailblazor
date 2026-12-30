@@ -526,6 +526,32 @@ public class TbDurationFieldTests : BunitContext
         Assert.Equal(["change", "change", "change"], telemetry.Used("time-worked").Select(use => use.Action));
     }
 
+    [Fact]
+    public async Task Clear_ShouldEmptyTheField_WhenTheClearButtonIsClicked()
+    {
+        TimeSpan? value = new TimeSpan(1, 30, 0);
+        var cut = Render<TbDurationField<TimeSpan?>>(parameters => parameters.Add(field => field.Label, "Drive time")
+            .Add(field => field.Clearable, true).Add(field => field.Placeholder, "2 h 30 min")
+            .Bind(field => field.Value, value, next => value = next));
+        Assert.Equal("2 h 30 min", cut.Find("input").GetAttribute("placeholder"));
+
+        await cut.Find("[data-part=clear]").ClickAsync(new());
+
+        Assert.Null(value);
+        Assert.Null(cut.Tb().DurationField("Drive time").Error);
+        Assert.Empty(cut.FindAll("[data-part=clear]"));
+        JSInterop.VerifyFocusAsyncInvoke();
+    }
+
+    [Fact]
+    public void Render_ShouldThrow_WhenAClearableFieldsTypeIsNotNullable()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() =>
+            RenderField(TimeSpan.Zero, parameters => parameters.Add(field => field.Clearable, true)));
+
+        Assert.Contains("TimeSpan?", failure.Message);
+    }
+
     private IRenderedComponent<TbDurationField<TimeSpan>> RenderField(TimeSpan value,
         Action<ComponentParameterCollectionBuilder<TbDurationField<TimeSpan>>>? configure = null) =>
         Render<TbDurationField<TimeSpan>>(parameters =>

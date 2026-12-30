@@ -59,6 +59,20 @@ public class TagInputTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TagInput_ShouldRemoveEveryTagAndKeepTheTypedText_WhenTheClearButtonIsClicked(string browser)
+    {
+        var page = await OpenFeaturesAsync(browser);
+        var packing = page.Tb().TagInput("Packing list");
+        await packing.Input.PressSequentiallyAsync("Stove;Map");
+
+        await packing.ClearAsync();
+
+        await Expect(packing.Tags).ToHaveCountAsync(0);
+        await Expect(packing.Input).ToHaveValueAsync("Map");
+        await Expect(packing.Input).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task TagInput_ShouldAddTheTypedText_WhenFocusLeavesTheField(string browser)
     {
         var page = await OpenFeaturesAsync(browser);

@@ -278,6 +278,9 @@
   <data name="Cascader.NoResults" xml:space="preserve">
     <value>No hay coincidencias</value>
   </data>
+  <data name="Cascader.Empty" xml:space="preserve">
+    <value>No hay nada para elegir</value>
+  </data>
   <data name="Cascader.Clear" xml:space="preserve">
     <value>Borrar</value>
   </data>
@@ -659,6 +662,9 @@
   <data name="TimePicker.Open" xml:space="preserve">
     <value>Elegir una hora</value>
   </data>
+  <data name="TimePicker.Clear" xml:space="preserve">
+    <value>Borrar</value>
+  </data>
   <data name="DateTimePicker.Date" xml:space="preserve">
     <value>Fecha</value>
   </data>
@@ -997,6 +1003,9 @@
   </data>
   <data name="DurationField.AtMost" xml:space="preserve">
     <value>El valor de {0} debe ser como máximo {1}.</value>
+  </data>
+  <data name="DurationField.Clear" xml:space="preserve">
+    <value>Borrar</value>
   </data>
   <data name="DurationField.DaysShort" xml:space="preserve">
     <value>{0} d</value>
@@ -1641,7 +1650,10 @@
     <value>Se agregó {0}</value>
   </data>
   <data name="TagInput.Removed" xml:space="preserve">
-    <value>Se quitó {0}</value>
+    <value>Eliminado: {0}</value>
+  </data>
+  <data name="TagInput.Clear" xml:space="preserve">
+    <value>Borrar</value>
   </data>
   <data name="TagInput.Duplicate" xml:space="preserve">
     <value>Ya agregaste {0}.</value>

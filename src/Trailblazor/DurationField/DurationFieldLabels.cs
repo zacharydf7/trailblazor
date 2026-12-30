@@ -1,8 +1,8 @@
 namespace Trailblazor;
 
-/// <summary>The messages a <see cref="TbDurationField{TValue}"/> shows. The words for its units come from the app's
-/// strings, such as <see cref="TbStrings.DurationFieldHoursShort"/>, since they read the same in every duration field.
-/// </summary>
+/// <summary>The words a <see cref="TbDurationField{TValue}"/> shows and says to screen readers. The words for its units
+/// come from the app's strings, such as <see cref="TbStrings.DurationFieldHoursShort"/>, since they read the same in
+/// every duration field.</summary>
 public sealed record DurationFieldLabels
 {
     /// <summary>The message for text that isn't a duration, with <c>{0}</c> for the field's label and <c>{1}</c> for an
@@ -25,4 +25,8 @@ public sealed record DurationFieldLabels
     /// <c>Max</c> uses <see cref="Range"/>. Leave it null for the app's text for
     /// <see cref="TbStrings.DurationFieldAtMost"/>.</summary>
     public string? AtMost { get; init; }
+
+    /// <summary>The clear button's name. Leave it null for the app's text for
+    /// <see cref="TbStrings.DurationFieldClear"/>.</summary>
+    public string? Clear { get; init; }
 }

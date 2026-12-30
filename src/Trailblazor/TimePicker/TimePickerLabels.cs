@@ -19,4 +19,8 @@ public sealed record TimePickerLabels
     /// <summary>The name of the button that opens the list of times. Leave it null for the app's text for
     /// <see cref="TbStrings.TimePickerOpen"/>.</summary>
     public string? Open { get; init; }
+
+    /// <summary>The clear button's name. Leave it null for the app's text for <see cref="TbStrings.TimePickerClear"/>.
+    /// </summary>
+    public string? Clear { get; init; }
 }

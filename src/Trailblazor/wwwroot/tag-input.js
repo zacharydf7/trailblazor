@@ -287,8 +287,17 @@ export function createTagInput(input, listbox, events) {
         }
     };
 
+    // Safari doesn't focus a pressed button, so a press on the clear button would look like leaving the field and add
+    // what was typed as a tag.
+    const onPointerDown = event => {
+        if (event.target.closest('[data-part="clear"]')) {
+            event.preventDefault();
+        }
+    };
+
     field.addEventListener('keydown', onAnyKey, true);
     field.addEventListener('click', onClick);
+    field.addEventListener('mousedown', onPointerDown);
     input.addEventListener('keydown', onInputKey);
     input.addEventListener('paste', onPaste);
     input.addEventListener('blur', onLeave);
@@ -317,6 +326,7 @@ export function createTagInput(input, listbox, events) {
             field.removeEventListener('keydown', onTagKey);
             field.removeEventListener('keydown', onAnyKey, true);
             field.removeEventListener('click', onClick);
+            field.removeEventListener('mousedown', onPointerDown);
         },
     };
 }

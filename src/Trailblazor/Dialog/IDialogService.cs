@@ -87,7 +87,6 @@ public interface IDialogService
     Task<bool> ConfirmAsync(string title, RenderFragment message, string? confirmText = null,
         string? cancelText = null, Tone tone = Tone.Primary, string? telemetryName = null,
         DialogOptions? options = null);
-#pragma warning restore RS0026
 
     /// <summary>Asks a question with three answers, such as "Save", "Don't save" and "Cancel" when closing with unsaved
     /// changes, and returns true for <paramref name="confirmText"/>, false for <paramref name="denyText"/>, and null
@@ -100,8 +99,15 @@ public interface IDialogService
     Task<bool?> AskAsync(string title, string message, string confirmText, string denyText, string? cancelText = null,
         Tone tone = Tone.Primary, string? telemetryName = null, DialogOptions? options = null);
 
-    // The overloads differ in the message's type, so no call is ambiguous.
-#pragma warning disable RS0026
+    /// <summary>Asks a question with three answers, with the message as rich content, such as the name of the record
+    /// with unsaved changes in bold. Otherwise it works as the overload with a text message does; the content describes
+    /// the dialog to screen readers, so leave controls such as buttons and links out of it.</summary>
+    /// <exception cref="ArgumentException"><paramref name="title"/>, <paramref name="confirmText"/> or
+    /// <paramref name="denyText"/> is blank.</exception>
+    Task<bool?> AskAsync(string title, RenderFragment message, string confirmText, string denyText,
+        string? cancelText = null, Tone tone = Tone.Primary, string? telemetryName = null,
+        DialogOptions? options = null);
+
     /// <summary>Tells the user something with one button, the app's text for <see cref="TbStrings.DialogConfirm"/>
     /// ("OK") unless <paramref name="okText"/> says otherwise, and the tone's icon. Finishes when it closes. With a
     /// <paramref name="telemetryName"/>, it counts as <see cref="DialogOptions.TelemetryName"/> describes, in place of
@@ -120,6 +126,9 @@ public interface IDialogService
         string? telemetryName = null, DialogOptions? options = null);
 #pragma warning restore RS0026
 
+    // The overloads differ in the check's parameters, so only a call that passes a bare null for it is ambiguous.
+#pragma warning disable RS0026
+
     /// <summary>Asks for one line of text in a field named <paramref name="label"/>, starting from
     /// <paramref name="initial"/>, and returns the text, or null when it's canceled. Enter or the confirm button
     /// passes the text to <paramref name="validate"/>, when given; it returns a message to show under the field, which
@@ -134,6 +143,16 @@ public interface IDialogService
     Task<string?> PromptAsync(string title, string label, string? initial = null,
         Func<string, string?>? validate = null, string? confirmText = null, string? cancelText = null,
         string? telemetryName = null, DialogOptions? options = null);
+
+    /// <summary>Asks for one line of text with a check that takes time, such as asking a server whether a name is
+    /// taken. Enter or the confirm button runs <paramref name="validateAsync"/>, and the confirm button is busy until
+    /// it finishes. The token is canceled when the user edits the text or cancels the prompt meanwhile, and the check's
+    /// answer is then ignored. Otherwise it works as the overload whose check answers at once does.</summary>
+    /// <exception cref="ArgumentException"><paramref name="title"/> or <paramref name="label"/> is blank.</exception>
+    Task<string?> PromptAsync(string title, string label, string? initial,
+        Func<string, CancellationToken, Task<string?>> validateAsync, string? confirmText = null,
+        string? cancelText = null, string? telemetryName = null, DialogOptions? options = null);
+#pragma warning restore RS0026
 
     /// <summary>Cancels every open dialog, newest first, without asking them.</summary>
     Task CloseAllAsync();

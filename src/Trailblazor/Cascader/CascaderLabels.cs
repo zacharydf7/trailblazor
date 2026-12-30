@@ -15,6 +15,10 @@ public sealed record CascaderLabels
     /// <summary>Shown when no path matches what was typed, for <see cref="TbStrings.CascaderNoResults"/>.</summary>
     public string? NoResults { get; init; }
 
+    /// <summary>Shown in the first list when there are no choices, for <see cref="TbStrings.CascaderEmpty"/>. Set it to
+    /// something like "Loading regions…" while the choices load.</summary>
+    public string? Empty { get; init; }
+
     /// <summary>The clear button's name, for <see cref="TbStrings.CascaderClear"/>.</summary>
     public string? Clear { get; init; }
 }

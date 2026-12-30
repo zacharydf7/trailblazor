@@ -1,5 +1,5 @@
 <TbStack Gap="2">
-    <TbTimePicker TTime="TimeOnly" Label="Start time" @bind-Value="_start"
+    <TbTimePicker TTime="TimeOnly" Label="Start time" @bind-Value="_start" Clearable
                   HelperText="Type a time, or pick one from the list." />
     <output>@(_start is { } time ? $"Starting at {time:t}." : "No time chosen yet.")</output>
 </TbStack>

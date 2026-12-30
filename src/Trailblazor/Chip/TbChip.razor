@@ -59,6 +59,10 @@
     [Parameter]
     public Icon? Icon { get; set; }
 
+    /// <summary>An icon after the text, such as an info icon on a chip that opens details.</summary>
+    [Parameter]
+    public Icon? EndIcon { get; set; }
+
     /// <summary>Gives <see cref="Icon"/> a tone of its own, such as a red bell on a neutral chip. A filled chip
     /// ignores it, since another tone's color can't stand out from the fill. When null, the icon takes the chip's
     /// color.</summary>
@@ -142,7 +146,8 @@
                         data-part="icon" />
             }
             @* Kept on one line, since a line break after the span would end up in the chip's TextContent. *@
-            <span data-part="label" class="tb-chip__label">@ChildContent@(ChildContent is null ? Text : null)</span></text>;
+            <span data-part="label" class="tb-chip__label">@ChildContent@(ChildContent is null ? Text : null)</span>@if (EndIcon is { } endIcon)
+            {<TbIcon Icon="endIcon" Size="Size.Small" data-part="end-icon" />}</text>;
 
     /// <inheritdoc />
     protected override void OnAfterRender(bool firstRender) => Telemetry.Rendered(TelemetryName);

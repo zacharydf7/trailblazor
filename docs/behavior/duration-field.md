@@ -28,7 +28,9 @@ Familiar apps: the time worked in a timesheet such as Harvest or Toggl, the esti
 ## Pointer
 
 - [x] Clicking the label focuses the input. `TbFieldBase.razor`
+- [x] `Clearable` shows a button that empties the field and moves focus to it, and needs a `TimeSpan?`. `TbDurationFieldTests.Clear_ShouldEmptyTheField_WhenTheClearButtonIsClicked`, `TbDurationFieldTests.Render_ShouldThrow_WhenAClearableFieldsTypeIsNotNullable`
 - [x] Clicking anywhere in the box outside its controls focuses the input. `field-box.js`
+- [x] `Placeholder` shows in the empty input. `TbDurationFieldTests.Clear_ShouldEmptyTheField_WhenTheClearButtonIsClicked`
 
 ## Touch
 

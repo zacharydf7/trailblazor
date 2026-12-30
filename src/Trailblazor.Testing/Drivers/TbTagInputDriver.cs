@@ -40,6 +40,16 @@ public sealed class TbTagInputDriver : TbFieldDriver
         await button.ClickAsync(new MouseEventArgs { Detail = 1 });
     }
 
+    /// <summary>Removes every tag with the field's clear button, as a user does. A field that isn't <c>Clearable</c>, has
+    /// no tags, or is read-only or disabled has no clear button, so this throws.</summary>
+    public async Task ClearAsync()
+    {
+        var clear = _find().Closest(".tb-field")?.QuerySelector("[data-part=clear]") ?? throw new
+            InvalidOperationException("The tag input has no clear button; make it Clearable, add a tag first, and leave "
+                + "it editable.");
+        await clear.ClickAsync(new MouseEventArgs { Detail = 1 });
+    }
+
     /// <summary>The suggestions in the field's list, in order, from what was typed last.</summary>
     public IReadOnlyList<string> Suggestions => [.. Options().Select(Choices.NameOf)];
 

@@ -108,6 +108,10 @@ public partial class TbTagInput : IAsyncDisposable
     [Parameter]
     public Func<string, string?>? TagValidation { get; set; }
 
+    /// <summary>Shows a button that removes every tag. Text not yet added as a tag stays in the input.</summary>
+    [Parameter]
+    public bool Clearable { get; set; }
+
     /// <summary>Replaces the words the field says and shows, such as its hint and its messages.</summary>
     [Parameter]
     public TagInputLabels Labels { get; set; } = new();
@@ -116,7 +120,7 @@ public partial class TbTagInput : IAsyncDisposable
     [Parameter]
     public RenderFragment? Start { get; set; }
 
-    /// <summary>Content after the input, such as a unit or a button.</summary>
+    /// <summary>Content after the input, such as a unit or a button. It comes before the field's own buttons.</summary>
     [Parameter]
     public RenderFragment? End { get; set; }
 
@@ -435,16 +439,7 @@ public partial class TbTagInput : IAsyncDisposable
         _ids.RemoveAt(index);
         _idsFor = [.. tags];
         await SetValueAsync(tags, edit: ValueEdit.Uncounted);
-        Announcer.Polite(Format(Labels.Removed ?? Localizer[TbStrings.TagInputRemoved], tag));
-        // The removed tag can be suggested again: an open list searches again, and a closed one when it next opens.
-        if (_listOpen && Runner.Searched)
-        {
-            await SearchAsync();
-        }
-        else
-        {
-            _runner?.Clear();
-        }
+        await RemovedAsync(tag);
 
         // -1 is the input, which takes focus when no tag is left in that direction.
         _focusAfter = focus switch
@@ -454,6 +449,32 @@ public partial class TbTagInput : IAsyncDisposable
             _ => -1,
         };
         StateHasChanged();
+    }
+
+    private async Task RemovedAsync(string tags)
+    {
+        Announcer.Polite(Format(Labels.Removed ?? Localizer[TbStrings.TagInputRemoved], tags));
+        // A removed tag can be suggested again: an open list searches again, and a closed one when it next opens.
+        if (_listOpen && Runner.Searched)
+        {
+            await SearchAsync();
+        }
+        else
+        {
+            _runner?.Clear();
+        }
+    }
+
+    private async Task ClearAsync()
+    {
+        var removed = string.Join(", ", Tags);
+        _ids.Clear();
+        _idsFor = [];
+        // The button goes away with the tags, so focus moves to the input instead of the page.
+        _focusAfter = -1;
+        Telemetry.Used(TelemetryName, "remove");
+        await SetValueAsync([], edit: ValueEdit.Uncounted);
+        await RemovedAsync(removed);
     }
 
     /// <inheritdoc />

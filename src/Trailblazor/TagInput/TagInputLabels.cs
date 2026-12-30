@@ -15,9 +15,13 @@ public sealed record TagInputLabels
     /// <see cref="TbStrings.TagInputAdded"/>.</summary>
     public string? Added { get; init; }
 
-    /// <summary>Read out when a tag is removed, with <c>{0}</c> for the tag. Leave it null for the app's text for
-    /// <see cref="TbStrings.TagInputRemoved"/>.</summary>
+    /// <summary>Read out when a tag is removed, with <c>{0}</c> for the tag, or for every tag the clear button removed.
+    /// Leave it null for the app's text for <see cref="TbStrings.TagInputRemoved"/>.</summary>
     public string? Removed { get; init; }
+
+    /// <summary>The clear button's name. Leave it null for the app's text for <see cref="TbStrings.TagInputClear"/>.
+    /// </summary>
+    public string? Clear { get; init; }
 
     /// <summary>Shown when the typed tag is already there, with <c>{0}</c> for the tag. Leave it null for the app's
     /// text for <see cref="TbStrings.TagInputDuplicate"/>.</summary>

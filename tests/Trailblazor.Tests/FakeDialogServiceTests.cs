@@ -461,6 +461,33 @@ public class FakeDialogServiceTests : BunitContext
     }
 
     [Fact]
+    public async Task AnswerPrompt_ShouldWaitForTheCheck_WhenTheCheckTakesTime()
+    {
+        var dialogs = Services.GetRequiredService<FakeDialogService>();
+        dialogs.AnswerPrompt = _ => "Oxbow";
+        var check = new TaskCompletionSource<string?>();
+
+        var taken = dialogs.PromptAsync("Rename trail", "Name", null, (_, _) => check.Task);
+        Assert.False(taken.IsCompleted);
+        check.SetResult("That name is taken.");
+
+        var refused = await Assert.ThrowsAsync<InvalidOperationException>(() => taken);
+        Assert.Contains("That name is taken.", refused.Message);
+        Assert.Equal("Oxbow", await dialogs.PromptAsync("Rename trail", "Name", null,
+            (_, _) => Task.FromResult<string?>(null)));
+    }
+
+    [Fact]
+    public async Task AskAsync_ShouldReturnTheAnswer_WhenItsMessageIsContent()
+    {
+        var dialogs = Services.GetRequiredService<FakeDialogService>();
+        dialogs.Answer = _ => false;
+
+        Assert.False(await dialogs.AskAsync("Leave the page?", message => message.AddContent(0, "Oxbow has changes."),
+            "Save", "Don't save"));
+    }
+
+    [Fact]
     public async Task AnswerPrompt_ShouldThrowNamingTheMessage_WhenTheCheckRefusesTheText()
     {
         var dialogs = Services.GetRequiredService<FakeDialogService>();

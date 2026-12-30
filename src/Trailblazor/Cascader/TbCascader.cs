@@ -23,6 +23,11 @@ public partial class TbCascader<[DynamicallyAccessedMembers(DynamicallyAccessedM
     private IReadOnlyList<CascaderItem<TValue>>? _shownItems;
     private string _shownPathText = "";
     private int _handled;
+    private bool _open;
+    private bool _lastOpen;
+    private bool _openFromParent;
+    // The opens and closes the script reported whose OpenChanged has finished, shown as data-open-commits.
+    private int _openCommits;
     private IJSObjectReference? _handle;
     private DotNetObjectReference<CascaderEvents>? _events;
     private bool _disposed;
@@ -70,6 +75,16 @@ public partial class TbCascader<[DynamicallyAccessedMembers(DynamicallyAccessedM
     /// <summary>Shows a button that clears the field.</summary>
     [Parameter]
     public bool Clearable { get; set; }
+
+    /// <summary>Whether the lists are open. Bind it with <c>@bind-Open</c> to open or close them from code, or to load
+    /// the choices when they open.</summary>
+    [Parameter]
+    public bool Open { get; set; }
+
+    /// <summary>Raised when the user opens or closes the lists, or when they can't open as asked because the field is
+    /// disabled or read only.</summary>
+    [Parameter]
+    public EventCallback<bool> OpenChanged { get; set; }
 
     /// <summary>The words it shows and says, in place of the app's text for the <see cref="TbStrings"/> keys.
     /// </summary>
@@ -144,40 +159,67 @@ public partial class TbCascader<[DynamicallyAccessedMembers(DynamicallyAccessedM
         }
 
         _shownPathText = PathText(Value);
+
+        // Only a new value from the parent opens or closes the lists, as in TbSelect.
+        if (Open != _lastOpen)
+        {
+            _lastOpen = Open;
+            if (Open != _open)
+            {
+                _open = Open;
+                _openFromParent = true;
+            }
+        }
     }
 
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         await base.OnAfterRenderAsync(firstRender);
-        if (!firstRender)
-        {
-            return;
-        }
-
         try
         {
-            var module = await Modules.ImportAsync("./_content/Trailblazor/cascader.js");
-            if (_disposed)
+            if (firstRender)
             {
-                return;
+                await AttachAsync();
             }
 
-            _events = DotNetObjectReference.Create(
-                new CascaderEvents(DispatchExceptionAsync, OnToggleAsync, OpenFromKeysAsync));
-            var handle = await module.InvokeAsync<IJSObjectReference?>("createCascader", _input, _popup, _events);
-            if (_disposed && handle is not null)
+            if (_handle is not null && _openFromParent)
             {
-                await handle.DisposeHandleAsync();
-                return;
+                _openFromParent = false;
+                // A disabled or read-only field stays closed, and the parent hears so.
+                var opened = await _handle.InvokeAsync<bool>("setOpen", _open);
+                if (opened != _open)
+                {
+                    _open = opened;
+                    await OpenChanged.InvokeAsync(opened);
+                    StateHasChanged();
+                }
             }
-
-            _handle = handle;
         }
         catch (JSDisconnectedException)
         {
             // The circuit is gone, and the field went with it.
         }
+    }
+
+    private async Task AttachAsync()
+    {
+        var module = await Modules.ImportAsync("./_content/Trailblazor/cascader.js");
+        if (_disposed)
+        {
+            return;
+        }
+
+        _events = DotNetObjectReference.Create(
+            new CascaderEvents(DispatchExceptionAsync, OnToggleAsync, OpenFromKeysAsync, () => InputId));
+        var handle = await module.InvokeAsync<IJSObjectReference?>("createCascader", _input, _popup, _events);
+        if (_disposed && handle is not null)
+        {
+            await handle.DisposeHandleAsync();
+            return;
+        }
+
+        _handle = handle;
     }
 
     private protected override bool SameValue(TValue? value, TValue? other) =>
@@ -395,14 +437,27 @@ public partial class TbCascader<[DynamicallyAccessedMembers(DynamicallyAccessedM
         return Task.CompletedTask;
     }
 
-    private Task OnToggleAsync(bool open)
+    // Each report is counted in finally, after the app's callback, since the script shows the lists before it runs.
+    private async Task OnToggleAsync(bool open)
     {
-        if (!open)
+        try
         {
-            _announcedCount = null;
-        }
+            if (!open)
+            {
+                _announcedCount = null;
+            }
 
-        return Task.CompletedTask;
+            if (open != _open)
+            {
+                _open = open;
+                await OpenChanged.InvokeAsync(open);
+            }
+        }
+        finally
+        {
+            _openCommits++;
+            StateHasChanged();
+        }
     }
 
     /// <inheritdoc />

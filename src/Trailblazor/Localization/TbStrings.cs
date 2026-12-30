@@ -307,6 +307,9 @@ public static class TbStrings
     /// <summary>"No matches": shown when no path matches what was typed in a cascader.</summary>
     public const string CascaderNoResults = "Cascader.NoResults";
 
+    /// <summary>"Nothing to choose from": shown in a cascader's first list when it has no choices.</summary>
+    public const string CascaderEmpty = "Cascader.Empty";
+
     /// <summary>"Clear": names a cascader's clear button.</summary>
     public const string CascaderClear = "Cascader.Clear";
 
@@ -686,6 +689,9 @@ public static class TbStrings
     /// times.</summary>
     public const string TimePickerOpen = "TimePicker.Open";
 
+    /// <summary>"Clear": names a time picker's button that clears the time.</summary>
+    public const string TimePickerClear = "TimePicker.Clear";
+
     /// <summary>"Date": names a date-time picker's date box.</summary>
     public const string DateTimePickerDate = "DateTimePicker.Date";
 
@@ -822,12 +828,12 @@ public static class TbStrings
     /// <summary>"Extra large": the Resize menu's item for <see cref="DialogSize.ExtraLarge"/>.</summary>
     public const string DialogSizeExtraLarge = "Dialog.Size.ExtraLarge";
 
-    /// <summary>"OK": the confirm button of both <c>ConfirmAsync</c> overloads, both <c>AlertAsync</c> overloads and
-    /// <see cref="IDialogService.PromptAsync"/>.</summary>
+    /// <summary>"OK": the confirm button of a dialog from <c>IDialogService</c>'s <c>ConfirmAsync</c>, <c>AlertAsync</c>
+    /// or <c>PromptAsync</c>.</summary>
     public const string DialogConfirm = "Dialog.Confirm";
 
-    /// <summary>"Cancel": the cancel button of both <c>ConfirmAsync</c> overloads,
-    /// <see cref="IDialogService.AskAsync"/> and <see cref="IDialogService.PromptAsync"/>.</summary>
+    /// <summary>"Cancel": the cancel button of a dialog from <c>IDialogService</c>'s <c>ConfirmAsync</c>,
+    /// <c>AskAsync</c> or <c>PromptAsync</c>.</summary>
     public const string DialogCancel = "Dialog.Cancel";
 
     /// <summary>"{0} isn't valid.": shown when a field's text can't be read as its type; {0} is the field's label.
@@ -1035,6 +1041,9 @@ public static class TbStrings
 
     /// <summary>"{0} must be at most {1}.": shown for a duration above the maximum, {1}.</summary>
     public const string DurationFieldAtMost = "DurationField.AtMost";
+
+    /// <summary>"Clear": names the button that empties a duration field.</summary>
+    public const string DurationFieldClear = "DurationField.Clear";
 
     /// <summary>"{0} d": a number of days as a duration field shows it; {0} is how many.</summary>
     public const string DurationFieldDaysShort = "DurationField.DaysShort";
@@ -1725,8 +1734,12 @@ public static class TbStrings
     /// <summary>"{0} added": announced when a tag is added; {0} is the tag.</summary>
     public const string TagInputAdded = "TagInput.Added";
 
-    /// <summary>"{0} removed": announced when a tag is removed; {0} is the tag.</summary>
+    /// <summary>"{0} removed": announced when a tag is removed; {0} is the tag, or every tag its clear button removed.
+    /// </summary>
     public const string TagInputRemoved = "TagInput.Removed";
+
+    /// <summary>"Clear": names a tag input's button that removes every tag.</summary>
+    public const string TagInputClear = "TagInput.Clear";
 
     /// <summary>"{0} is already added.": shown when the typed tag is already there; {0} is the tag.</summary>
     public const string TagInputDuplicate = "TagInput.Duplicate";
@@ -3297,6 +3310,7 @@ public static class TbStrings
         [CascaderMore] = "{0}, more choices",
         [CascaderResults] = "Results: {0}",
         [CascaderNoResults] = "No matches",
+        [CascaderEmpty] = "Nothing to choose from",
         [CascaderClear] = "Clear",
         [MentionInputSuggestions] = "Suggestions: {0}",
         [MentionInputSearchFailed] = "Couldn't load suggestions.",
@@ -3412,6 +3426,7 @@ public static class TbStrings
         [TimePickerAtLeast] = "Choose {0} or later.",
         [TimePickerAtMost] = "Choose {0} or earlier.",
         [TimePickerOpen] = "Choose a time",
+        [TimePickerClear] = "Clear",
         [DateTimePickerDate] = "Date",
         [DateTimePickerTime] = "Time",
         [DateTimePickerOutOfRange] = "Choose a date and time from {0} to {1}.",
@@ -3516,6 +3531,7 @@ public static class TbStrings
         [DurationFieldRange] = "{0} must be from {1} to {2}.",
         [DurationFieldAtLeast] = "{0} must be at least {1}.",
         [DurationFieldAtMost] = "{0} must be at most {1}.",
+        [DurationFieldClear] = "Clear",
         [DurationFieldDaysShort] = "{0} d",
         [DurationFieldHoursShort] = "{0} h",
         [DurationFieldMinutesShort] = "{0} min",
@@ -3709,6 +3725,7 @@ public static class TbStrings
         [TagInputRemove] = "Remove {0}",
         [TagInputAdded] = "{0} added",
         [TagInputRemoved] = "{0} removed",
+        [TagInputClear] = "Clear",
         [TagInputDuplicate] = "{0} is already added.",
         [TagInputTooMany] = "You can add up to {0} tags.",
         [TagInputTooManyOne] = "You can add only one tag.",

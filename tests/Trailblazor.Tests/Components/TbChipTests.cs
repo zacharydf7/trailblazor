@@ -37,6 +37,17 @@ public class TbChipTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldPutTheEndIconAfterTheText_WhenGivenOne()
+    {
+        var cut = Render<TbChip>(parameters => parameters.Add(chip => chip.Text, "Approved")
+            .Add(chip => chip.EndIcon, BuiltInIcons.Info).Add(chip => chip.OnClick, () => { }));
+
+        Assert.Equal(["label", "end-icon"],
+            cut.Find("[data-part=action]").Children.Select(part => part.GetAttribute("data-part")));
+        Assert.Equal("Approved", cut.Find(".tb-chip").TextContent);
+    }
+
+    [Fact]
     public void Render_ShouldCallNoScript_WhenTheChipCanBeRemoved()
     {
         Render<TbChip>(parameters => parameters.Add(chip => chip.Text, "Invoices")

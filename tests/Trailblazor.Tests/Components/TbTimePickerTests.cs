@@ -322,6 +322,47 @@ public class TbTimePickerTests : BunitContext
         Assert.Contains("DateTime", failure.Message);
     }
 
+    [Fact]
+    public async Task Clear_ShouldEmptyTheTime_WhenTheClearButtonIsClicked()
+    {
+        var cut = RenderPicker(new TimeOnly(8, 30), parameters => parameters.Add(picker => picker.Clearable, true));
+        var clear = cut.Find("[data-part=clear]");
+        Assert.Equal("Clear", clear.GetAttribute("aria-label"));
+        Assert.Equal("Start time", cut.Find($"[id='{clear.GetAttribute("aria-describedby")}']").TextContent.Trim());
+
+        await clear.ClickAsync(new());
+
+        Assert.Equal([null], _changes);
+        Assert.Equal("", cut.Find("input").GetAttribute("value") ?? "");
+        Assert.Empty(cut.FindAll("[data-part=clear]"));
+        JSInterop.VerifyFocusAsyncInvoke();
+    }
+
+    [Fact]
+    public async Task Clear_ShouldEmptyTheBox_WhenItsTextIsNoTime()
+    {
+        var cut = RenderPicker(null, parameters => parameters.Add(picker => picker.Clearable, true));
+        await cut.Find("input").ChangeAsync(new ChangeEventArgs { Value = "noonish" });
+
+        await cut.Find("[data-part=clear]").ClickAsync(new());
+
+        Assert.Equal("", cut.Find("input").GetAttribute("value") ?? "");
+        Assert.Empty(cut.FindAll("[data-part=error]"));
+    }
+
+    [Theory]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(false, false, true)]
+    public void Render_ShouldShowNoClearButton_WhenTheTimeCantBeCleared(bool disabled, bool readOnly, bool empty)
+    {
+        var cut = RenderPicker(empty ? null : new TimeOnly(8, 30), parameters => parameters
+            .Add(picker => picker.Clearable, true).Add(picker => picker.Disabled, disabled)
+            .Add(picker => picker.ReadOnly, readOnly));
+
+        Assert.Empty(cut.FindAll("[data-part=clear]"));
+    }
+
     // Newer ICU versions write a narrow no-break space before AM and PM.
     private static string ErrorText(IRenderedComponent<IComponent> cut) =>
         Plain(cut.Find("[data-part=error]").TextContent.Trim());

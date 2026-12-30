@@ -17,6 +17,8 @@ export function createCascader(input, popup, events) {
     let active = null;
     // The level whose list the keys asked to open, which the server draws after the click.
     let opening = null;
+    // Set from the lists' close until their toggle event, which reports it.
+    let closing = false;
 
     const isOpen = () => popup.matches(':popover-open');
     const choosable = '[role="option"]:not([aria-disabled="true"])';
@@ -62,13 +64,13 @@ export function createCascader(input, popup, events) {
         document.addEventListener('keydown', onDocumentKeyDown, true);
         position = createAnchoredPosition(popup, control, { side: 'Bottom', align: 'Start', offset: 4 });
         input.setAttribute('aria-expanded', 'true');
-        callDotNet(events, 'OnToggle', true);
     };
     const close = () => {
         if (!isOpen()) {
             return;
         }
 
+        closing = true;
         popup.hidePopover();
         document.removeEventListener('pointerdown', onDocumentPointerDown, true);
         document.removeEventListener('keydown', onDocumentKeyDown, true);
@@ -77,7 +79,12 @@ export function createCascader(input, popup, events) {
         opening = null;
         setActive(null);
         input.setAttribute('aria-expanded', 'false');
-        callDotNet(events, 'OnToggle', false);
+    };
+    // The browser sends toggle a task after a choice closes the lists, so the app has the choice before it hears of the
+    // close.
+    const onToggle = event => {
+        closing = false;
+        callDotNet(events, 'OnToggle', event.newState === 'open');
     };
     const move = step => {
         const list = optionsIn(listOf(active) ?? popup.querySelector('[role="listbox"]'));
@@ -245,6 +252,7 @@ export function createCascader(input, popup, events) {
     input.addEventListener('keydown', onKeyDown);
     control.addEventListener('click', onControlClick);
     input.addEventListener('focusout', onFocusOut);
+    popup.addEventListener('toggle', onToggle);
     popup.addEventListener('pointerdown', onPopupPointerDown);
     popup.addEventListener('click', onPopupClick);
     popup.addEventListener('pointermove', onPopupPointerMove);
@@ -252,13 +260,29 @@ export function createCascader(input, popup, events) {
     input.dataset.ready = '';
 
     return {
+        // Opens or closes the lists for the app, and says whether they're open now.
+        setOpen(value) {
+            if (value) {
+                open();
+            } else {
+                close();
+            }
+
+            return isOpen();
+        },
         dispose() {
+            // In WebAssembly, a cascader that its choice removes is gone before its toggle event.
+            if (closing) {
+                callDotNet(events, 'OnToggle', false);
+            }
+
             close();
             observer.disconnect();
             input.removeEventListener('input', onInput);
             input.removeEventListener('keydown', onKeyDown);
             control.removeEventListener('click', onControlClick);
             input.removeEventListener('focusout', onFocusOut);
+            popup.removeEventListener('toggle', onToggle);
             popup.removeEventListener('pointerdown', onPopupPointerDown);
             popup.removeEventListener('click', onPopupClick);
             popup.removeEventListener('pointermove', onPopupPointerMove);

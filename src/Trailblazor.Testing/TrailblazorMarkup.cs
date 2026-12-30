@@ -97,7 +97,7 @@ public sealed class TrailblazorMarkup
             [typeof(TbMentionInputDriver)] = (".tb-mention-input__input",
                 (markup, find) => new TbMentionInputDriver(find, markup._findAll, markup._scripts)),
             [typeof(TbCascaderDriver)] = (".tb-cascader input[data-part=input]",
-                (markup, find) => new TbCascaderDriver(find, markup._findAll)),
+                (markup, find) => new TbCascaderDriver(find, markup._findAll, markup._scripts)),
             [typeof(TbColorPickerDriver)] = (".tb-color-picker input[data-part=input]",
                 (_, find) => new TbColorPickerDriver(find)),
             [typeof(TbFileUploadDriver)] = (".tb-file-upload input[type=file][data-part=input]",
@@ -405,7 +405,7 @@ public sealed class TrailblazorMarkup
 
     /// <summary>The <c>TbCascader</c> with this label, or with this <c>AriaLabel</c> when it has no label.</summary>
     public TbCascaderDriver Cascader(string label) =>
-        new(() => Field(label, ".tb-cascader input[data-part=input]"), _findAll);
+        new(() => Field(label, ".tb-cascader input[data-part=input]"), _findAll, _scripts);
 
     /// <summary>The <c>TbCascader</c> that <paramref name="field"/> finds, as for
     /// <see cref="TextField(Func{IElement})"/>.</summary>

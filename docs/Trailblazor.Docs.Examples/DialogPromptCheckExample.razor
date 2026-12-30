@@ -1,0 +1,19 @@
+@inject IDialogService Dialogs
+
+<TbStack Row Gap="2" Align="Align.Center" Wrap>
+    <TbText As="TextElement.Span">@_name</TbText>
+    <TbButton Variant="Variant.Outlined" OnClick="RenameAsync">Choose another name</TbButton>
+</TbStack>
+
+@code {
+    private string _name = "Cedar Flats";
+
+    private async Task RenameAsync() =>
+        _name = await Dialogs.PromptAsync("Rename trail", "Name", _name, CheckAsync, "Rename") ?? _name;
+
+    private static async Task<string?> CheckAsync(string name, CancellationToken cancellationToken)
+    {
+        await Task.Delay(800, cancellationToken); // Stands in for a request to your server.
+        return name == "Pine Hollow" ? "Another trail has this name." : null;
+    }
+}

@@ -8,7 +8,8 @@ namespace Trailblazor;
 internal static class DialogButtons
 {
     public static void Add(RenderTreeBuilder builder, int sequence, object receiver, string text, Variant variant,
-        Tone tone, Func<Task> onClick, string? part = null, IReadOnlyDictionary<string, object>? attributes = null)
+        Tone tone, Func<Task> onClick, string? part = null, IReadOnlyDictionary<string, object>? attributes = null,
+        bool loading = false)
     {
         builder.OpenComponent<TbButton>(sequence);
         builder.AddMultipleAttributes(sequence, attributes);
@@ -19,6 +20,7 @@ internal static class DialogButtons
         builder.AddComponentParameter(sequence + 4, nameof(TbButton.ChildContent),
             (RenderFragment)(content => content.AddContent(0, text)));
         builder.AddAttribute(sequence + 5, "data-part", part);
+        builder.AddComponentParameter(sequence + 6, nameof(TbButton.Loading), loading);
         builder.CloseComponent();
     }
 }

@@ -265,7 +265,7 @@ public class TbCascaderTests : BunitContext
         _value = "tor";
         var cut = RenderPlaces(parameters => parameters.Add(field => field.Clearable, true));
 
-        await cut.Find("[data-part=clear]").ClickAsync(new());
+        await cut.Tb().Cascader("Place").ClearAsync();
 
         Assert.Equal((null, ""), (_value, cut.Find("input").GetAttribute("value")));
         Assert.Single(cut.FindAll("[data-part=column]"));
@@ -346,15 +346,66 @@ public class TbCascaderTests : BunitContext
         Assert.Equal("", cut.Find("input").GetAttribute("value"));
     }
 
+    [Theory]
+    [InlineData(null, "Nothing to choose from")]
+    [InlineData("Loading places…", "Loading places…")]
+    public void Render_ShouldSayThereIsNothingToChooseFrom_WhenItHasNoItems(string? empty, string expected)
+    {
+        var cut = RenderPlaces(parameters => parameters.Add(field => field.Labels, new CascaderLabels { Empty = empty }),
+            []);
+
+        var status = cut.Find("[data-part=status]");
+        Assert.Equal(expected, status.TextContent.Trim());
+        Assert.Equal(status.Id, cut.Find("[data-part=column]").GetAttribute("aria-describedby"));
+    }
+
+    [Fact]
+    public async Task Helper_ShouldChooseAmongTheChoicesTheAppLoads_WhenTheyLoadAsTheListsOpen()
+    {
+        var opened = new List<bool>();
+        IRenderedComponent<TbCascader<string>> cut = null!;
+        cut = RenderPlaces(parameters => parameters.Add(field => field.OpenChanged, (bool open) =>
+        {
+            opened.Add(open);
+            cut.Render(loaded => loaded.Add(field => field.Items, Places));
+        }), []);
+
+        await cut.Tb().Cascader("Place").ChooseAsync("Japan", "Kyoto");
+
+        Assert.Equal("kyo", _value);
+        Assert.Equal([true, false], opened);
+        Assert.False(cut.Tb().Cascader("Place").IsOpen);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Open_ShouldOpenTheListsAndReportTheOnesThatStayClosed_WhenTheParentSetsIt(bool opens)
+    {
+        var handle = JSInterop.SetupModule("./_content/Trailblazor/cascader.js")
+            .SetupModule("createCascader", _ => true);
+        handle.Setup<bool>("setOpen", _ => true).SetResult(opens);
+        var opened = new List<bool>();
+        var cut = RenderPlaces(parameters => parameters.Add(field => field.OpenChanged, (bool open) => opened.Add(open)));
+        Assert.Empty(handle.Invocations["setOpen"]);
+
+        cut.Render(parameters => parameters.Add(field => field.Open, true));
+        cut.Render(parameters => parameters.Add(field => field.Open, true));
+
+        Assert.Equal([true], handle.Invocations["setOpen"].Select(call => call.Arguments[0]));
+        Assert.Equal(opens ? [] : [false], opened);
+        Assert.Equal(opens, cut.Tb().Cascader("Place").IsOpen);
+    }
+
     private static AngleSharp.Dom.IElement Option(IRenderedComponent<TbCascader<string>> cut, int level, string text) =>
         cut.FindAll($"[data-part=column][data-level='{level}'] [role=option]")
             .Single(option => option.QuerySelector(".tb-cascader__text")!.TextContent == text);
 
     private IRenderedComponent<TbCascader<string>> RenderPlaces(
-        Action<ComponentParameterCollectionBuilder<TbCascader<string>>>? configure = null) =>
-        Render<TbCascader<string>>(parameters =>
+        Action<ComponentParameterCollectionBuilder<TbCascader<string>>>? configure = null,
+        CascaderItem<string>[]? items = null) => Render<TbCascader<string>>(parameters =>
         {
-            parameters.Add(field => field.Label, "Place").Add(field => field.Items, Places)
+            parameters.Add(field => field.Label, "Place").Add(field => field.Items, items ?? Places)
                 .Add(field => field.Value, _value).Add(field => field.ValueChanged, (string value) => _value = value);
             configure?.Invoke(parameters);
         });

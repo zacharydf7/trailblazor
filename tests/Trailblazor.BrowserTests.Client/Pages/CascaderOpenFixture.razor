@@ -1,0 +1,19 @@
+@page "/fixtures/cascader-open"
+
+@* A cascader that a button opens, whose choices load as its lists open. *@
+<TbButton OnClick="() => _open = !_open">Pick a trailhead</TbButton>
+<TbCascader TValue="string" @bind-Value="_trailhead" @bind-Open="_open" @bind-Open:after="LoadAsync" Label="Trailhead"
+            Items="_regions" />
+<output>@(_open ? "open" : "closed")</output>
+
+@code {
+    private IReadOnlyList<CascaderItem<string>> _regions = [];
+    private string? _trailhead;
+    private bool _open;
+
+    private async Task LoadAsync()
+    {
+        await Task.Delay(300);
+        _regions = [new("North ridge", "north") { Children = [new("Pine Hollow", "pine")] }, new("River valley", "river")];
+    }
+}

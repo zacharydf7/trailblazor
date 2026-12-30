@@ -453,7 +453,7 @@ public sealed class DialogReference<TResult> : DialogReference
 
     /// <summary>Closes the dialog as confirmed, with <paramref name="value"/> as its result. Does nothing once it has
     /// closed. Closing a confirm with false answers it no, as canceling it does, and so does a dialog awaited with
-    /// <see cref="IDialogService.ShowAsync{TDialog}"/>; a question from <see cref="IDialogService.AskAsync"/> closed
+    /// <see cref="IDialogService.ShowAsync{TDialog}"/>; a question from <c>IDialogService.AskAsync</c> closed
     /// with false is denied rather than canceled.</summary>
     public Task CloseAsync(TResult value) => CloseAsync(true, value);
 

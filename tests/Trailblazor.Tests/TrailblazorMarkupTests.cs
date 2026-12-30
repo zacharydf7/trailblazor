@@ -1802,6 +1802,21 @@ public class TrailblazorMarkupTests : BunitContext
         Assert.Equal([true, false], heard);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Cascader_ShouldReportItsClose_WhenTheChoiceRemovesOrReplacesTheCascader(bool replaced)
+    {
+        var heard = new List<bool>();
+        var cut = Render<RemovableCascader>(parameters => parameters.Add(row => row.OpenChanged, heard.Add)
+            .Add(row => row.Replaced, replaced));
+
+        await cut.Tb().Cascader("Size").ChooseAsync("Small");
+
+        Assert.Equal(replaced ? 1 : 0, cut.FindComponents<TbCascader<string>>().Count);
+        Assert.Equal([true, false], heard);
+    }
+
     [Fact]
     public async Task Menu_ShouldReadAndChooseItsItems_WhenItAttachesOnFirstUse()
     {
@@ -2043,6 +2058,37 @@ public class TrailblazorMarkupTests : BunitContext
             builder.AddAttribute(2, nameof(TbSelect<>.Items), new[] { "Small", "Large" });
             builder.AddAttribute(3, nameof(TbSelect<>.OpenChanged), OpenChanged);
             builder.AddAttribute(4, nameof(TbSelect<>.ValueChanged),
+                EventCallback.Factory.Create<string?>(this, () => _removed = true));
+            builder.CloseComponent();
+        }
+    }
+
+    // A cascader that its first choice removes, or replaces with another of the same name.
+    private sealed class RemovableCascader : ComponentBase
+    {
+        private static readonly CascaderItem<string>[] Sizes = [new("Small", "small"), new("Large", "large")];
+
+        private bool _removed;
+
+        [Parameter]
+        public bool Replaced { get; set; }
+
+        [Parameter]
+        public EventCallback<bool> OpenChanged { get; set; }
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            if (_removed && !Replaced)
+            {
+                return;
+            }
+
+            builder.OpenComponent<TbCascader<string>>(0);
+            builder.SetKey(_removed);
+            builder.AddAttribute(1, nameof(TbCascader<>.Label), "Size");
+            builder.AddAttribute(2, nameof(TbCascader<>.Items), Sizes);
+            builder.AddAttribute(3, nameof(TbCascader<>.OpenChanged), OpenChanged);
+            builder.AddAttribute(4, nameof(TbCascader<>.ValueChanged),
                 EventCallback.Factory.Create<string?>(this, () => _removed = true));
             builder.CloseComponent();
         }

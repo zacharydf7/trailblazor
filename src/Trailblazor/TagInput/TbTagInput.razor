@@ -78,4 +78,10 @@
             }
         </div>
     }
-</text>, Start, End)
+</text>, Start, Joined(End, Clearable && Editable && Tags.Count > 0 ? ClearButton : null))
+
+@code {
+    private RenderFragment ClearButton =>
+        @<TbIconButton Icon="BuiltInIcons.Close" AriaLabel="@(Labels.Clear ?? Localizer[TbStrings.TagInputClear])"
+                       aria-describedby="@ClearDescribedBy" Size="Size.Small" OnClick="ClearAsync" data-part="clear" />;
+}

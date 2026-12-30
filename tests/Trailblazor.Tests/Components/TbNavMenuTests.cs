@@ -504,6 +504,17 @@ public class TbNavMenuTests : BunitContext
         };
     }
 
+    [Fact]
+    public void Group_ShouldHoldItsEndContentInItsButton_WhenGivenEnd()
+    {
+        var cut = Render<TbNavMenu>(parameters => parameters.AddChildContent<TbNavGroup>(group => group
+            .Add(g => g.Text, "Approvals").Add(g => g.End, "3 waiting")));
+
+        Assert.Equal("Approvals", cut.Find("[data-part=group-toggle] [data-part=label]").TextContent);
+        Assert.Equal("3 waiting", cut.Find("[data-part=group-toggle] [data-part=end]").TextContent);
+        Assert.False(cut.Tb().NavMenu().IsExpanded("Approvals"));
+    }
+
     private BunitJSModuleInterop SetUpPopups()
     {
         var handle = JSInterop.SetupModule("./_content/Trailblazor/popover.js").SetupModule("createPopover", _ => true);

@@ -8910,10 +8910,6 @@
         background: var(--tb-color-neutral-subtle);
     }
 
-    .tb-cascader__status {
-        color: var(--tb-color-text-muted);
-    }
-
     /* The script puts the caret mark at the trigger being typed, and the suggestions open under it. */
     .tb-mention-input .tb-field__control {
         position: relative;
@@ -9781,7 +9777,8 @@
 
     .tb-autocomplete__status,
     .tb-select__status,
-    .tb-select__no-results {
+    .tb-select__no-results,
+    .tb-cascader__status {
         padding: var(--tb-space-2) var(--tb-space-3);
         color: var(--tb-color-text-muted);
         font-size: var(--tb-font-size-sm);

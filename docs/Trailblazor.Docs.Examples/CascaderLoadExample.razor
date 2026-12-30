@@ -1,0 +1,28 @@
+<TbCascader TValue="string" @bind-Value="_trailhead" @bind-Open="_open" @bind-Open:after="LoadAsync" Label="Trailhead"
+            Items="_regions" Labels="_labels" Style="max-inline-size: 24rem" />
+
+@code {
+    private CascaderLabels _labels = new() { Empty = "Loading trailheads…" };
+
+    private IReadOnlyList<CascaderItem<string>> _regions = [];
+    private string? _trailhead;
+    private bool _open;
+    private bool _asked;
+
+    private async Task LoadAsync()
+    {
+        if (!_open || _asked)
+        {
+            return;
+        }
+
+        _asked = true;
+        await Task.Delay(800); // Stands in for a request to your server.
+        _labels = new();
+        _regions =
+        [
+            new("North ridge", "north") { Children = [new("Pine Hollow", "pine"), new("Eagle Ridge", "eagle")] },
+            new("River valley", "river") { Children = [new("Cedar Flats", "cedar")] },
+        ];
+    }
+}

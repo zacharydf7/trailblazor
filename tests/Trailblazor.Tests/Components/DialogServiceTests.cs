@@ -492,6 +492,21 @@ public class DialogServiceTests : BunitContext
         Assert.Null(await asking);
     }
 
+    [Fact]
+    public async Task AskAsync_ShouldShowRichContentThatDescribesTheDialog_WhenGivenContent()
+    {
+        var host = Render<DialogHost>();
+        RenderFragment message = builder => builder.AddMarkupContent(0, "<b>Pine Hollow</b> has changes.");
+        var asking = Dialogs.AskAsync("Close the plan?", message, "Save", "Don't save");
+
+        var shown = host.WaitForElement("[data-part=message]");
+        Assert.Equal("Pine Hollow", shown.QuerySelector("b")!.TextContent);
+        Assert.Equal(shown.Id, host.Find("dialog").GetAttribute("aria-describedby"));
+        await host.FindAll("[data-part=actions] button")[1].ClickAsync(new());
+
+        Assert.False(await asking);
+    }
+
     [Theory]
     [InlineData("", "Don't save")]
     [InlineData("Save", " ")]

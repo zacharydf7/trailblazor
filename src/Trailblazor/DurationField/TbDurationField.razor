@@ -3,7 +3,7 @@
 @typeparam TValue
 @inherits TbBoxedFieldBase<TValue>
 
-@Layout(Classes, Input, Start, End)
+@Layout(Classes, Input, Start, Joined(End, ShowsClear ? ClearButton : null))
 
 @code {
     private static readonly TimeSpan Example = new(1, 30, 0);
@@ -13,7 +13,7 @@
     [Parameter]
     public RenderFragment? Start { get; set; }
 
-    /// <summary>Content after the input, such as a button.</summary>
+    /// <summary>Content after the input, such as a button. It comes before the field's own buttons.</summary>
     [Parameter]
     public RenderFragment? End { get; set; }
 
@@ -56,13 +56,21 @@
     [Parameter]
     public bool ShowSeconds { get; set; }
 
+    /// <summary>Shows a button that empties the field. It needs a nullable <c>TimeSpan?</c>.</summary>
+    [Parameter]
+    public bool Clearable { get; set; }
+
+    /// <summary>Example text shown while the field is empty, such as <c>1 h 30 min</c>. It is not a label.</summary>
+    [Parameter]
+    public string? Placeholder { get; set; }
+
     /// <summary>The culture the field reads typed numbers in, such as the comma in <c>1,5 h</c>, and writes a negative
     /// sign in. Defaults to the current culture. The unit words come from the app's strings, in the app's language.
     /// </summary>
     [Parameter]
     public CultureInfo? Culture { get; set; }
 
-    /// <summary>The field's messages. Each one left null uses the app's text.</summary>
+    /// <summary>The field's messages and its clear button's name. Each one left null uses the app's text.</summary>
     [Parameter]
     public DurationFieldLabels Labels { get; set; } = new();
 
@@ -95,37 +103,52 @@
         builder.AddAttribute(11, "aria-invalid", ShowsInvalid ? "true" : null);
         builder.AddAttribute(12, "aria-describedby", InputDescribedBy);
         builder.AddAttribute(13, "class", ClassNames.Join("tb-field__input", Classes?.Input));
+        builder.AddAttribute(14, "placeholder", Placeholder);
         if (interactive)
         {
             var duration = HasParseError ? null : Duration;
-            builder.AddAttribute(14, "role", "spinbutton");
-            builder.AddAttribute(15, "aria-valuenow", Seconds(duration));
-            builder.AddAttribute(16, "aria-valuemin", Seconds(Min));
-            builder.AddAttribute(17, "aria-valuemax", Seconds(Max));
-            builder.AddAttribute(18, "aria-valuetext", duration is { } shown ? Durations.Say(shown) : Text);
+            builder.AddAttribute(15, "role", "spinbutton");
+            builder.AddAttribute(16, "aria-valuenow", Seconds(duration));
+            builder.AddAttribute(17, "aria-valuemin", Seconds(Min));
+            builder.AddAttribute(18, "aria-valuemax", Seconds(Max));
+            builder.AddAttribute(19, "aria-valuetext", duration is { } shown ? Durations.Say(shown) : Text);
             // number-field.js commits typed text before an arrow steps; this is the text it compares with.
-            builder.AddAttribute(19, "data-text", Text);
-            builder.AddAttribute(20, "onchange", EventCallback.Factory.Create<ChangeEventArgs>(this,
+            builder.AddAttribute(20, "data-text", Text);
+            builder.AddAttribute(21, "onchange", EventCallback.Factory.Create<ChangeEventArgs>(this,
                 change => SetTextAsync(change.Value as string)));
             builder.SetUpdatesAttributeName("value");
-            builder.AddAttribute(21, "onkeydown",
+            builder.AddAttribute(22, "onkeydown",
                 EventCallback.Factory.Create<KeyboardEventArgs>(this, OnKeyDownAsync));
-            builder.AddAttribute(22, "ontbnumberstep",
+            builder.AddAttribute(23, "ontbnumberstep",
                 EventCallback.Factory.Create<NumberStepEventArgs>(this, OnStepAsync));
             builder.SetUpdatesAttributeName("value");
             // Tests wait for data-ready before typing, since a prerendered field is replaced and loses the text.
-            builder.AddAttribute(23, "data-ready", "");
+            builder.AddAttribute(24, "data-ready", "");
         }
         else
         {
-            builder.AddAttribute(24, "pattern", Durations.InvariantPattern);
-            builder.AddAttribute(25, "title", NotADuration);
-            builder.AddAttribute(26, "data-static", AssignedRenderMode is null ? "" : null);
+            builder.AddAttribute(25, "pattern", Durations.InvariantPattern);
+            builder.AddAttribute(26, "title", NotADuration);
+            builder.AddAttribute(27, "data-static", AssignedRenderMode is null ? "" : null);
         }
 
-        builder.AddElementReferenceCapture(27, element => _input = element);
+        builder.AddElementReferenceCapture(28, element => _input = element);
         builder.CloseElement();
     };
+
+    private bool ShowsClear => Clearable && !Disabled && !ReadOnly && RendererInfo.IsInteractive
+        && !string.IsNullOrEmpty(Text);
+
+    private RenderFragment ClearButton =>
+        @<TbIconButton Icon="BuiltInIcons.Close" AriaLabel="@(Labels.Clear ?? Localizer[TbStrings.DurationFieldClear])"
+                       aria-describedby="@ClearDescribedBy" Size="Size.Small" OnClick="ClearAsync" data-part="clear" />;
+
+    // The button goes away with the duration, so focus moves to the input rather than dropping to the page.
+    private async Task ClearAsync()
+    {
+        await SetValueAsync(default);
+        await _input.FocusAsync();
+    }
 
     private string NotADuration =>
         FormatMessage(Labels.NotADuration ?? Localizer[TbStrings.DurationFieldNotADuration], Write(Example));
@@ -138,6 +161,11 @@
         {
             throw new InvalidOperationException(
                 $"{nameof(TbDurationField<TValue>)} binds a TimeSpan or a TimeSpan?, not {typeof(TValue).Name}.");
+        }
+
+        if (Clearable && Nullable.GetUnderlyingType(typeof(TValue)) is null)
+        {
+            throw new InvalidOperationException("A clearable duration field needs a nullable type: TimeSpan?.");
         }
 
         ThrowIfNotWholeUnits(nameof(Step), Step);

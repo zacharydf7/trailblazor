@@ -50,6 +50,27 @@ public sealed class TbTagInputLocator(ILocator scope, ILocator input) : TbFieldL
         return true;
     }));
 
+    /// <summary>Removes every tag with the field's clear button, as a user does, and waits until the app has taken them
+    /// out. A field that isn't <c>Clearable</c>, has no tags, or is read-only or disabled has no clear button, so this
+    /// throws.</summary>
+    public async Task ClearAsync()
+    {
+        await FoundAsync();
+        await Assertions.Expect(Input).ToHaveAttributeAsync("data-ready", "");
+        var clear = Field.Locator("[data-part=clear]");
+        if (await clear.CountAsync() == 0)
+        {
+            throw new InvalidOperationException(
+                "The tag input has no clear button; make it Clearable, add a tag first, and leave it editable.");
+        }
+
+        await Commit.WaitAsync(Input, async () =>
+        {
+            await clear.ClickAsync();
+            return true;
+        });
+    }
+
     /// <summary>The suggestions in the field's list, in order, from what was typed last.</summary>
     public async Task<IReadOnlyList<string>> SuggestionsAsync() =>
         await (await ListboxAsync()).EvaluateAsync<string[]>(Choices.OptionNames);

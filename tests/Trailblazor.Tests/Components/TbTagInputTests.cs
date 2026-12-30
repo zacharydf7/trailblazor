@@ -357,6 +357,20 @@ public class TbTagInputTests : BunitContext
         Assert.Equal(",;", cut.Find("input").GetAttribute("data-separators"));
     }
 
+    [Fact]
+    public async Task Clear_ShouldRemoveEveryTagSayWhichAndFocusTheInput_WhenTheClearButtonIsClicked()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderTags(["Shade", "Water"], parameters => parameters.Add(field => field.Clearable, true));
+
+        await cut.Tb().TagInput("Features").ClearAsync();
+
+        Assert.Empty(Assert.Single(Changes));
+        Assert.Contains("Shade, Water removed", Announced(host));
+        cut.WaitForAssertion(() => Assert.Equal(-1, _handle.VerifyInvoke("focusTag").Arguments[0]));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => cut.Tb().TagInput("Features").ClearAsync());
+    }
+
     private sealed class Trip
     {
         public IReadOnlyList<string> Features { get; set; } = ["Shade", "Water"];

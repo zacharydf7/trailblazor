@@ -1,1 +1,6 @@
 #nullable enable
+Trailblazor.Testing.Playwright.TbCascaderLocator.ClearAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbCascaderLocator.CloseAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbCascaderLocator.IsOpenAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbCascaderLocator.OpenAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbTagInputLocator.ClearAsync() -> System.Threading.Tasks.Task!

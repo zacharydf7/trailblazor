@@ -1,6 +1,6 @@
 <TbForm @ref="_form" aria-label="Task" Style="max-inline-size: 24rem">
     <TbStack Gap="4">
-        <TbDurationField Label="Time spent so far" @bind-Value="_spent" />
+        <TbDurationField Label="Time spent so far" @bind-Value="_spent" Placeholder="2 h 30 min" Clearable />
         <output>Time spent value: @(_spent?.ToString() ?? "null")</output>
         <TbDurationField Label="How much longer will the task take, including review?" @bind-Value="_left" Required
                          RequiredMessage="Enter how long the task will take to finish." />

@@ -19,6 +19,10 @@
             <TbIcon Icon="icon" data-part="icon" class="tb-nav-menu__icon" />
         }
         <span data-part="label" class="tb-nav-menu__label">@Text</span>
+        @if (End is not null)
+        {
+            <span data-part="end" class="tb-nav-menu__end">@End</span>
+        }
         <TbIcon Icon="BuiltInIcons.ChevronDown" Size="Size.Small" class="tb-nav-menu__chevron" />
     </button>
     @* The links stay rendered while the group is closed, so a link to the current page can open it. *@
@@ -57,6 +61,12 @@
     /// <summary>An icon before the name.</summary>
     [Parameter]
     public Icon? Icon { get; set; }
+
+    /// <summary>Content after the name, such as a <see cref="TbBadge"/> with a count, which shows while the group is
+    /// closed too. It's inside the group's button, so it's read with the name and can't hold a control of its own.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? End { get; set; }
 
     /// <summary>Whether the group is open. Bind it with <c>@bind-Expanded</c>. A group holding the link to the page
     /// people are on opens by itself, except a top-level group in a menu laid out in a row

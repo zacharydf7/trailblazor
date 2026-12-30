@@ -18,6 +18,7 @@ Familiar apps: the start time of a calendar event, a pickup slot in a booking fo
 ## Pointer
 
 - [x] The clock button opens the list with focus kept in the box, and clicking a time picks it and closes the list. `TimePickerTests.Picker_ShouldOpenTheListAndPickTheClickedTime_WhenTheClockButtonIsClicked`, `TbTimePickerTests.Click_ShouldChooseTheTime_WhenATimeInTheListIsClicked`
+- [x] `Clearable` shows a button that empties the box, even when its text isn't a time, and moves focus to the box. A read-only, disabled or empty picker shows none. `TbTimePickerTests.Clear_ShouldEmptyTheTime_WhenTheClearButtonIsClicked`, `TbTimePickerTests.Clear_ShouldEmptyTheBox_WhenItsTextIsNoTime`, `TbTimePickerTests.Render_ShouldShowNoClearButton_WhenTheTimeCantBeCleared`
 - [x] The list holds a time for each step within the earliest and latest, or each half hour with no step or one under five minutes, and runs past midnight when the earliest is after the latest. `TbTimePickerTests.Render_ShouldShowTheTimeAndListATimeForEachStepWithinTheLimits_WhenGivenThem`, `TbTimePickerTests.Render_ShouldListEveryHalfHour_WhenTheStepIsUnderFiveMinutes`, `TbTimePickerTests.Render_ShouldRunTheListPastMidnight_WhenMinIsAfterMax`, `TbTimePickerTests.Render_ShouldListTimesWithinTimeSpanLimits_WhenBoundToATimeSpan`
 - [x] A read-only or disabled picker has no clock button, and its times can't be picked. `TbTimePickerTests.Render_ShouldLeaveOutTheClockButton_WhenTheTimeCantChange`, `ValueContractTests.Field_ShouldNotChangeItsValue_WhenTurnedOffAndEveryControlIsUsed`
 

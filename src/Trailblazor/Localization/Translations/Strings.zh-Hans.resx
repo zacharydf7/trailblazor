@@ -278,6 +278,9 @@
   <data name="Cascader.NoResults" xml:space="preserve">
     <value>无匹配项</value>
   </data>
+  <data name="Cascader.Empty" xml:space="preserve">
+    <value>没有可选择的内容</value>
+  </data>
   <data name="Cascader.Clear" xml:space="preserve">
     <value>清除</value>
   </data>
@@ -623,6 +626,9 @@
   <data name="TimePicker.Open" xml:space="preserve">
     <value>选择时间</value>
   </data>
+  <data name="TimePicker.Clear" xml:space="preserve">
+    <value>清除</value>
+  </data>
   <data name="DateTimePicker.Date" xml:space="preserve">
     <value>日期</value>
   </data>
@@ -934,6 +940,9 @@
   </data>
   <data name="DurationField.AtMost" xml:space="preserve">
     <value>{0}最多为 {1}。</value>
+  </data>
+  <data name="DurationField.Clear" xml:space="preserve">
+    <value>清除</value>
   </data>
   <data name="DurationField.DaysShort" xml:space="preserve">
     <value>{0} 天</value>
@@ -1561,6 +1570,9 @@
   </data>
   <data name="TagInput.Removed" xml:space="preserve">
     <value>已移除{0}</value>
+  </data>
+  <data name="TagInput.Clear" xml:space="preserve">
+    <value>清除</value>
   </data>
   <data name="TagInput.Duplicate" xml:space="preserve">
     <value>{0}已添加。</value>

@@ -1,6 +1,36 @@
 #nullable enable
+Trailblazor.CascaderLabels.Empty.get -> string?
+Trailblazor.CascaderLabels.Empty.init -> void
+Trailblazor.DurationFieldLabels.Clear.get -> string?
+Trailblazor.DurationFieldLabels.Clear.init -> void
+Trailblazor.IDialogService.AskAsync(string! title, Microsoft.AspNetCore.Components.RenderFragment! message, string! confirmText, string! denyText, string? cancelText = null, Trailblazor.Tone tone = Trailblazor.Tone.Primary, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<bool?>!
+Trailblazor.IDialogService.PromptAsync(string! title, string! label, string? initial, System.Func<string!, System.Threading.CancellationToken, System.Threading.Tasks.Task<string?>!>! validateAsync, string? confirmText = null, string? cancelText = null, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<string?>!
+Trailblazor.TagInputLabels.Clear.get -> string?
+Trailblazor.TagInputLabels.Clear.init -> void
+Trailblazor.TbCascader<TValue>.Open.get -> bool
+Trailblazor.TbCascader<TValue>.Open.set -> void
+Trailblazor.TbCascader<TValue>.OpenChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
+Trailblazor.TbCascader<TValue>.OpenChanged.set -> void
+Trailblazor.TbChip.EndIcon.get -> Trailblazor.Icon?
+Trailblazor.TbChip.EndIcon.set -> void
+Trailblazor.TbDurationField<TValue>.Clearable.get -> bool
+Trailblazor.TbDurationField<TValue>.Clearable.set -> void
+Trailblazor.TbDurationField<TValue>.Placeholder.get -> string?
+Trailblazor.TbDurationField<TValue>.Placeholder.set -> void
+Trailblazor.TbNavGroup.End.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbNavGroup.End.set -> void
+Trailblazor.TbTagInput.Clearable.get -> bool
+Trailblazor.TbTagInput.Clearable.set -> void
+Trailblazor.TbTimePicker<TTime>.Clearable.get -> bool
+Trailblazor.TbTimePicker<TTime>.Clearable.set -> void
+Trailblazor.TimePickerLabels.Clear.get -> string?
+Trailblazor.TimePickerLabels.Clear.init -> void
+const Trailblazor.TbStrings.CascaderEmpty = "Cascader.Empty" -> string!
+const Trailblazor.TbStrings.DurationFieldClear = "DurationField.Clear" -> string!
 const Trailblazor.TbStrings.SchedulerLoadFailed = "Scheduler.LoadFailed" -> string!
 const Trailblazor.TbStrings.SchedulerRetry = "Scheduler.Retry" -> string!
+const Trailblazor.TbStrings.TagInputClear = "TagInput.Clear" -> string!
+const Trailblazor.TbStrings.TimePickerClear = "TimePicker.Clear" -> string!
 const Trailblazor.TbStrings.VirtualListLoadFailed = "VirtualList.LoadFailed" -> string!
 const Trailblazor.TbStrings.VirtualListRetry = "VirtualList.Retry" -> string!
 override Trailblazor.SchedulerLoadFailure.Equals(object? obj) -> bool

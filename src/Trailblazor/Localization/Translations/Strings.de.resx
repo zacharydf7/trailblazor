@@ -278,6 +278,9 @@
   <data name="Cascader.NoResults" xml:space="preserve">
     <value>Keine Treffer</value>
   </data>
+  <data name="Cascader.Empty" xml:space="preserve">
+    <value>Keine Optionen vorhanden</value>
+  </data>
   <data name="Cascader.Clear" xml:space="preserve">
     <value>Leeren</value>
   </data>
@@ -623,6 +626,9 @@
   <data name="TimePicker.Open" xml:space="preserve">
     <value>Uhrzeit auswählen</value>
   </data>
+  <data name="TimePicker.Clear" xml:space="preserve">
+    <value>Leeren</value>
+  </data>
   <data name="DateTimePicker.Date" xml:space="preserve">
     <value>Datum</value>
   </data>
@@ -937,6 +943,9 @@
   </data>
   <data name="DurationField.AtMost" xml:space="preserve">
     <value>{0} darf höchstens {1} sein.</value>
+  </data>
+  <data name="DurationField.Clear" xml:space="preserve">
+    <value>Leeren</value>
   </data>
   <data name="DurationField.DaysShort" xml:space="preserve">
     <value>{0} Tg.</value>
@@ -1564,6 +1573,9 @@
   </data>
   <data name="TagInput.Removed" xml:space="preserve">
     <value>{0} entfernt</value>
+  </data>
+  <data name="TagInput.Clear" xml:space="preserve">
+    <value>Leeren</value>
   </data>
   <data name="TagInput.Duplicate" xml:space="preserve">
     <value>{0} ist bereits vorhanden.</value>

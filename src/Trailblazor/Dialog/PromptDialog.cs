@@ -5,10 +5,12 @@ namespace Trailblazor;
 
 // The dialog behind IDialogService.PromptAsync: one labeled line of text, checked before it closes. C#, so it can stay
 // internal.
-internal sealed class PromptDialog : TbDialogContent<string>
+internal sealed class PromptDialog : TbDialogContent<string>, IDisposable
 {
     private string _text = "";
     private string? _error;
+    // Set while a check runs. Editing the text or closing the dialog cancels it and drops its answer.
+    private CancellationTokenSource? _checking;
 
     [Parameter]
     public string Label { get; set; } = "";
@@ -17,7 +19,7 @@ internal sealed class PromptDialog : TbDialogContent<string>
     public string? Initial { get; set; }
 
     [Parameter]
-    public Func<string, string?>? Validate { get; set; }
+    public Func<string, CancellationToken, Task<string?>> Validate { get; set; } = default!;
 
     [Parameter]
     public string ConfirmText { get; set; } = "";
@@ -47,21 +49,63 @@ internal sealed class PromptDialog : TbDialogContent<string>
             DialogButtons.Add(actions, 0, this, CancelText, Variant.Outlined, Tone.Neutral, Dialog.CancelAsync,
                 attributes: attributes?.Cancel);
             DialogButtons.Add(actions, 10, this, ConfirmText, Variant.Filled, Tone.Primary, SubmitAsync,
-                attributes: attributes?.Confirm);
+                attributes: attributes?.Confirm, loading: _checking is not null);
         }));
         builder.CloseComponent();
     }
 
     // Editing the text clears the last check's message until it's submitted again.
-    private void Changed(string? text) => (_text, _error) = (text ?? "", null);
+    private void Changed(string? text)
+    {
+        (_text, _error) = (text ?? "", null);
+        StopChecking();
+    }
 
     private async Task SubmitAsync()
     {
+        if (_checking is not null)
+        {
+            return;
+        }
+
+        var checking = _checking = new CancellationTokenSource();
+        string? message;
+        try
+        {
+            // The wait ends as the check is canceled, even one that ignores its token.
+            message = await Validate(_text, checking.Token).WaitAsync(checking.Token);
+        }
+        catch (OperationCanceledException) when (checking.IsCancellationRequested)
+        {
+            return;
+        }
+        finally
+        {
+            if (_checking == checking)
+            {
+                _checking = null;
+            }
+        }
+
+        // The text can change after the answer arrives and before this runs, and the answer is only for the old text.
+        if (checking.IsCancellationRequested)
+        {
+            return;
+        }
+
         // A blank message accepts the text, as no message does.
-        _error = Validate?.Invoke(_text) is { } message && !string.IsNullOrWhiteSpace(message) ? message : null;
+        _error = string.IsNullOrWhiteSpace(message) ? null : message;
         if (_error is null)
         {
             await Dialog.CloseAsync(_text);
         }
     }
+
+    private void StopChecking()
+    {
+        _checking?.Cancel();
+        _checking = null;
+    }
+
+    public void Dispose() => StopChecking();
 }

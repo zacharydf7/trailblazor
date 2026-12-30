@@ -136,7 +136,8 @@ public class CascaderTests(BrowserFixture fixture) : BrowserTest(fixture)
         var field = page.GetByRole(AriaRole.Combobox, new() { Name = "Trailhead" });
         var first = (await page.Locator("[data-part=column][data-level='0']").GetAttributeAsync("id"))!;
         await Expect(field).ToHaveAttributeAsync("aria-controls", first);
-        await page.GetByRole(AriaRole.Button, new() { Name = "Clear" }).ClickAsync();
+        await trailhead.ClearAsync();
+        Assert.Equal("", await trailhead.TextAsync());
         await trailhead.ChooseAsync("North ridge", "Eagle Ridge", "Main lot");
         await Expect(page.Locator("output")).ToHaveTextAsync("Trailhead value: eagle-main");
     }
@@ -258,5 +259,38 @@ public class CascaderTests(BrowserFixture fixture) : BrowserTest(fixture)
         await field.PressAsync("ArrowRight");
 
         await Expect(Active(page)).ToHaveAccessibleNameAsync("North ridge, more choices");
+    }
+
+    // The button's own press, outside the field, doesn't close the lists it opens.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Open_ShouldOpenAndCloseTheLists_WhenTheAppSetsIt(string browser)
+    {
+        var page = await OpenReadyAsync(browser, "/fixtures/cascader-open");
+        var button = page.GetByRole(AriaRole.Button, new() { Name = "Pick a trailhead" });
+        var popup = page.Locator("[data-part=popup]");
+
+        await button.ClickAsync();
+        await Expect(popup).ToBeVisibleAsync();
+        await Expect(popup).ToContainTextAsync("Nothing to choose from");
+        await Expect(page.Locator("output")).ToHaveTextAsync("open");
+
+        await button.PressAsync("Enter");
+        await Expect(popup).ToBeHiddenAsync();
+        await Expect(page.Locator("output")).ToHaveTextAsync("closed");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Cascader_ShouldShowTheChoicesTheAppLoads_WhenItsListsOpen(string browser)
+    {
+        var page = await OpenReadyAsync(browser, "/fixtures/cascader-open");
+        var trailhead = page.Tb().Cascader("Trailhead");
+
+        await trailhead.OpenAsync();
+        await trailhead.CloseAsync();
+        Assert.False(await trailhead.IsOpenAsync());
+        await trailhead.ChooseAsync("North ridge", "Pine Hollow");
+
+        await Expect(Field(page)).ToHaveValueAsync("North ridge / Pine Hollow");
+        Assert.False(await trailhead.IsOpenAsync());
     }
 }

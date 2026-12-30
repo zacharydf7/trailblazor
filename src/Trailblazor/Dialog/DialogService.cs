@@ -124,7 +124,14 @@ internal sealed class DialogService(IOptions<TrailblazorOptions> trailblazorOpti
     public async Task<bool?> AskAsync(string title, string message, string confirmText, string denyText,
         string? cancelText = null, Tone tone = Tone.Primary, string? telemetryName = null,
         DialogOptions? options = null) =>
-        AnswerOf(await OpenAsk(title, message, confirmText, denyText, cancelText, tone, telemetryName, options).Result);
+        AnswerOf(await OpenAsk(title, Message(message), confirmText, denyText, cancelText, tone, telemetryName,
+            options).Result);
+
+    public async Task<bool?> AskAsync(string title, RenderFragment message, string confirmText, string denyText,
+        string? cancelText = null, Tone tone = Tone.Primary, string? telemetryName = null,
+        DialogOptions? options = null) =>
+        AnswerOf(await OpenAsk(title, Message(message), confirmText, denyText, cancelText, tone, telemetryName,
+            options).Result);
 
     // A three-way question: yes closes with true, no with false, and cancel leaves no answer.
     internal static bool? AnswerOf(DialogResult<bool> answer) => answer.Confirmed ? answer.Value : null;
@@ -147,15 +154,24 @@ internal sealed class DialogService(IOptions<TrailblazorOptions> trailblazorOpti
     internal static Dictionary<string, object?> Message(RenderFragment message) =>
         new() { [nameof(ConfirmDialog.Content)] = message };
 
-    public async Task<string?> PromptAsync(string title, string label, string? initial = null,
+    public Task<string?> PromptAsync(string title, string label, string? initial = null,
         Func<string, string?>? validate = null, string? confirmText = null, string? cancelText = null,
         string? telemetryName = null, DialogOptions? options = null) =>
-        (await OpenPrompt(title, label, initial, validate, confirmText, cancelText, telemetryName, options).Result)
-            .Value;
+        PromptAsync(title, label, initial, AtOnce(validate), confirmText, cancelText, telemetryName, options);
+
+    public async Task<string?> PromptAsync(string title, string label, string? initial,
+        Func<string, CancellationToken, Task<string?>> validateAsync, string? confirmText = null,
+        string? cancelText = null, string? telemetryName = null, DialogOptions? options = null) =>
+        (await OpenPrompt(title, label, initial, validateAsync, confirmText, cancelText, telemetryName, options)
+            .Result).Value;
+
+    // Wraps a check that answers at once as one that returns a task.
+    internal static Func<string, CancellationToken, Task<string?>> AtOnce(Func<string, string?>? validate) =>
+        (text, _) => Task.FromResult(validate?.Invoke(text));
 
     internal DialogReference<string> OpenPrompt(string title, string label, string? initial,
-        Func<string, string?>? validate, string? confirmText, string? cancelText, string? telemetryName,
-        DialogOptions? options)
+        Func<string, CancellationToken, Task<string?>> validate, string? confirmText, string? cancelText,
+        string? telemetryName, DialogOptions? options)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
         ArgumentException.ThrowIfNullOrWhiteSpace(label);
@@ -186,14 +202,13 @@ internal sealed class DialogService(IOptions<TrailblazorOptions> trailblazorOpti
             isAlert: true);
     }
 
-    internal DialogReference<bool> OpenAsk(string title, string message, string confirmText, string denyText,
-        string? cancelText, Tone tone, string? telemetryName, DialogOptions? options)
+    internal DialogReference<bool> OpenAsk(string title, Dictionary<string, object?> message, string confirmText,
+        string denyText, string? cancelText, Tone tone, string? telemetryName, DialogOptions? options)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(confirmText);
         ArgumentException.ThrowIfNullOrWhiteSpace(denyText);
-        var parameters = Message(message);
-        parameters[nameof(ConfirmDialog.DenyText)] = denyText;
-        return OpenConfirm(title, parameters, confirmText, cancelText, tone, telemetryName, options);
+        message[nameof(ConfirmDialog.DenyText)] = denyText;
+        return OpenConfirm(title, message, confirmText, cancelText, tone, telemetryName, options);
     }
 
     internal DialogReference<bool> OpenAlert(string title, Dictionary<string, object?> message, string? okText,

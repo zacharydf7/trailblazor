@@ -8856,10 +8856,11 @@ public static class ExampleCatalog
                 new("nav-menu", "Nav menu", "Each `TbNavLink` is marked as the current page when the address matches "
                     + "it, the same way Blazor's `NavLink` matches: under its address by default, or exactly with "
                     + "`Match=\"NavLinkMatch.All\"`, as the home page needs. `Current` decides instead, for views an "
-                    + "app picks by query or state; here each link picks a view of this demo. `End` holds a badge or "
-                    + "a count. A `TbNavGroup` opens and closes its links, and opens by itself when it holds the "
-                    + "current page, except at the top of a row. On its own, put the menu in a `nav` with an "
-                    + "`aria-label`.",
+                    + "app picks by query or state; here each link picks a view of this demo."
+                    + "\n\n`End` holds a badge or a count. A `TbNavGroup` opens and closes its links, and opens by itself when it holds the "
+                    + "current page, except at the top of a row. A closed group hides its links' badges, so it takes "
+                    + "an `End` of its own, which is read with the group's name."
+                    + "\n\nOutside a shell, put the menu in a `nav` with an `aria-label`.",
                     typeof(AppShellNavMenuExample)),
                 new("nav-row", "Nav menu in a row", "`Row` lays a `TbNavMenu` in a row, such as across the top of a "
                     + "page, and opens each group's links in a popup below its button, as the app bar's navigation "
@@ -8930,7 +8931,8 @@ public static class ExampleCatalog
                 "The aside is a `complementary` landmark named by `Labels.Aside` (\"Side panel\" by default), which "
                     + "also titles its drawer.",
                 "The skip link reads \"Skip to content\", or `Labels.SkipLink`.",
-                "Each group's button is named by its `Text`.",
+                "Each group's button is named by its `Text`, followed by what its `End` says, such as \"Settings 1 to "
+                    + "review\". The rail hides `End`, so it isn't read there.",
                 "A `NewTab` link adds \"(opens in a new tab)\" for screen readers, or its `NewTabHint`.",
             ],
             Announcements =
@@ -9022,7 +9024,7 @@ public static class ExampleCatalog
                     + "with `NavigationPosition.Top`."),
                 new("start", "The content at the start of the app bar."),
                 new("title", "The app bar's title."),
-                new("end", "The content at the end of the app bar, or after a link's text."),
+                new("end", "The content at the end of the app bar, or after a link's or group's text."),
                 new("nav-menu", "The menu's list of links."),
                 new("nav-item", "One link's list item."),
                 new("link", "A link to a page."),
@@ -9311,8 +9313,8 @@ public static class ExampleCatalog
                 new("filter", "Filter", "`@bind-Selected` makes the chip a toggle, and a selected one shows a check.",
                     typeof(ChipFilterExample)),
                 new("style", "Tone, variant, size and icon", "`Tone`, `Variant` and `Size` set how the chip looks, and "
-                    + "`Icon` adds an icon before its text. `IconTone` gives the icon a tone of its own, such as a red "
-                    + "bell on a neutral chip.", typeof(ChipStyleExample)),
+                    + "`Icon` adds an icon before its text and `EndIcon` one after it. `IconTone` gives `Icon` a tone "
+                    + "of its own, such as a red bell on a neutral chip.", typeof(ChipStyleExample)),
                 new("actions", "Links and buttons", "`Href` makes the chip a link and `OnClick` a button, and either "
                     + "can also have `OnRemove`.", typeof(ChipActionExample)),
                 new("disabled", "Disabled", "`Disabled` turns off the chip and its remove button.",
@@ -9376,6 +9378,7 @@ public static class ExampleCatalog
                 new("check", "The check a selected filter chip shows."),
                 new("icon", "The chip's icon, before its label."),
                 new("label", "The chip's text."),
+                new("end-icon", "The chip's `EndIcon`, after its label."),
                 new("action",
                     "The chip's body, around its icon and label: a button or link when it acts, otherwise text."),
                 new("remove", "The button that removes the chip."),
@@ -11581,8 +11584,8 @@ public static class ExampleCatalog
                     typeof(TextFieldSearchExample)),
                 new("start-and-end", "Start and end content", "`Start` and `End` hold an icon, a prefix or a unit beside "
                     + "the input. Every boxed field has them, except the code field and the editors, whose boxes have "
-                    + "no room. On a select, tree select, autocomplete, cascader, date "
-                    + "picker, date range picker or color picker, `End` comes before the field's own buttons, such as "
+                    + "no room. On a select, tree select, autocomplete, cascader, tag "
+                    + "input, duration field, time picker, date picker, date range picker or color picker, `End` comes before the field's own buttons, such as "
                     + "its clear button. On a text field, as on a date-time picker, it comes after them.",
                     typeof(TextFieldAdornmentExample)),
                 new("mask", "Mask", "`Mask` fits typing to a pattern such as `(000) 000-0000`, where `0` is a digit, "
@@ -14992,6 +14995,10 @@ public static class ExampleCatalog
                     + "that was retired or hasn't loaded yet, shows as its own text, or as whatever `UnmatchedText` "
                     + "returns. People clear it by emptying the field, or with the button that `Clearable` adds. A "
                     + "value type's default, such as 0, leaves the field empty.", typeof(CascaderUnmatchedExample)),
+                new("loading", "Loading the choices as it opens", "`@bind-Open` says when the lists open, so the page "
+                    + "can load the choices only when someone needs them. While `Items` is empty, the first list says "
+                    + "\"Nothing to choose from\", or what `Labels.Empty` says, as here. Setting `Open` also opens or "
+                    + "closes the lists from code.", typeof(CascaderLoadExample)),
             ],
             Api = [typeof(TbCascader<>), typeof(CascaderItem<>), typeof(CascaderLabels), typeof(FieldClasses)],
             Keyboard =
@@ -15051,7 +15058,7 @@ public static class ExampleCatalog
                 new("results", "The list of paths that match what was typed."),
                 new("option", "One choice, with `data-more` when it has more under it and `data-open` when its list "
                     + "is open; or one matching path."),
-                new("status", "The message shown when no path matches. "
+                new("status", "The message shown when no path matches, or when there are no choices. "
                     + "It describes the list instead of being one of its options."),
             ],
             Scenario = new("basic", "it chooses a parking lot by its path, then another by searching, and checks what "
@@ -15064,6 +15071,8 @@ public static class ExampleCatalog
                 "`ChooseResultAsync(\"lower\", \"North ridge / Pine Hollow / Lower lot\")` searches and chooses a "
                     + "path.",
                 "`TextAsync()` or `Text` reads the path the field shows, or the text of a value that no choice has.",
+                "`OpenAsync()` and `CloseAsync()` open and close the lists, and `ClearAsync()` clicks the button that "
+                    + "`Clearable` adds.",
             ],
         },
         new("tag-input", "Tag input", ExampleCategory.Inputs,
@@ -15109,7 +15118,8 @@ public static class ExampleCatalog
                 new("rules", "Separators, limits and checks", "`Separators` sets the characters that add a tag, as "
                     + "Enter does; pasted text is split at them and at line breaks. A tag that's already there, one "
                     + "past `MaxTags`, or one `TagValidation` refuses stays in the input with a message. Tags match "
-                    + "ignoring case unless `Comparer` says otherwise.", typeof(TagInputRulesExample)),
+                    + "ignoring case unless `Comparer` says otherwise. `Clearable` shows a button that removes every "
+                    + "tag.", typeof(TagInputRulesExample)),
                 new("required", "Required", "`Required` treats an empty list as missing. Enter in the empty input "
                     + "submits the form, so a filled-in form needs no extra click.", typeof(TagInputFormExample)),
                 new("states", "Look and states", "`Variant` and `Size` set the box's look, as on a text field. "
@@ -15129,8 +15139,8 @@ public static class ExampleCatalog
                 new(["Backspace"], "Removes the tag and moves to the one before it.") { When = "On a tag" },
                 new(["Delete", "Enter", "Space"], "Removes the tag and moves to the one after it, or the input.")
                     { When = "On a tag" },
-                new(["Tab"], "Leaves the tags for the input, and the input for the rest of the page. The remove "
-                    + "buttons aren't tab stops of their own."),
+                new(["Tab"], "Leaves the tags for the input, and the input for the clear button, with `Clearable`, "
+                    + "or the rest of the page. The remove buttons aren't tab stops of their own."),
                 new(["Down", "Up"], "Opens the list, and moves to the first or last suggestion when the list already "
                     + "shows some. In an open list, moves to the next or previous suggestion.")
                     { When = "With `Items` or `Search`" },
@@ -15144,13 +15154,15 @@ public static class ExampleCatalog
             [
                 "The `Label` names the input and the list of tags. Each remove button is named \"Remove\" and its "
                     + "tag, such as \"Remove Shade\", unless `Labels.Remove` replaces it.",
+                "The clear button is named \"Clear\", or `Labels.Clear`, and described by the field's label, so a "
+                    + "screen reader says which field it clears. Pressing it puts focus back in the field.",
                 "With `Items` or `Search`, the input is a `combobox`, and the `Label` names its list of suggestions "
                     + "too.",
             ],
             Announcements =
             [
-                "Adding a tag reads out \"Shade added\", and removing one \"Shade removed\". A refused tag's message "
-                    + "is read out as the field's error.",
+                "Adding a tag reads out \"Shade added\", removing one \"Shade removed\", and clearing them all "
+                    + "\"Shade, Water removed\". A refused tag's message is read out as the field's error.",
                 "The input is described by a hint, \"Enter adds a tag. Left Arrow moves to the tags.\", which "
                     + "`Labels.Hint` replaces.",
                 "With suggestions, focus stays in the input, which points to the active one with "
@@ -15195,6 +15207,7 @@ public static class ExampleCatalog
                 new("tag", "One tag."),
                 new("remove", "A tag's remove button."),
                 new("input", "The text box that tags are typed into."),
+                new("clear", "The button that removes every tag, with `Clearable`."),
                 new("listbox", "The list of suggestions, with `Items` or `Search`."),
                 new("option", "One suggestion."),
                 new("status", "The message shown while a search runs, when nothing matches, when a search fails, or "
@@ -15217,12 +15230,13 @@ public static class ExampleCatalog
                     + "`Search` runs on each input.",
                 "With `Items` or `Search`, the input's role is `combobox`, so find it with "
                     + "`GetByRole(AriaRole.Combobox, …)` or through `Tb().TagInput(label)`.",
+                "`ClearAsync()` removes every tag with the button that `Clearable` adds.",
             ],
             Telemetry =
             [
                 "It counts `trailblazor.control.used` with `trailblazor.action` `add` for each addition, a chosen "
-                    + "suggestion included, and `remove` for each removal, in place of `change`. The tags themselves "
-                    + "are never recorded.",
+                    + "suggestion included, and `remove` for each removal, in place of `change`; the clear button "
+                    + "counts one `remove` for all of them. The tags themselves are never recorded.",
                 "With a `Search`, it records how long each search took in `trailblazor.load.duration`, and counts "
                     + "one that fails in `trailblazor.control.failed`, both with the action `search`.",
             ],
@@ -16028,7 +16042,8 @@ public static class ExampleCatalog
                 new("value", "Value", "`@bind-Value` holds the time. `TTime` can be `TimeOnly`, or `TimeSpan` from "
                     + "midnight. The box shows the time in the `Culture`'s form, such as 8:30 AM or 08:30, and reads "
                     + "it back that way, or as a 24-hour time such as 20:30 in any culture. The clock button, or Down "
-                    + "in the box, opens a list of times.", typeof(TimePickerExample)),
+                    + "in the box, opens a list of times. `Clearable` shows a button that empties the box.",
+                    typeof(TimePickerExample)),
                 new("limits", "Earliest, latest and steps", "`Min` and `Max` set the earliest and latest times. The "
                     + "list holds only those, and a typed time outside them shows a message. A `Min` after `Max` is a "
                     + "range across midnight, and the list runs from `Min` past midnight to `Max`. `Step` sets how "
@@ -16063,6 +16078,8 @@ public static class ExampleCatalog
                     + "focus in the list is its active descendant, so focus never leaves the box.",
                 "The clock button is named \"Choose a time\", or `Labels.Open`, and described by the field's label. "
                     + "It stays out of the tab order, since Down opens the list from the box.",
+                "The clear button is named \"Clear\", or `Labels.Clear`, and described by the field's label, so a "
+                    + "screen reader says which field it clears. Pressing it puts focus back in the field.",
             ],
             Announcements =
             [
@@ -16102,6 +16119,7 @@ public static class ExampleCatalog
                     + "interactive."),
                 new("listbox", "The list of times."),
                 new("option", "A time in the list."),
+                new("clear", "The button that empties the box, with `Clearable`."),
                 new("toggle", "The clock button that opens and closes the list."),
             ],
             Scenario = new("value", "it chooses a time and checks the value and what the app shows."),
@@ -16169,8 +16187,9 @@ public static class ExampleCatalog
                     typeof(DurationFieldUnitsExample)),
                 new("empty-and-required", "Empty and required", "A `TimeSpan?` lets the field stay empty, which binds "
                     + "as `null`. `Required` marks the field and, once it is edited or its form validates, shows a "
-                    + "message if it is empty. `RequiredMessage` replaces the default, which uses the label. A long "
-                    + "label wraps, as this one does.",
+                    + "message if it is empty. `RequiredMessage` replaces the default, which uses the label. "
+                    + "`Placeholder` shows an example while the field is empty, and `Clearable` a button that empties "
+                    + "it.",
                     typeof(DurationFieldEmptyExample)),
                 new("negative-durations", "Negative durations", "`Min` defaults to zero, so a negative duration shows "
                     + "a message. A negative `Min`, or `Min=\"null\"`, allows one, typed with a minus sign, such as "
@@ -16197,7 +16216,9 @@ public static class ExampleCatalog
             ],
             Labeling =
             [
-                "The `Label` names the field.",
+                "The `Label` names the field. A `Placeholder` isn't a label: it shows only while the field is empty.",
+                "The clear button is named \"Clear\", or `Labels.Clear`, and described by the field's label, so a "
+                    + "screen reader says which field it clears. Pressing it puts focus back in the field.",
             ],
             Announcements =
             [
@@ -16255,13 +16276,14 @@ public static class ExampleCatalog
             Telemetry =
             [
                 "Typed text counts one `change` when the field is left or Enter is pressed. Each step of the arrow "
-                    + "keys, or of Page Up and Page Down, counts one.",
+                    + "keys, or of Page Up and Page Down, counts one. The clear button counts one.",
             ],
             Blocks = ["tb-field", "tb-duration-field"],
             DataParts =
             [
                 .. FieldParts,
                 new("input", "The box the duration is typed in."),
+                new("clear", "The button that empties the field, with `Clearable`."),
             ],
             Scenario = new("timesheet", "it types Thursday's hours, steps Friday's up with the arrow keys, and checks "
                 + "the week's total and what the app says once the timesheet is submitted."),
@@ -18892,8 +18914,8 @@ public static class ExampleCatalog
                     + "it's canceled. Like a confirmation, it opens small, has no close button, and a click outside "
                     + "doesn't answer it.",
                     typeof(DialogAskExample)),
-                new("rich-messages", "Rich messages", "`ConfirmAsync` and `AlertAsync` also take the message as "
-                    + "content, such as a record's name in bold or a list of what will be deleted. The message "
+                new("rich-messages", "Rich messages", "`ConfirmAsync`, `AskAsync` and `AlertAsync` also take the "
+                    + "message as content, such as a record's name in bold or a list of what will be deleted. The message "
                     + "describes the dialog to screen readers, so leave controls such as buttons and links out of it.",
                     typeof(DialogRichMessageExample)),
                 new("prompt", "Asking for text", "`PromptAsync` asks for one line of text in a labeled field, which "
@@ -18902,6 +18924,11 @@ public static class ExampleCatalog
                     + "dialog open. Here a name shorter than three letters is refused. Like a confirmation, it opens "
                     + "small, a click outside doesn't answer it, and `confirmText`, `cancelText` and `options` change "
                     + "its buttons and window; this one's button says Rename.", typeof(DialogPromptExample)),
+                new("prompt-check", "Checking the text on a server", "`PromptAsync`'s check can also return a task, "
+                    + "such as one that asks a server whether a name is taken. The confirm button is busy until the "
+                    + "check answers. Editing the text or canceling the prompt cancels the check's token, and its "
+                    + "answer is ignored. Rename the trail to Pine Hollow to see a name refused.",
+                    typeof(DialogPromptCheckExample)),
                 new("in-markup", "Written in markup", "`TbDialog` opens with `@bind-Open`, for a dialog that needs no "
                     + "class of its own, and its content sees the page's fields. The dialog's own `Modal`, `Size`, "
                     + "`Width` and `Height` override the matching `Options` when set, as on a drawer. "

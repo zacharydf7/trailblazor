@@ -31,7 +31,7 @@
                readonly="@ReadOnly" aria-required="@AriaRequired" aria-invalid="@(ShowsInvalid ? "true" : null)"
                aria-describedby="@InputDescribedBy" class="@ClassNames.Join("tb-field__input", Classes?.Input)" />
     }
-</text>, Start, Joined(End, RendererInfo.IsInteractive && !Disabled && !ReadOnly ? Toggle : null))
+</text>, Start, Joined(End, RendererInfo.IsInteractive && !Disabled && !ReadOnly ? Buttons : null))
 
 @code {
     // Method groups keep their handler ids between renders, unlike @bind's closures; value syncs as with @bind.
@@ -65,8 +65,15 @@
 
     private Task OnTextAsync(ChangeEventArgs args) => SetTextAsync(args.Value as string);
 
-    // The keys open the list from the box, so the button is for a pointer and stays out of the Tab order.
-    private RenderFragment Toggle => @<TbIconButton Icon="BuiltInIcons.Clock" AriaLabel="@OpenLabel" Size="Size.Small"
-                                                    tabindex="-1" aria-describedby="@ClearDescribedBy"
-                                                    data-part="toggle" />;
+    private RenderFragment Buttons => @<text>
+        @if (Clearable && (Value is not null || Text is { Length: > 0 }))
+        {
+            <TbIconButton Icon="BuiltInIcons.Close" AriaLabel="@(Labels.Clear ?? Localizer[TbStrings.TimePickerClear])"
+                          aria-describedby="@ClearDescribedBy" Size="Size.Small" OnClick="ClearAsync"
+                          data-part="clear" />
+        }
+        @* The keys open the list from the box, so the button is for a pointer and stays out of the Tab order. *@
+        <TbIconButton Icon="BuiltInIcons.Clock" AriaLabel="@OpenLabel" Size="Size.Small" tabindex="-1"
+                      aria-describedby="@ClearDescribedBy" data-part="toggle" />
+    </text>;
 }
