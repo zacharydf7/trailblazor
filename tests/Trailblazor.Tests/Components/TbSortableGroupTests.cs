@@ -14,6 +14,7 @@ public class TbSortableGroupTests : BunitContext
     private Func<SortableMove<string>, Task<MoveCheck>>? _canMoveToDone;
     private bool _doneDisabled;
     private Func<SortableMove<string>, Task<MoveCheck>>? _canMoveInTodo;
+    private Func<string, bool>? _todoMovable;
     private SortableLabels _labels = new();
 
     public TbSortableGroupTests() => this.AddTrailblazor();
@@ -62,6 +63,23 @@ public class TbSortableGroupTests : BunitContext
         await cut.InvokeAsync(() => Events(0).OnListKey("Fill water", "done"));
 
         Assert.Equal(["Book campsite", "Fill water"], _done);
+    }
+
+    [Fact]
+    public async Task Moves_ShouldLeaveTheItemInItsList_WhenItemMovableLeavesItOut()
+    {
+        _todoMovable = task => task != "Pack food";
+        var cut = RenderBoard();
+
+        var check = await cut.InvokeAsync(() => Events(0).OnDragOverList("Pack food", "done", null,
+            TreeMovePosition.After));
+        await cut.InvokeAsync(() => Events(0).OnDropList("Pack food", "done", null, TreeMovePosition.After));
+        await cut.InvokeAsync(() => Events(0).OnListKey("Pack food", "done"));
+        await cut.InvokeAsync(() => Events(0).OnListKey("Check weather", "done"));
+
+        Assert.False(check.Allowed);
+        Assert.Equal(["Pack food"], _todo);
+        Assert.Equal("Check weather", Assert.Single(_moves).Item);
     }
 
     [Theory]
@@ -261,6 +279,8 @@ public class TbSortableGroupTests : BunitContext
             (RenderFragment<string>)(task => content => content.AddContent(0, task)));
         builder.AddComponentParameter(sequence + 6, nameof(TbSortable<string>.CanMove), canMove);
         builder.AddComponentParameter(sequence + 7, nameof(TbSortable<string>.Disabled), disabled);
+        builder.AddComponentParameter(sequence + 10, nameof(TbSortable<string>.ItemMovable),
+            id == "todo" ? _todoMovable : null);
         builder.AddComponentParameter(sequence + 9, nameof(TbSortable<string>.Labels), _labels);
         builder.AddComponentParameter(sequence + 8, nameof(TbSortable<string>.OnMove),
             EventCallback.Factory.Create<SortableMove<string>>(this, move =>

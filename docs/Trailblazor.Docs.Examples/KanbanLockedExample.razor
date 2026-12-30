@@ -1,0 +1,23 @@
+<TbKanban TItem="string" AriaLabel="Bridge repairs" Columns="Columns" ItemMovable="@(repair => !IsSignedOff(repair))"
+          OnMove="move => move.ApplyBetween(_cards[move.FromList!], _cards[move.ToList!])">
+    <CardTemplate Context="repair">
+        <TbText>@repair</TbText>
+        @if (IsSignedOff(repair))
+        {
+            <TbText TextStyle="TextStyle.Caption" Muted>Signed off, so it stays here</TbText>
+        }
+    </CardTemplate>
+</TbKanban>
+
+@code {
+    private readonly Dictionary<string, List<string>> _cards = new()
+    {
+        ["repairing"] = ["Mill Creek footbridge", "Gorge crossing"],
+        ["signed-off"] = ["Beaver Pond boardwalk"],
+    };
+
+    private IReadOnlyList<KanbanColumn<string>> Columns =>
+        [new("repairing", "Repairing", _cards["repairing"]), new("signed-off", "Signed off", _cards["signed-off"])];
+
+    private bool IsSignedOff(string repair) => _cards["signed-off"].Contains(repair);
+}

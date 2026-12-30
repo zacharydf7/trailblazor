@@ -1,0 +1,44 @@
+@page "/locked-cards"
+
+@* A board whose cards lock once they reach Done, or from their context menu. The first card holds a list of its own. *@
+<TbContextMenu AriaLabel="Job actions">
+    <ChildContent>
+        <TbKanban @ref="_board" TItem="string" AriaLabel="Jobs" Columns="Columns" OnMove="Move"
+                  ItemMovable="@(job => job != _locked && !_cards["done"].Contains(job))">
+            <CardTemplate Context="job">
+                <span>@job</span>
+                @if (job == "Fix the bridge")
+                {
+                    <TbSortable TItem="string" Items="_steps" Label="Steps" OnMove="move => move.ApplyTo(_steps)">
+                        <ItemTemplate Context="step">@step</ItemTemplate>
+                    </TbSortable>
+                }
+            </CardTemplate>
+        </TbKanban>
+    </ChildContent>
+    <Items>
+        @if (_board.TryGetItem(context.Key, out var job))
+        {
+            <TbMenuItem OnClick="() => _locked = _locked == job ? null : job">
+                @(_locked == job ? "Unlock" : "Lock")
+            </TbMenuItem>
+        }
+    </Items>
+</TbContextMenu>
+
+@code {
+    private readonly List<string> _steps = ["Order planks", "Lay planks"];
+    private readonly Dictionary<string, List<string>> _cards = new()
+    {
+        ["doing"] = ["Fix the bridge", "Clear the path"],
+        ["done"] = ["Paint the signs"],
+    };
+
+    private TbKanban<string> _board = default!;
+    private string? _locked;
+
+    private IReadOnlyList<KanbanColumn<string>> Columns =>
+        [new("doing", "Doing", _cards["doing"]), new("done", "Done", _cards["done"])];
+
+    private void Move(SortableMove<string> move) => move.ApplyBetween(_cards[move.FromList!], _cards[move.ToList!]);
+}

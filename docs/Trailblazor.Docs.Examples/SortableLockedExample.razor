@@ -1,0 +1,26 @@
+<TbSortable TItem="Rule" Items="_rules" Label="Permit rules, first match wins" ItemLabel="rule => rule.Name"
+            KeySelector="rule => rule.Id" ItemMovable="rule => !rule.Locked" CanMove="KeepLockedFirst"
+            OnMove="move => move.ApplyTo(_rules)" Style="max-inline-size: 28rem">
+    <ItemTemplate Context="rule">
+        <TbText>@rule.Name</TbText>
+        @if (rule.Locked)
+        {
+            <TbText TextStyle="TextStyle.Caption" Muted>Set by the park, so it always comes first</TbText>
+        }
+    </ItemTemplate>
+</TbSortable>
+
+@code {
+    private readonly List<Rule> _rules =
+    [
+        new(1, "Refuse closed trails", true),
+        new(2, "Approve members", false),
+        new(3, "Approve groups under ten", false),
+        new(4, "Ask a ranger", false),
+    ];
+
+    private Task<MoveCheck> KeepLockedFirst(SortableMove<Rule> move) => Task.FromResult(_rules[move.To].Locked
+        ? MoveCheck.Refuse($"{_rules[move.To].Name} always comes first.") : MoveCheck.Allow);
+
+    private sealed record Rule(int Id, string Name, bool Locked);
+}

@@ -12414,6 +12414,20 @@
         align-self: var(--tb-sortable-handle-align, flex-start);
     }
 
+    /* The size of a handle, which is a small icon button, so the content of an item without one lines up. */
+    .tb-sortable__no-handle {
+        flex: none;
+        align-self: flex-start;
+        inline-size: var(--tb-control-height-sm);
+        block-size: var(--tb-control-height-sm);
+    }
+
+    /* An item that has just lost its handle takes focus itself. */
+    .tb-sortable__item:focus-visible {
+        outline: var(--tb-focus-ring-width) solid var(--tb-focus-ring-color);
+        outline-offset: var(--tb-focus-ring-offset);
+    }
+
     /* The handle's button is what a drag starts from, so a touch on it holds still instead of scrolling the page. */
     .tb-sortable__handle > [data-part="trigger"] {
         color: var(--tb-color-text-muted);

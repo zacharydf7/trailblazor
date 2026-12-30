@@ -3050,7 +3050,7 @@ public static class ExampleCatalog
                 "For a list people choose from, use a [list box](components/listbox).",
                 "For a few dozen items, use a plain [list](components/list).",
             ],
-            Related = ["data-grid", "list", "listbox"],
+            Related = ["data-grid", "list", "listbox", "context-menu"],
             Pattern = new("feed", "https://www.w3.org/WAI/ARIA/apg/patterns/feed/"),
             Sections =
             [
@@ -3081,6 +3081,13 @@ public static class ExampleCatalog
                     + "items already loaded stay, the rest show their `Placeholder`, and scrolling on tries again "
                     + "too. `Labels` words the message and the button. Clear the box and scroll down, then check it and press Retry.",
                     typeof(VirtualListFailedLoadExample)),
+                new("context-menu", "Context menu", "With a `KeySelector`, each item carries its key as "
+                    + "`data-context-key`, so a [context menu](components/context-menu) around the list knows which "
+                    + "item it opened on, by right-click, by a long press, or by Shift+F10 on the focused item. "
+                    + "`TryGetItem` turns the menu's `context.Key` back into the item. When Remove takes the focused "
+                    + "item away, focus goes to the one that takes its place.\n\n"
+                    + "Nothing on screen shows that the menu is there, so offer its actions elsewhere too.",
+                    typeof(VirtualListContextMenuExample)),
             ],
             Api = [typeof(TbVirtualList<>), typeof(VirtualListPage<>), typeof(VirtualListLabels)],
             Keyboard =
@@ -3093,6 +3100,8 @@ public static class ExampleCatalog
                     { When = "In the list, outside a text field" },
                 new(["Ctrl+Home"], "Moves to the last control before the list.")
                     { When = "In the list, outside a text field" },
+                new(["Shift+F10", "Context menu key"], "Opens the menu for the item.")
+                    { When = "On an item, in a list with a context menu around it" },
             ],
             Labeling =
             [
@@ -3143,7 +3152,8 @@ public static class ExampleCatalog
             DataParts =
             [
                 new("feed", "The list."),
-                new("item", "One item, with `data-index` for its place from 0."),
+                new("item", "One item, with `data-index` for its place from 0 and, with a `KeySelector`, "
+                    + "`data-context-key` for a context menu around the list."),
                 new("placeholder", "An item's place while it loads, or after it failed to."),
                 new("empty", "The content shown when there are no items."),
                 new("failed", "The message and Retry button shown when items fail to load."),
@@ -3166,6 +3176,8 @@ public static class ExampleCatalog
                     + "drawn item.",
                 "bUnit runs no script, so only the first items are drawn and a far one throws; test far items in "
                     + "Playwright.",
+                "`page.Tb().ContextMenu(\"Sighting actions\").On(item).ChooseAsync(\"Star\")` chooses from the context "
+                    + "menu of an item that `ItemAsync` returned. In bUnit, `On` takes the item's `data-context-key`.",
                 "By hand, find the list as `GetByRole(AriaRole.Feed, new() { Name = \"Trail reports\" })` and an "
                     + "item as `GetByRole(AriaRole.Article, new() { Name = \"Report 12: Trail 13\" })`.",
             ],
@@ -9573,7 +9585,7 @@ public static class ExampleCatalog
                 "For a place that takes one item, such as a slot or a trash target, add a "
                     + "[drop zone](components/drop-zone) to the list's `MoveGroup`.",
             ],
-            Related = ["data-grid", "tree-view", "drop-zone", "list"],
+            Related = ["data-grid", "tree-view", "drop-zone", "list", "context-menu"],
             RightToLeftKeys = "In a column, Left moves an item to the next list of its group, and Right to the one "
                 + "before. In a row, Left moves it one place on and Right one place back; Up and Down don't swap.",
             Sections =
@@ -9639,6 +9651,21 @@ public static class ExampleCatalog
                     typeof(SortableContentExample)),
                 new("disabled", "Disabled", "`Disabled` turns off the handles and dragging, so people can't change the "
                     + "order. An app's own `MoveAsync` still works.", typeof(SortableDisabledExample)),
+                new("locked-items", "Items that can't move", "`ItemMovable` says which items the user can move. One "
+                    + "that can't, such as the park's own rule here, has no handle, so no drag, key or menu moves it, "
+                    + "and its content lines up with the others'.\n\n"
+                    + "The others can still move past it, which changes its place. To hold it where it is, refuse "
+                    + "those moves with `CanMove`, as this list does for a move above the first rule. An app's own "
+                    + "`MoveAsync` still moves it.", typeof(SortableLockedExample)),
+                new("context-menu", "Context menu", "Each item carries its key as `data-context-key`, so a "
+                    + "[context menu](components/context-menu) around the list knows which item it opened on, by "
+                    + "right-click, by a long press, or by Shift+F10 on a handle or on anything else that has focus in "
+                    + "the item. `TryGetItem` turns the menu's `context.Key` back into the item. When Remove takes "
+                    + "away the item whose handle has focus, focus goes to the handle that takes its place, or to the "
+                    + "one before it when it was last.\n\n"
+                    + "Keys are unique only within one list, so a list, grid or tree inside an item needs a context "
+                    + "menu of its own. Nothing on screen shows that the menu is there, so offer its actions elsewhere "
+                    + "too.", typeof(SortableContextMenuExample)),
                 new("empty", "Empty", "`EmptyContent` shows in the list while it has no items. It can hold text, or "
                     + "a button that adds the first ones.", typeof(SortableEmptyExample)),
             ],
@@ -9664,6 +9691,8 @@ public static class ExampleCatalog
                     + "passed over, and the handle's menu reaches it instead. Without a `MoveGroup`, they open the "
                     + "menu.")
                     { When = "On a handle in a `Row`" },
+                new(["Shift+F10", "Context menu key"], "Opens the menu for the item.")
+                    { When = "On a handle, in a list with a context menu around it" },
                 new(["Escape"], "Cancels a drag.") { When = "While dragging" },
             ],
             Labeling =
@@ -9696,6 +9725,8 @@ public static class ExampleCatalog
                 "In a handle's menu, a move with nowhere to go is turned off (`aria-disabled`), and so is one "
                     + "`CanMove` refuses once the menu has asked, so a user knows before choosing it. The menu doesn't "
                     + "say why a move is refused; the reason is read out when the move is tried by key or drag.",
+                "An item that can't move on from where a key or its menu took it has no handle there, so the item "
+                    + "itself takes focus.",
                 "A finger starts a drag only once it has held a handle still for a moment, and a finger that lifts "
                     + "without having moved the item opens the handle's menu. A swipe on an item's content still "
                     + "scrolls the page.",
@@ -9710,6 +9741,9 @@ public static class ExampleCatalog
             [
                 "Give the list a `Label`, and set `ItemLabel` to text that identifies each item, such as its title, "
                     + "since it names the item's handle and its move announcements; without it they use `ToString()`.",
+                "Say in an item's content why the user can't move it, since the missing handle is the only other sign.",
+                "In a list with a context menu, give each item that has no handle a button or a link, so Shift+F10 "
+                    + "has something in it to open the menu on.",
             ],
             Notes =
             [
@@ -9727,9 +9761,10 @@ public static class ExampleCatalog
             DataParts =
             [
                 new("list", "The list that holds the items."),
-                new("item", "One item."),
+                new("item", "One item, with `data-context-key` for a context menu around the list."),
                 new("empty", "The `EmptyContent`, in a list with no items."),
-                new("handle", "The item's drag handle, which also moves it with the keyboard or its menu."),
+                new("handle", "The item's drag handle, which also moves it with the keyboard or its menu. An item "
+                    + "the user can't move has none."),
                 new("drop-reason", "The reason shown while a dragged item is held over a place it may not go."),
                 new("spacer", "In a column of a [Kanban board](components/kanban) with `Virtualize`, stands in for "
                     + "the cards it leaves out."),
@@ -9753,6 +9788,11 @@ public static class ExampleCatalog
                     + "whose items hold a field an `ItemLabel`.",
                 "`ItemsAsync()`, or `Items` in bUnit, reads the items' names in order, and leaves out the "
                     + "`EmptyContent`, which by role is a `listitem`.",
+                "`IsMovableAsync(\"Refuse closed trails\")`, or `IsMovable` in bUnit, reads whether the user can move "
+                    + "an item. The helpers that move an item throw when `ItemMovable` returns false for it.",
+                "Choose from an item's context menu with `page.Tb().ContextMenu(\"Stop actions\").On(\"2\")"
+                    + ".ChooseAsync(\"Remove Lake camp\")`, or `cut.Tb()` in bUnit, where \"2\" is the item's "
+                    + "`data-context-key`, here its `Id`.",
                 "Without the helpers, press keys on a handle, found as `GetByRole(AriaRole.Button, new() { Name = "
                     + "\"Move Storm warning\" })`, and check the order the app shows.",
                 "To drag without the helpers, move the mouse from the handle to the lower half of the item it should "
@@ -9943,7 +9983,7 @@ public static class ExampleCatalog
                 "For one list people put in order, use a [sortable list](components/sortable).",
                 "For records people mostly read, sort or filter, use a [data grid](components/data-grid).",
             ],
-            Related = ["sortable", "card", "data-grid"],
+            Related = ["sortable", "card", "data-grid", "context-menu"],
             NoPattern = "No pattern covers a board: each column is a sortable list whose handles are menu buttons, "
                 + "with `OnCardActivate` a card's body is a button, and with `SelectedCards` each card has a checkbox.",
             Sections =
@@ -10031,6 +10071,15 @@ public static class ExampleCatalog
                     + "Cards are told apart by `KeySelector`, or by the card itself without one. For cards that have "
                     + "no id and can equal one another, use `KeySelector=\"ReferenceKey.Of\"`.",
                     typeof(KanbanCardsExample)),
+                new("locked-cards", "Cards that can't move", "`ItemMovable` says which cards the user can move, here "
+                    + "all but those signed off. A card that can't move has no handle, so no drag, key or menu moves "
+                    + "it, and its content lines up with the others'. Other cards can still move past it; to hold it "
+                    + "in its place, refuse those moves with `CanMove`.", typeof(KanbanLockedExample)),
+                new("context-menu", "Context menu", "Each card carries its key as `data-context-key`, so a "
+                    + "[context menu](components/context-menu) around the board knows which card it opened on, by "
+                    + "right-click, by a long press, or by Shift+F10 on the card's body, checkbox or handle. "
+                    + "`TryGetItem` turns the menu's `context.Key` back into the card. Nothing on screen shows that "
+                    + "the menu is there, so offer its actions elsewhere too.", typeof(KanbanContextMenuExample)),
             ],
             Api = [typeof(TbKanban<>), typeof(KanbanColumn<>), typeof(KanbanLane<>), typeof(KanbanLimit),
                 typeof(KanbanLimitMode), typeof(KanbanLabels), typeof(SortableMove<>), typeof(ReferenceKey)],
@@ -10049,7 +10098,8 @@ public static class ExampleCatalog
                 new(["Enter", "Space"], "Opens its menu: Move up, Move down, Move to the start and Move to the end, then "
                     + "Move to each other column, or with `Lanes` each other cell, such as \"Move to Doing, North "
                     + "crew\", and with a `MoveGroup` each other list of the group. After a move from the menu, focus "
-                    + "goes back to the card's handle, in the list it went to.")
+                    + "goes back to the card's handle, in the list it went to, or to the card itself when it can't "
+                    + "move on from there.")
                     { When = "On a card's handle" },
                 new(["Enter"], "Opens the card, raising `OnCardActivate`.")
                     { When = "On a card's body, with `OnCardActivate`" },
@@ -10057,6 +10107,8 @@ public static class ExampleCatalog
                     { When = "On a card's body, with `OnCardActivate`" },
                 new(["Space"], "Selects the card or deselects it.")
                     { When = "On a card's checkbox, with `SelectedCards`" },
+                new(["Shift+F10", "Context menu key"], "Opens the menu for the card.")
+                    { When = "On a card's handle, body or checkbox, on a board with a context menu around it" },
                 new(["Escape"], "Cancels a drag.") { When = "While dragging" },
                 new(["Enter", "Space"], "Collapses the column, or opens it again.")
                     { When = "On a column's collapse button" },
@@ -10133,6 +10185,9 @@ public static class ExampleCatalog
                     + "announcements.",
                 "With `OnCardActivate` or `SelectedCards`, make each card's content identify the card, since it names "
                     + "the card's controls, and keep links, buttons and fields out of `CardTemplate`.",
+                "Say in a card's content that it's locked, or why it can't move, since the missing handle is the "
+                    + "only other sign. On a board with a context menu, use `OnCardActivate` or `SelectedCards` too, "
+                    + "so a card with no handle has something to focus for Shift+F10.",
                 "With a `MoveGroup`, title the columns so they stand apart from the group's other lists, since the "
                     + "other lists' menus and the testing helpers name a column by its title. Handle every list's "
                     + "`OnMove` in one place, since a move is raised on the list it goes to.",
@@ -10193,6 +10248,7 @@ public static class ExampleCatalog
                 new("cell", "With `Lanes`, one lane's cell of a column, around its list, with `data-lane` for the "
                     + "lane's `Id`, and with its lane's own `Limits`, `data-full` and `data-under` as a column has."),
                 new("cell-header", "In a lane's cell with its own `Limits`, its count and the words under its `Min`."),
+                new("item", "One card, with `data-context-key` for a context menu around the board."),
                 new("body", "With `OnCardActivate`, a card's body beside its handle: a button that opens the card."),
                 new("select", "With `SelectedCards`, a card's checkbox, checked while the card is selected."),
                 new("spacer", "With `Virtualize`, takes the place of the cards a column's list, or a lane's cell, "
@@ -10241,6 +10297,11 @@ public static class ExampleCatalog
                     + "`SelectCardAsync(card)` and `DeselectCardAsync(card)` click its checkbox; in Playwright, the "
                     + "three actions wait until the app has handled them.",
                 "`SelectedCardsAsync()`, or `SelectedCards` in bUnit, reads the selected cards' names.",
+                "`IsMovableAsync(card)`, or `IsMovable(card)` in bUnit, reads whether the user can move a card. The "
+                    + "helpers that move a card throw when `ItemMovable` returns false for it.",
+                "Choose from a card's context menu with `page.Tb().ContextMenu(\"Permit actions\").On(\"1\")"
+                    + ".ChooseAsync(\"Open\")`, or `cut.Tb()` in bUnit, where \"1\" is the card's "
+                    + "`data-context-key`, here its `Id`.",
                 "On a board with lanes, `CardsAsync(column)` or `Cards(column)`, `MoveToColumnAsync(card, column)` "
                     + "and the bUnit `Column(column)` throw, so a test names the lane; the collapse helpers still "
                     + "take a column alone.",
@@ -18613,7 +18674,10 @@ public static class ExampleCatalog
                     + "serves every row. When the menu opens on a key whose items aren't drawn yet, it waits until "
                     + "they are, so it never shows another row's items.\n\nThe rows of a "
                     + "[data grid](components/data-grid#context-menu) and a "
-                    + "[tree view](components/tree-view#context-menu) already carry theirs. With "
+                    + "[tree view](components/tree-view#context-menu), the items of a "
+                    + "[sortable list](components/sortable#context-menu) and the cards of a "
+                    + "[Kanban board](components/kanban#context-menu) already carry theirs, and so do the "
+                    + "items of a [virtual list](components/virtual-list#context-menu) with a `KeySelector`.\n\nWith "
                     + "`KeyedOnly`, the menu opens only on the keyed elements, and the rest of the area is left to a "
                     + "context menu around this one, or else to the browser's own menu, as a "
                     + "[scheduler](components/scheduler#event-menu)'s empty slots are.",

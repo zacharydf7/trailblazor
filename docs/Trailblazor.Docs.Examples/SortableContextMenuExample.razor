@@ -1,0 +1,45 @@
+<TbStack Gap="3">
+    <TbContextMenu AriaLabel="Stop actions">
+        <ChildContent>
+            <TbSortable @ref="_list" TItem="Stop" Items="_stops" Label="Day one stops" ItemLabel="stop => stop.Name"
+                        KeySelector="stop => stop.Id" OnMove="move => move.ApplyTo(_stops)"
+                        Style="max-inline-size: 24rem">
+                <ItemTemplate Context="stop"><TbText>@stop.Name</TbText></ItemTemplate>
+            </TbSortable>
+        </ChildContent>
+        <Items>
+            @if (_list.TryGetItem(context.Key, out var stop))
+            {
+                <TbMenuItem OnClick="() => Add(_stops.IndexOf(stop) + 1)">Add a stop after @stop.Name</TbMenuItem>
+                <TbMenuItem OnClick="() => Remove(stop)">Remove @stop.Name</TbMenuItem>
+            }
+            else
+            {
+                <TbMenuItem OnClick="() => Add(_stops.Count)">Add a stop</TbMenuItem>
+            }
+        </Items>
+    </TbContextMenu>
+    <output aria-label="Last stop action">@_last</output>
+</TbStack>
+
+@code {
+    private readonly List<Stop> _stops = [new(1, "Lookout tower"), new(2, "Lake camp"), new(3, "Pine shelter")];
+    private TbSortable<Stop> _list = default!;
+    private int _lastId = 3;
+    private string _last = "";
+
+    private void Add(int index)
+    {
+        var stop = new Stop(++_lastId, $"New stop {_lastId}");
+        _stops.Insert(index, stop);
+        _last = $"Added {stop.Name}.";
+    }
+
+    private void Remove(Stop stop)
+    {
+        _stops.Remove(stop);
+        _last = $"Removed {stop.Name}.";
+    }
+
+    private sealed record Stop(int Id, string Name);
+}

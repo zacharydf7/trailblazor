@@ -31,6 +31,7 @@ Familiar apps: Trello's lists, Jira's backlog, a mail app's filter rules
 - [x] A tree view with the list's `MoveGroup` is one list of the group: the handle's menu offers it by its `AriaLabel`, a drag lands before, into or after the row under the pointer, and the tree's `CanMove` and `OnMove` answer for moves into it, while the list's answer for the tree's rows that come in. `TbTreeViewMoveGroupTests.DragToList_ShouldMoveAnItemFromTheSortableListBeforeTheTreesRow_WhenDroppedOnItsTopEdge`, `TbTreeViewMoveGroupTests.MoveToList_ShouldMoveTheRowToTheEndOfTheSortableList_WhenChosenFromItsMenu`, `TbTreeViewMoveGroupTests.Move_ShouldAskAndTellOnlyTheListItGoesTo_WhenEachListHasItsOwnHandlers`, `TreeMoveGroupTests.Handle_ShouldShowWhyInTheTreeAndLeaveBoth_WhenTheTreeRefuses`, `TbTreeViewMoveGroupTests.Menu_ShouldOfferEachOtherListAfterTheTreesOwnMoves_WhenTheTreeHasAMoveGroup`, `TreeMoveGroupTests.Handle_ShouldMoveTheGridsRowIntoTheTreesRow_WhenDroppedOnItsMiddle`
 - [x] A drop zone with the list's `MoveGroup` takes items: the handle's menu offers it by its `Label`, a drag drops anywhere on it, and its `Accepts` and `OnMove` answer for moves into it. `TbDropZoneTests.Menu_ShouldOfferTheZoneByItsLabelAndMoveTheItemIntoIt_WhenChosen`, `DropZoneTests.Handle_ShouldRaiseOnMoveAndShowTheItemInTheZone_WhenDraggedOntoIt`
 - [x] Left and Right on a handle pass over a tree view or drop zone of the group and reach the next sortable list or grid; the handle's menu reaches the tree or zone. `TreeMoveGroupTests.Keys_ShouldPassOverTheTreeToTheGrid_WhenLeftIsPressedOnTheListsHandle`, `DropZoneTests.Keys_ShouldPassOverTheZones_WhenRightIsPressedOnAListsHandle`
+- [x] An item `ItemMovable` returns false for has no handle, so no key, drag or menu moves it, in its list or to another, while the others move past it and the app's own `MoveAsync` moves it. The space of a handle keeps its content lined up with the others'. `TbSortableTests.Render_ShouldLeaveOnlyTheHandleOut_WhenItemMovableLeavesTheItemOut`, `TbSortableTests.ItemMovable_ShouldStopTheUserButNotTheAppOrTheOtherItems_WhenItLeavesAnItemOut`, `TbSortableGroupTests.Moves_ShouldLeaveTheItemInItsList_WhenItemMovableLeavesItOut`
 
 ## Pointer
 
@@ -58,6 +59,7 @@ Familiar apps: Trello's lists, Jira's backlog, a mail app's filter rules
 - [x] A box that only starts to overflow during the drag scrolls too. `DragScrollTests.Sortable_ShouldScrollABox_WhenItStartsToOverflowDuringTheDrag`
 - [x] A drag held near the start or end of a `Row` that scrolls sideways keeps scrolling it, mirrored in right-to-left text, where the end is on the left, and a drop lands where the scrolling brought it. `DragScrollTests.Sortable_ShouldKeepScrollingSideways_WhenADragIsHeldStillNearTheEndOfARow`, `DragScrollTests.Sortable_ShouldDropPastTheRowsEnd_WhenADragIsHeldNearItsEndUntilTheRowStops`, `DragScrollTests.Sortable_ShouldScrollTowardTheRowsEnd_WhenADragIsHeldNearItsLeftEdgeInRightToLeftText`
 - [x] A tall item's handle sits at the top of the item, where it's found to drag, or where `--tb-sortable-handle-align` puts it. `TokensTests.Alignment_ShouldPlaceTheSortableHandleAndTheFieldsText_WhenSetOrLeftAlone`
+- [x] Each item carries its key as `data-context-key`, so a context menu around the list opens for the item that was right-clicked, or that holds the focused handle when Shift+F10 is pressed, and `TryGetItem` turns the key back into the item. `TbSortableTests.TryGetItem_ShouldFindTheItemOfAContextKey_WhenItIsStillInTheList`, `ListContextMenuTests.Menu_ShouldFocusTheHandleThatTakesTheItemsPlace_WhenItRemovesTheItem`
 
 ## Touch
 
@@ -65,6 +67,7 @@ Familiar apps: Trello's lists, Jira's backlog, a mail app's filter rules
 - [x] A tap on a handle opens its menu, which moves the item with no drag. `MoveHandle.cs`
 - [x] A slow tap, where the finger rests on a handle past the moment that picks the item up and lifts without moving, still opens the menu and moves nothing, over a slow link too, where the menu isn't on the page yet. A drag that ends back on its handle leaves the menu closed. `SortableTests.Handle_ShouldOpenItsMenu_WhenAFingerRestsOnItForAMomentBeforeLifting`, `MenuOnUseTests.Handle_ShouldOpenItsMenu_WhenAFingerHoldsAndLiftsBeforeTheServerHearsOfIt`, `MenuOnUseTests.Handle_ShouldLeaveItsMenuClosed_WhenADragEndsBeforeTheServerHearsOfIt`
 - [x] A swipe on an item's content scrolls the page, since only the handle sets `touch-action: none`. `trailblazor.css`
+- [x] A finger that rests on an item, or on its handle, opens a context menu around the list and not the handle's own menu. `ListContextMenuTests.LongPress_ShouldOpenOnlyTheItemsMenu_WhenTheFingerRestsOnItsHandleOrItsText`
 
 ## Focus
 
@@ -78,6 +81,8 @@ Familiar apps: Trello's lists, Jira's backlog, a mail app's filter rules
 - [x] `Labels` replaces the handle's name and description, its menu's items and the announcement after a move. `TbSortableTests.Labels_ShouldWordTheHandlesTheirMenuAndTheMove_WhenGiven`
 - [x] In forced colors, a refused drop's mark is dashed, and the reason why has a border, since forced colors drop the fill and shadow that were its edge. `SortableTests.RefusedDrop_ShouldShowADashedMarkAndABorderedReason_WhenColorsAreForced`
 - [x] In forced colors, a row's drop mark is a border at the item's start or end edge, dashed where it's refused. `SortableRowTests.Handle_ShouldMarkTheItemsStartEdgeWithABorder_WhenColorsAreForcedInARow`
+- [x] When a choice in the context menu removes the item whose handle has focus, focus goes to the handle that takes its place. `ListContextMenuTests.Menu_ShouldFocusTheHandleThatTakesTheItemsPlace_WhenItRemovesTheItem`
+- [x] An item that loses its handle because it moved to where it can't move on takes focus itself, and not the handle of a list inside it. One locked from its context menu does too when nothing in it can take focus. `ListContextMenuTests.Key_ShouldFocusTheCardItself_WhenItCannotMoveOnFromWhereItWent`, `ListContextMenuTests.Menu_ShouldFocusTheCardItself_WhenItLocksACardWithNothingToFocus`
 
 ## Telemetry
 

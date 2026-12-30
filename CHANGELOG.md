@@ -261,6 +261,9 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 - Where a `KeyedOnly` `TbContextMenu` doesn't open, such as on a scheduler's empty slots, a context menu around it now does. The browser's own menu used to open there (#1164).
 - Focus on an event in a `TbScheduler` makes its slot the grid's tab stop, so when a menu item removes the event, focus goes to the slot (#1164).
 - When what had focus is removed and nothing near it can be reached with Tab, focus goes to the part of the page that held it, if code can focus that part, as it can a scheduler's agenda. It used to be lost (#1164).
+- `TbSortable` items and `TbKanban` cards carry `data-context-key`, and so do `TbVirtualList` items with the new `KeySelector`. A `TbContextMenu` around one then knows which item it opened on, and the component's new `TryGetItem` finds that item (#1167).
+- A `TbContextMenu` around a sortable list that sits inside a grid's row, a tree's row or your own keyed element now gets the list item's key there, not the outer one's. Give the list a context menu of its own (#1167).
+- `TbSortable` and `TbKanban` take `ItemMovable`, which says which items the user can move. An item it returns false for, such as a locked one, has no handle, and the others can still move past it. `IsMovable` on the sortable and Kanban testing helpers, `IsMovableAsync` in Playwright, reads whether the user can move an item (#1201).
 
 #### 2026-12-31
 

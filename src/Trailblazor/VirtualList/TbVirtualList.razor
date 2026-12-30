@@ -52,7 +52,8 @@
     private RenderFragment<VirtualItem<TItem>> Item => entry =>
     {
         MarkDrawn();
-        return @<article @key="entry.Index" data-part="item" data-index="@entry.Index" tabindex="-1"
+        return @<article @key="entry.Index" data-part="item" data-index="@entry.Index"
+                         data-context-key="@(KeySelector is null ? null : IdOf(entry.Item))" tabindex="-1"
                          aria-posinset="@(entry.Index + 1)" aria-setsize="@SetSize"
                          aria-label="@ItemLabel?.Invoke(entry.Item)" class="tb-virtual-list__item">
             @ChildContent?.Invoke(entry.Item)

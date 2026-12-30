@@ -1,0 +1,56 @@
+<TbStack Gap="3">
+    <TbContextMenu AriaLabel="Permit actions">
+        <ChildContent>
+            <TbKanban @ref="_board" TItem="Permit" AriaLabel="Permits" Columns="Columns"
+                      CardLabel="permit => permit.Name" KeySelector="permit => permit.Id" OnCardActivate="Open"
+                      OnMove="move => move.ApplyBetween(_cards[move.FromList!], _cards[move.ToList!])">
+                <CardTemplate Context="permit"><TbText>@permit.Name</TbText></CardTemplate>
+            </TbKanban>
+        </ChildContent>
+        <Items>
+            @if (_board.TryGetItem(context.Key, out var permit))
+            {
+                <TbMenuItem OnClick="() => Open(permit)">Open</TbMenuItem>
+                <TbMenuItem OnClick="() => Remove(permit)">Remove @permit.Name</TbMenuItem>
+            }
+            else
+            {
+                <TbMenuItem OnClick="Add">Add a permit</TbMenuItem>
+            }
+        </Items>
+    </TbContextMenu>
+    <output aria-label="Last permit action">@_last</output>
+</TbStack>
+
+@code {
+    private readonly Dictionary<string, List<Permit>> _cards = new()
+    {
+        ["requested"] = [new(1, "Ridge camp"), new(2, "Lake canoes")],
+        ["granted"] = [new(3, "Night hike"), new(4, "Group climb")],
+    };
+
+    private TbKanban<Permit> _board = default!;
+    private int _lastId = 4;
+    private string _last = "";
+
+    private IReadOnlyList<KanbanColumn<Permit>> Columns =>
+        [new("requested", "Requested", _cards["requested"]), new("granted", "Granted", _cards["granted"])];
+
+    private void Open(Permit permit) => _last = $"Opened {permit.Name}.";
+
+    private void Remove(Permit permit)
+    {
+        _cards["requested"].Remove(permit);
+        _cards["granted"].Remove(permit);
+        _last = $"Removed {permit.Name}.";
+    }
+
+    private void Add()
+    {
+        var permit = new Permit(++_lastId, $"New permit {_lastId}");
+        _cards["requested"].Add(permit);
+        _last = $"Added {permit.Name}.";
+    }
+
+    private sealed record Permit(int Id, string Name);
+}

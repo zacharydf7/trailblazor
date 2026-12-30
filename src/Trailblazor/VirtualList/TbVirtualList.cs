@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web.Virtualization;
@@ -18,6 +19,9 @@ public partial class TbVirtualList<TItem>
     private IJSObjectReference? _handle;
     private int _total;
     private readonly UncountedReach _reach = new();
+    private readonly KeyIds _ids = new();
+    // The items Virtualize was last given, those in view and a few past them, which TryGetItem looks through.
+    private IReadOnlyList<VirtualItem<TItem>> _given = [];
 
     // The count Virtualize was last given, which with a page provider leaves room for a page past the items reached.
     private int _room;
@@ -72,6 +76,12 @@ public partial class TbVirtualList<TItem>
     /// readers still read its content.</summary>
     [Parameter]
     public Func<TItem, string>? ItemLabel { get; set; }
+
+    /// <summary>What tells the items apart, such as an id, for a <see cref="TbContextMenu"/> around the list: each item
+    /// carries it as <c>data-context-key</c>, and <see cref="TryGetItem"/> finds the item by it. Give each item a
+    /// different one. Without it, the items carry no key.</summary>
+    [Parameter]
+    public Func<TItem, object>? KeySelector { get; set; }
 
     /// <summary>The height an item is expected to have, in pixels, used until items are measured. Items can still be
     /// any height. Defaults to 50.</summary>
@@ -182,6 +192,44 @@ public partial class TbVirtualList<TItem>
         }
     }
 
+    /// <summary>Finds the item a <see cref="TbContextMenu"/> around the list opened on: pass the menu's
+    /// <see cref="ContextMenuContext.Key"/>. Returns false when the menu opened outside the items, or on one that's
+    /// gone or no longer drawn, such as one scrolled out of view. Keys are unique only within one list, so a list, grid
+    /// or tree inside an item needs a context menu of its own.</summary>
+    /// <exception cref="InvalidOperationException">The list has no <see cref="KeySelector"/>.</exception>
+    public bool TryGetItem(string? contextKey, [MaybeNullWhen(false)] out TItem item)
+    {
+        if (KeySelector is null)
+        {
+            throw new InvalidOperationException("TbVirtualList.TryGetItem needs a KeySelector, which gives the "
+                + "list's items their keys.");
+        }
+
+        foreach (var given in _given)
+        {
+            if (IdOf(given.Item) == contextKey)
+            {
+                item = given.Item;
+                return true;
+            }
+        }
+
+        item = default;
+        return false;
+    }
+
+    private string IdOf(TItem item) => _ids.IdOf(KeySelector!(item));
+
+    // Forgets the keys of the items given before, so a long list doesn't hold every key it has shown.
+    private void Give(IReadOnlyList<VirtualItem<TItem>> items)
+    {
+        _given = items;
+        if (KeySelector is not null)
+        {
+            _ids.Keep(items.Select(given => KeySelector(given.Item)).ToHashSet());
+        }
+    }
+
     /// <summary>Loads the items again, such as after the data behind <see cref="ItemsProvider"/> or
     /// <see cref="PageProvider"/> changed.</summary>
     public Task RefreshDataAsync()
@@ -287,8 +335,9 @@ public partial class TbVirtualList<TItem>
         {
             SetTotal(items.Count);
             var shown = Math.Max(0, Math.Min(request.Count, items.Count - request.StartIndex));
-            return new(Enumerable.Range(request.StartIndex, shown).Select(index => new VirtualItem<TItem>(index,
-                items[index])), items.Count);
+            Give([.. Enumerable.Range(request.StartIndex, shown).Select(index => new VirtualItem<TItem>(index,
+                items[index]))]);
+            return new(_given, items.Count);
         }
 
         _loads++;
@@ -321,6 +370,7 @@ public partial class TbVirtualList<TItem>
             if (!request.CancellationToken.IsCancellationRequested)
             {
                 _failure = null;
+                Give(loaded);
             }
 
             call?.Finish(request.CancellationToken.IsCancellationRequested ? "canceled" : "succeeded", loaded.Count);

@@ -41,6 +41,44 @@ public class TbVirtualListTests : BunitContext
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
+    public void TryGetItem_ShouldFindTheItemOfAContextKey_WhenTheListHasAKeySelector(bool provider)
+    {
+        var cut = RenderList(parameters =>
+        {
+            parameters.Add(list => list.KeySelector, trail => trail);
+            if (provider)
+            {
+                parameters.Add(list => list.ItemsProvider, request => ValueTask.FromResult(
+                    new ItemsProviderResult<string>(Trails.Skip(request.StartIndex).Take(request.Count),
+                        Trails.Length)));
+            }
+            else
+            {
+                parameters.Add(list => list.Items, Trails);
+            }
+        });
+
+        cut.WaitForAssertion(() => Assert.Equal(Trails, cut.FindAll("[data-part=item]")
+            .Select(item => cut.Instance.TryGetItem(item.GetAttribute("data-context-key"), out var trail)
+                ? trail : null)));
+        Assert.False(cut.Instance.TryGetItem("Oak", out _));
+        Assert.False(cut.Instance.TryGetItem(null, out _));
+    }
+
+    [Fact]
+    public void TryGetItem_ShouldAskForAKeySelector_WhenTheListHasNone()
+    {
+        var cut = RenderList(parameters => parameters.Add(list => list.Items, Trails));
+
+        Assert.All(cut.FindAll("[data-part=item]"), item => Assert.False(item.HasAttribute("data-context-key")));
+        var error = Assert.Throws<InvalidOperationException>(() => cut.Instance.TryGetItem("Pine", out _));
+        Assert.Equal("TbVirtualList.TryGetItem needs a KeySelector, which gives the list's items their keys.",
+            error.Message);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
     public void Load_ShouldBeTracedAndTimedWithTheItemsThatCameBack_WhenTheListHasATelemetryName(bool pages)
     {
         using var telemetry = this.CollectTelemetry();

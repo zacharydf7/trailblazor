@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
@@ -76,6 +77,14 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
     /// list it leaves.</summary>
     [Parameter]
     public Func<SortableMove<TItem>, Task<MoveCheck>>? CanMove { get; set; }
+
+    /// <summary>Which items the user can move; without it, all of them. One that can't move, such as a locked or
+    /// approved one, has no handle, so no drag, key or menu moves it in this list or to another of the
+    /// <see cref="MoveGroup"/>, and its content lines up with the others'. The others can still move past it, which
+    /// changes its place; refuse such a move with <see cref="CanMove"/> to hold it where it is.
+    /// <see cref="MoveAsync"/> moves it all the same. It runs as each item renders, so keep it fast.</summary>
+    [Parameter]
+    public Func<TItem, bool>? ItemMovable { get; set; }
 
     /// <summary>A name shared by the lists an item can move between, such as a board's columns. An item moves to
     /// another list in its group by a drag, by Left or Right on its handle, or from its handle's menu, and
@@ -159,6 +168,17 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
         return moved;
     }
 
+    /// <summary>Finds the item a <see cref="TbContextMenu"/> around the list opened on: each item carries its key as
+    /// <c>data-context-key</c>, so pass the menu's <see cref="ContextMenuContext.Key"/>. Returns false when the menu
+    /// opened outside the items, or on one that's gone. Keys are unique only within one list, so a list, grid or tree
+    /// inside an item needs a context menu of its own.</summary>
+    public bool TryGetItem(string? contextKey, [MaybeNullWhen(false)] out TItem item)
+    {
+        var at = contextKey is null ? -1 : IndexOf(contextKey);
+        item = at < 0 ? default : Items[at];
+        return at >= 0;
+    }
+
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
@@ -224,6 +244,9 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
     // The board that owns this list, such as a Kanban whose column it is.
     private ISortableBoard? Board => Groups.BoardOf(MoveGroup, MoveListId);
 
+    // A board's lists share their ids, so items with different keys never have the same one.
+    private KeyIds Ids => Board?.Ids ?? _ids;
+
     // A board sets the height of every item in its lists, which then draw only the items near the view.
     private float? ItemSize => Board?.ItemSize;
 
@@ -253,7 +276,8 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
 
     private void OnHold(string id)
     {
-        var key = Keys().Find(key => _ids.IdOf(key) == id);
+        var ids = Ids;
+        var key = Keys().Find(key => ids.IdOf(key) == id);
         if (key is not null && !Equals(key, _held))
         {
             _held = key;
@@ -294,7 +318,16 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
     private object KeyAt(int place, object key) =>
         place < Items.Count && Equals(KeyOf(Items[place]), key) ? Keys()[place] : key;
 
-    private int IndexOf(string id) => Keys().FindIndex(key => _ids.IdOf(key) == id);
+    private int IndexOf(string id)
+    {
+        var ids = Ids;
+        return Keys().FindIndex(key => ids.IdOf(key) == id);
+    }
+
+    private bool IsMovable(TItem item) => ItemMovable?.Invoke(item) != false;
+
+    // Whether the user can move the item at this index. The script may ask about one that's gone or locked by now.
+    private bool CanUserMove(int from) => !Disabled && from >= 0 && from < Items.Count && IsMovable(Items[from]);
 
     private string TextOf(TItem item) => ItemLabel?.Invoke(item) ?? item?.ToString() ?? "";
 
@@ -341,7 +374,7 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
         string.Format(CultureInfo.CurrentCulture, Labels.Handle ?? Localizer[TbStrings.SortableHandle], TextOf(item));
 
     private Task<MoveCheck> OnDragOverAsync(string id, string targetId, bool before) =>
-        !Disabled && ItemMover<TItem>.DropIndex(IndexOf(id), IndexOf(targetId), before) is { } to
+        CanUserMove(IndexOf(id)) && ItemMover<TItem>.DropIndex(IndexOf(id), IndexOf(targetId), before) is { } to
             ? Mover.CheckAsync(Items, IndexOf(id), to, CanMove, MoveListId) : Task.FromResult(new MoveCheck(false));
 
     private Task OnDropAsync(string id, string targetId, bool before) =>
@@ -353,7 +386,7 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
             ? UserMoveAsync(index, to, "keyboard", follow: true) : Task.CompletedTask;
 
     private Task<MoveCheck> OnDragOverListAsync(string id, string listId, string? targetId,
-        TreeMovePosition position) => !Disabled && Peer(listId) is { } peer
+        TreeMovePosition position) => CanUserMove(IndexOf(id)) && Peer(listId) is { } peer
         ? ItemMover<TItem>.CheckAsync(Items, IndexOf(id), MoveListId, peer, new(targetId, position), Keeps(peer))
         : Task.FromResult(new MoveCheck(false));
 
@@ -383,8 +416,8 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
         {
             _refused = false;
             IReadOnlyList<string> broken = LeavesBoard(peer) ? Board!.Breaks(MoveListId!, peer.ListId) : [];
-            if (Disabled || !await Mover.TransferAsync(() => Items, from, MoveListId, peer, spot, Keeps(peer), follow,
-                TextOf, Labels.MovedToList, input))
+            if (!CanUserMove(from) || !await Mover.TransferAsync(() => Items, from, MoveListId, peer, spot,
+                Keeps(peer), follow, TextOf, Labels.MovedToList, input))
             {
                 CountRefusal();
                 return;
@@ -421,7 +454,7 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
             var held = _held;
             var key = from >= 0 && from < Items.Count ? KeyOf(Items[from]) : null;
             _refused = false;
-            if (Disabled || !await MoveAsync(from, to))
+            if (!CanUserMove(from) || !await MoveAsync(from, to))
             {
                 CountRefusal();
                 return;
@@ -480,7 +513,7 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
 
         try
         {
-            await _handle.InvokeVoidAsync("focusHandle", _ids.IdOf(key));
+            await _handle.InvokeVoidAsync("focusHandle", Ids.IdOf(key));
         }
         catch (JSDisconnectedException)
         {

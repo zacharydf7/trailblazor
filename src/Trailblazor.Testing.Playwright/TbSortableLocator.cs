@@ -23,14 +23,25 @@ public sealed class TbSortableLocator(ILocator scope, string? name)
     public async Task<IReadOnlyList<string>> ItemsAsync() =>
         await Items.EvaluateAllAsync<string[]>($"items => items.map({NameOfItem})");
 
+    /// <summary>Whether the user can move the item named <paramref name="item"/>. False when the list's
+    /// <c>ItemMovable</c> returns false for it, or the list is disabled.</summary>
+    public Task<bool> IsMovableAsync(string item) => CanMoveAsync(Item(item));
+
+    internal static async Task<bool> CanMoveAsync(ILocator item)
+    {
+        await item.WaitForAsync();
+        var handle = item.Locator(HandleButton);
+        return await handle.CountAsync() > 0 && await handle.IsEnabledAsync();
+    }
+
     /// <summary>Moves the item named <paramref name="item"/> to <paramref name="index"/>, through its handle's menu as
     /// a user would: Move to start or Move to end for the first or last place, else Move up or Move down a place at a
     /// time, so <c>CanMove</c> and <c>OnMove</c> see each step. Waits for each step's answer, and a step the app
-    /// doesn't make ends the move. Throws when the list is disabled, <paramref name="index"/> is past its last item,
-    /// or the menu has a step turned off, as it is for a move <c>CanMove</c> refuses; the steps made before it are
-    /// kept.</summary>
-    public Task MoveAsync(string item, int index) =>
-        HandleMoves.MoveAsync(List, Handle(item), () => PlaceAsync(item), CountAsync, index, item);
+    /// doesn't make ends the move. Throws when the list is disabled, the item can't move,
+    /// <paramref name="index"/> is past its last item, or the menu has a step turned off, as it is for a move
+    /// <c>CanMove</c> refuses; the steps made before it are kept.</summary>
+    public async Task MoveAsync(string item, int index) => await HandleMoves.MoveAsync(List,
+        await HandleAsync(Item(item), item), () => PlaceAsync(item), CountAsync, index, item);
 
     // A list that draws only the items near the view, as a virtualized board's column does, gives each item its place
     // among them all.
@@ -51,9 +62,9 @@ public sealed class TbSortableLocator(ILocator scope, string? name)
 
     /// <summary>Moves the item named <paramref name="item"/> to the end of the list labeled <paramref name="list"/> in
     /// its group, through its handle's menu as a user would, and waits for the app's answer. Throws when either list
-    /// is disabled or no other list in the group has that label.</summary>
-    public Task MoveToListAsync(string item, string list) =>
-        HandleMoves.ChooseListAsync(List, Handle(item), item, list);
+    /// is disabled, the item can't move, or no other list in the group has that label.</summary>
+    public async Task MoveToListAsync(string item, string list) =>
+        await HandleMoves.ChooseListAsync(List, await HandleAsync(Item(item), item), item, list);
 
     /// <summary>Drags the item named <paramref name="item"/> by its handle into the list labeled
     /// <paramref name="list"/> in its group, a sortable list, or a <c>TbDataGrid</c>, tree view or <c>TbDropZone</c>
@@ -61,14 +72,16 @@ public sealed class TbSortableLocator(ILocator scope, string? name)
     /// with a cell that reads it; in a tree view, onto the top edge of the row with that text) to land just before it,
     /// or onto the last half of that list's last item (onto the list itself when it's empty, and anywhere on a drop
     /// zone) when <paramref name="before"/> is null, and waits for the app's answer. Throws when either list is
-    /// disabled, when no other list in its group has that label, or when the item <paramref name="before"/> isn't
-    /// there.</summary>
-    public Task DragToListAsync(string item, string list, string? before = null) => HandleMoves.DragToListAsync(scope,
-        List.Locator("xpath=.."), List, List, Handle(item), item, list, before);
+    /// disabled, when the item can't move, when no other list in its group has that label, or when the item
+    /// <paramref name="before"/> isn't there.</summary>
+    public async Task DragToListAsync(string item, string list, string? before = null) =>
+        await HandleMoves.DragToListAsync(scope, List.Locator("xpath=.."), List, List,
+            await HandleAsync(Item(item), item), item, list, before);
 
     private async Task DragAsync(string item, string target, bool before) =>
         await HandleMoves.DragAsync(List.Locator("xpath=.."), List,
-            Handle(item), Item(target), before, await PlaceAsync(item), await PlaceAsync(target), item);
+            await HandleAsync(Item(item), item), Item(target), before, await PlaceAsync(item),
+            await PlaceAsync(target), item);
 
     private ILocator Item(string name) => Named(List, ":scope > [data-part=item]", name);
 
@@ -78,7 +91,16 @@ public sealed class TbSortableLocator(ILocator scope, string? name)
         .Or(scope.Locator($"{items}:not([data-text]) > .tb-sortable__content")
             .Filter(new() { HasTextRegex = Lookup.Whole(name) }).Locator("xpath=parent::*"));
 
-    private ILocator Handle(string item) => Item(item).Locator(":scope > [data-part=handle] > [aria-haspopup=menu]");
+    private const string HandleButton = ":scope > [data-part=handle] > [aria-haspopup=menu]";
+
+    // The button of the item's handle once the item shows, or why it has none.
+    internal static async Task<ILocator> HandleAsync(ILocator item, string name)
+    {
+        await item.WaitForAsync();
+        var handle = item.Locator(HandleButton);
+        return await handle.CountAsync() > 0 ? handle : throw new InvalidOperationException(
+            $"\"{name}\" can't move: its list's ItemMovable leaves it out.");
+    }
 
     private Task<int> PlaceAsync(string item) => Item(item).EvaluateAsync<int>(
         "item => item.hasAttribute('aria-posinset') ? Number(item.getAttribute('aria-posinset')) - 1"
@@ -312,8 +334,8 @@ internal static class HandleMoves
                     + "out of view or covered. Move it with MoveAsync, or MoveRowAsync for a grid's row.");
             }
 
-            return await PointerDrag.DragAsync(trigger.Page, start, async () => (await target.BoundingBoxAsync())!, along,
-                alongSource, landing, sideways) && answered;
+            return await PointerDrag.DragAsync(trigger.Page, start, async () => (await target.BoundingBoxAsync())!,
+                along, alongSource, landing, sideways) && answered;
         });
     }
 

@@ -50,6 +50,41 @@ public class TbKanbanTests : BunitContext
         Assert.Equal("1", cut.FindAll("[data-part=count]")[0].TextContent);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ItemMovable_ShouldKeepOnlyThoseCardsWithoutAHandle_WhenItLeavesThemOut(bool lanes)
+    {
+        const string Locked = "Clear the ridge path";
+        Func<string, bool> movable = card => card != Locked;
+        var cut = lanes ? RenderLanes(movable: movable)
+            : RenderBoard(parameters => parameters.Add(board => board.ItemMovable, movable));
+        var board = cut.Tb().Kanban();
+
+        Assert.False(board.IsMovable(Locked));
+        Assert.True(board.IsMovable("Fix the footbridge"));
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => lanes
+            ? board.MoveToColumnAsync(Locked, "Doing", "North crew") : board.MoveToColumnAsync(Locked, "Doing"));
+        Assert.Contains("ItemMovable leaves it out", error.Message);
+    }
+
+    // Records have no text of their own to use as a key, so each gets a made-up one.
+    private sealed record Job(string Name);
+
+    [Fact]
+    public void TryGetItem_ShouldFindTheCardOfAContextKey_WhenTheCardsOfTwoColumnsHaveNoKeySelector()
+    {
+        Job[] jobs = [new("Clear the path"), new("Fix the bridge")];
+        var cut = Render<TbKanban<Job>>(parameters => parameters.Add(board => board.AriaLabel, "Jobs")
+            .Add(board => board.Columns, [new("todo", "To do", [jobs[0]]), new("doing", "Doing", [jobs[1]])])
+            .Add(board => board.CardTemplate, job => builder => builder.AddContent(0, job.Name)));
+        var keys = cut.FindAll("[data-part=item]").Select(card => card.GetAttribute("data-context-key")).ToList();
+
+        Assert.Equal(jobs, keys.Select(key => cut.Instance.TryGetItem(key, out var job) ? job : null));
+        Assert.False(cut.Instance.TryGetItem("gone", out _));
+        Assert.False(cut.Instance.TryGetItem(null, out _));
+    }
+
     [Fact]
     public async Task MinLimit_ShouldSayInTheHeaderAndItsDescription_WhenTheColumnFallsUnderIt()
     {
@@ -490,9 +525,10 @@ public class TbKanbanTests : BunitContext
     };
 
     private IRenderedComponent<TbKanban<string>> RenderLanes(int? doingLimit = null,
-        KanbanLimitMode mode = KanbanLimitMode.Warn, KanbanLimit? northDoing = null) =>
+        KanbanLimitMode mode = KanbanLimitMode.Warn, KanbanLimit? northDoing = null,
+        Func<string, bool>? movable = null) =>
         Render<TbKanban<string>>(parameters => parameters.Add(board => board.AriaLabel, "Crew board")
-            .Add(board => board.LimitMode, mode)
+            .Add(board => board.LimitMode, mode).Add(board => board.ItemMovable, movable)
             .Add(board => board.Columns, [new("todo", "To do", []), new("doing", "Doing", []) { Limit = doingLimit },
                 new("done", "Done", [])])
             .Add(board => board.Lanes, [Lane("north", "North crew") with

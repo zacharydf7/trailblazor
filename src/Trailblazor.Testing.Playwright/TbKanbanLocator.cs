@@ -30,25 +30,26 @@ public sealed class TbKanbanLocator(ILocator scope, string? name)
 
     /// <summary>Moves the card named <paramref name="card"/> to the end of the list labeled <paramref name="list"/> in
     /// the board's <c>MoveGroup</c>, such as a sortable list, a data grid, another column or a tree view, through its
-    /// handle's menu as a user would, and waits for the app's answer. Throws when the board has no such card drawn or
-    /// no other list in the group has that label.</summary>
+    /// handle's menu as a user would, and waits for the app's answer. Throws when the board has no such card drawn,
+    /// the card can't move, or no other list in the group has that label.</summary>
     public async Task MoveCardToListAsync(string card, string list)
     {
         var from = await ListOfAsync(card);
-        await HandleMoves.ChooseListAsync(from, HandleOf(from, card), card, list);
+        await HandleMoves.ChooseListAsync(from, await HandleAsync(from, card), card, list);
     }
 
     /// <summary>Drags the card named <paramref name="card"/> by its handle into the list labeled
     /// <paramref name="list"/> in the board's <c>MoveGroup</c>, such as a sortable list, a data grid, another column or
     /// a tree view, onto the first half of the item <paramref name="before"/> (in a grid, the row with a cell that
     /// reads it) to land just before it, or past that list's last item when <paramref name="before"/> is null, and
-    /// waits for the app's answer. Throws when the board has no such card drawn, when either list is disabled, when no
-    /// other list in the group has that label, or when the item <paramref name="before"/> isn't there.</summary>
+    /// waits for the app's answer. Throws when the board has no such card drawn, when the card can't move, when either
+    /// list is disabled, when no other list in the group has that label, or when the item <paramref name="before"/>
+    /// isn't there.</summary>
     public async Task DragCardToListAsync(string card, string list, string? before = null)
     {
         var from = await ListOfAsync(card);
-        await HandleMoves.DragToListAsync(scope, from.Locator("xpath=.."), from, from, HandleOf(from, card), card, list,
-            before);
+        await HandleMoves.DragToListAsync(scope, from.Locator("xpath=.."), from, from, await HandleAsync(from, card),
+            card, list, before);
     }
 
     // The column, or lane's cell, that holds the card, found by its label, so it stays found once the card has moved.
@@ -66,8 +67,8 @@ public sealed class TbKanbanLocator(ILocator scope, string? name)
             ? throw new InvalidOperationException($"Expected one card named \"{card}\", found {count}.") : found;
     }
 
-    private static ILocator HandleOf(ILocator list, string card) => TbSortableLocator
-        .Named(list, ":scope > [data-part=item]", card).Locator(":scope > [data-part=handle] > [aria-haspopup=menu]");
+    private static Task<ILocator> HandleAsync(ILocator list, string card) => TbSortableLocator.HandleAsync(
+        TbSortableLocator.Named(list, ":scope > [data-part=item]", card), card);
 
     /// <summary>The lanes' titles, top to bottom, or none on a board without lanes.</summary>
     public async Task<IReadOnlyList<string>> LanesAsync()
@@ -86,7 +87,7 @@ public sealed class TbKanbanLocator(ILocator scope, string? name)
 
     /// <summary>Moves the card named <paramref name="card"/> to the end of the lane titled <paramref name="lane"/> in
     /// the column titled <paramref name="column"/>, through its handle's menu as a user would. Throws when the board
-    /// has no such card, or the card is in a collapsed column.</summary>
+    /// has no such card, the card can't move, or it is in a collapsed column.</summary>
     public async Task MoveToColumnAsync(string card, string column, string lane)
     {
         if ((await LanesAsync()).Count == 0)
@@ -154,6 +155,12 @@ public sealed class TbKanbanLocator(ILocator scope, string? name)
             .EvaluateAllAsync<string[]>($"cards => cards.map({TbSortableLocator.NameOfItem})");
     }
 
+    /// <summary>Whether the user can move the card named <paramref name="card"/>. False when the board's
+    /// <c>ItemMovable</c> returns false for it, or the board is disabled. Throws when the board has no such card drawn.
+    /// </summary>
+    public async Task<bool> IsMovableAsync(string card) =>
+        await TbSortableLocator.CanMoveAsync(await CardAsync(card));
+
     /// <summary>Opens the card named <paramref name="card"/> with a click on its body, which raises the board's
     /// <c>OnCardActivate</c>, and waits until the app has run it. Throws when the board has no such card drawn, or its
     /// cards have no body because it has no <c>OnCardActivate</c>.</summary>
@@ -220,8 +227,8 @@ public sealed class TbKanbanLocator(ILocator scope, string? name)
         .And(Element.GetByRole(AriaRole.Group, new() { Name = column, Exact = true }));
 
     /// <summary>Moves the card named <paramref name="card"/> to the end of the column titled <paramref name="column"/>,
-    /// through its handle's menu as a user would. Throws when the board has no such card or column, the card is in a
-    /// collapsed column, or the column is collapsed.</summary>
+    /// through its handle's menu as a user would. Throws when the board has no such card or column, the card can't
+    /// move, the card is in a collapsed column, or the column is collapsed.</summary>
     public async Task MoveToColumnAsync(string card, string column)
     {
         if ((await LanesAsync()).Count > 0)

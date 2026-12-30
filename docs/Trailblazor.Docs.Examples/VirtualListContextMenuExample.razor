@@ -1,0 +1,53 @@
+<TbStack Gap="3">
+    <TbContextMenu AriaLabel="Sighting actions">
+        <ChildContent>
+            <TbVirtualList @ref="_list" TItem="Sighting" AriaLabel="Recent sightings" Items="_sightings" Height="16rem"
+                           ItemLabel="@(sighting => $"Sighting {sighting.Id}")" KeySelector="sighting => sighting.Id">
+                <div class="tb-p-3">
+                    <TbText TextStyle="TextStyle.Subtitle">Sighting @context.Id</TbText>
+                    <TbText>@context.Animal@(_starred.Contains(context.Id) ? ", starred" : "")</TbText>
+                </div>
+            </TbVirtualList>
+        </ChildContent>
+        <Items>
+            @if (_list.TryGetItem(context.Key, out var sighting))
+            {
+                <TbMenuItem OnClick="() => ToggleStar(sighting)">
+                    @(_starred.Contains(sighting.Id) ? "Remove the star" : "Star")
+                </TbMenuItem>
+                <TbMenuItem OnClick="() => Remove(sighting)">Remove sighting @sighting.Id</TbMenuItem>
+            }
+            else
+            {
+                <TbMenuItem OnClick="_starred.Clear" Disabled="_starred.Count == 0">Remove every star</TbMenuItem>
+            }
+        </Items>
+    </TbContextMenu>
+    <TbText Muted>@_starred.Count of @_sightings.Count starred</TbText>
+</TbStack>
+
+@code {
+    private static readonly string[] Animals = ["Red fox", "Elk", "Black bear"];
+
+    private readonly List<Sighting> _sightings = [.. Enumerable.Range(1, 2000)
+        .Select(id => new Sighting(id, Animals[id % Animals.Length]))];
+
+    private readonly HashSet<int> _starred = [];
+    private TbVirtualList<Sighting> _list = default!;
+
+    private void ToggleStar(Sighting sighting)
+    {
+        if (!_starred.Remove(sighting.Id))
+        {
+            _starred.Add(sighting.Id);
+        }
+    }
+
+    private void Remove(Sighting sighting)
+    {
+        _sightings.Remove(sighting);
+        _starred.Remove(sighting.Id);
+    }
+
+    private sealed record Sighting(int Id, string Animal);
+}

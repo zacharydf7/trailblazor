@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
@@ -82,6 +83,13 @@ public partial class TbKanban<TItem> : ISortableBoard
     /// list it goes to.</summary>
     [Parameter]
     public Func<SortableMove<TItem>, Task<MoveCheck>>? CanMove { get; set; }
+
+    /// <summary>Which cards the user can move; without it, all of them. One that can't move, such as a locked or
+    /// approved one, has no handle, so no drag, key or menu moves it, on the board or off it, and its content lines up
+    /// with the others'. The others can still move past it. Tab reaches such a card only with
+    /// <see cref="OnCardActivate"/> or a checkbox. It runs as each card renders, so keep it fast.</summary>
+    [Parameter]
+    public Func<TItem, bool>? ItemMovable { get; set; }
 
     /// <summary>A name shared with the <see cref="TbSortable{TItem}"/> lists, data grids and other boards that cards
     /// move between, such as a backlog beside the board.
@@ -204,6 +212,25 @@ public partial class TbKanban<TItem> : ISortableBoard
     private SortableGroups Groups { get; set; } = default!;
 
     private ControlTelemetry Telemetry => field ??= new(Services, GetType());
+
+    /// <summary>Finds the card a <see cref="TbContextMenu"/> around the board opened on: each card carries its key as
+    /// <c>data-context-key</c>, so pass the menu's <see cref="ContextMenuContext.Key"/>. Returns false when the menu
+    /// opened outside the cards, or on one that's gone. Give each card a different <see cref="KeySelector"/> key, since
+    /// of two in different columns that share one, it finds the first. Keys are unique only within one board, so a list,
+    /// grid or tree inside a card needs a context menu of its own.</summary>
+    public bool TryGetItem(string? contextKey, [MaybeNullWhen(false)] out TItem item)
+    {
+        foreach (var list in Groups.Lists<TbSortable<TItem>>(Group))
+        {
+            if (Groups.BoardOf(Group, list.MoveListId) == this && list.TryGetItem(contextKey, out item))
+            {
+                return true;
+            }
+        }
+
+        item = default;
+        return false;
+    }
 
     private bool IsFull(KanbanColumn<TItem> column) => CountOf(column) >= column.Limit;
 
@@ -338,6 +365,8 @@ public partial class TbKanban<TItem> : ISortableBoard
     }
 
     float? ISortableBoard.ItemSize => Virtualize ? CardSize : null;
+
+    KeyIds ISortableBoard.Ids { get; } = new();
 
     void ISortableBoard.Used(string action, string? input) => Telemetry.Used(TelemetryName, action, input);
 

@@ -59,6 +59,11 @@ public sealed class TbKanbanDriver
     public bool IsUnderMinimum(string column, string lane) =>
         CellElement(column, lane).HasAttribute("data-under");
 
+    /// <summary>Whether the user can move the card named <paramref name="card"/>. False when the board's
+    /// <c>ItemMovable</c> returns false for it, or the board is disabled. Throws when the board has no such card drawn.
+    /// </summary>
+    public bool IsMovable(string card) => TbSortableDriver.CanMove(Card(card));
+
     /// <summary>The names of the selected cards drawn, column by column and, with lanes, lane by lane in each.
     /// </summary>
     public IReadOnlyList<string> SelectedCards => [.. CardElements()
@@ -130,8 +135,9 @@ public sealed class TbKanbanDriver
     }
 
     /// <summary>Moves the card named <paramref name="card"/> to the end of the column titled <paramref name="column"/>,
-    /// through its handle's menu as a user would. Throws when the board has no such card or column, the card is in a
-    /// collapsed column, or the column is collapsed. On a board with lanes, name the lane too.</summary>
+    /// through its handle's menu as a user would. Throws when the board has no such card or column, the card can't
+    /// move, the card is in a collapsed column, or the column is collapsed. On a board with lanes, name the lane too.
+    /// </summary>
     public async Task MoveToColumnAsync(string card, string column)
     {
         ColumnElement(column);
@@ -150,8 +156,8 @@ public sealed class TbKanbanDriver
 
     /// <summary>Moves the card named <paramref name="card"/> to the end of the list labeled <paramref name="list"/> in
     /// the board's <c>MoveGroup</c>, such as a sortable list, a data grid, another column or a tree view, through its
-    /// handle's menu as a user would. Throws when the board has no such card drawn or no other list in the group has
-    /// that label.</summary>
+    /// handle's menu as a user would. Throws when the board has no such card drawn, the card can't move, or no other
+    /// list in the group has that label.</summary>
     public async Task MoveCardToListAsync(string card, string list) => await ListOf(card).MoveToListAsync(card, list);
 
     /// <summary>Drags the card named <paramref name="card"/> by its handle into the list labeled
@@ -159,8 +165,8 @@ public sealed class TbKanbanDriver
     /// a tree view, onto the first half of the item <paramref name="before"/> (in a grid, the row with a cell that
     /// reads it) to land just before it, or past that list's last item when <paramref name="before"/> is null,
     /// reporting the drag and the drop as the board's script would. Throws when the board has no such card drawn, when
-    /// either list is disabled, when no other list in the group has that label, or when the item
-    /// <paramref name="before"/> isn't there.</summary>
+    /// the card can't move, when either list is disabled, when no other list in the group has that label, or when the
+    /// item <paramref name="before"/> isn't there.</summary>
     public async Task DragCardToListAsync(string card, string list, string? before = null) =>
         await ListOf(card).DragToListAsync(card, list, before);
 
@@ -196,7 +202,7 @@ public sealed class TbKanbanDriver
 
     /// <summary>Moves the card named <paramref name="card"/> to the end of the lane titled <paramref name="lane"/> in
     /// the column titled <paramref name="column"/>, through its handle's menu as a user would. Throws when the board
-    /// has no such card, column or lane, or either column is collapsed.</summary>
+    /// has no such card, column or lane, the card can't move, or either column is collapsed.</summary>
     public async Task MoveToColumnAsync(string card, string column, string lane)
     {
         ColumnElement(column);

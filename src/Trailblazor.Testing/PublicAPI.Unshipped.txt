@@ -12,10 +12,12 @@ Trailblazor.Testing.TbChipDriver.IsDisabled.get -> bool
 Trailblazor.Testing.TbColorPickerDriver.ClearAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbContextMenuDriver.IsDisabledAsync(params string![]! path) -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.TbContextMenuDriver.ItemsAsync(params string![]! submenus) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+Trailblazor.Testing.TbKanbanDriver.IsMovable(string! card) -> bool
 Trailblazor.Testing.TbLinkDriver.IsDisabled.get -> bool
 Trailblazor.Testing.TbListDriver.IsDisabled(string! item) -> bool
 Trailblazor.Testing.TbMenuDriver.Items(params string![]! submenus) -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.Testing.TbRibbonDriver.IsDisabled(string! button) -> bool
+Trailblazor.Testing.TbSortableDriver.IsMovable(string! item) -> bool
 Trailblazor.Testing.TbTabsDriver.IsDisabled(string! tab) -> bool
 Trailblazor.Testing.TbTagInputDriver.ClearAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTimePickerDriver.EnterAsync(string! text) -> System.Threading.Tasks.Task!

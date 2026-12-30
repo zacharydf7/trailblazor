@@ -154,6 +154,9 @@ internal interface ISortableBoard
     // Every item's height in its lists, in pixels, so each draws only the items near the view; null draws them all.
     float? ItemSize { get; }
 
+    // The ids of the items in all its lists.
+    KeyIds Ids { get; }
+
     // Hears each move the user makes from one of its lists, and each refusal of one.
     void Used(string action, string? input);
 

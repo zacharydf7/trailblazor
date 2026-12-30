@@ -3,6 +3,15 @@
 *REMOVED*Trailblazor.TbSortable<TItem>.Group.set -> void
 *REMOVED*Trailblazor.TbSortable<TItem>.ListId.get -> string?
 *REMOVED*Trailblazor.TbSortable<TItem>.ListId.set -> void
+Trailblazor.TbKanban<TItem>.ItemMovable.get -> System.Func<TItem, bool>?
+Trailblazor.TbKanban<TItem>.ItemMovable.set -> void
+Trailblazor.TbKanban<TItem>.TryGetItem(string? contextKey, out TItem item) -> bool
+Trailblazor.TbSortable<TItem>.ItemMovable.get -> System.Func<TItem, bool>?
+Trailblazor.TbSortable<TItem>.ItemMovable.set -> void
+Trailblazor.TbSortable<TItem>.TryGetItem(string? contextKey, out TItem item) -> bool
+Trailblazor.TbVirtualList<TItem>.KeySelector.get -> System.Func<TItem, object!>?
+Trailblazor.TbVirtualList<TItem>.KeySelector.set -> void
+Trailblazor.TbVirtualList<TItem>.TryGetItem(string? contextKey, out TItem item) -> bool
 const Trailblazor.TbStrings.CascaderEmpty = "Cascader.Empty" -> string!
 const Trailblazor.TbStrings.DataGridRowAddedHidden = "DataGrid.RowAddedHidden" -> string!
 const Trailblazor.TbStrings.DurationFieldClear = "DurationField.Clear" -> string!

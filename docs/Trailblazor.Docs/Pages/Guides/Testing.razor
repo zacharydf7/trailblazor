@@ -813,7 +813,8 @@
                         <th scope="row"><code>Kanban(name).MoveToColumnAsync(card, column)</code></th>
                         <td>
                             Moves a card to the end of another column through its handle's menu. <code>Columns</code>
-                            reads the columns' titles and <code>Cards(column)</code> a column's cards.
+                            reads the columns' titles and <code>Cards(column)</code> a column's cards, and
+                            <code>IsMovable(card)</code> says whether the user can move a card.
                             <code>Column(title)</code> gives that column's sortable list, for <code>MoveAsync</code>
                             within it. <code>IsFull(column)</code> and <code>IsUnderMinimum(column)</code> read whether a
                             column is at its <code>Limit</code> or under its <code>MinLimit</code>, and
@@ -930,8 +931,9 @@
                             Moves an item to <code>index</code> through its handle's menu, and <code>Items</code> reads
                             the order. <code>DragBeforeAsync</code> and <code>DragAfterAsync</code> drop it on another
                             item, and <code>MoveToListAsync(item, list)</code> and <code>DragToListAsync</code> move it
-                            to another list of its group. An item is named by the list's <code>ItemLabel</code>, or by
-                            its text when the list has none.
+                            to another list of its group. <code>IsMovable(item)</code> says whether the user can move an
+                            item. An item is named by the list's <code>ItemLabel</code>, or by its text when the list
+                            has none.
                         </td>
                     </tr>
                     <tr>
@@ -2900,7 +2902,8 @@
         new("Sortable", "Its label", "`Sortable(name).MoveAsync(item, index)` moves an item through its handle's "
             + "menu, `DragBeforeAsync` and `DragAfterAsync` drag it onto another item, `MoveToListAsync(item, list)` "
             + "and `DragToListAsync(item, list)` move it to another list of its group, and each waits for the app's "
-            + "answer; `ItemsAsync()` reads the order. An item is named by the list's `ItemLabel`, or by its text "
+            + "answer; `ItemsAsync()` reads the order, and `IsMovableAsync(item)` whether the user can move an item. "
+            + "An item is named by the list's `ItemLabel`, or by its text "
             + "when the list has none."),
         new("Drop zone", "Its Label", "`DropZone(label).ItemAsync()` reads the name of the item the zone holds, or "
             + "null while it's empty, and `MoveToListAsync(list)` and `DragToListAsync(list)` move that item to a list "
@@ -3183,7 +3186,8 @@
             + "closes it with Escape."),
         new("Kanban board", "Its AriaLabel, or none for the only one", "`Kanban(name).MoveToColumnAsync(card, "
             + "column)` moves a card to the end of another column through its handle's menu. `ColumnsAsync()` "
-            + "reads the columns' titles and `CardsAsync(column)` a column's cards. `Column(title)` gives that "
+            + "reads the columns' titles, `CardsAsync(column)` a column's cards and `IsMovableAsync(card)` whether "
+            + "the user can move a card. `Column(title)` gives that "
             + "column's sortable list, for `MoveAsync` within it or a drag. `IsFullAsync(column)` and "
             + "`IsUnderMinimumAsync(column)` read whether a column is at its `Limit` or under its `MinLimit`, and "
             + "`IsFullAsync(column, lane)` and `IsUnderMinimumAsync(column, lane)` a lane's cell with its own "

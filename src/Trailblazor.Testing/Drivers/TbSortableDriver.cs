@@ -22,14 +22,21 @@ public sealed class TbSortableDriver
     /// <summary>The items' names, in the order they show.</summary>
     public IReadOnlyList<string> Items => [.. ItemElements().Select(NameOf)];
 
+    /// <summary>Whether the user can move the item named <paramref name="item"/>. False when the list's
+    /// <c>ItemMovable</c> returns false for it, or the list is disabled.</summary>
+    public bool IsMovable(string item) => CanMove(Item(item));
+
+    internal static bool CanMove(IElement item) =>
+        FindHandle(item) is { } handle && !HandleMenu.IsLocked(HandleMenu.Trigger(handle));
+
     /// <summary>Moves the item named <paramref name="item"/> to <paramref name="index"/>, through its handle's menu as
     /// a user would: Move to start or Move to end for the first or last place, else Move up or Move down a place at a
     /// time, so <c>CanMove</c> and <c>OnMove</c> see each step, and a step the app doesn't make ends the move. Throws
-    /// when the list is disabled, <paramref name="index"/> is past its last item, or the menu has a step turned off,
-    /// as it is for a move <c>CanMove</c> refuses; the steps made before it are kept.</summary>
+    /// when the list is disabled, the item can't move, <paramref name="index"/> is past its last
+    /// item, or the menu has a step turned off, as it is for a move <c>CanMove</c> refuses; the steps made before it
+    /// are kept.</summary>
     public async Task MoveAsync(string item, int index) => await HandleMenu.MoveAsync(_scripts,
-        () => Item(item).Children.First(child => child.GetAttribute("data-part") == "handle"),
-        () => PlaceOf(Item(item)), Count(), index, item);
+        () => HandleOf(Item(item), item), () => PlaceOf(Item(item)), Count(), index, item);
 
     // A list that draws only the items near the view, as a virtualized board's column does, gives each item its place
     // among them all.
@@ -40,8 +47,8 @@ public sealed class TbSortableDriver
         ? int.Parse(count, CultureInfo.InvariantCulture) : ItemElements().Count;
 
     /// <summary>Moves the item named <paramref name="item"/> to the end of the list labeled <paramref name="list"/> in
-    /// its group, through its handle's menu as a user would. Throws when either list is disabled or no other list in
-    /// the group has that label.</summary>
+    /// its group, through its handle's menu as a user would. Throws when either list is disabled, the item can't
+    /// move, or no other list in the group has that label.</summary>
     public async Task MoveToListAsync(string item, string list)
     {
         var trigger = await TbMenuDriver.DrawnAsync(() => Handle(Item(item), item));
@@ -69,8 +76,8 @@ public sealed class TbSortableDriver
     /// with a cell that reads it; in a tree view, onto the top edge of the row with that text) to land just before it,
     /// or onto the last half of that list's last item (onto the list itself when it's empty, and anywhere on a drop
     /// zone) when <paramref name="before"/> is null, reporting the drag and the drop as the lists' script would. Throws
-    /// when either list is disabled, when no other list in its group has that label, or when the item
-    /// <paramref name="before"/> isn't there.</summary>
+    /// when either list is disabled, when the item can't move, when no other list in its group has that label, or when
+    /// the item <paramref name="before"/> isn't there.</summary>
     public async Task DragToListAsync(string item, string list, string? before = null)
     {
         var source = Item(item);
@@ -85,9 +92,14 @@ public sealed class TbSortableDriver
         return Drag.DropAsync(_scripts, _find().GetAttribute("aria-label"), source, onto, before);
     }
 
-    // Finds the button of the item's handle, and throws when its list is disabled.
-    private static IElement Handle(IElement item, string name) => HandleMenu.TriggerOf(
-        item.Children.First(child => child.GetAttribute("data-part") == "handle"), name);
+    // Finds the button of the item's handle, and throws when its list is disabled or the item can't move.
+    private static IElement Handle(IElement item, string name) => HandleMenu.TriggerOf(HandleOf(item, name), name);
+
+    private static IElement HandleOf(IElement item, string name) => FindHandle(item)
+        ?? throw new InvalidOperationException($"\"{name}\" can't move: its list's ItemMovable leaves it out.");
+
+    private static IElement? FindHandle(IElement item) =>
+        item.Children.FirstOrDefault(child => child.GetAttribute("data-part") == "handle");
 
     private List<IElement> ItemElements() =>
         [.. _find().Children.Where(child => child.GetAttribute("data-part") == "item")];

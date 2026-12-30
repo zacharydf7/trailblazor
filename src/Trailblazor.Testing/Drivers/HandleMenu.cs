@@ -12,10 +12,13 @@ internal static class HandleMenu
     internal static IElement TriggerOf(IElement menu, string name)
     {
         var trigger = Trigger(menu);
-        return trigger.HasAttribute("disabled") || trigger.GetAttribute("aria-disabled") == "true"
+        return IsLocked(trigger)
             ? throw new InvalidOperationException($"\"{name}\" can't move, because its list is disabled.")
             : trigger;
     }
+
+    internal static bool IsLocked(IElement trigger) =>
+        trigger.HasAttribute("disabled") || trigger.GetAttribute("aria-disabled") == "true";
 
     // The menu opens before each step, as it does for a user, so the moves CanMove refuses turn off. bUnit runs no
     // script to close the menu after a choice, so the helper closes it before opening it again.

@@ -145,6 +145,61 @@ public class TbSortableTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldLeaveOnlyTheHandleOut_WhenItemMovableLeavesTheItemOut()
+    {
+        var cut = RenderRules(parameters => parameters.Add(list => list.ItemMovable, rule => rule != "Flag invoices"));
+
+        Assert.Equal(["Move Block spam", "Move Archive the rest"],
+            Handles(cut).Select(handle => handle.GetAttribute("aria-label")));
+        Assert.Equal(_rules, Texts(cut));
+        Assert.Equal("Flag invoices", Assert.Single(cut.FindAll(".tb-sortable__no-handle")).ParentElement!.TextContent
+            .Trim());
+        Assert.Equal([true, false, true], _rules.Select(cut.Tb().Sortable().IsMovable));
+    }
+
+    [Fact]
+    public async Task ItemMovable_ShouldStopTheUserButNotTheAppOrTheOtherItems_WhenItLeavesAnItemOut()
+    {
+        var cut = RenderRules(parameters => parameters.Add(list => list.ItemMovable, rule => rule != "Flag invoices"));
+
+        var check = await cut.InvokeAsync(() => Events().OnDragOver("Flag invoices", "Block spam", before: true));
+        await cut.InvokeAsync(() => Events().OnDrop("Flag invoices", "Block spam", before: true));
+        await cut.InvokeAsync(() => Events().OnKey("Flag invoices", "Home"));
+        Assert.False(check.Allowed);
+        Assert.Empty(_moves);
+
+        await cut.InvokeAsync(() => Events().OnKey("Block spam", "ArrowDown"));
+        Assert.Equal(["Flag invoices", "Block spam", "Archive the rest"], Texts(cut));
+        await cut.InvokeAsync(() => cut.Instance.MoveAsync(0, 2));
+        Assert.Equal(["Block spam", "Archive the rest", "Flag invoices"], Texts(cut));
+    }
+
+    [Fact]
+    public async Task Helpers_ShouldSayWhyTheItemStays_WhenItemMovableLeavesItOut()
+    {
+        var cut = RenderRules(parameters => parameters.Add(list => list.ItemMovable, rule => rule != "Flag invoices"));
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            cut.Tb().Sortable().MoveAsync("Flag invoices", 0));
+
+        Assert.Equal("\"Flag invoices\" can't move: its list's ItemMovable leaves it out.", error.Message);
+    }
+
+    [Fact]
+    public void TryGetItem_ShouldFindTheItemOfAContextKey_WhenItIsStillInTheList()
+    {
+        var cut = RenderRules();
+        var keys = cut.FindAll("[data-part=item]").Select(item => item.GetAttribute("data-context-key")).ToList();
+
+        Assert.Equal(_rules, keys.Select(key => cut.Instance.TryGetItem(key, out var rule) ? rule : null));
+
+        _rules.RemoveAt(0);
+        cut.Render();
+        Assert.False(cut.Instance.TryGetItem(keys[0], out _));
+        Assert.False(cut.Instance.TryGetItem(null, out _));
+    }
+
+    [Fact]
     public async Task Keys_ShouldMoveTheItemTheyWerePressedOn_WhenTheyArriveBeforeTheLastMoveShows()
     {
         var cut = RenderRules();

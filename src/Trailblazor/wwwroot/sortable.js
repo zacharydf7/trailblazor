@@ -32,7 +32,9 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
         return item?.parentElement === list ? item : null;
     };
     const handleOf = element => element?.closest('[data-part="handle"]');
-    const triggerOf = item => item?.querySelector('[data-part="handle"] [data-part="trigger"]');
+    // An item that can't move has no handle, though a list inside it may have handles of its own.
+    const triggerOf = item => [...item?.querySelectorAll('[data-part="handle"] [data-part="trigger"]') ?? []]
+        .find(trigger => trigger.closest('[data-sortable]') === list);
     // A tree grid's body names the places its rows may go relative to another row: before, inside or after it.
     const treePlaces = () => list.dataset.movePositions;
     let source = null;
@@ -330,9 +332,11 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
 
     list.closest('.tb-sortable, .tb-drop-zone')?.setAttribute('data-ready', '');
     return {
-        // Blazor may move the item's element, which takes focus off its handle, so the server gives it back here.
+        // Blazor may move the item's element, which takes focus off its handle, so the server gives it back here. An
+        // item that can't move from its new place has no handle, so it takes focus itself.
         focusHandle(key) {
-            triggerOf(items().find(item => item.dataset.key === key))?.focus();
+            const item = items().find(item => item.dataset.key === key);
+            (triggerOf(item) ?? item)?.focus();
         },
         dispose() {
             list.removeEventListener('keydown', onKeyDown, { capture: true });
