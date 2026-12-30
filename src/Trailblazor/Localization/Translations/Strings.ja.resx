@@ -908,6 +908,12 @@
   <data name="PropertyGrid.Search" xml:space="preserve">
     <value>プロパティを検索</value>
   </data>
+  <data name="PropertyGrid.ItemCount" xml:space="preserve">
+    <value>{0}件の項目</value>
+  </data>
+  <data name="PropertyGrid.ItemCountOne" xml:space="preserve">
+    <value>{0}件の項目</value>
+  </data>
   <data name="NewTabHint" xml:space="preserve">
     <value>新しいタブで開きます</value>
   </data>

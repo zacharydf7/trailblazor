@@ -1086,6 +1086,20 @@ public class TbTextFieldTests : BunitContext
     }
 
     [Fact]
+    public void Change_ShouldShowAndSpeakTheMessageOnce_WhenTheParentsErrorIsTheFieldsOwn()
+    {
+        var announcer = Render<AnnouncerHost>();
+        var cut = Render<TbTextField<string>>(parameters => parameters.Add(field => field.Label, "Name")
+            .Add(field => field.Value, "Ada").Add(field => field.Required, true)
+            .Add(field => field.Error, "Name is required."));
+
+        cut.Find("input").Change("");
+
+        Assert.Equal(["Name is required."], cut.FindAll("[data-part=error]").Select(error => error.TextContent.Trim()));
+        Assert.Equal(["Name is required."], Spoken(announcer));
+    }
+
+    [Fact]
     public async Task Change_ShouldAnnounceTheParentsErrorOnce_WhenTheParentSetsItWhileTheEditIsAwaited()
     {
         var announcer = Render<AnnouncerHost>();

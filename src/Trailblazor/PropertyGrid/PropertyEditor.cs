@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq.Expressions;
@@ -10,44 +11,38 @@ using DrawingColor = System.Drawing.Color;
 namespace Trailblazor;
 
 // One property's editor, as TbPropertyGrid and TbModelFields draw it: a field that suits the property's type, labeled
-// and described, which calls Change with the value the user sets.
-internal sealed record PropertyEditor(Type Type, string Label, string? Description, bool ReadOnly, Func<object?> Get,
-    Func<object?, Task> Change)
+// and described, which shows the value from Get and calls Change with the one the user sets.
+internal sealed record PropertyEditor(PropertyGridField Field, string Label, string? Description, bool ReadOnly,
+    Func<object?> Get, Func<object?, Task> Change, ITbLocalizer Localizer)
 {
     private const DynamicallyAccessedMemberTypes Component = DynamicallyAccessedMemberTypes.All;
 
     internal const string ReportsForCascade = "Trailblazor.PropertyEditor.ReportsFor";
+    internal const string ErrorsAreAboutValuesCascade = "Trailblazor.PropertyGrid.ErrorsAreAboutValues";
 
-    // The model and property the field's validation messages belong to. A field whose value isn't the property's own
+    // The model whose property the field's validation messages belong to. A field whose value isn't the property's own
     // type, such as a date picker's nullable date for a DateOnly, can't bind its ValueExpression to the property, so
     // it gets the property through ReportsForCascade instead; Required still marks it and checks it's set.
     public object? Model { get; init; }
 
-    public PropertyInfo? Property { get; init; }
+    // Why the value the editor shows was refused.
+    public string? Error { get; init; }
 
-    public bool Required { get; init; }
+    // Gets the field drawn, which can hold text it couldn't read in place of the value it was given.
+    public Action<IFormField>? OnField { get; init; }
 
-    public string? RequiredMessage { get; init; }
+    // The words the component was given in place of the app's texts.
+    public PropertyGridLabels Labels { get; init; } = new();
 
-    public string? Placeholder { get; init; }
-
-    public TextFieldType TextType { get; init; }
-
-    public int Lines { get; init; } = 1;
-
-    public decimal? Min { get; init; }
-
-    public decimal? Max { get; init; }
-
-    // A string property holding a color as hex, edited with a color picker.
-    public bool IsColor { get; init; }
+    private Type Type => Field.Type;
 
     // Each editor is named here, rather than made from the type at run time, so trimming keeps them.
     public void Add(RenderTreeBuilder builder, object receiver)
     {
-        if (Type == typeof(string) && IsColor) Add<string>(builder, receiver, typeof(TbColorPicker));
+        if (Type == typeof(string) && Field.IsColor) Add<string>(builder, receiver, typeof(TbColorPicker));
         else if (Type == typeof(string)) AddText(builder, receiver);
         else if (Type == typeof(bool)) Add<bool>(builder, receiver, typeof(TbSwitch));
+        else if (Type == typeof(bool?)) AddYesOrNo(builder, receiver);
         else if (Type == typeof(int)) AddNumber<int>(builder, receiver);
         else if (Type == typeof(int?)) AddNumber<int?>(builder, receiver);
         else if (Type == typeof(long)) AddNumber<long>(builder, receiver);
@@ -56,6 +51,14 @@ internal sealed record PropertyEditor(Type Type, string Label, string? Descripti
         else if (Type == typeof(double?)) AddNumber<double?>(builder, receiver);
         else if (Type == typeof(decimal)) AddNumber<decimal>(builder, receiver);
         else if (Type == typeof(decimal?)) AddNumber<decimal?>(builder, receiver);
+        else if (Type == typeof(float)) AddNumber<float>(builder, receiver);
+        else if (Type == typeof(float?)) AddNumber<float?>(builder, receiver);
+        else if (Type == typeof(short)) AddNumber<short>(builder, receiver);
+        else if (Type == typeof(short?)) AddNumber<short?>(builder, receiver);
+        else if (Type == typeof(byte)) AddNumber<byte>(builder, receiver);
+        else if (Type == typeof(byte?)) AddNumber<byte?>(builder, receiver);
+        else if (Type == typeof(TimeSpan)) AddDuration<TimeSpan>(builder, receiver);
+        else if (Type == typeof(TimeSpan?)) AddDuration<TimeSpan?>(builder, receiver);
         // The pickers take a nullable value for a property of either kind.
         else if (Type == typeof(DateOnly) || Type == typeof(DateOnly?))
         {
@@ -64,6 +67,10 @@ internal sealed record PropertyEditor(Type Type, string Label, string? Descripti
         else if (Type == typeof(DateTime) || Type == typeof(DateTime?))
         {
             Add<DateTime?>(builder, receiver, typeof(TbDateTimePicker<DateTime>));
+        }
+        else if (Type == typeof(DateTimeOffset) || Type == typeof(DateTimeOffset?))
+        {
+            Add<DateTimeOffset?>(builder, receiver, typeof(TbDateTimePicker<DateTimeOffset>));
         }
         else if (Type == typeof(TimeOnly) || Type == typeof(TimeOnly?))
         {
@@ -89,7 +96,7 @@ internal sealed record PropertyEditor(Type Type, string Label, string? Descripti
 
     private void ReportingFor(RenderTreeBuilder builder, RenderFragment field)
     {
-        if (Model is null || Property is null)
+        if (Model is null || Field.Property is null)
         {
             field(builder);
             return;
@@ -98,7 +105,7 @@ internal sealed record PropertyEditor(Type Type, string Label, string? Descripti
         builder.OpenComponent<CascadingValue<FieldIdentifier?>>(0);
         builder.AddComponentParameter(1, nameof(CascadingValue<FieldIdentifier?>.Name), ReportsForCascade);
         builder.AddComponentParameter(2, nameof(CascadingValue<FieldIdentifier?>.Value),
-            (FieldIdentifier?)new FieldIdentifier(Model, Property.Name));
+            (FieldIdentifier?)new FieldIdentifier(Model, Field.Property.Name));
         builder.AddComponentParameter(3, nameof(CascadingValue<FieldIdentifier?>.IsFixed), true);
         builder.AddComponentParameter(4, nameof(CascadingValue<FieldIdentifier?>.ChildContent), field);
         builder.CloseComponent();
@@ -114,35 +121,80 @@ internal sealed record PropertyEditor(Type Type, string Label, string? Descripti
         builder.AddComponentParameter(10, nameof(TbFieldBase<TValue>.Value), (TValue?)Get());
         builder.AddComponentParameter(11, nameof(TbFieldBase<TValue>.ValueChanged),
             EventCallback.Factory.Create<TValue>(receiver, value => ChangeAsync(value)));
-        if (Model is not null && Property?.PropertyType == typeof(TValue))
+        builder.AddComponentParameter(12, nameof(TbFieldBase<TValue>.Error), Error);
+        if (Model is not null && Field.Property?.PropertyType == typeof(TValue))
         {
-            builder.AddComponentParameter(12, nameof(TbFieldBase<TValue>.ValueExpression),
-                Expression.Lambda<Func<TValue>>(Expression.Property(Expression.Constant(Model), Property)));
+            builder.AddComponentParameter(13, nameof(TbFieldBase<TValue>.ValueExpression),
+                Expression.Lambda<Func<TValue>>(Expression.Property(Expression.Constant(Model), Field.Property)));
         }
-        else if (Required)
+        // A bool always has a value, so marking its switch required would tell the user it has to be on.
+        else if (Field.Required && Type != typeof(bool))
         {
-            builder.AddComponentParameter(13, nameof(TbFieldBase<TValue>.Required), true);
-            builder.AddComponentParameter(14, nameof(TbFieldBase<TValue>.RequiredMessage), RequiredMessage);
+            builder.AddComponentParameter(14, nameof(TbFieldBase<TValue>.Required), true);
+            builder.AddComponentParameter(15, nameof(TbFieldBase<TValue>.RequiredMessage),
+                Field.RequiredMessageFor(Label));
         }
 
         extras?.Invoke(builder);
+        if (OnField is not null)
+        {
+            builder.AddComponentReferenceCapture(40, field => OnField((IFormField)field));
+        }
+
         builder.CloseComponent();
     }
 
     private void AddText(RenderTreeBuilder builder, object receiver) =>
         Add<string>(builder, receiver, typeof(TbTextField<string>), field =>
         {
-            field.AddComponentParameter(20, nameof(TbTextField<string>.Placeholder), Placeholder);
-            field.AddComponentParameter(21, nameof(TbTextField<string>.Type), TextType);
-            field.AddComponentParameter(22, nameof(TbTextField<string>.Lines), Lines);
+            field.AddComponentParameter(20, nameof(TbTextField<string>.Placeholder), Field.Placeholder);
+            field.AddComponentParameter(21, nameof(TbTextField<string>.Type), Field.TextType);
+            field.AddComponentParameter(22, nameof(TbTextField<string>.Lines), Field.Lines);
         });
 
     private void AddNumber<[DynamicallyAccessedMembers(Component)] TValue>(RenderTreeBuilder builder, object receiver) =>
         Add<TValue>(builder, receiver, typeof(TbNumberField<TValue>), field =>
         {
-            field.AddComponentParameter(20, nameof(TbNumberField<TValue>.Min), Min);
-            field.AddComponentParameter(21, nameof(TbNumberField<TValue>.Max), Max);
+            field.AddComponentParameter(20, nameof(TbNumberField<TValue>.Min), Field.Min);
+            field.AddComponentParameter(21, nameof(TbNumberField<TValue>.Max), Field.Max);
+            if (Field.RangeMessageFor(Label) is { } finished)
+            {
+                // The number field formats this text again, so its braces are doubled to come out as they are.
+                var message = finished.Replace("{", "{{").Replace("}", "}}");
+                field.AddComponentParameter(22, nameof(TbNumberField<TValue>.Labels),
+                    new NumberFieldLabels { Range = message, AtLeast = message, AtMost = message });
+            }
         });
+
+    // A TimeSpan can have days or seconds or be negative, all of which the field leaves out by default.
+    private void AddDuration<[DynamicallyAccessedMembers(Component)] TValue>(RenderTreeBuilder builder,
+        object receiver) =>
+        Add<TValue>(builder, receiver, typeof(TbDurationField<TValue>), field =>
+        {
+            field.AddComponentParameter(20, nameof(TbDurationField<TValue>.Min), null);
+            field.AddComponentParameter(21, nameof(TbDurationField<TValue>.ShowDays), true);
+            field.AddComponentParameter(22, nameof(TbDurationField<TValue>.ShowSeconds), true);
+        });
+
+    // A bool that can be null is a list of Yes and No, which can also be cleared.
+    private void AddYesOrNo(RenderTreeBuilder builder, object receiver) =>
+        Add<bool?>(builder, receiver, typeof(TbSelect<bool?>), select =>
+        {
+            select.AddComponentParameter(20, nameof(TbSelect<bool?>.Clearable), true);
+            select.AddComponentParameter(21, nameof(TbSelect<bool?>.ChildContent), (RenderFragment)(options =>
+            {
+                AddOption(options, 0, true, Labels.Yes ?? Localizer[TbStrings.DataGridFilterYes]);
+                AddOption(options, 10, false, Labels.No ?? Localizer[TbStrings.DataGridFilterNo]);
+            }));
+        });
+
+    private static void AddOption(RenderTreeBuilder options, int sequence, bool value, string text)
+    {
+        options.OpenComponent<TbOption<bool?>>(sequence);
+        options.AddComponentParameter(sequence + 1, nameof(TbOption<bool?>.Value), (bool?)value);
+        options.AddComponentParameter(sequence + 2, nameof(TbOption<bool?>.Text), text);
+        options.CloseComponent();
+    }
 
     // A System.Drawing.Color is picked as hex, with its opacity; an empty Color shows as no color.
     private void AddDrawingColor(RenderTreeBuilder builder, object receiver) =>
@@ -183,8 +235,9 @@ internal sealed record PropertyEditor(Type Type, string Label, string? Descripti
             }
         }));
         // An enum that can't be null always holds one of its values, so it's never missing.
-        builder.AddComponentParameter(14, nameof(TbSelect<string>.Required), Required && Type != type);
-        builder.AddComponentParameter(15, nameof(TbSelect<string>.RequiredMessage), RequiredMessage);
+        builder.AddComponentParameter(14, nameof(TbSelect<string>.Required), Field.Required && Type != type);
+        builder.AddComponentParameter(15, nameof(TbSelect<string>.RequiredMessage), Field.RequiredMessageFor(Label));
+        builder.AddComponentParameter(16, nameof(TbSelect<string>.Error), Error);
         builder.CloseComponent();
     }
 
@@ -214,8 +267,10 @@ internal sealed record PropertyEditor(Type Type, string Label, string? Descripti
                 options.CloseComponent();
             }
         }));
-        builder.AddComponentParameter(13, nameof(TbCheckboxGroup<string>.Required), Required && Type != type);
-        builder.AddComponentParameter(14, nameof(TbCheckboxGroup<string>.RequiredMessage), RequiredMessage);
+        builder.AddComponentParameter(13, nameof(TbCheckboxGroup<string>.Required), Field.Required && Type != type);
+        builder.AddComponentParameter(14, nameof(TbCheckboxGroup<string>.RequiredMessage),
+            Field.RequiredMessageFor(Label));
+        builder.AddComponentParameter(15, nameof(TbCheckboxGroup<string>.Error), Error);
         builder.CloseComponent();
     }
 
@@ -234,7 +289,15 @@ internal sealed record PropertyEditor(Type Type, string Label, string? Descripti
         var before = current is null ? 0 : BitsOf(current);
         var after = added.Count > 0 && added.All(flag => flag == 0) ? 0
             : (before & ~removed) | added.Aggregate(0UL, (bits, flag) => bits | flag);
-        return current is not null && after == before ? Task.CompletedTask : ChangeAsync(Enum.ToObject(type, after));
+        if (current is not null && after == before)
+        {
+            return Task.CompletedTask;
+        }
+
+        // With nothing checked, a required value is missing, unless a name such as None stands for that.
+        var missing = Field.Required && Type != type && after == 0
+            && !Enum.GetNames(type).Any(name => FlagBits(type, name) == 0);
+        return ChangeAsync(missing ? null : Enum.ToObject(type, after));
     }
 
     private static ulong FlagBits(Type type, string name) => BitsOf(Enum.Parse(type, name));
@@ -244,14 +307,31 @@ internal sealed record PropertyEditor(Type Type, string Label, string? Descripti
         ? Convert.ToUInt64(value, CultureInfo.InvariantCulture)
         : unchecked((ulong)Convert.ToInt64(value, CultureInfo.InvariantCulture));
 
-    // A type with no editor of its own shows its text, read-only.
+    // A type with no editor of its own shows its text, or a collection how many items it holds, read-only.
     private void AddReadOnlyText(RenderTreeBuilder builder)
     {
         builder.OpenComponent<TbTextField<string>>(0);
         builder.AddComponentParameter(1, nameof(TbTextField<string>.Label), Label);
         builder.AddComponentParameter(2, nameof(TbTextField<string>.HelperText), Description);
         builder.AddComponentParameter(3, nameof(TbTextField<string>.ReadOnly), true);
-        builder.AddComponentParameter(10, nameof(TbTextField<string>.Value), Get()?.ToString());
+        builder.AddComponentParameter(10, nameof(TbTextField<string>.Value), TextOf(Get()));
         builder.CloseComponent();
     }
+
+    // A query or another sequence that would have to run to be counted shows as text.
+    private string? TextOf(object? value) => value switch
+    {
+        ICollection collection => CountText(collection.Count),
+        IEnumerable items when HasCount(items) => CountText(items.Cast<object?>().Count()),
+        _ => value?.ToString(),
+    };
+
+    [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "An interface that trimming took off a "
+        + "collection only makes it show as text.")]
+    private static bool HasCount(IEnumerable items) => items.GetType().GetInterfaces().Any(implemented =>
+        implemented.IsGenericType && (implemented.GetGenericTypeDefinition() == typeof(ICollection<>)
+            || implemented.GetGenericTypeDefinition() == typeof(IReadOnlyCollection<>)));
+
+    private string CountText(int count) => string.Format(CultureInfo.CurrentCulture,
+        Labels.ItemCount ?? Localizer.Plural(TbStrings.PropertyGridItemCount, count), count);
 }

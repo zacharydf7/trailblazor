@@ -75,6 +75,29 @@ public class TbModelFieldsTests : BunitContext
         public DateOnly Start { get; set; } = new(2026, 5, 1);
     }
 
+    public sealed class Trip
+    {
+        public bool? Guided { get; set; }
+
+        public float Grade { get; set; }
+
+        public short Climb { get; set; }
+
+        public byte? Hikers { get; set; }
+
+        public DateTimeOffset? Leaves { get; set; }
+
+        public TimeSpan Duration { get; set; }
+
+        [Range(1, 9, ErrorMessage = "{0} runs from {1} to {2}"), Display(Name = "Nights away")]
+        public int Nights { get; set; } = 2;
+
+        [Required]
+        public TimeSpan? Break { get; set; }
+
+        public List<string> Stops { get; set; } = ["Lake", "Hut"];
+    }
+
     private readonly Outing _outing = new();
 
     private IRenderedComponent<TbForm> RenderOuting() =>
@@ -159,6 +182,49 @@ public class TbModelFieldsTests : BunitContext
         Assert.Equal(Gear.Map | Gear.Water, _hike.Packed);
         Assert.Equal("#ff8800", _hike.Badge);
         Assert.Equal(["Name", "Length", "Packed", "Badge"], _changed);
+    }
+
+    [Fact]
+    public async Task Fields_ShouldSetTheModel_WhenAPropertyIsOneOfTheLessCommonTypes()
+    {
+        var trip = new Trip();
+        var cut = Render<TbForm>(parameters => parameters.Add(form => form.Model, trip)
+            .Add(form => form.DataAnnotations, true).Add(form => form.ChildContent, builder =>
+            {
+                builder.OpenComponent<TbModelFields<Trip>>(0);
+                builder.AddComponentParameter(1, nameof(TbModelFields<Trip>.Model), trip);
+                builder.CloseComponent();
+            }));
+        Assert.Equal(["Yes", "No"], cut.Tb().Select("Guided").Options);
+        Assert.Equal("2 items", cut.Tb().TextField("Stops").Text);
+        await cut.Find("form").SubmitAsync();
+        Assert.Equal(["Break is required."], cut.Tb().DurationField("Break").Errors);
+
+        await cut.Tb().Select("Guided").ChooseAsync("Yes");
+        await cut.Tb().NumberField("Grade").EnterAsync("3.5");
+        await cut.Tb().NumberField("Climb").EnterAsync("300");
+        await cut.Tb().NumberField("Hikers").EnterAsync("6");
+        await cut.InvokeAsync(() => cut.FindComponent<TbDateTimePicker<DateTimeOffset>>().Instance.ValueChanged
+            .InvokeAsync(new DateTimeOffset(2026, 5, 2, 9, 30, 0, TimeSpan.Zero)));
+        await cut.Tb().DurationField("Duration").EnterAsync("2 h 30 min");
+        await cut.Tb().DurationField("Break").EnterAsync("90 s");
+        await cut.Tb().NumberField("Nights away").EnterAsync("20");
+
+        Assert.Equal((true, 3.5f, 300, 6, new DateTimeOffset(2026, 5, 2, 9, 30, 0, TimeSpan.Zero),
+            TimeSpan.FromMinutes(150), TimeSpan.FromSeconds(90), 2), (trip.Guided, trip.Grade, (int)trip.Climb,
+                (int?)trip.Hikers, trip.Leaves, trip.Duration, trip.Break, trip.Nights));
+        Assert.Empty(cut.Tb().DurationField("Break").Errors);
+        Assert.Equal(["Nights away runs from 1 to 9"], cut.Tb().NumberField("Nights away").Errors);
+    }
+
+    [Fact]
+    public void Fields_ShouldUseTheGivenWords_WhenLabelsNameTheChoicesAndTheCount()
+    {
+        var cut = Render<TbModelFields<Trip>>(parameters => parameters.Add(fields => fields.Model, new Trip())
+            .Add(fields => fields.Labels, new() { Yes = "On", No = "Off", ItemCount = "{0} in all" }));
+
+        Assert.Equal(["On", "Off"], cut.Tb().Select("Guided").Options);
+        Assert.Equal("2 in all", cut.Tb().TextField("Stops").Text);
     }
 
     [Fact]

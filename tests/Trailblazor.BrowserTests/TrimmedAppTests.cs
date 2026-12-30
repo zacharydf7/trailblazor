@@ -61,4 +61,20 @@ public class TrimmedAppTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await Expect(page.GetByRole(AriaRole.Textbox, new() { Name = "Town" })).ToHaveValueAsync("Boulder");
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task PropertyGrid_ShouldGiveEachTypeItsEditor_WhenTheAppIsFullyTrimmed(string browser)
+    {
+        var page = await OpenTrimmedAppAsync(browser);
+        var hike = page.Tb().PropertyGrid("Hike");
+
+        await hike.Select("Guided").ChooseAsync("Yes");
+        await hike.DurationField("Duration").EnterAsync("45 min");
+        await hike.NumberField("Hikers").EnterAsync("6");
+
+        Assert.Equal("Yes", await hike.Select("Guided").TextAsync());
+        Assert.Equal(TimeSpan.FromMinutes(45), await hike.DurationField("Duration").ValueAsync());
+        Assert.Equal(6, await hike.NumberField("Hikers").ValueAsync());
+        await Expect(page.GetByRole(AriaRole.Group, new() { Name = "Leaves" })).ToBeVisibleAsync();
+    }
 }

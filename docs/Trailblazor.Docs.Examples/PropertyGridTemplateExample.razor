@@ -14,7 +14,8 @@
 
     private RenderFragment<PropertyEditorContext> RatingEditor => context =>
         @<TbRating Label="@context.Label" HelperText="@context.Description" ReadOnly="context.ReadOnly"
-                   Value="(int)context.Value!" ValueChanged="value => context.SetAsync(value)" />;
+                   Error="@context.Error" Value="(int)context.Value!"
+                   ValueChanged="value => context.SetAsync(value)" />;
 
     public sealed class Review
     {

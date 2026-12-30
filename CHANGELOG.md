@@ -300,6 +300,12 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 - When focus leaves a `TbRichTextEditor` from its toolbar, such as with Shift+Tab, the editor sends its value. It used to hold what was typed until focus went back to the text and left again (#1197).
 - The HTML of a `TbRichTextEditor` slash command that starts or ends with a heading, list or quote no longer turns the rest of the line after the caret into part of it. That text goes on in a block of its own (#1197).
 - With `UploadImage`, pasting or dropping an image file in a `TbRichTextEditor` opens the image dialog with that file chosen, and the Image button changes a selected image's alt text or file (#1176).
+- `TbPropertyGrid` checks a new value against the property's validation attributes, such as `[Required]`, `[StringLength]` and `[Range]`. One that fails stays in its editor with the message, isn't set and raises no `OnChange`, unless a change to another property makes it allowed. It used to be set. `PropertyGridField` has `Validate`, `Required`, `RequiredMessage`, `Min` and `Max` for fields you write yourself, and `PropertyEditorContext.Error` tells an `EditorTemplate` why a value was refused (#1181).
+- `TbPropertyGrid` follows `[DataType]`, `[EmailAddress]`, `[Phone]`, `[Url]` and `[Display(Prompt = ...)]`, as `TbModelFields` does, and marks a `[Required]` property's editor as required. Inside a form, that property left empty, or a number outside its `[Range]`, now keeps the form from submitting. `PropertyGridField` has `TextType`, `Lines` and `Placeholder` for the text attributes (#1181).
+- `TbPropertyGrid` and `TbModelFields` have editors for `bool?`, `float`, `short`, `byte`, `DateTimeOffset` and `TimeSpan`, and show how many items a collection holds. These used to show as read-only text. `Labels`, which `TbModelFields` now takes too, words the choices and the count with `Yes`, `No` and `ItemCount`, and `TbStrings` has `PropertyGridItemCount` (#1181).
+- When a `[Range]` sets its own message, the number field in a `TbModelFields` shows it for a number out of range. It used to show the app's text (#1181).
+- An emptied text cell in a `TbDataGrid` is checked by `[Required]` alone, so an optional one can be emptied when its property has an attribute that refuses empty text, such as `[EmailAddress]`. If `[MinLength(1)]` or a `MinimumLength` kept a cell from being emptied, add `[Required]` (#1181).
+- A field's `Error` with the same words as one of the field's own messages shows once. It used to show twice (#1181).
 
 #### 2026-12-31
 

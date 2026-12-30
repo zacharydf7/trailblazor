@@ -36,6 +36,7 @@ public partial class LabelsRuleTests
     private static readonly Dictionary<string, string> AppWide = new()
     {
         ["FieldInvalid"] = "a value that doesn't convert reads the same in every field",
+        ["FieldRequired"] = "a missing value reads the same in every field, unless its RequiredMessage says otherwise",
         ["DateHintDay"] = "a date format's hint letters, such as DD, read the same everywhere",
         ["DateHintMonth"] = "a date format's hint letters, such as MM, read the same everywhere",
         ["DateHintYear"] = "a date format's hint letters, such as YYYY, read the same everywhere",
@@ -69,6 +70,7 @@ public partial class LabelsRuleTests
         ["FieldCount"] = ["TbTextField", "TbRichTextEditor"],
         ["RelativeTime"] = ["TbTimestamp"],
         ["DurationText"] = ["TbDurationField"],
+        ["PropertyEditor"] = ["TbPropertyGrid", "TbModelFields"],
     };
 
     // Services outside any component, and base classes whose strings every subclass shares.

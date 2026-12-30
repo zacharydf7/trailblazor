@@ -1008,6 +1008,13 @@ public static class TbStrings
     /// <summary>"Search properties": names a property grid's search box.</summary>
     public const string PropertyGridSearch = "PropertyGrid.Search";
 
+    /// <summary>"{0} items": what a property grid and <c>TbModelFields</c> show for a collection; {0} is how many it
+    /// holds. Asked for through <see cref="ITbLocalizer.Plural"/>.</summary>
+    public const string PropertyGridItemCount = "PropertyGrid.ItemCount";
+
+    /// <summary>"{0} item": the one-form of <see cref="PropertyGridItemCount"/>.</summary>
+    public const string PropertyGridItemCountOne = "PropertyGrid.ItemCountOne";
+
     /// <summary>"opens in a new tab": read after the text of a link or menu item that opens a new tab.</summary>
     public const string NewTabHint = "NewTabHint";
 
@@ -2751,10 +2758,12 @@ public static class TbStrings
     /// nothing.</summary>
     public const string DataGridFilterAny = "DataGrid.FilterAny";
 
-    /// <summary>"Yes": how a data grid writes true, in a yes-or-no column's cells and its filter.</summary>
+    /// <summary>"Yes": how true reads in a data grid's yes-or-no cells and filter, in a query builder's yes-or-no
+    /// conditions, and in the list a property grid or <c>TbModelFields</c> shows for a <c>bool?</c>.</summary>
     public const string DataGridFilterYes = "DataGrid.FilterYes";
 
-    /// <summary>"No": how a data grid writes false, in a yes-or-no column's cells and its filter.</summary>
+    /// <summary>"No": how false reads in a data grid's yes-or-no cells and filter, in a query builder's yes-or-no
+    /// conditions, and in the list a property grid or <c>TbModelFields</c> shows for a <c>bool?</c>.</summary>
     public const string DataGridFilterNo = "DataGrid.FilterNo";
 
     /// <summary>"Blank": the choice in a data grid's filters for the rows without a value.</summary>
@@ -3257,6 +3266,7 @@ public static class TbStrings
         [ButtonCooldown] = ButtonCooldownOne,
         [FileUploadTooMany] = FileUploadTooManyOne,
         [RatingStars] = RatingStar,
+        [PropertyGridItemCount] = PropertyGridItemCountOne,
         [TagInputTooMany] = TagInputTooManyOne,
         [DateRangePickerTooShort] = DateRangePickerTooShortOne,
         [DateRangePickerTooLong] = DateRangePickerTooLongOne,
@@ -3585,6 +3595,8 @@ public static class TbStrings
         [CodeFieldCharactersOne] = "1 character",
         [TransferListFilter] = "Filter {0}",
         [PropertyGridSearch] = "Search properties",
+        [PropertyGridItemCount] = "{0} items",
+        [PropertyGridItemCountOne] = "{0} item",
         [NewTabHint] = "opens in a new tab",
         [HasErrors] = "Has errors",
         [NumberFieldDecrease] = "Decrease",

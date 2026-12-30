@@ -911,6 +911,12 @@
   <data name="PropertyGrid.Search" xml:space="preserve">
     <value>Eigenschappen zoeken</value>
   </data>
+  <data name="PropertyGrid.ItemCount" xml:space="preserve">
+    <value>{0} items</value>
+  </data>
+  <data name="PropertyGrid.ItemCountOne" xml:space="preserve">
+    <value>{0} item</value>
+  </data>
   <data name="NewTabHint" xml:space="preserve">
     <value>wordt geopend in een nieuw tabblad</value>
   </data>

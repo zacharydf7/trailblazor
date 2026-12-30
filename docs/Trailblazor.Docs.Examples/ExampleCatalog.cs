@@ -334,6 +334,22 @@ public static class ExampleCatalog
         TimedClicks,
     ];
 
+    // The editor a property grid and the fields from a model pick for each type.
+    private const string EditorsByType = "| Type | Editor |\n"
+        + "| `string` | Text, or a color picker when marked `[DataType(\"Color\")]` |\n"
+        + "| `int`, `long`, `short`, `byte`, `float`, `double` or `decimal` | A number |\n"
+        + "| `bool` | A switch |\n"
+        + "| `bool?` | A list of Yes and No, which can be cleared |\n"
+        + "| An enum | A list of its values |\n"
+        + "| A `[Flags]` enum | Checkboxes |\n"
+        + "| `DateOnly` | A date |\n"
+        + "| `DateTime` or `DateTimeOffset` | A date and time |\n"
+        + "| `TimeOnly` | A time |\n"
+        + "| `TimeSpan` | A duration, shown to the second |\n"
+        + "| `System.Drawing.Color` | A color picker with opacity |\n"
+        + "| A collection | How many items it holds, read-only |\n"
+        + "| Any other type | Its text, read-only |\n\n";
+
     // What a menu item's OnClick reports, wherever the item is.
     private const string MenuItemHandlerTelemetry = "How long a labeled item's `OnClick` took is recorded in "
         + "`trailblazor.handler.duration` with the action `click`. One that throws also counts in "
@@ -17694,22 +17710,45 @@ public static class ExampleCatalog
                     + "fields.",
                 "To edit many objects side by side, use a [data grid](components/data-grid).",
             ],
-            Related = ["form", "text-field", "number-field", "checkbox-group", "color-picker", "data-grid"],
+            Related = ["form", "model-fields", "text-field", "number-field", "checkbox-group", "color-picker",
+                "data-grid"],
             NoPattern = "It's a form of labeled fields, which no single pattern covers; each group and nested object "
                 + "follows the [disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/) pattern.",
             Sections =
             [
                 new("model", "From a model", "`Model` lists an object's public properties, each with an editor for its "
-                    + "type: text, a number, a switch, a list of an enum's values, checkboxes for a `[Flags]` enum, a "
-                    + "date, a date and time, a time, or a color picker for a `System.Drawing.Color` or a `string` "
-                    + "marked `[DataType(\"Color\")]`; any other type shows as read-only text. `[Display]`, "
-                    + "`[DisplayName]`, `[Description]` and `[Category]` name, describe and group them, and a missing "
-                    + "or `init` setter, `[ReadOnly(true)]` or `[Editable(false)]` makes one read-only. `OnChange` gets the changed property's "
-                    + "`PropertyGridField` after its new value is set.", typeof(PropertyGridExample)),
+                    + "type:\n" + EditorsByType
+                    + "Details:\n"
+                    + "- `[Display]`, `[DisplayName]`, `[Description]` and `[Category]` name, describe and group the "
+                    + "properties.\n"
+                    + "- `[DataType]`, `[EmailAddress]`, `[Phone]` and `[Url]` pick a text editor's kind, and "
+                    + "`[Display(Prompt = ...)]` is its placeholder.\n"
+                    + "- A missing or `init` setter, `[ReadOnly(true)]` or `[Editable(false)]` makes a property "
+                    + "read-only.\n"
+                    + "- `OnChange` gets the changed property's `PropertyGridField` after its new value is set.",
+                    typeof(PropertyGridExample)),
                 new("fields", "From fields", "`Fields` lists properties of your own, such as the settings in a "
                     + "dictionary: each `PropertyGridField` says how to read and set its value, and what to call it. "
                     + "`PropertyGridField.For(model)` gives a model's fields to change before passing them in.",
                     typeof(PropertyGridFieldsExample)),
+                new("checks", "Checking values", "Validation attributes, such as `[Required]`, `[StringLength]` and "
+                    + "`[Range]`, check each new value before the property is set. A value that fails stays in its "
+                    + "editor with the message under it, for the user to fix. The property keeps the value it had, "
+                    + "and `OnChange` isn't raised. Here, empty the hut name or ask for 20 beds to see one.\n\n"
+                    + "- For fields you write yourself, `PropertyGridField.Validate` returns the message for a value "
+                    + "that isn't allowed. `Required` does what `[Required]` does, and `Min` and `Max` limit the "
+                    + "grid's own number field.\n"
+                    + "- A refused value that a change to another property makes allowed, such as an end time once the "
+                    + "start is earlier, is set then.\n"
+                    + "- Only `[Required]` refuses emptied text. Any other attribute takes it as no value, so an "
+                    + "optional email address can be removed, and the property is set to `\"\"`.\n"
+                    + "- Only the user's changes are checked, not the values the object starts with or the ones the "
+                    + "app sets. Inside a [form](components/form), submitting also checks for empty required values "
+                    + "and numbers out of range.\n"
+                    + "- When the grid switches to another object, give it a new `@key`, so a value refused for the "
+                    + "old one doesn't stay in its editor.\n"
+                    + "- A check of the object as a whole, such as `IValidatableObject`, doesn't run. Use a "
+                    + "[form from a model](components/model-fields) for that.", typeof(PropertyGridChecksExample)),
                 new("flags", "Flags", "A `[Flags]` enum, whose value can combine several of its names, is a "
                     + "[checkbox group](components/checkbox-group), one checkbox for each name. Checking a name adds it to the value and unchecking it takes it "
                     + "out; a name that stands for several others is checked while all of them are. A name worth 0, "
@@ -17746,11 +17785,13 @@ public static class ExampleCatalog
                     + "clearing the box shows every property again, with every group open and each object open or "
                     + "closed as it was before the search.", typeof(PropertyGridSearchExample)),
                 new("template", "Your own editor", "A field's `EditorTemplate` draws its editor in place of the one "
-                    + "its type picks, such as a [rating](components/rating) for a number of stars. Its "
-                    + "`PropertyEditorContext` holds the value, plus the label, description and read-only state the "
-                    + "grid's own editor would have had. Pass those on so the editor is labeled and locked like the "
-                    + "rest, and call `SetAsync` with each new value to set the property and raise `OnChange`. "
-                    + "Here `PropertyGridField.For` reads the model, and the rating's field gets a template.",
+                    + "its type picks, such as a [rating](components/rating) for a number of stars. Here "
+                    + "`PropertyGridField.For` reads the model, and the rating's field gets a template.\n\n"
+                    + "- Its `PropertyEditorContext` holds the value, plus the label, description and read-only state "
+                    + "the grid's own editor would have had. Pass those on so the editor is labeled and locked like "
+                    + "the rest.\n"
+                    + "- Call `SetAsync` with each new value to set the property and raise `OnChange`.\n"
+                    + "- When the value fails the property's check, `Error` holds the message to show.",
                     typeof(PropertyGridTemplateExample)),
             ],
             Api = [typeof(TbPropertyGrid<>), typeof(PropertyGridField), typeof(PropertyEditorContext),
@@ -17784,6 +17825,8 @@ public static class ExampleCatalog
                 "A nested object's button is announced as collapsed or expanded through `aria-expanded`, with the "
                     + "object's description, if any.",
                 "Each editor is announced as it would be on its own, with its description as its help text.",
+                "The message of a value that fails its check is read out once and linked to its editor, as in any "
+                    + "field.",
                 "After a search, the number of matching properties is read out politely, as \"Results: 2\", or "
                     + "\"No matches\" when none match. Clearing the box reads out nothing.",
             ],
@@ -17794,13 +17837,15 @@ public static class ExampleCatalog
                     + "of its properties, which starts closed.",
                 "The search box comes before the properties in the Tab order. A search keeps each match's groups "
                     + "and objects, so screen readers still say where a field belongs.",
+                "Required editors are marked with `aria-required`, as a field given `Required` is.",
             ],
             AppDuties =
             [
                 "Give the grid a `Label`, and give each property a `[Display(Name = ...)]` or a "
                     + "`PropertyGridField.Label` that makes sense out of context.",
-                "Give an `EditorTemplate`'s editor its context's `Label`, `Description` and `ReadOnly`, so it is "
-                    + "named, described and locked as the grid's own editors are.",
+                "Give an `EditorTemplate`'s editor its context's `Label`, `Description`, `ReadOnly` and `Error`, so "
+                    + "it is named, described and locked as the grid's own editors are, and says why a value is "
+                    + "refused.",
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
@@ -17845,6 +17890,9 @@ public static class ExampleCatalog
                     + "fields inside the grid by their labels, as anywhere else: `.NumberField(\"Length "
                     + "(km)\").EnterAsync(\"8\")` or `.Select(\"Surface\").ChooseAsync(\"Dirt\")`.",
                 "In bUnit, `cut.Tb().PropertyGrid(\"Trail properties\")` does the same.",
+                "In the \"Checking values\" example, `PropertyGrid(\"Hut booking\").TextField(\"Hut "
+                    + "name\").EnterAsync(\"\")` leaves the property as it was, and the field's `Error` "
+                    + "(`ErrorAsync()` in Playwright) is \"Hut name is required.\"",
                 "In the Flags example, `PropertyGrid(\"Trail access\").CheckboxGroup(\"Allowed on the trail\")"
                     + ".CheckAsync(\"Cyclists\")` checks a name, and `Checked` (`CheckedAsync()` in Playwright) lists "
                     + "the names checked.",
@@ -17893,11 +17941,10 @@ public static class ExampleCatalog
             Sections =
             [
                 new("basic", "From a model", "`TbModelFields` sits in a `TbForm` and shows one field per public "
-                    + "property of `Model`, with an editor for its type: text, a number, a switch, a list of an "
-                    + "enum's values, checkboxes for a `[Flags]` enum, a date, a date and time, a time, or a color "
-                    + "picker for a `System.Drawing.Color` or a `string` marked `[DataType(\"Color\")]`.\n\n"
-                    + "- `[Display]` names, describes, orders and groups them, and its `Prompt` is a text field's "
-                    + "placeholder.\n"
+                    + "property of `Model`, with an editor for its type:\n" + EditorsByType
+                    + "Details:\n"
+                    + "- `[Display]` names, describes, orders and groups the properties, and its `Prompt` is a text "
+                    + "field's placeholder.\n"
                     + "- `[DataType]`, `[EmailAddress]`, `[Phone]` and `[Url]` pick a text field's kind, and `[Range]` "
                     + "limits a number.\n"
                     + "- With the form's `DataAnnotations`, `[Required]` marks a field that can be left empty as "
@@ -17919,7 +17966,7 @@ public static class ExampleCatalog
                     typeof(ModelFieldsLabelsExample)),
             ],
             Api = [typeof(TbModelFields<>), typeof(TbModelField), typeof(ModelFieldContext),
-                typeof(FieldLabelPosition)],
+                typeof(ModelFieldsLabels), typeof(FieldLabelPosition)],
             Labeling =
             [
                 "Each field is labeled by its property's display name or, without one, by its name split into words.",
@@ -22422,7 +22469,8 @@ public static class ExampleCatalog
                     + "- Enter saves, Escape cancels, and leaving the field saves too.\n"
                     + "- Tab moves through the field's controls and then saves and opens the next editable cell.\n"
                     + "- Each value is checked by its field's data annotations and the column's `Validate`, and "
-                    + "`OnCellEdit` gets each saved edit.\n\n"
+                    + "`OnCellEdit` gets each saved edit. Of the annotations, only `[Required]` refuses emptied "
+                    + "text.\n\n"
                     + "The field suits the value's type:\n"
                     + "| Type | Field |\n"
                     + "| `string` | A text field |\n"

@@ -1,0 +1,32 @@
+@using System.ComponentModel.DataAnnotations
+
+<TbStack Gap="3" Style="max-inline-size: 28rem">
+    <TbPropertyGrid Model="_booking" Label="Hut booking" />
+    <TbText Muted>Booked: @_booking.HutName, beds: @_booking.Beds</TbText>
+</TbStack>
+
+@code {
+    private readonly Booking _booking = new();
+
+    public sealed class Booking
+    {
+        [Required, StringLength(20, ErrorMessage = "Enter a name of {1} characters or fewer."), Display(Name = "Hut name")]
+        public string HutName { get; set; } = "Lake hut";
+
+        [Range(1, 12)]
+        public int Beds { get; set; } = 2;
+
+        [EmailAddress(ErrorMessage = "Enter an email address, such as ada@example.com.")]
+        [Display(Name = "Confirm to", Prompt = "ada@example.com")]
+        public string? Email { get; set; }
+
+        [Display(Name = "Hold the beds for")]
+        [Range(typeof(TimeSpan), "00:00", "04:00", ErrorMessage = "Choose a time from 0 to 4 hours.")]
+        public TimeSpan HoldFor { get; set; } = TimeSpan.FromHours(1);
+
+        [Required(ErrorMessage = "Say whether you're bringing a dog."), Display(Name = "Bringing a dog")]
+        public bool? Dog { get; set; } = false;
+
+        public List<string> Guests { get; } = ["Ada", "Ben"];
+    }
+}

@@ -1,13 +1,14 @@
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
 namespace Trailblazor;
 
-// How TbPropertyGrid, TbModelFields and QueryField read a model's properties: which show, in what order, under what
-// name, group and description, and which can be changed.
+// How TbPropertyGrid, TbModelFields, QueryField and the data grid's columns read a model's properties: which show, in
+// what order, under what name, group and description, which can be changed, and which values their attributes allow.
 internal static class ModelProperties
 {
     // ASP.NET Core's default Order for a property without one, so a small Order puts a property before the rest.
@@ -54,4 +55,79 @@ internal static class ModelProperties
     internal static string? GroupOf(PropertyInfo property) =>
         property.GetCustomAttribute<DisplayAttribute>()?.GetGroupName()
         ?? property.GetCustomAttribute<CategoryAttribute>()?.Category;
+
+    // The property as a field, built from its attributes; owner returns the object it belongs to.
+    internal static PropertyGridField FieldOf(PropertyInfo property, Func<object?> owner)
+    {
+        // [EmailAddress], [Phone] and [Url] are DataType attributes too, so a property can carry several.
+        var dataTypes = property.GetCustomAttributes<DataTypeAttribute>().Select(found => found.DataType).ToList();
+        var range = property.GetCustomAttribute<RangeAttribute>();
+        return new()
+        {
+            Name = property.Name,
+            Type = property.PropertyType,
+            Get = () => owner() is { } value ? property.GetValue(value) : null,
+            Set = IsEditable(property) ? value => property.SetValue(owner(), value) : null,
+            Label = LabelOf(property),
+            Description = DescriptionOf(property),
+            Group = GroupOf(property),
+            Placeholder = property.GetCustomAttribute<DisplayAttribute>()?.GetPrompt(),
+            TextType = dataTypes.Select(TextTypeOf).FirstOrDefault(type => type != TextFieldType.Text),
+            Lines = dataTypes.Contains(DataType.MultilineText) ? 3 : 1,
+            IsColor = IsColor(property),
+            Min = Limit(range?.Minimum),
+            Max = Limit(range?.Maximum),
+            Required = property.GetCustomAttribute<RequiredAttribute>() is { AllowEmptyStrings: false },
+            Property = property,
+            Owner = owner,
+        };
+    }
+
+    // The first message of the property's validation attributes about a value, if one of them refuses it. An emptied text
+    // counts as no value, which attributes such as [EmailAddress] accept, so an optional property can be emptied.
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The attributes come from a property that is "
+        + "read already; Getting Started tells a trimmed app to keep any other properties an attribute reads, such as "
+        + "[Compare]'s.")]
+    internal static string? ErrorOf(object owner, PropertyInfo property, object? value, string label)
+    {
+        var context = new ValidationContext(owner) { MemberName = property.Name, DisplayName = label };
+        foreach (var attribute in property.GetCustomAttributes<ValidationAttribute>(inherit: true)
+            .OrderBy(attribute => attribute is RequiredAttribute ? 0 : 1))
+        {
+            if (attribute.GetValidationResult(value, context) is { } refused && (value is not ""
+                || attribute is RequiredAttribute || attribute.GetValidationResult(null, context) is not null))
+            {
+                return refused.ErrorMessage;
+            }
+        }
+
+        return null;
+    }
+
+    // The property's own message from one of its attributes; the default ones give way to the app's texts.
+    internal static string? MessageOf<TAttribute>(PropertyInfo? property, string label)
+        where TAttribute : ValidationAttribute =>
+        property?.GetCustomAttribute<TAttribute>() is { } attribute
+            and ({ ErrorMessage: not null } or { ErrorMessageResourceType: not null })
+            ? attribute.FormatErrorMessage(label) : null;
+
+    private static TextFieldType TextTypeOf(DataType dataType) => dataType switch
+    {
+        DataType.Password => TextFieldType.Password,
+        DataType.EmailAddress => TextFieldType.Email,
+        DataType.PhoneNumber => TextFieldType.Tel,
+        DataType.Url => TextFieldType.Url,
+        _ => TextFieldType.Text,
+    };
+
+    // A RangeAttribute's limit, as a number field takes it; a limit outside decimal's range, such as double.MaxValue,
+    // sets none.
+    private static decimal? Limit(object? value) => value switch
+    {
+        int number => number,
+        double number when Math.Abs(number) < 7.9e28 => NumberTypes.ToDecimal(number),
+        string text when decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out var number)
+            => number,
+        _ => null,
+    };
 }

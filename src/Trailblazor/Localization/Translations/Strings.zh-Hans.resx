@@ -908,6 +908,12 @@
   <data name="PropertyGrid.Search" xml:space="preserve">
     <value>搜索属性</value>
   </data>
+  <data name="PropertyGrid.ItemCount" xml:space="preserve">
+    <value>{0} 项</value>
+  </data>
+  <data name="PropertyGrid.ItemCountOne" xml:space="preserve">
+    <value>{0} 项</value>
+  </data>
   <data name="NewTabHint" xml:space="preserve">
     <value>在新标签页中打开</value>
   </data>

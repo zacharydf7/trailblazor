@@ -1,5 +1,3 @@
-using System.ComponentModel.DataAnnotations;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq.Expressions;
 using System.Reflection;
@@ -441,22 +439,9 @@ public abstract class TbColumnBase<TItem> : ComponentBase, IDisposable
     }
 
     // The field's data annotations, such as [Range], when it is a property.
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The attributes come from the property the "
-        + "column's expression reads, which trimming keeps; Getting Started tells a trimmed app to keep any other "
-        + "properties an attribute reads, such as [Compare]'s.")]
-    internal string? AnnotationErrorOf(TItem item, object? value)
-    {
-        if ((Body(_field) as MemberExpression)?.Member is not PropertyInfo property || item is null)
-        {
-            return null;
-        }
-
-        var attributes = property.GetCustomAttributes<ValidationAttribute>(inherit: true).ToList();
-        List<ValidationResult> results = [];
-        var context = new ValidationContext(item) { MemberName = property.Name, DisplayName = Heading };
-        return attributes.Count == 0 || Validator.TryValidateValue(value, context, results, attributes) ? null
-            : results.FirstOrDefault()?.ErrorMessage;
-    }
+    internal string? AnnotationErrorOf(TItem item, object? value) =>
+        (Body(_field) as MemberExpression)?.Member is PropertyInfo property && item is not null
+            ? ModelProperties.ErrorOf(item, property, value, Heading) : null;
 
     // The column's own check of an edited value, already in the field's type.
     internal virtual string? ValidationErrorOf(TItem item, object? value) => null;

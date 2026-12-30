@@ -22,22 +22,24 @@
             </CascadingValue>
         </div>
     }
-    @foreach (var group in groups)
-    {
-        @if (group.Key is null)
+    <CascadingValue Name="@PropertyEditor.ErrorsAreAboutValuesCascade" Value="true" IsFixed="true">
+        @foreach (var group in groups)
         {
-            @Rows(group, filtering: Searching)
-        }
-        else
-        {
-            @* A group folds away like a disclosure, and screen readers hear its heading as the summary. The browser
-               keeps whether it's open, so a new element opens each group as a search starts and ends. *@
-            <details @key="(group.Key, Searching)" open class="tb-property-grid__group" data-part="group">
-                <summary class="tb-property-grid__group-label" data-part="group-label">@group.Key</summary>
+            @if (group.Key is null)
+            {
                 @Rows(group, filtering: Searching)
-            </details>
+            }
+            else
+            {
+                @* A group folds away like a disclosure, and screen readers hear its heading as the summary. The browser
+                   keeps whether it's open, so a new element opens each group as a search starts and ends. *@
+                <details @key="(group.Key, Searching)" open class="tb-property-grid__group" data-part="group">
+                    <summary class="tb-property-grid__group-label" data-part="group-label">@group.Key</summary>
+                    @Rows(group, filtering: Searching)
+                </details>
+            }
         }
-    }
+    </CascadingValue>
     @if (groups.Count == 0 && Searching)
     {
         <div data-part="no-results" class="tb-property-grid__no-results">@NoResultsText</div>

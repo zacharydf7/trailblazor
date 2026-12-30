@@ -16,6 +16,8 @@ const Trailblazor.TbStrings.PdfViewerOpenFailed = "PdfViewer.OpenFailed" -> stri
 const Trailblazor.TbStrings.PdfViewerPreviousMatch = "PdfViewer.PreviousMatch" -> string!
 const Trailblazor.TbStrings.PdfViewerSearch = "PdfViewer.Search" -> string!
 const Trailblazor.TbStrings.PdfViewerWholeWord = "PdfViewer.WholeWord" -> string!
+const Trailblazor.TbStrings.PropertyGridItemCount = "PropertyGrid.ItemCount" -> string!
+const Trailblazor.TbStrings.PropertyGridItemCountOne = "PropertyGrid.ItemCountOne" -> string!
 const Trailblazor.TbStrings.QueryBuilderMissingField = "QueryBuilder.MissingField" -> string!
 const Trailblazor.TbStrings.RichTextEditorEditImage = "RichTextEditor.EditImage" -> string!
 const Trailblazor.TbStrings.RichTextEditorRedo = "RichTextEditor.Redo" -> string!
@@ -29,6 +31,9 @@ const Trailblazor.TbStrings.TimePickerClear = "TimePicker.Clear" -> string!
 const Trailblazor.TbStrings.TimePickerUnavailable = "TimePicker.Unavailable" -> string!
 const Trailblazor.TbStrings.VirtualListLoadFailed = "VirtualList.LoadFailed" -> string!
 const Trailblazor.TbStrings.VirtualListRetry = "VirtualList.Retry" -> string!
+override Trailblazor.ModelFieldsLabels.Equals(object? obj) -> bool
+override Trailblazor.ModelFieldsLabels.GetHashCode() -> int
+override Trailblazor.ModelFieldsLabels.ToString() -> string!
 override Trailblazor.SchedulerLoadFailure.Equals(object? obj) -> bool
 override Trailblazor.SchedulerLoadFailure.GetHashCode() -> int
 override Trailblazor.SchedulerLoadFailure.ToString() -> string!
@@ -37,6 +42,8 @@ override Trailblazor.TbDialogActions.OnAfterRenderAsync(bool firstRender) -> Sys
 override Trailblazor.VirtualListLabels.Equals(object? obj) -> bool
 override Trailblazor.VirtualListLabels.GetHashCode() -> int
 override Trailblazor.VirtualListLabels.ToString() -> string!
+static Trailblazor.ModelFieldsLabels.operator !=(Trailblazor.ModelFieldsLabels? left, Trailblazor.ModelFieldsLabels? right) -> bool
+static Trailblazor.ModelFieldsLabels.operator ==(Trailblazor.ModelFieldsLabels? left, Trailblazor.ModelFieldsLabels? right) -> bool
 static Trailblazor.SchedulerLoadFailure.operator !=(Trailblazor.SchedulerLoadFailure? left, Trailblazor.SchedulerLoadFailure? right) -> bool
 static Trailblazor.SchedulerLoadFailure.operator ==(Trailblazor.SchedulerLoadFailure? left, Trailblazor.SchedulerLoadFailure? right) -> bool
 static Trailblazor.VirtualListLabels.operator !=(Trailblazor.VirtualListLabels? left, Trailblazor.VirtualListLabels? right) -> bool
@@ -71,6 +78,39 @@ Trailblazor.ListBoxLabels.Results.get -> string?
 Trailblazor.ListBoxLabels.Results.init -> void
 Trailblazor.MarkdownEditorLabels.Table.get -> string?
 Trailblazor.MarkdownEditorLabels.Table.init -> void
+Trailblazor.ModelFieldsLabels
+Trailblazor.ModelFieldsLabels.<Clone>$() -> Trailblazor.ModelFieldsLabels!
+Trailblazor.ModelFieldsLabels.Equals(Trailblazor.ModelFieldsLabels? other) -> bool
+Trailblazor.ModelFieldsLabels.ItemCount.get -> string?
+Trailblazor.ModelFieldsLabels.ItemCount.init -> void
+Trailblazor.ModelFieldsLabels.ModelFieldsLabels() -> void
+Trailblazor.ModelFieldsLabels.No.get -> string?
+Trailblazor.ModelFieldsLabels.No.init -> void
+Trailblazor.ModelFieldsLabels.Yes.get -> string?
+Trailblazor.ModelFieldsLabels.Yes.init -> void
+Trailblazor.PropertyEditorContext.Error.get -> string?
+Trailblazor.PropertyGridField.Lines.get -> int
+Trailblazor.PropertyGridField.Lines.init -> void
+Trailblazor.PropertyGridField.Max.get -> decimal?
+Trailblazor.PropertyGridField.Max.init -> void
+Trailblazor.PropertyGridField.Min.get -> decimal?
+Trailblazor.PropertyGridField.Min.init -> void
+Trailblazor.PropertyGridField.Placeholder.get -> string?
+Trailblazor.PropertyGridField.Placeholder.init -> void
+Trailblazor.PropertyGridField.Required.get -> bool
+Trailblazor.PropertyGridField.Required.init -> void
+Trailblazor.PropertyGridField.RequiredMessage.get -> string?
+Trailblazor.PropertyGridField.RequiredMessage.init -> void
+Trailblazor.PropertyGridField.TextType.get -> Trailblazor.TextFieldType
+Trailblazor.PropertyGridField.TextType.init -> void
+Trailblazor.PropertyGridField.Validate.get -> System.Func<object?, string?>?
+Trailblazor.PropertyGridField.Validate.init -> void
+Trailblazor.PropertyGridLabels.ItemCount.get -> string?
+Trailblazor.PropertyGridLabels.ItemCount.init -> void
+Trailblazor.PropertyGridLabels.No.get -> string?
+Trailblazor.PropertyGridLabels.No.init -> void
+Trailblazor.PropertyGridLabels.Yes.get -> string?
+Trailblazor.PropertyGridLabels.Yes.init -> void
 Trailblazor.QueryBuilderLabels.MissingField.get -> string?
 Trailblazor.QueryBuilderLabels.MissingField.init -> void
 Trailblazor.QueryField.CanBeEmpty.get -> bool
@@ -173,6 +213,8 @@ Trailblazor.TbFileUpload.Size.set -> void
 Trailblazor.TbKanban<TItem>.ItemMovable.get -> System.Func<TItem, bool>?
 Trailblazor.TbKanban<TItem>.ItemMovable.set -> void
 Trailblazor.TbKanban<TItem>.TryGetItem(string? contextKey, out TItem item) -> bool
+Trailblazor.TbModelFields<TModel>.Labels.get -> Trailblazor.ModelFieldsLabels!
+Trailblazor.TbModelFields<TModel>.Labels.set -> void
 Trailblazor.TbMultiSelect<TItem>.UnmatchedText.get -> System.Func<TItem, string!>?
 Trailblazor.TbMultiSelect<TItem>.UnmatchedText.set -> void
 Trailblazor.TbNavGroup.End.get -> Microsoft.AspNetCore.Components.RenderFragment?

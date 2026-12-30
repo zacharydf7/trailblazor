@@ -1031,6 +1031,18 @@
   <data name="PropertyGrid.Search" xml:space="preserve">
     <value>Wyszukaj właściwości</value>
   </data>
+  <data name="PropertyGrid.ItemCount" xml:space="preserve">
+    <value>{0} elementów</value>
+  </data>
+  <data name="PropertyGrid.ItemCount#few" xml:space="preserve">
+    <value>{0} elementy</value>
+  </data>
+  <data name="PropertyGrid.ItemCount#many" xml:space="preserve">
+    <value>{0} elementów</value>
+  </data>
+  <data name="PropertyGrid.ItemCountOne" xml:space="preserve">
+    <value>{0} element</value>
+  </data>
   <data name="NewTabHint" xml:space="preserve">
     <value>otwiera się w nowej karcie</value>
   </data>

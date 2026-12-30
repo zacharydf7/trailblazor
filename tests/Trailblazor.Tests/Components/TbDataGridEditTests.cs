@@ -27,6 +27,7 @@ public class TbDataGridEditTests : BunitContext
     {
         public int Id { get; } = id;
 
+        [MinLength(3)]
         public string Name { get; set; } = name;
 
         [Range(1, 100)]
@@ -138,6 +139,19 @@ public class TbDataGridEditTests : BunitContext
         Assert.Equal("Pine Hollow loop", _hikes[0].Name);
         Assert.Empty(cut.FindAll("[data-part=editor]"));
         Assert.Equal("Pine Hollow loop", Cell(cut, 1, "Name").TextContent.Trim());
+    }
+
+    [Fact]
+    public async Task Enter_ShouldEmptyAnOptionalText_WhenItsAnnotationRefusesEmptyText()
+    {
+        var cut = RenderHikes();
+        await Cell(cut, 1, "Name").DoubleClickAsync(new());
+
+        await cut.Find("[data-part=editor] input").InputAsync(new ChangeEventArgs { Value = "" });
+        await EditorKeyAsync(cut, "Enter");
+
+        Assert.Equal("", _hikes[0].Name);
+        Assert.Empty(cut.FindAll("[data-part=editor]"));
     }
 
     [Fact]

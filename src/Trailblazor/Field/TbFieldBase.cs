@@ -292,6 +292,10 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     [CascadingParameter(Name = PropertyEditor.ReportsForCascade)]
     private FieldIdentifier? ReportsFor { get; set; }
 
+    // Whether Error is about the value it was given with, as in a property grid, and so not about text that isn't one.
+    [CascadingParameter(Name = PropertyEditor.ErrorsAreAboutValuesCascade)]
+    private bool ErrorIsAboutValue { get; set; }
+
     [Inject]
     private protected IAnnouncer Announcer { get; set; } = default!;
 
@@ -539,7 +543,8 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     // Once the field has checked itself while empty and required, its messages hold the required one.
     private bool ShowsRequiredMessage => MissesRequired && _messages.Count > 0;
 
-    private List<string> OwnMessages => ParentError is null ? _messages : [ParentError, .. _messages];
+    private List<string> OwnMessages => ParentError is null || _messages.Contains(ParentError) ? _messages
+        : [ParentError, .. _messages];
 
     /// <summary>Whether the field shows as invalid: it has a message to show, or the parent set
     /// <see cref="Invalid"/>. Set <c>aria-invalid="true"</c> on the input while this is true.</summary>
@@ -585,7 +590,8 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     private protected virtual bool CantChange => Disabled;
 
     // A blank error from the parent is no error, so it doesn't mark the field invalid.
-    private string? ParentError => string.IsNullOrWhiteSpace(Error) ? null : Error;
+    private string? ParentError =>
+        string.IsNullOrWhiteSpace(Error) || (ErrorIsAboutValue && _parseErrors is not null) ? null : Error;
 
     private protected string? DescribedBy => DescribedByLeavingOut(null);
 
@@ -717,7 +723,8 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         {
             _shownError = ParentError;
             _editContext?.NotifyValidationStateChanged();
-            if (_shownError is not null)
+            // The field may have read out a message with the same words, such as that it's required, a moment ago.
+            if (_shownError is not null && !_announced.Any(announced => announced.Errors.Contains(_shownError)))
             {
                 Announce(_shownError, [_shownError]);
             }
@@ -1061,6 +1068,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         var before = Errors.ToList();
         _unparsedText = text;
         _parseErrors = errors;
+        _shownError = ParentError;
         _valueAtParseError = Value;
         Validate();
         _editContext?.NotifyValidationStateChanged();
@@ -1083,10 +1091,10 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     }
 
     // Only edits speak, and only new messages, so a submit with several errors doesn't read them all out at once. The
-    // parent's error has already spoken if the parent set it while the edit was awaited.
+    // parent's error is read out as the parent sets it.
     private void AnnounceNewErrors(List<string> before)
     {
-        var added = Errors.Except(before).Where(error => error != _shownError).ToList();
+        var added = Errors.Except(before).Where(error => error != ParentError).ToList();
         if (added.Count > 0)
         {
             Announce(string.Join(" ", added), added);

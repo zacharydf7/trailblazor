@@ -12,6 +12,9 @@ Familiar apps: an admin site's generated edit page, a scaffolded record form
 ## Pointer
 
 - [x] A change in any field sets the model's property, including a `[Flags]` enum's checkboxes and the color picker of a `string` marked `[DataType("Color")]`. `TbModelFieldsTests.Fields_ShouldSetTheModel_WhenTheUserChangesAField`
+- [x] A `bool?`, a `float`, a `short`, a `byte`, a `DateTimeOffset` and a `TimeSpan` each have a field, and a collection shows how many items it holds. `TbModelFieldsTests.Fields_ShouldSetTheModel_WhenAPropertyIsOneOfTheLessCommonTypes`
+- [x] A number outside its `[Range]` isn't set, and the message is the attribute's own when it has one. `TbModelFieldsTests.Fields_ShouldSetTheModel_WhenAPropertyIsOneOfTheLessCommonTypes`
+- [x] `Labels` rewords a `bool?`'s Yes and No and a collection's count. `TbModelFieldsTests.Fields_ShouldUseTheGivenWords_WhenLabelsNameTheChoicesAndTheCount`
 - [x] A failed submit shows each annotation's message under its field, including an enum's list and a date or time that can't be empty, and focuses the first field with an error. `ModelFieldsTests.Submit_ShouldFocusTheFirstFieldWithAnError_WhenARequiredPropertyIsEmpty`, `TbModelFieldsTests.Fields_ShouldShowTheAnnotationsMessages_WhenTheFormIsSubmitted`, `TbModelFieldsTests.Fields_ShouldShowAndPointToAnAnnotationsMessage_WhenAFieldThatCantBindToItsPropertyFails`, `TbModelFieldsTests.Fields_ShouldClearAnAnnotationsMessage_WhenAnEnumFieldThatFailedIsFixed`
 
 ## Touch

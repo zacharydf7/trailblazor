@@ -19,6 +19,14 @@ public sealed class Hike
 
     [TypeConverter(typeof(ExpandableObjectConverter))]
     public Trailhead Start { get; set; } = new();
+
+    public bool? Guided { get; set; }
+
+    public TimeSpan Duration { get; set; } = TimeSpan.FromMinutes(150);
+
+    public DateTimeOffset? Leaves { get; set; }
+
+    public byte Hikers { get; set; } = 4;
 }
 
 public sealed class Trailhead

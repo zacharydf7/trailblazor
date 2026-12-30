@@ -388,6 +388,455 @@ public class TbPropertyGridTests : BunitContext
                 (TimeOnly?)values["Meet"]));
     }
 
+    public sealed class Outing
+    {
+        public bool? Guided { get; set; }
+
+        public float Grade { get; set; } = 2.5f;
+
+        public short? Climb { get; set; } = 300;
+
+        public byte Hikers { get; set; } = 4;
+
+        public DateTimeOffset Leaves { get; set; } = new(2026, 5, 1, 8, 0, 0, TimeSpan.Zero);
+
+        public TimeSpan Duration { get; set; } = new(1, 2, 30, 15);
+
+        public TimeSpan? Delay { get; set; } = TimeSpan.FromMinutes(-5);
+    }
+
+    private static readonly string[] OutingChanges = ["Guided", "Grade", "Climb", "Hikers", "Leaves", "Duration", "Delay"];
+
+    [Fact]
+    public async Task Change_ShouldSetTheProperty_WhenItIsOneOfTheLessCommonTypes()
+    {
+        var outing = new Outing();
+        var cut = Render<TbPropertyGrid<Outing>>(parameters => parameters.Add(grid => grid.Label, "Outing")
+            .Add(grid => grid.Model, outing).Add(grid => grid.OnChange, field => _changed.Add(field.Name)));
+        var grid = cut.Tb().PropertyGrid("Outing");
+        Assert.Equal(["Yes", "No"], grid.Select("Guided").Options);
+        Assert.Equal("1 d 2 h 30 min 15 s", grid.DurationField("Duration").Text);
+
+        await grid.Select("Guided").ChooseAsync("No");
+        await grid.NumberField("Grade").EnterAsync("3.5");
+        await grid.NumberField("Climb").EnterAsync("");
+        await grid.NumberField("Hikers").EnterAsync("6");
+        await cut.InvokeAsync(() => cut.FindComponent<TbDateTimePicker<DateTimeOffset>>().Instance.ValueChanged
+            .InvokeAsync(new DateTimeOffset(2026, 5, 2, 9, 30, 0, TimeSpan.Zero)));
+        await grid.DurationField("Duration").EnterAsync("45 s");
+        await grid.DurationField("Delay").EnterAsync("-10 min");
+
+        Assert.Equal((false, 3.5f, null, 6, new DateTimeOffset(2026, 5, 2, 9, 30, 0, TimeSpan.Zero),
+            TimeSpan.FromSeconds(45), TimeSpan.FromMinutes(-10)), (outing.Guided, outing.Grade, outing.Climb,
+                (int)outing.Hikers, outing.Leaves, outing.Duration, outing.Delay));
+        Assert.Equal(OutingChanges, _changed);
+        await grid.Select("Guided").ClearAsync();
+        Assert.Null(outing.Guided);
+    }
+
+    public sealed class Hut
+    {
+        public string[] Photos { get; set; } = ["door", "stove"];
+
+        public HashSet<string> Rules { get; set; } = ["Boots off"];
+
+        public IReadOnlyDictionary<string, int> Beds { get; } = new Dictionary<string, int>();
+
+        public IQueryable<string> Guests { get; } = new[] { "Ada" }.AsQueryable();
+
+        public List<string>? Notes { get; set; }
+
+        public object Keeper { get; set; } = "Ada";
+
+        public IEnumerable<string> Visitors { get; } = new[] { "Ben" }.Where(_ =>
+            throw new InvalidOperationException("Counting the visitors would run this."));
+    }
+
+    [Fact]
+    public void Render_ShouldCountACollectionsItems_WhenAPropertyHoldsOne()
+    {
+        var cut = Render<TbPropertyGrid<Hut>>(parameters => parameters.Add(grid => grid.Label, "Hut")
+            .Add(grid => grid.Model, new Hut()));
+        var grid = cut.Tb().PropertyGrid("Hut");
+
+        Assert.Equal(("2 items", "1 item", "0 items", null), (grid.TextField("Photos").Text,
+            grid.TextField("Rules").Text, grid.TextField("Beds").Text, grid.TextField("Notes").Text));
+        Assert.True(grid.TextField("Photos").IsReadOnly);
+        // Counting a query would run it.
+        Assert.DoesNotContain("item", grid.TextField("Guests").Text);
+        Assert.DoesNotContain("item", grid.TextField("Visitors").Text);
+        Assert.Equal("Ada", grid.TextField("Keeper").Text);
+    }
+
+    [Fact]
+    public void Render_ShouldUseTheGivenWords_WhenLabelsNameTheChoicesAndTheCount()
+    {
+        var cut = Render<TbPropertyGrid<Outing>>(parameters => parameters.Add(grid => grid.Label, "Outing")
+            .Add(grid => grid.Model, new Outing()).Add(grid => grid.Labels, new() { Yes = "On", No = "Off" }));
+        var hut = Render<TbPropertyGrid<Hut>>(parameters => parameters.Add(grid => grid.Label, "Hut")
+            .Add(grid => grid.Model, new Hut()).Add(grid => grid.Labels, new() { ItemCount = "{0} in all" }));
+
+        Assert.Equal(["On", "Off"], cut.Tb().Select("Guided").Options);
+        Assert.Equal("2 in all", hut.Tb().TextField("Photos").Text);
+    }
+
+    public sealed class Booking
+    {
+        [Required, StringLength(10, ErrorMessage = "Keep the name to 10 letters"), Display(Prompt = "Lake hut")]
+        public string Name { get; set; } = "Ridge";
+
+        [Range(1, 12)]
+        public int People { get; set; } = 2;
+
+        [Range(1, 9, ErrorMessage = "{0} runs from {1} to {2} {{nights}}")]
+        public int Nights { get; set; } = 1;
+
+        [EmailAddress(ErrorMessage = "Not an email address"), DataType(DataType.EmailAddress)]
+        public string? Contact { get; set; }
+
+        [DataType(DataType.MultilineText)]
+        public string? Notes { get; set; }
+
+        [AllowedValues(true, ErrorMessage = "Agree to the rules first")]
+        public bool Agreed { get; set; } = true;
+
+        [Required(ErrorMessage = "Say whether you bring a dog")]
+        public bool? Dog { get; set; } = false;
+
+        [AllowedValues(Difficulty.Easy, ErrorMessage = "Only easy trails")]
+        public Difficulty Trail { get; set; }
+
+        [Range(typeof(DateOnly), "2026-06-01", "2026-09-30", ErrorMessage = "Open June to September")]
+        public DateOnly Day { get; set; } = new(2026, 7, 1);
+
+        [Required(ErrorMessage = "Pick an arrival time")]
+        public TimeOnly? Arrives { get; set; } = new(15, 0);
+
+        [Required(ErrorMessage = "Pick a meal")]
+        public Meals? Meals { get; set; } = TbPropertyGridTests.Meals.Dinner;
+    }
+
+    [Flags]
+    public enum Meals
+    {
+        Breakfast = 1,
+        Dinner = 2,
+    }
+
+    private readonly Booking _booking = new();
+
+    private IRenderedComponent<TbPropertyGrid<Booking>> RenderBooking(
+        Action<ComponentParameterCollectionBuilder<TbPropertyGrid<Booking>>>? configure = null) =>
+        Render<TbPropertyGrid<Booking>>(parameters =>
+        {
+            parameters.Add(grid => grid.Model, _booking).Add(grid => grid.Label, "Booking")
+                .Add(grid => grid.OnChange, field => _changed.Add(field.Name));
+            configure?.Invoke(parameters);
+        });
+
+    [Fact]
+    public void Render_ShouldFollowTheAnnotations_WhenTheyHintAtOrLimitAValue()
+    {
+        var cut = RenderBooking();
+
+        Assert.Equal("Lake hut", cut.Find("[data-name=Name] input").GetAttribute("placeholder"));
+        Assert.Equal("true", cut.Find("[data-name=Name] input").GetAttribute("aria-required"));
+        Assert.Equal(("1", "12"), (cut.Find("[data-name=People] input").GetAttribute("min"),
+            cut.Find("[data-name=People] input").GetAttribute("max")));
+        Assert.Equal("email", cut.Find("[data-name=Contact] input").GetAttribute("type"));
+        Assert.Single(cut.FindAll("[data-name=Notes] textarea"));
+    }
+
+    [Fact]
+    public async Task Change_ShouldKeepThePropertyAndSayWhy_WhenATextFailsItsAnnotations()
+    {
+        var cut = RenderBooking();
+        var grid = cut.Tb().PropertyGrid("Booking");
+
+        await grid.TextField("Name").EnterAsync("Ridge above the lake");
+        await grid.TextField("Contact").EnterAsync("ada");
+
+        Assert.Equal(("Ridge", null), (_booking.Name, _booking.Contact));
+        Assert.Equal(("Ridge above the lake", "Keep the name to 10 letters"),
+            (grid.TextField("Name").Text, grid.TextField("Name").Error));
+        Assert.Equal(("ada", "Not an email address"), (grid.TextField("Contact").Text, grid.TextField("Contact").Error));
+        Assert.Empty(_changed);
+
+        await grid.TextField("Name").EnterAsync("Lake");
+        Assert.Equal(("Lake", null), (_booking.Name, grid.TextField("Name").Error));
+        Assert.Equal(["Name"], _changed);
+    }
+
+    [Fact]
+    public async Task Change_ShouldSayTheValueIsRequiredOnce_WhenARequiredTextIsEmptied()
+    {
+        var cut = RenderBooking();
+        var name = cut.Tb().PropertyGrid("Booking").TextField("Name");
+
+        await name.EnterAsync("");
+
+        Assert.Equal("Ridge", _booking.Name);
+        Assert.Equal(["Name is required."], name.Errors);
+    }
+
+    [Fact]
+    public async Task Change_ShouldEmptyAnOptionalText_WhenItsAnnotationRefusesEmptyText()
+    {
+        _booking.Contact = "ada@example.com";
+        var cut = RenderBooking();
+        var contact = cut.Tb().PropertyGrid("Booking").TextField("Contact");
+        await contact.EnterAsync("ada");
+        Assert.Equal("Not an email address", contact.Error);
+
+        await contact.EnterAsync("");
+
+        Assert.Null(contact.Error);
+        Assert.Equal("", _booking.Contact);
+        Assert.Equal(["Contact"], _changed);
+    }
+
+    [Fact]
+    public async Task Search_ShouldKeepTheMessage_WhenAnEmptiedRequiredPropertyComesBack()
+    {
+        var cut = RenderBooking(parameters => parameters.Add(grid => grid.Searchable, true));
+        var grid = cut.Tb().PropertyGrid("Booking");
+        await grid.TextField("Name").EnterAsync("");
+
+        await grid.TextField("Search properties").EnterAsync("People");
+        await grid.TextField("Search properties").EnterAsync("");
+
+        Assert.Equal(["Name is required."], grid.TextField("Name").Errors);
+    }
+
+    [Fact]
+    public async Task Change_ShouldSetARefusedValueToo_WhenAChangeToAnotherPropertyMakesItAllowed()
+    {
+        int start = 6, end = 9;
+        var cut = Render<TbPropertyGrid<object>>(parameters => parameters.Add(grid => grid.Label, "Hours")
+            .Add(grid => grid.OnChange, field => _changed.Add(field.Name)).Add(grid => grid.Fields,
+            [
+                new() { Name = "Start", Type = typeof(int), Get = () => start, Set = value => start = (int)value! },
+                new()
+                {
+                    Name = "End", Type = typeof(int), Get = () => end, Set = value => end = (int)value!,
+                    Validate = value => (int)value! > start ? null : $"End after {start}",
+                },
+            ]));
+        var grid = cut.Tb().PropertyGrid("Hours");
+        await grid.NumberField("End").EnterAsync("4");
+        await grid.NumberField("Start").EnterAsync("5");
+        Assert.Equal((5, 9, "End after 5"), (start, end, grid.NumberField("End").Error));
+
+        await grid.NumberField("Start").EnterAsync("3");
+
+        Assert.Equal((3, 4, null), (start, end, grid.NumberField("End").Error));
+        Assert.Equal(["Start", "Start", "End"], _changed);
+    }
+
+    [Fact]
+    public async Task Change_ShouldLeaveARefusedValueAlone_WhenItsEditorHoldsOtherTextByThen()
+    {
+        int start = 6, end = 9;
+        var cut = Render<TbPropertyGrid<object>>(parameters => parameters.Add(grid => grid.Label, "Hours")
+            .Add(grid => grid.OnChange, field => _changed.Add(field.Name)).Add(grid => grid.Fields,
+            [
+                new() { Name = "Start", Type = typeof(int), Get = () => start, Set = value => start = (int)value! },
+                new()
+                {
+                    Name = "End", Type = typeof(int), Get = () => end, Set = value => end = (int)value!,
+                    Validate = value => (int)value! > start ? null : $"End after {start}",
+                },
+            ]));
+        var grid = cut.Tb().PropertyGrid("Hours");
+        await grid.NumberField("End").EnterAsync("4");
+        await grid.NumberField("End").EnterAsync("lots");
+
+        await grid.NumberField("Start").EnterAsync("3");
+
+        Assert.Equal((3, 9), (start, end));
+        Assert.Equal(["End must be a number."], grid.NumberField("End").Errors);
+        Assert.Equal(["Start"], _changed);
+    }
+
+    [Fact]
+    public async Task Change_ShouldReadOutEachMessageOnce_WhenValuesAreRefusedAndFixed()
+    {
+        object? size = 4;
+        var cut = Render<TbPropertyGrid<object>>(parameters => parameters.Add(grid => grid.Label, "Tent")
+            .Add(grid => grid.Fields, [new PropertyGridField
+            {
+                Name = "Size", Type = typeof(int?), Get = () => size, Set = value => size = value, Required = true,
+                Max = 8, Validate = value => (int)value! % 2 == 0 ? null : "Tents sleep an even number",
+            }]));
+        var field = cut.Tb().PropertyGrid("Tent").NumberField("Size");
+
+        await field.EnterAsync("");
+        await field.EnterAsync("3");
+        await field.EnterAsync("10");
+        await field.EnterAsync("6");
+
+        Assert.Equal(["Size is required.", "Tents sleep an even number", "Size must be at most 8."],
+            Services.GetRequiredService<FakeAnnouncer>().Polite);
+    }
+
+    [Fact]
+    public async Task Change_ShouldLeaveTheCheckToTheApp_WhenAModelsFieldIsGivenAnotherType()
+    {
+        var cut = RenderBooking(parameters => parameters.Add(grid => grid.Fields, [.. PropertyGridField.For(_booking)
+            .Where(field => field.Name == "Name").Select(field => field with
+            {
+                Type = typeof(int?), Get = () => _booking.Name.Length, Set = value => _booking.Name = $"Hut {value}",
+                Validate = value => value is 13 ? "Nobody books hut 13" : null,
+            })]));
+        var name = cut.Tb().PropertyGrid("Booking").NumberField("Name");
+
+        await name.EnterAsync("13");
+        Assert.Equal(["Nobody books hut 13"], name.Errors);
+        await name.EnterAsync("7");
+
+        Assert.Equal("Hut 7", _booking.Name);
+    }
+
+    [Fact]
+    public async Task Change_ShouldNameTheFieldAndRunItsOwnCheckToo_WhenAModelsFieldIsGivenALabelAndACheck()
+    {
+        var cut = RenderBooking(parameters => parameters.Add(grid => grid.Fields, [.. PropertyGridField.For(_booking)
+            .Select(field => field with
+            {
+                Label = $"The {field.Name}",
+                Validate = value => value is "Lake" ? "Lake is full" : null,
+            })]));
+        var grid = cut.Tb().PropertyGrid("Booking");
+
+        await grid.NumberField("The Nights").EnterAsync("20");
+        Assert.Equal(["The Nights runs from 1 to 9 {nights}"], grid.NumberField("The Nights").Errors);
+        await grid.TextField("The Name").EnterAsync("");
+        Assert.Equal(["The Name is required."], grid.TextField("The Name").Errors);
+        await grid.TextField("The Name").EnterAsync("Ridge above the lake");
+        Assert.Equal(["Keep the name to 10 letters"], grid.TextField("The Name").Errors);
+        await grid.TextField("The Name").EnterAsync("Lake");
+        Assert.Equal(["Lake is full"], grid.TextField("The Name").Errors);
+    }
+
+    [Theory]
+    [InlineData("People", "20", "People must be from 1 to 12.")]
+    [InlineData("Nights", "20", "Nights runs from 1 to 9 {nights}")]
+    public async Task Change_ShouldKeepTheNumberAndSayWhy_WhenItIsOutOfRange(string property, string typed,
+        string message)
+    {
+        var cut = RenderBooking();
+        var number = cut.Tb().PropertyGrid("Booking").NumberField(property);
+
+        await number.EnterAsync(typed);
+
+        Assert.Equal((2, 1), (_booking.People, _booking.Nights));
+        Assert.Equal([message], number.Errors);
+        Assert.Empty(_changed);
+    }
+
+    [Fact]
+    public async Task Change_ShouldKeepThePropertyAndSayWhy_WhenAnotherKindOfEditorFailsItsAnnotations()
+    {
+        var cut = RenderBooking();
+        var grid = cut.Tb().PropertyGrid("Booking");
+
+        await cut.Find("[data-name=Agreed] input").ChangeAsync(new ChangeEventArgs { Value = false });
+        await grid.Select("Dog").ClearAsync();
+        await grid.Select("Trail").ChooseAsync("Very hard");
+        await grid.DatePicker("Day").ChooseAsync(new DateOnly(2026, 12, 1));
+        await grid.TimePicker("Arrives").EnterAsync("");
+        await grid.CheckboxGroup("Meals").UncheckAsync("Dinner");
+
+        Assert.Equal((true, (bool?)false, Difficulty.Easy, new DateOnly(2026, 7, 1), (TimeOnly?)new TimeOnly(15, 0),
+            (Meals?)Meals.Dinner), (_booking.Agreed, _booking.Dog, _booking.Trail, _booking.Day, _booking.Arrives,
+                _booking.Meals));
+        Assert.Equal(["Agree to the rules first", "Say whether you bring a dog", "Only easy trails",
+            "Open June to September", "Pick an arrival time", "Pick a meal"],
+            cut.FindAll("[data-part=error]").Select(error => error.TextContent.Trim()));
+        Assert.Empty(_changed);
+    }
+
+    [Fact]
+    public async Task Change_ShouldClearTheMessageWithoutRaisingOnChange_WhenTheUserGoesBackToTheOldValue()
+    {
+        var cut = RenderBooking();
+        var name = cut.Tb().PropertyGrid("Booking").TextField("Name");
+        await name.EnterAsync("Ridge above the lake");
+
+        await name.EnterAsync("Ridge");
+
+        Assert.Null(name.Error);
+        Assert.Empty(_changed);
+    }
+
+    [Fact]
+    public async Task Render_ShouldDropARefusedValue_WhenTheAppSetsThePropertyOrShowsAnotherObject()
+    {
+        var cut = RenderBooking();
+        var name = cut.Tb().PropertyGrid("Booking").TextField("Name");
+        await name.EnterAsync("Ridge above the lake");
+        cut.Render();
+        Assert.Equal("Ridge above the lake", name.Text);
+
+        _booking.Name = "Lake";
+        cut.Render();
+        Assert.Equal(("Lake", null), (name.Text, name.Error));
+
+        await name.EnterAsync("Ridge above the lake");
+        cut.Render(parameters => parameters.Add(grid => grid.Model, new Booking { Name = "Lake" }));
+        Assert.Equal(("Lake", null), (name.Text, name.Error));
+    }
+
+    [Fact]
+    public async Task Change_ShouldFollowTheFieldsOwnChecks_WhenAFieldIsWrittenByHand()
+    {
+        object? size = 4;
+        var cut = Render<TbPropertyGrid<object>>(parameters => parameters.Add(grid => grid.Label, "Tent")
+            .Add(grid => grid.Fields, [new PropertyGridField
+            {
+                Name = "Size", Type = typeof(int?), Get = () => size, Set = value => size = value, Required = true,
+                RequiredMessage = "Say how many it sleeps", Max = 8,
+                Validate = value => (int)value! % 2 == 0 ? null : "Tents sleep an even number",
+            }]));
+        var field = cut.Tb().PropertyGrid("Tent").NumberField("Size");
+
+        await field.EnterAsync("3");
+        Assert.Equal(["Tents sleep an even number"], field.Errors);
+        await field.EnterAsync("10");
+        Assert.Equal(["Size must be at most 8."], field.Errors);
+        await field.EnterAsync("");
+        Assert.Equal(["Say how many it sleeps"], field.Errors);
+        await field.EnterAsync("lots");
+        Assert.Equal(["Size must be a number."], field.Errors);
+        Assert.Equal(4, size);
+        await field.EnterAsync("6");
+
+        Assert.Empty(field.Errors);
+        Assert.Equal(6, size);
+    }
+
+    [Fact]
+    public async Task EditorTemplate_ShouldBeToldWhyAValueIsRefused_WhenSetAsyncFailsTheCheck()
+    {
+        object? stars = 3;
+        PropertyEditorContext? given = null;
+        var cut = Render<TbPropertyGrid<object>>(parameters => parameters.Add(grid => grid.Label, "Review")
+            .Add(grid => grid.Fields, [new PropertyGridField
+            {
+                Name = "Stars", Type = typeof(int?), Get = () => stars, Set = value => stars = value, Required = true,
+                Validate = value => value is 1 ? "Say what went wrong first" : null,
+                EditorTemplate = context => _ => given = context,
+            }]));
+
+        await cut.InvokeAsync(() => given!.SetAsync(1));
+        Assert.Equal((1, "Say what went wrong first", 3), (given!.Value, given.Error, stars));
+        await cut.InvokeAsync(() => given.SetAsync(null));
+        Assert.Equal((null, "Stars is required.", 3), (given.Value, given.Error, stars));
+        await cut.InvokeAsync(() => given.SetAsync(5));
+
+        Assert.Equal((5, null, 5), (given.Value, given.Error, stars));
+    }
+
     [Theory]
     [InlineData(null, true, "needs a Model or Fields")]
     [InlineData("", false, "needs a Label")]

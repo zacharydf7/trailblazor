@@ -1,6 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 using System.Reflection;
 using Microsoft.AspNetCore.Components;
 
@@ -48,6 +47,11 @@ public sealed partial class TbModelFields<
     [Parameter]
     public EventCallback<string> OnChange { get; set; }
 
+    /// <summary>The words the fields show for a <c>bool?</c>'s choices and a collection's count. Each one left null uses
+    /// the app's text.</summary>
+    [Parameter]
+    public ModelFieldsLabels Labels { get; set; } = new();
+
     /// <summary>A label the fields' use is counted under, such as <c>"new-trail"</c>, through the
     /// <c>Trailblazor</c> meter: shown when they first render, and used with the action <c>change</c> each time the
     /// user changes one of them. A field from a <see cref="TbModelField.Editor"/> isn't counted here. Which field and
@@ -57,6 +61,9 @@ public sealed partial class TbModelFields<
 
     [Inject]
     private IServiceProvider Services { get; set; } = default!;
+
+    [Inject]
+    private ITbLocalizer Localizer { get; set; } = default!;
 
     private ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
 
@@ -105,63 +112,31 @@ public sealed partial class TbModelFields<
 
     private RenderFragment Editor(ModelFieldPlace place)
     {
-        var (property, field) = (place.Property, place.Override);
-        var label = field?.Label ?? ModelProperties.LabelOf(property) ?? NameWords.Of(property.Name);
-        var description = field?.HelperText ?? ModelProperties.DescriptionOf(property);
-        var readOnly = field?.ReadOnly == true || !ModelProperties.IsEditable(property);
-        if (field?.Editor is { } editor)
+        var (property, change) = (place.Property, place.Override);
+        var field = ModelProperties.FieldOf(property, () => Model);
+        var label = change?.Label ?? field.LabelText(nested: false);
+        var description = change?.HelperText ?? field.Description;
+        var readOnly = change?.ReadOnly == true || field.Set is null;
+        if (change?.Editor is { } editor)
         {
             return editor(new ModelFieldContext(property.Name, label, description, readOnly));
         }
 
-        // [EmailAddress], [Phone] and [Url] are DataType attributes too, so a property can carry several.
-        var dataTypes = property.GetCustomAttributes<DataTypeAttribute>().Select(found => found.DataType).ToList();
-        var range = property.GetCustomAttribute<RangeAttribute>();
-        var required = property.GetCustomAttribute<RequiredAttribute>();
-        var shown = new PropertyEditor(property.PropertyType, label, description, readOnly,
-            () => property.GetValue(Model), value => ChangeAsync(property, value))
+        var shown = new PropertyEditor(field, label, description, readOnly, field.Get,
+            value => ChangeAsync(field, value), Localizer)
         {
             Model = Model,
-            Property = property,
-            Placeholder = property.GetCustomAttribute<DisplayAttribute>()?.GetPrompt(),
-            Required = required is not null,
-            RequiredMessage = required is { ErrorMessage: not null } or { ErrorMessageResourceType: not null }
-                ? required.FormatErrorMessage(label) : null,
-            TextType = dataTypes.Select(TextTypeOf).FirstOrDefault(type => type != TextFieldType.Text),
-            Lines = dataTypes.Contains(DataType.MultilineText) ? 3 : 1,
-            Min = Limit(range?.Minimum),
-            Max = Limit(range?.Maximum),
-            IsColor = ModelProperties.IsColor(property),
+            Labels = new() { Yes = Labels.Yes, No = Labels.No, ItemCount = Labels.ItemCount },
         };
         return builder => shown.Add(builder, this);
     }
 
-    private async Task ChangeAsync(PropertyInfo property, object? value)
+    private async Task ChangeAsync(PropertyGridField field, object? value)
     {
-        property.SetValue(Model, value);
+        field.Set?.Invoke(value);
         Telemetry.Used(TelemetryName, "change");
-        await OnChange.InvokeAsync(property.Name);
+        await OnChange.InvokeAsync(field.Name);
     }
-
-    private static TextFieldType TextTypeOf(DataType dataType) => dataType switch
-    {
-        DataType.Password => TextFieldType.Password,
-        DataType.EmailAddress => TextFieldType.Email,
-        DataType.PhoneNumber => TextFieldType.Tel,
-        DataType.Url => TextFieldType.Url,
-        _ => TextFieldType.Text,
-    };
-
-    // A RangeAttribute's limit, as a number field takes it; a limit outside decimal's range, such as double.MaxValue,
-    // sets none.
-    private static decimal? Limit(object? value) => value switch
-    {
-        int number => number,
-        double number when Math.Abs(number) < 7.9e28 => NumberTypes.ToDecimal(number),
-        string text when decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out var number)
-            => number,
-        _ => null,
-    };
 }
 
 // One property's field and the TbModelField that changes it, if any.

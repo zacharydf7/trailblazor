@@ -21,11 +21,25 @@ Familiar apps: Visual Studio's and Figma's properties panels, a game engine's in
 ## Pointer
 
 - [x] A change in any editor sets the property and raises `OnChange` with it. `TbPropertyGridTests.Change_ShouldSetThePropertyAndRaiseOnChange_WhenTheUserEditsIt`
+- [x] A value that fails the property's validation attributes, or a field's own `Validate`, isn't set and raises no `OnChange`. It stays in the editor with the message under it until the user fixes it. `TbPropertyGridTests.Change_ShouldKeepThePropertyAndSayWhy_WhenATextFailsItsAnnotations`, `TbPropertyGridTests.Change_ShouldKeepThePropertyAndSayWhy_WhenAnotherKindOfEditorFailsItsAnnotations`, `TbPropertyGridTests.Change_ShouldFollowTheFieldsOwnChecks_WhenAFieldIsWrittenByHand`
+- [x] A number outside its `[Range]` isn't set, and the message is the attribute's own when it has one. `TbPropertyGridTests.Change_ShouldKeepTheNumberAndSayWhy_WhenItIsOutOfRange`
+- [x] Emptying a `[Required]` property's editor keeps the property as it was and says once that it's required. `TbPropertyGridTests.Change_ShouldSayTheValueIsRequiredOnce_WhenARequiredTextIsEmptied`
+- [x] Typing the property's old value over a refused one clears the message and raises no `OnChange`. `TbPropertyGridTests.Change_ShouldClearTheMessageWithoutRaisingOnChange_WhenTheUserGoesBackToTheOldValue`
+- [x] An optional property's text can be emptied, even when its attribute, such as `[EmailAddress]`, refuses empty text. `TbPropertyGridTests.Change_ShouldEmptyAnOptionalText_WhenItsAnnotationRefusesEmptyText`
+- [x] A value that fails its check gives way when the app sets the property or shows another object. A number out of range, or text that doesn't parse, stays until the property's value differs. `TbPropertyGridTests.Render_ShouldDropARefusedValue_WhenTheAppSetsThePropertyOrShowsAnotherObject`
+- [x] A refused value is set, and raises `OnChange`, once a change to another property makes it allowed. `TbPropertyGridTests.Change_ShouldSetARefusedValueToo_WhenAChangeToAnotherPropertyMakesItAllowed`
+- [x] A refused value isn't set later when its box has since been emptied or holds text it can't read. `TbPropertyGridTests.Change_ShouldLeaveARefusedValueAlone_WhenItsEditorHoldsOtherTextByThen`
+- [x] A refused value and its message are still there after a search hid the property. `TbPropertyGridTests.Search_ShouldKeepTheMessage_WhenAnEmptiedRequiredPropertyComesBack`
+- [x] A model's field given its own label or `Validate` still follows the property's attributes, whose messages name it by that label. `TbPropertyGridTests.Change_ShouldNameTheFieldAndRunItsOwnCheckToo_WhenAModelsFieldIsGivenALabelAndACheck`
+- [x] A `bool?` is a list of Yes and No that can be cleared, and a `TimeSpan` a duration of days, hours, minutes and seconds, which can be below zero. `TbPropertyGridTests.Change_ShouldSetTheProperty_WhenItIsOneOfTheLessCommonTypes`
+- [x] A collection shows how many items it holds, such as "3 items", read-only. `TbPropertyGridTests.Render_ShouldCountACollectionsItems_WhenAPropertyHoldsOne`
+- [x] `Labels` rewords a `bool?`'s Yes and No and a collection's count. `TbPropertyGridTests.Render_ShouldUseTheGivenWords_WhenLabelsNameTheChoicesAndTheCount`
 - [x] A property that can't be set, an init-only one, or a type with no editor shows read-only. `TbPropertyGridTests.Render_ShouldMakeThePropertyReadOnly_WhenItHasNoSetterIsMarkedReadOnlyOrHasNoEditor`
 - [x] A `[Flags]` enum is a group of checkboxes, one per name: checking a name adds its bits, unchecking it takes them out, a name that stands for several is checked while all of them are, and a name worth 0, such as `None`, is checked while no other is and clears the rest when checked. `TbPropertyGridTests.Flags_ShouldCombineAndClearTheEnumsNames_WhenTheirBoxesAreCheckedAndUnchecked`
 - [x] A `string` marked `[DataType("Color")]`, or a field with `IsColor`, is a color picker that sets it to hex. `TbPropertyGridTests.Color_ShouldSetTheHex_WhenAColorIsChosenForAStringMarkedAsAColor`
 - [x] A `System.Drawing.Color` is a color picker with an opacity slider, and keeps the color's opacity. `TbPropertyGridTests.Color_ShouldSetADrawingColorWithItsOpacity_WhenAColorIsChosen`
 - [x] A field's `EditorTemplate` replaces the built-in editor; its context holds the name, value, label, description and read-only state, and `SetAsync` sets the property and raises `OnChange`. `TbPropertyGridTests.EditorTemplate_ShouldReplaceTheBuiltInEditorAndRaiseOnChange_WhenAFieldGivesOne`
+- [x] A template's context says in `Error` why the value given to `SetAsync` was refused. `TbPropertyGridTests.EditorTemplate_ShouldBeToldWhyAValueIsRefused_WhenSetAsyncFailsTheCheck`
 - [x] A template is told the value is read-only when the grid is `ReadOnly` or the field has no `Set`, and then `SetAsync` sets nothing and raises no `OnChange`. `TbPropertyGridTests.EditorTemplate_ShouldBeToldItIsReadOnlyAndSetNothing_WhenTheGridIsReadOnlyOrTheFieldCantBeSet`
 - [x] A nullable `[Flags]` enum starts with nothing checked and takes a value from its first check, and an enum whose underlying type is `ulong` keeps its high bits. `TbPropertyGridTests.Flags_ShouldSetTheValue_WhenANullableEnumOrOneOnUlongIsChecked`
 - [x] Emptying the picker clears a nullable `Color` and leaves a `Color` that can't be empty as it was. `TbPropertyGridTests.Color_ShouldClearANullableColorButLeaveAColor_WhenThePickerIsEmptied`
@@ -50,7 +64,9 @@ Familiar apps: Visual Studio's and Figma's properties panels, a game engine's in
 ## Focus
 
 - [x] Each editor is labeled by its property's display name, or its name split into words, with its description as help text. `TbPropertyGridTests.Render_ShouldListEachVisiblePropertyWithAnEditorForItsTypeUnderItsGroup_WhenGivenAModel`
+- [x] `[Required]`, `[DataType]` and a `[Display]` prompt mark an editor as required, pick its kind and give it a placeholder. `TbPropertyGridTests.Render_ShouldFollowTheAnnotations_WhenTheyHintAtOrLimitAValue`
 - [x] A nested object's properties are in a `group` named by the object, so screen readers say which object each field belongs to, and its button says whether they're shown. `TbPropertyGridTests.Toggle_ShouldShowAndHideTheObjectsProperties_WhenItsButtonIsClicked`
+- [x] Screen readers hear why a value was refused, once. `TbPropertyGridTests.Change_ShouldReadOutEachMessageOnce_WhenValuesAreRefusedAndFixed`
 - [x] The search box is named "Search properties", or by `Labels.Search`. `TbPropertyGridTests.Search_ShouldUseTheGivenWordsAndCountEachSearch_WhenLabelsAndATelemetryNameAreGiven`
 - [x] After a search, the number of matches is announced politely, as "Results: 2". `TbPropertyGridTests.Search_ShouldOpenTheObjectsAMatchIsInAndShowOnlyTheMatch_WhenANestedPropertyMatches`
 - [x] When nothing matches, the grid shows and announces "No matches". `TbPropertyGridTests.Search_ShouldShowAndSayNoMatches_WhenNoPropertyMatches`

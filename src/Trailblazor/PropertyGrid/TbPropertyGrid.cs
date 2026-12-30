@@ -17,6 +17,10 @@ public sealed partial class TbPropertyGrid<
     private readonly HashSet<string> _open = [];
     private readonly Dictionary<string, string> _objectIds = [];
     private readonly Dictionary<string, bool> _openWhileSearching = [];
+    // Values that failed their check, each shown in its editor with the reason until the user or the app changes it.
+    private readonly Dictionary<string, RefusedValue> _refused = [];
+    // The field each property's editor draws, by the property's name.
+    private readonly Dictionary<string, IFormField> _editors = [];
     private string _search = "";
 
     /// <summary>The object whose public properties are listed, as <see cref="PropertyGridField.For{T}"/> reads them.
@@ -25,7 +29,8 @@ public sealed partial class TbPropertyGrid<
     public TModel? Model { get; set; }
 
     /// <summary>The properties to list in place of <see cref="Model"/>'s, such as the keys of a dictionary, or a
-    /// model's fields with some changed.</summary>
+    /// model's fields with some changed. When you switch fields you wrote yourself to another object, change the
+    /// grid's <c>@key</c> too, so a value refused for the old object doesn't stay in its editor.</summary>
     [Parameter]
     public IReadOnlyList<PropertyGridField>? Fields { get; set; }
 
@@ -34,7 +39,8 @@ public sealed partial class TbPropertyGrid<
     public string Label { get; set; } = "";
 
     /// <summary>Raised after the user changes a property, with the field that changed. The new value is already set.
-    /// </summary>
+    /// A value that fails the field's check isn't set and doesn't raise it, until a change to another property makes it
+    /// allowed: it is set then, and raises it.</summary>
     [Parameter]
     public EventCallback<PropertyGridField> OnChange { get; set; }
 
@@ -52,7 +58,8 @@ public sealed partial class TbPropertyGrid<
     public bool Searchable { get; set; }
 
     /// <summary>The words the grid shows and says to screen readers: the search box's name, what shows when nothing
-    /// matches, and the number of matches read out. Each one left null uses the app's text.</summary>
+    /// matches, the number of matches read out, the choices for a <c>bool?</c>, and a collection's count. Each one left
+    /// null uses the app's text.</summary>
     [Parameter]
     public PropertyGridLabels Labels { get; set; } = new();
 
@@ -110,12 +117,80 @@ public sealed partial class TbPropertyGrid<
     /// <inheritdoc />
     protected override void OnAfterRender(bool firstRender) => Telemetry.Rendered(TelemetryName);
 
-    private async Task ChangeAsync(PropertyGridField field, object? value)
+    private async Task ChangeAsync(PropertyGridField field, string label, object? value)
+    {
+        if (ErrorOf(field, label, value) is { } message)
+        {
+            _refused[field.Name] = new(value, message, label, field.Get(), field.Owner?.Invoke());
+            return;
+        }
+
+        // Going back to the value the property kept changes nothing.
+        if (_refused.Remove(field.Name, out var refused) && Equals(refused.Kept, value))
+        {
+            return;
+        }
+
+        await SetAsync(field, value);
+        await CheckRefusedAsync();
+    }
+
+    private Task SetAsync(PropertyGridField field, object? value)
     {
         field.Set?.Invoke(value);
         Telemetry.Used(TelemetryName, "change");
-        await OnChange.InvokeAsync(field);
+        return OnChange.InvokeAsync(field);
     }
+
+    // A change can settle what was wrong with another value, such as an end that came before the start.
+    private async Task CheckRefusedAsync()
+    {
+        foreach (var field in WithNested(_fields).Where(field => _refused.ContainsKey(field.Name)).ToList())
+        {
+            // The user has since replaced a value whose editor holds text it couldn't read.
+            if (RefusedFor(field, readOnly: false) is not { } refused
+                || _editors.GetValueOrDefault(field.Name)?.HasParseError == true)
+            {
+                continue;
+            }
+
+            if (ErrorOf(field, refused.Label, refused.Value) is { } message)
+            {
+                _refused[field.Name] = refused with { Message = message };
+            }
+            else
+            {
+                _refused.Remove(field.Name);
+                await SetAsync(field, refused.Value);
+            }
+        }
+    }
+
+    private static IEnumerable<PropertyGridField> WithNested(IEnumerable<PropertyGridField> fields) =>
+        fields.SelectMany(field => IsObject(field) ? WithNested(field.Fields!) : [field]);
+
+    // Why the property can't take a value, if it can't.
+    private string? ErrorOf(PropertyGridField field, string label, object? value) =>
+        field.Required && (value is null || (value is string text && string.IsNullOrWhiteSpace(text)))
+            ? field.RequiredMessageFor(label)
+                ?? string.Format(CultureInfo.CurrentCulture, Localizer[TbStrings.FieldRequired], label)
+            : field.ErrorOf(value, label);
+
+    // A refused value gives way once the app sets the property itself or the field turns to another object.
+    private RefusedValue? RefusedFor(PropertyGridField field, bool readOnly)
+    {
+        if (_refused.TryGetValue(field.Name, out var refused) && (readOnly || !Equals(refused.Kept, field.Get())
+            || !ReferenceEquals(refused.Owner, field.Owner?.Invoke())))
+        {
+            _refused.Remove(field.Name);
+            return null;
+        }
+
+        return refused;
+    }
+
+    // A value the user set that failed its check, the one the property kept, and the object it belongs to.
+    private sealed record RefusedValue(object? Value, string Message, string Label, object? Kept, object? Owner);
 
     // A null object has no properties to show, so it shows as an empty value.
     private static bool IsObject(PropertyGridField field) =>
@@ -181,16 +256,25 @@ public sealed partial class TbPropertyGrid<
 
     private void AddEditor(RenderTreeBuilder builder, PropertyGridField field, bool nested)
     {
+        var label = field.LabelText(nested);
         var readOnly = ReadOnly || field.Set is null;
+        var refused = RefusedFor(field, readOnly);
+        Func<object?> get = refused is null ? field.Get : () => refused.Value;
         if (field.EditorTemplate is { } template)
         {
-            builder.AddContent(0, template(new PropertyEditorContext(field.Name, field.Get(), field.LabelText(nested),
-                field.Description, readOnly,
-                readOnly ? _ => Task.CompletedTask : value => ChangeAsync(field, value))));
+            // Raised as an event of the grid's, so it renders again and the template gets the new value or its error.
+            var change = EventCallback.Factory.Create<object?>(this, value => ChangeAsync(field, label, value));
+            builder.AddContent(0, template(new PropertyEditorContext(field.Name, get(), label, field.Description,
+                readOnly, refused?.Message, readOnly ? _ => Task.CompletedTask : change.InvokeAsync)));
             return;
         }
 
-        new PropertyEditor(field.Type, field.LabelText(nested), field.Description, readOnly, field.Get,
-            value => ChangeAsync(field, value)) { IsColor = field.IsColor }.Add(builder, this);
+        new PropertyEditor(field, label, field.Description, readOnly, get, value => ChangeAsync(field, label, value),
+            Localizer)
+        {
+            Error = refused?.Message,
+            OnField = editor => _editors[field.Name] = editor,
+            Labels = Labels,
+        }.Add(builder, this);
     }
 }
