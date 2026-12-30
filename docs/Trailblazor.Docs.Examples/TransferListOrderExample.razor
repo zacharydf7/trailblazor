@@ -1,0 +1,12 @@
+<TbStack Gap="3">
+    <TbTransferList TItem="string" Label="Report columns" Items="Columns" Reorderable Rows="5"
+                    Labels="@(new() { Available = "Hidden", Chosen = "Shown" })" @bind-Value="_shown" />
+    <output aria-label="Order in the report">@(_shown.Count == 0 ? "No columns shown." : string.Join(", ", _shown))</output>
+</TbStack>
+
+@code {
+    private static readonly string[] Columns =
+        ["Trail", "Region", "Length", "Climb", "Difficulty", "Season", "Permit"];
+
+    private IReadOnlyList<string> _shown = ["Trail", "Difficulty", "Length"];
+}

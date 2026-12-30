@@ -110,7 +110,6 @@ public partial class ExampleParameterTests
         ["TbThemePicker.Size"] = Plain,
         ["TbToolbarButton.Size"] = Plain,
         ["TbToolbarButton.Variant"] = Plain,
-        ["TbTransferList.Rows"] = Plain,
         ["TbTransferList.Size"] = Plain,
         ["TbAvatarGroup.MoreLabel"] = Wording,
         ["TbBackToTop.Label"] = Wording,

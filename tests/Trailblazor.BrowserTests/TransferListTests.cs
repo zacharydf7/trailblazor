@@ -134,4 +134,144 @@ public class TransferListTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(crew.Locator("[data-part=move-chosen] svg"))
             .ToHaveCSSAsync("transform", "matrix(-1, 0, 0, 1, 0, 0)");
     }
+
+    // Shows Trail, Difficulty and Length, in that order.
+    private async Task<(IPage Page, ILocator Shown)> OpenColumnsAsync(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/transfer-list/order");
+        var shown = page.GetByRole(AriaRole.Listbox, new() { Name = "Shown" });
+        await Expect(shown).ToHaveAttributeAsync("data-ready", "");
+        return (page, shown);
+    }
+
+    private static ILocator Order(IPage page) => page.GetByLabel("Order in the report");
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ChosenList_ShouldMoveTheActiveItem_WhenAltAndAnArrowArePressed(string browser)
+    {
+        var (page, shown) = await OpenColumnsAsync(browser);
+        await shown.FocusAsync();
+        await page.Keyboard.PressAsync("End");
+
+        // The second press may come before the page shows the mark the first one put on the item.
+        await page.Keyboard.PressAsync("Alt+ArrowUp");
+        await page.Keyboard.PressAsync("Alt+ArrowUp");
+        await Expect(Order(page)).ToHaveTextAsync("Length, Trail, Difficulty");
+        await page.Keyboard.PressAsync("Alt+ArrowDown");
+
+        await Expect(Order(page)).ToHaveTextAsync("Trail, Length, Difficulty");
+        await Expect(shown).ToBeFocusedAsync();
+        var length = shown.GetByRole(AriaRole.Option, new() { Name = "Length" });
+        await Expect(shown).ToHaveAttributeAsync("aria-activedescendant", (await length.GetAttributeAsync("id"))!);
+        await Expect(shown.Locator("[aria-selected=true]")).ToHaveTextAsync(["Length"]);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ChosenList_ShouldMoveTheMarkedItems_WhenTheUserMarkedThem(string browser)
+    {
+        var (page, shown) = await OpenColumnsAsync(browser);
+        await shown.FocusAsync();
+
+        // Trail has only the mark the keys gave it, so the next press moves Length instead.
+        await page.Keyboard.PressAsync("Home");
+        await page.Keyboard.PressAsync("Alt+ArrowDown");
+        await Expect(Order(page)).ToHaveTextAsync("Difficulty, Trail, Length");
+        await page.Keyboard.PressAsync("End");
+        await page.Keyboard.PressAsync("Alt+ArrowUp");
+        await Expect(Order(page)).ToHaveTextAsync("Difficulty, Length, Trail");
+
+        // Trail is marked with Length, so both move from another item.
+        await page.Keyboard.PressAsync("End");
+        await page.Keyboard.PressAsync("Space");
+        await page.Keyboard.PressAsync("Home");
+        await page.Keyboard.PressAsync("Alt+ArrowUp");
+
+        await Expect(Order(page)).ToHaveTextAsync("Length, Trail, Difficulty");
+        await Expect(shown.Locator("[aria-selected=true]")).ToHaveTextAsync(["Length", "Trail"]);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ChosenList_ShouldKeepTheActiveItemInView_WhenItMovesPastTheEdge(string browser)
+    {
+        var (page, shown) = await OpenColumnsAsync(browser);
+        // Seven items, in a list that shows five.
+        await page.Tb().TransferList("Report columns").MoveAsync("Region", "Climb", "Season", "Permit");
+        await shown.FocusAsync();
+        await page.Keyboard.PressAsync("Home");
+
+        for (var place = 1; place < 7; place++)
+        {
+            await page.Keyboard.PressAsync("Alt+ArrowDown");
+        }
+
+        await Expect(Order(page)).ToHaveTextAsync(new Regex(", Trail$"));
+        var trail = (await shown.GetByRole(AriaRole.Option, new() { Name = "Trail" }).BoundingBoxAsync())!;
+        var list = (await shown.BoundingBoxAsync())!;
+        Assert.InRange(trail.Y + trail.Height, list.Y, list.Y + list.Height + 0.5);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MoveUp_ShouldKeepFocusAndTheMark_WhenTheItemReachesTheTop(string browser)
+    {
+        var (page, shown) = await OpenColumnsAsync(browser);
+        var moveUp = page.GetByRole(AriaRole.Button, new() { Name = "Move up" });
+        await shown.GetByRole(AriaRole.Option, new() { Name = "Difficulty" }).ClickAsync();
+        await Expect(moveUp).Not.ToHaveAttributeAsync("aria-disabled", "true");
+        await moveUp.FocusAsync();
+
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(Order(page)).ToHaveTextAsync("Difficulty, Trail, Length");
+        await Expect(moveUp).ToHaveAttributeAsync("aria-disabled", "true");
+        await Expect(moveUp).ToBeFocusedAsync();
+        await Expect(shown.Locator("[aria-selected=true]")).ToHaveTextAsync(["Difficulty"]);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MoveUpAsync_ShouldMoveOnlyTheItemsNamedAndWaitForThem_WhenCalled(string browser)
+    {
+        var (page, _) = await OpenColumnsAsync(browser);
+        var columns = page.Tb().TransferList("Report columns");
+
+        await columns.MoveUpAsync("Length");
+        // Length stays marked after its move, and this move leaves it out.
+        await columns.MoveDownAsync("Trail");
+
+        Assert.Equal(["Length", "Trail", "Difficulty"], await columns.ChosenAsync());
+        var thrown = await Assert.ThrowsAsync<InvalidOperationException>(() => columns.MoveUpAsync("Length"));
+        Assert.Equal("\"Move up\" is off: the transfer list is read-only, or the items can't move further.",
+            thrown.Message);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MoveUpAsync_ShouldWaitForTheLastMove_WhenTheAppSavesSlowly(string browser)
+    {
+        var page = await OpenAsync(browser, "/slow-fields");
+        var route = page.Tb().TransferList("Route");
+
+        // The save is slow enough for the button to show it's busy, which it does a while longer than the save takes.
+        await route.MoveUpAsync("Summit");
+        await route.MoveUpAsync("Summit");
+
+        Assert.Equal(["Summit", "Trailhead", "Lake"], await route.ChosenAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task OrderButtons_ShouldSitBesideOrBelowTheChosenList_WhenTheWidthChanges(string browser)
+    {
+        var (page, shown) = await OpenColumnsAsync(browser);
+        var columns = page.GetByRole(AriaRole.Group, new() { Name = "Report columns" });
+        var buttons = columns.Locator("[data-part=order]");
+        var (list, beside) = ((await shown.BoundingBoxAsync())!, (await buttons.BoundingBoxAsync())!);
+
+        await page.SetViewportSizeAsync(390, 800);
+        await Expect(buttons).ToHaveCSSAsync("flex-direction", "row");
+
+        var (stacked, below) = ((await shown.BoundingBoxAsync())!, (await buttons.BoundingBoxAsync())!);
+        Assert.InRange(beside.X, list.X + list.Width, float.MaxValue);
+        Assert.InRange(below.Y, stacked.Y + stacked.Height, float.MaxValue);
+        // The arrows between the lists turn to point down; Move up's and Move down's don't turn.
+        await Expect(columns.Locator("[data-part=move-chosen] svg")).ToHaveCSSAsync("rotate", "90deg");
+        await Expect(buttons.Locator("svg").First).ToHaveCSSAsync("rotate", "none");
+    }
 }

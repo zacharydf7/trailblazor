@@ -86,7 +86,7 @@
 
     /// <summary>Gives each item the key the value holds. Defaults to the item itself, which suits items compared by
     /// value, such as strings and records, when <typeparamref name="TKey"/> is the item's type; required
-    /// otherwise.</summary>
+    /// otherwise. No item's key can be null.</summary>
     [Parameter]
     public Func<TItem, TKey>? KeySelector { get; set; }
 
@@ -383,7 +383,9 @@
 
     private string Name => GetType().Name.Split('`')[0];
 
-    private protected TKey KeyOf(TItem item) => KeySelector is null ? (TKey)(object)item! : KeySelector(item);
+    private protected TKey KeyOf(TItem item) => KeySelector is null ? (TKey)(object)item! : KeySelector(item)
+        ?? throw new InvalidOperationException($"{Name}'s {nameof(KeySelector)} gave an item a null key. Every item " +
+            $"needs a key; {nameof(Clearable)} is what lets people choose nothing.");
 
     // The items inside an item as the tree finds them: those held in memory, or else those loaded so far.
     private protected IEnumerable<TItem> Inside(TItem item) =>

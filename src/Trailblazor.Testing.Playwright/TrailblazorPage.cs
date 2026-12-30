@@ -2488,35 +2488,53 @@ public sealed class TbTransferListLocator(ILocator scope, ILocator root) : TbFie
     public Task<IReadOnlyList<string>> ChosenAsync() =>
         OnceFoundAsync(() => Root.Locator("[data-part=chosen] [role=option]").AllInnerTextsAsync());
 
-    /// <summary>Marks the available items with this text, moves them to the chosen list with its button, and waits
-    /// until the app has them.</summary>
+    /// <summary>Marks the available items with this text, and no others, moves them to the chosen list with its
+    /// button, and waits until the app has them.</summary>
     public Task MoveAsync(params string[] items) => MoveAsync("available", "move-chosen", items);
 
-    /// <summary>Marks the chosen items with this text, moves them back to the available list with its button, and
-    /// waits until the app has the items still chosen.</summary>
+    /// <summary>Marks the chosen items with this text, and no others, moves them back to the available list with its
+    /// button, and waits until the app has the items still chosen.</summary>
     public Task MoveBackAsync(params string[] items) => MoveAsync("chosen", "move-available", items);
+
+    /// <summary>Marks the chosen items with this text, and no others, moves them up one place with the Move up button,
+    /// and waits until the app has the new order. Throws when the transfer list isn't <c>Reorderable</c>, or when the
+    /// items are at the top already.</summary>
+    public Task MoveUpAsync(params string[] items) => MoveAsync("chosen", "move-up", items);
+
+    /// <summary>Marks the chosen items with this text, and no others, moves them down one place with the Move down
+    /// button, and waits until the app has the new order. Throws when the transfer list isn't <c>Reorderable</c>, or
+    /// when the items are at the bottom already.</summary>
+    public Task MoveDownAsync(params string[] items) => MoveAsync("chosen", "move-down", items);
 
     private async Task MoveAsync(string from, string button, string[] items)
     {
         ArgumentOutOfRangeException.ThrowIfZero(items.Length, nameof(items));
         await FoundAsync();
-        var list = Root.Locator($"[data-part={from}] [role=listbox]");
-        // The keys and clicks work once the list's script has attached.
-        await Assertions.Expect(list).ToHaveAttributeAsync("data-ready", "");
-        foreach (var item in items)
+        var list = new TbListBoxLocator(Root, Root.Locator($"[data-part={from}] [role=listbox]"));
+        // Items moved up or down stay marked, so the others are unmarked first.
+        if ((await list.SelectedAsync()).Except(items).ToArray() is { Length: > 0 } others)
         {
-            var option = list.GetByRole(AriaRole.Option, new() { Name = item, Exact = true });
-            if (await option.GetAttributeAsync("aria-selected") != "true")
-            {
-                await option.ClickAsync();
-                await Assertions.Expect(option).ToHaveAttributeAsync("aria-selected", "true");
-            }
+            await list.UnchooseAsync(others);
+        }
+
+        await list.ChooseAsync(items);
+        var move = Root.Locator($"[data-part={button}]");
+        if (await move.CountAsync() == 0)
+        {
+            throw new InvalidOperationException("This transfer list isn't Reorderable.");
+        }
+
+        // A button still busy with the last move isn't off; the click waits for it.
+        if (await move.GetAttributeAsync("data-disabled") is not null)
+        {
+            throw new InvalidOperationException($"\"{await move.GetAttributeAsync("aria-label")}\" is off: the transfer "
+                + "list is read-only, or the items can't move further.");
         }
 
         // The app may still be handling the move after the list shows it, so wait for its answer.
         await Commit.WaitAsync(Root, async () =>
         {
-            await Root.Locator($"[data-part={button}]").ClickAsync();
+            await move.ClickAsync();
             return true;
         });
     }

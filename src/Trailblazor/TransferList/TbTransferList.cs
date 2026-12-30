@@ -7,7 +7,7 @@ namespace Trailblazor;
 /// <summary>Two lists side by side for moving items between those available and those chosen, such as the hikers on
 /// a trip. Buttons between the lists move the items marked in one list to the other, or every item it shows. Bind it
 /// with <c>@bind-Value</c> to an <see cref="IReadOnlyList{T}"/> of the chosen items, which keep the order of
-/// <see cref="Items"/>.</summary>
+/// <see cref="Items"/> unless <see cref="Reorderable"/> lets the user put them in another.</summary>
 public partial class TbTransferList<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TItem>
 {
     private TbMultiListBox<TItem>? _available;
@@ -26,7 +26,8 @@ public partial class TbTransferList<[DynamicallyAccessedMembers(DynamicallyAcces
     }
 
     /// <summary>Every item the lists can hold, each one distinct. The chosen items, in <c>Value</c>, are taken from
-    /// these; a chosen value that matches no item stays chosen, at the end, though neither list shows it.</summary>
+    /// these; a chosen value that matches no item stays chosen, though neither list shows it. It goes to the end, or
+    /// keeps its place with <see cref="Reorderable"/>.</summary>
     [Parameter, EditorRequired]
     public IReadOnlyList<TItem> Items { get; set; } = [];
 
@@ -40,12 +41,19 @@ public partial class TbTransferList<[DynamicallyAccessedMembers(DynamicallyAcces
     public IEqualityComparer<TItem>? Comparer { get; set; }
 
     private protected override bool SameValue(IReadOnlyList<TItem>? value, IReadOnlyList<TItem>? other) =>
-        SameItems(value, other, Comparer);
+        SameItems(value, other, Comparer)
+            && (!Reorderable || value is null || value.SequenceEqual(other!, Comparer));
 
     /// <summary>Adds a filter box above each list; the list then shows only the items whose text contains what's
     /// typed. Moving every item moves only the ones shown.</summary>
     [Parameter]
     public bool Filterable { get; set; }
+
+    /// <summary>Lets the user put the chosen items in order, with Move up and Move down buttons beside their list or
+    /// Alt+Up and Alt+Down in it. The chosen list then shows the order of <c>Value</c>, and an item moved to it goes to
+    /// its end. Off by default, so the chosen items keep the order of <see cref="Items"/>.</summary>
+    [Parameter]
+    public bool Reorderable { get; set; }
 
     /// <summary>The size of the lists, their filter boxes and the buttons. Defaults to
     /// <see cref="Trailblazor.Size.Medium"/>.</summary>
@@ -82,11 +90,17 @@ public partial class TbTransferList<[DynamicallyAccessedMembers(DynamicallyAcces
 
     private string MoveAllLabel => Labels.MoveAll ?? Localizer[TbStrings.TransferListMoveAll];
 
+    private string MoveUpLabel => Labels.MoveUp ?? Localizer[TbStrings.SortableMoveUp];
+
+    private string MoveDownLabel => Labels.MoveDown ?? Localizer[TbStrings.SortableMoveDown];
+
     private ListBoxLabels ListLabels => new() { Empty = Labels.Empty };
 
     private IEnumerable<TItem> AvailableShown => Matching(Items.Where(item => !IsChosen(item)), _filterAvailable);
 
-    private IEnumerable<TItem> ChosenShown => Matching(Items.Where(IsChosen), _filterChosen);
+    private IEnumerable<TItem> ChosenShown => Matching(Reorderable
+        ? (Value ?? []).Distinct(Comparer).SelectMany(chosen => Items.Where(item => Same(item, chosen)).Take(1))
+        : Items.Where(IsChosen), _filterChosen);
 
     private bool IsChosen(TItem item) => Value?.Any(chosen => Same(chosen, item)) ?? false;
 
@@ -110,14 +124,14 @@ public partial class TbTransferList<[DynamicallyAccessedMembers(DynamicallyAcces
 
     private protected override bool PastesSeveral => true;
 
-    // As after a move, the chosen items keep the order of Items, and a chosen value that matches no item comes last.
     private protected override IReadOnlyList<TItem> ChoosePasted(IReadOnlyList<object?> named,
-        IReadOnlyList<object?> offered)
-    {
-        var chosen = OptionValues.Pasted(Comparer, Value, named, offered);
-        return [.. Items.Where(item => chosen.Any(other => Same(other, item))),
+        IReadOnlyList<object?> offered) => InOrder(OptionValues.Pasted(Comparer, Value, named, offered));
+
+    // Unless the user orders them, the chosen items keep the order of Items, and a value that matches no item comes
+    // last.
+    private IReadOnlyList<TItem> InOrder(IReadOnlyList<TItem> chosen) => Reorderable ? chosen :
+        [.. Items.Where(item => chosen.Any(other => Same(other, item))),
             .. chosen.Where(value => !Items.Any(item => Same(item, value)))];
-    }
 
     private Task MoveToChosenAsync(IEnumerable<TItem> moving) => MoveAsync(moving, toChosen: true);
 
@@ -132,13 +146,52 @@ public partial class TbTransferList<[DynamicallyAccessedMembers(DynamicallyAcces
         }
 
         bool Moved(TItem item) => moved.Any(other => Same(other, item));
-        var chosen = Items.Where(item => toChosen ? IsChosen(item) || Moved(item) : IsChosen(item) && !Moved(item))
-            .Concat((Value ?? []).Where(value => !Items.Any(item => Same(item, value))));
+        var value = Value ?? [];
+        var chosen = InOrder(toChosen ? [.. value, .. Items.Where(item => Moved(item) && !IsChosen(item))]
+            : [.. value.Where(item => !Moved(item))]);
         Telemetry.Used(TelemetryName, "move");
         _markedAvailable = [];
         _markedChosen = [];
-        await SetValueAsync([.. chosen], edit: ValueEdit.Uncounted);
+        await SetValueAsync(chosen, edit: ValueEdit.Uncounted);
         Announcer.Polite(Format(Labels.Moved ?? Localizer.Plural(TbStrings.TransferListMoved, moved.Count), moved.Count,
             toChosen ? ChosenTitle : AvailableTitle));
+    }
+
+    // Marked items can move until they're all at that end of the list.
+    private bool CanReorder(IEnumerable<TItem> shown, IReadOnlyList<TItem> marked, int by) => Editable
+        && (by < 0 ? shown.Take(marked.Count) : shown.TakeLast(marked.Count))
+            .Any(item => !marked.Any(other => Same(other, item)));
+
+    // Each marked item changes places with the one shown beside it, so those a filter hides keep theirs. Marked items
+    // next to each other move together.
+    private async Task ReorderAsync(int by)
+    {
+        var shown = ChosenShown.ToList();
+        var marked = Shown(_markedChosen, shown);
+        if (!CanReorder(shown, marked, by))
+        {
+            return;
+        }
+
+        bool Marked(TItem item) => marked.Any(other => Same(other, item));
+        var order = (Value ?? []).Distinct(Comparer).ToList();
+        int PlaceOf(TItem item) => order.FindIndex(other => Same(other, item));
+        var moved = new List<TItem>();
+        for (var place = by < 0 ? 1 : shown.Count - 2; place >= 0 && place < shown.Count; place -= by)
+        {
+            var (item, passed) = (shown[place], shown[place + by]);
+            if (Marked(item) && !Marked(passed))
+            {
+                var (from, to) = (PlaceOf(item), PlaceOf(passed));
+                (order[from], order[to]) = (passed, item);
+                (shown[place], shown[place + by]) = (passed, item);
+                moved.Add(item);
+            }
+        }
+
+        Telemetry.Used(TelemetryName, "reorder");
+        await SetValueAsync(order, edit: ValueEdit.Uncounted);
+        Announcer.Polite(string.Join(' ', shown.Index().Where(row => moved.Contains(row.Item)).Select(row => Format(
+            Labels.Reordered ?? Localizer[TbStrings.SortableMoved], TextOf(row.Item), row.Index + 1, shown.Count))));
     }
 }

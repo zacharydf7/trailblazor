@@ -16,6 +16,8 @@
     <TbOption Value="@("Alan")">Alan</TbOption>
     <TbOption Value="@("Aaron")">Aaron</TbOption>
 </TbListBox>
+<TbTransferList TItem="string" Label="Route" Items="Stops" Reorderable Value="_route" ValueChanged="RouteAsync"
+                ValueExpression="() => _route!" />
 <output data-testid="subscribe">@_subscribe</output>
 <output data-testid="notify">@_notify</output>
 <output data-testid="copies">@_copies</output>
@@ -26,11 +28,13 @@
 <output data-testid="settled">@_settled</output>
 
 @code {
+    private static readonly string[] Stops = ["Trailhead", "Lake", "Summit"];
     private bool _subscribe;
     private bool _notify;
     private int _copies;
     private string? _size = "Small";
     private string? _snack = "Alan";
+    private IReadOnlyList<string> _route = Stops;
     private readonly List<Task> _running = [];
     private int _settled;
 
@@ -43,6 +47,13 @@
     private Task SizeAsync(string value) => SlowlyAsync(() => _size = value);
 
     private Task SnackAsync(string value) => SlowlyAsync(() => _snack = value);
+
+    // Slow enough for the button pressed to show that it's busy.
+    private async Task RouteAsync(IReadOnlyList<string> route)
+    {
+        await Task.Delay(300);
+        _route = route;
+    }
 
     private async Task SlowlyAsync(Action set)
     {

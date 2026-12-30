@@ -19,10 +19,13 @@ export function attachListBox(listbox, events) {
     listbox.dataset.ready = '';
     const unnamed = watchForUnnamedOptions(listbox);
     // An option the server removes, such as one moved to another list, can't stay the active one, and one it adds is
-    // filtered like the rest.
-    const removals = new MutationObserver(() => {
+    // filtered like the rest. The active one stays in view when it moves; only the list scrolls, not the page.
+    const removals = new MutationObserver(records => {
         if (active && !listbox.contains(active)) {
             setActive(null);
+        } else if (active && records.some(record => [...record.addedNodes].includes(active))) {
+            const [box, frame] = [active.getBoundingClientRect(), listbox.getBoundingClientRect()];
+            listbox.scrollTop += Math.min(box.top - frame.top, 0) + Math.max(box.bottom - frame.bottom, 0);
         }
 
         applyFilter();
@@ -42,6 +45,8 @@ export function attachListBox(listbox, events) {
     // render arrives, aria-selected can be left over from an earlier choice, so only a move onto this option that
     // shows it chosen can skip choosing it.
     let lastChosen = null;
+    // The item Alt+Up or Alt+Down marked itself, to move it.
+    let markedToMove = null;
     const typing = createTypeahead();
 
     const disabled = () => listbox.getAttribute('aria-disabled') === 'true';
@@ -228,6 +233,28 @@ export function attachListBox(listbox, events) {
                 chooseRange(range, false, true);
             }
 
+            return;
+        }
+
+        // Alt+Up and Alt+Down press a transfer list's Move up and Move down, which move only marked items. So the
+        // active one is marked first when nothing is, or in place of the only item marked when these keys marked it
+        // and the user has toggled nothing since.
+        const order = listbox.closest('.tb-transfer-list [data-part="chosen"]')?.parentElement
+            .querySelector(':scope > [data-part="order"]');
+        if (order && !disabled() && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey
+            && (key === 'ArrowUp' || key === 'ArrowDown')) {
+            event.preventDefault();
+            if (active && !isSelected(active) && enabled().every(option => !isSelected(option)
+                || (option === markedToMove && option === lastToggled))) {
+                if (selected()) {
+                    markedToMove.click();
+                }
+
+                lastToggled = markedToMove = active;
+                chooseRange([active], false, true);
+            }
+
+            order.querySelector(`[data-part="${key === 'ArrowUp' ? 'move-up' : 'move-down'}"]`).click();
             return;
         }
 

@@ -1,6 +1,7 @@
 using Bunit;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Time.Testing;
 using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
@@ -76,8 +77,8 @@ public class TbTransferListTests : BunitContext
             .Add(list => list.Labels, new TransferListLabels
             {
                 Available = "Free", Chosen = "Going", Empty = "No one", Filter = "Find in {0}", Move = "Send to {0}",
-                MoveAll = "Send all to {0}", Moved = "{0} sent to {1}",
-            }));
+                MoveAll = "Send all to {0}", Moved = "{0} sent to {1}", MoveUp = "Earlier", MoveDown = "Later", Reordered = "{0} is {1} of {2}",
+            }).Add(list => list.Reorderable, true));
 
         Assert.Equal(["Avery", "Blake", "Devon"], cut.Tb().ListBox("Free").Options);
         Assert.Equal(["Casey"], cut.Tb().ListBox("Going").Options);
@@ -86,10 +87,15 @@ public class TbTransferListTests : BunitContext
         Assert.Contains("Find in Going", labels);
         Assert.Equal(["Send to Going", "Send all to Going", "Send to Free", "Send all to Free"],
             cut.FindAll("[data-part=moves] button").Select(button => button.GetAttribute("aria-label")));
+        Assert.Equal(["Earlier", "Later"],
+            cut.FindAll("[data-part=order] button").Select(button => button.GetAttribute("aria-label")));
         await cut.Tb().TransferList("Crew").MoveAsync("Devon");
-
         host.WaitForAssertion(() => Assert.Equal(["1 sent to Going"],
             host.FindAll("[role=status] p").Select(p => p.TextContent)));
+        await cut.Tb().TransferList("Crew").MoveUpAsync("Devon");
+
+        host.WaitForAssertion(() => Assert.Equal("Devon is 1 of 2",
+            host.FindAll("[role=status] p")[^1].TextContent));
         await cut.Tb().TransferList("Crew").MoveBackAsync("Casey", "Devon");
         Assert.Contains("No one", cut.Find("[data-part=chosen]").TextContent);
     }
@@ -171,12 +177,15 @@ public class TbTransferListTests : BunitContext
     [Theory]
     [InlineData(true, false)]
     [InlineData(false, true)]
-    public void Render_ShouldOfferNoMoves_WhenDisabledOrReadOnly(bool disabled, bool readOnly)
+    public async Task Render_ShouldOfferNoMoves_WhenDisabledOrReadOnly(bool disabled, bool readOnly)
     {
-        var cut = RenderCrew([Hikers[0]], parameters => parameters.Add(list => list.Disabled, disabled)
-            .Add(list => list.ReadOnly, readOnly));
+        var cut = RenderOrder([Hikers[0], Hikers[1]]);
+        await cut.Tb().TransferList("Crew").MoveUpAsync("Blake");
+        Assert.False(cut.Find("[data-part=move-down]").HasAttribute("data-disabled"));
 
-        Assert.All(cut.FindAll("[data-part=moves] button"), button => Assert.True(
+        cut.Render(parameters => parameters.Add(list => list.Disabled, disabled).Add(list => list.ReadOnly, readOnly));
+
+        Assert.All(cut.FindAll("[data-part=moves] button, [data-part=order] button"), button => Assert.True(
             button.HasAttribute("disabled") || button.GetAttribute("aria-disabled") == "true"));
     }
 
@@ -210,5 +219,141 @@ public class TbTransferListTests : BunitContext
         await cut.Find("[data-part=move-all-available]").ClickAsync(new());
 
         Assert.Empty(Changes.Single());
+    }
+
+    private IRenderedComponent<TbTransferList<Hiker>> RenderOrder(IReadOnlyList<Hiker> chosen,
+        Action<ComponentParameterCollectionBuilder<TbTransferList<Hiker>>>? configure = null) =>
+        RenderCrew(chosen, parameters =>
+        {
+            parameters.Add(list => list.Reorderable, true);
+            configure?.Invoke(parameters);
+        });
+
+    [Fact]
+    public async Task MoveAsync_ShouldPutItemsAtTheEnd_WhenReorderable()
+    {
+        var cut = RenderOrder([Hikers[3], Hikers[1]]);
+        var crew = cut.Tb().TransferList("Crew");
+
+        await crew.MoveAsync("Casey", "Avery");
+        await crew.MoveUpAsync("Casey");
+        await crew.MoveBackAsync("Devon");
+        await crew.MoveAsync("Devon");
+
+        Assert.Equal([["Devon", "Blake", "Avery", "Casey"], ["Devon", "Blake", "Casey", "Avery"],
+            ["Blake", "Casey", "Avery"], ["Blake", "Casey", "Avery", "Devon"]], Changes.Select(Names));
+        Assert.Equal(["Blake", "Casey", "Avery", "Devon"], crew.Chosen);
+    }
+
+    [Theory]
+    [InlineData("Blake", true, "Blake Avery Casey Devon")]
+    [InlineData("Blake", false, "Avery Casey Blake Devon")]
+    [InlineData("Blake Casey", true, "Blake Casey Avery Devon")]
+    [InlineData("Blake Casey", false, "Avery Devon Blake Casey")]
+    // One already at the end stays, and the other still moves.
+    [InlineData("Avery Casey", true, "Avery Casey Blake Devon")]
+    [InlineData("Blake Devon", false, "Avery Casey Blake Devon")]
+    public async Task Reorder_ShouldMoveEachMarkedItemPastItsNeighbor_WhenGivenMarks(string marked, bool up,
+        string expected)
+    {
+        var crew = RenderOrder(Hikers).Tb().TransferList("Crew");
+
+        await (up ? crew.MoveUpAsync(marked.Split(' ')) : crew.MoveDownAsync(marked.Split(' ')));
+
+        Assert.Equal(expected.Split(' '), Names(Changes.Single()));
+    }
+
+    [Fact]
+    public async Task Reorder_ShouldLeaveHiddenItemsInPlace_WhenTheListIsFiltered()
+    {
+        var gone = new Hiker(9, "Morgan");
+        var cut = RenderOrder([Hikers[0], Hikers[1], gone, Hikers[3]], parameters =>
+            parameters.Add(list => list.Filterable, true));
+        var crew = cut.Tb().TransferList("Crew");
+
+        // Hides Blake; Morgan isn't in Items, so it never shows.
+        await cut.FindAll("input[type=text]")[1].InputAsync(new ChangeEventArgs { Value = "v" });
+        await crew.MoveUpAsync("Devon");
+        await crew.MoveDownAsync("Devon");
+
+        Assert.Equal([["Devon", "Blake", "Morgan", "Avery"], ["Avery", "Blake", "Morgan", "Devon"]],
+            Changes.Select(Names));
+    }
+
+    [Fact]
+    public async Task Reorder_ShouldSayWhereEachItemIsNow_WhenSeveralMove()
+    {
+        var host = Render<AnnouncerHost>();
+        var crew = RenderOrder(Hikers).Tb().TransferList("Crew");
+
+        await crew.MoveDownAsync("Avery", "Casey");
+
+        host.WaitForAssertion(() => Assert.Equal(["Avery moved to position 2 of 4. Casey moved to position 4 of 4."],
+            host.FindAll("[role=status] p").Select(p => p.TextContent)));
+    }
+
+    [Fact]
+    public void Value_ShouldShowInItsOwnOrder_WhenTheAppReordersIt()
+    {
+        var cut = RenderOrder([Hikers[2], Hikers[0]]);
+        Assert.Equal(["Casey", "Avery"], cut.Tb().TransferList("Crew").Chosen);
+
+        cut.Render(parameters => parameters.Add(list => list.Value, [Hikers[0], Hikers[2]]));
+
+        Assert.Equal(["Avery", "Casey"], cut.Tb().TransferList("Crew").Chosen);
+    }
+
+    [Fact]
+    public async Task Reorder_ShouldLeaveTheFormUnsaved_WhenOnlyTheOrderChanges()
+    {
+        var dirty = false;
+        var cut = Render<TbForm>(parameters => parameters.Add(form => form.IsDirtyChanged, (bool now) => dirty = now)
+            .AddChildContent<TbTransferList<Hiker>>(list => list.Add(crew => crew.Label, "Crew")
+                .Add(crew => crew.Items, Hikers).Add(crew => crew.ItemText, hiker => hiker.Name)
+                .Add(crew => crew.Value, Hikers).Add(crew => crew.Reorderable, true)));
+        var crew = cut.Tb().TransferList("Crew");
+
+        await crew.MoveUpAsync("Blake");
+        Assert.True(dirty);
+        await crew.MoveDownAsync("Blake");
+
+        Assert.False(dirty);
+    }
+
+    [Fact]
+    public async Task MoveAsync_ShouldSayTheButtonIsBusy_WhenTheLastMoveIsStillRunning()
+    {
+        var time = new FakeTimeProvider();
+        Services.AddSingleton<TimeProvider>(time);
+        var saved = new TaskCompletionSource();
+        var cut = Render<TbTransferList<Hiker>>(parameters => parameters.Add(list => list.Label, "Crew")
+            .Add(list => list.Items, Hikers).Add(list => list.ItemText, hiker => hiker.Name)
+            .Add(list => list.Value, Hikers).Add(list => list.Reorderable, true)
+            .Add(list => list.ValueChanged, (IReadOnlyList<Hiker> _) => saved.Task));
+        var crew = cut.Tb().TransferList("Crew");
+
+        var first = crew.MoveUpAsync("Devon");
+        time.Advance(TimeSpan.FromMilliseconds(250));
+        cut.WaitForAssertion(() => Assert.True(cut.Tb().Button("Move up").IsBusy));
+        var thrown = await Assert.ThrowsAsync<InvalidOperationException>(() => crew.MoveUpAsync("Devon"));
+        saved.SetResult();
+        await first;
+
+        Assert.Equal("\"Move up\" is still busy with the last move, so it ignores clicks.", thrown.Message);
+    }
+
+    [Fact]
+    public async Task MoveUpAsync_ShouldThrow_WhenTheItemsCantMove()
+    {
+        var plain = RenderCrew(Hikers).Tb().TransferList("Crew");
+        var top = RenderOrder(Hikers).Tb().TransferList("Crew");
+
+        var notReorderable = await Assert.ThrowsAsync<InvalidOperationException>(() => plain.MoveUpAsync("Blake"));
+        var atTheTop = await Assert.ThrowsAsync<InvalidOperationException>(() => top.MoveUpAsync("Avery", "Blake"));
+
+        Assert.Equal("This transfer list isn't Reorderable.", notReorderable.Message);
+        Assert.Equal("\"Move up\" is off: the transfer list is read-only, or the items can't move further.",
+            atTheTop.Message);
+        Assert.Empty(Changes);
     }
 }

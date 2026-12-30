@@ -3158,10 +3158,12 @@ public static class TbStrings
     /// describes a move handle.</summary>
     public const string SortableHint = "Sortable.Hint";
 
-    /// <summary>"Move up": a move handle's menu item that moves its item one place toward the start.</summary>
+    /// <summary>"Move up": a move handle's menu item that moves its item one place toward the start, and a transfer
+    /// list's button that moves the marked items up.</summary>
     public const string SortableMoveUp = "Sortable.MoveUp";
 
-    /// <summary>"Move down": a move handle's menu item that moves its item one place toward the end.</summary>
+    /// <summary>"Move down": a move handle's menu item that moves its item one place toward the end, and a transfer
+    /// list's button that moves the marked items down.</summary>
     public const string SortableMoveDown = "Sortable.MoveDown";
 
     /// <summary>"Move to the start": a move handle's menu item that moves its item first.</summary>
@@ -3170,8 +3172,8 @@ public static class TbStrings
     /// <summary>"Move to the end": a move handle's menu item that moves its item last.</summary>
     public const string SortableMoveToEnd = "Sortable.MoveToEnd";
 
-    /// <summary>"{0} moved to position {1} of {2}.": said after an item of a sortable list or a grid row moves, with
-    /// its text, new position and the number of items.</summary>
+    /// <summary>"{0} moved to position {1} of {2}.": said after an item of a sortable list, a grid row or a transfer
+    /// list's chosen item moves, with its text, new position and the number of items.</summary>
     public const string SortableMoved = "Sortable.Moved";
 
     /// <summary>"Up and Down move it, and Home and End move it to the start or end. Left and Right move it to the

@@ -320,7 +320,9 @@
                         <th scope="row"><code>TransferList(label)</code></th>
                         <td>
                             Moves items to the chosen list with <code>MoveAsync</code> and back with
-                            <code>MoveBackAsync</code>, and reads the chosen ones with <code>Chosen</code>.
+                            <code>MoveBackAsync</code>, and reads the chosen ones with <code>Chosen</code>. With
+                            <code>Reorderable</code>, <code>MoveUpAsync</code> and <code>MoveDownAsync</code> move
+                            chosen items one place.
                         </td>
                     </tr>
                     <tr>
@@ -2913,7 +2915,8 @@
             + "paragraph's alignment, direction and language, and `LanguageOfAsync(text, run)` the language of the "
             + "run whose text is `run` in that paragraph, its own or else the paragraph's."),
         new("Transfer list", "Its label", "`TransferList(label).MoveAsync(items)` moves items to the chosen list, "
-            + "`MoveBackAsync(items)` moves them back, and `ChosenAsync()` reads the chosen ones."),
+            + "`MoveBackAsync(items)` moves them back, and `ChosenAsync()` reads the chosen ones. With `Reorderable`, "
+            + "`MoveUpAsync(items)` and `MoveDownAsync(items)` move chosen items one place."),
         new("Calendar", "Its label", "`Calendar(label).ChooseAsync(date)` picks a date as a user would, through the "
             + "calendar's years, months and days, and waits until the app's `ValueChanged` has run. On a range "
             + "calendar, `ChooseAsync(start, end)` picks both ends; on a multiple calendar, `ChooseAsync(date)` adds a "

@@ -552,13 +552,16 @@ public class TbSmartPasteTests : BunitContext
     {
         Finds(new()
         {
-            ["Hikers"] = "Cy V.", ["Stops"] = "South", ["Camps"] = "South", ["Way"] = "coast", ["Tags"] = "a\nb\nc",
-            ["Rests"] = "Dunes\nCove", ["Naps"] = "Dunes\nCove", ["Nooks"] = "Cave",
+            ["Hikers"] = "Cy V.", ["Ranks"] = "Cy V.\nAna V.", ["Stops"] = "South", ["Camps"] = "South",
+            ["Way"] = "coast", ["Tags"] = "a\nb\nc", ["Rests"] = "Dunes\nCove", ["Naps"] = "Dunes\nCove",
+            ["Nooks"] = "Cave",
         });
         var cut = RenderForm(builder =>
         {
             Field<TbTransferList<string>, IReadOnlyList<string>>(builder, "Hikers",
                 [.. Hikers, ("Value", new[] { "Zed", "Bo" })]);
+            Field<TbTransferList<string>, IReadOnlyList<string>>(builder, "Ranks",
+                [.. Hikers, ("Value", new[] { "Bo", "Zed" }), ("Reorderable", true)]);
             Field<TbMultiTreeSelect<Place, string>, IReadOnlyList<string>>(builder, "Stops",
                 Tree(("Value", new[] { "tarn", "elsewhere", "ridge" })));
             Field<TbMultiTreeSelect<Place, string>, IReadOnlyList<string>>(builder, "Camps",
@@ -576,6 +579,8 @@ public class TbSmartPasteTests : BunitContext
         // A chosen value with no item stays, last. A disabled stop stays checked, and one that was offered and isn't
         // named goes. Without cascading checks, South comes alone. The new tags replace the old, up to the limit.
         Assert.Equal(["Cy", "Zed"], Assert.IsAssignableFrom<IReadOnlyList<string>>(_values["Hikers"]));
+        // A list the user puts in order takes the order named.
+        Assert.Equal(["Zed", "Cy", "Ana"], Assert.IsAssignableFrom<IReadOnlyList<string>>(_values["Ranks"]));
         Assert.Equal(["tarn", "south", "dunes", "cove", "cave", "elsewhere"],
             Assert.IsAssignableFrom<IReadOnlyList<string>>(_values["Stops"]));
         Assert.Equal(["south"], Assert.IsAssignableFrom<IReadOnlyList<string>>(_values["Camps"]));

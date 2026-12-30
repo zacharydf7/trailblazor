@@ -31,4 +31,17 @@ public sealed record TransferListLabels
     /// the list they went to. Leave it null for the app's text for <see cref="TbStrings.TransferListMoved"/>.
     /// </summary>
     public string? Moved { get; init; }
+
+    /// <summary>Names the button that moves the marked chosen items up. Leave it null for the app's text for
+    /// <see cref="TbStrings.SortableMoveUp"/>.</summary>
+    public string? MoveUp { get; init; }
+
+    /// <summary>Names the button that moves the marked chosen items down. Leave it null for the app's text for
+    /// <see cref="TbStrings.SortableMoveDown"/>.</summary>
+    public string? MoveDown { get; init; }
+
+    /// <summary>Read out for each item moved up or down, with <c>{0}</c> for its text, <c>{1}</c> for its new position
+    /// and <c>{2}</c> for the number of items. Leave it null for the app's text for
+    /// <see cref="TbStrings.SortableMoved"/>.</summary>
+    public string? Reordered { get; init; }
 }

@@ -236,6 +236,9 @@ from both.
 - `TbSplitterPane` takes `MinPixels` and `MaxPixels`, limits in pixels beside `MinSize` and `MaxSize`. They hold as the window changes, and apply to dragging, the keys, the grip's menu and the separator's ARIA values, but not while the splitter is stacked. `Size` and saved layouts stay in percent. Panes are now `box-sizing: border-box`, so a width or height your own CSS gives a pane includes its padding and border (#1188).
 - `TbInPlaceEditor` takes `Editing`, which can be bound. It opens or closes the editor from code, such as from a menu's Rename item, or shows an item with its editor open from the start. The root's `data-commits` now also counts each edit the user starts, and goes up once `EditingChanged` has finished; Playwright's `EditAsync()` waits for it (#1189).
 - `TbButton`, `TbIconButton`, `TbFab`, `TbCard`, `TbChip` and `TbListItem` take `NewTab` and `NewTabHint`, as `TbLink` does. Use `NewTab` in place of a `target="_blank"` of your own on a button, so screen readers hear that a new tab opens. `TbCard`, `TbChip` and `TbListItem` also take `ForceLoad` (#1183).
+- `TbTransferList` takes `Reorderable`, which lets the user put the chosen items in order with Move up and Move down buttons, or Alt+Up and Alt+Down. The chosen list then shows the order of `Value`, and an item moved to it goes to its end (#1199).
+- Both kits' `TransferList(label)` have `MoveUpAsync` and `MoveDownAsync`. `MoveAsync` and `MoveBackAsync` now move only the items they're given, where they used to take along any others already marked, and in bUnit they throw on a read-only list, where they used to do nothing (#1199).
+- `TbTreeSelect` binds a nullable key, such as a category's `int? ParentId`. Clearing it gives null, and a key of 0 can be chosen (#1198).
 
 #### 2027-01-01
 

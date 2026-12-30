@@ -849,13 +849,15 @@ public class TelemetryNameTests : BunitContext
     public async Task TransferList_ShouldCountEachMoveButNotTheItems_WhenItHasATelemetryName()
     {
         var cut = Render<TbTransferList<string>>(parameters => parameters.Add(list => list.Label, "Crew")
-            .Add(list => list.Items, ["Avery", "Blake"]).Add(list => list.TelemetryName, "crew"));
+            .Add(list => list.Items, ["Avery", "Blake"]).Add(list => list.TelemetryName, "crew")
+            .Add(list => list.Reorderable, true));
 
-        await cut.Tb().TransferList("Crew").MoveAsync("Avery");
+        await cut.Tb().TransferList("Crew").MoveAsync("Avery", "Blake");
+        await cut.Tb().TransferList("Crew").MoveUpAsync("Blake");
         await cut.Find("[data-part=move-all-available]").ClickAsync(new());
 
-        Assert.Equal([("crew", (object?)"TbTransferList", (object?)"move"), ("crew", "TbTransferList", "move")],
-            Uses());
+        Assert.Equal([("crew", (object?)"TbTransferList", (object?)"move"), ("crew", "TbTransferList", "reorder"),
+            ("crew", "TbTransferList", "move")], Uses());
     }
 
     [Fact]

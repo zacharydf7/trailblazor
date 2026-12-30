@@ -234,7 +234,7 @@ public static class TelemetryCatalog
         new("render", "Render what an error boundary holds: counted in trailblazor.control.failed when something "
             + "inside it throws, as it renders, in a lifecycle method or in an event handler."),
         new("rename", "Rename a tree item."),
-        new("reorder", "Reorder a data grid's columns."),
+        new("reorder", "Put things in another order, such as a data grid's columns or a transfer list's chosen items."),
         new("resize", "Resize something, such as a data grid's column or a scheduler's event."),
         new("resize_auto_hidden", "Resize a dock manager's auto-hidden panel."),
         new("resize_window", "Resize a dock manager's floating window."),

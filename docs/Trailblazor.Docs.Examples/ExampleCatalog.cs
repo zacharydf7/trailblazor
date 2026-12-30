@@ -5943,9 +5943,10 @@ public static class ExampleCatalog
                     + "of them is skipped."),
                 new("In a field that takes several, the options named replace the offered ones chosen before. A "
                     + "chosen value that wasn't offered, such as a disabled option's or one that no option has, stays "
-                    + "chosen, ahead of those named. A transfer list and a multiple tree select instead keep their "
-                    + "items' order, with a chosen value that has no item last. In a multiple tree select, the tree's "
-                    + "own rules for what its value holds take precedence over these."),
+                    + "chosen, ahead of those named. A multiple tree select, and a transfer list that isn't "
+                    + "`Reorderable`, instead keep their items' order, with a chosen value that has no item last. In a "
+                    + "multiple tree select, the tree's own rules for what its value holds take precedence over "
+                    + "these."),
                 new("Smart paste names an option by its plain text: a `TbOption`'s `Text`, or the text it shows when "
                     + "it has no content of its own; an item's `ItemText`, or its value's text; and the `Text` of a "
                     + "`TbRadio` or a `TbCheckboxItem`."),
@@ -14965,6 +14966,11 @@ public static class ExampleCatalog
                     + "- `Labels` words the filter box, the count of matches, the no-match message, the clear button, "
                     + "the limit message and the tree's own text.",
                     typeof(TreeSelectExample)),
+                new("optional", "An optional choice", "Bind a nullable key, such as a category's `int? ParentId`, when "
+                    + "the choice can be left out, or when `[Required]` should check it, since `[Required]` accepts a "
+                    + "plain `int`'s 0. Clearing the field gives null, and a key of 0 can be chosen like any other. "
+                    + "Every item still needs a key of its own. Write `KeySelector` as a lambda: a method that returns "
+                    + "a plain `int` doesn't compile here.", typeof(TreeSelectOptionalExample)),
                 new("load-on-open", "Branches that load when opened", "`LoadChildren` loads a branch's items when it "
                     + "first opens, and `HasChildren` says which items have some, so they show as openable before "
                     + "then. A branch that loads no items becomes a plain item. With `ChildrenSelector`, `HasChildren` "
@@ -17766,14 +17772,17 @@ public static class ExampleCatalog
             [
                 "Use it to choose several items from a long list when it helps to see the chosen ones together, apart "
                     + "from the rest, such as the hikers on a trip.",
+                "With `Reorderable`, use it when people also decide the order of the chosen items, such as a report's "
+                    + "columns.",
             ],
             WhenNotToUse =
             [
                 "For a short list, use a [checkbox group](components/checkbox-group) or a "
                     + "[multiple list box](components/listbox#multiple).",
                 "To save space with a list that opens only when needed, use a [multiple select](components/select).",
+                "To put items in order without choosing among them, use a [sortable](components/sortable).",
             ],
-            Related = ["listbox", "select", "checkbox-group", "form"],
+            Related = ["listbox", "select", "checkbox-group", "sortable", "form"],
             Pattern = new("listbox", "https://www.w3.org/WAI/ARIA/apg/patterns/listbox/"),
             Sections =
             [
@@ -17783,6 +17792,15 @@ public static class ExampleCatalog
                     + "`ItemText` gives each item's text, `Labels` the lists' titles and the field's other words, and "
                     + "`Filterable` a filter box above each list, which then shows only the items whose text contains "
                     + "what's typed, ignoring case and accents.", typeof(TransferListExample)),
+                new("order", "Putting the chosen items in order", "With `Reorderable`, the chosen list shows the order "
+                    + "of `Value`, and people can change it. Mark items, then press Move up or Move down beside the "
+                    + "list, or Alt+Up or Alt+Down in the list, to move them one place.\n\n"
+                    + "Details:\n"
+                    + "- An item moved to the chosen list goes to its end, even one that was higher up before it was "
+                    + "moved away.\n"
+                    + "- While a filter hides some chosen items, a marked item changes places with the next one shown. "
+                    + "The hidden ones keep their places, and the position read out counts only the items shown.\n"
+                    + "- In a form, a new order counts as a change.", typeof(TransferListOrderExample)),
                 new("required", "Required", "`Required` shows a marker, and the field is described as \"required\" to "
                     + "screen readers, since a group can't carry `aria-required`. Once its form validates, a message "
                     + "shows while nothing is chosen.", typeof(TransferListRequiredExample)),
@@ -17793,27 +17811,39 @@ public static class ExampleCatalog
                 new(["Down", "Up"], "Moves through a list's items.") { When = "In a list" },
                 new(["Space"], "Marks or unmarks the active item.") { When = "In a list" },
                 new(["Ctrl+A", "Cmd+A"], "Marks every item in the list.") { When = "In a list" },
-                new(["Tab"], "Moves from a list to the move buttons, then to the other list."),
+                new(["Tab"], "Moves from a list to the move buttons, then to the other list. With `Reorderable`, Move "
+                    + "up and Move down come after the chosen list."),
                 new(["Enter", "Space"], "Moves the marked items, or every item, to the other list.")
-                    { When = "On a move button" },
+                    { When = "On a move button between the lists" },
+                new(["Enter", "Space"], "Moves the marked items up or down one place.")
+                    { When = "On Move up or Move down" },
+                new(["Alt+Up", "Alt+Down"], "Moves the marked items up or down one place. With none marked, it marks "
+                    + "the active item and moves that.") { When = "In the chosen list, with `Reorderable`" },
             ],
             Labeling =
             [
                 "A `fieldset` named by its `Label`. Each list is a `listbox` named by its title, and each filter box "
                     + "by \"Filter\" and the title.",
-                "Each move button is named for what it does and where to, such as \"Move to Chosen\".",
+                "Each move button between the lists is named for what it does and where to, such as \"Move to "
+                    + "Chosen\". With `Reorderable`, the two beside the chosen list are named \"Move up\" and \"Move "
+                    + "down\".",
                 "`Labels` replaces the titles, an empty list's text, the filter boxes' labels, the move buttons' names "
-                    + "and the announcement after a move.",
+                    + "and the announcements after a move.",
             ],
             Announcements =
             [
                 "After a move, how many items moved and to which list, such as \"Moved 2 to Chosen\".",
+                "After Move up or Move down, where each marked item that moved is now, such as \"Length moved to "
+                    + "position 1 of 3.\"",
             ],
             Accessibility =
             [
                 "A move button is turned off while it has nothing to move, but stays in the tab order, so focus stays "
                     + "on it after a move. Each shows its name as a tooltip.",
-                "Below about 30rem wide, the lists stack, with the buttons in a row between them.",
+                "Move up and Move down keep the marks, so pressing one again moves the same items further. Each turns "
+                    + "off the same way while nothing is marked, or once the marked items are all at that end.",
+                "Below about 30rem wide, the lists stack, with the buttons in a row between them, and Move up and Move "
+                    + "down in a row below.",
             ],
             BeforeInteractive =
             [
@@ -17835,6 +17865,9 @@ public static class ExampleCatalog
                 new("move-available", "The button that moves the marked items back to the available list."),
                 new("move-all-available", "The button that moves every item shown in the chosen list back to the "
                     + "available list."),
+                new("order", "The Move up and Move down buttons, with `Reorderable`."),
+                new("move-up", "The button that moves the marked chosen items up."),
+                new("move-down", "The button that moves the marked chosen items down."),
             ],
             Anatomy = """
                 <TbTransferList TItem="…" Label="…" Items="_items" ItemText="…" @bind-Value="_chosen" />
@@ -17845,12 +17878,15 @@ public static class ExampleCatalog
             [
                 "`TransferList(label)` finds the field by its label in both packages and names items by their text. "
                     + "`Chosen` (`ChosenAsync()` in Playwright) reads the chosen list, which keeps the order of "
-                    + "`Items`.",
+                    + "`Items` unless it's `Reorderable`.",
+                "`MoveUpAsync` and `MoveDownAsync` move chosen items one place in a `Reorderable` list, and throw when "
+                    + "the items are already at that end.",
             ],
             Telemetry =
             [
                 "With a `TelemetryName`, it counts `trailblazor.control.used` with `trailblazor.action` `move` for "
-                    + "each move, in place of a field's usual action. Which items moved is never recorded.",
+                    + "each move to the other list and `reorder` for each move up or down, in place of a field's usual "
+                    + "action. Which items moved is never recorded.",
             ],
         },
         new("code-field", "Code field", ExampleCategory.Inputs,

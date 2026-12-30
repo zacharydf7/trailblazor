@@ -36,6 +36,14 @@ Trailblazor.TbSplitterPane.MaxPixels.get -> double?
 Trailblazor.TbSplitterPane.MaxPixels.set -> void
 Trailblazor.TbSplitterPane.MinPixels.get -> double?
 Trailblazor.TbSplitterPane.MinPixels.set -> void
+Trailblazor.TbTransferList<TItem>.Reorderable.get -> bool
+Trailblazor.TbTransferList<TItem>.Reorderable.set -> void
+Trailblazor.TransferListLabels.MoveDown.get -> string?
+Trailblazor.TransferListLabels.MoveDown.init -> void
+Trailblazor.TransferListLabels.MoveUp.get -> string?
+Trailblazor.TransferListLabels.MoveUp.init -> void
+Trailblazor.TransferListLabels.Reordered.get -> string?
+Trailblazor.TransferListLabels.Reordered.init -> void
 const Trailblazor.TbStrings.PaginationPageOf = "Pagination.PageOf" -> string!
 const Trailblazor.TbStrings.PaginationPageSize = "Pagination.PageSize" -> string!
 const Trailblazor.TbStrings.PaginationRange = "Pagination.Range" -> string!

@@ -1,0 +1,26 @@
+<TbStack Gap="3">
+    <TbTreeSelect Label="Parent category" Items="Categories" KeySelector="category => category.Id"
+                  ItemText="category => category.Name" ChildrenSelector="category => category.Children"
+                  InitialExpandDepth="1" Placeholder="None, at the top level" Clearable
+                  @bind-Value="_category.ParentId" />
+    <output aria-label="Saved parent">@(_category.ParentId is { } id ? $"ParentId: {id}." : "ParentId: null.")</output>
+</TbStack>
+
+@code {
+    private static readonly Category[] Categories =
+    [
+        new(1, "Clothing", [new(2, "Jackets"), new(3, "Boots")]),
+        new(4, "Cooking", [new(5, "Stoves")]),
+    ];
+
+    private readonly CategoryEdit _category = new() { Name = "Rain jackets", ParentId = 2 };
+
+    private sealed record Category(int Id, string Name, IReadOnlyList<Category>? Children = null);
+
+    private sealed class CategoryEdit
+    {
+        public string Name { get; set; } = "";
+
+        public int? ParentId { get; set; }
+    }
+}

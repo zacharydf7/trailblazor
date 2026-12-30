@@ -1153,7 +1153,8 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
 
     private TreeNode<TItem> Add(TItem item, TreeNode<TItem>? parent, object? key = null)
     {
-        key ??= KeyOf(item);
+        key ??= KeyOf(item) ?? throw new InvalidOperationException($"{nameof(TbTreeView<TItem, TKey>)}'s " +
+            $"{nameof(KeySelector)} gave an item a null key; every item needs a key.");
         var id = _ids.IdOf(key);
         if (_nodes.ContainsKey(key))
         {

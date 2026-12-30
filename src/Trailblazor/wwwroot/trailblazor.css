@@ -5957,7 +5957,12 @@
         min-inline-size: 0;
     }
 
-    .tb-transfer-list__moves {
+    /* Move up and Move down sit in a column of their own, after the chosen list. */
+    .tb-transfer-list--reorderable .tb-transfer-list__panes {
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+    }
+
+    :is(.tb-transfer-list__moves, .tb-transfer-list__order) {
         display: flex;
         flex-direction: column;
         align-self: center;
@@ -5972,11 +5977,11 @@
     /* When the field is too narrow for the lists side by side, they stack with the buttons in a row between them,
        their arrows turned to point at the list above or below. */
     @container (max-width: 30rem) {
-        .tb-transfer-list__panes {
+        .tb-transfer-list .tb-transfer-list__panes {
             grid-template-columns: minmax(0, 1fr);
         }
 
-        .tb-transfer-list__moves {
+        :is(.tb-transfer-list__moves, .tb-transfer-list__order) {
             flex-direction: row;
             justify-content: center;
         }

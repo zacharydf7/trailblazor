@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 
@@ -588,5 +589,58 @@ public class TbTreeSelectTests : BunitContext
             })));
 
         Assert.False(valid);
+    }
+
+    [Fact]
+    public Task Clear_ShouldGiveNullAndFailRequired_WhenTheKeyIsANullableInt() => ClearsToNullAsync<int?>(0, 7);
+
+    [Fact]
+    public Task Clear_ShouldGiveNullAndFailRequired_WhenTheKeyIsANullableGuid() =>
+        ClearsToNullAsync<Guid?>(Guid.Empty, new Guid("0b6b6f3e-3a55-4a0e-9d5c-6b1f0c9f2a11"));
+
+    [Theory]
+    // A chosen value looks its item up at once; without one, the items are first read when the tree opens.
+    [InlineData(7, "TbTreeSelect's KeySelector gave an item a null key. Every item needs a key; Clearable is what lets "
+        + "people choose nothing.")]
+    [InlineData(null, "TbTreeView's KeySelector gave an item a null key; every item needs a key.")]
+    public void Render_ShouldSayEveryItemNeedsAKey_WhenKeySelectorGivesNull(int? value, string message)
+    {
+        var thrown = Assert.Throws<InvalidOperationException>(() => Render<TbTreeSelect<string, int?>>(select => select
+            .Add(tree => tree.Label, "Parent").Add(tree => tree.Items, ["(None)", "Cooking"])
+            .Add(tree => tree.KeySelector, name => name == "Cooking" ? 7 : null)
+            .Add(tree => tree.ItemText, name => name).Add(tree => tree.Value, value).Add(tree => tree.Open, true)));
+
+        Assert.Equal(message, thrown.Message);
+    }
+
+    private sealed class Category<TKey>
+    {
+        [Required]
+        public TKey? ParentId { get; set; }
+    }
+
+    // Chooses the key that is its type's default, which only a nullable key can hold, then clears the field.
+    private async Task ClearsToNullAsync<TKey>(TKey first, TKey second)
+    {
+        var category = new Category<TKey> { ParentId = second };
+        var cut = Render<TbForm>(parameters => parameters.Add(form => form.Model, category)
+            .Add(form => form.DataAnnotations, true).AddChildContent<TbTreeSelect<string, TKey>>(select => select
+                .Add(tree => tree.Label, "Parent").Add(tree => tree.Items, ["Clothing", "Cooking"])
+                .Add(tree => tree.KeySelector, name => name == "Clothing" ? first : second)
+                .Add(tree => tree.ItemText, name => name).Add(tree => tree.Clearable, true)
+                .Bind(tree => tree.Value, category.ParentId, id => category.ParentId = id, () => category.ParentId)));
+        var parent = cut.Tb().TreeSelect("Parent");
+        Assert.Equal("Cooking", parent.Text);
+
+        await parent.OpenAsync();
+        await parent.ChooseAsync("Clothing");
+        Assert.Equal((first, "Clothing"), (category.ParentId, parent.Text));
+        Assert.True(await cut.InvokeAsync(() => cut.Instance.ValidateAsync()));
+        await cut.Find("[data-part=clear]").ClickAsync(new());
+
+        Assert.Null(category.ParentId);
+        Assert.False(await cut.InvokeAsync(() => cut.Instance.ValidateAsync()));
+        Assert.Equal(["Parent is required."],
+            cut.FindAll("[data-part=error]").Select(error => error.TextContent));
     }
 }
