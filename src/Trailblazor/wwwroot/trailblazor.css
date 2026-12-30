@@ -11510,9 +11510,15 @@
         width: calc(var(--tb-control-height) - 0.25rem);
         /* Safari leaves a cell's width out of the grid's smallest width, which the calendar takes. */
         min-width: calc(var(--tb-control-height) - 0.25rem);
-        padding-block: var(--tb-space-1);
+        padding: var(--tb-space-1) 0;
         color: var(--tb-color-text-muted);
         font-weight: var(--tb-font-weight-regular);
+    }
+
+    /* Only as wide as its two digits, so a numbered calendar fits a 320px wide screen. */
+    .tb-calendar__grid :is([data-part="week"], [data-part="week-heading"]) {
+        width: 1.25rem;
+        min-width: 1.25rem;
     }
 
     .tb-calendar__grid td {
@@ -11548,7 +11554,7 @@
 
     .tb-calendar__grid--week-numbers.tb-calendar__grid--months .tb-calendar__cell,
     .tb-calendar__grid--week-numbers.tb-calendar__grid--years .tb-calendar__cell {
-        min-width: calc(8 * (var(--tb-control-height) - 0.25rem) / 4);
+        min-width: calc((7 * (var(--tb-control-height) - 0.25rem) + 1.25rem) / 4);
     }
 
     /* Days in or previewing a range keep their own colors under the pointer. */

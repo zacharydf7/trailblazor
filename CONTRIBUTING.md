@@ -414,7 +414,9 @@ about 440 bytes, taking the five from about 23,900 to about 24,300 and their bud
 scheduler's styles to `scheduler.css` (#1005) took `trailblazor.css` from about 76,800 to about 73,200 and its budget from
 80,300 to 76,900, and the components' own stylesheets together from about 24,400 to about 29,000 and their budget from
 25,500 to 30,500. Small additions to several of them, most lately the data grid's cut text (#1217), took them to about
-30,500 and their budget to 32,000.
+30,500 and their budget to 32,000. Small additions across many components, most lately the busy button and calendar
+layouts (#1204, #1205), took `trailblazor.css` to about 78,000 and its budget to 82,000. A Windows checkout with CRLF
+line endings measures about 400 bytes more for it than CI does.
 
 A component whose styles grow past a few kilobytes gzipped and that most pages don't show can move to a stylesheet of its
 own the same way:
@@ -442,7 +444,9 @@ attributes (#1034) and the rest of the changes from the rc.2 port report (#1065)
 and the budget to 1,559,400. Checking a form's fields as the user leaves them (#1048), `TbButton.AvailableAt` (#1050),
 toolbar toggles (#1051), the dialog changes (#1052) and error tooltips (#1053) took it to 1,561,365, and the budget to
 1,577,000. The warning about misspelled tokens (#1063), whose list of token names is about 2,100 bytes gzipped, took the
-gzipped scripts to 337,105 bytes, past their budget of 336,700, and the budget went to 354,000.
+gzipped scripts to 337,105 bytes, past their budget of 336,700, and the budget went to 354,000. The changes since,
+most lately the failed-load states (#1150), the query builder's read-only and missing-field states (#1151) and the
+stepper's `KeepAlive` (#1152), took `Trailblazor.wasm` to 1,586,965 bytes, and the budget to 1,603,000.
 
 ## Scrolling a large grid
 

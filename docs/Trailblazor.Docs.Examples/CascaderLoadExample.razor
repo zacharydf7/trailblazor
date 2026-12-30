@@ -1,5 +1,5 @@
-<TbCascader TValue="string" @bind-Value="_trailhead" @bind-Open="_open" @bind-Open:after="LoadAsync" Label="Trailhead"
-            Items="_regions" Labels="_labels" Style="max-inline-size: 24rem" />
+<TbCascader TValue="string" @bind-Value="_trailhead" @bind-Open="_open" @bind-Open:after="LoadAsync"
+            Label="Where to start" Items="_regions" Labels="_labels" Style="max-inline-size: 24rem" />
 
 @code {
     private CascaderLabels _labels = new() { Empty = "Loading trailheads…" };

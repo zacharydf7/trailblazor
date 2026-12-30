@@ -278,8 +278,8 @@ public class CalendarTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.All(calendars, calendar => Assert.All(calendar[1..3], gap => Assert.InRange(gap, -1, 1)));
         // Each is as wide as its days, and only the one given a width is wider than its days need.
         Assert.All(calendars, calendar => Assert.Equal(calendar[4], calendar[3], 1d));
-        Assert.InRange(calendars[0][3], 250, 280);
-        Assert.InRange(calendars[1][3], 285, 320);
+        Assert.InRange(calendars[0][3], 250, 256);
+        Assert.InRange(calendars[1][3], 270, 276);
         Assert.Equal(600, calendars[2][3], 1d);
     }
 
