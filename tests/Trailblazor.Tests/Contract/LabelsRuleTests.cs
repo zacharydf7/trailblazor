@@ -78,6 +78,7 @@ public partial class LabelsRuleTests
     {
         ["DialogService"] = "its callers pass the title and the buttons' text",
         ["ToastService"] = "its callers pass the toast's text; the hint that an action is available is app-wide",
+        ["NewTabLink"] = "NewTabHint, which each component that draws a link has, replaces its text",
         ["TbFieldBase"] = "RequiredMessage and InfoButtonLabel replace two of its messages; the invalid-value and "
             + "unnamed-field messages and the spoken \"required\" are app-wide, worded by the app's localizer",
     };
