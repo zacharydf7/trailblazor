@@ -4,7 +4,7 @@
         <TbButton Variant="Variant.Outlined" OnClick="() => _grid.ExpandAllGroupsAsync()">Open all</TbButton>
         <TbButton Variant="Variant.Outlined" OnClick="() => _grid.CollapseAllGroupsAsync()">Close all</TbButton>
     </TbStack>
-    <TbDataGrid @ref="_grid" TItem="Trail" Items="Trails" AriaLabel="Trails by region and difficulty"
+    <TbDataGrid @ref="_grid" TItem="Trail" Items="Trails" AriaLabel="Routes by region and difficulty"
                 KeySelector="trail => trail.Id" Groups="Groups" ExpandedGroupLevels="1">
         <TbColumn Field="trail => trail.Name" />
         <TbColumn Field="trail => trail.Region" />
