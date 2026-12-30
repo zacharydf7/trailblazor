@@ -51,7 +51,9 @@ public class CollectionExampleTests : DocsTest
         {
             var items = cut.FindAll("[data-part=item]");
             Assert.Equal("400", items[0].GetAttribute("aria-setsize"));
-            Assert.All(items, item => Assert.Contains("Red fox", item.TextContent));
+            // Compared as text, since a failure that writes out every element takes seconds, and this runs until it passes.
+            Assert.Equal("Sighting 3: Red fox", items[0].TextContent.Trim());
+            Assert.DoesNotContain("Elk", string.Concat(items.Select(item => item.TextContent)));
         }, TimeSpan.FromSeconds(5));
         Assert.True(Button(cut, "Go to sighting 751").HasAttribute("disabled"));
     }
