@@ -380,6 +380,9 @@
   <data name="CommandPalette.Results" xml:space="preserve">
     <value>結果: {0}件</value>
   </data>
+  <data name="CommandPalette.SearchFailed" xml:space="preserve">
+    <value>検索結果を読み込めませんでした。</value>
+  </data>
   <data name="CommandPalette.Shortcut" xml:space="preserve">
     <value>コマンドを検索</value>
   </data>

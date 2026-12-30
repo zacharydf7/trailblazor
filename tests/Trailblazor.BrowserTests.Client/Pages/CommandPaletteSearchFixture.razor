@@ -1,0 +1,27 @@
+@page "/command-palette-search"
+
+@* Two commands and a search that finds two trails, one named after what was typed, once "Let it finish" is
+   pressed. *@
+<button type="button" @onclick="() => _open = true">Open commands</button>
+<button type="button" @onclick="Finish">Let it finish</button>
+<TbCommandPalette TItem="string" Items="@(["New tab", "New window"])" Search="FindAsync" @bind-Open="_open"
+                  DebounceDelay="TimeSpan.Zero" OnChoose="name => _chosen = name" />
+<output data-testid="chosen">@_chosen</output>
+
+@code {
+    private bool _open;
+    private string? _chosen;
+    private TaskCompletionSource _finished = new();
+
+    private void Finish()
+    {
+        _finished.SetResult();
+        _finished = new();
+    }
+
+    private async Task<IEnumerable<string>> FindAsync(string text, CancellationToken token)
+    {
+        await _finished.Task.WaitAsync(token);
+        return [$"{text} loop", "Loon Lake"];
+    }
+}

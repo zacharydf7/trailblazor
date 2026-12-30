@@ -41,7 +41,10 @@ public sealed class TbCommandPaletteDriver
     /// <summary>The names of the commands it shows, in order.</summary>
     public IReadOnlyList<string> Results => [.. Listbox().QuerySelectorAll("[data-part=option]").Select(NameOf)];
 
-    /// <summary>Types this text in the search box, as the user does, so the list shows what matches.</summary>
+    /// <summary>Types this text in the search box, as the user does, so the list shows what matches, and waits for the
+    /// results of the palette's <c>Search</c>, if it has one. The search starts once <c>DebounceDelay</c> has passed on
+    /// the app's <c>TimeProvider</c>. With a <c>FakeTimeProvider</c>, call this without awaiting it, advance the clock
+    /// by the delay, then await the task.</summary>
     public async Task SearchAsync(string text) => await Open().InputAsync(new ChangeEventArgs { Value = text });
 
     /// <summary>Runs the command with this name, as clicking it does, and returns once the app's <c>OnChoose</c> has

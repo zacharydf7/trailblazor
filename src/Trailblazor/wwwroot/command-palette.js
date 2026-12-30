@@ -96,7 +96,8 @@ document.addEventListener('focusin', event => {
 }, { capture: true });
 
 // Focus stays in the search box while the arrow keys move an active option, which Enter clicks, as in a combobox. The
-// first option turns active whenever the results change, so Enter right after typing runs the best match.
+// first option turns active whenever the results change, unless the user moved to one that is still there, so Enter
+// right after typing runs the best match.
 export function attachPalette(scope) {
     // Blazor passes null for an element that was removed before this call arrived.
     const input = scope?.querySelector('[role="combobox"]');
@@ -108,6 +109,9 @@ export function attachPalette(scope) {
     const choosable = '[role="option"]:not([aria-disabled="true"])';
     const options = () => [...listbox.querySelectorAll(choosable)];
     let active = null;
+    let activeText = '';
+    // Whether the user moved to the active option, by key or pointer, since the box's text last brought new results.
+    let picked = false;
 
     // Blazor reuses option elements as the results change and doesn't know about these attributes, so the option they
     // were set on is always cleared first.
@@ -119,13 +123,17 @@ export function attachPalette(scope) {
             active.setAttribute('data-active', '');
             active.setAttribute('aria-selected', 'true');
             input.setAttribute('aria-activedescendant', active.id);
+            activeText = active.textContent;
             active.scrollIntoView({ block: 'nearest' });
         } else {
             input.removeAttribute('aria-activedescendant');
         }
     };
-    // The listbox's data-query names the search its results are for, which lags the box on a slow link.
-    const caughtUp = () => listbox.dataset.query === input.value;
+    // The listbox's data-query names the search its commands are for, which lags the box on a slow link. The results of
+    // the app's own search (data-searched) can be an earlier search's until aria-busy goes, so until then one is ready
+    // to run only if the user moved to it.
+    const caughtUp = () => listbox.dataset.query === input.value
+        && (!listbox.hasAttribute('aria-busy') || picked || (!!active && !('searched' in active.dataset)));
     const enterWhenCaughtUp = () => {
         if ('enterWhenReady' in input.dataset && caughtUp()) {
             delete input.dataset.enterWhenReady;
@@ -137,6 +145,7 @@ export function attachPalette(scope) {
         const list = options();
         if (list.length > 0) {
             const index = list.indexOf(active);
+            picked = true;
             setActive(index < 0 ? list[0] : list[(index + step + list.length) % list.length]);
         }
     };
@@ -174,17 +183,25 @@ export function attachPalette(scope) {
     const onPointerDown = event => event.preventDefault();
     const onPointerMove = event => {
         const option = event.target.closest(choosable);
-        if (option && option !== active && pointerMoved(event)) {
+        // An Enter that waits for the results runs the best match, wherever the pointer goes meanwhile.
+        if (option && option !== active && !('enterWhenReady' in input.dataset) && pointerMoved(event)) {
+            picked = true;
             setActive(option);
         }
     };
+    let shownFor = listbox.dataset.query;
     const observer = new MutationObserver(() => {
-        setActive(options()[0]);
+        // An option the user moved to stays active as later results come in for the same text.
+        picked &&= listbox.dataset.query === shownFor && !!active?.isConnected && active.textContent === activeText;
+        shownFor = listbox.dataset.query;
+        setActive(picked ? active : options()[0]);
         enterWhenCaughtUp();
     });
 
-    observer.observe(listbox,
-        { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['data-query'] });
+    observer.observe(listbox, {
+        childList: true, subtree: true, characterData: true, attributes: true,
+        attributeFilter: ['data-query', 'aria-busy'],
+    });
     input.addEventListener('keydown', onKeyDown);
     listbox.addEventListener('pointerdown', onPointerDown);
     listbox.addEventListener('pointermove', onPointerMove);

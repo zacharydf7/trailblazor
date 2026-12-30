@@ -94,6 +94,53 @@ public class CommandPaletteTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Enter_ShouldRunTheFirstResultForEverythingTyped_WhenPressedBeforeTheAppsSearchFinishes(
+        string browser)
+    {
+        var page = await OpenSearchAsync(browser);
+        await page.Keyboard.TypeAsync("pine");
+        await FinishAsync(page);
+        await Expect(page.GetByRole(AriaRole.Option)).ToHaveTextAsync(["pine loop", "Loon Lake"]);
+
+        await page.Keyboard.TypeAsync("s");
+        await Expect(page.GetByRole(AriaRole.Listbox)).ToHaveAttributeAsync("data-query", "pines");
+        await page.Keyboard.PressAsync("Enter");
+        // Where the pointer goes while Enter waits doesn't change what it runs.
+        await page.GetByRole(AriaRole.Option, new() { Name = "Loon Lake" }).HoverAsync();
+        await FinishAsync(page);
+
+        await Expect(page.GetByTestId("chosen")).ToHaveTextAsync("pines loop");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Enter_ShouldRunAMatchingCommandAtOnce_WhenTheAppsSearchIsStillRunning(string browser)
+    {
+        var page = await OpenSearchAsync(browser);
+        await page.Keyboard.TypeAsync("new");
+
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(page.GetByTestId("chosen")).ToHaveTextAsync("New tab");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ActiveCommand_ShouldStayActive_WhenTheResultsOfTheAppsSearchComeIn(string browser)
+    {
+        var page = await OpenSearchAsync(browser);
+        await page.Keyboard.TypeAsync("new");
+        await Expect(page.GetByRole(AriaRole.Listbox)).ToHaveAttributeAsync("data-query", "new");
+        await page.Keyboard.PressAsync("ArrowDown");
+
+        await FinishAsync(page);
+
+        await Expect(page.GetByRole(AriaRole.Option)).ToHaveCountAsync(4);
+        await Expect(page.GetByRole(AriaRole.Option, new() { Selected = true })).ToHaveTextAsync("New window");
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(page.GetByTestId("chosen")).ToHaveTextAsync("new loop");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Click_ShouldKeepFocusInTheSearch_WhenADisabledCommandIsPressed(string browser)
     {
         var page = await OpenReadyAsync(browser);
@@ -215,6 +262,20 @@ public class CommandPaletteTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.Locator("[data-command-palette='Command palette'] [data-part=hotkey]"))
             .ToHaveAttributeAsync("data-ready", "Mod+K");
         return page;
+    }
+
+    private async Task<IPage> OpenSearchAsync(string browser)
+    {
+        var page = await OpenAsync(browser, "/command-palette-search");
+        await page.Tb().CommandPalette().OpenAsync();
+        return page;
+    }
+
+    // The button is behind the open dialog, so only a script can press it. It waits for the search to be running.
+    private static async Task FinishAsync(IPage page)
+    {
+        await Expect(page.GetByRole(AriaRole.Listbox)).ToHaveAttributeAsync("aria-busy", "true");
+        await page.GetByText("Let it finish").DispatchEventAsync("click");
     }
 
     // Opened from its button, so focus has a place to return to.

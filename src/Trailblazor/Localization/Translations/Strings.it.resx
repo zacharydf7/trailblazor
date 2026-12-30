@@ -380,6 +380,9 @@
   <data name="CommandPalette.Results" xml:space="preserve">
     <value>Risultati: {0}</value>
   </data>
+  <data name="CommandPalette.SearchFailed" xml:space="preserve">
+    <value>Impossibile caricare i risultati della ricerca.</value>
+  </data>
   <data name="CommandPalette.Shortcut" xml:space="preserve">
     <value>Cerca comandi</value>
   </data>

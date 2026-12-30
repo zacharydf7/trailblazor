@@ -10,7 +10,7 @@ namespace Trailblazor;
 /// Ctrl+K. Its search matches the letters in order, so "nwtb" finds "New tab", and puts the best matches first.
 /// </summary>
 /// <typeparam name="TItem">The type of the commands.</typeparam>
-public sealed partial class TbCommandPalette<TItem> : TbComponentBase
+public sealed partial class TbCommandPalette<TItem> : TbComponentBase, IDisposable
 {
     private string Id => field ??= $"tb-command-palette-{ElementIds.For(Services).Next()}";
     private readonly ItemHandlers<TItem, Func<MouseEventArgs, Task>> _choose;
@@ -24,6 +24,10 @@ public sealed partial class TbCommandPalette<TItem> : TbComponentBase
     private ControlTelemetry? _telemetry;
     private ElementReference _marker;
     private bool _keepsEarlyKeys;
+    private SearchRunner<TItem>? _runner;
+    private CancellationTokenSource? _typing;
+    // From the first key until the results for what's typed are in, the wait for typing to pause included.
+    private bool _searching;
 
     /// <summary>Creates the command palette.</summary>
     public TbCommandPalette() => _choose = new(item => args => ChooseAsync(item, args));
@@ -31,6 +35,25 @@ public sealed partial class TbCommandPalette<TItem> : TbComponentBase
     /// <summary>The commands and pages to search, in the order they show before the user types.</summary>
     [Parameter, EditorRequired]
     public IReadOnlyList<TItem> Items { get; set; } = [];
+
+    /// <summary>Finds more results for what was typed, such as customers or orders from a server. All of them show, in
+    /// the order given, after the matching <see cref="Items"/>. A result whose <see cref="ItemGroup"/> already shows
+    /// joins the end of that group. It runs once the user stops typing for <see cref="DebounceDelay"/>, and the token
+    /// is canceled when the user types again or the palette closes. It doesn't run for an empty search box.</summary>
+    [Parameter]
+    public Func<string, CancellationToken, Task<IEnumerable<TItem>>>? Search { get; set; }
+
+    /// <summary>How long the user must stop typing before <see cref="Search"/> runs, by the app's
+    /// <see cref="TimeProvider"/>. Defaults to 200 milliseconds; zero searches at once. <see cref="Items"/> are
+    /// filtered at once.</summary>
+    [Parameter]
+    public TimeSpan DebounceDelay { get; set; } = TimeSpan.FromMilliseconds(200);
+
+    /// <summary>Raised when <see cref="Search"/> fails. The list says so under the matching <see cref="Items"/>, and
+    /// typing again searches again. The failure is also logged as a warning, and counted in
+    /// <c>trailblazor.control.failed</c> when the palette has a <see cref="TelemetryName"/>.</summary>
+    [Parameter]
+    public EventCallback<Exception> OnSearchFailed { get; set; }
 
     /// <summary>A command's name, which the search matches. Defaults to <see cref="object.ToString"/>.</summary>
     [Parameter]
@@ -110,8 +133,9 @@ public sealed partial class TbCommandPalette<TItem> : TbComponentBase
 
     /// <summary>A label the palette's use is counted under, such as <c>"app-commands"</c>, through the
     /// <c>Trailblazor</c> meter: shown when it renders, and used with the action <c>choose</c> and the input
-    /// <c>pointer</c> or <c>keyboard</c> each time the user chooses a command. Which command is never recorded. It
-    /// names the palette, never the user.</summary>
+    /// <c>pointer</c> or <c>keyboard</c> each time the user chooses a command. Each <see cref="Search"/> also records
+    /// how long it took. Which command was chosen and what was typed are never recorded. It names the palette, never
+    /// the user.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
 
@@ -129,6 +153,12 @@ public sealed partial class TbCommandPalette<TItem> : TbComponentBase
 
     [Inject]
     private JsModuleLoader Modules { get; set; } = default!;
+
+    [Inject]
+    private TimeProvider Time { get; set; } = default!;
+
+    private SearchRunner<TItem> Runner => _runner ??= new(Time, text => Announcer.Polite(text), () => SearchingText,
+        _ => CountText, () => SearchFailedText);
 
     private ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
 
@@ -219,31 +249,111 @@ public sealed partial class TbCommandPalette<TItem> : TbComponentBase
     private void SetOpen(bool open)
     {
         _open = open;
+        StopSearch();
         if (open)
         {
             _query = "";
+            Runner.Clear();
+            Runner.ForgetCount();
             Find();
             _announcedCount = _results.Count;
         }
     }
 
-    private void SetQuery(string? query)
+    // The app's Items are filtered at once. With a Search, the earlier search's results stay until the new ones are in,
+    // and the count is read out only then, so each pause in typing brings one count.
+    private async Task SetQueryAsync(string? query)
     {
         _query = query ?? "";
+        StopSearch();
+        if (_open && Search is { } search && !string.IsNullOrWhiteSpace(_query))
+        {
+            _searching = true;
+            _announcedCount = null;
+            Find();
+            await SearchAsync(search);
+            return;
+        }
+
+        Runner.Clear();
+        Runner.ForgetCount();
         Find();
         // Only a new count is spoken, so typing doesn't bring an announcement with every key.
         if (_results.Count != _announcedCount)
         {
             _announcedCount = _results.Count;
-            Announcer.Polite(_results.Count == 0 ? NoResultsText : string.Format(CultureInfo.CurrentCulture,
-                Labels.Results ?? Localizer[TbStrings.CommandPaletteResults], _results.Count));
+            Announcer.Polite(CountText);
         }
     }
 
+    private void StopSearch()
+    {
+        _searching = false;
+        _typing?.Cancel();
+        Runner.Stop();
+    }
+
+    private async Task SearchAsync(Func<string, CancellationToken, Task<IEnumerable<TItem>>> search)
+    {
+        _typing?.Dispose();
+        _typing = new CancellationTokenSource();
+        var typing = _typing.Token;
+        try
+        {
+            await Task.Delay(DebounceDelay, Time, typing);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        // The user can type or close the palette after the delay has passed but before this runs.
+        if (typing.IsCancellationRequested)
+        {
+            return;
+        }
+
+        var text = _query;
+        await Runner.RunAsync(text, minCharacters: 0, token => search(text, token), found => [.. found], remote: true,
+            () => Telemetry.StartCall(TelemetryName, "search"), async exception =>
+            {
+                _searching = false;
+                Find();
+                Telemetry.Failed(TelemetryName, LabelText, "search", exception);
+                await OnSearchFailed.InvokeAsync(exception);
+            }, () =>
+            {
+                _searching = false;
+                Find();
+            });
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        _typing?.Cancel();
+        _typing?.Dispose();
+        _runner?.Dispose();
+    }
+
+    private string CountText => _results.Count == 0 ? NoResultsText : string.Format(CultureInfo.CurrentCulture,
+        Labels.Results ?? Localizer[TbStrings.CommandPaletteResults], _results.Count);
+
     private string NoResultsText => Labels.NoResults ?? Localizer[TbStrings.CommandPaletteNoResults];
 
+    private string SearchingText => Labels.Searching ?? Localizer[TbStrings.AutocompleteSearching];
+
+    private string SearchFailedText => Labels.SearchFailed ?? Localizer[TbStrings.CommandPaletteSearchFailed];
+
+    // What the list says under its commands: that more are on their way or couldn't load, or that there are none.
+    private string? StatusText => _searching ? SearchingText
+        : Runner.Failed ? SearchFailedText
+        : _results.Count == 0 ? NoResultsText
+        : null;
+
     // With no search the commands keep their order. Otherwise the best matches come first, ties keeping their order,
-    // and each group shows where its best match ranks.
+    // and each group shows where its best match ranks. The results of the app's own search follow in the order given,
+    // and join a group that already shows.
     private void Find()
     {
         var found = new List<Result>();
@@ -268,8 +378,10 @@ public sealed partial class TbCommandPalette<TItem> : TbComponentBase
             found.Add(new(item, match?.Places ?? [], score));
         }
 
-        _groups = [.. found.OrderByDescending(result => result.Score).GroupBy(result => ItemGroup?.Invoke(result.Item))
-            .Select(group => new Group(group.Key, [.. group]))];
+        var searched = Runner.Results.Select(item =>
+            new Result(item, FuzzyMatch.Find(TextOf(item), _query)?.Places ?? [], 0, Searched: true));
+        _groups = [.. found.OrderByDescending(result => result.Score).Concat(searched)
+            .GroupBy(result => ItemGroup?.Invoke(result.Item)).Select(group => new Group(group.Key, [.. group]))];
         _results = [.. _groups.SelectMany(group => group.Results)];
         _choose.KeepOnly(_results.Select(result => result.Item));
     }
@@ -301,7 +413,7 @@ public sealed partial class TbCommandPalette<TItem> : TbComponentBase
         }
     }
 
-    private sealed record Result(TItem Item, int[] Places, int Score);
+    private sealed record Result(TItem Item, int[] Places, int Score, bool Searched = false);
 
     private sealed record Group(string? Name, List<Result> Results);
 }

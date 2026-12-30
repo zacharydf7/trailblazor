@@ -4,7 +4,7 @@
 
 <TbDialog Title="@LabelText" Open="_open" OpenChanged="OnDialogOpenChangedAsync" Options="DialogSettings"
           class="@ClassNames.Join("tb-command-palette", Class)" style="@Style" @attributes="AdditionalAttributes">
-    @WithKeys(Search)
+    @WithKeys(SearchBoxAndList)
     @if (Shortcut is not null)
     {
         @* The page's hotkeys don't fire under the open palette, so the same keys close it from inside. *@
@@ -46,23 +46,18 @@
         builder.CloseElement();
     };
 
-    private void OnQueryInput(ChangeEventArgs args) => SetQuery(args.Value as string);
+    private Task OnQueryInput(ChangeEventArgs args) => SetQueryAsync(args.Value as string);
 
     // The search box and its list, whose arrow-key and Enter handling comes from the component that holds them.
-    private RenderFragment Search => @<text>
+    private RenderFragment SearchBoxAndList => @<text>
         @* The list always shows, so the box says it's expanded; the script keeps aria-activedescendant on the active
            option and sets data-ready once the keys work. *@
         @Input
-        @* data-query says which search the results are for, so a test knows they have caught up with its typing. *@
+        @* data-query says which search the app's Items were filtered for, and aria-busy that the results of the app's
+           own search are still to come, so the script and tests know when the list has caught up with the typing. *@
         <div id="@ListboxId" role="listbox" aria-label="@LabelText" data-part="listbox"
-             aria-describedby="@(_results.Count == 0 ? $"{ListboxId}-status" : null)" data-query="@_query"
-             class="tb-command-palette__listbox">
-            @* A listbox holds only options, so the message isn't one: the listbox is described by it instead. *@
-            @if (_results.Count == 0)
-            {
-                <div id="@ListboxId-status" aria-hidden="true" data-part="status"
-                     class="tb-command-palette__status">@NoResultsText</div>
-            }
+             aria-describedby="@(StatusText is null ? null : $"{ListboxId}-status")" data-query="@_query"
+             aria-busy="@(_searching ? "true" : null)" class="tb-command-palette__listbox">
             @{
                 var index = 0;
             }
@@ -89,6 +84,12 @@
                     </div>
                 }
             }
+            @* A listbox holds only options, so the message isn't one: the listbox is described by it instead. *@
+            @if (StatusText is { } status)
+            {
+                <div id="@ListboxId-status" aria-hidden="true" data-part="status"
+                     class="tb-command-palette__status">@status</div>
+            }
         </div>
     </text>;
 
@@ -102,7 +103,7 @@
     private RenderFragment Option(Result result, int index) =>
         @<div id="@($"{ListboxId}-{index}")" role="option" aria-selected="false"
               aria-disabled="@(IsDisabled(result.Item) ? "true" : null)" data-part="option"
-              data-text="@(ItemTemplate is null ? null : TextOf(result.Item))"
+              data-text="@(ItemTemplate is null ? null : TextOf(result.Item))" data-searched="@(result.Searched ? "" : null)"
               class="tb-command-palette__option" @onclick="_choose.For(result.Item)">
             @if (ItemTemplate is not null)
             {

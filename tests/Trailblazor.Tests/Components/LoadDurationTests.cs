@@ -126,6 +126,24 @@ public class LoadDurationTests : BunitContext
     }
 
     [Fact]
+    public async Task CommandPalette_ShouldRecordHowLongItsSearchTook_WhenTheUserTypes()
+    {
+        var cut = Render<TbCommandPalette<string>>(parameters => parameters.Add(palette => palette.Items, [])
+            .Add(palette => palette.Open, true).Add(palette => palette.TelemetryName, "app-commands")
+            .Add(palette => palette.DebounceDelay, TimeSpan.Zero).Add(palette => palette.Search, (_, _) =>
+            {
+                _time.Advance(TimeSpan.FromMilliseconds(90));
+                return Task.FromResult<IEnumerable<string>>(["Order 1042"]);
+            }));
+
+        await cut.Tb().CommandPalette().SearchAsync("1042");
+
+        var search = Assert.Single(_telemetry.Loads("app-commands"));
+        Assert.Equal(("search", "succeeded", "TbCommandPalette", 0.09),
+            (search.Action, search.Outcome, search.Component, search.Value));
+    }
+
+    [Fact]
     public async Task MentionInput_ShouldRecordHowLongItsSearchTook_WhenTheUserTypesATrigger()
     {
         JSInterop.SetupModule("./_content/Trailblazor/mention-input.js")

@@ -2209,6 +2209,24 @@
                         </td>
                     </tr>
                     <tr>
+                        <th scope="row">Command palette with <code>Search</code></th>
+                        <td>
+                            The search runs once typing stops for its <code>DebounceDelay</code>, 200 milliseconds by
+                            default; the palette's <code>Items</code> are filtered at once. A search still running after
+                            half a second is announced.
+                        </td>
+                        <td>
+                            Set <code>DebounceDelay</code> to zero, or call <code>SearchAsync</code>, advance the clock by
+                            the delay, then await the task it returned.
+                        </td>
+                        <td>
+                            <code>SearchAsync</code> waits for the results. To type yourself, wait for the list's
+                            <code>data-query</code> to hold the text and for <code>aria-busy</code> to clear. The delay
+                            runs in C#, so if the app has a fake clock, set <code>DebounceDelay</code> to zero or move
+                            that clock by the delay.
+                        </td>
+                    </tr>
+                    <tr>
                         <th scope="row">Buttons and async content</th>
                         <td>
                             A click or a load that runs longer than <code>Busy.ShowDelay</code>, 200 milliseconds by

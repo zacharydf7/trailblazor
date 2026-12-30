@@ -7,6 +7,10 @@ Trailblazor.ChatLabels.Code.get -> string?
 Trailblazor.ChatLabels.Code.init -> void
 Trailblazor.ChatLabels.Table.get -> string?
 Trailblazor.ChatLabels.Table.init -> void
+Trailblazor.CommandPaletteLabels.SearchFailed.get -> string?
+Trailblazor.CommandPaletteLabels.SearchFailed.init -> void
+Trailblazor.CommandPaletteLabels.Searching.get -> string?
+Trailblazor.CommandPaletteLabels.Searching.init -> void
 Trailblazor.MarkdownEditorLabels.Table.get -> string?
 Trailblazor.MarkdownEditorLabels.Table.init -> void
 Trailblazor.RichTextBlocks.CodeBlocks = 256 -> Trailblazor.RichTextBlocks
@@ -23,7 +27,15 @@ Trailblazor.TbChat.EmptyContent.set -> void
 Trailblazor.TbChat.FocusAsync(bool preventScroll = false) -> System.Threading.Tasks.ValueTask
 Trailblazor.TbChat.MessageEndTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<Trailblazor.ChatMessage!>?
 Trailblazor.TbChat.MessageEndTemplate.set -> void
+Trailblazor.TbCommandPalette<TItem>.DebounceDelay.get -> System.TimeSpan
+Trailblazor.TbCommandPalette<TItem>.DebounceDelay.set -> void
+Trailblazor.TbCommandPalette<TItem>.Dispose() -> void
+Trailblazor.TbCommandPalette<TItem>.OnSearchFailed.get -> Microsoft.AspNetCore.Components.EventCallback<System.Exception!>
+Trailblazor.TbCommandPalette<TItem>.OnSearchFailed.set -> void
+Trailblazor.TbCommandPalette<TItem>.Search.get -> System.Func<string!, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IEnumerable<TItem>!>!>?
+Trailblazor.TbCommandPalette<TItem>.Search.set -> void
 const Trailblazor.TbStrings.CascaderEmpty = "Cascader.Empty" -> string!
+const Trailblazor.TbStrings.CommandPaletteSearchFailed = "CommandPalette.SearchFailed" -> string!
 const Trailblazor.TbStrings.DataGridFilterBlank = "DataGrid.FilterBlank" -> string!
 const Trailblazor.TbStrings.DataGridRowAddedHidden = "DataGrid.RowAddedHidden" -> string!
 const Trailblazor.TbStrings.DurationFieldClear = "DurationField.Clear" -> string!

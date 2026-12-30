@@ -414,6 +414,9 @@ public static class TbStrings
     /// </summary>
     public const string CommandPaletteResults = "CommandPalette.Results";
 
+    /// <summary>"Couldn't load search results.": shown and read out when a command palette's search fails.</summary>
+    public const string CommandPaletteSearchFailed = "CommandPalette.SearchFailed";
+
     /// <summary>"Search commands": describes a command palette's shortcut in a hotkeys help.</summary>
     public const string CommandPaletteShortcut = "CommandPalette.Shortcut";
 
@@ -3392,6 +3395,7 @@ public static class TbStrings
         [CommandPalettePlaceholder] = "Type a command or search",
         [CommandPaletteNoResults] = "No matching commands",
         [CommandPaletteResults] = "Results: {0}",
+        [CommandPaletteSearchFailed] = "Couldn't load search results.",
         [CommandPaletteShortcut] = "Search commands",
         [HotkeysHelpTitle] = "Keyboard shortcuts",
         [HotkeysHelpShow] = "Show keyboard shortcuts",

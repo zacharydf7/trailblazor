@@ -15,10 +15,19 @@ Familiar apps: VS Code's command palette, GitHub's and Linear's Ctrl+K search, S
 - [x] Down and Up move the active command, skip disabled ones and wrap at the ends. `CommandPaletteTests.Keys_ShouldSkipADisabledCommandAndWrapAround_WhenTheArrowsMovePastIt`
 - [x] Enter runs the active command, closes the palette and returns focus to where it was. `CommandPaletteTests.Keys_ShouldMoveTheActiveCommandAndRunIt_WhenTheArrowsAndEnterArePressed`
 - [x] Keys typed after the shortcut and before the search box has focus, which takes a few round trips on a slow link, go into the box once it does, Backspace and Enter included. A pointer press, Escape or five seconds without the box getting focus drops them. `SlowLinkCommandPaletteTests.Shortcut_ShouldPutTheKeysTypedWhileItOpensInTheSearch_WhenTheyComeBeforeTheSearchHasFocus`, `command-palette.js`
-- [x] Enter pressed while the results are still for an earlier search waits for them, then runs the best match for everything typed. Typing or an arrow key meanwhile drops that Enter. `SlowLinkCommandPaletteTests.Enter_ShouldRunTheBestMatchForEverythingTyped_WhenTheResultsAreStillForAnEarlierSearch`, `SlowLinkCommandPaletteTests.Enter_ShouldRunNothing_WhenMoreIsTypedBeforeTheResultsCatchUp`, `command-palette.js`
+- [x] Enter pressed while the results are still for an earlier search waits for them, then runs the best match for everything typed. Typing or an arrow key meanwhile drops that Enter, and moving the pointer over the list doesn't change what it runs. `SlowLinkCommandPaletteTests.Enter_ShouldRunTheBestMatchForEverythingTyped_WhenTheResultsAreStillForAnEarlierSearch`, `SlowLinkCommandPaletteTests.Enter_ShouldRunNothing_WhenMoreIsTypedBeforeTheResultsCatchUp`, `CommandPaletteTests.Enter_ShouldRunTheFirstResultForEverythingTyped_WhenPressedBeforeTheAppsSearchFinishes`, `command-palette.js`
+- [x] Enter runs the best match in `Items` without waiting for the app's `Search`, since it comes first in the list. With no match in `Items`, it waits for the results and runs the first. `CommandPaletteTests.Enter_ShouldRunAMatchingCommandAtOnce_WhenTheAppsSearchIsStillRunning`, `CommandPaletteTests.Enter_ShouldRunTheFirstResultForEverythingTyped_WhenPressedBeforeTheAppsSearchFinishes`
 - [x] Escape closes the palette without running anything and returns focus. `CommandPaletteTests.Escape_ShouldCloseThePaletteAndReturnFocus_WhenPressedInTheSearch`
 - [x] Enter goes to an input method while it composes text, not to the list. `command-palette.js`
 - [x] Home and End stay with the search box's text. `command-palette.js`
+
+## Search
+
+- [x] The results of the app's `Search` show after the matching `Items`, unfiltered and in the order given, and a result whose group already shows joins the end of it. The matched letters are marked in both. `TbCommandPaletteSearchTests.Search_ShouldAddItsResultsAfterTheMatchingItemsAsGiven_WhenTheUserTypes`
+- [x] `Items` are filtered with every key, and `Search` runs once typing pauses for `DebounceDelay`. Until its results are in, the list is `aria-busy`, says "Searching…" under its commands and keeps the earlier search's results. `TbCommandPaletteSearchTests.Search_ShouldRunOnceTypingPausesWithTheItemsFilteredMeanwhile_WhenGivenADelay`, `TbCommandPaletteSearchTests.Search_ShouldDropTheOneBeforeAndKeepItsEarlierResults_WhenMoreIsTyped`
+- [x] The command the user moved to, by key or pointer, stays active as the results come in. `CommandPaletteTests.ActiveCommand_ShouldStayActive_WhenTheResultsOfTheAppsSearchComeIn`
+- [x] A failed search shows and reads its message under the matching commands and raises `OnSearchFailed`, and typing again searches again. `TbCommandPaletteSearchTests.Search_ShouldSayItFailedUnderTheMatchingItemsAndRaiseOnSearchFailed_WhenItThrows`
+- [x] Typing again, clearing the box, choosing a command and closing the palette each cancel the running search. `TbCommandPaletteSearchTests.Search_ShouldDropTheOneBeforeAndKeepItsEarlierResults_WhenMoreIsTyped`, `TbCommandPaletteSearchTests.Search_ShouldStopAndShowEveryCommand_WhenTheTextIsClearedMeanwhile`, `TbCommandPaletteSearchTests.Search_ShouldBeCanceledAndForgotten_WhenACommandIsChosenMeanwhile`, `TbCommandPalette.cs`
 
 ## Pointer
 
@@ -42,6 +51,11 @@ Familiar apps: VS Code's command palette, GitHub's and Linear's Ctrl+K search, S
 - [x] In forced colors, the active command keeps its outline. `CommandPaletteTests.ActiveCommand_ShouldKeepItsOutline_WhenColorsAreForced`
 - [x] With reduced motion, nothing on it moves: its transitions and animations take no time, apart from an animation that only fades. `ReducedMotionTests.Example_ShouldHaveNoMotion_WhenMotionIsReduced`, `AccessibilityStatusTests.Stylesheet_ShouldOverrideEveryOtherDuration_WhenMotionIsReduced`
 - [x] When nothing matches, the message describes the list instead of being an option, so screen readers don't hear a disabled option and a test counting options gets none. `TbCommandPaletteTests.Input_ShouldAnnounceOnlyANewCountAndShowWhenNothingMatches_WhenTheUserTypes`
+- [x] With the app's `Search`, a new number of results is read out once they're all in, and a search still running after half a second says "Searching…". After the box is cleared or the palette is opened again, the number is read out even if it's the same as before. `TbCommandPaletteSearchTests.Search_ShouldReadOutItsCountAgain_WhenTheTextWasClearedOrThePaletteClosedSince`, `TbCommandPaletteSearchTests.Search_ShouldSaySearching_WhenItTakesLongerThanHalfASecond`
+
+## Telemetry
+
+- [x] With a `TelemetryName`, a search records how long it took, and one that fails is counted and logged, without what was typed. `LoadDurationTests.CommandPalette_ShouldRecordHowLongItsSearchTook_WhenTheUserTypes`, `LoadFailureTests.CommandPalette_ShouldLogAWarningAndCountTheFailure_WhenItsSearchThrows`
 
 ## Testing helpers
 

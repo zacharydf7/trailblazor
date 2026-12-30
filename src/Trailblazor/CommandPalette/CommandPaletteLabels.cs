@@ -12,6 +12,15 @@ public sealed record CommandPaletteLabels
     /// app's text for <see cref="TbStrings.CommandPaletteResults"/>.</summary>
     public string? Results { get; init; }
 
+    /// <summary>Shown under the matching commands while a <c>Search</c> runs, and said politely when one is still
+    /// running after half a second. Leave it null for the app's text for <see
+    /// cref="TbStrings.AutocompleteSearching"/>.</summary>
+    public string? Searching { get; init; }
+
+    /// <summary>Shown under the matching commands, and read out, when a <c>Search</c> fails. Leave it null for the
+    /// app's text for <see cref="TbStrings.CommandPaletteSearchFailed"/>.</summary>
+    public string? SearchFailed { get; init; }
+
     /// <summary>Describes the shortcut in a <see cref="TbHotkeysHelp"/>. Leave it null for the app's text for
     /// <see cref="TbStrings.CommandPaletteShortcut"/>.</summary>
     public string? Shortcut { get; init; }

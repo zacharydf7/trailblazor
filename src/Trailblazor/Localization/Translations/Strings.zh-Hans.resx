@@ -380,6 +380,9 @@
   <data name="CommandPalette.Results" xml:space="preserve">
     <value>结果：{0}</value>
   </data>
+  <data name="CommandPalette.SearchFailed" xml:space="preserve">
+    <value>无法加载搜索结果。</value>
+  </data>
   <data name="CommandPalette.Shortcut" xml:space="preserve">
     <value>搜索命令</value>
   </data>

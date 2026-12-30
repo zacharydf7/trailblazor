@@ -59,11 +59,12 @@ public sealed class TbCommandPaletteLocator(ILocator scope, string? name)
     }
 
     /// <summary>Types this text in the open palette's search box, as the user does, and waits until the results are
-    /// for it.</summary>
+    /// for it, those of the palette's <c>Search</c> included.</summary>
     public async Task SearchAsync(string text)
     {
         await Search.FillAsync(text);
         await Assertions.Expect(Listbox).ToHaveAttributeAsync("data-query", text);
+        await Assertions.Expect(Listbox).Not.ToHaveAttributeAsync("aria-busy", "true");
     }
 
     /// <summary>The names of the commands the open palette shows, in order: each one's text, or with an

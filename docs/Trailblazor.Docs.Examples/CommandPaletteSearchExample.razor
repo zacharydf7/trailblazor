@@ -1,0 +1,47 @@
+@* The page's first palette has Ctrl+K, so this one opens from its button alone. *@
+<TbStack Gap="2" Align="Align.Start">
+    <TbCheckbox Label="Make the next search fail" @bind-Value="_failNext" />
+    <TbButton Variant="Variant.Outlined" OnClick="() => _open = true">Find an order</TbButton>
+    <TbText>@(_opened is null ? "Nothing opened yet." : $"Opened: {_opened}.")</TbText>
+    <TbText>Failed searches: @_failures</TbText>
+</TbStack>
+<TbCommandPalette TItem="Entry" Items="Commands" Search="FindOrdersAsync" @bind-Open="_open" Shortcut="@null"
+                  DebounceDelay="TimeSpan.FromMilliseconds(300)" Label="Find an order"
+                  Placeholder="Try a name, such as Rivera" ItemText="entry => entry.Name"
+                  ItemGroup="entry => entry.Group" ItemDescription="entry => entry.Detail" Labels="Words"
+                  OnChoose="entry => _opened = entry.Name" OnSearchFailed="() => _failures++" />
+
+@code {
+    private static readonly CommandPaletteLabels Words = new() { NoResults = "No matching commands or orders" };
+
+    private static readonly Entry[] Commands =
+        [new("New order", "Actions"), new("Return an order", "Actions"), new("Order settings", "Pages")];
+
+    private static readonly Entry[] Orders =
+    [
+        new("Order 1042", "Orders", "Maya Rivera, 3 items"),
+        new("Order 1043", "Orders", "Sam Rivera, 1 item"),
+        new("Order 1044", "Orders", "Priya Shah, 2 items"),
+        new("Order 1045", "Orders", "Leo Martin, 6 items"),
+    ];
+
+    private bool _open;
+    private bool _failNext;
+    private int _failures;
+    private string? _opened;
+
+    // A slow stand-in for a server, which searches the customers' names too and throws when the box is checked.
+    private async Task<IEnumerable<Entry>> FindOrdersAsync(string text, CancellationToken token)
+    {
+        await Task.Delay(600, token);
+        if (_failNext)
+        {
+            _failNext = false;
+            throw new InvalidOperationException("The order service didn't answer.");
+        }
+
+        return Orders.Where(order => $"{order.Name} {order.Detail}".Contains(text, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private sealed record Entry(string Name, string Group, string? Detail = null);
+}

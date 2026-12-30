@@ -293,6 +293,8 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 - `TbPdfViewer` has a find bar, opened from its toolbar's new Find in document button, with Ctrl+F (Cmd+F) while focus is in the viewer, or by your code with `SearchOpen`. `ShowSearch="false"` leaves out the button, the bar and the shortcut, for an app with a search of its own. `PdfViewerShortcuts.Search` changes the key, so an app that gave Mod+F to another of the viewer's shortcuts must change one of the two. With a `TelemetryName`, each search from the bar counts as `search` (#1172).
 - `focus()` on a `<tb-pdf-viewer>` element moves focus to its scrolling area, where it used to do nothing (#1172).
 - A `TbHotkey` pressed in a text field with `UpdateDelay` runs after the field's value has updated. It used to run first, so its handler saw the old value (#1172).
+- `TbCommandPalette` takes a `Search`, with `DebounceDelay` and `OnSearchFailed`, which finds customers, orders or anything else on a server as the user types. Its results show after the matching `Items` (#1180).
+- When `Items` changes in an open `TbCommandPalette`, the command the user moved to stays active if the change is below it in the list. The first command used to turn active instead (#1180).
 
 #### 2026-12-31
 

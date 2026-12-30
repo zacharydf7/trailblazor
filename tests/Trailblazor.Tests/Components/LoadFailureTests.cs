@@ -182,6 +182,20 @@ public class LoadFailureTests : BunitContext
     }
 
     [Fact]
+    public async Task CommandPalette_ShouldLogAWarningAndCountTheFailure_WhenItsSearchThrows()
+    {
+        var cut = Render<TbCommandPalette<string>>(parameters => parameters.Add(palette => palette.Items, [])
+            .Add(palette => palette.Open, true).Add(palette => palette.TelemetryName, "app-commands")
+            .Add(palette => palette.DebounceDelay, TimeSpan.Zero)
+            .Add(palette => palette.Search, (_, _) => throw new IOException("Down")));
+
+        await cut.Tb().CommandPalette().SearchAsync("1042");
+
+        AssertFailed("Trailblazor.TbCommandPalette", "TbCommandPalette app-commands failed to search.", "app-commands",
+            "search");
+    }
+
+    [Fact]
     public async Task MentionInput_ShouldLogAWarningAndCountTheFailure_WhenItsSearchThrows()
     {
         var cut = Render<TbMentionInput>(parameters => parameters.Add(field => field.Label, "Comment")

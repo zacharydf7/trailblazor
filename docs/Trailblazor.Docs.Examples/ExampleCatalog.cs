@@ -18960,6 +18960,7 @@ public static class ExampleCatalog
             [
                 "Use it to reach any action or page by name from the keyboard, in an app with more of them than its "
                     + "menus show at once.",
+                "With `Search`, it also finds records on a server, such as customers and orders.",
             ],
             WhenNotToUse =
             [
@@ -18980,6 +18981,16 @@ public static class ExampleCatalog
                     + "`ItemDescription` adds a line under its name. Here each command opens this page with its name "
                     + "in the query, and the line below says which. A second palette on a page needs its own "
                     + "`Shortcut`, or none, as here.", typeof(CommandPalettePagesExample)),
+                new("search", "Search a server", "`Search` finds more as the user types, such as customers and orders. "
+                    + "Its results show after the matching `Items`, and here each order also matches its customer's "
+                    + "name. Type `order` to see both.\n\n"
+                    + "- `Items` are filtered at once. `Search` runs once typing pauses for `DebounceDelay`, 200 "
+                    + "milliseconds by default.\n"
+                    + "- The palette shows every result, so return only the best few. They keep the order `Search` "
+                    + "gives them, and one whose `ItemGroup` already shows joins the end of that group.\n"
+                    + "- When a search fails, the list says so and `OnSearchFailed` gets the exception. Typing again "
+                    + "searches again.\n"
+                    + "- An empty search box shows `Items` alone.", typeof(CommandPaletteSearchExample)),
                 new("own-rows", "Your own rows", "`ItemTemplate` draws each command in place of its icon, name, "
                     + "description and shortcut, here each ranger with an avatar and a station. The search still "
                     + "matches `ItemText`, but the matched letters aren't marked in the template's text.",
@@ -18996,7 +19007,9 @@ public static class ExampleCatalog
                 new(["Down", "Up"], "Moves to the next or previous command, wrapping around and skipping disabled "
                     + "ones; focus stays in the search box.") { When = "In the search box" },
                 new(["Enter"], "Runs the active command. While the results are still for an earlier search, it "
-                    + "waits for them, then runs the best match for everything typed.") { When = "In the search box" },
+                    + "waits for them, then runs the best match for everything typed. The best match in `Items` comes "
+                    + "first in the list, so Enter runs it without waiting for `Search`.")
+                    { When = "In the search box" },
                 new(["Escape"], "Closes the palette and returns focus to where it was, as a press outside does. Both "
                     + "work even when the app turns them off for its dialogs, since the palette has no close button.")
                     { When = "In the palette" },
@@ -19008,13 +19021,17 @@ public static class ExampleCatalog
                     + "`aria-activedescendant`.",
                 "The results are a `listbox` of `option`s, with a `group` for each heading. A disabled command has "
                     + "`aria-disabled`.",
-                "`Labels` replaces the message shown when nothing matches, the count read out as results change "
-                    + "(with `{0}` for the number) and the shortcut's description in a `TbHotkeysHelp`.",
+                "`Labels` replaces the words the palette shows and reads out:\n"
+                    + "- The messages shown when nothing matches, while a `Search` runs and when one fails.\n"
+                    + "- The count read out as results change, with `{0}` for the number.\n"
+                    + "- The shortcut's description in a `TbHotkeysHelp`.",
             ],
             Announcements =
             [
                 "As the user types, the number of results is read out, such as \"Results: 2\", whenever it changes.",
                 "When nothing matches, \"No matching commands\" shows and is read out.",
+                "With `Search`, a new number is read out only once its results are in. A search still running after half a "
+                    + "second says \"Searching…\", and one that fails says \"Couldn't load search results.\"",
             ],
             Accessibility =
             [
@@ -19023,6 +19040,8 @@ public static class ExampleCatalog
                     + "`aria-describedby`, so the list isn't read as one dimmed option.",
                 "The matched letters are bold, so they show without relying on color.",
                 "Moving the pointer onto a command makes it the active one, as the arrow keys would.",
+                "While a `Search` runs, the list is `aria-busy`. The command the user moved to stays active as the "
+                    + "results come in.",
             ],
             AppDuties =
             [
@@ -19044,12 +19063,13 @@ public static class ExampleCatalog
                 new("listbox", "The results."),
                 new("group", "The commands under one heading."),
                 new("group-heading", "A group's heading."),
-                new("option", "One command. With an `ItemTemplate`, `data-text` holds its `ItemText`."),
+                new("option", "One command. With an `ItemTemplate`, `data-text` holds its `ItemText`. One that "
+                    + "`Search` found has `data-searched`."),
                 new("label", "A command's name, with the matched letters in `mark`s."),
                 new("description", "The line under a command's name."),
                 new("shortcut", "The keys shown beside a command."),
-                new("status", "The message shown when nothing matches. "
-                    + "It describes the list instead of being one of its options."),
+                new("status", "The message shown under the commands while a `Search` runs or once it failed, and "
+                    + "when nothing matches. It describes the list instead of being one of its options."),
             ],
             Scenario = new("commands", "it opens the palette as its shortcut does, finds a command by one of its "
                 + "keywords, runs it, and checks what the app ran."),
@@ -19057,15 +19077,19 @@ public static class ExampleCatalog
             [
                 "`page.Tb().CommandPalette().OpenAsync()` presses the palette's shortcut to open it, and returns once "
                     + "your `OpenChanged` has finished, which its hotkey counts in `data-commits`.",
-                "`SearchAsync(\"trail\")` and `ChooseAsync(\"New trail\")` wait for the results and for `OnChoose`.",
+                "`SearchAsync(\"trail\")` waits for the results, including those of the palette's `Search`, and "
+                    + "`ChooseAsync(\"New trail\")` waits for `OnChoose`.",
                 "With an `ItemTemplate`, `ChooseAsync` finds a command by its `ItemText` or by everything the template "
                     + "shows.",
                 "Once the shortcut works, a script can type and press Enter straight after it: the palette keeps "
                     + "letters, Backspace and Enter until its search box has focus, and Enter waits for the results. "
                     + "Wait for the box's focus, as `OpenAsync` does, before pressing Down or Up.",
-                "In bUnit, `cut.Tb().CommandPalette()` has the same `OpenAsync`, `SearchAsync` and `ChooseAsync`.",
+                "In bUnit, `cut.Tb().CommandPalette()` has the same `OpenAsync`, `SearchAsync` and `ChooseAsync`. "
+                    + "With a `FakeTimeProvider` and a `Search`, set `DebounceDelay` to zero. Or call `SearchAsync` "
+                    + "without awaiting it, advance the clock by the delay, then await the task it returned.",
                 "Without the helpers, wait until `[data-command-palette] [data-part=hotkey]` has `data-ready` set to "
-                    + "its shortcut, such as `Mod+K`, then press `ControlOrMeta+K`, or click the app's own button.",
+                    + "its shortcut, such as `Mod+K`, then press `ControlOrMeta+K`, or click the app's own button. After "
+                    + "typing, wait for the `listbox`'s `data-query` to hold the text and for its `aria-busy` to clear.",
                 "Each `option`'s text includes its shortcut's keys, so match its `.tb-command-palette__text > "
                     + "[data-part=label]` for the name alone.",
             ],
@@ -19074,6 +19098,11 @@ public static class ExampleCatalog
                 "With a `TelemetryName`, such as `\"app-commands\"`, it counts `trailblazor.control.shown` as it "
                     + "first renders, and `trailblazor.control.used` with the action `choose` and the input `pointer` "
                     + "or `keyboard` each time the user runs a command. Which command is never recorded.",
+                "A `Search` that fails is counted in `trailblazor.control.failed`, with the action `search`, when the "
+                    + "palette has a `TelemetryName`, and logged as a warning either way. With a `TelemetryName`, "
+                    + "each search, failed or not, runs in a span from the `Trailblazor` source (see "
+                    + "[tracing](guides/telemetry#tracing)), and how long it took is recorded in "
+                    + "`trailblazor.load.duration` with the action `search`.",
             ],
         },
         new("hotkeys", "Hotkeys", ExampleCategory.Actions,
