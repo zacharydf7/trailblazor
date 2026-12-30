@@ -26,16 +26,28 @@ Trailblazor.TbInPlaceEditor<TValue>.Editing.get -> bool
 Trailblazor.TbInPlaceEditor<TValue>.Editing.set -> void
 Trailblazor.TbInPlaceEditor<TValue>.EditingChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
 Trailblazor.TbInPlaceEditor<TValue>.EditingChanged.set -> void
+Trailblazor.TbListBox<TValue>.ItemKeywords.get -> System.Func<TValue, System.Collections.Generic.IEnumerable<string!>!>?
+Trailblazor.TbListBox<TValue>.ItemKeywords.set -> void
 Trailblazor.TbMarkdownEditor.End.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbMarkdownEditor.End.set -> void
+Trailblazor.TbMultiListBox<TItem>.ItemKeywords.get -> System.Func<TItem, System.Collections.Generic.IEnumerable<string!>!>?
+Trailblazor.TbMultiListBox<TItem>.ItemKeywords.set -> void
+Trailblazor.TbMultiSelect<TItem>.ItemKeywords.get -> System.Func<TItem, System.Collections.Generic.IEnumerable<string!>!>?
+Trailblazor.TbMultiSelect<TItem>.ItemKeywords.set -> void
+Trailblazor.TbOption<TValue>.Keywords.get -> System.Collections.Generic.IEnumerable<string!>?
+Trailblazor.TbOption<TValue>.Keywords.set -> void
 Trailblazor.TbScheduler<TEvent>.PrerenderJson.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<TEvent>?
 Trailblazor.TbScheduler<TEvent>.PrerenderJson.set -> void
 Trailblazor.TbScheduler<TEvent>.PrerenderKey.get -> string?
 Trailblazor.TbScheduler<TEvent>.PrerenderKey.set -> void
+Trailblazor.TbSelect<TValue>.ItemKeywords.get -> System.Func<TValue, System.Collections.Generic.IEnumerable<string!>!>?
+Trailblazor.TbSelect<TValue>.ItemKeywords.set -> void
 Trailblazor.TbSplitterPane.MaxPixels.get -> double?
 Trailblazor.TbSplitterPane.MaxPixels.set -> void
 Trailblazor.TbSplitterPane.MinPixels.get -> double?
 Trailblazor.TbSplitterPane.MinPixels.set -> void
+Trailblazor.TbTransferList<TItem>.ItemKeywords.get -> System.Func<TItem, System.Collections.Generic.IEnumerable<string!>!>?
+Trailblazor.TbTransferList<TItem>.ItemKeywords.set -> void
 Trailblazor.TbTransferList<TItem>.Reorderable.get -> bool
 Trailblazor.TbTransferList<TItem>.Reorderable.set -> void
 Trailblazor.TransferListLabels.MoveDown.get -> string?

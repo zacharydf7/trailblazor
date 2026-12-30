@@ -20,6 +20,20 @@ public class ListBoxFilterTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Filter_ShouldFindAnOptionByItsKeywords_WhenTyped(string browser)
+    {
+        var page = await OpenFilterAsync(browser);
+        var region = page.GetByRole(AriaRole.Listbox, new() { Name = "Region" });
+
+        await FilterOf(region).FillAsync("SÁWMILL");
+        await Expect(region.GetByRole(AriaRole.Option)).ToHaveTextAsync(["Cedar Flats"]);
+
+        // Text that would only match from one keyword into the next.
+        await FilterOf(region).FillAsync("12 old");
+        await Expect(region.GetByRole(AriaRole.Option)).ToHaveCountAsync(0);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Filter_ShouldReadOutHowManyOptionsMatch_WhenTheNumberChanges(string browser)
     {
         var page = await OpenFilterAsync(browser);

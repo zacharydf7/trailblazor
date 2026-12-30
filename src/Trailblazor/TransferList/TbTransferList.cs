@@ -35,6 +35,12 @@ public partial class TbTransferList<[DynamicallyAccessedMembers(DynamicallyAcces
     [Parameter]
     public Func<TItem, string>? ItemText { get; set; }
 
+    /// <summary>Other words the filter boxes find an item by, such as a code or an old name. They match as the item's
+    /// text does, but aren't shown, and type-ahead and screen readers leave them out. An item found by one keeps its
+    /// place in its list.</summary>
+    [Parameter]
+    public Func<TItem, IEnumerable<string>>? ItemKeywords { get; set; }
+
     /// <summary>Decides whether two items are the same, such as entities matched by id, so a chosen item loaded again
     /// still matches its item. Defaults to the items' own equality.</summary>
     [Parameter]
@@ -44,8 +50,8 @@ public partial class TbTransferList<[DynamicallyAccessedMembers(DynamicallyAcces
         SameItems(value, other, Comparer)
             && (!Reorderable || value is null || value.SequenceEqual(other!, Comparer));
 
-    /// <summary>Adds a filter box above each list; the list then shows only the items whose text contains what's
-    /// typed. Moving every item moves only the ones shown.</summary>
+    /// <summary>Adds a filter box above each list; the list then shows only the items whose text or
+    /// <see cref="ItemKeywords"/> contain what's typed. Moving every item moves only the ones shown.</summary>
     [Parameter]
     public bool Filterable { get; set; }
 
@@ -110,7 +116,8 @@ public partial class TbTransferList<[DynamicallyAccessedMembers(DynamicallyAcces
         ?? "";
 
     private IEnumerable<TItem> Matching(IEnumerable<TItem> items, string filter) => string.IsNullOrWhiteSpace(filter)
-        ? items : items.Where(item => TextFold.Contains(TextOf(item), filter.Trim()));
+        ? items : items.Where(item => TextFold.Contains(
+            $"{TextOf(item)}\n{ItemOption.KeywordsOf(ItemKeywords?.Invoke(item))}", filter.Trim()));
 
     private static string Format(string format, params object?[] args) =>
         string.Format(CultureInfo.CurrentCulture, format, args);

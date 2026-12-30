@@ -458,6 +458,21 @@ public class TbMultiSelectSearchTests : BunitContext
     }
 
     [Fact]
+    public async Task NewItem_ShouldNotSayNoMatches_WhenTheTypedTextIsInAKeyword()
+    {
+        var cut = Render<TbMultiSelect<string>>(parameters => parameters.Add(select => select.Label, "Tags")
+            .Add(select => select.Items, ["Hiking"]).Add(select => select.ItemKeywords, _ => ["walk"])
+            .Add(select => select.NewItem, text => text));
+        var select = cut.Tb().Select("Tags");
+
+        await select.SearchAsync("walk");
+
+        Assert.Equal(["Hiking", "Add “walk”"], select.Options);
+        Assert.DoesNotContain(Services.GetRequiredService<FakeAnnouncer>().Polite,
+            said => said.StartsWith("No matches", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task NewItem_ShouldAddTheTypedText_WhenItReachedTheServerBeforeTheListSaidItOpened()
     {
         var cut = Render<TbMultiSelect<string>>(parameters => parameters.Add(select => select.Label, "Tags")

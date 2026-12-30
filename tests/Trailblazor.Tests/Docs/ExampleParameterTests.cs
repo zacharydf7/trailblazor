@@ -142,6 +142,9 @@ public partial class ExampleParameterTests
             + "can't show.",
         ["TbLineSeries.ShowValues"] = "Works as on the bar and area series, which the Values on marks and Areas "
             + "sections show.",
+        ["TbMultiListBox.ItemKeywords"] = "Works as the list box's, which its Filter section shows.",
+        ["TbMultiSelect.ItemKeywords"] = "Works as the select's, which its Finding options by other words section "
+            + "shows.",
         ["TbMultiTreeSelect.CascadeChecks"] = "Works as the tree view's, which its Independent checks section shows.",
         ["TbRibbon.ActiveIndex"] = "Works as the tabs' `@bind-ActiveIndex`, which the tabs page shows.",
         ["TbRibbon.ActiveIndexChanged"] = "Works as the tabs' `@bind-ActiveIndex`, which the tabs page shows.",

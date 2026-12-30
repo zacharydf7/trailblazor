@@ -208,7 +208,8 @@
     {
         var chosen = IsChosen(option.Value);
         return @<div @attributes="option.Attributes" @key="option.Id" id="@option.Id" role="option"
-                     data-text="@option.Text" aria-label="@option.Name" aria-describedby="@option.DescribedBy"
+                     data-text="@option.Text" data-keywords="@option.Keywords"
+                     aria-label="@option.Name" aria-describedby="@option.DescribedBy"
                      aria-selected="@(chosen ? "true" : "false")"
                      aria-disabled="@(option.Disabled || Blocks(option.Value) ? "true" : null)"
                      data-index="@index" aria-posinset="@(index + 1)"

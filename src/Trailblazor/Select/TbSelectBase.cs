@@ -98,8 +98,8 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
     [Parameter]
     public bool Clearable { get; set; }
 
-    /// <summary>Puts a text box above the options that narrows them to those containing what is typed, for long
-    /// lists. The options are all on the page; to search a server as the user types, use
+    /// <summary>Puts a text box above the options that narrows them to those whose text or keywords contain what is
+    /// typed, for long lists. The options are all on the page; to search a server as the user types, use
     /// <see cref="TbAutocomplete{TValue}"/>, or <c>Search</c> on a <see cref="TbMultiSelect{TItem}"/>.</summary>
     [Parameter]
     public bool Filterable { get; set; }
@@ -219,9 +219,9 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
 
     private protected virtual Task OnListToggledAsync(bool open) => Task.CompletedTask;
 
-    // Whether an option's text contains this text, ignoring case and accents, as the browser's filter matches it.
-    private protected bool AnyOptionContains(string text) =>
-        _options.Any(option => TextFold.Contains(option.PlainText ?? option.Name ?? "", text));
+    // Whether an option's text or keywords contain this text, ignoring case and accents, as the browser's filter does.
+    private protected bool AnyOptionContains(string text) => _options.Any(option =>
+        TextFold.Contains($"{option.PlainText ?? option.Name}\n{option.Keywords}", text));
 
     // Whether an option, or a chosen value the field names, has this text, ignoring case.
     private protected bool HasOptionNamed(string text) => _options.Concat(SelectedOptions).Any(option =>
@@ -418,7 +418,7 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
 
         var query = TextFold.Fold(_query);
         _shown = _itemOptions.Where(option => query == ""
-                || TextFold.Fold(option.Text).Contains(query, StringComparison.Ordinal))
+                || TextFold.Fold($"{option.Text}\n{option.Keywords}").Contains(query, StringComparison.Ordinal))
             .Select((option, index) => new ShownOption(index, option)).ToList();
         // A heading is a row of its own, so the virtualizer counts it as it places the rows.
         _rows = [.. _shown.GroupBy(shown => shown.Option.Group).SelectMany(run => run.Key is null

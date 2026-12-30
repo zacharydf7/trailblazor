@@ -256,6 +256,65 @@ public class SelectItemsTests : BunitContext
         Assert.Equal(("11", "150"), (filtered, cut.Find("[role=listbox]").GetAttribute("data-count")));
     }
 
+    [Theory, InlineData(3), InlineData(150)]
+    public async Task SearchAsync_ShouldFindAnItemByItsKeywordsInItsPlace_WhenGivenItemKeywords(int count)
+    {
+        var cut = Render<TbSelect<int>>(parameters => parameters.Add(select => select.Label, "Trail")
+            .Add(select => select.Filterable, true).Add(select => select.Items, Enumerable.Range(1, count).ToList())
+            .Add(select => select.ItemText, id => $"Trail {id}")
+            .Add(select => select.ItemKeywords, id => id == 1 ? ["R-41", $"Old tráil {count}"] : []));
+        var select = cut.Tb().Select("Trail");
+
+        await select.SearchAsync($"TRAIL {count}");
+        var found = select.Options;
+        await select.SearchAsync("41old");
+
+        Assert.Equal(["Trail 1", $"Trail {count}"], found);
+        Assert.Empty(select.Options);
+    }
+
+    [Fact]
+    public async Task SearchAsync_ShouldLeaveOutTheReasonAnOptionIsOff_WhenTheOptionHasNoText()
+    {
+        var cut = Render<TbSelect<string>>(parameters => parameters.Add(select => select.Label, "Size")
+            .Add(select => select.Filterable, true).AddChildContent<TbOption<string>>(option => option
+                .Add(o => o.Value, "L").Add(o => o.Disabled, true).Add(o => o.DisabledReason, "Sold out.")
+                .AddChildContent("Large")));
+        var select = cut.Tb().Select("Size");
+
+        await select.SearchAsync("sold");
+        var byReason = select.Options;
+        await select.SearchAsync("large");
+
+        Assert.Empty(byReason);
+        Assert.Equal(["Large"], select.Options);
+    }
+
+    [Fact]
+    public async Task SearchAsync_ShouldFindAnOptionByItsNewKeywords_WhenTheyChange()
+    {
+        string[] keywords = ["torch"];
+        var cut = Render<TbMultiSelect<string>>(parameters => parameters.Add(select => select.Label, "Gear")
+            .Add(select => select.Filterable, true)
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<TbOption<string>>(0);
+                builder.AddComponentParameter(1, nameof(TbOption<string>.Value), "Headlamp");
+                builder.AddComponentParameter(2, nameof(TbOption<string>.Keywords), keywords);
+                builder.CloseComponent();
+            }));
+        keywords = ["flashlight"];
+        cut.Render();
+        var select = cut.Tb().Select("Gear");
+
+        await select.SearchAsync("torch");
+        var gone = select.Options;
+        await select.SearchAsync("flash");
+
+        Assert.Empty(gone);
+        Assert.Equal(["Headlamp"], select.Options);
+    }
+
     [Fact]
     public async Task OpenAsync_ShouldShowEveryOptionAgain_WhenAChoiceClosedTheFilteredList()
     {

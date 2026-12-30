@@ -29,6 +29,12 @@ public class TbSelect<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes
     [Parameter]
     public Func<TValue, string>? ItemText { get; set; }
 
+    /// <summary>Other words that find an item in a <c>Filterable</c> list, such as a code or an old name. They match as
+    /// the item's text does, but aren't shown, and type-ahead and screen readers leave them out. An item found by one
+    /// keeps its place in the list.</summary>
+    [Parameter]
+    public Func<TValue, IEnumerable<string>>? ItemKeywords { get; set; }
+
     /// <summary>Shows an item in the list and, once chosen, in the select, in place of its text. The text still names
     /// the item for screen readers and type-ahead. Give the text any words the template adds, such as a count, so screen
     /// reader and voice control users get them too.</summary>
@@ -67,7 +73,7 @@ public class TbSelect<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes
         ChosenText is { } text && value is TValue chosen ? text(chosen) : null;
 
     private protected override void UseItems() => UseItems(new ItemSource<TValue>(Items, ItemText, ItemTemplate,
-        ItemDisabled, ItemDisabledReason, ItemGroup, ItemAttributes));
+        ItemDisabled, ItemDisabledReason, ItemGroup, ItemAttributes, ItemKeywords));
 
     private protected override bool Multiple => false;
 

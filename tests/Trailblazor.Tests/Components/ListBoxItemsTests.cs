@@ -56,6 +56,18 @@ public class ListBoxItemsTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldPutEachItemsKeywordsOnItsOptionForTheFilter_WhenGivenItemKeywords()
+    {
+        var one = Render<TbListBox<Trail>>(parameters => parameters.Add(list => list.Label, "Trail")
+            .Add(list => list.Items, Trails).Add(list => list.ItemKeywords, trail => [trail.Level, "Path"]));
+        var several = Render<TbMultiListBox<Trail>>(parameters => parameters.Add(list => list.Label, "Trails")
+            .Add(list => list.Items, Trails).Add(list => list.ItemKeywords, trail => [trail.Level, "Path"]));
+
+        Assert.All([one.FindAll("[role=option]"), several.FindAll("[role=option]")], options => Assert.Equal(
+            ["Hard\nPath", "Easy\nPath", "Easy\nPath"], options.Select(option => option.GetAttribute("data-keywords"))));
+    }
+
+    [Fact]
     public void Render_ShouldListEachGroupUnderItsName_WhenGivenItemGroup()
     {
         var cut = Render<TbListBox<Trail>>(parameters => parameters.Add(list => list.Label, "Trail")

@@ -103,7 +103,7 @@
     // An option made from Items: keep this markup in step with TbOption's.
     private RenderFragment ItemOptionView(ItemOption option) =>
         @<div @attributes="option.Attributes" @key="option.Id" id="@option.Id" role="option" data-text="@option.Text"
-              aria-label="@option.Name" aria-describedby="@option.DescribedBy"
+              data-keywords="@option.Keywords" aria-label="@option.Name" aria-describedby="@option.DescribedBy"
               aria-selected="@(IsChosen(option.Value) ? "true" : "false")"
               aria-disabled="@(option.Disabled ? "true" : null)" data-part="option"
               class="@ClassNames.Join("tb-select__option", option.Class)" @onclick="_chooseItem.For(option.Id)">

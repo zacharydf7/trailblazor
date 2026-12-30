@@ -45,4 +45,7 @@ internal interface ISelectOption
 
     // The text the option shows, or its Text when it shows content of its own; null when only that content says it.
     string? PlainText { get; }
+
+    // Other words the filter finds the option by, one to a line, or null.
+    string? Keywords { get; }
 }

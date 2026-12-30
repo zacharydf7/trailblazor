@@ -14464,6 +14464,16 @@ public static class ExampleCatalog
                     + "trails load once. Then remove a chip.", typeof(SelectReloadExample)),
                 new("filtering", "Filtering", "`Filterable` adds a box above the list. Matching ignores case and "
                     + "accents, and groups with no matches hide.", typeof(SelectFilterExample)),
+                new("keywords", "Finding options by other words", "`ItemKeywords` gives each of the `Items` other words "
+                    + "that find it in the `Filterable` box, such as a code or an old name, and `Keywords` does the same "
+                    + "on a `TbOption`. They match as an option's text does, and the options found keep their order. "
+                    + "The list doesn't show the keywords, and type-ahead and screen readers ignore them, so say in "
+                    + "`HelperText` what people can search by. A multi-select with `Search` doesn't use them, since "
+                    + "the search finds the options.\n\n"
+                    + "Type \"41\" in the first select's box to find Eagle Ridge, trail number 41, and \"mill\" to find "
+                    + "Mill Creek and Cedar Flats, once Sawmill Road. In the second's, type \"flashlight\" to find the "
+                    + "headlamp.",
+                    typeof(SelectKeywordsExample)),
                 new("search", "Searching a server", "`Search` on a `TbMultiSelect` finds the options for what is typed "
                     + "in the box above the list, such as people from a directory. It runs as the list opens when "
                     + "`MinCharacters` is 0, and once typing pauses for `DebounceDelay`, 200 milliseconds unless set. "
@@ -14566,7 +14576,9 @@ public static class ExampleCatalog
             WhenToUse =
             [
                 "To choose one option, or several, from a known list too long to show at once.",
-                "With `Filterable`, for a list long enough that the user would rather search it than scroll.",
+                "With `Filterable`, for a list long enough that the user would rather search it than scroll. With "
+                    + "[ItemKeywords](components/select#keywords), they can also find an option by a code or an old "
+                    + "name.",
                 "With `Search` on a `TbMultiSelect`, to choose several values from a server's results, such as people "
                     + "from a directory, and with `NewItem`, to add values the list lacks, such as a new category "
                     + "with an id of its own.",
@@ -15156,8 +15168,6 @@ public static class ExampleCatalog
             [
                 "Use it when the options come from a search as someone types, or when they may type a value that isn't "
                     + "in the list.",
-                "Use it for a list you already have when people may look for an item by something other than its "
-                    + "name, such as a code or an old name, with [ItemKeywords](components/autocomplete#keywords).",
                 "[Choosing a list field](guides/forms#choosing-a-list-field) compares it with the other fields that "
                     + "pick from a list.",
             ],
@@ -15198,8 +15208,8 @@ public static class ExampleCatalog
                     + "pick from a list you already have, use a [select](components/select#filtering) with "
                     + "`Filterable`, which shows an arrow and opens on a click even when it already has focus. "
                     + "Analyzer rule [TB011](guides/analyzers#rules) suggests one for an autocomplete given `Items` "
-                    + "and `OpenOnFocus` with no `Search`, `FreeText`, `OnTextChanged`, `Columns`, `ItemKeywords` "
-                    + "or `MinCharacters`, none of which a select has.",
+                    + "and `OpenOnFocus` with no `Search`, `FreeText`, `OnTextChanged`, `Columns` or "
+                    + "`MinCharacters`, none of which a select has.",
                     typeof(AutocompleteOrSelectExample)),
                 new("items", "A fixed list", "`Items` is a list you already have, filtered by what someone types, "
                     + "ignoring case and accents. A long suggestion widens the list. `ItemAttributes` adds attributes "
@@ -17585,8 +17595,9 @@ public static class ExampleCatalog
                     + "own. The label and helper text keep theirs, and the options scroll in the rest.",
                     typeof(ListBoxFillExample)),
                 new("filter", "Filter", "`Filterable` adds a box above the options that narrows them as people type, "
-                    + "ignoring case and accents. Down Arrow moves from the box into the list.",
-                    typeof(ListBoxFilterExample)),
+                    + "ignoring case and accents. Down Arrow moves from the box into the list. `ItemKeywords`, or "
+                    + "`Keywords` on a `TbOption`, adds other words that find an option, here each camp's code: type "
+                    + "\"QR\" to find Quarry Rim.", typeof(ListBoxFilterExample)),
                 new("sizes", "Sizes", "`Size` is `Small`, `Medium` or `Large`, and sets the options' height and text "
                     + "size. Each size follows the page's density, and an option is never shorter than 24 pixels.",
                     typeof(ListBoxSizeExample)),
@@ -17794,9 +17805,11 @@ public static class ExampleCatalog
                 new("move-items", "Moving items", "`Items` holds every item, and `@bind-Value` the chosen ones, which "
                     + "keep the order of `Items`. Mark items in a list, then move them with the button beside it, or "
                     + "move every item a list shows. Double-clicking an item moves it to the other list. "
-                    + "`ItemText` gives each item's text, `Labels` the lists' titles and the field's other words, and "
-                    + "`Filterable` a filter box above each list, which then shows only the items whose text contains "
-                    + "what's typed, ignoring case and accents.", typeof(TransferListExample)),
+                    + "`ItemText` gives each item's text, and `Labels` the lists' titles and the field's other "
+                    + "words.\n\n"
+                    + "`Filterable` adds a filter box above each list, which then shows only the items whose text "
+                    + "contains what's typed, ignoring case and accents. `ItemKeywords` adds other words that find an "
+                    + "item, here each hiker's trail name: type \"moss\" to find Avery.", typeof(TransferListExample)),
                 new("order", "Putting the chosen items in order", "With `Reorderable`, the chosen list shows the order "
                     + "of `Value`, and people can change it. Mark items, then press Move up or Move down beside the "
                     + "list, or Alt+Up or Alt+Down in the list, to move them one place.\n\n"

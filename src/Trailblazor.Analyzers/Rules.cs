@@ -74,9 +74,8 @@ internal static class Rules
         "Filterable fits better.", Usage, DiagnosticSeverity.Info, isEnabledByDefault: true,
         "An autocomplete is a text field that suggests: it shows no arrow, and a click on a field that already has " +
         "focus doesn't open its list. Given Items and OpenOnFocus with no Search, FreeText, OnTextChanged, " +
-        "Columns, ItemKeywords or MinCharacters, it's used to pick from a list the page already has. A TbSelect with " +
-        "Filterable does that with an arrow and a click that opens it, and narrows the list as someone types, just " +
-        "as the autocomplete does.", Guide + "tb011");
+        "Columns or MinCharacters, it's used to pick from a list the page already has. A TbSelect with Filterable " +
+        "does that with an arrow and a click that opens it, and narrows the list as someone types.", Guide + "tb011");
 
     public static readonly DiagnosticDescriptor ReferenceKeys = new("TB012",
         "A tree's items are their own keys and compare by reference", "{0}'s items are their own keys and compare " +

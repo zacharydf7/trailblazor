@@ -1,16 +1,16 @@
-<TbListBox @bind-Value="_camp" Label="Base camp" Filterable Rows="6" Style="max-inline-size: 24rem">
-    @foreach (var camp in Camps)
-    {
-        <TbOption Value="camp">@camp</TbOption>
-    }
-</TbListBox>
+<TbListBox TValue="Camp" Label="Base camp" Items="Camps" ItemText="camp => camp.Name" ItemKeywords="camp => [camp.Code]"
+           Filterable HelperText="Find a camp by its name or its code." Rows="6" @bind-Value="_camp"
+           Style="max-inline-size: 24rem" />
 
 @code {
-    private static readonly string[] Camps =
+    private static readonly Camp[] Camps =
     [
-        "Alder Grove", "Basalt Point", "Copper Basin", "Driftwood Bay", "Granite Pass", "Juniper Flat", "Quarry Rim",
-        "Sagebrush Mesa", "Tamarack Hut",
+        new("Alder Grove", "AG"), new("Basalt Point", "BP"), new("Copper Basin", "CB"), new("Driftwood Bay", "DB"),
+        new("Granite Pass", "GP"), new("Juniper Flat", "JF"), new("Quarry Rim", "QR"), new("Sagebrush Mesa", "SM"),
+        new("Tamarack Hut", "TH"),
     ];
 
-    private string? _camp;
+    private Camp? _camp;
+
+    private sealed record Camp(string Name, string Code);
 }

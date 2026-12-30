@@ -157,6 +157,18 @@ public class TbTransferListTests : BunitContext
     }
 
     [Fact]
+    public async Task Filter_ShouldFindAnItemByItsKeywordsInItsPlace_WhenGivenItemKeywords()
+    {
+        var cut = Render<TbTransferList<string>>(parameters => parameters.Add(list => list.Label, "Crew")
+            .Add(list => list.Items, ["Ana", "Mo", "Moss"]).Add(list => list.Filterable, true)
+            .Add(list => list.ItemKeywords, name => name == "Ana" ? ["Mossy"] : []));
+
+        await cut.Find("input[type=text]").InputAsync(new ChangeEventArgs { Value = "moss" });
+
+        Assert.Equal(["Ana", "Moss"], cut.Tb().ListBox("Available").Options);
+    }
+
+    [Fact]
     public void Render_ShouldDescribeTheListAsRequiredAndStillBeFoundByItsLabel_WhenRequired()
     {
         var cut = RenderCrew([], parameters => parameters.Add(list => list.Required, true));

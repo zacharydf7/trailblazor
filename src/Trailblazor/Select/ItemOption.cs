@@ -6,7 +6,8 @@ namespace Trailblazor;
 // An option made from one of a select's or list box's Items, so a long list keeps no component per option. Text
 // names it, and Content shows in the list and, in a select, once chosen.
 internal sealed class ItemOption(string id, object? value, string text, bool disabled, string? reason,
-    RenderFragment content, string? name, string? group, IReadOnlyDictionary<string, object>? attributes)
+    RenderFragment content, string? name, string? group, IReadOnlyDictionary<string, object>? attributes,
+    string? keywords = null)
     : ISelectOption
 {
     public string Id => id;
@@ -40,6 +41,8 @@ internal sealed class ItemOption(string id, object? value, string text, bool dis
 
     public string? PlainText => text;
 
+    public string? Keywords => keywords;
+
     // Whether it stands for a chosen value that no option has.
     public bool IsUnmatched { get; private init; }
 
@@ -66,8 +69,12 @@ internal sealed class ItemOption(string id, object? value, string text, bool dis
         return new ItemOption(Given(attributes, "id") ?? id, item, text, disabled,
             string.IsNullOrWhiteSpace(reason) ? null : reason,
             source.Template?.Invoke(item) ?? (builder => builder.AddContent(0, text)),
-            source.Template is null ? null : text, group, attributes);
+            source.Template is null ? null : text, group, attributes, KeywordsOf(source.Keywords?.Invoke(item)));
     }
+
+    // Joined by line breaks, which typed text never holds, so a match can't run from one keyword into the next.
+    public static string? KeywordsOf(IEnumerable<string>? keywords) =>
+        string.Join('\n', keywords ?? []) is { Length: > 0 } lines ? lines : null;
 
     // Known by its text alone, since the app's own functions may know only the items it offers.
     public static ItemOption Unmatched(string id, object? value, string text) =>

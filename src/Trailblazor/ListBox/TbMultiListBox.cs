@@ -27,6 +27,12 @@ public class TbMultiListBox<[DynamicallyAccessedMembers(DynamicallyAccessedMembe
     [Parameter]
     public Func<TItem, string>? ItemText { get; set; }
 
+    /// <summary>Other words that find an item in a <c>Filterable</c> list, such as a code or an old name. They match as
+    /// the item's text does, but aren't shown, and type-ahead and screen readers leave them out. An item found by one
+    /// keeps its place in the list.</summary>
+    [Parameter]
+    public Func<TItem, IEnumerable<string>>? ItemKeywords { get; set; }
+
     /// <summary>Shows an item in the list in place of its text. The text still names the item for screen readers,
     /// type-ahead and the filter, and shows on a static page. Give the text any words the template adds, such as a
     /// count, so screen reader and voice control users get them too.</summary>
@@ -56,7 +62,7 @@ public class TbMultiListBox<[DynamicallyAccessedMembers(DynamicallyAccessedMembe
     public Func<TItem, IReadOnlyDictionary<string, object>?>? ItemAttributes { get; set; }
 
     private protected override void UseItems() => UseItems(new ItemSource<TItem>(Items, ItemText, ItemTemplate,
-        ItemDisabled, ItemDisabledReason, ItemGroup, ItemAttributes));
+        ItemDisabled, ItemDisabledReason, ItemGroup, ItemAttributes, ItemKeywords));
 
     private protected override bool Multiple => true;
 

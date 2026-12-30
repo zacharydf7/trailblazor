@@ -1,0 +1,24 @@
+<TbStack Gap="3" Style="max-inline-size: 24rem">
+    <TbSelect TValue="Trail" Label="Trail to clear" Items="Trails" ItemText="trail => trail.Name"
+              ItemKeywords="trail => [trail.Number, trail.OldName]" Filterable Placeholder="Choose a trail"
+              HelperText="Find a trail by its name, number or old name." @bind-Value="_trail" />
+    <TbMultiSelect TItem="string" Label="Gear to bring" Filterable Placeholder="Choose gear" @bind-Value="_gear">
+        <TbOption Value="@("Hand saw")" />
+        <TbOption Value="@("Headlamp")" Keywords="@(["flashlight", "torch"])" />
+        <TbOption Value="@("Rain jacket")" Keywords="@(["shell", "waterproof"])" />
+        <TbOption Value="@("Trekking poles")" Keywords="@(["walking sticks"])" />
+    </TbMultiSelect>
+</TbStack>
+
+@code {
+    private static readonly Trail[] Trails =
+    [
+        new("Cedar Flats", "12", "Sawmill Road"), new("Eagle Ridge", "41", "Lookout Way"),
+        new("Mill Creek", "8", "River Path"), new("Pine Hollow", "27", "Quarry Loop"),
+    ];
+
+    private Trail? _trail;
+    private IReadOnlyList<string> _gear = [];
+
+    private sealed record Trail(string Name, string Number, string OldName);
+}

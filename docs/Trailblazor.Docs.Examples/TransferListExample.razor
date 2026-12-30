@@ -1,5 +1,6 @@
 <TbStack Gap="3">
-    <TbTransferList TItem="Hiker" Label="Trip crew" Items="Hikers" ItemText="hiker => hiker.Name" Filterable
+    <TbTransferList TItem="Hiker" Label="Trip crew" Items="Hikers" ItemText="hiker => hiker.Name"
+                    ItemKeywords="hiker => [hiker.TrailName]" Filterable
                     Labels="@(new() { Available = "Hikers", Chosen = "On this trip" })" @bind-Value="_crew" />
     <output aria-label="Crew">@CrewText</output>
 </TbStack>
@@ -7,8 +8,8 @@
 @code {
     private static readonly Hiker[] Hikers =
     [
-        new(1, "Avery"), new(2, "Blake"), new(3, "Casey"), new(4, "Devon"), new(5, "Emery"), new(6, "Finley"),
-        new(7, "Harper"), new(8, "Jordan"),
+        new(1, "Avery", "Moss"), new(2, "Blake", "Two Socks"), new(3, "Casey", "Early Bird"), new(4, "Devon", "Switchback"),
+        new(5, "Emery", "Crumbs"), new(6, "Finley", "Firefly"), new(7, "Harper", "Puddles"), new(8, "Jordan", "Compass"),
     ];
 
     private IReadOnlyList<Hiker> _crew = [Hikers[1], Hikers[4]];
@@ -16,5 +17,5 @@
     private string CrewText => _crew.Count == 0 ? "Nobody on the trip yet."
         : string.Join(", ", _crew.Select(hiker => hiker.Name));
 
-    private sealed record Hiker(int Id, string Name);
+    private sealed record Hiker(int Id, string Name, string TrailName);
 }

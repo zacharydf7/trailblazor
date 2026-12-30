@@ -84,10 +84,10 @@ public sealed class TbSelectDriver : TbFieldDriver
 
     /// <summary>Types the text in the box above the list, as a user does, opening the list first, and waits for the
     /// options: the results of a <c>TbMultiSelect</c>'s <c>Search</c>, or with <c>NewItem</c> the option that adds
-    /// the text. Without a <c>Search</c>, the box narrows the options to those whose text holds what was typed,
-    /// ignoring case and accents, as the browser does, so <see cref="Options"/> and <see cref="ChooseAsync"/> see
-    /// only those until the list closes. Choose one of them next with <see cref="ChooseAsync"/>, which keeps the list
-    /// as it is. A select with no box throws.</summary>
+    /// the text. Without a <c>Search</c>, the box narrows the options to those whose text or keywords hold what
+    /// was typed, ignoring case and accents, as the browser does, so <see cref="Options"/> and
+    /// <see cref="ChooseAsync"/> see only those until the list closes. Choose one of them next with
+    /// <see cref="ChooseAsync"/>, which keeps the list as it is. A select with no box throws.</summary>
     public async Task SearchAsync(string text)
     {
         await OpenAsync();
@@ -274,9 +274,13 @@ public sealed class TbSelectDriver : TbFieldDriver
 
         return OptionElements().Where(option => option.HasAttribute("data-index")
             || option.GetAttribute("data-part") == "add" || (option.GetAttribute("data-part") != "select-all"
-                && TextFold.Contains(option.GetAttribute("data-text") is { Length: > 0 } text ? text
-                    : option.TextContent, typed)));
+                && TextFold.Contains($"{TextOf(option)}\n{option.GetAttribute("data-keywords")}", typed)));
     }
+
+    // The text the browser's filter reads, which leaves out the reason an option is off.
+    private static string TextOf(IElement option) => option.GetAttribute("data-text") is { Length: > 0 } text ? text
+        : string.Concat(option.ChildNodes.Where(node => node is not IComment
+            && (node as IElement)?.GetAttribute("data-part") != "reason").Select(node => node.TextContent));
 
     private IEnumerable<IElement> OptionElements()
     {
