@@ -1,7 +1,7 @@
 @page "/grid-cut-text"
 
 @* Grids whose columns cut off long text: names on one line and notes on two, with cell selection, without it,
-   and in a tree. *@
+   in a tree, in a virtualized grid and in a grid in a row's details. *@
 <TbStack Gap="4" Style="max-inline-size: 30rem">
     <TbDataGrid TItem="Trail" Items="_trails" AriaLabel="Trails" KeySelector="trail => trail.Id" CellSelection>
         <TbColumn Field="trail => trail.Id" Title="No." Width="4rem" />
@@ -9,10 +9,12 @@
         <TbColumn Field="trail => trail.Note" Title="Note" MaxLines="2" />
     </TbDataGrid>
     <TbButton OnClick="Rename">Rename the first trail</TbButton>
-    <TbDataGrid TItem="Trail" Items="_trails" AriaLabel="Trails to hike" KeySelector="trail => trail.Id">
+    <TbDataGrid TItem="Trail" Items="_trails" AriaLabel="Trails to hike" KeySelector="trail => trail.Id"
+                CellSelection="_selectsCells">
         <TbColumn Field="trail => trail.Name" Title="Trail" MaxLines="1" Width="10rem" />
         <TbColumn Field="trail => trail.Id" Title="No." />
     </TbDataGrid>
+    <TbButton OnClick="() => _selectsCells = true">Select cells to hike</TbButton>
     <TbDataGrid TItem="Trail" Items="_trails" AriaLabel="Trails and spurs" KeySelector="trail => trail.Id"
                 ChildrenSelector="trail => trail.Id < 3 ? [trail with { Id = trail.Id + 10 }] : []">
         <TbColumn Field="trail => trail.Name" Title="Trail" MaxLines="1" Width="10rem" />
@@ -23,6 +25,24 @@
         <TbColumn Field="trail => trail.Note" Title="Note" MaxLines="2" Width="10rem" />
         <TbColumn Field="trail => trail.Id" Title="No." />
     </TbDataGrid>
+    <TbDataGrid TItem="Trail" Items="_everyTrail" AriaLabel="Every trail" KeySelector="trail => trail.Id" Virtualize
+                Height="12rem">
+        <TbColumn Field="trail => trail.Name" Title="Trail" MaxLines="1" Width="10rem" />
+        <TbColumn Field="trail => trail.Id" Title="No." />
+    </TbDataGrid>
+    <TbButton OnClick="Shorten">Shorten every name</TbButton>
+    <TbDataGrid TItem="Trail" Items="_trails" AriaLabel="Trails with spurs" KeySelector="trail => trail.Id"
+                CellNavigation>
+        <ChildContent>
+            <TbColumn Field="trail => trail.Id" Title="No." />
+        </ChildContent>
+        <DetailTemplate>
+            <TbDataGrid TItem="Trail" Items="[context]" AriaLabel="Spurs" KeySelector="trail => trail.Id">
+                <TbColumn Field="trail => trail.Name" Title="Trail" MaxLines="1" Width="10rem" />
+                <TbColumn Field="trail => trail.Id" Title="No." />
+            </TbDataGrid>
+        </DetailTemplate>
+    </TbDataGrid>
 </TbStack>
 
 @code {
@@ -32,7 +52,14 @@
         new(2, "Fern Loop", "Open"),
     ];
 
+    private IReadOnlyList<Trail> _everyTrail =
+        [.. Enumerable.Range(1, 500).Select(id => new Trail(id, $"Trail {id} by way of the old mill and the lake", ""))];
+
+    private bool _selectsCells;
+
     private void Rename() => _trails = [_trails[0] with { Name = "Pine Hollow by way of the new bridge and the lake" }, _trails[1]];
+
+    private void Shorten() => _everyTrail = [.. _everyTrail.Select(trail => trail with { Name = $"Trail {trail.Id}" })];
 
     private sealed record Trail(int Id, string Name, string Note);
 }

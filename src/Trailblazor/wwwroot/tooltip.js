@@ -69,13 +69,14 @@ const cellTexts = new MutationObserver(records => {
     }
 });
 
-// A grid may cut off thousands of texts, so one is measured, and gets a bubble, only while the pointer or focus is on
-// it.
+export const isCutOff = text => text.scrollWidth > text.clientWidth || text.scrollHeight > text.clientHeight;
+
+// A grid may cut off thousands of texts, so one gets a bubble only while the pointer or focus is on it.
 const addBubble = text => {
     const old = bubbleOf(text);
     if (old) {
         delete old.dataset.leaving;
-    } else if (text && (text.scrollWidth > text.clientWidth || text.scrollHeight > text.clientHeight)) {
+    } else if (text && isCutOff(text)) {
         const bubble = text.ownerDocument.createElement('span');
         const { showDelay, hideDelay } = text.closest('table').dataset;
         Object.assign(bubble.dataset,
@@ -221,7 +222,7 @@ document.addEventListener('focusin', event => {
     const target = /** @type {Element} */ (event.target);
     const isVisible = target.matches(':focus-visible');
     if (isVisible) {
-        addBubble(holderOf(target).querySelector(`:scope > ${cellText}`));
+        addBubble(target.closest(cellText) ?? holderOf(target).querySelector(`:scope > ${cellText}`));
     }
 
     const anchor = anchorOf(target) ?? heldTextOf(holderOf(target));

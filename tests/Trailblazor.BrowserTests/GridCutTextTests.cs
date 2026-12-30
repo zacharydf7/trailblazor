@@ -46,6 +46,79 @@ public class GridCutTextTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task CutOffText_ShouldTakeTabAndShowItsTooltip_WhenTheGridHasNoCellNavigation(string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-cut-text");
+        var table = page.GetByRole(AriaRole.Table, new() { Name = "Trails to hike" });
+        await Expect(Text(table, "Name", 0)).ToHaveAttributeAsync("tabindex", "0");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Rename the first trail" }).FocusAsync();
+        await page.Keyboard.PressAsync("Tab");
+
+        await Expect(Text(table, "Name", 0)).ToBeFocusedAsync();
+        await Expect(Text(table, "Name", 0)).ToHaveCSSAsync("outline-style", "solid");
+        await Expect(Text(table, "Name", 0).Locator("[data-part=tooltip]")).ToBeVisibleAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(table.Locator("[data-part=tooltip]")).ToHaveCountAsync(0);
+        await Expect(table.Locator("[data-part=cell-text][tabindex]")).ToHaveCountAsync(1);
+        await Expect(page.Locator(":is([role=grid], [role=treegrid]) > tbody > [data-part=row] [data-part=cell-text][tabindex]"))
+            .ToHaveCountAsync(0);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task CutOffText_ShouldGiveUpItsTabStop_WhenItFitsOrTheGridGetsCellNavigation(string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-cut-text");
+        var table = page.Locator("table[aria-label='Trails to hike']");
+        var stops = table.Locator("[data-part=cell-text][tabindex]");
+        await Expect(stops).ToHaveCountAsync(1);
+
+        await table.Locator("thead th").First.EvaluateAsync("header => header.style.width = '28rem'");
+        await Expect(stops).ToHaveCountAsync(0);
+        await table.Locator("thead th").First.EvaluateAsync("header => header.style.width = '10rem'");
+        await Expect(stops).ToHaveCountAsync(1);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Select cells to hike" }).PressAsync("Enter");
+        await Expect(stops).ToHaveCountAsync(0);
+
+        await table.Locator("tbody td").First.ClickAsync();
+        await Expect(table.Locator("tbody td").First).ToBeFocusedAsync();
+        await Expect(table.Locator("tbody [tabindex='0']")).ToHaveCountAsync(1);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task CutOffText_ShouldKeepItsTabStopsInStep_WhenRowsAreDrawnAndTextsChange(string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-cut-text");
+        var table = page.Locator("table[aria-label='Every trail']");
+        var far = table.Locator("[data-part=cell-text]", new() { HasText = "Trail 250" });
+        await Expect(table.Locator("[data-part=cell-text][tabindex]").First).ToBeVisibleAsync();
+        await Expect(far).ToHaveCountAsync(0);
+
+        await table.Locator("xpath=ancestor::*[@data-part='scroll'][1]")
+            .EvaluateAsync("box => box.scrollTop = box.scrollHeight / 2");
+        await Expect(far).ToHaveAttributeAsync("tabindex", "0");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Shorten every name" }).PressAsync("Enter");
+
+        await Expect(far).ToHaveTextAsync("Trail 250");
+        await Expect(table.Locator("[data-part=cell-text][tabindex]")).ToHaveCountAsync(0);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task CutOffText_ShouldTakeFocus_WhenEnterMovesIntoARowsDetails(string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-cut-text");
+        var grid = page.GetByRole(AriaRole.Grid, new() { Name = "Trails with spurs" });
+        await grid.Locator("[data-part=detail-toggle]").First.ClickAsync();
+        var text = page.GetByRole(AriaRole.Table, new() { Name = "Spurs" }).Locator("[data-part=cell-text]");
+        await Expect(text).ToHaveAttributeAsync("tabindex", "0");
+
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(text).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Tooltip_ShouldShowTheNewText_WhenTheTextChangesUnderIt(string browser)
     {
         var page = await OpenAsync(browser, "/grid-cut-text");

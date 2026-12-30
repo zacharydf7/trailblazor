@@ -59,11 +59,12 @@ public sealed class TbColumn<TItem, TValue> : TbColumnBase<TItem>
     public bool SpanRows { get; set; }
 
     /// <summary>Cuts the column's text off with an ellipsis after this many lines, 1 or more, so a long name or
-    /// description keeps its row short. The whole text shows in a tooltip while the pointer is on it and, with cell
-    /// navigation, while its cell has focus. Screen readers, copied cells, exports and the search still get all of it.
-    /// With 1, the text takes the column's width instead of widening the column, so give the column a
-    /// <see cref="TbColumnBase{TItem}.Width"/>. A <see cref="TbColumnBase{TItem}.CellTemplate"/> draws its own text, so
-    /// cut it off there with a <see cref="TbText"/>. When null, nothing is cut off.</summary>
+    /// description keeps its row short. The whole text shows in a tooltip on hover and on keyboard focus:
+    /// with cell navigation, focus on its cell; without it, the cut-off text is a tab stop of its own. Screen readers,
+    /// copied cells, exports and the search still get all of it. With 1, the text takes the column's width instead of
+    /// widening the column, so give the column a <see cref="TbColumnBase{TItem}.Width"/>. A
+    /// <see cref="TbColumnBase{TItem}.CellTemplate"/> draws its own text, so cut it off there with a
+    /// <see cref="TbText"/>. When null, nothing is cut off.</summary>
     [Parameter]
     public int? MaxLines { get; set; }
 

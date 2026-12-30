@@ -22417,8 +22417,9 @@ public static class ExampleCatalog
                     + "the sort the grid starts with.", typeof(DataGridColumnsExample)),
                 new("long-text", "Cutting off long text", "A column's `MaxLines` cuts its text off with an ellipsis "
                     + "after that many lines, so a long file name or note keeps its row short. The whole text shows in "
-                    + "a tooltip while the pointer is on it and, with cell navigation, while its cell has focus. "
-                    + "Only text that is cut off gets a tooltip.\n\n"
+                    + "a tooltip on hover and on keyboard focus. With cell navigation, that's focus on the cell; "
+                    + "without it, as here, the cut-off text is a tab stop of its own. Text that fits gets no tooltip "
+                    + "and no tab stop.\n\n"
                     + "Screen readers, copied cells, exports and the search still get all of the text, and the "
                     + "column keeps its `Format`. With a `MaxLines` of 1, the text takes the column's width instead "
                     + "of widening the column. On a narrow screen the column can shrink below its `Width`, so a "
@@ -23176,6 +23177,8 @@ public static class ExampleCatalog
                 new(["Ctrl+C", "Cmd+C"], "Copies the range, or the cell in focus without one, as text and as a "
                     + "table.") { When = "With `CellSelection`" },
                 new(["Escape"], "Clears the range.") { When = "With `CellSelection` and a range" },
+                new(["Tab"], "Reaches each text that `MaxLines` cuts off, and shows all of it in a tooltip.")
+                    { When = "Without cell navigation" },
                 new(["Escape"], "Hides the tooltip of cut-off text.") { When = "While the tooltip shows" },
                 new(["Delete"], "Deletes the row, as its Delete button does. Does nothing on a row without one.")
                     { When = "On a cell, with cell navigation and `OnRowDelete`, unless the grid edits in batches" },
@@ -23465,9 +23468,8 @@ public static class ExampleCatalog
                 "On a touch screen, which shows no hover hint, say near the grid how to edit a cell, or give each "
                     + "row an Edit button that calls `StartEditAsync`, as "
                     + "[Edit from a button](components/data-grid#edit-button) shows.",
-                "Without cell navigation, sighted keyboard users can't open the tooltip of text that `MaxLines` cuts "
-                    + "off. Turn on `CellNavigation`, or show the whole text somewhere else too, such as in the row's "
-                    + "details.",
+                "Without cell navigation, each text that `MaxLines` cuts off is a tab stop, so a page of long names "
+                    + "takes many presses of Tab to get past. Turn on `CellNavigation` to make the grid one stop.",
                 "With `GroupTemplate`, keep the group's name in what it draws, since that names the toggle button, and "
                     + "keep buttons and links out of it; put actions beside the grid.",
                 "A title in `ToolbarContent` doesn't name the table, so keep `AriaLabel`, and pick the title's heading "
@@ -23504,7 +23506,7 @@ public static class ExampleCatalog
                 "`StackBelow` stacks the rows before the page is interactive too, since only the stylesheet does "
                     + "it.",
                 "`MaxLines` cuts text off as the page renders, and hovering shows its tooltip once Blazor's script "
-                    + "has loaded.",
+                    + "has loaded. Without cell navigation, Tab reaches the text once the page is interactive.",
                 "With `Items` and no `Virtualize`, it renders its first page of rows as a plain table, so they can be "
                     + "read at once. Sorting, filtering, searching, paging, selecting, editing, deleting and adding "
                     + "start working once the page is interactive. With a `StateHref`, sorting and paging work before that, as links; the page size "
@@ -23912,6 +23914,8 @@ public static class ExampleCatalog
                     + "Playwright, hover the cell's `[data-part=cell-text]` and expect the `[data-part=tooltip]` inside "
                     + "it to be visible. The cell holds the text twice while the tooltip shows; the helpers read it "
                     + "once.",
+                "Without cell navigation, text that is cut off has a `tabindex` of 0. Only a browser measures whether "
+                    + "text is cut off, so test that in Playwright.",
                 "A pinned column's header and cells also carry `data-pinned`, `start` or `end`.",
                 "A filter cell's `data-value` holds its applied values as invariant text, with a range's two dates "
                     + "separated by a space. Blank has no text of its own, so alone it leaves `data-value` empty.",

@@ -762,6 +762,7 @@
         background: var(--tb-color-hover);
     }
 
+    .tb-data-grid__text:focus-visible,
     .tb-data-grid__group-toggle:focus-visible,
     .tb-data-grid__detail-button:focus-visible,
     .tb-data-grid__delete-button:focus-visible,

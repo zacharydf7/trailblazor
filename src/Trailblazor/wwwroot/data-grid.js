@@ -4,6 +4,7 @@ import { firstTabbable } from './focus-scope.js';
 import { frames, viewOf, watchSizes } from './pages.js';
 import { markScrollEdges } from './scroll-edges.js';
 import { matchesShortcut, parseShortcut } from './shortcuts.js';
+import { isCutOff } from './tooltip.js';
 
 const resizeShortcut = parseShortcut('Alt+R');
 
@@ -22,7 +23,9 @@ const cancelAndCommit = (event, input) => {
     }
 };
 
-const focusable = 'a[href], button, input, select, textarea, [tabindex], [contenteditable="true"]';
+// Cut-off text takes Tab only in a table without cell navigation, so it never counts as a control of its cell.
+const focusable = 'a[href], button, input, select, textarea, [tabindex]:not([data-part=cell-text]), '
+    + '[contenteditable="true"]';
 
 // Controls that Enter or Space operates without the arrow keys; a cell holding just one hands focus to it. A menu's
 // button, a toolbar's buttons and a row's move handle use the arrow keys, so their cells keep focus, but a button
@@ -172,6 +175,51 @@ const copyRows = (rows, page) => {
         holder.remove();
     }
 };
+
+// In a table without cell navigation no cell takes focus, so text its column cuts off is a tab stop of its own, which
+// shows its tooltip. The rows drawn are measured together, in the frame after they or the columns change.
+function keepTextStops(table) {
+    const measured = new WeakSet();
+    const measure = () => {
+        // A grid has data-show-delay only when a column has MaxLines.
+        if (!('showDelay' in table.dataset)) {
+            return;
+        }
+
+        [table, ...headerRowOf(table).cells].filter(part => !measured.has(part)).forEach(part => {
+            measured.add(part);
+            sizes.observe(part);
+        });
+        const isPlain = !isGridRole(table);
+        const texts = [...table.querySelectorAll('[data-part=cell-text]')]
+            .filter(text => text.closest('table') === table);
+        // All are measured before any changes, so the page is laid out once.
+        const changed = texts.map(text => (isPlain && isCutOff(text)) !== text.hasAttribute('tabindex'));
+        texts.filter((_, at) => changed[at]).forEach(text => {
+            if (text.hasAttribute('tabindex')) {
+                text.removeAttribute('tabindex');
+            } else {
+                text.tabIndex = 0;
+            }
+        });
+    };
+    const frame = frames(table, measure);
+    const sizes = watchSizes(frame.request);
+    // A tooltip that comes and goes inside a text changes nothing.
+    const changes = new MutationObserver(records => {
+        if (records.some(({ target }) => !(/** @type {Element} */ (target)).closest?.('[data-part=cell-text]'))) {
+            frame.request();
+        }
+    });
+    changes.observe(table, { childList: true, characterData: true, subtree: true,
+        attributeFilter: ['role', 'data-show-delay'] });
+    measure();
+    return () => {
+        frame.cancel();
+        sizes.disconnect();
+        changes.disconnect();
+    };
+}
 
 // With rows that move, the grid is ready only once their reordering is wired too, and the server says so through
 // setReady.
@@ -369,6 +417,7 @@ export function createDataGrid(table, waitForReorder) {
     columns.observe(scroll, { attributeFilter: ['style'] });
     columns.observe(grid, { childList: true, attributeFilter: ['style'] });
     watchPins();
+    const stopKeepingTextStops = keepTextStops(table);
 
     const rowHeight = () => {
         const rows = [...rowsBodyOf(table).rows].filter(row => row.dataset.part === 'row');
@@ -928,6 +977,7 @@ export function createDataGrid(table, waitForReorder) {
             table.removeEventListener('focusin', selectFocusedRow);
             table.removeEventListener('pointerdown', selectPressedRow);
             columns.disconnect();
+            stopKeepingTextStops();
             edges.dispose();
             scroll.removeEventListener('scroll', onHorizontalScroll);
             windowFrame.cancel();
@@ -963,10 +1013,10 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, reach, keepInVi
         const controls = controlsOf(cell);
         return controls.length === 1 && takesCellFocus(controls[0]) ? controls[0] : null;
     };
-    // A row's details can hold anything, even another grid, so they keep their own Tab stops.
+    // A row's details can hold anything, even another grid with cut-off text, so they keep their own Tab stops.
     const isDetail = cell => cell.parentElement.dataset.part === 'detail';
-    const firstStopIn = cell => [...cell.querySelectorAll(focusable)].find(element => !element.disabled
-        && !element.closest('[popover]') && element.tabIndex >= 0);
+    const firstStopIn = cell => [...cell.querySelectorAll(`${focusable}, [data-part=cell-text][tabindex]`)]
+        .find(element => !element.disabled && !element.closest('[popover]') && element.tabIndex >= 0);
     const stopOf = cell => isDetail(cell) ? cell : loneControl(cell) ?? cell;
     // A virtualized grid numbers its rows, since the rows drawn are only some of them.
     const indexOf = (row, rows) => isVirtual() ? Number(row.getAttribute('aria-rowindex')) : rows.indexOf(row) + 1;
