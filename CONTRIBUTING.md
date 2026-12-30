@@ -448,9 +448,11 @@ gzipped scripts to 337,105 bytes, past their budget of 336,700, and the budget w
 most lately the failed-load states (#1150), the query builder's read-only and missing-field states (#1151) and the
 stepper's `KeepAlive` (#1152), took `Trailblazor.wasm` to 1,586,965 bytes, and the budget to 1,603,000. The property
 grid's checks and its editors for more types (#1181), with smaller changes beside them, took it from 1,599,765 to
-1,654,037 bytes, since an app with a property grid now keeps `TbDurationField` too, and the budget to 1,671,000. Small additions to many
-scripts, most lately the mention search's wait and messages (#1177), took the gzipped scripts to about 354,200 bytes, and
-their budget to 372,000.
+1,654,037 bytes, since an app with a property grid now keeps `TbDurationField` too, and the budget to 1,671,000. About a
+dozen features after it, such as pagination's page sizes (#1182), a card's `OnClick` (#1183) and the date pickers'
+presets (#1194), took it to 1,671,445 bytes, and the budget to 1,688,000. Small additions to many scripts, most lately
+the mention search's wait and messages (#1177), took the gzipped scripts to about 354,200 bytes, and their budget to
+372,000.
 
 ## Scrolling a large grid
 
