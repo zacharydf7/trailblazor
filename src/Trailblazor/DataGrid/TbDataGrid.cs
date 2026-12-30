@@ -43,8 +43,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private List<GridSort> _sorts = [];
     private List<GridFilter> _filters = [];
     private List<string> _groups = [];
-    // A group is open until the user closes it.
-    private readonly HashSet<GroupKey> _closedGroups = [];
+    // The groups of Items are open down to this level, except those toggled since.
+    private int _openGroupLevels = int.MaxValue;
+    private readonly HashSet<GroupKey> _toggledGroups = [];
     // A tree grid's open rows, by key. While filters apply, a row with matches under it is open unless the user closed
     // it, and new filters open every such row again.
     private readonly Dictionary<object, TItem> _openParents = [];
@@ -88,7 +89,10 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private string _searchText = "";
     private string? _searchFromParent;
     private IReadOnlyList<string>? _groupsFromParent;
+    private int? _groupLevelsFromParent;
     private int? _pageFromParent;
+    // The page asked for before the columns have joined, whose groups, filters and search decide how many pages there are.
+    private int? _pageAsked;
     private int? _pageSizeFromParent;
     private GridState? _stateFromParent;
     private Dictionary<string, double> _widths = [];
@@ -440,6 +444,13 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     [Parameter]
     public EventCallback<IReadOnlyList<string>> GroupsChanged { get; set; }
 
+    /// <summary>How many levels of groups start open, counted from the outermost: 0 starts with every group closed, and
+    /// 1 opens only the outermost groups. Without it, every group starts open. A new grouping, or a change to this, puts
+    /// every group back to how it starts. The grid throws when this is set with a <see cref="DataProvider"/>, whose
+    /// groups always start closed.</summary>
+    [Parameter]
+    public int? ExpandedGroupLevels { get; set; }
+
     /// <summary>Adds a row under each open group with that group's totals, on the columns with an
     /// <see cref="TbColumnBase{TItem}.Aggregate"/>, <see cref="TbColumnBase{TItem}.AggregateBy"/> or
     /// <see cref="TbColumnBase{TItem}.FooterTemplate"/>, as the totals row under the grid does for every row. With a
@@ -548,7 +559,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     public Func<GridState, string>? StateHref { get; set; }
 
     /// <summary>Raised when the user sorts, filters, groups or pages the rows, picks another page size, or resizes,
-    /// moves, hides or pins a column.</summary>
+    /// moves, hides or pins a column, and when the grid goes to its last page because the one it was on is
+    /// gone.</summary>
     [Parameter]
     public EventCallback<GridState> StateChanged { get; set; }
 
@@ -1090,6 +1102,12 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
                 $"use {nameof(SelectAllPages)}, since its rows aren't all loaded; bind {nameof(AllMatching)}.");
         }
 
+        if (DataProvider is not null && ExpandedGroupLevels is not null)
+        {
+            throw new InvalidOperationException($"A {nameof(TbDataGrid<TItem>)} with a {nameof(DataProvider)} can't " +
+                $"use {nameof(ExpandedGroupLevels)}, since each group's rows load as it opens.");
+        }
+
         if (ChildrenSelector is not null && LoadChildren is not null)
         {
             throw new InvalidOperationException($"A {nameof(TbDataGrid<TItem>)} takes a {nameof(ChildrenSelector)} " +
@@ -1176,6 +1194,12 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             _query = Query;
         }
 
+        if (ExpandedGroupLevels != _groupLevelsFromParent)
+        {
+            _groupLevelsFromParent = ExpandedGroupLevels;
+            StartGroups();
+        }
+
         if (!ReferenceEquals(Groups, _groupsFromParent))
         {
             _groupsFromParent = Groups;
@@ -1185,7 +1209,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         if (Page != _pageFromParent)
         {
             _pageFromParent = Page;
-            _page = Math.Max(1, Page);
+            TakePage(Math.Max(1, Page));
         }
 
         if (PageSize != _pageSizeFromParent)
@@ -1239,6 +1263,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         }
 
         Telemetry.Rendered(TelemetryName);
+        var pageMoved = _pageAsked is { } asked && asked != _page;
+        _pageAsked = null;
         try
         {
             await FocusFilterMenusAsync();
@@ -1307,6 +1333,12 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             // The circuit is gone, and the grid went with it.
         }
 
+        if (pageMoved)
+        {
+            await PageChanged.InvokeAsync(_page);
+            await StateChangedAsync();
+        }
+
         if (_showForColumns)
         {
             _showForColumns = false;
@@ -1337,7 +1369,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     public async Task RefreshAsync(int page)
     {
         var before = _page;
-        _page = _pageSize is null ? 1 : Math.Max(1, page);
+        TakePage(_pageSize is null ? 1 : Math.Max(1, page));
         _deleteRefused = null;
         (_itemsSeen, _itemsCountSeen) = (Items, ItemsCount);
         _rowVersion++;
@@ -2363,8 +2395,13 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         if (DataProvider is null)
         {
             var page = pageBefore ?? _page;
+            if (_columns.Count == 0)
+            {
+                _pageAsked ??= page;
+            }
+
             var closed = ShowOverLoadedChildren(() => Arrange(force));
-            if (_page != page)
+            if (_page != page && _pageAsked is null)
             {
                 await PageChanged.InvokeAsync(_page);
                 await StateChangedAsync();
@@ -2644,8 +2681,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             + $". {fix}");
     }
 
-    private object ArrangedFor(int versions) => (Items, _sorts, (_filters, Searched, _query), _groups, _page, _pageSize,
-        _columnVersion, (GroupTotals && HasTotals, GroupTemplate is null), _treeVersion, versions);
+    private object ArrangedFor(int versions) => (Items, _sorts, (_filters, Searched, _query),
+        (_groups, ExpandedGroupLevels), _page, _pageSize, _columnVersion,
+        (GroupTotals && HasTotals, GroupTemplate is null), _treeVersion, versions);
 
     // One value that changes when any item's RowVersion does, a tree's children included, read only when the grid has
     // one. An item met twice, as under two parents, is read once, so a tree that holds itself can't loop.
@@ -3002,7 +3040,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             foreach (var group in GroupsOf(items, column))
             {
                 var key = new GroupKey(outer, column.Key, group.Key);
-                var open = !_closedGroups.Contains(key);
+                var open = IsGroupOpen(key);
                 // A template gets every column's totals, whichever are shown.
                 var totals = GroupTemplate is not null || GroupTotals && HasTotals && open ? TotalsOf([.. group]) : null;
                 var shared = column.GroupValueOf(group.First());
@@ -3052,7 +3090,11 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         foreach (var column in AppliedGroups)
         {
             key = new(key, column.Key, column.GroupKeyOf(item));
-            opened |= _closedGroups.Remove(key);
+            if (!IsGroupOpen(key))
+            {
+                FlipGroup(key);
+                opened = true;
+            }
         }
 
         if (opened)
@@ -3063,15 +3105,83 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         return opened;
     }
 
-    private void ToggleGroup(GroupKey key)
+    private bool IsGroupOpen(GroupKey key) =>
+        (DepthOf(key) <= _openGroupLevels) != _toggledGroups.Contains(key);
+
+    private void FlipGroup(GroupKey key)
     {
-        Telemetry.Used(TelemetryName, _closedGroups.Contains(key) ? "expand" : "collapse");
-        if (!_closedGroups.Remove(key))
+        if (!_toggledGroups.Remove(key))
         {
-            _closedGroups.Add(key);
+            _toggledGroups.Add(key);
+        }
+    }
+
+    private void StartGroups()
+    {
+        _openGroupLevels = ExpandedGroupLevels ?? int.MaxValue;
+        _toggledGroups.Clear();
+        _openGroups.Clear();
+        ForgetGroupContents();
+    }
+
+    /// <summary>Opens every group, at every level. With a <see cref="DataProvider"/>, it opens only the groups already
+    /// loaded, so it never asks the provider for every group's rows. Does nothing when the grid isn't
+    /// grouped.</summary>
+    public Task ExpandAllGroupsAsync() => SetAllGroupsAsync(true);
+
+    /// <summary>Closes every group, at every level, and cancels the ones still loading. Does nothing when the grid
+    /// isn't grouped.</summary>
+    public Task CollapseAllGroupsAsync() => SetAllGroupsAsync(false);
+
+    private async Task SetAllGroupsAsync(bool open)
+    {
+        if (!AppliedGroups.Any())
+        {
+            return;
         }
 
-        Arrange(force: true);
+        if (!ProvidesGroups)
+        {
+            _openGroupLevels = open ? int.MaxValue : 0;
+            _toggledGroups.Clear();
+        }
+        else if (open)
+        {
+            _openGroups.UnionWith(_groupContents.Keys);
+        }
+        else
+        {
+            _openGroups.Clear();
+            CancelGroupLoads();
+        }
+
+        // As in LoadGroupsAsync, the page is left alone until a provider's first groups arrive.
+        if (!ProvidesGroups || _topGroups.Count > 0)
+        {
+            await ShowGroupsAsync();
+        }
+
+        StateHasChanged();
+    }
+
+    // Closing groups can take away the page the grid is on.
+    private async Task ShowGroupsAsync()
+    {
+        var page = _page;
+        if (ProvidesGroups)
+        {
+            ShowProviderGroups();
+        }
+        else
+        {
+            Arrange(force: true);
+        }
+
+        if (_page != page)
+        {
+            await PageChanged.InvokeAsync(_page);
+            await StateChangedAsync();
+        }
     }
 
     private async Task GroupFromMenuAsync(TbColumnBase<TItem> column, bool grouping)
@@ -3081,14 +3191,12 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             : Format(Labels.UngroupedBy, TbStrings.DataGridUngroupedBy, column.Heading));
     }
 
-    // Groups nest in the order the user picks them, and a new grouping starts with every group open.
+    // Groups nest in the order the user picks them.
     private async Task GroupByAsync(IReadOnlyList<string> keys)
     {
         Telemetry.Used(TelemetryName, "group");
         _groups = [.. keys];
-        _closedGroups.Clear();
-        _openGroups.Clear();
-        ForgetGroupContents();
+        StartGroups();
         var pageMoved = _page != 1;
         _page = 1;
         var show = ShowAsync(force: false);
@@ -3109,6 +3217,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         if (DataProvider is null)
         {
             TypeFilters();
+            // A group's columns join a render after the ones beside it, so each render starts from the page asked for.
+            _page = _pageAsked ?? _page;
             Arrange(force: false);
         }
     }
@@ -3291,9 +3401,16 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         await show;
     }
 
+    // Replaces a page asked for earlier that is still waiting for the columns.
+    private void TakePage(int page)
+    {
+        _page = page;
+        _pageAsked = null;
+    }
+
     private async Task GoToPageAsync(int page)
     {
-        _page = Math.Clamp(page, 1, PageCount);
+        TakePage(Math.Clamp(page, 1, PageCount));
         var show = ShowAsync(force: false);
         await PageChanged.InvokeAsync(_page);
         await StateChangedAsync();
@@ -3399,7 +3516,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         _searchText = state.Search ?? "";
         _query = state.Query;
         TakeGroups(state.Groups);
-        _page = Virtualize ? 1 : Math.Max(1, state.Page);
+        TakePage(Virtualize ? 1 : Math.Max(1, state.Page));
         _pageSize = !Virtualize && !(IsTree && DataProvider is null) && state.PageSize is > 0 ? state.PageSize : null;
         if (!GridState.SameEntries(state.ColumnWidths, _widths))
         {
@@ -3464,9 +3581,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         if (!groups.SequenceEqual(_groups))
         {
             _groups = [.. groups];
-            _closedGroups.Clear();
-            _openGroups.Clear();
-            ForgetGroupContents();
+            StartGroups();
         }
     }
 

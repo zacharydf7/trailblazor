@@ -476,6 +476,9 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
             : Set("DataProvider") && IsOn(usage, "SelectAllPages")
                 ? ("SelectAllPages", "with a DataProvider can't use SelectAllPages, since its rows aren't all " +
                     "loaded; bind AllMatching")
+            : Set("DataProvider") && Set("ExpandedGroupLevels")
+                ? ("ExpandedGroupLevels", "with a DataProvider can't use ExpandedGroupLevels, since each group's " +
+                    "rows load as it opens")
             : Set("ChildrenSelector") && Set("LoadChildren")
                 ? ("LoadChildren", "takes a ChildrenSelector or LoadChildren, not both")
             : tree is not null && (Set("Groups") || Set("OnMove"))

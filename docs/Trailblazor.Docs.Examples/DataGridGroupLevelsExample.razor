@@ -1,0 +1,40 @@
+@* Regions start open and their difficulties closed, so the grid starts as a short summary. *@
+<TbStack Gap="3">
+    <TbStack Row Gap="2">
+        <TbButton Variant="Variant.Outlined" OnClick="() => _grid.ExpandAllGroupsAsync()">Open all</TbButton>
+        <TbButton Variant="Variant.Outlined" OnClick="() => _grid.CollapseAllGroupsAsync()">Close all</TbButton>
+    </TbStack>
+    <TbDataGrid @ref="_grid" TItem="Trail" Items="Trails" AriaLabel="Trails by region and difficulty"
+                KeySelector="trail => trail.Id" Groups="Groups" ExpandedGroupLevels="1">
+        <TbColumn Field="trail => trail.Name" />
+        <TbColumn Field="trail => trail.Region" />
+        <TbColumn Field="trail => trail.Difficulty" />
+        <TbColumn Field="trail => trail.LengthKm" Title="Length (km)" Format="N1" />
+    </TbDataGrid>
+</TbStack>
+
+@code {
+    private static readonly string[] Groups = ["Region", "Difficulty"];
+
+    private static readonly Trail[] Trails =
+    [
+        new(1, "Pine Hollow loop", "North ridge", Difficulty.Easy, 6.4),
+        new(2, "Eagle Ridge traverse", "North ridge", Difficulty.Hard, 14.2),
+        new(3, "Cedar Flats", "River valley", Difficulty.Easy, 3.1),
+        new(4, "Fern Gully", "River valley", Difficulty.Moderate, 5.8),
+        new(5, "Waterfall spur", "River valley", Difficulty.Easy, 1.2),
+        new(6, "Summit Gate", "High peaks", Difficulty.Hard, 11.9),
+        new(7, "Lake camp", "High peaks", Difficulty.Moderate, 8.5),
+    ];
+
+    private TbDataGrid<Trail> _grid = default!;
+
+    private enum Difficulty
+    {
+        Easy,
+        Moderate,
+        Hard,
+    }
+
+    private sealed record Trail(int Id, string Name, string Region, Difficulty Difficulty, double LengthKm);
+}

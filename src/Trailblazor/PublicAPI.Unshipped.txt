@@ -87,6 +87,10 @@ Trailblazor.TbChip.EndIcon.get -> Trailblazor.Icon?
 Trailblazor.TbChip.EndIcon.set -> void
 Trailblazor.TbColumn<TItem, TValue>.MaxLines.get -> int?
 Trailblazor.TbColumn<TItem, TValue>.MaxLines.set -> void
+Trailblazor.TbDataGrid<TItem>.CollapseAllGroupsAsync() -> System.Threading.Tasks.Task!
+Trailblazor.TbDataGrid<TItem>.ExpandAllGroupsAsync() -> System.Threading.Tasks.Task!
+Trailblazor.TbDataGrid<TItem>.ExpandedGroupLevels.get -> int?
+Trailblazor.TbDataGrid<TItem>.ExpandedGroupLevels.set -> void
 Trailblazor.TbDataGrid<TItem>.RowDeletable.get -> System.Func<TItem, bool>?
 Trailblazor.TbDataGrid<TItem>.RowDeletable.set -> void
 Trailblazor.TbDataGrid<TItem>.RowEditable.get -> System.Func<TItem, bool>?

@@ -5,6 +5,8 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Rendering;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.Logging.Abstractions;
 using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
@@ -122,6 +124,205 @@ public class TbDataGridGroupTests : BunitContext
             cut.FindAll("tr[data-part=group]").Select(group => group.GetAttribute("data-level")));
     }
 
+    [Theory]
+    [InlineData(0, 2)]
+    [InlineData(1, 6)]
+    [InlineData(null, 10)]
+    public void Groups_ShouldStartOpenDownToTheLevel_WhenGivenExpandedGroupLevels(int? levels, int lines)
+    {
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.Groups, ["Loop", "Difficulty"])
+            .Add(grid => grid.ExpandedGroupLevels, levels));
+
+        Assert.Equal(lines, Lines(cut).Count);
+    }
+
+    [Fact]
+    public async Task Groups_ShouldStartAgain_WhenTheGroupingOrTheLevelChanges()
+    {
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.Groups, ["Difficulty"])
+            .Add(grid => grid.ExpandedGroupLevels, 0));
+        await cut.Tb().Grid("Hikes").ExpandGroupAsync("Difficulty: Easy");
+        Assert.Equal(5, Lines(cut).Count);
+
+        cut.Render(parameters => parameters.Add(grid => grid.Groups, ["Loop"]));
+        Assert.Equal(["Loop: No Rows: 2", "Loop: Yes Rows: 2"], Lines(cut));
+
+        cut.Render(parameters => parameters.Add(grid => grid.ExpandedGroupLevels, 1));
+        Assert.Equal(6, Lines(cut).Count);
+    }
+
+    [Fact]
+    public async Task AllGroups_ShouldOpenAndCloseAtEveryLevel_WhenCalled()
+    {
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.Groups, ["Loop", "Difficulty"]));
+
+        await cut.InvokeAsync(cut.Instance.CollapseAllGroupsAsync);
+        Assert.Equal(["Loop: No Rows: 2", "Loop: Yes Rows: 2"], Lines(cut));
+
+        await cut.Tb().Grid("Hikes").ExpandGroupAsync("Loop: No");
+        Assert.Equal(["Loop: No Rows: 2", "Difficulty: Easy Rows: 1", "Difficulty: Hard Rows: 1", "Loop: Yes Rows: 2"],
+            Lines(cut));
+
+        await cut.InvokeAsync(cut.Instance.ExpandAllGroupsAsync);
+        Assert.Equal(10, Lines(cut).Count);
+    }
+
+    [Fact]
+    public async Task CollapseAllGroupsAsync_ShouldGoToTheLastPageLeftAndTellTheApp_WhenItsPageIsGone()
+    {
+        List<int> pages = [];
+        List<int> savedPages = [];
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.Groups, ["Difficulty"])
+            .Add(grid => grid.PageSize, 3).Add(grid => grid.Page, 3)
+            .Add(grid => grid.PageChanged, (int page) => pages.Add(page))
+            .Add(grid => grid.StateChanged, (GridState state) => savedPages.Add(state.Page)));
+        Assert.Equal(["Eagle Ridge"], Lines(cut));
+
+        await cut.InvokeAsync(cut.Instance.CollapseAllGroupsAsync);
+
+        Assert.Equal(3, Lines(cut).Count);
+        Assert.Equal([1], pages);
+        Assert.Equal([1], savedPages);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Page_ShouldStayWhereTheAppPutIt_WhenTheHeadingsMakeThePagesUpToIt(bool inColumnGroup)
+    {
+        List<int> pages = [];
+        var cut = Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.Items, Hikes)
+            .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.Groups, ["Difficulty"])
+            .Add(grid => grid.PageSize, 3).Add(grid => grid.Page, 3)
+            .Add(grid => grid.PageChanged, (int page) => pages.Add(page))
+            .Add(grid => grid.ChildContent, inColumnGroup ? GroupedColumns : Columns));
+
+        Assert.Equal(["Eagle Ridge"], Lines(cut));
+        Assert.Empty(pages);
+    }
+
+    [Fact]
+    public void Page_ShouldBeTheLastAndTellTheApp_WhenTheGridStartsPastIt()
+    {
+        List<int> pages = [];
+        List<int> savedPages = [];
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.Groups, ["Difficulty"])
+            .Add(grid => grid.ExpandedGroupLevels, 0).Add(grid => grid.PageSize, 2).Add(grid => grid.Page, 3)
+            .Add(grid => grid.PageChanged, (int page) => pages.Add(page))
+            .Add(grid => grid.StateChanged, (GridState state) => savedPages.Add(state.Page)));
+
+        Assert.Equal(["Difficulty: Hard Rows: 1"], Lines(cut));
+        Assert.Equal([2], pages);
+        Assert.Equal([2], savedPages);
+    }
+
+    [Theory]
+    [InlineData("refresh")]
+    [InlineData("scroll")]
+    public void Page_ShouldFollowTheAppsCode_WhenItMovesAsThePageFirstRenders(string how)
+    {
+        List<int> pages = [];
+        Func<TbDataGrid<Hike>, Task> move = how == "refresh" ? grid => grid.RefreshAsync(3)
+            : grid => grid.ScrollToAsync(Hikes[1]);
+
+        var cut = Render<HikesPage>(parameters => parameters.Add(page => page.Ready, move)
+            .Add(page => page.PageChanged, pages.Add));
+
+        cut.WaitForAssertion(() => Assert.Equal(["Eagle Ridge"],
+            Lines(cut.FindComponent<TbDataGrid<Hike>>())));
+        Assert.Equal([3], pages);
+    }
+
+    [Fact]
+    public async Task Page_ShouldFollowTheApp_WhenAStaticPageSetsItAfterAWait()
+    {
+        await using var renderer = new HtmlRenderer(Services, NullLoggerFactory.Instance);
+        var parameters = ParameterView.FromDictionary(new Dictionary<string, object?>
+        {
+            [nameof(HikesPage.Load)] = (Func<Task<int>>)(async () =>
+            {
+                await Task.Delay(20, Xunit.TestContext.Current.CancellationToken);
+                return 3;
+            }),
+        });
+
+        var html = await renderer.Dispatcher.InvokeAsync(async () =>
+            (await renderer.RenderComponentAsync<HikesPage>(parameters)).ToHtmlString());
+
+        Assert.Contains("Eagle Ridge", html);
+        Assert.DoesNotContain("Pine Hollow", html);
+    }
+
+    // An app's page with a grouped grid of three lines a page, which moves the grid once it has rendered or loaded.
+    private sealed class HikesPage : ComponentBase
+    {
+        private TbDataGrid<Hike> _grid = default!;
+        private int _page = 1;
+
+        [Parameter]
+        public Func<TbDataGrid<Hike>, Task>? Ready { get; set; }
+
+        [Parameter]
+        public Func<Task<int>>? Load { get; set; }
+
+        [Parameter]
+        public Action<int>? PageChanged { get; set; }
+
+        private IReadOnlyList<Hike> Items { get; } = Hikes;
+
+        private IReadOnlyList<string> Groups { get; } = ["Difficulty"];
+
+        protected override async Task OnInitializedAsync()
+        {
+            if (Load is not null)
+            {
+                _page = await Load();
+            }
+        }
+
+        protected override Task OnAfterRenderAsync(bool firstRender) =>
+            firstRender && Ready is not null ? Ready(_grid) : Task.CompletedTask;
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            builder.OpenComponent<TbDataGrid<Hike>>(0);
+            builder.AddComponentParameter(1, nameof(TbDataGrid<Hike>.Items), Items);
+            builder.AddComponentParameter(2, nameof(TbDataGrid<Hike>.AriaLabel), "Hikes");
+            builder.AddComponentParameter(3, nameof(TbDataGrid<Hike>.KeySelector),
+                (Func<Hike, object>)(hike => hike.Id));
+            builder.AddComponentParameter(4, nameof(TbDataGrid<Hike>.Groups), Groups);
+            builder.AddComponentParameter(5, nameof(TbDataGrid<Hike>.PageSize), 3);
+            builder.AddComponentParameter(6, nameof(TbDataGrid<Hike>.Page), _page);
+            builder.AddComponentParameter(7, nameof(TbDataGrid<Hike>.PageChanged),
+                EventCallback.Factory.Create<int>(this, page =>
+                {
+                    _page = page;
+                    PageChanged?.Invoke(page);
+                }));
+            builder.AddComponentParameter(8, nameof(TbDataGrid<Hike>.ChildContent), (RenderFragment)Columns);
+            builder.AddComponentReferenceCapture(9, grid => _grid = (TbDataGrid<Hike>)grid);
+            builder.CloseComponent();
+        }
+    }
+
+    // Name on its own, and Difficulty in a column group, which joins the grid a render later.
+    private static void GroupedColumns(RenderTreeBuilder builder)
+    {
+        builder.OpenComponent<TbColumn<Hike, object?>>(0);
+        builder.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.Name));
+        builder.CloseComponent();
+        builder.OpenComponent<TbColumnGroup<Hike>>(2);
+        builder.AddAttribute(3, nameof(TbColumnGroup<Hike>.Title), "Trail");
+        builder.AddAttribute(4, nameof(TbColumnGroup<Hike>.ChildContent), (RenderFragment)(inner =>
+        {
+            inner.OpenComponent<TbColumn<Hike, object?>>(0);
+            inner.AddAttribute(1, nameof(TbColumn<Hike, object?>.Field), Field(hike => hike.Difficulty));
+            inner.AddAttribute(2, nameof(TbColumn<Hike, object?>.Groupable), true);
+            inner.CloseComponent();
+        }));
+        builder.CloseComponent();
+    }
+
     [Fact]
     public async Task GroupToggle_ShouldHideItsRowsAndShowThemAgain_WhenClickedTwice()
     {
@@ -216,6 +417,18 @@ public class TbDataGridGroupTests : BunitContext
 
         cut.WaitForAssertion(() => Assert.Contains("Eagle Ridge", Lines(cut)));
         Assert.Equal("true", cut.FindAll("[data-part=group-toggle]")[2].GetAttribute("aria-expanded"));
+    }
+
+    [Fact]
+    public void ScrollToAsync_ShouldOpenTheGroupsHoldingTheRow_WhenEveryGroupStartsClosed()
+    {
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.Groups, ["Loop", "Difficulty"])
+            .Add(grid => grid.ExpandedGroupLevels, 0));
+
+        _ = cut.InvokeAsync(() => cut.Instance.ScrollToAsync(Hikes[1]));
+
+        cut.WaitForAssertion(() => Assert.Equal(["Loop: No Rows: 2", "Difficulty: Easy Rows: 1",
+            "Difficulty: Hard Rows: 1", "Eagle Ridge", "Loop: Yes Rows: 2"], Lines(cut)));
     }
 
     [Fact]

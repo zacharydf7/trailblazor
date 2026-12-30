@@ -109,7 +109,12 @@ public partial class TbDataGrid<TItem>
             + AggregatesKey;
         if (!force && asked == _loaded)
         {
-            ShowProviderGroups();
+            // Until the first groups arrive, there are no lines to count pages by, so the page is left alone.
+            if (_topGroups.Count > 0)
+            {
+                ShowProviderGroups();
+            }
+
             return;
         }
 
@@ -155,14 +160,7 @@ public partial class TbDataGrid<TItem>
         _totals = new(result.Totals);
         // The groups are counted as they show, not by a provider's count of rows.
         _uncounted = false;
-        var page = _page;
-        ShowProviderGroups();
-        if (_page != page)
-        {
-            await PageChanged.InvokeAsync(_page);
-            await StateChangedAsync();
-        }
-
+        await ShowGroupsAsync();
         if (_total == 0)
         {
             Announcer.Polite(EmptyLabel);
@@ -276,7 +274,9 @@ public partial class TbDataGrid<TItem>
     {
         if (!ProvidesGroups)
         {
-            ToggleGroup(key);
+            Telemetry.Used(TelemetryName, IsGroupOpen(key) ? "collapse" : "expand");
+            FlipGroup(key);
+            Arrange(force: true);
             return;
         }
 
@@ -300,12 +300,17 @@ public partial class TbDataGrid<TItem>
 
     private void ForgetGroupContents()
     {
+        CancelGroupLoads();
+        _groupContents.Clear();
+    }
+
+    private void CancelGroupLoads()
+    {
         foreach (var loading in _groupLoads.Values)
         {
             loading.Cancel();
         }
 
         _groupLoads.Clear();
-        _groupContents.Clear();
     }
 }

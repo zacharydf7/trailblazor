@@ -91,12 +91,12 @@ internal static class Rules
     public static readonly DiagnosticDescriptor GridSetup = new("TB013", "A data grid's parameters don't go together",
         "TbDataGrid {0}", Usage, DiagnosticSeverity.Warning, isEnabledByDefault: true, "A data grid takes its rows " +
         "from Items or from a DataProvider. SelectAllPages selects every matching row of Items, and AllMatching every " +
-        "matching row of a DataProvider. A tree grid, one with a ChildrenSelector, takes its rows from Items and can't be grouped, split into pages or " +
-        "given OnMove. A " +
-        "virtualized grid needs a Height or Fill, and can't have a PageSize or a DetailTemplate. A grid that " +
-        "virtualizes its rows or columns can't stack its rows with StackBelow. Each of these " +
-        "setups throws as it renders. For a virtualized grid, open each row's details in a TbDrawer instead, as the " +
-        "data grid page's \"Details of virtual rows\" example does.", Guide + "tb013");
+        "matching row of a DataProvider. A DataProvider's groups always start closed, so it can't be combined with " +
+        "ExpandedGroupLevels. A tree grid, one with a ChildrenSelector, takes its rows from Items and can't be " +
+        "grouped, split into pages or given OnMove. A virtualized grid needs a Height or Fill, and can't have a " +
+        "PageSize or a DetailTemplate. A grid that virtualizes its rows or columns can't stack its rows with " +
+        "StackBelow. Each of these setups throws as it renders. For a virtualized grid, open each row's details in a " +
+        "TbDrawer instead, as the data grid page's \"Details of virtual rows\" example does.", Guide + "tb013");
 
     public static readonly DiagnosticDescriptor HotkeyKeys = new("TB014", "A hotkey's keys can't be used as written",
         "TbHotkey's keys \"{0}\" {1}", Usage, DiagnosticSeverity.Warning, isEnabledByDefault: true, "A hotkey's " +

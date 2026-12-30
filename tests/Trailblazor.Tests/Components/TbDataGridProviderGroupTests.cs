@@ -149,6 +149,72 @@ public class TbDataGridProviderGroupTests : BunitContext
     }
 
     [Fact]
+    public async Task ExpandAllGroupsAsync_ShouldOpenOnlyTheGroupsThatHaveLoaded_WhenAProviderGroups()
+    {
+        var cut = RenderHikes(["Difficulty"]);
+        await ToggleAsync(cut, "Difficulty: Easy");
+
+        await cut.InvokeAsync(cut.Instance.CollapseAllGroupsAsync);
+        Assert.Equal(3, Lines(cut).Count);
+        await cut.InvokeAsync(cut.Instance.ExpandAllGroupsAsync);
+
+        Assert.Equal(["Difficulty: Easy Rows: 2", "Cedar Flats", "Pine Hollow", "Difficulty: Moderate Rows: 1",
+            "Difficulty: Hard Rows: 1"], Lines(cut));
+        Assert.Equal(2, _requests.Count);
+    }
+
+    [Fact]
+    public async Task CollapseAllGroupsAsync_ShouldCancelTheLoadUnderWay_WhenAGroupIsStillLoading()
+    {
+        _holdGroups = true;
+        var cut = RenderHikes(["Difficulty"]);
+        var opening = ToggleAsync(cut, "Difficulty: Easy");
+
+        await cut.InvokeAsync(cut.Instance.CollapseAllGroupsAsync);
+        Assert.Empty(cut.FindAll("[aria-busy=true]"));
+
+        _gates.Single().SetResult();
+        await opening;
+        Assert.Equal(3, Lines(cut).Count);
+    }
+
+    [Theory]
+    [InlineData("expand")]
+    [InlineData("collapse")]
+    [InlineData("render")]
+    public async Task Page_ShouldStayWhereTheAppPutIt_WhenTheFirstGroupsAreStillLoading(string meanwhile)
+    {
+        _holdTopGroups = true;
+        List<int> pages = [];
+        var cut = RenderHikes(["Difficulty"], parameters => parameters.Add(grid => grid.PageSize, 2)
+            .Add(grid => grid.Page, 2).Add(grid => grid.PageChanged, (int page) => pages.Add(page)));
+
+        await cut.InvokeAsync(meanwhile switch
+        {
+            "expand" => cut.Instance.ExpandAllGroupsAsync,
+            "collapse" => cut.Instance.CollapseAllGroupsAsync,
+            _ => () =>
+            {
+                cut.Render(parameters => parameters.Add(grid => grid.Striped, true));
+                return Task.CompletedTask;
+            },
+        });
+        _gates.Single().SetResult();
+
+        cut.WaitForAssertion(() => Assert.Equal(["Difficulty: Hard Rows: 1"], Lines(cut)));
+        Assert.Empty(pages);
+    }
+
+    [Fact]
+    public void Render_ShouldThrow_WhenAProvidersGroupsAreToldHowToStart()
+    {
+        var exception = Assert.Throws<InvalidOperationException>(() => RenderHikes(["Difficulty"],
+            parameters => parameters.Add(grid => grid.ExpandedGroupLevels, 0)));
+
+        Assert.Contains("ExpandedGroupLevels", exception.Message);
+    }
+
+    [Fact]
     public async Task ExpandGroupAsync_ShouldShowTheInnerGroupsThenTheirRows_WhenGivenTwoColumns()
     {
         var cut = RenderHikes(["Loop", "Difficulty"]);

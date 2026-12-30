@@ -1608,6 +1608,8 @@ public class ComponentAnalyzerTests
     [InlineData(GridProvider + """__builder.AddComponentParameter(7, "SelectAllPages", true);""",
         "with a DataProvider can't use SelectAllPages, since its rows aren't all loaded; bind AllMatching")]
     [InlineData(GridItems + """__builder.AddComponentParameter(7, "SelectAllPages", true);""", "")]
+    [InlineData(GridProvider + """__builder.AddComponentParameter(7, "ExpandedGroupLevels", 1);""",
+        "with a DataProvider can't use ExpandedGroupLevels, since each group's rows load as it opens")]
     [InlineData(GridItems + GridVirtualColumns + """
         __builder.AddComponentParameter(7, "StackBelow", (Breakpoint?)Breakpoint.Md);
         """, "that virtualizes its rows or columns can't stack its rows")]

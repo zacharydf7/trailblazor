@@ -22024,6 +22024,14 @@ public static class ExampleCatalog
                     + "and total length. "
                     + "The button is named by what it shows, so keep the group's name in it, and put actions beside "
                     + "the grid, not in the heading.", typeof(DataGridGroupTemplateExample)),
+                new("group-levels", "Open and close every group", "Groups start open, at every level. "
+                    + "`ExpandedGroupLevels` says how many levels do: 0 starts with every group closed, which suits a "
+                    + "long list people read by its headings, and 1 opens only the outermost groups, as here. A new "
+                    + "grouping starts the same way.\n\n"
+                    + "`ExpandAllGroupsAsync` and `CollapseAllGroupsAsync` open and close them all from code. A "
+                    + "`DataProvider`'s groups always start closed, and `ExpandAllGroupsAsync` opens only the ones "
+                    + "already loaded, so it never asks for every group's rows. `GridState` doesn't hold which groups "
+                    + "are open.", typeof(DataGridGroupLevelsExample)),
                 new("totals", "Totals", "A column's `Aggregate` shows its `Sum`, `Average`, `Count`, `Min` or `Max` "
                     + "in a totals row under the rows. Each total covers every row the filters leave, not only the "
                     + "page shown. `AggregateBy` works out any other total from the rows in `Items`, and "
@@ -22499,6 +22507,8 @@ public static class ExampleCatalog
                     + "again. When a row that loads already shows in another group, as after it moved, that's a failed "
                     + "load, and that group closes too.\n"
                     + "- A new sort or filter loads the groups again, and the open ones with them.\n"
+                    + "- `ExpandAllGroupsAsync` opens only the groups already loaded, so one closed before the last "
+                    + "sort or filter stays closed. `CollapseAllGroupsAsync` closes every group.\n"
                     + "- With `GroupTotals`, each group's totals row shows its `GridGroup.Totals`, worked out for the "
                     + "request's `Aggregates`, and the top-level request's `Totals` fill the totals row.\n\n"
                     + "`GridRequest.ToResultAsync` answers these requests too, given a way to list the groups, such as "
@@ -23010,6 +23020,9 @@ public static class ExampleCatalog
                     + "read at once. Sorting, filtering, searching, paging, selecting, editing, deleting and adding "
                     + "start working once the page is interactive. With a `StateHref`, sorting and paging work before that, as links; the page size "
                     + "picker still waits.",
+                "With `Items` and `Groups`, a group that `ExpandedGroupLevels` starts closed shows only its heading, "
+                    + "and can't be opened until the page is interactive. On a static page, leave "
+                    + "`ExpandedGroupLevels` unset so every row can be read.",
                 "While prerendering, or on a static page, a grid with no `Virtualize` whose `DataProvider` groups "
                     + "the rows doesn't know its columns yet, so it asks for its rows without `Groups` and shows them "
                     + "ungrouped; the provider has to answer that request too. Its groups show once the page is "
@@ -23030,8 +23043,8 @@ public static class ExampleCatalog
                     + "read. Give the grid rows of a type made for showing, with nothing a user shouldn't see.")
                     { Pitfall = true },
                 new("Some setups throw as the grid renders: `Items` with a `DataProvider` or with `AllMatching`; a "
-                    + "`DataProvider` with `SelectAllPages`; a `ChildrenSelector` with a `LoadChildren` or a "
-                    + "`DataProvider`; a `ChildrenSelector` or `LoadChildren` with `Groups` or `OnMove`, or with "
+                    + "`DataProvider` with `SelectAllPages` or `ExpandedGroupLevels`; a `ChildrenSelector` with a "
+                    + "`LoadChildren` or a `DataProvider`; a `ChildrenSelector` or `LoadChildren` with `Groups` or `OnMove`, or with "
                     + "`Items` and a `PageSize`; `Virtualize` with a `DetailTemplate`, with a `PageSize`, or with no "
                     + "`Height` or `Fill`; and `Virtualize` or `VirtualizeColumns` with a `StackBelow` above `Xs`. Build warning [TB013](guides/analyzers#rules) reports them in markup. "
                     + "A `MoveGroup` throws too without a `MoveListId` or an `AriaLabel`, on a tree grid, or with a "
@@ -23445,9 +23458,10 @@ public static class ExampleCatalog
                     + "saved.",
                 "A row moved to another list of its `MoveGroup` counts `move` on the grid it left, and one that list's "
                     + "`CanMove` refuses counts `refuse` on that grid too.",
-                "A page `ScrollToAsync` moves to, or a group it opens, isn't counted, and which column, filter "
-                    + "value, page, group, rows or width were used, what was searched for, what value an edit saved, "
-                    + "or what text was pasted, is never recorded.",
+                "A page `ScrollToAsync` moves to, a group it opens, and the groups `ExpandAllGroupsAsync` and "
+                    + "`CollapseAllGroupsAsync` open or close aren't counted. Which column, filter value, page, group, "
+                    + "rows or width were used, what was searched for, what value an edit saved, or what text was "
+                    + "pasted, is never recorded.",
                 "A `DataProvider` that fails to load the rows is counted in `trailblazor.control.failed` with the "
                     + "action `load`, and an export that fails, in its provider or while the file is built, with the "
                     + "action `export`. Each is logged as a warning whether or not the grid has a `TelemetryName`.",

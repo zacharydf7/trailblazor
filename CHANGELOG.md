@@ -274,6 +274,10 @@ depend on. From 1.0.0 they run by version. The docs site's Upgrading page is bui
 - `QueryGroup.ToExpression` and `ToODataFilter` follow a path such as `Shipping.City`, which used to throw. A null on the path counts as a missing value (#1196).
 - `QueryField.For<T>()` includes `DateTimeOffset` properties, and reads `[DisplayName]`, `[Display(Order)]`, `[Browsable(false)]` and `[Display(AutoGenerateField = false)]` as `TbPropertyGrid` does, so hidden properties are left out and the order can change (#1196).
 - A `TbQueryBuilder` offers "Is empty" and "Isn't empty" for a choice or yes/no field with the new `QueryField.CanBeEmpty`, which `QueryField.For<T>()` sets for nullable properties (#1196).
+- `TbDataGrid` takes `ExpandedGroupLevels`, how many levels of groups start open, and has `ExpandAllGroupsAsync` and `CollapseAllGroupsAsync` (#1171).
+- A `TbDataGrid` with `Items` and `Groups` starts on the `Page` it's given, such as one from a saved `GridState`. It could start on an earlier one, since it counted its pages without the group headings (#1171).
+- A `TbDataGrid` with `Items` whose filters or search leave it past its last page as it first renders raises `PageChanged` and `StateChanged` for the page it goes to. It used to change page without raising either (#1171).
+- A `TbDataGrid` whose `DataProvider` loads its groups keeps the `Page` it's given if the app renders again while the first groups load. It used to go to page 1 (#1171).
 
 #### 2026-12-31
 

@@ -7,7 +7,8 @@ namespace Trailblazor;
 /// System.Text.Json, so an app can save it, such as to local storage, and restore it later; a filter's values read
 /// back from JSON take the type of their column's values, except on a column with
 /// <see cref="TbColumnBase{TItem}.FilterBy"/>, where they keep the types their JSON gives them. Two states are equal
-/// when their lists hold equal items in the same order and their column widths and pins match.</summary>
+/// when their lists hold equal items in the same order and their column widths and pins match. The state doesn't hold
+/// which groups are open; <see cref="TbDataGrid{TItem}.ExpandedGroupLevels"/> says how they start.</summary>
 public sealed record GridState
 {
     /// <summary>The columns the rows sort by, in order, as in <see cref="TbDataGrid{TItem}.Sorts"/>. A null, such as
