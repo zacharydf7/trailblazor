@@ -18,6 +18,7 @@ Familiar apps: a browser's address bar, the search boxes in Google and GitHub
 - [x] Down and Up stop on a disabled suggestion that has an `ItemDisabledReason`, and Enter there chooses nothing. The reason shows under the suggestion and describes it, without being part of its name. `ItemAttributes` adds attributes to a suggestion. `OptionReasonTests.Autocomplete_ShouldStopOnASuggestionThatSaysWhyItIsOffAndNotChooseIt_WhenTheKeysReachIt`, `TbAutocompleteTests.ItemDisabledReason_ShouldDescribeTheSuggestionWithoutNamingIt_WhenItIsDisabled`
 - [x] Alt+Down opens the list without moving to an option. `autocomplete.js`
 - [x] Enter chooses the active option, closes the list and stays in the field. `AutocompleteTests.Autocomplete_ShouldSearchAndChooseWithTheKeys_WhenTheUserTypes`
+- [x] Holding Enter chooses the active option once and doesn't go on to submit the form. `ChoiceHeldEnterTests.Autocomplete_ShouldChooseWithoutSubmittingItsForm_WhenEnterIsHeld`
 - [x] Enter with no active option closes the list and settles the typed text: a matching option is chosen, `FreeText` keeps it, and anything else goes back to the chosen value. `AutocompleteTests.Autocomplete_ShouldTakeTypedTextAsTheValue_WhenFreeTextIsEnteredOrLeft`
 - [x] Escape closes an open list and keeps the text. `AutocompleteTests.Autocomplete_ShouldCloseAndPutBackTheChosenText_WhenEscapeIsPressedAndTheFieldIsLeft`
 - [x] Escape on a closed list is left for what surrounds it, such as a dialog. `autocomplete.js`

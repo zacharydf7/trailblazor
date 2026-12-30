@@ -196,6 +196,9 @@ from both.
 
 #### 2027-01-02
 
+- Holding Enter or Space on a `TbSelect` or `TbMultiSelect` opens its list or chooses, once. Before, the key's repeats opened a select's list, chose the first option and opened it again, over and over, and changed a multi-select's option back and forth. In `TbCascader`, `TbAutocomplete`, `TbTagInput`, `TbMentionInput` and a rich text editor's mentions and slash commands, an Enter still held after it opens a list, chooses or adds a tag no longer goes on to choose in the next list, submit the form or start new lines (#1136).
+- A held step button of `TbNumberField` pauses while the pointer is off it, where it used to keep stepping. When the field turns off during the hold, as in a form that's disabled while it saves, the steps no longer start again once it's back on (#1114).
+- In `TbCommandPalette`, a search for an emoji no longer matches two other emojis that each share one of its two UTF-16 code units (#1115).
 - In `TbMarkdownEditor`, Enter in a list starts the next item, and in a quote the next line. On an empty item or line it ends the list or quote, or moves a nested item out a level. Shift+Enter still starts a plain line. A `Schema` that allows tables or images adds a Table or an Image button, named by `Labels.Table` and the new `Labels.Image` (#1179).
 - `TbMarkdownEditor` takes `End`, for content beside its toolbar. An inline `TbAiPrompt` there works on all of the markdown (#1179).
 - In a `TbTextField` or `TbMentionInput` with several lines, the scrollbar and the resize handle are at the box's edge, unless `End` content or a clear or copy button follows the text. On a medium one they were 13px inside it. The `textarea` now holds the box's end padding (#1210).

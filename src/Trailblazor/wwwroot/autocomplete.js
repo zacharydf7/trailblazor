@@ -2,6 +2,7 @@ import { createAnchoredPosition } from './anchored-position.js';
 import { discard, flush } from './debounced-input.js';
 import { isComposing } from './composing.js';
 import { callDotNet } from './dotnet-call.js';
+import { ignoreHeldKey } from './held-key.js';
 import { pointerMoved } from './resting-pointer.js';
 import { firstTabbable } from './focus-scope.js';
 import { viewOf } from './pages.js';
@@ -143,6 +144,8 @@ export function createAutocomplete(input, listbox, events) {
                     return;
                 }
 
+                // Enter's repeats would submit the form once the list closes.
+                ignoreHeldKey(input.ownerDocument);
                 active.click();
                 break;
             case 'Tab': {

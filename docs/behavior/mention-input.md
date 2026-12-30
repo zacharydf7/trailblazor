@@ -9,6 +9,7 @@ Familiar apps: mentioning someone with @ in GitHub, Slack or Google Docs comment
 - [x] A trigger at the start of a word opens suggestions under it as the text after it is typed; a trigger inside a word doesn't. `MentionInputTests.MentionInput_ShouldSuggestUnderTheTrigger_WhenItStartsAWord`
 - [x] Down and Up move through the suggestions and wrap, with `aria-activedescendant` on the field. `MentionInputTests.MentionInput_ShouldChooseWithTheKeys_WhenSuggestionsShow`
 - [x] Enter or Tab puts the active suggestion in, with a space after it. `MentionInputTests.MentionInput_ShouldChooseWithTheKeys_WhenSuggestionsShow`
+- [x] Holding Enter puts a suggestion in once, and doesn't go on to start new lines or, in a one-line input, submit the form. Holding Tab doesn't go on to leave the field. `ChoiceHeldEnterTests.MentionInput_ShouldChooseOnceAndKeepFocus_WhenTheKeyIsHeld`, `mention-suggestions.js`
 - [x] After Escape, a later search that is slow opens the list to say "Searching…", not with the suggestions from before. `MentionSearchTests.MentionInput_ShouldNotShowEarlierSuggestions_WhenALaterSearchIsSlow`
 - [x] Moving the caret out of the mention closes the suggestions. `MentionInputTests.MentionInput_ShouldStopSuggesting_WhenTheCaretLeavesTheMention`
 - [x] Escape closes the suggestions until the text changes. `MentionInputTests.MentionInput_ShouldStayClosedUntilTheTextChanges_WhenEscapeIsPressed`

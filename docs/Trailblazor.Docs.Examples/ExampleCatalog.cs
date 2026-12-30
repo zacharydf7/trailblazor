@@ -12576,7 +12576,7 @@ public static class ExampleCatalog
                     { When = "While mention suggestions show" },
                 new(["Enter", "Tab"], "Puts the active suggestion in as a mention, with a space after it. Pressed "
                     + "while newer suggestions are on their way, it puts the first of those in once they arrive, "
-                    + "before anything typed in the meantime.")
+                    + "before anything typed in the meantime. Holding the key puts it in once.")
                     { When = "While mention suggestions show" },
                 new(["Escape"], "Closes the list until the text changes.")
                     { When = "While mention suggestions, or a search's message, show" },
@@ -12586,7 +12586,7 @@ public static class ExampleCatalog
                     { When = "While slash commands show" },
                 new(["Enter", "Tab"], "Runs the active command and takes the slash and the typed text out. Pressed "
                     + "while the list is still narrowing, it runs the first command of the new list once it "
-                    + "arrives, before anything typed in the meantime.")
+                    + "arrives, before anything typed in the meantime. Holding the key runs it once.")
                     { When = "While slash commands show" },
                 new(["Escape"], "Closes the commands until the text changes, and the slash stays as text.")
                     { When = "While slash commands show" },
@@ -13203,7 +13203,8 @@ public static class ExampleCatalog
                     When = "While suggestions show",
                 },
                 new(["Enter", "Tab"], "Puts the active suggestion in. Pressed while newer suggestions are on their "
-                    + "way, it puts the first of those in once they arrive, before anything typed in the meantime.")
+                    + "way, it puts the first of those in once they arrive, before anything typed in the meantime. "
+                    + "Holding the key puts it in once.")
                     { When = "While suggestions show" },
                 new(["Escape"], "Closes the list until the text changes.")
                     { When = "While suggestions, or a search's message, show" },
@@ -13344,8 +13345,8 @@ public static class ExampleCatalog
                     + "long as it comes to a value the type holds.\n"
                     + "- `Step` sets how far the arrow keys and buttons move the value, and `LargeStep` how far Page "
                     + "Up and Page Down do, as on Weight.\n"
-                    + "- Holding a step button repeats it, faster the longer it's held, and the value changes once, "
-                    + "when it's let go.\n"
+                    + "- Holding a step button repeats it, faster the longer it's held, and moving the pointer off the "
+                    + "button pauses it. The value changes once, when the button is let go.\n"
                     + "- `Labels` rewords the error messages, with `{0}` for the label and `{1}` for the limit, or "
                     + "`{1}` and `{2}` for both limits in `Labels.Range`.",
                     typeof(NumberFieldExample)),
@@ -14586,7 +14587,8 @@ public static class ExampleCatalog
             Pattern = new("combobox", "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/"),
             Keyboard =
             [
-                new(["Down", "Up", "Enter", "Space"], "Opens the list.") { When = "While closed" },
+                new(["Down", "Up", "Enter", "Space"], "Opens the list. Holding Enter or Space only opens it.")
+                    { When = "While closed" },
                 new(["Home", "End"], "Opens the list on the first or last option.") { When = "While closed" },
                 new(["A letter"], "Opens the list on an option that starts with what was typed.")
                 {
@@ -14601,7 +14603,8 @@ public static class ExampleCatalog
                 {
                     When = "While open",
                 },
-                new(["Enter", "Space"], "Chooses the active option. A multi-select stays open as options are chosen.")
+                new(["Enter", "Space"], "Chooses the active option. Holding the key chooses it once. A multi-select "
+                    + "stays open as options are chosen.")
                 {
                     When = "While open",
                 },
@@ -15327,8 +15330,9 @@ public static class ExampleCatalog
                     + "form.") { When = "While closed" },
                 new(["Down", "Up"], "Moves to the next or previous suggestion, skipping a disabled one that gives no "
                     + "reason, or to the typed text's option.") { When = "While open" },
-                new(["Enter"], "Chooses the active suggestion or option. With none active, closes the list and does "
-                    + "what Enter does while closed.") { When = "While open" },
+                new(["Enter"], "Chooses the active suggestion or option. Holding Enter chooses it once and doesn't "
+                    + "submit the form. With none active, Enter closes the list and does what it does while closed.")
+                    { When = "While open" },
                 new(["Escape"], "Closes the list, wherever focus is, and returns focus to the input from the header "
                     + "or footer.") { When = "While open" },
                 new(["Tab"], "Moves to the first control in the header or footer, leaving the list open and the "
@@ -15531,8 +15535,8 @@ public static class ExampleCatalog
                 new(["Left"], "Moves back to the choice that opened this list.") { When = "In a list after the first" },
                 new(["Home", "End"], "Moves to the first or last choice in the list.") { When = "With a choice active" },
                 new(["Home", "End", "Left", "Right"], "Moves within the text.") { When = "With no choice active" },
-                new(["Enter"], "Chooses the active choice, or opens its list when it has more and can't be chosen.")
-                    { When = "While open" },
+                new(["Enter"], "Chooses the active choice, or opens its list when it has more and can't be chosen. "
+                    + "Holding Enter does so once.") { When = "While open" },
                 new(["Escape"], "Closes the lists.") { When = "While open" },
             ],
             Labeling =
@@ -15651,7 +15655,8 @@ public static class ExampleCatalog
             Api = [typeof(TbTagInput), typeof(TagInputLabels), typeof(FieldClasses)],
             Keyboard =
             [
-                new(["Enter"], "Adds what was typed as a tag. In an empty input, submits the form."),
+                new(["Enter"], "Adds what was typed as a tag; holding Enter adds it once and doesn't submit the form. "
+                    + "In an empty input, submits the form."),
                 new([","], "Adds what was typed as a tag, as does any other character in `Separators`."),
                 new(["Backspace"], "In an empty input, removes the last tag."),
                 new(["Left"], "At the start of the input, moves to the last tag's remove button."),

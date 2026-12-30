@@ -9,6 +9,7 @@ import { pointerMoved } from './resting-pointer.js';
 import { inAppControl } from './field-slots.js';
 import { firstTabbable } from './focus-scope.js';
 import { discard } from './debounced-input.js';
+import { ignoreHeldKey } from './held-key.js';
 import { canMoveTo, movableOptions } from './option-reasons.js';
 
 // Keys, typing and the open list stay in the browser; choosing clicks the option, which reaches the server.
@@ -305,6 +306,11 @@ export function createSelect(combobox, listbox, toggle) {
             return;
         }
 
+        // One press opens the list or chooses in it, however long it's held.
+        if (key === 'Enter' || key === ' ') {
+            ignoreHeldKey(listbox.ownerDocument);
+        }
+
         // Backspace removes the last chip that can go, as in a field of tags; WebKit would otherwise go back a page.
         if (key === 'Backspace') {
             const removable = chips().findLast(chip => chip.querySelector('[data-part="chip-remove"]'));
@@ -542,6 +548,8 @@ export function createSelect(combobox, listbox, toggle) {
     // select-early-click.js marks a select that was clicked, or got an opening key, before this script attached.
     if ('openWhenReady' in combobox.dataset) {
         delete combobox.dataset.openWhenReady;
+        // The key may still be down, and its repeats would choose.
+        ignoreHeldKey(listbox.ownerDocument);
         combobox.focus();
         open();
     }

@@ -55,6 +55,11 @@ document.addEventListener('mousedown', event => {
     }
 });
 
+const isOver = (/** @type {Element} */ button, /** @type {PointerEvent} */ event) => {
+    const { left, right, top, bottom } = button.getBoundingClientRect();
+    return event.clientX >= left && event.clientX < right && event.clientY >= top && event.clientY < bottom;
+};
+
 // A mouse press on a step button that turned off at a limit passes through to the box, so this finds the button under the
 // pointer and commits any typed text. It doesn't step, since the button looked off when it was pressed. A touch commits
 // the text only as it lifts, when the blur it causes can turn the button back on in time for the tap's click, so that
@@ -64,10 +69,7 @@ let touchedOff = null;
 document.addEventListener('pointerdown', event => {
     const box = /** @type {Element} */ (event.target).closest?.('[data-part="control"]');
     const input = box?.querySelector('input[data-part="input"]');
-    const under = [...(box?.querySelectorAll(offButton) ?? [])].find(button => {
-        const { left, right, top, bottom } = button.getBoundingClientRect();
-        return event.clientX >= left && event.clientX < right && event.clientY >= top && event.clientY < bottom;
-    });
+    const under = [...(box?.querySelectorAll(offButton) ?? [])].find(button => isOver(button, event));
     touchedOff = event.pointerType === 'mouse' ? null : under;
     if (under && event.pointerType === 'mouse' && event.button === 0 && typed.has(input)) {
         input.dispatchEvent(new Event('change', { bubbles: true }));
@@ -93,9 +95,9 @@ document.addEventListener('keydown', event => {
     }
 }, { capture: true });
 
-// Holding a step button steps again and again, faster the longer it's held. The field shows each step, and the value
-// changes once, when the button is let go. A touch's mouse events come only once it lifts, too late for the mousedown
-// handler above to commit typed text, so the first repeat commits it.
+// Holding a step button steps again and again, faster the longer it's held, and pauses while the pointer is off the
+// button. The field shows each step, and the value changes once, when the button is let go. A touch's mouse events
+// come only once it lifts, too late for the mousedown handler above to commit typed text, so the first repeat does.
 const holdDelay = 400;
 const firstRepeat = 150;
 const fastestRepeat = 40;
@@ -111,8 +113,9 @@ const release = () => {
         return;
     }
 
-    const { button, input, timer, repeated } = holding;
+    const { button, input, timer, repeated, turnedOff } = holding;
     clearTimeout(timer);
+    turnedOff.disconnect();
     holding = null;
     if (repeated) {
         step(input, 0);
@@ -131,21 +134,33 @@ document.addEventListener('pointerdown', event => {
     }
 
     const direction = button.dataset.part === 'increment' ? 1 : -1;
-    const hold = { button, input, repeated: false, timer: 0 };
+    // A button that turns off, as in a form disabled during a save, ends the hold, even if it's back on in no time.
+    const turnedOff = new MutationObserver(() => clearTimeout(hold.timer));
+    turnedOff.observe(button, { attributeFilter: ['disabled'] });
+    const hold = { button, input, turnedOff, pointer: event.pointerId, repeated: false, away: false, timer: 0 };
     let wait = firstRepeat;
     const repeat = () => {
-        if (!hold.repeated && typed.has(input)) {
-            input.dispatchEvent(new Event('change', { bubbles: true }));
+        if (!hold.away) {
+            if (!hold.repeated && typed.has(input)) {
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+
+            hold.repeated = true;
+            step(input, direction, { held: true });
+            wait = Math.max(fastestRepeat, wait * speedUp);
         }
 
-        hold.repeated = true;
-        step(input, direction, { held: true });
-        wait = Math.max(fastestRepeat, wait * speedUp);
         hold.timer = setTimeout(repeat, wait);
     };
     hold.timer = setTimeout(repeat, holdDelay);
     holding = hold;
 }, { capture: true });
+// A touch's events all go to the button it started on, so its position tells whether it's still over the button.
+document.addEventListener('pointermove', event => {
+    if (holding && event.pointerId === holding.pointer) {
+        holding.away = !isOver(holding.button, event);
+    }
+}, { capture: true, passive: true });
 document.addEventListener('pointerup', () => {
     release();
     if (touchedOff) {

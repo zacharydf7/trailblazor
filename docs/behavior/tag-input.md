@@ -10,6 +10,7 @@ Familiar apps: the topics field of a GitHub repository, the recipient field of a
 
 - [x] Enter adds what was typed, trimmed, as a tag. `TagInputTests.TagInput_ShouldAddTheTypedText_WhenEnterOrACommaIsPressed`
 - [x] A separator, a comma by default, adds what was typed too, and isn't typed itself. `TagInputTests.TagInput_ShouldAddTheTypedText_WhenEnterOrACommaIsPressed`, `TagInputTests.TagInput_ShouldAddTheTypedText_WhenOneOfItsOwnSeparatorsIsTyped`
+- [x] Holding Enter adds what was typed, or the active suggestion, once, and doesn't go on to submit the form. `ChoiceHeldEnterTests.TagInput_ShouldAddATagWithoutSubmittingItsForm_WhenEnterIsHeld`
 - [x] Enter in the empty input submits the form. `TagInputTests.TagInput_ShouldSubmitTheForm_WhenEnterIsPressedInTheEmptyInput`
 - [x] Backspace in the empty input removes the last tag. `TagInputTests.TagInput_ShouldRemoveTheLastTag_WhenBackspaceIsPressedInTheEmptyInput`
 - [x] Left at the start of the input moves to the last tag's remove button, Left and Right move along the tags, and Right from the last returns to the input. `TagInputTests.TagInput_ShouldMoveAlongTheTagsAndRemoveThem_WhenArrowAndDeleteKeysArePressed`

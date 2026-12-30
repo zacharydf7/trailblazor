@@ -712,6 +712,56 @@ public class NumberFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(seats).ToHaveValueAsync(chosen.ToString(CultureInfo.InvariantCulture));
     }
 
+    // Presses Seats' increase button and leaves it down, returning once its steps show.
+    private async Task<(IPage Page, ILocator Seats, ILocator Increase)> HoldAsync(string browser)
+    {
+        var page = await OpenAsync(browser, "/number-step");
+        var seats = page.GetByRole(AriaRole.Spinbutton, new() { Name = "Seats" });
+        await Expect(seats).ToHaveAttributeAsync("data-ready", "");
+        var increase = seats.Locator("xpath=..").Locator("[data-part=increment]");
+        await increase.HoverAsync();
+        await page.Mouse.DownAsync();
+        await Expect(seats).ToHaveValueAsync(new Regex("^([7-9]|[1-9][0-9]+)$"));
+        return (page, seats, increase);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task StepButton_ShouldPauseWhileThePointerIsOffIt_WhenHeld(string browser)
+    {
+        var (page, seats, increase) = await HoldAsync(browser);
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Elsewhere" }).HoverAsync();
+        // The first wait lets a step already on its way show. The second is long enough for a few more if the hold went
+        // on.
+        await page.WaitForTimeoutAsync(200);
+        var paused = await seats.InputValueAsync();
+        await page.WaitForTimeoutAsync(500);
+        Assert.Equal(paused, await seats.InputValueAsync());
+        await increase.HoverAsync();
+        await Expect(seats).Not.ToHaveValueAsync(paused);
+        await Expect(page.GetByLabel("Seat changes")).ToHaveTextAsync("0");
+        await page.Mouse.UpAsync();
+
+        await Expect(page.GetByLabel("Seat changes")).ToHaveTextAsync("1");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task StepButton_ShouldStopStepping_WhenTheFieldTurnsOffAndOnDuringAHold(string browser)
+    {
+        var (page, seats, increase) = await HoldAsync(browser);
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).DispatchEventAsync("click");
+        await Expect(page.GetByLabel("Saves")).ToHaveTextAsync("1");
+        await Expect(increase).ToBeEnabledAsync();
+        await page.WaitForTimeoutAsync(500);
+        await Expect(seats).ToHaveValueAsync("5");
+        await page.Mouse.UpAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Elsewhere" }).ClickAsync();
+        await Expect(page.GetByLabel("Elsewhere clicks")).ToHaveTextAsync("1");
+
+        await Expect(page.GetByLabel("Seat changes")).ToHaveTextAsync("0");
+    }
+
     // A listener on the button itself, which an app's script may add, doesn't hear the click either, in a window of its
     // own too.
     [Theory, ClassData(typeof(AllBrowsers))]

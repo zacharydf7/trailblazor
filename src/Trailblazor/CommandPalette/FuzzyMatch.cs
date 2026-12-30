@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace Trailblazor;
 
 // Scores how well a query matches a text, as editors' command pickers do: the query's letters must appear in the text
@@ -11,11 +13,13 @@ internal static class FuzzyMatch
     private const int None = int.MinValue;
 
     // The score and the matched letters' places in the text, or null when the query's letters don't all appear in
-    // order. Spaces in the query are left out, so "new tab" matches "New Tab" and "newtab".
+    // order. Spaces in the query are left out, so "new tab" matches "New Tab" and "newtab". A character of two
+    // UTF-16 units, as most emojis are, is one letter with two places, so half of it never matches.
     public static Match? Find(string text, string query)
     {
-        var wanted = TextFold.Fold(string.Concat(query.Where(letter => !char.IsWhiteSpace(letter))));
-        var (letters, places) = FoldWithPlaces(text);
+        var wanted = TextFold.Fold(string.Concat(query.Where(letter => !char.IsWhiteSpace(letter)))).EnumerateRunes()
+            .ToArray();
+        var letters = FoldWithPlaces(text);
         if (wanted.Length == 0 || wanted.Length > letters.Count)
         {
             return null;
@@ -37,12 +41,12 @@ internal static class FuzzyMatch
                 }
 
                 score[q, t] = None;
-                if (letters[t] != wanted[q])
+                if (letters[t].Rune != wanted[q])
                 {
                     continue;
                 }
 
-                var gain = Letter + (StartsWord(text, places[t]) ? WordStart : 0);
+                var gain = Letter + (StartsWord(text, letters[t].Place) ? WordStart : 0);
                 if (q == 0)
                 {
                     (score[q, t], from[q, t]) = (gain - (t == 0 ? 0 : Gap), -1);
@@ -73,32 +77,28 @@ internal static class FuzzyMatch
         var matched = new SortedSet<int>();
         for (int q = last, t = end; q >= 0; t = from[q, t], q--)
         {
-            matched.Add(places[t]);
+            matched.UnionWith(Enumerable.Range(letters[t].Place, letters[t].Length));
         }
 
         return new(score[last, end], [.. matched]);
     }
 
-    // Folds each letter on its own, so every folded letter knows the place in the text it came from.
-    private static (List<char> Letters, List<int> Places) FoldWithPlaces(string text)
+    // Folds each letter on its own, so every folded letter knows the place and length of the letter it came from.
+    private static List<(Rune Rune, int Place, int Length)> FoldWithPlaces(string text)
     {
-        var letters = new List<char>(text.Length);
-        var places = new List<int>(text.Length);
+        var letters = new List<(Rune, int, int)>(text.Length);
         var index = 0;
         foreach (var rune in text.EnumerateRunes())
         {
-            // An emoji is two chars, each with a place of its own.
-            var folded = TextFold.Fold(rune.ToString());
-            for (var at = 0; at < folded.Length; at++)
+            foreach (var folded in TextFold.Fold(rune.ToString()).EnumerateRunes())
             {
-                letters.Add(folded[at]);
-                places.Add(index + Math.Min(at, rune.Utf16SequenceLength - 1));
+                letters.Add((folded, index, rune.Utf16SequenceLength));
             }
 
             index += rune.Utf16SequenceLength;
         }
 
-        return (letters, places);
+        return letters;
     }
 
     // A word starts the text, follows a space or punctuation, or is a capital after a small letter, as in "dataGrid".

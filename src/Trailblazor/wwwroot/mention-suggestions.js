@@ -1,6 +1,7 @@
 import { createAnchoredPosition } from './anchored-position.js';
 import { isComposing } from './composing.js';
 import { callDotNet } from './dotnet-call.js';
+import { ignoreHeldKey } from './held-key.js';
 import { pointerMoved } from './resting-pointer.js';
 
 // The longest mention text looked back over for a trigger.
@@ -183,6 +184,8 @@ export function createMentionSuggestions(owner, listbox, caret, events, host) {
                 break;
             case 'Enter':
             case 'Tab':
+                // Enter's repeats would start new lines or submit the form, and Tab's would leave the field.
+                ignoreHeldKey(listbox.ownerDocument);
                 if (waiting) {
                     chooseOnArrival = true;
                     if (pause !== null) {

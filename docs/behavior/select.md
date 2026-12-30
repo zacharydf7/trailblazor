@@ -17,6 +17,7 @@ Familiar apps: a native `<select>`, the dropdowns in Windows and macOS settings
 - [x] A Space typed mid-word is part of the search and doesn't choose. `SelectTests.Select_ShouldTreatSpaceAsPartOfTheText_WhenTypedMidWord`
 - [x] Letters typed to jump to an option, and a Space typed mid-word, have their default prevented, so a single-letter shortcut of the app's doesn't also run and the Space doesn't scroll the page. `SelectKeysTests.Select_ShouldKeepTypedLettersFromThePagesOwnShortcuts_WhenTheyJumpToAnOption`
 - [x] Enter or Space chooses the active option, closes a single select and keeps focus. `SelectTests.Select_ShouldMoveSkippingDisabledOptionsAndChooseWithEnter_WhenUsingTheKeyboard`
+- [x] One press of Enter or Space opens the list or chooses, never both, however long it's held, even when the press came before the select's script. `ChoiceHeldEnterTests.Select_ShouldOpenOrChooseOnce_WhenTheKeyIsHeld`, `SelectTests.Select_ShouldOpenWithoutChoosing_WhenEnterIsHeldFromBeforeItsScriptHasLoaded`
 - [x] Alt+Up chooses the active option and closes a single select. `SelectTests.Select_ShouldJumpToTheEndsAndChooseWithAltUp_WhenHomeOrEndIsPressed`
 - [x] Escape closes without choosing. `SelectTests.Select_ShouldCloseWithoutChoosing_WhenEscapeIsPressedOrTheComboboxIsClickedAgain`
 - [x] Escape in a dialog closes only the list. `SelectTests.Select_ShouldCloseOnlyItsList_WhenEscapeIsPressedInsideADialog`

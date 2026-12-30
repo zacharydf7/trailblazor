@@ -63,4 +63,9 @@ public class FuzzyMatchTests
         Assert.Equal([4, 5], FuzzyMatch.Find("Hut \U0001F3D4 map", "\U0001F3D4")!.Value.Places);
         Assert.Equal([0, 7], FuzzyMatch.Find("Hut \U0001F3D4 map", "hm")!.Value.Places);
     }
+
+    // The first half of the rocket is also a folder's first half, and its second half a yo-yo's second.
+    [Fact]
+    public void Find_ShouldReturnNull_WhenTheHalvesOfAnEmojiAreInTwoOthers() =>
+        Assert.Null(FuzzyMatch.Find("\U0001F4C1 \U0001FA80", "\U0001F680"));
 }

@@ -2,6 +2,7 @@ import { createAnchoredPosition } from './anchored-position.js';
 import { isComposing } from './composing.js';
 import { inAppControl } from './field-slots.js';
 import { callDotNet } from './dotnet-call.js';
+import { ignoreHeldKey } from './held-key.js';
 import { pointerMoved } from './resting-pointer.js';
 
 // The lists open under the field, one for each level. Focus never leaves the input: the keys move an active option
@@ -169,6 +170,8 @@ export function createCascader(input, popup, events) {
                     return;
                 }
 
+                // Enter's repeats would go on to choose in the next list, or submit the form once the lists close.
+                ignoreHeldKey(input.ownerDocument);
                 // A choice that can't be the value only opens; one that can, as with AllowParents, is chosen.
                 if (!searching && active.hasAttribute('data-more') && !active.hasAttribute('data-choosable')) {
                     openNext();

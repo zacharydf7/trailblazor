@@ -1,0 +1,17 @@
+@page "/held-enter"
+
+@* Fields that act on Enter, in a form that an Enter left to the browser would submit. *@
+<EditForm Model="this" OnSubmit="() => _submits++">
+    <TbCascader TValue="string" Label="Trailhead" Items="Trailheads" @bind-Value="_trailhead" />
+    <TbTagInput Label="Features" Items="@(["Shade", "Water"])" @bind-Value="_features" />
+    <button>Send</button>
+</EditForm>
+<output aria-label="Features added">@string.Join(", ", _features)</output>
+<output aria-label="Submits">@_submits</output>
+
+@code {
+    private static readonly CascaderItem<string>[] Trailheads = [new("Pine Hollow", "pine"), new("Eagle Ridge", "eagle")];
+    private string? _trailhead;
+    private IReadOnlyList<string> _features = [];
+    private int _submits;
+}

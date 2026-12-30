@@ -71,6 +71,23 @@ public class SelectTests(BrowserFixture fixture) : SelectKeysTests(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Select_ShouldOpenWithoutChoosing_WhenEnterIsHeldFromBeforeItsScriptHasLoaded(string browser)
+    {
+        var (page, script) = await OpenWithAScriptHeldAsync(browser, "/select-on-use", "**/select.*js");
+        var trail = page.GetByRole(AriaRole.Combobox, new() { Name = "Trail" });
+        await Expect(trail).ToHaveAttributeAsync("data-attach-on-use", "");
+
+        await trail.FocusAsync();
+        await page.Keyboard.DownAsync("Enter");
+        script.SetResult();
+        await Expect(trail).ToHaveAttributeAsync("aria-expanded", "true");
+        await HoldEnterAsync(page);
+
+        await Expect(trail).ToHaveAttributeAsync("aria-expanded", "true");
+        await Expect(page.GetByTestId("trail")).ToBeEmptyAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Select_ShouldOpenItsList_WhenClickedBeforeItsScriptHasLoaded(string browser)
     {
         var (page, script) = await OpenWithAScriptHeldAsync(browser, "/examples/select", "**/select.*js");
