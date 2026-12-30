@@ -42,7 +42,7 @@ public sealed class TbDateTimePickerDriver : TbFieldDriver
 
     /// <summary>Chooses the preset with this text, as clicking it in the calendar does. Throws for a preset the field
     /// doesn't have or has turned off, on a static page, and when the field is read-only or disabled.</summary>
-    public Task ChoosePresetAsync(string label) => Dates.ChoosePresetAsync(DateBox(), label);
+    public async Task ChoosePresetAsync(string label) => await Dates.ChoosePresetAsync(DateBox(), label);
 
     /// <summary>Types this text in the date box as it is and commits it, as leaving the box does, so a test can enter
     /// text the field can't read and see its error; the time is left unchanged. On a static page, or when the field

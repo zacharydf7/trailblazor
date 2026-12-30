@@ -147,7 +147,8 @@ public class DateRangePickerExampleTests : DocsTest
         var accessibility = cut.Find("ul[aria-label=Accessibility]").TextContent;
 
         Assert.Equal(["Enter", "Space", "Left", "Right", "Up", "Down", "Home", "End", "Page Up", "Page Down", "Shift",
-            "Page Up", "Shift", "Page Down", "Enter", "Space", "Escape", "Tab"], cut.FindAll("kbd").Select(key => key.TextContent));
+            "Page Up", "Shift", "Page Down", "Enter", "Space", "Escape", "Tab", "Enter", "Space"],
+            cut.FindAll("kbd").Select(key => key.TextContent));
         Assert.DoesNotContain("ReadOnly", accessibility);
         Assert.DoesNotContain("Variant", accessibility);
     }

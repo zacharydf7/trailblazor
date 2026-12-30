@@ -26,15 +26,18 @@ internal static class Dates
     }
 
     // Clicks the preset with this text in the calendar of the field the box is in.
-    internal static Task ChoosePresetAsync(IElement box, string label)
+    internal static async Task ChoosePresetAsync(IElement box, string label)
     {
         ThrowIfStaticOrLocked(box);
         var preset = box.Closest("[data-part=control]")!.QuerySelectorAll("[data-part=preset]")
             .FirstOrDefault(each => each.TextContent.Trim() == label)
             ?? throw new InvalidOperationException($"The field has no preset named \"{label}\".");
-        return Locks.IsLocked(preset)
-            ? throw new InvalidOperationException($"The preset \"{label}\" is turned off, since the field's limits, "
-                + "such as Min and Max, rule it out.")
-            : preset.ClickAsync(new MouseEventArgs());
+        if (Locks.IsLocked(preset))
+        {
+            throw new InvalidOperationException($"The preset \"{label}\" is turned off, since the field's limits, "
+                + "such as Min and Max, rule it out.");
+        }
+
+        await preset.ClickAsync(new MouseEventArgs());
     }
 }

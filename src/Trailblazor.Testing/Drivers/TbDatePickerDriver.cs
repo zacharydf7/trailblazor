@@ -32,7 +32,7 @@ public sealed class TbDatePickerDriver : TbFieldDriver
 
     /// <summary>Chooses the preset with this text, as clicking it in the calendar does. Throws for a preset the field
     /// doesn't have or has turned off, on a static page, and when the field is read-only or disabled.</summary>
-    public Task ChoosePresetAsync(string label) => Dates.ChoosePresetAsync(_find(), label);
+    public async Task ChoosePresetAsync(string label) => await Dates.ChoosePresetAsync(_find(), label);
 
     /// <summary>Types this text in the field as it is and commits it, as typing and leaving the field does, so a test
     /// can enter text the field can't read and see its error. On a static page, or when the field is read-only or
