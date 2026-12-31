@@ -19,6 +19,8 @@ public class AccessibilityStatusTests : DocsTest
     {
         var css = DesignTokens.Stylesheets();
         var moving = Regex.Matches(css, @"([^{}]+)\{[^{}]*\b(?:transition|animation)(?:-[a-z]+)?:[^{}]*\}")
+            // An animation of 0s only waits for its delay, as before a virtual list shows without its script.
+            .Where(rule => !Regex.IsMatch(rule.Value, @"animation:\s*[\w-]+ 0s\b"))
             .Select(rule => rule.Groups[1].Value).ToList();
 
         var wrong = AccessibilityStatusCatalog.All
@@ -54,12 +56,14 @@ public class AccessibilityStatusTests : DocsTest
     private static IEnumerable<string> Selectors(string list) =>
         list.Split(',').Select(selector => Regex.Replace(selector.Trim(), @"\s+", " "));
 
-    // A transition or animation with a duration above zero that isn't a token, such as 800ms but not visibility 0s.
+    // A transition or animation with a duration above zero that isn't a token, such as 800ms but not visibility 0s. The
+    // first time in each is its duration, and the second its delay.
     private static bool MovesForAWhile(string declarations) =>
         Regex.Matches(declarations, @"(?<![\w-])(?:transition|animation)(?:-duration)?\s*:([^;]*)")
             .Select(declaration => Regex.Replace(declaration.Groups[1].Value, @"var\([^)]*\)", ""))
-            .Any(value => Regex.Matches(value, @"(?<![\w.-])(\d*\.?\d+)(?:ms|s)\b")
-                .Any(time => double.Parse(time.Groups[1].Value, CultureInfo.InvariantCulture) > 0));
+            .SelectMany(value => value.Split(','))
+            .Select(one => Regex.Match(one, @"(?<![\w.-])(\d*\.?\d+)(?:ms|s)\b"))
+            .Any(time => time.Success && double.Parse(time.Groups[1].Value, CultureInfo.InvariantCulture) > 0);
 
     [Fact]
     public void AccessibilityGuide_ShouldShowEachComponentsStatus_WhenOpened()
