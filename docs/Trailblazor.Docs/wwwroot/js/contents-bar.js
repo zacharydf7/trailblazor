@@ -28,14 +28,3 @@ addEventListener('keydown', event => {
         bar.querySelector('summary').focus({ preventScroll: true });
     }
 });
-
-// The bar opens at the link to the section in view. The table of contents scrolls its list to that link only as the
-// section changes, which it can't do while the bar is closed, and scrollIntoView would move the page under the bar too.
-// A toggle doesn't bubble, so it's caught on its way down.
-addEventListener('toggle', event => {
-    const panel = event.target === openBar() ? event.target.querySelector('.docs-article__panel') : null;
-    const current = panel?.querySelector('[aria-current]');
-    if (current) {
-        panel.scrollTop = current.offsetTop - panel.clientHeight / 2;
-    }
-}, { capture: true });

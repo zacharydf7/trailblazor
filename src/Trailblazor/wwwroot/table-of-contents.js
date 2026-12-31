@@ -79,13 +79,18 @@ export function attachTableOfContents(root, events) {
             }
         }, settleDelay);
     };
+    let reported;
     // Contents in a scrolling element of their own, such as a long list beside the page, keep the marked link in view,
-    // with room for the link before or after it. They hold still while the mouse is over them, since its user may be
-    // about to press a link.
-    const reveal = section => {
-        const link = section && links().find(link => link.dataset.target === section.id);
-        const list = link ? scrollerOf(link) : null;
-        if (!list || list.contains(section) || list.matches(':hover') && matchMedia('(hover: hover)').matches) {
+    // with room for the link before or after it. They hold still while the mouse is over them or focus is in them, since
+    // the user may be about to press a link. While they're hidden, as in a closed details element, they can't scroll.
+    let missed = false;
+    const reveal = () => {
+        const link = links().find(link => link.dataset.target === reported);
+        missed = link?.checkVisibility() === false;
+        const list = link && !missed ? scrollerOf(link) : null;
+        if (!list || list.contains(link.ownerDocument.getElementById(reported))
+            || root.contains(root.ownerDocument.activeElement)
+            || list.matches(':hover') && matchMedia('(hover: hover)').matches) {
             return;
         }
 
@@ -97,7 +102,6 @@ export function attachTableOfContents(root, events) {
             list.scrollTop += bottom - box.bottom + height;
         }
     };
-    let reported;
     const update = () => {
         const section = (followed?.isConnected ? followed : inView()) ?? null;
         const id = section?.id ?? null;
@@ -105,9 +109,12 @@ export function attachTableOfContents(root, events) {
             reported = id;
             // Marking a link can change the list's layout, so it scrolls once the link is marked. The app's own handler
             // may still be running when the next section is reported, and only the last one counts.
-            callDotNet(events, 'OnActive', id).then(() => id === reported && reveal(section));
+            callDotNet(events, 'OnActive', id).then(() => id === reported && reveal());
         }
     };
+    // Contents that only scroll back into view keep the place the user gave them.
+    const shown = new IntersectionObserver(entries => entries.at(-1).isIntersecting && missed && reveal());
+    shown.observe(root);
     const frame = frames(root, update);
     const schedule = () => frame.request();
     const onScroll = event => {
@@ -156,6 +163,7 @@ export function attachTableOfContents(root, events) {
     return keepHandle(root, {
         dispose() {
             frame.cancel();
+            shown.disconnect();
             clearTimeout(settling);
             document.removeEventListener('scroll', onScroll, { capture: true });
             window.removeEventListener('resize', schedule);

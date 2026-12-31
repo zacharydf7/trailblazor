@@ -25395,7 +25395,8 @@ public static class ExampleCatalog
                     + "marked as the page, or a scrolling panel, scrolls.\n\n"
                     + "When the contents are longer than the space beside the page, put them in an element with a "
                     + "height and `overflow-y: auto`: it scrolls to keep the marked link in view, except while the "
-                    + "mouse is over it.", typeof(TableOfContentsExample)),
+                    + "mouse is over it or focus is in it. Contents you fold away, such as in a `<details>`, open at "
+                    + "that link.", typeof(TableOfContentsExample)),
                 new("active", "Knowing the section in view", "`ActiveKeyChanged` gives you a section's id when a table "
                     + "of contents marks it as the section in view, and null when none is. Here the example shows the "
                     + "section's title for its id.", typeof(TableOfContentsActiveExample)),

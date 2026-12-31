@@ -82,6 +82,36 @@ public class TableOfContentsTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Contents_ShouldShowTheMarkedLink_WhenTheyOpenAfterTheSectionChanged(string browser)
+    {
+        var page = await OpenGuideAsync(browser);
+        await Contents(page).EvaluateAsync("""
+            contents => {
+                const folded = document.createElement('details');
+                folded.append(document.createElement('summary'));
+                folded.firstChild.textContent = 'Fold';
+                contents.before(folded);
+                folded.append(contents);
+                contents.style.blockSize = '5rem';
+                contents.style.overflowY = 'auto';
+            }
+            """);
+        var fold = page.GetByText("Fold", new() { Exact = true });
+
+        // Opened twice, since contents that already had their size show again without a change to it.
+        foreach (var (scroll, name) in new[] { ("guide.scrollHeight", "Camping"), ("0", "Getting there") })
+        {
+            await Guide(page).EvaluateAsync($"guide => guide.scrollTop = {scroll}");
+            // A role finds nothing in a closed details element.
+            await Expect(page.Locator("details > nav [aria-current]")).ToHaveTextAsync(name);
+            await fold.ClickAsync();
+            await Expect(Link(page, name)).ToBeInViewportAsync(new() { Ratio = 1 });
+            await fold.ClickAsync();
+            await Expect(Contents(page)).ToBeHiddenAsync();
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Contents_ShouldKeepTheLastMarkedLinkInView_WhenAnEarlierHandlerFinishesLater(string browser)
     {
         var page = await OpenAsync(browser, "/table-of-contents-slow");
@@ -111,11 +141,58 @@ public class TableOfContentsTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Guide(page).EvaluateAsync("guide => guide.scrollTop = guide.scrollHeight");
 
         await Expect(Link(page, "Camping")).ToHaveAttributeAsync("aria-current", "location");
-        Assert.Equal(0, await Contents(page).EvaluateAsync<int>("""
-            contents => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(
-                () => resolve(contents.scrollTop))))
-            """));
+        Assert.Equal(0, await SettledScrollAsync(Contents(page)));
     }
+
+    // The focused link would go out of sight.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Contents_ShouldHoldStill_WhenFocusIsInThem(string browser)
+    {
+        var page = await OpenGuideAsync(browser);
+        await Contents(page).EvaluateAsync(
+            "contents => { contents.style.blockSize = '5rem'; contents.style.overflowY = 'auto'; }");
+        await Link(page, "Getting there").FocusAsync();
+
+        await Guide(page).EvaluateAsync("guide => guide.scrollTop = guide.scrollHeight");
+
+        await Expect(Link(page, "Camping")).ToHaveAttributeAsync("aria-current", "location");
+        Assert.Equal(0, await SettledScrollAsync(Contents(page)));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Contents_ShouldHoldStill_WhenTheyScrollBackIntoView(string browser)
+    {
+        var page = await OpenGuideAsync(browser);
+        // A box that holds the contents under something taller than itself, as an app shell's aside can.
+        await Contents(page).EvaluateAsync("""
+            contents => {
+                const box = document.createElement('div');
+                box.dataset.testid = 'box';
+                box.style = 'block-size: 6rem; overflow-y: auto; position: relative';
+                const above = document.createElement('div');
+                above.style.blockSize = '20rem';
+                contents.before(box);
+                box.append(above, contents);
+            }
+            """);
+        var box = page.GetByTestId("box");
+        await Guide(page).EvaluateAsync("guide => guide.scrollTop = guide.scrollHeight");
+        await Expect(Link(page, "Camping")).ToHaveAttributeAsync("aria-current", "location");
+        await Expect(Link(page, "Camping")).ToBeInViewportAsync(new() { Ratio = 1 });
+        await box.EvaluateAsync("box => box.scrollTop = 0");
+        await Expect(Contents(page)).Not.ToBeInViewportAsync();
+
+        var top = await box.EvaluateAsync<int>(
+            "box => box.scrollTop = box.lastElementChild.offsetTop - box.clientHeight + 20");
+
+        await Expect(Contents(page)).ToBeInViewportAsync();
+        Assert.Equal(top, await SettledScrollAsync(box), 1.0);
+    }
+
+    private static Task<double> SettledScrollAsync(ILocator element) => element.EvaluateAsync<double>("""
+        element => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(
+            () => requestAnimationFrame(() => resolve(element.scrollTop)))))
+        """);
 
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task TableOfContents_ShouldReportTheSection_WhenAnotherComesIntoView(string browser)
