@@ -55,7 +55,7 @@ public class FieldSubclassTests : BunitContext
         await cut.Find("form").SubmitAsync();
 
         Assert.Equal(["Name the trail."], cut.Tb().ValidationSummary().Messages);
-        Assert.Equal($"#{cut.Find("input").Id}", cut.Find("[data-part=link]").GetAttribute("href"));
+        Assert.Equal($"http://localhost/#{cut.Find("input").Id}", cut.Find("[data-part=link]").GetAttribute("href"));
     }
 
     [Fact]
