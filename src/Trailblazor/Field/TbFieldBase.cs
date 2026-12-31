@@ -1629,7 +1629,9 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     private protected static bool SameItems<TItem>(IReadOnlyList<TItem>? items, IReadOnlyList<TItem>? other,
         IEqualityComparer<TItem>? comparer) =>
         ReferenceEquals(items, other) || items is not null && other is not null && items.Count == other.Count
-            && items.All(item => other.Any(match => OptionValues.Same(comparer, item, match)));
+            // Mostly the order is the same too, and then a list of thousands is read only once.
+            && (items.Zip(other).All(pair => OptionValues.Same(comparer, pair.First, pair.Second))
+                || items.All(item => other.Any(match => OptionValues.Same(comparer, item, match))));
 
     bool IFormField.HasProblems() =>
         _parseErrors is not null || ValueProblem is not null || MissesRequired

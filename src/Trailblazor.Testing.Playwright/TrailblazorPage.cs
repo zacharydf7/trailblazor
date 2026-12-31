@@ -2411,14 +2411,15 @@ public sealed class TbListBoxLocator(ILocator scope, ILocator list) : TbFieldLoc
     }
 
     /// <summary>The options' names, in order, leaving out the message an empty list shows and the options a
-    /// <c>Filterable</c> list box's filter hides. An option with content of its own is named by its <c>Text</c>.
-    /// </summary>
+    /// <c>Filterable</c> list box's filter hides. An option with content of its own is named by its <c>Text</c>. A list
+    /// box with <c>Virtualize</c> is scrolled through to read them all.</summary>
     public async Task<IReadOnlyList<string>> OptionsAsync()
     {
         await FoundAsync();
         // A prerendered list box is replaced by the interactive one.
         await Assertions.Expect(Field).Not.ToHaveAttributeAsync("data-prerender", "");
-        return await Field.EvaluateAsync<string[]>(Choices.OptionNames);
+        return await IsVirtualizedAsync() ? await Field.EvaluateAsync<string[]>(LongList.OptionNames)
+            : await Field.EvaluateAsync<string[]>(Choices.OptionNames);
     }
 
     /// <summary>The option with this name, whether it's disabled and chosen, and the group it's in. Throws if no option
@@ -2428,15 +2429,22 @@ public sealed class TbListBoxLocator(ILocator scope, ILocator list) : TbFieldLoc
         await FoundAsync();
         // A prerendered list box is replaced by the interactive one.
         await Assertions.Expect(Field).Not.ToHaveAttributeAsync("data-prerender", "");
+        await ReachAsync(name);
         return await Choices.DescribeAsync(Field, name);
     }
 
-    /// <summary>The names of the selected options, in order.</summary>
+    /// <summary>The names of the selected options, in order. A list box with <c>Virtualize</c> is scrolled through to
+    /// find them.</summary>
     public async Task<IReadOnlyList<string>> SelectedAsync()
     {
         await FoundAsync();
         // A prerendered list box is replaced by the interactive one.
         await Assertions.Expect(Field).Not.ToHaveAttributeAsync("data-prerender", "");
+        if (await IsVirtualizedAsync())
+        {
+            return await Field.EvaluateAsync<string[]>(LongList.ChosenNames);
+        }
+
         // A native list box has no placeholder, so every chosen option counts.
         return await Field.EvaluateAsync<bool>("list => list.localName === 'select'")
             ? await Field.Locator("option:checked").AllInnerTextsAsync()
@@ -2444,6 +2452,18 @@ public sealed class TbListBoxLocator(ILocator scope, ILocator list) : TbFieldLoc
     }
 
     private ILocator Field => list.And(scope.Locator("[role=listbox], select"));
+
+    private async Task<bool> IsVirtualizedAsync() => await Field.GetAttributeAsync("data-count") is not null;
+
+    // Only the options in view are in the page of a virtualized list, so it's scrolled until this one is.
+    private async Task ReachAsync(string name)
+    {
+        if (await IsVirtualizedAsync() && !await Field.EvaluateAsync<bool>(LongList.Reach, name))
+        {
+            var count = await Field.GetAttributeAsync("data-count");
+            throw new InvalidOperationException($"No option reads \"{name}\" in this virtualized list of {count}.");
+        }
+    }
 
     private async Task SetChosenAsync(string[] options, bool choose)
     {
@@ -2463,6 +2483,7 @@ public sealed class TbListBoxLocator(ILocator scope, ILocator list) : TbFieldLoc
         var state = choose ? "true" : "false";
         foreach (var name in options)
         {
+            await ReachAsync(name);
             var option = field.GetByRole(AriaRole.Option, new() { Name = name, Exact = true });
             if (await option.GetAttributeAsync("aria-selected") != state)
             {
@@ -4111,6 +4132,80 @@ public sealed class TbPaginationLocator(ILocator scope, string? name)
         await Assertions.Expect(Navigation)
             .ToHaveAttributeAsync("data-page", number.ToString(CultureInfo.InvariantCulture));
     }
+}
+
+// Scrolls through a virtualized list box, whose page holds only the options in view, each with its place.
+internal static class LongList
+{
+    // Reads the options from the top as they're drawn, stopping once stop(name) is true, and gives each one's name and
+    // whether it's chosen.
+    private const string Walk = $$"""
+        async (list, stop) => {
+            const name = {{Lookup.Name}};
+            const read = new Map();
+            let count = list.dataset.count;
+            let wanted = 0;
+            let since = performance.now();
+            for (;;) {
+                // A filter answered meanwhile gives the options other places.
+                if (count !== list.dataset.count) {
+                    count = list.dataset.count;
+                    read.clear();
+                }
+
+                const drawn = [...list.querySelectorAll('[role=option][data-index]')];
+                for (const option of drawn) {
+                    const found = { name: name(option), chosen: option.getAttribute('aria-selected') === 'true' };
+                    read.set(Number(option.dataset.index), found);
+                    if (stop(found.name)) {
+                        option.scrollIntoView({ block: 'nearest' });
+                        return [found];
+                    }
+                }
+
+                let next = 0;
+                while (read.has(next)) next++;
+                if (next >= Number(count)) {
+                    return [...read].sort(([one], [other]) => one - other).map(([, found]) => found);
+                }
+
+                if (next !== wanted) {
+                    wanted = next;
+                    since = performance.now();
+                } else if (performance.now() - since > 5000) {
+                    throw new Error(`The list didn't draw option ${next + 1}.`);
+                }
+
+                // Focus arriving late can scroll the list back, so it scrolls again when nothing is drawn for a while.
+                const changed = new Promise(resolve => {
+                    const done = () => {
+                        watch.disconnect();
+                        clearTimeout(timer);
+                        resolve();
+                    };
+                    const timer = setTimeout(done, 500);
+                    const watch = new MutationObserver(done);
+                    watch.observe(list, { childList: true, subtree: true });
+                });
+                if (drawn.length > 0) {
+                    const [first] = drawn;
+                    list.scrollTop += (next - Number(first.dataset.index)) * first.offsetHeight
+                        + first.getBoundingClientRect().top - list.getBoundingClientRect().top;
+                }
+
+                await changed;
+            }
+        }
+        """;
+
+    public const string OptionNames = $"async list => (await ({Walk})(list, () => false)).map(option => option.name)";
+
+    public const string ChosenNames = $"async list => (await ({Walk})(list, () => false))"
+        + ".filter(option => option.chosen).map(option => option.name)";
+
+    // Whether an option has this name, which is then in view.
+    public const string Reach = $"async (list, wanted) => (await ({Walk})(list, name => name === wanted))"
+        + ".some(option => option.name === wanted)";
 }
 
 // Option names as the helpers read them: what a screen reader hears.

@@ -3064,7 +3064,7 @@ public static class ExampleCatalog
             [
                 "For rows with columns to sort and filter, use a [data grid](components/data-grid), which can "
                     + "virtualize too.",
-                "For a list people choose from, use a [list box](components/listbox).",
+                "For a list people choose from, use a [list box](components/listbox), which can virtualize too.",
                 "For a few dozen items, use a plain [list](components/list).",
             ],
             Related = ["data-grid", "list", "listbox", "context-menu"],
@@ -17796,6 +17796,12 @@ public static class ExampleCatalog
                 new("many-options", "Many options", "A long list scrolls, and a long option wraps. When people would "
                     + "rather search than scroll, make it `Filterable`.",
                     typeof(ListBoxManyExample)),
+                new("virtualize", "Thousands of options", "With `Virtualize`, only the options in view are drawn, so a "
+                    + "list of thousands, here five thousand waymarks, stays quick. The keys, typing, the filter and a "
+                    + "Shift+click reach every option, but the browser's own find in page reaches only those drawn.\n\n"
+                    + "`Virtualize` needs the options as `Items`; a list box with `TbOption` children throws. It "
+                    + "scrolls best when the options are all one height, so keep their text short enough for one line.",
+                    typeof(ListBoxVirtualExample)),
                 new("fill", "Filling its container", "`Fill` makes the list box as tall as its container, such as "
                     + "a side panel or a full dialog's body, in place of `Rows`. The container needs a height of its "
                     + "own. The label and helper text keep theirs, and the options scroll in the rest.",
@@ -17808,7 +17814,9 @@ public static class ExampleCatalog
                     + "size. Each size follows the page's density, and an option is never shorter than 24 pixels.",
                     typeof(ListBoxSizeExample)),
                 new("comparer", "Values loaded again", "`Comparer` decides whether two values are the same, so a value "
-                    + "from another query, equal only by id, still matches its option.", typeof(ListBoxComparerExample)),
+                    + "from another query, equal only by id, still matches its option. With `Virtualize`, a "
+                    + "`TbMultiListBox`'s `Comparer` also needs a hash function, as the one here has.",
+                    typeof(ListBoxComparerExample)),
                 new("required", "Required", "`Required` shows a marker. Once the list box is changed or its form "
                     + "validates, a message shows while nothing is chosen. `RequiredMessage` replaces the default, "
                     + "which uses the label.", typeof(ListBoxRequiredExample)),
@@ -17897,11 +17905,17 @@ public static class ExampleCatalog
                     + "`aria-describedby`, so the list isn't read as one dimmed option.",
                 "It is one tab stop.",
                 "A disabled option's reason describes it through `aria-describedby` and isn't part of its name.",
+                "With `Virtualize`, each option gives its place and the number of options in `aria-posinset` and "
+                    + "`aria-setsize`, so screen readers count them all, not only those drawn. A group's heading can "
+                    + "scroll out of the page, so each option sits in a `group` named by its group's name, and the "
+                    + "headings are hidden from screen readers.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
             [
                 "It renders as the browser's own `<select>` list, so it still works and posts with its form.",
+                "With `Virtualize`, every option renders until the page is interactive, and then only those in view, "
+                    + "so a very long list loads faster with prerendering off.",
                 "A disabled option's reason follows its text in parentheses.",
                 "A `ReadOnly` native list puts its choice back whenever the user changes it, and posts. A `Disabled` "
                     + "one doesn't post.",
@@ -17926,8 +17940,9 @@ public static class ExampleCatalog
                 new("helper", "The help text under the list box."),
                 new("error", "The validation message, shown while the value is invalid."),
                 new("input", "The list box itself, which takes focus."),
-                new("group", "A group of options."),
-                new("group-label", "A group's heading."),
+                new("group", "A group of options. With `Virtualize`, each option has one of its own."),
+                new("group-label", "A group's heading. With `Virtualize`, it's a row of its own, hidden from screen "
+                    + "readers."),
                 new("option", "One option."),
                 new("reason", "Why a disabled option is off, under it."),
                 new("status", "The message the list shows when it has no options. Once the page is interactive, it "
@@ -17968,6 +17983,9 @@ public static class ExampleCatalog
                 "`Option(name).Group` reads the group an option is in, from a `TbOptionGroup` or an `ItemGroup`, and "
                     + "`Option(name).DisabledReason` why a disabled option is off (`OptionAsync(name)` in Playwright). "
                     + "The reason isn't part of the name.",
+                "With `Virtualize`, the Playwright helpers scroll through the list to find options, while a locator of "
+                    + "your own finds only those drawn. bUnit draws only about the first hundred rows, so give the "
+                    + "component a shorter list there.",
             ],
             Telemetry =
             [
@@ -18023,6 +18041,11 @@ public static class ExampleCatalog
                     + "`ItemDisabledReason` says why. The buttons, a double-click and a `TbSmartPaste` all leave it "
                     + "there. With `Reorderable`, it can't be marked to change its place, though other items still "
                     + "move past it.", typeof(TransferListStayExample)),
+                new("virtualize", "Thousands of items", "With `Virtualize`, each list draws only the items in view, so "
+                    + "lists of thousands stay quick, here three thousand trail markers. The keys, typing, the filter "
+                    + "boxes and the move buttons reach every item, but the browser's own find in page reaches only "
+                    + "those drawn. A `Comparer` then needs a hash function too, the second argument of "
+                    + "`EqualityComparer<T>.Create`.", typeof(TransferListVirtualExample)),
                 new("order", "Putting the chosen items in order", "With `Reorderable`, the chosen list shows the order "
                     + "of `Value`, and people can change it. Mark items, then press Move up or Move down beside the "
                     + "list, or Alt+Up or Alt+Down in the list, to move them one place.\n\n"
@@ -18086,6 +18109,8 @@ public static class ExampleCatalog
                     + "a static form posts nothing for it.",
                 "An item with an `ItemTemplate` shows its `ItemText` until then, and a disabled item's reason follows "
                     + "its text in parentheses.",
+                "With `Virtualize`, every item renders until the page is interactive, and then only those in view, so "
+                    + "very long lists load faster with prerendering off.",
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             Ready = new("[role=listbox]", "each list"),
@@ -18118,6 +18143,8 @@ public static class ExampleCatalog
                     + "`Items` unless it's `Reorderable`.",
                 "`MoveUpAsync` and `MoveDownAsync` move chosen items one place in a `Reorderable` list, and throw when "
                     + "the items are already at that end.",
+                "With `Virtualize`, the Playwright helpers scroll through the lists to find items. bUnit draws only "
+                    + "about the first hundred items of each list, so give the component shorter lists there.",
             ],
             Telemetry =
             [

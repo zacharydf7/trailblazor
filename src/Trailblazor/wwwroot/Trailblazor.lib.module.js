@@ -79,6 +79,7 @@ import './token-names.js';
 import './tree-drop.js';
 import './typeahead.js';
 import './unnamed-options.js';
+import './virtual-options.js';
 
 // data-tb-script tells a test on a static page that its controls work; data-tb-apple makes the styles show Mod as ⌘.
 // data-tb-navigated says an enhanced navigation has left the first page. TbRoot's mark speaks only for that page when

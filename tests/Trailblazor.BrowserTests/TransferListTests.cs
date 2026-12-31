@@ -191,6 +191,26 @@ public class TransferListTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ChosenList_ShouldMoveTheMarkedItems_WhenTheUserAddedToTheKeysOwnMark(string browser)
+    {
+        var (page, shown) = await OpenColumnsAsync(browser);
+        await page.Tb().TransferList("Report columns").MoveAsync("Region");
+        await shown.FocusAsync();
+        await page.Keyboard.PressAsync("Home");
+        await page.Keyboard.PressAsync("Alt+ArrowDown");
+        await Expect(Order(page)).ToHaveTextAsync("Difficulty, Trail, Length, Region");
+
+        // The keys marked Trail, and Shift+Space marks Length with it, so both move from Region.
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.Keyboard.PressAsync("Shift+Space");
+        await Expect(shown.Locator("[aria-selected=true]")).ToHaveTextAsync(["Trail", "Length"]);
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.Keyboard.PressAsync("Alt+ArrowUp");
+
+        await Expect(Order(page)).ToHaveTextAsync("Trail, Length, Difficulty, Region");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ChosenList_ShouldKeepTheActiveItemInView_WhenItMovesPastTheEdge(string browser)
     {
         var (page, shown) = await OpenColumnsAsync(browser);

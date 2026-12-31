@@ -1,0 +1,14 @@
+<TbStack Gap="3">
+    <TbTransferList TItem="int" Label="Trail markers" Items="Markers" ItemText="@(marker => $"Marker {marker}")"
+                    Filterable Virtualize Labels="@(new() { Available = "In good shape", Chosen = "To replace" })"
+                    @bind-Value="_replace" />
+    <output aria-label="Markers to replace">
+        @_replace.Count.ToString("N0") of @Markers.Length.ToString("N0") markers to replace.
+    </output>
+</TbStack>
+
+@code {
+    private static readonly int[] Markers = [.. Enumerable.Range(1, 3000)];
+
+    private IReadOnlyList<int> _replace = [18, 412, 2750];
+}

@@ -31,6 +31,8 @@ Trailblazor.SchedulerLabels.SlotMenuHint.get -> string?
 Trailblazor.SchedulerLabels.SlotMenuHint.init -> void
 Trailblazor.TabsLabels.CloseTab.get -> string?
 Trailblazor.TabsLabels.CloseTab.init -> void
+Trailblazor.TbListBoxBase<TValue>.Virtualize.get -> bool
+Trailblazor.TbListBoxBase<TValue>.Virtualize.set -> void
 Trailblazor.TbRibbonTab.DisabledReason.get -> string?
 Trailblazor.TbRibbonTab.DisabledReason.set -> void
 Trailblazor.TbScheduler<TEvent>.SlotMenuTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<Trailblazor.SchedulerSlot!>?
@@ -45,6 +47,8 @@ Trailblazor.TbTransferList<TItem>.ItemDisabledReason.get -> System.Func<TItem, s
 Trailblazor.TbTransferList<TItem>.ItemDisabledReason.set -> void
 Trailblazor.TbTransferList<TItem>.ItemTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TItem>?
 Trailblazor.TbTransferList<TItem>.ItemTemplate.set -> void
+Trailblazor.TbTransferList<TItem>.Virtualize.get -> bool
+Trailblazor.TbTransferList<TItem>.Virtualize.set -> void
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.ItemKeywords.get -> System.Func<TItem, System.Collections.Generic.IEnumerable<string!>!>?
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.ItemKeywords.set -> void
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.Virtualize.get -> bool

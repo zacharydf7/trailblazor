@@ -1,0 +1,16 @@
+<TbStack Gap="3" Style="max-inline-size: 24rem">
+    <TbMultiListBox TItem="int" Label="Waymarks to repaint" Items="Waymarks" ItemText="NameOf"
+                    ItemGroup="@(waymark => $"Section {(waymark - 1) / 500 + 1}")" Rows="8" Filterable Virtualize
+                    @bind-Value="_repaint" />
+    <output aria-label="Waymarks chosen">@Chosen</output>
+</TbStack>
+
+@code {
+    private static readonly int[] Waymarks = [.. Enumerable.Range(1, 5000)];
+
+    private IReadOnlyList<int> _repaint = [1240, 1241];
+
+    private string Chosen => _repaint.Count == 1 ? "1 waymark to repaint." : $"{_repaint.Count:N0} waymarks to repaint.";
+
+    private static string NameOf(int waymark) => $"Waymark {waymark}";
+}

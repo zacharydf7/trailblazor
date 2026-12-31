@@ -4,8 +4,9 @@
 @inherits TbFieldBase<IReadOnlyList<TItem>>
 
 @{
-    _moveToChosen.KeepOnly(Items);
-    _moveToAvailable.KeepOnly(Items);
+    _availableOptions.KeepOnly(Items);
+    _chosenOptions.KeepOnly(Items);
+    _optionNumbers.KeepOnly(Items);
     var available = AvailableShown.ToList();
     var chosen = ChosenShown.ToList();
     var markedAvailable = Shown(_markedAvailable, available);
@@ -38,15 +39,11 @@
                     }
                     <TbMultiListBox @ref="_available" TItem="TItem" Label="@AvailableTitle" Labels="ListLabels"
                                     Rows="Rows" Size="Size"
-                                    Disabled="Disabled" ReadOnly="ReadOnly" Comparer="Comparer"
-                                    Value="markedAvailable" ValueChanged="marked => _markedAvailable = marked">
-                        @foreach (var item in available)
-                        {
-                            <TbOption @key="item" Value="item" Text="@TextOf(item)" Disabled="IsOff(item)"
-                                      DisabledReason="@ReasonFor(item)"
-                                      ChildContent="ItemTemplate?.Invoke(item)" @ondblclick="_moveToChosen.For(item)" />
-                        }
-                    </TbMultiListBox>
+                                    Disabled="Disabled" ReadOnly="ReadOnly" Comparer="Comparer" Items="available"
+                                    ItemText="TextOf" ItemTemplate="ItemTemplate" ItemDisabled="ItemDisabled"
+                                    ItemDisabledReason="ItemDisabledReason" ItemAttributes="_availableOptions.For"
+                                    Virtualize="Virtualize"
+                                    Value="markedAvailable" ValueChanged="marked => _markedAvailable = marked" />
                 </div>
                 <div data-part="moves" class="tb-transfer-list__moves">
                     <TbIconButton Icon="BuiltInIcons.ChevronEnd" Size="Size" data-part="move-chosen"
@@ -78,17 +75,11 @@
                                      ConvertEmptyStringToNull="false" @bind-Value="_filterChosen" />
                     }
                     <TbMultiListBox TItem="TItem" Label="@ChosenTitle" Labels="ListLabels" Rows="Rows" Size="Size"
-                                    Disabled="Disabled"
-                                    ReadOnly="ReadOnly" Comparer="Comparer" Value="markedChosen"
-                                    ValueChanged="marked => _markedChosen = marked">
-                        @foreach (var item in chosen)
-                        {
-                            <TbOption @key="item" Value="item" Text="@TextOf(item)" Disabled="IsOff(item)"
-                                      DisabledReason="@ReasonFor(item)"
-                                      ChildContent="ItemTemplate?.Invoke(item)"
-                                      @ondblclick="_moveToAvailable.For(item)" />
-                        }
-                    </TbMultiListBox>
+                                    Disabled="Disabled" ReadOnly="ReadOnly" Comparer="Comparer" Items="chosen"
+                                    ItemText="TextOf" ItemTemplate="ItemTemplate" ItemDisabled="ItemDisabled"
+                                    ItemDisabledReason="ItemDisabledReason" ItemAttributes="_chosenOptions.For"
+                                    Virtualize="Virtualize"
+                                    Value="markedChosen" ValueChanged="marked => _markedChosen = marked" />
                 </div>
                 @if (Reorderable)
                 {

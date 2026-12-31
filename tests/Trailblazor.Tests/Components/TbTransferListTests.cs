@@ -43,6 +43,45 @@ public class TbTransferListTests : BunitContext
         Assert.Null(cut.Find("[data-part=move-all-chosen]").GetAttribute("aria-disabled"));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Move_ShouldMatchItemsThroughTheComparer_WhenVirtualized(bool reorderable)
+    {
+        // The value was loaded apart from the items, so only the comparer matches them.
+        var cut = RenderCrew([new Hiker(3, "Casey (old)"), new Hiker(9, "Gone")], parameters => parameters
+            .Add(list => list.Virtualize, true).Add(list => list.Reorderable, reorderable).Add(list => list.Comparer,
+                EqualityComparer<Hiker>.Create((one, other) => one?.Id == other?.Id, hiker => hiker.Id)));
+        var crew = cut.Tb().TransferList("Crew");
+        Assert.All(cut.FindComponents<TbMultiListBox<Hiker>>(), list => Assert.True(list.Instance.Virtualize));
+        Assert.Equal(["Avery", "Blake", "Devon"], cut.Tb().ListBox("Available").Options);
+        Assert.Equal(["Casey"], crew.Chosen);
+
+        await crew.MoveAsync("Devon", "Avery");
+        await crew.MoveBackAsync("Casey");
+
+        Assert.Equal(reorderable ? ["Casey (old)", "Gone", "Avery", "Devon"] : ["Avery", "Casey", "Devon", "Gone"],
+            Names(Changes[0]));
+        Assert.Equal(reorderable ? ["Gone", "Avery", "Devon"] : ["Avery", "Devon", "Gone"], Names(Changes[1]));
+    }
+
+    [Fact]
+    public async Task Options_ShouldKeepTheirIds_WhenOthersMoveAway()
+    {
+        var cut = RenderCrew([]);
+        string? IdOf(string name) => cut.FindAll("[data-part=available] [role=option]")
+            .Single(option => option.TextContent.Trim() == name).Id;
+        var id = IdOf("Devon");
+
+        await cut.Tb().TransferList("Crew").MoveAsync("Avery");
+        // The parent makes its items again on each render.
+        cut.Render(parameters => parameters.Add(list => list.Value, Changes.Single())
+            .Add(list => list.Items, Hikers.Select(hiker => hiker with { }).ToList()));
+
+        Assert.Equal(["Blake", "Casey", "Devon"], cut.Tb().ListBox("Available").Options);
+        Assert.Equal(id, IdOf("Devon"));
+    }
+
     [Fact]
     public async Task MoveAsync_ShouldAskTheLocalizerForTheCountedWords_WhenItemsMove()
     {

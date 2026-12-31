@@ -15,15 +15,26 @@ public partial class TbTransferList<[DynamicallyAccessedMembers(DynamicallyAcces
     private IReadOnlyList<TItem> _markedChosen = [];
     private string _filterAvailable = "";
     private string _filterChosen = "";
-    private readonly ItemHandlers<TItem, Func<Task>> _moveToChosen;
-    private readonly ItemHandlers<TItem, Func<Task>> _moveToAvailable;
+    private readonly ItemHandlers<TItem, IReadOnlyDictionary<string, object>> _availableOptions;
+    private readonly ItemHandlers<TItem, IReadOnlyDictionary<string, object>> _chosenOptions;
+    private readonly ItemHandlers<TItem, int> _optionNumbers;
+    private int _lastNumber;
 
     /// <summary>Creates the transfer list.</summary>
     public TbTransferList()
     {
-        _moveToChosen = new(item => () => MoveToChosenAsync([item]));
-        _moveToAvailable = new(item => () => MoveToAvailableAsync([item]));
+        _availableOptions = new(item => OptionAttributes("available", item, () => MoveToChosenAsync([item])));
+        _chosenOptions = new(item => OptionAttributes("chosen", item, () => MoveToAvailableAsync([item])));
+        _optionNumbers = new(_ => _lastNumber++, byValue: true);
     }
+
+    // An option keeps its id as others come into its list or leave it, and as the app loads equal items again, so the
+    // active option stays the same item.
+    private Dictionary<string, object> OptionAttributes(string list, TItem item, Func<Task> move) => new()
+    {
+        ["id"] = $"{FieldId}-{list}-{_optionNumbers.For(item)}",
+        ["ondblclick"] = EventCallback.Factory.Create(this, move),
+    };
 
     /// <summary>Every item the lists can hold, each one distinct. The chosen items, in <c>Value</c>, are taken from
     /// these; a chosen value that matches no item stays chosen, though neither list shows it. It goes to the end, or
@@ -59,7 +70,9 @@ public partial class TbTransferList<[DynamicallyAccessedMembers(DynamicallyAcces
     public Func<TItem, string?>? ItemDisabledReason { get; set; }
 
     /// <summary>Decides whether two items are the same, such as entities matched by id, so a chosen item loaded again
-    /// still matches its item. Defaults to the items' own equality.</summary>
+    /// still matches its item. Defaults to the items' own equality. With <see cref="Virtualize"/> or
+    /// <see cref="Reorderable"/> it also needs a hash function: pass one as the second argument of
+    /// <see cref="EqualityComparer{T}.Create"/>.</summary>
     [Parameter]
     public IEqualityComparer<TItem>? Comparer { get; set; }
 
@@ -77,6 +90,12 @@ public partial class TbTransferList<[DynamicallyAccessedMembers(DynamicallyAcces
     /// its end. Off by default, so the chosen items keep the order of <see cref="Items"/>.</summary>
     [Parameter]
     public bool Reorderable { get; set; }
+
+    /// <summary>Draws only the items in view in each list, and a few either side, so lists of thousands stay quick. It
+    /// scrolls best when the items are all one height. The keys, typing and the filter boxes reach every item, but the
+    /// browser's own find in page reaches only those drawn. A static or prerendered page draws them all.</summary>
+    [Parameter]
+    public bool Virtualize { get; set; }
 
     /// <summary>The size of the lists, their filter boxes and the buttons. Defaults to
     /// <see cref="Trailblazor.Size.Medium"/>.</summary>
@@ -124,17 +143,36 @@ public partial class TbTransferList<[DynamicallyAccessedMembers(DynamicallyAcces
 
     private ListBoxLabels ListLabels => new() { Empty = Labels.Empty };
 
-    private IEnumerable<TItem> AvailableShown => Matching(Items.Where(item => !IsChosen(item)), _filterAvailable);
+    private IEnumerable<TItem> AvailableShown => Matching(Items.Where(Outside(Value)), _filterAvailable);
 
-    private IEnumerable<TItem> ChosenShown => Matching(Reorderable
-        ? (Value ?? []).Distinct(Comparer).SelectMany(chosen => Items.Where(item => Same(item, chosen)).Take(1))
-        : Items.Where(IsChosen), _filterChosen);
+    private IEnumerable<TItem> ChosenShown =>
+        Matching(Reorderable ? InTheirOrder() : Items.Where(Among(Value)), _filterChosen);
 
-    private bool IsChosen(TItem item) => Value?.Any(chosen => Same(chosen, item)) ?? false;
+    private IEnumerable<TItem> InTheirOrder()
+    {
+        var items = new HashSet<TItem>(Items, Comparer);
+        foreach (var chosen in (Value ?? []).Distinct(Comparer))
+        {
+            if (items.TryGetValue(chosen, out var item))
+            {
+                yield return item;
+            }
+        }
+    }
+
+    // Whether an item is one of these. With Virtualize, which is for long lists, it's looked up in a set, which needs
+    // the comparer's hash.
+    private Func<TItem, bool> Among(IReadOnlyList<TItem>? items) => Virtualize
+        ? new HashSet<TItem>(items ?? [], Comparer).Contains
+        : item => items?.Any(other => Same(other, item)) ?? false;
+
+    private Func<TItem, bool> Outside(IReadOnlyList<TItem>? items)
+    {
+        var among = Among(items);
+        return item => !among(item);
+    }
 
     private bool IsOff(TItem item) => ItemDisabled?.Invoke(item) ?? false;
-
-    private string? ReasonFor(TItem item) => IsOff(item) ? ItemDisabledReason?.Invoke(item) : null;
 
     private bool Same(TItem one, TItem other) => (Comparer ?? EqualityComparer<TItem>.Default).Equals(one, other);
 
@@ -149,8 +187,8 @@ public partial class TbTransferList<[DynamicallyAccessedMembers(DynamicallyAcces
         string.Format(CultureInfo.CurrentCulture, format, args);
 
     // Marked items that a filter hides, a move takes away or the app has since turned off aren't moved.
-    private IReadOnlyList<TItem> Shown(IReadOnlyList<TItem> marked, IEnumerable<TItem> shown) =>
-        [.. marked.Where(item => !IsOff(item) && shown.Any(other => Same(other, item)))];
+    private IReadOnlyList<TItem> Shown(IReadOnlyList<TItem> marked, IReadOnlyList<TItem> shown) =>
+        [.. marked.Where(item => !IsOff(item)).Where(Among(shown))];
 
     private protected override IEnumerable<(string? Text, object? Value)> PasteChoices =>
         Items.Where(item => !IsOff(item)).Select(item => ((string?)TextOf(item), (object?)item));
@@ -163,8 +201,7 @@ public partial class TbTransferList<[DynamicallyAccessedMembers(DynamicallyAcces
     // Unless the user orders them, the chosen items keep the order of Items, and a value that matches no item comes
     // last.
     private IReadOnlyList<TItem> InOrder(IReadOnlyList<TItem> chosen) => Reorderable ? chosen :
-        [.. Items.Where(item => chosen.Any(other => Same(other, item))),
-            .. chosen.Where(value => !Items.Any(item => Same(item, value)))];
+        [.. Items.Where(Among(chosen)), .. chosen.Where(Outside(Items))];
 
     private Task MoveToChosenAsync(IEnumerable<TItem> moving) => MoveAsync(moving, toChosen: true);
 
@@ -178,10 +215,9 @@ public partial class TbTransferList<[DynamicallyAccessedMembers(DynamicallyAcces
             return;
         }
 
-        bool Moved(TItem item) => moved.Any(other => Same(other, item));
         var value = Value ?? [];
-        var chosen = InOrder(toChosen ? [.. value, .. Items.Where(item => Moved(item) && !IsChosen(item))]
-            : [.. value.Where(item => !Moved(item))]);
+        var chosen = InOrder(toChosen ? [.. value, .. Items.Where(Among(moved)).Where(Outside(value))]
+            : [.. value.Where(Outside(moved))]);
         Telemetry.Used(TelemetryName, "move");
         _markedAvailable = [];
         _markedChosen = [];
@@ -192,8 +228,7 @@ public partial class TbTransferList<[DynamicallyAccessedMembers(DynamicallyAcces
 
     // Marked items can move until they're all at that end of the list.
     private bool CanReorder(IEnumerable<TItem> shown, IReadOnlyList<TItem> marked, int by) => Editable
-        && (by < 0 ? shown.Take(marked.Count) : shown.TakeLast(marked.Count))
-            .Any(item => !marked.Any(other => Same(other, item)));
+        && (by < 0 ? shown.Take(marked.Count) : shown.TakeLast(marked.Count)).Any(Outside(marked));
 
     // Each marked item changes places with the one shown beside it, so those a filter hides keep theirs. Marked items
     // next to each other move together.
@@ -206,14 +241,14 @@ public partial class TbTransferList<[DynamicallyAccessedMembers(DynamicallyAcces
             return;
         }
 
-        bool Marked(TItem item) => marked.Any(other => Same(other, item));
+        var isMarked = Among(marked);
         var order = (Value ?? []).Distinct(Comparer).ToList();
         int PlaceOf(TItem item) => order.FindIndex(other => Same(other, item));
         var moved = new List<TItem>();
         for (var place = by < 0 ? 1 : shown.Count - 2; place >= 0 && place < shown.Count; place -= by)
         {
             var (item, passed) = (shown[place], shown[place + by]);
-            if (Marked(item) && !Marked(passed))
+            if (isMarked(item) && !isMarked(passed))
             {
                 var (from, to) = (PlaceOf(item), PlaceOf(passed));
                 (order[from], order[to]) = (passed, item);

@@ -17,18 +17,11 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
     // Past this many options from Items, only those in view are in the page.
     private const int VirtualizeAbove = 100;
 
-    // A first guess at an option's height, in pixels, which Virtualize corrects as it measures them.
-    private const float OptionSize = 36;
-
-    // Options drawn beyond each end of the view, so a key press usually finds its option already there.
-    private const int OptionsBeyondView = 10;
-
     private IReadOnlyList<ItemOption> _itemOptions = [];
     // One click handler per option id that looks the option up when it runs, since options are rebuilt on each render.
     private readonly ItemHandlers<string, Func<MouseEventArgs, Task>> _chooseItem;
-    private List<ShownOption>? _shown;
-    // The rows the virtualizer draws: the shown options, each group's after a row for its heading.
-    private List<ShownRow>? _rows;
+    // A long list's options that match the filter, or null for a list drawn whole.
+    private VirtualOptions? _virtual;
     private string _query = "";
     private ElementReference _combobox;
     private ElementReference _listbox;
@@ -408,29 +401,11 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
         Show();
     }
 
-    // A long list is virtualized, so its filter runs here: most of its options aren't in the page for the script.
-    private void Show()
-    {
-        if (!RendererInfo.IsInteractive || _itemOptions.Count <= VirtualizeAbove)
-        {
-            _shown = null;
-            _rows = null;
-            return;
-        }
-
-        var query = TextFold.Fold(_query);
-        _shown = _itemOptions.Where(option => query == ""
-                || TextFold.Fold($"{option.Text}\n{option.Keywords}").Contains(query, StringComparison.Ordinal))
-            .Select((option, index) => new ShownOption(index, option)).ToList();
-        // A heading is a row of its own, so the virtualizer counts it as it places the rows.
-        _rows = [.. _shown.GroupBy(shown => shown.Option.Group).SelectMany(run => run.Key is null
-            ? run.Select(shown => new ShownRow(null, shown))
-            : [new ShownRow(run.Key, default), .. run.Select(shown => new ShownRow(null, shown))])];
-    }
+    private void Show() => _virtual = RendererInfo.IsInteractive && _itemOptions.Count > VirtualizeAbove
+        ? new VirtualOptions(_itemOptions, _query) : null;
 
     // Where the list opens: the chosen option's place, which may not be in the page.
-    private int? ChosenIndex => _shown?.FindIndex(shown => IsChosen(shown.Option.Value)) is >= 0 and var index
-        ? index : null;
+    private int? ChosenIndex => _virtual?.PlaceOf(option => IsChosen(option.Value));
 
     private Task OnFilterAsync(string query)
     {
@@ -441,15 +416,8 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
     }
 
     // The items can drop to too few for a virtualized list while the script's call is on its way.
-    private Task<int> OnFindAsync(int from, string typed) => Task.FromResult(_shown is null ? -1
-        : Typeahead.Find(_shown.Count, place => _shown[place].Option.Text,
-            place => _shown[place].Option is { Reason: null } option && (option.Disabled || Blocks(option.Value)), from,
-            typed));
-
-    private readonly record struct ShownOption(int Index, ItemOption Option);
-
-    // A row of a virtualized list: a group's heading, or a shown option.
-    private readonly record struct ShownRow(string? Heading, ShownOption Shown);
+    private Task<int> OnFindAsync(int from, string typed) => Task.FromResult(
+        _virtual?.Find(from, typed, option => option.Disabled || Blocks(option.Value)) ?? -1);
 
     // A choice the script makes for a key, such as Enter, is a click with no count of presses.
     private async Task ChooseItemAsync(string id, MouseEventArgs args)

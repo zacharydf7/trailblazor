@@ -10,7 +10,8 @@ import { inAppControl } from './field-slots.js';
 import { firstTabbable } from './focus-scope.js';
 import { discard } from './debounced-input.js';
 import { ignoreHeldKey } from './held-key.js';
-import { canMoveTo, movableOptions } from './option-reasons.js';
+import { movableOptions } from './option-reasons.js';
+import { createVirtualOptions } from './virtual-options.js';
 import { keepHandle } from './handles.js';
 
 // Keys, typing and the open list stay in the browser; choosing clicks the option, which reaches the server.
@@ -42,66 +43,11 @@ export function createSelect(combobox, listbox, toggle) {
     const extraStop = () => [...popup.querySelectorAll(extras)].map(firstTabbable).find(Boolean);
     const inExtraTextBox = target =>
         target.closest(extras)?.contains(target.closest('input, textarea, select, [contenteditable]')) ?? false;
-    // A long list from Items is virtualized: only the options in view are in the page, each with its place.
-    const virtual = () => 'count' in listbox.dataset;
+    // A long list from Items is virtualized.
+    const { isVirtual: virtual, count, place, hold, newTicket, isLatest, reach } = createVirtualOptions(listbox);
     // A multi-select's Search finds the options on the server, so the browser leaves them as they come.
     const searches = () => 'search' in listbox.dataset;
-    const count = () => Number(listbox.dataset.count);
-    const place = option => option?.dataset.index === undefined ? null : Number(option.dataset.index);
-    const atPlace = index => listbox.querySelector(`[role="option"][data-index="${index}"]`);
-    // Scrolls toward an option out of the page, from a drawn option's place and height.
-    const scrollToward = index => {
-        const near = listbox.querySelector('[role="option"][data-index]');
-        if (near) {
-            listbox.scrollTop += (index - place(near)) * near.offsetHeight
-                + near.getBoundingClientRect().top - listbox.getBoundingClientRect().top;
-        }
-    };
-    // Brings an option that isn't in the page into view and waits for the server to draw it. A list just opened has
-    // none drawn to measure from, and options of different heights can make a guess miss, so each drawing scrolls
-    // closer, a few times at most. A newer search stops it.
-    const optionWait = 2000;
-    const render = (index, ticket) => new Promise(resolve => {
-        let tries = 5;
-        const done = option => {
-            watch.disconnect();
-            clearTimeout(timer);
-            resolve(option);
-        };
-        const watch = new MutationObserver(() => {
-            if (ticket !== reaching || atPlace(index)) {
-                done(atPlace(index));
-            } else if (--tries > 0) {
-                scrollToward(index);
-            }
-        });
-        watch.observe(listbox, { childList: true, subtree: true });
-        const timer = setTimeout(() => done(atPlace(index)), optionWait);
-        scrollToward(index);
-    });
-    // The first option at or past a place, in the step's direction, that the keys can stop on, or null. A newer search,
-    // or a key that moves without one, replaces it, and then it gives undefined.
-    let reaching = 0;
     let choosing = false;
-    const reach = async (index, step, stopsOn = canMoveTo) => {
-        const ticket = ++reaching;
-        for (let at = index; at >= 0 && at < count(); at += step) {
-            const option = atPlace(at) ?? await render(at, ticket);
-            if (ticket !== reaching) {
-                return undefined;
-            }
-
-            if (!option) {
-                return null;
-            }
-
-            if (stopsOn(option)) {
-                return option;
-            }
-        }
-
-        return null;
-    };
     const reachThen = (index, step, then, stopsOn) =>
         reach(index, step, stopsOn).then(option => option && isOpen() && then(option));
     const isEnabled = option => option.getAttribute('aria-disabled') !== 'true';
@@ -126,6 +72,8 @@ export function createSelect(combobox, listbox, toggle) {
             active.setAttribute('data-active', '');
             active.scrollIntoView({ block: 'nearest' });
         }
+
+        hold(active);
     };
     // Choosing every option means nothing while only some are shown. The server filters a virtualized list.
     // The option that adds the typed text shows whenever the server offers it.
@@ -205,7 +153,7 @@ export function createSelect(combobox, listbox, toggle) {
             PageUp: [from === null ? -1 : Math.max(from - rows, 0), -1],
         }[key];
         const top = () => {
-            reaching++;
+            newTicket();
             setActive(before[0] ?? active);
         };
         if (index < 0) {
@@ -228,9 +176,9 @@ export function createSelect(combobox, listbox, toggle) {
             const typed = typing.type(key);
             const from = place(active ?? selected()) ?? Number(listbox.dataset.chosen ?? -1);
             // A key pressed while the server looks replaces this search, as it would any other.
-            const ticket = ++reaching;
+            const ticket = newTicket();
             callDotNet(toggle, 'OnFind', from, typed).then(index => {
-                if (ticket !== reaching || index < 0) {
+                if (!isLatest(ticket) || index < 0) {
                     return;
                 }
 
@@ -262,7 +210,7 @@ export function createSelect(combobox, listbox, toggle) {
         closing = event.newState !== 'open';
         if (closing) {
             // A search still waiting on the server ends with the list, however it closed.
-            reaching++;
+            newTicket();
             // Cleared here, since a quick close and reopen merges into one toggle event that only says open. Text
             // still waiting to reach the server is dropped with it.
             if (filter) {
@@ -441,9 +389,9 @@ export function createSelect(combobox, listbox, toggle) {
 
         applyFilter();
         if (virtual()) {
-            const ticket = ++reaching;
+            const ticket = newTicket();
             callDotNet(toggle, 'OnFilter', filter.value.trim())
-                .then(() => ticket === reaching && reachThen(0, 1, setActive, isEnabled));
+                .then(() => isLatest(ticket) && reachThen(0, 1, setActive, isEnabled));
         }
 
         setActive(enabled()[0]);

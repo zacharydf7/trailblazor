@@ -120,4 +120,21 @@ public class LocatedFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         Assert.Equal(new TimeOnly(9, 30), await start.ValueAsync());
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ListBox_ShouldReachOptionsOutOfThePage_WhenTheListIsVirtualized(string browser)
+    {
+        var page = await OpenAsync(browser, "/listbox-virtual");
+        var pass = page.Tb().ListBox("Season pass");
+
+        await pass.ChooseAsync("Trail 1234", "Trail 7");
+
+        Assert.Equal(["Trail 7", "Trail 1234"], await pass.SelectedAsync());
+        Assert.Equal(2000, (await pass.OptionsAsync()).Count);
+        Assert.True((await pass.OptionAsync("Trail 1300")).Disabled);
+        await pass.UnchooseAsync("Trail 7");
+        Assert.Equal(["Trail 1234"], await pass.SelectedAsync());
+        var missing = await Assert.ThrowsAsync<InvalidOperationException>(() => pass.ChooseAsync("Trail 0"));
+        Assert.Equal("No option reads \"Trail 0\" in this virtualized list of 2000.", missing.Message);
+    }
 }

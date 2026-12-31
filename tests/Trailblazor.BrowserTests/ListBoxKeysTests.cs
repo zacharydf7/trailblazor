@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Trailblazor.Testing.Playwright;
 
 namespace Trailblazor.BrowserTests;
@@ -368,5 +369,18 @@ public class ListBoxKeysTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await Expect(page.GetByTestId("single")).ToHaveTextAsync("Single 19");
         await Expect(Active(page)).ToHaveTextAsync("Single 19");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ListBox_ShouldLeaveNoOptionActive_WhenItsActiveOneMovedToAnotherList(string browser)
+    {
+        var page = await OpenAndFocusAsync(browser, "Single");
+        await page.Keyboard.PressAsync("ArrowDown");
+        await Expect(Active(page)).ToHaveCountAsync(1);
+
+        // The option keeps its id, as one with an id from ItemAttributes does.
+        await Active(page).EvaluateAsync("option => document.querySelector('main').append(option)");
+
+        await Expect(ListBox(page, "Single")).Not.ToHaveAttributeAsync("aria-activedescendant", new Regex("."));
     }
 }

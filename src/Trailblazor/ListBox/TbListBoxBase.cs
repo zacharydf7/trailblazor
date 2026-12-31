@@ -15,6 +15,9 @@ public abstract partial class TbListBoxBase<[DynamicallyAccessedMembers(Dynamica
     private ElementReference _listbox;
     private readonly List<ISelectOption> _options = [];
     private IReadOnlyList<ItemOption> _itemOptions = [];
+    // With Virtualize, the options that match the filter.
+    private VirtualOptions? _virtual;
+    private string _query = "";
     private readonly ItemHandlers<string, Func<MouseEventArgs, Task>> _chooseItem;
     private IJSObjectReference? _handle;
     private readonly HashSet<string> _range = [];
@@ -60,6 +63,13 @@ public abstract partial class TbListBoxBase<[DynamicallyAccessedMembers(Dynamica
     [Parameter]
     public bool Filterable { get; set; }
 
+    /// <summary>Draws only the options in view, and a few either side, so a list of thousands stays quick. It needs the
+    /// options as <c>Items</c>, and throws when given <see cref="TbOption{TValue}"/> children. It scrolls best when the
+    /// options are all one height. The keys, typing and the filter reach every option, but the browser's own find in
+    /// page reaches only those drawn. A static or prerendered page draws them all.</summary>
+    [Parameter]
+    public bool Virtualize { get; set; }
+
     private string EmptyText => Labels.Empty ?? Localizer[TbStrings.ListBoxEmpty];
 
     private string EmptyId => $"{InputId}-empty";
@@ -89,6 +99,9 @@ public abstract partial class TbListBoxBase<[DynamicallyAccessedMembers(Dynamica
 
     private protected abstract bool IsChosen(object? item);
 
+    // The same test for checking many options in a row, which a virtualized multiple list answers from a set.
+    private protected virtual Func<object?, bool> ChosenTest() => IsChosen;
+
     // The field's value after the user chooses this option.
     private protected abstract TValue? Choose(object? item);
 
@@ -110,6 +123,12 @@ public abstract partial class TbListBoxBase<[DynamicallyAccessedMembers(Dynamica
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
+        if (Virtualize && ChildContent is not null)
+        {
+            throw new InvalidOperationException($"{GetType().Name.Split('`')[0]} with {nameof(Virtualize)} takes its "
+                + "options as Items, not as TbOption children, which are always drawn.");
+        }
+
         UseItems();
     }
 
@@ -124,6 +143,47 @@ public abstract partial class TbListBoxBase<[DynamicallyAccessedMembers(Dynamica
         _itemOptions = ItemOption.FromItems(FieldId, source, FormatItem);
         _chooseItem.KeepOnly(_itemOptions.Select(option => option.Id));
         _options.AddRange(_itemOptions);
+        Show();
+    }
+
+    private void Show() =>
+        _virtual = Virtualize && RendererInfo.IsInteractive ? new VirtualOptions(_itemOptions, _query) : null;
+
+    // The place of the first chosen option, which focus goes to and which may not be in the page.
+    private int? ChosenPlace()
+    {
+        if (_virtual is null)
+        {
+            return null;
+        }
+
+        var chosen = ChosenTest();
+        return _virtual.PlaceOf(option => !option.Disabled && chosen(option.Value));
+    }
+
+    private Task OnFilterAsync(string query)
+    {
+        _query = query;
+        Show();
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    // Virtualize can be turned off while the script's call is on its way.
+    private Task<int> OnFindAsync(int from, string typed) =>
+        Task.FromResult(_virtual?.Find(from, typed, option => option.Disabled) ?? -1);
+
+    // With the start gone or hidden by a filter, only the end is chosen; without the end, nothing is.
+    private Task ChooseBetweenAsync(string? fromId, string toId, bool keyboard)
+    {
+        if (_virtual?.PlaceOf(option => option.Id == toId) is not { } to)
+        {
+            return Task.CompletedTask;
+        }
+
+        var from = _virtual.PlaceOf(option => option.Id == fromId) ?? to;
+        return ChooseManyAsync(_virtual.Shown[Math.Min(from, to)..(Math.Max(from, to) + 1)], "select_range",
+            keyboard ? "keyboard" : "pointer");
     }
 
     private async Task ChooseItemAsync(string id, MouseEventArgs args)
@@ -151,10 +211,8 @@ public abstract partial class TbListBoxBase<[DynamicallyAccessedMembers(Dynamica
                 return;
             }
 
-            _events = Multiple
-                ? DotNetObjectReference.Create(
-                    new ListBoxEvents(DispatchExceptionAsync, ChooseAllAsync, ChooseRangeAsync))
-                : null;
+            _events = DotNetObjectReference.Create(new ListBoxEvents(DispatchExceptionAsync, ChooseAllAsync,
+                ChooseRangeAsync, ChooseBetweenAsync, ChooseOnlyAsync, OnFilterAsync, OnFindAsync));
             var handle = await module.InvokeAsync<IJSObjectReference?>("attachListBox", _listbox, _events);
             if (handle is not null && _disposed)
             {
@@ -197,7 +255,10 @@ public abstract partial class TbListBoxBase<[DynamicallyAccessedMembers(Dynamica
         return true;
     }
 
-    private Task ChooseAllAsync() => ChooseManyAsync(_options, "select_all", "keyboard");
+    // A virtualized list chooses the options its filter shows. For any other list, the script sends those as a range,
+    // and calls this only when no filter narrows it.
+    private Task ChooseAllAsync() => ChooseManyAsync(_virtual is null ? _options : _virtual.Shown,
+        "select_all", "keyboard");
 
     // A long range arrives in batches, and they make one change to the value once the last is in. A second range can
     // arrive alongside the first, so an id may come twice; more ids than options can only come from a bad client. A
@@ -222,14 +283,27 @@ public abstract partial class TbListBoxBase<[DynamicallyAccessedMembers(Dynamica
             : ChooseManyAsync(options, "select_range", keyboard ? "keyboard" : "pointer");
     }
 
+    private async Task ChooseOnlyAsync(string id)
+    {
+        if (Multiple && !Disabled && !ReadOnly
+            && _options.FirstOrDefault(option => option.Id == id) is { Disabled: false } only)
+        {
+            Telemetry.Used(TelemetryName, "select_range", "keyboard");
+            await SetValueAsync(ChoosePasted([only.Value], [.. _options.Select(option => option.Value)]),
+                edit: ValueEdit.Uncounted);
+            StateHasChanged();
+        }
+    }
+
     private async Task ChooseManyAsync(IEnumerable<ISelectOption> options, string action, string input)
     {
-        if (Disabled || ReadOnly)
+        if (Disabled || ReadOnly || !Multiple)
         {
             return;
         }
 
-        var items = options.Where(option => !option.Disabled && !IsChosen(option.Value))
+        var chosen = ChosenTest();
+        var items = options.Where(option => !option.Disabled && !chosen(option.Value))
             .Select(option => option.Value).ToList();
         if (items.Count > 0)
         {
@@ -239,9 +313,10 @@ public abstract partial class TbListBoxBase<[DynamicallyAccessedMembers(Dynamica
             // One option chosen is heard on that option; several say how many are chosen now.
             if (items.Count > 1)
             {
+                chosen = ChosenTest();
                 Announcer.Polite(string.Format(CultureInfo.CurrentCulture,
                     Labels.SelectedCount ?? Localizer[TbStrings.ListBoxSelectedCount],
-                    _options.Count(option => IsChosen(option.Value))));
+                    _options.Count(option => chosen(option.Value))));
             }
         }
     }

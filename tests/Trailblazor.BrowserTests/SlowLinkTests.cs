@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using Trailblazor.Testing.Playwright;
 
 namespace Trailblazor.BrowserTests;
@@ -10,6 +11,11 @@ internal static class SlowLinkDelay
 }
 
 public class SlowLinkSelectKeysTests(BrowserFixture fixture) : SelectKeysTests(fixture)
+{
+    protected override Task PreparePageAsync(IPage page) => page.UseSlowLinkAsync(SlowLinkDelay.Value);
+}
+
+public class SlowLinkListBoxVirtualTests(BrowserFixture fixture) : ListBoxVirtualTests(fixture)
 {
     protected override Task PreparePageAsync(IPage page) => page.UseSlowLinkAsync(SlowLinkDelay.Value);
 }
@@ -85,6 +91,104 @@ public class SlowLinkTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.GetByText("View: Terrain")).ToBeVisibleAsync();
 
         Assert.True(clicked.Elapsed >= Delay, $"The click took {clicked.Elapsed}.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MultiListBox_ShouldLeaveTheKeysSearch_WhenTheUserScrollsAwayBeforeItsOptionIsDrawn(string browser)
+    {
+        var (page, pass) = await OpenSeasonPassAsync(browser);
+
+        // In one task, so the list is scrolled away before the browser asks for End's options.
+        await pass.EvaluateAsync("""
+            async list => {
+                list.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true }));
+                for (let turn = 0; turn < 10; turn++) {
+                    await null;
+                }
+
+                list.scrollTop = list.scrollHeight / 2;
+            }
+            """);
+        // Waits its turn behind End, then goes back to the option that stayed active.
+        await page.Keyboard.PressAsync("Space");
+
+        await Expect(page.GetByLabel("Trails on the pass", new() { Exact = true })).ToHaveTextAsync("1");
+        await Expect(pass.GetByRole(AriaRole.Option, new() { Name = "Trail 1", Exact = true }))
+            .ToHaveAttributeAsync("aria-selected", "true");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MultiListBox_ShouldStopMoving_WhenAHeldKeyIsLetGoBeforeItsOptionsAreDrawn(string browser)
+    {
+        var (page, pass) = await OpenSeasonPassAsync(browser);
+
+        // Each Down after the first is a repeat, until the key is up again.
+        for (var press = 0; press < 60; press++)
+        {
+            await page.Keyboard.DownAsync("PageDown");
+        }
+
+        await page.Keyboard.UpAsync("PageDown");
+        await page.Keyboard.PressAsync("Space");
+
+        await Expect(page.GetByLabel("Trails on the pass", new() { Exact = true })).ToHaveTextAsync("1");
+        var place = await pass.Locator("[role=option][data-active]").GetAttributeAsync("aria-posinset");
+        Assert.InRange(int.Parse(place!, CultureInfo.InvariantCulture), 2, 100);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ListBox_ShouldLeaveThePageWhereItIs_WhenItsOptionIsDrawnAfterFocusHasLeft(string browser)
+    {
+        var page = await OpenAsync(browser, "/listbox-virtual?mode=server");
+        var list = page.GetByRole(AriaRole.Listbox, new() { Name = "Trail", Exact = true });
+        await Expect(list).ToHaveAttributeAsync("data-ready", "");
+
+        await list.FocusAsync();
+        await list.BlurAsync();
+        await page.EvaluateAsync("scrollTo(0, document.documentElement.scrollHeight)");
+        var bottom = await page.EvaluateAsync<double>("scrollY");
+        await Expect(list.Locator("[role=option][data-active]")).ToHaveTextAsync("Trail 1510");
+
+        Assert.Equal(bottom, await page.EvaluateAsync<double>("scrollY"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ListBoxLocator_ShouldReadOnlyTheMatches_WhenAFilterIsStillWaitingForTheServer(string browser)
+    {
+        var (page, _) = await OpenSeasonPassAsync(browser);
+
+        await page.GetByRole(AriaRole.Textbox, new() { Name = "Filter", Exact = true }).Last
+            .FillAsync("trail 199");
+
+        Assert.Equal(["Trail 199", .. Enumerable.Range(1990, 10).Select(number => $"Trail {number}")],
+            await page.Tb().ListBox("Season pass").OptionsAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Select_ShouldKeepTheOptionTheKeysWentToInView_WhenItsLongListIsDrawnLate(string browser)
+    {
+        var page = await OpenAsync(browser, "/select-items?mode=server");
+        var trail = page.GetByRole(AriaRole.Combobox, new() { Name = "Long trail", Exact = true });
+        await Expect(trail).ToHaveAttributeAsync("data-ready", "");
+
+        await trail.FocusAsync();
+        await trail.PressAsync("ArrowDown");
+        await SelectTests.ExpectActiveAsync(page, trail, "Trail 1");
+        await page.Keyboard.PressAsync("End");
+        await SelectTests.ExpectActiveAsync(page, trail, "Trail 1000");
+        await page.Keyboard.PressAsync("ArrowUp");
+
+        await SelectTests.ExpectActiveAsync(page, trail, "Trail 998");
+    }
+
+    private async Task<(IPage Page, ILocator List)> OpenSeasonPassAsync(string browser)
+    {
+        var page = await OpenAsync(browser, "/listbox-virtual?mode=server");
+        var pass = page.GetByRole(AriaRole.Listbox, new() { Name = "Season pass", Exact = true });
+        await Expect(pass).ToHaveAttributeAsync("data-ready", "");
+        await pass.FocusAsync();
+        await Expect(pass.Locator("[role=option][data-active]")).ToHaveTextAsync("Trail 1");
+        return (page, pass);
     }
 }
 

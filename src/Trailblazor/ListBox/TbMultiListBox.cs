@@ -10,7 +10,8 @@ public class TbMultiListBox<[DynamicallyAccessedMembers(DynamicallyAccessedMembe
     : TbListBoxBase<IReadOnlyList<TItem>>
 {
     /// <summary>Decides whether two values are the same, such as entities matched by id, so a value loaded again
-    /// still matches its option. Defaults to the values' own equality.</summary>
+    /// still matches its option. Defaults to the values' own equality. With <c>Virtualize</c> it also needs a hash
+    /// function: pass one as the second argument of <see cref="EqualityComparer{T}.Create"/>.</summary>
     [Parameter]
     public IEqualityComparer<TItem>? Comparer { get; set; }
 
@@ -70,6 +71,20 @@ public class TbMultiListBox<[DynamicallyAccessedMembers(DynamicallyAccessedMembe
 
     private protected override bool IsChosen(object? item) =>
         Value?.Any(chosen => OptionValues.Same(Comparer, chosen, item)) ?? false;
+
+    // Only a virtualized list looks values up in a set, since that needs the comparer's hash, which other lists have
+    // never needed.
+    private protected override Func<object?, bool> ChosenTest()
+    {
+        if (!Virtualize)
+        {
+            return IsChosen;
+        }
+
+        var chosen = new HashSet<TItem>(Value ?? [], Comparer);
+        var chosenNull = Value?.Any(value => value is null) ?? false;
+        return item => item is TItem value ? chosen.Contains(value) : chosenNull;
+    }
 
     // Choosing an option that's already chosen takes it out again.
     private protected override IReadOnlyList<TItem> Choose(object? item) => IsChosen(item)

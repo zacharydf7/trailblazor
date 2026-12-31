@@ -1,0 +1,30 @@
+@page "/listbox-virtual"
+
+@* Lists of two thousand trails, of which only those in view are in the page. Every hundredth is closed. *@
+<TbListBox TValue="string" Label="Trail" Items="Trails" ItemGroup="@(trail => GroupOf(trail))"
+           ItemDisabled="Closed" Virtualize Filterable @bind-Value="_trail" />
+<output aria-label="Trail chosen">@_trail</output>
+<TbButton OnClick='() => _trail = "Trail 1910"'>Suggest</TbButton>
+
+<TbMultiListBox TItem="string" Label="Season pass" Items="Trails" ItemDisabled="Closed" Virtualize Filterable
+                @bind-Value="_pass" @bind-Value:after="() => _changes++" />
+<output aria-label="Trails on the pass">@_pass.Count</output>
+<output aria-label="Changes">@_changes</output>
+
+<TbTransferList TItem="string" Label="Report" Items="Trails" ItemDisabled="Closed" Virtualize Reorderable Filterable
+                @bind-Value="_report" />
+<output aria-label="Trails in the report">@string.Join(", ", _report.Take(3)) of @_report.Count</output>
+<div style="block-size: 300vh"></div>
+
+@code {
+    private static readonly List<string> Trails = [.. Enumerable.Range(1, 2000).Select(number => $"Trail {number}")];
+
+    private string? _trail = "Trail 1510";
+    private IReadOnlyList<string> _pass = [];
+    private int _changes;
+    private IReadOnlyList<string> _report = [];
+
+    private static bool Closed(string trail) => trail.EndsWith("00", StringComparison.Ordinal);
+
+    private static string GroupOf(string trail) => Trails.IndexOf(trail) < 1000 ? "North side" : "South side";
+}

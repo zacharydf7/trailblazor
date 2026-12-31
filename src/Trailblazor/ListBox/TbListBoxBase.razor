@@ -1,4 +1,5 @@
 @namespace Trailblazor
+@using Microsoft.AspNetCore.Components.Rendering
 @typeparam TValue
 @inherits TbFieldBase<TValue>
 
@@ -63,19 +64,40 @@
               aria-readonly="@(ReadOnly ? "true" : null)" aria-required="@AriaRequired"
               aria-invalid="@(ShowsInvalid ? "true" : null)"
               aria-describedby="@ClassNames.Joined([InputDescribedBy, _options.Count == 0 ? EmptyId : null], " ")"
+              data-count="@_virtual?.Shown.Count" data-chosen="@ChosenPlace()"
               data-tb-telemetry="@TimedName" style="--_tb-listbox-rows: @Rows"
               class="@ClassNames.Join("tb-field__input", "tb-listbox", ClassNames.Modifier("tb-listbox", Size),
                          Classes?.Input)">
             <CascadingValue Value="this">@ChildContent</CascadingValue>
-            @{ var place = 0; }
-            @foreach (var run in _itemOptions.GroupBy(option => option.Group))
+            @((RenderFragment)RenderItemOptions)
+            @if (_options.Count == 0)
+            {
+                @* A listbox holds only options, so the message isn't one: the listbox is described by it instead. *@
+                <div id="@EmptyId" aria-hidden="true" data-part="status" class="tb-select__status">
+                    @EmptyText
+                </div>
+            }
+        </div>;
+
+    // The options made from Items. A fragment for each would hide its key from the options beside it, and an option
+    // that moves would be drawn again.
+    private void RenderItemOptions(RenderTreeBuilder __builder)
+    {
+        if (_virtual is not null)
+        {
+            @_virtual.View(RenderItemOption)
+        }
+        else
+        {
+            var place = 0;
+            foreach (var run in _itemOptions.GroupBy(option => option.Group))
             {
                 var labelId = $"{InputId}-group-{place++}";
-                @if (run.Key is null)
+                if (run.Key is null)
                 {
-                    @foreach (var option in run)
+                    foreach (var option in run)
                     {
-                        @ItemOptionView(option)
+                        RenderItemOption(__builder, option, null);
                     }
                 }
                 else
@@ -86,27 +108,24 @@
                              class="tb-select__group-label">@run.Key</div>
                         @foreach (var option in run)
                         {
-                            @ItemOptionView(option)
+                            RenderItemOption(__builder, option, null);
                         }
                     </div>
                 }
             }
-            @if (_options.Count == 0)
-            {
-                @* A listbox holds only options, so the message isn't one: the listbox is described by it instead. *@
-                <div id="@EmptyId" aria-hidden="true" data-part="status" class="tb-select__status">
-                    @EmptyText
-                </div>
-            }
-        </div>;
+        }
+    }
 
-    // An option made from Items: keep this markup in step with TbOption's.
-    private RenderFragment ItemOptionView(ItemOption option) =>
-        @<div @attributes="option.Attributes" @key="option.Id" id="@option.Id" role="option" data-text="@option.Text"
-              data-keywords="@option.Keywords" aria-label="@option.Name" aria-describedby="@option.DescribedBy"
-              aria-selected="@(IsChosen(option.Value) ? "true" : "false")"
-              aria-disabled="@(option.Disabled ? "true" : null)" data-part="option"
-              class="@ClassNames.Join("tb-select__option", option.Class)" @onclick="_chooseItem.For(option.Id)">
+    // An option made from Items: keep this markup in step with TbOption's. A virtualized one also carries its place in
+    // the list.
+    private void RenderItemOption(RenderTreeBuilder __builder, ItemOption option, int? index)
+    {
+        <div @attributes="option.Attributes" @key="option.Id" id="@option.Id" role="option" data-text="@option.Text"
+             data-keywords="@option.Keywords" aria-label="@option.Name" aria-describedby="@option.DescribedBy"
+             aria-selected="@(IsChosen(option.Value) ? "true" : "false")"
+             aria-disabled="@(option.Disabled ? "true" : null)" data-index="@index" aria-posinset="@(index + 1)"
+             aria-setsize="@(index is null ? null : _virtual?.Shown.Count)" data-part="option"
+             class="@ClassNames.Join("tb-select__option", option.Class)" @onclick="_chooseItem.For(option.Id)">
             @if (Multiple)
             {
                 <span aria-hidden="true" class="tb-select__box"></span>
@@ -117,7 +136,8 @@
                 <span id="@option.ReasonId" aria-hidden="true" data-part="reason"
                       class="tb-select__reason">@option.Reason</span>
             }
-        </div>;
+        </div>
+    }
 
     private RenderFragment NativeOptions(IEnumerable<ItemOption> options) =>
         @<text>

@@ -11,14 +11,16 @@ public sealed class TbListBoxDriver : TbFieldDriver
     internal TbListBoxDriver(Func<IElement> find) : base(find) => _find = find;
 
     /// <summary>The options' names, in order, leaving out the message an empty list shows. An option with content of
-    /// its own is named by its <c>Text</c>.</summary>
+    /// its own is named by its <c>Text</c>. With <c>Virtualize</c>, only the options bUnit draws, about the first
+    /// hundred.</summary>
     public IReadOnlyList<string> Options => OptionElements(_find()).Select(Choices.NameOf).ToList();
 
     /// <summary>The option with this name, whether it's disabled and chosen, and the group it's in. Throws if no option
     /// or more than one option has this name.</summary>
     public OptionInfo Option(string name) => Choices.Describe(OptionElements(_find()), name);
 
-    /// <summary>The names of the selected options, in order.</summary>
+    /// <summary>The names of the selected options, in order. With <c>Virtualize</c>, only those among the options bUnit
+    /// draws, about the first hundred.</summary>
     public IReadOnlyList<string> Selected => _find()
         .QuerySelectorAll("[role=option][aria-selected=true], option[selected]")
         .Select(Choices.NameOf).ToList();

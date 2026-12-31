@@ -302,6 +302,7 @@ from both.
 - `TbTreeView` takes `SelectedKey` for a tree that selects one row, to bind the key itself instead of a collection, and `Size`, which sets the rows' height and text size (#1245).
 - `TbTreeSelect` and `TbMultiTreeSelect` take `Virtualize`, which renders only the rows in view, for a tree of thousands of rows (#1245).
 - `TbTreeSelect` opens its tree at the chosen item, as a select opens its list: the branches above the item open, and the tree scrolls to it. It used to open at the top, or at the row that last had focus. The filter box stays in view above a long tree that scrolls (#1245).
+- `TbListBox`, `TbMultiListBox` and `TbTransferList` take `Virtualize`, which draws only the options in view, so lists of thousands of `Items` stay quick. The keys, typing, the filter and a range chosen with Shift reach the rest, and so do the Playwright helpers (#1245).
 
 #### 2027-01-01
 

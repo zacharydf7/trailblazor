@@ -174,7 +174,8 @@
                             Chooses options in a list box by their text, and <code>Selected</code> reads the selected
                             ones. In a multiple list box, <code>UnchooseAsync(options)</code> unchooses some and
                             <code>ClearAsync()</code> unchooses all. <code>Option(name)</code> and
-                            <code>IsDisabled</code> read an option and the list box, as for a select.
+                            <code>IsDisabled</code> read an option and the list box, as for a select. With
+                            <code>Virtualize</code>, only about the first hundred options are drawn.
                         </td>
                     </tr>
                     <tr>
@@ -322,7 +323,8 @@
                             Moves items to the chosen list with <code>MoveAsync</code> and back with
                             <code>MoveBackAsync</code>, and reads the chosen ones with <code>Chosen</code>. With
                             <code>Reorderable</code>, <code>MoveUpAsync</code> and <code>MoveDownAsync</code> move
-                            chosen items one place.
+                            chosen items one place. With <code>Virtualize</code>, only about the first hundred items of
+                            each list are drawn.
                         </td>
                     </tr>
                     <tr>
@@ -2848,7 +2850,8 @@
         new("List box", "Its label", "`ListBox(label).ChooseAsync(options)` chooses by option names, "
             + "`SelectedAsync()` reads the selected ones, and `OptionsAsync()` reads them all. In a multiple list box, "
             + "`UnchooseAsync(options)` unchooses some and `ClearAsync()` unchooses all. `OptionAsync(name)` and "
-            + "`IsDisabledAsync()` read an option and the list box."),
+            + "`IsDisabledAsync()` read an option and the list box. With `Virtualize`, they scroll through the list "
+            + "to reach options that aren't drawn."),
         new("Color picker", "Its label", "`ColorPicker(label).ChooseAsync(color)` picks a color, and `ValueAsync()` "
             + "reads the color the field holds. `ClearAsync()` uses the clear button."),
         new("File upload", "Its label", "`FileUpload(label).ChooseAsync(paths)` chooses files by path, or "
@@ -2917,7 +2920,8 @@
             + "run whose text is `run` in that paragraph, its own or else the paragraph's."),
         new("Transfer list", "Its label", "`TransferList(label).MoveAsync(items)` moves items to the chosen list, "
             + "`MoveBackAsync(items)` moves them back, and `ChosenAsync()` reads the chosen ones. With `Reorderable`, "
-            + "`MoveUpAsync(items)` and `MoveDownAsync(items)` move chosen items one place."),
+            + "`MoveUpAsync(items)` and `MoveDownAsync(items)` move chosen items one place. With `Virtualize`, they "
+            + "scroll through the lists to reach items that aren't drawn."),
         new("Calendar", "Its label", "`Calendar(label).ChooseAsync(date)` picks a date as a user would, through the "
             + "calendar's years, months and days, and waits until the app's `ValueChanged` has run. On a range "
             + "calendar, `ChooseAsync(start, end)` picks both ends; on a multiple calendar, `ChooseAsync(date)` adds a "
