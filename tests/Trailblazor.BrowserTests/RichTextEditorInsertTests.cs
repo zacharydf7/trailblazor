@@ -40,6 +40,35 @@ public class RichTextEditorInsertTests(BrowserFixture fixture) : BrowserTest(fix
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Toolbar_ShouldFormatTheTextAndShowItsState_WhenItShowsAgain(string browser)
+    {
+        var (page, editor) = await OpenReplyAsync(browser);
+        var show = page.GetByRole(AriaRole.Switch, new() { Name = "Show toolbar" });
+        await show.PressAsync("Space");
+        await Expect(page.GetByRole(AriaRole.Toolbar)).ToHaveCountAsync(0);
+        await editor.PressAsync("ControlOrMeta+f");
+        await show.PressAsync("Space");
+        var bold = page.GetByRole(AriaRole.Button, new() { Name = "Bold" });
+        await Expect(bold).ToHaveAttributeAsync("aria-pressed", "false");
+        await Expect(page.Locator("[data-part=find-toggle]")).ToHaveAttributeAsync("aria-pressed", "true");
+
+        await editor.PressAsync("ControlOrMeta+a");
+        await bold.ClickAsync();
+
+        await Expect(bold).ToHaveAttributeAsync("aria-pressed", "true");
+        await Expect(editor).ToBeFocusedAsync();
+        await editor.BlurAsync();
+        await Expect(page.GetByTestId("reply")).ToHaveTextAsync("<p><strong>Dear hiker</strong></p>");
+        // A button the toolbar gets later still learns its state.
+        await page.GetByRole(AriaRole.Switch, new() { Name = "Show undo" }).PressAsync("Space");
+        await page.GetByRole(AriaRole.Switch, new() { Name = "Show undo" }).PressAsync("Space");
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Redo" })).ToBeDisabledAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Undo" }).ClickAsync();
+        await Expect(editor).ToHaveTextAsync("Dear hiker");
+        await Expect(editor.Locator("strong")).ToHaveCountAsync(0);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task InsertHtmlAsync_ShouldGoInWhereTheCaretWasAsOneStep_WhenTheFocusIsOnAnotherButton(string browser)
     {
         var (page, editor) = await OpenReplyAsync(browser);

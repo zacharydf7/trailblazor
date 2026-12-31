@@ -996,7 +996,7 @@ public sealed class TbGridDriver
     /// <summary>Leaves exactly these choices picked in the list filter of the column with this title, naming each as
     /// the filter shows it; pass none to clear the filter. Works with the filter row's multiple select and with a
     /// filter menu's checkboxes, such as a date column's Blank, and then applies the menu. A date column's range stays
-    /// as it is.</summary>
+    /// as it is, unless the choices include Not blank, which clears it.</summary>
     public async Task FilterChoicesAsync(string column, params string[] choices)
     {
         if (Menu(column) is null)

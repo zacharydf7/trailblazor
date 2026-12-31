@@ -255,7 +255,7 @@ public sealed partial class TbPropertyGrid<
         field.Required && (value is null || (value is string text && string.IsNullOrWhiteSpace(text)))
             ? field.RequiredMessageFor(label)
                 ?? string.Format(CultureInfo.CurrentCulture, Localizer[TbStrings.FieldRequired], label)
-            : field.ErrorOf(value, label);
+            : field.ErrorOf(value, label, Services);
 
     // A refused value gives way once the app sets the property itself or the field turns to another object.
     private RefusedValue? RefusedFor(PropertyGridField field, bool readOnly)

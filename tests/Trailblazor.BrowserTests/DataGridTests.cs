@@ -265,6 +265,7 @@ public class DataGridTests(BrowserFixture fixture) : DataGridKeysTests(fixture)
             new() { ViewportSize = new() { Width = 390, Height = 900 } });
         await page.Tb().Switch("Filter in menus").CheckAsync();
         var grid = page.Tb().Grid("Trail repairs");
+        await grid.FilterChoicesAsync("Finished", "Not blank");
         await grid.FilterChoicesAsync("Finished", "Blank");
         Assert.Equal(3, (await grid.RowsAsync()).Count);
 

@@ -18152,7 +18152,9 @@ public static class ExampleCatalog
                 new("checks", "Checking values", "Validation attributes, such as `[Required]`, `[StringLength]` and "
                     + "`[Range]`, check each new value before the property is set. A value that fails stays in its "
                     + "editor with the message under it, for the user to fix. The property keeps the value it had, "
-                    + "and `OnChange` isn't raised. Here, empty the hut name or ask for 20 beds to see one.\n\n"
+                    + "and `OnChange` isn't raised. Here, empty the hut name or ask for 20 beds to see a message.\n\n"
+                    + "- An annotation of your own can ask the app's services through its `ValidationContext`, as "
+                    + "[this one](guides/forms#model-and-data-annotations) does.\n"
                     + "- For fields you write yourself, `PropertyGridField.Validate` returns the message for a value "
                     + "that isn't allowed. `Required` does what `[Required]` does, and `Min` and `Max` limit the "
                     + "grid's own number field.\n"
@@ -22692,11 +22694,13 @@ public static class ExampleCatalog
                     + "in the menu:\n"
                     + "- A nullable enum or bool column, such as a `Priority?`, has it among its choices.\n"
                     + "- A nullable date column has a Blank checkbox under its range. With both set, the filter "
-                    + "shows the rows in the range and the rows without a date.\n"
+                    + "shows the rows in the range and the rows without a date. The Not blank checkbox under it shows "
+                    + "every row with a date, and clears the range and Blank.\n"
                     + "- A column with `FilterChoices` has it in place of a null or an empty string in the list, as "
                     + "Crew does here.\n\n"
-                    + "It reaches `Filters` as a filter with the operator `IsEmpty`, joined by `Or` to the column's "
-                    + "other choices or its date range. `Labels.FilterBlank` words it.",
+                    + "Blank reaches `Filters` as a filter with the operator `IsEmpty`, joined by `Or` to the column's "
+                    + "other choices or its date range, and Not blank as `IsNotEmpty`. `Labels.FilterBlank` and "
+                    + "`Labels.FilterNotBlank` word them.",
                     typeof(DataGridFilterBlankExample)),
                 new("filter-by", "Filter by another value", "`FilterBy` gives a column's filter a value other than "
                     + "the one its cells show. Here the Name filter reads each peak's local name too, so "
@@ -22969,6 +22973,8 @@ public static class ExampleCatalog
                     + "- Each value is checked by its field's data annotations and the column's `Validate`, and "
                     + "`OnCellEdit` gets each saved edit. Of the annotations, only `[Required]` refuses emptied "
                     + "text. A message can be a [key to the app's text](guides/localization#model-annotations).\n"
+                    + "- An annotation of your own can ask the app's services through its `ValidationContext`, as "
+                    + "[this one](guides/forms#model-and-data-annotations) does.\n"
                     + "- On .NET 11, annotations built on `AsyncValidationAttribute`, such as "
                     + "[one that asks a server](guides/forms#model-and-data-annotations), are asked once the other "
                     + "checks pass. The field shows \"Checking…\" meanwhile, and the value is saved only if they "
@@ -23507,8 +23513,9 @@ public static class ExampleCatalog
                     + "scroll it. With an `AriaLabel`, it's also a `region` with that name.",
                 "A row's checkbox is named \"Select\" followed by the row's label, which is its `RowLabel` or else the "
                     + "text of the first column that has any.",
-                "A nullable date column's Blank checkbox is named with its column in the filter row, such as \"Blank, "
-                    + "Filter Finished\", and just \"Blank\" in the filter menu.",
+                "A nullable date column's Blank and Not blank checkboxes are named with their column in the filter "
+                    + "row, such as \"Blank, Filter Finished\" and \"Not blank, Filter Finished\", and just "
+                    + "\"Blank\" and \"Not blank\" in the filter menu.",
                 "Each filter is a labeled field named \"Filter\" followed by the column's title; its placeholder isn't "
                     + "part of the name. In `Menu` mode, its icon button has that name, with \", on\" added while the "
                     + "column is filtered, and the menu "
@@ -23849,6 +23856,7 @@ public static class ExampleCatalog
                 new("filter-clear", "The filter menu's Clear button."),
                 new("filter-condition", "A condition and its value in the filter menu."),
                 new("filter-blank", "A nullable date column's Blank checkbox, in the filter row or the filter menu."),
+                new("filter-not-blank", "A nullable date column's Not blank checkbox, under Blank."),
                 new("filter-add-condition", "The filter menu's button that adds a second condition."),
                 new("filter-join", "The filter menu's choice of And or Or for its second condition."),
                 new("filter-remove-condition", "The filter menu's button that removes its second condition."),
@@ -24055,9 +24063,10 @@ public static class ExampleCatalog
                     + "checkboxes or the filter row's multiple select.",
                 "In the filter row, a choice filter is a select named for its column: `page.Tb().Select(\"Filter "
                     + "Difficulty\").ChooseAsync(\"Easy\")`.",
-                "Choose Blank like any other choice. For a date column, `FilterChoicesAsync(\"Finished\", \"Blank\")` "
-                    + "checks it in a filter menu, and `Checkbox(\"Blank, Filter Finished\").CheckAsync()` in the "
-                    + "filter row, in bUnit and in Playwright.",
+                "Choose Blank like any other choice, and a date column's Not blank too. For a date column, "
+                    + "`FilterChoicesAsync(\"Finished\", \"Blank\")` checks it in a filter menu, and "
+                    + "`Checkbox(\"Blank, Filter Finished\").CheckAsync()` in the filter row, in bUnit and in "
+                    + "Playwright.",
                 "An empty filter shows a placeholder, \"Any\" or a date format, so find it by its name, such as "
                     + "`GetByLabel(\"Filter Name\")`, not by its placeholder.",
                 "`page.Tb().Select(\"Group by\").ChooseAsync(\"Region\")` groups the rows. Each group's heading is a "
@@ -24165,7 +24174,8 @@ public static class ExampleCatalog
                     + "text is cut off, so test that in Playwright.",
                 "A pinned column's header and cells also carry `data-pinned`, `start` or `end`.",
                 "A filter cell's `data-value` holds its applied values as invariant text, with a range's two dates "
-                    + "separated by a space. Blank has no text of its own, so alone it leaves `data-value` empty.",
+                    + "separated by a space. Blank and Not blank have no text of their own, so either one alone "
+                    + "leaves `data-value` empty.",
                 "Without the helpers, wait for the table's `aria-busy` to clear before clicking a row.",
                 "A row's move handle gets `data-ready` only once it's focused, pointed at or clicked: wait for "
                     + "`[data-ready], [data-attach-on-use]`, focus it, then wait for `data-ready` before pressing its "
@@ -24761,9 +24771,10 @@ public static class ExampleCatalog
                     + "Next buttons change `ActiveKey`. `Completed` puts a check in place of a step's number, and "
                     + "people can go back to a completed step.\n\n"
                     + "Without `ActiveKey`, the stepper keeps the step itself and starts on the first one that isn't "
-                    + "disabled, as the one under [Icons](components/stepper#icons) does; a `ReadOnly` one has no "
-                    + "current step. With `ActiveKey` set or bound to null, or to a key no step has, no step is "
-                    + "current, so no content or buttons show.", typeof(StepperExample)),
+                    + "disabled, as the one under [Icons](components/stepper#icons) does. If the app removes the "
+                    + "current step, the stepper moves to the next one that isn't disabled, or else to the one before. "
+                    + "A `ReadOnly` stepper has no current step without the key. With `ActiveKey` set or bound to null, "
+                    + "or to a key no step has, no step is current, so no content or buttons show.", typeof(StepperExample)),
                 new("wizard", "Wizard", "`ShowNavigation` adds Back, Next and Finish buttons under the current step's "
                     + "content, which is the step's `ChildContent`.\n\n"
                     + "- Next and Finish first check a `TbForm` in the step and stay on a step whose form is invalid, "

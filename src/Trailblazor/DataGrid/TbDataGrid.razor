@@ -954,6 +954,12 @@
                                 {
                                     ["aria-label"] = $"{BlankLabel}, {FilterLabel(column)}",
                                 })" data-part="filter-blank" />
+                    <TbCheckbox Label="@NotBlankLabel" Size="Size.Small" Value="HasNotBlankFilter(column)"
+                                ValueChanged="(bool notBlank) => FilterNotBlankAsync(column, notBlank)"
+                                InputAttributes="@(new Dictionary<string, object>
+                                {
+                                    ["aria-label"] = $"{NotBlankLabel}, {FilterLabel(column)}",
+                                })" data-part="filter-not-blank" />
                 }
             </text>,
         ColumnFilterKind.Choice or ColumnFilterKind.YesNo =>
@@ -1273,12 +1279,14 @@
                             }
                             else if (column.FilterKind == ColumnFilterKind.Date)
                             {
-                                <TbDateRangePicker TDate="DateOnly" Label="@FilterValueLabel"
-                                                   Size="Size.Small" @bind-Value="draft.Range" />
+                                <TbDateRangePicker TDate="DateOnly" Label="@FilterValueLabel" Size="Size.Small"
+                                                   @bind-Value="draft.Range" @bind-Value:after="draft.DropNotBlank" />
                                 @if (column.IsNullable)
                                 {
-                                    <TbCheckbox Label="@BlankLabel" Size="Size.Small" @bind-Value="draft.Blank"
-                                                data-part="filter-blank" />
+                                    <TbCheckbox Label="@BlankLabel" Size="Size.Small" data-part="filter-blank"
+                                                @bind-Value="draft.Blank" @bind-Value:after="draft.DropNotBlank" />
+                                    <TbCheckbox Label="@NotBlankLabel" Size="Size.Small" data-part="filter-not-blank"
+                                                @bind-Value="draft.NotBlank" @bind-Value:after="draft.DropDates" />
                                 }
                             }
                             else

@@ -206,11 +206,13 @@ export function createFind(scope, host, signal) {
     scope.addEventListener('click', onClick, { signal });
     scope.addEventListener('input', onInput, { signal });
     scope.addEventListener('keydown', onKeyDown, { signal });
-    // Blazor takes the bar away while the HTML source shows, and when the app turns find off.
-    const gone = new view.MutationObserver(() => {
+    // Blazor takes the bar away while the HTML source shows, and when the app turns find off. A toolbar the app shows
+    // later has yet to learn whether the bar is open.
+    const parts = new view.MutationObserver(() => {
         if (shown && !shown.isConnected) reset();
+        else toolbarButton()?.setAttribute('aria-pressed', String(!!shown));
     });
-    gone.observe(scope, { childList: true });
+    parts.observe(scope, { childList: true });
 
     return {
         // Whether the editor has a find bar now, which it doesn't while its HTML source shows.
@@ -220,7 +222,7 @@ export function createFind(scope, host, signal) {
         refresh,
         dispose: () => {
             unmark();
-            gone.disconnect();
+            parts.disconnect();
         },
     };
 }

@@ -3,6 +3,7 @@
 @* The value changes only as the focus leaves, so a button of the app's own sees whether it was sent in time. *@
 <TbRichTextEditor @ref="_editor" Label="Reply" @bind-Value="_reply" Blocks="RichTextBlocks.Images | RichTextBlocks.Headings"
                   ImageSchemes="@(["http", "https", "data"])" ShowUndo="_undo" Disabled="_disabled"
+                  ShowToolbar="_toolbar" ShowFind
                   UploadImage="@((file, _) => Task.FromResult($"/avatar-photo.svg?{file.Name}"))">
     <ToolbarContent>
         <TbButton Size="Size.Small" OnClick="SignAsync">Sign</TbButton>
@@ -13,6 +14,7 @@
 <output data-testid="seen">@_seen</output>
 <TbSwitch Label="Show undo" @bind-Value="_undo" />
 <TbSwitch Label="Disabled" @bind-Value="_disabled" />
+<TbSwitch Label="Show toolbar" @bind-Value="_toolbar" />
 
 @code {
     private TbRichTextEditor _editor = default!;
@@ -20,6 +22,7 @@
     private string? _seen;
     private bool _undo = true;
     private bool _disabled;
+    private bool _toolbar = true;
 
     private async Task SignAsync()
     {

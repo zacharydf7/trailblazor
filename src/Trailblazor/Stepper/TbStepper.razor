@@ -58,6 +58,9 @@ else if (!Vertical && ShowsNavigation)
     // A step the app adds after the first render registers last, so the page is asked where it sits.
     private bool _rendered;
     private bool _reorder;
+    private bool _ordering;
+    // Where the current step sat when the stepper last rendered, among all its steps.
+    private int _place;
 
     /// <summary>The <see cref="TbStep"/> items, in order.</summary>
     [Parameter]
@@ -65,9 +68,11 @@ else if (!Vertical && ShowsNavigation)
 
     /// <summary>The <see cref="TbStep.Key"/> of the step people are on. Bind it with <c>@bind-ActiveKey</c>: it
     /// changes when people choose a step or press Back or Next, and the app can change it to move on itself. Without
-    /// it, the stepper keeps the step itself and starts on the first one that isn't disabled; a
-    /// <see cref="ReadOnly"/> one has no current step. When the key is set or bound to null, or to a key no step has,
-    /// no step is current, so no content shows and there are no Back, Next or Finish buttons.</summary>
+    /// it, the stepper keeps the step itself and starts on the first one that isn't disabled. If the app removes the
+    /// current step, it moves to the next one that isn't disabled, or else to the one before. A
+    /// <see cref="ReadOnly"/> stepper without the key has no current step. When the key is set or bound to null, or to
+    /// a key no step has, no step is current, so no content shows and there are no Back, Next or Finish buttons.
+    /// </summary>
     [Parameter]
     public string? ActiveKey { get; set; }
 
@@ -221,8 +226,30 @@ else if (!Vertical && ShowsNavigation)
 
         if (_reorder && RendererInfo.IsInteractive)
         {
-            _reorder = false;
+            (_reorder, _ordering) = (false, true);
             await OrderStepsAsync();
+            _ordering = false;
+        }
+
+        if (!_givenKey && !ReadOnly && !_reorder && !_ordering)
+        {
+            KeepAStepCurrent();
+        }
+    }
+
+    // When the app removes the current step, the next one that isn't disabled takes its place, or else the one before.
+    // Chosen once the steps are in order, since the render that removes a step can put another where it was.
+    private void KeepAStepCurrent()
+    {
+        if (CurrentStep is { } current)
+        {
+            _place = _steps.IndexOf(current);
+        }
+        else if (_steps.Skip(_place).Concat(_steps.Take(_place).Reverse()).FirstOrDefault(step => !step.Disabled)
+            is { } next)
+        {
+            Current = next.StepKey;
+            StateHasChanged();
         }
     }
 

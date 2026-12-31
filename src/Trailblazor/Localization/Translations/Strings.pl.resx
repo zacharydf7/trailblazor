@@ -2432,6 +2432,9 @@
   <data name="DataGrid.FilterBlank" xml:space="preserve">
     <value>Puste</value>
   </data>
+  <data name="DataGrid.FilterNotBlank" xml:space="preserve">
+    <value>Niepuste</value>
+  </data>
   <data name="DataGrid.FilterApply" xml:space="preserve">
     <value>Zastosuj</value>
   </data>

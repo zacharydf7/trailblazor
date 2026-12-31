@@ -56,6 +56,9 @@ public partial class TbDataGrid<TItem>
     private bool HasBlankFilter(TbColumnBase<TItem> column) =>
         FiltersOf(column).Any(filter => filter.Operator == FilterOperator.IsEmpty);
 
+    private bool HasNotBlankFilter(TbColumnBase<TItem> column) =>
+        FiltersOf(column) is [{ Operator: FilterOperator.IsNotEmpty }];
+
     // A choice is named by its value's invariant text, as an enum value or bool writes itself.
     private IReadOnlyList<string> ChoicesFilter(TbColumnBase<TItem> column) =>
         [.. FiltersOf(column).SelectMany(filter => filter.Operator switch
@@ -78,6 +81,8 @@ public partial class TbDataGrid<TItem>
 
     private string BlankLabel => Text(Labels.FilterBlank, TbStrings.DataGridFilterBlank);
 
+    private string NotBlankLabel => Text(Labels.FilterNotBlank, TbStrings.DataGridFilterNotBlank);
+
     // Blank takes the place of a null among the column's FilterChoices, and otherwise comes last.
     private IEnumerable<(string Key, string Label, object? Value)> ChoicesOf(TbColumnBase<TItem> column)
     {
@@ -98,6 +103,13 @@ public partial class TbDataGrid<TItem>
 
     private Task FilterDatesAsync(TbColumnBase<TItem> column, DateRange<DateOnly> range, bool blank) =>
         SetFiltersAsync(column, DateFilters(column, range, blank));
+
+    // Not blank covers any range and rules out Blank, so it's the column's only filter.
+    private Task FilterNotBlankAsync(TbColumnBase<TItem> column, bool notBlank) =>
+        SetFiltersAsync(column, notBlank ? NotBlank(column) : []);
+
+    private static List<GridFilter> NotBlank(TbColumnBase<TItem> column) =>
+        [new(column.Key, FilterOperator.IsNotEmpty)];
 
     // A range is a filter for each end it has, and the rows without a date join it by Or.
     private static List<GridFilter> DateFilters(TbColumnBase<TItem> column, DateRange<DateOnly> range, bool blank)
@@ -194,6 +206,7 @@ public partial class TbDataGrid<TItem>
         draft.Join = filters.Skip(1).FirstOrDefault()?.Join ?? FilterJoin.And;
         draft.Range = DateFilter(column);
         draft.Blank = HasBlankFilter(column);
+        draft.NotBlank = HasNotBlankFilter(column);
         draft.Chosen = ChoicesFilter(column);
     }
 
@@ -215,7 +228,7 @@ public partial class TbDataGrid<TItem>
         if (HasChoiceList(column) || column.FilterKind == ColumnFilterKind.Date)
         {
             return SetFiltersAsync(column, HasChoiceList(column) ? AnyOf(column, draft.Chosen)
-                : DateFilters(column, draft.Range, draft.Blank));
+                : draft.NotBlank ? NotBlank(column) : DateFilters(column, draft.Range, draft.Blank));
         }
 
         List<GridFilter> filters = [];
@@ -373,6 +386,13 @@ public partial class TbDataGrid<TItem>
         public DateRange<DateOnly> Range { get; set; }
 
         public bool Blank { get; set; }
+
+        // Choosing this clears the range and Blank, and choosing either of those clears this.
+        public bool NotBlank { get; set; }
+
+        public void DropNotBlank() => NotBlank = false;
+
+        public void DropDates() => (Range, Blank) = (default, false);
 
         public IReadOnlyList<string> Chosen { get; set; } = [];
     }

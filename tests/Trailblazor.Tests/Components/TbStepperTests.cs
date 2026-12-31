@@ -444,6 +444,80 @@ public class TbStepperTests : BunitContext
         Assert.Single(cut.FindAll("[data-part=next]"));
     }
 
+    // In a loop without keys, Blazor gives a removed step's component the next one's title and removes the last.
+    [Theory]
+    [InlineData("Plan", "Account,Gear,Plan,Pay", "Pay", false)]
+    [InlineData("Plan", "Account,Gear,Plan,Pay", "Pay", true)]
+    [InlineData("Plan", "Account,Gear,Plan", "Account", false)]
+    [InlineData("Plan", "Account,Gear,Plan", "Account", true)]
+    [InlineData("Plan", "Plan", null, false)]
+    [InlineData("Account", "Account,Plan", "Plan", false)]
+    public async Task Step_ShouldGiveItsPlaceToTheOneAfterItOrBefore_WhenTheAppRemovesTheCurrentOne(string current,
+        string titles, string? next, bool loop)
+    {
+        var all = titles.Split(',');
+        var cut = await RenderOrderAsync(all, current, loop);
+
+        cut.Render(parameters => parameters
+            .Add(stepper => stepper.ChildContent, OrderSteps(all, all.Where(title => title != current), loop)));
+
+        Assert.Equal(next is null ? [] : [$"{next} content"], Contents(cut));
+    }
+
+    [Fact]
+    public async Task Step_ShouldBeCurrent_WhenItComesInTheCurrentOnesPlace()
+    {
+        string[] all = ["Cart", "Delivery", "Pickup", "Pay"];
+        var order = JSInterop.SetupModule("./_content/Trailblazor/stepper.js");
+        order.Setup<int[]>("orderOf", _ => true).SetResult([0, 2, 1]);
+        var cut = await RenderOrderAsync(all, "Delivery", loop: false, without: "Pickup");
+
+        cut.Render(parameters => parameters
+            .Add(stepper => stepper.ChildContent, OrderSteps(all, ["Cart", "Pickup", "Pay"], loop: false)));
+
+        Assert.Equal(["Pickup content"], Contents(cut));
+    }
+
+    [Fact]
+    public async Task Step_ShouldBeCurrentAgain_WhenAllTheStepsGoAndComeBack()
+    {
+        string[] all = ["Cart", "Delivery", "Pay"];
+        var cut = await RenderOrderAsync(all, "Delivery", loop: false);
+
+        cut.Render(parameters => parameters.Add(stepper => stepper.ChildContent, OrderSteps(all, [], loop: false)));
+        Assert.Empty(Contents(cut));
+        cut.Render(parameters => parameters.Add(stepper => stepper.ChildContent, OrderSteps(all, all, loop: false)));
+
+        Assert.Equal(["Delivery content"], Contents(cut));
+    }
+
+    private async Task<IRenderedComponent<TbStepper>> RenderOrderAsync(string[] all, string current, bool loop,
+        string? without = null)
+    {
+        var cut = Render<TbStepper>(parameters => parameters.Add(stepper => stepper.Linear, false)
+            .Add(stepper => stepper.AriaLabel, "Order")
+            .Add(stepper => stepper.ChildContent, OrderSteps(all, all.Where(title => title != without), loop)));
+        if (current != all[0])
+        {
+            await cut.Tb().Stepper("Order").GoToAsync(current);
+        }
+
+        Assert.Equal([$"{current} content"], Contents(cut));
+        return cut;
+    }
+
+    // Gear is disabled, so it can't be the current step. Outside a loop, each step keeps its own component.
+    private static RenderFragment OrderSteps(string[] all, IEnumerable<string> shown, bool loop) => builder =>
+    {
+        foreach (var title in shown)
+        {
+            AddStep(builder, loop ? 0 : 10 * Array.IndexOf(all, title), title, title == "Gear");
+        }
+    };
+
+    private static IEnumerable<string> Contents(IRenderedComponent<TbStepper> cut) =>
+        cut.FindAll("[data-part=content]").Select(content => content.TextContent.Trim());
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

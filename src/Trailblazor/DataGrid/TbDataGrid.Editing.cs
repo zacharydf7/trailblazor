@@ -735,7 +735,7 @@ public partial class TbDataGrid<TItem>
             return Format(Labels.EditRequired, TbStrings.FieldRequired, cell.Column.Heading);
         }
 
-        return cell.Column.AnnotationErrorOf(item, value, Options.Fields)
+        return cell.Column.AnnotationErrorOf(item, value, Options.Fields, Services)
             ?? cell.Column.ValidationErrorOf(item, value);
     }
 

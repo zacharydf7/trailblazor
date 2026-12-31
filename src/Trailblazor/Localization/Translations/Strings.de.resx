@@ -2234,6 +2234,9 @@
   <data name="DataGrid.FilterBlank" xml:space="preserve">
     <value>Leer</value>
   </data>
+  <data name="DataGrid.FilterNotBlank" xml:space="preserve">
+    <value>Nicht leer</value>
+  </data>
   <data name="DataGrid.FilterApply" xml:space="preserve">
     <value>Übernehmen</value>
   </data>

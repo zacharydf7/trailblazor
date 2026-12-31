@@ -2789,6 +2789,9 @@ public static class TbStrings
     /// <summary>"Blank": the choice in a data grid's filters for the rows without a value.</summary>
     public const string DataGridFilterBlank = "DataGrid.FilterBlank";
 
+    /// <summary>"Not blank": the choice in a data grid's date filters for the rows with any date.</summary>
+    public const string DataGridFilterNotBlank = "DataGrid.FilterNotBlank";
+
     /// <summary>"Apply": the button that applies a data grid's filter menu.</summary>
     public const string DataGridFilterApply = "DataGrid.FilterApply";
 
@@ -4133,6 +4136,7 @@ public static class TbStrings
         [DataGridFilterYes] = "Yes",
         [DataGridFilterNo] = "No",
         [DataGridFilterBlank] = "Blank",
+        [DataGridFilterNotBlank] = "Not blank",
         [DataGridRowsShown] = "Rows shown: {0}.",
         [DataGridRowsShownAtLeast] = "Rows shown: at least {0}.",
         [DataGridEditInvalid] = "{0} can't hold that value.",

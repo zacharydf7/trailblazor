@@ -552,6 +552,10 @@ public sealed record DataGridLabels
     /// the app's text for <see cref="TbStrings.DataGridFilterBlank"/>.</summary>
     public string? FilterBlank { get; init; }
 
+    /// <summary>The choice in a data grid's date filters for the rows with any date: "Not blank" in English. Leave it
+    /// null for the app's text for <see cref="TbStrings.DataGridFilterNotBlank"/>.</summary>
+    public string? FilterNotBlank { get; init; }
+
     /// <summary>The button that clears a data grid column's filter: "Clear" in English. Leave it null for the app's
     /// text for <see cref="TbStrings.DataGridFilterClear"/>.</summary>
     public string? FilterClear { get; init; }

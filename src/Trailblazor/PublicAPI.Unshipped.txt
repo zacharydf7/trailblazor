@@ -3,6 +3,8 @@ Trailblazor.CascaderItem<TValue>.Keywords.get -> System.Collections.Generic.IEnu
 Trailblazor.CascaderItem<TValue>.Keywords.init -> void
 Trailblazor.DataGridLabels.EditCheckFailed.get -> string?
 Trailblazor.DataGridLabels.EditCheckFailed.init -> void
+Trailblazor.DataGridLabels.FilterNotBlank.get -> string?
+Trailblazor.DataGridLabels.FilterNotBlank.init -> void
 Trailblazor.FieldSettings.AnnotationText.get -> System.Func<System.Type!, string!, string?>?
 Trailblazor.FieldSettings.AnnotationText.set -> void
 Trailblazor.FieldSettings.ConvertEmptyStringToNull.get -> bool
@@ -15,6 +17,7 @@ Trailblazor.TbTextField<TValue>.ConvertEmptyStringToNull.get -> bool?
 Trailblazor.TbTextField<TValue>.ConvertEmptyStringToNull.set -> void
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.ItemKeywords.get -> System.Func<TItem, System.Collections.Generic.IEnumerable<string!>!>?
 Trailblazor.TbTreeSelectBase<TItem, TKey, TValue>.ItemKeywords.set -> void
+const Trailblazor.TbStrings.DataGridFilterNotBlank = "DataGrid.FilterNotBlank" -> string!
 const Trailblazor.TbStrings.FieldCheckFailed = "Field.CheckFailed" -> string!
 const Trailblazor.TbStrings.PaginationPageOf = "Pagination.PageOf" -> string!
 const Trailblazor.TbStrings.PaginationPageSize = "Pagination.PageSize" -> string!

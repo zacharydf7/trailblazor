@@ -111,6 +111,7 @@ Familiar apps: Google Docs, Word for the web, Gmail's compose box, Outlook's mes
 
 - [x] Clicking the label focuses the editor. `RichTextEditorTests.Label_ShouldFocusTheEditor_WhenClicked`
 - [x] A toolbar button applies its format and keeps the selection in the editor. `RichTextEditorTests.Formats_ShouldApplyAndRemove_WhenEachButtonIsPressedOverARange`
+- [x] The toolbar also works, and shows the text's formats and whether the find bar is open, when the app turns `ShowToolbar` on after the editor has loaded. `RichTextEditorInsertTests.Toolbar_ShouldFormatTheTextAndShowItsState_WhenItShowsAgain`
 - [x] A block button turns the selected paragraphs into its heading, quote or list, or back into plain paragraphs when they all already are, and undo reverses it. `RichTextEditorTests.Blocks_ShouldApplyAndRemoveEachKind_WhenEachBlockButtonIsPressed`
 - [x] The toolbar shows a button for each allowed block, and Outdent and Indent only when a list is allowed. `TbRichTextEditorTests.Render_ShouldShowABlockButtonForEachAllowedBlockAndIndentButtons_WhenAListIsAllowed`, `TbRichTextEditorTests.Render_ShouldLeaveOutTheIndentButtons_WhenNoListIsAllowed`
 - [x] Plain text or paragraphs pasted into a list item or heading take that block's kind. `RichTextEditorTests.Paste_ShouldKeepTheBlock_WhenPlainParagraphsArePastedIntoAListItemOrHeading`

@@ -119,9 +119,8 @@ function partEnd(html, start) {
 // slash true where a typed slash opens commands, uploads true where .NET can store an image file, updateDelay in
 // milliseconds, and splitsValue false where a value can go to .NET in one event.
 export function attachRichTextEditor(root, value, options) {
-    const toolbar = root.closest('.tb-rich-text-editor')?.querySelector('[data-part="toolbar"]') ?? null;
     const label = root.ownerDocument.getElementById(root.getAttribute('aria-labelledby') ?? '');
-    const editor = new Editor(root, toolbar, label, value, options);
+    const editor = new Editor(root, label, value, options);
     // Read by the Playwright helper, since the editing area's markup isn't the canonical HTML.
     root.tbHtml = () => editor.value();
     return keepHandle(root, {
@@ -154,9 +153,8 @@ export function attachRichTextEditor(root, value, options) {
 }
 
 class Editor {
-    constructor(root, toolbar, label, value, options) {
+    constructor(root, label, value, options) {
         this.root = root;
-        this.toolbar = toolbar;
         this.selection = null;
         this.storedMarks = null;
         this.undoStack = [];
@@ -234,7 +232,7 @@ class Editor {
         on(this.scope, 'focusout', event => {
             const next = event.relatedTarget;
             if (!root.contains(next) && !next?.closest('[data-part="floating-toolbar"]')
-                && (!toolbar?.contains(next) || next.closest('[data-part="toolbar-content"]'))) this.send();
+                && (!this.toolbar?.contains(next) || next.closest('[data-part="toolbar-content"]'))) this.send();
         });
         // Focus coming back from the link or image dialog brings back the selection it was opened on.
         on(root, 'focus', () => {
@@ -269,8 +267,12 @@ class Editor {
             const source = root.hidden ? root.parentElement.querySelector('[data-part="source"]') : null;
             if (root.getAttribute('aria-disabled') !== 'true') (source ?? root).focus();
         });
+        // The app can show the toolbar later, so its events are heard on the editor around it.
+        const onToolbar = (type, handler, capture = false) => on(this.scope, type, event => {
+            if (this.toolbar?.contains(event.target)) handler(event);
+        }, capture);
         // Pressing a toolbar button must not take the selection out of the editor.
-        on(toolbar, 'mousedown', event => {
+        onToolbar('mousedown', event => {
             if (event.target.closest('[data-format], [data-block], [data-alignment], [data-direction], '
                 + '[data-command]')) {
                 event.preventDefault();
@@ -279,27 +281,27 @@ class Editor {
         // A table menu command runs before the menu closes and moves focus into the editor, so the menu doesn't
         // return focus to its button. A disabled item does nothing, and tableCommand also refuses a command that
         // doesn't fit, since the menu's states can lag a moment behind the caret.
-        on(toolbar, 'click', event => {
+        onToolbar('click', event => {
             const item = event.target.closest('[data-table-command]');
             if (item && item.getAttribute('aria-disabled') !== 'true') this.tableCommand(item.dataset.tableCommand);
         }, true);
         // The script turns the color menu's button off in code, where the browser would still open its menu.
-        on(toolbar, 'click', event => {
+        onToolbar('click', event => {
             if (event.target.closest('[data-part="color-menu"] > [aria-disabled="true"]')) event.preventDefault();
         }, true);
         // The color menu's choice runs the same way; its Default item has no color.
-        on(toolbar, 'click', event => {
+        onToolbar('click', event => {
             const item = event.target.closest('[data-color-command]');
             if (item && item.getAttribute('aria-disabled') !== 'true') this.setColor(item.dataset.colorCommand || null);
         }, true);
         // So does the language menu's; its Default item takes a language off.
-        on(toolbar, 'click', event => {
+        onToolbar('click', event => {
             const item = event.target.closest('[data-language-command]');
             if (item && item.getAttribute('aria-disabled') !== 'true') {
                 this.setLanguage(item.dataset.languageCommand || null);
             }
         }, true);
-        on(toolbar, 'click', event => {
+        onToolbar('click', event => {
             const button = event.target
                 .closest('[data-format], [data-block], [data-alignment], [data-direction], [data-command]');
             if (!button || button.disabled || button.getAttribute('aria-disabled') === 'true') return;
@@ -326,9 +328,23 @@ class Editor {
         this.observer.observe(root, { childList: true, characterData: true, subtree: true });
         // A button added later, such as Undo when the app turns it on, has no state until this gives it one, and .NET
         // takes the state off the buttons it turns on again, as when the HTML source closes.
-        this.toolbarObserver = new MutationObserver(() => this.updateToolbar());
-        if (toolbar) {
-            this.toolbarObserver.observe(toolbar,
+        this.toolbarObserver = new MutationObserver(() => {
+            this.watchToolbar();
+            this.updateToolbar();
+        });
+        this.watchToolbar();
+    }
+
+    get toolbar() {
+        return this.scope.querySelector(':scope > [data-part="toolbar"]');
+    }
+
+    // Watches the toolbar's buttons, and the editor itself for a toolbar that comes later.
+    watchToolbar() {
+        this.toolbarObserver.disconnect();
+        this.toolbarObserver.observe(this.scope, { childList: true });
+        if (this.toolbar) {
+            this.toolbarObserver.observe(this.toolbar,
                 { childList: true, subtree: true, attributeFilter: ['data-disabled'] });
         }
     }

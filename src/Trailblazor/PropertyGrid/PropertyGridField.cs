@@ -180,8 +180,8 @@ public sealed record PropertyGridField
     // The attributes take only values of the property's own type, which an app can change here with its Get and Set.
     private bool TakesAttributes => Property?.PropertyType == Type;
 
-    internal string? ErrorOf(object? value, string label) =>
-        (TakesAttributes ? ModelProperties.ErrorOf(Owner!()!, Property!, value, label, Settings) : null)
+    internal string? ErrorOf(object? value, string label, IServiceProvider services) =>
+        (TakesAttributes ? ModelProperties.ErrorOf(Owner!()!, Property!, value, label, Settings, services) : null)
         ?? Validate?.Invoke(value);
 
     // Whether a value ErrorOf accepts has to wait for ErrorOfAsync too.

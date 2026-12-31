@@ -156,6 +156,72 @@ public class TbDataGridBlankFilterTests : BunitContext
     }
 
     [Fact]
+    public async Task FilterRow_ShouldFindTheRowsWithAnyDate_WhenNotBlankIsChecked()
+    {
+        var cut = RenderRepairs(GridFilterMode.Row);
+        var blank = cut.Tb().Checkbox("Blank, Filter Closed");
+        var notBlank = cut.Tb().Checkbox("Not blank, Filter Closed");
+        await blank.CheckAsync();
+
+        await notBlank.CheckAsync();
+        Assert.Equal(["1", "3"], Ids(cut));
+        Assert.Equal((false, true), (blank.IsChecked, notBlank.IsChecked));
+        Assert.Equal([new GridFilter("Closed", FilterOperator.IsNotEmpty)], _filters);
+
+        await cut.InvokeAsync(() => cut.FindComponent<TbDateRangePicker<DateOnly>>().Instance.ValueChanged
+            .InvokeAsync(new(new(2026, 5, 1), new(2026, 5, 31))));
+        Assert.Equal(["1"], Ids(cut));
+        Assert.False(notBlank.IsChecked);
+
+        await notBlank.CheckAsync();
+        await notBlank.UncheckAsync();
+        Assert.Empty(_filters);
+    }
+
+    [Fact]
+    public async Task Menu_ShouldFindTheRowsWithAnyDateInPlaceOfTheRange_WhenNotBlankIsChecked()
+    {
+        var cut = RenderRepairs(GridFilterMode.Menu);
+        var grid = cut.Tb().Grid("Repairs");
+        await ChooseDatesAsync(new(2026, 5, 1), new(2026, 5, 31));
+        Assert.Equal(["1"], Ids(cut));
+
+        await grid.FilterChoicesAsync("Closed", "Not blank");
+        Assert.Equal(["1", "3"], Ids(cut));
+        Assert.Equal([new GridFilter("Closed", FilterOperator.IsNotEmpty)], _filters);
+        Assert.True(cut.Find("[data-part=filter-not-blank] input").HasAttribute("checked"));
+
+        await ChooseDatesAsync(new(2026, 6, 1), new(2026, 6, 30));
+        Assert.Equal(["3"], Ids(cut));
+
+        await grid.FilterChoicesAsync("Closed", "Not blank");
+        await grid.FilterChoicesAsync("Closed", "Blank");
+        Assert.Equal(["2", "4"], Ids(cut));
+
+        async Task ChooseDatesAsync(DateOnly start, DateOnly end)
+        {
+            await cut.Tb().DateRangePicker("Value").ChooseAsync(start, end);
+            await cut.Find("th[data-column=Closed] [data-part=filter-apply]").ClickAsync(new());
+        }
+    }
+
+    [Fact]
+    public async Task Menu_ShouldKeepTheRange_WhenAppliedAsItOpensOnAnAppsNotBlankAndRange()
+    {
+        var cut = RenderRepairs(GridFilterMode.Menu, parameters => parameters.Add(grid => grid.Items, Repairs)
+            .Add(grid => grid.Filters,
+            [
+                new GridFilter("Closed", FilterOperator.GreaterThanOrEqualTo, new DateOnly(2026, 6, 1)),
+                new GridFilter("Closed", FilterOperator.IsNotEmpty),
+            ]));
+        Assert.Equal(["3"], Ids(cut));
+
+        await cut.Find("th[data-column=Closed] [data-part=filter-apply]").ClickAsync(new());
+
+        Assert.Equal(["3"], Ids(cut));
+    }
+
+    [Fact]
     public async Task DataProvider_ShouldBeAskedForTheBlankRows_WhenBlankIsChosen()
     {
         GridRequest? asked = null;
@@ -191,11 +257,12 @@ public class TbDataGridBlankFilterTests : BunitContext
     }
 
     [Fact]
-    public void Labels_ShouldWordTheBlankChoice_WhenGiven()
+    public void Labels_ShouldWordTheBlankChoices_WhenGiven()
     {
         var cut = RenderRepairs(GridFilterMode.Row, parameters => parameters.Add(grid => grid.Items, Repairs)
-            .Add(grid => grid.Labels, new DataGridLabels { FilterBlank = "No date yet" }));
+            .Add(grid => grid.Labels, new DataGridLabels { FilterBlank = "No date yet", FilterNotBlank = "Any date" }));
 
         Assert.False(cut.Tb().Checkbox("No date yet, Filter Closed").IsChecked);
+        Assert.False(cut.Tb().Checkbox("Any date, Filter Closed").IsChecked);
     }
 }

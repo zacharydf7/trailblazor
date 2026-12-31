@@ -71,7 +71,8 @@ public abstract class TbColumnBase<TItem> : ComponentBase, IDisposable
     /// <see cref="TbDataGrid{TItem}.FilterMode"/>). The filter suits the
     /// <see cref="TbColumn{TItem, TValue}.Field"/>'s type: text the cell contains, a number it equals, a range of
     /// dates, one of an enum's values, or yes or no for a bool. For a nullable date, enum or bool, such as a
-    /// <c>DateOnly?</c>, it also offers "Blank", for the rows without a value.</summary>
+    /// <c>DateOnly?</c>, it also offers "Blank", for the rows without a value. A nullable date gets "Not blank" too,
+    /// for the rows with any date.</summary>
     [Parameter]
     public bool Filterable { get; set; }
 
@@ -442,9 +443,9 @@ public abstract class TbColumnBase<TItem> : ComponentBase, IDisposable
     private PropertyInfo? Property => (Body(_field) as MemberExpression)?.Member as PropertyInfo;
 
     // The field's data annotations, such as [Range], when it is a property.
-    internal string? AnnotationErrorOf(TItem item, object? value, FieldSettings settings) =>
+    internal string? AnnotationErrorOf(TItem item, object? value, FieldSettings settings, IServiceProvider services) =>
         Property is { } property && item is not null
-            ? ModelProperties.ErrorOf(item, property, value, Heading, settings) : null;
+            ? ModelProperties.ErrorOf(item, property, value, Heading, settings, services) : null;
 
     // Whether that property has one of .NET 11's async annotations, so a value that passes the other checks waits for
     // it.
